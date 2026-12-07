@@ -6,16 +6,17 @@
  * held cell moves the building there (`clickCell`), and a click anywhere
  * else cancels it (`cancelPick`). Every action asks `permits`: `Move` is
  * drawn disabled when no cell would take the building. During focus and
- * breathers it shows the lines alone.
+ * breathers it shows the lines alone. A planet clicked in the planet row
+ * shows its lines alone (spec 07).
  */
 import type { Signal } from '@preact/signals';
-import { inBivouac, permits, waitsFor, type Action, type GameState, type Intent } from '../engine/engine';
+import { inBivouac, isPlanet, permits, waitsFor, type Action, type GameState, type Intent } from '../engine/engine';
 import { sender } from './send';
-import { inspectorLines } from './inspect';
+import { inspectorLines, planetLines } from './inspect';
 
 export interface InspectorProps {
   state: GameState;
-  /** The cell inspected. */
+  /** The cell inspected, or a planet clicked in the planet row. */
   cell: string;
   dispatch: (action: Action) => void;
   now: () => number;
@@ -48,6 +49,16 @@ export function cancelPick(doc: Document, moving: Signal<string | null>): () => 
 }
 
 export function Inspector({ state: s, cell, dispatch, now, moving }: InspectorProps) {
+  // A planet clicked in the planet row (spec 07): its lines, and nothing to do there.
+  if (isPlanet(cell)) {
+    return (
+      <aside class="inspector" aria-label="Inspector">
+        {planetLines(s, cell).map((line) => (
+          <p key={line}>{line}</p>
+        ))}
+      </aside>
+    );
+  }
   // In the bivouac the map is a preview: its cells are read, and nothing is done there.
   const tending = waitsFor(s, 'setRally') === null && !inBivouac(s);
   const rally: Intent = { type: 'setRally', rally: s.orders.rally === cell ? null : cell };

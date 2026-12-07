@@ -67,7 +67,7 @@ describe('the orders panel (spec 04, Orders)', () => {
     await click(control(game.root, 'Fewer soldiers'));
     await click(control(game.root, 'heart'));
     game.redraw();
-    expect(game.host.state.value.orders).toEqual({ soldiers: 40, push: 'heart', rally: null });
+    expect(game.host.state.value.orders).toEqual({ soldiers: 40, nurses: 0, push: 'heart', rally: null });
     expect(readouts(game.root)).toEqual(['Soldiers · 40% · strike 140/s', 'Push · heart · striking depth 2', 'Rally · none']);
     expect(control(game.root, 'heart')?.getAttribute('aria-pressed')).toBe('true');
   });

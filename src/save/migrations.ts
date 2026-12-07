@@ -1,4 +1,4 @@
-import { bounty, heartOf, initialState, layOut, shellById } from '../engine/engine';
+import { bounty, carriedOn, heartOf, initialState, isPlanet, layOut, shellById } from '../engine/engine';
 import { D } from '../engine/num';
 import { encode } from './codec';
 import { isPlain } from './shape';
@@ -28,7 +28,7 @@ export interface SaveBlob {
 export const FORMAT = 'hive';
 
 /** The version a save is written at. Bump it, and add a migration, whenever the saved state's shape changes in a way old saves cannot load. */
-export const SAVE_VERSION = 9;
+export const SAVE_VERSION = 11;
 
 /**
  * Migrations, keyed by the version they upgrade from: `MIGRATIONS[n]` turns a
@@ -68,7 +68,35 @@ export const MIGRATIONS: Readonly<Record<number, (blob: SaveBlob) => SaveBlob>> 
   }),
   // 9 brings the ladder (spec 06): every older save attempts Lilith, the only shell before it, bound to no vows; her fall, if she has fallen, is recorded and paid.
   8: (blob) => ({ ...blob, version: 9, state: withLadder(blob.state) }),
+  // 10 brings the carried plate (spec 07): owed if the save's planet time already grants an option, else never. Planet time of the wrong shape is passed on for the shape check to reject.
+  9: (blob) => ({ ...blob, version: 10, state: withCarried(blob.state) }),
+  // 11 brings the spur, the nectary and the nurse (spec 07): none of either kind deployed or lost, in the hive's counts by kind and a return report's start's, and a nurse share of 0 with no nurses hatched. Shapes that don't fit are passed on for the shape check to reject.
+  10: (blob) => ({ ...blob, version: 11, state: withNurses(withNewKindCounts(blob.state)) }),
 };
+
+/** A version 10 state with spur and nectary counts of 0 beside comb's and fort's: the hive's, and the start a session or report under way kept. */
+function withNewKindCounts(state: unknown): unknown {
+  if (!isPlain(state)) return state;
+  const counts = (byKind: unknown): unknown => (isPlain(byKind) ? { ...byKind, spur: 0, nectary: 0 } : byKind);
+  const counted = (kept: unknown): unknown => (isPlain(kept) ? { ...kept, deployed: counts(kept.deployed), buildingsLost: counts(kept.buildingsLost) } : kept);
+  const start = (holder: unknown): unknown => (isPlain(holder) && isPlain(holder.from) ? { ...holder, from: counted(holder.from) } : holder);
+  return { ...state, hive: counted(state.hive), session: start(state.session), report: start(state.report) };
+}
+
+/** A version 10 state with a nurse share of 0 in its orders and no nurse brood: the soldiers' share, the brood and the build plan as they were. */
+function withNurses(state: unknown): unknown {
+  if (!isPlain(state)) return state;
+  const orders = isPlain(state.orders) ? { ...state.orders, nurses: 0 } : state.orders;
+  const hive = isPlain(state.hive) ? { ...state.hive, nurseBrood: 0 } : state.hive;
+  return { ...state, orders, hive };
+}
+
+/** A version 9 state with `carried`: owed if its planet time already grants an option, else never owed. */
+function withCarried(state: unknown): unknown {
+  if (!isPlain(state) || !isPlain(state.planetTime)) return state;
+  const planetTime = Object.fromEntries(Object.entries(state.planetTime).filter(([p, s]) => isPlanet(p) && typeof s === 'number'));
+  return { ...state, carried: carriedOn({ planetTime }) };
+}
 
 /** Lilith, the shell every save before version 9 was laid out as. */
 const LILITH = shellById('lilith');

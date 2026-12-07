@@ -8,8 +8,9 @@
 import { changedPlan, mayBegin } from './plan';
 import { breatherLength } from './breather';
 import { showsOpening } from './opening';
+import { showsCarried } from './carried';
 import { mayRead } from './grimoire';
-import { mayCastes, mayPush } from './orders';
+import { mayCastes, mayNurses, mayPush } from './orders';
 import { mayRally } from './rally';
 import { changedBuildPlan } from './plan-edits';
 import { mayMove, mayTakeDown } from './building-moves';
@@ -81,8 +82,10 @@ const RULES: { readonly [T in Action['type']]: Rule<T> } = {
   setOverrun: { waits: ANY, legal: always },
   setMute: { waits: ANY, legal: always },
   seeOpening: { waits: ANY, legal: (s) => showsOpening(s) },
+  seeCarried: { waits: ANY, legal: (s) => showsCarried(s) },
   readEntry: { waits: ANY, legal: (s, a) => mayRead(s, a.concept) },
   setCastes: { waits: TENDING, legal: (s, a) => mayCastes(s, a.soldiers) },
+  setNurses: { waits: TENDING, legal: (s, a) => mayNurses(s, a.nurses) },
   setPush: { waits: TENDING, legal: (s, a) => mayPush(s, a.push) },
   setRally: { waits: TENDING, legal: (s, a) => mayRally(s, a.rally) },
   addToPlan: { waits: TENDING, legal: (s, a) => changedBuildPlan(s, a) !== null },

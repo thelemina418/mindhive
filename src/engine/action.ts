@@ -35,10 +35,14 @@ export type Action =
   | { readonly type: 'setMute'; readonly on: boolean; readonly at: number }
   /** The Opening's `Begin`: it never shows again. */
   | { readonly type: 'seeOpening'; readonly at: number }
+  /** The carried plate's dismiss control: it never shows again. */
+  | { readonly type: 'seeCarried'; readonly at: number }
   /** A Grimoire entry read: its unseen dot clears. */
   | { readonly type: 'readEntry'; readonly concept: Concept; readonly at: number }
   /** The caste mix: the soldiers' share of the hatching, in whole percent. */
   | { readonly type: 'setCastes'; readonly soldiers: number; readonly at: number }
+  /** The caste mix's nurse share (spec 07): the nurses' share of the hatching, in whole percent. */
+  | { readonly type: 'setNurses'; readonly nurses: number; readonly at: number }
   | { readonly type: 'setPush'; readonly push: Push; readonly at: number }
   /** The rally marker: a cell's key, or null to clear it. */
   | { readonly type: 'setRally'; readonly rally: string | null; readonly at: number }

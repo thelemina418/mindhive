@@ -4,11 +4,11 @@
  * order, each with its price and points, the next one marked inset, and the
  * allowance readout. Once strength shows (`showsStrength`, spec 05), the next
  * allowance point's price sits on its button beside that readout.
- * Each kind can be moved earlier or later or removed, and a kind added to
- * the end. Every control asks `permits`, so all are drawn disabled in focus
+ * Each kind can be moved earlier or later or removed, and a kind held
+ * (`kindsHeld`: comb, fort and each a planet has granted) added to the end. Every control asks `permits`, so all are drawn disabled in focus
  * and breathers, as is any edit that would change nothing.
  */
-import { BUILDING_KINDS, permits, planReadout, showsStrength, strengthReadout, type Action, type GameState, type Intent } from '../engine/engine';
+import { kindsHeld, permits, planReadout, showsStrength, strengthReadout, type Action, type GameState, type Intent } from '../engine/engine';
 import { D, fmt } from '../engine/num';
 import { sender } from './send';
 
@@ -48,7 +48,7 @@ export function BuildPlan({ state: s, dispatch, now }: BuildPlanProps) {
         ))}
       </ol>
       <span class="plan-add" role="group" aria-label="Add to the plan">
-        {BUILDING_KINDS.map((kind) => (
+        {kindsHeld(s).map((kind) => (
           <span key={kind}>{control({ type: 'addToPlan', kind }, `Add ${kind}`, `+ ${kind}`)}</span>
         ))}
       </span>

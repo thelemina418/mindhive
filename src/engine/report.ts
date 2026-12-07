@@ -10,14 +10,17 @@ import { shellOf } from './shells';
 import { bees } from './hive';
 import { fallen, front, frontWord } from './front';
 import { habitById } from './habit-lookups';
-import { TUNING } from './tuning';
+import { breatherRate } from './blessings';
 import { wholeMinutes as minutes } from './minutes';
 import { total } from './buildings';
 import { paid, tributeSince } from './ladder';
+import { planetLevel } from './levels';
+import { grantName, grantsBetween } from './options';
+import { PLANET_SYMBOL, type Planet } from './planets';
 import { BUILDING_KINDS, type ByKind, type GameState, type ReportStart } from './state';
 
-/** Which line of the report: each appears at most once, in this order. */
-export type ReportLineKind = 'falls' | 'header' | 'ground' | 'deposits' | 'deployed' | 'buildingsLost' | 'honey' | 'bounty' | 'tribute' | 'bees' | 'heart' | 'stall' | 'banked';
+/** Which line of the report: each appears at most once, in this order, but `level`, once for ☉ and once for the session's planet. */
+export type ReportLineKind = 'falls' | 'header' | 'ground' | 'deposits' | 'deployed' | 'buildingsLost' | 'honey' | 'bounty' | 'tribute' | 'bees' | 'heart' | 'stall' | 'level' | 'banked';
 
 /** One line of the return report, as a readout: its name, its number or change, and its detail (null for none). */
 export interface ReportLine {
@@ -71,6 +74,7 @@ const parts = (...xs: (string | null)[]): string | null => xs.filter((x) => x !=
  * honey, the royal jelly its bounty paid (`Royal jelly · +18 · bounty`) and its
  * tribute paid (`Royal jelly · +0.2 · tribute`), bees, cells to the shell's
  * heart (`Samael · 9 cells to her heart`), where the front stalled, and the
+ * planets whose level rose (`☉ Sun · level 3 · allowance +1`), and the
  * breather banked. A
  * report from an older save, with no start kept, shows its header and the
  * breather banked only.
@@ -80,7 +84,7 @@ export function returnReport(state: GameState): ReportLine[] {
   if (!r) return [];
   const focus = r.kind === 'session';
   // Simulated seconds as the report's own time: credited time for focus, real time for a breather.
-  const inReportTime = (simulated: number): number => (focus ? simulated : simulated / TUNING.breather);
+  const inReportTime = (simulated: number): number => (focus ? simulated : simulated / breatherRate(state));
   const header = focus ? line('header', `${minutes(r.credited)} min of focus`, habitById(state, r.habit)?.name ?? null) : line('header', 'Breather', `${minutes(r.seconds)} min`);
   const banked = focus && r.breather !== null ? [line('banked', 'Breather banked', `${minutes(r.breather)} min`)] : [];
   const from = r.from;
@@ -122,7 +126,25 @@ export function returnReport(state: GameState): ReportLine[] {
     const stalled = minutes(inReportTime(still));
     if (stalled > 0 && Number.isFinite(depth)) out.push(line('stall', 'Stalled', `${stalled} min`, `at depth ${depth}`));
   }
+  if (focus) out.push(...levelLines(state, r.planet, r.credited));
   return [...out, ...banked];
+}
+
+/**
+ * The planets whose level a session's `credited` seconds raised, ☉ first,
+ * then `planet` (its habit's), each `☉ Sun · level 3 · allowance +1`, the
+ * grant left out of a level that grants none (spec 07). Read from planet time
+ * now less the session's: nothing is kept for it.
+ */
+function levelLines(state: GameState, planet: Planet, credited: number): ReportLine[] {
+  return [...new Set<Planet>(['Sun', planet])].flatMap((p) => {
+    const now = state.planetTime[p] ?? 0;
+    const level = planetLevel(now, p);
+    const was = planetLevel(Math.max(0, now - credited), p);
+    if (level === was) return [];
+    const grants = grantsBetween(p, was, level).map(grantName);
+    return [line('level', `${PLANET_SYMBOL[p]} ${p}`, `level ${level}`, parts(...grants))];
+  });
 }
 
 /** Each kind's count now less its count at the start. */

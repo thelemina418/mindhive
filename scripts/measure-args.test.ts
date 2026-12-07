@@ -3,11 +3,23 @@ import { parseArgs } from './measure-args';
 
 describe('npm run measure’s arguments (#233)', () => {
   it('records 10 minutes of play at ×30 from seed 5 on Lilith unless told otherwise', () => {
-    expect(parseArgs(['--record'])).toEqual({ ok: true, mode: 'record', minutes: 10, speed: 30, seed: 5, shell: 'lilith' });
+    expect(parseArgs(['--record'])).toEqual({ ok: true, mode: 'record', minutes: 10, speed: 30, seed: 5, shell: 'lilith', standing: null });
   });
 
   it('reads the minutes, the speed, the seed and the shell, in any order', () => {
-    expect(parseArgs(['--seed', '11', '--record', '--speed', '60', '--shell', 'ghagsheblah', '--minutes', '2.5'])).toEqual({ ok: true, mode: 'record', minutes: 2.5, speed: 60, seed: 11, shell: 'ghagsheblah' });
+    expect(parseArgs(['--seed', '11', '--record', '--speed', '60', '--shell', 'ghagsheblah', '--minutes', '2.5'])).toEqual({ ok: true, mode: 'record', minutes: 2.5, speed: 60, seed: 11, shell: 'ghagsheblah', standing: null });
+  });
+
+  it('begins with a spur standing on --spur (spec 07)', () => {
+    expect(parseArgs(['--record', '--spur', '--shell', 'ghagsheblah'])).toMatchObject({ ok: true, shell: 'ghagsheblah', standing: 'spur' });
+  });
+
+  it('begins with nurses hatched on --nurse (spec 07)', () => {
+    expect(parseArgs(['--record', '--nurse'])).toMatchObject({ ok: true, standing: 'nurse' });
+  });
+
+  it('begins with a nectary standing on --nectary (spec 07)', () => {
+    expect(parseArgs(['--nectary', '--record'])).toMatchObject({ ok: true, shell: 'lilith', standing: 'nectary' });
   });
 
   it('refuses no mode, naming the usage', () => {

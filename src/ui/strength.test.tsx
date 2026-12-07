@@ -91,12 +91,12 @@ describe('the strength panel (spec 05, UI)', () => {
   it('buys a level with a click: the level and readout rise, and the ledger’s honey falls by the price', () => {
     const app = play();
     app.session(50);
-    expect(honey(app.root)).toMatch(/^Honey · 12 750 /);
+    expect(honey(app.root)).toMatch(/^Honey · 12 832 /);
     button(app.root, 'Stingers').click();
     app.pass(16);
     expect(app.host.state.value.strength.levels.stingers).toBe(1);
     expect(rows(app.root)[1]).toBe('Stingers · 1 · strike ×1.7 · 273.7 → 465.2/s');
-    expect(honey(app.root)).toMatch(/^Honey · 2 750 /);
+    expect(honey(app.root)).toMatch(/^Honey · 2 832 /);
     // The next level costs 30 000, as do brood's and wax's first: drawn disabled, the panel kept.
     expect(buttons(app.root)).toEqual([
       ['30 000 honey', true],
@@ -133,7 +133,7 @@ describe('the strength panel (spec 05, UI)', () => {
     app.pass(16);
     expect(app.host.state.value.strength.levels.brood).toBe(1);
     expect(rows(app.root)[0]).toBe('Brood · 1 · hatching ×1.5 · 3.1 → 4.7/min');
-    expect(honey(app.root)).toMatch(/^Honey · 6 918 /);
+    expect(honey(app.root)).toMatch(/^Honey · 7 242 /);
   });
 
   it('buys a wax level with a click: its level and recovery rise, and the Inspector’s hold line shows the wax', () => {

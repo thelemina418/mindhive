@@ -1,3 +1,6 @@
+import type { Option } from './options';
+import type { Planet } from './planets';
+
 /**
  * The one table of tunable numbers. Every number the pace runner may tune
  * lives here (ADR 0005's method).
@@ -127,8 +130,34 @@ export const TUNING = {
   comb: { price: 150, points: 1, yield: 3, workers: 2 },
   /** The fort (spec 04, Buildings): it costs `price` honey and `points` of the allowance, and its cell and the held cells beside it recover × `recovery`. */
   fort: { price: 400, points: 2, recovery: 4 },
-  /** The allowance (spec 04, Buildings): the points standing buildings may cost in all, one budget in this chunk. */
+  /** The spur (spec 07, The kinds): it costs `price` honey and `points` of the allowance, and the soldiers' strike on the shell cells beside it is × `strike`. Granted by ♂'s level 1. */
+  spur: { price: 400, points: 2, strike: 1.5 },
+  /** The nectary (spec 07, The kinds): it costs `price` honey and `points` of the allowance, and each held deposit beside it makes honey × `honey`, with a comb's on it. Granted by ♀'s level 2. */
+  nectary: { price: 150, points: 1, honey: 1.5 },
+  /** The nurse (spec 07, The kinds and the caste): each nurse, posted at the Heart, adds `hatch` bees/s to the hatching before the brood's strength, Quickening, Ascesis and ♃'s blessing multiply it. Granted by ♃'s level 3. */
+  nurse: { hatch: 0.00001 },
+  /** The allowance (spec 04, Buildings; spec 07): the base of the one budget of points standing buildings may cost in all, beside the points bought and the planets' points. */
   allowance: 3,
+  /**
+   * The options (spec 07, Settled): at each row's `level` its `planet` grants
+   * `grant`, derived from planet time and never lost.
+   */
+  options: [
+    { planet: 'Mars', level: 1, grant: { type: 'kind', kind: 'spur' } },
+    { planet: 'Sun', level: 3, grant: { type: 'allowance', points: 1 } },
+    { planet: 'Venus', level: 2, grant: { type: 'kind', kind: 'nectary' } },
+    { planet: 'Jupiter', level: 3, grant: { type: 'caste', caste: 'nurse' } },
+    { planet: 'Sun', level: 6, grant: { type: 'allowance', points: 1 } },
+    { planet: 'Mercury', level: 4, grant: { type: 'allowance', points: 1 } },
+    { planet: 'Moon', level: 4, grant: { type: 'allowance', points: 1 } },
+    { planet: 'Sun', level: 8, grant: { type: 'allowance', points: 1 } },
+    { planet: 'Saturn', level: 5, grant: { type: 'allowance', points: 1 } },
+  ] as readonly Option[],
+  /**
+   * The blessings (spec 07, Settled): each planet's factor is
+   * `1 + step × level` on the one rate it acts on (`blessings.ts`).
+   */
+  blessings: { Sun: 0.01, Moon: 0.02, Mercury: 0.02, Venus: 0.02, Mars: 0.02, Jupiter: 0.02, Saturn: 0.02 } as Readonly<Record<Planet, number>>,
   /**
    * Strength (spec 05, Settled): each kind's level multiplies its effect by
    * `factor`, and its next level costs `price × growth^level` honey; an

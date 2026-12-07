@@ -3,13 +3,15 @@
  * run in happy-dom, which neither lays out nor animates; this plays a fresh
  * hive in Chromium and watches the map.
  *
- *   npm run measure -- --record [--minutes 10] [--speed 30] [--seed 5] [--shell lilith]
+ *   npm run measure -- --record [--minutes 10] [--speed 30] [--seed 5] [--shell lilith] [--spur | --nectary | --nurse]
  *
  * It builds the app in development mode (where `?speed=` works; production
  * compiles it out) into a temporary directory, serves the build on 127.0.0.1
  * at a free port, and opens it at `?speed=<speed>` in a fresh browser context:
  * no save, so a new game, its map seeded by `--seed` (the page's
- * `Math.random` is) and laid out as `--shell` (`?shell=`, spec 06). As the hive is frozen in tending (spec 03), it begins an
+ * `Math.random` is) and laid out as `--shell` (`?shell=`, spec 06), with
+ * `--spur` a spur standing (`?standing=spur`, spec 07), with `--nectary` a
+ * nectary (`?standing=nectary`), with `--nurse` nurses hatched (`?standing=nurse`). As the hive is frozen in tending (spec 03), it begins an
  * untimed focus session on no habit first. It samples the map every frame for `minutes` of play
  * (minutes × 60 ÷ speed seconds of wall time) and checks, by
  * `scripts/measure-record.ts`, that no dot moves more than one cell between
@@ -72,7 +74,7 @@ async function main(): Promise<number> {
     // tsx keeps function names with a `__name` helper the page lacks; the page functions need it defined there.
     await page.addInitScript('window.__name = (f) => f');
     await page.addInitScript(prepare, args.seed);
-    await page.goto(`${url}?speed=${args.speed}&shell=${args.shell}`);
+    await page.goto(`${url}?speed=${args.speed}&shell=${args.shell}${args.standing ? `&standing=${args.standing}` : ''}`);
     await page.waitForSelector('svg.map circle.bee, .elsewhere, .opening');
     // A fresh hive shows the Opening first (spec 03, Disclosure): Begin leaves it for the first screen.
     if (await page.locator('.opening').count()) await page.getByRole('button', { name: 'Begin', exact: true }).click();

@@ -3,7 +3,7 @@
  * breather, and tending. The pace run plays it, and so does each copy the
  * plain player plays forward before it buys (`buy.ts`).
  */
-import { apply, deploySite, isSession, strengthReadout, type Action, type GameState, type StrengthKind } from '../engine/engine';
+import { apply, deploySite, grantableKinds, holdsNurses, isSession, kindsHeld, strengthReadout, type Action, type GameState, type StrengthKind } from '../engine/engine';
 
 /** One focus session of the plain player: 50 minutes, fully visible (all trusted). */
 export const FOCUS_MINUTES = 50;
@@ -36,12 +36,13 @@ export function backToTending(state: GameState, at: number): GameState {
 
 /**
  * The plain player's tending (spec 04, Pace targets): it keeps default orders
- * and the default plan, and moves each fort to the cell `deploySite` gives a
- * fort once that fort is taken away (the free hive front cell where push back
- * is hardest), when that isn't the fort's own. Returns the state and whether
- * a fort moved.
+ * and the default plan until a planet grants a kind or the caste (`withGrantedKinds`), and
+ * moves each fort to the cell `deploySite` gives a fort once that fort is
+ * taken away (the free hive front cell where push back is hardest), when that
+ * isn't the fort's own. Returns the state and whether a fort moved.
  */
 export function tend(state: GameState, at: number): { state: GameState; moved: boolean } {
+  state = withGrantedKinds(state, at);
   let moved = false;
   for (const [from, kind] of Object.entries(state.buildings)) {
     if (kind !== 'fort') continue;
@@ -53,6 +54,30 @@ export function tend(state: GameState, at: number): { state: GameState; moved: b
   }
   return { state, moved };
 }
+
+/**
+ * The plain player's rule for each kind a planet grants (spec 07, The kinds),
+ * through `apply`: once the spur is held and its plan has none, the plan
+ * becomes `comb · spur · fort · comb`, the spur added and moved in after the
+ * first comb; once the nectary is held and its plan has none, it is added
+ * after the plan's first comb (`comb · nectary · spur · fort · comb`). The
+ * next mark stays on the kind it marked. Once the nurse is held and its
+ * orders hatch none, the nurse share is set to `NURSE_SHARE`.
+ */
+function withGrantedKinds(state: GameState, at: number): GameState {
+  // The nurse (spec 07, The kinds and the caste): a share of 10% once ♃ grants it.
+  if (holdsNurses(state) && state.orders.nurses === 0) state = act(state, { type: 'setNurses', nurses: NURSE_SHARE, at });
+  for (const kind of grantableKinds()) {
+    if (!kindsHeld(state).includes(kind) || state.buildPlan.kinds.includes(kind)) continue;
+    state = act(state, { type: 'addToPlan', kind, at });
+    const [from, to] = [state.buildPlan.kinds.length - 1, state.buildPlan.kinds.indexOf('comb') + 1];
+    if (to !== from) state = act(state, { type: 'movePlanItem', from, to, at });
+  }
+  return state;
+}
+
+/** The plain player's nurse share once ♃ grants the caste (spec 07), in whole percent. */
+export const NURSE_SHARE = 10;
 
 /** What a purchase buys: a kind's next level, or the next allowance point. */
 export type Bought = StrengthKind | 'point';
@@ -98,6 +123,12 @@ export interface Cycled {
   readonly stopped: boolean;
 }
 
+/** The habit the plain player's next session is on: its active habits in turn, in the order made, by the sessions played so far (null with none). */
+export function nextHabit(state: GameState): string | null {
+  const habits = state.habits.filter((h) => !h.archived);
+  return habits.length ? habits[state.history.filter(isSession).length % habits.length]!.id : null;
+}
+
 /**
  * From tending at `at`: a 50-minute session on the next habit in rotation,
  * ended at its plan, the way back to tending (`backToTending`), then the
@@ -105,9 +136,7 @@ export interface Cycled {
  * `walk`; when one stops short, so does the cycle.
  */
 export function sessionAndBreather(state: GameState, at: number, walk: Walk): Cycled {
-  const habits = state.habits.filter((h) => !h.archived);
-  const habit = habits.length ? habits[state.history.filter(isSession).length % habits.length]!.id : null;
-  state = act(state, { type: 'beginFocus', habit, minutes: FOCUS_MINUTES, at });
+  state = act(state, { type: 'beginFocus', habit: nextHabit(state), minutes: FOCUS_MINUTES, at });
   at += FOCUS_MINUTES * 60 * 1000;
   state = walk(state, at);
   if (state.clock! < at) return { state, at: state.clock!, session: false, breather: false, stopped: true };

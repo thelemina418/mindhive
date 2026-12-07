@@ -74,7 +74,7 @@ describe('the wax readout (spec 05, Engine)', () => {
 
 describe('brood and wax in tending (spec 05, Engine)', () => {
   it('leave levels, honey, the brood and the ground as they were through an hour of tending', () => {
-    // 130 minutes saved, 66 117 honey, cover both first levels (30 000 each).
+    // 130 minutes saved, 68 192 honey, cover both first levels (30 000 each).
     const s = acted(saved(130), { type: 'buyLevel', kind: 'brood', at: 130 * MIN }, { type: 'buyLevel', kind: 'wax', at: 130 * MIN });
     const later = advance(advanceTo(s, 190 * MIN), 3600, 'tending');
     expect(later.strength.levels).toEqual({ brood: 1, stingers: 0, wax: 1 });

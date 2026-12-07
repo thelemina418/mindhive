@@ -3,14 +3,15 @@
  * time. The engine is pure: it never reads a clock, and is handed every time.
  */
 import { archiveHabit, createHabit, reattuneHabit, renameHabit, restoreHabit, setIntention } from './habits';
-import { answerHonesty, away, closeStretch, credit, elapsedSeconds, endFocus, endsAfter, holdsAway, holdsInStretch, join, levelledPlanet, pauseFocus } from './focus';
+import { answerHonesty, away, closeStretch, creditAndPlay, elapsedSeconds, endFocus, endsAfter, holdsAway, holdsInStretch, join, levelledPlanet, pauseFocus } from './focus';
 import { beginFocus, setPlan } from './plan';
 import { breathe, endBreather, skipBreather, takeBreather } from './breather';
 import { permits } from './permits';
 import { seeOpening } from './opening';
+import { seeCarried } from './carried';
 import { noteConcepts, readEntry } from './grimoire';
 import { play } from './play';
-import { setCastes, setPush } from './orders';
+import { setCastes, setNurses, setPush } from './orders';
 import { setRally } from './rally';
 import { editPlan } from './plan-edits';
 import { moveBuilding, takeDown } from './building-moves';
@@ -32,12 +33,14 @@ export { isShellId, SHELLS, shellById, shellOf, type Shell, type ShellId } from 
 export { toSeed } from './rng';
 export { isShare, ordersReadout, SHARE_STEP } from './orders';
 export { byRally, nearestRally } from './rally';
-export { allowance, deploySite, planReadout, points, price, showsBuildPlan, type PlanItem } from './buildings';
-export { bees, cellHoneyRate, honeyRate, judged, posts, recoveryOn, shellRecoveryOn, strikes, type Bees, type Post } from './hive';
+export { allowance, deploySite, kindsHeld, planReadout, points, price, showsBuildPlan, type PlanItem } from './buildings';
+export { bees, cellHoneyRate, hatchingNow, honeyRate, nursesHatching, judged, posts, recoveryOn, shellRecoveryOn, strikes, type Bees, type Post } from './hive';
 export { fallen, fallsIn, fortRecovery, front, frontWord, hiveFront, hiveRecovery, judge, notches, press, pushedOn, standsFast, type FrontWord, type Judgement } from './front';
 export { permits, waitsFor, type Intent, type Permit, type Wait } from './permits';
 export { almanac, almanacNow, dayView, type Almanac, type AlmanacDay, type AlmanacHabit, type AlmanacRow, type AlmanacStats, type DayBlock, type DayView, type LocalDay } from './almanac';
-export { levelProgress, levelThreshold, planetLevel, type LevelProgress } from './levels';
+export { levelOf, levelProgress, levelThreshold, planetLevel, type LevelProgress } from './levels';
+export { gather, grantableKinds, grantName, holdsNurses, isAllowance, optionsHeld, planetReadout, showsPlanets, type Grant, type OptionsHeld, type GrantedCaste, type Option, type PlanetReadout } from './options';
+export { blessing, BLESSING_EFFECT, breatherRate } from './blessings';
 export { attunablePlanets, isIntention, mayReattune, mayRestore, nameTaken, nextHabitId } from './habits';
 export { bankedFor, elapsedSeconds, pastPlanSeconds, plannedBegin, plannedBreather, plannedEndReached, remainingSeconds, secondsToAnnouncedEnd, sessionBreather } from './focus';
 export { isFocusLength, isNewHabit, planDraft, settlePlan, type NewHabit, type PlanChange, type PlanDraft, type PlanRefusal, type SettledPlan } from './plan';
@@ -54,6 +57,7 @@ export { levelPrice, strengthFactor, strikePerSoldier } from './strength';
 export { mayBuyLevel, showsStrength, strengthReadout, type LevelReadout, type Per, type StrengthReadout } from './buying';
 export { wholeMinutes } from './minutes';
 export { seeOpening, showsOpening } from './opening';
+export { carriedOn, carriedReadout, seeCarried, showsCarried, type CarriedPlate } from './carried';
 export { byLaterShell, CONCEPTS, FLAGGED, grimoireEntries, hasUnseen, NO_GRIMOIRE, type Concept, type Flagged, type Grimoire, type GrimoireEntry, type LaterShell } from './grimoire';
 
 /**
@@ -106,10 +110,14 @@ export function apply(state: GameState, action: Action): GameState {
       return state.mute === action.on ? state : { ...state, mute: action.on };
     case 'seeOpening':
       return seeOpening(state);
+    case 'seeCarried':
+      return seeCarried(state);
     case 'readEntry':
       return readEntry(state, action.concept);
     case 'setCastes':
       return setCastes(state, action.soldiers);
+    case 'setNurses':
+      return setNurses(state, action.nurses);
     case 'setPush':
       return setPush(state, action.push);
     case 'setRally':
@@ -172,7 +180,7 @@ function passWithin(state: GameState, seconds: number, mode: Mode): GameState {
     if (holdsInStretch(state)) return { ...state, session: { ...s, stretch: join(s.stretch, held) } };
     return { ...state, session: { ...s, provisional: join(s.provisional, held) } };
   }
-  const played = play(credit(state, seconds, planet ? { [planet]: seconds } : {}), seconds);
+  const played = creditAndPlay(state, seconds, planet ? { [planet]: seconds } : {});
   return s.mode === 'focus' ? { ...played, session: { ...played.session, trusted: s.trusted + seconds } } : played;
 }
 

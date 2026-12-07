@@ -67,7 +67,8 @@ afterEach(() => {
 async function banked() {
   const { b, open } = inBrowser();
   const app = open();
-  app.tab.dispatch({ type: 'beginFocus', habit: 'h1', minutes: 50, at: b.now() });
+  // On no habit: ☽ stays at level 0, so the breather plays at its base rate.
+  app.tab.dispatch({ type: 'beginFocus', habit: null, minutes: 50, at: b.now() });
   app.pass(50 * MIN);
   await app.press('End');
   await app.press('Tend');

@@ -13,7 +13,7 @@ const kinds = (s: GameState) => ({ levels: s.strength.levels, points: s.strength
 
 describe('the plain player buys strength (spec 05, Pace runner)', () => {
   it('buys the purchase that takes ground soonest: a new hive’s first ground falls sooner to sharper stingers', () => {
-    // 120 minutes saved: 58 513 honey, enough for stingers (10 000) and then brood, stingers or wax (30 000).
+    // 120 minutes saved: 60 131 honey, enough for stingers (10 000) and then brood, stingers or wax (30 000).
     const rich = saved(120);
     expect(couldAfford(rich)).toBe(2);
     const { state, bought } = buyStrength(rich, rich.clock!);

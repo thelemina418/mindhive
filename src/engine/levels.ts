@@ -28,6 +28,9 @@ export function planetLevel(seconds: number, planet: Planet): number {
   return level;
 }
 
+/** `planet`'s level now, from its credited time: the one lookup the options, the blessings and the pace report share. */
+export const levelOf = (state: Pick<GameState, 'planetTime'>, planet: Planet): number => planetLevel(state.planetTime[planet] ?? 0, planet);
+
 /** Where a planet stands: its level, its credited hours, the hours its next level needs, and the share of the way there. */
 export interface LevelProgress {
   readonly planet: Planet;

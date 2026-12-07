@@ -5,11 +5,13 @@
  * disclosed. `play` deploys from the plan through `siteOn` and `ready`. Pure.
  */
 import { gte, type Num } from './num';
-import { HEART, type Cell } from './map';
-import { fortCovers, hiveFrontOf, pushedOn } from './front';
+import { HEART, neighbours, type Cell } from './map';
+import { fortCovers, hiveFrontOf, pushedOn, spurStrike, strikeOrder, type Aim } from './front';
+import { bees } from './hive';
 import { shellOf, type Shell } from './shells';
 import { byRally } from './rally';
-import { allowanceTotal } from './strength';
+import { allowanceTotal, holdingFactor } from './strength';
+import { optionsHeld } from './options';
 import { TUNING } from './tuning';
 import { forbids, vowsNow } from './vows';
 import { BUILDING_KINDS, type BuildingKind, type Buildings, type BuildPlan, type ByKind, type GameState, type VowId } from './state';
@@ -20,11 +22,20 @@ export const price = (shell: Shell, kind: BuildingKind): number => Math.round(TU
 /** The allowance points a standing building of `kind` costs. */
 export const points = (kind: BuildingKind): number => TUNING[kind].points;
 
+/** The kinds granted from the start (spec 04): comb and fort. Every other is a planet's option (spec 07). */
+const BASE_KINDS: readonly BuildingKind[] = ['comb', 'fort'];
+
+/** The building kinds the hive holds now, in the plan panel's order: comb and fort, and each the planets have granted. */
+export const kindsHeld = (state: Pick<GameState, 'planetTime'>): BuildingKind[] => {
+  const granted = optionsHeld(state).kinds;
+  return BUILDING_KINDS.filter((kind) => BASE_KINDS.includes(kind) || granted.includes(kind));
+};
+
 /** The points the standing `buildings` cost in all. */
 export const pointsUsed = (buildings: Buildings): number => Object.values(buildings).reduce((n, kind) => n + points(kind), 0);
 
-/** The allowance (spec 04, Buildings; spec 05): the points standing buildings cost, and the budget, its base plus the points bought. */
-export const allowance = (state: GameState): { used: number; total: number } => ({ used: pointsUsed(state.buildings), total: allowanceTotal(state.strength) });
+/** The allowance (spec 04, Buildings; spec 05; spec 07): the points standing buildings cost, and the budget, its base plus the points bought and the planets' points. */
+export const allowance = (state: GameState): { used: number; total: number } => ({ used: pointsUsed(state.buildings), total: allowanceTotal(state) });
 
 /** All of a count by kind. */
 export const total = (counts: ByKind): number => BUILDING_KINDS.reduce((n, kind) => n + counts[kind], 0);
@@ -44,8 +55,8 @@ interface Rule {
 /** Push back equal but for the float sums' last digits. */
 const EVEN = 1e-9;
 
-/** Each kind's rule on `cells` of `shell` with `buildings` standing. */
-const RULES: Readonly<Record<BuildingKind, (shell: Shell, cells: Cells, buildings: Buildings) => Rule>> = {
+/** Each kind's rule on `cells` of `shell` with `buildings` standing, the soldiers aimed as `aim` says. */
+const RULES: Readonly<Record<BuildingKind, (shell: Shell, cells: Cells, buildings: Buildings, aim: Aim) => Rule>> = {
   // The richest free cell by yield: a deposit when one is free, else plain ground.
   comb: (_shell, cells) => ({ by: (a, b) => cells[b]!.yield - cells[a]!.yield }),
   // A front cell: one no fort covers first, then the hardest pressed.
@@ -58,16 +69,29 @@ const RULES: Readonly<Record<BuildingKind, (shell: Shell, cells: Cells, building
       by: (a, b) => covered(a) - covered(b) || (Math.abs(pushed(b) - pushed(a)) > EVEN ? pushed(b) - pushed(a) : 0),
     };
   },
+  // A front cell beside the shell cell struck first, by the push and the rally marker; a struck cell a spur already faces goes after every other.
+  spur: (shell, cells, buildings, aim) => {
+    const order = strikeOrder(shell, cells, buildings, aim);
+    const place = new Map(order.map((key, i) => [key, spurStrike(shell, buildings, key) > 1 ? i + order.length : i]));
+    const faces = (key: string): number => Math.min(...neighbours(shell, key).map((n) => place.get(n) ?? Infinity));
+    return { may: (key) => faces(key) < Infinity, by: (a, b) => faces(a) - faces(b) };
+  },
+  // Ground between deposits, never one: the cell beside the most held deposits, ties by the richest; beside none, never.
+  nectary: (shell, cells) => {
+    const beside = (key: string): Cell[] => neighbours(shell, key).flatMap((n) => (cells[n]?.side === 'hive' && cells[n]!.yield > 1 ? [cells[n]!] : []));
+    const rich = (key: string): number => beside(key).reduce((n, c) => n + c.yield, 0);
+    return { may: (key) => cells[key]!.yield <= 1 && beside(key).length > 0, by: (a, b) => beside(b).length - beside(a).length || rich(b) - rich(a) };
+  },
 };
 
 /**
  * Where `kind` would deploy on `cells` of `shell` with `buildings` standing: the best
- * free held cell by the kind's rule, ties toward `rally`, then by key; null
+ * free held cell by the kind's rule, ties toward `aim`'s rally marker, then by key; null
  * with none. `play`'s form of `deploySite`.
  */
-export function siteOn(shell: Shell, cells: Cells, buildings: Buildings, kind: BuildingKind, rally: string | null): string | null {
-  const { may = () => true, by } = RULES[kind](shell, cells, buildings);
-  const tie = byRally(rally);
+export function siteOn(shell: Shell, cells: Cells, buildings: Buildings, kind: BuildingKind, aim: Aim): string | null {
+  const { may = () => true, by } = RULES[kind](shell, cells, buildings, aim);
+  const tie = byRally(aim.rally);
   return (
     freeHeld(cells, buildings)
       .filter(may)
@@ -76,7 +100,8 @@ export function siteOn(shell: Shell, cells: Cells, buildings: Buildings, kind: B
 }
 
 /** Where the hive would deploy `kind` now (spec 04, Buildings), or null with no site for it. */
-export const deploySite = (state: GameState, kind: BuildingKind): string | null => siteOn(shellOf(state), state.map.cells, state.buildings, kind, state.orders.rally);
+export const deploySite = (state: GameState, kind: BuildingKind): string | null =>
+  siteOn(shellOf(state), state.map.cells, state.buildings, kind, { push: state.orders.push, rally: state.orders.rally, soldiers: bees(state).soldiers, holding: holdingFactor(state) });
 
 /**
  * The plan's next kind, when the hive can pay its honey on `shell` and its points are
@@ -119,10 +144,11 @@ export interface PlanItem {
   readonly next: boolean;
 }
 
-/** The build plan readout (spec 04, UI): its kinds in order, each with its price and points, the next marked, and the allowance (`1 of 3`). */
+/** The build plan readout (spec 04, UI): its kinds in order, each with its price and points, the next marked, and the allowance (`1 of 3`), and the planets' points apart once there are any (`4 of 6 · 2 from planets`, spec 07 story 44). */
 export function planReadout(state: GameState): { kinds: readonly PlanItem[]; allowance: string } {
   const { used, total: budget } = allowance(state);
   const { next } = passedOver(state.buildPlan, vowsNow(state));
   const kinds = state.buildPlan.kinds.map((kind, i) => ({ kind, price: `${price(shellOf(state), kind)} honey`, points: points(kind) === 1 ? '1 point' : `${points(kind)} points`, next: i === next }));
-  return { kinds, allowance: `${used} of ${budget}` };
+  const planets = optionsHeld(state).allowance;
+  return { kinds, allowance: planets > 0 ? `${used} of ${budget} · ${planets} from planets` : `${used} of ${budget}` };
 }

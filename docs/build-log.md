@@ -4739,3 +4739,422 @@ Pace grid · 80h · TUNING as committed
 - **The 8-hour fast test has its margin back**: profiling `advance(initialState(5), 8h, 'focus')` (a CPU profile of an esbuild bundle) put about 70% of the time in `neighbours`, `axialOf` and `keyOf`: `judge` calls `hiveFrontOf` for every front cell each time the soldiers change, and `neighbours` parsed the key and built six keys on every call. The ladder made each call dearer still, looking the shell's grid up in a `WeakMap` (chunk 05's map read module constants). The grid now keeps each place's neighbour list (`Grid.beside`), worked out once. The run takes about 220 ms on this machine, from about 900 (master before the spec: about 880). The states it plays are equal byte for byte (a hash of four shells' 12-hour runs, before and after). The budget is unchanged.
 - **Re-attuning leaves the day view's past where it was**: a session in the history records the planet its time was credited to (`SessionEntry.planet`, its habit's as it ended, ☉ for none), and `dayView` reads it, falling back to the habit's planet now only for an entry without one. No habit could be re-attuned before version 9, so the v9 migration (`withLadder`) records each session's habit's planet (☉ for none or an unknown habit); the import from the game as built does the same, as the built history kept no planet. `historyFits` accepts a planet or none. `SAVE_VERSION` stays 9. Tests: `reattune.test.ts` (the day view after re-attuning), `ladder-save.test.ts` (v8 sessions stamped Moon and ☉), `built-import.test.ts`.
 - **Pace is green, pins unchanged**: CI run https://github.com/thelemina418/mindhive/actions/runs/47769955681 (check, fast and pace on `97bfc800`), every pin in `run.pace.test.ts` as #269 recorded them. The pace job took 3½ minutes (#268's took 12), from the faster `neighbours`.
+
+## Rewrite 07: Planets
+
+### #272 Planets 07: Settle the words and docs
+
+**Built** (docs only; no code, `TUNING` or test changed):
+- **`GLOSSARY.md`**: new entries **Spur** (♂'s building kind), **Nectary** (♀'s) and **Nurse** (♃'s caste), each with _Avoid_ words. **Caste** names the three, the mix being the non-worker castes' shares with workers the rest; **Post** names a nurse's; **Allowance** is one budget of base, bought and planet points, the swarm keeping the planets' ("categories come with planets" is gone); **Planet level** grants options at set levels, derived from planet time, never stored; **Blessing** is always on, `1 + step × level`; **Swarm** keeps the planets' allowance points.
+- **`docs/spec/07-planets.md`**: its Open section is now **Settled**, with #271's decisions: the option table, each kind's and the caste's rule (and the plain player's rule for each), the blessings and their steps, blessings always on and the plain player's seven habits (both the author's), allowance as one budget, the disclosure rule, the import plate and the Goal unchanged. From here on it wins over #271.
+- **`docs/design/progression-map.md`**: the Planets table gains each planet's options and blessing; the Swarm table clears the allowance points bought and keeps the planets'.
+- **`DESIGN.md`**: the built "planet bar (spec 14)" rule is replaced by the rewrite's planet row (gold line only, symbol and level, the next session's habit planet marked with a lozenge, shown from the first option). `.impeccable/design-full.md` gains a matching **Planet row** component. The rule sits in the body, not the frontmatter, so the design-files test, which compares frontmatter, is unaffected and passes.
+- **ADR 0005**: a note that the rewrite's plain player keeps seven habits, one a planet, amending ADR 0013's rotation for the runner, and uses each option by a fixed rule.
+
+**Improvised**
+- **The names are plain hive words, as comb, fort, worker and soldier are.** `philosophy.md`, Words 6 gives the mystical voice to shells, planets and Queen powers; building kinds and castes have been plain words, and a Latin kind beside comb and fort would read as a different kind of thing. The planet stays their source in the Inspector, so the name needs no symbolism (bible 9).
+  - **Spur** (was breach): one syllable like comb and fort, and it says what it does, drive the soldiers on where the push points. "Breach" read as a hole in the hive's own wall, and as an event rather than a building.
+  - **Nectary** (was gilding): a flower's nectar gland, Venus's domain in the hive's own world; it sits between deposits and makes them give more honey. "Gilding" suggested gold, which on this plate is the line colour (The One Gold Rule), and decoration rather than yield.
+  - **Nurse** kept: the real name of the bees that tend brood, plain, and nothing in the glossary claims it.
+  - None is a cut word (`src/words.test.ts`'s `CUT`) or banned in copy, and none collides with an existing term or _Avoid_ word.
+- **`TUNING` keys follow the names**: `spur.strike`, `nectary.honey` (not #271's `gilding.yield`: a cell's yield never changes, Yield in the glossary, so the key names the honey it multiplies) and `nurse.hatch`.
+- **"Option" stays a design-doc word**, not a glossary term: no copy #271 specifies uses it (the Inspector says `Next · level 5 · allowance +1`, the report `♂ Mars · level 1 · spur`). A later ticket that puts it in copy adds the entry first.
+- **The Settled section names its numbers starting values**, as spec 06's did: the re-derivation ticket may move levels and steps in `TUNING` and records it in this log.
+- **Left to the tickets that build them**: where the planet row sits, the plate's dismiss word, whether the nurse dial shares the soldiers' control, and which Grimoire concepts need a flag (#271, Further Notes).
+
+Pace: nothing moved; this ticket changes no code.
+
+### #273 Planets 07: Options table, allowance from planets, the planet row
+
+**Built**
+- **`TUNING.options`**: the option table, rows of `{ planet, level, grant }`, with this ticket's allowance rows (☉ 3, 6 and 8, ☿ 4, ☽ 4, ♄ 5, each +1). `Grant` is `{ type: 'allowance', points }`; the kind and caste grants join it with #276 onward.
+- **`src/engine/options.ts`**: `optionsHeld(state)` (the allowance points granted), `showsPlanets(state)` (any option reached), `planetReadout(state)` (each planet in Tree order: level, hours, `toNext`, `granted`, `next`, `habit`), `pointsByPlanet`, `grantsBetween` and `grantName`. All derived from `planetTime` through `planetLevel`; nothing stored, no save change.
+- **Allowance**: `allowanceTotal` now takes the state and adds the planets' points to the base and the points bought; `play`, `allowance` and `planReadout` read it. The swarm already cleared `strength.points` and kept `planetTime`, so it clears only the bought points. `planReadout`'s allowance names the planets' points: `1 of 5 · ☉ +1 · ☽ +1`.
+- **Return report**: a `level` line per planet whose level the session raised, ☉ first, then the session's planet: `☉ Sun · level 3 · allowance +1`. A breather never shows one.
+- **Grimoire**: **Planet level**, listed with the planet row (`showsPlanets`, no flag); **Allowance** gains a paragraph on the planets' points.
+- **UI**: `PlanetRow` (seven planets, `♂ 3`, the next session's habit planet marked `data-habit` with a ◇ before it); a click puts the planet in the Inspector, whose `planetLines` read `☉ Sun · level 3 · 3 h to 4`, `Habit · …`, `Allowance +1 · from level 3`, `Next · level 6 · allowance +1`.
+- **Plain player**: `HABITS` is seven habits, one a planet; `nextHabit` (in `cycle.ts`) works them in turn.
+
+**Improvised**
+- **Where the row sits**: in the top strip, after the ledger and the Goal, before the views, so it is in every view (hive, Almanac, Grimoire) and the bivouac. On the breather's calm screen it sits under `Return early`, drawn disabled: that screen has no Inspector to open.
+- **The Inspector's selection holds a planet's name**: `selected` (a cell key) also takes a `Planet`, told apart by `isPlanet`. A planet shows its lines alone, with no cell actions.
+- **The next session's habit planet** is the plan's habit (`planDraft`), ☉ for a session with no habit.
+- **Crediting before playing**, as #271's Engine section says: a focus call credits its seconds and then plays them, so a level crossed in a call grants its points from that call's steps. No split at the crossing.
+- **The report's level lines** sit after the stall line, before the breather banked, and are read from planet time now less the session's credited seconds, so the report keeps nothing new. They appear only on a report with a start kept (not an older save's).
+- **The plain player's order**: ☉ first (so its first session is on ☉, as before), then the rest in Tree order: Writing ☉, Study ♄, Teaching ♃, Running ♂, Drawing ♀, Languages ☿, Reading ☽.
+- **"Option" stays out of copy** (#272): the Grimoire and the Inspector say "allowance points" and "grants".
+
+Pace (CI run 47846634441, `npm run test:pace`, seed 0; check and fast green): pace moved, and the pins wait for #280, which owns the re-derivation. Lilith's attempt is unchanged (falls 2:44:11, every Lilith pin passes): nothing is granted before ☉'s level 3 at 5.5h. Gamaliel is unchanged (7:38:45). From Samael on each shell falls earlier, the planets' allowance points (☉ +1 at 5.5h and +1 at 24h, ☿ and ☽ at about 35h, ♄ later) letting the plan stand one more building:
+
+| Shell falls (credited) | Pinned (#269) | Now |
+| --- | --- | --- |
+| Samael | 13:20:00 | 13:10:35 |
+| A'arab Zaraq | 21:50:09 | 21:05:23 |
+| Thagirion | 33:10:38 | 31:42:47 |
+| Golachab | 47:36:26 | 46:02:32 |
+| Gha'agsheblah | 65:36:17 | 62:36:37 |
+
+Every fall is still in its band, and every per-attempt, farming, Queen power and tending target is still met. Three pace tests fail: the fall pins above (`fells each shell at its pinned credited time`), and Gha'agsheblah's recorded flicker, now 4 cells (19,-1 · 18,1 · 19,-2 · 23,0) where #269 pinned 2 (19,0 · 21,0), in `flickers on no shell but Gha'agsheblah` and `misses nothing but the recorded flicker`. Left for #280 to re-record.
+
+### #274 Planets 07: The import plate and save v10
+
+**Built**
+- **`carried`** on the state (`src/engine/carried.ts`): `'owed' | 'seen' | 'never'`. A new game starts `never`. `carriedOn(state)` is `owed` when the planet time already grants an option (`showsPlanets`), else `never`; `showsCarried` is owed and past the Opening; `seeCarried` (action `seeCarried`, permitted only while the plate shows) marks it `seen`.
+- **`carriedReadout(state)`**: one line per planet holding an option, in Tree order, `☉ Sun · level 8 · allowance +3`.
+- **Save version 10**: `MIGRATIONS[9]` sets `carried` from the save's planet time; nothing else changes. The shape check refuses any other value. `importBuilt` sets it the same way from the imported planet time (the `built-v30` fixture: owed, ☉ 11, ☽ 12, ♄ 7).
+- **UI**: `Carried.tsx`, the plate, in place of the screen as the Opening is, drawn after the Opening when both are owed. It reuses the Opening's plate styles (`.opening`), with the readout lines and one control.
+
+**Improvised**
+- **The dismiss word is `Continue`.** `Begin` is the Opening's and would read as starting a session; `Continue` says the game goes on from where the save left it, and is not banned copy.
+- **The line reads `☉ Sun · level 8 · …`**, not #274's `☉ Sun · 8 · …`: the return report's level lines (#273) and the Inspector say `level`, so the plate says it too.
+- **A planet's allowance points are summed into one grant** (`allowance +3`, not `allowance +1 · allowance +1 · allowance +1`). The kinds and the caste (#276 onward) will be named after it, one each.
+- **The plate has no heading**, only the readout lines and the control, as #274 says. Its landmark is labelled `Carried`.
+- **A save whose planet time is malformed** is passed on by the migration unchanged, for the shape check to refuse, as the other migrations do.
+
+Pace: nothing moved; this ticket changes no `TUNING`, player or play.
+
+### #275 Planets 07: Blessings
+
+**Built**
+- **`TUNING.blessings`**: each planet's step, 0.03 for ☉ and 0.05 for the rest.
+- **`src/engine/blessings.ts`**: `blessing(state, planet)` (`1 + step × level`, derived from planet time through `planetLevel`), `BLESSING_EFFECT` (harvest, breathers, expansion, deposits, strike, hatching, holding), `breatherRate` and `harvesting`.
+- **Each blessing acts on its one rate, in `play` and in every readout of it, through one helper each**:
+  - ☉ and ♀: `harvestOrder` takes `harvesting(state)`. A cell is worth its yield × ☉'s blessing, and a deposit (yield above 1) × ♀'s too. The yield never changes. The factors scale every cell or every deposit alike, so posting order is unchanged. Honey per second, a cell's honey and posts read it.
+  - ☽: `breathe` plays at `breatherRate`, and so does the return report's breather time.
+  - ☿: `shellRecovery` takes ☿'s blessing as a divisor (`shellRecoveryOn`, notches, the Inspector's hold and strike lines).
+  - ♂: `strikePerSoldier(state, strength?)` is × ♂'s blessing (strikes, the strength panel's stingers readout).
+  - ♃: `hatchRate` takes ♃'s blessing (the strength panel's brood readout, Quickening's bivouac readout).
+  - ♄: `holdingFactor(state, strength?)` is the wax × ♄'s blessing. Front's `wax` parameters are renamed `holding` (`heldRecovery`, `judge`, `strikableFront`, `Striking.holding`). The recovery readouts, the judge, notches and the wax readout read it.
+- **`creditAndPlay`** (`focus.ts`) replaces credit-then-play for visible and held focus. A call is split where a planet reaches its next level, on a whole millisecond. Each part plays at the levels it starts at, then is credited. This replaces #273's "crediting before playing … no split at the crossing", which made a level act on every step of the call that crossed it, so one long call and many short ones played differently once a blessing existed. Spec 07's Settled section ("from the next played second") wins over #271's Engine wording.
+- **`planetReadout`** gains `blessing: { effect, factor }`, and the planet's Inspector gains `Blessing · harvest ×1.09`.
+- **Grimoire**: **Blessing**, listed with the planet row (`showsPlanets`, no flag), after Planet level. The Breather entry adds "faster with ☽'s blessing".
+
+**Improvised**
+- **The Inspector's Blessing line is shown at every level**, `×1` at level 0, so a planet's Inspector says what its practice will do before it does anything. It sits after the habit line, before the grants.
+- **Effect words are spec 07's table's**, ☿'s included ("expansion", the shell's recovery ÷).
+- **♄ feeds the judge** (which front cells are worth striking), as the wax does, since both multiply the same held recovery. This is what moves Lilith (Pace below).
+- **The Grimoire's Blessing entry gives the steps as percents of the rate per level** (3% ☉, 5% the rest), read from `TUNING`.
+- **Fast pins moved by ☉'s and ☽'s blessings**: honey readouts in `strength.test.tsx`, `return-report.test.ts` and `strength-points.test.ts` (whose "under 60 000" case is now 115 minutes) were re-recorded. The spec 03 breather tests now bank from a session on no habit, so ☽ stays at level 0 and the breather plays ×2. The honey comments in `src/save/migrations.test.ts` still say 58 513 and 66 117 (now 60 131 and 68 192). They were left alone to keep out of #274's save code.
+
+Pace (CI run 47850748252, `npm run test:pace`, seed 0, on this branch merged with #274; check and fast green): pace moved, and the pins wait for #280, which owns the re-derivation.
+
+| Shell falls (credited) | Pinned (#269) | #273 | Now |
+| --- | --- | --- | --- |
+| Lilith | 2:44:11 | 2:44:11 | 3:37:46 ✗ (2:30 to 3:30) |
+| Gamaliel | 7:38:45 | 7:38:45 | 6:57:27 |
+| Samael | 13:20:00 | 13:10:35 | 11:24:46 |
+| A'arab Zaraq | 21:50:09 | 21:05:23 | 18:27:24 |
+| Thagirion | 33:10:38 | 31:42:47 | 26:40:00 |
+| Golachab | 47:36:26 | 46:02:32 | 35:55:31 ✗ (36:58 to 50:02) |
+| Gha'agsheblah | 65:36:17 | 62:36:37 | 46:50:37 ✗ (52:16 to 70:44) |
+
+- **Lilith is later, from ♄ alone.** `npm run pace -- --hours 4` with every step overridden to 0 gives 2:44:11 exactly, so the split at level crossings changes nothing by itself. With one planet's step at a time: ☉, ☽, ☿, ♀ and ♂ leave 2:44:11, ♃ gives 2:43:49, ♄ gives 3:40:33. ♄ reaches level 1 in the plain player's second session (Study). Its ×1.05 on held recovery makes more front cells pass the judge, and the strike spreads onto them. For #280: ♄'s step, or whether it should reach the judge at all.
+- **From Gamaliel on each shell falls earlier**, by about 25% at Gha'agsheblah. Golachab and Gha'agsheblah now fall below their bands.
+- **Lilith's other pins**: first ground, deployment and deposit are unchanged (1:28, 4:02, 7:30). The first stall is 2:18:00 (was 2:17:00). Cells changing hands by hour are 47, 42, 17 (was 18). The tendings on Lilith could afford 1, 2, 3, 3 levels (was 1, 2, 2), so "most tendings affording at most two levels" misses (2 of 4).
+- **Flicker**: Gha'agsheblah's recorded flicker is gone. Golachab now flickers 2 cells (22,-5 · 18,4) at about 32.7h.
+- Queen powers, farming and tending targets are still met. Eight pace tests fail, all for #280: Lilith's pins, cells changing hands, Lilith's affordability, the fall pins, the bands, the per-attempt targets, the flicker and the misses.
+
+### #276 Planets 07: The ♂ building kind
+
+**Built**
+- **`TUNING.spur`**: `{ price: 400, points: 2, strike: 1.5 }`, and the option table's first row, ♂ level 1 granting `{ type: 'kind', kind: 'spur' }`. `Grant` now takes a kind; `grantName` names it (`spur`), and `pointsOf` reads a grant's allowance points (none for a kind), so `optionsHeld`, `pointsByPlanet`, the carried plate and the planet Inspector sum only allowance.
+- **`BuildingKind`** gains `spur`; `BUILDING_KINDS` and `NO_KINDS` with it. `kindsHeld(state)` (`buildings.ts`) is comb and fort plus each kind the planets grant (`kindsGranted`, `options.ts`).
+- **The build plan**: `addToPlan` is refused for a kind not held (`plan-edits.ts`), and the panel offers only `kindsHeld`.
+- **Site rule**: `siteOn` takes an `Aim` (push, rally, soldiers, holding) in place of the rally marker alone, and `RULES.spur` ranks the free held cells by the first cell in `strikeOrder` (`front.ts`: the strikable front in the strike's order) that each faces. `deploySite`, `play`, the Inspector and the pace runner share it.
+- **Strike**: `spurStrike(shell, buildings, key)` is × `spur.strike` on a shell cell beside a spur. `strikeOn` takes it per cell, so `strikesBy` (the readouts, notches) and `play` read the same factor. The judge is unchanged.
+- **Save version 11**: `MIGRATIONS[10]` adds `spur: 0` to the hive's `deployed` and `buildingsLost` and to a session's or report's start.
+- **UI**: the spur's mark (`BuildingMark`, an arrowhead on a shaft, gold line), its Inspector line `Spur · strike ×1.5 beside`, ♂'s planet Inspector line `Spur · from level 1`, the carried plate's `♂ Mars · level 1 · spur`, and the Grimoire's **Spur** entry after Fort. The Planet level entry names the spur among the grants.
+- **Plain player**: `tend` (`cycle.ts`) makes the plan `comb · spur · fort · comb` through `addToPlan` and `movePlanItem` in the first tending where the spur is held and its plan has none.
+- **Measure**: `npm run measure -- --record --spur` opens the development build at `?standing=spur` (`standing` in `src/ui/shell-param.ts`), a new game with ♂ credited 30 minutes and a spur standing on its `deploySite`. Passed on Lilith (13 cells struck) and on Gha'agsheblah (8 cells struck), seed 5, 10 minutes at ×30.
+
+**Improvised**
+- **Price 400 honey** on Lilith (× the shell's prices), the fort's. #271 and the spec give its points (2) and strike but no honey price.
+- **The site when several cells face the first-struck cell**: the tie goes toward the rally marker, then by key, as every kind's does. A free held cell that faces no strikable cell is never a site, so a plan whose next kind is a spur waits while no struck cell has a free held neighbour.
+- **A second spur** goes beside the first struck cell no spur faces yet. Struck cells a spur already faces rank after every other, as a fort prefers a cell no fort covers.
+- **Spurs don't stack.** A shell cell beside two spurs is struck ×1.5, not ×2.25, as a cell beside two forts recovers ×4.
+- **The strike is multiplied after the shares**, so a spur adds strike and takes none from the other struck cells.
+- **The Grimoire's Spur entry is derived, with no flag.** #276 says "flagged", but a grant is derived from planet time, which never falls, so the state always keeps it. Planet level and Blessing (#273, #275) work the same way.
+- **A save bump for the counts.** `deployed` and `buildingsLost` are counted per kind, and the shape check requires each kind, so an older save needs `spur: 0`. The nectary (#277) will need the same.
+- **The plain player doesn't move its spurs.** Spec 07 gives the plain player's rule for the spur only as its plan. A spur stays where it deployed while the front moves on, unlike the fort, which the runner moves in each tending.
+- **The `?standing=spur` start** sets ♂'s time and the spur by hand, like `?shell=`, for development builds only. Measure plays a fresh hive, where no spur could stand in its first minutes.
+- **Also fixed**: `src/save/migrations.test.ts`'s honey comments now read 60 131 and 68 192 (checked: 60 131.27 and 68 191.93 honey), as #275 left noted.
+
+Pace (CI run 47855611918, `npm run test:pace`, seed 0; check and fast green in run 47855226496): pace moved, and the pins wait for #280, which owns the re-derivation. The same eight tests fail as in #275's run.
+
+| Shell falls (credited) | Pinned (#269) | #275 | Now |
+| --- | --- | --- | --- |
+| Lilith | 2:44:11 | 3:37:46 ✗ | 3:37:46 ✗ (2:30 to 3:30) |
+| Gamaliel | 7:38:45 | 6:57:27 | 8:02:56 |
+| Samael | 13:20:00 | 11:24:46 | 12:13:32 |
+| A'arab Zaraq | 21:50:09 | 18:27:24 | 19:47:59 |
+| Thagirion | 33:10:38 | 26:40:00 | 27:30:00 |
+| Golachab | 47:36:26 | 35:55:31 ✗ | 36:43:20 ✗ (36:58 to 50:02) |
+| Gha'agsheblah | 65:36:17 | 46:50:37 ✗ | 47:32:00 ✗ (52:16 to 70:44) |
+
+- **Lilith is unchanged.** The plain player's ♂ session (Running) is its fourth, so ♂ reaches level 1 near the end of Lilith's attempt. The plan takes the spur in the tending after she falls. Her other pins move as in #275: first stall 2:18:00, cells changing hands 47, 42, 17, tendings affording 1, 2, 3, 3.
+- **From Gamaliel on, each shell falls later than in #275**, by 41 to 80 minutes, and still earlier than #269's pins from Samael on. The spur costs 2 of the allowance's points beside comb and fort. With the plan `comb · spur · fort · comb` taking 6 points, the second comb waits on points longer. The spur stays where it deployed while the front moves away from it.
+- **A new miss**: Thagirion's first deployment is at 4:00:01 into its attempt, not within the first session. The plan waits on the spur's honey, points or site.
+- **Flicker**: Golachab now flickers one cell, 13,5 (taken 30:55:24, lost 31:03:18). In #275 it flickered two.
+- Queen powers and farming are still met. Every failure is for #280: Lilith's pins, cells changing hands, Lilith's affordability, the fall pins, the bands, the per-attempt targets, the flicker and the misses. For #280: the spur's price and points, and whether the plain player should move its spurs as it moves forts.
+
+### #277 Planets 07: The ♀ building kind
+
+**Built**
+- **`TUNING.nectary`**: `{ price: 150, points: 1, honey: 1.5 }`, and the option table's row ♀ level 2 granting `{ type: 'kind', kind: 'nectary' }`, between ☉ 3 and ☉ 6 as in spec 07's table. `kindsHeld`, `grantName`, the carried plate (`♀ Venus · level 2 · nectary`) and the planet Inspector (`Nectary · from level 2`) read it through #276's kind grants, unchanged.
+- **`BuildingKind`** gains `nectary`; `BUILDING_KINDS` and `NO_KINDS` with it. The build plan offers it, and `addToPlan` takes it, only once held.
+- **Site rule**: `RULES.nectary` (`buildings.ts`, the one deployment rule) takes a free held cell that is not a deposit, beside the most held deposits, ties by the richest (the sum of their yields), then the rally marker and key as every kind's.
+- **Honey**: `nectaryHoney(shell, buildings, key)` (`hive.ts`) is × `nectary.honey` on a held deposit beside a nectary. `harvestOrder` now takes the shell and multiplies a deposit's worth by it, with ☉'s and ♀'s blessings and a comb's ×3, so `play`, `honeyRate`, `cellHoneyRate` and `posts` read the same factor. A cell's yield never changes.
+- **Save version 11**: `MIGRATIONS[10]` (`withNewKindCounts`, was `withSpurCounts`) now adds `nectary: 0` beside `spur: 0`. No version above 10 has shipped (spec 07 reaches master in one PR), so the v10 → v11 migration was extended rather than a v12 added. `src/save/spur-save.test.ts` is now `kinds-save.test.ts`.
+- **UI**: the nectary's mark (`BuildingMark`, a drop of nectar with a fleck of light, gold line), its Inspector line `Nectary · ×1.5 honey on deposits beside`, and the Grimoire's **Nectary** entry after Spur. The Planet level entry names it among the grants (from `TUNING`).
+- **Plain player**: `withGrantedKinds` (`cycle.ts`) adds the nectary after the plan's first comb, through `addToPlan` and `movePlanItem`, in the first tending where it is held and its plan has none: `comb · nectary · spur · fort · comb`.
+- **Measure**: `npm run measure -- --record --nectary` opens the development build at `?standing=nectary`. The measure arguments' `spur: boolean` is now `standing: 'spur' | 'nectary' | null`. Passed on Lilith (142 dots, 9 cells struck) and on Gha'agsheblah (137 dots, 7 cells struck), seed 5, 10 minutes at ×30.
+
+**Improvised**
+- **Price 150 honey** on Lilith (× the shell's prices), the comb's, as the spur took the fort's: both cost 1 point. #271 and the spec give its points and honey factor but no price.
+- **A cell beside no held deposit is never a site**, as a spur needs a struck cell to face. A plan whose next kind is a nectary waits until a held deposit has a free, non-deposit held cell beside it.
+- **"The richest"** is the sum of the yields of the held deposits beside the cell.
+- **Nectaries don't stack.** A deposit beside two is ×1.5, not ×2.25, as with spurs and forts.
+- **A comb on the deposit** multiplies: ×3 × 1.5. A nectary's own cell gains nothing, since it is never a deposit.
+- **The Grimoire's Nectary entry is derived, with no flag**, as the Spur's (#276): a grant comes from planet time, which never falls.
+- **The Planet level entry was trimmed to stay under 80 words**: "in its domain" and "in the row" went. #278's nurse will push it over again.
+- **Both kinds granted in one tending** (an imported save, never the plain player, whose ♂ comes first): the spur's rule runs first, then the nectary's, giving the same `comb · nectary · spur · fort · comb`.
+- **`?standing=nectary` plays the fresh hive forward** in 10-second steps (at most an hour; on seed 5 Lilith takes 7:30 and Gha'agsheblah 17:30) until a nectary has a site, because a fresh hive holds no deposit. Measure's "the game played" figure includes that play (13.4 and 13.3 minutes).
+- **The plain player doesn't move its nectaries**, as it doesn't move its spurs.
+
+Pace (CI run 47858874865, `npm run test:pace`, seed 0; check and fast green in run 47858522614): pace moved, and the pins wait for #280, which owns the re-derivation. The same eight tests fail as in #275's and #276's runs.
+
+| Shell falls (credited) | Pinned (#269) | #276 | Now |
+| --- | --- | --- | --- |
+| Lilith | 2:44:11 | 3:37:46 ✗ | 3:37:46 ✗ (2:30 to 3:30) |
+| Gamaliel | 7:38:45 | 8:02:56 | 8:02:56 |
+| Samael | 13:20:00 | 12:13:32 | 12:13:32 |
+| A'arab Zaraq | 21:50:09 | 19:47:59 | 19:17:14 |
+| Thagirion | 33:10:38 | 27:30:00 | 26:51:18 |
+| Golachab | 47:36:26 | 36:43:20 ✗ | 36:40:00 ✗ (36:58 to 50:02) |
+| Gha'agsheblah | 65:36:17 | 47:32:00 ✗ | 46:42:02 ✗ (52:16 to 70:44) |
+
+- **Lilith, Gamaliel and Samael are unchanged.** The plain player's ♀ session (Drawing) is its fifth, so ♀ reaches level 2 at about 10.5h, in Samael's attempt. The plan takes the nectary in that tending. Lilith's other pins are as in #276.
+- **From A'arab Zaraq on, each shell falls earlier than in #276**, by 31 to 50 minutes: the nectary multiplies the deposits the combs work.
+- **Deployment misses moved.** Thagirion now has no deployment in its attempt (in #276 its first was at 4:00:01), and Golachab's first is 6:40:00 into it (it was in the first session). Gha'agsheblah's first is at 0:23:44. The plan never skips a kind, so it waits on whatever kind its mark sits on: the nectary's site (a free held non-deposit cell beside a held deposit), the spur's, or the honey. Not diagnosed here.
+- **Flicker**: none on any shell. #276's Golachab cell (13,5) is gone.
+- Queen powers, farming and tending targets are still met. Every failure is for #280: Lilith's pins, cells changing hands, Lilith's affordability, the fall pins, the bands, the per-attempt targets, the flicker and the misses. For #280: the nectary's price, and why Thagirion and Golachab wait so long to deploy with `comb · nectary · spur · fort · comb`.
+
+### #278 Planets 07: The ♃ caste
+
+**Built**
+- **`TUNING.nurse`**: `{ hatch: 0.00005 }`, and the option table's row ♃ level 3 granting `{ type: 'caste', caste: 'nurse' }`, between ♀ 2 and ☉ 6 as in spec 07's table. `Grant` gains the caste (`GrantedCaste`), and `grantName` names it (`nurse`); `holdsNurses(state)` (`options.ts`) says whether ♃ grants it now. The carried plate (`♃ Jupiter · level 3 · nurse`) and the planet Inspector (`Nurse · from level 3`) read it through the grants, unchanged in shape.
+- **The order**: `setNurses { nurses }` (`orders.ts`, `permits.ts`), refused while the nurse isn't held, off its 5% steps, or with the soldiers' share over 100 together; `setCastes` is refused past 100 with the nurses' too. `Orders` gains `nurses` (0 in `DEFAULT_ORDERS`).
+- **The hatching**: `HiveLife` gains `nurseBrood`. `hatchCastes` (`hive.ts`) generalises `hatchSoldiers`: the soldiers take theirs as before, the nurses theirs from what is left, the workers the rest, so no caste's brood ever falls. `castes` returns workers, soldiers and nurses. `hatchRate` takes the nurses: `nurse.hatch` each, added before brood strength, Quickening, Ascesis and ♃'s blessing multiply. `play` re-reads the hatch rate when the nurse count changes. `hatchingNow` and `nursesHatching` are the readouts' helpers; the Brood readout reads `hatchingNow`.
+- **Posts**: `Post` gains `nurses`, all at the Heart; `flock.ts` counts them among the Heart's dots.
+- **UI**: the orders panel's nurse row (`Nurses · 10% · hatching +0.4/min`, its own −/+ pair, `Fewer nurses`/`More nurses`), shown only once held; the ledger's `Bees` line adds `· n nurses` once held; the Heart's workers line adds `n nurses`; the Grimoire's **Nurse** entry after Nectary.
+- **Save**: v11 as #276 and #277 left it. `MIGRATIONS[10]` now also runs `withNurses`: a nurse share of 0 and a nurse brood of 0, the soldiers' share and the build plan as they were. The shape check requires both, the share in its steps with the soldiers' at most 100, and the two castes' broods at most the brood (with 1e-6 of float slack).
+- **Plain player**: `withGrantedKinds` (`cycle.ts`) sets the nurse share to `NURSE_SHARE` (10) through `apply` in the first tending where the nurse is held and the share is 0.
+- **Measure**: `npm run measure -- --record --nurse` opens the development build at `?standing=nurse`: a new game with ♃ credited 3 hours, a nurse share of 20% and a fifth of the first brood's whole bees (80) hatched as nurses, taken from the workers. Passed on Lilith (137 dots, 11 cells struck) and on Gha'agsheblah (137 dots, 6 cells struck), seed 5, 10 minutes at ×30.
+
+**Improvised**
+- **No new save version.** #278 asks for v10 → v11 with the nurse; #276 and #277 already made v11 and none of it has shipped (spec 07 reaches master in one PR), so the existing v10 → v11 migration was extended, as #277 did for the nectary.
+- **The nurse dial is its own order**, `setNurses`, with its own −/+ pair beside the soldiers' row, not a change to `setCastes`. Each dial is refused where the two would pass 100, so lowering one may be needed before raising the other.
+- **Soldiers fill first.** When both castes are short of their shares, the hatching goes to the soldiers first (exactly as before, so a nurse share of 0 plays bit for bit as #277), then the nurses, then the workers. A raised nurse share is reached by taking the workers' part of the hatching.
+- **`nurse.hatch` 0.00005 bees/s** (0.18 an hour each). Neither #271 nor the spec gives it: a starting value for #280 to move (a nurse adds 0.5% of `brood.hatch`, so 200 nurses double the base hatch before the held cells).
+- **The Grimoire's Nurse entry is derived, with no flag**, as the Spur's and Nectary's: a grant comes from planet time, which never falls.
+- **The Planet level entry went over 80 words** with the nurse (84). It now says "earned by credited focus" (was "by real hours of credited focus") and "Click a planet for its hours and grants." (was "its level, hours to the next and grants"). The grants list names the caste with the kinds (`optionLevels`, was `kindLevels`).
+- **The ledger names the nurses once the caste is held**, even at 0, so the castes readout always shows every caste the hive may hatch.
+- **A new attempt hatches no nurses at first.** `attempt` casts the first brood with the soldiers' default share and no nurses; the orders' nurse share (kept through a swarm) takes effect from the hatching.
+- **`?standing=nurse` hatches nurses by hand**, as `?standing=spur` stands a spur, so measure draws them from the first frame.
+
+Pace (CI run 47862963324, `npm run test:pace`, seed 0; check and fast green in run 47862708121): pace moved, and the pins wait for #280, which owns the re-derivation. The same eight tests fail as in #275's to #277's runs.
+
+| Shell falls (credited) | Pinned (#269) | #277 | Now |
+| --- | --- | --- | --- |
+| Lilith | 2:44:11 | 3:37:46 ✗ | 3:37:46 ✗ (2:30 to 3:30) |
+| Gamaliel | 7:38:45 | 8:02:56 | 8:02:56 |
+| Samael | 13:20:00 | 12:13:32 | 12:13:32 |
+| A'arab Zaraq | 21:50:09 | 19:17:14 | 19:17:14 |
+| Thagirion | 33:10:38 | 26:51:18 | 25:01:52 ✗ (25:30 to 34:30) |
+| Golachab | 47:36:26 | 36:40:00 ✗ | 34:10:00 ✗ (36:58 to 50:02) |
+| Gha'agsheblah | 65:36:17 | 46:42:02 ✗ | 40:50:00 ✗ (52:16 to 70:44) |
+
+- **Lilith to A'arab Zaraq are unchanged.** ♃ reaches level 3 at about 21h, after A'arab Zaraq falls, so the plain player first sets its 10% in Thagirion's attempt. Lilith's other pins are as in #276 and #277.
+- **From Thagirion on, each shell falls earlier**: Thagirion by 1:49 (now under its band, a new miss), Golachab by 2:30 and Gha'agsheblah by 5:52. The nurses raise the hatching, and the larger brood outweighs the workers given up.
+- **Deployment misses**: Thagirion still has no deployment; Golachab's first is now 8:20:00 into it (was 6:40:00); Gha'agsheblah's is still 0:23:44.
+- **Flicker**: none on any shell, as in #277.
+- Queen powers, farming and tending targets are still met. Every failure is for #280: Lilith's pins, cells changing hands, Lilith's affordability, the fall pins, the bands (now Thagirion's too), the per-attempt targets, the flicker and the misses. For #280: `nurse.hatch` and the plain player's 10%, which pull the late ladder further under its bands.
+
+### #279 Planets 07: The pace report reads the planets
+
+**Built**
+- **`src/pace/planets.ts`**: `Granted` (an option row, the credited hour its planet crossed the level, the shell attempted) and `grantedBetween(before, after)`, which times each option to the credited second from the planet's time past the threshold; `Fell` and `fellAt` (each planet's blessing in Tree order and the nurses standing at a shell's first fall); `longestOptionGap` (from the start, through each option, to Gha'agsheblah's fall or the run's end before it) against `MAX_OPTION_GAP_HOURS` (15); `neverUsed` (a granted kind never deployed, the nurse with none at any fall) and `planetsMissed`, which `missed` (`targets.ts`) now adds; `importedStart`, `carriedLevels` and `Imported`.
+- **`src/pace/run.ts`**: `PaceReport` gains `options` and `fell`; `Attempt` gains `deployed: { spur, nectary }`. The run reads the options each session-and-breather cycle granted, and the blessings and nurses at each first fall.
+- **`src/pace/imported.ts`**: `runImported(hours, planetTime, seed)`, the plain player's ladder from a new game carrying a planet time, and `BUILT_FIXTURE`, the built-v30 fixture's path.
+- **`src/pace/format-planets.ts`**: the report's planet lines (options granted, the longest gap, blessings at each fall, options used, options never used) and the imported start's lines; the grid's five planet columns (`PLANET_HEADS`, `planetCells`). `formatReport` takes the imported start as a third argument, and a `GridRow` carries it.
+- **`npm run pace`** runs each seed's imported start too, from the fixture through `importBuilt`; the pace test logs it, and gains four tests: every option granted with no gap over 15h, each kind and the caste used, a blessing reading at every fall, the imported start run.
+- **Fast tests** (`src/pace/planets.test.ts`, crafted reports): the gap and its bounds, the options-used target judged only on granted options and only once Gha'agsheblah fell, each new report line and grid column, `grantedBetween` on a real session crossing ♂ level 1, and the imported start from the fixture. `format.test.ts`'s whole-report and grid pins gained the new lines and columns.
+
+**Improvised**
+- **Deployments count every kind.** The runner's `deployments` (the First deployment milestone, ground events and the walk's fine stepping) counted comb and fort only, so a spur or nectary deployed was no event. It now counts every kind. This is why #277's and #278's "Thagirion has no deployment" and Golachab's late one are gone: the plan's next kind was a spur or nectary, deployed in the first session and never counted.
+- **The options' gap runs from the start of the run**, and the first option's time counts as a gap, as the last option's to Gha'agsheblah's fall does. An option granted after her fall is left out.
+- **Options used is judged only once Gha'agsheblah falls**, and only for options granted: a shorter run (`--hours`) would call an option granted near its end unused. A kind is used if deployed in any attempt, the nurse if any stood at any fall.
+- **The imported start is a new game with only the fixture's planet time** (its credited time 0, its carried plate marked seen, the plain player's own seven habits), so its falls read in the same credited hours as the plain player's. The fixture carries ☉ 11, ☽ 12 and ♄ 7.
+- **The grid's blessings column is the last fall's**, not every fall's: seven falls of seven factors would not fit a cell. The report prints every fall.
+- **The grid's options-used column** is spurs and nectaries deployed in all, and the nurses at the last fall, ✗ when an option granted went unused.
+- **The pins were not touched.** No existing pace pin reads the report's shape, so the same eight fail as in #275 to #278's runs, all for #280.
+
+Pace (CI run 47866888338, `npm run test:pace`, seed 0; check and fast green in run 47866434480). The falls are #278's, unchanged (this ticket changes no `TUNING`, play or player): Lilith 3:37:46 ✗, Gamaliel 8:02:56, Samael 12:13:32, A'arab Zaraq 19:17:14, Thagirion 25:01:52 ✗, Golachab 34:10:00 ✗, Gha'agsheblah 40:50:00 ✗. The same eight pace tests fail; the four new ones pass. Every first deployment is now in its attempt's first session (0:04:02, 0:04:38, 0:00:01, 0:00:01, 0:03:24, 0:04:58, 0:06:15 into each), so the misses are Lilith's affordability (2 of 4) and the four falls out of band.
+
+The new lines, for #280's starting point:
+
+```
+Options granted, credited time and the shell attempted
+  3:00:00  ♂ Mars level 1 · spur · Lilith
+  5:30:00  ☉ Sun level 3 · allowance +1 · Gamaliel
+  9:50:00  ♀ Venus level 2 · nectary · Samael
+  19:40:00  ♃ Jupiter level 3 · nurse · A'arab Zaraq
+  24:00:00  ☉ Sun level 6 · allowance +1 · Thagirion
+  34:10:00  ☿ Mercury level 4 · allowance +1 · Golachab
+  35:00:00  ☽ Moon level 4 · allowance +1 · Gha'agsheblah
+Longest gap between options, through Gha'agsheblah's fall · 10.2h · ☉ allowance +1 (24.0h) → ☿ allowance +1 (34.2h) (target at most 15h).
+Blessings at each fall
+  Lilith · ♄ ×1.05 · ♃ ×1.05 · ♂ ×1.05 · ☉ ×1.06 · ♀ ×1.00 · ☿ ×1.00 · ☽ ×1.00
+  Gamaliel · ♄ ×1.10 · ♃ ×1.05 · ♂ ×1.05 · ☉ ×1.09 · ♀ ×1.05 · ☿ ×1.05 · ☽ ×1.05
+  Samael · ♄ ×1.10 · ♃ ×1.10 · ♂ ×1.10 · ☉ ×1.12 · ♀ ×1.10 · ☿ ×1.10 · ☽ ×1.10
+  A'arab Zaraq · ♄ ×1.15 · ♃ ×1.10 · ♂ ×1.10 · ☉ ×1.15 · ♀ ×1.10 · ☿ ×1.10 · ☽ ×1.10
+  Thagirion · ♄ ×1.15 · ♃ ×1.15 · ♂ ×1.15 · ☉ ×1.18 · ♀ ×1.15 · ☿ ×1.15 · ☽ ×1.15
+  Golachab · ♄ ×1.20 · ♃ ×1.20 · ♂ ×1.20 · ☉ ×1.21 · ♀ ×1.20 · ☿ ×1.20 · ☽ ×1.15
+  Gha'agsheblah · ♄ ×1.20 · ♃ ×1.20 · ♂ ×1.20 · ☉ ×1.21 · ♀ ×1.20 · ☿ ×1.20 · ☽ ×1.20
+Options used (target: each kind and the caste granted, used)
+  Spurs deployed, each attempt · 0 · 1 · 1 · 1 · 1 · 1 · 1
+  Nectaries deployed, each attempt · 0 · 0 · 0 · 1 · 1 · 1 · 1
+  Nurses at each fall · Lilith 0 · Gamaliel 0 · Samael 0 · A'arab Zaraq 0 · Thagirion 693 · Golachab 1547 · Gha'agsheblah 1652
+Options never used, for the author to cut or change · none.
+Imported start, the built-v30 fixture’s planet time (reported, not judged) · ♄ 7 · ☉ 11 · ☽ 12
+  2:13:56  Lilith falls, its own 2:13:56
+  4:49:58  Gamaliel falls, its own 2:36:02
+  7:55:25  Samael falls, its own 3:05:27
+  13:34:33  A'arab Zaraq falls, its own 5:39:08
+  19:22:51  Thagirion falls, its own 5:48:18
+  27:30:00  Golachab falls, its own 8:07:09
+  34:10:00  Gha'agsheblah falls, its own 6:40:00
+```
+
+- **The gap and options-used targets are met** on seed 0: the longest gap is 10.2h, and the spur, nectary and nurse are each used. ☉ 8 (45.5h) and ♄ 5 (56h) are never granted, because Gha'agsheblah falls at 40:50; once #280 moves the falls back into band they will be, and the gap from ☽ 4 (35h) to ☉ 8 is 10.5h.
+- **The plain player stands one spur and at most one nectary an attempt**; the nectary waits until A'arab Zaraq for a site.
+- **The imported start walks the ladder faster** than the plain player, about 6.7h ahead by Gha'agsheblah (34:10 against 40:50), with ☉ ×1.33, ☽ ×1.6 and ♄ ×1.35 from the start. Reported only; for the author, alongside #280's blessing steps.
+- For #280: run the grid with `npm run pace -- --seeds 0,1,4,5,7,42`; each row now carries the imported start, so a grid takes about twice as long.
+
+### #280 Planets 07: Re-derive and re-record the pins
+
+**Built**
+- **The planets' tables re-derived** (`src/engine/tuning.ts`): smaller blessing steps (`blessings`) and a smaller nurse hatch (`nurse.hatch`). The option table, the spur's and nectary's prices, points and factors, the plain player's rules and the ladder's tables are unchanged.
+- **The pace pins re-recorded** (`src/pace/run.pace.test.ts`): Lilith's fall, each shell's fall, the sessions played, flicker (now none on seed 0) and `missed(report)` (now empty).
+- **Fast pins moved by the steps**: `blessings.test.ts` (each factor at its level), `options.test.ts` and `planets.test.tsx` (the planet readout and Inspector's blessing), `return-report.test.ts` (+13 445 honey, was +13 619) and `strength.test.tsx` (the ledger's honey after a 50- and a 90-minute session).
+- **Docs**: `docs/spec/07-planets.md`'s Settled section gives the final steps, the nurse's hatch, the spur's and nectary's prices, and the option table's times on the re-derived run. `docs/design/progression-map.md`'s Planets table gives the new steps.
+
+**Final numbers** (`TUNING`)
+
+| What | Value | Was |
+| --- | --- | --- |
+| `blessings.Sun` | 0.01 | 0.03 |
+| `blessings.Moon`, `Mercury`, `Venus`, `Mars`, `Jupiter`, `Saturn` | 0.02 each | 0.05 each |
+| `nurse.hatch` | 0.00001 bees/s a nurse | 0.00005 |
+
+**What was decided, and why**
+- **The blessings were the whole overshoot.** With every step at 0, the options alone (spur, nectary, nurse at 0.00005, the planets' allowance points) left seed 0's falls in band: Gha'agsheblah at 57:22:22, Golachab at 44:10:00. So the steps had to shrink, not the options move.
+- **♄'s step and the judge.** ♄'s blessing still feeds the judge, as the wax does; both multiply the same held recovery, and a judge that read one and not the other would let a readout disagree with the strike. What made Lilith late was the size of ♄'s first level, not the rule. `--hours 4.5` with ♄'s step alone at 0, 0.01, 0.02, 0.03 and 0.04 (others as #279) gave Lilith 2:43:49, 2:43:48, 2:43:47, 3:35:53 and 3:38:07, the last two with 3 levels affordable in 2 of her 4 tendings. Between 0.02 and 0.03 the ×1.0x at ♄ level 1 lets more of her front pass the judge and the strike spreads. At 0.02 Lilith falls at 2:44:01 (2:44:11 pinned by #269), and 3:20:00 on seeds 5 and 7 as #269 had. **For any later re-derivation: a ♄ step of 0.03 or more costs Lilith a session.**
+- **The steps tried, seed 0** (`--override blessings.<planet>=…`; ☉ / the rest / ♄):
+  - 0 / 0 / 0: Gha'agsheblah 57:22:22, 1 cell flickering on Golachab.
+  - 0.01 / 0.01 / 0.01: 53:24:27.
+  - 0.01 / 0.02 / 0.02: 48:20:00 ✗, 2 cells flickering on Gha'agsheblah.
+  - 0.015 / 0.025 / 0.02: 49:57:29 ✗.
+  - 0.02 / 0.03 / 0.02: 50:15:42 ✗.
+  - #275's 0.03 / 0.05 / 0.05: 40:50:00 ✗, Lilith 3:37:46 ✗.
+
+  Under about 0.02 a step is barely felt (×1.10 by Gha'agsheblah). Smaller steps alone could only bring the falls into band at about 0.01, where a blessing is a rounding error in the Inspector. So the steps stopped at 0.01 for ☉ (which levels from every session, so climbs about twice as fast) and 0.02 for the rest, and the remaining hours came from the nurse.
+- **The nurse's hatch was #278's starting value, flagged for this ticket.** At 0.05% of `brood.hatch` a nurse, the plain player's 10% share gave about 3 000 nurses by Gha'agsheblah, doubling the hatching: #278 alone moved her fall 5:52 earlier. With the steps at 0.01 / 0.02, `nurse.hatch` 0.00005, 0.00002, 0.00001 and 0 gave Gha'agsheblah 48:20:00, 55:00:00 (3 cells flickering on Golachab), 55:31:16 and 56:42:21. At 0.00001 a nurse still beats the worker given up (1:11 earlier than a nurse doing nothing), so the 10% share stays a real choice, and seed 0 flickers nowhere.
+- **Option levels unchanged.** The longest gap is 10.5h on every seed (☽ 4 at 35.0h → ☉ 8 at 45.5h), under the 15h target, and every row, ♄ 5 at 53.8h included, is granted before Gha'agsheblah falls on every seed (54:10:00 at the earliest, seed 1). Moving a level would only bunch them.
+- **Ladder tables unchanged**: every rung is met without them.
+- **The spur's price (400 honey, 2 points) and the nectary's (150, 1) stay.** Both are used on every seed (5 spurs and 5 nectaries deployed on each). The falls don't need them moved, and the order is steps, then levels, then the ladder.
+- **The plain player still doesn't move its spurs or nectaries.** No target needs it, and spec 07 gives the rule for each as its plan only. Left as #276 and #277 recorded it.
+
+**Pace** (seed 0, `npm run pace -- --seed 0`; old is #269's pins, then #279's run on #275–#278's starting values):
+
+| Milestone (credited) | #269 | #279 | Now | Band | Grid, six seeds |
+| --- | --- | --- | --- | --- | --- |
+| Lilith falls | 2:44:11 | 3:37:46 ✗ | 2:44:01 | 2:30 to 3:30 | 2:44:01 to 3:20:00, **met** |
+| Gamaliel falls | 7:38:45 | 8:02:56 | 7:00:50 | 5:57 to 8:03 | 7:00:50 to 7:02:54, **met** |
+| Samael falls | 13:20:00 | 12:13:32 | 12:40:32 | 10:37 to 14:23 | 11:58:21 to 12:40:32, **met** |
+| A'arab Zaraq falls | 21:50:09 | 19:17:14 | 20:56:31 | 17:00 to 23:00 | 19:24:13 to 20:56:31, **met** |
+| Thagirion falls | 33:10:38 | 25:01:52 ✗ | 30:00:46 | 25:30 to 34:30 | 28:20:20 to 30:28:53, **met** |
+| Golachab falls | 47:36:26 | 34:10:00 ✗ | 42:21:16 | 36:58 to 50:02 | 40:12:09 to 42:35:01, **met** |
+| Gha'agsheblah falls | 65:36:17 | 40:50:00 ✗ | 55:31:16 | 52:16 to 70:44 | 54:10:00 to 56:12:13, **met** |
+| Longest gap between options | | 10.2h | 10.5h | at most 15h | 10.5h, **met** |
+
+- **Falls**: every shell in its band on every seed. The late ladder sits in the lower part of its bands (Gha'agsheblah about 10h ahead of #269), the blessings and options carrying about a sixth of the climb by her fall. That is the help spec 07 asks real hours to give, without walking the ladder.
+- **Per-attempt targets**: first ground under 10 minutes (0:00:17 to 0:01:28), first deployment and first deposit within the first session (by 0:09:11 and 0:12:01), longest flat stretch at most 2.5h (seed 5, Golachab): **met** on every attempt and seed.
+- **Could-afford guardrail**: Lilith 3 of 3 tendings at most two levels (#279: 2 of 4 ✗); every later attempt 3 of 4 to 15 of 15. **Met** on every attempt and seed.
+- **Farming**: the next shell better on every rung and seed (seed 0: 1.37 → 6.18 … 5.15 → 26.11). **Met.**
+- **Queen powers**: every one bought on every seed (Fecund 5, Viaticum 4, Quickening 3, Temenos 1). **Met.** Fort moves after the first hour 28 to 31 (at least 1). **Met.** Honey per second never 0, tending never changed the game. **Met.**
+- **Options**: all nine granted on every seed, the same credited times (the plain player's rotation is the same on every seed); each used on every seed (5 spurs, 5 nectaries, 2 950 to 2 983 nurses at the last fall). **Met.**
+- **Flicker: a miss, moved.** #269's pinned miss on Gha'agsheblah (1 or 2 cells on every seed) is gone on every seed. Instead Golachab loses back 1 cell on seeds 1, 5, 7 and 42 (none on 0 or 4). It is the same cause #269 recorded (a cell taken at the stall line is judged alone, and the next cell taken elsewhere thins the guard), now on the rung where the late ladder's stall line sits longest. It was not scanned for further: on seed 0 the values tried moved flicker between rungs rather than removing it (0.01 / 0.02 with the nurse at 0.00005: 2 cells on Gha'agsheblah; at 0.00002: 3 on Golachab; at 0: 2 on Golachab), and #269 showed `strike.margin` costs Lilith a session. Raised with the author with #269's: the fix is the judge rule offered in #269, out of spec 07's scope. Seed 0, which the pins read, has none, so the pins record no flicker.
+- **Imported start** (the built-v30 fixture's planet time, ☉ 11, ☽ 12, ♄ 7; reported, not judged): seed 0 Lilith 2:50:43, Gamaliel 6:13:21, Samael 10:50:00, A'arab Zaraq 16:56:49, Thagirion 25:50:00, Golachab 36:01:22, Gha'agsheblah 48:53:33. On the grid her fall is 44:10:00 to 48:53:33, 6.4 to 10.5h ahead of the plain player's. #279's 34:10 came from ×1.33 to ×1.6 blessings; now they are ×1.11 to ×1.24 from the start, so the imported player climbs faster but still takes every rung in its own hours. Lilith takes longer than the plain player's on seeds 0, 1 and 4 (2:50:43 or 2:49:56 against 2:44:01): the fixture's ♄ 7 is ×1.14 holding from the first second, which spreads the strike as #275 found.
+- Sessions: 78 (#269) → 66.
+
+**Pins re-recorded**: `src/pace/run.pace.test.ts`, describe `the plain player on the ladder`, from `npm run pace -- --seed 0` (the comments name #280): Lilith's first fall 9 841 s (was 9 851; first ground 88, deployment 242, deposit 450, stall 8 220 unchanged; changes of hands 47, 42, 18, ground 4, 51, 93, fort moves 1, 1, 1, afford 1, 2, 2 and the first buys unchanged); each shell's first fall (`lilith-falls` 9841, `gamaliel-falls` 25250, `samael-falls` 45632, `aarab-zaraq-falls` 75391, `thagirion-falls` 108046, `golachab-falls` 152476, `ghagsheblah-falls` 199876); 66 sessions; the powers each bivouac bought (unchanged). `flickers on no shell` replaces #269's pin of Gha'agsheblah's two cells, and `misses nothing` replaces `misses nothing but the recorded flicker`. Pace green in CI run 47879529582 (check, fast and pace on `097cac7e`).
+
+**Scan method** (ADR 0005, How to re-derive). The single-seed scans ran a few at a time on this machine through a throwaway wrapper around `runPace` and `missed`, which skipped the imported start to halve each run (about 5 minutes a seed); its arguments are the same `--override` paths. The grid is the committed command. `R` stands for `--override blessings.Sun=0.01` and `--override blessings.<every other planet>=0.02`:
+
+```sh
+npm run pace -- --seed 0                                                        # #279's state: Lilith 3:37:46, Gha'agsheblah 40:50:00
+npm run pace -- --hours 4.5 --override blessings.Saturn=<0, 0.01, 0.02, 0.03, 0.04>   # Lilith 2:43:49, 2:43:48, 2:43:47, 3:35:53, 3:38:07
+npm run pace -- --seed 0 --override blessings.<every planet>=0                  # Gha'agsheblah 57:22:22
+npm run pace -- --seed 0 --override blessings.<every planet>=0.01               # 53:24:27
+npm run pace -- --seed 0 R                                                      # 48:20:00 ✗
+npm run pace -- --seed 0 --override blessings.Sun=0.015 --override blessings.<the rest>=0.025 --override blessings.Saturn=0.02   # 49:57:29 ✗
+npm run pace -- --seed 0 --override blessings.Sun=0.02 --override blessings.<the rest>=0.03 --override blessings.Saturn=0.02     # 50:15:42 ✗
+npm run pace -- --seed 0 --override blessings.Sun=0.02 --override blessings.<the rest>=0.03 --override blessings.Saturn=0.02 --override nurse.hatch=0.00002   # 52:07:26 ✗
+npm run pace -- --seed 0 R --override nurse.hatch=<0.00002, 0.00001, 0>         # 55:00:00 (Golachab flickers 3), 55:31:16, 56:42:21
+npm run pace -- --seed <1, 4, 5, 7, 42> R --override nurse.hatch=0.00001       # every fall in band; Golachab flickers 1 on seeds 1, 5, 7, 42
+npm run pace -- --seeds 0,1 ; npm run pace -- --seeds 4,5 ; npm run pace -- --seeds 7,42   # the committed tables, run side by side: the grid below, rows gathered in seed order
+```
+
+Pace grid · 80h · TUNING as committed
+
+| Seed | Lilith falls (2:30 to 3:30) | Gamaliel falls (5:57 to 8:03) | Samael falls (10:37 to 14:23) | A'arab Zaraq falls (17:00 to 23:00) | Thagirion falls (25:30 to 34:30) | Golachab falls (36:58 to 50:02) | Gha'agsheblah falls (52:16 to 70:44) | First ground, into each attempt (under 10 minutes) | First deployment, into each attempt (within the first session) | First deposit taken, into each attempt (within the first session) | Longest flat stretch, each attempt (at most 3h) | Tendings that could afford at most 2 levels, each attempt (at least 3 in 4) | Flicker, each attempt (none) | Farming, jelly a credited hour retaken → next, each rung (the next better) | Queen powers bought | Levels bought | Fallback buys | Fort moves after the first hour (at least one) | Honey/s ever 0 | Changes of hands, busiest hour after the first (counted) | Options granted (credited) | Longest gap between options (at most 15h) | Blessings at the last fall | Options used: spurs · nectaries deployed · nurses at the last fall (each granted, used) | Imported start, falls (reported) |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 0 | 2:44:01 | 7:00:50 | 12:40:32 | 20:56:31 | 30:00:46 | 42:21:16 | 55:31:16 | 0:01:28 · 0:01:00 · 0:00:43 · 0:00:46 · 0:00:33 · 0:00:24 · 0:00:17 | 0:04:02 · 0:04:49 · 0:00:01 · 0:00:01 · 0:03:43 · 0:05:35 · 0:07:14 | 0:07:30 · 0:03:37 · 0:01:10 · 0:02:14 · 0:00:33 · 0:01:36 · 0:00:36 | 0.6h · 0.7h · 0.7h · 0.7h · 1.3h · 1.2h · 1.4h | 3 of 3 · 4 of 4 · 6 of 6 · 9 of 9 · 10 of 10 · 13 of 13 · 15 of 15 | none · none · none · none · none · none · none | 1.37 → 6.18 · 2.00 → 7.62 · 2.57 → 12.58 · 4.46 → 16.40 · 5.15 → 26.11 | Fecund 5 · Viaticum 4 · Quickening 3 · Temenos 1 | Brood 6 · Stingers 18 · Wax 5 · allowance points 0 | 0 | 31 | no | 83 | ♂ spur 3.0h · ☉ allowance +1 5.5h · ♀ nectary 9.8h · ♃ nurse 19.7h · ☉ allowance +1 24.0h · ☿ allowance +1 34.2h · ☽ allowance +1 35.0h · ☉ allowance +1 45.5h · ♄ allowance +1 53.8h | 10.5h | ♄ ×1.10 · ♃ ×1.10 · ♂ ×1.10 · ☉ ×1.08 · ♀ ×1.08 · ☿ ×1.08 · ☽ ×1.08 | 5 · 5 · 2983 | Lilith 2:50:43 · Gamaliel 6:13:21 · Samael 10:50:00 · A'arab Zaraq 16:56:49 · Thagirion 25:50:00 · Golachab 36:01:22 · Gha'agsheblah 48:53:33 |
+| 1 | 2:44:01 | 7:02:54 | 12:40:23 | 19:46:05 | 28:20:20 | 40:12:09 | 54:10:00 | 0:01:28 · 0:01:00 · 0:00:43 · 0:00:46 · 0:00:33 · 0:00:24 · 0:00:17 | 0:04:02 · 0:04:12 · 0:00:01 · 0:00:01 · 0:05:23 · 0:05:03 · 0:09:11 | 0:05:29 · 0:01:00 · 0:02:59 · 0:03:14 · 0:05:23 · 0:01:22 · 0:02:13 | 0.6h · 0.6h · 1.1h · 0.6h · 0.8h · 1.9h · 1.3h | 3 of 3 · 3 of 4 · 6 of 6 · 7 of 7 · 10 of 10 · 13 of 13 · 15 of 15 | none · none · none · none · none · 1 ✗ · none | 1.40 → 6.19 · 2.18 → 9.01 · 2.87 → 12.59 · 3.52 → 17.13 · 5.15 → 25.50 | Fecund 5 · Viaticum 4 · Quickening 3 · Temenos 1 | Brood 5 · Stingers 20 · Wax 5 · allowance points 0 | 0 | 28 | no | 102 | ♂ spur 3.0h · ☉ allowance +1 5.5h · ♀ nectary 9.8h · ♃ nurse 19.7h · ☉ allowance +1 24.0h · ☿ allowance +1 34.2h · ☽ allowance +1 35.0h · ☉ allowance +1 45.5h · ♄ allowance +1 53.8h | 10.5h | ♄ ×1.10 · ♃ ×1.08 · ♂ ×1.08 · ☉ ×1.08 · ♀ ×1.08 · ☿ ×1.08 · ☽ ×1.08 | 5 · 5 · 2980 | Lilith 2:50:43 · Gamaliel 6:11:58 · Samael 10:50:00 · A'arab Zaraq 15:18:16 · Thagirion 22:17:56 · Golachab 31:58:03 · Gha'agsheblah 44:10:00 |
+| 4 | 2:44:01 | 7:00:50 | 12:40:23 | 20:56:26 | 30:28:53 | 42:35:01 | 56:12:13 | 0:01:28 · 0:01:00 · 0:00:43 · 0:00:46 · 0:00:33 · 0:00:24 · 0:00:17 | 0:03:34 · 0:04:39 · 0:00:01 · 0:00:01 · 0:03:15 · 0:05:41 · 0:06:59 | 0:02:28 · 0:02:57 · 0:02:04 · 0:11:26 · 0:00:53 · 0:01:51 · 0:00:17 | 0.6h · 0.7h · 1.1h · 1.3h · 0.9h · 1.0h · 1.4h | 3 of 3 · 4 of 4 · 6 of 6 · 9 of 9 · 10 of 10 · 14 of 14 · 15 of 15 | none · none · none · none · none · none · none | 1.40 → 6.19 · 2.00 → 7.62 · 2.65 → 11.91 · 4.46 → 16.08 · 5.15 → 26.42 | Fecund 5 · Viaticum 4 · Quickening 3 · Temenos 1 | Brood 6 · Stingers 18 · Wax 5 · allowance points 1 | 0 | 31 | no | 94 | ♂ spur 3.0h · ☉ allowance +1 5.5h · ♀ nectary 9.8h · ♃ nurse 19.7h · ☉ allowance +1 24.0h · ☿ allowance +1 34.2h · ☽ allowance +1 35.0h · ☉ allowance +1 45.5h · ♄ allowance +1 53.8h | 10.5h | ♄ ×1.10 · ♃ ×1.10 · ♂ ×1.10 · ☉ ×1.08 · ♀ ×1.08 · ☿ ×1.08 · ☽ ×1.08 | 5 · 5 · 2950 | Lilith 2:49:56 · Gamaliel 6:11:58 · Samael 10:21:52 · A'arab Zaraq 16:21:23 · Thagirion 22:30:00 · Golachab 32:41:17 · Gha'agsheblah 45:44:54 |
+| 5 | 3:20:00 | 7:02:54 | 12:40:22 | 19:46:04 | 28:51:55 | 40:53:54 | 54:41:55 | 0:01:28 · 0:01:00 · 0:00:43 · 0:00:46 · 0:00:33 · 0:00:24 · 0:00:17 | 0:04:02 · 0:05:09 · 0:00:01 · 0:00:01 · 0:03:43 · 0:05:30 · 0:08:11 | 0:07:30 · 0:12:01 · 0:03:27 · 0:05:07 · 0:00:54 · 0:01:22 · 0:02:39 | 0.8h · 0.6h · 1.1h · 0.6h · 0.9h · 2.5h · 1.4h | 3 of 3 · 3 of 4 · 6 of 6 · 7 of 7 · 10 of 10 · 14 of 14 · 15 of 15 | none · none · none · none · none · 1 ✗ · none | 1.37 → 6.19 · 2.18 → 9.01 · 2.55 → 11.84 · 3.48 → 16.11 · 5.38 → 26.09 | Fecund 5 · Viaticum 4 · Quickening 3 · Temenos 1 | Brood 5 · Stingers 18 · Wax 5 · allowance points 1 | 0 | 31 | no | 90 | ♂ spur 3.0h · ☉ allowance +1 5.5h · ♀ nectary 9.8h · ♃ nurse 19.7h · ☉ allowance +1 24.0h · ☿ allowance +1 34.2h · ☽ allowance +1 35.0h · ☉ allowance +1 45.5h · ♄ allowance +1 53.8h | 10.5h | ♄ ×1.10 · ♃ ×1.10 · ♂ ×1.08 · ☉ ×1.08 · ♀ ×1.08 · ☿ ×1.08 · ☽ ×1.08 | 5 · 5 · 2980 | Lilith 2:50:43 · Gamaliel 6:11:58 · Samael 10:50:00 · A'arab Zaraq 16:21:24 · Thagirion 22:30:00 · Golachab 32:42:12 · Gha'agsheblah 45:50:00 |
+| 7 | 3:20:00 | 7:00:50 | 11:58:21 | 19:24:13 | 28:22:13 | 40:53:54 | 54:41:54 | 0:01:28 · 0:01:00 · 0:00:43 · 0:00:46 · 0:00:33 · 0:00:24 · 0:00:17 | 0:04:02 · 0:04:39 · 0:00:01 · 0:00:01 · 0:07:23 · 0:05:16 · 0:07:39 | 0:07:30 · 0:02:57 · 0:00:43 · 0:10:35 · 0:07:23 · 0:00:38 · 0:00:36 | 0.8h · 0.7h · 0.7h · 0.6h · 0.9h · 1.6h · 1.3h | 3 of 3 · 4 of 4 · 5 of 5 · 8 of 8 · 10 of 10 · 14 of 14 · 15 of 15 | none · none · none · none · none · 1 ✗ · none | 1.37 → 7.15 · 2.18 → 8.40 · 2.55 → 12.54 · 3.48 → 16.11 · 5.15 → 26.09 | Fecund 5 · Viaticum 4 · Quickening 3 · Temenos 1 | Brood 6 · Stingers 18 · Wax 5 · allowance points 0 | 0 | 30 | no | 90 | ♂ spur 3.0h · ☉ allowance +1 5.5h · ♀ nectary 9.8h · ♃ nurse 19.7h · ☉ allowance +1 24.0h · ☿ allowance +1 34.2h · ☽ allowance +1 35.0h · ☉ allowance +1 45.5h · ♄ allowance +1 53.8h | 10.5h | ♄ ×1.10 · ♃ ×1.10 · ♂ ×1.08 · ☉ ×1.08 · ♀ ×1.08 · ☿ ×1.08 · ☽ ×1.08 | 5 · 5 · 2980 | Lilith 2:50:43 · Gamaliel 6:11:58 · Samael 10:21:52 · A'arab Zaraq 16:25:38 · Thagirion 24:17:05 · Golachab 35:11:27 · Gha'agsheblah 48:20:00 |
+| 42 | 2:44:01 | 7:02:54 | 12:40:23 | 19:29:51 | 28:51:52 | 40:53:54 | 54:41:53 | 0:01:28 · 0:01:00 · 0:00:43 · 0:00:46 · 0:00:33 · 0:00:24 · 0:00:17 | 0:03:52 · 0:03:57 · 0:00:01 · 0:00:01 · 0:03:23 · 0:04:56 · 0:08:05 | 0:03:26 · 0:02:16 · 0:02:59 · 0:00:46 · 0:01:13 · 0:01:22 · 0:00:17 | 0.6h · 0.6h · 1.1h · 0.8h · 0.8h · 2.2h · 1.3h | 3 of 3 · 3 of 4 · 6 of 6 · 7 of 7 · 10 of 10 · 14 of 14 · 15 of 15 | none · none · none · none · none · 1 ✗ · none | 1.37 → 6.19 · 2.18 → 9.41 · 2.57 → 11.85 · 3.48 → 16.11 · 5.15 → 26.09 | Fecund 5 · Viaticum 4 · Quickening 3 · Temenos 1 | Brood 6 · Stingers 19 · Wax 5 · allowance points 1 | 0 | 31 | no | 90 | ♂ spur 3.0h · ☉ allowance +1 5.5h · ♀ nectary 9.8h · ♃ nurse 19.7h · ☉ allowance +1 24.0h · ☿ allowance +1 34.2h · ☽ allowance +1 35.0h · ☉ allowance +1 45.5h · ♄ allowance +1 53.8h | 10.5h | ♄ ×1.10 · ♃ ×1.10 · ♂ ×1.08 · ☉ ×1.08 · ♀ ×1.08 · ☿ ×1.08 · ☽ ×1.08 | 5 · 5 · 2980 | Lilith 2:30:00 · Gamaliel 5:22:02 · Samael 10:01:23 · A'arab Zaraq 16:25:43 · Thagirion 22:30:00 · Golachab 32:42:12 · Gha'agsheblah 45:50:00 |
+
+**Bible tests** (`thelemina418/focus-kit`, `BIBLE.md`), on chunk 07 as built (#272–#280), on the plain player's ladder:
+
+1. *Cadence is the product.* Does leaving the tab open, tending or the bivouac change a planet's level or blessing? **No.** Planet time is credited only by focus (`blessings.test.ts`: an hour of tending and the bivouac change none), and the plain player's `tendingChanged` is false on every seed. Does anything during focus ask for input? **No.** A kind or caste granted mid-session is used from the next tending; allowance points count at once with nothing to do.
+2. *Ambient, not absorbing.* The planet row is seven `symbol level` marks, readable in two seconds; `npm run measure` passed with a spur, a nectary and nurses on the map (#276–#278). A returning player sees a change in most hours: no attempt has a flat stretch over 2.5h on any seed.
+3. *Real effort is never erased.* **Is an hour of credited focus missing from what the player keeps after a swarm, a re-attunement or the import? No.** Options and blessings are derived from planet time alone, never stored (`optionsHeld`, `blessing`), and planet time survives the swarm, re-attunement and archiving (#273 to #278's tests). The import carries the built save's planet time exactly, and the imported start reads its options and blessings from it from the first second (☉ 11, ☽ 12, ♄ 7: ☉'s allowance points, ×1.11 harvest, ×1.24 breathers, ×1.14 holding). The plain player swarms 6 times on every seed and its options and blessings only rise.
+4. *Composition is the decision.* Each kind wants its own ground (the spur the front where the push points, the nectary the ground between deposits), so the plan's order is a choice of where the build presses. The could-afford guardrail holds on every attempt and seed.
+5. *The game can always play itself out.* Honey per second never 0, every shell falls on every seed, no flat stretch over 2.5h.
+6. *Progress is bought or won.* **Can the player point at what opened each option? Yes.** Each comes at a planet's level, shown in its Inspector (`Spur · from level 1`, `Next · level 5 · allowance +1`), and the return report names the level and its grant in the session that reached it. Nothing is bought with honey or jelly.
+7. *Show, don't explain.* The planet's Inspector, the return report's level lines and the plate are `name · number · effect` lines; the Grimoire holds the entries.
+8. *Restraint over furniture.* **Would removing each option or blessing change a choice? Options: yes.** The spur and nectary are each deployed 5 times on every seed and change the plan's order; the nurse share costs workers for hatching, and at this ticket's 0.00001 still pays (Gha'agsheblah 1:11 earlier than with nurses doing nothing), so the 10% is a real trade. The allowance points let the plan stand one more building. **Blessings: each changes a rate, none a choice.** They are always on by the author's decision (no chooser, spec 07), so removing one changes how fast the hive plays, not what the player decides. At 0.01 / 0.02 a level they are small, ×1.08 to ×1.10 by Gha'agsheblah on the plain player's even rotation: small enough to keep the ladder a climb, large enough to show in every readout of their rate. A player who keeps one practice longer sees its blessing grow faster. **Is the planet row furniture before its first option?** No: it isn't shown until the first option (♂ 1 at 3:00 for the plain player, `showsPlanets`).
+9. *Symbolism names things, never adds a system.* **Can a player use every option without knowing what its planet means? Yes.** The spur, nectary and nurse are named in the hive's own words and their Inspector lines say what they do; the planet is only their source. Each blessing names its effect (`Blessing · strike ×1.04`).
+
+### #271 review fixes
+
+The code review of the integration branch (`0a88a250...t3/implement-issue-271`). None of these moves pace: the plain player's rule reads the same kinds in the same order.
+
+**Review fixes**
+
+- **`optionsHeld(state)` gives the castes, the kinds and the allowance points** (spec 07, Engine), as `OptionsHeld`. `kindsGranted` is gone (`kindsHeld` reads `optionsHeld(state).kinds`); `holdsNurses` reads `optionsHeld(state).castes`. One derivation.
+- **The allowance readout reads like story 44**: `4 of 6 · 2 from planets`, used of total and the planets' points as one figure, the second part left out with none. This replaces #273's `1 of 4 · ☉ +1`. `pointsByPlanet` went with it.
+- **Two App tests** (seam 2, `src/ui/planets.test.tsx`): no planet row after ☉'s first level, the report naming `☉ Sun · level 1`; and the return report naming `♂ Mars · level 1 · spur` after a session that crossed it.
+- **Glossary**: **Option** and **Carried plate**, each with _Avoid_ words. The plate keeps the code's word, `carried`, since an older save sees it as well as an imported one (`Import plate` is in its _Avoid_). The type of its state is renamed `Carried` → `CarriedPlate`, so it no longer shares the component's name; the save field stays `carried`.
+- **Tests build states through play**: `nectary.test.ts` deploys its nectaries (and the comb beside one) through a plan and a focus session (`deploying`), comparing the state a tenth of a second before the deployment with the one it happened in, instead of spreading `buildings` and `honey`. `tend.test.ts` reaches its marked plans by playing until two kinds stand (`twoDeployed`), and its nurse share through `setNurses`. The `planetTime` spreads stay (spec 07, Testing Decisions).
+- **One planet-level lookup**: `levelOf(state, planet)` moves to `levels.ts`; `blessing`, the options and the pace report's `grantedBetween` and `carriedLevels` read it. The return report's level lines still call `planetLevel` on two times of their own.
+- **One level list**: `levelList` in `src/ui/format.ts`, for the planet's Inspector and the Grimoire's Planet level entry.
+- **One split by grant type**: `gather(grants)` sorts grants into castes, kinds and summed points; `optionsHeld`, the carried plate's lines and the planet's Inspector read it, and `isAllowance` serves the Inspector's and the Grimoire's filters. `grantName` keeps its own branch. `pointsOf` is gone.
+- **The pace report's kinds come from the table**: `grantableKinds()` (the kinds `TUNING.options` grants, in its order) drives the plain player's plan edits in `cycle.ts`, and an attempt's `deployed` is every kind's count (`ByKind`), so `neverUsed` reads any granted kind without a cast. The report's spur and nectary lines and grid head stay as they are.
+- **Names**: `nursing` (Orders.tsx) → `nurseShare` (with `share` → `soldierShare`); `capital` (inspect.ts) → `capitalise`. The trailing comment on Orders.tsx's code line is its own line.
+- **One −/+ row**: the caste mix's and the nurses' rows are one `StepRow`.
+- **Not changed: the strike aim's data clump.** `Aim` already carries the push, rally, soldiers and holding; folding the shell, cells and buildings into it would change `strikeOrder`, `siteOn`, every kind's site rule and `play`'s deployment, which is more than a review fix.
+- **#280's scans, as committed commands.** #280's single-seed scans ran through a wrapper outside the repo that skipped the imported start. Each is reproduced by the committed runner with the same arguments, which also runs the imported start (about twice as long, the plain player's times the same): `npm run pace -- --seed <n> --hours <h> --override <path>=<value> ...`, exactly as the lines of #280's Scan method give them, and the grid by `npm run pace -- --seeds 0,1,4,5,7,42`.

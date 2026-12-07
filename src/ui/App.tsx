@@ -1,6 +1,6 @@
 import { useSignal, type ReadonlySignal, type Signal } from '@preact/signals';
 import { useEffect } from 'preact/hooks';
-import { goal, hasUnseen, inBivouac, showsBuildPlan, showsOpening, showsStrength, waitsFor, type Action, type Concept, type GameState } from '../engine/engine';
+import { goal, hasUnseen, inBivouac, showsBuildPlan, showsCarried, showsOpening, showsStrength, waitsFor, type Action, type Concept, type GameState } from '../engine/engine';
 import type { Refusal } from '../save/store';
 import { AlmanacView } from './Almanac';
 import { ledgerLines } from './inspect';
@@ -12,12 +12,14 @@ import { Settings } from './Settings';
 import { SessionBar } from './SessionBar';
 import { Reports } from './ReturnReport';
 import { Opening } from './Opening';
+import { Carried } from './Carried';
 import { BreatherNote } from './BreatherNote';
 import { Grimoire } from './Grimoire';
 import { Orders } from './Orders';
 import { BuildPlan } from './BuildPlan';
 import { Strength } from './Strength';
 import { BivouacPanel } from './Bivouac';
+import { PlanetRow } from './PlanetRow';
 import { listenForSheetDismissal, type BeginDraft } from './BeginFocusDialog';
 
 /** The view on screen: the hive, or the Almanac or the Grimoire once disclosed. */
@@ -30,7 +32,7 @@ export interface AppProps {
   /** The wall clock (ms) the bees on the map move by; `now` when not given. Differs from `now` only under `?speed`. */
   wall?: () => number;
   view: Signal<View>;
-  /** The cell clicked into the Inspector, or null. */
+  /** The cell clicked into the Inspector, a planet clicked in the planet row, or null. */
   selected: Signal<string | null>;
   saves: { exportText: () => string; importText: (text: string) => true | Refusal; clearSave: () => void };
 }
@@ -39,13 +41,15 @@ export interface AppProps {
 export const showsAlmanac = (s: GameState): boolean => s.history.length > 0;
 
 /**
- * The screen, after the Opening has been seen once: the session bar, the
+ * The screen, after the Opening has been seen once, and the carried plate
+ * when a save arrived already holding an option (spec 07): the session bar, the
  * ledger with the Goal beneath it, the map of the hive and Lilith with the
  * orders beneath it (spec 04), the build plan once the first building can be
  * afforded, the strength panel once the first level can be (spec 05), and
  * the Inspector once a cell is clicked, and the Almanac once disclosed,
  * with the save controls and the Settings in it, and the Grimoire with it
- * (spec 03, Disclosure). Between attempts the bivouac stands in for the
+ * (spec 03, Disclosure), and the planet row once a planet grants an option
+ * (spec 07). Between attempts the bivouac stands in for the
  * hive: the chosen shell's map drawn faint, and the bivouac's panel (spec 06). The save controls also
  * take a save exported from the game as built (ADR 0017). In focus the hive
  * is on screen, and every tending control is drawn disabled: the map, ledger
@@ -71,6 +75,7 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves }:
   // The bivouac is between attempts: no honey, no bees and no front, only what is kept.
   const bivouac = inBivouac(s);
   if (showsOpening(s)) return <Opening dispatch={dispatch} now={now} />;
+  if (showsCarried(s)) return <Carried state={s} dispatch={dispatch} now={now} />;
   if (s.session.mode === 'breather') return <BreatherNote state={s} dispatch={dispatch} now={now} />;
   return (
     <div class="screen">
@@ -101,6 +106,7 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves }:
           </div>
           <p class="goal">{goal(s)}</p>
         </div>
+        <PlanetRow state={s} selected={selected} />
         {almanac && (
           <nav class="views" aria-label="Views">
             <button type="button" disabled={!tending} aria-pressed={screen === 'hive'} onClick={() => (view.value = 'hive')}>

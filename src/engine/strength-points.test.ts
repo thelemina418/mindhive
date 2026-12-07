@@ -4,7 +4,7 @@ import { focusingPlanned, saved } from './plan-edits.test-helper';
 import { advance, advanceTo, allowance, apply, permits, planReadout, showsStrength, strengthReadout, type GameState } from './engine';
 
 const MIN = 60_000;
-/** A 130-minute session saved: 66 117 honey, enough for the first point. */
+/** A 130-minute session saved: 68 192 honey (☉'s blessing at level 2 included), enough for the first point. */
 const RICH = 130;
 const AT = RICH * MIN;
 
@@ -23,15 +23,15 @@ describe('buying an allowance point (spec 05, Engine)', () => {
 });
 
 describe('the allowance point’s price and waits (spec 05, Engine)', () => {
-  it('prices each point at 60 000 × 3^bought: the second costs 180 000, more than 66 117 saved can pay after the first', () => {
+  it('prices each point at 60 000 × 3^bought: the second costs 180 000, more than 68 192 saved can pay after the first', () => {
     const once = buy(saved(RICH));
     expect(permits(once, { type: 'buyPoint' })).toEqual({ refused: true });
     expect(apply(once, { type: 'buyPoint', at: AT })).toBe(once);
   });
 
   it('is refused while the honey doesn’t cover the price', () => {
-    // Two hours make under 60 000 honey (58 513).
-    const s = saved(120);
+    // 115 minutes make under 60 000 honey (56 288).
+    const s = saved(115);
     expect(s.honey.toNumber()).toBeLessThan(60000);
     expect(permits(s, { type: 'buyPoint' })).toEqual({ refused: true });
   });
@@ -86,7 +86,7 @@ describe('the allowance point’s readout (spec 05, Engine)', () => {
   });
 
   it('keeps strength shown once a point is bought, though the honey left covers nothing', () => {
-    // 130 minutes make about 66 117 honey: a point leaves under 10 000, the cheapest level.
+    // 130 minutes make about 68 192 honey: a point leaves under 10 000, the cheapest level.
     const bought = buy(saved(RICH));
     expect(bought.honey.toNumber()).toBeLessThan(10000);
     expect(showsStrength(bought)).toBe(true);

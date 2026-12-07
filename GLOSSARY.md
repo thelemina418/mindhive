@@ -31,11 +31,15 @@ The hive's bees as a count that grows by itself at the hatching rate, a fraction
 _Avoid_: Population (in copy), spawn, supply
 
 **Caste**:
-A kind of bee, such as worker or soldier. The player sets the hive's caste mix; the hive hatches to it.
+A kind of bee: worker, soldier, and nurse once ♃ grants it. The player sets the hive's caste mix as the shares of the castes other than workers, with workers the rest; the hive hatches toward it without ever losing a bee.
 _Avoid_: Class, type, role, unit type
 
+**Nurse**:
+The caste posted at the Heart that quickens the hatching: each nurse adds to it before the brood's strength and Quickening multiply it. Nurses neither harvest, strike nor guard. Granted by ♃'s level, never hatched before it.
+_Avoid_: Breeder, drone (a male bee), healer, spawner, Queen
+
 **Post**:
-The cell a bee works at: a worker's where it harvests, a soldier's where it strikes or guards. A bee keeps its post until the hive needs it elsewhere, and travels there along held ground.
+The cell a bee works at: a worker's where it harvests, a soldier's where it strikes or guards, a nurse's at the Heart. A bee keeps its post until the hive needs it elsewhere, and travels there along held ground.
 _Avoid_: Assignment, job, slot, target
 
 **Order**:
@@ -62,6 +66,14 @@ _Avoid_: Farm, mine, extractor, harvester
 A building whose cell, and the held cells beside it, recover hold faster against the shell's push back. It goes where the push back is hardest: the free front cell no fort covers yet. Ground near a fort is easier to hold, so the soldiers judge it worth striking.
 _Avoid_: Tower, wall, bunker, turret, defense
 
+**Spur**:
+A building on the front whose soldiers strike the shell cells beside it harder, so those fall sooner. It goes where the push points: the free held front cell beside the shell cell the soldiers strike first. It changes no hold. Granted by ♂'s level.
+_Avoid_: Breach (its working name), barracks, siege, ram, tower
+
+**Nectary**:
+A building that stands between deposits, never on one, and makes each held deposit beside it give more honey, multiplied with a comb's there. It goes on the free held cell beside the most held deposits, ties by the richest. A deposit's yield is unchanged. Granted by ♀'s level.
+_Avoid_: Gilding (its working name), refinery, mine, bonus
+
 **Build plan**:
 The ordered list of building kinds the hive deploys, one after another, as it can pay for them. Written in tending and kept between attempts.
 _Avoid_: Plan alone (that is the next focus session's), queue, blueprint, loadout
@@ -71,7 +83,7 @@ The hive putting the build plan's next building onto ground it holds, during a s
 _Avoid_: Placement (the player's act in tending), spawn, build
 
 **Allowance**:
-The budget of points that the hive's standing buildings may cost in all. A rarer building costs more of it. Its base is fixed; points are also bought with honey within an attempt, one at a time, each costing more than the last, and a swarm clears them. One budget for now; categories come with planets (chunk 07).
+The budget of points that the hive's standing buildings may cost in all. A rarer building costs more of it. One budget, made of three parts: a fixed base; points bought with honey within an attempt, one at a time, each costing more than the last; and points granted by planets' levels. A swarm clears the points bought and keeps the planets'.
 _Avoid_: Slots, cap, supply, inventory
 
 **Strength**:
@@ -129,7 +141,7 @@ The state of a hive whose front holds still against a shell's push back. A stall
 _Avoid_: Defeat, loss, stuck, wall
 
 **Swarm**:
-The hive leaving one shell, defeated or abandoned, to attempt another. Offered in tending once any shell has fallen, and confirmed once when the shell still stands, since abandoning it pays no bounty. Honey, strength, buildings and ground are cleared; everything permanent stays, and the hive goes to the bivouac.
+The hive leaving one shell, defeated or abandoned, to attempt another. Offered in tending once any shell has fallen, and confirmed once when the shell still stands, since abandoning it pays no bounty. Honey, strength, buildings, ground and the allowance points bought are cleared; everything permanent stays, the planets' allowance points among it, and the hive goes to the bivouac.
 _Avoid_: Prestige, reset, rebirth, retreat
 
 **Attempt**:
@@ -203,12 +215,16 @@ A real-world practice the player works on during focus sessions, attuned to one 
 _Avoid_: Task, activity, skill
 
 **Planet level**:
-A planet's lifelong standing, earned by credited focus time on its habit. It grants options in that planet's domain (castes, building kinds, allowance), never bought with honey.
+A planet's lifelong standing, earned by credited focus time on its habit (☉'s by all credited focus), on the game as built's thresholds. At set levels it grants an option in that planet's domain (a caste, a building kind or allowance points), never bought with honey or jelly and never lost. Levels, options and blessings are derived from planet time, never stored.
 _Avoid_: Planet XP, rank, tier
 
 **Blessing**:
-A planet's hive-wide effect in its domain, growing with its level.
+A planet's hive-wide effect in its domain, always on and never chosen: one rate multiplied by `1 + step × level` (☿'s divides the shell's recovery), so it grows with the level from the first.
 _Avoid_: Buff, aura, bonus
+
+**Option**:
+What a planet level grants at a set level, in that planet's domain: a caste (the nurse), a building kind (the spur, the nectary) or allowance points. Derived from planet time, never stored, chosen, bought or lost; the planets' allowance points survive the swarm, unlike bought ones. In the code, a row of `TUNING.options` and its `Grant`; `optionsHeld` gives the castes, kinds and points held now.
+_Avoid_: Unlock, perk, reward, talent
 
 **Achievement**:
 A permanent, one-time deed the player collects, each granting a small lasting bonus. Achievements gate nothing.
@@ -295,3 +311,7 @@ _Avoid_: Resource bar, HUD, stats
 **Opening**:
 The quiet plate shown once, before the first screen, saying in a few dry lines what the game is. It stays as the Grimoire's first entry.
 _Avoid_: Tutorial, onboarding, intro, tour
+
+**Carried plate**:
+The one quiet plate, shown once after the Opening, listing each planet's level and the options it grants, for a save that already held an option when it arrived (an imported player, or an older save with enough planet time). A new game never owes it. Its state is the save's `carried`: owed, seen, or never owed (`CarriedPlate`).
+_Avoid_: Import plate (an older save sees it too), welcome back, summary screen

@@ -18,9 +18,9 @@ export function failureLine(f: Failure): string {
   return `${when}: cell ${f.cell} is struck (since frame ${f.firstStruck}) but drew no notches, in ${plural(f.frames, 'frame')}`;
 }
 
-/** The report for a recording of `minutes` of play at `speed` from `seed` on `shell` (named unless Lilith), and whether it passed. */
-export function report(checked: Checked, { minutes, speed, seed, shell = 'lilith' }: { minutes: number; speed: number; seed: number; shell?: string }): { ok: boolean; text: string } {
-  const on = shell === 'lilith' ? '' : ` on ${shell}`;
+/** The report for a recording of `minutes` of play at `speed` from `seed` on `shell` (named unless Lilith), with the kind `standing` names standing (or nurses hatched), and whether it passed. */
+export function report(checked: Checked, { minutes, speed, seed, shell = 'lilith', standing = null }: { minutes: number; speed: number; seed: number; shell?: string; standing?: string | null }): { ok: boolean; text: string } {
+  const on = `${shell === 'lilith' ? '' : ` on ${shell}`}${standing === 'nurse' ? ' with nurses hatched' : standing ? ` with a ${standing} standing` : ''}`;
   const head = `measure: recorded ${plural(minutes, 'minute')} of play at ×${speed} from seed ${seed}${on} (the game played ${(checked.played / 60_000).toFixed(1)}): ${plural(checked.frames, 'frame')} over ${seconds(checked.ms)}, ${plural(checked.dots, 'dot')}, ${plural(checked.struck, 'cell')} struck.`;
   const { failures } = checked;
   if (!failures.length) return { ok: true, text: `${head}\nmeasure: passed. No dot moved more than one cell between frames; every struck cell was notched from its first frame.` };

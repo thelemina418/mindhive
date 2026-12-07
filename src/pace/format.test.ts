@@ -35,6 +35,16 @@ describe('formatReport', () => {
       'Honey per second never fell to 0.',
       'No flat stretch over 3h.',
       'Tending never changed the game.',
+      'Options granted, credited time and the shell attempted',
+      '  none',
+      "Longest gap between options, through Gha'agsheblah's fall · 3.0h · start (0.0h) → end of run (3.0h) (target at most 15h).",
+      'Blessings at each fall',
+      '  no fall',
+      'Options used (target: each kind and the caste granted, used)',
+      '  Spurs deployed, each attempt · 0',
+      '  Nectaries deployed, each attempt · 0',
+      '  Nurses at each fall · no fall',
+      'Options never used, for the author to cut or change · none.',
       '',
       'Every target met.',
     ]);
@@ -134,10 +144,10 @@ describe('formatGrid', () => {
         { seed: 4, report: report({ changes: [1, 7, 2], reached: late, fortMoves: [1, 0, 0], credited: 4, attempts: [attempt({ to: 4, afford: [3, 3, 1, 0], flicker: [{ cell: '1,0', taken: 1, lost: 1.1 }] })] }) },
       ]),
     ).toEqual([
-      "| Seed | Lilith falls (2:30 to 3:30) | Gamaliel falls (5:57 to 8:03) | Samael falls (10:37 to 14:23) | A'arab Zaraq falls (17:00 to 23:00) | Thagirion falls (25:30 to 34:30) | Golachab falls (36:58 to 50:02) | Gha'agsheblah falls (52:16 to 70:44) | First ground, into each attempt (under 10 minutes) | First deployment, into each attempt (within the first session) | First deposit taken, into each attempt (within the first session) | Longest flat stretch, each attempt (at most 3h) | Tendings that could afford at most 2 levels, each attempt (at least 3 in 4) | Flicker, each attempt (none) | Farming, jelly a credited hour retaken → next, each rung (the next better) | Queen powers bought | Levels bought | Fallback buys | Fort moves after the first hour (at least one) | Honey/s ever 0 | Changes of hands, busiest hour after the first (counted) |",
-      '| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |',
-      '| 0 | 3:15:00 | never | never | never | never | never | never | 0:03:54 | 0:05:10 | 0:48:00 | 0.8h | 4 of 4 | none | — | Fecund 0 · Viaticum 0 · Quickening 0 · Temenos 0 | Brood 0 · Stingers 0 · Wax 0 · allowance points 0 | 0 | 3 | no | 4 |',
-      '| 4 | never ✗ | never | never | never | never | never | never | 0:03:54 | 0:05:10 | 1:12:00 ✗ | 0.8h | 2 of 4 ✗ | 1 ✗ | — | Fecund 0 · Viaticum 0 · Quickening 0 · Temenos 0 | Brood 0 · Stingers 0 · Wax 0 · allowance points 0 | 0 | 0 ✗ | no | 7 |',
+      "| Seed | Lilith falls (2:30 to 3:30) | Gamaliel falls (5:57 to 8:03) | Samael falls (10:37 to 14:23) | A'arab Zaraq falls (17:00 to 23:00) | Thagirion falls (25:30 to 34:30) | Golachab falls (36:58 to 50:02) | Gha'agsheblah falls (52:16 to 70:44) | First ground, into each attempt (under 10 minutes) | First deployment, into each attempt (within the first session) | First deposit taken, into each attempt (within the first session) | Longest flat stretch, each attempt (at most 3h) | Tendings that could afford at most 2 levels, each attempt (at least 3 in 4) | Flicker, each attempt (none) | Farming, jelly a credited hour retaken → next, each rung (the next better) | Queen powers bought | Levels bought | Fallback buys | Fort moves after the first hour (at least one) | Honey/s ever 0 | Changes of hands, busiest hour after the first (counted) | Options granted (credited) | Longest gap between options (at most 15h) | Blessings at the last fall | Options used: spurs · nectaries deployed · nurses at the last fall (each granted, used) | Imported start, falls (reported) |",
+      '| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |',
+      '| 0 | 3:15:00 | never | never | never | never | never | never | 0:03:54 | 0:05:10 | 0:48:00 | 0.8h | 4 of 4 | none | — | Fecund 0 · Viaticum 0 · Quickening 0 · Temenos 0 | Brood 0 · Stingers 0 · Wax 0 · allowance points 0 | 0 | 3 | no | 4 | none | 3.0h | — | 0 · 0 · 0 | — |',
+      '| 4 | never ✗ | never | never | never | never | never | never | 0:03:54 | 0:05:10 | 1:12:00 ✗ | 0.8h | 2 of 4 ✗ | 1 ✗ | — | Fecund 0 · Viaticum 0 · Quickening 0 · Temenos 0 | Brood 0 · Stingers 0 · Wax 0 · allowance points 0 | 0 | 0 ✗ | no | 7 | none | 4.0h | — | 0 · 0 · 0 | — |',
     ]);
   });
 });

@@ -4,9 +4,9 @@ import { App, type View } from './ui/App';
 import { Elsewhere } from './ui/Elsewhere';
 import { browserClaims, createTab } from './ui/tab';
 import { browserNotifier } from './ui/notifier';
-import { initialState, toSeed } from './engine/engine';
+import { initialState, toSeed, type GameState } from './engine/engine';
 import { speeded } from './ui/speed';
-import { shellParam } from './ui/shell-param';
+import { shellParam, standing } from './ui/shell-param';
 import './ui/fonts.css';
 // Stylesheets in cascade order.
 import './ui/style.css';
@@ -26,11 +26,13 @@ const wall = () => Date.now();
 const now = import.meta.env.DEV ? speeded(wall, location.search) : wall;
 // In development builds `?shell=ghagsheblah` begins a new game on that shell (`npm run measure -- --shell`).
 const shell = import.meta.env.DEV ? shellParam(location.search) : 'lilith';
+// And `?standing=spur` or `?standing=nectary` begins it with one standing, `?standing=nurse` with nurses hatched (`npm run measure -- --spur`, `--nectary`, `--nurse`).
+const begun = (fresh: GameState): GameState => (import.meta.env.DEV ? standing(location.search, fresh) : fresh);
 // This tab takes the hive on opening; any other tab freezes (ADR 0009). With
 // no save of its own, the store imports the game as built's (ADR 0017). A
 // new game's map is laid out from a seed the host draws here.
 const notifier = browserNotifier(() => host.state.value.mute);
-const host = createTab({ storage: localStorage, claims: browserClaims(), page: { doc: document, win: window, ...notifier }, now, fresh: () => initialState(toSeed(Math.random() * 2 ** 32), shell) });
+const host = createTab({ storage: localStorage, claims: browserClaims(), page: { doc: document, win: window, ...notifier }, now, fresh: () => begun(initialState(toSeed(Math.random() * 2 ** 32), shell)) });
 // The view on screen: the hive, or the Almanac once disclosed.
 const view = signal<View>('hive');
 // The cell clicked into the Inspector.

@@ -21,7 +21,7 @@ describe('deployment (spec 04, The build plan and deployment)', () => {
     const s = advanceTo(focusing(50), 50 * MIN);
     expect(standing(s, 'comb')).toHaveLength(1);
     expect(standing(s, 'fort')).toHaveLength(1);
-    expect(s.hive.deployed).toEqual({ comb: 1, fort: 1 });
+    expect(s.hive.deployed).toEqual({ comb: 1, fort: 1, spur: 0, nectary: 0 });
     expect(s.buildPlan).toEqual({ kinds: ['comb', 'fort', 'comb'], next: 2 });
   });
 
@@ -36,7 +36,7 @@ describe('deployment (spec 04, The build plan and deployment)', () => {
   it('waits on points, never skipping the kind it waits on', () => {
     // The comb and the fort spend the allowance's 3, so the plan's third kind waits however much honey piles up.
     const s = advance(focusing(180), 3 * HOUR, 'focus');
-    expect(s.hive.deployed).toEqual({ comb: 1, fort: 1 });
+    expect(s.hive.deployed).toEqual({ comb: 1, fort: 1, spur: 0, nectary: 0 });
     expect(s.buildPlan.next).toBe(2);
     expect(allowance(s)).toEqual({ used: 3, total: 3 });
     expect(s.honey.toNumber()).toBeGreaterThan(1000);
@@ -45,7 +45,7 @@ describe('deployment (spec 04, The build plan and deployment)', () => {
   it('cycles the plan and waits on points once the allowance is spent', () => {
     // Combs cost a point each of the allowance's 3: the fourth waits on points.
     const s = advance(focusingPlanned(habited(), ['comb', 'comb'], 180), 3 * HOUR, 'focus');
-    expect(s.hive.deployed).toEqual({ comb: 3, fort: 0 });
+    expect(s.hive.deployed).toEqual({ comb: 3, fort: 0, spur: 0, nectary: 0 });
     expect(standing(s, 'comb')).toHaveLength(3);
     expect(s.buildPlan.next).toBe(1);
     expect(allowance(s)).toEqual({ used: 3, total: 3 });
@@ -80,7 +80,7 @@ describe('deployment (spec 04, The build plan and deployment)', () => {
   it('plays an empty plan on bees alone', () => {
     const s = advance(focusingPlanned(habited(), [], 180), 3 * HOUR, 'focus');
     expect(s.buildings).toEqual({});
-    expect(s.hive.deployed).toEqual({ comb: 0, fort: 0 });
+    expect(s.hive.deployed).toEqual({ comb: 0, fort: 0, spur: 0, nectary: 0 });
     expect(s.hive.cellsTaken).toBeGreaterThan(0);
     expect(s.honey.toNumber()).toBeGreaterThan(1000);
   });

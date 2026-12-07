@@ -10,6 +10,7 @@ import { shellById, type ShellId } from './shells';
 import { TUNING } from './tuning';
 import type { Breather, BreatherReport, HistoryEntry, SessionReport } from './history';
 import { NO_GRIMOIRE, type Grimoire } from './grimoire';
+import type { CarriedPlate } from './carried';
 
 export type { Breather, BreatherEntry, BreatherReport, HistoryEntry, SessionEntry, SessionReport } from './history';
 export { isBreather, isSession } from './history';
@@ -54,6 +55,8 @@ export interface GameState {
   /** Whether the end of a session or breather sounds no chime. */
   readonly mute: boolean;
   readonly openingSeen: boolean;
+  /** The carried plate (spec 07, Disclosure): owed by a save that arrived already holding an option, seen once dismissed, never owed by a new game. */
+  readonly carried: CarriedPlate;
   /** The Grimoire's entries read and its flagged concepts appeared (spec 03, Grimoire). */
   readonly grimoire: Grimoire;
   /**
@@ -154,10 +157,10 @@ export interface Strength {
 export const NO_STRENGTH: Strength = { levels: { brood: 0, stingers: 0, wax: 0 }, points: 0 };
 
 /** A building's kind (spec 04, Buildings). */
-export type BuildingKind = 'comb' | 'fort';
+export type BuildingKind = 'comb' | 'fort' | 'spur' | 'nectary';
 
 /** The kinds, in the order the plan panel and the report list them. */
-export const BUILDING_KINDS: readonly BuildingKind[] = ['comb', 'fort'];
+export const BUILDING_KINDS: readonly BuildingKind[] = ['comb', 'fort', 'spur', 'nectary'];
 
 /** The buildings standing: each cell key with its kind. */
 export type Buildings = Readonly<Record<string, BuildingKind>>;
@@ -165,8 +168,8 @@ export type Buildings = Readonly<Record<string, BuildingKind>>;
 /** A count for each kind: deployments, or buildings lost. */
 export type ByKind = Readonly<Record<BuildingKind, number>>;
 
-/** None of either kind. */
-export const NO_KINDS: ByKind = { comb: 0, fort: 0 };
+/** None of any kind. */
+export const NO_KINDS: ByKind = { comb: 0, fort: 0, spur: 0, nectary: 0 };
 
 /**
  * The build plan (spec 04, Buildings): its kinds in order, at most
@@ -188,12 +191,13 @@ export type Push = 'wide' | 'deposits' | 'heart';
 export const PUSHES: readonly Push[] = ['wide', 'deposits', 'heart'];
 
 /**
- * The orders (spec 04, Orders): the caste mix, as the soldiers' share of the
- * hatching in whole percent (0 to 100, in steps of 5), the push, and the
- * rally marker: a cell's key, or null for none.
+ * The orders (spec 04, Orders): the caste mix, as the soldiers' and the
+ * nurses' (spec 07) shares of the hatching in whole percent (0 to 100 in steps
+ * of 5, at most 100 together), the push, and the rally marker: a cell's key or null.
  */
 export interface Orders {
   readonly soldiers: number;
+  readonly nurses: number;
   readonly push: Push;
   readonly rally: string | null;
 }
@@ -205,8 +209,8 @@ export interface OrderReadout {
   readonly effect: string | null;
 }
 
-/** A new game's orders: the default caste mix (`TUNING.castes.soldiers`), the push `wide` and no rally marker. */
-export const DEFAULT_ORDERS: Orders = { soldiers: Math.round(TUNING.castes.soldiers * 100), push: 'wide', rally: null };
+/** A new game's orders: the default caste mix (`TUNING.castes.soldiers`, no nurses), the push `wide` and no rally marker. */
+export const DEFAULT_ORDERS: Orders = { soldiers: Math.round(TUNING.castes.soldiers * 100), nurses: 0, push: 'wide', rally: null };
 
 /**
  * The hive's life (spec 02, The simulation): the brood, a fractional count of
@@ -218,13 +222,14 @@ export const DEFAULT_ORDERS: Orders = { soldiers: Math.round(TUNING.castes.soldi
  * `fellAt` is the step the shell fell at (null while it stands), for the return
  * report. `soldierBrood` is the soldiers' share of the brood, a fractional
  * count no greater than it: the hatching goes to the caste short of the
- * orders' share (spec 04, Orders). `deployed` counts every building ever
- * deployed, and `buildingsLost` every one lost with its ground, by kind, for
- * the return report.
+ * orders' share (spec 04, Orders); `nurseBrood` is the nurses' (spec 07).
+ * `deployed` counts every building ever deployed, and `buildingsLost` every
+ * one lost with its ground, by kind, for the return report.
  */
 export interface HiveLife {
   readonly brood: number;
   readonly soldierBrood: number;
+  readonly nurseBrood: number;
   readonly carry: number;
   readonly played: number;
   readonly gained: number | null;
@@ -354,7 +359,7 @@ export const attempt = (seed: number, shell: ShellId, brood: number = TUNING.bro
   map: layOut(seed, shellById(shell)),
   buildings: {},
   strength: NO_STRENGTH,
-  hive: { brood, soldierBrood: brood * TUNING.castes.soldiers, carry: 0, played: 0, gained: null, lost: null, cellsTaken: 0, cellsLost: 0, fellAt: null, deployed: NO_KINDS, buildingsLost: NO_KINDS },
+  hive: { brood, soldierBrood: brood * TUNING.castes.soldiers, nurseBrood: 0, carry: 0, played: 0, gained: null, lost: null, cellsTaken: 0, cellsLost: 0, fellAt: null, deployed: NO_KINDS, buildingsLost: NO_KINDS },
 });
 
 /**
@@ -381,6 +386,7 @@ export const initialState = (seed = 0, shell: ShellId = 'lilith'): GameState => 
   overrun: true,
   mute: false,
   openingSeen: false,
+  carried: 'never',
   grimoire: NO_GRIMOIRE,
   deeds: null,
   ladder: { shell, defeats: [] },

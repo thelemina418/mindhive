@@ -202,6 +202,12 @@ The plate's figure, an SVG of hexes. Each cell is a gold outline with no fill, b
 - **Shape:** a 1px gold rule on all sides, square corners, minimum height 6.5rem so the column doesn't jump when it fills.
 - **Content:** at most five readout lines, wrapped with `pre-wrap` so the spaces in readouts hold. A sanctum's name line is dimmed to 0.6.
 
+### Planet row
+- **Character:** a quiet readout of the player's real practice, never a meter. Seven planets in Tree order (♄ ♃ ♂ ☉ ♀ ☿ ☽), each its symbol and level (`♂ 3`) at the label size, in tabular figures.
+- **Line:** gold line only: no hue, no arc, no ring, no fill (The Side Rule). The planet the next session's habit is attuned to has a small gold lozenge before it.
+- **Disclosure:** nothing until the first planet grants an option (spec 07); from then on in tending, focus, breathers and the bivouac, readable in two seconds.
+- **Click:** opens the planet in the Inspector: level and hours to the next, its blessing, the options it has granted, its next.
+
 ### Allowance readouts (buttons)
 - **Character:** readouts that happen to be pressable, not buttons that look like buttons.
 - **Rest:** transparent, with a 1px transparent border, inheriting the serif and gold.

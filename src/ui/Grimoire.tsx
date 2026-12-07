@@ -5,8 +5,9 @@
  * and on the view's button. The words name things; none teaches the Tree.
  */
 import type { Signal } from '@preact/signals';
-import { byLaterShell, grimoireEntries, SHARE_STEP, TUNING, type Action, type Concept, type GameState } from '../engine/engine';
+import { byLaterShell, grantName, grimoireEntries, isAllowance, PLANET_SYMBOL, PLANETS, SHARE_STEP, TUNING, type Action, type Concept, type GameState } from '../engine/engine';
 import { OPENING } from './Opening';
+import { levelList } from './format';
 
 /** One entry's words: a title and its paragraphs, at most about 80 words in all. */
 export interface Entry {
@@ -84,6 +85,18 @@ export const ENTRIES: Readonly<Record<Concept, Entry>> = {
     title: 'Fort',
     body: [`A building for holding ground. Its cell and the held cells beside it recover ×${TUNING.fort.recovery} against the push back, so the soldiers strike ground beside it they would otherwise leave. The hive deploys a fort on the front where the push back is hardest, where no fort stands near. ${TUNING.fort.price} honey, ${TUNING.fort.points} points.`],
   },
+  Spur: {
+    title: 'Spur',
+    body: [`A building for the strike, granted by ♂’s level 1. The soldiers strike the shell’s cells beside it ×${TUNING.spur.strike}. It changes no hold, so the soldiers strike the same ground. The hive deploys a spur on the front beside the cell the soldiers strike first, by the push and the rally marker. ${TUNING.spur.price} honey, ${TUNING.spur.points} points.`],
+  },
+  Nectary: {
+    title: 'Nectary',
+    body: [`A building for honey, granted by ♀’s level 2. Each held deposit beside it gives ×${TUNING.nectary.honey} honey, on top of a comb’s ×${TUNING.comb.yield} there. A cell’s yield never changes. The hive deploys a nectary on held ground beside the most held deposits, never on a deposit. ${TUNING.nectary.price} honey, ${TUNING.nectary.points} point.`],
+  },
+  Nurse: {
+    title: 'Nurse',
+    body: [`A caste, granted by ♃’s level 3. Nurses stay at the Heart and tend the brood: each adds ${+(TUNING.nurse.hatch * 3600).toFixed(3)} bees an hour to the hatching, before brood, Quickening and ♃’s blessing multiply it. Nurses neither harvest, strike nor guard. Set their share beside the soldiers’ in the orders; workers are the rest.`],
+  },
   'Build plan': {
     title: 'Build plan',
     body: [`The kinds of building the hive deploys, in order, at most ${TUNING.plan.length}. It waits on the next kind until it can pay the honey and the points are free, never skipping it, then moves on, starting again at the end. The marked kind is the next.`],
@@ -94,7 +107,10 @@ export const ENTRIES: Readonly<Record<Concept, Entry>> = {
   },
   Allowance: {
     title: 'Allowance',
-    body: [`The points standing buildings may cost in all: ${TUNING.allowance}, and one more for each point bought with honey beside it. Each point bought costs more than the last, and lasts until the swarm. A rarer kind costs more. While the plan’s next kind would cost more than is free, it waits.`],
+    body: [
+      `The points standing buildings may cost in all: ${TUNING.allowance}, and one more for each point bought with honey beside it. Each point bought costs more than the last, and lasts until the swarm. A rarer kind costs more. While the plan’s next kind would cost more than is free, it waits.`,
+      'A planet’s level grants points too, at set levels. They join the same budget, and the swarm keeps them: a planet’s level is never lost.',
+    ],
   },
   Strength: {
     title: 'Strength',
@@ -182,13 +198,43 @@ export const ENTRIES: Readonly<Record<Concept, Entry>> = {
   },
   Breather: {
     title: 'Breather',
-    body: [`A session of at least ${TUNING.banking.minCredited / 60} credited minutes banks one breather. Take it and step away from the screen: the hive plays ×${TUNING.breather} as fast while it runs. It ends by itself. One is banked at a time; a newer one replaces it.`],
+    body: [`A session of at least ${TUNING.banking.minCredited / 60} credited minutes banks one breather. Take it and step away from the screen: the hive plays ×${TUNING.breather} as fast while it runs, faster with ☽’s blessing. It ends by itself. One is banked at a time; a newer one replaces it.`],
   },
   Habit: {
     title: 'Habit',
     body: ['A real-world practice: a name and one planet. Each planet holds at most one habit. Its sessions’ minutes count toward that planet’s time, and every session’s toward ☉’s. Archive a habit to set it aside; its history stays.'],
   },
+  'Planet level': {
+    title: 'Planet level',
+    body: [
+      'A planet’s lifelong standing, earned by credited focus on its habit; ☉’s by every session. Levels never fall: no swarm, re-attunement or archive takes one away.',
+      `At set levels a planet grants the hive something for good: ${optionLevels()}; ${allowanceLevels()}. Click a planet for its hours and grants.`,
+    ],
+  },
+  Blessing: {
+    title: 'Blessing',
+    body: [
+      `Each planet also blesses the hive, always, in its domain: one rate, raised by ${percent(TUNING.blessings.Sun)}% of itself for each of ☉’s levels and ${percent(TUNING.blessings.Moon)}% for each level of every other planet. It acts from the first level. Nothing is chosen and nothing is spent.`,
+      'Harvest (☉): the honey each worker makes. Breathers (☽): how fast the hive plays in one. Expansion (☿): the shell’s recovery, divided. Deposits (♀): the honey made on them. Strike (♂): each soldier’s. Hatching (♃): the brood’s growth. Holding (♄): the hive’s recovery.',
+    ],
+  },
 };
+
+/** A step as whole percent: 0.05 is 5. */
+function percent(step: number): number {
+  return Math.round(step * 100);
+}
+
+/** The kinds and the caste granted, each with its planet and level, in the table's order: `the spur at ♂ level 1, …, the nurse at ♃ level 3`. */
+function optionLevels(): string {
+  return TUNING.options.flatMap((o) => (isAllowance(o.grant) ? [] : [`the ${grantName(o.grant)} at ${PLANET_SYMBOL[o.planet]} level ${o.level}`])).join(', ');
+}
+
+/** The levels that grant allowance points, planet by planet in Tree order: `allowance points, ♄ at level 5, ☉ at levels 3, 6 and 8`. */
+function allowanceLevels(): string {
+  const planets = PLANETS.map((p) => ({ p, levels: TUNING.options.filter((o) => o.planet === p && isAllowance(o.grant)).map((o) => o.level) })).filter((x) => x.levels.length > 0);
+  return ['allowance points', ...planets.map(({ p, levels }) => `${PLANET_SYMBOL[p]} at ${levelList(levels)}`)].join(', ');
+}
 
 export interface GrimoireProps {
   state: GameState;

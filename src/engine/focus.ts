@@ -9,6 +9,7 @@ import type { Planet } from './planets';
 import { TUNING } from './tuning';
 import { activeHabit, habitById } from './habit-lookups';
 import { play } from './play';
+import { levelThreshold, planetLevel } from './levels';
 import { NONE_AWAY, session, type Away, type GameState, type SessionReport } from './state';
 
 /** The focus session's running time so far, in seconds: its trusted and held hidden time. Zero outside focus. */
@@ -139,8 +140,41 @@ export function credit(state: GameState, seconds: number, planets: Away['planets
   return { ...state, credited: state.credited + seconds, planetTime };
 }
 
+/**
+ * Plays `seconds` of focus and credits them as `credit` does, split where a
+ * planet reaches its next level: each part plays at the planet levels it
+ * starts at, so a level (its options and blessing) acts from the next played
+ * second, and many short calls play as one long one (spec 07, Settled). Each
+ * planet's share accrues evenly over the seconds.
+ */
+export function creditAndPlay(state: GameState, seconds: number, planets: Away['planets']): GameState {
+  const crossing = firstCrossing(state, seconds, planets);
+  if (crossing === null || crossing >= seconds) return credit(play(state, seconds), seconds, planets);
+  const part = (share: number): Away['planets'] => Object.fromEntries(Object.entries(planets).map(([p, s]) => [p, s * share]));
+  const share = crossing / seconds;
+  const reached = credit(play(state, crossing), crossing, part(share));
+  return creditAndPlay(reached, seconds - crossing, part(1 - share));
+}
+
+/**
+ * The seconds into a credit of `seconds` (with `planets`' shares) at which the
+ * first planet reaches its next level, on the whole millisecond `play` counts
+ * by, or null if none does within it.
+ */
+function firstCrossing(state: GameState, seconds: number, planets: Away['planets']): number | null {
+  if (!(seconds > 0)) return null;
+  const rates: [Planet, number][] = [['Sun', 1], ...(Object.entries(planets) as [Planet, number][]).filter(([p, s]) => p !== 'Sun' && s > 0).map(([p, s]): [Planet, number] => [p, s / seconds])];
+  let first: number | null = null;
+  for (const [planet, rate] of rates) {
+    const time = state.planetTime[planet] ?? 0;
+    const at = (levelThreshold(planetLevel(time, planet) + 1, planet) * 3600 - time) / rate;
+    if (at < seconds && (first === null || at < first)) first = at;
+  }
+  return first === null ? null : Math.min(seconds, Math.ceil(first * 1000) / 1000);
+}
+
 /** Held time applied as if it had passed visible: credited, each planet its share, and played. */
-const applyHeld = (state: GameState, held: Away): GameState => play(credit(state, held.seconds, held.planets), held.seconds);
+const applyHeld = (state: GameState, held: Away): GameState => creditAndPlay(state, held.seconds, held.planets);
 
 /**
  * Whether focus time passing now is away time, held rather than credited:
