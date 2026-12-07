@@ -4398,4 +4398,4 @@ Pace: this ticket changes `play` and `TUNING`, but leaves every number Lilith's 
 - **The migration pays the engine's bounty** (`bounty(LILITH, 0, [])`), not a literal, so a migrated fall pays what her first defeat pays in play after #269 re-derives it.
 - **Royal jelly sits on the ledger after the bees**, before the front's word.
 
-Pace: PENDING
+Pace: this ticket changes `play` (and adds `TUNING` keys no Lilith play reads before her fall). The fall step now records the defeat and pays the bounty, and play still stops there, so nothing the plain player meets moves. No times moved: pace ran in CI on this branch (run 47725969574, check, fast and pace green) and every pin passed unchanged. The pins wait for #269.
