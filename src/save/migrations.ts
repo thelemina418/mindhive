@@ -28,7 +28,7 @@ export interface SaveBlob {
 export const FORMAT = 'hive';
 
 /** The version a save is written at. Bump it, and add a migration, whenever the saved state's shape changes in a way old saves cannot load. */
-export const SAVE_VERSION = 10;
+export const SAVE_VERSION = 11;
 
 /**
  * Migrations, keyed by the version they upgrade from: `MIGRATIONS[n]` turns a
@@ -70,7 +70,18 @@ export const MIGRATIONS: Readonly<Record<number, (blob: SaveBlob) => SaveBlob>> 
   8: (blob) => ({ ...blob, version: 9, state: withLadder(blob.state) }),
   // 10 brings the carried plate (spec 07): owed if the save's planet time already grants an option, else never. Planet time of the wrong shape is passed on for the shape check to reject.
   9: (blob) => ({ ...blob, version: 10, state: withCarried(blob.state) }),
+  // 11 brings the spur (spec 07): none deployed or lost, in the hive's counts by kind and a return report's start's. Counts of the wrong shape are passed on for the shape check to reject.
+  10: (blob) => ({ ...blob, version: 11, state: withSpurCounts(blob.state) }),
 };
+
+/** A version 10 state with a spur count of 0 beside comb's and fort's: the hive's, and the start a session or report under way kept. */
+function withSpurCounts(state: unknown): unknown {
+  if (!isPlain(state)) return state;
+  const counts = (byKind: unknown): unknown => (isPlain(byKind) ? { ...byKind, spur: 0 } : byKind);
+  const counted = (kept: unknown): unknown => (isPlain(kept) ? { ...kept, deployed: counts(kept.deployed), buildingsLost: counts(kept.buildingsLost) } : kept);
+  const start = (holder: unknown): unknown => (isPlain(holder) && isPlain(holder.from) ? { ...holder, from: counted(holder.from) } : holder);
+  return { ...state, hive: counted(state.hive), session: start(state.session), report: start(state.report) };
+}
 
 /** A version 9 state with `carried`: owed if its planet time already grants an option, else never owed. */
 function withCarried(state: unknown): unknown {

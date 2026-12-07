@@ -46,7 +46,7 @@ describe('version 10 of the save: the carried plate (spec 07)', () => {
     for (const carried of ['owed', 'seen', 'never'] as const) {
       const state = { ...played, carried };
       const text = createSaveStore(fakeStorage()).exportText(state);
-      expect(JSON.parse(text).version).toBe(10);
+      expect(JSON.parse(text).version).toBe(11);
       expect(createSaveStore(fakeStorage()).importText(text)).toEqual({ ok: true, state });
     }
   });

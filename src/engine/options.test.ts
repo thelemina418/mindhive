@@ -94,7 +94,7 @@ describe('the planet readout (spec 07, Engine)', () => {
     const moon = rows.find((r) => r.planet === 'Moon')!;
     expect(moon).toEqual({ planet: 'Moon', level: 3, hours: 4.5, toNext: 0.5, blessing: { effect: 'breathers', factor: expect.closeTo(1.15) }, granted: [], next: { level: 4, grant: { type: 'allowance', points: 1 } }, habit: 'h1' });
     const mars = rows.find((r) => r.planet === 'Mars')!;
-    expect(mars).toMatchObject({ level: 0, hours: 0, toNext: 0.5, blessing: { effect: 'strike', factor: 1 }, granted: [], next: null, habit: 'h2' });
+    expect(mars).toMatchObject({ level: 0, hours: 0, toNext: 0.5, blessing: { effect: 'strike', factor: 1 }, granted: [], next: { level: 1, grant: { type: 'kind', kind: 'spur' } }, habit: 'h2' });
   });
 
   it('gives no next grant once a planet has granted its last', () => {

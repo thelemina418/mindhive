@@ -7,7 +7,7 @@
  */
 import { frontWord } from './front';
 import { gt, ZERO } from './num';
-import { showsBuildPlan, total } from './buildings';
+import { kindsHeld, showsBuildPlan, total } from './buildings';
 import { showsStrength } from './buying';
 import { opens, showsJelly, tributeSince } from './ladder';
 import { showsVows } from './vows';
@@ -16,7 +16,7 @@ import { SHELLS, type Shell } from './shells';
 import { inBivouac, type GameState } from './state';
 
 /** The concepts the Grimoire holds, in its order; the Opening is its first entry. */
-export const CONCEPTS = ['Opening', 'Heart', 'Bee', 'Caste', 'Order', 'Push', 'Rally marker', 'Front', 'Stall', 'Deposit', 'Honey', 'Building', 'Comb', 'Fort', 'Build plan', 'Deployment', 'Allowance', 'Strength', 'Brood', 'Stingers', 'Wax', 'Shell', 'Lilith', 'Gamaliel', 'Samael', "A'arab Zaraq", 'Thagirion', 'Golachab', "Gha'agsheblah", 'Ladder', 'Royal jelly', 'Bounty', 'Tribute', 'Swarm', 'Bivouac', 'Queen power', 'Vow', 'Focus session', 'Breather', 'Habit', 'Planet level', 'Blessing'] as const;
+export const CONCEPTS = ['Opening', 'Heart', 'Bee', 'Caste', 'Order', 'Push', 'Rally marker', 'Front', 'Stall', 'Deposit', 'Honey', 'Building', 'Comb', 'Fort', 'Spur', 'Build plan', 'Deployment', 'Allowance', 'Strength', 'Brood', 'Stingers', 'Wax', 'Shell', 'Lilith', 'Gamaliel', 'Samael', "A'arab Zaraq", 'Thagirion', 'Golachab', "Gha'agsheblah", 'Ladder', 'Royal jelly', 'Bounty', 'Tribute', 'Swarm', 'Bivouac', 'Queen power', 'Vow', 'Focus session', 'Breather', 'Habit', 'Planet level', 'Blessing'] as const;
 
 export type Concept = (typeof CONCEPTS)[number];
 
@@ -116,6 +116,8 @@ const APPEARS: Readonly<Record<Exclude<Concept, WithBuildPlan | WithStrength>, (
   'Planet level': showsPlanets,
   // A blessing acts from a planet's first level, but is named with the planet row, whose Inspector shows it.
   Blessing: showsPlanets,
+  // From ♂'s level that grants it: derived from planet time, which never falls, so no flag.
+  Spur: (s) => kindsHeld(s).includes('spur'),
 };
 
 /**

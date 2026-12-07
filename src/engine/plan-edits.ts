@@ -1,12 +1,13 @@
 /**
  * The build plan's edits in tending (spec 04, Tending the buildings): add a
- * kind to the end, remove one, move one to another place. The next mark
- * stays on the kind it pointed at; removing that kind marks the one after
- * it, cycling; an emptied plan rests at 0. Each edit is legal only when it
+ * kind held (`kindsHeld`) to the end, remove one, move one to another
+ * place. The next mark stays on the kind it pointed at; removing that kind
+ * marks the one after it, cycling; an emptied plan rests at 0. Each edit is legal only when it
  * changes the plan, so `changedBuildPlan` gives null for one that would not. Pure.
  */
 import { TUNING } from './tuning';
-import { BUILDING_KINDS, type BuildingKind, type BuildPlan, type GameState } from './state';
+import { kindsHeld } from './buildings';
+import type { BuildingKind, BuildPlan, GameState } from './state';
 
 /** One edit of the build plan, as its action carries it. */
 export type PlanEdit =
@@ -18,11 +19,12 @@ export type PlanEdit =
 const isIndex = (plan: BuildPlan, i: number): boolean => Number.isInteger(i) && i >= 0 && i < plan.kinds.length;
 
 /** `plan` with the edit made, or null when it is not one that can be made. */
-function edited(plan: BuildPlan, edit: PlanEdit): BuildPlan | null {
+function edited(state: GameState, edit: PlanEdit): BuildPlan | null {
+  const plan = state.buildPlan;
   const { kinds, next } = plan;
   switch (edit.type) {
     case 'addToPlan':
-      if (!BUILDING_KINDS.includes(edit.kind) || kinds.length >= TUNING.plan.length) return null;
+      if (!kindsHeld(state).includes(edit.kind) || kinds.length >= TUNING.plan.length) return null;
       return { kinds: [...kinds, edit.kind], next };
     case 'removeFromPlan': {
       if (!isIndex(plan, edit.index)) return null;
@@ -45,7 +47,7 @@ function edited(plan: BuildPlan, edit: PlanEdit): BuildPlan | null {
 
 /** The plan `edit` would leave, or null when it is refused or would change nothing. */
 export function changedBuildPlan(state: GameState, edit: PlanEdit): BuildPlan | null {
-  const plan = edited(state.buildPlan, edit);
+  const plan = edited(state, edit);
   const same = plan !== null && plan.next === state.buildPlan.next && plan.kinds.length === state.buildPlan.kinds.length && plan.kinds.every((k, i) => k === state.buildPlan.kinds[i]);
   return same ? null : plan;
 }

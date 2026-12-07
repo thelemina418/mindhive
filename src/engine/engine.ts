@@ -33,13 +33,13 @@ export { isShellId, SHELLS, shellById, shellOf, type Shell, type ShellId } from 
 export { toSeed } from './rng';
 export { isShare, ordersReadout, SHARE_STEP } from './orders';
 export { byRally, nearestRally } from './rally';
-export { allowance, deploySite, planReadout, points, price, showsBuildPlan, type PlanItem } from './buildings';
+export { allowance, deploySite, kindsHeld, planReadout, points, price, showsBuildPlan, type PlanItem } from './buildings';
 export { bees, cellHoneyRate, honeyRate, judged, posts, recoveryOn, shellRecoveryOn, strikes, type Bees, type Post } from './hive';
 export { fallen, fallsIn, fortRecovery, front, frontWord, hiveFront, hiveRecovery, judge, notches, press, pushedOn, standsFast, type FrontWord, type Judgement } from './front';
 export { permits, waitsFor, type Intent, type Permit, type Wait } from './permits';
 export { almanac, almanacNow, dayView, type Almanac, type AlmanacDay, type AlmanacHabit, type AlmanacRow, type AlmanacStats, type DayBlock, type DayView, type LocalDay } from './almanac';
 export { levelProgress, levelThreshold, planetLevel, type LevelProgress } from './levels';
-export { grantName, optionsHeld, planetReadout, showsPlanets, type Grant, type Option, type PlanetReadout } from './options';
+export { grantName, optionsHeld, pointsOf, planetReadout, showsPlanets, type Grant, type Option, type PlanetReadout } from './options';
 export { blessing, BLESSING_EFFECT, breatherRate } from './blessings';
 export { attunablePlanets, isIntention, mayReattune, mayRestore, nameTaken, nextHabitId } from './habits';
 export { bankedFor, elapsedSeconds, pastPlanSeconds, plannedBegin, plannedBreather, plannedEndReached, remainingSeconds, secondsToAnnouncedEnd, sessionBreather } from './focus';

@@ -18,7 +18,7 @@
 import { add, D, sub } from './num';
 import { advancePlan, passedOver, points, pointsUsed, price, ready, siteOn } from './buildings';
 import { castes, harvestOrder, harvestRate, hatchRate, hatchSoldiers } from './hive';
-import { fallen, frontOf, heldRecovery, hiveFrontOf, hiveRecovery, pushedOn, pushKey, shellRecovery, standsFast, strikableFront, strikeOn, type FrontCell, type PushKey } from './front';
+import { fallen, frontOf, heldRecovery, hiveFrontOf, hiveRecovery, pushedOn, pushKey, shellRecovery, spurStrike, standsFast, strikableFront, strikeOn, type FrontCell, type PushKey } from './front';
 import { depthOf, fullShellHold, heartOf, type Cell } from './map';
 import { shellOf, type Shell } from './shells';
 import { defeat, tribute } from './ladder';
@@ -139,12 +139,18 @@ export function play(state: GameState, seconds: number): GameState {
   let recovery = 0;
   // The push's key for each cell worth striking, kept with it: the deposits' depend on the ground.
   let by: PushKey = () => 0;
+  // Each struck cell's spur factor, kept with it: the buildings change only with a survey.
+  let spurred: (key: string) => number = () => 1;
   const arm = (): void => {
     const onKey = new Map(worked.map((c) => [c.key, c]));
     strikable = strikableFront(shell, cells, soldiers, (key) => onKey.get(key)!, buildings, holding);
     const key = pushKey(shell, cells, state.orders.push, state.orders.rally);
     const keys = new Map(strikable.map((c) => [c.key, key(c.key)]));
     by = (k) => keys.get(k)!;
+    const spurs = new Map(strikable.map((c) => [c.key, spurStrike(shell, buildings, c.key)]));
+    spurred = (k) => spurs.get(k)!;
+    // A spur's site follows the strike, which the soldiers move.
+    site = undefined;
     recovery = hiveRecovery(soldiers, hiveFront.length);
   };
   let workers = -1;
@@ -164,7 +170,7 @@ export function play(state: GameState, seconds: number): GameState {
     }
     honey = add(honey, rate);
     const taken = new Set<string>();
-    for (const { key, strike } of strikeOn(strikable, soldiers, by, each)) {
+    for (const { key, strike } of strikeOn(strikable, soldiers, by, each, spurred)) {
       const c = strikable.find((s) => s.key === key)!;
       c.hold -= strike;
       if (c.hold <= 0) taken.add(key);
@@ -210,7 +216,7 @@ export function play(state: GameState, seconds: number): GameState {
     // Deployment, at most one a step: the plan's next kind, once its honey and points are free and it has a site.
     const kind = ready(shell, plan, used, budget, honey, state.vows);
     if (kind === null) continue;
-    if (site === undefined) site = siteOn(shell, cells, buildings, kind, state.orders.rally);
+    if (site === undefined) site = siteOn(shell, cells, buildings, kind, { push: state.orders.push, rally: state.orders.rally, soldiers, holding });
     if (site === null) continue;
     honey = sub(honey, price(shell, kind));
     buildings = { ...buildings, [site]: kind };

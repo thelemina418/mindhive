@@ -5,12 +5,13 @@
  * disclosed. `play` deploys from the plan through `siteOn` and `ready`. Pure.
  */
 import { gte, type Num } from './num';
-import { HEART, type Cell } from './map';
-import { fortCovers, hiveFrontOf, pushedOn } from './front';
+import { HEART, neighbours, type Cell } from './map';
+import { fortCovers, hiveFrontOf, pushedOn, spurStrike, strikeOrder, type Aim } from './front';
+import { bees } from './hive';
 import { shellOf, type Shell } from './shells';
 import { byRally } from './rally';
-import { allowanceTotal } from './strength';
-import { pointsByPlanet } from './options';
+import { allowanceTotal, holdingFactor } from './strength';
+import { kindsGranted, pointsByPlanet } from './options';
 import { PLANET_SYMBOL } from './planets';
 import { TUNING } from './tuning';
 import { forbids, vowsNow } from './vows';
@@ -21,6 +22,15 @@ export const price = (shell: Shell, kind: BuildingKind): number => Math.round(TU
 
 /** The allowance points a standing building of `kind` costs. */
 export const points = (kind: BuildingKind): number => TUNING[kind].points;
+
+/** The kinds granted from the start (spec 04): comb and fort. Every other is a planet's option (spec 07). */
+const BASE_KINDS: readonly BuildingKind[] = ['comb', 'fort'];
+
+/** The building kinds the hive holds now, in the plan panel's order: comb and fort, and each the planets have granted. */
+export const kindsHeld = (state: Pick<GameState, 'planetTime'>): BuildingKind[] => {
+  const granted = kindsGranted(state);
+  return BUILDING_KINDS.filter((kind) => BASE_KINDS.includes(kind) || granted.includes(kind));
+};
 
 /** The points the standing `buildings` cost in all. */
 export const pointsUsed = (buildings: Buildings): number => Object.values(buildings).reduce((n, kind) => n + points(kind), 0);
@@ -46,8 +56,8 @@ interface Rule {
 /** Push back equal but for the float sums' last digits. */
 const EVEN = 1e-9;
 
-/** Each kind's rule on `cells` of `shell` with `buildings` standing. */
-const RULES: Readonly<Record<BuildingKind, (shell: Shell, cells: Cells, buildings: Buildings) => Rule>> = {
+/** Each kind's rule on `cells` of `shell` with `buildings` standing, the soldiers aimed as `aim` says. */
+const RULES: Readonly<Record<BuildingKind, (shell: Shell, cells: Cells, buildings: Buildings, aim: Aim) => Rule>> = {
   // The richest free cell by yield: a deposit when one is free, else plain ground.
   comb: (_shell, cells) => ({ by: (a, b) => cells[b]!.yield - cells[a]!.yield }),
   // A front cell: one no fort covers first, then the hardest pressed.
@@ -60,16 +70,23 @@ const RULES: Readonly<Record<BuildingKind, (shell: Shell, cells: Cells, building
       by: (a, b) => covered(a) - covered(b) || (Math.abs(pushed(b) - pushed(a)) > EVEN ? pushed(b) - pushed(a) : 0),
     };
   },
+  // A front cell beside the shell cell struck first, by the push and the rally marker; a struck cell a spur already faces goes after every other.
+  spur: (shell, cells, buildings, aim) => {
+    const order = strikeOrder(shell, cells, buildings, aim);
+    const place = new Map(order.map((key, i) => [key, spurStrike(shell, buildings, key) > 1 ? i + order.length : i]));
+    const faces = (key: string): number => Math.min(...neighbours(shell, key).map((n) => place.get(n) ?? Infinity));
+    return { may: (key) => faces(key) < Infinity, by: (a, b) => faces(a) - faces(b) };
+  },
 };
 
 /**
  * Where `kind` would deploy on `cells` of `shell` with `buildings` standing: the best
- * free held cell by the kind's rule, ties toward `rally`, then by key; null
+ * free held cell by the kind's rule, ties toward `aim`'s rally marker, then by key; null
  * with none. `play`'s form of `deploySite`.
  */
-export function siteOn(shell: Shell, cells: Cells, buildings: Buildings, kind: BuildingKind, rally: string | null): string | null {
-  const { may = () => true, by } = RULES[kind](shell, cells, buildings);
-  const tie = byRally(rally);
+export function siteOn(shell: Shell, cells: Cells, buildings: Buildings, kind: BuildingKind, aim: Aim): string | null {
+  const { may = () => true, by } = RULES[kind](shell, cells, buildings, aim);
+  const tie = byRally(aim.rally);
   return (
     freeHeld(cells, buildings)
       .filter(may)
@@ -78,7 +95,8 @@ export function siteOn(shell: Shell, cells: Cells, buildings: Buildings, kind: B
 }
 
 /** Where the hive would deploy `kind` now (spec 04, Buildings), or null with no site for it. */
-export const deploySite = (state: GameState, kind: BuildingKind): string | null => siteOn(shellOf(state), state.map.cells, state.buildings, kind, state.orders.rally);
+export const deploySite = (state: GameState, kind: BuildingKind): string | null =>
+  siteOn(shellOf(state), state.map.cells, state.buildings, kind, { push: state.orders.push, rally: state.orders.rally, soldiers: bees(state).soldiers, holding: holdingFactor(state) });
 
 /**
  * The plan's next kind, when the hive can pay its honey on `shell` and its points are

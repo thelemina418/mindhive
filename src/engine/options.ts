@@ -8,13 +8,16 @@ import { activeHabits } from './habit-lookups';
 import { blessing, BLESSING_EFFECT } from './blessings';
 import { PLANETS, type Planet } from './planets';
 import { TUNING } from './tuning';
-import type { GameState } from './state';
+import type { BuildingKind, GameState } from './state';
 
-/** What an option grants: allowance points. Chunk 07's building kinds and caste join it with their tickets. */
-export type Grant = { readonly type: 'allowance'; readonly points: number };
+/** What an option grants: allowance points, or a building kind. Chunk 07's caste joins it with its ticket. */
+export type Grant = { readonly type: 'allowance'; readonly points: number } | { readonly type: 'kind'; readonly kind: BuildingKind };
 
-/** A grant as the readouts name it: `allowance +1`. */
-export const grantName = (grant: Grant): string => `allowance +${grant.points}`;
+/** A grant as the readouts name it: `allowance +1`, or the kind, `spur`. */
+export const grantName = (grant: Grant): string => (grant.type === 'allowance' ? `allowance +${grant.points}` : grant.kind);
+
+/** The allowance points `grant` gives: none for a kind. */
+export const pointsOf = (grant: Grant): number => (grant.type === 'allowance' ? grant.points : 0);
 
 /** The grants of `planet`'s levels above `from` up to `to`, in the table's order. */
 export const grantsBetween = (planet: Planet, from: number, to: number): Grant[] =>
@@ -35,12 +38,15 @@ export const optionsReached = (state: Pick<GameState, 'planetTime'>): Option[] =
 
 /** What the planets grant now (spec 07, Engine): the allowance points granted. */
 export const optionsHeld = (state: Pick<GameState, 'planetTime'>): { allowance: number } => ({
-  allowance: optionsReached(state).reduce((n, o) => n + o.grant.points, 0),
+  allowance: optionsReached(state).reduce((n, o) => n + pointsOf(o.grant), 0),
 });
+
+/** The building kinds the planets grant now, in the table's order. */
+export const kindsGranted = (state: Pick<GameState, 'planetTime'>): BuildingKind[] => optionsReached(state).flatMap((o) => (o.grant.type === 'kind' ? [o.grant.kind] : []));
 
 /** The allowance points each planet grants now, in Tree order, the planets granting none left out. */
 export const pointsByPlanet = (state: Pick<GameState, 'planetTime'>): { planet: Planet; points: number }[] =>
-  PLANETS.map((planet) => ({ planet, points: optionsReached(state).reduce((n, o) => n + (o.planet === planet ? o.grant.points : 0), 0) })).filter((p) => p.points > 0);
+  PLANETS.map((planet) => ({ planet, points: optionsReached(state).reduce((n, o) => n + (o.planet === planet ? pointsOf(o.grant) : 0), 0) })).filter((p) => p.points > 0);
 
 /** Whether the planet row is disclosed (spec 07, Disclosure): any planet has granted an option. Derived: no flag. */
 export const showsPlanets = (state: Pick<GameState, 'planetTime'>): boolean => optionsReached(state).length > 0;

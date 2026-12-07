@@ -5,7 +5,7 @@
  * set when the save arrives and never again; a new game never owes it.
  * Pure.
  */
-import { grantName, planetReadout, showsPlanets, type Grant } from './options';
+import { grantName, planetReadout, pointsOf, showsPlanets, type Grant } from './options';
 import { PLANET_SYMBOL } from './planets';
 import { showsOpening } from './opening';
 import type { GameState } from './state';
@@ -22,10 +22,10 @@ export const showsCarried = (state: Pick<GameState, 'carried' | 'openingSeen'>):
 /** `state` with the plate seen, so it never shows again. */
 export const seeCarried = (state: GameState): GameState => ({ ...state, carried: 'seen' });
 
-/** Grants as one line names them: a planet's allowance points summed into one. */
+/** Grants as one line names them: a planet's allowance points summed into one, then each kind by name. */
 const grantsNamed = (grants: readonly Grant[]): string[] => {
-  const points = grants.reduce((n, g) => n + g.points, 0);
-  return points > 0 ? [grantName({ type: 'allowance', points })] : [];
+  const points = grants.reduce((n, g) => n + pointsOf(g), 0);
+  return [...(points > 0 ? [grantName({ type: 'allowance', points })] : []), ...grants.filter((g) => g.type !== 'allowance').map(grantName)];
 };
 
 /** Each planet holding an option, in Tree order: `☉ Sun · level 8 · allowance +3`. */
