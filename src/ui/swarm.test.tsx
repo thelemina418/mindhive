@@ -61,7 +61,8 @@ function inBrowser(state: GameState) {
 const text = (el: Element | null | undefined) => el?.textContent?.replace(/\s+/g, ' ').trim();
 const buttonNamed = (root: Element, name: string) =>
   [...root.querySelectorAll('button')].find((b) => text(b) === name || b.getAttribute('aria-label') === name) as HTMLButtonElement | undefined;
-const panelRows = (root: Element) => [...root.querySelectorAll('.bivouac-row .readout')].map((r) => text(r));
+/** The rows of the bivouac panel's group named `group`. */
+const panelRows = (root: Element, group = 'Shells') => [...root.querySelectorAll(`.bivouac-group[aria-label="${group}"] .bivouac-row .readout`)].map((r) => text(r));
 
 /** Lilith's fall played through the screen: a 10-minute session on h1 in which she falls in the first second, then `Tend`. */
 async function afterTheFall(app: ReturnType<ReturnType<typeof inBrowser>['open']>) {

@@ -14,7 +14,7 @@ import { SHELLS, type Shell } from './shells';
 import type { GameState } from './state';
 
 /** The concepts the Grimoire holds, in its order; the Opening is its first entry. */
-export const CONCEPTS = ['Opening', 'Heart', 'Bee', 'Caste', 'Order', 'Push', 'Rally marker', 'Front', 'Stall', 'Deposit', 'Honey', 'Building', 'Comb', 'Fort', 'Build plan', 'Deployment', 'Allowance', 'Strength', 'Brood', 'Stingers', 'Wax', 'Shell', 'Lilith', 'Gamaliel', 'Samael', "A'arab Zaraq", 'Thagirion', 'Golachab', "Gha'agsheblah", 'Ladder', 'Royal jelly', 'Bounty', 'Tribute', 'Swarm', 'Bivouac', 'Focus session', 'Breather', 'Habit'] as const;
+export const CONCEPTS = ['Opening', 'Heart', 'Bee', 'Caste', 'Order', 'Push', 'Rally marker', 'Front', 'Stall', 'Deposit', 'Honey', 'Building', 'Comb', 'Fort', 'Build plan', 'Deployment', 'Allowance', 'Strength', 'Brood', 'Stingers', 'Wax', 'Shell', 'Lilith', 'Gamaliel', 'Samael', "A'arab Zaraq", 'Thagirion', 'Golachab', "Gha'agsheblah", 'Ladder', 'Royal jelly', 'Bounty', 'Tribute', 'Swarm', 'Bivouac', 'Queen power', 'Focus session', 'Breather', 'Habit'] as const;
 
 export type Concept = (typeof CONCEPTS)[number];
 
@@ -87,6 +87,7 @@ const APPEARS: Readonly<Record<Exclude<Concept, WithBuildPlan | WithStrength>, (
   Swarm: (s) => s.grimoire.flagged.includes('Swarm'),
   Bivouac: (s) => s.grimoire.flagged.includes('Swarm'),
   Ladder: (s) => s.grimoire.flagged.includes('Swarm'),
+  'Queen power': (s) => s.grimoire.flagged.includes('Swarm'),
   // From the first defeat, as the ledger's royal jelly: derived from the defeats, with no flag.
   'Royal jelly': showsJelly,
   Bounty: (s) => s.ladder.defeats.length > 0,

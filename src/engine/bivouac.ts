@@ -7,7 +7,11 @@
 import { bounty, defeatsOf, opens } from './ladder';
 import { SHELLS, type ShellId } from './shells';
 import { rallyOn } from './swarm';
+import { startingBrood, startingHoney } from './queen';
+import { advancePlan, deploySite } from './buildings';
 import { heldNow } from './habits';
+import { D } from './num';
+import { TUNING } from './tuning';
 import { attempt, type GameState } from './state';
 
 /** Whether `state` is in the bivouac. */
@@ -27,14 +31,14 @@ export function chooseShell(state: GameState, shell: ShellId): GameState {
  * `state` out of the bivouac, in tending, on the chosen shell: its layout
  * from the seed the swarm derived, a new attempt (`attempt`), the vows taken
  * bound, the orders kept (a rally marker off the new ground cleared), the
- * build plan at its first kind, and the planets held since the bivouac reset
- * to those holding a habit now.
+ * build plan at its first kind, the planets held since the bivouac reset
+ * to those holding a habit now, and the Queen powers applied (`crowned`).
  */
 export function leaveBivouac(state: GameState): GameState {
   const b = state.bivouac;
   if (b === null) return state;
   const begun = attempt(state.map.seed, b.shell);
-  return {
+  return crowned({
     ...state,
     ...begun,
     ladder: { ...state.ladder, shell: b.shell },
@@ -44,7 +48,26 @@ export function leaveBivouac(state: GameState): GameState {
     buildPlan: { kinds: state.buildPlan.kinds, next: 0 },
     // "Since the bivouac" starts now: the planets holding a habit as it is left have held one since.
     heldSinceBivouac: heldNow(state),
-  };
+  });
+}
+
+/**
+ * `state`, a new attempt just begun on its shell (`attempt`, the build plan
+ * at its first kind, the rally marker on its ground), with its Queen powers
+ * applied (spec 06, Leaving): Fecund's brood, cast as a new attempt casts
+ * it; Viaticum's honey; and with Temenos the plan's first kind standing on
+ * the Heart's ring where the hive would deploy it (`deploySite`: every free
+ * held cell of a new attempt is on the ring), paid for, its points used, and
+ * the plan moved on past it.
+ */
+function crowned(state: GameState): GameState {
+  const { queen } = state;
+  const brood = startingBrood(queen);
+  const begun: GameState = { ...state, honey: D(startingHoney(queen)), hive: { ...state.hive, brood, soldierBrood: brood * TUNING.castes.soldiers } };
+  const kind = begun.buildPlan.kinds[begun.buildPlan.next];
+  const site = queen.temenos > 0 && kind !== undefined ? deploySite(begun, kind) : null;
+  if (site === null || kind === undefined) return begun;
+  return { ...begun, buildings: { ...begun.buildings, [site]: kind }, buildPlan: advancePlan(begun.buildPlan) };
 }
 
 /** One shell open to choose, as the bivouac's panel reads it: its id and name, its defeats so far, what it would pay under the vows taken, and whether it is chosen. */

@@ -74,8 +74,8 @@ export const MIGRATIONS: Readonly<Record<number, (blob: SaveBlob) => SaveBlob>> 
 const LILITH = shellById('lilith');
 
 /**
- * A version 8 state with spec 06's ladder: attempting Lilith, bound to no
- * vows, out of the bivouac, and no royal jelly, unless her heart is held. Then her defeat is
+ * A version 8 state with spec 06's ladder: attempting Lilith, no Queen
+ * powers, bound to no vows, out of the bivouac, and no royal jelly, unless her heart is held. Then her defeat is
  * recorded, with no vows, at the credited time saved, and her first bounty
  * paid (spec 06, Save). The bounty is the engine's, so a save migrated pays
  * what her first defeat pays in play. A return report's start keeps the
@@ -95,6 +95,7 @@ function withLadder(state: unknown): unknown {
     ...state,
     ladder: { shell: 'lilith', defeats: fell ? [{ shell: 'lilith', vows: [], credited: state.credited }] : [] },
     jelly: encode(D(jelly)),
+    queen: { fecund: 0, viaticum: 0, quickening: 0, temenos: 0 },
     vows: [],
     bivouac: null,
     session: isPlain(state.session) ? { ...state.session, from: start(state.session.from) } : state.session,

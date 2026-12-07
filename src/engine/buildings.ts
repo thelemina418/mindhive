@@ -91,8 +91,9 @@ export function ready(shell: Shell, plan: BuildPlan, used: number, total: number
 /** The plan once its next kind has deployed: on to the kind after it, cycling. */
 export const advancePlan = (plan: BuildPlan): BuildPlan => ({ ...plan, next: (plan.next + 1) % plan.kinds.length });
 
-/** Whether the build plan is disclosed (spec 04, Settled): honey reaches the cheapest kind's price, or any building has deployed. */
-export const showsBuildPlan = (state: GameState): boolean => gte(state.honey, Math.min(...BUILDING_KINDS.map((kind) => price(shellOf(state), kind)))) || total(state.hive.deployed) > 0;
+/** Whether the build plan is disclosed (spec 04, Settled): honey reaches the cheapest kind's price, or any building has deployed or stands (Temenos's, from an attempt's first frame). */
+export const showsBuildPlan = (state: GameState): boolean =>
+  gte(state.honey, Math.min(...BUILDING_KINDS.map((kind) => price(shellOf(state), kind)))) || total(state.hive.deployed) > 0 || Object.keys(state.buildings).length > 0;
 
 /** One kind of the build plan as its panel reads it: `comb · 150 honey · 1 point`, and whether it is next. */
 export interface PlanItem {

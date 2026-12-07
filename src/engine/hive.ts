@@ -8,8 +8,9 @@ import { depthOf, HEART, neighbours, type Cell } from './map';
 import { shellOf, type Shell } from './shells';
 import { byKey, heldRecovery, hiveFront, hiveFrontOf, hiveRecovery, judge, strikesBy, type Judgement } from './front';
 import { strengthFactor, strikePerSoldier } from './strength';
+import { quickening } from './queen';
 import { TUNING } from './tuning';
-import type { Buildings, GameState, Strength } from './state';
+import type { Buildings, GameState, Queen, Strength } from './state';
 
 /** The hive's bees: the whole bees of the brood, and its castes. */
 export interface Bees {
@@ -88,8 +89,9 @@ export function harvestOrder(cells: Readonly<Record<string, Cell>>, buildings: B
   return held.sort((a, b) => b.worth - a.worth || byKey(a.key, b.key));
 }
 
-/** The brood's growth per second: `hatch` plus `perCell` per held cell, × the brood factor of `strength`. */
-export const hatchRate = (heldCells: number, strength: Strength): number => (TUNING.brood.hatch + TUNING.brood.perCell * heldCells) * strengthFactor(strength, 'brood');
+/** The brood's growth per second: `hatch` plus `perCell` per held cell, × the brood factor of `strength` and × `queen`'s Quickening. */
+export const hatchRate = (heldCells: number, strength: Strength, queen: Queen): number =>
+  (TUNING.brood.hatch + TUNING.brood.perCell * heldCells) * strengthFactor(strength, 'brood') * quickening(queen);
 
 /** The honey per second `workers` make posted in `order`: each cell taking at most its cap, each worker `honey` × the cell's worth. */
 export function harvestRate(order: readonly Worked[], workers: number): number {

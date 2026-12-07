@@ -4468,3 +4468,32 @@ Pace: this ticket changes neither `play` nor `TUNING` nor the plain player (`pas
 - **The day view reads a session's planet from its habit now** (as it did before): sessions have no planet of their own in the history, so after re-attuning a habit's past sessions are drawn on its new planet. `planetTime` and the levels are unchanged.
 
 Pace: not pace-moving (no change to `play`, `TUNING` or the plain player, who never re-attunes). Pace was not run.
+
+### #266 Ladder 06: Queen powers
+
+**Built**
+- **`GameState.queen`** (`Queen`, each `QueenPower`'s level from 0; `QUEEN_POWERS`, `NO_QUEEN` in `src/engine/state.ts`): kept by the swarm and the save, never cleared.
+- **Four powers**, named in `GLOSSARY.md` first: **Fecund** (starting brood × `factor^level`), **Viaticum** (`amount × level` starting honey), **Quickening** (the hatching × `factor^level` in every attempt, multiplied with brood strength) and **Temenos** (one level: the build plan's first kind standing on the Heart's ring at the attempt's first frame).
+- **`TUNING.queen`**: `fecund { price 5, growth 2, factor 1.5 }`, `viaticum { price 8, growth 2, amount 500 }`, `quickening { price 12, growth 2, factor 1.25 }`, `temenos { price 20, growth 2 }`.
+- **`src/engine/queen.ts`**: `MOST_LEVELS` (Temenos 1), `held`, `powerPrice` (`price × growth^level`), `mayBuyPower` (in the bivouac, a level left, the jelly covering the price), `buyPower`, `quickening`, `startingBrood`, `startingHoney`.
+- **The action `buyPower(power)`** (tending, bivouac only, through `permits`).
+- **Leaving the bivouac** (`leaveBivouac` → `crowned` in `bivouac.ts`) applies the powers on top of `attempt(...)`: the brood (cast as a new attempt casts it), the honey, and with Temenos the plan's first kind at `deploySite` (on a new attempt every free held cell is on the ring), no honey paid, its points used, the plan moved on to its second kind.
+- **`hatchRate(cells, strength, queen)`** (`hive.ts`) takes the Queen, so `play` and the strength panel's Brood row read Quickening.
+- **`queenReadout(state)`** (`src/engine/queen-readout.ts`): each power's `{ power, name, level, effect, unit, before, after, price, affordable }`; `before`/`after` measure the attempt the bivouac will begin (bees, honey, hatching a minute on the chosen shell's first frame, buildings standing), `price` null once every level is held.
+- **The bivouac panel**: a `Queen powers` group after the shells (`powerRow` in `Bivouac.tsx`): `Fecund · 0 · starting brood ×1.5 · 400 → 600`, one button carrying the price (`5 jelly`, or `Held`), disabled where `permits` refuses.
+- **The Inspector**: on the Heart, during an attempt, `Queen powers · Fecund 1 · Temenos` (`queenLine` in `inspect.ts`), no control. The Heart has no building, strike or push back, so it shows at most four lines.
+- **The Grimoire**: **Queen power**, after Bivouac, appearing with it at the first swarm.
+- **`showsBuildPlan`** also holds while any building stands, so Temenos's building shows the plan and its allowance from the first frame.
+- **Save v9**: `withLadder` (`MIGRATIONS[8]`) adds `queen` at 0 for each power; `shape.ts` `queenFits` (each a whole level, Temenos at most 1). A built save's import starts with none.
+- **Tests**: `src/engine/queen.test.ts` (prices, refusals, Temenos's one level, outside the bivouac; each power on the first frame or play; an empty plan founds nothing; powers through a swarm; the readout, and its `after` against the attempt; the Grimoire), `src/ui/queen.test.tsx` (the panel's rows and prices, a purchase spending the ledger's jelly and raising its row, the Heart's Inspector line after leaving), `src/save/queen-save.test.ts` (round trips in and out of the bivouac, bad levels refused, the built import); `ladder-save.test.ts`'s v8 save has no `queen`; `swarm.test.tsx` reads the Shells group alone.
+
+**Improvised**
+- **The names**: Fecund (from #260's example), Viaticum (provisions given for setting out), Quickening (the first stirring of life) and Temenos (a precinct marked off around a holy centre, here the Heart's ring). Ids in code are the names (`'fecund'`, …).
+- **Factors and amount**: Fecund ×1.5 (#260's example row), Quickening ×1.25, Viaticum 500 honey a level (more than a fort, far below the first strength level). #269 moves them.
+- **Readout semantics follow strength's**: the level held, the factor a level multiplies by, the measure now and with the next level. #260's example `Fecund · 2 · … · 400 → 600` is read as this shape, not its numbers.
+- **Temenos's site is `deploySite`'s** (a comb on the richest ring cell, a fort on the hardest-pressed, ties toward the rally marker), not a new rule. It is not counted in `hive.deployed`: the hive didn't deploy it, and the first-deployment milestone and report lines stay the hive's own. With an empty plan it founds nothing, and its row reads `the build plan’s first kind on the Heart’s ring · 0 → 0`.
+- **Temenos held reads `Held`**, disabled, with `price` null in the readout.
+- **The Inspector's line sits on the Heart**: the powers are hive-wide, and the Heart is the one cell every attempt has. A one-level power is named alone (`Temenos`).
+- **`crowned` lives in `bivouac.ts`**, not `queen.ts`: `hive.ts` imports `queen.ts` for Quickening, and the founding needs `buildings.ts`, so keeping `queen.ts` free of both avoids an import cycle.
+
+Pace: this ticket changes `play` (Quickening in `hatchRate`) and `TUNING` (`queen`), but at level 0 every factor is 1 and the plain player never reaches the bivouac yet (it stops at Lilith's fall), so no time can move. No times moved: pace ran in CI on this branch (run 47731790334, check, fast and pace green) and every pin passed unchanged. The pins wait for #269.

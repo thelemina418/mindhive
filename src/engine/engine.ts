@@ -17,6 +17,7 @@ import { moveBuilding, takeDown } from './building-moves';
 import { buyLevel, buyPoint } from './buying';
 import { swarm } from './swarm';
 import { chooseShell, leaveBivouac } from './bivouac';
+import { buyPower } from './queen';
 import type { Action } from './action';
 import type { GameState, Mode } from './state';
 
@@ -45,6 +46,8 @@ export { goal } from './goal';
 export { bounty, bountyNow, defeatsOf, opens, paid, showsJelly } from './ladder';
 export { nextUp, showsSwarm, swarmAsks } from './swarm';
 export { inBivouac, ladderReadout, type ShellReadout } from './bivouac';
+export { queenReadout, type PowerReadout } from './queen-readout';
+export { MOST_LEVELS } from './queen';
 export { levelPrice, strengthFactor, strikePerSoldier } from './strength';
 export { mayBuyLevel, showsStrength, strengthReadout, type LevelReadout, type Per, type StrengthReadout } from './buying';
 export { wholeMinutes } from './minutes';
@@ -125,6 +128,8 @@ export function apply(state: GameState, action: Action): GameState {
       return swarm(state);
     case 'chooseShell':
       return chooseShell(state, action.shell);
+    case 'buyPower':
+      return buyPower(state, action.power);
     case 'leaveBivouac':
       return leaveBivouac(state);
   }

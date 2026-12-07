@@ -167,8 +167,24 @@ The royal jelly a shell pays the moment its heart is taken: in full the first ti
 _Avoid_: Reward, loot, prize
 
 **Queen power**:
-A permanent hive-wide upgrade bought with royal jelly.
+A permanent hive-wide upgrade bought with royal jelly, in the bivouac and nowhere else, level by level, each level dearer than the last. The swarm keeps it; every attempt after begins with it in place. Four so far: Fecund, Viaticum, Quickening and Temenos.
 _Avoid_: Perk, prestige upgrade, talent
+
+**Fecund**:
+The Queen power that multiplies the brood an attempt starts with, level by level: more bees on its first frame.
+_Avoid_: Fertility, starting bees, brood bonus
+
+**Viaticum**:
+The Queen power that gives an attempt honey to start with, a fixed amount for each level.
+_Avoid_: Starting honey, head start, allowance (that is the buildings' points)
+
+**Quickening**:
+The Queen power that multiplies the hatching, level by level, for good: multiplied with the brood's strength in every attempt.
+_Avoid_: Hatch speed, haste, brood (that is a strength kind)
+
+**Temenos**:
+The Queen power of one level that begins each attempt with the build plan's first kind standing on the Heart's ring, paid for, costing its allowance points as any building does.
+_Avoid_: Free building, starter building, founding building
 
 **Habit**:
 A real-world practice the player works on during focus sessions, attuned to one planet, one habit to a planet. It moves to another planet only in the bivouac, and planet time never moves with it. A planet freed by archiving waits for the bivouac to take a new habit; one that has held none since the bivouac was last left takes one at once.
