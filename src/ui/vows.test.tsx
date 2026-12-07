@@ -77,7 +77,7 @@ describe('the vows in the bivouac (spec 06, UI)', () => {
     expect([...app.root.querySelectorAll('.bivouac-group')].map((g) => g.getAttribute('aria-label'))).toEqual(['Shells', 'Vows', 'Queen powers']);
     expect(rows(group(app.root, 'Vows'))).toEqual([
       { readout: 'Adamant · bounty ×1.5 · shell recovery ×1.5', button: 'Take' },
-      { readout: 'Unwalled · bounty ×1.5 · no forts', button: 'Take' },
+      { readout: 'Unwalled · bounty ×1.5 · no fort deploys', button: 'Take' },
       { readout: 'Ascesis · bounty ×1.5 · brood ×0.75', button: 'Take' },
     ]);
   });

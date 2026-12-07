@@ -69,7 +69,7 @@ describe('the Queen powers in the bivouac (spec 06, UI)', () => {
     const app = await inBivouac();
     expect(rows(group(app.root, 'Queen powers'))).toEqual([
       { readout: 'Fecund · 0 · starting brood ×1.5 · 400 → 600', button: '5 jelly' },
-      { readout: 'Viaticum · 0 · starting honey +500 · 0 → 500', button: '8 jelly' },
+      { readout: 'Viaticum · 0 · +500 honey to start · 0 → 500', button: '8 jelly' },
       { readout: 'Quickening · 0 · hatching ×1.25 · 0.7 → 0.9/min', button: '12 jelly' },
       { readout: 'Temenos · 0 · comb on the Heart’s ring · 0 → 1', button: '20 jelly' },
     ]);

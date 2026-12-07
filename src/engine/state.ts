@@ -109,6 +109,9 @@ export interface Bivouac {
   readonly vows: readonly VowId[];
 }
 
+/** Whether `state` is in the bivouac. */
+export const inBivouac = (state: GameState): state is GameState & { readonly bivouac: Bivouac } => state.bivouac !== null;
+
 /** A Queen power (GLOSSARY.md): Fecund, Viaticum, Quickening and Temenos. */
 export type QueenPower = 'fecund' | 'viaticum' | 'quickening' | 'temenos';
 
@@ -131,6 +134,7 @@ export const VOWS: readonly VowId[] = ['adamant', 'unwalled', 'ascesis'];
 export interface Defeat {
   readonly shell: ShellId;
   readonly vows: readonly VowId[];
+  /** Credited seconds as handed to the `play` call the heart fell in: focus credits a call's seconds before playing them, so up to that call's length after the fall's step. */
   readonly credited: number;
 }
 
@@ -341,15 +345,16 @@ export interface Deeds {
 
 /**
  * What an attempt begins with (spec 06, Swarm): `shell` laid out from `seed`,
- * no honey, no buildings, no strength, and a new hive. The swarm clears
- * exactly these, and a new game starts with them.
+ * no honey, no buildings, no strength, and a new hive of `brood` cast as
+ * every hive's first brood is. The swarm clears exactly these, and a new game
+ * starts with them; leaving the bivouac passes the Queen's brood.
  */
-export const attempt = (seed: number, shell: ShellId): Pick<GameState, 'honey' | 'map' | 'buildings' | 'strength' | 'hive'> => ({
+export const attempt = (seed: number, shell: ShellId, brood: number = TUNING.brood.start): Pick<GameState, 'honey' | 'map' | 'buildings' | 'strength' | 'hive'> => ({
   honey: ZERO,
   map: layOut(seed, shellById(shell)),
   buildings: {},
   strength: NO_STRENGTH,
-  hive: { brood: TUNING.brood.start, soldierBrood: TUNING.brood.start * TUNING.castes.soldiers, carry: 0, played: 0, gained: null, lost: null, cellsTaken: 0, cellsLost: 0, fellAt: null, deployed: NO_KINDS, buildingsLost: NO_KINDS },
+  hive: { brood, soldierBrood: brood * TUNING.castes.soldiers, carry: 0, played: 0, gained: null, lost: null, cellsTaken: 0, cellsLost: 0, fellAt: null, deployed: NO_KINDS, buildingsLost: NO_KINDS },
 });
 
 /**

@@ -37,13 +37,18 @@ const isStrings = (x: unknown): boolean => Array.isArray(x) && x.every((s) => ty
 /** Whether `x` is a list of vows, each one of them and none twice. */
 const isVows = (x: unknown): boolean => Array.isArray(x) && x.every(isVowId) && new Set(x).size === x.length;
 
-/** Whether `history` is a list of entries: a focus session's (`at`, `habit`, `credited`, and `start` when kept) or a breather's (`at`, `seconds`). */
+/** Whether `history` is a list of entries: a focus session's (`at`, `habit`, `credited`, and `start` and `planet` when kept) or a breather's (`at`, `seconds`). */
 export const historyFits = (history: unknown): boolean =>
   Array.isArray(history) &&
   history.every((e) => {
     if (!isPlain(e) || typeof e.at !== 'number') return false;
     if (e.kind === 'session') {
-      return (e.habit === null || typeof e.habit === 'string') && typeof e.credited === 'number' && (e.start === undefined || typeof e.start === 'number');
+      return (
+        (e.habit === null || typeof e.habit === 'string') &&
+        typeof e.credited === 'number' &&
+        (e.start === undefined || typeof e.start === 'number') &&
+        (e.planet === undefined || isPlanet(e.planet))
+      );
     }
     return e.kind === 'breather' && typeof e.seconds === 'number';
   });

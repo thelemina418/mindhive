@@ -38,7 +38,7 @@ describe('buying a Queen power (spec 06, The bivouac)', () => {
     expect(apply(once, { type: 'buyPower', power: 'fecund', at: AT })).toBe(once);
   });
 
-  it('holds the founding building at one level only', () => {
+  it('holds Temenos at one level only', () => {
     const once = acted(withJelly(1000), { type: 'buyPower', power: 'temenos', at: AT });
     expect(once.queen.temenos).toBe(1);
     expect(permits(once, { type: 'buyPower', power: 'temenos' })).toEqual({ refused: true });
@@ -119,7 +119,7 @@ describe('the Queen powers’ readout (spec 06, Pure readouts)', () => {
     const rows = queenReadout(bivouac());
     expect(rows.map(({ power, name, level, effect, price, affordable }) => ({ power, name, level, effect, price, affordable }))).toEqual([
       { power: 'fecund', name: 'Fecund', level: 0, effect: 'starting brood ×1.5', price: 5, affordable: true },
-      { power: 'viaticum', name: 'Viaticum', level: 0, effect: 'starting honey +500', price: 8, affordable: true },
+      { power: 'viaticum', name: 'Viaticum', level: 0, effect: '+500 honey to start', price: 8, affordable: true },
       { power: 'quickening', name: 'Quickening', level: 0, effect: 'hatching ×1.25', price: 12, affordable: false },
       { power: 'temenos', name: 'Temenos', level: 0, effect: 'comb on the Heart’s ring', price: 20, affordable: false },
     ]);

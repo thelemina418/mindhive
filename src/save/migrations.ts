@@ -79,10 +79,17 @@ const LILITH = shellById('lilith');
  * recorded, with no vows, at the credited time saved, and her first bounty
  * paid (spec 06, Save). The bounty is the engine's, so a save migrated pays
  * what her first defeat pays in play. A return report's start keeps the
- * royal jelly there was then, so the report shows no tribute.
+ * royal jelly there was then, so the report shows no tribute. Each session
+ * in the history records the planet its time was credited to: its habit's
+ * now, ☉ for none, as no habit could be re-attuned before version 9.
  */
 function withLadder(state: unknown): unknown {
   if (!isPlain(state)) return state;
+  const habits: unknown[] = Array.isArray(state.habits) ? state.habits : [];
+  const planetOf = (habit: unknown): unknown => {
+    const kept = habits.find((h) => isPlain(h) && h.id === habit);
+    return isPlain(kept) ? kept.planet : 'Sun';
+  };
   const cells = isPlain(state.map) && isPlain(state.map.cells) ? state.map.cells : {};
   const heart = cells[heartOf(LILITH)];
   const fell = isPlain(heart) && heart.side === 'hive';
@@ -100,6 +107,7 @@ function withLadder(state: unknown): unknown {
     bivouac: null,
     session: isPlain(state.session) ? { ...state.session, from: start(state.session.from) } : state.session,
     report: isPlain(state.report) ? { ...state.report, from: start(state.report.from) } : state.report,
+    history: Array.isArray(state.history) ? state.history.map((e: unknown) => (isPlain(e) && e.kind === 'session' ? { ...e, planet: planetOf(e.habit) } : e)) : state.history,
   };
 }
 

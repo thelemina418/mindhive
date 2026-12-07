@@ -20,7 +20,7 @@ import { chooseShell, leaveBivouac } from './bivouac';
 import { buyPower } from './queen';
 import { setAsideVow, takeVow } from './vows';
 import type { Action } from './action';
-import type { GameState, Mode } from './state';
+import { inBivouac, type GameState, type Mode } from './state';
 
 export * from './planets';
 export * from './state';
@@ -46,9 +46,9 @@ export { heldGround, returnReport, reportStart, toHeart, type ReportLine, type R
 export { goal } from './goal';
 export { bounty, bountyNow, defeatsOf, opens, paid, showsJelly } from './ladder';
 export { nextUp, showsSwarm, swarmAsks } from './swarm';
-export { inBivouac, ladderReadout, type ShellReadout } from './bivouac';
+export { ladderReadout, type ShellReadout } from './bivouac';
 export { queenReadout, type PowerReadout } from './queen-readout';
-export { MOST_LEVELS } from './queen';
+export { MOST_LEVELS, POWER_NAMES } from './queen';
 export { isVowId, showsVows, vowReadout, vowsNow, type VowReadout } from './vows';
 export { levelPrice, strengthFactor, strikePerSoldier } from './strength';
 export { mayBuyLevel, showsStrength, strengthReadout, type LevelReadout, type Per, type StrengthReadout } from './buying';
@@ -153,7 +153,7 @@ export const advance = (state: GameState, seconds: number, mode: Mode): GameStat
 
 function pass(state: GameState, seconds: number, mode: Mode): GameState {
   // The bivouac is outside every attempt: time there plays nothing and credits nothing.
-  if (state.bivouac !== null || mode === 'tending' || !(seconds > 0) || !Number.isFinite(seconds)) return state;
+  if (inBivouac(state) || mode === 'tending' || !(seconds > 0) || !Number.isFinite(seconds)) return state;
   // Hidden time before a planned session's plan is trusted and after it held, so a step across the plan is split there.
   const toPlan = state.session.minutes === null ? 0 : state.session.minutes * 60 - elapsedSeconds(state);
   if (mode === 'focus' && state.session.mode === 'focus' && !state.visible && toPlan > 0 && seconds > toPlan) {

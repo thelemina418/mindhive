@@ -17,10 +17,22 @@ const startV8 = <T,>(from: T): T => {
   return rest as T;
 };
 
-/** `state` as version 8 saved it: no ladder, no royal jelly, no Queen powers, no vows, no bivouac, and no royal jelly in a report's start. */
+/** A history entry as version 8 kept it: a session with no planet. */
+const entryV8 = (e: GameState['history'][number]) => {
+  if (e.kind !== 'session') return e;
+  const { planet: _, ...rest } = e;
+  return rest;
+};
+
+/** `state` as version 8 saved it: no ladder, no royal jelly, no Queen powers, no vows, no bivouac, no royal jelly in a report's start, and no planet on a session in the history. */
 const v8 = (state: GameState) => {
   const { ladder: _, jelly: __, queen: _____, vows: ___, bivouac: ____, ...rest } = state;
-  const old = { ...rest, session: { ...rest.session, from: startV8(rest.session.from) }, report: rest.report && { ...rest.report, from: startV8(rest.report.from) } };
+  const old = {
+    ...rest,
+    history: rest.history.map(entryV8),
+    session: { ...rest.session, from: startV8(rest.session.from) },
+    report: rest.report && { ...rest.report, from: startV8(rest.report.from) },
+  };
   return JSON.stringify({ format: 'hive', version: 8, revision: 1, savedAt: 0, state: encode(old) });
 };
 
@@ -47,6 +59,12 @@ describe('version 9 of the save: the ladder', () => {
     expect(loaded.vows).toEqual([]);
     expect(loaded.bivouac).toBeNull();
     expect(loaded).toEqual(ended);
+  });
+
+  it('records on each session in a version 8 history its habit’s planet, ☉ for none: no habit had been re-attuned', () => {
+    const ended = acted(playedOn('lilith'), { type: 'dismiss', at: 20 * MIN }, { type: 'beginFocus', habit: null, minutes: 25, at: 20 * MIN });
+    const loaded = createSaveStore(fakeStorage({ [KEY]: v8(acted(advanceTo(ended, 30 * MIN), { type: 'endFocus', at: 30 * MIN })) })).load()!;
+    expect(loaded.history.map((e) => e.kind === 'session' && e.planet)).toEqual(['Moon', 'Sun']);
   });
 
   it('round-trips a game on a later shell exactly, its map and the shell attempted', () => {

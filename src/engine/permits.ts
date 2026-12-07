@@ -14,13 +14,13 @@ import { mayRally } from './rally';
 import { changedBuildPlan } from './plan-edits';
 import { mayMove, mayTakeDown } from './building-moves';
 import { mayBuyLevel, mayBuyPoint } from './buying';
-import { maySwarm } from './swarm';
-import { inBivouac, mayChoose } from './bivouac';
+import { showsSwarm } from './swarm';
+import { mayChoose } from './bivouac';
 import { mayBuyPower } from './queen';
 import { maySetAsideVow, mayTakeVow } from './vows';
 import { mayArchive, mayCreate, mayIntend, mayReattune, mayRename, mayRestore } from './habits';
 import type { Action } from './action';
-import type { GameState } from './state';
+import { inBivouac, type GameState } from './state';
 
 /**
  * What an action waits for (GLOSSARY.md, Tending): the end of focus or a
@@ -93,7 +93,7 @@ const RULES: { readonly [T in Action['type']]: Rule<T> } = {
   buyLevel: { waits: TENDING, legal: (s, a) => mayBuyLevel(s, a.kind) },
   buyPoint: { waits: TENDING, legal: (s) => mayBuyPoint(s) },
   // As Begin focus: tending, with the reports answered and closed.
-  swarm: { waits: SETTLED, legal: (s) => maySwarm(s) },
+  swarm: { waits: SETTLED, legal: (s) => showsSwarm(s) },
   chooseShell: { waits: TENDING, legal: (s, a) => mayChoose(s, a.shell) },
   buyPower: { waits: TENDING, legal: (s, a) => mayBuyPower(s, a.power) },
   takeVow: { waits: TENDING, legal: (s, a) => mayTakeVow(s, a.vow) },

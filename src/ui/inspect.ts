@@ -1,5 +1,5 @@
 /** The Inspector's lines for a clicked cell (spec 02, Ledger and Inspector). */
-import { bees, cellHoneyRate, depthOf, fallsIn, fortRecovery, front, frontWord, fullShellHold, HEART, heartOf, hiveFront, honeyRate, inBivouac, judged, neighbours, posts, press, pushedOn, queenReadout, recoveryOn, shellOf, shellRecoveryOn, showsJelly, strengthFactor, strikes, TUNING, type BuildingKind, type GameState } from '../engine/engine';
+import { bees, cellHoneyRate, depthOf, fallsIn, fortRecovery, front, frontWord, fullShellHold, HEART, heartOf, hiveFront, honeyRate, inBivouac, judged, neighbours, MOST_LEVELS, posts, POWER_NAMES, press, pushedOn, QUEEN_POWERS, recoveryOn, shellOf, shellRecoveryOn, showsJelly, strengthFactor, strikes, TUNING, type BuildingKind, type GameState } from '../engine/engine';
 import { fmt, fmtRate, perSecond } from '../engine/num';
 
 /** Whose a cell is: the hive's, the shell's (by its name), or one of the two hearts. */
@@ -108,9 +108,10 @@ export function pressLine(state: GameState, key: string): string | null {
  */
 export function queenLine(state: GameState, key: string): string | null {
   if (key !== HEART || inBivouac(state)) return null;
-  const powers = queenReadout(state).filter((r) => r.level > 0);
+  const { queen } = state;
+  const powers = QUEEN_POWERS.filter((p) => queen[p] > 0);
   if (powers.length === 0) return null;
-  return ['Queen powers', ...powers.map((r) => (r.price === null && r.level === 1 ? r.name : `${r.name} ${r.level}`))].join(' · ');
+  return ['Queen powers', ...powers.map((p) => (MOST_LEVELS[p] === 1 ? POWER_NAMES[p] : `${POWER_NAMES[p]} ${queen[p]}`))].join(' · ');
 }
 
 /**

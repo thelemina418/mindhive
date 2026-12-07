@@ -216,13 +216,14 @@ export function dayView(state: GameState, localDay: LocalDay, day: string): DayV
   const start = firstWhere(inDay - SPAN, inDay, (ms) => localDay(ms) === shown);
   const end = firstWhere(inDay, inDay + SPAN, (ms) => localDay(ms) !== shown);
 
-  const planetOf = (habit: string | null): Planet => habitById(state, habit)?.planet ?? 'Sun';
+  // The planet it was credited to, which re-attuning leaves where it was; else its habit's now.
+  const planetOf = (e: SessionEntry): Planet => e.planet ?? habitById(state, e.habit)?.planet ?? 'Sun';
   const sessionBlock = (e: SessionEntry, from: number, to: number, credited: number): DayBlock => ({
     kind: 'session',
     start: from,
     end: to,
     habit: habitById(state, e.habit)?.name ?? null,
-    planet: planetOf(e.habit),
+    planet: planetOf(e),
     credited,
   });
   const blocks: DayBlock[] = [];

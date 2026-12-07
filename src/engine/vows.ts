@@ -7,7 +7,7 @@
  * `play`, leaving the bivouac and the readouts share one rule. Pure.
  */
 import { TUNING } from './tuning';
-import { VOWS, type BuildingKind, type GameState, type VowId } from './state';
+import { inBivouac, VOWS, type BuildingKind, type GameState, type VowId } from './state';
 
 /** Whether `vow` is one of the vows. */
 export const isVowId = (vow: unknown): vow is VowId => (VOWS as readonly unknown[]).includes(vow);
@@ -19,10 +19,10 @@ export const showsVows = (state: GameState): boolean => new Set(state.ladder.def
 export const vowsNow = (state: GameState): readonly VowId[] => state.bivouac?.vows ?? state.vows;
 
 /** Whether `vow` may be taken now: in the bivouac, the vows shown, and not taken yet. */
-export const mayTakeVow = (state: GameState, vow: VowId): boolean => state.bivouac !== null && showsVows(state) && !state.bivouac.vows.includes(vow);
+export const mayTakeVow = (state: GameState, vow: VowId): boolean => inBivouac(state) && showsVows(state) && !state.bivouac.vows.includes(vow);
 
 /** Whether `vow` may be set aside now: in the bivouac, and taken. Once the bivouac is left it is bound until the swarm. */
-export const maySetAsideVow = (state: GameState, vow: VowId): boolean => state.bivouac !== null && state.bivouac.vows.includes(vow);
+export const maySetAsideVow = (state: GameState, vow: VowId): boolean => inBivouac(state) && state.bivouac.vows.includes(vow);
 
 /** `state` with `vow` taken for the next attempt, in the panel's order. */
 export function takeVow(state: GameState, vow: VowId): GameState {
@@ -62,7 +62,7 @@ const NAMES: Readonly<Record<VowId, string>> = { adamant: 'Adamant', unwalled: '
 
 const EFFECTS: Readonly<Record<VowId, () => string>> = {
   adamant: () => `shell recovery ×${TUNING.vows.recovery}`,
-  unwalled: () => 'no forts',
+  unwalled: () => 'no fort deploys',
   ascesis: () => `brood ×${TUNING.vows.brood}`,
 };
 

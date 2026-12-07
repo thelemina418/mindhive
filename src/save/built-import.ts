@@ -21,14 +21,20 @@ const isCount = (x: unknown): x is number => typeof x === 'number' && Number.isI
 const isSeconds = (x: unknown): x is number => typeof x === 'number' && Number.isFinite(x) && x >= 0;
 const strings = (x: unknown): string[] => (Array.isArray(x) ? x.filter((s): s is string => typeof s === 'string') : []);
 
-/** The built history's sessions and breathers as the rewrite keeps them: the Hour and honey dropped, swarms counted in the deeds instead. */
-function historyOf(history: unknown): HistoryEntry[] {
+/**
+ * The built history's sessions and breathers as the rewrite keeps them: the
+ * Hour and honey dropped, swarms counted in the deeds instead. The built game
+ * kept no session's planet, so each records its habit's (`habits`) as
+ * imported, ☉ for none.
+ */
+function historyOf(history: unknown, habits: GameState['habits']): HistoryEntry[] {
+  const planetOf = (habit: string | null): Planet => habits.find((h) => h.id === habit)?.planet ?? 'Sun';
   if (!Array.isArray(history)) throw new Unreadable('built history');
   return history.flatMap((e): HistoryEntry[] => {
     if (!isPlain(e) || typeof e.at !== 'number') throw new Unreadable('built history entry');
     if (e.kind === 'session') {
       if (!(e.habit === null || typeof e.habit === 'string') || !isSeconds(e.credited)) throw new Unreadable('built session');
-      return [{ kind: 'session', at: e.at, ...(typeof e.start === 'number' ? { start: e.start } : {}), habit: e.habit, credited: e.credited }];
+      return [{ kind: 'session', at: e.at, ...(typeof e.start === 'number' ? { start: e.start } : {}), habit: e.habit, planet: planetOf(e.habit), credited: e.credited }];
     }
     if (e.kind === 'breather') {
       if (!isSeconds(e.seconds)) throw new Unreadable('built breather');
@@ -106,7 +112,7 @@ export function importBuilt(blob: Plain): GameState {
     habitCount: s.habitCount,
     heldSinceBivouac: Array.isArray(s.heldSinceBivouac) ? s.heldSinceBivouac.filter(isPlanet) : [],
     intentions: intentionsOf(s.intentions),
-    history: historyOf(s.history),
+    history: historyOf(s.history, s.habits as GameState['habits']),
     plan: planOf(s.plan),
     mute: s.mute === true,
     overrun: s.overrun !== false,

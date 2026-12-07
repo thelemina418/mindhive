@@ -162,7 +162,7 @@ export const ENTRIES: Readonly<Record<Concept, Entry>> = {
   'Queen power': {
     title: 'Queen power',
     body: [
-      'Strength that lasts, bought with royal jelly in the bivouac and nowhere else. Each level costs more than the last, and every attempt after begins with it in place; the swarm never clears it.',
+      'A permanent hive-wide upgrade, bought with royal jelly in the bivouac and nowhere else. Each level costs more than the last, and every attempt after begins with it in place; the swarm never clears it.',
       'Fecund starts the brood larger. Viaticum starts the attempt with honey. Quickening speeds the hatching, with the brood’s strength. Temenos, one level only, starts the build plan’s first kind standing beside the Heart.',
     ],
   },

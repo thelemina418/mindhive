@@ -5,7 +5,7 @@
  */
 import { PLANETS, type Planet } from './planets';
 import { activeHabits, habitById } from './habit-lookups';
-import type { GameState, Habit } from './state';
+import { inBivouac, type GameState, type Habit } from './state';
 
 /** Whether an active habit other than `except` is attuned to `planet`. */
 const holdsHabit = (state: GameState, planet: Planet, except?: string): boolean =>
@@ -18,7 +18,7 @@ const holdsHabit = (state: GameState, planet: Planet, except?: string): boolean 
  * practice may change, any planet holding no other habit may (spec 06).
  */
 const mayTake = (state: GameState, planet: Planet, except?: string): boolean =>
-  !holdsHabit(state, planet, except) && (state.bivouac !== null || !state.heldSinceBivouac.includes(planet));
+  !holdsHabit(state, planet, except) && (inBivouac(state) || !state.heldSinceBivouac.includes(planet));
 
 /** The planets holding an active habit, in Tree order: what `heldSinceBivouac` is as the bivouac is left. */
 export const heldNow = (state: GameState): readonly Planet[] => PLANETS.filter((p) => holdsHabit(state, p));
@@ -38,7 +38,7 @@ export function mayRestore(state: GameState, id: string): boolean {
 
 /** `next` with `planet` recorded as having held a habit since the bivouac. In the bivouac the record waits for leaving it (`heldNow`). */
 function attuned(next: GameState, planet: Planet | null): GameState {
-  if (next.bivouac !== null) return next;
+  if (inBivouac(next)) return next;
   const held = planet && !next.heldSinceBivouac.includes(planet) ? [...next.heldSinceBivouac, planet] : next.heldSinceBivouac;
   return { ...next, heldSinceBivouac: held };
 }
@@ -46,7 +46,7 @@ function attuned(next: GameState, planet: Planet | null): GameState {
 /** Whether habit `id` may move to `planet` now (ADR 0011): in the bivouac only, an active habit, and a planet holding no other. */
 export function mayReattune(state: GameState, id: string, planet: Planet): boolean {
   const habit = habitById(state, id);
-  return state.bivouac !== null && habit?.archived === false && habit.planet !== planet && mayTake(state, planet, id);
+  return inBivouac(state) && habit?.archived === false && habit.planet !== planet && mayTake(state, planet, id);
 }
 
 /**

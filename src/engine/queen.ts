@@ -1,5 +1,5 @@
 /**
- * The Queen powers (spec 06, Queen powers): permanent strength bought with
+ * The Queen powers (spec 06, Queen powers): permanent hive-wide upgrades bought with
  * royal jelly in the bivouac and nowhere else, and applied to every attempt
  * that begins after. What a power costs, whether it may be bought, and what
  * it does are read here, so buying, leaving the bivouac, `play` and the
@@ -7,13 +7,16 @@
  */
 import { gte, sub } from './num';
 import { TUNING } from './tuning';
-import type { GameState, Queen, QueenPower } from './state';
+import { inBivouac, type GameState, type Queen, type QueenPower } from './state';
+
+/** Each power's name, as the panel and the Inspector show it. */
+export const POWER_NAMES: Readonly<Record<QueenPower, string>> = { fecund: 'Fecund', viaticum: 'Viaticum', quickening: 'Quickening', temenos: 'Temenos' };
 
 /** The levels a power may reach: Temenos one, the rest without end. */
 export const MOST_LEVELS: Readonly<Partial<Record<QueenPower, number>>> = { temenos: 1 };
 
-/** Whether `queen` holds every level `power` has. */
-export const held = (queen: Queen, power: QueenPower): boolean => queen[power] >= (MOST_LEVELS[power] ?? Infinity);
+/** Whether `queen` holds every level `power` has: none is left to buy. */
+export const fullyHeld = (queen: Queen, power: QueenPower): boolean => queen[power] >= (MOST_LEVELS[power] ?? Infinity);
 
 /** The royal jelly `power`'s next level costs: `price × growth^level`. */
 export const powerPrice = (queen: Queen, power: QueenPower): number => {
@@ -23,7 +26,7 @@ export const powerPrice = (queen: Queen, power: QueenPower): number => {
 
 /** Whether `power`'s next level may be bought now: in the bivouac, a level left to hold, and the jelly covers its price. */
 export const mayBuyPower = (state: GameState, power: QueenPower): boolean =>
-  state.bivouac !== null && !held(state.queen, power) && gte(state.jelly, powerPrice(state.queen, power));
+  inBivouac(state) && !fullyHeld(state.queen, power) && gte(state.jelly, powerPrice(state.queen, power));
 
 /** `state` with `power`'s next level paid for in jelly and held. */
 export function buyPower(state: GameState, power: QueenPower): GameState {
