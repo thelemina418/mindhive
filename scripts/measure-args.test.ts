@@ -14,6 +14,10 @@ describe('npm run measure’s arguments (#233)', () => {
     expect(parseArgs(['--record', '--spur', '--shell', 'ghagsheblah'])).toMatchObject({ ok: true, shell: 'ghagsheblah', standing: 'spur' });
   });
 
+  it('begins with nurses hatched on --nurse (spec 07)', () => {
+    expect(parseArgs(['--record', '--nurse'])).toMatchObject({ ok: true, standing: 'nurse' });
+  });
+
   it('begins with a nectary standing on --nectary (spec 07)', () => {
     expect(parseArgs(['--nectary', '--record'])).toMatchObject({ ok: true, shell: 'lilith', standing: 'nectary' });
   });

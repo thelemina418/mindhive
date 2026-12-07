@@ -32,7 +32,7 @@ describe('posts (spec 02, Posts)', () => {
   it('fills the richest held cells first, ties by key, at most 4 to a cell, the rest waiting at the Heart', () => {
     // 40 bees: 14 soldiers, 26 workers. Held: 0,0 1,0 1,-1 0,1 (×1) and 2,0 (×8), 2,-1 (×4), 1,1 (×4).
     const s = holding({ '2,0': 8, '2,-1': 4, '1,1': 4 }, 40.5);
-    expect(bees(s)).toEqual({ total: 40, workers: 26, soldiers: 14 });
+    expect(bees(s)).toEqual({ total: 40, workers: 26, soldiers: 14, nurses: 0 });
     const p = posts(s);
     expect(p['2,0']).toMatchObject({ workers: 4, waiting: 0 });
     expect(p['1,1']).toMatchObject({ workers: 4, waiting: 0 });
@@ -58,10 +58,10 @@ describe('posts (spec 02, Posts)', () => {
     const s = holding({}, 400);
     const cells = { ...s.map.cells, '2,-1': { ...s.map.cells['2,-1']!, hold: D(10) }, '1,1': { ...s.map.cells['1,1']!, hold: D(500) } };
     const p = posts({ ...s, map: { ...s.map, cells } });
-    expect(p['1,-1']).toEqual({ workers: 4, soldiers: 84, waiting: 0 });
-    expect(p['0,1']).toEqual({ workers: 4, soldiers: 56, waiting: 0 });
-    expect(p['1,0']).toEqual({ workers: 4, soldiers: 0, waiting: 0 });
-    expect(p['0,0']).toEqual({ workers: 4, soldiers: 0, waiting: 244 });
+    expect(p['1,-1']).toEqual({ workers: 4, soldiers: 84, waiting: 0, nurses: 0 });
+    expect(p['0,1']).toEqual({ workers: 4, soldiers: 56, waiting: 0, nurses: 0 });
+    expect(p['1,0']).toEqual({ workers: 4, soldiers: 0, waiting: 0, nurses: 0 });
+    expect(p['0,0']).toEqual({ workers: 4, soldiers: 0, waiting: 244, nurses: 0 });
     expect(Object.values(p).reduce((n, x) => n + x.soldiers, 0)).toBe(140);
   });
 

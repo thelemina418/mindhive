@@ -5,7 +5,7 @@
  * and on the view's button. The words name things; none teaches the Tree.
  */
 import type { Signal } from '@preact/signals';
-import { byLaterShell, grimoireEntries, PLANET_SYMBOL, PLANETS, SHARE_STEP, TUNING, type Action, type Concept, type GameState } from '../engine/engine';
+import { byLaterShell, grantName, grimoireEntries, PLANET_SYMBOL, PLANETS, SHARE_STEP, TUNING, type Action, type Concept, type GameState } from '../engine/engine';
 import { OPENING } from './Opening';
 
 /** One entry's words: a title and its paragraphs, at most about 80 words in all. */
@@ -91,6 +91,10 @@ export const ENTRIES: Readonly<Record<Concept, Entry>> = {
   Nectary: {
     title: 'Nectary',
     body: [`A building for honey, granted by ♀’s level 2. Each held deposit beside it gives ×${TUNING.nectary.honey} honey, on top of a comb’s ×${TUNING.comb.yield} there. A cell’s yield never changes. The hive deploys a nectary on held ground beside the most held deposits, never on a deposit. ${TUNING.nectary.price} honey, ${TUNING.nectary.points} point.`],
+  },
+  Nurse: {
+    title: 'Nurse',
+    body: [`A caste, granted by ♃’s level 3. Nurses stay at the Heart and tend the brood: each adds ${+(TUNING.nurse.hatch * 3600).toFixed(3)} bees an hour to the hatching, before brood, Quickening and ♃’s blessing multiply it. Nurses neither harvest, strike nor guard. Set their share beside the soldiers’ in the orders; workers are the rest.`],
   },
   'Build plan': {
     title: 'Build plan',
@@ -202,8 +206,8 @@ export const ENTRIES: Readonly<Record<Concept, Entry>> = {
   'Planet level': {
     title: 'Planet level',
     body: [
-      'A planet’s lifelong standing, earned by real hours of credited focus on its habit; ☉’s by every session. Levels never fall: no swarm, re-attunement or archive takes one away.',
-      `At set levels a planet grants the hive something for good: ${kindLevels()}; ${allowanceLevels()}. Click a planet for its level, hours to the next and grants.`,
+      'A planet’s lifelong standing, earned by credited focus on its habit; ☉’s by every session. Levels never fall: no swarm, re-attunement or archive takes one away.',
+      `At set levels a planet grants the hive something for good: ${optionLevels()}; ${allowanceLevels()}. Click a planet for its hours and grants.`,
     ],
   },
   Blessing: {
@@ -220,9 +224,9 @@ function percent(step: number): number {
   return Math.round(step * 100);
 }
 
-/** The building kinds granted, each with its planet and level, in the table's order: `the spur at ♂ level 1, the nectary at ♀ level 2`. */
-function kindLevels(): string {
-  return TUNING.options.flatMap((o) => (o.grant.type === 'kind' ? [`the ${o.grant.kind} at ${PLANET_SYMBOL[o.planet]} level ${o.level}`] : [])).join(', ');
+/** The kinds and the caste granted, each with its planet and level, in the table's order: `the spur at ♂ level 1, …, the nurse at ♃ level 3`. */
+function optionLevels(): string {
+  return TUNING.options.flatMap((o) => (o.grant.type === 'allowance' ? [] : [`the ${grantName(o.grant)} at ${PLANET_SYMBOL[o.planet]} level ${o.level}`])).join(', ');
 }
 
 /** The levels that grant allowance points, planet by planet in Tree order: `allowance points, ♄ at level 5, ☉ at levels 3, 6 and 8`. */

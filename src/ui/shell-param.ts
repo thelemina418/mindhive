@@ -4,9 +4,13 @@
  * shell instead of Lilith, so `npm run measure -- --shell` can watch the glance
  * on any shell's ground (spec 06, The map); `?standing=spur` or
  * `?standing=nectary` begins it with one standing (`npm run measure --
- * --spur`, `--nectary`, spec 07).
+ * --spur`, `--nectary`, spec 07), and `?standing=nurse` with nurses
+ * hatched (`--nurse`).
  */
 import { advance, deploySite, isShellId, type GameState, type ShellId } from '../engine/engine';
+
+/** The nurse share `?standing=nurse` begins with, in whole percent: a fifth of the first brood hatched as nurses. */
+const NURSES = 20;
 
 /** The shell `?shell=` names, or Lilith without a shell of the ladder named. */
 export function shellParam(search: string): ShellId {
@@ -36,6 +40,7 @@ const STEP = 10;
  */
 export function standing(search: string, fresh: GameState): GameState {
   const kind = new URLSearchParams(search).get('standing');
+  if (kind === 'nurse') return nursed(fresh);
   if (kind !== 'spur' && kind !== 'nectary') return fresh;
   const { planet, seconds, play } = STANDING[kind];
   let granted: GameState = { ...fresh, planetTime: { ...fresh.planetTime, [planet]: seconds } };
@@ -43,4 +48,15 @@ export function standing(search: string, fresh: GameState): GameState {
   const site = deploySite(granted, kind);
   if (site === null) return granted;
   return { ...granted, buildings: { ...granted.buildings, [site]: kind }, hive: { ...granted.hive, deployed: { ...granted.hive.deployed, [kind]: granted.hive.deployed[kind] + 1 } } };
+}
+
+/**
+ * A new game `fresh` as `?standing=nurse` begins it: ♃ credited the three
+ * hours that grant the nurse, a nurse share of `NURSES`%, and that share of
+ * the first brood's whole bees hatched as nurses, taken from the workers, so
+ * the Heart draws them from the first frame.
+ */
+function nursed(fresh: GameState): GameState {
+  const nurseBrood = Math.floor((Math.floor(fresh.hive.brood) * NURSES) / 100);
+  return { ...fresh, planetTime: { ...fresh.planetTime, Jupiter: 3 * 3600 }, orders: { ...fresh.orders, nurses: NURSES }, hive: { ...fresh.hive, nurseBrood } };
 }

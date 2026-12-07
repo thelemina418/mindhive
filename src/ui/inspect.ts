@@ -1,5 +1,5 @@
 /** The Inspector's lines for a clicked cell (spec 02, Ledger and Inspector). */
-import { bees, cellHoneyRate, grantName, pointsOf, habitById, planetReadout, PLANET_SYMBOL, type Planet, depthOf, fallsIn, fortRecovery, front, frontWord, fullShellHold, HEART, heartOf, hiveFront, honeyRate, inBivouac, judged, neighbours, MOST_LEVELS, posts, POWER_NAMES, press, pushedOn, QUEEN_POWERS, recoveryOn, shellOf, shellRecoveryOn, showsJelly, strengthFactor, strikes, TUNING, type BuildingKind, type GameState } from '../engine/engine';
+import { bees, cellHoneyRate, grantName, holdsNurses, pointsOf, habitById, planetReadout, PLANET_SYMBOL, type Planet, depthOf, fallsIn, fortRecovery, front, frontWord, fullShellHold, HEART, heartOf, hiveFront, honeyRate, inBivouac, judged, neighbours, MOST_LEVELS, posts, POWER_NAMES, press, pushedOn, QUEEN_POWERS, recoveryOn, shellOf, shellRecoveryOn, showsJelly, strengthFactor, strikes, TUNING, type BuildingKind, type GameState } from '../engine/engine';
 import { fmt, fmtRate, perSecond } from '../engine/num';
 
 /** Whose a cell is: the hive's, the shell's (by its name), or one of the two hearts. */
@@ -41,13 +41,14 @@ const cellRate = (perSecond: number): string => (Math.floor(perSecond * 100 + 1e
 
 /**
  * A held cell's workers line: its posted workers and the honey they make,
- * and at the Heart the workers waiting for a post. Null for the shell's cells.
+ * and at the Heart the workers waiting for a post and the nurses. Null for the shell's cells.
  */
 export function workerLine(state: GameState, key: string): string | null {
   if (state.map.cells[key]?.side !== 'hive') return null;
   const post = posts(state)[key];
   const parts = [count(post?.workers ?? 0, 'worker'), `${cellRate(cellHoneyRate(state, key).toNumber())} honey/s`];
   if (post?.waiting) parts.push(`${post.waiting} waiting`);
+  if (post?.nurses) parts.push(count(post.nurses, 'nurse'));
   return parts.join(' · ');
 }
 
@@ -140,7 +141,7 @@ const levelList = (levels: readonly number[]): string =>
  * A planet's Inspector lines (spec 07, The Inspector): its level and the
  * hours to the next (`☉ Sun · level 3 · 3 h to 4`), its habit, its
  * blessing (`Blessing · harvest ×1.09`), the
- * kinds its levels have granted (`Spur · from level 1`), the allowance
+ * kinds and caste its levels have granted (`Spur · from level 1`), the allowance
  * they have granted and from which (`Allowance +1 · from level 3`), and its next grant (`Next · level 6 · allowance +1`).
  */
 export function planetLines(state: GameState, planet: Planet): string[] {
@@ -150,7 +151,7 @@ export function planetLines(state: GameState, planet: Planet): string[] {
   const allowance = p.granted.reduce((n, g) => n + pointsOf(g), 0);
   const held = TUNING.options.filter((o) => o.planet === planet && o.level <= p.level);
   const from = levelList(held.filter((o) => o.grant.type === 'allowance').map((o) => o.level));
-  const kinds = held.flatMap((o) => (o.grant.type === 'kind' ? [`${capital(o.grant.kind)} · from level ${o.level}`] : []));
+  const kinds = held.flatMap((o) => (o.grant.type === 'allowance' ? [] : [`${capital(grantName(o.grant))} · from level ${o.level}`]));
   return [
     `${PLANET_SYMBOL[planet]} ${planet} · level ${p.level} · ${toNext} h to ${p.level + 1}`,
     ...(habit === undefined ? [] : [`Habit · ${habit}`]),
@@ -161,12 +162,12 @@ export function planetLines(state: GameState, planet: Planet): string[] {
   ];
 }
 
-/** The ledger's lines: honey and its rate, the bees by caste, royal jelly once shown (null before), then the front's word. */
+/** The ledger's lines: honey and its rate, the bees by caste (nurses once ♃ grants them), royal jelly once shown (null before), then the front's word. */
 export function ledgerLines(state: GameState): { honey: string; bees: string; jelly: string | null; front: string } {
   const b = bees(state);
   return {
     honey: `${fmt(state.honey)} · +${fmtRate(honeyRate(state))}/s`,
-    bees: `${b.total} · ${count(b.workers, 'worker')} · ${count(b.soldiers, 'soldier')}`,
+    bees: [b.total, count(b.workers, 'worker'), count(b.soldiers, 'soldier'), ...(holdsNurses(state) ? [count(b.nurses, 'nurse')] : [])].join(' · '),
     jelly: showsJelly(state) ? fmt(state.jelly) : null,
     front: frontWord(state),
   };

@@ -134,17 +134,19 @@ export const TUNING = {
   spur: { price: 400, points: 2, strike: 1.5 },
   /** The nectary (spec 07, The kinds): it costs `price` honey and `points` of the allowance, and each held deposit beside it makes honey × `honey`, with a comb's on it. Granted by ♀'s level 2. */
   nectary: { price: 150, points: 1, honey: 1.5 },
+  /** The nurse (spec 07, The kinds and the caste): each nurse, posted at the Heart, adds `hatch` bees/s to the hatching before the brood's strength, Quickening, Ascesis and ♃'s blessing multiply it. Granted by ♃'s level 3. */
+  nurse: { hatch: 0.00005 },
   /** The allowance (spec 04, Buildings; spec 07): the base of the one budget of points standing buildings may cost in all, beside the points bought and the planets' points. */
   allowance: 3,
   /**
    * The options (spec 07, Settled): at each row's `level` its `planet` grants
-   * `grant`, derived from planet time and never lost. Chunk 07's caste row
-   * comes with its ticket.
+   * `grant`, derived from planet time and never lost.
    */
   options: [
     { planet: 'Mars', level: 1, grant: { type: 'kind', kind: 'spur' } },
     { planet: 'Sun', level: 3, grant: { type: 'allowance', points: 1 } },
     { planet: 'Venus', level: 2, grant: { type: 'kind', kind: 'nectary' } },
+    { planet: 'Jupiter', level: 3, grant: { type: 'caste', caste: 'nurse' } },
     { planet: 'Sun', level: 6, grant: { type: 'allowance', points: 1 } },
     { planet: 'Mercury', level: 4, grant: { type: 'allowance', points: 1 } },
     { planet: 'Moon', level: 4, grant: { type: 'allowance', points: 1 } },

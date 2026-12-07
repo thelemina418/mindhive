@@ -11,7 +11,7 @@ import { seeOpening } from './opening';
 import { seeCarried } from './carried';
 import { noteConcepts, readEntry } from './grimoire';
 import { play } from './play';
-import { setCastes, setPush } from './orders';
+import { setCastes, setNurses, setPush } from './orders';
 import { setRally } from './rally';
 import { editPlan } from './plan-edits';
 import { moveBuilding, takeDown } from './building-moves';
@@ -34,12 +34,12 @@ export { toSeed } from './rng';
 export { isShare, ordersReadout, SHARE_STEP } from './orders';
 export { byRally, nearestRally } from './rally';
 export { allowance, deploySite, kindsHeld, planReadout, points, price, showsBuildPlan, type PlanItem } from './buildings';
-export { bees, cellHoneyRate, honeyRate, judged, posts, recoveryOn, shellRecoveryOn, strikes, type Bees, type Post } from './hive';
+export { bees, cellHoneyRate, hatchingNow, honeyRate, nursesHatching, judged, posts, recoveryOn, shellRecoveryOn, strikes, type Bees, type Post } from './hive';
 export { fallen, fallsIn, fortRecovery, front, frontWord, hiveFront, hiveRecovery, judge, notches, press, pushedOn, standsFast, type FrontWord, type Judgement } from './front';
 export { permits, waitsFor, type Intent, type Permit, type Wait } from './permits';
 export { almanac, almanacNow, dayView, type Almanac, type AlmanacDay, type AlmanacHabit, type AlmanacRow, type AlmanacStats, type DayBlock, type DayView, type LocalDay } from './almanac';
 export { levelProgress, levelThreshold, planetLevel, type LevelProgress } from './levels';
-export { grantName, optionsHeld, pointsOf, planetReadout, showsPlanets, type Grant, type Option, type PlanetReadout } from './options';
+export { grantName, holdsNurses, optionsHeld, pointsOf, planetReadout, showsPlanets, type Grant, type GrantedCaste, type Option, type PlanetReadout } from './options';
 export { blessing, BLESSING_EFFECT, breatherRate } from './blessings';
 export { attunablePlanets, isIntention, mayReattune, mayRestore, nameTaken, nextHabitId } from './habits';
 export { bankedFor, elapsedSeconds, pastPlanSeconds, plannedBegin, plannedBreather, plannedEndReached, remainingSeconds, secondsToAnnouncedEnd, sessionBreather } from './focus';
@@ -116,6 +116,8 @@ export function apply(state: GameState, action: Action): GameState {
       return readEntry(state, action.concept);
     case 'setCastes':
       return setCastes(state, action.soldiers);
+    case 'setNurses':
+      return setNurses(state, action.nurses);
     case 'setPush':
       return setPush(state, action.push);
     case 'setRally':

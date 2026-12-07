@@ -44,3 +44,21 @@ describe('the plain player’s tending with the nectary (spec 07, The kinds)', (
     expect(tend(s, 0).state).toBe(s);
   });
 });
+
+/** `state`, in tending, with ♃ credited `hours`. */
+const jupiter = (hours: number, state: GameState = advanceTo(habited(), 0)): GameState => ({ ...state, planetTime: { ...state.planetTime, Jupiter: hours * 3600 } });
+
+describe('the plain player’s tending with the nurse (spec 07, The kinds and the caste)', () => {
+  it('keeps no nurses before ♃ grants the caste', () => {
+    expect(tend(jupiter(2.9), 0).state.orders.nurses).toBe(0);
+  });
+
+  it('sets the nurse share to 10% in the tending after, the soldiers’ share as it was', () => {
+    expect(tend(jupiter(3), 0).state.orders).toMatchObject({ soldiers: 35, nurses: 10 });
+  });
+
+  it('leaves a nurse share already set as it is', () => {
+    const s = { ...jupiter(3), orders: { ...jupiter(3).orders, nurses: 20 } };
+    expect(tend(s, 0).state).toBe(s);
+  });
+});

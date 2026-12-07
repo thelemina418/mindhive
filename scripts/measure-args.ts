@@ -1,14 +1,14 @@
-/** `npm run measure`'s command line (#233): the recording mode, how many minutes of play, at what speed, from what seed, on what shell, and whether a spur (#276) or a nectary (#277) stands. */
+/** `npm run measure`'s command line (#233): the recording mode, how many minutes of play, at what speed, from what seed, on what shell, and whether a spur (#276) or a nectary (#277) stands or nurses (#278) are hatched. */
 import { isShellId, type ShellId } from '../src/engine/shells';
 
-/** A kind `npm run measure` can begin with standing. */
-export type Standing = 'spur' | 'nectary';
+/** What `npm run measure` can begin with: a kind standing, or nurses hatched. */
+export type Standing = 'spur' | 'nectary' | 'nurse';
 
 export type Args =
   | { readonly ok: true; readonly mode: 'record'; readonly minutes: number; readonly speed: number; readonly seed: number; readonly shell: ShellId; readonly standing: Standing | null }
   | { readonly ok: false; readonly error: string };
 
-export const USAGE = 'usage: npm run measure -- --record [--minutes 10] [--speed 30] [--seed 5] [--shell lilith] [--spur | --nectary]';
+export const USAGE = 'usage: npm run measure -- --record [--minutes 10] [--speed 30] [--seed 5] [--shell lilith] [--spur | --nectary | --nurse]';
 
 /** A number above zero, or null. */
 const positive = (text: string): number | null => (/^\d+(\.\d+)?$/.test(text) && Number(text) > 0 ? Number(text) : null);
@@ -29,8 +29,8 @@ export function parseArgs(argv: readonly string[]): Args {
       mode = 'record';
       continue;
     }
-    if (flag === '--spur' || flag === '--nectary') {
-      standing = flag === '--spur' ? 'spur' : 'nectary';
+    if (flag === '--spur' || flag === '--nectary' || flag === '--nurse') {
+      standing = flag.slice(2) as Standing;
       continue;
     }
     const value = argv[++i];
