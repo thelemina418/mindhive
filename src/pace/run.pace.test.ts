@@ -1,42 +1,32 @@
 import { describe, expect, it } from 'vitest';
-import { runPace } from './run';
-import { busiestHourAfterFirst, fewLevels, LILITH_FALLS_HOURS, missed } from './targets';
+import { SHELLS } from '../engine/engine';
+import { nextBetter } from './farming';
+import { formatReport } from './format';
+import { LADDER_HOURS, runPace } from './run';
+import { fallMissed, fewLevels, into, missed } from './targets';
 
-describe('the plain player', () => {
-  const report = runPace(40);
-  const fall = () => report.reached.find((m) => m.id === 'lilith-falls')!;
+describe('the plain player on the ladder', () => {
+  const report = runPace(LADDER_HOURS);
+  // The whole report in the log, so a pace run in CI shows the ladder (spec 06, Pace runner).
+  console.log(formatReport(report, 0).join('\n'));
+  const lilith = report.attempts[0]!;
 
-  it('plays 50-minute sessions on its ☉ and ☽ habits in turn, each followed by its breather, until Lilith falls', () => {
+  it('plays 50-minute sessions on its ☉ and ☽ habits in turn, each followed by its breather, and never changes the game in tending', () => {
     expect(report.state.habits.map((h) => h.planet)).toEqual(['Sun', 'Moon']);
-    expect(report.sessions).toBe(3);
-    expect(report.breathers).toBe(3);
-    expect(report.credited).toBe(fall().hours);
-  });
-
-  it('never changes the game in tending, nor in an hour of tending passed through `advance`', () => {
+    expect(report.sessions).toBeGreaterThan(4);
     expect(report.tendingChanged).toBe(false);
   });
 
-  it('meets the chunks’ targets: first ground under 10 credited minutes, first deployment and first deposit in the first session, Lilith’s fall at about 3 credited hours, honey per second never 0, no flat stretch over 3 hours, most tendings affording at most two levels', () => {
-    expect(report.reached.find((m) => m.id === 'first-ground')!.hours * 60).toBeLessThan(10);
-    expect(report.reached.find((m) => m.id === 'first-deployment')!.hours * 60).toBeLessThan(50);
-    expect(report.reached.find((m) => m.id === 'first-deposit')!.hours * 60).toBeLessThan(50);
-    expect(fall().hours).toBeGreaterThanOrEqual(LILITH_FALLS_HOURS.from);
-    expect(fall().hours).toBeLessThanOrEqual(LILITH_FALLS_HOURS.to);
-    expect(report.honeyZero).toBe(false);
-    expect(report.gaps).toEqual([]);
-    expect(fewLevels(report)).toEqual({ few: 3, of: 3 });
+  it('plays out the session Lilith fell in and climbs to Gamaliel', () => {
+    expect(report.attempts.map((a) => a.shell).slice(0, 2)).toEqual(['lilith', 'gamaliel']);
+    expect(lilith.bounty).toBe(10);
+    expect(lilith.tribute).toBeGreaterThan(0);
+    expect(report.attempts[1]!.powers).toEqual(['fecund']);
   });
 
-  // #258's recorded miss, for the author: the plain player's wide push takes most of Lilith's map on the way to her heart, many cells an hour.
-  it('misses only the changes-of-hands target, at 42 in its second hour', () => {
-    expect(busiestHourAfterFirst(report)).toBe(42);
-    expect(missed(report)).toEqual(['ground changed hands 42 times in a credited hour after the first, over 5']);
-  });
-
-  // Pins, re-recorded by #258 from `npm run pace -- --hours 40` (seed 0).
+  // Pins of Lilith's attempt, re-recorded by #258 from `npm run pace -- --hours 40` (seed 0): the ladder leaves her attempt as it was.
   it('takes its first ground at 1:28, deploys at 4:02, takes its first deposit at 7:30, first stalls at 2:17:00 and fells Lilith at 2:44:11, credited', () => {
-    expect(report.reached.map((m) => [m.id, Math.round(m.hours * 3600)])).toEqual([
+    expect(report.reached.filter((m) => m.attempt === 0).map((m) => [m.id, Math.round(m.hours * 3600)])).toEqual([
       ['first-ground', 88],
       ['first-deployment', 242],
       ['first-deposit', 450],
@@ -45,21 +35,44 @@ describe('the plain player', () => {
     ]);
   });
 
-  it('changes hands many cells an hour on its way to Lilith’s heart', () => {
-    expect(report.changes).toEqual([47, 42, 18]);
+  it('changes hands many cells an hour on its way to Lilith’s heart, holds ground in steps, and moves its fort', () => {
+    expect(report.changes.slice(0, 3)).toEqual([47, 42, 18]);
+    expect(report.ground.slice(0, 3)).toEqual([4, 51, 93]);
+    expect(report.fortMoves.slice(0, 3)).toEqual([1, 1, 1]);
   });
 
-  it('holds ground in steps from the Heart’s four cells', () => {
-    expect(report.ground).toEqual([4, 51, 93]);
+  it('could afford one or two levels a tending on Lilith, and buys stingers and a brood level (spec 05, Pace runner)', () => {
+    expect(lilith.afford).toEqual([1, 2, 2]);
+    expect(report.buys.slice(0, 3)).toEqual([['stingers'], ['stingers', 'brood'], ['stingers']]);
   });
 
-  it('moves its fort, after the first hour, in the tendings where the front moved (spec 04, Guardrails)', () => {
-    expect(report.fortMoves).toEqual([1, 1, 1]);
+  // The ladder's targets (spec 06, Pace targets). Today's tables for shells 2–7 are spec 06's starting values: #269 re-derives them, and until then these miss.
+  it('fells every shell through Gha’agsheblah within its band', () => {
+    expect(SHELLS.filter((s) => fallMissed(report, s.id)).map((s) => s.name)).toEqual([]);
   });
 
-  it('could afford one or two levels a tending, and buys stingers and a brood level (spec 05, Pace runner)', () => {
-    expect(report.afford).toEqual([1, 2, 2]);
-    expect(report.buys).toEqual([['stingers'], ['stingers', 'brood'], ['stingers']]);
-    expect(report.fallbacks).toBe(0);
+  it('meets every per-attempt target: first ground under 10 minutes, first deployment and deposit in the first session, no flat stretch over 3 hours, most tendings affording at most two levels, no flicker', () => {
+    for (const [i, a] of report.attempts.entries()) {
+      expect(into(report, i, 'first-ground')! * 60).toBeLessThan(10);
+      expect(into(report, i, 'first-deployment')! * 60).toBeLessThan(50);
+      expect(into(report, i, 'first-deposit')! * 60).toBeLessThan(50);
+      expect(a.longest).toBeLessThanOrEqual(3);
+      const { few, of } = fewLevels(a);
+      expect(few).toBeGreaterThanOrEqual(of * 0.75);
+      expect(a.flicker).toEqual([]);
+    }
+  });
+
+  it('finds taking the next shell better than farming the last on every rung', () => {
+    expect(report.farming).toHaveLength(SHELLS.length - 2);
+    expect(report.farming.filter((r) => !nextBetter(r))).toEqual([]);
+  });
+
+  it('buys every Queen power at least once', () => {
+    expect(Object.entries(report.state.queen).filter(([, level]) => level === 0)).toEqual([]);
+  });
+
+  it('misses nothing', () => {
+    expect(missed(report)).toEqual([]);
   });
 });

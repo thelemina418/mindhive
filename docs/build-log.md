@@ -4524,3 +4524,89 @@ Pace: this ticket changes `play` (Quickening in `hatchRate`) and `TUNING` (`quee
 - **The vow row's number is the bounty factor** (`bounty ×1.5`) and the button carries the action (`Take` / `Set aside`), as the Queen rows' carries the price.
 
 Pace: this ticket changes `play` (`hatchRate`, `shellRecovery`, the plan passing over forbidden kinds) and `TUNING` (`vows.recovery`, `vows.brood`), but with no vow bound every factor is 1 and nothing is passed over, and the plain player takes none. No times moved: pace ran in CI on this branch (run 47733424179, check, fast and pace green) and every pin passed unchanged. The pins wait for #269.
+
+### #268 Ladder 06: The pace report reads the ladder
+
+**Built**
+- **The plain player climbs** (`src/pace/bivouac.ts`): `climb(state, at)` swarms, keeps the next shell up chosen (`nextUp`), takes no vows, buys the cheapest affordable Queen power again and again until none is (`queenReadout`; a tie goes to the panel's order, `QUEEN_POWERS`), and leaves. `retake(state, at)` is the same with the shell just beaten chosen, for the farming check. Every step goes through `act` (`apply`).
+- **The run plays the ladder** (`runPace` in `src/pace/run.ts`, over a private `playLadder`): the walk no longer stops at a fall, so the session a shell falls in and its breather are played out (tribute paid by `play`); in the next tending the player swarms and climbs instead of tending and buying. The run ends at Gha'agsheblah's fall or at the hours asked: `LADDER_HOURS` = 80, now `npm run pace`'s default `--hours`.
+- **Milestones**: `MILESTONES` (first ground, first stall, first deployment, first deposit) are timed per attempt; `FALLS` holds `<shell>-falls` for each shell, reached on its first defeat, with targets from `progression-map.md`'s cumulative times (`FALLS_AT`, `FALL_BAND` ±15%, `fallBand`, `fallTarget` in `targets.ts`; Lilith keeps 2:30 to 3:30). `ReachedMilestone` carries its `attempt`.
+- **`PaceReport.attempts`** (`Attempt`): shell, from, to, the powers bought before it, its tendings' could-afford counts (`afford` moved here from the report), its flicker, its bounty and tribute, and its longest flat stretch. `gaps` are judged per attempt (`findGaps` with the swarms).
+- **Flicker** (`src/pace/flicker.ts`): `flickered(taken, before, after)` and `FLICKER_MINUTES` = 10, fed by the walk's second-by-second steps. Judged per attempt, target none.
+- **The changes-of-hands cap retired**: `MAX_CHANGES_PER_HOUR` is gone; the count per hour and the busiest hour stay in the report and grid, unjudged.
+- **The farming check** (`src/pace/farming.ts`): at each swarm from Gamaliel's fall on, `farm` plays a copy (`retake`, then the plain player until that shell falls again, capped as the run) and `PaceReport.farming` holds a `Rung` each: the retake's `Yield` (jelly gained and credited hours from leaving the bivouac to the fall) and the next shell's (its first bounty and its time to its fall, from the run). `nextBetter` compares `jellyRate`s; one that didn't fall yields 0.
+- **`targets.ts`** judges per attempt (first ground, first deployment and deposit, longest flat stretch, could-afford, flicker; each miss named with its shell), each fall, each farming rung, and run-wide honey, tending and the fort move.
+- **`format.ts`**: `formatReport` prints the falls (cumulative and own time), each attempt (milestones into it, its targets, its jelly, the powers it began with), Queen powers bought by kind with those never bought flagged for the owner, the farming check, then the run-wide lines. `formatGrid` has a column per fall and per-attempt columns listing the attempts in order. Strength levels bought are counted from every tending's buys, as a swarm clears them.
+- **`run.pace.test.ts`** runs the ladder (`LADDER_HOURS`), prints the seed-0 report into the log, keeps Lilith's attempt's pins, and judges the ladder's targets.
+- **Tests**: `bivouac.test.ts` (swarms, next shell up, no vows, cheapest first with a tie, nothing affordable, the retake), `flicker.test.ts` (in the window, after it, never seen taken), `farming.test.ts` (the rates, and the check made at Gamaliel's swarm, not Lilith's), `run.test.ts` (the fall targets, the run ending at Gha'agsheblah's fall, a crafted Lilith fall played out, swarmed and climbed, with its bounty, tribute and Fecund bought), `targets.test.ts` and `format.test.ts` on reports set by hand (`report.test-helper.ts`), `overrides.test.ts` (every spec 06 `TUNING` key patches, and reaches `SHELLS`, the bounty and the Queen prices when patched before the engine loads).
+- **ADR 0005**: `--hours` defaults to 80; the grid's ladder columns.
+
+**Improvised**
+- **"Plays out that session" includes its breather**: the plain player's tending is the one after the breather, so it swarms there. Tribute accrues over both.
+- **The swarm's tending buys no strength**: the new attempt begins with its first session, as Lilith's does. Its could-afford count isn't taken (no tending of that attempt has played).
+- **Per-attempt milestones are timed from the attempt's start** (leaving the bivouac), and a "first session" is its first 50 credited minutes. An attempt the run ends before a window closes isn't judged on it.
+- **A fall's own time** is from the fall before it (`progression-map.md`, The ladder); its target is cumulative only.
+- **The farming check's yields are each to its fall**: the retake's jelly is its repeat bounty plus the tribute of the fall's step tail, over its credited time from leaving the bivouac to the fall; the next's is its first bounty over the same span. Neither counts the session played out after the fall (spec 06, Risks: tribute over the retake's own time only). A next shell that never falls within the run misses the rung.
+- **Changes of hands, honey per second, tending and the fort move stay run-wide**: they hold on Lilith as before and on every later attempt.
+- **Queen powers never bought are flagged, not missed**: the owner decides (spec 06, Pace runner).
+- **Fall bands print floored and ceiled to the minute** (`5:57 to 8:03`), so the words always hold the whole band.
+
+Pace: this ticket changes the plain player, so times move: the run no longer stops at Lilith's fall but climbs the ladder. Lilith's attempt is unchanged: her pins (first ground 1:28, deployment 4:02, deposit 7:30, first stall 2:17:00, fall 2:44:11, changes 47 · 42 · 18, ground 4 · 51 · 93, afford 1 · 2 · 2, the first three tendings' buys) all passed. What moved is everything after her fall: the run now goes on to Gha'agsheblah's fall at 53:20:00 credited (64 sessions, 63 breathers), where #258's pins ended at 2:44:11 (3 sessions). Pace ran in CI on this branch (run 47737366698: check and fast green, pace red on the ladder's targets as expected; the run took 12 minutes on Ubicloud). The pins and the ladder's targets wait for #269.
+
+The report `run.pace.test.ts` printed (seed 0, today's tables, spec 06's starting values). The falls, the Queen powers, the farming check, the checks and the misses are as printed; the seven attempts' blocks are condensed here into one table, and the per-hour lists into their busiest hour:
+
+```
+Pace · plain player · seed 0 · 53.3h credited · 64 sessions · 63 breathers
+
+2:44:11  Lilith falls, its own 2:44:11  (target 2:30 to 3:30)
+8:30:15  Gamaliel falls, its own 5:46:04  (target 5:57 to 8:03) ✗
+15:34:09  Samael falls, its own 7:03:54  (target 10:37 to 14:23) ✗
+21:20:16  A'arab Zaraq falls, its own 5:46:07  (target 17:00 to 23:00)
+30:10:44  Thagirion falls, its own 8:50:28  (target 25:30 to 34:30)
+40:17:18  Golachab falls, its own 10:06:34  (target 36:58 to 50:02)
+53:20:00  Gha'agsheblah falls, its own 13:02:42  (target 52:16 to 70:44)
+
+Attempt   Shell          Powers bought before it            First ground / deployment / deposit   Longest flat   Afford ≤2   Flicker   Bounty   Tribute
+1  0:00–3:20   Lilith          —                                  0:01:28 / 0:04:02 / 0:07:30           0.6h           3 of 3      none      10       0.19
+2  3:20–9:10   Gamaliel        Fecund                             0:01:11 / 0:03:47 / 0:07:07           0.9h           2 of 6 ✗    none      18       0.36
+3  9:10–15:50  Samael          Viaticum, Fecund                   0:00:58 / 0:00:01 / 0:00:58           1.3h           2 of 7 ✗    1 ✗       32       0.38
+4  15:50–21:40 A'arab Zaraq    Quickening, Viaticum               0:01:15 / 0:00:01 / 0:07:31           1.0h           2 of 6 ✗    none      58       0.77
+5  21:40–30:50 Thagirion       Fecund, Temenos, Quickening        0:01:01 / 0:00:01 / 0:09:30           1.2h           2 of 10 ✗   none      105      2.07
+6  30:50–40:50 Golachab        Viaticum, Fecund                   0:00:50 / 0:00:01 / 0:02:25           1.4h           1 of 11 ✗   2 ✗       189      3.32
+7  40:50–53:20 Gha'agsheblah   Quickening, Viaticum, Fecund       0:00:41 / 0:00:01 / 0:06:42           1.6h           1 of 14 ✗   none      340      0.00
+
+Flicker: Samael 18,-1 taken 15:13:55, lost 15:23:29 · Golachab 21,-4 taken 37:36:07, lost 37:39:09 · 20,1 taken 37:33:56, lost 37:39:09
+
+Queen powers bought by kind · Fecund 5 · Viaticum 4 · Quickening 3 · Temenos 1
+Farming check, royal jelly a credited hour (target: the next better on every rung)
+  Gamaliel retaken 1.36 (5.00 over 3.7h) · Samael taken 5.00 (32.00 over 6.4h).
+  Samael retaken 1.59 (8.00 over 5.0h) · A'arab Zaraq taken 10.54 (58.00 over 5.5h).
+  A'arab Zaraq retaken 2.05 (15.00 over 7.3h) · Thagirion taken 12.34 (105.00 over 8.5h).
+  Thagirion retaken 3.40 (26.00 over 7.6h) · Golachab taken 19.99 (189.00 over 9.5h).
+  Golachab retaken 6.27 (47.00 over 7.5h) · Gha'agsheblah taken 27.20 (340.00 over 12.5h).
+Ground changed hands each credited hour (counted, not judged): busiest 74, in hour 41
+After the first hour, the fort moved in 56 tendings (target at least 1).
+Levels bought by kind · Brood 9 · Stingers 30 · Wax 9 · allowance points 0
+Fallback buys (the cheapest, when no copy took ground within 3h) · 0
+Honey per second never fell to 0.
+No flat stretch over 3h.
+Tending never changed the game.
+
+Missed: Gamaliel: 2 of 6 tendings could afford at most 2 levels, under 3 in 4
+Missed: Samael: 2 of 7 tendings could afford at most 2 levels, under 3 in 4
+Missed: Samael: 1 cell taken and lost back within 10 credited minutes
+Missed: A'arab Zaraq: 2 of 6 tendings could afford at most 2 levels, under 3 in 4
+Missed: Thagirion: 2 of 10 tendings could afford at most 2 levels, under 3 in 4
+Missed: Golachab: 1 of 11 tendings could afford at most 2 levels, under 3 in 4
+Missed: Golachab: 2 cells taken and lost back within 10 credited minutes
+Missed: Gha'agsheblah: 1 of 14 tendings could afford at most 2 levels, under 3 in 4
+Missed: Gamaliel fell at 8:30:15, not within 5:57 to 8:03
+Missed: Samael fell at 15:34:09, not within 10:37 to 14:23
+```
+
+The full report (each attempt's lines, the ground and changes per hour, the buys per tending) is in the CI run's pace log. What it says for #269, on today's tables:
+- **Falls**: every shell falls by 53:20, inside the 80-hour cap. Gamaliel (8:30) and Samael (15:34) are late; the rest land inside their bands, Gha'agsheblah at the band's early edge. Later shells take 5.8 to 13 hours each, against the map's 4 to 18 growing by 1.35×: the climb is flatter than the map's.
+- **The could-afford guardrail misses on every shell from Gamaliel on**: with `ladder.prices` flat at 1, honey outruns the strength prices, and a tending affords 3 to 6 levels. Spec 06 expects this (Settled, Prices across shells).
+- **Flicker**: 3 cells in all (Samael 1, Golachab 2), each lost back within about 10 minutes deep in its attempt; none on Lilith, so the retired cap's intent already held there.
+- **The farming check holds on every rung** (the next pays 3.7× to 7× the retake's rate), and **every Queen power was bought** (Temenos once, at Thagirion).
+- **Met on every attempt**: first ground under 10 minutes, first deployment and deposit within the first session (Viaticum's honey deploys the first comb in the first second from Samael on), no flat stretch over 3 hours (longest 1.6h), honey per second never 0, tending never changed the game.

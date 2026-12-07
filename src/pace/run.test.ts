@@ -1,12 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { acted, focusing, hiddenAt } from '../engine/cadence.test-helper';
-import { advanceTo, initialState, DEFAULT_ORDERS, DEFAULT_PLAN, deploySite, depthOf, fallen, isSession, mapCells, type GameState } from '../engine/engine';
-import { crafted, LILITH, LILITH_HEART } from '../engine/ground.test-helper';
+import { advanceTo, initialState, DEFAULT_ORDERS, DEFAULT_PLAN, deploySite, depthOf, fallen, isSession, type GameState } from '../engine/engine';
+import { lastCell } from '../engine/ground.test-helper';
 import { saved, savedMore } from '../engine/plan-edits.test-helper';
-import { D } from '../engine/num';
 import { findGaps, stretches, type Point } from './gaps';
 import { backToTending } from './cycle';
-import { couldAfford, groundEvents, MILESTONES, runPace } from './run';
+import { couldAfford, FALLS, groundEvents, MILESTONES, runPace } from './run';
 
 const MIN = 60 * 1000;
 
@@ -76,24 +75,68 @@ describe('the plain player builds (spec 04, Pace runner)', () => {
   });
 });
 
-/** A game (seed 5) in which the hive holds every cell but Lilith's heart, struck down to a hold of 1: she falls in the first second struck. */
-const lastCell = (): GameState => {
-  const cells = Object.fromEntries(mapCells(LILITH).map(({ key }) => [key, key === LILITH_HEART ? { hold: D(1) } : { side: 'hive' as const, yield: 1 as const }]));
-  return crafted(cells, 400);
-};
-
-describe('the pace runner times Lilith’s fall (spec 05, Pace runner)', () => {
-  it('names it against its target of about 3 credited hours', () => {
-    expect(MILESTONES.find((m) => m.id === 'lilith-falls')).toMatchObject({ label: 'Lilith falls', target: '2:30 to 3:30' });
+describe('the pace runner times each shell’s fall (spec 05 and spec 06, Pace runner)', () => {
+  it('names Lilith’s against its target of about 3 credited hours, and each later one against progression-map.md’s cumulative time ±15%', () => {
+    expect(FALLS.map((m) => [m.id, m.label, m.target])).toEqual([
+      ['lilith-falls', 'Lilith falls', '2:30 to 3:30'],
+      ['gamaliel-falls', 'Gamaliel falls', '5:57 to 8:03'],
+      ['samael-falls', 'Samael falls', '10:37 to 14:23'],
+      ['aarab-zaraq-falls', "A'arab Zaraq falls", '17:00 to 23:00'],
+      ['thagirion-falls', 'Thagirion falls', '25:30 to 34:30'],
+      ['golachab-falls', 'Golachab falls', '36:58 to 50:02'],
+      ['ghagsheblah-falls', "Gha'agsheblah falls", '52:16 to 70:44'],
+    ]);
   });
 
-  it('ends the run at the fall: the attempt is over', () => {
-    const report = runPace(10, lastCell());
+  it('ends the run at Gha’agsheblah’s fall: the ladder ends there', () => {
+    const report = runPace(10, lastCell('ghagsheblah'));
     expect(fallen(report.state)).toBe(true);
-    const fall = report.reached.find((m) => m.id === 'lilith-falls')!;
+    const fall = report.reached.find((m) => m.id === 'ghagsheblah-falls')!;
     expect(fall.hours * 3600).toBeLessThan(5);
     expect(report.credited).toBe(fall.hours);
     expect(report.sessions).toBe(0);
+    expect(report.attempts.map((a) => a.shell)).toEqual(['ghagsheblah']);
+  });
+});
+
+describe('the plain player climbs the ladder (spec 06, Pace runner)', () => {
+  // Lilith falls in the first second; the plain player plays out that session and its breather, swarms, and plays a session on Gamaliel.
+  const report = runPace(1, lastCell());
+  const [lilith, gamaliel] = report.attempts;
+
+  it('plays out the session Lilith fell in, then swarms in the next tending and attempts the next shell up, with no vows', () => {
+    expect(report.reached.find((m) => m.id === 'lilith-falls')!.hours * 3600).toBeLessThan(5);
+    expect(report.attempts.map((a) => a.shell)).toEqual(['lilith', 'gamaliel']);
+    expect(lilith!.to).toBeCloseTo(50 / 60);
+    expect(gamaliel!.from).toBe(lilith!.to);
+    expect(report.sessions).toBe(2);
+    expect(report.state.ladder.shell).toBe('gamaliel');
+    expect(report.state.vows).toEqual([]);
+    expect(report.state.ladder.defeats.map((d) => d.shell)).toEqual(['lilith']);
+  });
+
+  it('reports the royal jelly of each attempt: Lilith’s bounty, and the tribute she paid over the rest of the session and its breather', () => {
+    expect(lilith!.bounty).toBe(10);
+    // 2% of 10 an hour, over about 50 minutes of session and a 10-minute breather played at twice the rate.
+    expect(lilith!.tribute).toBeGreaterThan(0.2);
+    expect(lilith!.tribute).toBeLessThan(0.25);
+    expect(gamaliel!.bounty).toBe(0);
+  });
+
+  it('spends the jelly on the cheapest Queen power it can afford before leaving the bivouac', () => {
+    // 10.2 jelly: Fecund at 5, then nothing (Fecund 10, Viaticum 8).
+    expect(gamaliel!.powers).toEqual(['fecund']);
+    expect(report.state.queen).toEqual({ fecund: 1, viaticum: 0, quickening: 0, temenos: 0 });
+  });
+
+  it('times each attempt’s milestones from the attempt’s own start', () => {
+    const ground = report.reached.find((m) => m.id === 'first-ground' && m.attempt === 1);
+    expect(ground).toBeDefined();
+    expect(ground!.hours).toBeGreaterThan(gamaliel!.from);
+  });
+
+  it('makes no farming check after Lilith: it starts at Gamaliel', () => {
+    expect(report.farming).toEqual([]);
   });
 });
 
@@ -157,10 +200,11 @@ describe('the pace runner counts the levels a tending could afford (spec 05, Pac
   });
 
   it('counts it in each tending, before the plain player buys', () => {
-    expect(report.afford).toHaveLength(report.sessions);
-    expect(report.afford.every((n) => Number.isInteger(n) && n >= 0)).toBe(true);
+    const { afford } = report.attempts[0]!;
+    expect(afford).toHaveLength(report.sessions);
+    expect(afford.every((n) => Number.isInteger(n) && n >= 0)).toBe(true);
     // No tending buys more than its honey could afford.
-    expect(report.buys.every((b, i) => b.length <= report.afford[i]!)).toBe(true);
+    expect(report.buys.every((b, i) => b.length <= afford[i]!)).toBe(true);
   });
 });
 

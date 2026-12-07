@@ -22,7 +22,7 @@ export interface Gap {
  * or the end of the run (`endHours`) for the last. A milestone counts toward
  * the attempt it was reached in, one reached at a swarm toward the attempt the
  * swarm ends. `reached` must be in credited-hour order, and `swarms` the hours
- * of each swarm, in order. Until the ladder (spec 06) a run is one attempt.
+ * of each swarm, in order (spec 06: the pace runner climbs the ladder).
  */
 export function stretches(reached: readonly Point[], endHours: number, swarms: readonly number[] = []): Gap[] {
   const bounds: Point[] = [{ label: 'start', hours: 0 }, ...swarms.map((hours, i) => ({ label: `swarm ${i + 1}`, hours })), { label: 'end of run', hours: endHours }];
