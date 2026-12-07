@@ -7,8 +7,10 @@
  * build plan. The hive's strength (spec 05) quickens the hatching (brood),
  * each soldier's strike (stingers) and its held ground's recovery (wax). It
  * stops once the shell attempted has fallen: the step its heart is taken
- * records the defeat and pays its bounty (`defeat`). Every rule reads that shell's
- * table entry (`SHELLS`): its grid, holds and push back.
+ * records the defeat and pays its bounty (`defeat`), and from then on the
+ * time played pays the shell's tribute and changes nothing else (spec 06,
+ * Tribute). Every rule reads that shell's table entry (`SHELLS`): its grid,
+ * holds and push back.
  * Pure.
  */
 import { add, D, sub } from './num';
@@ -17,7 +19,7 @@ import { castes, harvestOrder, harvestRate, hatchRate, hatchSoldiers } from './h
 import { fallen, frontOf, heldRecovery, hiveFrontOf, hiveRecovery, pushedOn, pushKey, shellRecovery, standsFast, strikableFront, strikeOn, type FrontCell, type PushKey } from './front';
 import { depthOf, fullShellHold, heartOf, type Cell } from './map';
 import { shellOf, type Shell } from './shells';
-import { defeat } from './ladder';
+import { defeat, tribute } from './ladder';
 import { allowanceTotal, strengthFactor, strikePerSoldier } from './strength';
 import { TUNING } from './tuning';
 import type { Buildings, GameState } from './state';
@@ -82,10 +84,12 @@ function writeBack(cells: Record<string, Cell>, shell: readonly ShellCell[], hiv
  * steps as it and the carried remainder make, the rest carried. Time is
  * counted in whole milliseconds, so many small advances equal one large one.
  * Once the shell's heart is taken nothing more plays and nothing is carried:
- * that step records the defeat and pays the bounty.
+ * that step records the defeat and pays the bounty, and the time after it,
+ * in this play and every later one, pays only tribute (`tribute`).
  */
 export function play(state: GameState, seconds: number): GameState {
-  if (!(seconds > 0) || !Number.isFinite(seconds) || fallen(state)) return state;
+  if (!(seconds > 0) || !Number.isFinite(seconds)) return state;
+  if (fallen(state)) return paysTribute(state, Math.round(seconds * STEP_MS));
   const total = state.hive.carry + Math.round(seconds * STEP_MS);
   const steps = Math.floor(total / STEP_MS);
   let carry = total - steps * STEP_MS;
@@ -100,8 +104,8 @@ export function play(state: GameState, seconds: number): GameState {
   const budget = allowanceTotal(state.strength);
   let { brood, soldierBrood, played, gained, lost, cellsTaken, cellsLost, fellAt } = state.hive;
   let honey = state.honey;
-  // The defeat, once the heart is taken: recorded and its bounty paid at that step.
-  let won: Pick<GameState, 'ladder' | 'jelly'> | null = null;
+  // The state with the defeat, once the heart is taken: recorded and its bounty paid at that step, its tribute after.
+  let won: GameState | null = null;
   let { deployed, buildingsLost } = state.hive;
   let buildings = state.buildings;
   let plan = state.buildPlan;
@@ -167,7 +171,8 @@ export function play(state: GameState, seconds: number): GameState {
       if (taken.has(heart)) {
         fellAt = played;
         carry = 0;
-        won = defeat(state);
+        // The rest of this play, after the fall's step, pays tribute as a later play would.
+        won = paysTribute({ ...state, ...defeat(state) }, total - (i + 1) * STEP_MS);
         break;
       }
       survey();
@@ -213,11 +218,17 @@ export function play(state: GameState, seconds: number): GameState {
   writeBack(cells, worked, held);
   return {
     ...state,
-    ...won,
+    ...(won && { ladder: won.ladder, jelly: won.jelly }),
     honey,
     buildings,
     buildPlan: plan,
     map: { ...state.map, cells },
     hive: { brood, soldierBrood, carry, played, gained, lost, cellsTaken, cellsLost, fellAt, deployed, buildingsLost },
   };
+}
+
+/** A fallen shell's `state` after `ms` more milliseconds played: its tribute paid, and nothing else changed. */
+function paysTribute(state: GameState, ms: number): GameState {
+  const paid = tribute(state.ladder.defeats, ms);
+  return paid.eq(0) ? state : { ...state, jelly: add(state.jelly, paid) };
 }

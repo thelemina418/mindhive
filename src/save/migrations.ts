@@ -78,18 +78,26 @@ const LILITH = shellById('lilith');
  * vows, and no royal jelly, unless her heart is held. Then her defeat is
  * recorded, with no vows, at the credited time saved, and her first bounty
  * paid (spec 06, Save). The bounty is the engine's, so a save migrated pays
- * what her first defeat pays in play.
+ * what her first defeat pays in play. A return report's start keeps the
+ * royal jelly there was then, so the report shows no tribute.
  */
 function withLadder(state: unknown): unknown {
   if (!isPlain(state)) return state;
   const cells = isPlain(state.map) && isPlain(state.map.cells) ? state.map.cells : {};
   const heart = cells[heartOf(LILITH)];
   const fell = isPlain(heart) && heart.side === 'hive';
+  const jelly = fell ? bounty(LILITH, 0, []) : 0;
+  // A return report's start keeps the royal jelly then: none if she fell after it, else all there is (no tribute was paid before version 9).
+  const fellAt = isPlain(state.hive) && typeof state.hive.fellAt === 'number' ? state.hive.fellAt : null;
+  const start = (from: unknown): unknown =>
+    isPlain(from) ? { ...from, jelly: encode(D(fellAt !== null && typeof from.played === 'number' && fellAt > from.played ? 0 : jelly)) } : from;
   return {
     ...state,
     ladder: { shell: 'lilith', defeats: fell ? [{ shell: 'lilith', vows: [], credited: state.credited }] : [] },
-    jelly: encode(D(fell ? bounty(LILITH, 0, []) : 0)),
+    jelly: encode(D(jelly)),
     vows: [],
+    session: isPlain(state.session) ? { ...state.session, from: start(state.session.from) } : state.session,
+    report: isPlain(state.report) ? { ...state.report, from: start(state.report.from) } : state.report,
   };
 }
 

@@ -136,6 +136,12 @@ export const ENTRIES: Readonly<Record<Concept, Entry>> = {
       `The royal jelly a shell pays the moment its heart is taken: ${TUNING.bounty.base} for Lilith, and ×${TUNING.bounty.growth} for each shell after her on the ladder. Each later defeat of the same shell pays ×${TUNING.bounty.repeat} the one before.`,
     ],
   },
+  Tribute: {
+    title: 'Tribute',
+    body: [
+      `The royal jelly a shell pays after its fall, until the hive swarms: ${TUNING.tribute.share * 100}% of its last bounty for each hour the hive plays. Only a focus session or a breather plays it, so a breather pays ×${TUNING.breather} as fast, and tending pays nothing.`,
+    ],
+  },
   'Focus session': {
     title: 'Focus session',
     body: [

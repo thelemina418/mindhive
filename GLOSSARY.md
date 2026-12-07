@@ -145,7 +145,7 @@ The shell of Da'ath, in the Abyss between the seven lower shells and the three s
 _Avoid_: Abyss boss, gatekeeper, final boss
 
 **Tribute**:
-The royal jelly a defeated shell pays, at a small rate, while the hive still holds it, until the player swarms.
+The royal jelly a defeated shell pays, at a small rate, while the hive still holds it, until the player swarms. It accrues during sessions and breathers only, on the time the hive plays (a breather at its faster rate), never in tending.
 _Avoid_: Idle income, interest, passive jelly
 
 **Bivouac**:

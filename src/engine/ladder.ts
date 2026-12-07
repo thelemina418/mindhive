@@ -1,13 +1,13 @@
 /**
  * The ladder's defeats and their bounties (spec 06, Defeat and Bounty): a
- * shell's defeat count, the royal jelly a defeat pays, and whether the ledger
- * shows royal jelly. Everything is read from `ladder.defeats`, with no flags.
+ * shell's defeat count, the royal jelly a defeat pays, the tribute a defeated
+ * shell pays (spec 06, Tribute), and whether the ledger shows royal jelly. Everything is read from `ladder.defeats`, with no flags.
  * Pure.
  */
-import { add, D, gt, ZERO } from './num';
+import { add, D, div, gt, mul, sub, ZERO, type Num } from './num';
 import { shellById, shellOf, type Shell, type ShellId } from './shells';
 import { TUNING } from './tuning';
-import type { Defeat, GameState, VowId } from './state';
+import type { Defeat, GameState, ReportStart, VowId } from './state';
 
 /** How many times `shell` has fallen among `defeats`. */
 export const defeatsOf = (defeats: readonly Defeat[], shell: ShellId): number => defeats.filter((d) => d.shell === shell).length;
@@ -37,3 +37,27 @@ export function defeat(state: GameState): Pick<GameState, 'ladder' | 'jelly'> {
 
 /** Whether the ledger shows royal jelly: once there is any, or any shell has fallen. */
 export const showsJelly = (state: GameState): boolean => gt(state.jelly, ZERO) || state.ladder.defeats.length > 0;
+
+/** Milliseconds in an hour. Tribute is counted per played hour, in whole milliseconds as `play` counts time. */
+const HOUR_MS = 3_600_000;
+
+/**
+ * The royal jelly a defeated shell pays as tribute over `ms` played
+ * milliseconds: `tribute.share` of the bounty its last defeat paid, per
+ * played hour. Nothing before any defeat.
+ */
+export function tribute(defeats: readonly Defeat[], ms: number): Num {
+  if (defeats.length === 0 || !(ms > 0)) return ZERO;
+  return div(mul(paid(defeats, defeats.length - 1) * TUNING.tribute.share, ms), HOUR_MS);
+}
+
+/**
+ * The tribute paid since `from`, a return report's start: the royal jelly
+ * gained since, less the bounty of a fall since (the last defeat's).
+ */
+export function tributeSince(state: GameState, from: ReportStart): Num {
+  const { fellAt } = state.hive;
+  const { defeats } = state.ladder;
+  const fell = fellAt !== null && fellAt > from.played && defeats.length > 0;
+  return sub(sub(state.jelly, from.jelly), fell ? paid(defeats, defeats.length - 1) : 0);
+}

@@ -9,16 +9,16 @@ import { frontWord } from './front';
 import { gt, ZERO } from './num';
 import { showsBuildPlan, total } from './buildings';
 import { showsStrength } from './buying';
-import { showsJelly } from './ladder';
+import { showsJelly, tributeSince } from './ladder';
 import type { GameState } from './state';
 
 /** The concepts the Grimoire holds, in its order; the Opening is its first entry. */
-export const CONCEPTS = ['Opening', 'Heart', 'Bee', 'Caste', 'Order', 'Push', 'Rally marker', 'Front', 'Stall', 'Deposit', 'Honey', 'Building', 'Comb', 'Fort', 'Build plan', 'Deployment', 'Allowance', 'Strength', 'Brood', 'Stingers', 'Wax', 'Shell', 'Lilith', 'Royal jelly', 'Bounty', 'Focus session', 'Breather', 'Habit'] as const;
+export const CONCEPTS = ['Opening', 'Heart', 'Bee', 'Caste', 'Order', 'Push', 'Rally marker', 'Front', 'Stall', 'Deposit', 'Honey', 'Building', 'Comb', 'Fort', 'Build plan', 'Deployment', 'Allowance', 'Strength', 'Brood', 'Stingers', 'Wax', 'Shell', 'Lilith', 'Royal jelly', 'Bounty', 'Tribute', 'Focus session', 'Breather', 'Habit'] as const;
 
 export type Concept = (typeof CONCEPTS)[number];
 
 /** The concepts a flag marks: those whose first appearance the state does not keep. */
-export const FLAGGED = ['Stall', 'Deposit', 'Rally marker'] as const satisfies readonly Concept[];
+export const FLAGGED = ['Stall', 'Deposit', 'Rally marker', 'Tribute'] as const satisfies readonly Concept[];
 
 export type Flagged = (typeof FLAGGED)[number];
 
@@ -45,6 +45,8 @@ const FLAGS: Readonly<Record<Flagged, (state: GameState) => boolean>> = {
   Deposit: holdsDeposit,
   // Set in tending and clearable before time passes, so `setRally` flags it too.
   'Rally marker': (s) => s.orders.rally !== null,
+  // Tribute is paid only while a session or breather plays, and the jelly it paid can be spent, so its first is flagged.
+  Tribute: (s) => s.session.from !== null && gt(tributeSince(s, s.session.from), ZERO),
 };
 
 /** The concepts that appear with the build plan (`showsBuildPlan`). */
@@ -75,6 +77,7 @@ const APPEARS: Readonly<Record<Exclude<Concept, WithBuildPlan | WithStrength>, (
   Stall: (s) => s.grimoire.flagged.includes('Stall'),
   Deposit: (s) => s.grimoire.flagged.includes('Deposit'),
   'Rally marker': (s) => s.grimoire.flagged.includes('Rally marker'),
+  Tribute: (s) => s.grimoire.flagged.includes('Tribute'),
   // Only a deployment spends honey: once one has, honey has been made.
   Honey: (s) => gt(s.honey, ZERO) || total(s.hive.deployed) > 0,
   'Focus session': (s) => s.session.mode === 'focus' || s.history.some((e) => e.kind === 'session'),
