@@ -4896,3 +4896,45 @@ Pace (CI run 47855611918, `npm run test:pace`, seed 0; check and fast green in r
 - **A new miss**: Thagirion's first deployment is at 4:00:01 into its attempt, not within the first session. The plan waits on the spur's honey, points or site.
 - **Flicker**: Golachab now flickers one cell, 13,5 (taken 30:55:24, lost 31:03:18). In #275 it flickered two.
 - Queen powers and farming are still met. Every failure is for #280: Lilith's pins, cells changing hands, Lilith's affordability, the fall pins, the bands, the per-attempt targets, the flicker and the misses. For #280: the spur's price and points, and whether the plain player should move its spurs as it moves forts.
+
+### #277 Planets 07: The ♀ building kind
+
+**Built**
+- **`TUNING.nectary`**: `{ price: 150, points: 1, honey: 1.5 }`, and the option table's row ♀ level 2 granting `{ type: 'kind', kind: 'nectary' }`, between ☉ 3 and ☉ 6 as in spec 07's table. `kindsHeld`, `grantName`, the carried plate (`♀ Venus · level 2 · nectary`) and the planet Inspector (`Nectary · from level 2`) read it through #276's kind grants, unchanged.
+- **`BuildingKind`** gains `nectary`; `BUILDING_KINDS` and `NO_KINDS` with it. The build plan offers it, and `addToPlan` takes it, only once held.
+- **Site rule**: `RULES.nectary` (`buildings.ts`, the one deployment rule) takes a free held cell that is not a deposit, beside the most held deposits, ties by the richest (the sum of their yields), then the rally marker and key as every kind's.
+- **Honey**: `nectaryHoney(shell, buildings, key)` (`hive.ts`) is × `nectary.honey` on a held deposit beside a nectary. `harvestOrder` now takes the shell and multiplies a deposit's worth by it, with ☉'s and ♀'s blessings and a comb's ×3, so `play`, `honeyRate`, `cellHoneyRate` and `posts` read the same factor. A cell's yield never changes.
+- **Save version 11**: `MIGRATIONS[10]` (`withNewKindCounts`, was `withSpurCounts`) now adds `nectary: 0` beside `spur: 0`. No version above 10 has shipped (spec 07 reaches master in one PR), so the v10 → v11 migration was extended rather than a v12 added. `src/save/spur-save.test.ts` is now `kinds-save.test.ts`.
+- **UI**: the nectary's mark (`BuildingMark`, a drop of nectar with a fleck of light, gold line), its Inspector line `Nectary · ×1.5 honey on deposits beside`, and the Grimoire's **Nectary** entry after Spur. The Planet level entry names it among the grants (from `TUNING`).
+- **Plain player**: `withGrantedKinds` (`cycle.ts`) adds the nectary after the plan's first comb, through `addToPlan` and `movePlanItem`, in the first tending where it is held and its plan has none: `comb · nectary · spur · fort · comb`.
+- **Measure**: `npm run measure -- --record --nectary` opens the development build at `?standing=nectary`. The measure arguments' `spur: boolean` is now `standing: 'spur' | 'nectary' | null`. Passed on Lilith (142 dots, 9 cells struck) and on Gha'agsheblah (137 dots, 7 cells struck), seed 5, 10 minutes at ×30.
+
+**Improvised**
+- **Price 150 honey** on Lilith (× the shell's prices), the comb's, as the spur took the fort's: both cost 1 point. #271 and the spec give its points and honey factor but no price.
+- **A cell beside no held deposit is never a site**, as a spur needs a struck cell to face. A plan whose next kind is a nectary waits until a held deposit has a free, non-deposit held cell beside it.
+- **"The richest"** is the sum of the yields of the held deposits beside the cell.
+- **Nectaries don't stack.** A deposit beside two is ×1.5, not ×2.25, as with spurs and forts.
+- **A comb on the deposit** multiplies: ×3 × 1.5. A nectary's own cell gains nothing, since it is never a deposit.
+- **The Grimoire's Nectary entry is derived, with no flag**, as the Spur's (#276): a grant comes from planet time, which never falls.
+- **The Planet level entry was trimmed to stay under 80 words**: "in its domain" and "in the row" went. #278's nurse will push it over again.
+- **Both kinds granted in one tending** (an imported save, never the plain player, whose ♂ comes first): the spur's rule runs first, then the nectary's, giving the same `comb · nectary · spur · fort · comb`.
+- **`?standing=nectary` plays the fresh hive forward** in 10-second steps (at most an hour; on seed 5 Lilith takes 7:30 and Gha'agsheblah 17:30) until a nectary has a site, because a fresh hive holds no deposit. Measure's "the game played" figure includes that play (13.4 and 13.3 minutes).
+- **The plain player doesn't move its nectaries**, as it doesn't move its spurs.
+
+Pace (CI run 47858874865, `npm run test:pace`, seed 0; check and fast green in run 47858522614): pace moved, and the pins wait for #280, which owns the re-derivation. The same eight tests fail as in #275's and #276's runs.
+
+| Shell falls (credited) | Pinned (#269) | #276 | Now |
+| --- | --- | --- | --- |
+| Lilith | 2:44:11 | 3:37:46 ✗ | 3:37:46 ✗ (2:30 to 3:30) |
+| Gamaliel | 7:38:45 | 8:02:56 | 8:02:56 |
+| Samael | 13:20:00 | 12:13:32 | 12:13:32 |
+| A'arab Zaraq | 21:50:09 | 19:47:59 | 19:17:14 |
+| Thagirion | 33:10:38 | 27:30:00 | 26:51:18 |
+| Golachab | 47:36:26 | 36:43:20 ✗ | 36:40:00 ✗ (36:58 to 50:02) |
+| Gha'agsheblah | 65:36:17 | 47:32:00 ✗ | 46:42:02 ✗ (52:16 to 70:44) |
+
+- **Lilith, Gamaliel and Samael are unchanged.** The plain player's ♀ session (Drawing) is its fifth, so ♀ reaches level 2 at about 10.5h, in Samael's attempt. The plan takes the nectary in that tending. Lilith's other pins are as in #276.
+- **From A'arab Zaraq on, each shell falls earlier than in #276**, by 31 to 50 minutes: the nectary multiplies the deposits the combs work.
+- **Deployment misses moved.** Thagirion now has no deployment in its attempt (in #276 its first was at 4:00:01), and Golachab's first is 6:40:00 into it (it was in the first session). Gha'agsheblah's first is at 0:23:44. The plan never skips a kind, so it waits on whatever kind its mark sits on: the nectary's site (a free held non-deposit cell beside a held deposit), the spur's, or the honey. Not diagnosed here.
+- **Flicker**: none on any shell. #276's Golachab cell (13,5) is gone.
+- Queen powers, farming and tending targets are still met. Every failure is for #280: Lilith's pins, cells changing hands, Lilith's affordability, the fall pins, the bands, the per-attempt targets, the flicker and the misses. For #280: the nectary's price, and why Thagirion and Golachab wait so long to deploy with `comb · nectary · spur · fort · comb`.
