@@ -2,13 +2,18 @@ import { describe, expect, it } from 'vitest';
 import { SHELLS } from '../engine/engine';
 import { nextBetter } from './farming';
 import { formatReport } from './format';
+import { runImported } from './imported';
+import { gapHours, longestOptionGap, MAX_OPTION_GAP_HOURS, neverUsed } from './planets';
 import { LADDER_HOURS, runPace } from './run';
 import { fallMissed, fewLevels, into, missed } from './targets';
+import { importBuilt } from '../save/built-import';
+import { BUILT_V30 } from '../save/store.test-helper';
 
 describe('the plain player on the ladder', () => {
   const report = runPace(LADDER_HOURS);
-  // The whole report in the log, so a pace run in CI shows the ladder (spec 06, Pace runner).
-  console.log(formatReport(report, 0).join('\n'));
+  const imported = runImported(LADDER_HOURS, importBuilt(JSON.parse(BUILT_V30)).planetTime, 0);
+  // The whole report in the log, so a pace run in CI shows the ladder and the imported start (spec 06 and spec 07, Pace runner).
+  console.log(formatReport(report, 0, imported).join('\n'));
   const lilith = report.attempts[0]!;
 
   it('plays 50-minute sessions on its seven habits in turn, each followed by its breather, and never changes the game in tending', () => {
@@ -105,5 +110,24 @@ describe('the plain player on the ladder', () => {
 
   it('misses nothing but the recorded flicker', () => {
     expect(missed(report)).toEqual(["Gha'agsheblah: 2 cells taken and lost back within 10 credited minutes"]);
+  });
+
+  // The planets' targets (spec 07, Pace targets and Pace runner).
+  it('grants every option in the table, a new one within 15 credited hours of the last through Gha’agsheblah’s fall', () => {
+    expect(report.options.length).toBeGreaterThan(0);
+    expect(gapHours(longestOptionGap(report))).toBeLessThanOrEqual(MAX_OPTION_GAP_HOURS);
+  });
+
+  it('uses each kind and the caste it is granted', () => {
+    expect(neverUsed(report)).toEqual([]);
+  });
+
+  it('reads every blessing at each shell’s fall', () => {
+    expect(report.fell.map((f) => f.shell)).toEqual(SHELLS.map((s) => s.id));
+  });
+
+  it('runs the imported start from the built-v30 fixture’s planet time, reported and never judged', () => {
+    expect(imported.levels.length).toBeGreaterThan(0);
+    expect(imported.report.reached.some((m) => m.id === 'lilith-falls')).toBe(true);
   });
 });

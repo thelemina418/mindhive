@@ -4979,3 +4979,64 @@ Pace (CI run 47862963324, `npm run test:pace`, seed 0; check and fast green in r
 - **Deployment misses**: Thagirion still has no deployment; Golachab's first is now 8:20:00 into it (was 6:40:00); Gha'agsheblah's is still 0:23:44.
 - **Flicker**: none on any shell, as in #277.
 - Queen powers, farming and tending targets are still met. Every failure is for #280: Lilith's pins, cells changing hands, Lilith's affordability, the fall pins, the bands (now Thagirion's too), the per-attempt targets, the flicker and the misses. For #280: `nurse.hatch` and the plain player's 10%, which pull the late ladder further under its bands.
+
+### #279 Planets 07: The pace report reads the planets
+
+**Built**
+- **`src/pace/planets.ts`**: `Granted` (an option row, the credited hour its planet crossed the level, the shell attempted) and `grantedBetween(before, after)`, which times each option to the credited second from the planet's time past the threshold; `Fell` and `fellAt` (each planet's blessing in Tree order and the nurses standing at a shell's first fall); `longestOptionGap` (from the start, through each option, to Gha'agsheblah's fall or the run's end before it) against `MAX_OPTION_GAP_HOURS` (15); `neverUsed` (a granted kind never deployed, the nurse with none at any fall) and `planetsMissed`, which `missed` (`targets.ts`) now adds; `importedStart`, `carriedLevels` and `Imported`.
+- **`src/pace/run.ts`**: `PaceReport` gains `options` and `fell`; `Attempt` gains `deployed: { spur, nectary }`. The run reads the options each session-and-breather cycle granted, and the blessings and nurses at each first fall.
+- **`src/pace/imported.ts`**: `runImported(hours, planetTime, seed)`, the plain player's ladder from a new game carrying a planet time, and `BUILT_FIXTURE`, the built-v30 fixture's path.
+- **`src/pace/format-planets.ts`**: the report's planet lines (options granted, the longest gap, blessings at each fall, options used, options never used) and the imported start's lines; the grid's five planet columns (`PLANET_HEADS`, `planetCells`). `formatReport` takes the imported start as a third argument, and a `GridRow` carries it.
+- **`npm run pace`** runs each seed's imported start too, from the fixture through `importBuilt`; the pace test logs it, and gains four tests: every option granted with no gap over 15h, each kind and the caste used, a blessing reading at every fall, the imported start run.
+- **Fast tests** (`src/pace/planets.test.ts`, crafted reports): the gap and its bounds, the options-used target judged only on granted options and only once Gha'agsheblah fell, each new report line and grid column, `grantedBetween` on a real session crossing ♂ level 1, and the imported start from the fixture. `format.test.ts`'s whole-report and grid pins gained the new lines and columns.
+
+**Improvised**
+- **Deployments count every kind.** The runner's `deployments` (the First deployment milestone, ground events and the walk's fine stepping) counted comb and fort only, so a spur or nectary deployed was no event. It now counts every kind. This is why #277's and #278's "Thagirion has no deployment" and Golachab's late one are gone: the plan's next kind was a spur or nectary, deployed in the first session and never counted.
+- **The options' gap runs from the start of the run**, and the first option's time counts as a gap, as the last option's to Gha'agsheblah's fall does. An option granted after her fall is left out.
+- **Options used is judged only once Gha'agsheblah falls**, and only for options granted: a shorter run (`--hours`) would call an option granted near its end unused. A kind is used if deployed in any attempt, the nurse if any stood at any fall.
+- **The imported start is a new game with only the fixture's planet time** (its credited time 0, its carried plate marked seen, the plain player's own seven habits), so its falls read in the same credited hours as the plain player's. The fixture carries ☉ 11, ☽ 12 and ♄ 7.
+- **The grid's blessings column is the last fall's**, not every fall's: seven falls of seven factors would not fit a cell. The report prints every fall.
+- **The grid's options-used column** is spurs and nectaries deployed in all, and the nurses at the last fall, ✗ when an option granted went unused.
+- **The pins were not touched.** No existing pace pin reads the report's shape, so the same eight fail as in #275 to #278's runs, all for #280.
+
+Pace (CI run 47866888338, `npm run test:pace`, seed 0; check and fast green in run 47866434480). The falls are #278's, unchanged (this ticket changes no `TUNING`, play or player): Lilith 3:37:46 ✗, Gamaliel 8:02:56, Samael 12:13:32, A'arab Zaraq 19:17:14, Thagirion 25:01:52 ✗, Golachab 34:10:00 ✗, Gha'agsheblah 40:50:00 ✗. The same eight pace tests fail; the four new ones pass. Every first deployment is now in its attempt's first session (0:04:02, 0:04:38, 0:00:01, 0:00:01, 0:03:24, 0:04:58, 0:06:15 into each), so the misses are Lilith's affordability (2 of 4) and the four falls out of band.
+
+The new lines, for #280's starting point:
+
+```
+Options granted, credited time and the shell attempted
+  3:00:00  ♂ Mars level 1 · spur · Lilith
+  5:30:00  ☉ Sun level 3 · allowance +1 · Gamaliel
+  9:50:00  ♀ Venus level 2 · nectary · Samael
+  19:40:00  ♃ Jupiter level 3 · nurse · A'arab Zaraq
+  24:00:00  ☉ Sun level 6 · allowance +1 · Thagirion
+  34:10:00  ☿ Mercury level 4 · allowance +1 · Golachab
+  35:00:00  ☽ Moon level 4 · allowance +1 · Gha'agsheblah
+Longest gap between options, through Gha'agsheblah's fall · 10.2h · ☉ allowance +1 (24.0h) → ☿ allowance +1 (34.2h) (target at most 15h).
+Blessings at each fall
+  Lilith · ♄ ×1.05 · ♃ ×1.05 · ♂ ×1.05 · ☉ ×1.06 · ♀ ×1.00 · ☿ ×1.00 · ☽ ×1.00
+  Gamaliel · ♄ ×1.10 · ♃ ×1.05 · ♂ ×1.05 · ☉ ×1.09 · ♀ ×1.05 · ☿ ×1.05 · ☽ ×1.05
+  Samael · ♄ ×1.10 · ♃ ×1.10 · ♂ ×1.10 · ☉ ×1.12 · ♀ ×1.10 · ☿ ×1.10 · ☽ ×1.10
+  A'arab Zaraq · ♄ ×1.15 · ♃ ×1.10 · ♂ ×1.10 · ☉ ×1.15 · ♀ ×1.10 · ☿ ×1.10 · ☽ ×1.10
+  Thagirion · ♄ ×1.15 · ♃ ×1.15 · ♂ ×1.15 · ☉ ×1.18 · ♀ ×1.15 · ☿ ×1.15 · ☽ ×1.15
+  Golachab · ♄ ×1.20 · ♃ ×1.20 · ♂ ×1.20 · ☉ ×1.21 · ♀ ×1.20 · ☿ ×1.20 · ☽ ×1.15
+  Gha'agsheblah · ♄ ×1.20 · ♃ ×1.20 · ♂ ×1.20 · ☉ ×1.21 · ♀ ×1.20 · ☿ ×1.20 · ☽ ×1.20
+Options used (target: each kind and the caste granted, used)
+  Spurs deployed, each attempt · 0 · 1 · 1 · 1 · 1 · 1 · 1
+  Nectaries deployed, each attempt · 0 · 0 · 0 · 1 · 1 · 1 · 1
+  Nurses at each fall · Lilith 0 · Gamaliel 0 · Samael 0 · A'arab Zaraq 0 · Thagirion 693 · Golachab 1547 · Gha'agsheblah 1652
+Options never used, for the author to cut or change · none.
+Imported start, the built-v30 fixture’s planet time (reported, not judged) · ♄ 7 · ☉ 11 · ☽ 12
+  2:13:56  Lilith falls, its own 2:13:56
+  4:49:58  Gamaliel falls, its own 2:36:02
+  7:55:25  Samael falls, its own 3:05:27
+  13:34:33  A'arab Zaraq falls, its own 5:39:08
+  19:22:51  Thagirion falls, its own 5:48:18
+  27:30:00  Golachab falls, its own 8:07:09
+  34:10:00  Gha'agsheblah falls, its own 6:40:00
+```
+
+- **The gap and options-used targets are met** on seed 0: the longest gap is 10.2h, and the spur, nectary and nurse are each used. ☉ 8 (45.5h) and ♄ 5 (56h) are never granted, because Gha'agsheblah falls at 40:50; once #280 moves the falls back into band they will be, and the gap from ☽ 4 (35h) to ☉ 8 is 10.5h.
+- **The plain player stands one spur and at most one nectary an attempt**; the nectary waits until A'arab Zaraq for a site.
+- **The imported start walks the ladder faster** than the plain player, about 6.7h ahead by Gha'agsheblah (34:10 against 40:50), with ☉ ×1.33, ☽ ×1.6 and ♄ ×1.35 from the start. Reported only; for the author, alongside #280's blessing steps.
+- For #280: run the grid with `npm run pace -- --seeds 0,1,4,5,7,42`; each row now carries the imported start, so a grid takes about twice as long.

@@ -11,6 +11,7 @@ import { act, affordable, LOOK_MS, sessionAndBreather, tend, TENDING_SECONDS, ty
 import { farm, type Rung } from './farming';
 import { flickered, type Flicker } from './flicker';
 import { findGaps, stretches, type Gap, type Point } from './gaps';
+import { fellAt, grantedBetween, type Fell, type Granted } from './planets';
 import { fallTarget } from './targets';
 
 /** A milestone: a named moment in the progression, with its target from progression-map.md (`—` when it sets none). */
@@ -21,8 +22,8 @@ export interface Milestone {
   readonly reached: (state: GameState) => boolean;
 }
 
-/** Buildings deployed in all. */
-const deployments = (s: GameState): number => s.hive.deployed.comb + s.hive.deployed.fort;
+/** Buildings deployed in all, of every kind. */
+const deployments = (s: GameState): number => Object.values(s.hive.deployed).reduce((n, k) => n + k, 0);
 
 /** The milestones each attempt times from its own start (spec 02, spec 04 and spec 05, Pace runner; spec 06: per attempt). */
 export const MILESTONES: readonly Milestone[] = [
@@ -96,6 +97,8 @@ export interface Attempt {
   readonly tribute: number;
   /** Its longest flat stretch (`stretches`), in credited hours. */
   readonly longest: number;
+  /** The planets' building kinds it deployed (spec 07, Pace runner: options used). */
+  readonly deployed: { readonly spur: number; readonly nectary: number };
 }
 
 export interface PaceReport {
@@ -129,6 +132,10 @@ export interface PaceReport {
   readonly attempts: readonly Attempt[];
   /** The farming check's rungs, from Gamaliel's on (`farm`). */
   readonly farming: readonly Rung[];
+  /** Each option granted, in the order granted (`grantedBetween`). */
+  readonly options: readonly Granted[];
+  /** Each shell's first fall, with the blessings and nurses then (`fellAt`). */
+  readonly fell: readonly Fell[];
   /** The game as the run left it. */
   readonly state: GameState;
 }
@@ -201,7 +208,8 @@ function ended(ongoing: Ongoing, state: GameState): Omit<Attempt, 'longest'> {
   const { defeats } = state.ladder;
   const bounty = defeats.length > ongoing.defeats ? paid(defeats, defeats.length - 1) : 0;
   const { defeats: _, jelly, ...kept } = ongoing;
-  return { ...kept, to: state.credited / 3600, bounty, tribute: toNumber(sub(state.jelly, jelly)) - bounty };
+  const { spur, nectary } = state.hive.deployed;
+  return { ...kept, to: state.credited / 3600, bounty, tribute: toNumber(sub(state.jelly, jelly)) - bounty, deployed: { spur, nectary } };
 }
 
 /** How a run plays: to `hours` credited at most, until `until` holds, with the farming check or not. */
@@ -237,6 +245,8 @@ function playLadder(start: GameState, { hours, until, farming }: Rules): PaceRep
     if (!state.habits.some((h) => !h.archived && h.planet === planet)) state = act(state, { type: 'createHabit', name, planet, at });
   }
   const reached: ReachedMilestone[] = [];
+  const options: Granted[] = [];
+  const fell: Fell[] = [];
   const changes: number[] = [];
   let sessions = 0;
   let breathers = 0;
@@ -265,7 +275,9 @@ function playLadder(start: GameState, { hours, until, farming }: Rules): PaceRep
       if (!reached.some((r) => r.id === m.id && r.attempt === attempt) && m.reached(state)) reached.push({ id: m.id, label: m.label, target: m.target, hours: state.credited / 3600, attempt });
     }
     for (const m of FALLS) {
-      if (!reached.some((r) => r.id === m.id) && m.reached(state)) reached.push({ id: m.id, label: m.label, target: m.target, hours: state.credited / 3600, attempt });
+      if (reached.some((r) => r.id === m.id) || !m.reached(state)) continue;
+      reached.push({ id: m.id, label: m.label, target: m.target, hours: state.credited / 3600, attempt });
+      fell.push(fellAt(state, state.ladder.shell));
     }
   };
   /** Moves `state` to `to`, as one `advanceTo` would, reading it on the way; it stops short once `until` holds. */
@@ -306,7 +318,10 @@ function playLadder(start: GameState, { hours, until, farming }: Rules): PaceRep
   const copy = (from: GameState, retaken: (s: GameState) => boolean): GameState => playLadder(from, { hours, until: retaken, farming: false }).state;
   note();
   while (state.credited < hours * 3600) {
+    // `walk` moves `state` as it goes, so the options are read against the state the cycle began from.
+    const began = state;
     const cycled = sessionAndBreather(state, at, walk);
+    options.push(...grantedBetween(began, cycled.state));
     state = cycled.state;
     at = cycled.at;
     if (cycled.session) sessions++;
@@ -369,6 +384,8 @@ function playLadder(start: GameState, { hours, until, farming }: Rules): PaceRep
     ground,
     fortMoves: byHour(fortMoves),
     attempts: attempts.map((a) => ({ ...a, longest: longest(a) })),
+    options,
+    fell,
     farming: rungs.map(({ rung, attempt }) => {
       const fell = fellIn(attempt);
       const next = attempts[attempt]!;

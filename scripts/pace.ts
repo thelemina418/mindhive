@@ -3,6 +3,7 @@
 // then the chunk's checks.
 // Usage: npm run pace [-- --hours N (default 80, the ladder's cap)] [--seed N (default 0)]
 // The run plays the ladder (spec 06) and ends at Gha'agsheblah's fall, or at the hours asked.
+// Each seed's imported start (spec 07) is run too, from the built-v30 fixture's planet time: reported, never judged.
 // Re-deriving (ADR 0005, How to re-derive):
 //   [--seeds 0,1,4,5,7,42]  runs each seed and prints one Markdown table, each target missed marked ✗
 //   [--override <TUNING path>=<JSON>]...  patches TUNING in this run only (e.g. --override strike.margin=0)
@@ -16,6 +17,10 @@ applyOverrides(overrides);
 const { initialState } = await import('../src/engine/engine');
 const { formatGrid, formatReport } = await import('../src/pace/format');
 const { LADDER_HOURS, runPace } = await import('../src/pace/run');
+const { BUILT_FIXTURE, runImported } = await import('../src/pace/imported');
+const { importBuilt } = await import('../src/save/built-import');
+const { readFileSync } = await import('node:fs');
+const { planetTime } = importBuilt(JSON.parse(readFileSync(BUILT_FIXTURE, 'utf8')));
 
 const value = (flag: string): string | undefined => {
   const at = argv.indexOf(flag);
@@ -36,10 +41,10 @@ if (seeds !== undefined) {
   console.log('');
   const rows = seeds.split(',').map((s) => {
     const seed = wholeSeed(s);
-    return { seed, report: runPace(hours, initialState(seed)) };
+    return { seed, report: runPace(hours, initialState(seed)), imported: runImported(hours, planetTime, seed) };
   });
   for (const line of formatGrid(rows)) console.log(line);
 } else {
   const seed = wholeSeed(value('--seed') ?? '0');
-  for (const line of formatReport(runPace(hours, initialState(seed)), seed)) console.log(line);
+  for (const line of formatReport(runPace(hours, initialState(seed)), seed, runImported(hours, planetTime, seed))) console.log(line);
 }
