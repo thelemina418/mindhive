@@ -5292,4 +5292,4 @@ Pace: nothing moved; this ticket changes no code.
 
 **Pace runner**: pace-moving, not the re-derivation owner. The plain player takes no vow (ADR 0005), so Votum and Triplex never act in its run; Iterum acts from its first repeated defeat (its farming rungs), Transitus from Choronzon's fall, Corona from Thaumiel's. The CI pace run's result is under **CI** below; pins that fail wait for #291.
 
-**CI**: pending
+**CI**: check and fast green (run 47917744382). Pace by hand (run 47918124503): nothing moved. Every fall from Lilith through Gha'agsheblah equals its pin (199 876 s), and Choronzon falls at 274 915 s as in #286's and #287's runs: the plain player repeats no defeat before her, takes no vow, and the run ends before Transitus or Corona would act. The same six pins fail as in #287, all from reaching Choronzon (#285). They wait for #291.
