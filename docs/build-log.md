@@ -4784,4 +4784,14 @@ Pace: nothing moved; this ticket changes no code.
 - **The plain player's order**: ☉ first (so its first session is on ☉, as before), then the rest in Tree order: Writing ☉, Study ♄, Teaching ♃, Running ♂, Drawing ♀, Languages ☿, Reading ☽.
 - **"Option" stays out of copy** (#272): the Grimoire and the Inspector say "allowance points" and "grants".
 
-Pace: (see below).
+Pace (CI run 47846634441, `npm run test:pace`, seed 0; check and fast green): pace moved, and the pins wait for #280, which owns the re-derivation. Lilith's attempt is unchanged (falls 2:44:11, every Lilith pin passes): nothing is granted before ☉'s level 3 at 5.5h. Gamaliel is unchanged (7:38:45). From Samael on each shell falls earlier, the planets' allowance points (☉ +1 at 5.5h and +1 at 24h, ☿ and ☽ at about 35h, ♄ later) letting the plan stand one more building:
+
+| Shell falls (credited) | Pinned (#269) | Now |
+| --- | --- | --- |
+| Samael | 13:20:00 | 13:10:35 |
+| A'arab Zaraq | 21:50:09 | 21:05:23 |
+| Thagirion | 33:10:38 | 31:42:47 |
+| Golachab | 47:36:26 | 46:02:32 |
+| Gha'agsheblah | 65:36:17 | 62:36:37 |
+
+Every fall is still in its band, and every per-attempt, farming, Queen power and tending target is still met. Three pace tests fail: the fall pins above (`fells each shell at its pinned credited time`), and Gha'agsheblah's recorded flicker, now 4 cells (19,-1 · 18,1 · 19,-2 · 23,0) where #269 pinned 2 (19,0 · 21,0), in `flickers on no shell but Gha'agsheblah` and `misses nothing but the recorded flicker`. Left for #280 to re-record.
