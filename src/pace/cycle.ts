@@ -59,12 +59,18 @@ export function tend(state: GameState, at: number): { state: GameState; moved: b
  * The plain player's rule for each kind a planet grants (spec 07, The kinds),
  * through `apply`: once the spur is held and its plan has none, the plan
  * becomes `comb · spur · fort · comb`, the spur added and moved in after the
- * first comb. The next mark stays on the kind it marked.
+ * first comb; once the nectary is held and its plan has none, it is added
+ * after the plan's first comb (`comb · nectary · spur · fort · comb`). The
+ * next mark stays on the kind it marked.
  */
 function withGrantedKinds(state: GameState, at: number): GameState {
-  if (!kindsHeld(state).includes('spur') || state.buildPlan.kinds.includes('spur')) return state;
-  state = act(state, { type: 'addToPlan', kind: 'spur', at });
-  return act(state, { type: 'movePlanItem', from: state.buildPlan.kinds.length - 1, to: 1, at });
+  for (const kind of ['spur', 'nectary'] as const) {
+    if (!kindsHeld(state).includes(kind) || state.buildPlan.kinds.includes(kind)) continue;
+    state = act(state, { type: 'addToPlan', kind, at });
+    const [from, to] = [state.buildPlan.kinds.length - 1, state.buildPlan.kinds.indexOf('comb') + 1];
+    if (to !== from) state = act(state, { type: 'movePlanItem', from, to, at });
+  }
+  return state;
 }
 
 /** What a purchase buys: a kind's next level, or the next allowance point. */

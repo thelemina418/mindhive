@@ -77,6 +77,12 @@ const RULES: Readonly<Record<BuildingKind, (shell: Shell, cells: Cells, building
     const faces = (key: string): number => Math.min(...neighbours(shell, key).map((n) => place.get(n) ?? Infinity));
     return { may: (key) => faces(key) < Infinity, by: (a, b) => faces(a) - faces(b) };
   },
+  // Ground between deposits, never one: the cell beside the most held deposits, ties by the richest; beside none, never.
+  nectary: (shell, cells) => {
+    const beside = (key: string): Cell[] => neighbours(shell, key).flatMap((n) => (cells[n]?.side === 'hive' && cells[n]!.yield > 1 ? [cells[n]!] : []));
+    const rich = (key: string): number => beside(key).reduce((n, c) => n + c.yield, 0);
+    return { may: (key) => cells[key]!.yield <= 1 && beside(key).length > 0, by: (a, b) => beside(b).length - beside(a).length || rich(b) - rich(a) };
+  },
 };
 
 /**

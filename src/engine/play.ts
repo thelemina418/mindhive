@@ -118,14 +118,14 @@ export function play(state: GameState, seconds: number): GameState {
   let used = pointsUsed(buildings);
   // What holds until ground changes hands or a building stands: the harvest order, hatching, the cells worked, the hive's front, and the next kind's site (undefined until asked).
   let site: string | null | undefined;
-  let order = harvestOrder(cells, buildings, honeyBlessed);
+  let order = harvestOrder(shell, cells, buildings, honeyBlessed);
   let hatch = hatchRate(order.length, state.strength, state.queen, state.vows, hatching);
   let worked = shellCells(shell, cells, state.vows, expansion);
   let hiveFront = hiveFrontOf(shell, cells);
   let held = hiveCells(shell, cells, new Set(hiveFront), buildings, holding);
   const survey = (): void => {
     site = undefined;
-    order = harvestOrder(cells, buildings, honeyBlessed);
+    order = harvestOrder(shell, cells, buildings, honeyBlessed);
     hatch = hatchRate(order.length, state.strength, state.queen, state.vows, hatching);
     rate = D(harvestRate(order, workers));
     worked = shellCells(shell, cells, state.vows, expansion);

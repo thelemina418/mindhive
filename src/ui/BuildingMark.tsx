@@ -3,7 +3,8 @@
  * its own shape. The comb is three small hexes, a piece of honeycomb, in the
  * cell's lower right, clear of a deposit's hatches and the rally marker;
  * the fort a small crenellated keep with a gate, in the same place; the
- * spur (spec 07) an arrowhead on a shaft, pointing on.
+ * spur (spec 07) an arrowhead on a shaft, pointing on; the nectary (spec 07)
+ * a drop of nectar with a fleck of light in it.
  * `data-building` names the kind; while it engraves itself, `data-engraving`
  * names it too, and its lines draw in (buildings.css). Never a `notch`.
  */
@@ -25,11 +26,15 @@ const FORT = ['0.9,5.2 0.9,1 1.8,1 1.8,2 2.25,2 2.25,1 3.15,1 3.15,2 3.6,2 3.6,1
 /** The spur's arrowhead, pointing on, and its shaft. */
 const SPUR = ['2.7,0.9 4.6,4.3 2.7,3.2 0.8,4.3', '2.7,3.2 2.7,5.3'];
 
+/** The nectary's drop, and the fleck of light in it. */
+const NECTARY = ['2.7,0.9 4.3,3.4 4.1,4.6 2.7,5.3 1.3,4.6 1.1,3.4', '2.1,3.5 2.1,4.4'];
+
 /** Each kind's lines. */
 const SHAPES: Readonly<Record<BuildingKind, readonly string[]>> = {
   comb: COMB,
   fort: FORT,
   spur: SPUR,
+  nectary: NECTARY,
 };
 
 export function BuildingMark({ kind, engraving }: { kind: BuildingKind; engraving: boolean }) {

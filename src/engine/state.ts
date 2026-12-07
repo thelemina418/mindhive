@@ -157,10 +157,10 @@ export interface Strength {
 export const NO_STRENGTH: Strength = { levels: { brood: 0, stingers: 0, wax: 0 }, points: 0 };
 
 /** A building's kind (spec 04, Buildings). */
-export type BuildingKind = 'comb' | 'fort' | 'spur';
+export type BuildingKind = 'comb' | 'fort' | 'spur' | 'nectary';
 
 /** The kinds, in the order the plan panel and the report list them. */
-export const BUILDING_KINDS: readonly BuildingKind[] = ['comb', 'fort', 'spur'];
+export const BUILDING_KINDS: readonly BuildingKind[] = ['comb', 'fort', 'spur', 'nectary'];
 
 /** The buildings standing: each cell key with its kind. */
 export type Buildings = Readonly<Record<string, BuildingKind>>;
@@ -169,7 +169,7 @@ export type Buildings = Readonly<Record<string, BuildingKind>>;
 export type ByKind = Readonly<Record<BuildingKind, number>>;
 
 /** None of any kind. */
-export const NO_KINDS: ByKind = { comb: 0, fort: 0, spur: 0 };
+export const NO_KINDS: ByKind = { comb: 0, fort: 0, spur: 0, nectary: 0 };
 
 /**
  * The build plan (spec 04, Buildings): its kinds in order, at most

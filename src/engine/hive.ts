@@ -81,19 +81,23 @@ export interface Worked {
  * cell key. A cell is worth its yield × ☉'s blessing (`honey.harvest`), and a
  * deposit × ♀'s too (`honey.deposits`); the yield itself never changes. A
  * comb's cell is worth × `comb.yield` more and takes `comb.workers` more than
- * `harvest.perCell` (spec 04, Buildings). The blessings scale every cell, or
- * every deposit, alike, so they never change the order.
+ * `harvest.perCell` (spec 04, Buildings), and a deposit beside a nectary ×
+ * `nectary.honey` more (`nectaryHoney`, spec 07). The blessings scale every
+ * cell, or every deposit, alike, so they never change the order.
  */
-export function harvestOrder(cells: Readonly<Record<string, Cell>>, buildings: Buildings, honey: Harvesting): readonly Worked[] {
+export function harvestOrder(shell: Shell, cells: Readonly<Record<string, Cell>>, buildings: Buildings, honey: Harvesting): readonly Worked[] {
   const held: Worked[] = [];
   for (const [key, cell] of Object.entries(cells)) {
     if (cell.side !== 'hive') continue;
     const comb = buildings[key] === 'comb';
-    const blessed = honey.harvest * (cell.yield > 1 ? honey.deposits : 1);
+    const blessed = cell.yield > 1 ? honey.harvest * honey.deposits * nectaryHoney(shell, buildings, key) : honey.harvest;
     held.push({ key, worth: cell.yield * blessed * (comb ? TUNING.comb.yield : 1), cap: TUNING.harvest.perCell + (comb ? TUNING.comb.workers : 0) });
   }
   return held.sort((a, b) => b.worth - a.worth || byKey(a.key, b.key));
 }
+
+/** What a nectary among `buildings` makes of the honey on the held deposit `key`: × `nectary.honey` where one stands beside it, else × 1. Nectaries don't stack. */
+export const nectaryHoney = (shell: Shell, buildings: Buildings, key: string): number => (neighbours(shell, key).some((n) => buildings[n] === 'nectary') ? TUNING.nectary.honey : 1);
 
 /** The brood's growth per second: `hatch` plus `perCell` per held cell, × the brood factor of `strength`, × `queen`'s Quickening, × Ascesis's factor among `vows` and × ♃'s blessing (`hatching`). */
 export const hatchRate = (heldCells: number, strength: Strength, queen: Queen, vows: readonly VowId[], hatching: number): number =>
@@ -158,7 +162,7 @@ export function posts(state: GameState): Readonly<Record<string, Post>> {
   const post = (key: string): Post => out[key] ?? { workers: 0, soldiers: 0, waiting: 0 };
   const { workers, soldiers } = bees(state);
   let left = workers;
-  for (const { key, cap } of harvestOrder(state.map.cells, state.buildings, harvesting(state))) {
+  for (const { key, cap } of harvestOrder(shellOf(state), state.map.cells, state.buildings, harvesting(state))) {
     if (left <= 0) break;
     const n = Math.min(left, cap);
     out[key] = { ...post(key), workers: n };
@@ -179,11 +183,11 @@ export function posts(state: GameState): Readonly<Record<string, Post>> {
 }
 
 /** The honey per second the hive's posted workers make now. */
-export const honeyRate = (state: GameState): Num => D(harvestRate(harvestOrder(state.map.cells, state.buildings, harvesting(state)), bees(state).workers));
+export const honeyRate = (state: GameState): Num => D(harvestRate(harvestOrder(shellOf(state), state.map.cells, state.buildings, harvesting(state)), bees(state).workers));
 
 /** The honey per second one cell's posted workers make. */
 export function cellHoneyRate(state: GameState, key: string): Num {
   const post = posts(state)[key];
-  const worked = harvestOrder(state.map.cells, state.buildings, harvesting(state)).find((c) => c.key === key);
+  const worked = harvestOrder(shellOf(state), state.map.cells, state.buildings, harvesting(state)).find((c) => c.key === key);
   return post && worked ? mul(post.workers * worked.worth, TUNING.harvest.honey) : D(0);
 }

@@ -24,6 +24,7 @@ const BUILDING_LINES: Readonly<Record<BuildingKind, () => string>> = {
   comb: () => `Comb · ×${TUNING.comb.yield} honey · +${TUNING.comb.workers} workers`,
   fort: () => `Fort · recovers ×${TUNING.fort.recovery} here and beside`,
   spur: () => `Spur · strike ×${TUNING.spur.strike} beside`,
+  nectary: () => `Nectary · ×${TUNING.nectary.honey} honey on deposits beside`,
 };
 
 /** The building on a cell and what it does (`Comb · ×3 honey · +2 workers`), or null with none. */
