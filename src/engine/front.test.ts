@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { advance, fallen, fallsIn, front, notches, initialState, LILITH_HEART, strikes, type Cell, type GameState } from './engine';
+import { advance, fallen, fallsIn, front, notches, initialState, strikes, type Cell, type GameState } from './engine';
 import { D } from './num';
-import { crafted, held } from './ground.test-helper';
+import { crafted, held, LILITH_HEART } from './ground.test-helper';
 
 describe('the strike (spec 02, The simulation, step 3)', () => {
   it('finds the front: the shell’s cells beside the hive’s', () => {

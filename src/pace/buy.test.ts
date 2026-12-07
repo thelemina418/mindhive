@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { advanceTo, LILITH_HEART, mapCells, type GameState } from '../engine/engine';
-import { crafted } from '../engine/ground.test-helper';
+import { advanceTo, mapCells, type GameState } from '../engine/engine';
+import { crafted, LILITH, LILITH_HEART } from '../engine/ground.test-helper';
 import { D } from '../engine/num';
 import { saved, savedMore } from '../engine/plan-edits.test-helper';
 import { couldAfford } from './run';
@@ -41,7 +41,7 @@ describe('the plain player buys strength (spec 05, Pace runner)', () => {
 
   it('buys nothing when no purchase takes ground sooner than buying nothing', () => {
     // Lilith's heart, struck down to a hold of 1, falls in the first second whatever is bought.
-    const cells = Object.fromEntries(mapCells().map(({ key }) => [key, key === LILITH_HEART ? { hold: D(1) } : { side: 'hive' as const, yield: 1 as const }]));
+    const cells = Object.fromEntries(mapCells(LILITH).map(({ key }) => [key, key === LILITH_HEART ? { hold: D(1) } : { side: 'hive' as const, yield: 1 as const }]));
     const { state, bought, fallbacks } = buyStrength(tending(crafted(cells, 400), 20000), 0);
     expect(bought).toEqual([]);
     expect(fallbacks).toBe(0);

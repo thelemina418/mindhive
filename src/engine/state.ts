@@ -1,11 +1,12 @@
 /**
  * The game state: one serialisable object. Every change goes through
  * `apply(state, action)`, and time through `advance` and `advanceTo`
- * (engine.ts). Imports no engine logic but the map's layout and `TUNING`, so every module may import it.
+ * (engine.ts). Imports no engine logic but the map's layout, the shells and `TUNING`, so every module may import it.
  */
 import { ZERO, type Num } from './num';
 import type { Planet } from './planets';
 import { layOut, type ShellMap } from './map';
+import { shellById, type ShellId } from './shells';
 import { TUNING } from './tuning';
 import type { Breather, BreatherReport, HistoryEntry, SessionReport } from './history';
 import { NO_GRIMOIRE, type Grimoire } from './grimoire';
@@ -60,6 +61,8 @@ export interface GameState {
    * achievements (ADR 0017). Null for a game begun in the rewrite.
    */
   readonly deeds: Deeds | null;
+  /** The ladder (spec 06): the shell attempted now, whose table entry the map was laid out from. */
+  readonly ladder: Ladder;
   /** The map: the hive's ground and the shell's, each cell's side, hold and yield, and the seed its deposits were rolled from. */
   readonly map: ShellMap;
   /** The hive's life: its brood and the time played but not yet stepped. */
@@ -79,6 +82,11 @@ export interface GameState {
    * everything a swarm keeps, so the swarm clears it alone.
    */
   readonly strength: Strength;
+}
+
+/** The ladder as the state keeps it (spec 06): the shell attempted now. */
+export interface Ladder {
+  readonly shell: ShellId;
 }
 
 /** A kind of strength (GLOSSARY.md, Strength). */
@@ -158,7 +166,7 @@ export const DEFAULT_ORDERS: Orders = { soldiers: Math.round(TUNING.castes.soldi
  * whole steps played, and `gained` and `lost` the step at which ground last
  * changed hands each way (null if never), for the front's word. `cellsTaken`
  * and `cellsLost` count every cell that ever changed hands each way, and
- * `fellAt` is the step Lilith fell at (null while she stands), for the return
+ * `fellAt` is the step the shell fell at (null while it stands), for the return
  * report. `soldierBrood` is the soldiers' share of the brood, a fractional
  * count no greater than it: the hatching goes to the caste short of the
  * orders' share (spec 04, Orders). `deployed` counts every building ever
@@ -183,7 +191,7 @@ export interface HiveLife {
  * The hive as it stood when a focus session began or a breather was taken:
  * what the return report compares the hive's end with (`returnReport`).
  * Ground held, the cells ever taken and lost, the deposits held by yield,
- * honey, whole bees, cells to Lilith's heart, the step played, and the
+ * honey, whole bees, cells to the shell's heart, the step played, and the
  * buildings deployed and lost so far by kind.
  */
 export interface ReportStart {
@@ -287,10 +295,10 @@ export interface Deeds {
 
 /**
  * A new game: tending, no habits, nothing credited, the Opening unseen, and
- * Lilith laid out from `seed`. The host draws the seed for a new game; the
- * default is for tests and shape checks.
+ * Lilith (or `shell`, for a test or a crafted game) laid out from `seed`. The
+ * host draws the seed for a new game; the default is for tests and shape checks.
  */
-export const initialState = (seed = 0): GameState => ({
+export const initialState = (seed = 0, shell: ShellId = 'lilith'): GameState => ({
   honey: ZERO,
   session: session('tending', null),
   credited: 0,
@@ -312,7 +320,8 @@ export const initialState = (seed = 0): GameState => ({
   openingSeen: false,
   grimoire: NO_GRIMOIRE,
   deeds: null,
-  map: layOut(seed),
+  ladder: { shell },
+  map: layOut(seed, shellById(shell)),
   orders: DEFAULT_ORDERS,
   buildings: {},
   buildPlan: DEFAULT_PLAN,

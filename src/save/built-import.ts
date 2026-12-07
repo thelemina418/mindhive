@@ -3,7 +3,7 @@
  * earned crosses over, the rest is dropped. Read straight from the built
  * save's JSON, so nothing of the game as built is kept to read it.
  */
-import { initialState, isPlanet, layOut, type Deeds, type GameState, type HistoryEntry, type Planet } from '../engine/engine';
+import { initialState, isPlanet, layOut, shellOf, type Deeds, type GameState, type HistoryEntry, type Planet } from '../engine/engine';
 import { Unreadable } from './codec';
 import { envelopeSeed } from './migrations';
 import { habitsFit, isPlain, type Plain } from './shape';
@@ -111,6 +111,6 @@ export function importBuilt(blob: Plain): GameState {
     mute: s.mute === true,
     overrun: s.overrun !== false,
     deeds: deedsOf(s),
-    map: layOut(envelopeSeed(blob.savedAt, blob.revision)),
+    map: layOut(envelopeSeed(blob.savedAt, blob.revision), shellOf(fresh)),
   };
 }

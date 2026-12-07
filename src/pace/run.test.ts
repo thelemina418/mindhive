@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { acted, focusing, hiddenAt } from '../engine/cadence.test-helper';
-import { advanceTo, initialState, DEFAULT_ORDERS, DEFAULT_PLAN, deploySite, depthOf, fallen, isSession, LILITH_HEART, mapCells, type GameState } from '../engine/engine';
-import { crafted } from '../engine/ground.test-helper';
+import { advanceTo, initialState, DEFAULT_ORDERS, DEFAULT_PLAN, deploySite, depthOf, fallen, isSession, mapCells, type GameState } from '../engine/engine';
+import { crafted, LILITH, LILITH_HEART } from '../engine/ground.test-helper';
 import { saved, savedMore } from '../engine/plan-edits.test-helper';
 import { D } from '../engine/num';
 import { findGaps, stretches, type Point } from './gaps';
@@ -78,7 +78,7 @@ describe('the plain player builds (spec 04, Pace runner)', () => {
 
 /** A game (seed 5) in which the hive holds every cell but Lilith's heart, struck down to a hold of 1: she falls in the first second struck. */
 const lastCell = (): GameState => {
-  const cells = Object.fromEntries(mapCells().map(({ key }) => [key, key === LILITH_HEART ? { hold: D(1) } : { side: 'hive' as const, yield: 1 as const }]));
+  const cells = Object.fromEntries(mapCells(LILITH).map(({ key }) => [key, key === LILITH_HEART ? { hold: D(1) } : { side: 'hive' as const, yield: 1 as const }]));
   return crafted(cells, 400);
 };
 

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { advanceTo, goal, initialState, LILITH_HEART } from './engine';
+import { advanceTo, goal, initialState } from './engine';
 import { acted, focusing } from './cadence.test-helper';
-import { crafted } from './ground.test-helper';
+import { crafted, LILITH_HEART } from './ground.test-helper';
 
 const AT = 50 * 60_000;
 

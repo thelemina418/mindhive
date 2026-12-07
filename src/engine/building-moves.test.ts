@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { advanceTo, allowance, apply, fortRecovery, goal, HEART, permits, returnReport, type GameState } from './engine';
 import { acted, focusing } from './cadence.test-helper';
+import { LILITH } from './ground.test-helper';
 
 const MIN = 60_000;
 
@@ -26,13 +27,13 @@ describe('moving a building (spec 04, Tending the buildings)', () => {
 
   it('moves a fort’s recovery with it', () => {
     const s = tended();
-    expect(fortRecovery(s.buildings, '1,-1')).toBe(1);
+    expect(fortRecovery(LILITH, s.buildings, '1,-1')).toBe(1);
     const moved = acted(s, { type: 'moveBuilding', from: '0,2', to: '1,-1', at: AT });
-    expect(fortRecovery(moved.buildings, '1,-1')).toBe(4);
+    expect(fortRecovery(LILITH, moved.buildings, '1,-1')).toBe(4);
     // 2,-1 beside the new cell; 0,2 and -1,2 beside the old are no longer covered.
-    expect(fortRecovery(moved.buildings, '2,-1')).toBe(4);
-    expect(fortRecovery(moved.buildings, '0,2')).toBe(1);
-    expect(fortRecovery(moved.buildings, '-1,2')).toBe(1);
+    expect(fortRecovery(LILITH, moved.buildings, '2,-1')).toBe(4);
+    expect(fortRecovery(LILITH, moved.buildings, '0,2')).toBe(1);
+    expect(fortRecovery(LILITH, moved.buildings, '-1,2')).toBe(1);
   });
 
   it('refuses the Heart, a cell with a building, Lilith’s ground, an empty cell and a move to itself', () => {
