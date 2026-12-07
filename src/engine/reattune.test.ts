@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { advanceTo, attunablePlanets, mayRestore, permits, type GameState } from './engine';
+import { advanceTo, attunablePlanets, dayView, mayRestore, permits, type GameState } from './engine';
 import { acted } from './cadence.test-helper';
 import { lastCell } from './ground.test-helper';
 
@@ -34,6 +34,12 @@ describe('re-attuning a habit (spec 06, The bivouac; ADR 0011)', () => {
     expect(moved.habits.find((h) => h.id === 'h1')).toEqual({ id: 'h1', name: 'Writing', planet: 'Venus', archived: false });
     expect(moved.planetTime).toEqual(b.planetTime);
     expect(moved.history).toEqual(b.history);
+  });
+
+  it('leaves its past sessions on the day view on the planet they were credited to', () => {
+    const day = (ms: number): string => new Date(ms).toISOString().slice(0, 10);
+    const moved = acted(bivouac(), { type: 'reattuneHabit', habit: 'h1', planet: 'Venus', at: AT });
+    expect(dayView(moved, day, day(0)).blocks).toEqual([{ kind: 'session', start: 0, end: AT, habit: 'Writing', planet: 'Moon', credited: 15 * 60 }]);
   });
 
   it('moves a habit onto ☉ like any planet (ADR 0013), and back', () => {

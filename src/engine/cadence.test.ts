@@ -51,7 +51,7 @@ describe('a focus session', () => {
     expect(s.session.mode).toBe('tending');
     expect(s.credited).toBe(25 * 60);
     expect(s.report).toMatchObject({ kind: 'session', habit: 'h1', planet: 'Moon', credited: 1500, breather: 300 });
-    expect(s.history).toEqual([{ kind: 'session', at: 25 * MIN, start: 0, habit: 'h1', credited: 1500 }]);
+    expect(s.history).toEqual([{ kind: 'session', at: 25 * MIN, start: 0, habit: 'h1', planet: 'Moon', credited: 1500 }]);
     expect(s.banked).toBe(300);
   });
 
@@ -124,7 +124,7 @@ describe('away time', () => {
     expect(s.credited).toBe(2400);
     expect(s.planetTime).toEqual({ Sun: 2400, Moon: 2400 });
     expect(s.report).toMatchObject({ credited: 2400, breather: 480 });
-    expect(s.history).toEqual([{ kind: 'session', at: 40 * MIN, start: 0, habit: 'h1', credited: 2400 }]);
+    expect(s.history).toEqual([{ kind: 'session', at: 40 * MIN, start: 0, habit: 'h1', planet: 'Moon', credited: 2400 }]);
   });
 
   it('drops the held time when answered Not working, leaving the game as before the hidden stretch', () => {
@@ -133,7 +133,7 @@ describe('away time', () => {
     expect(s.credited).toBe(1500);
     expect(s.planetTime).toEqual({ Sun: 1500, Moon: 1500 });
     expect(s.honesty).toBeNull();
-    expect(s.history).toEqual([{ kind: 'session', at: 40 * MIN, start: 0, habit: 'h1', credited: 1500 }]);
+    expect(s.history).toEqual([{ kind: 'session', at: 40 * MIN, start: 0, habit: 'h1', planet: 'Moon', credited: 1500 }]);
   });
 
   it('counts an untimed session’s hidden stretch of 29 minutes as working', () => {

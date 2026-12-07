@@ -42,7 +42,7 @@ export const played: GameState = {
   honesty: { seconds: 300, planets: {} },
   clock: 1_700_000_600_000,
   history: [
-    { kind: 'session', at: 1_699_999_000_000, start: 1_699_997_500_000, habit: 'h1', credited: 1500 },
+    { kind: 'session', at: 1_699_999_000_000, start: 1_699_997_500_000, habit: 'h1', planet: 'Mercury', credited: 1500 },
     { kind: 'breather', at: 1_699_999_300_000, seconds: 300 },
   ],
   intentions: { h1: 40 },

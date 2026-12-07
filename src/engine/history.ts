@@ -30,6 +30,14 @@ export interface SessionEntry {
   readonly start?: number;
   /** The habit worked, or null for a session with no habit. */
   readonly habit: string | null;
+  /**
+   * The planet its time was credited to: its habit's as it ended, ☉ for none.
+   * Kept because re-attuning moves the habit, never its past (spec 06). The
+   * version 9 migration and the import from the game as built record it from
+   * the habit; absent only on a session saved at version 9 before it was
+   * kept, which the day view reads on its habit's planet now.
+   */
+  readonly planet?: Planet;
   /** Credited seconds. */
   readonly credited: number;
 }
