@@ -13,6 +13,7 @@ export const attempt = (over: Partial<Attempt> = {}): Attempt => ({
   bounty: 0,
   tribute: 0,
   longest: 0.75,
+  deployed: { spur: 0, nectary: 0 },
   ...over,
 });
 
@@ -25,6 +26,7 @@ export const at = (id: string, hours: number, attempt = 0): ReachedMilestone => 
     'first-deposit': ['First deposit taken', 'within the first session'],
     'lilith-falls': ['Lilith falls', '2:30 to 3:30'],
     'gamaliel-falls': ['Gamaliel falls', '5:57 to 8:03'],
+    'ghagsheblah-falls': ["Gha'agsheblah falls", '52:16 to 70:44'],
   };
   const [label, target] = words[id]!;
   return { id, label, target, hours, attempt };
@@ -48,6 +50,8 @@ export const report = (over: Partial<PaceReport> = {}): PaceReport => ({
   fortMoves: [0, 1, 2],
   attempts: [attempt()],
   farming: [],
+  options: [],
+  fell: [],
   state: initialState(),
   ...over,
 });

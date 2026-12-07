@@ -1,6 +1,8 @@
 import { HORIZON_HOURS } from './buy';
 import { nextBetter, jellyRate, type Rung, type Earned } from './farming';
 import { FLICKER_MINUTES } from './flicker';
+import { importedLines, PLANET_HEADS, planetCells, planetLines } from './format-planets';
+import type { Imported } from './planets';
 import { MAX_GAP_HOURS } from './gaps';
 import { FALLS, MILESTONES, type Attempt, type PaceReport } from './run';
 import { queenReadout, SHELLS, shellById, strengthReadout, type QueenPower } from '../engine/engine';
@@ -84,8 +86,12 @@ function fallLines(report: PaceReport): string[] {
   return lines;
 }
 
-/** The report as printed: the run, each shell's fall beside its target, each attempt, then the run's checks and what it missed. */
-export function formatReport(report: PaceReport, seed: number): string[] {
+/**
+ * The report as printed: the run, each shell's fall beside its target, each
+ * attempt, then the run's checks, the planets' lines, the imported start (if
+ * run) and what the run missed.
+ */
+export function formatReport(report: PaceReport, seed: number, imported?: Imported): string[] {
   const lines = [`Pace · plain player · seed ${seed} · ${h(report.credited)} credited · ${report.sessions} sessions · ${report.breathers} breathers`, ''];
   const falls = fallLines(report);
   if (falls.length > 0) lines.push(...falls, '');
@@ -109,6 +115,8 @@ export function formatReport(report: PaceReport, seed: number): string[] {
   if (report.gaps.length === 0) lines.push(`No flat stretch over ${MAX_GAP_HOURS}h.`);
   for (const g of report.gaps) lines.push(`Flat stretch · ${h(g.to.hours - g.from.hours)} · ${g.from.label} (${h(g.from.hours)}) → ${g.to.label} (${h(g.to.hours)})`);
   lines.push(report.tendingChanged ? 'Tending changed the game: the hive must be frozen in tending.' : 'Tending never changed the game.');
+  lines.push(...planetLines(report));
+  if (imported) lines.push(...importedLines(imported));
   lines.push('');
   const missing = missed(report);
   if (missing.length === 0) lines.push('Every target met.');
@@ -116,10 +124,11 @@ export function formatReport(report: PaceReport, seed: number): string[] {
   return lines;
 }
 
-/** One run of a grid: a seed and its report. */
+/** One run of a grid: a seed, its report, and its imported start if run. */
 export interface GridRow {
   readonly seed: number;
   readonly report: PaceReport;
+  readonly imported?: Imported;
 }
 
 /** The grid as one Markdown table (ADR 0005, How to re-derive): a row a seed, each target missed marked ✗; per-attempt columns list the attempts in order. */
@@ -141,9 +150,10 @@ export function formatGrid(rows: readonly GridRow[]): string[] {
     'Fort moves after the first hour (at least one)',
     'Honey/s ever 0',
     'Changes of hands, busiest hour after the first (counted)',
+    ...PLANET_HEADS,
   ];
   const out = [`| ${heads.join(' | ')} |`, `|${' --- |'.repeat(heads.length)}`];
-  for (const { seed, report } of rows) {
+  for (const { seed, report, imported } of rows) {
     const each = (cell: (a: Attempt, i: number) => string) => report.attempts.map(cell).join(' · ');
     const firstIn = (id: string, minutes: number) =>
       each((_a, i) => {
@@ -173,6 +183,7 @@ export function formatGrid(rows: readonly GridRow[]): string[] {
       `${report.fortMoves.slice(1).reduce((n, m) => n + m, 0)}${miss(fortMissed(report))}`,
       report.honeyZero ? 'yes ✗' : 'no',
       String(busiestHourAfterFirst(report)),
+      ...planetCells(report, imported),
     ];
     out.push(`| ${cells.join(' | ')} |`);
   }
