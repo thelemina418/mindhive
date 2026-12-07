@@ -90,9 +90,9 @@ describe('the planet readout (spec 07, Engine)', () => {
     const rows = planetReadout(withTime({ Sun: 6 * 3600, Moon: 4.5 * 3600 }, habited()));
     expect(rows.map((r) => r.planet)).toEqual(['Saturn', 'Jupiter', 'Mars', 'Sun', 'Venus', 'Mercury', 'Moon']);
     const sun = rows.find((r) => r.planet === 'Sun')!;
-    expect(sun).toEqual({ planet: 'Sun', level: 3, hours: 6, toNext: 3, blessing: { effect: 'harvest', factor: expect.closeTo(1.09) }, granted: [{ type: 'allowance', points: 1 }], next: { level: 6, grant: { type: 'allowance', points: 1 } }, habit: null });
+    expect(sun).toEqual({ planet: 'Sun', level: 3, hours: 6, toNext: 3, blessing: { effect: 'harvest', factor: expect.closeTo(1.03) }, granted: [{ type: 'allowance', points: 1 }], next: { level: 6, grant: { type: 'allowance', points: 1 } }, habit: null });
     const moon = rows.find((r) => r.planet === 'Moon')!;
-    expect(moon).toEqual({ planet: 'Moon', level: 3, hours: 4.5, toNext: 0.5, blessing: { effect: 'breathers', factor: expect.closeTo(1.15) }, granted: [], next: { level: 4, grant: { type: 'allowance', points: 1 } }, habit: 'h1' });
+    expect(moon).toEqual({ planet: 'Moon', level: 3, hours: 4.5, toNext: 0.5, blessing: { effect: 'breathers', factor: expect.closeTo(1.06) }, granted: [], next: { level: 4, grant: { type: 'allowance', points: 1 } }, habit: 'h1' });
     const mars = rows.find((r) => r.planet === 'Mars')!;
     expect(mars).toMatchObject({ level: 0, hours: 0, toNext: 0.5, blessing: { effect: 'strike', factor: 1 }, granted: [], next: { level: 1, grant: { type: 'kind', kind: 'spur' } }, habit: 'h2' });
   });

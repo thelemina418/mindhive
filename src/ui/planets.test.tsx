@@ -72,10 +72,10 @@ describe('the planet row (spec 07, UI)', () => {
     const app = play({ Sun: 6 * 3600, Moon: 4.5 * 3600 });
     row(app.root)!.querySelectorAll('button')[3]!.click();
     app.draw();
-    expect(inspector(app.root)).toEqual(['☉ Sun · level 3 · 3 h to 4', 'Blessing · harvest ×1.09', 'Allowance +1 · from level 3', 'Next · level 6 · allowance +1']);
+    expect(inspector(app.root)).toEqual(['☉ Sun · level 3 · 3 h to 4', 'Blessing · harvest ×1.03', 'Allowance +1 · from level 3', 'Next · level 6 · allowance +1']);
     row(app.root)!.querySelectorAll('button')[6]!.click();
     app.draw();
-    expect(inspector(app.root)).toEqual(['☽ Moon · level 3 · 0.5 h to 4', 'Habit · Writing', 'Blessing · breathers ×1.15', 'Next · level 4 · allowance +1']);
+    expect(inspector(app.root)).toEqual(['☽ Moon · level 3 · 0.5 h to 4', 'Habit · Writing', 'Blessing · breathers ×1.06', 'Next · level 4 · allowance +1']);
     // A planet offers nothing to do: the Inspector's cell actions stay off it.
     expect(app.root.querySelector('.inspector-actions')).toBeNull();
   });

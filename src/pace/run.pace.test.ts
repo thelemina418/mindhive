@@ -29,14 +29,14 @@ describe('the plain player on the ladder', () => {
     expect(report.attempts[1]!.powers).toEqual(['fecund']);
   });
 
-  // Pins of Lilith's attempt, re-recorded by #258 from `npm run pace -- --hours 40` (seed 0): the ladder leaves her attempt as it was.
-  it('takes its first ground at 1:28, deploys at 4:02, takes its first deposit at 7:30, first stalls at 2:17:00 and fells Lilith at 2:44:11, credited', () => {
+  // Pins of Lilith's attempt, re-recorded by #280 from `npm run pace -- --seed 0` with the planets' blessings and options in place (spec 07).
+  it('takes its first ground at 1:28, deploys at 4:02, takes its first deposit at 7:30, first stalls at 2:17:00 and fells Lilith at 2:44:01, credited', () => {
     expect(report.reached.filter((m) => m.attempt === 0).map((m) => [m.id, Math.round(m.hours * 3600)])).toEqual([
       ['first-ground', 88],
       ['first-deployment', 242],
       ['first-deposit', 450],
       ['first-stall', 8220],
-      ['lilith-falls', 9851],
+      ['lilith-falls', 9841],
     ]);
   });
 
@@ -51,18 +51,18 @@ describe('the plain player on the ladder', () => {
     expect(report.buys.slice(0, 3)).toEqual([['stingers'], ['stingers', 'brood'], ['stingers']]);
   });
 
-  // Pins of the climb, recorded by #269 from `npm run pace -- --seed 0` on its re-derived tables (`ladder` and spec 06's jelly tables).
-  it('fells each shell at its pinned credited time, through Gha’agsheblah at 65:36:17', () => {
+  // Pins of the climb, re-recorded by #280 from `npm run pace -- --seed 0` on spec 07's re-derived blessings and nurse (`blessings`, `nurse.hatch`).
+  it('fells each shell at its pinned credited time, through Gha’agsheblah at 55:31:16', () => {
     expect(report.reached.filter((m) => m.id.endsWith('-falls')).map((m) => [m.id, Math.round(m.hours * 3600)])).toEqual([
-      ['lilith-falls', 9851],
-      ['gamaliel-falls', 27525],
-      ['samael-falls', 48000],
-      ['aarab-zaraq-falls', 78609],
-      ['thagirion-falls', 119438],
-      ['golachab-falls', 171386],
-      ['ghagsheblah-falls', 236177],
+      ['lilith-falls', 9841],
+      ['gamaliel-falls', 25250],
+      ['samael-falls', 45632],
+      ['aarab-zaraq-falls', 75391],
+      ['thagirion-falls', 108046],
+      ['golachab-falls', 152476],
+      ['ghagsheblah-falls', 199876],
     ]);
-    expect(report.sessions).toBe(78);
+    expect(report.sessions).toBe(66);
   });
 
   it('buys its Queen powers cheapest first in each bivouac', () => {
@@ -93,10 +93,9 @@ describe('the plain player on the ladder', () => {
     }
   });
 
-  // #269's recorded miss, raised with the author: a cell taken at the stall line is judged alone, so the next cell taken elsewhere grows the front, thins its guard, and loses it back (`docs/build-log.md`, #269).
-  it('flickers on no shell but Gha’agsheblah, where two cells are lost back near her heart', () => {
-    expect(report.attempts.slice(0, -1).flatMap((a) => a.flicker)).toEqual([]);
-    expect(report.attempts.at(-1)!.flicker.map((f) => f.cell)).toEqual(['19,0', '21,0']);
+  // #269's recorded flicker on Gha'agsheblah is gone on seed 0 with #280's tables (`docs/build-log.md`, #280, for the other seeds).
+  it('flickers on no shell', () => {
+    expect(report.attempts.flatMap((a) => a.flicker)).toEqual([]);
   });
 
   it('finds taking the next shell better than farming the last on every rung', () => {
@@ -108,8 +107,8 @@ describe('the plain player on the ladder', () => {
     expect(Object.entries(report.state.queen).filter(([, level]) => level === 0)).toEqual([]);
   });
 
-  it('misses nothing but the recorded flicker', () => {
-    expect(missed(report)).toEqual(["Gha'agsheblah: 2 cells taken and lost back within 10 credited minutes"]);
+  it('misses nothing', () => {
+    expect(missed(report)).toEqual([]);
   });
 
   // The planets' targets (spec 07, Pace targets and Pace runner).

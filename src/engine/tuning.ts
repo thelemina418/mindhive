@@ -135,7 +135,7 @@ export const TUNING = {
   /** The nectary (spec 07, The kinds): it costs `price` honey and `points` of the allowance, and each held deposit beside it makes honey × `honey`, with a comb's on it. Granted by ♀'s level 2. */
   nectary: { price: 150, points: 1, honey: 1.5 },
   /** The nurse (spec 07, The kinds and the caste): each nurse, posted at the Heart, adds `hatch` bees/s to the hatching before the brood's strength, Quickening, Ascesis and ♃'s blessing multiply it. Granted by ♃'s level 3. */
-  nurse: { hatch: 0.00005 },
+  nurse: { hatch: 0.00001 },
   /** The allowance (spec 04, Buildings; spec 07): the base of the one budget of points standing buildings may cost in all, beside the points bought and the planets' points. */
   allowance: 3,
   /**
@@ -157,7 +157,7 @@ export const TUNING = {
    * The blessings (spec 07, Settled): each planet's factor is
    * `1 + step × level` on the one rate it acts on (`blessings.ts`).
    */
-  blessings: { Sun: 0.03, Moon: 0.05, Mercury: 0.05, Venus: 0.05, Mars: 0.05, Jupiter: 0.05, Saturn: 0.05 } as Readonly<Record<Planet, number>>,
+  blessings: { Sun: 0.01, Moon: 0.02, Mercury: 0.02, Venus: 0.02, Mars: 0.02, Jupiter: 0.02, Saturn: 0.02 } as Readonly<Record<Planet, number>>,
   /**
    * Strength (spec 05, Settled): each kind's level multiplies its effect by
    * `factor`, and its next level costs `price × growth^level` honey; an
