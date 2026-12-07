@@ -5,8 +5,8 @@ import { importedLines, PLANET_HEADS, planetCells, planetLines } from './format-
 import type { Imported } from './planets';
 import { MAX_GAP_HOURS } from './gaps';
 import { CLIMBED, FALLS, MILESTONES, type Attempt, type PaceReport } from './run';
-import { queenReadout, shellById, strengthReadout, type QueenPower } from '../engine/engine';
-import { AFFORD_AT_MOST, busiestHourAfterFirst, clock, fallMissed, fallOf, fewLevels, FIRST_GROUND_MINUTES, FIRST_SESSION_MINUTES, fortMoved, into, missed, shop } from './targets';
+import { ACHIEVEMENT_NAME, LAST_NAMED, queenReadout, shellById, strengthReadout, type QueenPower } from '../engine/engine';
+import { AFFORD_AT_MOST, before, burst, busiestHourAfterFirst, clock, fallMissed, fallOf, fewLevels, FIRST_GROUND_MINUTES, FIRST_SESSION_MINUTES, fortMoved, into, missed, ownTime, prose, ratioOf, ratioWords, shop, TREND, TREND_FROM } from './targets';
 
 /** Credited hours to one decimal place. */
 const h = (hours: number): string => `${hours.toFixed(1)}h`;
@@ -79,12 +79,30 @@ function fallLines(report: PaceReport): string[] {
     const target = FALLS.find((m) => m.id === `${shell.id}-falls`)!.target;
     const bad = miss(fallMissed(report, shell.id));
     if (fall) {
-      lines.push(`${clock(fall.hours)}  ${fall.label}, its own ${clock(fall.hours - previous)}  (target ${target})${bad}`);
+      const ratio = shell.place > LAST_NAMED ? ratioOf(report, shell.id) : undefined;
+      const of = ratio === undefined ? '' : `, ${ratio.toFixed(2)}× ${prose(before(shell.id).id)}’s`;
+      lines.push(`${clock(fall.hours)}  ${fall.label}, its own ${clock(fall.hours - previous)}${of}  (target ${target})${bad}`);
       previous = fall.hours;
     } else if (bad) lines.push(`never    ${shell.name} falls  (target ${target})${bad}`);
   }
   return lines;
 }
+
+/** The burst (spec 08): each supernal shell's own time against the trend from Gha'agsheblah's, once she has fallen. */
+function burstLines(report: PaceReport): string[] {
+  const all = burst(report);
+  if (all.length === 0) return [];
+  const lines = [`The burst, each supernal shell’s own time under the ${TREND}× trend from ${prose(TREND_FROM)}’s own ${clock(ownTime(report, TREND_FROM)!)}`];
+  for (const b of all) {
+    const trend = `(trend ${clock(b.trend)})${ends(b.missed)}`;
+    lines.push(`  ${shellById(b.shell).name} ${b.own === undefined ? 'not fallen' : clock(b.own)} ${trend}`);
+  }
+  return lines;
+}
+
+/** `Transitus 111:30:00 · Corona 224:30:00`, by `time`, or `none`. */
+const heldWords = (report: PaceReport, time: (hours: number) => string): string =>
+  report.achievements.length === 0 ? 'none' : report.achievements.map((a) => `${ACHIEVEMENT_NAME[a.id]} ${time(a.hours)}`).join(' · ');
 
 /**
  * The report as printed: the run, each shell's fall beside its target, each
@@ -95,10 +113,13 @@ export function formatReport(report: PaceReport, seed: number, imported?: Import
   const lines = [`Pace · plain player · seed ${seed} · ${h(report.credited)} credited · ${report.sessions} sessions · ${report.breathers} breathers`, ''];
   const falls = fallLines(report);
   if (falls.length > 0) lines.push(...falls, '');
+  const bursting = burstLines(report);
+  if (bursting.length > 0) lines.push(...bursting, '');
   for (const a of report.attempts.entries()) lines.push(...attemptLines(report, a[1], a[0]), '');
   lines.push(`Queen powers bought by kind · ${powerWords(report)}`);
   const never = powers(report).filter((p) => p.level === 0);
   if (never.length > 0) lines.push(`Queen powers never bought, for the owner to cut or merge · ${never.map((p) => p.name).join(' · ')}`);
+  lines.push(`Achievements held, each first held at · ${heldWords(report, clock)}`);
   if (report.farming.length > 0) lines.push('Farming check, royal jelly a credited hour (target: the next better on every rung)');
   for (const r of report.farming) lines.push(`  ${rungWords(r)}${ends(!nextBetter(r))}`);
   lines.push(`Ground held at each credited hour from 0 · ${report.ground.join(' · ')}`);
@@ -124,6 +145,21 @@ export function formatReport(report: PaceReport, seed: number, imported?: Import
   return lines;
 }
 
+/** The first numbered shell, judged by its ratio to Thaumiel's own time. */
+const NUMBERED = CLIMBED.at(-1)!;
+
+/** `1.35×`, or `—` until it and the shell before have fallen; marked when outside its band. */
+const ratioCell = (report: PaceReport): string => {
+  const ratio = ratioOf(report, NUMBERED.id);
+  return ratio === undefined ? `—${miss(fallMissed(report, NUMBERED.id))}` : `${ratio.toFixed(2)}×${miss(fallMissed(report, NUMBERED.id))}`;
+};
+
+/** `30.0h · 38.0h · 65.5h ✗`: each supernal shell's own time, `never` while not fallen, marked over the trend; `—` before Gha'agsheblah falls. */
+const burstCell = (report: PaceReport): string => {
+  const all = burst(report);
+  return all.length === 0 ? '—' : all.map((b) => `${b.own === undefined ? 'never' : h(b.own)}${miss(b.missed)}`).join(' · ');
+};
+
 /** One run of a grid: a seed, its report, and its imported start if run. */
 export interface GridRow {
   readonly seed: number;
@@ -137,6 +173,9 @@ export function formatGrid(rows: readonly GridRow[]): string[] {
   const heads = [
     'Seed',
     ...falls.map((f) => `${f.label} (${f.target})`),
+    `${NUMBERED.name}’s own time ÷ ${prose(before(NUMBERED.id).id)}’s (${ratioWords})`,
+    `The burst, supernal own times (under the ${TREND}× trend from ${prose(TREND_FROM)}’s)`,
+    'Achievements held (credited)',
     `First ground, into each attempt (under ${FIRST_GROUND_MINUTES} minutes)`,
     'First deployment, into each attempt (within the first session)',
     'First deposit taken, into each attempt (within the first session)',
@@ -167,6 +206,9 @@ export function formatGrid(rows: readonly GridRow[]): string[] {
         const fell = fallOf(report, shell);
         return `${fell === undefined ? 'never' : clock(fell.hours)}${miss(fallMissed(report, shell))}`;
       }),
+      ratioCell(report),
+      burstCell(report),
+      heldWords(report, h),
       firstIn('first-ground', FIRST_GROUND_MINUTES),
       firstIn('first-deployment', FIRST_SESSION_MINUTES),
       firstIn('first-deposit', FIRST_SESSION_MINUTES),

@@ -1,5 +1,5 @@
 /** The pace report's planet lines and the grid's planet columns (spec 07, Pace runner). */
-import { grantName, PLANET_SYMBOL, shellById, type BuildingKind } from '../engine/engine';
+import { ACHIEVEMENT_NAME, grantName, PLANET_SYMBOL, shellById, type BuildingKind } from '../engine/engine';
 import { gapHours, longestOptionGap, MAX_OPTION_GAP_HOURS, neverUsed, optionLabel, type Fell, type Imported } from './planets';
 import type { PaceReport } from './run';
 import { clock } from './targets';
@@ -36,10 +36,14 @@ export function planetLines(report: PaceReport): string[] {
   return lines;
 }
 
-/** The imported start: the levels it carried, then each shell's fall, cumulative and its own. Reported, never judged. */
+/** The imported start: the levels it carried, the achievements it held and when, then each shell's fall, cumulative and its own. Reported, never judged. */
 export function importedLines({ levels, report }: Imported): string[] {
   const carried = levels.map((l) => `${PLANET_SYMBOL[l.planet]} ${l.level}`).join(' · ');
-  const lines = [`Imported start, the built-v30 fixture’s planet time (reported, not judged) · ${carried === '' ? 'no levels' : carried}`];
+  const held = report.achievements.map((a) => `${ACHIEVEMENT_NAME[a.id]} ${clock(a.hours)}`).join(' · ');
+  const lines = [
+    `Imported start, the built-v30 fixture’s planet time and deeds, to Choronzon’s fall (reported, not judged) · ${carried === '' ? 'no levels' : carried}`,
+    `  Achievements held, each first held at · ${held === '' ? 'none' : held}`,
+  ];
   let previous = 0;
   for (const fall of report.reached.filter((m) => m.id.endsWith('-falls'))) {
     lines.push(`  ${clock(fall.hours)}  ${fall.label}, its own ${clock(fall.hours - previous)}`);

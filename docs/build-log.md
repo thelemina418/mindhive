@@ -5312,3 +5312,43 @@ Pace: nothing moved; this ticket changes no code.
 **Pace runner**: not pace-moving. The plain player's start has no `deeds` (`deeds: null`), so the three new rows never act in its run; the imported start reads deeds in #290.
 
 **CI**: check and fast green (run 47923201123); pace not run (not pace-moving).
+
+### #290 Achievements 08: The pace report reads the new ladder
+
+**Built**
+
+- `src/pace/run.ts`: `CLIMBED` is `ladderTo(LAST_NAMED + 1)`, Lilith to Shell 11, and the run ends at Shell 11's fall. `runPace(hours, start, last)` takes the shell to end at (Shell 11 by default). `LADDER_HOURS` is 330 (was 80), past Shell 11's target of about 285h. The report gains `achievements`: each achievement as first held (`achievementsHeld`, read at every `note`), with its credited hour; a start's own at its first.
+- `src/pace/targets.ts`: `TREND` (1.35) and `RATIO_BAND` (`TREND` ±`FALL_BAND`, 1.15× to 1.55×). `fallTarget` and `fallMissed` take a numbered shell, judged by its own time against the shell before's (`ownTime`, `ratioOf`); a numbered shell is not judged while the one before hasn't fallen, and misses once its ratio's band has closed. `burst`: each supernal shell (`SUPERNAL`: Satariel, Ghagiel, Thaumiel) against `TREND` to the power of its places past Gha'agsheblah, times her own time; one not fallen misses once the run is past its trend from the fall before. `missed` names Shell 11's ratio and each burst miss. `fallBand` still throws for a numbered shell.
+- `src/pace/format.ts`: Shell 11's fall line gives its ratio to Thaumiel's own time; a burst block after the falls; `Achievements held, each first held at · …`. The grid (`formatGrid`) gains Shell 11's fall, its ratio, the burst and the achievements held. Choronzon's flat stretch and flicker are her attempt's lines, as every attempt's.
+- The imported start (`imported.ts`, `importedStart` in `planets.ts`): carries the built save's deeds as well as its planet time (`Carried`), both plates seen, and runs to Choronzon's fall only (`IMPORTED_TO`). Its lines name the achievements it held and when.
+- The pace set is two files: `run.pace.test.ts` (seed 0, to Shell 11's fall) and `imported.pace.test.ts` (the imported start), which vitest runs side by side. Each logs its runtime. `groundEvents` moved to `ground-events.ts` (`run.ts` was over 400 lines).
+- Tests: `targets.test.ts` (Choronzon's and Thaumiel's bands, Shell 11's ratio met, high, low and overdue, the burst met, missed and waited on), `format.test.ts` (Shell 11's line, the burst block, the achievements line, the grid's new columns), `run.test.ts` (the run ends at Shell 11's fall, or at the shell asked; Corona timed from Thaumiel's fall; a start's achievements at its first hour), `planets.test.ts` (the imported start's deeds, Examen and Apertum held).
+
+**Improvised**
+
+- **The burst's trend runs from Gha'agsheblah's own time in the run**, not from the map's 18h: her own time × 1.35^2, ^3, ^4 for Satariel, Ghagiel and Thaumiel (the map's 33h, 44h, 60h from 18h). A burst is the supernal shells being faster than the climb before the wall predicts, so it reads the climb as played.
+- **Shell 11's ratio reads own times**, each from the fall before: hers from Thaumiel's fall, Thaumiel's from Ghagiel's.
+- **A supernal shell not fallen misses the burst once past its trend**, and is named beside its fall band's miss; neither is judged before the shell before it falls.
+- **No split of the CI job.** CI's pace job runs seed 0 only, so "a job per seed" has nothing to split; the imported start is its own file instead, run beside the ladder in the same job.
+
+**Runtime**: one seed through Shell 11 in CI (Ubicloud, run 47925565104, on this ticket's first commit): seed 0 to Shell 11's fall at 154.1h credited took 54.8 minutes; the imported start to Choronzon's fall (64.2h) took 6.5, beside it. The job took 55 minutes of its 120. Shell 11 falls early on the tables as they stand: at about 0.36 minutes a credited hour, a run re-derived to reach her at about 285h (#291) would take about 100 minutes or more, close to the timeout. #291 should time its run and split the job (or raise `timeout-minutes`) if it doesn't fit.
+
+**Pace runner**: pace-moving, not the re-derivation owner. Seed 0, run 47925565104: nothing before Choronzon moved (every fall through Gha'agsheblah equals its pin, 199 876 s; Choronzon at 76:21:55 as in #286 to #288). Past her, as the run now plays on:
+
+| Shell | Falls at | Its own | Target | |
+| --- | --- | --- | --- | --- |
+| Choronzon | 76:21:55 | 20:50:39 | 94:46 to 128:14 | ✗ early |
+| Satariel | 87:30:00 | 11:08:05 | 120:16 to 162:44 | ✗ early |
+| Ghagiel | 107:04:17 | 19:34:17 | 152:34 to 206:26 | ✗ early |
+| Thaumiel | 129:07:04 | 22:02:47 | 190:49 to 258:11 | ✗ early |
+| Shell 11 | 154:04:36 | 24:57:32 | 1.15× to 1.55× Thaumiel's | ✗ 1.13× |
+
+- The burst, from Gha'agsheblah's own 13:10:00 (trend 24.0h, 32.4h, 43.7h): Satariel 11.1h, Ghagiel 19.6h, Thaumiel 22.0h, each under. Met.
+- Per attempt: every first ground, deployment and deposit met; longest flat stretch Choronzon 1.7h, Satariel 1.2h, Ghagiel 1.3h, Thaumiel 1.9h, Shell 11 1.8h (all at most 3h); no flicker on Choronzon, **8 cells on Thaumiel** ✗ (119:00 to 121:45).
+- Farming: the next better on every rung; Gha'agsheblah retaken 8.50 jelly an hour against Choronzon taken 89.47 (her ×3 first bounty, 1837); Choronzon retaken 33.45 against Satariel 101.72; up to Thaumiel retaken 49.48 against Shell 11 258.01.
+- Honey per second never 0; tending never changed the game; the options' gap 10.5h (met); every option used.
+- Achievements held: Transitus at Choronzon's fall (76:21:55), Corona at Thaumiel's (129:07:04). The plain player takes no vow and repeats no defeat in its own run, so no Votum, Triplex or Iterum.
+- The imported start (♄ 7 · ☉ 11 · ☽ 12, Examen and Apertum from its start): Lilith 3:04:28, Gamaliel 6:16:14, Samael 11:08:50, A'arab Zaraq 16:57:46, Thagirion 23:14:35, Golachab 33:25:48, Gha'agsheblah 45:50:00, Choronzon 64:12:45. Reported, not judged.
+- Missed: Thaumiel's flicker; Choronzon's, Satariel's, Ghagiel's and Thaumiel's falls, all early; Shell 11's ratio. These and the failing pins (the climb's falls, the Queen powers' bivouacs, the bands, flicker, misses nothing) wait for #291.
+
+**CI**: check and fast green (run 47935948397). Pace by hand (run 47936198099): the same report as the timing run above, now printed with the burst block, Shell 11's ratio (1.13×) and the achievements lines; the imported start held Examen and Apertum from its start and Transitus at Choronzon's fall (64:12:45). Seed 0 took 44.6 minutes, the imported start 6.3, the job 45 minutes. Five pins fail, all waiting for #291: the climb's pinned falls, the Queen powers' bivouacs, every shell within its band, no flicker (Thaumiel's 8 cells) and misses nothing. The burst's and the end at Shell 11's (Transitus and Corona held) pass.
