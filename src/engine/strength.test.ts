@@ -22,7 +22,7 @@ describe('buying a stingers level (spec 05, Engine)', () => {
   });
 
   it('prices each level at 10 000 × 3^level: 10 000, 30 000, then 90 000', () => {
-    // Two hours saved, 58 513 honey, covers 10 000 + 30 000 but not 90 000 more.
+    // Two hours saved, 60 131 honey, covers 10 000 + 30 000 but not 90 000 more.
     const s = saved(120);
     const at = 120 * MIN;
     const twice = buy(buy(s, at), at);

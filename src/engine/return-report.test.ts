@@ -40,14 +40,14 @@ describe('the return report (spec 03, The return report)', () => {
 
   it('names what changed in a 50-minute session', () => {
     // From a new game (seed 0) the hive takes 31 cells, still advancing at End, 7 of them deposits (five ×4, two ×8).
-    // A comb deploys on the first 150 honey and a fort on the next 400 (spec 04); the comb's ×3 more than pays for both by the end.
+    // A comb deploys on the first 150 honey and a fort on the next 400 (spec 04); the comb's ×3 more than pays for both by the end, and ☉'s level 1 at 30 minutes blesses the harvest ×1.03 after.
     const s = acted(advanceTo(focusing(50), 50 * MIN), { type: 'endFocus', at: 50 * MIN });
     expect(returnReport(s)).toEqual([
       { kind: 'header', name: '50 min of focus', value: 'Writing', detail: null },
       { kind: 'ground', name: 'Ground', value: '4 → 35', detail: '+31 taken' },
       { kind: 'deposits', name: 'Deposits', value: '+7', detail: '×4 ×4 ×4 ×4 ×4 ×8 ×8' },
       { kind: 'deployed', name: 'Deployed', value: '2', detail: 'comb · fort' },
-      { kind: 'honey', name: 'Honey', value: '+13\u2009358', detail: null },
+      { kind: 'honey', name: 'Honey', value: '+13\u2009619', detail: null },
       { kind: 'bees', name: 'Bees', value: '+61', detail: '461' },
       { kind: 'heart', name: 'Lilith', value: '10 cells to her heart', detail: 'was 13' },
       { kind: 'level', name: '☉ Sun', value: 'level 1', detail: null },

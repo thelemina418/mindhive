@@ -3,7 +3,7 @@
  * time. The engine is pure: it never reads a clock, and is handed every time.
  */
 import { archiveHabit, createHabit, reattuneHabit, renameHabit, restoreHabit, setIntention } from './habits';
-import { answerHonesty, away, closeStretch, credit, elapsedSeconds, endFocus, endsAfter, holdsAway, holdsInStretch, join, levelledPlanet, pauseFocus } from './focus';
+import { answerHonesty, away, closeStretch, creditAndPlay, elapsedSeconds, endFocus, endsAfter, holdsAway, holdsInStretch, join, levelledPlanet, pauseFocus } from './focus';
 import { beginFocus, setPlan } from './plan';
 import { breathe, endBreather, skipBreather, takeBreather } from './breather';
 import { permits } from './permits';
@@ -39,6 +39,7 @@ export { permits, waitsFor, type Intent, type Permit, type Wait } from './permit
 export { almanac, almanacNow, dayView, type Almanac, type AlmanacDay, type AlmanacHabit, type AlmanacRow, type AlmanacStats, type DayBlock, type DayView, type LocalDay } from './almanac';
 export { levelProgress, levelThreshold, planetLevel, type LevelProgress } from './levels';
 export { grantName, optionsHeld, planetReadout, showsPlanets, type Grant, type Option, type PlanetReadout } from './options';
+export { blessing, BLESSING_EFFECT, breatherRate } from './blessings';
 export { attunablePlanets, isIntention, mayReattune, mayRestore, nameTaken, nextHabitId } from './habits';
 export { bankedFor, elapsedSeconds, pastPlanSeconds, plannedBegin, plannedBreather, plannedEndReached, remainingSeconds, secondsToAnnouncedEnd, sessionBreather } from './focus';
 export { isFocusLength, isNewHabit, planDraft, settlePlan, type NewHabit, type PlanChange, type PlanDraft, type PlanRefusal, type SettledPlan } from './plan';
@@ -173,7 +174,7 @@ function passWithin(state: GameState, seconds: number, mode: Mode): GameState {
     if (holdsInStretch(state)) return { ...state, session: { ...s, stretch: join(s.stretch, held) } };
     return { ...state, session: { ...s, provisional: join(s.provisional, held) } };
   }
-  const played = play(credit(state, seconds, planet ? { [planet]: seconds } : {}), seconds);
+  const played = creditAndPlay(state, seconds, planet ? { [planet]: seconds } : {});
   return s.mode === 'focus' ? { ...played, session: { ...played.session, trusted: s.trusted + seconds } } : played;
 }
 

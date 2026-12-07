@@ -185,7 +185,7 @@ export const ENTRIES: Readonly<Record<Concept, Entry>> = {
   },
   Breather: {
     title: 'Breather',
-    body: [`A session of at least ${TUNING.banking.minCredited / 60} credited minutes banks one breather. Take it and step away from the screen: the hive plays ×${TUNING.breather} as fast while it runs. It ends by itself. One is banked at a time; a newer one replaces it.`],
+    body: [`A session of at least ${TUNING.banking.minCredited / 60} credited minutes banks one breather. Take it and step away from the screen: the hive plays ×${TUNING.breather} as fast while it runs, faster with ☽’s blessing. It ends by itself. One is banked at a time; a newer one replaces it.`],
   },
   Habit: {
     title: 'Habit',
@@ -198,7 +198,19 @@ export const ENTRIES: Readonly<Record<Concept, Entry>> = {
       `At set levels a planet grants the hive something in its domain, for good: ${allowanceLevels()}. Click a planet in the row to see its level, the hours to the next and what it grants.`,
     ],
   },
+  Blessing: {
+    title: 'Blessing',
+    body: [
+      `Each planet also blesses the hive, always, in its domain: one rate, raised by ${percent(TUNING.blessings.Sun)}% of itself for each of ☉’s levels and ${percent(TUNING.blessings.Moon)}% for each level of every other planet. It acts from the first level. Nothing is chosen and nothing is spent.`,
+      'Harvest (☉): the honey each worker makes. Breathers (☽): how fast the hive plays in one. Expansion (☿): the shell’s recovery, divided. Deposits (♀): the honey made on them. Strike (♂): each soldier’s. Hatching (♃): the brood’s growth. Holding (♄): the hive’s recovery.',
+    ],
+  },
 };
+
+/** A step as whole percent: 0.05 is 5. */
+function percent(step: number): number {
+  return Math.round(step * 100);
+}
 
 /** The levels that grant allowance points, planet by planet in Tree order: `allowance points, ♄ at level 5, ☉ at levels 3, 6 and 8`. */
 function allowanceLevels(): string {

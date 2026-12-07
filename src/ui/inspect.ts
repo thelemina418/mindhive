@@ -133,7 +133,8 @@ const levelList = (levels: readonly number[]): string =>
 
 /**
  * A planet's Inspector lines (spec 07, The Inspector): its level and the
- * hours to the next (`☉ Sun · level 3 · 3 h to 4`), its habit, the
+ * hours to the next (`☉ Sun · level 3 · 3 h to 4`), its habit, its
+ * blessing (`Blessing · harvest ×1.09`), the
  * allowance its levels have granted and from which (`Allowance +1 · from
  * level 3`), and its next grant (`Next · level 6 · allowance +1`).
  */
@@ -146,6 +147,7 @@ export function planetLines(state: GameState, planet: Planet): string[] {
   return [
     `${PLANET_SYMBOL[planet]} ${planet} · level ${p.level} · ${toNext} h to ${p.level + 1}`,
     ...(habit === undefined ? [] : [`Habit · ${habit}`]),
+    `Blessing · ${p.blessing.effect} ×${times(p.blessing.factor)}`,
     ...(allowance > 0 ? [`Allowance +${allowance} · from ${from}`] : []),
     ...(p.next ? [`Next · level ${p.next.level} · ${grantName(p.next.grant)}`] : []),
   ];
