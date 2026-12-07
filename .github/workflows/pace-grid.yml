@@ -1,0 +1,65 @@
+# The re-derivation's grid in CI (#291; ADR 0005, How to re-derive), so a
+# scan runs off the shared machine.
+#
+# It reads `.github/pace-grid.json`: `hours`, `seeds` and `variants`, each
+# variant `{ "name", "overrides": ["<TUNING path>=<JSON>", ...], "hours"? }`.
+# One job per variant and seed runs
+#   npm run pace -- --seeds <seed> --hours <hours> --override <each>
+# and prints the grid's row (its `run` step's log), also kept as an artifact.
+#
+# It runs on a push to a t3/ branch that changes the config, and by hand
+# (`gh workflow run pace-grid.yml --ref <branch>`). It is a report, never a
+# gate. Each job is billed on Ubicloud (PACE_RUNNER), so keep a scan to the
+# variants and seeds it needs.
+name: pace-grid
+
+on:
+  push:
+    branches: ['t3/**']
+    paths: ['.github/pace-grid.json']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+      hours: ${{ steps.plan.outputs.hours }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: plan
+        run: |
+          echo "matrix=$(jq -c '{seed: .seeds, variant: .variants}' .github/pace-grid.json)" >> "$GITHUB_OUTPUT"
+          echo "hours=$(jq -r '.hours' .github/pace-grid.json)" >> "$GITHUB_OUTPUT"
+
+  grid:
+    needs: plan
+    name: ${{ matrix.variant.name }} · seed ${{ matrix.seed }}
+    runs-on: ${{ vars.PACE_RUNNER || 'ubicloud-standard-4' }}
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26
+          cache: npm
+      - run: npm ci
+      - name: run
+        env:
+          OVERRIDES: ${{ toJSON(matrix.variant.overrides) }}
+          HOURS: ${{ matrix.variant.hours || needs.plan.outputs.hours }}
+        run: |
+          mapfile -t args < <(jq -r '.[] | "--override", .' <<<"$OVERRIDES")
+          start=$(date +%s)
+          npm run --silent pace -- --seeds ${{ matrix.seed }} --hours "$HOURS" "${args[@]}" | tee grid.md
+          echo "Took $(( ($(date +%s) - start) / 60 )) minutes" | tee -a grid.md
+      - uses: actions/upload-artifact@v4
+        with:
+          name: grid-${{ strategy.job-index }}
+          path: grid.md
