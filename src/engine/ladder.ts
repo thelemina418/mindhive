@@ -5,12 +5,18 @@
  * Pure.
  */
 import { add, D, div, gt, mul, sub, ZERO, type Num } from './num';
-import { shellById, shellOf, type Shell, type ShellId } from './shells';
+import { SHELLS, shellById, shellOf, type Shell, type ShellId } from './shells';
 import { TUNING } from './tuning';
 import type { Defeat, GameState, ReportStart, VowId } from './state';
 
 /** How many times `shell` has fallen among `defeats`. */
 export const defeatsOf = (defeats: readonly Defeat[], shell: ShellId): number => defeats.filter((d) => d.shell === shell).length;
+
+/** Whether `shell` is open on the ladder: Lilith always, every other on the first defeat of the one before. Jelly never opens one. */
+export function opens(defeats: readonly Defeat[], shell: ShellId): boolean {
+  const place = shellById(shell).place;
+  return place === 0 || defeatsOf(defeats, SHELLS[place - 1]!.id) > 0;
+}
 
 /**
  * The royal jelly `shell` pays on a defeat with `before` defeats of it already

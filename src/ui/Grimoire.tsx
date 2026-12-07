@@ -5,7 +5,7 @@
  * and on the view's button. The words name things; none teaches the Tree.
  */
 import type { Signal } from '@preact/signals';
-import { grimoireEntries, SHARE_STEP, TUNING, type Action, type Concept, type GameState } from '../engine/engine';
+import { byLaterShell, grimoireEntries, SHARE_STEP, TUNING, type Action, type Concept, type GameState } from '../engine/engine';
 import { OPENING } from './Opening';
 
 /** One entry's words: a title and its paragraphs, at most about 80 words in all. */
@@ -126,6 +126,8 @@ export const ENTRIES: Readonly<Record<Concept, Entry>> = {
     body: ['A rival hive the hive attacks, each named for a qliphah. Its cells hold harder the deeper they lie, and its heart hardest of all. Taking its heart defeats it.'],
   },
   Lilith: { title: 'Lilith', body: ['Averse to Malkuth'] },
+  // Each later shell's entry, as it opens: its name and the sphere it is averse to.
+  ...byLaterShell((s) => ({ title: s.name, body: [`Averse to ${s.averse}`] })),
   'Royal jelly': {
     title: 'Royal jelly',
     body: ['What a shell pays when its heart is taken, as its bounty. Honey serves one attempt; royal jelly is kept from one shell to the next.'],
@@ -141,6 +143,21 @@ export const ENTRIES: Readonly<Record<Concept, Entry>> = {
     body: [
       `The royal jelly a shell pays after its fall, until the hive swarms: ${TUNING.tribute.share * 100}% of its last bounty for each hour the hive plays. Only a focus session or a breather plays it, so a breather pays ×${TUNING.breather} as fast, and tending pays nothing.`,
     ],
+  },
+  Swarm: {
+    title: 'Swarm',
+    body: [
+      'The hive leaving the shell it attempts, for the bivouac. Once any shell has fallen you may swarm in tending at any time, from a fallen shell or one still standing, which pays no bounty.',
+      'Honey, strength, buildings and ground are left behind. Royal jelly, habits, planet time, the orders and the build plan go with the hive.',
+    ],
+  },
+  Bivouac: {
+    title: 'Bivouac',
+    body: ['The pause between shells, entered by swarming. Here you choose the next shell, and see its ground as the hive will find it. No focus session or breather begins here; leaving begins the attempt in tending.'],
+  },
+  Ladder: {
+    title: 'Ladder',
+    body: ['The order in which shells open. Each is larger than the last and holds harder. A shell opens on the first fall of the one before it, never on royal jelly; any shell already defeated may be attempted again.'],
   },
   'Focus session': {
     title: 'Focus session',

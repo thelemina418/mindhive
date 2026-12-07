@@ -67,6 +67,12 @@ export interface GameState {
   readonly jelly: Num;
   /** The vows the attempt now is bound to (spec 06, Vows): none until vows are built. */
   readonly vows: readonly VowId[];
+  /**
+   * The bivouac (spec 06, The bivouac): the choice in progress between two
+   * attempts, or null during an attempt. While it is open, `ladder.shell` is
+   * the shell chosen and the map its layout as leaving will lay it out.
+   */
+  readonly bivouac: Bivouac | null;
   /** The map: the hive's ground and the shell's, each cell's side, hold and yield, and the seed its deposits were rolled from. */
   readonly map: ShellMap;
   /** The hive's life: its brood and the time played but not yet stepped. */
@@ -93,6 +99,12 @@ export interface Ladder {
   readonly shell: ShellId;
   /** In the order they happened. A shell's defeat count, and whether it is open, are read from these, with no flags. */
   readonly defeats: readonly Defeat[];
+}
+
+/** The bivouac's choice in progress: the shell chosen (always `ladder.shell`) and the vows taken for the next attempt. */
+export interface Bivouac {
+  readonly shell: ShellId;
+  readonly vows: readonly VowId[];
 }
 
 /** A vow's id (spec 06, Vows). The vows are named when they are built. */
@@ -311,12 +323,24 @@ export interface Deeds {
 }
 
 /**
+ * What an attempt begins with (spec 06, Swarm): `shell` laid out from `seed`,
+ * no honey, no buildings, no strength, and a new hive. The swarm clears
+ * exactly these, and a new game starts with them.
+ */
+export const attempt = (seed: number, shell: ShellId): Pick<GameState, 'honey' | 'map' | 'buildings' | 'strength' | 'hive'> => ({
+  honey: ZERO,
+  map: layOut(seed, shellById(shell)),
+  buildings: {},
+  strength: NO_STRENGTH,
+  hive: { brood: TUNING.brood.start, soldierBrood: TUNING.brood.start * TUNING.castes.soldiers, carry: 0, played: 0, gained: null, lost: null, cellsTaken: 0, cellsLost: 0, fellAt: null, deployed: NO_KINDS, buildingsLost: NO_KINDS },
+});
+
+/**
  * A new game: tending, no habits, nothing credited, the Opening unseen, and
  * Lilith (or `shell`, for a test or a crafted game) laid out from `seed`. The
  * host draws the seed for a new game; the default is for tests and shape checks.
  */
 export const initialState = (seed = 0, shell: ShellId = 'lilith'): GameState => ({
-  honey: ZERO,
   session: session('tending', null),
   credited: 0,
   planetTime: {},
@@ -340,10 +364,8 @@ export const initialState = (seed = 0, shell: ShellId = 'lilith'): GameState => 
   ladder: { shell, defeats: [] },
   jelly: ZERO,
   vows: [],
-  map: layOut(seed, shellById(shell)),
+  bivouac: null,
   orders: DEFAULT_ORDERS,
-  buildings: {},
   buildPlan: DEFAULT_PLAN,
-  strength: NO_STRENGTH,
-  hive: { brood: TUNING.brood.start, soldierBrood: TUNING.brood.start * TUNING.castes.soldiers, carry: 0, played: 0, gained: null, lost: null, cellsTaken: 0, cellsLost: 0, fellAt: null, deployed: NO_KINDS, buildingsLost: NO_KINDS },
+  ...attempt(seed, shell),
 });

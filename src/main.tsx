@@ -12,6 +12,7 @@ import './ui/fonts.css';
 import './ui/style.css';
 import './ui/layout.css';
 import './ui/buildings.css';
+import './ui/bivouac.css';
 import './ui/session.css';
 import './ui/almanac.css';
 import './ui/habits.css';

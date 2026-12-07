@@ -129,7 +129,7 @@ The state of a hive whose front holds still against a shell's push back. A stall
 _Avoid_: Defeat, loss, stuck, wall
 
 **Swarm**:
-The hive leaving one shell, defeated or abandoned, to attempt another. Honey, strength and buildings are cleared; everything permanent stays.
+The hive leaving one shell, defeated or abandoned, to attempt another. Offered in tending once any shell has fallen, and confirmed once when the shell still stands, since abandoning it pays no bounty. Honey, strength, buildings and ground are cleared; everything permanent stays, and the hive goes to the bivouac.
 _Avoid_: Prestige, reset, rebirth, retreat
 
 **Attempt**:
@@ -149,7 +149,7 @@ The royal jelly a defeated shell pays, at a small rate, while the hive still hol
 _Avoid_: Idle income, interest, passive jelly
 
 **Bivouac**:
-The pause between shells, entered by swarming: the player chooses the next shell, takes or sets aside vows, and spends royal jelly on Queen powers, here and nowhere else.
+The pause between shells, entered by swarming: the player chooses the next shell, takes or sets aside vows, and spends royal jelly on Queen powers, here and nowhere else. The chosen shell's layout is shown there, drawn faint, as the attempt will find it. No focus session or breather begins in it; `Take flight` leaves it for the attempt, in tending.
 _Avoid_: Shop, lobby, interlude, menu
 
 **Vow**:

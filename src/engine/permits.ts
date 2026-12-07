@@ -14,6 +14,8 @@ import { mayRally } from './rally';
 import { changedBuildPlan } from './plan-edits';
 import { mayMove, mayTakeDown } from './building-moves';
 import { mayBuyLevel, mayBuyPoint } from './buying';
+import { maySwarm } from './swarm';
+import { inBivouac, mayChoose } from './bivouac';
 import { mayArchive, mayCreate, mayIntend, mayRename, mayRestore } from './habits';
 import type { Action } from './action';
 import type { GameState } from './state';
@@ -54,14 +56,15 @@ const always = (): boolean => true;
 /** Every action's rule. A `Record` over every action type, so a new action does not compile until it is given a place here. */
 const RULES: { readonly [T in Action['type']]: Rule<T> } = {
   // The reports must be answered and closed first: focus never settles them silently.
-  beginFocus: { waits: SETTLED, legal: (s, a) => mayBegin(s, a.habit, a.minutes) },
+  beginFocus: { waits: SETTLED, legal: (s, a) => !inBivouac(s) && mayBegin(s, a.habit, a.minutes) },
   setPlan: { waits: TENDING, legal: (s, a) => changedPlan(s, a) !== null },
   endFocus: { waits: ANY, legal: (s) => s.session.mode === 'focus' },
   pause: { waits: ANY, legal: (s) => s.session.mode === 'focus' && !s.session.paused },
   resume: { waits: ANY, legal: (s) => s.session.mode === 'focus' && s.session.paused },
   answerHonesty: { waits: ANY, legal: (s) => s.honesty !== null },
   dismiss: { waits: ['honesty'], legal: (s) => s.report !== null },
-  takeBreather: { waits: SETTLED, legal: (s) => breatherLength(s) !== null },
+  // Refused in the bivouac, where the banked breather stays banked.
+  takeBreather: { waits: SETTLED, legal: (s) => !inBivouac(s) && breatherLength(s) !== null },
   skipBreather: { waits: SETTLED, legal: (s) => s.banked !== null },
   endBreather: { waits: ANY, legal: (s) => s.session.mode === 'breather' && s.breather !== null },
   createHabit: { waits: ANY, legal: (s, a) => mayCreate(s, a.name, a.planet) },
@@ -85,6 +88,10 @@ const RULES: { readonly [T in Action['type']]: Rule<T> } = {
   takeDown: { waits: TENDING, legal: (s, a) => mayTakeDown(s, a.cell) },
   buyLevel: { waits: TENDING, legal: (s, a) => mayBuyLevel(s, a.kind) },
   buyPoint: { waits: TENDING, legal: (s) => mayBuyPoint(s) },
+  // As Begin focus: tending, with the reports answered and closed.
+  swarm: { waits: SETTLED, legal: (s) => maySwarm(s) },
+  chooseShell: { waits: TENDING, legal: (s, a) => mayChoose(s, a.shell) },
+  leaveBivouac: { waits: TENDING, legal: (s) => inBivouac(s) },
 };
 
 /** Whether `wait` holds in `state`. */
