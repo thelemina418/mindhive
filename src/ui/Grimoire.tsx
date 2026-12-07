@@ -16,6 +16,10 @@ export interface Entry {
 }
 
 const SOLDIERS = Math.round(TUNING.castes.soldiers * 100);
+
+/** Choronzon's rule, the only shell rule (spec 08): in her Grimoire entry. */
+const CHORONZON_RULE = 'She scatters the rally marker: during her attempt it can’t be set and has no effect, so she falls to the build alone. The marker stays in the orders as you left it, and acts again on the next shell whose ground it is on.';
+
 const STALLED = TUNING.frontWord.stalled / 60;
 
 /** Every concept's entry, in plain, dry sentences in the glossary's terms. */
@@ -142,8 +146,8 @@ export const ENTRIES: Readonly<Record<Concept, Entry>> = {
     body: ['A rival hive the hive attacks, each named for a qliphah. Its cells hold harder the deeper they lie, and its heart hardest of all. Taking its heart defeats it.'],
   },
   Lilith: { title: 'Lilith', body: ['Averse to Malkuth'] },
-  // Each later shell's entry, as it opens: its name and the sphere it is averse to.
-  ...byLaterShell((s) => ({ title: s.name, body: [`Averse to ${s.averse}`] })),
+  // Each later shell's entry, as it opens: its name and the sphere it is averse to; Choronzon's names her rule (spec 08).
+  ...byLaterShell((s) => ({ title: s.name, body: [`Averse to ${s.averse}`, ...(s.name === 'Choronzon' ? [CHORONZON_RULE] : [])] })),
   'Royal jelly': {
     title: 'Royal jelly',
     body: ['What a shell pays when its heart is taken, as its bounty. Honey serves one attempt; royal jelly is kept from one shell to the next.'],

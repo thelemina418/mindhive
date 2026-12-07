@@ -5213,3 +5213,22 @@ Pace: nothing moved; this ticket changes no code.
 **Measure**: `npm run measure -- --record --shell thaumiel` passed (795 frames, 136 dots, 5 cells struck).
 
 **Pace runner**: pace-moving, not the re-derivation owner. Nothing up to Gha'agsheblah's fall can move (no `TUNING` value Lilith to Gha'agsheblah reads changed); the run no longer ends at her fall but swarms into Choronzon and plays to the 80h cap. The CI pace run's result is under **CI** below; pins that fail wait for #291.
+
+### #286 Ladder 08: Choronzon scatters the rally marker
+
+**Built**
+
+- `rallyInEffect(state)` (`rally.ts`): `null` while the shell is Choronzon (`scattered(state)`), the orders' marker otherwise. Every reader reads it: the strike (`strikes` in `hive.ts`, `play`'s `pushKey`), deployment's tie-break (`deploySite`, `play`'s `siteOn`), `rallyReadout` and the map's pennant (`ShellMap`). `mayRally` refuses every `setRally` while the shell is Choronzon, clearing included. The orders keep the marker as written, and `rallyOn` is unchanged, so the marker acts again on the next shell whose ground it is on.
+- UI: on Choronzon the map draws no pennant, the Inspector's `Rally here` is drawn disabled (muted outline) on every cell, the marker's own included, so a map click opens the Inspector and sets nothing. `scatteredLine` (`inspect.ts`) adds `Rally marker · scattered by Choronzon` to every cell's Inspector during her attempt, and to her heart's in the bivouac. Her Grimoire entry gains a line naming the rule.
+- Tests: `src/engine/scattered.test.ts` (refused `setRally`; three hours on Choronzon with a carried marker equal to the same without it, a comb deployed; the marker kept past her fall and acting on Satariel), `src/ui/rally.test.tsx` (the App through the host on Choronzon; her heart's line in the bivouac), the Grimoire entry in `src/ui/swarm.test.tsx`. `src/engine/choronzon.test-helper.ts` reaches her attempt through play, the marker set on Gha'agsheblah and carried across the swarm.
+
+**Improvised**
+
+- **The orders' readout reads `Rally · scattered by Choronzon`**, not `Rally · none`: the orders still hold a marker, and "none" would say it was cleared. The orders panel has no rally control of its own (the marker is set from the Inspector), so the "control shown unavailable" is the Inspector's `Rally here`.
+- **Clearing is refused too.** The spec says the marker can't be set and the orders keep it as written; letting `Clear rally` through would change the orders during her attempt, so `mayRally` refuses any value.
+- **The Inspector line is on every cell during her attempt**, focus and breathers included, since every cell's `Rally here` is unavailable; in the bivouac, where no rally action is offered, only her heart names the rule.
+- **The Grimoire's `Rally marker` flag still reads the orders' marker**: a marker carried into Choronzon was set before, so its entry already shows.
+
+**Pace runner**: pace-moving, not the re-derivation owner. The plain player never sets a rally marker, so `rallyInEffect` is always its orders' `null`; no time should move. The CI pace run's result is under **CI** below; pins that fail wait for #291.
+
+**CI**: check and fast green (run 47903964570). Pace by hand (run 47904465813): every fall from Lilith through Gha'agsheblah equals its pin (Gha'agsheblah at 55:31:16). Six pins fail, all because the run now reaches Choronzon (#285): `choronzon-falls` at 274 915 s credited (76:21:55, her own 20:50:39) against `FALLS_AT`'s band of 94:46 to 128:14, an eighth Queen-power bivouac, Satariel not reached within 80h, and the blessings read at eight falls, not eleven. None of them is this ticket's: the plain player never sets a marker. They wait for #291.

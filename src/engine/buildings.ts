@@ -9,7 +9,7 @@ import { HEART, neighbours, type Cell } from './map';
 import { fortCovers, hiveFrontOf, pushedOn, spurStrike, strikeOrder, type Aim } from './front';
 import { bees } from './hive';
 import { shellOf, type Shell } from './shells';
-import { byRally } from './rally';
+import { byRally, rallyInEffect } from './rally';
 import { allowanceTotal, holdingFactor } from './strength';
 import { optionsHeld } from './options';
 import { TUNING } from './tuning';
@@ -101,7 +101,7 @@ export function siteOn(shell: Shell, cells: Cells, buildings: Buildings, kind: B
 
 /** Where the hive would deploy `kind` now (spec 04, Buildings), or null with no site for it. */
 export const deploySite = (state: GameState, kind: BuildingKind): string | null =>
-  siteOn(shellOf(state), state.map.cells, state.buildings, kind, { push: state.orders.push, rally: state.orders.rally, soldiers: bees(state).soldiers, holding: holdingFactor(state) });
+  siteOn(shellOf(state), state.map.cells, state.buildings, kind, { push: state.orders.push, rally: rallyInEffect(state), soldiers: bees(state).soldiers, holding: holdingFactor(state) });
 
 /**
  * The plan's next kind, when the hive can pay its honey on `shell` and its points are

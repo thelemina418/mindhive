@@ -32,7 +32,7 @@ export { axialOf, neighbours, depthOf, distance, fullShellHold, HEART, heartOf, 
 export { isShellId, ladderTo, SHELLS, shellAt, shellById, shellOf, TOP_PLACE, type Shell, type ShellId } from './shells';
 export { toSeed } from './rng';
 export { isShare, ordersReadout, SHARE_STEP } from './orders';
-export { byRally, nearestRally } from './rally';
+export { byRally, nearestRally, rallyInEffect, scattered } from './rally';
 export { allowance, deploySite, kindsHeld, planReadout, points, price, showsBuildPlan, type PlanItem } from './buildings';
 export { bees, cellHoneyRate, hatchingNow, honeyRate, nursesHatching, judged, posts, recoveryOn, shellRecoveryOn, strikes, type Bees, type Post } from './hive';
 export { fallen, fallsIn, fortRecovery, front, frontWord, hiveFront, hiveRecovery, judge, notches, press, pushedOn, standsFast, type FrontWord, type Judgement } from './front';
