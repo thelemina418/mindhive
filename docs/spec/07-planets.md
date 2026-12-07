@@ -20,11 +20,63 @@ Real hours buy options. Each planet's level, earned by credited focus on its hab
 - **An imported player is shown what they carry once**, in one quiet plate listing their planets' levels and the options they grant, and never again.
 - **Habits keep their meaning** (ADR 0011): one practice per planet, re-attuned only in the bivouac.
 
-## Open, settled when made exact
+## Settled
 
-- Which levels grant options, and what each planet's options are.
-- Blessing sizes and curves.
-- **Whether blessings are a tending decision.** The author left open whether choosing which blessings act could become the fourth part of tending, beside orders, strength and buildings (`docs/design/vision.md`). Decide it here, against bible principle 8: it has to justify itself as a system.
+Made exact by #271; from #272 on, where the two differ, this file wins. *(Author's decision)* marks what the author decided; the rest was proposed in #271 and adopted with it. The levels and numbers below are starting values: the chunk's one re-derivation may move them in `TUNING` (ADR 0005), and records what it moved in `docs/build-log.md`.
+
+- **Blessings are not a tending decision.** *(Author's decision.)* Every blessing is always on, acting at its planet's level. Tending stays orders, strength and buildings. Reason (bible principle 8): a chooser is a system the player must hold in mind whose best answer is always "all of them", so removing it would change no choice. If a blessing turns out to need a decision, the fix is a better option, not a chooser.
+- **The plain player keeps seven habits**, one a planet (☉ included, ADR 0013), made before its first session and worked in turn. *(Author's decision.)* ☉ levels from all of it; every other planet gets about a seventh. This amends ADR 0013's rotation "☉, ☽, then any other habit" for the rewrite's runner (ADR 0005).
+- **Allowance is one budget**: its base, plus points bought with honey, plus points granted by planets. The swarm clears only the points bought. Allowance categories are retired: they would add a system the removal test can't justify (bible principle 8).
+- **Planet level thresholds are unchanged**: `planetLevels` and `sunLevels` as built, so an imported player keeps their levels.
+- **Options and blessings are derived** from `planetTime` through `planetLevel`, never stored, so no swarm, re-attunement, archive or save can take one away or hold one the hours don't support.
+- **A granted kind or caste is usable from the next tending**, in the build plan or the caste mix. Allowance points count from the next played second.
+
+### The options
+
+One table in `TUNING`, rows of `{ planet, level, grant }`, where a grant is a caste, a building kind or allowance points:
+
+| Planet | Level | Grant | Plain player reaches it at about |
+| --- | --- | --- | --- |
+| ♂ | 1 | building kind: the **spur** | 3.5h |
+| ☉ | 3 | allowance +1 | 5.5h |
+| ♀ | 2 | building kind: the **nectary** | 10.5h |
+| ♃ | 3 | caste: the **nurse** | 21h |
+| ☉ | 6 | allowance +1 | 24h |
+| ☿ | 4 | allowance +1 | 35h |
+| ☽ | 4 | allowance +1 | 35h |
+| ☉ | 8 | allowance +1 | 45.5h |
+| ♄ | 5 | allowance +1 | 56h |
+
+The gaps are at most about 11h through Gha'agsheblah. Nothing is granted during Lilith's attempt (she falls at 2:44), so her attempt and her pins are unchanged. Each new kind and the caste has its own `TUNING` entry, as comb and fort do. Their names are settled in `GLOSSARY.md` (#272; #271's working names were breach, gilding and nurse).
+
+### The kinds and the caste
+
+- **The spur** (♂, soldiers). It stands on a free held front cell: the one beside the shell cell the soldiers strike first (by the push and the rally marker, as `strikesBy` ranks them). Soldiers' strike on the shell cells beside it is × `spur.strike` (starting ×1.5). It costs 2 allowance points, and its honey price is × the shell's prices, as every kind's is. It wants the front where the push points, where a fort wants the front the shell presses hardest and a comb rich ground behind it. It changes no hold, so the judge ("strike only ground the hive could hold") is unchanged.
+- **The nectary** (♀, deposits and yield). It stands on a free held cell that is not a deposit: the one beside the most held deposits, ties by the richest. Each held deposit beside it makes honey × `nectary.honey` (starting ×1.5), multiplied with a comb's on it. A cell's yield is never changed. It costs 1 point. It wants the ground between deposits, where a comb never goes.
+- **The nurse** (♃, the Queen and growth). A caste posted at the Heart. Each nurse adds `nurse.hatch` bees/s to the hatching before the brood's strength, Quickening and Ascesis multiply it. Nurses neither harvest, strike nor guard. The caste mix gains a nurse share, 0 to 100 in steps of 5, starting at 0, with soldiers + nurses ≤ 100 and workers the rest. The hatching moves toward both shares without ever losing a bee, generalising the soldiers' rule. Nurses are drawn as dots at the Heart.
+- **The plain player's rule for each**, applied through `apply` in the next tending after it is granted: the spur makes its plan `comb · spur · fort · comb`; the nectary is added after the plan's first comb; the nurse share is set to 10%; allowance needs nothing.
+
+### The blessings
+
+Each planet's factor is `1 + blessings[planet] × level`: linear, so a long-practised or imported planet stays bounded. Starting steps: 0.03 for ☉, 0.05 for every other planet, for the re-derivation to move. Each acts on one rate, and every readout showing that rate reads the same helper, so readouts equal play:
+
+| Planet | Blessing | Acts on |
+| --- | --- | --- |
+| ☉ | harvest | honey each worker makes × |
+| ☽ | breathers | the breather's rate (`TUNING.breather`) × |
+| ☿ | expansion | the shell's recovery ÷ |
+| ♀ | deposits | honey from deposits (yield ×4 and ×8) × |
+| ♂ | strike | each soldier's strike ×, with stingers |
+| ♃ | hatching | the hatching ×, with brood and Quickening |
+| ♄ | holding | the hive's recovery ×, with wax and forts |
+
+A level crossed mid-session changes play from the next played second. Tending, the bivouac and an open tab change no level and no blessing.
+
+### Disclosure and the Goal
+
+- **The planet row is disclosed when the first option is granted** on any planet, not at the first level: ☉ reaches level 1 at 0:30, inside Lilith's first session. Each planet shows its symbol and level, the next session's habit planet marked; a click opens it in the Inspector.
+- **An imported player, or a save that already holds an option when chunk 07 arrives, is shown one quiet plate**, once, listing its planets' levels and the options they grant. A new game never sees it.
+- **The Goal is unchanged.** An option is announced by the return report and found in the build plan and the orders, never by the Goal, which keeps naming the shell.
 
 ## Pace targets
 

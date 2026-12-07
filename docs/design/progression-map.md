@@ -54,20 +54,22 @@ Credited hours from the start, for the pace runner's plain player. A shell's tim
 
 | | |
 |---|---|
-| Clears | Honey, honey strength, buildings standing, ground held, the build plan's progress |
-| Keeps | Planet levels, habits and focus history, royal jelly, Queen powers, achievements, shells defeated, vows fulfilled, the orders and the build plan as written |
+| Clears | Honey, honey strength, the allowance points bought, buildings standing, ground held, the build plan's progress |
+| Keeps | Planet levels and the options and allowance points they grant, habits and focus history, royal jelly, Queen powers, achievements, shells defeated, vows fulfilled, the orders and the build plan as written |
 | Opens | The bivouac: choose the next shell, take or set aside vows, spend jelly |
 
-## Planets (draft domains)
+## Planets
 
-| Planet | Domain |
-|---|---|
-| ☉ Sun | Harvest |
-| ☽ Moon | Breathers |
-| ☿ Mercury | Expansion speed |
-| ♀ Venus | Deposits and yield |
-| ♂ Mars | Soldiers |
-| ♃ Jupiter | The Queen and growth |
-| ♄ Saturn | Holding ground, and forts |
+Each planet's level grants options at set levels and a blessing that grows with it, always on (spec 07, Settled). The levels and steps are `TUNING`'s starting values.
 
-Planet level thresholds stay those of the game as built, so a planet's level on the day the rewrite opens is the level it had before. Chunk 07 decides what each level grants.
+| Planet | Domain | Options | Blessing (`1 + step × level`) |
+|---|---|---|---|
+| ☉ Sun | Harvest | allowance +1 at levels 3, 6 and 8 | honey each worker makes ×, step 0.03 |
+| ☽ Moon | Breathers | allowance +1 at level 4 | the breather's rate ×, step 0.05 |
+| ☿ Mercury | Expansion speed | allowance +1 at level 4 | the shell's recovery ÷, step 0.05 |
+| ♀ Venus | Deposits and yield | the nectary (a building kind) at level 2 | honey from deposits ×, step 0.05 |
+| ♂ Mars | Soldiers | the spur (a building kind) at level 1 | each soldier's strike ×, step 0.05 |
+| ♃ Jupiter | The Queen and growth | the nurse (a caste) at level 3 | the hatching ×, step 0.05 |
+| ♄ Saturn | Holding ground, and forts | allowance +1 at level 5 | the hive's recovery ×, step 0.05 |
+
+Planet level thresholds stay those of the game as built, so a planet's level on the day the rewrite opens is the level it had before. Options and blessings are derived from planet time, never stored, and never lost.
