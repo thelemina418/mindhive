@@ -36,11 +36,13 @@ export interface Place {
   readonly row: number;
 }
 
-/** A shell's grid, by its size alone: every place, row by row, left to right, the keys on it, and the shell's heart. */
+/** A shell's grid, by its size alone: every place, row by row, left to right, the keys on it, the shell's heart, and each place's neighbours on it. */
 interface Grid {
   readonly places: readonly Place[];
   readonly onMap: ReadonlySet<string>;
   readonly heart: string;
+  /** Read on every step of `play`, so worked out once (`besideOn`). */
+  readonly beside: ReadonlyMap<string, readonly string[]>;
 }
 
 /** The axial key of the Heart, the origin of every shell's grid. */
@@ -71,7 +73,8 @@ function gridOf(shell: Shell): Grid {
   const { columns, rows } = shell;
   const middle = Math.floor(rows / 2);
   const places = Array.from({ length: rows }, (_, row) => Array.from({ length: columns }, (_, col) => place(col, row, middle))).flat();
-  const grid = { places, onMap: new Set(places.map((p) => p.key)), heart: place(columns - 1, middle, middle).key };
+  const onMap = new Set(places.map((p) => p.key));
+  const grid = { places, onMap, heart: place(columns - 1, middle, middle).key, beside: new Map(places.map((p) => [p.key, besideOn(onMap, p.key)])) };
   GRIDS.set(shell, grid);
   return grid;
 }
@@ -91,11 +94,16 @@ const STEPS = [
   [0, 1],
 ] as const;
 
-/** The cells beside `key` that are on `shell`'s ground. */
-export function neighbours(shell: Shell, key: string): readonly string[] {
-  const { onMap } = gridOf(shell);
+/** The cells beside `key` whose keys are in `onMap`. */
+function besideOn(onMap: ReadonlySet<string>, key: string): readonly string[] {
   const { q, r } = axialOf(key);
   return STEPS.map(([dq, dr]) => keyOf(q + dq, r + dr)).filter((k) => onMap.has(k));
+}
+
+/** The cells beside `key` that are on `shell`'s ground. */
+export function neighbours(shell: Shell, key: string): readonly string[] {
+  const grid = gridOf(shell);
+  return grid.beside.get(key) ?? besideOn(grid.onMap, key);
 }
 
 /** The distance in cells between two keys. */
