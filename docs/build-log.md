@@ -5270,4 +5270,4 @@ Pace: nothing moved; this ticket changes no code.
 
 **Pace runner**: pace-moving, not the re-derivation owner. No `TUNING` value a named shell reads changed and the run still ends at Thaumiel's fall, which the 80h cap doesn't reach (`LADDER_HOURS` unchanged; raising it is #290's), so no time should move. The CI pace run's result is under **CI** below; pins that fail wait for #291.
 
-**CI**: pending
+**CI**: check and fast green (run 47912670648). Pace by hand (run 47913108032): nothing moved. Every fall from Lilith through Gha'agsheblah equals its pin (199 876 s), and Choronzon falls at 274 915 s as in #286's run. The same six pins fail as in #286, all from reaching Choronzon (#285): her fall outside `FALLS_AT`'s band, the extra Queen-power bivouacs, the farming rungs, the misses and the blessings read at eight falls. They wait for #291.
