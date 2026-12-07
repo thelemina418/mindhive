@@ -5230,3 +5230,5 @@ Pace: nothing moved; this ticket changes no code.
 - **The Grimoire's `Rally marker` flag still reads the orders' marker**: a marker carried into Choronzon was set before, so its entry already shows.
 
 **Pace runner**: pace-moving, not the re-derivation owner. The plain player never sets a rally marker, so `rallyInEffect` is always its orders' `null`; no time should move. The CI pace run's result is under **CI** below; pins that fail wait for #291.
+
+**CI**: check and fast green (run 47903964570). Pace by hand (run 47904465813): every fall from Lilith through Gha'agsheblah equals its pin (Gha'agsheblah at 55:31:16). Six pins fail, all because the run now reaches Choronzon (#285): `choronzon-falls` at 274 915 s credited (76:21:55, her own 20:50:39) against `FALLS_AT`'s band of 94:46 to 128:14, an eighth Queen-power bivouac, Satariel not reached within 80h, and the blessings read at eight falls, not eleven. None of them is this ticket's: the plain player never sets a marker. They wait for #291.
