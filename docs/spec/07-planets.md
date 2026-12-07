@@ -37,28 +37,28 @@ One table in `TUNING`, rows of `{ planet, level, grant }`, where a grant is a ca
 
 | Planet | Level | Grant | Plain player reaches it at about |
 | --- | --- | --- | --- |
-| ♂ | 1 | building kind: the **spur** | 3.5h |
+| ♂ | 1 | building kind: the **spur** | 3h |
 | ☉ | 3 | allowance +1 | 5.5h |
-| ♀ | 2 | building kind: the **nectary** | 10.5h |
-| ♃ | 3 | caste: the **nurse** | 21h |
+| ♀ | 2 | building kind: the **nectary** | 10h |
+| ♃ | 3 | caste: the **nurse** | 19.5h |
 | ☉ | 6 | allowance +1 | 24h |
-| ☿ | 4 | allowance +1 | 35h |
+| ☿ | 4 | allowance +1 | 34h |
 | ☽ | 4 | allowance +1 | 35h |
 | ☉ | 8 | allowance +1 | 45.5h |
-| ♄ | 5 | allowance +1 | 56h |
+| ♄ | 5 | allowance +1 | 54h |
 
-The gaps are at most about 11h through Gha'agsheblah. Nothing is granted during Lilith's attempt (she falls at 2:44), so her attempt and her pins are unchanged. Each new kind and the caste has its own `TUNING` entry, as comb and fort do. Their names are settled in `GLOSSARY.md` (#272; #271's working names were breach, gilding and nurse).
+The re-derivation (#280) kept these levels: on its grid the longest gap through Gha'agsheblah's fall is 10.5h (☽ 4 to ☉ 8), and every row is granted before she falls. ♂'s level 1 (3:00) comes after Lilith falls on seeds 0, 1, 4 and 42, and in her attempt's last session on seeds 5 and 7 (she falls at 3:20 there, as on #269's tables), so her pins are unchanged by it. Each new kind and the caste has its own `TUNING` entry, as comb and fort do. Their names are settled in `GLOSSARY.md` (#272; #271's working names were breach, gilding and nurse).
 
 ### The kinds and the caste
 
-- **The spur** (♂, soldiers). It stands on a free held front cell: the one beside the shell cell the soldiers strike first (by the push and the rally marker, as `strikesBy` ranks them). Soldiers' strike on the shell cells beside it is × `spur.strike` (starting ×1.5). It costs 2 allowance points, and its honey price is × the shell's prices, as every kind's is. It wants the front where the push points, where a fort wants the front the shell presses hardest and a comb rich ground behind it. It changes no hold, so the judge ("strike only ground the hive could hold") is unchanged.
-- **The nectary** (♀, deposits and yield). It stands on a free held cell that is not a deposit: the one beside the most held deposits, ties by the richest. Each held deposit beside it makes honey × `nectary.honey` (starting ×1.5), multiplied with a comb's on it. A cell's yield is never changed. It costs 1 point. It wants the ground between deposits, where a comb never goes.
-- **The nurse** (♃, the Queen and growth). A caste posted at the Heart. Each nurse adds `nurse.hatch` bees/s to the hatching before the brood's strength, Quickening and Ascesis multiply it. Nurses neither harvest, strike nor guard. The caste mix gains a nurse share, 0 to 100 in steps of 5, starting at 0, with soldiers + nurses ≤ 100 and workers the rest. The hatching moves toward both shares without ever losing a bee, generalising the soldiers' rule. Nurses are drawn as dots at the Heart.
+- **The spur** (♂, soldiers). It stands on a free held front cell: the one beside the shell cell the soldiers strike first (by the push and the rally marker, as `strikesBy` ranks them). Soldiers' strike on the shell cells beside it is × `spur.strike` (×1.5). It costs 2 allowance points and 400 honey (the fort's), × the shell's prices as every kind's is. It wants the front where the push points, where a fort wants the front the shell presses hardest and a comb rich ground behind it. It changes no hold, so the judge ("strike only ground the hive could hold") is unchanged.
+- **The nectary** (♀, deposits and yield). It stands on a free held cell that is not a deposit: the one beside the most held deposits, ties by the richest. Each held deposit beside it makes honey × `nectary.honey` (×1.5), multiplied with a comb's on it. A cell's yield is never changed. It costs 1 point and 150 honey (the comb's). It wants the ground between deposits, where a comb never goes.
+- **The nurse** (♃, the Queen and growth). A caste posted at the Heart. Each nurse adds `nurse.hatch` (0.00001) bees/s to the hatching before the brood's strength, Quickening and Ascesis multiply it. Nurses neither harvest, strike nor guard. The caste mix gains a nurse share, 0 to 100 in steps of 5, starting at 0, with soldiers + nurses ≤ 100 and workers the rest. The hatching moves toward both shares without ever losing a bee, generalising the soldiers' rule. Nurses are drawn as dots at the Heart.
 - **The plain player's rule for each**, applied through `apply` in the next tending after it is granted: the spur makes its plan `comb · spur · fort · comb`; the nectary is added after the plan's first comb; the nurse share is set to 10%; allowance needs nothing.
 
 ### The blessings
 
-Each planet's factor is `1 + blessings[planet] × level`: linear, so a long-practised or imported planet stays bounded. Starting steps: 0.03 for ☉, 0.05 for every other planet, for the re-derivation to move. Each acts on one rate, and every readout showing that rate reads the same helper, so readouts equal play:
+Each planet's factor is `1 + blessings[planet] × level`: linear, so a long-practised or imported planet stays bounded. Steps (`TUNING.blessings`, re-derived by #280 from #271's starting 0.03 and 0.05): 0.01 for ☉, 0.02 for every other planet. By Gha'agsheblah's fall the plain player's blessings are about ×1.08 to ×1.10. Each acts on one rate, and every readout showing that rate reads the same helper, so readouts equal play:
 
 | Planet | Blessing | Acts on |
 | --- | --- | --- |
