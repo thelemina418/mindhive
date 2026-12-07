@@ -15,6 +15,8 @@ import { setRally } from './rally';
 import { editPlan } from './plan-edits';
 import { moveBuilding, takeDown } from './building-moves';
 import { buyLevel, buyPoint } from './buying';
+import { swarm } from './swarm';
+import { chooseShell, leaveBivouac } from './bivouac';
 import type { Action } from './action';
 import type { GameState, Mode } from './state';
 
@@ -40,12 +42,14 @@ export { isFocusLength, isNewHabit, planDraft, settlePlan, type NewHabit, type P
 export { breatherLength } from './breather';
 export { heldGround, returnReport, reportStart, toHeart, type ReportLine, type ReportLineKind } from './report';
 export { goal } from './goal';
-export { bounty, bountyNow, defeatsOf, paid, showsJelly } from './ladder';
+export { bounty, bountyNow, defeatsOf, opens, paid, showsJelly } from './ladder';
+export { nextUp, showsSwarm, swarmAsks } from './swarm';
+export { inBivouac, ladderReadout, type ShellReadout } from './bivouac';
 export { levelPrice, strengthFactor, strikePerSoldier } from './strength';
 export { mayBuyLevel, showsStrength, strengthReadout, type LevelReadout, type Per, type StrengthReadout } from './buying';
 export { wholeMinutes } from './minutes';
 export { seeOpening, showsOpening } from './opening';
-export { CONCEPTS, FLAGGED, grimoireEntries, hasUnseen, NO_GRIMOIRE, type Concept, type Flagged, type Grimoire, type GrimoireEntry } from './grimoire';
+export { byLaterShell, CONCEPTS, FLAGGED, grimoireEntries, hasUnseen, NO_GRIMOIRE, type Concept, type Flagged, type Grimoire, type GrimoireEntry, type LaterShell } from './grimoire';
 
 /**
  * Applies one action. An action that changes nothing returns the very same
@@ -115,6 +119,12 @@ export function apply(state: GameState, action: Action): GameState {
       return buyLevel(state, action.kind);
     case 'buyPoint':
       return buyPoint(state);
+    case 'swarm':
+      return swarm(state);
+    case 'chooseShell':
+      return chooseShell(state, action.shell);
+    case 'leaveBivouac':
+      return leaveBivouac(state);
   }
 }
 
@@ -123,13 +133,14 @@ export function apply(state: GameState, action: Action): GameState {
  * frozen. Visible focus is trusted: credited (to the habit's planet too) and
  * played at once. Hidden focus past the plan is held for the honesty report,
  * neither credited nor played. A breather plays the hive faster and credits
- * no time. Zero, negative or non-finite `seconds` change nothing, so credited
+ * no time, and the bivouac nothing at all. Zero, negative or non-finite `seconds` change nothing, so credited
  * time can never fall. The Grimoire's flags are recorded as in `advanceTo`.
  */
 export const advance = (state: GameState, seconds: number, mode: Mode): GameState => noteConcepts(pass(state, seconds, mode));
 
 function pass(state: GameState, seconds: number, mode: Mode): GameState {
-  if (mode === 'tending' || !(seconds > 0) || !Number.isFinite(seconds)) return state;
+  // The bivouac is outside every attempt: time there plays nothing and credits nothing.
+  if (state.bivouac !== null || mode === 'tending' || !(seconds > 0) || !Number.isFinite(seconds)) return state;
   // Hidden time before a planned session's plan is trusted and after it held, so a step across the plan is split there.
   const toPlan = state.session.minutes === null ? 0 : state.session.minutes * 60 - elapsedSeconds(state);
   if (mode === 'focus' && state.session.mode === 'focus' && !state.visible && toPlan > 0 && seconds > toPlan) {

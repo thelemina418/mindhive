@@ -14,6 +14,8 @@
  * (`flock.ts`), in the hive's hue. Dots and cells carry data attributes
  * (`data-dot`, `data-post`, `data-at`, `data-cell`, `data-notches`, and
  * `data-struck` on a cell the hive strikes now) for `npm run measure -- --record`.
+ * In the bivouac the map is drawn faint (`faint`): the chosen shell's ground as
+ * the attempt will find it, with no bees and no front.
  */
 import type { Signal } from '@preact/signals';
 import { useRef } from 'preact/hooks';
@@ -111,23 +113,27 @@ export interface ShellMapProps {
   wall: () => number;
   /** A cell clicked: selects it for the Inspector when not given. */
   onCell?: (key: string) => void;
+  /** The bivouac's map (spec 06): the chosen shell's ground drawn faint, with no bees and no front. */
+  faint?: boolean;
 }
 
 /** A dot's radius in map units. */
 const DOT = R * 0.12;
 
-export function ShellMap({ state, selected, wall, onCell = (key) => (selected.value = key) }: ShellMapProps) {
+export function ShellMap({ state, selected, wall, onCell = (key) => (selected.value = key), faint = false }: ShellMapProps) {
   const flockRef = useRef<Flock | null>(null);
-  const flock = (flockRef.current = settle(flockRef.current, state, wall() / 1000));
+  // No hive has landed in the bivouac: no flock is settled, and none is kept for the attempt.
+  const flock = (flockRef.current = faint ? null : settle(flockRef.current, state, wall() / 1000));
   const engravingRef = useRef<Engraving | null>(null);
   const engraving = (engravingRef.current = engrave(engravingRef.current, state.buildings, wall()));
   const shell = shellOf(state);
   const heart = heartOf(shell);
-  const onFront = new Set(front(state));
-  const hiveOnFront = hiveFront(state);
-  const struck = strikes(state);
+  const onFront = new Set(faint ? [] : front(state));
+  const hiveOnFront = faint ? [] : hiveFront(state);
+  const struck = faint ? {} : strikes(state);
   /** A front cell's hold mark, or null off the front. */
   const hold = (key: string): { share: number; count: number } | null => {
+    if (faint) return null;
     const cell = state.map.cells[key]!;
     if (onFront.has(key)) {
       const strike = struck[key];
@@ -138,7 +144,7 @@ export function ShellMap({ state, selected, wall, onCell = (key) => (selected.va
   };
   return (
     <>
-    <svg class="map" viewBox={viewOf(shell)} role="group" aria-label="The map" data-shell={shell.id} data-bees-per-dot={flock.perDot}>
+    <svg class={faint ? 'map faint' : 'map'} viewBox={viewOf(shell)} role="group" aria-label="The map" data-shell={shell.id} data-bees-per-dot={flock?.perDot}>
       {mapCells(shell).map((p) => {
         const cell = state.map.cells[p.key];
         if (!cell) return null;
@@ -175,14 +181,16 @@ export function ShellMap({ state, selected, wall, onCell = (key) => (selected.va
           </g>
         );
       })}
-      <g class="bees" aria-hidden="true">
-        {flock.dots.map((d) => {
-          const { x, y } = dotPoint(d, flock.at);
-          return <circle key={d.id} class="bee" data-dot={d.id} data-post={d.post} data-at={d.cell} cx={x.toFixed(2)} cy={y.toFixed(2)} r={DOT} />;
-        })}
-      </g>
+      {flock && (
+        <g class="bees" aria-hidden="true">
+          {flock.dots.map((d) => {
+            const { x, y } = dotPoint(d, flock.at);
+            return <circle key={d.id} class="bee" data-dot={d.id} data-post={d.post} data-at={d.cell} cx={x.toFixed(2)} cy={y.toFixed(2)} r={DOT} />;
+          })}
+        </g>
+      )}
     </svg>
-    {flock.perDot > 1 && <p class="dot-scale">One dot · {flock.perDot} bees</p>}
+    {flock && flock.perDot > 1 && <p class="dot-scale">One dot · {flock.perDot} bees</p>}
     </>
   );
 }

@@ -75,7 +75,7 @@ const LILITH = shellById('lilith');
 
 /**
  * A version 8 state with spec 06's ladder: attempting Lilith, bound to no
- * vows, and no royal jelly, unless her heart is held. Then her defeat is
+ * vows, out of the bivouac, and no royal jelly, unless her heart is held. Then her defeat is
  * recorded, with no vows, at the credited time saved, and her first bounty
  * paid (spec 06, Save). The bounty is the engine's, so a save migrated pays
  * what her first defeat pays in play. A return report's start keeps the
@@ -96,6 +96,7 @@ function withLadder(state: unknown): unknown {
     ladder: { shell: 'lilith', defeats: fell ? [{ shell: 'lilith', vows: [], credited: state.credited }] : [] },
     jelly: encode(D(jelly)),
     vows: [],
+    bivouac: null,
     session: isPlain(state.session) ? { ...state.session, from: start(state.session.from) } : state.session,
     report: isPlain(state.report) ? { ...state.report, from: start(state.report.from) } : state.report,
   };

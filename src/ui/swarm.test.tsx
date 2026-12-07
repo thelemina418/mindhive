@@ -1,0 +1,189 @@
+// @vitest-environment happy-dom
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { render } from 'preact';
+import { signal, type ReadonlySignal } from '@preact/signals';
+import { App, type View } from './App';
+import { browser } from './tab.test-helper';
+import { acted } from '../engine/cadence.test-helper';
+import { lastCell } from '../engine/ground.test-helper';
+import { advanceTo, initialState, type Action, type GameState } from '../engine/engine';
+
+const MIN = 60_000;
+
+/** The App drawn for a live state and dispatch into a fresh container, its view and selection its own. */
+function draw(state: ReadonlySignal<GameState>, dispatch: (a: Action) => void, now: () => number) {
+  const root = document.createElement('div');
+  document.body.append(root);
+  const view = signal<View>('hive');
+  const selected = signal<string | null>(null);
+  const redraw = () =>
+    render(
+      <App state={state} dispatch={dispatch} now={now} view={view} selected={selected} saves={{ exportText: () => '', importText: () => true, clearSave: () => {} }} />,
+      root,
+    );
+  redraw();
+  return { root, redraw, view };
+}
+
+/** A game in a fake browser, the Opening seen and a Writing habit (h1), drawn; `reload` opens the same save in a new tab. */
+function inBrowser(state: GameState) {
+  const b = browser(acted(advanceTo(state, 0), { type: 'seeOpening', at: 0 }, { type: 'createHabit', name: 'Writing', planet: 'Moon', at: 0 }));
+  const open = () => {
+    const tab = b.open();
+    const drawn = draw(tab.state, tab.dispatch, b.now);
+    return {
+      ...drawn,
+      tab,
+      /** Moves the clock on `ms` and redraws. */
+      pass(ms: number) {
+        b.pass(ms);
+        tab.frame(b.now());
+        drawn.redraw();
+      },
+      /** Begins a 25-minute focus session on h1, as Begin focus does from that plan, and redraws. */
+      begin() {
+        tab.dispatch({ type: 'beginFocus', habit: 'h1', minutes: 25, at: b.now() });
+        drawn.redraw();
+      },
+      /** Clicks the button named `name` (its text or label), and redraws. */
+      async click(name: string) {
+        const button = buttonNamed(drawn.root, name);
+        if (!button) throw new Error(`no button ${name}`);
+        button.click();
+        await Promise.resolve();
+        drawn.redraw();
+      },
+    };
+  };
+  return { b, open };
+}
+
+const text = (el: Element | null | undefined) => el?.textContent?.replace(/\s+/g, ' ').trim();
+const buttonNamed = (root: Element, name: string) =>
+  [...root.querySelectorAll('button')].find((b) => text(b) === name || b.getAttribute('aria-label') === name) as HTMLButtonElement | undefined;
+const panelRows = (root: Element) => [...root.querySelectorAll('.bivouac-row .readout')].map((r) => text(r));
+
+/** Lilith's fall played through the screen: a 10-minute session on h1 in which she falls in the first second, then `Tend`. */
+async function afterTheFall(app: ReturnType<ReturnType<typeof inBrowser>['open']>) {
+  app.begin();
+  app.pass(10 * MIN);
+  await app.click('End');
+  await app.click('Tend');
+}
+
+beforeEach(() => {
+  vi.useFakeTimers();
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+  document.body.innerHTML = '';
+});
+
+describe('the Swarm control (spec 06, UI)', () => {
+  it('is absent on a fresh game and after a session with no fall', async () => {
+    const app = inBrowser(initialState(5)).open();
+    expect(buttonNamed(app.root, 'Swarm')).toBeUndefined();
+    app.begin();
+    app.pass(10 * MIN);
+    await app.click('End');
+    await app.click('Tend');
+    expect(buttonNamed(app.root, 'Swarm')).toBeUndefined();
+  });
+
+  it('appears after the first fall, drawn disabled in focus', async () => {
+    const app = inBrowser(lastCell()).open();
+    await afterTheFall(app);
+    expect(buttonNamed(app.root, 'Swarm')?.disabled).toBe(false);
+    app.begin();
+    expect(buttonNamed(app.root, 'Swarm')?.disabled).toBe(true);
+  });
+
+  it('from a fallen shell leads straight to the bivouac: its mode, its action, the faint map and the shells, and no Begin focus', async () => {
+    const app = inBrowser(lastCell()).open();
+    await afterTheFall(app);
+    await app.click('Swarm');
+    const bar = app.root.querySelector('.session-bar')!;
+    expect(bar.getAttribute('data-mode')).toBe('bivouac');
+    expect(text(bar.querySelector('.mode'))).toBe('Bivouac');
+    expect([...bar.querySelectorAll('button')].map((b) => text(b))).toEqual(['Take flight']);
+    expect(buttonNamed(app.root, 'Begin focus')).toBeUndefined();
+    const map = app.root.querySelector('svg.map')!;
+    expect(map.classList.contains('faint')).toBe(true);
+    expect(map.getAttribute('data-shell')).toBe('gamaliel');
+    expect(map.querySelectorAll('circle.bee')).toHaveLength(0);
+    expect(map.querySelector('.shell-heart')).not.toBeNull();
+    expect(panelRows(app.root)).toEqual(['Lilith · defeated 1 · bounty 3', 'Gamaliel · not yet defeated · bounty 18']);
+    expect(text(app.root.querySelector('.goal'))).toBe("Take Gamaliel's heart");
+  });
+
+  it('reads the faint map’s cells in the Inspector, with nothing to do there', async () => {
+    const app = inBrowser(lastCell()).open();
+    await afterTheFall(app);
+    await app.click('Swarm');
+    (app.root.querySelector('[data-cell="15,0"]') as SVGElement).dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    await Promise.resolve();
+    app.redraw();
+    const inspector = app.root.querySelector('.inspector')!;
+    expect(text(inspector.querySelector('p'))).toBe('Gamaliel · depth 15');
+    expect(inspector.querySelectorAll('button')).toHaveLength(0);
+  });
+
+  it('chooses a shell from the panel, and leaving returns to tending on it', async () => {
+    const app = inBrowser(lastCell()).open();
+    await afterTheFall(app);
+    await app.click('Swarm');
+    await app.click('Choose Lilith');
+    expect(app.root.querySelector('svg.map')!.getAttribute('data-shell')).toBe('lilith');
+    expect(buttonNamed(app.root, 'Choose Lilith')?.getAttribute('aria-pressed')).toBe('true');
+    await app.click('Choose Gamaliel');
+    await app.click('Take flight');
+    expect(app.root.querySelector('.session-bar')!.getAttribute('data-mode')).toBe('tending');
+    const map = app.root.querySelector('svg.map')!;
+    expect(map.classList.contains('faint')).toBe(false);
+    expect(map.getAttribute('data-shell')).toBe('gamaliel');
+    expect(map.querySelectorAll('circle.bee').length).toBeGreaterThan(0);
+    expect(buttonNamed(app.root, 'Begin focus')).toBeDefined();
+    // The Goal's first line, as on every attempt; the heart comes once a comb stands on a deposit.
+    expect(text(app.root.querySelector('.goal'))).toBe('Deploy a comb on a deposit');
+  });
+
+  it('asks once, in one line, from a shell that still stands', async () => {
+    const app = inBrowser(lastCell()).open();
+    await afterTheFall(app);
+    await app.click('Swarm');
+    await app.click('Take flight');
+    await app.click('Swarm');
+    const ask = app.root.querySelector('.swarm-ask')!;
+    expect(text(ask.querySelector('.readout'))).toBe('Swarm · Gamaliel stands · no bounty');
+    expect([...ask.querySelectorAll('button')].map((b) => text(b))).toEqual(['Swarm', 'Stay']);
+    await app.click('Stay');
+    expect(app.root.querySelector('.swarm-ask')).toBeNull();
+    expect(app.tab.state.value.bivouac).toBeNull();
+    await app.click('Swarm');
+    await app.click('Swarm');
+    expect(app.tab.state.value.bivouac).toEqual({ shell: 'gamaliel', vows: [] });
+  });
+
+  it('returns to the bivouac on a reload', async () => {
+    const { b, open } = inBrowser(lastCell());
+    const first = open();
+    await afterTheFall(first);
+    await first.click('Swarm');
+    await first.click('Choose Lilith');
+    first.tab.page.pagehide();
+    b.pass(1_000);
+    const again = open();
+    expect(again.root.querySelector('.session-bar')!.getAttribute('data-mode')).toBe('bivouac');
+    expect(again.root.querySelector('svg.map')!.getAttribute('data-shell')).toBe('lilith');
+  });
+
+  it('brings Swarm, Bivouac, Ladder and Gamaliel into the Grimoire', async () => {
+    const app = inBrowser(lastCell()).open();
+    await afterTheFall(app);
+    await app.click('Swarm');
+    await app.click('Grimoire');
+    const titles = [...app.root.querySelectorAll('.grimoire-list button')].map((b) => text(b));
+    expect(titles).toEqual(expect.arrayContaining(['Swarm', 'Bivouac', 'Ladder', 'Gamaliel']));
+  });
+});

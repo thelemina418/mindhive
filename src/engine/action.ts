@@ -5,6 +5,7 @@
 import type { Planet } from './planets';
 import type { NewHabit } from './plan';
 import type { BuildingKind, Length, Push, StrengthKind } from './state';
+import type { ShellId } from './shells';
 import type { Concept } from './grimoire';
 
 export type Action =
@@ -50,4 +51,10 @@ export type Action =
   /** One level of a strength kind bought with honey: its price paid, the kind raised by one (spec 05). */
   | { readonly type: 'buyLevel'; readonly kind: StrengthKind; readonly at: number }
   /** One allowance point bought with honey: its price paid, the allowance raised by one (spec 05). */
-  | { readonly type: 'buyPoint'; readonly at: number };
+  | { readonly type: 'buyPoint'; readonly at: number }
+  /** The swarm (spec 06): the attempt left, fallen or standing, for the bivouac. */
+  | { readonly type: 'swarm'; readonly at: number }
+  /** In the bivouac: the next attempt's shell, any defeated or the next one up. */
+  | { readonly type: 'chooseShell'; readonly shell: ShellId; readonly at: number }
+  /** The bivouac left: the attempt on the chosen shell begins, in tending. */
+  | { readonly type: 'leaveBivouac'; readonly at: number };

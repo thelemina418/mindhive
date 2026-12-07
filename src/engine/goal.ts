@@ -12,6 +12,8 @@ const combOnDeposit = (s: GameState): boolean => Object.entries(s.buildings).som
 
 /** Each goal, its line and its test, in priority order: the first whose test holds is the Goal. The last always holds. */
 const GOALS: readonly (readonly [(state: GameState) => string, (state: GameState) => boolean])[] = [
+  // In the bivouac: the chosen shell, which `ladder.shell` names there.
+  [(s) => `Take ${shellOf(s).name}'s heart`, (s) => s.bivouac !== null],
   [() => 'Deploy a comb on a deposit', (s) => !combOnDeposit(s) && !fallen(s)],
   [(s) => `Take ${shellOf(s).name}'s heart`, (s) => !fallen(s)],
   // Once the shell has fallen: the swarm leads on to the next (spec 06, Goal lines).

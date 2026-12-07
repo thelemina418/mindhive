@@ -1,5 +1,6 @@
 /** Test helper: games whose ground is set by hand, for layouts and broods no play reaches. */
-import { heartOf, initialState, shellById, TUNING, type Cell, type GameState, type HiveLife, type ShellId } from './engine';
+import { heartOf, initialState, mapCells, shellById, TUNING, type Cell, type GameState, type HiveLife, type ShellId } from './engine';
+import { D } from './num';
 
 /** Lilith, the first shell, which a new game attempts. */
 export const LILITH = shellById('lilith');
@@ -27,3 +28,10 @@ export const held = (s: GameState): string[] =>
   Object.keys(s.map.cells)
     .filter((k) => s.map.cells[k]!.side === 'hive')
     .sort();
+
+/** `shell` (seed 5) with the hive holding every cell but its heart, struck down to a hold of 1: it falls in the first second played. */
+export function lastCell(shell: ShellId = 'lilith'): GameState {
+  const heart = heartOf(shellById(shell));
+  const cells: Record<string, Partial<Cell>> = Object.fromEntries(mapCells(shellById(shell)).map(({ key }) => [key, key === heart ? { hold: D(1) } : { side: 'hive', yield: 1 }]));
+  return crafted(cells, 400, shell);
+}

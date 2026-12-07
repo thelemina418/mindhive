@@ -161,6 +161,9 @@ const strengthFits = (strength: unknown): boolean =>
 /** Whether `defeat` is a shell of the ladder, the vows it fell under and the credited seconds by then. */
 const defeatFits = (defeat: unknown): boolean => isPlain(defeat) && isShellId(defeat.shell) && isStrings(defeat.vows) && typeof defeat.credited === 'number' && defeat.credited >= 0;
 
+/** Whether `bivouac` is null, or the choice in progress: the shell `shell` (the one the state attempts and the map is laid out as) and the vows taken. */
+const bivouacFits = (bivouac: unknown, shell: unknown): boolean => bivouac === null || (isPlain(bivouac) && bivouac.shell === shell && isShellId(bivouac.shell) && isStrings(bivouac.vows));
+
 /** Whether `ladder` names a shell of the ladder and lists its defeats. */
 const ladderFits = (ladder: unknown): boolean => isPlain(ladder) && isShellId(ladder.shell) && Array.isArray(ladder.defeats) && ladder.defeats.every(defeatFits);
 
@@ -171,6 +174,7 @@ export function isGameState(state: unknown): state is GameState {
     isPlain(state) &&
     ladderFits(state.ladder) &&
     fits(state, initialState(0, s.ladder.shell)) &&
+    bivouacFits(s.bivouac, s.ladder.shell) &&
     historyFits(s.history) &&
     habitsFit(s.habits) &&
     isCount(s.habitCount) &&

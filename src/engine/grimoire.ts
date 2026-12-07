@@ -9,16 +9,17 @@ import { frontWord } from './front';
 import { gt, ZERO } from './num';
 import { showsBuildPlan, total } from './buildings';
 import { showsStrength } from './buying';
-import { showsJelly, tributeSince } from './ladder';
+import { opens, showsJelly, tributeSince } from './ladder';
+import { SHELLS, type Shell } from './shells';
 import type { GameState } from './state';
 
 /** The concepts the Grimoire holds, in its order; the Opening is its first entry. */
-export const CONCEPTS = ['Opening', 'Heart', 'Bee', 'Caste', 'Order', 'Push', 'Rally marker', 'Front', 'Stall', 'Deposit', 'Honey', 'Building', 'Comb', 'Fort', 'Build plan', 'Deployment', 'Allowance', 'Strength', 'Brood', 'Stingers', 'Wax', 'Shell', 'Lilith', 'Royal jelly', 'Bounty', 'Tribute', 'Focus session', 'Breather', 'Habit'] as const;
+export const CONCEPTS = ['Opening', 'Heart', 'Bee', 'Caste', 'Order', 'Push', 'Rally marker', 'Front', 'Stall', 'Deposit', 'Honey', 'Building', 'Comb', 'Fort', 'Build plan', 'Deployment', 'Allowance', 'Strength', 'Brood', 'Stingers', 'Wax', 'Shell', 'Lilith', 'Gamaliel', 'Samael', "A'arab Zaraq", 'Thagirion', 'Golachab', "Gha'agsheblah", 'Ladder', 'Royal jelly', 'Bounty', 'Tribute', 'Swarm', 'Bivouac', 'Focus session', 'Breather', 'Habit'] as const;
 
 export type Concept = (typeof CONCEPTS)[number];
 
 /** The concepts a flag marks: those whose first appearance the state does not keep. */
-export const FLAGGED = ['Stall', 'Deposit', 'Rally marker', 'Tribute'] as const satisfies readonly Concept[];
+export const FLAGGED = ['Stall', 'Deposit', 'Rally marker', 'Tribute', 'Swarm'] as const satisfies readonly Concept[];
 
 export type Flagged = (typeof FLAGGED)[number];
 
@@ -47,6 +48,8 @@ const FLAGS: Readonly<Record<Flagged, (state: GameState) => boolean>> = {
   'Rally marker': (s) => s.orders.rally !== null,
   // Tribute is paid only while a session or breather plays, and the jelly it paid can be spent, so its first is flagged.
   Tribute: (s) => s.session.from !== null && gt(tributeSince(s, s.session.from), ZERO),
+  // The bivouac is left again, so the first swarm is flagged; `swarm` flags it too.
+  Swarm: (s) => s.bivouac !== null,
 };
 
 /** The concepts that appear with the build plan (`showsBuildPlan`). */
@@ -58,6 +61,13 @@ const withBuildPlan = (concept: Concept): concept is WithBuildPlan => (WITH_BUIL
 const WITH_STRENGTH = ['Strength', 'Brood', 'Stingers', 'Wax'] as const satisfies readonly Concept[];
 type WithStrength = (typeof WITH_STRENGTH)[number];
 const withStrength = (concept: Concept): concept is WithStrength => (WITH_STRENGTH as readonly Concept[]).includes(concept);
+
+/** The shells after Lilith, each with its own entry. */
+export type LaterShell = 'Gamaliel' | 'Samael' | "A'arab Zaraq" | 'Thagirion' | 'Golachab' | "Gha'agsheblah";
+
+/** `f` of each shell after Lilith, by the shell's name: its concept. */
+export const byLaterShell = <T>(f: (shell: Shell) => T): Readonly<Record<LaterShell, T>> =>
+  Object.fromEntries(SHELLS.slice(1).map((shell) => [shell.name, f(shell)])) as unknown as Record<LaterShell, T>;
 
 /** When each other concept appears, judged from the state. */
 const APPEARS: Readonly<Record<Exclude<Concept, WithBuildPlan | WithStrength>, (state: GameState) => boolean>> = {
@@ -71,6 +81,12 @@ const APPEARS: Readonly<Record<Exclude<Concept, WithBuildPlan | WithStrength>, (
   Front: () => true,
   Shell: () => true,
   Lilith: () => true,
+  // Each later shell's entry, as the shell opens.
+  ...byLaterShell((shell) => (s: GameState) => opens(s.ladder.defeats, shell.id)),
+  // From the first swarm.
+  Swarm: (s) => s.grimoire.flagged.includes('Swarm'),
+  Bivouac: (s) => s.grimoire.flagged.includes('Swarm'),
+  Ladder: (s) => s.grimoire.flagged.includes('Swarm'),
   // From the first defeat, as the ledger's royal jelly: derived from the defeats, with no flag.
   'Royal jelly': showsJelly,
   Bounty: (s) => s.ladder.defeats.length > 0,
