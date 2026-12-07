@@ -1,10 +1,11 @@
-/** `npm run measure`'s command line (#233): the recording mode, how many minutes of play, at what speed, from what seed. */
+/** `npm run measure`'s command line (#233): the recording mode, how many minutes of play, at what speed, from what seed, on what shell. */
+import { isShellId, type ShellId } from '../src/engine/shells';
 
 export type Args =
-  | { readonly ok: true; readonly mode: 'record'; readonly minutes: number; readonly speed: number; readonly seed: number }
+  | { readonly ok: true; readonly mode: 'record'; readonly minutes: number; readonly speed: number; readonly seed: number; readonly shell: ShellId }
   | { readonly ok: false; readonly error: string };
 
-export const USAGE = 'usage: npm run measure -- --record [--minutes 10] [--speed 30] [--seed 5]';
+export const USAGE = 'usage: npm run measure -- --record [--minutes 10] [--speed 30] [--seed 5] [--shell lilith]';
 
 /** A number above zero, or null. */
 const positive = (text: string): number | null => (/^\d+(\.\d+)?$/.test(text) && Number(text) > 0 ? Number(text) : null);
@@ -16,6 +17,7 @@ export function parseArgs(argv: readonly string[]): Args {
   const fail = (why: string): Args => ({ ok: false, error: `${why}\n${USAGE}` });
   let mode: 'record' | null = null;
   let [minutes, speed, seed] = [10, 30, 5];
+  let shell: ShellId = 'lilith';
   for (let i = 0; i < argv.length; i++) {
     const flag = argv[i]!;
     if (flag === '--record') {
@@ -34,8 +36,11 @@ export function parseArgs(argv: readonly string[]): Args {
       const n = seedOf(value);
       if (n === null) return fail(`bad seed "${value}": write a whole number from 0, e.g. 5`);
       seed = n;
+    } else if (flag === '--shell') {
+      if (!isShellId(value)) return fail(`bad shell "${value}": write a shell's id, e.g. ghagsheblah`);
+      shell = value;
     } else return fail(`unknown argument ${flag}`);
   }
   if (!mode) return fail('no mode given');
-  return { ok: true, mode, minutes, speed, seed };
+  return { ok: true, mode, minutes, speed, seed, shell };
 }

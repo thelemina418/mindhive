@@ -1,26 +1,27 @@
 /**
  * The front (spec 02, The simulation, steps 3–5): the shell's cells beside
  * the hive's, the soldiers' strike on the best of them, and how a struck
- * cell reads against its recovery. Pure.
+ * cell reads against its recovery, on the shell attempted. Pure.
  */
-import { distance, fullShellHold, HEART, LILITH_HEART, depthOf, neighbours, type Cell } from './map';
+import { distance, fullShellHold, heartOf, depthOf, neighbours, type Cell } from './map';
+import { shellOf, type Shell } from './shells';
 import { TUNING } from './tuning';
 import type { Buildings, GameState, Push } from './state';
 
 type Cells = Readonly<Record<string, Cell>>;
 
-/** The front in `cells`: every shell cell beside a hive cell, by key. */
-export function frontOf(cells: Cells): string[] {
+/** The front in `cells` on `shell`: every shell cell beside a hive cell, by key. */
+export function frontOf(shell: Shell, cells: Cells): string[] {
   const out = new Set<string>();
   for (const [key, cell] of Object.entries(cells)) {
     if (cell.side !== 'hive') continue;
-    for (const n of neighbours(key)) if (cells[n]?.side === 'shell') out.add(n);
+    for (const n of neighbours(shell, key)) if (cells[n]?.side === 'shell') out.add(n);
   }
   return [...out].sort(byKey);
 }
 
 /** The front now. */
-export const front = (state: GameState): string[] => frontOf(state.map.cells);
+export const front = (state: GameState): string[] => frontOf(shellOf(state), state.map.cells);
 
 /** Cell keys in order, as a sort's comparison: the tie-break every ranking ends on. */
 export const byKey = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0);
@@ -39,19 +40,20 @@ export type PushKey = (key: string) => number;
  * The push's key for each front cell of `cells` (spec 04, Orders): `wide`
  * its depth; `deposits` the least, over the shell's deposits, of the distance
  * to one less its yield ÷ 4 (the depth with no deposit left in the shell);
- * `heart` its distance to Lilith's heart. With a rally marker, `rally.pull`
+ * `heart` its distance to the shell's heart. With a rally marker, `rally.pull`
  * × the cell's distance to it is added.
  */
-export function pushKey(cells: Cells, push: Push, rally: string | null = null): PushKey {
-  const key = pushAlone(cells, push);
+export function pushKey(shell: Shell, cells: Cells, push: Push, rally: string | null = null): PushKey {
+  const key = pushAlone(shell, cells, push);
   if (rally === null) return key;
   return (at) => key(at) + TUNING.rally.pull * distance(at, rally);
 }
 
 /** The push's key with no rally marker. */
-function pushAlone(cells: Cells, push: Push): PushKey {
+function pushAlone(shell: Shell, cells: Cells, push: Push): PushKey {
   if (push === 'wide') return depthOf;
-  if (push === 'heart') return (key) => distance(key, LILITH_HEART);
+  const heart = heartOf(shell);
+  if (push === 'heart') return (key) => distance(key, heart);
   const deposits = Object.entries(cells).filter(([, c]) => c.side === 'shell' && c.yield > 1);
   if (deposits.length === 0) return depthOf;
   return (key) => Math.min(...deposits.map(([at, c]) => distance(key, at) - c.yield / 4));
@@ -85,13 +87,13 @@ function rank<C extends FrontCell>(front: readonly C[], by: PushKey): C[] {
 const frontCell = (cells: Cells, key: string): FrontCell => ({ key, depth: depthOf(key), hold: cells[key]!.hold.toNumber() });
 
 /**
- * The front cells `soldiers` may strike in `cells`, each as `as` gives it:
+ * The front cells `soldiers` may strike in `cells` on `shell`, each as `as` gives it:
  * only those the hive could hold once taken (`judge`). The one source of
  * what is struck, for `strikesBy` and for `play`'s steps.
  */
-export const strikableFront = <C extends FrontCell>(cells: Cells, soldiers: number, as: (key: string) => C, buildings: Buildings, wax: number): C[] =>
-  frontOf(cells)
-    .filter((key) => judge(cells, key, soldiers, buildings, wax).holdable)
+export const strikableFront = <C extends FrontCell>(shell: Shell, cells: Cells, soldiers: number, as: (key: string) => C, buildings: Buildings, wax: number): C[] =>
+  frontOf(shell, cells)
+    .filter((key) => judge(shell, cells, key, soldiers, buildings, wax).holdable)
     .map(as);
 
 /** What the soldiers strike with, besides the ground: the orders' `push` and `rally`, the `buildings` standing, each soldier's strike (`each`, with the stingers) and the hive's `wax` factor. Every field is required, so no caller leaves out strength. */
@@ -103,27 +105,27 @@ export interface Striking {
   readonly wax: number;
 }
 
-/** The soldiers' strike per second on each cell they strike now, by `soldiers` of the hive's bees, as `striking` gives. */
-export function strikesBy(cells: Cells, soldiers: number, { push, rally, buildings, each, wax }: Striking): Record<string, number> {
-  return Object.fromEntries(strikeOn(strikableFront(cells, soldiers, (key) => frontCell(cells, key), buildings, wax), soldiers, pushKey(cells, push, rally), each).map(({ key, strike }) => [key, strike]));
+/** The soldiers' strike per second on each cell they strike now on `shell`, by `soldiers` of the hive's bees, as `striking` gives. */
+export function strikesBy(shell: Shell, cells: Cells, soldiers: number, { push, rally, buildings, each, wax }: Striking): Record<string, number> {
+  return Object.fromEntries(strikeOn(strikableFront(shell, cells, soldiers, (key) => frontCell(cells, key), buildings, wax), soldiers, pushKey(shell, cells, push, rally), each).map(({ key, strike }) => [key, strike]));
 }
 
-/** The hive's cells on the front in `cells`: every hive cell beside a shell cell, by key. */
-export function hiveFrontOf(cells: Cells): string[] {
+/** The hive's cells on the front in `cells` on `shell`: every hive cell beside a shell cell, by key. */
+export function hiveFrontOf(shell: Shell, cells: Cells): string[] {
   return Object.keys(cells)
-    .filter((key) => cells[key]!.side === 'hive' && neighbours(key).some((n) => cells[n]?.side === 'shell'))
+    .filter((key) => cells[key]!.side === 'hive' && neighbours(shell, key).some((n) => cells[n]?.side === 'shell'))
     .sort(byKey);
 }
 
 /** The hive's cells on the front now. */
-export const hiveFront = (state: GameState): string[] => hiveFrontOf(state.map.cells);
+export const hiveFront = (state: GameState): string[] => hiveFrontOf(shellOf(state), state.map.cells);
 
-/** The push back a shell cell presses on each hive cell beside it, per second: `base × growth^depth`, by its own depth. */
-export const press = (key: string): number => TUNING.pushBack.base * TUNING.pushBack.growth ** depthOf(key);
+/** The push back a cell of `shell` presses on each hive cell beside it, per second: `base × growth^depth`, by its own depth. */
+export const press = (shell: Shell, key: string): number => shell.pushBack.base * shell.pushBack.growth ** depthOf(key);
 
-/** The push back per second on `key` as the hive's: the press of every shell cell beside it. */
-export const pushedOn = (cells: Cells, key: string): number =>
-  neighbours(key).reduce((sum, n) => (cells[n]?.side === 'shell' ? sum + press(n) : sum), 0);
+/** The push back per second on `key` as the hive's: the press of every cell of `shell` beside it. */
+export const pushedOn = (shell: Shell, cells: Cells, key: string): number =>
+  neighbours(shell, key).reduce((sum, n) => (cells[n]?.side === 'shell' ? sum + press(shell, n) : sum), 0);
 
 /** The hive's recovery per second on its front cells: `hive` × guard, guard 1 + (soldiers ÷ front cells) × `guard`. */
 export function hiveRecovery(soldiers: number, frontCells: number): number {
@@ -132,16 +134,16 @@ export function hiveRecovery(soldiers: number, frontCells: number): number {
 }
 
 /** Whether a fort among `buildings` stands on `key` or beside it: a held cell there recovers × `fort.recovery`. */
-export const fortCovers = (buildings: Buildings, key: string): boolean => buildings[key] === 'fort' || neighbours(key).some((n) => buildings[n] === 'fort');
+export const fortCovers = (shell: Shell, buildings: Buildings, key: string): boolean => buildings[key] === 'fort' || neighbours(shell, key).some((n) => buildings[n] === 'fort');
 
 /** What a fort makes of a held cell's recovery: × `fort.recovery` where one covers it, else × 1. */
-export const fortRecovery = (buildings: Buildings, key: string): number => (fortCovers(buildings, key) ? TUNING.fort.recovery : 1);
+export const fortRecovery = (shell: Shell, buildings: Buildings, key: string): number => (fortCovers(shell, buildings, key) ? TUNING.fort.recovery : 1);
 
 /** What a fort and `wax` (the hive's wax factor) make of a held cell's recovery: the two multiply. */
-export const heldRecovery = (buildings: Buildings, key: string, wax: number): number => fortRecovery(buildings, key) * wax;
+export const heldRecovery = (shell: Shell, buildings: Buildings, key: string, wax: number): number => fortRecovery(shell, buildings, key) * wax;
 
-/** The Heart and the cells beside it: the hive never loses them. */
-export const standsFast = (key: string): boolean => key === HEART || neighbours(HEART).includes(key);
+/** The Heart and the cells beside it, depth 0 and 1 on every shell: the hive never loses them. */
+export const standsFast = (key: string): boolean => depthOf(key) <= 1;
 
 /** How a front shell cell would fare as the hive's: the push back on it and the hive's recovery there. */
 export interface Judgement {
@@ -154,18 +156,18 @@ export interface Judgement {
  * A front shell cell judged as if it were already the hive's, with the
  * hive's front grown or shrunk by its taking: holdable if the push back would
  * exceed the hive's recovery there, a fort's beside it and the hive's `wax`
- * factor included, by no more than `strike.margin`. Lilith's heart is always
+ * factor included, by no more than `strike.margin`. The shell's heart is always
  * worth striking.
  */
-export function judge(cells: Cells, key: string, soldiers: number, buildings: Buildings, wax: number): Judgement {
+export function judge(shell: Shell, cells: Cells, key: string, soldiers: number, buildings: Buildings, wax: number): Judgement {
   const taken = { ...cells, [key]: { ...cells[key]!, side: 'hive' as const } };
-  const pressed = pushedOn(taken, key);
-  const recovers = hiveRecovery(soldiers, hiveFrontOf(taken).length) * heldRecovery(buildings, key, wax);
-  return { pressed, recovers, holdable: key === LILITH_HEART || pressed <= recovers * (1 + TUNING.strike.margin) };
+  const pressed = pushedOn(shell, taken, key);
+  const recovers = hiveRecovery(soldiers, hiveFrontOf(shell, taken).length) * heldRecovery(shell, buildings, key, wax);
+  return { pressed, recovers, holdable: key === heartOf(shell) || pressed <= recovers * (1 + TUNING.strike.margin) };
 }
 
-/** A shell cell's recovery per second: `recovery.shell` of its full hold. */
-export const shellRecovery = (key: string): number => TUNING.recovery.shell * fullShellHold(key).toNumber();
+/** A cell of `shell`'s recovery per second: `recovery.shell` of its full hold. */
+export const shellRecovery = (shell: Shell, key: string): number => TUNING.recovery.shell * fullShellHold(shell, key).toNumber();
 
 /** Notches cut into a struck cell's hold: 1 if it won't fall, 2 falling slowly, 3 falling; 0 if not struck. */
 export function notches(strike: number, recovery: number): 0 | 1 | 2 | 3 {
@@ -200,5 +202,5 @@ export function frontWord(state: GameState): FrontWord {
   return played - Math.max(gained ?? 0, lost ?? 0) >= w.stalled ? 'Stalled' : 'Holding';
 }
 
-/** True once the hive has taken Lilith's heart: the simulation stops there. */
-export const fallen = (state: GameState): boolean => state.map.cells[LILITH_HEART]?.side === 'hive';
+/** True once the hive has taken the heart of the shell it attempts: the simulation stops there. */
+export const fallen = (state: GameState): boolean => state.map.cells[heartOf(shellOf(state))]?.side === 'hive';

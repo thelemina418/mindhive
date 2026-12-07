@@ -110,7 +110,7 @@ describe('the first screen (spec 03, Disclosure)', () => {
     expect(map.querySelectorAll('.cell.held').length).toBeGreaterThan(0);
     expect(map.querySelector('.bees')).not.toBeNull();
     expect(map.querySelectorAll('.cell.shell').length).toBeGreaterThan(0);
-    expect(map.querySelector('.lilith-heart')).not.toBeNull();
+    expect(map.querySelector('.shell-heart')).not.toBeNull();
     // Outside the map: the honey, the bees line and the front's word (the map's and the front's), the Goal, Begin focus, and the orders with their controls. Nothing else.
     map.remove();
     root.querySelector('.dot-scale')?.remove();

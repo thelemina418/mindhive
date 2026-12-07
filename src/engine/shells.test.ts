@@ -1,0 +1,70 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { describe, expect, it } from 'vitest';
+import { depthOf, fullShellHold, heartOf, initialState, layOut, levelPrice, NO_STRENGTH, planReadout, SHELLS, shellById, shellOf } from './engine';
+
+/** Lilith's layouts by seed, recorded from chunk 05's `layOut(seed)` before the shells came into one table: each cell's side, hold and yield. */
+const before = JSON.parse(readFileSync(join(import.meta.dirname, 'fixtures/lilith-layouts.json'), 'utf8')) as Record<string, Record<string, unknown>>;
+
+/** A layout as the fixture records it: each cell's side, hold and yield by key, in the order laid out. */
+const recorded = (seed: number, shell = SHELLS[0]!) =>
+  Object.fromEntries(Object.entries(layOut(seed, shell).cells).map(([k, c]) => [k, [c.side, c.hold.toNumber(), c.yield]]));
+
+describe('the shells (spec 06, Shells)', () => {
+  it('runs in ladder order from Lilith to Gha’agsheblah, each with the sphere it is averse to', () => {
+    expect(SHELLS.map((s) => `${s.name} · ${s.averse}`)).toEqual([
+      'Lilith · Malkuth',
+      'Gamaliel · Yesod',
+      'Samael · Hod',
+      "A'arab Zaraq · Netzach",
+      'Thagirion · Tiphareth',
+      'Golachab · Geburah',
+      "Gha'agsheblah · Chesed",
+    ]);
+  });
+
+  it('lays Lilith out from a seed exactly as before the ladder, cell for cell', () => {
+    for (const [seed, cells] of Object.entries(before)) {
+      expect(Object.keys(recorded(Number(seed)))).toEqual(Object.keys(cells));
+      expect(recorded(Number(seed))).toEqual(cells);
+    }
+  });
+
+  it('starts a new game, and a game with no shell named, on Lilith', () => {
+    expect(shellOf(initialState(3)).name).toBe('Lilith');
+    expect(initialState(3).map).toEqual(layOut(3, shellById('lilith')));
+  });
+
+  it('makes each later shell larger than the one before', () => {
+    const sizes = SHELLS.map((s) => Object.keys(layOut(1, s).cells).length);
+    expect(sizes[0]).toBe(135);
+    expect(sizes.at(-1)).toBe(27 * 15);
+    for (let i = 1; i < sizes.length; i++) expect(sizes[i]).toBeGreaterThan(sizes[i - 1]!);
+  });
+
+  it('makes each later shell hold harder at the same depth', () => {
+    const at = '2,1';
+    expect(depthOf(at)).toBe(3);
+    const holds = SHELLS.map((s) => fullShellHold(s, at).toNumber());
+    for (let i = 1; i < holds.length; i++) expect(holds[i]).toBeGreaterThan(holds[i - 1]!);
+  });
+
+  it('puts the Heart at column 0 and the shell’s heart at the last column, both on the middle row', () => {
+    for (const s of SHELLS) {
+      const { cells } = layOut(9, s);
+      expect(depthOf(heartOf(s))).toBe(s.columns - 1);
+      expect(cells[heartOf(s)]!.side).toBe('shell');
+      expect(cells[heartOf(s)]!.yield).toBe(1);
+      expect(cells['0,0']!.side).toBe('hive');
+    }
+    expect(heartOf(SHELLS.at(-1)!)).toBe('26,0');
+  });
+
+  it('prices strength and buildings as on Lilith while `ladder.prices` is 1', () => {
+    // Spec 05's flat prices: a comb 150 honey, a fort 400, the first level of stingers 10 000.
+    for (const s of SHELLS) {
+      expect(planReadout(initialState(5, s.id)).kinds.map((k) => k.price)).toEqual(['150 honey', '400 honey', '150 honey']);
+      expect(levelPrice(s, NO_STRENGTH, 'stingers')).toBe(10_000);
+    }
+  });
+});

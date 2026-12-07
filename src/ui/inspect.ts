@@ -1,12 +1,13 @@
 /** The Inspector's lines for a clicked cell (spec 02, Ledger and Inspector). */
-import { bees, cellHoneyRate, depthOf, fallsIn, fortRecovery, front, frontWord, fullShellHold, HEART, hiveFront, honeyRate, judged, LILITH_HEART, neighbours, posts, press, pushedOn, recoveryOn, shellRecovery, strengthFactor, strikes, TUNING, type BuildingKind, type GameState } from '../engine/engine';
+import { bees, cellHoneyRate, depthOf, fallsIn, fortRecovery, front, frontWord, fullShellHold, HEART, heartOf, hiveFront, honeyRate, judged, neighbours, posts, press, pushedOn, recoveryOn, shellOf, shellRecovery, strengthFactor, strikes, TUNING, type BuildingKind, type GameState } from '../engine/engine';
 import { fmt, fmtRate, perSecond } from '../engine/num';
 
-/** Whose a cell is: the hive's, Lilith's, or one of the two hearts. */
+/** Whose a cell is: the hive's, the shell's (by its name), or one of the two hearts. */
 function sideName(state: GameState, key: string): string {
+  const shell = shellOf(state);
   if (key === HEART) return 'The Heart';
-  if (key === LILITH_HEART) return 'Lilith’s heart';
-  return state.map.cells[key]?.side === 'hive' ? 'The hive' : 'Lilith';
+  if (key === heartOf(shell)) return `${shell.name}’s heart`;
+  return state.map.cells[key]?.side === 'hive' ? 'The hive' : shell.name;
 }
 
 /** A cell's first line: side · depth · deposit, the deposit left out of a ×1 cell. */
@@ -65,12 +66,12 @@ const times = (x: number): string => String(Math.round(x * 100) / 100);
  */
 export function holdLine(state: GameState, key: string): string | null {
   const cell = state.map.cells[key];
-  if (cell?.side === 'shell') return `Hold ${fmt(cell.hold)} / ${fmt(fullShellHold(key))} · recovers ${perSecond(shellRecovery(key))}`;
+  if (cell?.side === 'shell') return `Hold ${fmt(cell.hold)} / ${fmt(fullShellHold(shellOf(state), key))} · recovers ${perSecond(shellRecovery(shellOf(state), key))}`;
   const hive = hiveFront(state);
   if (!cell || !hive.includes(key)) return null;
-  const fort = fortRecovery(state.buildings, key);
+  const fort = fortRecovery(shellOf(state), state.buildings, key);
   const wax = strengthFactor(state.strength, 'wax');
-  return `Hold ${fmt(cell.hold)} · pressed ${perSecond(pushedOn(state.map.cells, key))} · recovers ${perSecond(recoveryOn(state, key))}${fort > 1 ? ` · fort ×${fort}` : ''}${wax > 1 ? ` · wax ×${times(wax)}` : ''}`;
+  return `Hold ${fmt(cell.hold)} · pressed ${perSecond(pushedOn(shellOf(state), state.map.cells, key))} · recovers ${perSecond(recoveryOn(state, key))}${fort > 1 ? ` · fort ×${fort}` : ''}${wax > 1 ? ` · wax ×${times(wax)}` : ''}`;
 }
 
 /**
@@ -88,15 +89,16 @@ export function strikeLine(state: GameState, key: string): string | null {
     const j = judged(state, key);
     return j.holdable ? null : `Not struck · would fall back (pressed ${perSecond(j.pressed)}, recovers ${perSecond(j.recovers)})`;
   }
-  const steps = fallsIn(cell.hold.toNumber(), strike, shellRecovery(key));
+  const steps = fallsIn(cell.hold.toNumber(), strike, shellRecovery(shellOf(state), key));
   return `Struck ${perSecond(strike)} · ${steps === null ? 'won’t fall' : `falls in ${clock(steps)}`}`;
 }
 
 /** A shell cell's push back on each hive cell beside it: `Presses 1.2/s on the hive beside it`. Null off the front. */
 export function pressLine(state: GameState, key: string): string | null {
   const cells = state.map.cells;
-  if (cells[key]?.side !== 'shell' || !neighbours(key).some((n) => cells[n]?.side === 'hive')) return null;
-  return `Presses ${perSecond(press(key))} on the hive beside it`;
+  const shell = shellOf(state);
+  if (cells[key]?.side !== 'shell' || !neighbours(shell, key).some((n) => cells[n]?.side === 'hive')) return null;
+  return `Presses ${perSecond(press(shell, key))} on the hive beside it`;
 }
 
 /**

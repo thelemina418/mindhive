@@ -1,12 +1,12 @@
 /**
  * The shape check a loaded save must pass: the state against a fresh
- * `initialState()` (so every cell of the map is present), the habits,
+ * `initialState()` on the shell it attempts (so every cell of that shell's map is present), the habits,
  * history, plan and deeds on their own, since a fresh game has none to
  * compare against, each map cell's side and yield, the hive's life, the
  * return report's start, the Grimoire and strength, which a type alone does
  * not check.
  */
-import { BUILDING_KINDS, CONCEPTS, FLAGGED, HEART, initialState, isPlanet, isShare, PUSHES, STRENGTH_KINDS, TUNING, type GameState } from '../engine/engine';
+import { BUILDING_KINDS, CONCEPTS, FLAGGED, HEART, initialState, isPlanet, isShare, isShellId, PUSHES, STRENGTH_KINDS, TUNING, type GameState } from '../engine/engine';
 import { isNum } from '../engine/num';
 
 export type Plain = Record<string, unknown>;
@@ -157,11 +157,16 @@ const buildPlanFits = (plan: unknown): boolean =>
 const strengthFits = (strength: unknown): boolean =>
   isPlain(strength) && isPlain(strength.levels) && STRENGTH_KINDS.every((k) => isCount((strength.levels as Plain)[k])) && isCount(strength.points);
 
+/** Whether `ladder` names a shell of the ladder. */
+const ladderFits = (ladder: unknown): boolean => isPlain(ladder) && isShellId(ladder.shell);
+
 /** Whether a decoded `state` has a game state's shape. */
 export function isGameState(state: unknown): state is GameState {
   const s = state as GameState;
   return (
-    fits(state, initialState()) &&
+    isPlain(state) &&
+    ladderFits(state.ladder) &&
+    fits(state, initialState(0, s.ladder.shell)) &&
     historyFits(s.history) &&
     habitsFit(s.habits) &&
     isCount(s.habitCount) &&

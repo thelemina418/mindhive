@@ -4,7 +4,7 @@
  * keeps its identity from frame to frame, and when its post changes travels
  * there over held ground at a cell a second. Pure: the UI hands in the time.
  */
-import { axialOf, bees, distance, HEART, neighbours, posts, type Cell, type GameState } from '../engine/engine';
+import { axialOf, bees, distance, HEART, neighbours, posts, shellOf, type Cell, type GameState, type Shell } from '../engine/engine';
 import { rolls } from '../engine/rng';
 import { centre, R } from './geometry';
 
@@ -76,9 +76,9 @@ export function settle(prev: Flock | null, state: GameState, now: number): Flock
   }
   const dots = kept.map((d, i) => {
     const post = posted[i] ?? nearest(room, d.path[0] ?? d.cell);
-    return headFor({ ...d, post }, state.map.cells);
+    return headFor({ ...d, post }, shellOf(state), state.map.cells);
   });
-  return { at: now, next, perDot, dots: step(dots, now - prev.at, state.map.cells) };
+  return { at: now, next, perDot, dots: step(dots, now - prev.at, shellOf(state), state.map.cells) };
 }
 
 /** Takes the post with room nearest `from` (ties by key) out of `room`. */
@@ -103,7 +103,7 @@ const MAX_STEP = 0.5;
  * last (ties by the order of `neighbours`), or null when held ground doesn't
  * join them. `from` itself may have been lost to the shell.
  */
-function way(cells: Readonly<Record<string, Cell>>, from: string, to: string): string[] | null {
+function way(shell: Shell, cells: Readonly<Record<string, Cell>>, from: string, to: string): string[] | null {
   const back = new Map<string, string | null>([[from, null]]);
   const queue = [from];
   for (let i = 0; i < queue.length; i++) {
@@ -113,7 +113,7 @@ function way(cells: Readonly<Record<string, Cell>>, from: string, to: string): s
       for (let k: string | null = here; k !== null; k = back.get(k)!) out.unshift(k);
       return out;
     }
-    for (const k of neighbours(here)) {
+    for (const k of neighbours(shell, here)) {
       if (back.has(k) || cells[k]?.side !== 'hive') continue;
       back.set(k, here);
       queue.push(k);
@@ -127,24 +127,24 @@ function way(cells: Readonly<Record<string, Cell>>, from: string, to: string): s
  * cell it is crossing to. A crossing toward ground the shell has taken turns
  * back. With no way over held ground, the dot waits where it is.
  */
-function headFor(dot: Dot, cells: Readonly<Record<string, Cell>>): Dot {
+function headFor(dot: Dot, shell: Shell, cells: Readonly<Record<string, Cell>>): Dot {
   const going = dot.path[0];
   if (going !== undefined && dot.path[dot.path.length - 1] === dot.post && dot.path.every((k) => cells[k]?.side === 'hive')) return dot;
   if (going === undefined) {
     if (dot.cell === dot.post) return dot;
-    const w = way(cells, dot.cell, dot.post);
+    const w = way(shell, cells, dot.cell, dot.post);
     return w ? { ...dot, path: w.slice(1), progress: 0 } : dot;
   }
   if (cells[going]?.side !== 'hive') {
     const turned = { ...dot, cell: going, path: [dot.cell], progress: 1 - dot.progress };
-    const w = way(cells, dot.cell, dot.post);
+    const w = way(shell, cells, dot.cell, dot.post);
     return w ? { ...turned, path: w } : turned;
   }
-  return { ...dot, path: way(cells, going, dot.post) ?? [going] };
+  return { ...dot, path: way(shell, cells, going, dot.post) ?? [going] };
 }
 
 /** Moves each dot `seconds` along its way, a cell a second. */
-function step(dots: readonly Dot[], seconds: number, cells: Readonly<Record<string, Cell>>): Dot[] {
+function step(dots: readonly Dot[], seconds: number, shell: Shell, cells: Readonly<Record<string, Cell>>): Dot[] {
   const by = Math.max(0, Math.min(MAX_STEP, seconds)) * SPEED;
   return dots.map((d) => {
     if (d.path.length === 0) return d;
@@ -156,7 +156,7 @@ function step(dots: readonly Dot[], seconds: number, cells: Readonly<Record<stri
       progress -= 1;
     }
     if (path.length === 0) progress = 0;
-    return headFor({ ...d, cell, path, progress }, cells);
+    return headFor({ ...d, cell, path, progress }, shell, cells);
   });
 }
 

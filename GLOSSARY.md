@@ -101,7 +101,7 @@ _Avoid_: Gold, points, money
 ### Shells
 
 **Shell**:
-A rival hive the hive attacks, each named for a qliphah. Taking its heart defeats it.
+A rival hive the hive attacks, each named for a qliphah and averse to a sphere. Taking its heart defeats it. Shells differ by layout only (their size, deposits and how hard they hold), never by a rule; only Choronzon has a rule of its own.
 _Avoid_: Enemy hive, rival hive, boss, level, stage
 
 **Front**:
@@ -137,7 +137,7 @@ A hive's time against one shell, from leaving the bivouac to the next swarm. The
 _Avoid_: Run (in copy), round, game, life
 
 **Ladder**:
-The order in which shells open: ten named for the qliphoth, from Lilith to Thaumiel, each larger than the last, with Choronzon between the seventh and the eighth, then numbered shells without end. Defeating a shell for the first time opens the next.
+The order in which shells open: ten named for the qliphoth, from Lilith to Thaumiel, with Choronzon between the seventh and the eighth, then numbered shells without end. A shell's place on the ladder decides its size and how hard it holds: each is larger, and holds harder, than the last. Defeating a shell for the first time opens the next.
 _Avoid_: Levels, tiers, progression track, map list
 
 **Choronzon**:

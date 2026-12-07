@@ -1,8 +1,9 @@
 /**
- * The map (spec 02, Drawing it): Lilith's ground and the hive's on one plate.
+ * The map (spec 02, Drawing it): the shell's ground and the hive's on one plate,
+ * drawn at the shell's own grid and scaled to the plate, never scrolled (spec 06).
  * Held ground is engraved, a double gold line; the shell's is broken, dim,
  * inverted line work. A deposit carries one hatch for ×4 and two for ×8.
- * Lilith's heart is marked from the first frame, and shown fallen once taken.
+ * The shell's heart is marked from the first frame, and shown fallen once taken.
  * The rally marker, when set, is an engraved pennant on its cell, and each
  * building its own engraved mark (`BuildingMark`), a new one engraving itself.
  * Every cell on the front, both sides of it, draws its hold as a line
@@ -16,7 +17,7 @@
  */
 import type { Signal } from '@preact/signals';
 import { useRef } from 'preact/hooks';
-import { front, fullShellHold, HEART, hiveFront, LILITH_HEART, mapCells, notches, pushedOn, recoveryOn, shellRecovery, strikes, TUNING, type GameState } from '../engine/engine';
+import { front, fullShellHold, HEART, heartOf, hiveFront, mapCells, notches, pushedOn, recoveryOn, shellOf, shellRecovery, strikes, TUNING, type GameState, type Shell } from '../engine/engine';
 import { cellLine } from './inspect';
 import { BuildingMark } from './BuildingMark';
 import { engrave, type Engraving } from './engraving';
@@ -33,16 +34,18 @@ const hex = (k: number) =>
 const OUTLINE = hex(0.96);
 const INNER = hex(0.72);
 const INSET = hex(0.84);
-/** The small hex at the middle of a heart, the hive's or Lilith's. */
+/** The small hex at the middle of a heart, the hive's or the shell's. */
 const HEART_MARK = hex(0.44);
 
-const PLACES = mapCells();
-const XS = PLACES.map((p) => centre(p).x);
-const YS = PLACES.map((p) => centre(p).y);
 const PAD = R * 1.2;
-const VIEW = [Math.min(...XS) - PAD, Math.min(...YS) - PAD, Math.max(...XS) - Math.min(...XS) + 2 * PAD, Math.max(...YS) - Math.min(...YS) + 2 * PAD]
-  .map((n) => n.toFixed(2))
-  .join(' ');
+
+/** The view box round every cell of `shell`'s grid, padded: the plate scales it to fit. */
+function viewOf(shell: Shell): string {
+  const places = mapCells(shell);
+  const xs = places.map((p) => centre(p).x);
+  const ys = places.map((p) => centre(p).y);
+  return [Math.min(...xs) - PAD, Math.min(...ys) - PAD, Math.max(...xs) - Math.min(...xs) + 2 * PAD, Math.max(...ys) - Math.min(...ys) + 2 * PAD].map((n) => n.toFixed(2)).join(' ');
+}
 
 /** Each yield's hatches, as offsets across the cell: none for ×1, one for ×4 and two for ×8. */
 const HATCHES: Readonly<Record<number, readonly number[]>> = { 1: [], 4: [0], 8: [-2.2, 2.2] };
@@ -118,6 +121,8 @@ export function ShellMap({ state, selected, wall, onCell = (key) => (selected.va
   const flock = (flockRef.current = settle(flockRef.current, state, wall() / 1000));
   const engravingRef = useRef<Engraving | null>(null);
   const engraving = (engravingRef.current = engrave(engravingRef.current, state.buildings, wall()));
+  const shell = shellOf(state);
+  const heart = heartOf(shell);
   const onFront = new Set(front(state));
   const hiveOnFront = hiveFront(state);
   const struck = strikes(state);
@@ -126,15 +131,15 @@ export function ShellMap({ state, selected, wall, onCell = (key) => (selected.va
     const cell = state.map.cells[key]!;
     if (onFront.has(key)) {
       const strike = struck[key];
-      return { share: cell.hold.toNumber() / fullShellHold(key).toNumber(), count: strike === undefined ? 0 : notches(strike, shellRecovery(key)) };
+      return { share: cell.hold.toNumber() / fullShellHold(shell, key).toNumber(), count: strike === undefined ? 0 : notches(strike, shellRecovery(shell, key)) };
     }
-    if (hiveOnFront.includes(key)) return { share: cell.hold.toNumber() / TUNING.holds.hive, count: notches(pushedOn(state.map.cells, key), recoveryOn(state, key)) };
+    if (hiveOnFront.includes(key)) return { share: cell.hold.toNumber() / TUNING.holds.hive, count: notches(pushedOn(shell, state.map.cells, key), recoveryOn(state, key)) };
     return null;
   };
   return (
     <>
-    <svg class="map" viewBox={VIEW} role="group" aria-label="The map" data-bees-per-dot={flock.perDot}>
-      {PLACES.map((p) => {
+    <svg class="map" viewBox={viewOf(shell)} role="group" aria-label="The map" data-shell={shell.id} data-bees-per-dot={flock.perDot}>
+      {mapCells(shell).map((p) => {
         const cell = state.map.cells[p.key];
         if (!cell) return null;
         const { x, y } = centre(p);
@@ -156,8 +161,8 @@ export function ShellMap({ state, selected, wall, onCell = (key) => (selected.va
             <polygon class="ground" points={OUTLINE} />
             {held && <polygon class="engraving" points={INNER} />}
             {p.key === HEART && <polygon class="heart" points={HEART_MARK} />}
-            {p.key === LILITH_HEART && (
-              <g class={held ? 'lilith-heart fallen' : 'lilith-heart'}>
+            {p.key === heart && (
+              <g class={held ? 'shell-heart fallen' : 'shell-heart'}>
                 <polygon points={INNER} />
                 <polygon points={HEART_MARK} />
               </g>

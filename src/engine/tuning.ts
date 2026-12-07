@@ -45,6 +45,18 @@ export const TUNING = {
    */
   holds: { shell: 4000, growth: 1.25, shellHeart: 6, hive: 100 },
   /**
+   * The ladder (spec 06, Shells): each shell's columns and rows, in ladder
+   * order from Lilith (`SHELLS`). A shell at place p (Lilith 0) holds
+   * `holds.shell × holds^p` at depth 0, with the same growth per depth, and
+   * its strength and building prices are Lilith's × `prices^p`.
+   */
+  ladder: {
+    columns: [15, 17, 19, 21, 23, 25, 27] as readonly number[],
+    rows: [9, 9, 11, 11, 13, 13, 15] as readonly number[],
+    holds: 1.25,
+    prices: 1,
+  },
+  /**
    * The brood (spec 02, Hatch): it starts at `start` bees and grows by
    * `hatch` bees/s plus `perCell` per cell the hive holds. Nothing caps it.
    */

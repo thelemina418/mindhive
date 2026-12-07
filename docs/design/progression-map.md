@@ -6,6 +6,8 @@ The macro shape of the rewrite. The numbers are targets for the pace runner, not
 
 Cost grows faster than production. Within an **attempt** (from the bivouac to the next swarm), no **flat stretch** lasts longer than 3 credited hours. When the pace runner finds one, the fix is something new to reach, never a flatter cost curve. A stall is allowed to last longer than 3 hours: a stalled attempt must still reach something new inside every 3 hours. Something new is a ground event: a deployment, a deposit taken, a new depth reached or a shell falling. A strength level bought is not, so honey alone can't hide a flat stretch.
 
+A stall is a calm line, never a **flicker**: a cell the hive takes and loses back within 10 credited minutes. The pace runner counts flicker per attempt, and the target is none on every shell (spec 06, Settled). It replaces spec 02's changes-of-hands cap, which the author retired (#260); changes of hands are still counted, unjudged.
+
 ## What pays for what
 
 - **Real hours buy options.** Planet levels come from credited focus on each planet's habit and grant castes, building kinds and allowance, plus each planet's blessing. Honey can't speed them up.

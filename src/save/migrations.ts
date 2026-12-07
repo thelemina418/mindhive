@@ -1,4 +1,4 @@
-import { initialState, layOut, LILITH_HEART } from '../engine/engine';
+import { heartOf, initialState, layOut, shellById } from '../engine/engine';
 import { encode } from './codec';
 import { isPlain } from './shape';
 
@@ -27,7 +27,7 @@ export interface SaveBlob {
 export const FORMAT = 'hive';
 
 /** The version a save is written at. Bump it, and add a migration, whenever the saved state's shape changes in a way old saves cannot load. */
-export const SAVE_VERSION = 8;
+export const SAVE_VERSION = 9;
 
 /**
  * Migrations, keyed by the version they upgrade from: `MIGRATIONS[n]` turns a
@@ -39,7 +39,7 @@ export const MIGRATIONS: Readonly<Record<number, (blob: SaveBlob) => SaveBlob>> 
   1: (blob) => ({
     ...blob,
     version: 2,
-    state: isPlain(blob.state) ? { ...blob.state, map: encode(layOut(envelopeSeed(blob.savedAt, blob.revision))) } : blob.state,
+    state: isPlain(blob.state) ? { ...blob.state, map: encode(layOut(envelopeSeed(blob.savedAt, blob.revision), LILITH)) } : blob.state,
   }),
   // 3 brings the hive's life (spec 02, The simulation): a fresh brood, nothing carried.
   2: (blob) => ({
@@ -65,7 +65,12 @@ export const MIGRATIONS: Readonly<Record<number, (blob: SaveBlob) => SaveBlob>> 
     version: 8,
     state: isPlain(blob.state) ? { ...blob.state, strength: { levels: { brood: 0, stingers: 0, wax: 0 }, points: 0 } } : blob.state,
   }),
+  // 9 brings the ladder (spec 06): every older save attempts Lilith, the only shell before it. A literal, as version 9 wrote it.
+  8: (blob) => ({ ...blob, version: 9, state: isPlain(blob.state) ? { ...blob.state, ladder: { shell: 'lilith' } } : blob.state }),
 };
+
+/** Lilith, the shell every save before version 9 was laid out as. */
+const LILITH = shellById('lilith');
 
 /**
  * A version 6 state with spec 04's fields: the default orders (35% soldiers,
@@ -102,9 +107,9 @@ function withReportCounts(state: unknown): unknown {
   if (!isPlain(state) || !isPlain(state.hive) || !isPlain(state.map) || !isPlain(state.map.cells) || !isPlain(state.session)) return state;
   const cells = state.map.cells;
   const sideOf = (key: string): unknown => (isPlain(cells[key]) ? cells[key].side : undefined);
-  const start = typeof state.map.seed === 'number' ? Object.values(layOut(state.map.seed).cells).filter((c) => c.side === 'hive').length : 0;
+  const start = typeof state.map.seed === 'number' ? Object.values(layOut(state.map.seed, LILITH).cells).filter((c) => c.side === 'hive').length : 0;
   const ground = Object.keys(cells).filter((key) => sideOf(key) === 'hive').length;
-  const fellAt = sideOf(LILITH_HEART) === 'hive' ? state.hive.played : null;
+  const fellAt = sideOf(heartOf(LILITH)) === 'hive' ? state.hive.played : null;
   return {
     ...state,
     hive: { ...state.hive, cellsTaken: Math.max(0, ground - start), cellsLost: 0, fellAt },

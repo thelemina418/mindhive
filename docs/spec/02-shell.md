@@ -96,7 +96,7 @@ Update `DESIGN.md` and `.impeccable/design-full.md` together (`CLAUDE.md`):
 The plain player plays sessions with no tending. Targets for this chunk:
 
 - The first ground is taken within 10 credited minutes.
-- After the first hour, ground changes hands at most 5 times per credited hour: a stall is a calm line.
+- ~~After the first hour, ground changes hands at most 5 times per credited hour: a stall is a calm line.~~ **Retired** by the author's decision in #260 (spec 06, Settled): reaching a shell's heart on time takes far more ground than 5 cells an hour. The count stays in the pace report, unjudged; the flicker check (no ground taken and lost back within 10 credited minutes) keeps its intent.
 - Honey per second never falls to 0.
 - Lilith is not expected to fall without strength and buildings. Report the hour the front first stalls.
 
