@@ -3,7 +3,7 @@
  * earned crosses over, the rest is dropped. Read straight from the built
  * save's JSON, so nothing of the game as built is kept to read it.
  */
-import { initialState, isPlanet, layOut, shellOf, type Deeds, type GameState, type HistoryEntry, type Planet } from '../engine/engine';
+import { carriedOn, initialState, isPlanet, layOut, shellOf, type Deeds, type GameState, type HistoryEntry, type Planet } from '../engine/engine';
 import { Unreadable } from './codec';
 import { envelopeSeed } from './migrations';
 import { habitsFit, isPlain, type Plain } from './shape';
@@ -94,7 +94,8 @@ function planOf(plan: unknown): GameState['plan'] {
 /**
  * The rewrite's game from a built save's envelope: real time's progress kept
  * exactly, the deeds recorded, everything else dropped. It starts in tending
- * with its own Opening unseen, and a fresh Lilith seeded from the envelope
+ * with its own Opening unseen, the carried plate owed if its planet time
+ * grants an option, and a fresh Lilith seeded from the envelope
  * (`envelopeSeed`), so the import stays pure. Throws `BuiltTooOld` for a version before
  * `BUILT_VERSION`, and `Unreadable` for anything else it cannot read.
  */
@@ -104,10 +105,12 @@ export function importBuilt(blob: Plain): GameState {
   const s = blob.state;
   if (!isPlain(s) || !isSeconds(s.credited) || !habitsFit(s.habits) || !isCount(s.habitCount)) throw new Unreadable('built state');
   const fresh = initialState();
+  const planetTime = planetTimeOf(s.planetTime);
   return {
     ...fresh,
     credited: s.credited,
-    planetTime: planetTimeOf(s.planetTime),
+    planetTime,
+    carried: carriedOn({ planetTime }),
     habits: s.habits as GameState['habits'],
     habitCount: s.habitCount,
     heldSinceBivouac: Array.isArray(s.heldSinceBivouac) ? s.heldSinceBivouac.filter(isPlanet) : [],

@@ -1,4 +1,4 @@
-import { bounty, heartOf, initialState, layOut, shellById } from '../engine/engine';
+import { bounty, carriedOn, heartOf, initialState, isPlanet, layOut, shellById } from '../engine/engine';
 import { D } from '../engine/num';
 import { encode } from './codec';
 import { isPlain } from './shape';
@@ -28,7 +28,7 @@ export interface SaveBlob {
 export const FORMAT = 'hive';
 
 /** The version a save is written at. Bump it, and add a migration, whenever the saved state's shape changes in a way old saves cannot load. */
-export const SAVE_VERSION = 9;
+export const SAVE_VERSION = 10;
 
 /**
  * Migrations, keyed by the version they upgrade from: `MIGRATIONS[n]` turns a
@@ -68,7 +68,16 @@ export const MIGRATIONS: Readonly<Record<number, (blob: SaveBlob) => SaveBlob>> 
   }),
   // 9 brings the ladder (spec 06): every older save attempts Lilith, the only shell before it, bound to no vows; her fall, if she has fallen, is recorded and paid.
   8: (blob) => ({ ...blob, version: 9, state: withLadder(blob.state) }),
+  // 10 brings the carried plate (spec 07): owed if the save's planet time already grants an option, else never. Planet time of the wrong shape is passed on for the shape check to reject.
+  9: (blob) => ({ ...blob, version: 10, state: withCarried(blob.state) }),
 };
+
+/** A version 9 state with `carried`: owed if its planet time already grants an option, else never owed. */
+function withCarried(state: unknown): unknown {
+  if (!isPlain(state) || !isPlain(state.planetTime)) return state;
+  const planetTime = Object.fromEntries(Object.entries(state.planetTime).filter(([p, s]) => isPlanet(p) && typeof s === 'number'));
+  return { ...state, carried: carriedOn({ planetTime }) };
+}
 
 /** Lilith, the shell every save before version 9 was laid out as. */
 const LILITH = shellById('lilith');

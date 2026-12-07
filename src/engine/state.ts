@@ -10,6 +10,7 @@ import { shellById, type ShellId } from './shells';
 import { TUNING } from './tuning';
 import type { Breather, BreatherReport, HistoryEntry, SessionReport } from './history';
 import { NO_GRIMOIRE, type Grimoire } from './grimoire';
+import type { Carried } from './carried';
 
 export type { Breather, BreatherEntry, BreatherReport, HistoryEntry, SessionEntry, SessionReport } from './history';
 export { isBreather, isSession } from './history';
@@ -54,6 +55,8 @@ export interface GameState {
   /** Whether the end of a session or breather sounds no chime. */
   readonly mute: boolean;
   readonly openingSeen: boolean;
+  /** The carried plate (spec 07, Disclosure): owed by a save that arrived already holding an option, seen once dismissed, never owed by a new game. */
+  readonly carried: Carried;
   /** The Grimoire's entries read and its flagged concepts appeared (spec 03, Grimoire). */
   readonly grimoire: Grimoire;
   /**
@@ -381,6 +384,7 @@ export const initialState = (seed = 0, shell: ShellId = 'lilith'): GameState => 
   overrun: true,
   mute: false,
   openingSeen: false,
+  carried: 'never',
   grimoire: NO_GRIMOIRE,
   deeds: null,
   ladder: { shell, defeats: [] },
