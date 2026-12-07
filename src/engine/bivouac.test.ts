@@ -72,7 +72,7 @@ describe('leaving the bivouac (spec 06, The bivouac)', () => {
 
   it('keeps a rally marker on the new ground, and clears one off it', () => {
     const onGamaliel = acted(bivouac(), { type: 'leaveBivouac', at: AT });
-    // Column 15 of the middle row: on Gamaliel's 17 columns, off Lilith's 15.
+    // Column 15 of the middle row: on Gamaliel's 16 columns (her heart), off Lilith's 15.
     const far = acted(onGamaliel, { type: 'setRally', rally: '15,0', at: AT }, { type: 'swarm', at: AT });
     expect(far.orders.rally).toBe('15,0');
     expect(acted(far, { type: 'leaveBivouac', at: AT }).orders.rally).toBe('15,0');

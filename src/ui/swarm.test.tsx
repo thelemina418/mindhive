@@ -122,11 +122,11 @@ describe('the Swarm control (spec 06, UI)', () => {
     const app = inBrowser(lastCell()).open();
     await afterTheFall(app);
     await app.click('Swarm');
-    (app.root.querySelector('[data-cell="15,0"]') as SVGElement).dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    (app.root.querySelector('[data-cell="14,0"]') as SVGElement).dispatchEvent(new MouseEvent('click', { bubbles: true }));
     await Promise.resolve();
     app.redraw();
     const inspector = app.root.querySelector('.inspector')!;
-    expect(text(inspector.querySelector('p'))).toBe('Gamaliel · depth 15');
+    expect(text(inspector.querySelector('p'))).toBe('Gamaliel · depth 14');
     expect(inspector.querySelectorAll('button')).toHaveLength(0);
   });
 

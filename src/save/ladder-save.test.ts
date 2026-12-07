@@ -51,7 +51,7 @@ describe('version 9 of the save: the ladder', () => {
 
   it('round-trips a game on a later shell exactly, its map and the shell attempted', () => {
     const state = playedOn('ghagsheblah');
-    expect(Object.keys(state.map.cells)).toHaveLength(27 * 15);
+    expect(Object.keys(state.map.cells)).toHaveLength(25 * 15);
     const text = createSaveStore(fakeStorage()).exportText(state);
     expect(JSON.parse(text).version).toBe(9);
     expect(createSaveStore(fakeStorage()).importText(text)).toEqual({ ok: true, state });

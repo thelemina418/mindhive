@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { depthOf, fullShellHold, heartOf, initialState, layOut, levelPrice, NO_STRENGTH, planReadout, SHELLS, shellById, shellOf } from './engine';
+import { depthOf, fullShellHold, heartOf, initialState, layOut, levelPrice, NO_STRENGTH, planReadout, price, SHELLS, shellById, shellOf, TUNING } from './engine';
 
 /** Lilith's layouts by seed, recorded from chunk 05's `layOut(seed)` before the shells came into one table: each cell's side, hold and yield. */
 const before = JSON.parse(readFileSync(join(import.meta.dirname, 'fixtures/lilith-layouts.json'), 'utf8')) as Record<string, Record<string, unknown>>;
@@ -38,7 +38,7 @@ describe('the shells (spec 06, Shells)', () => {
   it('makes each later shell larger than the one before', () => {
     const sizes = SHELLS.map((s) => Object.keys(layOut(1, s).cells).length);
     expect(sizes[0]).toBe(135);
-    expect(sizes.at(-1)).toBe(27 * 15);
+    expect(sizes.at(-1)).toBe(25 * 15);
     for (let i = 1; i < sizes.length; i++) expect(sizes[i]).toBeGreaterThan(sizes[i - 1]!);
   });
 
@@ -57,14 +57,18 @@ describe('the shells (spec 06, Shells)', () => {
       expect(cells[heartOf(s)]!.yield).toBe(1);
       expect(cells['0,0']!.side).toBe('hive');
     }
-    expect(heartOf(SHELLS.at(-1)!)).toBe('26,0');
+    expect(heartOf(SHELLS.at(-1)!)).toBe('24,0');
   });
 
-  it('prices strength and buildings as on Lilith while `ladder.prices` is 1', () => {
-    // Spec 05's flat prices: a comb 150 honey, a fort 400, the first level of stingers 10 000.
+  it('prices strength and buildings at Lilith’s × `ladder.prices` a place, rounded to whole honey', () => {
+    // Lilith keeps spec 05's prices: a comb 150 honey, a fort 400, the first level of stingers 10 000.
+    expect(planReadout(initialState(5)).kinds.map((k) => k.price)).toEqual(['150 honey', '400 honey', '150 honey']);
     for (const s of SHELLS) {
-      expect(planReadout(initialState(5, s.id)).kinds.map((k) => k.price)).toEqual(['150 honey', '400 honey', '150 honey']);
-      expect(levelPrice(s, NO_STRENGTH, 'stingers')).toBe(10_000);
+      const factor = TUNING.ladder.prices ** s.place;
+      expect([price(s, 'comb'), price(s, 'fort')]).toEqual([Math.round(150 * factor), Math.round(400 * factor)]);
+      expect(levelPrice(s, NO_STRENGTH, 'stingers')).toBe(Math.round(10_000 * factor));
     }
+    // #269's tables: ×1.75 a place, so Gha'agsheblah's first stingers level costs 10 000 × 1.75^6.
+    expect(levelPrice(SHELLS.at(-1)!, NO_STRENGTH, 'stingers')).toBe(287_229);
   });
 });

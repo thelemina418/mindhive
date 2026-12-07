@@ -37,12 +37,12 @@ afterEach(() => {
 });
 
 describe('a later shell on screen (spec 06, The map)', () => {
-  it('draws Gha’agsheblah’s whole grid, 27 by 15, her heart marked at its last column', () => {
+  it('draws Gha’agsheblah’s whole grid, 25 by 15, her heart marked at its last column', () => {
     const root = draw(initialState(11, 'ghagsheblah'));
-    expect(root.querySelectorAll('[data-cell]')).toHaveLength(27 * 15);
+    expect(root.querySelectorAll('[data-cell]')).toHaveLength(25 * 15);
     expect(root.querySelectorAll('[data-cell].held')).toHaveLength(4);
     expect(root.querySelectorAll('.shell-heart')).toHaveLength(1);
-    expect(cellAt(root, '26,0').querySelector('.shell-heart')).not.toBeNull();
+    expect(cellAt(root, '24,0').querySelector('.shell-heart')).not.toBeNull();
     expect(cellAt(root, '14,0').querySelector('.shell-heart')).toBeNull();
   });
 
@@ -58,8 +58,8 @@ describe('a later shell on screen (spec 06, The map)', () => {
 
   it('names the shell in the Inspector', async () => {
     const root = draw(initialState(11, 'ghagsheblah'));
-    await click(cellAt(root, '26,0'));
-    expect(root.querySelector('[aria-label="Inspector"] p')!.textContent).toBe("Gha'agsheblah’s heart · depth 26");
+    await click(cellAt(root, '24,0'));
+    expect(root.querySelector('[aria-label="Inspector"] p')!.textContent).toBe("Gha'agsheblah’s heart · depth 24");
     await click(cellAt(root, '5,0'));
     expect(root.querySelector('[aria-label="Inspector"] p')!.textContent).toMatch(/^Gha'agsheblah · depth 5/);
   });
