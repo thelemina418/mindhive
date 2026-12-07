@@ -5254,7 +5254,7 @@ Pace: nothing moved; this ticket changes no code.
   | shell-22 | 45 × 31 | 419 | 12.2 | passed |
   | shell-28 | 51 × 37 | 322 | 12.4 | passed |
   | shell-38 | 61 × 47 | 196 / 188 | 12.9 / 13.3 | passed |
-  | shell-43 | 63 × 49 | 166 | 13.4 | passed |
+  | shell-43 | 65 × 51 | 166 | 13.4 | passed |
   | shell-48 | 71 × 57 | 129 | 13.9 | passed |
   | shell-58 | 81 × 67 | 85 | 16.1 | passed |
   | shell-78 | 101 × 87 | 31 | 25.1 | passed |
@@ -5262,7 +5262,7 @@ Pace: nothing moved; this ticket changes no code.
   | shell-108 | 131 × 117 | 14 | 63.3 | passed |
   | shell-118 | 141 × 127 | — | — | failed (click timeout) |
 
-  The shared machine's load ran 3 to 10 across these, so the frame counts are rough; the cut between 61 × 47 and 71 × 57 is where the played time starts to stretch. (shell-43 is 63 × 49 only with the cap raised; with the cap it is 61 × 47.) Spec 08's Numbered shells line now names the value.
+  The shared machine's load ran 3 to 10 across these, so the frame counts are rough; the cut between 61 × 47 and 71 × 57 is where the played time starts to stretch. (shell-43 and above are their size only with the cap raised; with the cap they are 61 × 47.) Spec 08's Numbered shells line now names the value.
 - **Prices leave the float range near place 1268** (`1.75^place`, a plain number in `Shell.prices`), bounties near 1200 (`1.8^place`). At 1.35× the time per shell no play reaches either; the tests go to place 1200. Moving prices to `Num` would touch every price reader, for no reachable place.
 - **The bivouac's numbered pair is the highest fallen and the one above it** (`top - 1`, `top`), each listed only if open; a lower numbered shell stays choosable through `mayChoose` but isn't listed.
 
