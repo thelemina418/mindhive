@@ -303,7 +303,7 @@ describe('version 8 of the save: strength', () => {
   });
 
   it('round-trips the levels held exactly', () => {
-    // Two hours saved, 58 513 honey, cover stingers' first two levels (10 000 and 30 000).
+    // Two hours saved, 60 131 honey, cover stingers' first two levels (10 000 and 30 000).
     const at = 120 * MIN;
     const state = acted(saved(120), { type: 'buyLevel', kind: 'stingers', at }, { type: 'buyLevel', kind: 'stingers', at });
     expect(state.strength.levels.stingers).toBe(2);
@@ -312,7 +312,7 @@ describe('version 8 of the save: strength', () => {
   });
 
   it('round-trips the allowance points bought exactly', () => {
-    // 130 minutes saved, 66 117 honey, cover the first point (60 000).
+    // 130 minutes saved, 68 192 honey, cover the first point (60 000).
     const at = 130 * MIN;
     const state = acted(saved(130), { type: 'buyPoint', at });
     expect(state.strength.points).toBe(1);
