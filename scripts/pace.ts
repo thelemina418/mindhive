@@ -1,7 +1,8 @@
 // Pace runner (spec 01, spec 02): a headless scripted plain player that prints
 // a milestone timeline in credited time against progression-map.md's targets,
 // then the chunk's checks.
-// Usage: npm run pace [-- --hours N (default 10)] [--seed N (default 0)]
+// Usage: npm run pace [-- --hours N (default 80, the ladder's cap)] [--seed N (default 0)]
+// The run plays the ladder (spec 06) and ends at Gha'agsheblah's fall, or at the hours asked.
 // Re-deriving (ADR 0005, How to re-derive):
 //   [--seeds 0,1,4,5,7,42]  runs each seed and prints one Markdown table, each target missed marked ✗
 //   [--override <TUNING path>=<JSON>]...  patches TUNING in this run only (e.g. --override strike.margin=0)
@@ -14,7 +15,7 @@ applyOverrides(overrides);
 
 const { initialState } = await import('../src/engine/engine');
 const { formatGrid, formatReport } = await import('../src/pace/format');
-const { runPace } = await import('../src/pace/run');
+const { LADDER_HOURS, runPace } = await import('../src/pace/run');
 
 const value = (flag: string): string | undefined => {
   const at = argv.indexOf(flag);
@@ -26,7 +27,7 @@ const fail = (message: string): never => {
 };
 const wholeSeed = (s: string): number => (/^\d+$/.test(s) ? Number(s) : fail(`a seed is a whole number, got "${s}"`));
 
-const hours = Number(value('--hours') ?? 10);
+const hours = Number(value('--hours') ?? LADDER_HOURS);
 if (!(hours > 0)) fail('--hours takes a positive number of credited hours');
 const seeds = value('--seeds');
 if (seeds !== undefined) {
