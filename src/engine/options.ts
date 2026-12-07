@@ -1,0 +1,78 @@
+/**
+ * Options (spec 07, Settled): what a planet's level grants at set levels, in
+ * its domain. Derived from planet time through `planetLevel`, never stored,
+ * so nothing can take one away or hold one the hours don't support. Pure.
+ */
+import { levelProgress, levelThreshold, planetLevel } from './levels';
+import { activeHabits } from './habit-lookups';
+import { PLANETS, type Planet } from './planets';
+import { TUNING } from './tuning';
+import type { GameState } from './state';
+
+/** What an option grants: allowance points. Chunk 07's building kinds and caste join it with their tickets. */
+export type Grant = { readonly type: 'allowance'; readonly points: number };
+
+/** A grant as the readouts name it: `allowance +1`. */
+export const grantName = (grant: Grant): string => `allowance +${grant.points}`;
+
+/** The grants of `planet`'s levels above `from` up to `to`, in the table's order. */
+export const grantsBetween = (planet: Planet, from: number, to: number): Grant[] =>
+  TUNING.options.filter((o) => o.planet === planet && o.level > from && o.level <= to).map((o) => o.grant);
+
+/** One row of the option table: at `level`, `planet` grants `grant`. */
+export interface Option {
+  readonly planet: Planet;
+  readonly level: number;
+  readonly grant: Grant;
+}
+
+/** `planet`'s level now, from its credited time. */
+export const levelOf = (state: Pick<GameState, 'planetTime'>, planet: Planet): number => planetLevel(state.planetTime[planet] ?? 0, planet);
+
+/** The option rows `state`'s planet levels have reached, in the table's order. */
+export const optionsReached = (state: Pick<GameState, 'planetTime'>): Option[] => TUNING.options.filter((o) => levelOf(state, o.planet) >= o.level);
+
+/** What the planets grant now (spec 07, Engine): the allowance points granted. */
+export const optionsHeld = (state: Pick<GameState, 'planetTime'>): { allowance: number } => ({
+  allowance: optionsReached(state).reduce((n, o) => n + o.grant.points, 0),
+});
+
+/** The allowance points each planet grants now, in Tree order, the planets granting none left out. */
+export const pointsByPlanet = (state: Pick<GameState, 'planetTime'>): { planet: Planet; points: number }[] =>
+  PLANETS.map((planet) => ({ planet, points: optionsReached(state).reduce((n, o) => n + (o.planet === planet ? o.grant.points : 0), 0) })).filter((p) => p.points > 0);
+
+/** Whether the planet row is disclosed (spec 07, Disclosure): any planet has granted an option. Derived: no flag. */
+export const showsPlanets = (state: Pick<GameState, 'planetTime'>): boolean => optionsReached(state).length > 0;
+
+/** One planet as the planet row and its Inspector read it (spec 07, Engine). */
+export interface PlanetReadout {
+  readonly planet: Planet;
+  readonly level: number;
+  /** Its credited hours. */
+  readonly hours: number;
+  /** The credited hours its next level still needs. */
+  readonly toNext: number;
+  /** The options its level has granted, in the table's order. */
+  readonly granted: readonly Grant[];
+  /** Its next option not yet granted, or null with none left. */
+  readonly next: { readonly level: number; readonly grant: Grant } | null;
+  /** The id of the active habit attuned to it, or null with none. */
+  readonly habit: string | null;
+}
+
+/** Each planet in Tree order, as `PlanetReadout` reads it. */
+export const planetReadout = (state: Pick<GameState, 'planetTime' | 'habits'>): PlanetReadout[] =>
+  PLANETS.map((planet) => {
+    const { level, hours } = levelProgress(state, planet);
+    const rows = [...TUNING.options.filter((o) => o.planet === planet)].sort((a, b) => a.level - b.level);
+    const next = rows.find((o) => o.level > level);
+    return {
+      planet,
+      level,
+      hours,
+      toNext: levelThreshold(level + 1, planet) - hours,
+      granted: rows.filter((o) => o.level <= level).map((o) => o.grant),
+      next: next ? { level: next.level, grant: next.grant } : null,
+      habit: activeHabits(state).find((h) => h.planet === planet)?.id ?? null,
+    };
+  });

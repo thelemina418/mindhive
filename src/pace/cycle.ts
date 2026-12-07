@@ -98,6 +98,12 @@ export interface Cycled {
   readonly stopped: boolean;
 }
 
+/** The habit the plain player's next session is on: its active habits in turn, in the order made, by the sessions played so far (null with none). */
+export function nextHabit(state: GameState): string | null {
+  const habits = state.habits.filter((h) => !h.archived);
+  return habits.length ? habits[state.history.filter(isSession).length % habits.length]!.id : null;
+}
+
 /**
  * From tending at `at`: a 50-minute session on the next habit in rotation,
  * ended at its plan, the way back to tending (`backToTending`), then the
@@ -105,9 +111,7 @@ export interface Cycled {
  * `walk`; when one stops short, so does the cycle.
  */
 export function sessionAndBreather(state: GameState, at: number, walk: Walk): Cycled {
-  const habits = state.habits.filter((h) => !h.archived);
-  const habit = habits.length ? habits[state.history.filter(isSession).length % habits.length]!.id : null;
-  state = act(state, { type: 'beginFocus', habit, minutes: FOCUS_MINUTES, at });
+  state = act(state, { type: 'beginFocus', habit: nextHabit(state), minutes: FOCUS_MINUTES, at });
   at += FOCUS_MINUTES * 60 * 1000;
   state = walk(state, at);
   if (state.clock! < at) return { state, at: state.clock!, session: false, breather: false, stopped: true };

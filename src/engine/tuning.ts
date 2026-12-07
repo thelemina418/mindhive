@@ -1,3 +1,5 @@
+import type { Option } from './options';
+
 /**
  * The one table of tunable numbers. Every number the pace runner may tune
  * lives here (ADR 0005's method).
@@ -127,8 +129,21 @@ export const TUNING = {
   comb: { price: 150, points: 1, yield: 3, workers: 2 },
   /** The fort (spec 04, Buildings): it costs `price` honey and `points` of the allowance, and its cell and the held cells beside it recover × `recovery`. */
   fort: { price: 400, points: 2, recovery: 4 },
-  /** The allowance (spec 04, Buildings): the points standing buildings may cost in all, one budget in this chunk. */
+  /** The allowance (spec 04, Buildings; spec 07): the base of the one budget of points standing buildings may cost in all, beside the points bought and the planets' points. */
   allowance: 3,
+  /**
+   * The options (spec 07, Settled): at each row's `level` its `planet` grants
+   * `grant`, derived from planet time and never lost. Chunk 07's kind and
+   * caste rows come with their tickets.
+   */
+  options: [
+    { planet: 'Sun', level: 3, grant: { type: 'allowance', points: 1 } },
+    { planet: 'Sun', level: 6, grant: { type: 'allowance', points: 1 } },
+    { planet: 'Mercury', level: 4, grant: { type: 'allowance', points: 1 } },
+    { planet: 'Moon', level: 4, grant: { type: 'allowance', points: 1 } },
+    { planet: 'Sun', level: 8, grant: { type: 'allowance', points: 1 } },
+    { planet: 'Saturn', level: 5, grant: { type: 'allowance', points: 1 } },
+  ] as readonly Option[],
   /**
    * Strength (spec 05, Settled): each kind's level multiplies its effect by
    * `factor`, and its next level costs `price × growth^level` honey; an

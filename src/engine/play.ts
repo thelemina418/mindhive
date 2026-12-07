@@ -99,10 +99,10 @@ export function play(state: GameState, seconds: number): GameState {
   const heart = heartOf(shell);
   const cells: Record<string, Cell> = { ...state.map.cells };
   const share = state.orders.soldiers / 100;
-  // Strength changes only in tending, so between calls: read once here, it holds for the whole play.
+  // Strength changes only in tending, so between calls: read once here, it holds for the whole play. So does the allowance: focus credits its seconds before playing them, so a level crossed in a call counts from that call's steps.
   const each = strikePerSoldier(state.strength);
   const wax = strengthFactor(state.strength, 'wax');
-  const budget = allowanceTotal(state.strength);
+  const budget = allowanceTotal(state);
   let { brood, soldierBrood, played, gained, lost, cellsTaken, cellsLost, fellAt } = state.hive;
   let honey = state.honey;
   // The state with the defeat, once the heart is taken: recorded and its bounty paid at that step, its tribute after.

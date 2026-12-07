@@ -38,6 +38,7 @@ export { fallen, fallsIn, fortRecovery, front, frontWord, hiveFront, hiveRecover
 export { permits, waitsFor, type Intent, type Permit, type Wait } from './permits';
 export { almanac, almanacNow, dayView, type Almanac, type AlmanacDay, type AlmanacHabit, type AlmanacRow, type AlmanacStats, type DayBlock, type DayView, type LocalDay } from './almanac';
 export { levelProgress, levelThreshold, planetLevel, type LevelProgress } from './levels';
+export { grantName, optionsHeld, planetReadout, showsPlanets, type Grant, type Option, type PlanetReadout } from './options';
 export { attunablePlanets, isIntention, mayReattune, mayRestore, nameTaken, nextHabitId } from './habits';
 export { bankedFor, elapsedSeconds, pastPlanSeconds, plannedBegin, plannedBreather, plannedEndReached, remainingSeconds, secondsToAnnouncedEnd, sessionBreather } from './focus';
 export { isFocusLength, isNewHabit, planDraft, settlePlan, type NewHabit, type PlanChange, type PlanDraft, type PlanRefusal, type SettledPlan } from './plan';

@@ -1,5 +1,5 @@
 /** The Inspector's lines for a clicked cell (spec 02, Ledger and Inspector). */
-import { bees, cellHoneyRate, depthOf, fallsIn, fortRecovery, front, frontWord, fullShellHold, HEART, heartOf, hiveFront, honeyRate, inBivouac, judged, neighbours, MOST_LEVELS, posts, POWER_NAMES, press, pushedOn, QUEEN_POWERS, recoveryOn, shellOf, shellRecoveryOn, showsJelly, strengthFactor, strikes, TUNING, type BuildingKind, type GameState } from '../engine/engine';
+import { bees, cellHoneyRate, grantName, habitById, planetReadout, PLANET_SYMBOL, type Planet, depthOf, fallsIn, fortRecovery, front, frontWord, fullShellHold, HEART, heartOf, hiveFront, honeyRate, inBivouac, judged, neighbours, MOST_LEVELS, posts, POWER_NAMES, press, pushedOn, QUEEN_POWERS, recoveryOn, shellOf, shellRecoveryOn, showsJelly, strengthFactor, strikes, TUNING, type BuildingKind, type GameState } from '../engine/engine';
 import { fmt, fmtRate, perSecond } from '../engine/num';
 
 /** Whose a cell is: the hive's, the shell's (by its name), or one of the two hearts. */
@@ -126,6 +126,30 @@ export const inspectorLines = (state: GameState, key: string): string[] =>
   inBivouac(state)
     ? [cellLine(state, key), state.map.cells[key]?.side === 'shell' ? holdLine(state, key) : null].filter((l): l is string => l !== null)
     : [cellLine(state, key), buildingLine(state, key), workerLine(state, key), holdLine(state, key), strikeLine(state, key), pressLine(state, key), queenLine(state, key)].filter((l): l is string => l !== null);
+
+/** Levels as a list: `level 3`, `levels 3 and 6`, `levels 3, 6 and 8`. */
+const levelList = (levels: readonly number[]): string =>
+  levels.length === 1 ? `level ${levels[0]}` : `levels ${levels.slice(0, -1).join(', ')} and ${levels.at(-1)}`;
+
+/**
+ * A planet's Inspector lines (spec 07, The Inspector): its level and the
+ * hours to the next (`☉ Sun · level 3 · 3 h to 4`), its habit, the
+ * allowance its levels have granted and from which (`Allowance +1 · from
+ * level 3`), and its next grant (`Next · level 6 · allowance +1`).
+ */
+export function planetLines(state: GameState, planet: Planet): string[] {
+  const p = planetReadout(state).find((r) => r.planet === planet)!;
+  const toNext = Math.ceil(p.toNext * 10 - 1e-9) / 10;
+  const habit = habitById(state, p.habit)?.name;
+  const allowance = p.granted.reduce((n, g) => n + g.points, 0);
+  const from = levelList(TUNING.options.filter((o) => o.planet === planet && o.level <= p.level).map((o) => o.level));
+  return [
+    `${PLANET_SYMBOL[planet]} ${planet} · level ${p.level} · ${toNext} h to ${p.level + 1}`,
+    ...(habit === undefined ? [] : [`Habit · ${habit}`]),
+    ...(allowance > 0 ? [`Allowance +${allowance} · from ${from}`] : []),
+    ...(p.next ? [`Next · level ${p.next.level} · ${grantName(p.next.grant)}`] : []),
+  ];
+}
 
 /** The ledger's lines: honey and its rate, the bees by caste, royal jelly once shown (null before), then the front's word. */
 export function ledgerLines(state: GameState): { honey: string; bees: string; jelly: string | null; front: string } {

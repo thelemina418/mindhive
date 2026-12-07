@@ -10,6 +10,8 @@ import { fortCovers, hiveFrontOf, pushedOn } from './front';
 import { shellOf, type Shell } from './shells';
 import { byRally } from './rally';
 import { allowanceTotal } from './strength';
+import { pointsByPlanet } from './options';
+import { PLANET_SYMBOL } from './planets';
 import { TUNING } from './tuning';
 import { forbids, vowsNow } from './vows';
 import { BUILDING_KINDS, type BuildingKind, type Buildings, type BuildPlan, type ByKind, type GameState, type VowId } from './state';
@@ -23,8 +25,8 @@ export const points = (kind: BuildingKind): number => TUNING[kind].points;
 /** The points the standing `buildings` cost in all. */
 export const pointsUsed = (buildings: Buildings): number => Object.values(buildings).reduce((n, kind) => n + points(kind), 0);
 
-/** The allowance (spec 04, Buildings; spec 05): the points standing buildings cost, and the budget, its base plus the points bought. */
-export const allowance = (state: GameState): { used: number; total: number } => ({ used: pointsUsed(state.buildings), total: allowanceTotal(state.strength) });
+/** The allowance (spec 04, Buildings; spec 05; spec 07): the points standing buildings cost, and the budget, its base plus the points bought and the planets' points. */
+export const allowance = (state: GameState): { used: number; total: number } => ({ used: pointsUsed(state.buildings), total: allowanceTotal(state) });
 
 /** All of a count by kind. */
 export const total = (counts: ByKind): number => BUILDING_KINDS.reduce((n, kind) => n + counts[kind], 0);
@@ -119,10 +121,11 @@ export interface PlanItem {
   readonly next: boolean;
 }
 
-/** The build plan readout (spec 04, UI): its kinds in order, each with its price and points, the next marked, and the allowance (`1 of 3`). */
+/** The build plan readout (spec 04, UI): its kinds in order, each with its price and points, the next marked, and the allowance (`1 of 3`), naming the planets' points (`1 of 5 · ☉ +1 · ☽ +1`, spec 07). */
 export function planReadout(state: GameState): { kinds: readonly PlanItem[]; allowance: string } {
   const { used, total: budget } = allowance(state);
   const { next } = passedOver(state.buildPlan, vowsNow(state));
   const kinds = state.buildPlan.kinds.map((kind, i) => ({ kind, price: `${price(shellOf(state), kind)} honey`, points: points(kind) === 1 ? '1 point' : `${points(kind)} points`, next: i === next }));
-  return { kinds, allowance: `${used} of ${budget}` };
+  const planets = pointsByPlanet(state).map((p) => `${PLANET_SYMBOL[p.planet]} +${p.points}`);
+  return { kinds, allowance: [`${used} of ${budget}`, ...planets].join(' · ') };
 }

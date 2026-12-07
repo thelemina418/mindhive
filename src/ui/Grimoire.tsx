@@ -5,7 +5,7 @@
  * and on the view's button. The words name things; none teaches the Tree.
  */
 import type { Signal } from '@preact/signals';
-import { byLaterShell, grimoireEntries, SHARE_STEP, TUNING, type Action, type Concept, type GameState } from '../engine/engine';
+import { byLaterShell, grimoireEntries, PLANET_SYMBOL, PLANETS, SHARE_STEP, TUNING, type Action, type Concept, type GameState } from '../engine/engine';
 import { OPENING } from './Opening';
 
 /** One entry's words: a title and its paragraphs, at most about 80 words in all. */
@@ -94,7 +94,10 @@ export const ENTRIES: Readonly<Record<Concept, Entry>> = {
   },
   Allowance: {
     title: 'Allowance',
-    body: [`The points standing buildings may cost in all: ${TUNING.allowance}, and one more for each point bought with honey beside it. Each point bought costs more than the last, and lasts until the swarm. A rarer kind costs more. While the plan’s next kind would cost more than is free, it waits.`],
+    body: [
+      `The points standing buildings may cost in all: ${TUNING.allowance}, and one more for each point bought with honey beside it. Each point bought costs more than the last, and lasts until the swarm. A rarer kind costs more. While the plan’s next kind would cost more than is free, it waits.`,
+      'A planet’s level grants points too, at set levels. They join the same budget, and the swarm keeps them: a planet’s level is never lost.',
+    ],
   },
   Strength: {
     title: 'Strength',
@@ -188,7 +191,21 @@ export const ENTRIES: Readonly<Record<Concept, Entry>> = {
     title: 'Habit',
     body: ['A real-world practice: a name and one planet. Each planet holds at most one habit. Its sessions’ minutes count toward that planet’s time, and every session’s toward ☉’s. Archive a habit to set it aside; its history stays.'],
   },
+  'Planet level': {
+    title: 'Planet level',
+    body: [
+      'A planet’s lifelong standing, earned by real hours of credited focus on its habit; ☉’s by every session. Levels never fall: no swarm, re-attunement or archive takes one away.',
+      `At set levels a planet grants the hive something in its domain, for good: ${allowanceLevels()}. Click a planet in the row to see its level, the hours to the next and what it grants.`,
+    ],
+  },
 };
+
+/** The levels that grant allowance points, planet by planet in Tree order: `allowance points, ♄ at level 5, ☉ at levels 3, 6 and 8`. */
+function allowanceLevels(): string {
+  const list = (ls: readonly number[]) => (ls.length === 1 ? `level ${ls[0]}` : `levels ${ls.slice(0, -1).join(', ')} and ${ls.at(-1)}`);
+  const planets = PLANETS.map((p) => ({ p, levels: TUNING.options.filter((o) => o.planet === p && o.grant.type === 'allowance').map((o) => o.level) })).filter((x) => x.levels.length > 0);
+  return ['allowance points', ...planets.map(({ p, levels }) => `${PLANET_SYMBOL[p]} at ${list(levels)}`)].join(', ');
+}
 
 export interface GrimoireProps {
   state: GameState;
