@@ -58,7 +58,7 @@ export { levelPrice, strengthFactor, strikePerSoldier } from './strength';
 export { mayBuyLevel, showsStrength, strengthReadout, type LevelReadout, type Per, type StrengthReadout } from './buying';
 export { wholeMinutes } from './minutes';
 export { seeOpening, showsOpening } from './opening';
-export { carriedOn, carriedReadout, seeCarried, showsCarried, type CarriedPlate } from './carried';
+export { carriedDeedsOn, carriedLines, carriedOn, carriedReadout, seeCarried, showsCarried, type CarriedPlate } from './carried';
 export { byLaterShell, CONCEPTS, FLAGGED, grimoireEntries, hasUnseen, NO_GRIMOIRE, type Concept, type Flagged, type Grimoire, type GrimoireEntry, type LaterShell } from './grimoire';
 
 /**

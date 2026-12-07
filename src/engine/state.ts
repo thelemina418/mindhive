@@ -61,6 +61,8 @@ export interface GameState {
   readonly openingSeen: boolean;
   /** The carried plate (spec 07, Disclosure): owed by a save that arrived already holding an option, seen once dismissed, never owed by a new game. */
   readonly carried: CarriedPlate;
+  /** The carried plate's achievements (spec 08): owed by a save whose built `deeds` award any, seen once dismissed, never owed otherwise. */
+  readonly carriedDeeds: CarriedPlate;
   /** The Grimoire's entries read and its flagged concepts appeared (spec 03, Grimoire). */
   readonly grimoire: Grimoire;
   /**
@@ -156,6 +158,7 @@ export const initialState = (seed = 0, shell: ShellId = 'lilith'): GameState => 
   mute: false,
   openingSeen: false,
   carried: 'never',
+  carriedDeeds: 'never',
   grimoire: NO_GRIMOIRE,
   deeds: null,
   ladder: { shell, defeats: [] },

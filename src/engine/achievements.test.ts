@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { achievementsHeld, advance, returnReport, advanceTo, breatherRate, honeyRate, pushedOn, recoveryOn, shellOf, shellRecoveryOn, strengthReadout, strikes, type Defeat, type GameState, type ShellId, type VowId } from './engine';
+import { achievementReadout, achievementsHeld, advance, returnReport, advanceTo, breatherRate, cellHoneyRate, HEART, honeyRate, pushedOn, recoveryOn, shellOf, shellRecoveryOn, strengthReadout, strikes, type Deeds, type Defeat, type GameState, type ShellId, type VowId } from './engine';
 import { acted, habited } from './cadence.test-helper';
 import { crafted, lastCell } from './ground.test-helper';
 import { D } from './num';
@@ -161,5 +161,48 @@ describe('the return report names an achievement first held during it', () => {
     const again = onLast('lilith', [], ['lilith', 'lilith']);
     expect(achievementsHeld(again)).toEqual(['iterum']);
     expect(returnReport(ended(again)).some((l) => l.kind === 'achievement')).toBe(false);
+  });
+});
+
+/** A built save's deeds with none that award anything: no swarm, no Abyss, nothing made, nothing unsealed or fulfilled. */
+const NONE: Deeds = { swarms: 0, abyssCrossed: false, stonesMade: 0, unsealed: [], vowsFulfilled: [], shellsFallen: [] };
+
+/** A new game carrying a built save's `deeds`, with none of the rewrite's defeats. */
+const carrying = (deeds: Partial<Deeds>, state: GameState = habited()): GameState => ({ ...state, deeds: { ...NONE, ...deeds } });
+
+describe('the built save’s deeds award their achievements (spec 08, The achievements)', () => {
+  it('awards each from its built deed alone', () => {
+    expect(achievementsHeld(carrying({ vowsFulfilled: ['Wards'] }))).toEqual(['votum']);
+    expect(achievementsHeld(carrying({ abyssCrossed: true }))).toEqual(['transitus']);
+    expect(achievementsHeld(carrying({ swarms: 1 }))).toEqual(['examen']);
+    expect(achievementsHeld(carrying({ stonesMade: 1 }))).toEqual(['opus']);
+    expect(achievementsHeld(carrying({ unsealed: ['Mercury'] }))).toEqual(['apertum']);
+  });
+
+  it('awards one achievement for a count, never one per unit', () => {
+    expect(achievementsHeld(carrying({ swarms: 12, stonesMade: 4 }))).toEqual(['examen', 'opus']);
+    expect(achievementReadout(carrying({ swarms: 12 })).map((a) => a.name)).toEqual(['Examen']);
+  });
+
+  it('awards nothing for the shells fallen, nor for no deeds or none that count', () => {
+    expect(achievementsHeld(carrying({ shellsFallen: ['Mars', 'Venus'] }))).toEqual([]);
+    expect(achievementsHeld(carrying({}))).toEqual([]);
+    expect(achievementsHeld(habited())).toEqual([]);
+  });
+
+  it('holds a deed’s achievement once beside the same achievement from a defeat', () => {
+    expect(achievementsHeld(carrying({ abyssCrossed: true, vowsFulfilled: ['Wards'] }, withDefeats([...VOTUM, ...TRANSITUS])))).toEqual(['votum', 'transitus']);
+  });
+
+  it('Examen: the breather’s rate; Opus: honey from deposits; Apertum: the shell’s recovery ÷', () => {
+    const plain = habited();
+    expect(breatherRate(carrying({ swarms: 1 }))).toBeCloseTo(2.1);
+    // A held ×4 deposit beside the Heart's ring, with bees for every post.
+    const ground = crafted({ '2,0': { side: 'hive', yield: 4, hold: D(100) } }, 400);
+    const opus = carrying({ stonesMade: 1 }, ground);
+    expect(cellHoneyRate(opus, '2,0').toNumber() / cellHoneyRate(ground, '2,0').toNumber()).toBeCloseTo(1.05);
+    expect(cellHoneyRate(opus, HEART).toNumber()).toBeCloseTo(cellHoneyRate(ground, HEART).toNumber());
+    const [key] = Object.entries(strikes(plain)).sort(([, a], [, b]) => b - a)[0]!;
+    expect(shellRecoveryOn(plain, key) / shellRecoveryOn(carrying({ unsealed: ['Mercury'] }), key)).toBeCloseTo(1.05);
   });
 });

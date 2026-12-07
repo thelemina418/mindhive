@@ -126,3 +126,40 @@ describe('the carried plate (spec 07, Disclosure)', () => {
     expect(plate(root)).toBeNull();
   });
 });
+
+describe('the carried plate’s achievements (spec 08, The built save’s deeds)', () => {
+  /** The lines `root`'s plate shows, its control aside. */
+  const lines = (root: Element) => [...plate(root)!.querySelectorAll('p:not(.carried-actions)')].map(text);
+
+  it('an imported save shows its planets’ lines and its achievements’ lines once, never again after a reload', async () => {
+    const { b, open } = inBrowser(apply(hived(), { type: 'seeOpening', at: 0 }));
+    const first = open();
+    expect(first.tab.importText(BUILT_V30)).toBe(true);
+    first.redraw();
+    await click([...first.root.querySelectorAll('button')].find((el) => text(el) === 'Begin'));
+    first.redraw();
+    // The fixture: 12 swarms and five planets unsealed, `stonesMade` 0, no vow fulfilled, the Abyss uncrossed.
+    expect(lines(first.root)).toEqual(['♄ Saturn · level 7 · allowance +1', '☉ Sun · level 11 · allowance +3', '☽ Moon · level 12 · allowance +1', 'Examen · breathers ×1.05', 'Apertum · expansion ×1.05']);
+    await click(plate(first.root)?.querySelector('button'));
+    first.redraw();
+    expect(plate(first.root)).toBeNull();
+    expect([first.tab.state.value.carried, first.tab.state.value.carriedDeeds]).toEqual(['seen', 'seen']);
+    first.tab.page.pagehide();
+    b.pass(1_000);
+    expect(plate(open().root)).toBeNull();
+  });
+
+  it('a save that already saw chunk 07’s plate shows only its achievements’ lines', () => {
+    const seen: GameState = { ...carriedSave(), carried: 'seen', deeds: { swarms: 0, abyssCrossed: true, stonesMade: 2, unsealed: [], vowsFulfilled: ['Wards'], shellsFallen: ['Mars'] }, carriedDeeds: 'owed' };
+    const { root } = inBrowser(seen).open();
+    expect(lines(root)).toEqual(['Votum · holding ×1.05', 'Transitus · hatching ×1.05', 'Opus · deposits ×1.05']);
+  });
+
+  it('a new game never shows them', async () => {
+    const { tab, root, redraw } = inBrowser(initialState(5)).open();
+    await click([...root.querySelectorAll('button')].find((el) => text(el) === 'Begin'));
+    redraw();
+    expect(tab.state.value.carriedDeeds).toBe('never');
+    expect(plate(root)).toBeNull();
+  });
+});

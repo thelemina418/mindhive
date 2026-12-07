@@ -5293,3 +5293,22 @@ Pace: nothing moved; this ticket changes no code.
 **Pace runner**: pace-moving, not the re-derivation owner. The plain player takes no vow (ADR 0005), so Votum and Triplex never act in its run; Iterum acts from its first repeated defeat (its farming rungs), Transitus from Choronzon's fall, Corona from Thaumiel's. The CI pace run's result is under **CI** below; pins that fail wait for #291.
 
 **CI**: check and fast green (run 47917744382). Pace by hand (run 47918124503): nothing moved. Every fall from Lilith through Gha'agsheblah equals its pin (199 876 s), and Choronzon falls at 274 915 s as in #286's and #287's runs: the plain player repeats no defeat before her, takes no vow, and the run ends before Transitus or Corona would act. The same six pins fail as in #287, all from reaching Choronzon (#285). They wait for #291.
+
+### #289 Achievements 08: The built save's deeds, the carried plate and save v12
+
+**Built**
+
+- `src/engine/achievements.ts`: `AchievementId` gains the import-only `examen`, `opus`, `apertum` (names in `ACHIEVEMENT_NAME`). `DEED` reads `deeds`: `vowsFulfilled` not empty also holds Votum, `abyssCrossed` also holds Transitus, `swarms` ≥ 1 holds Examen, `stonesMade` ≥ 1 holds Opus, `unsealed` not empty holds Apertum. A count holds one achievement, never one per unit; `shellsFallen` holds none.
+- `TUNING.achievements`: three rows after Corona, every factor 1.05: Examen `breathers`, Opus `deposits`, Apertum `expansion` (the shell's recovery is divided by it, as Mercury's blessing is).
+- Save v12: `carriedDeeds` (`'owed' | 'seen' | 'never'`). The v11 → v12 migration sets it owed when the save's `deeds` award an achievement, else never; deeds of the wrong shape pass on for the shape check to reject. The built-save import sets it the same way (`carriedDeedsOn`); a new game starts never owed.
+- The carried plate (`Carried.tsx`, `carriedLines`): the planets' lines when `carried` is owed, then the achievements' lines when `carriedDeeds` is, each `Examen · breathers ×1.05` as the bivouac shows it. It shows when either is owed, after the Opening. `Continue` marks each owed part seen and leaves a never-owed one never.
+- Tests: `src/engine/achievements.test.ts` (each built deed alone, 12 swarms one Examen, `shellsFallen` nothing, each import-only factor on its rate), `src/save/carried-deeds-save.test.ts` (the migration, the import from the v30 fixture, round-trip, refusal), `src/ui/carried.test.tsx` (the App through the host: the imported save's both parts once and not after a reload; a save that saw chunk 07's plate, only the achievements; a new game, never). The version assertions moved to 12; `played` in `store.test-helper.ts` owes `carriedDeeds`, as its deeds award achievements.
+
+**Improvised**
+
+- **The plate's achievement lines are those the deeds alone award**, read with no defeats, so a migrated save holding achievements from its own defeats shows only what it carried. They use the bivouac's `name · rate ×factor` form, so no new copy.
+- **`Continue` marks seen only what was owed.** A part never owed stays `never`, keeping `carried`'s meaning from chunk 07.
+
+**Pace runner**: not pace-moving. The plain player's start has no `deeds` (`deeds: null`), so the three new rows never act in its run; the imported start reads deeds in #290.
+
+**CI**: see the ticket's report.
