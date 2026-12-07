@@ -5,22 +5,23 @@
  */
 import { fallen } from './front';
 import { rolls, toSeed } from './rng';
-import { SHELLS, shellOf, type ShellId } from './shells';
-import { attempt, type Defeat, type GameState, type Orders } from './state';
-import { showsVows } from './vows';
+import { SHELLS, shellById, shellOf, type ShellId } from './shells';
+import { attempt, inBivouac, type Defeat, type GameState, type Orders } from './state';
+import { noteFlags } from './grimoire';
 
-/** Whether Swarm is offered: any defeat recorded, and not in the bivouac. */
-export const showsSwarm = (state: GameState): boolean => state.ladder.defeats.length > 0 && state.bivouac === null;
-
-/** Whether the swarm may be taken now, its cadence aside: `permits` adds the waits (tending, no report owed). */
-export const maySwarm = showsSwarm;
+/**
+ * Whether Swarm is offered, and may be taken, its cadence aside: any defeat
+ * recorded, and not in the bivouac. `permits` adds the waits (tending, no
+ * report owed).
+ */
+export const showsSwarm = (state: GameState): boolean => state.ladder.defeats.length > 0 && !inBivouac(state);
 
 /** The one line Swarm asks before leaving a shell that still stands (`Swarm · Gamaliel stands · no bounty`), or null from a fallen one, which it leaves at once. */
 export const swarmAsks = (state: GameState): string | null => (fallen(state) ? null : `Swarm · ${shellOf(state).name} stands · no bounty`);
 
 /** The next shell up: the one after the highest defeated, or the highest defeated when none is after it (Gha'agsheblah). */
 export function nextUp(defeats: readonly Defeat[]): ShellId {
-  const highest = Math.max(0, ...defeats.map((d) => SHELLS.findIndex((s) => s.id === d.shell)));
+  const highest = Math.max(0, ...defeats.map((d) => shellById(d.shell).place));
   return SHELLS[Math.min(highest + 1, SHELLS.length - 1)]!.id;
 }
 
@@ -40,13 +41,11 @@ export const rallyOn = (orders: Orders, cells: GameState['map']['cells']): Order
  * first bivouac to show the vows.
  */
 export function swarm(state: GameState): GameState {
-  if (!maySwarm(state)) return state;
+  if (!showsSwarm(state)) return state;
   const shell = nextUp(state.ladder.defeats);
   const cleared = attempt(nextSeed(state.map.seed), shell);
-  const { flagged } = state.grimoire;
   // The Swarm's entry, and the Vow's when this bivouac is the first to show the vows.
-  const fresh = (showsVows(state) ? (['Swarm', 'Vow'] as const) : (['Swarm'] as const)).filter((c) => !flagged.includes(c));
-  return {
+  return noteFlags({
     ...state,
     ...cleared,
     ladder: { ...state.ladder, shell },
@@ -56,6 +55,5 @@ export function swarm(state: GameState): GameState {
     heldSinceBivouac: [],
     orders: rallyOn(state.orders, cleared.map.cells),
     buildPlan: { kinds: state.buildPlan.kinds, next: 0 },
-    grimoire: fresh.length === 0 ? state.grimoire : { ...state.grimoire, flagged: [...flagged, ...fresh] },
-  };
+  }, ['Swarm', 'Vow']);
 }

@@ -60,7 +60,7 @@ describe('the vows offered (spec 06, Vows)', () => {
     const taken = acted(secondBivouac(), { type: 'takeVow', vow: 'ascesis', at: AT });
     expect(vowReadout(taken)).toEqual([
       { vow: 'adamant', name: 'Adamant', effect: 'shell recovery ×1.5', taken: false, bountyFactor: 1.5 },
-      { vow: 'unwalled', name: 'Unwalled', effect: 'no forts', taken: false, bountyFactor: 1.5 },
+      { vow: 'unwalled', name: 'Unwalled', effect: 'no fort deploys', taken: false, bountyFactor: 1.5 },
       { vow: 'ascesis', name: 'Ascesis', effect: 'brood ×0.75', taken: true, bountyFactor: 1.5 },
     ]);
   });

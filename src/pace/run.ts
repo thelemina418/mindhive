@@ -165,7 +165,7 @@ function sidesChanged(a: GameState, b: GameState): number {
 }
 
 /** An attempt as the run keeps it while it lasts. */
-interface Open {
+interface Ongoing {
   readonly shell: ShellId;
   readonly from: number;
   readonly powers: readonly QueenPower[];
@@ -176,7 +176,7 @@ interface Open {
   readonly jelly: GameState['jelly'];
 }
 
-const opened = (state: GameState, powers: readonly QueenPower[]): Open => ({
+const begin = (state: GameState, powers: readonly QueenPower[]): Ongoing => ({
   shell: state.ladder.shell,
   from: state.credited / 3600,
   powers,
@@ -186,11 +186,11 @@ const opened = (state: GameState, powers: readonly QueenPower[]): Open => ({
   jelly: state.jelly,
 });
 
-/** `open` closed at `state`: its bounty, if its shell fell in it, and the rest of the royal jelly it gained as tribute. */
-function closed(open: Open, state: GameState): Omit<Attempt, 'longest'> {
+/** `ongoing` ended at `state`: its bounty, if its shell fell in it, and the rest of the royal jelly it gained as tribute. */
+function ended(ongoing: Ongoing, state: GameState): Omit<Attempt, 'longest'> {
   const { defeats } = state.ladder;
-  const bounty = defeats.length > open.defeats ? paid(defeats, defeats.length - 1) : 0;
-  const { defeats: _, jelly, ...kept } = open;
+  const bounty = defeats.length > ongoing.defeats ? paid(defeats, defeats.length - 1) : 0;
+  const { defeats: _, jelly, ...kept } = ongoing;
   return { ...kept, to: state.credited / 3600, bounty, tribute: toNumber(sub(state.jelly, jelly)) - bounty };
 }
 
@@ -241,7 +241,7 @@ function playLadder(start: GameState, { hours, until, farming }: Rules): PaceRep
   const buys: (readonly Bought[])[] = [];
   let fallbacks = 0;
   const attempts: Omit<Attempt, 'longest'>[] = [];
-  let open = opened(state, []);
+  let ongoing = begin(state, []);
   const rungs: { rung: Omit<Rung, 'taken'>; attempt: number }[] = [];
   const readGround = () => {
     if (state.credited < nextHour * 3600) return;
@@ -279,7 +279,7 @@ function playLadder(start: GameState, { hours, until, farming }: Rules): PaceRep
             changes[hour] = (changes[hour] ?? 0) + moved;
             const seen = flickered(taken, state, step);
             taken = seen.taken;
-            open.flicker.push(...seen.flicker);
+            ongoing.flicker.push(...seen.flicker);
           }
           state = step;
           note();
@@ -313,10 +313,10 @@ function playLadder(start: GameState, { hours, until, farming }: Rules): PaceRep
     if (fallen(state)) {
       // The shell fell in the session just played out: the plain player swarms in this tending and climbs.
       const up = climb(state, at);
-      if (farming && open.shell !== SHELLS[0]!.id) rungs.push({ rung: { retaken: open.shell, retake: farm(state, at, copy), next: up.state.ladder.shell }, attempt: attempts.length + 1 });
-      attempts.push(closed(open, state));
+      if (farming && ongoing.shell !== SHELLS[0]!.id) rungs.push({ rung: { retaken: ongoing.shell, retake: farm(state, at, copy), next: up.state.ladder.shell }, attempt: attempts.length + 1 });
+      attempts.push(ended(ongoing, state));
       state = up.state;
-      open = opened(state, up.bought);
+      ongoing = begin(state, up.bought);
       deepest = deepestHeld(state);
       taken = new Map();
       note();
@@ -329,13 +329,13 @@ function playLadder(start: GameState, { hours, until, farming }: Rules): PaceRep
       fortMoves[hour] = (fortMoves[hour] ?? 0) + 1;
     }
     // What the honey could buy is counted as the player arrives at its purchases, before it buys.
-    open.afford.push(couldAfford(state));
+    ongoing.afford.push(couldAfford(state));
     const buying = buyStrength(state, at);
     state = buying.state;
     buys.push(buying.bought);
     fallbacks += buying.fallbacks;
   }
-  attempts.push(closed(open, state));
+  attempts.push(ended(ongoing, state));
   const credited = state.credited / 3600;
   const byHour = (counts: readonly number[]) => Array.from({ length: Math.ceil(credited) }, (_, i) => counts[i] ?? 0);
   const timeline = [...reached, ...events].sort((a, b) => a.hours - b.hours);

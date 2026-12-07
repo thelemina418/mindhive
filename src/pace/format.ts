@@ -1,5 +1,5 @@
 import { HORIZON_HOURS } from './buy';
-import { nextBetter, jellyRate, type Rung, type Yield } from './farming';
+import { nextBetter, jellyRate, type Rung, type Earned } from './farming';
 import { FLICKER_MINUTES } from './flicker';
 import { MAX_GAP_HOURS } from './gaps';
 import { FALLS, MILESTONES, type Attempt, type PaceReport } from './run';
@@ -37,7 +37,7 @@ const powerWords = (report: PaceReport): string => powers(report).map((p) => `${
 const flickerWords = (a: Attempt): string => (a.flicker.length === 0 ? 'none' : `${a.flicker.length}`);
 
 /** `3 over 2.5h`: a yield's jelly and time, or that it didn't fall. */
-const yieldWords = (y: Yield | null): string => (y === null ? 'didn’t fall' : `${y.jelly.toFixed(2)} over ${h(y.hours)}`);
+const earnedWords = (y: Earned | null): string => (y === null ? 'didn’t fall' : `${y.jelly.toFixed(2)} over ${h(y.hours)}`);
 
 /** A Queen power's name, as the bivouac's panel reads it. */
 const NAMES: { readonly [P in QueenPower]: string } = { fecund: 'Fecund', viaticum: 'Viaticum', quickening: 'Quickening', temenos: 'Temenos' };
@@ -45,7 +45,7 @@ const powerName = (power: QueenPower): string => NAMES[power];
 
 /** One rung of the farming check: `Gamaliel retaken 1.20 a credited hour (3.00 over 2.5h) · Samael taken 2.00 (32.00 over 16.0h)`. */
 const rungWords = (r: Rung): string =>
-  `${shellById(r.retaken).name} retaken ${jellyRate(r.retake).toFixed(2)} (${yieldWords(r.retake)}) · ${shellById(r.next).name} taken ${jellyRate(r.taken).toFixed(2)} (${yieldWords(r.taken)})`;
+  `${shellById(r.retaken).name} retaken ${jellyRate(r.retake).toFixed(2)} (${earnedWords(r.retake)}) · ${shellById(r.next).name} taken ${jellyRate(r.taken).toFixed(2)} (${earnedWords(r.taken)})`;
 
 /** The attempt's lines: its shell and bounds, each milestone into it, its per-attempt targets, its royal jelly and the powers it began with. */
 function attemptLines(report: PaceReport, a: Attempt, i: number): string[] {
