@@ -40,6 +40,7 @@ export { isFocusLength, isNewHabit, planDraft, settlePlan, type NewHabit, type P
 export { breatherLength } from './breather';
 export { heldGround, returnReport, reportStart, toHeart, type ReportLine, type ReportLineKind } from './report';
 export { goal } from './goal';
+export { bounty, bountyNow, defeatsOf, paid, showsJelly } from './ladder';
 export { levelPrice, strengthFactor, strikePerSoldier } from './strength';
 export { mayBuyLevel, showsStrength, strengthReadout, type LevelReadout, type Per, type StrengthReadout } from './buying';
 export { wholeMinutes } from './minutes';

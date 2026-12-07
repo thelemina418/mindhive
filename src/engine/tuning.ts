@@ -57,6 +57,14 @@ export const TUNING = {
     prices: 1,
   },
   /**
+   * The bounty (spec 06, Settled): a shell's first defeat pays
+   * `base × growth^place` royal jelly (Lilith's place 0), each later defeat of
+   * it the first × `repeat^k` after k before, rounded to whole jelly.
+   */
+  bounty: { base: 10, growth: 1.8, repeat: 0.25 },
+  /** Vows (spec 06, Settled): each vow the attempt is bound to multiplies its bounty by `bounty`. */
+  vows: { bounty: 1.5 },
+  /**
    * The brood (spec 02, Hatch): it starts at `start` bees and grows by
    * `hatch` bees/s plus `perCell` per cell the hive holds. Nothing caps it.
    */

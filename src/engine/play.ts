@@ -6,7 +6,8 @@
  * hatch, harvest, strike, take, recover and push back, then deploy from the
  * build plan. The hive's strength (spec 05) quickens the hatching (brood),
  * each soldier's strike (stingers) and its held ground's recovery (wax). It
- * stops once the shell attempted has fallen. Every rule reads that shell's
+ * stops once the shell attempted has fallen: the step its heart is taken
+ * records the defeat and pays its bounty (`defeat`). Every rule reads that shell's
  * table entry (`SHELLS`): its grid, holds and push back.
  * Pure.
  */
@@ -16,6 +17,7 @@ import { castes, harvestOrder, harvestRate, hatchRate, hatchSoldiers } from './h
 import { fallen, frontOf, heldRecovery, hiveFrontOf, hiveRecovery, pushedOn, pushKey, shellRecovery, standsFast, strikableFront, strikeOn, type FrontCell, type PushKey } from './front';
 import { depthOf, fullShellHold, heartOf, type Cell } from './map';
 import { shellOf, type Shell } from './shells';
+import { defeat } from './ladder';
 import { allowanceTotal, strengthFactor, strikePerSoldier } from './strength';
 import { TUNING } from './tuning';
 import type { Buildings, GameState } from './state';
@@ -79,7 +81,8 @@ function writeBack(cells: Record<string, Cell>, shell: readonly ShellCell[], hiv
  * The hive played for `seconds` of simulated time: as many whole one-second
  * steps as it and the carried remainder make, the rest carried. Time is
  * counted in whole milliseconds, so many small advances equal one large one.
- * Once the shell's heart is taken nothing more plays and nothing is carried.
+ * Once the shell's heart is taken nothing more plays and nothing is carried:
+ * that step records the defeat and pays the bounty.
  */
 export function play(state: GameState, seconds: number): GameState {
   if (!(seconds > 0) || !Number.isFinite(seconds) || fallen(state)) return state;
@@ -97,6 +100,8 @@ export function play(state: GameState, seconds: number): GameState {
   const budget = allowanceTotal(state.strength);
   let { brood, soldierBrood, played, gained, lost, cellsTaken, cellsLost, fellAt } = state.hive;
   let honey = state.honey;
+  // The defeat, once the heart is taken: recorded and its bounty paid at that step.
+  let won: Pick<GameState, 'ladder' | 'jelly'> | null = null;
   let { deployed, buildingsLost } = state.hive;
   let buildings = state.buildings;
   let plan = state.buildPlan;
@@ -162,6 +167,7 @@ export function play(state: GameState, seconds: number): GameState {
       if (taken.has(heart)) {
         fellAt = played;
         carry = 0;
+        won = defeat(state);
         break;
       }
       survey();
@@ -207,6 +213,7 @@ export function play(state: GameState, seconds: number): GameState {
   writeBack(cells, worked, held);
   return {
     ...state,
+    ...won,
     honey,
     buildings,
     buildPlan: plan,

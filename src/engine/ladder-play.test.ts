@@ -53,7 +53,7 @@ describe('a later shell in play (spec 06, Shells)', () => {
     const s = crafted({ '2,0': { side: 'hive', yield: 4 } }, 20, 'samael');
     expect(goal(s)).toBe('Deploy a comb on a deposit');
     expect(goal({ ...s, buildings: { '2,0': 'comb' } })).toBe("Take Samael's heart");
-    expect(goal(advance(lastCell(), 1, 'focus'))).toBe("Gha'agsheblah has fallen");
+    expect(goal(advance(lastCell(), 1, 'focus'))).toBe('Swarm');
   });
 
   it('is named by the return report: its fall, and the cells to its heart', () => {

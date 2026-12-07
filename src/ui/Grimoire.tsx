@@ -126,6 +126,16 @@ export const ENTRIES: Readonly<Record<Concept, Entry>> = {
     body: ['A rival hive the hive attacks, each named for a qliphah. Its cells hold harder the deeper they lie, and its heart hardest of all. Taking its heart defeats it.'],
   },
   Lilith: { title: 'Lilith', body: ['Averse to Malkuth'] },
+  'Royal jelly': {
+    title: 'Royal jelly',
+    body: ['What a shell pays when its heart is taken, as its bounty. Honey serves one attempt; royal jelly is kept from one shell to the next.'],
+  },
+  Bounty: {
+    title: 'Bounty',
+    body: [
+      `The royal jelly a shell pays the moment its heart is taken: ${TUNING.bounty.base} for Lilith, and ×${TUNING.bounty.growth} for each shell after her on the ladder. Each later defeat of the same shell pays ×${TUNING.bounty.repeat} the one before.`,
+    ],
+  },
   'Focus session': {
     title: 'Focus session',
     body: [

@@ -9,10 +9,11 @@ import { frontWord } from './front';
 import { gt, ZERO } from './num';
 import { showsBuildPlan, total } from './buildings';
 import { showsStrength } from './buying';
+import { showsJelly } from './ladder';
 import type { GameState } from './state';
 
 /** The concepts the Grimoire holds, in its order; the Opening is its first entry. */
-export const CONCEPTS = ['Opening', 'Heart', 'Bee', 'Caste', 'Order', 'Push', 'Rally marker', 'Front', 'Stall', 'Deposit', 'Honey', 'Building', 'Comb', 'Fort', 'Build plan', 'Deployment', 'Allowance', 'Strength', 'Brood', 'Stingers', 'Wax', 'Shell', 'Lilith', 'Focus session', 'Breather', 'Habit'] as const;
+export const CONCEPTS = ['Opening', 'Heart', 'Bee', 'Caste', 'Order', 'Push', 'Rally marker', 'Front', 'Stall', 'Deposit', 'Honey', 'Building', 'Comb', 'Fort', 'Build plan', 'Deployment', 'Allowance', 'Strength', 'Brood', 'Stingers', 'Wax', 'Shell', 'Lilith', 'Royal jelly', 'Bounty', 'Focus session', 'Breather', 'Habit'] as const;
 
 export type Concept = (typeof CONCEPTS)[number];
 
@@ -68,6 +69,9 @@ const APPEARS: Readonly<Record<Exclude<Concept, WithBuildPlan | WithStrength>, (
   Front: () => true,
   Shell: () => true,
   Lilith: () => true,
+  // From the first defeat, as the ledger's royal jelly: derived from the defeats, with no flag.
+  'Royal jelly': showsJelly,
+  Bounty: (s) => s.ladder.defeats.length > 0,
   Stall: (s) => s.grimoire.flagged.includes('Stall'),
   Deposit: (s) => s.grimoire.flagged.includes('Deposit'),
   'Rally marker': (s) => s.grimoire.flagged.includes('Rally marker'),

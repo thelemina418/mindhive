@@ -4374,3 +4374,28 @@ Pace grid · 40h · overrides fort.recovery=1
 `npm run measure -- --record` passes on Lilith (seed 5: 136 dots, 11 cells struck) and with `--shell ghagsheblah` (136 dots, 3 cells struck).
 
 Pace: this ticket changes `play` and `TUNING`, but leaves every number Lilith's play reads as it was: her layout is equal cell for cell, her holds are `4000 × 1.25^0`, and every price × 1. No times moved: pace ran in CI on this branch (run 47724726043) and every pin passed unchanged. The pins wait for #269.
+
+### #262 Ladder 06: Defeat and bounty
+
+**Built**
+- **The state keeps every defeat and the royal jelly**: `Ladder.defeats`, a list of `Defeat` (`{ shell, vows, credited }`), one entry per defeat, kept forever; `GameState.jelly`, a `Num`; `GameState.vows`, the vows the attempt is bound to (`VowId`, a string until the vows are named), empty until #267. `initialState` starts them empty and at 0.
+- **`src/engine/ladder.ts`**: `defeatsOf(defeats, shell)`, `bounty(shell, before, vows)` (`bounty.base × bounty.growth^place × bounty.repeat^before × vows.bounty^vows`, rounded to whole jelly), `bountyNow(state)` (what the shell attempted pays at its next defeat), `paid(defeats, i)` (what a recorded defeat paid, derived), `defeat(state)` and `showsJelly(state)`. Exported from `engine.ts`.
+- **`TUNING.bounty`** `{ base: 10, growth: 1.8, repeat: 0.25 }` and **`TUNING.vows`** `{ bounty: 1.5 }`.
+- **Defeat in `play`**: the step the heart is taken records the defeat and pays the bounty into `jelly` (`defeat`), then stops as before. Nothing after it plays or pays.
+- **The return report**: `Royal jelly · +n · bounty` (kind `bounty`, after honey) when the shell fell during the session or breather, from the last defeat recorded. The fall line was generalised in #261.
+- **The ledger**: `Royal jelly · n` after the bees (`ledgerLines(...).jelly`, null until `showsJelly`).
+- **The Goal**: `Swarm` once the shell has fallen; `<Shell> has fallen` is gone. Spec 03's Goal paragraph notes it.
+- **The Grimoire**: **Royal jelly** and **Bounty**, after Lilith, derived from the defeats (no flag).
+- **Save v9**: `MIGRATIONS[8]` (`withLadder`) also fills `defeats`, `jelly` and `vows`. A v8 save whose Lilith's heart is held gets her defeat recorded (no vows, its credited seconds) and her first bounty paid. `shape.ts` checks each defeat (`defeatFits`) and the vows. The built-save import starts at 0 jelly with no defeats (it spreads `initialState()`).
+- **Glossary**: **Royal jelly** (paid by bounty and tribute, kept by the swarm, spent in the bivouac) and **Bounty** (a later shell's first is larger).
+- **Tests**: `src/engine/bounty.test.ts` (the fall pays once and stops play, a repeat defeat, later shells pay more, the report's line, the Grimoire), `src/ui/bounty.test.tsx` (through the host: no jelly on a fresh ledger; the report, ledger and Goal after a fall), `src/save/ladder-save.test.ts` (v8 → v9 with and without Lilith fallen, a round trip, refusals, the built import).
+
+**Improvised**
+- **A defeat's `credited` is the credited seconds when the `play` call that took the heart began**, after that call's focus is credited: `play` doesn't know how much of its time was credited. Within one call it can be later than the fall by up to that call's length.
+- **The bounty's vow factor is in now** (`TUNING.vows.bounty`, ×1.5 a vow), so `bounty` is #260's whole formula. With no vows it multiplies by 1. #267 names the vows.
+- **The report reads the bounty from the defeats** (`paid`), not from a jelly field on the report's start. `ReportStart` is unchanged, so the save's starts need no migration. #263's tribute line may need a start.
+- **Rounding is `Math.round`**: Lilith's second defeat pays 3 (2.5 rounded up).
+- **The migration pays the engine's bounty** (`bounty(LILITH, 0, [])`), not a literal, so a migrated fall pays what her first defeat pays in play after #269 re-derives it.
+- **Royal jelly sits on the ledger after the bees**, before the front's word.
+
+Pace: PENDING

@@ -2,29 +2,40 @@ import { describe, expect, it } from 'vitest';
 import { createSaveStore } from './store';
 import { encode } from './codec';
 import { importBuilt } from './built-import';
-import { advanceTo, initialState, type GameState } from '../engine/engine';
+import { advance, advanceTo, heartOf, initialState, mapCells, shellById, type Cell, type GameState } from '../engine/engine';
+import { D } from '../engine/num';
+import { crafted } from '../engine/ground.test-helper';
 import { acted, habited } from '../engine/cadence.test-helper';
 import { BUILT_V30, fakeStorage, KEY } from './store.test-helper';
 
 const MIN = 60_000;
 
-/** `state` as version 8 saved it: no ladder. */
+/** `state` as version 8 saved it: no ladder, no royal jelly, no vows. */
 const v8 = (state: GameState) => {
-  const { ladder: _, ...rest } = state;
+  const { ladder: _, jelly: __, vows: ___, ...rest } = state;
   return JSON.stringify({ format: 'hive', version: 8, revision: 1, savedAt: 0, state: encode(rest) });
 };
 
 /** A game on `shell` (seed 5, a shape no play reaches yet), focused for 20 minutes and ended. */
 const playedOn = (shell: GameState['ladder']['shell']): GameState => {
-  const start = acted({ ...habited(), map: initialState(5, shell).map, ladder: { shell } }, { type: 'beginFocus', habit: 'h1', minutes: 25, at: 0 });
+  const start = acted({ ...habited(), map: initialState(5, shell).map, ladder: { shell, defeats: [] } }, { type: 'beginFocus', habit: 'h1', minutes: 25, at: 0 });
   return acted(advanceTo(start, 20 * MIN), { type: 'endFocus', at: 20 * MIN });
+};
+
+/** Lilith (seed 5) with 600 credited seconds and the hive holding every cell but her heart, struck down to a hold of 1: she falls in the first second played. */
+const lastCell = (): GameState => {
+  const lilith = shellById('lilith');
+  const cells: Record<string, Partial<Cell>> = Object.fromEntries(mapCells(lilith).map(({ key }) => [key, key === heartOf(lilith) ? { hold: D(1) } : { side: 'hive', yield: 1 }]));
+  return { ...crafted(cells, 400), credited: 600 };
 };
 
 describe('version 9 of the save: the ladder', () => {
   it('migrates a version 8 save to attempting Lilith, the rest as it was', () => {
     const ended = playedOn('lilith');
     const loaded = createSaveStore(fakeStorage({ [KEY]: v8(ended) })).load()!;
-    expect(loaded.ladder).toEqual({ shell: 'lilith' });
+    expect(loaded.ladder).toEqual({ shell: 'lilith', defeats: [] });
+    expect(loaded.jelly.toNumber()).toBe(0);
+    expect(loaded.vows).toEqual([]);
     expect(loaded).toEqual(ended);
   });
 
@@ -39,10 +50,16 @@ describe('version 9 of the save: the ladder', () => {
   it('refuses a shell off the ladder, or a map that is not the shell’s', () => {
     const fresh = initialState();
     const wrong: GameState[] = [
-      { ...fresh, ladder: { shell: 'choronzon' as never } },
+      { ...fresh, ladder: { shell: 'choronzon' as never, defeats: [] } },
       { ...fresh, ladder: undefined as never },
       // Lilith's ground is too small for Gha'agsheblah's.
-      { ...fresh, ladder: { shell: 'ghagsheblah' } },
+      { ...fresh, ladder: { shell: 'ghagsheblah', defeats: [] } },
+      { ...fresh, ladder: { shell: 'lilith', defeats: undefined as never } },
+      { ...fresh, ladder: { shell: 'lilith', defeats: [{ shell: 'choronzon' as never, vows: [], credited: 0 }] } },
+      { ...fresh, ladder: { shell: 'lilith', defeats: [{ shell: 'lilith', vows: [3 as never], credited: 0 }] } },
+      { ...fresh, ladder: { shell: 'lilith', defeats: [{ shell: 'lilith', vows: [], credited: -1 }] } },
+      { ...fresh, jelly: undefined as never },
+      { ...fresh, vows: [3 as never] },
     ];
     for (const state of wrong) {
       const text = JSON.stringify({ format: 'hive', version: 9, revision: 1, savedAt: 0, state: encode(state) });
@@ -50,7 +67,25 @@ describe('version 9 of the save: the ladder', () => {
     }
   });
 
-  it('starts a built save’s import on Lilith, as before', () => {
-    expect(importBuilt(JSON.parse(BUILT_V30)).ladder).toEqual({ shell: 'lilith' });
+  it('starts a built save’s import on Lilith with no defeats and no royal jelly, as before', () => {
+    const imported = importBuilt(JSON.parse(BUILT_V30));
+    expect(imported.ladder).toEqual({ shell: 'lilith', defeats: [] });
+    expect(imported.jelly.toNumber()).toBe(0);
+    expect(imported.vows).toEqual([]);
+  });
+
+  it('records a version 8 save’s fallen Lilith as her defeat, with no vows, and pays her first bounty', () => {
+    const fell = advance(lastCell(), 1, 'breather');
+    expect(fell.ladder.defeats).toHaveLength(1);
+    const loaded = createSaveStore(fakeStorage({ [KEY]: v8(fell) })).load()!;
+    expect(loaded.ladder).toEqual({ shell: 'lilith', defeats: [{ shell: 'lilith', vows: [], credited: 600 }] });
+    expect(loaded.jelly.toNumber()).toBe(10);
+    expect(loaded).toEqual(fell);
+  });
+
+  it('round-trips the defeats and royal jelly exactly', () => {
+    const fell = advance(lastCell(), 1, 'breather');
+    const text = createSaveStore(fakeStorage()).exportText(fell);
+    expect(createSaveStore(fakeStorage()).importText(text)).toEqual({ ok: true, state: fell });
   });
 });

@@ -63,8 +63,8 @@ describe('the Goal with buildings (spec 04, Settled)', () => {
     expect(tended.buildings['-1,2']).toBe('comb');
     expect(goal(tended)).toBe('Deploy a comb on a deposit');
     expect(goal(acted(tended, { type: 'moveBuilding', from: '-1,2', to: '2,0', at: 50 * MIN }))).toBe("Take Lilith's heart");
-    // Lilith fallen, her fall is the Goal whatever stands.
-    expect(goal(crafted({ [LILITH_HEART]: { side: 'hive' } }))).toBe('Lilith has fallen');
+    // Lilith fallen, Swarm is the Goal whatever stands (spec 06, Goal lines).
+    expect(goal(crafted({ [LILITH_HEART]: { side: 'hive' } }))).toBe('Swarm');
   });
 });
 
