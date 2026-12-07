@@ -14,7 +14,8 @@ const combOnDeposit = (s: GameState): boolean => Object.entries(s.buildings).som
 const GOALS: readonly (readonly [(state: GameState) => string, (state: GameState) => boolean])[] = [
   [() => 'Deploy a comb on a deposit', (s) => !combOnDeposit(s) && !fallen(s)],
   [(s) => `Take ${shellOf(s).name}'s heart`, (s) => !fallen(s)],
-  [(s) => `${shellOf(s).name} has fallen`, () => true],
+  // Once the shell has fallen: the swarm leads on to the next (spec 06, Goal lines).
+  [() => 'Swarm', () => true],
 ];
 
 /** The one Goal line `state` shows. */

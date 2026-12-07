@@ -80,6 +80,11 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves }:
             <p class="ledger">
               <span class="name">Bees</span> · <span class="value">{ledger.bees}</span>
             </p>
+            {ledger.jelly !== null && (
+              <p class="ledger">
+                <span class="name">Royal jelly</span> · <span class="value">{ledger.jelly}</span>
+              </p>
+            )}
             <p class="ledger">
               <span class="value">{ledger.front}</span>
             </p>

@@ -1,4 +1,5 @@
-import { heartOf, initialState, layOut, shellById } from '../engine/engine';
+import { bounty, heartOf, initialState, layOut, shellById } from '../engine/engine';
+import { D } from '../engine/num';
 import { encode } from './codec';
 import { isPlain } from './shape';
 
@@ -65,12 +66,32 @@ export const MIGRATIONS: Readonly<Record<number, (blob: SaveBlob) => SaveBlob>> 
     version: 8,
     state: isPlain(blob.state) ? { ...blob.state, strength: { levels: { brood: 0, stingers: 0, wax: 0 }, points: 0 } } : blob.state,
   }),
-  // 9 brings the ladder (spec 06): every older save attempts Lilith, the only shell before it. A literal, as version 9 wrote it.
-  8: (blob) => ({ ...blob, version: 9, state: isPlain(blob.state) ? { ...blob.state, ladder: { shell: 'lilith' } } : blob.state }),
+  // 9 brings the ladder (spec 06): every older save attempts Lilith, the only shell before it, bound to no vows; her fall, if she has fallen, is recorded and paid.
+  8: (blob) => ({ ...blob, version: 9, state: withLadder(blob.state) }),
 };
 
 /** Lilith, the shell every save before version 9 was laid out as. */
 const LILITH = shellById('lilith');
+
+/**
+ * A version 8 state with spec 06's ladder: attempting Lilith, bound to no
+ * vows, and no royal jelly, unless her heart is held. Then her defeat is
+ * recorded, with no vows, at the credited time saved, and her first bounty
+ * paid (spec 06, Save). The bounty is the engine's, so a save migrated pays
+ * what her first defeat pays in play.
+ */
+function withLadder(state: unknown): unknown {
+  if (!isPlain(state)) return state;
+  const cells = isPlain(state.map) && isPlain(state.map.cells) ? state.map.cells : {};
+  const heart = cells[heartOf(LILITH)];
+  const fell = isPlain(heart) && heart.side === 'hive';
+  return {
+    ...state,
+    ladder: { shell: 'lilith', defeats: fell ? [{ shell: 'lilith', vows: [], credited: state.credited }] : [] },
+    jelly: encode(D(fell ? bounty(LILITH, 0, []) : 0)),
+    vows: [],
+  };
+}
 
 /**
  * A version 6 state with spec 04's fields: the default orders (35% soldiers,

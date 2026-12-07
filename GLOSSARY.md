@@ -159,11 +159,11 @@ _Avoid_: Challenge, modifier, difficulty, heat
 ### Permanence
 
 **Royal jelly**:
-The bounty for defeating a shell: full the first time, reduced for each later defeat of the same shell. Spent on Queen powers.
+What lasts from one attempt to the next: paid by a shell's bounty when its heart is taken, and by its tribute until the swarm. Kept by the swarm, spent on Queen powers in the bivouac.
 _Avoid_: Prestige points, reward, loot
 
 **Bounty**:
-The royal jelly a shell pays when its heart is taken: in full the first time, reduced on each later defeat, multiplied by the attempt's vows.
+The royal jelly a shell pays the moment its heart is taken: in full the first time, reduced on each later defeat of it, multiplied by the attempt's vows. A shell further up the ladder pays a larger first bounty.
 _Avoid_: Reward, loot, prize
 
 **Queen power**:

@@ -157,8 +157,11 @@ const buildPlanFits = (plan: unknown): boolean =>
 const strengthFits = (strength: unknown): boolean =>
   isPlain(strength) && isPlain(strength.levels) && STRENGTH_KINDS.every((k) => isCount((strength.levels as Plain)[k])) && isCount(strength.points);
 
-/** Whether `ladder` names a shell of the ladder. */
-const ladderFits = (ladder: unknown): boolean => isPlain(ladder) && isShellId(ladder.shell);
+/** Whether `defeat` is a shell of the ladder, the vows it fell under and the credited seconds by then. */
+const defeatFits = (defeat: unknown): boolean => isPlain(defeat) && isShellId(defeat.shell) && isStrings(defeat.vows) && typeof defeat.credited === 'number' && defeat.credited >= 0;
+
+/** Whether `ladder` names a shell of the ladder and lists its defeats. */
+const ladderFits = (ladder: unknown): boolean => isPlain(ladder) && isShellId(ladder.shell) && Array.isArray(ladder.defeats) && ladder.defeats.every(defeatFits);
 
 /** Whether a decoded `state` has a game state's shape. */
 export function isGameState(state: unknown): state is GameState {
@@ -182,6 +185,7 @@ export function isGameState(state: unknown): state is GameState {
     buildingsFit(s.buildings, s.map.cells) &&
     buildPlanFits(s.buildPlan) &&
     strengthFits(s.strength) &&
+    isStrings(s.vows) &&
     (s.session.from === null || startFits(s.session.from))
   );
 }

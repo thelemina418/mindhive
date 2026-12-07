@@ -13,10 +13,11 @@ import { habitById } from './habit-lookups';
 import { TUNING } from './tuning';
 import { wholeMinutes as minutes } from './minutes';
 import { total } from './buildings';
+import { paid } from './ladder';
 import { BUILDING_KINDS, type ByKind, type GameState, type ReportStart } from './state';
 
 /** Which line of the report: each appears at most once, in this order. */
-export type ReportLineKind = 'falls' | 'header' | 'ground' | 'deposits' | 'deployed' | 'buildingsLost' | 'honey' | 'bees' | 'heart' | 'stall' | 'banked';
+export type ReportLineKind = 'falls' | 'header' | 'ground' | 'deposits' | 'deployed' | 'buildingsLost' | 'honey' | 'bounty' | 'bees' | 'heart' | 'stall' | 'banked';
 
 /** One line of the return report, as a readout: its name, its number or change, and its detail (null for none). */
 export interface ReportLine {
@@ -66,7 +67,7 @@ const parts = (...xs: (string | null)[]): string | null => xs.filter((x) => x !=
  * The return report's lines, in order, for the report in `state` (none
  * without one): `<Shell> falls` first when the shell fell during it, the header,
  * then each readout that changed (ground, deposits, buildings deployed and lost,
- * honey, bees, cells to the shell's heart: `Samael · 9 cells to her heart`), where the front stalled, and the breather banked. A
+ * honey, the royal jelly its bounty paid (`Royal jelly · +18 · bounty`), bees, cells to the shell's heart: `Samael · 9 cells to her heart`), where the front stalled, and the breather banked. A
  * report from an older save, with no start kept, shows its header and the
  * breather banked only.
  */
@@ -83,7 +84,10 @@ export function returnReport(state: GameState): ReportLine[] {
   const out: ReportLine[] = [];
   const { fellAt, played, cellsTaken, cellsLost } = state.hive;
   const { name } = shellOf(state);
-  if (fellAt !== null && fellAt > from.played) out.push(line('falls', `${name} falls`, `${Math.ceil(inReportTime(fellAt - from.played) / 60)} min in`));
+  // The shell fell during it: its defeat is the last recorded, its bounty paid then.
+  const fell = fellAt !== null && fellAt > from.played;
+  const { defeats } = state.ladder;
+  if (fell) out.push(line('falls', `${name} falls`, `${Math.ceil(inReportTime(fellAt - from.played) / 60)} min in`));
   out.push(header);
   const now = reportStart(state);
   const taken = cellsTaken - from.cellsTaken;
@@ -103,6 +107,7 @@ export function returnReport(state: GameState): ReportLine[] {
   const net = sub(now.honey, from.honey);
   const honey = lt(net, 0) ? `-${fmt(sub(0, net))}` : `+${fmt(net)}`;
   if (fmt(net) !== '0') out.push(line('honey', 'Honey', honey));
+  if (fell && defeats.length > 0) out.push(line('bounty', 'Royal jelly', `+${paid(defeats, defeats.length - 1)}`, 'bounty'));
   if (now.bees !== from.bees) out.push(line('bees', 'Bees', signed(now.bees - from.bees), `${now.bees}`));
   if (!fallen(state) && now.toHeart !== from.toHeart) out.push(line('heart', name, `${now.toHeart} cells to her heart`, `was ${from.toHeart}`));
   if (frontWord(state) === 'Stalled') {

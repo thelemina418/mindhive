@@ -61,8 +61,12 @@ export interface GameState {
    * achievements (ADR 0017). Null for a game begun in the rewrite.
    */
   readonly deeds: Deeds | null;
-  /** The ladder (spec 06): the shell attempted now, whose table entry the map was laid out from. */
+  /** The ladder (spec 06): the shell attempted now, whose table entry the map was laid out from, and every defeat. */
   readonly ladder: Ladder;
+  /** Royal jelly (GLOSSARY.md): paid by a shell's bounty, kept by the swarm. */
+  readonly jelly: Num;
+  /** The vows the attempt now is bound to (spec 06, Vows): none until vows are built. */
+  readonly vows: readonly VowId[];
   /** The map: the hive's ground and the shell's, each cell's side, hold and yield, and the seed its deposits were rolled from. */
   readonly map: ShellMap;
   /** The hive's life: its brood and the time played but not yet stepped. */
@@ -84,9 +88,21 @@ export interface GameState {
   readonly strength: Strength;
 }
 
-/** The ladder as the state keeps it (spec 06): the shell attempted now. */
+/** The ladder as the state keeps it (spec 06): the shell attempted now, and one entry per defeat, kept forever. */
 export interface Ladder {
   readonly shell: ShellId;
+  /** In the order they happened. A shell's defeat count, and whether it is open, are read from these, with no flags. */
+  readonly defeats: readonly Defeat[];
+}
+
+/** A vow's id (spec 06, Vows). The vows are named when they are built. */
+export type VowId = string;
+
+/** One defeat: the shell whose heart was taken, the vows the attempt was bound to, and the credited seconds by then. */
+export interface Defeat {
+  readonly shell: ShellId;
+  readonly vows: readonly VowId[];
+  readonly credited: number;
 }
 
 /** A kind of strength (GLOSSARY.md, Strength). */
@@ -320,7 +336,9 @@ export const initialState = (seed = 0, shell: ShellId = 'lilith'): GameState => 
   openingSeen: false,
   grimoire: NO_GRIMOIRE,
   deeds: null,
-  ladder: { shell },
+  ladder: { shell, defeats: [] },
+  jelly: ZERO,
+  vows: [],
   map: layOut(seed, shellById(shell)),
   orders: DEFAULT_ORDERS,
   buildings: {},

@@ -14,7 +14,7 @@ describe('the Goal (spec 03, The Goal)', () => {
     expect(goal(acted(tended, { type: 'moveBuilding', from: '-1,2', to: '2,0', at: AT }))).toBe("Take Lilith's heart");
   });
 
-  it('says she has fallen once the hive holds her heart', () => {
-    expect(goal(crafted({ [LILITH_HEART]: { side: 'hive' } }))).toBe('Lilith has fallen');
+  it('reads Swarm once the hive holds her heart (spec 06, Goal lines)', () => {
+    expect(goal(crafted({ [LILITH_HEART]: { side: 'hive' } }))).toBe('Swarm');
   });
 });

@@ -1,5 +1,5 @@
 /** The Inspector's lines for a clicked cell (spec 02, Ledger and Inspector). */
-import { bees, cellHoneyRate, depthOf, fallsIn, fortRecovery, front, frontWord, fullShellHold, HEART, heartOf, hiveFront, honeyRate, judged, neighbours, posts, press, pushedOn, recoveryOn, shellOf, shellRecovery, strengthFactor, strikes, TUNING, type BuildingKind, type GameState } from '../engine/engine';
+import { bees, cellHoneyRate, depthOf, fallsIn, fortRecovery, front, frontWord, fullShellHold, HEART, heartOf, hiveFront, honeyRate, judged, neighbours, posts, press, pushedOn, recoveryOn, shellOf, shellRecovery, showsJelly, strengthFactor, strikes, TUNING, type BuildingKind, type GameState } from '../engine/engine';
 import { fmt, fmtRate, perSecond } from '../engine/num';
 
 /** Whose a cell is: the hive's, the shell's (by its name), or one of the two hearts. */
@@ -109,12 +109,13 @@ export function pressLine(state: GameState, key: string): string | null {
 export const inspectorLines = (state: GameState, key: string): string[] =>
   [cellLine(state, key), buildingLine(state, key), workerLine(state, key), holdLine(state, key), strikeLine(state, key), pressLine(state, key)].filter((l): l is string => l !== null);
 
-/** The ledger's lines: honey and its rate, the bees by caste, then the front's word. */
-export function ledgerLines(state: GameState): { honey: string; bees: string; front: string } {
+/** The ledger's lines: honey and its rate, the bees by caste, royal jelly once shown (null before), then the front's word. */
+export function ledgerLines(state: GameState): { honey: string; bees: string; jelly: string | null; front: string } {
   const b = bees(state);
   return {
     honey: `${fmt(state.honey)} · +${fmtRate(honeyRate(state))}/s`,
     bees: `${b.total} · ${count(b.workers, 'worker')} · ${count(b.soldiers, 'soldier')}`,
+    jelly: showsJelly(state) ? fmt(state.jelly) : null,
     front: frontWord(state),
   };
 }
