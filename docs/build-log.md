@@ -4496,4 +4496,4 @@ Pace: not pace-moving (no change to `play`, `TUNING` or the plain player, who ne
 - **The Inspector's line sits on the Heart**: the powers are hive-wide, and the Heart is the one cell every attempt has. A one-level power is named alone (`Temenos`).
 - **`crowned` lives in `bivouac.ts`**, not `queen.ts`: `hive.ts` imports `queen.ts` for Quickening, and the founding needs `buildings.ts`, so keeping `queen.ts` free of both avoids an import cycle.
 
-Pace: this ticket changes `play` (Quickening in `hatchRate`) and `TUNING` (`queen`), but at level 0 every factor is 1 and the plain player never reaches the bivouac yet (it stops at Lilith's fall), so no time should move. PACE_RESULT
+Pace: this ticket changes `play` (Quickening in `hatchRate`) and `TUNING` (`queen`), but at level 0 every factor is 1 and the plain player never reaches the bivouac yet (it stops at Lilith's fall), so no time can move. No times moved: pace ran in CI on this branch (run 47731790334, check, fast and pace green) and every pin passed unchanged. The pins wait for #269.
