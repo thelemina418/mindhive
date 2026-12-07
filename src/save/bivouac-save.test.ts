@@ -31,7 +31,7 @@ describe('version 9 of the save: the bivouac', () => {
     const b = inBivouac();
     const wrong: GameState[] = [
       { ...b, bivouac: undefined as never },
-      { ...b, bivouac: { shell: 'choronzon' as never, vows: [] } },
+      { ...b, bivouac: { shell: 'kether' as never, vows: [] } },
       { ...b, bivouac: { shell: 'lilith', vows: [] } },
       { ...b, bivouac: { shell: 'gamaliel', vows: [3 as never] } },
       { ...b, bivouac: { shell: 'gamaliel' } as never },

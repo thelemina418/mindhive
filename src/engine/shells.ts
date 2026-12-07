@@ -1,6 +1,6 @@
 /**
  * The shells (spec 06, Shells): one table, `SHELLS`, in ladder order from
- * Lilith to Gha'agsheblah. Each entry is a shell's name, the sphere it is
+ * Lilith to Thaumiel. Each entry is a shell's name, the sphere it is
  * averse to, its columns and rows, its holds, its push back and its deposit
  * odds. Shells differ by these alone, never by a rule. The numbers are read
  * from `TUNING` as the engine loads (the pace runner patches it first).
@@ -8,8 +8,8 @@
  */
 import { TUNING } from './tuning';
 
-/** A shell's id, in ladder order. Choronzon and the shells beyond are chunk 08's. */
-export type ShellId = 'lilith' | 'gamaliel' | 'samael' | 'aarab-zaraq' | 'thagirion' | 'golachab' | 'ghagsheblah';
+/** A shell's id, in ladder order: the Qliphoth to Gha'agsheblah, Choronzon in the Abyss, then the three supernal shells. */
+export type ShellId = 'lilith' | 'gamaliel' | 'samael' | 'aarab-zaraq' | 'thagirion' | 'golachab' | 'ghagsheblah' | 'choronzon' | 'satariel' | 'ghagiel' | 'thaumiel';
 
 export interface Shell {
   readonly id: ShellId;
@@ -39,9 +39,16 @@ const NAMES: readonly (readonly [ShellId, string, string])[] = [
   ['thagirion', 'Thagirion', 'Tiphareth'],
   ['golachab', 'Golachab', 'Geburah'],
   ['ghagsheblah', "Gha'agsheblah", 'Chesed'],
+  ['choronzon', 'Choronzon', "Da'ath"],
+  ['satariel', 'Satariel', 'Binah'],
+  ['ghagiel', 'Ghagiel', 'Chokmah'],
+  ['thaumiel', 'Thaumiel', 'Kether'],
 ];
 
-/** The ladder's shells in order. Lilith's entry is chunk 05's tables; each later one holds harder by `ladder.holds` a place. */
+/** Choronzon, the shell of Da'ath: she holds × `abyss.holds`, and her first bounty is × `abyss.bounty` (`ladder.ts`). */
+export const CHORONZON: ShellId = 'choronzon';
+
+/** The ladder's shells in order. Lilith's entry is chunk 05's tables; each later one holds harder by `ladder.holds` a place, Choronzon × `abyss.holds` besides. */
 export const SHELLS: readonly Shell[] = NAMES.map(([id, name, averse], place) => ({
   id,
   place,
@@ -49,13 +56,13 @@ export const SHELLS: readonly Shell[] = NAMES.map(([id, name, averse], place) =>
   averse,
   columns: TUNING.ladder.columns[place]!,
   rows: TUNING.ladder.rows[place]!,
-  holds: { base: TUNING.holds.shell * TUNING.ladder.holds ** place, growth: TUNING.holds.growth, heart: TUNING.holds.shellHeart },
+  holds: { base: TUNING.holds.shell * TUNING.ladder.holds ** place * (id === CHORONZON ? TUNING.abyss.holds : 1), growth: TUNING.holds.growth, heart: TUNING.holds.shellHeart },
   pushBack: { base: TUNING.pushBack.base, growth: TUNING.pushBack.growth },
   deposits: { x8: TUNING.deposits.x8, x4: TUNING.deposits.x4 },
   prices: TUNING.ladder.prices ** place,
 }));
 
-/** The highest place on the ladder with a shell: Gha'agsheblah's. A reader that walks the ladder stops here. */
+/** The highest place on the ladder with a shell: Thaumiel's. A reader that walks the ladder stops here. */
 export const TOP_PLACE = SHELLS.length - 1;
 
 /** The shell at `place` on the ladder (Lilith 0). Every reader finds a shell by its place through this. */

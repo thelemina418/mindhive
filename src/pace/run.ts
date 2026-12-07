@@ -49,7 +49,7 @@ export const FALLS: readonly Milestone[] = CLIMBED.map((s) => ({
   reached: (state: GameState) => defeatsOf(state.ladder.defeats, s.id) > 0,
 }));
 
-/** The shell the ladder ends at (Gha'agsheblah): the run ends at its fall. */
+/** The shell the ladder ends at (Thaumiel): the run ends at its fall. */
 const LAST: ShellId = shellAt(TOP_PLACE).id;
 
 /** The deepest depth the hive holds a cell of. */
@@ -159,7 +159,7 @@ export const HABITS = [
   { name: 'Reading', planet: 'Moon' },
 ] as const;
 
-/** The credited hours a run is capped at (spec 06, Pace runner: proposed), should Gha'agsheblah not fall first. */
+/** The credited hours a run is capped at (spec 06, Pace runner: proposed), should Thaumiel not fall first. Still spec 06's 80: past Gha'agsheblah's fall the run plays on into Choronzon until the cap. */
 export const LADDER_HOURS = 80;
 
 /**
@@ -234,8 +234,8 @@ interface Rules {
  * attempt, each shell's fall, and each ground event (`groundEvents`), counts
  * each change of hands and each flicker (`flickered`), reads the ground held
  * at each whole credited hour, and counts what each tending could afford
- * (`couldAfford`). The run ends at the hours asked, or at Gha'agsheblah's
- * fall: the ladder ends there (spec 06).
+ * (`couldAfford`). The run ends at the hours asked, or at Thaumiel's fall:
+ * the ladder ends there (spec 08).
  */
 export const runPace = (hours: number, start: GameState = initialState()): PaceReport =>
   playLadder(start, { hours, until: (s) => s.ladder.shell === LAST && fallen(s), farming: true });

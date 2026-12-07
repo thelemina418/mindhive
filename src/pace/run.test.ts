@@ -90,17 +90,21 @@ describe('the pace runner times each shell’s fall (spec 05 and spec 06, Pace r
       ['thagirion-falls', 'Thagirion falls', '25:30 to 34:30'],
       ['golachab-falls', 'Golachab falls', '36:58 to 50:02'],
       ['ghagsheblah-falls', "Gha'agsheblah falls", '52:16 to 70:44'],
+      ['choronzon-falls', 'Choronzon falls', '94:46 to 128:14'],
+      ['satariel-falls', 'Satariel falls', '120:16 to 162:44'],
+      ['ghagiel-falls', 'Ghagiel falls', '152:34 to 206:26'],
+      ['thaumiel-falls', 'Thaumiel falls', '190:49 to 258:11'],
     ]);
   });
 
-  it('ends the run at Gha’agsheblah’s fall: the ladder ends there', () => {
-    const report = runPace(10, lastCell('ghagsheblah'));
+  it('ends the run at Thaumiel’s fall: the ladder ends there', () => {
+    const report = runPace(10, lastCell('thaumiel'));
     expect(fallen(report.state)).toBe(true);
-    const fall = report.reached.find((m) => m.id === 'ghagsheblah-falls')!;
+    const fall = report.reached.find((m) => m.id === 'thaumiel-falls')!;
     expect(fall.hours * 3600).toBeLessThan(5);
     expect(report.credited).toBe(fall.hours);
     expect(report.sessions).toBe(0);
-    expect(report.attempts.map((a) => a.shell)).toEqual(['ghagsheblah']);
+    expect(report.attempts.map((a) => a.shell)).toEqual(['thaumiel']);
   });
 });
 

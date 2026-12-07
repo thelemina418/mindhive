@@ -5,7 +5,7 @@
  * Pure.
  */
 import { add, D, div, gt, mul, sub, ZERO, type Num } from './num';
-import { shellAt, shellById, shellOf, type Shell, type ShellId } from './shells';
+import { CHORONZON, shellAt, shellById, shellOf, type Shell, type ShellId } from './shells';
 import { TUNING } from './tuning';
 import { vowBounty } from './vows';
 import type { Defeat, GameState, ReportStart, VowId } from './state';
@@ -24,11 +24,12 @@ export const highestFallen = (defeats: readonly Defeat[]): number => Math.max(0,
 
 /**
  * The royal jelly `shell` pays on a defeat with `before` defeats of it already
- * recorded, under `vows`: `base × growth^place`, × `repeat^before`, × each
- * vow's factor, rounded to whole jelly.
+ * recorded, under `vows`: `base × growth^place` (Choronzon's × `abyss.bounty`,
+ * the burst past the Abyss), × `repeat^before`, × each vow's factor, rounded
+ * to whole jelly.
  */
 export const bounty = (shell: Shell, before: number, vows: readonly VowId[]): number =>
-  Math.round(TUNING.bounty.base * TUNING.bounty.growth ** shell.place * TUNING.bounty.repeat ** before * vowBounty(vows));
+  Math.round(TUNING.bounty.base * TUNING.bounty.growth ** shell.place * (shell.id === CHORONZON ? TUNING.abyss.bounty : 1) * TUNING.bounty.repeat ** before * vowBounty(vows));
 
 /** What the shell attempted now pays when its heart is taken, under the attempt's vows. */
 export const bountyNow = (state: GameState): number => bounty(shellOf(state), defeatsOf(state.ladder.defeats, state.ladder.shell), state.vows);

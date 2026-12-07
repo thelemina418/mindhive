@@ -54,8 +54,8 @@ export const TUNING = {
    * its strength and building prices are Lilith's × `prices^p`.
    */
   ladder: {
-    columns: [15, 16, 17, 19, 21, 23, 25] as readonly number[],
-    rows: [9, 9, 11, 11, 13, 13, 15] as readonly number[],
+    columns: [15, 16, 17, 19, 21, 23, 25, 27, 29, 31, 33] as readonly number[],
+    rows: [9, 9, 11, 11, 13, 13, 15, 15, 17, 17, 19] as readonly number[],
     holds: 1.1,
     prices: 1.75,
   },
@@ -65,6 +65,12 @@ export const TUNING = {
    * it the first × `repeat^k` after k before, rounded to whole jelly.
    */
   bounty: { base: 10, growth: 1.8, repeat: 0.25 },
+  /**
+   * The Abyss (spec 08, Choronzon and the supernal shells): Choronzon holds
+   * × `holds` over her place, and her first bounty is × `bounty` over what her
+   * place pays (the burst past the Abyss), later defeats reduced from that.
+   */
+  abyss: { bounty: 3, holds: 1.5 },
   /**
    * Tribute (spec 06, Settled): a defeated shell pays `share` of the bounty
    * its last defeat paid per played hour, accruing per second, until the swarm.
