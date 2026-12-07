@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { depthOf, fullShellHold, heartOf, initialState, layOut, levelPrice, NO_STRENGTH, planReadout, price, SHELLS, shellById, shellOf, TUNING } from './engine';
+import { depthOf, fullShellHold, heartOf, initialState, layOut, levelPrice, NO_STRENGTH, planReadout, price, SHELLS, shellAt, shellById, shellOf, TUNING } from './engine';
 
 /** Lilith's layouts by seed, recorded from chunk 05's `layOut(seed)` before the shells came into one table: each cell's side, hold and yield. */
 const before = JSON.parse(readFileSync(join(import.meta.dirname, 'fixtures/lilith-layouts.json'), 'utf8')) as Record<string, Record<string, unknown>>;
@@ -21,6 +21,13 @@ describe('the shells (spec 06, Shells)', () => {
       'Golachab · Geburah',
       "Gha'agsheblah · Chesed",
     ]);
+  });
+
+  it('finds each shell by its place on the ladder, Lilith at 0, and none past the top', () => {
+    const places = [0, 1, 2, 3, 4, 5, 6];
+    expect(places.map((p) => shellAt(p).name)).toEqual(['Lilith', 'Gamaliel', 'Samael', "A'arab Zaraq", 'Thagirion', 'Golachab', "Gha'agsheblah"]);
+    expect(places.map((p) => shellAt(p).place)).toEqual(places);
+    expect(() => shellAt(7)).toThrow();
   });
 
   it('lays Lilith out from a seed exactly as before the ladder, cell for cell', () => {

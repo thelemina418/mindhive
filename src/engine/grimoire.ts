@@ -12,7 +12,7 @@ import { showsStrength } from './buying';
 import { opens, showsJelly, tributeSince } from './ladder';
 import { showsVows } from './vows';
 import { holdsNurses, showsPlanets } from './options';
-import { SHELLS, type Shell } from './shells';
+import { ladderTo, TOP_PLACE, type Shell } from './shells';
 import { inBivouac, type GameState } from './state';
 
 /** The concepts the Grimoire holds, in its order; the Opening is its first entry. */
@@ -71,7 +71,7 @@ export type LaterShell = 'Gamaliel' | 'Samael' | "A'arab Zaraq" | 'Thagirion' | 
 
 /** `f` of each shell after Lilith, by the shell's name: its concept. */
 export const byLaterShell = <T>(f: (shell: Shell) => T): Readonly<Record<LaterShell, T>> =>
-  Object.fromEntries(SHELLS.slice(1).map((shell) => [shell.name, f(shell)])) as unknown as Record<LaterShell, T>;
+  Object.fromEntries(ladderTo(TOP_PLACE).slice(1).map((shell) => [shell.name, f(shell)])) as unknown as Record<LaterShell, T>;
 
 /** Whether `concept`'s flag is set: it has appeared (`noteFlags`). */
 const flagged =

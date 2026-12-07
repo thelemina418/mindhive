@@ -55,6 +55,19 @@ export const SHELLS: readonly Shell[] = NAMES.map(([id, name, averse], place) =>
   prices: TUNING.ladder.prices ** place,
 }));
 
+/** The highest place on the ladder with a shell: Gha'agsheblah's. A reader that walks the ladder stops here. */
+export const TOP_PLACE = SHELLS.length - 1;
+
+/** The shell at `place` on the ladder (Lilith 0). Every reader finds a shell by its place through this. */
+export function shellAt(place: number): Shell {
+  const shell = SHELLS[place];
+  if (!shell) throw new Error(`no shell at place ${place}`);
+  return shell;
+}
+
+/** The shells from Lilith up to `place`, or to the top of the ladder if that is lower, in ladder order. */
+export const ladderTo = (place: number): readonly Shell[] => Array.from({ length: Math.max(0, Math.min(place, TOP_PLACE) + 1) }, (_, p) => shellAt(p));
+
 /** Whether `x` names a shell of the ladder. */
 export const isShellId = (x: unknown): x is ShellId => SHELLS.some((s) => s.id === x);
 

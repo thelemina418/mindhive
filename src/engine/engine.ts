@@ -29,7 +29,7 @@ export * from './action';
 export * from './habit-lookups';
 export { TUNING } from './tuning';
 export { axialOf, neighbours, depthOf, distance, fullShellHold, HEART, heartOf, keyOf, layOut, mapCells, type Cell, type Place, type ShellMap, type Side, type Yield } from './map';
-export { isShellId, SHELLS, shellById, shellOf, type Shell, type ShellId } from './shells';
+export { isShellId, ladderTo, SHELLS, shellAt, shellById, shellOf, TOP_PLACE, type Shell, type ShellId } from './shells';
 export { toSeed } from './rng';
 export { isShare, ordersReadout, SHARE_STEP } from './orders';
 export { byRally, nearestRally } from './rally';

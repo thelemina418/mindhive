@@ -1,10 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { SHELLS } from '../engine/engine';
 import { nextBetter } from './farming';
 import { formatReport } from './format';
 import { runImported } from './imported';
 import { gapHours, longestOptionGap, MAX_OPTION_GAP_HOURS, neverUsed } from './planets';
-import { LADDER_HOURS, runPace } from './run';
+import { CLIMBED, LADDER_HOURS, runPace } from './run';
 import { fallMissed, fewLevels, into, missed } from './targets';
 import { importBuilt } from '../save/built-import';
 import { BUILT_V30 } from '../save/store.test-helper';
@@ -79,7 +78,7 @@ describe('the plain player on the ladder', () => {
 
   // The ladder's targets (spec 06, Pace targets), on #269's tables.
   it('fells every shell through Gha’agsheblah within its band', () => {
-    expect(SHELLS.filter((s) => fallMissed(report, s.id)).map((s) => s.name)).toEqual([]);
+    expect(CLIMBED.filter((s) => fallMissed(report, s.id)).map((s) => s.name)).toEqual([]);
   });
 
   it('meets every per-attempt target: first ground under 10 minutes, first deployment and deposit in the first session, no flat stretch over 3 hours, most tendings affording at most two levels', () => {
@@ -99,7 +98,7 @@ describe('the plain player on the ladder', () => {
   });
 
   it('finds taking the next shell better than farming the last on every rung', () => {
-    expect(report.farming).toHaveLength(SHELLS.length - 2);
+    expect(report.farming).toHaveLength(CLIMBED.length - 2);
     expect(report.farming.filter((r) => !nextBetter(r))).toEqual([]);
   });
 
@@ -122,7 +121,7 @@ describe('the plain player on the ladder', () => {
   });
 
   it('reads every blessing at each shell’s fall', () => {
-    expect(report.fell.map((f) => f.shell)).toEqual(SHELLS.map((s) => s.id));
+    expect(report.fell.map((f) => f.shell)).toEqual(CLIMBED.map((s) => s.id));
   });
 
   it('runs the imported start from the built-v30 fixture’s planet time, reported and never judged', () => {

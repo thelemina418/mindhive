@@ -1,22 +1,26 @@
 /**
  * The game state: one serialisable object. Every change goes through
  * `apply(state, action)`, and time through `advance` and `advanceTo`
- * (engine.ts). Imports no engine logic but the map's layout, the shells and `TUNING`, so every module may import it.
+ * (engine.ts). Imports no engine logic but the map's layout, the shells and `TUNING`, so every module may import it. Its parts
+ * live by concept in `ladder-state.ts`, `hive-state.ts` and `session-state.ts`, re-exported here.
  */
 import { ZERO, type Num } from './num';
 import type { Planet } from './planets';
 import { layOut, type ShellMap } from './map';
 import { shellById, type ShellId } from './shells';
 import { TUNING } from './tuning';
+import { NO_QUEEN, type Bivouac, type Ladder, type Queen, type VowId } from './ladder-state';
+import { DEFAULT_ORDERS, DEFAULT_PLAN, NO_KINDS, NO_STRENGTH, type BuildPlan, type Buildings, type HiveLife, type Orders, type Strength } from './hive-state';
+import { session, type Away, type Habit, type Plan, type Session } from './session-state';
 import type { Breather, BreatherReport, HistoryEntry, SessionReport } from './history';
 import { NO_GRIMOIRE, type Grimoire } from './grimoire';
 import type { CarriedPlate } from './carried';
 
 export type { Breather, BreatherEntry, BreatherReport, HistoryEntry, SessionEntry, SessionReport } from './history';
 export { isBreather, isSession } from './history';
-
-/** The phase of play: the hive plays in focus and breathers, and is frozen in tending. */
-export type Mode = 'focus' | 'breather' | 'tending';
+export * from './ladder-state';
+export * from './hive-state';
+export * from './session-state';
 
 export interface GameState {
   /** The one in-run currency (GLOSSARY.md, Honey). Nothing makes it until the shell (spec 02). */
@@ -98,241 +102,6 @@ export interface GameState {
    */
   readonly strength: Strength;
 }
-
-/** The ladder as the state keeps it (spec 06): the shell attempted now, and one entry per defeat, kept forever. */
-export interface Ladder {
-  readonly shell: ShellId;
-  /** In the order they happened. A shell's defeat count, and whether it is open, are read from these, with no flags. */
-  readonly defeats: readonly Defeat[];
-}
-
-/** The bivouac's choice in progress: the shell chosen (always `ladder.shell`) and the vows taken for the next attempt. */
-export interface Bivouac {
-  readonly shell: ShellId;
-  readonly vows: readonly VowId[];
-}
-
-/** Whether `state` is in the bivouac. */
-export const inBivouac = (state: GameState): state is GameState & { readonly bivouac: Bivouac } => state.bivouac !== null;
-
-/** A Queen power (GLOSSARY.md): Fecund, Viaticum, Quickening and Temenos. */
-export type QueenPower = 'fecund' | 'viaticum' | 'quickening' | 'temenos';
-
-/** The powers, in the order the bivouac's panel lists them. */
-export const QUEEN_POWERS: readonly QueenPower[] = ['fecund', 'viaticum', 'quickening', 'temenos'];
-
-/** Each Queen power's level, a whole number from 0. */
-export type Queen = Readonly<Record<QueenPower, number>>;
-
-/** A new game's Queen: no power held. */
-export const NO_QUEEN: Queen = { fecund: 0, viaticum: 0, quickening: 0, temenos: 0 };
-
-/** A vow (GLOSSARY.md): Adamant, Unwalled and Ascesis. */
-export type VowId = 'adamant' | 'unwalled' | 'ascesis';
-
-/** The vows, in the order the bivouac's panel lists them. */
-export const VOWS: readonly VowId[] = ['adamant', 'unwalled', 'ascesis'];
-
-/** One defeat: the shell whose heart was taken, the vows the attempt was bound to, and the credited seconds by then. */
-export interface Defeat {
-  readonly shell: ShellId;
-  readonly vows: readonly VowId[];
-  /** Credited seconds as handed to the `play` call the heart fell in: focus credits a call's seconds before playing them, so up to that call's length after the fall's step. */
-  readonly credited: number;
-}
-
-/** A kind of strength (GLOSSARY.md, Strength). */
-export type StrengthKind = 'brood' | 'stingers' | 'wax';
-
-/** The kinds, in the order the strength panel lists them. */
-export const STRENGTH_KINDS: readonly StrengthKind[] = ['brood', 'stingers', 'wax'];
-
-/** The strength held: a whole level of each kind, and the allowance points bought, all from 0. */
-export interface Strength {
-  readonly levels: Readonly<Record<StrengthKind, number>>;
-  readonly points: number;
-}
-
-/** A new attempt's strength: no levels, no points. */
-export const NO_STRENGTH: Strength = { levels: { brood: 0, stingers: 0, wax: 0 }, points: 0 };
-
-/** A building's kind (spec 04, Buildings). */
-export type BuildingKind = 'comb' | 'fort' | 'spur' | 'nectary';
-
-/** The kinds, in the order the plan panel and the report list them. */
-export const BUILDING_KINDS: readonly BuildingKind[] = ['comb', 'fort', 'spur', 'nectary'];
-
-/** The buildings standing: each cell key with its kind. */
-export type Buildings = Readonly<Record<string, BuildingKind>>;
-
-/** A count for each kind: deployments, or buildings lost. */
-export type ByKind = Readonly<Record<BuildingKind, number>>;
-
-/** None of any kind. */
-export const NO_KINDS: ByKind = { comb: 0, fort: 0, spur: 0, nectary: 0 };
-
-/**
- * The build plan (spec 04, Buildings): its kinds in order, at most
- * `TUNING.plan.length`, and the index of the next to deploy (0 for an empty
- * plan). It waits on that kind until it deploys, then moves on, cycling.
- */
-export interface BuildPlan {
-  readonly kinds: readonly BuildingKind[];
-  readonly next: number;
-}
-
-/** A new game's plan: `comb · fort · comb`, at its first kind. */
-export const DEFAULT_PLAN: BuildPlan = { kinds: ['comb', 'fort', 'comb'], next: 0 };
-
-/** The push (GLOSSARY.md, Push): which front cells the soldiers strike first. */
-export type Push = 'wide' | 'deposits' | 'heart';
-
-/** The pushes, in the order the orders panel offers them. */
-export const PUSHES: readonly Push[] = ['wide', 'deposits', 'heart'];
-
-/**
- * The orders (spec 04, Orders): the caste mix, as the soldiers' and the
- * nurses' (spec 07) shares of the hatching in whole percent (0 to 100 in steps
- * of 5, at most 100 together), the push, and the rally marker: a cell's key or null.
- */
-export interface Orders {
-  readonly soldiers: number;
-  readonly nurses: number;
-  readonly push: Push;
-  readonly rally: string | null;
-}
-
-/** One order as a readout: its name, its setting and its effect (null when it has none: `Rally · none`). */
-export interface OrderReadout {
-  readonly name: string;
-  readonly value: string;
-  readonly effect: string | null;
-}
-
-/** A new game's orders: the default caste mix (`TUNING.castes.soldiers`, no nurses), the push `wide` and no rally marker. */
-export const DEFAULT_ORDERS: Orders = { soldiers: Math.round(TUNING.castes.soldiers * 100), nurses: 0, push: 'wide', rally: null };
-
-/**
- * The hive's life (spec 02, The simulation): the brood, a fractional count of
- * bees, and `carry`, the milliseconds played but short of a whole one-second
- * step, kept so many small advances equal one large one. `played` counts the
- * whole steps played, and `gained` and `lost` the step at which ground last
- * changed hands each way (null if never), for the front's word. `cellsTaken`
- * and `cellsLost` count every cell that ever changed hands each way, and
- * `fellAt` is the step the shell fell at (null while it stands), for the return
- * report. `soldierBrood` is the soldiers' share of the brood, a fractional
- * count no greater than it: the hatching goes to the caste short of the
- * orders' share (spec 04, Orders); `nurseBrood` is the nurses' (spec 07).
- * `deployed` counts every building ever deployed, and `buildingsLost` every
- * one lost with its ground, by kind, for the return report.
- */
-export interface HiveLife {
-  readonly brood: number;
-  readonly soldierBrood: number;
-  readonly nurseBrood: number;
-  readonly carry: number;
-  readonly played: number;
-  readonly gained: number | null;
-  readonly lost: number | null;
-  readonly cellsTaken: number;
-  readonly cellsLost: number;
-  readonly fellAt: number | null;
-  readonly deployed: ByKind;
-  readonly buildingsLost: ByKind;
-}
-
-/**
- * The hive as it stood when a focus session began or a breather was taken:
- * what the return report compares the hive's end with (`returnReport`).
- * Ground held, the cells ever taken and lost, the deposits held by yield,
- * honey, whole bees, cells to the shell's heart, the step played, the
- * buildings deployed and lost so far by kind, and royal jelly.
- */
-export interface ReportStart {
-  readonly ground: number;
-  readonly cellsTaken: number;
-  readonly cellsLost: number;
-  readonly deposits: Readonly<Record<'4' | '8', number>>;
-  readonly honey: Num;
-  readonly bees: number;
-  readonly toHeart: number;
-  readonly played: number;
-  readonly deployed: ByKind;
-  readonly buildingsLost: ByKind;
-  readonly jelly: Num;
-}
-
-/**
- * A real-world practice: a name, its attuned planet, and whether it is
- * archived. An archived habit leaves the plan sheet and the Almanac's rows but
- * keeps its history and planet time (ADR 0002), and can be restored.
- */
-export interface Habit {
-  readonly id: string;
-  readonly name: string;
-  readonly planet: Planet;
-  readonly archived: boolean;
-}
-
-/** A focus length: minutes, or untimed. */
-export type Length = number | 'untimed';
-
-/** The Plan (GLOSSARY.md): the habit and length the next focus session uses, kept between sessions. */
-export interface Plan {
-  /** A habit id, or null for none (or not yet chosen). */
-  readonly habit: string | null;
-  /** The length, or null while none has been chosen. */
-  readonly length: Length | null;
-}
-
-/**
- * Away time: focus seconds held for the honesty report, and each planet's
- * share of them beside ☉ (whose share is all of them).
- */
-export interface Away {
-  readonly seconds: number;
-  readonly planets: Readonly<Partial<Record<Planet, number>>>;
-}
-
-export const NONE_AWAY: Away = { seconds: 0, planets: {} };
-
-/**
- * What the player is doing now, and since when (wall-clock ms). A focus
- * session records its habit and planned length in minutes (null for an
- * untimed session, and outside focus), its trusted seconds (already
- * credited), its provisional seconds (hidden, held for the honesty report),
- * an untimed session's current hidden stretch, and whether it is paused (a
- * paused session passes no time).
- */
-export interface Session {
-  readonly mode: Mode;
-  readonly since: number | null;
-  readonly habit: string | null;
-  readonly minutes: number | null;
-  readonly trusted: number;
-  readonly provisional: Away;
-  /**
-   * An untimed session's current hidden stretch, held until it is known
-   * whether it lasts past `TUNING.awayStretch`: then all of it joins the
-   * provisional time; shown or ended sooner, it is trusted.
-   */
-  readonly stretch: Away;
-  readonly paused: boolean;
-  /** The hive as it stood when the focus session began or the breather was taken; null in tending, and in a session from an older save. */
-  readonly from: ReportStart | null;
-}
-
-export const session = (mode: Mode, since: number | null, habit: string | null = null, minutes: number | null = null, from: ReportStart | null = null): Session => ({
-  mode,
-  since,
-  habit,
-  minutes,
-  trusted: 0,
-  provisional: NONE_AWAY,
-  stretch: NONE_AWAY,
-  paused: false,
-  from,
-});
 
 /**
  * The deeds of a save of the game as built (ADR 0017): its swarms, whether it

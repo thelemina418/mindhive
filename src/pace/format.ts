@@ -4,8 +4,8 @@ import { FLICKER_MINUTES } from './flicker';
 import { importedLines, PLANET_HEADS, planetCells, planetLines } from './format-planets';
 import type { Imported } from './planets';
 import { MAX_GAP_HOURS } from './gaps';
-import { FALLS, MILESTONES, type Attempt, type PaceReport } from './run';
-import { queenReadout, SHELLS, shellById, strengthReadout, type QueenPower } from '../engine/engine';
+import { CLIMBED, FALLS, MILESTONES, type Attempt, type PaceReport } from './run';
+import { queenReadout, shellById, strengthReadout, type QueenPower } from '../engine/engine';
 import { AFFORD_AT_MOST, busiestHourAfterFirst, clock, fallMissed, fallOf, fewLevels, FIRST_GROUND_MINUTES, FIRST_SESSION_MINUTES, fortMoved, into, missed, shop } from './targets';
 
 /** Credited hours to one decimal place. */
@@ -74,7 +74,7 @@ function attemptLines(report: PaceReport, a: Attempt, i: number): string[] {
 function fallLines(report: PaceReport): string[] {
   const lines: string[] = [];
   let previous = 0;
-  for (const shell of SHELLS) {
+  for (const shell of CLIMBED) {
     const fall = fallOf(report, shell.id);
     const target = FALLS.find((m) => m.id === `${shell.id}-falls`)!.target;
     const bad = miss(fallMissed(report, shell.id));
@@ -133,7 +133,7 @@ export interface GridRow {
 
 /** The grid as one Markdown table (ADR 0005, How to re-derive): a row a seed, each target missed marked ✗; per-attempt columns list the attempts in order. */
 export function formatGrid(rows: readonly GridRow[]): string[] {
-  const falls = SHELLS.map((s) => FALLS.find((m) => m.id === `${s.id}-falls`)!);
+  const falls = CLIMBED.map((s) => FALLS.find((m) => m.id === `${s.id}-falls`)!);
   const heads = [
     'Seed',
     ...falls.map((f) => `${f.label} (${f.target})`),
@@ -163,7 +163,7 @@ export function formatGrid(rows: readonly GridRow[]): string[] {
     const cells = [
       String(seed),
       ...falls.map((_f, i) => {
-        const shell = SHELLS[i]!.id;
+        const shell = CLIMBED[i]!.id;
         const fell = fallOf(report, shell);
         return `${fell === undefined ? 'never' : clock(fell.hours)}${miss(fallMissed(report, shell))}`;
       }),
