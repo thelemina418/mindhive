@@ -5,7 +5,8 @@
  */
 import { fallen } from './front';
 import { rolls, toSeed } from './rng';
-import { SHELLS, shellById, shellOf, type ShellId } from './shells';
+import { highestFallen } from './ladder';
+import { shellAt, shellOf, TOP_PLACE, type ShellId } from './shells';
 import { attempt, inBivouac, type Defeat, type GameState, type Orders } from './state';
 import { noteFlags } from './grimoire';
 
@@ -21,8 +22,7 @@ export const swarmAsks = (state: GameState): string | null => (fallen(state) ? n
 
 /** The next shell up: the one after the highest defeated, or the highest defeated when none is after it (Gha'agsheblah). */
 export function nextUp(defeats: readonly Defeat[]): ShellId {
-  const highest = Math.max(0, ...defeats.map((d) => shellById(d.shell).place));
-  return SHELLS[Math.min(highest + 1, SHELLS.length - 1)]!.id;
+  return shellAt(Math.min(highestFallen(defeats) + 1, TOP_PLACE)).id;
 }
 
 /** The seed of the next attempt's layout, derived purely from the last: the first roll of its generator. */

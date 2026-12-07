@@ -3,7 +3,7 @@
  * player whose milestones are timed in credited hours against the
  * progression map's targets. It is consulted, never a gate on commits.
  */
-import { advance, advanceTo, defeatsOf, depthOf, fallen, frontWord, heldGround, honeyRate, initialState, paid, SHELLS, type ByKind, type GameState, type QueenPower, type ShellId } from '../engine/engine';
+import { advance, advanceTo, defeatsOf, depthOf, fallen, frontWord, heldGround, honeyRate, initialState, ladderTo, paid, shellAt, TOP_PLACE, type ByKind, type GameState, type QueenPower, type ShellId } from '../engine/engine';
 import { sub, toNumber } from '../engine/num';
 import { climb } from './bivouac';
 import { buyStrength } from './buy';
@@ -38,8 +38,11 @@ export const MILESTONES: readonly Milestone[] = [
   },
 ];
 
+/** The shells the run climbs, Lilith to the top of the ladder, in ladder order. */
+export const CLIMBED = ladderTo(TOP_PLACE);
+
 /** Each shell's first fall, `<shell>-falls`, against progression-map.md's cumulative time (spec 06, Pace runner). The run ends at the last's. */
-export const FALLS: readonly Milestone[] = SHELLS.map((s) => ({
+export const FALLS: readonly Milestone[] = CLIMBED.map((s) => ({
   id: `${s.id}-falls`,
   label: `${s.name} falls`,
   target: fallTarget(s.id),
@@ -47,7 +50,7 @@ export const FALLS: readonly Milestone[] = SHELLS.map((s) => ({
 }));
 
 /** The shell the ladder ends at (Gha'agsheblah): the run ends at its fall. */
-const LAST: ShellId = SHELLS[SHELLS.length - 1]!.id;
+const LAST: ShellId = shellAt(TOP_PLACE).id;
 
 /** The deepest depth the hive holds a cell of. */
 const deepestHeld = (s: GameState): number => Math.max(...Object.entries(s.map.cells).flatMap(([key, c]) => (c.side === 'hive' ? [depthOf(key)] : [])));
@@ -337,7 +340,7 @@ function playLadder(start: GameState, { hours, until, farming }: Rules): PaceRep
     if (fallen(state)) {
       // The shell fell in the session just played out: the plain player swarms in this tending and climbs.
       const up = climb(state, at);
-      if (farming && ongoing.shell !== SHELLS[0]!.id) rungs.push({ rung: { retaken: ongoing.shell, retake: farm(state, at, copy), next: up.state.ladder.shell }, attempt: attempts.length + 1 });
+      if (farming && ongoing.shell !== shellAt(0).id) rungs.push({ rung: { retaken: ongoing.shell, retake: farm(state, at, copy), next: up.state.ladder.shell }, attempt: attempts.length + 1 });
       attempts.push(ended(ongoing, state));
       state = up.state;
       ongoing = begin(state, up.bought);

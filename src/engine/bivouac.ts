@@ -4,8 +4,8 @@
  * the next one up), and leaving begins the attempt on it in tending. Its
  * numbers are pure readouts (`ladderReadout`). Pure.
  */
-import { bounty, defeatsOf, opens } from './ladder';
-import { SHELLS, type ShellId } from './shells';
+import { bounty, defeatsOf, highestFallen, opens } from './ladder';
+import { ladderTo, type ShellId } from './shells';
 import { rallyOn } from './swarm';
 import { startingBrood, startingHoney } from './queen';
 import { advancePlan, deploySite, nextKind, passedOver } from './buildings';
@@ -80,7 +80,8 @@ export function ladderReadout(state: GameState): readonly ShellReadout[] {
   const { defeats } = state.ladder;
   const vows = state.bivouac?.vows ?? state.vows;
   const chosen = state.bivouac?.shell ?? state.ladder.shell;
-  return SHELLS.filter((s) => opens(defeats, s.id)).map((s) => {
+  const open = ladderTo(highestFallen(defeats) + 1).filter((s) => opens(defeats, s.id));
+  return open.map((s) => {
     const before = defeatsOf(defeats, s.id);
     return { shell: s.id, name: s.name, defeats: before, bounty: bounty(s, before, vows), chosen: s.id === chosen };
   });

@@ -5158,3 +5158,21 @@ The code review of the integration branch (`0a88a250...t3/implement-issue-271`).
 - **One −/+ row**: the caste mix's and the nurses' rows are one `StepRow`.
 - **Not changed: the strike aim's data clump.** `Aim` already carries the push, rally, soldiers and holding; folding the shell, cells and buildings into it would change `strikeOrder`, `siteOn`, every kind's site rule and `play`'s deployment, which is more than a review fix.
 - **#280's scans, as committed commands.** #280's single-seed scans ran through a wrapper outside the repo that skipped the imported start. Each is reproduced by the committed runner with the same arguments, which also runs the imported start (about twice as long, the plain player's times the same): `npm run pace -- --seed <n> --hours <h> --override <path>=<value> ...`, exactly as the lines of #280's Scan method give them, and the grid by `npm run pace -- --seeds 0,1,4,5,7,42`.
+
+## Rewrite 08: Achievements and the Abyss
+
+### #284 Ladder 08: Prepare for a ladder without end
+
+**Built**
+
+- `state.ts` (400 lines) split by concept: the ladder's part (`Ladder`, `Bivouac`, `inBivouac`, the Queen's powers, the vows, `Defeat`) is `ladder-state.ts`; the hive's (strength, buildings, build plan, orders, `HiveLife`, `ReportStart`) is `hive-state.ts`; the player's (`Mode`, `Habit`, `Plan`, `Away`, `Session`, `session`) is `session-state.ts`. `state.ts` keeps `GameState`, `Deeds`, `attempt` and `initialState`, and re-exports the rest, so no import changed.
+- `shellAt(place)` (`shells.ts`): the shell at a place on the ladder, Lilith 0, throwing past the top. `TOP_PLACE` is the highest place with a shell (Gha'agsheblah's, 6), and `ladderTo(place)` the shells from Lilith up to a place, capped at the top.
+- The readers walk the ladder through them, not through `SHELLS`: `opens` (the shell below), `nextUp` (`shellAt(min(highest + 1, TOP_PLACE))`, with `highestFallen(defeats)` now in `ladder.ts`), `ladderReadout` (the shells up to one above the highest fallen, those open), `byLaterShell` (`ladderTo(TOP_PLACE)` after Lilith), and the pace runner: `CLIMBED = ladderTo(TOP_PLACE)` drives `FALLS`, `LAST` is `shellAt(TOP_PLACE)`, and the report's fall lines and grid columns read `CLIMBED`. `SHELLS` is read only inside `shells.ts` and by tests.
+
+**Improvised**
+
+- **One top, not a count of named shells.** Every reader caps at `TOP_PLACE`, so #285's four shells raise it and each reader follows untouched. The numbered shells will need the Grimoire's entries (named shells only) and the pace runner's last shell to stop short of an endless top; that split is theirs.
+- **The pace report's `LAST` in `planets.ts` stays `'ghagsheblah'`.** It closes spec 07's option gaps, a target through Gha'agsheblah's fall, not the ladder's end.
+- **`ladderReadout` walks to one above the highest fallen**: no shell higher can be open, so the bivouac never reads past it.
+
+**Pace runner**: nothing moved; no `TUNING`, `play` or plain-player change. The pace set ran once in CI on this branch to confirm the pins.
