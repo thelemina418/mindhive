@@ -4523,3 +4523,4 @@ Pace: this ticket changes `play` (Quickening in `hatchRate`) and `TUNING` (`quee
 - **The Vow entry is flagged, not derived**: two distinct defeats exist from the second fall, before the bivouac that first shows the vows, and the bivouac is left again.
 - **The vow row's number is the bounty factor** (`bounty ×1.5`) and the button carries the action (`Take` / `Set aside`), as the Queen rows' carries the price.
 
+Pace: this ticket changes `play` (`hatchRate`, `shellRecovery`, the plan passing over forbidden kinds) and `TUNING` (`vows.recovery`, `vows.brood`), but with no vow bound every factor is 1 and nothing is passed over, and the plain player takes none. No times moved: pace ran in CI on this branch (run 47733424179, check, fast and pace green) and every pin passed unchanged. The pins wait for #269.
