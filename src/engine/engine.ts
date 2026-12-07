@@ -38,8 +38,8 @@ export { bees, cellHoneyRate, hatchingNow, honeyRate, nursesHatching, judged, po
 export { fallen, fallsIn, fortRecovery, front, frontWord, hiveFront, hiveRecovery, judge, notches, press, pushedOn, standsFast, type FrontWord, type Judgement } from './front';
 export { permits, waitsFor, type Intent, type Permit, type Wait } from './permits';
 export { almanac, almanacNow, dayView, type Almanac, type AlmanacDay, type AlmanacHabit, type AlmanacRow, type AlmanacStats, type DayBlock, type DayView, type LocalDay } from './almanac';
-export { levelProgress, levelThreshold, planetLevel, type LevelProgress } from './levels';
-export { grantName, holdsNurses, optionsHeld, pointsOf, planetReadout, showsPlanets, type Grant, type GrantedCaste, type Option, type PlanetReadout } from './options';
+export { levelOf, levelProgress, levelThreshold, planetLevel, type LevelProgress } from './levels';
+export { gather, grantableKinds, grantName, holdsNurses, isAllowance, optionsHeld, planetReadout, showsPlanets, type Grant, type OptionsHeld, type GrantedCaste, type Option, type PlanetReadout } from './options';
 export { blessing, BLESSING_EFFECT, breatherRate } from './blessings';
 export { attunablePlanets, isIntention, mayReattune, mayRestore, nameTaken, nextHabitId } from './habits';
 export { bankedFor, elapsedSeconds, pastPlanSeconds, plannedBegin, plannedBreather, plannedEndReached, remainingSeconds, secondsToAnnouncedEnd, sessionBreather } from './focus';
@@ -57,7 +57,7 @@ export { levelPrice, strengthFactor, strikePerSoldier } from './strength';
 export { mayBuyLevel, showsStrength, strengthReadout, type LevelReadout, type Per, type StrengthReadout } from './buying';
 export { wholeMinutes } from './minutes';
 export { seeOpening, showsOpening } from './opening';
-export { carriedOn, carriedReadout, seeCarried, showsCarried, type Carried } from './carried';
+export { carriedOn, carriedReadout, seeCarried, showsCarried, type CarriedPlate } from './carried';
 export { byLaterShell, CONCEPTS, FLAGGED, grimoireEntries, hasUnseen, NO_GRIMOIRE, type Concept, type Flagged, type Grimoire, type GrimoireEntry, type LaterShell } from './grimoire';
 
 /**

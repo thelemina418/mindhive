@@ -12,7 +12,12 @@ const SUN_3 = 5.5 * 3600;
 
 describe('options held (spec 07, Settled)', () => {
   it('a new game holds none', () => {
-    expect(optionsHeld(initialState())).toEqual({ allowance: 0 });
+    expect(optionsHeld(initialState())).toEqual({ castes: [], kinds: [], allowance: 0 });
+  });
+
+  it('holds the castes, the building kinds and the allowance points the levels have reached', () => {
+    expect(optionsHeld(withTime({ Mars: 0.5 * 3600, Venus: 1.5 * 3600, Jupiter: 3 * 3600, Sun: SUN_3 }))).toEqual({ castes: ['nurse'], kinds: ['spur', 'nectary'], allowance: 1 });
+    expect(optionsHeld(withTime({ Mars: 0.5 * 3600 - 1, Venus: 1.5 * 3600 - 1, Jupiter: 3 * 3600 - 1 }))).toEqual({ castes: [], kinds: [], allowance: 0 });
   });
 
   it('☉ grants an allowance point at levels 3, 6 and 8, ☿ and ☽ at 4, ♄ at 5', () => {
@@ -31,9 +36,9 @@ describe('allowance from planets (spec 07, Settled)', () => {
     expect(allowance(s)).toEqual({ used: 0, total: 4 });
   });
 
-  it('the build plan’s readout names the planets’ points, in Tree order', () => {
+  it('the build plan’s readout gives used of total, and the planets’ points as one figure (story 44)', () => {
     expect(planReadout(habited()).allowance).toBe('0 of 3');
-    expect(planReadout(withTime({ Sun: 24 * 3600, Moon: 5 * 3600 }, habited())).allowance).toBe('0 of 6 · ☉ +2 · ☽ +1');
+    expect(planReadout(withTime({ Sun: 24 * 3600, Moon: 5 * 3600 }, habited())).allowance).toBe('0 of 6 · 3 from planets');
   });
 
   it('a session that crosses ☉’s level 3 grants its point from the next played second', () => {

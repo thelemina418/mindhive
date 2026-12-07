@@ -1,5 +1,5 @@
 /** The pace report's planet lines and the grid's planet columns (spec 07, Pace runner). */
-import { grantName, PLANET_SYMBOL, shellById } from '../engine/engine';
+import { grantName, PLANET_SYMBOL, shellById, type BuildingKind } from '../engine/engine';
 import { gapHours, longestOptionGap, MAX_OPTION_GAP_HOURS, neverUsed, optionLabel, type Fell, type Imported } from './planets';
 import type { PaceReport } from './run';
 import { clock } from './targets';
@@ -60,7 +60,7 @@ export const PLANET_HEADS = [
 /** One grid row's planet cells. */
 export function planetCells(report: PaceReport, imported: Imported | undefined): string[] {
   const last = report.fell.at(-1);
-  const sum = (kind: 'spur' | 'nectary') => report.attempts.reduce((n, a) => n + a.deployed[kind], 0);
+  const sum = (kind: BuildingKind) => report.attempts.reduce((n, a) => n + a.deployed[kind], 0);
   const falls = imported?.report.reached.filter((m) => m.id.endsWith('-falls')).map((m) => `${shellById(m.id.replace(/-falls$/, '') as Fell['shell']).name} ${clock(m.hours)}`);
   return [
     report.options.length === 0 ? 'none' : report.options.map((o) => `${optionLabel(o)} ${h(o.hours)}`).join(' · '),

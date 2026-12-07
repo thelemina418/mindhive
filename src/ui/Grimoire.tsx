@@ -5,8 +5,9 @@
  * and on the view's button. The words name things; none teaches the Tree.
  */
 import type { Signal } from '@preact/signals';
-import { byLaterShell, grantName, grimoireEntries, PLANET_SYMBOL, PLANETS, SHARE_STEP, TUNING, type Action, type Concept, type GameState } from '../engine/engine';
+import { byLaterShell, grantName, grimoireEntries, isAllowance, PLANET_SYMBOL, PLANETS, SHARE_STEP, TUNING, type Action, type Concept, type GameState } from '../engine/engine';
 import { OPENING } from './Opening';
+import { levelList } from './format';
 
 /** One entry's words: a title and its paragraphs, at most about 80 words in all. */
 export interface Entry {
@@ -226,14 +227,13 @@ function percent(step: number): number {
 
 /** The kinds and the caste granted, each with its planet and level, in the table's order: `the spur at ♂ level 1, …, the nurse at ♃ level 3`. */
 function optionLevels(): string {
-  return TUNING.options.flatMap((o) => (o.grant.type === 'allowance' ? [] : [`the ${grantName(o.grant)} at ${PLANET_SYMBOL[o.planet]} level ${o.level}`])).join(', ');
+  return TUNING.options.flatMap((o) => (isAllowance(o.grant) ? [] : [`the ${grantName(o.grant)} at ${PLANET_SYMBOL[o.planet]} level ${o.level}`])).join(', ');
 }
 
 /** The levels that grant allowance points, planet by planet in Tree order: `allowance points, ♄ at level 5, ☉ at levels 3, 6 and 8`. */
 function allowanceLevels(): string {
-  const list = (ls: readonly number[]) => (ls.length === 1 ? `level ${ls[0]}` : `levels ${ls.slice(0, -1).join(', ')} and ${ls.at(-1)}`);
-  const planets = PLANETS.map((p) => ({ p, levels: TUNING.options.filter((o) => o.planet === p && o.grant.type === 'allowance').map((o) => o.level) })).filter((x) => x.levels.length > 0);
-  return ['allowance points', ...planets.map(({ p, levels }) => `${PLANET_SYMBOL[p]} at ${list(levels)}`)].join(', ');
+  const planets = PLANETS.map((p) => ({ p, levels: TUNING.options.filter((o) => o.planet === p && isAllowance(o.grant)).map((o) => o.level) })).filter((x) => x.levels.length > 0);
+  return ['allowance points', ...planets.map(({ p, levels }) => `${PLANET_SYMBOL[p]} at ${levelList(levels)}`)].join(', ');
 }
 
 export interface GrimoireProps {

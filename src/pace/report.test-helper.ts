@@ -1,5 +1,5 @@
 /** Test helper: pace reports set by hand, for the targets and the printed report. */
-import { initialState } from '../engine/engine';
+import { initialState, NO_KINDS } from '../engine/engine';
 import type { Attempt, PaceReport, ReachedMilestone } from './run';
 
 /** Lilith's attempt over the whole of a 3-hour run, every per-attempt target met: no flicker, no bounty, four tendings. */
@@ -13,7 +13,7 @@ export const attempt = (over: Partial<Attempt> = {}): Attempt => ({
   bounty: 0,
   tribute: 0,
   longest: 0.75,
-  deployed: { spur: 0, nectary: 0 },
+  deployed: NO_KINDS,
   ...over,
 });
 

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { formatGrid, formatReport } from './format';
 import { carriedLevels, grantedBetween, importedStart, longestOptionGap, type Fell, type Granted } from './planets';
 import { acted, habited } from '../engine/cadence.test-helper';
-import { advanceTo } from '../engine/engine';
+import { advanceTo, NO_KINDS } from '../engine/engine';
 import { importBuilt } from '../save/built-import';
 import { BUILT_V30 } from '../save/store.test-helper';
 import { missed } from './targets';
@@ -51,7 +51,7 @@ describe('options used (spec 07, Pace runner)', () => {
   it('names each kind and the caste granted but never used, once the ladder is run', () => {
     const run = ladder({
       options: [spur, nectary, nurse],
-      attempts: [attempt(), attempt({ shell: 'ghagsheblah', from: 3, to: 60, deployed: { spur: 2, nectary: 0 } })],
+      attempts: [attempt(), attempt({ shell: 'ghagsheblah', from: 3, to: 60, deployed: { ...NO_KINDS, spur: 2 } })],
       fell: [fell('lilith', 3), fell('ghagsheblah', 60)],
     });
     expect(missed(run)).toEqual(expect.arrayContaining(['the nectary was granted and never deployed', 'the nurse was granted and no nurse stood at any fall']));
@@ -67,7 +67,7 @@ describe('options used (spec 07, Pace runner)', () => {
 describe('the report’s planet lines', () => {
   const run = ladder({
     options: [spur, sun3, nurse],
-    attempts: [attempt(), attempt({ shell: 'ghagsheblah', from: 3, to: 60, deployed: { spur: 3, nectary: 0 } })],
+    attempts: [attempt(), attempt({ shell: 'ghagsheblah', from: 3, to: 60, deployed: { ...NO_KINDS, spur: 3 } })],
     fell: [fell('lilith', 3), fell('ghagsheblah', 60, 14)],
   });
   const lines = formatReport(run, 0);
@@ -121,7 +121,7 @@ describe('the grid’s planet columns', () => {
   it('give the options’ times, the longest gap, the blessings at the last fall, the options used and the imported start’s falls', () => {
     const run = ladder({
       options: [spur, sun3],
-      attempts: [attempt(), attempt({ shell: 'ghagsheblah', from: 3, to: 60, deployed: { spur: 1, nectary: 0 } })],
+      attempts: [attempt(), attempt({ shell: 'ghagsheblah', from: 3, to: 60, deployed: { ...NO_KINDS, spur: 1 } })],
       fell: [fell('lilith', 3), fell('ghagsheblah', 60, 9)],
     });
     const imported = { levels: [], report: report({ reached: [...report().reached, at('lilith-falls', 1.5)] }) };

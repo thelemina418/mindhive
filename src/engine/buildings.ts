@@ -11,8 +11,7 @@ import { bees } from './hive';
 import { shellOf, type Shell } from './shells';
 import { byRally } from './rally';
 import { allowanceTotal, holdingFactor } from './strength';
-import { kindsGranted, pointsByPlanet } from './options';
-import { PLANET_SYMBOL } from './planets';
+import { optionsHeld } from './options';
 import { TUNING } from './tuning';
 import { forbids, vowsNow } from './vows';
 import { BUILDING_KINDS, type BuildingKind, type Buildings, type BuildPlan, type ByKind, type GameState, type VowId } from './state';
@@ -28,7 +27,7 @@ const BASE_KINDS: readonly BuildingKind[] = ['comb', 'fort'];
 
 /** The building kinds the hive holds now, in the plan panel's order: comb and fort, and each the planets have granted. */
 export const kindsHeld = (state: Pick<GameState, 'planetTime'>): BuildingKind[] => {
-  const granted = kindsGranted(state);
+  const granted = optionsHeld(state).kinds;
   return BUILDING_KINDS.filter((kind) => BASE_KINDS.includes(kind) || granted.includes(kind));
 };
 
@@ -145,11 +144,11 @@ export interface PlanItem {
   readonly next: boolean;
 }
 
-/** The build plan readout (spec 04, UI): its kinds in order, each with its price and points, the next marked, and the allowance (`1 of 3`), naming the planets' points (`1 of 5 · ☉ +1 · ☽ +1`, spec 07). */
+/** The build plan readout (spec 04, UI): its kinds in order, each with its price and points, the next marked, and the allowance (`1 of 3`), and the planets' points apart once there are any (`4 of 6 · 2 from planets`, spec 07 story 44). */
 export function planReadout(state: GameState): { kinds: readonly PlanItem[]; allowance: string } {
   const { used, total: budget } = allowance(state);
   const { next } = passedOver(state.buildPlan, vowsNow(state));
   const kinds = state.buildPlan.kinds.map((kind, i) => ({ kind, price: `${price(shellOf(state), kind)} honey`, points: points(kind) === 1 ? '1 point' : `${points(kind)} points`, next: i === next }));
-  const planets = pointsByPlanet(state).map((p) => `${PLANET_SYMBOL[p.planet]} +${p.points}`);
-  return { kinds, allowance: [`${used} of ${budget}`, ...planets].join(' · ') };
+  const planets = optionsHeld(state).allowance;
+  return { kinds, allowance: planets > 0 ? `${used} of ${budget} · ${planets} from planets` : `${used} of ${budget}` };
 }
