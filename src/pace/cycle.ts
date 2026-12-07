@@ -3,7 +3,7 @@
  * breather, and tending. The pace run plays it, and so does each copy the
  * plain player plays forward before it buys (`buy.ts`).
  */
-import { apply, deploySite, isSession, strengthReadout, type Action, type GameState, type StrengthKind } from '../engine/engine';
+import { apply, deploySite, isSession, kindsHeld, strengthReadout, type Action, type GameState, type StrengthKind } from '../engine/engine';
 
 /** One focus session of the plain player: 50 minutes, fully visible (all trusted). */
 export const FOCUS_MINUTES = 50;
@@ -36,12 +36,13 @@ export function backToTending(state: GameState, at: number): GameState {
 
 /**
  * The plain player's tending (spec 04, Pace targets): it keeps default orders
- * and the default plan, and moves each fort to the cell `deploySite` gives a
- * fort once that fort is taken away (the free hive front cell where push back
- * is hardest), when that isn't the fort's own. Returns the state and whether
- * a fort moved.
+ * and the default plan until a planet grants a kind (`withGrantedKinds`), and
+ * moves each fort to the cell `deploySite` gives a fort once that fort is
+ * taken away (the free hive front cell where push back is hardest), when that
+ * isn't the fort's own. Returns the state and whether a fort moved.
  */
 export function tend(state: GameState, at: number): { state: GameState; moved: boolean } {
+  state = withGrantedKinds(state, at);
   let moved = false;
   for (const [from, kind] of Object.entries(state.buildings)) {
     if (kind !== 'fort') continue;
@@ -52,6 +53,18 @@ export function tend(state: GameState, at: number): { state: GameState; moved: b
     moved = true;
   }
   return { state, moved };
+}
+
+/**
+ * The plain player's rule for each kind a planet grants (spec 07, The kinds),
+ * through `apply`: once the spur is held and its plan has none, the plan
+ * becomes `comb · spur · fort · comb`, the spur added and moved in after the
+ * first comb. The next mark stays on the kind it marked.
+ */
+function withGrantedKinds(state: GameState, at: number): GameState {
+  if (!kindsHeld(state).includes('spur') || state.buildPlan.kinds.includes('spur')) return state;
+  state = act(state, { type: 'addToPlan', kind: 'spur', at });
+  return act(state, { type: 'movePlanItem', from: state.buildPlan.kinds.length - 1, to: 1, at });
 }
 
 /** What a purchase buys: a kind's next level, or the next allowance point. */

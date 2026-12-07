@@ -66,17 +66,21 @@ function pushAlone(shell: Shell, cells: Cells, push: Push): PushKey {
  * nearest to falling, then by key, the best three taking `shares` of it. With
  * fewer than three, the first takes the shares of the cells missing, so the
  * whole strike always lands. Each soldier strikes `each` per second
- * (`strikePerSoldier`, with the hive's stingers).
+ * (`strikePerSoldier`, with the hive's stingers), and a cell's strike is ×
+ * `spurred` of it (`spurStrike`: a spur beside it).
  */
-export function strikeOn(front: readonly FrontCell[], soldiers: number, by: PushKey, each: number): { key: string; strike: number }[] {
+export function strikeOn(front: readonly FrontCell[], soldiers: number, by: PushKey, each: number, spurred: (key: string) => number): { key: string; strike: number }[] {
   if (soldiers <= 0 || front.length === 0) return [];
   const ranked = rank(front, by);
   const shares = TUNING.strike.shares;
   const n = Math.min(shares.length, ranked.length);
   const total = soldiers * each;
   const missing = shares.slice(n).reduce((s, x) => s + x, 0);
-  return ranked.slice(0, n).map((c, i) => ({ key: c.key, strike: total * (shares[i]! + (i === 0 ? missing : 0)) }));
+  return ranked.slice(0, n).map((c, i) => ({ key: c.key, strike: total * (shares[i]! + (i === 0 ? missing : 0)) * spurred(c.key) }));
 }
+
+/** What a spur among `buildings` makes of the soldiers' strike on the shell cell `key`: × `spur.strike` where one stands beside it, else × 1. */
+export const spurStrike = (shell: Shell, buildings: Buildings, key: string): number => (neighbours(shell, key).some((n) => buildings[n] === 'spur') ? TUNING.spur.strike : 1);
 
 /** `front` in the strike's order: by the push's key, then depth, hold and key. */
 function rank<C extends FrontCell>(front: readonly C[], by: PushKey): C[] {
@@ -108,8 +112,16 @@ export interface Striking {
 
 /** The soldiers' strike per second on each cell they strike now on `shell`, by `soldiers` of the hive's bees, as `striking` gives. */
 export function strikesBy(shell: Shell, cells: Cells, soldiers: number, { push, rally, buildings, each, holding }: Striking): Record<string, number> {
-  return Object.fromEntries(strikeOn(strikableFront(shell, cells, soldiers, (key) => frontCell(cells, key), buildings, holding), soldiers, pushKey(shell, cells, push, rally), each).map(({ key, strike }) => [key, strike]));
+  const struck = strikeOn(strikableFront(shell, cells, soldiers, (key) => frontCell(cells, key), buildings, holding), soldiers, pushKey(shell, cells, push, rally), each, (key) => spurStrike(shell, buildings, key));
+  return Object.fromEntries(struck.map(({ key, strike }) => [key, strike]));
 }
+
+/** Where the soldiers would strike, as a building's site reads it: the orders' `push` and `rally`, the `soldiers`, and the `holding` the judge reads. */
+export type Aim = Omit<Striking, 'buildings' | 'each'> & { readonly soldiers: number };
+
+/** The front cells of `cells` the soldiers may strike, in the strike's order (the push, the rally marker, then depth, hold and key): the first is struck first. */
+export const strikeOrder = (shell: Shell, cells: Cells, buildings: Buildings, { push, rally, soldiers, holding }: Aim): string[] =>
+  rank(strikableFront(shell, cells, soldiers, (key) => frontCell(cells, key), buildings, holding), pushKey(shell, cells, push, rally)).map((c) => c.key);
 
 /** The hive's cells on the front in `cells` on `shell`: every hive cell beside a shell cell, by key. */
 export function hiveFrontOf(shell: Shell, cells: Cells): string[] {

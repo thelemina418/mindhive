@@ -130,14 +130,17 @@ export const TUNING = {
   comb: { price: 150, points: 1, yield: 3, workers: 2 },
   /** The fort (spec 04, Buildings): it costs `price` honey and `points` of the allowance, and its cell and the held cells beside it recover × `recovery`. */
   fort: { price: 400, points: 2, recovery: 4 },
+  /** The spur (spec 07, The kinds): it costs `price` honey and `points` of the allowance, and the soldiers' strike on the shell cells beside it is × `strike`. Granted by ♂'s level 1. */
+  spur: { price: 400, points: 2, strike: 1.5 },
   /** The allowance (spec 04, Buildings; spec 07): the base of the one budget of points standing buildings may cost in all, beside the points bought and the planets' points. */
   allowance: 3,
   /**
    * The options (spec 07, Settled): at each row's `level` its `planet` grants
-   * `grant`, derived from planet time and never lost. Chunk 07's kind and
-   * caste rows come with their tickets.
+   * `grant`, derived from planet time and never lost. Chunk 07's other kind
+   * and caste rows come with their tickets.
    */
   options: [
+    { planet: 'Mars', level: 1, grant: { type: 'kind', kind: 'spur' } },
     { planet: 'Sun', level: 3, grant: { type: 'allowance', points: 1 } },
     { planet: 'Sun', level: 6, grant: { type: 'allowance', points: 1 } },
     { planet: 'Mercury', level: 4, grant: { type: 'allowance', points: 1 } },

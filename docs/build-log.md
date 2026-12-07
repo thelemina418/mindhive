@@ -4853,3 +4853,46 @@ Pace (CI run 47850748252, `npm run test:pace`, seed 0, on this branch merged wit
 - **Lilith's other pins**: first ground, deployment and deposit are unchanged (1:28, 4:02, 7:30). The first stall is 2:18:00 (was 2:17:00). Cells changing hands by hour are 47, 42, 17 (was 18). The tendings on Lilith could afford 1, 2, 3, 3 levels (was 1, 2, 2), so "most tendings affording at most two levels" misses (2 of 4).
 - **Flicker**: Gha'agsheblah's recorded flicker is gone. Golachab now flickers 2 cells (22,-5 · 18,4) at about 32.7h.
 - Queen powers, farming and tending targets are still met. Eight pace tests fail, all for #280: Lilith's pins, cells changing hands, Lilith's affordability, the fall pins, the bands, the per-attempt targets, the flicker and the misses.
+
+### #276 Planets 07: The ♂ building kind
+
+**Built**
+- **`TUNING.spur`**: `{ price: 400, points: 2, strike: 1.5 }`, and the option table's first row, ♂ level 1 granting `{ type: 'kind', kind: 'spur' }`. `Grant` now takes a kind; `grantName` names it (`spur`), and `pointsOf` reads a grant's allowance points (none for a kind), so `optionsHeld`, `pointsByPlanet`, the carried plate and the planet Inspector sum only allowance.
+- **`BuildingKind`** gains `spur`; `BUILDING_KINDS` and `NO_KINDS` with it. `kindsHeld(state)` (`buildings.ts`) is comb and fort plus each kind the planets grant (`kindsGranted`, `options.ts`).
+- **The build plan**: `addToPlan` is refused for a kind not held (`plan-edits.ts`), and the panel offers only `kindsHeld`.
+- **Site rule**: `siteOn` takes an `Aim` (push, rally, soldiers, holding) in place of the rally marker alone, and `RULES.spur` ranks the free held cells by the first cell in `strikeOrder` (`front.ts`: the strikable front in the strike's order) that each faces. `deploySite`, `play`, the Inspector and the pace runner share it.
+- **Strike**: `spurStrike(shell, buildings, key)` is × `spur.strike` on a shell cell beside a spur. `strikeOn` takes it per cell, so `strikesBy` (the readouts, notches) and `play` read the same factor. The judge is unchanged.
+- **Save version 11**: `MIGRATIONS[10]` adds `spur: 0` to the hive's `deployed` and `buildingsLost` and to a session's or report's start.
+- **UI**: the spur's mark (`BuildingMark`, an arrowhead on a shaft, gold line), its Inspector line `Spur · strike ×1.5 beside`, ♂'s planet Inspector line `Spur · from level 1`, the carried plate's `♂ Mars · level 1 · spur`, and the Grimoire's **Spur** entry after Fort. The Planet level entry names the spur among the grants.
+- **Plain player**: `tend` (`cycle.ts`) makes the plan `comb · spur · fort · comb` through `addToPlan` and `movePlanItem` in the first tending where the spur is held and its plan has none.
+- **Measure**: `npm run measure -- --record --spur` opens the development build at `?standing=spur` (`standing` in `src/ui/shell-param.ts`), a new game with ♂ credited 30 minutes and a spur standing on its `deploySite`. Passed on Lilith (13 cells struck) and on Gha'agsheblah (8 cells struck), seed 5, 10 minutes at ×30.
+
+**Improvised**
+- **Price 400 honey** on Lilith (× the shell's prices), the fort's. #271 and the spec give its points (2) and strike but no honey price.
+- **The site when several cells face the first-struck cell**: the tie goes toward the rally marker, then by key, as every kind's does. A free held cell that faces no strikable cell is never a site, so a plan whose next kind is a spur waits while no struck cell has a free held neighbour.
+- **A second spur** goes beside the first struck cell no spur faces yet. Struck cells a spur already faces rank after every other, as a fort prefers a cell no fort covers.
+- **Spurs don't stack.** A shell cell beside two spurs is struck ×1.5, not ×2.25, as a cell beside two forts recovers ×4.
+- **The strike is multiplied after the shares**, so a spur adds strike and takes none from the other struck cells.
+- **The Grimoire's Spur entry is derived, with no flag.** #276 says "flagged", but a grant is derived from planet time, which never falls, so the state always keeps it. Planet level and Blessing (#273, #275) work the same way.
+- **A save bump for the counts.** `deployed` and `buildingsLost` are counted per kind, and the shape check requires each kind, so an older save needs `spur: 0`. The nectary (#277) will need the same.
+- **The plain player doesn't move its spurs.** Spec 07 gives the plain player's rule for the spur only as its plan. A spur stays where it deployed while the front moves on, unlike the fort, which the runner moves in each tending.
+- **The `?standing=spur` start** sets ♂'s time and the spur by hand, like `?shell=`, for development builds only. Measure plays a fresh hive, where no spur could stand in its first minutes.
+- **Also fixed**: `src/save/migrations.test.ts`'s honey comments now read 60 131 and 68 192 (checked: 60 131.27 and 68 191.93 honey), as #275 left noted.
+
+Pace (CI run 47855611918, `npm run test:pace`, seed 0; check and fast green in run 47855226496): pace moved, and the pins wait for #280, which owns the re-derivation. The same eight tests fail as in #275's run.
+
+| Shell falls (credited) | Pinned (#269) | #275 | Now |
+| --- | --- | --- | --- |
+| Lilith | 2:44:11 | 3:37:46 ✗ | 3:37:46 ✗ (2:30 to 3:30) |
+| Gamaliel | 7:38:45 | 6:57:27 | 8:02:56 |
+| Samael | 13:20:00 | 11:24:46 | 12:13:32 |
+| A'arab Zaraq | 21:50:09 | 18:27:24 | 19:47:59 |
+| Thagirion | 33:10:38 | 26:40:00 | 27:30:00 |
+| Golachab | 47:36:26 | 35:55:31 ✗ | 36:43:20 ✗ (36:58 to 50:02) |
+| Gha'agsheblah | 65:36:17 | 46:50:37 ✗ | 47:32:00 ✗ (52:16 to 70:44) |
+
+- **Lilith is unchanged.** The plain player's ♂ session (Running) is its fourth, so ♂ reaches level 1 near the end of Lilith's attempt. The plan takes the spur in the tending after she falls. Her other pins move as in #275: first stall 2:18:00, cells changing hands 47, 42, 17, tendings affording 1, 2, 3, 3.
+- **From Gamaliel on, each shell falls later than in #275**, by 41 to 80 minutes, and still earlier than #269's pins from Samael on. The spur costs 2 of the allowance's points beside comb and fort. With the plan `comb · spur · fort · comb` taking 6 points, the second comb waits on points longer. The spur stays where it deployed while the front moves away from it.
+- **A new miss**: Thagirion's first deployment is at 4:00:01 into its attempt, not within the first session. The plan waits on the spur's honey, points or site.
+- **Flicker**: Golachab now flickers one cell, 13,5 (taken 30:55:24, lost 31:03:18). In #275 it flickered two.
+- Queen powers and farming are still met. Every failure is for #280: Lilith's pins, cells changing hands, Lilith's affordability, the fall pins, the bands, the per-attempt targets, the flicker and the misses. For #280: the spur's price and points, and whether the plain player should move its spurs as it moves forts.

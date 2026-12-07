@@ -1,5 +1,5 @@
 /** The Inspector's lines for a clicked cell (spec 02, Ledger and Inspector). */
-import { bees, cellHoneyRate, grantName, habitById, planetReadout, PLANET_SYMBOL, type Planet, depthOf, fallsIn, fortRecovery, front, frontWord, fullShellHold, HEART, heartOf, hiveFront, honeyRate, inBivouac, judged, neighbours, MOST_LEVELS, posts, POWER_NAMES, press, pushedOn, QUEEN_POWERS, recoveryOn, shellOf, shellRecoveryOn, showsJelly, strengthFactor, strikes, TUNING, type BuildingKind, type GameState } from '../engine/engine';
+import { bees, cellHoneyRate, grantName, pointsOf, habitById, planetReadout, PLANET_SYMBOL, type Planet, depthOf, fallsIn, fortRecovery, front, frontWord, fullShellHold, HEART, heartOf, hiveFront, honeyRate, inBivouac, judged, neighbours, MOST_LEVELS, posts, POWER_NAMES, press, pushedOn, QUEEN_POWERS, recoveryOn, shellOf, shellRecoveryOn, showsJelly, strengthFactor, strikes, TUNING, type BuildingKind, type GameState } from '../engine/engine';
 import { fmt, fmtRate, perSecond } from '../engine/num';
 
 /** Whose a cell is: the hive's, the shell's (by its name), or one of the two hearts. */
@@ -16,10 +16,14 @@ export function cellLine(state: GameState, key: string): string {
   return [sideName(state, key), `depth ${depthOf(key)}`, ...(y > 1 ? [`deposit ×${y}`] : [])].join(' · ');
 }
 
+/** `word` with its first letter capital: `Spur`. */
+const capital = (word: string): string => word[0]!.toUpperCase() + word.slice(1);
+
 /** What each kind does, as its Inspector line says it. */
 const BUILDING_LINES: Readonly<Record<BuildingKind, () => string>> = {
   comb: () => `Comb · ×${TUNING.comb.yield} honey · +${TUNING.comb.workers} workers`,
   fort: () => `Fort · recovers ×${TUNING.fort.recovery} here and beside`,
+  spur: () => `Spur · strike ×${TUNING.spur.strike} beside`,
 };
 
 /** The building on a cell and what it does (`Comb · ×3 honey · +2 workers`), or null with none. */
@@ -135,19 +139,22 @@ const levelList = (levels: readonly number[]): string =>
  * A planet's Inspector lines (spec 07, The Inspector): its level and the
  * hours to the next (`☉ Sun · level 3 · 3 h to 4`), its habit, its
  * blessing (`Blessing · harvest ×1.09`), the
- * allowance its levels have granted and from which (`Allowance +1 · from
- * level 3`), and its next grant (`Next · level 6 · allowance +1`).
+ * kinds its levels have granted (`Spur · from level 1`), the allowance
+ * they have granted and from which (`Allowance +1 · from level 3`), and its next grant (`Next · level 6 · allowance +1`).
  */
 export function planetLines(state: GameState, planet: Planet): string[] {
   const p = planetReadout(state).find((r) => r.planet === planet)!;
   const toNext = Math.ceil(p.toNext * 10 - 1e-9) / 10;
   const habit = habitById(state, p.habit)?.name;
-  const allowance = p.granted.reduce((n, g) => n + g.points, 0);
-  const from = levelList(TUNING.options.filter((o) => o.planet === planet && o.level <= p.level).map((o) => o.level));
+  const allowance = p.granted.reduce((n, g) => n + pointsOf(g), 0);
+  const held = TUNING.options.filter((o) => o.planet === planet && o.level <= p.level);
+  const from = levelList(held.filter((o) => o.grant.type === 'allowance').map((o) => o.level));
+  const kinds = held.flatMap((o) => (o.grant.type === 'kind' ? [`${capital(o.grant.kind)} · from level ${o.level}`] : []));
   return [
     `${PLANET_SYMBOL[planet]} ${planet} · level ${p.level} · ${toNext} h to ${p.level + 1}`,
     ...(habit === undefined ? [] : [`Habit · ${habit}`]),
     `Blessing · ${p.blessing.effect} ×${times(p.blessing.factor)}`,
+    ...kinds,
     ...(allowance > 0 ? [`Allowance +${allowance} · from ${from}`] : []),
     ...(p.next ? [`Next · level ${p.next.level} · ${grantName(p.next.grant)}`] : []),
   ];

@@ -33,6 +33,10 @@ describe('the recording’s report (#233)', () => {
     });
   });
 
+  it('names the shell and a spur standing when the run had them', () => {
+    expect(report(passed, { ...run, shell: 'ghagsheblah', spur: true }).text).toMatch(/^measure: recorded 10 minutes of play at ×30 from seed 5 on ghagsheblah with a spur standing \(/);
+  });
+
   it('lists the failures, counting them, and cuts a long list after 20', () => {
     const r = report({ ...passed, failures: [jump, unnotched] }, run);
     expect(r.ok).toBe(false);

@@ -1,11 +1,11 @@
-/** `npm run measure`'s command line (#233): the recording mode, how many minutes of play, at what speed, from what seed, on what shell. */
+/** `npm run measure`'s command line (#233): the recording mode, how many minutes of play, at what speed, from what seed, on what shell, and whether a spur stands (#276). */
 import { isShellId, type ShellId } from '../src/engine/shells';
 
 export type Args =
-  | { readonly ok: true; readonly mode: 'record'; readonly minutes: number; readonly speed: number; readonly seed: number; readonly shell: ShellId }
+  | { readonly ok: true; readonly mode: 'record'; readonly minutes: number; readonly speed: number; readonly seed: number; readonly shell: ShellId; readonly spur: boolean }
   | { readonly ok: false; readonly error: string };
 
-export const USAGE = 'usage: npm run measure -- --record [--minutes 10] [--speed 30] [--seed 5] [--shell lilith]';
+export const USAGE = 'usage: npm run measure -- --record [--minutes 10] [--speed 30] [--seed 5] [--shell lilith] [--spur]';
 
 /** A number above zero, or null. */
 const positive = (text: string): number | null => (/^\d+(\.\d+)?$/.test(text) && Number(text) > 0 ? Number(text) : null);
@@ -18,11 +18,16 @@ export function parseArgs(argv: readonly string[]): Args {
   let mode: 'record' | null = null;
   let [minutes, speed, seed] = [10, 30, 5];
   let shell: ShellId = 'lilith';
+  let spur = false;
   for (let i = 0; i < argv.length; i++) {
     const flag = argv[i]!;
     if (flag === '--record') {
       if (mode) return fail('--record given twice');
       mode = 'record';
+      continue;
+    }
+    if (flag === '--spur') {
+      spur = true;
       continue;
     }
     const value = argv[++i];
@@ -42,5 +47,5 @@ export function parseArgs(argv: readonly string[]): Args {
     } else return fail(`unknown argument ${flag}`);
   }
   if (!mode) return fail('no mode given');
-  return { ok: true, mode, minutes, speed, seed, shell };
+  return { ok: true, mode, minutes, speed, seed, shell, spur };
 }
