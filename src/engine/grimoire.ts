@@ -11,12 +11,13 @@ import { kindsHeld, showsBuildPlan, total } from './buildings';
 import { showsStrength } from './buying';
 import { opens, showsJelly, tributeSince } from './ladder';
 import { showsVows } from './vows';
+import { achievementsHeld } from './achievements';
 import { holdsNurses, showsPlanets } from './options';
 import { SHELLS, shellAt, LAST_NAMED, type Shell } from './shells';
 import { inBivouac, type GameState } from './state';
 
 /** The concepts the Grimoire holds, in its order; the Opening is its first entry. */
-export const CONCEPTS = ['Opening', 'Heart', 'Bee', 'Caste', 'Order', 'Push', 'Rally marker', 'Front', 'Stall', 'Deposit', 'Honey', 'Building', 'Comb', 'Fort', 'Spur', 'Nectary', 'Nurse', 'Build plan', 'Deployment', 'Allowance', 'Strength', 'Brood', 'Stingers', 'Wax', 'Shell', 'Lilith', 'Gamaliel', 'Samael', "A'arab Zaraq", 'Thagirion', 'Golachab', "Gha'agsheblah", 'Choronzon', 'Satariel', 'Ghagiel', 'Thaumiel', 'Numbered shells', 'Ladder', 'Royal jelly', 'Bounty', 'Tribute', 'Swarm', 'Bivouac', 'Queen power', 'Vow', 'Focus session', 'Breather', 'Habit', 'Planet level', 'Blessing'] as const;
+export const CONCEPTS = ['Opening', 'Heart', 'Bee', 'Caste', 'Order', 'Push', 'Rally marker', 'Front', 'Stall', 'Deposit', 'Honey', 'Building', 'Comb', 'Fort', 'Spur', 'Nectary', 'Nurse', 'Build plan', 'Deployment', 'Allowance', 'Strength', 'Brood', 'Stingers', 'Wax', 'Shell', 'Lilith', 'Gamaliel', 'Samael', "A'arab Zaraq", 'Thagirion', 'Golachab', "Gha'agsheblah", 'Choronzon', 'Satariel', 'Ghagiel', 'Thaumiel', 'Numbered shells', 'Ladder', 'Royal jelly', 'Bounty', 'Tribute', 'Swarm', 'Bivouac', 'Queen power', 'Vow', 'Achievement', 'Focus session', 'Breather', 'Habit', 'Planet level', 'Blessing'] as const;
 
 export type Concept = (typeof CONCEPTS)[number];
 
@@ -101,6 +102,8 @@ const APPEARS: Readonly<Record<Exclude<Concept, WithBuildPlan | WithStrength>, (
   Ladder: flagged('Swarm'),
   'Queen power': flagged('Swarm'),
   Vow: flagged('Vow'),
+  // From the first held: derived from the defeats (and the built deeds), which never shrink, so no flag.
+  Achievement: (s) => achievementsHeld(s).length > 0,
   // From the first defeat, as the ledger's royal jelly: derived from the defeats, with no flag.
   'Royal jelly': showsJelly,
   Bounty: (s) => s.ladder.defeats.length > 0,

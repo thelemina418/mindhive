@@ -49,7 +49,7 @@ One table in `TUNING`, `achievements`: rows of `{ id, rate, factor }`, each with
 
 No panel of their own (bible principle 8), and no list of those not held. Gold line only, no hue (The Side Rule).
 - **The bivouac**: readout lines under the Queen powers (`Transitus · hatching ×1.05`), once any is held.
-- **The Heart's Inspector**, during an attempt, beside the Queen powers line (`Achievements · Transitus · Votum`).
+- **The Heart's Inspector**, during an attempt, beside the Queen powers line (`Achievements · Transitus · Votum`): every one held by name, in the table's order, however many (eight at most).
 - **The return report**, in the session that earned one: `Achievement · <name> · <rate> ×<factor>`, with its fall line.
 - **The Grimoire**: the Achievement entry, from the first held.
 - **The carried plate**, once, for the built save's deeds (below).

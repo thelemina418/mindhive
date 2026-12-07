@@ -201,6 +201,13 @@ export const ENTRIES: Readonly<Record<Concept, Entry>> = {
       `Adamant makes the shell’s ground recover ×${TUNING.vows.recovery}. Unwalled deploys no fort: the build plan passes over its forts. Ascesis starts and hatches the brood ×${TUNING.vows.brood}.`,
     ],
   },
+  Achievement: {
+    title: 'Achievement',
+    body: [
+      'A deed done once on the ladder, such as a shell taken under a vow. Each multiplies one rate the hive already has by a little, for good. The bivouac lists those held, the Heart names them during an attempt, and the return report names one as it is won.',
+      'Nothing waits on one, and no swarm takes one away.',
+    ],
+  },
   'Focus session': {
     title: 'Focus session',
     body: [

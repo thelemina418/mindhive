@@ -23,7 +23,7 @@ import { depthOf, fullShellHold, heartOf, type Cell } from './map';
 import { shellOf, type Shell } from './shells';
 import { rallyInEffect } from './rally';
 import { defeat, tribute } from './ladder';
-import { blessing, harvesting } from './blessings';
+import { harvesting, rateFactor } from './blessings';
 import { allowanceTotal, holdingFactor, strikePerSoldier } from './strength';
 import { TUNING } from './tuning';
 import type { Buildings, GameState, VowId } from './state';
@@ -108,8 +108,8 @@ export function play(state: GameState, seconds: number): GameState {
   const holding = holdingFactor(state);
   const budget = allowanceTotal(state);
   const honeyBlessed = harvesting(state);
-  const expansion = blessing(state, 'Mercury');
-  const hatching = blessing(state, 'Jupiter');
+  const expansion = rateFactor(state, 'Mercury');
+  const hatching = rateFactor(state, 'Jupiter');
   let { brood, soldierBrood, nurseBrood, played, gained, lost, cellsTaken, cellsLost, fellAt } = state.hive;
   let honey = state.honey;
   // The state with the defeat, once the heart is taken: recorded and its bounty paid at that step, its tribute after.

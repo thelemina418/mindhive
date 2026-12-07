@@ -1,0 +1,165 @@
+import { describe, expect, it } from 'vitest';
+import { achievementsHeld, advance, returnReport, advanceTo, breatherRate, honeyRate, pushedOn, recoveryOn, shellOf, shellRecoveryOn, strengthReadout, strikes, type Defeat, type GameState, type ShellId, type VowId } from './engine';
+import { acted, habited } from './cadence.test-helper';
+import { crafted, lastCell } from './ground.test-helper';
+import { D } from './num';
+
+const MIN = 60_000;
+
+/** `shell`'s last cell, with `defeats` already behind it and the attempt bound to `vows`. */
+const onLast = (shell: ShellId, vows: readonly VowId[] = [], before: readonly ShellId[] = []): GameState => {
+  const s = lastCell(shell);
+  return { ...s, vows, ladder: { ...s.ladder, defeats: before.map((b) => ({ shell: b, vows: [], credited: 0 })) } };
+};
+
+/** `s` falling in the first second of a minute's untimed session, its report left up. */
+const fell = (s: GameState): GameState => advanceTo(acted(advanceTo(s, 0), { type: 'beginFocus', habit: null, minutes: null, at: 0 }), MIN);
+
+describe('achievements held (spec 08, The achievements)', () => {
+  it('holds none in a new game, nor on a shell fallen plainly the first time', () => {
+    expect(achievementsHeld(onLast('lilith'))).toEqual([]);
+    expect(achievementsHeld(fell(onLast('lilith')))).toEqual([]);
+  });
+
+  it('holds Votum after a shell falls under one vow, and not before', () => {
+    const s = onLast('samael', ['adamant'], ['lilith', 'gamaliel']);
+    expect(achievementsHeld(s)).toEqual([]);
+    expect(achievementsHeld(fell(s))).toEqual(['votum']);
+  });
+
+  it('holds Triplex (and Votum) after a shell falls under all three vows at once', () => {
+    const two = fell(onLast('samael', ['adamant', 'unwalled'], ['lilith', 'gamaliel']));
+    expect(achievementsHeld(two)).toEqual(['votum']);
+    const s = onLast('samael', ['adamant', 'unwalled', 'ascesis'], ['lilith', 'gamaliel']);
+    expect(achievementsHeld(s)).toEqual([]);
+    expect(achievementsHeld(fell(s))).toEqual(['votum', 'triplex']);
+  });
+
+  it('holds Iterum after a shell falls a second time', () => {
+    const s = onLast('lilith', [], ['lilith']);
+    expect(achievementsHeld(s)).toEqual([]);
+    expect(achievementsHeld(fell(s))).toEqual(['iterum']);
+  });
+
+  it('holds Transitus after Choronzon falls, and Corona after Thaumiel', () => {
+    const choronzon = onLast('choronzon', [], ['lilith', 'gamaliel', 'samael', 'aarab-zaraq', 'thagirion', 'golachab', 'ghagsheblah']);
+    expect(achievementsHeld(choronzon)).toEqual([]);
+    expect(achievementsHeld(fell(choronzon))).toEqual(['transitus']);
+    const thaumiel = onLast('thaumiel', [], ['lilith', 'gamaliel', 'samael', 'aarab-zaraq', 'thagirion', 'golachab', 'ghagsheblah', 'choronzon', 'satariel', 'ghagiel']);
+    expect(achievementsHeld(thaumiel)).toEqual(['transitus']);
+    expect(achievementsHeld(fell(thaumiel))).toEqual(['transitus', 'corona']);
+  });
+
+  it('loses none to a swarm or an abandoned attempt, and none in tending', () => {
+    const won = acted(fell(onLast('samael', ['adamant'], ['lilith', 'gamaliel'])), { type: 'endFocus', at: MIN }, { type: 'dismiss', at: MIN });
+    expect(achievementsHeld(won)).toEqual(['votum']);
+    const swarmed = acted(won, { type: 'swarm', at: MIN });
+    expect(achievementsHeld(swarmed)).toEqual(['votum']);
+    const left = acted(swarmed, { type: 'leaveBivouac', at: MIN });
+    // The next attempt, abandoned for the bivouac again before it falls.
+    const abandoned = acted(left, { type: 'swarm', at: MIN });
+    expect(achievementsHeld(abandoned)).toEqual(['votum']);
+    expect(advance(won, 3600, 'tending')).toBe(won);
+  });
+});
+
+/** `state` with `defeats` behind it: a ladder play could reach, spread to keep the test fast. */
+const withDefeats = (defeats: readonly Defeat[], state: GameState = habited()): GameState => ({ ...state, ladder: { ...state.ladder, defeats } });
+
+const plainly = (shell: ShellId): Defeat => ({ shell, vows: [], credited: 0 });
+
+/** The defeats that hold each achievement alone. */
+const VOTUM = [plainly('lilith'), { shell: 'gamaliel', vows: ['adamant'], credited: 0 }] as const;
+const TRIPLEX_ALSO_VOTUM = [{ shell: 'lilith', vows: ['adamant', 'unwalled', 'ascesis'], credited: 0 }] as const;
+const ITERUM = [plainly('lilith'), plainly('lilith')];
+const TRANSITUS = [plainly('choronzon')];
+const CORONA = [plainly('thaumiel')];
+
+/** `state` in an untimed focus session on ♂'s habit (h2), begun at 0. */
+const focused = (state: GameState): GameState => acted(state, { type: 'beginFocus', habit: 'h2', minutes: null, at: 0 });
+
+describe('each achievement multiplies its one rate ×1.05, and the readout agrees with play', () => {
+  /** The cell the soldiers strike hardest in `state`, its strike and recovery as read, and its hold's fall over the next played second. */
+  const struck = (state: GameState) => {
+    const [key, strike] = Object.entries(strikes(state)).sort(([, a], [, b]) => b - a)[0]!;
+    const fell = state.map.cells[key]!.hold.toNumber() - advance(state, 1, 'focus').map.cells[key]!.hold.toNumber();
+    return { strike, recovery: shellRecoveryOn(state, key), fell };
+  };
+
+  it('Triplex: each soldier’s strike (Votum leaves it alone)', () => {
+    const plain = struck(habited());
+    const votum = struck(withDefeats(VOTUM));
+    const held = struck(withDefeats(TRIPLEX_ALSO_VOTUM));
+    expect(votum.strike).toBe(plain.strike);
+    expect(held.strike / plain.strike).toBeCloseTo(1.05);
+    expect(held.recovery).toBe(plain.recovery);
+    expect(held.fell).toBeCloseTo(held.strike - held.recovery);
+  });
+
+  it('Iterum: honey each worker makes', () => {
+    const honeyOver = (s: GameState): number => advance(s, 60, 'focus').honey.toNumber() - s.honey.toNumber();
+    const plain = focused(habited());
+    const held = focused(withDefeats(ITERUM));
+    expect(honeyRate(held).toNumber() / honeyRate(plain).toNumber()).toBeCloseTo(1.05);
+    expect(honeyOver(held) / honeyOver(plain)).toBeCloseTo(1.05);
+    expect(honeyRate(withDefeats(TRANSITUS)).toNumber()).toBe(honeyRate(habited()).toNumber());
+  });
+
+  it('Transitus: the hatching', () => {
+    const hatching = (state: GameState) => ({
+      read: strengthReadout(state).kinds.find((k) => k.kind === 'brood')!.before,
+      played: 60 * (advance(state, 1, 'focus').hive.brood - state.hive.brood),
+    });
+    const plain = hatching(habited());
+    const held = hatching(withDefeats(TRANSITUS));
+    expect(held.read / plain.read).toBeCloseTo(1.05);
+    expect(held.played).toBeCloseTo(held.read);
+  });
+
+  it('Votum: the hive’s recovery', () => {
+    const holding = (state: GameState) => {
+      const after = advance(state, 1, 'focus');
+      const pressed = pushedOn(shellOf(state), state.map.cells, '2,0');
+      return { read: recoveryOn(after, '2,0'), played: after.map.cells['2,0']!.hold.toNumber() - state.map.cells['2,0']!.hold.toNumber() + pressed };
+    };
+    const ground = crafted({ '2,0': { side: 'hive', hold: D(50) } }, 400);
+    const plain = holding(ground);
+    const held = holding(withDefeats(VOTUM, ground));
+    expect(held.read / plain.read).toBeCloseTo(1.05);
+    expect(held.played).toBeCloseTo(held.read);
+  });
+
+  it('Corona: the breather’s rate', () => {
+    const breathing = (state: GameState): GameState => {
+      const ended = acted(advanceTo(focused(state), 50 * MIN), { type: 'endFocus', at: 50 * MIN }, { type: 'dismiss', at: 50 * MIN });
+      return acted(ended, { type: 'takeBreather', at: 50 * MIN });
+    };
+    const held = breathing(withDefeats(CORONA));
+    expect(breatherRate(breathing(habited()))).toBe(2);
+    expect(breatherRate(held)).toBeCloseTo(2.1);
+    expect(advance(held, 100, 'breather').hive.played - held.hive.played).toBe(210);
+    expect(honeyRate(withDefeats(CORONA)).toNumber()).toBe(honeyRate(habited()).toNumber());
+  });
+});
+
+describe('the return report names an achievement first held during it', () => {
+  const ended = (s: GameState): GameState => acted(fell(s), { type: 'endFocus', at: MIN });
+
+  it('after its fall line and the bounty, one line each', () => {
+    const lines = returnReport(ended(onLast('samael', ['adamant', 'unwalled', 'ascesis'], ['lilith', 'gamaliel'])));
+    expect(lines[0]).toMatchObject({ kind: 'falls', name: 'Samael falls' });
+    const earned = lines.filter((l) => l.kind === 'achievement');
+    expect(earned).toEqual([
+      { kind: 'achievement', name: 'Achievement', value: 'Votum', detail: 'holding ×1.05' },
+      { kind: 'achievement', name: 'Achievement', value: 'Triplex', detail: 'strike ×1.05' },
+    ]);
+    expect(lines.findIndex((l) => l.kind === 'achievement')).toBe(lines.findIndex((l) => l.kind === 'bounty') + 1);
+  });
+
+  it('names none on a plain first fall, nor one already held', () => {
+    expect(returnReport(ended(onLast('lilith'))).some((l) => l.kind === 'achievement')).toBe(false);
+    const again = onLast('lilith', [], ['lilith', 'lilith']);
+    expect(achievementsHeld(again)).toEqual(['iterum']);
+    expect(returnReport(ended(again)).some((l) => l.kind === 'achievement')).toBe(false);
+  });
+});

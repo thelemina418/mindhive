@@ -5271,3 +5271,25 @@ Pace: nothing moved; this ticket changes no code.
 **Pace runner**: pace-moving, not the re-derivation owner. No `TUNING` value a named shell reads changed and the run still ends at Thaumiel's fall, which the 80h cap doesn't reach (`LADDER_HOURS` unchanged; raising it is #290's), so no time should move. The CI pace run's result is under **CI** below; pins that fail wait for #291.
 
 **CI**: check and fast green (run 47912670648). Pace by hand (run 47913108032): nothing moved. Every fall from Lilith through Gha'agsheblah equals its pin (199 876 s), and Choronzon falls at 274 915 s as in #286's run. The same six pins fail as in #286, all from reaching Choronzon (#285): her fall outside `FALLS_AT`'s band, the extra Queen-power bivouacs, the farming rungs, the misses and the blessings read at eight falls. They wait for #291.
+
+### #288 Achievements 08: Achievements from the rewrite's deeds
+
+**Built**
+
+- `src/engine/achievements.ts`: `AchievementId` (`votum`, `triplex`, `iterum`, `transitus`, `corona`), `Rate` (the blessings' rate words: `harvest`, `breathers`, `expansion`, `deposits`, `strike`, `hatching`, `holding`), one deed rule per achievement (`DEED`, each reading `DeedsOf = Pick<GameState, 'ladder' | 'deeds'>`), `achievementsHeld`, `achievementFactor(state, rate)` and `achievementReadout`. Nothing is stored.
+- `TUNING.achievements`: rows `{ id, rate, factor }`, every factor 1.05: Votum `holding`, Triplex `strike`, Iterum `harvest`, Transitus `hatching`, Corona `breathers`.
+- `blessings.ts`: `rateFactor(state, planet)`, the planet's blessing × the achievements held on its rate (`BLESSING_EFFECT[planet]`, now typed `Rate`). `breatherRate`, `harvesting`, `strikePerSoldier`, `holdingFactor`, the shell's recovery (`shellRecoveryOn`, `play`'s `expansion`), the hatching (`hatchingNow`, `nursesHatching`, `play`, Quickening's readout) read it in place of `blessing`. `blessing` alone stays the planet's own, for the planet row's Inspector and the pace report.
+- The return report: a line `Achievement · Votum · holding ×1.05` (kind `achievement`) for each achievement held now and not without the last defeat, after the bounty line, only when the shell fell during it.
+- The bivouac: an `Achievements` group after the Queen powers, `Votum · holding ×1.05` each, no button, drawn once any is held (`Bivouac.tsx`). The Heart's Inspector: `achievementsLine`, `Achievements · Votum · Triplex`, after the Queen powers line, during an attempt only (`inspect.ts`). The Grimoire: the `Achievement` concept after Vow, appearing from the first held, derived with no flag.
+- Tests: `src/engine/achievements.test.ts` (each deed held after its defeat and not before; each factor on its one rate with play agreeing; swarm, abandoned attempt and tending lose none; the report's lines), `src/ui/achievements.test.tsx` (the App through the host: none shown in a fresh game, the report, the bivouac, the Inspector, the Grimoire).
+
+**Improvised**
+
+- **The Heart's Inspector lists achievements by name, never by count.** At most eight, each a short word, so the line stays under the Inspector's width with all held; a count would hide which rates are raised. In `TUNING.achievements`' order. Spec 08's line now says so.
+- **The rates are the blessings' rates.** Every achievement's rate, the import-only three's included, is one a planet already blesses, so the factor sits in one helper (`rateFactor`) beside the blessing, and readouts name it with the blessing's word (`holding`, `breathers`, `expansion`) rather than new copy. #289 adds its three by adding ids, names, deed rules reading `deeds` and `TUNING` rows; nothing else changes shape.
+- **A report's new achievements are those the last defeat adds.** A report holds at most one fall (the hive sits fallen until the swarm), so the report compares the held achievements with and without the last defeat, and keeps no start for them.
+- **The Grimoire's entry names no deed.** Only held achievements are shown, so the entry speaks of one example (a shell taken under a vow) and where those held are read, and lists none not held.
+
+**Pace runner**: pace-moving, not the re-derivation owner. The plain player takes no vow (ADR 0005), so Votum and Triplex never act in its run; Iterum acts from its first repeated defeat (its farming rungs), Transitus from Choronzon's fall, Corona from Thaumiel's. The CI pace run's result is under **CI** below; pins that fail wait for #291.
+
+**CI**: check and fast green (run 47917744382). Pace by hand (run 47918124503): nothing moved. Every fall from Lilith through Gha'agsheblah equals its pin (199 876 s), and Choronzon falls at 274 915 s as in #286's and #287's runs: the plain player repeats no defeat before her, takes no vow, and the run ends before Transitus or Corona would act. The same six pins fail as in #287, all from reaching Choronzon (#285). They wait for #291.
