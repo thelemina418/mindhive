@@ -10,7 +10,7 @@ import { rallyInEffect } from './rally';
 import { byKey, heldRecovery, hiveFront, hiveFrontOf, hiveRecovery, judge, shellRecovery, strikesBy, type Judgement } from './front';
 import { holdingFactor, strengthFactor, strikePerSoldier } from './strength';
 import { quickening } from './queen';
-import { blessing, harvesting, type Harvesting } from './blessings';
+import { harvesting, rateFactor, type Harvesting } from './blessings';
 import { TUNING } from './tuning';
 import { vowBrood, vowsNow } from './vows';
 import type { Buildings, GameState, Queen, Strength, VowId } from './state';
@@ -77,7 +77,7 @@ export const strikes = (state: GameState): Record<string, number> =>
   strikesBy(shellOf(state), state.map.cells, bees(state).soldiers, { push: state.orders.push, rally: rallyInEffect(state), buildings: state.buildings, each: strikePerSoldier(state), holding: holdingFactor(state) });
 
 /** A shell cell's recovery per second, under the vows the attempt is bound to (or, in the bivouac, those taken), ÷ ☿'s blessing. */
-export const shellRecoveryOn = (state: GameState, key: string): number => shellRecovery(shellOf(state), key, vowsNow(state), blessing(state, 'Mercury'));
+export const shellRecoveryOn = (state: GameState, key: string): number => shellRecovery(shellOf(state), key, vowsNow(state), rateFactor(state, 'Mercury'));
 
 /** The hive's recovery per second on its front cell `key` with `strength` (the hive's own unless given): the guard's, × a fort's where one covers it, × the wax and ♄'s blessing (`holdingFactor`). */
 export const recoveryOn = (state: GameState, key: string, strength: Strength = state.strength): number =>
@@ -121,11 +121,11 @@ export const hatchRate = (heldCells: number, nurses: number, strength: Strength,
   (TUNING.brood.hatch + TUNING.brood.perCell * heldCells + TUNING.nurse.hatch * nurses) * strengthFactor(strength, 'brood') * quickening(queen) * vowBrood(vows) * hatching;
 
 /** What the nurses add to the hatching now, per second: their `nurse.hatch` each, under the same multipliers as the rest of it. */
-export const nursesHatching = (state: GameState): number => hatchingNow(state) - hatchRate(Object.values(state.map.cells).filter((c) => c.side === 'hive').length, 0, state.strength, state.queen, vowsNow(state), blessing(state, 'Jupiter'));
+export const nursesHatching = (state: GameState): number => hatchingNow(state) - hatchRate(Object.values(state.map.cells).filter((c) => c.side === 'hive').length, 0, state.strength, state.queen, vowsNow(state), rateFactor(state, 'Jupiter'));
 
 /** The brood's growth per second now, with `strength` (the hive's own unless given): `hatchRate` of the held cells and nurses, under the vows the attempt is bound to. */
 export const hatchingNow = (state: GameState, strength: Strength = state.strength): number =>
-  hatchRate(Object.values(state.map.cells).filter((c) => c.side === 'hive').length, bees(state).nurses, strength, state.queen, vowsNow(state), blessing(state, 'Jupiter'));
+  hatchRate(Object.values(state.map.cells).filter((c) => c.side === 'hive').length, bees(state).nurses, strength, state.queen, vowsNow(state), rateFactor(state, 'Jupiter'));
 
 /** The honey per second `workers` make posted in `order`: each cell taking at most its cap, each worker `honey` × the cell's worth. */
 export function harvestRate(order: readonly Worked[], workers: number): number {

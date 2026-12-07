@@ -1,3 +1,4 @@
+import type { AchievementRow } from './achievements';
 import type { Option } from './options';
 import type { Planet } from './planets';
 
@@ -172,6 +173,17 @@ export const TUNING = {
    * `1 + step × level` on the one rate it acts on (`blessings.ts`).
    */
   blessings: { Sun: 0.01, Moon: 0.02, Mercury: 0.02, Venus: 0.02, Mars: 0.02, Jupiter: 0.02, Saturn: 0.02 } as Readonly<Record<Planet, number>>,
+  /**
+   * The achievements (spec 08, The achievements): each multiplies the one
+   * rate it names (a blessing's, `achievements.ts`) by `factor`, for good.
+   */
+  achievements: [
+    { id: 'votum', rate: 'holding', factor: 1.05 },
+    { id: 'triplex', rate: 'strike', factor: 1.05 },
+    { id: 'iterum', rate: 'harvest', factor: 1.05 },
+    { id: 'transitus', rate: 'hatching', factor: 1.05 },
+    { id: 'corona', rate: 'breathers', factor: 1.05 },
+  ] as readonly AchievementRow[],
   /**
    * Strength (spec 05, Settled): each kind's level multiplies its effect by
    * `factor`, and its next level costs `price × growth^level` honey; an

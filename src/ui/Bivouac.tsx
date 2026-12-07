@@ -3,10 +3,11 @@
  * ledger's `name · number · effect` form with one button each. Every number
  * is a pure engine readout, and every button asks `permits`, so it is drawn
  * disabled where the engine would refuse it. The shells open come first,
- * then the vows (once shown), then the Queen powers (`GROUPS`). No control
- * acts on more than one row.
+ * then the vows (once shown), then the Queen powers (`GROUPS`), then the
+ * achievements held (spec 08), readouts with no button, once any is held. No
+ * control acts on more than one row.
  */
-import { ladderReadout, permits, queenReadout, showsVows, vowReadout, type Action, type GameState, type Intent, type PowerReadout, type ShellReadout, type VowReadout } from '../engine/engine';
+import { achievementReadout, ladderReadout, permits, queenReadout, showsVows, vowReadout, type Action, type GameState, type Intent, type PowerReadout, type ShellReadout, type VowReadout } from '../engine/engine';
 import { D, fmt, perSecond } from '../engine/num';
 import { sender } from './send';
 
@@ -97,6 +98,26 @@ export function BivouacPanel({ state: s, dispatch, now }: BivouacProps) {
           </section>
         );
       })}
+      <AchievementsHeld state={s} />
+    </section>
+  );
+}
+
+/** The achievements held, under the Queen powers: `Transitus · hatching ×1.05` each, read-only. Nothing with none held. */
+function AchievementsHeld({ state }: { state: GameState }) {
+  const held = achievementReadout(state);
+  return held.length === 0 ? null : (
+    <section class="bivouac-group" aria-label="Achievements">
+      <h2 class="label">Achievements</h2>
+      <ul>
+        {held.map((a) => (
+          <li key={a.id} class="bivouac-row">
+            <span class="readout">
+              <span class="name">{a.name}</span> · <span class="effect">{`${a.rate} ×${a.factor}`}</span>
+            </span>
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }

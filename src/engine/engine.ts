@@ -41,6 +41,7 @@ export { almanac, almanacNow, dayView, type Almanac, type AlmanacDay, type Alman
 export { levelOf, levelProgress, levelThreshold, planetLevel, type LevelProgress } from './levels';
 export { gather, grantableKinds, grantName, holdsNurses, isAllowance, optionsHeld, planetReadout, showsPlanets, type Grant, type OptionsHeld, type GrantedCaste, type Option, type PlanetReadout } from './options';
 export { blessing, BLESSING_EFFECT, breatherRate } from './blessings';
+export { ACHIEVEMENT_NAME, achievementFactor, achievementReadout, achievementsHeld, type AchievementId, type AchievementReadout, type AchievementRow, type Rate } from './achievements';
 export { attunablePlanets, isIntention, mayReattune, mayRestore, nameTaken, nextHabitId } from './habits';
 export { bankedFor, elapsedSeconds, pastPlanSeconds, plannedBegin, plannedBreather, plannedEndReached, remainingSeconds, secondsToAnnouncedEnd, sessionBreather } from './focus';
 export { isFocusLength, isNewHabit, planDraft, settlePlan, type NewHabit, type PlanChange, type PlanDraft, type PlanRefusal, type SettledPlan } from './plan';
