@@ -28,3 +28,16 @@ describe('the development spur (spec 07, for `npm run measure -- --spur`)', () =
     for (const search of ['', '?standing=', '?standing=tower', '?speed=30']) expect(standing(search, fresh), search).toBe(fresh);
   });
 });
+
+describe('the development nectary (spec 07, for `npm run measure -- --nectary`)', () => {
+  it('plays a new game forward to its first nectary site, with ♀ at level 2, and a nectary standing there between deposits', () => {
+    for (const shell of ['lilith', 'ghagsheblah'] as const) {
+      const s = standing(`?shell=${shell}&standing=nectary`, initialState(5, shell));
+      const [site, ...others] = Object.entries(s.buildings).filter(([, kind]) => kind === 'nectary');
+      expect(kindsHeld(s), shell).toContain('nectary');
+      expect(others, shell).toEqual([]);
+      expect(s.map.cells[site![0]]!.yield, shell).toBe(1);
+      expect(s.hive.deployed.nectary, shell).toBe(1);
+    }
+  });
+});

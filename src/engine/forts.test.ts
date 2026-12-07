@@ -44,14 +44,14 @@ describe('buildings lost with their ground (spec 04, Buildings)', () => {
     const s = advance(losing(0.1, []), 1, 'focus');
     expect(s.map.cells['2,0']!.side).toBe('shell');
     expect(s.buildings).toEqual({ '1,-1': 'fort' });
-    expect(s.hive.buildingsLost).toEqual({ comb: 1, fort: 0, spur: 0 });
+    expect(s.hive.buildingsLost).toEqual({ comb: 1, fort: 0, spur: 0, nectary: 0 });
     expect(allowance(s)).toEqual({ used: 2, total: 3 });
   });
 
   it('redeploys into the points freed', () => {
     // The allowance was spent; the plan's comb was waiting on points, and stands on the step its ground is lost.
     const s = advance({ ...losing(0.1), honey: D(1000) }, 1, 'focus');
-    expect(s.hive.deployed).toEqual({ comb: 1, fort: 0, spur: 0 });
+    expect(s.hive.deployed).toEqual({ comb: 1, fort: 0, spur: 0, nectary: 0 });
     expect(Object.values(s.buildings).sort()).toEqual(['comb', 'fort']);
     expect(s.buildings['2,0']).toBeUndefined();
   });

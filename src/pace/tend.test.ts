@@ -23,3 +23,24 @@ describe('the plain player’s tending with the spur (spec 07, The kinds)', () =
     expect(tend(s, 0).state).toBe(s);
   });
 });
+
+/** `state`, in tending, with ♀ credited `hours` and ♂ past the spur's level. */
+const venus = (hours: number, state: GameState = mars(0.5)): GameState => ({ ...state, planetTime: { ...state.planetTime, Venus: hours * 3600 } });
+
+describe('the plain player’s tending with the nectary (spec 07, The kinds)', () => {
+  it('keeps its plan before ♀ grants the nectary', () => {
+    expect(tend(venus(1.4), 0).state.buildPlan).toEqual({ kinds: ['comb', 'spur', 'fort', 'comb'], next: 0 });
+  });
+
+  it('adds it after its plan’s first comb in the tending after, its next mark on the kind it marked', () => {
+    const s = planned(venus(1.5), ['comb', 'spur', 'fort', 'comb']);
+    expect(tend(s, 0).state.buildPlan).toEqual({ kinds: ['comb', 'nectary', 'spur', 'fort', 'comb'], next: 0 });
+    const marked = { ...s, buildPlan: { kinds: ['comb', 'spur', 'fort', 'comb'] as const, next: 2 } };
+    expect(tend(marked, 0).state.buildPlan).toEqual({ kinds: ['comb', 'nectary', 'spur', 'fort', 'comb'], next: 3 });
+  });
+
+  it('leaves a plan that already holds the nectary as it is', () => {
+    const s = planned(venus(1.5), ['comb', 'nectary', 'spur', 'fort', 'comb']);
+    expect(tend(s, 0).state).toBe(s);
+  });
+});

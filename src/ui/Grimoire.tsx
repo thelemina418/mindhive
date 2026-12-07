@@ -88,6 +88,10 @@ export const ENTRIES: Readonly<Record<Concept, Entry>> = {
     title: 'Spur',
     body: [`A building for the strike, granted by ♂’s level 1. The soldiers strike the shell’s cells beside it ×${TUNING.spur.strike}. It changes no hold, so the soldiers strike the same ground. The hive deploys a spur on the front beside the cell the soldiers strike first, by the push and the rally marker. ${TUNING.spur.price} honey, ${TUNING.spur.points} points.`],
   },
+  Nectary: {
+    title: 'Nectary',
+    body: [`A building for honey, granted by ♀’s level 2. Each held deposit beside it gives ×${TUNING.nectary.honey} honey, on top of a comb’s ×${TUNING.comb.yield} there. A cell’s yield never changes. The hive deploys a nectary on held ground beside the most held deposits, never on a deposit. ${TUNING.nectary.price} honey, ${TUNING.nectary.points} point.`],
+  },
   'Build plan': {
     title: 'Build plan',
     body: [`The kinds of building the hive deploys, in order, at most ${TUNING.plan.length}. It waits on the next kind until it can pay the honey and the points are free, never skipping it, then moves on, starting again at the end. The marked kind is the next.`],
@@ -199,7 +203,7 @@ export const ENTRIES: Readonly<Record<Concept, Entry>> = {
     title: 'Planet level',
     body: [
       'A planet’s lifelong standing, earned by real hours of credited focus on its habit; ☉’s by every session. Levels never fall: no swarm, re-attunement or archive takes one away.',
-      `At set levels a planet grants the hive something in its domain for good: ${kindLevels()}; ${allowanceLevels()}. Click a planet in the row for its level, hours to the next and grants.`,
+      `At set levels a planet grants the hive something for good: ${kindLevels()}; ${allowanceLevels()}. Click a planet for its level, hours to the next and grants.`,
     ],
   },
   Blessing: {
@@ -216,7 +220,7 @@ function percent(step: number): number {
   return Math.round(step * 100);
 }
 
-/** The building kinds granted, each with its planet and level, in the table's order: `the spur at ♂ level 1`. */
+/** The building kinds granted, each with its planet and level, in the table's order: `the spur at ♂ level 1, the nectary at ♀ level 2`. */
 function kindLevels(): string {
   return TUNING.options.flatMap((o) => (o.grant.type === 'kind' ? [`the ${o.grant.kind} at ${PLANET_SYMBOL[o.planet]} level ${o.level}`] : [])).join(', ');
 }

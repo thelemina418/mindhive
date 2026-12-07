@@ -102,6 +102,6 @@ describe('a spur deployed (spec 07, The kinds)', () => {
     expect(after.buildings).toEqual({ '0,1': 'spur' });
     expect(after.honey.toNumber()).toBeLessThan(1000 - TUNING.spur.price + 1);
     expect(allowance(after)).toEqual({ used: 2, total: 3 });
-    expect(after.hive.deployed).toEqual({ comb: 0, fort: 0, spur: 1 });
+    expect(after.hive.deployed).toEqual({ comb: 0, fort: 0, spur: 1, nectary: 0 });
   });
 });
