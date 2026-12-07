@@ -19,7 +19,7 @@
  */
 import type { Signal } from '@preact/signals';
 import { useRef } from 'preact/hooks';
-import { front, fullShellHold, HEART, heartOf, hiveFront, mapCells, notches, pushedOn, recoveryOn, shellOf, shellRecovery, strikes, TUNING, type GameState, type Shell } from '../engine/engine';
+import { front, fullShellHold, HEART, heartOf, hiveFront, mapCells, notches, pushedOn, recoveryOn, shellOf, shellRecoveryOn, strikes, TUNING, type GameState, type Shell } from '../engine/engine';
 import { cellLine } from './inspect';
 import { BuildingMark } from './BuildingMark';
 import { engrave, type Engraving } from './engraving';
@@ -137,7 +137,7 @@ export function ShellMap({ state, selected, wall, onCell = (key) => (selected.va
     const cell = state.map.cells[key]!;
     if (onFront.has(key)) {
       const strike = struck[key];
-      return { share: cell.hold.toNumber() / fullShellHold(shell, key).toNumber(), count: strike === undefined ? 0 : notches(strike, shellRecovery(shell, key)) };
+      return { share: cell.hold.toNumber() / fullShellHold(shell, key).toNumber(), count: strike === undefined ? 0 : notches(strike, shellRecoveryOn(state, key)) };
     }
     if (hiveOnFront.includes(key)) return { share: cell.hold.toNumber() / TUNING.holds.hive, count: notches(pushedOn(shell, state.map.cells, key), recoveryOn(state, key)) };
     return null;

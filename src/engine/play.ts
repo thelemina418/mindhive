@@ -15,7 +15,7 @@
  * Pure.
  */
 import { add, D, sub } from './num';
-import { advancePlan, points, pointsUsed, price, ready, siteOn } from './buildings';
+import { advancePlan, passedOver, points, pointsUsed, price, ready, siteOn } from './buildings';
 import { castes, harvestOrder, harvestRate, hatchRate, hatchSoldiers } from './hive';
 import { fallen, frontOf, heldRecovery, hiveFrontOf, hiveRecovery, pushedOn, pushKey, shellRecovery, standsFast, strikableFront, strikeOn, type FrontCell, type PushKey } from './front';
 import { depthOf, fullShellHold, heartOf, type Cell } from './map';
@@ -23,7 +23,7 @@ import { shellOf, type Shell } from './shells';
 import { defeat, tribute } from './ladder';
 import { allowanceTotal, strengthFactor, strikePerSoldier } from './strength';
 import { TUNING } from './tuning';
-import type { Buildings, GameState } from './state';
+import type { Buildings, GameState, VowId } from './state';
 
 const STEP_MS = 1000;
 
@@ -45,14 +45,14 @@ interface HiveCell {
 }
 
 /** The shell cells a play works on: the front, and every shell cell recovering. */
-function shellCells(shell: Shell, cells: Readonly<Record<string, Cell>>): ShellCell[] {
+function shellCells(shell: Shell, cells: Readonly<Record<string, Cell>>, vows: readonly VowId[]): ShellCell[] {
   const onFront = new Set(frontOf(shell, cells));
   const out: ShellCell[] = [];
   for (const [key, cell] of Object.entries(cells)) {
     if (cell.side !== 'shell') continue;
     const full = fullShellHold(shell, key).toNumber();
     const hold = cell.hold.toNumber();
-    if (onFront.has(key) || hold < full) out.push({ key, depth: depthOf(key), full, recovery: shellRecovery(shell, key), onFront: onFront.has(key), hold });
+    if (onFront.has(key) || hold < full) out.push({ key, depth: depthOf(key), full, recovery: shellRecovery(shell, key, vows), onFront: onFront.has(key), hold });
   }
   return out;
 }
@@ -109,21 +109,21 @@ export function play(state: GameState, seconds: number): GameState {
   let won: GameState | null = null;
   let { deployed, buildingsLost } = state.hive;
   let buildings = state.buildings;
-  let plan = state.buildPlan;
+  let plan = passedOver(state.buildPlan, state.vows);
   let used = pointsUsed(buildings);
   // What holds until ground changes hands or a building stands: the harvest order, hatching, the cells worked, the hive's front, and the next kind's site (undefined until asked).
   let site: string | null | undefined;
   let order = harvestOrder(cells, buildings);
-  let hatch = hatchRate(order.length, state.strength, state.queen);
-  let worked = shellCells(shell, cells);
+  let hatch = hatchRate(order.length, state.strength, state.queen, state.vows);
+  let worked = shellCells(shell, cells, state.vows);
   let hiveFront = hiveFrontOf(shell, cells);
   let held = hiveCells(shell, cells, new Set(hiveFront), buildings, wax);
   const survey = (): void => {
     site = undefined;
     order = harvestOrder(cells, buildings);
-    hatch = hatchRate(order.length, state.strength, state.queen);
+    hatch = hatchRate(order.length, state.strength, state.queen, state.vows);
     rate = D(harvestRate(order, workers));
-    worked = shellCells(shell, cells);
+    worked = shellCells(shell, cells, state.vows);
     hiveFront = hiveFrontOf(shell, cells);
     held = hiveCells(shell, cells, new Set(hiveFront), buildings, wax);
     arm();
@@ -203,7 +203,7 @@ export function play(state: GameState, seconds: number): GameState {
       survey();
     }
     // Deployment, at most one a step: the plan's next kind, once its honey and points are free and it has a site.
-    const kind = ready(shell, plan, used, budget, honey);
+    const kind = ready(shell, plan, used, budget, honey, state.vows);
     if (kind === null) continue;
     if (site === undefined) site = siteOn(shell, cells, buildings, kind, state.orders.rally);
     if (site === null) continue;
@@ -211,7 +211,7 @@ export function play(state: GameState, seconds: number): GameState {
     buildings = { ...buildings, [site]: kind };
     used += points(kind);
     deployed = { ...deployed, [kind]: deployed[kind] + 1 };
-    plan = advancePlan(plan);
+    plan = passedOver(advancePlan(plan), state.vows);
     // The holds worked so far are written back first: the survey reads them from the cells.
     writeBack(cells, worked, held);
     survey();

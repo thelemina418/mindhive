@@ -7,6 +7,7 @@ import { fallen } from './front';
 import { rolls, toSeed } from './rng';
 import { SHELLS, shellOf, type ShellId } from './shells';
 import { attempt, type Defeat, type GameState, type Orders } from './state';
+import { showsVows } from './vows';
 
 /** Whether Swarm is offered: any defeat recorded, and not in the bivouac. */
 export const showsSwarm = (state: GameState): boolean => state.ladder.defeats.length > 0 && state.bivouac === null;
@@ -35,13 +36,16 @@ export const rallyOn = (orders: Orders, cells: GameState['map']['cells']): Order
  * bivouac opened with the next shell up chosen, laid out from a seed derived
  * from the last, and no vows. Jelly, the ladder, habits, history, planet
  * time, the orders and the build plan's kinds are kept; tribute stops, as the
- * chosen shell stands. The Grimoire's Swarm appears.
+ * chosen shell stands. The Grimoire's Swarm appears, and its Vow with the
+ * first bivouac to show the vows.
  */
 export function swarm(state: GameState): GameState {
   if (!maySwarm(state)) return state;
   const shell = nextUp(state.ladder.defeats);
   const cleared = attempt(nextSeed(state.map.seed), shell);
   const { flagged } = state.grimoire;
+  // The Swarm's entry, and the Vow's when this bivouac is the first to show the vows.
+  const fresh = (showsVows(state) ? (['Swarm', 'Vow'] as const) : (['Swarm'] as const)).filter((c) => !flagged.includes(c));
   return {
     ...state,
     ...cleared,
@@ -52,6 +56,6 @@ export function swarm(state: GameState): GameState {
     heldSinceBivouac: [],
     orders: rallyOn(state.orders, cleared.map.cells),
     buildPlan: { kinds: state.buildPlan.kinds, next: 0 },
-    grimoire: flagged.includes('Swarm') ? state.grimoire : { ...state.grimoire, flagged: [...flagged, 'Swarm'] },
+    grimoire: fresh.length === 0 ? state.grimoire : { ...state.grimoire, flagged: [...flagged, ...fresh] },
   };
 }

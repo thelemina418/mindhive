@@ -153,8 +153,20 @@ The pause between shells, entered by swarming: the player chooses the next shell
 _Avoid_: Shop, lobby, interlude, menu
 
 **Vow**:
-A hardship the player binds an attempt to, in return for a larger bounty.
+A hardship the player binds an attempt to, in return for a larger bounty. Taken or set aside in the bivouac once two shells have fallen, bound to the attempt from leaving it until the swarm, and seen on the map. Each multiplies the bounty, and vows taken together multiply theirs. A vow fulfilled is a shell defeated under it. Three so far: Adamant, Unwalled and Ascesis.
 _Avoid_: Challenge, modifier, difficulty, heat
+
+**Adamant**:
+The vow under which the shell's ground recovers faster: its struck cells read fewer notches, and fall later.
+_Avoid_: Hard ground, hard mode, tough shell
+
+**Unwalled**:
+The vow under which no fort deploys: the build plan passes over its forts.
+_Avoid_: No forts, fortless, defenceless
+
+**Ascesis**:
+The vow under which the brood starts and hatches smaller: fewer bees all attempt.
+_Avoid_: Thin brood, starvation, fewer bees
 
 ### Permanence
 

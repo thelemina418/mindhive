@@ -67,7 +67,7 @@ export interface GameState {
   readonly jelly: Num;
   /** Each Queen power's level (spec 06, Queen powers): bought in the bivouac, kept forever. */
   readonly queen: Queen;
-  /** The vows the attempt now is bound to (spec 06, Vows): none until vows are built. */
+  /** The vows the attempt now is bound to (spec 06, Vows), from leaving the bivouac until the swarm. */
   readonly vows: readonly VowId[];
   /**
    * The bivouac (spec 06, The bivouac): the choice in progress between two
@@ -121,8 +121,11 @@ export type Queen = Readonly<Record<QueenPower, number>>;
 /** A new game's Queen: no power held. */
 export const NO_QUEEN: Queen = { fecund: 0, viaticum: 0, quickening: 0, temenos: 0 };
 
-/** A vow's id (spec 06, Vows). The vows are named when they are built. */
-export type VowId = string;
+/** A vow (GLOSSARY.md): Adamant, Unwalled and Ascesis. */
+export type VowId = 'adamant' | 'unwalled' | 'ascesis';
+
+/** The vows, in the order the bivouac's panel lists them. */
+export const VOWS: readonly VowId[] = ['adamant', 'unwalled', 'ascesis'];
 
 /** One defeat: the shell whose heart was taken, the vows the attempt was bound to, and the credited seconds by then. */
 export interface Defeat {

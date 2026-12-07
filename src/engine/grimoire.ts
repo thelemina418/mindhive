@@ -10,16 +10,17 @@ import { gt, ZERO } from './num';
 import { showsBuildPlan, total } from './buildings';
 import { showsStrength } from './buying';
 import { opens, showsJelly, tributeSince } from './ladder';
+import { showsVows } from './vows';
 import { SHELLS, type Shell } from './shells';
 import type { GameState } from './state';
 
 /** The concepts the Grimoire holds, in its order; the Opening is its first entry. */
-export const CONCEPTS = ['Opening', 'Heart', 'Bee', 'Caste', 'Order', 'Push', 'Rally marker', 'Front', 'Stall', 'Deposit', 'Honey', 'Building', 'Comb', 'Fort', 'Build plan', 'Deployment', 'Allowance', 'Strength', 'Brood', 'Stingers', 'Wax', 'Shell', 'Lilith', 'Gamaliel', 'Samael', "A'arab Zaraq", 'Thagirion', 'Golachab', "Gha'agsheblah", 'Ladder', 'Royal jelly', 'Bounty', 'Tribute', 'Swarm', 'Bivouac', 'Queen power', 'Focus session', 'Breather', 'Habit'] as const;
+export const CONCEPTS = ['Opening', 'Heart', 'Bee', 'Caste', 'Order', 'Push', 'Rally marker', 'Front', 'Stall', 'Deposit', 'Honey', 'Building', 'Comb', 'Fort', 'Build plan', 'Deployment', 'Allowance', 'Strength', 'Brood', 'Stingers', 'Wax', 'Shell', 'Lilith', 'Gamaliel', 'Samael', "A'arab Zaraq", 'Thagirion', 'Golachab', "Gha'agsheblah", 'Ladder', 'Royal jelly', 'Bounty', 'Tribute', 'Swarm', 'Bivouac', 'Queen power', 'Vow', 'Focus session', 'Breather', 'Habit'] as const;
 
 export type Concept = (typeof CONCEPTS)[number];
 
 /** The concepts a flag marks: those whose first appearance the state does not keep. */
-export const FLAGGED = ['Stall', 'Deposit', 'Rally marker', 'Tribute', 'Swarm'] as const satisfies readonly Concept[];
+export const FLAGGED = ['Stall', 'Deposit', 'Rally marker', 'Tribute', 'Swarm', 'Vow'] as const satisfies readonly Concept[];
 
 export type Flagged = (typeof FLAGGED)[number];
 
@@ -50,6 +51,8 @@ const FLAGS: Readonly<Record<Flagged, (state: GameState) => boolean>> = {
   Tribute: (s) => s.session.from !== null && gt(tributeSince(s, s.session.from), ZERO),
   // The bivouac is left again, so the first swarm is flagged; `swarm` flags it too.
   Swarm: (s) => s.bivouac !== null,
+  // The vows are shown only in the bivouac, which is left again, so the first that shows them is flagged; `swarm` flags it too.
+  Vow: (s) => s.bivouac !== null && showsVows(s),
 };
 
 /** The concepts that appear with the build plan (`showsBuildPlan`). */
@@ -88,6 +91,7 @@ const APPEARS: Readonly<Record<Exclude<Concept, WithBuildPlan | WithStrength>, (
   Bivouac: (s) => s.grimoire.flagged.includes('Swarm'),
   Ladder: (s) => s.grimoire.flagged.includes('Swarm'),
   'Queen power': (s) => s.grimoire.flagged.includes('Swarm'),
+  Vow: (s) => s.grimoire.flagged.includes('Vow'),
   // From the first defeat, as the ledger's royal jelly: derived from the defeats, with no flag.
   'Royal jelly': showsJelly,
   Bounty: (s) => s.ladder.defeats.length > 0,

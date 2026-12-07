@@ -18,6 +18,7 @@ import { buyLevel, buyPoint } from './buying';
 import { swarm } from './swarm';
 import { chooseShell, leaveBivouac } from './bivouac';
 import { buyPower } from './queen';
+import { setAsideVow, takeVow } from './vows';
 import type { Action } from './action';
 import type { GameState, Mode } from './state';
 
@@ -32,8 +33,8 @@ export { toSeed } from './rng';
 export { isShare, ordersReadout, SHARE_STEP } from './orders';
 export { byRally, nearestRally } from './rally';
 export { allowance, deploySite, planReadout, points, price, showsBuildPlan, type PlanItem } from './buildings';
-export { bees, cellHoneyRate, honeyRate, judged, posts, recoveryOn, strikes, type Bees, type Post } from './hive';
-export { fallen, fallsIn, fortRecovery, front, frontWord, hiveFront, hiveRecovery, judge, notches, press, pushedOn, shellRecovery, standsFast, type FrontWord, type Judgement } from './front';
+export { bees, cellHoneyRate, honeyRate, judged, posts, recoveryOn, shellRecoveryOn, strikes, type Bees, type Post } from './hive';
+export { fallen, fallsIn, fortRecovery, front, frontWord, hiveFront, hiveRecovery, judge, notches, press, pushedOn, standsFast, type FrontWord, type Judgement } from './front';
 export { permits, waitsFor, type Intent, type Permit, type Wait } from './permits';
 export { almanac, almanacNow, dayView, type Almanac, type AlmanacDay, type AlmanacHabit, type AlmanacRow, type AlmanacStats, type DayBlock, type DayView, type LocalDay } from './almanac';
 export { levelProgress, levelThreshold, planetLevel, type LevelProgress } from './levels';
@@ -48,6 +49,7 @@ export { nextUp, showsSwarm, swarmAsks } from './swarm';
 export { inBivouac, ladderReadout, type ShellReadout } from './bivouac';
 export { queenReadout, type PowerReadout } from './queen-readout';
 export { MOST_LEVELS } from './queen';
+export { isVowId, showsVows, vowReadout, vowsNow, type VowReadout } from './vows';
 export { levelPrice, strengthFactor, strikePerSoldier } from './strength';
 export { mayBuyLevel, showsStrength, strengthReadout, type LevelReadout, type Per, type StrengthReadout } from './buying';
 export { wholeMinutes } from './minutes';
@@ -130,6 +132,10 @@ export function apply(state: GameState, action: Action): GameState {
       return chooseShell(state, action.shell);
     case 'buyPower':
       return buyPower(state, action.power);
+    case 'takeVow':
+      return takeVow(state, action.vow);
+    case 'setAsideVow':
+      return setAsideVow(state, action.vow);
     case 'leaveBivouac':
       return leaveBivouac(state);
   }

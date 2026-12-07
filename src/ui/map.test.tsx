@@ -176,6 +176,15 @@ describe('the contest (spec 02, Drawing it)', () => {
     expect(root.querySelectorAll('.held .notch')).toHaveLength(3);
   });
 
+  it('notches the same strikes fewer under Adamant, the ground recovering ×1.5 (spec 06, Vows)', () => {
+    // As above, each cell recovering 18.75/s: ratios 2.24, 0.93 and 0.56.
+    const root = draw({ ...withBrood(initialState(11), 200), vows: ['adamant'] });
+    expect(cellAt(root, '-1,2').querySelectorAll('.notch')).toHaveLength(2);
+    expect(cellAt(root, '0,2').querySelectorAll('.notch')).toHaveLength(1);
+    expect(cellAt(root, '1,-2').querySelectorAll('.notch')).toHaveLength(1);
+    expect(root.querySelectorAll('.shell .notch')).toHaveLength(4);
+  });
+
   it('draws the hold of every hive cell on the front in the hive hue, notched by push back ÷ recovery', () => {
     expect(draw(initialState(11)).querySelectorAll('[data-cell].held .rim')).toHaveLength(3);
     // No bees: recovery 0.3/s. 1,0 is pressed by 2,-1 and 1,1 (0.12/s each): 0.24/s, ratio 0.8, one notch.

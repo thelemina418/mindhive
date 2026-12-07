@@ -1,5 +1,5 @@
 /** The Inspector's lines for a clicked cell (spec 02, Ledger and Inspector). */
-import { bees, cellHoneyRate, depthOf, fallsIn, fortRecovery, front, frontWord, fullShellHold, HEART, heartOf, hiveFront, honeyRate, inBivouac, judged, neighbours, posts, press, pushedOn, queenReadout, recoveryOn, shellOf, shellRecovery, showsJelly, strengthFactor, strikes, TUNING, type BuildingKind, type GameState } from '../engine/engine';
+import { bees, cellHoneyRate, depthOf, fallsIn, fortRecovery, front, frontWord, fullShellHold, HEART, heartOf, hiveFront, honeyRate, inBivouac, judged, neighbours, posts, press, pushedOn, queenReadout, recoveryOn, shellOf, shellRecoveryOn, showsJelly, strengthFactor, strikes, TUNING, type BuildingKind, type GameState } from '../engine/engine';
 import { fmt, fmtRate, perSecond } from '../engine/num';
 
 /** Whose a cell is: the hive's, the shell's (by its name), or one of the two hearts. */
@@ -66,7 +66,7 @@ const times = (x: number): string => String(Math.round(x * 100) / 100);
  */
 export function holdLine(state: GameState, key: string): string | null {
   const cell = state.map.cells[key];
-  if (cell?.side === 'shell') return `Hold ${fmt(cell.hold)} / ${fmt(fullShellHold(shellOf(state), key))} · recovers ${perSecond(shellRecovery(shellOf(state), key))}`;
+  if (cell?.side === 'shell') return `Hold ${fmt(cell.hold)} / ${fmt(fullShellHold(shellOf(state), key))} · recovers ${perSecond(shellRecoveryOn(state, key))}`;
   const hive = hiveFront(state);
   if (!cell || !hive.includes(key)) return null;
   const fort = fortRecovery(shellOf(state), state.buildings, key);
@@ -89,7 +89,7 @@ export function strikeLine(state: GameState, key: string): string | null {
     const j = judged(state, key);
     return j.holdable ? null : `Not struck · would fall back (pressed ${perSecond(j.pressed)}, recovers ${perSecond(j.recovers)})`;
   }
-  const steps = fallsIn(cell.hold.toNumber(), strike, shellRecovery(shellOf(state), key));
+  const steps = fallsIn(cell.hold.toNumber(), strike, shellRecoveryOn(state, key));
   return `Struck ${perSecond(strike)} · ${steps === null ? 'won’t fall' : `falls in ${clock(steps)}`}`;
 }
 
