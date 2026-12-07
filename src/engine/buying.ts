@@ -30,7 +30,7 @@ function leastRecovery(state: GameState, strength: Strength): number {
 
 const EFFECTS: { readonly [K in StrengthKind]: Effect } = {
   // The brood's growth a minute on the ground held now: a second's is hundredths of a bee.
-  brood: { name: 'Brood', effect: 'hatching', unit: 'min', measure: (s, strength) => 60 * hatchRate(Object.values(s.map.cells).filter((c) => c.side === 'hive').length, strength) },
+  brood: { name: 'Brood', effect: 'hatching', unit: 'min', measure: (s, strength) => 60 * hatchRate(Object.values(s.map.cells).filter((c) => c.side === 'hive').length, strength, s.queen) },
   // The soldiers' strike per second: what lands on the front whenever anything there is struck.
   stingers: { name: 'Stingers', effect: 'strike', unit: 's', measure: (s, strength) => castes(s.hive.brood, s.hive.soldierBrood).soldiers * strikePerSoldier(strength) },
   // The hive's recovery per second on its front cell that recovers least (the guard's, with no front).

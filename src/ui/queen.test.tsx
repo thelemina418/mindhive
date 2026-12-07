@@ -1,0 +1,105 @@
+// @vitest-environment happy-dom
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { render } from 'preact';
+import { signal, type ReadonlySignal } from '@preact/signals';
+import { App, type View } from './App';
+import { browser } from './tab.test-helper';
+import { acted } from '../engine/cadence.test-helper';
+import { lastCell } from '../engine/ground.test-helper';
+import { advanceTo, HEART, type Action, type GameState } from '../engine/engine';
+
+const MIN = 60_000;
+
+/** The App drawn for a live state and dispatch into a fresh container. */
+function draw(state: ReadonlySignal<GameState>, dispatch: (a: Action) => void, now: () => number) {
+  const root = document.createElement('div');
+  document.body.append(root);
+  const view = signal<View>('hive');
+  const selected = signal<string | null>(null);
+  const redraw = () =>
+    render(
+      <App state={state} dispatch={dispatch} now={now} view={view} selected={selected} saves={{ exportText: () => '', importText: () => true, clearSave: () => {} }} />,
+      root,
+    );
+  redraw();
+  return { root, redraw };
+}
+
+const text = (el: Element | null | undefined) => el?.textContent?.replace(/\s+/g, ' ').trim();
+const buttonNamed = (root: Element, name: string) =>
+  [...root.querySelectorAll('button')].find((b) => text(b) === name || b.getAttribute('aria-label') === name) as HTMLButtonElement | undefined;
+const group = (root: Element, name: string) => root.querySelector(`.bivouac-group[aria-label="${name}"]`);
+const rows = (el: Element | null) => [...(el?.querySelectorAll('.bivouac-row') ?? [])].map((r) => ({ readout: text(r.querySelector('.readout')), button: text(r.querySelector('button')) }));
+const ledger = (root: Element, name: string) => [...root.querySelectorAll('.ledger')].map((p) => text(p)).find((t) => t?.startsWith(name));
+const inspector = (root: Element) => [...(root.querySelector('[aria-label="Inspector"]')?.querySelectorAll('p') ?? [])].map((p) => text(p));
+
+/** Lilith falling in the first second of a 10-minute session on h1, ended, the report dismissed, and the hive swarmed: the bivouac, drawn in a fake browser. */
+async function inBivouac() {
+  const b = browser(acted(advanceTo(lastCell(), 0), { type: 'seeOpening', at: 0 }, { type: 'createHabit', name: 'Writing', planet: 'Moon', at: 0 }));
+  const tab = b.open();
+  const drawn = draw(tab.state, tab.dispatch, b.now);
+  const click = async (name: string) => {
+    const button = buttonNamed(drawn.root, name);
+    if (!button) throw new Error(`no button ${name}`);
+    button.click();
+    await Promise.resolve();
+    drawn.redraw();
+  };
+  tab.dispatch({ type: 'beginFocus', habit: 'h1', minutes: 25, at: b.now() });
+  b.pass(10 * MIN);
+  tab.frame(b.now());
+  drawn.redraw();
+  await click('End');
+  await click('Tend');
+  await click('Swarm');
+  return { ...drawn, click };
+}
+
+beforeEach(() => {
+  vi.useFakeTimers();
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+  document.body.innerHTML = '';
+});
+
+describe('the Queen powers in the bivouac (spec 06, UI)', () => {
+  it('lists each power as name · level · effect, its button carrying the price', async () => {
+    const app = await inBivouac();
+    expect(rows(group(app.root, 'Queen powers'))).toEqual([
+      { readout: 'Fecund · 0 · starting brood ×1.5 · 400 → 600', button: '5 jelly' },
+      { readout: 'Viaticum · 0 · starting honey +500 · 0 → 500', button: '8 jelly' },
+      { readout: 'Quickening · 0 · hatching ×1.25 · 0.7 → 0.9/min', button: '12 jelly' },
+      { readout: 'Temenos · 0 · comb on the Heart’s ring · 0 → 1', button: '20 jelly' },
+    ]);
+    // About 10 jelly: Quickening and Temenos are out of reach.
+    expect(buttonNamed(app.root, 'Fecund, next level, 5 jelly')?.disabled).toBe(false);
+    expect(buttonNamed(app.root, 'Temenos, next level, 20 jelly')?.disabled).toBe(true);
+  });
+
+  it('spends the jelly shown on the ledger and raises the power’s row', async () => {
+    const app = await inBivouac();
+    expect(ledger(app.root, 'Royal jelly')).toBe('Royal jelly · 10');
+    await app.click('Fecund, next level, 5 jelly');
+    expect(ledger(app.root, 'Royal jelly')).toBe('Royal jelly · 5');
+    expect(rows(group(app.root, 'Queen powers'))[0]).toEqual({ readout: 'Fecund · 1 · starting brood ×1.5 · 600 → 900', button: '10 jelly' });
+    expect(buttonNamed(app.root, 'Fecund, next level, 10 jelly')?.disabled).toBe(true);
+  });
+
+  it('shows the powers held in the attempt after, read-only, in the Heart’s Inspector', async () => {
+    const app = await inBivouac();
+    await app.click('Fecund, next level, 5 jelly');
+    await app.click('Take flight');
+    expect(group(app.root, 'Queen powers')).toBeNull();
+    expect(ledger(app.root, 'Bees')).toBe('Bees · 600 · 390 workers · 210 soldiers');
+    (app.root.querySelector(`[data-cell="${HEART}"]`) as SVGElement).dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    await Promise.resolve();
+    app.redraw();
+    const lines = inspector(app.root);
+    expect(lines.at(-1)).toBe('Queen powers · Fecund 1');
+    expect(lines.length).toBeLessThanOrEqual(5);
+    // Read-only: no power is bought outside the bivouac.
+    expect([...app.root.querySelectorAll('button')].some((b) => /jelly/.test(b.getAttribute('aria-label') ?? ''))).toBe(false);
+  });
+});

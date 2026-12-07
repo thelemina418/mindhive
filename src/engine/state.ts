@@ -65,6 +65,8 @@ export interface GameState {
   readonly ladder: Ladder;
   /** Royal jelly (GLOSSARY.md): paid by a shell's bounty, kept by the swarm. */
   readonly jelly: Num;
+  /** Each Queen power's level (spec 06, Queen powers): bought in the bivouac, kept forever. */
+  readonly queen: Queen;
   /** The vows the attempt now is bound to (spec 06, Vows): none until vows are built. */
   readonly vows: readonly VowId[];
   /**
@@ -106,6 +108,18 @@ export interface Bivouac {
   readonly shell: ShellId;
   readonly vows: readonly VowId[];
 }
+
+/** A Queen power (GLOSSARY.md): Fecund, Viaticum, Quickening and Temenos. */
+export type QueenPower = 'fecund' | 'viaticum' | 'quickening' | 'temenos';
+
+/** The powers, in the order the bivouac's panel lists them. */
+export const QUEEN_POWERS: readonly QueenPower[] = ['fecund', 'viaticum', 'quickening', 'temenos'];
+
+/** Each Queen power's level, a whole number from 0. */
+export type Queen = Readonly<Record<QueenPower, number>>;
+
+/** A new game's Queen: no power held. */
+export const NO_QUEEN: Queen = { fecund: 0, viaticum: 0, quickening: 0, temenos: 0 };
 
 /** A vow's id (spec 06, Vows). The vows are named when they are built. */
 export type VowId = string;
@@ -363,6 +377,7 @@ export const initialState = (seed = 0, shell: ShellId = 'lilith'): GameState => 
   deeds: null,
   ladder: { shell, defeats: [] },
   jelly: ZERO,
+  queen: NO_QUEEN,
   vows: [],
   bivouac: null,
   orders: DEFAULT_ORDERS,

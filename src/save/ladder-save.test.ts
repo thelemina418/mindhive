@@ -17,9 +17,9 @@ const startV8 = <T,>(from: T): T => {
   return rest as T;
 };
 
-/** `state` as version 8 saved it: no ladder, no royal jelly, no vows, no bivouac, and no royal jelly in a report's start. */
+/** `state` as version 8 saved it: no ladder, no royal jelly, no Queen powers, no vows, no bivouac, and no royal jelly in a report's start. */
 const v8 = (state: GameState) => {
-  const { ladder: _, jelly: __, vows: ___, bivouac: ____, ...rest } = state;
+  const { ladder: _, jelly: __, queen: _____, vows: ___, bivouac: ____, ...rest } = state;
   const old = { ...rest, session: { ...rest.session, from: startV8(rest.session.from) }, report: rest.report && { ...rest.report, from: startV8(rest.report.from) } };
   return JSON.stringify({ format: 'hive', version: 8, revision: 1, savedAt: 0, state: encode(old) });
 };
@@ -43,6 +43,7 @@ describe('version 9 of the save: the ladder', () => {
     const loaded = createSaveStore(fakeStorage({ [KEY]: v8(ended) })).load()!;
     expect(loaded.ladder).toEqual({ shell: 'lilith', defeats: [] });
     expect(loaded.jelly.toNumber()).toBe(0);
+    expect(loaded.queen).toEqual({ fecund: 0, viaticum: 0, quickening: 0, temenos: 0 });
     expect(loaded.vows).toEqual([]);
     expect(loaded.bivouac).toBeNull();
     expect(loaded).toEqual(ended);

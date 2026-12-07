@@ -159,6 +159,13 @@ export const ENTRIES: Readonly<Record<Concept, Entry>> = {
     title: 'Ladder',
     body: ['The order in which shells open. Each is larger than the last and holds harder. A shell opens on the first fall of the one before it, never on royal jelly; any shell already defeated may be attempted again.'],
   },
+  'Queen power': {
+    title: 'Queen power',
+    body: [
+      'Strength that lasts, bought with royal jelly in the bivouac and nowhere else. Each level costs more than the last, and every attempt after begins with it in place; the swarm never clears it.',
+      'Fecund starts the brood larger. Viaticum starts the attempt with honey. Quickening speeds the hatching, with the brood’s strength. Temenos, one level only, starts the build plan’s first kind standing beside the Heart.',
+    ],
+  },
   'Focus session': {
     title: 'Focus session',
     body: [

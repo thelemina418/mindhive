@@ -6,7 +6,7 @@
  * return report's start, the Grimoire and strength, which a type alone does
  * not check.
  */
-import { BUILDING_KINDS, CONCEPTS, FLAGGED, HEART, initialState, isPlanet, isShare, isShellId, PUSHES, STRENGTH_KINDS, TUNING, type GameState } from '../engine/engine';
+import { BUILDING_KINDS, CONCEPTS, FLAGGED, HEART, initialState, isPlanet, isShare, isShellId, MOST_LEVELS, PUSHES, QUEEN_POWERS, STRENGTH_KINDS, TUNING, type GameState } from '../engine/engine';
 import { isNum } from '../engine/num';
 
 export type Plain = Record<string, unknown>;
@@ -164,6 +164,10 @@ const defeatFits = (defeat: unknown): boolean => isPlain(defeat) && isShellId(de
 /** Whether `bivouac` is null, or the choice in progress: the shell `shell` (the one the state attempts and the map is laid out as) and the vows taken. */
 const bivouacFits = (bivouac: unknown, shell: unknown): boolean => bivouac === null || (isPlain(bivouac) && bivouac.shell === shell && isShellId(bivouac.shell) && isStrings(bivouac.vows));
 
+/** Whether `queen` holds each Queen power at a whole level, none past its last (`held`). */
+const queenFits = (queen: unknown): boolean =>
+  isPlain(queen) && QUEEN_POWERS.every((p) => isCount(queen[p]) && (queen[p] as number) <= (MOST_LEVELS[p] ?? Infinity));
+
 /** Whether `ladder` names a shell of the ladder and lists its defeats. */
 const ladderFits = (ladder: unknown): boolean => isPlain(ladder) && isShellId(ladder.shell) && Array.isArray(ladder.defeats) && ladder.defeats.every(defeatFits);
 
@@ -190,6 +194,7 @@ export function isGameState(state: unknown): state is GameState {
     buildingsFit(s.buildings, s.map.cells) &&
     buildPlanFits(s.buildPlan) &&
     strengthFits(s.strength) &&
+    queenFits(s.queen) &&
     isStrings(s.vows) &&
     (s.session.from === null || startFits(s.session.from))
   );

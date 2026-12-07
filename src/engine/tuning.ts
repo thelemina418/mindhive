@@ -67,6 +67,19 @@ export const TUNING = {
    * its last defeat paid per played hour, accruing per second, until the swarm.
    */
   tribute: { share: 0.02 },
+  /**
+   * The Queen powers (spec 06, Settled): each power's next level costs
+   * `price × growth^level` royal jelly. Fecund multiplies an attempt's
+   * starting brood by `factor^level`, Viaticum starts it with `amount × level`
+   * honey, Quickening multiplies the hatching by `factor^level`, and Temenos
+   * (one level) begins it with the build plan's first kind standing.
+   */
+  queen: {
+    fecund: { price: 5, growth: 2, factor: 1.5 },
+    viaticum: { price: 8, growth: 2, amount: 500 },
+    quickening: { price: 12, growth: 2, factor: 1.25 },
+    temenos: { price: 20, growth: 2 },
+  },
   /** Vows (spec 06, Settled): each vow the attempt is bound to multiplies its bounty by `bounty`. */
   vows: { bounty: 1.5 },
   /**

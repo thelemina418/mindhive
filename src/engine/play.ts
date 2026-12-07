@@ -4,7 +4,8 @@
  * report credits it; tending and a paused session play nothing (engine.ts).
  * The simulation (spec 02) advances in whole one-second steps:
  * hatch, harvest, strike, take, recover and push back, then deploy from the
- * build plan. The hive's strength (spec 05) quickens the hatching (brood),
+ * build plan. The hive's strength (spec 05) quickens the hatching (brood,
+ * with the Queen's Quickening, spec 06),
  * each soldier's strike (stingers) and its held ground's recovery (wax). It
  * stops once the shell attempted has fallen: the step its heart is taken
  * records the defeat and pays its bounty (`defeat`), and from then on the
@@ -113,14 +114,14 @@ export function play(state: GameState, seconds: number): GameState {
   // What holds until ground changes hands or a building stands: the harvest order, hatching, the cells worked, the hive's front, and the next kind's site (undefined until asked).
   let site: string | null | undefined;
   let order = harvestOrder(cells, buildings);
-  let hatch = hatchRate(order.length, state.strength);
+  let hatch = hatchRate(order.length, state.strength, state.queen);
   let worked = shellCells(shell, cells);
   let hiveFront = hiveFrontOf(shell, cells);
   let held = hiveCells(shell, cells, new Set(hiveFront), buildings, wax);
   const survey = (): void => {
     site = undefined;
     order = harvestOrder(cells, buildings);
-    hatch = hatchRate(order.length, state.strength);
+    hatch = hatchRate(order.length, state.strength, state.queen);
     rate = D(harvestRate(order, workers));
     worked = shellCells(shell, cells);
     hiveFront = hiveFrontOf(shell, cells);

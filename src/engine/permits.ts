@@ -16,6 +16,7 @@ import { mayMove, mayTakeDown } from './building-moves';
 import { mayBuyLevel, mayBuyPoint } from './buying';
 import { maySwarm } from './swarm';
 import { inBivouac, mayChoose } from './bivouac';
+import { mayBuyPower } from './queen';
 import { mayArchive, mayCreate, mayIntend, mayRename, mayRestore } from './habits';
 import type { Action } from './action';
 import type { GameState } from './state';
@@ -91,6 +92,7 @@ const RULES: { readonly [T in Action['type']]: Rule<T> } = {
   // As Begin focus: tending, with the reports answered and closed.
   swarm: { waits: SETTLED, legal: (s) => maySwarm(s) },
   chooseShell: { waits: TENDING, legal: (s, a) => mayChoose(s, a.shell) },
+  buyPower: { waits: TENDING, legal: (s, a) => mayBuyPower(s, a.power) },
   leaveBivouac: { waits: TENDING, legal: (s) => inBivouac(s) },
 };
 

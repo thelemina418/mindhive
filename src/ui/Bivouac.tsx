@@ -6,7 +6,8 @@
  * the vows (once disclosed) and the Queen powers join as groups of their own
  * (`GROUPS`). No control acts on more than one row.
  */
-import { ladderReadout, permits, type Action, type GameState, type Intent, type ShellReadout } from '../engine/engine';
+import { ladderReadout, permits, queenReadout, type Action, type GameState, type Intent, type PowerReadout, type ShellReadout } from '../engine/engine';
+import { D, fmt, perSecond } from '../engine/num';
 import { sender } from './send';
 
 /** One row: its readout's three parts and its one button, which sends `intent`. */
@@ -36,8 +37,24 @@ export const shellRow = (r: ShellReadout): BivouacRow => ({
   intent: { type: 'chooseShell', shell: r.shell },
 });
 
-/** The panel's groups, in order. Later groups (the vows, the Queen powers) are added here. */
-export const GROUPS: readonly BivouacGroup[] = [{ name: 'Shells', rows: (s) => ladderReadout(s).map(shellRow) }];
+/** A power's measure: a rate a minute as `perSecond` writes it (`0.7`), else whole (`600`). */
+const measure = (r: PowerReadout, n: number): string => (r.unit === '/min' ? perSecond(n).replace(/\/s$/, '') : fmt(D(Math.floor(n))));
+
+/** A Queen power's row: `Fecund · 2 · starting brood ×1.5 · 900 → 1350`, its button the next level's price (`20 jelly`), or `Held` once every level is. */
+export const powerRow = (r: PowerReadout): BivouacRow => ({
+  key: r.power,
+  name: r.name,
+  number: String(r.level),
+  effect: `${r.effect} · ${measure(r, r.before)} → ${measure(r, r.after)}${r.unit}`,
+  button: r.price === null ? { label: 'Held', name: `${r.name}, held` } : { label: `${fmt(D(r.price))} jelly`, name: `${r.name}, next level, ${fmt(D(r.price))} jelly` },
+  intent: { type: 'buyPower', power: r.power },
+});
+
+/** The panel's groups, in order. The vows join here. */
+export const GROUPS: readonly BivouacGroup[] = [
+  { name: 'Shells', rows: (s) => ladderReadout(s).map(shellRow) },
+  { name: 'Queen powers', rows: (s) => queenReadout(s).map(powerRow) },
+];
 
 export interface BivouacProps {
   state: GameState;

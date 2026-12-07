@@ -1,5 +1,5 @@
 /** The Inspector's lines for a clicked cell (spec 02, Ledger and Inspector). */
-import { bees, cellHoneyRate, depthOf, fallsIn, fortRecovery, front, frontWord, fullShellHold, HEART, heartOf, hiveFront, honeyRate, inBivouac, judged, neighbours, posts, press, pushedOn, recoveryOn, shellOf, shellRecovery, showsJelly, strengthFactor, strikes, TUNING, type BuildingKind, type GameState } from '../engine/engine';
+import { bees, cellHoneyRate, depthOf, fallsIn, fortRecovery, front, frontWord, fullShellHold, HEART, heartOf, hiveFront, honeyRate, inBivouac, judged, neighbours, posts, press, pushedOn, queenReadout, recoveryOn, shellOf, shellRecovery, showsJelly, strengthFactor, strikes, TUNING, type BuildingKind, type GameState } from '../engine/engine';
 import { fmt, fmtRate, perSecond } from '../engine/num';
 
 /** Whose a cell is: the hive's, the shell's (by its name), or one of the two hearts. */
@@ -102,16 +102,29 @@ export function pressLine(state: GameState, key: string): string | null {
 }
 
 /**
+ * The Queen powers held, read-only, on the Heart during an attempt (spec 06,
+ * The Inspector): `Queen powers · Fecund 2 · Temenos`, a power of one level
+ * by its name alone. Null elsewhere, in the bivouac, and with none held.
+ */
+export function queenLine(state: GameState, key: string): string | null {
+  if (key !== HEART || inBivouac(state)) return null;
+  const powers = queenReadout(state).filter((r) => r.level > 0);
+  if (powers.length === 0) return null;
+  return ['Queen powers', ...powers.map((r) => (r.price === null && r.level === 1 ? r.name : `${r.name} ${r.level}`))].join(' · ');
+}
+
+/**
  * The Inspector's lines for a cell, at most five: who and where, its
  * building, then its workers, its hold, the strike on it and its push back.
- * A held cell shows at most four (no strike or push back), a shell cell no building.
+ * A held cell shows at most four (no strike or push back), a shell cell no
+ * building; the Heart (never built on) adds the Queen powers held.
  * In the bivouac, the first and a shell cell's hold.
  */
 export const inspectorLines = (state: GameState, key: string): string[] =>
   // In the bivouac the map is the chosen shell's ground, with no bees on it: who and where, and a shell cell's hold.
   inBivouac(state)
     ? [cellLine(state, key), state.map.cells[key]?.side === 'shell' ? holdLine(state, key) : null].filter((l): l is string => l !== null)
-    : [cellLine(state, key), buildingLine(state, key), workerLine(state, key), holdLine(state, key), strikeLine(state, key), pressLine(state, key)].filter((l): l is string => l !== null);
+    : [cellLine(state, key), buildingLine(state, key), workerLine(state, key), holdLine(state, key), strikeLine(state, key), pressLine(state, key), queenLine(state, key)].filter((l): l is string => l !== null);
 
 /** The ledger's lines: honey and its rate, the bees by caste, royal jelly once shown (null before), then the front's word. */
 export function ledgerLines(state: GameState): { honey: string; bees: string; jelly: string | null; front: string } {
