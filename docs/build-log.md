@@ -4812,3 +4812,44 @@ Every fall is still in its band, and every per-attempt, farming, Queen power and
 - **A save whose planet time is malformed** is passed on by the migration unchanged, for the shape check to refuse, as the other migrations do.
 
 Pace: nothing moved; this ticket changes no `TUNING`, player or play.
+
+### #275 Planets 07: Blessings
+
+**Built**
+- **`TUNING.blessings`**: each planet's step, 0.03 for ☉ and 0.05 for the rest.
+- **`src/engine/blessings.ts`**: `blessing(state, planet)` (`1 + step × level`, derived from planet time through `planetLevel`), `BLESSING_EFFECT` (harvest, breathers, expansion, deposits, strike, hatching, holding), `breatherRate` and `harvesting`.
+- **Each blessing acts on its one rate, in `play` and in every readout of it, through one helper each**:
+  - ☉ and ♀: `harvestOrder` takes `harvesting(state)`. A cell is worth its yield × ☉'s blessing, and a deposit (yield above 1) × ♀'s too. The yield never changes. The factors scale every cell or every deposit alike, so posting order is unchanged. Honey per second, a cell's honey and posts read it.
+  - ☽: `breathe` plays at `breatherRate`, and so does the return report's breather time.
+  - ☿: `shellRecovery` takes ☿'s blessing as a divisor (`shellRecoveryOn`, notches, the Inspector's hold and strike lines).
+  - ♂: `strikePerSoldier(state, strength?)` is × ♂'s blessing (strikes, the strength panel's stingers readout).
+  - ♃: `hatchRate` takes ♃'s blessing (the strength panel's brood readout, Quickening's bivouac readout).
+  - ♄: `holdingFactor(state, strength?)` is the wax × ♄'s blessing. Front's `wax` parameters are renamed `holding` (`heldRecovery`, `judge`, `strikableFront`, `Striking.holding`). The recovery readouts, the judge, notches and the wax readout read it.
+- **`creditAndPlay`** (`focus.ts`) replaces credit-then-play for visible and held focus. A call is split where a planet reaches its next level, on a whole millisecond. Each part plays at the levels it starts at, then is credited. This replaces #273's "crediting before playing … no split at the crossing", which made a level act on every step of the call that crossed it, so one long call and many short ones played differently once a blessing existed. Spec 07's Settled section ("from the next played second") wins over #271's Engine wording.
+- **`planetReadout`** gains `blessing: { effect, factor }`, and the planet's Inspector gains `Blessing · harvest ×1.09`.
+- **Grimoire**: **Blessing**, listed with the planet row (`showsPlanets`, no flag), after Planet level. The Breather entry adds "faster with ☽'s blessing".
+
+**Improvised**
+- **The Inspector's Blessing line is shown at every level**, `×1` at level 0, so a planet's Inspector says what its practice will do before it does anything. It sits after the habit line, before the grants.
+- **Effect words are spec 07's table's**, ☿'s included ("expansion", the shell's recovery ÷).
+- **♄ feeds the judge** (which front cells are worth striking), as the wax does, since both multiply the same held recovery. This is what moves Lilith (Pace below).
+- **The Grimoire's Blessing entry gives the steps as percents of the rate per level** (3% ☉, 5% the rest), read from `TUNING`.
+- **Fast pins moved by ☉'s and ☽'s blessings**: honey readouts in `strength.test.tsx`, `return-report.test.ts` and `strength-points.test.ts` (whose "under 60 000" case is now 115 minutes) were re-recorded. The spec 03 breather tests now bank from a session on no habit, so ☽ stays at level 0 and the breather plays ×2. The honey comments in `src/save/migrations.test.ts` still say 58 513 and 66 117 (now 60 131 and 68 192). They were left alone to keep out of #274's save code.
+
+Pace (CI run 47850748252, `npm run test:pace`, seed 0, on this branch merged with #274; check and fast green): pace moved, and the pins wait for #280, which owns the re-derivation.
+
+| Shell falls (credited) | Pinned (#269) | #273 | Now |
+| --- | --- | --- | --- |
+| Lilith | 2:44:11 | 2:44:11 | 3:37:46 ✗ (2:30 to 3:30) |
+| Gamaliel | 7:38:45 | 7:38:45 | 6:57:27 |
+| Samael | 13:20:00 | 13:10:35 | 11:24:46 |
+| A'arab Zaraq | 21:50:09 | 21:05:23 | 18:27:24 |
+| Thagirion | 33:10:38 | 31:42:47 | 26:40:00 |
+| Golachab | 47:36:26 | 46:02:32 | 35:55:31 ✗ (36:58 to 50:02) |
+| Gha'agsheblah | 65:36:17 | 62:36:37 | 46:50:37 ✗ (52:16 to 70:44) |
+
+- **Lilith is later, from ♄ alone.** `npm run pace -- --hours 4` with every step overridden to 0 gives 2:44:11 exactly, so the split at level crossings changes nothing by itself. With one planet's step at a time: ☉, ☽, ☿, ♀ and ♂ leave 2:44:11, ♃ gives 2:43:49, ♄ gives 3:40:33. ♄ reaches level 1 in the plain player's second session (Study). Its ×1.05 on held recovery makes more front cells pass the judge, and the strike spreads onto them. For #280: ♄'s step, or whether it should reach the judge at all.
+- **From Gamaliel on each shell falls earlier**, by about 25% at Gha'agsheblah. Golachab and Gha'agsheblah now fall below their bands.
+- **Lilith's other pins**: first ground, deployment and deposit are unchanged (1:28, 4:02, 7:30). The first stall is 2:18:00 (was 2:17:00). Cells changing hands by hour are 47, 42, 17 (was 18). The tendings on Lilith could afford 1, 2, 3, 3 levels (was 1, 2, 2), so "most tendings affording at most two levels" misses (2 of 4).
+- **Flicker**: Gha'agsheblah's recorded flicker is gone. Golachab now flickers 2 cells (22,-5 · 18,4) at about 32.7h.
+- Queen powers, farming and tending targets are still met. Eight pace tests fail, all for #280: Lilith's pins, cells changing hands, Lilith's affordability, the fall pins, the bands, the per-attempt targets, the flicker and the misses.
