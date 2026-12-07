@@ -1,0 +1,103 @@
+// @vitest-environment happy-dom
+import { afterEach, describe, expect, it } from 'vitest';
+import { render } from 'preact';
+import { signal } from '@preact/signals';
+import { App, type View } from './App';
+import { createHost } from './host';
+import { advanceTo, apply, initialState, type GameState } from '../engine/engine';
+
+const MIN = 60_000;
+
+/** ☉'s level 3, where it grants the first option: 5.5 hours. */
+const SUN_3 = 5.5 * 3600;
+
+/**
+ * The App drawn through a host on a fake clock, on the first screen with a
+ * Writing habit (h1) on ☽, and `planetTime` already credited: hours of play
+ * are slow to reach, so they are spread over the state.
+ */
+function play(planetTime: GameState['planetTime'] = {}) {
+  let t = 0;
+  const seen = apply(apply(advanceTo(initialState(), 0), { type: 'seeOpening', at: 0 }), { type: 'createHabit', name: 'Writing', planet: 'Moon', at: 0 });
+  const host = createHost({ ...seen, planetTime }, t);
+  const root = document.createElement('div');
+  document.body.append(root);
+  const selected = signal<string | null>(null);
+  const draw = () =>
+    render(
+      <App state={host.state} dispatch={host.dispatch} now={() => t} view={signal<View>('hive')} selected={selected} saves={{ exportText: () => '', importText: () => true, clearSave: () => {} }} />,
+      root,
+    );
+  draw();
+  return {
+    host,
+    root,
+    selected,
+    draw,
+    pass(ms: number) {
+      t += ms;
+      host.frame(t);
+      draw();
+    },
+  };
+}
+
+const text = (el: Element | null | undefined) => el?.textContent?.replace(/\s+/g, ' ').trim();
+const row = (root: Element) => root.querySelector('[aria-label="Planets"]');
+const planets = (root: Element) => [...(row(root)?.querySelectorAll('button') ?? [])].map((b) => text(b));
+const marked = (root: Element) => [...(row(root)?.querySelectorAll('button') ?? [])].filter((b) => b.hasAttribute('data-habit')).map((b) => text(b));
+const inspector = (root: Element) => [...(root.querySelector('[aria-label="Inspector"]')?.querySelectorAll('p') ?? [])].map((p) => text(p));
+
+afterEach(() => {
+  document.body.innerHTML = '';
+});
+
+describe('the planet row (spec 07, UI)', () => {
+  it('is not on a fresh first screen', () => {
+    expect(row(play().root)).toBeNull();
+  });
+
+  it('appears when a session grants the first option, seven planets in Tree order, the next session’s habit planet marked', () => {
+    const app = play({ Sun: SUN_3 - 2 * 60, Moon: 600 });
+    app.host.dispatch({ type: 'beginFocus', habit: 'h1', minutes: 25, at: 0 });
+    app.pass(MIN);
+    expect(row(app.root)).toBeNull();
+    app.pass(2 * MIN);
+    expect(planets(app.root)).toEqual(['♄ 0', '♃ 0', '♂ 0', '☉ 3', '♀ 0', '☿ 0', '☽ 0']);
+    expect(marked(app.root)).toEqual(['☽ 0']);
+  });
+
+  it('a click on a planet fills the Inspector with its level, hours to the next, what it has granted and its next', () => {
+    const app = play({ Sun: 6 * 3600, Moon: 4.5 * 3600 });
+    row(app.root)!.querySelectorAll('button')[3]!.click();
+    app.draw();
+    expect(inspector(app.root)).toEqual(['☉ Sun · level 3 · 3 h to 4', 'Allowance +1 · from level 3', 'Next · level 6 · allowance +1']);
+    row(app.root)!.querySelectorAll('button')[6]!.click();
+    app.draw();
+    expect(inspector(app.root)).toEqual(['☽ Moon · level 3 · 0.5 h to 4', 'Habit · Writing', 'Next · level 4 · allowance +1']);
+    // A planet offers nothing to do: the Inspector's cell actions stay off it.
+    expect(app.root.querySelector('.inspector-actions')).toBeNull();
+  });
+
+  it('stays through a breather', () => {
+    const app = play({ Sun: SUN_3 });
+    app.host.dispatch({ type: 'beginFocus', habit: 'h1', minutes: 25, at: 0 });
+    app.pass(25 * MIN);
+    app.host.dispatch({ type: 'endFocus', at: 25 * MIN });
+    app.host.dispatch({ type: 'dismiss', at: 25 * MIN });
+    app.host.dispatch({ type: 'takeBreather', at: 25 * MIN });
+    app.pass(MIN);
+    expect(app.root.querySelector('[aria-label="Breather"]')).not.toBeNull();
+    expect(planets(app.root)).toHaveLength(7);
+  });
+});
+
+describe('the build plan’s allowance readout (spec 07, UI)', () => {
+  it('names the planets’ points', () => {
+    const app = play({ Sun: SUN_3 });
+    app.host.dispatch({ type: 'beginFocus', habit: 'h1', minutes: 50, at: 0 });
+    // The first comb deploys on 150 honey, at about four minutes.
+    app.pass(5 * MIN);
+    expect(text(app.root.querySelector('[aria-label="Build plan"] .allowance'))).toBe('Allowance · 1 of 4 · ☉ +1');
+  });
+});

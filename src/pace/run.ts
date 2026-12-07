@@ -133,9 +133,19 @@ export interface PaceReport {
   readonly state: GameState;
 }
 
-/** The plain player's habits, made before its first session and worked in turn: ☉, then ☽ (ADR 0013). */
+/**
+ * The plain player's habits, made before its first session and worked in
+ * turn: seven, one a planet, ☉ first and the rest in Tree order (spec 07,
+ * Settled; ADR 0005 amends ADR 0013's ☉, then ☽). ☉ levels from all of it,
+ * every other planet from about a seventh.
+ */
 export const HABITS = [
   { name: 'Writing', planet: 'Sun' },
+  { name: 'Study', planet: 'Saturn' },
+  { name: 'Teaching', planet: 'Jupiter' },
+  { name: 'Running', planet: 'Mars' },
+  { name: 'Drawing', planet: 'Venus' },
+  { name: 'Languages', planet: 'Mercury' },
   { name: 'Reading', planet: 'Moon' },
 ] as const;
 

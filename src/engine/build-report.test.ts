@@ -20,8 +20,8 @@ describe('the return report’s deployments (spec 04, Settled)', () => {
     const s = ended(focusing(50), 50);
     const lines = returnReport(s);
     expect(lines.find((l) => l.kind === 'deployed')).toEqual({ kind: 'deployed', name: 'Deployed', value: '2', detail: 'comb · fort' });
-    // The front doesn't stall in the first session, so the report has no stall line.
-    expect(lines.map((l) => l.kind)).toEqual(['header', 'ground', 'deposits', 'deployed', 'honey', 'bees', 'heart', 'banked']);
+    // The front doesn't stall in the first session, so the report has no stall line; ☉ and ☽ reach level 1 at half an hour (spec 07).
+    expect(lines.map((l) => l.kind)).toEqual(['header', 'ground', 'deposits', 'deployed', 'honey', 'bees', 'heart', 'level', 'level', 'banked']);
   });
 
   it('names a kind deployed more than once with its count', () => {

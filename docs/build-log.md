@@ -4763,3 +4763,35 @@ Pace grid · 80h · TUNING as committed
 - **Left to the tickets that build them**: where the planet row sits, the plate's dismiss word, whether the nurse dial shares the soldiers' control, and which Grimoire concepts need a flag (#271, Further Notes).
 
 Pace: nothing moved; this ticket changes no code.
+
+### #273 Planets 07: Options table, allowance from planets, the planet row
+
+**Built**
+- **`TUNING.options`**: the option table, rows of `{ planet, level, grant }`, with this ticket's allowance rows (☉ 3, 6 and 8, ☿ 4, ☽ 4, ♄ 5, each +1). `Grant` is `{ type: 'allowance', points }`; the kind and caste grants join it with #276 onward.
+- **`src/engine/options.ts`**: `optionsHeld(state)` (the allowance points granted), `showsPlanets(state)` (any option reached), `planetReadout(state)` (each planet in Tree order: level, hours, `toNext`, `granted`, `next`, `habit`), `pointsByPlanet`, `grantsBetween` and `grantName`. All derived from `planetTime` through `planetLevel`; nothing stored, no save change.
+- **Allowance**: `allowanceTotal` now takes the state and adds the planets' points to the base and the points bought; `play`, `allowance` and `planReadout` read it. The swarm already cleared `strength.points` and kept `planetTime`, so it clears only the bought points. `planReadout`'s allowance names the planets' points: `1 of 5 · ☉ +1 · ☽ +1`.
+- **Return report**: a `level` line per planet whose level the session raised, ☉ first, then the session's planet: `☉ Sun · level 3 · allowance +1`. A breather never shows one.
+- **Grimoire**: **Planet level**, listed with the planet row (`showsPlanets`, no flag); **Allowance** gains a paragraph on the planets' points.
+- **UI**: `PlanetRow` (seven planets, `♂ 3`, the next session's habit planet marked `data-habit` with a ◇ before it); a click puts the planet in the Inspector, whose `planetLines` read `☉ Sun · level 3 · 3 h to 4`, `Habit · …`, `Allowance +1 · from level 3`, `Next · level 6 · allowance +1`.
+- **Plain player**: `HABITS` is seven habits, one a planet; `nextHabit` (in `cycle.ts`) works them in turn.
+
+**Improvised**
+- **Where the row sits**: in the top strip, after the ledger and the Goal, before the views, so it is in every view (hive, Almanac, Grimoire) and the bivouac. On the breather's calm screen it sits under `Return early`, drawn disabled: that screen has no Inspector to open.
+- **The Inspector's selection holds a planet's name**: `selected` (a cell key) also takes a `Planet`, told apart by `isPlanet`. A planet shows its lines alone, with no cell actions.
+- **The next session's habit planet** is the plan's habit (`planDraft`), ☉ for a session with no habit.
+- **Crediting before playing**, as #271's Engine section says: a focus call credits its seconds and then plays them, so a level crossed in a call grants its points from that call's steps. No split at the crossing.
+- **The report's level lines** sit after the stall line, before the breather banked, and are read from planet time now less the session's credited seconds, so the report keeps nothing new. They appear only on a report with a start kept (not an older save's).
+- **The plain player's order**: ☉ first (so its first session is on ☉, as before), then the rest in Tree order: Writing ☉, Study ♄, Teaching ♃, Running ♂, Drawing ♀, Languages ☿, Reading ☽.
+- **"Option" stays out of copy** (#272): the Grimoire and the Inspector say "allowance points" and "grants".
+
+Pace (CI run 47846634441, `npm run test:pace`, seed 0; check and fast green): pace moved, and the pins wait for #280, which owns the re-derivation. Lilith's attempt is unchanged (falls 2:44:11, every Lilith pin passes): nothing is granted before ☉'s level 3 at 5.5h. Gamaliel is unchanged (7:38:45). From Samael on each shell falls earlier, the planets' allowance points (☉ +1 at 5.5h and +1 at 24h, ☿ and ☽ at about 35h, ♄ later) letting the plan stand one more building:
+
+| Shell falls (credited) | Pinned (#269) | Now |
+| --- | --- | --- |
+| Samael | 13:20:00 | 13:10:35 |
+| A'arab Zaraq | 21:50:09 | 21:05:23 |
+| Thagirion | 33:10:38 | 31:42:47 |
+| Golachab | 47:36:26 | 46:02:32 |
+| Gha'agsheblah | 65:36:17 | 62:36:37 |
+
+Every fall is still in its band, and every per-attempt, farming, Queen power and tending target is still met. Three pace tests fail: the fall pins above (`fells each shell at its pinned credited time`), and Gha'agsheblah's recorded flicker, now 4 cells (19,-1 · 18,1 · 19,-2 · 23,0) where #269 pinned 2 (19,0 · 21,0), in `flickers on no shell but Gha'agsheblah` and `misses nothing but the recorded flicker`. Left for #280 to re-record.

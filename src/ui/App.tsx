@@ -18,6 +18,7 @@ import { Orders } from './Orders';
 import { BuildPlan } from './BuildPlan';
 import { Strength } from './Strength';
 import { BivouacPanel } from './Bivouac';
+import { PlanetRow } from './PlanetRow';
 import { listenForSheetDismissal, type BeginDraft } from './BeginFocusDialog';
 
 /** The view on screen: the hive, or the Almanac or the Grimoire once disclosed. */
@@ -30,7 +31,7 @@ export interface AppProps {
   /** The wall clock (ms) the bees on the map move by; `now` when not given. Differs from `now` only under `?speed`. */
   wall?: () => number;
   view: Signal<View>;
-  /** The cell clicked into the Inspector, or null. */
+  /** The cell clicked into the Inspector, a planet clicked in the planet row, or null. */
   selected: Signal<string | null>;
   saves: { exportText: () => string; importText: (text: string) => true | Refusal; clearSave: () => void };
 }
@@ -45,7 +46,8 @@ export const showsAlmanac = (s: GameState): boolean => s.history.length > 0;
  * afforded, the strength panel once the first level can be (spec 05), and
  * the Inspector once a cell is clicked, and the Almanac once disclosed,
  * with the save controls and the Settings in it, and the Grimoire with it
- * (spec 03, Disclosure). Between attempts the bivouac stands in for the
+ * (spec 03, Disclosure), and the planet row once a planet grants an option
+ * (spec 07). Between attempts the bivouac stands in for the
  * hive: the chosen shell's map drawn faint, and the bivouac's panel (spec 06). The save controls also
  * take a save exported from the game as built (ADR 0017). In focus the hive
  * is on screen, and every tending control is drawn disabled: the map, ledger
@@ -101,6 +103,7 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves }:
           </div>
           <p class="goal">{goal(s)}</p>
         </div>
+        <PlanetRow state={s} selected={selected} />
         {almanac && (
           <nav class="views" aria-label="Views">
             <button type="button" disabled={!tending} aria-pressed={screen === 'hive'} onClick={() => (view.value = 'hive')}>

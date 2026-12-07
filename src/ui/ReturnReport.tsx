@@ -37,7 +37,7 @@ export function Reports({ state: s, dispatch, now }: ReportsProps) {
   return (
     <section class="report" aria-label="Return report">
       {lines.map((l) => (
-        <p key={l.kind} class="report-line" data-kind={l.kind}>
+        <p key={`${l.kind} ${l.name}`} class="report-line" data-kind={l.kind}>
           <span class="name">{l.name}</span>
           {l.value !== null && (
             <>

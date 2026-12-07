@@ -4,7 +4,7 @@ import { advanceTo, initialState, DEFAULT_ORDERS, DEFAULT_PLAN, deploySite, dept
 import { lastCell } from '../engine/ground.test-helper';
 import { saved, savedMore } from '../engine/plan-edits.test-helper';
 import { findGaps, stretches, type Point } from './gaps';
-import { backToTending } from './cycle';
+import { backToTending, nextHabit } from './cycle';
 import { couldAfford, FALLS, groundEvents, MILESTONES, runPace } from './run';
 
 const MIN = 60 * 1000;
@@ -12,12 +12,17 @@ const MIN = 60 * 1000;
 describe('the plain player plays the cadence (spec 03, Pace runner)', () => {
   const report = runPace(2.5);
 
-  it('makes its ☉ and ☽ habits and works them in turn, starting with ☉', () => {
-    expect(report.state.habits.map((h) => [h.name, h.planet])).toEqual([
-      ['Writing', 'Sun'],
-      ['Reading', 'Moon'],
-    ]);
-    expect(report.state.history.filter(isSession).map((e) => e.habit)).toEqual(['h1', 'h2', 'h1']);
+  it('makes seven habits, one a planet, ☉ first and the rest in Tree order, and works them in turn', () => {
+    expect(report.state.habits.map((h) => h.planet)).toEqual(['Sun', 'Saturn', 'Jupiter', 'Mars', 'Venus', 'Mercury', 'Moon']);
+    expect(report.state.history.filter(isSession).map((e) => e.habit)).toEqual(['h1', 'h2', 'h3']);
+  });
+
+  it('rotates evenly: after the seventh habit, back to the first', () => {
+    // Seven sessions played: the eighth is on h1 again, and each habit has had one.
+    const seven = Array.from({ length: 7 }, (_, i) => ({ kind: 'session' as const, at: i, habit: `h${i + 1}`, planet: report.state.habits[i]!.planet, credited: 3000 }));
+    const s = { ...report.state, history: seven };
+    expect(nextHabit(s)).toBe('h1');
+    expect(nextHabit({ ...s, history: seven.slice(0, 4) })).toBe('h5');
   });
 
   it('reports the ground held at each whole credited hour, from the Heart’s four cells at 0', () => {

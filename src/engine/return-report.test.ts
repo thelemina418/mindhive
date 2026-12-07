@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { advanceTo, depthOf, initialState, permits, returnReport, type Cell, type GameState } from './engine';
 import { D } from './num';
-import { acted, focusing, hiddenAt } from './cadence.test-helper';
+import { acted, focusing, habited, hiddenAt } from './cadence.test-helper';
 import { crafted, LILITH_HEART } from './ground.test-helper';
 
 const MIN = 60_000;
@@ -50,6 +50,8 @@ describe('the return report (spec 03, The return report)', () => {
       { kind: 'honey', name: 'Honey', value: '+13\u2009358', detail: null },
       { kind: 'bees', name: 'Bees', value: '+61', detail: '461' },
       { kind: 'heart', name: 'Lilith', value: '10 cells to her heart', detail: 'was 13' },
+      { kind: 'level', name: '☉ Sun', value: 'level 1', detail: null },
+      { kind: 'level', name: '☽ Moon', value: 'level 1', detail: null },
       { kind: 'banked', name: 'Breather banked', value: '10 min', detail: null },
     ]);
   });
@@ -165,5 +167,33 @@ describe('a breather’s report (spec 03, The return report)', () => {
     const s = acted(advanceTo(focusing(50), 50 * MIN), { type: 'endFocus', at: 50 * MIN });
     const { from: _, ...old } = s.report as Extract<GameState['report'], { kind: 'session' }>;
     expect(kinds({ ...s, report: old })).toEqual(['header', 'banked']);
+  });
+});
+
+describe('planet levels in the report (spec 07, Engine)', () => {
+  it('shows a line for each planet whose level rose, ☉ before the habit’s planet', () => {
+    // 50 minutes on Writing (☽): both ☉ and ☽ reach level 1 at half an hour.
+    const s = acted(advanceTo(focusing(50), 50 * MIN), { type: 'endFocus', at: 50 * MIN });
+    expect(returnReport(s).filter((l) => l.kind === 'level')).toEqual([
+      { kind: 'level', name: '☉ Sun', value: 'level 1', detail: null },
+      { kind: 'level', name: '☽ Moon', value: 'level 1', detail: null },
+    ]);
+  });
+
+  it('names the option a level grants', () => {
+    // ☉ ten minutes short of level 3 (5.5 hours) before a 25-minute session: spread, as hours of play are slow to reach.
+    const start = { ...habited(), planetTime: { Sun: 5.5 * 3600 - 10 * 60, Moon: 3 * 3600 } };
+    const s = acted(advanceTo(acted(start, { type: 'beginFocus', habit: 'h1', minutes: 25, at: 0 }), 25 * MIN), { type: 'endFocus', at: 25 * MIN });
+    expect(returnReport(s).filter((l) => l.kind === 'level')).toEqual([{ kind: 'level', name: '☉ Sun', value: 'level 3', detail: 'allowance +1' }]);
+  });
+
+  it('never shows one for a breather', () => {
+    const s = acted(advanceTo(focusing(50), 50 * MIN), { type: 'endFocus', at: 50 * MIN }, { type: 'dismiss', at: 50 * MIN }, { type: 'takeBreather', at: 50 * MIN });
+    expect(kinds(advanceTo(s, 300 * MIN))).not.toContain('level');
+  });
+
+  it('a session that raises no level shows none', () => {
+    const s = acted(advanceTo(focusing(25), 20 * MIN), { type: 'endFocus', at: 20 * MIN });
+    expect(kinds(s)).not.toContain('level');
   });
 });

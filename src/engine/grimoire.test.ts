@@ -75,6 +75,13 @@ describe('the Grimoire’s entries (spec 03, Grimoire)', () => {
     return { shows, listedAt, hidden };
   }
 
+  it('lists Planet level once a planet first grants an option, not at ☉’s first level', () => {
+    // 50 minutes reach ☉'s level 1; its level 3, at 5.5 hours, grants the first option. Planet time spread: hours of play are slow to reach.
+    const once = acted(advanceTo(focusing(50), 50 * MIN), { type: 'endFocus', at: 50 * MIN });
+    expect(listed(once)).not.toContain('Planet level');
+    expect(listed({ ...once, planetTime: { Sun: 5.5 * 3600 } })).toContain('Planet level');
+  });
+
   it('lists Honey from the minute honey is first above zero', () => {
     const { shows, listedAt } = firstShown('Honey', 0, 5);
     expect(shows).toBe(1);
@@ -144,6 +151,6 @@ describe('the Grimoire’s entries (spec 03, Grimoire)', () => {
       s = acted(advanceTo(acted(s, { type: 'beginFocus', habit: 'h1', minutes: 180, at: session * 180 * MIN }), at), { type: 'dismiss', at });
     }
     const ended = acted(s, { type: 'takeBreather', at: 540 * MIN });
-    expect(listed(ended)).toEqual(['Opening', 'Heart', 'Bee', 'Caste', 'Order', 'Push', 'Front', 'Stall', 'Deposit', 'Honey', 'Building', 'Comb', 'Fort', 'Build plan', 'Deployment', 'Allowance', 'Strength', 'Brood', 'Stingers', 'Wax', 'Shell', 'Lilith', 'Focus session', 'Breather', 'Habit']);
+    expect(listed(ended)).toEqual(['Opening', 'Heart', 'Bee', 'Caste', 'Order', 'Push', 'Front', 'Stall', 'Deposit', 'Honey', 'Building', 'Comb', 'Fort', 'Build plan', 'Deployment', 'Allowance', 'Strength', 'Brood', 'Stingers', 'Wax', 'Shell', 'Lilith', 'Focus session', 'Breather', 'Habit', 'Planet level']);
   });
 });

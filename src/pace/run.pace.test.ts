@@ -11,8 +11,8 @@ describe('the plain player on the ladder', () => {
   console.log(formatReport(report, 0).join('\n'));
   const lilith = report.attempts[0]!;
 
-  it('plays 50-minute sessions on its ☉ and ☽ habits in turn, each followed by its breather, and never changes the game in tending', () => {
-    expect(report.state.habits.map((h) => h.planet)).toEqual(['Sun', 'Moon']);
+  it('plays 50-minute sessions on its seven habits in turn, each followed by its breather, and never changes the game in tending', () => {
+    expect(report.state.habits.map((h) => h.planet)).toEqual(['Sun', 'Saturn', 'Jupiter', 'Mars', 'Venus', 'Mercury', 'Moon']);
     expect(report.sessions).toBeGreaterThan(4);
     expect(report.tendingChanged).toBe(false);
   });
