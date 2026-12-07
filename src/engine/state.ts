@@ -134,6 +134,7 @@ export const VOWS: readonly VowId[] = ['adamant', 'unwalled', 'ascesis'];
 export interface Defeat {
   readonly shell: ShellId;
   readonly vows: readonly VowId[];
+  /** Credited seconds as handed to the `play` call the heart fell in: focus credits a call's seconds before playing them, so up to that call's length after the fall's step. */
   readonly credited: number;
 }
 
