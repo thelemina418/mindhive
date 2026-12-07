@@ -4938,3 +4938,44 @@ Pace (CI run 47858874865, `npm run test:pace`, seed 0; check and fast green in r
 - **Deployment misses moved.** Thagirion now has no deployment in its attempt (in #276 its first was at 4:00:01), and Golachab's first is 6:40:00 into it (it was in the first session). Gha'agsheblah's first is at 0:23:44. The plan never skips a kind, so it waits on whatever kind its mark sits on: the nectary's site (a free held non-deposit cell beside a held deposit), the spur's, or the honey. Not diagnosed here.
 - **Flicker**: none on any shell. #276's Golachab cell (13,5) is gone.
 - Queen powers, farming and tending targets are still met. Every failure is for #280: Lilith's pins, cells changing hands, Lilith's affordability, the fall pins, the bands, the per-attempt targets, the flicker and the misses. For #280: the nectary's price, and why Thagirion and Golachab wait so long to deploy with `comb · nectary · spur · fort · comb`.
+
+### #278 Planets 07: The ♃ caste
+
+**Built**
+- **`TUNING.nurse`**: `{ hatch: 0.00005 }`, and the option table's row ♃ level 3 granting `{ type: 'caste', caste: 'nurse' }`, between ♀ 2 and ☉ 6 as in spec 07's table. `Grant` gains the caste (`GrantedCaste`), and `grantName` names it (`nurse`); `holdsNurses(state)` (`options.ts`) says whether ♃ grants it now. The carried plate (`♃ Jupiter · level 3 · nurse`) and the planet Inspector (`Nurse · from level 3`) read it through the grants, unchanged in shape.
+- **The order**: `setNurses { nurses }` (`orders.ts`, `permits.ts`), refused while the nurse isn't held, off its 5% steps, or with the soldiers' share over 100 together; `setCastes` is refused past 100 with the nurses' too. `Orders` gains `nurses` (0 in `DEFAULT_ORDERS`).
+- **The hatching**: `HiveLife` gains `nurseBrood`. `hatchCastes` (`hive.ts`) generalises `hatchSoldiers`: the soldiers take theirs as before, the nurses theirs from what is left, the workers the rest, so no caste's brood ever falls. `castes` returns workers, soldiers and nurses. `hatchRate` takes the nurses: `nurse.hatch` each, added before brood strength, Quickening, Ascesis and ♃'s blessing multiply. `play` re-reads the hatch rate when the nurse count changes. `hatchingNow` and `nursesHatching` are the readouts' helpers; the Brood readout reads `hatchingNow`.
+- **Posts**: `Post` gains `nurses`, all at the Heart; `flock.ts` counts them among the Heart's dots.
+- **UI**: the orders panel's nurse row (`Nurses · 10% · hatching +0.4/min`, its own −/+ pair, `Fewer nurses`/`More nurses`), shown only once held; the ledger's `Bees` line adds `· n nurses` once held; the Heart's workers line adds `n nurses`; the Grimoire's **Nurse** entry after Nectary.
+- **Save**: v11 as #276 and #277 left it. `MIGRATIONS[10]` now also runs `withNurses`: a nurse share of 0 and a nurse brood of 0, the soldiers' share and the build plan as they were. The shape check requires both, the share in its steps with the soldiers' at most 100, and the two castes' broods at most the brood (with 1e-6 of float slack).
+- **Plain player**: `withGrantedKinds` (`cycle.ts`) sets the nurse share to `NURSE_SHARE` (10) through `apply` in the first tending where the nurse is held and the share is 0.
+- **Measure**: `npm run measure -- --record --nurse` opens the development build at `?standing=nurse`: a new game with ♃ credited 3 hours, a nurse share of 20% and a fifth of the first brood's whole bees (80) hatched as nurses, taken from the workers. Passed on Lilith (137 dots, 11 cells struck) and on Gha'agsheblah (137 dots, 6 cells struck), seed 5, 10 minutes at ×30.
+
+**Improvised**
+- **No new save version.** #278 asks for v10 → v11 with the nurse; #276 and #277 already made v11 and none of it has shipped (spec 07 reaches master in one PR), so the existing v10 → v11 migration was extended, as #277 did for the nectary.
+- **The nurse dial is its own order**, `setNurses`, with its own −/+ pair beside the soldiers' row, not a change to `setCastes`. Each dial is refused where the two would pass 100, so lowering one may be needed before raising the other.
+- **Soldiers fill first.** When both castes are short of their shares, the hatching goes to the soldiers first (exactly as before, so a nurse share of 0 plays bit for bit as #277), then the nurses, then the workers. A raised nurse share is reached by taking the workers' part of the hatching.
+- **`nurse.hatch` 0.00005 bees/s** (0.18 an hour each). Neither #271 nor the spec gives it. At 10% of a brood of a few thousand it adds about a third to a mid-ladder hive's hatching; #280 may move it.
+- **The Grimoire's Nurse entry is derived, with no flag**, as the Spur's and Nectary's: a grant comes from planet time, which never falls.
+- **The Planet level entry went over 80 words** with the nurse (84). It now says "earned by credited focus" (was "by real hours of credited focus") and "Click a planet for its hours and grants." (was "its level, hours to the next and grants"). The grants list names the caste with the kinds (`optionLevels`, was `kindLevels`).
+- **The ledger names the nurses once the caste is held**, even at 0, so the castes readout always shows every caste the hive may hatch.
+- **A new attempt hatches no nurses at first.** `attempt` casts the first brood with the soldiers' default share and no nurses; the orders' nurse share (kept through a swarm) takes effect from the hatching.
+- **`?standing=nurse` hatches nurses by hand**, as `?standing=spur` stands a spur, so measure draws them from the first frame.
+
+Pace (CI run 47862963324, `npm run test:pace`, seed 0; check and fast green in run 47862708121): pace moved, and the pins wait for #280, which owns the re-derivation. The same eight tests fail as in #275's to #277's runs.
+
+| Shell falls (credited) | Pinned (#269) | #277 | Now |
+| --- | --- | --- | --- |
+| Lilith | 2:44:11 | 3:37:46 ✗ | 3:37:46 ✗ (2:30 to 3:30) |
+| Gamaliel | 7:38:45 | 8:02:56 | 8:02:56 |
+| Samael | 13:20:00 | 12:13:32 | 12:13:32 |
+| A'arab Zaraq | 21:50:09 | 19:17:14 | 19:17:14 |
+| Thagirion | 33:10:38 | 26:51:18 | 25:01:52 ✗ (25:30 to 34:30) |
+| Golachab | 47:36:26 | 36:40:00 ✗ | 34:10:00 ✗ (36:58 to 50:02) |
+| Gha'agsheblah | 65:36:17 | 46:42:02 ✗ | 40:50:00 ✗ (52:16 to 70:44) |
+
+- **Lilith to A'arab Zaraq are unchanged.** ♃ reaches level 3 at about 21h, after A'arab Zaraq falls, so the plain player first sets its 10% in Thagirion's attempt. Lilith's other pins are as in #276 and #277.
+- **From Thagirion on, each shell falls earlier**: Thagirion by 1:49 (now under its band, a new miss), Golachab by 2:30 and Gha'agsheblah by 5:52. The nurses raise the hatching, and the larger brood outweighs the workers given up.
+- **Deployment misses**: Thagirion still has no deployment; Golachab's first is now 8:20:00 into it (was 6:40:00); Gha'agsheblah's is still 0:23:44.
+- **Flicker**: none on any shell, as in #277.
+- Queen powers, farming and tending targets are still met. Every failure is for #280: Lilith's pins, cells changing hands, Lilith's affordability, the fall pins, the bands (now Thagirion's too), the per-attempt targets, the flicker and the misses. For #280: `nurse.hatch` and the plain player's 10%, which pull the late ladder further under its bands.
