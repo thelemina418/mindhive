@@ -65,7 +65,7 @@ const planFits = (plan: unknown): boolean =>
   (plan.length === null || plan.length === 'untimed' || typeof plan.length === 'number');
 
 /** Whether `deeds` is null, or the deeds of a save of the game as built. */
-const deedsFit = (deeds: unknown): boolean =>
+export const deedsFit = (deeds: unknown): boolean =>
   deeds === null ||
   (isPlain(deeds) &&
     isCount(deeds.swarms) &&
@@ -212,6 +212,7 @@ export function isGameState(state: unknown): state is GameState {
     queenFits(s.queen) &&
     isVows(s.vows) &&
     (['owed', 'seen', 'never'] as unknown[]).includes(s.carried) &&
+    (['owed', 'seen', 'never'] as unknown[]).includes(s.carriedDeeds) &&
     (s.session.from === null || startFits(s.session.from))
   );
 }

@@ -183,6 +183,10 @@ export const TUNING = {
     { id: 'iterum', rate: 'harvest', factor: 1.05 },
     { id: 'transitus', rate: 'hatching', factor: 1.05 },
     { id: 'corona', rate: 'breathers', factor: 1.05 },
+    { id: 'examen', rate: 'breathers', factor: 1.05 },
+    { id: 'opus', rate: 'deposits', factor: 1.05 },
+    // The shell's recovery is divided by its rate's factor (`shellRecovery`'s `expansion`).
+    { id: 'apertum', rate: 'expansion', factor: 1.05 },
   ] as readonly AchievementRow[],
   /**
    * Strength (spec 05, Settled): each kind's level multiplies its effect by
