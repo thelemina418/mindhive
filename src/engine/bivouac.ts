@@ -7,6 +7,7 @@
 import { bounty, defeatsOf, opens } from './ladder';
 import { SHELLS, type ShellId } from './shells';
 import { rallyOn } from './swarm';
+import { heldNow } from './habits';
 import { attempt, type GameState } from './state';
 
 /** Whether `state` is in the bivouac. */
@@ -25,14 +26,25 @@ export function chooseShell(state: GameState, shell: ShellId): GameState {
 /**
  * `state` out of the bivouac, in tending, on the chosen shell: its layout
  * from the seed the swarm derived, a new attempt (`attempt`), the vows taken
- * bound, the orders kept (a rally marker off the new ground cleared) and the
- * build plan at its first kind.
+ * bound, the orders kept (a rally marker off the new ground cleared), the
+ * build plan at its first kind, and the planets held since the bivouac reset
+ * to those holding a habit now.
  */
 export function leaveBivouac(state: GameState): GameState {
   const b = state.bivouac;
   if (b === null) return state;
   const begun = attempt(state.map.seed, b.shell);
-  return { ...state, ...begun, ladder: { ...state.ladder, shell: b.shell }, vows: b.vows, bivouac: null, orders: rallyOn(state.orders, begun.map.cells), buildPlan: { kinds: state.buildPlan.kinds, next: 0 } };
+  return {
+    ...state,
+    ...begun,
+    ladder: { ...state.ladder, shell: b.shell },
+    vows: b.vows,
+    bivouac: null,
+    orders: rallyOn(state.orders, begun.map.cells),
+    buildPlan: { kinds: state.buildPlan.kinds, next: 0 },
+    // "Since the bivouac" starts now: the planets holding a habit as it is left have held one since.
+    heldSinceBivouac: heldNow(state),
+  };
 }
 
 /** One shell open to choose, as the bivouac's panel reads it: its id and name, its defeats so far, what it would pay under the vows taken, and whether it is chosen. */

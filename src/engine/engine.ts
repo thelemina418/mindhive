@@ -2,7 +2,7 @@
  * The engine's one door: `apply` for actions, `advance` and `advanceTo` for
  * time. The engine is pure: it never reads a clock, and is handed every time.
  */
-import { archiveHabit, createHabit, renameHabit, restoreHabit, setIntention } from './habits';
+import { archiveHabit, createHabit, reattuneHabit, renameHabit, restoreHabit, setIntention } from './habits';
 import { answerHonesty, away, closeStretch, credit, elapsedSeconds, endFocus, endsAfter, holdsAway, holdsInStretch, join, levelledPlanet, pauseFocus } from './focus';
 import { beginFocus, setPlan } from './plan';
 import { breathe, endBreather, skipBreather, takeBreather } from './breather';
@@ -36,7 +36,7 @@ export { fallen, fallsIn, fortRecovery, front, frontWord, hiveFront, hiveRecover
 export { permits, waitsFor, type Intent, type Permit, type Wait } from './permits';
 export { almanac, almanacNow, dayView, type Almanac, type AlmanacDay, type AlmanacHabit, type AlmanacRow, type AlmanacStats, type DayBlock, type DayView, type LocalDay } from './almanac';
 export { levelProgress, levelThreshold, planetLevel, type LevelProgress } from './levels';
-export { attunablePlanets, isIntention, mayRestore, nameTaken, nextHabitId } from './habits';
+export { attunablePlanets, isIntention, mayReattune, mayRestore, nameTaken, nextHabitId } from './habits';
 export { bankedFor, elapsedSeconds, pastPlanSeconds, plannedBegin, plannedBreather, plannedEndReached, remainingSeconds, secondsToAnnouncedEnd, sessionBreather } from './focus';
 export { isFocusLength, isNewHabit, planDraft, settlePlan, type NewHabit, type PlanChange, type PlanDraft, type PlanRefusal, type SettledPlan } from './plan';
 export { breatherLength } from './breather';
@@ -87,6 +87,8 @@ export function apply(state: GameState, action: Action): GameState {
       return archiveHabit(state, action.habit);
     case 'restoreHabit':
       return restoreHabit(state, action.habit);
+    case 'reattuneHabit':
+      return reattuneHabit(state, action.habit, action.planet);
     case 'hide':
       return { ...state, visible: false };
     // Showing the tab closes an untimed session's hidden stretch, judged by its length.

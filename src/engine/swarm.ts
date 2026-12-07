@@ -48,6 +48,8 @@ export function swarm(state: GameState): GameState {
     ladder: { ...state.ladder, shell },
     vows: [],
     bivouac: { shell, vows: [] },
+    // Any planet holding no habit may take one in the bivouac: the record of planets held starts again.
+    heldSinceBivouac: [],
     orders: rallyOn(state.orders, cleared.map.cells),
     buildPlan: { kinds: state.buildPlan.kinds, next: 0 },
     grimoire: flagged.includes('Swarm') ? state.grimoire : { ...state.grimoire, flagged: [...flagged, 'Swarm'] },
