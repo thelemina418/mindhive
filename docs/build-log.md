@@ -5311,4 +5311,4 @@ Pace: nothing moved; this ticket changes no code.
 
 **Pace runner**: not pace-moving. The plain player's start has no `deeds` (`deeds: null`), so the three new rows never act in its run; the imported start reads deeds in #290.
 
-**CI**: see the ticket's report.
+**CI**: check and fast green (run 47923201123); pace not run (not pace-moving).
