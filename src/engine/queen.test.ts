@@ -1,0 +1,162 @@
+import { describe, expect, it } from 'vitest';
+import { advance, advanceTo, allowance, apply, bees, grimoireEntries, HEART, initialState, neighbours, permits, queenReadout, shellOf, showsBuildPlan, type GameState, type QueenPower } from './engine';
+import { acted } from './cadence.test-helper';
+import { lastCell } from './ground.test-helper';
+import { D } from './num';
+
+const MIN = 60_000;
+const AT = 15 * MIN;
+
+/** Lilith fallen in the first second of a 15-minute untimed session, its report dismissed, and the hive swarmed: the bivouac, with her bounty of 10 jelly and a little tribute. */
+const bivouac = (): GameState => {
+  const s = acted(advanceTo(lastCell(), 0), { type: 'beginFocus', habit: null, minutes: null, at: 0 });
+  return acted(advanceTo(s, AT), { type: 'endFocus', at: AT }, { type: 'dismiss', at: AT }, { type: 'swarm', at: AT });
+};
+
+/** `bivouac()` with `jelly` royal jelly: a store many defeats would bring, which no cheap play reaches. */
+const withJelly = (jelly: number): GameState => ({ ...bivouac(), jelly: D(jelly) });
+
+describe('buying a Queen power (spec 06, The bivouac)', () => {
+  it('spends the price in jelly and raises the power one level', () => {
+    const b = bivouac();
+    const bought = acted(b, { type: 'buyPower', power: 'fecund', at: AT });
+    expect(bought.queen.fecund).toBe(1);
+    expect(b.jelly.toNumber() - bought.jelly.toNumber()).toBeCloseTo(5, 9);
+  });
+
+  it('costs price × growth^level: Fecund 5, then 10, then 20', () => {
+    const b = withJelly(35);
+    const thrice = acted(b, { type: 'buyPower', power: 'fecund', at: AT }, { type: 'buyPower', power: 'fecund', at: AT }, { type: 'buyPower', power: 'fecund', at: AT });
+    expect(thrice.queen.fecund).toBe(3);
+    expect(thrice.jelly.toNumber()).toBe(0);
+  });
+
+  it('is refused when the jelly falls short of the price', () => {
+    // 10 and a little tribute: Fecund's first level (5), not its second (10).
+    const once = acted(bivouac(), { type: 'buyPower', power: 'fecund', at: AT });
+    expect(permits(once, { type: 'buyPower', power: 'fecund' })).toEqual({ refused: true });
+    expect(apply(once, { type: 'buyPower', power: 'fecund', at: AT })).toBe(once);
+  });
+
+  it('holds Temenos at one level only', () => {
+    const once = acted(withJelly(1000), { type: 'buyPower', power: 'temenos', at: AT });
+    expect(once.queen.temenos).toBe(1);
+    expect(permits(once, { type: 'buyPower', power: 'temenos' })).toEqual({ refused: true });
+  });
+
+  it('is refused outside the bivouac, however much jelly', () => {
+    const rich = { ...initialState(), jelly: D(1000) };
+    expect(permits(rich, { type: 'buyPower', power: 'fecund' })).toEqual({ refused: true });
+    const left = acted(withJelly(1000), { type: 'leaveBivouac', at: AT });
+    expect(permits(left, { type: 'buyPower', power: 'fecund' })).toEqual({ refused: true });
+  });
+
+  it('starts every game with no powers', () => {
+    expect(initialState().queen).toEqual({ fecund: 0, viaticum: 0, quickening: 0, temenos: 0 });
+  });
+});
+
+/** `withJelly(1000)` with each power in `powers` bought once, then left: the first frame of the attempt on Gamaliel. */
+const leftWith = (...powers: QueenPower[]): GameState =>
+  acted(withJelly(1000), ...powers.map((power) => ({ type: 'buyPower' as const, power, at: AT })), { type: 'leaveBivouac', at: AT });
+
+describe('leaving with Queen powers (spec 06, Leaving)', () => {
+  it('starts the brood ×1.5 a level of Fecund: 600 bees on the first frame, not 400', () => {
+    expect(bees(leftWith()).total).toBe(400);
+    expect(bees(leftWith('fecund')).total).toBe(600);
+    expect(bees(leftWith('fecund', 'fecund')).total).toBe(900);
+  });
+
+  it('starts with 500 honey a level of Viaticum', () => {
+    expect(leftWith().honey.toNumber()).toBe(0);
+    expect(leftWith('viaticum', 'viaticum').honey.toNumber()).toBe(1000);
+  });
+
+  it('hatches ×1.25 a level of Quickening, from the first minute played', () => {
+    const hatched = (s: GameState) => {
+      const focus = acted(s, { type: 'beginFocus', habit: null, minutes: null, at: AT });
+      return advance(focus, 60, 'focus').hive.brood - s.hive.brood;
+    };
+    expect(hatched(leftWith('quickening')) / hatched(leftWith())).toBeCloseTo(1.25, 9);
+  });
+
+  it('begins with the build plan’s first kind standing on the Heart’s ring with Temenos, its points used and the plan moved on', () => {
+    const plain = leftWith();
+    expect(plain.buildings).toEqual({});
+    const founded = leftWith('temenos');
+    const standing = Object.entries(founded.buildings);
+    expect(standing).toHaveLength(1);
+    const [cell, kind] = standing[0]!;
+    expect(kind).toBe('comb');
+    expect(neighbours(shellOf(founded), HEART)).toContain(cell);
+    expect(founded.honey.toNumber()).toBe(0);
+    expect(allowance(founded).used).toBe(1);
+    expect(founded.buildPlan.next).toBe(1);
+    // The plan is shown from the first frame: the points it uses are the allowance's.
+    expect(showsBuildPlan(plain)).toBe(false);
+    expect(showsBuildPlan(founded)).toBe(true);
+  });
+
+  it('founds nothing on an empty build plan', () => {
+    const emptied = acted(withJelly(1000), { type: 'removeFromPlan', index: 0, at: AT }, { type: 'removeFromPlan', index: 0, at: AT }, { type: 'removeFromPlan', index: 0, at: AT });
+    const left = acted(emptied, { type: 'buyPower', power: 'temenos', at: AT }, { type: 'leaveBivouac', at: AT });
+    expect(left.buildings).toEqual({});
+  });
+
+  it('keeps the powers through the swarm and into the attempt after', () => {
+    const left = leftWith('fecund', 'temenos');
+    const again = acted(left, { type: 'swarm', at: AT });
+    expect(again.queen).toEqual(left.queen);
+    const next = acted(again, { type: 'leaveBivouac', at: AT });
+    expect(bees(next).total).toBe(600);
+    expect(Object.keys(next.buildings)).toHaveLength(1);
+  });
+});
+
+describe('the Queen powers’ readout (spec 06, Pure readouts)', () => {
+  it('reads each power’s level, effect, before and after, price, and whether the jelly covers it', () => {
+    // About 10 jelly: Fecund (5) and Viaticum (8) affordable, Quickening (12) and Temenos (20) not.
+    const rows = queenReadout(bivouac());
+    expect(rows.map(({ power, name, level, effect, price, affordable }) => ({ power, name, level, effect, price, affordable }))).toEqual([
+      { power: 'fecund', name: 'Fecund', level: 0, effect: 'starting brood ×1.5', price: 5, affordable: true },
+      { power: 'viaticum', name: 'Viaticum', level: 0, effect: '+500 honey to start', price: 8, affordable: true },
+      { power: 'quickening', name: 'Quickening', level: 0, effect: 'hatching ×1.25', price: 12, affordable: false },
+      { power: 'temenos', name: 'Temenos', level: 0, effect: 'comb on the Heart’s ring', price: 20, affordable: false },
+    ]);
+    expect(rows.map((r) => [r.before, r.after])).toEqual([
+      [400, 600],
+      [0, 500],
+      // Gamaliel's first frame: the Heart and its three cells on the map, hatching (0.01 + 4 × 0.0005)/s.
+      [expect.closeTo(0.72, 9), expect.closeTo(0.9, 9)],
+      [0, 1],
+    ]);
+  });
+
+  it('reads Temenos as held, with no price, once its one level is bought', () => {
+    const t = queenReadout(acted(withJelly(100), { type: 'buyPower', power: 'temenos', at: AT })).find((r) => r.power === 'temenos')!;
+    expect(t).toMatchObject({ level: 1, before: 1, after: 1, price: null, affordable: false });
+  });
+
+  it('reads as `after` what the attempt then starts with', () => {
+    const b = withJelly(1000);
+    const after = (power: QueenPower) => queenReadout(acted(b, { type: 'buyPower', power, at: AT })).find((r) => r.power === power)!.after;
+    const left = (power: QueenPower) => acted(b, { type: 'buyPower', power, at: AT }, { type: 'buyPower', power: power === 'temenos' ? 'fecund' : power, at: AT }, { type: 'leaveBivouac', at: AT });
+    // Two levels each (Temenos one): the readout after the first names the second's start.
+    expect(bees(left('fecund')).total).toBe(after('fecund'));
+    expect(left('viaticum').honey.toNumber()).toBe(after('viaticum'));
+    const quick = acted(left('quickening'), { type: 'beginFocus', habit: null, minutes: null, at: AT });
+    expect(advance(quick, 60, 'focus').hive.brood - quick.hive.brood).toBeCloseTo(after('quickening'), 9);
+    expect(Object.keys(left('temenos').buildings)).toHaveLength(after('temenos'));
+  });
+});
+
+describe('the Grimoire’s Queen power (spec 06, Grimoire)', () => {
+  it('appears at the first bivouac, and stays', () => {
+    const names = (s: GameState) => grimoireEntries(s).map((e) => e.concept);
+    const s = acted(advanceTo(lastCell(), 0), { type: 'beginFocus', habit: null, minutes: null, at: 0 });
+    const fell = acted(advanceTo(s, AT), { type: 'endFocus', at: AT }, { type: 'dismiss', at: AT });
+    expect(names(fell)).not.toContain('Queen power');
+    expect(names(bivouac())).toContain('Queen power');
+    expect(names(acted(bivouac(), { type: 'leaveBivouac', at: AT }))).toContain('Queen power');
+  });
+});

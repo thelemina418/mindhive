@@ -220,11 +220,11 @@ export function answerHonesty(state: GameState, working: boolean): GameState {
 /** Settles a session's final result: banks its breather (replacing any held), appends it to the history and shows it as the report. */
 function settle(state: GameState, result: SessionReport): GameState {
   const breather = bankedFor(result.credited);
-  const { at, start, habit, credited } = result;
+  const { at, start, habit, planet, credited } = result;
   return {
     ...state,
     report: { ...result, breather },
     banked: breather ?? state.banked,
-    history: [...state.history, { kind: 'session', at, ...(start === undefined ? {} : { start }), habit, credited }],
+    history: [...state.history, { kind: 'session', at, ...(start === undefined ? {} : { start }), habit, planet, credited }],
   };
 }

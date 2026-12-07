@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { advance, bees, depthOf, frontWord, HEART, initialState, LILITH_HEART, neighbours, posts, strikes, type Cell, type GameState } from './engine';
+import { advance, bees, depthOf, frontWord, HEART, initialState, neighbours, posts, strikes, type Cell, type GameState } from './engine';
 import { D } from './num';
-import { crafted, held } from './ground.test-helper';
+import { crafted, held, LILITH, LILITH_HEART } from './ground.test-helper';
 
 const HOUR = 3600;
 
@@ -38,8 +38,8 @@ describe('push back (spec 02, The simulation, step 5)', () => {
   it('never loses the Heart or the cells beside it, and the brood grows over 8 hours with no ground gained', () => {
     // Every shell cell held far past any strike: nothing falls in 8 hours.
     const cells: Record<string, Partial<Cell>> = {};
-    for (const key of Object.keys(initialState(5).map.cells)) if (key !== HEART && !neighbours(HEART).includes(key)) cells[key] = { hold: D(1e12) };
-    for (const key of neighbours(HEART)) cells[key] = { hold: D(0.01) };
+    for (const key of Object.keys(initialState(5).map.cells)) if (key !== HEART && !neighbours(LILITH, HEART).includes(key)) cells[key] = { hold: D(1e12) };
+    for (const key of neighbours(LILITH, HEART)) cells[key] = { hold: D(0.01) };
     const start = crafted(cells, 0);
     const s = advance(start, 8 * HOUR, 'focus');
     expect(held(s)).toEqual(held(start));

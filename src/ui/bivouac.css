@@ -1,0 +1,78 @@
+/* The bivouac (spec 06, UI): the chosen shell's map drawn faint, its panel of groups beneath, and the Swarm control's one-line ask in the session bar. */
+
+/* Opacity carries distance (DESIGN.md): the ground the hive has not reached yet, line work only, no bees and no front. */
+.map.faint .cell {
+  opacity: 0.45;
+}
+
+/* The selected cell stays legible, as the Inspector reads it. */
+.map.faint .cell[aria-pressed='true'] {
+  opacity: 0.8;
+}
+
+/* The panel: each group under its small-caps name, its rows in the ledger's form with one button each, as the strength panel. */
+.bivouac {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0.75rem 0 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.bivouac-group h2 {
+  margin: 0 0 0.25rem;
+  font-size: 0.8rem;
+  font-weight: inherit;
+  font-variant-caps: small-caps;
+  letter-spacing: 0.05em;
+  text-align: center;
+  opacity: 0.72;
+}
+
+.bivouac-group ul {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bivouac-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.bivouac-row .name {
+  font-size: 0.8rem;
+  font-variant-caps: small-caps;
+  letter-spacing: 0.05em;
+  opacity: 0.72;
+}
+
+/* The shell chosen: its button engraved inset, the outline grammar's pressed state. */
+.bivouac-row button[aria-pressed='true'] {
+  outline: 1px solid var(--gold);
+  outline-offset: -4px;
+}
+
+/* Swarm's ask from a standing shell: one line dropped beneath the bar at its right, as the Begin focus sheet drops, its words then Swarm and Stay, so the bar keeps its one row. */
+.swarm-ask {
+  position: absolute;
+  top: 100%;
+  right: 1rem;
+  z-index: 3;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  max-width: calc(100% - 2rem);
+  box-sizing: border-box;
+  padding: 0.5rem 0.75rem;
+  background: var(--ground);
+  border: 1px solid var(--gold);
+}

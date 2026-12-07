@@ -9,6 +9,7 @@ import { saved } from '../engine/plan-edits.test-helper';
 
 const MIN = 60_000;
 import { BUILT_V30, fakeStorage, KEY, played } from './store.test-helper';
+import { LILITH } from '../engine/ground.test-helper';
 
 /** `played` as version 1 saved it: no map, and no hive life. */
 const v1 = (savedAt: number, revision: number) => {
@@ -19,7 +20,7 @@ const v1 = (savedAt: number, revision: number) => {
 describe('version 2 of the save: the map', () => {
   it('migrates a version 1 save to a laid-out Lilith, seeded from its envelope', () => {
     const loaded = createSaveStore(fakeStorage({ [KEY]: v1(1_765_000_000_000, 4) })).load();
-    expect(loaded).toEqual({ ...played, map: layOut(envelopeSeed(1_765_000_000_000, 4)) });
+    expect(loaded).toEqual({ ...played, map: layOut(envelopeSeed(1_765_000_000_000, 4), LILITH) });
   });
 
   it('lays out the same Lilith for the same envelope, and another for another', () => {
@@ -30,13 +31,13 @@ describe('version 2 of the save: the map', () => {
 
   it('lays out a fresh Lilith for a built save, seeded from its envelope', () => {
     const built = JSON.parse(BUILT_V30);
-    expect(importBuilt(built).map).toEqual(layOut(envelopeSeed(built.savedAt, built.revision)));
+    expect(importBuilt(built).map).toEqual(layOut(envelopeSeed(built.savedAt, built.revision), LILITH));
   });
 
   it('round-trips a map exactly, holds included', () => {
     const state = { ...played, map: initialState(99).map };
     const text = createSaveStore(fakeStorage()).exportText(state);
-    expect(JSON.parse(text).version).toBe(8);
+    expect(JSON.parse(text).version).toBe(9);
     expect(createSaveStore(fakeStorage()).importText(text)).toEqual({ ok: true, state });
   });
 

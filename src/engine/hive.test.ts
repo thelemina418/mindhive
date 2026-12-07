@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { advance, bees, cellHoneyRate, HEART, honeyRate, initialState, neighbours, posts, strikes, type GameState } from './engine';
 import { D } from './num';
 import { budget } from '../test-budget';
-import { broodOf, held } from './ground.test-helper';
+import { broodOf, held, LILITH } from './ground.test-helper';
 
 const HOUR = 3600;
 
@@ -16,7 +16,7 @@ describe('the hive plays itself (spec 02, The simulation)', () => {
     }
     expect(bees(s).total).toBeGreaterThan(start);
     expect(honeyRate(s).toNumber()).toBeGreaterThan(0);
-    for (const key of [HEART, ...neighbours(HEART)]) expect(s.map.cells[key]!.side).toBe('hive');
+    for (const key of [HEART, ...neighbours(LILITH, HEART)]) expect(s.map.cells[key]!.side).toBe('hive');
   });
 });
 

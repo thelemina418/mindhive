@@ -1,12 +1,15 @@
 /**
- * The map (spec 02, The map): Lilith's ground, 15 columns by 9 rows of
- * pointy-top cells in an offset grid whose odd rows sit half a cell right.
- * Cells are stored by axial coordinates, keyed `"q,r"`, with the Heart at the
- * origin (column 0, row 4) and Lilith's heart at column 14, row 4.
+ * The map (spec 02, The map; spec 06, Shells): a shell's ground, its columns
+ * by its rows of pointy-top cells in an offset grid whose rows sit half a
+ * cell right at every other row from the middle one. Cells are stored by
+ * axial coordinates, keyed `"q,r"`, with the Heart at the origin (column 0 of
+ * the middle row) on every shell, and the shell's heart at the last column of
+ * the middle row. Lilith is 15 columns by 9 rows, her heart at `14,0`.
  */
 import { D, mul, pow, type Num } from './num';
 import { rolls, toSeed } from './rng';
 import { TUNING } from './tuning';
+import type { Shell } from './shells';
 
 export type Side = 'hive' | 'shell';
 /** A cell's yield: ×1, or a deposit's ×4 or ×8. It never changes. */
@@ -24,7 +27,7 @@ export interface ShellMap {
   readonly cells: Readonly<Record<string, Cell>>;
 }
 
-/** A cell's place: its key, axial `q, r`, and offset `col, row` on Lilith's ground. */
+/** A cell's place: its key, axial `q, r`, and offset `col, row` on its shell's ground. */
 export interface Place {
   readonly key: string;
   readonly q: number;
@@ -33,10 +36,17 @@ export interface Place {
   readonly row: number;
 }
 
-const COLUMNS = 15;
-const ROWS = 9;
-/** The Heart's row: axial r is the row less this. */
-const HEART_ROW = 4;
+/** A shell's grid, by its size alone: every place, row by row, left to right, the keys on it, the shell's heart, and each place's neighbours on it. */
+interface Grid {
+  readonly places: readonly Place[];
+  readonly onMap: ReadonlySet<string>;
+  readonly heart: string;
+  /** Read on every step of `play`, so worked out once (`besideOn`). */
+  readonly beside: ReadonlyMap<string, readonly string[]>;
+}
+
+/** The axial key of the Heart, the origin of every shell's grid. */
+export const HEART = '0,0';
 
 export const keyOf = (q: number, r: number): string => `${q},${r}`;
 
@@ -46,22 +56,35 @@ export function axialOf(key: string): { q: number; r: number } {
   return { q: q!, r: r! };
 }
 
-function place(col: number, row: number): Place {
-  const r = row - HEART_ROW;
+/** The place at `col, row` on a grid whose Heart is on row `middle`: axial r is the row less it. */
+function place(col: number, row: number, middle: number): Place {
+  const r = row - middle;
   const q = col - Math.floor(r / 2);
   return { key: keyOf(q, r), q, r, col, row };
 }
 
-/** Every cell of Lilith's ground, row by row, left to right. */
-const PLACES: readonly Place[] = Array.from({ length: ROWS }, (_, row) => Array.from({ length: COLUMNS }, (_, col) => place(col, row))).flat();
+/** Each shell's grid, laid out once. */
+const GRIDS = new WeakMap<Shell, Grid>();
 
-export const HEART = place(0, HEART_ROW).key;
-export const LILITH_HEART = place(COLUMNS - 1, HEART_ROW).key;
+/** `shell`'s grid, of its columns by its rows. */
+function gridOf(shell: Shell): Grid {
+  const known = GRIDS.get(shell);
+  if (known) return known;
+  const { columns, rows } = shell;
+  const middle = Math.floor(rows / 2);
+  const places = Array.from({ length: rows }, (_, row) => Array.from({ length: columns }, (_, col) => place(col, row, middle))).flat();
+  const onMap = new Set(places.map((p) => p.key));
+  const grid = { places, onMap, heart: place(columns - 1, middle, middle).key, beside: new Map(places.map((p) => [p.key, besideOn(onMap, p.key)])) };
+  GRIDS.set(shell, grid);
+  return grid;
+}
 
-export const mapCells = (): readonly Place[] => PLACES;
+/** Every cell of `shell`'s ground, row by row, left to right. */
+export const mapCells = (shell: Shell): readonly Place[] => gridOf(shell).places;
 
-/** Every cell's key on Lilith's ground. */
-const ON_MAP = new Set(PLACES.map((p) => p.key));
+/** `shell`'s heart: the last column of the middle row. */
+export const heartOf = (shell: Shell): string => gridOf(shell).heart;
+
 const STEPS = [
   [1, 0],
   [1, -1],
@@ -71,10 +94,16 @@ const STEPS = [
   [0, 1],
 ] as const;
 
-/** The cells beside `key` that are on the map. */
-export function neighbours(key: string): readonly string[] {
+/** The cells beside `key` whose keys are in `onMap`. */
+function besideOn(onMap: ReadonlySet<string>, key: string): readonly string[] {
   const { q, r } = axialOf(key);
-  return STEPS.map(([dq, dr]) => keyOf(q + dq, r + dr)).filter((k) => ON_MAP.has(k));
+  return STEPS.map(([dq, dr]) => keyOf(q + dq, r + dr)).filter((k) => onMap.has(k));
+}
+
+/** The cells beside `key` that are on `shell`'s ground. */
+export function neighbours(shell: Shell, key: string): readonly string[] {
+  const grid = gridOf(shell);
+  return grid.beside.get(key) ?? besideOn(grid.onMap, key);
 }
 
 /** The distance in cells between two keys. */
@@ -86,41 +115,41 @@ export function distance(a: string, b: string): number {
   return (Math.abs(dq) + Math.abs(dr) + Math.abs(dq + dr)) / 2;
 }
 
-/** A cell's depth: its distance in cells from the Heart. */
+/** A cell's depth: its distance in cells from the Heart, the same on every shell's grid. */
 export const depthOf = (key: string): number => distance(key, HEART);
 
-/** A shell cell's full hold: `shell × growth^depth`, and Lilith's heart ×`shellHeart`. */
-export function fullShellHold(key: string): Num {
-  const { shell, growth, shellHeart } = TUNING.holds;
-  const hold = mul(shell, pow(growth, depthOf(key)));
-  return key === LILITH_HEART ? mul(hold, shellHeart) : hold;
+/** A shell cell's full hold on `shell`: `base × growth^depth`, and the shell's heart ×`heart`. */
+export function fullShellHold(shell: Shell, key: string): Num {
+  const { base, growth, heart } = shell.holds;
+  const hold = mul(base, pow(growth, depthOf(key)));
+  return key === heartOf(shell) ? mul(hold, heart) : hold;
 }
 
-/** Rolls a deposit: ×8 at `x8`, ×4 at `x4`, else ×1. */
-function deposit(roll: number): Yield {
-  const { x8, x4 } = TUNING.deposits;
+/** Rolls a deposit on `shell`: ×8 at `x8`, ×4 at `x4`, else ×1. */
+function deposit(shell: Shell, roll: number): Yield {
+  const { x8, x4 } = shell.deposits;
   if (roll < x8) return 8;
   if (roll < x8 + x4) return 4;
   return 1;
 }
 
 /**
- * Lays out Lilith afresh from `seed`: the hive holds the Heart and every cell
- * beside it at the hive's hold, every other cell is the shell's at full hold.
- * Every cell but the two hearts and the cells beside the Heart rolls its
- * deposit once, in `mapCells()` order.
+ * Lays out `shell` afresh from `seed`: the hive holds the Heart and every
+ * cell beside it at the hive's hold, every other cell is the shell's at full
+ * hold. Every cell but the two hearts and the cells beside the Heart rolls
+ * its deposit once, in `mapCells(shell)` order.
  */
-export function layOut(seed: number): ShellMap {
+export function layOut(seed: number, shell: Shell): ShellMap {
   const s = toSeed(seed);
   const roll = rolls(s);
+  const heart = heartOf(shell);
   const cells: Record<string, Cell> = {};
-  for (const { key } of PLACES) {
-    const depth = depthOf(key);
-    if (depth <= 1) {
+  for (const { key } of mapCells(shell)) {
+    if (depthOf(key) <= 1) {
       cells[key] = { side: 'hive', hold: D(TUNING.holds.hive), yield: 1 };
       continue;
     }
-    cells[key] = { side: 'shell', hold: fullShellHold(key), yield: key === LILITH_HEART ? 1 : deposit(roll()) };
+    cells[key] = { side: 'shell', hold: fullShellHold(shell, key), yield: key === heart ? 1 : deposit(shell, roll()) };
   }
   return { seed: s, cells };
 }

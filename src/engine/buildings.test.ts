@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { advance, advanceTo, allowance, cellHoneyRate, deploySite, fullShellHold, HEART, neighbours, posts, showsBuildPlan, type BuildingKind, type GameState } from './engine';
 import { D } from './num';
 import { acted, focusing, habited } from './cadence.test-helper';
-import { crafted } from './ground.test-helper';
+import { crafted, LILITH } from './ground.test-helper';
 import { focusingPlanned, planned, saved } from './plan-edits.test-helper';
 
 const MIN = 60_000;
@@ -63,7 +63,7 @@ describe('deployment (spec 04, The build plan and deployment)', () => {
 
   it('never deploys on the Heart', () => {
     // The hive holds the Heart alone.
-    const shell = Object.fromEntries(neighbours(HEART).map((k) => [k, { side: 'shell' as const, hold: fullShellHold(k) }]));
+    const shell = Object.fromEntries(neighbours(LILITH, HEART).map((k) => [k, { side: 'shell' as const, hold: fullShellHold(LILITH, k) }]));
     const s = { ...planned(crafted(shell), ['comb']), honey: D(1000) };
     expect(deploySite(s, 'comb')).toBeNull();
     const after = advance(s, 5, 'focus');

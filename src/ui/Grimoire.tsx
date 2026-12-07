@@ -5,7 +5,7 @@
  * and on the view's button. The words name things; none teaches the Tree.
  */
 import type { Signal } from '@preact/signals';
-import { grimoireEntries, SHARE_STEP, TUNING, type Action, type Concept, type GameState } from '../engine/engine';
+import { byLaterShell, grimoireEntries, SHARE_STEP, TUNING, type Action, type Concept, type GameState } from '../engine/engine';
 import { OPENING } from './Opening';
 
 /** One entry's words: a title and its paragraphs, at most about 80 words in all. */
@@ -126,6 +126,53 @@ export const ENTRIES: Readonly<Record<Concept, Entry>> = {
     body: ['A rival hive the hive attacks, each named for a qliphah. Its cells hold harder the deeper they lie, and its heart hardest of all. Taking its heart defeats it.'],
   },
   Lilith: { title: 'Lilith', body: ['Averse to Malkuth'] },
+  // Each later shell's entry, as it opens: its name and the sphere it is averse to.
+  ...byLaterShell((s) => ({ title: s.name, body: [`Averse to ${s.averse}`] })),
+  'Royal jelly': {
+    title: 'Royal jelly',
+    body: ['What a shell pays when its heart is taken, as its bounty. Honey serves one attempt; royal jelly is kept from one shell to the next.'],
+  },
+  Bounty: {
+    title: 'Bounty',
+    body: [
+      `The royal jelly a shell pays the moment its heart is taken: ${TUNING.bounty.base} for Lilith, and ×${TUNING.bounty.growth} for each shell after her on the ladder. Each later defeat of the same shell pays ×${TUNING.bounty.repeat} the one before.`,
+    ],
+  },
+  Tribute: {
+    title: 'Tribute',
+    body: [
+      `The royal jelly a shell pays after its fall, until the hive swarms: ${TUNING.tribute.share * 100}% of its last bounty for each hour the hive plays. Only a focus session or a breather plays it, so a breather pays ×${TUNING.breather} as fast, and tending pays nothing.`,
+    ],
+  },
+  Swarm: {
+    title: 'Swarm',
+    body: [
+      'The hive leaving the shell it attempts, for the bivouac. Once any shell has fallen you may swarm in tending at any time, from a fallen shell or one still standing, which pays no bounty.',
+      'Honey, strength, buildings and ground are left behind. Royal jelly, habits, planet time, the orders and the build plan go with the hive.',
+    ],
+  },
+  Bivouac: {
+    title: 'Bivouac',
+    body: ['The pause between shells, entered by swarming. Here you choose the next shell, and see its ground as the hive will find it. No focus session or breather begins here; leaving begins the attempt in tending.'],
+  },
+  Ladder: {
+    title: 'Ladder',
+    body: ['The order in which shells open. Each is larger than the last and holds harder. A shell opens on the first fall of the one before it, never on royal jelly; any shell already defeated may be attempted again.'],
+  },
+  'Queen power': {
+    title: 'Queen power',
+    body: [
+      'A permanent hive-wide upgrade, bought with royal jelly in the bivouac and nowhere else. Each level costs more than the last, and every attempt after begins with it in place; the swarm never clears it.',
+      'Fecund starts the brood larger. Viaticum starts the attempt with honey. Quickening speeds the hatching, with the brood’s strength. Temenos, one level only, starts the build plan’s first kind standing beside the Heart.',
+    ],
+  },
+  Vow: {
+    title: 'Vow',
+    body: [
+      `A hardship you bind the next attempt to, for a larger bounty. Once two shells have fallen, the bivouac offers vows to take or set aside; leaving it binds them until the swarm. Each multiplies the bounty ×${TUNING.vows.bounty}, and vows taken together multiply theirs.`,
+      `Adamant makes the shell’s ground recover ×${TUNING.vows.recovery}. Unwalled deploys no fort: the build plan passes over its forts. Ascesis starts and hatches the brood ×${TUNING.vows.brood}.`,
+    ],
+  },
   'Focus session': {
     title: 'Focus session',
     body: [

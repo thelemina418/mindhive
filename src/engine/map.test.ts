@@ -1,12 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { depthOf, HEART, initialState, LILITH_HEART, mapCells, TUNING } from './engine';
+import { depthOf, HEART, initialState, mapCells, TUNING } from './engine';
+import { LILITH, LILITH_HEART } from './ground.test-helper';
 import { eq } from './num';
 
 const NEAR_HEART = ['1,0', '1,-1', '0,1'];
 
 describe("Lilith's map (spec 02, The map)", () => {
   it('has 135 cells, 15 columns by 9 rows, the Heart at column 0 row 4 and Lilith’s heart at column 14 row 4', () => {
-    const cells = mapCells();
+    const cells = mapCells(LILITH);
     expect(cells).toHaveLength(135);
     const at = (col: number, row: number) => cells.find((c) => c.col === col && c.row === row)?.key;
     expect(at(0, 4)).toBe(HEART);

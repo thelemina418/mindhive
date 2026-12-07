@@ -14,7 +14,7 @@ export const BUYS_A_TENDING = 2;
 /**
  * Plays `state`, in tending at `at`, forward as plain play would (sessions,
  * breathers, tending's fort move, buying nothing) until the hive next takes
- * ground or Lilith falls, and returns the wall clock it happened at; Infinity
+ * ground or its shell falls, and returns the wall clock it happened at; Infinity
  * when `horizon` credited hours pass first.
  */
 export function groundTakenAt(state: GameState, at: number, horizon = HORIZON_HOURS): number {

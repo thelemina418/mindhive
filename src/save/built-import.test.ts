@@ -28,7 +28,12 @@ describe('importing a save of the game as built (ADR 0017, spec 01)', () => {
     const sessions = built.state.history.filter((e: { kind: string }) => e.kind === 'session');
     expect(game.history).toHaveLength(built.state.history.length);
     expect(game.history.filter((e) => e.kind === 'session').map((e) => e.credited)).toEqual(sessions.map((e: { credited: number }) => e.credited));
-    for (const e of game.history) expect(Object.keys(e).sort()).toEqual(e.kind === 'session' ? ['at', 'credited', 'habit', 'kind', 'start'] : ['at', 'kind', 'seconds']);
+    for (const e of game.history) expect(Object.keys(e).sort()).toEqual(e.kind === 'session' ? ['at', 'credited', 'habit', 'kind', 'planet', 'start'] : ['at', 'kind', 'seconds']);
+  });
+
+  it('records on each session its habit’s planet as imported, ☉ for none, so re-attuning leaves it there', () => {
+    const planets: Record<string, string> = { h1: 'Moon', h2: 'Sun', h3: 'Saturn' };
+    for (const e of game.history) if (e.kind === 'session') expect(e.planet).toBe(e.habit === null ? 'Sun' : planets[e.habit]);
   });
 
   it('gives the Almanac the totals the game as built gave', () => {

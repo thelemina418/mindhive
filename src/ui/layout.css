@@ -119,18 +119,18 @@
 }
 
 /* Lilith's heart: marked from the first frame, a broken line inside its own and a solid one at its middle, at full strength. */
-.map .lilith-heart polygon {
+.map .shell-heart polygon {
   stroke-width: 1.1;
   stroke-dasharray: 3 2;
 }
 
-.map .lilith-heart polygon:last-child {
+.map .shell-heart polygon:last-child {
   stroke-width: 1.4;
   stroke-dasharray: none;
 }
 
 /* Fallen: her heart taken, its marks dimmed and whole. */
-.map .lilith-heart.fallen polygon {
+.map .shell-heart.fallen polygon {
   stroke-dasharray: none;
   opacity: 0.4;
 }

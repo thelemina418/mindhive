@@ -66,7 +66,7 @@ The hive is frozen: nothing hatches, harvests, strikes or falls, whatever time p
 
 ## The Goal
 
-Exactly one Goal line, from a fixed priority list that later chunks extend. It names a thing the player can see on the map. In this chunk there is one: `Take Lilith's heart`, and once she has fallen, `Lilith has fallen`.
+Exactly one Goal line, from a fixed priority list that later chunks extend. It names a thing the player can see on the map. In this chunk there is one: `Take Lilith's heart`, and once she has fallen, `Lilith has fallen`. (Spec 06 replaces `Lilith has fallen` with `Swarm`.)
 
 ## Disclosure
 

@@ -9,7 +9,7 @@
  * breathers it shows the lines alone.
  */
 import type { Signal } from '@preact/signals';
-import { permits, waitsFor, type Action, type GameState, type Intent } from '../engine/engine';
+import { inBivouac, permits, waitsFor, type Action, type GameState, type Intent } from '../engine/engine';
 import { sender } from './send';
 import { inspectorLines } from './inspect';
 
@@ -48,7 +48,8 @@ export function cancelPick(doc: Document, moving: Signal<string | null>): () => 
 }
 
 export function Inspector({ state: s, cell, dispatch, now, moving }: InspectorProps) {
-  const tending = waitsFor(s, 'setRally') === null;
+  // In the bivouac the map is a preview: its cells are read, and nothing is done there.
+  const tending = waitsFor(s, 'setRally') === null && !inBivouac(s);
   const rally: Intent = { type: 'setRally', rally: s.orders.rally === cell ? null : cell };
   const down: Intent = { type: 'takeDown', cell };
   const send = sender(s, dispatch, now);

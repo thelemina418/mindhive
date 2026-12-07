@@ -1,11 +1,12 @@
 /**
  * The game state: one serialisable object. Every change goes through
  * `apply(state, action)`, and time through `advance` and `advanceTo`
- * (engine.ts). Imports no engine logic but the map's layout and `TUNING`, so every module may import it.
+ * (engine.ts). Imports no engine logic but the map's layout, the shells and `TUNING`, so every module may import it.
  */
 import { ZERO, type Num } from './num';
 import type { Planet } from './planets';
 import { layOut, type ShellMap } from './map';
+import { shellById, type ShellId } from './shells';
 import { TUNING } from './tuning';
 import type { Breather, BreatherReport, HistoryEntry, SessionReport } from './history';
 import { NO_GRIMOIRE, type Grimoire } from './grimoire';
@@ -60,6 +61,20 @@ export interface GameState {
    * achievements (ADR 0017). Null for a game begun in the rewrite.
    */
   readonly deeds: Deeds | null;
+  /** The ladder (spec 06): the shell attempted now, whose table entry the map was laid out from, and every defeat. */
+  readonly ladder: Ladder;
+  /** Royal jelly (GLOSSARY.md): paid by a shell's bounty, kept by the swarm. */
+  readonly jelly: Num;
+  /** Each Queen power's level (spec 06, Queen powers): bought in the bivouac, kept forever. */
+  readonly queen: Queen;
+  /** The vows the attempt now is bound to (spec 06, Vows), from leaving the bivouac until the swarm. */
+  readonly vows: readonly VowId[];
+  /**
+   * The bivouac (spec 06, The bivouac): the choice in progress between two
+   * attempts, or null during an attempt. While it is open, `ladder.shell` is
+   * the shell chosen and the map its layout as leaving will lay it out.
+   */
+  readonly bivouac: Bivouac | null;
   /** The map: the hive's ground and the shell's, each cell's side, hold and yield, and the seed its deposits were rolled from. */
   readonly map: ShellMap;
   /** The hive's life: its brood and the time played but not yet stepped. */
@@ -79,6 +94,48 @@ export interface GameState {
    * everything a swarm keeps, so the swarm clears it alone.
    */
   readonly strength: Strength;
+}
+
+/** The ladder as the state keeps it (spec 06): the shell attempted now, and one entry per defeat, kept forever. */
+export interface Ladder {
+  readonly shell: ShellId;
+  /** In the order they happened. A shell's defeat count, and whether it is open, are read from these, with no flags. */
+  readonly defeats: readonly Defeat[];
+}
+
+/** The bivouac's choice in progress: the shell chosen (always `ladder.shell`) and the vows taken for the next attempt. */
+export interface Bivouac {
+  readonly shell: ShellId;
+  readonly vows: readonly VowId[];
+}
+
+/** Whether `state` is in the bivouac. */
+export const inBivouac = (state: GameState): state is GameState & { readonly bivouac: Bivouac } => state.bivouac !== null;
+
+/** A Queen power (GLOSSARY.md): Fecund, Viaticum, Quickening and Temenos. */
+export type QueenPower = 'fecund' | 'viaticum' | 'quickening' | 'temenos';
+
+/** The powers, in the order the bivouac's panel lists them. */
+export const QUEEN_POWERS: readonly QueenPower[] = ['fecund', 'viaticum', 'quickening', 'temenos'];
+
+/** Each Queen power's level, a whole number from 0. */
+export type Queen = Readonly<Record<QueenPower, number>>;
+
+/** A new game's Queen: no power held. */
+export const NO_QUEEN: Queen = { fecund: 0, viaticum: 0, quickening: 0, temenos: 0 };
+
+/** A vow (GLOSSARY.md): Adamant, Unwalled and Ascesis. */
+export type VowId = 'adamant' | 'unwalled' | 'ascesis';
+
+/** The vows, in the order the bivouac's panel lists them. */
+export const VOWS: readonly VowId[] = ['adamant', 'unwalled', 'ascesis'];
+
+/** One defeat: the shell whose heart was taken, the vows the attempt was bound to, and the credited seconds by then. */
+export interface Defeat {
+  readonly shell: ShellId;
+  readonly vows: readonly VowId[];
+  /** Credited seconds as handed to the `play` call the heart fell in: focus credits a call's seconds before playing them, so up to that call's length after the fall's step. */
+  readonly credited: number;
 }
 
 /** A kind of strength (GLOSSARY.md, Strength). */
@@ -158,7 +215,7 @@ export const DEFAULT_ORDERS: Orders = { soldiers: Math.round(TUNING.castes.soldi
  * whole steps played, and `gained` and `lost` the step at which ground last
  * changed hands each way (null if never), for the front's word. `cellsTaken`
  * and `cellsLost` count every cell that ever changed hands each way, and
- * `fellAt` is the step Lilith fell at (null while she stands), for the return
+ * `fellAt` is the step the shell fell at (null while it stands), for the return
  * report. `soldierBrood` is the soldiers' share of the brood, a fractional
  * count no greater than it: the hatching goes to the caste short of the
  * orders' share (spec 04, Orders). `deployed` counts every building ever
@@ -183,8 +240,8 @@ export interface HiveLife {
  * The hive as it stood when a focus session began or a breather was taken:
  * what the return report compares the hive's end with (`returnReport`).
  * Ground held, the cells ever taken and lost, the deposits held by yield,
- * honey, whole bees, cells to Lilith's heart, the step played, and the
- * buildings deployed and lost so far by kind.
+ * honey, whole bees, cells to the shell's heart, the step played, the
+ * buildings deployed and lost so far by kind, and royal jelly.
  */
 export interface ReportStart {
   readonly ground: number;
@@ -197,6 +254,7 @@ export interface ReportStart {
   readonly played: number;
   readonly deployed: ByKind;
   readonly buildingsLost: ByKind;
+  readonly jelly: Num;
 }
 
 /**
@@ -286,12 +344,25 @@ export interface Deeds {
 }
 
 /**
- * A new game: tending, no habits, nothing credited, the Opening unseen, and
- * Lilith laid out from `seed`. The host draws the seed for a new game; the
- * default is for tests and shape checks.
+ * What an attempt begins with (spec 06, Swarm): `shell` laid out from `seed`,
+ * no honey, no buildings, no strength, and a new hive of `brood` cast as
+ * every hive's first brood is. The swarm clears exactly these, and a new game
+ * starts with them; leaving the bivouac passes the Queen's brood.
  */
-export const initialState = (seed = 0): GameState => ({
+export const attempt = (seed: number, shell: ShellId, brood: number = TUNING.brood.start): Pick<GameState, 'honey' | 'map' | 'buildings' | 'strength' | 'hive'> => ({
   honey: ZERO,
+  map: layOut(seed, shellById(shell)),
+  buildings: {},
+  strength: NO_STRENGTH,
+  hive: { brood, soldierBrood: brood * TUNING.castes.soldiers, carry: 0, played: 0, gained: null, lost: null, cellsTaken: 0, cellsLost: 0, fellAt: null, deployed: NO_KINDS, buildingsLost: NO_KINDS },
+});
+
+/**
+ * A new game: tending, no habits, nothing credited, the Opening unseen, and
+ * Lilith (or `shell`, for a test or a crafted game) laid out from `seed`. The
+ * host draws the seed for a new game; the default is for tests and shape checks.
+ */
+export const initialState = (seed = 0, shell: ShellId = 'lilith'): GameState => ({
   session: session('tending', null),
   credited: 0,
   planetTime: {},
@@ -312,10 +383,12 @@ export const initialState = (seed = 0): GameState => ({
   openingSeen: false,
   grimoire: NO_GRIMOIRE,
   deeds: null,
-  map: layOut(seed),
+  ladder: { shell, defeats: [] },
+  jelly: ZERO,
+  queen: NO_QUEEN,
+  vows: [],
+  bivouac: null,
   orders: DEFAULT_ORDERS,
-  buildings: {},
   buildPlan: DEFAULT_PLAN,
-  strength: NO_STRENGTH,
-  hive: { brood: TUNING.brood.start, soldierBrood: TUNING.brood.start * TUNING.castes.soldiers, carry: 0, played: 0, gained: null, lost: null, cellsTaken: 0, cellsLost: 0, fellAt: null, deployed: NO_KINDS, buildingsLost: NO_KINDS },
+  ...attempt(seed, shell),
 });

@@ -1,12 +1,13 @@
 /** The Inspector's lines for a clicked cell (spec 02, Ledger and Inspector). */
-import { bees, cellHoneyRate, depthOf, fallsIn, fortRecovery, front, frontWord, fullShellHold, HEART, hiveFront, honeyRate, judged, LILITH_HEART, neighbours, posts, press, pushedOn, recoveryOn, shellRecovery, strengthFactor, strikes, TUNING, type BuildingKind, type GameState } from '../engine/engine';
+import { bees, cellHoneyRate, depthOf, fallsIn, fortRecovery, front, frontWord, fullShellHold, HEART, heartOf, hiveFront, honeyRate, inBivouac, judged, neighbours, MOST_LEVELS, posts, POWER_NAMES, press, pushedOn, QUEEN_POWERS, recoveryOn, shellOf, shellRecoveryOn, showsJelly, strengthFactor, strikes, TUNING, type BuildingKind, type GameState } from '../engine/engine';
 import { fmt, fmtRate, perSecond } from '../engine/num';
 
-/** Whose a cell is: the hive's, Lilith's, or one of the two hearts. */
+/** Whose a cell is: the hive's, the shell's (by its name), or one of the two hearts. */
 function sideName(state: GameState, key: string): string {
+  const shell = shellOf(state);
   if (key === HEART) return 'The Heart';
-  if (key === LILITH_HEART) return 'Lilith’s heart';
-  return state.map.cells[key]?.side === 'hive' ? 'The hive' : 'Lilith';
+  if (key === heartOf(shell)) return `${shell.name}’s heart`;
+  return state.map.cells[key]?.side === 'hive' ? 'The hive' : shell.name;
 }
 
 /** A cell's first line: side · depth · deposit, the deposit left out of a ×1 cell. */
@@ -65,12 +66,12 @@ const times = (x: number): string => String(Math.round(x * 100) / 100);
  */
 export function holdLine(state: GameState, key: string): string | null {
   const cell = state.map.cells[key];
-  if (cell?.side === 'shell') return `Hold ${fmt(cell.hold)} / ${fmt(fullShellHold(key))} · recovers ${perSecond(shellRecovery(key))}`;
+  if (cell?.side === 'shell') return `Hold ${fmt(cell.hold)} / ${fmt(fullShellHold(shellOf(state), key))} · recovers ${perSecond(shellRecoveryOn(state, key))}`;
   const hive = hiveFront(state);
   if (!cell || !hive.includes(key)) return null;
-  const fort = fortRecovery(state.buildings, key);
+  const fort = fortRecovery(shellOf(state), state.buildings, key);
   const wax = strengthFactor(state.strength, 'wax');
-  return `Hold ${fmt(cell.hold)} · pressed ${perSecond(pushedOn(state.map.cells, key))} · recovers ${perSecond(recoveryOn(state, key))}${fort > 1 ? ` · fort ×${fort}` : ''}${wax > 1 ? ` · wax ×${times(wax)}` : ''}`;
+  return `Hold ${fmt(cell.hold)} · pressed ${perSecond(pushedOn(shellOf(state), state.map.cells, key))} · recovers ${perSecond(recoveryOn(state, key))}${fort > 1 ? ` · fort ×${fort}` : ''}${wax > 1 ? ` · wax ×${times(wax)}` : ''}`;
 }
 
 /**
@@ -88,31 +89,51 @@ export function strikeLine(state: GameState, key: string): string | null {
     const j = judged(state, key);
     return j.holdable ? null : `Not struck · would fall back (pressed ${perSecond(j.pressed)}, recovers ${perSecond(j.recovers)})`;
   }
-  const steps = fallsIn(cell.hold.toNumber(), strike, shellRecovery(key));
+  const steps = fallsIn(cell.hold.toNumber(), strike, shellRecoveryOn(state, key));
   return `Struck ${perSecond(strike)} · ${steps === null ? 'won’t fall' : `falls in ${clock(steps)}`}`;
 }
 
 /** A shell cell's push back on each hive cell beside it: `Presses 1.2/s on the hive beside it`. Null off the front. */
 export function pressLine(state: GameState, key: string): string | null {
   const cells = state.map.cells;
-  if (cells[key]?.side !== 'shell' || !neighbours(key).some((n) => cells[n]?.side === 'hive')) return null;
-  return `Presses ${perSecond(press(key))} on the hive beside it`;
+  const shell = shellOf(state);
+  if (cells[key]?.side !== 'shell' || !neighbours(shell, key).some((n) => cells[n]?.side === 'hive')) return null;
+  return `Presses ${perSecond(press(shell, key))} on the hive beside it`;
+}
+
+/**
+ * The Queen powers held, read-only, on the Heart during an attempt (spec 06,
+ * The Inspector): `Queen powers · Fecund 2 · Temenos`, a power of one level
+ * by its name alone. Null elsewhere, in the bivouac, and with none held.
+ */
+export function queenLine(state: GameState, key: string): string | null {
+  if (key !== HEART || inBivouac(state)) return null;
+  const { queen } = state;
+  const powers = QUEEN_POWERS.filter((p) => queen[p] > 0);
+  if (powers.length === 0) return null;
+  return ['Queen powers', ...powers.map((p) => (MOST_LEVELS[p] === 1 ? POWER_NAMES[p] : `${POWER_NAMES[p]} ${queen[p]}`))].join(' · ');
 }
 
 /**
  * The Inspector's lines for a cell, at most five: who and where, its
  * building, then its workers, its hold, the strike on it and its push back.
- * A held cell shows at most four (no strike or push back), a shell cell no building.
+ * A held cell shows at most four (no strike or push back), a shell cell no
+ * building; the Heart (never built on) adds the Queen powers held.
+ * In the bivouac, the first and a shell cell's hold.
  */
 export const inspectorLines = (state: GameState, key: string): string[] =>
-  [cellLine(state, key), buildingLine(state, key), workerLine(state, key), holdLine(state, key), strikeLine(state, key), pressLine(state, key)].filter((l): l is string => l !== null);
+  // In the bivouac the map is the chosen shell's ground, with no bees on it: who and where, and a shell cell's hold.
+  inBivouac(state)
+    ? [cellLine(state, key), state.map.cells[key]?.side === 'shell' ? holdLine(state, key) : null].filter((l): l is string => l !== null)
+    : [cellLine(state, key), buildingLine(state, key), workerLine(state, key), holdLine(state, key), strikeLine(state, key), pressLine(state, key), queenLine(state, key)].filter((l): l is string => l !== null);
 
-/** The ledger's lines: honey and its rate, the bees by caste, then the front's word. */
-export function ledgerLines(state: GameState): { honey: string; bees: string; front: string } {
+/** The ledger's lines: honey and its rate, the bees by caste, royal jelly once shown (null before), then the front's word. */
+export function ledgerLines(state: GameState): { honey: string; bees: string; jelly: string | null; front: string } {
   const b = bees(state);
   return {
     honey: `${fmt(state.honey)} · +${fmtRate(honeyRate(state))}/s`,
     bees: `${b.total} · ${count(b.workers, 'worker')} · ${count(b.soldiers, 'soldier')}`,
+    jelly: showsJelly(state) ? fmt(state.jelly) : null,
     front: frontWord(state),
   };
 }

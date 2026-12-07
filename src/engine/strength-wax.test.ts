@@ -3,7 +3,7 @@ import { acted } from './cadence.test-helper';
 import { saved } from './plan-edits.test-helper';
 import { advance, advanceTo, hiveFront, pushedOn, recoveryOn, strengthReadout, strikes, type GameState } from './engine';
 import { D } from './num';
-import { crafted } from './ground.test-helper';
+import { crafted, LILITH } from './ground.test-helper';
 
 const MIN = 60_000;
 /** A 90-minute session saved: 36 919 honey, enough for wax's first level. */
@@ -68,7 +68,7 @@ describe('the wax readout (spec 05, Engine)', () => {
     const next = strengthReadout(s).kinds.find((k) => k.kind === 'wax')!;
     const after = advance(waxed(s, 1), 1, 'focus');
     // No fort: every front cell recovers alike, so 2,0 is one that recovers least.
-    expect(after.map.cells['2,0']!.hold.toNumber()).toBeCloseTo(50 + next.after - pushedOn(s.map.cells, '2,0'), 9);
+    expect(after.map.cells['2,0']!.hold.toNumber()).toBeCloseTo(50 + next.after - pushedOn(LILITH, s.map.cells, '2,0'), 9);
   });
 });
 

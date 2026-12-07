@@ -101,7 +101,7 @@ _Avoid_: Gold, points, money
 ### Shells
 
 **Shell**:
-A rival hive the hive attacks, each named for a qliphah. Taking its heart defeats it.
+A rival hive the hive attacks, each named for a qliphah and averse to a sphere. Taking its heart defeats it. Shells differ by layout only (their size, deposits and how hard they hold), never by a rule; only Choronzon has a rule of its own.
 _Avoid_: Enemy hive, rival hive, boss, level, stage
 
 **Front**:
@@ -129,7 +129,7 @@ The state of a hive whose front holds still against a shell's push back. A stall
 _Avoid_: Defeat, loss, stuck, wall
 
 **Swarm**:
-The hive leaving one shell, defeated or abandoned, to attempt another. Honey, strength and buildings are cleared; everything permanent stays.
+The hive leaving one shell, defeated or abandoned, to attempt another. Offered in tending once any shell has fallen, and confirmed once when the shell still stands, since abandoning it pays no bounty. Honey, strength, buildings and ground are cleared; everything permanent stays, and the hive goes to the bivouac.
 _Avoid_: Prestige, reset, rebirth, retreat
 
 **Attempt**:
@@ -137,7 +137,7 @@ A hive's time against one shell, from leaving the bivouac to the next swarm. The
 _Avoid_: Run (in copy), round, game, life
 
 **Ladder**:
-The order in which shells open: ten named for the qliphoth, from Lilith to Thaumiel, each larger than the last, with Choronzon between the seventh and the eighth, then numbered shells without end. Defeating a shell for the first time opens the next.
+The order in which shells open: ten named for the qliphoth, from Lilith to Thaumiel, with Choronzon between the seventh and the eighth, then numbered shells without end. A shell's place on the ladder decides its size and how hard it holds: each is larger, and holds harder, than the last. Defeating a shell for the first time opens the next.
 _Avoid_: Levels, tiers, progression track, map list
 
 **Choronzon**:
@@ -145,33 +145,61 @@ The shell of Da'ath, in the Abyss between the seven lower shells and the three s
 _Avoid_: Abyss boss, gatekeeper, final boss
 
 **Tribute**:
-The royal jelly a defeated shell pays, at a small rate, while the hive still holds it, until the player swarms.
+The royal jelly a defeated shell pays, at a small rate, while the hive still holds it, until the player swarms. It accrues during sessions and breathers only, on the time the hive plays (a breather at its faster rate), never in tending.
 _Avoid_: Idle income, interest, passive jelly
 
 **Bivouac**:
-The pause between shells, entered by swarming: the player chooses the next shell, takes or sets aside vows, and spends royal jelly on Queen powers, here and nowhere else.
+The pause between shells, entered by swarming: the player chooses the next shell, takes or sets aside vows, spends royal jelly on Queen powers, and re-attunes habits, here and nowhere else. The chosen shell's layout is shown there, drawn faint, as the attempt will find it. No focus session or breather begins in it; `Take flight` leaves it for the attempt, in tending.
 _Avoid_: Shop, lobby, interlude, menu
 
 **Vow**:
-A hardship the player binds an attempt to, in return for a larger bounty.
+A hardship the player binds an attempt to, in return for a larger bounty. Taken or set aside in the bivouac once two shells have fallen, bound to the attempt from leaving it until the swarm, and seen on the map. Each multiplies the bounty, and vows taken together multiply theirs. A vow fulfilled is a shell defeated under it. Three so far: Adamant, Unwalled and Ascesis.
 _Avoid_: Challenge, modifier, difficulty, heat
+
+**Adamant**:
+The vow under which the shell's ground recovers faster: its struck cells read fewer notches, and fall later.
+_Avoid_: Hard ground, hard mode, tough shell
+
+**Unwalled**:
+The vow under which no fort deploys: the build plan passes over its forts.
+_Avoid_: No forts, fortless, defenceless
+
+**Ascesis**:
+The vow under which the brood starts and hatches smaller: fewer bees all attempt.
+_Avoid_: Thin brood, starvation, fewer bees
 
 ### Permanence
 
 **Royal jelly**:
-The bounty for defeating a shell: full the first time, reduced for each later defeat of the same shell. Spent on Queen powers.
+What lasts from one attempt to the next: paid by a shell's bounty when its heart is taken, and by its tribute until the swarm. Kept by the swarm, spent on Queen powers in the bivouac.
 _Avoid_: Prestige points, reward, loot
 
 **Bounty**:
-The royal jelly a shell pays when its heart is taken: in full the first time, reduced on each later defeat, multiplied by the attempt's vows.
+The royal jelly a shell pays the moment its heart is taken: in full the first time, reduced on each later defeat of it, multiplied by the attempt's vows. A shell further up the ladder pays a larger first bounty.
 _Avoid_: Reward, loot, prize
 
 **Queen power**:
-A permanent hive-wide upgrade bought with royal jelly.
+A permanent hive-wide upgrade bought with royal jelly, in the bivouac and nowhere else, level by level, each level dearer than the last. The swarm keeps it; every attempt after begins with it in place. Four so far: Fecund, Viaticum, Quickening and Temenos.
 _Avoid_: Perk, prestige upgrade, talent
 
+**Fecund**:
+The Queen power that multiplies the brood an attempt starts with, level by level: more bees on its first frame.
+_Avoid_: Fertility, starting bees, brood bonus
+
+**Viaticum**:
+The Queen power that gives an attempt honey to start with, a fixed amount for each level.
+_Avoid_: Starting honey, head start, allowance (that is the buildings' points)
+
+**Quickening**:
+The Queen power that multiplies the hatching, level by level, for good: multiplied with the brood's strength in every attempt.
+_Avoid_: Hatch speed, haste, brood (that is a strength kind)
+
+**Temenos**:
+The Queen power of one level that begins each attempt with the build plan's first kind standing on the Heart's ring, paid for, costing its allowance points as any building does.
+_Avoid_: Free building, starter building, founding building
+
 **Habit**:
-A real-world practice the player works on during focus sessions, attuned to one planet.
+A real-world practice the player works on during focus sessions, attuned to one planet, one habit to a planet. It moves to another planet only in the bivouac, and planet time never moves with it. A planet freed by archiving waits for the bivouac to take a new habit; one that has held none since the bivouac was last left takes one at once.
 _Avoid_: Task, activity, skill
 
 **Planet level**:

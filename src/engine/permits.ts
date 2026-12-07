@@ -14,9 +14,13 @@ import { mayRally } from './rally';
 import { changedBuildPlan } from './plan-edits';
 import { mayMove, mayTakeDown } from './building-moves';
 import { mayBuyLevel, mayBuyPoint } from './buying';
-import { mayArchive, mayCreate, mayIntend, mayRename, mayRestore } from './habits';
+import { showsSwarm } from './swarm';
+import { mayChoose } from './bivouac';
+import { mayBuyPower } from './queen';
+import { maySetAsideVow, mayTakeVow } from './vows';
+import { mayArchive, mayCreate, mayIntend, mayReattune, mayRename, mayRestore } from './habits';
 import type { Action } from './action';
-import type { GameState } from './state';
+import { inBivouac, type GameState } from './state';
 
 /**
  * What an action waits for (GLOSSARY.md, Tending): the end of focus or a
@@ -54,14 +58,15 @@ const always = (): boolean => true;
 /** Every action's rule. A `Record` over every action type, so a new action does not compile until it is given a place here. */
 const RULES: { readonly [T in Action['type']]: Rule<T> } = {
   // The reports must be answered and closed first: focus never settles them silently.
-  beginFocus: { waits: SETTLED, legal: (s, a) => mayBegin(s, a.habit, a.minutes) },
+  beginFocus: { waits: SETTLED, legal: (s, a) => !inBivouac(s) && mayBegin(s, a.habit, a.minutes) },
   setPlan: { waits: TENDING, legal: (s, a) => changedPlan(s, a) !== null },
   endFocus: { waits: ANY, legal: (s) => s.session.mode === 'focus' },
   pause: { waits: ANY, legal: (s) => s.session.mode === 'focus' && !s.session.paused },
   resume: { waits: ANY, legal: (s) => s.session.mode === 'focus' && s.session.paused },
   answerHonesty: { waits: ANY, legal: (s) => s.honesty !== null },
   dismiss: { waits: ['honesty'], legal: (s) => s.report !== null },
-  takeBreather: { waits: SETTLED, legal: (s) => breatherLength(s) !== null },
+  // Refused in the bivouac, where the banked breather stays banked.
+  takeBreather: { waits: SETTLED, legal: (s) => !inBivouac(s) && breatherLength(s) !== null },
   skipBreather: { waits: SETTLED, legal: (s) => s.banked !== null },
   endBreather: { waits: ANY, legal: (s) => s.session.mode === 'breather' && s.breather !== null },
   createHabit: { waits: ANY, legal: (s, a) => mayCreate(s, a.name, a.planet) },
@@ -69,6 +74,8 @@ const RULES: { readonly [T in Action['type']]: Rule<T> } = {
   setIntention: { waits: ANY, legal: (s, a) => mayIntend(s, a.habit, a.minutes) },
   archiveHabit: { waits: ANY, legal: (s, a) => mayArchive(s, a.habit) },
   restoreHabit: { waits: ANY, legal: (s, a) => mayRestore(s, a.habit) },
+  // The bivouac only, which is tending.
+  reattuneHabit: { waits: TENDING, legal: (s, a) => mayReattune(s, a.habit, a.planet) },
   hide: { waits: ANY, legal: always },
   show: { waits: ANY, legal: always },
   setOverrun: { waits: ANY, legal: always },
@@ -85,6 +92,13 @@ const RULES: { readonly [T in Action['type']]: Rule<T> } = {
   takeDown: { waits: TENDING, legal: (s, a) => mayTakeDown(s, a.cell) },
   buyLevel: { waits: TENDING, legal: (s, a) => mayBuyLevel(s, a.kind) },
   buyPoint: { waits: TENDING, legal: (s) => mayBuyPoint(s) },
+  // As Begin focus: tending, with the reports answered and closed.
+  swarm: { waits: SETTLED, legal: (s) => showsSwarm(s) },
+  chooseShell: { waits: TENDING, legal: (s, a) => mayChoose(s, a.shell) },
+  buyPower: { waits: TENDING, legal: (s, a) => mayBuyPower(s, a.power) },
+  takeVow: { waits: TENDING, legal: (s, a) => mayTakeVow(s, a.vow) },
+  setAsideVow: { waits: TENDING, legal: (s, a) => maySetAsideVow(s, a.vow) },
+  leaveBivouac: { waits: TENDING, legal: (s) => inBivouac(s) },
 };
 
 /** Whether `wait` holds in `state`. */

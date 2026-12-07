@@ -4,19 +4,26 @@
  * chunks put their goals ahead of these. Pure.
  */
 import { fallen } from './front';
-import type { GameState } from './state';
+import { shellOf } from './shells';
+import { inBivouac, type GameState } from './state';
 
 /** Whether a comb stands on a deposit: a held cell of yield above 1. Derived from the map, so losing that ground brings the goal back. */
 const combOnDeposit = (s: GameState): boolean => Object.entries(s.buildings).some(([key, kind]) => kind === 'comb' && (s.map.cells[key]?.yield ?? 1) > 1);
 
-/** Each goal, in priority order: the first whose test holds is the Goal. The last always holds. */
-const GOALS: readonly (readonly [string, (state: GameState) => boolean])[] = [
-  ['Deploy a comb on a deposit', (s) => !combOnDeposit(s) && !fallen(s)],
-  ["Take Lilith's heart", (s) => !fallen(s)],
-  ['Lilith has fallen', () => true],
+/** The line naming the heart of the shell attempted, or in the bivouac the one chosen. */
+const takeHeart = (s: GameState): string => `Take ${shellOf(s).name}'s heart`;
+
+/** Each goal, its line and its test, in priority order: the first whose test holds is the Goal. The last always holds. */
+const GOALS: readonly (readonly [(state: GameState) => string, (state: GameState) => boolean])[] = [
+  // In the bivouac: the chosen shell, which `ladder.shell` names there.
+  [takeHeart, inBivouac],
+  [() => 'Deploy a comb on a deposit', (s) => !combOnDeposit(s) && !fallen(s)],
+  [takeHeart, (s) => !fallen(s)],
+  // Once the shell has fallen: the swarm leads on to the next (spec 06, Goal lines).
+  [() => 'Swarm', () => true],
 ];
 
 /** The one Goal line `state` shows. */
 export function goal(state: GameState): string {
-  return GOALS.find(([, holds]) => holds(state))![0];
+  return GOALS.find(([, holds]) => holds(state))![0](state);
 }

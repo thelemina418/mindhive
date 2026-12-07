@@ -5,7 +5,7 @@
  */
 import { PLANETS, type Planet } from './planets';
 import { activeHabits, habitById } from './habit-lookups';
-import type { GameState, Habit } from './state';
+import { inBivouac, type GameState, type Habit } from './state';
 
 /** Whether an active habit other than `except` is attuned to `planet`. */
 const holdsHabit = (state: GameState, planet: Planet, except?: string): boolean =>
@@ -13,12 +13,15 @@ const holdsHabit = (state: GameState, planet: Planet, except?: string): boolean 
 
 /**
  * Whether `planet` may take a habit now (ADR 0011, 0013): holding no other
- * habit (`except` is the habit taking it), and having held none since the
- * last bivouac. The bivouac, where a planet's practice may change, comes
- * with the ladder (spec 06).
+ * habit (`except` is the habit taking it), and, outside the bivouac, having
+ * held none since the bivouac was last left. In the bivouac, where a planet's
+ * practice may change, any planet holding no other habit may (spec 06).
  */
 const mayTake = (state: GameState, planet: Planet, except?: string): boolean =>
-  !holdsHabit(state, planet, except) && !state.heldSinceBivouac.includes(planet);
+  !holdsHabit(state, planet, except) && (inBivouac(state) || !state.heldSinceBivouac.includes(planet));
+
+/** The planets holding an active habit, in Tree order: what `heldSinceBivouac` is as the bivouac is left. */
+export const heldNow = (state: GameState): readonly Planet[] => PLANETS.filter((p) => holdsHabit(state, p));
 
 /**
  * The planets a new habit may be attuned to now (ADR 0011, 0013), in Tree
@@ -33,10 +36,27 @@ export function mayRestore(state: GameState, id: string): boolean {
   return !!habit?.archived && mayTake(state, habit.planet, id);
 }
 
-/** `next` with `planet` recorded as having held a habit since the bivouac. */
+/** `next` with `planet` recorded as having held a habit since the bivouac. In the bivouac the record waits for leaving it (`heldNow`). */
 function attuned(next: GameState, planet: Planet | null): GameState {
+  if (inBivouac(next)) return next;
   const held = planet && !next.heldSinceBivouac.includes(planet) ? [...next.heldSinceBivouac, planet] : next.heldSinceBivouac;
   return { ...next, heldSinceBivouac: held };
+}
+
+/** Whether habit `id` may move to `planet` now (ADR 0011): in the bivouac only, an active habit, and a planet holding no other. */
+export function mayReattune(state: GameState, id: string, planet: Planet): boolean {
+  const habit = habitById(state, id);
+  return inBivouac(state) && habit?.archived === false && habit.planet !== planet && mayTake(state, planet, id);
+}
+
+/**
+ * Moves habit `id` to `planet` (ADR 0011). Its history, intention and every
+ * planet's time stay where they are (ADR 0002): only the sessions to come
+ * level the new planet. Refused outside the bivouac (`mayReattune`).
+ */
+export function reattuneHabit(state: GameState, id: string, planet: Planet): GameState {
+  if (!mayReattune(state, id, planet)) return state;
+  return attuned({ ...state, habits: state.habits.map((h) => (h.id === id ? { ...h, planet } : h)) }, planet);
 }
 
 /** The id `createHabit` will give the next habit made. */

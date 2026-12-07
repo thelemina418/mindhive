@@ -1,6 +1,6 @@
 import { useSignal, type ReadonlySignal, type Signal } from '@preact/signals';
 import { useEffect } from 'preact/hooks';
-import { goal, hasUnseen, showsBuildPlan, showsOpening, showsStrength, waitsFor, type Action, type Concept, type GameState } from '../engine/engine';
+import { goal, hasUnseen, inBivouac, showsBuildPlan, showsOpening, showsStrength, waitsFor, type Action, type Concept, type GameState } from '../engine/engine';
 import type { Refusal } from '../save/store';
 import { AlmanacView } from './Almanac';
 import { ledgerLines } from './inspect';
@@ -17,6 +17,7 @@ import { Grimoire } from './Grimoire';
 import { Orders } from './Orders';
 import { BuildPlan } from './BuildPlan';
 import { Strength } from './Strength';
+import { BivouacPanel } from './Bivouac';
 import { listenForSheetDismissal, type BeginDraft } from './BeginFocusDialog';
 
 /** The view on screen: the hive, or the Almanac or the Grimoire once disclosed. */
@@ -44,7 +45,8 @@ export const showsAlmanac = (s: GameState): boolean => s.history.length > 0;
  * afforded, the strength panel once the first level can be (spec 05), and
  * the Inspector once a cell is clicked, and the Almanac once disclosed,
  * with the save controls and the Settings in it, and the Grimoire with it
- * (spec 03, Disclosure). The save controls also
+ * (spec 03, Disclosure). Between attempts the bivouac stands in for the
+ * hive: the chosen shell's map drawn faint, and the bivouac's panel (spec 06). The save controls also
  * take a save exported from the game as built (ADR 0017). In focus the hive
  * is on screen, and every tending control is drawn disabled: the map, ledger
  * and Inspector stay live. A breather has its calm screen instead
@@ -66,6 +68,8 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves }:
   const almanac = showsAlmanac(s);
   const screen = almanac && tending ? view.value : 'hive';
   const ledger = ledgerLines(s);
+  // The bivouac is between attempts: no honey, no bees and no front, only what is kept.
+  const bivouac = inBivouac(s);
   if (showsOpening(s)) return <Opening dispatch={dispatch} now={now} />;
   if (s.session.mode === 'breather') return <BreatherNote state={s} dispatch={dispatch} now={now} />;
   return (
@@ -74,15 +78,26 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves }:
       <header class="top">
         <div class="standing">
           <div class="ledgers">
-            <p class="ledger">
-              <span class="name">Honey</span> · <span class="value">{ledger.honey}</span>
-            </p>
-            <p class="ledger">
-              <span class="name">Bees</span> · <span class="value">{ledger.bees}</span>
-            </p>
-            <p class="ledger">
-              <span class="value">{ledger.front}</span>
-            </p>
+            {!bivouac && (
+              <>
+                <p class="ledger">
+                  <span class="name">Honey</span> · <span class="value">{ledger.honey}</span>
+                </p>
+                <p class="ledger">
+                  <span class="name">Bees</span> · <span class="value">{ledger.bees}</span>
+                </p>
+              </>
+            )}
+            {ledger.jelly !== null && (
+              <p class="ledger">
+                <span class="name">Royal jelly</span> · <span class="value">{ledger.jelly}</span>
+              </p>
+            )}
+            {!bivouac && (
+              <p class="ledger">
+                <span class="value">{ledger.front}</span>
+              </p>
+            )}
           </div>
           <p class="goal">{goal(s)}</p>
         </div>
@@ -111,6 +126,12 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves }:
           <SaveControls {...saves} />
           <Settings state={s} dispatch={dispatch} now={now} />
         </section>
+      ) : bivouac ? (
+        <main class="hive" data-bivouac="true">
+          <ShellMap state={s} selected={selected} wall={wall} faint />
+          <BivouacPanel state={s} dispatch={dispatch} now={now} />
+          {selected.value !== null && <Inspector state={s} cell={selected.value} dispatch={dispatch} now={now} moving={moving} />}
+        </main>
       ) : (
         <main class="hive">
           <ShellMap state={s} selected={selected} wall={wall} onCell={(key) => clickCell(s, key, moving, selected, dispatch, now)} />

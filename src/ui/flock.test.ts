@@ -5,7 +5,7 @@
 import { describe, expect, it } from 'vitest';
 import { axialOf, HEART, initialState, neighbours, posts, type Cell, type GameState } from '../engine/engine';
 import { D } from '../engine/num';
-import { broodOf } from '../engine/ground.test-helper';
+import { broodOf, LILITH } from '../engine/ground.test-helper';
 import { beesPerDot, dotPoint, settle, type Flock } from './flock';
 import { centre, R } from './geometry';
 
@@ -98,7 +98,7 @@ describe('a dot travels to a new post (spec 02, Bees)', () => {
       expect(visits[visits.length - 1]).toBe('3,0');
       for (const c of visits) expect(after.map.cells[c]!.side).toBe('hive');
       expect(visits).not.toContain('2,0');
-      visits.slice(1).forEach((c, i) => expect(neighbours(visits[i]!)).toContain(c));
+      visits.slice(1).forEach((c, i) => expect(neighbours(LILITH, visits[i]!)).toContain(c));
       // Each crossing takes about a second.
       const arrivals = cells.flatMap((c, i) => (i > 0 && c !== cells[i - 1] ? [i / 60] : []));
       arrivals.slice(1).forEach((t, i) => expect(t - arrivals[i]!).toBeCloseTo(1, 1));

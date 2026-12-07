@@ -1,4 +1,5 @@
-import { initialState, layOut, LILITH_HEART } from '../engine/engine';
+import { bounty, heartOf, initialState, layOut, shellById } from '../engine/engine';
+import { D } from '../engine/num';
 import { encode } from './codec';
 import { isPlain } from './shape';
 
@@ -27,7 +28,7 @@ export interface SaveBlob {
 export const FORMAT = 'hive';
 
 /** The version a save is written at. Bump it, and add a migration, whenever the saved state's shape changes in a way old saves cannot load. */
-export const SAVE_VERSION = 8;
+export const SAVE_VERSION = 9;
 
 /**
  * Migrations, keyed by the version they upgrade from: `MIGRATIONS[n]` turns a
@@ -39,7 +40,7 @@ export const MIGRATIONS: Readonly<Record<number, (blob: SaveBlob) => SaveBlob>> 
   1: (blob) => ({
     ...blob,
     version: 2,
-    state: isPlain(blob.state) ? { ...blob.state, map: encode(layOut(envelopeSeed(blob.savedAt, blob.revision))) } : blob.state,
+    state: isPlain(blob.state) ? { ...blob.state, map: encode(layOut(envelopeSeed(blob.savedAt, blob.revision), LILITH)) } : blob.state,
   }),
   // 3 brings the hive's life (spec 02, The simulation): a fresh brood, nothing carried.
   2: (blob) => ({
@@ -65,7 +66,50 @@ export const MIGRATIONS: Readonly<Record<number, (blob: SaveBlob) => SaveBlob>> 
     version: 8,
     state: isPlain(blob.state) ? { ...blob.state, strength: { levels: { brood: 0, stingers: 0, wax: 0 }, points: 0 } } : blob.state,
   }),
+  // 9 brings the ladder (spec 06): every older save attempts Lilith, the only shell before it, bound to no vows; her fall, if she has fallen, is recorded and paid.
+  8: (blob) => ({ ...blob, version: 9, state: withLadder(blob.state) }),
 };
+
+/** Lilith, the shell every save before version 9 was laid out as. */
+const LILITH = shellById('lilith');
+
+/**
+ * A version 8 state with spec 06's ladder: attempting Lilith, no Queen
+ * powers, bound to no vows, out of the bivouac, and no royal jelly, unless her heart is held. Then her defeat is
+ * recorded, with no vows, at the credited time saved, and her first bounty
+ * paid (spec 06, Save). The bounty is the engine's, so a save migrated pays
+ * what her first defeat pays in play. A return report's start keeps the
+ * royal jelly there was then, so the report shows no tribute. Each session
+ * in the history records the planet its time was credited to: its habit's
+ * now, ☉ for none, as no habit could be re-attuned before version 9.
+ */
+function withLadder(state: unknown): unknown {
+  if (!isPlain(state)) return state;
+  const habits: unknown[] = Array.isArray(state.habits) ? state.habits : [];
+  const planetOf = (habit: unknown): unknown => {
+    const kept = habits.find((h) => isPlain(h) && h.id === habit);
+    return isPlain(kept) ? kept.planet : 'Sun';
+  };
+  const cells = isPlain(state.map) && isPlain(state.map.cells) ? state.map.cells : {};
+  const heart = cells[heartOf(LILITH)];
+  const fell = isPlain(heart) && heart.side === 'hive';
+  const jelly = fell ? bounty(LILITH, 0, []) : 0;
+  // A return report's start keeps the royal jelly then: none if she fell after it, else all there is (no tribute was paid before version 9).
+  const fellAt = isPlain(state.hive) && typeof state.hive.fellAt === 'number' ? state.hive.fellAt : null;
+  const start = (from: unknown): unknown =>
+    isPlain(from) ? { ...from, jelly: encode(D(fellAt !== null && typeof from.played === 'number' && fellAt > from.played ? 0 : jelly)) } : from;
+  return {
+    ...state,
+    ladder: { shell: 'lilith', defeats: fell ? [{ shell: 'lilith', vows: [], credited: state.credited }] : [] },
+    jelly: encode(D(jelly)),
+    queen: { fecund: 0, viaticum: 0, quickening: 0, temenos: 0 },
+    vows: [],
+    bivouac: null,
+    session: isPlain(state.session) ? { ...state.session, from: start(state.session.from) } : state.session,
+    report: isPlain(state.report) ? { ...state.report, from: start(state.report.from) } : state.report,
+    history: Array.isArray(state.history) ? state.history.map((e: unknown) => (isPlain(e) && e.kind === 'session' ? { ...e, planet: planetOf(e.habit) } : e)) : state.history,
+  };
+}
 
 /**
  * A version 6 state with spec 04's fields: the default orders (35% soldiers,
@@ -102,9 +146,9 @@ function withReportCounts(state: unknown): unknown {
   if (!isPlain(state) || !isPlain(state.hive) || !isPlain(state.map) || !isPlain(state.map.cells) || !isPlain(state.session)) return state;
   const cells = state.map.cells;
   const sideOf = (key: string): unknown => (isPlain(cells[key]) ? cells[key].side : undefined);
-  const start = typeof state.map.seed === 'number' ? Object.values(layOut(state.map.seed).cells).filter((c) => c.side === 'hive').length : 0;
+  const start = typeof state.map.seed === 'number' ? Object.values(layOut(state.map.seed, LILITH).cells).filter((c) => c.side === 'hive').length : 0;
   const ground = Object.keys(cells).filter((key) => sideOf(key) === 'hive').length;
-  const fellAt = sideOf(LILITH_HEART) === 'hive' ? state.hive.played : null;
+  const fellAt = sideOf(heartOf(LILITH)) === 'hive' ? state.hive.played : null;
   return {
     ...state,
     hive: { ...state.hive, cellsTaken: Math.max(0, ground - start), cellsLost: 0, fellAt },

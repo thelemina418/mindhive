@@ -45,6 +45,48 @@ export const TUNING = {
    */
   holds: { shell: 4000, growth: 1.25, shellHeart: 6, hive: 100 },
   /**
+   * The ladder (spec 06, Shells): each shell's columns and rows, in ladder
+   * order from Lilith (`SHELLS`). A shell at place p (Lilith 0) holds
+   * `holds.shell × holds^p` at depth 0, with the same growth per depth, and
+   * its strength and building prices are Lilith's × `prices^p`.
+   */
+  ladder: {
+    columns: [15, 16, 17, 19, 21, 23, 25] as readonly number[],
+    rows: [9, 9, 11, 11, 13, 13, 15] as readonly number[],
+    holds: 1.1,
+    prices: 1.75,
+  },
+  /**
+   * The bounty (spec 06, Settled): a shell's first defeat pays
+   * `base × growth^place` royal jelly (Lilith's place 0), each later defeat of
+   * it the first × `repeat^k` after k before, rounded to whole jelly.
+   */
+  bounty: { base: 10, growth: 1.8, repeat: 0.25 },
+  /**
+   * Tribute (spec 06, Settled): a defeated shell pays `share` of the bounty
+   * its last defeat paid per played hour, accruing per second, until the swarm.
+   */
+  tribute: { share: 0.02 },
+  /**
+   * The Queen powers (spec 06, Settled): each power's next level costs
+   * `price × growth^level` royal jelly. Fecund multiplies an attempt's
+   * starting brood by `factor^level`, Viaticum starts it with `amount × level`
+   * honey, Quickening multiplies the hatching by `factor^level`, and Temenos
+   * (one level) begins it with the build plan's first kind standing.
+   */
+  queen: {
+    fecund: { price: 5, growth: 2, factor: 1.5 },
+    viaticum: { price: 8, growth: 2, amount: 500 },
+    quickening: { price: 12, growth: 2, factor: 1.25 },
+    temenos: { price: 20, growth: 2 },
+  },
+  /**
+   * Vows (spec 06, Settled): each vow the attempt is bound to multiplies its
+   * bounty by `bounty`. Adamant multiplies the shell's recovery by `recovery`;
+   * Ascesis the starting brood and the hatching by `brood`.
+   */
+  vows: { bounty: 1.5, recovery: 1.5, brood: 0.75 },
+  /**
    * The brood (spec 02, Hatch): it starts at `start` bees and grows by
    * `hatch` bees/s plus `perCell` per cell the hive holds. Nothing caps it.
    */

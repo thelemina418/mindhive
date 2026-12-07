@@ -4,7 +4,8 @@
  */
 import type { Planet } from './planets';
 import type { NewHabit } from './plan';
-import type { BuildingKind, Length, Push, StrengthKind } from './state';
+import type { BuildingKind, Length, Push, QueenPower, StrengthKind, VowId } from './state';
+import type { ShellId } from './shells';
 import type { Concept } from './grimoire';
 
 export type Action =
@@ -20,6 +21,8 @@ export type Action =
   | { readonly type: 'setIntention'; readonly habit: string; readonly minutes: number | null; readonly at: number }
   | { readonly type: 'archiveHabit'; readonly habit: string; readonly at: number }
   | { readonly type: 'restoreHabit'; readonly habit: string; readonly at: number }
+  /** Moves a habit to another planet: in the bivouac only (ADR 0011). */
+  | { readonly type: 'reattuneHabit'; readonly habit: string; readonly planet: Planet; readonly at: number }
   /** The tab hidden or shown: hidden focus time may be held. */
   | { readonly type: 'hide'; readonly at: number }
   | { readonly type: 'show'; readonly at: number }
@@ -50,4 +53,15 @@ export type Action =
   /** One level of a strength kind bought with honey: its price paid, the kind raised by one (spec 05). */
   | { readonly type: 'buyLevel'; readonly kind: StrengthKind; readonly at: number }
   /** One allowance point bought with honey: its price paid, the allowance raised by one (spec 05). */
-  | { readonly type: 'buyPoint'; readonly at: number };
+  | { readonly type: 'buyPoint'; readonly at: number }
+  /** The swarm (spec 06): the attempt left, fallen or standing, for the bivouac. */
+  | { readonly type: 'swarm'; readonly at: number }
+  /** In the bivouac: the next attempt's shell, any defeated or the next one up. */
+  | { readonly type: 'chooseShell'; readonly shell: ShellId; readonly at: number }
+  /** In the bivouac: one level of a Queen power bought with royal jelly (spec 06, Queen powers). */
+  | { readonly type: 'buyPower'; readonly power: QueenPower; readonly at: number }
+  /** In the bivouac, once vows are shown: a vow taken for the next attempt, or set aside (spec 06, Vows). */
+  | { readonly type: 'takeVow'; readonly vow: VowId; readonly at: number }
+  | { readonly type: 'setAsideVow'; readonly vow: VowId; readonly at: number }
+  /** The bivouac left: the attempt on the chosen shell begins, in tending. */
+  | { readonly type: 'leaveBivouac'; readonly at: number };

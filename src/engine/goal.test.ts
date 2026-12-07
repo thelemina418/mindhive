@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { advanceTo, goal, initialState, LILITH_HEART } from './engine';
+import { advanceTo, goal, initialState } from './engine';
 import { acted, focusing } from './cadence.test-helper';
-import { crafted } from './ground.test-helper';
+import { crafted, LILITH_HEART } from './ground.test-helper';
 
 const AT = 50 * 60_000;
 
@@ -14,7 +14,7 @@ describe('the Goal (spec 03, The Goal)', () => {
     expect(goal(acted(tended, { type: 'moveBuilding', from: '-1,2', to: '2,0', at: AT }))).toBe("Take Lilith's heart");
   });
 
-  it('says she has fallen once the hive holds her heart', () => {
-    expect(goal(crafted({ [LILITH_HEART]: { side: 'hive' } }))).toBe('Lilith has fallen');
+  it('reads Swarm once the hive holds her heart (spec 06, Goal lines)', () => {
+    expect(goal(crafted({ [LILITH_HEART]: { side: 'hive' } }))).toBe('Swarm');
   });
 });

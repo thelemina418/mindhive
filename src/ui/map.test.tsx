@@ -3,10 +3,10 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { render } from 'preact';
 import { signal } from '@preact/signals';
 import { App, type View } from './App';
-import { depthOf, initialState, LILITH_HEART, type Cell, type GameState } from '../engine/engine';
+import { depthOf, initialState, type Cell, type GameState } from '../engine/engine';
 import { D } from '../engine/num';
 import { acted } from '../engine/cadence.test-helper';
-import { broodOf } from '../engine/ground.test-helper';
+import { broodOf, LILITH_HEART } from '../engine/ground.test-helper';
 
 /** Draws the App for `state`, its Opening seen, into a fresh container. */
 function draw(state: GameState) {
@@ -74,8 +74,8 @@ describe("Lilith's map on screen (spec 02, Drawing it)", () => {
 
   it('marks Lilith’s heart from the first frame', () => {
     const root = draw(initialState(11));
-    expect(root.querySelectorAll('.lilith-heart')).toHaveLength(1);
-    expect(cellAt(root, LILITH_HEART).querySelector('.lilith-heart')).not.toBeNull();
+    expect(root.querySelectorAll('.shell-heart')).toHaveLength(1);
+    expect(cellAt(root, LILITH_HEART).querySelector('.shell-heart')).not.toBeNull();
   });
 
   it('shows nothing in the Inspector until a cell is clicked, then its side · depth · deposit line', async () => {
@@ -176,6 +176,15 @@ describe('the contest (spec 02, Drawing it)', () => {
     expect(root.querySelectorAll('.held .notch')).toHaveLength(3);
   });
 
+  it('notches the same strikes fewer under Adamant, the ground recovering ×1.5 (spec 06, Vows)', () => {
+    // As above, each cell recovering 18.75/s: ratios 2.24, 0.93 and 0.56.
+    const root = draw({ ...withBrood(initialState(11), 200), vows: ['adamant'] });
+    expect(cellAt(root, '-1,2').querySelectorAll('.notch')).toHaveLength(2);
+    expect(cellAt(root, '0,2').querySelectorAll('.notch')).toHaveLength(1);
+    expect(cellAt(root, '1,-2').querySelectorAll('.notch')).toHaveLength(1);
+    expect(root.querySelectorAll('.shell .notch')).toHaveLength(4);
+  });
+
   it('draws the hold of every hive cell on the front in the hive hue, notched by push back ÷ recovery', () => {
     expect(draw(initialState(11)).querySelectorAll('[data-cell].held .rim')).toHaveLength(3);
     // No bees: recovery 0.3/s. 1,0 is pressed by 2,-1 and 1,1 (0.12/s each): 0.24/s, ratio 0.8, one notch.
@@ -191,8 +200,8 @@ describe('the contest (spec 02, Drawing it)', () => {
   });
 
   it('shows Lilith fallen once her heart is taken', () => {
-    expect(draw(initialState(11)).querySelector('.lilith-heart.fallen')).toBeNull();
-    expect(draw(withCells({ [LILITH_HEART]: { side: 'hive', hold: D(100) } })).querySelector('.lilith-heart.fallen')).not.toBeNull();
+    expect(draw(initialState(11)).querySelector('.shell-heart.fallen')).toBeNull();
+    expect(draw(withCells({ [LILITH_HEART]: { side: 'hive', hold: D(100) } })).querySelector('.shell-heart.fallen')).not.toBeNull();
   });
 });
 

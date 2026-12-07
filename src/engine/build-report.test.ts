@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { advance, advanceTo, goal, grimoireEntries, LILITH_HEART, returnReport, type GameState } from './engine';
+import { advance, advanceTo, goal, grimoireEntries, returnReport, type GameState } from './engine';
 import { D } from './num';
 import { acted, focusing } from './cadence.test-helper';
-import { crafted } from './ground.test-helper';
+import { crafted, LILITH_HEART } from './ground.test-helper';
 import { planned, saved } from './plan-edits.test-helper';
 
 const MIN = 60_000;
@@ -21,7 +21,7 @@ describe('the return report’s deployments (spec 04, Settled)', () => {
     const lines = returnReport(s);
     expect(lines.find((l) => l.kind === 'deployed')).toEqual({ kind: 'deployed', name: 'Deployed', value: '2', detail: 'comb · fort' });
     // The front doesn't stall in the first session, so the report has no stall line.
-    expect(lines.map((l) => l.kind)).toEqual(['header', 'ground', 'deposits', 'deployed', 'honey', 'bees', 'lilith', 'banked']);
+    expect(lines.map((l) => l.kind)).toEqual(['header', 'ground', 'deposits', 'deployed', 'honey', 'bees', 'heart', 'banked']);
   });
 
   it('names a kind deployed more than once with its count', () => {
@@ -63,8 +63,8 @@ describe('the Goal with buildings (spec 04, Settled)', () => {
     expect(tended.buildings['-1,2']).toBe('comb');
     expect(goal(tended)).toBe('Deploy a comb on a deposit');
     expect(goal(acted(tended, { type: 'moveBuilding', from: '-1,2', to: '2,0', at: 50 * MIN }))).toBe("Take Lilith's heart");
-    // Lilith fallen, her fall is the Goal whatever stands.
-    expect(goal(crafted({ [LILITH_HEART]: { side: 'hive' } }))).toBe('Lilith has fallen');
+    // Lilith fallen, Swarm is the Goal whatever stands (spec 06, Goal lines).
+    expect(goal(crafted({ [LILITH_HEART]: { side: 'hive' } }))).toBe('Swarm');
   });
 });
 

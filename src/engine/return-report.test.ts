@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { advanceTo, depthOf, initialState, LILITH_HEART, permits, returnReport, type Cell, type GameState } from './engine';
+import { advanceTo, depthOf, initialState, permits, returnReport, type Cell, type GameState } from './engine';
 import { D } from './num';
 import { acted, focusing, hiddenAt } from './cadence.test-helper';
-import { crafted } from './ground.test-helper';
+import { crafted, LILITH_HEART } from './ground.test-helper';
 
 const MIN = 60_000;
 
@@ -49,7 +49,7 @@ describe('the return report (spec 03, The return report)', () => {
       { kind: 'deployed', name: 'Deployed', value: '2', detail: 'comb · fort' },
       { kind: 'honey', name: 'Honey', value: '+13\u2009358', detail: null },
       { kind: 'bees', name: 'Bees', value: '+61', detail: '461' },
-      { kind: 'lilith', name: 'Lilith', value: '10 cells to her heart', detail: 'was 13' },
+      { kind: 'heart', name: 'Lilith', value: '10 cells to her heart', detail: 'was 13' },
       { kind: 'banked', name: 'Breather banked', value: '10 min', detail: null },
     ]);
   });
@@ -95,7 +95,7 @@ describe('the return report (spec 03, The return report)', () => {
     const ended = acted(advanceTo(s, 2 * MIN), { type: 'endFocus', at: 2 * MIN });
     expect(returnReport(ended)[0]).toEqual({ kind: 'falls', name: 'Lilith falls', value: '1 min in', detail: null });
     expect(returnReport(ended)[1]).toEqual({ kind: 'header', name: '2 min of focus', value: null, detail: null });
-    expect(kinds(ended)).not.toContain('lilith');
+    expect(kinds(ended)).not.toContain('heart');
   });
 });
 

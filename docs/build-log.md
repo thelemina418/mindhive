@@ -4345,3 +4345,397 @@ Pace grid · 40h · overrides fort.recovery=1
 - **The guardrail's "3 of 3" is thin**: Lilith falls at 2:44 on seed 0, so the could-afford guardrail (at least 3 in 4 tendings affording at most 2) rests on only three tendings before the fall. Every seed reads 3 of 3: one tending over 2 would make it 2 of 3, a miss, so the pin shows little margin.
 - **The wax-and-fort check** (#253 Further Notes: the fort move still changes something after the first hour with wax bought), run on a one-off copy of `run.ts` (not committed) that buys a wax level at the first tending wax is affordable, before the plain player's own buying: `npx tsx <scratchpad>/pace-wax.mts` (seeds 0 and 5, 10 hours). Wax was forced at 1.67h credited on both. **The fort still moves**: seed 0, fort moves per credited hour `1 · 1 · 1 · 0`, 2 tendings after the first hour (the one at about 2.5h after the wax); seed 5, `1 · 1 · 1 · 1`, 3. Wax displaces the brood level the plain player buys in that tending (`wax, stingers` instead of `stingers, brood`), and the fall slips: seed 0 2:44:11 → 3:03:48 (in band), seed 5 3:20:00 → 3:59:58 (missed).
 - **A narrower push doesn't meet both targets on these tables** (#258 said only a narrower push or a smaller shell would): the committed plain player with its push set by `setPush` at the start (`npx tsx <scratchpad>/pace-push.mts`, a one-off, seeds 0, 1, 4, 5, 7, 42, 10 hours). `heart`: changes of hands 53 to 57 in the second hour (worse than `wide`'s 42), Lilith at 3:34:54 to 3:41:32 (missed on every seed), the afford guardrail 2 of 4 on three seeds. `deposits`: 45 to 55, Lilith at 3:33:24 to 4:10:00 (missed on every seed). Either way the hive holds about 101 cells by the heart: a narrower push changes where it advances, not how much ground it takes. A smaller shell was not tried. The miss stays open for the author (`docs/spec/05-strength.md`, Pace targets).
+
+## Rewrite 06: The ladder
+
+### #261 Ladder 06: Shells from one table
+
+**Built**
+- **`SHELLS`** (`src/engine/shells.ts`, a leaf: imports only `TUNING`): the seven lower shells in ladder order, Lilith to Gha'agsheblah, each a `Shell` of `id` (`ShellId`: `lilith`, `gamaliel`, `samael`, `aarab-zaraq`, `thagirion`, `golachab`, `ghagsheblah`), `place`, `name`, `averse` (its sphere), `columns`, `rows`, `holds` (`base`, `growth`, `heart`), `pushBack` (`base`, `growth`), `deposits` (`x8`, `x4`) and `prices`. Lilith's entry is chunk 05's tables; each later one's `holds.base` is `holds.shell × ladder.holds^place` and its `prices` `ladder.prices^place`. `shellById`, `shellOf(state)` and `isShellId`.
+- **`TUNING.ladder`**: `columns` [15, 17, 19, 21, 23, 25, 27], `rows` [9, 9, 11, 11, 13, 13, 15], `holds` 1.25, `prices` 1. `holds`, `deposits` and `pushBack` stay Lilith's keys, read into every entry.
+- **The state names the shell attempted**: `GameState.ladder`, a `Ladder` of `shell`. `initialState(seed, shell = 'lilith')`.
+- **The map reads the shell's grid** (`src/engine/map.ts`): `layOut(seed, shell)`, `mapCells(shell)`, `heartOf(shell)`, `neighbours(shell, key)` and `fullShellHold(shell, key)`; grids are laid out once per shell. `HEART` (`0,0`) and `depthOf` are unchanged: the Heart is the axial origin on every shell. `LILITH_HEART` is gone from the engine (tests read it from `ground.test-helper.ts`, with `LILITH`).
+- **The current shell's heart and table everywhere they were Lilith's**: `front.ts` (`frontOf`, `hiveFrontOf`, `pushKey`, `strikableFront`, `strikesBy`, `press`, `pushedOn`, `fortCovers`, `fortRecovery`, `heldRecovery`, `judge`, `shellRecovery` take the shell first; `fallen` reads `heartOf(shellOf(state))`; `standsFast` is depth 0 or 1), `play` (reads the shell once at its start), `hive.ts`, `buildings.ts` (`price(shell, kind)`, `ready`, `siteOn`), `strength.ts` (`levelPrice(shell, …)`, `pointPrice(shell, …)`), the return report (`<Shell> falls · n min in`; the distance line `<Shell> · n cells to her heart`, its kind renamed `lilith` → `heart`), the Goal (`Take <Shell>'s heart`, `<Shell> has fallen`) and the Inspector (`Gha'agsheblah · depth 5`, `Gha'agsheblah’s heart`).
+- **The map draws any shell** (`src/ui/ShellMap.tsx`): its view box is the shell's grid, padded, scaled into the plate; the heart mark's class is `shell-heart` (was `lilith-heart`), and the plate carries `data-shell`. `src/ui/flock.ts` walks the shell's grid.
+- **`?shell=`** in development builds (`src/ui/shell-param.ts`, `main.tsx`): a new game begins on that shell. `npm run measure -- --record --shell <id>` uses it.
+- **Save v9** (`src/save/migrations.ts`): `SAVE_VERSION` 9; `MIGRATIONS[8]` fills `ladder: { shell: 'lilith' }` as a literal. Versions 1 and 4 lay out and read Lilith by name. `shape.ts` checks `ladder` (`ladderFits`) and fits the state against a fresh game on that shell, so a map that isn't the shell's is refused. The built-save import is unchanged (it starts on Lilith).
+- **Docs**: `docs/spec/06-ladder.md`'s Open section is now **Settled**, with #260's decisions; spec 02's changes-of-hands target is struck through and marked retired, and spec 05's open miss closed, citing the author's decision in #260; `GLOSSARY.md`'s **Shell** (differs by layout only) and **Ladder** (place decides size and holds); **Flicker** in `progression-map.md`'s pacing law.
+- **Tests**: `src/engine/shells.test.ts` (the table's order and spheres, Lilith's layout against `src/engine/fixtures/lilith-layouts.json`, recorded from chunk 05's `layOut` before this change, sizes and holds growing, the hearts, flat prices), `src/engine/ladder-play.test.ts` (a later shell struck, pushing back, falling at its own heart, named by the Goal and the report), `src/save/ladder-save.test.ts` (v8 → v9, a Gha'agsheblah round trip, refusals, the built import), `src/ui/ladder-map.test.tsx` (Gha'agsheblah drawn whole and scaled, the Inspector), `src/ui/shell-param.test.ts`, `scripts/measure-args.test.ts`.
+
+**Improvised**
+- **`ladder.holds` starts at 1.25**, one depth's growth a place (#260 left it to the re-derivation). Rows 9 for Gamaliel make her larger than Lilith by columns alone.
+- **`ladder` holds only the shell attempted** for now; #262 adds `defeats` to it.
+- **Names are spelt as `progression-map.md` spells them**, with a plain apostrophe (`A'arab Zaraq`, `Gha'agsheblah`), so the Goal reads `Take Gha'agsheblah's heart`. The Inspector's possessive keeps its typographic one (`Gha'agsheblah’s heart`).
+- **The Goal's last line is `<Shell> has fallen`** until #262 replaces it with `Swarm`.
+- **Building prices round to whole honey** under `ladder.prices`, as strength's already did; at 1 nothing changes.
+- **The shell's grid is cached per table entry** (a `WeakMap`), not per size, so `neighbours` stays a lookup in `play`'s loop. The fast set's "8 simulated hours in under a second" read about 930 ms before and 960–980 ms after on this machine, within its load-scaled budget.
+- **The measure report names the shell** (`from seed 5 on ghagsheblah`) only when it isn't Lilith, so Lilith's line reads as before.
+
+`npm run measure -- --record` passes on Lilith (seed 5: 136 dots, 11 cells struck) and with `--shell ghagsheblah` (136 dots, 3 cells struck).
+
+Pace: this ticket changes `play` and `TUNING`, but leaves every number Lilith's play reads as it was: her layout is equal cell for cell, her holds are `4000 × 1.25^0`, and every price × 1. No times moved: pace ran in CI on this branch (run 47724726043) and every pin passed unchanged. The pins wait for #269.
+
+### #262 Ladder 06: Defeat and bounty
+
+**Built**
+- **The state keeps every defeat and the royal jelly**: `Ladder.defeats`, a list of `Defeat` (`{ shell, vows, credited }`), one entry per defeat, kept forever; `GameState.jelly`, a `Num`; `GameState.vows`, the vows the attempt is bound to (`VowId`, a string until the vows are named), empty until #267. `initialState` starts them empty and at 0.
+- **`src/engine/ladder.ts`**: `defeatsOf(defeats, shell)`, `bounty(shell, before, vows)` (`bounty.base × bounty.growth^place × bounty.repeat^before × vows.bounty^vows`, rounded to whole jelly), `bountyNow(state)` (what the shell attempted pays at its next defeat), `paid(defeats, i)` (what a recorded defeat paid, derived), `defeat(state)` and `showsJelly(state)`. Exported from `engine.ts`.
+- **`TUNING.bounty`** `{ base: 10, growth: 1.8, repeat: 0.25 }` and **`TUNING.vows`** `{ bounty: 1.5 }`.
+- **Defeat in `play`**: the step the heart is taken records the defeat and pays the bounty into `jelly` (`defeat`), then stops as before. Nothing after it plays or pays.
+- **The return report**: `Royal jelly · +n · bounty` (kind `bounty`, after honey) when the shell fell during the session or breather, from the last defeat recorded. The fall line was generalised in #261.
+- **The ledger**: `Royal jelly · n` after the bees (`ledgerLines(...).jelly`, null until `showsJelly`).
+- **The Goal**: `Swarm` once the shell has fallen; `<Shell> has fallen` is gone. Spec 03's Goal paragraph notes it.
+- **The Grimoire**: **Royal jelly** and **Bounty**, after Lilith, derived from the defeats (no flag).
+- **Save v9**: `MIGRATIONS[8]` (`withLadder`) also fills `defeats`, `jelly` and `vows`. A v8 save whose Lilith's heart is held gets her defeat recorded (no vows, its credited seconds) and her first bounty paid. `shape.ts` checks each defeat (`defeatFits`) and the vows. The built-save import starts at 0 jelly with no defeats (it spreads `initialState()`).
+- **Glossary**: **Royal jelly** (paid by bounty and tribute, kept by the swarm, spent in the bivouac) and **Bounty** (a later shell's first is larger).
+- **Tests**: `src/engine/bounty.test.ts` (the fall pays once and stops play, a repeat defeat, later shells pay more, the report's line, the Grimoire), `src/ui/bounty.test.tsx` (through the host: no jelly on a fresh ledger; the report, ledger and Goal after a fall), `src/save/ladder-save.test.ts` (v8 → v9 with and without Lilith fallen, a round trip, refusals, the built import).
+
+**Improvised**
+- **A defeat's `credited` is the credited seconds when the `play` call that took the heart began**, after that call's focus is credited: `play` doesn't know how much of its time was credited. Within one call it can be later than the fall by up to that call's length.
+- **The bounty's vow factor is in now** (`TUNING.vows.bounty`, ×1.5 a vow), so `bounty` is #260's whole formula. With no vows it multiplies by 1. #267 names the vows.
+- **The report reads the bounty from the defeats** (`paid`), not from a jelly field on the report's start. `ReportStart` is unchanged, so the save's starts need no migration. #263's tribute line may need a start.
+- **Rounding is `Math.round`**: Lilith's second defeat pays 3 (2.5 rounded up).
+- **The migration pays the engine's bounty** (`bounty(LILITH, 0, [])`), not a literal, so a migrated fall pays what her first defeat pays in play after #269 re-derives it.
+- **Royal jelly sits on the ledger after the bees**, before the front's word.
+
+Pace: this ticket changes `play` (and adds `TUNING` keys no Lilith play reads before her fall). The fall step now records the defeat and pays the bounty, and play still stops there, so nothing the plain player meets moves. No times moved: pace ran in CI on this branch (run 47725969574, check, fast and pace green) and every pin passed unchanged. The pins wait for #269.
+
+### #263 Ladder 06: Tribute
+
+**Built**
+- **Tribute in `play`**: once the shell has fallen, `play` no longer returns the state untouched. Over the played time (whole milliseconds, as `play` counts it) it pays `tribute.share` of the bounty the last defeat paid per played hour into `jelly`, and changes nothing else: no step plays, `hive` (its `played`, `carry`, `fellAt`) and the map stay as they were. The play call that takes the heart pays tribute for the rest of its time after the fall's step, so many small advances pay what one large one does. A breather plays ×`TUNING.breather`, so it pays at that rate; tending plays nothing, so it pays nothing. A fallen shell with no defeat recorded pays nothing.
+- **`src/engine/ladder.ts`**: `tribute(defeats, ms)` (the jelly `ms` of play pays) and `tributeSince(state, from)` (the jelly gained since a report's start, less the bounty of a fall since).
+- **`TUNING.tribute`** `{ share: 0.02 }`.
+- **`ReportStart.jelly`**: the royal jelly when a session began or a breather was taken (`reportStart`). `shape.ts`'s `startFits` checks it.
+- **The return report**: `Royal jelly · +n · tribute` (kind `tribute`, after the bounty line), shown when the tribute paid during it reads above 0 to the hundredth.
+- **The Grimoire**: **Tribute**, after Bounty, a flagged concept (`FLAGGED`): recorded the first time a session's or breather's start shows tribute paid since.
+- **Save v9**: `MIGRATIONS[8]` (`withLadder`) also gives a kept report start (`session.from`, `report.from`) its jelly: 0 if Lilith fell after it, else the jelly the migration pays, so a migrated report shows no tribute.
+- **Glossary**: **Tribute** accrues during sessions and breathers only, never in tending.
+- **Tests**: `src/engine/tribute.test.ts` (a session's rate, a breather's ×2, small advances against one large one, tending pays nothing, nothing but jelly changes, a repeat defeat's smaller tribute, the report's line after a session and a breather, no line before a fall or under a hundredth, the Grimoire's flag), `src/ui/bounty.test.tsx` (the line on screen after a session following a fall), `src/save/ladder-save.test.ts` (a v8 report of the fall keeps no tribute; a start's jelly round-trips). `bounty.test.ts`'s "nothing more is paid" now expects an hour's tribute.
+
+**Improvised**
+- **The tribute line's number is to the hundredth, truncated** (`+0.2`, `+0.03`), and `fmt` from 10: Lilith pays 0.2 an hour, so a whole number would read `+0` for any session under five hours. The line shows only when that number isn't 0, as the honey line does. The ledger still shows whole jelly (`fmt`).
+- **The report keeps the jelly at its start** (`ReportStart.jelly`) rather than deriving tribute from time: `play` keeps no played time after the fall, so the time a report covers after it can't be read back. This is what #262 left open.
+- **The fall's own play pays tribute after the fall's step**: `play` advances whole steps, but the fall's call has time left over; paying it keeps many small advances equal to one large one. A session in which the shell falls can show both the bounty and a tribute line.
+- **Tribute is flagged in the Grimoire, not derived**: jelly is spent in the bivouac (#265), so the state can't later tell that tribute was paid.
+- **Tribute stops at the swarm by construction**: it is paid while `fallen(state)`, the current shell's heart held. #264's swarm and new attempt clear that.
+
+Pace: this ticket changes `play` after the fall only. The plain player stops at Lilith's fall (`src/pace/run.ts` plays while `!fallen`), so no pace time can move. No times moved: pace ran in CI on this branch (run 47727858041, check, fast and pace green) and every pin passed unchanged. The pins wait for #269.
+
+### #264 Ladder 06: Swarm and the bivouac
+
+**Built**
+- **`GameState.bivouac`**: a `Bivouac` (`{ shell, vows }`, the choice in progress) or null during an attempt. While it is open, `ladder.shell` is the shell chosen and the map its layout as leaving will lay it out, so the Goal, the map and the Inspector read the chosen shell with no new code.
+- **`attempt(seed, shell)`** (`src/engine/state.ts`): what an attempt begins with, `shell` laid out from `seed`, no honey, no buildings, no strength and a new hive. `initialState` spreads it; the swarm and leaving rebuild those fields from it and keep the rest.
+- **`src/engine/swarm.ts`**: `showsSwarm` (any defeat recorded, not in the bivouac), `swarmAsks` (the confirmation's line from a standing shell, null from a fallen one), `nextUp(defeats)` (the shell after the highest defeated, or Gha'agsheblah at the top), `nextSeed(seed)` (the first roll of the seed's own generator), `rallyOn(orders, cells)` and `swarm`. The swarm clears the attempt (`attempt` from `nextSeed(map.seed)` and the next shell up), the vows bound and the build plan's progress (`next` 0); it keeps jelly, the ladder, habits, history, planet time, credited time, intentions, the Grimoire, deeds, the orders, the plan's kinds and a banked breather; it opens the bivouac on the next shell up with no vows. Tribute stops: the new map stands.
+- **`src/engine/bivouac.ts`**: `inBivouac`, `mayChoose`, `chooseShell` (re-lays the map from the same seed for the shell chosen), `leaveBivouac` (a new attempt on the chosen shell from that seed, the bivouac's vows bound, the orders kept with a rally marker off the new ground cleared, the plan at its first kind, tending) and the readout `ladderReadout(state)` (`ShellReadout`: `{ shell, name, defeats, bounty, chosen }` for each open shell, the bounty under the vows taken). `opens(defeats, shell)` is in `ladder.ts`: Lilith always, every other on the first defeat of the one before.
+- **Actions**: `swarm` (waits as Begin focus does: focus, a breather, the honesty report and the return report), `chooseShell(shell)` and `leaveBivouac` (tending, in the bivouac only). `beginFocus` and `takeBreather` are refused in the bivouac. `advance` and `advanceTo` pass no time there (`pass` returns at once), in any mode.
+- **The Goal**: in the bivouac, `Take <chosen shell>'s heart`, ahead of the attempt's lines.
+- **The Grimoire**: **Swarm**, **Bivouac** and **Ladder** after a new flagged concept, `Swarm` (set by the swarm itself, and by `noteConcepts` in the bivouac); one entry per later shell (`Gamaliel`, … `Gha'agsheblah`, each `Averse to <sphere>`, built from `SHELLS` by `byLaterShell`), derived from `opens`.
+- **UI**: Swarm in the session bar beside Begin focus and the breather, once `showsSwarm` holds, drawn disabled while `permits` waits; from a standing shell it is replaced by one line, `Swarm · Gamaliel stands · no bounty`, with `Swarm` and `Stay` (`.swarm-ask`). In the bivouac the session bar (`data-mode="bivouac"`) names the mode, `Bivouac`, and holds `Take flight`; the ledger shows royal jelly alone; the map plate draws the chosen shell faint (`ShellMap`'s `faint`: no flock, no front marks, cells at 0.45 opacity) and the Inspector reads its cells (who and where, a shell cell's hold) with no actions; the panel (`src/ui/Bivouac.tsx`, `BivouacPanel`) lists its groups, for now the shells (`Samael · not yet defeated · bounty 32`, `Choose`/`Chosen`). `src/ui/bivouac.css`.
+- **Save v9**: `MIGRATIONS[8]` (`withLadder`) also sets `bivouac: null`; `shape.ts` checks it (`bivouacFits`: null, or a shell on the ladder equal to `ladder.shell` and its vows). A reload in the bivouac returns to it.
+- **Glossary**: **Swarm** (offered once any shell has fallen, asked once from a standing one) and **Bivouac** (the chosen shell's layout shown there; the session bar's action is `Take flight`).
+- **Tests**: `src/engine/swarm.test.ts` (refused before a defeat, waits in focus and breathers, refused in the bivouac; what it clears and keeps from a fallen and a standing shell; the seed; the banked breather; the Grimoire; time in the bivouac; focus and breathers refused), `src/engine/bivouac.test.ts` (the readout, choosing only defeated shells and the next up, never on jelly, the Goal, the shells' Grimoire entries, leaving, the rally marker kept or cleared, a bounty readout equal to the jelly the fall then pays), `src/ui/swarm.test.tsx` (through a tab: absent before the fall, disabled in focus, the bivouac's mode, action, faint map, shells and Goal, the Inspector, choosing and leaving, the ask from a standing shell, a reload, the Grimoire), `src/save/bivouac-save.test.ts`. `lastCell(shell)` joins `ground.test-helper.ts`.
+
+**Improvised**
+- **The leaving word is `Take flight`**: a swarm clusters in a bivouac while it chooses, then takes flight to its new site. It names the move, not a menu (`Bivouac`'s _Avoid_ list), and stays clear of `Begin focus`.
+- **The fresh seed is drawn at the swarm, not at leaving**: the bivouac shows the chosen shell "as it will be laid out", so the layout must exist before leaving. `chooseShell` re-lays the same seed for another shell, and leaving lays out the chosen shell from it again. The seed is the first roll of the last map's seed (`rolls(seed)()`, × 2^32).
+- **In the bivouac `ladder.shell` is the shell chosen** (equal to `bivouac.shell`, which `shape.ts` enforces), so the map and the shape check agree on one shell. `bivouac.shell` is kept as #260 names it.
+- **A rally marker off the chosen shell's ground is cleared when the shell is chosen**, not only at leaving: the save refuses a rally off the map. The swarm never clears it, as the next shell up is never smaller than the one left. Leaving checks again.
+- **Swarm waits as Begin focus does** (the honesty report answered and the return report closed), so a report never compares the hive with another attempt's.
+- **Swarm sits in the session bar**, with the other actions that change the mode; its ask replaces it in place, so the bar keeps one row.
+- **The bivouac's ledger shows royal jelly alone**: honey, bees and the front are the attempt's, and none has landed yet. The orders, build plan and strength panels are not drawn there; the orders are kept and act on the next attempt.
+- **The shell rows' numbers read `not yet defeated` and `defeated n`**, and the chosen shell's button reads `Chosen`, drawn pressed and disabled (choosing it again is refused).
+- **The panel is a list of groups** (`GROUPS` in `Bivouac.tsx`, each a name and its rows as `BivouacRow`s), so the vows and the Queen powers join it as groups.
+- **After leaving, the Goal reads `Deploy a comb on a deposit`**, as on every attempt (#260's Goal lines); the ticket's "the Goal naming its heart" holds once a comb stands on a deposit. In the bivouac it names the chosen shell's heart.
+- **`heldSinceBivouac` is untouched**: re-attuning and its rule are #265's.
+
+Pace: this ticket changes neither `play` nor `TUNING` nor the plain player (`pass` returns at once only in the bivouac, which the plain player never enters yet), so nothing moved. Pace was not run.
+
+### #265 Ladder 06: Re-attuning habits in the bivouac
+
+**Built**
+- **`reattuneHabit(habit, planet)`** (action; `reattuneHabit` and `mayReattune` in `src/engine/habits.ts`): moves an active habit to another planet, in the bivouac only (waits as tending does), to a planet holding no other active habit. ☉ takes one like any planet (ADR 0013). It changes only the habit's planet: history, intention and `planetTime` stay where they are, so the sessions to come level the new planet.
+- **"Since the bivouac"** (`heldSinceBivouac`): the swarm clears it, and in the bivouac it is not read: any planet holding no active habit may take one there (create, restore or re-attune), and taking one there does not add to it. `leaveBivouac` sets it to the planets holding an active habit as it is left (`heldNow`), so the rule reads "since the bivouac was last left": a planet freed by archiving during the attempt waits for the next bivouac, and a planet holding none as the bivouac is left takes a habit at once.
+- **The Almanac**: in the bivouac each habit row gains a `Planet` row with a select (`<habit> planet`) offering its own planet and the planets free, in Tree order; a choice sends `reattuneHabit`. Outside the bivouac the row is not drawn.
+- **Glossary**: **Bivouac** names re-attuning; **Habit** states the rule.
+- **Tests**: `src/engine/reattune.test.ts` (refused in tending, after a fall and after leaving; moved in the bivouac with planet time and history unchanged; onto ☉ and back; refused onto another habit's planet, its own, for an archived or unknown habit; a planet freed by archiving waits through the attempt and the swarm, takes a new habit or its own back in the bivouac, and waits again after leaving), `src/ui/reattune.test.tsx` (through a tab: no planet select in tending or after leaving; in the bivouac it offers the free planets and moves the habit).
+
+**Improvised**
+- **"Cleared when the player enters" and "clears at leaving" both hold**: the ticket clears `heldSinceBivouac` at the swarm, #260 at `leaveBivouac`. Clearing it to empty at leaving would free every planet whose habit is archived later in the attempt at once, breaking the rule the ticket keeps; so leaving sets it to the planets holding a habit then (they have held one since), and the bivouac ignores it.
+- **Only an active habit is re-attuned.** An archived habit keeps its planet; restoring it in the bivouac needs that planet free, as before.
+- **The control is a select in the habit's row, labelled `Planet`**, beside `Intention`, not in the row menu: in the bivouac it is the row's one new choice, and its options are the planets the engine allows.
+- **The day view reads a session's planet from its habit now** (as it did before): sessions have no planet of their own in the history, so after re-attuning a habit's past sessions are drawn on its new planet. `planetTime` and the levels are unchanged.
+
+Pace: not pace-moving (no change to `play`, `TUNING` or the plain player, who never re-attunes). Pace was not run.
+
+### #266 Ladder 06: Queen powers
+
+**Built**
+- **`GameState.queen`** (`Queen`, each `QueenPower`'s level from 0; `QUEEN_POWERS`, `NO_QUEEN` in `src/engine/state.ts`): kept by the swarm and the save, never cleared.
+- **Four powers**, named in `GLOSSARY.md` first: **Fecund** (starting brood × `factor^level`), **Viaticum** (`amount × level` starting honey), **Quickening** (the hatching × `factor^level` in every attempt, multiplied with brood strength) and **Temenos** (one level: the build plan's first kind standing on the Heart's ring at the attempt's first frame).
+- **`TUNING.queen`**: `fecund { price 5, growth 2, factor 1.5 }`, `viaticum { price 8, growth 2, amount 500 }`, `quickening { price 12, growth 2, factor 1.25 }`, `temenos { price 20, growth 2 }`.
+- **`src/engine/queen.ts`**: `MOST_LEVELS` (Temenos 1), `held`, `powerPrice` (`price × growth^level`), `mayBuyPower` (in the bivouac, a level left, the jelly covering the price), `buyPower`, `quickening`, `startingBrood`, `startingHoney`.
+- **The action `buyPower(power)`** (tending, bivouac only, through `permits`).
+- **Leaving the bivouac** (`leaveBivouac` → `crowned` in `bivouac.ts`) applies the powers on top of `attempt(...)`: the brood (cast as a new attempt casts it), the honey, and with Temenos the plan's first kind at `deploySite` (on a new attempt every free held cell is on the ring), no honey paid, its points used, the plan moved on to its second kind.
+- **`hatchRate(cells, strength, queen)`** (`hive.ts`) takes the Queen, so `play` and the strength panel's Brood row read Quickening.
+- **`queenReadout(state)`** (`src/engine/queen-readout.ts`): each power's `{ power, name, level, effect, unit, before, after, price, affordable }`; `before`/`after` measure the attempt the bivouac will begin (bees, honey, hatching a minute on the chosen shell's first frame, buildings standing), `price` null once every level is held.
+- **The bivouac panel**: a `Queen powers` group after the shells (`powerRow` in `Bivouac.tsx`): `Fecund · 0 · starting brood ×1.5 · 400 → 600`, one button carrying the price (`5 jelly`, or `Held`), disabled where `permits` refuses.
+- **The Inspector**: on the Heart, during an attempt, `Queen powers · Fecund 1 · Temenos` (`queenLine` in `inspect.ts`), no control. The Heart has no building, strike or push back, so it shows at most four lines.
+- **The Grimoire**: **Queen power**, after Bivouac, appearing with it at the first swarm.
+- **`showsBuildPlan`** also holds while any building stands, so Temenos's building shows the plan and its allowance from the first frame.
+- **Save v9**: `withLadder` (`MIGRATIONS[8]`) adds `queen` at 0 for each power; `shape.ts` `queenFits` (each a whole level, Temenos at most 1). A built save's import starts with none.
+- **Tests**: `src/engine/queen.test.ts` (prices, refusals, Temenos's one level, outside the bivouac; each power on the first frame or play; an empty plan founds nothing; powers through a swarm; the readout, and its `after` against the attempt; the Grimoire), `src/ui/queen.test.tsx` (the panel's rows and prices, a purchase spending the ledger's jelly and raising its row, the Heart's Inspector line after leaving), `src/save/queen-save.test.ts` (round trips in and out of the bivouac, bad levels refused, the built import); `ladder-save.test.ts`'s v8 save has no `queen`; `swarm.test.tsx` reads the Shells group alone.
+
+**Improvised**
+- **The names**: Fecund (from #260's example), Viaticum (provisions given for setting out), Quickening (the first stirring of life) and Temenos (a precinct marked off around a holy centre, here the Heart's ring). Ids in code are the names (`'fecund'`, …).
+- **Factors and amount**: Fecund ×1.5 (#260's example row), Quickening ×1.25, Viaticum 500 honey a level (more than a fort, far below the first strength level). #269 moves them.
+- **Readout semantics follow strength's**: the level held, the factor a level multiplies by, the measure now and with the next level. #260's example `Fecund · 2 · … · 400 → 600` is read as this shape, not its numbers.
+- **Temenos's site is `deploySite`'s** (a comb on the richest ring cell, a fort on the hardest-pressed, ties toward the rally marker), not a new rule. It is not counted in `hive.deployed`: the hive didn't deploy it, and the first-deployment milestone and report lines stay the hive's own. With an empty plan it founds nothing, and its row reads `the build plan’s first kind on the Heart’s ring · 0 → 0`.
+- **Temenos held reads `Held`**, disabled, with `price` null in the readout.
+- **The Inspector's line sits on the Heart**: the powers are hive-wide, and the Heart is the one cell every attempt has. A one-level power is named alone (`Temenos`).
+- **`crowned` lives in `bivouac.ts`**, not `queen.ts`: `hive.ts` imports `queen.ts` for Quickening, and the founding needs `buildings.ts`, so keeping `queen.ts` free of both avoids an import cycle.
+
+Pace: this ticket changes `play` (Quickening in `hatchRate`) and `TUNING` (`queen`), but at level 0 every factor is 1 and the plain player never reaches the bivouac yet (it stops at Lilith's fall), so no time can move. No times moved: pace ran in CI on this branch (run 47731790334, check, fast and pace green) and every pin passed unchanged. The pins wait for #269.
+
+### #267 Ladder 06: Vows
+
+**Built**
+- **Three vows**, named in `GLOSSARY.md` first: **Adamant** (the shell's ground recovers × `vows.recovery`), **Unwalled** (no fort deploys; the build plan passes over its forts) and **Ascesis** (the brood starts and hatches × `vows.brood`). `VowId` is now `'adamant' | 'unwalled' | 'ascesis'`, with `VOWS` (the panel's order) in `src/engine/state.ts`.
+- **`TUNING.vows`**: `{ bounty 1.5, recovery 1.5, brood 0.75 }` (`recovery` and `brood` new).
+- **`src/engine/vows.ts`**: `isVowId`, `showsVows` (two distinct shells defeated), `vowsNow` (the attempt's vows, or in the bivouac those taken), `mayTakeVow`/`takeVow`, `maySetAsideVow`/`setAsideVow`, the effects `vowBounty`, `vowRecovery`, `vowBrood`, `forbids`, and `vowReadout(state)` → `{ vow, name, effect, taken, bountyFactor }`.
+- **The actions `takeVow(vow)` and `setAsideVow(vow)`** (tending, bivouac only, through `permits`): taking needs `showsVows`; setting aside needs the vow taken. Once the bivouac is left both are refused, so the vows bind until the swarm. `leaveBivouac` already bound `bivouac.vows`; the defeat already recorded `state.vows`.
+- **The bounty** (`bounty` in `ladder.ts`) multiplies by `vowBounty(vows)`; `ladderReadout` reads the vows taken, so the shell rows show it before leaving.
+- **Adamant**: `shellRecovery(shell, key, vows)` (`front.ts`) × `vowRecovery`; `play` passes `state.vows`. New `shellRecoveryOn(state, key)` (`hive.ts`) is what the map's notches and the Inspector read (`shellRecovery` is no longer exported from `engine.ts`).
+- **Unwalled**: `passedOver(plan, vows)` and `nextKind(plan, vows)` in `buildings.ts`. `ready` takes the vows; `play` passes the plan over forbidden kinds at its start and after each deployment; `leaveBivouac` starts the plan at its first kind that may deploy; Temenos founds `nextKind`; `planReadout` marks the kind passed over to.
+- **Ascesis**: `hatchRate(cells, strength, queen, vows)` × `vowBrood`; `crowned` (bivouac.ts) starts the brood × `vowBrood` after Fecund. The Queen panel's Fecund row and the strength panel's Brood row read the vows too (`vowsNow`).
+- **The bivouac panel**: a `Vows` group between Shells and Queen powers (`vowRow` in `Bivouac.tsx`), drawn once `showsVows`: `Adamant · bounty ×1.5 · shell recovery ×1.5`, button `Take` (aria `Take Adamant`) or `Set aside` once taken.
+- **The Grimoire**: **Vow**, after Queen power, flagged (`FLAGGED`) by the first bivouac that shows the vows; `swarm` flags it with Swarm.
+- **Save v9**: no new field. `shape.ts` now checks every vow list (the attempt's, the bivouac's, each defeat's) as known vows, none twice (`isVows`).
+- **Tests**: `src/engine/vows.test.ts` (shown after two distinct shells, not two defeats of one; taken and set aside in the bivouac only; bound after leaving; the readout; the Grimoire; ×1.5² on the shell readout and on the fall, recorded with the defeat; each vow on the first frame or in play: recovery ×1.5, no fort and the comb after it, Temenos passing a fort, 300 bees and hatching ×0.75), `src/ui/vows.test.tsx` (absent from the first bivouac; the rows and group order; taking raises the Samael row's bounty 32 → 49 → 73, setting aside lowers it; Fecund's row under Ascesis; bound after `Take flight`), `src/ui/map.test.tsx` (fewer notches on the same strikes under Adamant), `src/save/vow-save.test.ts`.
+
+**Improvised**
+- **The names**: Adamant (ground that will not yield), Unwalled (no fort walls) and Ascesis (the discipline of going without: a leaner brood). Ids in code are the names.
+- **The factors**: Adamant ×1.5 recovery and Ascesis ×0.75 brood, each roughly matched to its ×1.5 bounty by eye. #269 moves them if the pace asks; the plain player takes no vows, so they don't touch the pins.
+- **"Deeper notches" read as the notch count moving**: a struck cell's notches are strike ÷ recovery, so under Adamant the same strike shows fewer (it falls slower). That is the glance's difference.
+- **Unwalled with a plan of only forts** deploys nothing and leaves the plan's `next` where it is.
+- **The bivouac's faint map shows Adamant**: the Inspector's `recovers` line on a shell cell reads the vows taken (`vowsNow`). The faint map draws no bees or strikes, so Unwalled and Ascesis show only in the attempt.
+- **The Vow entry is flagged, not derived**: two distinct defeats exist from the second fall, before the bivouac that first shows the vows, and the bivouac is left again.
+- **The vow row's number is the bounty factor** (`bounty ×1.5`) and the button carries the action (`Take` / `Set aside`), as the Queen rows' carries the price.
+
+Pace: this ticket changes `play` (`hatchRate`, `shellRecovery`, the plan passing over forbidden kinds) and `TUNING` (`vows.recovery`, `vows.brood`), but with no vow bound every factor is 1 and nothing is passed over, and the plain player takes none. No times moved: pace ran in CI on this branch (run 47733424179, check, fast and pace green) and every pin passed unchanged. The pins wait for #269.
+
+### #268 Ladder 06: The pace report reads the ladder
+
+**Built**
+- **The plain player climbs** (`src/pace/bivouac.ts`): `climb(state, at)` swarms, keeps the next shell up chosen (`nextUp`), takes no vows, buys the cheapest affordable Queen power again and again until none is (`queenReadout`; a tie goes to the panel's order, `QUEEN_POWERS`), and leaves. `retake(state, at)` is the same with the shell just beaten chosen, for the farming check. Every step goes through `act` (`apply`).
+- **The run plays the ladder** (`runPace` in `src/pace/run.ts`, over a private `playLadder`): the walk no longer stops at a fall, so the session a shell falls in and its breather are played out (tribute paid by `play`); in the next tending the player swarms and climbs instead of tending and buying. The run ends at Gha'agsheblah's fall or at the hours asked: `LADDER_HOURS` = 80, now `npm run pace`'s default `--hours`.
+- **Milestones**: `MILESTONES` (first ground, first stall, first deployment, first deposit) are timed per attempt; `FALLS` holds `<shell>-falls` for each shell, reached on its first defeat, with targets from `progression-map.md`'s cumulative times (`FALLS_AT`, `FALL_BAND` ±15%, `fallBand`, `fallTarget` in `targets.ts`; Lilith keeps 2:30 to 3:30). `ReachedMilestone` carries its `attempt`.
+- **`PaceReport.attempts`** (`Attempt`): shell, from, to, the powers bought before it, its tendings' could-afford counts (`afford` moved here from the report), its flicker, its bounty and tribute, and its longest flat stretch. `gaps` are judged per attempt (`findGaps` with the swarms).
+- **Flicker** (`src/pace/flicker.ts`): `flickered(taken, before, after)` and `FLICKER_MINUTES` = 10, fed by the walk's second-by-second steps. Judged per attempt, target none.
+- **The changes-of-hands cap retired**: `MAX_CHANGES_PER_HOUR` is gone; the count per hour and the busiest hour stay in the report and grid, unjudged.
+- **The farming check** (`src/pace/farming.ts`): at each swarm from Gamaliel's fall on, `farm` plays a copy (`retake`, then the plain player until that shell falls again, capped as the run) and `PaceReport.farming` holds a `Rung` each: the retake's `Yield` (jelly gained and credited hours from leaving the bivouac to the fall) and the next shell's (its first bounty and its time to its fall, from the run). `nextBetter` compares `jellyRate`s; one that didn't fall yields 0.
+- **`targets.ts`** judges per attempt (first ground, first deployment and deposit, longest flat stretch, could-afford, flicker; each miss named with its shell), each fall, each farming rung, and run-wide honey, tending and the fort move.
+- **`format.ts`**: `formatReport` prints the falls (cumulative and own time), each attempt (milestones into it, its targets, its jelly, the powers it began with), Queen powers bought by kind with those never bought flagged for the owner, the farming check, then the run-wide lines. `formatGrid` has a column per fall and per-attempt columns listing the attempts in order. Strength levels bought are counted from every tending's buys, as a swarm clears them.
+- **`run.pace.test.ts`** runs the ladder (`LADDER_HOURS`), prints the seed-0 report into the log, keeps Lilith's attempt's pins, and judges the ladder's targets.
+- **Tests**: `bivouac.test.ts` (swarms, next shell up, no vows, cheapest first with a tie, nothing affordable, the retake), `flicker.test.ts` (in the window, after it, never seen taken), `farming.test.ts` (the rates, and the check made at Gamaliel's swarm, not Lilith's), `run.test.ts` (the fall targets, the run ending at Gha'agsheblah's fall, a crafted Lilith fall played out, swarmed and climbed, with its bounty, tribute and Fecund bought), `targets.test.ts` and `format.test.ts` on reports set by hand (`report.test-helper.ts`), `overrides.test.ts` (every spec 06 `TUNING` key patches, and reaches `SHELLS`, the bounty and the Queen prices when patched before the engine loads).
+- **ADR 0005**: `--hours` defaults to 80; the grid's ladder columns.
+
+**Improvised**
+- **"Plays out that session" includes its breather**: the plain player's tending is the one after the breather, so it swarms there. Tribute accrues over both.
+- **The swarm's tending buys no strength**: the new attempt begins with its first session, as Lilith's does. Its could-afford count isn't taken (no tending of that attempt has played).
+- **Per-attempt milestones are timed from the attempt's start** (leaving the bivouac), and a "first session" is its first 50 credited minutes. An attempt the run ends before a window closes isn't judged on it.
+- **A fall's own time** is from the fall before it (`progression-map.md`, The ladder); its target is cumulative only.
+- **The farming check's yields are each to its fall**: the retake's jelly is its repeat bounty plus the tribute of the fall's step tail, over its credited time from leaving the bivouac to the fall; the next's is its first bounty over the same span. Neither counts the session played out after the fall (spec 06, Risks: tribute over the retake's own time only). A next shell that never falls within the run misses the rung.
+- **Changes of hands, honey per second, tending and the fort move stay run-wide**: they hold on Lilith as before and on every later attempt.
+- **Queen powers never bought are flagged, not missed**: the owner decides (spec 06, Pace runner).
+- **Fall bands print floored and ceiled to the minute** (`5:57 to 8:03`), so the words always hold the whole band.
+
+Pace: this ticket changes the plain player, so times move: the run no longer stops at Lilith's fall but climbs the ladder. Lilith's attempt is unchanged: her pins (first ground 1:28, deployment 4:02, deposit 7:30, first stall 2:17:00, fall 2:44:11, changes 47 · 42 · 18, ground 4 · 51 · 93, afford 1 · 2 · 2, the first three tendings' buys) all passed. What moved is everything after her fall: the run now goes on to Gha'agsheblah's fall at 53:20:00 credited (64 sessions, 63 breathers), where #258's pins ended at 2:44:11 (3 sessions). Pace ran in CI on this branch (run 47737366698: check and fast green, pace red on the ladder's targets as expected; the run took 12 minutes on Ubicloud). The pins and the ladder's targets wait for #269.
+
+The report `run.pace.test.ts` printed (seed 0, today's tables, spec 06's starting values). The falls, the Queen powers, the farming check, the checks and the misses are as printed; the seven attempts' blocks are condensed here into one table, and the per-hour lists into their busiest hour:
+
+```
+Pace · plain player · seed 0 · 53.3h credited · 64 sessions · 63 breathers
+
+2:44:11  Lilith falls, its own 2:44:11  (target 2:30 to 3:30)
+8:30:15  Gamaliel falls, its own 5:46:04  (target 5:57 to 8:03) ✗
+15:34:09  Samael falls, its own 7:03:54  (target 10:37 to 14:23) ✗
+21:20:16  A'arab Zaraq falls, its own 5:46:07  (target 17:00 to 23:00)
+30:10:44  Thagirion falls, its own 8:50:28  (target 25:30 to 34:30)
+40:17:18  Golachab falls, its own 10:06:34  (target 36:58 to 50:02)
+53:20:00  Gha'agsheblah falls, its own 13:02:42  (target 52:16 to 70:44)
+
+Attempt   Shell          Powers bought before it            First ground / deployment / deposit   Longest flat   Afford ≤2   Flicker   Bounty   Tribute
+1  0:00–3:20   Lilith          —                                  0:01:28 / 0:04:02 / 0:07:30           0.6h           3 of 3      none      10       0.19
+2  3:20–9:10   Gamaliel        Fecund                             0:01:11 / 0:03:47 / 0:07:07           0.9h           2 of 6 ✗    none      18       0.36
+3  9:10–15:50  Samael          Viaticum, Fecund                   0:00:58 / 0:00:01 / 0:00:58           1.3h           2 of 7 ✗    1 ✗       32       0.38
+4  15:50–21:40 A'arab Zaraq    Quickening, Viaticum               0:01:15 / 0:00:01 / 0:07:31           1.0h           2 of 6 ✗    none      58       0.77
+5  21:40–30:50 Thagirion       Fecund, Temenos, Quickening        0:01:01 / 0:00:01 / 0:09:30           1.2h           2 of 10 ✗   none      105      2.07
+6  30:50–40:50 Golachab        Viaticum, Fecund                   0:00:50 / 0:00:01 / 0:02:25           1.4h           1 of 11 ✗   2 ✗       189      3.32
+7  40:50–53:20 Gha'agsheblah   Quickening, Viaticum, Fecund       0:00:41 / 0:00:01 / 0:06:42           1.6h           1 of 14 ✗   none      340      0.00
+
+Flicker: Samael 18,-1 taken 15:13:55, lost 15:23:29 · Golachab 21,-4 taken 37:36:07, lost 37:39:09 · 20,1 taken 37:33:56, lost 37:39:09
+
+Queen powers bought by kind · Fecund 5 · Viaticum 4 · Quickening 3 · Temenos 1
+Farming check, royal jelly a credited hour (target: the next better on every rung)
+  Gamaliel retaken 1.36 (5.00 over 3.7h) · Samael taken 5.00 (32.00 over 6.4h).
+  Samael retaken 1.59 (8.00 over 5.0h) · A'arab Zaraq taken 10.54 (58.00 over 5.5h).
+  A'arab Zaraq retaken 2.05 (15.00 over 7.3h) · Thagirion taken 12.34 (105.00 over 8.5h).
+  Thagirion retaken 3.40 (26.00 over 7.6h) · Golachab taken 19.99 (189.00 over 9.5h).
+  Golachab retaken 6.27 (47.00 over 7.5h) · Gha'agsheblah taken 27.20 (340.00 over 12.5h).
+Ground changed hands each credited hour (counted, not judged): busiest 74, in hour 41
+After the first hour, the fort moved in 56 tendings (target at least 1).
+Levels bought by kind · Brood 9 · Stingers 30 · Wax 9 · allowance points 0
+Fallback buys (the cheapest, when no copy took ground within 3h) · 0
+Honey per second never fell to 0.
+No flat stretch over 3h.
+Tending never changed the game.
+
+Missed: Gamaliel: 2 of 6 tendings could afford at most 2 levels, under 3 in 4
+Missed: Samael: 2 of 7 tendings could afford at most 2 levels, under 3 in 4
+Missed: Samael: 1 cell taken and lost back within 10 credited minutes
+Missed: A'arab Zaraq: 2 of 6 tendings could afford at most 2 levels, under 3 in 4
+Missed: Thagirion: 2 of 10 tendings could afford at most 2 levels, under 3 in 4
+Missed: Golachab: 1 of 11 tendings could afford at most 2 levels, under 3 in 4
+Missed: Golachab: 2 cells taken and lost back within 10 credited minutes
+Missed: Gha'agsheblah: 1 of 14 tendings could afford at most 2 levels, under 3 in 4
+Missed: Gamaliel fell at 8:30:15, not within 5:57 to 8:03
+Missed: Samael fell at 15:34:09, not within 10:37 to 14:23
+```
+
+The full report (each attempt's lines, the ground and changes per hour, the buys per tending) is in the CI run's pace log. What it says for #269, on today's tables:
+- **Falls**: every shell falls by 53:20, inside the 80-hour cap. Gamaliel (8:30) and Samael (15:34) are late; the rest land inside their bands, Gha'agsheblah at the band's early edge. Later shells take 5.8 to 13 hours each, against the map's 4 to 18 growing by 1.35×: the climb is flatter than the map's.
+- **The could-afford guardrail misses on every shell from Gamaliel on**: with `ladder.prices` flat at 1, honey outruns the strength prices, and a tending affords 3 to 6 levels. Spec 06 expects this (Settled, Prices across shells).
+- **Flicker**: 3 cells in all (Samael 1, Golachab 2), each lost back within about 10 minutes deep in its attempt; none on Lilith, so the retired cap's intent already held there.
+- **The farming check holds on every rung** (the next pays 3.7× to 7× the retake's rate), and **every Queen power was bought** (Temenos once, at Thagirion).
+- **Met on every attempt**: first ground under 10 minutes, first deployment and deposit within the first session (Viaticum's honey deploys the first comb in the first second from Samael on), no flat stretch over 3 hours (longest 1.6h), honey per second never 0, tending never changed the game.
+
+### #269 Ladder 06: Re-derive shells 2–7
+
+**Built**
+- **The ladder's tables re-derived** (`TUNING.ladder` in `src/engine/tuning.ts`): shells 2–7 are smaller and hold less harder a place than spec 06's starting values, and their strength and building prices grow ×1.75 a place. The jelly tables (`bounty`, `tribute`, `queen`, `vows`) and every chunk 02–05 table are as they were, so Lilith's attempt is unchanged.
+- **The pace pins re-recorded** (`src/pace/run.pace.test.ts`): each shell's fall on seed 0, the sessions played, the Queen powers each bivouac bought, and the one recorded miss (below) in place of `missed(report)` being empty.
+- **Spec 06** (`docs/spec/06-ladder.md`, Settled): the Shells and Prices bullets name the values #269 set and point to `TUNING.ladder`.
+- **Fast tests brought to the new tables**: `shells.test.ts` (Gha'agsheblah's 25 × 15 grid and heart at `24,0`; prices × `ladder.prices^place`, with Gha'agsheblah's first stingers level pinned at 287 229 honey), `ladder-play.test.ts` (a later shell's hold reads `ladder.holds`; Samael's heart 16 cells away), `bivouac.test.ts` (comment: `15,0` is Gamaliel's heart now), `src/save/ladder-save.test.ts`, `src/ui/ladder-map.test.tsx` and `src/ui/swarm.test.tsx` (the faint map's cell is `14,0`, since `15,0` is Gamaliel's heart).
+
+**Improvised**
+- **"With the jelly curve flat" read as "with the jelly tables held"**: the shells were tuned with spec 06's bounty, tribute and Queen prices as they stood, and those then needed no change (below). A bounty with no growth would have bought fewer powers and changed what the shells were tuned against.
+- **Gamaliel is a column longer than Lilith, not two**: the ladder's first rung is the shortest (4h) and Gamaliel's attempt begins with one Fecund level only, so it is the one shell the Queen powers barely help.
+- **Gha'agsheblah keeps 15 rows**: 13 rows didn't stop its flicker (below), so the table keeps spec 06's rows.
+- **The flicker miss is pinned, not left red**: the pace set pins the two cells Gha'agsheblah loses back on seed 0 and `missed(report)` as exactly that line, so pace runs green in CI with the miss recorded, as #258 pinned its changes-of-hands miss.
+- **#260's open ambiguities were all settled before this ticket**: the Queen powers' names (#266: Fecund, Viaticum, Quickening, Temenos) and the vows' (#267: Adamant, Unwalled, Ascesis); the bivouac bar's action word, `Take flight` (#264); the faint map showing a vow's effect where the layout shows it, Adamant through the Inspector's recovery line (#267); the fresh seed drawn at the swarm, the first roll of the last map's seed (#264); and the flagged Grimoire concepts, Tribute, Swarm (with Bivouac and Ladder) and Vow (#263, #264, #267). Nothing is left open.
+
+**Final numbers** (`TUNING`):
+
+| What | Value | Was |
+| --- | --- | --- |
+| `ladder.columns` | 15 · 16 · 17 · 19 · 21 · 23 · 25 | 15 · 17 · 19 · 21 · 23 · 25 · 27 |
+| `ladder.holds` | ×1.1 a place | ×1.25 |
+| `ladder.prices` | ×1.75 a place | ×1 (flat) |
+
+Everything else is as it was: `ladder.rows` (9 · 9 · 11 · 11 · 13 · 13 · 15), `bounty` (10, ×1.8, repeat ×0.25), `tribute.share` 0.02, `queen` (Fecund 5, Viaticum 8, Quickening 12, Temenos 20 jelly, each ×2 a level; ×1.5, 500 honey, ×1.25), `vows` (bounty ×1.5, recovery ×1.5, brood ×0.75), `strike.margin` 0 and chunk 05's tables. The grids are 135, 144, 187, 209, 273, 299 and 375 cells, each larger than the last, and a shell cell at a given depth holds ×1.1 the one before's.
+
+**What was decided, and why**
+
+On #268's tables (seed 0) the climb was flatter than the map's: Gamaliel took 5:46 of its own and Samael 7:04, both late, while Gha'agsheblah took 13:03 and fell at 53:20, at its band's early edge. The Queen powers and the bounties compound, so each shell after Samael began much stronger than the last, and holds ×1.25 a place didn't keep up. Flat prices let honey outrun the strength prices from Gamaliel on: tendings could afford 3 to 6 levels, and the could-afford guardrail missed on every later shell.
+
+- **Prices first, since they also slow the player**: `ladder.prices` 2 brought every tending on Gamaliel and Samael down to 0 to 2 levels, but Gamaliel slowed to 6:26 of its own (16h, seed 0). Prices 3 made Gamaliel faster (5:09), not slower: the plain player's choice of what to buy moved with them. The guardrail holds from about 1.5 on.
+- **Gamaliel and Samael by their size**: at prices 2, holds ×1.1 with Gamaliel at 16 columns and Samael at 17 put them at 4:10 and 5:34 of their own (falls 6:55 and 12:28). Holds ×1.2 with Gamaliel at 15 columns made Samael late (14:30), and holds ×1.0 at spec 06's 17 and 19 columns made Gamaliel late (8:20). A column is worth more than a step of `ladder.holds` here, since the hold grows ×1.25 a depth.
+- **The later shells by price**: at prices 2 the strength the later shells could buy fell too far behind. With A'arab Zaraq to Gha'agsheblah at 21 · 23 · 25 · 27 columns, Thagirion fell at 38:20 and Golachab at 60:13, and Gha'agsheblah didn't fall in 80h. At 19 · 21 · 23 · 25, Golachab fell at 51:02, late. At 19 · 21 · 24 · 27, Golachab fell at 53:20 and Gha'agsheblah at 79:10, with a 5.4h flat stretch. So the columns stay at 19 · 21 · 23 · 25 and the price growth sets the later shells' pace: at 1.5, Golachab fell at 36:57 and Gha'agsheblah at 48:05, both early. At 1.6, Gha'agsheblah fell at 51:12, early. **At 1.75 every shell falls in its band on every seed**, and the attempts' own times grow about 1.3× a shell (seed 0: 4:55, 5:41, 8:30, 11:20, 14:26, 18:00, against the map's 4, 5.5, 7.5, 10, 13.5, 18). A grid at 1.7, run to centre the falls a little (seed 0's Thagirion is 1:20 inside its band's end), was stopped by the shell's time limit before it finished, and 1.75 was kept.
+- **The jelly tables need no change**: on every seed and every rung the next shell pays 3.5× to 5.3× the jelly an hour of retaking the last. Tribute is at most 4 jelly an attempt on seed 0, against bounties of 10 to 340, so `tribute.share` stays. Every Queen power is bought on every seed (Fecund 5, Viaticum 4, Quickening 3, Temenos 1), 1 to 3 in each bivouac on seed 0. The plain player takes no vows, so the vows' factors stay #267's, checked by eye only.
+- **A miss: flicker on Gha'agsheblah.** On every seed, 1 or 2 cells of Gha'agsheblah are taken and lost back within 10 credited minutes, near her heart (seed 0: `19,0` and `21,0`, on her heart's row). No other shell flickers on any seed. A throwaway probe (not committed) stepped seed 0's session at 53:20 second by second. At 53:51:56 the hive took `19,0`, with 20.04 hold/s of push back on it as the hive's against the hive's recovery there of 20.19 (15 front cells, 2 984 soldiers). It was holdable, by under 1%. At 53:56:55 the hive took `16,4`, on the map's far side, the front grew to 16 cells, and every front cell's guard thinned: recovery fell to 19.14. `19,0` was lost at 53:58:50. The judge (`judge` in `front.ts`) reads the front as it would be with that one cell taken, so a later cell taken elsewhere can always undo an earlier one. Gha'agsheblah's long attempt fights at its stall line for many hours, so it is where this shows.
+  - **No table removes it without breaking another target.** `strike.margin` −0.2 removed it on seed 0, but Lilith fell at 3:46, Samael at 14:36 and A'arab Zaraq at 23:14, all late. At −0.1 one cell still flickered and Lilith fell at 4:10. At −0.07, −0.05 and −0.03 Lilith fell at 4:10:00 on all six seeds: she falls with a hair to spare at 2:44:11, so any margin costs her a session. Gha'agsheblah at 13 rows still flickered (2 cells on seed 0, 3 on seed 1; a throwaway replay from each seed's state just before Golachab's fall, which reproduces the full run exactly).
+  - **Raised with the author**: the fix is a rule, not a table. Judge a strike against the whole front it would leave: a cell is worth striking only if, once taken, every front cell the hive holds now would still hold. That is spec 02's "Bees strike only ground they could hold" applied to the front, not to the cell alone. It moves Lilith, so it would need a re-derivation of its own. Or the author may accept a cell or two lost back near the last shell's heart as part of the stall.
+
+**Pace** (credited time, seed 0), #268 → #269. Each fall's target is cumulative, ±15% (Lilith 2:30 to 3:30); its own time follows:
+- Lilith falls: 2:44:11 → 2:44:11 (own 2:44:11; map 3h). **Met** on every seed (2:44:11, or 3:20:00 on seeds 5 and 7).
+- Gamaliel falls: 8:30:15 → 7:38:45 (own 5:46:04 → 4:54:34; map 4h). **Met** on every seed (7:38:45 on all six).
+- Samael falls: 15:34:09 → 13:20:00 (own 7:03:54 → 5:41:15; map 5.5h). **Met** on every seed (11:55:39 to 13:20:00).
+- A'arab Zaraq falls: 21:20:16 → 21:50:09 (own 5:46:07 → 8:30:09; map 7.5h). **Met** on every seed (19:33:20 to 21:50:09).
+- Thagirion falls: 30:10:44 → 33:10:38 (own 8:50:28 → 11:20:29; map 10h). **Met** on every seed (29:21:14 to 33:10:38).
+- Golachab falls: 40:17:18 → 47:36:26 (own 10:06:34 → 14:25:48; map 13.5h). **Met** on every seed (44:16:26 to 47:36:26).
+- Gha'agsheblah falls: 53:20:00 → 65:36:17 (own 13:02:42 → 17:59:51; map 18h). **Met** on every seed (62:16:17 to 65:36:17).
+- First ground in each attempt: under 10 minutes. **Met** on every attempt and seed (0:00:18 to 0:01:28).
+- First deployment and first deposit taken in each attempt: within the first session. **Met** on every attempt and seed (deployment by 0:23:14, deposit by 0:12:20).
+- Longest flat stretch in any attempt: 1.6h → 1.8h (at most 3h). **Met** on every seed; seed 4's Gha'agsheblah has the longest, 2.9h.
+- Tendings that could afford at most 2 levels: 2 of 6 … 1 of 14 → 4 of 5 to 20 of 20 on every shell after Lilith (at least 3 in 4). **Met** on every attempt and seed.
+- Flicker: Samael 1, Golachab 2 → Gha'agsheblah 2 (none). **Missed** on Gha'agsheblah, 1 or 2 cells on every seed (above); none on any other shell.
+- The farming check: **Met** on every rung and seed (seed 0: 1.31 → 6.40, 1.92 → 6.82, 2.46 → 9.83, 2.70 → 13.24, 4.03 → 19.69 jelly an hour, retaken → next).
+- Queen powers: every one bought on every seed. **Met.** Fort moves after the first hour: 56 → 70 (at least 1). **Met.** Honey per second never 0, tending never changed the game. **Met.**
+- Levels bought: brood 9 → 6, stingers 30 → 18, wax 9 → 5, no point; no fallback. Sessions: 64 → 78.
+
+`npm run measure -- --record` (Chromium, seed 5): Lilith passed, 1169 frames over 20.02 s, 136 dots, 11 cells struck; `--shell ghagsheblah` passed at 25 × 15, 1082 frames over 20.01 s, 136 dots, 6 cells struck.
+
+**Pins re-recorded**: `src/pace/run.pace.test.ts`, describe `the plain player on the ladder`. Lilith's pins (#258's) hold unchanged. New pins from `npm run pace -- --seed 0` (the comment names #269): each shell's first fall in credited seconds (`lilith-falls` 9851, `gamaliel-falls` 27525, `samael-falls` 48000, `aarab-zaraq-falls` 78609, `thagirion-falls` 119438, `golachab-falls` 171386, `ghagsheblah-falls` 236177), 78 sessions, and the powers bought before each attempt (—; Fecund; Viaticum, Fecund; Quickening, Viaticum; Fecund, Temenos, Quickening; Viaticum, Fecund; Quickening, Viaticum, Fecund). The ladder's targets are pinned as met (falls, the per-attempt targets, farming, every power bought), except flicker: a pin records none on shells 1–6 and Gha'agsheblah's `19,0` and `21,0`, and `missed(report)` is exactly that one line.
+
+**Scan method** (ADR 0005, How to re-derive), run on this machine a few processes at a time (`nice`), each seed's ladder taking about 17 minutes. `B` stands for `--override ladder.holds=1.1 --override ladder.columns=[15,16,17,19,21,23,25]`:
+
+```sh
+npm run pace -- --hours 16 --seed 0 --override ladder.prices=2          # Gamaliel 6:25:49 of its own, late
+npm run pace -- --hours 16 --seed 0 --override ladder.prices=3          # Gamaliel 5:08:57
+npm run pace -- --hours 16 --seed 0 --override ladder.prices=2 --override ladder.holds=1.1                                           # Samael 15:00:00, late
+npm run pace -- --hours 16 --seed 0 --override ladder.prices=2 --override ladder.holds=1.1 --override ladder.columns=[15,16,17,21,23,25,27]   # Gamaliel 4:10:22, Samael 5:33:37
+npm run pace -- --hours 16 --seed 0 --override ladder.prices=2 --override ladder.holds=1.2 --override ladder.columns=[15,15,17,21,23,25,27]   # Samael 14:29:51, late
+npm run pace -- --hours 16 --seed 0 --override ladder.prices=2 --override ladder.holds=1.0                                           # Gamaliel 8:20:00, late
+npm run pace -- --seed 0 --override ladder.prices=2 --override ladder.holds=1.1 --override ladder.columns=[15,16,17,21,23,25,27]   # Thagirion 38:20, Golachab 60:13, Gha'agsheblah never
+npm run pace -- --seed 0 --override ladder.prices=2 --override ladder.holds=1.1 --override ladder.columns=[15,16,17,19,21,23,25]   # Golachab 51:02, late
+npm run pace -- --seed 0 --override ladder.prices=2 --override ladder.holds=1.1 --override ladder.columns=[15,16,17,19,21,24,27]   # Golachab 53:20, Gha'agsheblah 79:10, a 5.4h flat stretch
+npm run pace -- --seed 0 B --override ladder.prices=<1.5, 1.6, 1.75>    # Gha'agsheblah 48:05, 51:12 (early), 65:36 (in band)
+npm run pace -- --seed <1, 4, 5, 7, 42> B --override ladder.prices=1.75 # every fall in band; flicker on Gha'agsheblah only
+npm run pace -- --seed 0 B --override ladder.prices=1.75 --override strike.margin=<-0.1, -0.2>   # Lilith 4:10:00, 3:46:01 (late)
+npm run pace -- --hours 4 --seeds 0,1,4,5,7,42 B --override ladder.prices=1.75 --override strike.margin=<-0.03, -0.05, -0.07>   # Lilith 4:10:00 on every seed
+npm run pace -- --seeds 0,1 ; npm run pace -- --seeds 4,5 ; npm run pace -- --seeds 7,42   # the committed tables: the grid below, rows gathered in seed order
+```
+
+Pace grid · 80h · TUNING as committed
+
+| Seed | Lilith falls (2:30 to 3:30) | Gamaliel falls (5:57 to 8:03) | Samael falls (10:37 to 14:23) | A'arab Zaraq falls (17:00 to 23:00) | Thagirion falls (25:30 to 34:30) | Golachab falls (36:58 to 50:02) | Gha'agsheblah falls (52:16 to 70:44) | First ground, into each attempt (under 10 minutes) | First deployment, into each attempt (within the first session) | First deposit taken, into each attempt (within the first session) | Longest flat stretch, each attempt (at most 3h) | Tendings that could afford at most 2 levels, each attempt (at least 3 in 4) | Flicker, each attempt (none) | Farming, jelly a credited hour retaken → next, each rung (the next better) | Queen powers bought | Levels bought | Fallback buys | Fort moves after the first hour (at least one) | Honey/s ever 0 | Changes of hands, busiest hour after the first (counted) |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 0 | 2:44:11 | 7:38:45 | 13:20:00 | 21:50:09 | 33:10:38 | 47:36:26 | 65:36:17 | 0:01:28 · 0:01:02 · 0:00:44 · 0:00:49 · 0:00:35 · 0:00:25 · 0:00:18 | 0:04:02 · 0:04:55 · 0:00:01 · 0:00:01 · 0:14:15 · 0:14:13 · 0:17:55 | 0:07:30 · 0:03:43 · 0:01:12 · 0:02:22 · 0:00:35 · 0:01:43 · 0:00:39 | 0.6h · 1.0h · 0.6h · 1.0h · 1.8h · 1.6h · 1.8h | 3 of 3 · 4 of 5 · 5 of 5 · 10 of 10 · 12 of 12 · 17 of 17 · 20 of 20 | none · none · none · none · none · none · 2 ✗ | 1.31 → 6.40 · 1.92 → 6.82 · 2.46 → 9.83 · 2.70 → 13.24 · 4.03 → 19.69 | Fecund 5 · Viaticum 4 · Quickening 3 · Temenos 1 | Brood 6 · Stingers 18 · Wax 5 · allowance points 0 | 0 | 70 | no | 88 |
+| 1 | 2:44:11 | 7:38:45 | 13:18:10 | 21:05:23 | 31:01:14 | 45:12:34 | 63:06:39 | 0:01:28 · 0:01:02 · 0:00:44 · 0:00:49 · 0:00:35 · 0:00:25 · 0:00:18 | 0:04:02 · 0:04:18 · 0:00:01 · 0:00:01 · 0:14:13 · 0:15:14 · 0:23:14 | 0:05:29 · 0:01:02 · 0:03:03 · 0:03:25 · 0:05:39 · 0:01:27 · 0:02:24 | 0.6h · 1.1h · 0.7h · 1.4h · 1.1h · 1.7h · 1.2h | 3 of 3 · 4 of 5 · 5 of 5 · 9 of 9 · 11 of 11 · 16 of 16 · 20 of 20 | none · none · none · none · none · none · 2 ✗ | 1.31 → 6.44 · 1.92 → 7.48 · 2.98 → 11.23 · 3.07 → 13.96 · 3.97 → 19.68 | Fecund 5 · Viaticum 4 · Quickening 3 · Temenos 1 | Brood 5 · Stingers 20 · Wax 5 · allowance points 0 | 0 | 65 | no | 97 |
+| 4 | 2:44:11 | 7:38:45 | 13:10:35 | 21:05:23 | 31:01:14 | 46:19:38 | 63:56:17 | 0:01:28 · 0:01:02 · 0:00:44 · 0:00:49 · 0:00:35 · 0:00:25 · 0:00:18 | 0:03:34 · 0:04:46 · 0:00:01 · 0:00:01 · 0:12:31 · 0:17:15 · 0:19:15 | 0:02:28 · 0:03:02 · 0:02:07 · 0:12:05 · 0:00:57 · 0:01:59 · 0:00:18 | 0.6h · 1.0h · 1.0h · 1.3h · 0.9h · 1.3h · 2.9h | 3 of 3 · 4 of 5 · 5 of 5 · 9 of 9 · 11 of 11 · 17 of 17 · 20 of 20 | none · none · none · none · none · none · 2 ✗ | 1.31 → 6.61 · 1.92 → 7.48 · 2.50 → 11.23 · 2.81 → 12.89 · 3.97 → 19.69 | Fecund 5 · Viaticum 4 · Quickening 3 · Temenos 1 | Brood 5 · Stingers 19 · Wax 6 · allowance points 0 | 0 | 68 | no | 80 |
+| 5 | 3:20:00 | 7:38:45 | 13:10:35 | 21:05:23 | 31:01:14 | 45:10:52 | 62:44:11 | 0:01:28 · 0:01:02 · 0:00:44 · 0:00:49 · 0:00:35 · 0:00:25 · 0:00:18 | 0:04:02 · 0:05:16 · 0:00:01 · 0:00:01 · 0:11:20 · 0:15:17 · 0:20:37 | 0:07:30 · 0:12:20 · 0:03:31 · 0:05:24 · 0:00:57 · 0:01:27 · 0:02:52 | 0.8h · 1.0h · 0.9h · 0.9h · 1.2h · 1.5h · 1.8h | 3 of 3 · 4 of 5 · 5 of 5 · 9 of 9 · 11 of 11 · 16 of 16 · 20 of 20 | none · none · none · none · none · none · 1 ✗ | 1.31 → 6.61 · 1.92 → 7.48 · 2.46 → 11.23 · 2.81 → 13.99 · 4.03 → 20.11 | Fecund 5 · Viaticum 4 · Quickening 3 · Temenos 1 | Brood 5 · Stingers 19 · Wax 6 · allowance points 0 | 0 | 68 | no | 97 |
+| 7 | 3:20:00 | 7:38:45 | 11:55:39 | 19:33:20 | 30:06:32 | 45:06:26 | 63:06:39 | 0:01:28 · 0:01:02 · 0:00:44 · 0:00:49 · 0:00:35 · 0:00:25 · 0:00:18 | 0:04:02 · 0:04:46 · 0:00:01 · 0:00:01 · 0:14:48 · 0:17:17 · 0:20:34 | 0:07:30 · 0:03:02 · 0:00:44 · 0:11:11 · 0:07:46 · 0:00:41 · 0:00:39 | 0.8h · 1.1h · 0.8h · 0.9h · 0.9h · 1.4h · 1.9h | 3 of 3 · 4 of 5 · 4 of 4 · 8 of 8 · 12 of 12 · 17 of 17 · 20 of 20 | none · none · none · none · none · none · 2 ✗ | 1.74 → 8.90 · 2.24 → 8.22 · 2.98 → 10.39 · 2.50 → 13.24 · 3.97 → 19.68 | Fecund 5 · Viaticum 4 · Quickening 3 · Temenos 1 | Brood 4 · Stingers 19 · Wax 5 · allowance points 0 | 0 | 67 | no | 97 |
+| 42 | 2:44:11 | 7:38:45 | 13:10:35 | 19:38:16 | 29:21:14 | 44:16:26 | 62:16:17 | 0:01:28 · 0:01:02 · 0:00:44 · 0:00:49 · 0:00:35 · 0:00:25 · 0:00:18 | 0:03:52 · 0:04:02 · 0:00:01 · 0:00:01 · 0:11:57 · 0:13:14 · 0:20:56 | 0:03:26 · 0:02:20 · 0:03:03 · 0:00:49 · 0:01:17 · 0:01:27 · 0:00:18 | 0.6h · 0.8h · 0.9h · 1.0h · 0.9h · 1.6h · 1.7h | 3 of 3 · 4 of 5 · 5 of 5 · 7 of 7 · 11 of 11 · 17 of 17 · 20 of 20 | none · none · none · none · none · none · 2 ✗ | 1.31 → 6.61 · 2.24 → 9.20 · 2.98 → 11.23 · 2.81 → 13.24 · 4.03 → 19.69 | Fecund 5 · Viaticum 4 · Quickening 3 · Temenos 1 | Brood 4 · Stingers 20 · Wax 6 · allowance points 0 | 0 | 66 | no | 125 |
+
+**Bible tests** (`thelemina418/focus-kit`, `BIBLE.md`), run on chunk 06 as built (#261–#269), on the plain player's ladder:
+
+1. *Cadence is the product.*
+   - Does leaving the tab open ever beat going to work? **No.** Tribute, the only jelly not won by a fall, accrues on played time in sessions and breathers only (#263), and tending is frozen (`tendingChanged` false on every seed).
+   - Does anything during focus ask for input? **No.** Swarm, the bivouac's choices and the Queen powers wait for tending (`permits`).
+   - Does any decision have to be made outside tending? **No.** The plain player swarms, chooses and buys powers in the tending after a fall's session and breather.
+2. *Ambient, not absorbing.*
+   - Can every focus-time screen be read in two seconds? **Yes.** `npm run measure` passes on Lilith and on Gha'agsheblah's 25 × 15 grid, scaled to the plate with no scroll.
+   - Does anything reward a longer look? **No.**
+   - When the player returns after an hour, is there a clear change worth seeing? **Yes.** No attempt has a flat stretch over 2.9h on any seed, and most hours bring a new depth, deposit or deployment. The flicker miss is the exception to the glance's calm line (principle 5's lesson): one or two cells near Gha'agsheblah's heart, each taken and lost within minutes.
+3. *Real effort is never erased.* After any reset or pivot, is an hour of credited focus missing from what the player keeps? **No.** The swarm clears honey, strength, buildings, ground and the plan's progress, and keeps habits, history, planet time, credited time, jelly, Queen powers and the defeats (#264). Re-attuning in the bivouac changes only a habit's planet (#265). The plain player swarms 6 times on every seed and its two habits' history and planet time run on unbroken.
+4. *Composition is the decision, and the session carries it out.*
+   - Is most tending time spent on what the build should do rather than where each piece goes? **Yes.** Within an attempt, from Gamaliel on, most tendings can afford no level or one (`ladder.prices` ×1.75 a place): 4 of 5 to 20 of 20 tendings afford at most two, on every shell and seed. #268's tables let honey run to 3 to 6 levels a tending, a shop. **Is the bivouac a few weighty choices, not a shop?** **Yes.** On seed 0 each bivouac is one shell (the next up) and 1 to 3 powers (6 bivouacs, 13 levels in all). Powers double in price a level and the cheapest goes first, so each bivouac's jelly buys a few, never a run.
+   - Can the build grow during a session without the player? **Yes**, as in chunk 05. A Temenos building stands from the first second, and Viaticum's honey deploys the first comb in the first second from Samael on.
+5. *The game can always play itself out.*
+   - Is there any layout or point at which a session produces nothing meaningful? **No.** Honey per second never fell to 0, every shell fell on every seed, and the longest flat stretch is 2.9h (seed 4, Gha'agsheblah). A shell left standing may be abandoned, never lost.
+   - When the goal is reached mid-session, does the rest count? **Yes.** The rest of the session the shell fell in pays tribute (#263), and the plain player plays it out.
+6. *Progress is bought or won.* **Can the player point at what opened each shell?** **Yes.** Each shell opens only on the first defeat of the one before (`opens`), and the bivouac lists it then (`Samael · not yet defeated · bounty 32`). Its Grimoire entry appears at the same defeat. Jelly paid in all opens nothing, and this ticket moves no gate. Queen powers are purchases.
+7. *Show, don't explain.* A paragraph of explanation on a play screen? **No.** The bivouac panel's rows are `name · number · effect` with one button, and the Grimoire holds the entries (#264–#267).
+8. *Restraint over furniture.* **Would removing a Queen power or a vow change a choice?**
+   - **Queen powers: yes, each one.** The plain player buys all four on every seed (Fecund 5, Viaticum 4, Quickening 3, Temenos 1). The cheapest-first order interleaves them, so removing one changes what each bivouac buys and the hours each attempt takes. Temenos, one level at 20 jelly, is bought once, at Thagirion's bivouac. It is the power least felt in play, a building on the Heart's ring from the first second, but the plain player would still buy something else there.
+   - **Vows: not measured.** The plain player takes none, as ADR 0005 says of hardships, so the pace can't show a vow changing a choice. Each vow binds a different system (Adamant the shell's recovery, Unwalled the forts, Ascesis the brood), so each is a distinct risk to weigh against ×1.5 jelly. Whether players take them is a question for real play, raised with the author.
+   - How many systems must the player hold in mind to understand one session? **Chunk 05's, no more**: the ladder adds nothing during an attempt but the shell's size and heart. Jelly, powers, vows and the shell choice live in the bivouac, between attempts.
+9. *Symbolism names things, never adds a system.* Does a mechanic need the symbolism? **No.** The shells differ by size, holds and prices only (`SHELLS`). Each one's sphere is a name in its Grimoire entry, with no rule attached.
+
+**Review fixes** (#260's code review of the whole spec, branch `t3/review-fixes-260`; no `TUNING` change, behaviour unchanged but the day view's planet):
+- **Effect lines use no _Avoid_ word**: an _Avoid_ entry names words not to call the concept by, and an effect line that reads as a name breaks it. Viaticum's effect is `+500 honey to start` (was `starting honey +500`), Unwalled's `no fort deploys` (was `no forts`, the glossary's own words for it being "no fort deploys"). Fecund's `starting brood ×1.5` stays: its _Avoid_ is "starting bees". `queen.test.ts`'s "founding building" test is "holds Temenos at one level only".
+- **Queen powers are not strength**: the Grimoire's Queen power entry opens "A permanent hive-wide upgrade, bought with royal jelly…" (was "Strength that lasts…"), and `queen.ts`'s header says "permanent hive-wide upgrades", the glossary's words.
+- **ADR 0003: prices and bounties stay JS numbers** (`bounty`, `paid`, `powerPrice`, `startingHoney`), as strength's prices already were (`levelPrice`, `pointPrice`); the royal jelly balance and honey stay `Num`s, and every comparison or sum goes through `num.ts` (`gte(state.jelly, price)`, `add(jelly, D(bounty))`). Decided because each is bounded far below 1e308: the largest first bounty is 10 × 1.8⁶ × 1.5³ ≈ 1 148 jelly, and a power's price doubles a level while the whole ladder pays a few thousand jelly, so no price the player can reach passes about 1e5. A later chunk whose prices or bounties grow without such a bound moves them to `Num`.
+- **`inBivouac` is the one test of the bivouac**: a type guard in `state.ts` (it narrows `state.bivouac`), used by `queen.ts`, `vows.ts` (×2), `habits.ts` (×3), `swarm.ts`, `engine.ts`'s `pass`, `bivouac.ts`'s `mayChoose`, `goal.ts`, `grimoire.ts` and `permits.ts`. It moved out of `bivouac.ts` so those modules import it without a cycle through `bivouac.ts`.
+- **Duplication**: `attempt(seed, shell, brood)` takes the brood (default `brood.start`) and casts it, so `leaveBivouac` passes Fecund's and Ascesis's brood to it and `crowned` is gone; what's left of it is `withTemenos`. `goal.ts` names its heart line once (`takeHeart`). `grimoire.ts` reads a flag through `flagged(concept)`. The Swarm and Vow flags are set by one rule: `noteFlags(state, concepts)` records those of `concepts` whose `FLAGS` test holds, `noteConcepts` is it over every flag, and `swarm` calls it for `Swarm` and `Vow`. `nextUp` reads `shellById(d.shell).place`.
+- **`maySwarm` folds into `showsSwarm`**: one predicate, used by the session bar and by `permits`.
+- **Names**: `farming.ts`'s `Yield` is `Earned` (and `format.ts`'s `yieldWords` `earnedWords`); `held(queen, power)` is `fullyHeld`; `crowned` became `withTemenos` (above); `run.ts`'s `Open`/`opened`/`closed` are `Ongoing`/`begin`/`ended`.
+- **`queenLine` reads `state.queen`**: each power with a level, in `QUEEN_POWERS`' order, by `POWER_NAMES` (now in `queen.ts`, which `queenReadout` reads too), a power of `MOST_LEVELS` 1 by its name alone. It no longer builds the bivouac's readout.
+- **The farming check's comment says what it measures**: the retake's jelly is its repeat bounty; the copy stops at the one-second step the shell falls in, so the only tribute it counts is that step's tail. #268's entry already said so ("plus the tribute of the fall's step tail"). Nothing the run measures changed.
+- **The `(shell, cells)` clump is left**: the two travel together through `front.ts`, `hive.ts`, `buildings.ts` and `play.ts`, but `judge` and `strikableFront` read a copy of `cells` with one cell taken for each candidate, so a bundled value would have to be rebuilt per candidate in `play`'s hot loop, and `flock.ts` reads them from the UI's state. Not cheap, and not safe for the step's cost; left for a refactor of its own.
+- **A defeat's `credited` is documented** (`Defeat.credited`, `state.ts`): the credited seconds the `play` call the heart fell in was handed. Focus credits a call's seconds before playing them, so it is the credited time at the end of that call, and may be later than the fall's own step by up to the call's length (the review read it as the start; the bound is the same). A breather credits nothing, so there it is exact. The app's calls are a frame long and the plain player steps a second at a time around a change of hands, so no number shown moves. Not in the glossary or spec: no rule reads it.
+- **The 8-hour fast test has its margin back**: profiling `advance(initialState(5), 8h, 'focus')` (a CPU profile of an esbuild bundle) put about 70% of the time in `neighbours`, `axialOf` and `keyOf`: `judge` calls `hiveFrontOf` for every front cell each time the soldiers change, and `neighbours` parsed the key and built six keys on every call. The ladder made each call dearer still, looking the shell's grid up in a `WeakMap` (chunk 05's map read module constants). The grid now keeps each place's neighbour list (`Grid.beside`), worked out once. The run takes about 220 ms on this machine, from about 900 (master before the spec: about 880). The states it plays are equal byte for byte (a hash of four shells' 12-hour runs, before and after). The budget is unchanged.
+- **Re-attuning leaves the day view's past where it was**: a session in the history records the planet its time was credited to (`SessionEntry.planet`, its habit's as it ended, ☉ for none), and `dayView` reads it, falling back to the habit's planet now only for an entry without one. No habit could be re-attuned before version 9, so the v9 migration (`withLadder`) records each session's habit's planet (☉ for none or an unknown habit); the import from the game as built does the same, as the built history kept no planet. `historyFits` accepts a planet or none. `SAVE_VERSION` stays 9. Tests: `reattune.test.ts` (the day view after re-attuning), `ladder-save.test.ts` (v8 sessions stamped Moon and ☉), `built-import.test.ts`.
+- **Pace is green, pins unchanged**: CI run https://github.com/thelemina418/mindhive/actions/runs/47769955681 (check, fast and pace on `97bfc800`), every pin in `run.pace.test.ts` as #269 recorded them. The pace job took 3½ minutes (#268's took 12), from the faster `neighbours`.

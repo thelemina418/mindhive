@@ -8,6 +8,8 @@ import { levelPrice, pointPrice, strengthFactor, strikePerSoldier } from './stre
 import { castes, hatchRate, recoveryOn } from './hive';
 import { hiveFront } from './front';
 import { TUNING } from './tuning';
+import { vowsNow } from './vows';
+import { shellOf } from './shells';
 import { STRENGTH_KINDS, type GameState, type Strength, type StrengthKind } from './state';
 
 /** The time a readout's rate is counted over: a second, or (for a rate too slow to read a second at a time) a minute. */
@@ -29,7 +31,7 @@ function leastRecovery(state: GameState, strength: Strength): number {
 
 const EFFECTS: { readonly [K in StrengthKind]: Effect } = {
   // The brood's growth a minute on the ground held now: a second's is hundredths of a bee.
-  brood: { name: 'Brood', effect: 'hatching', unit: 'min', measure: (s, strength) => 60 * hatchRate(Object.values(s.map.cells).filter((c) => c.side === 'hive').length, strength) },
+  brood: { name: 'Brood', effect: 'hatching', unit: 'min', measure: (s, strength) => 60 * hatchRate(Object.values(s.map.cells).filter((c) => c.side === 'hive').length, strength, s.queen, vowsNow(s)) },
   // The soldiers' strike per second: what lands on the front whenever anything there is struck.
   stingers: { name: 'Stingers', effect: 'strike', unit: 's', measure: (s, strength) => castes(s.hive.brood, s.hive.soldierBrood).soldiers * strikePerSoldier(strength) },
   // The hive's recovery per second on its front cell that recovers least (the guard's, with no front).
@@ -37,7 +39,7 @@ const EFFECTS: { readonly [K in StrengthKind]: Effect } = {
 };
 
 /** Whether a level of `kind` may be bought: the honey covers its price. */
-export const mayBuyLevel = (state: GameState, kind: StrengthKind): boolean => gte(state.honey, levelPrice(state.strength, kind));
+export const mayBuyLevel = (state: GameState, kind: StrengthKind): boolean => gte(state.honey, levelPrice(shellOf(state), state.strength, kind));
 
 /** `strength` with one more level of `kind`. */
 const raised = (strength: Strength, kind: StrengthKind): Strength => ({ ...strength, levels: { ...strength.levels, [kind]: strength.levels[kind] + 1 } });
@@ -45,17 +47,17 @@ const raised = (strength: Strength, kind: StrengthKind): Strength => ({ ...stren
 /** `state` with the next level of `kind` paid for and held. */
 export const buyLevel = (state: GameState, kind: StrengthKind): GameState => ({
   ...state,
-  honey: sub(state.honey, levelPrice(state.strength, kind)),
+  honey: sub(state.honey, levelPrice(shellOf(state), state.strength, kind)),
   strength: raised(state.strength, kind),
 });
 
 /** Whether an allowance point may be bought: the honey covers its price. */
-export const mayBuyPoint = (state: GameState): boolean => gte(state.honey, pointPrice(state.strength));
+export const mayBuyPoint = (state: GameState): boolean => gte(state.honey, pointPrice(shellOf(state), state.strength));
 
 /** `state` with the next allowance point paid for and added to the allowance. */
 export const buyPoint = (state: GameState): GameState => ({
   ...state,
-  honey: sub(state.honey, pointPrice(state.strength)),
+  honey: sub(state.honey, pointPrice(shellOf(state), state.strength)),
   strength: { ...state.strength, points: state.strength.points + 1 },
 });
 
@@ -105,11 +107,11 @@ export function strengthReadout(state: GameState): StrengthReadout {
       unit,
       before: measure(state, strength),
       after: measure(state, raised(strength, kind)),
-      price: levelPrice(strength, kind),
-      affordable: gte(state.honey, levelPrice(strength, kind)),
+      price: levelPrice(shellOf(state), strength, kind),
+      affordable: gte(state.honey, levelPrice(shellOf(state), strength, kind)),
     };
   });
-  const price = pointPrice(strength);
+  const price = pointPrice(shellOf(state), strength);
   return { kinds, point: { bought: strength.points, price, affordable: gte(state.honey, price) } };
 }
 
@@ -118,4 +120,4 @@ const bought = (strength: Strength): boolean => strength.points > 0 || Object.va
 
 /** Whether the strength panel is disclosed (spec 05, Settled): the honey covers the cheapest purchase (a level or the point), or anything has been bought. Derived: no flag. */
 export const showsStrength = (state: GameState): boolean =>
-  bought(state.strength) || gte(state.honey, Math.min(pointPrice(state.strength), ...STRENGTH_KINDS.map((kind) => levelPrice(state.strength, kind))));
+  bought(state.strength) || gte(state.honey, Math.min(pointPrice(shellOf(state), state.strength), ...STRENGTH_KINDS.map((kind) => levelPrice(shellOf(state), state.strength, kind))));

@@ -2,12 +2,12 @@ import { describe, expect, it } from 'vitest';
 import { parseArgs } from './measure-args';
 
 describe('npm run measure’s arguments (#233)', () => {
-  it('records 10 minutes of play at ×30 from seed 5 unless told otherwise', () => {
-    expect(parseArgs(['--record'])).toEqual({ ok: true, mode: 'record', minutes: 10, speed: 30, seed: 5 });
+  it('records 10 minutes of play at ×30 from seed 5 on Lilith unless told otherwise', () => {
+    expect(parseArgs(['--record'])).toEqual({ ok: true, mode: 'record', minutes: 10, speed: 30, seed: 5, shell: 'lilith' });
   });
 
-  it('reads the minutes, the speed and the seed, in any order', () => {
-    expect(parseArgs(['--seed', '11', '--record', '--speed', '60', '--minutes', '2.5'])).toEqual({ ok: true, mode: 'record', minutes: 2.5, speed: 60, seed: 11 });
+  it('reads the minutes, the speed, the seed and the shell, in any order', () => {
+    expect(parseArgs(['--seed', '11', '--record', '--speed', '60', '--shell', 'ghagsheblah', '--minutes', '2.5'])).toEqual({ ok: true, mode: 'record', minutes: 2.5, speed: 60, seed: 11, shell: 'ghagsheblah' });
   });
 
   it('refuses no mode, naming the usage', () => {
@@ -22,6 +22,7 @@ describe('npm run measure’s arguments (#233)', () => {
     [['--record', '--speed', '-2'], '"-2"'],
     [['--record', '--seed', '1.5'], '"1.5"'],
     [['--record', '--seed', '-1'], '"-1"'],
+    [['--record', '--shell', 'choronzon'], '"choronzon"'],
   ])('refuses the bad number in %j, quoting it', (argv, quoted) => {
     const r = parseArgs(argv);
     expect(r.ok).toBe(false);

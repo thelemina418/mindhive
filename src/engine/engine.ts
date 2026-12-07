@@ -2,7 +2,7 @@
  * The engine's one door: `apply` for actions, `advance` and `advanceTo` for
  * time. The engine is pure: it never reads a clock, and is handed every time.
  */
-import { archiveHabit, createHabit, renameHabit, restoreHabit, setIntention } from './habits';
+import { archiveHabit, createHabit, reattuneHabit, renameHabit, restoreHabit, setIntention } from './habits';
 import { answerHonesty, away, closeStretch, credit, elapsedSeconds, endFocus, endsAfter, holdsAway, holdsInStretch, join, levelledPlanet, pauseFocus } from './focus';
 import { beginFocus, setPlan } from './plan';
 import { breathe, endBreather, skipBreather, takeBreather } from './breather';
@@ -15,35 +15,46 @@ import { setRally } from './rally';
 import { editPlan } from './plan-edits';
 import { moveBuilding, takeDown } from './building-moves';
 import { buyLevel, buyPoint } from './buying';
+import { swarm } from './swarm';
+import { chooseShell, leaveBivouac } from './bivouac';
+import { buyPower } from './queen';
+import { setAsideVow, takeVow } from './vows';
 import type { Action } from './action';
-import type { GameState, Mode } from './state';
+import { inBivouac, type GameState, type Mode } from './state';
 
 export * from './planets';
 export * from './state';
 export * from './action';
 export * from './habit-lookups';
 export { TUNING } from './tuning';
-export { axialOf, neighbours, depthOf, distance, fullShellHold, HEART, keyOf, layOut, LILITH_HEART, mapCells, type Cell, type Place, type ShellMap, type Side, type Yield } from './map';
+export { axialOf, neighbours, depthOf, distance, fullShellHold, HEART, heartOf, keyOf, layOut, mapCells, type Cell, type Place, type ShellMap, type Side, type Yield } from './map';
+export { isShellId, SHELLS, shellById, shellOf, type Shell, type ShellId } from './shells';
 export { toSeed } from './rng';
 export { isShare, ordersReadout, SHARE_STEP } from './orders';
 export { byRally, nearestRally } from './rally';
 export { allowance, deploySite, planReadout, points, price, showsBuildPlan, type PlanItem } from './buildings';
-export { bees, cellHoneyRate, honeyRate, judged, posts, recoveryOn, strikes, type Bees, type Post } from './hive';
-export { fallen, fallsIn, fortRecovery, front, frontWord, hiveFront, hiveRecovery, judge, notches, press, pushedOn, shellRecovery, standsFast, type FrontWord, type Judgement } from './front';
+export { bees, cellHoneyRate, honeyRate, judged, posts, recoveryOn, shellRecoveryOn, strikes, type Bees, type Post } from './hive';
+export { fallen, fallsIn, fortRecovery, front, frontWord, hiveFront, hiveRecovery, judge, notches, press, pushedOn, standsFast, type FrontWord, type Judgement } from './front';
 export { permits, waitsFor, type Intent, type Permit, type Wait } from './permits';
 export { almanac, almanacNow, dayView, type Almanac, type AlmanacDay, type AlmanacHabit, type AlmanacRow, type AlmanacStats, type DayBlock, type DayView, type LocalDay } from './almanac';
 export { levelProgress, levelThreshold, planetLevel, type LevelProgress } from './levels';
-export { attunablePlanets, isIntention, mayRestore, nameTaken, nextHabitId } from './habits';
+export { attunablePlanets, isIntention, mayReattune, mayRestore, nameTaken, nextHabitId } from './habits';
 export { bankedFor, elapsedSeconds, pastPlanSeconds, plannedBegin, plannedBreather, plannedEndReached, remainingSeconds, secondsToAnnouncedEnd, sessionBreather } from './focus';
 export { isFocusLength, isNewHabit, planDraft, settlePlan, type NewHabit, type PlanChange, type PlanDraft, type PlanRefusal, type SettledPlan } from './plan';
 export { breatherLength } from './breather';
 export { heldGround, returnReport, reportStart, toHeart, type ReportLine, type ReportLineKind } from './report';
 export { goal } from './goal';
+export { bounty, bountyNow, defeatsOf, opens, paid, showsJelly } from './ladder';
+export { nextUp, showsSwarm, swarmAsks } from './swarm';
+export { ladderReadout, type ShellReadout } from './bivouac';
+export { queenReadout, type PowerReadout } from './queen-readout';
+export { MOST_LEVELS, POWER_NAMES } from './queen';
+export { isVowId, showsVows, vowReadout, vowsNow, type VowReadout } from './vows';
 export { levelPrice, strengthFactor, strikePerSoldier } from './strength';
 export { mayBuyLevel, showsStrength, strengthReadout, type LevelReadout, type Per, type StrengthReadout } from './buying';
 export { wholeMinutes } from './minutes';
 export { seeOpening, showsOpening } from './opening';
-export { CONCEPTS, FLAGGED, grimoireEntries, hasUnseen, NO_GRIMOIRE, type Concept, type Flagged, type Grimoire, type GrimoireEntry } from './grimoire';
+export { byLaterShell, CONCEPTS, FLAGGED, grimoireEntries, hasUnseen, NO_GRIMOIRE, type Concept, type Flagged, type Grimoire, type GrimoireEntry, type LaterShell } from './grimoire';
 
 /**
  * Applies one action. An action that changes nothing returns the very same
@@ -81,6 +92,8 @@ export function apply(state: GameState, action: Action): GameState {
       return archiveHabit(state, action.habit);
     case 'restoreHabit':
       return restoreHabit(state, action.habit);
+    case 'reattuneHabit':
+      return reattuneHabit(state, action.habit, action.planet);
     case 'hide':
       return { ...state, visible: false };
     // Showing the tab closes an untimed session's hidden stretch, judged by its length.
@@ -113,6 +126,18 @@ export function apply(state: GameState, action: Action): GameState {
       return buyLevel(state, action.kind);
     case 'buyPoint':
       return buyPoint(state);
+    case 'swarm':
+      return swarm(state);
+    case 'chooseShell':
+      return chooseShell(state, action.shell);
+    case 'buyPower':
+      return buyPower(state, action.power);
+    case 'takeVow':
+      return takeVow(state, action.vow);
+    case 'setAsideVow':
+      return setAsideVow(state, action.vow);
+    case 'leaveBivouac':
+      return leaveBivouac(state);
   }
 }
 
@@ -121,13 +146,14 @@ export function apply(state: GameState, action: Action): GameState {
  * frozen. Visible focus is trusted: credited (to the habit's planet too) and
  * played at once. Hidden focus past the plan is held for the honesty report,
  * neither credited nor played. A breather plays the hive faster and credits
- * no time. Zero, negative or non-finite `seconds` change nothing, so credited
+ * no time, and the bivouac nothing at all. Zero, negative or non-finite `seconds` change nothing, so credited
  * time can never fall. The Grimoire's flags are recorded as in `advanceTo`.
  */
 export const advance = (state: GameState, seconds: number, mode: Mode): GameState => noteConcepts(pass(state, seconds, mode));
 
 function pass(state: GameState, seconds: number, mode: Mode): GameState {
-  if (mode === 'tending' || !(seconds > 0) || !Number.isFinite(seconds)) return state;
+  // The bivouac is outside every attempt: time there plays nothing and credits nothing.
+  if (inBivouac(state) || mode === 'tending' || !(seconds > 0) || !Number.isFinite(seconds)) return state;
   // Hidden time before a planned session's plan is trusted and after it held, so a step across the plan is split there.
   const toPlan = state.session.minutes === null ? 0 : state.session.minutes * 60 - elapsedSeconds(state);
   if (mode === 'focus' && state.session.mode === 'focus' && !state.visible && toPlan > 0 && seconds > toPlan) {

@@ -1,12 +1,12 @@
 /**
  * The shape check a loaded save must pass: the state against a fresh
- * `initialState()` (so every cell of the map is present), the habits,
+ * `initialState()` on the shell it attempts (so every cell of that shell's map is present), the habits,
  * history, plan and deeds on their own, since a fresh game has none to
  * compare against, each map cell's side and yield, the hive's life, the
  * return report's start, the Grimoire and strength, which a type alone does
  * not check.
  */
-import { BUILDING_KINDS, CONCEPTS, FLAGGED, HEART, initialState, isPlanet, isShare, PUSHES, STRENGTH_KINDS, TUNING, type GameState } from '../engine/engine';
+import { BUILDING_KINDS, CONCEPTS, FLAGGED, HEART, initialState, isPlanet, isShare, isShellId, isVowId, MOST_LEVELS, PUSHES, QUEEN_POWERS, STRENGTH_KINDS, TUNING, type GameState } from '../engine/engine';
 import { isNum } from '../engine/num';
 
 export type Plain = Record<string, unknown>;
@@ -34,13 +34,21 @@ const isCount = (x: unknown): boolean => typeof x === 'number' && Number.isInteg
 /** Whether `x` is a list of strings. */
 const isStrings = (x: unknown): boolean => Array.isArray(x) && x.every((s) => typeof s === 'string');
 
-/** Whether `history` is a list of entries: a focus session's (`at`, `habit`, `credited`, and `start` when kept) or a breather's (`at`, `seconds`). */
+/** Whether `x` is a list of vows, each one of them and none twice. */
+const isVows = (x: unknown): boolean => Array.isArray(x) && x.every(isVowId) && new Set(x).size === x.length;
+
+/** Whether `history` is a list of entries: a focus session's (`at`, `habit`, `credited`, and `start` and `planet` when kept) or a breather's (`at`, `seconds`). */
 export const historyFits = (history: unknown): boolean =>
   Array.isArray(history) &&
   history.every((e) => {
     if (!isPlain(e) || typeof e.at !== 'number') return false;
     if (e.kind === 'session') {
-      return (e.habit === null || typeof e.habit === 'string') && typeof e.credited === 'number' && (e.start === undefined || typeof e.start === 'number');
+      return (
+        (e.habit === null || typeof e.habit === 'string') &&
+        typeof e.credited === 'number' &&
+        (e.start === undefined || typeof e.start === 'number') &&
+        (e.planet === undefined || isPlanet(e.planet))
+      );
     }
     return e.kind === 'breather' && typeof e.seconds === 'number';
   });
@@ -104,7 +112,7 @@ const hiveFits = (hive: unknown): boolean =>
   byKindFits(hive.deployed) &&
   byKindFits(hive.buildingsLost);
 
-/** Whether `from` is the hive as a return report's start kept it: whole counts, deposits by yield and honey a `Num`. */
+/** Whether `from` is the hive as a return report's start kept it: whole counts, deposits by yield, and honey and royal jelly `Num`s. */
 const startFits = (from: unknown): boolean =>
   isPlain(from) &&
   ['ground', 'cellsTaken', 'cellsLost', 'bees', 'toHeart', 'played'].every((k) => isCount(from[k])) &&
@@ -112,6 +120,7 @@ const startFits = (from: unknown): boolean =>
   isCount(from.deposits['4']) &&
   isCount(from.deposits['8']) &&
   isNum(from.honey) &&
+  isNum(from.jelly) &&
   byKindFits(from.deployed) &&
   byKindFits(from.buildingsLost);
 
@@ -157,11 +166,27 @@ const buildPlanFits = (plan: unknown): boolean =>
 const strengthFits = (strength: unknown): boolean =>
   isPlain(strength) && isPlain(strength.levels) && STRENGTH_KINDS.every((k) => isCount((strength.levels as Plain)[k])) && isCount(strength.points);
 
+/** Whether `defeat` is a shell of the ladder, the vows it fell under and the credited seconds by then. */
+const defeatFits = (defeat: unknown): boolean => isPlain(defeat) && isShellId(defeat.shell) && isVows(defeat.vows) && typeof defeat.credited === 'number' && defeat.credited >= 0;
+
+/** Whether `bivouac` is null, or the choice in progress: the shell `shell` (the one the state attempts and the map is laid out as) and the vows taken. */
+const bivouacFits = (bivouac: unknown, shell: unknown): boolean => bivouac === null || (isPlain(bivouac) && bivouac.shell === shell && isShellId(bivouac.shell) && isVows(bivouac.vows));
+
+/** Whether `queen` holds each Queen power at a whole level, none past its last (`held`). */
+const queenFits = (queen: unknown): boolean =>
+  isPlain(queen) && QUEEN_POWERS.every((p) => isCount(queen[p]) && (queen[p] as number) <= (MOST_LEVELS[p] ?? Infinity));
+
+/** Whether `ladder` names a shell of the ladder and lists its defeats. */
+const ladderFits = (ladder: unknown): boolean => isPlain(ladder) && isShellId(ladder.shell) && Array.isArray(ladder.defeats) && ladder.defeats.every(defeatFits);
+
 /** Whether a decoded `state` has a game state's shape. */
 export function isGameState(state: unknown): state is GameState {
   const s = state as GameState;
   return (
-    fits(state, initialState()) &&
+    isPlain(state) &&
+    ladderFits(state.ladder) &&
+    fits(state, initialState(0, s.ladder.shell)) &&
+    bivouacFits(s.bivouac, s.ladder.shell) &&
     historyFits(s.history) &&
     habitsFit(s.habits) &&
     isCount(s.habitCount) &&
@@ -177,6 +202,8 @@ export function isGameState(state: unknown): state is GameState {
     buildingsFit(s.buildings, s.map.cells) &&
     buildPlanFits(s.buildPlan) &&
     strengthFits(s.strength) &&
+    queenFits(s.queen) &&
+    isVows(s.vows) &&
     (s.session.from === null || startFits(s.session.from))
   );
 }
