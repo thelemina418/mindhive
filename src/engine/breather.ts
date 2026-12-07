@@ -1,9 +1,9 @@
 /**
  * The breather: taking the banked one, running it (the hive plays
- * ×`TUNING.breather`) and its end, by itself or early. Breather time is
+ * at the breather's rate, `breatherRate`) and its end, by itself or early. Breather time is
  * trusted and credits no focus time. Pure.
  */
-import { TUNING } from './tuning';
+import { breatherRate } from './blessings';
 import { play } from './play';
 import { reportStart } from './report';
 import { session, type BreatherEntry, type GameState } from './state';
@@ -41,9 +41,9 @@ export function endBreather(state: GameState, at: number): GameState {
   return { ...state, session: session('tending', at), breather: null, report: from ? { ...result, from } : result, history: [...state.history, result] };
 }
 
-/** Runs the breather for `seconds`: the hive plays ×`TUNING.breather`. */
+/** Runs the breather for `seconds`: the hive plays at the breather's rate (`breatherRate`, with ☽'s blessing). */
 export function breathe(state: GameState, seconds: number): GameState {
   const b = state.breather;
   if (!b) return state;
-  return { ...play(state, seconds * TUNING.breather), breather: { ...b, elapsed: b.elapsed + seconds } };
+  return { ...play(state, seconds * breatherRate(state)), breather: { ...b, elapsed: b.elapsed + seconds } };
 }

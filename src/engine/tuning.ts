@@ -1,4 +1,5 @@
 import type { Option } from './options';
+import type { Planet } from './planets';
 
 /**
  * The one table of tunable numbers. Every number the pace runner may tune
@@ -144,6 +145,11 @@ export const TUNING = {
     { planet: 'Sun', level: 8, grant: { type: 'allowance', points: 1 } },
     { planet: 'Saturn', level: 5, grant: { type: 'allowance', points: 1 } },
   ] as readonly Option[],
+  /**
+   * The blessings (spec 07, Settled): each planet's factor is
+   * `1 + step × level` on the one rate it acts on (`blessings.ts`).
+   */
+  blessings: { Sun: 0.03, Moon: 0.05, Mercury: 0.05, Venus: 0.05, Mars: 0.05, Jupiter: 0.05, Saturn: 0.05 } as Readonly<Record<Planet, number>>,
   /**
    * Strength (spec 05, Settled): each kind's level multiplies its effect by
    * `factor`, and its next level costs `price × growth^level` honey; an

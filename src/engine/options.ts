@@ -5,6 +5,7 @@
  */
 import { levelProgress, levelThreshold, planetLevel } from './levels';
 import { activeHabits } from './habit-lookups';
+import { blessing, BLESSING_EFFECT } from './blessings';
 import { PLANETS, type Planet } from './planets';
 import { TUNING } from './tuning';
 import type { GameState } from './state';
@@ -52,6 +53,8 @@ export interface PlanetReadout {
   readonly hours: number;
   /** The credited hours its next level still needs. */
   readonly toNext: number;
+  /** Its blessing now: the rate it acts on and its factor. */
+  readonly blessing: { readonly effect: string; readonly factor: number };
   /** The options its level has granted, in the table's order. */
   readonly granted: readonly Grant[];
   /** Its next option not yet granted, or null with none left. */
@@ -71,6 +74,7 @@ export const planetReadout = (state: Pick<GameState, 'planetTime' | 'habits'>): 
       level,
       hours,
       toNext: levelThreshold(level + 1, planet) - hours,
+      blessing: { effect: BLESSING_EFFECT[planet], factor: blessing(state, planet) },
       granted: rows.filter((o) => o.level <= level).map((o) => o.grant),
       next: next ? { level: next.level, grant: next.grant } : null,
       habit: activeHabits(state).find((h) => h.planet === planet)?.id ?? null,

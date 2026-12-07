@@ -195,7 +195,7 @@ describe('the pace runner counts the levels a tending could afford (spec 05, Pac
     // Cheapest first: stingers 10 000, then brood, stingers and wax at 30 000 each, then the allowance point 60 000, then brood, stingers and wax at 90 000.
     expect(couldAfford(advanceTo(initialState(), 0))).toBe(0);
     expect(couldAfford(saved(65))).toBe(1); // 20 913 honey
-    const two = saved(120); // 58 513
+    const two = saved(120); // 60 131
     expect(couldAfford(two)).toBe(2);
     const five = savedMore(two, 120); // 170 219: 160 000 covers five
     expect(couldAfford(five)).toBe(5);

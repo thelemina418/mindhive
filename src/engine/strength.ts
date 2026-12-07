@@ -1,12 +1,13 @@
 /**
  * Strength's rules (spec 05, Engine): what a level of each kind multiplies
- * and what the next costs. Imports only `TUNING`, the shells, the options and the state's types, so
+ * and what the next costs. Imports only `TUNING`, the shells, the options, the blessings and the state's types, so
  * `play`, the hive's readouts and the buying rules all read strength through
  * the one rule; the allowance also reads the planets' options. Pure.
  */
 import { TUNING } from './tuning';
 import type { Shell } from './shells';
 import { optionsHeld } from './options';
+import { blessing } from './blessings';
 import type { GameState, Strength, StrengthKind } from './state';
 
 /** What `strength`'s levels of `kind` multiply their effect by: `factor^level`. */
@@ -18,8 +19,12 @@ export const levelPrice = (shell: Shell, strength: Strength, kind: StrengthKind)
   return Math.round(price * growth ** strength.levels[kind] * shell.prices);
 };
 
-/** Each soldier's strike per second with `strength`'s stingers: `strike.perSoldier × factor^level`. */
-export const strikePerSoldier = (strength: Strength): number => TUNING.strike.perSoldier * strengthFactor(strength, 'stingers');
+/** Each soldier's strike per second with `strength`'s stingers (the hive's own unless given): `strike.perSoldier × factor^level`, × ♂'s blessing. */
+export const strikePerSoldier = (state: Pick<GameState, 'strength' | 'planetTime'>, strength: Strength = state.strength): number =>
+  TUNING.strike.perSoldier * strengthFactor(strength, 'stingers') * blessing(state, 'Mars');
+
+/** What the hive's held ground's recovery is multiplied by, before a fort's: `strength`'s wax (the hive's own unless given) × ♄'s blessing. */
+export const holdingFactor = (state: Pick<GameState, 'strength' | 'planetTime'>, strength: Strength = state.strength): number => strengthFactor(strength, 'wax') * blessing(state, 'Saturn');
 
 /** The honey the next allowance point costs on `shell`: `price × growth^bought` × the shell's prices, rounded to whole honey. */
 export const pointPrice = (shell: Shell, strength: Strength): number => Math.round(TUNING.strength.point.price * TUNING.strength.point.growth ** strength.points * shell.prices);

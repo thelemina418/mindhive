@@ -23,9 +23,10 @@ function play(planetTime: GameState['planetTime'] = {}) {
   const root = document.createElement('div');
   document.body.append(root);
   const selected = signal<string | null>(null);
+  const view = signal<View>('hive');
   const draw = () =>
     render(
-      <App state={host.state} dispatch={host.dispatch} now={() => t} view={signal<View>('hive')} selected={selected} saves={{ exportText: () => '', importText: () => true, clearSave: () => {} }} />,
+      <App state={host.state} dispatch={host.dispatch} now={() => t} view={view} selected={selected} saves={{ exportText: () => '', importText: () => true, clearSave: () => {} }} />,
       root,
     );
   draw();
@@ -71,10 +72,10 @@ describe('the planet row (spec 07, UI)', () => {
     const app = play({ Sun: 6 * 3600, Moon: 4.5 * 3600 });
     row(app.root)!.querySelectorAll('button')[3]!.click();
     app.draw();
-    expect(inspector(app.root)).toEqual(['☉ Sun · level 3 · 3 h to 4', 'Allowance +1 · from level 3', 'Next · level 6 · allowance +1']);
+    expect(inspector(app.root)).toEqual(['☉ Sun · level 3 · 3 h to 4', 'Blessing · harvest ×1.09', 'Allowance +1 · from level 3', 'Next · level 6 · allowance +1']);
     row(app.root)!.querySelectorAll('button')[6]!.click();
     app.draw();
-    expect(inspector(app.root)).toEqual(['☽ Moon · level 3 · 0.5 h to 4', 'Habit · Writing', 'Next · level 4 · allowance +1']);
+    expect(inspector(app.root)).toEqual(['☽ Moon · level 3 · 0.5 h to 4', 'Habit · Writing', 'Blessing · breathers ×1.15', 'Next · level 4 · allowance +1']);
     // A planet offers nothing to do: the Inspector's cell actions stay off it.
     expect(app.root.querySelector('.inspector-actions')).toBeNull();
   });
@@ -99,5 +100,28 @@ describe('the build plan’s allowance readout (spec 07, UI)', () => {
     // The first comb deploys on 150 honey, at about four minutes.
     app.pass(5 * MIN);
     expect(text(app.root.querySelector('[aria-label="Build plan"] .allowance'))).toBe('Allowance · 1 of 4 · ☉ +1');
+  });
+});
+
+describe('the Grimoire’s Blessing (spec 07, UI)', () => {
+  /** The Grimoire's titles after a 25-minute session on ☽'s habit with `planetTime` credited before it, its report closed. */
+  const titlesAfter = (planetTime: GameState['planetTime']) => {
+    const app = play(planetTime);
+    app.host.dispatch({ type: 'beginFocus', habit: 'h1', minutes: 25, at: 0 });
+    app.pass(25 * MIN);
+    app.host.dispatch({ type: 'endFocus', at: 25 * MIN });
+    app.host.dispatch({ type: 'dismiss', at: 25 * MIN });
+    app.draw();
+    [...app.root.querySelectorAll('button')].find((b) => text(b) === 'Grimoire')!.click();
+    app.draw();
+    return [...app.root.querySelectorAll('.grimoire-list button')].map((b) => text(b));
+  };
+
+  it('appears with the planet row, as Planet level does', () => {
+    expect(titlesAfter({})).toContain('Habit');
+    expect(titlesAfter({})).not.toContain('Blessing');
+    const titles = titlesAfter({ Sun: SUN_3 - 2 * 60 });
+    expect(titles).toContain('Blessing');
+    expect(titles.indexOf('Blessing')).toBe(titles.indexOf('Planet level') + 1);
   });
 });

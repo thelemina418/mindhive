@@ -10,7 +10,7 @@ import { shellOf } from './shells';
 import { bees } from './hive';
 import { fallen, front, frontWord } from './front';
 import { habitById } from './habit-lookups';
-import { TUNING } from './tuning';
+import { breatherRate } from './blessings';
 import { wholeMinutes as minutes } from './minutes';
 import { total } from './buildings';
 import { paid, tributeSince } from './ladder';
@@ -84,7 +84,7 @@ export function returnReport(state: GameState): ReportLine[] {
   if (!r) return [];
   const focus = r.kind === 'session';
   // Simulated seconds as the report's own time: credited time for focus, real time for a breather.
-  const inReportTime = (simulated: number): number => (focus ? simulated : simulated / TUNING.breather);
+  const inReportTime = (simulated: number): number => (focus ? simulated : simulated / breatherRate(state));
   const header = focus ? line('header', `${minutes(r.credited)} min of focus`, habitById(state, r.habit)?.name ?? null) : line('header', 'Breather', `${minutes(r.seconds)} min`);
   const banked = focus && r.breather !== null ? [line('banked', 'Breather banked', `${minutes(r.breather)} min`)] : [];
   const from = r.from;
