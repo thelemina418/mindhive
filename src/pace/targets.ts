@@ -4,7 +4,7 @@
  * report. Changes of hands are counted, not judged: spec 06 retired spec 02's
  * cap, and judges flicker instead.
  */
-import { shellById, type ShellId } from '../engine/engine';
+import { shellById, type NamedShellId, type ShellId } from '../engine/engine';
 import { nextBetter, jellyRate } from './farming';
 import { FLICKER_MINUTES } from './flicker';
 import { MAX_GAP_HOURS } from './gaps';
@@ -21,7 +21,7 @@ export const FIRST_SESSION_MINUTES = 50;
 export const LILITH_FALLS_HOURS = { from: 2.5, to: 3.5 } as const;
 
 /** Each shell's first fall, in credited hours from the start (progression-map.md, The ladder: Falls at, cumulative). */
-export const FALLS_AT: { readonly [S in ShellId]: number } = {
+export const FALLS_AT: { readonly [S in NamedShellId]: number } = {
   lilith: 3,
   gamaliel: 7,
   samael: 12.5,
@@ -35,12 +35,19 @@ export const FALLS_AT: { readonly [S in ShellId]: number } = {
   thaumiel: 224.5,
 };
 
+/** `shell`'s first fall in credited hours: a named shell's alone, as the run stops at Thaumiel's fall. */
+function fallsAt(shell: ShellId): number {
+  const hours = (FALLS_AT as Readonly<Partial<Record<ShellId, number>>>)[shell];
+  if (hours === undefined) throw new Error(`no fall target for ${shell}`);
+  return hours;
+}
+
 /** A later shell falls within this share of its time either side (spec 06, Pace runner: ±15%, proposed). Lilith keeps her band. */
 export const FALL_BAND = 0.15;
 
 /** The credited hours `shell`'s first fall is due within. */
 export const fallBand = (shell: ShellId): { readonly from: number; readonly to: number } =>
-  shell === 'lilith' ? LILITH_FALLS_HOURS : { from: FALLS_AT[shell] * (1 - FALL_BAND), to: FALLS_AT[shell] * (1 + FALL_BAND) };
+  shell === 'lilith' ? LILITH_FALLS_HOURS : { from: fallsAt(shell) * (1 - FALL_BAND), to: fallsAt(shell) * (1 + FALL_BAND) };
 
 /** Credited hours as `h:mm`, the minute rounded by `round` (down for a band's start, up for its end, so the words hold the whole band). */
 const hoursMinutes = (hours: number, round: (minutes: number) => number): string => {
@@ -128,7 +135,7 @@ function attemptMissed(report: PaceReport, attempt: Attempt, index: number): str
 /** Each target the run missed, in words; empty when all are met. */
 export function missed(report: PaceReport): string[] {
   const out = report.attempts.flatMap((a, i) => attemptMissed(report, a, i));
-  for (const shell of Object.keys(FALLS_AT) as ShellId[]) {
+  for (const shell of Object.keys(FALLS_AT) as NamedShellId[]) {
     if (!fallMissed(report, shell)) continue;
     const fall = fallOf(report, shell);
     const name = shellById(shell).name;

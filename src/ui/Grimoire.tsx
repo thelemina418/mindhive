@@ -148,6 +148,14 @@ export const ENTRIES: Readonly<Record<Concept, Entry>> = {
   Lilith: { title: 'Lilith', body: ['Averse to Malkuth'] },
   // Each later shell's entry, as it opens: its name and the sphere it is averse to; Choronzon's names her rule (spec 08).
   ...byLaterShell((s) => ({ title: s.name, body: [`Averse to ${s.averse}`, ...(s.name === 'Choronzon' ? [CHORONZON_RULE] : [])] })),
+  // One entry for every shell past Thaumiel, from Shell 11's opening (spec 08, Numbered shells).
+  'Numbered shells': {
+    title: 'Numbered shells',
+    body: [
+      'Past Thaumiel the ladder goes on without end. Each shell beyond her is named by its place on the ladder, Shell 11 first, and is averse to no sphere.',
+      'Each holds harder and prices higher than the one before. Every second one is larger, until the ground reaches a size it keeps.',
+    ],
+  },
   'Royal jelly': {
     title: 'Royal jelly',
     body: ['What a shell pays when its heart is taken, as its bounty. Honey serves one attempt; royal jelly is kept from one shell to the next.'],

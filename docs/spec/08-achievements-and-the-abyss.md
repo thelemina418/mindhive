@@ -69,7 +69,7 @@ No panel of their own (bible principle 8), and no list of those not held. Gold l
 ### Numbered shells
 
 - **Names**: by number only, `Shell 11`, `Shell 12`, … The number is the shell's place on the ladder (Thaumiel is place 10). They have no averse sphere. The Grimoire has one Numbered shells entry, from Shell 11's opening.
-- **Size** *(the author's decision)*: grow to a cap, then hold. Each numbered shell gains `ladder.numbered.columns` columns and `ladder.numbered.rows` rows over the one before: +2 and +2 every second shell, so rows stay odd and the heart stays on the middle row. Growth stops at `ladder.numbered.cap`, the largest grid `npm run measure` still passes, found by the ticket that builds numbered shells (#287). Past the cap, a shell is larger only in holds (`ladder.holds^place`) and prices (`ladder.prices^place`).
+- **Size** *(the author's decision)*: grow to a cap, then hold. Each numbered shell gains `ladder.numbered.columns` columns and `ladder.numbered.rows` rows over the one before: +2 and +2 every second shell, so rows stay odd and the heart stays on the middle row. Growth stops at `ladder.numbered.cap`, the largest grid `npm run measure` still passes, found by the ticket that builds numbered shells (#287): 61 × 47, Shell 38's, the largest whose recording still plays the 10 minutes asked (its build-log entry). Past the cap, a shell is larger only in holds (`ladder.holds^place`) and prices (`ladder.prices^place`).
 - `nextUp` no longer clamps: after the highest shell defeated it gives the next place, without end. The bivouac lists every named shell open and only the two highest numbered shells open; the engine's `mayChoose` still allows any open shell.
 
 ### The built save's deeds and the carried plate

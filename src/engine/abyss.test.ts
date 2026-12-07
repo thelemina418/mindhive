@@ -39,8 +39,8 @@ describe('Choronzon and the supernal shells (spec 08)', () => {
       expect(grimoireEntries(b).map((e) => e.concept)).toContain(shellById(to).name);
       expect(grimoireEntries(climbedTo(from)).map((e) => e.concept)).not.toContain(shellById(to).name);
     }
-    // Thaumiel is the top: after her fall the next up is still Thaumiel.
-    expect(fallAndSwarm(climbedTo('thaumiel')).bivouac?.shell).toBe('thaumiel');
+    // Thaumiel is the last named shell: after her fall the ladder goes on, to Shell 11 (numbered.test.ts).
+    expect(fallAndSwarm(climbedTo('thaumiel')).bivouac?.shell).toBe('shell-11');
   });
 
   it('reads her name in the return report’s fall and distance lines', () => {

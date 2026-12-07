@@ -6,7 +6,7 @@
 import { fallen } from './front';
 import { rolls, toSeed } from './rng';
 import { highestFallen } from './ladder';
-import { shellAt, shellOf, TOP_PLACE, type ShellId } from './shells';
+import { shellAt, shellOf, type ShellId } from './shells';
 import { attempt, inBivouac, type Defeat, type GameState, type Orders } from './state';
 import { noteFlags } from './grimoire';
 
@@ -20,9 +20,9 @@ export const showsSwarm = (state: GameState): boolean => state.ladder.defeats.le
 /** The one line Swarm asks before leaving a shell that still stands (`Swarm · Gamaliel stands · no bounty`), or null from a fallen one, which it leaves at once. */
 export const swarmAsks = (state: GameState): string | null => (fallen(state) ? null : `Swarm · ${shellOf(state).name} stands · no bounty`);
 
-/** The next shell up: the one after the highest defeated, or the highest defeated when none is after it (Thaumiel). */
+/** The next shell up: the one after the highest defeated. The ladder has no top: past Thaumiel the numbered shells go on. */
 export function nextUp(defeats: readonly Defeat[]): ShellId {
-  return shellAt(Math.min(highestFallen(defeats) + 1, TOP_PLACE)).id;
+  return shellAt(highestFallen(defeats) + 1).id;
 }
 
 /** The seed of the next attempt's layout, derived purely from the last: the first roll of its generator. */

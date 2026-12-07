@@ -58,6 +58,14 @@ export const TUNING = {
     rows: [9, 9, 11, 11, 13, 13, 15, 15, 17, 17, 19] as readonly number[],
     holds: 1.1,
     prices: 1.75,
+    /**
+     * The numbered shells past Thaumiel (spec 08, Numbered shells): each
+     * second shell gains `columns` columns and `rows` rows over Thaumiel's
+     * grid (Shell 12 first), up to `cap`: the largest grid `npm run measure`
+     * passes with its recording still playing the 10 minutes asked (#287's
+     * build-log entry). Past the cap a shell grows only in holds and prices.
+     */
+    numbered: { columns: 2, rows: 2, cap: { columns: 61, rows: 47 } },
   },
   /**
    * The bounty (spec 06, Settled): a shell's first defeat pays
