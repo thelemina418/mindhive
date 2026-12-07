@@ -5232,3 +5232,42 @@ Pace: nothing moved; this ticket changes no code.
 **Pace runner**: pace-moving, not the re-derivation owner. The plain player never sets a rally marker, so `rallyInEffect` is always its orders' `null`; no time should move. The CI pace run's result is under **CI** below; pins that fail wait for #291.
 
 **CI**: check and fast green (run 47903964570). Pace by hand (run 47904465813): every fall from Lilith through Gha'agsheblah equals its pin (Gha'agsheblah at 55:31:16). Six pins fail, all because the run now reaches Choronzon (#285): `choronzon-falls` at 274 915 s credited (76:21:55, her own 20:50:39) against `FALLS_AT`'s band of 94:46 to 128:14, an eighth Queen-power bivouac, Satariel not reached within 80h, and the blessings read at eight falls, not eleven. None of them is this ticket's: the plain player never sets a marker. They wait for #291.
+
+### #287 Ladder 08: Numbered shells without end
+
+**Built**
+
+- `ShellId` (`shells.ts`) is `NamedShellId | NumberedShellId`, the second `shell-<place>`. `shellAt(place)` past Thaumiel builds a numbered shell (`Shell 11`, no averse sphere, `averse: null`) from Thaumiel's grid and `TUNING.ladder.numbered` (`columns` 2, `rows` 2, `cap` 61 × 47), holds × `ladder.holds^place` and prices × `ladder.prices^place` as before, and keeps it, so the map's grid cache (keyed by the shell) holds. `shellById` and `isShellId` read numbered ids; `isShellId` accepts only `shell-<n>` written plainly, `n` a safe integer above Thaumiel's place, so the save's shape check, `?shell=` and `npm run measure -- --shell` take them.
+- `TOP_PLACE` is gone: `LAST_NAMED` is Thaumiel's place, and `ladderTo` no longer caps. `nextUp` is `shellAt(highestFallen + 1)`, without a clamp. `ladderReadout` lists the named shells open and only the two highest numbered shells open (`NUMBERED_LISTED`); `mayChoose` is unchanged. The Grimoire's `byLaterShell` reads `SHELLS` (named only); a new concept, `Numbered shells`, appears when Shell 11 opens, with its entry in `Grimoire.tsx`. The Goal and the return report read the shell's name, so `Take Shell 11's heart` and `Shell 11 falls` came with no change.
+- The pace runner stops short: `CLIMBED = ladderTo(LAST_NAMED)` and `LAST = shellAt(LAST_NAMED)`, so the run still ends at Thaumiel's fall. `FALLS_AT` is keyed by `NamedShellId`; `fallBand` throws for a numbered shell.
+- Tests: `src/engine/numbered.test.ts` (names, grids to the cap, holds and prices growing and finite to place 1200, layouts with the heart reachable, `nextUp` to place 2001, the bivouac's list at place 500, the Grimoire entry, the report's fall line, id shapes), the save round-trip on Shell 11 and Shell 40 and malformed ids refused (`ladder-save.test.ts`), the App through the host after Thaumiel's fall (`swarm.test.tsx`). `abyss.test.ts` and `shells.test.ts` no longer expect a top.
+
+**Improvised**
+
+- **Shell 12 is the first to grow.** "+2 and +2 every second shell" counts from Thaumiel: Shell 11 keeps her 33 × 19, Shell 12 is 35 × 21, so rows go 17, 17, 19, 19, 21, 21 as the named ladder's pairs did. Shell 38 is the first at the cap.
+- **The cap is a grid, `{ columns, rows }`**, and each grows to its own bound; with both growing by 2 from 33 × 19, 61 × 47 is reached by both at Shell 38.
+- **The cap is the largest grid whose measure recording still plays the 10 minutes asked, not the largest that prints "passed".** measure's glance check doesn't fail when frames starve: every grid to 131 × 117 passed, at 14 frames in 20 s, the game having played 59 minutes for the 10 asked; 141 × 127 failed (the page too slow for the first click, 30 s). The glossary's cap is one "the map can still show at a glance", so the cap is the last grid that plays like Thaumiel's (the game played 13.0 minutes for her, the clock's overhead). Runs, seed 5, ×30, `npm run measure -- --record --shell <id>` (cap raised by hand for the larger ones):
+
+  | Shell | Grid | Frames in 20 s | Game played (min) | Result |
+  | --- | --- | --- | --- | --- |
+  | thaumiel | 33 × 19 | 737 | 13.0 | passed |
+  | shell-22 | 45 × 31 | 419 | 12.2 | passed |
+  | shell-28 | 51 × 37 | 322 | 12.4 | passed |
+  | shell-38 | 61 × 47 | 196 / 188 | 12.9 / 13.3 | passed |
+  | shell-43 | 65 × 51 | 166 | 13.4 | passed |
+  | shell-48 | 71 × 57 | 129 | 13.9 | passed |
+  | shell-58 | 81 × 67 | 85 | 16.1 | passed |
+  | shell-78 | 101 × 87 | 31 | 25.1 | passed |
+  | shell-98 | 121 × 107 | 14 | 59.2 | passed |
+  | shell-108 | 131 × 117 | 14 | 63.3 | passed |
+  | shell-118 | 141 × 127 | — | — | failed (click timeout) |
+
+  The shared machine's load ran 3 to 10 across these, so the frame counts are rough; the cut between 61 × 47 and 71 × 57 is where the played time starts to stretch. (shell-43 and above are their size only with the cap raised; with the cap they are 61 × 47.) Spec 08's Numbered shells line now names the value.
+- **Prices leave the float range near place 1268** (`1.75^place`, a plain number in `Shell.prices`), bounties near 1200 (`1.8^place`). At 1.35× the time per shell no play reaches either; the tests go to place 1200. Moving prices to `Num` would touch every price reader, for no reachable place.
+- **The bivouac's numbered pair is the highest fallen and the one above it** (`top - 1`, `top`), each listed only if open; a lower numbered shell stays choosable through `mayChoose` but isn't listed.
+
+**Measure**: `npm run measure -- --record --shell shell-38` (the cap's shell, 61 × 47) passed: 188 frames, 136 dots, 3 cells struck.
+
+**Pace runner**: pace-moving, not the re-derivation owner. No `TUNING` value a named shell reads changed and the run still ends at Thaumiel's fall, which the 80h cap doesn't reach (`LADDER_HOURS` unchanged; raising it is #290's), so no time should move. The CI pace run's result is under **CI** below; pins that fail wait for #291.
+
+**CI**: check and fast green (run 47912670648). Pace by hand (run 47913108032): nothing moved. Every fall from Lilith through Gha'agsheblah equals its pin (199 876 s), and Choronzon falls at 274 915 s as in #286's run. The same six pins fail as in #286, all from reaching Choronzon (#285): her fall outside `FALLS_AT`'s band, the extra Queen-power bivouacs, the farming rungs, the misses and the blessings read at eight falls. They wait for #291.

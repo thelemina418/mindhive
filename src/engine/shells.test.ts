@@ -27,11 +27,13 @@ describe('the shells (spec 06, Shells)', () => {
     ]);
   });
 
-  it('finds each shell by its place on the ladder, Lilith at 0, and none past the top', () => {
+  it('finds each named shell by its place on the ladder, Lilith at 0, numbered shells past Thaumiel, and none below Lilith', () => {
     const places = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
     expect(places.map((p) => shellAt(p).name)).toEqual(['Lilith', 'Gamaliel', 'Samael', "A'arab Zaraq", 'Thagirion', 'Golachab', "Gha'agsheblah", 'Choronzon', 'Satariel', 'Ghagiel', 'Thaumiel']);
     expect(places.map((p) => shellAt(p).place)).toEqual(places);
-    expect(() => shellAt(11)).toThrow();
+    expect(shellAt(11).name).toBe('Shell 11');
+    expect(() => shellAt(-1)).toThrow();
+    expect(() => shellAt(1.5)).toThrow();
   });
 
   it('lays Lilith out from a seed exactly as before the ladder, cell for cell', () => {
