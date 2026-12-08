@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { heartOf, ordersReadout, permits, rallyInEffect, shellById, strikes, type GameState } from './engine';
 import { acted } from './cadence.test-helper';
-import { fallInto, MARK, onChoronzon, session } from './choronzon.test-helper';
+import { fallInto, MARK, onChoronzon } from './choronzon.test-helper';
+import { untimedSession } from './climb.test-helper';
 import { D } from './num';
 
 const MIN = 60_000;
@@ -25,7 +26,7 @@ describe('Choronzon scatters the rally marker (spec 08, Choronzon and the supern
     const unmarked: GameState = { ...marked, orders: { ...marked.orders, rally: null } };
     expect(strikes(marked)).toEqual(strikes(unmarked));
     // Three hour-long sessions: enough honey for the first comb to deploy.
-    const hours = (s: GameState): GameState => [0, 1, 2].reduce((t, h) => session(t, (1 + 61 * h) * MIN, (61 + 61 * h) * MIN), s);
+    const hours = (s: GameState): GameState => [0, 1, 2].reduce((t, h) => untimedSession(t, (1 + 61 * h) * MIN, (61 + 61 * h) * MIN), s);
     const a = hours(marked);
     const b = hours(unmarked);
     expect(Object.keys(a.buildings).length).toBeGreaterThan(0);

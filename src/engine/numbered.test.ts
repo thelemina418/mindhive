@@ -3,25 +3,10 @@ import { advanceTo, goal, returnReport, grimoireEntries, heartOf, HEART, initial
 import { fullShellHold } from './map';
 import { mayChoose } from './bivouac';
 import { acted } from './cadence.test-helper';
-import { lastCell } from './ground.test-helper';
+import { climbedTo, defeatsBelow, fallAndSwarm } from './climb.test-helper';
 
 const MIN = 60_000;
-const AT = 15 * MIN;
 
-/** `state`'s shell taken in a 15-minute untimed session, its report dismissed, and the hive swarmed: the bivouac. */
-const fallAndSwarm = (state: GameState): GameState => {
-  const s = acted(advanceTo(state, 0), { type: 'beginFocus', habit: null, minutes: null, at: 0 });
-  return acted(advanceTo(s, AT), { type: 'endFocus', at: AT }, { type: 'dismiss', at: AT }, { type: 'swarm', at: AT });
-};
-
-/** Each shell below `place` fallen once. */
-const defeatsBelow = (place: number) => Array.from({ length: place }, (_, p) => ({ shell: shellAt(p).id, vows: [], credited: 0 }));
-
-/** The last cell of the shell at `place`, every shell below it fallen once. */
-const climbedTo = (place: number): GameState => {
-  const s = lastCell(shellAt(place).id);
-  return { ...s, ladder: { ...s.ladder, defeats: defeatsBelow(place) } };
-};
 
 /** Whether `shell`'s heart is reachable from the Heart over its ground. */
 const heartReachable = (place: number): boolean => {

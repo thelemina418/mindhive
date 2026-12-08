@@ -1,25 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { advance, advanceTo, goal, returnReport, grimoireEntries, heartOf, initialState, layOut, ladderReadout, levelPrice, mapCells, depthOf, NO_STRENGTH, price, shellById, TUNING, type GameState, type ShellId } from './engine';
 import { acted } from './cadence.test-helper';
-import { crafted, lastCell } from './ground.test-helper';
+import { climbedTo, fallAndSwarm } from './climb.test-helper';
+import { crafted } from './ground.test-helper';
 import { D } from './num';
 import { fullShellHold } from './map';
 
 const MIN = 60_000;
-const AT = 15 * MIN;
 
-/** `state`'s shell taken in a 15-minute untimed session, its report dismissed, and the hive swarmed at 15 minutes: the bivouac. */
-const fallAndSwarm = (state: GameState): GameState => {
-  const s = acted(advanceTo(state, 0), { type: 'beginFocus', habit: null, minutes: null, at: 0 });
-  return acted(advanceTo(s, AT), { type: 'endFocus', at: AT }, { type: 'dismiss', at: AT }, { type: 'swarm', at: AT });
-};
-
-/** `shell`'s last cell, with every shell below it already fallen once. */
-const climbedTo = (shell: ShellId): GameState => {
-  const s = lastCell(shell);
-  const below = ['lilith', 'gamaliel', 'samael', 'aarab-zaraq', 'thagirion', 'golachab', 'ghagsheblah', 'choronzon', 'satariel', 'ghagiel', 'thaumiel'].slice(0, shellById(shell).place);
-  return { ...s, ladder: { ...s.ladder, defeats: below.map((b) => ({ shell: b as ShellId, vows: [], credited: 0 })) } };
-};
 
 const jelly = (s: GameState): number => s.jelly.toNumber();
 

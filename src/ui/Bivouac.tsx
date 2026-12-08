@@ -113,7 +113,7 @@ function AchievementsHeld({ state }: { state: GameState }) {
         {held.map((a) => (
           <li key={a.id} class="bivouac-row">
             <span class="readout">
-              <span class="name">{a.name}</span> · <span class="effect">{`${a.rate} ×${a.factor}`}</span>
+              <span class="name">{a.name}</span> · <span class="effect">{a.effect}</span>
             </span>
           </li>
         ))}

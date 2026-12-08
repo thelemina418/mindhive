@@ -7,9 +7,9 @@
  * gate nothing. The rates they multiply are the blessings' (`rateFactor` in
  * `blessings.ts`), so readouts equal play. Pure.
  */
-import { VOWS } from './ladder-state';
+import { VOWS, type Defeat } from './ladder-state';
 import { TUNING } from './tuning';
-import type { GameState } from './state';
+import type { Deeds, GameState } from './state';
 
 /** An achievement (GLOSSARY.md). Examen, Opus and Apertum are import-only: only the built save's `deeds` award them. */
 export type AchievementId = 'votum' | 'triplex' | 'iterum' | 'transitus' | 'corona' | 'examen' | 'opus' | 'apertum';
@@ -39,34 +39,51 @@ export const ACHIEVEMENT_NAME: Readonly<Record<AchievementId, string>> = {
   apertum: 'Apertum',
 };
 
-/** Each achievement's deed: whether `state`'s defeats (or its built deeds) hold it. */
-const DEED: Readonly<Record<AchievementId, (state: DeedsOf) => boolean>> = {
-  votum: (s) => s.ladder.defeats.some((d) => d.vows.length > 0) || (s.deeds?.vowsFulfilled.length ?? 0) > 0,
-  triplex: (s) => s.ladder.defeats.some((d) => VOWS.every((v) => d.vows.includes(v))),
-  iterum: (s) => s.ladder.defeats.some((d, i) => s.ladder.defeats.findIndex((e) => e.shell === d.shell) < i),
-  transitus: (s) => s.ladder.defeats.some((d) => d.shell === 'choronzon') || s.deeds?.abyssCrossed === true,
-  corona: (s) => s.ladder.defeats.some((d) => d.shell === 'thaumiel'),
-  examen: (s) => (s.deeds?.swarms ?? 0) >= 1,
-  opus: (s) => (s.deeds?.stonesMade ?? 0) >= 1,
-  apertum: (s) => (s.deeds?.unsealed.length ?? 0) > 0,
+/** The achievements the defeats award: whether `defeats` hold each one's deed. */
+const BY_DEFEATS: Partial<Record<AchievementId, (defeats: readonly Defeat[]) => boolean>> = {
+  votum: (ds) => ds.some((d) => d.vows.length > 0),
+  triplex: (ds) => ds.some((d) => VOWS.every((v) => d.vows.includes(v))),
+  iterum: (ds) => ds.some((d, i) => ds.findIndex((e) => e.shell === d.shell) < i),
+  transitus: (ds) => ds.some((d) => d.shell === 'choronzon'),
+  corona: (ds) => ds.some((d) => d.shell === 'thaumiel'),
 };
 
-/** The achievements `state` holds, in `TUNING.achievements`' order. */
-export const achievementsHeld = (state: DeedsOf): AchievementId[] => TUNING.achievements.filter((r) => DEED[r.id](state)).map((r) => r.id);
+/** The achievements the built save's deeds award: whether `deeds` hold each one's deed. */
+const BY_DEEDS: Partial<Record<AchievementId, (deeds: Deeds) => boolean>> = {
+  votum: (d) => d.vowsFulfilled.length > 0,
+  transitus: (d) => d.abyssCrossed,
+  examen: (d) => d.swarms >= 1,
+  opus: (d) => d.stonesMade >= 1,
+  apertum: (d) => d.unsealed.length > 0,
+};
 
-/** The rows of the achievements `state` holds, in `TUNING.achievements`' order. */
-export const heldRows = (state: DeedsOf): readonly AchievementRow[] => TUNING.achievements.filter((r) => DEED[r.id](state));
+/** Whether `deeds` alone hold `row`'s deed. */
+const awardedBy = (deeds: Deeds | null) => (row: AchievementRow): boolean => deeds !== null && BY_DEEDS[row.id]?.(deeds) === true;
+
+/** The rows of the achievements `state` holds, in `TUNING.achievements`' order: its defeats' or its built deeds'. */
+export const heldRows = (state: DeedsOf): readonly AchievementRow[] =>
+  TUNING.achievements.filter((r) => BY_DEFEATS[r.id]?.(state.ladder.defeats) === true || awardedBy(state.deeds)(r));
+
+/** The achievements `state` holds, in `TUNING.achievements`' order. */
+export const achievementsHeld = (state: DeedsOf): AchievementId[] => heldRows(state).map((r) => r.id);
 
 /** What the achievements `state` holds multiply `rate` by: their factors' product, 1 with none. */
 export const achievementFactor = (state: DeedsOf, rate: Rate): number => heldRows(state).reduce((f, r) => (r.rate === rate ? f * r.factor : f), 1);
 
-/** An achievement's readout: `Transitus · hatching ×1.05`'s parts. */
+/** An achievement's readout: `Transitus · hatching ×1.05`'s parts, `effect` being `hatching ×1.05`. */
 export interface AchievementReadout {
   readonly id: AchievementId;
   readonly name: string;
   readonly rate: Rate;
   readonly factor: number;
+  readonly effect: string;
 }
 
+/** A held row as every readout reads it. */
+const readout = ({ id, rate, factor }: AchievementRow): AchievementReadout => ({ id, name: ACHIEVEMENT_NAME[id], rate, factor, effect: `${rate} ×${factor}` });
+
 /** The achievements `state` holds, as the bivouac, the Inspector and the return report read them. */
-export const achievementReadout = (state: DeedsOf): readonly AchievementReadout[] => heldRows(state).map(({ id, rate, factor }) => ({ id, name: ACHIEVEMENT_NAME[id], rate, factor }));
+export const achievementReadout = (state: DeedsOf): readonly AchievementReadout[] => heldRows(state).map(readout);
+
+/** The achievements the built save's `deeds` alone award, defeats aside, as the carried plate reads them. */
+export const deedsReadout = (deeds: Deeds | null): readonly AchievementReadout[] => TUNING.achievements.filter(awardedBy(deeds)).map(readout);

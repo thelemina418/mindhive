@@ -159,7 +159,7 @@ function earnedLines(state: GameState): ReportLine[] {
   const before = new Set(achievementReadout({ ...state, ladder: { ...state.ladder, defeats: state.ladder.defeats.slice(0, -1) } }).map((a) => a.id));
   return achievementReadout(state)
     .filter((a) => !before.has(a.id))
-    .map((a) => line('achievement', 'Achievement', a.name, `${a.rate} ×${a.factor}`));
+    .map((a) => line('achievement', 'Achievement', a.name, a.effect));
 }
 
 /** Each kind's count now less its count at the start. */
