@@ -7,16 +7,13 @@
 #   npm run pace -- --seeds <seed> --hours <hours> --override <each>
 # and prints the grid's row (its `run` step's log), also kept as an artifact.
 #
-# It runs on a push to a t3/ branch that changes the config, and by hand
-# (`gh workflow run pace-grid.yml --ref <branch>`). It is a report, never a
-# gate. Each job is billed on Ubicloud (PACE_RUNNER), so keep a scan to the
-# variants and seeds it needs.
+# It runs only by hand (`gh workflow run pace-grid.yml --ref <branch>`), so a
+# scan always starts on purpose. It is a report, never a gate. Each job runs
+# on GitHub's runners unless the repo variable PACE_RUNNER names a paid one
+# (CLAUDE.md, Billed CI); keep a scan to the variants and seeds it needs.
 name: pace-grid
 
 on:
-  push:
-    branches: ['t3/**']
-    paths: ['.github/pace-grid.json']
   workflow_dispatch:
 
 permissions:
@@ -38,7 +35,7 @@ jobs:
   grid:
     needs: plan
     name: ${{ matrix.variant.name }} · seed ${{ matrix.seed }}
-    runs-on: ${{ vars.PACE_RUNNER || 'ubicloud-standard-4' }}
+    runs-on: ${{ vars.PACE_RUNNER || 'ubuntu-latest' }}
     timeout-minutes: 300
     strategy:
       fail-fast: false
