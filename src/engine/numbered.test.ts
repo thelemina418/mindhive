@@ -50,15 +50,15 @@ describe('the numbered shells (spec 08, Numbered shells)', () => {
     expect(shellById('shell-11')).toBe(shellAt(11));
   });
 
-  it('grows Thaumiel’s grid by two columns and two rows every second shell, Shell 11 first, rows odd, up to the cap', () => {
+  it('grows Thaumiel’s grid by six columns and two rows every second shell, Shell 11 first, rows odd, up to the cap', () => {
     const { columns: c, rows: r } = shellAt(10);
-    expect([TUNING.ladder.numbered.columns, TUNING.ladder.numbered.rows]).toEqual([2, 2]);
+    expect([TUNING.ladder.numbered.columns, TUNING.ladder.numbered.rows]).toEqual([6, 2]);
     expect([10, 11, 12, 13, 14].map((p) => [shellAt(p).columns, shellAt(p).rows])).toEqual([
       [c, r],
-      [c + 2, r + 2],
-      [c + 2, r + 2],
-      [c + 4, r + 4],
-      [c + 4, r + 4],
+      [c + 6, r + 2],
+      [c + 6, r + 2],
+      [c + 12, r + 4],
+      [c + 12, r + 4],
     ]);
     const { cap } = TUNING.ladder.numbered;
     for (const p of FAR) {
@@ -137,6 +137,6 @@ describe('the numbered shells (spec 08, Numbered shells)', () => {
 
   it('begins a new game on a numbered shell', () => {
     const id: ShellId = 'shell-14';
-    expect(Object.keys(initialState(5, id).map.cells)).toHaveLength(37 * 23);
+    expect(Object.keys(initialState(5, id).map.cells)).toHaveLength(51 * 25);
   });
 });

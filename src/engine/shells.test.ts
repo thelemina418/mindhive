@@ -48,11 +48,14 @@ describe('the shells (spec 06, Shells)', () => {
     expect(initialState(3).map).toEqual(layOut(3, shellById('lilith')));
   });
 
-  it('makes each later shell larger than the one before', () => {
+  it('makes each later shell larger than the one before, and Choronzon largest of all', () => {
     const sizes = SHELLS.map((s) => Object.keys(layOut(1, s).cells).length);
     expect(sizes[0]).toBe(135);
-    expect(sizes.at(-1)).toBe(33 * 19);
-    for (let i = 1; i < sizes.length; i++) expect(sizes[i]).toBeGreaterThan(sizes[i - 1]!);
+    expect(sizes.at(-1)).toBe(39 * 21);
+    // Choronzon (place 7) is the biggest wall in ground as in holds (#291); past her each supernal shell is larger than the one before, and than Gha'agsheblah.
+    const climb = [...sizes.slice(0, 7), ...sizes.slice(8)];
+    for (let i = 1; i < climb.length; i++) expect(climb[i]).toBeGreaterThan(climb[i - 1]!);
+    expect(Math.max(...sizes)).toBe(sizes[7]);
   });
 
   it('makes each later shell hold harder at the same depth, and Choronzon hardest of all', () => {
@@ -73,7 +76,7 @@ describe('the shells (spec 06, Shells)', () => {
       expect(cells[heartOf(s)]!.yield).toBe(1);
       expect(cells['0,0']!.side).toBe('hive');
     }
-    expect(heartOf(SHELLS.at(-1)!)).toBe('32,0');
+    expect(heartOf(SHELLS.at(-1)!)).toBe('38,0');
   });
 
   it('prices strength and buildings at Lilith’s × `ladder.prices` a place, rounded to whole honey', () => {
