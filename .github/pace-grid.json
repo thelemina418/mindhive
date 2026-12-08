@@ -1,12 +1,12 @@
 {
-  "hours": 135,
+  "hours": 330,
   "seeds": [0],
   "variants": [
-    { "name": "h2-c35x19", "overrides": ["abyss.holds=2", "ladder.columns.7=35", "ladder.rows.7=19"] },
-    { "name": "h3-c35x19", "overrides": ["abyss.holds=3", "ladder.columns.7=35", "ladder.rows.7=19"] },
-    { "name": "h2-c37x21", "overrides": ["abyss.holds=2", "ladder.columns.7=37", "ladder.rows.7=21"] },
-    { "name": "h3-c33x19", "overrides": ["abyss.holds=3", "ladder.columns.7=33", "ladder.rows.7=19"] },
-    { "name": "h2.5-c39x21", "overrides": ["abyss.holds=2.5", "ladder.columns.7=39", "ladder.rows.7=21"] },
-    { "name": "h1.5-c41x23", "overrides": ["abyss.holds=1.5", "ladder.columns.7=41", "ladder.rows.7=23"] }
+    { "name": "A", "overrides": ["abyss.holds=2.2", "ladder.columns=[15,16,17,19,21,23,25,37,33,35,39]", "ladder.rows=[9,9,11,11,13,13,15,21,19,21,21]"] },
+    { "name": "B", "overrides": ["abyss.holds=2.5", "ladder.columns=[15,16,17,19,21,23,25,37,33,35,39]", "ladder.rows=[9,9,11,11,13,13,15,21,19,21,21]"] },
+    { "name": "C", "overrides": ["abyss.holds=2", "ladder.columns=[15,16,17,19,21,23,25,39,33,35,39]", "ladder.rows=[9,9,11,11,13,13,15,21,19,21,21]"] },
+    { "name": "D", "overrides": ["abyss.holds=2.2", "ladder.columns=[15,16,17,19,21,23,25,37,33,35,37]", "ladder.rows=[9,9,11,11,13,13,15,21,21,21,23]"] },
+    { "name": "E", "overrides": ["abyss.holds=2.5", "ladder.columns=[15,16,17,19,21,23,25,37,33,35,39]", "ladder.rows=[9,9,11,11,13,13,15,21,19,21,21]", "abyss.bounty=2"] },
+    { "name": "F", "overrides": ["abyss.holds=2.2", "ladder.columns=[15,16,17,19,21,23,25,37,33,37,41]", "ladder.rows=[9,9,11,11,13,13,15,21,19,21,21]"] }
   ]
 }
