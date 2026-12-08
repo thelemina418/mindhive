@@ -62,7 +62,7 @@ export const TUNING = {
     /**
      * The numbered shells past Thaumiel (spec 08, Numbered shells): each
      * second shell gains `columns` columns and `rows` rows over Thaumiel's
-     * grid (Shell 11 first, #291), up to `cap`: the largest grid `npm run measure`
+     * grid (Shell 11 first, #291: the step that gives Shell 11 her 1.35×), up to `cap`: the largest grid `npm run measure`
      * passes with its recording still playing the 10 minutes asked (#287's
      * build-log entry). Past the cap a shell grows only in holds and prices.
      */
