@@ -1,12 +1,8 @@
 {
   "hours": 330,
-  "seeds": [0],
+  "seeds": [0, 1, 4, 5, 7, 42],
   "variants": [
-    { "name": "V1", "overrides": ["abyss.holds=1.5", "ladder.columns=[15,16,17,19,21,23,25,41,35,35,39]", "ladder.rows=[9,9,11,11,13,13,15,23,17,21,21]", "ladder.numbered.columns=2", "ladder.numbered.rows=4"] },
-    { "name": "V2", "overrides": ["abyss.holds=1.5", "ladder.columns=[15,16,17,19,21,23,25,41,37,35,39]", "ladder.rows=[9,9,11,11,13,13,15,23,17,21,21]", "ladder.numbered.columns=4", "ladder.numbered.rows=4"] },
-    { "name": "V3", "overrides": ["abyss.holds=1.5", "ladder.columns=[15,16,17,19,21,23,25,41,35,35,39]", "ladder.rows=[9,9,11,11,13,13,15,23,17,21,21]", "ladder.numbered.columns=4", "ladder.numbered.rows=2"] },
-    { "name": "V4", "overrides": ["abyss.holds=1.5", "ladder.columns=[15,16,17,19,21,23,25,41,35,35,39]", "ladder.rows=[9,9,11,11,13,13,15,23,17,21,21]", "ladder.numbered.columns=6", "ladder.numbered.rows=2"] },
-    { "name": "V5", "overrides": ["abyss.holds=1.5", "ladder.columns=[15,16,17,19,21,23,25,41,37,35,39]", "ladder.rows=[9,9,11,11,13,13,15,23,17,21,21]", "ladder.numbered.columns=2", "ladder.numbered.rows=4"] },
-    { "name": "V6", "overrides": ["abyss.holds=1.5", "ladder.columns=[15,16,17,19,21,23,25,41,35,35,39]", "ladder.rows=[9,9,11,11,13,13,15,23,17,21,21]", "ladder.numbered.columns=2", "ladder.numbered.rows=6"] }
+    { "name": "K5", "overrides": ["abyss.holds=1.5", "ladder.columns=[15,16,17,19,21,23,25,41,33,35,39]", "ladder.rows=[9,9,11,11,13,13,15,23,21,21,21]", "ladder.numbered.columns=5", "ladder.numbered.rows=2"] },
+    { "name": "K6", "overrides": ["abyss.holds=1.5", "ladder.columns=[15,16,17,19,21,23,25,41,33,35,39]", "ladder.rows=[9,9,11,11,13,13,15,23,21,21,21]", "ladder.numbered.columns=6", "ladder.numbered.rows=2"] }
   ]
 }
