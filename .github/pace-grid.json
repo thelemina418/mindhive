@@ -1,12 +1,12 @@
 {
-  "hours": 330,
+  "hours": 135,
   "seeds": [0],
   "variants": [
-    { "name": "h3", "overrides": ["abyss.holds=3"] },
-    { "name": "h4", "overrides": ["abyss.holds=4"] },
-    { "name": "h3-c31x17", "overrides": ["abyss.holds=3", "ladder.columns.7=31", "ladder.rows.7=17"] },
-    { "name": "h2.5-c33x19-s", "overrides": ["abyss.holds=2.5", "ladder.columns=[15,16,17,19,21,23,25,33,35,37,39]", "ladder.rows=[9,9,11,11,13,13,15,19,19,21,21]"] },
-    { "name": "h3-s", "overrides": ["abyss.holds=3", "ladder.columns=[15,16,17,19,21,23,25,27,31,33,35]", "ladder.rows=[9,9,11,11,13,13,15,15,19,19,21]"] },
-    { "name": "h4-c29x17-s", "overrides": ["abyss.holds=4", "ladder.columns=[15,16,17,19,21,23,25,29,31,33,37]", "ladder.rows=[9,9,11,11,13,13,15,17,19,21,21]"] }
+    { "name": "h2-c35x19", "overrides": ["abyss.holds=2", "ladder.columns.7=35", "ladder.rows.7=19"] },
+    { "name": "h3-c35x19", "overrides": ["abyss.holds=3", "ladder.columns.7=35", "ladder.rows.7=19"] },
+    { "name": "h2-c37x21", "overrides": ["abyss.holds=2", "ladder.columns.7=37", "ladder.rows.7=21"] },
+    { "name": "h3-c33x19", "overrides": ["abyss.holds=3", "ladder.columns.7=33", "ladder.rows.7=19"] },
+    { "name": "h2.5-c39x21", "overrides": ["abyss.holds=2.5", "ladder.columns.7=39", "ladder.rows.7=21"] },
+    { "name": "h1.5-c41x23", "overrides": ["abyss.holds=1.5", "ladder.columns.7=41", "ladder.rows.7=23"] }
   ]
 }
