@@ -11,12 +11,13 @@ import { kindsHeld, showsBuildPlan, total } from './buildings';
 import { showsStrength } from './buying';
 import { opens, showsJelly, tributeSince } from './ladder';
 import { showsVows } from './vows';
+import { achievementsHeld } from './achievements';
 import { holdsNurses, showsPlanets } from './options';
-import { SHELLS, type Shell } from './shells';
+import { SHELLS, shellAt, LAST_NAMED, type Shell } from './shells';
 import { inBivouac, type GameState } from './state';
 
 /** The concepts the Grimoire holds, in its order; the Opening is its first entry. */
-export const CONCEPTS = ['Opening', 'Heart', 'Bee', 'Caste', 'Order', 'Push', 'Rally marker', 'Front', 'Stall', 'Deposit', 'Honey', 'Building', 'Comb', 'Fort', 'Spur', 'Nectary', 'Nurse', 'Build plan', 'Deployment', 'Allowance', 'Strength', 'Brood', 'Stingers', 'Wax', 'Shell', 'Lilith', 'Gamaliel', 'Samael', "A'arab Zaraq", 'Thagirion', 'Golachab', "Gha'agsheblah", 'Ladder', 'Royal jelly', 'Bounty', 'Tribute', 'Swarm', 'Bivouac', 'Queen power', 'Vow', 'Focus session', 'Breather', 'Habit', 'Planet level', 'Blessing'] as const;
+export const CONCEPTS = ['Opening', 'Heart', 'Bee', 'Caste', 'Order', 'Push', 'Rally marker', 'Front', 'Stall', 'Deposit', 'Honey', 'Building', 'Comb', 'Fort', 'Spur', 'Nectary', 'Nurse', 'Build plan', 'Deployment', 'Allowance', 'Strength', 'Brood', 'Stingers', 'Wax', 'Shell', 'Lilith', 'Gamaliel', 'Samael', "A'arab Zaraq", 'Thagirion', 'Golachab', "Gha'agsheblah", 'Choronzon', 'Satariel', 'Ghagiel', 'Thaumiel', 'Numbered shells', 'Ladder', 'Royal jelly', 'Bounty', 'Tribute', 'Swarm', 'Bivouac', 'Queen power', 'Vow', 'Achievement', 'Focus session', 'Breather', 'Habit', 'Planet level', 'Blessing'] as const;
 
 export type Concept = (typeof CONCEPTS)[number];
 
@@ -67,9 +68,9 @@ type WithStrength = (typeof WITH_STRENGTH)[number];
 const withStrength = (concept: Concept): concept is WithStrength => (WITH_STRENGTH as readonly Concept[]).includes(concept);
 
 /** The shells after Lilith, each with its own entry. */
-export type LaterShell = 'Gamaliel' | 'Samael' | "A'arab Zaraq" | 'Thagirion' | 'Golachab' | "Gha'agsheblah";
+export type LaterShell = 'Gamaliel' | 'Samael' | "A'arab Zaraq" | 'Thagirion' | 'Golachab' | "Gha'agsheblah" | 'Choronzon' | 'Satariel' | 'Ghagiel' | 'Thaumiel';
 
-/** `f` of each shell after Lilith, by the shell's name: its concept. */
+/** `f` of each named shell after Lilith, by the shell's name: its concept. The numbered shells share one entry. */
 export const byLaterShell = <T>(f: (shell: Shell) => T): Readonly<Record<LaterShell, T>> =>
   Object.fromEntries(SHELLS.slice(1).map((shell) => [shell.name, f(shell)])) as unknown as Record<LaterShell, T>;
 
@@ -93,12 +94,16 @@ const APPEARS: Readonly<Record<Exclude<Concept, WithBuildPlan | WithStrength>, (
   Lilith: () => true,
   // Each later shell's entry, as the shell opens.
   ...byLaterShell((shell) => (s: GameState) => opens(s.ladder.defeats, shell.id)),
+  // One entry for every numbered shell, from Shell 11's opening.
+  'Numbered shells': (s) => opens(s.ladder.defeats, shellAt(LAST_NAMED + 1).id),
   // From the first swarm.
   Swarm: flagged('Swarm'),
   Bivouac: flagged('Swarm'),
   Ladder: flagged('Swarm'),
   'Queen power': flagged('Swarm'),
   Vow: flagged('Vow'),
+  // From the first held: derived from the defeats (and the built deeds), which never shrink, so no flag.
+  Achievement: (s) => achievementsHeld(s).length > 0,
   // From the first defeat, as the ledger's royal jelly: derived from the defeats, with no flag.
   'Royal jelly': showsJelly,
   Bounty: (s) => s.ladder.defeats.length > 0,

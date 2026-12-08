@@ -38,8 +38,27 @@ Credited hours from the start, for the pace runner's plain player. A shell's tim
 
 - The seven lower shells grow by about 1.35× each.
 - **Choronzon is the biggest single wall**: the longest time for any shell, and the longest stall. It scatters the rally marker, so it falls to the build alone.
-- Crossing the Abyss pays a burst (Choronzon's bounty, its achievement, and whatever chunk 06 and 08 settle), so the three supernal shells fall faster than the trend before the wall would predict.
+- **Crossing the Abyss pays a burst** (spec 08, Settled): Choronzon's first bounty is × `abyss.bounty` (starting ×3) over what her place pays, and the three supernal shells' tables are tuned below the trend, so they fall faster than the climb before the wall would predict (30h, 38h, 45h against about 33h, 44h, 60h). Her achievement, Transitus, is no larger than any other.
+- **As re-derived** (#291, the plain player on six seeds): Gha'agsheblah falls at 54.2 to 56.2h; Choronzon at 98.4 to 109.2h (her own 44 to 53h, the longest of any shell), on a 41 × 23 grid, the largest named shell, with holds ×1.5 over her place; Satariel at 119.2 to 130.0h, Ghagiel at 148.3 to 158.3h, Thaumiel at 187.7 to 198.3h (grids 33 × 21, 35 × 21, 39 × 21), each well under the trend; Shell 11 at 1.36 to 1.43× Thaumiel's time. Seed 1's Choronzon is the short one, and its three supernal falls land 1 to 4h early in their bands. `docs/build-log.md` (#291) has the grid.
+- **Numbered shells** are named by place (`Shell 11`), grow from Shell 11 by 6 columns and 2 rows every second shell (`ladder.numbered`) to a cap the map can still show at a glance, then grow only in how hard they hold and in their prices.
 - Thaumiel falls at about 225h, inside the 200–250h horizon the game as built tuned for.
+
+## Achievements
+
+Deeds win achievements (spec 08, Settled): each a one-time deed, never a total, multiplying one rate the hive already has. They gate nothing, are derived and never lost, and only those held are shown. The factors are `TUNING`'s starting values.
+
+| Achievement | Deed | Built deed that also awards it | Rate it multiplies |
+|---|---|---|---|
+| Votum | a shell defeated under at least one vow | a vow fulfilled | the hive's recovery ×1.05 |
+| Triplex | a shell defeated under all three vows at once | — | each soldier's strike ×1.05 |
+| Iterum | a shell defeated a second time | — | honey each worker makes ×1.05 |
+| Transitus | Choronzon defeated | the Abyss crossed | the hatching ×1.05 |
+| Corona | Thaumiel defeated | — | the breather's rate ×1.05 |
+| Examen | import only | a swarm made | the breather's rate ×1.05 |
+| Opus | import only | a Stone made | honey from deposits ×1.05 |
+| Apertum | import only | a planet unsealed | the shell's recovery ÷1.05 |
+
+The plain player takes no vow and climbs on every first fall, so it should hold Transitus and Corona.
 
 ## Within an attempt
 

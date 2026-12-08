@@ -71,19 +71,46 @@ describe('version 9 of the save: the ladder', () => {
     const state = playedOn('ghagsheblah');
     expect(Object.keys(state.map.cells)).toHaveLength(25 * 15);
     const text = createSaveStore(fakeStorage()).exportText(state);
-    expect(JSON.parse(text).version).toBe(11);
+    expect(JSON.parse(text).version).toBe(12);
     expect(createSaveStore(fakeStorage()).importText(text)).toEqual({ ok: true, state });
+  });
+
+  it('round-trips a game on Choronzon and one on Thaumiel exactly (spec 08)', () => {
+    for (const shell of ['choronzon', 'thaumiel'] as const) {
+      const state = playedOn(shell);
+      const text = createSaveStore(fakeStorage()).exportText(state);
+      expect(createSaveStore(fakeStorage()).importText(text), shell).toEqual({ ok: true, state });
+    }
+  });
+
+  it('round-trips a game on a numbered shell exactly, and refuses a malformed numbered id (spec 08)', () => {
+    for (const shell of ['shell-11', 'shell-40'] as const) {
+      const state = { ...playedOn(shell), ladder: { shell, defeats: [{ shell: 'thaumiel' as const, vows: [], credited: 0 }, { shell: 'shell-11' as const, vows: [], credited: 0 }] } };
+      const text = createSaveStore(fakeStorage()).exportText(state);
+      expect(createSaveStore(fakeStorage()).importText(text), shell).toEqual({ ok: true, state });
+    }
+    const fresh = initialState();
+    for (const bad of ['shell-10', 'shell-011', 'shell-11.5', 'shell-1e3', 'Shell 11']) {
+      const wrong: GameState[] = [
+        { ...fresh, ladder: { shell: bad as never, defeats: [] } },
+        { ...fresh, ladder: { shell: 'lilith', defeats: [{ shell: bad as never, vows: [], credited: 0 }] } },
+      ];
+      for (const state of wrong) {
+        const text = JSON.stringify({ format: 'hive', version: 9, revision: 1, savedAt: 0, state: encode(state) });
+        expect(createSaveStore(fakeStorage()).importText(text), bad).toEqual({ ok: false, refusal: 'unreadable' });
+      }
+    }
   });
 
   it('refuses a shell off the ladder, or a map that is not the shell’s', () => {
     const fresh = initialState();
     const wrong: GameState[] = [
-      { ...fresh, ladder: { shell: 'choronzon' as never, defeats: [] } },
+      { ...fresh, ladder: { shell: 'kether' as never, defeats: [] } },
       { ...fresh, ladder: undefined as never },
       // Lilith's ground is too small for Gha'agsheblah's.
       { ...fresh, ladder: { shell: 'ghagsheblah', defeats: [] } },
       { ...fresh, ladder: { shell: 'lilith', defeats: undefined as never } },
-      { ...fresh, ladder: { shell: 'lilith', defeats: [{ shell: 'choronzon' as never, vows: [], credited: 0 }] } },
+      { ...fresh, ladder: { shell: 'lilith', defeats: [{ shell: 'kether' as never, vows: [], credited: 0 }] } },
       { ...fresh, ladder: { shell: 'lilith', defeats: [{ shell: 'lilith', vows: [3 as never], credited: 0 }] } },
       { ...fresh, ladder: { shell: 'lilith', defeats: [{ shell: 'lilith', vows: [], credited: -1 }] } },
       { ...fresh, jelly: undefined as never },

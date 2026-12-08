@@ -5158,3 +5158,322 @@ The code review of the integration branch (`0a88a250...t3/implement-issue-271`).
 - **One −/+ row**: the caste mix's and the nurses' rows are one `StepRow`.
 - **Not changed: the strike aim's data clump.** `Aim` already carries the push, rally, soldiers and holding; folding the shell, cells and buildings into it would change `strikeOrder`, `siteOn`, every kind's site rule and `play`'s deployment, which is more than a review fix.
 - **#280's scans, as committed commands.** #280's single-seed scans ran through a wrapper outside the repo that skipped the imported start. Each is reproduced by the committed runner with the same arguments, which also runs the imported start (about twice as long, the plain player's times the same): `npm run pace -- --seed <n> --hours <h> --override <path>=<value> ...`, exactly as the lines of #280's Scan method give them, and the grid by `npm run pace -- --seeds 0,1,4,5,7,42`.
+
+## Rewrite 08: Achievements and the Abyss
+
+### #283 Achievements 08: Settle the words and docs
+
+**Built** (docs only; no code, `TUNING` or test changed):
+- **`GLOSSARY.md`**: the eight achievements under their final names (**Votum**, **Triplex**, **Iterum**, **Transitus**, **Corona**, **Examen**, **Opus**, **Apertum**), each with its deed, its one rate and _Avoid_ words; new **Satariel**, **Ghagiel**, **Thaumiel** and **Numbered shell**. **Achievement** is derived from deeds (shells defeated, under which vows, and the built save's), never stored, never lost, gating nothing, only held ones shown; **Choronzon**'s rule is the marker that can't be set and has no effect, kept in the orders; **Ladder**'s numbered shells grow to a cap, then only in hold and prices; **Carried plate** also carries the built save's achievements, with `carriedDeeds`.
+- **`docs/spec/08-achievements-and-the-abyss.md`**: its Open section is now **Settled**, with #282's decisions: the achievements table (deed, built deed, rate, factor), where they are shown, the burst, Choronzon and the supernal shells with her rule as one helper (`rallyInEffect`), numbered shells' names and size (the author's), the built deeds and the plate, and the test seams (the author's). From here on it wins over #282.
+- **`docs/design/progression-map.md`**: the burst named (Choronzon's bounty × `abyss.bounty`, the supernal tables below trend), numbered shells' cap, and an Achievements table.
+
+**Improvised**
+- **The names are Latin, one word each**, as the Queen powers are (Fecund, Viaticum, Quickening, Temenos): `philosophy.md`, Words 6 gives the mystical voice to names, and an achievement, like a Queen power, is something lasting. The working names were plain phrases describing the deed, which the readout's deed line and Inspector already say.
+  - **Votum** (vow kept): a vow, and a vow fulfilled. **Triplex** (three vows kept): threefold. **Iterum** (retaken): again. **Transitus** (crossing): the passage across. **Corona** (Kether): the crown, Kether's meaning, without reusing Kether, which names the sphere Thaumiel is averse to. **Examen** (old swarm): Latin for a swarm of bees. **Opus** kept: alchemical, the Work, without the cut word "Stone". **Apertum** (unsealed): opened, avoiding "unsealed"/"unlocked" (`unlock` is banned in copy).
+  - None is a cut word (`src/words.test.ts`'s `CUT`) or banned in copy, and none collides with an existing term or _Avoid_ word. Knowing the Latin is never needed: each readout names its rate (`Transitus · hatching ×1.05`), bible 9.
+- **The numbered shells' cap is left to #287.** #282 asks the first ticket to find it with `npm run measure`, but measure only takes an existing `ShellId`, and no numbered shell exists before #287. That ticket measures the largest grid that passes and records it.
+- **Left to the tickets that build them**: whether the Heart's Inspector line names achievements or counts them when many are held (#288), and `ladder.numbered`'s exact growth step (#287). The bivouac's numbered window (the two highest open) and the scattered marker's line (`Rally marker · scattered by Choronzon`) are settled as #282 proposed.
+
+Pace: nothing moved; this ticket changes no code.
+
+### #284 Ladder 08: Prepare for a ladder without end
+
+**Built**
+
+- `state.ts` (400 lines) split by concept: the ladder's part (`Ladder`, `Bivouac`, `inBivouac`, the Queen's powers, the vows, `Defeat`) is `ladder-state.ts`; the hive's (strength, buildings, build plan, orders, `HiveLife`, `ReportStart`) is `hive-state.ts`; the player's (`Mode`, `Habit`, `Plan`, `Away`, `Session`, `session`) is `session-state.ts`. `state.ts` keeps `GameState`, `Deeds`, `attempt` and `initialState`, and re-exports the rest, so no import changed.
+- `shellAt(place)` (`shells.ts`): the shell at a place on the ladder, Lilith 0, throwing past the top. `TOP_PLACE` is the highest place with a shell (Gha'agsheblah's, 6), and `ladderTo(place)` the shells from Lilith up to a place, capped at the top.
+- The readers walk the ladder through them, not through `SHELLS`: `opens` (the shell below), `nextUp` (`shellAt(min(highest + 1, TOP_PLACE))`, with `highestFallen(defeats)` now in `ladder.ts`), `ladderReadout` (the shells up to one above the highest fallen, those open), `byLaterShell` (`ladderTo(TOP_PLACE)` after Lilith), and the pace runner: `CLIMBED = ladderTo(TOP_PLACE)` drives `FALLS`, `LAST` is `shellAt(TOP_PLACE)`, and the report's fall lines and grid columns read `CLIMBED`. `SHELLS` is read only inside `shells.ts` and by tests.
+
+**Improvised**
+
+- **One top, not a count of named shells.** Every reader caps at `TOP_PLACE`, so #285's four shells raise it and each reader follows untouched. The numbered shells will need the Grimoire's entries (named shells only) and the pace runner's last shell to stop short of an endless top; that split is theirs.
+- **The pace report's `LAST` in `planets.ts` stays `'ghagsheblah'`.** It closes spec 07's option gaps, a target through Gha'agsheblah's fall, not the ladder's end.
+- **`ladderReadout` walks to one above the highest fallen**: no shell higher can be open, so the bivouac never reads past it.
+
+**Pace runner**: nothing moved; no `TUNING`, `play` or plain-player change. The pace set ran once in CI on this branch to confirm the pins.
+
+### #285 Ladder 08: Choronzon and the supernal shells
+
+**Built**
+
+- `ShellId` and `SHELLS` (`shells.ts`) gain Choronzon (Da'ath, place 7), Satariel (Binah), Ghagiel (Chokmah) and Thaumiel (Kether, place 10). `TOP_PLACE` is now Thaumiel's, so `opens`, `nextUp`, `ladderReadout`, the Grimoire's `byLaterShell`, `isShellId` (the save's shape check, `?shell=`, `npm run measure -- --shell`) and the pace runner's `CLIMBED`/`FALLS`/`LAST` follow with no change of their own.
+- `TUNING.ladder.columns`/`rows` grow to eleven entries (27 × 15, 29 × 17, 31 × 17, 33 × 19). `TUNING.abyss`: `holds` 1.5 multiplies Choronzon's base hold over her place's; `bounty` 3 multiplies her bounty in `bounty()` (`ladder.ts`), before `bounty.repeat^before` and the vows, so a second defeat pays the first × `repeat`, and the bivouac's readout shows the burst.
+- The Grimoire's `CONCEPTS` and `LaterShell` name the four; each entry reads `Averse to <sphere>` and appears as its shell opens. The Goal and the return report's fall and distance lines read the shell's name as before.
+- `FALLS_AT` (`src/pace/targets.ts`) gains progression-map.md's cumulative times: 111.5, 141.5, 179.5, 224.5.
+- Tests: `src/engine/abyss.test.ts` (opening, `nextUp`, the burst, grids, holds, prices, report lines), the save round-trip on Choronzon and Thaumiel (`ladder-save.test.ts`), the App through the host after Gha'agsheblah's fall (`swarm.test.tsx`). The invalid shell in the save, `?shell=` and measure-args tests is now `kether`.
+
+**Improvised**
+
+- **Choronzon holds hardest of all at a depth.** ×1.5 over her place puts her above Satariel, Ghagiel and Thaumiel (×1.1 a place each); `shells.test.ts` says so rather than "each later shell holds harder". Their tuning is #291's.
+- **The burst lives in `bounty()`, keyed on Choronzon's id** (`CHORONZON` in `shells.ts`), not as a field on `Shell`: one shell has it, and the readout, `paid` and tribute all go through `bounty()`.
+- **`LADDER_HOURS` stays 80.** The run now plays on past Gha'agsheblah's fall into Choronzon until the cap; raising it to reach Thaumiel (about 225h) is the re-derivation's call (#291), as it lengthens every pace run.
+- **Thaumiel is the top until #287**: `nextUp` after her fall still clamps to her.
+
+**Measure**: `npm run measure -- --record --shell thaumiel` passed (795 frames, 136 dots, 5 cells struck).
+
+**Pace runner**: pace-moving, not the re-derivation owner. Nothing up to Gha'agsheblah's fall can move (no `TUNING` value Lilith to Gha'agsheblah reads changed); the run no longer ends at her fall but swarms into Choronzon and plays to the 80h cap. The CI pace run's result is under **CI** below; pins that fail wait for #291.
+
+### #286 Ladder 08: Choronzon scatters the rally marker
+
+**Built**
+
+- `rallyInEffect(state)` (`rally.ts`): `null` while the shell is Choronzon (`scattered(state)`), the orders' marker otherwise. Every reader reads it: the strike (`strikes` in `hive.ts`, `play`'s `pushKey`), deployment's tie-break (`deploySite`, `play`'s `siteOn`), `rallyReadout` and the map's pennant (`ShellMap`). `mayRally` refuses every `setRally` while the shell is Choronzon, clearing included. The orders keep the marker as written, and `rallyOn` is unchanged, so the marker acts again on the next shell whose ground it is on.
+- UI: on Choronzon the map draws no pennant, the Inspector's `Rally here` is drawn disabled (muted outline) on every cell, the marker's own included, so a map click opens the Inspector and sets nothing. `scatteredLine` (`inspect.ts`) adds `Rally marker · scattered by Choronzon` to every cell's Inspector during her attempt, and to her heart's in the bivouac. Her Grimoire entry gains a line naming the rule.
+- Tests: `src/engine/scattered.test.ts` (refused `setRally`; three hours on Choronzon with a carried marker equal to the same without it, a comb deployed; the marker kept past her fall and acting on Satariel), `src/ui/rally.test.tsx` (the App through the host on Choronzon; her heart's line in the bivouac), the Grimoire entry in `src/ui/swarm.test.tsx`. `src/engine/choronzon.test-helper.ts` reaches her attempt through play, the marker set on Gha'agsheblah and carried across the swarm.
+
+**Improvised**
+
+- **The orders' readout reads `Rally · scattered by Choronzon`**, not `Rally · none`: the orders still hold a marker, and "none" would say it was cleared. The orders panel has no rally control of its own (the marker is set from the Inspector), so the "control shown unavailable" is the Inspector's `Rally here`.
+- **Clearing is refused too.** The spec says the marker can't be set and the orders keep it as written; letting `Clear rally` through would change the orders during her attempt, so `mayRally` refuses any value.
+- **The Inspector line is on every cell during her attempt**, focus and breathers included, since every cell's `Rally here` is unavailable; in the bivouac, where no rally action is offered, only her heart names the rule.
+- **The Grimoire's `Rally marker` flag still reads the orders' marker**: a marker carried into Choronzon was set before, so its entry already shows.
+
+**Pace runner**: pace-moving, not the re-derivation owner. The plain player never sets a rally marker, so `rallyInEffect` is always its orders' `null`; no time should move. The CI pace run's result is under **CI** below; pins that fail wait for #291.
+
+**CI**: check and fast green (run 47903964570). Pace by hand (run 47904465813): every fall from Lilith through Gha'agsheblah equals its pin (Gha'agsheblah at 55:31:16). Six pins fail, all because the run now reaches Choronzon (#285): `choronzon-falls` at 274 915 s credited (76:21:55, her own 20:50:39) against `FALLS_AT`'s band of 94:46 to 128:14, an eighth Queen-power bivouac, Satariel not reached within 80h, and the blessings read at eight falls, not eleven. None of them is this ticket's: the plain player never sets a marker. They wait for #291.
+
+### #287 Ladder 08: Numbered shells without end
+
+**Built**
+
+- `ShellId` (`shells.ts`) is `NamedShellId | NumberedShellId`, the second `shell-<place>`. `shellAt(place)` past Thaumiel builds a numbered shell (`Shell 11`, no averse sphere, `averse: null`) from Thaumiel's grid and `TUNING.ladder.numbered` (`columns` 2, `rows` 2, `cap` 61 × 47), holds × `ladder.holds^place` and prices × `ladder.prices^place` as before, and keeps it, so the map's grid cache (keyed by the shell) holds. `shellById` and `isShellId` read numbered ids; `isShellId` accepts only `shell-<n>` written plainly, `n` a safe integer above Thaumiel's place, so the save's shape check, `?shell=` and `npm run measure -- --shell` take them.
+- `TOP_PLACE` is gone: `LAST_NAMED` is Thaumiel's place, and `ladderTo` no longer caps. `nextUp` is `shellAt(highestFallen + 1)`, without a clamp. `ladderReadout` lists the named shells open and only the two highest numbered shells open (`NUMBERED_LISTED`); `mayChoose` is unchanged. The Grimoire's `byLaterShell` reads `SHELLS` (named only); a new concept, `Numbered shells`, appears when Shell 11 opens, with its entry in `Grimoire.tsx`. The Goal and the return report read the shell's name, so `Take Shell 11's heart` and `Shell 11 falls` came with no change.
+- The pace runner stops short: `CLIMBED = ladderTo(LAST_NAMED)` and `LAST = shellAt(LAST_NAMED)`, so the run still ends at Thaumiel's fall. `FALLS_AT` is keyed by `NamedShellId`; `fallBand` throws for a numbered shell.
+- Tests: `src/engine/numbered.test.ts` (names, grids to the cap, holds and prices growing and finite to place 1200, layouts with the heart reachable, `nextUp` to place 2001, the bivouac's list at place 500, the Grimoire entry, the report's fall line, id shapes), the save round-trip on Shell 11 and Shell 40 and malformed ids refused (`ladder-save.test.ts`), the App through the host after Thaumiel's fall (`swarm.test.tsx`). `abyss.test.ts` and `shells.test.ts` no longer expect a top.
+
+**Improvised**
+
+- **Shell 12 is the first to grow.** "+2 and +2 every second shell" counts from Thaumiel: Shell 11 keeps her 33 × 19, Shell 12 is 35 × 21, so rows go 17, 17, 19, 19, 21, 21 as the named ladder's pairs did. Shell 38 is the first at the cap.
+- **The cap is a grid, `{ columns, rows }`**, and each grows to its own bound; with both growing by 2 from 33 × 19, 61 × 47 is reached by both at Shell 38.
+- **The cap is the largest grid whose measure recording still plays the 10 minutes asked, not the largest that prints "passed".** measure's glance check doesn't fail when frames starve: every grid to 131 × 117 passed, at 14 frames in 20 s, the game having played 59 minutes for the 10 asked; 141 × 127 failed (the page too slow for the first click, 30 s). The glossary's cap is one "the map can still show at a glance", so the cap is the last grid that plays like Thaumiel's (the game played 13.0 minutes for her, the clock's overhead). Runs, seed 5, ×30, `npm run measure -- --record --shell <id>` (cap raised by hand for the larger ones):
+
+  | Shell | Grid | Frames in 20 s | Game played (min) | Result |
+  | --- | --- | --- | --- | --- |
+  | thaumiel | 33 × 19 | 737 | 13.0 | passed |
+  | shell-22 | 45 × 31 | 419 | 12.2 | passed |
+  | shell-28 | 51 × 37 | 322 | 12.4 | passed |
+  | shell-38 | 61 × 47 | 196 / 188 | 12.9 / 13.3 | passed |
+  | shell-43 | 65 × 51 | 166 | 13.4 | passed |
+  | shell-48 | 71 × 57 | 129 | 13.9 | passed |
+  | shell-58 | 81 × 67 | 85 | 16.1 | passed |
+  | shell-78 | 101 × 87 | 31 | 25.1 | passed |
+  | shell-98 | 121 × 107 | 14 | 59.2 | passed |
+  | shell-108 | 131 × 117 | 14 | 63.3 | passed |
+  | shell-118 | 141 × 127 | — | — | failed (click timeout) |
+
+  The shared machine's load ran 3 to 10 across these, so the frame counts are rough; the cut between 61 × 47 and 71 × 57 is where the played time starts to stretch. (shell-43 and above are their size only with the cap raised; with the cap they are 61 × 47.) Spec 08's Numbered shells line now names the value.
+- **Prices leave the float range near place 1268** (`1.75^place`, a plain number in `Shell.prices`), bounties near 1200 (`1.8^place`). At 1.35× the time per shell no play reaches either; the tests go to place 1200. Moving prices to `Num` would touch every price reader, for no reachable place.
+- **The bivouac's numbered pair is the highest fallen and the one above it** (`top - 1`, `top`), each listed only if open; a lower numbered shell stays choosable through `mayChoose` but isn't listed.
+
+**Measure**: `npm run measure -- --record --shell shell-38` (the cap's shell, 61 × 47) passed: 188 frames, 136 dots, 3 cells struck.
+
+**Pace runner**: pace-moving, not the re-derivation owner. No `TUNING` value a named shell reads changed and the run still ends at Thaumiel's fall, which the 80h cap doesn't reach (`LADDER_HOURS` unchanged; raising it is #290's), so no time should move. The CI pace run's result is under **CI** below; pins that fail wait for #291.
+
+**CI**: check and fast green (run 47912670648). Pace by hand (run 47913108032): nothing moved. Every fall from Lilith through Gha'agsheblah equals its pin (199 876 s), and Choronzon falls at 274 915 s as in #286's run. The same six pins fail as in #286, all from reaching Choronzon (#285): her fall outside `FALLS_AT`'s band, the extra Queen-power bivouacs, the farming rungs, the misses and the blessings read at eight falls. They wait for #291.
+
+### #288 Achievements 08: Achievements from the rewrite's deeds
+
+**Built**
+
+- `src/engine/achievements.ts`: `AchievementId` (`votum`, `triplex`, `iterum`, `transitus`, `corona`), `Rate` (the blessings' rate words: `harvest`, `breathers`, `expansion`, `deposits`, `strike`, `hatching`, `holding`), one deed rule per achievement (`DEED`, each reading `DeedsOf = Pick<GameState, 'ladder' | 'deeds'>`), `achievementsHeld`, `achievementFactor(state, rate)` and `achievementReadout`. Nothing is stored.
+- `TUNING.achievements`: rows `{ id, rate, factor }`, every factor 1.05: Votum `holding`, Triplex `strike`, Iterum `harvest`, Transitus `hatching`, Corona `breathers`.
+- `blessings.ts`: `rateFactor(state, planet)`, the planet's blessing × the achievements held on its rate (`BLESSING_EFFECT[planet]`, now typed `Rate`). `breatherRate`, `harvesting`, `strikePerSoldier`, `holdingFactor`, the shell's recovery (`shellRecoveryOn`, `play`'s `expansion`), the hatching (`hatchingNow`, `nursesHatching`, `play`, Quickening's readout) read it in place of `blessing`. `blessing` alone stays the planet's own, for the planet row's Inspector and the pace report.
+- The return report: a line `Achievement · Votum · holding ×1.05` (kind `achievement`) for each achievement held now and not without the last defeat, after the bounty line, only when the shell fell during it.
+- The bivouac: an `Achievements` group after the Queen powers, `Votum · holding ×1.05` each, no button, drawn once any is held (`Bivouac.tsx`). The Heart's Inspector: `achievementsLine`, `Achievements · Votum · Triplex`, after the Queen powers line, during an attempt only (`inspect.ts`). The Grimoire: the `Achievement` concept after Vow, appearing from the first held, derived with no flag.
+- Tests: `src/engine/achievements.test.ts` (each deed held after its defeat and not before; each factor on its one rate with play agreeing; swarm, abandoned attempt and tending lose none; the report's lines), `src/ui/achievements.test.tsx` (the App through the host: none shown in a fresh game, the report, the bivouac, the Inspector, the Grimoire).
+
+**Improvised**
+
+- **The Heart's Inspector lists achievements by name, never by count.** At most eight, each a short word, so the line stays under the Inspector's width with all held; a count would hide which rates are raised. In `TUNING.achievements`' order. Spec 08's line now says so.
+- **The rates are the blessings' rates.** Every achievement's rate, the import-only three's included, is one a planet already blesses, so the factor sits in one helper (`rateFactor`) beside the blessing, and readouts name it with the blessing's word (`holding`, `breathers`, `expansion`) rather than new copy. #289 adds its three by adding ids, names, deed rules reading `deeds` and `TUNING` rows; nothing else changes shape.
+- **A report's new achievements are those the last defeat adds.** A report holds at most one fall (the hive sits fallen until the swarm), so the report compares the held achievements with and without the last defeat, and keeps no start for them.
+- **The Grimoire's entry names no deed.** Only held achievements are shown, so the entry speaks of one example (a shell taken under a vow) and where those held are read, and lists none not held.
+
+**Pace runner**: pace-moving, not the re-derivation owner. The plain player takes no vow (ADR 0005), so Votum and Triplex never act in its run; Iterum acts from its first repeated defeat (its farming rungs), Transitus from Choronzon's fall, Corona from Thaumiel's. The CI pace run's result is under **CI** below; pins that fail wait for #291.
+
+**CI**: check and fast green (run 47917744382). Pace by hand (run 47918124503): nothing moved. Every fall from Lilith through Gha'agsheblah equals its pin (199 876 s), and Choronzon falls at 274 915 s as in #286's and #287's runs: the plain player repeats no defeat before her, takes no vow, and the run ends before Transitus or Corona would act. The same six pins fail as in #287, all from reaching Choronzon (#285). They wait for #291.
+
+### #289 Achievements 08: The built save's deeds, the carried plate and save v12
+
+**Built**
+
+- `src/engine/achievements.ts`: `AchievementId` gains the import-only `examen`, `opus`, `apertum` (names in `ACHIEVEMENT_NAME`). `DEED` reads `deeds`: `vowsFulfilled` not empty also holds Votum, `abyssCrossed` also holds Transitus, `swarms` ≥ 1 holds Examen, `stonesMade` ≥ 1 holds Opus, `unsealed` not empty holds Apertum. A count holds one achievement, never one per unit; `shellsFallen` holds none.
+- `TUNING.achievements`: three rows after Corona, every factor 1.05: Examen `breathers`, Opus `deposits`, Apertum `expansion` (the shell's recovery is divided by it, as Mercury's blessing is).
+- Save v12: `carriedDeeds` (`'owed' | 'seen' | 'never'`). The v11 → v12 migration sets it owed when the save's `deeds` award an achievement, else never; deeds of the wrong shape pass on for the shape check to reject. The built-save import sets it the same way (`carriedDeedsOn`); a new game starts never owed.
+- The carried plate (`Carried.tsx`, `carriedLines`): the planets' lines when `carried` is owed, then the achievements' lines when `carriedDeeds` is, each `Examen · breathers ×1.05` as the bivouac shows it. It shows when either is owed, after the Opening. `Continue` marks each owed part seen and leaves a never-owed one never.
+- Tests: `src/engine/achievements.test.ts` (each built deed alone, 12 swarms one Examen, `shellsFallen` nothing, each import-only factor on its rate), `src/save/carried-deeds-save.test.ts` (the migration, the import from the v30 fixture, round-trip, refusal), `src/ui/carried.test.tsx` (the App through the host: the imported save's both parts once and not after a reload; a save that saw chunk 07's plate, only the achievements; a new game, never). The version assertions moved to 12; `played` in `store.test-helper.ts` owes `carriedDeeds`, as its deeds award achievements.
+
+**Improvised**
+
+- **The plate's achievement lines are those the deeds alone award**, read with no defeats, so a migrated save holding achievements from its own defeats shows only what it carried. They use the bivouac's `name · rate ×factor` form, so no new copy.
+- **`Continue` marks seen only what was owed.** A part never owed stays `never`, keeping `carried`'s meaning from chunk 07.
+
+**Pace runner**: not pace-moving. The plain player's start has no `deeds` (`deeds: null`), so the three new rows never act in its run; the imported start reads deeds in #290.
+
+**CI**: check and fast green (run 47923201123); pace not run (not pace-moving).
+
+### #290 Achievements 08: The pace report reads the new ladder
+
+**Built**
+
+- `src/pace/run.ts`: `CLIMBED` is `ladderTo(LAST_NAMED + 1)`, Lilith to Shell 11, and the run ends at Shell 11's fall. `runPace(hours, start, last)` takes the shell to end at (Shell 11 by default). `LADDER_HOURS` is 330 (was 80), past Shell 11's target of about 285h. The report gains `achievements`: each achievement as first held (`achievementsHeld`, read at every `note`), with its credited hour; a start's own at its first.
+- `src/pace/targets.ts`: `TREND` (1.35) and `RATIO_BAND` (`TREND` ±`FALL_BAND`, 1.15× to 1.55×). `fallTarget` and `fallMissed` take a numbered shell, judged by its own time against the shell before's (`ownTime`, `ratioOf`); a numbered shell is not judged while the one before hasn't fallen, and misses once its ratio's band has closed. `burst`: each supernal shell (`SUPERNAL`: Satariel, Ghagiel, Thaumiel) against `TREND` to the power of its places past Gha'agsheblah, times her own time; one not fallen misses once the run is past its trend from the fall before. `missed` names Shell 11's ratio and each burst miss. `fallBand` still throws for a numbered shell.
+- `src/pace/format.ts`: Shell 11's fall line gives its ratio to Thaumiel's own time; a burst block after the falls; `Achievements held, each first held at · …`. The grid (`formatGrid`) gains Shell 11's fall, its ratio, the burst and the achievements held. Choronzon's flat stretch and flicker are her attempt's lines, as every attempt's.
+- The imported start (`imported.ts`, `importedStart` in `planets.ts`): carries the built save's deeds as well as its planet time (`Carried`), both plates seen, and runs to Choronzon's fall only (`IMPORTED_TO`). Its lines name the achievements it held and when.
+- The pace set is two files: `run.pace.test.ts` (seed 0, to Shell 11's fall) and `imported.pace.test.ts` (the imported start), which vitest runs side by side. Each logs its runtime. `groundEvents` moved to `ground-events.ts` (`run.ts` was over 400 lines).
+- Tests: `targets.test.ts` (Choronzon's and Thaumiel's bands, Shell 11's ratio met, high, low and overdue, the burst met, missed and waited on), `format.test.ts` (Shell 11's line, the burst block, the achievements line, the grid's new columns), `run.test.ts` (the run ends at Shell 11's fall, or at the shell asked; Corona timed from Thaumiel's fall; a start's achievements at its first hour), `planets.test.ts` (the imported start's deeds, Examen and Apertum held).
+
+**Improvised**
+
+- **The burst's trend runs from Gha'agsheblah's own time in the run**, not from the map's 18h: her own time × 1.35^2, ^3, ^4 for Satariel, Ghagiel and Thaumiel (the map's 33h, 44h, 60h from 18h). A burst is the supernal shells being faster than the climb before the wall predicts, so it reads the climb as played.
+- **Shell 11's ratio reads own times**, each from the fall before: hers from Thaumiel's fall, Thaumiel's from Ghagiel's.
+- **A supernal shell not fallen misses the burst once past its trend**, and is named beside its fall band's miss; neither is judged before the shell before it falls.
+- **No split of the CI job.** CI's pace job runs seed 0 only, so "a job per seed" has nothing to split; the imported start is its own file instead, run beside the ladder in the same job.
+
+**Runtime**: one seed through Shell 11 in CI (Ubicloud, run 47925565104, on this ticket's first commit): seed 0 to Shell 11's fall at 154.1h credited took 54.8 minutes; the imported start to Choronzon's fall (64.2h) took 6.5, beside it. The job took 55 minutes of its 120. Shell 11 falls early on the tables as they stand: at about 0.36 minutes a credited hour, a run re-derived to reach her at about 285h (#291) would take about 100 minutes or more, close to the timeout. #291 should time its run and split the job (or raise `timeout-minutes`) if it doesn't fit.
+
+**Pace runner**: pace-moving, not the re-derivation owner. Seed 0, run 47925565104: nothing before Choronzon moved (every fall through Gha'agsheblah equals its pin, 199 876 s; Choronzon at 76:21:55 as in #286 to #288). Past her, as the run now plays on:
+
+| Shell | Falls at | Its own | Target | |
+| --- | --- | --- | --- | --- |
+| Choronzon | 76:21:55 | 20:50:39 | 94:46 to 128:14 | ✗ early |
+| Satariel | 87:30:00 | 11:08:05 | 120:16 to 162:44 | ✗ early |
+| Ghagiel | 107:04:17 | 19:34:17 | 152:34 to 206:26 | ✗ early |
+| Thaumiel | 129:07:04 | 22:02:47 | 190:49 to 258:11 | ✗ early |
+| Shell 11 | 154:04:36 | 24:57:32 | 1.15× to 1.55× Thaumiel's | ✗ 1.13× |
+
+- The burst, from Gha'agsheblah's own 13:10:00 (trend 24.0h, 32.4h, 43.7h): Satariel 11.1h, Ghagiel 19.6h, Thaumiel 22.0h, each under. Met.
+- Per attempt: every first ground, deployment and deposit met; longest flat stretch Choronzon 1.7h, Satariel 1.2h, Ghagiel 1.3h, Thaumiel 1.9h, Shell 11 1.8h (all at most 3h); no flicker on Choronzon, **8 cells on Thaumiel** ✗ (119:00 to 121:45).
+- Farming: the next better on every rung; Gha'agsheblah retaken 8.50 jelly an hour against Choronzon taken 89.47 (her ×3 first bounty, 1837); Choronzon retaken 33.45 against Satariel 101.72; up to Thaumiel retaken 49.48 against Shell 11 258.01.
+- Honey per second never 0; tending never changed the game; the options' gap 10.5h (met); every option used.
+- Achievements held: Transitus at Choronzon's fall (76:21:55), Corona at Thaumiel's (129:07:04). The plain player takes no vow and repeats no defeat in its own run, so no Votum, Triplex or Iterum.
+- The imported start (♄ 7 · ☉ 11 · ☽ 12, Examen and Apertum from its start): Lilith 3:04:28, Gamaliel 6:16:14, Samael 11:08:50, A'arab Zaraq 16:57:46, Thagirion 23:14:35, Golachab 33:25:48, Gha'agsheblah 45:50:00, Choronzon 64:12:45. Reported, not judged.
+- Missed: Thaumiel's flicker; Choronzon's, Satariel's, Ghagiel's and Thaumiel's falls, all early; Shell 11's ratio. These and the failing pins (the climb's falls, the Queen powers' bivouacs, the bands, flicker, misses nothing) wait for #291.
+
+**CI**: check and fast green (run 47935948397). Pace by hand (run 47936198099): the same report as the timing run above, now printed with the burst block, Shell 11's ratio (1.13×) and the achievements lines; the imported start held Examen and Apertum from its start and Transitus at Choronzon's fall (64:12:45). Seed 0 took 44.6 minutes, the imported start 6.3, the job 45 minutes. Five pins fail, all waiting for #291: the climb's pinned falls, the Queen powers' bivouacs, every shell within its band, no flicker (Thaumiel's 8 cells) and misses nothing. The burst's and the end at Shell 11's (Transitus and Corona held) pass.
+
+### #291 Achievements 08: Re-derive and re-record the pins
+
+**Built**
+- **The Abyss's tables re-derived** (`src/engine/tuning.ts`): `ladder.columns` and `ladder.rows` for Choronzon and the supernal shells, and `ladder.numbered` (+6 columns and +2 rows every second shell). `abyss.holds` (×1.5), `abyss.bounty` (×3), the achievements' factors (×1.05 each) and every table below Choronzon are unchanged.
+- **Numbered shells grow from Shell 11** (`numbered` in `shells.ts`: `Math.ceil` of the shells past Thaumiel over two, was `Math.floor`): Shell 11 and 12 are Thaumiel's grid + one step, 13 and 14 + two. #287's Shell 12 first left Shell 11 on Thaumiel's grid, which no value of `ladder.numbered` could move.
+- **The pace run made faster, results unchanged** (`front.ts`, `map.ts`, `play.ts`). The judge counted the hive's front over every cell once for each front cell it judged, on every change of soldiers; it now takes the count once (`strikableFront`, from `play`'s fronts between surveys) and adjusts it for the cell taken (`hiveFrontTaking`). `fullShellHold` and `axialOf` keep what they computed. Seed 0 to 10h: 44 s → 12.6 s, the report byte for byte the same (also on a 41 × 23 map at 50 000 bees).
+- **The grid in CI** (`.github/workflows/pace-grid.yml`, `.github/pace-grid.json`): a job a variant and seed on Ubicloud, each running `npm run pace -- --seeds <seed> --hours <h> --override …`, started by a push that changes the JSON or by hand. `docs/agents/workflow.md` and ADR 0005's step 2 say so.
+- **The CI pace job's timeout** is 300 minutes (was 120): seed 0 through Shell 11's fall now takes about 2½ to 3 hours on Ubicloud.
+- **Tests**: `abyss.test.ts` (the four grids, Thaumiel's heart), `shells.test.ts` (Choronzon the largest named shell, each other larger than the one before; the last heart), `numbered.test.ts` (the grid read from Thaumiel's, Shell 11 first, the cap found rather than pinned at Shell 38; a new game on Shell 14).
+- **Docs**: spec 08's Settled (grids, the burst's own times, the numbered step), `progression-map.md` (the re-derived falls, the numbered step), `GLOSSARY.md`'s Ladder (Choronzon larger than the supernal shells).
+
+**Improvised**
+- **Choronzon is the largest named shell.** Spec 06 fixes "each shell's ground is larger than the last". Her 50h wall had to come from ground: raising `abyss.holds` alone made her flat (×3: 24.6h with a 5.1h flat stretch; ×4: 31.7h, 7.4h), as the progression map's pacing law forbids. At 41 × 23 (943 cells) she is larger than the supernal grids that keep the burst (693 to 819 cells). Supernal shells larger than her (33 × 29, 35 × 29, 39 × 29; 35 × 27, 37 × 27, 41 × 27) were queued as a scan and cancelled at three hours before they reported, so it is untried. **For the author**: keep Choronzon as the exception (written into spec 08 and the glossary), or ask for that scan.
+- **Shell 11's step is in columns.** A shell's columns are its depth (the heart is at the last column). Rows alone didn't move her: +2 columns and +4 or +6 rows gave 1.02× and 0.99×; +4, +5 and +6 columns with +2 rows gave 1.17 to 1.25×, 1.21 to 1.33× and 1.36 to 1.43×. +6 sits nearest 1.35× on every seed. It reaches the cap's 61 columns at Shell 17 and its 47 rows at Shell 35. The "+2 and +2" in spec 08 was #287's starting value; the author's decision was the shape (to a cap, every second shell, rows odd), which stands.
+
+**Final numbers** (`TUNING`)
+
+| What | Value | Was |
+| --- | --- | --- |
+| `ladder.columns` (Choronzon, Satariel, Ghagiel, Thaumiel) | 41, 33, 35, 39 | 27, 29, 31, 33 |
+| `ladder.rows` (the same four) | 23, 21, 21, 21 | 15, 17, 17, 19 |
+| `ladder.numbered.columns` | 6 | 2 |
+| `ladder.numbered.rows` | 2 (unchanged) | 2 |
+| Numbered shells' first step (`shells.ts`, a rule, not `TUNING`) | Shell 11 | Shell 12 |
+
+`abyss.holds` 1.5, `abyss.bounty` 3, `ladder.numbered.cap` 61 × 47 and the achievements' factors (1.05) are unchanged.
+
+**What was decided, and why** (in the ticket's order; seed 0 unless named)
+1. **Choronzon's grid and `abyss.holds`.** Holds alone: ×3 → her own 24.6h, flat 5.1h; ×4 → 31.7h, flat 7.4h; ×3 on 31 × 17 → 33.7h, flat 2.7h. Her time grows slowly in holds (the plain player buys strength against it) and her flat stretch fast, so the hours came from ground. Scanned to her fall (`--hours 135`): ×2 on 35 × 19 38.5h, flat 3.8h; ×3 on 33 × 19 37.8h, flat 3.8h; ×3 on 35 × 19 46.4h, flat 6.7h; ×2 on 37 × 21 43.0h, flat 2.3h; ×2.5 on 39 × 21 46.1h, flat 5.6h; **×1.5 on 41 × 23 52.0h, flat 2.0h**. With the supernal grids below, ×1.7 on 41 × 23 gave 53.0h (flat 1.9h, 18 cells flickering against 8 at ×1.5) and ×1.5 on 43 × 23 54.2h (flat 4.3h). So her holds stay ×1.5 and her grid is 41 × 23: 98.4 to 109.2h on the six seeds (own 44.3 to 53.1h), in her band, and the longest time and longest stall of any shell. Her flat stretch is over 3h on seeds 5, 7 and 42 (3.4 to 4.4h); no grid tried cleared it on seed 0 and stayed in band without making the supernal falls early.
+2. **`abyss.bounty` and the supernal grids.** `abyss.bounty` 2 and 3 gave the same run to the second (×2.5 holds on 37 × 21): the plain player's Queen powers are already bought cheapest first and the burst's extra jelly isn't spent on anything that changes the supernal times, so it stays ×3. The supernal grids, Satariel / Ghagiel / Thaumiel own: 29 × 17 / 31 × 17 / 33 × 19 (#285's): 11.1 / 19.6 / 22.0h, all early in their bands; 31 × 19 / 33 × 19 / 35 × 21: 18.8 / 24.8 / 27.2h; 33 × 19 / 35 × 21 / 39 × 21: 21.8 / 29.1 / 39.1h, Satariel flat 3.4h; 35 × 19 / 37 × 21 / 41 × 21: 26.6 / 34.3 / 46.5h, all over the trend; 35 × 17 or 37 × 17 for Satariel: 28.9 to 29.1h, over; **33 × 21 / 35 × 21 / 39 × 21: 20.5 to 20.8 / 28.2 to 29.1 / 39.3 to 40.4h** on the six seeds against trends of 24.0 to 25.5 / 32.4 to 34.4 / 43.7 to 46.4h (from Gha'agsheblah's own 13.2 to 14.0h): the burst met on every seed, Satariel's flat stretch 1.3 to 2.5h. The farming check at the wall is met on every rung and seed (Gha'agsheblah retaken 7.81 to 8.64 jelly an hour against Choronzon's 34.80 to 41.48).
+3. **`ladder.numbered`, for Shell 11's 1.35×.** As in Improvised: Shell 11 first, +6 columns and +2 rows. Shell 11's ratio 1.36 to 1.43× on every seed.
+4. **The achievements' factors**: not needed, left at 1.05. Transitus and Corona are held on every seed; the burst is jelly and shells, as spec 08 asks.
+
+**Pace** (old is #290's seed-0 run on #285's starting tables; new is the grid below)
+
+| Milestone (credited) | #290 | Now, seed 0 | Band | Grid, six seeds |
+| --- | --- | --- | --- | --- |
+| Lilith to Gha'agsheblah | as #280 | as #280 | | unchanged, **met** |
+| Choronzon falls | 76:21:55 ✗ | 107:34:15 | 94:46 to 128:14 | 98:26:53 to 109:12:04, **met** |
+| Satariel falls | 87:30:00 ✗ | 128:20:00 | 120:16 to 162:44 | 119:12:45 ✗ (seed 1) to 130:00:00, **met on 5 of 6** |
+| Ghagiel falls | 107:04:17 ✗ | 156:45:09 | 152:34 to 206:26 | 148:20:00 ✗ (seed 1) to 158:20:00, **met on 5 of 6** |
+| Thaumiel falls | 129:07:04 ✗ | 196:41:37 | 190:49 to 258:11 | 187:39:47 ✗ (seed 1) to 198:16:53, **met on 5 of 6** |
+| Shell 11, own ÷ Thaumiel's | 1.13× ✗ | 1.40× | 1.15× to 1.55× | 1.36× to 1.43×, **met** |
+| The burst (supernal own times) | 11.1 · 19.6 · 22.0h | 20.8 · 28.4 · 39.9h | under the trend | **met** on every seed |
+
+- **Missed, seed 1's supernal falls.** Choronzon falls there at 98:26:53, her own 44.3h against 52.0h on seed 0 (her deposits lie closer to her heart's line), and the supernal shells, each 0.6h or less off their times on other seeds, carry the 8 hours on: Satariel 1:03, Ghagiel 4:14 and Thaumiel 3:09 short of their bands. Lengthening the supernal shells to cover it would take them within 1 to 2h of the trend on the other seeds; the larger-supernal scan that might have done both was cancelled (Improvised).
+- **Missed, flat stretches over 3h**: Choronzon on seeds 5 (3.9h), 7 (3.4h) and 42 (4.4h); Ghagiel on seed 1 (3.2h); Thaumiel on seeds 0 (3.7h) and 42 (4.5h); Shell 11 on seeds 0 (3.2h), 7 (3.2h) and 42 (4.2h). Every grid that cleared one moved another over or broke a band (the scans above); the remaining fix in the pacing law's terms is more ground to reach on those shells, which the bands and the burst left no room for within the hours.
+- **Missed, flicker** from Choronzon on, every seed: 3 to 48 cells an attempt, most on Shell 11 (31 to 43). It is #269's and #280's cause (a cell taken at the stall line is judged alone, and the next cell taken elsewhere thins the guard), and it grows with the grid: every larger grid tried flickered more. The tables can't remove it; the judge rule #269 offered can. Raised with the author again. Below Choronzon flicker is as #280 recorded (Golachab 1 on seeds 1, 5, 7, 42).
+- **Met on every attempt and seed**: first ground, first deployment and first deposit in the first session; the could-afford guardrail (Choronzon 53 of 53 to 63 of 63 tendings); the farming check on every rung; every Queen power bought (seed 0: Fecund 9, Viaticum 8, Quickening 8, Temenos 1); honey per second never 0; tending never changed the game; fort moves after the first hour; every option granted and used, longest gap 10.5h.
+- **Achievements held**: Transitus at Choronzon's fall, Corona at Thaumiel's, on every seed. No Votum, Triplex or Iterum (no vow, no retaken shell).
+- **Imported start** (reported, not judged): Choronzon falls at 87:30:34 to 95:06:57, 10.0 to 18.4h ahead of the plain player.
+- **Runtime**: a job through Shell 11 took 160 to 190 minutes in the grid; the speed-up above came after half the scans (Choronzon on 41 × 23 to 135h took 179 minutes before it).
+
+**Pins re-recorded**: `src/pace/run.pace.test.ts`, describe `the plain player on the ladder`, from seed 0's report in CI's pace run 48096629063 (`npm run pace -- --seed 0` as committed; the comments name #291). Lilith's attempt and the falls through Gha'agsheblah are #280's, unchanged. `fells each shell at its pinned credited time` adds `choronzon-falls` 387255, `satariel-falls` 462000, `ghagiel-falls` 564309, `thaumiel-falls` 708097 and `shell-11-falls` 909988, and 303 sessions (was 66, to Gha'agsheblah). `buys its Queen powers cheapest first` adds the five new bivouacs (quickening · viaticum · fecund; quickening · viaticum · fecund · quickening · viaticum; fecund; quickening · viaticum; fecund · quickening). The per-attempt test no longer pins flat stretches; `keeps every flat stretch under 3 hours but Thaumiel's and Shell 11's` pins which attempts go over. `flickers on no shell` becomes `flickers on no shell below Choronzon, and on each from her on as recorded` (0 on the seven lower shells, then 8, 3, 8, 13, 31), and `misses nothing` becomes `misses nothing but the recorded flat stretches and flicker`, which lists the seven missed lines word for word. The band, burst, farming, Queen power, option, blessing and achievement pins are unchanged and pass. `imported.pace.test.ts` is unchanged (its Choronzon falls at 89:10:00).
+
+**Scan method** (ADR 0005, How to re-derive). Every scan ran in CI's `pace-grid.yml`, a job a variant and seed, from the `.github/pace-grid.json` committed for it (the commits on this branch named "Scan:" and "Grid:"); each job runs `npm run pace -- --seeds <seed> --hours <h>` with the variant's overrides. `C(…)` stands for `--override 'ladder.columns=[15,16,17,19,21,23,25,…]'` and `R(…)` for the rows, each given for Choronzon, Satariel, Ghagiel and Thaumiel:
+
+```sh
+# run 47944535271, seed 0, --hours 330 (#285's grids unless given)
+npm run pace -- --seeds 0 --override abyss.holds=<3, 4>                                   # Choronzon own 24.6h (flat 5.1h), 31.7h (7.4h)
+npm run pace -- --seeds 0 --override abyss.holds=3 --override ladder.columns.7=31 --override ladder.rows.7=17   # 33.7h (2.7h)
+npm run pace -- --seeds 0 --override abyss.holds=3 C(27,31,33,35) R(15,19,19,21)           # supernal own 18.8 · 24.8 · 27.2h
+npm run pace -- --seeds 0 --override abyss.holds=4 C(29,31,33,37) R(17,19,21,21)           # 17.8 · 23.8 · 34.1h
+# run 47964315403, seed 0, --hours 135: Choronzon alone
+npm run pace -- --seeds 0 --hours 135 --override abyss.holds=<2, 3, 3, 2, 2.5, 1.5> --override ladder.columns.7=<35, 35, 33, 37, 39, 41> --override ladder.rows.7=<19, 19, 19, 21, 21, 23>
+                                                                                           # own 38.5 (3.8h), 46.4 (6.7h), 37.8 (3.8h), 43.0 (2.3h), 46.1 (5.6h), 52.0h (2.0h)
+# run 47990072851, seed 0: Choronzon 37 × 21 or 39 × 21 with the supernal grids
+npm run pace -- --seeds 0 --override abyss.holds=<2.2, 2.5, 2> C(<37, 37, 39>,33,35,39) R(21,19,21,21)   # supernal 22.1 · 28.6 · 40.6h; Ghagiel and Thaumiel just under their bands
+npm run pace -- --seeds 0 --override abyss.holds=2.5 C(37,33,35,39) R(21,19,21,21) --override abyss.bounty=2   # the same run as ×3
+# run 48001909784, seed 0, numbered shells from Shell 11 (this branch's rule)
+npm run pace -- --seeds 0 --override abyss.holds=<1.5, 1.7> C(41,33,35,39) R(23,19,21,21)  # Choronzon 52.0h (2.0h) or 53.0h (1.9h); Shell 11 1.04×
+npm run pace -- --seeds 0 --override abyss.holds=1.5 C(43,33,35,39) R(23,19,21,21)        # Choronzon flat 4.3h
+npm run pace -- --seeds 0 --override abyss.holds=1.5 C(41,35,37,41) R(23,19,21,21)        # supernal 26.6 · 34.3 · 46.5h, over the trend
+npm run pace -- --seeds 0 --override abyss.holds=1.5 C(41,33,35,39) R(23,19,21,21) --override ladder.numbered.columns=4   # Shell 11 1.25×, flat 9.6h
+npm run pace -- --seeds 0 --override abyss.holds=1.5 C(41,33,37,39) R(23,21,21,23)        # Satariel 20.8h (flat 1.5h); Thaumiel flat 4.3h
+# run 48030225103, seed 0: Satariel 35 × 17 or 37 × 17, Shell 11's step (numbered columns · rows)
+npm run pace -- --seeds 0 --override abyss.holds=1.5 C(41,<35, 37>,35,39) R(23,17,21,21) --override ladder.numbered.columns=<2, 4, 6> --override ladder.numbered.rows=<4, 6, 2>
+                                                                                           # Satariel 28.9 to 29.1h (over); Shell 11 1.02× (2 · 4), 0.99× (2 · 6), 1.17× (4 · 2), 1.22× (4 · 4), 1.43× (6 · 2)
+# run 48057684273, six seeds: the committed tables (K6) and the same with numbered columns 5 (Shell 11 1.21 to 1.33×)
+npm run pace -- --seeds <0, 1, 4, 5, 7, 42> --override abyss.holds=1.5 C(41,33,35,39) R(23,21,21,21) --override ladder.numbered.columns=<5, 6> --override ladder.numbered.rows=2
+# run 48061299430, seed 0: supernal shells larger than Choronzon; cancelled at three hours, no result
+npm run pace -- --seeds 0 --override abyss.holds=1.5 C(41,33,35,39) R(23,29,29,29) --override ladder.numbered.columns=6
+npm run pace -- --seeds 0 --override abyss.holds=1.5 C(41,35,37,41) R(23,27,27,27) --override ladder.numbered.columns=6
+```
+
+The first two runs were on the code before the speed-up, which changes no result (Built).
+
+Pace grid · 330h · TUNING as committed (run 48057684273, variant K6, a job a seed)
+
+| Seed | Lilith falls (2:30 to 3:30) | Gamaliel falls (5:57 to 8:03) | Samael falls (10:37 to 14:23) | A'arab Zaraq falls (17:00 to 23:00) | Thagirion falls (25:30 to 34:30) | Golachab falls (36:58 to 50:02) | Gha'agsheblah falls (52:16 to 70:44) | Choronzon falls (94:46 to 128:14) | Satariel falls (120:16 to 162:44) | Ghagiel falls (152:34 to 206:26) | Thaumiel falls (190:49 to 258:11) | Shell 11 falls (its own 1.15× to 1.55× Thaumiel’s) | Shell 11’s own time ÷ Thaumiel’s (1.15× to 1.55×) | The burst, supernal own times (under the 1.35× trend from Gha’agsheblah’s) | Achievements held (credited) | First ground, into each attempt (under 10 minutes) | First deployment, into each attempt (within the first session) | First deposit taken, into each attempt (within the first session) | Longest flat stretch, each attempt (at most 3h) | Tendings that could afford at most 2 levels, each attempt (at least 3 in 4) | Flicker, each attempt (none) | Farming, jelly a credited hour retaken → next, each rung (the next better) | Queen powers bought | Levels bought | Fallback buys | Fort moves after the first hour (at least one) | Honey/s ever 0 | Changes of hands, busiest hour after the first (counted) | Options granted (credited) | Longest gap between options (at most 15h) | Blessings at the last fall | Options used: spurs · nectaries deployed · nurses at the last fall (each granted, used) | Imported start, falls (reported) |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 0 | 2:44:01 | 7:00:50 | 12:40:32 | 20:56:31 | 30:00:46 | 42:21:16 | 55:31:16 | 107:34:15 | 128:20:00 | 156:45:09 | 196:41:37 | 252:46:28 | 1.40× | 20.8h · 28.4h · 39.9h | Transitus 107.6h · Corona 196.7h | 0:01:28 · 0:01:00 · 0:00:43 · 0:00:46 · 0:00:33 · 0:00:24 · 0:00:17 · 0:00:18 · 0:00:09 · 0:00:07 · 0:00:07 · 0:00:05 | 0:04:02 · 0:04:49 · 0:00:01 · 0:00:01 · 0:03:43 · 0:05:35 · 0:07:14 · 0:14:15 · 0:15:51 · 0:17:28 · 0:27:25 · 0:38:40 | 0:07:30 · 0:03:37 · 0:01:10 · 0:02:14 · 0:00:33 · 0:01:36 · 0:00:36 · 0:01:55 · 0:00:30 · 0:00:07 · 0:00:15 · 0:00:14 | 0.6h · 0.7h · 0.7h · 0.7h · 1.3h · 1.2h · 1.4h · 2.0h · 1.5h · 2.4h · 3.7h ✗ · 3.2h ✗ | 3 of 3 · 4 of 4 · 6 of 6 · 9 of 9 · 10 of 10 · 13 of 13 · 15 of 15 · 62 of 62 · 23 of 23 · 34 of 34 · 47 of 47 · 66 of 66 | none · none · none · none · none · none · none · 8 ✗ · 3 ✗ · 8 ✗ · 13 ✗ · 31 ✗ | 1.37 → 6.18 · 2.00 → 7.62 · 2.57 → 12.58 · 4.46 → 16.40 · 5.15 → 26.11 · 8.50 → 35.51 · 13.60 → 55.10 · 14.41 → 69.81 · 20.61 → 91.09 · 27.90 → 116.27 | Fecund 9 · Viaticum 8 · Quickening 8 · Temenos 1 | Brood 12 · Stingers 30 · Wax 12 · allowance points 0 | 0 | 216 | no | 173 | ♂ spur 3.0h · ☉ allowance +1 5.5h · ♀ nectary 9.8h · ♃ nurse 19.7h · ☉ allowance +1 24.0h · ☿ allowance +1 34.2h · ☽ allowance +1 35.0h · ☉ allowance +1 45.5h · ♄ allowance +1 53.8h | 10.5h | ♄ ×1.18 · ♃ ×1.18 · ♂ ×1.18 · ☉ ×1.14 · ♀ ×1.18 · ☿ ×1.18 · ☽ ×1.18 | 10 · 15 · 335731 | Lilith 3:04:28 · Gamaliel 6:16:14 · Samael 11:08:50 · A'arab Zaraq 16:57:46 · Thagirion 23:14:35 · Golachab 33:25:48 · Gha'agsheblah 45:50:00 · Choronzon 89:10:00 |
+| 1 | 2:44:01 | 7:02:54 | 12:40:23 | 19:46:05 | 28:20:20 | 40:12:09 | 54:10:00 | 98:26:53 | 119:12:45 ✗ | 148:20:00 ✗ | 187:39:47 ✗ | 243:57:08 | 1.43× | 20.8h · 29.1h · 39.3h | Transitus 98.4h · Corona 187.7h | 0:01:28 · 0:01:00 · 0:00:43 · 0:00:46 · 0:00:33 · 0:00:24 · 0:00:17 · 0:00:28 · 0:00:09 · 0:00:07 · 0:00:07 · 0:00:05 | 0:04:02 · 0:04:12 · 0:00:01 · 0:00:01 · 0:05:23 · 0:05:03 · 0:09:11 · 0:14:54 · 0:15:13 · 0:19:02 · 0:28:28 · 0:39:35 | 0:05:29 · 0:01:00 · 0:02:59 · 0:03:14 · 0:05:23 · 0:01:22 · 0:02:13 · 0:02:13 · 0:01:37 · 0:00:30 · 0:01:00 · 0:00:11 | 0.6h · 0.6h · 1.1h · 0.6h · 0.8h · 1.9h · 1.3h · 1.8h · 2.5h · 3.2h ✗ · 2.6h · 2.3h | 3 of 3 · 3 of 4 · 6 of 6 · 7 of 7 · 10 of 10 · 13 of 13 · 15 of 15 · 53 of 53 · 24 of 24 · 33 of 33 · 47 of 47 · 66 of 66 | none · none · none · none · none · 1 ✗ · none · 29 ✗ · 3 ✗ · 4 ✗ · 8 ✗ · 43 ✗ | 1.40 → 6.19 · 2.18 → 9.01 · 2.87 → 12.59 · 3.52 → 17.13 · 5.15 → 25.50 · 7.81 → 41.48 · 13.74 → 54.97 · 14.41 → 70.02 · 20.94 → 90.77 · 27.65 → 115.55 | Fecund 9 · Viaticum 8 · Quickening 8 · Temenos 1 | Brood 11 · Stingers 32 · Wax 11 · allowance points 0 | 0 | 218 | no | 235 | ♂ spur 3.0h · ☉ allowance +1 5.5h · ♀ nectary 9.8h · ♃ nurse 19.7h · ☉ allowance +1 24.0h · ☿ allowance +1 34.2h · ☽ allowance +1 35.0h · ☉ allowance +1 45.5h · ♄ allowance +1 53.8h | 10.5h | ♄ ×1.18 · ♃ ×1.18 · ♂ ×1.18 · ☉ ×1.13 · ♀ ×1.18 · ☿ ×1.18 · ☽ ×1.18 | 10 · 15 · 335752 | Lilith 3:04:28 · Gamaliel 6:10:12 · Samael 11:08:50 · A'arab Zaraq 16:57:46 · Thagirion 23:49:47 · Golachab 33:27:18 · Gha'agsheblah 46:18:59 · Choronzon 88:28:00 |
+| 4 | 2:44:01 | 7:00:50 | 12:40:23 | 20:56:26 | 30:28:53 | 42:35:01 | 56:12:13 | 109:12:04 | 130:00:00 | 158:20:00 | 198:16:53 | 252:44:56 | 1.36× | 20.8h · 28.3h · 39.9h | Transitus 109.2h · Corona 198.3h | 0:01:28 · 0:01:00 · 0:00:43 · 0:00:46 · 0:00:33 · 0:00:24 · 0:00:17 · 0:00:18 · 0:00:09 · 0:00:07 · 0:00:07 · 0:00:05 | 0:03:34 · 0:04:39 · 0:00:01 · 0:00:01 · 0:03:15 · 0:05:41 · 0:06:59 · 0:11:41 · 0:16:28 · 0:19:55 · 0:26:38 · 0:37:26 | 0:02:28 · 0:02:57 · 0:02:04 · 0:11:26 · 0:00:53 · 0:01:51 · 0:00:17 · 0:00:39 · 0:01:02 · 0:00:50 · 0:00:11 · 0:00:05 | 0.6h · 0.7h · 1.1h · 1.3h · 0.9h · 1.0h · 1.4h · 2.2h · 1.4h · 2.5h · 2.8h · 2.3h | 3 of 3 · 4 of 4 · 6 of 6 · 9 of 9 · 10 of 10 · 14 of 14 · 15 of 15 · 63 of 63 · 23 of 23 · 33 of 33 · 47 of 47 · 65 of 65 | none · none · none · none · none · none · none · 28 ✗ · 3 ✗ · 4 ✗ · 22 ✗ · 38 ✗ | 1.40 → 6.19 · 2.00 → 7.62 · 2.65 → 11.91 · 4.46 → 16.08 · 5.15 → 26.42 · 8.50 → 34.97 · 13.43 → 55.10 · 14.41 → 70.02 · 21.26 → 89.37 · 28.20 → 118.11 | Fecund 9 · Viaticum 8 · Quickening 8 · Temenos 1 | Brood 12 · Stingers 30 · Wax 12 · allowance points 1 | 0 | 222 | no | 238 | ♂ spur 3.0h · ☉ allowance +1 5.5h · ♀ nectary 9.8h · ♃ nurse 19.7h · ☉ allowance +1 24.0h · ☿ allowance +1 34.2h · ☽ allowance +1 35.0h · ☉ allowance +1 45.5h · ♄ allowance +1 53.8h | 10.5h | ♄ ×1.18 · ♃ ×1.18 · ♂ ×1.18 · ☉ ×1.14 · ♀ ×1.18 · ☿ ×1.18 · ☽ ×1.18 | 10 · 15 · 335754 | Lilith 3:04:28 · Gamaliel 6:10:12 · Samael 9:26:53 · A'arab Zaraq 16:50:07 · Thagirion 22:43:55 · Golachab 34:12:09 · Gha'agsheblah 46:40:00 · Choronzon 95:06:57 |
+| 5 | 3:20:00 | 7:02:54 | 12:40:22 | 19:46:04 | 28:51:55 | 40:53:54 | 54:41:55 | 105:55:26 | 126:24:06 | 155:07:25 | 195:28:36 | 251:08:08 | 1.38× | 20.5h · 28.7h · 40.4h | Transitus 105.9h · Corona 195.5h | 0:01:28 · 0:01:00 · 0:00:43 · 0:00:46 · 0:00:33 · 0:00:24 · 0:00:17 · 0:00:19 · 0:00:09 · 0:00:07 · 0:00:07 · 0:00:05 | 0:04:02 · 0:05:09 · 0:00:01 · 0:00:01 · 0:03:43 · 0:05:30 · 0:08:11 · 0:11:40 · 0:15:14 · 0:17:38 · 0:25:51 · 0:36:33 | 0:07:30 · 0:12:01 · 0:03:27 · 0:05:07 · 0:00:54 · 0:01:22 · 0:02:39 · 0:01:15 · 0:00:48 · 0:00:14 · 0:00:24 · 0:00:14 | 0.8h · 0.6h · 1.1h · 0.6h · 0.9h · 2.5h · 1.4h · 3.9h ✗ · 1.7h · 2.5h · 2.3h · 2.4h | 3 of 3 · 3 of 4 · 6 of 6 · 7 of 7 · 10 of 10 · 14 of 14 · 15 of 15 · 61 of 61 · 23 of 23 · 34 of 34 · 47 of 47 · 66 of 66 | none · none · none · none · none · 1 ✗ · none · 48 ✗ · 3 ✗ · 8 ✗ · 16 ✗ · 33 ✗ | 1.37 → 6.19 · 2.18 → 9.01 · 2.55 → 11.84 · 3.48 → 16.11 · 5.38 → 26.09 · 8.50 → 36.07 · 13.58 → 55.84 · 14.41 → 69.72 · 21.29 → 90.05 · 27.84 → 116.22 | Fecund 9 · Viaticum 8 · Quickening 8 · Temenos 1 | Brood 11 · Stingers 30 · Wax 12 · allowance points 1 | 0 | 221 | no | 196 | ♂ spur 3.0h · ☉ allowance +1 5.5h · ♀ nectary 9.8h · ♃ nurse 19.7h · ☉ allowance +1 24.0h · ☿ allowance +1 34.2h · ☽ allowance +1 35.0h · ☉ allowance +1 45.5h · ♄ allowance +1 53.8h | 10.5h | ♄ ×1.18 · ♃ ×1.18 · ♂ ×1.18 · ☉ ×1.14 · ♀ ×1.18 · ☿ ×1.18 · ☽ ×1.18 | 10 · 15 · 335753 | Lilith 3:04:28 · Gamaliel 6:10:12 · Samael 11:08:17 · A'arab Zaraq 16:57:46 · Thagirion 23:49:47 · Golachab 34:11:04 · Gha'agsheblah 46:40:00 · Choronzon 87:30:34 |
+| 7 | 3:20:00 | 7:00:50 | 11:58:21 | 19:24:13 | 28:22:13 | 40:53:54 | 54:41:54 | 107:46:58 | 128:20:00 | 156:32:10 | 195:50:00 | 251:08:11 | 1.41× | 20.6h · 28.2h · 39.3h | Transitus 107.8h · Corona 195.8h | 0:01:28 · 0:01:00 · 0:00:43 · 0:00:46 · 0:00:33 · 0:00:24 · 0:00:17 · 0:00:19 · 0:00:09 · 0:00:07 · 0:00:07 · 0:00:05 | 0:04:02 · 0:04:39 · 0:00:01 · 0:00:01 · 0:07:23 · 0:05:16 · 0:07:39 · 0:11:22 · 0:13:49 · 0:18:19 · 0:27:32 · 0:38:46 | 0:07:30 · 0:02:57 · 0:00:43 · 0:10:35 · 0:07:23 · 0:00:38 · 0:00:36 · 0:00:19 · 0:00:25 · 0:00:35 · 0:00:11 · 0:01:40 | 0.8h · 0.7h · 0.7h · 0.6h · 0.9h · 1.6h · 1.3h · 3.4h ✗ · 1.6h · 1.7h · 2.4h · 3.2h ✗ | 3 of 3 · 4 of 4 · 5 of 5 · 8 of 8 · 10 of 10 · 14 of 14 · 15 of 15 · 63 of 63 · 23 of 23 · 33 of 33 · 46 of 46 · 66 of 66 | none · none · none · none · none · 1 ✗ · none · 14 ✗ · 3 ✗ · 3 ✗ · 22 ✗ · 33 ✗ | 1.37 → 7.15 · 2.18 → 8.40 · 2.55 → 12.54 · 3.48 → 16.11 · 5.15 → 26.09 · 8.50 → 34.80 · 13.60 → 55.10 · 14.41 → 70.35 · 21.33 → 91.15 · 28.01 → 116.21 | Fecund 9 · Viaticum 8 · Quickening 8 · Temenos 1 | Brood 12 · Stingers 30 · Wax 12 · allowance points 0 | 0 | 222 | no | 196 | ♂ spur 3.0h · ☉ allowance +1 5.5h · ♀ nectary 9.8h · ♃ nurse 19.7h · ☉ allowance +1 24.0h · ☿ allowance +1 34.2h · ☽ allowance +1 35.0h · ☉ allowance +1 45.5h · ♄ allowance +1 53.8h | 10.5h | ♄ ×1.18 · ♃ ×1.18 · ♂ ×1.18 · ☉ ×1.14 · ♀ ×1.18 · ☿ ×1.18 · ☽ ×1.18 | 10 · 15 · 335754 | Lilith 3:04:28 · Gamaliel 6:10:12 · Samael 9:26:53 · A'arab Zaraq 15:09:06 · Thagirion 23:27:01 · Golachab 34:11:04 · Gha'agsheblah 46:40:00 · Choronzon 95:06:46 |
+| 42 | 2:44:01 | 7:02:54 | 12:40:23 | 19:29:51 | 28:51:52 | 40:53:54 | 54:41:53 | 106:41:51 | 127:30:00 | 155:57:26 | 195:53:03 | 250:50:00 | 1.38× | 20.8h · 28.5h · 39.9h | Transitus 106.7h · Corona 195.9h | 0:01:28 · 0:01:00 · 0:00:43 · 0:00:46 · 0:00:33 · 0:00:24 · 0:00:17 · 0:00:19 · 0:00:09 · 0:00:07 · 0:00:07 · 0:00:05 | 0:03:52 · 0:03:57 · 0:00:01 · 0:00:01 · 0:03:23 · 0:04:56 · 0:08:05 · 0:13:43 · 0:16:12 · 0:19:31 · 0:27:11 · 0:36:58 | 0:03:26 · 0:02:16 · 0:02:59 · 0:00:46 · 0:01:13 · 0:01:22 · 0:00:17 · 0:01:58 · 0:00:25 · 0:00:30 · 0:00:07 · 0:00:05 | 0.6h · 0.6h · 1.1h · 0.8h · 0.8h · 2.2h · 1.3h · 4.4h ✗ · 1.3h · 2.3h · 4.5h ✗ · 4.2h ✗ | 3 of 3 · 3 of 4 · 6 of 6 · 7 of 7 · 10 of 10 · 14 of 14 · 15 of 15 · 62 of 62 · 23 of 23 · 34 of 34 · 47 of 47 · 64 of 64 | none · none · none · none · none · 1 ✗ · none · 18 ✗ · 3 ✗ · 8 ✗ · 22 ✗ · 40 ✗ | 1.37 → 6.19 · 2.18 → 9.41 · 2.57 → 11.85 · 3.48 → 16.11 · 5.15 → 26.09 · 8.64 → 35.53 · 13.59 → 55.10 · 14.78 → 69.72 · 21.33 → 91.03 · 28.43 → 118.65 | Fecund 9 · Viaticum 8 · Quickening 8 · Temenos 1 | Brood 12 · Stingers 31 · Wax 12 · allowance points 1 | 0 | 229 | no | 163 | ♂ spur 3.0h · ☉ allowance +1 5.5h · ♀ nectary 9.8h · ♃ nurse 19.7h · ☉ allowance +1 24.0h · ☿ allowance +1 34.2h · ☽ allowance +1 35.0h · ☉ allowance +1 45.5h · ♄ allowance +1 53.8h | 10.5h | ♄ ×1.18 · ♃ ×1.18 · ♂ ×1.18 · ☉ ×1.14 · ♀ ×1.18 · ☿ ×1.18 · ☽ ×1.18 | 10 · 15 · 335728 | Lilith 3:04:28 · Gamaliel 6:10:12 · Samael 11:08:17 · A'arab Zaraq 16:07:13 · Thagirion 21:54:26 · Golachab 32:36:43 · Gha'agsheblah 45:00:00 · Choronzon 93:25:57 |
+
+
+**Bible tests** (`thelemina418/focus-kit`, `BIBLE.md`), on chunk 08 as built (#283–#291), on the plain player's ladder:
+
+1. *Cadence is the product.* Does tending or leaving the tab open change an achievement, Choronzon or a numbered shell? **No.** Achievements are derived from defeats and deeds and act from the next played second (#288); the plain player's `tendingChanged` is false on every seed through Shell 11.
+2. *Ambient, not absorbing.* Every grid this ticket set (Choronzon's 41 × 23, Shell 11's 45 × 23) is under the 61 × 47 cap `npm run measure` passed with its recording on time (#287). A returning player sees a change in most hours, but not all: the flat stretches above (at most 4.5h) are this ticket's recorded misses.
+3. *Real effort is never erased.* **Is any built deed missing from what the player keeps? No.** Each of the built save's deeds that spec 08 names awards its achievement (`vowsFulfilled` Votum, `abyssCrossed` Transitus, `swarms` Examen, `stonesMade` Opus, `unsealed` Apertum); `shellsFallen` awards none by the spec, and stays in the save untouched (#289). The imported start holds Examen and Apertum from its first second on every seed, and Transitus from its Choronzon fall. Nothing this ticket changed touches a deed or the plate.
+4. *Composition is the decision.* Choronzon scatters the marker, so her wall falls to the build alone; the could-afford guardrail holds on all 53 to 66 tendings of each late attempt on every seed.
+5. *The game can always play itself out.* **Is there a point on the ladder where a session produces nothing new?** Every shell through Shell 11 falls on every seed, and honey per second is never 0. But on seeds 0, 1, 5, 7 and 42, one to three of the late attempts (Choronzon, Ghagiel, Thaumiel, Shell 11) go 3.2 to 4.5 credited hours without a ground event, three to five sessions in which the map gains nothing new though strength is bought. Recorded as a miss with the scans that tried to clear it.
+6. *Progress is bought or won.* **Does any achievement open anything? No.** `achievementsHeld` is read only by `rateFactor`, the readouts and the Grimoire's Achievement entry (which describes them); no shell, option or power reads it (#288, `achievements.test.ts`), and Satariel opens from Choronzon's defeat, not from Transitus.
+7. *Show, don't explain.* No new copy.
+8. *Restraint over furniture.* **Would removing each achievement change a choice?** Votum and Triplex: yes, they are a reason to take a vow, a choice the bivouac offers (the plain player takes none). Iterum: yes, a small reason to retake a shell, a choice. Transitus and Corona: no, each comes with a wall that is taken anyway; they change a rate, as the blessings do, and mark the crossing. Examen, Opus and Apertum: no choice in the rewrite, by design (import only; only held ones shown). So five of the eight change no choice; they are kept small (×1.05) and shown only when held, as spec 08 settles.
+9. *Symbolism names things, never adds a system.* **Does Choronzon's rule need its symbolism?** No: a player who doesn't know Da'ath reads `Rally marker · scattered by Choronzon` and sees the control drawn unavailable, and that is the whole rule. The symbol names why this shell is the one with a rule; the rule itself is one helper (`rallyInEffect`) any player can read off the map.
+
+**CI**: check and fast green (run 48127582216, on `c68aabae`). Pace by hand (run 48127795863, the same commit): 21 of 21 pace tests pass. Seed 0 to Shell 11's fall (252.8h credited) took 106.5 minutes, the imported start to Choronzon's fall 20.5 beside it; the job took 107 minutes of its 300 (the run before it, on the pins' first draft, 146 minutes: Ubicloud's speed varies). Run 48096629063 failed only on the three pins left to read from it (sessions, the new bivouacs' powers, the missed lines), as planned.
+
+### #224 review fixes
+
+The code review of the integration branch (`t3/implement-issue-224`). None of these moves pace: `TUNING`, `play` and the plain player are untouched.
+
+**Review fixes**
+
+- **One achievement effect**: `AchievementReadout` carries `effect` (`hatching ×1.05`), made once in `achievements.ts`; the carried plate (`carried.ts`), the return report's achievement lines (`report.ts`) and the bivouac (`Bivouac.tsx`) read it instead of each formatting the rate and factor.
+- **One held filter**: `achievementsHeld` is `heldRows` read for its ids.
+- **The built deeds read alone**: each achievement's deed is split into the defeats' part (`BY_DEFEATS`) and the built save's (`BY_DEEDS`), and `deedsReadout(deeds)` reads the second alone. The carried plate's `awardedLines` reads it instead of building a state with no defeats on Lilith.
+- **One climb helper for tests**: `src/engine/climb.test-helper.ts` gives `defeatsBelow(place)`, `climbedTo(shell or place)` on `shellAt`, `untimedSession` and `fallAndSwarm(state, at, to)`. `abyss.test.ts` (its named-shell list and `ShellId` cast), `numbered.test.ts`, `vows.test.ts` and `choronzon.test-helper.ts` read it. The Choronzon helper's `session` is `untimedSession` (no clash with the engine's `session`), and its `swarmedFrom` is `fallAndSwarm` over a minute.
+- **#283 moved no pace**: docs only.

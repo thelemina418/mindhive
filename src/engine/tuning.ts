@@ -1,3 +1,4 @@
+import type { AchievementRow } from './achievements';
 import type { Option } from './options';
 import type { Planet } from './planets';
 
@@ -54,10 +55,18 @@ export const TUNING = {
    * its strength and building prices are Lilith's × `prices^p`.
    */
   ladder: {
-    columns: [15, 16, 17, 19, 21, 23, 25] as readonly number[],
-    rows: [9, 9, 11, 11, 13, 13, 15] as readonly number[],
+    columns: [15, 16, 17, 19, 21, 23, 25, 41, 33, 35, 39] as readonly number[],
+    rows: [9, 9, 11, 11, 13, 13, 15, 23, 21, 21, 21] as readonly number[],
     holds: 1.1,
     prices: 1.75,
+    /**
+     * The numbered shells past Thaumiel (spec 08, Numbered shells): each
+     * second shell gains `columns` columns and `rows` rows over Thaumiel's
+     * grid (Shell 11 first, #291: the step that gives Shell 11 her 1.35×), up to `cap`: the largest grid `npm run measure`
+     * passes with its recording still playing the 10 minutes asked (#287's
+     * build-log entry). Past the cap a shell grows only in holds and prices.
+     */
+    numbered: { columns: 6, rows: 2, cap: { columns: 61, rows: 47 } },
   },
   /**
    * The bounty (spec 06, Settled): a shell's first defeat pays
@@ -65,6 +74,12 @@ export const TUNING = {
    * it the first × `repeat^k` after k before, rounded to whole jelly.
    */
   bounty: { base: 10, growth: 1.8, repeat: 0.25 },
+  /**
+   * The Abyss (spec 08, Choronzon and the supernal shells): Choronzon holds
+   * × `holds` over her place, and her first bounty is × `bounty` over what her
+   * place pays (the burst past the Abyss), later defeats reduced from that.
+   */
+  abyss: { bounty: 3, holds: 1.5 },
   /**
    * Tribute (spec 06, Settled): a defeated shell pays `share` of the bounty
    * its last defeat paid per played hour, accruing per second, until the swarm.
@@ -158,6 +173,21 @@ export const TUNING = {
    * `1 + step × level` on the one rate it acts on (`blessings.ts`).
    */
   blessings: { Sun: 0.01, Moon: 0.02, Mercury: 0.02, Venus: 0.02, Mars: 0.02, Jupiter: 0.02, Saturn: 0.02 } as Readonly<Record<Planet, number>>,
+  /**
+   * The achievements (spec 08, The achievements): each multiplies the one
+   * rate it names (a blessing's, `achievements.ts`) by `factor`, for good.
+   */
+  achievements: [
+    { id: 'votum', rate: 'holding', factor: 1.05 },
+    { id: 'triplex', rate: 'strike', factor: 1.05 },
+    { id: 'iterum', rate: 'harvest', factor: 1.05 },
+    { id: 'transitus', rate: 'hatching', factor: 1.05 },
+    { id: 'corona', rate: 'breathers', factor: 1.05 },
+    { id: 'examen', rate: 'breathers', factor: 1.05 },
+    { id: 'opus', rate: 'deposits', factor: 1.05 },
+    // The shell's recovery is divided by its rate's factor (`shellRecovery`'s `expansion`).
+    { id: 'apertum', rate: 'expansion', factor: 1.05 },
+  ] as readonly AchievementRow[],
   /**
    * Strength (spec 05, Settled): each kind's level multiplies its effect by
    * `factor`, and its next level costs `price × growth^level` honey; an

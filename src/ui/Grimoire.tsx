@@ -16,6 +16,10 @@ export interface Entry {
 }
 
 const SOLDIERS = Math.round(TUNING.castes.soldiers * 100);
+
+/** Choronzon's rule, the only shell rule (spec 08): in her Grimoire entry. */
+const CHORONZON_RULE = 'She scatters the rally marker: during her attempt it can’t be set and has no effect, so she falls to the build alone. The marker stays in the orders as you left it, and acts again on the next shell whose ground it is on.';
+
 const STALLED = TUNING.frontWord.stalled / 60;
 
 /** Every concept's entry, in plain, dry sentences in the glossary's terms. */
@@ -142,8 +146,16 @@ export const ENTRIES: Readonly<Record<Concept, Entry>> = {
     body: ['A rival hive the hive attacks, each named for a qliphah. Its cells hold harder the deeper they lie, and its heart hardest of all. Taking its heart defeats it.'],
   },
   Lilith: { title: 'Lilith', body: ['Averse to Malkuth'] },
-  // Each later shell's entry, as it opens: its name and the sphere it is averse to.
-  ...byLaterShell((s) => ({ title: s.name, body: [`Averse to ${s.averse}`] })),
+  // Each later shell's entry, as it opens: its name and the sphere it is averse to; Choronzon's names her rule (spec 08).
+  ...byLaterShell((s) => ({ title: s.name, body: [`Averse to ${s.averse}`, ...(s.name === 'Choronzon' ? [CHORONZON_RULE] : [])] })),
+  // One entry for every shell past Thaumiel, from Shell 11's opening (spec 08, Numbered shells).
+  'Numbered shells': {
+    title: 'Numbered shells',
+    body: [
+      'Past Thaumiel the ladder goes on without end. Each shell beyond her is named by its place on the ladder, Shell 11 first, and is averse to no sphere.',
+      'Each holds harder and prices higher than the one before. Every second one is larger, until the ground reaches a size it keeps.',
+    ],
+  },
   'Royal jelly': {
     title: 'Royal jelly',
     body: ['What a shell pays when its heart is taken, as its bounty. Honey serves one attempt; royal jelly is kept from one shell to the next.'],
@@ -187,6 +199,13 @@ export const ENTRIES: Readonly<Record<Concept, Entry>> = {
     body: [
       `A hardship you bind the next attempt to, for a larger bounty. Once two shells have fallen, the bivouac offers vows to take or set aside; leaving it binds them until the swarm. Each multiplies the bounty ×${TUNING.vows.bounty}, and vows taken together multiply theirs.`,
       `Adamant makes the shell’s ground recover ×${TUNING.vows.recovery}. Unwalled deploys no fort: the build plan passes over its forts. Ascesis starts and hatches the brood ×${TUNING.vows.brood}.`,
+    ],
+  },
+  Achievement: {
+    title: 'Achievement',
+    body: [
+      'A deed done once on the ladder, such as a shell taken under a vow. Each multiplies one rate the hive already has by a little, for good. The bivouac lists those held, the Heart names them during an attempt, and the return report names one as it is won.',
+      'Nothing waits on one, and no swarm takes one away.',
     ],
   },
   'Focus session': {

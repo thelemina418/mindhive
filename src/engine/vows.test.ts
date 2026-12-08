@@ -1,17 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { advance, advanceTo, apply, bees, grimoireEntries, ladderReadout, permits, showsVows, vowReadout, type GameState, type VowId } from './engine';
+import { advance, apply, bees, grimoireEntries, ladderReadout, permits, showsVows, vowReadout, type GameState, type VowId } from './engine';
 import { D } from './num';
 import { acted } from './cadence.test-helper';
+import { fallAndSwarm } from './climb.test-helper';
 import { lastCell } from './ground.test-helper';
 
 const MIN = 60_000;
 const AT = 15 * MIN;
 
-/** `s` falling in the first second of a 15-minute untimed session, the report dismissed, and the hive swarmed: the bivouac. */
-const fallAndSwarm = (s: GameState): GameState => {
-  const focus = acted(advanceTo(s, 0), { type: 'beginFocus', habit: null, minutes: null, at: 0 });
-  return acted(advanceTo(focus, AT), { type: 'endFocus', at: AT }, { type: 'dismiss', at: AT }, { type: 'swarm', at: AT });
-};
 
 /** Lilith fallen and swarmed from: the first bivouac, one shell defeated. */
 const firstBivouac = (): GameState => fallAndSwarm(lastCell());

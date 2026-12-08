@@ -45,6 +45,8 @@ gh workflow run ci.yml --ref <branch>                 # all three jobs, pace inc
 - **A change that can move pace** (the list in the Checks table's `npm run test:pace` row): trigger pace by hand with `gh workflow run`, once per change, after fast is green. Don't run `test:pace` locally.
 - **The PR to master** runs all three. Link the green runs in the PR.
 
+**The re-derivation's grid** runs in CI too (`pace-grid.yml`, #291). Write the scan into `.github/pace-grid.json` (`hours`, `seeds`, and `variants`, each `{ "name", "overrides": ["<TUNING path>=<JSON>", ...] }`) and push: a change to that file starts one Ubicloud job per variant and seed, each running `npm run pace -- --seeds <seed> --hours <hours> --override <each>`. Each job's grid row is in its `run` step's log and in its artifact (`grid-<n>/grid.md`); `gh run view <run-id>` lists the jobs. `gh workflow run pace-grid.yml --ref <branch>` runs the file as committed again. A run through Shell 11 takes one to four hours a job, and every job is billed: scan with `--hours` short of the ladder's end when the shells past it don't matter, and a few variants at a time. The pushes also start check and fast, and cancel a pace run by hand on the same branch, so trigger pace after the last scan.
+
 ### Pace-moving tickets
 
 A ticket is **pace-moving** if it touches anything on the list in the Checks table's `npm run test:pace` row. The tables interact across the ladder, so two re-derivations run at once can't be done independently: in the game as built's spec 16, #135 and #136 each re-derived in parallel, and #136 had to start again on top of #135's tables. Within a spec:

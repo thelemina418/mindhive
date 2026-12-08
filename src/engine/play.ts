@@ -21,8 +21,9 @@ import { castes, harvestOrder, harvestRate, hatchCastes, hatchRate } from './hiv
 import { fallen, frontOf, heldRecovery, hiveFrontOf, hiveRecovery, pushedOn, pushKey, shellRecovery, spurStrike, standsFast, strikableFront, strikeOn, type FrontCell, type PushKey } from './front';
 import { depthOf, fullShellHold, heartOf, type Cell } from './map';
 import { shellOf, type Shell } from './shells';
+import { rallyInEffect } from './rally';
 import { defeat, tribute } from './ladder';
-import { blessing, harvesting } from './blessings';
+import { harvesting, rateFactor } from './blessings';
 import { allowanceTotal, holdingFactor, strikePerSoldier } from './strength';
 import { TUNING } from './tuning';
 import type { Buildings, GameState, VowId } from './state';
@@ -47,8 +48,8 @@ interface HiveCell {
 }
 
 /** The shell cells a play works on: the front, and every shell cell recovering, at the recovery `vows` and ☿'s blessing (`expansion`) leave it. */
-function shellCells(shell: Shell, cells: Readonly<Record<string, Cell>>, vows: readonly VowId[], expansion: number): ShellCell[] {
-  const onFront = new Set(frontOf(shell, cells));
+function shellCells(shell: Shell, cells: Readonly<Record<string, Cell>>, front: readonly string[], vows: readonly VowId[], expansion: number): ShellCell[] {
+  const onFront = new Set(front);
   const out: ShellCell[] = [];
   for (const [key, cell] of Object.entries(cells)) {
     if (cell.side !== 'shell') continue;
@@ -107,8 +108,8 @@ export function play(state: GameState, seconds: number): GameState {
   const holding = holdingFactor(state);
   const budget = allowanceTotal(state);
   const honeyBlessed = harvesting(state);
-  const expansion = blessing(state, 'Mercury');
-  const hatching = blessing(state, 'Jupiter');
+  const expansion = rateFactor(state, 'Mercury');
+  const hatching = rateFactor(state, 'Jupiter');
   let { brood, soldierBrood, nurseBrood, played, gained, lost, cellsTaken, cellsLost, fellAt } = state.hive;
   let honey = state.honey;
   // The state with the defeat, once the heart is taken: recorded and its bounty paid at that step, its tribute after.
@@ -123,7 +124,8 @@ export function play(state: GameState, seconds: number): GameState {
   // The nurses hatched so far: the hatching changes with them too.
   let nurses = castes(brood, soldierBrood, nurseBrood).nurses;
   let hatch = hatchRate(order.length, nurses, state.strength, state.queen, state.vows, hatching);
-  let worked = shellCells(shell, cells, state.vows, expansion);
+  let front = frontOf(shell, cells);
+  let worked = shellCells(shell, cells, front, state.vows, expansion);
   let hiveFront = hiveFrontOf(shell, cells);
   let held = hiveCells(shell, cells, new Set(hiveFront), buildings, holding);
   const survey = (): void => {
@@ -131,7 +133,8 @@ export function play(state: GameState, seconds: number): GameState {
     order = harvestOrder(shell, cells, buildings, honeyBlessed);
     hatch = hatchRate(order.length, nurses, state.strength, state.queen, state.vows, hatching);
     rate = D(harvestRate(order, workers));
-    worked = shellCells(shell, cells, state.vows, expansion);
+    front = frontOf(shell, cells);
+    worked = shellCells(shell, cells, front, state.vows, expansion);
     hiveFront = hiveFrontOf(shell, cells);
     held = hiveCells(shell, cells, new Set(hiveFront), buildings, holding);
     arm();
@@ -146,8 +149,8 @@ export function play(state: GameState, seconds: number): GameState {
   let spurred: (key: string) => number = () => 1;
   const arm = (): void => {
     const onKey = new Map(worked.map((c) => [c.key, c]));
-    strikable = strikableFront(shell, cells, soldiers, (key) => onKey.get(key)!, buildings, holding);
-    const key = pushKey(shell, cells, state.orders.push, state.orders.rally);
+    strikable = strikableFront(shell, cells, soldiers, (key) => onKey.get(key)!, buildings, holding, { front, hiveFront: hiveFront.length });
+    const key = pushKey(shell, cells, state.orders.push, rallyInEffect(state));
     const keys = new Map(strikable.map((c) => [c.key, key(c.key)]));
     by = (k) => keys.get(k)!;
     const spurs = new Map(strikable.map((c) => [c.key, spurStrike(shell, buildings, c.key)]));
@@ -223,7 +226,7 @@ export function play(state: GameState, seconds: number): GameState {
     // Deployment, at most one a step: the plan's next kind, once its honey and points are free and it has a site.
     const kind = ready(shell, plan, used, budget, honey, state.vows);
     if (kind === null) continue;
-    if (site === undefined) site = siteOn(shell, cells, buildings, kind, { push: state.orders.push, rally: state.orders.rally, soldiers, holding });
+    if (site === undefined) site = siteOn(shell, cells, buildings, kind, { push: state.orders.push, rally: rallyInEffect(state), soldiers, holding });
     if (site === null) continue;
     honey = sub(honey, price(shell, kind));
     buildings = { ...buildings, [site]: kind };

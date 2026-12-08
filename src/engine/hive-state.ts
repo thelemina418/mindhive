@@ -1,0 +1,128 @@
+/**
+ * The hive's part of the game state: its strength (spec 05), buildings and
+ * build plan, orders (spec 04), life (spec 02), and the return report's start.
+ * Types and constants only; `state.ts` re-exports them.
+ */
+import type { Num } from './num';
+import { TUNING } from './tuning';
+
+/** A kind of strength (GLOSSARY.md, Strength). */
+export type StrengthKind = 'brood' | 'stingers' | 'wax';
+
+/** The kinds, in the order the strength panel lists them. */
+export const STRENGTH_KINDS: readonly StrengthKind[] = ['brood', 'stingers', 'wax'];
+
+/** The strength held: a whole level of each kind, and the allowance points bought, all from 0. */
+export interface Strength {
+  readonly levels: Readonly<Record<StrengthKind, number>>;
+  readonly points: number;
+}
+
+/** A new attempt's strength: no levels, no points. */
+export const NO_STRENGTH: Strength = { levels: { brood: 0, stingers: 0, wax: 0 }, points: 0 };
+
+/** A building's kind (spec 04, Buildings). */
+export type BuildingKind = 'comb' | 'fort' | 'spur' | 'nectary';
+
+/** The kinds, in the order the plan panel and the report list them. */
+export const BUILDING_KINDS: readonly BuildingKind[] = ['comb', 'fort', 'spur', 'nectary'];
+
+/** The buildings standing: each cell key with its kind. */
+export type Buildings = Readonly<Record<string, BuildingKind>>;
+
+/** A count for each kind: deployments, or buildings lost. */
+export type ByKind = Readonly<Record<BuildingKind, number>>;
+
+/** None of any kind. */
+export const NO_KINDS: ByKind = { comb: 0, fort: 0, spur: 0, nectary: 0 };
+
+/**
+ * The build plan (spec 04, Buildings): its kinds in order, at most
+ * `TUNING.plan.length`, and the index of the next to deploy (0 for an empty
+ * plan). It waits on that kind until it deploys, then moves on, cycling.
+ */
+export interface BuildPlan {
+  readonly kinds: readonly BuildingKind[];
+  readonly next: number;
+}
+
+/** A new game's plan: `comb · fort · comb`, at its first kind. */
+export const DEFAULT_PLAN: BuildPlan = { kinds: ['comb', 'fort', 'comb'], next: 0 };
+
+/** The push (GLOSSARY.md, Push): which front cells the soldiers strike first. */
+export type Push = 'wide' | 'deposits' | 'heart';
+
+/** The pushes, in the order the orders panel offers them. */
+export const PUSHES: readonly Push[] = ['wide', 'deposits', 'heart'];
+
+/**
+ * The orders (spec 04, Orders): the caste mix, as the soldiers' and the
+ * nurses' (spec 07) shares of the hatching in whole percent (0 to 100 in steps
+ * of 5, at most 100 together), the push, and the rally marker: a cell's key or null.
+ */
+export interface Orders {
+  readonly soldiers: number;
+  readonly nurses: number;
+  readonly push: Push;
+  readonly rally: string | null;
+}
+
+/** One order as a readout: its name, its setting and its effect (null when it has none: `Rally · none`). */
+export interface OrderReadout {
+  readonly name: string;
+  readonly value: string;
+  readonly effect: string | null;
+}
+
+/** A new game's orders: the default caste mix (`TUNING.castes.soldiers`, no nurses), the push `wide` and no rally marker. */
+export const DEFAULT_ORDERS: Orders = { soldiers: Math.round(TUNING.castes.soldiers * 100), nurses: 0, push: 'wide', rally: null };
+
+/**
+ * The hive's life (spec 02, The simulation): the brood, a fractional count of
+ * bees, and `carry`, the milliseconds played but short of a whole one-second
+ * step, kept so many small advances equal one large one. `played` counts the
+ * whole steps played, and `gained` and `lost` the step at which ground last
+ * changed hands each way (null if never), for the front's word. `cellsTaken`
+ * and `cellsLost` count every cell that ever changed hands each way, and
+ * `fellAt` is the step the shell fell at (null while it stands), for the return
+ * report. `soldierBrood` is the soldiers' share of the brood, a fractional
+ * count no greater than it: the hatching goes to the caste short of the
+ * orders' share (spec 04, Orders); `nurseBrood` is the nurses' (spec 07).
+ * `deployed` counts every building ever deployed, and `buildingsLost` every
+ * one lost with its ground, by kind, for the return report.
+ */
+export interface HiveLife {
+  readonly brood: number;
+  readonly soldierBrood: number;
+  readonly nurseBrood: number;
+  readonly carry: number;
+  readonly played: number;
+  readonly gained: number | null;
+  readonly lost: number | null;
+  readonly cellsTaken: number;
+  readonly cellsLost: number;
+  readonly fellAt: number | null;
+  readonly deployed: ByKind;
+  readonly buildingsLost: ByKind;
+}
+
+/**
+ * The hive as it stood when a focus session began or a breather was taken:
+ * what the return report compares the hive's end with (`returnReport`).
+ * Ground held, the cells ever taken and lost, the deposits held by yield,
+ * honey, whole bees, cells to the shell's heart, the step played, the
+ * buildings deployed and lost so far by kind, and royal jelly.
+ */
+export interface ReportStart {
+  readonly ground: number;
+  readonly cellsTaken: number;
+  readonly cellsLost: number;
+  readonly deposits: Readonly<Record<'4' | '8', number>>;
+  readonly honey: Num;
+  readonly bees: number;
+  readonly toHeart: number;
+  readonly played: number;
+  readonly deployed: ByKind;
+  readonly buildingsLost: ByKind;
+  readonly jelly: Num;
+}

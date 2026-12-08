@@ -149,12 +149,28 @@ A hive's time against one shell, from leaving the bivouac to the next swarm. The
 _Avoid_: Run (in copy), round, game, life
 
 **Ladder**:
-The order in which shells open: ten named for the qliphoth, from Lilith to Thaumiel, with Choronzon between the seventh and the eighth, then numbered shells without end. A shell's place on the ladder decides its size and how hard it holds: each is larger, and holds harder, than the last. Defeating a shell for the first time opens the next.
+The order in which shells open: ten named for the qliphoth, from Lilith to Thaumiel, with Choronzon between the seventh and the eighth, then numbered shells without end. A shell's place on the ladder decides its size and how hard it holds: each holds harder, and costs more, than the last. Each is larger than the last until the numbered shells reach a cap, but for Choronzon, the biggest wall, who is larger and holds harder than the three supernal shells after her; past it a shell grows only in how hard it holds and in its prices. Defeating a shell for the first time opens the next.
 _Avoid_: Levels, tiers, progression track, map list
 
 **Choronzon**:
-The shell of Da'ath, in the Abyss between the seven lower shells and the three supernal ones: the hardest stall in the game, and the only shell with a rule of its own. It scatters the hive's rally marker, so it falls to the build alone.
+The shell of Da'ath, in the Abyss between the seven lower shells and the three supernal ones: the hardest stall in the game, and the only shell with a rule of its own. It scatters the hive's rally marker: during her attempt the marker can't be set and has no effect, so she falls to the build alone. The marker stays in the orders as written, and counts again on the next shell whose ground it is on. Her first defeat pays a larger bounty than her place would, and opens Satariel.
 _Avoid_: Abyss boss, gatekeeper, final boss
+
+**Satariel**:
+The first supernal shell, averse to Binah, opened by Choronzon's first defeat. Its first defeat opens Ghagiel.
+_Avoid_: Shell 8, first supernal boss
+
+**Ghagiel**:
+The second supernal shell, averse to Chokmah, opened by Satariel's first defeat. Its first defeat opens Thaumiel. Not Gha'agsheblah, the seventh shell.
+_Avoid_: Shell 9, Gha'agsheblah (a different shell)
+
+**Thaumiel**:
+The last named shell, averse to Kether, opened by Ghagiel's first defeat. Its first defeat opens the first numbered shell.
+_Avoid_: Shell 10, final shell, last boss
+
+**Numbered shell**:
+A shell past Thaumiel, named only by its place on the ladder (`Shell 11`, `Shell 12`, …), averse to no sphere, each opened by the first defeat of the one before, without end. Each is larger than the last until a cap the map can still show at a glance; past the cap it grows only in how hard it holds and in its prices.
+_Avoid_: Endless shell, infinite level, New Game+
 
 **Tribute**:
 The royal jelly a defeated shell pays, at a small rate, while the hive still holds it, until the player swarms. It accrues during sessions and breathers only, on the time the hive plays (a breather at its faster rate), never in tending.
@@ -227,8 +243,40 @@ What a planet level grants at a set level, in that planet's domain: a caste (the
 _Avoid_: Unlock, perk, reward, talent
 
 **Achievement**:
-A permanent, one-time deed the player collects, each granting a small lasting bonus. Achievements gate nothing.
-_Avoid_: Milestone (a design-doc pacing term), trophy, badge, quest
+A one-time deed the player did, each multiplying one rate the hive already has by a small factor, for good. Derived from the shells defeated and under which vows, and from the built save's deeds; never stored, so never lost, and gating nothing. Only those held are ever shown.
+_Avoid_: Milestone (a design-doc pacing term), trophy, badge, quest, unlock
+
+**Votum**:
+The achievement for a shell defeated under at least one vow, or a vow fulfilled in the game as built. It multiplies the hive's recovery.
+_Avoid_: Vow kept (its working name), vow badge
+
+**Triplex**:
+The achievement for a shell defeated under all three vows at once. It multiplies each soldier's strike.
+_Avoid_: Three vows kept (its working name), triple vow, hard mode
+
+**Iterum**:
+The achievement for a shell defeated a second time. It multiplies the honey each worker makes.
+_Avoid_: Retaken (its working name), farming, repeat
+
+**Transitus**:
+The achievement for Choronzon defeated, or the Abyss crossed in the game as built. It multiplies the hatching.
+_Avoid_: Crossing (its working name, and the plain words for the deed), Abyss badge
+
+**Corona**:
+The achievement for Thaumiel defeated. It multiplies the breather's rate.
+_Avoid_: Kether (the sphere Thaumiel is averse to), crown badge, victory
+
+**Examen**:
+The achievement held only by an imported player whose built hive swarmed at least once. It multiplies the breather's rate.
+_Avoid_: Old swarm (its working name), prestige, legacy
+
+**Opus**:
+The achievement held only by an imported player who made at least one Stone in the game as built. It multiplies the honey from deposits. "Stone" is a cut word: it names the built deed here and never appears in copy.
+_Avoid_: Stone, Philosopher's Stone, magnum opus
+
+**Apertum**:
+The achievement held only by an imported player who unsealed at least one planet in the game as built. It divides the shell's recovery.
+_Avoid_: Unsealed (its working name), unlocked, open
 
 ### Play cadence
 
@@ -313,5 +361,5 @@ The quiet plate shown once, before the first screen, saying in a few dry lines w
 _Avoid_: Tutorial, onboarding, intro, tour
 
 **Carried plate**:
-The one quiet plate, shown once after the Opening, listing each planet's level and the options it grants, for a save that already held an option when it arrived (an imported player, or an older save with enough planet time). A new game never owes it. Its state is the save's `carried`: owed, seen, or never owed (`CarriedPlate`).
+The one quiet plate, shown once after the Opening, listing each planet's level and the options it grants, for a save that already held an option when it arrived (an imported player, or an older save with enough planet time), and the achievements the built save's deeds award. A new game never owes it. Its state is two marks, each owed, seen, or never owed (`CarriedPlate`): the save's `carried` for the planets' lines, and `carriedDeeds` for the achievements' lines. One plate shows whichever lines are owed, once.
 _Avoid_: Import plate (an older save sees it too), welcome back, summary screen

@@ -5,7 +5,8 @@ import { lastCell } from '../engine/ground.test-helper';
 import { saved, savedMore } from '../engine/plan-edits.test-helper';
 import { findGaps, stretches, type Point } from './gaps';
 import { backToTending, nextHabit } from './cycle';
-import { couldAfford, FALLS, groundEvents, MILESTONES, runPace } from './run';
+import { groundEvents } from './ground-events';
+import { couldAfford, FALLS, MILESTONES, runPace } from './run';
 
 const MIN = 60 * 1000;
 
@@ -90,17 +91,43 @@ describe('the pace runner times each shell’s fall (spec 05 and spec 06, Pace r
       ['thagirion-falls', 'Thagirion falls', '25:30 to 34:30'],
       ['golachab-falls', 'Golachab falls', '36:58 to 50:02'],
       ['ghagsheblah-falls', "Gha'agsheblah falls", '52:16 to 70:44'],
+      ['choronzon-falls', 'Choronzon falls', '94:46 to 128:14'],
+      ['satariel-falls', 'Satariel falls', '120:16 to 162:44'],
+      ['ghagiel-falls', 'Ghagiel falls', '152:34 to 206:26'],
+      ['thaumiel-falls', 'Thaumiel falls', '190:49 to 258:11'],
+      ['shell-11-falls', 'Shell 11 falls', 'its own 1.15× to 1.55× Thaumiel’s'],
     ]);
   });
 
-  it('ends the run at Gha’agsheblah’s fall: the ladder ends there', () => {
-    const report = runPace(10, lastCell('ghagsheblah'));
+  it('ends the run at Shell 11’s fall (spec 08, Pace runner)', () => {
+    const report = runPace(10, lastCell('shell-11'));
     expect(fallen(report.state)).toBe(true);
-    const fall = report.reached.find((m) => m.id === 'ghagsheblah-falls')!;
+    const fall = report.reached.find((m) => m.id === 'shell-11-falls')!;
     expect(fall.hours * 3600).toBeLessThan(5);
     expect(report.credited).toBe(fall.hours);
     expect(report.sessions).toBe(0);
-    expect(report.attempts.map((a) => a.shell)).toEqual(['ghagsheblah']);
+    expect(report.attempts.map((a) => a.shell)).toEqual(['shell-11']);
+  });
+
+  it('times Corona from Thaumiel’s fall', () => {
+    const report = runPace(1, lastCell('thaumiel'), 'thaumiel');
+    const fall = report.reached.find((m) => m.id === 'thaumiel-falls')!;
+    expect(report.achievements).toEqual([{ id: 'corona', hours: fall.hours }]);
+  });
+
+  it('ends at the shell asked for instead: the imported start’s at Choronzon’s fall', () => {
+    const report = runPace(10, lastCell('choronzon'), 'choronzon');
+    expect(report.credited).toBe(report.reached.find((m) => m.id === 'choronzon-falls')!.hours);
+    expect(report.attempts.map((a) => a.shell)).toEqual(['choronzon']);
+    expect(report.achievements.map((a) => a.id)).toEqual(['transitus']);
+  });
+});
+
+describe('the achievements (spec 08, Pace runner)', () => {
+  it('are each timed as first held, those a start carries at its first credited second', () => {
+    const start = { ...initialState(), deeds: { swarms: 2, abyssCrossed: false, stonesMade: 0, unsealed: [], vowsFulfilled: [], shellsFallen: [] } };
+    expect(runPace(0.1, start).achievements).toEqual([{ id: 'examen', hours: 0 }]);
+    expect(runPace(0.1).achievements).toEqual([]);
   });
 });
 

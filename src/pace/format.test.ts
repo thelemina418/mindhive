@@ -24,6 +24,7 @@ describe('formatReport', () => {
       '',
       'Queen powers bought by kind · Fecund 0 · Viaticum 0 · Quickening 0 · Temenos 0',
       'Queen powers never bought, for the owner to cut or merge · Fecund · Viaticum · Quickening · Temenos',
+      'Achievements held, each first held at · none',
       'Ground held at each credited hour from 0 · 4 · 9 · 11 · 12',
       'Ground changed hands each credited hour (counted, not judged) · 22 · 4 · 1',
       'Tendings whose fort move changed its cell, each credited hour · 0 · 1 · 2',
@@ -127,6 +128,43 @@ describe('formatReport', () => {
   });
 });
 
+describe('formatReport past Gha’agsheblah (spec 08, Pace runner)', () => {
+  /** The ladder from Golachab's fall, at progression-map.md's times unless `over` moves one; null leaves it unfallen. */
+  const ladder = (over: Record<string, number | null> = {}, credited?: number) => {
+    const times = { golachab: 43.5, ghagsheblah: 61.5, choronzon: 111.5, satariel: 141.5, ghagiel: 179.5, thaumiel: 224.5, 'shell-11': 285.25, ...over };
+    const falls = Object.entries(times).flatMap(([shell, hours]) => (hours === null ? [] : [at(`${shell}-falls`, hours)]));
+    return report({ reached: [...report().reached, ...falls], credited: credited ?? Math.max(...falls.map((f) => f.hours)) });
+  };
+
+  it('prints Shell 11’s fall with its own time’s ratio to Thaumiel’s, against its band', () => {
+    expect(formatReport(ladder(), 0)).toContain('285:15:00  Shell 11 falls, its own 60:45:00, 1.35× Thaumiel’s  (target its own 1.15× to 1.55× Thaumiel’s)');
+    expect(formatReport(ladder({ 'shell-11': 299.5 }), 0)).toContain('299:30:00  Shell 11 falls, its own 75:00:00, 1.67× Thaumiel’s  (target its own 1.15× to 1.55× Thaumiel’s) ✗');
+  });
+
+  it('prints the burst: each supernal shell’s own time against the trend from Gha’agsheblah’s', () => {
+    const lines = formatReport(ladder({ thaumiel: 245, 'shell-11': null }, 250), 0);
+    const from = lines.indexOf('The burst, each supernal shell’s own time under the 1.35× trend from Gha’agsheblah’s own 18:00:00');
+    expect(lines.slice(from + 1, from + 4)).toEqual(['  Satariel 30:00:00 (trend 32:48:18).', '  Ghagiel 38:00:00 (trend 44:17:12).', '  Thaumiel 65:30:00 (trend 59:47:14) ✗']);
+    expect(formatReport(ladder({ ghagiel: null, thaumiel: null, 'shell-11': null }, 150), 0)).toContain('  Ghagiel not fallen (trend 44:17:12).');
+    expect(formatReport(report(), 0).filter((l) => l.includes('burst'))).toEqual([]);
+  });
+
+  it('prints each achievement held, and when it was first held', () => {
+    const held = report({ achievements: [{ id: 'transitus', hours: 111.5 }, { id: 'corona', hours: 224.5 }] });
+    expect(formatReport(held, 0)).toContain('Achievements held, each first held at · Transitus 111:30:00 · Corona 224:30:00');
+    expect(formatReport(report(), 0)).toContain('Achievements held, each first held at · none');
+  });
+
+  it('give the grid Shell 11’s fall, its ratio, the burst and the achievements held', () => {
+    const [head, , row] = formatGrid([{ seed: 1, report: { ...ladder({ thaumiel: 245, 'shell-11': 245 + 1.35 * 65.5 }), achievements: [{ id: 'transitus', hours: 111.5 }] } }]);
+    const cell = (name: string) => row!.split(' | ')[head!.split(' | ').findIndex((h) => h.startsWith(name))];
+    expect(cell('Shell 11 falls')).toBe('333:25:30');
+    expect(cell('Shell 11’s own time')).toBe('1.35×');
+    expect(cell('The burst')).toBe('30.0h · 38.0h · 65.5h ✗');
+    expect(cell('Achievements held')).toBe('Transitus 111.5h');
+  });
+});
+
 /** Lilith fallen in a minute's session and swarmed: the bivouac, with 60 jelly spread over the state. */
 function bivouac(): GameState {
   const s = acted(advanceTo(lastCell(), 0), { type: 'beginFocus', habit: null, minutes: null, at: 0 });
@@ -144,10 +182,10 @@ describe('formatGrid', () => {
         { seed: 4, report: report({ changes: [1, 7, 2], reached: late, fortMoves: [1, 0, 0], credited: 4, attempts: [attempt({ to: 4, afford: [3, 3, 1, 0], flicker: [{ cell: '1,0', taken: 1, lost: 1.1 }] })] }) },
       ]),
     ).toEqual([
-      "| Seed | Lilith falls (2:30 to 3:30) | Gamaliel falls (5:57 to 8:03) | Samael falls (10:37 to 14:23) | A'arab Zaraq falls (17:00 to 23:00) | Thagirion falls (25:30 to 34:30) | Golachab falls (36:58 to 50:02) | Gha'agsheblah falls (52:16 to 70:44) | First ground, into each attempt (under 10 minutes) | First deployment, into each attempt (within the first session) | First deposit taken, into each attempt (within the first session) | Longest flat stretch, each attempt (at most 3h) | Tendings that could afford at most 2 levels, each attempt (at least 3 in 4) | Flicker, each attempt (none) | Farming, jelly a credited hour retaken → next, each rung (the next better) | Queen powers bought | Levels bought | Fallback buys | Fort moves after the first hour (at least one) | Honey/s ever 0 | Changes of hands, busiest hour after the first (counted) | Options granted (credited) | Longest gap between options (at most 15h) | Blessings at the last fall | Options used: spurs · nectaries deployed · nurses at the last fall (each granted, used) | Imported start, falls (reported) |",
-      '| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |',
-      '| 0 | 3:15:00 | never | never | never | never | never | never | 0:03:54 | 0:05:10 | 0:48:00 | 0.8h | 4 of 4 | none | — | Fecund 0 · Viaticum 0 · Quickening 0 · Temenos 0 | Brood 0 · Stingers 0 · Wax 0 · allowance points 0 | 0 | 3 | no | 4 | none | 3.0h | — | 0 · 0 · 0 | — |',
-      '| 4 | never ✗ | never | never | never | never | never | never | 0:03:54 | 0:05:10 | 1:12:00 ✗ | 0.8h | 2 of 4 ✗ | 1 ✗ | — | Fecund 0 · Viaticum 0 · Quickening 0 · Temenos 0 | Brood 0 · Stingers 0 · Wax 0 · allowance points 0 | 0 | 0 ✗ | no | 7 | none | 4.0h | — | 0 · 0 · 0 | — |',
+      "| Seed | Lilith falls (2:30 to 3:30) | Gamaliel falls (5:57 to 8:03) | Samael falls (10:37 to 14:23) | A'arab Zaraq falls (17:00 to 23:00) | Thagirion falls (25:30 to 34:30) | Golachab falls (36:58 to 50:02) | Gha'agsheblah falls (52:16 to 70:44) | Choronzon falls (94:46 to 128:14) | Satariel falls (120:16 to 162:44) | Ghagiel falls (152:34 to 206:26) | Thaumiel falls (190:49 to 258:11) | Shell 11 falls (its own 1.15× to 1.55× Thaumiel’s) | Shell 11’s own time ÷ Thaumiel’s (1.15× to 1.55×) | The burst, supernal own times (under the 1.35× trend from Gha’agsheblah’s) | Achievements held (credited) | First ground, into each attempt (under 10 minutes) | First deployment, into each attempt (within the first session) | First deposit taken, into each attempt (within the first session) | Longest flat stretch, each attempt (at most 3h) | Tendings that could afford at most 2 levels, each attempt (at least 3 in 4) | Flicker, each attempt (none) | Farming, jelly a credited hour retaken → next, each rung (the next better) | Queen powers bought | Levels bought | Fallback buys | Fort moves after the first hour (at least one) | Honey/s ever 0 | Changes of hands, busiest hour after the first (counted) | Options granted (credited) | Longest gap between options (at most 15h) | Blessings at the last fall | Options used: spurs · nectaries deployed · nurses at the last fall (each granted, used) | Imported start, falls (reported) |",
+      '|' + ' --- |'.repeat(34),
+      '| 0 | 3:15:00 | never | never | never | never | never | never | never | never | never | never | never | — | — | none | 0:03:54 | 0:05:10 | 0:48:00 | 0.8h | 4 of 4 | none | — | Fecund 0 · Viaticum 0 · Quickening 0 · Temenos 0 | Brood 0 · Stingers 0 · Wax 0 · allowance points 0 | 0 | 3 | no | 4 | none | 3.0h | — | 0 · 0 · 0 | — |',
+      '| 4 | never ✗ | never | never | never | never | never | never | never | never | never | never | never | — | — | none | 0:03:54 | 0:05:10 | 1:12:00 ✗ | 0.8h | 2 of 4 ✗ | 1 ✗ | — | Fecund 0 · Viaticum 0 · Quickening 0 · Temenos 0 | Brood 0 · Stingers 0 · Wax 0 · allowance points 0 | 0 | 0 ✗ | no | 7 | none | 4.0h | — | 0 · 0 · 0 | — |',
     ]);
   });
 });

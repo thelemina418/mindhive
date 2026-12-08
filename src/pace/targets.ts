@@ -4,7 +4,7 @@
  * report. Changes of hands are counted, not judged: spec 06 retired spec 02's
  * cap, and judges flicker instead.
  */
-import { shellById, type ShellId } from '../engine/engine';
+import { LAST_NAMED, shellAt, shellById, type NamedShellId, type ShellId } from '../engine/engine';
 import { nextBetter, jellyRate } from './farming';
 import { FLICKER_MINUTES } from './flicker';
 import { MAX_GAP_HOURS } from './gaps';
@@ -21,7 +21,7 @@ export const FIRST_SESSION_MINUTES = 50;
 export const LILITH_FALLS_HOURS = { from: 2.5, to: 3.5 } as const;
 
 /** Each shell's first fall, in credited hours from the start (progression-map.md, The ladder: Falls at, cumulative). */
-export const FALLS_AT: { readonly [S in ShellId]: number } = {
+export const FALLS_AT: { readonly [S in NamedShellId]: number } = {
   lilith: 3,
   gamaliel: 7,
   samael: 12.5,
@@ -29,14 +29,25 @@ export const FALLS_AT: { readonly [S in ShellId]: number } = {
   thagirion: 30,
   golachab: 43.5,
   ghagsheblah: 61.5,
+  choronzon: 111.5,
+  satariel: 141.5,
+  ghagiel: 179.5,
+  thaumiel: 224.5,
 };
+
+/** `shell`'s first fall in credited hours: a named shell's alone, as the run stops at Thaumiel's fall. */
+function fallsAt(shell: ShellId): number {
+  const hours = (FALLS_AT as Readonly<Partial<Record<ShellId, number>>>)[shell];
+  if (hours === undefined) throw new Error(`no fall target for ${shell}`);
+  return hours;
+}
 
 /** A later shell falls within this share of its time either side (spec 06, Pace runner: ±15%, proposed). Lilith keeps her band. */
 export const FALL_BAND = 0.15;
 
 /** The credited hours `shell`'s first fall is due within. */
 export const fallBand = (shell: ShellId): { readonly from: number; readonly to: number } =>
-  shell === 'lilith' ? LILITH_FALLS_HOURS : { from: FALLS_AT[shell] * (1 - FALL_BAND), to: FALLS_AT[shell] * (1 + FALL_BAND) };
+  shell === 'lilith' ? LILITH_FALLS_HOURS : { from: fallsAt(shell) * (1 - FALL_BAND), to: fallsAt(shell) * (1 + FALL_BAND) };
 
 /** Credited hours as `h:mm`, the minute rounded by `round` (down for a band's start, up for its end, so the words hold the whole band). */
 const hoursMinutes = (hours: number, round: (minutes: number) => number): string => {
@@ -44,11 +55,29 @@ const hoursMinutes = (hours: number, round: (minutes: number) => number): string
   return `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`;
 };
 
-/** `shell`'s fall target in words: `2:30 to 3:30`. */
+/** The ladder's trend: each shell's own time about this many times the last's (progression-map.md, The ladder). */
+export const TREND = 1.35;
+
+/** A numbered shell's own time against the shell before's, as a band of ratios: `TREND` ±`FALL_BAND` (spec 08, Pace targets). */
+export const RATIO_BAND = { from: TREND * (1 - FALL_BAND), to: TREND * (1 + FALL_BAND) } as const;
+
+const isNamed = (shell: ShellId): boolean => shellById(shell).place <= LAST_NAMED;
+
+/** `1.15× to 1.55×`. */
+export const ratioWords = `${RATIO_BAND.from.toFixed(2)}× to ${RATIO_BAND.to.toFixed(2)}×`;
+
+/** `shell`'s fall target in words: `2:30 to 3:30`, or for a numbered shell its ratio to the shell before's own time. */
 export const fallTarget = (shell: ShellId): string => {
+  if (!isNamed(shell)) return `its own ${ratioWords} ${before(shell).name}’s`;
   const { from, to } = fallBand(shell);
   return `${hoursMinutes(from, Math.floor)} to ${hoursMinutes(to, Math.ceil)}`;
 };
+
+/** The shell before `shell` on the ladder. */
+export const before = (shell: ShellId) => shellAt(shellById(shell).place - 1);
+
+/** `shell`'s name as prose writes it, with a typographic apostrophe: `Gha’agsheblah`. */
+export const prose = (shell: ShellId): string => shellById(shell).name.replace("'", '’');
 
 /** Most tendings afford at most this many levels (spec 05, Guardrails: buying must not dominate tending)… */
 export const AFFORD_AT_MOST = 2;
@@ -80,12 +109,70 @@ export const fortMoved = (report: PaceReport): boolean => report.fortMoves.slice
 /** The first fall of `shell` in the run, if it fell. */
 export const fallOf = (report: PaceReport, shell: ShellId) => report.reached.find((m) => m.id === `${shell}-falls`);
 
-/** Whether `shell` fell outside its band, or never fell in a run longer than it: a run that ends before the band closes has not yet missed it. */
+/** The credited hours `shell` took, from the fall of the shell before it (from 0 for Lilith); undefined if it, or the one before, hasn't fallen. */
+export function ownTime(report: PaceReport, shell: ShellId): number | undefined {
+  const fall = fallOf(report, shell);
+  if (!fall) return undefined;
+  if (shellById(shell).place === 0) return fall.hours;
+  const previous = fallOf(report, before(shell).id);
+  return previous && fall.hours - previous.hours;
+}
+
+/** A numbered shell's own time over the shell before's; undefined until both have fallen. */
+export function ratioOf(report: PaceReport, shell: ShellId): number | undefined {
+  const own = ownTime(report, shell);
+  const last = ownTime(report, before(shell).id);
+  return own === undefined || last === undefined ? undefined : own / last;
+}
+
+/** Whether numbered `shell`'s own time is outside `RATIO_BAND` of the shell before's, or it never fell though the band has closed. Not judged while the shell before hasn't fallen. */
+function ratioMissed(report: PaceReport, shell: ShellId): boolean {
+  const ratio = ratioOf(report, shell);
+  if (ratio !== undefined) return ratio < RATIO_BAND.from || ratio > RATIO_BAND.to;
+  const last = ownTime(report, before(shell).id);
+  if (fallOf(report, shell) || last === undefined) return false;
+  return report.credited > fallOf(report, before(shell).id)!.hours + last * RATIO_BAND.to;
+}
+
+/** Whether `shell` fell outside its band (a numbered shell: its ratio's), or never fell in a run longer than it: a run that ends before the band closes has not yet missed it. */
 export function fallMissed(report: PaceReport, shell: ShellId = 'lilith'): boolean {
+  if (!isNamed(shell)) return ratioMissed(report, shell);
   const fall = fallOf(report, shell);
   const band = fallBand(shell);
   if (!fall) return report.credited > band.to;
   return fall.hours < band.from || fall.hours > band.to;
+}
+
+/** The supernal shells, whose own times the burst judges (spec 08, Settled: crossing the Abyss pays a burst). */
+export const SUPERNAL: readonly NamedShellId[] = ['satariel', 'ghagiel', 'thaumiel'];
+
+/** The shell whose own time the burst's trend runs from. */
+export const TREND_FROM: NamedShellId = 'ghagsheblah';
+
+/** One supernal shell in the burst: its own time (undefined while not fallen), the trend's, and whether it missed being under it. */
+export interface Burst {
+  readonly shell: NamedShellId;
+  readonly own: number | undefined;
+  readonly trend: number;
+  readonly missed: boolean;
+}
+
+/**
+ * The burst: each supernal shell's own time against the `TREND` trend from
+ * Gha'agsheblah's own time (`TREND` to the power of the places between them).
+ * One not yet fallen misses once the run is past its trend from the fall
+ * before it. Empty until Gha'agsheblah has fallen.
+ */
+export function burst(report: PaceReport): Burst[] {
+  const base = ownTime(report, TREND_FROM);
+  if (base === undefined) return [];
+  return SUPERNAL.map((shell) => {
+    const trend = base * TREND ** (shellById(shell).place - shellById(TREND_FROM).place);
+    const own = ownTime(report, shell);
+    const previous = fallOf(report, before(shell).id);
+    const missed = own === undefined ? !fallOf(report, shell) && previous !== undefined && report.credited - previous.hours > trend : own >= trend;
+    return { shell, own, trend, missed };
+  });
 }
 
 /** The milestone `id` as attempt `index` reached it, in credited hours into the attempt. */
@@ -124,11 +211,21 @@ function attemptMissed(report: PaceReport, attempt: Attempt, index: number): str
 /** Each target the run missed, in words; empty when all are met. */
 export function missed(report: PaceReport): string[] {
   const out = report.attempts.flatMap((a, i) => attemptMissed(report, a, i));
-  for (const shell of Object.keys(FALLS_AT) as ShellId[]) {
+  for (const shell of Object.keys(FALLS_AT) as NamedShellId[]) {
     if (!fallMissed(report, shell)) continue;
     const fall = fallOf(report, shell);
     const name = shellById(shell).name;
     out.push(fall ? `${name} fell at ${clock(fall.hours)}, not within ${fall.target}` : `${name} never fell`);
+  }
+  const numbered = shellAt(LAST_NAMED + 1);
+  if (fallMissed(report, numbered.id)) {
+    const ratio = ratioOf(report, numbered.id);
+    out.push(ratio === undefined ? `${numbered.name} never fell` : `${numbered.name}’s own time was ${ratio.toFixed(2)}× ${before(numbered.id).name}’s, not ${ratioWords}`);
+  }
+  for (const b of burst(report).filter((x) => x.missed)) {
+    const name = shellById(b.shell).name;
+    const trend = `the ${TREND}× trend from ${prose(TREND_FROM)}’s (${clock(b.trend)})`;
+    out.push(b.own === undefined ? `${name}’s own time over ${trend}: it never fell` : `${name}’s own time ${clock(b.own)}, not under ${trend}`);
   }
   for (const rung of report.farming) {
     if (nextBetter(rung)) continue;

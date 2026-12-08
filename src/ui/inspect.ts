@@ -1,5 +1,5 @@
 /** The Inspector's lines for a clicked cell (spec 02, Ledger and Inspector). */
-import { bees, cellHoneyRate, gather, grantName, holdsNurses, isAllowance, habitById, planetReadout, PLANET_SYMBOL, type Planet, depthOf, fallsIn, fortRecovery, front, frontWord, fullShellHold, HEART, heartOf, hiveFront, honeyRate, inBivouac, judged, neighbours, MOST_LEVELS, posts, POWER_NAMES, press, pushedOn, QUEEN_POWERS, recoveryOn, shellOf, shellRecoveryOn, showsJelly, strengthFactor, strikes, TUNING, type BuildingKind, type GameState } from '../engine/engine';
+import { achievementReadout, bees, cellHoneyRate, gather, grantName, holdsNurses, isAllowance, habitById, planetReadout, PLANET_SYMBOL, type Planet, depthOf, fallsIn, fortRecovery, front, frontWord, fullShellHold, HEART, heartOf, hiveFront, honeyRate, inBivouac, judged, neighbours, MOST_LEVELS, posts, POWER_NAMES, press, pushedOn, QUEEN_POWERS, recoveryOn, scattered, shellOf, shellRecoveryOn, showsJelly, strengthFactor, strikes, TUNING, type BuildingKind, type GameState } from '../engine/engine';
 import { fmt, fmtRate, perSecond } from '../engine/num';
 import { levelList } from './format';
 
@@ -122,17 +122,39 @@ export function queenLine(state: GameState, key: string): string | null {
 }
 
 /**
+ * The achievements held, on the Heart during an attempt, beside the Queen
+ * powers (spec 08): `Achievements · Transitus · Votum`, every one by name in
+ * `TUNING.achievements`' order, however many are held (eight at most). Null
+ * elsewhere, in the bivouac, and with none held.
+ */
+export function achievementsLine(state: GameState, key: string): string | null {
+  if (key !== HEART || inBivouac(state)) return null;
+  const held = achievementReadout(state);
+  return held.length === 0 ? null : ['Achievements', ...held.map((a) => a.name)].join(' · ');
+}
+
+/**
+ * Choronzon's rule (spec 08): `Rally marker · scattered by Choronzon` on
+ * every cell during her attempt, and on her heart in the bivouac. Null elsewhere.
+ */
+export function scatteredLine(state: GameState, key: string): string | null {
+  if (!scattered(state) || (inBivouac(state) && key !== heartOf(shellOf(state)))) return null;
+  return 'Rally marker · scattered by Choronzon';
+}
+
+/**
  * The Inspector's lines for a cell, at most five: who and where, its
  * building, then its workers, its hold, the strike on it and its push back.
  * A held cell shows at most four (no strike or push back), a shell cell no
- * building; the Heart (never built on) adds the Queen powers held.
- * In the bivouac, the first and a shell cell's hold.
+ * building; the Heart (never built on) adds the Queen powers and achievements held. On
+ * Choronzon each ends with her rule (`scatteredLine`).
+ * In the bivouac, the first and a shell cell's hold, and her rule on her heart.
  */
 export const inspectorLines = (state: GameState, key: string): string[] =>
   // In the bivouac the map is the chosen shell's ground, with no bees on it: who and where, and a shell cell's hold.
   inBivouac(state)
-    ? [cellLine(state, key), state.map.cells[key]?.side === 'shell' ? holdLine(state, key) : null].filter((l): l is string => l !== null)
-    : [cellLine(state, key), buildingLine(state, key), workerLine(state, key), holdLine(state, key), strikeLine(state, key), pressLine(state, key), queenLine(state, key)].filter((l): l is string => l !== null);
+    ? [cellLine(state, key), state.map.cells[key]?.side === 'shell' ? holdLine(state, key) : null, scatteredLine(state, key)].filter((l): l is string => l !== null)
+    : [cellLine(state, key), buildingLine(state, key), workerLine(state, key), holdLine(state, key), strikeLine(state, key), pressLine(state, key), queenLine(state, key), achievementsLine(state, key), scatteredLine(state, key)].filter((l): l is string => l !== null);
 
 /**
  * A planet's Inspector lines (spec 07, The Inspector): its level and the

@@ -1,7 +1,7 @@
-import { bounty, carriedOn, heartOf, initialState, isPlanet, layOut, shellById } from '../engine/engine';
+import { bounty, carriedDeedsOn, carriedOn, heartOf, initialState, isPlanet, layOut, shellById, type Deeds } from '../engine/engine';
 import { D } from '../engine/num';
 import { encode } from './codec';
-import { isPlain } from './shape';
+import { deedsFit, isPlain } from './shape';
 
 /**
  * The save's envelope and how an older one is brought up to the current
@@ -28,7 +28,7 @@ export interface SaveBlob {
 export const FORMAT = 'hive';
 
 /** The version a save is written at. Bump it, and add a migration, whenever the saved state's shape changes in a way old saves cannot load. */
-export const SAVE_VERSION = 11;
+export const SAVE_VERSION = 12;
 
 /**
  * Migrations, keyed by the version they upgrade from: `MIGRATIONS[n]` turns a
@@ -72,6 +72,8 @@ export const MIGRATIONS: Readonly<Record<number, (blob: SaveBlob) => SaveBlob>> 
   9: (blob) => ({ ...blob, version: 10, state: withCarried(blob.state) }),
   // 11 brings the spur, the nectary and the nurse (spec 07): none of either kind deployed or lost, in the hive's counts by kind and a return report's start's, and a nurse share of 0 with no nurses hatched. Shapes that don't fit are passed on for the shape check to reject.
   10: (blob) => ({ ...blob, version: 11, state: withNurses(withNewKindCounts(blob.state)) }),
+  // 12 brings the carried plate's achievements (spec 08): owed if the save's built deeds award any, else never. Deeds of the wrong shape are passed on for the shape check to reject.
+  11: (blob) => ({ ...blob, version: 12, state: withCarriedDeeds(blob.state) }),
 };
 
 /** A version 10 state with spur and nectary counts of 0 beside comb's and fort's: the hive's, and the start a session or report under way kept. */
@@ -89,6 +91,12 @@ function withNurses(state: unknown): unknown {
   const orders = isPlain(state.orders) ? { ...state.orders, nurses: 0 } : state.orders;
   const hive = isPlain(state.hive) ? { ...state.hive, nurseBrood: 0 } : state.hive;
   return { ...state, orders, hive };
+}
+
+/** A version 11 state with `carriedDeeds`: owed if its built deeds award an achievement, else never owed. */
+function withCarriedDeeds(state: unknown): unknown {
+  if (!isPlain(state) || !deedsFit(state.deeds)) return state;
+  return { ...state, carriedDeeds: carriedDeedsOn(state.deeds as Deeds | null) };
 }
 
 /** A version 9 state with `carried`: owed if its planet time already grants an option, else never owed. */

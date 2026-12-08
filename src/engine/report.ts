@@ -11,6 +11,7 @@ import { bees } from './hive';
 import { fallen, front, frontWord } from './front';
 import { habitById } from './habit-lookups';
 import { breatherRate } from './blessings';
+import { achievementReadout } from './achievements';
 import { wholeMinutes as minutes } from './minutes';
 import { total } from './buildings';
 import { paid, tributeSince } from './ladder';
@@ -19,8 +20,8 @@ import { grantName, grantsBetween } from './options';
 import { PLANET_SYMBOL, type Planet } from './planets';
 import { BUILDING_KINDS, type ByKind, type GameState, type ReportStart } from './state';
 
-/** Which line of the report: each appears at most once, in this order, but `level`, once for ☉ and once for the session's planet. */
-export type ReportLineKind = 'falls' | 'header' | 'ground' | 'deposits' | 'deployed' | 'buildingsLost' | 'honey' | 'bounty' | 'tribute' | 'bees' | 'heart' | 'stall' | 'level' | 'banked';
+/** Which line of the report: each appears at most once, in this order, but `level`, once for ☉ and once for the session's planet, and `achievement`, once for each first held. */
+export type ReportLineKind = 'falls' | 'header' | 'ground' | 'deposits' | 'deployed' | 'buildingsLost' | 'honey' | 'bounty' | 'tribute' | 'achievement' | 'bees' | 'heart' | 'stall' | 'level' | 'banked';
 
 /** One line of the return report, as a readout: its name, its number or change, and its detail (null for none). */
 export interface ReportLine {
@@ -72,6 +73,7 @@ const parts = (...xs: (string | null)[]): string | null => xs.filter((x) => x !=
  * without one): `<Shell> falls` first when the shell fell during it, the header,
  * then each readout that changed (ground, deposits, buildings deployed and lost,
  * honey, the royal jelly its bounty paid (`Royal jelly · +18 · bounty`) and its
+ * achievements its fall first held (`Achievement · Votum · holding ×1.05`), the
  * tribute paid (`Royal jelly · +0.2 · tribute`), bees, cells to the shell's
  * heart (`Samael · 9 cells to her heart`), where the front stalled, and the
  * planets whose level rose (`☉ Sun · level 3 · allowance +1`), and the
@@ -116,6 +118,7 @@ export function returnReport(state: GameState): ReportLine[] {
   const honey = lt(net, 0) ? `-${fmt(sub(0, net))}` : `+${fmt(net)}`;
   if (fmt(net) !== '0') out.push(line('honey', 'Honey', honey));
   if (fell && defeats.length > 0) out.push(line('bounty', 'Royal jelly', `+${paid(defeats, defeats.length - 1)}`, 'bounty'));
+  if (fell) out.push(...earnedLines(state));
   const tribute = jellyFraction(tributeSince(state, from));
   if (tribute !== '0') out.push(line('tribute', 'Royal jelly', `+${tribute}`, 'tribute'));
   if (now.bees !== from.bees) out.push(line('bees', 'Bees', signed(now.bees - from.bees), `${now.bees}`));
@@ -145,6 +148,18 @@ function levelLines(state: GameState, planet: Planet, credited: number): ReportL
     const grants = grantsBetween(p, was, level).map(grantName);
     return [line('level', `${PLANET_SYMBOL[p]} ${p}`, `level ${level}`, parts(...grants))];
   });
+}
+
+/**
+ * The achievements the last defeat first held (spec 08), each
+ * `Achievement · Votum · holding ×1.05`: those held now and not without it.
+ * A report holds at most one defeat, its fall's.
+ */
+function earnedLines(state: GameState): ReportLine[] {
+  const before = new Set(achievementReadout({ ...state, ladder: { ...state.ladder, defeats: state.ladder.defeats.slice(0, -1) } }).map((a) => a.id));
+  return achievementReadout(state)
+    .filter((a) => !before.has(a.id))
+    .map((a) => line('achievement', 'Achievement', a.name, a.effect));
 }
 
 /** Each kind's count now less its count at the start. */

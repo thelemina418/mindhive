@@ -29,10 +29,10 @@ export * from './action';
 export * from './habit-lookups';
 export { TUNING } from './tuning';
 export { axialOf, neighbours, depthOf, distance, fullShellHold, HEART, heartOf, keyOf, layOut, mapCells, type Cell, type Place, type ShellMap, type Side, type Yield } from './map';
-export { isShellId, SHELLS, shellById, shellOf, type Shell, type ShellId } from './shells';
+export { isShellId, LAST_NAMED, ladderTo, SHELLS, shellAt, shellById, shellOf, type NamedShellId, type NumberedShellId, type Shell, type ShellId } from './shells';
 export { toSeed } from './rng';
 export { isShare, ordersReadout, SHARE_STEP } from './orders';
-export { byRally, nearestRally } from './rally';
+export { byRally, nearestRally, rallyInEffect, scattered } from './rally';
 export { allowance, deploySite, kindsHeld, planReadout, points, price, showsBuildPlan, type PlanItem } from './buildings';
 export { bees, cellHoneyRate, hatchingNow, honeyRate, nursesHatching, judged, posts, recoveryOn, shellRecoveryOn, strikes, type Bees, type Post } from './hive';
 export { fallen, fallsIn, fortRecovery, front, frontWord, hiveFront, hiveRecovery, judge, notches, press, pushedOn, standsFast, type FrontWord, type Judgement } from './front';
@@ -41,6 +41,7 @@ export { almanac, almanacNow, dayView, type Almanac, type AlmanacDay, type Alman
 export { levelOf, levelProgress, levelThreshold, planetLevel, type LevelProgress } from './levels';
 export { gather, grantableKinds, grantName, holdsNurses, isAllowance, optionsHeld, planetReadout, showsPlanets, type Grant, type OptionsHeld, type GrantedCaste, type Option, type PlanetReadout } from './options';
 export { blessing, BLESSING_EFFECT, breatherRate } from './blessings';
+export { ACHIEVEMENT_NAME, achievementFactor, achievementReadout, achievementsHeld, type AchievementId, type AchievementReadout, type AchievementRow, type Rate } from './achievements';
 export { attunablePlanets, isIntention, mayReattune, mayRestore, nameTaken, nextHabitId } from './habits';
 export { bankedFor, elapsedSeconds, pastPlanSeconds, plannedBegin, plannedBreather, plannedEndReached, remainingSeconds, secondsToAnnouncedEnd, sessionBreather } from './focus';
 export { isFocusLength, isNewHabit, planDraft, settlePlan, type NewHabit, type PlanChange, type PlanDraft, type PlanRefusal, type SettledPlan } from './plan';
@@ -57,7 +58,7 @@ export { levelPrice, strengthFactor, strikePerSoldier } from './strength';
 export { mayBuyLevel, showsStrength, strengthReadout, type LevelReadout, type Per, type StrengthReadout } from './buying';
 export { wholeMinutes } from './minutes';
 export { seeOpening, showsOpening } from './opening';
-export { carriedOn, carriedReadout, seeCarried, showsCarried, type CarriedPlate } from './carried';
+export { carriedDeedsOn, carriedLines, carriedOn, carriedReadout, seeCarried, showsCarried, type CarriedPlate } from './carried';
 export { byLaterShell, CONCEPTS, FLAGGED, grimoireEntries, hasUnseen, NO_GRIMOIRE, type Concept, type Flagged, type Grimoire, type GrimoireEntry, type LaterShell } from './grimoire';
 
 /**

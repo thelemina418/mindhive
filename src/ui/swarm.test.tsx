@@ -188,3 +188,66 @@ describe('the Swarm control (spec 06, UI)', () => {
     expect(titles).toEqual(expect.arrayContaining(['Swarm', 'Bivouac', 'Ladder', 'Gamaliel']));
   });
 });
+
+describe('past Gha’agsheblah (spec 08, Choronzon and the supernal shells)', () => {
+  /** Gha'agsheblah's last cell, with every shell below her fallen once. */
+  const onGhagsheblah = (): GameState => {
+    const s = lastCell('ghagsheblah');
+    const below = ['lilith', 'gamaliel', 'samael', 'aarab-zaraq', 'thagirion', 'golachab'] as const;
+    return { ...s, ladder: { ...s.ladder, defeats: below.map((shell) => ({ shell, vows: [], credited: 0 })) } };
+  };
+
+  it('offers Choronzon in the bivouac after Gha’agsheblah’s fall, the Goal naming her heart and the Grimoire her entry', async () => {
+    const app = inBrowser(onGhagsheblah()).open();
+    app.view.value = 'grimoire';
+    app.redraw();
+    expect([...app.root.querySelectorAll('.grimoire-list button')].map((b) => text(b))).not.toContain('Choronzon');
+    app.view.value = 'hive';
+    app.redraw();
+    await afterTheFall(app);
+    await app.click('Swarm');
+    expect(app.root.querySelector('svg.map')!.getAttribute('data-shell')).toBe('choronzon');
+    expect(panelRows(app.root).at(-1)).toBe('Choronzon · not yet defeated · bounty 1837');
+    expect(text(app.root.querySelector('.goal'))).toBe("Take Choronzon's heart");
+    await app.click('Grimoire');
+    const titles = [...app.root.querySelectorAll('.grimoire-list button')].map((b) => text(b));
+    expect(titles).toContain('Choronzon');
+    expect(titles).not.toContain('Satariel');
+    const entry = [...app.root.querySelectorAll('.grimoire-list button')].find((b) => text(b) === 'Choronzon') as HTMLButtonElement;
+    entry.click();
+    await Promise.resolve();
+    app.redraw();
+    expect(text(app.root.querySelector('.grimoire'))).toContain("Averse to Da'ath");
+    expect(text(app.root.querySelector('.grimoire'))).toContain('She scatters the rally marker');
+  });
+});
+
+describe('past Thaumiel (spec 08, Numbered shells)', () => {
+  /** Thaumiel's last cell, with every shell below her fallen once. */
+  const onThaumiel = (): GameState => {
+    const s = lastCell('thaumiel');
+    const below = ['lilith', 'gamaliel', 'samael', 'aarab-zaraq', 'thagirion', 'golachab', 'ghagsheblah', 'choronzon', 'satariel', 'ghagiel'] as const;
+    return { ...s, ladder: { ...s.ladder, defeats: below.map((shell) => ({ shell, vows: [], credited: 0 })) } };
+  };
+
+  it('offers Shell 11 in the bivouac after Thaumiel’s fall, the Goal naming its heart and the Grimoire the Numbered shells entry', async () => {
+    const app = inBrowser(onThaumiel()).open();
+    app.view.value = 'grimoire';
+    app.redraw();
+    expect([...app.root.querySelectorAll('.grimoire-list button')].map((b) => text(b))).not.toContain('Numbered shells');
+    app.view.value = 'hive';
+    app.redraw();
+    await afterTheFall(app);
+    await app.click('Swarm');
+    expect(app.root.querySelector('svg.map')!.getAttribute('data-shell')).toBe('shell-11');
+    // 10 × 1.8^11 = 6426.8, rounded.
+    expect(panelRows(app.root).at(-1)).toBe('Shell 11 · not yet defeated · bounty 6427');
+    expect(text(app.root.querySelector('.goal'))).toBe("Take Shell 11's heart");
+    await app.click('Grimoire');
+    const entry = [...app.root.querySelectorAll('.grimoire-list button')].find((b) => text(b) === 'Numbered shells') as HTMLButtonElement;
+    entry.click();
+    await Promise.resolve();
+    app.redraw();
+    expect(text(app.root.querySelector('.grimoire'))).toContain('Each shell beyond her is named by its place on the ladder, Shell 11 first');
+  });
+});

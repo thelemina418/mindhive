@@ -48,6 +48,8 @@ export const played: GameState = {
   intentions: { h1: 40 },
   plan: { habit: 'h1', length: 50 },
   deeds: { swarms: 3, abyssCrossed: true, stonesMade: 1, unsealed: ['Mercury'], vowsFulfilled: ['Wards'], shellsFallen: ['Mars'] },
+  // Its deeds award achievements, so the carried plate owes them (spec 08).
+  carriedDeeds: 'owed',
 };
 
 /** Stored or imported text that is not a readable save. */

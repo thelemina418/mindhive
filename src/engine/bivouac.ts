@@ -4,8 +4,8 @@
  * the next one up), and leaving begins the attempt on it in tending. Its
  * numbers are pure readouts (`ladderReadout`). Pure.
  */
-import { bounty, defeatsOf, opens } from './ladder';
-import { SHELLS, type ShellId } from './shells';
+import { bounty, defeatsOf, highestFallen, opens } from './ladder';
+import { LAST_NAMED, ladderTo, shellAt, type ShellId } from './shells';
 import { rallyOn } from './swarm';
 import { startingBrood, startingHoney } from './queen';
 import { advancePlan, deploySite, nextKind, passedOver } from './buildings';
@@ -75,12 +75,23 @@ export interface ShellReadout {
   readonly chosen: boolean;
 }
 
-/** Each shell open to choose, in ladder order, read from the ladder's defeats and the vows taken (spec 06, Pure readouts). */
+/** How many numbered shells the bivouac lists: the highest open ones. */
+const NUMBERED_LISTED = 2;
+
+/**
+ * Each shell the bivouac lists to choose, in ladder order, read from the
+ * ladder's defeats and the vows taken (spec 06, Pure readouts): every named
+ * shell open, and only the two highest numbered shells open (spec 08), so the
+ * list stays short far up the ladder. `mayChoose` still allows any open shell.
+ */
 export function ladderReadout(state: GameState): readonly ShellReadout[] {
   const { defeats } = state.ladder;
   const vows = state.bivouac?.vows ?? state.vows;
   const chosen = state.bivouac?.shell ?? state.ladder.shell;
-  return SHELLS.filter((s) => opens(defeats, s.id)).map((s) => {
+  const top = highestFallen(defeats) + 1;
+  const numbered = Array.from({ length: NUMBERED_LISTED }, (_, i) => top - NUMBERED_LISTED + 1 + i).filter((p) => p > LAST_NAMED).map((p) => shellAt(p));
+  const open = [...ladderTo(Math.min(top, LAST_NAMED)), ...numbered].filter((s) => opens(defeats, s.id));
+  return open.map((s) => {
     const before = defeatsOf(defeats, s.id);
     return { shell: s.id, name: s.name, defeats: before, bounty: bounty(s, before, vows), chosen: s.id === chosen };
   });
