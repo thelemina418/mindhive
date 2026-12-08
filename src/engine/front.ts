@@ -96,10 +96,20 @@ const frontCell = (cells: Cells, key: string): FrontCell => ({ key, depth: depth
  * only those the hive could hold once taken (`judge`). The one source of
  * what is struck, for `strikesBy` and for `play`'s steps.
  */
-export const strikableFront = <C extends FrontCell>(shell: Shell, cells: Cells, soldiers: number, as: (key: string) => C, buildings: Buildings, holding: number): C[] =>
-  frontOf(shell, cells)
-    .filter((key) => judge(shell, cells, key, soldiers, buildings, holding).holdable)
+export function strikableFront<C extends FrontCell>(
+  shell: Shell,
+  cells: Cells,
+  soldiers: number,
+  as: (key: string) => C,
+  buildings: Buildings,
+  holding: number,
+  // Both fronts in `cells`, when the caller keeps them (`play`, between surveys): read once, not for every cell judged (#291: they were most of a long pace run).
+  { front, hiveFront }: Fronts = { front: frontOf(shell, cells), hiveFront: hiveFrontOf(shell, cells).length },
+): C[] {
+  return front
+    .filter((key) => judge(shell, cells, key, soldiers, buildings, holding, hiveFront).holdable)
     .map(as);
+}
 
 /** What the soldiers strike with, besides the ground: the orders' `push` and `rally`, the `buildings` standing, each soldier's strike (`each`, with the stingers and ♂'s blessing) and what the hive's held ground's recovery is multiplied by (`holding`: the wax and ♄'s blessing, `holdingFactor`). Every field is required, so no caller leaves out strength. */
 export interface Striking {
@@ -130,6 +140,20 @@ export function hiveFrontOf(shell: Shell, cells: Cells): string[] {
     .sort(byKey);
 }
 
+/**
+ * How many cells the hive's front holds once `key` is the hive's, from
+ * `hiveFront`, the count in `cells`: only `key` and the cells beside it can
+ * join or leave it, so only they are read. Equals `hiveFrontOf` on the
+ * taken cells.
+ */
+function hiveFrontTaking(shell: Shell, cells: Cells, key: string, hiveFront: number): number {
+  const side = (k: string, taken: boolean) => (taken && k === key ? 'hive' : cells[k]?.side);
+  const onFront = (k: string, taken: boolean) => side(k, taken) === 'hive' && neighbours(shell, k).some((n) => side(n, taken) === 'shell');
+  let count = hiveFront;
+  for (const k of [key, ...neighbours(shell, key)]) count += Number(onFront(k, true)) - Number(onFront(k, false));
+  return count;
+}
+
 /** The hive's cells on the front now. */
 export const hiveFront = (state: GameState): string[] => hiveFrontOf(shellOf(state), state.map.cells);
 
@@ -158,6 +182,12 @@ export const heldRecovery = (shell: Shell, buildings: Buildings, key: string, ho
 /** The Heart and the cells beside it, depth 0 and 1 on every shell: the hive never loses them. */
 export const standsFast = (key: string): boolean => depthOf(key) <= 1;
 
+/** The front in some cells (`frontOf`) and how many cells the hive's front holds there (`hiveFrontOf`). */
+export interface Fronts {
+  readonly front: readonly string[];
+  readonly hiveFront: number;
+}
+
 /** How a front shell cell would fare as the hive's: the push back on it and the hive's recovery there. */
 export interface Judgement {
   readonly pressed: number;
@@ -172,10 +202,10 @@ export interface Judgement {
  * factor (`holdingFactor`) included, by no more than `strike.margin`. The shell's heart is always
  * worth striking.
  */
-export function judge(shell: Shell, cells: Cells, key: string, soldiers: number, buildings: Buildings, holding: number): Judgement {
+export function judge(shell: Shell, cells: Cells, key: string, soldiers: number, buildings: Buildings, holding: number, hiveFront = hiveFrontOf(shell, cells).length): Judgement {
   const taken = { ...cells, [key]: { ...cells[key]!, side: 'hive' as const } };
   const pressed = pushedOn(shell, taken, key);
-  const recovers = hiveRecovery(soldiers, hiveFrontOf(shell, taken).length) * heldRecovery(shell, buildings, key, holding);
+  const recovers = hiveRecovery(soldiers, hiveFrontTaking(shell, cells, key, hiveFront)) * heldRecovery(shell, buildings, key, holding);
   return { pressed, recovers, holdable: key === heartOf(shell) || pressed <= recovers * (1 + TUNING.strike.margin) };
 }
 

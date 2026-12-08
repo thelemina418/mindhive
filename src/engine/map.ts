@@ -120,10 +120,19 @@ export const depthOf = (key: string): number => distance(key, HEART);
 
 /** A shell cell's full hold on `shell`: `base × growth^depth`, and the shell's heart ×`heart`. */
 export function fullShellHold(shell: Shell, key: string): Num {
+  let known = FULL_HOLDS.get(shell);
+  if (!known) FULL_HOLDS.set(shell, (known = new Map()));
+  const cached = known.get(key);
+  if (cached) return cached;
   const { base, growth, heart } = shell.holds;
   const hold = mul(base, pow(growth, depthOf(key)));
-  return key === heartOf(shell) ? mul(hold, heart) : hold;
+  const full = key === heartOf(shell) ? mul(hold, heart) : hold;
+  known.set(key, full);
+  return full;
 }
+
+/** Each shell's full holds as read, by cell: a shell's holds never change, and reading them was a quarter of a long pace run (#291). */
+const FULL_HOLDS = new WeakMap<Shell, Map<string, Num>>();
 
 /** Rolls a deposit on `shell`: ×8 at `x8`, ×4 at `x4`, else ×1. */
 function deposit(shell: Shell, roll: number): Yield {
