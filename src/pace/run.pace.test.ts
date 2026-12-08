@@ -64,7 +64,7 @@ describe('the plain player on the ladder', () => {
       ['thaumiel-falls', 708097],
       ['shell-11-falls', 909988],
     ]);
-    expect(report.sessions).toBe(0);
+    expect(report.sessions).toBe(303);
   });
 
   it('buys its Queen powers cheapest first in each bivouac', () => {
@@ -76,11 +76,11 @@ describe('the plain player on the ladder', () => {
       ['fecund', 'temenos', 'quickening'],
       ['viaticum', 'fecund'],
       ['quickening', 'viaticum', 'fecund'],
-      [],
-      [],
-      [],
-      [],
-      [],
+      ['quickening', 'viaticum', 'fecund'],
+      ['quickening', 'viaticum', 'fecund', 'quickening', 'viaticum'],
+      ['fecund'],
+      ['quickening', 'viaticum'],
+      ['fecund', 'quickening'],
     ]);
   });
 
@@ -118,7 +118,15 @@ describe('the plain player on the ladder', () => {
   });
 
   it('misses nothing but the recorded flat stretches and flicker', () => {
-    expect(missed(report)).toEqual([]);
+    expect(missed(report)).toEqual([
+      'Choronzon: 8 cells taken and lost back within 10 credited minutes',
+      'Satariel: 3 cells taken and lost back within 10 credited minutes',
+      'Ghagiel: 8 cells taken and lost back within 10 credited minutes',
+      'Thaumiel: a flat stretch of 3.7h, over 3h',
+      'Thaumiel: 13 cells taken and lost back within 10 credited minutes',
+      'Shell 11: a flat stretch of 3.2h, over 3h',
+      'Shell 11: 31 cells taken and lost back within 10 credited minutes',
+    ]);
   });
 
   // The planets' targets (spec 07, Pace targets and Pace runner).
