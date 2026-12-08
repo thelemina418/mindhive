@@ -5465,3 +5465,15 @@ Pace grid · 330h · TUNING as committed (run 48057684273, variant K6, a job a s
 9. *Symbolism names things, never adds a system.* **Does Choronzon's rule need its symbolism?** No: a player who doesn't know Da'ath reads `Rally marker · scattered by Choronzon` and sees the control drawn unavailable, and that is the whole rule. The symbol names why this shell is the one with a rule; the rule itself is one helper (`rallyInEffect`) any player can read off the map.
 
 **CI**: check and fast green (run 48127582216, on `c68aabae`). Pace by hand (run 48127795863, the same commit): 21 of 21 pace tests pass. Seed 0 to Shell 11's fall (252.8h credited) took 106.5 minutes, the imported start to Choronzon's fall 20.5 beside it; the job took 107 minutes of its 300 (the run before it, on the pins' first draft, 146 minutes: Ubicloud's speed varies). Run 48096629063 failed only on the three pins left to read from it (sessions, the new bivouacs' powers, the missed lines), as planned.
+
+### #224 review fixes
+
+The code review of the integration branch (`t3/implement-issue-224`). None of these moves pace: `TUNING`, `play` and the plain player are untouched.
+
+**Review fixes**
+
+- **One achievement effect**: `AchievementReadout` carries `effect` (`hatching ×1.05`), made once in `achievements.ts`; the carried plate (`carried.ts`), the return report's achievement lines (`report.ts`) and the bivouac (`Bivouac.tsx`) read it instead of each formatting the rate and factor.
+- **One held filter**: `achievementsHeld` is `heldRows` read for its ids.
+- **The built deeds read alone**: each achievement's deed is split into the defeats' part (`BY_DEFEATS`) and the built save's (`BY_DEEDS`), and `deedsReadout(deeds)` reads the second alone. The carried plate's `awardedLines` reads it instead of building a state with no defeats on Lilith.
+- **One climb helper for tests**: `src/engine/climb.test-helper.ts` gives `defeatsBelow(place)`, `climbedTo(shell or place)` on `shellAt`, `untimedSession` and `fallAndSwarm(state, at, to)`. `abyss.test.ts` (its named-shell list and `ShellId` cast), `numbered.test.ts`, `vows.test.ts` and `choronzon.test-helper.ts` read it. The Choronzon helper's `session` is `untimedSession` (no clash with the engine's `session`), and its `swarmedFrom` is `fallAndSwarm` over a minute.
+- **#283 moved no pace**: docs only.

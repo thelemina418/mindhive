@@ -6,7 +6,8 @@ import { App, type View } from './App';
 import { createHost } from './host';
 import { apply, heartOf, shellById, type GameState } from '../engine/engine';
 import { acted, habited } from '../engine/cadence.test-helper';
-import { lastOfGhagsheblah, MARK, onChoronzon, swarmedFrom } from '../engine/choronzon.test-helper';
+import { lastOfGhagsheblah, MARK, onChoronzon } from '../engine/choronzon.test-helper';
+import { fallAndSwarm } from '../engine/climb.test-helper';
 import { inspectorLines } from './inspect';
 
 /** The App drawn through a host on a fake clock: `pass` moves the clock on and renders a frame. */
@@ -110,7 +111,7 @@ describe('Choronzon scatters the rally marker (spec 08, Choronzon and the supern
   });
 
   it('names her rule on her heart in the bivouac, and on no other cell there', () => {
-    const b = swarmedFrom(lastOfGhagsheblah(), 0);
+    const b = fallAndSwarm(lastOfGhagsheblah(), 0, 60_000);
     expect(b.bivouac?.shell).toBe('choronzon');
     expect(inspectorLines(b, heartOf(shellById('choronzon')))).toContain('Rally marker · scattered by Choronzon');
     expect(inspectorLines(b, '3,1')).not.toContain('Rally marker · scattered by Choronzon');

@@ -7,7 +7,7 @@
  * again; a new game owes neither. One plate shows whichever are owed.
  * Pure.
  */
-import { achievementReadout } from './achievements';
+import { deedsReadout } from './achievements';
 import { gather, grantName, planetReadout, showsPlanets, type Grant } from './options';
 import { PLANET_SYMBOL } from './planets';
 import { showsOpening } from './opening';
@@ -33,7 +33,7 @@ const seen = (plate: CarriedPlate): CarriedPlate => (plate === 'owed' ? 'seen' :
 export const seeCarried = (state: GameState): GameState => ({ ...state, carried: seen(state.carried), carriedDeeds: seen(state.carriedDeeds) });
 
 /** The achievements `deeds` alone award, as their lines read: `Examen · breathers ×1.05`. */
-const awardedLines = (deeds: Deeds | null): string[] => achievementReadout({ ladder: { shell: 'lilith', defeats: [] }, deeds }).map((a) => `${a.name} · ${a.rate} ×${a.factor}`);
+const awardedLines = (deeds: Deeds | null): string[] => deedsReadout(deeds).map((a) => `${a.name} · ${a.effect}`);
 
 /** Grants as one line names them: a planet's allowance points summed into one, then each kind and caste by name. */
 const grantsNamed = (grants: readonly Grant[]): string[] => {

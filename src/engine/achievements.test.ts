@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { achievementReadout, achievementsHeld, advance, returnReport, advanceTo, breatherRate, cellHoneyRate, HEART, honeyRate, pushedOn, recoveryOn, shellOf, shellRecoveryOn, strengthReadout, strikes, type Deeds, type Defeat, type GameState, type ShellId, type VowId } from './engine';
+import { achievementReadout, achievementsHeld, advance, returnReport, advanceTo, breatherRate, cellHoneyRate, HEART, honeyRate, pushedOn, recoveryOn, shellOf, shellRecoveryOn, strengthReadout, strikes, type Deeds, type Defeat, type GameState, type ShellId, type VowId, TUNING } from './engine';
 import { acted, habited } from './cadence.test-helper';
 import { crafted, lastCell } from './ground.test-helper';
 import { D } from './num';
@@ -182,6 +182,10 @@ describe('the built save’s deeds award their achievements (spec 08, The achiev
   it('awards one achievement for a count, never one per unit', () => {
     expect(achievementsHeld(carrying({ swarms: 12, stonesMade: 4 }))).toEqual(['examen', 'opus']);
     expect(achievementReadout(carrying({ swarms: 12 })).map((a) => a.name)).toEqual(['Examen']);
+  });
+
+  it('reads each held achievement\'s effect as its rate and factor', () => {
+    expect(achievementReadout(carrying({ swarms: 1 })).map((a) => a.effect)).toEqual([`breathers ×${TUNING.achievements.find((r) => r.id === 'examen')?.factor}`]);
   });
 
   it('awards nothing for the shells fallen, nor for no deeds or none that count', () => {
