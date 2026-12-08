@@ -50,11 +50,19 @@ export const HEART = '0,0';
 
 export const keyOf = (q: number, r: number): string => `${q},${r}`;
 
+/** Each key's coordinates as parsed: parsing was a fifth of a long pace run (#291). */
+const AXIAL = new Map<string, { readonly q: number; readonly r: number }>();
+
 /** The axial coordinates of a key. */
-export function axialOf(key: string): { q: number; r: number } {
+export function axialOf(key: string): { readonly q: number; readonly r: number } {
+  const known = AXIAL.get(key);
+  if (known) return known;
   const [q, r] = key.split(',').map(Number);
-  return { q: q!, r: r! };
+  const axial = { q: q!, r: r! };
+  AXIAL.set(key, axial);
+  return axial;
 }
+
 
 /** The place at `col, row` on a grid whose Heart is on row `middle`: axial r is the row less it. */
 function place(col: number, row: number, middle: number): Place {
@@ -118,12 +126,22 @@ export function distance(a: string, b: string): number {
 /** A cell's depth: its distance in cells from the Heart, the same on every shell's grid. */
 export const depthOf = (key: string): number => distance(key, HEART);
 
+/** Each shell's full holds as read, by cell: a shell's holds never change, and reading them was a quarter of a long pace run (#291). */
+const FULL_HOLDS = new WeakMap<Shell, Map<string, Num>>();
+
 /** A shell cell's full hold on `shell`: `base × growth^depth`, and the shell's heart ×`heart`. */
 export function fullShellHold(shell: Shell, key: string): Num {
+  let known = FULL_HOLDS.get(shell);
+  if (!known) FULL_HOLDS.set(shell, (known = new Map()));
+  const cached = known.get(key);
+  if (cached) return cached;
   const { base, growth, heart } = shell.holds;
   const hold = mul(base, pow(growth, depthOf(key)));
-  return key === heartOf(shell) ? mul(hold, heart) : hold;
+  const full = key === heartOf(shell) ? mul(hold, heart) : hold;
+  known.set(key, full);
+  return full;
 }
+
 
 /** Rolls a deposit on `shell`: ×8 at `x8`, ×4 at `x4`, else ×1. */
 function deposit(shell: Shell, roll: number): Yield {

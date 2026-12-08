@@ -76,13 +76,13 @@ export const LAST_NAMED = SHELLS.length - 1;
 
 /**
  * The numbered shell at `place` (past Thaumiel): Thaumiel's grid with
- * `ladder.numbered.columns` and `.rows` more every second shell, Shell 12
- * first, up to `ladder.numbered.cap`; past it larger only in holds and prices.
+ * `ladder.numbered.columns` and `.rows` more every second shell, Shell 11
+ * first (#291), up to `ladder.numbered.cap`; past it larger only in holds and prices.
  */
 function numbered(place: number): Shell {
   const top = SHELLS[LAST_NAMED]!;
   const { columns, rows, cap } = TUNING.ladder.numbered;
-  const steps = Math.floor((place - LAST_NAMED) / 2);
+  const steps = Math.ceil((place - LAST_NAMED) / 2);
   return shellOn(`shell-${place}`, place, `Shell ${place}`, null, Math.min(top.columns + columns * steps, cap.columns), Math.min(top.rows + rows * steps, cap.rows));
 }
 

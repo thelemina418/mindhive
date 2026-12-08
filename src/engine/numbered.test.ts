@@ -50,13 +50,15 @@ describe('the numbered shells (spec 08, Numbered shells)', () => {
     expect(shellById('shell-11')).toBe(shellAt(11));
   });
 
-  it('grows Thaumiel’s grid by two columns and two rows every second shell, rows odd, up to the cap', () => {
+  it('grows Thaumiel’s grid by six columns and two rows every second shell, Shell 11 first, rows odd, up to the cap', () => {
+    const { columns: c, rows: r } = shellAt(10);
+    expect([TUNING.ladder.numbered.columns, TUNING.ladder.numbered.rows]).toEqual([6, 2]);
     expect([10, 11, 12, 13, 14].map((p) => [shellAt(p).columns, shellAt(p).rows])).toEqual([
-      [33, 19],
-      [33, 19],
-      [35, 21],
-      [35, 21],
-      [37, 23],
+      [c, r],
+      [c + 6, r + 2],
+      [c + 6, r + 2],
+      [c + 12, r + 4],
+      [c + 12, r + 4],
     ]);
     const { cap } = TUNING.ladder.numbered;
     for (const p of FAR) {
@@ -65,10 +67,11 @@ describe('the numbered shells (spec 08, Numbered shells)', () => {
       expect(s.rows, `${p}`).toBeLessThanOrEqual(cap.rows);
       expect(s.rows % 2, `${p}`).toBe(1);
     }
-    // Shell 38 is the first at the cap, 61 × 47: every later one keeps it.
+    // Each grows to its own bound and keeps it: the first shell at the cap keeps it for good.
     expect([cap.columns, cap.rows]).toEqual([61, 47]);
-    expect([shellAt(37).columns, shellAt(37).rows]).toEqual([59, 45]);
-    for (const p of [38, 39, 1000]) expect([shellAt(p).columns, shellAt(p).rows], `${p}`).toEqual([61, 47]);
+    const atCap = Array.from({ length: 100 }, (_, i) => 11 + i).find((p) => shellAt(p).columns === cap.columns && shellAt(p).rows === cap.rows)!;
+    expect(shellAt(atCap - 1).rows < cap.rows || shellAt(atCap - 1).columns < cap.columns).toBe(true);
+    for (const p of [atCap, atCap + 1, 1000]) expect([shellAt(p).columns, shellAt(p).rows], `${p}`).toEqual([61, 47]);
   });
 
   it('holds harder and prices higher at every place, finite into the thousands', () => {
@@ -134,6 +137,6 @@ describe('the numbered shells (spec 08, Numbered shells)', () => {
 
   it('begins a new game on a numbered shell', () => {
     const id: ShellId = 'shell-14';
-    expect(Object.keys(initialState(5, id).map.cells)).toHaveLength(37 * 23);
+    expect(Object.keys(initialState(5, id).map.cells)).toHaveLength(51 * 25);
   });
 });

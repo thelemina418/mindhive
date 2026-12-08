@@ -58,7 +58,8 @@ jobs:
   pace:
     if: github.event_name != 'push'
     runs-on: ${{ vars.PACE_RUNNER || 'ubicloud-standard-4' }}
-    timeout-minutes: 120
+    # Seed 0 through Shell 11's fall takes two to three hours on Ubicloud (#291).
+    timeout-minutes: 300
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

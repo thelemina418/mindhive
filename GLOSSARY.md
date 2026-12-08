@@ -149,7 +149,7 @@ A hive's time against one shell, from leaving the bivouac to the next swarm. The
 _Avoid_: Run (in copy), round, game, life
 
 **Ladder**:
-The order in which shells open: ten named for the qliphoth, from Lilith to Thaumiel, with Choronzon between the seventh and the eighth, then numbered shells without end. A shell's place on the ladder decides its size and how hard it holds: each holds harder, and costs more, than the last. Each is larger than the last until the numbered shells reach a cap; past it a shell grows only in how hard it holds and in its prices. Defeating a shell for the first time opens the next.
+The order in which shells open: ten named for the qliphoth, from Lilith to Thaumiel, with Choronzon between the seventh and the eighth, then numbered shells without end. A shell's place on the ladder decides its size and how hard it holds: each holds harder, and costs more, than the last. Each is larger than the last until the numbered shells reach a cap, but for Choronzon, the biggest wall, who is larger and holds harder than the three supernal shells after her; past it a shell grows only in how hard it holds and in its prices. Defeating a shell for the first time opens the next.
 _Avoid_: Levels, tiers, progression track, map list
 
 **Choronzon**:

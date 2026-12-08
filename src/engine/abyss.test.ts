@@ -84,10 +84,10 @@ describe('Choronzon and the supernal shells (spec 08)', () => {
       return [s.place, s.columns, s.rows, Object.keys(layOut(1, s).cells).length];
     });
     expect(grids).toEqual([
-      [7, 27, 15, 27 * 15],
-      [8, 29, 17, 29 * 17],
-      [9, 31, 17, 31 * 17],
-      [10, 33, 19, 33 * 19],
+      [7, 41, 23, 41 * 23],
+      [8, 33, 21, 33 * 21],
+      [9, 35, 21, 35 * 21],
+      [10, 39, 21, 39 * 21],
     ]);
     const at = '2,1';
     const base = (id: ShellId) => fullShellHold(shellById(id), at).toNumber();
@@ -100,7 +100,7 @@ describe('Choronzon and the supernal shells (spec 08)', () => {
     const thaumiel = shellById('thaumiel');
     expect(price(thaumiel, 'comb')).toBe(Math.round(150 * 1.75 ** 10));
     expect(levelPrice(thaumiel, NO_STRENGTH, 'stingers')).toBe(2_693_894);
-    expect(heartOf(thaumiel)).toBe('32,0');
+    expect(heartOf(thaumiel)).toBe('38,0');
   });
 
   it('begins a new game on each', () => {

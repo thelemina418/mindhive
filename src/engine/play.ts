@@ -48,8 +48,8 @@ interface HiveCell {
 }
 
 /** The shell cells a play works on: the front, and every shell cell recovering, at the recovery `vows` and ☿'s blessing (`expansion`) leave it. */
-function shellCells(shell: Shell, cells: Readonly<Record<string, Cell>>, vows: readonly VowId[], expansion: number): ShellCell[] {
-  const onFront = new Set(frontOf(shell, cells));
+function shellCells(shell: Shell, cells: Readonly<Record<string, Cell>>, front: readonly string[], vows: readonly VowId[], expansion: number): ShellCell[] {
+  const onFront = new Set(front);
   const out: ShellCell[] = [];
   for (const [key, cell] of Object.entries(cells)) {
     if (cell.side !== 'shell') continue;
@@ -124,7 +124,8 @@ export function play(state: GameState, seconds: number): GameState {
   // The nurses hatched so far: the hatching changes with them too.
   let nurses = castes(brood, soldierBrood, nurseBrood).nurses;
   let hatch = hatchRate(order.length, nurses, state.strength, state.queen, state.vows, hatching);
-  let worked = shellCells(shell, cells, state.vows, expansion);
+  let front = frontOf(shell, cells);
+  let worked = shellCells(shell, cells, front, state.vows, expansion);
   let hiveFront = hiveFrontOf(shell, cells);
   let held = hiveCells(shell, cells, new Set(hiveFront), buildings, holding);
   const survey = (): void => {
@@ -132,7 +133,8 @@ export function play(state: GameState, seconds: number): GameState {
     order = harvestOrder(shell, cells, buildings, honeyBlessed);
     hatch = hatchRate(order.length, nurses, state.strength, state.queen, state.vows, hatching);
     rate = D(harvestRate(order, workers));
-    worked = shellCells(shell, cells, state.vows, expansion);
+    front = frontOf(shell, cells);
+    worked = shellCells(shell, cells, front, state.vows, expansion);
     hiveFront = hiveFrontOf(shell, cells);
     held = hiveCells(shell, cells, new Set(hiveFront), buildings, holding);
     arm();
@@ -147,7 +149,7 @@ export function play(state: GameState, seconds: number): GameState {
   let spurred: (key: string) => number = () => 1;
   const arm = (): void => {
     const onKey = new Map(worked.map((c) => [c.key, c]));
-    strikable = strikableFront(shell, cells, soldiers, (key) => onKey.get(key)!, buildings, holding);
+    strikable = strikableFront(shell, cells, soldiers, (key) => onKey.get(key)!, buildings, holding, { front, hiveFront: hiveFront.length });
     const key = pushKey(shell, cells, state.orders.push, rallyInEffect(state));
     const keys = new Map(strikable.map((c) => [c.key, key(c.key)]));
     by = (k) => keys.get(k)!;
