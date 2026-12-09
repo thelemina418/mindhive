@@ -1,0 +1,65 @@
+/*
+ * The column's panels (#301): the orders, the strength panel, the build plan
+ * and the bivouac's, each a list of rows in the ledger's `name · number ·
+ * effect` form with its controls at the row's right, wrapping beneath the
+ * readout when the column is too narrow for both. Tokens are on :root in style.css.
+ */
+
+.orders,
+.strength-kinds,
+.plan-kinds {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.order-row,
+.strength-kind,
+.bivouac-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.35rem 0.75rem;
+}
+
+.order,
+.strength-readout {
+  margin: 0;
+}
+
+.order .name,
+.strength .name,
+.build-plan .name,
+.bivouac-row .name {
+  font-size: 0.8rem;
+  font-variant-caps: small-caps;
+  letter-spacing: 0.05em;
+  opacity: 0.72;
+}
+
+/* The controls keep to the right, on the readout's line or, wrapped, under it. */
+.orders .steps,
+.orders .choice,
+.plan-edits,
+.plan-add {
+  display: flex;
+  gap: 0.2rem;
+  margin-left: auto;
+}
+
+.orders .steps button {
+  min-width: 2.25rem;
+}
+
+/* The push words: one segmented row, the rules between them shared, the chosen one filled. */
+.orders .choice {
+  gap: 0;
+}
+
+.orders .choice button + button {
+  margin-left: -1px;
+}

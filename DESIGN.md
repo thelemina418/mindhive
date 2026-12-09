@@ -47,7 +47,7 @@ components:
     typography: "{typography.readout}"
     rounded: "{rounded.none}"
     padding: "0.5rem 0.75rem"
-    height: "6.5rem min"
+    height: "10rem"
   button:
     backgroundColor: "transparent"
     textColor: "{colors.gold}"
@@ -102,7 +102,8 @@ Rules:
 - The Single Face Rule. One serif family, one weight, three sizes (clock, label, body).
 - The Tabular Rule. Every element that shows a changing number sets `font-variant-numeric: tabular-nums`, so counts tick without the line jittering.
 - The Burin Rule. Depth is a stroke, not a shadow.
-- The No-Shift Rule. Nothing on the hive screen changes size or position when a number, mode or selection changes: fixed slots, not rows that come and go. The session bar is one row at one height in every mode (breather included), the Inspector is always there at one size (empty with nothing selected), each ledger slot keeps its width, and a panel disclosed takes nothing from the map; `npm run measure -- --layout` guards it.
+- The No-Shift Rule. Nothing on the hive screen changes size or position when a number, mode, selection or tab changes: fixed slots, not rows that come and go. The session bar is one row at one height in every mode (breather included), the ledger's strip one height, each ledger slot keeps its width (empty in the bivouac, so Royal jelly keeps its place), the Inspector is always there at one size (empty with nothing selected), each tab has its own slot in the strip from the first frame, the panel one box whatever tab it shows, and a return report covers the column rather than pushing anything; `npm run measure -- --layout` guards it.
+- The State Rule (the chrome: buttons, tabs, the views, every choice). A muted outline is unavailable, a clear outline available, a faint gold wash pointed at, a **solid gold fill with near-black text selected or on** (the tab on show, the chosen push, the chosen view, the chosen length, the shell chosen, a pressed toggle, the building armed to move), an engraved double line owned. The fill means only "this one is on". One gold, no shadows, no rounded corners. The map keeps its own line grammar (Elevation).
 - The Mote Check. The two side hues stay apart as motes: by CIEDE2000, each ≥ 40 off the ground (nearest shell 52.3), ≥ 15 off gold (nearest hive 17.0), and ≥ 15 off each other (39.7); `src/ui/side-hues.test.ts` guards it.
 Elevation:
 - Line weight carries importance: unmapped 0.3, qliphah 0.5, ordinary cell 0.6, open 0.9, Heart 1.1, available 1.4, inspected 1.6 (all in SVG units).
@@ -112,21 +113,21 @@ Elevation:
 Don't:
 - Don't use hue for state, emphasis, warnings or decoration.
 - Don't add tints or shades of gold as tokens; vary opacity and stroke width instead.
-- Don't fill hexes, panels or buttons with colour, and don't add drop shadows, gradients or glows.
+- Don't fill hexes, panels or buttons with colour, and don't add drop shadows, gradients or glows. The one fill in the chrome is the State Rule's solid gold: selected or on.
 - Don't round corners on any HTML element.
 - Don't add hover tooltips; inspection is a click into the Inspector (a zodiac sign, decan or Queen item also previews there on hover or keyboard focus, and only its click buys; on touch the first tap selects and the second, or the Inspector's `Buy · <cost>`, buys).
 - Don't add a second text typeface, bold weights, or sizes beyond clock, label and body.
 - Don't leave controls in the browser's default grey button style.
 Do:
 - Do draw every new element as gold line on the ground first, and ask whether it needs anything more.
-- Do express state with the outline grammar (muted, clear, inset, engraved, broken), changing stroke width, dash and opacity.
+- Do express a control's state with The State Rule (muted, clear, wash, fill, engraved), and the map's with line weight, dash and opacity.
 - Do keep the two side hues on what belongs to a side (bees, a front cell's hold, its notches), and say the side in words wherever it is named, so hue is never the only signal.
 - Do set every changing number with tabular numerals, in the `name · number · effect` shape.
 - Do let the focus clock be the pause control: a boxless button named Pause or Resume, with an engraved two-bar or outline-triangle mark beside the digits. There is no separate Pause button.
 - Do let Begin focus start a session at once from the plan (habit and length kept between sessions), with `▾` beside it to change the plan; in tending the clock shows the plan's length with its habit beside it at the label size, and in focus the status word carries the habit (`In focus · Writing ☉`). On phones the habit yields first.
-- Do keep the hive's standing settings in the map-edge toolbar (spec 16), never in the side column: `Tithe · Light Even Heavy`, `Auto-buy · on`, `Auto-swarm at N jelly`, then the zoom cluster, in words at the label size (an icon may sit beside the words, never in their place; the chosen tithe takes the double rule). From 768×600 it takes its own line under the map, right-aligned left of the column, the map giving it the height; on phones it falls under the map. Each appears as disclosed and is drawn disabled outside tending.
-- Do let the docked Inspector fill the side column (spec 16): from 768×600 it takes all the height the panel beneath it leaves, cut to whole lines, and never less than its 6.5rem minimum.
-- Do keep the phone bar to one row (status · clock · main action), with the views as a tab-grammar strip under the ledger; the two-column, no-scroll layout holds from 768×600.
+- Do lay the hive screen out as one frame (#301): the session bar and the ledger's strip fixed at the top; beneath them the map takes everything at the left, with one fixed line under it (what one dot stands for, `Fit`); one fixed column at the right (`clamp(20rem, 27vw, 25rem)`) holds the Inspector at the top at its fixed height, then the tabs `Orders · Strength · Buildings` and one panel, which scrolls inside itself. The bivouac keeps the frame, its panel in the panel's place. From 768×600 the page never scrolls; on phones the column falls under the map.
+- Do disclose the tabs as philosophy's Disclosure says: the column opens with the Inspector and the orders (the strip empty: one tab is not a choice); Buildings appears when the build plan would, Strength when strength would, each in its own slot, never moving after. Outside tending the tabs stay viewable and each panel draws its controls disabled.
+- Do keep the phone bar to one row: in a session the clock leads and only End and what may be done now stay; in tending the plan yields first. The two-column, no-scroll layout holds from 768×600.
 - Do style form fields once, globally: ground behind, a 1px gold rule, square corners, the serif, a drawn line chevron on a select, no number spinner. Lay a form on a grid, labels (small caps) in one column and controls aligned in the next, actions right under a faint rule.
 - Do give a browsing view two panes from 768px (an index at the left in the tabs' grammar, the item at the right, each scrolling inside itself); on a phone, the index or the item, with a way back.
 - (+4 more)

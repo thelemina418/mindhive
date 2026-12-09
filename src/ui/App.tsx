@@ -1,10 +1,10 @@
 import { useSignal, type ReadonlySignal, type Signal } from '@preact/signals';
-import { useEffect } from 'preact/hooks';
-import { goal, hasUnseen, inBivouac, waitsFor, showsBuildPlan, showsCarried, showsOpening, showsStrength, type Action, type Concept, type GameState } from '../engine/engine';
+import { useEffect, useRef } from 'preact/hooks';
+import { goal, hasUnseen, inBivouac, waitsFor, showsCarried, showsOpening, type Action, type Concept, type GameState } from '../engine/engine';
 import type { Refusal } from '../save/store';
 import { AlmanacView } from './Almanac';
 import { ledgerLines } from './inspect';
-import { cancelPick, clickCell, Inspector } from './Inspector';
+import { cancelPick, clickCell } from './Inspector';
 import { ShellMap } from './ShellMap';
 import { FIT, type Viewport } from './viewport';
 import { localDayKey } from './host';
@@ -15,10 +15,7 @@ import { Reports } from './ReturnReport';
 import { Opening } from './Opening';
 import { Carried } from './Carried';
 import { Grimoire } from './Grimoire';
-import { Orders } from './Orders';
-import { BuildPlan } from './BuildPlan';
-import { Strength } from './Strength';
-import { BivouacPanel } from './Bivouac';
+import { Column, type Tab } from './Column';
 import { PlanetRow } from './PlanetRow';
 import { listenForSheetDismissal, type BeginDraft } from './BeginFocusDialog';
 
@@ -42,20 +39,21 @@ export const showsAlmanac = (s: GameState): boolean => s.history.length > 0;
 
 /**
  * The screen, after the Opening has been seen once, and the carried plate
- * when a save arrived already holding an option (spec 07): the session bar, the
- * ledger with the Goal beneath it, the map of the hive and Lilith with the
- * orders beneath it (spec 04), the build plan once the first building can be
- * afforded, the strength panel once the first level can be (spec 05), and
- * the Inspector, empty until a cell is clicked, and the Almanac once disclosed,
- * with the save controls and the Settings in it, and the Grimoire with it
- * (spec 03, Disclosure), and the planet row once a planet grants an option
- * (spec 07). Between attempts the bivouac stands in for the
- * hive: the chosen shell's map drawn faint, and the bivouac's panel (spec 06). The save controls also
- * take a save exported from the game as built (ADR 0017). In focus the hive
- * is on screen, and every tending control is drawn disabled: the map, ledger
- * and Inspector stay live, and the views open as in tending. A breather is a
- * mode of the session bar, not a screen: the map stays live through it, as in
- * focus.
+ * when a save arrived already holding an option (spec 07): the session bar,
+ * the ledger strip (the ledger with the Goal beneath it, the planet row once
+ * a planet grants an option, spec 07, and the views once the Almanac is
+ * disclosed, spec 03), then the hive screen's frame (#301): the map of the
+ * hive and Lilith at the left, and the column at the right, the Inspector
+ * above the tabbed panels, the orders first (spec 04), the build plan and the
+ * strength panel as each is disclosed (`Column`), the return report over
+ * them while owed. The Almanac holds the save controls and the Settings, and
+ * the Grimoire comes with it. Between attempts the bivouac keeps the frame:
+ * the chosen shell's map drawn faint, and the bivouac's panel in the
+ * column (spec 06). The save controls also take a save exported from the
+ * game as built (ADR 0017). In focus the hive is on screen, and every
+ * tending control is drawn disabled: the map, ledger, Inspector and tabs stay
+ * live, and the views open as in tending. A breather is a mode of the
+ * session bar, not a screen: the map stays live through it, as in focus.
  */
 export function App({ state, dispatch, now, wall = now, view, selected, saves }: AppProps) {
   const s = state.value;
@@ -68,6 +66,9 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves }:
   const moving = useSignal<string | null>(null);
   // The map's pan and zoom, kept across views and modes: view state, never saved, never a tending action.
   const viewport = useSignal<Viewport>(FIT);
+  // The column's tab on show, and the tabs disclosed while the page is open: a tab appears once and stays in its slot. UI state, never saved.
+  const tab = useSignal<Tab>('orders');
+  const disclosed = useRef(new Set<Tab>(['orders']));
   const armed = moving.value !== null;
   useEffect(() => (armed ? cancelPick(document, moving) : undefined), [armed, moving]);
   // Viewing is never locked by the mode of play: once disclosed, each view opens in tending, focus and a breather alike. Only the hive's decisions wait, each control drawn disabled in its own view.
@@ -79,25 +80,31 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves }:
   if (showsOpening(s)) return <Opening dispatch={dispatch} now={now} />;
   if (showsCarried(s)) return <Carried state={s} dispatch={dispatch} now={now} />;
   return (
-    <div class="screen">
+    // The hive screen never scrolls from 768×600 (frame.css); the Almanac and the Grimoire scroll as pages.
+    <div class="screen" data-frame={screen === 'hive' || undefined}>
       <SessionBar state={s} dispatch={dispatch} now={now} begin={begin} />
       <header class="top">
         <div class="standing">
           {/* Fixed slots (DESIGN.md, The No-Shift Rule): each keeps its width as its number grows, and Royal jelly, disclosed last, comes last, so its arrival moves no other. */}
           <div class="ledgers">
-            {!bivouac && (
-              <>
-                <p class="ledger" data-slot="honey">
+            {/* In the bivouac the three slots stay, empty, so Royal jelly keeps its place. */}
+            <p class="ledger" data-slot="honey" aria-hidden={bivouac || undefined}>
+              {!bivouac && (
+                <>
                   <span class="name">Honey</span> · <span class="value">{ledger.honey}</span>
-                </p>
-                <p class="ledger" data-slot="bees">
+                </>
+              )}
+            </p>
+            <p class="ledger" data-slot="bees" aria-hidden={bivouac || undefined}>
+              {!bivouac && (
+                <>
                   <span class="name">Bees</span> · <span class="value">{ledger.bees}</span>
-                </p>
-                <p class="ledger" data-slot="front">
-                  <span class="value">{ledger.front}</span>
-                </p>
-              </>
-            )}
+                </>
+              )}
+            </p>
+            <p class="ledger" data-slot="front" aria-hidden={bivouac || undefined}>
+              {!bivouac && <span class="value">{ledger.front}</span>}
+            </p>
             {ledger.jelly !== null && (
               <p class="ledger" data-slot="jelly">
                 <span class="name">Royal jelly</span> · <span class="value">{ledger.jelly}</span>
@@ -122,33 +129,31 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves }:
           </nav>
         )}
       </header>
-      <Reports state={s} dispatch={dispatch} now={now} />
       {screen === 'grimoire' ? (
-        <Grimoire state={s} entry={entry} dispatch={dispatch} now={now} />
+        <>
+          <Reports state={s} dispatch={dispatch} now={now} />
+          <Grimoire state={s} entry={entry} dispatch={dispatch} now={now} />
+        </>
       ) : screen === 'almanac' ? (
         <section class="almanac" aria-label="Almanac">
           <h2 class="visually-hidden">Almanac</h2>
+          <Reports state={s} dispatch={dispatch} now={now} />
           <AlmanacView state={s} dispatch={dispatch} now={now} localDay={localDayKey} />
           <SaveControls {...saves} locked={waitsFor(s, 'setPlan') !== null} />
           <Settings state={s} dispatch={dispatch} now={now} />
         </section>
-      ) : bivouac ? (
-        <main class="hive" data-bivouac="true">
-          <ShellMap state={s} selected={selected} wall={wall} viewport={viewport} faint />
-          <BivouacPanel state={s} dispatch={dispatch} now={now} />
-          <Inspector state={s} cell={selected.value} dispatch={dispatch} now={now} moving={moving} />
-        </main>
       ) : (
-        <main class="hive">
-          <ShellMap state={s} selected={selected} wall={wall} viewport={viewport} onCell={(key) => clickCell(s, key, moving, selected, dispatch, now)} />
-          {/* The panels under the map, in one slot of fixed height that scrolls inside itself, so a panel disclosed takes nothing from the map (DESIGN.md, The No-Shift Rule). */}
-          <div class="panels">
-            <Orders state={s} dispatch={dispatch} now={now} />
-            {showsBuildPlan(s) && <BuildPlan state={s} dispatch={dispatch} now={now} />}
-            {showsStrength(s) && <Strength state={s} dispatch={dispatch} now={now} />}
-          </div>
-          <Inspector state={s} cell={selected.value} dispatch={dispatch} now={now} moving={moving} />
-        </main>
+        // The hive screen's frame (#301): the map takes everything at the left, the column its fixed width at the right; the bivouac keeps the same frame.
+        <div class="frame" data-bivouac={bivouac || undefined}>
+          <main class="hive">
+            {bivouac ? (
+              <ShellMap state={s} selected={selected} wall={wall} viewport={viewport} faint />
+            ) : (
+              <ShellMap state={s} selected={selected} wall={wall} viewport={viewport} onCell={(key) => clickCell(s, key, moving, selected, dispatch, now)} />
+            )}
+          </main>
+          <Column state={s} dispatch={dispatch} now={now} selected={selected} moving={moving} tab={tab} disclosed={disclosed.current} />
+        </div>
       )}
     </div>
   );

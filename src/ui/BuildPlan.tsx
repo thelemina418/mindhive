@@ -53,7 +53,9 @@ export function BuildPlan({ state: s, dispatch, now }: BuildPlanProps) {
         ))}
       </span>
       <p class="allowance">
-        <span class="name">Allowance</span> · <span class="value">{plan.allowance}</span>
+        <span>
+          <span class="name">Allowance</span> · <span class="value">{plan.allowance}</span>
+        </span>
         {showsStrength(s) && <Point state={s} control={control} />}
       </p>
     </section>

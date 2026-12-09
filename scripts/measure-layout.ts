@@ -16,9 +16,10 @@ export interface Region {
 }
 
 /**
- * The hive screen's fixed slots. A later layout (#301) changes the frame,
- * not this list's meaning: keep each region's name and point its selector at
- * the new markup.
+ * The hive screen's fixed slots, in the frame #301 gave it: the top strip,
+ * the map and its line beneath, and the column (the Inspector, the tab strip
+ * and the panel on show). A later layout changes the frame, not this list's
+ * meaning: keep each region's name and point its selector at the new markup.
  */
 export const REGIONS: readonly Region[] = [
   { name: 'session bar', selector: '.session-bar' },
@@ -27,7 +28,10 @@ export const REGIONS: readonly Region[] = [
   { name: 'Bees slot', selector: '.ledger[data-slot="bees"]' },
   { name: 'front slot', selector: '.ledger[data-slot="front"]' },
   { name: 'map', selector: 'svg.map' },
+  { name: "map's line", selector: '.map-tools' },
   { name: 'Inspector', selector: '.inspector' },
+  { name: 'tab strip', selector: '.tabs' },
+  { name: 'panel', selector: '.panel:not([hidden])' },
 ];
 
 /** How far, in CSS px, an edge may move before it counts: sub-pixel rounding, not a shift. */

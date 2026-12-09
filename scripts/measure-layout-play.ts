@@ -1,11 +1,12 @@
 /**
- * What `npm run measure -- --layout` plays (#299): from a fresh hive in
+ * What `npm run measure -- --layout` plays (#299, #301): from a fresh hive in
  * tending, through a focus session (paused once) long enough to bank a
- * breather, its return report, the breather, its return report, and back to
+ * breather and disclose the Buildings tab, its return report, the column's
+ * tabs each switched to, the breather, its return report, and back to
  * tending, inspecting the Heart and clearing it in each mode. It samples the
- * layout (`sampleLayout`) a few frames in each settled step and every frame
- * through the session and the breather, where the honey grows; the return
- * reports between them are not sampled.
+ * layout (`sampleLayout`) a few frames in each settled step, in each return
+ * report while it is open, on each tab, and every frame through the session
+ * and the breather, where the honey grows.
  */
 import type { Page } from 'playwright';
 import { HEART } from '../src/engine/map';
@@ -36,8 +37,10 @@ export async function playLayout(page: Page, speed: number): Promise<Sample[]> {
     await page.locator('.inspector[data-empty]').waitFor({ state: 'attached' });
     await watch(`${mode}, cleared`);
   };
-  /** Closes the return report the step before opened. */
-  const tend = async () => {
+  /** Watches the return report the step before opened, then closes it. */
+  const tend = async (after: string) => {
+    await page.locator('[aria-label="Return report"]').waitFor();
+    await watch(`the return report after ${after}`);
     await button('Tend').click();
     await page.locator('[aria-label="Return report"]').waitFor({ state: 'detached' });
   };
@@ -57,15 +60,22 @@ export async function playLayout(page: Page, speed: number): Promise<Sample[]> {
   await button('Resume').click();
   await watch('focus', (FOCUS_MINUTES / 2) * minute);
   await button('End').click();
-  await tend();
+  await tend('focus');
   await watch('tending after focus');
+  // The column's tabs (#301): by now the honey has disclosed at least Buildings beside Orders. Each is switched to, then Orders again.
+  const tabs = await page.getByRole('tab').allTextContents();
+  if (tabs.length < 2) throw new Error(`the column shows ${tabs.length} tabs after the session: nothing to switch`);
+  for (const name of [...tabs.slice(1), tabs[0]!]) {
+    await page.getByRole('tab', { name, exact: true }).click();
+    await watch(`the ${name} tab`);
+  }
 
   await button(/^Take breather/).click();
   await button('Return early').waitFor();
   await watch('breather', 2 * minute);
   await inspect('breather');
   await button('Return early').click();
-  await tend();
+  await tend('the breather');
   await watch('tending after the breather');
   return samples;
 }

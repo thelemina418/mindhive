@@ -37,7 +37,7 @@ button[data-unseen]::after {
 /* An entry's name, in the tabs' grammar: no box, quieter than the gold until it is the one opened. */
 .grimoire-list button {
   min-height: 2.25rem;
-  padding: 0.2rem 0;
+  padding: 0.2rem 0.5rem;
   border-color: transparent;
   text-align: left;
   opacity: 0.72;
@@ -46,12 +46,11 @@ button[data-unseen]::after {
 
 .grimoire-list button:hover {
   opacity: 1;
-  box-shadow: none;
 }
 
+/* The entry opened: the solid fill, as every choice that is on. */
 .grimoire-list button[aria-pressed='true'] {
   opacity: 1;
-  border-bottom-color: var(--gold);
 }
 
 .grimoire-entry {

@@ -47,7 +47,7 @@ components:
     typography: "{typography.readout}"
     rounded: "{rounded.none}"
     padding: "0.5rem 0.75rem"
-    height: "6.5rem min"
+    height: "10rem"
   button:
     backgroundColor: "transparent"
     textColor: "{colors.gold}"
@@ -102,7 +102,7 @@ Density is low and deliberate. The first screen shows exactly eight things (spec
 **Key Characteristics:**
 - Two-colour plate: one gold voice on one near-black ground.
 - Hue is reserved for the two sides: honey for the hive, one cold hue for the shell.
-- State is drawn with outline grammar (muted, clear, inset, engraved, broken), never with fills or colour alone.
+- A control's state is drawn with the State Rule (muted outline, clear outline, a faint gold wash, a solid gold fill for selected or on, engraved for owned); the map's with line weight, dash and opacity. Never with colour alone.
 - Square corners everywhere; the only shape language is the hexagon and the line.
 - One serif, set with tabular numerals for every readout.
 
@@ -114,7 +114,7 @@ A two-tone engraving palette, plus two reserved hues that each name a side.
 - **Honey Gold** (`gold`): the engraver's line. Every stroke, every symbol, every word of text, every border. Its strength is varied through stroke width and opacity rather than through additional gold tints.
 
 ### Neutral
-- **Plate Black** (`ground`): the ground of the plate, the page background and the inside of every hex. Warm, faintly brown, never pure black. It is also the "gap" colour in the inset ring of a picked allowance readout.
+- **Plate Black** (`ground`): the ground of the plate, the page background and the inside of every hex. Warm, faintly brown, never pure black. It is also the text colour on the solid gold fill of a control that is selected or on.
 
 ### Tertiary: Side hues
 - **Hive Honey** (`hive`, `#f1e3b4`): warm honey, the hive's side. Its bees, the hold arc of its own front cells, and the notches cut into a struck shell cell's arc. Kept from the game as built's palette: a pale parchment gold that stands 17.0 off Gold.
@@ -149,18 +149,21 @@ A two-tone engraving palette, plus two reserved hues that each name a side.
 
 ## Layout
 
-Spec 09 sets the frame, as follows.
+#301 sets the hive screen's frame, as follows.
 
-- **Session bar** at the top of every view but the Finale, with a fixed height: status word left, clock centre (in focus, the clock itself pauses and resumes), the main action then the views right, and a gold progress hairline along its bottom edge. It reports state; its buttons name their action.
-- **Ledger** strip beneath it: the hive's stores and the Goal, with Swarm.
-- **From 768×600 up** (48rem wide, 37.5rem tall): the page never scrolls. The map fills the left and centre to the height left under the bar and ledger. A side column (`clamp(18rem, 30vw, 24rem)`) on the right holds the docked Inspector, then the tending panel (tending) or the focus panel (focus and breather), and scrolls inside itself.
-- **The map-edge toolbar** (spec 16) along the map's lower edge: the standing settings (`Tithe · Light Even Heavy`, `Auto-buy · on`, `Auto-swarm at N jelly`), each as disclosed and drawn disabled outside tending, then the zoom cluster, in words at the label size, each on the ground. From 768×600 it takes its own line under the map, right-aligned left of the side column, and the map gives it the height, so it covers no cell at fit; on phones it falls under the map. The side column holds no setting.
-- **Below that, the phone column** (bar, ledger, views strip, map, Inspector, panel). The bar is one row, status · clock · main action, stuck to the top. The views (Hive · Almanac · Grimoire) leave the bar for a quiet strip under the ledger in the panel tabs' grammar; they return to the bar from 72rem (1152px) wide. The panel's tabs scroll sideways.
+- **Session bar** at the top of every view but the Finale, with a fixed height: status word left, clock centre (in focus, the clock itself pauses and resumes), the main action right, and a gold progress hairline along its bottom edge. It reports state; its buttons name their action.
+- **Ledger strip** beneath it, at one fixed height: the ledger's slots across its first line; the Goal at the left of its second, the planet row and the views (`Hive · Almanac · Grimoire`) at its right.
+- **The map** takes everything at the left under the strip, with one fixed line under it: what one dot stands for at the left once a dot stands for more than one bee, `Fit` at the right.
+- **The column**, one fixed column at the right (`clamp(20rem, 27vw, 25rem)`), set off by a faint full-height rule: the Inspector at the top at its fixed height (10rem); beneath it the tab strip, three equal slots `Orders · Strength · Buildings`, and one panel that scrolls inside itself. The column opens with the Inspector and the orders, the strip empty (one tab is not a choice); Buildings appears when the build plan would, Strength when strength would, each in its own slot, so a tab never moves after it appears, and stays while the page is open. Outside tending the tabs stay viewable and each panel draws its controls disabled. The honesty and return reports cover the column while owed, the map beside them. In the bivouac the panel is the bivouac's and the strip stays empty.
+- **From 768×600 up** (48rem wide, 37.5rem tall): the page never scrolls.
+- **Below that, the phone column**: the bar, the ledger strip with its parts one under another (the honey and the front's word first, the views a segmented row), the map at a fixed height, then the column. The bar is one row: in a session the clock leads and only End stays beside it; in tending the plan yields first.
 
-Spacing is small and quiet: 1rem between blocks, 0.5rem to 0.75rem inside the Inspector, 0.15rem between Inspector lines. There is no card layout; the side column is divided by 1px gold rules, not by surfaces.
+Spacing is small and quiet: 1rem between blocks, 0.5rem to 0.75rem inside the Inspector, 0.15rem between Inspector lines. There is no card layout; the column is divided by faint gold rules, not by surfaces.
 
 ### Named Rules
-**The No-Shift Rule.** Nothing on the hive screen changes size or position when a number, mode or selection changes: fixed slots, not rows that come and go. The session bar is one row at one height in every mode, the breather's included (status word, clock, its one action). The Inspector is always on the hive screen at one size, empty while nothing is selected. Each ledger slot reserves the width of its number's realistic run in tabular figures, so a digit gained moves no other slot; a value not yet disclosed takes no slot until it is, and arrives where it moves no other. A panel disclosed or grown takes nothing from the map. `npm run measure -- --layout` (`scripts/measure-layout.ts`) plays tending → focus → breather → tending, inspecting and clearing a cell in each, the honey crossing a digit boundary, and fails if the session bar, ledger, map or Inspector moves or resizes.
+**The No-Shift Rule.** Nothing on the hive screen changes size or position when a number, mode, selection or tab changes: fixed slots, not rows that come and go. The session bar is one row at one height in every mode, the breather's included (status word, clock, its one action), and the ledger strip one height, its rows fixed. The Inspector is always on the hive screen at one size, empty while nothing is selected. Each ledger slot reserves the width of its number's realistic run in tabular figures, so a digit gained moves no other slot; a value not yet disclosed takes no slot until it is, and arrives where it moves no other; in the bivouac the honey, bees and front slots stand empty, so Royal jelly keeps its place. Each tab has its own slot in the strip from the first frame, and the panel is one box whatever it shows. A return report covers the column; it pushes nothing. `npm run measure -- --layout` (`scripts/measure-layout.ts`) plays tending → focus → breather → tending, inspecting and clearing a cell in each, opening each return report and switching each tab, the honey crossing a digit boundary, and fails if the session bar, ledger, map, its line, Inspector, tab strip or panel moves or resizes.
+
+**The State Rule.** The chrome (buttons, tabs, the views, every choice) speaks one grammar: a muted outline (the whole control at 0.4) is unavailable; a clear 1px gold outline available; a faint gold wash (the gold at 12%, 22% while pressed) pointed at; a **solid gold fill with near-black text** selected or on: the tab on show, the chosen push, the chosen view, the chosen length, the shell chosen, a pressed toggle, the building armed to move; an engraved double line owned. The fill means only "this one is on", and a choice that waits (the chosen push in focus) keeps its fill, muted with the rest. The build plan's next kind takes a clear outline round its row, not a fill: it is the plan's next, not a choice. One gold, no shadows, no rounded corners. This replaces "inset = selected", which could not be seen.
 
 ## Elevation & Depth
 
@@ -168,7 +171,7 @@ Flat. There are no drop shadows and no layered surfaces. Depth is drawn the way 
 
 - **Line weight** carries importance: unmapped 0.3, qliphah 0.5, ordinary cell 0.6, open 0.9, Heart 1.1, available 1.4, inspected 1.6 (all in SVG units).
 - **Opacity** carries distance: unmapped cells at 0.08, a qliphah's hatching at 0.24. A qliphah's broken outline and resistance draw at full strength, so its marks read (#100).
-- The only `box-shadow` in the system is an inset double ring on a picked allowance readout, and it reads as a second engraved line rather than a shadow.
+- There is no `box-shadow` in the system. A control that is on takes the State Rule's solid gold fill.
 
 ### Named Rules
 **The Burin Rule.** Depth is a stroke, not a shadow. If something must stand forward, give it a heavier or doubled line; if it must recede, thin it, dash it or dim it.
@@ -177,7 +180,7 @@ Flat. There are no drop shadows and no layered surfaces. Depth is drawn the way 
 
 Square corners on every HTML element (0 radius). The hexagon is the only figure, flat-top, drawn at 94% of its cell so a hairline of ground separates neighbours.
 
-The state grammar is a vocabulary of hex lines:
+The map's state grammar is a vocabulary of hex lines (the chrome's is the State Rule):
 - **Muted** (thin, dim): unavailable or unmapped.
 - **Clear** (heavier solid): open and available.
 - **Inset** (a second hex at 78%): picked up.
@@ -194,15 +197,17 @@ The plate's figure, an SVG of hexes. Each cell is a gold outline with no fill, b
 - **Character:** the instrument panel of the cadence. The only place the mode and the clock are read.
 - **States:** `Tending` (Begin focus with `▾` when a plan is set, Take breather when banked), `In focus · Writing ☉` (the clock, named Pause; End), `Paused · Writing ☉` (the clock, named Resume; End), `Breather` (Return early). The honesty question replaces the centre and right until answered (the whole row on a phone). With a plan of both habit and length, Begin focus starts the session at once and `▾` opens the sheet that drops down from the bar; with none, Begin focus opens the sheet. In tending the clock shows the plan's length (`0:00` for untimed) with its habit beside it at the label size. An untimed session's clock counts up and its progress line stays empty. On phones the habit yields before the controls.
 - **The clock as the pause control:** in focus the clock is a button with no box, named for its action. A small engraved gold mark sits beside the digits: two thin bars while running, an outline triangle while paused. Outline only: no fill, glow or colour for mode. A 1px gold focus ring and a 44px hit area. Outside focus it is a plain timer.
-- **Views:** `Hive · Almanac · Grimoire` in the panel tabs' grammar (small caps, an underline rule for the current one, no boxes): in the bar from 72rem, a strip under the ledger below it.
+- **Views:** `Hive · Almanac · Grimoire` as one segmented row at the label size on the ledger strip's second line, the view on screen filled (the State Rule).
 - **Progress line:** a gold hairline along the bottom edge that fills as a planned session runs, holds while paused, and runs down through a breather. Mode is never shown by hue.
 
-### Tending panel and focus panel
-- **Focus panel:** level, Conquest, Stone, Ready to tend. It only reads.
+### The column's tabs and panels
+- **Tabs:** `Orders · Strength · Buildings`, three equal slots in a segmented row at the label size (small caps), sharing their rules; the tab on show filled (the State Rule). A slot not yet disclosed stands empty.
+- **Panels:** one on show. Each is a list of rows in the ledger's `name · number · effect` form, its controls at the row's right, wrapping beneath the readout when the column is too narrow for both. The push words are one segmented row. The build plan's next kind is outlined, not filled.
+- **Reports:** the honesty and return reports are a card in a thin gold rule over the column, the map beside them already showing the hive as it now stands.
 
 ### Inspector
-- **Character:** a fixed engraved cartouche for readouts, never a tooltip. Docked at the top of the side column; with nothing selected it is empty, at the same size (The No-Shift Rule). A second click on the cell inspected clears it.
-- **Shape:** a 1px gold rule on all sides, square corners, minimum height 6.5rem so the column doesn't jump when it fills.
+- **Character:** a fixed engraved cartouche for readouts, never a tooltip. At the top of the column, at a fixed height (10rem); with nothing selected it is empty, at the same size (The No-Shift Rule). A second click on the cell inspected clears it.
+- **Shape:** a 1px gold rule on all sides, square corners, one fixed height whatever it holds; anything longer scrolls inside it. Empty, its rule is fainter (0.35).
 - **Content:** at most five readout lines, wrapped with `pre-wrap` so the spaces in readouts hold. A sanctum's name line is dimmed to 0.6.
 
 ### Planet row
@@ -215,13 +220,13 @@ The plate's figure, an SVG of hexes. Each cell is a gold outline with no fill, b
 - **Character:** readouts that happen to be pressable, not buttons that look like buttons.
 - **Rest:** transparent, with a 1px transparent border, inheriting the serif and gold.
 - **Hover:** the rule appears in full gold (a clear outline, meaning available).
-- **Picked (inset):** a gold border plus an inset double ring (2px ground, then 1px gold), the "inset = selected" grammar in HTML.
+- **Picked:** the State Rule's solid gold fill, near-black text.
 
 ### Buttons
 - **Character:** engraved controls, the same serif and gold as every readout.
 - **Shape:** a 1px gold rule on all sides, square corners, padding 0.2rem 0.75rem, transparent ground.
-- **Hover:** the rule doubles (an inset 1px gold line), a heavier line, never a fill.
-- **Pressed:** inset, as a picked allowance readout is (2px ground, then 1px gold, inside the rule).
+- **Hover:** a faint gold wash behind the words (the gold at 12%), never a shadow.
+- **Pressed:** the wash deepens (22%) while held. A toggle or a choice that is on (`aria-pressed`, a tab `aria-selected`) takes the solid gold fill with near-black text.
 - **Focus:** a 1px gold outline offset 2px, on every focusable element.
 - **Disabled:** 40% opacity, no hover line.
 - Used by `Begin focus`, `End focus`, the honesty answers, `Reload`, `Export` and `Import`. Adjacent buttons with no separator between them sit 0.5rem apart.
@@ -234,13 +239,13 @@ Text selection is gold with ground-coloured text. The caret in the save field is
 - **Disclosure:** a `summary` drops the browser's triangle for a drawn line chevron (a corner of two 1px gold strokes) that points right when closed and down when open.
 
 ### Sheet form (Begin focus)
-A form on a two-column grid: labels in small caps (0.72) in the first column, controls aligned in the second. A choice among a few values is one **segmented row**: equal-width segments sharing their rules, the chosen one drawn with the pressed double rule. A follow-up field (custom minutes) sits inline after the segments and wraps under them when narrow. The actions sit at the right under a faint rule (1px gold at 0.3): the primary action is the engraved button, Cancel a **quiet control**.
+A form on a two-column grid: labels in small caps (0.72) in the first column, controls aligned in the second. A choice among a few values is one **segmented row**: equal-width segments sharing their rules, the chosen one filled (the State Rule). A follow-up field (custom minutes) sits inline after the segments and wraps under them when narrow. The actions sit at the right under a faint rule (1px gold at 0.3): the primary action is the engraved button, Cancel a **quiet control**.
 
 ### Quiet control
 `button.quiet`: no rule at rest and gold at 0.72; the rule appears on hover, as an allowance readout's does. For secondary actions beside an engraved one (Cancel, `+ New habit`, the Grimoire's way back).
 
 ### Two-pane view (Grimoire)
-From 48rem an index pane (`clamp(13rem, 24vw, 17rem)`) at the left and the item at the right, divided by a faint full-height rule. The index lists names in the tabs' grammar: no boxes, gold at 0.72, the opened one full gold and underlined. Each pane scrolls inside itself; the view never scrolls. On a phone the index and the item take turns: opening an entry shows it alone, led by a quiet `All entries` control with a drawn left chevron. Nothing opened shows one quiet line in the item pane.
+From 48rem an index pane (`clamp(13rem, 24vw, 17rem)`) at the left and the item at the right, divided by a faint full-height rule. The index lists names in the tabs' grammar: no boxes, gold at 0.72, the opened one filled (the State Rule). Each pane scrolls inside itself; the view never scrolls. On a phone the index and the item take turns: opening an entry shows it alone, led by a quiet `All entries` control with a drawn left chevron. Nothing opened shows one quiet line in the item pane.
 
 ### Almanac
 Each habit is a block under a faint rule: its two readout lines across, then labelled rows (7 days, 30 days, Intention, Planet) with values aligned in one column. A day strip is a baseline with a 1px gold stroke per day, scaled to the fullest day; a day with no time is a short tick at 0.35, so the strip reads as days. The history is a table: small-caps column heads over a gold rule, day and habit left, time and yield right-aligned in tabular figures. From 64rem the history stands beside the habits, the Save disclosure under them; in one column Save comes before the history.
@@ -255,7 +260,7 @@ A textarea in the form-field grammar, monospace text, up to 40rem wide, inside t
 
 ### Do:
 - **Do** draw every new element as gold line on the ground first, and ask whether it needs anything more.
-- **Do** express state with the outline grammar (muted, clear, inset, engraved, broken), changing stroke width, dash and opacity.
+- **Do** express a control's state with the State Rule (muted, clear, wash, fill, engraved), and the map's with line weight, dash and opacity.
 - **Do** keep the two side hues on what belongs to a side (bees, a front cell's hold, its notches), and say the side in words wherever it is named, so hue is never the only signal.
 - **Do** set every changing number with tabular numerals, in the `name · number · effect` shape.
 - **Do** keep the Inspector a fixed panel with a stable minimum height.
@@ -266,7 +271,7 @@ A textarea in the form-field grammar, monospace text, up to 40rem wide, inside t
 ### Don't:
 - **Don't** use hue for state, emphasis, warnings or decoration. Hue is side (The Side Rule).
 - **Don't** add tints or shades of gold as tokens; vary opacity and stroke width instead.
-- **Don't** fill hexes, panels or buttons with colour, and don't add drop shadows, gradients or glows.
+- **Don't** fill hexes, panels or buttons with colour, and don't add drop shadows, gradients or glows. The one fill in the chrome is the State Rule's solid gold: selected or on.
 - **Don't** round corners on any HTML element.
 - **Don't** add hover tooltips; inspection is a click into the Inspector (a zodiac sign, decan or Queen item also previews there on hover or keyboard focus, and only its click buys).
 - **Don't** add a second text typeface, bold weights, or sizes beyond clock, label and body.
