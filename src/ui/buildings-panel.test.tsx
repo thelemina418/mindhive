@@ -4,7 +4,7 @@ import { render } from 'preact';
 import { signal } from '@preact/signals';
 import { App, type View } from './App';
 import { createHost } from './host';
-import { advanceTo, apply, initialState } from '../engine/engine';
+import { advanceTo, affects, apply, initialState } from '../engine/engine';
 
 const MIN = 60_000;
 
@@ -121,6 +121,22 @@ describe('the buildings panel (spec 04, Placement and sites)', () => {
     expect(armed(app.root)).toEqual([]);
     expect(app.host.state.value.buildings).toEqual({});
     expect(app.selected.value).toBe('0,0');
+  });
+
+  it('previews what the armed kind would act on from the pointed cell (#302)', () => {
+    const app = saved(15);
+    const related = () => [...app.root.querySelectorAll('svg.map .related [data-related]')].map((g) => g.getAttribute('data-related')).sort();
+    kindButton(app.root, 'fort').click();
+    app.pass(16);
+    cell(app.root, '1,0').dispatchEvent(new PointerEvent('pointerenter', { pointerType: 'mouse', bubbles: false }));
+    app.pass(16);
+    const would = affects(app.host.state.value, 'fort', '1,0').sort();
+    expect(would.length).toBeGreaterThan(0);
+    expect(related()).toEqual(would);
+    // Disarmed, the same cell marks what stands on it: nothing.
+    kindButton(app.root, 'fort').click();
+    app.pass(16);
+    expect(related()).toEqual([]);
   });
 
   it('draws a site faint and reads it in the Inspector: its kind and costs, and why it waits, with Move and Take down', () => {

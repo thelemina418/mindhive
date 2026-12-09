@@ -36,6 +36,7 @@ export { allowance, buildingsReadout, kindsHeld, points, pointsUsed, price, show
 export { mayMove, mayPlace, placedAs } from './placement';
 export { bees, cellHoneyRate, hatchingNow, honeyRate, nursesHatching, judged, posts, recoveryOn, shellRecoveryOn, strikes, type Bees, type Post } from './hive';
 export { byKey, fallen, fallsIn, fortCovers, fortRecovery, front, frontWord, hiveFront, hiveFrontOf, hiveRecovery, judge, notches, press, pushedOn, spurStrike, standsFast, strikeOrder, type Aim, type FrontWord, type Judgement } from './front';
+export { affects, attackers, related } from './affects';
 export { permits, waitsFor, type Intent, type Permit, type Wait } from './permits';
 export { almanac, almanacNow, dayView, type Almanac, type AlmanacDay, type AlmanacHabit, type AlmanacRow, type AlmanacStats, type DayBlock, type DayView, type LocalDay } from './almanac';
 export { levelOf, levelProgress, levelThreshold, planetLevel, type LevelProgress } from './levels';

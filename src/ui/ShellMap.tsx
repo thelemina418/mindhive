@@ -16,6 +16,11 @@
  * selects it for the Inspector (or ends a building's move, `onCell`). In
  * tending a drag that starts on a building or site carries it to the cell it
  * is let go on (`carries`, `onCarry`); a drag anywhere else pans.
+ * Pointing at a cell with a mouse previews it (`pointed`, #302; DESIGN.md,
+ * The Pointing Rule): a copy of it is drawn over its neighbours, lifted, with
+ * the bright outline of a selected cell, and the cells the Inspector's cell
+ * acts on (`related`) are lightly marked. A touch never points: the tapped
+ * cell keeps its bright outline, unlifted.
  * Cells and marks carry data attributes (`data-cell`, `data-notches`,
  * `data-struck` on a cell the hive strikes now; `data-mark`, `data-post`,
  * `data-at`, `data-x`, `data-y`) for `npm run measure -- --record`.
@@ -24,7 +29,7 @@
  */
 import type { Signal } from '@preact/signals';
 import { useEffect, useId, useRef } from 'preact/hooks';
-import { depthOf, front, fullShellHold, HEART, heartOf, hiveFront, mapCells, neighbours, notches, pushedOn, rallyInEffect, recoveryOn, shellOf, shellRecoveryOn, strikes, TUNING, type GameState, type Shell } from '../engine/engine';
+import { affects, depthOf, front, fullShellHold, HEART, heartOf, hiveFront, mapCells, neighbours, notches, pushedOn, rallyInEffect, recoveryOn, related, shellOf, shellRecoveryOn, strikes, TUNING, type BuildingKind, type GameState, type Shell } from '../engine/engine';
 import { cellLine } from './inspect';
 import { edgeTo, flourish, type Flourishes } from './flourish';
 import { centre, R } from './geometry';
@@ -39,6 +44,8 @@ const COMB = hex(0.88);
 const MASS = hex(1);
 const SEAM = hex(0.985);
 const PICKED = hex(0.9);
+/** A cell the Inspector's cell acts on: a light line inside it. */
+const NEAR = hex(0.78);
 
 const PAD = R * 1.2;
 
@@ -60,16 +67,21 @@ function watermark(shell: Shell): { x: number; y: number; size: number } {
   return { x: lo + (hi - lo) * 0.62, y: (heart.y + her.y) / 2 + R * 0.2, size: Math.min(shell.rows * R * 1.05, (hi - lo) * 0.6) };
 }
 
-const at = (key: string) => {
+/** A cell's centre on the map, by its key. */
+const centreOf = (key: string) => {
   const [q, r] = key.split(',').map(Number);
-  const c = centre({ q: q!, r: r! });
+  return centre({ q: q!, r: r! });
+};
+
+const at = (key: string) => {
+  const c = centreOf(key);
   return `translate(${c.x.toFixed(2)} ${c.y.toFixed(2)})`;
 };
 
 /** The rally marker (spec 04, Orders): a small pennant on a staff. `data-rally` marks it for tests. */
-function Rally() {
+function Rally({ ghost = false }: { ghost?: boolean }) {
   return (
-    <g class="rally" data-rally="true">
+    <g class="rally" data-rally={ghost ? undefined : 'true'}>
       <line x1={-2.5} y1={5.5} x2={-2.5} y2={-6} />
       <polygon points="-2.5,-6 4,-3.5 -2.5,-1" />
     </g>
@@ -90,13 +102,17 @@ export interface ShellMapProps {
   faint?: boolean;
   /** The pan and zoom: view state, kept by the screen across views, never saved. */
   viewport: Signal<Viewport>;
+  /** The cell a mouse points at, previewed in the Inspector, or null: UI state, never saved. Never set by a touch. */
+  pointed: Signal<string | null>;
   /** Whether a drag that starts on cell `key` carries what is on it, instead of panning. None carried when not given. */
   carries?: (key: string) => boolean;
   /** What a carry does once let go on another cell. */
   onCarry?: (from: string, to: string) => void;
+  /** The kind the buildings panel has armed to place, or null: the pointed cell previews what it would act on. */
+  armed?: BuildingKind | null;
 }
 
-export function ShellMap({ state, selected, wall, onCell = (key) => (selected.value = key), faint = false, viewport, carries, onCarry }: ShellMapProps) {
+export function ShellMap({ state, selected, wall, onCell = (key) => (selected.value = key), faint = false, viewport, pointed, carries, onCarry, armed = null }: ShellMapProps) {
   const now = wall();
   const swarmRef = useRef<Swarm | null>(null);
   // No hive has landed in the bivouac: no marks are settled, and none are kept for the attempt.
@@ -140,6 +156,41 @@ export function ShellMap({ state, selected, wall, onCell = (key) => (selected.va
   const herGround = places.filter((p) => cells[p.key]?.side === 'shell');
   const mark = watermark(shell);
   const quiet = still();
+  const lift = pointed.value !== null && cells[pointed.value] ? pointed.value : null;
+  // What the Inspector's cell acts on: the pointed cell's, else the selected one's. The bivouac's map has no front and no buildings at work.
+  const inspected = lift ?? (selected.value !== null && cells[selected.value] ? selected.value : null);
+  // With a kind armed to place, the pointed cell marks what that kind would act on from it (#302, #303).
+  const marked = faint ? [] : armed && lift ? affects(state, armed, lift) : inspected === null ? [] : related(state, inspected);
+  /** A cell's ground, placed by `transform`: comb on the hive's, her mass (with its seam) on hers. */
+  const ground = (key: string, side: 'hive' | 'shell', transform?: string) => {
+    if (side === 'hive') return <polygon key={key} class="ground comb" transform={transform} points={COMB} />;
+    const f = fill(key);
+    return (
+      <g key={key} class="ground mass" transform={transform}>
+        <polygon points={MASS} style={{ fill: f, stroke: f }} />
+        <polygon class="seam" points={SEAM} />
+      </g>
+    );
+  };
+  /** A cell's marks over its ground. A `ghost` (the lifted copy) carries no data attributes and never rises. */
+  const marks = (key: string, ghost: boolean) => {
+    const cell = cells[key]!;
+    const c = faint ? null : contest(key);
+    const building = state.buildings[key];
+    const site = state.sites[key];
+    return (
+      <>
+        <Pits yield={cell.yield} />
+        {key === HEART && <HiveHeart />}
+        {key === heart && <ShellHeart strokes={look.sigil} fallen={cell.side === 'hive'} />}
+        {c && <Walls {...c} />}
+        {building && <Building kind={building} rising={!ghost && rising.has(key)} ghost={ghost} />}
+        {site && <Building kind={site} site ghost={ghost} />}
+        {rally === key && <Rally ghost={ghost} />}
+        {(ghost || selected.value === key) && <polygon class="picked" points={PICKED} />}
+      </>
+    );
+  };
   return (
     <>
       <svg
@@ -148,6 +199,7 @@ export function ShellMap({ state, selected, wall, onCell = (key) => (selected.va
         viewBox={viewBox(viewport.value, frame)}
         role="group"
         aria-label="The map"
+        onPointerLeave={() => (pointed.value = null)}
         data-shell={shell.id}
         style={{ '--shell': look.hue, '--shell-dark': shellDark(look.hue) }}
       >
@@ -157,19 +209,14 @@ export function ShellMap({ state, selected, wall, onCell = (key) => (selected.va
               <polygon key={p.key} transform={at(p.key)} points={MASS} />
             ))}
           </clipPath>
+          <clipPath id={`${clip}-lift`}>
+            <polygon points={MASS} />
+          </clipPath>
         </defs>
         <g class="grounds">
           {places.map((p) => {
             const cell = cells[p.key];
-            if (!cell) return null;
-            if (cell.side === 'hive') return <polygon key={p.key} class="ground comb" transform={at(p.key)} points={COMB} />;
-            const f = fill(p.key);
-            return (
-              <g key={p.key} class="ground mass" transform={at(p.key)}>
-                <polygon points={MASS} style={{ fill: f, stroke: f }} />
-                <polygon class="seam" points={SEAM} />
-              </g>
-            );
+            return cell ? ground(p.key, cell.side, at(p.key)) : null;
           })}
         </g>
         {/* Her sigil, cut through her ground: erased as the hive takes it. */}
@@ -183,8 +230,6 @@ export function ShellMap({ state, selected, wall, onCell = (key) => (selected.va
           if (!cell) return null;
           const held = cell.side === 'hive';
           const c = faint ? null : contest(p.key);
-          const building = state.buildings[p.key];
-          const site = state.sites[p.key];
           return (
             <g
               key={p.key}
@@ -197,19 +242,38 @@ export function ShellMap({ state, selected, wall, onCell = (key) => (selected.va
               aria-label={cellLine(state, p.key)}
               aria-pressed={selected.value === p.key}
               onClick={() => onCell(p.key)}
+              onPointerEnter={(e) => {
+                if (e.pointerType === 'mouse') pointed.value = p.key;
+              }}
             >
               <polygon class="hit" points={MASS} />
-              <Pits yield={cell.yield} />
-              {p.key === HEART && <HiveHeart />}
-              {p.key === heart && <ShellHeart strokes={look.sigil} fallen={held} />}
-              {c && <Walls {...c} />}
-              {building && <Building kind={building} rising={rising.has(p.key)} />}
-              {site && <Building kind={site} site />}
-              {rally === p.key && <Rally />}
-              {selected.value === p.key && <polygon class="picked" points={PICKED} />}
+              {marks(p.key, false)}
             </g>
           );
         })}
+        {marked.length > 0 && (
+          <g class="related" aria-hidden="true">
+            {marked.map((key) => (
+              <polygon key={key} class={cells[key]!.side === 'hive' ? 'held' : 'shell'} data-related={key} transform={at(key)} points={NEAR} />
+            ))}
+          </g>
+        )}
+        {/* The pointed cell, drawn again over its neighbours and lifted (map.css); it takes no pointer, so the cells beneath still do. */}
+        {lift && (
+          <g key={lift} class={cells[lift]!.side === 'hive' ? 'lifted held' : 'lifted shell'} data-pointed={lift} transform={at(lift)} aria-hidden="true">
+            <g class="lift">
+              {ground(lift, cells[lift]!.side)}
+              {cells[lift]!.side === 'shell' && (
+                <g class="watermark" clip-path={`url(#${clip}-lift)`}>
+                  <g transform={`translate(${(mark.x - centreOf(lift).x).toFixed(2)} ${(mark.y - centreOf(lift).y).toFixed(2)})`}>
+                    <Sigil strokes={look.sigil} size={mark.size} width={2.2} />
+                  </g>
+                </g>
+              )}
+              {marks(lift, true)}
+            </g>
+          </g>
+        )}
         {flourishes && (
           <g class="flourishes" aria-hidden="true">
             {flourishes.running.map((f) => (

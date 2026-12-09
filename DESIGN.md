@@ -135,7 +135,7 @@ Don't:
 - Don't add tints or shades of gold as tokens; vary opacity and stroke width instead.
 - Don't fill panels or buttons with colour, and don't add drop shadows, gradients or glows anywhere. The one fill in the chrome is the State Rule's solid gold: selected or on. Fills belong to the map.
 - Don't round corners on any HTML element.
-- Don't add hover tooltips or a legend over the map; inspection is the fixed Inspector, and the Grimoire's plate "The map" is the key.
+- Don't add a tooltip, a floating card, explanatory text on hover or a legend over the map. Pointing at a cell previews it in the fixed Inspector and a click pins it (The Pointing Rule); the Grimoire's plate "The map" is the key.
 - Don't animate what isn't changing: no shimmer, breathing or idle motion, and no flourish of 600 ms or more.
 - Don't copy a sigil from an occult source or another game.
 - Don't add a second text typeface, bold weights, or sizes beyond clock, label and body.

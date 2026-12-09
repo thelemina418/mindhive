@@ -4,6 +4,7 @@
  * buildings and sites, the bees, and the flourishes. Warm colours are the
  * hive's (`--hive`, `--wax`, `--brood`); the shell's are her hue (`--shell`,
  * `--shell-dark`), which the map sets from sigils.ts. Nothing glows or flashes.
+ * The pointed cell lifts (The Pointing Rule).
  */
 :is(.map, .map-key) polygon,
 :is(.map, .map-key) line,
@@ -181,6 +182,45 @@
   stroke: var(--shell);
 }
 
+/*
+ * Pointing (DESIGN.md, The Pointing Rule; #302): the pointed cell drawn again
+ * over its neighbours, lifted 4.5% over 100 ms, its bright line a step thicker;
+ * never a shadow. The cells the Inspector's cell acts on take a light broken
+ * line in their own side's light. Neither takes the pointer.
+ */
+.map .lifted,
+.map .related {
+  pointer-events: none;
+}
+
+.map .lift {
+  transform: scale(1.045);
+  animation: lift 100ms ease-out both;
+}
+
+.map .lift .picked {
+  stroke-width: 1.4;
+}
+
+.map .related polygon {
+  fill: none;
+  stroke: var(--hive);
+  stroke-width: 0.45;
+  stroke-dasharray: 1.2 1.1;
+  stroke-linejoin: round;
+  opacity: 0.75;
+}
+
+.map .related .shell {
+  stroke: var(--shell);
+}
+
+@keyframes lift {
+  from {
+    transform: scale(1);
+  }
+}
+
 /* The bees: brood-dark marks on the wax, the workers quieter than the soldiers and nurses; a hundred hollow round a core. */
 :is(.map, .map-key) .bee .solid,
 :is(.map, .map-key) .bee .core {
@@ -205,6 +245,15 @@
 }
 
 .map.faint .cell[aria-pressed='true'] {
+  opacity: 0.8;
+}
+
+.map.faint .lifted .ground,
+.map.faint .lifted .watermark {
+  opacity: 0.45;
+}
+
+.map.faint .lifted .lift > :not(.ground, .watermark) {
   opacity: 0.8;
 }
 
@@ -290,6 +339,12 @@
   }
 
   .map .building[data-rising] {
+    animation: none;
+  }
+
+  /* Pointing: only the outline changes. */
+  .map .lift {
+    transform: none;
     animation: none;
   }
 }

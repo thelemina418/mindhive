@@ -73,7 +73,7 @@ Redrawn by #307 to the direction the author chose on #306 (the living hive, `phi
 
 The ledger shows, in this order: `Honey · 12 480 · +4.2/s`, `Bees · 61 · 40 workers · 21 soldiers`, and the front's word.
 
-Clicking a cell fills the Inspector, at most five lines. Examples:
+Clicking a cell fills the Inspector, at most five lines; on desktop, pointing at one previews it there until the pointer leaves the map (#302; DESIGN.md, The Pointing Rule). Examples:
 
 ```
 Lilith · depth 6 · deposit ×4
