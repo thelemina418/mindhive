@@ -5,14 +5,15 @@ import { signal } from '@preact/signals';
 import { App, type View } from './App';
 import { createHost } from './host';
 import { advanceTo, allowance, apply, HEART, type GameState } from '../engine/engine';
-import { acted, focusing } from '../engine/cadence.test-helper';
+import { acted, habited } from '../engine/cadence.test-helper';
+import { focusingPlaced } from '../engine/saved.test-helper';
 import { inspectorLines } from './inspect';
 
 const MIN = 60_000;
 const AT = 50 * MIN;
 
-/** A fresh game's first 50-minute session ended: a comb on -1,2 and a fort on 0,2. */
-const tended = (): GameState => acted(advanceTo(focusing(50), AT), { type: 'endFocus', at: AT });
+/** A fresh game's first 50-minute session ended, with a comb site marked on -1,2 and a fort site on 0,2: both raised in it. */
+const tended = (): GameState => acted(advanceTo(focusingPlaced(habited(), [['comb', '-1,2'], ['fort', '0,2']], 50), AT), { type: 'endFocus', at: AT });
 
 /** The App drawn through a host on a fake clock from `start` ms: `pass` moves the clock on and renders a frame. */
 function play(initial: GameState, start: number) {
@@ -121,7 +122,7 @@ describe('moving and taking down from the Inspector (spec 04, UI)', () => {
   });
 
   it('offers neither in focus', async () => {
-    const app = play(focusing(50), 0);
+    const app = play(focusingPlaced(habited(), [['comb', '-1,2'], ['fort', '0,2']], 50), 0);
     app.pass(AT - 1000);
     expect(app.host.state.value.session.mode).toBe('focus');
     expect(app.host.state.value.buildings['0,2']).toBe('fort');

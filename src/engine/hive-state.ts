@@ -1,6 +1,6 @@
 /**
  * The hive's part of the game state: its strength (spec 05), buildings and
- * build plan, orders (spec 04), life (spec 02), and the return report's start.
+ * sites, orders (spec 04), life (spec 02), and the return report's start.
  * Types and constants only; `state.ts` re-exports them.
  */
 import type { Num } from './num';
@@ -24,30 +24,25 @@ export const NO_STRENGTH: Strength = { levels: { brood: 0, stingers: 0, wax: 0 }
 /** A building's kind (spec 04, Buildings). */
 export type BuildingKind = 'comb' | 'fort' | 'spur' | 'nectary';
 
-/** The kinds, in the order the plan panel and the report list them. */
+/** The kinds, in the order the buildings panel and the report list them. */
 export const BUILDING_KINDS: readonly BuildingKind[] = ['comb', 'fort', 'spur', 'nectary'];
 
-/** The buildings standing: each cell key with its kind. */
+/** The buildings standing, or the sites marked: each cell key with its kind. */
 export type Buildings = Readonly<Record<string, BuildingKind>>;
+
+/**
+ * The attempt's Temenos mark (spec 04, Placement and sites): `unspent` from
+ * an attempt begun with Temenos held until the first building placed on held
+ * ground stands with its honey paid, then `spent`; `none` for an attempt
+ * begun without it.
+ */
+export type TemenosMark = 'unspent' | 'spent' | 'none';
 
 /** A count for each kind: deployments, or buildings lost. */
 export type ByKind = Readonly<Record<BuildingKind, number>>;
 
 /** None of any kind. */
 export const NO_KINDS: ByKind = { comb: 0, fort: 0, spur: 0, nectary: 0 };
-
-/**
- * The build plan (spec 04, Buildings): its kinds in order, at most
- * `TUNING.plan.length`, and the index of the next to deploy (0 for an empty
- * plan). It waits on that kind until it deploys, then moves on, cycling.
- */
-export interface BuildPlan {
-  readonly kinds: readonly BuildingKind[];
-  readonly next: number;
-}
-
-/** A new game's plan: `comb · fort · comb`, at its first kind. */
-export const DEFAULT_PLAN: BuildPlan = { kinds: ['comb', 'fort', 'comb'], next: 0 };
 
 /** The push (GLOSSARY.md, Push): which front cells the soldiers strike first. */
 export type Push = 'wide' | 'deposits' | 'heart';

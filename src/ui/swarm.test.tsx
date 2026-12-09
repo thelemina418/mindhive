@@ -146,7 +146,7 @@ describe('the Swarm control (spec 06, UI)', () => {
     expect(map.querySelectorAll('.bee').length).toBeGreaterThan(0);
     expect(buttonNamed(app.root, 'Begin focus')).toBeDefined();
     // The Goal's first line, as on every attempt; the heart comes once a comb stands on a deposit.
-    expect(text(app.root.querySelector('.goal'))).toBe('Deploy a comb on a deposit');
+    expect(text(app.root.querySelector('.goal'))).toBe('Place a comb on a deposit');
   });
 
   it('asks once, in one line, from a shell that still stands', async () => {

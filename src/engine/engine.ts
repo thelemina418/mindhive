@@ -13,8 +13,7 @@ import { noteConcepts, readEntry } from './grimoire';
 import { play } from './play';
 import { setCastes, setNurses, setPush } from './orders';
 import { setRally } from './rally';
-import { editPlan } from './plan-edits';
-import { moveBuilding, takeDown } from './building-moves';
+import { moveBuilding, place, takeDown } from './placement';
 import { buyLevel, buyPoint } from './buying';
 import { swarm } from './swarm';
 import { chooseShell, leaveBivouac } from './bivouac';
@@ -33,9 +32,10 @@ export { isShellId, LAST_NAMED, ladderTo, SHELLS, shellAt, shellById, shellOf, t
 export { toSeed } from './rng';
 export { isShare, ordersReadout, SHARE_STEP } from './orders';
 export { byRally, nearestRally, rallyInEffect, scattered } from './rally';
-export { allowance, deploySite, kindsHeld, planReadout, points, price, showsBuildPlan, type PlanItem } from './buildings';
+export { allowance, buildingsReadout, kindsHeld, points, pointsUsed, price, showsBuildings, siteLine, siteWaits, type KindItem } from './buildings';
+export { mayMove, mayPlace, placedAs } from './placement';
 export { bees, cellHoneyRate, hatchingNow, honeyRate, nursesHatching, judged, posts, recoveryOn, shellRecoveryOn, strikes, type Bees, type Post } from './hive';
-export { fallen, fallsIn, fortRecovery, front, frontWord, hiveFront, hiveRecovery, judge, notches, press, pushedOn, standsFast, type FrontWord, type Judgement } from './front';
+export { byKey, fallen, fallsIn, fortCovers, fortRecovery, front, frontWord, hiveFront, hiveFrontOf, hiveRecovery, judge, notches, press, pushedOn, spurStrike, standsFast, strikeOrder, type Aim, type FrontWord, type Judgement } from './front';
 export { permits, waitsFor, type Intent, type Permit, type Wait } from './permits';
 export { almanac, almanacNow, dayView, type Almanac, type AlmanacDay, type AlmanacHabit, type AlmanacRow, type AlmanacStats, type DayBlock, type DayView, type LocalDay } from './almanac';
 export { levelOf, levelProgress, levelThreshold, planetLevel, type LevelProgress } from './levels';
@@ -54,7 +54,7 @@ export { ladderReadout, type ShellReadout } from './bivouac';
 export { queenReadout, type PowerReadout } from './queen-readout';
 export { MOST_LEVELS, POWER_NAMES } from './queen';
 export { isVowId, showsVows, vowReadout, vowsNow, type VowReadout } from './vows';
-export { levelPrice, strengthFactor, strikePerSoldier } from './strength';
+export { holdingFactor, levelPrice, strengthFactor, strikePerSoldier } from './strength';
 export { mayBuyLevel, showsStrength, strengthReadout, type LevelReadout, type Per, type StrengthReadout } from './buying';
 export { wholeMinutes } from './minutes';
 export { seeOpening, showsOpening } from './opening';
@@ -123,10 +123,8 @@ export function apply(state: GameState, action: Action): GameState {
       return setPush(state, action.push);
     case 'setRally':
       return setRally(state, action.rally);
-    case 'addToPlan':
-    case 'removeFromPlan':
-    case 'movePlanItem':
-      return editPlan(state, action);
+    case 'place':
+      return place(state, action.kind, action.cell);
     case 'moveBuilding':
       return moveBuilding(state, action.from, action.to);
     case 'takeDown':

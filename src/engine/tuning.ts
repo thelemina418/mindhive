@@ -90,7 +90,7 @@ export const TUNING = {
    * `price × growth^level` royal jelly. Fecund multiplies an attempt's
    * starting brood by `factor^level`, Viaticum starts it with `amount × level`
    * honey, Quickening multiplies the hatching by `factor^level`, and Temenos
-   * (one level) begins it with the build plan's first kind standing.
+   * (one level) stands its first building placed on held ground with its honey paid.
    */
   queen: {
     fecund: { price: 5, growth: 2, factor: 1.5 },
@@ -199,8 +199,6 @@ export const TUNING = {
     wax: { factor: 1.5, price: 30000, growth: 3 },
     point: { price: 60000, growth: 3 },
   },
-  /** The build plan (spec 04, Buildings): at most `length` kinds. */
-  plan: { length: 8 },
   /**
    * The front's word (spec 02), in simulated seconds: `Advancing` while ground
    * was gained within `advancing`, `Pushed back` while lost within

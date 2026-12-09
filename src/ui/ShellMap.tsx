@@ -8,11 +8,14 @@
  * The hive's ground is beeswax comb, soft-walled cells; the shell's one
  * unbroken mass in her hue, darkening with depth, her sigil cut large through
  * it, so the hive erases it as it takes her ground (`sigils.ts`). A deposit is
- * pitted, a building a brood-dark silhouette (`mapArt.tsx`). Along the front,
+ * pitted, a building a brood-dark silhouette, a site the same in outline
+ * only (spec 04, Placement and sites; `mapArt.tsx`). Along the front,
  * each cell walls the edges where the sides meet, as long as its hold, and the
  * other side's teeth bite in across them. Over it all, the bees as tiered
  * marks (`marks.ts`), and the flourishes (`flourish.ts`). Clicking a cell
- * selects it for the Inspector (or ends a building's move, `onCell`).
+ * selects it for the Inspector (or ends a building's move, `onCell`). In
+ * tending a drag that starts on a building or site carries it to the cell it
+ * is let go on (`carries`, `onCarry`); a drag anywhere else pans.
  * Cells and marks carry data attributes (`data-cell`, `data-notches`,
  * `data-struck` on a cell the hive strikes now; `data-mark`, `data-post`,
  * `data-at`, `data-x`, `data-y`) for `npm run measure -- --record`.
@@ -87,9 +90,13 @@ export interface ShellMapProps {
   faint?: boolean;
   /** The pan and zoom: view state, kept by the screen across views, never saved. */
   viewport: Signal<Viewport>;
+  /** Whether a drag that starts on cell `key` carries what is on it, instead of panning. None carried when not given. */
+  carries?: (key: string) => boolean;
+  /** What a carry does once let go on another cell. */
+  onCarry?: (from: string, to: string) => void;
 }
 
-export function ShellMap({ state, selected, wall, onCell = (key) => (selected.value = key), faint = false, viewport }: ShellMapProps) {
+export function ShellMap({ state, selected, wall, onCell = (key) => (selected.value = key), faint = false, viewport, carries, onCarry }: ShellMapProps) {
   const now = wall();
   const swarmRef = useRef<Swarm | null>(null);
   // No hive has landed in the bivouac: no marks are settled, and none are kept for the attempt.
@@ -101,7 +108,7 @@ export function ShellMap({ state, selected, wall, onCell = (key) => (selected.va
   const look = lookOf(shell);
   const heart = heartOf(shell);
   const frame = frameOf(shell);
-  const nav = navigationFor(viewport, frame);
+  const nav = navigationFor(viewport, frame, carries && onCarry ? { carries, onCarry } : null);
   // Another shell's ground (the bivouac's choice, a new attempt) opens fitted.
   const fittedFor = useRef(shell.id);
   useEffect(() => {
@@ -177,6 +184,7 @@ export function ShellMap({ state, selected, wall, onCell = (key) => (selected.va
           const held = cell.side === 'hive';
           const c = faint ? null : contest(p.key);
           const building = state.buildings[p.key];
+          const site = state.sites[p.key];
           return (
             <g
               key={p.key}
@@ -196,6 +204,7 @@ export function ShellMap({ state, selected, wall, onCell = (key) => (selected.va
               {p.key === heart && <ShellHeart strokes={look.sigil} fallen={held} />}
               {c && <Walls {...c} />}
               {building && <Building kind={building} rising={rising.has(p.key)} />}
+              {site && <Building kind={site} site />}
               {rally === p.key && <Rally />}
               {selected.value === p.key && <polygon class="picked" points={PICKED} />}
             </g>

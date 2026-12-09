@@ -10,15 +10,14 @@ const MIN = 60_000;
 
 /**
  * The App drawn through a host on a fake clock, on the first screen with a
- * Writing habit (h1) and the build plan emptied, so the honey a session makes
- * is saved for strength.
+ * Writing habit (h1) and nothing placed, so the honey a session makes is
+ * saved for strength.
  */
 function play() {
   let t = 0;
   const steps: Action[] = [
     { type: 'seeOpening', at: 0 },
     { type: 'createHabit', name: 'Writing', planet: 'Moon', at: 0 },
-    ...[0, 0, 0].map((): Action => ({ type: 'removeFromPlan', index: 0, at: 0 })),
   ];
   const host = createHost(steps.reduce(apply, advanceTo(initialState(), 0)), t);
   const root = document.createElement('div');
@@ -164,7 +163,7 @@ describe('the strength panel (spec 05, UI)', () => {
   });
 });
 
-const plan = (root: Element) => root.querySelector('[aria-label="Build plan"]');
+const plan = (root: Element) => root.querySelector('[aria-label="Buildings"]');
 const allowanceLine = (root: Element) => text(plan(root)?.querySelector('.allowance .name')?.parentElement);
 const pointButton = (root: Element) => plan(root)?.querySelector<HTMLButtonElement>('button[aria-label^="Allowance point,"]') ?? null;
 
@@ -172,7 +171,7 @@ describe('the allowance point (spec 05, UI)', () => {
   it('sits beside the allowance readout once strength shows, its price on its button', () => {
     const app = play();
     app.session(10);
-    // About 630 honey: the build plan shows, strength doesn't, and nor does the point.
+    // About 630 honey: the buildings panel shows, strength doesn't, and nor does the point.
     expect(plan(app.root)).not.toBeNull();
     expect(pointButton(app.root)).toBeNull();
     app.session(120);

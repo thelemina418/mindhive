@@ -1,7 +1,8 @@
 /** `?shell=` in development builds (spec 06, The map): a new game on any shell, for `npm run measure`. */
 import { describe, expect, it } from 'vitest';
 import { shellParam, standing } from './shell-param';
-import { bees, holdsNurses, initialState, kindsHeld, deploySite, posts, HEART } from '../engine/engine';
+import { bees, holdsNurses, initialState, kindsHeld, posts, HEART } from '../engine/engine';
+import { siteFor } from '../pace/sites';
 
 describe('the development shell', () => {
   it('names the shell a new game begins on', () => {
@@ -20,7 +21,7 @@ describe('the development spur (spec 07, for `npm run measure -- --spur`)', () =
     const fresh = initialState(5, 'ghagsheblah');
     const s = standing('?shell=ghagsheblah&standing=spur', fresh);
     expect(kindsHeld(s)).toContain('spur');
-    expect(Object.entries(s.buildings)).toEqual([[deploySite(fresh, 'spur'), 'spur']]);
+    expect(Object.entries(s.buildings)).toEqual([[siteFor(fresh, 'spur'), 'spur']]);
     expect(s.hive.deployed.spur).toBe(1);
   });
 

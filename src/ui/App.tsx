@@ -1,10 +1,11 @@
 import { useSignal, type ReadonlySignal, type Signal } from '@preact/signals';
 import { useEffect, useRef } from 'preact/hooks';
-import { goal, hasUnseen, inBivouac, waitsFor, showsCarried, showsOpening, type Action, type GameState } from '../engine/engine';
+import { goal, hasUnseen, inBivouac, permits, waitsFor, showsCarried, showsOpening, type Action, type BuildingKind, type GameState } from '../engine/engine';
 import type { Refusal } from '../save/store';
 import { AlmanacView } from './Almanac';
 import { ledgerLines } from './inspect';
-import { cancelPick, clickCell } from './Inspector';
+import { cancelPick, clickCell, disarmOnEscape, type Picks } from './Inspector';
+import { sender } from './send';
 import { ShellMap } from './ShellMap';
 import { FIT, type Viewport } from './viewport';
 import { localDayKey } from './host';
@@ -44,8 +45,8 @@ export const showsAlmanac = (s: GameState): boolean => s.history.length > 0;
  * a planet grants an option, spec 07, and the views once the Almanac is
  * disclosed, spec 03), then the hive screen's frame (#301): the map of the
  * hive and Lilith at the left, and the column at the right, the Inspector
- * above the tabbed panels, the orders first (spec 04), the build plan and the
- * strength panel as each is disclosed (`Column`), the return report over
+ * above the tabbed panels, the orders first (spec 04), the buildings panel
+ * and the strength panel as each is disclosed (`Column`), the return report over
  * them while owed. The Almanac holds the save controls and the Settings, and
  * the Grimoire comes with it. Between attempts the bivouac keeps the frame:
  * the chosen shell's map drawn faint, and the bivouac's panel in the
@@ -62,15 +63,25 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves }:
   // The Grimoire entry opened: UI state, never saved.
   const entry = useSignal<Page | null>(null);
   useEffect(() => listenForSheetDismissal(document, begin), [begin]);
-  // The building a `Move` has armed to move, while the next click on the map waits: UI state, never saved.
+  // The building or site a `Move` has armed to move, while the next click on the map waits, and the kind the buildings panel has armed to place: UI state, never saved.
   const moving = useSignal<string | null>(null);
+  const armed = useSignal<BuildingKind | null>(null);
+  const picks: Picks = { armed, moving };
   // The map's pan and zoom, kept across views and modes: view state, never saved, never a tending action.
   const viewport = useSignal<Viewport>(FIT);
   // The column's tab on show, and the tabs disclosed while the page is open: a tab appears once and stays in its slot. UI state, never saved.
   const tab = useSignal<Tab>('orders');
   const disclosed = useRef(new Set<Tab>(['orders']));
-  const armed = moving.value !== null;
-  useEffect(() => (armed ? cancelPick(document, moving) : undefined), [armed, moving]);
+  const pickArmed = moving.value !== null;
+  useEffect(() => (pickArmed ? cancelPick(document, moving) : undefined), [pickArmed, moving]);
+  const anyArmed = pickArmed || armed.value !== null;
+  useEffect(() => (anyArmed ? disarmOnEscape(document, { armed, moving }) : undefined), [anyArmed, armed, moving]);
+  // Placement waits for tending: a kind armed is disarmed as focus or a breather begins.
+  const placing = waitsFor(s, 'place') === null;
+  useEffect(() => {
+    if (!placing) armed.value = null;
+  }, [placing, armed]);
+  const send = sender(s, dispatch, now);
   // Viewing is never locked by the mode of play: once disclosed, each view opens in tending, focus and a breather alike. Only the hive's decisions wait, each control drawn disabled in its own view.
   const almanac = showsAlmanac(s);
   const screen = almanac ? view.value : 'hive';
@@ -146,13 +157,25 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves }:
         // The hive screen's frame (#301): the map takes everything at the left, the column its fixed width at the right; the bivouac keeps the same frame.
         <div class="frame" data-bivouac={bivouac || undefined}>
           <main class="hive">
+            {/* In tending a drag carries a building or site to any cell that would take it (spec 04, Placement and sites); a drag elsewhere pans. */}
             {bivouac ? (
               <ShellMap state={s} selected={selected} wall={wall} viewport={viewport} faint />
             ) : (
-              <ShellMap state={s} selected={selected} wall={wall} viewport={viewport} onCell={(key) => clickCell(s, key, moving, selected, dispatch, now)} />
+              <ShellMap
+                state={s}
+                selected={selected}
+                wall={wall}
+                viewport={viewport}
+                onCell={(key) => clickCell(s, key, picks, selected, dispatch, now)}
+                carries={(key) => Object.keys(s.map.cells).some((to) => permits(s, { type: 'moveBuilding', from: key, to }) === true)}
+                onCarry={(from, to) => {
+                  send({ type: 'moveBuilding', from, to });
+                  selected.value = to;
+                }}
+              />
             )}
           </main>
-          <Column state={s} dispatch={dispatch} now={now} selected={selected} moving={moving} tab={tab} disclosed={disclosed.current} />
+          <Column state={s} dispatch={dispatch} now={now} selected={selected} moving={moving} armed={armed} tab={tab} disclosed={disclosed.current} />
         </div>
       )}
     </div>

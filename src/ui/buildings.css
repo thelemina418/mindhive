@@ -1,40 +1,21 @@
-/* The build plan (spec 04, UI), the column's Buildings tab: its kinds one to a row, the next one outlined, then the kinds to add and the allowance. */
-.build-plan {
+/* The buildings panel (spec 04, Placement and sites), the column's Buildings tab: one button a kind, pressed while armed, then the allowance. */
+.buildings {
   display: flex;
   flex-direction: column;
   gap: 1rem;
 }
 
-.plan-kinds {
+/* The kinds sit closer than the orders' rows: each is one button. */
+.building-kinds {
   gap: 0.25rem;
 }
 
-.plan-kind {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.25rem 0.75rem;
-  padding: 0.2rem 0.5rem;
-  border: 1px solid transparent;
+.building-kind {
+  width: 100%;
+  text-align: left;
 }
 
-/* The next kind: a clear outline round its row. It is the plan's next, not a choice, so it takes no fill. */
-.plan-kind[aria-current='step'] {
-  border-color: var(--gold);
-}
-
-.plan-edits button {
-  min-width: 2rem;
-  padding: 0.2rem 0.4rem;
-}
-
-.plan-add {
-  flex-wrap: wrap;
-  margin-left: 0;
-}
-
-.build-plan .allowance {
+.buildings .allowance {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -44,7 +25,7 @@
 }
 
 /* The allowance point's priced button, at the row's right. */
-.build-plan .allowance button {
+.buildings .allowance button {
   margin-left: auto;
 }
 

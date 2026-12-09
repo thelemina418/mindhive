@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { acted } from './cadence.test-helper';
-import { saved } from './plan-edits.test-helper';
+import { saved } from './saved.test-helper';
 import { advance, advanceTo, apply, bees, permits, showsStrength, strengthReadout, strikes, type GameState } from './engine';
 
 const MIN = 60_000;

@@ -79,7 +79,7 @@ export interface LevelReadout {
   readonly affordable: boolean;
 }
 
-/** The next allowance point as the build plan reads it: the points bought, its price in honey, and whether the honey covers it. */
+/** The next allowance point as the buildings panel reads it: the points bought, its price in honey, and whether the honey covers it. */
 export interface PointReadout {
   readonly bought: number;
   readonly price: number;

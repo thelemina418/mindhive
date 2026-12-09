@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { depthOf, fullShellHold, heartOf, initialState, layOut, levelPrice, NO_STRENGTH, planReadout, price, SHELLS, shellAt, shellById, shellOf, TUNING } from './engine';
+import { depthOf, fullShellHold, heartOf, initialState, layOut, levelPrice, NO_STRENGTH, buildingsReadout, price, SHELLS, shellAt, shellById, shellOf, TUNING } from './engine';
 
 /** Lilith's layouts by seed, recorded from chunk 05's `layOut(seed)` before the shells came into one table: each cell's side, hold and yield. */
 const before = JSON.parse(readFileSync(join(import.meta.dirname, 'fixtures/lilith-layouts.json'), 'utf8')) as Record<string, Record<string, unknown>>;
@@ -81,7 +81,7 @@ describe('the shells (spec 06, Shells)', () => {
 
   it('prices strength and buildings at Lilith’s × `ladder.prices` a place, rounded to whole honey', () => {
     // Lilith keeps spec 05's prices: a comb 150 honey, a fort 400, the first level of stingers 10 000.
-    expect(planReadout(initialState(5)).kinds.map((k) => k.price)).toEqual(['150 honey', '400 honey', '150 honey']);
+    expect(buildingsReadout(initialState(5)).kinds.map((k) => k.price)).toEqual(['150 honey', '400 honey']);
     for (const s of SHELLS) {
       const factor = TUNING.ladder.prices ** s.place;
       expect([price(s, 'comb'), price(s, 'fort')]).toEqual([Math.round(150 * factor), Math.round(400 * factor)]);

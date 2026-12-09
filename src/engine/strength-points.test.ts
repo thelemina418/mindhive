@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { acted, habited } from './cadence.test-helper';
-import { focusingPlanned, saved } from './plan-edits.test-helper';
-import { advance, advanceTo, allowance, apply, permits, planReadout, showsStrength, strengthReadout, type GameState } from './engine';
+import { focusingPlaced, FOUR_COMBS, saved } from './saved.test-helper';
+import { advance, advanceTo, allowance, apply, buildingsReadout, permits, showsStrength, strengthReadout, type GameState } from './engine';
 
 const MIN = 60_000;
 /** A 130-minute session saved: 68 192 honey (☉'s blessing at level 2 included), enough for the first point. */
@@ -18,7 +18,7 @@ describe('buying an allowance point (spec 05, Engine)', () => {
     expect(bought.strength.points).toBe(1);
     expect(s.honey.sub(bought.honey).toNumber()).toBe(60000);
     expect(allowance(bought)).toEqual({ used: 0, total: 4 });
-    expect(planReadout(bought).allowance).toBe('0 of 4');
+    expect(buildingsReadout(bought).allowance).toBe('0 of 4');
   });
 });
 
@@ -56,14 +56,14 @@ describe('the allowance point’s price and waits (spec 05, Engine)', () => {
 
 const WAITED = 120 * MIN;
 
-/** A fresh game's plan `comb · comb · comb · comb` played 2 hours: three combs stand, the fourth waits on points, honey piled. */
+/** A fresh game with four comb sites played 2 hours: three combs stand, the fourth waits on points, honey piled. */
 function waiting(): GameState {
-  const s = advanceTo(focusingPlanned(habited(), ['comb', 'comb', 'comb', 'comb'], 120), WAITED);
+  const s = advanceTo(focusingPlaced(habited(), FOUR_COMBS, 120), WAITED);
   return acted(s, { type: 'endFocus', at: WAITED }, { type: 'dismiss', at: WAITED });
 }
 
 describe('a bought point in play (spec 05, Engine)', () => {
-  it('lets a plan waiting on points deploy its next kind in the next played second', () => {
+  it('lets a site waiting on points be raised in the next played second', () => {
     const s = waiting();
     const at = WAITED;
     expect(allowance(s)).toEqual({ used: 3, total: 3 });

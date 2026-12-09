@@ -1,5 +1,5 @@
 /*
- * The column's panels (#301): the orders, the strength panel, the build plan
+ * The column's panels (#301): the orders, the strength panel, the buildings panel
  * and the bivouac's, each a list of rows in the ledger's `name · number ·
  * effect` form with its controls at the row's right, wrapping beneath the
  * readout when the column is too narrow for both. Tokens are on :root in style.css.
@@ -7,7 +7,7 @@
 
 .orders,
 .strength-kinds,
-.plan-kinds {
+.building-kinds {
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
@@ -33,7 +33,7 @@
 
 .order .name,
 .strength .name,
-.build-plan .name,
+.buildings .name,
 .bivouac-row .name {
   font-size: 0.8rem;
   font-variant-caps: small-caps;
@@ -43,9 +43,7 @@
 
 /* The controls keep to the right, on the readout's line or, wrapped, under it. */
 .orders .steps,
-.orders .choice,
-.plan-edits,
-.plan-add {
+.orders .choice {
   display: flex;
   gap: 0.2rem;
   margin-left: auto;

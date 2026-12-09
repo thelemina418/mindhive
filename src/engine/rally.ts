@@ -1,7 +1,8 @@
 /**
  * The rally marker (spec 04, Orders): one cell of the map, or none, set in
- * tending. Soldiers favour front cells near it (its pull is in `pushKey`),
- * and deployment breaks its ties toward it. Pure.
+ * tending. Soldiers favour front cells near it (its pull is in `pushKey`).
+ * It steers soldiers only (ADR 0018); the plain player's sites break their
+ * ties toward it (`src/pace/sites.ts`). Pure.
  */
 import { byKey, front } from './front';
 import { depthOf, distance } from './map';
@@ -20,7 +21,7 @@ export const scattered = (state: GameState): boolean => state.ladder.shell === C
 export const rallyInEffect = (state: GameState): string | null => (scattered(state) ? null : state.orders.rally);
 
 /**
- * Deployment's tie-break (spec 04, Buildings), as a sort's comparison: among
+ * The plain player's tie-break for its sites (`src/pace/sites.ts`), as a sort's comparison: among
  * cells its own rule ranks equal, the one nearest the rally marker first,
  * then by key. With no marker, by key alone.
  */

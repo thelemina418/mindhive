@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { advance, allowance, apply, carriedReadout, CONCEPTS, deploySite, grantName, grimoireEntries, kindsHeld, permits, planetReadout, strikes, TUNING, type GameState } from './engine';
+import { advance, allowance, apply, carriedReadout, CONCEPTS, grantName, grimoireEntries, kindsHeld, permits, planetReadout, strikes, TUNING, type GameState } from './engine';
 import { acted, habited } from './cadence.test-helper';
 import { crafted } from './ground.test-helper';
-import { planned } from './plan-edits.test-helper';
+import { placed } from './saved.test-helper';
 import { D } from './num';
 
 /** ♂'s level 1, where it grants the spur: half an hour. */
@@ -34,40 +34,12 @@ describe('the spur granted (spec 07, The options)', () => {
     expect(CONCEPTS.indexOf('Spur')).toBe(CONCEPTS.indexOf('Fort') + 1);
   });
 
-  it('the build plan refuses it before the level and takes it in tending after', () => {
+  it('placement refuses it before the level and takes it in tending after', () => {
     const before = mars(MARS_1 - 1);
-    expect(permits(before, { type: 'addToPlan', kind: 'spur' })).toEqual({ refused: true });
-    expect(apply(before, { type: 'addToPlan', kind: 'spur', at: 0 })).toBe(before);
-    const after = acted(mars(MARS_1), { type: 'addToPlan', kind: 'spur', at: 0 });
-    expect(after.buildPlan.kinds).toEqual(['comb', 'fort', 'comb', 'spur']);
-  });
-});
-
-describe('where a spur deploys (spec 07, The kinds)', () => {
-  // 100 bees, 35 soldiers, the push wide: the strike falls on -1,2 first (21/s), then 0,2 and 1,-2.
-  // The hive holds 2,0 too, the hardest pressed (a fort's), and 1,0 is a ×8 deposit (a comb's).
-  const ground = (): GameState => crafted({ '2,0': { side: 'hive', hold: D(100) }, '1,0': { yield: 8 } }, 100);
-
-  it('takes the free held front cell beside the shell cell struck first', () => {
-    expect(Object.keys(strikes(ground()))[0]).toBe('-1,2');
-    expect(deploySite(ground(), 'spur')).toBe('0,1');
-  });
-
-  it('stands apart from the cells comb’s and fort’s rules choose', () => {
-    expect(deploySite(ground(), 'comb')).toBe('1,0');
-    expect(deploySite(ground(), 'fort')).toBe('2,0');
-  });
-
-  it('follows the rally marker’s pull on the strike', () => {
-    // A marker at 2,-2 pulls the strike onto it first: beside it the hive holds only 1,-1.
-    const s = acted(ground(), { type: 'setRally', rally: '2,-2', at: 0 });
-    expect(Object.keys(strikes(s))[0]).toBe('2,-2');
-    expect(deploySite(s, 'spur')).toBe('1,-1');
-  });
-
-  it('a second spur goes beside the first-struck cell no spur faces yet', () => {
-    // 0,1 faces -1,2 (and 0,2): the next struck, 1,-2, is faced from 1,-1.
-    expect(deploySite({ ...ground(), buildings: { '0,1': 'spur' } }, 'spur')).toBe('1,-1');
+    expect(permits(before, { type: 'place', kind: 'spur', cell: '0,1' })).toEqual({ refused: true });
+    expect(apply(before, { type: 'place', kind: 'spur', cell: '0,1', at: 0 })).toBe(before);
+    const after = acted(mars(MARS_1), { type: 'place', kind: 'spur', cell: '0,1', at: 0 });
+    expect(after.sites).toEqual({ '0,1': 'spur' });
   });
 });
 
@@ -97,7 +69,7 @@ describe('a spur at work (spec 07, The kinds)', () => {
 
 describe('a spur deployed (spec 07, The kinds)', () => {
   it('costs its honey and 2 points of the allowance', () => {
-    const s = planned(mars(MARS_1, crafted({}, 100)), ['spur']);
+    const s = placed(mars(MARS_1, crafted({}, 100)), [['spur', '0,1']]);
     const after = advance({ ...s, honey: D(1000) }, 1, 'focus');
     expect(after.buildings).toEqual({ '0,1': 'spur' });
     expect(after.honey.toNumber()).toBeLessThan(1000 - TUNING.spur.price + 1);

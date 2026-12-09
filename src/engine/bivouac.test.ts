@@ -64,8 +64,10 @@ describe('leaving the bivouac (spec 06, The bivouac)', () => {
     expect(left.ladder.shell).toBe('gamaliel');
     expect(left.map).toEqual(layOut(b.map.seed, shellById('gamaliel')));
     expect(Object.keys(left.map.cells)).toHaveLength(mapCells(shellById('gamaliel')).length);
-    expect(left.buildPlan.next).toBe(0);
-    expect(goal(left)).toBe('Deploy a comb on a deposit');
+    expect(left.buildings).toEqual({});
+    expect(left.sites).toEqual({});
+    expect(left.temenos).toBe('none');
+    expect(goal(left)).toBe('Place a comb on a deposit');
     expect(permits(left, { type: 'beginFocus', habit: null, minutes: null })).toBe(true);
     expect(permits(left, { type: 'takeBreather' })).toBe(true);
   });

@@ -36,15 +36,17 @@ function play() {
 }
 
 const text = (el: Element | null | undefined) => el?.textContent?.replace(/\s+/g, ' ').trim();
-const panel = (root: Element) => root.querySelector('[aria-label="Build plan"]');
-const adds = (root: Element) => [...(panel(root)?.querySelectorAll('[aria-label="Add to the plan"] button') ?? [])].map((b) => b.getAttribute('aria-label'));
+const panel = (root: Element) => root.querySelector('[aria-label="Buildings"]');
+const kinds = (root: Element) => [...(panel(root)?.querySelectorAll('.building-kind') ?? [])].map((b) => text(b)?.split(' · ')[0]);
+const arm = (root: Element, kind: string) => [...panel(root)!.querySelectorAll<HTMLButtonElement>('.building-kind')].find((b) => text(b)?.startsWith(`${kind} ·`))!.click();
+const clickCell = (root: Element, key: string) => root.querySelector(`svg.map [data-cell="${key}"]`)!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
 
 afterEach(() => {
   document.body.innerHTML = '';
 });
 
 describe('the nectary in the app (spec 07, The kinds)', () => {
-  it('is offered by the build plan once ♀ grants it, deploys between deposits, rises and names its effect in the Inspector', () => {
+  it('is offered by the buildings panel once ♀ grants it, is placed off the deposits, rises and names its effect in the Inspector', () => {
     const app = play();
     const send = (action: Action) => {
       app.host.dispatch(action);
@@ -56,29 +58,36 @@ describe('the nectary in the app (spec 07, The kinds)', () => {
       send({ type: 'endFocus', at: app.at() });
       send({ type: 'dismiss', at: app.at() });
     };
-    // Sessions on ♀ with the plan emptied: the honey is saved, and ♀ reaches level 2 at an hour and a half.
-    for (let i = 0; i < 3; i++) send({ type: 'removeFromPlan', index: 0, at: app.at() });
+    // Sessions on ♀ with nothing placed: the honey is saved, and ♀ reaches level 2 at an hour and a half.
     session(45);
     session(40);
-    expect(adds(app.root)).toEqual(['Add comb', 'Add fort']);
+    expect(kinds(app.root)).toEqual(['comb', 'fort']);
     session(10);
-    expect(adds(app.root)).toEqual(['Add comb', 'Add fort', 'Add nectary']);
+    expect(kinds(app.root)).toEqual(['comb', 'fort', 'nectary']);
     // ♀'s Inspector names the grant.
     app.selected.value = 'Venus';
     app.pass(16);
     expect([...app.root.querySelectorAll('[aria-label="Inspector"] p')].map((p) => text(p))).toContain('Nectary · from level 2');
-    panel(app.root)!.querySelector<HTMLButtonElement>('button[aria-label="Add nectary"]')!.click();
+    // A deposit won't take it, and disarms it; held plain ground the saved honey pays for stands it at once.
+    const cells = app.host.state.value.map.cells;
+    const deposit = Object.keys(cells).find((k) => cells[k]!.side === 'hive' && cells[k]!.yield > 1)!;
+    const site = Object.keys(cells).find((k) => k !== '0,0' && cells[k]!.side === 'hive' && cells[k]!.yield === 1)!;
+    arm(app.root, 'nectary');
     app.pass(16);
-    expect(app.host.state.value.buildPlan.kinds).toEqual(['nectary']);
-    send({ type: 'beginFocus', habit: 'h1', minutes: 50, at: app.at() });
-    app.pass(1000);
-    const [site] = Object.keys(app.host.state.value.buildings);
+    clickCell(app.root, deposit);
+    app.pass(16);
+    expect(app.host.state.value.buildings).toEqual({});
+    arm(app.root, 'nectary');
+    app.pass(16);
+    clickCell(app.root, site);
+    app.pass(16);
+    expect(app.host.state.value.buildings).toEqual({ [site]: 'nectary' });
     const mark = app.root.querySelector(`[data-cell="${site}"] [data-building]`)!;
     expect(mark.getAttribute('data-building')).toBe('nectary');
     expect(mark.getAttribute('data-rising')).toBe('nectary');
-    expect(app.host.state.value.map.cells[site!]!.yield).toBe(1);
+    expect(app.host.state.value.map.cells[site]!.yield).toBe(1);
     expect(mark.querySelectorAll('polygon, polyline').length).toBeGreaterThan(0);
-    app.selected.value = site!;
+    app.selected.value = site;
     app.pass(16);
     expect([...app.root.querySelectorAll('[aria-label="Inspector"] p')].map((p) => text(p))).toContain('Nectary · ×1.5 honey on deposits beside');
   });
