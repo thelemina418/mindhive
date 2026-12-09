@@ -1,6 +1,6 @@
 import { useSignal, type ReadonlySignal, type Signal } from '@preact/signals';
 import { useEffect } from 'preact/hooks';
-import { goal, hasUnseen, inBivouac, showsBuildPlan, showsCarried, showsOpening, showsStrength, waitsFor, type Action, type Concept, type GameState } from '../engine/engine';
+import { goal, hasUnseen, inBivouac, showsBuildPlan, showsCarried, showsOpening, showsStrength, type Action, type Concept, type GameState } from '../engine/engine';
 import type { Refusal } from '../save/store';
 import { AlmanacView } from './Almanac';
 import { ledgerLines } from './inspect';
@@ -51,9 +51,9 @@ export const showsAlmanac = (s: GameState): boolean => s.history.length > 0;
  * (spec 03, Disclosure), and the planet row once a planet grants an option
  * (spec 07). Between attempts the bivouac stands in for the
  * hive: the chosen shell's map drawn faint, and the bivouac's panel (spec 06). The save controls also
- * take a save exported from the game as built (ADR 0017). In focus the hive
- * is on screen, and every tending control is drawn disabled: the map, ledger
- * and Inspector stay live. A breather has its calm screen instead
+ * take a save exported from the game as built (ADR 0017). In focus every
+ * tending control is drawn disabled: the map, ledger and Inspector stay live,
+ * and the views open as in tending. A breather has its calm screen instead
  * (`BreatherNote`).
  */
 export function App({ state, dispatch, now, wall = now, view, selected, saves }: AppProps) {
@@ -67,10 +67,9 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves }:
   const moving = useSignal<string | null>(null);
   const armed = moving.value !== null;
   useEffect(() => (armed ? cancelPick(document, moving) : undefined), [armed, moving]);
-  // The tending controls wait, as the plan does, for the end of focus or a breather.
-  const tending = waitsFor(s, 'setPlan') === null;
+  // Viewing is never locked by the mode of play: once disclosed, each view opens in tending, focus and a breather alike. Only the hive's decisions wait, each control drawn disabled in its own view.
   const almanac = showsAlmanac(s);
-  const screen = almanac && tending ? view.value : 'hive';
+  const screen = almanac ? view.value : 'hive';
   const ledger = ledgerLines(s);
   // The bivouac is between attempts: no honey, no bees and no front, only what is kept.
   const bivouac = inBivouac(s);
@@ -109,14 +108,14 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves }:
         <PlanetRow state={s} selected={selected} />
         {almanac && (
           <nav class="views" aria-label="Views">
-            <button type="button" disabled={!tending} aria-pressed={screen === 'hive'} onClick={() => (view.value = 'hive')}>
+            <button type="button" aria-pressed={screen === 'hive'} onClick={() => (view.value = 'hive')}>
               Hive
             </button>
-            <button type="button" disabled={!tending} aria-pressed={screen === 'almanac'} onClick={() => (view.value = 'almanac')}>
+            <button type="button" aria-pressed={screen === 'almanac'} onClick={() => (view.value = 'almanac')}>
               Almanac
             </button>
             {/* The quiet dot while any entry is unread. */}
-            <button type="button" disabled={!tending} aria-pressed={screen === 'grimoire'} data-unseen={hasUnseen(s) || undefined} onClick={() => (view.value = 'grimoire')}>
+            <button type="button" aria-pressed={screen === 'grimoire'} data-unseen={hasUnseen(s) || undefined} onClick={() => (view.value = 'grimoire')}>
               Grimoire
             </button>
           </nav>
