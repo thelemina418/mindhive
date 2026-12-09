@@ -1,0 +1,588 @@
+/* The living-hive prototype's page. The chrome is the game's engraved gold on near-black; the map is the living thing. */
+:root {
+  --ground: #0b0a08;
+  --gold: #c9a45c;
+  --gold-dim: #6e5a33;
+  --violet: #5b4f68;
+  --her: #a38fc0;
+  color-scheme: dark;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: var(--ground);
+  color: var(--gold);
+  font-family: 'EB Garamond', Georgia, serif;
+  font-feature-settings: 'lnum';
+}
+
+button {
+  font: inherit;
+  font-size: 0.82rem;
+  color: var(--gold);
+  background: rgb(11 10 8 / 0.82);
+  border: 1px solid var(--gold-dim);
+  border-radius: 0;
+  padding: 0.15rem 0.6rem;
+  cursor: pointer;
+}
+button:hover {
+  border-color: var(--gold);
+}
+button.on {
+  background: var(--gold);
+  color: var(--ground);
+  border-color: var(--gold);
+}
+
+.proto > svg.map {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  touch-action: none;
+  user-select: none;
+  cursor: default;
+}
+
+.bar {
+  position: fixed;
+  top: 12px;
+  left: 16px;
+  right: 16px;
+  pointer-events: none;
+}
+.bar > * {
+  pointer-events: auto;
+}
+.dirs {
+  display: flex;
+  gap: 6px;
+}
+.caption {
+  margin: 6px 0 0;
+  font-size: 0.9rem;
+  color: #d8bf86;
+  width: fit-content;
+  background: rgb(11 10 8 / 0.7);
+  padding: 1px 6px 2px 0;
+}
+
+.acts {
+  position: fixed;
+  top: 12px;
+  right: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+  max-width: 46vw;
+}
+.clock {
+  font-size: 0.82rem;
+  align-self: center;
+  margin-right: 6px;
+  font-variant-numeric: tabular-nums;
+}
+
+.pointed {
+  position: fixed;
+  bottom: 10px;
+  left: 16px;
+  margin: 0;
+  font-size: 0.85rem;
+  min-height: 1.2em;
+}
+
+.legend {
+  position: fixed;
+  right: 16px;
+  bottom: 12px;
+  background: rgb(11 10 8 / 0.9);
+  border: 1px solid var(--gold-dim);
+  padding: 6px 8px 4px;
+  display: grid;
+  gap: 3px;
+}
+.lg-row {
+  display: grid;
+  grid-template-columns: 92px auto;
+  align-items: center;
+}
+.lg-name {
+  font-size: 0.72rem;
+  font-variant-caps: small-caps;
+  letter-spacing: 0.04em;
+  line-height: 1.1;
+}
+.lg-items {
+  display: flex;
+  gap: 4px;
+}
+.legend figure {
+  margin: 0;
+  width: 44px;
+  text-align: center;
+}
+.legend svg {
+  width: 40px;
+  height: 40px;
+  display: block;
+  margin: 0 auto;
+}
+.legend figcaption {
+  font-size: 0.6rem;
+  line-height: 1;
+  color: #a88c55;
+  white-space: nowrap;
+}
+
+/* ---------- The map, shared ---------- */
+.map polygon,
+.map line,
+.map circle,
+.map path,
+.map polyline {
+  vector-effect: none;
+}
+.map .hit {
+  fill: transparent;
+}
+.watermark,
+.flourishes,
+.related,
+.lifted,
+.bees {
+  pointer-events: none;
+}
+.map .sigil path {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.map .related polygon {
+  fill: none;
+  stroke: #f3e6c4;
+  stroke-width: 0.45;
+  stroke-dasharray: 1.2 1.1;
+  opacity: 0.7;
+}
+.map .lift {
+  transform: scale(1.045);
+  animation: lift 100ms ease-out both;
+}
+.map .lift .lift-outline {
+  fill: none;
+  stroke-width: 1.1;
+  stroke-linejoin: round;
+}
+@keyframes lift {
+  from {
+    transform: scale(1);
+  }
+}
+.map .contest .hold,
+.map .contest .strike,
+.map .contest .track {
+  fill: none;
+}
+.map .building polygon,
+.map .building polyline {
+  stroke-linejoin: round;
+}
+.map .building .cut {
+  fill: none;
+}
+.map .bee .hollow {
+  fill: none;
+  stroke-width: 0.55;
+}
+
+/* Flourishes: one short mark each, under 600 ms, never looping, never a flash. */
+.fl-fade {
+  animation: fade 520ms ease-out both;
+}
+.fl-draw {
+  fill: none;
+  stroke-width: 1.2;
+  stroke-dasharray: 1;
+  animation: draw 540ms ease-out both;
+}
+.fl-grow {
+  animation: grow 480ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.fl-recede {
+  animation: recede 500ms cubic-bezier(0.5, 0, 0.8, 0.4) both;
+}
+.fl-lost {
+  animation: lost 540ms ease-out both;
+}
+.fl-shed {
+  animation: shed 520ms ease-out both;
+}
+.map .building.rising {
+  animation: rise 480ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.fl-ring {
+  fill: none;
+  stroke: var(--her);
+  stroke-width: 0.8;
+  animation: ring 560ms ease-out both;
+}
+.fl-sink {
+  animation: sink 540ms ease-in both;
+}
+.map .sigil.falling {
+  animation: fade-in 560ms ease-in both;
+}
+@keyframes fade {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  75% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+}
+@keyframes grow {
+  from {
+    transform: scale(0.15);
+  }
+}
+@keyframes recede {
+  to {
+    transform: scale(0);
+  }
+}
+@keyframes lost {
+  to {
+    transform: scale(1.5);
+    opacity: 0;
+  }
+}
+@keyframes shed {
+  to {
+    transform: scale(1.7);
+    opacity: 0;
+  }
+}
+@keyframes rise {
+  from {
+    transform: scale(0.3);
+    opacity: 0.2;
+  }
+}
+@keyframes ring {
+  from {
+    transform: scale(0.5);
+  }
+  to {
+    transform: scale(1.7);
+    opacity: 0;
+  }
+}
+@keyframes sink {
+  to {
+    transform: scale(0.35);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .map .fl {
+    display: none;
+  }
+  .map .lift,
+  .map .building.rising,
+  .map .sigil.falling {
+    animation: none;
+  }
+}
+
+/* ---------- A · Plate: engraved naturalist ---------- */
+.dir-a {
+  --hive-fill: rgb(217 164 65 / 0.13);
+}
+.map.dir-a .hive .ground {
+  fill: var(--hive-fill);
+  stroke: #b8924a;
+  stroke-width: 0.55;
+}
+.map.dir-a .shell .ground {
+  stroke: #4a4057;
+  stroke-width: 0.45;
+}
+.map.dir-a .engraving {
+  fill: none;
+  stroke: #b8924a;
+  stroke-opacity: 0.4;
+  stroke-width: 0.32;
+}
+.map.dir-a .hive .texture circle {
+  fill: #d9a441;
+}
+.map.dir-a .shell .texture circle {
+  fill: #8e7ea6;
+}
+.map.dir-a .shell .contest .hold {
+  stroke: var(--her);
+  stroke-width: 0.6;
+}
+.map.dir-a .shell .contest .strike {
+  stroke: #ecb850;
+  stroke-width: 0.9;
+}
+.map.dir-a .hive .contest .hold {
+  stroke: #e6c47c;
+  stroke-width: 0.6;
+}
+.map.dir-a .hive .contest .strike {
+  stroke: var(--her);
+  stroke-width: 0.9;
+}
+.map.dir-a .building.line polygon,
+.map.dir-a .building.line .cut {
+  fill: none;
+  stroke: #f0d48f;
+  stroke-width: 0.6;
+}
+.map.dir-a .building.site polygon {
+  fill: none;
+  stroke: #d9a441;
+  stroke-width: 0.5;
+  stroke-dasharray: 0.04 0.03;
+  opacity: 0.85;
+}
+.map.dir-a .bee .solid,
+.map.dir-a .bee .core {
+  fill: #f6e8c2;
+}
+.map.dir-a .bee .hollow {
+  stroke: #f6e8c2;
+}
+.map.dir-a .hive-heart polygon {
+  fill: none;
+  stroke: #e6c47c;
+  stroke-width: 0.9;
+}
+.map.dir-a .hive-heart polygon + polygon {
+  stroke-width: 0.4;
+}
+.map.dir-a .sigil path {
+  stroke: var(--her);
+}
+.map.dir-a .watermark path {
+  stroke: var(--her);
+  opacity: 0.13;
+}
+.map.dir-a .sigil.fallen path {
+  stroke: #d9a441;
+  opacity: 0.45;
+}
+.map.dir-a .lift-outline {
+  stroke: #f6dfa2;
+}
+.map.dir-a .fl-draw.hive {
+  stroke: #f0d48f;
+}
+.map.dir-a .fl-draw.shell {
+  stroke: var(--her);
+}
+
+/* ---------- B · Comb: wax and honey ---------- */
+.dir-b {
+  --hive-fill: #8f7240;
+}
+.map.dir-b .ground {
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+.map.dir-b .hive .ground {
+  fill: var(--hive-fill);
+  stroke: var(--hive-fill);
+}
+.map.dir-b .hive .texture polygon {
+  fill: rgb(48 26 4 / 0.5);
+}
+.map.dir-b .shell .texture polygon {
+  fill: rgb(8 4 14 / 0.42);
+}
+.map.dir-b .contest .track {
+  stroke: rgb(0 0 0 / 0.18);
+  stroke-width: 1.1;
+}
+.map.dir-b .shell .contest .hold {
+  stroke: #b9a6d4;
+  stroke-width: 1.1;
+}
+.map.dir-b .shell .contest .strike {
+  stroke: #e9b552;
+  stroke-width: 1.7;
+}
+.map.dir-b .hive .contest .hold {
+  stroke: #e6cf98;
+  stroke-width: 1.1;
+}
+.map.dir-b .hive .contest .strike {
+  stroke: #3e3254;
+  stroke-width: 1.7;
+}
+.map.dir-b .building.solid polygon {
+  fill: #3a240c;
+}
+.map.dir-b .building.solid .cut {
+  stroke: var(--hive-fill);
+  stroke-width: 0.8;
+}
+.map.dir-b .building.site polygon {
+  fill: none;
+  stroke: #3a240c;
+  stroke-width: 0.6;
+}
+.map.dir-b .shell .building.site polygon {
+  stroke: #e3b25c;
+}
+.map.dir-b .bee .solid,
+.map.dir-b .bee .core {
+  fill: #261505;
+}
+.map.dir-b .bee .hollow {
+  stroke: #261505;
+}
+.map.dir-b .hive-heart polygon {
+  fill: none;
+  stroke: #3a240c;
+  stroke-width: 1;
+}
+.map.dir-b .hive-heart polygon + polygon {
+  stroke-width: 0.45;
+}
+.map.dir-b .sigil path {
+  stroke: #cdbbe6;
+}
+.map.dir-b .watermark path {
+  stroke: #0e0b12;
+  opacity: 0.5;
+}
+.map.dir-b .sigil.fallen path {
+  stroke: #3a240c;
+  opacity: 0.6;
+}
+.map.dir-b .lift-outline {
+  stroke: #f8e6b8;
+}
+
+/* ---------- C · Front: two bodies ---------- */
+.dir-c {
+  --hive-fill: #8a5c20;
+}
+.map.dir-c .ground {
+  stroke-width: 0.6;
+}
+.map.dir-c .hive .ground {
+  fill: var(--hive-fill);
+  stroke: var(--hive-fill);
+}
+.map.dir-c .seam {
+  fill: none;
+  stroke-width: 0.28;
+}
+.map.dir-c .hive .seam {
+  stroke: rgb(40 22 2 / 0.3);
+}
+.map.dir-c .shell .seam {
+  stroke: rgb(0 0 0 / 0.28);
+}
+.map.dir-c .texture line {
+  stroke-width: 0.42;
+}
+.map.dir-c .hive .texture line {
+  stroke: rgb(28 14 0 / 0.55);
+}
+.map.dir-c .shell .texture line {
+  stroke: rgb(196 178 228 / 0.3);
+}
+.map.dir-c .contest .hold {
+  stroke-width: 1.5;
+}
+.map.dir-c .shell .contest .hold {
+  stroke: #c9b6e6;
+}
+.map.dir-c .shell .contest .strike {
+  fill: #edb54e;
+}
+.map.dir-c .hive .contest .hold {
+  stroke: #f8e7b8;
+}
+.map.dir-c .hive .contest .strike {
+  fill: #4b3c63;
+}
+.map.dir-c .building.solid polygon {
+  fill: #160e05;
+}
+.map.dir-c .building.solid .cut {
+  stroke: var(--hive-fill);
+  stroke-width: 0.8;
+}
+.map.dir-c .building.site polygon {
+  fill: none;
+  stroke: #160e05;
+  stroke-width: 0.6;
+}
+.map.dir-c .shell .building.site polygon {
+  stroke: #e3b25c;
+}
+.map.dir-c .bee .solid,
+.map.dir-c .bee .core {
+  fill: #160e05;
+}
+.map.dir-c .bee .hollow {
+  stroke: #160e05;
+}
+.map.dir-c .hive-heart polygon {
+  fill: none;
+  stroke: #160e05;
+  stroke-width: 1;
+}
+.map.dir-c .hive-heart polygon + polygon {
+  stroke-width: 0.45;
+}
+.map.dir-c .sigil path {
+  stroke: #c9b6e6;
+}
+.map.dir-c .watermark path {
+  stroke: #a08cc0;
+  opacity: 0.13;
+}
+.map.dir-c .sigil.fallen path {
+  stroke: #160e05;
+  opacity: 0.55;
+}
+.map.dir-c .lift-outline {
+  stroke: #fbecc8;
+}
+
+/* The spur's hub, cut through a solid rowel. */
+.map .building.solid .cut.hub {
+  fill: var(--hive-fill);
+  stroke: none;
+}
+.map.dir-a .building.line .cut.hub {
+  fill: none;
+}
