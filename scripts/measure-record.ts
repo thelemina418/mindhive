@@ -2,17 +2,18 @@
  * The recording's two checks (spec 02, Acceptance; #233), over the frames
  * `npm run measure -- --record` sampled from the map's data attributes:
  *
- * 1. No dot moves more than one cell between consecutive frames: neither the
- *    cell it is at (`data-at`) nor where it is drawn (its centre, in map units,
- *    against one cell's width, √3 R).
- * 2. Every struck cell (`data-struck`) is notched (draws a `.notch`) in every
- *    frame it is struck, so from the first. A cell that is not fails once,
- *    at the first frame it was not, counting the frames it was not.
+ * 1. No bee mark (a "dot" here) moves more than one cell between consecutive
+ *    frames: neither the cell it is at (`data-at`) nor where it is drawn (in
+ *    map units, against one cell's width, √3 R).
+ * 2. Every struck cell (`data-struck`) is bitten (draws the hive's teeth,
+ *    `.tooth`, across its walls; the "notches" here) in every frame it is
+ *    struck, so from the first. A cell that is not fails once, at the first
+ *    frame it was not, counting the frames it was not.
  */
 import { distance } from '../src/engine/map';
 import { R } from '../src/ui/geometry';
 
-/** A dot as one frame drew it: its identity, the cell it is at, and its centre in map units. */
+/** A bee mark as one frame drew it: its identity, the cell it is at, and where it is drawn in map units. */
 export interface Dot {
   readonly id: string;
   readonly at: string;
@@ -20,7 +21,7 @@ export interface Dot {
   readonly y: number;
 }
 
-/** A cell struck in one frame, and how many notch strokes it drew. */
+/** A cell struck in one frame, and how many of the hive's teeth it drew. */
 export interface Struck {
   readonly cell: string;
   readonly notches: number;

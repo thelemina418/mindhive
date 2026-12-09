@@ -1,0 +1,293 @@
+/*
+ * The map's drawing (spec 02, Drawing it; DESIGN.md, The Map): the hive's
+ * comb and the shell's mass, the contest's walls and teeth, deposits, hearts,
+ * buildings and sites, the bees, and the flourishes. Warm colours are the
+ * hive's (`--hive`, `--wax`, `--brood`); the shell's are her hue (`--shell`,
+ * `--shell-dark`), which the map sets from sigils.ts. Nothing glows or flashes.
+ */
+:is(.map, .map-key) polygon,
+:is(.map, .map-key) line,
+:is(.map, .map-key) circle,
+:is(.map, .map-key) path,
+:is(.map, .map-key) polyline {
+  vector-effect: none;
+}
+
+.map.panning,
+.map.panning .cell {
+  cursor: grabbing;
+}
+
+.map .cell {
+  cursor: pointer;
+}
+
+/* A cell takes a click anywhere inside it, the gaps between comb walls included. */
+.map .hit {
+  fill: transparent;
+  stroke: none;
+  pointer-events: all;
+}
+
+.map .watermark,
+.map .flourishes,
+.map .bees {
+  pointer-events: none;
+}
+
+/* The hive's ground: beeswax comb, each cell a soft wall of wax with the ground between. */
+:is(.map, .map-key) .ground.comb {
+  fill: var(--wax);
+  stroke: var(--wax);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+
+/* The shell's ground: one unbroken mass in her hue (filled inline, darker with depth), its cells told apart by a faint seam. */
+:is(.map, .map-key) .ground.mass polygon {
+  stroke-width: 0.6;
+}
+
+:is(.map, .map-key) .ground .seam {
+  fill: none;
+  stroke: rgb(0 0 0 / 0.28);
+  stroke-width: 0.28;
+}
+
+/* Her sigil, cut large through her ground: her hue, faint. */
+:is(.map, .map-key) .sigil path {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+:is(.map, .map-key) .watermark path {
+  stroke: var(--shell);
+  opacity: 0.13;
+}
+
+/* A deposit's pits, pressed into its ground. */
+:is(.map, .map-key) .pit {
+  stroke: none;
+}
+
+:is(.map, .map-key) .held .pit {
+  fill: rgb(48 26 4 / 0.5);
+}
+
+:is(.map, .map-key) .shell .pit {
+  fill: rgb(8 4 14 / 0.42);
+}
+
+/* The hearts: the Heart two brood-dark lines inside its comb; her sigil on hers in her hue, brood-dark on the wax once taken. */
+:is(.map, .map-key) .heart polygon {
+  fill: none;
+  stroke: var(--brood);
+  stroke-width: 1;
+}
+
+:is(.map, .map-key) .heart polygon + polygon {
+  stroke-width: 0.45;
+}
+
+:is(.map, .map-key) .shell-heart path {
+  stroke: var(--shell);
+}
+
+:is(.map, .map-key) .shell-heart.fallen path {
+  stroke: var(--brood);
+  opacity: 0.55;
+}
+
+/* The contest: each side's wall in its own colour, the other side's teeth biting in across it. */
+:is(.map, .map-key) .contest .wall {
+  stroke-width: 1.5;
+  stroke-linecap: butt;
+}
+
+:is(.map, .map-key) .shell .wall {
+  stroke: var(--shell);
+}
+
+:is(.map, .map-key) .shell .tooth {
+  fill: var(--hive);
+}
+
+:is(.map, .map-key) .held .wall {
+  stroke: var(--hive);
+}
+
+:is(.map, .map-key) .held .tooth {
+  fill: var(--shell-dark);
+}
+
+/* A building: its silhouette solid brood-dark, its cut in the wax. A site: the silhouette in outline only. */
+:is(.map, .map-key) .building polygon,
+:is(.map, .map-key) .building polyline {
+  stroke-linejoin: round;
+}
+
+:is(.map, .map-key) .building polygon {
+  fill: var(--brood);
+}
+
+:is(.map, .map-key) .building .cut {
+  fill: none;
+  stroke: var(--wax);
+  stroke-width: 0.8;
+}
+
+:is(.map, .map-key) .building .cut.hub {
+  fill: var(--wax);
+  stroke: none;
+}
+
+:is(.map, .map-key) .building.site polygon {
+  fill: none;
+  stroke: var(--brood);
+  stroke-width: 0.6;
+}
+
+:is(.map, .map-key) .shell .building.site polygon {
+  stroke: var(--hive);
+}
+
+/* The rally marker: a pennant, brood-dark on the comb, honey on her ground. */
+:is(.map, .map-key) .rally line,
+:is(.map, .map-key) .rally polygon {
+  fill: none;
+  stroke: var(--brood);
+  stroke-width: 0.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+:is(.map, .map-key) .shell .rally line,
+:is(.map, .map-key) .shell .rally polygon {
+  stroke: var(--hive);
+}
+
+/* The cell selected for the Inspector: one bright line round it, in its own side's light (the honey on the comb, her hue on her ground). */
+:is(.map, .map-key) .picked {
+  fill: none;
+  stroke: var(--hive);
+  stroke-width: 1.1;
+  stroke-linejoin: round;
+}
+
+:is(.map, .map-key) .shell .picked {
+  stroke: var(--shell);
+}
+
+/* The bees: brood-dark marks on the wax, the workers quieter than the soldiers and nurses; a hundred hollow round a core. */
+:is(.map, .map-key) .bee .solid,
+:is(.map, .map-key) .bee .core {
+  fill: var(--brood);
+}
+
+:is(.map, .map-key) .bee .hollow {
+  fill: none;
+  stroke: var(--brood);
+  stroke-width: 0.55;
+}
+
+:is(.map, .map-key) .bee.worker {
+  opacity: 0.6;
+}
+
+/* The bivouac: her ground as the attempt will find it, drawn faint. */
+.map.faint .grounds,
+.map.faint .watermark,
+.map.faint .cell {
+  opacity: 0.45;
+}
+
+.map.faint .cell[aria-pressed='true'] {
+  opacity: 0.8;
+}
+
+/* Flourishes: one short mark for each change, under 600 ms, never looping, never a flash. */
+.map .fl {
+  pointer-events: none;
+}
+
+.map .was.comb {
+  fill: var(--wax);
+  stroke: var(--wax);
+}
+
+.map .was {
+  stroke-width: 0.6;
+}
+
+.fl-recede {
+  animation: recede 500ms cubic-bezier(0.5, 0, 0.8, 0.4) both;
+}
+
+.fl-lost {
+  animation: lost 540ms ease-out both;
+}
+
+.map .building[data-rising] {
+  animation: rise 480ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.fl-ring {
+  fill: none;
+  stroke: var(--shell);
+  stroke-width: 0.8;
+  animation: ring 560ms ease-out both;
+}
+
+.fl-sink {
+  animation: sink 540ms ease-in both;
+}
+
+@keyframes recede {
+  to {
+    transform: scale(0);
+  }
+}
+
+@keyframes lost {
+  to {
+    transform: scale(1.5);
+    opacity: 0;
+  }
+}
+
+@keyframes rise {
+  from {
+    transform: scale(0.3);
+    opacity: 0.2;
+  }
+}
+
+@keyframes ring {
+  from {
+    transform: scale(0.5);
+  }
+
+  to {
+    transform: scale(1.7);
+    opacity: 0;
+  }
+}
+
+@keyframes sink {
+  to {
+    transform: scale(0.35);
+    opacity: 0;
+  }
+}
+
+/* Reduced motion: every flourish an instant swap. */
+@media (prefers-reduced-motion: reduce) {
+  .map .fl {
+    display: none;
+  }
+
+  .map .building[data-rising] {
+    animation: none;
+  }
+}

@@ -44,40 +44,46 @@ const withBees = (brood: number): GameState => {
   return { ...s, hive: { ...s.hive, ...broodOf(brood) } };
 };
 
-const dots = (root: HTMLElement) => [...root.querySelectorAll<SVGElement>('[data-dot]')];
+const marks = (root: HTMLElement) => [...root.querySelectorAll<SVGElement>('[data-mark]')];
 
 afterEach(() => {
   document.body.innerHTML = '';
 });
 
 describe('bees on the map (spec 02, Bees)', () => {
-  it('draws a dot for each bee, in the hive hue, each naming its identity, post and cell', () => {
+  it('draws the bees as tiered marks, caste by shape, each naming its identity, post, cell and where it is drawn', () => {
     const { root } = draw(withBees(61));
-    expect(dots(root)).toHaveLength(61);
-    for (const d of dots(root)) {
-      expect(d.classList.contains('bee')).toBe(true);
-      expect(d.dataset.post).toMatch(/^-?\d+,-?\d+$/);
-      expect(d.dataset.at).toBe(d.dataset.post);
+    // 61 bees: 21 soldiers and 40 workers, at their posts.
+    const all = marks(root);
+    const bees = all.reduce((n, m) => n + Number(/\bt(\d+)\b/.exec(m.getAttribute('class')!)![1]), 0);
+    expect(bees).toBe(61);
+    for (const m of all) {
+      expect(m.classList.contains('bee')).toBe(true);
+      expect(m.dataset.post).toMatch(/^-?\d+,-?\d+$/);
+      expect(m.dataset.at).toBe(m.dataset.post);
+      expect(Number.isFinite(Number(m.dataset.x)) && Number.isFinite(Number(m.dataset.y))).toBe(true);
     }
-    expect(new Set(dots(root).map((d) => d.dataset.dot)).size).toBe(61);
-    expect(root.querySelector('.map')!.getAttribute('data-bees-per-dot')).toBe('1');
+    expect(new Set(all.map((m) => m.dataset.mark)).size).toBe(all.length);
+    // A worker is a dot, a soldier a triangle.
+    expect(root.querySelector('.bee.worker circle')).not.toBeNull();
+    expect(root.querySelector('.bee.soldier polygon')).not.toBeNull();
+  });
+
+  it('counts a thousand bees in a few marks, with nothing on the map saying what a dot stands for', () => {
+    const { root } = draw(withBees(1000));
+    expect(marks(root).length).toBeLessThan(80);
+    expect(root.querySelector('.bee.t100')).not.toBeNull();
     expect(root.querySelector('.dot-scale')).toBeNull();
   });
 
-  it('past 160 bees, shows how many bees each dot stands for', () => {
-    const { root } = draw(withBees(1000));
-    expect(dots(root)).toHaveLength(143);
-    expect(root.querySelector('.map')!.getAttribute('data-bees-per-dot')).toBe('7');
-    expect(root.querySelector('.dot-scale')!.textContent).toBe('One dot · 7 bees');
-  });
-
-  it('keeps each dot from frame to frame, and hatches a new one at the Heart', async () => {
+  it('keeps each mark from frame to frame, and hatches a new one at the Heart', async () => {
     const { root, show } = draw(withBees(20));
-    const before = dots(root).map((d) => d.dataset.dot);
+    const before = marks(root).map((m) => m.dataset.mark);
     await show(withBees(21), 100);
-    const after = dots(root).map((d) => d.dataset.dot);
-    expect(after.slice(0, 20)).toEqual(before);
-    expect(dots(root)[20]!.dataset.at).toBe(HEART);
+    const after = marks(root);
+    const born = after.filter((m) => !before.includes(m.dataset.mark));
+    expect(born.length).toBeGreaterThan(0);
+    expect(born.some((m) => m.dataset.at === HEART)).toBe(true);
   });
 
   it('marks each cell with its notch count', () => {

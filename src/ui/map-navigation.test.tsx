@@ -73,7 +73,7 @@ describe('the map opens fitted (#298)', () => {
 describe('a click or a drag on the map (#298)', () => {
   it('a press that barely moves is a click on the cell', async () => {
     const { root } = draw(tending());
-    press(root.querySelector('[data-cell="1,0"] .ground')!, 3);
+    press(root.querySelector('[data-cell="1,0"] .hit')!, 3);
     await settle();
     expect(inspector(root)).not.toBeNull();
   });
@@ -82,7 +82,7 @@ describe('a click or a drag on the map (#298)', () => {
     const { root, dispatched } = draw(tending());
     await wheel(root, -100);
     const before = view(root);
-    press(root.querySelector('[data-cell="1,0"] .ground')!, 40);
+    press(root.querySelector('[data-cell="1,0"] .hit')!, 40);
     await settle();
     expect(inspector(root)).toBeNull();
     expect(view(root)[0]).toBeLessThan(before[0]!);

@@ -1,49 +1,41 @@
 /**
- * The map (spec 02, Drawing it): the shell's ground and the hive's on one plate,
- * drawn at the shell's own grid (spec 06). It fills the room the layout gives
- * it and opens fitted to the shell's whole ground, her heart in view; the wheel
- * or a pinch zooms and a drag pans, in every mode of play, and `Fit` glides back
+ * The map (spec 02, Drawing it): the hive and the shell on one plate, drawn at
+ * the shell's own grid (spec 06). It fills the room the layout gives it and
+ * opens fitted to the shell's whole ground, her heart in view; the wheel or a
+ * pinch zooms and a drag pans, in every mode of play, and `Fit` glides back
  * (`viewport.ts`, `mapNavigation.ts`). The view is never saved, and a drag
  * never counts as a click on a cell.
- * Held ground is engraved, a double gold line; the shell's is broken, dim,
- * inverted line work. A deposit carries one hatch for ×4 and two for ×8.
- * The shell's heart is marked from the first frame, and shown fallen once taken.
- * The rally marker, when set and in effect (not on Choronzon), is an engraved pennant on its cell, and each
- * building its own engraved mark (`BuildingMark`), a new one engraving itself.
- * Every cell on the front, both sides of it, draws its hold as a line
- * round its rim in its side's hue: a shell cell's cut with warm notches while
- * struck, a hive cell's with cold notches for the push back on it. Clicking a cell selects
- * it for the Inspector (or ends a building's move, `onCell`); the selected cell is drawn inset. Over it all, the
- * bees: each dot a bee at its post, or past 160 bees ⌈bees ÷ 160⌉ of them
- * (`flock.ts`), in the hive's hue. Dots and cells carry data attributes
- * (`data-dot`, `data-post`, `data-at`, `data-cell`, `data-notches`, and
- * `data-struck` on a cell the hive strikes now) for `npm run measure -- --record`.
+ * The hive's ground is beeswax comb, soft-walled cells; the shell's one
+ * unbroken mass in her hue, darkening with depth, her sigil cut large through
+ * it, so the hive erases it as it takes her ground (`sigils.ts`). A deposit is
+ * pitted, a building a brood-dark silhouette (`mapArt.tsx`). Along the front,
+ * each cell walls the edges where the sides meet, as long as its hold, and the
+ * other side's teeth bite in across them. Over it all, the bees as tiered
+ * marks (`marks.ts`), and the flourishes (`flourish.ts`). Clicking a cell
+ * selects it for the Inspector (or ends a building's move, `onCell`).
+ * Cells and marks carry data attributes (`data-cell`, `data-notches`,
+ * `data-struck` on a cell the hive strikes now; `data-mark`, `data-post`,
+ * `data-at`, `data-x`, `data-y`) for `npm run measure -- --record`.
  * In the bivouac the map is drawn faint (`faint`): the chosen shell's ground as
  * the attempt will find it, with no bees and no front.
  */
 import type { Signal } from '@preact/signals';
-import { useEffect, useRef } from 'preact/hooks';
-import { front, fullShellHold, HEART, heartOf, hiveFront, mapCells, notches, pushedOn, rallyInEffect, recoveryOn, shellOf, shellRecoveryOn, strikes, TUNING, type GameState, type Shell } from '../engine/engine';
+import { useEffect, useId, useRef } from 'preact/hooks';
+import { depthOf, front, fullShellHold, HEART, heartOf, hiveFront, mapCells, neighbours, notches, pushedOn, rallyInEffect, recoveryOn, shellOf, shellRecoveryOn, strikes, TUNING, type GameState, type Shell } from '../engine/engine';
 import { cellLine } from './inspect';
-import { BuildingMark } from './BuildingMark';
-import { engrave, type Engraving } from './engraving';
-import { dotPoint, settle, type Flock } from './flock';
+import { edgeTo, flourish, type Flourishes } from './flourish';
 import { centre, R } from './geometry';
+import { BeeFigure, Building, hex, HiveHeart, Pits, ShellHeart, Sigil, Walls, type Contest } from './mapArt';
+import { FlourishMark } from './MapFlourish';
+import { markPoint, settle, type Swarm } from './marks';
 import { glideTo, navigationFor, navigationRef } from './mapNavigation';
+import { lookOf, shellDark, shellFill } from './sigils';
 import { FIT, viewBox, type Frame, type Viewport } from './viewport';
 
-/** A pointy-top hex's six corners around the origin, scaled by `k`. */
-const hex = (k: number) =>
-  Array.from({ length: 6 }, (_, i) => {
-    const a = (Math.PI / 180) * (60 * i - 30);
-    return `${(Math.cos(a) * R * k).toFixed(2)},${(Math.sin(a) * R * k).toFixed(2)}`;
-  }).join(' ');
-
-const OUTLINE = hex(0.96);
-const INNER = hex(0.72);
-const INSET = hex(0.84);
-/** The small hex at the middle of a heart, the hive's or the shell's. */
-const HEART_MARK = hex(0.44);
+const COMB = hex(0.88);
+const MASS = hex(1);
+const SEAM = hex(0.985);
+const PICKED = hex(0.9);
 
 const PAD = R * 1.2;
 
@@ -55,54 +47,23 @@ function frameOf(shell: Shell): Frame {
   return { bounds: { x: Math.min(...xs) - PAD, y: Math.min(...ys) - PAD, width: Math.max(...xs) - Math.min(...xs) + 2 * PAD, height: Math.max(...ys) - Math.min(...ys) + 2 * PAD } };
 }
 
-/** Each yield's hatches, as offsets across the cell: none for ×1, one for ×4 and two for ×8. */
-const HATCHES: Readonly<Record<number, readonly number[]>> = { 1: [], 4: [0], 8: [-2.2, 2.2] };
-
-/** A deposit's hatches: short engraved strokes across the cell, by its yield. */
-function Hatches({ yield: y }: { yield: number }) {
-  const offsets = HATCHES[y] ?? [];
-  return (
-    <>
-        {offsets.map((d) => (
-          <line key={d} class="hatch" x1={-4 + d} y1={4} x2={4 + d} y2={-4} />
-        ))}
-    </>
-  );
+/** Where her sigil is cut through her ground, and how large: centred on her half of the grid, on the hearts' row, as tall as the grid. */
+function watermark(shell: Shell): { x: number; y: number; size: number } {
+  const places = mapCells(shell).map(centre);
+  const xs = places.map((p) => p.x);
+  const [lo, hi] = [Math.min(...xs), Math.max(...xs)];
+  const heart = centre({ q: 0, r: 0 });
+  const her = centre(mapCells(shell).find((p) => p.key === heartOf(shell))!);
+  return { x: lo + (hi - lo) * 0.62, y: (heart.y + her.y) / 2 + R * 0.2, size: Math.min(shell.rows * R * 1.05, (hi - lo) * 0.6) };
 }
 
-/** The rim mark's radius, and the reach of a notch across it. */
-const RIM = R * 0.8;
-const NOTCH_IN = R * 0.66;
-const NOTCH_OUT = R * 0.94;
-/** Degrees between notches, cut back from the head of the hold. */
-const NOTCH_GAP = 14;
+const at = (key: string) => {
+  const [q, r] = key.split(',').map(Number);
+  const c = centre({ q: q!, r: r! });
+  return `translate(${c.x.toFixed(2)} ${c.y.toFixed(2)})`;
+};
 
-/**
- * A front cell's hold, a line round its rim from the top clockwise (all the
- * way round = full hold), and notches at its head for the force against it ÷ its
- * recovery: on a shell cell the strike, on a hive cell the push back. The
- * side's hues come from the cell's class.
- */
-function Hold({ share: raw, count }: { share: number; count: number }) {
-  const share = Math.max(0, Math.min(1, raw));
-  const head = share * 360 - 90;
-  return (
-    <>
-      <circle class="rim" r={RIM} pathLength={1} stroke-dasharray={`${Math.round(share * 1000) / 1000} 1`} transform="rotate(-90)" />
-      {Array.from({ length: count }, (_, i) => {
-        const a = ((head - i * NOTCH_GAP) * Math.PI) / 180;
-        const [c, s] = [Math.cos(a), Math.sin(a)];
-        return <line key={i} class="notch" x1={(c * NOTCH_IN).toFixed(2)} y1={(s * NOTCH_IN).toFixed(2)} x2={(c * NOTCH_OUT).toFixed(2)} y2={(s * NOTCH_OUT).toFixed(2)} />;
-      })}
-    </>
-  );
-}
-
-/**
- * The rally marker (spec 04, Orders): a small engraved pennant, a staff and
- * its pennant cloth in gold line, no hue. `data-rally` marks it for tests; it is
- * never a `notch`.
- */
+/** The rally marker (spec 04, Orders): a small pennant on a staff. `data-rally` marks it for tests. */
 function Rally() {
   return (
     <g class="rally" data-rally="true">
@@ -112,10 +73,13 @@ function Rally() {
   );
 }
 
+/** Whether the player asks for reduced motion: the marks don't drift, and the flourishes are instant swaps (map.css). */
+const still = (): boolean => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
 export interface ShellMapProps {
   state: GameState;
   selected: Signal<string | null>;
-  /** The wall clock (ms) the dots travel and drift by: real time, even when the host plays faster. */
+  /** The wall clock (ms) the marks travel and drift by and the flourishes run on: real time, even when the host plays faster. */
   wall: () => number;
   /** A cell clicked: selects it for the Inspector when not given. */
   onCell?: (key: string) => void;
@@ -125,16 +89,16 @@ export interface ShellMapProps {
   viewport: Signal<Viewport>;
 }
 
-/** A dot's radius in map units. */
-const DOT = R * 0.12;
-
 export function ShellMap({ state, selected, wall, onCell = (key) => (selected.value = key), faint = false, viewport }: ShellMapProps) {
-  const flockRef = useRef<Flock | null>(null);
-  // No hive has landed in the bivouac: no flock is settled, and none is kept for the attempt.
-  const flock = (flockRef.current = faint ? null : settle(flockRef.current, state, wall() / 1000));
-  const engravingRef = useRef<Engraving | null>(null);
-  const engraving = (engravingRef.current = engrave(engravingRef.current, state.buildings, wall()));
+  const now = wall();
+  const swarmRef = useRef<Swarm | null>(null);
+  // No hive has landed in the bivouac: no marks are settled, and none are kept for the attempt.
+  const swarm = (swarmRef.current = faint ? null : settle(swarmRef.current, state, now / 1000));
+  const flourishRef = useRef<Flourishes | null>(null);
+  const flourishes = (flourishRef.current = faint ? null : flourish(flourishRef.current, state, now));
+  const clip = `her-ground-${useId()}`;
   const shell = shellOf(state);
+  const look = lookOf(shell);
   const heart = heartOf(shell);
   const frame = frameOf(shell);
   const nav = navigationFor(viewport, frame);
@@ -145,76 +109,123 @@ export function ShellMap({ state, selected, wall, onCell = (key) => (selected.va
     fittedFor.current = shell.id;
     viewport.value = FIT;
   }, [shell.id, viewport]);
+  const places = mapCells(shell);
+  const cells = state.map.cells;
+  const deepest = Math.max(...places.map((p) => depthOf(p.key)));
+  const fill = (key: string) => shellFill(look.hue, (depthOf(key) - 2) / Math.max(1, deepest - 2));
   // The marker in effect: none on Choronzon, who scatters it, so none is drawn.
   const rally = rallyInEffect(state);
   const onFront = new Set(faint ? [] : front(state));
-  const hiveOnFront = faint ? [] : hiveFront(state);
+  const hiveOnFront = new Set(faint ? [] : hiveFront(state));
   const struck = faint ? {} : strikes(state);
-  /** A front cell's hold mark, or null off the front. */
-  const hold = (key: string): { share: number; count: number } | null => {
-    if (faint) return null;
-    const cell = state.map.cells[key]!;
+  const rising = new Set(flourishes?.running.filter((f) => f.kind === 'raised').map((f) => f.key));
+  /** A front cell's contest, or null off the front. */
+  const contest = (key: string): Contest | null => {
+    const cell = cells[key]!;
+    const faces = (side: 'hive' | 'shell') => neighbours(shell, key).filter((n) => cells[n]?.side === side).map((n) => edgeTo(key, n));
     if (onFront.has(key)) {
       const strike = struck[key];
-      return { share: cell.hold.toNumber() / fullShellHold(shell, key).toNumber(), count: strike === undefined ? 0 : notches(strike, shellRecoveryOn(state, key)) };
+      return { share: cell.hold.toNumber() / fullShellHold(shell, key).toNumber(), count: strike === undefined ? 0 : notches(strike, shellRecoveryOn(state, key)), faces: faces('hive') };
     }
-    if (hiveOnFront.includes(key)) return { share: cell.hold.toNumber() / TUNING.holds.hive, count: notches(pushedOn(shell, state.map.cells, key), recoveryOn(state, key)) };
+    if (hiveOnFront.has(key)) return { share: cell.hold.toNumber() / TUNING.holds.hive, count: notches(pushedOn(shell, cells, key), recoveryOn(state, key)), faces: faces('shell') };
     return null;
   };
+  const herGround = places.filter((p) => cells[p.key]?.side === 'shell');
+  const mark = watermark(shell);
+  const quiet = still();
   return (
     <>
-    <svg ref={navigationRef(nav)} class={faint ? 'map faint' : 'map'} viewBox={viewBox(viewport.value, frame)} role="group" aria-label="The map" data-shell={shell.id} data-bees-per-dot={flock?.perDot}>
-      {mapCells(shell).map((p) => {
-        const cell = state.map.cells[p.key];
-        if (!cell) return null;
-        const { x, y } = centre(p);
-        const held = cell.side === 'hive';
-        const mark = hold(p.key);
-        return (
-          <g
-            key={p.key}
-            data-cell={p.key}
-            data-notches={mark?.count ?? 0}
-            data-struck={onFront.has(p.key) && (struck[p.key] ?? 0) > 0 ? 'true' : undefined}
-            class={held ? 'cell held' : 'cell shell'}
-            transform={`translate(${x.toFixed(2)} ${y.toFixed(2)})`}
-            role="button"
-            aria-label={cellLine(state, p.key)}
-            aria-pressed={selected.value === p.key}
-            onClick={() => onCell(p.key)}
-          >
-            <polygon class="ground" points={OUTLINE} />
-            {held && <polygon class="engraving" points={INNER} />}
-            {p.key === HEART && <polygon class="heart" points={HEART_MARK} />}
-            {p.key === heart && (
-              <g class={held ? 'shell-heart fallen' : 'shell-heart'}>
-                <polygon points={INNER} />
-                <polygon points={HEART_MARK} />
+      <svg
+        ref={navigationRef(nav)}
+        class={faint ? 'map faint' : 'map'}
+        viewBox={viewBox(viewport.value, frame)}
+        role="group"
+        aria-label="The map"
+        data-shell={shell.id}
+        style={{ '--shell': look.hue, '--shell-dark': shellDark(look.hue) }}
+      >
+        <defs>
+          <clipPath id={clip}>
+            {herGround.map((p) => (
+              <polygon key={p.key} transform={at(p.key)} points={MASS} />
+            ))}
+          </clipPath>
+        </defs>
+        <g class="grounds">
+          {places.map((p) => {
+            const cell = cells[p.key];
+            if (!cell) return null;
+            if (cell.side === 'hive') return <polygon key={p.key} class="ground comb" transform={at(p.key)} points={COMB} />;
+            const f = fill(p.key);
+            return (
+              <g key={p.key} class="ground mass" transform={at(p.key)}>
+                <polygon points={MASS} style={{ fill: f, stroke: f }} />
+                <polygon class="seam" points={SEAM} />
               </g>
-            )}
-            <Hatches yield={cell.yield} />
-            {mark && <Hold {...mark} />}
-            {state.buildings[p.key] && <BuildingMark kind={state.buildings[p.key]!} engraving={engraving.since.has(p.key)} />}
-            {rally === p.key && <Rally />}
-            {selected.value === p.key && <polygon class="inset" points={INSET} />}
-          </g>
-        );
-      })}
-      {flock && (
-        <g class="bees" aria-hidden="true">
-          {flock.dots.map((d) => {
-            const { x, y } = dotPoint(d, flock.at);
-            return <circle key={d.id} class="bee" data-dot={d.id} data-post={d.post} data-at={d.cell} cx={x.toFixed(2)} cy={y.toFixed(2)} r={DOT} />;
+            );
           })}
         </g>
-      )}
-    </svg>
-    <div class="map-tools">
-      {flock && flock.perDot > 1 && <p class="dot-scale">One dot · {flock.perDot} bees</p>}
-      <button type="button" class="fit" onClick={() => glideTo(nav, FIT)}>
-        Fit
-      </button>
-    </div>
+        {/* Her sigil, cut through her ground: erased as the hive takes it. */}
+        <g class="watermark" clip-path={`url(#${clip})`}>
+          <g transform={`translate(${mark.x.toFixed(2)} ${mark.y.toFixed(2)})`}>
+            <Sigil strokes={look.sigil} size={mark.size} width={2.2} />
+          </g>
+        </g>
+        {places.map((p) => {
+          const cell = cells[p.key];
+          if (!cell) return null;
+          const held = cell.side === 'hive';
+          const c = faint ? null : contest(p.key);
+          const building = state.buildings[p.key];
+          return (
+            <g
+              key={p.key}
+              data-cell={p.key}
+              data-notches={c?.count ?? 0}
+              data-struck={onFront.has(p.key) && (struck[p.key] ?? 0) > 0 ? 'true' : undefined}
+              class={held ? 'cell held' : 'cell shell'}
+              transform={at(p.key)}
+              role="button"
+              aria-label={cellLine(state, p.key)}
+              aria-pressed={selected.value === p.key}
+              onClick={() => onCell(p.key)}
+            >
+              <polygon class="hit" points={MASS} />
+              <Pits yield={cell.yield} />
+              {p.key === HEART && <HiveHeart />}
+              {p.key === heart && <ShellHeart strokes={look.sigil} fallen={held} />}
+              {c && <Walls {...c} />}
+              {building && <Building kind={building} rising={rising.has(p.key)} />}
+              {rally === p.key && <Rally />}
+              {selected.value === p.key && <polygon class="picked" points={PICKED} />}
+            </g>
+          );
+        })}
+        {flourishes && (
+          <g class="flourishes" aria-hidden="true">
+            {flourishes.running.map((f) => (
+              <FlourishMark key={f.id} f={f} at={at(f.key)} was={f.kind === 'taken' ? fill(f.key) : null} sigil={look.sigil} />
+            ))}
+          </g>
+        )}
+        {swarm && (
+          <g class="bees" aria-hidden="true">
+            {swarm.marks.map((m) => {
+              const { x, y } = markPoint(m, swarm.at, quiet);
+              return (
+                <g key={m.id} class={`bee ${m.caste} t${m.tier}`} data-mark={m.id} data-post={m.post} data-at={m.cell} data-x={x.toFixed(2)} data-y={y.toFixed(2)} transform={`translate(${x.toFixed(2)} ${y.toFixed(2)})`}>
+                  <BeeFigure caste={m.caste} tier={m.tier} />
+                </g>
+              );
+            })}
+          </g>
+        )}
+      </svg>
+      <div class="map-tools">
+        <button type="button" class="fit" onClick={() => glideTo(nav, FIT)}>
+          Fit
+        </button>
+      </div>
     </>
   );
 }

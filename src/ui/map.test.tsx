@@ -55,21 +55,30 @@ afterEach(() => {
 });
 
 describe("Lilith's map on screen (spec 02, Drawing it)", () => {
-  it('draws all 135 cells, the hive’s ground engraved and the shell’s broken', () => {
+  it('draws all 135 cells, the hive’s ground as comb and the shell’s as one mass', () => {
     const root = draw(initialState(11));
     expect(root.querySelectorAll('[data-cell]')).toHaveLength(135);
     expect(root.querySelectorAll('[data-cell].held')).toHaveLength(4);
     expect(root.querySelectorAll('[data-cell].shell')).toHaveLength(131);
   });
 
-  it('marks a deposit with one hatch for ×4 and two for ×8', () => {
+  it('pits a deposit, three for ×4 and six for ×8', () => {
     const root = draw(withCells({ '2,1': { yield: 4 }, '3,1': { yield: 8 }, '4,1': { yield: 1 } }));
-    expect(cellAt(root, '2,1').querySelectorAll('.hatch')).toHaveLength(1);
-    expect(cellAt(root, '3,1').querySelectorAll('.hatch')).toHaveLength(2);
-    expect(cellAt(root, '4,1').querySelectorAll('.hatch')).toHaveLength(0);
+    expect(cellAt(root, '2,1').querySelectorAll('.pit')).toHaveLength(3);
+    expect(cellAt(root, '3,1').querySelectorAll('.pit')).toHaveLength(6);
+    expect(cellAt(root, '4,1').querySelectorAll('.pit')).toHaveLength(0);
     const s = initialState(11);
-    const hatches = Object.values(s.map.cells).reduce((n, c) => n + (c.yield === 8 ? 2 : c.yield === 4 ? 1 : 0), 0);
-    expect(draw(s).querySelectorAll('.hatch')).toHaveLength(hatches);
+    const pits = Object.values(s.map.cells).reduce((n, c) => n + (c.yield === 8 ? 6 : c.yield === 4 ? 3 : 0), 0);
+    expect(draw(s).querySelectorAll('.pit')).toHaveLength(pits);
+  });
+
+  it('draws her ground in her hue, darker the deeper, with her sigil cut through it', () => {
+    const root = draw(initialState(11));
+    const fill = (key: string) => [...root.querySelectorAll<SVGPolygonElement>('.ground.mass polygon:not(.seam)')].find((p) => p.parentElement!.getAttribute('transform') === cellAt(root, key).getAttribute('transform'))!.style.fill;
+    const lum = (c: string) => (c.match(/\d+/g) ?? c.match(/[0-9a-f]{2}/gi)!.map((h) => String(parseInt(h, 16)))).slice(0, 3).reduce((n, v) => n + Number(v), 0);
+    expect(lum(fill('2,0'))).toBeGreaterThan(lum(fill('10,0')));
+    expect(root.querySelector('svg.map')!.getAttribute('style')).toContain('--shell: #b9a6d4');
+    expect(root.querySelectorAll('.watermark path').length).toBeGreaterThan(0);
   });
 
   it('marks Lilith’s heart from the first frame', () => {
@@ -152,51 +161,64 @@ function deepFront(): GameState {
   return { ...withCells(cells), hive: { ...initialState().hive, ...broodOf(100) } };
 }
 
+/** The teeth biting into each wall of a cell: one count per edge it walls. */
+const teeth = (root: HTMLElement, key: string) => [...cellAt(root, key).querySelectorAll('.contest > g')].map((g) => g.querySelectorAll('.tooth').length);
+/** A cell's hold as its walls draw it, or null with none. */
+const hold = (root: HTMLElement, key: string) => cellAt(root, key).querySelector('.contest')?.getAttribute('data-hold') ?? null;
+
 describe('the contest (spec 02, Drawing it)', () => {
-  it('draws the hold of every shell cell on the front as a mark round its rim, in the shell hue', () => {
+  it('walls every shell cell on the front along the edges it meets the hive, as long as its hold', () => {
     const root = draw(initialState(11));
     // The front of a new game: seven cells, all at full hold.
-    expect(root.querySelectorAll('[data-cell].shell .rim')).toHaveLength(7);
-    expect(cellAt(root, '2,0').querySelector('.rim')!.getAttribute('stroke-dasharray')).toBe('1 1');
-    expect(cellAt(root, '3,0').querySelector('.rim')).toBeNull();
+    expect(root.querySelectorAll('[data-cell].shell .contest')).toHaveLength(7);
+    expect(hold(root, '2,0')).toBe('1');
+    // 2,0 meets the hive only at 1,0: one wall, a whole edge long.
+    expect(cellAt(root, '2,0').querySelectorAll('.wall')).toHaveLength(1);
+    const wall = cellAt(root, '2,0').querySelector('.wall')!;
+    const length = Math.hypot(Number(wall.getAttribute('x2')) - Number(wall.getAttribute('x1')), Number(wall.getAttribute('y2')) - Number(wall.getAttribute('y1')));
+    expect(length).toBeCloseTo(8.4, 1);
+    expect(hold(root, '3,0')).toBeNull();
     const half = draw(withCells({ '2,0': { hold: D(3125) } }));
-    expect(cellAt(half, '2,0').querySelector('.rim')!.getAttribute('stroke-dasharray')).toBe('0.5 1');
+    expect(hold(half, '2,0')).toBe('0.5');
+    const halfWall = cellAt(half, '2,0').querySelector('.wall')!;
+    expect(Math.hypot(Number(halfWall.getAttribute('x2')) - Number(halfWall.getAttribute('x1')), Number(halfWall.getAttribute('y2')) - Number(halfWall.getAttribute('y1')))).toBeCloseTo(4.2, 1);
   });
 
-  it('notches the struck cells from the first frame, by strike ÷ recovery', () => {
+  it('bites the struck cells’ walls with the hive’s teeth from the first frame, by strike ÷ recovery', () => {
     // 200 bees, 70 soldiers, could hold all seven front cells; by key they strike -1,2 42/s,
     // 0,2 17.5/s and 1,-2 10.5/s, each recovering 12.5/s: ratios 3.4, 1.4 and 0.84.
     const root = draw(withBrood(initialState(11), 200));
-    expect(cellAt(root, '-1,2').querySelectorAll('.notch')).toHaveLength(3);
-    expect(cellAt(root, '0,2').querySelectorAll('.notch')).toHaveLength(2);
-    expect(cellAt(root, '1,-2').querySelectorAll('.notch')).toHaveLength(1);
-    expect(cellAt(root, '1,1').querySelectorAll('.notch')).toHaveLength(0);
-    // And each of the hive's three front cells, pressed at most 0.36/s against 2.6/s: one cold notch.
-    expect(root.querySelectorAll('.shell .notch')).toHaveLength(6);
-    expect(root.querySelectorAll('.held .notch')).toHaveLength(3);
+    for (const [key, n] of [['-1,2', 3], ['0,2', 2], ['1,-2', 1], ['1,1', 0]] as const) {
+      expect(teeth(root, key).length, key).toBeGreaterThan(0);
+      for (const t of teeth(root, key)) expect(t, key).toBe(n);
+      expect(cellAt(root, key).getAttribute('data-notches')).toBe(String(n));
+    }
+    // And each of the hive's three front cells, pressed at most 0.36/s against 2.6/s: one of her teeth in each wall.
+    for (const key of ['1,0', '0,1', '1,-1']) for (const t of teeth(root, key)) expect(t, key).toBe(1);
   });
 
-  it('notches the same strikes fewer under Adamant, the ground recovering ×1.5 (spec 06, Vows)', () => {
+  it('bites the same strikes with fewer teeth under Adamant, the ground recovering ×1.5 (spec 06, Vows)', () => {
     // As above, each cell recovering 18.75/s: ratios 2.24, 0.93 and 0.56.
     const root = draw({ ...withBrood(initialState(11), 200), vows: ['adamant'] });
-    expect(cellAt(root, '-1,2').querySelectorAll('.notch')).toHaveLength(2);
-    expect(cellAt(root, '0,2').querySelectorAll('.notch')).toHaveLength(1);
-    expect(cellAt(root, '1,-2').querySelectorAll('.notch')).toHaveLength(1);
-    expect(root.querySelectorAll('.shell .notch')).toHaveLength(4);
+    expect(cellAt(root, '-1,2').getAttribute('data-notches')).toBe('2');
+    expect(cellAt(root, '0,2').getAttribute('data-notches')).toBe('1');
+    expect(cellAt(root, '1,-2').getAttribute('data-notches')).toBe('1');
+    for (const t of teeth(root, '-1,2')) expect(t).toBe(2);
   });
 
-  it('draws the hold of every hive cell on the front in the hive hue, notched by push back ÷ recovery', () => {
-    expect(draw(initialState(11)).querySelectorAll('[data-cell].held .rim')).toHaveLength(3);
-    // No bees: recovery 0.3/s. 1,0 is pressed by 2,-1 and 1,1 (0.12/s each): 0.24/s, ratio 0.8, one notch.
+  it('walls every hive cell on the front toward the shell, bitten by her push back ÷ recovery', () => {
+    expect(draw(initialState(11)).querySelectorAll('[data-cell].held .contest')).toHaveLength(3);
+    // No bees: recovery 0.3/s. 1,0 is pressed by 2,-1 and 1,1 (0.12/s each): 0.24/s, ratio 0.8, one tooth.
     // 2,0 at 50 is pressed 0.69/s (ratio 2.3): two. 4,0, deeper, is pressed 1.23/s (ratio 4.1): three.
     const s = withBrood(withCells({ '2,0': { side: 'hive', hold: D(50) }, '4,0': { side: 'hive', hold: D(100) } }), 0);
     const root = draw(s);
-    expect(cellAt(root, '2,0').querySelector('.rim')!.getAttribute('stroke-dasharray')).toBe('0.5 1');
-    expect(cellAt(root, '1,0').querySelectorAll('.notch')).toHaveLength(1);
-    expect(cellAt(root, '2,0').querySelectorAll('.notch')).toHaveLength(2);
-    expect(cellAt(root, '4,0').querySelectorAll('.notch')).toHaveLength(3);
-    // The Heart is not on the front: it draws no hold.
-    expect(cellAt(root, '0,0').querySelector('.rim')).toBeNull();
+    expect(hold(root, '2,0')).toBe('0.5');
+    for (const [key, n] of [['1,0', 1], ['2,0', 2], ['4,0', 3]] as const) {
+      expect(teeth(root, key).length, key).toBeGreaterThan(0);
+      for (const t of teeth(root, key)) expect(t, key).toBe(n);
+    }
+    // The Heart is not on the front: it draws no walls.
+    expect(hold(root, '0,0')).toBeNull();
   });
 
   it('shows Lilith fallen once her heart is taken', () => {

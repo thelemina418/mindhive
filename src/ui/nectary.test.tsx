@@ -44,7 +44,7 @@ afterEach(() => {
 });
 
 describe('the nectary in the app (spec 07, The kinds)', () => {
-  it('is offered by the build plan once ♀ grants it, deploys between deposits, engraves itself and names its effect in the Inspector', () => {
+  it('is offered by the build plan once ♀ grants it, deploys between deposits, rises and names its effect in the Inspector', () => {
     const app = play();
     const send = (action: Action) => {
       app.host.dispatch(action);
@@ -75,7 +75,7 @@ describe('the nectary in the app (spec 07, The kinds)', () => {
     const [site] = Object.keys(app.host.state.value.buildings);
     const mark = app.root.querySelector(`[data-cell="${site}"] [data-building]`)!;
     expect(mark.getAttribute('data-building')).toBe('nectary');
-    expect(mark.getAttribute('data-engraving')).toBe('nectary');
+    expect(mark.getAttribute('data-rising')).toBe('nectary');
     expect(app.host.state.value.map.cells[site!]!.yield).toBe(1);
     expect(mark.querySelectorAll('polygon, polyline').length).toBeGreaterThan(0);
     app.selected.value = site!;

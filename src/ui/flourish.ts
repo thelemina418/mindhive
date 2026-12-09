@@ -1,0 +1,85 @@
+/**
+ * The map's flourishes (philosophy, Look: motion in three layers): one short
+ * mark for each change on the map, under 600 ms and never looping. A cell
+ * changing side (`taken` by the hive, `retaken` by the shell), a building
+ * raised or lost, and a shell's heart falling. Each is found by comparing the
+ * map with the last frame's, and lasts `FLOURISH_MS` of wall time. What
+ * stood at the first frame, or on another shell's ground, stands already.
+ * Pure: the map keeps the last answer. Under reduced motion the CSS draws
+ * none of them, so each change is an instant swap.
+ */
+import { heartOf, neighbours, shellOf, type BuildingKind, type Buildings, type GameState, type Side } from '../engine/engine';
+
+export type FlourishKind = 'taken' | 'retaken' | 'raised' | 'lost' | 'heart';
+
+export interface Flourish {
+  readonly id: number;
+  readonly key: string;
+  readonly kind: FlourishKind;
+  /** Wall ms it began. */
+  readonly at: number;
+  /** The edge (0–5: E SE SW W NW NE) the change came from, or -1. */
+  readonly edge: number;
+  readonly building?: BuildingKind;
+}
+
+/** How long a flourish lasts, wall ms: every one under 600. */
+export const FLOURISH_MS = 560;
+
+/** The six neighbour offsets, edge by edge, as a pointy-top cell's edges run clockwise from its right: E, SE, SW, W, NW, NE. */
+export const EDGES: readonly (readonly [number, number])[] = [
+  [1, 0],
+  [0, 1],
+  [-1, 1],
+  [-1, 0],
+  [0, -1],
+  [1, -1],
+];
+
+const axial = (key: string) => key.split(',').map(Number) as [number, number];
+
+/** The edge of `from` that `to` lies across, or -1 when they are not neighbours. */
+export function edgeTo(from: string, to: string): number {
+  const [q0, r0] = axial(from);
+  const [q1, r1] = axial(to);
+  return EDGES.findIndex(([dq, dr]) => q0 + dq === q1 && r0 + dr === r1);
+}
+
+/** What the last frame drew, and the flourishes still running. */
+export interface Flourishes {
+  readonly shell: string;
+  readonly sides: Readonly<Record<string, Side>>;
+  readonly buildings: Buildings;
+  readonly running: readonly Flourish[];
+  readonly next: number;
+}
+
+/** The flourishes at wall time `now` (ms), after `last` (null at the first frame). */
+export function flourish(last: Flourishes | null, state: GameState, now: number): Flourishes {
+  const shell = shellOf(state);
+  const cells = state.map.cells;
+  const fresh = (running: readonly Flourish[], next: number): Flourishes => ({
+    shell: shell.id,
+    sides: Object.fromEntries(Object.entries(cells).map(([k, c]) => [k, c.side])),
+    buildings: state.buildings,
+    running,
+    next,
+  });
+  if (last === null || last.shell !== shell.id) return fresh([], last?.next ?? 0);
+  const running = last.running.filter((f) => now - f.at < FLOURISH_MS);
+  let next = last.next;
+  const add = (key: string, kind: FlourishKind, edge = -1, building?: BuildingKind) => running.push({ id: next++, key, kind, at: now, edge, ...(building ? { building } : {}) });
+  let changed = last.buildings !== state.buildings;
+  for (const [key, cell] of Object.entries(cells)) {
+    const was = last.sides[key];
+    if (was === undefined || was === cell.side) continue;
+    changed = true;
+    const from = neighbours(shell, key).find((n) => cells[n]?.side === cell.side);
+    add(key, cell.side === 'hive' ? 'taken' : 'retaken', from === undefined ? -1 : edgeTo(key, from));
+    if (key === heartOf(shell) && cell.side === 'hive') add(key, 'heart');
+  }
+  for (const [key, kind] of Object.entries(last.buildings)) if (state.buildings[key] !== kind) add(key, 'lost', -1, kind);
+  for (const [key, kind] of Object.entries(state.buildings)) if (last.buildings[key] !== kind) add(key, 'raised', -1, kind);
+  if (!changed && running.length === last.running.length) return last;
+  return changed ? fresh(running, next) : { ...last, running };
+}
