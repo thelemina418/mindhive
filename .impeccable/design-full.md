@@ -1,12 +1,25 @@
 ---
 # The full design file. DESIGN.md wins: it is the source of truth, and this frontmatter is a copy of its frontmatter (src/ui/design-files.test.ts checks they agree).
 name: Mindhive
-description: An alchemical emblem plate in honey-gold line on near-black, where colour means only side: warm honey for the hive, one cold hue for the shell.
+description: The living hive: a filled, textured map where a warm beeswax hive meets one cold shell in her own hue, framed by chrome kept as gold line on near-black.
 colors:
   ground: "#0b0a08"
   gold: "#c9a45c"
   hive: "#f1e3b4"
-  shell: "#7d9fc4"
+  wax: "#8f7240"
+  brood: "#2a1806"
+  shell-lilith: "#b9a6d4"
+  shell-gamaliel: "#8fa8d8"
+  shell-samael: "#7fc4b0"
+  shell-aarab-zaraq: "#8cc490"
+  shell-thagirion: "#b4b8c4"
+  shell-golachab: "#d085a8"
+  shell-ghagsheblah: "#7f8ee0"
+  shell-choronzon: "#6fbcc0"
+  shell-satariel: "#9aa6b8"
+  shell-ghagiel: "#c09ae0"
+  shell-thaumiel: "#d4dcec"
+  shell-numbered: "#a29ab0"
 typography:
   body:
     fontFamily: "'EB Garamond', Georgia, serif"
@@ -91,41 +104,47 @@ components:
 
 ## Overview
 
-**Creative North Star: "The Engraved Plate"**
+**Creative North Star: "The Living Hive"**
 
-The screen is a 17th-century emblem plate: thin honey-gold lines cut into a near-black ground, precise and restrained, never ornamental for its own sake. The hive is the plate's single figure, a field of flat-top hexagons in gold line art. Everything around it (the honey count, the Inspector, the allowance) is set in the same gold serif, as captions engraved beneath the figure. There are no fills, no gradients, no surfaces stacked on surfaces. Depth and state come from line weight, dash and opacity alone, as they would on a copper plate.
+The screen is a living hive set in an engraver's frame. The map is the centrepiece and the only living thing on it: a warm hive of beeswax comb, honey and brood pressing into a cold, wrong shell, each drawn filled and textured, with bees that travel and a front whose balance can be read from the first second. Everything around the map (the session bar, the ledger, the Inspector, the tabs, the Grimoire, the Almanac) is the frame, and keeps the engraver's restraint: thin honey-gold lines on a near-black ground, one serif, no fills but the State Rule's, no shadows, no rounded corners.
 
-Colour is not decoration in this world; it names a side. **Hue means side, and nothing else.** The hive's life is warm honey: its bees and the hold of its own front ground. The shell's push back and its cells' hold are one cold hue. Ground, the Heart, deposits and every outline stay gold line on near-black, so a glance at the colour on the map is a glance at the contest.
+Colour names a side and nothing else. Warm is the hive's: honey, wax and brood. Each shell is drawn in her own cold hue, with her own sigil, an original drawing for the game; only one shell is ever on the map, so a hue per shell still means side. The chrome takes no hue at all.
 
-Density is low and deliberate. The first screen shows exactly eight things (spec 10), and the plate grows only as the player earns it. Copy is dry readout (`name · number · effect`); the mystical voice lives in the names and symbols (☉ ☽ ☿ ♀, Lilith), never in sentences.
+Restraint holds on the map too: it may be filled and textured, but nothing glows, flashes, shimmers or breathes. Motion comes in three layers (simulation, flourish, response) and nothing else.
+
+Density is low and deliberate. The first screen shows exactly seven things (philosophy's Disclosure), and the frame grows only as the player earns it. Copy is dry readout (`name · number · effect`); the mystical voice lives in the names and symbols (☉ ☽ ☿ ♀, Lilith), never in sentences.
 
 **Key Characteristics:**
-- Two-colour plate: one gold voice on one near-black ground.
-- Hue is reserved for the two sides: honey for the hive, one cold hue for the shell.
-- A control's state is drawn with the State Rule (muted outline, clear outline, a faint gold wash, a solid gold fill for selected or on, engraved for owned); the map's with line weight, dash and opacity. Never with colour alone.
-- Square corners everywhere; the only shape language is the hexagon and the line.
+- The map and the chrome are two worlds: the map filled and living, the chrome gold line on near-black.
+- On the map, one channel carries one meaning (the Channel Rule, below).
+- A control's state is drawn with the State Rule (muted outline, clear outline, a faint gold wash, a solid gold fill for selected or on, engraved for owned). Never with colour alone.
+- Square corners on every HTML element; on the map, the pointy-top hexagon.
 - One serif, set with tabular numerals for every readout.
 
 ## Colors
 
-A two-tone engraving palette, plus two reserved hues that each name a side.
+The chrome is two tones, the engraver's gold on the ground. The map adds the hive's three warm colours and each shell's one cold hue.
 
 ### Primary
-- **Honey Gold** (`gold`): the engraver's line. Every stroke, every symbol, every word of text, every border. Its strength is varied through stroke width and opacity rather than through additional gold tints.
+- **Honey Gold** (`gold`): the engraver's line. Every stroke, every symbol, every word of text, every border of the chrome. Its strength is varied through stroke width and opacity rather than through additional gold tints. It is not drawn on the map.
 
 ### Neutral
-- **Plate Black** (`ground`): the ground of the plate, the page background and the inside of every hex. Warm, faintly brown, never pure black. It is also the text colour on the solid gold fill of a control that is selected or on.
+- **Plate Black** (`ground`): the page background, the ground between the hive's comb cells, and what every shell's fill sinks toward with depth. Warm, faintly brown, never pure black. It is also the text colour on the solid gold fill of a control that is selected or on.
 
-### Tertiary: Side hues
-- **Hive Honey** (`hive`, `#f1e3b4`): warm honey, the hive's side. Its bees, the hold arc of its own front cells, and the notches cut into a struck shell cell's arc. Kept from the game as built's palette: a pale parchment gold that stands 17.0 off Gold.
-- **Shell Cold** (`shell`, `#7d9fc4`): one cold, greyed blue, the shell's side. A shell cell's hold arc on the front, and the notches of its push back on a hive cell.
+### The hive's colours
+- **Hive Honey** (`hive`, `#f1e3b4`): the hive's light. Its walls on the front, its teeth biting into a struck shell cell's wall, a site on her ground, the selected cell's line on the comb. A pale parchment gold that stands 17.0 off Gold and 86.2 off the ground.
+- **Beeswax** (`wax`, `#8f7240`): the hive's held ground, each cell a soft wall of wax; a building's cut (the fort's gate, the spur's hub, the nectary's fleck) is the wax showing through. A deposit's pits are a darker wax.
+- **Brood** (`brood`, `#2a1806`): the hive's dark. Its buildings' silhouettes, its Heart's lines, its bee marks, a site's outline on the comb, the rally marker on the comb, and a taken heart's sigil. It stands 32.4 off the wax it is drawn on.
 
-**The mote check (spec 02).** The two side hues are told apart as motes, bee dots a few pixels across, where differences of hue shrink. By CIEDE2000, each stands at least ΔE00 40 off Plate Black (hive 86.2, shell 52.3), at least 15 off Gold, so neither reads as the grid (hive 17.0, shell 38.0), and the two stand at least 15 apart (39.7). Both starting values passed unchanged. `src/ui/side-hues.test.ts` guards these floors against `style.css`, and that the values here match it.
+### Each shell's hue
+Every named shell has one cold hue (`src/ui/sigils.ts`), and the numbered shells share one: Lilith `#b9a6d4`, Gamaliel `#8fa8d8`, Samael `#7fc4b0`, A'arab Zaraq `#8cc490`, Thagirion `#b4b8c4`, Golachab `#d085a8`, Gha'agsheblah `#7f8ee0`, Choronzon `#6fbcc0`, Satariel `#9aa6b8`, Ghagiel `#c09ae0`, Thaumiel `#d4dcec`, the numbered shells `#a29ab0`. The map sets it as `--shell`, with `--shell-dark` (her hue 58% of the way to the ground) for her teeth on the hive's walls. Her ground is her hue sunk toward the ground, 62% at her shallowest and 90% at her deepest; her sigil through it is her hue at 0.13.
+
+**The mote check.** The side colours are told apart as motes, a bee's mark or a tooth a few pixels across, where differences of hue shrink. By CIEDE2000, the honey and every shell's hue each stand at least ΔE00 40 off Plate Black and at least 15 off Gold, so none reads as the chrome; every shell's hue stands at least 15 off the honey (the nearest, A'arab Zaraq, 20.7); and the brood stands at least 25 off the wax. Only one shell is on the map at a time, so the shells' hues are not judged against each other. `src/ui/side-hues.test.ts` guards these floors against `style.css` and `sigils.ts`, and that the values in the frontmatter match them.
 
 ### Named Rules
-**The Side Rule.** Hue means side and nothing else. `hive` may appear only on what is the hive's (its bees, its front cells' hold, the strike notched into a shell cell), and `shell` only on what is the shell's (its front cells' hold, the push back notched into a hive cell). No button, border, state, warning, deposit or chart takes a hue. A side's hue is never the only signal: shell ground is also drawn broken, dim and inverted, held ground engraved, and the Inspector names the side in words.
+**The Side Rule.** Hue means side and nothing else. Warm (honey, wax, brood) is the hive's and her hue is the shell's. No button, border, state, warning or chart takes a hue. A side's hue is never the only signal: the hive is comb and the shell one mass, every hued mark also differs in shape, and the Inspector names the side in words.
 
-**The One Gold Rule.** There is one gold. Emphasis, dimness and state come from stroke width and opacity (from 0.08 for unmapped cells to full strength), never from a lighter or darker gold token.
+**The One Gold Rule.** There is one gold. Emphasis, dimness and state in the chrome come from stroke width and opacity, never from a lighter or darker gold token.
 
 ## Typography
 
@@ -153,7 +172,7 @@ A two-tone engraving palette, plus two reserved hues that each name a side.
 
 - **Session bar** at the top of every view but the Finale, with a fixed height: status word left, clock centre (in focus, the clock itself pauses and resumes), the main action right, and a gold progress hairline along its bottom edge. It reports state; its buttons name their action.
 - **Ledger strip** beneath it, at one fixed height: the ledger's slots across its first line; the Goal at the left of its second, the planet row and the views (`Hive · Almanac · Grimoire`) at its right.
-- **The map** takes everything at the left under the strip, with one fixed line under it: what one dot stands for at the left once a dot stands for more than one bee, `Fit` at the right.
+- **The map** takes everything at the left under the strip, with one fixed line under it: `Fit` at the right.
 - **The column**, one fixed column at the right (`clamp(20rem, 27vw, 25rem)`), set off by a faint full-height rule: the Inspector at the top at its fixed height (10rem); beneath it the tab strip, three equal slots `Orders · Strength · Buildings`, and one panel that scrolls inside itself. The column opens with the Inspector and the orders, the strip empty (one tab is not a choice); Buildings appears when the build plan would, Strength when strength would, each in its own slot, so a tab never moves after it appears, and stays while the page is open. Outside tending the tabs stay viewable and each panel draws its controls disabled. The honesty and return reports cover the column while owed, the map beside them. In the bivouac the panel is the bivouac's and the strip stays empty.
 - **From 768×600 up** (48rem wide, 37.5rem tall): the page never scrolls.
 - **Below that, the phone column**: the bar, the ledger strip with its parts one under another (the honey and the front's word first, the views a segmented row), the map at a fixed height, then the column. The bar is one row: in a session the clock leads and only End stays beside it; in tending the plan yields first.
@@ -167,31 +186,47 @@ Spacing is small and quiet: 1rem between blocks, 0.5rem to 0.75rem inside the In
 
 ## Elevation & Depth
 
-Flat. There are no drop shadows and no layered surfaces. Depth is drawn the way an engraver draws it: with line weight and with how present a line is.
+The chrome is flat. There are no drop shadows and no layered surfaces in it: depth and state are drawn the way an engraver draws them, with line weight and with how present a line is. There is no `box-shadow` in the system. A control that is on takes the State Rule's solid gold fill.
 
-- **Line weight** carries importance: unmapped 0.3, qliphah 0.5, ordinary cell 0.6, open 0.9, Heart 1.1, available 1.4, inspected 1.6 (all in SVG units).
-- **Opacity** carries distance: unmapped cells at 0.08, a qliphah's hatching at 0.24. A qliphah's broken outline and resistance draw at full strength, so its marks read (#100).
-- There is no `box-shadow` in the system. A control that is on takes the State Rule's solid gold fill.
+The map has depth of its own, from fill alone: the shell's ground darkens the deeper it lies, where she holds harder. A cell pointed at lifts slightly above its neighbours (the Pointing Rule), never with a shadow.
 
 ### Named Rules
-**The Burin Rule.** Depth is a stroke, not a shadow. If something must stand forward, give it a heavier or doubled line; if it must recede, thin it, dash it or dim it.
+**The Burin Rule.** In the chrome, depth is a stroke, not a shadow. If something must stand forward, give it a heavier or doubled line; if it must recede, thin it, dash it or dim it.
 
 ## Shapes
 
-Square corners on every HTML element (0 radius). The hexagon is the only figure, flat-top, drawn at 94% of its cell so a hairline of ground separates neighbours.
-
-The map's state grammar is a vocabulary of hex lines (the chrome's is the State Rule):
-- **Muted** (thin, dim): unavailable or unmapped.
-- **Clear** (heavier solid): open and available.
-- **Inset** (a second hex at 78%): picked up.
-- **Engraved** (a second hex at 70%, both at 1.1): the Heart, owned.
-- **Broken** (dashed 1.6/1.4): a qliphah, sealed. The point-down inner triangle was removed in spec 09; the dashed outline alone says sealed.
-- **Lattice** (a single dot at each corner, fading toward the map's edge): unmapped.
+Square corners on every HTML element (0 radius). The map's figure is the pointy-top hexagon: the hive's cells drawn at 88% with a soft round wall of wax, so the ground shows between them; the shell's at full size, merged into one mass. Inside a cell, every mark is drawn round its centre (`src/ui/mapArt.tsx`).
 
 ## Components
 
-### The Hive Map (signature)
-The plate's figure, an SVG of hexes. Each cell is a gold outline with no fill, but the whole hex is hit-tested so a click anywhere inside lands. Cells use the Shapes grammar above. Colour on the map is the contest and nothing else (The Side Rule): bees are dots in `hive`, and every cell on the front draws its hold as an arc around its rim in its side's hue. Spec 02's "Drawing it" gives the rest.
+### The Map (signature)
+The living hive, an SVG of pointy-top cells. Each cell takes a click anywhere inside it. Spec 02's "Drawing it" gives the drawing in full; in short:
+
+**The Channel Rule.** One channel, one meaning:
+
+| Channel | Means |
+|---|---|
+| Hue | Side: warm the hive's, her hue the shell's |
+| Fill | Held ground: the hive's cells wax; the shell's one mass darkening with depth |
+| Inner texture | A deposit's yield: three pits for ×4, six for ×8 |
+| Walls and teeth | The contest, on the edges where the sides meet |
+| Centre silhouette | A building, one shape per kind, solid brood-dark |
+| Outline only | A site: the same silhouette |
+| Tiered marks | Bees, caste by shape |
+
+**The Contest Rule.** Every front cell shows its balance from the first second. On each edge where it meets the other side it stands a wall in its own colour (the honey for the hive's, her hue for hers), as long as its hold: a whole edge at full hold, half an edge at half. The other side's teeth bite in across it from the attacker's side, one to three by strike (or push back) ÷ recovery: one holds, two falls slowly, three falls. A struck shell cell carries the honey's teeth; a hive cell pushed back carries hers, in her darker hue.
+
+**The Tier Rule.** Bees are counted like change: per caste at a post, a mark for each hundred, ten and one, three to a row like dice pips, centred in the cell, or low in it under a building. A worker is a dot, a soldier a triangle pointing on, a nurse a diamond; a ten is larger than a one, a hundred hollow round a core. All are brood-dark on the wax, the workers at 0.6 so the soldiers and nurses read first. A mark keeps its identity: when a post changes it travels there over held ground at about a cell a second, and a new one appears where coins were changed or at the Heart. It never jumps or crosses her ground.
+
+**Hearts and sigils.** The Heart is two brood-dark hex lines inside its comb. A shell's heart carries her sigil in her hue; taken, the sigil lies brood-dark on the wax. Her sigil is also cut large and faint through her ground, clipped to it, so the hive erases it cell by cell.
+
+**Buildings and sites.** One function draws both (`Building`, taking the kind and whether it is a site): the comb three cells of honeycomb, the fort a crenellated keep with its gate, the spur a rowel with its hub cut out, the nectary a drop with a fleck of light. A site is the same silhouette in outline only.
+
+**The Motion Rule.** Three layers and nothing else. *Simulation*: marks travel and drift slightly at their posts. *Flourish*: one short mark for each change on the map, under 600 ms, never looping: a cell changing side, its old ground receding from the edge it was taken across toward the far edge (500 ms); a building raised, rising from a third of its size (480 ms); a building lost, swelling and fading (540 ms); her heart falling, a ring widening as her sigil sinks (560 ms). *Response*: the map answering the pointer. No shimmer, breathing, glow, flash or idle animation. Under `prefers-reduced-motion` every flourish and response is an instant swap and the marks don't drift.
+
+**The Pointing Rule.** On desktop, pointing at a cell lifts it slightly (about 4–5%, over about 100 ms, its outline one step brighter and thicker, above its neighbours; never a shadow), previews it in the Inspector, and lightly marks the cells it affects (a fort's covered cells, a nectary's deposits, a spur's struck cells, a front cell's attackers, or, with a kind armed to place, what it would affect from there). A click pins it, the cell then drawn with one bright line in its own side's light. On touch the tapped cell keeps the brighter outline without the lift. There are no tooltips and no legend on the map: the Grimoire's plate "The map" draws every mark with its words.
+
+**Fitting.** The map fills its space and opens fitted to the ground in play, her heart in view; the wheel or a pinch zooms and a drag pans, never locked by the mode of play, and `Fit` glides back. In the bivouac the chosen shell's ground is drawn faint (0.45), with no bees and no front.
 
 ### Session bar
 - **Character:** the instrument panel of the cadence. The only place the mode and the clock are read.
@@ -245,7 +280,7 @@ A form on a two-column grid: labels in small caps (0.72) in the first column, co
 `button.quiet`: no rule at rest and gold at 0.72; the rule appears on hover, as an allowance readout's does. For secondary actions beside an engraved one (Cancel, `+ New habit`, the Grimoire's way back).
 
 ### Two-pane view (Grimoire)
-From 48rem an index pane (`clamp(13rem, 24vw, 17rem)`) at the left and the item at the right, divided by a faint full-height rule. The index lists names in the tabs' grammar: no boxes, gold at 0.72, the opened one filled (the State Rule). Each pane scrolls inside itself; the view never scrolls. On a phone the index and the item take turns: opening an entry shows it alone, led by a quiet `All entries` control with a drawn left chevron. Nothing opened shows one quiet line in the item pane.
+From 48rem an index pane (`clamp(13rem, 24vw, 17rem)`) at the left and the item at the right, divided by a faint full-height rule. The index lists names in the tabs' grammar: no boxes, gold at 0.72, the opened one filled (the State Rule). Each pane scrolls inside itself; the view never scrolls. On a phone the index and the item take turns: opening an entry shows it alone, led by a quiet `All entries` control with a drawn left chevron. Nothing opened shows one quiet line in the item pane. The Grimoire's plate "The map" is listed after the Opening, always there and never dotted: under a few plain words, rows of small figures (Ground, Deposits, Hearts, The front, Buildings, Sites, Bees), each a cell drawn by the map's own functions in the shell's hue now, its caption beneath at the label size.
 
 ### Almanac
 Each habit is a block under a faint rule: its two readout lines across, then labelled rows (7 days, 30 days, Intention, Planet) with values aligned in one column. A day strip is a baseline with a 1px gold stroke per day, scaled to the fullest day; a day with no time is a short tick at 0.35, so the strip reads as days. The history is a table: small-caps column heads over a gold rule, day and habit left, time and yield right-aligned in tabular figures. From 64rem the history stands beside the habits, the Save disclosure under them; in one column Save comes before the history.
@@ -259,20 +294,23 @@ A textarea in the form-field grammar, monospace text, up to 40rem wide, inside t
 ## Do's and Don'ts
 
 ### Do:
-- **Do** draw every new element as gold line on the ground first, and ask whether it needs anything more.
-- **Do** express a control's state with the State Rule (muted, clear, wash, fill, engraved), and the map's with line weight, dash and opacity.
-- **Do** keep the two side hues on what belongs to a side (bees, a front cell's hold, its notches), and say the side in words wherever it is named, so hue is never the only signal.
+- **Do** draw every new element of the chrome as gold line on the ground first, and ask whether it needs anything more.
+- **Do** give every new mark on the map one channel of the Channel Rule, and a figure on the Grimoire's plate "The map".
+- **Do** express a control's state with the State Rule (muted, clear, wash, fill, engraved).
+- **Do** say the side in words wherever it is named, so hue is never the only signal.
 - **Do** set every changing number with tabular numerals, in the `name · number · effect` shape.
-- **Do** keep the Inspector a fixed panel with a stable minimum height.
+- **Do** keep the Inspector a fixed panel at one height.
 - **Do** keep the map fluid, filling its area on desktop and 100% width on phones, so nothing overflows.
 - **Do** draw every symbol from the symbol font with text presentation (U+FE0E where it has an emoji form), never leaving it to emoji fallback.
-- **Do** keep motion to what is changing: bees on the map, the progress line, 150ms state fades, the Inspector cross-fade. Under `prefers-reduced-motion` only the progress line moves.
+- **Do** keep motion to what is changing: the marks on the map, the flourishes, the progress line, 150ms state fades. Under `prefers-reduced-motion` the flourishes are instant swaps, the marks don't drift, and only the progress line and the marks' travel move.
 
 ### Don't:
-- **Don't** use hue for state, emphasis, warnings or decoration. Hue is side (The Side Rule).
+- **Don't** use hue for state, emphasis, warnings or decoration, and don't give the chrome a hue. Hue is side (The Side Rule).
 - **Don't** add tints or shades of gold as tokens; vary opacity and stroke width instead.
-- **Don't** fill hexes, panels or buttons with colour, and don't add drop shadows, gradients or glows. The one fill in the chrome is the State Rule's solid gold: selected or on.
+- **Don't** fill panels or buttons with colour, and don't add drop shadows, gradients or glows anywhere. The one fill in the chrome is the State Rule's solid gold: selected or on. Fills belong to the map.
 - **Don't** round corners on any HTML element.
-- **Don't** add hover tooltips; inspection is a click into the Inspector (a zodiac sign, decan or Queen item also previews there on hover or keyboard focus, and only its click buys).
+- **Don't** add hover tooltips or a legend over the map; inspection is the fixed Inspector, and the Grimoire's plate "The map" is the key.
+- **Don't** animate what isn't changing: no shimmer, breathing or idle motion, and no flourish of 600 ms or more.
+- **Don't** copy a sigil from an occult source or another game.
 - **Don't** add a second text typeface, bold weights, or sizes beyond clock, label and body.
 - **Don't** leave controls in the browser's default grey button style.

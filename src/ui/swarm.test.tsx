@@ -112,7 +112,7 @@ describe('the Swarm control (spec 06, UI)', () => {
     const map = app.root.querySelector('svg.map')!;
     expect(map.classList.contains('faint')).toBe(true);
     expect(map.getAttribute('data-shell')).toBe('gamaliel');
-    expect(map.querySelectorAll('circle.bee')).toHaveLength(0);
+    expect(map.querySelectorAll('.bee')).toHaveLength(0);
     expect(map.querySelector('.shell-heart')).not.toBeNull();
     expect(panelRows(app.root)).toEqual(['Lilith · defeated 1 · bounty 3', 'Gamaliel · not yet defeated · bounty 18']);
     expect(text(app.root.querySelector('.goal'))).toBe("Take Gamaliel's heart");
@@ -143,7 +143,7 @@ describe('the Swarm control (spec 06, UI)', () => {
     const map = app.root.querySelector('svg.map')!;
     expect(map.classList.contains('faint')).toBe(false);
     expect(map.getAttribute('data-shell')).toBe('gamaliel');
-    expect(map.querySelectorAll('circle.bee').length).toBeGreaterThan(0);
+    expect(map.querySelectorAll('.bee').length).toBeGreaterThan(0);
     expect(buttonNamed(app.root, 'Begin focus')).toBeDefined();
     // The Goal's first line, as on every attempt; the heart comes once a comb stands on a deposit.
     expect(text(app.root.querySelector('.goal'))).toBe('Deploy a comb on a deposit');

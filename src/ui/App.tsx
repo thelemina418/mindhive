@@ -1,6 +1,6 @@
 import { useSignal, type ReadonlySignal, type Signal } from '@preact/signals';
 import { useEffect, useRef } from 'preact/hooks';
-import { goal, hasUnseen, inBivouac, waitsFor, showsCarried, showsOpening, type Action, type Concept, type GameState } from '../engine/engine';
+import { goal, hasUnseen, inBivouac, waitsFor, showsCarried, showsOpening, type Action, type GameState } from '../engine/engine';
 import type { Refusal } from '../save/store';
 import { AlmanacView } from './Almanac';
 import { ledgerLines } from './inspect';
@@ -14,7 +14,7 @@ import { SessionBar } from './SessionBar';
 import { Reports } from './ReturnReport';
 import { Opening } from './Opening';
 import { Carried } from './Carried';
-import { Grimoire } from './Grimoire';
+import { Grimoire, type Page } from './Grimoire';
 import { Column, type Tab } from './Column';
 import { PlanetRow } from './PlanetRow';
 import { listenForSheetDismissal, type BeginDraft } from './BeginFocusDialog';
@@ -60,7 +60,7 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves }:
   // The Begin focus sheet's draft while it is open: UI state, never saved.
   const begin = useSignal<BeginDraft | null>(null);
   // The Grimoire entry opened: UI state, never saved.
-  const entry = useSignal<Concept | null>(null);
+  const entry = useSignal<Page | null>(null);
   useEffect(() => listenForSheetDismissal(document, begin), [begin]);
   // The building a `Move` has armed to move, while the next click on the map waits: UI state, never saved.
   const moving = useSignal<string | null>(null);

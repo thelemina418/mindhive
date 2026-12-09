@@ -9,17 +9,17 @@ const unnotched: Failure = { kind: 'unnotched', frame: 90, ms: 1_500.4, cell: '2
 
 describe('the recording’s report (#233)', () => {
   it('says what a dot that jumped did: the frame, the dot, and where it was and is', () => {
-    expect(failureLine(jump)).toBe('frame 412 (6.95 s): dot 3 jumped 3 cells, 0,0 → 3,0, drawn 51.96 map units from where it was (one cell is 17.32)');
+    expect(failureLine(jump)).toBe('frame 412 (6.95 s): mark 3 jumped 3 cells, 0,0 → 3,0, drawn 51.96 map units from where it was (one cell is 17.32)');
   });
 
   it('says so when a dot was drawn far off but its cell moved one or none', () => {
     const drawn: Failure = { ...jump, to: { ...jump.to, at: '0,0' }, cells: 0, units: 86.6 };
-    expect(failureLine(drawn)).toBe('frame 412 (6.95 s): dot 3 at 0,0 was drawn 86.6 map units from where it was (one cell is 17.32)');
+    expect(failureLine(drawn)).toBe('frame 412 (6.95 s): mark 3 at 0,0 was drawn 86.6 map units from where it was (one cell is 17.32)');
   });
 
-  it('says which struck cell drew no notches, since which frame it is struck, and in how many frames it drew none', () => {
-    expect(failureLine(unnotched)).toBe('frame 90 (1.50 s): cell 2,-1 is struck (since frame 88) but drew no notches, in 31 frames');
-    expect(failureLine({ ...unnotched, frames: 1 })).toBe('frame 90 (1.50 s): cell 2,-1 is struck (since frame 88) but drew no notches, in 1 frame');
+  it('says which struck cell drew no teeth, since which frame it is struck, and in how many frames it drew none', () => {
+    expect(failureLine(unnotched)).toBe('frame 90 (1.50 s): cell 2,-1 is struck (since frame 88) but drew no teeth, in 31 frames');
+    expect(failureLine({ ...unnotched, frames: 1 })).toBe('frame 90 (1.50 s): cell 2,-1 is struck (since frame 88) but drew no teeth, in 1 frame');
   });
 
   it('says why a recording too thin to judge failed', () => {
@@ -29,7 +29,7 @@ describe('the recording’s report (#233)', () => {
   it('heads a pass with what was played and seen, and nothing more', () => {
     expect(report(passed, run)).toEqual({
       ok: true,
-      text: 'measure: recorded 10 minutes of play at ×30 from seed 5 (the game played 10.0): 1185 frames over 20.00 s, 9 dots, 4 cells struck.\nmeasure: passed. No dot moved more than one cell between frames; every struck cell was notched from its first frame.',
+      text: 'measure: recorded 10 minutes of play at ×30 from seed 5 (the game played 10.0): 1185 frames over 20.00 s, 9 bee marks, 4 cells struck.\nmeasure: passed. No bee mark moved more than one cell between frames; every struck cell was bitten by the hive’s teeth from its first frame.',
     });
   });
 

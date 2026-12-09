@@ -1,14 +1,4 @@
-/* The bivouac (spec 06, UI): the chosen shell's map drawn faint, its panel of groups beneath, and the Swarm control's one-line ask in the session bar. */
-
-/* Opacity carries distance (DESIGN.md): the ground the hive has not reached yet, line work only, no bees and no front. */
-.map.faint .cell {
-  opacity: 0.45;
-}
-
-/* The selected cell stays legible, as the Inspector reads it. */
-.map.faint .cell[aria-pressed='true'] {
-  opacity: 0.8;
-}
+/* The bivouac (spec 06, UI): its panel of groups beneath, and the Swarm control's one-line ask in the session bar. */
 
 /* The panel, in the column: each group under its small-caps name, its rows in the ledger's form with one button each at the right, as the strength panel. */
 .bivouac {

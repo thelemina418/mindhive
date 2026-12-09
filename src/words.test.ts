@@ -24,9 +24,10 @@ const READS_BUILT = new Set(['src/save/built-import.ts', 'src/save/built-import.
 
 /**
  * Words of the built glossary the rewrite's does not define, whole words in
- * any case, each with its plurals and derived forms.
+ * any case, each with its plurals and derived forms. `Sigil` is the
+ * rewrite's again (GLOSSARY.md: a shell's own mark), so it is no longer cut.
  */
-const CUT = /^(glyphs?|sigils?|qi|routes?|routing|tints?|tinted|zodiacs?|zodiacal|decans?|dignity|dignities|arcs?|sanctums?|stones?)$/i;
+const CUT = /^(glyphs?|qi|routes?|routing|tints?|tinted|zodiacs?|zodiacal|decans?|dignity|dignities|arcs?|sanctums?|stones?)$/i;
 
 /**
  * The deed spec 01 names: what the built save had made, kept for chunk 08's
@@ -63,7 +64,7 @@ describe('no word of a cut system', () => {
   });
 
   it('finds them, split from camelCase, and passes the span of an hour', () => {
-    expect(cutWords('const sigilTint = routeOf(planetaryHour); hour: "Moon"')).toEqual(['sigil', 'Tint', 'route', 'planetaryHour', 'hour:']);
+    expect(cutWords('const glyphTint = routeOf(planetaryHour); hour: "Moon"')).toEqual(['glyph', 'Tint', 'route', 'planetaryHour', 'hour:']);
     expect(cutWords('one hour longer; 24-hour strip; endHours; MILESTONES; milestone; stonesMade; searching; arcane')).toEqual([]);
   });
 });

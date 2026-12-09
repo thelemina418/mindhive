@@ -44,7 +44,7 @@ afterEach(() => {
 });
 
 describe('the spur in the app (spec 07, The kinds)', () => {
-  it('is offered by the build plan once ♂ grants it, deploys, engraves itself and names its effect in the Inspector', () => {
+  it('is offered by the build plan once ♂ grants it, deploys, rises and names its effect in the Inspector', () => {
     const app = play();
     const send = (action: Action) => {
       app.host.dispatch(action);
@@ -74,7 +74,7 @@ describe('the spur in the app (spec 07, The kinds)', () => {
     const [site] = Object.keys(app.host.state.value.buildings);
     const mark = app.root.querySelector(`[data-cell="${site}"] [data-building]`)!;
     expect(mark.getAttribute('data-building')).toBe('spur');
-    expect(mark.getAttribute('data-engraving')).toBe('spur');
+    expect(mark.getAttribute('data-rising')).toBe('spur');
     // A shape of its own, neither comb's nor fort's.
     expect(mark.querySelectorAll('polygon, polyline').length).toBeGreaterThan(0);
     app.selected.value = site!;

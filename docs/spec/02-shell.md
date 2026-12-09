@@ -47,19 +47,26 @@ The hive never loses. With nothing to strike that it could hold, the front stall
 
 ## Drawing it
 
-- **Hue means side** (`philosophy.md`). The hive's life is warm honey: its bees, and the hold of its own front ground. The shell's push back and its cells' hold are one cold hue. Ground, Heart, deposits and every outline are gold line on near-black.
-- **Shell ground** is broken, dim, inverted line work. **Held ground** is engraved. A **deposit** carries a denser engraved mark: one hatch for ×4, two for ×8.
-- **Lilith's heart** is always visible and marked, from the first second.
-- **Bees.** Each dot is a bee, up to 160; past that, each dot stands for ⌈bees ÷ 160⌉ bees. Every dot has a post from `posts(state)`. When a post changes, the dot travels to its new post along held ground, at about one cell a second, by the shortest path through the hive. A newly hatched bee appears at the Heart and travels out. A dot never re-appears elsewhere, never jumps, and never travels over the shell's ground. Within its post, a dot drifts slowly; the drift is only decoration and is seeded per dot.
-- **The contest.** Every cell on the front, both sides of it, draws its hold as an arc around its rim (full arc = full hold), in its side's hue. A struck shell cell shows how hard it is struck against how hard it recovers, from the first second it is struck, with one to three warm notches cut into its arc:
+Redrawn by #307 to the direction the author chose on #306 (the living hive, `philosophy.md`'s Look): C's front walls for the contest, with B's comb-walled hive fill and quieter worker marks. The map is filled and textured; nothing on it glows or flashes. One channel carries one meaning (`DESIGN.md`, the Channel Rule).
 
-  | Strike ÷ recovery | Notches | Reads as |
+- **Hue means side.** Warm is the hive's: honey (`hive`) for its walls and teeth, beeswax (`wax`) for its ground, brood-dark (`brood`) for its buildings, Heart and bees. Each shell is drawn in her own cold hue, with her own **sigil**, an original drawing (`src/ui/sigils.ts`); only one shell is on the map at a time. Every hued thing also differs in shape, and the Inspector names the side in words.
+- **The hive's ground** is beeswax comb: each cell a soft-walled cell of wax, the ground showing in the seams between cells.
+- **The shell's ground** is one unbroken mass in her hue, darker the deeper it lies, where she holds harder. Her sigil is cut large and faint through her ground, clipped to it, so the hive erases it as it takes the ground.
+- **A deposit** is pitted: three pits for ×4, six for ×8, on either side's ground.
+- **The Heart** is two brood-dark hex lines inside its comb. **Lilith's heart** carries her sigil in her hue, visible and marked from the first second; once taken, the sigil lies brood-dark on the wax.
+- **A building** is a solid brood-dark silhouette at the cell's centre, one shape per kind (the comb three cells of honeycomb, the fort a keep with its gate, the spur a rowel, the nectary a drop). **A site** (ADR 0018) is the same silhouette in outline only. One function draws both (`Building` in `src/ui/mapArt.tsx`, taking the kind and whether it is a site).
+- **Bees.** Each post's bees are counted like change: per caste, a mark for each hundred, ten and one, three to a row like dice pips, centred in the cell, or low in it under a building. A worker is a dot, a soldier a triangle pointing on, a nurse a diamond; a ten is larger than a one, and a hundred hollow round a core. All are brood-dark, the workers quieter than the soldiers and nurses. Every mark has a post from `posts(state)` and keeps its identity: when its post changes, it travels there along held ground at about one cell a second, by the shortest path through the hive. When coins change (ten ones become a ten), the new mark appears where a removed mark of its caste stood; a mark with no such place appears at the Heart and travels out. A mark never re-appears elsewhere, never jumps, and never travels over the shell's ground. At its post a mark drifts slightly; the drift is only decoration, seeded per mark.
+- **The contest.** Every cell on the front, both sides of it, walls each edge where it meets the other side, in its side's colour, the wall as long as its hold (a whole edge at full hold). A struck shell cell shows how hard it is struck against how hard it recovers, from the first second it is struck, with one to three of the hive's teeth biting in across each of its walls from the hive's side:
+
+  | Strike ÷ recovery | Teeth | Reads as |
   |---|---|---|
   | ≤ 1 | 1 | Held: it won't fall |
   | 1–3 | 2 | Falling slowly |
   | > 3 | 3 | Falling |
 
-  A hive cell on the front shows the shell's push against its recovery the same way, in the cold hue.
+  A hive cell on the front shows the shell's push against its recovery the same way, with her teeth, in her darker hue.
+- **Flourishes.** One short mark for each change on the map, under 600 ms and never looping: a cell changing side, its old ground receding from the edge it was taken across; a building raised, rising on its cell; a building lost, swelling and fading; her heart falling, a ring widening as her sigil sinks. With reduced motion each is an instant swap, and the marks don't drift.
+- **The key.** There is no legend on the map. The Grimoire's plate "The map" draws every mark with its words.
 - **The front's word.** The ledger reads the front as one word: `Advancing` (ground gained in the last 10 minutes), `Pushed back` (ground lost in the last 2 minutes and none gained), `Holding`, or `Stalled` (nothing changed hands for 10 minutes).
 
 ## Ledger and Inspector
@@ -91,6 +98,8 @@ Update `DESIGN.md` and `.impeccable/design-full.md` together (`CLAUDE.md`):
 - Add `hive` (warm honey; start from the built `qi-raw`, `#f1e3b4`) and `shell` (one cold hue; start from `#7d9fc4`). They pass a mote check like the built one: each at least 40 CIEDE2000 off the ground, at least 15 off gold and at least 15 off each other. A test guards it, replacing `qi-hues.test.ts`.
 - Rewrite the colour rule as **The Side Rule**: hue means side and nothing else.
 
+#307 replaced the one `shell` token with a hue per shell (`src/ui/sigils.ts`), each held to the same floors against the ground, the gold and the honey, and added `wax` and `brood` for the hive's comb and its dark (`DESIGN.md`).
+
 ## Pace runner
 
 The plain player plays sessions with no tending. Targets for this chunk:
@@ -107,4 +116,4 @@ The plain player plays sessions with no tending. Targets for this chunk:
 - A front cell whose push back exceeds the hive's recovery there by more than `strike.margin` (0 since #251) is never struck; Lilith's heart always may be.
 - Ground taken starts at full hold.
 - `posts(state)` is the same for the same state, and between two consecutive steps with no ground changing hands, no cell's count of posted workers falls.
-- A recorded 10-minute run at ×30 (development builds only, `?speed=30`) shows no dot jumping more than one cell between frames, and every struck cell notched from the first frame it is struck. The Playwright check in `npm run measure` asserts both.
+- A recorded 10-minute run at ×30 (development builds only, `?speed=30`) shows no bee mark jumping more than one cell between frames, and every struck cell bitten by the hive's teeth from the first frame it is struck. The Playwright check in `npm run measure` asserts both.

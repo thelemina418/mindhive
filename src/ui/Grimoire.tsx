@@ -5,7 +5,8 @@
  * and on the view's button. The words name things; none teaches the Tree.
  */
 import type { Signal } from '@preact/signals';
-import { byLaterShell, grantName, grimoireEntries, isAllowance, PLANET_SYMBOL, PLANETS, SHARE_STEP, TUNING, type Action, type Concept, type GameState } from '../engine/engine';
+import { byLaterShell, grantName, grimoireEntries, isAllowance, PLANET_SYMBOL, PLANETS, SHARE_STEP, shellOf, TUNING, type Action, type Concept, type GameState } from '../engine/engine';
+import { MapPlate } from './MapPlate';
 import { OPENING } from './Opening';
 import { levelList } from './format';
 
@@ -14,6 +15,15 @@ export interface Entry {
   readonly title: string;
   readonly body: readonly string[];
 }
+
+/** The plate "The map" (#307): the key to the map's marks, listed after the Opening and always there, like it. It is the UI's alone, so it carries no unseen dot. */
+export const MAP_PLATE = 'The map';
+
+/** A page the Grimoire opens: an entry, or the map's plate. */
+export type Page = Concept | typeof MAP_PLATE;
+
+/** The map plate's words, above its figures. */
+const MAP_WORDS = ['Every mark the map draws. Warm colours are the hive’s; the shell’s own hue is hers. On the front, the line along each edge where the sides meet is as long as its cell’s hold, and the marks biting across it show how hard the other side strikes or pushes back. Among the bees, a mark stands for one, ten or a hundred of its caste.'];
 
 const SOLDIERS = Math.round(TUNING.castes.soldiers * 100);
 
@@ -31,7 +41,7 @@ export const ENTRIES: Readonly<Record<Concept, Entry>> = {
   },
   Bee: {
     title: 'Bee',
-    body: ['Bees act on their own during focus sessions and breathers: they take ground, fight and harvest. None is bought or placed. The brood grows by itself, a fraction at a time, faster the more ground the hive holds. One dot on the map stands for several bees.'],
+    body: ['Bees act on their own during focus sessions and breathers: they take ground, fight and harvest. None is bought or placed. The brood grows by itself, a fraction at a time, faster the more ground the hive holds. On the map they are counted like change: a mark for each one, ten and hundred of a caste at a post.'],
   },
   Caste: {
     title: 'Caste',
@@ -107,7 +117,7 @@ export const ENTRIES: Readonly<Record<Concept, Entry>> = {
   },
   Deployment: {
     title: 'Deployment',
-    body: ['The hive putting the build plan’s next building onto ground it holds, during a session, without you. Each kind has its own rule for where it goes; a tie falls toward the rally marker. The Heart never takes a building. The building engraves itself onto its cell.'],
+    body: ['The hive putting the build plan’s next building onto ground it holds, during a session, without you. Each kind has its own rule for where it goes; a tie falls toward the rally marker. The Heart never takes a building. The building rises on its cell.'],
   },
   Allowance: {
     title: 'Allowance',
@@ -257,8 +267,8 @@ function allowanceLevels(): string {
 
 export interface GrimoireProps {
   state: GameState;
-  /** The entry opened: UI state, never saved. */
-  entry: Signal<Concept | null>;
+  /** The page opened: UI state, never saved. */
+  entry: Signal<Page | null>;
   dispatch: (action: Action) => void;
   now: () => number;
 }
@@ -269,21 +279,23 @@ export interface GrimoireProps {
  */
 export function Grimoire({ state, entry, dispatch, now }: GrimoireProps) {
   const entries = grimoireEntries(state);
-  const opened = entries.some((e) => e.concept === entry.value) ? entry.value : null;
-  const open = (concept: Concept, seen: boolean) => {
-    entry.value = concept;
-    if (!seen) dispatch({ type: 'readEntry', concept, at: now() });
+  // The map's plate, after the Opening.
+  const pages: readonly { page: Page; seen: boolean }[] = [...entries.slice(0, 1).map((e) => ({ page: e.concept, seen: e.seen })), { page: MAP_PLATE, seen: true }, ...entries.slice(1).map((e) => ({ page: e.concept, seen: e.seen }))];
+  const opened = pages.some((p) => p.page === entry.value) ? entry.value : null;
+  const open = (page: Page, seen: boolean) => {
+    entry.value = page;
+    if (!seen && page !== MAP_PLATE) dispatch({ type: 'readEntry', concept: page, at: now() });
   };
-  const shown = opened ? ENTRIES[opened] : null;
+  const shown = opened === MAP_PLATE ? { title: MAP_PLATE, body: MAP_WORDS } : opened ? ENTRIES[opened] : null;
   return (
     <section class="grimoire" aria-label="Grimoire" data-open={opened ? true : undefined}>
       <h2 class="visually-hidden">Grimoire</h2>
       <nav class="grimoire-index" aria-label="Entries">
         <ul class="grimoire-list">
-          {entries.map(({ concept, seen }) => (
-            <li key={concept}>
-              <button type="button" aria-pressed={concept === opened} data-unseen={!seen || undefined} onClick={() => open(concept, seen)}>
-                {ENTRIES[concept].title}
+          {pages.map(({ page, seen }) => (
+            <li key={page}>
+              <button type="button" aria-pressed={page === opened} data-unseen={!seen || undefined} onClick={() => open(page, seen)}>
+                {page === MAP_PLATE ? MAP_PLATE : ENTRIES[page].title}
               </button>
             </li>
           ))}
@@ -299,6 +311,7 @@ export function Grimoire({ state, entry, dispatch, now }: GrimoireProps) {
             {shown.body.map((paragraph) => (
               <p key={paragraph}>{paragraph}</p>
             ))}
+            {opened === MAP_PLATE && <MapPlate shell={shellOf(state)} />}
           </article>
         ) : (
           <p class="grimoire-empty">Open an entry to read it.</p>

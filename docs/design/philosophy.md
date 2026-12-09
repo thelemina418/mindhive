@@ -17,7 +17,7 @@ The focus screen's job is to be **meaningful background noise**: something worki
 
 ## Look: the living hive
 
-Settled in a design grilling on 2026-12-08, replacing "alchemical engraving". The map is the centrepiece and the only living thing on screen; everything around it keeps the engraver's restraint. `DESIGN.md` is rewritten to this once the map's visual prototype has picked a direction; until then, where the two disagree, this section wins.
+Settled in a design grilling on 2026-12-08, replacing "alchemical engraving". The map is the centrepiece and the only living thing on screen; everything around it keeps the engraver's restraint. The author chose the map's direction on 2026-12-09 (#306): C's front walls for the contest, with B's comb-walled hive fill and quieter worker marks. `DESIGN.md` and spec 02's "Drawing it" were rewritten to it (#307).
 
 - **The hive against corruption.** The hive is warm and organic: wax, honey, brood. Each shell is a cold, wrong intrusion with its own hue and its own **sigil**, an original drawing for the game, never copied from an occult source. Restraint still holds: the map may be filled and textured, but nothing glows or flashes.
 - **The chrome stays engraved.** The session bar, ledger, Inspector, tabs, Grimoire and Almanac are gold line on near-black, one serif, no shadows, no rounded corners.
@@ -29,12 +29,12 @@ Settled in a design grilling on 2026-12-08, replacing "alchemical engraving". Th
   | Hue | Side |
   | Fill | Held ground: the hive's cells wax-filled; the shell's fill darkens with depth, where it holds harder |
   | Inner texture | A deposit's yield |
-  | Rim arc and notches | The contest (the channel holds; its drawing is open to rework) |
+  | Walls and teeth | The contest: on each edge where the sides meet, a wall as long as the cell's hold, the other side's teeth biting in across it |
   | Centre silhouette | A building, one shape per kind |
   | Outline only | A site |
   | Tiered marks | Bees, caste by shape |
 
-- **Bees are counted in tiers.** A small mark stands for one bee, a larger for ten, a distinct shape for a hundred, stacked at the post like coins in change. A mark is never re-placed: it travels between posts along held ground and never jumps.
+- **Bees are counted in tiers.** A small mark stands for one bee, a larger for ten, a hollow one for a hundred, three to a row at the post like coins in change; a worker is a dot, a soldier a triangle, a nurse a diamond, the workers drawn quieter. A mark is never re-placed: it travels between posts along held ground and never jumps.
 - **Motion, in three layers.** *Simulation*: bee marks travel and drift slightly at their posts. *Flourish*: one short mark (under 600 ms, never looping) for each change on the map: a cell changing side, a site raised, a building lost, a shell's heart falling. *Response*: the map answering the pointer. Nothing else moves: no shimmer, breathing or idle animation. With reduced motion, flourishes and responses become instant swaps.
 - **Every contest shows its balance from the first second.** A cell on the front shows how hard it holds against how hard it is struck, long before it falls.
 - **Pointing previews.** On desktop, pointing at a cell lifts it slightly (about 4–5%, over about 100 ms, its outline one step brighter and thicker, above its neighbours; never a shadow), previews it in the Inspector, and lightly marks the cells it affects: a fort's covered cells, a nectary's deposits, a spur's struck cells, a front cell's attackers, or, with a kind armed to place, what it would affect from that cell. A click pins it. On touch, the tapped cell keeps the brighter outline without the lift.

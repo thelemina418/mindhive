@@ -41,7 +41,7 @@
   -webkit-user-select: none;
 }
 
-/* Under the map, one line at one height whatever it holds: what one dot stands for at the left once it is more than one, `Fit` at the right. */
+/* Under the map, one line at one height whatever it holds: `Fit` at the right. */
 .map-tools {
   flex: none;
   height: 2rem;
@@ -49,15 +49,6 @@
   align-items: center;
   justify-content: flex-end;
   gap: 1rem;
-}
-
-.map-tools .dot-scale {
-  margin: 0 auto 0 0;
-  font-size: 0.8rem;
-  font-variant-caps: small-caps;
-  letter-spacing: 0.05em;
-  font-variant-numeric: tabular-nums;
-  opacity: 0.72;
 }
 
 .map-tools .fit {

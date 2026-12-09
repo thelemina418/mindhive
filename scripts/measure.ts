@@ -20,12 +20,12 @@
  * nectary (`?standing=nectary`), with `--nurse` nurses hatched (`?standing=nurse`). As the hive is frozen in tending (spec 03), it begins an
  * untimed focus session on no habit first. It samples the map every frame for `minutes` of play
  * (minutes × 60 ÷ speed seconds of wall time) and checks, by
- * `scripts/measure-record.ts`, that no dot moves more than one cell between
- * consecutive frames and that every struck cell is notched from the first
+ * `scripts/measure-record.ts`, that no bee mark moves more than one cell between
+ * consecutive frames and that every struck cell is bitten from the first
  * frame it is struck. It reads the game's clock from the app's save at the
  * end, and fails if the game played under 90% of the minutes asked (the speed
  * was not live). It prints what it recorded, then `passed` or each
- * failure (the frame, the dot or cell, what was seen), and exits 0 on a pass,
+ * failure (the frame, the mark or cell, what was seen), and exits 0 on a pass,
  * 1 on a failure or an error, 2 on bad arguments. The server, the browser and
  * the build are gone when it exits, on an error too.
  *
@@ -83,10 +83,10 @@ async function main(): Promise<number> {
     await page.addInitScript('window.__name = (f) => f');
     await page.addInitScript(prepare, args.seed);
     await page.goto(`${url}?speed=${args.speed}&shell=${args.shell}${args.standing ? `&standing=${args.standing}` : ''}`);
-    await page.waitForSelector('svg.map circle.bee, .elsewhere, .opening');
+    await page.waitForSelector('svg.map .bee[data-mark], .elsewhere, .opening');
     // A fresh hive shows the Opening first (spec 03, Disclosure): Begin leaves it for the first screen.
     if (await page.locator('.opening').count()) await page.getByRole('button', { name: 'Begin', exact: true }).click();
-    await page.waitForSelector('svg.map circle.bee, .elsewhere');
+    await page.waitForSelector('svg.map .bee[data-mark], .elsewhere');
     if (await page.locator('.elsewhere').count()) throw new Error('the page shows "Open in another tab": another tab holds the hive');
     const { ok, text } = args.mode === 'layout' ? layoutReport(checkLayout(await playLayout(page, args.speed)), args) : await recordGlance(page, args);
     if (errors.length) throw new Error(`the page threw: ${errors.join('; ')}`);

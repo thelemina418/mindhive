@@ -64,11 +64,11 @@ describe('the Grimoire (spec 03, Grimoire)', () => {
     expect(buttonNamed(root, 'Grimoire')).toBeDefined();
   });
 
-  it('lists the Opening first, then each entry that has appeared, in order', async () => {
+  it('lists the Opening first, then the map’s plate, then each entry that has appeared, in order', async () => {
     const { root, redraw } = draw(signal(afterFirstSession()), () => {});
     await click(buttonNamed(root, 'Grimoire'));
     redraw();
-    expect(titles(root)).toEqual(['The Opening', 'Heart', 'Bee', 'Caste', 'Order', 'Push', 'Front', 'Honey', 'Shell', 'Lilith', 'Focus session']);
+    expect(titles(root)).toEqual(['The Opening', 'The map', 'Heart', 'Bee', 'Caste', 'Order', 'Push', 'Front', 'Honey', 'Shell', 'Lilith', 'Focus session']);
   });
 
   it('marks unread entries and the view with one quiet dot, cleared as each is read, across a reload', async () => {
@@ -78,8 +78,8 @@ describe('the Grimoire (spec 03, Grimoire)', () => {
     expect(dotted(first.root)).toBe(true);
     await click(buttonNamed(first.root, 'Grimoire'));
     first.redraw();
-    // The Opening was read before the first screen.
-    expect(first.root.querySelectorAll('.grimoire-list button[data-unseen]').length).toBe(titles(first.root).length - 1);
+    // The Opening was read before the first screen, and the map's plate is a key, never marked.
+    expect(first.root.querySelectorAll('.grimoire-list button[data-unseen]').length).toBe(titles(first.root).length - 2);
     await click(buttonNamed(first.root, 'Heart'));
     first.redraw();
     expect(first.root.querySelector('.grimoire-entry h3')?.textContent).toBe('Heart');
@@ -123,5 +123,25 @@ describe('the Grimoire’s words', () => {
     expect(ENTRIES.Stingers.body.join(' ')).toContain('The first costs 10000 honey, each next ×3 the one before.');
     expect(ENTRIES.Wax.body.join(' ')).toContain('The first costs 30000 honey, each next ×3 the one before.');
     expect(ENTRIES.Strength.body.join(' ')).not.toMatch(/×\d/);
+  });
+});
+
+describe('the plate “The map” (#307)', () => {
+  it('shows every mark the map draws, in the shell’s own hue', async () => {
+    const { root, redraw } = draw(signal(afterFirstSession()), () => {}, () => 0, signal<View>('grimoire'));
+    await click(buttonNamed(root, 'The map'));
+    redraw();
+    const plate = root.querySelector<HTMLElement>('.map-key')!;
+    expect(root.querySelector('.grimoire-entry h3')?.textContent).toBe('The map');
+    expect(plate.getAttribute('style')).toContain('--shell: #b9a6d4');
+    expect([...plate.querySelectorAll('h4')].map((h) => h.textContent)).toEqual(['Ground', 'Deposits', 'Hearts', 'The front', 'Buildings', 'Sites', 'Bees · 1 · 10 · 100']);
+    expect(plate.querySelectorAll('.pit').length).toBe(3 + 6 + 6);
+    expect(plate.querySelectorAll('.building:not(.site)')).toHaveLength(4);
+    expect(plate.querySelectorAll('.building.site')).toHaveLength(5);
+    expect(plate.querySelectorAll('[data-building], [data-site]')).toHaveLength(0);
+    expect(plate.querySelectorAll('.tooth').length).toBe(1 + 2 + 3 + 2);
+    for (const caste of ['worker', 'soldier', 'nurse']) for (const tier of [1, 10, 100]) expect(plate.querySelector(`.bee.${caste}.t${tier}`), `${caste} ${tier}`).not.toBeNull();
+    expect(plate.querySelector('.shell-heart:not(.fallen)')).not.toBeNull();
+    expect(plate.querySelector('.shell-heart.fallen')).not.toBeNull();
   });
 });

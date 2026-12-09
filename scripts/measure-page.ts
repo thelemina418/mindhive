@@ -25,21 +25,22 @@ export function prepare(seed: number): void {
 
 /**
  * Samples the map once a frame for `ms` of wall time, through its data
- * attributes: each dot (`circle.bee`: `data-dot`, `data-at`, its centre) and
- * each struck cell (`[data-struck]`, and the `.notch` strokes it drew).
+ * attributes: each bee mark (`.bee[data-mark]`: `data-mark`, `data-at`, and
+ * where it is drawn, `data-x` and `data-y`) and each struck cell
+ * (`[data-struck]`, and the hive's teeth, `.tooth`, biting into its walls).
  */
 export function record(ms: number): Promise<Frame[]> {
   const frames: Frame[] = [];
   const start = performance.now();
   const sample = (at: number): Frame => ({
     ms: Math.round((at - start) * 10) / 10,
-    dots: [...document.querySelectorAll('svg.map circle.bee[data-dot]')].map((c) => ({
-      id: c.getAttribute('data-dot')!,
+    dots: [...document.querySelectorAll('svg.map .bee[data-mark]')].map((c) => ({
+      id: c.getAttribute('data-mark')!,
       at: c.getAttribute('data-at')!,
-      x: Number(c.getAttribute('cx')),
-      y: Number(c.getAttribute('cy')),
+      x: Number(c.getAttribute('data-x')),
+      y: Number(c.getAttribute('data-y')),
     })),
-    struck: [...document.querySelectorAll('svg.map [data-cell][data-struck]')].map((g) => ({ cell: g.getAttribute('data-cell')!, notches: g.querySelectorAll('.notch').length })),
+    struck: [...document.querySelectorAll('svg.map [data-cell][data-struck]')].map((g) => ({ cell: g.getAttribute('data-cell')!, notches: g.querySelectorAll('.tooth').length })),
   });
   return new Promise((done) => {
     const tick = (at: number) => {
