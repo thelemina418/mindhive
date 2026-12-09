@@ -21,7 +21,7 @@ Recover the built screens from the tag as starting points (`SessionBar`, `BeginF
 - The hive plays at ×1: one simulated second per credited second.
 - **Hidden time** follows the built game's trust accounting (spec 10): in a planned session, hidden time past the planned length is held; in an untimed one, any hidden stretch over 30 minutes. Held time is played only once the honesty report credits it, and dropped otherwise. Nothing already credited is taken back.
 
-The focus screen asks for nothing. While a session runs, the session bar holds the clock and `End`, and every tending control is shown disabled. The map, ledger and Inspector stay live.
+The focus screen asks for nothing. While a session runs, the session bar holds the clock and `End`, and every tending control is shown disabled. The map, ledger and Inspector stay live. Viewing is never locked by the mode of play: once disclosed, the Hive, Almanac and Grimoire views open in focus, a paused focus and a breather as in tending, and a tending action inside a view is drawn disabled there.
 
 ## End of a session
 
@@ -115,6 +115,6 @@ The plain player now plays the real cadence: a 50-minute session on its habits i
 - Hidden time held then answered `Not working` leaves the hive as it was before the hidden stretch.
 - A breather of 10 minutes plays 20 minutes of the hive.
 - With no session yet begun, the screen holds exactly the six things above.
-- Nothing on the focus screen is enabled except the clock (pause) and `End`.
+- Nothing on the focus screen is enabled except the clock (pause), `End` and, once disclosed, the views.
 - The return report leaves out every line that would read `+0`, and puts `Lilith falls` first when she fell.
 - An imported save shows its habits, intentions and history in the Almanac with the same totals the built game showed.
