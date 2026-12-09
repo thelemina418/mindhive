@@ -42,6 +42,8 @@ export interface ColumnProps {
   dispatch: (action: Action) => void;
   now: () => number;
   selected: Signal<string | null>;
+  /** The cell a mouse points at on the map: the Inspector previews it over the one selected (#302). */
+  pointed: Signal<string | null>;
   /** The cell whose building `Move` has armed, or null. */
   moving: Signal<string | null>;
   /** The tab on show: UI state, never saved. */
@@ -50,7 +52,7 @@ export interface ColumnProps {
   disclosed: Set<Tab>;
 }
 
-export function Column({ state: s, dispatch, now, selected, moving, tab, disclosed }: ColumnProps) {
+export function Column({ state: s, dispatch, now, selected, pointed, moving, tab, disclosed }: ColumnProps) {
   for (const t of tabsShown(s)) disclosed.add(t);
   const bivouac = inBivouac(s);
   const shown = disclosed.has(tab.value) ? tab.value : 'orders';
@@ -60,7 +62,7 @@ export function Column({ state: s, dispatch, now, selected, moving, tab, disclos
   const tabbed = !bivouac && disclosed.size > 1;
   return (
     <div class="column">
-      <Inspector state={s} cell={selected.value} dispatch={dispatch} now={now} moving={moving} />
+      <Inspector state={s} cell={pointed.value ?? selected.value} dispatch={dispatch} now={now} moving={moving} />
       <div class="deck">
         <div class="tabs" role="tablist" aria-label="Panels">
           {tabbed &&

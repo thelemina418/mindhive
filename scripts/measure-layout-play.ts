@@ -3,7 +3,8 @@
  * tending, through a focus session (paused once) long enough to bank a
  * breather and disclose the Buildings tab, its return report, the column's
  * tabs each switched to, the breather, its return report, and back to
- * tending, inspecting the Heart and clearing it in each mode. It samples the
+ * tending, inspecting the Heart and clearing it in each mode, and pointing
+ * the mouse at cells while the Heart is pinned (#302). It samples the
  * layout (`sampleLayout`) a few frames in each settled step, in each return
  * report while it is open, on each tab, and every frame through the session
  * and the breather, where the honey grows.
@@ -25,14 +26,38 @@ export async function playLayout(page: Page, speed: number): Promise<Sample[]> {
   const button = (name: string | RegExp) => page.getByRole('button', { name, exact: typeof name === 'string' });
   const heart = page.locator(`svg.map [data-cell="${HEART}"]`);
   /**
-   * Inspects the Heart, then clears the Inspector with a second click,
-   * watching each. The click is dispatched on the cell: a held cell's ground
-   * is unfilled, so a pointer at its middle lands on the map behind it.
+   * Points the mouse at a cell of the hive's front, one of hers the soldiers
+   * strike and one deep in her ground, each previewed in the Inspector, then
+   * moves it off the map, watching each (#302).
+   */
+  const point = async (mode: string) => {
+    const cells = [
+      ['the hive’s front', 'svg.map .cell.held:has(.contest)'],
+      ['a struck cell', 'svg.map [data-struck]'],
+      ['her ground', 'svg.map .cell.shell:not(:has(.contest))'],
+    ] as const;
+    for (const [name, selector] of cells) {
+      const cell = page.locator(selector).last();
+      if ((await cell.count()) === 0) continue;
+      const box = (await cell.boundingBox())!;
+      await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: 4 });
+      await page.locator('svg.map .lifted').waitFor();
+      await watch(`${mode}, pointing at ${name}`, 150);
+    }
+    await page.mouse.move(1, 1);
+    await page.locator('svg.map .lifted').waitFor({ state: 'detached' });
+    await watch(`${mode}, the pointer off the map`, 150);
+  };
+  /**
+   * Inspects the Heart, points at other cells while it is pinned, then clears
+   * the Inspector with a second click, watching each. The clicks are
+   * dispatched on the cell, so no pointer lands on it.
    */
   const inspect = async (mode: string) => {
     await heart.dispatchEvent('click');
     await page.locator('.inspector p').first().waitFor();
     await watch(`${mode}, the Heart inspected`);
+    await point(mode);
     await heart.dispatchEvent('click');
     await page.locator('.inspector[data-empty]').waitFor({ state: 'attached' });
     await watch(`${mode}, cleared`);

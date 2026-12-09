@@ -1,0 +1,153 @@
+// @vitest-environment happy-dom
+import { afterEach, describe, expect, it } from 'vitest';
+import { render } from 'preact';
+import { signal } from '@preact/signals';
+import { App, type View } from './App';
+import { inspectorLines } from './inspect';
+import { hiveFront, related, strikes, type GameState } from '../engine/engine';
+import { crafted } from '../engine/ground.test-helper';
+import { acted } from '../engine/cadence.test-helper';
+
+/**
+ * Pointing previews (philosophy, Look: pointing previews; DESIGN.md, The
+ * Pointing Rule; #302): a mouse pointed at a cell previews it in the
+ * Inspector, lifts it and lightly marks what it acts on; a click pins it.
+ */
+
+// A new game's hive with 2,0 (a ×8 deposit) and 2,-1 taken, and 60 bees: a front with soldiers striking.
+const ground = crafted({ '2,0': { side: 'hive' }, '2,-1': { side: 'hive' } }, 60, 'lilith');
+const seen = (s: GameState): GameState => acted(s, { type: 'seeOpening', at: 0 });
+
+function draw(state: GameState) {
+  const root = document.createElement('div');
+  document.body.append(root);
+  const selected = signal<string | null>(null);
+  render(
+    <App state={signal(seen(state))} dispatch={() => {}} now={() => 0} view={signal<View>('hive')} selected={selected} saves={{ exportText: () => '', importText: () => true, clearSave: () => {} }} />,
+    root,
+  );
+  return { root, selected };
+}
+
+const settle = () => new Promise((r) => setTimeout(r, 0));
+const cell = (root: Element, key: string) => root.querySelector<SVGElement>(`svg.map [data-cell="${key}"]`)!;
+const lines = (root: Element) => [...root.querySelectorAll('[aria-label="Inspector"] p')].map((p) => p.textContent);
+const lifted = (root: Element) => [...root.querySelectorAll('svg.map .lifted')].map((g) => g.getAttribute('data-pointed'));
+const marked = (root: Element) => [...root.querySelectorAll('svg.map .related [data-related]')].map((g) => g.getAttribute('data-related')).sort();
+async function point(el: Element, pointerType = 'mouse') {
+  el.dispatchEvent(new PointerEvent('pointerenter', { pointerType, bubbles: false }));
+  await settle();
+}
+async function leave(root: Element) {
+  root.querySelector('svg.map')!.dispatchEvent(new PointerEvent('pointerleave', { pointerType: 'mouse', bubbles: false }));
+  await settle();
+}
+async function click(el: Element) {
+  el.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+  await settle();
+}
+
+afterEach(() => {
+  document.body.innerHTML = '';
+});
+
+describe('pointing at a cell with a mouse (#302)', () => {
+  it('previews it in the Inspector without pinning it, and leaving the map empties it again', async () => {
+    const { root, selected } = draw(ground);
+    await point(cell(root, '2,0'));
+    expect(lines(root)).toEqual(inspectorLines(seen(ground), '2,0'));
+    expect(selected.value).toBeNull();
+    await leave(root);
+    expect(lines(root)).toEqual([]);
+    expect(root.querySelector('[aria-label="Inspector"]')?.hasAttribute('data-empty')).toBe(true);
+  });
+
+  it('lifts it above its neighbours, a copy drawn last with the bright outline, which takes no pointer', async () => {
+    const { root } = draw(ground);
+    expect(lifted(root)).toEqual([]);
+    await point(cell(root, '1,0'));
+    expect(lifted(root)).toEqual(['1,0']);
+    const copy = root.querySelector('svg.map .lifted')!;
+    expect(copy.querySelector('.lift .picked')).not.toBeNull();
+    // Above every cell: after the last of them in the drawing.
+    const cells = root.querySelectorAll('svg.map [data-cell]');
+    expect(cells[cells.length - 1]!.compareDocumentPosition(copy) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(copy.getAttribute('aria-hidden')).toBe('true');
+    // The copy carries none of the cells' data: the map has one of each cell, and the measure reads only those.
+    expect(copy.querySelector('[data-cell], [data-building], [data-rally], [data-struck]')).toBeNull();
+  });
+
+  it('keeps a click’s pin: pointing elsewhere previews, and leaving the map shows the pinned cell again', async () => {
+    const { root, selected } = draw(ground);
+    await click(cell(root, '0,0'));
+    expect(selected.value).toBe('0,0');
+    await point(cell(root, '2,0'));
+    expect(lines(root)).toEqual(inspectorLines(seen(ground), '2,0'));
+    expect(selected.value).toBe('0,0');
+    await leave(root);
+    expect(lines(root)).toEqual(inspectorLines(seen(ground), '0,0'));
+    // The pinned cell keeps its bright outline, unlifted.
+    expect(cell(root, '0,0').querySelector('.picked')).not.toBeNull();
+    expect(lifted(root)).toEqual([]);
+  });
+
+  it('lightly marks a fort’s covered cells and the cells pressing it', async () => {
+    const s = { ...ground, buildings: { '1,0': 'fort' as const } };
+    const { root } = draw(s);
+    await point(cell(root, '1,0'));
+    expect(marked(root)).toEqual(related(seen(s), '1,0').sort());
+    expect(marked(root)).toEqual(['0,0', '0,1', '1,-1', '1,1', '2,-1', '2,0']);
+  });
+
+  it('marks a front cell’s attackers: her cells pressing a held one, the soldiers’ post striking one of hers', async () => {
+    const { root } = draw(ground);
+    const held = hiveFront(ground)[0]!;
+    await point(cell(root, held));
+    expect(marked(root)).toEqual(related(seen(ground), held).sort());
+    expect(marked(root).length).toBeGreaterThan(0);
+    const hers = Object.keys(strikes(ground))[0]!;
+    await point(cell(root, hers));
+    expect(marked(root)).toEqual(related(seen(ground), hers));
+    expect(marked(root)).toHaveLength(1);
+  });
+
+  it('marks nothing for a cell that acts on none, and nothing once the pointer has left with nothing pinned', async () => {
+    const { root } = draw(ground);
+    await point(cell(root, '0,0'));
+    expect(marked(root)).toEqual([]);
+    await point(cell(root, '1,0'));
+    expect(marked(root).length).toBeGreaterThan(0);
+    await leave(root);
+    expect(marked(root)).toEqual([]);
+  });
+
+  it('adds no tooltip, no floating card and no words on the map', async () => {
+    const { root } = draw({ ...ground, buildings: { '1,0': 'fort' } });
+    const before = root.querySelector('svg.map')!.textContent;
+    await point(cell(root, '1,0'));
+    expect(root.querySelectorAll('title, [title]')).toHaveLength(0);
+    expect(root.querySelector('svg.map')!.textContent).toBe(before);
+    expect(root.querySelectorAll('[role="tooltip"], .tooltip')).toHaveLength(0);
+  });
+});
+
+describe('a tap on touch (#302)', () => {
+  it('neither previews nor lifts: the tap selects, and the selected cell keeps its bright outline unlifted', async () => {
+    const { root, selected } = draw(ground);
+    await point(cell(root, '2,0'), 'touch');
+    expect(lines(root)).toEqual([]);
+    expect(lifted(root)).toEqual([]);
+    await click(cell(root, '2,0'));
+    expect(selected.value).toBe('2,0');
+    expect(lines(root)).toEqual(inspectorLines(seen(ground), '2,0'));
+    expect(cell(root, '2,0').querySelector('.picked')).not.toBeNull();
+    expect(lifted(root)).toEqual([]);
+  });
+
+  it('marks what the selected cell acts on, as the pointed one would', async () => {
+    const s = { ...ground, buildings: { '1,0': 'fort' as const } };
+    const { root } = draw(s);
+    await click(cell(root, '1,0'));
+    expect(marked(root)).toEqual(related(seen(s), '1,0').sort());
+  });
+});
