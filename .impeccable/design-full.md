@@ -159,6 +159,9 @@ Spec 09 sets the frame, as follows.
 
 Spacing is small and quiet: 1rem between blocks, 0.5rem to 0.75rem inside the Inspector, 0.15rem between Inspector lines. There is no card layout; the side column is divided by 1px gold rules, not by surfaces.
 
+### Named Rules
+**The No-Shift Rule.** Nothing on the hive screen changes size or position when a number, mode or selection changes: fixed slots, not rows that come and go. The session bar is one row at one height in every mode, the breather's included (status word, clock, its one action). The Inspector is always on the hive screen at one size, empty while nothing is selected. Each ledger slot reserves the width of its number's realistic run in tabular figures, so a digit gained moves no other slot; a value not yet disclosed takes no slot until it is, and arrives where it moves no other. A panel disclosed or grown takes nothing from the map. `npm run measure -- --layout` (`scripts/measure-layout.ts`) plays tending → focus → breather → tending, inspecting and clearing a cell in each, the honey crossing a digit boundary, and fails if the session bar, ledger, map or Inspector moves or resizes.
+
 ## Elevation & Depth
 
 Flat. There are no drop shadows and no layered surfaces. Depth is drawn the way an engraver draws it: with line weight and with how present a line is.
@@ -198,7 +201,7 @@ The plate's figure, an SVG of hexes. Each cell is a gold outline with no fill, b
 - **Focus panel:** level, Conquest, Stone, Ready to tend. It only reads.
 
 ### Inspector
-- **Character:** a fixed engraved cartouche for readouts, never a tooltip. Docked at the top of the side column; with nothing selected it shows the Heart.
+- **Character:** a fixed engraved cartouche for readouts, never a tooltip. Docked at the top of the side column; with nothing selected it is empty, at the same size (The No-Shift Rule). A second click on the cell inspected clears it.
 - **Shape:** a 1px gold rule on all sides, square corners, minimum height 6.5rem so the column doesn't jump when it fills.
 - **Content:** at most five readout lines, wrapped with `pre-wrap` so the spaces in readouts hold. A sanctum's name line is dimmed to 0.6.
 

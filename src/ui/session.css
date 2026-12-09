@@ -1,6 +1,6 @@
 /* The session bar and the Begin focus sheet (spec 03), recovered from the game as built's. Imported after layout.css; tokens are on :root in style.css. */
 
-/* The bar's one row: the plan or the clock, then the main action, at a fixed height, so nothing beneath it moves. */
+/* The bar's one row in every mode: the plan or the mode, the clock, then the main action, at a fixed height, so nothing beneath it moves (DESIGN.md, The No-Shift Rule). */
 .session-bar {
   position: sticky;
   top: 0;
@@ -18,22 +18,6 @@
   align-items: center;
   column-gap: 0.5rem;
   padding: 0 1rem;
-}
-
-/* In focus the clock and End take the row, and the tending controls, drawn disabled, sit on a second row beneath. */
-.session-bar:is([data-mode='in-focus'], [data-mode='paused']) .bar-row {
-  height: auto;
-  min-height: 3.5rem;
-  grid-template-areas:
-    '. clock end'
-    'plan plan main';
-  row-gap: 0.25rem;
-  padding-bottom: 0.5rem;
-}
-
-.bar-row button.end {
-  grid-area: end;
-  justify-self: end;
 }
 
 /* The bar's edge: a faint engraved rule. */
@@ -114,10 +98,11 @@ button.clock:hover .mark {
   height: 0.8rem;
 }
 
+/* The actions on one line: in focus End first, then the tending controls drawn disabled. */
 .bar-main {
   grid-area: main;
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   justify-content: flex-end;
   gap: 0.5rem;
 }

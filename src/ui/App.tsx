@@ -45,7 +45,7 @@ export const showsAlmanac = (s: GameState): boolean => s.history.length > 0;
  * ledger with the Goal beneath it, the map of the hive and Lilith with the
  * orders beneath it (spec 04), the build plan once the first building can be
  * afforded, the strength panel once the first level can be (spec 05), and
- * the Inspector once a cell is clicked, and the Almanac once disclosed,
+ * the Inspector, empty until a cell is clicked, and the Almanac once disclosed,
  * with the save controls and the Settings in it, and the Grimoire with it
  * (spec 03, Disclosure), and the planet row once a planet grants an option
  * (spec 07). Between attempts the bivouac stands in for the
@@ -80,25 +80,24 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves }:
       <SessionBar state={s} dispatch={dispatch} now={now} begin={begin} />
       <header class="top">
         <div class="standing">
+          {/* Fixed slots (DESIGN.md, The No-Shift Rule): each keeps its width as its number grows, and Royal jelly, disclosed last, comes last, so its arrival moves no other. */}
           <div class="ledgers">
             {!bivouac && (
               <>
-                <p class="ledger">
+                <p class="ledger" data-slot="honey">
                   <span class="name">Honey</span> · <span class="value">{ledger.honey}</span>
                 </p>
-                <p class="ledger">
+                <p class="ledger" data-slot="bees">
                   <span class="name">Bees</span> · <span class="value">{ledger.bees}</span>
+                </p>
+                <p class="ledger" data-slot="front">
+                  <span class="value">{ledger.front}</span>
                 </p>
               </>
             )}
             {ledger.jelly !== null && (
-              <p class="ledger">
+              <p class="ledger" data-slot="jelly">
                 <span class="name">Royal jelly</span> · <span class="value">{ledger.jelly}</span>
-              </p>
-            )}
-            {!bivouac && (
-              <p class="ledger">
-                <span class="value">{ledger.front}</span>
               </p>
             )}
           </div>
@@ -134,15 +133,18 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves }:
         <main class="hive" data-bivouac="true">
           <ShellMap state={s} selected={selected} wall={wall} faint />
           <BivouacPanel state={s} dispatch={dispatch} now={now} />
-          {selected.value !== null && <Inspector state={s} cell={selected.value} dispatch={dispatch} now={now} moving={moving} />}
+          <Inspector state={s} cell={selected.value} dispatch={dispatch} now={now} moving={moving} />
         </main>
       ) : (
         <main class="hive">
           <ShellMap state={s} selected={selected} wall={wall} onCell={(key) => clickCell(s, key, moving, selected, dispatch, now)} />
-          <Orders state={s} dispatch={dispatch} now={now} />
-          {showsBuildPlan(s) && <BuildPlan state={s} dispatch={dispatch} now={now} />}
-          {showsStrength(s) && <Strength state={s} dispatch={dispatch} now={now} />}
-          {selected.value !== null && <Inspector state={s} cell={selected.value} dispatch={dispatch} now={now} moving={moving} />}
+          {/* The panels under the map, in one slot of fixed height that scrolls inside itself, so a panel disclosed takes nothing from the map (DESIGN.md, The No-Shift Rule). */}
+          <div class="panels">
+            <Orders state={s} dispatch={dispatch} now={now} />
+            {showsBuildPlan(s) && <BuildPlan state={s} dispatch={dispatch} now={now} />}
+            {showsStrength(s) && <Strength state={s} dispatch={dispatch} now={now} />}
+          </div>
+          <Inspector state={s} cell={selected.value} dispatch={dispatch} now={now} moving={moving} />
         </main>
       )}
     </div>

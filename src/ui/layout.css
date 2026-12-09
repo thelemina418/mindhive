@@ -6,11 +6,11 @@
   flex-direction: column;
 }
 
-/* The top strip: the ledger at the left, the views at the right, over a faint engraved rule. */
+/* The top strip: the ledger at the left, the planet row and the views at the right, over a faint engraved rule. One line: it never wraps, so nothing beneath it moves (DESIGN.md, The No-Shift Rule). */
 .top {
   position: relative;
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem 1rem;
@@ -28,8 +28,10 @@
   opacity: 0.2;
 }
 
-/* The ledger with the Goal beneath it (spec 03, The Goal). */
+/* The ledger with the Goal beneath it (spec 03, The Goal). It takes the strip's free width, so what sits right of it stays put as the Goal changes. */
 .standing {
+  flex: 1 1 auto;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   gap: 0.25rem;
@@ -38,17 +40,46 @@
 
 .goal {
   margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
+/*
+ * The ledger's fixed slots (DESIGN.md, The No-Shift Rule): each reserves the
+ * width of its number's realistic run, so a digit gained moves no other
+ * slot. Honey to `999 999 · +999 999.9/s` and its `1.23e45` form; bees to
+ * four digits each; the front its longest word; Royal jelly last, so its
+ * arrival moves nothing.
+ */
 .ledgers {
+  align-self: flex-start;
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   gap: 0.25rem 1.5rem;
 }
 
 .ledger {
+  flex: none;
   margin: 0;
+  white-space: nowrap;
   font-variant-numeric: tabular-nums;
+}
+
+.ledger[data-slot='honey'] {
+  min-width: 25ch;
+}
+
+.ledger[data-slot='bees'] {
+  min-width: 33ch;
+}
+
+.ledger[data-slot='front'] {
+  width: 9.5ch;
+}
+
+.ledger[data-slot='jelly'] {
+  min-width: 17.5ch;
 }
 
 .ledger .name {
@@ -234,9 +265,37 @@
   box-shadow: inset 0 0 0 2px var(--ground), inset 0 0 0 3px var(--gold);
 }
 
+/*
+ * The orders, the build plan and the strength panel under the map, in one
+ * slot of fixed height that scrolls inside itself: a panel disclosed, or
+ * grown, takes nothing from the map (DESIGN.md, The No-Shift Rule).
+ */
+.panels {
+  box-sizing: border-box;
+  flex: none;
+  width: 100%;
+  max-width: 40rem;
+  height: 7.5rem;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/*
+ * The Inspector: always on the hive screen, at one fixed size whatever it
+ * holds (DESIGN.md, The No-Shift Rule): room for its five readout lines and the
+ * actions beneath them; anything longer scrolls inside it. Empty while
+ * nothing is selected.
+ */
 .inspector {
+  box-sizing: border-box;
+  flex: none;
   align-self: stretch;
+  width: 100%;
   max-width: 30rem;
+  height: 9.5rem;
+  overflow-y: auto;
   margin: 0.5rem auto 0;
   font-variant-numeric: tabular-nums;
 }

@@ -48,7 +48,8 @@ export interface SessionBarProps {
  * `Begin focus`: with the plan complete, Begin focus starts it at once and `▾`
  * drops the sheet to change it; without one, Begin focus drops the sheet. In a
  * session it holds the clock, which pauses and resumes, and `End`, with the
- * tending controls drawn disabled beside them. With a breather banked, it also
+ * tending controls drawn disabled beside them, on the same one row: the bar
+ * is one height in every mode (DESIGN.md, The No-Shift Rule). With a breather banked, it also
  * offers `Take breather · 10 min`; while one runs, the bar is in breather
  * (`BreatherBar`), and the map stays live beneath it. The
  * honesty report and the return report that follow End are drawn beneath it
@@ -75,21 +76,21 @@ export function SessionBar({ state: s, dispatch, now, begin }: SessionBarProps) 
   return (
     <header class="session-bar" aria-label="Session" data-mode={focus ? (s.session.paused ? 'paused' : 'in-focus') : s.session.mode}>
       <div class="bar-row">
+        {/* The clock is the pause control: a button naming its action, with an engraved mark beside the digits. */}
         {focus && (
-          <>
-            {/* The clock is the pause control: a button naming its action, with an engraved mark beside the digits. */}
-            <button type="button" class="clock" aria-label={s.session.paused ? 'Resume' : 'Pause'} onClick={() => dispatch({ type: s.session.paused ? 'resume' : 'pause', at: now() })}>
-              <ClockMark paused={s.session.paused} />
-              <span role="timer">{focusClock(s)}</span>
-            </button>
-            <button type="button" class="end" onClick={end}>
-              End
-            </button>
-          </>
+          <button type="button" class="clock" aria-label={s.session.paused ? 'Resume' : 'Pause'} onClick={() => dispatch({ type: s.session.paused ? 'resume' : 'pause', at: now() })}>
+            <ClockMark paused={s.session.paused} />
+            <span role="timer">{focusClock(s)}</span>
+          </button>
         )}
         {/* The tending controls, each drawn disabled while `permits` refuses it: in focus, and while a report is owed. */}
         <p class="plan">{plan ?? ''}</p>
         <div class="bar-main">
+          {focus && (
+            <button type="button" class="end" onClick={end}>
+              End
+            </button>
+          )}
           <span class="begin">
             <button type="button" disabled={beginWaits} aria-expanded={planned ? undefined : sheet !== null} onClick={beginNow}>
               Begin focus
