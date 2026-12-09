@@ -16,6 +16,8 @@ const bivouac = (): GameState => {
 describe('choosing the next shell (spec 06, The bivouac)', () => {
   it('offers the shells defeated and the next one up, with their defeats and bounties, the next up chosen', () => {
     expect(ladderReadout(bivouac())).toEqual([
+      // Lilith fell on a game begun on her, as before Naamah: Naamah is open, not fallen, and pays her first bounty, 10 ÷ 1.8 (#305).
+      { shell: 'naamah', name: 'Naamah', defeats: 0, bounty: 6, chosen: false },
       // Lilith's second defeat pays 10 × 0.25, rounded.
       { shell: 'lilith', name: 'Lilith', defeats: 1, bounty: 3, chosen: false },
       // Gamaliel's first pays 10 × 1.8.
@@ -35,7 +37,7 @@ describe('choosing the next shell (spec 06, The bivouac)', () => {
   it('never opens a shell on jelly', () => {
     const rich = { ...bivouac(), jelly: D(1e9) };
     expect(permits(rich, { type: 'chooseShell', shell: 'samael' })).toEqual({ refused: true });
-    expect(ladderReadout(rich).map((r) => r.shell)).toEqual(['lilith', 'gamaliel']);
+    expect(ladderReadout(rich).map((r) => r.shell)).toEqual(['naamah', 'lilith', 'gamaliel']);
   });
 
   it('shows the chosen shell’s layout and names its heart in the Goal', () => {
@@ -67,7 +69,8 @@ describe('leaving the bivouac (spec 06, The bivouac)', () => {
     expect(left.buildings).toEqual({});
     expect(left.sites).toEqual({});
     expect(left.temenos).toBe('none');
-    expect(goal(left)).toBe('Place a comb on a deposit');
+    // No honey, so no buildings panel yet: the comb's line waits for it (#305).
+    expect(goal(left)).toBe("Take Gamaliel's heart");
     expect(permits(left, { type: 'beginFocus', habit: null, minutes: null })).toBe(true);
     expect(permits(left, { type: 'takeBreather' })).toBe(true);
   });

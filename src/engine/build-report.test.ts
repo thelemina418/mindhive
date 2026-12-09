@@ -65,8 +65,9 @@ describe('the return report’s deployments (spec 04, Settled)', () => {
 });
 
 describe('the Goal with buildings (spec 04, Settled)', () => {
-  it('reads Place a comb on a deposit until a comb stands on one, then Take Lilith’s heart', () => {
-    expect(goal(plainFocusing(50))).toBe('Place a comb on a deposit');
+  it('reads Place a comb on a deposit from the buildings panel until a comb stands on one, then Take Lilith’s heart', () => {
+    // No honey yet, so no buildings panel: the comb's line waits for it (#305).
+    expect(goal(plainFocusing(50))).toBe("Take Lilith's heart");
     // A comb on plain ground does not do: the first session's stands on 0,1. Nor does a comb site on the ×4 deposit 4,-2 before it is raised. Moved onto it, the comb does.
     const tended = acted(advanceTo(focusing(50), 50 * MIN), { type: 'endFocus', at: 50 * MIN }, { type: 'dismiss', at: 50 * MIN });
     expect(tended.buildings['0,1']).toBe('comb');

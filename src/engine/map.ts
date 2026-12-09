@@ -142,7 +142,8 @@ function deposit(shell: Shell, roll: number): Yield {
  * Lays out `shell` afresh from `seed` on her formation: the hive holds the
  * Heart and every cell beside it at the hive's hold, every other cell is the
  * shell's at full hold. Every cell but the two hearts and the cells beside
- * the Heart rolls its deposit once, in `mapCells(shell)` order. A gap has no
+ * the Heart rolls its deposit once, in `mapCells(shell)` order; a deposit her
+ * formation fixes (`Formation.deposits`) stands in for its roll. A gap has no
  * cell.
  */
 export function layOut(seed: number, shell: Shell): ShellMap {
@@ -155,7 +156,9 @@ export function layOut(seed: number, shell: Shell): ShellMap {
       cells[key] = { side: 'hive', hold: D(TUNING.holds.hive), yield: 1 };
       continue;
     }
-    cells[key] = { side: 'shell', hold: fullShellHold(shell, key), yield: key === heart ? 1 : deposit(shell, roll()) };
+    // A deposit the formation fixes (#305) still takes its roll, so every other cell's deposit is the one this seed always gave it.
+    const rolled = key === heart ? 1 : deposit(shell, roll());
+    cells[key] = { side: 'shell', hold: fullShellHold(shell, key), yield: shell.formation.deposits?.[key] ?? rolled };
   }
   return { seed: s, cells };
 }

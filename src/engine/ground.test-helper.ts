@@ -2,7 +2,7 @@
 import { heartOf, initialState, mapCells, shellById, TUNING, type Cell, type GameState, type HiveLife, type ShellId } from './engine';
 import { D } from './num';
 
-/** Lilith, the first shell, which a new game attempts. */
+/** Lilith, the shell most tests play on (a new game attempts Naamah, #305). */
 export const LILITH = shellById('lilith');
 
 /** Lilith's heart, at column 14 of her middle row. */

@@ -4,7 +4,7 @@
  * report. Changes of hands are counted, not judged: spec 06 retired spec 02's
  * cap, and judges flicker instead.
  */
-import { LAST_NAMED, shellAt, shellById, type NamedShellId, type ShellId } from '../engine/engine';
+import { LAST_NAMED, NAAMAH_PLACE, shellAt, shellById, type NamedShellId, type ShellId } from '../engine/engine';
 import { nextBetter, jellyRate } from './farming';
 import { FLICKER_MINUTES } from './flicker';
 import { MAX_GAP_HOURS } from './gaps';
@@ -17,22 +17,26 @@ export const FIRST_GROUND_MINUTES = 10;
 /** The first deployment and the first deposit taken come within an attempt's first session: under this many credited minutes (spec 04, Pace targets). */
 export const FIRST_SESSION_MINUTES = 50;
 
-/** Lilith falls within this band of credited hours (spec 05, Pace runner: about 3). */
-export const LILITH_FALLS_HOURS = { from: 2.5, to: 3.5 } as const;
+/** Naamah falls within this band of credited hours: about 1, within the first session or two (spec 06, Naamah, the threshold; #305). */
+export const NAAMAH_FALLS_HOURS = { from: 40 / 60, to: 100 / 60 } as const;
+
+/** Lilith falls within this band of credited hours: her own about 3 (spec 05, Pace runner), from Naamah's fall about 1 hour in (#305). */
+export const LILITH_FALLS_HOURS = { from: 3.5, to: 4.5 } as const;
 
 /** Each shell's first fall, in credited hours from the start (progression-map.md, The ladder: Falls at, cumulative). */
 export const FALLS_AT: { readonly [S in NamedShellId]: number } = {
-  lilith: 3,
-  gamaliel: 7,
-  samael: 12.5,
-  'aarab-zaraq': 20,
-  thagirion: 30,
-  golachab: 43.5,
-  ghagsheblah: 61.5,
-  choronzon: 111.5,
-  satariel: 141.5,
-  ghagiel: 179.5,
-  thaumiel: 224.5,
+  naamah: 1,
+  lilith: 4,
+  gamaliel: 8,
+  samael: 13.5,
+  'aarab-zaraq': 21,
+  thagirion: 31,
+  golachab: 44.5,
+  ghagsheblah: 62.5,
+  choronzon: 112.5,
+  satariel: 142.5,
+  ghagiel: 180.5,
+  thaumiel: 225.5,
 };
 
 /** `shell`'s first fall in credited hours: a named shell's alone, as the run stops at Thaumiel's fall. */
@@ -42,12 +46,12 @@ function fallsAt(shell: ShellId): number {
   return hours;
 }
 
-/** A later shell falls within this share of its time either side (spec 06, Pace runner: ±15%, proposed). Lilith keeps her band. */
+/** A later shell falls within this share of its time either side (spec 06, Pace runner: ±15%, proposed). Naamah and Lilith keep their bands. */
 export const FALL_BAND = 0.15;
 
 /** The credited hours `shell`'s first fall is due within. */
 export const fallBand = (shell: ShellId): { readonly from: number; readonly to: number } =>
-  shell === 'lilith' ? LILITH_FALLS_HOURS : { from: fallsAt(shell) * (1 - FALL_BAND), to: fallsAt(shell) * (1 + FALL_BAND) };
+  shell === 'naamah' ? NAAMAH_FALLS_HOURS : shell === 'lilith' ? LILITH_FALLS_HOURS : { from: fallsAt(shell) * (1 - FALL_BAND), to: fallsAt(shell) * (1 + FALL_BAND) };
 
 /** Credited hours as `h:mm`, the minute rounded by `round` (down for a band's start, up for its end, so the words hold the whole band). */
 const hoursMinutes = (hours: number, round: (minutes: number) => number): string => {
@@ -109,11 +113,11 @@ export const fortMoved = (report: PaceReport): boolean => report.fortMoves.slice
 /** The first fall of `shell` in the run, if it fell. */
 export const fallOf = (report: PaceReport, shell: ShellId) => report.reached.find((m) => m.id === `${shell}-falls`);
 
-/** The credited hours `shell` took, from the fall of the shell before it (from 0 for Lilith); undefined if it, or the one before, hasn't fallen. */
+/** The credited hours `shell` took, from the fall of the shell before it (from 0 for Naamah); undefined if it, or the one before, hasn't fallen. */
 export function ownTime(report: PaceReport, shell: ShellId): number | undefined {
   const fall = fallOf(report, shell);
   if (!fall) return undefined;
-  if (shellById(shell).place === 0) return fall.hours;
+  if (shellById(shell).place === NAAMAH_PLACE) return fall.hours;
   const previous = fallOf(report, before(shell).id);
   return previous && fall.hours - previous.hours;
 }

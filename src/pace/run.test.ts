@@ -12,7 +12,7 @@ import { couldAfford, FALLS, MILESTONES, runPace } from './run';
 const MIN = 60 * 1000;
 
 describe('the plain player plays the cadence (spec 03, Pace runner)', () => {
-  const report = runPace(2.5);
+  const report = runPace(2.5, initialState(0, 'lilith'));
 
   it('makes seven habits, one a planet, ☉ first and the rest in Tree order, and works them in turn', () => {
     expect(report.state.habits.map((h) => h.planet)).toEqual(['Sun', 'Saturn', 'Jupiter', 'Mars', 'Venus', 'Mercury', 'Moon']);
@@ -53,7 +53,7 @@ describe('the plain player’s way back to tending', () => {
 });
 
 describe('the plain player builds (spec 04, Pace runner)', () => {
-  const report = runPace(2.5);
+  const report = runPace(2.5, initialState(0, 'lilith'));
   const without = (s: GameState, key: string): GameState => ({ ...s, buildings: Object.fromEntries(Object.entries(s.buildings).filter(([k]) => k !== key)) });
 
   it('keeps default orders, and builds from its own list: a comb and a fort first', () => {
@@ -85,19 +85,20 @@ describe('the plain player builds (spec 04, Pace runner)', () => {
 });
 
 describe('the pace runner times each shell’s fall (spec 05 and spec 06, Pace runner)', () => {
-  it('names Lilith’s against its target of about 3 credited hours, and each later one against progression-map.md’s cumulative time ±15%', () => {
+  it('names Naamah’s against about 1 credited hour, Lilith’s against hers 3 hours later, and each later one against progression-map.md’s cumulative time ±15%', () => {
     expect(FALLS.map((m) => [m.id, m.label, m.target])).toEqual([
-      ['lilith-falls', 'Lilith falls', '2:30 to 3:30'],
-      ['gamaliel-falls', 'Gamaliel falls', '5:57 to 8:03'],
-      ['samael-falls', 'Samael falls', '10:37 to 14:23'],
-      ['aarab-zaraq-falls', "A'arab Zaraq falls", '17:00 to 23:00'],
-      ['thagirion-falls', 'Thagirion falls', '25:30 to 34:30'],
-      ['golachab-falls', 'Golachab falls', '36:58 to 50:02'],
-      ['ghagsheblah-falls', "Gha'agsheblah falls", '52:16 to 70:44'],
-      ['choronzon-falls', 'Choronzon falls', '94:46 to 128:14'],
-      ['satariel-falls', 'Satariel falls', '120:16 to 162:44'],
-      ['ghagiel-falls', 'Ghagiel falls', '152:34 to 206:26'],
-      ['thaumiel-falls', 'Thaumiel falls', '190:49 to 258:11'],
+      ['naamah-falls', 'Naamah falls', '0:40 to 1:40'],
+      ['lilith-falls', 'Lilith falls', '3:30 to 4:30'],
+      ['gamaliel-falls', 'Gamaliel falls', '6:48 to 9:12'],
+      ['samael-falls', 'Samael falls', '11:28 to 15:32'],
+      ['aarab-zaraq-falls', "A'arab Zaraq falls", '17:51 to 24:09'],
+      ['thagirion-falls', 'Thagirion falls', '26:21 to 35:39'],
+      ['golachab-falls', 'Golachab falls', '37:49 to 51:11'],
+      ['ghagsheblah-falls', "Gha'agsheblah falls", '53:07 to 71:53'],
+      ['choronzon-falls', 'Choronzon falls', '95:37 to 129:23'],
+      ['satariel-falls', 'Satariel falls', '121:07 to 163:53'],
+      ['ghagiel-falls', 'Ghagiel falls', '153:25 to 207:35'],
+      ['thaumiel-falls', 'Thaumiel falls', '191:40 to 259:20'],
       ['shell-11-falls', 'Shell 11 falls', 'its own 1.15× to 1.55× Thaumiel’s'],
     ]);
   });
@@ -176,7 +177,7 @@ describe('the plain player climbs the ladder (spec 06, Pace runner)', () => {
 });
 
 describe('the pace runner counts ground events toward flat stretches (spec 05, Pace runner)', () => {
-  const report = runPace(2.5);
+  const report = runPace(2.5, initialState(0, 'lilith'));
   const named = (label: string) => report.events.filter((e) => e.label === label);
 
   it('counts every deployment, not only the first', () => {
@@ -219,11 +220,11 @@ describe('the pace runner counts ground events toward flat stretches (spec 05, P
 });
 
 describe('the pace runner counts the levels a tending could afford (spec 05, Pace runner)', () => {
-  const report = runPace(2.5);
+  const report = runPace(2.5, initialState(0, 'lilith'));
 
   it('counts the purchases the honey covers, bought cheapest first', () => {
     // Cheapest first: stingers 10 000, then brood, stingers and wax at 30 000 each, then the allowance point 60 000, then brood, stingers and wax at 90 000.
-    expect(couldAfford(advanceTo(initialState(), 0))).toBe(0);
+    expect(couldAfford(advanceTo(initialState(0, 'lilith'), 0))).toBe(0);
     expect(couldAfford(saved(65))).toBe(1); // 13 277 honey
     const two = saved(150); // 52 915
     expect(couldAfford(two)).toBe(2);
@@ -246,7 +247,7 @@ describe('the pace runner counts the levels a tending could afford (spec 05, Pac
 });
 
 describe('the plain player buys strength in each tending (spec 05, Pace runner)', () => {
-  const report = runPace(2.5);
+  const report = runPace(2.5, initialState(0, 'lilith'));
 
   it('records what each tending bought, at most two, and every level held was bought so', () => {
     expect(report.buys).toHaveLength(report.sessions);

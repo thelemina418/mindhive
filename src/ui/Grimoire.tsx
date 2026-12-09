@@ -57,8 +57,8 @@ export const ENTRIES: Readonly<Record<Concept, Entry>> = {
   Push: {
     title: 'Push',
     body: [
-      'The order that ranks which cells of the front the soldiers strike first. Wide strikes the shallowest ground. Deposits strikes toward the nearest rich deposit. Heart strikes toward Lilith’s heart.',
-      'It changes nothing else: the strike is shared as before, and Lilith’s heart is always worth striking.',
+      'The order that ranks which cells of the front the soldiers strike first. Wide strikes the shallowest ground. Deposits strikes toward the nearest rich deposit. Heart strikes toward the shell’s heart.',
+      'It changes nothing else: the strike is shared as before, and the shell’s heart is always worth striking.',
     ],
   },
   'Rally marker': {
@@ -159,8 +159,9 @@ export const ENTRIES: Readonly<Record<Concept, Entry>> = {
     title: 'Shell',
     body: ['A rival hive the hive attacks, each named for a qliphah. Its cells hold harder the deeper they lie, and its heart hardest of all. Taking its heart defeats it.'],
   },
-  Lilith: { title: 'Lilith', body: ['Averse to Malkuth'] },
-  // Each later shell's entry, as it opens: its name and the sphere it is averse to; Choronzon's names her rule (spec 08).
+  // Naamah's, from the first screen (spec 06, Naamah, the threshold).
+  Naamah: { title: 'Naamah', body: ['Averse to no sphere'] },
+  // Each later shell's entry, as it opens (Lilith's too, and hers while attempted in a save from before Naamah): its name and the sphere it is averse to; Choronzon's names her rule (spec 08).
   ...byLaterShell((s) => ({ title: s.name, body: [`Averse to ${s.averse}`, ...(s.name === 'Choronzon' ? [CHORONZON_RULE] : [])] })),
   // One entry for every shell past Thaumiel, from Shell 11's opening (spec 08, Numbered shells).
   'Numbered shells': {
@@ -177,7 +178,7 @@ export const ENTRIES: Readonly<Record<Concept, Entry>> = {
   Bounty: {
     title: 'Bounty',
     body: [
-      `The royal jelly a shell pays the moment its heart is taken: ${TUNING.bounty.base} for Lilith, and ×${TUNING.bounty.growth} for each shell after her on the ladder. Each later defeat of the same shell pays ×${TUNING.bounty.repeat} the one before.`,
+      `The royal jelly a shell pays the moment its heart is taken: ${Math.round(TUNING.bounty.base / TUNING.bounty.growth)} for Naamah, ${TUNING.bounty.base} for Lilith, and ×${TUNING.bounty.growth} for each shell after her on the ladder. Each later defeat of the same shell pays ×${TUNING.bounty.repeat} the one before.`,
     ],
   },
   Tribute: {
@@ -199,7 +200,7 @@ export const ENTRIES: Readonly<Record<Concept, Entry>> = {
   },
   Ladder: {
     title: 'Ladder',
-    body: ['The order in which shells open. Each is larger than the last and holds harder. A shell opens on the first fall of the one before it, never on royal jelly; any shell already defeated may be attempted again.'],
+    body: ['The order in which shells open. Each holds harder than the last. Naamah, the first, is open from the start; every other shell opens on the first fall of the one before it, never on royal jelly; any shell already defeated may be attempted again.'],
   },
   'Queen power': {
     title: 'Queen power',

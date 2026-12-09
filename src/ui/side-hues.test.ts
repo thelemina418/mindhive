@@ -49,7 +49,7 @@ describe('the side hues on the map (spec 02; #307)', () => {
   });
 
   it('gives every named shell its own look, and the numbered shells one', () => {
-    expect(LOOKS.map(([id]) => id)).toEqual(['naamah', ...SHELLS.map((s) => s.id), 'numbered']);
+    expect(LOOKS.map(([id]) => id)).toEqual([...SHELLS.map((s) => s.id), 'numbered']);
     expect(lookOf({ id: 'naamah' })).toBe(LOOKS[0]![1]);
     expect(lookOf({ id: 'shell-12' })).toBe(LOOKS.at(-1)![1]);
     for (const [id, look] of LOOKS) expect(look.sigil.length, id).toBeGreaterThan(0);

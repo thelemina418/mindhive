@@ -19,7 +19,7 @@ function play() {
     { type: 'seeOpening', at: 0 },
     { type: 'createHabit', name: 'Writing', planet: 'Moon', at: 0 },
   ];
-  const host = createHost(steps.reduce(apply, advanceTo(initialState(), 0)), t);
+  const host = createHost(steps.reduce(apply, advanceTo(initialState(0, 'lilith'), 0)), t);
   const root = document.createElement('div');
   document.body.append(root);
   const selected = signal<string | null>(null);

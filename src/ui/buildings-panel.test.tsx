@@ -11,7 +11,7 @@ const MIN = 60_000;
 /** The App drawn through a host on a fake clock, on the first screen with a Writing habit (h1). */
 function play() {
   let t = 0;
-  const seen = apply(apply(advanceTo(initialState(), 0), { type: 'seeOpening', at: 0 }), { type: 'createHabit', name: 'Writing', planet: 'Moon', at: 0 });
+  const seen = apply(apply(advanceTo(initialState(0, 'lilith'), 0), { type: 'seeOpening', at: 0 }), { type: 'createHabit', name: 'Writing', planet: 'Moon', at: 0 });
   const host = createHost(seen, t);
   const root = document.createElement('div');
   document.body.append(root);

@@ -92,11 +92,16 @@ describe('the named formations (`FORMATIONS`)', () => {
   });
 });
 
-describe("Naamah's formation (`NAAMAH`; #305, for the author's review)", () => {
-  it('keeps every rule, draws back to itself and is no other shell’s', () => {
+describe("Naamah's formation (`NAAMAH`; #305)", () => {
+  it('keeps every rule, draws back to itself, her court deposit with it, and is first on the ladder', () => {
     expect(flaw(NAAMAH)).toBeNull();
     expect(drawn(art(NAAMAH))).toEqual(NAAMAH);
-    expect(Object.values(FORMATIONS).map((f) => art(f).join('\n'))).not.toContain(art(NAAMAH).join('\n'));
+    expect(NAAMAH.deposits).toEqual({ '3,-2': 4 });
+    expect(FORMATIONS.naamah).toBe(NAAMAH);
+  });
+
+  it('refuses a fixed deposit beside the Heart', () => {
+    expect(flaw(drawn([' 4 o', 'H o o @', ' o o']))).toMatch(/fixed deposit/);
   });
 
   it('is small, her heart shallower than Lilith’s: 20 to 35 cells, her heart 5 to 9 deep', () => {

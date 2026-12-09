@@ -52,7 +52,11 @@ export const TUNING = {
    * The ladder (spec 06, Shells): each shell's columns and rows, in ladder
    * order from Lilith (`SHELLS`). A shell at place p (Lilith 0) holds
    * `holds.shell × holds^p` at depth 0, with the same growth per depth, and
-   * its strength and building prices are Lilith's × `prices^p`.
+   * its strength and building prices are Lilith's × `prices^p`. Naamah, the
+   * threshold, reads them at place −1 (#305): her cells hold ÷`holds` and
+   * her prices are ÷`prices` (a comb 86 honey). Provisional: #308 re-derives
+   * them, keeping her falling within the first session or two. `columns` and
+   * `rows` have no entry for her: no save was ever laid out on her rectangle.
    */
   ladder: {
     columns: [15, 16, 17, 19, 21, 23, 25, 41, 33, 35, 39] as readonly number[],
@@ -72,6 +76,9 @@ export const TUNING = {
    * The bounty (spec 06, Settled): a shell's first defeat pays
    * `base × growth^place` royal jelly (Lilith's place 0), each later defeat of
    * it the first × `repeat^k` after k before, rounded to whole jelly.
+   * Naamah's, at place −1, is 10 ÷ 1.8 → 6 (#305). Provisional for #308,
+   * which keeps it at least `queen.fecund.price`, so her first bounty buys a
+   * Queen power in the first bivouac.
    */
   bounty: { base: 10, growth: 1.8, repeat: 0.25 },
   /**

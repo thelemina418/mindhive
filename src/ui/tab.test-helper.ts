@@ -43,7 +43,7 @@ export function fakePage(): TabPage & { hide(): void; show(): void; pagehide(): 
 }
 
 /** A new game with a Writing · ☽ habit (h1). */
-export const hived = (): GameState => apply(initialState(), { type: 'createHabit', name: 'Writing', planet: 'Moon', at: 0 });
+export const hived = (): GameState => apply(initialState(0, 'lilith'), { type: 'createHabit', name: 'Writing', planet: 'Moon', at: 0 });
 
 /** One browser: a shared storage and channel, a shared fake clock, and tabs opened on it. */
 export function browser(seed: GameState = hived()) {

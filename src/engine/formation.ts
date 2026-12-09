@@ -15,6 +15,8 @@ export interface Formation {
   readonly hiveHeart: string;
   /** The shell's heart's cell. */
   readonly shellHeart: string;
+  /** Deposits fixed by the formation, by cell (#305): laid out at this yield on every seed; every other cell rolls. Absent when none. */
+  readonly deposits?: Readonly<Record<string, 4 | 8>>;
 }
 
 export { around };
@@ -30,7 +32,8 @@ export const byRow = (a: string, b: string): number => {
  * two characters to a cell, each row offset half a cell from the next: on
  * the Heart's row and every second row from it a cell sits an even number of
  * characters from the Heart, on the rows between an odd number. `o` is ground, `H` the
- * Heart, `@` the shell's heart; a space or `.` is a gap. A character off its
+ * Heart, `@` the shell's heart, `4` or `8` ground with a deposit of that
+ * yield fixed on it; a space or `.` is a gap. A character off its
  * row's parity throws, so a slip in the drawing can't pass for a cell.
  */
 export function drawn(art: readonly string[]): Formation {
@@ -39,15 +42,17 @@ export function drawn(art: readonly string[]): Formation {
   const heartCol = art[heartRow]!.indexOf('H');
   const cells: string[] = [];
   let shellHeart: string | null = null;
+  const deposits: Record<string, 4 | 8> = {};
   art.forEach((row, i) => {
     const r = i - heartRow;
     [...row].forEach((ch, p) => {
       if (ch === ' ' || ch === '.') return;
-      if (!'oH@'.includes(ch)) throw new Error(`formation: row ${i}, character ${p}: '${ch}' is not o, H, @, . or a space`);
+      if (!'oH@48'.includes(ch)) throw new Error(`formation: row ${i}, character ${p}: '${ch}' is not o, H, @, 4, 8, . or a space`);
       if ((p - heartCol - r) % 2 !== 0) throw new Error(`formation: row ${i}, character ${p}: off the row's half-cell offset`);
       // Two characters a cell, odd rows half a cell right: x in half-cells is 2q + r.
       const key = keyOf((p - heartCol - r) / 2, r);
       cells.push(key);
+      if (ch === '4' || ch === '8') deposits[key] = Number(ch) as 4 | 8;
       if (ch === '@') {
         if (shellHeart !== null) throw new Error('formation: two shell hearts (@)');
         shellHeart = key;
@@ -55,7 +60,8 @@ export function drawn(art: readonly string[]): Formation {
     });
   });
   if (shellHeart === null) throw new Error('formation: no shell heart (@)');
-  return { cells: cells.sort(byRow), hiveHeart: HEART, shellHeart };
+  const shape = { cells: cells.sort(byRow), hiveHeart: HEART, shellHeart };
+  return Object.keys(deposits).length > 0 ? { ...shape, deposits } : shape;
 }
 
 /**
@@ -71,7 +77,7 @@ export function rectangle(columns: number, rows: number): Formation {
   return { cells, hiveHeart: HEART, shellHeart: at(columns - 1, middle) };
 }
 
-/** `formation` drawn back as hex art, one string a row, with `mark(key)` for each cell (default `o`, `H`, `@`). */
+/** `formation` drawn back as hex art, one string a row, with `mark(key)` for each cell (default `o`, `H`, `@`, a fixed deposit's yield). */
 export function art(formation: Formation, mark?: (key: string) => string): string[] {
   const at = formation.cells.map(axialOf);
   const xs = at.map(({ q, r }) => 2 * q + r);
@@ -82,7 +88,7 @@ export function art(formation: Formation, mark?: (key: string) => string): strin
     const row = rows[r - r0]!;
     const p = 2 * q + r - x0;
     while (row.length < p) row.push(' ');
-    row[p] = mark?.(key) ?? (key === formation.hiveHeart ? 'H' : key === formation.shellHeart ? '@' : 'o');
+    row[p] = mark?.(key) ?? (key === formation.hiveHeart ? 'H' : key === formation.shellHeart ? '@' : String(formation.deposits?.[key] ?? 'o'));
   }
   return rows.map((row) => row.join(''));
 }
@@ -144,6 +150,8 @@ export function flaw(formation: Formation): string | null {
   const depths = depthsOn(formation);
   if (depths.size !== ground.size) return `${ground.size - depths.size} cells no path from the Heart reaches`;
   if (depths.get(formation.shellHeart)! < 2) return "the shell's heart is beside the Heart";
+  const misplaced = Object.keys(formation.deposits ?? {}).find((key) => !ground.has(key) || key === formation.shellHeart || depths.get(key)! < 2);
+  if (misplaced !== undefined) return `a fixed deposit at ${misplaced} is off the ground, on a heart or beside the Heart`;
   if (cellPxAtFit(formation) < GLANCE.cellPx) return `cells are ${cellPxAtFit(formation).toFixed(1)} px at fit, under ${GLANCE.cellPx}`;
   return null;
 }

@@ -15,8 +15,8 @@ describe("Lilith's map (spec 02, The map and Formations)", () => {
     expect(LILITH_HEART).toBe('10,2');
     expect(cells.some((c) => c.key === HEART)).toBe(true);
     // The slit's gap is not on the map: no cell is laid out on it.
-    expect(Object.keys(initialState(1).map.cells)).not.toContain('3,0');
-    expect(Object.keys(initialState(1).map.cells)).toHaveLength(58);
+    expect(Object.keys(initialState(1, 'lilith').map.cells)).not.toContain('3,0');
+    expect(Object.keys(initialState(1, 'lilith').map.cells)).toHaveLength(58);
   });
 
   it('measures depth in cells from the Heart along the ground, never across a gap', () => {
@@ -43,17 +43,17 @@ describe("Lilith's map (spec 02, The map and Formations)", () => {
   });
 
   it('gives the same map and deposits for the same seed, and others for another', () => {
-    expect(initialState(42).map).toEqual(initialState(42).map);
+    expect(initialState(42, 'lilith').map).toEqual(initialState(42, 'lilith').map);
     const yields = (seed: number) => Object.values(initialState(seed).map.cells).map((c) => c.yield);
     expect(yields(42)).not.toEqual(yields(43));
-    expect(initialState(42).map.seed).toBe(42);
+    expect(initialState(42, 'lilith').map.seed).toBe(42);
   });
 
   it('rolls deposits near 5% ×8 and 13% ×4, never on the hearts or the cells beside the Heart', () => {
     const counts = { 1: 0, 4: 0, 8: 0 };
     const seeds = 1000;
     for (let seed = 0; seed < seeds; seed++) {
-      const { cells } = initialState(seed).map;
+      const { cells } = initialState(seed, 'lilith').map;
       for (const k of [HEART, LILITH_HEART, ...NEAR_HEART]) expect(cells[k]!.yield).toBe(1);
       for (const [k, c] of Object.entries(cells)) if (![HEART, LILITH_HEART, ...NEAR_HEART].includes(k)) counts[c.yield] += 1;
     }
@@ -65,7 +65,7 @@ describe("Lilith's map (spec 02, The map and Formations)", () => {
   });
 
   it('starts a new game holding exactly the Heart and the cells beside it, every other cell the shell’s at full hold', () => {
-    const { cells } = initialState(7).map;
+    const { cells } = initialState(7, 'lilith').map;
     const held = Object.entries(cells).filter(([, c]) => c.side === 'hive').map(([k]) => k);
     expect(held.sort()).toEqual([HEART, ...NEAR_HEART].sort());
     for (const k of held) expect(eq(cells[k]!.hold, 100)).toBe(true);
@@ -84,7 +84,7 @@ describe("Lilith's map (spec 02, The map and Formations)", () => {
 describe('an attempt saved on the rectangle before #304 (spec 02, Formations)', () => {
   // Her ground as it was: 15 columns by 9 rows (`ladder.columns`, `.rows`).
   const RECTANGLE = groundOf(LILITH, Object.fromEntries(rectangle(15, 9).cells.map((key) => [key, {}])));
-  const saved = { ...initialState(5), map: layOut(5, RECTANGLE) };
+  const saved = { ...initialState(5, 'lilith'), map: layOut(5, RECTANGLE) };
 
   it('plays on from the map’s own cells: her rectangle of 15 by 9, her heart at its last column', () => {
     expect(RECTANGLE).not.toBe(LILITH);
@@ -98,7 +98,7 @@ describe('an attempt saved on the rectangle before #304 (spec 02, Formations)', 
   });
 
   it('reads the formation for a map laid out on it', () => {
-    expect(shellOf(initialState(5))).toBe(LILITH);
-    expect(groundOf(LILITH, initialState(5).map.cells)).toBe(LILITH);
+    expect(shellOf(initialState(5, 'lilith'))).toBe(LILITH);
+    expect(groundOf(LILITH, initialState(5, 'lilith').map.cells)).toBe(LILITH);
   });
 });

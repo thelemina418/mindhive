@@ -27,7 +27,7 @@ function draw(state: GameState) {
 }
 
 const seen = (s: GameState) => acted(s, { type: 'seeOpening', at: 0 });
-const tending = () => seen(initialState(5));
+const tending = () => seen(initialState(5, 'lilith'));
 const focus = () => acted(tending(), { type: 'beginFocus', habit: null, minutes: 50, at: 0 });
 const paused = () => acted(focus(), { type: 'pause', at: 60_000 });
 
