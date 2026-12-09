@@ -292,10 +292,6 @@
   padding: 0.25rem 0.375rem;
 }
 
-.planet-row .planet:disabled {
-  opacity: 1;
-}
-
 .planet-row .planet[aria-pressed='true'] {
   border-color: var(--gold);
 }

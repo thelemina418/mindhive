@@ -13,7 +13,6 @@ import { SessionBar } from './SessionBar';
 import { Reports } from './ReturnReport';
 import { Opening } from './Opening';
 import { Carried } from './Carried';
-import { BreatherNote } from './BreatherNote';
 import { Grimoire } from './Grimoire';
 import { Orders } from './Orders';
 import { BuildPlan } from './BuildPlan';
@@ -53,8 +52,8 @@ export const showsAlmanac = (s: GameState): boolean => s.history.length > 0;
  * hive: the chosen shell's map drawn faint, and the bivouac's panel (spec 06). The save controls also
  * take a save exported from the game as built (ADR 0017). In focus the hive
  * is on screen, and every tending control is drawn disabled: the map, ledger
- * and Inspector stay live. A breather has its calm screen instead
- * (`BreatherNote`).
+ * and Inspector stay live. A breather is a mode of the session bar, not a
+ * screen: the map stays live through it, as in focus.
  */
 export function App({ state, dispatch, now, wall = now, view, selected, saves }: AppProps) {
   const s = state.value;
@@ -76,7 +75,6 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves }:
   const bivouac = inBivouac(s);
   if (showsOpening(s)) return <Opening dispatch={dispatch} now={now} />;
   if (showsCarried(s)) return <Carried state={s} dispatch={dispatch} now={now} />;
-  if (s.session.mode === 'breather') return <BreatherNote state={s} dispatch={dispatch} now={now} />;
   return (
     <div class="screen">
       <SessionBar state={s} dispatch={dispatch} now={now} begin={begin} />

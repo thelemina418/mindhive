@@ -90,6 +90,14 @@ button.clock {
   font-variant-numeric: tabular-nums;
 }
 
+/* In a breather the clock only reads: the time left, counting down, at the clock's size. */
+.session-bar p.clock {
+  grid-area: clock;
+  font-size: 2.25rem;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
 /* Hover and press deepen the mark's line rather than draw a box. */
 button.clock:hover,
 button.clock:active {
@@ -311,28 +319,4 @@ button.clock:hover .mark {
 .report-actions button {
   min-height: 2rem;
   min-width: 6rem;
-}
-
-/* The breather's calm screen (spec 03, Breather): the whole screen, nothing of the hive on it; one quiet line, the time left in tabular figures, and the way back early beneath. */
-.breather-note {
-  box-sizing: border-box;
-  min-height: 100vh;
-  min-height: 100dvh;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 2rem;
-  padding: 1rem;
-  text-align: center;
-}
-
-.breather-note button {
-  min-height: 2.75rem;
-  min-width: 6rem;
-}
-
-.breather-note p {
-  margin: 0;
-  font-variant-numeric: tabular-nums;
 }

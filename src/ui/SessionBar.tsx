@@ -49,13 +49,14 @@ export interface SessionBarProps {
  * drops the sheet to change it; without one, Begin focus drops the sheet. In a
  * session it holds the clock, which pauses and resumes, and `End`, with the
  * tending controls drawn disabled beside them. With a breather banked, it also
- * offers `Take breather · 10 min`; while one runs, its calm screen
- * (`BreatherNote`) stands in for the bar. The
+ * offers `Take breather · 10 min`; while one runs, the bar is in breather
+ * (`BreatherBar`), and the map stays live beneath it. The
  * honesty report and the return report that follow End are drawn beneath it
  * (`Reports`); Begin focus waits for them.
  */
 export function SessionBar({ state: s, dispatch, now, begin }: SessionBarProps) {
   if (inBivouac(s)) return <BivouacBar state={s} dispatch={dispatch} now={now} />;
+  if (s.session.mode === 'breather') return <BreatherBar state={s} dispatch={dispatch} now={now} />;
   const focus = s.session.mode === 'focus';
   const banked = breatherLength(s);
   // Whether a session may begin now on some plan: tending, with no report owed or shown.
@@ -151,6 +152,31 @@ function Swarm({ state: s, dispatch, now }: ControlProps) {
     <button type="button" class="swarm" disabled={!may} onClick={() => (ask === null ? send({ type: 'swarm' }) : (asking.value = true))}>
       Swarm
     </button>
+  );
+}
+
+/**
+ * The session bar while a breather runs (spec 03, Breather): the mode named,
+ * `Breather`, its clock counting down the time left, and its one action,
+ * `Return early`. It is a mode of the bar, not a screen: the map, ledger and
+ * Inspector stay live beneath it, and stepping away is the player's choice.
+ */
+function BreatherBar({ state: s, dispatch, now }: ControlProps) {
+  const b = s.breather;
+  return (
+    <header class="session-bar" aria-label="Session" data-mode="breather">
+      <div class="bar-row">
+        <p class="plan mode">Breather</p>
+        <p class="clock">
+          <span role="timer">{timer(b ? Math.max(0, b.length - b.elapsed) : 0)}</span>
+        </p>
+        <div class="bar-main">
+          <button type="button" class="return-early" onClick={() => dispatch({ type: 'endBreather', at: now() })}>
+            Return early
+          </button>
+        </div>
+      </div>
+    </header>
   );
 }
 

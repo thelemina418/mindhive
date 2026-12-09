@@ -99,7 +99,7 @@ describe('the planet row (spec 07, UI)', () => {
     app.host.dispatch({ type: 'dismiss', at: 25 * MIN });
     app.host.dispatch({ type: 'takeBreather', at: 25 * MIN });
     app.pass(MIN);
-    expect(app.root.querySelector('[aria-label="Breather"]')).not.toBeNull();
+    expect(app.root.querySelector('[aria-label="Session"][data-mode="breather"]')).not.toBeNull();
     expect(planets(app.root)).toHaveLength(7);
   });
 });

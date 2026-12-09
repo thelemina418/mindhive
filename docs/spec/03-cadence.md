@@ -56,7 +56,7 @@ Breather banked · 10 min
 
 - Length is credited minutes ÷ 5, at least 5 and at most 15.
 - Tending shows `Take breather · 10 min` while one is banked.
-- Taking it shows a calm screen: `Step away. The hive plays on. 9:41`. The hive plays at ×2.
+- Taking it puts the session bar in breather: the status word `Breather`, its clock counting down the time left (`9:41`), and `Return early` as the bar's one action. It is a mode of the bar, not a screen: the map, ledger and Inspector stay live, as in focus, and the planet row stays where it is. Stepping away is the player's choice. The hive plays at ×2.
 - It ends by itself. On return, or the next time the game opens, the return report shows it: `Breather · 10 min`, then the same readouts.
 - A breather left early pays only the time already elapsed.
 
