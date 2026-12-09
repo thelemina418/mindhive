@@ -1,6 +1,6 @@
 import { useSignal, type ReadonlySignal, type Signal } from '@preact/signals';
 import { useEffect } from 'preact/hooks';
-import { goal, hasUnseen, inBivouac, showsBuildPlan, showsCarried, showsOpening, showsStrength, type Action, type Concept, type GameState } from '../engine/engine';
+import { goal, hasUnseen, inBivouac, waitsFor, showsBuildPlan, showsCarried, showsOpening, showsStrength, type Action, type Concept, type GameState } from '../engine/engine';
 import type { Refusal } from '../save/store';
 import { AlmanacView } from './Almanac';
 import { ledgerLines } from './inspect';
@@ -131,7 +131,7 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves }:
         <section class="almanac" aria-label="Almanac">
           <h2 class="visually-hidden">Almanac</h2>
           <AlmanacView state={s} dispatch={dispatch} now={now} localDay={localDayKey} />
-          <SaveControls {...saves} />
+          <SaveControls {...saves} locked={waitsFor(s, 'setPlan') !== null} />
           <Settings state={s} dispatch={dispatch} now={now} />
         </section>
       ) : bivouac ? (

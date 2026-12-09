@@ -257,6 +257,14 @@ describe('the focus screen (spec 03, Focus session)', () => {
       expect(buttonNamed(app.root, 'Pause')?.disabled).toBe(false);
     });
 
+    it('keeps Import and Clear save to tending, Export open in every mode', async () => {
+      const app = await disclosedFocus(await focusing('25'));
+      await click(buttonNamed(app.root, 'Almanac'));
+      app.redraw();
+      expect(buttonNamed(app.root, 'Export')?.disabled).toBe(false);
+      for (const name of ['Import', 'Clear save']) expect(buttonNamed(app.root, name)?.disabled).toBe(true);
+    });
+
     it('opens the Almanac and the Grimoire during a paused focus', async () => {
       const app = await disclosedFocus(await focusing('25'));
       await click(buttonNamed(app.root, 'Pause'));
