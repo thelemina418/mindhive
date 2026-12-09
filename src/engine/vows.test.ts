@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { advance, apply, bees, grimoireEntries, ladderReadout, permits, showsVows, vowReadout, type GameState, type VowId } from './engine';
+import { advance, apply, bees, buildingsReadout, grimoireEntries, ladderReadout, permits, showsVows, vowReadout, type GameState, type VowId } from './engine';
 import { D } from './num';
 import { acted } from './cadence.test-helper';
 import { fallAndSwarm } from './climb.test-helper';
@@ -56,7 +56,7 @@ describe('the vows offered (spec 06, Vows)', () => {
     const taken = acted(secondBivouac(), { type: 'takeVow', vow: 'ascesis', at: AT });
     expect(vowReadout(taken)).toEqual([
       { vow: 'adamant', name: 'Adamant', effect: 'shell recovery ×1.5', taken: false, bountyFactor: 1.5 },
-      { vow: 'unwalled', name: 'Unwalled', effect: 'no fort deploys', taken: false, bountyFactor: 1.5 },
+      { vow: 'unwalled', name: 'Unwalled', effect: 'no fort placed or raised', taken: false, bountyFactor: 1.5 },
       { vow: 'ascesis', name: 'Ascesis', effect: 'brood ×0.75', taken: true, bountyFactor: 1.5 },
     ]);
   });
@@ -112,21 +112,18 @@ describe('what each vow does to the glance (spec 06, Vows)', () => {
     expect(recovered(leftUnder('adamant')) / plain).toBeCloseTo(1.5, 9);
   });
 
-  it('Unwalled: no fort deploys, and the plan passes over its forts', () => {
-    // The plan fort, comb; honey enough for both.
-    const rich = (s: GameState) => ({ ...acted(s, { type: 'removeFromPlan', index: 0, at: AT }), honey: D(1e6) });
-    const kinds = (s: GameState) => Object.values(played(rich(s), 2).buildings).sort();
-    expect(kinds(leftUnder())).toEqual(['comb', 'fort']);
-    expect(kinds(leftUnder('unwalled'))).toEqual(['comb', 'comb']);
+  it('Unwalled: no fort can be placed, and the buildings panel draws it forbidden', () => {
+    expect(permits(leftUnder(), { type: 'place', kind: 'fort', cell: '1,0' })).toBe(true);
+    expect(permits(leftUnder('unwalled'), { type: 'place', kind: 'fort', cell: '1,0' })).toEqual({ refused: true });
+    expect(permits(leftUnder('unwalled'), { type: 'place', kind: 'comb', cell: '1,0' })).toBe(true);
+    expect(buildingsReadout(leftUnder('unwalled')).kinds.map((k) => [k.kind, k.forbidden])).toEqual([['comb', false], ['fort', true]]);
   });
 
-  it('Unwalled with Temenos: the plan’s first kind that may deploy stands', () => {
-    const b = acted({ ...secondBivouac(), jelly: D(1000) }, { type: 'buyPower', power: 'temenos', at: AT });
-    // The plan fort, comb.
-    const withFortFirst = (s: GameState) => ({ ...s, buildPlan: { kinds: ['fort', 'comb'] as const, next: 0 } });
-    const left = (s: GameState) => Object.values(acted(withFortFirst(s), { type: 'leaveBivouac', at: AT }).buildings);
-    expect(left(b)).toEqual(['fort']);
-    expect(left(acted(b, { type: 'takeVow', vow: 'unwalled', at: AT }))).toEqual(['comb']);
+  it('Unwalled: no fort site is raised', () => {
+    // A fort site marked before the vow bound the attempt: a hand-made state, as no play reaches one under it.
+    const rich = (s: GameState) => ({ ...s, honey: D(1e6), sites: { '1,0': 'fort' as const, '0,1': 'comb' as const } });
+    expect(played(rich(leftUnder()), 2).buildings).toEqual({ '1,0': 'fort', '0,1': 'comb' });
+    expect(played(rich(leftUnder('unwalled')), 2).buildings).toEqual({ '0,1': 'comb' });
   });
 
   it('Ascesis: the brood starts and hatches ×0.75', () => {

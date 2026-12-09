@@ -36,7 +36,7 @@ export const rallyOn = (orders: Orders, cells: GameState['map']['cells']): Order
  * `state` swarmed: the attempt cleared, the vows it was bound to ended, and the
  * bivouac opened with the next shell up chosen, laid out from a seed derived
  * from the last, and no vows. Jelly, the ladder, habits, history, planet
- * time, the orders and the build plan's kinds are kept; tribute stops, as the
+ * time and the orders are kept, and the buildings and sites cleared; tribute stops, as the
  * chosen shell stands. The Grimoire's Swarm appears, and its Vow with the
  * first bivouac to show the vows.
  */
@@ -54,6 +54,5 @@ export function swarm(state: GameState): GameState {
     // Any planet holding no habit may take one in the bivouac: the record of planets held starts again.
     heldSinceBivouac: [],
     orders: rallyOn(state.orders, cleared.map.cells),
-    buildPlan: { kinds: state.buildPlan.kinds, next: 0 },
   }, ['Swarm', 'Vow']);
 }

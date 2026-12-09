@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { advanceTo, apply, frontWord, grimoireEntries, hasUnseen, initialState, type GameState } from './engine';
 import { acted, focusing } from './cadence.test-helper';
-import { saved } from './plan-edits.test-helper';
+import { saved } from './saved.test-helper';
 import { gt, ZERO } from './num';
 
 const MIN = 60_000;
@@ -153,6 +153,6 @@ describe('the Grimoire’s entries (spec 03, Grimoire)', () => {
       s = acted(advanceTo(acted(s, { type: 'beginFocus', habit: 'h1', minutes: 180, at: session * 180 * MIN }), at), { type: 'dismiss', at });
     }
     const ended = acted(s, { type: 'takeBreather', at: 540 * MIN });
-    expect(listed(ended)).toEqual(['Opening', 'Heart', 'Bee', 'Caste', 'Order', 'Push', 'Front', 'Stall', 'Deposit', 'Honey', 'Building', 'Comb', 'Fort', 'Build plan', 'Deployment', 'Allowance', 'Strength', 'Brood', 'Stingers', 'Wax', 'Shell', 'Lilith', 'Focus session', 'Breather', 'Habit', 'Planet level', 'Blessing']);
+    expect(listed(ended)).toEqual(['Opening', 'Heart', 'Bee', 'Caste', 'Order', 'Push', 'Front', 'Stall', 'Deposit', 'Honey', 'Building', 'Comb', 'Fort', 'Placement', 'Site', 'Deployment', 'Allowance', 'Strength', 'Brood', 'Stingers', 'Wax', 'Shell', 'Lilith', 'Focus session', 'Breather', 'Habit', 'Planet level', 'Blessing']);
   });
 });

@@ -8,11 +8,14 @@
  * The hive's ground is beeswax comb, soft-walled cells; the shell's one
  * unbroken mass in her hue, darkening with depth, her sigil cut large through
  * it, so the hive erases it as it takes her ground (`sigils.ts`). A deposit is
- * pitted, a building a brood-dark silhouette (`mapArt.tsx`). Along the front,
+ * pitted, a building a brood-dark silhouette, a site the same in outline
+ * only (spec 04, Placement and sites; `mapArt.tsx`). Along the front,
  * each cell walls the edges where the sides meet, as long as its hold, and the
  * other side's teeth bite in across them. Over it all, the bees as tiered
  * marks (`marks.ts`), and the flourishes (`flourish.ts`). Clicking a cell
- * selects it for the Inspector (or ends a building's move, `onCell`).
+ * selects it for the Inspector (or ends a building's move, `onCell`). In
+ * tending a drag that starts on a building or site carries it to the cell it
+ * is let go on (`carries`, `onCarry`); a drag anywhere else pans.
  * Pointing at a cell with a mouse previews it (`pointed`, #302; DESIGN.md,
  * The Pointing Rule): a copy of it is drawn over its neighbours, lifted, with
  * the bright outline of a selected cell, and the cells the Inspector's cell
@@ -26,7 +29,7 @@
  */
 import type { Signal } from '@preact/signals';
 import { useEffect, useId, useRef } from 'preact/hooks';
-import { depthOf, front, fullShellHold, HEART, heartOf, hiveFront, mapCells, neighbours, notches, pushedOn, rallyInEffect, recoveryOn, related, shellOf, shellRecoveryOn, strikes, TUNING, type GameState, type Shell } from '../engine/engine';
+import { affects, depthOf, front, fullShellHold, HEART, heartOf, hiveFront, mapCells, neighbours, notches, pushedOn, rallyInEffect, recoveryOn, related, shellOf, shellRecoveryOn, strikes, TUNING, type BuildingKind, type GameState, type Shell } from '../engine/engine';
 import { cellLine } from './inspect';
 import { edgeTo, flourish, type Flourishes } from './flourish';
 import { centre, R } from './geometry';
@@ -101,9 +104,15 @@ export interface ShellMapProps {
   viewport: Signal<Viewport>;
   /** The cell a mouse points at, previewed in the Inspector, or null: UI state, never saved. Never set by a touch. */
   pointed: Signal<string | null>;
+  /** Whether a drag that starts on cell `key` carries what is on it, instead of panning. None carried when not given. */
+  carries?: (key: string) => boolean;
+  /** What a carry does once let go on another cell. */
+  onCarry?: (from: string, to: string) => void;
+  /** The kind the buildings panel has armed to place, or null: the pointed cell previews what it would act on. */
+  armed?: BuildingKind | null;
 }
 
-export function ShellMap({ state, selected, wall, onCell = (key) => (selected.value = key), faint = false, viewport, pointed }: ShellMapProps) {
+export function ShellMap({ state, selected, wall, onCell = (key) => (selected.value = key), faint = false, viewport, pointed, carries, onCarry, armed = null }: ShellMapProps) {
   const now = wall();
   const swarmRef = useRef<Swarm | null>(null);
   // No hive has landed in the bivouac: no marks are settled, and none are kept for the attempt.
@@ -115,7 +124,7 @@ export function ShellMap({ state, selected, wall, onCell = (key) => (selected.va
   const look = lookOf(shell);
   const heart = heartOf(shell);
   const frame = frameOf(shell);
-  const nav = navigationFor(viewport, frame);
+  const nav = navigationFor(viewport, frame, carries && onCarry ? { carries, onCarry } : null);
   // Another shell's ground (the bivouac's choice, a new attempt) opens fitted.
   const fittedFor = useRef(shell.id);
   useEffect(() => {
@@ -150,7 +159,8 @@ export function ShellMap({ state, selected, wall, onCell = (key) => (selected.va
   const lift = pointed.value !== null && cells[pointed.value] ? pointed.value : null;
   // What the Inspector's cell acts on: the pointed cell's, else the selected one's. The bivouac's map has no front and no buildings at work.
   const inspected = lift ?? (selected.value !== null && cells[selected.value] ? selected.value : null);
-  const marked = inspected === null || faint ? [] : related(state, inspected);
+  // With a kind armed to place, the pointed cell marks what that kind would act on from it (#302, #303).
+  const marked = faint ? [] : armed && lift ? affects(state, armed, lift) : inspected === null ? [] : related(state, inspected);
   /** A cell's ground, placed by `transform`: comb on the hive's, her mass (with its seam) on hers. */
   const ground = (key: string, side: 'hive' | 'shell', transform?: string) => {
     if (side === 'hive') return <polygon key={key} class="ground comb" transform={transform} points={COMB} />;
@@ -167,6 +177,7 @@ export function ShellMap({ state, selected, wall, onCell = (key) => (selected.va
     const cell = cells[key]!;
     const c = faint ? null : contest(key);
     const building = state.buildings[key];
+    const site = state.sites[key];
     return (
       <>
         <Pits yield={cell.yield} />
@@ -174,6 +185,7 @@ export function ShellMap({ state, selected, wall, onCell = (key) => (selected.va
         {key === heart && <ShellHeart strokes={look.sigil} fallen={cell.side === 'hive'} />}
         {c && <Walls {...c} />}
         {building && <Building kind={building} rising={!ghost && rising.has(key)} ghost={ghost} />}
+        {site && <Building kind={site} site ghost={ghost} />}
         {rally === key && <Rally ghost={ghost} />}
         {(ghost || selected.value === key) && <polygon class="picked" points={PICKED} />}
       </>

@@ -7,11 +7,11 @@ const AT = 50 * 60_000;
 
 describe('the Goal (spec 03, The Goal)', () => {
   it('names Lilith’s heart while she stands, once a comb stands on a deposit', () => {
-    expect(goal(initialState(5))).toBe('Deploy a comb on a deposit');
-    // The first session's comb stands on plain ground at -1,2; moved onto the ×4 deposit taken at 2,0, it does.
+    expect(goal(initialState(5))).toBe('Place a comb on a deposit');
+    // The first session takes the ×4 deposit at 2,0; a comb placed there, its honey saved, stands at once.
     const tended = acted(advanceTo(focusing(50), AT), { type: 'endFocus', at: AT }, { type: 'dismiss', at: AT });
-    expect(goal(tended)).toBe('Deploy a comb on a deposit');
-    expect(goal(acted(tended, { type: 'moveBuilding', from: '-1,2', to: '2,0', at: AT }))).toBe("Take Lilith's heart");
+    expect(goal(tended)).toBe('Place a comb on a deposit');
+    expect(goal(acted(tended, { type: 'place', kind: 'comb', cell: '2,0', at: AT }))).toBe("Take Lilith's heart");
   });
 
   it('reads Swarm once the hive holds her heart (spec 06, Goal lines)', () => {

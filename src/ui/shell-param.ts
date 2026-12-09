@@ -7,7 +7,8 @@
  * --spur`, `--nectary`, spec 07), and `?standing=nurse` with nurses
  * hatched (`--nurse`).
  */
-import { advance, deploySite, isShellId, type GameState, type ShellId } from '../engine/engine';
+import { advance, isShellId, type GameState, type ShellId } from '../engine/engine';
+import { siteFor } from '../pace/sites';
 
 /** The nurse share `?standing=nurse` begins with, in whole percent: a fifth of the first brood hatched as nurses. */
 const NURSES = 20;
@@ -32,11 +33,11 @@ const STEP = 10;
 /**
  * A new game `fresh` as `?standing=spur` or `?standing=nectary` begins it:
  * the planet credited the time that grants the kind (♂ half an hour, ♀ an
- * hour and a half) and one standing where the hive would deploy it, so the
- * map draws its mark and its effect from the first frame. A nectary's site
- * needs a held deposit, which a fresh hive lacks, so the hive is played
- * forward (its plan as a new game's) until one has a site. A hand-made start
- * no play reaches in its first second; `fresh` itself without the parameter.
+ * hour and a half) and one standing where the plain player would place it
+ * (`siteFor`), so the map draws its mark and its effect from the first
+ * frame. A nectary's site needs a held deposit, which a fresh hive lacks, so
+ * the hive is played forward until one has a site. A hand-made start no play
+ * reaches in its first second; `fresh` itself without the parameter.
  */
 export function standing(search: string, fresh: GameState): GameState {
   const kind = new URLSearchParams(search).get('standing');
@@ -44,8 +45,8 @@ export function standing(search: string, fresh: GameState): GameState {
   if (kind !== 'spur' && kind !== 'nectary') return fresh;
   const { planet, seconds, play } = STANDING[kind];
   let granted: GameState = { ...fresh, planetTime: { ...fresh.planetTime, [planet]: seconds } };
-  for (let t = 0; t < play && deploySite(granted, kind) === null; t += STEP) granted = advance(granted, STEP, 'focus');
-  const site = deploySite(granted, kind);
+  for (let t = 0; t < play && siteFor(granted, kind) === null; t += STEP) granted = advance(granted, STEP, 'focus');
+  const site = siteFor(granted, kind);
   if (site === null) return granted;
   return { ...granted, buildings: { ...granted.buildings, [site]: kind }, hive: { ...granted.hive, deployed: { ...granted.hive.deployed, [kind]: granted.hive.deployed[kind] + 1 } } };
 }

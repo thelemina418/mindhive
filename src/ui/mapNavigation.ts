@@ -2,16 +2,27 @@
  * The map's pan and zoom wiring, recovered from the game as built: pointer,
  * wheel and pinch input, and the glide back to fit. The numbers live in
  * `viewport.ts`. It works in every mode of play, and nothing here is saved
- * or dispatched: pan and zoom are never tending actions.
+ * or dispatched: pan and zoom are never tending actions. A drag that starts
+ * on a cell the map says carries (a building or site, in tending; spec 04,
+ * Placement and sites) carries it instead of panning, and hands the cell it
+ * is let go on to `onCarry`, which dispatches the move.
  */
 import type { Signal } from '@preact/signals';
 import { dragged, glide, mergeWheel, panBy, toWorld, unitsPerPixel, wheelInput, zoomAt, type Frame, type Point, type Viewport, type WheelInput } from './viewport';
+
+/** A drag that carries what stands or is marked on a cell: whether one starting on `key` does, and what letting it go on `to` does. */
+export interface Carry {
+  readonly carries: (key: string) => boolean;
+  readonly onCarry: (from: string, to: string) => void;
+}
 
 /** One map's navigation: the viewport, the frame it is read against, and the glide toward a chosen view. */
 export interface Navigator {
   viewport: Signal<Viewport>;
   /** The shell's ground the map is fitted to, refreshed each render. */
   frame: Frame;
+  /** What a drag from a cell may carry, refreshed each render; null when nothing is carried. */
+  carry: Carry | null;
   /** Where a glide in flight is heading, else null. */
   target: Viewport | null;
   tick: number | null;
@@ -19,13 +30,18 @@ export interface Navigator {
 
 const navigators = new WeakMap<Signal<Viewport>, Navigator>();
 
-/** The navigation for `viewport`, made on first use; its frame refreshed each render. */
-export const navigationFor = (viewport: Signal<Viewport>, frame: Frame): Navigator => {
+/** The navigation for `viewport`, made on first use; its frame and carry refreshed each render. */
+export const navigationFor = (viewport: Signal<Viewport>, frame: Frame, carry: Carry | null = null): Navigator => {
   let nav = navigators.get(viewport);
-  if (!nav) navigators.set(viewport, (nav = { viewport, frame, target: null, tick: null }));
+  if (!nav) navigators.set(viewport, (nav = { viewport, frame, carry, target: null, tick: null }));
   nav.frame = frame;
+  nav.carry = carry;
   return nav;
 };
+
+/** The map cell's key at or around `target`, or null off the cells. */
+export const cellAt = (target: EventTarget | Element | null): string | null =>
+  target instanceof Element ? (target.closest('svg.map [data-cell]')?.getAttribute('data-cell') ?? null) : null;
 
 /** Sets the viewport now, ending any glide. */
 function jump(nav: Navigator, next: Viewport): void {
@@ -143,7 +159,8 @@ function bind(svg: SVGSVGElement, nav: Navigator): () => void {
   // Touch fingers down on the map, for the two-finger pinch.
   const fingers = new Map<number, Point>();
   let pinching = false;
-  let press: { id: number; x: number; y: number; moved: boolean } | null = null;
+  // A press, and the cell whose building or site it carries (null when a drag from it pans).
+  let press: { id: number; x: number; y: number; moved: boolean; carrying: string | null } | null = null;
   const spread = () => {
     const [a, b] = [...fingers.values()];
     return { x: (a!.x + b!.x) / 2, y: (a!.y + b!.y) / 2, distance: Math.hypot(a!.x - b!.x, a!.y - b!.y) };
@@ -160,7 +177,8 @@ function bind(svg: SVGSVGElement, nav: Navigator): () => void {
       return;
     }
     if (e.button !== 0) return;
-    press = { id: e.pointerId, x: e.clientX, y: e.clientY, moved: false };
+    const at = cellAt(e.target);
+    press = { id: e.pointerId, x: e.clientX, y: e.clientY, moved: false, carrying: at !== null && nav.carry?.carries(at) ? at : null };
   });
 
   listen(
@@ -182,11 +200,12 @@ function bind(svg: SVGSVGElement, nav: Navigator): () => void {
       const [dx, dy] = [e.clientX - press.x, e.clientY - press.y];
       if (!press.moved && !dragged(dx, dy)) return;
       press.moved = true;
+      e.preventDefault();
+      if (press.carrying !== null) return svg.classList.add('carrying');
       svg.classList.add('panning');
       panPixels(-dx, -dy);
       press.x = e.clientX;
       press.y = e.clientY;
-      e.preventDefault();
     },
     { passive: false },
   );
@@ -196,8 +215,11 @@ function bind(svg: SVGSVGElement, nav: Navigator): () => void {
     if (pinching || press?.moved) swallow = true;
     if (fingers.size === 0) pinching = false;
     if (press?.id === e.pointerId) {
+      // A carry let go on another cell moves what it carried there.
+      const to = press.moved && press.carrying !== null && e.type === 'pointerup' ? cellAt(document.elementFromPoint?.(e.clientX, e.clientY) ?? null) : null;
+      if (to !== null && to !== press.carrying) nav.carry?.onCarry(press.carrying!, to);
       press = null;
-      svg.classList.remove('panning');
+      svg.classList.remove('panning', 'carrying');
     }
   };
   listen(document, 'pointerup', finish);
@@ -205,6 +227,6 @@ function bind(svg: SVGSVGElement, nav: Navigator): () => void {
 
   return () => {
     for (const cleanup of cleanups) cleanup();
-    svg.classList.remove('panning');
+    svg.classList.remove('panning', 'carrying');
   };
 }

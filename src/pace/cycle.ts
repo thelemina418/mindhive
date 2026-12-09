@@ -3,7 +3,8 @@
  * breather, and tending. The pace run plays it, and so does each copy the
  * plain player plays forward before it buys (`buy.ts`).
  */
-import { apply, deploySite, grantableKinds, holdsNurses, isSession, kindsHeld, strengthReadout, type Action, type GameState, type StrengthKind } from '../engine/engine';
+import { allowance, apply, grantableKinds, holdsNurses, isSession, kindsHeld, points, pointsUsed, strengthReadout, type Action, type BuildingKind, type GameState, type StrengthKind } from '../engine/engine';
+import { siteFor } from './sites';
 
 /** One focus session of the plain player: 50 minutes, fully visible (all trusted). */
 export const FOCUS_MINUTES = 50;
@@ -36,18 +37,20 @@ export function backToTending(state: GameState, at: number): GameState {
 
 /**
  * The plain player's tending (spec 04, Pace targets): it keeps default orders
- * and the default plan until a planet grants a kind or the caste (`withGrantedKinds`), and
- * moves each fort to the cell `deploySite` gives a fort once that fort is
- * taken away (the free hive front cell where push back is hardest), when that
- * isn't the fort's own. Returns the state and whether a fort moved.
+ * until ♃ grants the nurse (`NURSE_SHARE`), and moves each fort to the cell
+ * `siteFor` gives a fort once that fort is taken away (the free hive front
+ * cell where push back is hardest), when that isn't the fort's own. Its
+ * sites are marked as each session begins (`markSites`), after its buying.
+ * Returns the state and whether a fort moved.
  */
 export function tend(state: GameState, at: number): { state: GameState; moved: boolean } {
-  state = withGrantedKinds(state, at);
+  // The nurse (spec 07, The kinds and the caste): a share of 10% once ♃ grants it.
+  if (holdsNurses(state) && state.orders.nurses === 0) state = act(state, { type: 'setNurses', nurses: NURSE_SHARE, at });
   let moved = false;
   for (const [from, kind] of Object.entries(state.buildings)) {
     if (kind !== 'fort') continue;
     const away = Object.fromEntries(Object.entries(state.buildings).filter(([key]) => key !== from));
-    const to = deploySite({ ...state, buildings: away }, 'fort');
+    const to = siteFor({ ...state, buildings: away }, 'fort');
     if (to === null || to === from) continue;
     state = act(state, { type: 'moveBuilding', from, to, at });
     moved = true;
@@ -56,24 +59,42 @@ export function tend(state: GameState, at: number): { state: GameState; moved: b
 }
 
 /**
- * The plain player's rule for each kind a planet grants (spec 07, The kinds),
- * through `apply`: once the spur is held and its plan has none, the plan
- * becomes `comb · spur · fort · comb`, the spur added and moved in after the
- * first comb; once the nectary is held and its plan has none, it is added
- * after the plan's first comb (`comb · nectary · spur · fort · comb`). The
- * next mark stays on the kind it marked. Once the nurse is held and its
- * orders hatch none, the nurse share is set to `NURSE_SHARE`.
+ * The plain player's own list of kinds (spec 04, Placement and sites, The
+ * plain player; spec 07, The kinds): the build plan's old default `comb ·
+ * fort · comb`, with the spur after the first comb once ♂ grants it, and the
+ * nectary before the spur once ♀ does (`comb · nectary · spur · fort ·
+ * comb`); a kind a vow forbids (Unwalled's fort) passed over.
  */
-function withGrantedKinds(state: GameState, at: number): GameState {
-  // The nurse (spec 07, The kinds and the caste): a share of 10% once ♃ grants it.
-  if (holdsNurses(state) && state.orders.nurses === 0) state = act(state, { type: 'setNurses', nurses: NURSE_SHARE, at });
-  for (const kind of grantableKinds()) {
-    if (!kindsHeld(state).includes(kind) || state.buildPlan.kinds.includes(kind)) continue;
-    state = act(state, { type: 'addToPlan', kind, at });
-    const [from, to] = [state.buildPlan.kinds.length - 1, state.buildPlan.kinds.indexOf('comb') + 1];
-    if (to !== from) state = act(state, { type: 'movePlanItem', from, to, at });
+export function buildList(state: GameState): BuildingKind[] {
+  const held = kindsHeld(state);
+  const granted = grantableKinds().filter((kind) => held.includes(kind)).reverse();
+  return (['comb', ...granted, 'fort', 'comb'] as BuildingKind[]).filter((kind) => permitsKind(state, kind));
+}
+
+/** Whether a vow leaves `kind` placeable at all. */
+const permitsKind = (state: GameState, kind: BuildingKind): boolean => kind !== 'fort' || !state.vows.includes('unwalled');
+
+/**
+ * The plain player's sites (spec 04, Placement and sites, The plain player),
+ * marked in tending as a session begins: the list's next kinds in turn (the
+ * buildings standing and sites marked so far say where in it the player is),
+ * each at the cell its rule chooses on held ground (`siteFor`), as far as
+ * the allowance's free points go. Each stands at once where the honey
+ * covers it, and the hive raises the rest during the session.
+ */
+export function markSites(state: GameState, at: number): GameState {
+  const list = buildList(state);
+  if (list.length === 0) return state;
+  const marked = (s: GameState): number => Object.keys(s.buildings).length + Object.keys(s.sites).length;
+  let free = allowance(state).total - pointsUsed({ ...state.buildings, ...state.sites });
+  for (;;) {
+    const kind = list[marked(state) % list.length]!;
+    if (points(kind) > free) return state;
+    const cell = siteFor(state, kind);
+    if (cell === null) return state;
+    state = act(state, { type: 'place', kind, cell, at });
+    free -= points(kind);
   }
-  return state;
 }
 
 /** The plain player's nurse share once ♃ grants the caste (spec 07), in whole percent. */
@@ -130,13 +151,14 @@ export function nextHabit(state: GameState): string | null {
 }
 
 /**
- * From tending at `at`: a 50-minute session on the next habit in rotation,
+ * From tending at `at`: the plain player's sites marked (`markSites`), then
+ * a 50-minute session on the next habit in rotation,
  * ended at its plan, the way back to tending (`backToTending`), then the
  * banked breather in full and the way back again. Each stretch is played by
  * `walk`; when one stops short, so does the cycle.
  */
 export function sessionAndBreather(state: GameState, at: number, walk: Walk): Cycled {
-  state = act(state, { type: 'beginFocus', habit: nextHabit(state), minutes: FOCUS_MINUTES, at });
+  state = act(markSites(state, at), { type: 'beginFocus', habit: nextHabit(state), minutes: FOCUS_MINUTES, at });
   at += FOCUS_MINUTES * 60 * 1000;
   state = walk(state, at);
   if (state.clock! < at) return { state, at: state.clock!, session: false, breather: false, stopped: true };

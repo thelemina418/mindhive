@@ -1,5 +1,5 @@
 /** The Inspector's lines for a clicked cell (spec 02, Ledger and Inspector). */
-import { achievementReadout, bees, cellHoneyRate, gather, grantName, holdsNurses, isAllowance, habitById, planetReadout, PLANET_SYMBOL, type Planet, depthOf, fallsIn, fortRecovery, front, frontWord, fullShellHold, HEART, heartOf, hiveFront, honeyRate, inBivouac, judged, neighbours, MOST_LEVELS, posts, POWER_NAMES, press, pushedOn, QUEEN_POWERS, recoveryOn, scattered, shellOf, shellRecoveryOn, showsJelly, strengthFactor, strikes, TUNING, type BuildingKind, type GameState } from '../engine/engine';
+import { achievementReadout, bees, cellHoneyRate, gather, grantName, holdsNurses, isAllowance, habitById, planetReadout, PLANET_SYMBOL, type Planet, depthOf, fallsIn, fortRecovery, front, frontWord, fullShellHold, HEART, heartOf, hiveFront, honeyRate, inBivouac, judged, neighbours, MOST_LEVELS, posts, POWER_NAMES, press, pushedOn, QUEEN_POWERS, recoveryOn, scattered, shellOf, shellRecoveryOn, showsJelly, siteLine, siteWaits, strengthFactor, strikes, TUNING, type BuildingKind, type GameState } from '../engine/engine';
 import { fmt, fmtRate, perSecond } from '../engine/num';
 import { levelList } from './format';
 
@@ -28,10 +28,12 @@ const BUILDING_LINES: Readonly<Record<BuildingKind, () => string>> = {
   nectary: () => `Nectary · ×${TUNING.nectary.honey} honey on deposits beside`,
 };
 
-/** The building on a cell and what it does (`Comb · ×3 honey · +2 workers`), or null with none. */
+/** The building on a cell and what it does (`Comb · ×3 honey · +2 workers`), or the site marked there and its cost (`Site · fort · 400 honey · 2 points`, spec 04, Placement and sites), or null with neither. */
 export function buildingLine(state: GameState, key: string): string | null {
   const kind = state.buildings[key];
-  return kind === undefined ? null : BUILDING_LINES[kind]();
+  if (kind !== undefined) return BUILDING_LINES[kind]();
+  const site = state.sites[key];
+  return site === undefined ? null : siteLine(state, site);
 }
 
 /** `n` and a noun, plural unless `n` is 1. */
@@ -143,10 +145,10 @@ export function scatteredLine(state: GameState, key: string): string | null {
 }
 
 /**
- * The Inspector's lines for a cell, at most five: who and where, its
- * building, then its workers, its hold, the strike on it and its push back.
- * A held cell shows at most four (no strike or push back), a shell cell no
- * building; the Heart (never built on) adds the Queen powers and achievements held. On
+ * The Inspector's lines for a cell: who and where, its building or site and
+ * why a site waits, then its workers, its hold, the strike on it and its
+ * push back. A held cell shows no strike or push back, a shell cell no
+ * building but a site; the Heart (never built on) adds the Queen powers and achievements held. On
  * Choronzon each ends with her rule (`scatteredLine`).
  * In the bivouac, the first and a shell cell's hold, and her rule on her heart.
  */
@@ -154,7 +156,7 @@ export const inspectorLines = (state: GameState, key: string): string[] =>
   // In the bivouac the map is the chosen shell's ground, with no bees on it: who and where, and a shell cell's hold.
   inBivouac(state)
     ? [cellLine(state, key), state.map.cells[key]?.side === 'shell' ? holdLine(state, key) : null, scatteredLine(state, key)].filter((l): l is string => l !== null)
-    : [cellLine(state, key), buildingLine(state, key), workerLine(state, key), holdLine(state, key), strikeLine(state, key), pressLine(state, key), queenLine(state, key), achievementsLine(state, key), scatteredLine(state, key)].filter((l): l is string => l !== null);
+    : [cellLine(state, key), buildingLine(state, key), siteWaits(state, key), workerLine(state, key), holdLine(state, key), strikeLine(state, key), pressLine(state, key), queenLine(state, key), achievementsLine(state, key), scatteredLine(state, key)].filter((l): l is string => l !== null);
 
 /**
  * A planet's Inspector lines (spec 07, The Inspector): its level and the

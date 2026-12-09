@@ -7,7 +7,7 @@
  */
 import { frontWord } from './front';
 import { gt, ZERO } from './num';
-import { kindsHeld, showsBuildPlan, total } from './buildings';
+import { kindsHeld, showsBuildings, total } from './buildings';
 import { showsStrength } from './buying';
 import { opens, showsJelly, tributeSince } from './ladder';
 import { showsVows } from './vows';
@@ -17,7 +17,7 @@ import { SHELLS, shellAt, LAST_NAMED, type Shell } from './shells';
 import { inBivouac, type GameState } from './state';
 
 /** The concepts the Grimoire holds, in its order; the Opening is its first entry. */
-export const CONCEPTS = ['Opening', 'Heart', 'Bee', 'Caste', 'Order', 'Push', 'Rally marker', 'Front', 'Stall', 'Deposit', 'Honey', 'Building', 'Comb', 'Fort', 'Spur', 'Nectary', 'Nurse', 'Build plan', 'Deployment', 'Allowance', 'Strength', 'Brood', 'Stingers', 'Wax', 'Shell', 'Lilith', 'Gamaliel', 'Samael', "A'arab Zaraq", 'Thagirion', 'Golachab', "Gha'agsheblah", 'Choronzon', 'Satariel', 'Ghagiel', 'Thaumiel', 'Numbered shells', 'Ladder', 'Royal jelly', 'Bounty', 'Tribute', 'Swarm', 'Bivouac', 'Queen power', 'Vow', 'Achievement', 'Focus session', 'Breather', 'Habit', 'Planet level', 'Blessing'] as const;
+export const CONCEPTS = ['Opening', 'Heart', 'Bee', 'Caste', 'Order', 'Push', 'Rally marker', 'Front', 'Stall', 'Deposit', 'Honey', 'Building', 'Comb', 'Fort', 'Spur', 'Nectary', 'Nurse', 'Placement', 'Site', 'Deployment', 'Allowance', 'Strength', 'Brood', 'Stingers', 'Wax', 'Shell', 'Lilith', 'Gamaliel', 'Samael', "A'arab Zaraq", 'Thagirion', 'Golachab', "Gha'agsheblah", 'Choronzon', 'Satariel', 'Ghagiel', 'Thaumiel', 'Numbered shells', 'Ladder', 'Royal jelly', 'Bounty', 'Tribute', 'Swarm', 'Bivouac', 'Queen power', 'Vow', 'Achievement', 'Focus session', 'Breather', 'Habit', 'Planet level', 'Blessing'] as const;
 
 export type Concept = (typeof CONCEPTS)[number];
 
@@ -57,10 +57,10 @@ const FLAGS: Readonly<Record<Flagged, (state: GameState) => boolean>> = {
   Vow: (s) => inBivouac(s) && showsVows(s),
 };
 
-/** The concepts that appear with the build plan (`showsBuildPlan`). */
-const WITH_BUILD_PLAN = ['Building', 'Comb', 'Fort', 'Build plan', 'Deployment', 'Allowance'] as const satisfies readonly Concept[];
-type WithBuildPlan = (typeof WITH_BUILD_PLAN)[number];
-const withBuildPlan = (concept: Concept): concept is WithBuildPlan => (WITH_BUILD_PLAN as readonly Concept[]).includes(concept);
+/** The concepts that appear with the buildings panel (`showsBuildings`). */
+const WITH_BUILDINGS = ['Building', 'Comb', 'Fort', 'Placement', 'Site', 'Deployment', 'Allowance'] as const satisfies readonly Concept[];
+type WithBuildings = (typeof WITH_BUILDINGS)[number];
+const withBuildings = (concept: Concept): concept is WithBuildings => (WITH_BUILDINGS as readonly Concept[]).includes(concept);
 
 /** The concepts that appear with the strength panel (`showsStrength`). */
 const WITH_STRENGTH = ['Strength', 'Brood', 'Stingers', 'Wax'] as const satisfies readonly Concept[];
@@ -81,7 +81,7 @@ const flagged =
     state.grimoire.flagged.includes(concept);
 
 /** When each other concept appears, judged from the state. */
-const APPEARS: Readonly<Record<Exclude<Concept, WithBuildPlan | WithStrength>, (state: GameState) => boolean>> = {
+const APPEARS: Readonly<Record<Exclude<Concept, WithBuildings | WithStrength>, (state: GameState) => boolean>> = {
   Opening: () => true,
   // On the first screen: the Heart, the bees, the caste mix, the orders, the front, the shell and its name.
   Heart: () => true,
@@ -111,8 +111,8 @@ const APPEARS: Readonly<Record<Exclude<Concept, WithBuildPlan | WithStrength>, (
   Deposit: flagged('Deposit'),
   'Rally marker': flagged('Rally marker'),
   Tribute: flagged('Tribute'),
-  // Only a deployment spends honey: once one has, honey has been made.
-  Honey: (s) => gt(s.honey, ZERO) || total(s.hive.deployed) > 0,
+  // Honey is first spent on a building, placed or deployed: once one stands or has deployed, honey has been made.
+  Honey: (s) => gt(s.honey, ZERO) || total(s.hive.deployed) > 0 || Object.keys(s.buildings).length > 0,
   'Focus session': (s) => s.session.mode === 'focus' || s.history.some((e) => e.kind === 'session'),
   Breather: (s) => s.session.mode === 'breather' || s.history.some((e) => e.kind === 'breather'),
   // Habits are archived, never removed.
@@ -130,14 +130,14 @@ const APPEARS: Readonly<Record<Exclude<Concept, WithBuildPlan | WithStrength>, (
 };
 
 /**
- * Whether `concept` has appeared in `state`. The build plan's concepts are
- * derived: the plan shows once honey reaches the cheapest price, and stays
- * once a building has deployed. Strength's are the same: they show with the
+ * Whether `concept` has appeared in `state`. The buildings panel's concepts
+ * are derived: the panel shows once honey reaches the cheapest price, and
+ * stays once a building has deployed, stands or is marked. Strength's are the same: they show with the
  * strength panel (`showsStrength`). Both are called late: buildings.ts and
  * buying.ts import state.ts, which imports this module.
  */
 const appears = (state: GameState, concept: Concept): boolean =>
-  withBuildPlan(concept) ? showsBuildPlan(state) : withStrength(concept) ? showsStrength(state) : APPEARS[concept](state);
+  withBuildings(concept) ? showsBuildings(state) : withStrength(concept) ? showsStrength(state) : APPEARS[concept](state);
 
 /** One entry as the view lists it. */
 export interface GrimoireEntry {

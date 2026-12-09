@@ -28,7 +28,7 @@ export interface SaveBlob {
 export const FORMAT = 'hive';
 
 /** The version a save is written at. Bump it, and add a migration, whenever the saved state's shape changes in a way old saves cannot load. */
-export const SAVE_VERSION = 12;
+export const SAVE_VERSION = 13;
 
 /**
  * Migrations, keyed by the version they upgrade from: `MIGRATIONS[n]` turns a
@@ -74,7 +74,17 @@ export const MIGRATIONS: Readonly<Record<number, (blob: SaveBlob) => SaveBlob>> 
   10: (blob) => ({ ...blob, version: 11, state: withNurses(withNewKindCounts(blob.state)) }),
   // 12 brings the carried plate's achievements (spec 08): owed if the save's built deeds award any, else never. Deeds of the wrong shape are passed on for the shape check to reject.
   11: (blob) => ({ ...blob, version: 12, state: withCarriedDeeds(blob.state) }),
+  // 13 brings placement and sites (spec 04, Placement and sites; ADR 0018): the build plan dropped, no site made from it, no Temenos mark (an attempt in progress already had its Temenos building), and the build plan's Grimoire entry gone from those read.
+  12: (blob) => ({ ...blob, version: 13, state: withSites(blob.state) }),
 };
+
+/** A version 12 state with sites and the Temenos mark in place of the build plan: the standing buildings kept, no sites, the mark `none`, and `Build plan` no longer among the entries read. */
+function withSites(state: unknown): unknown {
+  if (!isPlain(state)) return state;
+  const { buildPlan: _plan, ...rest } = state;
+  const grimoire = isPlain(state.grimoire) && Array.isArray(state.grimoire.seen) ? { ...state.grimoire, seen: state.grimoire.seen.filter((c: unknown) => c !== 'Build plan') } : state.grimoire;
+  return { ...rest, sites: {}, temenos: 'none', grimoire };
+}
 
 /** A version 10 state with spur and nectary counts of 0 beside comb's and fort's: the hive's, and the start a session or report under way kept. */
 function withNewKindCounts(state: unknown): unknown {
@@ -85,7 +95,7 @@ function withNewKindCounts(state: unknown): unknown {
   return { ...state, hive: counted(state.hive), session: start(state.session), report: start(state.report) };
 }
 
-/** A version 10 state with a nurse share of 0 in its orders and no nurse brood: the soldiers' share, the brood and the build plan as they were. */
+/** A version 10 state with a nurse share of 0 in its orders and no nurse brood: the soldiers' share, the brood and the rest as they were. */
 function withNurses(state: unknown): unknown {
   if (!isPlain(state)) return state;
   const orders = isPlain(state.orders) ? { ...state.orders, nurses: 0 } : state.orders;

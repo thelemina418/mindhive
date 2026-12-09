@@ -121,7 +121,7 @@ describe('the first screen (spec 03, Disclosure)', () => {
       'Honey · 0 · +0.4/s',
       'Bees · 400 · 260 workers · 140 soldiers',
       'Holding',
-      'Deploy a comb on a deposit',
+      'Place a comb on a deposit',
       'Soldiers · 35% · strike 140/s',
       '−',
       '+',
@@ -137,7 +137,7 @@ describe('the first screen (spec 03, Disclosure)', () => {
   it('sets the Goal line under the ledger', () => {
     const { root } = draw(signal(seen()), () => {});
     const goal = root.querySelector('.goal')!;
-    expect(goal.textContent).toBe('Deploy a comb on a deposit');
+    expect(goal.textContent).toBe('Place a comb on a deposit');
     expect(goal.previousElementSibling?.classList.contains('ledgers')).toBe(true);
   });
 });

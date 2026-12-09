@@ -12,8 +12,7 @@ import { showsCarried } from './carried';
 import { mayRead } from './grimoire';
 import { mayCastes, mayNurses, mayPush } from './orders';
 import { mayRally } from './rally';
-import { changedBuildPlan } from './plan-edits';
-import { mayMove, mayTakeDown } from './building-moves';
+import { mayMove, mayPlace, mayTakeDown } from './placement';
 import { mayBuyLevel, mayBuyPoint } from './buying';
 import { showsSwarm } from './swarm';
 import { mayChoose } from './bivouac';
@@ -88,9 +87,7 @@ const RULES: { readonly [T in Action['type']]: Rule<T> } = {
   setNurses: { waits: TENDING, legal: (s, a) => mayNurses(s, a.nurses) },
   setPush: { waits: TENDING, legal: (s, a) => mayPush(s, a.push) },
   setRally: { waits: TENDING, legal: (s, a) => mayRally(s, a.rally) },
-  addToPlan: { waits: TENDING, legal: (s, a) => changedBuildPlan(s, a) !== null },
-  removeFromPlan: { waits: TENDING, legal: (s, a) => changedBuildPlan(s, a) !== null },
-  movePlanItem: { waits: TENDING, legal: (s, a) => changedBuildPlan(s, a) !== null },
+  place: { waits: TENDING, legal: (s, a) => mayPlace(s, a.kind, a.cell) },
   moveBuilding: { waits: TENDING, legal: (s, a) => mayMove(s, a.from, a.to) },
   takeDown: { waits: TENDING, legal: (s, a) => mayTakeDown(s, a.cell) },
   buyLevel: { waits: TENDING, legal: (s, a) => mayBuyLevel(s, a.kind) },

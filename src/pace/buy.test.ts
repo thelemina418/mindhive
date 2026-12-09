@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { advanceTo, mapCells, type GameState } from '../engine/engine';
 import { crafted, LILITH, LILITH_HEART } from '../engine/ground.test-helper';
 import { D } from '../engine/num';
-import { saved, savedMore } from '../engine/plan-edits.test-helper';
+import { saved, savedMore } from '../engine/saved.test-helper';
 import { couldAfford } from './run';
 import { buyStrength } from './buy';
 

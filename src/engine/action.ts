@@ -46,13 +46,11 @@ export type Action =
   | { readonly type: 'setPush'; readonly push: Push; readonly at: number }
   /** The rally marker: a cell's key, or null to clear it. */
   | { readonly type: 'setRally'; readonly rally: string | null; readonly at: number }
-  /** The build plan's edits: a kind added to the end, the kind at `index` removed, the kind at `from` moved to `to`. */
-  | { readonly type: 'addToPlan'; readonly kind: BuildingKind; readonly at: number }
-  | { readonly type: 'removeFromPlan'; readonly index: number; readonly at: number }
-  | { readonly type: 'movePlanItem'; readonly from: number; readonly to: number; readonly at: number }
-  /** A standing building moved from its cell to another free held cell, at no cost (spec 04, Tending the buildings). */
+  /** A building of `kind` placed on `cell`: standing at once on held ground the hive can pay for, else a site (spec 04, Placement and sites). */
+  | { readonly type: 'place'; readonly kind: BuildingKind; readonly cell: string; readonly at: number }
+  /** A standing building or a site moved from its cell to another, at no cost (spec 04, Placement and sites). */
   | { readonly type: 'moveBuilding'; readonly from: string; readonly to: string; readonly at: number }
-  /** The building on `cell` taken down: its points freed, no honey back. */
+  /** The building or site on `cell` taken down: a building's points freed, no honey back. */
   | { readonly type: 'takeDown'; readonly cell: string; readonly at: number }
   /** One level of a strength kind bought with honey: its price paid, the kind raised by one (spec 05). */
   | { readonly type: 'buyLevel'; readonly kind: StrengthKind; readonly at: number }
