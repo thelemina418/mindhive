@@ -73,8 +73,8 @@ The plain player takes no vow and climbs on every first fall, so it should hold 
 
 | | |
 |---|---|
-| Clears | Honey, honey strength, the allowance points bought, buildings standing, ground held, the build plan's progress |
-| Keeps | Planet levels and the options and allowance points they grant, habits and focus history, royal jelly, Queen powers, achievements, shells defeated, vows fulfilled, the orders and the build plan as written |
+| Clears | Honey, honey strength, the allowance points bought, buildings standing, ground held, sites |
+| Keeps | Planet levels and the options and allowance points they grant, habits and focus history, royal jelly, Queen powers, achievements, shells defeated, vows fulfilled, the orders as written |
 | Opens | The bivouac: choose the next shell, take or set aside vows, spend jelly |
 
 ## Planets
