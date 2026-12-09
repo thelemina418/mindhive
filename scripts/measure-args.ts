@@ -1,14 +1,17 @@
-/** `npm run measure`'s command line (#233): the recording mode, how many minutes of play, at what speed, from what seed, on what shell, and whether a spur (#276) or a nectary (#277) stands or nurses (#278) are hatched. */
+/** `npm run measure`'s command line (#233): the mode (`--record` the glance, `--layout` the layout, #299), how many minutes of play (`--record` only), at what speed, from what seed, on what shell, and whether a spur (#276) or a nectary (#277) stands or nurses (#278) are hatched. */
 import { isShellId, type ShellId } from '../src/engine/shells';
 
 /** What `npm run measure` can begin with: a kind standing, or nurses hatched. */
 export type Standing = 'spur' | 'nectary' | 'nurse';
 
+/** What a run checks: the glance (`--record`, #233) or the layout (`--layout`, #299). */
+export type Mode = 'record' | 'layout';
+
 export type Args =
-  | { readonly ok: true; readonly mode: 'record'; readonly minutes: number; readonly speed: number; readonly seed: number; readonly shell: ShellId; readonly standing: Standing | null }
+  | { readonly ok: true; readonly mode: Mode; readonly minutes: number; readonly speed: number; readonly seed: number; readonly shell: ShellId; readonly standing: Standing | null }
   | { readonly ok: false; readonly error: string };
 
-export const USAGE = 'usage: npm run measure -- --record [--minutes 10] [--speed 30] [--seed 5] [--shell lilith] [--spur | --nectary | --nurse]';
+export const USAGE = 'usage: npm run measure -- --record [--minutes 10] [--speed 30] [--seed 5] [--shell lilith] [--spur | --nectary | --nurse]\n       npm run measure -- --layout [--speed 30] [--seed 5] [--shell lilith] [--spur | --nectary | --nurse]';
 
 /** A number above zero, or null. */
 const positive = (text: string): number | null => (/^\d+(\.\d+)?$/.test(text) && Number(text) > 0 ? Number(text) : null);
@@ -18,15 +21,15 @@ const seedOf = (text: string): number | null => (/^\d+$/.test(text) && Number(te
 /** Reads `argv` (the arguments after `--`). Every refusal ends with the usage. */
 export function parseArgs(argv: readonly string[]): Args {
   const fail = (why: string): Args => ({ ok: false, error: `${why}\n${USAGE}` });
-  let mode: 'record' | null = null;
+  let mode: Mode | null = null;
   let [minutes, speed, seed] = [10, 30, 5];
   let shell: ShellId = 'lilith';
   let standing: Standing | null = null;
   for (let i = 0; i < argv.length; i++) {
     const flag = argv[i]!;
-    if (flag === '--record') {
-      if (mode) return fail('--record given twice');
-      mode = 'record';
+    if (flag === '--record' || flag === '--layout') {
+      if (mode) return fail(`${flag} after --${mode}: give one mode`);
+      mode = flag.slice(2) as Mode;
       continue;
     }
     if (flag === '--spur' || flag === '--nectary' || flag === '--nurse') {

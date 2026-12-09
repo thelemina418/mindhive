@@ -28,7 +28,7 @@ function draw(state: GameState) {
 }
 
 const cellAt = (root: HTMLElement, key: string) => root.querySelector<SVGElement>(`[data-cell="${key}"]`)!;
-/** The Inspector's lines, or null while it is not shown. */
+/** The Inspector's lines (none while it is empty), or null while it is not shown. */
 const inspector = (root: HTMLElement) => {
   const aside = root.querySelector('[aria-label="Inspector"]');
   return aside ? [...aside.querySelectorAll('p')].map((p) => p.textContent) : null;
@@ -78,9 +78,9 @@ describe("Lilith's map on screen (spec 02, Drawing it)", () => {
     expect(cellAt(root, LILITH_HEART).querySelector('.shell-heart')).not.toBeNull();
   });
 
-  it('shows nothing in the Inspector until a cell is clicked, then its side · depth · deposit line', async () => {
+  it('shows the Inspector empty until a cell is clicked, then its side · depth · deposit line', async () => {
     const root = draw(withCells({ '2,1': { yield: 4 }, '1,0': { yield: 8 } }));
-    expect(inspector(root)).toBeNull();
+    expect(inspector(root)).toEqual([]);
     await click(cellAt(root, '2,1'));
     expect(inspector(root)).toEqual(['Lilith · depth 3 · deposit ×4', 'Hold 7\u2009812 / 7\u2009812 · recovers 15.6/s']);
     await click(cellAt(root, '1,0'));

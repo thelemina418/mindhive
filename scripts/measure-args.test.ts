@@ -22,6 +22,14 @@ describe('npm run measure’s arguments (#233)', () => {
     expect(parseArgs(['--nectary', '--record'])).toMatchObject({ ok: true, shell: 'lilith', standing: 'nectary' });
   });
 
+  it('watches the layout on --layout (#299)', () => {
+    expect(parseArgs(['--layout', '--seed', '7'])).toEqual({ ok: true, mode: 'layout', minutes: 10, speed: 30, seed: 7, shell: 'lilith', standing: null });
+  });
+
+  it('refuses two modes', () => {
+    expect(parseArgs(['--record', '--layout']).ok).toBe(false);
+  });
+
   it('refuses no mode, naming the usage', () => {
     const r = parseArgs([]);
     expect(r.ok).toBe(false);

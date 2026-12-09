@@ -7,39 +7,57 @@ How the rewrite looks, speaks and reveals itself. It is binding on every screen.
 | Phase | The player | The hive |
 |---|---|---|
 | Focus session | Works in real life. Glances if they want to. Nothing asks for input. | Plays itself out: bees hatch, harvest, take ground, deploy buildings. The shell pushes back. |
-| Tending | Rewrites orders, buys strength, moves buildings, edits the build plan. | Frozen. Nothing hatches, moves or falls. |
-| Breather | Steps away from the screen. | Plays on, harder than in focus. |
+| Tending | Rewrites orders, buys strength, places and moves buildings and sites. | Frozen. Nothing hatches, moves or falls. |
+| Breather | Steps away from the screen, or watches: the map stays on. | Plays on, harder than in focus. |
 | Return | Reads the return report, tends, begins again. | — |
 
 A finished focus session banks one breather, and at most one is held. One left early pays only the time already elapsed. Away time is held until the honesty report is answered.
 
 The focus screen's job is to be **meaningful background noise**: something working in the corner of the eye that can be read in two seconds and rewards nothing longer. The payoff is coming back, so the return report is the most important screen in the game.
 
-## Look: alchemical engraving
+## Look: the living hive
 
-- A near-black ground with thin honey-gold line art, in the manner of 17th-century emblem plates. Precise, restrained, never ornamental for its own sake.
-- **Hue means side, and nothing else.** The hive's life is warm honey: its bees and the contest on its own ground. The shell has one cold hue: its push back and its contest. Everything else is gold line on near-black, and colour is never the only signal (every hued thing also differs in shape or mark).
-- **Motion means something.** A bee on screen is a real bee at a real post, travelling along held ground. Nothing moves for decoration, and nothing jumps.
+Settled in a design grilling on 2026-12-08, replacing "alchemical engraving". The map is the centrepiece and the only living thing on screen; everything around it keeps the engraver's restraint. `DESIGN.md` is rewritten to this once the map's visual prototype has picked a direction; until then, where the two disagree, this section wins.
+
+- **The hive against corruption.** The hive is warm and organic: wax, honey, brood. Each shell is a cold, wrong intrusion with its own hue and its own **sigil**, an original drawing for the game, never copied from an occult source. Restraint still holds: the map may be filled and textured, but nothing glows or flashes.
+- **The chrome stays engraved.** The session bar, ledger, Inspector, tabs, Grimoire and Almanac are gold line on near-black, one serif, no shadows, no rounded corners.
+- **Hue means side, and nothing else.** Warm honey is the hive's life. The shell's hue is that shell's: only one shell is ever on the map, so a hue per shell still means side. Colour is never the only signal (every hued thing also differs in shape or mark).
+- **One channel, one meaning.** On the map:
+
+  | Channel | Means |
+  |---|---|
+  | Hue | Side |
+  | Fill | Held ground: the hive's cells wax-filled; the shell's fill darkens with depth, where it holds harder |
+  | Inner texture | A deposit's yield |
+  | Rim arc and notches | The contest (the channel holds; its drawing is open to rework) |
+  | Centre silhouette | A building, one shape per kind |
+  | Outline only | A site |
+  | Tiered marks | Bees, caste by shape |
+
+- **Bees are counted in tiers.** A small mark stands for one bee, a larger for ten, a distinct shape for a hundred, stacked at the post like coins in change. A mark is never re-placed: it travels between posts along held ground and never jumps.
+- **Motion, in three layers.** *Simulation*: bee marks travel and drift slightly at their posts. *Flourish*: one short mark (under 600 ms, never looping) for each change on the map: a cell changing side, a site raised, a building lost, a shell's heart falling. *Response*: the map answering the pointer. Nothing else moves: no shimmer, breathing or idle animation. With reduced motion, flourishes and responses become instant swaps.
 - **Every contest shows its balance from the first second.** A cell on the front shows how hard it holds against how hard it is struck, long before it falls.
-- **Deposits are shown by mark, not colour**: a richer cell has a denser engraved mark.
-- **Shells are broken, dim, inverted line work**, named for their qliphah.
-- **State grammar**: muted outline = unavailable, clear outline = available, inset = selected, engraved = owned.
+- **Pointing previews.** On desktop, pointing at a cell lifts it slightly (about 4–5%, over about 100 ms, its outline one step brighter and thicker, above its neighbours; never a shadow), previews it in the Inspector, and lightly marks the cells it affects: a fort's covered cells, a nectary's deposits, a spur's struck cells, a front cell's attackers, or, with a kind armed to place, what it would affect from that cell. A click pins it. On touch, the tapped cell keeps the brighter outline without the lift.
+- **The map fills its space** and opens fitted to the ground in play, the shell's heart in view. Zoom and pan are never locked by the mode of play.
+- **Nothing shifts.** Nothing on the hive screen changes size or position when a number, mode or selection changes: fixed slots, not rows that come and go.
+- **State grammar (chrome)**: muted outline = unavailable, clear outline = available, a faint gold wash = pointed at, **solid gold fill with near-black text = selected or on**, engraved = owned. The solid fill means only "this one is on".
+- **Shells differ by formation.** A named shell's formation is drawn by hand and echoes its sigil; numbered shells' are generated by rule. A shell's size is what the map can show at a glance with every cell's marks readable, never more.
 - Desktop browser first. On a phone nothing may break (a readable focus screen, no overflow) until a dedicated pass.
 
 ## Words
 
 1. **Glossary terms or plain words only.** A new noun may not appear in copy until it is in the glossary.
 2. **A readout is name · number · effect**, e.g. `Soldiers · 38 · strike 52/s`. Never use a sentence where a readout will do.
-3. **No hover tooltips.** Inspecting is a deliberate click into the fixed Inspector.
+3. **No tooltips.** Pointing previews in the fixed Inspector and a click pins it; nothing floats over the map, and no explanation appears on hover.
 4. **Banned in UI copy**: unlock, boost, enhance, powerful, synergy, seamless, journey, unleash, harness, empower, optimize, "level up" (as a verb), amazing, and exclamation marks.
 5. **Removal test**: if deleting a word would not let a player make a materially wrong choice, delete it.
 6. **The mystical voice belongs to names, not sentences.** Shells, planets and Queen powers may have Hebrew, Latin or alchemical names; instructions are dry and plain.
-7. **Symbolism names things and never adds a system.** Knowing what Lilith or Malkuth means is never needed to play.
+7. **Symbolism names things and never adds a system.** Knowing what Naamah, Lilith or Malkuth means is never needed to play.
 8. Concept teaching lives in the **Grimoire**: voluntary, with quiet unseen dots, no tours and no locked entries. The one exception is the **Opening**, a single plate shown once.
 
 ## Disclosure
 
 - The Opening comes first, once: one quiet plate saying what the game is.
-- The first screen shows exactly seven things: the map (the Heart and its first ground, the bees on it), Lilith's ground and her heart at the far side, the front between them, the honey count, the Goal (`Take Lilith's heart`), the orders, and `Begin focus`.
-- Everything else appears the first time it matters: the build plan when the first building can be afforded, strength when the first purchase can, the Almanac and Grimoire after the first session, planets when the first planet offers an option, the bivouac at the first swarm.
+- The first screen shows exactly seven things: the map (the Heart and its first ground, the bees on it), Naamah's ground and her heart, the front between them, the honey count, the Goal (`Take Naamah's heart`), the orders, and `Begin focus`.
+- Everything else appears the first time it matters: the Buildings tab when the first building can be afforded, Strength when the first purchase can (a tab appears once and never moves after), the Almanac and Grimoire after the first session, planets when the first planet offers an option, the bivouac at the first swarm.
 - Signposting comes only from the single Goal line and the visible map. The shell's heart is always in view: the player can see what they are reaching for from the first second.

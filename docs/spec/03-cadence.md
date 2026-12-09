@@ -21,7 +21,7 @@ Recover the built screens from the tag as starting points (`SessionBar`, `BeginF
 - The hive plays at ×1: one simulated second per credited second.
 - **Hidden time** follows the built game's trust accounting (spec 10): in a planned session, hidden time past the planned length is held; in an untimed one, any hidden stretch over 30 minutes. Held time is played only once the honesty report credits it, and dropped otherwise. Nothing already credited is taken back.
 
-The focus screen asks for nothing. While a session runs, the session bar holds the clock and `End`, and every tending control is shown disabled. The map, ledger and Inspector stay live.
+The focus screen asks for nothing. While a session runs, the session bar holds the clock and `End`, and every tending control is shown disabled. The map, ledger and Inspector stay live. Viewing is never locked by the mode of play: once disclosed, the Hive, Almanac and Grimoire views open in focus, a paused focus and a breather as in tending, and a tending action inside a view is drawn disabled there.
 
 ## End of a session
 
@@ -56,7 +56,7 @@ Breather banked · 10 min
 
 - Length is credited minutes ÷ 5, at least 5 and at most 15.
 - Tending shows `Take breather · 10 min` while one is banked.
-- Taking it shows a calm screen: `Step away. The hive plays on. 9:41`. The hive plays at ×2.
+- Taking it puts the session bar in breather: the status word `Breather`, its clock counting down the time left (`9:41`), and `Return early` as the bar's one action. It is a mode of the bar, not a screen: the map, ledger and Inspector stay live, as in focus, and the planet row stays where it is. Stepping away is the player's choice. The hive plays at ×2.
 - It ends by itself. On return, or the next time the game opens, the return report shows it: `Breather · 10 min`, then the same readouts.
 - A breather left early pays only the time already elapsed.
 
@@ -115,6 +115,6 @@ The plain player now plays the real cadence: a 50-minute session on its habits i
 - Hidden time held then answered `Not working` leaves the hive as it was before the hidden stretch.
 - A breather of 10 minutes plays 20 minutes of the hive.
 - With no session yet begun, the screen holds exactly the six things above.
-- Nothing on the focus screen is enabled except the clock (pause) and `End`.
+- Nothing on the focus screen is enabled except the clock (pause), `End` and, once disclosed, the views.
 - The return report leaves out every line that would read `+0`, and puts `Lilith falls` first when she fell.
 - An imported save shows its habits, intentions and history in the Almanac with the same totals the built game showed.

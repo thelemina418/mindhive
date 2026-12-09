@@ -15,13 +15,15 @@ export interface SaveControlsProps {
   importText: (text: string) => true | Refusal;
   /** Starts a new game over the save, back to the Opening. */
   clearSave?: () => void;
+  /** Outside tending: Import and Clear save would throw the session away, so they wait, drawn disabled. Export never waits. */
+  locked?: boolean;
 }
 
 /**
  * Export and import of the save as text, folded away until opened, and Clear
  * save behind a confirmation that offers to export first.
  */
-export function SaveControls({ exportText, importText, clearSave }: SaveControlsProps) {
+export function SaveControls({ exportText, importText, clearSave, locked = false }: SaveControlsProps) {
   const [text, setText] = useState('');
   const [refused, setRefused] = useState<Refusal | null>(null);
   const [clearing, setClearing] = useState(false);
@@ -45,7 +47,7 @@ export function SaveControls({ exportText, importText, clearSave }: SaveControls
         </button>
         <button
           type="button"
-         
+          disabled={locked}
           onClick={() => {
             const result = importText(text);
             setRefused(result === true ? null : result);
@@ -57,12 +59,12 @@ export function SaveControls({ exportText, importText, clearSave }: SaveControls
       </div>
       {clearSave && !clearing && (
         <div>
-          <button type="button" class="quiet" onClick={() => setClearing(true)}>
+          <button type="button" class="quiet" disabled={locked} onClick={() => setClearing(true)}>
             Clear save
           </button>
         </div>
       )}
-      {clearSave && clearing && (
+      {clearSave && clearing && !locked && (
         // The question stays open through Export first, so the text can be copied before anything is lost.
         <div class="clear-save" role="alertdialog" aria-labelledby="clear-save-question">
           <p id="clear-save-question">Clear the save and start a new game? This cannot be undone.</p>

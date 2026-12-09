@@ -166,23 +166,29 @@ describe('the focus screen (spec 03, Focus session)', () => {
     return app;
   }
 
-  it('enables nothing but the clock (pause) and End, the Almanac disclosed or not', async () => {
-    const app = await focusing('25');
-    expect(enabled(app.root)).toEqual(['Pause', 'End']);
-    // The tending controls are drawn, disabled.
-    for (const name of ['Begin focus', 'Change plan']) expect(buttonNamed(app.root, name)?.disabled).toBe(true);
-    expect(app.root.querySelector('.plan')?.textContent).toBe('Writing ☽ · 25 min');
+  /** `app` focusing, its session ended at 10 minutes and a second begun: the Almanac disclosed and a 5-minute breather banked. */
+  async function disclosedFocus(app: Awaited<ReturnType<typeof focusing>>) {
     app.pass(10 * MIN);
     await click(buttonNamed(app.root, 'End'));
     app.redraw();
     await click(buttonNamed(app.root, 'Tend'));
     await click(buttonNamed(app.root, 'Begin focus'));
     app.redraw();
-    // The Almanac is disclosed once a session has ended: its view is drawn disabled.
-    expect(buttonNamed(app.root, 'Almanac')?.disabled).toBe(true);
+    return app;
+  }
+
+  it("enables nothing but the clock (pause), End, the map's Fit and, once disclosed, the views", async () => {
+    const app = await focusing('25');
+    // Fit is the view's, never a tending control: zoom and pan are never locked by the mode (#298).
+    expect(enabled(app.root)).toEqual(['Pause', 'End', 'Fit']);
+    // The tending controls are drawn, disabled.
+    for (const name of ['Begin focus', 'Change plan']) expect(buttonNamed(app.root, name)?.disabled).toBe(true);
+    expect(app.root.querySelector('.plan')?.textContent).toBe('Writing ☽ · 25 min');
+    const again = await disclosedFocus(app);
     // A breather banked: Take breather is drawn too, disabled.
-    for (const name of ['Begin focus', 'Change plan', 'Take breather · 5 min']) expect(buttonNamed(app.root, name)?.disabled).toBe(true);
-    expect(enabled(app.root)).toEqual(['Pause', 'End']);
+    for (const name of ['Begin focus', 'Change plan', 'Take breather · 5 min']) expect(buttonNamed(again.root, name)?.disabled).toBe(true);
+    // The Almanac is disclosed once a session has ended: viewing is never locked by the mode of play (#296).
+    expect(enabled(again.root)).toEqual(['Pause', 'End', 'Hive', 'Almanac', 'Grimoire', 'Fit']);
   });
 
   it('keeps the map and the Inspector live', async () => {
@@ -223,6 +229,66 @@ describe('the focus screen (spec 03, Focus session)', () => {
     expect(app.host.state.value.session.mode).toBe('tending');
     expect(app.host.state.value.credited).toBe(180 * 60);
   });
+  describe('the views (#296: viewing is never locked by the mode of play)', () => {
+    const almanac = (root: Element) => root.querySelector('section[aria-label="Almanac"]');
+    const grimoire = (root: Element) => root.querySelector('section[aria-label="Grimoire"]');
+    const map = (root: Element) => root.querySelector('main.hive');
+
+    /** Opens the Almanac, then the Grimoire, then the hive again from the views, checking each is drawn. */
+    async function throughTheViews(app: Awaited<ReturnType<typeof focusing>>) {
+      await click(buttonNamed(app.root, 'Almanac'));
+      app.redraw();
+      expect(almanac(app.root)).not.toBeNull();
+      expect(map(app.root)).toBeNull();
+      await click(buttonNamed(app.root, 'Grimoire'));
+      app.redraw();
+      expect(grimoire(app.root)).not.toBeNull();
+      expect(almanac(app.root)).toBeNull();
+      await click(buttonNamed(app.root, 'Hive'));
+      app.redraw();
+      expect(map(app.root)).not.toBeNull();
+    }
+
+    it('opens the Almanac and the Grimoire during focus, the session running on and the tending controls still disabled', async () => {
+      const app = await disclosedFocus(await focusing('25'));
+      await throughTheViews(app);
+      expect(app.host.state.value.session.mode).toBe('focus');
+      for (const name of ['Begin focus', 'Change plan']) expect(buttonNamed(app.root, name)?.disabled).toBe(true);
+      expect(buttonNamed(app.root, 'Pause')?.disabled).toBe(false);
+    });
+
+    it('keeps Import and Clear save to tending, Export open in every mode', async () => {
+      const app = await disclosedFocus(await focusing('25'));
+      await click(buttonNamed(app.root, 'Almanac'));
+      app.redraw();
+      expect(buttonNamed(app.root, 'Export')?.disabled).toBe(false);
+      for (const name of ['Import', 'Clear save']) expect(buttonNamed(app.root, name)?.disabled).toBe(true);
+    });
+
+    it('opens the Almanac and the Grimoire during a paused focus', async () => {
+      const app = await disclosedFocus(await focusing('25'));
+      await click(buttonNamed(app.root, 'Pause'));
+      app.redraw();
+      await throughTheViews(app);
+      expect(app.host.state.value.session).toMatchObject({ mode: 'focus', paused: true });
+      expect(buttonNamed(app.root, 'Resume')?.disabled).toBe(false);
+    });
+
+    it('opens the Almanac and the Grimoire during a breather', async () => {
+      const app = await disclosedFocus(await focusing('25'));
+      await click(buttonNamed(app.root, 'End'));
+      app.redraw();
+      await click(buttonNamed(app.root, 'Tend'));
+      await click(buttonNamed(app.root, 'Take breather · 5 min'));
+      app.redraw();
+      expect(app.host.state.value.session.mode).toBe('breather');
+      await throughTheViews(app);
+      expect(app.host.state.value.session.mode).toBe('breather');
+      // The breather keeps its one action in the session bar (#297).
+      expect(buttonNamed(app.root, 'Return early')?.disabled).toBe(false);
+    });
+  });
+
 });
 
 describe('the end of a session (spec 03, End of a session; The return report)', () => {

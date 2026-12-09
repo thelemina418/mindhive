@@ -51,7 +51,7 @@ The order that ranks which cells of the front soldiers strike: wide, toward depo
 _Avoid_: Strategy, direction, focus, aim
 
 **Rally marker**:
-The one cell the player marks in tending. Soldiers favour the front near it, and deployment favours ground near it.
+The one cell the player marks in tending. Soldiers favour the front near it. It steers soldiers only; where buildings go is the player's placement.
 _Avoid_: Waypoint, flag, target, pin
 
 **Building**:
@@ -59,27 +59,31 @@ Something the hive raises on one cell that strengthens what happens on that cell
 _Avoid_: Tower, structure, module, glyph
 
 **Comb**:
-A building whose cell holds more workers, and whose workers make more honey there. It goes where honey is: the richest free ground the hive holds.
+A building whose cell holds more workers, and whose workers make more honey there. It is worth most where honey is: the richest ground.
 _Avoid_: Farm, mine, extractor, harvester
 
 **Fort**:
-A building whose cell, and the held cells beside it, recover hold faster against the shell's push back. It goes where the push back is hardest: the free front cell no fort covers yet. Ground near a fort is easier to hold, so the soldiers judge it worth striking.
+A building whose cell, and the held cells beside it, recover hold faster against the shell's push back. It is worth most where the push back is hardest. Ground near a fort is easier to hold, so the soldiers judge it worth striking.
 _Avoid_: Tower, wall, bunker, turret, defense
 
 **Spur**:
-A building on the front whose soldiers strike the shell cells beside it harder, so those fall sooner. It goes where the push points: the free held front cell beside the shell cell the soldiers strike first. It changes no hold. Granted by ♂'s level.
+A building on the front whose soldiers strike the shell cells beside it harder, so those fall sooner. It is worth most where the push points. It changes no hold. Granted by ♂'s level.
 _Avoid_: Breach (its working name), barracks, siege, ram, tower
 
 **Nectary**:
-A building that stands between deposits, never on one, and makes each held deposit beside it give more honey, multiplied with a comb's there. It goes on the free held cell beside the most held deposits, ties by the richest. A deposit's yield is unchanged. Granted by ♀'s level.
+A building that stands between deposits, never on one, and makes each held deposit beside it give more honey, multiplied with a comb's there. It is worth most beside the most deposits. A deposit's yield is unchanged. Granted by ♀'s level.
 _Avoid_: Gilding (its working name), refinery, mine, bonus
 
-**Build plan**:
-The ordered list of building kinds the hive deploys, one after another, as it can pay for them. Written in tending and kept between attempts.
-_Avoid_: Plan alone (that is the next focus session's), queue, blueprint, loadout
+**Placement**:
+The player putting a building on a cell, in tending and nowhere else. On held ground the hive can pay for, the building stands at once; anywhere else it is a site. Standing buildings move only by placement.
+_Avoid_: Build, deploy (that is the hive's act), drag
+
+**Site**:
+A building placed where it can't stand yet: on the shell's ground, or where the honey or the allowance's points aren't free. The map shows it faint. The hive raises it during a session, without the player, once the ground is held and it can pay. The map itself is the hive's plan; there is no list.
+_Avoid_: Build plan, queue, blueprint, ghost, order (that is the bees')
 
 **Deployment**:
-The hive putting the build plan's next building onto ground it holds, during a session, without the player, once it can pay the honey and the allowance's points are free. Buildings already standing move only in tending.
+The hive raising a site during a session or breather, without the player.
 _Avoid_: Placement (the player's act in tending), spawn, build
 
 **Allowance**:
@@ -113,7 +117,7 @@ _Avoid_: Gold, points, money
 ### Shells
 
 **Shell**:
-A rival hive the hive attacks, each named for a qliphah and averse to a sphere. Taking its heart defeats it. Shells differ by layout only (their size, deposits and how hard they hold), never by a rule; only Choronzon has a rule of its own.
+A rival hive the hive attacks, each named for a qliphah and averse to a sphere, and each drawn in its own hue with its own sigil. Taking its heart defeats it. Shells differ by layout only (their size, deposits and how hard they hold), never by a rule; only Choronzon has a rule of its own.
 _Avoid_: Enemy hive, rival hive, boss, level, stage
 
 **Front**:
@@ -149,8 +153,20 @@ A hive's time against one shell, from leaving the bivouac to the next swarm. The
 _Avoid_: Run (in copy), round, game, life
 
 **Ladder**:
-The order in which shells open: ten named for the qliphoth, from Lilith to Thaumiel, with Choronzon between the seventh and the eighth, then numbered shells without end. A shell's place on the ladder decides its size and how hard it holds: each holds harder, and costs more, than the last. Each is larger than the last until the numbered shells reach a cap, but for Choronzon, the biggest wall, who is larger and holds harder than the three supernal shells after her; past it a shell grows only in how hard it holds and in its prices. Defeating a shell for the first time opens the next.
+The order in which shells open: Naamah, the threshold; then ten named for the qliphoth, from Lilith to Thaumiel, with Choronzon between the seventh and the eighth of those ten; then numbered shells without end. A shell's place on the ladder decides how hard it holds: each holds harder, and costs more, than the last, but for Choronzon, the biggest wall, who holds harder than the three supernal shells after her. A shell's size and formation are its own, not its place's. Defeating a shell for the first time opens the next.
 _Avoid_: Levels, tiers, progression track, map list
+
+**Formation**:
+The shape of a shell's ground: where it runs, where it breaks off into gaps, narrows into passes or stands apart as islands. Shells differ most by their formation.
+_Avoid_: Layout (that is the formation with its deposits and holds), terrain, map shape, pattern
+
+**Sigil**:
+A shell's own mark, drawn on its heart and through its ground. It names the shell and adds no rule.
+_Avoid_: Seal, glyph, icon, emblem, crest
+
+**Naamah**:
+The threshold shell, first on the ladder and open from the start, averse to no sphere: small enough to fall within the first session or two, so the whole loop is seen early. Her first defeat opens Lilith. She can be retaken like any shell.
+_Avoid_: Tutorial, Shell 0, practice shell, intro level
 
 **Choronzon**:
 The shell of Da'ath, in the Abyss between the seven lower shells and the three supernal ones: the hardest stall in the game, and the only shell with a rule of its own. It scatters the hive's rally marker: during her attempt the marker can't be set and has no effect, so she falls to the build alone. The marker stays in the orders as written, and counts again on the next shell whose ground it is on. Her first defeat pays a larger bounty than her place would, and opens Satariel.
@@ -169,7 +185,7 @@ The last named shell, averse to Kether, opened by Ghagiel's first defeat. Its fi
 _Avoid_: Shell 10, final shell, last boss
 
 **Numbered shell**:
-A shell past Thaumiel, named only by its place on the ladder (`Shell 11`, `Shell 12`, …), averse to no sphere, each opened by the first defeat of the one before, without end. Each is larger than the last until a cap the map can still show at a glance; past the cap it grows only in how hard it holds and in its prices.
+A shell past Thaumiel, named only by its place on the ladder (`Shell 11`, `Shell 12`, …), averse to no sphere, each opened by the first defeat of the one before, without end. Its size stays one the map can show at a glance; it grows in how hard it holds and in its prices.
 _Avoid_: Endless shell, infinite level, New Game+
 
 **Tribute**:
@@ -189,7 +205,7 @@ The vow under which the shell's ground recovers faster: its struck cells read fe
 _Avoid_: Hard ground, hard mode, tough shell
 
 **Unwalled**:
-The vow under which no fort deploys: the build plan passes over its forts.
+The vow under which no fort can be placed or raised.
 _Avoid_: No forts, fortless, defenceless
 
 **Ascesis**:
@@ -223,7 +239,7 @@ The Queen power that multiplies the hatching, level by level, for good: multipli
 _Avoid_: Hatch speed, haste, brood (that is a strength kind)
 
 **Temenos**:
-The Queen power of one level that begins each attempt with the build plan's first kind standing on the Heart's ring, paid for, costing its allowance points as any building does.
+The Queen power of one level that under which the first building placed in each attempt stands at once on any ground the hive holds, its honey paid, costing its allowance points as any building does.
 _Avoid_: Free building, starter building, founding building
 
 **Habit**:
@@ -287,7 +303,7 @@ A period of real-world focused work on one habit, or on none, planned or untimed
 _Avoid_: Flow session, run, work session
 
 **Plan**:
-The habit and length the next focus session will use, kept between sessions. Never the build plan.
+The habit and length the next focus session will use, kept between sessions. Never the sites on the map.
 _Avoid_: Preset, setup
 
 **Untimed**:
@@ -315,7 +331,7 @@ A player-set daily target of focus time for a habit, tracked in the Almanac. It 
 _Avoid_: Daily goal, quota, streak
 
 **Tending**:
-The time between focus sessions, when the hive is frozen and the player decides: orders, strength, buildings, the build plan.
+The time between focus sessions, when the hive is frozen and the player decides: orders, strength, and placing buildings and sites.
 _Avoid_: Upgrade mode, shop, edit mode, build phase
 
 **Return report**:
@@ -341,7 +357,7 @@ The planning view: habits, intentions and focus history. Nothing in it affects t
 _Avoid_: Planner, dashboard, stats page, journal
 
 **Inspector**:
-The fixed panel that shows the full readout of whatever the player has clicked.
+The fixed panel that shows the full readout of whatever the player has clicked, or, on desktop, is pointing at. A click pins it; pointing only previews.
 _Avoid_: Tooltip, popover, details drawer
 
 **Notch**:

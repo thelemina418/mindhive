@@ -153,11 +153,14 @@ Spec 09 sets the frame, as follows.
 
 - **Session bar** at the top of every view but the Finale, with a fixed height: status word left, clock centre (in focus, the clock itself pauses and resumes), the main action then the views right, and a gold progress hairline along its bottom edge. It reports state; its buttons name their action.
 - **Ledger** strip beneath it: the hive's stores and the Goal, with Swarm.
-- **From 768×600 up** (48rem wide, 37.5rem tall): the page never scrolls. The map fills the left and centre to the height left under the bar and ledger. A side column (`clamp(18rem, 30vw, 24rem)`) on the right holds the docked Inspector, then the tending panel (tending), the focus panel (focus) or the calm line (breather), and scrolls inside itself.
+- **From 768×600 up** (48rem wide, 37.5rem tall): the page never scrolls. The map fills the left and centre to the height left under the bar and ledger. A side column (`clamp(18rem, 30vw, 24rem)`) on the right holds the docked Inspector, then the tending panel (tending) or the focus panel (focus and breather), and scrolls inside itself.
 - **The map-edge toolbar** (spec 16) along the map's lower edge: the standing settings (`Tithe · Light Even Heavy`, `Auto-buy · on`, `Auto-swarm at N jelly`), each as disclosed and drawn disabled outside tending, then the zoom cluster, in words at the label size, each on the ground. From 768×600 it takes its own line under the map, right-aligned left of the side column, and the map gives it the height, so it covers no cell at fit; on phones it falls under the map. The side column holds no setting.
 - **Below that, the phone column** (bar, ledger, views strip, map, Inspector, panel). The bar is one row, status · clock · main action, stuck to the top. The views (Hive · Almanac · Grimoire) leave the bar for a quiet strip under the ledger in the panel tabs' grammar; they return to the bar from 72rem (1152px) wide. The panel's tabs scroll sideways.
 
 Spacing is small and quiet: 1rem between blocks, 0.5rem to 0.75rem inside the Inspector, 0.15rem between Inspector lines. There is no card layout; the side column is divided by 1px gold rules, not by surfaces.
+
+### Named Rules
+**The No-Shift Rule.** Nothing on the hive screen changes size or position when a number, mode or selection changes: fixed slots, not rows that come and go. The session bar is one row at one height in every mode, the breather's included (status word, clock, its one action). The Inspector is always on the hive screen at one size, empty while nothing is selected. Each ledger slot reserves the width of its number's realistic run in tabular figures, so a digit gained moves no other slot; a value not yet disclosed takes no slot until it is, and arrives where it moves no other. A panel disclosed or grown takes nothing from the map. `npm run measure -- --layout` (`scripts/measure-layout.ts`) plays tending → focus → breather → tending, inspecting and clearing a cell in each, the honey crossing a digit boundary, and fails if the session bar, ledger, map or Inspector moves or resizes.
 
 ## Elevation & Depth
 
@@ -198,7 +201,7 @@ The plate's figure, an SVG of hexes. Each cell is a gold outline with no fill, b
 - **Focus panel:** level, Conquest, Stone, Ready to tend. It only reads.
 
 ### Inspector
-- **Character:** a fixed engraved cartouche for readouts, never a tooltip. Docked at the top of the side column; with nothing selected it shows the Heart.
+- **Character:** a fixed engraved cartouche for readouts, never a tooltip. Docked at the top of the side column; with nothing selected it is empty, at the same size (The No-Shift Rule). A second click on the cell inspected clears it.
 - **Shape:** a 1px gold rule on all sides, square corners, minimum height 6.5rem so the column doesn't jump when it fills.
 - **Content:** at most five readout lines, wrapped with `pre-wrap` so the spaces in readouts hold. A sanctum's name line is dimmed to 0.6.
 

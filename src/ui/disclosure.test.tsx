@@ -111,9 +111,11 @@ describe('the first screen (spec 03, Disclosure)', () => {
     expect(map.querySelector('.bees')).not.toBeNull();
     expect(map.querySelectorAll('.cell.shell').length).toBeGreaterThan(0);
     expect(map.querySelector('.shell-heart')).not.toBeNull();
+    // The map's own line under it: what a dot stands for, and Fit (#298).
+    expect([...root.querySelectorAll('.map-tools > *')].map((e) => e.textContent?.trim())).toEqual(['One dot · 3 bees', 'Fit']);
     // Outside the map: the honey, the bees line and the front's word (the map's and the front's), the Goal, Begin focus, and the orders with their controls. Nothing else.
     map.remove();
-    root.querySelector('.dot-scale')?.remove();
+    root.querySelector('.map-tools')?.remove();
     expect(lines(root)).toEqual([
       'Begin focus',
       'Honey · 0 · +0.4/s',

@@ -102,6 +102,7 @@ Rules:
 - The Single Face Rule. One serif family, one weight, three sizes (clock, label, body).
 - The Tabular Rule. Every element that shows a changing number sets `font-variant-numeric: tabular-nums`, so counts tick without the line jittering.
 - The Burin Rule. Depth is a stroke, not a shadow.
+- The No-Shift Rule. Nothing on the hive screen changes size or position when a number, mode or selection changes: fixed slots, not rows that come and go. The session bar is one row at one height in every mode (breather included), the Inspector is always there at one size (empty with nothing selected), each ledger slot keeps its width, and a panel disclosed takes nothing from the map; `npm run measure -- --layout` guards it.
 - The Mote Check. The two side hues stay apart as motes: by CIEDE2000, each ≥ 40 off the ground (nearest shell 52.3), ≥ 15 off gold (nearest hive 17.0), and ≥ 15 off each other (39.7); `src/ui/side-hues.test.ts` guards it.
 Elevation:
 - Line weight carries importance: unmapped 0.3, qliphah 0.5, ordinary cell 0.6, open 0.9, Heart 1.1, available 1.4, inspected 1.6 (all in SVG units).

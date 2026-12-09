@@ -1,9 +1,10 @@
 /**
- * What `npm run measure -- --record` runs inside the page (#233). Each
- * function is passed to Playwright whole, so it may use nothing from outside
- * its own body.
+ * What `npm run measure` runs inside the page (#233, #299). Each function is
+ * passed to Playwright whole, so it may use nothing from outside its own
+ * body.
  */
 import type { Frame } from './measure-record';
+import type { Region, Sample } from './measure-layout';
 
 /**
  * Before the app loads: replaces `Math.random` with a generator seeded by
@@ -59,4 +60,36 @@ export function played(key: string): number {
   document.dispatchEvent(new Event('visibilitychange'));
   const clock = (JSON.parse(localStorage.getItem(key) ?? 'null') as { state?: { clock?: number } } | null)?.state?.clock;
   return typeof clock === 'number' ? clock - (window as unknown as { measureOpened: number }).measureOpened : NaN;
+}
+
+/**
+ * Samples the hive screen's layout once a frame for `ms` of wall time (one
+ * frame at least), as `step`: each region's box (null when absent), and the
+ * ledger's honey (`1 204 · +2.0/s`). Each frame's time is counted from
+ * `since`, the run's start (wall ms).
+ */
+export function sampleLayout({ regions, step, ms, since }: { regions: readonly Region[]; step: string; ms: number; since: number }): Promise<Sample[]> {
+  const samples: Sample[] = [];
+  const start = performance.now();
+  const sample = (): Sample => ({
+    step,
+    ms: Date.now() - since,
+    boxes: Object.fromEntries(
+      regions.map(({ name, selector }) => {
+        const el = document.querySelector(selector);
+        if (!el) return [name, null];
+        const r = el.getBoundingClientRect();
+        return [name, { x: r.x + scrollX, y: r.y + scrollY, width: r.width, height: r.height }];
+      }),
+    ),
+    honey: document.querySelector('.ledger[data-slot="honey"] .value')?.textContent?.replace(/\s+/g, ' ').trim() ?? '',
+  });
+  return new Promise((done) => {
+    const tick = (at: number) => {
+      samples.push(sample());
+      if (at - start < ms) requestAnimationFrame(tick);
+      else done(samples);
+    };
+    requestAnimationFrame(tick);
+  });
 }

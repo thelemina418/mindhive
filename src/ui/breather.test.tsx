@@ -16,14 +16,16 @@ function inBrowser() {
     const tab = b.open();
     const root = document.createElement('div');
     document.body.append(root);
+    const view = signal<View>('hive');
+    const selected = signal<string | null>(null);
     const draw = () =>
       render(
         <App
           state={tab.state}
           dispatch={tab.dispatch}
           now={b.now}
-          view={signal<View>('hive')}
-          selected={signal<string | null>(null)}
+          view={view}
+          selected={selected}
           saves={{ exportText: () => '', importText: () => true, clearSave: () => {} }}
         />,
         root,
@@ -52,7 +54,8 @@ function inBrowser() {
 
 const buttonNamed = (root: Element, name: string) => [...root.querySelectorAll('button')].find((b) => (b.getAttribute('aria-label') ?? b.textContent?.trim()) === name) ?? null;
 const reportLines = (root: Element) => [...(root.querySelector('[aria-label="Return report"]')?.querySelectorAll('p') ?? [])].map((p) => p.textContent);
-const calm = (root: Element) => root.querySelector('[aria-label="Breather"]');
+/** The session bar while it is in breather, else null. */
+const breather = (root: Element) => root.querySelector('[aria-label="Session"][data-mode="breather"]');
 
 beforeEach(() => {
   vi.useFakeTimers();
@@ -93,31 +96,36 @@ describe('a breather (spec 03, Breather)', () => {
     expect(buttonNamed(app.root, 'Take breather · 10 min')?.disabled).toBe(true);
   });
 
-  it('taken, shows the calm screen counting down, with the hive playing at ×2', async () => {
+  it('taken, puts the session bar in breather, its clock counting down, with the hive playing at ×2', async () => {
     const { app } = await banked();
     const played = app.tab.state.value.hive.played;
     await app.press('Take breather · 10 min');
-    expect(calm(app.root)?.querySelector('p')?.textContent).toBe('Step away. The hive plays on. 10:00');
+    expect(breather(app.root)?.querySelector('.mode')?.textContent).toBe('Breather');
+    expect(breather(app.root)?.querySelector('[role="timer"]')?.textContent).toBe('10:00');
     app.pass(MIN + 19_000);
-    expect(calm(app.root)?.querySelector('[role="timer"]')?.textContent).toBe('8:41');
+    expect(breather(app.root)?.querySelector('[role="timer"]')?.textContent).toBe('8:41');
     expect(app.tab.state.value.hive.played - played).toBe(2 * 79);
   });
 
-  it('is a calm screen: the line, the countdown and the way back early, and nothing of the hive', async () => {
+  it('is a mode of the bar, not a screen: Return early is its one action, and the map, ledger and Inspector stay live', async () => {
     const { app } = await banked();
     await app.press('Take breather · 10 min');
-    expect(buttonNamed(calm(app.root)!, 'Return early')?.disabled).toBe(false);
-    expect([...app.root.querySelectorAll('button')].map((b) => b.textContent?.trim())).toEqual(['Return early']);
-    expect(app.root.querySelector('[data-cell]')).toBeNull();
-    expect(app.root.querySelector('.ledger')).toBeNull();
-    expect(app.root.querySelector('[aria-label="Session"]')).toBeNull();
+    expect([...breather(app.root)!.querySelectorAll('button')].map((b) => [b.textContent?.trim(), b.disabled])).toEqual([['Return early', false]]);
+    expect(app.root.querySelector('svg.map [data-cell]')).not.toBeNull();
+    expect(app.root.querySelector('.ledger')).not.toBeNull();
+    // A cell clicked is inspected, its lines alone: nothing is done on the map in a breather.
+    app.root.querySelector('svg.map [data-cell]')!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    await Promise.resolve();
+    app.draw();
+    expect(app.root.querySelector('[aria-label="Inspector"] p')).not.toBeNull();
+    expect(app.root.querySelector('.inspector-actions')).toBeNull();
   });
 
   it('ends by itself into its return report: `Breather · 10 min`, then the readouts', async () => {
     const { app } = await banked();
     await app.press('Take breather · 10 min');
     app.pass(11 * MIN);
-    expect(calm(app.root)).toBeNull();
+    expect(breather(app.root)).toBeNull();
     expect(reportLines(app.root)[0]).toBe('Breather · 10 min');
     expect(buttonNamed(app.root, 'Tend')).not.toBeNull();
   });
@@ -127,7 +135,7 @@ describe('a breather (spec 03, Breather)', () => {
     await app.press('Take breather · 10 min');
     app.pass(4 * MIN);
     await app.press('Return early');
-    expect(calm(app.root)).toBeNull();
+    expect(breather(app.root)).toBeNull();
     expect(reportLines(app.root)[0]).toBe('Breather · 4 min');
     expect(app.tab.state.value.history.at(-1)).toMatchObject({ kind: 'breather', seconds: 240 });
   });
@@ -154,14 +162,14 @@ describe('the full loop on a fake clock (spec 03, Acceptance)', () => {
     await app.press('Tend');
     expect(app.tab.state.value.session.mode).toBe('tending');
     await app.press('Take breather · 8 min');
-    expect(calm(app.root)).not.toBeNull();
+    expect(breather(app.root)).not.toBeNull();
     // The game closed during the breather, and opened again after it ended.
     app.pass(MIN);
     app.tab.page.pagehide();
     document.body.innerHTML = '';
     b.pass(30 * MIN);
     const again = open();
-    expect(calm(again.root)).toBeNull();
+    expect(breather(again.root)).toBeNull();
     expect(reportLines(again.root)[0]).toBe('Breather · 8 min');
     await again.press('Tend');
     expect(buttonNamed(again.root, 'Begin focus')?.disabled).toBe(false);
