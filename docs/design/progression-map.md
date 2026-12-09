@@ -21,7 +21,7 @@ Nothing opens because a lifetime total crossed a line. The next shell opens beca
 
 Credited hours from the start, for the pace runner's plain player. A shell's time is from the first defeat of the shell before it to its own first defeat, including any farming and vows the plain player chooses on the way.
 
-*#305, for the author's review: Naamah, the threshold, comes first, taking no number, and every later shell's cumulative target moves 1 hour later; each shell's own time is unchanged. The numbers are #308's to re-derive (spec 06, Naamah, the threshold).*
+*#305, approved by the author on 2026-12-09: Naamah, the threshold, comes first, taking no number, and every later shell's cumulative target moves 1 hour later; each shell's own time is unchanged. The numbers are #308's to re-derive (spec 06, Naamah, the threshold).*
 
 | # | Shell | Sphere it is averse to | Time for it | Falls at (cumulative) |
 |---|---|---|---|---|
@@ -39,7 +39,7 @@ Credited hours from the start, for the pace runner's plain player. A shell's tim
 | 10 | Thaumiel | Kether | 45h | 225.5h |
 | 11+ | Numbered shells | — | each about 1.35× the last | endless |
 
-- **Naamah is the threshold** (#305, for review): small, open from the start, falling within the first session or two so the whole loop (fall, bounty, swarm, bivouac) is seen early. She is outside the 1.35× trend and takes no number.
+- **Naamah is the threshold** (#305): small, open from the start, falling within the first session or two so the whole loop (fall, bounty, swarm, bivouac) is seen early. She is outside the 1.35× trend and takes no number.
 - The seven lower shells grow by about 1.35× each.
 - **Choronzon is the biggest single wall**: the longest time for any shell, and the longest stall. It scatters the rally marker, so it falls to the build alone.
 - **Crossing the Abyss pays a burst** (spec 08, Settled): Choronzon's first bounty is × `abyss.bounty` (starting ×3) over what her place pays, and the three supernal shells' tables are tuned below the trend, so they fall faster than the climb before the wall would predict (30h, 38h, 45h against about 33h, 44h, 60h). Her achievement, Transitus, is no larger than any other.
