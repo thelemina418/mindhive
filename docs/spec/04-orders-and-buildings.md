@@ -53,7 +53,7 @@ Made exact by #244, then revised by #303 (ADR 0018): the bullets struck through 
 
 ## Placement and sites
 
-Made exact by #303 from ADR 0018, reviewed by the author before it is built. It replaces the build plan.
+Made exact by #303 from ADR 0018, and approved by the author on 2026-12-09. It replaces the build plan.
 
 ### Placing
 
@@ -67,7 +67,7 @@ Made exact by #303 from ADR 0018, reviewed by the author before it is built. It 
 ### Raising (deployment)
 
 - Checked each step, after taking and losing ground, at most one a step. A site is **ready** when its cell is held, the hive can pay its honey, and its points are free. Of the ready sites, the one nearest the Heart deploys (lowest depth, then cell key): its honey is spent, it becomes `buildings[cell]`, it leaves `sites`, and `hive.deployed[kind]` counts it.
-- **A site that can't be paid never holds the others back**: a cheaper site farther out rises while a dearer one nearer waits for honey. *(Open for the author's review: the alternative is that the nearest site whose ground is held waits for its honey and nothing farther rises meanwhile, which saves honey for forts at the cost of a stalled build.)*
+- **A site that can't be paid never holds the others back**: a cheaper site farther out rises while a dearer one nearer waits for honey. The author chose this over the nearest held site waiting for its honey while nothing farther rises, which would save honey for forts at the cost of a stalled build.
 - **Ground lost** to the shell with a building on it: the building is lost (counted in `Buildings lost`), its points return, and its kind stays on the cell as a site. Ground lost with a site on it keeps the site.
 - **A swarm clears sites** with the buildings: each shell has its own formation.
 - `deploySite`, `siteOn` and the per-kind `RULES` leave the engine. Where buildings go is the player's; the per-kind rules move into `src/pace/` as the plain player's judgment.
