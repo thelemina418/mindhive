@@ -49,9 +49,14 @@ describe('the side hues on the map (spec 02; #307)', () => {
   });
 
   it('gives every named shell its own look, and the numbered shells one', () => {
-    expect(LOOKS.map(([id]) => id)).toEqual([...SHELLS.map((s) => s.id), 'numbered']);
+    expect(LOOKS.map(([id]) => id)).toEqual(['naamah', ...SHELLS.map((s) => s.id), 'numbered']);
+    expect(lookOf({ id: 'naamah' })).toBe(LOOKS[0]![1]);
     expect(lookOf({ id: 'shell-12' })).toBe(LOOKS.at(-1)![1]);
     for (const [id, look] of LOOKS) expect(look.sigil.length, id).toBeGreaterThan(0);
+  });
+
+  it('tells Naamah’s hue from Lilith’s at mote size (ΔE00 ≥ 20): the first two shells a player meets, back to back (#305)', () => {
+    expect(deltaE(lookOf({ id: 'naamah' }).hue, lookOf({ id: 'lilith' }).hue)).toBeGreaterThanOrEqual(20);
   });
 
   it('draws the bees and buildings brood-dark, well off the wax they stand on (ΔE00 ≥ 25)', () => {

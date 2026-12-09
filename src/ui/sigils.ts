@@ -20,6 +20,18 @@ export interface ShellLook {
 /** A small ring at (`x`, `y`), radius `r`, as path data. */
 const ring = (x: number, y: number, r: number) => `M${x - r},${y} a${r},${r} 0 1 0 ${2 * r},0 a${r},${r} 0 1 0 ${-2 * r},0`;
 
+/**
+ * Naamah's (#305, for the author's review): a cold rose, well off Lilith's
+ * violet, the next shell a player meets. Her sigil is the open door: a
+ * lintel on two posts, the door's leaf swung out from the east post, and a
+ * small ring set on the lintel over the doorway. Not yet on the ladder; `lookOf` finds
+ * her by her id when she is.
+ */
+const NAAMAH: ShellLook = {
+  hue: '#d4808c',
+  sigil: ['M-36,-28 L22,-28', 'M-28,-28 L-28,42', 'M14,-28 L14,42', 'M14,-22 L38,-10 L38,46 L14,42', ring(-7, -41, 7)],
+};
+
 const NAMED: Readonly<Record<NamedShellId, ShellLook>> = {
   // A slit eye that never closes, under a scowling brow; hanging from it a barbed spine ending in a hook.
   lilith: {
@@ -81,11 +93,14 @@ const NAMED: Readonly<Record<NamedShellId, ShellLook>> = {
 /** Every numbered shell's: a cold ash, a ring broken at its top with a stroke falling into it. */
 const NUMBERED: ShellLook = { hue: '#a29ab0', sigil: ['M18,-32 A36,36 0 1 1 -18,-32', 'M0,-44 L0,-14'] };
 
-/** Every look, the named shells in ladder order, then the numbered shells' (for the mote check and the Grimoire). */
-export const LOOKS: readonly (readonly [string, ShellLook])[] = [...Object.entries(NAMED), ['numbered', NUMBERED]];
+/** Every look: Naamah's, the named shells in ladder order, then the numbered shells' (for the mote check and the Grimoire). */
+export const LOOKS: readonly (readonly [string, ShellLook])[] = [['naamah', NAAMAH], ...Object.entries(NAMED), ['numbered', NUMBERED]];
 
-/** `shell`'s hue and sigil. */
-export const lookOf = (shell: Pick<Shell, 'id'>): ShellLook => (NAMED as Readonly<Record<string, ShellLook>>)[shell.id] ?? NUMBERED;
+/** Each look by its shell's id, Naamah's among them. */
+const BY_ID: Readonly<Record<string, ShellLook>> = Object.fromEntries(LOOKS);
+
+/** `shell`'s hue and sigil: a numbered shell's (any id with no look of its own) is the numbered shells'. */
+export const lookOf = (shell: Pick<Shell, 'id'> | { readonly id: 'naamah' }): ShellLook => BY_ID[shell.id] ?? NUMBERED;
 
 /** Mixes two `#rrggbb` colours: `t` 0 is `a`, 1 is `b`. */
 export function mix(a: string, b: string, t: number): string {

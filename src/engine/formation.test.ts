@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { hexDistance as distance, HEART, SHELLS } from './engine';
 import { art, cellPxAtFit, depthsOn, drawn, flaw, GLANCE, rectangle as grid, type Formation } from './formation';
-import { FORMATIONS } from './formations';
+import { FORMATIONS, NAAMAH, NAAMAH_DOOR } from './formations';
 import { gapLines, numberedFormation } from './numbered-formation';
 
 /** A shell's grid as built before #304, as a formation: her rectangle, the Heart and her heart. */
@@ -89,6 +89,32 @@ describe('the named formations (`FORMATIONS`)', () => {
 
   it('has gaps inside its outline on every shell: no named formation is a rectangle', () => {
     for (const [id, f] of Object.entries(FORMATIONS)) expect(art(f).join('').includes(' o'), id).toBe(true);
+  });
+});
+
+describe("Naamah's formation (`NAAMAH`; #305, for the author's review)", () => {
+  it('keeps every rule, draws back to itself and is no other shell’s', () => {
+    expect(flaw(NAAMAH)).toBeNull();
+    expect(drawn(art(NAAMAH))).toEqual(NAAMAH);
+    expect(Object.values(FORMATIONS).map((f) => art(f).join('\n'))).not.toContain(art(NAAMAH).join('\n'));
+  });
+
+  it('is small, her heart shallower than Lilith’s: 20 to 35 cells, her heart 5 to 9 deep', () => {
+    const depths = depthsOn(NAAMAH);
+    expect(NAAMAH.cells.length).toBeGreaterThanOrEqual(20);
+    expect(NAAMAH.cells.length).toBeLessThanOrEqual(35);
+    expect(depths.get(NAAMAH.shellHeart)).toBeGreaterThanOrEqual(5);
+    expect(depths.get(NAAMAH.shellHeart)).toBeLessThanOrEqual(9);
+    expect(depths.get(NAAMAH.shellHeart)).toBeLessThan(depthsOn(FORMATIONS.lilith).get(FORMATIONS.lilith.shellHeart)!);
+  });
+
+  it('has one door: a pass one cell wide, without which no path reaches her heart', () => {
+    const shut = { ...NAAMAH, cells: NAAMAH.cells.filter((k) => k !== NAAMAH_DOOR) };
+    expect(depthsOn(shut).has(NAAMAH.shellHeart)).toBe(false);
+  });
+
+  it('hangs a gap before her heart, so the hive goes round it', () => {
+    expect(depthsOn(NAAMAH).get(NAAMAH.shellHeart)).toBeGreaterThan(distance(HEART, NAAMAH.shellHeart));
   });
 });
 

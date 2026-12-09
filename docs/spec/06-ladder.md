@@ -2,6 +2,8 @@
 
 *A framework: the structure and guardrails are fixed, the numbers and concrete kinds open. Made exact just before it is built (`00-overview.md`). Revised by #304, approved by the author on 2026-12-09: each shell's ground is a formation, not a grid of columns and rows (spec 02, **Formations**). The notes marked #304 below say what it changed; spec 02's **Formations** wins over anything else here.*
 
+*Revised by #305, **for the author's review**: **Naamah, the threshold** below puts a shell before Lilith. Until the author approves it, the rest of this file stands as written; once approved, that section wins over anything else here that names Lilith as the first shell.*
+
 What happens when a shell falls, and how the hive moves on. Royal jelly, tribute, the swarm, the bivouac, Queen powers and vows, and the ladder up to Gha'agsheblah.
 
 ## Fixed
@@ -9,10 +11,10 @@ What happens when a shell falls, and how the hive moves on. Royal jelly, tribute
 - **Defeat.** Taking a shell's heart defeats it. The simulation of the attempt stops. Its **bounty** of royal jelly is paid at once: in full the first time that shell falls, reduced for every later defeat of it.
 - **Tribute.** Until the player swarms, a defeated shell pays tribute in royal jelly at a small rate, during sessions and breathers only (the hive is frozen in tending).
 - **Swarm.** A tending action, taken at any time. Swarming from a defeated shell or from one still standing (abandoning it, with no bounty) leads to the bivouac. The swarm clears and keeps what `progression-map.md` says.
-- **The bivouac.** The pause between attempts, and the only place where the player chooses the next shell (any shell already defeated, or the next one up), takes or sets aside vows, spends royal jelly on Queen powers, and re-attunes habits (ADR 0011). Leaving it begins the next attempt in tending.
+- **The bivouac.** The pause between attempts, and the only place where the player chooses the next shell (any shell already defeated, or the next one up; *#305, for review*: any open shell, Naamah among them), takes or sets aside vows, spends royal jelly on Queen powers, and re-attunes habits (ADR 0011). Leaving it begins the next attempt in tending.
 - **Queen powers.** Permanent hive-wide strength, bought with royal jelly in the bivouac and nowhere else.
 - **Vows.** A hardship the next attempt is bound to, for a larger bounty. Vows stack, and their bounties multiply.
-- **The ladder.** The ten qliphoth (`progression-map.md`) in order, each opened by the first defeat of the one before. Each shell's ground is larger and holds harder than the last. *(#304: each shell's formation is her own, and she holds harder than the last; she grows harder by formation and hold, not area, within the glance.)* Choronzon and the shells beyond Thaumiel are chunk 08's.
+- **The ladder.** The ten qliphoth (`progression-map.md`) in order, each opened by the first defeat of the one before. *(#305, for review: Naamah, the threshold, before them, open from the start; her first defeat opens Lilith.)* Each shell's ground is larger and holds harder than the last. *(#304: each shell's formation is her own, and she holds harder than the last; she grows harder by formation and hold, not area, within the glance.)* Choronzon and the shells beyond Thaumiel are chunk 08's.
 - The orders carry from one attempt to the next as written; sites and buildings do not (spec 04, Placement and sites).
 
 ## Guardrails
@@ -38,8 +40,71 @@ Settled by #260, the spec revision that made this framework exact. Where #260 an
 - **The first vows**, *proposed*. Three, each a hardship seen on the map, named in the glossary: **Adamant** (the shell recovers × `vows.recovery`, starting ×1.5: fewer notches), **Unwalled** (no fort can be placed or raised; #303, was forts in the build plan never deploying) and **Ascesis** (the brood starts and hatches at × `vows.brood`, starting ×0.75: fewer bees). Each multiplies the bounty by `vows.bounty` (starting ×1.5), and vows stack multiplicatively. They are taken and set aside in the bivouac once two shells have fallen (`takeVow`, `setAsideVow`, `showsVows`), bound by leaving it until the swarm, and read in the panel as `Adamant · bounty ×1.5 · shell recovery ×1.5` (`vowReadout`). A vow fulfilled is a shell defeated under it.
 - **Goal lines**, *proposed*, in priority order: in the bivouac, `Take <chosen shell>'s heart`; in an attempt, as now (`Deploy a comb on a deposit` while no comb stands on a deposit), then `Take <shell>'s heart`; once the shell has fallen, `Swarm`. `Lilith has fallen` goes.
 
+## Naamah, the threshold
+
+*#305, for the author's review. Nothing below is built yet: `NAAMAH` (`src/engine/formations.ts`) and her look (`src/ui/sigils.ts`) are data only, and the engine, `play`, the save and the pace runner take her once this is approved. Values marked *open* are #308's to re-derive; each has a starting suggestion.*
+
+Naamah (`GLOSSARY.md`) is the threshold shell: first on the ladder, open from the start, small enough to fall within the first session or two, so the whole loop (fall, bounty, swarm, bivouac) is seen early. She is a shell like any other: no rule of her own, and she can be retaken.
+
+### Her place
+
+- **First on the ladder, before Lilith.** A new game starts on her (`initialState`'s shell is `naamah`), and every new hive the built-save import lays out does too.
+- **Open from the start.** Her first defeat opens Lilith. Every other opening is unchanged: each shell from Gamaliel on opens on the first defeat of the one before.
+- **Averse to no sphere.** `averse` is null, as on a numbered shell. Her Grimoire entry, shown from the first screen as Lilith's was, reads `Averse to no sphere` in Lilith's entry's place; Lilith's entry appears when she opens, as every later shell's does.
+- **No number.** She is not counted in the ladder's places: Lilith stays place 0, Thaumiel place 10, and `Shell 11` onward are unchanged in name, id, seed and formation. In the engine's arithmetic her place is **−1**, one rung below Lilith on every curve that reads a place (holds, prices, bounty), so the ladder's rule "each holds harder, and costs more, than the last" holds at her rung too, and no other shell's table moves. Nothing on screen shows a place.
+- **Considered**: Naamah at place 0, every other shell one place up. Rejected: every shell from Lilith on would hold ×`ladder.holds` and cost ×`ladder.prices` more than #291 and #308 tune them for, and `Shell 11` would either sit at place 12 or be renamed.
+
+### Her formation
+
+Drawn by hand (`NAAMAH`; spec 02, Formations), keeping every rule `flaw` checks: **the open door**. A small court round the Heart; a wall of gaps with one door in it, a pass one cell wide (`3,0`); beyond it a chamber, with a gap hung in it just before her heart (`6,0`), so the hive goes round it above or below. 27 cells, her heart 7 deep along the ground (Lilith's is 17), 109 px a cell at fit.
+
+- **Size**, *open*: 27 cells and her heart 7 deep to start; #308 may move it within 20 to 35 cells and 5 to 9 deep (`formation.test.ts` pins the bounds).
+- **A deposit in her court**, *proposed*: one ×4 deposit fixed at `3,-2` (depth 3, the court's far corner), the rest rolled as on every shell. Rolled alone, about 1 seed in 6 gives her no deposit within 4 cells of the Heart, and then the first deposit and the comb on it wait for the chamber. A fixed deposit is layout, not a rule: a formation may name deposits, and any later shell's could. If the author declines it, her deposits roll as Lilith's do and #308 reports the seeds whose first deposit misses the first session.
+
+### Her hold and bounty
+
+A framework: the shapes are fixed here, the numbers *open* for #308, starting from these.
+
+- **Holds and push back**: Lilith's tables at place −1, `holds.shell × ladder.holds^−1` a cell at depth 0, with Lilith's growth per depth, heart factor, push back and deposit odds. Starting values (today's `TUNING`): her cells 3,636 × 1.25^depth, her heart ≈ 104,000 (Lilith's ≈ 1,066,000). She is easy by her shallow heart, not by a table of her own.
+- **Prices**: Lilith's × `ladder.prices^−1` (today ×0.57: a comb 86 honey, a fort 229), so the Buildings and Strength panels disclose within her first session.
+- **Bounty**: `bounty.base × bounty.growth^−1`, today 10 ÷ 1.8 → **6 jelly**, × `bounty.repeat^k` on later defeats (1, then 0). Guardrail, for #308 to keep: her first bounty buys at least the first level of the cheapest Queen power (Fecund, 5 jelly), so the first bivouac shows a real choice. Tribute is `tribute.share` of it, as on every shell.
+- **Time**, *open*: she falls at about **1 credited hour**, within 0:40 to 1:40 (two 50-minute sessions), on the plain player's seeds. First ground, first deposit and first deployment keep every attempt's targets (`progression-map.md`, Within an attempt).
+
+### The first Goal and the first screen
+
+- **The first screen** names her: the map (the Heart, its first ground, the bees on it), **Naamah's ground and her heart** (her sigil on it in her hue), the front between them, the honey count, the Goal **`Take Naamah's heart`**, the orders, and `Begin focus`: philosophy's seven things.
+- **The Goal list changes for every shell, not for her**: `Place a comb on a deposit` holds only once the buildings panel is disclosed (`showsBuildings`), as well as while no comb stands on a deposit and the shell stands. Today it holds from the first second, so a new game's Goal names a comb before any building can be afforded or seen; with this change the first screen reads `Take Naamah's heart`, the comb's line takes over when a comb can be afforded, and `Take Naamah's heart` returns once one stands on a deposit. In priority order: in the bivouac, `Take <chosen shell>'s heart`; in an attempt, `Place a comb on a deposit` (buildings disclosed, no comb on a deposit, the shell standing), then `Take <shell>'s heart`; once the shell has fallen, `Swarm`.
+- Her lines read as every shell's: `Naamah · 4 cells to her heart`, `Naamah falls · 47 min in`, `Swarm`, and in the bivouac `Take Lilith's heart`.
+
+### Teach by being small
+
+No tour, no tutorial text, no line written for her alone. The Opening is unchanged and names no shell. What she teaches, she teaches by her layout and by falling soon:
+
+- the front and first ground within minutes, in her court;
+- a deposit, and the comb's Goal on it, within the first session (her court's deposit);
+- a pass: the whole front narrows to one cell at her door;
+- a gap: the hive goes round the one hung before her heart, depth along the ground;
+- the fall, the bounty, `Swarm`, the bivouac and a Queen power, all within the first session or two.
+
+The Grimoire teaches the words, as for every shell, unprompted.
+
+### Existing saves
+
+- **A save past Lilith's first defeat sees Naamah opened, not defeated.** *Recommended.* Openings stay derived from `ladder.defeats` with no flag, by one rule: a shell is open when it is Naamah, or when its place is at most one above the highest place fallen. For every game begun on Naamah this is exactly "the first defeat of the one before"; for an older save it keeps every shell it had open, and adds Naamah. Its next shell up is unchanged (the one after the highest fallen), so it is never sent back. Naamah stands in its bivouac's list as a shell not yet fallen, to take or ignore; her first defeat pays her first bounty, once.
+  - *Why opened*: a defeat is a deed with its time and vows, and the bounty, tribute and achievements are all read from the list of them. A defeat written in by a migration would be a deed never done: it would make the save's first real defeat of her its second, awarding Iterum for one fall and paying only her repeat bounty. Opened needs no migration and no flag, and costs at most 6 jelly once, under any later shell's bounty.
+  - *Considered*: **defeated**, by a migration adding a Naamah defeat to every save past Lilith's. Rejected for the fabricated deed above.
+- **A save mid-attempt on Lilith that has not beaten her** plays on: the attempt in progress is never taken away (as #304 kept an attempt on a rectangle). Its Goal stays `Take Lilith's heart`. Swarm is offered only once a shell has fallen, so it plays on to Lilith's fall; the bivouac after it lists Naamah (open from the start, not fallen), Lilith and Gamaliel, with Gamaliel chosen as the next shell up. Lilith's fall opens Gamaliel by the rule above, though Naamah has not fallen.
+- **A save in the bivouac** keeps its choice; Naamah joins its list.
+- **No new save version.** Saves keep version 13's shape; the shape check accepts `naamah` as a shell, which only a save made after this can hold. No save is re-laid. Naamah has no rectangle from before #304: no save was ever laid out on her.
+- **Vows** are shown once two shells have fallen (`showsVows`), unchanged: for a new game, now after Lilith rather than after Gamaliel. *Recommended* as is; the alternative, counting from Lilith, would be a rule of Naamah's own.
+- **Iterum** (a shell defeated a second time) can be earned on Naamah, as on any shell. *Recommended* as is: retaking her is a real deed, and its ×1.05 is small.
+
+### For the build after approval
+
+Not decided here, recorded for the build: `NamedShellId` and `SHELLS` take `naamah` first, so a lookup by place reads the table one on; `LAST_NAMED` stays Thaumiel's 10; `shellAt` takes −1; `highestFallen` with no defeat is −1 and `opens` reads the rule above; `groundOf` never gives her a rectangle; the pace runner starts on her, with `Naamah falls` judged in its band and every later shell's cumulative target 1 hour later (`progression-map.md`). It is pace-moving and leaves the tables to #308 (`docs/agents/workflow.md`, Pace-moving tickets).
+
 ## Pace targets
 
-The ladder in `progression-map.md` through Gha'agsheblah (about 61.5 credited hours), with the plain player swarming as soon as a shell falls and spending jelly on the cheapest Queen power. No flat stretch over 3 hours inside any attempt.
+The ladder in `progression-map.md` through Gha'agsheblah (about 61.5 credited hours; 62.5 with Naamah first, #305, for review), with the plain player swarming as soon as a shell falls and spending jelly on the cheapest Queen power. No flat stretch over 3 hours inside any attempt.
 
 This chunk is pace-moving. It owns re-deriving the tables for shells 2–7.

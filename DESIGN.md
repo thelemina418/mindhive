@@ -8,6 +8,7 @@ colors:
   hive: "#f1e3b4"
   wax: "#8f7240"
   brood: "#2a1806"
+  shell-naamah: "#d4808c"
   shell-lilith: "#b9a6d4"
   shell-gamaliel: "#8fa8d8"
   shell-samael: "#7fc4b0"
@@ -104,7 +105,7 @@ components:
 
 <!-- impeccable:design-map -->
 Name: Mindhive
-Colors: primary: gold #c9a45c; neutral: ground #0b0a08; the hive: hive #f1e3b4 (honey), wax #8f7240, brood #2a1806; each shell its own hue: shell-lilith #b9a6d4, shell-gamaliel #8fa8d8, shell-samael #7fc4b0, shell-aarab-zaraq #8cc490, shell-thagirion #b4b8c4, shell-golachab #d085a8, shell-ghagsheblah #7f8ee0, shell-choronzon #6fbcc0, shell-satariel #9aa6b8, shell-ghagiel #c09ae0, shell-thaumiel #d4dcec, shell-numbered #a29ab0
+Colors: primary: gold #c9a45c; neutral: ground #0b0a08; the hive: hive #f1e3b4 (honey), wax #8f7240, brood #2a1806; each shell its own hue: shell-naamah #d4808c, shell-lilith #b9a6d4, shell-gamaliel #8fa8d8, shell-samael #7fc4b0, shell-aarab-zaraq #8cc490, shell-thagirion #b4b8c4, shell-golachab #d085a8, shell-ghagsheblah #7f8ee0, shell-choronzon #6fbcc0, shell-satariel #9aa6b8, shell-ghagiel #c09ae0, shell-thaumiel #d4dcec, shell-numbered #a29ab0
 Fonts: EB Garamond (body, readout, label, clock); Noto Sans Symbols with Noto Sans Symbols 2 (symbol); monospace (save-text)
 Spacing: hairline 0.15rem, xs 0.2rem, sm 0.5rem, md 0.75rem, lg 1rem, xl 2rem
 Radius: none 0

@@ -39,7 +39,7 @@ Made exact by #244, then revised by #303 (ADR 0018): the bullets struck through 
 
 - **Prices are flat** per kind in this chunk, in `TUNING`, starting at the prototype's: comb 150 honey, fort 400. Whether and how they scale with the shell is chunk 06's to settle when the next shell opens.
 - **Moving a standing building is free**: no honey and no delay. It is a tending action, not a deployment.
-- **The Goal** gains `Place a comb on a deposit` (#303; was `Deploy …`), ahead of `Take Lilith's heart`. It holds while no comb stands on a cell of yield above 1 and Lilith stands, derived from the map with no flag, so losing that comb's ground brings it back.
+- **The Goal** gains `Place a comb on a deposit` (#303; was `Deploy …`), ahead of `Take Lilith's heart`. It holds while no comb stands on a cell of yield above 1 and Lilith stands, derived from the map with no flag, so losing that comb's ground brings it back. *(#305, for the author's review: it holds only once the buildings panel is disclosed, so a new game's first Goal is `Take Naamah's heart`; spec 06, Naamah, the threshold.)*
 - **Two kinds until planets** (chunk 07). No third kind in this chunk.
 - **Exact numbers** start at the prototype's: comb ×3 honey and +2 workers, 1 point; fort ×4 recovery, 2 points; allowance 3, one budget (categories and planet grants are chunk 07's); rally pull 2.5 per cell (the push's key only, since #303). The pace-owning ticket re-derives them.
 - **The caste mix** is a whole percent from 0 to 100 in steps of 5, 35 by default (`TUNING.castes.soldiers`). Each step's hatched bees go to the caste short of the share until it is reached, then split at it. Soldiers are the floor of the soldier brood, workers the floor of the rest.

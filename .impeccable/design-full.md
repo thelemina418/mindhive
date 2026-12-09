@@ -8,6 +8,7 @@ colors:
   hive: "#f1e3b4"
   wax: "#8f7240"
   brood: "#2a1806"
+  shell-naamah: "#d4808c"
   shell-lilith: "#b9a6d4"
   shell-gamaliel: "#8fa8d8"
   shell-samael: "#7fc4b0"
@@ -137,7 +138,7 @@ The chrome is two tones, the engraver's gold on the ground. The map adds the hiv
 - **Brood** (`brood`, `#2a1806`): the hive's dark. Its buildings' silhouettes, its Heart's lines, its bee marks, a site's outline on the comb, the rally marker on the comb, and a taken heart's sigil. It stands 32.4 off the wax it is drawn on.
 
 ### Each shell's hue
-Every named shell has one cold hue (`src/ui/sigils.ts`), and the numbered shells share one: Lilith `#b9a6d4`, Gamaliel `#8fa8d8`, Samael `#7fc4b0`, A'arab Zaraq `#8cc490`, Thagirion `#b4b8c4`, Golachab `#d085a8`, Gha'agsheblah `#7f8ee0`, Choronzon `#6fbcc0`, Satariel `#9aa6b8`, Ghagiel `#c09ae0`, Thaumiel `#d4dcec`, the numbered shells `#a29ab0`. The map sets it as `--shell`, with `--shell-dark` (her hue 58% of the way to the ground) for her teeth on the hive's walls. Her ground is her hue sunk toward the ground, 62% at her shallowest and 90% at her deepest; her sigil through it is her hue at 0.13.
+Every named shell has one cold hue (`src/ui/sigils.ts`), and the numbered shells share one: Naamah `#d4808c` (#305, for the author's review), Lilith `#b9a6d4`, Gamaliel `#8fa8d8`, Samael `#7fc4b0`, A'arab Zaraq `#8cc490`, Thagirion `#b4b8c4`, Golachab `#d085a8`, Gha'agsheblah `#7f8ee0`, Choronzon `#6fbcc0`, Satariel `#9aa6b8`, Ghagiel `#c09ae0`, Thaumiel `#d4dcec`, the numbered shells `#a29ab0`. The map sets it as `--shell`, with `--shell-dark` (her hue 58% of the way to the ground) for her teeth on the hive's walls. Her ground is her hue sunk toward the ground, 62% at her shallowest and 90% at her deepest; her sigil through it is her hue at 0.13.
 
 **The mote check.** The side colours are told apart as motes, a bee's mark or a tooth a few pixels across, where differences of hue shrink. By CIEDE2000, the honey and every shell's hue each stand at least ΔE00 40 off Plate Black and at least 15 off Gold, so none reads as the chrome; every shell's hue stands at least 15 off the honey (the nearest, A'arab Zaraq, 20.7); and the brood stands at least 25 off the wax. Only one shell is on the map at a time, so the shells' hues are not judged against each other. `src/ui/side-hues.test.ts` guards these floors against `style.css` and `sigils.ts`, and that the values in the frontmatter match them.
 
