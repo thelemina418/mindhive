@@ -130,3 +130,26 @@ describe('moving and taking down from the Inspector (spec 04, UI)', () => {
     expect(actions(app)).toEqual([]);
   });
 });
+
+describe('the Inspector’s slot (DESIGN.md, The No-Shift Rule)', () => {
+  it('is on the hive screen with nothing selected, empty, and a second click on the cell inspected clears it', async () => {
+    const app = play(tended(), AT);
+    expect(inspector(app)?.getAttribute('data-empty')).toBe('true');
+    expect(inspector(app)?.childElementCount).toBe(0);
+    await click(app, cell(app, HEART));
+    expect(app.selected.value).toBe(HEART);
+    expect(inspector(app)?.hasAttribute('data-empty')).toBe(false);
+    await click(app, cell(app, HEART));
+    expect(app.selected.value).toBeNull();
+    expect(inspector(app)?.getAttribute('data-empty')).toBe('true');
+  });
+
+  it('keeps a move armed from clearing it: a click on the building’s own cell spends the pick and keeps it inspected', async () => {
+    const app = play(tended(), AT);
+    await click(app, cell(app, '-1,2'));
+    await click(app, action(app, 'Move'));
+    await click(app, cell(app, '-1,2'));
+    expect(app.selected.value).toBe('-1,2');
+    expect(action(app, 'Move')?.getAttribute('aria-pressed')).toBe('false');
+  });
+});

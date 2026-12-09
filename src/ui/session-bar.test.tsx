@@ -274,8 +274,7 @@ describe('the focus screen (spec 03, Focus session)', () => {
       expect(buttonNamed(app.root, 'Resume')?.disabled).toBe(false);
     });
 
-    // Waits on #297: until it lands, `BreatherNote` stands in for the whole screen, views and all.
-    it.skip('opens the Almanac and the Grimoire during a breather', async () => {
+    it('opens the Almanac and the Grimoire during a breather', async () => {
       const app = await disclosedFocus(await focusing('25'));
       await click(buttonNamed(app.root, 'End'));
       app.redraw();
@@ -285,7 +284,8 @@ describe('the focus screen (spec 03, Focus session)', () => {
       expect(app.host.state.value.session.mode).toBe('breather');
       await throughTheViews(app);
       expect(app.host.state.value.session.mode).toBe('breather');
-      for (const name of ['Begin focus', 'Change plan']) expect(buttonNamed(app.root, name)?.disabled).toBe(true);
+      // The breather keeps its one action in the session bar (#297).
+      expect(buttonNamed(app.root, 'Return early')?.disabled).toBe(false);
     });
   });
 

@@ -7,7 +7,9 @@
  * else cancels it (`cancelPick`). Every action asks `permits`: `Move` is
  * drawn disabled when no cell would take the building. During focus and
  * breathers it shows the lines alone. A planet clicked in the planet row
- * shows its lines alone (spec 07).
+ * shows its lines alone (spec 07). It is always on the hive screen, at one
+ * fixed size (DESIGN.md, The No-Shift Rule): with nothing selected it is empty.
+ * A click on the cell already inspected clears it.
  */
 import type { Signal } from '@preact/signals';
 import { inBivouac, isPlanet, permits, rallyInEffect, waitsFor, type Action, type GameState, type Intent } from '../engine/engine';
@@ -16,8 +18,8 @@ import { inspectorLines, planetLines } from './inspect';
 
 export interface InspectorProps {
   state: GameState;
-  /** The cell inspected, or a planet clicked in the planet row. */
-  cell: string;
+  /** The cell inspected, a planet clicked in the planet row, or null: the Inspector is empty. */
+  cell: string | null;
   dispatch: (action: Action) => void;
   now: () => number;
   /** The cell whose building `Move` has armed to move, or null: UI state, never saved. */
@@ -27,13 +29,14 @@ export interface InspectorProps {
 /**
  * A click on the map's cell `key`: with a move armed, the building moves
  * there when it may, and the Inspector follows it; any other click spends
- * the pick and inspects the cell.
+ * the pick and inspects the cell, or, on the cell already inspected, clears
+ * the Inspector.
  */
 export function clickCell(state: GameState, key: string, moving: Signal<string | null>, selected: Signal<string | null>, dispatch: (action: Action) => void, now: () => number): void {
   const from = moving.value;
   moving.value = null;
   if (from !== null) sender(state, dispatch, now)({ type: 'moveBuilding', from, to: key });
-  selected.value = key;
+  selected.value = from === null && selected.value === key ? null : key;
 }
 
 /**
@@ -49,6 +52,8 @@ export function cancelPick(doc: Document, moving: Signal<string | null>): () => 
 }
 
 export function Inspector({ state: s, cell, dispatch, now, moving }: InspectorProps) {
+  // Nothing selected: the empty slot, at the same size.
+  if (cell === null) return <aside class="inspector" aria-label="Inspector" data-empty="true" />;
   // A planet clicked in the planet row (spec 07): its lines, and nothing to do there.
   if (isPlanet(cell)) {
     return (

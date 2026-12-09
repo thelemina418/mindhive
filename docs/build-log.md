@@ -5477,3 +5477,47 @@ The code review of the integration branch (`t3/implement-issue-224`). None of th
 - **The built deeds read alone**: each achievement's deed is split into the defeats' part (`BY_DEFEATS`) and the built save's (`BY_DEEDS`), and `deedsReadout(deeds)` reads the second alone. The carried plate's `awardedLines` reads it instead of building a state with no defeats on Lilith.
 - **One climb helper for tests**: `src/engine/climb.test-helper.ts` gives `defeatsBelow(place)`, `climbedTo(shell or place)` on `shellAt`, `untimedSession` and `fallAndSwarm(state, at, to)`. `abyss.test.ts` (its named-shell list and `ShellId` cast), `numbered.test.ts`, `vows.test.ts` and `choronzon.test-helper.ts` read it. The Choronzon helper's `session` is `untimedSession` (no clash with the engine's `session`), and its `swarmedFrom` is `fallAndSwarm` over a minute.
 - **#283 moved no pace**: docs only.
+
+## Redesign after playing the rewrite (#300)
+
+A design grilling on 2026-12-08, after the author played the rewrite end to end, moved the Look from alchemical engraving to the living hive (`docs/design/philosophy.md`), replaced the build plan with placement and sites (ADR 0018, not yet built), added Naamah as the threshold shell, and parked a few ideas (`docs/design/parked.md`). These first four tickets needed no design.
+
+### #296 The Grimoire and Almanac open in every mode
+
+**Built**: `App.tsx` no longer forces the hive view or disables the view buttons outside tending; each hive or plan control still waits for tending in the engine (`permits`, `waitsFor`) and is drawn disabled in its own view. Tests in `session-bar.test.tsx` walk the views in focus, paused focus and a breather. Spec 03's focus-screen lines updated.
+
+**Improvised**
+
+- **Import and Clear save wait for tending.** With the Almanac open mid-session, either would throw the session away; `SaveControls` takes `locked`, drawn disabled outside tending. Export never waits.
+- **A habit's planet** changes only in the bivouac, always tending, so no disabled state was added.
+
+### #297 A breather keeps the map
+
+**Built**: a breather is a mode of the session bar (`Breather`, its clock counting down, `Return early` its one action); the map, ledger, Inspector and planet row stay as in focus. `BreatherNote` and its CSS are gone, and with them the planet row's read-only mode. Spec 03's Breather section and `design-full.md` updated.
+
+### #298 The map fills its space, with zoom and pan
+
+**Built**: `viewport.ts` (pure viewBox lens from `built-final`, plus `PAN_THRESHOLD_PX` and `dragged`) and `mapNavigation.ts` (drag pan, wheel and pinch zoom, a 200 ms glide, a jump under reduced motion; the click after a drag is swallowed). `ShellMap`'s `frameOf` frames the whole grid so the shell's heart is in the fitted view; the view resets to fit when the shell changes. The pan and zoom are a `useSignal` in `App`: never saved, never a tending action. The 40rem cap is gone. A `Fit` control under the map, enabled in every mode. Spec 06's "It never scrolls" replaced.
+
+**Improvised**
+
+- **The wheel zooms** (the game as built panned on a plain wheel); a sideways scroll pans.
+- **Space-to-pan and the zoom slider are dropped**; `Fit` is the one control.
+- **A cell takes a click anywhere inside it.** Held cells had no fill and took clicks only on their line; their ground now answers the pointer (`pointer-events: all`).
+
+### #299 Nothing on the hive screen shifts
+
+**Built**: The No-Shift Rule in `DESIGN.md` and `design-full.md` (frontmatter unchanged). The session bar is one 3.5rem row in every mode; the Inspector is always on screen at 9.5rem, scrolling inside, empty while nothing is selected; the ledger's slots reserve their widths and the top strip no longer wraps. `npm run measure -- --layout` (`scripts/measure-layout.ts`, its regions in `REGIONS`; `measure-layout-play.ts`) walks tending → focus → breather → tending with a cell selected and cleared, and fails if the session bar, ledger slots, map or Inspector move or resize.
+
+**Improvised**
+
+- **The panels under the map share one 7.5rem slot** that scrolls inside itself: without it the build plan's disclosure mid-focus took 43px from the map. #301 replaces the frame.
+- **A second click on the inspected cell clears it**, the only way to empty the Inspector (with a move armed, the click still spends the move).
+- **Royal jelly moved to the ledger's end**, so its arrival moves nothing.
+- **The Inspector's height is 9.5rem** (five lines and the actions row); the 6.5rem minimum in `DESIGN.md`'s frontmatter is unchanged.
+
+**Left for #301 and the redraw**: a return report pushes the map down while it is open; the `.dot-scale` line still takes height when it first appears (tiered bee marks replace it); the bivouac's ledger places jelly differently; the one-row bar doesn't wrap on a phone in focus; the glossary's and Grimoire's Breather still say "a step away from the screen" (true: the player chooses it).
+
+**Pace**: nothing moved. `TUNING`, `play` and the plain player are untouched.
+
+**Checks**: `npm run check`, `npm test` (955), `npm run measure -- --record` (1125 frames, 136 dots, 11 cells struck: passed) and `npm run measure -- --layout` (1671 frames over 12 steps, honey 0 → 1 232: nothing moved) on the merged branch.
