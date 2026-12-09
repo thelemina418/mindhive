@@ -1,0 +1,91 @@
+import { describe, expect, it } from 'vitest';
+import { affects, attackers, BUILDING_KINDS, front, hiveFront, mapCells, neighbours, posts, pushedOn, related, shellOf, strikes, type Buildings, type BuildingKind, type GameState } from './engine';
+import { fortCovers, spurStrike } from './front';
+import { nectaryHoney } from './hive';
+import { crafted } from './ground.test-helper';
+import { D } from './num';
+
+const sorted = (keys: readonly string[]) => [...keys].sort();
+const keys = (s: GameState) => mapCells(shellOf(s)).map((p) => p.key);
+
+// A new game's hive holds 0,0, 1,0, 1,-1 and 0,1; here 2,0 (a ×8 deposit) and 2,-1 are the hive's too, so a building on 1,0 has held ground and her ground beside it.
+const s = crafted({ '2,0': { side: 'hive' }, '2,-1': { side: 'hive' } }, 60);
+
+describe('what a building acts on (spec 04 and 07, the kinds)', () => {
+  it('a fort: its own cell and the held cells beside it, the cells it quickens', () => {
+    expect(sorted(affects(s, 'fort', '1,0'))).toEqual(['0,0', '0,1', '1,-1', '1,0', '2,-1', '2,0']);
+  });
+
+  it('a spur: her cells beside it, the cells it sharpens the strike on', () => {
+    expect(sorted(affects(s, 'spur', '1,0'))).toEqual(['1,1']);
+  });
+
+  it('a nectary: the held deposits beside it', () => {
+    expect(affects(s, 'nectary', '1,0')).toEqual(['2,0']);
+  });
+
+  it('a comb: only its own cell', () => {
+    expect(affects(s, 'comb', '1,0')).toEqual(['1,0']);
+  });
+
+  it('agrees with the engine’s own rules on every cell, for every kind, from every held cell', () => {
+    const rule: Record<BuildingKind, (b: Buildings, k: string) => boolean> = {
+      fort: (b, k) => s.map.cells[k]!.side === 'hive' && fortCovers(shellOf(s), b, k),
+      spur: (b, k) => s.map.cells[k]!.side === 'shell' && spurStrike(shellOf(s), b, k) > 1,
+      nectary: (b, k) => s.map.cells[k]!.side === 'hive' && s.map.cells[k]!.yield > 1 && nectaryHoney(shellOf(s), b, k) > 1,
+      comb: (b, k) => b[k] === 'comb',
+    };
+    for (const at of keys(s).filter((k) => s.map.cells[k]!.side === 'hive')) {
+      for (const kind of BUILDING_KINDS) {
+        const b: Buildings = { [at]: kind };
+        expect(sorted(affects(s, kind, at)), `${kind} on ${at}`).toEqual(sorted(keys(s).filter((k) => rule[kind](b, k))));
+      }
+    }
+  });
+});
+
+describe('a front cell’s attackers', () => {
+  it('a held front cell: her cells pressing it', () => {
+    const shell = shellOf(s);
+    for (const key of hiveFront(s)) {
+      const pressing = neighbours(shell, key).filter((n) => s.map.cells[n]?.side === 'shell');
+      expect(sorted(attackers(s, key)), key).toEqual(sorted(pressing));
+      expect(pushedOn(shell, s.map.cells, key)).toBeGreaterThan(0);
+    }
+  });
+
+  it('a cell of hers the soldiers strike: the post they strike it from, where soldiers stand', () => {
+    const struck = Object.keys(strikes(s));
+    expect(struck.length).toBeGreaterThan(0);
+    for (const key of struck) {
+      const [from] = attackers(s, key);
+      expect(attackers(s, key)).toHaveLength(1);
+      expect(neighbours(shellOf(s), key)).toContain(from);
+      expect(posts(s)[from!]?.soldiers).toBeGreaterThan(0);
+    }
+  });
+
+  it('none for a cell of hers on the front no soldier strikes, or a cell off the front', () => {
+    const idle = front(s).filter((k) => !(k in strikes(s)));
+    expect(idle.length).toBeGreaterThan(0);
+    for (const key of idle) expect(attackers(s, key)).toEqual([]);
+    expect(attackers(s, '0,0')).toEqual([]);
+    expect(attackers(s, '10,0')).toEqual([]);
+  });
+});
+
+describe('the cells the map marks for a pointed cell', () => {
+  it('a building’s cells, and on the front its attackers too, never the cell itself', () => {
+    const fort = { ...s, buildings: { '1,0': 'fort' as const } };
+    expect(sorted(related(fort, '1,0'))).toEqual(['0,0', '0,1', '1,-1', '1,1', '2,-1', '2,0']);
+    expect(related({ ...s, buildings: { '0,0': 'comb' as const } }, '0,0')).toEqual([]);
+  });
+
+  it('a held cell off the front with no building: none', () => {
+    expect(related(s, '0,0')).toEqual([]);
+  });
+
+  it('a cell gone from the map: none', () => {
+    expect(related(crafted({ '2,0': { side: 'hive', hold: D(1) } }), '99,99')).toEqual([]);
+  });
+});

@@ -66,6 +66,8 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves }:
   const moving = useSignal<string | null>(null);
   // The map's pan and zoom, kept across views and modes: view state, never saved, never a tending action.
   const viewport = useSignal<Viewport>(FIT);
+  // The cell a mouse points at on the map, previewed in the Inspector over the one selected (#302): UI state, never saved.
+  const pointed = useSignal<string | null>(null);
   // The column's tab on show, and the tabs disclosed while the page is open: a tab appears once and stays in its slot. UI state, never saved.
   const tab = useSignal<Tab>('orders');
   const disclosed = useRef(new Set<Tab>(['orders']));
@@ -147,12 +149,12 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves }:
         <div class="frame" data-bivouac={bivouac || undefined}>
           <main class="hive">
             {bivouac ? (
-              <ShellMap state={s} selected={selected} wall={wall} viewport={viewport} faint />
+              <ShellMap state={s} selected={selected} wall={wall} viewport={viewport} pointed={pointed} faint />
             ) : (
-              <ShellMap state={s} selected={selected} wall={wall} viewport={viewport} onCell={(key) => clickCell(s, key, moving, selected, dispatch, now)} />
+              <ShellMap state={s} selected={selected} wall={wall} viewport={viewport} pointed={pointed} onCell={(key) => clickCell(s, key, moving, selected, dispatch, now)} />
             )}
           </main>
-          <Column state={s} dispatch={dispatch} now={now} selected={selected} moving={moving} tab={tab} disclosed={disclosed.current} />
+          <Column state={s} dispatch={dispatch} now={now} selected={selected} pointed={pointed} moving={moving} tab={tab} disclosed={disclosed.current} />
         </div>
       )}
     </div>

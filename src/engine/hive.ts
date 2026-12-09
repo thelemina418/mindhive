@@ -155,7 +155,7 @@ function apportion(strikes: readonly { key: string; strike: number }[], soldiers
 }
 
 /** Where a striker against `key` stands: the shallowest hive cell beside it, ties by key. A dot never stands on shell ground. */
-function strikerPost(shell: Shell, cells: Readonly<Record<string, Cell>>, key: string): string {
+export function strikerPost(shell: Shell, cells: Readonly<Record<string, Cell>>, key: string): string {
   const beside = neighbours(shell, key).filter((k) => cells[k]?.side === 'hive');
   return beside.sort((a, b) => depthOf(a) - depthOf(b) || (a < b ? -1 : 1))[0] ?? HEART;
 }

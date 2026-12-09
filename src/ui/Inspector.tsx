@@ -9,7 +9,9 @@
  * breathers it shows the lines alone. A planet clicked in the planet row
  * shows its lines alone (spec 07). It is always on the hive screen, at one
  * fixed size (DESIGN.md, The No-Shift Rule): with nothing selected it is empty.
- * A click on the cell already inspected clears it.
+ * A click on the cell already inspected clears it. On desktop the column
+ * hands it the cell a mouse points at, over the one clicked (#302; DESIGN.md,
+ * The Pointing Rule), so pointing previews and a click pins.
  */
 import type { Signal } from '@preact/signals';
 import { inBivouac, isPlanet, permits, rallyInEffect, waitsFor, type Action, type GameState, type Intent } from '../engine/engine';
