@@ -81,7 +81,7 @@ describe('the caste mix (spec 04, Orders)', () => {
  */
 function craftedFront(push: Push): GameState {
   const cells: Record<string, Partial<Cell>> = {};
-  for (const [key, cell] of Object.entries(initialState(5).map.cells)) if (cell.side === 'shell') cells[key] = { yield: 1 };
+  for (const [key, cell] of Object.entries(initialState(5, 'lilith').map.cells)) if (cell.side === 'shell') cells[key] = { yield: 1 };
   for (const key of ['2,-1', '3,-2', '4,-2', '5,-2', '5,-1', '6,-1', '7,-1']) cells[key] = { side: 'hive', hold: D(100) };
   cells['0,3'] = { yield: 8 };
   cells['5,1'] = { yield: 4 };
@@ -110,7 +110,7 @@ describe('the push (spec 04, Orders)', () => {
 
   it('counts the heart push along the ground, never across a gap', () => {
     // The barb at 9,1 is 2 cells from her heart straight, as 10,0 is, but its way runs back up the barb and round the hook: 6 to 10,0's 5.
-    const key = pushKey(LILITH, initialState(5).map.cells, 'heart');
+    const key = pushKey(LILITH, initialState(5, 'lilith').map.cells, 'heart');
     expect([hexDistance('9,1', LILITH_HEART), hexDistance('10,0', LILITH_HEART)]).toEqual([2, 2]);
     expect([key('9,1'), key('10,0')]).toEqual([6, 5]);
   });
@@ -151,7 +151,7 @@ describe('the orders’ readouts (spec 04, Orders)', () => {
   it('says so when nothing is struck', () => {
     // A deep front 7 soldiers could not hold (push.test.ts): every soldier guards.
     const cells: Record<string, Partial<Cell>> = {};
-    for (const key of Object.keys(initialState(5).map.cells)) if (depthOf(LILITH, key) <= 4) cells[key] = { side: 'hive', hold: D(100) };
+    for (const key of Object.keys(initialState(5, 'lilith').map.cells)) if (depthOf(LILITH, key) <= 4) cells[key] = { side: 'hive', hold: D(100) };
     expect(readouts(crafted(cells, 20))).toEqual(['Soldiers · 35% · strike 0/s', 'Push · wide · nothing to strike']);
   });
 });

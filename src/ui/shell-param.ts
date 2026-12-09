@@ -1,7 +1,7 @@
 /**
  * Development builds only (main.tsx guards it with `import.meta.env.DEV`, so
  * production compiles it out): `?shell=ghagsheblah` begins a new game on that
- * shell instead of Lilith, so `npm run measure -- --shell` can watch the glance
+ * shell instead of Naamah, so `npm run measure -- --shell` can watch the glance
  * on any shell's ground (spec 06, The map); `?standing=spur` or
  * `?standing=nectary` begins it with one standing (`npm run measure --
  * --spur`, `--nectary`, spec 07), and `?standing=nurse` with nurses
@@ -13,10 +13,10 @@ import { siteFor } from '../pace/sites';
 /** The nurse share `?standing=nurse` begins with, in whole percent: a fifth of the first brood hatched as nurses. */
 const NURSES = 20;
 
-/** The shell `?shell=` names, or Lilith without a shell of the ladder named. */
+/** The shell `?shell=` names, or Naamah without a shell of the ladder named. */
 export function shellParam(search: string): ShellId {
   const named = new URLSearchParams(search).get('shell');
-  return isShellId(named) ? named : 'lilith';
+  return isShellId(named) ? named : 'naamah';
 }
 
 /** Each kind `?standing=` can name: the planet time that grants it, and how many seconds of play it may take to reach a site. */

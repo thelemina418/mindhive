@@ -39,7 +39,7 @@ describe('push back (spec 02, The simulation, step 5)', () => {
   it('never loses the Heart or the cells beside it, and the brood grows over 8 hours with no ground gained', () => {
     // Every shell cell held far past any strike: nothing falls in 8 hours.
     const cells: Record<string, Partial<Cell>> = {};
-    for (const key of Object.keys(initialState(5).map.cells)) if (key !== HEART && !neighbours(LILITH, HEART).includes(key)) cells[key] = { hold: D(1e12) };
+    for (const key of Object.keys(initialState(5, 'lilith').map.cells)) if (key !== HEART && !neighbours(LILITH, HEART).includes(key)) cells[key] = { hold: D(1e12) };
     for (const key of neighbours(LILITH, HEART)) cells[key] = { hold: D(0.01) };
     const start = crafted(cells, 0);
     const s = advance(start, 8 * HOUR, 'focus');
@@ -62,14 +62,14 @@ describe('strike only holdable ground (spec 02, The simulation, step 3)', () => 
 
   it('may always strike Lilith’s heart', () => {
     const cells: Record<string, Partial<Cell>> = {};
-    for (const key of Object.keys(initialState(5).map.cells)) if (depthOf(LILITH, key) <= 16) cells[key] = { side: 'hive', hold: D(100) };
+    for (const key of Object.keys(initialState(5, 'lilith').map.cells)) if (depthOf(LILITH, key) <= 16) cells[key] = { side: 'hive', hold: D(100) };
     expect(Object.keys(strikes(crafted(cells, 20)))).toEqual([LILITH_HEART]);
   });
 
   it('stalls with nothing it could hold: no strike, every soldier guarding the hive’s front cells, still harvesting', () => {
     // Hold every cell to depth 4: a deep front (2,3 3,2 5,-2 5,-3) no 7 soldiers could hold.
     const cells: Record<string, Partial<Cell>> = {};
-    for (const key of Object.keys(initialState(5).map.cells)) if (depthOf(LILITH, key) <= 4) cells[key] = { side: 'hive', hold: D(100) };
+    for (const key of Object.keys(initialState(5, 'lilith').map.cells)) if (depthOf(LILITH, key) <= 4) cells[key] = { side: 'hive', hold: D(100) };
     const s = crafted(cells, 20);
     expect(strikes(s)).toEqual({});
     const p = posts(s);
@@ -103,7 +103,7 @@ describe('the front’s word (spec 02, Drawing it)', () => {
   });
 
   it('reads Holding in a new game, and Stalled once nothing changed hands for 10 minutes', () => {
-    const s = freeze(initialState(5));
+    const s = freeze(initialState(5, 'lilith'));
     expect(frontWord(s)).toBe('Holding');
     expect(frontWord(advance(s, 599, 'focus'))).toBe('Holding');
     expect(frontWord(advance(s, 600, 'focus'))).toBe('Stalled');

@@ -13,7 +13,7 @@ const MIN = 60_000;
  */
 function craftedFront(): GameState {
   const cells: Record<string, Partial<Cell>> = {};
-  for (const [key, cell] of Object.entries(initialState(5).map.cells)) if (cell.side === 'shell') cells[key] = { yield: 1 };
+  for (const [key, cell] of Object.entries(initialState(5, 'lilith').map.cells)) if (cell.side === 'shell') cells[key] = { yield: 1 };
   for (const key of ['2,-1', '3,-2', '4,-2', '5,-2', '5,-1', '6,-1', '7,-1']) cells[key] = { side: 'hive', hold: D(100) };
   return crafted(cells, 10000);
 }

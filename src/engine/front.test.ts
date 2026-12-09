@@ -6,7 +6,7 @@ import { crafted, held, LILITH_HEART } from './ground.test-helper';
 describe('the strike (spec 02, The simulation, step 3)', () => {
   it('finds the front: the shell’s cells beside the hive’s', () => {
     // The hive holds 0,0 1,0 1,-1 0,1; beside them on Lilith's ground (0,-1, -1,1, -1,2 and 1,-2 are off her formation) are five cells.
-    expect([...front(initialState(5))].sort()).toEqual(['0,2', '1,1', '2,-1', '2,-2', '2,0']);
+    expect([...front(initialState(5, 'lilith'))].sort()).toEqual(['0,2', '1,1', '2,-1', '2,-2', '2,0']);
   });
 
   it('splits 60/25/15 over the three best cells, ranked wide: shallowest, nearest to falling, then key', () => {
@@ -25,7 +25,7 @@ describe('the strike (spec 02, The simulation, step 3)', () => {
 
   it('gives all of the strike to the only cell on the front', () => {
     const cells: Record<string, Partial<Cell>> = {};
-    for (const key of Object.keys(initialState(5).map.cells)) cells[key] = { side: 'hive' };
+    for (const key of Object.keys(initialState(5, 'lilith').map.cells)) cells[key] = { side: 'hive' };
     cells[LILITH_HEART] = { side: 'shell' };
     expect(strikes(crafted(cells, 100))).toEqual({ [LILITH_HEART]: 35 });
   });
@@ -34,7 +34,7 @@ describe('the strike (spec 02, The simulation, step 3)', () => {
 /** Every cell the hive's but Lilith's heart, at `hold`. */
 function besieged(hold: number): GameState {
   const cells: Record<string, Partial<Cell>> = {};
-  for (const key of Object.keys(initialState(5).map.cells)) cells[key] = { side: 'hive', hold: D(100) };
+  for (const key of Object.keys(initialState(5, 'lilith').map.cells)) cells[key] = { side: 'hive', hold: D(100) };
   cells[LILITH_HEART] = { side: 'shell', hold: D(hold) };
   return crafted(cells, 100);
 }
@@ -60,7 +60,7 @@ describe('strike, take and recover (spec 02, The simulation, steps 3–5)', () =
   });
 
   it('grows the hive’s ground over an advance from a new game', () => {
-    const start = initialState(5);
+    const start = initialState(5, 'lilith');
     const s = advance(start, 3600, 'focus');
     expect(held(s).length).toBeGreaterThan(held(start).length);
     for (const key of held(s)) expect(s.map.cells[key]!.hold.toNumber()).toBeLessThanOrEqual(100);
@@ -77,8 +77,8 @@ describe('strike, take and recover (spec 02, The simulation, steps 3–5)', () =
   });
 
   it('gives the same map for one advance as for many', () => {
-    const one = advance(initialState(5), 1800, 'focus');
-    let many = initialState(5);
+    const one = advance(initialState(5, 'lilith'), 1800, 'focus');
+    let many = initialState(5, 'lilith');
     for (let t = 0; t < 1800; t += 0.7) many = advance(many, Math.min(0.7, 1800 - t), 'focus');
     expect(many.map).toEqual(one.map);
     expect(many.hive).toEqual(one.hive);

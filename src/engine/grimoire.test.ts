@@ -21,7 +21,7 @@ describe('the Grimoire’s entries (spec 03, Grimoire)', () => {
       { concept: 'Push', seen: false },
       { concept: 'Front', seen: false },
       { concept: 'Shell', seen: false },
-      { concept: 'Lilith', seen: false },
+      { concept: 'Naamah', seen: false },
     ]);
     expect(hasUnseen(fresh)).toBe(true);
   });
@@ -31,7 +31,7 @@ describe('the Grimoire’s entries (spec 03, Grimoire)', () => {
     const read = acted(fresh, { type: 'readEntry', concept: 'Heart', at: 0 });
     expect(grimoireEntries(read).find((e) => e.concept === 'Heart')!.seen).toBe(true);
     expect(hasUnseen(read)).toBe(true);
-    const all = acted(read, ...(['Bee', 'Caste', 'Order', 'Push', 'Front', 'Shell', 'Lilith'] as const).map((concept) => ({ type: 'readEntry' as const, concept, at: 0 })));
+    const all = acted(read, ...(['Bee', 'Caste', 'Order', 'Push', 'Front', 'Shell', 'Naamah'] as const).map((concept) => ({ type: 'readEntry' as const, concept, at: 0 })));
     expect(hasUnseen(all)).toBe(false);
   });
 
@@ -61,7 +61,7 @@ describe('the Grimoire’s entries (spec 03, Grimoire)', () => {
 
   /** The minute `concept` first shows and the minute its entry is first listed, playing `minutes` from a new game on `seed`; throws if the entry is ever unlisted. */
   function firstShown(concept: Shown, seed: number, minutes: number) {
-    let s = acted(advanceTo(initialState(seed), 0), { type: 'beginFocus', habit: null, minutes: null, at: 0 });
+    let s = acted(advanceTo(initialState(seed, 'lilith'), 0), { type: 'beginFocus', habit: null, minutes: null, at: 0 });
     let shows: number | null = null;
     let listedAt: number | null = null;
     let hidden = false;
@@ -100,7 +100,7 @@ describe('the Grimoire’s entries (spec 03, Grimoire)', () => {
   it('lists Stall from the minute the front first reads Stalled, and keeps it once the word changes', () => {
     // On seed 0, in 180-minute sessions, the front first stalls 134 minutes in, on Lilith's formation,
     // and reads Advancing again at 136. A stingers level is bought after the third session besides.
-    let s = advanceTo(initialState(0), 0);
+    let s = advanceTo(initialState(0, 'lilith'), 0);
     let shows: number | null = null;
     let listedAt: number | null = null;
     let hidden = false;
@@ -147,12 +147,12 @@ describe('the Grimoire’s entries (spec 03, Grimoire)', () => {
 
   it('keeps the entries in the Grimoire’s order', () => {
     // On seed 4, three 180-minute sessions: the front stalls 134 minutes in.
-    let s = acted(advanceTo(initialState(4), 0), { type: 'createHabit', name: 'Writing', planet: 'Moon', at: 0 });
+    let s = acted(advanceTo(initialState(4, 'lilith'), 0), { type: 'createHabit', name: 'Writing', planet: 'Moon', at: 0 });
     for (let session = 0; session < 3; session++) {
       const at = (session + 1) * 180 * MIN;
       s = acted(advanceTo(acted(s, { type: 'beginFocus', habit: 'h1', minutes: 180, at: session * 180 * MIN }), at), { type: 'dismiss', at });
     }
     const ended = acted(s, { type: 'takeBreather', at: 540 * MIN });
-    expect(listed(ended)).toEqual(['Opening', 'Heart', 'Bee', 'Caste', 'Order', 'Push', 'Front', 'Stall', 'Deposit', 'Honey', 'Building', 'Comb', 'Fort', 'Placement', 'Site', 'Deployment', 'Allowance', 'Strength', 'Brood', 'Stingers', 'Wax', 'Shell', 'Lilith', 'Focus session', 'Breather', 'Habit', 'Planet level', 'Blessing']);
+    expect(listed(ended)).toEqual(['Opening', 'Heart', 'Bee', 'Caste', 'Order', 'Push', 'Front', 'Stall', 'Deposit', 'Honey', 'Building', 'Comb', 'Fort', 'Placement', 'Site', 'Deployment', 'Allowance', 'Strength', 'Brood', 'Stingers', 'Wax', 'Shell', 'Naamah', 'Lilith', 'Focus session', 'Breather', 'Habit', 'Planet level', 'Blessing']);
   });
 });

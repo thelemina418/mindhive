@@ -122,9 +122,9 @@ describe('version 9 of the save: the ladder', () => {
     }
   });
 
-  it('starts a built save’s import on Lilith with no defeats and no royal jelly, as before', () => {
+  it('starts a built save’s import on Naamah, as a new game, with no defeats and no royal jelly (#305)', () => {
     const imported = importBuilt(JSON.parse(BUILT_V30));
-    expect(imported.ladder).toEqual({ shell: 'lilith', defeats: [] });
+    expect(imported.ladder).toEqual({ shell: 'naamah', defeats: [] });
     expect(imported.jelly.toNumber()).toBe(0);
     expect(imported.vows).toEqual([]);
   });

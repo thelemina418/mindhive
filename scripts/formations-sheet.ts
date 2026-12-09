@@ -3,7 +3,9 @@
  * few seeds of a numbered shell's, drawn in the shell's hue at the size the
  * map fits it to at 1280 × 800 (`GLANCE`), depth shaded along the ground, the
  * Heart and her heart marked, each cell's depth written small. One PNG a
- * formation, for the author to review a formation by eye.
+ * formation, for the author to review a formation by eye. Naamah's comes
+ * first (#305), and her sigil closer, beside Lilith's (`sigil-naamah.png`).
+ * A deposit the formation fixes is marked with its yield.
  *
  *   npx tsx scripts/formations-sheet.ts <out-dir> [--places 11] [--seeds 1,2,3,4]
  *
@@ -47,6 +49,7 @@ function page(title: string, formation: Formation, hue: string, sigil: readonly 
       if (key === formation.hiveHeart) mark = `<polygon points="${hex(x, y, s * 0.62)}" fill="none" stroke="#2a1806" stroke-width="${s * 0.09}"/><polygon points="${hex(x, y, s * 0.42)}" fill="none" stroke="#2a1806" stroke-width="${s * 0.09}"/>`;
       else if (key === formation.shellHeart)
         mark = `<polygon points="${hex(x, y, s * 0.86)}" fill="none" stroke="${hue}" stroke-width="${s * 0.12}"/><g transform="translate(${x},${y}) scale(${(s * 1.2) / 100})" fill="none" stroke="${hue}" stroke-width="7" stroke-linecap="round">${sigil.map((d) => `<path d="${d}"/>`).join('')}</g>`;
+      else if (formation.deposits?.[key]) mark = `<text x="${x}" y="${y + s * 0.18}" font-size="${s * 0.42}" text-anchor="middle" fill="${hue}">×${formation.deposits[key]} · ${d}</text>`;
       else mark = `<text x="${x}" y="${y + s * 0.18}" font-size="${s * 0.5}" text-anchor="middle" fill="${d <= 1 ? "#2a1806" : hue}" opacity="0.75">${d}</text>`;
       return `<polygon points="${hex(x, y, s * 0.97)}" fill="${fill}" stroke="${GROUND}" stroke-width="${s * 0.06}"/>${mark}`;
     })
@@ -58,6 +61,28 @@ function page(title: string, formation: Formation, hue: string, sigil: readonly 
 <rect x="0.5" y="${HEADER + 0.5}" width="${W - 1}" height="${H - 1}" fill="none" stroke="#3a3020"/>${cells}</svg></body></html>`;
 }
 
+/** One sigil drawn at `px` across on her heart's hex, filled as her shallowest ground: as the map draws it on her heart. */
+function sigilAt(x: number, y: number, px: number, hue: string, sigil: readonly string[]): string {
+  const s = px / SQRT3;
+  const strokes = sigil.map((d) => `<path d="${d}"/>`).join('');
+  return `<polygon points="${hex(x, y, s * 0.97)}" fill="${shellFill(hue, 0)}" stroke="${GROUND}" stroke-width="${s * 0.06}"/><polygon points="${hex(x, y, s * 0.86)}" fill="none" stroke="${hue}" stroke-width="${s * 0.12}"/><g transform="translate(${x},${y}) scale(${(s * 1.2) / 100})" fill="none" stroke="${hue}" stroke-width="7" stroke-linecap="round">${strokes}</g>`;
+}
+
+/** Naamah's sigil closer, beside Lilith's: each large, at her map's cell size and at the glance's floor (44 px), and her hue's swatch. */
+function sigilPage(): string {
+  const { width: W, height: H } = GLANCE.map;
+  const [naamah, lilith] = [lookOf({ id: 'naamah' }), lookOf({ id: 'lilith' })];
+  const column = (cx: number, name: string, look: typeof naamah, mapPx: number): string =>
+    `<text x="${cx}" y="${HEADER + 30}" font-size="20" text-anchor="middle" fill="#c9a45c">${name} · ${look.hue}</text>` +
+    sigilAt(cx, HEADER + 230, 340, look.hue, look.sigil) +
+    sigilAt(cx - 70, HEADER + 500, mapPx, look.hue, look.sigil) +
+    sigilAt(cx + 90, HEADER + 500, GLANCE.cellPx, look.hue, look.sigil) +
+    `<text x="${cx - 70}" y="${HEADER + 590}" font-size="13" text-anchor="middle" fill="#c9a45c">${mapPx.toFixed(0)} px, her map at fit</text><text x="${cx + 90}" y="${HEADER + 590}" font-size="13" text-anchor="middle" fill="#c9a45c">44 px</text>`;
+  return `<!doctype html><html><body style="margin:0;background:${GROUND}"><svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H + HEADER}" style="display:block;font-family:Georgia,serif">
+<rect width="${W}" height="${H + HEADER}" fill="${GROUND}"/><text x="16" y="34" font-size="20" fill="#c9a45c">Naamah's sigil, the open door made a maw, beside Lilith's</text>
+${column(W / 4, 'Naamah', naamah, cellPxAtFit(FORMATIONS.naamah))}${column((3 * W) / 4, 'Lilith', lilith, cellPxAtFit(FORMATIONS.lilith))}</svg></body></html>`;
+}
+
 async function main(): Promise<void> {
   const args = process.argv.slice(2);
   const out = args[0];
@@ -66,7 +91,8 @@ async function main(): Promise<void> {
   const places = flag('--places', '11').split(',').map(Number);
   const seeds = flag('--seeds', '1,2,3,4').split(',').map(Number);
   await mkdir(out, { recursive: true });
-  const sheets: [string, string][] = SHELLS.map((shell, i) => [`${String(i + 1).padStart(2, '0')}-${shell.id}`, page(shell.name, FORMATIONS[shell.id as keyof typeof FORMATIONS], lookOf(shell).hue, lookOf(shell).sigil)]);
+  const sheets: [string, string][] = [['sigil-naamah', sigilPage()]];
+  sheets.push(...SHELLS.map((shell, i) => [`${String(i).padStart(2, '0')}-${shell.id}`, page(shell.name, FORMATIONS[shell.id as keyof typeof FORMATIONS], lookOf(shell).hue, lookOf(shell).sigil)] as [string, string]));
   for (const place of places) {
     const look = lookOf(shellAt(place));
     for (const seed of seeds) sheets.push([`numbered-${place}-seed-${seed}`, page(`Shell ${place} · seed ${seed} · ${gapLines(place)} gap lines`, numberedFormation(seed, place), look.hue, look.sigil)]);

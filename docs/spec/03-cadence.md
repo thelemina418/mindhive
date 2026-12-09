@@ -84,6 +84,7 @@ Exactly one Goal line, from a fixed priority list that later chunks extend. It n
                                               [Begin]
   ```
 
+- *(#305, approved by the author on 2026-12-09: the first screen names Naamah, not Lilith, and its Goal reads `Take Naamah's heart`; spec 06, Naamah, the threshold.)*
 - **The first screen** in this chunk holds six things: the map (the Heart, its first ground, its bees), Lilith's ground and her heart, the front, the honey count, the Goal, and `Begin focus`. Chunk 04 adds the orders, the seventh.
 - The Almanac and the Grimoire appear after the first session ends.
 

@@ -51,7 +51,9 @@ describe('a later shell in play (spec 06, Shells)', () => {
 
   it('is named by the Goal', () => {
     const s = crafted({ '2,0': { side: 'hive', yield: 4 } }, 20, 'samael');
-    expect(goal(s)).toBe('Place a comb on a deposit');
+    // No honey: the comb's line waits for the buildings panel (#305).
+    expect(goal(s)).toBe("Take Samael's heart");
+    expect(goal({ ...s, honey: D(1e6) })).toBe('Place a comb on a deposit');
     expect(goal({ ...s, buildings: { '2,0': 'comb' } })).toBe("Take Samael's heart");
     expect(goal(advance(lastCell(), 1, 'focus'))).toBe('Swarm');
   });

@@ -11,8 +11,8 @@ describe('the development shell', () => {
     for (const shell of ['choronzon', 'satariel', 'ghagiel', 'thaumiel'] as const) expect(shellParam(`?shell=${shell}`)).toBe(shell);
   });
 
-  it('begins on Lilith without a shell of the ladder named', () => {
-    for (const search of ['', '?shell=', '?shell=kether', '?speed=30']) expect(shellParam(search), search).toBe('lilith');
+  it('begins on Naamah without a shell of the ladder named', () => {
+    for (const search of ['', '?shell=', '?shell=kether', '?speed=30']) expect(shellParam(search), search).toBe('naamah');
   });
 });
 

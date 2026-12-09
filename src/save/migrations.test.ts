@@ -3,7 +3,7 @@ import { createSaveStore } from './store';
 import { encode } from './codec';
 import { envelopeSeed } from './migrations';
 import { importBuilt } from './built-import';
-import { advanceTo, bees, initialState, layOut, returnReport, type GameState, type ReportStart } from '../engine/engine';
+import { advanceTo, bees, initialState, layOut, returnReport, shellById, type GameState, type ReportStart } from '../engine/engine';
 import { acted, focusing, habited } from '../engine/cadence.test-helper';
 import { focusingPlaced, saved, savedMore } from '../engine/saved.test-helper';
 
@@ -29,13 +29,14 @@ describe('version 2 of the save: the map', () => {
     expect(map(5)).not.toEqual(map(6));
   });
 
-  it('lays out a fresh Lilith for a built save, seeded from its envelope', () => {
+  it('lays out a fresh Naamah for a built save, seeded from its envelope, as a new game (#305)', () => {
     const built = JSON.parse(BUILT_V30);
-    expect(importBuilt(built).map).toEqual(layOut(envelopeSeed(built.savedAt, built.revision), LILITH));
+    expect(importBuilt(built).map).toEqual(layOut(envelopeSeed(built.savedAt, built.revision), shellById('naamah')));
+    expect(importBuilt(built).ladder.shell).toBe('naamah');
   });
 
   it('round-trips a map exactly, holds included', () => {
-    const state = { ...played, map: initialState(99).map };
+    const state = { ...played, map: initialState(99, 'lilith').map };
     const text = createSaveStore(fakeStorage()).exportText(state);
     expect(JSON.parse(text).version).toBe(13);
     expect(createSaveStore(fakeStorage()).importText(text)).toEqual({ ok: true, state });

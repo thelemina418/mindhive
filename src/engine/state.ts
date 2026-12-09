@@ -144,10 +144,10 @@ export const attempt = (seed: number, shell: ShellId, brood: number = TUNING.bro
 
 /**
  * A new game: tending, no habits, nothing credited, the Opening unseen, and
- * Lilith (or `shell`, for a test or a crafted game) laid out from `seed`. The
+ * Naamah, the threshold (or `shell`, for a test or a crafted game), laid out from `seed`. The
  * host draws the seed for a new game; the default is for tests and shape checks.
  */
-export const initialState = (seed = 0, shell: ShellId = 'lilith'): GameState => ({
+export const initialState = (seed = 0, shell: ShellId = 'naamah'): GameState => ({
   session: session('tending', null),
   credited: 0,
   planetTime: {},

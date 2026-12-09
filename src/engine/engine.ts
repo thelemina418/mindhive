@@ -28,7 +28,7 @@ export * from './action';
 export * from './habit-lookups';
 export { TUNING } from './tuning';
 export { axialOf, neighbours, depthOf, distance, fullShellHold, HEART, heartOf, hexDistance, keyOf, layOut, mapCells, type Cell, type Place, type ShellMap, type Side, type Yield } from './map';
-export { groundOf, isShellId, LAST_NAMED, ladderTo, SHELLS, shellAt, shellById, shellOf, type NamedShellId, type NumberedShellId, type Shell, type ShellId } from './shells';
+export { groundOf, isShellId, LAST_NAMED, ladderTo, NAAMAH_ID, NAAMAH_PLACE, SHELLS, shellAt, shellById, shellOf, type NamedShellId, type NumberedShellId, type Shell, type ShellId } from './shells';
 export { toSeed } from './rng';
 export { isShare, ordersReadout, SHARE_STEP } from './orders';
 export { byRally, nearestRally, rallyInEffect, scattered } from './rally';

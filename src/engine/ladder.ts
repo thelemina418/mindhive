@@ -5,7 +5,7 @@
  * Pure.
  */
 import { add, D, div, gt, mul, sub, ZERO, type Num } from './num';
-import { CHORONZON, shellAt, shellById, shellOf, type Shell, type ShellId } from './shells';
+import { CHORONZON, NAAMAH_PLACE, shellById, shellOf, type Shell, type ShellId } from './shells';
 import { TUNING } from './tuning';
 import { vowBounty } from './vows';
 import type { Defeat, GameState, ReportStart, VowId } from './state';
@@ -13,14 +13,20 @@ import type { Defeat, GameState, ReportStart, VowId } from './state';
 /** How many times `shell` has fallen among `defeats`. */
 export const defeatsOf = (defeats: readonly Defeat[], shell: ShellId): number => defeats.filter((d) => d.shell === shell).length;
 
-/** Whether `shell` is open on the ladder: Lilith always, every other on the first defeat of the one before. Jelly never opens one. */
+/**
+ * Whether `shell` is open on the ladder (spec 06, Naamah, the threshold):
+ * Naamah always; any other once a shell has fallen and its place is at most
+ * one above the highest place fallen. For a game begun on Naamah that is the
+ * first defeat of the one before; a save from before her keeps every shell it
+ * had open, and gains her, not fallen. Jelly never opens one.
+ */
 export function opens(defeats: readonly Defeat[], shell: ShellId): boolean {
   const place = shellById(shell).place;
-  return place === 0 || defeatsOf(defeats, shellAt(place - 1).id) > 0;
+  return place === NAAMAH_PLACE || (defeats.length > 0 && place <= highestFallen(defeats) + 1);
 }
 
-/** The highest place on the ladder among `defeats`' shells, or Lilith's (0) with none. */
-export const highestFallen = (defeats: readonly Defeat[]): number => Math.max(0, ...defeats.map((d) => shellById(d.shell).place));
+/** The highest place on the ladder among `defeats`' shells, or Naamah's (−1) with none. */
+export const highestFallen = (defeats: readonly Defeat[]): number => Math.max(NAAMAH_PLACE, ...defeats.map((d) => shellById(d.shell).place));
 
 /**
  * The royal jelly `shell` pays on a defeat with `before` defeats of it already

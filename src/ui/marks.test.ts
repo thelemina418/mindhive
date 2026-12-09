@@ -12,7 +12,7 @@ import { centre, R } from './geometry';
 
 /** A new game (seed 3) with `brood` bees and the cells given set by hand: broods and ground no play reaches, as the hive takes ground while its brood grows. */
 function game(brood: number, cells: Record<string, Partial<Cell>> = {}): GameState {
-  const s = initialState(3);
+  const s = initialState(3, 'lilith');
   const all = { ...s.map.cells };
   for (const [k, c] of Object.entries(cells)) all[k] = { ...all[k]!, ...c };
   return { ...s, hive: { ...s.hive, ...broodOf(brood) }, map: { ...s.map, cells: all } };

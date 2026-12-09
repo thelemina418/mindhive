@@ -39,7 +39,7 @@ describe('version 13 of the save: placement and sites (spec 04, Placement and si
   });
 
   it('refuses sites or a Temenos mark of the wrong shape', () => {
-    const fresh = initialState();
+    const fresh = initialState(0, 'lilith');
     const wrong: GameState[] = [
       { ...fresh, sites: { '99,99': 'comb' } },
       { ...fresh, sites: { '1,0': 'tower' as never } },

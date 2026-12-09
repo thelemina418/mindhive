@@ -21,21 +21,25 @@ Nothing opens because a lifetime total crossed a line. The next shell opens beca
 
 Credited hours from the start, for the pace runner's plain player. A shell's time is from the first defeat of the shell before it to its own first defeat, including any farming and vows the plain player chooses on the way.
 
+*#305, approved by the author on 2026-12-09: Naamah, the threshold, comes first, taking no number, and every later shell's cumulative target moves 1 hour later; each shell's own time is unchanged. The numbers are #308's to re-derive (spec 06, Naamah, the threshold).*
+
 | # | Shell | Sphere it is averse to | Time for it | Falls at (cumulative) |
 |---|---|---|---|---|
-| 1 | Lilith | Malkuth | 3h | 3h |
-| 2 | Gamaliel | Yesod | 4h | 7h |
-| 3 | Samael | Hod | 5.5h | 12.5h |
-| 4 | A'arab Zaraq | Netzach | 7.5h | 20h |
-| 5 | Thagirion | Tiphareth | 10h | 30h |
-| 6 | Golachab | Geburah | 13.5h | 43.5h |
-| 7 | Gha'agsheblah | Chesed | 18h | 61.5h |
-| — | **Choronzon** | Da'ath, the Abyss | **50h** | **111.5h** |
-| 8 | Satariel | Binah | 30h | 141.5h |
-| 9 | Ghagiel | Chokmah | 38h | 179.5h |
-| 10 | Thaumiel | Kether | 45h | 224.5h |
+| — | **Naamah**, the threshold | none | about 1h (0:40 to 1:40, the first session or two) | 1h |
+| 1 | Lilith | Malkuth | 3h | 4h |
+| 2 | Gamaliel | Yesod | 4h | 8h |
+| 3 | Samael | Hod | 5.5h | 13.5h |
+| 4 | A'arab Zaraq | Netzach | 7.5h | 21h |
+| 5 | Thagirion | Tiphareth | 10h | 31h |
+| 6 | Golachab | Geburah | 13.5h | 44.5h |
+| 7 | Gha'agsheblah | Chesed | 18h | 62.5h |
+| — | **Choronzon** | Da'ath, the Abyss | **50h** | **112.5h** |
+| 8 | Satariel | Binah | 30h | 142.5h |
+| 9 | Ghagiel | Chokmah | 38h | 180.5h |
+| 10 | Thaumiel | Kether | 45h | 225.5h |
 | 11+ | Numbered shells | — | each about 1.35× the last | endless |
 
+- **Naamah is the threshold** (#305): small, open from the start, falling within the first session or two so the whole loop (fall, bounty, swarm, bivouac) is seen early. She is outside the 1.35× trend and takes no number.
 - The seven lower shells grow by about 1.35× each.
 - **Choronzon is the biggest single wall**: the longest time for any shell, and the longest stall. It scatters the rally marker, so it falls to the build alone.
 - **Crossing the Abyss pays a burst** (spec 08, Settled): Choronzon's first bounty is × `abyss.bounty` (starting ×3) over what her place pays, and the three supernal shells' tables are tuned below the trend, so they fall faster than the climb before the wall would predict (30h, 38h, 45h against about 33h, 44h, 60h). Her achievement, Transitus, is no larger than any other.

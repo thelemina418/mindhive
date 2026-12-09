@@ -108,14 +108,15 @@ describe('the report’s planet lines', () => {
         { planet: 'Saturn' as const, level: 7 },
         { planet: 'Sun' as const, level: 11 },
       ],
-      report: report({ credited: 70, reached: [...report().reached, at('lilith-falls', 1.5)], achievements: [{ id: 'examen', hours: 0 }] }),
+      report: report({ credited: 70, reached: [...report().reached, at('lilith-falls', 4)], achievements: [{ id: 'examen', hours: 0 }] }),
     };
     const out = formatReport(report(), 0, imported);
     expect(out).toEqual(
       expect.arrayContaining([
         'Imported start, the built-v30 fixture’s planet time and deeds, to Choronzon’s fall (reported, not judged) · ♄ 7 · ☉ 11',
         '  Achievements held, each first held at · Examen 0:00:00',
-        '  1:30:00  Lilith falls, its own 1:30:00',
+        '  1:00:00  Naamah falls, its own 1:00:00',
+        '  4:00:00  Lilith falls, its own 3:00:00',
       ]),
     );
     expect(out.filter((l) => l.includes('Gamaliel'))).toEqual([]);
@@ -130,7 +131,7 @@ describe('the grid’s planet columns', () => {
       attempts: [attempt(), attempt({ shell: 'ghagsheblah', from: 3, to: 60, deployed: { ...NO_KINDS, spur: 1 } })],
       fell: [fell('lilith', 3), fell('ghagsheblah', 60, 9)],
     });
-    const imported = { levels: [], report: report({ reached: [...report().reached, at('lilith-falls', 1.5)] }) };
+    const imported = { levels: [], report: report({ reached: [...report().reached, at('lilith-falls', 4)] }) };
     const [head, , row] = formatGrid([{ seed: 0, report: run, imported }]);
     const cells = (line: string) => line.split(' | ').slice(-5);
     expect(cells(head!)).toEqual([
@@ -140,7 +141,7 @@ describe('the grid’s planet columns', () => {
       'Options used: spurs · nectaries deployed · nurses at the last fall (each granted, used)',
       'Imported start, falls (reported) |',
     ]);
-    expect(cells(row!)).toEqual(['♂ spur 3.5h · ☉ allowance +1 5.5h', '54.5h ✗', '♄ ×1.05 · ♃ ×1.00 · ♂ ×1.00 · ☉ ×1.06 · ♀ ×1.00 · ☿ ×1.00 · ☽ ×1.00', '1 · 0 · 9', 'Lilith 1:30:00 |']);
+    expect(cells(row!)).toEqual(['♂ spur 3.5h · ☉ allowance +1 5.5h', '54.5h ✗', '♄ ×1.05 · ♃ ×1.00 · ♂ ×1.00 · ☉ ×1.06 · ♀ ×1.00 · ☿ ×1.00 · ☽ ×1.00', '1 · 0 · 9', 'Naamah 1:00:00 · Lilith 4:00:00 |']);
   });
 });
 

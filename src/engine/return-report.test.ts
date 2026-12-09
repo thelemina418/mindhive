@@ -13,7 +13,7 @@ const kinds = (s: GameState) => returnReport(s).map((l) => l.kind);
 /** A game whose hive holds every cell but Lilith's heart, at `hold`, its clock started at 0. */
 function besieged(hold: number): GameState {
   const cells: Record<string, Partial<Cell>> = {};
-  for (const key of Object.keys(initialState(5).map.cells)) cells[key] = { side: 'hive', hold: D(100) };
+  for (const key of Object.keys(initialState(5, 'lilith').map.cells)) cells[key] = { side: 'hive', hold: D(100) };
   cells[LILITH_HEART] = { side: 'shell', hold: D(hold) };
   return advanceTo(crafted(cells, 100), 0);
 }
@@ -25,7 +25,7 @@ function besieged(hold: number): GameState {
  */
 function stalledFocus(minutes: number): GameState {
   const cells: Record<string, Partial<Cell>> = {};
-  for (const key of Object.keys(initialState(5).map.cells)) if (depthOf(LILITH, key) <= 2) cells[key] = { side: 'hive', hold: D(100) };
+  for (const key of Object.keys(initialState(5, 'lilith').map.cells)) if (depthOf(LILITH, key) <= 2) cells[key] = { side: 'hive', hold: D(100) };
   return acted(advanceTo(crafted(cells, 20), 0), { type: 'createHabit', name: 'Writing', planet: 'Moon', at: 0 }, { type: 'beginFocus', habit: 'h1', minutes, at: 0 });
 }
 

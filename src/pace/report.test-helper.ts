@@ -25,22 +25,19 @@ export const at = (id: string, hours: number, attempt = 0): ReachedMilestone => 
     'first-deployment': ['First deployment', 'within the first session'],
     'first-stall': ['The front first stalls', 'reported'],
     'first-deposit': ['First deposit taken', 'within the first session'],
-    'lilith-falls': ['Lilith falls', '2:30 to 3:30'],
-    'gamaliel-falls': ['Gamaliel falls', '5:57 to 8:03'],
-    'ghagsheblah-falls': ["Gha'agsheblah falls", '52:16 to 70:44'],
   };
   const shell = /^(.+)-falls$/.exec(id)?.[1];
   const [label, target] = words[id] ?? [`${shellById(shell as ShellId).name} falls`, fallTarget(shell as ShellId)];
   return { id, label, target, hours, attempt };
 };
 
-/** A 3-hour run of one attempt on Lilith, every target met. */
+/** A 3-hour run of one attempt on Lilith, every target met; Naamah's fall, before it, is reached within her band (#305). */
 export const report = (over: Partial<PaceReport> = {}): PaceReport => ({
   hours: 3,
   credited: 3,
   sessions: 4,
   breathers: 4,
-  reached: [at('first-ground', 234 / 3600), at('first-deployment', 310 / 3600), at('first-stall', 0.75), at('first-deposit', 0.8)],
+  reached: [at('naamah-falls', 1), at('first-ground', 234 / 3600), at('first-deployment', 310 / 3600), at('first-stall', 0.75), at('first-deposit', 0.8)],
   events: [],
   gaps: [],
   buys: [[], [], [], []],
@@ -55,6 +52,6 @@ export const report = (over: Partial<PaceReport> = {}): PaceReport => ({
   options: [],
   fell: [],
   achievements: [],
-  state: initialState(),
+  state: initialState(0, 'lilith'),
   ...over,
 });

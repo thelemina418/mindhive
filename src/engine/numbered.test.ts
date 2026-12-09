@@ -93,9 +93,10 @@ describe('the numbered shells (spec 08, Numbered shells)', () => {
   it('lists every named shell and only the two highest numbered shells far up the ladder, while any open shell may be chosen', () => {
     const b = fallAndSwarm(climbedTo(500));
     const names = ladderReadout(b).map((l) => l.name);
-    expect(names).toHaveLength(13);
-    expect(names.slice(0, 11).at(-1)).toBe('Thaumiel');
-    expect(names.slice(11)).toEqual(['Shell 500', 'Shell 501']);
+    expect(names).toHaveLength(14);
+    expect(names[0]).toBe('Naamah');
+    expect(names.slice(0, 12).at(-1)).toBe('Thaumiel');
+    expect(names.slice(12)).toEqual(['Shell 500', 'Shell 501']);
     expect(mayChoose(b, 'shell-11')).toBe(true);
     expect(mayChoose(b, 'lilith')).toBe(true);
     expect(mayChoose(b, 'shell-502')).toBe(false);

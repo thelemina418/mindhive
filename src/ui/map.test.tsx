@@ -44,7 +44,7 @@ const withBrood = (state: GameState, bees: number): GameState => ({ ...state, hi
 
 /** A game whose map is set by hand: one deposit on the hive's ground no play reaches yet. */
 function withCells(cells: Record<string, Partial<Cell>>): GameState {
-  const s = initialState(3);
+  const s = initialState(3, 'lilith');
   const all = { ...s.map.cells };
   for (const [k, c] of Object.entries(cells)) all[k] = { ...all[k]!, ...c };
   return { ...s, map: { ...s.map, cells: all } };
@@ -56,7 +56,7 @@ afterEach(() => {
 
 describe("Lilith's map on screen (spec 02, Drawing it)", () => {
   it('draws all 58 cells of her formation, the hive’s ground as comb and the shell’s as one mass, and nothing on a gap', () => {
-    const root = draw(initialState(11));
+    const root = draw(initialState(11, 'lilith'));
     expect(root.querySelectorAll('[data-cell]')).toHaveLength(58);
     expect(root.querySelectorAll('[data-cell].held')).toHaveLength(4);
     expect(root.querySelectorAll('[data-cell].shell')).toHaveLength(54);
@@ -69,13 +69,13 @@ describe("Lilith's map on screen (spec 02, Drawing it)", () => {
     expect(cellAt(root, '2,1').querySelectorAll('.pit')).toHaveLength(3);
     expect(cellAt(root, '2,2').querySelectorAll('.pit')).toHaveLength(6);
     expect(cellAt(root, '4,1').querySelectorAll('.pit')).toHaveLength(0);
-    const s = initialState(11);
+    const s = initialState(11, 'lilith');
     const pits = Object.values(s.map.cells).reduce((n, c) => n + (c.yield === 8 ? 6 : c.yield === 4 ? 3 : 0), 0);
     expect(draw(s).querySelectorAll('.pit')).toHaveLength(pits);
   });
 
   it('draws her ground in her hue, darker the deeper, with her sigil cut through it', () => {
-    const root = draw(initialState(11));
+    const root = draw(initialState(11, 'lilith'));
     const fill = (key: string) => [...root.querySelectorAll<SVGPolygonElement>('.ground.mass polygon:not(.seam)')].find((p) => p.parentElement!.getAttribute('transform') === cellAt(root, key).getAttribute('transform'))!.style.fill;
     const lum = (c: string) => (c.match(/\d+/g) ?? c.match(/[0-9a-f]{2}/gi)!.map((h) => String(parseInt(h, 16)))).slice(0, 3).reduce((n, v) => n + Number(v), 0);
     expect(lum(fill('2,0'))).toBeGreaterThan(lum(fill('10,0')));
@@ -84,7 +84,7 @@ describe("Lilith's map on screen (spec 02, Drawing it)", () => {
   });
 
   it('marks Lilith’s heart from the first frame', () => {
-    const root = draw(initialState(11));
+    const root = draw(initialState(11, 'lilith'));
     expect(root.querySelectorAll('.shell-heart')).toHaveLength(1);
     expect(cellAt(root, LILITH_HEART).querySelector('.shell-heart')).not.toBeNull();
   });
@@ -119,17 +119,17 @@ describe("Lilith's map on screen (spec 02, Drawing it)", () => {
     await click(cellAt(root, '1,0'));
     expect(inspector(root)!.slice(0, 2)).toEqual(['The hive · depth 1', '1 worker · 0.03 honey/s']);
     // Broods below the 400 a new game starts with: no play reaches them.
-    const crowded = draw({ ...initialState(3), hive: { ...initialState().hive, ...broodOf(5) } });
+    const crowded = draw({ ...initialState(3, 'lilith'), hive: { ...initialState(0, 'lilith').hive, ...broodOf(5) } });
     await click(cellAt(crowded, '1,0'));
     expect(inspector(crowded)!.slice(0, 2)).toEqual(['The hive · depth 1', '0 workers · 0.00 honey/s']);
     // 100 bees: 65 workers, 16 posted, 49 waiting at the Heart.
-    const full = draw({ ...initialState(3), hive: { ...initialState().hive, ...broodOf(100) } });
+    const full = draw({ ...initialState(3, 'lilith'), hive: { ...initialState(0, 'lilith').hive, ...broodOf(100) } });
     await click(cellAt(full, '0,0'));
     expect(inspector(full)).toEqual(['The Heart · depth 0', '4 workers · 0.12 honey/s · 49 waiting']);
   });
 
   it('has no tooltips', () => {
-    const root = draw(initialState(11));
+    const root = draw(initialState(11, 'lilith'));
     expect(root.querySelectorAll('title, [title]')).toHaveLength(0);
   });
 });
@@ -137,19 +137,19 @@ describe("Lilith's map on screen (spec 02, Drawing it)", () => {
 describe('the ledger (spec 02, Ledger and Inspector)', () => {
   it('reads honey with its rate, then bees by caste', () => {
     // A brood below the 400 a new game starts with: no play reaches it.
-    const s = { ...initialState(3), honey: D(12_480.7), hive: { ...initialState().hive, ...broodOf(61.9) } };
+    const s = { ...initialState(3, 'lilith'), honey: D(12_480.7), hive: { ...initialState(0, 'lilith').hive, ...broodOf(61.9) } };
     // 61 bees: 21 soldiers, 40 workers; four ×1 cells post 16 of them, 0.48 honey/s.
     expect(ledger(draw(s))).toEqual(['Honey · 12\u2009480 · +0.4/s', 'Bees · 61 · 40 workers · 21 soldiers', 'Holding']);
   });
 
   it('reads the front’s word third', () => {
-    const s = { ...initialState(3), hive: { ...initialState().hive, played: 700, gained: 650 } };
+    const s = { ...initialState(3, 'lilith'), hive: { ...initialState(0, 'lilith').hive, played: 700, gained: 650 } };
     expect(ledger(draw(s))[2]).toBe('Advancing');
     expect(ledger(draw({ ...s, hive: { ...s.hive, gained: null, lost: 650 } }))[2]).toBe('Pushed back');
   });
 
   it('reads the rate as the posted workers make it', () => {
-    const s = { ...withCells({ '1,0': { yield: 8 }, '1,-1': { yield: 8 } }), hive: { ...initialState().hive, ...broodOf(61) } };
+    const s = { ...withCells({ '1,0': { yield: 8 }, '1,-1': { yield: 8 } }), hive: { ...initialState(0, 'lilith').hive, ...broodOf(61) } };
     // 2 × 4 × 8 + 8 × 1 = 72 yields: 2.16 honey/s.
     expect(ledger(draw(s))[0]).toBe('Honey · 0 · +2.1/s');
   });
@@ -157,11 +157,11 @@ describe('the ledger (spec 02, Ledger and Inspector)', () => {
 
 /** Every cell within depth 5 the hive's, and 4,1 (depth 6, ×4) at hold 2 211, with 100 bees: ground no play reaches from a new game. */
 function deepFront(): GameState {
-  const s = initialState(3);
+  const s = initialState(3, 'lilith');
   const cells: Record<string, Partial<Cell>> = {};
   for (const key of Object.keys(s.map.cells)) if (depthOf(LILITH, key) <= 5) cells[key] = { side: 'hive', hold: D(100) };
   cells['4,1'] = { hold: D(2211.4), yield: 4 };
-  return { ...withCells(cells), hive: { ...initialState().hive, ...broodOf(100) } };
+  return { ...withCells(cells), hive: { ...initialState(0, 'lilith').hive, ...broodOf(100) } };
 }
 
 /** The teeth biting into each wall of a cell: one count per edge it walls. */
@@ -171,7 +171,7 @@ const hold = (root: HTMLElement, key: string) => cellAt(root, key).querySelector
 
 describe('the contest (spec 02, Drawing it)', () => {
   it('walls every shell cell on the front along the edges it meets the hive, as long as its hold', () => {
-    const root = draw(initialState(11));
+    const root = draw(initialState(11, 'lilith'));
     // The front of a new game: five cells, all at full hold (the Heart has no ground to its west).
     expect(root.querySelectorAll('[data-cell].shell .contest')).toHaveLength(5);
     expect(hold(root, '2,0')).toBe('1');
@@ -190,7 +190,7 @@ describe('the contest (spec 02, Drawing it)', () => {
   it('bites the struck cells’ walls with the hive’s teeth from the first frame, by strike ÷ recovery', () => {
     // 200 bees, 70 soldiers, could hold all five front cells; by key they strike 0,2 42/s,
     // 1,1 17.5/s and 2,-1 10.5/s, each recovering 12.5/s: ratios 3.4, 1.4 and 0.84.
-    const root = draw(withBrood(initialState(11), 200));
+    const root = draw(withBrood(initialState(11, 'lilith'), 200));
     for (const [key, n] of [['0,2', 3], ['1,1', 2], ['2,-1', 1], ['2,0', 0]] as const) {
       expect(teeth(root, key).length, key).toBeGreaterThan(0);
       for (const t of teeth(root, key)) expect(t, key).toBe(n);
@@ -202,7 +202,7 @@ describe('the contest (spec 02, Drawing it)', () => {
 
   it('bites the same strikes with fewer teeth under Adamant, the ground recovering ×1.5 (spec 06, Vows)', () => {
     // As above, each cell recovering 18.75/s: ratios 2.24, 0.93 and 0.56.
-    const root = draw({ ...withBrood(initialState(11), 200), vows: ['adamant'] });
+    const root = draw({ ...withBrood(initialState(11, 'lilith'), 200), vows: ['adamant'] });
     expect(cellAt(root, '0,2').getAttribute('data-notches')).toBe('2');
     expect(cellAt(root, '1,1').getAttribute('data-notches')).toBe('1');
     expect(cellAt(root, '2,-1').getAttribute('data-notches')).toBe('1');
@@ -210,7 +210,7 @@ describe('the contest (spec 02, Drawing it)', () => {
   });
 
   it('walls every hive cell on the front toward the shell, bitten by her push back ÷ recovery', () => {
-    expect(draw(initialState(11)).querySelectorAll('[data-cell].held .contest')).toHaveLength(3);
+    expect(draw(initialState(11, 'lilith')).querySelectorAll('[data-cell].held .contest')).toHaveLength(3);
     // No bees: recovery 0.3/s. 1,0 is pressed by 2,-1 and 1,1 (0.12/s each): 0.24/s, ratio 0.8, one tooth.
     // 2,0 at 50 is pressed by those two and 3,-1 and 2,1 (depth 3, 0.15/s each): 0.54/s (ratio 1.8): two.
     // 2,2, deeper, is pressed by 2,1 1,2 (depth 3), 1,3 (depth 4) and 3,2 2,3 (depth 5): 0.96/s (ratio 3.2): three.
@@ -226,7 +226,7 @@ describe('the contest (spec 02, Drawing it)', () => {
   });
 
   it('shows Lilith fallen once her heart is taken', () => {
-    expect(draw(initialState(11)).querySelector('.shell-heart.fallen')).toBeNull();
+    expect(draw(initialState(11, 'lilith')).querySelector('.shell-heart.fallen')).toBeNull();
     expect(draw(withCells({ [LILITH_HEART]: { side: 'hive', hold: D(100) } })).querySelector('.shell-heart.fallen')).not.toBeNull();
   });
 });
@@ -245,7 +245,7 @@ describe('a shell cell in the Inspector (spec 02, Ledger and Inspector)', () => 
     // 20 bees: 7 soldiers strike only ground they could hold: 0,2 and 2,-2, beside the gaps, pressed
     // 0.42/s against 0.3 × (1 + 7/4/3) = 0.475/s recovery; the other three would be pressed 0.54/s.
     // 2,-2 is struck 25%, 1.75/s, against 12.5/s recovery.
-    const root = draw(withBrood(initialState(3), 20));
+    const root = draw(withBrood(initialState(3, 'lilith'), 20));
     await click(cellAt(root, '2,-2'));
     expect(inspector(root)!.slice(1, 3)).toEqual(['Hold 6\u2009250 / 6\u2009250 · recovers 12.5/s', 'Struck 1.7/s · won’t fall']);
     // 2,0, taken, would be pressed 0.54/s against 0.475/s.
@@ -259,7 +259,7 @@ describe('a shell cell in the Inspector (spec 02, Ledger and Inspector)', () => 
   it('says why a deep front cell isn’t struck', async () => {
     // No bees: recovery 0.3/s. 4,1 taken would be pressed by 5,0 5,1 (depth 7, 0.367/s) and 4,2 (depth 6, 0.294/s): 1.03/s;
     // the slit's gaps beside it press nothing.
-    const root = draw({ ...deepFront(), hive: { ...initialState().hive, ...broodOf(0) } });
+    const root = draw({ ...deepFront(), hive: { ...initialState(0, 'lilith').hive, ...broodOf(0) } });
     await click(cellAt(root, '4,1'));
     expect(inspector(root)).toEqual([
       'Lilith · depth 6 · deposit ×4',

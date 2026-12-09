@@ -51,12 +51,13 @@ Shells differ most by their **formation** (`GLOSSARY.md`; philosophy, Look: "she
 
 ### The named formations
 
-Drawn by hand in `src/engine/formations.ts`, from Lilith to Thaumiel; Naamah's is #305's. Each keeps every rule above (`flaw`; `formation.test.ts`). The shapes are the author's; the rebalance (#308) re-derives the holds against the depth of each one's heart.
+Drawn by hand in `src/engine/formations.ts`, from Lilith to Thaumiel; and Naamah's (`NAAMAH`), first on the ladder, approved by the author on 2026-12-09 and built by #305 (spec 06, Naamah, the threshold). Each keeps every rule above (`flaw`; `formation.test.ts`). The shapes are the author's; the rebalance (#308) re-derives the holds against the depth of each one's heart.
 
 **No long corridor one cell wide** (decision 7). A run of ground to her heart is two cells wide; a pass, one cell wide, is a short choke point between wider bodies. Choronzon alone keeps her spiral one cell wide, since it is her character; how it plays is #308's to judge.
 
 | Shell | Before #304: grid · cells · her heart's depth · px a cell at fit | Formation: cells · her heart's depth · px a cell at fit |
 |---|---|---|
+| Naamah *(#305)* | — | 27 · 7 · 109 |
 | Lilith | 15 × 9 · 135 · 14 · 57 | 58 · 17 · 65 |
 | Gamaliel | 16 × 9 · 144 · 15 · 54 | 93 · 19 · 53 |
 | Samael | 17 × 11 · 187 · 16 · 51 | 81 · 20 · 50 |
@@ -69,6 +70,7 @@ Drawn by hand in `src/engine/formations.ts`, from Lilith to Thaumiel; Naamah's i
 | Ghagiel | 35 × 21 · 735 · 34 · 25 | 78 · 23 · 49 |
 | Thaumiel | 39 × 21 · 819 · 38 · 23 | 86 · 28 · 46 |
 
+- **Naamah** *(#305)*, the open door: a small court round the Heart, a ×4 deposit fixed in its corner (`3,-2`), a wall of gaps with one door in it, a pass one cell wide, and beyond it a chamber with a gap hung before her heart, so the hive goes round it above or below. Her size is #308's within 20 to 35 cells, her heart 5 to 9 deep.
 - **Lilith**, the slit eye and the barbed spine: an almond of ground under a brow, a slit gap for its pupil so the hive goes round it above or below; from its point a spine two cells wide, barbed once, to a hook, her heart at its tip.
 - **Gamaliel**, the bowl turned over, spilling: two arches nested over a rim, each two cells wide, a gap between them and the bowl's hollow under the inner one; three drips fall from the rim, her heart in the drop at the end of the long middle one, two cells wide.
 - **Samael**, the forked staff: a thick shaft crossed by a slanting bar, forking into two tines two cells wide, each ending in a barb; her heart in the upper barb, the lower tine a dead end.

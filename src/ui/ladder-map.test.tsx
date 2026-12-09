@@ -58,7 +58,7 @@ describe('a later shell on screen (spec 06, The map)', () => {
   });
 
   it('fits each formation’s bounds into the same plate, drawn at the plate’s width', () => {
-    const lilith = viewBoxOf(draw(initialState(11)));
+    const lilith = viewBoxOf(draw(initialState(11, 'lilith')));
     const ghagsheblah = viewBoxOf(draw(initialState(11, 'ghagsheblah')));
     fitted('lilith').forEach((n, i) => expect(lilith[i], `Lilith ${i}`).toBeCloseTo(n, 1));
     fitted('ghagsheblah').forEach((n, i) => expect(ghagsheblah[i], `Gha'agsheblah ${i}`).toBeCloseTo(n, 1));

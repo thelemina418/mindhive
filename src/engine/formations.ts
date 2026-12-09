@@ -1,7 +1,7 @@
 /**
  * Each named shell's formation, drawn by hand (spec 02, Formations; #304,
- * approved by the author on 2026-12-09): Lilith to Thaumiel, in ladder order. Naamah's is
- * #305's. Each echoes her sigil's character (`src/ui/sigils.ts`), never the
+ * approved by the author on 2026-12-09): Naamah (`NAAMAH`, #305), then Lilith
+ * to Thaumiel, in ladder order. Each echoes her sigil's character (`src/ui/sigils.ts`), never the
  * sigil itself, and keeps every rule `flaw` checks. The art reads as the map
  * does: `H` the Heart, `@` her heart, `o` ground, `.` a gap; each row is
  * offset half a cell from the next (`drawn`).
@@ -12,7 +12,29 @@
 import { drawn, type Formation } from './formation';
 import type { NamedShellId } from './shells';
 
+/**
+ * Naamah, the threshold shell (#305, approved by the author on 2026-12-09;
+ * spec 06, Naamah, the threshold): the open door. A small court round the Heart, a wall of gaps with
+ * one door in it, a pass one cell wide, and beyond it a chamber with a gap
+ * hung in it before her heart, so the hive goes round it above or below.
+ * 27 cells, her heart 7 deep along the ground; the size is #308's to settle.
+ * A ×4 deposit is fixed in her court (`4`, at `3,-2`), so the first session
+ * always sees one. Small enough to read at once: every word of a formation
+ * (ground, gap, pass, going round) shows in it.
+ */
+export const NAAMAH: Formation = drawn([
+  '  o 4 . o o o',
+  ' o o . . o o o',
+  'H o o o o . @ o',
+  ' o o . . o o o',
+  '  o o . o o o',
+]);
+
+/** The cell of Naamah's door: the one pass from her court into her chamber. */
+export const NAAMAH_DOOR = '3,0';
+
 export const FORMATIONS: Readonly<Record<NamedShellId, Formation>> = {
+  naamah: NAAMAH,
   /** The slit eye and the barbed spine: an almond of ground under a brow, a slit gap for its pupil so the hive goes round it above or below; from its point one pass into a spine two cells wide, barbed once, to a hook with her heart at its tip. */
   lilith: drawn([
     '. o o . . o o',

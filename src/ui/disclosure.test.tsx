@@ -5,7 +5,7 @@ import { signal, type ReadonlySignal } from '@preact/signals';
 import { App, type View } from './App';
 import { browser } from './tab.test-helper';
 import { acted } from '../engine/cadence.test-helper';
-import { advanceTo, initialState, type Action, type GameState } from '../engine/engine';
+import { advanceTo, initialState, shellOf, type Action, type GameState } from '../engine/engine';
 
 /** The Opening's words as spec 03 sets them, line for line. */
 const OPENING = [
@@ -102,15 +102,18 @@ describe('the Opening (spec 03, Disclosure)', () => {
 });
 
 describe('the first screen (spec 03, Disclosure)', () => {
-  it('holds exactly seven things: the map, Lilith, the front, the honey, the Goal, Begin focus and the orders (spec 04)', () => {
+  it('holds exactly seven things: the map, Naamah, the front, the honey, the Goal, Begin focus and the orders (spec 04; #305)', () => {
     const { root } = draw(signal(seen()), () => {});
     const map = root.querySelector('svg.map')!;
-    // The map: the Heart, its first ground, its bees; and Lilith's ground and her heart.
+    // The map: the Heart, its first ground, its bees; and Naamah's ground and her heart, in her hue.
+    expect(shellOf(seen()).name).toBe('Naamah');
     expect(map.querySelector('.heart')).not.toBeNull();
     expect(map.querySelectorAll('.cell.held').length).toBeGreaterThan(0);
     expect(map.querySelector('.bees')).not.toBeNull();
     expect(map.querySelectorAll('.cell.shell').length).toBeGreaterThan(0);
     expect(map.querySelector('.shell-heart')).not.toBeNull();
+    expect(root.querySelector('[data-shell]')?.getAttribute('data-shell')).toBe('naamah');
+    expect(root.querySelector('[data-shell]')?.getAttribute('style')).toContain('--shell: #d4808c');
     // The map's own line under it: Fit (#298).
     expect([...root.querySelectorAll('.map-tools > *')].map((e) => e.textContent?.trim())).toEqual(['Fit']);
     // Outside the map: the honey, the bees line and the front's word (the map's and the front's), the Goal, Begin focus, and the orders with their controls. Nothing else.
@@ -121,7 +124,7 @@ describe('the first screen (spec 03, Disclosure)', () => {
       'Honey · 0 · +0.4/s',
       'Bees · 400 · 260 workers · 140 soldiers',
       'Holding',
-      'Place a comb on a deposit',
+      "Take Naamah's heart",
       'Soldiers · 35% · strike 140/s',
       '−',
       '+',
@@ -137,7 +140,7 @@ describe('the first screen (spec 03, Disclosure)', () => {
   it('sets the Goal line under the ledger', () => {
     const { root } = draw(signal(seen()), () => {});
     const goal = root.querySelector('.goal')!;
-    expect(goal.textContent).toBe('Place a comb on a deposit');
+    expect(goal.textContent).toBe("Take Naamah's heart");
     expect(goal.previousElementSibling?.classList.contains('ledgers')).toBe(true);
   });
 });
