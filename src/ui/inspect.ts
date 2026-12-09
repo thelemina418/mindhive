@@ -14,7 +14,7 @@ function sideName(state: GameState, key: string): string {
 /** A cell's first line: side · depth · deposit, the deposit left out of a ×1 cell. */
 export function cellLine(state: GameState, key: string): string {
   const y = state.map.cells[key]?.yield ?? 1;
-  return [sideName(state, key), `depth ${depthOf(key)}`, ...(y > 1 ? [`deposit ×${y}`] : [])].join(' · ');
+  return [sideName(state, key), `depth ${depthOf(shellOf(state), key)}`, ...(y > 1 ? [`deposit ×${y}`] : [])].join(' · ');
 }
 
 /** `word` with its first letter capitalised: `Spur`. */

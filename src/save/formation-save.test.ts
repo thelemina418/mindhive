@@ -1,0 +1,52 @@
+import { describe, expect, it } from 'vitest';
+import { createSaveStore } from './store';
+import { fakeStorage } from './store.test-helper';
+import { groundOf, heartOf, HEART, initialState, layOut, mapCells, shellById, shellOf, type Cell, type GameState } from '../engine/engine';
+import { rectangle } from '../engine/formation';
+import { D } from '../engine/num';
+import { TUNING } from '../engine/tuning';
+import { untimedSession, fallAndSwarm } from '../engine/climb.test-helper';
+
+const MIN = 60_000;
+const GAMALIEL = shellById('gamaliel');
+/** Gamaliel as she stood before #304: 16 columns by 9 rows. */
+const RECTANGLE = groundOf(GAMALIEL, Object.fromEntries(rectangle(TUNING.ladder.columns[1]!, TUNING.ladder.rows[1]!).cells.map((key) => [key, {}])));
+
+/** An attempt on Gamaliel saved before #304, mid-attempt on her rectangle (seed 5), with 400 bees. */
+const onRectangle = (cells: Record<string, Partial<Cell>> = {}): GameState => {
+  const s = initialState(5, 'gamaliel');
+  const map = layOut(5, RECTANGLE);
+  const all = { ...map.cells };
+  for (const [k, c] of Object.entries(cells)) all[k] = { ...all[k]!, ...c };
+  return { ...s, map: { ...map, cells: all }, hive: { ...s.hive, brood: 400, soldierBrood: 140 } };
+};
+
+describe('an attempt saved on a rectangle before #304 (spec 02, Formations)', () => {
+  it('loads as saved, no save re-laid: the save shape is unchanged', () => {
+    const state = onRectangle();
+    expect(Object.keys(state.map.cells)).toHaveLength(16 * 9);
+    const text = createSaveStore(fakeStorage()).exportText(state);
+    expect(JSON.parse(text).version).toBe(13);
+    const loaded = createSaveStore(fakeStorage()).importText(text);
+    expect(loaded).toEqual({ ok: true, state });
+  });
+
+  it('plays on from the map’s own cells, her heart the rectangle’s', () => {
+    const played = untimedSession(onRectangle(), 0, 20 * MIN);
+    expect(shellOf(played)).toBe(RECTANGLE);
+    expect(heartOf(shellOf(played))).toBe('15,0');
+    expect(Object.keys(played.map.cells).sort()).toEqual(mapCells(RECTANGLE).map((p) => p.key).sort());
+    expect(played.hive.cellsTaken).toBeGreaterThan(0);
+  });
+
+  it('falls at the rectangle’s heart, and the next attempt lays out her formation', () => {
+    const heart = heartOf(RECTANGLE);
+    const last = onRectangle(Object.fromEntries(mapCells(RECTANGLE).map(({ key }) => [key, key === heart ? { hold: D(1) } : { side: 'hive' as const, yield: 1 as const }])));
+    const bivouac = fallAndSwarm(last);
+    expect(bivouac.ladder.defeats.map((d) => d.shell)).toContain('gamaliel');
+    const next = shellOf(bivouac);
+    expect(next.formation).toBe(shellById(next.id).formation);
+    expect(Object.keys(bivouac.map.cells).sort()).toEqual([...next.formation.cells].sort());
+    expect(bivouac.map.cells[HEART]!.side).toBe('hive');
+  });
+});

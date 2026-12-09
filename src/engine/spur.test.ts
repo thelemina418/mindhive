@@ -47,8 +47,8 @@ describe('a spur at work (spec 07, The kinds)', () => {
   const ground = (): GameState => crafted({}, 100);
 
   it('multiplies the soldiers’ strike on the shell cells beside it ×1.5, and no other', () => {
-    // -1,2 and 0,2 are beside 0,1; 1,-2 is not.
-    expect(strikes({ ...ground(), buildings: { '0,1': 'spur' } })).toEqual({ '-1,2': 21 * 1.5, '0,2': 8.75 * 1.5, '1,-2': 5.25 });
+    // 0,2 and 1,1 are beside 0,1; 2,-1 is not.
+    expect(strikes({ ...ground(), buildings: { '0,1': 'spur' } })).toEqual({ '0,2': 21 * 1.5, '1,1': 8.75 * 1.5, '2,-1': 5.25 });
   });
 
   it('changes no hold, so the judge strikes the same cells', () => {
@@ -56,10 +56,10 @@ describe('a spur at work (spec 07, The kinds)', () => {
   });
 
   it('the cells beside it fall sooner than without it', () => {
-    // The seconds until -1,2, struck first and beside the spur on 0,1, is the hive's.
+    // The seconds until 0,2, struck first and beside the spur on 0,1, is the hive's.
     const fallsAt = (s: GameState): number => {
       let t = 0;
-      while (s.map.cells['-1,2']!.side === 'shell') [s, t] = [advance(s, 1, 'focus'), t + 1];
+      while (s.map.cells['0,2']!.side === 'shell') [s, t] = [advance(s, 1, 'focus'), t + 1];
       return t;
     };
     const spurred = { ...ground(), buildings: { '0,1': 'spur' as const } };

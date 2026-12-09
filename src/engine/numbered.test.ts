@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { advanceTo, goal, returnReport, grimoireEntries, heartOf, HEART, initialState, isShellId, layOut, ladderReadout, levelPrice, neighbours, NO_STRENGTH, nextUp, price, shellAt, shellById, TUNING, type GameState, type ShellId } from './engine';
-import { fullShellHold } from './map';
+import { advanceTo, goal, returnReport, grimoireEntries, heartOf, HEART, initialState, isShellId, layOut, ladderReadout, levelPrice, neighbours, NO_STRENGTH, nextUp, price, shellAt, shellById, type GameState, type ShellId } from './engine';
+import { depthOf, fullShellHold } from './map';
+import { formationAt, placeSeed } from './numbered-formation';
 import { mayChoose } from './bivouac';
 import { acted } from './cadence.test-helper';
 import { climbedTo, defeatsBelow, fallAndSwarm } from './climb.test-helper';
@@ -35,32 +36,17 @@ describe('the numbered shells (spec 08, Numbered shells)', () => {
     expect(shellById('shell-11')).toBe(shellAt(11));
   });
 
-  it('grows Thaumiel’s grid by six columns and two rows every second shell, Shell 11 first, rows odd, up to the cap', () => {
-    const { columns: c, rows: r } = shellAt(10);
-    expect([TUNING.ladder.numbered.columns, TUNING.ladder.numbered.rows]).toEqual([6, 2]);
-    expect([10, 11, 12, 13, 14].map((p) => [shellAt(p).columns, shellAt(p).rows])).toEqual([
-      [c, r],
-      [c + 6, r + 2],
-      [c + 6, r + 2],
-      [c + 12, r + 4],
-      [c + 12, r + 4],
-    ]);
-    const { cap } = TUNING.ladder.numbered;
-    for (const p of FAR) {
-      const s = shellAt(p);
-      expect(s.columns, `${p}`).toBeLessThanOrEqual(cap.columns);
-      expect(s.rows, `${p}`).toBeLessThanOrEqual(cap.rows);
-      expect(s.rows % 2, `${p}`).toBe(1);
-    }
-    // Each grows to its own bound and keeps it: the first shell at the cap keeps it for good.
-    expect([cap.columns, cap.rows]).toEqual([61, 47]);
-    const atCap = Array.from({ length: 100 }, (_, i) => 11 + i).find((p) => shellAt(p).columns === cap.columns && shellAt(p).rows === cap.rows)!;
-    expect(shellAt(atCap - 1).rows < cap.rows || shellAt(atCap - 1).columns < cap.columns).toBe(true);
-    for (const p of [atCap, atCap + 1, 1000]) expect([shellAt(p).columns, shellAt(p).rows], `${p}`).toEqual([61, 47]);
+  it('lays each on the formation generated from her place’s own fixed seed, the same on every attempt (spec 02, Formations)', () => {
+    for (const p of FAR) expect(shellAt(p).formation, `${p}`).toEqual(formationAt(p));
+    expect(new Set(FAR.map(placeSeed)).size).toBe(FAR.length);
+    expect(shellAt(12).formation).not.toEqual(shellAt(13).formation);
+    // Shell 11's heart lies about as deep as Thaumiel's (28).
+    expect(depthOf(shellAt(11), heartOf(shellAt(11)))).toBe(27);
   });
 
   it('holds harder and prices higher at every place, finite into the thousands', () => {
-    const at = '2,1';
+    // Beside the Heart: depth 1 on every formation.
+    const at = '1,0';
     const places = [10, ...FAR];
     const holds = places.map((p) => fullShellHold(shellAt(p), at).toNumber());
     const prices = places.map((p) => price(shellAt(p), 'comb'));
@@ -74,11 +60,11 @@ describe('the numbered shells (spec 08, Numbered shells)', () => {
     expect(price(shellAt(11), 'comb')).toBe(Math.round(150 * 1.75 ** 11));
   });
 
-  it('lays each out with its heart on the middle row, reachable from the Heart', () => {
+  it('lays each out on her formation, her heart reachable from the Heart', () => {
     for (const p of FAR) {
       const s = shellAt(p);
-      expect(Object.keys(layOut(3, s).cells), `${p}`).toHaveLength(s.columns * s.rows);
-      expect(heartOf(s)).toBe(`${s.columns - 1},0`);
+      expect(Object.keys(layOut(3, s).cells), `${p}`).toHaveLength(s.formation.cells.length);
+      expect(heartOf(s)).toBe(s.formation.shellHeart);
       expect(heartReachable(p), `${p}`).toBe(true);
     }
   });
@@ -122,6 +108,6 @@ describe('the numbered shells (spec 08, Numbered shells)', () => {
 
   it('begins a new game on a numbered shell', () => {
     const id: ShellId = 'shell-14';
-    expect(Object.keys(initialState(5, id).map.cells)).toHaveLength(51 * 25);
+    expect(Object.keys(initialState(5, id).map.cells)).toHaveLength(shellAt(14).formation.cells.length);
   });
 });

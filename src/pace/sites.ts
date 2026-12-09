@@ -57,7 +57,7 @@ export const RULES: Readonly<Record<BuildingKind, (shell: Shell, cells: Cells, b
  */
 export function siteOn(shell: Shell, cells: Cells, taken: Buildings, kind: BuildingKind, aim: Aim): string | null {
   const { may = () => true, by } = RULES[kind](shell, cells, taken, aim);
-  const tie = byRally(aim.rally);
+  const tie = byRally(shell, aim.rally);
   const heart = heartOf(shell);
   return (
     Object.keys(cells)

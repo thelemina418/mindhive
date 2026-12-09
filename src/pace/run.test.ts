@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { acted, focusing, hiddenAt } from '../engine/cadence.test-helper';
-import { advanceTo, initialState, DEFAULT_ORDERS, depthOf, fallen, isSession, type GameState } from '../engine/engine';
+import { advanceTo, initialState, DEFAULT_ORDERS, depthOf, fallen, isSession, shellOf, type GameState } from '../engine/engine';
 import { lastCell } from '../engine/ground.test-helper';
 import { saved, savedMore } from '../engine/saved.test-helper';
 import { findGaps, stretches, type Point } from './gaps';
@@ -193,7 +193,7 @@ describe('the pace runner counts ground events toward flat stretches (spec 05, P
 
   it('counts each new depth once, the first time the hive holds a cell of it', () => {
     const depths = report.events.filter((e) => e.label.startsWith('Depth ')).map((e) => e.label);
-    const deepest = Math.max(...Object.keys(report.state.map.cells).filter((k) => report.state.map.cells[k]!.side === 'hive').map(depthOf));
+    const deepest = Math.max(...Object.keys(report.state.map.cells).filter((k) => report.state.map.cells[k]!.side === 'hive').map((k) => depthOf(shellOf(report.state), k)));
     expect(depths).toEqual(Array.from({ length: deepest - 1 }, (_, i) => `Depth ${i + 2} reached`));
   });
 
@@ -212,7 +212,7 @@ describe('the pace runner counts ground events toward flat stretches (spec 05, P
   });
 
   it('doesn’t count a strength level bought', () => {
-    // 65 minutes saved: 20 913 honey, enough for stingers' first level.
+    // 65 minutes saved: 13 277 honey, enough for stingers' first level.
     const tending = saved(65);
     expect(groundEvents(tending, acted(tending, { type: 'buyLevel', kind: 'stingers', at: tending.clock! }), 1)).toEqual([]);
   });
@@ -224,14 +224,16 @@ describe('the pace runner counts the levels a tending could afford (spec 05, Pac
   it('counts the purchases the honey covers, bought cheapest first', () => {
     // Cheapest first: stingers 10 000, then brood, stingers and wax at 30 000 each, then the allowance point 60 000, then brood, stingers and wax at 90 000.
     expect(couldAfford(advanceTo(initialState(), 0))).toBe(0);
-    expect(couldAfford(saved(65))).toBe(1); // 20 913 honey
-    const two = saved(120); // 60 131
+    expect(couldAfford(saved(65))).toBe(1); // 13 277 honey
+    const two = saved(150); // 52 915
     expect(couldAfford(two)).toBe(2);
-    const five = savedMore(two, 120); // 170 219: 160 000 covers five
+    const five = savedMore(savedMore(two, 150), 120); // 220 398: 160 000 covers five
     expect(couldAfford(five)).toBe(5);
-    const six = savedMore(five, 120); // 312 079: 250 000 covers six, 340 000 seven
+    const six = savedMore(five, 120); // 302 271: 250 000 covers six
     expect(couldAfford(six)).toBe(6);
-    expect(couldAfford(savedMore(six, 120))).toBe(8); // 483 336: 430 000 covers eight
+    const seven = savedMore(six, 120); // 384 939: 340 000 covers seven
+    expect(couldAfford(seven)).toBe(7);
+    expect(couldAfford(savedMore(seven, 120))).toBe(8); // 467 606: 430 000 covers eight
   });
 
   it('counts it in each tending, before the plain player buys', () => {

@@ -4,8 +4,8 @@ import { focusingPlaced, FOUR_COMBS, saved } from './saved.test-helper';
 import { advance, advanceTo, allowance, apply, buildingsReadout, permits, showsStrength, strengthReadout, type GameState } from './engine';
 
 const MIN = 60_000;
-/** A 130-minute session saved: 68 192 honey (☉'s blessing at level 2 included), enough for the first point. */
-const RICH = 130;
+/** A 165-minute session saved: 61 244 honey (☉'s blessing included), enough for the first point. */
+const RICH = 165;
 const AT = RICH * MIN;
 
 /** `state` with an allowance point bought at `at`. */
@@ -23,15 +23,15 @@ describe('buying an allowance point (spec 05, Engine)', () => {
 });
 
 describe('the allowance point’s price and waits (spec 05, Engine)', () => {
-  it('prices each point at 60 000 × 3^bought: the second costs 180 000, more than 68 192 saved can pay after the first', () => {
+  it('prices each point at 60 000 × 3^bought: the second costs 180 000, more than 61 244 saved can pay after the first', () => {
     const once = buy(saved(RICH));
     expect(permits(once, { type: 'buyPoint' })).toEqual({ refused: true });
     expect(apply(once, { type: 'buyPoint', at: AT })).toBe(once);
   });
 
   it('is refused while the honey doesn’t cover the price', () => {
-    // 115 minutes make under 60 000 honey (56 288).
-    const s = saved(115);
+    // 160 minutes make under 60 000 honey (58 453).
+    const s = saved(160);
     expect(s.honey.toNumber()).toBeLessThan(60000);
     expect(permits(s, { type: 'buyPoint' })).toEqual({ refused: true });
   });
@@ -54,11 +54,11 @@ describe('the allowance point’s price and waits (spec 05, Engine)', () => {
   });
 });
 
-const WAITED = 120 * MIN;
+const WAITED = 150 * MIN;
 
-/** A fresh game with four comb sites played 2 hours: three combs stand, the fourth waits on points, honey piled. */
+/** A fresh game with four comb sites played 2½ hours: three combs stand, the fourth waits on points, honey piled (63 489). */
 function waiting(): GameState {
-  const s = advanceTo(focusingPlaced(habited(), FOUR_COMBS, 120), WAITED);
+  const s = advanceTo(focusingPlaced(habited(), FOUR_COMBS, 150), WAITED);
   return acted(s, { type: 'endFocus', at: WAITED }, { type: 'dismiss', at: WAITED });
 }
 
@@ -86,7 +86,7 @@ describe('the allowance point’s readout (spec 05, Engine)', () => {
   });
 
   it('keeps strength shown once a point is bought, though the honey left covers nothing', () => {
-    // 130 minutes make about 68 192 honey: a point leaves under 10 000, the cheapest level.
+    // 165 minutes make about 61 244 honey: a point leaves under 10 000, the cheapest level.
     const bought = buy(saved(RICH));
     expect(bought.honey.toNumber()).toBeLessThan(10000);
     expect(showsStrength(bought)).toBe(true);

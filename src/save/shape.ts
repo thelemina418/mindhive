@@ -1,12 +1,13 @@
 /**
  * The shape check a loaded save must pass: the state against a fresh
- * `initialState()` on the shell it attempts (so every cell of that shell's map is present), the habits,
+ * `initialState()` on the shell it attempts (so every cell of that shell's map is present: her
+ * formation's, or for an attempt saved before #304 her rectangle's, `groundOf`), the habits,
  * history, plan and deeds on their own, since a fresh game has none to
  * compare against, each map cell's side and yield, the hive's life, the
  * return report's start, the Grimoire and strength, which a type alone does
  * not check.
  */
-import { BUILDING_KINDS, CONCEPTS, FLAGGED, HEART, initialState, isPlanet, isShare, isShellId, isVowId, MOST_LEVELS, PUSHES, QUEEN_POWERS, STRENGTH_KINDS, type GameState } from '../engine/engine';
+import { BUILDING_KINDS, CONCEPTS, FLAGGED, groundOf, HEART, initialState, isPlanet, layOut, shellById, isShare, isShellId, isVowId, MOST_LEVELS, PUSHES, QUEEN_POWERS, STRENGTH_KINDS, type GameState } from '../engine/engine';
 import { isNum } from '../engine/num';
 
 export type Plain = Record<string, unknown>;
@@ -181,13 +182,20 @@ const queenFits = (queen: unknown): boolean =>
 /** Whether `ladder` names a shell of the ladder and lists its defeats. */
 const ladderFits = (ladder: unknown): boolean => isPlain(ladder) && isShellId(ladder.shell) && Array.isArray(ladder.defeats) && ladder.defeats.every(defeatFits);
 
+/** A fresh state on the shell `s` attempts, its map laid out on the ground `s`'s map was: her formation, or her rectangle for an attempt saved before #304 (`groundOf`). */
+function templateOf(s: GameState): GameState {
+  const fresh = initialState(0, s.ladder.shell);
+  const cells = isPlain(s.map) && isPlain(s.map.cells) ? s.map.cells : {};
+  return { ...fresh, map: layOut(0, groundOf(shellById(s.ladder.shell), cells)) };
+}
+
 /** Whether a decoded `state` has a game state's shape. */
 export function isGameState(state: unknown): state is GameState {
   const s = state as GameState;
   return (
     isPlain(state) &&
     ladderFits(state.ladder) &&
-    fits(state, initialState(0, s.ladder.shell)) &&
+    fits(state, templateOf(s)) &&
     bivouacFits(s.bivouac, s.ladder.shell) &&
     historyFits(s.history) &&
     habitsFit(s.habits) &&

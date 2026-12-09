@@ -1,0 +1,88 @@
+/**
+ * The formations' review sheet (#304): each named shell's formation, and a
+ * few seeds of a numbered shell's, drawn in the shell's hue at the size the
+ * map fits it to at 1280 × 800 (`GLANCE`), depth shaded along the ground, the
+ * Heart and her heart marked, each cell's depth written small. One PNG a
+ * formation, for the author to review a formation by eye.
+ *
+ *   npx tsx scripts/formations-sheet.ts <out-dir> [--places 11] [--seeds 1,2,3,4]
+ *
+ * Browser: Playwright's Chromium, or the one at `MEASURE_CHROMIUM`.
+ */
+import { mkdir } from 'node:fs/promises';
+import { join } from 'node:path';
+import { chromium } from 'playwright';
+import { axialOf, shellAt, SHELLS } from '../src/engine/engine';
+import { cellPxAtFit, depthsOn, GLANCE, type Formation } from '../src/engine/formation';
+import { FORMATIONS } from '../src/engine/formations';
+import { gapLines, numberedFormation } from '../src/engine/numbered-formation';
+import { GROUND, lookOf, shellFill } from '../src/ui/sigils';
+
+const SQRT3 = Math.sqrt(3);
+const HEADER = 56;
+const hex = (x: number, y: number, s: number): string =>
+  Array.from({ length: 6 }, (_, i) => {
+    const a = (Math.PI / 3) * i - Math.PI / 2;
+    return `${(x + s * Math.cos(a)).toFixed(2)},${(y + s * Math.sin(a)).toFixed(2)}`;
+  }).join(' ');
+
+/** One formation as an SVG page: the map's box at 1280 × 800, fitted as the map fits it, under a line naming it. */
+function page(title: string, formation: Formation, hue: string, sigil: readonly string[]): string {
+  const depths = depthsOn(formation);
+  const deepest = Math.max(...depths.values());
+  const at = formation.cells.map((key) => ({ key, ...axialOf(key) }));
+  const xs = at.map(({ q, r }) => SQRT3 * (q + r / 2));
+  const ys = at.map(({ r }) => 1.5 * r);
+  const { width: W, height: H } = GLANCE.map;
+  const s = cellPxAtFit(formation) / SQRT3; // px per cell radius
+  const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+  const ox = W / 2 - ((x0 + x1) / 2) * s;
+  const oy = HEADER + H / 2 - ((y0 + y1) / 2) * s;
+  const cells = at
+    .map(({ key }, i) => {
+      const [x, y] = [ox + xs[i]! * s, oy + ys[i]! * s];
+      const d = depths.get(key)!;
+      const fill = d <= 1 ? '#8f7240' : shellFill(hue, (d - 2) / Math.max(1, deepest - 2));
+      let mark = '';
+      if (key === formation.hiveHeart) mark = `<polygon points="${hex(x, y, s * 0.62)}" fill="none" stroke="#2a1806" stroke-width="${s * 0.09}"/><polygon points="${hex(x, y, s * 0.42)}" fill="none" stroke="#2a1806" stroke-width="${s * 0.09}"/>`;
+      else if (key === formation.shellHeart)
+        mark = `<polygon points="${hex(x, y, s * 0.86)}" fill="none" stroke="${hue}" stroke-width="${s * 0.12}"/><g transform="translate(${x},${y}) scale(${(s * 1.2) / 100})" fill="none" stroke="${hue}" stroke-width="7" stroke-linecap="round">${sigil.map((d) => `<path d="${d}"/>`).join('')}</g>`;
+      else mark = `<text x="${x}" y="${y + s * 0.18}" font-size="${s * 0.5}" text-anchor="middle" fill="${d <= 1 ? "#2a1806" : hue}" opacity="0.75">${d}</text>`;
+      return `<polygon points="${hex(x, y, s * 0.97)}" fill="${fill}" stroke="${GROUND}" stroke-width="${s * 0.06}"/>${mark}`;
+    })
+    .join('');
+  const sigilMark = `<g transform="translate(${W - 30},${HEADER / 2}) scale(0.4)" fill="none" stroke="${hue}" stroke-width="5" stroke-linecap="round">${sigil.map((d) => `<path d="${d}"/>`).join('')}</g>`;
+  const line = `${title} · ${formation.cells.length} cells · her heart at depth ${depths.get(formation.shellHeart)} · ${cellPxAtFit(formation).toFixed(0)} px a cell at fit`;
+  return `<!doctype html><html><body style="margin:0;background:${GROUND}"><svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H + HEADER}" style="display:block;font-family:Georgia,serif">
+<rect width="${W}" height="${H + HEADER}" fill="${GROUND}"/><text x="16" y="34" font-size="20" fill="#c9a45c">${line}</text>${sigilMark}
+<rect x="0.5" y="${HEADER + 0.5}" width="${W - 1}" height="${H - 1}" fill="none" stroke="#3a3020"/>${cells}</svg></body></html>`;
+}
+
+async function main(): Promise<void> {
+  const args = process.argv.slice(2);
+  const out = args[0];
+  if (!out) throw new Error('usage: formations-sheet.ts <out-dir> [--places 11] [--seeds 1,2,3,4]');
+  const flag = (name: string, fallback: string) => (args.includes(name) ? args[args.indexOf(name) + 1]! : fallback);
+  const places = flag('--places', '11').split(',').map(Number);
+  const seeds = flag('--seeds', '1,2,3,4').split(',').map(Number);
+  await mkdir(out, { recursive: true });
+  const sheets: [string, string][] = SHELLS.map((shell, i) => [`${String(i + 1).padStart(2, '0')}-${shell.id}`, page(shell.name, FORMATIONS[shell.id as keyof typeof FORMATIONS], lookOf(shell).hue, lookOf(shell).sigil)]);
+  for (const place of places) {
+    const look = lookOf(shellAt(place));
+    for (const seed of seeds) sheets.push([`numbered-${place}-seed-${seed}`, page(`Shell ${place} · seed ${seed} · ${gapLines(place)} gap lines`, numberedFormation(seed, place), look.hue, look.sigil)]);
+  }
+  const browser = await chromium.launch(process.env.MEASURE_CHROMIUM ? { executablePath: process.env.MEASURE_CHROMIUM } : {});
+  try {
+    const view = await browser.newPage({ viewport: { width: GLANCE.map.width, height: GLANCE.map.height + HEADER } });
+    for (const [name, html] of sheets) {
+      await view.setContent(html);
+      const path = join(out, `${name}.png`);
+      await view.screenshot({ path });
+      process.stdout.write(`${path}\n`);
+    }
+  } finally {
+    await browser.close();
+  }
+}
+
+await main();

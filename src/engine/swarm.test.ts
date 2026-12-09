@@ -21,7 +21,7 @@ const fallenLilith = (): GameState => {
  * over the state: no play reaches a second shell cheaply.
  */
 function standing(): GameState {
-  const s = saved(50);
+  const s = saved(60);
   const ladder = { shell: 'lilith' as const, defeats: [{ shell: 'lilith' as const, vows: [], credited: 0 }] };
   const at = s.clock!;
   const tended = acted(
@@ -29,7 +29,7 @@ function standing(): GameState {
     { type: 'buyLevel', kind: 'stingers', at },
     { type: 'setCastes', soldiers: 50, at },
     { type: 'setPush', push: 'heart', at },
-    { type: 'setRally', rally: '3,0', at },
+    { type: 'setRally', rally: '1,1', at },
   );
   return savedMore(tended, 10);
 }

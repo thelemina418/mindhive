@@ -1,0 +1,149 @@
+/**
+ * A shell's formation (spec 02, Formations; #304): the shape of her ground as
+ * a set of cells, with the Heart's cell and her heart's cell. A cell not in
+ * the set is a gap: not ground, held by no one, never crossed. Depth is
+ * measured along the ground, as a path from the Heart, not as straight hex
+ * distance. Each shell carries hers (`shells.ts`), and the map lays out from
+ * it (`map.ts`).
+ */
+import { HEART, around, axialOf, keyOf } from './axial';
+
+export interface Formation {
+  /** Every cell of the ground, axial keys `"q,r"`, row by row (r), then left to right (q). */
+  readonly cells: readonly string[];
+  /** The Heart's cell: the axial origin, `HEART`, on every formation. */
+  readonly hiveHeart: string;
+  /** The shell's heart's cell. */
+  readonly shellHeart: string;
+}
+
+export { around };
+
+/** Row by row, then left to right: a formation's cells' order. */
+export const byRow = (a: string, b: string): number => {
+  const [x, y] = [axialOf(a), axialOf(b)];
+  return x.r - y.r || x.q - y.q;
+};
+
+/**
+ * A formation drawn as hex art. Each string is a row of pointy-top cells,
+ * two characters to a cell, each row offset half a cell from the next: on
+ * the Heart's row and every second row from it a cell sits an even number of
+ * characters from the Heart, on the rows between an odd number. `o` is ground, `H` the
+ * Heart, `@` the shell's heart; a space or `.` is a gap. A character off its
+ * row's parity throws, so a slip in the drawing can't pass for a cell.
+ */
+export function drawn(art: readonly string[]): Formation {
+  const heartRow = art.findIndex((row) => row.includes('H'));
+  if (heartRow < 0) throw new Error('formation: no Heart (H)');
+  const heartCol = art[heartRow]!.indexOf('H');
+  const cells: string[] = [];
+  let shellHeart: string | null = null;
+  art.forEach((row, i) => {
+    const r = i - heartRow;
+    [...row].forEach((ch, p) => {
+      if (ch === ' ' || ch === '.') return;
+      if (!'oH@'.includes(ch)) throw new Error(`formation: row ${i}, character ${p}: '${ch}' is not o, H, @, . or a space`);
+      if ((p - heartCol - r) % 2 !== 0) throw new Error(`formation: row ${i}, character ${p}: off the row's half-cell offset`);
+      // Two characters a cell, odd rows half a cell right: x in half-cells is 2q + r.
+      const key = keyOf((p - heartCol - r) / 2, r);
+      cells.push(key);
+      if (ch === '@') {
+        if (shellHeart !== null) throw new Error('formation: two shell hearts (@)');
+        shellHeart = key;
+      }
+    });
+  });
+  if (shellHeart === null) throw new Error('formation: no shell heart (@)');
+  return { cells: cells.sort(byRow), hiveHeart: HEART, shellHeart };
+}
+
+/**
+ * The ground every shell had before #304: `columns` by `rows` of offset rows,
+ * each row half a cell right of the one above from the middle one, the Heart
+ * at column 0 of the middle row and her heart at its last column. An attempt
+ * saved on it plays on from it (`shells.ts`, `groundOf`).
+ */
+export function rectangle(columns: number, rows: number): Formation {
+  const middle = Math.floor(rows / 2);
+  const at = (col: number, row: number): string => keyOf(col - Math.floor((row - middle) / 2), row - middle);
+  const cells = Array.from({ length: rows }, (_, row) => Array.from({ length: columns }, (_, col) => at(col, row))).flat();
+  return { cells, hiveHeart: HEART, shellHeart: at(columns - 1, middle) };
+}
+
+/** `formation` drawn back as hex art, one string a row, with `mark(key)` for each cell (default `o`, `H`, `@`). */
+export function art(formation: Formation, mark?: (key: string) => string): string[] {
+  const at = formation.cells.map(axialOf);
+  const xs = at.map(({ q, r }) => 2 * q + r);
+  const [x0, r0, r1] = [Math.min(...xs), Math.min(...at.map((a) => a.r)), Math.max(...at.map((a) => a.r))];
+  const rows = Array.from({ length: r1 - r0 + 1 }, () => [] as string[]);
+  for (const key of formation.cells) {
+    const { q, r } = axialOf(key);
+    const row = rows[r - r0]!;
+    const p = 2 * q + r - x0;
+    while (row.length < p) row.push(' ');
+    row[p] = mark?.(key) ?? (key === formation.hiveHeart ? 'H' : key === formation.shellHeart ? '@' : 'o');
+  }
+  return rows.map((row) => row.join(''));
+}
+
+/** The cells beside `key` on `formation`'s ground: never a gap. */
+export function besideOn(ground: ReadonlySet<string>, key: string): string[] {
+  return around(key).filter((k) => ground.has(k));
+}
+
+/**
+ * Each cell's depth on `formation`: the fewest steps from the Heart along its
+ * ground, never across a gap. A cell no path reaches has none (it is left out).
+ */
+export function depthsOn(formation: Formation): Map<string, number> {
+  const ground = new Set(formation.cells);
+  const depth = new Map([[formation.hiveHeart, 0]]);
+  const queue = [formation.hiveHeart];
+  for (let i = 0; i < queue.length; i++) {
+    const here = queue[i]!;
+    for (const n of besideOn(ground, here)) {
+      if (depth.has(n)) continue;
+      depth.set(n, depth.get(here)! + 1);
+      queue.push(n);
+    }
+  }
+  return depth;
+}
+
+/**
+ * The glance (spec 02, Formations): a formation is the right size when, fitted
+ * to the map at 1280 × 800, every cell is at least `cellPx` across, so each
+ * cell's marks read. `map` is the map's box there and `pad` the fitted
+ * frame's padding round the cells' centres, in cell radii (`ShellMap.tsx`'s
+ * `PAD`). Measured before #304: Lilith's 15 × 9 rectangle fit at 57 px a
+ * cell, Gha'agsheblah's 25 × 15 at 35 and Choronzon's 41 × 23 at 22.
+ */
+export const GLANCE = { map: { width: 910, height: 624 }, pad: 1.2, cellPx: 44 } as const;
+
+/** How wide a cell of `formation` is drawn, in px, fitted to the map at 1280 × 800 (`GLANCE`). */
+export function cellPxAtFit(formation: Formation): number {
+  const at = formation.cells.map(axialOf);
+  // In cell radii: a centre sits √3·(q + r/2) across and 1.5·r down.
+  const xs = at.map(({ q, r }) => Math.sqrt(3) * (q + r / 2));
+  const ys = at.map(({ r }) => 1.5 * r);
+  const width = Math.max(...xs) - Math.min(...xs) + 2 * GLANCE.pad;
+  const height = Math.max(...ys) - Math.min(...ys) + 2 * GLANCE.pad;
+  const pxPerRadius = Math.min(GLANCE.map.width / width, GLANCE.map.height / height);
+  return Math.sqrt(3) * pxPerRadius;
+}
+
+/** Why `formation` breaks a rule every formation keeps (spec 02, Formations), or null when it keeps them all. */
+export function flaw(formation: Formation): string | null {
+  const ground = new Set(formation.cells);
+  if (ground.size !== formation.cells.length) return 'a cell is listed twice';
+  if (formation.hiveHeart !== HEART) return 'the Heart is not at the origin';
+  if (!ground.has(HEART) || !ground.has(formation.shellHeart)) return 'a heart is off the ground';
+  const beside = besideOn(ground, HEART).sort(byRow);
+  if (beside.join(' ') !== ['1,-1', '1,0', '0,1'].join(' ')) return `the Heart's ground beside it is ${beside.join(' ')}, not its three cells east`;
+  const depths = depthsOn(formation);
+  if (depths.size !== ground.size) return `${ground.size - depths.size} cells no path from the Heart reaches`;
+  if (depths.get(formation.shellHeart)! < 2) return "the shell's heart is beside the Heart";
+  if (cellPxAtFit(formation) < GLANCE.cellPx) return `cells are ${cellPxAtFit(formation).toFixed(1)} px at fit, under ${GLANCE.cellPx}`;
+  return null;
+}

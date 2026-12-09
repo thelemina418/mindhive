@@ -5,28 +5,29 @@ import { crafted, held, LILITH_HEART } from './ground.test-helper';
 
 describe('the strike (spec 02, The simulation, step 3)', () => {
   it('finds the front: the shell’s cells beside the hive’s', () => {
-    // The hive holds 0,0 1,0 1,-1 0,1; beside them on the map (0,-1 and -1,1 fall off its edge) are seven cells.
-    expect([...front(initialState(5))].sort()).toEqual(['-1,2', '0,2', '1,-2', '1,1', '2,-1', '2,-2', '2,0']);
+    // The hive holds 0,0 1,0 1,-1 0,1; beside them on Lilith's ground (0,-1, -1,1, -1,2 and 1,-2 are off her formation) are five cells.
+    expect([...front(initialState(5))].sort()).toEqual(['0,2', '1,1', '2,-1', '2,-2', '2,0']);
   });
 
   it('splits 60/25/15 over the three best cells, ranked wide: shallowest, nearest to falling, then key', () => {
     // 400 bees: 140 soldiers strike 140 hold/s, and guard every depth-2 cell well enough to hold it. Every
-    // front cell is depth 2; 2,-1 is the nearest to falling, then 1,1, then the rest by key: "-1,2" first.
+    // front cell is depth 2; 2,-1 is the nearest to falling, then 1,1, then the rest by key: "0,2" first.
     const s = crafted({ '2,-1': { hold: D(10) }, '1,1': { hold: D(500) } }, 400);
-    expect(strikes(s)).toEqual({ '2,-1': 140 * 0.6, '1,1': 140 * 0.25, '-1,2': 140 * 0.15 });
+    expect(strikes(s)).toEqual({ '2,-1': 140 * 0.6, '1,1': 140 * 0.25, '0,2': 140 * 0.15 });
   });
 
   it('ranks shallower cells first, whatever their hold', () => {
-    // Hold 2,0 (depth 2): 3,0 (depth 3) joins the front but ranks after every depth-2 cell.
-    const s = crafted({ '2,0': { side: 'hive', hold: D(100) }, '3,0': { hold: D(1) } }, 100);
-    expect(Object.keys(strikes(s))).not.toContain('3,0');
+    // Hold 2,0 (depth 2): 3,-1 (depth 3) joins the front but ranks after every depth-2 cell.
+    const s = crafted({ '2,0': { side: 'hive', hold: D(100) }, '3,-1': { hold: D(1) } }, 100);
+    expect(front(s)).toContain('3,-1');
+    expect(Object.keys(strikes(s))).not.toContain('3,-1');
   });
 
   it('gives all of the strike to the only cell on the front', () => {
     const cells: Record<string, Partial<Cell>> = {};
     for (const key of Object.keys(initialState(5).map.cells)) cells[key] = { side: 'hive' };
-    cells['14,0'] = { side: 'shell' };
-    expect(strikes(crafted(cells, 100))).toEqual({ '14,0': 35 });
+    cells[LILITH_HEART] = { side: 'shell' };
+    expect(strikes(crafted(cells, 100))).toEqual({ [LILITH_HEART]: 35 });
   });
 });
 

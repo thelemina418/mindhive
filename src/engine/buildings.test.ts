@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { advance, advanceTo, allowance, cellHoneyRate, depthOf, fullShellHold, HEART, neighbours, permits, posts, showsBuildings, type GameState } from './engine';
+import { advance, advanceTo, allowance, cellHoneyRate, depthOf, fullShellHold, HEART, neighbours, permits, posts, shellOf, showsBuildings, type GameState } from './engine';
 import { D } from './num';
 import { acted, focusing, habited } from './cadence.test-helper';
 import { crafted, LILITH } from './ground.test-helper';
@@ -11,7 +11,7 @@ const HOUR = 3600;
 /** The held cells at `depth` nothing stands or is marked on, by key. */
 const heldAt = (s: GameState, depth: number): string[] =>
   Object.keys(s.map.cells)
-    .filter((k) => k !== HEART && s.map.cells[k]!.side === 'hive' && depthOf(k) === depth && !s.buildings[k] && !s.sites[k])
+    .filter((k) => k !== HEART && s.map.cells[k]!.side === 'hive' && depthOf(shellOf(s), k) === depth && !s.buildings[k] && !s.sites[k])
     .sort();
 
 /** The shell's cells beside held ground: where the hive strikes next. */
@@ -151,7 +151,7 @@ describe('raising (spec 04, Placement and sites)', () => {
     const front = shellFront(s);
     let step = acted(placed(s, front.map((cell) => ['comb', cell] as const), 50 * MIN), { type: 'beginFocus', habit: 'h1', minutes: 50, at: 50 * MIN });
     while (step.hive.cellsTaken === s.hive.cellsTaken) step = advance(step, 1, 'focus');
-    const taken = front.filter((k) => step.map.cells[k]!.side === 'hive').sort((a, b) => depthOf(a) - depthOf(b) || (a < b ? -1 : 1));
+    const taken = front.filter((k) => step.map.cells[k]!.side === 'hive').sort((a, b) => depthOf(shellOf(step), a) - depthOf(shellOf(step), b) || (a < b ? -1 : 1));
     expect(step.buildings).toEqual({ [taken[0]!]: 'comb' });
     expect(step.hive.deployed.comb).toBe(1);
   });
