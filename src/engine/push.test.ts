@@ -7,10 +7,11 @@ const HOUR = 3600;
 
 describe('push back (spec 02, The simulation, step 5)', () => {
   it('pushes a hive front cell 0.077 × 1.25^depth per shell cell beside it, by the pushing cell’s depth, against 0.3/s recovery', () => {
-    // No bees: no strike, guard 1, recovery 0.3/s. 2,0 is pushed by 3,0 3,-1 2,1 (depth 3, 0.150390625/s each)
-    // and 2,-1 1,1 (depth 2, 0.1203125/s each): 0.691796875/s. 100 + 0.3 − 0.691796875 = 99.608203125.
+    // No bees: no strike, guard 1, recovery 0.3/s. 2,0 is pushed by 3,-1 2,1 (depth 3, 0.150390625/s each)
+    // and 2,-1 1,1 (depth 2, 0.1203125/s each), never across the slit's gap at 3,0: 0.54140625/s.
+    // 100 + 0.3 − 0.54140625 = 99.75859375.
     const s = advance(crafted({ '2,0': { side: 'hive', hold: D(100) } }, 0), 1, 'focus');
-    expect(s.map.cells['2,0']!.hold.toNumber()).toBeCloseTo(99.608203125, 7);
+    expect(s.map.cells['2,0']!.hold.toNumber()).toBeCloseTo(99.75859375, 7);
   });
 
   it('returns a hive cell whose hold reaches 0 to the shell, at its full hold', () => {
@@ -22,7 +23,7 @@ describe('push back (spec 02, The simulation, step 5)', () => {
 
   it('recovers no higher than the hive’s full hold', () => {
     // 100 bees: 35 soldiers over 1,0 1,-1 0,1, so 1,-1 recovers 0.3 × (1 + 35/3/3) = 1.467/s, pushed by
-    // 2,-1 2,-2 1,-2 (depth 2): 1.019/s, so 99.99 gains 0.448 and stops at 100. Nothing falls in one step.
+    // 2,-1 2,-2 (depth 2): 0.241/s, so 99.99 gains 1.226 and stops at 100. Nothing falls in one step.
     const s = advance(crafted({ '1,-1': { hold: D(99.99) } }, 100), 1, 'focus');
     expect(s.map.cells['1,-1']!.hold.toNumber()).toBe(100);
   });
@@ -50,25 +51,25 @@ describe('push back (spec 02, The simulation, step 5)', () => {
 
 describe('strike only holdable ground (spec 02, The simulation, step 3)', () => {
   it('never strikes a front cell whose push back as the hive’s would exceed its recovery (by more than `strike.margin`, 0 since #251)', () => {
-    // 44 bees: 15 soldiers. Taken, 2,0 would be pushed 0.6918/s (above) and the hive's front would be
-    // 1,0 1,-1 0,1 2,0: recovery 0.3 × (1 + 15/4/3) = 0.675/s, short of it. Struck before the rule
+    // 28 bees: 9 soldiers. Taken, 2,0 would be pushed 0.5414/s (above) and the hive's front would be
+    // 1,0 1,-1 0,1 2,0: recovery 0.3 × (1 + 9/4/3) = 0.525/s, short of it. Struck before the rule
     // as the lowest hold, it is now passed over.
-    const s = crafted({ '2,0': { hold: D(1) } }, 44);
+    const s = crafted({ '2,0': { hold: D(1) } }, 28);
     expect(Object.keys(strikes(s))).not.toContain('2,0');
-    // 46 bees: 16 soldiers make recovery 0.3 × (1 + 16/4/3) = 0.7/s, and 2,0 is struck.
-    expect(Object.keys(strikes(crafted({ '2,0': { hold: D(1) } }, 46)))).toContain('2,0');
+    // 29 bees: 10 soldiers make recovery 0.3 × (1 + 10/4/3) = 0.55/s, and 2,0 is struck.
+    expect(Object.keys(strikes(crafted({ '2,0': { hold: D(1) } }, 29)))).toContain('2,0');
   });
 
   it('may always strike Lilith’s heart', () => {
     const cells: Record<string, Partial<Cell>> = {};
-    for (const key of Object.keys(initialState(5).map.cells)) if (depthOf(key) <= 13) cells[key] = { side: 'hive', hold: D(100) };
+    for (const key of Object.keys(initialState(5).map.cells)) if (depthOf(LILITH, key) <= 16) cells[key] = { side: 'hive', hold: D(100) };
     expect(Object.keys(strikes(crafted(cells, 20)))).toEqual([LILITH_HEART]);
   });
 
   it('stalls with nothing it could hold: no strike, every soldier guarding the hive’s front cells, still harvesting', () => {
-    // Hold 2,0 2,-1 1,1 2,1 3,-1 3,-2 and the four: a deep front no 7 soldiers could hold.
+    // Hold every cell to depth 4: a deep front (2,3 3,2 5,-2 5,-3) no 7 soldiers could hold.
     const cells: Record<string, Partial<Cell>> = {};
-    for (const key of Object.keys(initialState(5).map.cells)) if (depthOf(key) <= 2) cells[key] = { side: 'hive', hold: D(100) };
+    for (const key of Object.keys(initialState(5).map.cells)) if (depthOf(LILITH, key) <= 4) cells[key] = { side: 'hive', hold: D(100) };
     const s = crafted(cells, 20);
     expect(strikes(s)).toEqual({});
     const p = posts(s);

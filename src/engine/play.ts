@@ -56,7 +56,7 @@ function shellCells(shell: Shell, cells: Readonly<Record<string, Cell>>, front: 
     if (cell.side !== 'shell') continue;
     const full = fullShellHold(shell, key).toNumber();
     const hold = cell.hold.toNumber();
-    if (onFront.has(key) || hold < full) out.push({ key, depth: depthOf(key), full, recovery: shellRecovery(shell, key, vows, expansion), onFront: onFront.has(key), hold });
+    if (onFront.has(key) || hold < full) out.push({ key, depth: depthOf(shell, key), full, recovery: shellRecovery(shell, key, vows, expansion), onFront: onFront.has(key), hold });
   }
   return out;
 }
@@ -104,7 +104,7 @@ function raisable(shell: Shell, cells: Readonly<Record<string, Cell>>, sites: Bu
     if (cells[key]?.side !== 'hive' || forbids(vows, kind) || points(kind) > free) continue;
     out.push({ key, kind, price: price(shell, kind), points: points(kind) });
   }
-  return out.sort((a, b) => depthOf(a.key) - depthOf(b.key) || byKey(a.key, b.key));
+  return out.sort((a, b) => depthOf(shell, a.key) - depthOf(shell, b.key) || byKey(a.key, b.key));
 }
 
 /**

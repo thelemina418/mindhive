@@ -93,21 +93,21 @@ function frames(sw: Swarm, state: GameState, seconds: number, dt = 1 / 60): Swar
 }
 
 describe('a mark travels to a new post (spec 02, Bees)', () => {
-  // A deposit at 3,0 joined to the hive the long way round: 2,0 between them is the shell's.
-  const before = game(20, { '2,-1': held(), '3,-1': held() });
-  const after = game(20, { '2,-1': held(), '3,-1': held(), '3,0': held(8) });
+  // A deposit at 0,3 joined to the hive the long way round, by 1,1 and 1,2: 0,2 between them is the shell's.
+  const before = game(20, { '1,1': held(), '1,2': held() });
+  const after = game(20, { '1,1': held(), '1,2': held(), '0,3': held(8) });
 
   it('crosses held ground only, cell to cell, about a cell a second', () => {
     const start = settle(null, before, 0);
     const run = frames(start, after, 8);
-    const movers = run.at(-1)!.marks.filter((m) => m.post === '3,0' && start.marks.some((o) => o.id === m.id));
+    const movers = run.at(-1)!.marks.filter((m) => m.post === '0,3' && start.marks.some((o) => o.id === m.id));
     expect(movers.length).toBeGreaterThan(0);
     for (const { id } of movers) {
       const cells = [start, ...run].map((f) => f.marks.find((m) => m.id === id)!.cell);
       const visits = cells.filter((c, i) => i === 0 || c !== cells[i - 1]);
-      expect(visits.at(-1)).toBe('3,0');
+      expect(visits.at(-1)).toBe('0,3');
       for (const c of visits) expect(after.map.cells[c]!.side).toBe('hive');
-      expect(visits).not.toContain('2,0');
+      expect(visits).not.toContain('0,2');
       visits.slice(1).forEach((c, i) => expect(neighbours(LILITH, visits[i]!)).toContain(c));
       const arrivals = cells.flatMap((c, i) => (i > 0 && c !== cells[i - 1] ? [i / 60] : []));
       arrivals.slice(1).forEach((t, i) => expect(t - arrivals[i]!).toBeCloseTo(1, 1));
@@ -117,12 +117,12 @@ describe('a mark travels to a new post (spec 02, Bees)', () => {
   it('turns back from ground the shell takes mid-crossing, and never sets foot on it', () => {
     const start = settle(null, before, 0);
     const halfway = frames(start, after, 1.5).at(-1)!;
-    const crossing = halfway.marks.filter((m) => m.path[0] === '3,-1');
+    const crossing = halfway.marks.filter((m) => m.path[0] === '1,2');
     expect(crossing.length).toBeGreaterThan(0);
-    const lost = game(20, { '2,-1': held(), '3,0': held(8) });
+    const lost = game(20, { '1,1': held(), '0,3': held(8) });
     const run = frames(halfway, lost, 6);
     for (const m of run.at(-1)!.marks) expect(lost.map.cells[m.cell]!.side).toBe('hive');
-    const gone = centre(axialOf('3,-1'));
+    const gone = centre(axialOf('1,2'));
     for (const { id } of crossing) {
       const mark = run[0]!.marks.find((m) => m.id === id);
       if (!mark) continue;
@@ -136,7 +136,7 @@ describe('a mark travels to a new post (spec 02, Bees)', () => {
     const start = settle(null, before, 0);
     const first = [start, ...frames(start, after, 8)];
     // Then the brood triples: coins change, tens replace ones.
-    const run = [...first, ...frames(first.at(-1)!, game(60, { '2,-1': held(), '3,-1': held(), '3,0': held(8) }), 4)];
+    const run = [...first, ...frames(first.at(-1)!, game(60, { '1,1': held(), '1,2': held(), '0,3': held(8) }), 4)];
     for (let i = 1; i < run.length; i++)
       for (const m of run[i]!.marks) {
         const was = run[i - 1]!.marks.find((o) => o.id === m.id);

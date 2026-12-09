@@ -7,7 +7,7 @@
  * where coins were changed (a mark of its caste just removed) or at the Heart,
  * never anywhere it couldn't have walked to. Pure: the UI hands in the time.
  */
-import { axialOf, distance, HEART, neighbours, posts, shellOf, type Cell, type GameState, type Shell } from '../engine/engine';
+import { axialOf, hexDistance as distance, HEART, neighbours, posts, shellOf, type Cell, type GameState, type Shell } from '../engine/engine';
 import { rolls } from '../engine/rng';
 import { centre, R } from './geometry';
 

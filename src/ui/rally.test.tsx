@@ -51,13 +51,13 @@ describe('the rally marker on the map and in the Inspector (spec 04, UI)', () =>
     const app = play(habited());
     expect(rallyLine(app.root)).toBe('Rally · none');
     expect(marks(app.root)).toEqual([]);
-    await click(app.root.querySelector('[data-cell="3,1"]'));
+    await click(app.root.querySelector('[data-cell="2,2"]'));
     app.pass(16);
     expect(actions(app.root)).toEqual(['Rally here']);
     await click(action(app.root, 'Rally here'));
     app.pass(16);
-    expect(app.host.state.value.orders.rally).toBe('3,1');
-    expect(marks(app.root)).toEqual(['3,1']);
+    expect(app.host.state.value.orders.rally).toBe('2,2');
+    expect(marks(app.root)).toEqual(['2,2']);
     expect(rallyLine(app.root)).toMatch(/^Rally · depth 4 · \d+ front cells? near$/);
     // On the marker's cell, it clears; on another, it moves.
     expect(actions(app.root)).toEqual(['Clear rally']);
@@ -74,10 +74,10 @@ describe('the rally marker on the map and in the Inspector (spec 04, UI)', () =>
   });
 
   it('draws the marker but offers neither action in focus', async () => {
-    const app = play(acted(habited(), { type: 'setRally', rally: '3,1', at: 0 }, { type: 'beginFocus', habit: 'h1', minutes: 25, at: 0 }));
+    const app = play(acted(habited(), { type: 'setRally', rally: '2,2', at: 0 }, { type: 'beginFocus', habit: 'h1', minutes: 25, at: 0 }));
     expect(app.host.state.value.session.mode).toBe('focus');
-    expect(marks(app.root)).toEqual(['3,1']);
-    await click(app.root.querySelector('[data-cell="3,1"]'));
+    expect(marks(app.root)).toEqual(['2,2']);
+    await click(app.root.querySelector('[data-cell="2,2"]'));
     app.pass(16);
     expect(inspector(app.root)).not.toBeNull();
     expect(actions(app.root)).toEqual([]);

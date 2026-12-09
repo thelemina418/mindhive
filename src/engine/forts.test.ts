@@ -6,14 +6,14 @@ import { placed } from './saved.test-helper';
 
 describe('a fort at work (spec 04, Buildings)', () => {
   it('quickens recovery ×4 on its cell and the held cells beside it', () => {
-    // No bees: recovery 0.3/s, ×4 by the fort on 1,0 is 1.2/s. 2,0 beside it is pushed 0.691796875/s (push.test.ts).
+    // No bees: recovery 0.3/s, ×4 by the fort on 1,0 is 1.2/s. 2,0 beside it is pushed 0.54140625/s (push.test.ts).
     // 1,0 itself is pushed by 2,-1 and 1,1 (depth 2, 0.1203125/s each), so it gains.
     const cells = { '2,0': { side: 'hive' as const, hold: D(99) }, '1,0': { hold: D(50) } };
     const s = advance({ ...crafted(cells, 0), buildings: { '1,0': 'fort' as const } }, 1, 'focus');
-    expect(s.map.cells['2,0']!.hold.toNumber()).toBeCloseTo(99 + 1.2 - 0.691796875, 7);
+    expect(s.map.cells['2,0']!.hold.toNumber()).toBeCloseTo(99 + 1.2 - 0.54140625, 7);
     expect(s.map.cells['1,0']!.hold.toNumber()).toBeCloseTo(50 + 1.2 - 2 * 0.1203125, 7);
     // Without it, 2,0 loses more ground to the push.
-    expect(advance(crafted(cells, 0), 1, 'focus').map.cells['2,0']!.hold.toNumber()).toBeCloseTo(99 + 0.3 - 0.691796875, 7);
+    expect(advance(crafted(cells, 0), 1, 'focus').map.cells['2,0']!.hold.toNumber()).toBeCloseTo(99 + 0.3 - 0.54140625, 7);
   });
 
   it('leaves a held cell not beside it at the guard’s recovery', () => {
@@ -24,7 +24,7 @@ describe('a fort at work (spec 04, Buildings)', () => {
   });
 
   it('makes a cell beside it holdable that wasn’t, so the soldiers strike it', () => {
-    // 20 bees, 7 soldiers: 2,0 as the hive's would recover 0.3 × (1 + 7/4/3) = 0.475/s against 0.6918/s
+    // 20 bees, 7 soldiers: 2,0 as the hive's would recover 0.3 × (1 + 7/4/3) = 0.475/s against 0.5414/s
     // of push (push.test.ts). A fort on 1,0 makes it 1.9/s.
     const s = crafted({ '2,0': { hold: D(1) } }, 20);
     expect(Object.keys(strikes(s))).not.toContain('2,0');
@@ -33,7 +33,7 @@ describe('a fort at work (spec 04, Buildings)', () => {
 });
 
 describe('buildings lost with their ground (spec 04, Buildings)', () => {
-  // No bees: 2,0 recovers 0.3/s against 0.6918/s of push, so at hold 0.1 it is lost in the first step.
+  // No bees: 2,0 recovers 0.3/s against 0.5414/s of push, so at hold 0.1 it is lost in the first step.
   // The fort on 1,-1 is not beside it, and spends the allowance with the comb. A hand-made front and its
   // buildings, which no play reaches; a comb site on 0,1, waiting on points unless left out, is placed.
   const losing = (hold: number, sited = true): GameState =>

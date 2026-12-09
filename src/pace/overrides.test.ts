@@ -100,8 +100,6 @@ describe('the ladder’s TUNING keys (spec 06, Pace runner: `--override` works f
       { path: 'queen.fecund.price', value: 7 },
     ]);
     const { bounty, initialState, queenReadout, shellById } = await import('../engine/engine');
-    const ghagsheblah = shellById('ghagsheblah');
-    expect(ghagsheblah.columns).toBe(25);
     expect(shellById('gamaliel').holds.base).toBe(8000);
     expect(bounty(shellById('lilith'), 0, [])).toBe(20);
     expect(queenReadout(initialState()).find((p) => p.power === 'fecund')!.price).toBe(7);

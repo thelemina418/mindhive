@@ -1,4 +1,4 @@
-import { bounty, carriedDeedsOn, carriedOn, heartOf, initialState, isPlanet, layOut, shellById, type Deeds } from '../engine/engine';
+import { bounty, carriedDeedsOn, carriedOn, groundOf, heartOf, initialState, isPlanet, layOut, shellById, type Deeds } from '../engine/engine';
 import { D } from '../engine/num';
 import { encode } from './codec';
 import { deedsFit, isPlain } from './shape';
@@ -137,7 +137,8 @@ function withLadder(state: unknown): unknown {
     return isPlain(kept) ? kept.planet : 'Sun';
   };
   const cells = isPlain(state.map) && isPlain(state.map.cells) ? state.map.cells : {};
-  const heart = cells[heartOf(LILITH)];
+  // Lilith's heart on the ground the map was laid out on: before #304 her rectangle's (`groundOf`).
+  const heart = cells[heartOf(groundOf(LILITH, cells))];
   const fell = isPlain(heart) && heart.side === 'hive';
   const jelly = fell ? bounty(LILITH, 0, []) : 0;
   // A return report's start keeps the royal jelly then: none if she fell after it, else all there is (no tribute was paid before version 9).
@@ -192,9 +193,10 @@ function withReportCounts(state: unknown): unknown {
   if (!isPlain(state) || !isPlain(state.hive) || !isPlain(state.map) || !isPlain(state.map.cells) || !isPlain(state.session)) return state;
   const cells = state.map.cells;
   const sideOf = (key: string): unknown => (isPlain(cells[key]) ? cells[key].side : undefined);
-  const start = typeof state.map.seed === 'number' ? Object.values(layOut(state.map.seed, LILITH).cells).filter((c) => c.side === 'hive').length : 0;
+  const lilith = groundOf(LILITH, cells);
+  const start = typeof state.map.seed === 'number' ? Object.values(layOut(state.map.seed, lilith).cells).filter((c) => c.side === 'hive').length : 0;
   const ground = Object.keys(cells).filter((key) => sideOf(key) === 'hive').length;
-  const fellAt = sideOf(heartOf(LILITH)) === 'hive' ? state.hive.played : null;
+  const fellAt = sideOf(heartOf(lilith)) === 'hive' ? state.hive.played : null;
   return {
     ...state,
     hive: { ...state.hive, cellsTaken: Math.max(0, ground - start), cellsLost: 0, fellAt },

@@ -23,8 +23,9 @@ export function shellParam(search: string): ShellId {
 const STANDING = {
   // ♂'s level 1: a spur's site is on the front from the start.
   spur: { planet: 'Mars', seconds: 1800, play: 0 },
-  // ♀'s level 2: a fresh hive holds no deposit, so it plays on until one is beside a free held cell (minutes, at most an hour).
-  nectary: { planet: 'Venus', seconds: 5400, play: 3600 },
+  // ♀'s level 2: a fresh hive holds no deposit, so it plays on until one is beside a free held cell (at most two hours:
+  // on Gha'agsheblah's formation from seed 5, the first comes at 77 minutes).
+  nectary: { planet: 'Venus', seconds: 5400, play: 7200 },
 } as const;
 
 /** The step the hive plays in while it looks for a site. */

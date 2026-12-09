@@ -49,7 +49,7 @@ const NEAR = hex(0.78);
 
 const PAD = R * 1.2;
 
-/** The fitted frame: every cell of `shell`'s grid, padded, so her heart at its last column is always in it. */
+/** The fitted frame: every cell of `shell`'s formation, padded, so all her ground and her heart are always in it; a gap is drawn as nothing. */
 function frameOf(shell: Shell): Frame {
   const places = mapCells(shell);
   const xs = places.map((p) => centre(p).x);
@@ -57,14 +57,14 @@ function frameOf(shell: Shell): Frame {
   return { bounds: { x: Math.min(...xs) - PAD, y: Math.min(...ys) - PAD, width: Math.max(...xs) - Math.min(...xs) + 2 * PAD, height: Math.max(...ys) - Math.min(...ys) + 2 * PAD } };
 }
 
-/** Where her sigil is cut through her ground, and how large: centred on her half of the grid, on the hearts' row, as tall as the grid. */
+/** Where her sigil is cut through her ground, and how large: on her half of the formation's bounds, centred on them top to bottom, about as tall as them. */
 function watermark(shell: Shell): { x: number; y: number; size: number } {
   const places = mapCells(shell).map(centre);
   const xs = places.map((p) => p.x);
+  const ys = places.map((p) => p.y);
   const [lo, hi] = [Math.min(...xs), Math.max(...xs)];
-  const heart = centre({ q: 0, r: 0 });
-  const her = centre(mapCells(shell).find((p) => p.key === heartOf(shell))!);
-  return { x: lo + (hi - lo) * 0.62, y: (heart.y + her.y) / 2 + R * 0.2, size: Math.min(shell.rows * R * 1.05, (hi - lo) * 0.6) };
+  const [top, bottom] = [Math.min(...ys), Math.max(...ys)];
+  return { x: lo + (hi - lo) * 0.62, y: (top + bottom) / 2 + R * 0.2, size: Math.min((bottom - top + 2 * R) * 0.7, (hi - lo) * 0.6) };
 }
 
 /** A cell's centre on the map, by its key. */
@@ -134,8 +134,8 @@ export function ShellMap({ state, selected, wall, onCell = (key) => (selected.va
   }, [shell.id, viewport]);
   const places = mapCells(shell);
   const cells = state.map.cells;
-  const deepest = Math.max(...places.map((p) => depthOf(p.key)));
-  const fill = (key: string) => shellFill(look.hue, (depthOf(key) - 2) / Math.max(1, deepest - 2));
+  const deepest = Math.max(...places.map((p) => depthOf(shell, p.key)));
+  const fill = (key: string) => shellFill(look.hue, (depthOf(shell, key) - 2) / Math.max(1, deepest - 2));
   // The marker in effect: none on Choronzon, who scatters it, so none is drawn.
   const rally = rallyInEffect(state);
   const onFront = new Set(faint ? [] : front(state));

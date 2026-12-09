@@ -1,12 +1,15 @@
 /** The ground events a run times (spec 05, Pace runner): what breaks a flat stretch. */
-import { depthOf, type GameState } from '../engine/engine';
+import { depthOf, shellOf, type GameState } from '../engine/engine';
 import type { Point } from './gaps';
 
 /** Buildings deployed in all, of every kind. */
 export const deployments = (s: GameState): number => Object.values(s.hive.deployed).reduce((n, k) => n + k, 0);
 
 /** The deepest depth the hive holds a cell of. */
-export const deepestHeld = (s: GameState): number => Math.max(...Object.entries(s.map.cells).flatMap(([key, c]) => (c.side === 'hive' ? [depthOf(key)] : [])));
+export const deepestHeld = (s: GameState): number => {
+  const shell = shellOf(s);
+  return Math.max(...Object.entries(s.map.cells).flatMap(([key, c]) => (c.side === 'hive' ? [depthOf(shell, key)] : [])));
+};
 
 /**
  * The ground events from `before` to `after`, at credited hour `hours` (spec

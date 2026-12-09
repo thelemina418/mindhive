@@ -22,7 +22,7 @@ export const focusingPlaced = (state: GameState, places: readonly (readonly [Bui
 /**
  * A fresh game's first focus session of `minutes` played with nothing
  * placed, ended and dismissed: in tending, nothing built, its honey saved
- * (12,750 after 50 minutes) for buildings placed afterwards to spend.
+ * (8,690 after 50 minutes) for buildings placed afterwards to spend.
  */
 export function saved(minutes = 50): GameState {
   const at = minutes * 60_000;

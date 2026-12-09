@@ -74,13 +74,13 @@ describe('leaving the bivouac (spec 06, The bivouac)', () => {
 
   it('keeps a rally marker on the new ground, and clears one off it', () => {
     const onGamaliel = acted(bivouac(), { type: 'leaveBivouac', at: AT });
-    // Column 15 of the middle row: on Gamaliel's 16 columns (her heart), off Lilith's 15.
+    // 15,0: on Gamaliel's ground (beside her heart), off Lilith's.
     const far = acted(onGamaliel, { type: 'setRally', rally: '15,0', at: AT }, { type: 'swarm', at: AT });
     expect(far.orders.rally).toBe('15,0');
     expect(acted(far, { type: 'leaveBivouac', at: AT }).orders.rally).toBe('15,0');
     expect(acted(far, { type: 'chooseShell', shell: 'lilith', at: AT }, { type: 'leaveBivouac', at: AT }).orders.rally).toBeNull();
-    const near = acted(onGamaliel, { type: 'setRally', rally: '3,0', at: AT }, { type: 'swarm', at: AT }, { type: 'chooseShell', shell: 'lilith', at: AT }, { type: 'leaveBivouac', at: AT });
-    expect(near.orders.rally).toBe('3,0');
+    const near = acted(onGamaliel, { type: 'setRally', rally: '1,1', at: AT }, { type: 'swarm', at: AT }, { type: 'chooseShell', shell: 'lilith', at: AT }, { type: 'leaveBivouac', at: AT });
+    expect(near.orders.rally).toBe('1,1');
   });
 
   it('pays at the chosen shell’s fall the bounty its readout showed', () => {

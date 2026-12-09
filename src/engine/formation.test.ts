@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { distance, HEART, heartOf, mapCells, SHELLS, shellById } from './engine';
-import { art, cellPxAtFit, depthsOn, drawn, flaw, GLANCE, type Formation } from './formation';
+import { hexDistance as distance, HEART, SHELLS } from './engine';
+import { art, cellPxAtFit, depthsOn, drawn, flaw, GLANCE, rectangle as grid, type Formation } from './formation';
 import { FORMATIONS } from './formations';
 import { gapLines, numberedFormation } from './numbered-formation';
 
-/** A shell's grid as built today, as a formation: its rectangle, the Heart and her heart. */
+/** A shell's grid as built before #304, as a formation: her rectangle, the Heart and her heart. */
 const rectangle = (id: 'lilith' | 'ghagsheblah' | 'choronzon'): Formation => {
-  const shell = shellById(id);
-  return { cells: mapCells(shell).map((p) => p.key), hiveHeart: HEART, shellHeart: heartOf(shell) };
+  const [columns, rows] = { lilith: [15, 9], ghagsheblah: [25, 15], choronzon: [41, 23] }[id];
+  return grid(columns!, rows!);
 };
 
 describe('a formation drawn as hex art (spec 02, Formations)', () => {

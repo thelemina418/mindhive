@@ -30,11 +30,12 @@ describe('moving a building (spec 04, Placement and sites)', () => {
 
   it('moves a fort’s recovery with it', () => {
     const s = tended();
-    expect(fortRecovery(LILITH, s.buildings, '3,0')).toBe(1);
-    const moved = acted(s, { type: 'moveBuilding', from: '1,0', to: '3,0', at: AT });
-    expect(fortRecovery(LILITH, moved.buildings, '3,0')).toBe(4);
-    // 4,0 beside the new cell; 1,0 and 1,-1 by the old are no longer covered.
-    expect(fortRecovery(LILITH, moved.buildings, '4,0')).toBe(4);
+    expect(fortRecovery(LILITH, s.buildings, '3,-1')).toBe(1);
+    const moved = acted(s, { type: 'moveBuilding', from: '1,0', to: '3,-1', at: AT });
+    expect(fortRecovery(LILITH, moved.buildings, '3,-1')).toBe(4);
+    // 4,-2 and 2,0 beside the new cell; 1,0 and 1,-1 by the old are no longer covered.
+    expect(fortRecovery(LILITH, moved.buildings, '4,-2')).toBe(4);
+    expect(fortRecovery(LILITH, moved.buildings, '2,0')).toBe(4);
     expect(fortRecovery(LILITH, moved.buildings, '1,0')).toBe(1);
     expect(fortRecovery(LILITH, moved.buildings, '1,-1')).toBe(1);
   });

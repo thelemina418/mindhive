@@ -87,10 +87,10 @@ describe('bees on the map (spec 02, Bees)', () => {
   });
 
   it('marks each cell with its notch count', () => {
-    // 500 bees on a new game's ground (by hand: the hive takes ground as its brood grows). 175 soldiers strike -1,2 105/s against 31.36/s recovery (three notches) and leave 1,1 unstruck.
+    // 500 bees on a new game's ground (by hand: the hive takes ground as its brood grows). 175 soldiers strike 0,2 105/s against 12.5/s recovery (three notches) and leave 2,0 unstruck.
     const { root } = draw({ ...initialState(11), hive: { ...initialState(11).hive, ...broodOf(500) } });
-    expect(root.querySelector('[data-cell="-1,2"]')!.getAttribute('data-notches')).toBe('3');
-    expect(root.querySelector('[data-cell="1,1"]')!.getAttribute('data-notches')).toBe('0');
+    expect(root.querySelector('[data-cell="0,2"]')!.getAttribute('data-notches')).toBe('3');
+    expect(root.querySelector('[data-cell="2,0"]')!.getAttribute('data-notches')).toBe('0');
     expect(root.querySelector(`[data-cell="${HEART}"]`)!.getAttribute('data-notches')).toBe('0');
   });
 
