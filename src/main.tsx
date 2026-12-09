@@ -11,6 +11,8 @@ import './ui/fonts.css';
 // Stylesheets in cascade order.
 import './ui/style.css';
 import './ui/layout.css';
+import './ui/frame.css';
+import './ui/panels.css';
 import './ui/buildings.css';
 import './ui/bivouac.css';
 import './ui/session.css';

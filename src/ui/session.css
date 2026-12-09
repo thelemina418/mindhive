@@ -82,10 +82,10 @@ button.clock {
   font-variant-numeric: tabular-nums;
 }
 
-/* Hover and press deepen the mark's line rather than draw a box. */
+/* Hover and press deepen the mark's line rather than wash a box. */
 button.clock:hover,
 button.clock:active {
-  box-shadow: none;
+  background-color: transparent;
 }
 
 button.clock:hover .mark {
@@ -117,6 +117,22 @@ button.clock:hover .mark {
   min-width: 2.75rem;
   padding-left: 0.5rem;
   padding-right: 0.5rem;
+}
+
+/* A phone: the habit yields first; in a session the clock leads and only what may be done now stays, so the row never wraps. */
+@media (max-width: 47.99rem) {
+  .bar-row {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+  }
+
+  .session-bar:is([data-mode='in-focus'], [data-mode='paused']) .bar-row {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas: 'clock plan main';
+  }
+
+  .session-bar:is([data-mode='in-focus'], [data-mode='paused']) :is(.begin, .take-breather, .swarm) {
+    display: none;
+  }
 }
 
 /* The Begin focus sheet, dropped from the bar over the map. */
@@ -195,13 +211,6 @@ button.clock:hover .mark {
 
 .begin-focus .segments button + button {
   margin-left: -1px;
-}
-
-/* The chosen length: an engraved double rule. */
-.begin-focus .segments button[aria-pressed='true'] {
-  position: relative;
-  border: 3px double var(--gold);
-  padding: calc(0.2rem - 2px) calc(0.25rem - 2px);
 }
 
 .begin-focus .custom {

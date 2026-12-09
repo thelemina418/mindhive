@@ -36,7 +36,7 @@ describe('the layout check (#299)', () => {
     const { ok, text } = layoutReport(checked, { speed: 30, seed: 5 });
     expect(ok).toBe(false);
     expect(text).toContain('FAILED, 3 shifts');
-    expect(text).toContain('Inspector, in focus (0.10 s, 2 frames): was 100.0×20.0 at (0.0, 180.0), now missing');
+    expect(text).toContain('Inspector, in focus (0.10 s, 2 frames): was 100.0×20.0 at (0.0, 210.0), now missing');
   });
 
   it('fails a run that proves nothing: no frames, a region missing from the first, or the honey never gaining a digit', () => {

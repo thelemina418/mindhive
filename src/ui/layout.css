@@ -1,21 +1,26 @@
-/* The screen's frame as chunk 01 has it: the top strip with the ledger and the views, then the hive or the Almanac. Tokens are on :root in style.css. */
+/* The top strip, the map's drawing, the Opening and the planet row. The frame and the column are in frame.css; tokens are on :root in style.css. */
 
-.screen {
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
-}
-
-/* The top strip: the ledger at the left, the planet row and the views at the right, over a faint engraved rule. One line: it never wraps, so nothing beneath it moves (DESIGN.md, The No-Shift Rule). */
+/*
+ * The top strip, under the session bar, at one fixed height (DESIGN.md, The
+ * No-Shift Rule): the ledger's slots across its first line; the Goal at the
+ * left of its second, the planet row and the views at its right. Over a faint
+ * engraved rule.
+ */
 .top {
   position: relative;
-  display: flex;
-  flex-wrap: nowrap;
+  box-sizing: border-box;
+  flex: none;
+  height: 4.25rem;
+  display: grid;
+  /* Fixed rows, so the views and the planet row arriving on the second line move nothing on the first. */
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  grid-template-rows: 1.35rem 1.75rem;
+  grid-template-areas:
+    'ledger ledger ledger'
+    'goal planets views';
   align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem 1rem;
-  min-height: 3.5rem;
-  padding: 0 1rem;
+  gap: 0.15rem 1.5rem;
+  padding: 0.5rem 1rem;
 }
 
 .top::after {
@@ -28,14 +33,25 @@
   opacity: 0.2;
 }
 
-/* The ledger with the Goal beneath it (spec 03, The Goal). It takes the strip's free width, so what sits right of it stays put as the Goal changes. */
+/* The ledger with the Goal beneath it (spec 03, The Goal): each its own place on the strip's grid. */
 .standing {
-  flex: 1 1 auto;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-  padding: 0.5rem 0;
+  display: contents;
+}
+
+.ledgers {
+  grid-area: ledger;
+}
+
+.goal {
+  grid-area: goal;
+}
+
+.planet-row {
+  grid-area: planets;
+}
+
+.views {
+  grid-area: views;
 }
 
 .goal {
@@ -53,7 +69,6 @@
  * arrival moves nothing.
  */
 .ledgers {
-  align-self: flex-start;
   display: flex;
   flex-wrap: nowrap;
   gap: 0.25rem 1.5rem;
@@ -89,57 +104,61 @@
   opacity: 0.72;
 }
 
+/* The views, Hive · Almanac · Grimoire: one segmented row at the label size, as the column's tabs, the view on screen filled. */
 .views {
   display: flex;
-  gap: 0.5rem;
 }
 
-.views button[aria-pressed='true'] {
-  box-shadow: inset 0 0 0 1px var(--gold);
+.views button {
+  padding: 0.15rem 0.75rem;
+  font-size: 0.8rem;
+  font-variant-caps: small-caps;
+  letter-spacing: 0.05em;
 }
 
-.hive {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding: 1rem;
+.views button + button {
+  margin-left: -1px;
 }
 
-/* The map fills the room the layout gives it, opened fitted (philosophy, Look). A drag pans it and the wheel zooms it, so the page never scrolls or selects text under one. */
-.map {
-  display: block;
-  width: 100%;
-  flex: 1 1 0;
-  min-height: 16rem;
-  touch-action: none;
-  user-select: none;
-  -webkit-user-select: none;
+/* A phone: the strip's parts one under another, the ledger's slots wrapping, the honey and the front's word first. */
+@media (max-width: 47.99rem) {
+  .top {
+    height: auto;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+    grid-template-areas: 'ledger' 'goal' 'planets' 'views';
+    row-gap: 0.4rem;
+    padding: 0.5rem 1rem 0.75rem;
+  }
+
+  .ledgers {
+    flex-wrap: wrap;
+    column-gap: 1rem;
+  }
+
+  .ledger[data-slot='honey'],
+  .ledger[data-slot='bees'],
+  .ledger[data-slot='jelly'] {
+    min-width: 0;
+  }
+
+  .ledger[data-slot='front'] {
+    order: 1;
+  }
+
+  .ledger[data-slot='bees'],
+  .ledger[data-slot='jelly'] {
+    order: 2;
+  }
+
+  .ledger:empty {
+    display: none;
+  }
 }
 
 .map.panning,
 .map.panning .cell {
   cursor: grabbing;
-}
-
-/* Under the map: what one dot stands for at the left, `Fit` at the right, in words at the label size. */
-.map-tools {
-  align-self: stretch;
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 0.5rem 1rem;
-  margin: 0.25rem 0 0;
-}
-
-.map-tools .dot-scale {
-  margin-right: auto;
-}
-
-.map-tools .fit {
-  font-size: 0.8rem;
-  font-variant-caps: small-caps;
-  letter-spacing: 0.05em;
 }
 
 /* The map (spec 02): every line gold on the ground, no fill but the shell's faint inverted ground. */
@@ -253,98 +272,6 @@
   pointer-events: none;
 }
 
-/* Past 160 bees, what one dot stands for, under the map. */
-.dot-scale {
-  margin: 0;
-  color: var(--gold);
-  font-variant-numeric: tabular-nums;
-}
-
-/* The orders (spec 04, Orders): under the map, each readout in the ledger's form with its control beside it. */
-.orders {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.5rem 2rem;
-  margin: 0.5rem 0 0;
-}
-
-.order-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.2rem 0.75rem;
-}
-
-.order {
-  margin: 0;
-  font-variant-numeric: tabular-nums;
-}
-
-.order .name {
-  font-size: 0.8rem;
-  font-variant-caps: small-caps;
-  letter-spacing: 0.05em;
-  opacity: 0.72;
-}
-
-.orders .steps,
-.orders .choice {
-  display: flex;
-  gap: 0.2rem;
-}
-
-/* The chosen push: inset, one line inside its own rule. */
-.orders .choice button[aria-pressed='true'] {
-  box-shadow: inset 0 0 0 2px var(--ground), inset 0 0 0 3px var(--gold);
-}
-
-/*
- * The orders, the build plan and the strength panel under the map, in one
- * slot of fixed height that scrolls inside itself: a panel disclosed, or
- * grown, takes nothing from the map (DESIGN.md, The No-Shift Rule).
- */
-.panels {
-  box-sizing: border-box;
-  flex: none;
-  width: 100%;
-  max-width: 40rem;
-  height: 7.5rem;
-  overflow-y: auto;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
-
-/*
- * The Inspector: always on the hive screen, at one fixed size whatever it
- * holds (DESIGN.md, The No-Shift Rule): room for its five readout lines and the
- * actions beneath them; anything longer scrolls inside it. Empty while
- * nothing is selected.
- */
-.inspector {
-  box-sizing: border-box;
-  flex: none;
-  align-self: stretch;
-  width: 100%;
-  max-width: 30rem;
-  height: 9.5rem;
-  overflow-y: auto;
-  margin: 0.5rem auto 0;
-  font-variant-numeric: tabular-nums;
-}
-
-.inspector p {
-  margin: 0;
-}
-
-/* What may be done on the cell, in tending: below its lines. */
-.inspector-actions {
-  display: flex;
-  gap: 0.5rem;
-  margin: 0.5rem 0 0;
-}
-
 /* The Opening (spec 03, Disclosure; the game as built's #85): one quiet plate, gold on the ground, shown once before the first screen. */
 .opening {
   min-height: 100vh;
@@ -374,7 +301,7 @@
 /* The planet row (spec 07, DESIGN.md): the seven planets at the label size, gold line only, the next session's habit planet marked by a lozenge before it. */
 .planet-row {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   gap: 0.25rem 0.5rem;
   font-size: 0.8rem;
   font-variant-numeric: tabular-nums;
@@ -383,10 +310,6 @@
 .planet-row .planet {
   border-color: transparent;
   padding: 0.25rem 0.375rem;
-}
-
-.planet-row .planet[aria-pressed='true'] {
-  border-color: var(--gold);
 }
 
 .planet-row .planet[data-habit]::before {

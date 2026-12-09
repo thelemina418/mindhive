@@ -52,20 +52,39 @@ button {
   cursor: pointer;
 }
 
-/* Hover: the rule doubles, a heavier line, never a fill. */
+/*
+ * The state grammar (philosophy, Look; DESIGN.md, The State Rule): a muted
+ * outline is unavailable, a clear outline available, a faint gold wash pointed
+ * at, and a solid gold fill with near-black text selected or on. The fill means
+ * only "this one is on". One gold: the wash is the gold at low strength, never
+ * a second gold. No shadows.
+ */
 button:hover {
-  box-shadow: inset 0 0 0 1px var(--gold);
+  background-color: color-mix(in srgb, var(--gold) 12%, transparent);
 }
 
-/* Pressed: inset. */
 button:active {
-  box-shadow: inset 0 0 0 2px var(--ground), inset 0 0 0 3px var(--gold);
+  background-color: color-mix(in srgb, var(--gold) 22%, transparent);
 }
 
+button[aria-pressed='true'],
+button[aria-selected='true'] {
+  background-color: var(--gold);
+  border-color: var(--gold);
+  color: var(--ground);
+}
+
+/* Unavailable: the muted outline, the words dimmed with it, no wash. */
 button:disabled {
   opacity: 0.4;
   cursor: default;
-  box-shadow: none;
+  background-color: transparent;
+}
+
+/* Selected and waiting (the chosen push in focus): still filled, as muted as the rest. */
+button[aria-pressed='true']:disabled,
+button[aria-selected='true']:disabled {
+  background-color: var(--gold);
 }
 
 /* Named for a screen reader, kept out of sight: a view heading the bar's view button already shows. */

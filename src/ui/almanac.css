@@ -36,7 +36,6 @@ button.quiet {
 button.quiet:hover {
   opacity: 1;
   border-color: var(--gold);
-  box-shadow: none;
 }
 
 /*
