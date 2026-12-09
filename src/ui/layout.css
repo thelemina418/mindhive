@@ -75,11 +75,40 @@
   padding: 1rem;
 }
 
+/* The map fills the room the layout gives it, opened fitted (philosophy, Look). A drag pans it and the wheel zooms it, so the page never scrolls or selects text under one. */
 .map {
+  display: block;
   width: 100%;
-  max-width: 40rem;
-  flex: 1;
+  flex: 1 1 0;
   min-height: 16rem;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.map.panning,
+.map.panning .cell {
+  cursor: grabbing;
+}
+
+/* Under the map: what one dot stands for at the left, `Fit` at the right, in words at the label size. */
+.map-tools {
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.5rem 1rem;
+  margin: 0.25rem 0 0;
+}
+
+.map-tools .dot-scale {
+  margin-right: auto;
+}
+
+.map-tools .fit {
+  font-size: 0.8rem;
+  font-variant-caps: small-caps;
+  letter-spacing: 0.05em;
 }
 
 /* The map (spec 02): every line gold on the ground, no fill but the shell's faint inverted ground. */
@@ -190,7 +219,7 @@
 
 /* Past 160 bees, what one dot stands for, under the map. */
 .dot-scale {
-  margin: 0.25rem 0 0;
+  margin: 0;
   color: var(--gold);
   font-variant-numeric: tabular-nums;
 }

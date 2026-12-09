@@ -1,6 +1,10 @@
 /**
  * The map (spec 02, Drawing it): the shell's ground and the hive's on one plate,
- * drawn at the shell's own grid and scaled to the plate, never scrolled (spec 06).
+ * drawn at the shell's own grid (spec 06). It fills the room the layout gives
+ * it and opens fitted to the shell's whole ground, her heart in view; the wheel
+ * or a pinch zooms and a drag pans, in every mode of play, and `Fit` glides back
+ * (`viewport.ts`, `mapNavigation.ts`). The view is never saved, and a drag
+ * never counts as a click on a cell.
  * Held ground is engraved, a double gold line; the shell's is broken, dim,
  * inverted line work. A deposit carries one hatch for ×4 and two for ×8.
  * The shell's heart is marked from the first frame, and shown fallen once taken.
@@ -18,13 +22,15 @@
  * the attempt will find it, with no bees and no front.
  */
 import type { Signal } from '@preact/signals';
-import { useRef } from 'preact/hooks';
+import { useEffect, useRef } from 'preact/hooks';
 import { front, fullShellHold, HEART, heartOf, hiveFront, mapCells, notches, pushedOn, rallyInEffect, recoveryOn, shellOf, shellRecoveryOn, strikes, TUNING, type GameState, type Shell } from '../engine/engine';
 import { cellLine } from './inspect';
 import { BuildingMark } from './BuildingMark';
 import { engrave, type Engraving } from './engraving';
 import { dotPoint, settle, type Flock } from './flock';
 import { centre, R } from './geometry';
+import { glideTo, navigationFor, navigationRef } from './mapNavigation';
+import { FIT, viewBox, type Frame, type Viewport } from './viewport';
 
 /** A pointy-top hex's six corners around the origin, scaled by `k`. */
 const hex = (k: number) =>
@@ -41,12 +47,12 @@ const HEART_MARK = hex(0.44);
 
 const PAD = R * 1.2;
 
-/** The view box round every cell of `shell`'s grid, padded: the plate scales it to fit. */
-function viewOf(shell: Shell): string {
+/** The fitted frame: every cell of `shell`'s grid, padded, so her heart at its last column is always in it. */
+function frameOf(shell: Shell): Frame {
   const places = mapCells(shell);
   const xs = places.map((p) => centre(p).x);
   const ys = places.map((p) => centre(p).y);
-  return [Math.min(...xs) - PAD, Math.min(...ys) - PAD, Math.max(...xs) - Math.min(...xs) + 2 * PAD, Math.max(...ys) - Math.min(...ys) + 2 * PAD].map((n) => n.toFixed(2)).join(' ');
+  return { bounds: { x: Math.min(...xs) - PAD, y: Math.min(...ys) - PAD, width: Math.max(...xs) - Math.min(...xs) + 2 * PAD, height: Math.max(...ys) - Math.min(...ys) + 2 * PAD } };
 }
 
 /** Each yield's hatches, as offsets across the cell: none for ×1, one for ×4 and two for ×8. */
@@ -115,12 +121,14 @@ export interface ShellMapProps {
   onCell?: (key: string) => void;
   /** The bivouac's map (spec 06): the chosen shell's ground drawn faint, with no bees and no front. */
   faint?: boolean;
+  /** The pan and zoom: view state, kept by the screen across views, never saved. */
+  viewport: Signal<Viewport>;
 }
 
 /** A dot's radius in map units. */
 const DOT = R * 0.12;
 
-export function ShellMap({ state, selected, wall, onCell = (key) => (selected.value = key), faint = false }: ShellMapProps) {
+export function ShellMap({ state, selected, wall, onCell = (key) => (selected.value = key), faint = false, viewport }: ShellMapProps) {
   const flockRef = useRef<Flock | null>(null);
   // No hive has landed in the bivouac: no flock is settled, and none is kept for the attempt.
   const flock = (flockRef.current = faint ? null : settle(flockRef.current, state, wall() / 1000));
@@ -128,6 +136,15 @@ export function ShellMap({ state, selected, wall, onCell = (key) => (selected.va
   const engraving = (engravingRef.current = engrave(engravingRef.current, state.buildings, wall()));
   const shell = shellOf(state);
   const heart = heartOf(shell);
+  const frame = frameOf(shell);
+  const nav = navigationFor(viewport, frame);
+  // Another shell's ground (the bivouac's choice, a new attempt) opens fitted.
+  const fittedFor = useRef(shell.id);
+  useEffect(() => {
+    if (fittedFor.current === shell.id) return;
+    fittedFor.current = shell.id;
+    viewport.value = FIT;
+  }, [shell.id, viewport]);
   // The marker in effect: none on Choronzon, who scatters it, so none is drawn.
   const rally = rallyInEffect(state);
   const onFront = new Set(faint ? [] : front(state));
@@ -146,7 +163,7 @@ export function ShellMap({ state, selected, wall, onCell = (key) => (selected.va
   };
   return (
     <>
-    <svg class={faint ? 'map faint' : 'map'} viewBox={viewOf(shell)} role="group" aria-label="The map" data-shell={shell.id} data-bees-per-dot={flock?.perDot}>
+    <svg ref={navigationRef(nav)} class={faint ? 'map faint' : 'map'} viewBox={viewBox(viewport.value, frame)} role="group" aria-label="The map" data-shell={shell.id} data-bees-per-dot={flock?.perDot}>
       {mapCells(shell).map((p) => {
         const cell = state.map.cells[p.key];
         if (!cell) return null;
@@ -192,7 +209,12 @@ export function ShellMap({ state, selected, wall, onCell = (key) => (selected.va
         </g>
       )}
     </svg>
-    {flock && flock.perDot > 1 && <p class="dot-scale">One dot · {flock.perDot} bees</p>}
+    <div class="map-tools">
+      {flock && flock.perDot > 1 && <p class="dot-scale">One dot · {flock.perDot} bees</p>}
+      <button type="button" class="fit" onClick={() => glideTo(nav, FIT)}>
+        Fit
+      </button>
+    </div>
     </>
   );
 }

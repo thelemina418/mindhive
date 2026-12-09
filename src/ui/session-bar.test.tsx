@@ -166,9 +166,10 @@ describe('the focus screen (spec 03, Focus session)', () => {
     return app;
   }
 
-  it('enables nothing but the clock (pause) and End, the Almanac disclosed or not', async () => {
+  it("enables nothing but the clock (pause), End and the map's Fit, the Almanac disclosed or not", async () => {
     const app = await focusing('25');
-    expect(enabled(app.root)).toEqual(['Pause', 'End']);
+    // Fit is the view's, never a tending control: zoom and pan are never locked by the mode (#298).
+    expect(enabled(app.root)).toEqual(['Pause', 'End', 'Fit']);
     // The tending controls are drawn, disabled.
     for (const name of ['Begin focus', 'Change plan']) expect(buttonNamed(app.root, name)?.disabled).toBe(true);
     expect(app.root.querySelector('.plan')?.textContent).toBe('Writing ☽ · 25 min');
@@ -182,7 +183,7 @@ describe('the focus screen (spec 03, Focus session)', () => {
     expect(buttonNamed(app.root, 'Almanac')?.disabled).toBe(true);
     // A breather banked: Take breather is drawn too, disabled.
     for (const name of ['Begin focus', 'Change plan', 'Take breather · 5 min']) expect(buttonNamed(app.root, name)?.disabled).toBe(true);
-    expect(enabled(app.root)).toEqual(['Pause', 'End']);
+    expect(enabled(app.root)).toEqual(['Pause', 'End', 'Fit']);
   });
 
   it('keeps the map and the Inspector live', async () => {
