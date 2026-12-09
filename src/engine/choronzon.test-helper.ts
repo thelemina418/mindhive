@@ -6,7 +6,7 @@ import { climbedTo, fallAndSwarm } from './climb.test-helper';
 const MIN = 60_000;
 
 /** A deep cell on Gha'agsheblah's ground, Choronzon's and Satariel's, far from the shallow front, so a marker there would turn the strike. */
-export const MARK = mapCells(shellById('ghagsheblah')).find(({ key }) => depthOf(shellById('ghagsheblah'), key) === 12 && (['choronzon', 'satariel'] as const).every((id) => mapCells(shellById(id)).some((p) => p.key === key)))!.key;
+export const MARK = mapCells(shellById('ghagsheblah')).find(({ key }) => depthOf(shellById('ghagsheblah'), key) === 13 && (['choronzon', 'satariel'] as const).every((id) => mapCells(shellById(id)).some((p) => p.key === key)))!.key;
 
 /** `state`'s last cell taken in a minute's untimed session from `at`, the hive swarmed, and the next shell left for: its attempt, fresh, at `at` + 1 minute. */
 export const fallInto = (state: GameState, at: number): GameState => acted(fallAndSwarm(state, at, at + MIN), { type: 'leaveBivouac', at: at + MIN });

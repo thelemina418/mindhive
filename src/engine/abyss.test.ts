@@ -35,9 +35,9 @@ describe('Choronzon and the supernal shells (spec 08)', () => {
     const s = acted(advanceTo(climbedTo('choronzon'), 0), { type: 'beginFocus', habit: null, minutes: null, at: 0 });
     const fell = acted(advanceTo(s, 2 * MIN), { type: 'endFocus', at: 2 * MIN });
     expect(returnReport(fell)[0]).toEqual({ kind: 'falls', name: 'Choronzon falls', value: '1 min in', detail: null });
-    // Thaumiel with the hive holding to depth 24 and depth 25 struck down to a hold of 1: the front reaches toward her heart (depth 28) within the session.
+    // Thaumiel with the hive holding to depth 49 and depth 50 struck down to a hold of 1: the front reaches toward her heart (depth 53) within the session.
     const thaumiel = shellById('thaumiel');
-    const near = crafted(Object.fromEntries(mapCells(thaumiel).filter(({ key }) => depthOf(thaumiel, key) <= 25).map(({ key }) => [key, depthOf(thaumiel, key) < 25 ? { side: 'hive' as const, yield: 1 } : { hold: D(1) }])), 400, 'thaumiel');
+    const near = crafted(Object.fromEntries(mapCells(thaumiel).filter(({ key }) => depthOf(thaumiel, key) <= 50).map(({ key }) => [key, depthOf(thaumiel, key) < 50 ? { side: 'hive' as const, yield: 1 } : { hold: D(1) }])), 400, 'thaumiel');
     const start = acted(advanceTo(near, 0), { type: 'beginFocus', habit: null, minutes: null, at: 0 });
     const played = acted(advanceTo(start, 20 * MIN), { type: 'endFocus', at: 20 * MIN });
     expect(returnReport(played).find((l) => l.kind === 'heart')?.name).toBe('Thaumiel');
@@ -72,10 +72,10 @@ describe('Choronzon and the supernal shells (spec 08)', () => {
       return [s.place, s.formation.cells.length, Object.keys(layOut(1, s).cells).length];
     });
     expect(grids).toEqual([
-      [7, 61, 61],
-      [8, 103, 103],
-      [9, 78, 78],
-      [10, 86, 86],
+      [7, 129, 129],
+      [8, 145, 145],
+      [9, 138, 138],
+      [10, 149, 149],
     ]);
     // Beside the Heart, depth 1 on every formation.
     const at = '1,0';
@@ -89,7 +89,7 @@ describe('Choronzon and the supernal shells (spec 08)', () => {
     const thaumiel = shellById('thaumiel');
     expect(price(thaumiel, 'comb')).toBe(Math.round(150 * 1.75 ** 10));
     expect(levelPrice(thaumiel, NO_STRENGTH, 'stingers')).toBe(2_693_894);
-    expect(heartOf(thaumiel)).toBe('14,4');
+    expect(heartOf(thaumiel)).toBe('-12,11');
   });
 
   it('begins a new game on each', () => {

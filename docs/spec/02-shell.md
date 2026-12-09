@@ -46,14 +46,14 @@ Shells differ most by their **formation** (`GLOSSARY.md`; philosophy, Look: "she
 
 ### Islands
 
-- **No formation has an island.** Every cell of a formation is joined to the Heart along the ground (`flaw` refuses one that isn't, and the generator drops any). What stands apart as an island is joined to the rest by a pass one cell wide: A'arab Zaraq's chevrons and Choronzon's dashes are such.
+- **No formation has an island.** Every cell of a formation is joined to the Heart along the ground (`flaw` refuses one that isn't, and the generator drops any). What stands apart as an island is joined to the rest by a pass one cell wide: A'arab Zaraq's chevrons are such.
 - *Why*: a gap is never crossed and bees never jump, so a true island could be reached only by a new way of taking ground, and shells differ by layout, never by a rule (spec 06, Guardrails). By deployment it would let a building take ground, which ADR 0018 never gives one (a site rises only on held ground); never reached, it would be ground on the map that is never contested and a depth that is undefined. *Considered*: islands reached by deployment; islands never reached.
 
 ### The named formations
 
 Drawn by hand in `src/engine/formations.ts`, from Lilith to Thaumiel; and Naamah's (`NAAMAH`), first on the ladder, approved by the author on 2026-12-09 and built by #305 (spec 06, Naamah, the threshold). Each keeps every rule above (`flaw`; `formation.test.ts`). The shapes are the author's; the rebalance (#308) re-derives the holds against the depth of each one's heart.
 
-**No long corridor one cell wide** (decision 7). A run of ground to her heart is two cells wide; a pass, one cell wide, is a short choke point between wider bodies. Choronzon alone keeps her spiral one cell wide, since it is her character; how it plays is #308's to judge.
+**No long corridor one cell wide** (decision 7). A run of ground to her heart is two cells wide; a pass, one cell wide, is a short choke point between wider bodies. Choronzon keeps her spiral, since it is her character, two cells wide like the rest (#308, the author, 2026-12-09).
 
 | Shell | Before #304: grid · cells · her heart's depth · px a cell at fit | Formation: cells · her heart's depth · px a cell at fit |
 |---|---|---|
@@ -65,10 +65,10 @@ Drawn by hand in `src/engine/formations.ts`, from Lilith to Thaumiel; and Naamah
 | Thagirion | 21 × 13 · 273 · 20 · 42 | 84 · 22 · 49 |
 | Golachab | 23 × 13 · 299 · 22 · 38 | 120 · 24 · 46 |
 | Gha'agsheblah | 25 × 15 · 375 · 24 · 35 | 101 · 29 · 52 |
-| Choronzon | 41 × 23 · 943 · 40 · 22 | 61 · 37 · 53 |
-| Satariel | 33 × 21 · 693 · 32 · 27 | 103 · 19 · 49 |
-| Ghagiel | 35 × 21 · 735 · 34 · 25 | 78 · 23 · 49 |
-| Thaumiel | 39 × 21 · 819 · 38 · 23 | 86 · 28 · 46 |
+| Choronzon | 41 × 23 · 943 · 40 · 22 | 129 · 54 · 53 |
+| Satariel | 33 × 21 · 693 · 32 · 27 | 145 · 38 · 46 |
+| Ghagiel | 35 × 21 · 735 · 34 · 25 | 138 · 49 · 46 |
+| Thaumiel | 39 × 21 · 819 · 38 · 23 | 149 · 53 · 46 |
 
 - **Naamah** *(#305)*, the open door: a small court round the Heart, a ×4 deposit fixed in its corner (`3,-2`), a wall of gaps with one door in it, a pass one cell wide, and beyond it a chamber with a gap hung before her heart, so the hive goes round it above or below. Her size is #308's within 20 to 35 cells, her heart 5 to 9 deep.
 - **Lilith**, the slit eye and the barbed spine: an almond of ground under a brow, a slit gap for its pupil so the hive goes round it above or below; from its point a spine two cells wide, barbed once, to a hook, her heart at its tip.
@@ -78,10 +78,10 @@ Drawn by hand in `src/engine/formations.ts`, from Lilith to Thaumiel; and Naamah
 - **Thagirion**, the ring broken open with a bar through it: the ring, two cells wide, is broken to the north-east, so the hive goes round it by the south; inside, the bar crosses the ring's hollow, cut off from the ring's west side, her heart at its middle and the two spikes across it.
 - **Golachab**, the zigzag between two brackets: a zigzag two cells wide from the Heart to her heart, a bracket two rows deep above joined at its first peak and one below joined at its last trough.
 - **Gha'agsheblah**, the cup under a bar, two teeth rising in it: a broad bar from the Heart, the cup hanging from its east end by one rim, her heart at the tip of the far tooth.
-- **Choronzon**, the spiral that breaks into dashes: a spiral one cell wide, two turns round her heart, each turn cut so the hive goes nearly all the way round before the one cell into the next; the outer turn broken into dashes, each joined inward by one cell. The hardest by depth, on the fewest cells.
-- **Satariel**, the veil: an arch two cells wide on a ground line two rows deep, its feet on the line, three bars hanging inside it, her heart at the foot of the longest. The first supernal shell lies shallow: crossing the Abyss pays a burst (spec 08).
-- **Ghagiel**, the two horns over a point and a bar: two horns from the west, the Heart at the tip of the upper one, meeting at a base; a pass to the point, a ring of ground round one cell, then to the top of the bar, two cells wide, her heart at its foot.
-- **Thaumiel**, the two rings yoked, one spike, crossed once: the Heart on the upper ring, broken where the yoke would meet it; one cell joins the rings at the west, and the lower ring is cut beside it, so the hive goes round it to the yoke; the spike runs east from the yoke two cells wide, crossed once, her heart at its end.
+- **Choronzon**, the spiral that breaks into dashes: a spiral two cells wide, two turns round her heart from the Heart on its west edge, each turn walled from the next so the hive goes all the way round before it turns inward; the outer edge of the outer turn broken into dashes; a short dead end below the Heart. The hardest by depth (#308): her heart the deepest of all, so ground changes hands about as often as there are cells to take.
+- **Satariel**, the veil: an arch two cells wide over a ground line two rows deep, the Heart at the line's west end; the arch's east foot stands on the line, its west foot hangs short of it, so the hive walks the line east and comes back along the arch; three bars hang inside it, her heart at the foot of the middle one, the longest. The first supernal shell lies shallower than Choronzon: crossing the Abyss pays a burst (spec 08).
+- **Ghagiel**, the two horns over a point and a bar: two horns from the west, each bent back on itself, meeting at a base; the Heart at the tip of the upper one, the lower a dead end; a pass east to the point, a ring of ground round one cell, then a pass up to the top of the bar, two cells wide, her heart at its foot.
+- **Thaumiel**, the two rings yoked, one spike, crossed once: the Heart on the upper ring, broken where the yoke would meet it; one cell joins the rings at the west, and the lower ring is cut beside it, so the hive goes round it to the yoke; the spike falls from the yoke two cells wide, crossed once, and turns back west under the rings to her heart at its end.
 
 ### Numbered shells
 
@@ -93,7 +93,7 @@ Generated by rule (`numberedFormation(seed, place)`, pure; its numbers in `NUMBE
 4. **The gaps**: 7 gaps of one to 4 cells, each kept only if the ground stays joined, never on the Heart or beside it.
 5. **Her heart** is the deepest cell along the ground (ties: the easternmost, then by key). Any ground no path reaches is dropped.
 
-Over 500 seeds her heart lies 19–34 deep on Shell 11 (median 27), 22–40 on Shell 14 and 30–47 from Shell 17, on 90–124 cells. On the places' own seeds Shell 11's heart lies 27 deep on 113 cells, beside Thaumiel's 28. Past Shell 17 a numbered shell grows only in holds and prices, as past the old cap (spec 08). This replaces `ladder.numbered`'s columns, rows and cap, which now size only the rectangle an attempt saved before #304 plays on.
+Over 500 seeds her heart lies 19–34 deep on Shell 11 (median 27), 22–40 on Shell 14 and 30–47 from Shell 17, on 90–124 cells. On the places' own seeds Shell 11's heart lies 27 deep on 113 cells, against Thaumiel's 53 since #308. Past Shell 17 a numbered shell grows only in holds and prices, as past the old cap (spec 08). This replaces `ladder.numbered`'s columns, rows and cap, which now size only the rectangle an attempt saved before #304 plays on.
 
 ### Every rule that reads depth or "beside"
 
@@ -131,7 +131,7 @@ All of the engine's "beside" goes through `neighbours`, which reads only cells o
 4. **Distances along the ground**: the push toward her heart and toward deposits, the rally marker's pull and `near`, and `cells to her heart`, not only depth.
 5. **A numbered shell's seed**: the place's own, fixed (`placeSeed`), so a numbered shell is the same ground on every attempt and in the bivouac; deposits still roll from the attempt's seed.
 6. **The numbered rule's gap lines**: 2 on Shell 11, one more every third shell, at most 4.
-7. **The named formations**: approved, with the long one-cell corridors widened to two cells on Samael (the tines), Golachab (the zigzag and the brackets) and Thaumiel (the spike), and the same on every shell that had one (Lilith's spine, Gamaliel's arches and middle drip, Thagirion's ring, Satariel's arch, ground line and bars, Ghagiel's bar). Passes stay one cell wide between wider bodies; Choronzon keeps her one-cell spiral, and #308 judges how it plays.
+7. **The named formations**: approved, with the long one-cell corridors widened to two cells on Samael (the tines), Golachab (the zigzag and the brackets) and Thaumiel (the spike), and the same on every shell that had one (Lilith's spine, Gamaliel's arches and middle drip, Thagirion's ring, Satariel's arch, ground line and bars, Ghagiel's bar). Passes stay one cell wide between wider bodies. Choronzon kept her one-cell spiral until #308 found it played as a stall; the author widened it to two cells and lengthened it (2026-12-09), and redrew Satariel, Ghagiel and Thaumiel deeper and winding.
 8. **Her heart's depth**: the shapes stand, and #308 re-derives `holds.growth`, `ladder.holds` and `pushBack` against them.
 
 ### Decided by the build

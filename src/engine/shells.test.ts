@@ -76,7 +76,7 @@ describe('the shells (spec 06, Shells)', () => {
     expect(sizes.slice(0, 2)).toEqual([27, 58]);
     // A shell grows harder by formation, not area (spec 02, Formations): her heart lies deeper along the ground.
     const depths = SHELLS.map((s) => depthOf(s, heartOf(s)));
-    expect(depths).toEqual([7, 17, 19, 20, 20, 22, 24, 29, 37, 19, 23, 28]);
+    expect(depths).toEqual([7, 17, 19, 20, 20, 22, 24, 29, 54, 38, 49, 53]);
     for (let i = 1; i < 8; i++) expect(depths[i]).toBeGreaterThanOrEqual(depths[i - 1]!);
     // The supernal shells lie shallower past the Abyss, each deeper than the one before.
     for (let i = 10; i < 12; i++) expect(depths[i]).toBeGreaterThan(depths[i - 1]!);
@@ -104,7 +104,7 @@ describe('the shells (spec 06, Shells)', () => {
       expect(cells[heartOf(s)]!.yield).toBe(1);
       expect(cells['0,0']!.side).toBe('hive');
     }
-    expect(heartOf(SHELLS.at(-1)!)).toBe('14,4');
+    expect(heartOf(SHELLS.at(-1)!)).toBe('-12,11');
   });
 
   it('prices strength and buildings at Lilith’s × `ladder.prices` a place, rounded to whole honey', () => {
