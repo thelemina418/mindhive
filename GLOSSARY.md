@@ -201,7 +201,7 @@ The royal jelly a defeated shell pays, at a small rate, while the hive still hol
 _Avoid_: Idle income, interest, passive jelly
 
 **Bivouac**:
-The pause between shells, entered by swarming: the player chooses the next shell, takes or sets aside vows, spends royal jelly on Queen powers, and re-attunes habits, here and nowhere else. The chosen shell's layout is shown there, drawn faint, as the attempt will find it. No focus session or breather begins in it; `Take flight` leaves it for the attempt, in tending.
+The pause between shells, entered by swarming: the player chooses the next shell from the ladder drawn as the Tree of Life (each named shell on the sphere she is averse to), takes or sets aside vows, spends royal jelly on Queen powers, and re-attunes habits, here and nowhere else. The chosen shell's layout is shown there, drawn faint, as the attempt will find it. No focus session or breather begins in it; `Take flight` leaves it for the attempt, in tending.
 _Avoid_: Shop, lobby, interlude, menu
 
 **Vow**:

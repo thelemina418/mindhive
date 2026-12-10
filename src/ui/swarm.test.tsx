@@ -45,6 +45,14 @@ function inBrowser(state: GameState) {
         tab.dispatch({ type: 'beginFocus', habit: 'h1', minutes: 25, at: b.now() });
         drawn.redraw();
       },
+      /** Taps the Tree's cell named `name`, and redraws. */
+      async tap(name: string) {
+        const cell = drawn.root.querySelector(`.tree-cell[aria-label="${name}"]`);
+        if (!cell) throw new Error(`no cell ${name}`);
+        cell.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+        await Promise.resolve();
+        drawn.redraw();
+      },
       /** Clicks the button named `name` (its text or label), and redraws. */
       async click(name: string) {
         const button = buttonNamed(drawn.root, name);
@@ -61,8 +69,10 @@ function inBrowser(state: GameState) {
 const text = (el: Element | null | undefined) => el?.textContent?.replace(/\s+/g, ' ').trim();
 const buttonNamed = (root: Element, name: string) =>
   [...root.querySelectorAll('button')].find((b) => text(b) === name || b.getAttribute('aria-label') === name) as HTMLButtonElement | undefined;
-/** The rows of the bivouac panel's group named `group`. */
-const panelRows = (root: Element, group = 'Shells') => [...root.querySelectorAll(`.bivouac-group[aria-label="${group}"] .bivouac-row .readout`)].map((r) => text(r));
+/** The Tree's cells drawn open, by name. */
+const openCells = (root: Element) => [...root.querySelectorAll('.tree-cell[data-open="true"]')].map((c) => c.getAttribute('aria-label'));
+/** The readout under the Tree: its lines and its button. */
+const reading = (root: Element) => [...root.querySelectorAll('.tree-readout p, .tree-readout .choose')].map((p) => text(p));
 
 /** Lilith's fall played through the screen: a 10-minute session on h1 in which she falls in the first second, then `Tend`. */
 async function afterTheFall(app: ReturnType<ReturnType<typeof inBrowser>['open']>) {
@@ -115,7 +125,17 @@ describe('the Swarm control (spec 06, UI)', () => {
     expect(map.querySelectorAll('.bee')).toHaveLength(0);
     expect(map.querySelector('.shell-heart')).not.toBeNull();
     // A game begun on Lilith, as before Naamah: Naamah is open, not fallen (#305).
-    expect(panelRows(app.root)).toEqual(['Naamah · not yet defeated · bounty 6', 'Lilith · defeated 1 · bounty 3', 'Gamaliel · not yet defeated · bounty 18']);
+    expect(openCells(app.root)).toEqual(['Naamah', 'Lilith', 'Gamaliel']);
+    expect(app.root.querySelectorAll('.tree-cell')).toHaveLength(13);
+    expect(reading(app.root)).toEqual(['Gamaliel · averse to Yesod', 'not yet defeated · bounty 18', 'Chosen']);
+    await app.tap('Lilith');
+    expect(reading(app.root)).toEqual(['Lilith · averse to Malkuth', 'defeated 1 · bounty 3', 'Choose']);
+    await app.tap('Naamah');
+    expect(reading(app.root)).toEqual(['Naamah · the threshold', 'not yet defeated · bounty 6', 'Choose']);
+    // An unopened shell reads as one, faint, and can't be chosen.
+    await app.tap('Thaumiel');
+    expect(reading(app.root)).toEqual(['Thaumiel · averse to Kether', 'not yet open · bounty 3570', 'Choose']);
+    expect(buttonNamed(app.root, 'Choose Thaumiel')?.disabled).toBe(true);
     expect(text(app.root.querySelector('.goal'))).toBe("Take Gamaliel's heart");
   });
 
@@ -135,9 +155,12 @@ describe('the Swarm control (spec 06, UI)', () => {
     const app = inBrowser(lastCell()).open();
     await afterTheFall(app);
     await app.click('Swarm');
+    await app.tap('Lilith');
     await app.click('Choose Lilith');
     expect(app.root.querySelector('svg.map')!.getAttribute('data-shell')).toBe('lilith');
     expect(buttonNamed(app.root, 'Choose Lilith')?.getAttribute('aria-pressed')).toBe('true');
+    expect(app.root.querySelector('.tree-cell[data-chosen="true"]')?.getAttribute('aria-label')).toBe('Lilith');
+    await app.tap('Gamaliel');
     await app.click('Choose Gamaliel');
     await app.click('Take flight');
     expect(app.root.querySelector('.session-bar')!.getAttribute('data-mode')).toBe('tending');
@@ -172,6 +195,7 @@ describe('the Swarm control (spec 06, UI)', () => {
     const first = open();
     await afterTheFall(first);
     await first.click('Swarm');
+    await first.tap('Lilith');
     await first.click('Choose Lilith');
     first.tab.page.pagehide();
     b.pass(1_000);
@@ -208,7 +232,7 @@ describe('past Gha’agsheblah (spec 08, Choronzon and the supernal shells)', ()
     await afterTheFall(app);
     await app.click('Swarm');
     expect(app.root.querySelector('svg.map')!.getAttribute('data-shell')).toBe('choronzon');
-    expect(panelRows(app.root).at(-1)).toBe('Choronzon · not yet defeated · bounty 1837');
+    expect(reading(app.root)).toEqual(["Choronzon · averse to Da'ath", 'not yet defeated · bounty 1837', 'Chosen']);
     expect(text(app.root.querySelector('.goal'))).toBe("Take Choronzon's heart");
     await app.click('Grimoire');
     const titles = [...app.root.querySelectorAll('.grimoire-list button')].map((b) => text(b));
@@ -242,7 +266,10 @@ describe('past Thaumiel (spec 08, Numbered shells)', () => {
     await app.click('Swarm');
     expect(app.root.querySelector('svg.map')!.getAttribute('data-shell')).toBe('shell-11');
     // 10 × 1.8^11 = 6426.8, rounded.
-    expect(panelRows(app.root).at(-1)).toBe('Shell 11 · not yet defeated · bounty 6427');
+    expect(reading(app.root)).toEqual(['‹Shell 11› · averse to no sphere', 'not yet defeated · bounty 6427', 'Chosen']);
+    expect(app.root.querySelector('.tree-cell[data-tree-cell="numbered"]')?.getAttribute('aria-label')).toBe('Shell 11');
+    expect(buttonNamed(app.root, 'Down a numbered shell')?.disabled).toBe(true);
+    expect(buttonNamed(app.root, 'Up a numbered shell')?.disabled).toBe(true);
     expect(text(app.root.querySelector('.goal'))).toBe("Take Shell 11's heart");
     await app.click('Grimoire');
     const entry = [...app.root.querySelectorAll('.grimoire-list button')].find((b) => text(b) === 'Numbered shells') as HTMLButtonElement;
@@ -250,5 +277,28 @@ describe('past Thaumiel (spec 08, Numbered shells)', () => {
     await Promise.resolve();
     app.redraw();
     expect(text(app.root.querySelector('.grimoire'))).toContain('Each shell beyond her is named by its place on the ladder, Shell 11 first');
+  });
+
+  it('steps the numbered cell down through the numbered shells defeated, any of them chosen again', async () => {
+    const s = lastCell('shell-12');
+    const below = ['lilith', 'gamaliel', 'samael', 'aarab-zaraq', 'thagirion', 'golachab', 'ghagsheblah', 'choronzon', 'satariel', 'ghagiel', 'thaumiel', 'shell-11'] as const;
+    const app = inBrowser({ ...s, ladder: { ...s.ladder, defeats: below.map((shell) => ({ shell, vows: [], credited: 0 })) } }).open();
+    await afterTheFall(app);
+    await app.click('Swarm');
+    expect(app.root.querySelector('.tree-cell[data-tree-cell="numbered"]')?.getAttribute('aria-label')).toBe('Shell 13');
+    // 10 × 1.8^13 = 20822.6, rounded.
+    expect(reading(app.root).slice(0, 2)).toEqual(['‹Shell 13› · averse to no sphere', 'not yet defeated · bounty 20823']);
+    expect(buttonNamed(app.root, 'Up a numbered shell')?.disabled).toBe(true);
+    await app.click('Down a numbered shell');
+    await app.click('Down a numbered shell');
+    expect(reading(app.root)[1]).toMatch(/^defeated 1 · bounty /);
+    expect(buttonNamed(app.root, 'Down a numbered shell')?.disabled).toBe(true);
+    await app.click('Choose Shell 11');
+    expect(app.root.querySelector('svg.map')!.getAttribute('data-shell')).toBe('shell-11');
+    expect(app.root.querySelector('.tree-cell[data-tree-cell="numbered"]')?.getAttribute('data-chosen')).toBe('true');
+    // Another cell tapped and the numbered cell tapped again: it still shows the shell it was stepped to.
+    await app.tap('Thaumiel');
+    await app.tap('Shell 11');
+    expect(reading(app.root)[2]).toBe('Chosen');
   });
 });

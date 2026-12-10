@@ -196,7 +196,7 @@ export const ENTRIES: Readonly<Record<Concept, Entry>> = {
   },
   Bivouac: {
     title: 'Bivouac',
-    body: ['The pause between shells, entered by swarming. Here you choose the next shell, and see its ground as the hive will find it. No focus session or breather begins here; leaving begins the attempt in tending.'],
+    body: ['The pause between shells, entered by swarming. Here you choose the next shell from the ladder drawn as the Tree of Life, each shell on the sphere she is averse to, and see its ground as the hive will find it. No focus session or breather begins here; leaving begins the attempt in tending.'],
   },
   Ladder: {
     title: 'Ladder',

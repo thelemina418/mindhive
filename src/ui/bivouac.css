@@ -1,4 +1,4 @@
-/* The bivouac (spec 06, UI): its panel of groups beneath, and the Swarm control's one-line ask in the session bar. */
+/* The bivouac (spec 06, UI): its panel, the Tree of shells and the groups beneath it, and the Swarm control's one-line ask in the session bar. */
 
 /* The panel, in the column: each group under its small-caps name, its rows in the ledger's form with one button each at the right, as the strength panel. */
 .bivouac {
@@ -24,6 +24,113 @@
 .bivouac-row button {
   margin-left: auto;
   white-space: nowrap;
+}
+
+/*
+ * The ladder drawn as the Tree of Life (#327): the ladder on the Tree of Life's cells, the paths
+ * plain gold line. Each cell is her ground in small: her hue sunk toward the
+ * ground, her outline and sigil in her hue (The Side Rule: hue names her). An
+ * unopened shell is faint; the shell chosen takes the solid gold fill with her
+ * sigil near-black (The State Rule); the cell selected for the readout one
+ * bright line round it in her hue, as the map's selected cell.
+ */
+.shell-tree {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.tree {
+  display: block;
+  width: 100%;
+  height: 17rem;
+  overflow: visible;
+}
+
+.tree-paths line {
+  stroke: var(--gold);
+  stroke-width: 1;
+  stroke-opacity: 0.4;
+  vector-effect: non-scaling-stroke;
+}
+
+.tree-cell {
+  cursor: pointer;
+  outline: none;
+}
+
+.tree-cell .hex {
+  fill: var(--fill);
+  stroke: var(--hue);
+  stroke-width: 1.2;
+}
+
+.tree-cell .sigil path {
+  fill: none;
+  stroke: var(--hue);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.tree-cell .ring {
+  fill: none;
+  stroke: var(--hue);
+  stroke-width: 1.6;
+}
+
+.tree-cell[data-open='false'] {
+  opacity: 0.32;
+}
+
+.tree-cell[data-open='false'] .hex {
+  fill: var(--ground);
+}
+
+.tree-cell[data-chosen='true'] .hex {
+  fill: var(--gold);
+  stroke: var(--gold);
+}
+
+.tree-cell[data-chosen='true'] .sigil path {
+  stroke: var(--ground);
+}
+
+.tree-cell:hover .hex {
+  stroke-width: 2;
+}
+
+.tree-cell:focus-visible .ring {
+  visibility: visible;
+  stroke: var(--gold);
+}
+
+/* The readout under the Tree: three fixed lines, so selecting or choosing moves nothing. */
+.tree-readout {
+  display: grid;
+  justify-items: center;
+  gap: 0.2rem;
+  width: 100%;
+  font-variant-numeric: tabular-nums;
+}
+
+.tree-readout p {
+  margin: 0;
+  min-height: 1.5rem;
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.tree-readout .name {
+  font-size: 0.8rem;
+  font-variant-caps: small-caps;
+  letter-spacing: 0.05em;
+}
+
+.tree-readout .step {
+  padding: 0 0.45rem;
+  line-height: 1.3;
 }
 
 /* Swarm's ask from a standing shell: one line dropped beneath the bar at its right, as the Begin focus sheet drops, its words then Swarm and Stay, so the bar keeps its one row. */
