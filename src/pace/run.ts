@@ -24,7 +24,6 @@ export interface Milestone {
   readonly reached: (state: GameState) => boolean;
 }
 
-
 /** The milestones each attempt times from its own start (spec 02, spec 04 and spec 05, Pace runner; spec 06: per attempt). */
 export const MILESTONES: readonly Milestone[] = [
   { id: 'first-ground', label: 'First ground taken', target: 'under 10 minutes', reached: (s) => s.hive.gained !== null },
