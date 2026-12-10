@@ -106,7 +106,7 @@ describe('raising (spec 04, Placement and sites)', () => {
   });
 
   it('waits on honey: nothing is raised before the comb’s 150 can be paid', () => {
-    // About 0.5 honey/s from the start: 150 takes about four minutes, 123 made by three and a half.
+    // About 0.5 honey/s from the start: 150 takes about five minutes, 103 made by three and a half.
     const s = advanceTo(focusingPlaced(habited(), [['comb', '1,0']], 50), 3.5 * MIN);
     expect(s.buildings).toEqual({});
     expect(s.honey.toNumber()).toBeGreaterThan(100);
@@ -157,8 +157,8 @@ describe('raising (spec 04, Placement and sites)', () => {
   });
 
   it('leaves a site of its kind when a building’s ground is lost, raised again and paid again once retaken', () => {
-    // No bees: 2,0 recovers 0.3/s against 2.818/s of push and is lost in the first step. A hand-made front: no play reaches it.
-    const ground = { ...crafted({ '2,0': { side: 'hive', hold: D(0.1) } }, 0), honey: D(1000) };
+    // No bees: 2,0 recovers 0.3/s against 0.348/s of push and, at 0.01, is lost in the first step. A hand-made front: no play reaches it.
+    const ground = { ...crafted({ '2,0': { side: 'hive', hold: D(0.01) } }, 0), honey: D(1000) };
     const lost = advance(placed(ground, [['comb', '2,0']]), 1, 'focus');
     expect(lost.buildings).toEqual({});
     expect(lost.sites).toEqual({ '2,0': 'comb' });
@@ -222,12 +222,12 @@ describe('a comb at work (spec 04, Buildings)', () => {
 
 describe('the buildings panel’s disclosure (spec 04, Placement and sites)', () => {
   it('shows once honey reaches the comb’s price, or a site is marked, and stays once a building has deployed', () => {
-    // Nothing placed: 123 honey at 3.5 minutes, 174 at 4.5.
-    expect(showsBuildings(advanceTo(focusing(50), 3.5 * MIN))).toBe(false);
-    expect(showsBuildings(advanceTo(focusing(50), 4.5 * MIN))).toBe(true);
+    // Nothing placed: 139 honey at 4.5 minutes, 175 at 5.5.
+    expect(showsBuildings(advanceTo(focusing(50), 4.5 * MIN))).toBe(false);
+    expect(showsBuildings(advanceTo(focusing(50), 5.5 * MIN))).toBe(true);
     expect(showsBuildings(placed(habited(), [['comb', '1,0']]))).toBe(true);
-    // A ring comb raised at about 4 minutes leaves under its price at 4.5.
-    const raised = advanceTo(focusingPlaced(habited(), [['comb', '1,0']], 50), 4.5 * MIN);
+    // A ring comb raised at about 5 minutes leaves under its price at 5.5.
+    const raised = advanceTo(focusingPlaced(habited(), [['comb', '1,0']], 50), 5.5 * MIN);
     expect(raised.honey.toNumber()).toBeLessThan(150);
     expect(showsBuildings(raised)).toBe(true);
   });

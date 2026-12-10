@@ -91,15 +91,15 @@ describe('the Grimoire’s entries (spec 03, Grimoire)', () => {
   });
 
   it('lists Deposit from the minute one is first held', () => {
-    // On seed 4 the hive takes its first deposit 9 minutes in.
-    const { shows, listedAt } = firstShown('Deposit', 4, 15);
-    expect(shows).toBe(9);
+    // On seed 4 the hive takes its first deposit 21 minutes in.
+    const { shows, listedAt } = firstShown('Deposit', 4, 30);
+    expect(shows).toBe(21);
     expect(listedAt).toBe(shows);
   });
 
   it('lists Stall from the minute the front first reads Stalled, and keeps it once the word changes', () => {
-    // On seed 0, in 180-minute sessions, the front first stalls 134 minutes in, on Lilith's formation,
-    // and reads Advancing again at 136. A stingers level is bought after the third session besides.
+    // On seed 0, in 180-minute sessions, the front first stalls 253 minutes in (73 into the second), on
+    // Lilith's formation, and reads Advancing again at 264. A stingers level is bought after the third session besides.
     let s = advanceTo(initialState(0, 'lilith'), 0);
     let shows: number | null = null;
     let listedAt: number | null = null;
@@ -118,7 +118,7 @@ describe('the Grimoire’s entries (spec 03, Grimoire)', () => {
       s = acted(s, { type: 'dismiss', at: end });
       if (session === 2) s = acted(s, { type: 'buyLevel', kind: 'stingers', at: end });
     }
-    expect(shows).toBe(134);
+    expect(shows).toBe(253);
     expect(listedAt).toBe(shows);
     expect(hidden).toBe(true);
   });
@@ -130,23 +130,23 @@ describe('the Grimoire’s entries (spec 03, Grimoire)', () => {
   });
 
   it('lists Strength and Stingers once the first level can be bought, and keeps them once one is', () => {
-    // Fifty-four minutes save about 9 830 honey, fifty-five about 10 120: the first stingers level costs 10 000.
-    expect(listed(saved(54))).not.toContain('Strength');
-    const rich = saved(55);
+    // 78 minutes save about 9 765 honey, 79 about 10 005: the first stingers level costs 10 000.
+    expect(listed(saved(78))).not.toContain('Strength');
+    const rich = saved(79);
     expect(listed(rich)).toEqual(expect.arrayContaining(['Strength', 'Stingers']));
-    const bought = acted(rich, { type: 'buyLevel', kind: 'stingers', at: 55 * MIN });
+    const bought = acted(rich, { type: 'buyLevel', kind: 'stingers', at: 79 * MIN });
     expect(bought.honey.toNumber()).toBeLessThan(10000);
     expect(listed(bought)).toEqual(expect.arrayContaining(['Strength', 'Stingers']));
   });
 
   it('lists Brood and Wax with the strength panel', () => {
-    expect(listed(saved(54))).not.toContain('Brood');
-    expect(listed(saved(54))).not.toContain('Wax');
-    expect(listed(saved(55))).toEqual(expect.arrayContaining(['Brood', 'Wax']));
+    expect(listed(saved(78))).not.toContain('Brood');
+    expect(listed(saved(78))).not.toContain('Wax');
+    expect(listed(saved(79))).toEqual(expect.arrayContaining(['Brood', 'Wax']));
   });
 
   it('keeps the entries in the Grimoire’s order', () => {
-    // On seed 4, three 180-minute sessions: the front stalls 134 minutes in.
+    // On seed 4, three 180-minute sessions: the front stalls 253 minutes in.
     let s = acted(advanceTo(initialState(4, 'lilith'), 0), { type: 'createHabit', name: 'Writing', planet: 'Moon', at: 0 });
     for (let session = 0; session < 3; session++) {
       const at = (session + 1) * 180 * MIN;

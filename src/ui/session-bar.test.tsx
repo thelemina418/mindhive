@@ -4,7 +4,7 @@ import { render } from 'preact';
 import { signal } from '@preact/signals';
 import { App, type View } from './App';
 import { createHost } from './host';
-import { advanceTo, apply, initialState, type GameState } from '../engine/engine';
+import { advanceTo, apply, initialState, type GameState, type ShellId } from '../engine/engine';
 import { createSaveStore } from '../save/store';
 import { fakeStorage } from '../save/store.test-helper';
 
@@ -44,8 +44,8 @@ function play(initial: GameState = initialState()) {
   };
 }
 
-/** A game with a Writing · ☽ habit (h1). */
-const writing = () => apply(advanceTo(initialState(), 0), { type: 'createHabit', name: 'Writing', planet: 'Moon', at: 0 });
+/** A game with a Writing · ☽ habit (h1), on `shell` (Naamah, where a new game begins, unless named). */
+const writing = (shell: ShellId = 'naamah') => apply(advanceTo(initialState(0, shell), 0), { type: 'createHabit', name: 'Writing', planet: 'Moon', at: 0 });
 
 const buttonNamed = (root: Element, name: string) =>
   [...root.querySelectorAll('button')].find((b) => (b.getAttribute('aria-label') ?? b.textContent?.trim()) === name) ?? null;
@@ -293,8 +293,8 @@ describe('the focus screen (spec 03, Focus session)', () => {
 
 describe('the end of a session (spec 03, End of a session; The return report)', () => {
   /** In a 25-minute session on Writing, begun through the sheet at 0. */
-  async function writingFor25() {
-    const app = play(writing());
+  async function writingFor25(shell?: ShellId) {
+    const app = play(writing(shell));
     await click(buttonNamed(app.root, 'Begin focus'));
     await click(buttonNamed(sheet(app.root)!, '25'));
     await click(buttonNamed(sheet(app.root)!, 'Begin'));
@@ -341,7 +341,8 @@ describe('the end of a session (spec 03, End of a session; The return report)', 
   });
 
   it('shows a report that ended unseen after a reload', async () => {
-    const app = await writingFor25();
+    // On Lilith: Naamah falls 91 minutes in (#308), and her fall would lead the report.
+    const app = await writingFor25('lilith');
     // Overrun on: the session ends by itself at 180 minutes.
     app.pass(181 * MIN);
     const store = createSaveStore(fakeStorage());

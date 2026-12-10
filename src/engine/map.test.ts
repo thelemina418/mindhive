@@ -69,20 +69,23 @@ describe("Lilith's map (spec 02, The map and Formations)", () => {
     const held = Object.entries(cells).filter(([, c]) => c.side === 'hive').map(([k]) => k);
     expect(held.sort()).toEqual([HEART, ...NEAR_HEART].sort());
     for (const k of held) expect(eq(cells[k]!.hold, 100)).toBe(true);
-    // 4000 × 1.25^depth: depth 3 is 7 812.5; round the slit, depth 7, not 5; Lilith's heart, depth 17, ×6.
-    expect(cells['2,1']!.hold.toNumber()).toBeCloseTo(7_812.5);
-    expect(cells['5,0']!.hold.toNumber()).toBeCloseTo(4000 * 1.25 ** 7);
-    expect(cells[LILITH_HEART]!.hold.toNumber() / (4000 * 1.25 ** 17 * 6)).toBeCloseTo(1, 12);
+    // 17 000 × 0.4489 × 1.2253^depth (Lilith's entries in the holds table): depth 3 is 14 038.67; round the
+    // slit, depth 7, not 5; Lilith's heart, depth 17, no harder (`shellHeart` 1, #308).
+    expect(cells['2,1']!.hold.toNumber()).toBeCloseTo(14_038.666);
+    expect(cells['5,0']!.hold.toNumber()).toBeCloseTo(17_000 * 0.4489 * 1.2253 ** 7);
+    expect(cells[LILITH_HEART]!.hold.toNumber() / (17_000 * 0.4489 * 1.2253 ** 17)).toBeCloseTo(1, 12);
   });
 
   it('reads its deposit odds and starting holds from TUNING', () => {
     expect(TUNING.deposits).toEqual({ x8: 0.05, x4: 0.13 });
-    expect(TUNING.holds).toEqual({ shell: 4000, growth: 1.25, shellHeart: 6, hive: 100 });
+    expect(TUNING.holds).toEqual({ shell: 17000, shellHeart: 1, hive: 100 });
+    // Lilith's entries in the ladder's holds table (Naamah's first).
+    expect([TUNING.ladder.holds[1], TUNING.ladder.growth[1]]).toEqual([0.4489, 1.2253]);
   });
 });
 
 describe('an attempt saved on the rectangle before #304 (spec 02, Formations)', () => {
-  // Her ground as it was: 15 columns by 9 rows (`ladder.columns`, `.rows`).
+  // Her ground as it was: 15 columns by 9 rows (`RECTANGLES_BEFORE_304`).
   const RECTANGLE = groundOf(LILITH, Object.fromEntries(rectangle(15, 9).cells.map((key) => [key, {}])));
   const saved = { ...initialState(5, 'lilith'), map: layOut(5, RECTANGLE) };
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { advanceTo, goal, returnReport, grimoireEntries, heartOf, HEART, initialState, isShellId, layOut, ladderReadout, levelPrice, neighbours, NO_STRENGTH, nextUp, price, shellAt, shellById, type GameState, type ShellId } from './engine';
+import { advanceTo, goal, returnReport, grimoireEntries, heartOf, HEART, initialState, isShellId, layOut, ladderReadout, levelPrice, neighbours, NO_STRENGTH, nextUp, price, shellAt, shellById, TUNING, type GameState, type ShellId } from './engine';
 import { depthOf, fullShellHold } from './map';
 import { formationAt, placeSeed } from './numbered-formation';
 import { mayChoose } from './bivouac';
@@ -40,8 +40,8 @@ describe('the numbered shells (spec 08, Numbered shells)', () => {
     for (const p of FAR) expect(shellAt(p).formation, `${p}`).toEqual(formationAt(p));
     expect(new Set(FAR.map(placeSeed)).size).toBe(FAR.length);
     expect(shellAt(12).formation).not.toEqual(shellAt(13).formation);
-    // Shell 11's heart lies about as deep as Thaumiel's (28).
-    expect(depthOf(shellAt(11), heartOf(shellAt(11)))).toBe(27);
+    // Shell 11's heart winds 69 deep (#308): the deepest heart on the ladder.
+    expect(depthOf(shellAt(11), heartOf(shellAt(11)))).toBe(69);
   });
 
   it('holds harder and prices higher at every place, finite into the thousands', () => {
@@ -55,8 +55,12 @@ describe('the numbered shells (spec 08, Numbered shells)', () => {
       expect(prices[i], `${places[i]}`).toBeGreaterThan(prices[i - 1]!);
     }
     for (const v of [...holds, ...prices, levelPrice(shellAt(1200), NO_STRENGTH, 'stingers')]) expect(Number.isFinite(v)).toBe(true);
-    // Shell 11 holds × ladder.holds over Thaumiel, and prices × ladder.prices.
-    expect(holds[1]! / holds[0]!).toBeCloseTo(1.1, 9);
+    // Shell 11 holds × ladder.numbered.holds over Thaumiel's entry, at her own growth (#308), and prices × ladder.prices.
+    const { holds: entries, growth, numbered } = TUNING.ladder;
+    expect(holds[1]! / holds[0]!).toBeCloseTo((numbered.holds * numbered.growth) / growth.at(-1)!, 9);
+    expect(entries).toHaveLength(growth.length);
+    // Each numbered shell after × ladder.numbered.step a place.
+    expect(holds[2]! / holds[1]!).toBeCloseTo(numbered.step, 9);
     expect(price(shellAt(11), 'comb')).toBe(Math.round(150 * 1.75 ** 11));
   });
 

@@ -39,22 +39,22 @@ describe('the return report (spec 03, The return report)', () => {
     ]);
   });
 
-  it('names what changed in a 50-minute session', () => {
-    // From a new game (seed 0) the hive takes 25 cells, still advancing at End, 2 of them deposits (a ×4 and a ×8).
+  it('names what changed in an hour-long session', () => {
+    // From a new game (seed 0) the hive takes 16 cells, still advancing at End, 1 of them a deposit (the ×4; since #308 not yet at 50 minutes).
     // A comb site on 0,1 is raised on the first 150 honey and a fort site on 1,0 on the next 400 (spec 04); the comb's ×3 more than pays for both by the end, and ☉'s level 1 at 30 minutes blesses the harvest ×1.01 after.
-    const s = acted(advanceTo(focusingPlaced(habited(), [['comb', '0,1'], ['fort', '1,0']], 50), 50 * MIN), { type: 'endFocus', at: 50 * MIN });
+    const s = acted(advanceTo(focusingPlaced(habited(), [['comb', '0,1'], ['fort', '1,0']], 60), 60 * MIN), { type: 'endFocus', at: 60 * MIN });
     expect(returnReport(s)).toEqual([
-      { kind: 'header', name: '50 min of focus', value: 'Writing', detail: null },
-      { kind: 'ground', name: 'Ground', value: '4 → 29', detail: '+25 taken' },
-      { kind: 'deposits', name: 'Deposits', value: '+2', detail: '×4 ×8' },
+      { kind: 'header', name: '60 min of focus', value: 'Writing', detail: null },
+      { kind: 'ground', name: 'Ground', value: '4 → 20', detail: '+16 taken' },
+      { kind: 'deposits', name: 'Deposits', value: '+1', detail: '×4' },
       { kind: 'deployed', name: 'Deployed', value: '2', detail: 'comb · fort' },
-      { kind: 'honey', name: 'Honey', value: '+9\u2009303', detail: null },
-      { kind: 'bees', name: 'Bees', value: '+57', detail: '457' },
+      { kind: 'honey', name: 'Honey', value: '+6\u2009543', detail: null },
+      { kind: 'bees', name: 'Bees', value: '+58', detail: '458' },
       // Along the ground: her heart is 17 deep, 16 from the Heart's ring.
-      { kind: 'heart', name: 'Lilith', value: '11 cells to her heart', detail: 'was 16' },
+      { kind: 'heart', name: 'Lilith', value: '13 cells to her heart', detail: 'was 16' },
       { kind: 'level', name: '☉ Sun', value: 'level 1', detail: null },
       { kind: 'level', name: '☽ Moon', value: 'level 1', detail: null },
-      { kind: 'banked', name: 'Breather banked', value: '10 min', detail: null },
+      { kind: 'banked', name: 'Breather banked', value: '12 min', detail: null },
     ]);
   });
 

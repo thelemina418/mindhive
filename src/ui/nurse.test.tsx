@@ -9,10 +9,14 @@ import { advanceTo, apply, bees, HEART, initialState, type Action } from '../eng
 
 const MIN = 60_000;
 
-/** The App drawn through a host on a fake clock, on the first screen with a Study habit on ♃ (h1). */
+/**
+ * The App drawn through a host on a fake clock, on the first screen with a
+ * Study habit on ♃ (h1), on Lilith: Naamah falls in the first session's
+ * first hour and a half (#308), and a fallen shell's hive hatches no more.
+ */
 function play() {
   let t = 0;
-  const seen = apply(apply(advanceTo(initialState(), 0), { type: 'seeOpening', at: 0 }), { type: 'createHabit', name: 'Study', planet: 'Jupiter', at: 0 });
+  const seen = apply(apply(advanceTo(initialState(0, 'lilith'), 0), { type: 'seeOpening', at: 0 }), { type: 'createHabit', name: 'Study', planet: 'Jupiter', at: 0 });
   const host = createHost(seen, t);
   const root = document.createElement('div');
   document.body.append(root);

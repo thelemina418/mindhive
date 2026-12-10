@@ -11,7 +11,8 @@ describe('the plain player on the ladder', () => {
   // The whole report in the log, so a pace run in CI shows the ladder (spec 06 to spec 08, Pace runner); the imported start is `imported.pace.test.ts`'s, run beside it.
   console.log(formatReport(report, 0).join('\n'));
   console.log(`Seed 0 to ${report.credited.toFixed(1)}h credited took ${((performance.now() - began) / 60_000).toFixed(1)} minutes`);
-  const lilith = report.attempts[0]!;
+  const naamah = report.attempts[0]!;
+  const lilith = report.attempts[1]!;
 
   it('plays 50-minute sessions on its seven habits in turn, each followed by its breather, and never changes the game in tending', () => {
     expect(report.state.habits.map((h) => h.planet)).toEqual(['Sun', 'Saturn', 'Jupiter', 'Mars', 'Venus', 'Mercury', 'Moon']);
@@ -19,59 +20,72 @@ describe('the plain player on the ladder', () => {
     expect(report.tendingChanged).toBe(false);
   });
 
-  it('plays out the session Lilith fell in and climbs to Gamaliel', () => {
-    expect(report.attempts.map((a) => a.shell).slice(0, 2)).toEqual(['lilith', 'gamaliel']);
-    expect(lilith.bounty).toBe(10);
-    expect(lilith.tribute).toBeGreaterThan(0);
-    expect(report.attempts[1]!.powers).toEqual(['fecund']);
+  it('plays out the session Naamah fell in and climbs to Lilith, then to Gamaliel', () => {
+    expect(report.attempts.map((a) => a.shell).slice(0, 3)).toEqual(['naamah', 'lilith', 'gamaliel']);
+    // 10 ÷ 1.8, rounded: enough for Fecund's first level (spec 06, Naamah, the threshold).
+    expect(naamah.bounty).toBe(6);
+    expect(naamah.tribute).toBeGreaterThan(0);
+    expect(lilith.powers).toEqual(['fecund']);
   });
 
-  // Pins of Lilith's attempt, re-recorded by #280 from `npm run pace -- --seed 0` with the planets' blessings and options in place (spec 07).
-  it('takes its first ground at 1:28, deploys at 4:02, takes its first deposit at 7:30, first stalls at 2:17:00 and fells Lilith at 2:44:01, credited', () => {
+  // Pins of the first two attempts, re-recorded by #308 from `npm run pace -- --seed 0` on its re-derived tables. Temenos isn't held yet, so the first deployment is a site raised.
+  it('takes its first ground at 2:47, deploys at 2:57, takes the ×4 in her court at 16:51 and fells Naamah at 58:03, credited', () => {
     expect(report.reached.filter((m) => m.attempt === 0).map((m) => [m.id, Math.round(m.hours * 3600)])).toEqual([
-      ['first-ground', 88],
-      ['first-deployment', 242],
-      ['first-deposit', 450],
-      ['first-stall', 8220],
-      ['lilith-falls', 9841],
+      ['first-ground', 167],
+      ['first-deployment', 177],
+      ['first-deposit', 1011],
+      ['naamah-falls', 3483],
     ]);
   });
 
-  it('changes hands many cells an hour on its way to Lilith’s heart, holds ground in steps, and moves its fort', () => {
-    expect(report.changes.slice(0, 3)).toEqual([47, 42, 18]);
-    expect(report.ground.slice(0, 3)).toEqual([4, 51, 93]);
-    expect(report.fortMoves.slice(0, 3)).toEqual([1, 1, 1]);
+  it('takes Lilith’s first ground 1:51 into her attempt, first stalls at 3:20:00 and fells her at 4:06:54, credited', () => {
+    expect(report.reached.filter((m) => m.attempt === 1).map((m) => [m.id, Math.round(m.hours * 3600)])).toEqual([
+      ['first-ground', 6111],
+      ['first-deployment', 6257],
+      ['first-deposit', 6552],
+      ['first-stall', 12000],
+      ['lilith-falls', 14814],
+    ]);
   });
 
-  it('could afford one or two levels a tending on Lilith, and buys stingers and a brood level (spec 05, Pace runner)', () => {
-    expect(lilith.afford).toEqual([1, 2, 2]);
-    expect(report.buys.slice(0, 3)).toEqual([['stingers'], ['stingers', 'brood'], ['stingers']]);
+  it('changes hands many cells an hour on its way to the first hearts, holds ground in steps, and moves its fort', () => {
+    expect(report.changes.slice(0, 3)).toEqual([19, 11, 27]);
+    expect(report.ground.slice(0, 3)).toEqual([4, 23, 15]);
+    expect(report.fortMoves.slice(0, 3)).toEqual([1, 0, 1]);
   });
 
-  // Pins of the climb, re-recorded by #291 from `npm run pace -- --seed 0` (CI's pace run prints it) on spec 08's re-derived grids; through Gha'agsheblah as #280 recorded them.
-  it('fells each shell at its pinned credited time, through Shell 11 at 252:46:28', () => {
+  it('could afford one level a tending on Naamah and Lilith, and buys stingers (spec 05, Pace runner)', () => {
+    expect(naamah.afford).toEqual([1]);
+    expect(lilith.afford).toEqual([1, 1]);
+    expect(report.buys.slice(0, 3)).toEqual([['stingers'], ['stingers'], ['stingers']]);
+  });
+
+  // Pins of the climb, re-recorded by #308 from `npm run pace -- --seed 0` (CI's pace run prints it) on its re-derived tables.
+  it('fells each shell at its pinned credited time, through Shell 11 at 239:18:59', () => {
     expect(report.reached.filter((m) => m.id.endsWith('-falls')).map((m) => [m.id, Math.round(m.hours * 3600)])).toEqual([
-      ['lilith-falls', 9841],
-      ['gamaliel-falls', 25250],
-      ['samael-falls', 45632],
-      ['aarab-zaraq-falls', 75391],
-      ['thagirion-falls', 108046],
-      ['golachab-falls', 152476],
-      ['ghagsheblah-falls', 199876],
-      ['choronzon-falls', 387255],
-      ['satariel-falls', 462000],
-      ['ghagiel-falls', 564309],
-      ['thaumiel-falls', 708097],
-      ['shell-11-falls', 909988],
+      ['naamah-falls', 3483],
+      ['lilith-falls', 14814],
+      ['gamaliel-falls', 30000],
+      ['samael-falls', 48000],
+      ['aarab-zaraq-falls', 74798],
+      ['thagirion-falls', 110195],
+      ['golachab-falls', 157036],
+      ['ghagsheblah-falls', 227834],
+      ['choronzon-falls', 366000],
+      ['satariel-falls', 471000],
+      ['ghagiel-falls', 560612],
+      ['thaumiel-falls', 696337],
+      ['shell-11-falls', 861539],
     ]);
-    expect(report.sessions).toBe(303);
+    expect(report.sessions).toBe(287);
   });
 
   it('buys its Queen powers cheapest first in each bivouac', () => {
     expect(report.attempts.map((a) => a.powers)).toEqual([
       [],
       ['fecund'],
-      ['viaticum', 'fecund'],
+      ['viaticum'],
+      ['fecund'],
       ['quickening', 'viaticum'],
       ['fecund', 'temenos', 'quickening'],
       ['viaticum', 'fecund'],
@@ -84,7 +98,7 @@ describe('the plain player on the ladder', () => {
     ]);
   });
 
-  // The ladder's targets (spec 06 and spec 08, Pace targets), on #291's tables.
+  // The ladder's targets (spec 06 and spec 08, Pace targets), on #308's tables.
   it('fells every shell through Shell 11 within its band', () => {
     expect(CLIMBED.filter((s) => fallMissed(report, s.id)).map((s) => s.name)).toEqual([]);
   });
@@ -99,17 +113,18 @@ describe('the plain player on the ladder', () => {
     }
   });
 
-  // #291's recorded misses (`docs/build-log.md`, #291): flat stretches over 3 hours on Thaumiel and Shell 11, and flicker from Choronzon on, the judge rule's (#269), not the tables'.
-  it('keeps every flat stretch under 3 hours but Thaumiel’s and Shell 11’s', () => {
-    expect(report.attempts.map((a) => a.longest > 3)).toEqual([false, false, false, false, false, false, false, false, false, false, true, true]);
+  // #308 met the flat stretches and flicker #291 recorded as misses (`docs/build-log.md`, #308).
+  it('keeps every flat stretch under 3 hours', () => {
+    expect(report.attempts.filter((a) => a.longest > 3).map((a) => a.shell)).toEqual([]);
   });
 
-  it('flickers on no shell below Choronzon, and on each from her on as recorded', () => {
-    expect(report.attempts.map((a) => a.flicker.length)).toEqual([0, 0, 0, 0, 0, 0, 0, 8, 3, 8, 13, 31]);
+  it('flickers on no shell', () => {
+    expect(report.attempts.map((a) => a.flicker.length)).toEqual(report.attempts.map(() => 0));
   });
 
   it('finds taking the next shell better than farming the last on every rung', () => {
-    expect(report.farming).toHaveLength(CLIMBED.length - 2);
+    // A rung for each fall from Gamaliel's to Thaumiel's: none for Naamah's or Lilith's, nor Shell 11's, where the run ends.
+    expect(report.farming).toHaveLength(CLIMBED.length - 3);
     expect(report.farming.filter((r) => !nextBetter(r))).toEqual([]);
   });
 
@@ -117,16 +132,8 @@ describe('the plain player on the ladder', () => {
     expect(Object.entries(report.state.queen).filter(([, level]) => level === 0)).toEqual([]);
   });
 
-  it('misses nothing but the recorded flat stretches and flicker', () => {
-    expect(missed(report)).toEqual([
-      'Choronzon: 8 cells taken and lost back within 10 credited minutes',
-      'Satariel: 3 cells taken and lost back within 10 credited minutes',
-      'Ghagiel: 8 cells taken and lost back within 10 credited minutes',
-      'Thaumiel: a flat stretch of 3.7h, over 3h',
-      'Thaumiel: 13 cells taken and lost back within 10 credited minutes',
-      'Shell 11: a flat stretch of 3.2h, over 3h',
-      'Shell 11: 31 cells taken and lost back within 10 credited minutes',
-    ]);
+  it('misses nothing', () => {
+    expect(missed(report)).toEqual([]);
   });
 
   // The planets' targets (spec 07, Pace targets and Pace runner).

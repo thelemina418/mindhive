@@ -74,17 +74,24 @@ describe('Choronzon and the supernal shells (spec 08)', () => {
     expect(grids).toEqual([
       [7, 129, 129],
       [8, 145, 145],
-      [9, 138, 138],
+      [9, 152, 152],
       [10, 149, 149],
     ]);
     // Beside the Heart, depth 1 on every formation.
     const at = '1,0';
     const base = (id: ShellId) => fullShellHold(shellById(id), at).toNumber();
-    // Holds × ladder.holds a place, Choronzon's × abyss.holds besides.
-    expect(TUNING.abyss.holds).toBe(1.5);
-    expect(base('choronzon') / base('ghagsheblah')).toBeCloseTo(1.1 * 1.5, 9);
-    expect(base('satariel') / base('ghagsheblah')).toBeCloseTo(1.1 ** 2, 9);
-    expect(base('thaumiel') / base('satariel')).toBeCloseTo(1.1 ** 2, 9);
+    // Holds × her place's entries in ladder.holds and ladder.growth (#308), Choronzon's × abyss.holds besides.
+    const entry = (place: number) => TUNING.holds.shell * TUNING.ladder.holds[place + 1]! * TUNING.ladder.growth[place + 1]!;
+    expect(TUNING.abyss.holds).toBe(1.3);
+    expect(base('ghagsheblah')).toBeCloseTo(entry(6), 6);
+    expect(base('choronzon')).toBeCloseTo(entry(7) * 1.3, 6);
+    expect(base('satariel')).toBeCloseTo(entry(8), 6);
+    expect(base('thaumiel')).toBeCloseTo(entry(10), 6);
+    // The Ladder rule: each harder than the last, Choronzon hardest of all.
+    expect(base('satariel')).toBeGreaterThan(base('ghagsheblah'));
+    expect(base('ghagiel')).toBeGreaterThan(base('satariel'));
+    expect(base('thaumiel')).toBeGreaterThan(base('ghagiel'));
+    expect(base('choronzon')).toBeGreaterThan(base('thaumiel'));
     // Prices × 1.75 a place: a comb 150 × 1.75^10, the first stingers level 10 000 × 1.75^10.
     const thaumiel = shellById('thaumiel');
     expect(price(thaumiel, 'comb')).toBe(Math.round(150 * 1.75 ** 10));

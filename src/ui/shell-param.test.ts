@@ -33,8 +33,9 @@ describe('the development spur (spec 07, for `npm run measure -- --spur`)', () =
 
 describe('the development nectary (spec 07, for `npm run measure -- --nectary`)', () => {
   it('plays a new game forward to its first nectary site, with ♀ at level 2, and a nectary standing there between deposits', () => {
+    // From seed 1, Gha'agsheblah's first site comes at about 58 minutes; since #308 seed 5's comes within no two hours.
     for (const shell of ['lilith', 'ghagsheblah'] as const) {
-      const s = standing(`?shell=${shell}&standing=nectary`, initialState(5, shell));
+      const s = standing(`?shell=${shell}&standing=nectary`, initialState(1, shell));
       const [site, ...others] = Object.entries(s.buildings).filter(([, kind]) => kind === 'nectary');
       expect(kindsHeld(s), shell).toContain('nectary');
       expect(others, shell).toEqual([]);

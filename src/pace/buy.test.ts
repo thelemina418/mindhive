@@ -13,8 +13,8 @@ const kinds = (s: GameState) => ({ levels: s.strength.levels, points: s.strength
 
 describe('the plain player buys strength (spec 05, Pace runner)', () => {
   it('buys the purchase that takes ground soonest: a new hive’s first ground falls sooner to sharper stingers', () => {
-    // 150 minutes saved: 52 915 honey, enough for stingers (10 000) and then brood, stingers or wax (30 000).
-    const rich = saved(150);
+    // 178 minutes saved: 40 934 honey, enough for stingers (10 000) and then brood, stingers or wax (30 000).
+    const rich = saved(178);
     expect(couldAfford(rich)).toBe(2);
     const { state, bought } = buyStrength(rich, rich.clock!);
     expect(bought[0]).toBe('stingers');
@@ -22,7 +22,7 @@ describe('the plain player buys strength (spec 05, Pace runner)', () => {
   });
 
   it('buys at most two purchases a tending, however much honey it holds', () => {
-    // Sessions of 150, 150 and 120 minutes saved: 220 398 honey, enough for five purchases.
+    // Sessions of 150, 150 and 120 minutes saved: 169 601 honey, enough for five purchases.
     const richer = savedMore(savedMore(saved(150), 150), 120);
     expect(couldAfford(richer)).toBe(5);
     const { state, bought } = buyStrength(richer, richer.clock!);
@@ -32,8 +32,8 @@ describe('the plain player buys strength (spec 05, Pace runner)', () => {
   });
 
   it('pays for each through `apply`: the honey falls by the prices paid', () => {
-    // 65 minutes saved: 13 277 honey. Stingers' first level is 10 000; nothing else is affordable after it.
-    const saving = saved(65);
+    // 90 minutes saved: 12 746 honey. Stingers' first level is 10 000; nothing else is affordable after it.
+    const saving = saved(90);
     const { state, bought } = buyStrength(saving, saving.clock!);
     expect(bought).toEqual(['stingers']);
     expect(saving.honey.sub(state.honey).toNumber()).toBe(10000);

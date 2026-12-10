@@ -149,9 +149,9 @@ describe('the orders’ readouts (spec 04, Orders)', () => {
   });
 
   it('says so when nothing is struck', () => {
-    // A deep front 7 soldiers could not hold (push.test.ts): every soldier guards.
+    // A deep front 2 soldiers could not hold (push.test.ts): every soldier guards.
     const cells: Record<string, Partial<Cell>> = {};
-    for (const key of Object.keys(initialState(5, 'lilith').map.cells)) if (depthOf(LILITH, key) <= 4) cells[key] = { side: 'hive', hold: D(100) };
-    expect(readouts(crafted(cells, 20))).toEqual(['Soldiers · 35% · strike 0/s', 'Push · wide · nothing to strike']);
+    for (const key of Object.keys(initialState(5, 'lilith').map.cells)) if (depthOf(LILITH, key) <= 10) cells[key] = { side: 'hive', hold: D(100) };
+    expect(readouts(crafted(cells, 8))).toEqual(['Soldiers · 35% · strike 0/s', 'Push · wide · nothing to strike']);
   });
 });

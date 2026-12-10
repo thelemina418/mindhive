@@ -4,13 +4,13 @@ import { fakeStorage } from './store.test-helper';
 import { groundOf, heartOf, HEART, initialState, layOut, mapCells, shellById, shellOf, type Cell, type GameState } from '../engine/engine';
 import { rectangle } from '../engine/formation';
 import { D } from '../engine/num';
-import { TUNING } from '../engine/tuning';
+import { RECTANGLES_BEFORE_304 } from '../engine/shells';
 import { untimedSession, fallAndSwarm } from '../engine/climb.test-helper';
 
 const MIN = 60_000;
 const GAMALIEL = shellById('gamaliel');
 /** Gamaliel as she stood before #304: 16 columns by 9 rows. */
-const RECTANGLE = groundOf(GAMALIEL, Object.fromEntries(rectangle(TUNING.ladder.columns[1]!, TUNING.ladder.rows[1]!).cells.map((key) => [key, {}])));
+const RECTANGLE = groundOf(GAMALIEL, Object.fromEntries(rectangle(RECTANGLES_BEFORE_304.columns[1], RECTANGLES_BEFORE_304.rows[1]).cells.map((key) => [key, {}])));
 
 /** An attempt on Gamaliel saved before #304, mid-attempt on her rectangle (seed 5), with 400 bees. */
 const onRectangle = (cells: Record<string, Partial<Cell>> = {}): GameState => {

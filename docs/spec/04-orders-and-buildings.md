@@ -116,4 +116,4 @@ The build plan's panel becomes the **buildings panel**: one row per kind held, `
 
 ## Pace targets
 
-The plain player sets default orders, marks sites from its list `comb · fort · comb` (**Placement and sites**, The plain player), and moves a fort to the front's hardest cell in each tending. First deployment within the first session (`progression-map.md`). Lilith may still not fall without chunk 05.
+The plain player sets default orders, marks sites from its list `comb · fort · comb` (**Placement and sites**, The plain player), and moves a fort to the front's hardest cell in each tending. First deployment within the first session (`progression-map.md`); a building placed standing (Temenos's) counts as a deployment (#308, the author's decision). Lilith may still not fall without chunk 05.

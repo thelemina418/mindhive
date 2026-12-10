@@ -21,8 +21,6 @@ Nothing opens because a lifetime total crossed a line. The next shell opens beca
 
 Credited hours from the start, for the pace runner's plain player. A shell's time is from the first defeat of the shell before it to its own first defeat, including any farming and vows the plain player chooses on the way.
 
-*#305, approved by the author on 2026-12-09: Naamah, the threshold, comes first, taking no number, and every later shell's cumulative target moves 1 hour later; each shell's own time is unchanged. The numbers are #308's to re-derive (spec 06, Naamah, the threshold).*
-
 | # | Shell | Sphere it is averse to | Time for it | Falls at (cumulative) |
 |---|---|---|---|---|
 | — | **Naamah**, the threshold | none | about 1h (0:40 to 1:40, the first session or two) | 1h |
@@ -37,14 +35,14 @@ Credited hours from the start, for the pace runner's plain player. A shell's tim
 | 8 | Satariel | Binah | 30h | 142.5h |
 | 9 | Ghagiel | Chokmah | 38h | 180.5h |
 | 10 | Thaumiel | Kether | 45h | 225.5h |
-| 11+ | Numbered shells | — | each about 1.35× the last | endless |
+| 11+ | Numbered shells | — | Shell 11 1.15 to 1.55× Thaumiel's, then each harder than the last | endless |
 
-- **Naamah is the threshold** (#305): small, open from the start, falling within the first session or two so the whole loop (fall, bounty, swarm, bivouac) is seen early. She is outside the 1.35× trend and takes no number.
+- **Naamah is the threshold**: small, open from the start, falling within the first session or two so the whole loop (fall, bounty, swarm, bivouac) is seen early. She is outside the 1.35× trend and takes no number.
 - The seven lower shells grow by about 1.35× each.
 - **Choronzon is the biggest single wall**: the longest time for any shell, and the longest stall. It scatters the rally marker, so it falls to the build alone.
 - **Crossing the Abyss pays a burst** (spec 08, Settled): Choronzon's first bounty is × `abyss.bounty` (starting ×3) over what her place pays, and the three supernal shells' tables are tuned below the trend, so they fall faster than the climb before the wall would predict (30h, 38h, 45h against about 33h, 44h, 60h). Her achievement, Transitus, is no larger than any other.
-- **As re-derived** (#291, the plain player on six seeds): Gha'agsheblah falls at 54.2 to 56.2h; Choronzon at 98.4 to 109.2h (her own 44 to 53h, the longest of any shell), on a 41 × 23 grid, the largest named shell, with holds ×1.5 over her place; Satariel at 119.2 to 130.0h, Ghagiel at 148.3 to 158.3h, Thaumiel at 187.7 to 198.3h (grids 33 × 21, 35 × 21, 39 × 21), each well under the trend; Shell 11 at 1.36 to 1.43× Thaumiel's time. Seed 1's Choronzon is the short one, and its three supernal falls land 1 to 4h early in their bands. `docs/build-log.md` (#291) has the grid.
-- **Numbered shells** are named by place (`Shell 11`), grow from Shell 11 by 6 columns and 2 rows every second shell (`ladder.numbered`) to a cap the map can still show at a glance, then grow only in how hard they hold and in their prices.
+- **As re-derived** (#308, the plain player on six seeds): Naamah falls at 0:58 and Lilith at 4:07 on every seed, and the seven lower shells each within their band (Gha'agsheblah at 62:32 to 64:06). Choronzon falls at 101:40 to 105:00, her own 38 to 42h, the longest of any shell (the author accepted about 40h against the table's 50h), on her two-turn spiral, the deepest named heart (54), with holds ×1.3 over her place; Satariel at 130:50 to 137:17 (her own 28 to 35h), Ghagiel at 155:43 to 162:15 (about 25h, the shortest supernal shell, accepted), Thaumiel at 193:25 to 200:00 (about 38h), each well under the trend; Shell 11 at 1.19 to 1.22× Thaumiel's own time (239:18 to 245:00). No flat stretch over 3h and no flicker on any seed. `docs/build-log.md` (#308) has the grid.
+- **Numbered shells** are named by place (`Shell 11`), each on her own generated formation (spec 02, Numbered shells), her heart about 69 deep, the deepest on the ladder; past Shell 11 each grows only in how hard she holds (×`ladder.numbered.step` a place) and in her prices.
 - Thaumiel falls at about 225h, inside the 200–250h horizon the game as built tuned for.
 
 ## Achievements
@@ -70,7 +68,7 @@ The plain player takes no vow and climbs on every first fall, so it should hold 
 |---|---|
 | First ground taken | under 10 minutes |
 | First deposit taken | within the first session |
-| First deployment | within the first session |
+| First deployment | within the first session (a building placed standing counts) |
 | Every 3 hours | something new reachable (the pacing law) |
 
 ## Swarm

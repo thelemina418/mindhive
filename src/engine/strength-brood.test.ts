@@ -4,8 +4,8 @@ import { saved } from './saved.test-helper';
 import { advanceTo, bees, strengthReadout, type GameState } from './engine';
 
 const MIN = 60_000;
-/** A 110-minute session saved: 31 712 honey, enough for brood's first level. */
-const RICH = 110;
+/** A 150-minute session saved: 30 311 honey, enough for brood's first level. */
+const RICH = 150;
 const AT = RICH * MIN;
 
 /** `state` with a brood level bought at `at`, the end of the saved session. */

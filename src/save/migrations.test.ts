@@ -114,9 +114,9 @@ describe('version 5 of the save: the return report', () => {
   it('counts the ground beyond the starting ground as taken, none lost, and no fall while Lilith stands', () => {
     const ended = acted(advanceTo(focusing(50), 50 * MIN), { type: 'endFocus', at: 50 * MIN });
     const loaded = createSaveStore(fakeStorage({ [KEY]: v4(ended) })).load()!;
-    // From a new game (seed 0) a 50-minute session takes 25 cells.
+    // From a new game (seed 0) a 50-minute session takes 14 cells.
     // Version 7 counts nothing deployed before it (spec 04).
-    expect(loaded.hive).toEqual({ ...ended.hive, soldierBrood: Math.floor(Math.floor(ended.hive.brood) * 0.35), cellsTaken: 25, cellsLost: 0, fellAt: null, deployed: { comb: 0, fort: 0, spur: 0, nectary: 0 }, buildingsLost: { comb: 0, fort: 0, spur: 0, nectary: 0 } });
+    expect(loaded.hive).toEqual({ ...ended.hive, soldierBrood: Math.floor(Math.floor(ended.hive.brood) * 0.35), cellsTaken: 14, cellsLost: 0, fellAt: null, deployed: { comb: 0, fort: 0, spur: 0, nectary: 0 }, buildingsLost: { comb: 0, fort: 0, spur: 0, nectary: 0 } });
   });
 
   it('keeps a report as its header and the breather it banked, and a session under way with no start', () => {
@@ -298,18 +298,18 @@ describe('version 8 of the save: strength', () => {
   });
 
   it('round-trips the levels held exactly', () => {
-    // 130 minutes saved, 41 939 honey, cover stingers' first two levels (10 000 and 30 000).
-    const at = 130 * MIN;
-    const state = acted(saved(130), { type: 'buyLevel', kind: 'stingers', at }, { type: 'buyLevel', kind: 'stingers', at });
+    // 150 minutes saved and 30 more, 41 756 honey, cover stingers' first two levels (10 000 and 30 000).
+    const at = 180 * MIN;
+    const state = acted(savedMore(saved(150), 30), { type: 'buyLevel', kind: 'stingers', at }, { type: 'buyLevel', kind: 'stingers', at });
     expect(state.strength.levels.stingers).toBe(2);
     const text = createSaveStore(fakeStorage()).exportText(state);
     expect(createSaveStore(fakeStorage()).importText(text)).toEqual({ ok: true, state });
   });
 
   it('round-trips the allowance points bought exactly', () => {
-    // 150 minutes saved and 20 more, 64 035 honey, cover the first point (60 000).
-    const at = 170 * MIN;
-    const state = acted(savedMore(saved(150), 20), { type: 'buyPoint', at });
+    // 150 minutes saved and 90 more, 68 887 honey, cover the first point (60 000).
+    const at = 240 * MIN;
+    const state = acted(savedMore(saved(150), 90), { type: 'buyPoint', at });
     expect(state.strength.points).toBe(1);
     const text = createSaveStore(fakeStorage()).exportText(state);
     expect(createSaveStore(fakeStorage()).importText(text)).toEqual({ ok: true, state });

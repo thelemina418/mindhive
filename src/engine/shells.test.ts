@@ -3,12 +3,13 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { depthOf, fullShellHold, groundOf, heartOf, initialState, layOut, levelPrice, NO_STRENGTH, buildingsReadout, price, SHELLS, shellAt, shellById, shellOf, TUNING } from './engine';
 import { rectangle } from './formation';
+import { RECTANGLES_BEFORE_304 } from './shells';
 
 /** Lilith's layouts by seed, recorded from chunk 05's `layOut(seed)` before the shells came into one table: each cell's side, hold and yield. */
 const before = JSON.parse(readFileSync(join(import.meta.dirname, 'fixtures/lilith-layouts.json'), 'utf8')) as Record<string, Record<string, unknown>>;
 
-/** Lilith as she stood before #304, on her rectangle of `ladder.columns` by `.rows`: an attempt saved on it plays on from it (`groundOf`). */
-const LILITH_RECTANGLE = groundOf(shellById('lilith'), Object.fromEntries(rectangle(TUNING.ladder.columns[0]!, TUNING.ladder.rows[0]!).cells.map((key) => [key, {}])));
+/** Lilith as she stood before #304, on her rectangle of `RECTANGLES_BEFORE_304`'s columns by rows: an attempt saved on it plays on from it (`groundOf`). */
+const LILITH_RECTANGLE = groundOf(shellById('lilith'), Object.fromEntries(rectangle(RECTANGLES_BEFORE_304.columns[0], RECTANGLES_BEFORE_304.rows[0]).cells.map((key) => [key, {}])));
 
 /** A layout as the fixture records it: each cell's side, hold and yield by key, in the order laid out. */
 const recorded = (seed: number, shell = LILITH_RECTANGLE) =>
@@ -43,9 +44,18 @@ describe('the shells (spec 06, Shells)', () => {
 
   it('lays Lilith’s rectangle out from a seed exactly as before the ladder, cell for cell, so an attempt saved on it plays on', () => {
     expect(LILITH_RECTANGLE).not.toBe(shellById('lilith'));
+    // The fixture's holds are chunk 05's, 4000 × 1.25^depth (×6 at her heart); #308 re-tuned the holds,
+    // so each of her cells now holds her full hold, its side and deposit as recorded.
+    const heart = heartOf(LILITH_RECTANGLE);
     for (const [seed, cells] of Object.entries(before)) {
       expect(Object.keys(recorded(Number(seed)))).toEqual(Object.keys(cells));
-      expect(recorded(Number(seed))).toEqual(cells);
+      const retuned: Record<string, unknown> = {};
+      for (const [key, cell] of Object.entries(cells)) {
+        const [side, hold, deposit] = cell as [string, number, number];
+        if (side === 'shell') expect(hold / (4000 * 1.25 ** depthOf(LILITH_RECTANGLE, key) * (key === heart ? 6 : 1)), key).toBeCloseTo(1, 12);
+        retuned[key] = [side, side === 'shell' ? fullShellHold(LILITH_RECTANGLE, key).toNumber() : hold, deposit];
+      }
+      expect(recorded(Number(seed))).toEqual(retuned);
     }
   });
 
@@ -76,7 +86,7 @@ describe('the shells (spec 06, Shells)', () => {
     expect(sizes.slice(0, 2)).toEqual([27, 58]);
     // A shell grows harder by formation, not area (spec 02, Formations): her heart lies deeper along the ground.
     const depths = SHELLS.map((s) => depthOf(s, heartOf(s)));
-    expect(depths).toEqual([7, 17, 19, 20, 20, 22, 24, 29, 54, 38, 49, 53]);
+    expect(depths).toEqual([7, 17, 19, 20, 20, 22, 24, 29, 54, 38, 48, 53]);
     for (let i = 1; i < 8; i++) expect(depths[i]).toBeGreaterThanOrEqual(depths[i - 1]!);
     // The supernal shells lie shallower past the Abyss, each deeper than the one before.
     for (let i = 10; i < 12; i++) expect(depths[i]).toBeGreaterThan(depths[i - 1]!);

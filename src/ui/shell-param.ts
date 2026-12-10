@@ -24,7 +24,8 @@ const STANDING = {
   // ♂'s level 1: a spur's site is on the front from the start.
   spur: { planet: 'Mars', seconds: 1800, play: 0 },
   // ♀'s level 2: a fresh hive holds no deposit, so it plays on until one is beside a free held cell (at most two hours:
-  // on Gha'agsheblah's formation from seed 5, the first comes at 77 minutes).
+  // on Lilith's formation from seed 5, the first comes at 13 minutes; on Gha'agsheblah's from seed 1, at 58 minutes,
+  // while from seed 5 none comes in the two hours and the hive begins with no nectary standing, #308).
   nectary: { planet: 'Venus', seconds: 5400, play: 7200 },
 } as const;
 

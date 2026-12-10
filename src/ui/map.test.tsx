@@ -93,16 +93,16 @@ describe("Lilith's map on screen (spec 02, Drawing it)", () => {
     const root = draw(withCells({ '2,1': { yield: 4 }, '1,0': { yield: 8 } }));
     expect(inspector(root)).toEqual([]);
     await click(cellAt(root, '2,1'));
-    expect(inspector(root)).toEqual(['Lilith · depth 3 · deposit ×4', 'Hold 7\u2009812 / 7\u2009812 · recovers 15.6/s']);
+    expect(inspector(root)).toEqual(['Lilith · depth 3 · deposit ×4', 'Hold 14\u2009038 / 14\u2009038 · recovers 28/s']);
     await click(cellAt(root, '1,0'));
-    // 140 soldiers over the hive's three front cells: recovery 0.3 × (1 + 140/3/3) = 4.97/s; 1,0 pressed by three depth-2 cells, 3 × 0.1203/s.
-    expect(inspector(root)).toEqual(['The hive · depth 1 · deposit ×8', '4 workers · 0.96 honey/s', 'Hold 100 · pressed 0.3/s · recovers 4.9/s']);
+    // 140 soldiers over the hive's three front cells: recovery 0.3 × (1 + 140/3/3) = 4.97/s; 1,0 pressed by three depth-2 cells, 3 × 0.0849/s.
+    expect(inspector(root)).toEqual(['The hive · depth 1 · deposit ×8', '4 workers · 0.96 honey/s', 'Hold 100 · pressed 0.2/s · recovers 4.9/s']);
   });
 
   it('names no deposit on a ×1 cell, and names both hearts', async () => {
     const root = draw(withCells({ '3,2': { yield: 1 } }));
     await click(cellAt(root, '3,2'));
-    expect(inspector(root)).toEqual(['Lilith · depth 5', 'Hold 12\u2009207 / 12\u2009207 · recovers 24.4/s']);
+    expect(inspector(root)).toEqual(['Lilith · depth 5', 'Hold 21\u2009077 / 21\u2009077 · recovers 42.1/s']);
     await click(cellAt(root, LILITH_HEART));
     // Along the ground, round the slit and out along the spine to the hook: 17 (12 straight).
     expect(inspector(root)?.[0]).toBe('Lilith’s heart · depth 17');
@@ -181,28 +181,28 @@ describe('the contest (spec 02, Drawing it)', () => {
     const length = Math.hypot(Number(wall.getAttribute('x2')) - Number(wall.getAttribute('x1')), Number(wall.getAttribute('y2')) - Number(wall.getAttribute('y1')));
     expect(length).toBeCloseTo(8.4, 1);
     expect(hold(root, '3,-1')).toBeNull();
-    const half = draw(withCells({ '2,0': { hold: D(3125) } }));
+    const half = draw(withCells({ '2,0': { hold: D(5728.7) } }));
     expect(hold(half, '2,0')).toBe('0.5');
     const halfWall = cellAt(half, '2,0').querySelector('.wall')!;
     expect(Math.hypot(Number(halfWall.getAttribute('x2')) - Number(halfWall.getAttribute('x1')), Number(halfWall.getAttribute('y2')) - Number(halfWall.getAttribute('y1')))).toBeCloseTo(4.2, 1);
   });
 
   it('bites the struck cells’ walls with the hive’s teeth from the first frame, by strike ÷ recovery', () => {
-    // 200 bees, 70 soldiers, could hold all five front cells; by key they strike 0,2 42/s,
-    // 1,1 17.5/s and 2,-1 10.5/s, each recovering 12.5/s: ratios 3.4, 1.4 and 0.84.
-    const root = draw(withBrood(initialState(11, 'lilith'), 200));
+    // 360 bees, 126 soldiers, could hold all five front cells; by key they strike 0,2 75.6/s,
+    // 1,1 31.5/s and 2,-1 18.9/s, each recovering 22.9/s: ratios 3.3, 1.37 and 0.82.
+    const root = draw(withBrood(initialState(11, 'lilith'), 360));
     for (const [key, n] of [['0,2', 3], ['1,1', 2], ['2,-1', 1], ['2,0', 0]] as const) {
       expect(teeth(root, key).length, key).toBeGreaterThan(0);
       for (const t of teeth(root, key)) expect(t, key).toBe(n);
       expect(cellAt(root, key).getAttribute('data-notches')).toBe(String(n));
     }
-    // And each of the hive's three front cells, pressed at most 0.36/s against 2.6/s: one of her teeth in each wall.
+    // And each of the hive's three front cells, pressed at most 0.26/s against 4.5/s: one of her teeth in each wall.
     for (const key of ['1,0', '0,1', '1,-1']) for (const t of teeth(root, key)) expect(t, key).toBe(1);
   });
 
   it('bites the same strikes with fewer teeth under Adamant, the ground recovering ×1.5 (spec 06, Vows)', () => {
-    // As above, each cell recovering 18.75/s: ratios 2.24, 0.93 and 0.56.
-    const root = draw({ ...withBrood(initialState(11, 'lilith'), 200), vows: ['adamant'] });
+    // As above, each cell recovering 34.4/s: ratios 2.2, 0.92 and 0.55.
+    const root = draw({ ...withBrood(initialState(11, 'lilith'), 360), vows: ['adamant'] });
     expect(cellAt(root, '0,2').getAttribute('data-notches')).toBe('2');
     expect(cellAt(root, '1,1').getAttribute('data-notches')).toBe('1');
     expect(cellAt(root, '2,-1').getAttribute('data-notches')).toBe('1');
@@ -211,18 +211,23 @@ describe('the contest (spec 02, Drawing it)', () => {
 
   it('walls every hive cell on the front toward the shell, bitten by her push back ÷ recovery', () => {
     expect(draw(initialState(11, 'lilith')).querySelectorAll('[data-cell].held .contest')).toHaveLength(3);
-    // No bees: recovery 0.3/s. 1,0 is pressed by 2,-1 and 1,1 (0.12/s each): 0.24/s, ratio 0.8, one tooth.
-    // 2,0 at 50 is pressed by those two and 3,-1 and 2,1 (depth 3, 0.15/s each): 0.54/s (ratio 1.8): two.
-    // 2,2, deeper, is pressed by 2,1 1,2 (depth 3), 1,3 (depth 4) and 3,2 2,3 (depth 5): 0.96/s (ratio 3.2): three.
-    const s = withBrood(withCells({ '2,0': { side: 'hive', hold: D(50) }, '2,2': { side: 'hive', hold: D(100) } }), 0);
+    // No bees: recovery 0.3/s. 1,0 is pressed by 2,-1 and 1,1 (0.085/s each): 0.17/s, ratio 0.57, one tooth.
+    // 2,0 at 50 is pressed by those two and 3,-1 and 2,1 (depth 3, 0.089/s each): 0.35/s (ratio 1.16): two.
+    const s = withBrood(withCells({ '2,0': { side: 'hive', hold: D(50) } }), 0);
     const root = draw(s);
     expect(hold(root, '2,0')).toBe('0.5');
-    for (const [key, n] of [['1,0', 1], ['2,0', 2], ['2,2', 3]] as const) {
+    for (const [key, n] of [['1,0', 1], ['2,0', 2]] as const) {
       expect(teeth(root, key).length, key).toBeGreaterThan(0);
       for (const t of teeth(root, key)) expect(t, key).toBe(n);
     }
     // The Heart is not on the front: it draws no walls.
     expect(hold(root, '0,0')).toBeNull();
+    // Three teeth need a harder press than any Lilith cell's since #308 (at most 0.7/s): Gamaliel's 14,0, deep along
+    // her ground, is pressed about 1.17/s by her cells around it, ratio 3.9.
+    const g = initialState(3, 'gamaliel');
+    const deep = draw(withBrood({ ...g, map: { ...g.map, cells: { ...g.map.cells, '14,0': { ...g.map.cells['14,0']!, side: 'hive', hold: D(100) } } } }, 0));
+    expect(teeth(deep, '14,0').length).toBeGreaterThan(0);
+    for (const t of teeth(deep, '14,0')) expect(t).toBe(3);
   });
 
   it('shows Lilith fallen once her heart is taken', () => {
@@ -233,39 +238,39 @@ describe('the contest (spec 02, Drawing it)', () => {
 
 describe('a shell cell in the Inspector (spec 02, Ledger and Inspector)', () => {
   it('reads its hold and recovery, the strike on it with when it falls, and its push back', async () => {
-    // 200 bees: 70 soldiers could hold all five front cells (pressed at most 0.54/s against
-    // 0.3 × (1 + 70/4/3) = 2.05/s). 0,2, the nearest to falling, is struck 60%: 42/s. Full hold 6 250,
-    // recovering 12.5/s: falls on strike ⌈(100 − 12.5) ÷ (42 − 12.5)⌉ = 3. Depth 2 presses 0.077 × 1.25² = 0.12/s.
+    // 200 bees: 70 soldiers could hold all five front cells (pressed at most 0.35/s against
+    // 0.3 × (1 + 70/4/3) = 2.05/s). 0,2, the nearest to falling, is struck 60%: 42/s. Full hold 11 457,
+    // recovering 22.9/s: falls on strike ⌈(100 − 22.9) ÷ (42 − 22.9)⌉ = 5. Depth 2 presses 0.077 × 1.05² = 0.085/s.
     const root = draw(withBrood(withCells({ '0,2': { hold: D(100), yield: 1 } }), 200));
     await click(cellAt(root, '0,2'));
-    expect(inspector(root)).toEqual(['Lilith · depth 2', 'Hold 100 / 6\u2009250 · recovers 12.5/s', 'Struck 42/s · falls in 0:03', 'Presses 0.1/s on the hive beside it']);
+    expect(inspector(root)).toEqual(['Lilith · depth 2', 'Hold 100 / 11\u2009457 · recovers 22.9/s', 'Struck 42/s · falls in 0:05', 'Presses 0.08/s on the hive beside it']);
   });
 
   it('says when the strike won’t fell it, and why a cell it could not hold isn’t struck', async () => {
-    // 20 bees: 7 soldiers strike only ground they could hold: 0,2 and 2,-2, beside the gaps, pressed
-    // 0.42/s against 0.3 × (1 + 7/4/3) = 0.475/s recovery; the other three would be pressed 0.54/s.
-    // 2,-2 is struck 25%, 1.75/s, against 12.5/s recovery.
-    const root = draw(withBrood(initialState(3, 'lilith'), 20));
+    // 5 bees: 1 soldier strikes only ground it could hold: 0,2 and 2,-2, beside the gaps, pressed
+    // 0.26/s against 0.3 × (1 + 1/4/3) = 0.325/s recovery; the other three would be pressed 0.35/s.
+    // 2,-2 is struck 25%, 0.25/s, against 22.9/s recovery.
+    const root = draw(withBrood(initialState(3, 'lilith'), 5));
     await click(cellAt(root, '2,-2'));
-    expect(inspector(root)!.slice(1, 3)).toEqual(['Hold 6\u2009250 / 6\u2009250 · recovers 12.5/s', 'Struck 1.7/s · won’t fall']);
-    // 2,0, taken, would be pressed 0.54/s against 0.475/s.
+    expect(inspector(root)!.slice(1, 3)).toEqual(['Hold 11\u2009457 / 11\u2009457 · recovers 22.9/s', 'Struck 0.2/s · won’t fall']);
+    // 2,0, taken, would be pressed 0.35/s against 0.325/s.
     await click(cellAt(root, '2,0'));
-    expect(inspector(root)!.slice(1)).toEqual(['Hold 6\u2009250 / 6\u2009250 · recovers 12.5/s', 'Not struck · would fall back (pressed 0.5/s, recovers 0.4/s)', 'Presses 0.1/s on the hive beside it']);
+    expect(inspector(root)!.slice(1)).toEqual(['Hold 11\u2009457 / 11\u2009457 · recovers 22.9/s', 'Not struck · would fall back (pressed 0.3/s, recovers 0.3/s)', 'Presses 0.08/s on the hive beside it']);
     // Deep in the shell: no strike, no push back on the hive.
     await click(cellAt(root, '5,0'));
     expect(inspector(root)).toHaveLength(2);
   });
 
   it('says why a deep front cell isn’t struck', async () => {
-    // No bees: recovery 0.3/s. 4,1 taken would be pressed by 5,0 5,1 (depth 7, 0.367/s) and 4,2 (depth 6, 0.294/s): 1.03/s;
+    // No bees: recovery 0.3/s. 4,1 taken would be pressed by 5,0 5,1 (depth 7, 0.108/s) and 4,2 (depth 6, 0.103/s): 0.32/s;
     // the slit's gaps beside it press nothing.
     const root = draw({ ...deepFront(), hive: { ...initialState(0, 'lilith').hive, ...broodOf(0) } });
     await click(cellAt(root, '4,1'));
     expect(inspector(root)).toEqual([
       'Lilith · depth 6 · deposit ×4',
-      'Hold 2\u2009211 / 15\u2009258 · recovers 30.5/s',
-      'Not struck · would fall back (pressed 1/s, recovers 0.3/s)',
-      'Presses 0.2/s on the hive beside it',
+      'Hold 2\u2009211 / 25\u2009825 · recovers 51.6/s',
+      'Not struck · would fall back (pressed 0.3/s, recovers 0.3/s)',
+      'Presses 0.1/s on the hive beside it',
     ]);
   });
 

@@ -71,9 +71,9 @@ describe('the buildings panel (spec 04, Placement and sites)', () => {
   it('appears once the first building can be afforded, one row a kind held, and the allowance', () => {
     const app = play();
     app.host.dispatch({ type: 'beginFocus', habit: 'h1', minutes: 50, at: 0 });
-    app.pass(3.5 * MIN);
+    app.pass(4.5 * MIN);
     expect(panel(app.root)).toBeNull();
-    // 150 honey comes at about four minutes.
+    // 150 honey comes at about five minutes.
     app.pass(MIN);
     expect(panel(app.root)).not.toBeNull();
     expect(kinds(app.root)).toEqual(['comb · 150 honey · 1 point', 'fort · 400 honey · 2 points']);
@@ -155,7 +155,7 @@ describe('the buildings panel (spec 04, Placement and sites)', () => {
     const app = play();
     app.host.dispatch({ type: 'place', kind: 'comb', cell: '1,0', at: 0 });
     app.host.dispatch({ type: 'beginFocus', habit: 'h1', minutes: 50, at: 0 });
-    app.pass(3.5 * MIN);
+    app.pass(4.5 * MIN);
     expect(marks(app.root)).toEqual([]);
     expect(siteMarks(app.root)).toEqual([['1,0', 'comb']]);
     app.pass(MIN);

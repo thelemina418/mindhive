@@ -61,9 +61,9 @@ describe('applyOverrides', () => {
 describe('the ladder’s TUNING keys (spec 06, Pace runner: `--override` works for every new key)', () => {
   // Every number spec 06 put in TUNING, by path, with a value of its type.
   const LADDER = {
-    'ladder.columns.6': 25,
-    'ladder.rows': [9, 9, 9, 11, 11, 13, 13],
-    'ladder.holds': 1.4,
+    'ladder.growth.6': 1.25,
+    'ladder.holds': [0.4, 0.45, 0.5, 0.6, 0.7, 0.85, 1.1, 1.25, 3.2, 3, 3.8, 4],
+    'ladder.numbered.holds': 5,
     'ladder.prices': 1.1,
     'bounty.base': 12,
     'bounty.growth': 2,
@@ -85,8 +85,8 @@ describe('the ladder’s TUNING keys (spec 06, Pace runner: `--override` works f
     const { TUNING } = await import('../engine/tuning');
     const { applyOverrides: apply } = await import('./overrides');
     apply(Object.entries(LADDER).map(([path, value]) => ({ path, value })));
-    expect(TUNING.ladder.columns[6]).toBe(25);
-    expect(TUNING.ladder.rows).toEqual(LADDER['ladder.rows']);
+    expect(TUNING.ladder.growth[6]).toBe(1.25);
+    expect(TUNING.ladder.holds).toEqual(LADDER['ladder.holds']);
     expect([TUNING.bounty.repeat, TUNING.tribute.share, TUNING.queen.temenos.growth, TUNING.vows.brood]).toEqual([0.2, 0.01, 3, 0.5]);
   });
 
@@ -94,13 +94,14 @@ describe('the ladder’s TUNING keys (spec 06, Pace runner: `--override` works f
     vi.resetModules();
     const { applyOverrides: apply } = await import('./overrides');
     apply([
-      { path: 'ladder.columns.6', value: 25 },
-      { path: 'ladder.holds', value: 2 },
+      { path: 'ladder.growth.6', value: 1.25 },
+      { path: 'ladder.holds.2', value: 2 },
       { path: 'bounty.base', value: 20 },
       { path: 'queen.fecund.price', value: 7 },
     ]);
     const { bounty, initialState, queenReadout, shellById } = await import('../engine/engine');
-    expect(shellById('gamaliel').holds.base).toBe(8000);
+    expect(shellById('gamaliel').holds.base).toBe(34_000);
+    expect(shellById('golachab').holds.growth).toBe(1.25);
     expect(bounty(shellById('lilith'), 0, [])).toBe(20);
     expect(queenReadout(initialState()).find((p) => p.power === 'fecund')!.price).toBe(7);
   });

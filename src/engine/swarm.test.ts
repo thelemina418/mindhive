@@ -14,14 +14,14 @@ const fallenLilith = (): GameState => {
 };
 
 /**
- * Gamaliel standing, mid-attempt, after a defeat of Lilith: 60 minutes of
+ * Gamaliel standing, mid-attempt, after a defeat of Lilith: 80 minutes of
  * Lilith's play (her map serves; only the shell named changes nothing here
  * but what the swarm reads), honey saved, a level of stingers bought, a comb
  * standing and a fort site marked, the orders changed and a rally marker set. The defeat is spread
  * over the state: no play reaches a second shell cheaply.
  */
 function standing(): GameState {
-  const s = saved(60);
+  const s = saved(80);
   const ladder = { shell: 'lilith' as const, defeats: [{ shell: 'lilith' as const, vows: [], credited: 0 }] };
   const at = s.clock!;
   const tended = acted(

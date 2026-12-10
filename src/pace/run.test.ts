@@ -3,6 +3,7 @@ import { acted, focusing, hiddenAt } from '../engine/cadence.test-helper';
 import { advanceTo, initialState, DEFAULT_ORDERS, depthOf, fallen, isSession, shellOf, type GameState } from '../engine/engine';
 import { lastCell } from '../engine/ground.test-helper';
 import { saved, savedMore } from '../engine/saved.test-helper';
+import { D } from '../engine/num';
 import { findGaps, stretches, type Point } from './gaps';
 import { backToTending, nextHabit } from './cycle';
 import { siteFor } from './sites';
@@ -30,7 +31,7 @@ describe('the plain player plays the cadence (spec 03, Pace runner)', () => {
   it('reports the ground held at each whole credited hour, from the Heart’s four cells at 0', () => {
     expect(report.ground).toHaveLength(3);
     expect(report.ground[0]).toBe(4);
-    // Ground is taken in the first hour (first ground at 4:57), so the hive holds more by 1:00:00.
+    // Ground is taken in the first hour (first ground at 3:08), so the hive holds more by 1:00:00.
     expect(report.ground[1]).toBeGreaterThan(4);
   });
 });
@@ -207,14 +208,14 @@ describe('the pace runner counts ground events toward flat stretches (spec 05, P
   it('judges flat stretches between them as between milestones', () => {
     const longest = (points: readonly Point[]) => Math.max(...stretches(points, report.credited).map((g) => g.to.hours - g.from.hours));
     const timeline = [...report.reached, ...report.events].sort((a, b) => a.hours - b.hours);
-    // The milestones alone leave the first deposit (0:07:30) to the first stall (2:17:00); the deployments, deposits and depths between break it.
+    // The milestones alone leave the first deposit (0:50:00) to the first stall (2:30:00); the deployments, deposits and depths between break it.
     expect(longest(timeline)).toBeLessThan(longest(report.reached));
     expect(report.gaps).toEqual(findGaps(timeline, report.credited));
   });
 
   it('doesn’t count a strength level bought', () => {
-    // 65 minutes saved: 13 277 honey, enough for stingers' first level.
-    const tending = saved(65);
+    // 80 minutes saved: 10 245 honey, enough for stingers' first level.
+    const tending = saved(80);
     expect(groundEvents(tending, acted(tending, { type: 'buyLevel', kind: 'stingers', at: tending.clock! }), 1)).toEqual([]);
   });
 });
@@ -225,16 +226,17 @@ describe('the pace runner counts the levels a tending could afford (spec 05, Pac
   it('counts the purchases the honey covers, bought cheapest first', () => {
     // Cheapest first: stingers 10 000, then brood, stingers and wax at 30 000 each, then the allowance point 60 000, then brood, stingers and wax at 90 000.
     expect(couldAfford(advanceTo(initialState(0, 'lilith'), 0))).toBe(0);
-    expect(couldAfford(saved(65))).toBe(1); // 13 277 honey
-    const two = saved(150); // 52 915
+    expect(couldAfford(saved(80))).toBe(1); // 10 245 honey
+    const two = savedMore(saved(150), 30); // 41 756
     expect(couldAfford(two)).toBe(2);
-    const five = savedMore(savedMore(two, 150), 120); // 220 398: 160 000 covers five
+    const five = savedMore(savedMore(two, 120), 120); // 169 601: 160 000 covers five
     expect(couldAfford(five)).toBe(5);
-    const six = savedMore(five, 120); // 302 271: 250 000 covers six
+    const six = savedMore(five, 179); // 283 704: 250 000 covers six
     expect(couldAfford(six)).toBe(6);
-    const seven = savedMore(six, 120); // 384 939: 340 000 covers seven
+    // Lilith falls about 10.9 hours in, at 320 755 honey, short of seven: the honey past it is set by hand.
+    const seven = { ...six, honey: D(384_939) }; // 340 000 covers seven
     expect(couldAfford(seven)).toBe(7);
-    expect(couldAfford(savedMore(seven, 120))).toBe(8); // 467 606: 430 000 covers eight
+    expect(couldAfford({ ...seven, honey: D(467_606) })).toBe(8); // 430 000 covers eight
   });
 
   it('counts it in each tending, before the plain player buys', () => {

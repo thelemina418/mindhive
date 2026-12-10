@@ -36,7 +36,9 @@ describe('Naamah on the ladder', () => {
 
   it('holds one rung softer than Lilith and costs one rung less; her first bounty buys Fecund’s first level (provisional, #308)', () => {
     const [naamah, lilith] = [shellById('naamah'), shellById('lilith')];
-    expect(naamah.holds.base).toBeCloseTo(lilith.holds.base / TUNING.ladder.holds);
+    // One rung down the ladder's holds table: Naamah's entry is its first, Lilith's its second.
+    expect(naamah.holds.base).toBeCloseTo((lilith.holds.base * TUNING.ladder.holds[0]!) / TUNING.ladder.holds[1]!);
+    expect(naamah.holds.base).toBeLessThan(lilith.holds.base);
     expect(naamah.prices).toBeCloseTo(1 / TUNING.ladder.prices);
     expect(bounty(naamah, 0, [])).toBe(6);
     expect(bounty(naamah, 0, [])).toBeGreaterThanOrEqual(TUNING.queen.fecund.price);

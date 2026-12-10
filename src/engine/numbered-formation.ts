@@ -4,7 +4,9 @@
  * place has its own fixed seed (`placeSeed`), so a numbered shell is the same
  * ground on every attempt, as a named shell is.
  *
- * The rule, in order:
+ * The rule, in order, its numbers `TUNING.numberedRule` (read when a
+ * formation is generated):
+ *
  * 1. **The box.** Start from the glance box: `box.columns` by `box.rows` of
  *    offset rows, the Heart at column 0 of the middle row, as every shell's
  *    grid was laid out before #304 (`rectangle`).
@@ -14,10 +16,12 @@
  *    three rows keep their west end.
  * 3. **The gap lines.** `gapLines(place)` lines of gaps cross the box from
  *    top or bottom, alternately, each leaving its column's last `pass` cells
- *    of ground as a pass at its far end, so the hive winds between them: the
- *    shell grows harder by formation.
+ *    of ground as a pass at its far end, so the hive winds between them. Each
+ *    is kept `gapLines.apart` columns from the last, so the ground between
+ *    is a run two cells wide, never one.
  * 4. **The gaps.** `gaps.count` gaps of one to `gaps.size` cells are cut
- *    in the chambers, each kept only if all the ground stays joined.
+ *    in the chambers, each kept only if all the ground stays joined (none
+ *    since #308: in a run two cells wide a gap leaves one a cell wide).
  * 5. **Her heart** is the deepest cell along the ground (ties: the
  *    easternmost, then by key).
  * Any cell no path reaches is dropped, so a numbered shell has no island.
@@ -25,20 +29,7 @@
 import { axialOf, HEART, keyOf } from './axial';
 import { rolls } from './rng';
 import { besideOn, byRow, depthsOn, flaw, type Formation } from './formation';
-
-/** The rule's numbers: proposed, for the rebalance (#308) to move into `TUNING` and tune. */
-export const NUMBERED_RULE = {
-  /** The glance box: 16 × 11 fits at about 53 px a cell (`GLANCE`). */
-  box: { columns: 16, rows: 11 },
-  /** The most cells a row is trimmed at either end, at the box's top and bottom. */
-  trim: 4,
-  /** Gap lines: `first` on Shell 11, one more every `every` shells, at most `cap`. */
-  gapLines: { first: 2, every: 3, cap: 4 },
-  /** How many cells wide a gap line's pass is, at its far end. */
-  pass: 2,
-  /** How many gaps are tried, and the most cells in one. */
-  gaps: { count: 7, size: 4 },
-} as const;
+import { TUNING } from './tuning';
 
 /**
  * The numbered shell at `place`'s own seed, fixed (spec 02, Formations:
@@ -63,7 +54,7 @@ const FIRST = 11;
 
 /** How many gap lines the numbered shell at `place` has. */
 export const gapLines = (place: number): number => {
-  const { first, every, cap } = NUMBERED_RULE.gapLines;
+  const { first, every, cap } = TUNING.numberedRule.gapLines;
   return Math.min(cap, first + Math.floor(Math.max(0, place - FIRST) / every));
 };
 
@@ -80,35 +71,35 @@ function joined(ground: ReadonlySet<string>): boolean {
 export function numberedFormation(seed: number, place: number): Formation {
   const roll = rolls(seed);
   const int = (n: number): number => Math.floor(roll() * n);
-  const { columns, rows } = NUMBERED_RULE.box;
+  const { columns, rows } = TUNING.numberedRule.box;
   const half = Math.floor(rows / 2);
   const ground = new Set<string>();
   // 1–2. The box, its rows trimmed at each end; the Heart's three rows are kept whole at the west.
   for (let row = -half; row <= half; row++) {
     const reach = Math.abs(row) / half;
-    const most = Math.round(NUMBERED_RULE.trim * reach * reach);
+    const most = Math.round(TUNING.numberedRule.trim * reach * reach);
     const west = Math.abs(row) <= 1 ? 0 : Math.max(1, most - int(2));
     const east = Math.max(0, most - int(2));
     for (let col = west; col < columns - east; col++) ground.add(at(col, row));
   }
-  // 3. The gap lines, evenly spaced across the box, each nudged a column either way but kept two from the last, alternately from the top and the bottom.
+  // 3. The gap lines, evenly spaced across the box, each nudged a column either way but kept `apart` from the last (so the ground between is never one cell wide), alternately from the top and the bottom.
   const n = gapLines(place);
   const fromTop = int(2) === 0;
   let last = 1;
   for (let i = 0; i < n; i++) {
-    const col = Math.max(last + 2, Math.round(((i + 1) * columns) / (n + 1)) + int(3) - 1);
+    const col = Math.max(last + TUNING.numberedRule.gapLines.apart, Math.round(((i + 1) * columns) / (n + 1)) + int(3) - 1);
     last = col;
     const top = (i % 2 === 0) === fromTop;
     // The column's ground from the line's edge on: all but the last `pass` cells become gap.
     const column = Array.from({ length: rows }, (_, k) => at(col, top ? k - half : half - k)).filter((k) => ground.has(k));
-    column.slice(0, Math.max(0, column.length - NUMBERED_RULE.pass)).forEach((k) => ground.delete(k));
+    column.slice(0, Math.max(0, column.length - TUNING.numberedRule.pass)).forEach((k) => ground.delete(k));
   }
   // 4. The gaps, each grown a cell at a time from one cell, kept only if the ground stays joined; never on the Heart or beside it.
   const keep = new Set([HEART, ...besideOn(ground, HEART)]);
-  for (let i = 0; i < NUMBERED_RULE.gaps.count; i++) {
+  for (let i = 0; i < TUNING.numberedRule.gaps.count; i++) {
     const cells = [...ground].filter((k) => !keep.has(k)).sort(byRow);
     const gap = [cells[int(cells.length)]!];
-    for (let n = 1 + int(NUMBERED_RULE.gaps.size); gap.length < n; ) {
+    for (let n = 1 + int(TUNING.numberedRule.gaps.size); gap.length < n; ) {
       const next = besideOn(ground, gap[int(gap.length)]!).filter((k) => !keep.has(k) && !gap.includes(k));
       if (next.length === 0) break;
       gap.push(next[int(next.length)]!);

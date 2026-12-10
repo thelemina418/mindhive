@@ -32,7 +32,9 @@ describe('a later shell in play (spec 06, Shells)', () => {
     const s = crafted({ '6,0': { side: 'hive', hold: D(100) } }, 0, 'ghagsheblah');
     const later = advance(s, 600, 'focus');
     expect(later.map.cells['6,0']!.side).toBe('shell');
-    expect(later.map.cells['6,0']!.hold.toNumber()).toBeCloseTo(4000 * TUNING.ladder.holds ** 6 * 1.25 ** 6, 6);
+    // Her full hold at depth 6: `holds.shell` × her entries in the ladder's holds and growth tables (place 6, the
+    // tables' eighth, Naamah's first): 17 000 × 1.2519 × 1.2022^6.
+    expect(later.map.cells['6,0']!.hold.toNumber()).toBeCloseTo(TUNING.holds.shell * TUNING.ladder.holds[7]! * TUNING.ladder.growth[7]! ** 6, 6);
   });
 
   it('falls when its own heart is taken, and not at Lilith’s', () => {

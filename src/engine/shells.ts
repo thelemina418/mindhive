@@ -59,8 +59,8 @@ const NAMES: readonly (readonly [NamedShellId, string, string | null])[] = [
 
 /**
  * Naamah's place: −1, one rung below Lilith on every curve that reads a place
- * (holds, prices, bounty), so no other shell's tables move and `Shell 11` keeps
- * her number (spec 06, Naamah, the threshold). Nothing on screen shows a place.
+ * (prices, bounty), first in the holds table (`ladder.holds`), so `Shell 11`
+ * keeps her number (spec 06, Naamah, the threshold). Nothing on screen shows a place.
  */
 export const NAAMAH_PLACE = -1;
 
@@ -70,20 +70,30 @@ export const NAAMAH_ID: ShellId = 'naamah';
 /** Choronzon, the shell of Da'ath: she holds × `abyss.holds`, and her first bounty is × `abyss.bounty` (`ladder.ts`). */
 export const CHORONZON: ShellId = 'choronzon';
 
-/** The shell at `place` on `formation`: holds × `ladder.holds^place` (Choronzon's × `abyss.holds` besides) and prices × `ladder.prices^place`. */
+/** The holds table's entry for `place` (#308): a named shell's own, Naamah first; Shell 11's Thaumiel's × `ladder.numbered.holds`, and each numbered shell after × `ladder.numbered.step` a place. */
+function placeHolds(place: number): number {
+  const { holds, numbered } = TUNING.ladder;
+  const last = holds.length - 1 + NAAMAH_PLACE;
+  return place <= last ? holds[place - NAAMAH_PLACE]! : holds.at(-1)! * numbered.holds * numbered.step ** (place - last - 1);
+}
+
+/** A shell's growth of hold a depth at `place`: a named shell's own (`ladder.growth`), a numbered shell's `ladder.numbered.growth`. */
+const placeGrowth = (place: number): number => TUNING.ladder.growth[place - NAAMAH_PLACE] ?? TUNING.ladder.numbered.growth;
+
+/** The shell at `place` on `formation`: holds × her place's entry in the holds table (Choronzon's × `abyss.holds` besides), growing by her place's growth a depth, and prices × `ladder.prices^place`. */
 const shellOn = (id: ShellId, place: number, name: string, averse: string | null, formation: Formation): Shell => ({
   id,
   place,
   name,
   averse,
   formation,
-  holds: { base: TUNING.holds.shell * TUNING.ladder.holds ** place * (id === CHORONZON ? TUNING.abyss.holds : 1), growth: TUNING.holds.growth, heart: TUNING.holds.shellHeart },
+  holds: { base: TUNING.holds.shell * placeHolds(place) * (id === CHORONZON ? TUNING.abyss.holds : 1), growth: placeGrowth(place), heart: TUNING.holds.shellHeart },
   pushBack: { base: TUNING.pushBack.base, growth: TUNING.pushBack.growth },
   deposits: { x8: TUNING.deposits.x8, x4: TUNING.deposits.x4 },
   prices: TUNING.ladder.prices ** place,
 });
 
-/** The named shells in ladder order, Naamah, then Lilith to Thaumiel. Lilith's entry is chunk 05's tables; each shell holds harder by `ladder.holds` a place than the one before (Naamah one rung softer than Lilith), Choronzon × `abyss.holds` besides. */
+/** The named shells in ladder order, Naamah, then Lilith to Thaumiel, each holding by her own entry in `ladder.holds` and `ladder.growth`, Choronzon × `abyss.holds` besides. */
 export const SHELLS: readonly Shell[] = NAMES.map(([id, name, averse], i) => shellOn(id, i + NAAMAH_PLACE, name, averse, FORMATIONS[id]));
 
 /** The last named shell's place: Thaumiel's, 10. Past it the ladder goes on in numbered shells, without end. */
@@ -130,15 +140,23 @@ export function shellById(id: ShellId): Shell {
 }
 
 /**
- * The rectangle `shell` stood on before #304: `ladder.columns` by `.rows`
- * for a named shell; for a numbered one Thaumiel's, `ladder.numbered.columns`
- * and `.rows` more every second shell, up to `ladder.numbered.cap`.
+ * The rectangles the shells stood on before #304, fixed for the attempts
+ * saved on them (no longer tuned, #308): each named shell's columns and
+ * rows from Lilith; a numbered shell's Thaumiel's, `numbered.columns` and
+ * `.rows` more every second shell, up to `numbered.cap`.
  */
+export const RECTANGLES_BEFORE_304 = {
+  columns: [15, 16, 17, 19, 21, 23, 25, 41, 33, 35, 39],
+  rows: [9, 9, 11, 11, 13, 13, 15, 23, 21, 21, 21],
+  numbered: { columns: 6, rows: 2, cap: { columns: 61, rows: 47 } },
+} as const;
+
+/** The rectangle `shell` stood on before #304 (`RECTANGLES_BEFORE_304`). */
 function rectangleOf(shell: Shell): Formation {
-  if (shell.place <= LAST_NAMED) return rectangle(TUNING.ladder.columns[shell.place]!, TUNING.ladder.rows[shell.place]!);
-  const { columns, rows, cap } = TUNING.ladder.numbered;
+  const { columns: named, rows: namedRows, numbered: grow } = RECTANGLES_BEFORE_304;
+  if (shell.place <= LAST_NAMED) return rectangle(named[shell.place]!, namedRows[shell.place]!);
   const steps = Math.ceil((shell.place - LAST_NAMED) / 2);
-  return rectangle(Math.min(TUNING.ladder.columns[LAST_NAMED]! + columns * steps, cap.columns), Math.min(TUNING.ladder.rows[LAST_NAMED]! + rows * steps, cap.rows));
+  return rectangle(Math.min(named[LAST_NAMED]! + grow.columns * steps, grow.cap.columns), Math.min(namedRows[LAST_NAMED]! + grow.rows * steps, grow.cap.rows));
 }
 
 /** Each shell as she stood before #304, and a cell of that rectangle that is not of her formation, by which a saved map shows it was laid out on the rectangle. */

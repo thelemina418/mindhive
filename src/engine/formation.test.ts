@@ -144,18 +144,18 @@ describe('the numbered formations (`numberedFormation`)', () => {
     }
   });
 
-  it('adds a gap line every third shell up to four, then grows only in holds and prices', () => {
-    expect([11, 13, 14, 16, 17, 20, 1000].map(gapLines)).toEqual([2, 2, 3, 3, 4, 4, 4]);
-    expect(numberedFormation(3, 20)).toEqual(numberedFormation(3, 1000));
+  it('crosses every numbered shell with six gap lines, so each grows only in holds and prices (#308)', () => {
+    expect([11, 13, 14, 16, 17, 20, 1000].map(gapLines)).toEqual([6, 6, 6, 6, 6, 6, 6]);
+    expect(numberedFormation(3, 11)).toEqual(numberedFormation(3, 1000));
   });
 
-  it('grows harder by formation, not area: her heart lies deeper as gap lines are added, on about as much ground', () => {
-    const median = (xs: number[]) => [...xs].sort((a, b) => a - b)[Math.floor(xs.length / 2)]!;
-    const deep = (place: number) => median(SEEDS.map((s) => numberedFormation(s, place)).map((f) => depthsOn(f).get(f.shellHeart)!));
-    const size = (place: number) => median(SEEDS.map((s) => numberedFormation(s, place).cells.length));
-    expect(deep(14)).toBeGreaterThan(deep(11));
-    expect(deep(17)).toBeGreaterThan(deep(14));
-    expect(size(17)).toBeLessThanOrEqual(size(11));
-    for (const place of PLACES) for (const seed of SEEDS) expect(numberedFormation(seed, place).cells.length, `${place}/${seed}`).toBeGreaterThanOrEqual(80);
+  it('winds her heart 66 to 69 deep on 179 to 190 cells, from Shell 11 on (#308)', () => {
+    for (const seed of SEEDS) {
+      const f = numberedFormation(seed, 11);
+      expect(depthsOn(f).get(f.shellHeart), `${seed}`).toBeGreaterThanOrEqual(66);
+      expect(depthsOn(f).get(f.shellHeart), `${seed}`).toBeLessThanOrEqual(69);
+      expect(f.cells.length, `${seed}`).toBeGreaterThanOrEqual(179);
+      expect(f.cells.length, `${seed}`).toBeLessThanOrEqual(190);
+    }
   });
 });
