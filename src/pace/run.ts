@@ -269,7 +269,8 @@ function playLadder(start: GameState, { hours, until, farming }: Rules): PaceRep
   const earlyAt = () => (ongoing.early === undefined ? ongoing.from * 3600 + FIRST_LEVEL_MINUTES * 60 : Infinity);
   const note = () => {
     const attempt = attempts.length;
-    if (state.credited >= earlyAt()) ongoing.early = readEarly(state);
+    // `from` is in hours, so its mark may sit a rounding error past the credited seconds.
+    if (state.credited >= earlyAt() - 1e-6) ongoing.early = readEarly(state);
     for (const m of MILESTONES) {
       if (!reached.some((r) => r.id === m.id && r.attempt === attempt) && m.reached(state)) reached.push({ id: m.id, label: m.label, target: m.target, hours: state.credited / 3600, attempt });
     }
@@ -284,10 +285,11 @@ function playLadder(start: GameState, { hours, until, farming }: Rules): PaceRep
   const walk = (from: GameState, to: number): GameState => {
     state = from;
     for (let t = state.clock!; t < to && !until(state); ) {
-      // In focus credited time runs with the clock, so a step stops at the next whole credited hour to read the ground there, and at the early reading.
-      const mark = Math.min(...[nextHour * 3600, earlyAt()].filter((c) => c > state.credited));
-      const toHour = state.session.mode === 'focus' && mark < Infinity ? (mark - state.credited) * 1000 : Infinity;
-      const next = Math.min(to, t + LOOK_MS, t + toHour);
+      // In focus credited time runs with the clock, so a step stops at the next whole credited hour to read the ground there, and on the whole ms at or past the early reading.
+      const focus = state.session.mode === 'focus';
+      const toHour = focus && state.credited < nextHour * 3600 ? (nextHour * 3600 - state.credited) * 1000 : Infinity;
+      const toEarly = focus && earlyAt() < Infinity ? Math.max(1, Math.ceil((earlyAt() - state.credited) * 1000)) : Infinity;
+      const next = Math.min(to, t + LOOK_MS, t + toHour, t + toEarly);
       const after = advanceTo(state, next);
       if (after.hive.gained === state.hive.gained && after.hive.lost === state.hive.lost && deployments(after) === deployments(state)) state = after;
       else {
