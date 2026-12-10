@@ -69,6 +69,7 @@ The plain player takes no vow and climbs on every first fall, so it should hold 
 | First ground taken | under 10 minutes |
 | First deposit taken | within the first session |
 | First deployment | within the first session (a building placed standing counts) |
+| A strength level affordable | at the end of the first ~30-minute session, on every shell (spec 05, Pace targets; not a ground event) |
 | Every 3 hours | something new reachable (the pacing law) |
 
 ## Swarm
