@@ -196,8 +196,12 @@ describe('the contest (spec 02, Drawing it)', () => {
       for (const t of teeth(root, key)) expect(t, key).toBe(n);
       expect(cellAt(root, key).getAttribute('data-notches')).toBe(String(n));
     }
-    // And each of the hive's three front cells, pressed at most 0.26/s against 4.5/s: one of her teeth in each wall.
-    for (const key of ['1,0', '0,1', '1,-1']) for (const t of teeth(root, key)) expect(t, key).toBe(1);
+    // And each of the hive's three front cells, pressed at most 0.26/s against 4.5/s: walled, but none of her teeth, as she can't fell it (#319).
+    for (const key of ['1,0', '0,1', '1,-1']) {
+      expect(teeth(root, key).length, key).toBeGreaterThan(0);
+      for (const t of teeth(root, key)) expect(t, key).toBe(0);
+      expect(cellAt(root, key).getAttribute('data-notches')).toBe('0');
+    }
   });
 
   it('bites the same strikes with fewer teeth under Adamant, the ground recovering ×1.5 (spec 06, Vows)', () => {
@@ -209,14 +213,14 @@ describe('the contest (spec 02, Drawing it)', () => {
     for (const t of teeth(root, '0,2')) expect(t).toBe(2);
   });
 
-  it('walls every hive cell on the front toward the shell, bitten by her push back ÷ recovery', () => {
+  it('walls every hive cell on the front toward the shell, bitten by her teeth only where her push back beats its recovery (#319)', () => {
     expect(draw(initialState(11, 'lilith')).querySelectorAll('[data-cell].held .contest')).toHaveLength(3);
-    // No bees: recovery 0.3/s. 1,0 is pressed by 2,-1 and 1,1 (0.085/s each): 0.17/s, ratio 0.57, one tooth.
+    // No bees: recovery 0.3/s. 1,0 is pressed by 2,-1 and 1,1 (0.085/s each): 0.17/s, ratio 0.57: it holds, so no teeth.
     // 2,0 at 50 is pressed by those two and 3,-1 and 2,1 (depth 3, 0.089/s each): 0.35/s (ratio 1.16): two.
     const s = withBrood(withCells({ '2,0': { side: 'hive', hold: D(50) } }), 0);
     const root = draw(s);
     expect(hold(root, '2,0')).toBe('0.5');
-    for (const [key, n] of [['1,0', 1], ['2,0', 2]] as const) {
+    for (const [key, n] of [['1,0', 0], ['2,0', 2]] as const) {
       expect(teeth(root, key).length, key).toBeGreaterThan(0);
       for (const t of teeth(root, key)) expect(t, key).toBe(n);
     }

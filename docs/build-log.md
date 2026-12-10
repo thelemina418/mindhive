@@ -5778,3 +5778,22 @@ The final check, the grid as printed by `npm run pace -- --seeds <s>` for each s
 **Pace**: nothing moved. `TUNING`, `play`, the engine's rules and the plain player are untouched; the report's change is its wording.
 
 **Checks**: `npm run check`, `npm test` (1039), `npm run build`, `npm run measure -- --layout` (1923 frames over 28 steps, honey 0 → 1 203: nothing moved) and `npm run measure -- --record` (1186 frames, 76 bee marks, 6 cells struck: passed). The `impeccable` detector found nothing in the changed files.
+
+### #319 Calmer front teeth, a phone map that fits the shell, a shorter empty Inspector on phones
+
+**Built**: the author's three decisions on #311's open questions.
+
+- **Teeth only on the side being struck** (`ShellMap.tsx`, `pressedPast`): a hive cell on the front draws her teeth only where her push back beats its recovery (`notches` of 2 or 3: falling slowly, falling); a hive cell that holds draws its wall alone, and `data-notches` reads 0 on it. The hive's teeth on a struck shell cell are unchanged, one to three from the first frame it is struck. Every wall still shows its hold. The Grimoire's plate "The map" already drew it this way (her teeth only in "The hive pressed", at two). `DESIGN.md`'s and `design-full.md`'s Contest Rule, spec 02's "Drawing it" and `philosophy.md`'s Look say so.
+- **The phone's map box takes the formation's own aspect** (`ShellMap.tsx` sets `--aspect` from its fitted frame's bounds; `frame.css`): below 768×600 the map is `aspect-ratio: var(--aspect)` at the room's width, bounded `11rem` to `min(32rem, 70svh)`. The frame is the formation's, so the box changes height only between shells (the bivouac's choice, a new attempt), never as ground changes hands. At 390 wide Naamah's box is 207 px, Lilith's 192, Gha'agsheblah's 189 (all were 354, with bands). Desktop is untouched.
+- **The phone's Inspector is 11rem** (`frame.css`), selected or empty, so a tap never moves the tabs. `DESIGN.md`'s layout line and `design-full.md`'s phone column and Inspector say so.
+
+**Improvised**
+
+- **Her teeth at two or three, never one**: "presses past its recovery" is `notches`' ratio above `notches.held` (1), so the scale keeps its meaning (two falls slowly, three falls) and a lone tooth on the hive's wall never appears.
+- **The hive's teeth still at one on a struck cell that holds**: the issue keeps "the hive's teeth on her struck cells", and spec 02's acceptance (every struck cell bitten from its first frame) and `measure --record` rely on it. So `measure --record`'s struck-cell check, which counts `.tooth` in struck shell cells, is unchanged.
+- **The phone map's bounds**: every formation now is wider than tall (0.53 to 0.76 high per wide), so at 390 the box is 189 to 270 px and none touches a bound. `11rem` keeps a future very wide formation's box tall enough to pan in; `min(32rem, 70svh)` keeps a tall one from taking the screen. `svh`, not `vh`, so a phone's toolbar showing or hiding never resizes it.
+- **11rem for the whole phone Inspector, not only the empty one**: an empty slot shorter than a full one would move the tabs on every tap. At 390 wide a cell's usual four lines and its actions fit with a line to spare; the six-line worst case scrolls its lines, never its actions.
+
+**Pace**: nothing moved. `TUNING`, `play`, the engine and the plain player are untouched.
+
+**Checks**: `npm run check`, `npm test` (1040), `npm run build`, `npm run measure -- --layout` (1927 frames over 28 steps, honey 0 → 1 203: nothing moved) and `npm run measure -- --record` (1181 frames, 76 bee marks, 6 cells struck: passed). Before and after screenshots of the front close up at 1280×800 and of Naamah, Lilith and Gha'agsheblah at 390×844 are on the PR.

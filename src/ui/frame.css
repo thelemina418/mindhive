@@ -236,11 +236,25 @@
   }
 }
 
-/* A phone, or a short window: the column under the map, the page scrolling. */
+/*
+ * A phone, or a short window: the column under the map, the page scrolling.
+ * The map's box takes the formation's own aspect (`--aspect`, set by the map
+ * from its fitted frame; #319), so a fitted shell leaves no bands; it changes
+ * height only between shells, never in play. Bounded, so no formation's box is
+ * too low to pan in nor taller than most of the screen. The Inspector is
+ * shorter than in the column at the right, at one size selected or not.
+ */
 @media not ((min-width: 48rem) and (min-height: 37.5rem)) {
   .map {
     flex: none;
-    height: clamp(14rem, 42vh, 24rem);
+    height: auto;
+    aspect-ratio: var(--aspect, 2 / 1);
+    min-height: 11rem;
+    max-height: min(32rem, 70svh);
+  }
+
+  .inspector {
+    height: 11rem;
   }
 
   .deck {
