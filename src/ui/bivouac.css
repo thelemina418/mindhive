@@ -1,4 +1,4 @@
-/* The bivouac (spec 06, UI): its panel of groups beneath, and the Swarm control's one-line ask in the session bar. */
+/* The bivouac (spec 06, UI): its panel of groups, in the column. */
 
 /* The panel, in the column: each group under its small-caps name, its rows in the ledger's form with one button each at the right, as the strength panel. */
 .bivouac {
@@ -24,22 +24,4 @@
 .bivouac-row button {
   margin-left: auto;
   white-space: nowrap;
-}
-
-/* Swarm's ask from a standing shell: one line dropped beneath the bar at its right, as the Begin focus sheet drops, its words then Swarm and Stay, so the bar keeps its one row. */
-.swarm-ask {
-  position: absolute;
-  top: 100%;
-  right: 1rem;
-  z-index: 3;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 0.5rem;
-  max-width: calc(100% - 2rem);
-  box-sizing: border-box;
-  padding: 0.5rem 0.75rem;
-  background: var(--ground);
-  border: 1px solid var(--gold);
 }

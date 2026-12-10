@@ -1,4 +1,4 @@
-/* The buildings panel (spec 04, Placement and sites), the column's Buildings tab: one button a kind, pressed while armed, then the allowance. */
+/* The buildings panel (spec 04, Placement and sites), a section of the column's tending panel (#322): one button a kind, pressed while armed, then the allowance. */
 .buildings {
   display: flex;
   flex-direction: column;
@@ -29,7 +29,7 @@
   margin-left: auto;
 }
 
-/* The strength panel (spec 05, UI), the column's Strength tab: each kind in the ledger's form with its one priced button at its right. */
+/* The strength panel (spec 05, UI), a section of the column's tending panel (#322): each kind in the ledger's form with its one priced button at its right. */
 .strength-kind button {
   margin-left: auto;
   white-space: nowrap;

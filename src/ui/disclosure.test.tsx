@@ -51,7 +51,7 @@ function inBrowser(seed: GameState) {
 /** Rendered text, line breaks and block ends as newlines. */
 const lines = (el: Element) =>
   el.innerHTML
-    .replace(/<br\s*\/?>|<\/(h1|p|button)>/g, '\n')
+    .replace(/<br\s*\/?>|<\/(h1|h2|p|button)>/g, '\n')
     .replace(/<[^>]+>/g, '')
     .replace(/&#39;|&#x27;/g, "'")
     .split('\n')
@@ -116,7 +116,7 @@ describe('the first screen (spec 03, Disclosure)', () => {
     expect(root.querySelector('[data-shell]')?.getAttribute('style')).toContain('--shell: #d4808c');
     // The map's own line under it: Fit (#298).
     expect([...root.querySelectorAll('.map-tools > *')].map((e) => e.textContent?.trim())).toEqual(['Fit']);
-    // Outside the map: the honey, the bees line and the front's word (the map's and the front's), the Goal, Begin focus, and the orders with their controls. Nothing else.
+    // Outside the map: the honey, the bees line and the front's word (the map's and the front's), the Goal, Begin focus, and the orders under their head with their controls (#322). Nothing else.
     map.remove();
     root.querySelector('.map-tools')?.remove();
     expect(lines(root)).toEqual([
@@ -125,6 +125,7 @@ describe('the first screen (spec 03, Disclosure)', () => {
       'Bees · 400 · 260 workers · 140 soldiers',
       'Holding',
       "Take Naamah's heart",
+      'Orders',
       'Soldiers · 35% · strike 140/s',
       '−',
       '+',

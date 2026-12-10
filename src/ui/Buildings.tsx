@@ -1,6 +1,6 @@
 /**
- * The buildings panel (spec 04, Placement and sites), the column's Buildings
- * tab, shown once the first building can be afforded or any stands or is
+ * The buildings section (spec 04, Placement and sites) of the column's
+ * tending panel (#322), shown once the first building can be afforded or any stands or is
  * marked (`showsBuildings`): one row per kind held, `comb · 150 honey · 1
  * point`, each a button that arms its kind for placement (drawn pressed
  * while armed). While a kind is armed, each click on a cell places it
@@ -30,6 +30,7 @@ export function Buildings({ state: s, dispatch, now, armed }: BuildingsProps) {
   const tending = waitsFor(s, 'place') === null;
   return (
     <section class="buildings" aria-label="Buildings">
+      <h2 class="section-head">Buildings</h2>
       <ul class="building-kinds" role="group" aria-label="Place a building">
         {readout.kinds.map(({ kind, price, points, forbidden }) => (
           <li key={kind}>

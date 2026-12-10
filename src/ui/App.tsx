@@ -16,7 +16,7 @@ import { Reports } from './ReturnReport';
 import { Opening } from './Opening';
 import { Carried } from './Carried';
 import { Grimoire, type Page } from './Grimoire';
-import { Column, type Tab } from './Column';
+import { Column, type Section } from './Column';
 import { PlanetRow } from './PlanetRow';
 import { listenForSheetDismissal, type BeginDraft } from './BeginFocusDialog';
 
@@ -45,15 +45,15 @@ export const showsAlmanac = (s: GameState): boolean => s.history.length > 0;
  * a planet grants an option, spec 07, and the views once the Almanac is
  * disclosed, spec 03), then the hive screen's frame (#301): the map of the
  * hive and Lilith at the left, and the column at the right, the Inspector
- * above the tabbed panels, the orders first (spec 04), the buildings panel
- * and the strength panel as each is disclosed (`Column`), the return report over
- * them while owed. The Almanac holds the save controls and the Settings, and
+ * above the tending panel: the orders first (spec 04), then the buildings
+ * and strength sections as each is disclosed, and Swarm once a shell has
+ * fallen (`Column`, #322), the return report over them while owed. The Almanac holds the save controls and the Settings, and
  * the Grimoire comes with it. Between attempts the bivouac keeps the frame:
  * the chosen shell's map drawn faint, and the bivouac's panel in the
  * column (spec 06). The save controls also take a save exported from the
  * game as built (ADR 0017). In focus the hive is on screen, and every
- * tending control is drawn disabled: the map, ledger, Inspector and tabs stay
- * live, and the views open as in tending. A breather is a mode of the
+ * tending control is drawn disabled: the map, ledger, Inspector and tending
+ * panel stay live, and the views open as in tending. A breather is a mode of the
  * session bar, not a screen: the map stays live through it, as in focus.
  */
 export function App({ state, dispatch, now, wall = now, view, selected, saves }: AppProps) {
@@ -63,7 +63,7 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves }:
   // The Grimoire entry opened: UI state, never saved.
   const entry = useSignal<Page | null>(null);
   useEffect(() => listenForSheetDismissal(document, begin), [begin]);
-  // The building or site a `Move` has armed to move, while the next click on the map waits, and the kind the buildings panel has armed to place: UI state, never saved.
+  // The building or site a `Move` has armed to move, while the next click on the map waits, and the kind the buildings section has armed to place: UI state, never saved.
   const moving = useSignal<string | null>(null);
   const armed = useSignal<BuildingKind | null>(null);
   const picks: Picks = { armed, moving };
@@ -71,9 +71,8 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves }:
   const viewport = useSignal<Viewport>(FIT);
   // The cell a mouse points at on the map, previewed in the Inspector over the one selected (#302): UI state, never saved.
   const pointed = useSignal<string | null>(null);
-  // The column's tab on show, and the tabs disclosed while the page is open: a tab appears once and stays in its slot. UI state, never saved.
-  const tab = useSignal<Tab>('orders');
-  const disclosed = useRef(new Set<Tab>(['orders']));
+  // The tending panel's sections disclosed while the page is open: a section appears once and stays in its place. UI state, never saved.
+  const disclosed = useRef(new Set<Section>(['orders']));
   const pickArmed = moving.value !== null;
   useEffect(() => (pickArmed ? cancelPick(document, moving) : undefined), [pickArmed, moving]);
   const anyArmed = pickArmed || armed.value !== null;
@@ -179,7 +178,7 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves }:
               />
             )}
           </main>
-          <Column state={s} dispatch={dispatch} now={now} selected={selected} pointed={pointed} moving={moving} armed={armed} tab={tab} disclosed={disclosed.current} />
+          <Column state={s} dispatch={dispatch} now={now} selected={selected} pointed={pointed} moving={moving} armed={armed} disclosed={disclosed.current} />
         </div>
       )}
     </div>

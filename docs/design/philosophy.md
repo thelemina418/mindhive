@@ -20,7 +20,7 @@ The focus screen's job is to be **meaningful background noise**: something worki
 Settled in a design grilling on 2026-12-08, replacing "alchemical engraving". The map is the centrepiece and the only living thing on screen; everything around it keeps the engraver's restraint. The author chose the map's direction on 2026-12-09 (#306): C's front walls for the contest, with B's comb-walled hive fill and quieter worker marks. `DESIGN.md` and spec 02's "Drawing it" were rewritten to it (#307).
 
 - **The hive against corruption.** The hive is warm and organic: wax, honey, brood. Each shell is a cold, wrong intrusion with its own hue and its own **sigil**, an original drawing for the game, never copied from an occult source. Restraint still holds: the map may be filled and textured, but nothing glows or flashes.
-- **The chrome stays engraved.** The session bar, ledger, Inspector, tabs, Grimoire and Almanac are gold line on near-black, one serif, no shadows, no rounded corners.
+- **The chrome stays engraved.** The session bar, ledger, Inspector, tending panel, Grimoire and Almanac are gold line on near-black, one serif, no shadows, no rounded corners.
 - **Hue means side, and nothing else.** Warm honey is the hive's life. The shell's hue is that shell's: only one shell is ever on the map, so a hue per shell still means side. Colour is never the only signal (every hued thing also differs in shape or mark).
 - **One channel, one meaning.** On the map:
 
@@ -59,5 +59,5 @@ Settled in a design grilling on 2026-12-08, replacing "alchemical engraving". Th
 
 - The Opening comes first, once: one quiet plate saying what the game is.
 - The first screen shows exactly seven things: the map (the Heart and its first ground, the bees on it), Naamah's ground and her heart, the front between them, the honey count, the Goal (`Take Naamah's heart`), the orders, and `Begin focus`.
-- Everything else appears the first time it matters: the Buildings tab when the first building can be afforded, Strength when the first purchase can (a tab appears once and never moves after), the Almanac and Grimoire after the first session, planets when the first planet offers an option, the bivouac at the first swarm.
+- Everything else appears the first time it matters: the Buildings section when the first building can be afforded, Strength when the first purchase can (a section appears once and never moves after), the Almanac and Grimoire after the first session, planets when the first planet offers an option, the bivouac at the first swarm.
 - Signposting comes only from the single Goal line and the visible map. The shell's heart is always in view: the player can see what they are reaching for from the first second.
