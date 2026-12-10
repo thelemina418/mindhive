@@ -6,7 +6,7 @@ colors:
   ground: "#0b0a08"
   gold: "#c9a45c"
   hive: "#f1e3b4"
-  wax: "#8f7240"
+  wax: "#a0742f"
   brood: "#2a1806"
   shell-naamah: "#d4808c"
   shell-lilith: "#b9a6d4"
@@ -61,7 +61,7 @@ components:
     typography: "{typography.readout}"
     rounded: "{rounded.none}"
     padding: "0.5rem 0.75rem"
-    height: "10rem"
+    height: "12.5rem"
   button:
     backgroundColor: "transparent"
     textColor: "{colors.gold}"
@@ -134,8 +134,8 @@ The chrome is two tones, the engraver's gold on the ground. The map adds the hiv
 
 ### The hive's colours
 - **Hive Honey** (`hive`, `#f1e3b4`): the hive's light. Its walls on the front, its teeth biting into a struck shell cell's wall, a site on her ground, the selected cell's line on the comb. A pale parchment gold that stands 17.0 off Gold and 86.2 off the ground.
-- **Beeswax** (`wax`, `#8f7240`): the hive's held ground, each cell a soft wall of wax; a building's cut (the fort's gate, the spur's hub, the nectary's fleck) is the wax showing through. A deposit's pits are a darker wax.
-- **Brood** (`brood`, `#2a1806`): the hive's dark. Its buildings' silhouettes, its Heart's lines, its bee marks, a site's outline on the comb, the rally marker on the comb, and a taken heart's sigil. It stands 32.4 off the wax it is drawn on.
+- **Beeswax** (`wax`, `#a0742f`, warmed toward amber in #311 so the comb reads as wax rather than flat mustard): the hive's held ground, each cell a soft wall of wax; a building's cut (the fort's gate, the spur's hub, the nectary's fleck) is the wax showing through. A deposit's pits are a darker wax.
+- **Brood** (`brood`, `#2a1806`): the hive's dark. Its buildings' silhouettes, its Heart's lines, its bee marks, a site's outline on the comb, the rally marker on the comb, and a taken heart's sigil. It stands 35.6 off the wax it is drawn on.
 
 ### Each shell's hue
 Every named shell has one cold hue (`src/ui/sigils.ts`), and the numbered shells share one: Naamah `#d4808c` (#305, for the author's review), Lilith `#b9a6d4`, Gamaliel `#8fa8d8`, Samael `#7fc4b0`, A'arab Zaraq `#8cc490`, Thagirion `#b4b8c4`, Golachab `#d085a8`, Gha'agsheblah `#7f8ee0`, Choronzon `#6fbcc0`, Satariel `#9aa6b8`, Ghagiel `#c09ae0`, Thaumiel `#d4dcec`, the numbered shells `#a29ab0`. The map sets it as `--shell`, with `--shell-dark` (her hue 58% of the way to the ground) for her teeth on the hive's walls. Her ground is her hue sunk toward the ground, 62% at her shallowest and 90% at her deepest; her sigil through it is her hue at 0.13.
@@ -174,14 +174,14 @@ Every named shell has one cold hue (`src/ui/sigils.ts`), and the numbered shells
 - **Session bar** at the top of every view but the Finale, with a fixed height: status word left, clock centre (in focus, the clock itself pauses and resumes), the main action right, and a gold progress hairline along its bottom edge. It reports state; its buttons name their action.
 - **Ledger strip** beneath it, at one fixed height: the ledger's slots across its first line; the Goal at the left of its second, the planet row and the views (`Hive · Almanac · Grimoire`) at its right.
 - **The map** takes everything at the left under the strip, with one fixed line under it: `Fit` at the right.
-- **The column**, one fixed column at the right (`clamp(20rem, 27vw, 25rem)`), set off by a faint full-height rule: the Inspector at the top at its fixed height (10rem); beneath it the tab strip, three equal slots `Orders · Strength · Buildings`, and one panel that scrolls inside itself. The column opens with the Inspector and the orders, the strip empty (one tab is not a choice); Buildings appears when the build plan would, Strength when strength would, each in its own slot, so a tab never moves after it appears, and stays while the page is open. Outside tending the tabs stay viewable and each panel draws its controls disabled. The honesty and return reports cover the column while owed, the map beside them. In the bivouac the panel is the bivouac's and the strip stays empty.
+- **The column**, one fixed column at the right (`clamp(20rem, 27vw, 25rem)`), set off by a faint full-height rule: the Inspector at the top at its fixed height (12.5rem); beneath it the tab strip, three equal slots `Orders · Strength · Buildings`, and one panel that scrolls inside itself. The column opens with the Inspector and the orders, the strip empty (one tab is not a choice); Buildings appears when the build plan would, Strength when strength would, each in its own slot, so a tab never moves after it appears, and stays while the page is open. Outside tending the tabs stay viewable and each panel draws its controls disabled. The honesty and return reports cover the column while owed, the map beside them. In the bivouac the panel is the bivouac's and the strip stays empty.
 - **From 768×600 up** (48rem wide, 37.5rem tall): the page never scrolls.
 - **Below that, the phone column**: the bar, the ledger strip with its parts one under another (the honey and the front's word first, the views a segmented row), the map at a fixed height, then the column. The bar is one row: in a session the clock leads and only End stays beside it; in tending the plan yields first.
 
 Spacing is small and quiet: 1rem between blocks, 0.5rem to 0.75rem inside the Inspector, 0.15rem between Inspector lines. There is no card layout; the column is divided by faint gold rules, not by surfaces.
 
 ### Named Rules
-**The No-Shift Rule.** Nothing on the hive screen changes size or position when a number, mode, selection or tab changes: fixed slots, not rows that come and go. The session bar is one row at one height in every mode, the breather's included (status word, clock, its one action), and the ledger strip one height, its rows fixed. The Inspector is always on the hive screen at one size, empty while nothing is selected. Each ledger slot reserves the width of its number's realistic run in tabular figures, so a digit gained moves no other slot; a value not yet disclosed takes no slot until it is, and arrives where it moves no other; in the bivouac the honey, bees and front slots stand empty, so Royal jelly keeps its place. Each tab has its own slot in the strip from the first frame, and the panel is one box whatever it shows. A return report covers the column; it pushes nothing. `npm run measure -- --layout` (`scripts/measure-layout.ts`) plays tending → focus → breather → tending, inspecting and clearing a cell in each and pointing the mouse at others while it is pinned, opening each return report and switching each tab, the honey crossing a digit boundary, and fails if the session bar, ledger, map, its line, Inspector, tab strip or panel moves or resizes.
+**The No-Shift Rule.** Nothing on the hive screen changes size or position when a number, mode, selection or tab changes: fixed slots, not rows that come and go. The session bar is one row at one height in every mode, the breather's included (status word, clock, its one action), and the ledger strip one height, its rows fixed. The Inspector is always on the hive screen at one size, empty while nothing is selected (only its corners drawn). Each ledger slot reserves the width of its number's realistic run in tabular figures, so a digit gained moves no other slot; a value not yet disclosed takes no slot until it is, and arrives where it moves no other; in the bivouac the honey, bees and front slots stand empty, so Royal jelly keeps its place. Each tab has its own slot in the strip from the first frame, and the panel is one box whatever it shows. A return report covers the column; it pushes nothing. `npm run measure -- --layout` (`scripts/measure-layout.ts`) plays tending → focus → breather → tending, inspecting and clearing a cell in each and pointing the mouse at others while it is pinned, opening each return report and switching each tab, the honey crossing a digit boundary, and fails if the session bar, ledger, map, its line, Inspector, tab strip or panel moves or resizes.
 
 **The State Rule.** The chrome (buttons, tabs, the views, every choice) speaks one grammar: a muted outline (the whole control at 0.4) is unavailable; a clear 1px gold outline available; a faint gold wash (the gold at 12%, 22% while pressed) pointed at; a **solid gold fill with near-black text** selected or on: the tab on show, the chosen push, the chosen view, the chosen length, the shell chosen, a pressed toggle, the building armed to move; an engraved double line owned. The fill means only "this one is on", and a choice that waits (the chosen push in focus) keeps its fill, muted with the rest. The build plan's next kind takes a clear outline round its row, not a fill: it is the plan's next, not a choice. One gold, no shadows, no rounded corners. This replaces "inset = selected", which could not be seen.
 
@@ -242,9 +242,9 @@ The living hive, an SVG of pointy-top cells. Each cell takes a click anywhere in
 - **Reports:** the honesty and return reports are a card in a thin gold rule over the column, the map beside them already showing the hive as it now stands.
 
 ### Inspector
-- **Character:** a fixed engraved cartouche for readouts, never a tooltip. At the top of the column, at a fixed height (10rem); with nothing selected it is empty, at the same size (The No-Shift Rule). On desktop it previews the cell pointed at, and shows the clicked (pinned) cell again when the pointer leaves the map; a preview changes only its lines, never its size. A second click on the cell inspected clears it.
-- **Shape:** a 1px gold rule on all sides, square corners, one fixed height whatever it holds; anything longer scrolls inside it. Empty, its rule is fainter (0.35).
-- **Content:** at most five readout lines, wrapped with `pre-wrap` so the spaces in readouts hold. A sanctum's name line is dimmed to 0.6.
+- **Character:** a fixed engraved cartouche for readouts, never a tooltip. At the top of the column, at a fixed height (12.5rem, #311: six readout lines and the actions under them, the worst case in play being a fort's site waiting for honey on the front, or a fort's hold line wrapping in the narrowest column); with nothing selected it is empty, at the same size (The No-Shift Rule). On desktop it previews the cell pointed at, and shows the clicked (pinned) cell again when the pointer leaves the map; a preview changes only its lines, never its size. A second click on the cell inspected clears it.
+- **Shape:** a 1px gold rule on all sides, square corners, one fixed height whatever it holds; anything longer scrolls its lines, never its actions, which stay right under them. Empty, there is no box, only the plate's four corners in short gold ticks at 0.4, so the slot reads as waiting for a cell rather than as a hole; no words.
+- **Content:** readout lines (six fit without scrolling), wrapped with `pre-wrap` so the spaces in readouts hold. A sanctum's name line is dimmed to 0.6.
 
 ### Planet row
 - **Character:** a quiet readout of the player's real practice, never a meter. Seven planets in Tree order (♄ ♃ ♂ ☉ ♀ ☿ ☽), each its symbol and level (`♂ 3`) at the label size, in tabular figures.

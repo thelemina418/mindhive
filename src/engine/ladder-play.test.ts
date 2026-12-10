@@ -67,6 +67,6 @@ describe('a later shell in play (spec 06, Shells)', () => {
     const ended = acted(advanceTo(focused(initialState(5, 'samael')), 50 * MIN), { type: 'endFocus', at: 50 * MIN });
     const line = returnReport(ended).find((l) => l.kind === 'heart');
     expect(line).toMatchObject({ name: 'Samael', detail: 'was 19' });
-    expect(line?.value).toMatch(/^\d+ cells to her heart$/);
+    expect(line?.value).toMatch(/^\d+ cells? to her heart$/);
   });
 });

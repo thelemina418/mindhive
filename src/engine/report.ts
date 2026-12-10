@@ -123,7 +123,7 @@ export function returnReport(state: GameState): ReportLine[] {
   const tribute = jellyFraction(tributeSince(state, from));
   if (tribute !== '0') out.push(line('tribute', 'Royal jelly', `+${tribute}`, 'tribute'));
   if (now.bees !== from.bees) out.push(line('bees', 'Bees', signed(now.bees - from.bees), `${now.bees}`));
-  if (!fallen(state) && now.toHeart !== from.toHeart) out.push(line('heart', name, `${now.toHeart} cells to her heart`, `was ${from.toHeart}`));
+  if (!fallen(state) && now.toHeart !== from.toHeart) out.push(line('heart', name, `${now.toHeart} ${now.toHeart === 1 ? 'cell' : 'cells'} to her heart`, `was ${from.toHeart}`));
   if (frontWord(state) === 'Stalled') {
     const still = Math.min(played - Math.max(state.hive.gained ?? 0, state.hive.lost ?? 0), played - from.played);
     const depth = Math.min(...front(state).map((key) => depthOf(shellOf(state), key)));

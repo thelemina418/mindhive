@@ -6,7 +6,7 @@ colors:
   ground: "#0b0a08"
   gold: "#c9a45c"
   hive: "#f1e3b4"
-  wax: "#8f7240"
+  wax: "#a0742f"
   brood: "#2a1806"
   shell-naamah: "#d4808c"
   shell-lilith: "#b9a6d4"
@@ -61,7 +61,7 @@ components:
     typography: "{typography.readout}"
     rounded: "{rounded.none}"
     padding: "0.5rem 0.75rem"
-    height: "10rem"
+    height: "12.5rem"
   button:
     backgroundColor: "transparent"
     textColor: "{colors.gold}"
@@ -105,7 +105,7 @@ components:
 
 <!-- impeccable:design-map -->
 Name: Mindhive
-Colors: primary: gold #c9a45c; neutral: ground #0b0a08; the hive: hive #f1e3b4 (honey), wax #8f7240, brood #2a1806; each shell its own hue: shell-naamah #d4808c, shell-lilith #b9a6d4, shell-gamaliel #8fa8d8, shell-samael #7fc4b0, shell-aarab-zaraq #8cc490, shell-thagirion #b4b8c4, shell-golachab #d085a8, shell-ghagsheblah #7f8ee0, shell-choronzon #6fbcc0, shell-satariel #9aa6b8, shell-ghagiel #c09ae0, shell-thaumiel #d4dcec, shell-numbered #a29ab0
+Colors: primary: gold #c9a45c; neutral: ground #0b0a08; the hive: hive #f1e3b4 (honey), wax #a0742f, brood #2a1806; each shell its own hue: shell-naamah #d4808c, shell-lilith #b9a6d4, shell-gamaliel #8fa8d8, shell-samael #7fc4b0, shell-aarab-zaraq #8cc490, shell-thagirion #b4b8c4, shell-golachab #d085a8, shell-ghagsheblah #7f8ee0, shell-choronzon #6fbcc0, shell-satariel #9aa6b8, shell-ghagiel #c09ae0, shell-thaumiel #d4dcec, shell-numbered #a29ab0
 Fonts: EB Garamond (body, readout, label, clock); Noto Sans Symbols with Noto Sans Symbols 2 (symbol); monospace (save-text)
 Spacing: hairline 0.15rem, xs 0.2rem, sm 0.5rem, md 0.75rem, lg 1rem, xl 2rem
 Radius: none 0
@@ -123,8 +123,8 @@ Rules:
 - The Single Face Rule. One serif family, one weight, three sizes (clock, label, body).
 - The Tabular Rule. Every element that shows a changing number sets `font-variant-numeric: tabular-nums`, so counts tick without the line jittering.
 - The Burin Rule. In the chrome, depth is a stroke, not a shadow.
-- The No-Shift Rule. Nothing on the hive screen changes size or position when a number, mode, selection or tab changes: fixed slots, not rows that come and go. The session bar is one row at one height in every mode (breather included), the ledger's strip one height, each ledger slot keeps its width (empty in the bivouac, so Royal jelly keeps its place), the Inspector is always there at one size (empty with nothing selected), each tab has its own slot in the strip from the first frame, the panel one box whatever tab it shows, and a return report covers the column rather than pushing anything; `npm run measure -- --layout` guards it.
-- The Mote Check. The side colours stay apart as motes, by CIEDE2000: the honey and every shell's hue each ≥ 40 off the ground and ≥ 15 off gold, every shell's hue ≥ 15 off the honey (nearest: A'arab Zaraq 20.7), and the brood ≥ 25 off the wax it is drawn on (32.4); `src/ui/side-hues.test.ts` guards it.
+- The No-Shift Rule. Nothing on the hive screen changes size or position when a number, mode, selection or tab changes: fixed slots, not rows that come and go. The session bar is one row at one height in every mode (breather included), the ledger's strip one height, each ledger slot keeps its width (empty in the bivouac, so Royal jelly keeps its place), the Inspector is always there at one size (empty with nothing selected: no box, only its four corners, faint, and no words; its actions never scroll out of it), each tab has its own slot in the strip from the first frame, the panel one box whatever tab it shows, and a return report covers the column rather than pushing anything; `npm run measure -- --layout` guards it.
+- The Mote Check. The side colours stay apart as motes, by CIEDE2000: the honey and every shell's hue each ≥ 40 off the ground and ≥ 15 off gold, every shell's hue ≥ 15 off the honey (nearest: A'arab Zaraq 20.7), and the brood ≥ 25 off the wax it is drawn on (35.6); `src/ui/side-hues.test.ts` guards it.
 Map:
 - The hive's ground is beeswax comb: each cell a soft wall of wax (`wax`, drawn at 88% with a round 1.5 stroke), the ground showing between cells. A deposit is pitted, the pits a darker wax.
 - The shell's ground is one unbroken mass: her hue sunk toward the ground (62% shallow, 90% at her deepest), its cells told apart only by a faint seam. Her sigil, an original drawing (never copied from an occult source or another game), is cut large and faint through her ground, so the hive erases it as it takes the ground, and drawn on her heart in her hue; once her heart is taken it lies brood-dark on the wax.

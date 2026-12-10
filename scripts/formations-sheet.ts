@@ -44,7 +44,7 @@ function page(title: string, formation: Formation, hue: string, sigil: readonly 
     .map(({ key }, i) => {
       const [x, y] = [ox + xs[i]! * s, oy + ys[i]! * s];
       const d = depths.get(key)!;
-      const fill = d <= 1 ? '#8f7240' : shellFill(hue, (d - 2) / Math.max(1, deepest - 2));
+      const fill = d <= 1 ? '#a0742f' : shellFill(hue, (d - 2) / Math.max(1, deepest - 2));
       let mark = '';
       if (key === formation.hiveHeart) mark = `<polygon points="${hex(x, y, s * 0.62)}" fill="none" stroke="#2a1806" stroke-width="${s * 0.09}"/><polygon points="${hex(x, y, s * 0.42)}" fill="none" stroke="#2a1806" stroke-width="${s * 0.09}"/>`;
       else if (key === formation.shellHeart)

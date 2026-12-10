@@ -79,37 +79,77 @@
 
 /*
  * The Inspector: always on the hive screen, at one fixed size whatever it holds
- * (The No-Shift Rule): room for its five readout lines and the actions beneath
- * them; anything longer scrolls inside it. Empty while nothing is selected.
+ * (The No-Shift Rule). Its height holds the worst case in play (#311): six
+ * readout lines, enough for a fort's site waiting for honey on the front or a
+ * fort's hold line wrapping in the narrowest column, with the actions beneath
+ * them. Anything longer scrolls its lines, never its actions.
  */
 .inspector {
+  position: relative;
   box-sizing: border-box;
   flex: none;
-  height: 10rem;
-  overflow-y: auto;
+  height: 12.5rem;
+  display: flex;
+  flex-direction: column;
   padding: 0.5rem 0.75rem;
   border: 1px solid var(--gold);
   font-variant-numeric: tabular-nums;
+}
+
+.inspector-lines {
+  flex: 0 1 auto;
+  min-height: 0;
+  overflow-y: auto;
 }
 
 .inspector p {
   margin: 0;
 }
 
+.inspector .part {
+  white-space: nowrap;
+}
+
 .inspector p + p {
   margin-top: 0.15rem;
 }
 
-/* Nothing selected: the cartouche stands empty, its rule fainter, at the same size. */
+/*
+ * Nothing selected: no box, only the plate's four corners, faint, so the slot
+ * reads as waiting for a cell rather than as a hole. Two strips, each clipped
+ * to its two ends: the top's corners, then the bottom's.
+ */
 .inspector[data-empty] {
   border-color: transparent;
-  outline: 1px solid var(--gold);
-  outline-offset: -1px;
-  opacity: 0.35;
 }
 
-/* What may be done on the cell, in tending: below its lines. */
+.inspector[data-empty]::before,
+.inspector[data-empty]::after {
+  --tick: 0.75rem;
+  content: '';
+  position: absolute;
+  left: -1px;
+  right: -1px;
+  height: var(--tick);
+  border: 1px solid var(--gold);
+  opacity: 0.4;
+  clip-path: polygon(0 0, var(--tick) 0, var(--tick) 100%, calc(100% - var(--tick)) 100%, calc(100% - var(--tick)) 0, 100% 0, 100% 100%, 0 100%);
+}
+
+.inspector[data-empty]::before {
+  top: -1px;
+  border-bottom: none;
+}
+
+.inspector[data-empty]::after {
+  bottom: -1px;
+  border-top: none;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, calc(100% - var(--tick)) 100%, calc(100% - var(--tick)) 0, var(--tick) 0, var(--tick) 100%, 0 100%);
+}
+
+/* What may be done on the cell, in tending: right under its lines, never scrolled away. */
 .inspector-actions {
+  flex: none;
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;

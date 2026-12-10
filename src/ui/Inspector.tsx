@@ -10,11 +10,14 @@
  * drawn disabled when no cell would take the building or site. During focus and
  * breathers it shows the lines alone. A planet clicked in the planet row
  * shows its lines alone (spec 07). It is always on the hive screen, at one
- * fixed size (DESIGN.md, The No-Shift Rule): with nothing selected it is empty.
+ * fixed size (DESIGN.md, The No-Shift Rule): with nothing selected it is empty,
+ * only its corners drawn. Its actions stay under its lines; a cell with more
+ * lines than it holds scrolls its lines, never its actions (#311).
  * A click on the cell already inspected clears it. On desktop the column
  * hands it the cell a mouse points at, over the one clicked (#302; DESIGN.md,
  * The Pointing Rule), so pointing previews and a click pins.
  */
+import { Fragment } from 'preact';
 import type { Signal } from '@preact/signals';
 import { inBivouac, isPlanet, permits, rallyInEffect, waitsFor, type Action, type BuildingKind, type GameState, type Intent } from '../engine/engine';
 import { sender } from './send';
@@ -86,6 +89,21 @@ export function cancelPick(doc: Document, moving: Signal<string | null>): () => 
   return () => doc.removeEventListener('click', off, true);
 }
 
+/** One readout line, which wraps only between its parts (`Hold 100 ·` | `fort ×4`), never inside one. */
+function Line({ line }: { line: string }) {
+  const parts = line.split(' · ');
+  return (
+    <p>
+      {parts.map((part, i) => (
+        <Fragment key={i}>
+          {i > 0 && ' '}
+          <span class="part">{i < parts.length - 1 ? `${part} ·` : part}</span>
+        </Fragment>
+      ))}
+    </p>
+  );
+}
+
 export function Inspector({ state: s, cell, dispatch, now, moving }: InspectorProps) {
   // Nothing selected: the empty slot, at the same size.
   if (cell === null) return <aside class="inspector" aria-label="Inspector" data-empty="true" />;
@@ -93,9 +111,11 @@ export function Inspector({ state: s, cell, dispatch, now, moving }: InspectorPr
   if (isPlanet(cell)) {
     return (
       <aside class="inspector" aria-label="Inspector">
-        {planetLines(s, cell).map((line) => (
-          <p key={line}>{line}</p>
-        ))}
+        <div class="inspector-lines">
+          {planetLines(s, cell).map((line) => (
+            <Line key={line} line={line} />
+          ))}
+        </div>
       </aside>
     );
   }
@@ -111,9 +131,11 @@ export function Inspector({ state: s, cell, dispatch, now, moving }: InspectorPr
   const mayMove = standing && Object.keys(s.map.cells).some((to) => permits(s, { type: 'moveBuilding', from: cell, to }) === true);
   return (
     <aside class="inspector" aria-label="Inspector">
-      {inspectorLines(s, cell).map((line) => (
-        <p key={line}>{line}</p>
-      ))}
+      <div class="inspector-lines">
+        {inspectorLines(s, cell).map((line) => (
+          <Line key={line} line={line} />
+        ))}
+      </div>
       {tending && (
         <div class="inspector-actions">
           <button type="button" disabled={permits(s, rally) !== true} onClick={() => send(rally)}>
