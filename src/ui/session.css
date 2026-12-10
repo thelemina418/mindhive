@@ -260,19 +260,38 @@ button.clock:hover .mark {
 }
 
 /*
- * The honesty report and the return report (spec 03, End of a session): a
- * card framed in a thin gold rule, above the map that already shows the hive
- * as it now stands. Readouts only, in the ledger's form: the name in small
- * caps, the number in tabular figures, the effect after it.
+ * The honesty report and the return report (spec 03, End of a session; #324):
+ * a modal over the whole screen. The scrim dims everything behind it, the map
+ * included, which already shows the hive as it now stands; the card sits
+ * centred on it, framed in a thin gold rule. Readouts only, in the ledger's
+ * form: the name in small caps, the number in tabular figures, the effect
+ * after it. Over the session bar and its sheet, under the Elsewhere cover.
  */
+.report-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  display: grid;
+  /* One track at most 29rem wide, narrower on a phone, so the card never overflows the screen. */
+  grid-template-columns: minmax(0, 29rem);
+  place-content: center;
+  padding: 1rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: color-mix(in srgb, var(--ground) 78%, transparent);
+}
+
 .report {
   box-sizing: border-box;
-  width: 29rem;
-  max-width: calc(100% - 2rem);
-  margin: 1rem auto 0;
+  width: 100%;
   padding: 1rem;
   border: 1px solid var(--gold);
   background: var(--ground);
+}
+
+/* The card takes focus only when it holds no control; it draws no ring for it. */
+.report:focus {
+  outline: none;
 }
 
 .report p {

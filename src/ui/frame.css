@@ -197,17 +197,6 @@
   margin: 0;
 }
 
-/* The honesty and return reports, while owed: over the whole column, inside its margins, so the map stays where it is and shows the hive as it now stands beside them. */
-.column > .report {
-  position: absolute;
-  inset: 0.75rem 1rem 1rem;
-  z-index: 1;
-  width: auto;
-  max-width: none;
-  margin: 0;
-  overflow-y: auto;
-}
-
 /* From 768×600: two columns, and the page never scrolls; the map and the panel take what the top leaves. */
 @media (min-width: 48rem) and (min-height: 37.5rem) {
   .screen[data-frame] {

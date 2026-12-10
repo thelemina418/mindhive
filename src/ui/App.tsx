@@ -47,7 +47,8 @@ export const showsAlmanac = (s: GameState): boolean => s.history.length > 0;
  * hive and Lilith at the left, and the column at the right, the Inspector
  * above the tending panel: the orders first (spec 04), then the buildings
  * and strength sections as each is disclosed, and Swarm once a shell has
- * fallen (`Column`, #322), the return report over them while owed. The Almanac holds the save controls and the Settings, and
+ * fallen (`Column`, #322). The honesty and return reports, while owed, are a
+ * modal over the whole screen on every view (#324). The Almanac holds the save controls and the Settings, and
  * the Grimoire comes with it. Between attempts the bivouac keeps the frame:
  * the chosen shell's map drawn faint, and the bivouac's panel in the
  * column (spec 06). The save controls also take a save exported from the
@@ -143,13 +144,11 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves }:
       </header>
       {screen === 'grimoire' ? (
         <>
-          <Reports state={s} dispatch={dispatch} now={now} />
           <Grimoire state={s} entry={entry} dispatch={dispatch} now={now} />
         </>
       ) : screen === 'almanac' ? (
         <section class="almanac" aria-label="Almanac">
           <h2 class="visually-hidden">Almanac</h2>
-          <Reports state={s} dispatch={dispatch} now={now} />
           <AlmanacView state={s} dispatch={dispatch} now={now} localDay={localDayKey} />
           <SaveControls {...saves} locked={waitsFor(s, 'setPlan') !== null} />
           <Settings state={s} dispatch={dispatch} now={now} />
@@ -181,6 +180,8 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves }:
           <Column state={s} dispatch={dispatch} now={now} selected={selected} pointed={pointed} moving={moving} armed={armed} disclosed={disclosed.current} />
         </div>
       )}
+      {/* The honesty and return reports, while owed: one modal over the whole screen on every view (#324). */}
+      <Reports state={s} dispatch={dispatch} now={now} />
     </div>
   );
 }

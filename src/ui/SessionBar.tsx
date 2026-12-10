@@ -52,8 +52,8 @@ export interface SessionBarProps {
  * is one height in every mode (DESIGN.md, The No-Shift Rule). With a breather banked, it also
  * offers `Take breather · 10 min`; while one runs, the bar is in breather
  * (`BreatherBar`), and the map stays live beneath it. The
- * honesty report and the return report that follow End are drawn beneath it
- * (`Reports`); Begin focus waits for them.
+ * honesty report and the return report that follow End are a modal over the
+ * whole screen (`Reports`); Begin focus waits for them.
  */
 export function SessionBar({ state: s, dispatch, now, begin }: SessionBarProps) {
   if (inBivouac(s)) return <BivouacBar state={s} dispatch={dispatch} now={now} />;
