@@ -1,9 +1,9 @@
 /*
  * The hive screen's frame (#301; DESIGN.md, Layout): the session bar and the
- * ledger fixed at the top; beneath them the map takes everything at the left,
- * and one fixed column at the right holds the Inspector at its fixed height,
- * then the tending panel. From 768×600 the page never scrolls; on a
- * phone the column falls under the map. Nothing here changes size when a
+ * ledger fixed at the top; beneath them the Inspector's strip at its fixed
+ * height (#323), then the map takes everything at the left, and one fixed
+ * column at the right holds the tending panel. From 768×600 the page never
+ * scrolls; on a phone the Inspector falls under the map, and the column under it. Nothing here changes size when a
  * number, mode, selection or section's disclosure changes (The No-Shift Rule). Imported after
  * layout.css; tokens are on :root in style.css.
  */
@@ -57,7 +57,7 @@
   letter-spacing: 0.05em;
 }
 
-/* The column: the Inspector, then the tending panel, divided by faint gold rules, never by surfaces. */
+/* The column: the tending panel, set off by faint gold rules, never by surfaces. */
 .column {
   position: relative;
   min-width: 0;
@@ -78,31 +78,29 @@
 }
 
 /*
- * The Inspector: always on the hive screen, at one fixed size whatever it holds
- * (The No-Shift Rule). Its height holds the worst case in play (#311): six
- * readout lines, enough for a fort's site waiting for honey on the front or a
- * fort's hold line wrapping in the narrowest column, with the actions beneath
- * them. Anything longer scrolls its lines, never its actions.
+ * The Inspector (#323): always on the hive screen, at one fixed size whatever
+ * it holds (The No-Shift Rule), unboxed: no rule round it, only the faint one
+ * beneath. The readout at the left, its heading over its rows, and the
+ * actions at the right end. With nothing selected it is blank at the same size.
  */
 .inspector {
   position: relative;
   box-sizing: border-box;
-  flex: none;
-  height: 12.5rem;
   display: flex;
-  flex-direction: column;
-  padding: 0.5rem 0.75rem;
-  border: 1px solid var(--gold);
+  gap: 1rem;
+  padding: 0.5rem 1rem;
   font-variant-numeric: tabular-nums;
 }
 
-.inspector-lines {
-  flex: 0 1 auto;
+.inspector-read {
+  flex: 1 1 0;
+  min-width: 0;
   min-height: 0;
-  overflow-y: auto;
 }
 
-.inspector p {
+.inspector p,
+.inspector dl,
+.inspector dd {
   margin: 0;
 }
 
@@ -110,60 +108,45 @@
   white-space: nowrap;
 }
 
-.inspector p + p {
-  margin-top: 0.15rem;
+/* The heading: what the cell is, whose, and its depth. */
+.inspector-head {
+  line-height: 1.5rem;
 }
 
-/*
- * Nothing selected: no box, only the plate's four corners, faint, so the slot
- * reads as waiting for a cell rather than as a hole. Two strips, each clipped
- * to its two ends: the top's corners, then the bottom's.
- */
-.inspector[data-empty] {
-  border-color: transparent;
+/* The rows: a small-caps label, its value beside it, aligned. */
+.inspector-rows {
+  display: grid;
+  column-gap: 0.75rem;
+  line-height: 1.5rem;
 }
 
-.inspector[data-empty]::before,
-.inspector[data-empty]::after {
-  --tick: 0.75rem;
-  content: '';
-  position: absolute;
-  left: -1px;
-  right: -1px;
-  height: var(--tick);
-  border: 1px solid var(--gold);
-  opacity: 0.4;
-  clip-path: polygon(0 0, var(--tick) 0, var(--tick) 100%, calc(100% - var(--tick)) 100%, calc(100% - var(--tick)) 0, 100% 0, 100% 100%, 0 100%);
+.inspector-rows .row {
+  display: contents;
 }
 
-.inspector[data-empty]::before {
-  top: -1px;
-  border-bottom: none;
+.inspector-rows dt {
+  font-variant-caps: small-caps;
+  letter-spacing: 0.03em;
+  opacity: 0.72;
 }
 
-.inspector[data-empty]::after {
-  bottom: -1px;
-  border-top: none;
-  clip-path: polygon(0 0, 100% 0, 100% 100%, calc(100% - var(--tick)) 100%, calc(100% - var(--tick)) 0, var(--tick) 0, var(--tick) 100%, 0 100%);
-}
-
-/* What may be done on the cell, in tending: right under its lines, never scrolled away. */
+/* What may be done on the cell, in tending. */
 .inspector-actions {
   flex: none;
   display: flex;
   flex-wrap: wrap;
+  align-items: flex-start;
+  align-content: flex-start;
   gap: 0.5rem;
-  margin: 0.5rem 0 0;
 }
 
-/* The tending panel's box, under the Inspector. */
+/* The tending panel's box, the column's whole height. */
 .deck {
   position: relative;
   flex: 1 1 0;
   min-height: 0;
   display: flex;
   flex-direction: column;
-  margin-top: 1rem;
 }
 
 .panel {
@@ -220,6 +203,69 @@
   .frame {
     min-height: 0;
     grid-template-columns: minmax(0, 1fr) var(--column);
+    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-areas:
+      'inspector inspector'
+      'hive column';
+  }
+
+  .hive {
+    grid-area: hive;
+  }
+
+  .column {
+    grid-area: column;
+  }
+
+  /*
+   * The Inspector's strip, between the ledger and the map, across the frame:
+   * the heading, then two lines of rows that flow across in columns of label
+   * and value (each row placed by its `--at` and `--line`), the actions at
+   * the right end. One height: the heading and two lines.
+   */
+  .inspector {
+    grid-area: inspector;
+    height: 5rem;
+    padding: 0.25rem 1rem 0.25rem;
+  }
+
+  .inspector::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    border-top: 1px solid var(--gold);
+    opacity: 0.2;
+  }
+
+  .inspector-read {
+    overflow-x: auto;
+    overflow-y: hidden;
+  }
+
+  .inspector-head,
+  .inspector-rows dd {
+    white-space: nowrap;
+  }
+
+  .inspector-rows {
+    grid-template-rows: repeat(2, 1.5rem);
+    grid-auto-columns: max-content;
+  }
+
+  .inspector-rows dt {
+    grid-column: var(--at);
+    grid-row: var(--line);
+  }
+
+  .inspector-rows dd {
+    grid-column: calc(var(--at) + 1);
+    grid-row: var(--line);
+  }
+
+  .inspector-rows .row[data-later] dt {
+    padding-left: 1.25rem;
   }
 
   .hive {
@@ -240,8 +286,7 @@
  * The map's box takes the formation's own aspect (`--aspect`, set by the map
  * from its fitted frame; #319), so a fitted shell leaves no bands; it changes
  * height only between shells, never in play. Bounded, so no formation's box is
- * too low to pan in nor taller than most of the screen. The Inspector is
- * shorter than in the column at the right, at one size selected or not.
+ * too low to pan in nor taller than most of the screen.
  */
 @media not ((min-width: 48rem) and (min-height: 37.5rem)) {
   .map {
@@ -252,8 +297,20 @@
     max-height: min(32rem, 70svh);
   }
 
+  /* Under the map, its rows stacked, label then value, at one height selected or not; a long readout scrolls its rows, never its actions, which come under them. */
   .inspector {
     height: 11rem;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .inspector-read {
+    flex: 0 1 auto;
+    overflow-y: auto;
+  }
+
+  .inspector-rows {
+    grid-template-columns: max-content minmax(0, 1fr);
   }
 
   .deck {

@@ -5,6 +5,7 @@ import { signal } from '@preact/signals';
 import { App, type View } from './App';
 import { createHost } from './host';
 import { advanceTo, apply, initialState, type Action } from '../engine/engine';
+import { inspectorText } from './inspector.test-helper';
 
 const MIN = 60_000;
 
@@ -66,7 +67,7 @@ describe('the spur in the app (spec 07, The kinds)', () => {
     // ♂'s Inspector names the grant.
     app.selected.value = 'Mars';
     app.pass(16);
-    expect([...app.root.querySelectorAll('[aria-label="Inspector"] p')].map((p) => text(p))).toContain('Spur · from level 1');
+    expect((inspectorText(app.root) ?? [])).toContain('Spur · from level 1');
     // Placed on held ground the saved honey pays for: it stands at once.
     arm(app.root, 'spur');
     app.pass(16);
@@ -81,6 +82,6 @@ describe('the spur in the app (spec 07, The kinds)', () => {
     expect(mark.querySelectorAll('polygon, polyline').length).toBeGreaterThan(0);
     app.selected.value = site;
     app.pass(16);
-    expect([...app.root.querySelectorAll('[aria-label="Inspector"] p')].map((p) => text(p))).toContain('Spur · strike ×1.5 beside');
+    expect((inspectorText(app.root) ?? [])).toContain('Building · Spur · strike ×1.5 beside');
   });
 });

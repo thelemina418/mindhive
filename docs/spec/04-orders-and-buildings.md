@@ -75,7 +75,7 @@ Made exact by #303 from ADR 0018, and approved by the author on 2026-12-09. It r
 ### Seen on the map and in the Inspector
 
 - A standing building keeps its mark. A site is the same mark, outline only, at reduced opacity (the redraw in #307 gives the final look).
-- The Inspector on a site: `Site · fort · 400 honey · 2 points`, then why it waits, one readout: `Waits for its ground`, `Waits for honey · 220 of 400`, or `Waits for points · 3 of 3 used`. Its actions: `Move`, `Take down`.
+- The Inspector on a site: its `Site` row, `fort · 400 honey · 2 points`, then why it waits, a `Waits for` row: `its ground`, `honey · 220 of 400`, or `points · 3 of 3 used` (#323: rows of label and value). A building's `Building` row reads `Comb · ×3 honey · +2 workers`. Its actions: `Move`, `Take down`.
 
 ### The buildings section
 

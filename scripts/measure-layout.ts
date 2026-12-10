@@ -17,8 +17,9 @@ export interface Region {
 
 /**
  * The hive screen's fixed slots, in the frame #301 gave it: the top strip,
- * the map and its line beneath, and the column (the Inspector and the one
- * tending panel; #322 took the tab strip away). A later layout changes the frame, not this list's
+ * the Inspector's strip between the ledger and the map (#323; was the
+ * column's top), the map and its line beneath, and the column's one tending
+ * panel (#322 took the tab strip away). A later layout changes the frame, not this list's
  * meaning: keep each region's name and point its selector at the new markup.
  */
 export const REGIONS: readonly Region[] = [

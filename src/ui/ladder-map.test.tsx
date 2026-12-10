@@ -84,6 +84,6 @@ describe('a later shell on screen (spec 06, The map)', () => {
     await click(cellAt(root, '5,3'));
     expect(root.querySelector('[aria-label="Inspector"] p')!.textContent).toBe("Gha'agsheblah’s heart · depth 29");
     await click(cellAt(root, '5,0'));
-    expect(root.querySelector('[aria-label="Inspector"] p')!.textContent).toMatch(/^Gha'agsheblah · depth 5/);
+    expect(root.querySelector('[aria-label="Inspector"] p')!.textContent).toMatch(/^Ground · Gha'agsheblah’s · depth 5/);
   });
 });

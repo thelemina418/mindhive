@@ -5,6 +5,7 @@ import { signal } from '@preact/signals';
 import { App, type View } from './App';
 import { createHost } from './host';
 import { advanceTo, apply, initialState, type GameState } from '../engine/engine';
+import { inspectorText } from './inspector.test-helper';
 
 const MIN = 60_000;
 
@@ -48,7 +49,7 @@ const row = (root: Element) => root.querySelector('[aria-label="Planets"]');
 const planets = (root: Element) => [...(row(root)?.querySelectorAll('button') ?? [])].map((b) => text(b));
 const marked = (root: Element) => [...(row(root)?.querySelectorAll('button') ?? [])].filter((b) => b.hasAttribute('data-habit')).map((b) => text(b));
 const reportLines = (root: Element) => [...(root.querySelector('[aria-label="Return report"]')?.querySelectorAll('.report-line') ?? [])].map((p) => text(p));
-const inspector = (root: Element) => [...(root.querySelector('[aria-label="Inspector"]')?.querySelectorAll('p') ?? [])].map((p) => text(p));
+const inspector = (root: Element) => inspectorText(root) ?? [];
 
 afterEach(() => {
   document.body.innerHTML = '';
@@ -83,7 +84,7 @@ describe('the planet row (spec 07, UI)', () => {
     const app = play({ Sun: 6 * 3600, Moon: 4.5 * 3600 });
     row(app.root)!.querySelectorAll('button')[3]!.click();
     app.draw();
-    expect(inspector(app.root)).toEqual(['☉ Sun · level 3 · 3 h to 4', 'Blessing · harvest ×1.03', 'Allowance +1 · from level 3', 'Next · level 6 · allowance +1']);
+    expect(inspector(app.root)).toEqual(['☉ Sun · level 3 · 3 h to 4', 'Blessing · harvest ×1.03', 'Allowance · +1 · from level 3', 'Next · level 6 · allowance +1']);
     row(app.root)!.querySelectorAll('button')[6]!.click();
     app.draw();
     expect(inspector(app.root)).toEqual(['☽ Moon · level 3 · 0.5 h to 4', 'Habit · Writing', 'Blessing · breathers ×1.06', 'Next · level 4 · allowance +1']);
