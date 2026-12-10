@@ -29,7 +29,7 @@ Settled in a design grilling on 2026-12-08, replacing "alchemical engraving". Th
   | Hue | Side |
   | Fill | Held ground: the hive's cells wax-filled; the shell's fill darkens with depth, where it holds harder |
   | Inner texture | A deposit's yield |
-  | Walls and teeth | The contest: on each edge where the sides meet, a wall as long as the cell's hold, the other side's teeth biting in across it |
+  | Walls and teeth | The contest: on each edge where the sides meet, a wall as long as the cell's hold, the other side's teeth biting in across it only where it is being struck (#319) |
   | Centre silhouette | A building, one shape per kind |
   | Outline only | A site |
   | Tiered marks | Bees, caste by shape |

@@ -10,8 +10,9 @@
  * it, so the hive erases it as it takes her ground (`sigils.ts`). A deposit is
  * pitted, a building a brood-dark silhouette, a site the same in outline
  * only (spec 04, Placement and sites; `mapArt.tsx`). Along the front,
- * each cell walls the edges where the sides meet, as long as its hold, and the
- * other side's teeth bite in across them. Over it all, the bees as tiered
+ * each cell walls the edges where the sides meet, as long as its hold; the
+ * hive's teeth bite in across a struck cell's walls, and hers across the
+ * hive's only where she presses past its recovery (#319). Over it all, the bees as tiered
  * marks (`marks.ts`), and the flourishes (`flourish.ts`). Clicking a cell
  * selects it for the Inspector (or ends a building's move, `onCell`). In
  * tending a drag that starts on a building or site carries it to the cell it
@@ -24,6 +25,8 @@
  * Cells and marks carry data attributes (`data-cell`, `data-notches`,
  * `data-struck` on a cell the hive strikes now; `data-mark`, `data-post`,
  * `data-at`, `data-x`, `data-y`) for `npm run measure -- --record`.
+ * On a phone the map's box takes the formation's own aspect (`--aspect`,
+ * frame.css; #319), so its height changes only between shells.
  * In the bivouac the map is drawn faint (`faint`): the chosen shell's ground as
  * the attempt will find it, with no bees and no front.
  */
@@ -88,6 +91,9 @@ function Rally({ ghost = false }: { ghost?: boolean }) {
   );
 }
 
+/** Her teeth on a hive cell (#319): only once her push beats its recovery, so a held cell draws its wall and no teeth. */
+const pressedPast = (n: 0 | 1 | 2 | 3): number => (n < 2 ? 0 : n);
+
 /** Whether the player asks for reduced motion: the marks don't drift, and the flourishes are instant swaps (map.css). */
 const still = (): boolean => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -150,7 +156,8 @@ export function ShellMap({ state, selected, wall, onCell = (key) => (selected.va
       const strike = struck[key];
       return { share: cell.hold.toNumber() / fullShellHold(shell, key).toNumber(), count: strike === undefined ? 0 : notches(strike, shellRecoveryOn(state, key)), faces: faces('hive') };
     }
-    if (hiveOnFront.has(key)) return { share: cell.hold.toNumber() / TUNING.holds.hive, count: notches(pushedOn(shell, cells, key), recoveryOn(state, key)), faces: faces('shell') };
+    // Her teeth only where she presses past its recovery (#319): two falls slowly, three falls; a cell she can't fell shows its wall alone.
+    if (hiveOnFront.has(key)) return { share: cell.hold.toNumber() / TUNING.holds.hive, count: pressedPast(notches(pushedOn(shell, cells, key), recoveryOn(state, key))), faces: faces('shell') };
     return null;
   };
   const herGround = places.filter((p) => cells[p.key]?.side === 'shell');
@@ -201,7 +208,7 @@ export function ShellMap({ state, selected, wall, onCell = (key) => (selected.va
         aria-label="The map"
         onPointerLeave={() => (pointed.value = null)}
         data-shell={shell.id}
-        style={{ '--shell': look.hue, '--shell-dark': shellDark(look.hue) }}
+        style={{ '--shell': look.hue, '--shell-dark': shellDark(look.hue), '--aspect': `${frame.bounds.width.toFixed(2)} / ${frame.bounds.height.toFixed(2)}` }}
       >
         <defs>
           <clipPath id={clip}>

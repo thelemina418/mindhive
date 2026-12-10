@@ -67,6 +67,18 @@ describe('a later shell on screen (spec 06, The map)', () => {
     for (const svg of document.querySelectorAll('svg.map')) expect(svg.getAttribute('width')).toBeNull();
   });
 
+  it('gives the phone’s map box each formation’s own aspect (#319), the same however far the hive has taken her', () => {
+    const aspect = (root: HTMLElement) => root.querySelector<SVGElement>('svg.map')!.style.getPropertyValue('--aspect');
+    for (const shell of ['lilith', 'ghagsheblah'] as const) {
+      const [, , w, h] = fitted(shell);
+      expect(aspect(draw(initialState(11, shell))), shell).toBe(`${w!.toFixed(2)} / ${h!.toFixed(2)}`);
+    }
+    // Ground changing hands changes nothing about the box: only the shell does.
+    const s = initialState(11, 'lilith');
+    const taken = { ...s, map: { ...s.map, cells: { ...s.map.cells, '2,0': { ...s.map.cells['2,0']!, side: 'hive' as const } } } };
+    expect(aspect(draw(taken))).toBe(aspect(draw(s)));
+  });
+
   it('names the shell in the Inspector', async () => {
     const root = draw(initialState(11, 'ghagsheblah'));
     await click(cellAt(root, '5,3'));
