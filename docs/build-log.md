@@ -5797,3 +5797,15 @@ The final check, the grid as printed by `npm run pace -- --seeds <s>` for each s
 **Pace**: nothing moved. `TUNING`, `play`, the engine and the plain player are untouched.
 
 **Checks**: `npm run check`, `npm test` (1040), `npm run build`, `npm run measure -- --layout` (1927 frames over 28 steps, honey 0 → 1 203: nothing moved) and `npm run measure -- --record` (1181 frames, 76 bee marks, 6 cells struck: passed). Before and after screenshots of the front close up at 1280×800 and of Naamah, Lilith and Gha'agsheblah at 390×844 are on the PR.
+
+### #325 The comb goal only until the first shell falls
+
+**Built**: `Place a comb on a deposit` shows only until the first shell ever falls. `goal.ts`'s comb rule adds `ladder.defeats.length === 0` (`anyFallen`), derived with no new flag, so every attempt after the first fall goes straight to `Take <shell>'s heart`. Spec 06's Goal lines and spec 04's two Goal lines say so; `goal.test.ts` pins it.
+
+**Improvised**
+
+- **The test spreads a defeat over the first screen** rather than playing Naamah to her fall: it is the same rich first screen the #305 test reads, with only `ladder.defeats` changed, so the one clause is what flips the line.
+
+**Pace**: nothing moved. The Goal is display only; `TUNING`, `play` and the plain player are untouched.
+
+**Checks**: `npm run check`, `npx vitest run src/engine/goal.test.ts`; check and fast in CI.
