@@ -2,7 +2,8 @@
   "hours": 330,
   "seeds": [0],
   "variants": [
-    { "name": "W1", "overrides": ["abyss.holds=1.5", "ladder.columns=[15,16,17,19,21,23,25,41,33,35,39]", "ladder.rows=[9,9,11,11,13,13,15,23,29,29,29]", "ladder.numbered.columns=6", "ladder.numbered.rows=2"] },
-    { "name": "W2", "overrides": ["abyss.holds=1.5", "ladder.columns=[15,16,17,19,21,23,25,41,35,37,41]", "ladder.rows=[9,9,11,11,13,13,15,23,27,27,27]", "ladder.numbered.columns=6", "ladder.numbered.rows=2"] }
+    { "name": "B0 (as now)", "overrides": [] },
+    { "name": "A1 2500 ×12", "overrides": ["strength.stingers.price=2500", "strength.stingers.growth=12", "strength.brood.price=2500", "strength.brood.growth=12", "strength.wax.price=2500", "strength.wax.growth=12"] },
+    { "name": "A2 2500 ×7", "overrides": ["strength.stingers.price=2500", "strength.stingers.growth=7", "strength.brood.price=2500", "strength.brood.growth=7", "strength.wax.price=2500", "strength.wax.growth=7"] }
   ]
 }
