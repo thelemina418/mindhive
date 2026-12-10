@@ -23,7 +23,7 @@ The pace set takes seconds until chunk 02 gives the plain player a shell to play
 
 ### Checks in CI
 
-`ci.yml` runs the checks off the shared machine: check and fast on GitHub's runners, pace on Ubicloud (`PACE_RUNNER`; see [thelemina ADR 0003](https://github.com/thelemina418/thelemina/blob/main/docs/adr/0003-ci-runners-across-projects.md)). Push your branch and read the results there instead of relying on local runs:
+`ci.yml` runs the checks off the shared machine: all three on GitHub's runners, free while the repo is public. The repo variable `PACE_RUNNER` can move pace and the grid to a paid runner (Ubicloud; see [thelemina ADR 0003](https://github.com/thelemina418/thelemina/blob/main/docs/adr/0003-ci-runners-across-projects.md)), only with the owner's sign-off (`CLAUDE.md`, Billed CI). Push your branch and read the results there instead of relying on local runs:
 
 | Job | What it runs | Runs on |
 | --- | --- | --- |
@@ -31,7 +31,7 @@ The pace set takes seconds until chunk 02 gives the plain player a shell to play
 | fast | `npm test` | every push to a `t3/` branch, a PR to master, by hand |
 | pace | `npm run test:pace` | a PR to master, by hand (any branch); **not** on a push |
 
-Pace isn't on every push because each run is long and billed. Runs from a push and runs by hand on the same branch share one queue, and a newer one cancels the older: trigger pace after your last push, and don't push while it runs. A PR's runs have their own queue, and every push to a branch with an open PR runs all three again, so open the PR when the branch is ready.
+Pace isn't on every push because each run is long (about two to three hours). Runs from a push and runs by hand on the same branch share one queue, and a newer one cancels the older: trigger pace after your last push, and don't push while it runs. A PR's runs have their own queue, and every push to a branch with an open PR runs all three again, so open the PR when the branch is ready.
 
 ```sh
 git push origin HEAD                                  # starts check and fast
@@ -45,7 +45,7 @@ gh workflow run ci.yml --ref <branch>                 # all three jobs, pace inc
 - **A change that can move pace** (the list in the Checks table's `npm run test:pace` row): trigger pace by hand with `gh workflow run`, once per change, after fast is green. Don't run `test:pace` locally.
 - **The PR to master** runs all three. Link the green runs in the PR.
 
-**The re-derivation's grid** runs in CI too (`pace-grid.yml`, #291). Write the scan into `.github/pace-grid.json` (`hours`, `seeds`, and `variants`, each `{ "name", "overrides": ["<TUNING path>=<JSON>", ...] }`) and push: a change to that file starts one Ubicloud job per variant and seed, each running `npm run pace -- --seeds <seed> --hours <hours> --override <each>`. Each job's grid row is in its `run` step's log and in its artifact (`grid-<n>/grid.md`); `gh run view <run-id>` lists the jobs. `gh workflow run pace-grid.yml --ref <branch>` runs the file as committed again. A run through Shell 11 takes one to four hours a job, and every job is billed: scan with `--hours` short of the ladder's end when the shells past it don't matter, and a few variants at a time. The pushes also start check and fast, and cancel a pace run by hand on the same branch, so trigger pace after the last scan.
+**The re-derivation's grid** runs in CI too (`pace-grid.yml`, #291). Write the scan into `.github/pace-grid.json` (`hours`, `seeds`, and `variants`, each `{ "name", "overrides": ["<TUNING path>=<JSON>", ...] }`) commit and push it, then start it by hand with `gh workflow run pace-grid.yml --ref <branch>`: one job per variant and seed, each running `npm run pace -- --seeds <seed> --hours <hours> --override <each>`. Each job's grid row is in its `run` step's log and in its artifact (`grid-<n>/grid.md`); `gh run view <run-id>` lists the jobs. A run through Shell 11 takes one to four hours a job: scan with `--hours` short of the ladder's end when the shells past it don't matter, and a few variants at a time. The push that commits the scan also starts check and fast, and cancels a pace run by hand on the same branch, so trigger pace after the last scan.
 
 ### Pace-moving tickets
 

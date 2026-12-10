@@ -5,13 +5,14 @@
 # branch, on PRs to master, and by hand.
 #
 # pace (`npm run test:pace`) runs only on PRs to master and by hand
-# (`gh workflow run ci.yml --ref <branch>`), not on every push: the repo is
-# private and a pace run is long, so a ticket triggers it when its change can
-# move pace (docs/agents/workflow.md) and the PR gates on it.
+# (`gh workflow run ci.yml --ref <branch>`), not on every push: a pace run is
+# long, so a ticket triggers it when its change can move pace
+# (docs/agents/workflow.md) and the PR gates on it.
 #
-# pace runs on Ubicloud, not GitHub's runners (thelemina ADR 0003: long
-# private jobs go there). Set the repo variable PACE_RUNNER to ubuntu-latest
-# to move it back to GitHub without a commit, e.g. while Ubicloud is down.
+# pace runs on GitHub's runners, free while the repo is public. The repo
+# variable PACE_RUNNER can move it to a paid runner (Ubicloud, thelemina ADR
+# 0003) without a commit; that needs the owner's sign-off (CLAUDE.md, Billed
+# CI). With the variable unset it stays on GitHub's runners.
 #
 # The three jobs run in parallel. A newer run on the same ref cancels the
 # older one. This workflow never deploys and has no Vercel secrets; deploy.yml
@@ -57,8 +58,9 @@ jobs:
 
   pace:
     if: github.event_name != 'push'
-    runs-on: ${{ vars.PACE_RUNNER || 'ubicloud-standard-4' }}
-    # Seed 0 through Shell 11's fall takes two to three hours on Ubicloud (#291).
+    runs-on: ${{ vars.PACE_RUNNER || 'ubuntu-latest' }}
+    # Seed 0 through Shell 11's fall takes about two to three hours (#291).
+    # GitHub's runners stop a job at 360 minutes.
     timeout-minutes: 300
     steps:
       - uses: actions/checkout@v4
