@@ -21,27 +21,15 @@ export interface ShellLook {
 const ring = (x: number, y: number, r: number) => `M${x - r},${y} a${r},${r} 0 1 0 ${2 * r},0 a${r},${r} 0 1 0 ${-2 * r},0`;
 
 /**
- * Naamah's (#305): a cold rose, well off Lilith's violet, the next shell a
- * player meets. Her sigil is the open door made a maw: a lintel thorned like
- * a briar, fangs hanging from it and rising from the sill to meet them, and
- * the door's leaf hanging askew from one barbed hinge.
+ * Naamah's (#305; redrawn in #311 to read at a glance): a cold rose, well
+ * off Lilith's violet, the next shell a player meets. Her sigil is the open
+ * door made a maw: a doorframe whose lintel ends in one thorn, a curved
+ * fang hanging from the lintel and one rising from the sill to meet it, and
+ * the door's leaf hanging askew beside the frame.
  */
 const NAAMAH: ShellLook = {
   hue: '#d4808c',
-  sigil: [
-    'M-46,-32 L30,-32',
-    'M-36,-32 L-44,-44',
-    'M-14,-32 L-22,-44',
-    'M12,-32 L4,-44',
-    'M-36,-32 L-36,46',
-    'M2,-32 L2,46',
-    'M-44,44 L2,44',
-    'M6,-20 L32,-2 L44,44 L14,40 Z',
-    'M-4,-26 L10,-12 L10,-22',
-    'M-31,-32 L-27,-12 L-23,-32',
-    'M-15,-32 L-11,-12 L-7,-32',
-    'M-23,44 L-19,26 L-15,44',
-  ],
+  sigil: ['M-48,-46 L-38,-34 L8,-34', 'M-38,-34 L-38,46 L8,46 L8,-34', 'M-34,-34 Q-32,-6 -18,8 Q-20,-14 -10,-34', 'M-14,46 Q-14,22 0,10 Q-2,30 6,46', 'M18,-26 L42,-12 L44,38 L20,32 Z'],
 };
 
 const NAMED: Readonly<Record<NamedShellId, ShellLook>> = {
@@ -103,8 +91,8 @@ const NAMED: Readonly<Record<NamedShellId, ShellLook>> = {
   },
 };
 
-/** Every numbered shell's: a cold ash, a ring broken at its top with a stroke falling into it. */
-const NUMBERED: ShellLook = { hue: '#a29ab0', sigil: ['M18,-32 A36,36 0 1 1 -18,-32', 'M0,-44 L0,-14'] };
+/** Every numbered shell's (#311): a cold ash, a tally stave, the shells past the names only counted: three notches cut across it on a slant, on a foot. */
+const NUMBERED: ShellLook = { hue: '#a29ab0', sigil: ['M0,-46 L0,46', 'M-16,-32 L16,-22', 'M-16,-10 L16,0', 'M-16,12 L16,22', 'M-24,40 L24,40'] };
 
 /** Every look, the named shells in ladder order from Naamah, then the numbered shells' (for the mote check and the Grimoire). */
 export const LOOKS: readonly (readonly [string, ShellLook])[] = [...Object.entries(NAMED), ['numbered', NUMBERED]];

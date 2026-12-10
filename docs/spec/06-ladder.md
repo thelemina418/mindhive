@@ -65,7 +65,7 @@ Drawn by hand (`NAAMAH`; spec 02, Formations), keeping every rule `flaw` checks:
 
 ### Her look
 
-Her hue is a cold rose, `#d4808c`, ΔE00 21 off Lilith's violet (`side-hues.test.ts` checks at least 20). Her sigil, an original drawing, is **the open door made a maw**: a lintel thorned like a briar, fangs hanging from it and rising from the sill to meet them, and the door's leaf hanging askew from one barbed hinge. It is drawn on her heart and cut through her ground, as every shell's is; nothing hangs from the lintel, so it never reads as a gallows. *(The first drawing, a plain doorway with a ring on its lintel, read as a door pictogram beside Lilith's eye and hook; the author asked for it to be made wicked.)*
+Her hue is a cold rose, `#d4808c`, ΔE00 21 off Lilith's violet (`side-hues.test.ts` checks at least 20). Her sigil, an original drawing, is **the open door made a maw**: a doorframe whose lintel ends in one thorn, one curved fang hanging from the lintel and one rising from the sill to meet it, and the door's leaf hanging askew beside the frame. It is drawn on her heart and cut through her ground, as every shell's is; nothing hangs from the lintel but the fang, so it never reads as a gallows. *(The first drawing, a plain doorway with a ring on its lintel, read as a door pictogram beside Lilith's eye and hook; the author asked for it to be made wicked. The second, a lintel thorned like a briar with four fangs and a barbed hinge, blurred into a smudge on her heart; #311 cut it to one thorn and two bold fangs, so it reads as cleanly as Lilith's.)*
 
 ### Her hold and bounty
 

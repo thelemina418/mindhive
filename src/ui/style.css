@@ -3,7 +3,7 @@
   --gold: #c9a45c;
   /* The hive's colours (The Side Rule): its honey (its walls and teeth on the front), the wax of its comb, and the brood-dark of its buildings and bees. Each shell's own hue is set on the map from sigils.ts. */
   --hive: #f1e3b4;
-  --wax: #8f7240;
+  --wax: #a0742f;
   --brood: #2a1806;
   color-scheme: dark;
 }
