@@ -68,7 +68,7 @@ describe('the Grimoire (spec 03, Grimoire)', () => {
     const { root, redraw } = draw(signal(afterFirstSession()), () => {});
     await click(buttonNamed(root, 'Grimoire'));
     redraw();
-    expect(titles(root)).toEqual(['The Opening', 'The map', 'Heart', 'Bee', 'Caste', 'Order', 'Push', 'Front', 'Honey', 'Shell', 'Lilith', 'Focus session']);
+    expect(titles(root)).toEqual(['The Opening', 'The map', 'Heart', 'Bee', 'Caste', 'Order', 'Push', 'Front', 'Honey', 'Shell', 'Naamah', 'Focus session']);
   });
 
   it('marks unread entries and the view with one quiet dot, cleared as each is read, across a reload', async () => {
@@ -92,7 +92,7 @@ describe('the Grimoire (spec 03, Grimoire)', () => {
     const second = draw(again.state, again.dispatch, b.now, signal<View>('grimoire'));
     expect(dotted(second.root)).toBe(true);
     expect(buttonNamed(second.root, 'Heart')?.hasAttribute('data-unseen')).toBe(false);
-    for (const title of ['Bee', 'Caste', 'Order', 'Push', 'Front', 'Honey', 'Shell', 'Lilith', 'Focus session']) {
+    for (const title of ['Bee', 'Caste', 'Order', 'Push', 'Front', 'Honey', 'Shell', 'Naamah', 'Focus session']) {
       await click(buttonNamed(second.root, title));
       second.redraw();
     }
@@ -113,8 +113,9 @@ describe('the Grimoire’s words', () => {
     }
   });
 
-  it('gives the Opening its own words, and Lilith one line', () => {
+  it('gives the Opening its own words, and Naamah and Lilith one line each', () => {
     expect(ENTRIES.Opening.body).toEqual(OPENING.map((lines) => lines.join(' ')));
+    expect(ENTRIES.Naamah.body).toEqual(['Averse to no sphere']);
     expect(ENTRIES.Lilith.body).toEqual(['Averse to Malkuth']);
   });
 
@@ -133,7 +134,7 @@ describe('the plate “The map” (#307)', () => {
     redraw();
     const plate = root.querySelector<HTMLElement>('.map-key')!;
     expect(root.querySelector('.grimoire-entry h3')?.textContent).toBe('The map');
-    expect(plate.getAttribute('style')).toContain('--shell: #b9a6d4');
+    expect(plate.getAttribute('style')).toContain('--shell: #d4808c');
     expect([...plate.querySelectorAll('h4')].map((h) => h.textContent)).toEqual(['Ground', 'Deposits', 'Hearts', 'The front', 'Buildings', 'Sites', 'Bees · 1 · 10 · 100']);
     expect(plate.querySelectorAll('.pit').length).toBe(3 + 6 + 6);
     expect(plate.querySelectorAll('.building:not(.site)')).toHaveLength(4);

@@ -3,7 +3,7 @@
  * the hive's, the soldiers' strike on the best of them, and how a struck
  * cell reads against its recovery, on the shell attempted. Pure.
  */
-import { distance, fullShellHold, heartOf, depthOf, neighbours, type Cell } from './map';
+import { distance, fullShellHold, heartOf, depthOf, HEART, hexDistance, neighbours, type Cell } from './map';
 import { shellOf, type Shell } from './shells';
 import { TUNING } from './tuning';
 import { vowRecovery } from './vows';
@@ -42,22 +42,24 @@ export type PushKey = (key: string) => number;
  * its depth; `deposits` the least, over the shell's deposits, of the distance
  * to one less its yield ÷ 4 (the depth with no deposit left in the shell);
  * `heart` its distance to the shell's heart. With a rally marker, `rally.pull`
- * × the cell's distance to it is added.
+ * × the cell's distance to it is added. Every depth and distance is along
+ * the ground, never across a gap (spec 02, Formations).
  */
 export function pushKey(shell: Shell, cells: Cells, push: Push, rally: string | null = null): PushKey {
   const key = pushAlone(shell, cells, push);
   if (rally === null) return key;
-  return (at) => key(at) + TUNING.rally.pull * distance(at, rally);
+  return (at) => key(at) + TUNING.rally.pull * distance(shell, at, rally);
 }
 
 /** The push's key with no rally marker. */
 function pushAlone(shell: Shell, cells: Cells, push: Push): PushKey {
-  if (push === 'wide') return depthOf;
+  const depth: PushKey = (key) => depthOf(shell, key);
+  if (push === 'wide') return depth;
   const heart = heartOf(shell);
-  if (push === 'heart') return (key) => distance(key, heart);
+  if (push === 'heart') return (key) => distance(shell, key, heart);
   const deposits = Object.entries(cells).filter(([, c]) => c.side === 'shell' && c.yield > 1);
-  if (deposits.length === 0) return depthOf;
-  return (key) => Math.min(...deposits.map(([at, c]) => distance(key, at) - c.yield / 4));
+  if (deposits.length === 0) return depth;
+  return (key) => Math.min(...deposits.map(([at, c]) => distance(shell, key, at) - c.yield / 4));
 }
 
 /**
@@ -89,7 +91,7 @@ function rank<C extends FrontCell>(front: readonly C[], by: PushKey): C[] {
 }
 
 /** A front cell of `cells` as the strike ranks it. */
-const frontCell = (cells: Cells, key: string): FrontCell => ({ key, depth: depthOf(key), hold: cells[key]!.hold.toNumber() });
+const frontCell = (shell: Shell, cells: Cells, key: string): FrontCell => ({ key, depth: depthOf(shell, key), hold: cells[key]!.hold.toNumber() });
 
 /**
  * The front cells `soldiers` may strike in `cells` on `shell`, each as `as` gives it:
@@ -122,7 +124,7 @@ export interface Striking {
 
 /** The soldiers' strike per second on each cell they strike now on `shell`, by `soldiers` of the hive's bees, as `striking` gives. */
 export function strikesBy(shell: Shell, cells: Cells, soldiers: number, { push, rally, buildings, each, holding }: Striking): Record<string, number> {
-  const struck = strikeOn(strikableFront(shell, cells, soldiers, (key) => frontCell(cells, key), buildings, holding), soldiers, pushKey(shell, cells, push, rally), each, (key) => spurStrike(shell, buildings, key));
+  const struck = strikeOn(strikableFront(shell, cells, soldiers, (key) => frontCell(shell, cells, key), buildings, holding), soldiers, pushKey(shell, cells, push, rally), each, (key) => spurStrike(shell, buildings, key));
   return Object.fromEntries(struck.map(({ key, strike }) => [key, strike]));
 }
 
@@ -131,7 +133,7 @@ export type Aim = Omit<Striking, 'buildings' | 'each'> & { readonly soldiers: nu
 
 /** The front cells of `cells` the soldiers may strike, in the strike's order (the push, the rally marker, then depth, hold and key): the first is struck first. */
 export const strikeOrder = (shell: Shell, cells: Cells, buildings: Buildings, { push, rally, soldiers, holding }: Aim): string[] =>
-  rank(strikableFront(shell, cells, soldiers, (key) => frontCell(cells, key), buildings, holding), pushKey(shell, cells, push, rally)).map((c) => c.key);
+  rank(strikableFront(shell, cells, soldiers, (key) => frontCell(shell, cells, key), buildings, holding), pushKey(shell, cells, push, rally)).map((c) => c.key);
 
 /** The hive's cells on the front in `cells` on `shell`: every hive cell beside a shell cell, by key. */
 export function hiveFrontOf(shell: Shell, cells: Cells): string[] {
@@ -158,7 +160,7 @@ function hiveFrontTaking(shell: Shell, cells: Cells, key: string, hiveFront: num
 export const hiveFront = (state: GameState): string[] => hiveFrontOf(shellOf(state), state.map.cells);
 
 /** The push back a cell of `shell` presses on each hive cell beside it, per second: `base × growth^depth`, by its own depth. */
-export const press = (shell: Shell, key: string): number => shell.pushBack.base * shell.pushBack.growth ** depthOf(key);
+export const press = (shell: Shell, key: string): number => shell.pushBack.base * shell.pushBack.growth ** depthOf(shell, key);
 
 /** The push back per second on `key` as the hive's: the press of every cell of `shell` beside it. */
 export const pushedOn = (shell: Shell, cells: Cells, key: string): number =>
@@ -180,7 +182,7 @@ export const fortRecovery = (shell: Shell, buildings: Buildings, key: string): n
 export const heldRecovery = (shell: Shell, buildings: Buildings, key: string, holding: number): number => fortRecovery(shell, buildings, key) * holding;
 
 /** The Heart and the cells beside it, depth 0 and 1 on every shell: the hive never loses them. */
-export const standsFast = (key: string): boolean => depthOf(key) <= 1;
+export const standsFast = (key: string): boolean => hexDistance(key, HEART) <= 1;
 
 /** The front in some cells (`frontOf`) and how many cells the hive's front holds there (`hiveFrontOf`). */
 export interface Fronts {

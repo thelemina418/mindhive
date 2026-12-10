@@ -8,7 +8,6 @@ import { bounty, defeatsOf, highestFallen, opens } from './ladder';
 import { LAST_NAMED, ladderTo, shellAt, type ShellId } from './shells';
 import { rallyOn } from './swarm';
 import { startingBrood, startingHoney } from './queen';
-import { advancePlan, deploySite, nextKind, passedOver } from './buildings';
 import { vowBrood } from './vows';
 import { heldNow } from './habits';
 import { D } from './num';
@@ -27,17 +26,19 @@ export function chooseShell(state: GameState, shell: ShellId): GameState {
 /**
  * `state` out of the bivouac, in tending, on the chosen shell: its layout
  * from the seed the swarm derived, a new attempt (`attempt`), the vows taken
- * bound, the orders kept (a rally marker off the new ground cleared), the
- * build plan at its first kind, the planets held since the bivouac reset
- * to those holding a habit now, and the Queen powers applied (spec 06,
- * Leaving): Fecund's brood, Ascesis's smaller, cast as a new attempt casts
- * it; Viaticum's honey; and Temenos's building (`withTemenos`).
+ * bound, the orders kept (a rally marker off the new ground cleared), no
+ * buildings or sites, the planets held since the bivouac reset to those
+ * holding a habit now, and the Queen powers applied (spec 06, Leaving):
+ * Fecund's brood, Ascesis's smaller, cast as a new attempt casts it;
+ * Viaticum's honey; and Temenos's mark, unspent, so the first building
+ * placed on held ground stands with its honey paid (spec 04, Placement and
+ * sites).
  */
 export function leaveBivouac(state: GameState): GameState {
   if (!inBivouac(state)) return state;
   const { bivouac: b, queen } = state;
   const begun = attempt(state.map.seed, b.shell, startingBrood(queen) * vowBrood(b.vows));
-  return withTemenos({
+  return {
     ...state,
     ...begun,
     honey: D(startingHoney(queen)),
@@ -45,25 +46,10 @@ export function leaveBivouac(state: GameState): GameState {
     vows: b.vows,
     bivouac: null,
     orders: rallyOn(state.orders, begun.map.cells),
-    buildPlan: passedOver({ kinds: state.buildPlan.kinds, next: 0 }, b.vows),
+    temenos: queen.temenos > 0 ? 'unspent' : 'none',
     // "Since the bivouac" starts now: the planets holding a habit as it is left have held one since.
     heldSinceBivouac: heldNow(state),
-  });
-}
-
-/**
- * `begun`, a new attempt just begun on its shell (`attempt`, the build plan
- * at its first kind, the rally marker on its ground), with Temenos's
- * building when the Queen holds it (spec 06, Leaving): the plan's first kind
- * standing on the Heart's ring where the hive would deploy it (`deploySite`:
- * every free held cell of a new attempt is on the ring), paid for, its points
- * used, and the plan moved on past it.
- */
-function withTemenos(begun: GameState): GameState {
-  const kind = nextKind(begun.buildPlan, begun.vows);
-  const site = begun.queen.temenos > 0 && kind !== null ? deploySite(begun, kind) : null;
-  if (site === null || kind === null) return begun;
-  return { ...begun, buildings: { ...begun.buildings, [site]: kind }, buildPlan: passedOver(advancePlan(begun.buildPlan), begun.vows) };
+  };
 }
 
 /** One shell open to choose, as the bivouac's panel reads it: its id and name, its defeats so far, what it would pay under the vows taken, and whether it is chosen. */

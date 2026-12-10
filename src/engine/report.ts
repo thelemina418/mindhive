@@ -39,9 +39,10 @@ export const heldGround = (state: GameState): number => held(state).length;
 
 /** Cells from the hive's nearest ground to the heart of the shell it attempts: 0 once it has fallen. */
 export function toHeart(state: GameState): number {
-  const heart = heartOf(shellOf(state));
+  const shell = shellOf(state);
+  const heart = heartOf(shell);
   let nearest = Infinity;
-  for (const [key, cell] of Object.entries(state.map.cells)) if (cell.side === 'hive') nearest = Math.min(nearest, distance(key, heart));
+  for (const [key, cell] of Object.entries(state.map.cells)) if (cell.side === 'hive') nearest = Math.min(nearest, distance(shell, key, heart));
   return Number.isFinite(nearest) ? nearest : 0;
 }
 
@@ -125,7 +126,7 @@ export function returnReport(state: GameState): ReportLine[] {
   if (!fallen(state) && now.toHeart !== from.toHeart) out.push(line('heart', name, `${now.toHeart} cells to her heart`, `was ${from.toHeart}`));
   if (frontWord(state) === 'Stalled') {
     const still = Math.min(played - Math.max(state.hive.gained ?? 0, state.hive.lost ?? 0), played - from.played);
-    const depth = Math.min(...front(state).map(depthOf));
+    const depth = Math.min(...front(state).map((key) => depthOf(shellOf(state), key)));
     const stalled = minutes(inReportTime(still));
     if (stalled > 0 && Number.isFinite(depth)) out.push(line('stall', 'Stalled', `${stalled} min`, `at depth ${depth}`));
   }

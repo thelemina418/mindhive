@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { advance, advanceTo, allowance, apply, bees, grimoireEntries, HEART, initialState, neighbours, permits, queenReadout, shellOf, showsBuildPlan, type GameState, type QueenPower } from './engine';
+import { advance, advanceTo, allowance, apply, bees, grimoireEntries, HEART, initialState, neighbours, permits, queenReadout, shellOf, type GameState, type QueenPower } from './engine';
 import { acted } from './cadence.test-helper';
 import { lastCell } from './ground.test-helper';
+import { placed } from './saved.test-helper';
 import { D } from './num';
 
 const MIN = 60_000;
@@ -80,27 +81,30 @@ describe('leaving with Queen powers (spec 06, Leaving)', () => {
     expect(hatched(leftWith('quickening')) / hatched(leftWith())).toBeCloseTo(1.25, 9);
   });
 
-  it('begins with the build plan’s first kind standing on the Heart’s ring with Temenos, its points used and the plan moved on', () => {
+  it('with Temenos, stands the first building placed on held ground at once, its honey paid and its points used, and only the first', () => {
     const plain = leftWith();
-    expect(plain.buildings).toEqual({});
+    expect(plain.temenos).toBe('none');
+    const [a, b] = neighbours(shellOf(plain), HEART);
+    expect(placed(plain, [['fort', a!]], AT).sites).toEqual({ [a!]: 'fort' });
     const founded = leftWith('temenos');
-    const standing = Object.entries(founded.buildings);
-    expect(standing).toHaveLength(1);
-    const [cell, kind] = standing[0]!;
-    expect(kind).toBe('comb');
-    expect(neighbours(shellOf(founded), HEART)).toContain(cell);
-    expect(founded.honey.toNumber()).toBe(0);
-    expect(allowance(founded).used).toBe(1);
-    expect(founded.buildPlan.next).toBe(1);
-    // The plan is shown from the first frame: the points it uses are the allowance's.
-    expect(showsBuildPlan(plain)).toBe(false);
-    expect(showsBuildPlan(founded)).toBe(true);
+    expect(founded.temenos).toBe('unspent');
+    expect(founded.buildings).toEqual({});
+    const first = placed(founded, [['fort', a!], ['comb', b!]], AT);
+    expect(first.buildings).toEqual({ [a!]: 'fort' });
+    expect(first.sites).toEqual({ [b!]: 'comb' });
+    expect(first.honey.toNumber()).toBe(0);
+    expect(first.temenos).toBe('spent');
+    expect(allowance(first).used).toBe(2);
+    expect(first.hive.deployed.fort).toBe(0);
   });
 
-  it('founds nothing on an empty build plan', () => {
-    const emptied = acted(withJelly(1000), { type: 'removeFromPlan', index: 0, at: AT }, { type: 'removeFromPlan', index: 0, at: AT }, { type: 'removeFromPlan', index: 0, at: AT });
-    const left = acted(emptied, { type: 'buyPower', power: 'temenos', at: AT }, { type: 'leaveBivouac', at: AT });
-    expect(left.buildings).toEqual({});
+  it('with Temenos, spends no mark on the shell’s ground: the next placement on held ground still stands', () => {
+    const founded = leftWith('temenos');
+    const [a] = neighbours(shellOf(founded), HEART);
+    const s = placed(founded, [['comb', '9,0'], ['comb', a!]], AT);
+    expect(s.sites).toEqual({ '9,0': 'comb' });
+    expect(s.buildings).toEqual({ [a!]: 'comb' });
+    expect(s.temenos).toBe('spent');
   });
 
   it('keeps the powers through the swarm and into the attempt after', () => {
@@ -109,7 +113,7 @@ describe('leaving with Queen powers (spec 06, Leaving)', () => {
     expect(again.queen).toEqual(left.queen);
     const next = acted(again, { type: 'leaveBivouac', at: AT });
     expect(bees(next).total).toBe(600);
-    expect(Object.keys(next.buildings)).toHaveLength(1);
+    expect(next.temenos).toBe('unspent');
   });
 });
 
@@ -121,7 +125,7 @@ describe('the Queen powers’ readout (spec 06, Pure readouts)', () => {
       { power: 'fecund', name: 'Fecund', level: 0, effect: 'starting brood ×1.5', price: 5, affordable: true },
       { power: 'viaticum', name: 'Viaticum', level: 0, effect: '+500 honey to start', price: 8, affordable: true },
       { power: 'quickening', name: 'Quickening', level: 0, effect: 'hatching ×1.25', price: 12, affordable: false },
-      { power: 'temenos', name: 'Temenos', level: 0, effect: 'comb on the Heart’s ring', price: 20, affordable: false },
+      { power: 'temenos', name: 'Temenos', level: 0, effect: 'first building placed, honey paid', price: 20, affordable: false },
     ]);
     expect(rows.map((r) => [r.before, r.after])).toEqual([
       [400, 600],
@@ -146,7 +150,7 @@ describe('the Queen powers’ readout (spec 06, Pure readouts)', () => {
     expect(left('viaticum').honey.toNumber()).toBe(after('viaticum'));
     const quick = acted(left('quickening'), { type: 'beginFocus', habit: null, minutes: null, at: AT });
     expect(advance(quick, 60, 'focus').hive.brood - quick.hive.brood).toBeCloseTo(after('quickening'), 9);
-    expect(Object.keys(left('temenos').buildings)).toHaveLength(after('temenos'));
+    expect(left('temenos').temenos === 'unspent' ? 1 : 0).toBe(after('temenos'));
   });
 });
 

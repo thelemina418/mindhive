@@ -1,12 +1,13 @@
 /**
  * The shape check a loaded save must pass: the state against a fresh
- * `initialState()` on the shell it attempts (so every cell of that shell's map is present), the habits,
+ * `initialState()` on the shell it attempts (so every cell of that shell's map is present: her
+ * formation's, or for an attempt saved before #304 her rectangle's, `groundOf`), the habits,
  * history, plan and deeds on their own, since a fresh game has none to
  * compare against, each map cell's side and yield, the hive's life, the
  * return report's start, the Grimoire and strength, which a type alone does
  * not check.
  */
-import { BUILDING_KINDS, CONCEPTS, FLAGGED, HEART, initialState, isPlanet, isShare, isShellId, isVowId, MOST_LEVELS, PUSHES, QUEEN_POWERS, STRENGTH_KINDS, TUNING, type GameState } from '../engine/engine';
+import { BUILDING_KINDS, CONCEPTS, FLAGGED, groundOf, HEART, initialState, isPlanet, layOut, shellById, isShare, isShellId, isVowId, MOST_LEVELS, PUSHES, QUEEN_POWERS, STRENGTH_KINDS, type GameState } from '../engine/engine';
 import { isNum } from '../engine/num';
 
 export type Plain = Record<string, unknown>;
@@ -160,14 +161,9 @@ const byKindFits = (counts: unknown): boolean => isPlain(counts) && BUILDING_KIN
 const buildingsFit = (buildings: unknown, cells: Readonly<Record<string, unknown>>): boolean =>
   isPlain(buildings) && Object.entries(buildings).every(([key, kind]) => key !== HEART && isPlain(cells[key]) && cells[key].side === 'hive' && isKind(kind));
 
-/** Whether `plan` is a build plan: at most `TUNING.plan.length` kinds, and its next an index of them (0 when empty). */
-const buildPlanFits = (plan: unknown): boolean =>
-  isPlain(plan) &&
-  Array.isArray(plan.kinds) &&
-  plan.kinds.length <= TUNING.plan.length &&
-  plan.kinds.every(isKind) &&
-  isCount(plan.next) &&
-  (plan.next as number) < Math.max(1, plan.kinds.length);
+/** Whether `sites` are each marked on a cell of `cells` but the Heart, each of a kind, none where `buildings` stand. A site may be on either side's ground. */
+const sitesFit = (sites: unknown, buildings: unknown, cells: Readonly<Record<string, unknown>>): boolean =>
+  isPlain(sites) && isPlain(buildings) && Object.entries(sites).every(([key, kind]) => key !== HEART && isPlain(cells[key]) && isKind(kind) && buildings[key] === undefined);
 
 /** Whether `strength` is a whole level of each kind and a whole count of points bought. */
 const strengthFits = (strength: unknown): boolean =>
@@ -186,13 +182,20 @@ const queenFits = (queen: unknown): boolean =>
 /** Whether `ladder` names a shell of the ladder and lists its defeats. */
 const ladderFits = (ladder: unknown): boolean => isPlain(ladder) && isShellId(ladder.shell) && Array.isArray(ladder.defeats) && ladder.defeats.every(defeatFits);
 
+/** A fresh state on the shell `s` attempts, its map laid out on the ground `s`'s map was: her formation, or her rectangle for an attempt saved before #304 (`groundOf`). */
+function templateOf(s: GameState): GameState {
+  const fresh = initialState(0, s.ladder.shell);
+  const cells = isPlain(s.map) && isPlain(s.map.cells) ? s.map.cells : {};
+  return { ...fresh, map: layOut(0, groundOf(shellById(s.ladder.shell), cells)) };
+}
+
 /** Whether a decoded `state` has a game state's shape. */
 export function isGameState(state: unknown): state is GameState {
   const s = state as GameState;
   return (
     isPlain(state) &&
     ladderFits(state.ladder) &&
-    fits(state, initialState(0, s.ladder.shell)) &&
+    fits(state, templateOf(s)) &&
     bivouacFits(s.bivouac, s.ladder.shell) &&
     historyFits(s.history) &&
     habitsFit(s.habits) &&
@@ -207,7 +210,8 @@ export function isGameState(state: unknown): state is GameState {
     grimoireFits(s.grimoire) &&
     ordersFit(s.orders, s.map.cells) &&
     buildingsFit(s.buildings, s.map.cells) &&
-    buildPlanFits(s.buildPlan) &&
+    sitesFit(s.sites, s.buildings, s.map.cells) &&
+    (['unspent', 'spent', 'none'] as unknown[]).includes(s.temenos) &&
     strengthFits(s.strength) &&
     queenFits(s.queen) &&
     isVows(s.vows) &&

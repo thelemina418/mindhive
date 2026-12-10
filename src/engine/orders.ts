@@ -4,6 +4,7 @@
  * (the rally marker's own rules are in rally.ts). Pure.
  */
 import { depthOf } from './map';
+import { shellOf } from './shells';
 import { nursesHatching, strikes } from './hive';
 import { D, fmtRate, perSecond } from './num';
 import { rallyReadout } from './rally';
@@ -52,7 +53,7 @@ export function ordersReadout(state: GameState): { castes: OrderReadout; nurses:
   return {
     castes: { name: 'Soldiers', value: `${state.orders.soldiers}%`, effect: `strike ${perSecond(strike)}` },
     nurses: holdsNurses(state) ? { name: 'Nurses', value: `${state.orders.nurses}%`, effect: `hatching +${fmtRate(D(60 * nursesHatching(state)))}/min` } : null,
-    push: { name: 'Push', value: state.orders.push, effect: lead ? `striking depth ${depthOf(lead[0])}` : 'nothing to strike' },
+    push: { name: 'Push', value: state.orders.push, effect: lead ? `striking depth ${depthOf(shellOf(state), lead[0])}` : 'nothing to strike' },
     rally: rallyReadout(state),
   };
 }

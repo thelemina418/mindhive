@@ -44,34 +44,49 @@ export const TUNING = {
    */
   deposits: { x8: 0.05, x4: 0.13 },
   /**
-   * Starting holds (spec 02): a shell cell's full hold is `shell × growth^depth`,
+   * Starting holds (spec 02): a shell cell's full hold is
+   * `shell × ladder.holds × ladder.growth^depth` at the shell's place,
    * ×`shellHeart` for the shell's heart; the hive's ground holds `hive`.
    */
-  holds: { shell: 4000, growth: 1.25, shellHeart: 6, hive: 100 },
+  holds: { shell: 17000, shellHeart: 1, hive: 100 },
   /**
-   * The ladder (spec 06, Shells): each shell's columns and rows, in ladder
-   * order from Lilith (`SHELLS`). A shell at place p (Lilith 0) holds
-   * `holds.shell × holds^p` at depth 0, with the same growth per depth, and
-   * its strength and building prices are Lilith's × `prices^p`.
+   * The ladder (spec 06, Shells; #308): each named shell's holds over
+   * `holds.shell` and her growth of hold a depth along the ground, one entry
+   * a place, Naamah first, then Lilith to Thaumiel (`SHELLS`), so each is set
+   * for her formation; Choronzon holds × `abyss.holds` besides. Shell 11
+   * holds Thaumiel's × `numbered.holds`, each numbered shell after her
+   * × `numbered.step` more a place, and each grows by `numbered.growth` a
+   * depth, gentler, since her heart lies deeper. Each
+   * shell's hold beside the Heart is harder than the last's, Choronzon's the
+   * hardest of the named (the Ladder rule, `shells.test.ts`).
+   * Strength and building prices are Lilith's × `prices^place` (Lilith 0,
+   * Naamah −1: a comb 86 honey).
    */
   ladder: {
-    columns: [15, 16, 17, 19, 21, 23, 25, 41, 33, 35, 39] as readonly number[],
-    rows: [9, 9, 11, 11, 13, 13, 15, 23, 21, 21, 21] as readonly number[],
-    holds: 1.1,
+    holds: [0.4283, 0.4489, 0.5073, 0.637, 0.6987, 0.8651, 1.1537, 1.2519, 3.1968, 3.0221, 3.8309, 3.9931] as readonly number[],
+    growth: [1.2, 1.2253, 1.1827, 1.204, 1.2037, 1.2034, 1.2135, 1.2022, 1.1069, 1.1581, 1.1224, 1.1269] as readonly number[],
+    numbered: { holds: 6, step: 1.1, growth: 1.085 },
     prices: 1.75,
-    /**
-     * The numbered shells past Thaumiel (spec 08, Numbered shells): each
-     * second shell gains `columns` columns and `rows` rows over Thaumiel's
-     * grid (Shell 11 first, #291: the step that gives Shell 11 her 1.35×), up to `cap`: the largest grid `npm run measure`
-     * passes with its recording still playing the 10 minutes asked (#287's
-     * build-log entry). Past the cap a shell grows only in holds and prices.
-     */
-    numbered: { columns: 6, rows: 2, cap: { columns: 61, rows: 47 } },
   },
+  /**
+   * The numbered shells' formation rule (spec 02, Numbered shells;
+   * `numberedFormation`), deepened by #308 so Shell 11's heart lies deeper
+   * than Thaumiel's: the glance box (19 × 15, about 46 px a cell), the
+   * most cells a row is trimmed at either end, the gap lines (`first` on
+   * Shell 11, one more every `every` shells, at most `cap`; each `apart`
+   * columns from the last, so the ground between is two cells wide), each
+   * line's pass in cells, and how many gaps are tried and the most cells in
+   * one: none since #308, since in ground two cells wide a gap leaves a run
+   * one cell wide, where the front stalls.
+   */
+  numberedRule: { box: { columns: 19, rows: 15 }, trim: 4, gapLines: { first: 6, every: 3, cap: 6, apart: 3 }, pass: 2, gaps: { count: 0, size: 1 } },
   /**
    * The bounty (spec 06, Settled): a shell's first defeat pays
    * `base × growth^place` royal jelly (Lilith's place 0), each later defeat of
    * it the first × `repeat^k` after k before, rounded to whole jelly.
+   * Naamah's, at place −1, is 10 ÷ 1.8 → 6 (#305). Provisional for #308,
+   * which keeps it at least `queen.fecund.price`, so her first bounty buys a
+   * Queen power in the first bivouac.
    */
   bounty: { base: 10, growth: 1.8, repeat: 0.25 },
   /**
@@ -79,7 +94,7 @@ export const TUNING = {
    * × `holds` over her place, and her first bounty is × `bounty` over what her
    * place pays (the burst past the Abyss), later defeats reduced from that.
    */
-  abyss: { bounty: 3, holds: 1.5 },
+  abyss: { bounty: 3, holds: 1.3 },
   /**
    * Tribute (spec 06, Settled): a defeated shell pays `share` of the bounty
    * its last defeat paid per played hour, accruing per second, until the swarm.
@@ -90,7 +105,7 @@ export const TUNING = {
    * `price × growth^level` royal jelly. Fecund multiplies an attempt's
    * starting brood by `factor^level`, Viaticum starts it with `amount × level`
    * honey, Quickening multiplies the hatching by `factor^level`, and Temenos
-   * (one level) begins it with the build plan's first kind standing.
+   * (one level) stands its first building placed on held ground with its honey paid.
    */
   queen: {
     fecund: { price: 5, growth: 2, factor: 1.5 },
@@ -130,7 +145,7 @@ export const TUNING = {
    */
   recovery: { shell: 0.002, hive: 0.3, guard: 1 / 3 },
   /** Push back (spec 02): each shell cell presses `base × growth^depth` hold/s (its own depth) on each hive cell beside it. */
-  pushBack: { base: 0.077, growth: 1.25 },
+  pushBack: { base: 0.077, growth: 1.05 },
   /**
    * The rally marker (spec 04, Orders): `pull` × a front cell's distance to
    * the marker is added to the push's key, and the readout counts the front
@@ -199,8 +214,6 @@ export const TUNING = {
     wax: { factor: 1.5, price: 30000, growth: 3 },
     point: { price: 60000, growth: 3 },
   },
-  /** The build plan (spec 04, Buildings): at most `length` kinds. */
-  plan: { length: 8 },
   /**
    * The front's word (spec 02), in simulated seconds: `Advancing` while ground
    * was gained within `advancing`, `Pushed back` while lost within

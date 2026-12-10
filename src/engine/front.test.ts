@@ -5,51 +5,52 @@ import { crafted, held, LILITH_HEART } from './ground.test-helper';
 
 describe('the strike (spec 02, The simulation, step 3)', () => {
   it('finds the front: the shell’s cells beside the hive’s', () => {
-    // The hive holds 0,0 1,0 1,-1 0,1; beside them on the map (0,-1 and -1,1 fall off its edge) are seven cells.
-    expect([...front(initialState(5))].sort()).toEqual(['-1,2', '0,2', '1,-2', '1,1', '2,-1', '2,-2', '2,0']);
+    // The hive holds 0,0 1,0 1,-1 0,1; beside them on Lilith's ground (0,-1, -1,1, -1,2 and 1,-2 are off her formation) are five cells.
+    expect([...front(initialState(5, 'lilith'))].sort()).toEqual(['0,2', '1,1', '2,-1', '2,-2', '2,0']);
   });
 
   it('splits 60/25/15 over the three best cells, ranked wide: shallowest, nearest to falling, then key', () => {
     // 400 bees: 140 soldiers strike 140 hold/s, and guard every depth-2 cell well enough to hold it. Every
-    // front cell is depth 2; 2,-1 is the nearest to falling, then 1,1, then the rest by key: "-1,2" first.
+    // front cell is depth 2; 2,-1 is the nearest to falling, then 1,1, then the rest by key: "0,2" first.
     const s = crafted({ '2,-1': { hold: D(10) }, '1,1': { hold: D(500) } }, 400);
-    expect(strikes(s)).toEqual({ '2,-1': 140 * 0.6, '1,1': 140 * 0.25, '-1,2': 140 * 0.15 });
+    expect(strikes(s)).toEqual({ '2,-1': 140 * 0.6, '1,1': 140 * 0.25, '0,2': 140 * 0.15 });
   });
 
   it('ranks shallower cells first, whatever their hold', () => {
-    // Hold 2,0 (depth 2): 3,0 (depth 3) joins the front but ranks after every depth-2 cell.
-    const s = crafted({ '2,0': { side: 'hive', hold: D(100) }, '3,0': { hold: D(1) } }, 100);
-    expect(Object.keys(strikes(s))).not.toContain('3,0');
+    // Hold 2,0 (depth 2): 3,-1 (depth 3) joins the front but ranks after every depth-2 cell.
+    const s = crafted({ '2,0': { side: 'hive', hold: D(100) }, '3,-1': { hold: D(1) } }, 100);
+    expect(front(s)).toContain('3,-1');
+    expect(Object.keys(strikes(s))).not.toContain('3,-1');
   });
 
   it('gives all of the strike to the only cell on the front', () => {
     const cells: Record<string, Partial<Cell>> = {};
-    for (const key of Object.keys(initialState(5).map.cells)) cells[key] = { side: 'hive' };
-    cells['14,0'] = { side: 'shell' };
-    expect(strikes(crafted(cells, 100))).toEqual({ '14,0': 35 });
+    for (const key of Object.keys(initialState(5, 'lilith').map.cells)) cells[key] = { side: 'hive' };
+    cells[LILITH_HEART] = { side: 'shell' };
+    expect(strikes(crafted(cells, 100))).toEqual({ [LILITH_HEART]: 35 });
   });
 });
 
 /** Every cell the hive's but Lilith's heart, at `hold`. */
 function besieged(hold: number): GameState {
   const cells: Record<string, Partial<Cell>> = {};
-  for (const key of Object.keys(initialState(5).map.cells)) cells[key] = { side: 'hive', hold: D(100) };
+  for (const key of Object.keys(initialState(5, 'lilith').map.cells)) cells[key] = { side: 'hive', hold: D(100) };
   cells[LILITH_HEART] = { side: 'shell', hold: D(hold) };
   return crafted(cells, 100);
 }
 
 describe('strike, take and recover (spec 02, The simulation, steps 3–5)', () => {
   it('strikes a cell and lets it recover 0.2% of its full hold, in one step', () => {
-    // 140 soldiers; 2,-1 (depth 2, full hold 6 250, recovering 12.5/s) is struck 84/s.
+    // 140 soldiers; 2,-1 (depth 2, full hold 11 457.33, recovering 22.91/s) is struck 84/s.
     const s = advance(crafted({ '2,-1': { hold: D(600) } }, 400), 1, 'focus');
-    expect(s.map.cells['2,-1']!.hold.toNumber()).toBeCloseTo(600 - 84 + 12.5, 9);
+    expect(s.map.cells['2,-1']!.hold.toNumber()).toBeCloseTo(600 - 84 + 0.002 * 11_457.329254817001, 9);
   });
 
   it('recovers the shell’s cells up to their full hold and no further', () => {
-    // 0 bees: nothing strikes. 2,0 at 600 gains 12.5; 2,-1 at 6 240 stops at 6 250.
-    const s = advance(crafted({ '2,0': { hold: D(600) }, '2,-1': { hold: D(6_240) } }, 0), 1, 'focus');
-    expect(s.map.cells['2,0']!.hold.toNumber()).toBeCloseTo(612.5, 9);
-    expect(s.map.cells['2,-1']!.hold.toNumber()).toBe(6_250);
+    // 0 bees: nothing strikes. 2,0 at 600 gains 22.91; 2,-1 at 11 440 stops at 11 457.33.
+    const s = advance(crafted({ '2,0': { hold: D(600) }, '2,-1': { hold: D(11_440) } }, 0), 1, 'focus');
+    expect(s.map.cells['2,0']!.hold.toNumber()).toBeCloseTo(600 + 0.002 * 11_457.329254817001, 9);
+    expect(s.map.cells['2,-1']!.hold.toNumber()).toBe(11_457.329254817001);
   });
 
   it('takes a cell whose hold reaches 0, at the hive’s full hold', () => {
@@ -59,7 +60,7 @@ describe('strike, take and recover (spec 02, The simulation, steps 3–5)', () =
   });
 
   it('grows the hive’s ground over an advance from a new game', () => {
-    const start = initialState(5);
+    const start = initialState(5, 'lilith');
     const s = advance(start, 3600, 'focus');
     expect(held(s).length).toBeGreaterThan(held(start).length);
     for (const key of held(s)) expect(s.map.cells[key]!.hold.toNumber()).toBeLessThanOrEqual(100);
@@ -76,8 +77,8 @@ describe('strike, take and recover (spec 02, The simulation, steps 3–5)', () =
   });
 
   it('gives the same map for one advance as for many', () => {
-    const one = advance(initialState(5), 1800, 'focus');
-    let many = initialState(5);
+    const one = advance(initialState(5, 'lilith'), 1800, 'focus');
+    let many = initialState(5, 'lilith');
     for (let t = 0; t < 1800; t += 0.7) many = advance(many, Math.min(0.7, 1800 - t), 'focus');
     expect(many.map).toEqual(one.map);
     expect(many.hive).toEqual(one.hive);

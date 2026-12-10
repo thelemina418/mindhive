@@ -32,13 +32,15 @@ describe('a later shell in play (spec 06, Shells)', () => {
     const s = crafted({ '6,0': { side: 'hive', hold: D(100) } }, 0, 'ghagsheblah');
     const later = advance(s, 600, 'focus');
     expect(later.map.cells['6,0']!.side).toBe('shell');
-    expect(later.map.cells['6,0']!.hold.toNumber()).toBeCloseTo(4000 * TUNING.ladder.holds ** 6 * 1.25 ** 6, 6);
+    // Her full hold at depth 6: `holds.shell` × her entries in the ladder's holds and growth tables (place 6, the
+    // tables' eighth, Naamah's first): 17 000 × 1.2519 × 1.2022^6.
+    expect(later.map.cells['6,0']!.hold.toNumber()).toBeCloseTo(TUNING.holds.shell * TUNING.ladder.holds[7]! * TUNING.ladder.growth[7]! ** 6, 6);
   });
 
   it('falls when its own heart is taken, and not at Lilith’s', () => {
     const s = lastCell();
-    // Lilith's heart's cell is ordinary ground here, already held.
-    expect(s.map.cells[LILITH_HEART]!.side).toBe('hive');
+    // Lilith's heart's cell is a gap on Gha'agsheblah's formation: her fall reads her own heart alone.
+    expect(s.map.cells[LILITH_HEART]).toBeUndefined();
     expect(fallen(s)).toBe(false);
     const after = advance(s, 1, 'focus');
     expect(fallen(after)).toBe(true);
@@ -51,7 +53,9 @@ describe('a later shell in play (spec 06, Shells)', () => {
 
   it('is named by the Goal', () => {
     const s = crafted({ '2,0': { side: 'hive', yield: 4 } }, 20, 'samael');
-    expect(goal(s)).toBe('Deploy a comb on a deposit');
+    // No honey: the comb's line waits for the buildings panel (#305).
+    expect(goal(s)).toBe("Take Samael's heart");
+    expect(goal({ ...s, honey: D(1e6) })).toBe('Place a comb on a deposit');
     expect(goal({ ...s, buildings: { '2,0': 'comb' } })).toBe("Take Samael's heart");
     expect(goal(advance(lastCell(), 1, 'focus'))).toBe('Swarm');
   });
@@ -59,10 +63,10 @@ describe('a later shell in play (spec 06, Shells)', () => {
   it('is named by the return report: its fall, and the cells to its heart', () => {
     const fell = acted(advanceTo(focused(lastCell()), 2 * MIN), { type: 'endFocus', at: 2 * MIN });
     expect(returnReport(fell)[0]).toEqual({ kind: 'falls', name: "Gha'agsheblah falls", value: '1 min in', detail: null });
-    // Samael's heart is 16 cells from the Heart; the hive holds ground within 1 of the Heart, and takes more in 50 minutes.
+    // Samael's heart is 20 cells from the Heart along the ground; the hive holds ground within 1 of the Heart, and takes more in 50 minutes.
     const ended = acted(advanceTo(focused(initialState(5, 'samael')), 50 * MIN), { type: 'endFocus', at: 50 * MIN });
     const line = returnReport(ended).find((l) => l.kind === 'heart');
-    expect(line).toMatchObject({ name: 'Samael', detail: 'was 15' });
+    expect(line).toMatchObject({ name: 'Samael', detail: 'was 19' });
     expect(line?.value).toMatch(/^\d+ cells to her heart$/);
   });
 });

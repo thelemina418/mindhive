@@ -57,6 +57,6 @@ describe('habits', () => {
 
   it('change nothing of the hive', () => {
     const s = acted(habited(), { type: 'setIntention', habit: 'h1', minutes: 30, at: 0 }, { type: 'renameHabit', habit: 'h2', name: 'Run', at: 0 });
-    expect({ ...s, habits: [], habitCount: 0, heldSinceBivouac: [], intentions: {} }).toEqual({ ...initialState(), clock: 0 });
+    expect({ ...s, habits: [], habitCount: 0, heldSinceBivouac: [], intentions: {} }).toEqual({ ...initialState(0, 'lilith'), clock: 0 });
   });
 });

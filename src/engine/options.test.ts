@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { advance, advanceTo, allowance, apply, initialState, optionsHeld, planetLevel, planetReadout, planReadout, showsPlanets, type GameState } from './engine';
+import { advance, advanceTo, allowance, apply, initialState, optionsHeld, planetLevel, planetReadout, buildingsReadout, showsPlanets, type GameState } from './engine';
 import { lastCell } from './ground.test-helper';
 import { acted, habited } from './cadence.test-helper';
-import { planned } from './plan-edits.test-helper';
+import { FOUR_COMBS, placed } from './saved.test-helper';
 
 /** A new game with `planetTime` already credited: hours play could reach, spread to keep the test fast. */
 const withTime = (planetTime: GameState['planetTime'], state: GameState = initialState()): GameState => ({ ...state, planetTime });
@@ -36,14 +36,14 @@ describe('allowance from planets (spec 07, Settled)', () => {
     expect(allowance(s)).toEqual({ used: 0, total: 4 });
   });
 
-  it('the build plan’s readout gives used of total, and the planets’ points as one figure (story 44)', () => {
-    expect(planReadout(habited()).allowance).toBe('0 of 3');
-    expect(planReadout(withTime({ Sun: 24 * 3600, Moon: 5 * 3600 }, habited())).allowance).toBe('0 of 6 · 3 from planets');
+  it('the buildings panel’s readout gives used of total, and the planets’ points as one figure (story 44)', () => {
+    expect(buildingsReadout(habited()).allowance).toBe('0 of 3');
+    expect(buildingsReadout(withTime({ Sun: 24 * 3600, Moon: 5 * 3600 }, habited())).allowance).toBe('0 of 6 · 3 from planets');
   });
 
   it('a session that crosses ☉’s level 3 grants its point from the next played second', () => {
-    // ☉ 20 minutes short of level 3, a plan of four combs: the fourth waits on points until the level is crossed.
-    const start = acted(planned(withTime({ Sun: SUN_3 - 20 * 60 }, habited()), ['comb', 'comb', 'comb', 'comb']), { type: 'beginFocus', habit: 'h1', minutes: 50, at: 0 });
+    // ☉ 20 minutes short of level 3, four comb sites: the fourth waits on points until the level is crossed.
+    const start = acted(placed(withTime({ Sun: SUN_3 - 20 * 60 }, habited()), FOUR_COMBS), { type: 'beginFocus', habit: 'h1', minutes: 50, at: 0 });
     const before = advance(start, 20 * 60 - 1, 'focus');
     expect(allowance(before)).toEqual({ used: 3, total: 3 });
     const after = advance(advance(before, 1, 'focus'), 1, 'focus');

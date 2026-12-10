@@ -1,18 +1,24 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { depthOf, fullShellHold, heartOf, initialState, layOut, levelPrice, NO_STRENGTH, planReadout, price, SHELLS, shellAt, shellById, shellOf, TUNING } from './engine';
+import { depthOf, fullShellHold, groundOf, heartOf, initialState, layOut, levelPrice, NO_STRENGTH, buildingsReadout, price, SHELLS, shellAt, shellById, shellOf, TUNING } from './engine';
+import { rectangle } from './formation';
+import { RECTANGLES_BEFORE_304 } from './shells';
 
 /** Lilith's layouts by seed, recorded from chunk 05's `layOut(seed)` before the shells came into one table: each cell's side, hold and yield. */
 const before = JSON.parse(readFileSync(join(import.meta.dirname, 'fixtures/lilith-layouts.json'), 'utf8')) as Record<string, Record<string, unknown>>;
 
+/** Lilith as she stood before #304, on her rectangle of `RECTANGLES_BEFORE_304`'s columns by rows: an attempt saved on it plays on from it (`groundOf`). */
+const LILITH_RECTANGLE = groundOf(shellById('lilith'), Object.fromEntries(rectangle(RECTANGLES_BEFORE_304.columns[0], RECTANGLES_BEFORE_304.rows[0]).cells.map((key) => [key, {}])));
+
 /** A layout as the fixture records it: each cell's side, hold and yield by key, in the order laid out. */
-const recorded = (seed: number, shell = SHELLS[0]!) =>
+const recorded = (seed: number, shell = LILITH_RECTANGLE) =>
   Object.fromEntries(Object.entries(layOut(seed, shell).cells).map(([k, c]) => [k, [c.side, c.hold.toNumber(), c.yield]]));
 
 describe('the shells (spec 06, Shells)', () => {
-  it('runs in ladder order from Lilith to Thaumiel, each with the sphere it is averse to', () => {
+  it('runs in ladder order from Naamah, averse to none, then Lilith to Thaumiel, each with the sphere it is averse to', () => {
     expect(SHELLS.map((s) => `${s.name} · ${s.averse}`)).toEqual([
+      'Naamah · null',
       'Lilith · Malkuth',
       'Gamaliel · Yesod',
       'Samael · Hod',
@@ -27,61 +33,95 @@ describe('the shells (spec 06, Shells)', () => {
     ]);
   });
 
-  it('finds each named shell by its place on the ladder, Lilith at 0, numbered shells past Thaumiel, and none below Lilith', () => {
-    const places = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
-    expect(places.map((p) => shellAt(p).name)).toEqual(['Lilith', 'Gamaliel', 'Samael', "A'arab Zaraq", 'Thagirion', 'Golachab', "Gha'agsheblah", 'Choronzon', 'Satariel', 'Ghagiel', 'Thaumiel']);
+  it('finds each named shell by its place on the ladder, Naamah at −1, Lilith at 0, numbered shells past Thaumiel, and none below Naamah', () => {
+    const places = [-1, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+    expect(places.map((p) => shellAt(p).name)).toEqual(['Naamah', 'Lilith', 'Gamaliel', 'Samael', "A'arab Zaraq", 'Thagirion', 'Golachab', "Gha'agsheblah", 'Choronzon', 'Satariel', 'Ghagiel', 'Thaumiel']);
     expect(places.map((p) => shellAt(p).place)).toEqual(places);
     expect(shellAt(11).name).toBe('Shell 11');
-    expect(() => shellAt(-1)).toThrow();
+    expect(() => shellAt(-2)).toThrow();
     expect(() => shellAt(1.5)).toThrow();
   });
 
-  it('lays Lilith out from a seed exactly as before the ladder, cell for cell', () => {
+  it('lays Lilith’s rectangle out from a seed exactly as before the ladder, cell for cell, so an attempt saved on it plays on', () => {
+    expect(LILITH_RECTANGLE).not.toBe(shellById('lilith'));
+    // The fixture's holds are chunk 05's, 4000 × 1.25^depth (×6 at her heart); #308 re-tuned the holds,
+    // so each of her cells now holds her full hold, its side and deposit as recorded.
+    const heart = heartOf(LILITH_RECTANGLE);
     for (const [seed, cells] of Object.entries(before)) {
       expect(Object.keys(recorded(Number(seed)))).toEqual(Object.keys(cells));
-      expect(recorded(Number(seed))).toEqual(cells);
+      const retuned: Record<string, unknown> = {};
+      for (const [key, cell] of Object.entries(cells)) {
+        const [side, hold, deposit] = cell as [string, number, number];
+        if (side === 'shell') expect(hold / (4000 * 1.25 ** depthOf(LILITH_RECTANGLE, key) * (key === heart ? 6 : 1)), key).toBeCloseTo(1, 12);
+        retuned[key] = [side, side === 'shell' ? fullShellHold(LILITH_RECTANGLE, key).toNumber() : hold, deposit];
+      }
+      expect(recorded(Number(seed))).toEqual(retuned);
     }
   });
 
-  it('starts a new game, and a game with no shell named, on Lilith', () => {
-    expect(shellOf(initialState(3)).name).toBe('Lilith');
-    expect(initialState(3).map).toEqual(layOut(3, shellById('lilith')));
+  it('starts a new game, and a game with no shell named, on Naamah (#305)', () => {
+    expect(shellOf(initialState(3)).name).toBe('Naamah');
+    expect(initialState(3).map).toEqual(layOut(3, shellById('naamah')));
   });
 
-  it('makes each later shell larger than the one before, and Choronzon largest of all', () => {
+  it('never reads Naamah on a rectangle: no attempt was laid out on one of hers', () => {
+    const naamah = shellById('naamah');
+    expect(groundOf(naamah, LILITH_RECTANGLE.formation.cells.reduce((o, k) => ({ ...o, [k]: {} }), {}))).toBe(naamah);
+  });
+
+  it('lays Naamah’s court deposit, ×4 at 3,-2, on every seed, and rolls every other cell as the seed always did', () => {
+    const naamah = shellById('naamah');
+    const { deposits: _fixed, ...bare } = naamah.formation;
+    const unfixed = { ...naamah, formation: bare };
+    for (const seed of [0, 1, 2, 3, 4, 5, 6, 7]) {
+      const [cells, rolled] = [layOut(seed, naamah).cells, layOut(seed, unfixed).cells];
+      expect(cells['3,-2']!.yield).toBe(4);
+      for (const key of Object.keys(cells)) if (key !== '3,-2') expect(cells[key]!.yield, key).toBe(rolled[key]!.yield);
+    }
+  });
+
+  it('lays each out on her formation, her heart no shallower than the one before’s to Gha’agsheblah, Choronzon’s deepest of all', () => {
     const sizes = SHELLS.map((s) => Object.keys(layOut(1, s).cells).length);
-    expect(sizes[0]).toBe(135);
-    expect(sizes.at(-1)).toBe(39 * 21);
-    // Choronzon (place 7) is the biggest wall in ground as in holds (#291); past her each supernal shell is larger than the one before, and than Gha'agsheblah.
-    const climb = [...sizes.slice(0, 7), ...sizes.slice(8)];
-    for (let i = 1; i < climb.length; i++) expect(climb[i]).toBeGreaterThan(climb[i - 1]!);
-    expect(Math.max(...sizes)).toBe(sizes[7]);
+    expect(sizes).toEqual(SHELLS.map((s) => s.formation.cells.length));
+    expect(sizes.slice(0, 2)).toEqual([27, 58]);
+    // A shell grows harder by formation, not area (spec 02, Formations): her heart lies deeper along the ground.
+    const depths = SHELLS.map((s) => depthOf(s, heartOf(s)));
+    expect(depths).toEqual([7, 17, 19, 20, 20, 22, 24, 29, 54, 38, 48, 53]);
+    for (let i = 1; i < 8; i++) expect(depths[i]).toBeGreaterThanOrEqual(depths[i - 1]!);
+    // The supernal shells lie shallower past the Abyss, each deeper than the one before.
+    for (let i = 10; i < 12; i++) expect(depths[i]).toBeGreaterThan(depths[i - 1]!);
+    expect(Math.max(...depths)).toBe(depths[8]);
   });
 
   it('makes each later shell hold harder at the same depth, and Choronzon hardest of all', () => {
-    const at = '2,1';
-    expect(depthOf(at)).toBe(3);
+    // Beside the Heart: depth 1 on every formation.
+    const at = '1,0';
+    for (const s of SHELLS) expect(depthOf(s, at), s.id).toBe(1);
     const holds = SHELLS.map((s) => fullShellHold(s, at).toNumber());
-    // Choronzon (place 7) holds × abyss.holds over her place, more than the supernal shells past her; each of them holds harder than the one before her.
-    const climb = [...holds.slice(0, 7), ...holds.slice(8)];
+    // Naamah (place −1) holds softest. Choronzon (place 7) holds × abyss.holds over her place, more than the supernal shells past her; each of them holds harder than the one before her.
+    const climb = [...holds.slice(0, 8), ...holds.slice(9)];
     for (let i = 1; i < climb.length; i++) expect(climb[i]).toBeGreaterThan(climb[i - 1]!);
-    expect(Math.max(...holds)).toBe(holds[7]);
+    expect(Math.max(...holds)).toBe(holds[8]);
   });
 
-  it('puts the Heart at column 0 and the shell’s heart at the last column, both on the middle row', () => {
+  it('puts the Heart at the origin and the shell’s heart on her ground, deep along it', () => {
     for (const s of SHELLS) {
       const { cells } = layOut(9, s);
-      expect(depthOf(heartOf(s))).toBe(s.columns - 1);
+      expect(heartOf(s)).toBe(s.formation.shellHeart);
+      // Naamah's heart lies shallow, 7 deep: the threshold falls within a session or two.
+      expect(depthOf(s, heartOf(s)), s.id).toBeGreaterThanOrEqual(s.id === 'naamah' ? 7 : 17);
       expect(cells[heartOf(s)]!.side).toBe('shell');
       expect(cells[heartOf(s)]!.yield).toBe(1);
       expect(cells['0,0']!.side).toBe('hive');
     }
-    expect(heartOf(SHELLS.at(-1)!)).toBe('38,0');
+    expect(heartOf(SHELLS.at(-1)!)).toBe('-12,11');
   });
 
   it('prices strength and buildings at Lilith’s × `ladder.prices` a place, rounded to whole honey', () => {
     // Lilith keeps spec 05's prices: a comb 150 honey, a fort 400, the first level of stingers 10 000.
-    expect(planReadout(initialState(5)).kinds.map((k) => k.price)).toEqual(['150 honey', '400 honey', '150 honey']);
+    expect(buildingsReadout(initialState(5, 'lilith')).kinds.map((k) => k.price)).toEqual(['150 honey', '400 honey']);
+    // Naamah, one rung below Lilith: a comb 86 honey, a fort 229 (#305; provisional, #308 re-derives).
+    expect(buildingsReadout(initialState(5)).kinds.map((k) => k.price)).toEqual(['86 honey', '229 honey']);
     for (const s of SHELLS) {
       const factor = TUNING.ladder.prices ** s.place;
       expect([price(s, 'comb'), price(s, 'fort')]).toEqual([Math.round(150 * factor), Math.round(400 * factor)]);

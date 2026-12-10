@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { advanceTo, depthOf, initialState, permits, returnReport, type Cell, type GameState } from './engine';
 import { D } from './num';
 import { acted, focusing, habited, hiddenAt } from './cadence.test-helper';
-import { crafted, LILITH_HEART } from './ground.test-helper';
+import { crafted, LILITH, LILITH_HEART } from './ground.test-helper';
+import { focusingPlaced } from './saved.test-helper';
 
 const MIN = 60_000;
 
@@ -12,7 +13,7 @@ const kinds = (s: GameState) => returnReport(s).map((l) => l.kind);
 /** A game whose hive holds every cell but Lilith's heart, at `hold`, its clock started at 0. */
 function besieged(hold: number): GameState {
   const cells: Record<string, Partial<Cell>> = {};
-  for (const key of Object.keys(initialState(5).map.cells)) cells[key] = { side: 'hive', hold: D(100) };
+  for (const key of Object.keys(initialState(5, 'lilith').map.cells)) cells[key] = { side: 'hive', hold: D(100) };
   cells[LILITH_HEART] = { side: 'shell', hold: D(hold) };
   return advanceTo(crafted(cells, 100), 0);
 }
@@ -24,7 +25,7 @@ function besieged(hold: number): GameState {
  */
 function stalledFocus(minutes: number): GameState {
   const cells: Record<string, Partial<Cell>> = {};
-  for (const key of Object.keys(initialState(5).map.cells)) if (depthOf(key) <= 2) cells[key] = { side: 'hive', hold: D(100) };
+  for (const key of Object.keys(initialState(5, 'lilith').map.cells)) if (depthOf(LILITH, key) <= 2) cells[key] = { side: 'hive', hold: D(100) };
   return acted(advanceTo(crafted(cells, 20), 0), { type: 'createHabit', name: 'Writing', planet: 'Moon', at: 0 }, { type: 'beginFocus', habit: 'h1', minutes, at: 0 });
 }
 
@@ -38,21 +39,22 @@ describe('the return report (spec 03, The return report)', () => {
     ]);
   });
 
-  it('names what changed in a 50-minute session', () => {
-    // From a new game (seed 0) the hive takes 31 cells, still advancing at End, 7 of them deposits (five ×4, two ×8).
-    // A comb deploys on the first 150 honey and a fort on the next 400 (spec 04); the comb's ×3 more than pays for both by the end, and ☉'s level 1 at 30 minutes blesses the harvest ×1.01 after.
-    const s = acted(advanceTo(focusing(50), 50 * MIN), { type: 'endFocus', at: 50 * MIN });
+  it('names what changed in an hour-long session', () => {
+    // From a new game (seed 0) the hive takes 16 cells, still advancing at End, 1 of them a deposit (the ×4; since #308 not yet at 50 minutes).
+    // A comb site on 0,1 is raised on the first 150 honey and a fort site on 1,0 on the next 400 (spec 04); the comb's ×3 more than pays for both by the end, and ☉'s level 1 at 30 minutes blesses the harvest ×1.01 after.
+    const s = acted(advanceTo(focusingPlaced(habited(), [['comb', '0,1'], ['fort', '1,0']], 60), 60 * MIN), { type: 'endFocus', at: 60 * MIN });
     expect(returnReport(s)).toEqual([
-      { kind: 'header', name: '50 min of focus', value: 'Writing', detail: null },
-      { kind: 'ground', name: 'Ground', value: '4 → 35', detail: '+31 taken' },
-      { kind: 'deposits', name: 'Deposits', value: '+7', detail: '×4 ×4 ×4 ×4 ×4 ×8 ×8' },
+      { kind: 'header', name: '60 min of focus', value: 'Writing', detail: null },
+      { kind: 'ground', name: 'Ground', value: '4 → 20', detail: '+16 taken' },
+      { kind: 'deposits', name: 'Deposits', value: '+1', detail: '×4' },
       { kind: 'deployed', name: 'Deployed', value: '2', detail: 'comb · fort' },
-      { kind: 'honey', name: 'Honey', value: '+13\u2009445', detail: null },
-      { kind: 'bees', name: 'Bees', value: '+61', detail: '461' },
-      { kind: 'heart', name: 'Lilith', value: '10 cells to her heart', detail: 'was 13' },
+      { kind: 'honey', name: 'Honey', value: '+6\u2009543', detail: null },
+      { kind: 'bees', name: 'Bees', value: '+58', detail: '458' },
+      // Along the ground: her heart is 17 deep, 16 from the Heart's ring.
+      { kind: 'heart', name: 'Lilith', value: '13 cells to her heart', detail: 'was 16' },
       { kind: 'level', name: '☉ Sun', value: 'level 1', detail: null },
       { kind: 'level', name: '☽ Moon', value: 'level 1', detail: null },
-      { kind: 'banked', name: 'Breather banked', value: '10 min', detail: null },
+      { kind: 'banked', name: 'Breather banked', value: '12 min', detail: null },
     ]);
   });
 

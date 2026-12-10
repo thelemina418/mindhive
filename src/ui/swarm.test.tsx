@@ -114,7 +114,8 @@ describe('the Swarm control (spec 06, UI)', () => {
     expect(map.getAttribute('data-shell')).toBe('gamaliel');
     expect(map.querySelectorAll('.bee')).toHaveLength(0);
     expect(map.querySelector('.shell-heart')).not.toBeNull();
-    expect(panelRows(app.root)).toEqual(['Lilith · defeated 1 · bounty 3', 'Gamaliel · not yet defeated · bounty 18']);
+    // A game begun on Lilith, as before Naamah: Naamah is open, not fallen (#305).
+    expect(panelRows(app.root)).toEqual(['Naamah · not yet defeated · bounty 6', 'Lilith · defeated 1 · bounty 3', 'Gamaliel · not yet defeated · bounty 18']);
     expect(text(app.root.querySelector('.goal'))).toBe("Take Gamaliel's heart");
   });
 
@@ -122,7 +123,7 @@ describe('the Swarm control (spec 06, UI)', () => {
     const app = inBrowser(lastCell()).open();
     await afterTheFall(app);
     await app.click('Swarm');
-    (app.root.querySelector('[data-cell="14,0"]') as SVGElement).dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    (app.root.querySelector('[data-cell="8,0"]') as SVGElement).dispatchEvent(new MouseEvent('click', { bubbles: true }));
     await Promise.resolve();
     app.redraw();
     const inspector = app.root.querySelector('.inspector')!;
@@ -145,8 +146,8 @@ describe('the Swarm control (spec 06, UI)', () => {
     expect(map.getAttribute('data-shell')).toBe('gamaliel');
     expect(map.querySelectorAll('.bee').length).toBeGreaterThan(0);
     expect(buttonNamed(app.root, 'Begin focus')).toBeDefined();
-    // The Goal's first line, as on every attempt; the heart comes once a comb stands on a deposit.
-    expect(text(app.root.querySelector('.goal'))).toBe('Deploy a comb on a deposit');
+    // No honey yet, so no buildings panel: the comb's line waits for it, and the Goal names her heart (#305).
+    expect(text(app.root.querySelector('.goal'))).toBe("Take Gamaliel's heart");
   });
 
   it('asks once, in one line, from a shell that still stands', async () => {

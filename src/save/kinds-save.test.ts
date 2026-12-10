@@ -27,7 +27,7 @@ describe('version 11 of the save: the spur and the nectary (spec 07)', () => {
   it('round-trips spurs and nectaries deployed and lost exactly', () => {
     const state: GameState = { ...played, buildings: { '0,1': 'spur', '1,0': 'nectary' }, hive: { ...played.hive, deployed: { comb: 0, fort: 0, spur: 2, nectary: 3 }, buildingsLost: { comb: 0, fort: 0, spur: 1, nectary: 2 } } };
     const text = createSaveStore(fakeStorage()).exportText(state);
-    expect(JSON.parse(text).version).toBe(12);
+    expect(JSON.parse(text).version).toBe(13);
     expect(createSaveStore(fakeStorage()).importText(text)).toEqual({ ok: true, state });
   });
 
@@ -42,8 +42,8 @@ describe('version 11 of the save: the spur and the nectary (spec 07)', () => {
 });
 
 describe('version 11 of the save: the nurse (spec 07)', () => {
-  it('migrates a version 10 save to a nurse share of 0 and no nurses, its soldiers’ share and build plan as they were', () => {
-    const state: GameState = { ...played, orders: { ...played.orders, soldiers: 55 }, buildPlan: { kinds: ['fort', 'comb'], next: 1 } };
+  it('migrates a version 10 save to a nurse share of 0 and no nurses, its soldiers’ share as it was', () => {
+    const state: GameState = { ...played, orders: { ...played.orders, soldiers: 55 } };
     const loaded = createSaveStore(fakeStorage({ [KEY]: v10(state) })).load();
     expect(loaded).toEqual(state);
     expect(loaded!.orders).toEqual({ soldiers: 55, nurses: 0, push: 'wide', rally: null });

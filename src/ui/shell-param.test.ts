@@ -1,7 +1,8 @@
 /** `?shell=` in development builds (spec 06, The map): a new game on any shell, for `npm run measure`. */
 import { describe, expect, it } from 'vitest';
 import { shellParam, standing } from './shell-param';
-import { bees, holdsNurses, initialState, kindsHeld, deploySite, posts, HEART } from '../engine/engine';
+import { bees, holdsNurses, initialState, kindsHeld, posts, HEART } from '../engine/engine';
+import { siteFor } from '../pace/sites';
 
 describe('the development shell', () => {
   it('names the shell a new game begins on', () => {
@@ -10,8 +11,8 @@ describe('the development shell', () => {
     for (const shell of ['choronzon', 'satariel', 'ghagiel', 'thaumiel'] as const) expect(shellParam(`?shell=${shell}`)).toBe(shell);
   });
 
-  it('begins on Lilith without a shell of the ladder named', () => {
-    for (const search of ['', '?shell=', '?shell=kether', '?speed=30']) expect(shellParam(search), search).toBe('lilith');
+  it('begins on Naamah without a shell of the ladder named', () => {
+    for (const search of ['', '?shell=', '?shell=kether', '?speed=30']) expect(shellParam(search), search).toBe('naamah');
   });
 });
 
@@ -20,7 +21,7 @@ describe('the development spur (spec 07, for `npm run measure -- --spur`)', () =
     const fresh = initialState(5, 'ghagsheblah');
     const s = standing('?shell=ghagsheblah&standing=spur', fresh);
     expect(kindsHeld(s)).toContain('spur');
-    expect(Object.entries(s.buildings)).toEqual([[deploySite(fresh, 'spur'), 'spur']]);
+    expect(Object.entries(s.buildings)).toEqual([[siteFor(fresh, 'spur'), 'spur']]);
     expect(s.hive.deployed.spur).toBe(1);
   });
 
@@ -32,8 +33,9 @@ describe('the development spur (spec 07, for `npm run measure -- --spur`)', () =
 
 describe('the development nectary (spec 07, for `npm run measure -- --nectary`)', () => {
   it('plays a new game forward to its first nectary site, with ♀ at level 2, and a nectary standing there between deposits', () => {
+    // From seed 1, Gha'agsheblah's first site comes at about 58 minutes; since #308 seed 5's comes within no two hours.
     for (const shell of ['lilith', 'ghagsheblah'] as const) {
-      const s = standing(`?shell=${shell}&standing=nectary`, initialState(5, shell));
+      const s = standing(`?shell=${shell}&standing=nectary`, initialState(1, shell));
       const [site, ...others] = Object.entries(s.buildings).filter(([, kind]) => kind === 'nectary');
       expect(kindsHeld(s), shell).toContain('nectary');
       expect(others, shell).toEqual([]);

@@ -1,11 +1,12 @@
 /**
  * The rally marker (spec 04, Orders): one cell of the map, or none, set in
- * tending. Soldiers favour front cells near it (its pull is in `pushKey`),
- * and deployment breaks its ties toward it. Pure.
+ * tending. Soldiers favour front cells near it (its pull is in `pushKey`).
+ * It steers soldiers only (ADR 0018); the plain player's sites break their
+ * ties toward it (`src/pace/sites.ts`). Pure.
  */
 import { byKey, front } from './front';
 import { depthOf, distance } from './map';
-import { CHORONZON } from './shells';
+import { CHORONZON, shellOf, type Shell } from './shells';
 import { TUNING } from './tuning';
 import type { GameState, OrderReadout } from './state';
 
@@ -20,14 +21,14 @@ export const scattered = (state: GameState): boolean => state.ladder.shell === C
 export const rallyInEffect = (state: GameState): string | null => (scattered(state) ? null : state.orders.rally);
 
 /**
- * Deployment's tie-break (spec 04, Buildings), as a sort's comparison: among
+ * The plain player's tie-break for its sites (`src/pace/sites.ts`), as a sort's comparison: among
  * cells its own rule ranks equal, the one nearest the rally marker first,
  * then by key. With no marker, by key alone.
  */
 export const byRally =
-  (rally: string | null) =>
+  (shell: Shell, rally: string | null) =>
   (a: string, b: string): number =>
-    (rally === null ? 0 : distance(a, rally) - distance(b, rally)) || byKey(a, b);
+    (rally === null ? 0 : distance(shell, a, rally) - distance(shell, b, rally)) || byKey(a, b);
 
 /**
  * The rally readout (spec 04, Orders): the marker's depth and how many front
@@ -38,12 +39,13 @@ export function rallyReadout(state: GameState): OrderReadout {
   if (scattered(state)) return { name: 'Rally', value: 'scattered by Choronzon', effect: null };
   const rally = rallyInEffect(state);
   if (rally === null) return { name: 'Rally', value: 'none', effect: null };
-  const near = front(state).filter((key) => distance(key, rally) <= TUNING.rally.near).length;
-  return { name: 'Rally', value: `depth ${depthOf(rally)}`, effect: `${near} front ${near === 1 ? 'cell' : 'cells'} near` };
+  const shell = shellOf(state);
+  const near = front(state).filter((key) => distance(shell, key, rally) <= TUNING.rally.near).length;
+  return { name: 'Rally', value: `depth ${depthOf(shell, rally)}`, effect: `${near} front ${near === 1 ? 'cell' : 'cells'} near` };
 }
 
 /** The first of `keys`, equally ranked candidate cells, by `byRally`; null with none. */
-export const nearestRally = (keys: readonly string[], rally: string | null): string | null => [...keys].sort(byRally(rally))[0] ?? null;
+export const nearestRally = (shell: Shell, keys: readonly string[], rally: string | null): string | null => [...keys].sort(byRally(shell, rally))[0] ?? null;
 
 /** Whether `setRally` would change something: a cell of the map or none, and not the marker set. Never on Choronzon, who scatters it. */
 export const mayRally = (state: GameState, rally: string | null): boolean =>

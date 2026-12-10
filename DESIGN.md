@@ -8,6 +8,7 @@ colors:
   hive: "#f1e3b4"
   wax: "#8f7240"
   brood: "#2a1806"
+  shell-naamah: "#d4808c"
   shell-lilith: "#b9a6d4"
   shell-gamaliel: "#8fa8d8"
   shell-samael: "#7fc4b0"
@@ -104,7 +105,7 @@ components:
 
 <!-- impeccable:design-map -->
 Name: Mindhive
-Colors: primary: gold #c9a45c; neutral: ground #0b0a08; the hive: hive #f1e3b4 (honey), wax #8f7240, brood #2a1806; each shell its own hue: shell-lilith #b9a6d4, shell-gamaliel #8fa8d8, shell-samael #7fc4b0, shell-aarab-zaraq #8cc490, shell-thagirion #b4b8c4, shell-golachab #d085a8, shell-ghagsheblah #7f8ee0, shell-choronzon #6fbcc0, shell-satariel #9aa6b8, shell-ghagiel #c09ae0, shell-thaumiel #d4dcec, shell-numbered #a29ab0
+Colors: primary: gold #c9a45c; neutral: ground #0b0a08; the hive: hive #f1e3b4 (honey), wax #8f7240, brood #2a1806; each shell its own hue: shell-naamah #d4808c, shell-lilith #b9a6d4, shell-gamaliel #8fa8d8, shell-samael #7fc4b0, shell-aarab-zaraq #8cc490, shell-thagirion #b4b8c4, shell-golachab #d085a8, shell-ghagsheblah #7f8ee0, shell-choronzon #6fbcc0, shell-satariel #9aa6b8, shell-ghagiel #c09ae0, shell-thaumiel #d4dcec, shell-numbered #a29ab0
 Fonts: EB Garamond (body, readout, label, clock); Noto Sans Symbols with Noto Sans Symbols 2 (symbol); monospace (save-text)
 Spacing: hairline 0.15rem, xs 0.2rem, sm 0.5rem, md 0.75rem, lg 1rem, xl 2rem
 Radius: none 0
@@ -149,7 +150,7 @@ Do:
 - Do let the focus clock be the pause control: a boxless button named Pause or Resume, with an engraved two-bar or outline-triangle mark beside the digits. There is no separate Pause button.
 - Do let Begin focus start a session at once from the plan (habit and length kept between sessions), with `▾` beside it to change the plan; in tending the clock shows the plan's length with its habit beside it at the label size, and in focus the status word carries the habit (`In focus · Writing ☉`). On phones the habit yields first.
 - Do lay the hive screen out as one frame (#301): the session bar and the ledger's strip fixed at the top; beneath them the map takes everything at the left, with one fixed line under it (`Fit`); one fixed column at the right (`clamp(20rem, 27vw, 25rem)`) holds the Inspector at the top at its fixed height, then the tabs `Orders · Strength · Buildings` and one panel, which scrolls inside itself. The bivouac keeps the frame, its panel in the panel's place. From 768×600 the page never scrolls; on phones the column falls under the map.
-- Do disclose the tabs as philosophy's Disclosure says: the column opens with the Inspector and the orders (the strip empty: one tab is not a choice); Buildings appears when the build plan would, Strength when strength would, each in its own slot, never moving after. Outside tending the tabs stay viewable and each panel draws its controls disabled.
+- Do disclose the tabs as philosophy's Disclosure says: the column opens with the Inspector and the orders (the strip empty: one tab is not a choice); Buildings appears when buildings would (spec 04, Placement and sites), Strength when strength would, each in its own slot, never moving after. Outside tending the tabs stay viewable and each panel draws its controls disabled.
 - Do keep the phone bar to one row: in a session the clock leads and only End and what may be done now stay; in tending the plan yields first. The two-column, no-scroll layout holds from 768×600.
 - Do style form fields once, globally: ground behind, a 1px gold rule, square corners, the serif, a drawn line chevron on a select, no number spinner. Lay a form on a grid, labels (small caps) in one column and controls aligned in the next, actions right under a faint rule.
 - Do give a browsing view two panes from 768px (an index at the left in the tabs' grammar, the item at the right, each scrolling inside itself); on a phone, the index or the item, with a way back.

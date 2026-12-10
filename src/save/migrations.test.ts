@@ -3,9 +3,9 @@ import { createSaveStore } from './store';
 import { encode } from './codec';
 import { envelopeSeed } from './migrations';
 import { importBuilt } from './built-import';
-import { advanceTo, bees, initialState, layOut, returnReport, type GameState, type ReportStart } from '../engine/engine';
-import { acted, focusing } from '../engine/cadence.test-helper';
-import { saved } from '../engine/plan-edits.test-helper';
+import { advanceTo, bees, initialState, layOut, returnReport, shellById, type GameState, type ReportStart } from '../engine/engine';
+import { acted, focusing, habited } from '../engine/cadence.test-helper';
+import { focusingPlaced, saved, savedMore } from '../engine/saved.test-helper';
 
 const MIN = 60_000;
 import { BUILT_V30, fakeStorage, KEY, played } from './store.test-helper';
@@ -29,15 +29,16 @@ describe('version 2 of the save: the map', () => {
     expect(map(5)).not.toEqual(map(6));
   });
 
-  it('lays out a fresh Lilith for a built save, seeded from its envelope', () => {
+  it('lays out a fresh Naamah for a built save, seeded from its envelope, as a new game (#305)', () => {
     const built = JSON.parse(BUILT_V30);
-    expect(importBuilt(built).map).toEqual(layOut(envelopeSeed(built.savedAt, built.revision), LILITH));
+    expect(importBuilt(built).map).toEqual(layOut(envelopeSeed(built.savedAt, built.revision), shellById('naamah')));
+    expect(importBuilt(built).ladder.shell).toBe('naamah');
   });
 
   it('round-trips a map exactly, holds included', () => {
-    const state = { ...played, map: initialState(99).map };
+    const state = { ...played, map: initialState(99, 'lilith').map };
     const text = createSaveStore(fakeStorage()).exportText(state);
-    expect(JSON.parse(text).version).toBe(12);
+    expect(JSON.parse(text).version).toBe(13);
     expect(createSaveStore(fakeStorage()).importText(text)).toEqual({ ok: true, state });
   });
 
@@ -113,9 +114,9 @@ describe('version 5 of the save: the return report', () => {
   it('counts the ground beyond the starting ground as taken, none lost, and no fall while Lilith stands', () => {
     const ended = acted(advanceTo(focusing(50), 50 * MIN), { type: 'endFocus', at: 50 * MIN });
     const loaded = createSaveStore(fakeStorage({ [KEY]: v4(ended) })).load()!;
-    // From a new game (seed 0) a 50-minute session takes 31 cells.
+    // From a new game (seed 0) a 50-minute session takes 14 cells.
     // Version 7 counts nothing deployed before it (spec 04).
-    expect(loaded.hive).toEqual({ ...ended.hive, soldierBrood: Math.floor(Math.floor(ended.hive.brood) * 0.35), cellsTaken: 31, cellsLost: 0, fellAt: null, deployed: { comb: 0, fort: 0, spur: 0, nectary: 0 }, buildingsLost: { comb: 0, fort: 0, spur: 0, nectary: 0 } });
+    expect(loaded.hive).toEqual({ ...ended.hive, soldierBrood: Math.floor(Math.floor(ended.hive.brood) * 0.35), cellsTaken: 14, cellsLost: 0, fellAt: null, deployed: { comb: 0, fort: 0, spur: 0, nectary: 0 }, buildingsLost: { comb: 0, fort: 0, spur: 0, nectary: 0 } });
   });
 
   it('keeps a report as its header and the breather it banked, and a session under way with no start', () => {
@@ -177,9 +178,9 @@ const startV6 = (from: ReportStart | null | undefined) => {
   return rest;
 };
 
-/** `state` as version 6 saved it: no orders, no soldier brood, no buildings, no build plan, and no deployments or losses counted. */
+/** `state` as version 6 saved it: no orders, no soldier brood, no buildings, no build plan or sites, and no deployments or losses counted. */
 const v6 = (state: GameState) => {
-  const { orders: _, buildings: __, buildPlan: ___, ...rest } = state;
+  const { orders: _, buildings: __, sites: ___, temenos: _t, ...rest } = state;
   const { soldierBrood: _s, deployed: _d, buildingsLost: _l, ...hive } = state.hive;
   const report = state.report && { ...state.report, from: startV6(state.report.from) };
   const session = { ...state.session, from: startV6(state.session.from) };
@@ -233,11 +234,11 @@ describe('version 7 of the save: the orders', () => {
 });
 
 describe('version 7 of the save: the buildings', () => {
-  it('migrates a version 6 save to the default plan at its first kind, no buildings and nothing deployed', () => {
+  it('migrates a version 6 save to no buildings and nothing deployed (and through version 13 to no sites)', () => {
     const ended = acted(advanceTo(focusing(50), 3 * MIN), { type: 'endFocus', at: 3 * MIN });
     const loaded = createSaveStore(fakeStorage({ [KEY]: v6(ended) })).load()!;
-    expect(loaded.buildPlan).toEqual({ kinds: ['comb', 'fort', 'comb'], next: 0 });
     expect(loaded.buildings).toEqual({});
+    expect(loaded.sites).toEqual({});
     expect(loaded.hive.deployed).toEqual({ comb: 0, fort: 0, spur: 0, nectary: 0 });
     expect(loaded.hive.buildingsLost).toEqual({ comb: 0, fort: 0, spur: 0, nectary: 0 });
     // The report owed keeps its start, which reads nothing deployed or lost.
@@ -253,27 +254,21 @@ describe('version 7 of the save: the buildings', () => {
     expect(beesLine(loaded)).toEqual({ kind: 'bees', name: 'Bees', value: '+2', detail: '402' });
   });
 
-  it('round-trips the buildings, the plan’s progress and the deployments exactly', () => {
-    const state = acted(advanceTo(focusing(50), 50 * MIN), { type: 'endFocus', at: 50 * MIN });
+  it('round-trips the buildings and the deployments exactly', () => {
+    const state = acted(advanceTo(focusingPlaced(habited(), [['comb', '0,1'], ['fort', '1,0']], 50), 50 * MIN), { type: 'endFocus', at: 50 * MIN });
     expect(state.hive.deployed.comb).toBe(1);
     const text = createSaveStore(fakeStorage()).exportText(state);
     expect(createSaveStore(fakeStorage()).importText(text)).toEqual({ ok: true, state });
   });
 
-  it('refuses buildings, a plan or deployments of the wrong shape', () => {
+  it('refuses buildings or deployments of the wrong shape', () => {
     const fresh = initialState();
-    const plan = fresh.buildPlan;
     const wrong: GameState[] = [
       { ...fresh, buildings: { '99,99': 'comb' } },
       { ...fresh, buildings: { '1,0': 'tower' as never } },
       // A building stands on held ground, never the Heart.
       { ...fresh, buildings: { '5,0': 'comb' } },
       { ...fresh, buildings: { '0,0': 'comb' } },
-      { ...fresh, buildPlan: { ...plan, kinds: ['comb', 'tower' as never] } },
-      { ...fresh, buildPlan: { ...plan, kinds: Array<'comb'>(9).fill('comb') } },
-      { ...fresh, buildPlan: { ...plan, next: 3 } },
-      { ...fresh, buildPlan: { ...plan, next: 0.5 } },
-      { ...fresh, buildPlan: { kinds: [], next: 1 } },
       { ...fresh, hive: { ...fresh.hive, deployed: { comb: -1, fort: 0, spur: 0, nectary: 0 } } },
       { ...fresh, hive: { ...fresh.hive, deployed: { comb: 0 } as never } },
       { ...fresh, hive: { ...fresh.hive, buildingsLost: { comb: 0, fort: 0.5, spur: 0, nectary: 0 } } },
@@ -303,18 +298,18 @@ describe('version 8 of the save: strength', () => {
   });
 
   it('round-trips the levels held exactly', () => {
-    // Two hours saved, 60 131 honey, cover stingers' first two levels (10 000 and 30 000).
-    const at = 120 * MIN;
-    const state = acted(saved(120), { type: 'buyLevel', kind: 'stingers', at }, { type: 'buyLevel', kind: 'stingers', at });
+    // 150 minutes saved and 30 more, 41 756 honey, cover stingers' first two levels (10 000 and 30 000).
+    const at = 180 * MIN;
+    const state = acted(savedMore(saved(150), 30), { type: 'buyLevel', kind: 'stingers', at }, { type: 'buyLevel', kind: 'stingers', at });
     expect(state.strength.levels.stingers).toBe(2);
     const text = createSaveStore(fakeStorage()).exportText(state);
     expect(createSaveStore(fakeStorage()).importText(text)).toEqual({ ok: true, state });
   });
 
   it('round-trips the allowance points bought exactly', () => {
-    // 130 minutes saved, 68 192 honey, cover the first point (60 000).
-    const at = 130 * MIN;
-    const state = acted(saved(130), { type: 'buyPoint', at });
+    // 150 minutes saved and 90 more, 68 887 honey, cover the first point (60 000).
+    const at = 240 * MIN;
+    const state = acted(savedMore(saved(150), 90), { type: 'buyPoint', at });
     expect(state.strength.points).toBe(1);
     const text = createSaveStore(fakeStorage()).exportText(state);
     expect(createSaveStore(fakeStorage()).importText(text)).toEqual({ ok: true, state });

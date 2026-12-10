@@ -116,13 +116,14 @@ describe('the return report (spec 07, UI)', () => {
   });
 });
 
-describe('the build plan’s allowance readout (spec 07, UI)', () => {
+describe('the buildings panel’s allowance readout (spec 07, UI)', () => {
   it('gives the planets’ points apart, as one figure', () => {
     const app = play({ Sun: SUN_3 });
+    app.host.dispatch({ type: 'place', kind: 'comb', cell: '1,0', at: 0 });
     app.host.dispatch({ type: 'beginFocus', habit: 'h1', minutes: 50, at: 0 });
-    // The first comb deploys on 150 honey, at about four minutes.
+    // The comb site is raised on 150 honey, at about four minutes.
     app.pass(5 * MIN);
-    expect(text(app.root.querySelector('[aria-label="Build plan"] .allowance'))).toBe('Allowance · 1 of 4 · 1 from planets');
+    expect(text(app.root.querySelector('[aria-label="Buildings"] .allowance'))).toBe('Allowance · 1 of 4 · 1 from planets');
   });
 });
 

@@ -40,7 +40,7 @@ Every step is a committed command (#144). This is the rewrite's runner (#231): o
 2. **Run the grid** over the seeds the targets are read on, for a span that covers the milestones being tuned:
 
    ```sh
-   npm run pace -- --hours 40 --seeds 0,1,4,5,7,42 --override brood.start=400 --override holds.growth=1.5
+   npm run pace -- --hours 40 --seeds 0,1,4,5,7,42 --override brood.start=400 --override ladder.growth.1=1.3
    ```
 
    It prints one Markdown table (`formatGrid`): a row a seed, a column per milestone with its target (`docs/design/progression-map.md`), each cell the credited hours, marked ✗ when it misses, and the chunk's checks; since spec 06 a column per shell's fall, and per-attempt columns listing each attempt in order. It exits 0 whatever is marked: it is a report, not a gate. One seed's full timeline and checks: `npm run pace -- --seed 0` (`--seed` defaults to 0, `--hours` to 80, the ladder's cap; the run ends at Gha'agsheblah's fall). The ladder's run is long: run the grid off the shared machine, in CI's `pace-grid.yml` (`docs/agents/workflow.md`, **Checks in CI**; #291), a job a variant and seed. The pace set's `run.pace.test.ts` prints the seed-0 report into CI's log.

@@ -1,15 +1,20 @@
 /**
  * The shells (spec 06, Shells): one table, `SHELLS`, in ladder order from
- * Lilith to Thaumiel, and past her the numbered shells (`shellAt`). Each entry is a shell's name, the sphere it is
- * averse to, its columns and rows, its holds, its push back and its deposit
- * odds. Shells differ by these alone, never by a rule. The numbers are read
- * from `TUNING` as the engine loads (the pace runner patches it first).
- * Imports only `TUNING`, so every module may import it.
+ * Naamah, the threshold (spec 06, Naamah, the threshold; #305), and Lilith to
+ * Thaumiel, and past her the numbered shells (`shellAt`). Each entry is a shell's name, the sphere it is
+ * averse to, its formation (spec 02, Formations), its holds, its push back
+ * and its deposit odds. Shells differ by these alone, never by a rule. The
+ * numbers are read from `TUNING` as the engine loads (the pace runner
+ * patches it first). Imports only `TUNING` and the formations, which import
+ * nothing else of the engine's, so every module may import it.
  */
+import { rectangle, type Formation } from './formation';
+import { FORMATIONS } from './formations';
+import { formationAt } from './numbered-formation';
 import { TUNING } from './tuning';
 
-/** A named shell's id, in ladder order: the Qliphoth to Gha'agsheblah, Choronzon in the Abyss, then the three supernal shells. */
-export type NamedShellId = 'lilith' | 'gamaliel' | 'samael' | 'aarab-zaraq' | 'thagirion' | 'golachab' | 'ghagsheblah' | 'choronzon' | 'satariel' | 'ghagiel' | 'thaumiel';
+/** A named shell's id, in ladder order: Naamah, the threshold, the Qliphoth to Gha'agsheblah, Choronzon in the Abyss, then the three supernal shells. */
+export type NamedShellId = 'naamah' | 'lilith' | 'gamaliel' | 'samael' | 'aarab-zaraq' | 'thagirion' | 'golachab' | 'ghagsheblah' | 'choronzon' | 'satariel' | 'ghagiel' | 'thaumiel';
 
 /** A numbered shell's id past Thaumiel, `shell-<place>`: `shell-11` and up, without end. */
 export type NumberedShellId = `shell-${number}`;
@@ -19,13 +24,13 @@ export type ShellId = NamedShellId | NumberedShellId;
 
 export interface Shell {
   readonly id: ShellId;
-  /** Its place on the ladder: Lilith 0. */
+  /** Its place on the ladder: Lilith 0, Naamah −1 (`NAAMAH_PLACE`), who takes no number. */
   readonly place: number;
   readonly name: string;
-  /** The sphere it is averse to (progression-map.md, The ladder); a numbered shell has none. */
+  /** The sphere it is averse to (progression-map.md, The ladder); Naamah and a numbered shell have none. */
   readonly averse: string | null;
-  readonly columns: number;
-  readonly rows: number;
+  /** Her ground: its cells, the Heart's and her heart's (spec 02, Formations). */
+  readonly formation: Formation;
   /** A shell cell's full hold: `base × growth^depth`, and the shell's heart × `heart`. */
   readonly holds: { readonly base: number; readonly growth: number; readonly heart: number };
   /** Each shell cell presses `base × growth^depth` hold/s on each hive cell beside it. */
@@ -37,7 +42,8 @@ export interface Shell {
 }
 
 /** Each shell's id, name and sphere, in ladder order (progression-map.md, The ladder). */
-const NAMES: readonly (readonly [NamedShellId, string, string])[] = [
+const NAMES: readonly (readonly [NamedShellId, string, string | null])[] = [
+  ['naamah', 'Naamah', null],
   ['lilith', 'Lilith', 'Malkuth'],
   ['gamaliel', 'Gamaliel', 'Yesod'],
   ['samael', 'Samael', 'Hod'],
@@ -51,48 +57,58 @@ const NAMES: readonly (readonly [NamedShellId, string, string])[] = [
   ['thaumiel', 'Thaumiel', 'Kether'],
 ];
 
+/**
+ * Naamah's place: −1, one rung below Lilith on every curve that reads a place
+ * (prices, bounty), first in the holds table (`ladder.holds`), so `Shell 11`
+ * keeps her number (spec 06, Naamah, the threshold). Nothing on screen shows a place.
+ */
+export const NAAMAH_PLACE = -1;
+
+/** Naamah's id: the shell a new game attempts, open from the start. */
+export const NAAMAH_ID: ShellId = 'naamah';
+
 /** Choronzon, the shell of Da'ath: she holds × `abyss.holds`, and her first bounty is × `abyss.bounty` (`ladder.ts`). */
 export const CHORONZON: ShellId = 'choronzon';
 
-/** The shell at `place` with its grid: holds × `ladder.holds^place` (Choronzon's × `abyss.holds` besides) and prices × `ladder.prices^place`. */
-const shellOn = (id: ShellId, place: number, name: string, averse: string | null, columns: number, rows: number): Shell => ({
+/** The holds table's entry for `place` (#308): a named shell's own, Naamah first; Shell 11's Thaumiel's × `ladder.numbered.holds`, and each numbered shell after × `ladder.numbered.step` a place. */
+function placeHolds(place: number): number {
+  const { holds, numbered } = TUNING.ladder;
+  const last = holds.length - 1 + NAAMAH_PLACE;
+  return place <= last ? holds[place - NAAMAH_PLACE]! : holds.at(-1)! * numbered.holds * numbered.step ** (place - last - 1);
+}
+
+/** A shell's growth of hold a depth at `place`: a named shell's own (`ladder.growth`), a numbered shell's `ladder.numbered.growth`. */
+const placeGrowth = (place: number): number => TUNING.ladder.growth[place - NAAMAH_PLACE] ?? TUNING.ladder.numbered.growth;
+
+/** The shell at `place` on `formation`: holds × her place's entry in the holds table (Choronzon's × `abyss.holds` besides), growing by her place's growth a depth, and prices × `ladder.prices^place`. */
+const shellOn = (id: ShellId, place: number, name: string, averse: string | null, formation: Formation): Shell => ({
   id,
   place,
   name,
   averse,
-  columns,
-  rows,
-  holds: { base: TUNING.holds.shell * TUNING.ladder.holds ** place * (id === CHORONZON ? TUNING.abyss.holds : 1), growth: TUNING.holds.growth, heart: TUNING.holds.shellHeart },
+  formation,
+  holds: { base: TUNING.holds.shell * placeHolds(place) * (id === CHORONZON ? TUNING.abyss.holds : 1), growth: placeGrowth(place), heart: TUNING.holds.shellHeart },
   pushBack: { base: TUNING.pushBack.base, growth: TUNING.pushBack.growth },
   deposits: { x8: TUNING.deposits.x8, x4: TUNING.deposits.x4 },
   prices: TUNING.ladder.prices ** place,
 });
 
-/** The named shells in ladder order, Lilith to Thaumiel. Lilith's entry is chunk 05's tables; each later one holds harder by `ladder.holds` a place, Choronzon × `abyss.holds` besides. */
-export const SHELLS: readonly Shell[] = NAMES.map(([id, name, averse], place) => shellOn(id, place, name, averse, TUNING.ladder.columns[place]!, TUNING.ladder.rows[place]!));
+/** The named shells in ladder order, Naamah, then Lilith to Thaumiel, each holding by her own entry in `ladder.holds` and `ladder.growth`, Choronzon × `abyss.holds` besides. */
+export const SHELLS: readonly Shell[] = NAMES.map(([id, name, averse], i) => shellOn(id, i + NAAMAH_PLACE, name, averse, FORMATIONS[id]));
 
-/** The last named shell's place: Thaumiel's. Past it the ladder goes on in numbered shells, without end. */
-export const LAST_NAMED = SHELLS.length - 1;
+/** The last named shell's place: Thaumiel's, 10. Past it the ladder goes on in numbered shells, without end. */
+export const LAST_NAMED = SHELLS.at(-1)!.place;
 
-/**
- * The numbered shell at `place` (past Thaumiel): Thaumiel's grid with
- * `ladder.numbered.columns` and `.rows` more every second shell, Shell 11
- * first (#291), up to `ladder.numbered.cap`; past it larger only in holds and prices.
- */
-function numbered(place: number): Shell {
-  const top = SHELLS[LAST_NAMED]!;
-  const { columns, rows, cap } = TUNING.ladder.numbered;
-  const steps = Math.ceil((place - LAST_NAMED) / 2);
-  return shellOn(`shell-${place}`, place, `Shell ${place}`, null, Math.min(top.columns + columns * steps, cap.columns), Math.min(top.rows + rows * steps, cap.rows));
-}
+/** The numbered shell at `place` (past Thaumiel), on her formation generated by rule from the place's own seed (`formationAt`). */
+const numbered = (place: number): Shell => shellOn(`shell-${place}`, place, `Shell ${place}`, null, formationAt(place));
 
 /** Each numbered shell, built once: the map keeps a shell's grid by the shell itself. */
 const NUMBERED = new Map<number, Shell>();
 
-/** The shell at `place` on the ladder (Lilith 0): a named shell up to Thaumiel, a numbered one past her. Every reader finds a shell by its place through this. */
+/** The shell at `place` on the ladder (Naamah −1, Lilith 0): a named shell up to Thaumiel, a numbered one past her. Every reader finds a shell by its place through this. */
 export function shellAt(place: number): Shell {
-  if (!Number.isSafeInteger(place) || place < 0) throw new Error(`no shell at place ${place}`);
-  if (place <= LAST_NAMED) return SHELLS[place]!;
+  if (!Number.isSafeInteger(place) || place < NAAMAH_PLACE) throw new Error(`no shell at place ${place}`);
+  if (place <= LAST_NAMED) return SHELLS[place - NAAMAH_PLACE]!;
   const known = NUMBERED.get(place);
   if (known) return known;
   const shell = numbered(place);
@@ -100,8 +116,8 @@ export function shellAt(place: number): Shell {
   return shell;
 }
 
-/** The shells from Lilith up to `place`, in ladder order. */
-export const ladderTo = (place: number): readonly Shell[] => Array.from({ length: Math.max(0, place + 1) }, (_, p) => shellAt(p));
+/** The shells from Naamah up to `place`, in ladder order. */
+export const ladderTo = (place: number): readonly Shell[] => Array.from({ length: Math.max(0, place - NAAMAH_PLACE + 1) }, (_, i) => shellAt(i + NAAMAH_PLACE));
 
 /** The place a numbered id names (`shell-11` and up, written plainly), or null. */
 function numberedPlace(x: string): number | null {
@@ -123,5 +139,48 @@ export function shellById(id: ShellId): Shell {
   return shellAt(place);
 }
 
-/** The shell a state attempts now (`state.ladder.shell`). */
-export const shellOf = (state: { readonly ladder: { readonly shell: ShellId } }): Shell => shellById(state.ladder.shell);
+/**
+ * The rectangles the shells stood on before #304, fixed for the attempts
+ * saved on them (no longer tuned, #308): each named shell's columns and
+ * rows from Lilith; a numbered shell's Thaumiel's, `numbered.columns` and
+ * `.rows` more every second shell, up to `numbered.cap`.
+ */
+export const RECTANGLES_BEFORE_304 = {
+  columns: [15, 16, 17, 19, 21, 23, 25, 41, 33, 35, 39],
+  rows: [9, 9, 11, 11, 13, 13, 15, 23, 21, 21, 21],
+  numbered: { columns: 6, rows: 2, cap: { columns: 61, rows: 47 } },
+} as const;
+
+/** The rectangle `shell` stood on before #304 (`RECTANGLES_BEFORE_304`). */
+function rectangleOf(shell: Shell): Formation {
+  const { columns: named, rows: namedRows, numbered: grow } = RECTANGLES_BEFORE_304;
+  if (shell.place <= LAST_NAMED) return rectangle(named[shell.place]!, namedRows[shell.place]!);
+  const steps = Math.ceil((shell.place - LAST_NAMED) / 2);
+  return rectangle(Math.min(named[LAST_NAMED]! + grow.columns * steps, grow.cap.columns), Math.min(namedRows[LAST_NAMED]! + grow.rows * steps, grow.cap.rows));
+}
+
+/** Each shell as she stood before #304, and a cell of that rectangle that is not of her formation, by which a saved map shows it was laid out on the rectangle. */
+const RECTANGLES = new WeakMap<Shell, { readonly shell: Shell; readonly probe: string }>();
+
+/**
+ * `shell` on the ground `cells` were laid out on: her formation, or, for an
+ * attempt saved before #304 and still being played, the rectangle she stood
+ * on then, so it plays on from the map's own cells to its swarm, and the
+ * next attempt lays out her formation (spec 02, Formations).
+ */
+export function groundOf(shell: Shell, cells: Readonly<Record<string, unknown>>): Shell {
+  // Naamah came after #304: no attempt was ever laid out on a rectangle of hers.
+  if (shell.place === NAAMAH_PLACE) return shell;
+  let known = RECTANGLES.get(shell);
+  if (!known) {
+    const formation = rectangleOf(shell);
+    const hers = new Set(shell.formation.cells);
+    known = { shell: { ...shell, formation }, probe: formation.cells.find((key) => !hers.has(key))! };
+    RECTANGLES.set(shell, known);
+  }
+  return cells[known.probe] === undefined ? shell : known.shell;
+}
+
+/** The shell a state attempts now (`state.ladder.shell`), on the ground its map was laid out on (`groundOf`). */
+export const shellOf = (state: { readonly ladder: { readonly shell: ShellId }; readonly map: { readonly cells: Readonly<Record<string, unknown>> } }): Shell =>
+  groundOf(shellById(state.ladder.shell), state.map.cells);

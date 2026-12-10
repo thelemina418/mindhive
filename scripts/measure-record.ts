@@ -10,7 +10,7 @@
  *    struck, so from the first. A cell that is not fails once, at the first
  *    frame it was not, counting the frames it was not.
  */
-import { distance } from '../src/engine/map';
+import { hexDistance as distance } from '../src/engine/map';
 import { R } from '../src/ui/geometry';
 
 /** A bee mark as one frame drew it: its identity, the cell it is at, and where it is drawn in map units. */

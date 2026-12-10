@@ -15,7 +15,9 @@
 }
 
 .map.panning,
-.map.panning .cell {
+.map.panning .cell,
+.map.carrying,
+.map.carrying .cell {
   cursor: grabbing;
 }
 

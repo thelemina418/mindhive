@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { advanceTo, apply, frontWord, grimoireEntries, hasUnseen, initialState, type GameState } from './engine';
 import { acted, focusing } from './cadence.test-helper';
-import { saved } from './plan-edits.test-helper';
+import { saved } from './saved.test-helper';
 import { gt, ZERO } from './num';
 
 const MIN = 60_000;
@@ -21,7 +21,7 @@ describe('the Grimoire’s entries (spec 03, Grimoire)', () => {
       { concept: 'Push', seen: false },
       { concept: 'Front', seen: false },
       { concept: 'Shell', seen: false },
-      { concept: 'Lilith', seen: false },
+      { concept: 'Naamah', seen: false },
     ]);
     expect(hasUnseen(fresh)).toBe(true);
   });
@@ -31,7 +31,7 @@ describe('the Grimoire’s entries (spec 03, Grimoire)', () => {
     const read = acted(fresh, { type: 'readEntry', concept: 'Heart', at: 0 });
     expect(grimoireEntries(read).find((e) => e.concept === 'Heart')!.seen).toBe(true);
     expect(hasUnseen(read)).toBe(true);
-    const all = acted(read, ...(['Bee', 'Caste', 'Order', 'Push', 'Front', 'Shell', 'Lilith'] as const).map((concept) => ({ type: 'readEntry' as const, concept, at: 0 })));
+    const all = acted(read, ...(['Bee', 'Caste', 'Order', 'Push', 'Front', 'Shell', 'Naamah'] as const).map((concept) => ({ type: 'readEntry' as const, concept, at: 0 })));
     expect(hasUnseen(all)).toBe(false);
   });
 
@@ -61,7 +61,7 @@ describe('the Grimoire’s entries (spec 03, Grimoire)', () => {
 
   /** The minute `concept` first shows and the minute its entry is first listed, playing `minutes` from a new game on `seed`; throws if the entry is ever unlisted. */
   function firstShown(concept: Shown, seed: number, minutes: number) {
-    let s = acted(advanceTo(initialState(seed), 0), { type: 'beginFocus', habit: null, minutes: null, at: 0 });
+    let s = acted(advanceTo(initialState(seed, 'lilith'), 0), { type: 'beginFocus', habit: null, minutes: null, at: 0 });
     let shows: number | null = null;
     let listedAt: number | null = null;
     let hidden = false;
@@ -91,16 +91,16 @@ describe('the Grimoire’s entries (spec 03, Grimoire)', () => {
   });
 
   it('lists Deposit from the minute one is first held', () => {
-    // On seed 4 the hive takes its first deposit 3 minutes in.
-    const { shows, listedAt } = firstShown('Deposit', 4, 15);
-    expect(shows).toBe(3);
+    // On seed 4 the hive takes its first deposit 21 minutes in.
+    const { shows, listedAt } = firstShown('Deposit', 4, 30);
+    expect(shows).toBe(21);
     expect(listedAt).toBe(shows);
   });
 
   it('lists Stall from the minute the front first reads Stalled, and keeps it once the word changes', () => {
-    // On seed 0, in 180-minute sessions, the front first stalls 495 minutes in. A stingers level bought
-    // after the third session sets it advancing again at 561.
-    let s = advanceTo(initialState(0), 0);
+    // On seed 0, in 180-minute sessions, the front first stalls 253 minutes in (73 into the second), on
+    // Lilith's formation, and reads Advancing again at 264. A stingers level is bought after the third session besides.
+    let s = advanceTo(initialState(0, 'lilith'), 0);
     let shows: number | null = null;
     let listedAt: number | null = null;
     let hidden = false;
@@ -118,7 +118,7 @@ describe('the Grimoire’s entries (spec 03, Grimoire)', () => {
       s = acted(s, { type: 'dismiss', at: end });
       if (session === 2) s = acted(s, { type: 'buyLevel', kind: 'stingers', at: end });
     }
-    expect(shows).toBe(495);
+    expect(shows).toBe(253);
     expect(listedAt).toBe(shows);
     expect(hidden).toBe(true);
   });
@@ -130,29 +130,29 @@ describe('the Grimoire’s entries (spec 03, Grimoire)', () => {
   });
 
   it('lists Strength and Stingers once the first level can be bought, and keeps them once one is', () => {
-    // Forty minutes save about 8 270 honey, forty-five about 10 470: the first stingers level costs 10 000.
-    expect(listed(saved(40))).not.toContain('Strength');
-    const rich = saved(45);
+    // 78 minutes save about 9 765 honey, 79 about 10 005: the first stingers level costs 10 000.
+    expect(listed(saved(78))).not.toContain('Strength');
+    const rich = saved(79);
     expect(listed(rich)).toEqual(expect.arrayContaining(['Strength', 'Stingers']));
-    const bought = acted(rich, { type: 'buyLevel', kind: 'stingers', at: 45 * MIN });
+    const bought = acted(rich, { type: 'buyLevel', kind: 'stingers', at: 79 * MIN });
     expect(bought.honey.toNumber()).toBeLessThan(10000);
     expect(listed(bought)).toEqual(expect.arrayContaining(['Strength', 'Stingers']));
   });
 
   it('lists Brood and Wax with the strength panel', () => {
-    expect(listed(saved(40))).not.toContain('Brood');
-    expect(listed(saved(40))).not.toContain('Wax');
-    expect(listed(saved(45))).toEqual(expect.arrayContaining(['Brood', 'Wax']));
+    expect(listed(saved(78))).not.toContain('Brood');
+    expect(listed(saved(78))).not.toContain('Wax');
+    expect(listed(saved(79))).toEqual(expect.arrayContaining(['Brood', 'Wax']));
   });
 
   it('keeps the entries in the Grimoire’s order', () => {
-    // On seed 4, three 180-minute sessions: the front stalls 495 minutes in.
-    let s = acted(advanceTo(initialState(4), 0), { type: 'createHabit', name: 'Writing', planet: 'Moon', at: 0 });
+    // On seed 4, three 180-minute sessions: the front stalls 253 minutes in.
+    let s = acted(advanceTo(initialState(4, 'lilith'), 0), { type: 'createHabit', name: 'Writing', planet: 'Moon', at: 0 });
     for (let session = 0; session < 3; session++) {
       const at = (session + 1) * 180 * MIN;
       s = acted(advanceTo(acted(s, { type: 'beginFocus', habit: 'h1', minutes: 180, at: session * 180 * MIN }), at), { type: 'dismiss', at });
     }
     const ended = acted(s, { type: 'takeBreather', at: 540 * MIN });
-    expect(listed(ended)).toEqual(['Opening', 'Heart', 'Bee', 'Caste', 'Order', 'Push', 'Front', 'Stall', 'Deposit', 'Honey', 'Building', 'Comb', 'Fort', 'Build plan', 'Deployment', 'Allowance', 'Strength', 'Brood', 'Stingers', 'Wax', 'Shell', 'Lilith', 'Focus session', 'Breather', 'Habit', 'Planet level', 'Blessing']);
+    expect(listed(ended)).toEqual(['Opening', 'Heart', 'Bee', 'Caste', 'Order', 'Push', 'Front', 'Stall', 'Deposit', 'Honey', 'Building', 'Comb', 'Fort', 'Placement', 'Site', 'Deployment', 'Allowance', 'Strength', 'Brood', 'Stingers', 'Wax', 'Shell', 'Naamah', 'Lilith', 'Focus session', 'Breather', 'Habit', 'Planet level', 'Blessing']);
   });
 });

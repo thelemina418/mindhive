@@ -5,7 +5,7 @@ import { signal } from '@preact/signals';
 import { App, type View } from './App';
 import { acted } from '../engine/cadence.test-helper';
 import { lastCell } from '../engine/ground.test-helper';
-import { advanceTo, initialState, showsBuildPlan, showsStrength, type GameState } from '../engine/engine';
+import { advanceTo, initialState, showsBuildings, showsStrength, type GameState } from '../engine/engine';
 
 const MIN = 60_000;
 
@@ -52,9 +52,9 @@ describe("the hive screen's column (#301)", () => {
     expect(shown(root)).toEqual(['Orders']);
   });
 
-  it('shows Buildings in its own slot when the build plan would show, Strength’s slot standing empty until it would', () => {
+  it('shows Buildings in its own slot when the buildings panel would show, Strength’s slot standing empty until it would', () => {
     const s = after(11);
-    expect([showsBuildPlan(s), showsStrength(s)]).toEqual([true, false]);
+    expect([showsBuildings(s), showsStrength(s)]).toEqual([true, false]);
     const { root } = draw(s);
     expect(strip(root)).toEqual(['Orders', null, 'Buildings']);
     expect(tab(root, 'Orders')?.getAttribute('aria-selected')).toBe('true');
@@ -66,7 +66,7 @@ describe("the hive screen's column (#301)", () => {
     const app = draw(rich);
     expect(strip(app.root)).toEqual(['Orders', 'Strength', 'Buildings']);
     app.redraw(seen());
-    expect(showsBuildPlan(seen()) || showsStrength(seen())).toBe(false);
+    expect(showsBuildings(seen()) || showsStrength(seen())).toBe(false);
     expect(strip(app.root)).toEqual(['Orders', 'Strength', 'Buildings']);
   });
 
@@ -84,8 +84,8 @@ describe("the hive screen's column (#301)", () => {
     await Promise.resolve();
     app.redraw(focus);
     expect(tab(app.root, 'Buildings')?.disabled).toBe(false);
-    expect(shown(app.root)).toEqual(['Build plan']);
-    expect([...app.root.querySelectorAll<HTMLButtonElement>('[aria-label="Build plan"] button')].every((b) => b.disabled)).toBe(true);
+    expect(shown(app.root)).toEqual(['Buildings']);
+    expect([...app.root.querySelectorAll<HTMLButtonElement>('[aria-label="Buildings"] button')].every((b) => b.disabled)).toBe(true);
   });
 
   it('draws the return report over the column, never before the map', () => {

@@ -3,7 +3,7 @@
  * (under it on a phone). The Inspector at the top at its fixed height, and
  * beneath it one panel switched by tabs, `Orders · Strength · Buildings`.
  * The column opens with the Inspector and the orders; Buildings appears when
- * the build plan would (`showsBuildPlan`), Strength when strength would
+ * the buildings panel would (`showsBuildings`), Strength when strength would
  * (`showsStrength`), each in its own fixed slot of the strip, so a tab
  * appears once and never moves after (philosophy, Disclosure). While only the
  * orders are disclosed the strip is empty: one tab is not a choice. The tabs
@@ -14,9 +14,9 @@
  * In the bivouac the panel is the bivouac's, and the strip stays empty.
  */
 import type { Signal } from '@preact/signals';
-import { inBivouac, showsBuildPlan, showsStrength, type Action, type GameState } from '../engine/engine';
+import { inBivouac, showsBuildings, showsStrength, type Action, type BuildingKind, type GameState } from '../engine/engine';
 import { BivouacPanel } from './Bivouac';
-import { BuildPlan } from './BuildPlan';
+import { Buildings } from './Buildings';
 import { Inspector } from './Inspector';
 import { Orders } from './Orders';
 import { Reports } from './ReturnReport';
@@ -32,9 +32,9 @@ export const TABS: readonly { readonly tab: Tab; readonly name: string }[] = [
   { tab: 'buildings', name: 'Buildings' },
 ];
 
-/** The tabs the state discloses now: Orders always, Buildings with the build plan, Strength with strength. */
+/** The tabs the state discloses now: Orders always, Buildings with the buildings panel, Strength with strength. */
 export function tabsShown(state: GameState): Tab[] {
-  return TABS.map(({ tab }) => tab).filter((tab) => tab === 'orders' || (tab === 'buildings' ? showsBuildPlan(state) : showsStrength(state)));
+  return TABS.map(({ tab }) => tab).filter((tab) => tab === 'orders' || (tab === 'buildings' ? showsBuildings(state) : showsStrength(state)));
 }
 
 export interface ColumnProps {
@@ -44,21 +44,23 @@ export interface ColumnProps {
   selected: Signal<string | null>;
   /** The cell a mouse points at on the map: the Inspector previews it over the one selected (#302). */
   pointed: Signal<string | null>;
-  /** The cell whose building `Move` has armed, or null. */
+  /** The cell whose building or site `Move` has armed, or null. */
   moving: Signal<string | null>;
+  /** The kind the buildings panel has armed to place, or null. */
+  armed: Signal<BuildingKind | null>;
   /** The tab on show: UI state, never saved. */
   tab: Signal<Tab>;
   /** The tabs disclosed while the page is open, added to as the state discloses more: a tab once shown stays (honey spent below a price takes none away). */
   disclosed: Set<Tab>;
 }
 
-export function Column({ state: s, dispatch, now, selected, pointed, moving, tab, disclosed }: ColumnProps) {
+export function Column({ state: s, dispatch, now, selected, pointed, moving, armed, tab, disclosed }: ColumnProps) {
   for (const t of tabsShown(s)) disclosed.add(t);
   const bivouac = inBivouac(s);
   const shown = disclosed.has(tab.value) ? tab.value : 'orders';
   const props = { state: s, dispatch, now };
   // Every disclosed panel is drawn, the ones not on show hidden, so each keeps its place and its state.
-  const panels: Record<Tab, () => preact.JSX.Element> = { orders: () => <Orders {...props} />, strength: () => <Strength {...props} />, buildings: () => <BuildPlan {...props} /> };
+  const panels: Record<Tab, () => preact.JSX.Element> = { orders: () => <Orders {...props} />, strength: () => <Strength {...props} />, buildings: () => <Buildings {...props} armed={armed} /> };
   const tabbed = !bivouac && disclosed.size > 1;
   return (
     <div class="column">

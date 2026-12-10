@@ -36,48 +36,50 @@ function play() {
 }
 
 const text = (el: Element | null | undefined) => el?.textContent?.replace(/\s+/g, ' ').trim();
-const panel = (root: Element) => root.querySelector('[aria-label="Build plan"]');
-const adds = (root: Element) => [...(panel(root)?.querySelectorAll('[aria-label="Add to the plan"] button') ?? [])].map((b) => b.getAttribute('aria-label'));
+const panel = (root: Element) => root.querySelector('[aria-label="Buildings"]');
+const kinds = (root: Element) => [...(panel(root)?.querySelectorAll('.building-kind') ?? [])].map((b) => text(b)?.split(' · ')[0]);
+const arm = (root: Element, kind: string) => [...panel(root)!.querySelectorAll<HTMLButtonElement>('.building-kind')].find((b) => text(b)?.startsWith(`${kind} ·`))!.click();
+const clickCell = (root: Element, key: string) => root.querySelector(`svg.map [data-cell="${key}"]`)!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
 
 afterEach(() => {
   document.body.innerHTML = '';
 });
 
 describe('the spur in the app (spec 07, The kinds)', () => {
-  it('is offered by the build plan once ♂ grants it, deploys, rises and names its effect in the Inspector', () => {
+  it('is offered by the buildings panel once ♂ grants it, is placed, rises and names its effect in the Inspector', () => {
     const app = play();
     const send = (action: Action) => {
       app.host.dispatch(action);
       app.pass(16);
     };
-    // A first session on ♂ with the plan emptied: the honey is saved, and ♂ reaches level 1 at 30 minutes.
-    for (let i = 0; i < 3; i++) send({ type: 'removeFromPlan', index: 0, at: app.at() });
+    // A first session on ♂ with nothing placed: the honey is saved, and ♂ reaches level 1 at 30 minutes.
     send({ type: 'beginFocus', habit: 'h1', minutes: 50, at: app.at() });
     app.pass(20 * MIN);
     send({ type: 'endFocus', at: app.at() });
     send({ type: 'dismiss', at: app.at() });
-    expect(adds(app.root)).toEqual(['Add comb', 'Add fort']);
+    expect(kinds(app.root)).toEqual(['comb', 'fort']);
     send({ type: 'beginFocus', habit: 'h1', minutes: 50, at: app.at() });
     app.pass(15 * MIN);
     send({ type: 'endFocus', at: app.at() });
     send({ type: 'dismiss', at: app.at() });
-    expect(adds(app.root)).toEqual(['Add comb', 'Add fort', 'Add spur']);
+    expect(kinds(app.root)).toEqual(['comb', 'fort', 'spur']);
     // ♂'s Inspector names the grant.
     app.selected.value = 'Mars';
     app.pass(16);
     expect([...app.root.querySelectorAll('[aria-label="Inspector"] p')].map((p) => text(p))).toContain('Spur · from level 1');
-    panel(app.root)!.querySelector<HTMLButtonElement>('button[aria-label="Add spur"]')!.click();
+    // Placed on held ground the saved honey pays for: it stands at once.
+    arm(app.root, 'spur');
     app.pass(16);
-    expect(app.host.state.value.buildPlan.kinds).toEqual(['spur']);
-    send({ type: 'beginFocus', habit: 'h1', minutes: 50, at: app.at() });
-    app.pass(1000);
-    const [site] = Object.keys(app.host.state.value.buildings);
+    clickCell(app.root, '0,1');
+    app.pass(16);
+    expect(app.host.state.value.buildings).toEqual({ '0,1': 'spur' });
+    const site = '0,1';
     const mark = app.root.querySelector(`[data-cell="${site}"] [data-building]`)!;
     expect(mark.getAttribute('data-building')).toBe('spur');
     expect(mark.getAttribute('data-rising')).toBe('spur');
     // A shape of its own, neither comb's nor fort's.
     expect(mark.querySelectorAll('polygon, polyline').length).toBeGreaterThan(0);
-    app.selected.value = site!;
+    app.selected.value = site;
     app.pass(16);
     expect([...app.root.querySelectorAll('[aria-label="Inspector"] p')].map((p) => text(p))).toContain('Spur · strike ×1.5 beside');
   });

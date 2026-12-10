@@ -57,14 +57,14 @@ export const ENTRIES: Readonly<Record<Concept, Entry>> = {
   Push: {
     title: 'Push',
     body: [
-      'The order that ranks which cells of the front the soldiers strike first. Wide strikes the shallowest ground. Deposits strikes toward the nearest rich deposit. Heart strikes toward Lilith’s heart.',
-      'It changes nothing else: the strike is shared as before, and Lilith’s heart is always worth striking.',
+      'The order that ranks which cells of the front the soldiers strike first. Wide strikes the shallowest ground. Deposits strikes toward the nearest rich deposit. Heart strikes toward the shell’s heart.',
+      'It changes nothing else: the strike is shared as before, and the shell’s heart is always worth striking.',
     ],
   },
   'Rally marker': {
     title: 'Rally marker',
     body: [
-      'One cell of the map you mark in tending, from the Inspector, or none. Soldiers favour the cells of the front near it, the nearer the more, on top of the push. When the hive builds, a tie in where a building goes falls toward it.',
+      'One cell of the map you mark in tending, from the Inspector, or none. Soldiers favour the cells of the front near it, the nearer the more, on top of the push. It steers soldiers only; where buildings go is yours to place.',
       'Move it or clear it in tending; it stays where you left it through every session.',
     ],
   },
@@ -89,40 +89,44 @@ export const ENTRIES: Readonly<Record<Concept, Entry>> = {
   },
   Building: {
     title: 'Building',
-    body: ['Something the hive raises on one held cell that strengthens what happens there. It never acts: bees act, buildings strengthen. Each kind costs honey to deploy and points of the allowance while it stands. Ground lost to the shell loses its building.'],
+    body: ['Something you place on one cell that strengthens what happens there. It never acts: bees act, buildings strengthen. Each kind costs honey to stand and points of the allowance while it stands. Ground lost to the shell loses its building, which becomes a site again.'],
   },
   Comb: {
     title: 'Comb',
-    body: [`A building for honey. Its cell takes ${TUNING.comb.workers} more workers, and each makes ×${TUNING.comb.yield} the honey there. The hive deploys a comb on the richest free ground it holds, a deposit when one is free. ${TUNING.comb.price} honey, ${TUNING.comb.points} point.`],
+    body: [`A building for honey. Its cell takes ${TUNING.comb.workers} more workers, and each makes ×${TUNING.comb.yield} the honey there. It is worth most where honey is: on a deposit, the richest best. ${TUNING.comb.price} honey, ${TUNING.comb.points} point.`],
   },
   Fort: {
     title: 'Fort',
-    body: [`A building for holding ground. Its cell and the held cells beside it recover ×${TUNING.fort.recovery} against the push back, so the soldiers strike ground beside it they would otherwise leave. The hive deploys a fort on the front where the push back is hardest, where no fort stands near. ${TUNING.fort.price} honey, ${TUNING.fort.points} points.`],
+    body: [`A building for holding ground. Its cell and the held cells beside it recover ×${TUNING.fort.recovery} against the push back, so the soldiers strike ground beside it they would otherwise leave. It is worth most on the front where the push back is hardest, and the front moves. ${TUNING.fort.price} honey, ${TUNING.fort.points} points.`],
   },
   Spur: {
     title: 'Spur',
-    body: [`A building for the strike, granted by ♂’s level 1. The soldiers strike the shell’s cells beside it ×${TUNING.spur.strike}. It changes no hold, so the soldiers strike the same ground. The hive deploys a spur on the front beside the cell the soldiers strike first, by the push and the rally marker. ${TUNING.spur.price} honey, ${TUNING.spur.points} points.`],
+    body: [`A building for the strike, granted by ♂’s level 1. The soldiers strike the shell’s cells beside it ×${TUNING.spur.strike}. It changes no hold, so the soldiers strike the same ground. It is worth most on the front beside the cells the push points at. ${TUNING.spur.price} honey, ${TUNING.spur.points} points.`],
   },
   Nectary: {
     title: 'Nectary',
-    body: [`A building for honey, granted by ♀’s level 2. Each held deposit beside it gives ×${TUNING.nectary.honey} honey, on top of a comb’s ×${TUNING.comb.yield} there. A cell’s yield never changes. The hive deploys a nectary on held ground beside the most held deposits, never on a deposit. ${TUNING.nectary.price} honey, ${TUNING.nectary.points} point.`],
+    body: [`A building for honey, granted by ♀’s level 2. Each held deposit beside it gives ×${TUNING.nectary.honey} honey, on top of a comb’s ×${TUNING.comb.yield} there. A cell’s yield never changes. It stands between deposits, never on one, and is worth most beside the most. ${TUNING.nectary.price} honey, ${TUNING.nectary.points} point.`],
   },
   Nurse: {
     title: 'Nurse',
     body: [`A caste, granted by ♃’s level 3. Nurses stay at the Heart and tend the brood: each adds ${+(TUNING.nurse.hatch * 3600).toFixed(3)} bees an hour to the hatching, before brood, Quickening and ♃’s blessing multiply it. Nurses neither harvest, strike nor guard. Set their share beside the soldiers’ in the orders; workers are the rest.`],
   },
-  'Build plan': {
-    title: 'Build plan',
-    body: [`The kinds of building the hive deploys, in order, at most ${TUNING.plan.length}. It waits on the next kind until it can pay the honey and the points are free, never skipping it, then moves on, starting again at the end. The marked kind is the next.`],
+  Placement: {
+    title: 'Placement',
+    body: ['Putting a building on a cell, in tending and nowhere else: choose a kind in the Buildings tab, then click cells. On held ground the hive can pay for, it stands at once and its honey is paid. Anywhere else it is a site. The Heart and the shell’s heart never take one. Moving a building or site is placement too, and free.'],
+  },
+  Site: {
+    title: 'Site',
+    body: ['A building placed where it can’t stand yet: on the shell’s ground, or where the honey or the allowance’s points aren’t free. The map draws it in outline only. It costs nothing until the hive raises it. The map is the hive’s plan; there is no list.'],
   },
   Deployment: {
     title: 'Deployment',
-    body: ['The hive putting the build plan’s next building onto ground it holds, during a session, without you. Each kind has its own rule for where it goes; a tie falls toward the rally marker. The Heart never takes a building. The building rises on its cell.'],
+    body: ['The hive raising a site during a session or breather, without you, once its ground is held and its honey and points are free: one at a time, the one nearest the Heart first. A site it can’t pay for yet never holds the others back. The building rises on its cell.'],
   },
   Allowance: {
     title: 'Allowance',
     body: [
-      `The points standing buildings may cost in all: ${TUNING.allowance}, and one more for each point bought with honey beside it. Each point bought costs more than the last, and lasts until the swarm. A rarer kind costs more. While the plan’s next kind would cost more than is free, it waits.`,
+      `The points standing buildings may cost in all: ${TUNING.allowance}, and one more for each point bought with honey beside it. Each point bought costs more than the last, and lasts until the swarm. A rarer kind costs more. A site waits while its points aren’t free.`,
       'A planet’s level grants points too, at set levels. They join the same budget, and the swarm keeps them: a planet’s level is never lost.',
     ],
   },
@@ -155,8 +159,9 @@ export const ENTRIES: Readonly<Record<Concept, Entry>> = {
     title: 'Shell',
     body: ['A rival hive the hive attacks, each named for a qliphah. Its cells hold harder the deeper they lie, and its heart hardest of all. Taking its heart defeats it.'],
   },
-  Lilith: { title: 'Lilith', body: ['Averse to Malkuth'] },
-  // Each later shell's entry, as it opens: its name and the sphere it is averse to; Choronzon's names her rule (spec 08).
+  // Naamah's, from the first screen (spec 06, Naamah, the threshold).
+  Naamah: { title: 'Naamah', body: ['Averse to no sphere'] },
+  // Each later shell's entry, as it opens (Lilith's too, and hers while attempted in a save from before Naamah): its name and the sphere it is averse to; Choronzon's names her rule (spec 08).
   ...byLaterShell((s) => ({ title: s.name, body: [`Averse to ${s.averse}`, ...(s.name === 'Choronzon' ? [CHORONZON_RULE] : [])] })),
   // One entry for every shell past Thaumiel, from Shell 11's opening (spec 08, Numbered shells).
   'Numbered shells': {
@@ -173,7 +178,7 @@ export const ENTRIES: Readonly<Record<Concept, Entry>> = {
   Bounty: {
     title: 'Bounty',
     body: [
-      `The royal jelly a shell pays the moment its heart is taken: ${TUNING.bounty.base} for Lilith, and ×${TUNING.bounty.growth} for each shell after her on the ladder. Each later defeat of the same shell pays ×${TUNING.bounty.repeat} the one before.`,
+      `The royal jelly a shell pays the moment its heart is taken: ${Math.round(TUNING.bounty.base / TUNING.bounty.growth)} for Naamah, ${TUNING.bounty.base} for Lilith, and ×${TUNING.bounty.growth} for each shell after her on the ladder. Each later defeat of the same shell pays ×${TUNING.bounty.repeat} the one before.`,
     ],
   },
   Tribute: {
@@ -186,7 +191,7 @@ export const ENTRIES: Readonly<Record<Concept, Entry>> = {
     title: 'Swarm',
     body: [
       'The hive leaving the shell it attempts, for the bivouac. Once any shell has fallen you may swarm in tending at any time, from a fallen shell or one still standing, which pays no bounty.',
-      'Honey, strength, buildings and ground are left behind. Royal jelly, habits, planet time, the orders and the build plan go with the hive.',
+      'Honey, strength, buildings and ground are left behind. Sites are cleared too: each shell has its own formation. Royal jelly, habits, planet time and the orders go with the hive.',
     ],
   },
   Bivouac: {
@@ -195,20 +200,20 @@ export const ENTRIES: Readonly<Record<Concept, Entry>> = {
   },
   Ladder: {
     title: 'Ladder',
-    body: ['The order in which shells open. Each is larger than the last and holds harder. A shell opens on the first fall of the one before it, never on royal jelly; any shell already defeated may be attempted again.'],
+    body: ['The order in which shells open. Each holds harder than the last. Naamah, the first, is open from the start; every other shell opens on the first fall of the one before it, never on royal jelly; any shell already defeated may be attempted again.'],
   },
   'Queen power': {
     title: 'Queen power',
     body: [
       'A permanent hive-wide upgrade, bought with royal jelly in the bivouac and nowhere else. Each level costs more than the last, and every attempt after begins with it in place; the swarm never clears it.',
-      'Fecund starts the brood larger. Viaticum starts the attempt with honey. Quickening speeds the hatching, with the brood’s strength. Temenos, one level only, starts the build plan’s first kind standing beside the Heart.',
+      'Fecund starts the brood larger. Viaticum starts the attempt with honey. Quickening speeds the hatching, with the brood’s strength. Temenos, one level only, stands the first building you place on held ground in each attempt, its honey paid.',
     ],
   },
   Vow: {
     title: 'Vow',
     body: [
       `A hardship you bind the next attempt to, for a larger bounty. Once two shells have fallen, the bivouac offers vows to take or set aside; leaving it binds them until the swarm. Each multiplies the bounty ×${TUNING.vows.bounty}, and vows taken together multiply theirs.`,
-      `Adamant makes the shell’s ground recover ×${TUNING.vows.recovery}. Unwalled deploys no fort: the build plan passes over its forts. Ascesis starts and hatches the brood ×${TUNING.vows.brood}.`,
+      `Adamant makes the shell’s ground recover ×${TUNING.vows.recovery}. Unwalled: no fort can be placed or raised. Ascesis starts and hatches the brood ×${TUNING.vows.brood}.`,
     ],
   },
   Achievement: {

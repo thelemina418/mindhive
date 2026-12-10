@@ -16,6 +16,8 @@ const bivouac = (): GameState => {
 describe('choosing the next shell (spec 06, The bivouac)', () => {
   it('offers the shells defeated and the next one up, with their defeats and bounties, the next up chosen', () => {
     expect(ladderReadout(bivouac())).toEqual([
+      // Lilith fell on a game begun on her, as before Naamah: Naamah is open, not fallen, and pays her first bounty, 10 ÷ 1.8 (#305).
+      { shell: 'naamah', name: 'Naamah', defeats: 0, bounty: 6, chosen: false },
       // Lilith's second defeat pays 10 × 0.25, rounded.
       { shell: 'lilith', name: 'Lilith', defeats: 1, bounty: 3, chosen: false },
       // Gamaliel's first pays 10 × 1.8.
@@ -35,7 +37,7 @@ describe('choosing the next shell (spec 06, The bivouac)', () => {
   it('never opens a shell on jelly', () => {
     const rich = { ...bivouac(), jelly: D(1e9) };
     expect(permits(rich, { type: 'chooseShell', shell: 'samael' })).toEqual({ refused: true });
-    expect(ladderReadout(rich).map((r) => r.shell)).toEqual(['lilith', 'gamaliel']);
+    expect(ladderReadout(rich).map((r) => r.shell)).toEqual(['naamah', 'lilith', 'gamaliel']);
   });
 
   it('shows the chosen shell’s layout and names its heart in the Goal', () => {
@@ -64,21 +66,24 @@ describe('leaving the bivouac (spec 06, The bivouac)', () => {
     expect(left.ladder.shell).toBe('gamaliel');
     expect(left.map).toEqual(layOut(b.map.seed, shellById('gamaliel')));
     expect(Object.keys(left.map.cells)).toHaveLength(mapCells(shellById('gamaliel')).length);
-    expect(left.buildPlan.next).toBe(0);
-    expect(goal(left)).toBe('Deploy a comb on a deposit');
+    expect(left.buildings).toEqual({});
+    expect(left.sites).toEqual({});
+    expect(left.temenos).toBe('none');
+    // No honey, so no buildings panel yet: the comb's line waits for it (#305).
+    expect(goal(left)).toBe("Take Gamaliel's heart");
     expect(permits(left, { type: 'beginFocus', habit: null, minutes: null })).toBe(true);
     expect(permits(left, { type: 'takeBreather' })).toBe(true);
   });
 
   it('keeps a rally marker on the new ground, and clears one off it', () => {
     const onGamaliel = acted(bivouac(), { type: 'leaveBivouac', at: AT });
-    // Column 15 of the middle row: on Gamaliel's 16 columns (her heart), off Lilith's 15.
+    // 15,0: on Gamaliel's ground (beside her heart), off Lilith's.
     const far = acted(onGamaliel, { type: 'setRally', rally: '15,0', at: AT }, { type: 'swarm', at: AT });
     expect(far.orders.rally).toBe('15,0');
     expect(acted(far, { type: 'leaveBivouac', at: AT }).orders.rally).toBe('15,0');
     expect(acted(far, { type: 'chooseShell', shell: 'lilith', at: AT }, { type: 'leaveBivouac', at: AT }).orders.rally).toBeNull();
-    const near = acted(onGamaliel, { type: 'setRally', rally: '3,0', at: AT }, { type: 'swarm', at: AT }, { type: 'chooseShell', shell: 'lilith', at: AT }, { type: 'leaveBivouac', at: AT });
-    expect(near.orders.rally).toBe('3,0');
+    const near = acted(onGamaliel, { type: 'setRally', rally: '1,1', at: AT }, { type: 'swarm', at: AT }, { type: 'chooseShell', shell: 'lilith', at: AT }, { type: 'leaveBivouac', at: AT });
+    expect(near.orders.rally).toBe('1,1');
   });
 
   it('pays at the chosen shell’s fall the bounty its readout showed', () => {

@@ -1,15 +1,18 @@
 /**
- * The map (spec 02, The map; spec 06, Shells): a shell's ground, its columns
- * by its rows of pointy-top cells in an offset grid whose rows sit half a
- * cell right at every other row from the middle one. Cells are stored by
- * axial coordinates, keyed `"q,r"`, with the Heart at the origin (column 0 of
- * the middle row) on every shell, and the shell's heart at the last column of
- * the middle row. Lilith is 15 columns by 9 rows, her heart at `14,0`.
+ * The map (spec 02, The map and Formations; spec 06, Shells): a shell's
+ * ground, her formation's cells, pointy-top cells in offset rows stored by
+ * axial coordinates, keyed `"q,r"`, with the Heart at the origin on every
+ * shell. A place off the formation is a gap: not on the map, never beside
+ * anything, never crossed. Depth and every distance a rule reads are counted
+ * along the ground (`depthOf`, `distance`).
  */
 import { D, mul, pow, type Num } from './num';
 import { rolls, toSeed } from './rng';
 import { TUNING } from './tuning';
+import { around, axialOf, HEART, hexDistance, keyOf } from './axial';
 import type { Shell } from './shells';
+
+export { axialOf, HEART, hexDistance, keyOf };
 
 export type Side = 'hive' | 'shell';
 /** A cell's yield: ×1, or a deposit's ×4 or ×8. It never changes. */
@@ -27,62 +30,54 @@ export interface ShellMap {
   readonly cells: Readonly<Record<string, Cell>>;
 }
 
-/** A cell's place: its key, axial `q, r`, and offset `col, row` on its shell's ground. */
+/** A cell's place: its key and axial `q, r`. */
 export interface Place {
   readonly key: string;
   readonly q: number;
   readonly r: number;
-  readonly col: number;
-  readonly row: number;
 }
 
-/** A shell's grid, by its size alone: every place, row by row, left to right, the keys on it, the shell's heart, and each place's neighbours on it. */
+/** A shell's ground, worked out once from her formation: every place, row by row, left to right, the keys on it, her heart, each place's neighbours on it and its depth. */
 interface Grid {
   readonly places: readonly Place[];
   readonly onMap: ReadonlySet<string>;
   readonly heart: string;
   /** Read on every step of `play`, so worked out once (`besideOn`). */
   readonly beside: ReadonlyMap<string, readonly string[]>;
-}
-
-/** The axial key of the Heart, the origin of every shell's grid. */
-export const HEART = '0,0';
-
-export const keyOf = (q: number, r: number): string => `${q},${r}`;
-
-/** Each key's coordinates as parsed: parsing was a fifth of a long pace run (#291). */
-const AXIAL = new Map<string, { readonly q: number; readonly r: number }>();
-
-/** The axial coordinates of a key. */
-export function axialOf(key: string): { readonly q: number; readonly r: number } {
-  const known = AXIAL.get(key);
-  if (known) return known;
-  const [q, r] = key.split(',').map(Number);
-  const axial = { q: q!, r: r! };
-  AXIAL.set(key, axial);
-  return axial;
-}
-
-
-/** The place at `col, row` on a grid whose Heart is on row `middle`: axial r is the row less it. */
-function place(col: number, row: number, middle: number): Place {
-  const r = row - middle;
-  const q = col - Math.floor(r / 2);
-  return { key: keyOf(q, r), q, r, col, row };
+  /** Each cell's distance from the Heart along the ground. */
+  readonly depth: ReadonlyMap<string, number>;
+  /** Each cell's distance along the ground to a cell, by that cell: worked out when first read. */
+  readonly toward: Map<string, ReadonlyMap<string, number>>;
 }
 
 /** Each shell's grid, laid out once. */
 const GRIDS = new WeakMap<Shell, Grid>();
 
-/** `shell`'s grid, of its columns by its rows. */
+/** Each cell's distance from `from` along `beside`'s ground. */
+function fieldFrom(beside: ReadonlyMap<string, readonly string[]>, from: string): Map<string, number> {
+  const field = new Map([[from, 0]]);
+  const queue = [from];
+  for (let i = 0; i < queue.length; i++) {
+    const here = queue[i]!;
+    const d = field.get(here)! + 1;
+    for (const n of beside.get(here) ?? []) {
+      if (field.has(n)) continue;
+      field.set(n, d);
+      queue.push(n);
+    }
+  }
+  return field;
+}
+
+/** `shell`'s grid: her formation's cells. */
 function gridOf(shell: Shell): Grid {
   const known = GRIDS.get(shell);
   if (known) return known;
-  const { columns, rows } = shell;
-  const middle = Math.floor(rows / 2);
-  const places = Array.from({ length: rows }, (_, row) => Array.from({ length: columns }, (_, col) => place(col, row, middle))).flat();
-  const onMap = new Set(places.map((p) => p.key));
-  const grid = { places, onMap, heart: place(columns - 1, middle, middle).key, beside: new Map(places.map((p) => [p.key, besideOn(onMap, p.key)])) };
+  const { cells, shellHeart } = shell.formation;
+  const places = cells.map((key) => ({ key, ...axialOf(key) })).sort((a, b) => a.r - b.r || a.q - b.q);
+  const onMap = new Set(cells);
+  const beside = new Map(places.map((p) => [p.key, besideOn(onMap, p.key)]));
+  const grid = { places, onMap, heart: shellHeart, beside, depth: fieldFrom(beside, HEART), toward: new Map() };
   GRIDS.set(shell, grid);
   return grid;
 }
@@ -90,53 +85,45 @@ function gridOf(shell: Shell): Grid {
 /** Every cell of `shell`'s ground, row by row, left to right. */
 export const mapCells = (shell: Shell): readonly Place[] => gridOf(shell).places;
 
-/** `shell`'s heart: the last column of the middle row. */
+/** `shell`'s heart. */
 export const heartOf = (shell: Shell): string => gridOf(shell).heart;
 
-const STEPS = [
-  [1, 0],
-  [1, -1],
-  [0, -1],
-  [-1, 0],
-  [-1, 1],
-  [0, 1],
-] as const;
-
 /** The cells beside `key` whose keys are in `onMap`. */
-function besideOn(onMap: ReadonlySet<string>, key: string): readonly string[] {
-  const { q, r } = axialOf(key);
-  return STEPS.map(([dq, dr]) => keyOf(q + dq, r + dr)).filter((k) => onMap.has(k));
-}
+const besideOn = (onMap: ReadonlySet<string>, key: string): readonly string[] => around(key).filter((k) => onMap.has(k));
 
-/** The cells beside `key` that are on `shell`'s ground. */
+/** The cells beside `key` that are on `shell`'s ground: never across a gap. */
 export function neighbours(shell: Shell, key: string): readonly string[] {
   const grid = gridOf(shell);
   return grid.beside.get(key) ?? besideOn(grid.onMap, key);
 }
 
-/** The distance in cells between two keys. */
-export function distance(a: string, b: string): number {
-  const x = axialOf(a);
-  const y = axialOf(b);
-  const dq = x.q - y.q;
-  const dr = x.r - y.r;
-  return (Math.abs(dq) + Math.abs(dr) + Math.abs(dq + dr)) / 2;
-}
+/**
+ * A cell's depth on `shell`: its distance from the Heart along the ground,
+ * never across a gap (spec 02, Formations, Depth). A key off the ground has
+ * none, and reads its straight distance (no rule reads one).
+ */
+export const depthOf = (shell: Shell, key: string): number => gridOf(shell).depth.get(key) ?? hexDistance(key, HEART);
 
-/** A cell's depth: its distance in cells from the Heart, the same on every shell's grid. */
-export const depthOf = (key: string): number => distance(key, HEART);
+/** The distance in cells between two cells of `shell` along the ground, never across a gap; straight, as `depthOf`, should either be off it. */
+export function distance(shell: Shell, a: string, b: string): number {
+  const grid = gridOf(shell);
+  if (b === HEART) return depthOf(shell, a);
+  let field = grid.toward.get(b);
+  if (!field) grid.toward.set(b, (field = grid.onMap.has(b) ? fieldFrom(grid.beside, b) : new Map()));
+  return field.get(a) ?? hexDistance(a, b);
+}
 
 /** Each shell's full holds as read, by cell: a shell's holds never change, and reading them was a quarter of a long pace run (#291). */
 const FULL_HOLDS = new WeakMap<Shell, Map<string, Num>>();
 
-/** A shell cell's full hold on `shell`: `base × growth^depth`, and the shell's heart ×`heart`. */
+/** A shell cell's full hold on `shell`: `base × growth^depth` (depth along the ground), and the shell's heart ×`heart`. */
 export function fullShellHold(shell: Shell, key: string): Num {
   let known = FULL_HOLDS.get(shell);
   if (!known) FULL_HOLDS.set(shell, (known = new Map()));
   const cached = known.get(key);
   if (cached) return cached;
   const { base, growth, heart } = shell.holds;
-  const hold = mul(base, pow(growth, depthOf(key)));
+  const hold = mul(base, pow(growth, depthOf(shell, key)));
   const full = key === heartOf(shell) ? mul(hold, heart) : hold;
   known.set(key, full);
   return full;
@@ -152,10 +139,12 @@ function deposit(shell: Shell, roll: number): Yield {
 }
 
 /**
- * Lays out `shell` afresh from `seed`: the hive holds the Heart and every
- * cell beside it at the hive's hold, every other cell is the shell's at full
- * hold. Every cell but the two hearts and the cells beside the Heart rolls
- * its deposit once, in `mapCells(shell)` order.
+ * Lays out `shell` afresh from `seed` on her formation: the hive holds the
+ * Heart and every cell beside it at the hive's hold, every other cell is the
+ * shell's at full hold. Every cell but the two hearts and the cells beside
+ * the Heart rolls its deposit once, in `mapCells(shell)` order; a deposit her
+ * formation fixes (`Formation.deposits`) stands in for its roll. A gap has no
+ * cell.
  */
 export function layOut(seed: number, shell: Shell): ShellMap {
   const s = toSeed(seed);
@@ -163,11 +152,13 @@ export function layOut(seed: number, shell: Shell): ShellMap {
   const heart = heartOf(shell);
   const cells: Record<string, Cell> = {};
   for (const { key } of mapCells(shell)) {
-    if (depthOf(key) <= 1) {
+    if (depthOf(shell, key) <= 1) {
       cells[key] = { side: 'hive', hold: D(TUNING.holds.hive), yield: 1 };
       continue;
     }
-    cells[key] = { side: 'shell', hold: fullShellHold(shell, key), yield: key === heart ? 1 : deposit(shell, roll()) };
+    // A deposit the formation fixes (#305) still takes its roll, so every other cell's deposit is the one this seed always gave it.
+    const rolled = key === heart ? 1 : deposit(shell, roll());
+    cells[key] = { side: 'shell', hold: fullShellHold(shell, key), yield: shell.formation.deposits?.[key] ?? rolled };
   }
   return { seed: s, cells };
 }

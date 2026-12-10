@@ -3,7 +3,7 @@
  * player whose milestones are timed in credited hours against the
  * progression map's targets. It is consulted, never a gate on commits.
  */
-import { achievementsHeld, advance, advanceTo, defeatsOf, fallen, frontWord, heldGround, honeyRate, initialState, LAST_NAMED, ladderTo, paid, shellAt, type AchievementId, type ByKind, type GameState, type QueenPower, type ShellId } from '../engine/engine';
+import { achievementsHeld, advance, advanceTo, defeatsOf, fallen, frontWord, heldGround, honeyRate, initialState, LAST_NAMED, ladderTo, paid, shellAt, shellById, type AchievementId, type ByKind, type GameState, type QueenPower, type ShellId } from '../engine/engine';
 import { sub, toNumber } from '../engine/num';
 import { climb } from './bivouac';
 import { buyStrength } from './buy';
@@ -28,7 +28,8 @@ export interface Milestone {
 export const MILESTONES: readonly Milestone[] = [
   { id: 'first-ground', label: 'First ground taken', target: 'under 10 minutes', reached: (s) => s.hive.gained !== null },
   { id: 'first-stall', label: 'The front first stalls', target: 'reported', reached: (s) => frontWord(s) === 'Stalled' },
-  { id: 'first-deployment', label: 'First deployment', target: 'within the first session', reached: (s) => deployments(s) > 0 },
+  // A building placed standing counts as the first deployment (#308, the author's decision 4): Temenos stands one at once.
+  { id: 'first-deployment', label: 'First deployment', target: 'within the first session', reached: (s) => deployments(s) > 0 || Object.keys(s.buildings).length > 0 },
   {
     id: 'first-deposit',
     label: 'First deposit taken',
@@ -37,7 +38,7 @@ export const MILESTONES: readonly Milestone[] = [
   },
 ];
 
-/** The shells the run climbs, Lilith to Shell 11, in ladder order (spec 08, Pace runner). The ladder goes on past them without end; the run stops short. */
+/** The shells the run climbs, Naamah to Shell 11, in ladder order (spec 08, Pace runner). The ladder goes on past them without end; the run stops short. */
 export const CLIMBED = ladderTo(LAST_NAMED + 1);
 
 /** Each shell's first fall, `<shell>-falls`, against progression-map.md's cumulative time (spec 06, Pace runner). The run ends at the last's. */
@@ -330,7 +331,8 @@ function playLadder(start: GameState, { hours, until, farming }: Rules): PaceRep
     if (fallen(state)) {
       // The shell fell in the session just played out: the plain player swarms in this tending and climbs.
       const up = climb(state, at);
-      if (farming && ongoing.shell !== shellAt(0).id) rungs.push({ rung: { retaken: ongoing.shell, retake: farm(state, at, copy), next: up.state.ladder.shell }, attempt: attempts.length + 1 });
+      // From Gamaliel's swarm on, as before Naamah (#305): neither the threshold's nor Lilith's retake is checked.
+      if (farming && shellById(ongoing.shell).place > 0) rungs.push({ rung: { retaken: ongoing.shell, retake: farm(state, at, copy), next: up.state.ladder.shell }, attempt: attempts.length + 1 });
       attempts.push(ended(ongoing, state));
       state = up.state;
       ongoing = begin(state, up.bought);

@@ -3,21 +3,26 @@
  * priority list that names something the player can see on the map. Later
  * chunks put their goals ahead of these. Pure.
  */
+import { showsBuildings } from './buildings';
 import { fallen } from './front';
 import { shellOf } from './shells';
 import { inBivouac, type GameState } from './state';
 
-/** Whether a comb stands on a deposit: a held cell of yield above 1. Derived from the map, so losing that ground brings the goal back. */
+/** Whether a comb stands on a deposit: a held cell of yield above 1. Derived from the map, so losing that ground brings the goal back; a comb site does not count. */
 const combOnDeposit = (s: GameState): boolean => Object.entries(s.buildings).some(([key, kind]) => kind === 'comb' && (s.map.cells[key]?.yield ?? 1) > 1);
 
 /** The line naming the heart of the shell attempted, or in the bivouac the one chosen. */
 const takeHeart = (s: GameState): string => `Take ${shellOf(s).name}'s heart`;
 
-/** Each goal, its line and its test, in priority order: the first whose test holds is the Goal. The last always holds. */
+/**
+ * Each goal, its line and its test, in priority order: the first whose test
+ * holds is the Goal. The last always holds. The comb's line waits for the
+ * buildings panel (#305), so a new game's first Goal is `Take Naamah's heart`.
+ */
 const GOALS: readonly (readonly [(state: GameState) => string, (state: GameState) => boolean])[] = [
   // In the bivouac: the chosen shell, which `ladder.shell` names there.
   [takeHeart, inBivouac],
-  [() => 'Deploy a comb on a deposit', (s) => !combOnDeposit(s) && !fallen(s)],
+  [() => 'Place a comb on a deposit', (s) => showsBuildings(s) && !combOnDeposit(s) && !fallen(s)],
   [takeHeart, (s) => !fallen(s)],
   // Once the shell has fallen: the swarm leads on to the next (spec 06, Goal lines).
   [() => 'Swarm', () => true],

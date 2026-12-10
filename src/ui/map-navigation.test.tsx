@@ -27,7 +27,7 @@ function draw(state: GameState) {
 }
 
 const seen = (s: GameState) => acted(s, { type: 'seeOpening', at: 0 });
-const tending = () => seen(initialState(5));
+const tending = () => seen(initialState(5, 'lilith'));
 const focus = () => acted(tending(), { type: 'beginFocus', habit: null, minutes: 50, at: 0 });
 const paused = () => acted(focus(), { type: 'pause', at: 60_000 });
 
@@ -87,6 +87,38 @@ describe('a click or a drag on the map (#298)', () => {
     expect(inspector(root)).toBeNull();
     expect(view(root)[0]).toBeLessThan(before[0]!);
     expect(dispatched).toEqual([]);
+  });
+});
+
+describe('a drag that carries a building or site (spec 04, Placement and sites)', () => {
+  /** A press on `from`, dragged and let go over `to`: the browser's hit test is stubbed, as happy-dom lays nothing out. */
+  function carry(from: Element, to: Element) {
+    const hit = vi.spyOn(document, 'elementFromPoint').mockReturnValue(to);
+    press(from, 40);
+    hit.mockRestore();
+  }
+  const sited = () => acted(tending(), { type: 'place', kind: 'fort', cell: '9,0', at: 0 }, { type: 'place', kind: 'comb', cell: '1,0', at: 0 });
+
+  it('moves a site, or a building, in tending to the cell it is let go on, and pans nothing', async () => {
+    const { root, dispatched } = draw(sited());
+    const before = view(root);
+    carry(root.querySelector('[data-cell="9,0"] .hit')!, root.querySelector('[data-cell="8,0"] .hit')!);
+    await settle();
+    expect(dispatched).toEqual([{ type: 'moveBuilding', from: '9,0', to: '8,0', at: 0 }]);
+    expect(view(root)).toEqual(before);
+  });
+
+  it('pans as any drag does from a cell with nothing on it, and in focus', async () => {
+    for (const state of [tending(), acted(sited(), { type: 'beginFocus', habit: null, minutes: 50, at: 0 })]) {
+      const { root, dispatched } = draw(state);
+      await wheel(root, -100);
+      const before = view(root);
+      carry(root.querySelector('[data-cell="9,0"] .hit')!, root.querySelector('[data-cell="8,0"] .hit')!);
+      await settle();
+      expect(dispatched).toEqual([]);
+      expect(view(root)[0]).toBeLessThan(before[0]!);
+      document.body.innerHTML = '';
+    }
   });
 });
 

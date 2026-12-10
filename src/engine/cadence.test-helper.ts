@@ -12,7 +12,7 @@ export function acted(state: GameState, ...actions: Action[]): GameState {
 
 /** A new game, its clock started at 0, with a Writing habit (h1) on ☽ and a Running habit (h2) on ♂. */
 export const habited = (): GameState =>
-  acted(advanceTo(initialState(), 0), { type: 'createHabit', name: 'Writing', planet: 'Moon', at: 0 }, { type: 'createHabit', name: 'Running', planet: 'Mars', at: 0 });
+  acted(advanceTo(initialState(0, 'lilith'), 0), { type: 'createHabit', name: 'Writing', planet: 'Moon', at: 0 }, { type: 'createHabit', name: 'Running', planet: 'Mars', at: 0 });
 
 /** `habited()` in a focus session on `habit` for `minutes` (null: untimed), begun at 0. */
 export const focusing = (minutes: number | null, habit: string | null = 'h1'): GameState => acted(habited(), { type: 'beginFocus', habit, minutes, at: 0 });

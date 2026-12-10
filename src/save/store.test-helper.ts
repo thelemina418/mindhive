@@ -27,7 +27,7 @@ export const BUILT_V30 = readFileSync(join(import.meta.dirname, 'fixtures/built-
 
 /** A game mid-focus, hidden, with away time held and a report owed. */
 export const played: GameState = {
-  ...initialState(),
+  ...initialState(0, 'lilith'),
   honey: D('1.2345678901234567e400'),
   habits: [
     { id: 'h1', name: 'Writing', planet: 'Mercury', archived: false },
