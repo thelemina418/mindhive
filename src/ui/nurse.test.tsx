@@ -6,6 +6,7 @@ import { App, type View } from './App';
 import { createHost } from './host';
 import { settle } from './marks';
 import { advanceTo, apply, bees, HEART, initialState, type Action } from '../engine/engine';
+import { inspectorText } from './inspector.test-helper';
 
 const MIN = 60_000;
 
@@ -71,7 +72,7 @@ describe('the nurse in the app (spec 07, The kinds and the caste)', () => {
     // ♃'s Inspector names the grant.
     app.selected.value = 'Jupiter';
     app.pass(16);
-    expect([...app.root.querySelectorAll('[aria-label="Inspector"] p')].map((p) => text(p))).toContain('Nurse · from level 3');
+    expect((inspectorText(app.root) ?? [])).toContain('Nurse · from level 3');
     for (let i = 0; i < 6; i++) {
       control(app.root, 'More nurses')!.click();
       app.pass(16);
@@ -85,7 +86,7 @@ describe('the nurse in the app (spec 07, The kinds and the caste)', () => {
     // The Heart's Inspector counts them.
     app.selected.value = HEART;
     app.pass(16);
-    expect([...app.root.querySelectorAll('[aria-label="Inspector"] p')].map((p) => text(p)).join(' | ')).toContain(`${nurses} nurses`);
+    expect((inspectorText(app.root) ?? []).join(' | ')).toContain(`${nurses} nurses`);
     // Drawn at the Heart, as diamonds counted out in their own tiers.
     const s = app.host.state.value;
     const atHeart = settle(null, s, 0).marks.filter((m) => m.post === HEART && m.caste === 'nurse');

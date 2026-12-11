@@ -9,6 +9,7 @@ import { acted, habited } from '../engine/cadence.test-helper';
 import { lastOfGhagsheblah, MARK, onChoronzon } from '../engine/choronzon.test-helper';
 import { fallAndSwarm } from '../engine/climb.test-helper';
 import { inspectorLines } from './inspect';
+import { inspectorText } from './inspector.test-helper';
 
 /** The App drawn through a host on a fake clock: `pass` moves the clock on and renders a frame. */
 function play(initial: GameState, from = 0) {
@@ -87,7 +88,7 @@ describe('the rally marker on the map and in the Inspector (spec 04, UI)', () =>
   });
 });
 
-const lines = (root: Element) => [...(inspector(root)?.querySelectorAll('p') ?? [])].map((p) => p.textContent?.trim());
+const lines = (root: Element) => inspectorText(root) ?? [];
 
 describe('Choronzon scatters the rally marker (spec 08, Choronzon and the supernal shells)', () => {
   it('draws no marker, sets none on a map click, shows the control unavailable and says why', async () => {

@@ -365,8 +365,8 @@ The planning view: habits, intentions and focus history. Nothing in it affects t
 _Avoid_: Planner, dashboard, stats page, journal
 
 **Inspector**:
-The fixed panel that shows the full readout of whatever the player has clicked, or, on desktop, is pointing at. A click pins it; pointing only previews.
-_Avoid_: Tooltip, popover, details drawer
+The fixed readout beneath the ledger that names whatever the player has clicked, or, on desktop, is pointing at, and gives its full readout. A click pins it; pointing only previews.
+_Avoid_: Tooltip, popover, details drawer, panel
 
 **Notch**:
 One of one to three marks cut into a front cell's hold arc, saying how hard it is struck or pushed back against how fast it recovers: one, it holds; two, it falls slowly; three, it falls.

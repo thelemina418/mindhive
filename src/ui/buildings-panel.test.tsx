@@ -5,6 +5,7 @@ import { signal } from '@preact/signals';
 import { App, type View } from './App';
 import { createHost } from './host';
 import { advanceTo, affects, apply, initialState } from '../engine/engine';
+import { inspectorText } from './inspector.test-helper';
 
 const MIN = 60_000;
 
@@ -50,7 +51,7 @@ const allowanceLine = (root: Element) => text(panel(root)?.querySelector('.allow
 const cell = (root: Element, key: string) => root.querySelector<SVGGElement>(`svg.map [data-cell="${key}"]`)!;
 const marks = (root: Element) => [...root.querySelectorAll('svg.map [data-cell]')].filter((g) => g.querySelector('[data-building]')).map((g) => g.getAttribute('data-cell'));
 const siteMarks = (root: Element) => [...root.querySelectorAll('svg.map [data-cell]')].filter((g) => g.querySelector('[data-site]')).map((g) => [g.getAttribute('data-cell'), g.querySelector('[data-site]')!.getAttribute('data-site')]);
-const inspector = (root: Element) => [...root.querySelectorAll('[aria-label="Inspector"] p')].map((p) => text(p));
+const inspector = (root: Element) => inspectorText(root) ?? [];
 
 /** The App in tending after a first focus session of `minutes` with nothing placed, its honey saved. */
 function saved(minutes: number) {
@@ -146,7 +147,7 @@ describe('the buildings panel (spec 04, Placement and sites)', () => {
     app.pass(16);
     expect(siteMarks(app.root)).toEqual([['9,0', 'fort']]);
     expect(marks(app.root)).toEqual([]);
-    expect(inspector(app.root).slice(1, 3)).toEqual(['Site · fort · 400 honey · 2 points', 'Waits for its ground']);
+    expect(inspector(app.root).slice(1, 3)).toEqual(['Site · fort · 400 honey · 2 points', 'Waits for · its ground']);
     const actions = [...app.root.querySelectorAll('[aria-label="Inspector"] button')].map((b) => text(b));
     expect(actions).toEqual(['Rally here', 'Move', 'Take down']);
   });
@@ -168,7 +169,7 @@ describe('the buildings panel (spec 04, Placement and sites)', () => {
     expect(app.root.querySelector('[data-cell="1,0"] [data-building]')?.getAttribute('data-rising')).toBeNull();
     app.selected.value = '1,0';
     app.pass(16);
-    expect(inspector(app.root)).toContain('Comb · ×3 honey · +2 workers');
+    expect(inspector(app.root)).toContain('Building · Comb · ×3 honey · +2 workers');
   });
 
   it('shows a raised fort’s mark, its own shape, rising, and its line and recovery in the Inspector', () => {
@@ -187,7 +188,7 @@ describe('the buildings panel (spec 04, Placement and sites)', () => {
     app.selected.value = '0,2';
     app.pass(16);
     const lines = inspector(app.root);
-    expect(lines).toContain('Fort · recovers ×4 here and beside');
-    expect(lines.find((l) => l?.startsWith('Hold '))).toMatch(/· recovers [\d.]+\/s · fort ×4$/);
+    expect(lines).toContain('Building · Fort · recovers ×4 here and beside');
+    expect(lines.find((l) => l?.startsWith('Hold · '))).toMatch(/· recovers [\d.]+\/s · fort ×4$/);
   });
 });
