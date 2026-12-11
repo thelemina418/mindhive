@@ -298,10 +298,10 @@ describe('version 8 of the save: strength', () => {
   });
 
   it('round-trips the levels held exactly', () => {
-    // 150 minutes saved and 30 more, 41 756 honey, cover stingers' first two levels (10 000 and 30 000).
+    // 150 minutes saved and 30 more, 41 756 honey, cover the first level of each kind: stingers 1 500, brood and wax 15 000 each.
     const at = 180 * MIN;
-    const state = acted(savedMore(saved(150), 30), { type: 'buyLevel', kind: 'stingers', at }, { type: 'buyLevel', kind: 'stingers', at });
-    expect(state.strength.levels.stingers).toBe(2);
+    const state = acted(savedMore(saved(150), 30), { type: 'buyLevel', kind: 'stingers', at }, { type: 'buyLevel', kind: 'brood', at }, { type: 'buyLevel', kind: 'wax', at });
+    expect(state.strength.levels).toEqual({ brood: 1, stingers: 1, wax: 1 });
     const text = createSaveStore(fakeStorage()).exportText(state);
     expect(createSaveStore(fakeStorage()).importText(text)).toEqual({ ok: true, state });
   });

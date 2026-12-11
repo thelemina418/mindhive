@@ -13,9 +13,9 @@ const kinds = (s: GameState) => ({ levels: s.strength.levels, points: s.strength
 
 describe('the plain player buys strength (spec 05, Pace runner)', () => {
   it('buys the purchase that takes ground soonest: a new hive’s first ground falls sooner to sharper stingers', () => {
-    // 178 minutes saved: 40 934 honey, enough for stingers (10 000) and then brood, stingers or wax (30 000).
+    // 178 minutes saved: 40 934 honey, enough for stingers (1 500), then brood and wax (15 000 each).
     const rich = saved(178);
-    expect(couldAfford(rich)).toBe(2);
+    expect(couldAfford(rich)).toBe(3);
     const { state, bought } = buyStrength(rich, rich.clock!);
     expect(bought[0]).toBe('stingers');
     expect(state.strength.levels.stingers).toBeGreaterThanOrEqual(1);
@@ -32,11 +32,11 @@ describe('the plain player buys strength (spec 05, Pace runner)', () => {
   });
 
   it('pays for each through `apply`: the honey falls by the prices paid', () => {
-    // 90 minutes saved: 12 746 honey. Stingers' first level is 10 000; nothing else is affordable after it.
+    // 90 minutes saved: 12 746 honey. Stingers' first level is 1 500; nothing else is affordable after it.
     const saving = saved(90);
     const { state, bought } = buyStrength(saving, saving.clock!);
     expect(bought).toEqual(['stingers']);
-    expect(saving.honey.sub(state.honey).toNumber()).toBe(10000);
+    expect(saving.honey.sub(state.honey).toNumber()).toBe(1500);
   });
 
   it('buys nothing when no purchase takes ground sooner than buying nothing', () => {
@@ -51,7 +51,7 @@ describe('the plain player buys strength (spec 05, Pace runner)', () => {
   it('falls back to the cheapest affordable purchase when no copy takes ground within the horizon, and counts it', () => {
     // No bees: nothing is struck within six credited minutes, whatever is bought.
     const { bought, fallbacks } = buyStrength(tending(crafted({}, 0), 45000), 0, 0.1);
-    // Stingers' first level is the cheapest (10 000); then brood, stingers and wax all cost 30 000, and a tie goes to brood, stingers, wax, point.
+    // Stingers' first level is the cheapest (1 500); then brood and wax both cost 15 000, and a tie goes to brood, stingers, wax, point.
     expect(bought).toEqual(['stingers', 'brood']);
     expect(fallbacks).toBe(2);
   });

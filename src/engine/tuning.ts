@@ -2,6 +2,14 @@ import type { AchievementRow } from './achievements';
 import type { Option } from './options';
 import type { Planet } from './planets';
 
+/** A strength kind's factor and price curve (spec 05, Settled): `first`, where given, is its first level's price on every shell (#321). */
+export interface StrengthPrice {
+  readonly factor: number;
+  readonly first?: number;
+  readonly price: number;
+  readonly growth: number;
+}
+
 /**
  * The one table of tunable numbers. Every number the pace runner may tune
  * lives here (ADR 0005's method).
@@ -63,9 +71,9 @@ export const TUNING = {
    * Naamah −1: a comb 86 honey).
    */
   ladder: {
-    holds: [0.4283, 0.4489, 0.5073, 0.637, 0.6987, 0.8651, 1.1537, 1.2519, 3.1968, 3.0221, 3.8309, 3.9931] as readonly number[],
-    growth: [1.2, 1.2253, 1.1827, 1.204, 1.2037, 1.2034, 1.2135, 1.2022, 1.1069, 1.1581, 1.1224, 1.1269] as readonly number[],
-    numbered: { holds: 6, step: 1.1, growth: 1.085 },
+    holds: [0.4283, 0.4489, 0.5073, 0.637, 0.6987, 0.8651, 1.1537, 1.2519, 4.8, 3.0221, 4.3, 4.4] as readonly number[],
+    growth: [1.2, 1.2253, 1.1827, 1.204, 1.2037, 1.2034, 1.2135, 1.2022, 1.1, 1.1581, 1.134, 1.1269] as readonly number[],
+    numbered: { holds: 5.6, step: 1.1, growth: 1.084 },
     prices: 1.75,
   },
   /**
@@ -205,13 +213,17 @@ export const TUNING = {
   ] as readonly AchievementRow[],
   /**
    * Strength (spec 05, Settled): each kind's level multiplies its effect by
-   * `factor`, and its next level costs `price × growth^level` honey; an
-   * allowance point costs `price × growth^bought`.
+   * `factor`, and its next level costs `price × growth^level` × the shell's
+   * prices. A kind with a `first` (stingers, #321: in reach at the end of
+   * every attempt's first session) sells its first level for `first` honey
+   * on every shell, and each after it for `price × growth^(level − 1)` × the
+   * shell's prices. An allowance point costs `price × growth^bought` × the
+   * shell's prices.
    */
   strength: {
-    brood: { factor: 1.5, price: 30000, growth: 3 },
-    stingers: { factor: 1.7, price: 10000, growth: 3 },
-    wax: { factor: 1.5, price: 30000, growth: 3 },
+    brood: { factor: 1.5, price: 15000, growth: 6 } as StrengthPrice,
+    stingers: { factor: 1.7, first: 1500, price: 50000, growth: 3 } as StrengthPrice,
+    wax: { factor: 1.5, price: 15000, growth: 6 } as StrengthPrice,
     point: { price: 60000, growth: 3 },
   },
   /**
