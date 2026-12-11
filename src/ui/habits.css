@@ -234,21 +234,6 @@
     padding: 1.5rem 2rem 2rem;
   }
 
-  /* A report owed on the Almanac heads the page across both columns, centred, rather than falling into a row under Settings. */
-  .almanac:has(> .report) {
-    grid-template-rows: auto auto auto 1fr;
-    grid-template-areas:
-      'report report'
-      'main log'
-      'save log'
-      'settings log';
-  }
-
-  .almanac > .report {
-    grid-area: report;
-    margin-top: 0;
-  }
-
   .almanac-main {
     grid-area: main;
   }
