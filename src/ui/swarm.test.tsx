@@ -106,6 +106,9 @@ describe('the Swarm control (spec 06, UI)', () => {
     const app = inBrowser(lastCell()).open();
     await afterTheFall(app);
     expect(buttonNamed(app.root, 'Swarm')?.disabled).toBe(false);
+    // At the foot of the tending panel, under its sections, never in the session bar (#322).
+    expect(app.root.querySelector('.column .panel > :last-child .swarm')).not.toBeNull();
+    expect(app.root.querySelector('.session-bar .swarm')).toBeNull();
     app.begin();
     expect(buttonNamed(app.root, 'Swarm')?.disabled).toBe(true);
   });
@@ -179,7 +182,7 @@ describe('the Swarm control (spec 06, UI)', () => {
     await app.click('Swarm');
     await app.click('Take flight');
     await app.click('Swarm');
-    const ask = app.root.querySelector('.swarm-ask')!;
+    const ask = app.root.querySelector('.column .panel > .swarm-ask')!;
     expect(text(ask.querySelector('.readout'))).toBe('Swarm · Gamaliel stands · no bounty');
     expect([...ask.querySelectorAll('button')].map((b) => text(b))).toEqual(['Swarm', 'Stay']);
     await app.click('Stay');

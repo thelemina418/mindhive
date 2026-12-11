@@ -34,7 +34,7 @@ button[data-unseen]::after {
   gap: 0.1rem;
 }
 
-/* An entry's name, in the tabs' grammar: no box, quieter than the gold until it is the one opened. */
+/* An entry's name, in the State Rule's grammar: no box, quieter than the gold until it is the one opened. */
 .grimoire-list button {
   min-height: 2.25rem;
   padding: 0.2rem 0.5rem;

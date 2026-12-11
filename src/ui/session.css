@@ -130,7 +130,7 @@ button.clock:hover .mark {
     grid-template-areas: 'clock plan main';
   }
 
-  .session-bar:is([data-mode='in-focus'], [data-mode='paused']) :is(.begin, .take-breather, .swarm) {
+  .session-bar:is([data-mode='in-focus'], [data-mode='paused']) :is(.begin, .take-breather) {
     display: none;
   }
 }

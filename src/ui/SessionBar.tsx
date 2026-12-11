@@ -1,5 +1,5 @@
-import { useSignal, type Signal } from '@preact/signals';
-import { breatherLength, elapsedSeconds, habitById, inBivouac, pastPlanSeconds, permits, PLANET_SYMBOL, plannedBegin, remainingSeconds, showsSwarm, swarmAsks, type Action, type GameState } from '../engine/engine';
+import type { Signal } from '@preact/signals';
+import { breatherLength, elapsedSeconds, habitById, inBivouac, pastPlanSeconds, permits, PLANET_SYMBOL, plannedBegin, remainingSeconds, type Action, type GameState } from '../engine/engine';
 import { sender } from './send';
 import { BeginFocusDialog, isOpen, reopenDraft, type BeginDraft } from './BeginFocusDialog';
 import { timer, wholeMinutes } from './format';
@@ -106,7 +106,6 @@ export function SessionBar({ state: s, dispatch, now, begin }: SessionBarProps) 
               {`Take breather · ${wholeMinutes(banked)} min`}
             </button>
           )}
-          {showsSwarm(s) && <Swarm state={s} dispatch={dispatch} now={now} />}
         </div>
         {sheet && (
           <div class="sheet">
@@ -122,38 +121,6 @@ interface ControlProps {
   state: GameState;
   dispatch: (action: Action) => void;
   now: () => number;
-}
-
-/**
- * Swarm (spec 06, UI): a tending control, shown once any shell has fallen and
- * drawn disabled while `permits` waits (focus, a breather, a report owed).
- * From a fallen shell it swarms at once. From one still standing it asks
- * once, in one line (`Swarm · Gamaliel stands · no bounty`), with `Swarm`
- * and `Stay`: the asking is UI state, never saved.
- */
-function Swarm({ state: s, dispatch, now }: ControlProps) {
-  const asking = useSignal(false);
-  const send = sender(s, dispatch, now);
-  const may = permits(s, { type: 'swarm' }) === true;
-  const ask = swarmAsks(s);
-  if (asking.value && may && ask !== null) {
-    return (
-      <span class="swarm-ask">
-        <span class="readout">{ask}</span>
-        <button type="button" onClick={() => ((asking.value = false), send({ type: 'swarm' }))}>
-          Swarm
-        </button>
-        <button type="button" onClick={() => (asking.value = false)}>
-          Stay
-        </button>
-      </span>
-    );
-  }
-  return (
-    <button type="button" class="swarm" disabled={!may} onClick={() => (ask === null ? send({ type: 'swarm' }) : (asking.value = true))}>
-      Swarm
-    </button>
-  );
 }
 
 /**

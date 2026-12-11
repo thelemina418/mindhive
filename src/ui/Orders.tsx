@@ -1,5 +1,6 @@
 /**
- * The orders panel (spec 04, Orders): the first screen's seventh thing. Each
+ * The orders section (spec 04, Orders), first in the column's tending panel
+ * (#322): the first screen's seventh thing. Each
  * order is a readout in `name · value · effect` form with its control: a −/+
  * pair for the caste mix (and its own for the nurses, once ♃ grants them), the three push words as one choice, the chosen
  * one inset, and the rally marker's readout alone: the marker is set from the
@@ -56,6 +57,7 @@ export function Orders({ state: s, dispatch, now }: OrdersProps) {
   const pushWaits = permits(s, { type: 'setPush', push: s.orders.push === 'wide' ? 'heart' : 'wide' }) !== true;
   return (
     <section class="orders" aria-label="Orders">
+      <h2 class="section-head">Orders</h2>
       <StepRow r={r.castes} s={s} send={send} caste="soldiers" fewer={soldierShare(s.orders.soldiers - SHARE_STEP)} more={soldierShare(s.orders.soldiers + SHARE_STEP)} />
       {r.nurses !== null && (
         <StepRow r={r.nurses} s={s} send={send} caste="nurses" fewer={nurseShare(s.orders.nurses - SHARE_STEP)} more={nurseShare(s.orders.nurses + SHARE_STEP)} />

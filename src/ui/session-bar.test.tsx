@@ -177,7 +177,7 @@ describe('the focus screen (spec 03, Focus session)', () => {
     return app;
   }
 
-  it("enables nothing but the clock (pause), End, the map's Fit and, once disclosed, the views and the column's tabs", async () => {
+  it("enables nothing but the clock (pause), End, the map's Fit and, once disclosed, the views", async () => {
     const app = await focusing('25');
     // Fit is the view's, never a tending control: zoom and pan are never locked by the mode (#298).
     expect(enabled(app.root)).toEqual(['Pause', 'End', 'Fit']);
@@ -187,8 +187,8 @@ describe('the focus screen (spec 03, Focus session)', () => {
     const again = await disclosedFocus(app);
     // A breather banked: Take breather is drawn too, disabled.
     for (const name of ['Begin focus', 'Change plan', 'Take breather · 5 min']) expect(buttonNamed(again.root, name)?.disabled).toBe(true);
-    // The Almanac is disclosed once a session has ended, and the Buildings tab once the honey reached a building: viewing is never locked by the mode of play (#296, #301).
-    expect(enabled(again.root)).toEqual(['Pause', 'End', 'Hive', 'Almanac', 'Grimoire', 'Fit', 'Orders', 'Buildings']);
+    // The Almanac is disclosed once a session has ended, and the Buildings section once the honey reached a building, its controls disabled: viewing is never locked by the mode of play (#296, #301, #322).
+    expect(enabled(again.root)).toEqual(['Pause', 'End', 'Hive', 'Almanac', 'Grimoire', 'Fit']);
   });
 
   it('keeps the map and the Inspector live', async () => {

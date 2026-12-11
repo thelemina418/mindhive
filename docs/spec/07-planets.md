@@ -29,7 +29,7 @@ Made exact by #271; from #272 on, where the two differ, this file wins. *(Author
 - **Allowance is one budget**: its base, plus points bought with honey, plus points granted by planets. The swarm clears only the points bought. Allowance categories are retired: they would add a system the removal test can't justify (bible principle 8).
 - **Planet level thresholds are unchanged**: `planetLevels` and `sunLevels` as built, so an imported player keeps their levels.
 - **Options and blessings are derived** from `planetTime` through `planetLevel`, never stored, so no swarm, re-attunement, archive or save can take one away or hold one the hours don't support.
-- **A granted kind or caste is usable from the next tending**, in the buildings panel (spec 04, Placement and sites; was the build plan) or the caste mix. Allowance points count from the next played second.
+- **A granted kind or caste is usable from the next tending**, in the buildings section (spec 04, Placement and sites; was the build plan) or the caste mix. Allowance points count from the next played second.
 
 ### The options
 
@@ -76,7 +76,7 @@ A level crossed mid-session changes play from the next played second. Tending, t
 
 - **The planet row is disclosed when the first option is granted** on any planet, not at the first level: ☉ reaches level 1 at 0:30, inside Lilith's first session. Each planet shows its symbol and level, the next session's habit planet marked; a click opens it in the Inspector.
 - **An imported player, or a save that already holds an option when chunk 07 arrives, is shown one quiet plate**, once, listing its planets' levels and the options they grant. A new game never sees it.
-- **The Goal is unchanged.** An option is announced by the return report and found in the buildings panel and the orders, never by the Goal, which keeps naming the shell.
+- **The Goal is unchanged.** An option is announced by the return report and found in the buildings section and the orders, never by the Goal, which keeps naming the shell.
 
 ## Pace targets
 

@@ -5920,6 +5920,29 @@ npm run pace -- --seeds 0 --hours 330 --override strength.brood.price=15000 --ov
 
 **Checks**: `npm run check`, `npm test` (1043), `npm run measure -- --layout` (1927 frames over 28 steps, honey 0 → 1 209: nothing moved) and `npm run measure -- --record` (1184 frames, 76 bee marks, 6 cells struck: passed). `npm run test:pace` runs in CI (below). No paid runner was used.
 
+### #322 One tending panel, with Swarm in it
+
+**Built**
+
+- **One tending panel** (`src/ui/Column.tsx`): the tab strip and its `Tab`/`TABS`/`tabsShown` are gone. Under the Inspector, one `.panel` (still the box that scrolls inside itself) holds the disclosed sections in the order `SECTIONS`: Orders, Buildings, Strength (`sectionsShown`, by `showsBuildings` and `showsStrength` as the tabs were). `App` keeps the `disclosed` set of `Section`s for the page's life, so a section once shown stays in its place; the `tab` signal is gone. No section collapses. The bivouac's panel is unchanged.
+- **Headed sections**: `Orders`, `Buildings` and `Strength` each open with an `h2.section-head` at the label size, gold at 0.72; each section after the first, and Swarm, sits under a faint gold rule (`frame.css`). The first screen's orders now read `Orders` above their rows (`disclosure.test.tsx`).
+- **Swarm moved** from the session bar to `src/ui/Swarm.tsx`, at the foot of the tending panel under the sections (`showsSwarm`), its standing-shell ask (`Swarm · Gamaliel stands · no bounty`, `Swarm`, `Stay`) now taking its line in place rather than dropping under the bar. The session bar keeps only the focus and breather cadence; its phone rule no longer hides a Swarm in focus. `button[aria-selected]` styling went with the last tab.
+- **Layout check**: `REGIONS` loses `tab strip`; `panel` now points at `.column .panel`. `measure-layout-play.ts` scrolls the panel to its foot and back where it switched tabs. `npm run measure -- --layout`: 1913 frames over 28 steps, the honey 0 → 1 222, nothing moved or resized.
+- **Docs**: philosophy's Disclosure says a section appears once and never moves after; specs 04, 05, 06 and 07 say the orders, buildings and strength *sections* of the tending panel, and spec 06 says where Swarm is offered. `DESIGN.md`'s No-Shift Rule, State Rule, layout and disclosure lines, and `design-full.md`'s prose (the column, the No-Shift Rule, the State Rule, the component entry now "The column's tending panel"), say the same. No token changed.
+
+**Improvised**
+
+- **Swarm inside the scroll, not pinned under it**: "at the bottom of the tending panel, under the sections" is read as the panel's last row, scrolling with the sections. A footer pinned under the scroll would shrink the panel's box when Swarm appears, which the No-Shift Rule forbids. When the sections overflow the column, the player scrolls to it.
+- **The Orders head shows from the first screen**, alone: a head that appeared only when Buildings did would push the orders' rows down, so every section is headed from its first frame.
+- **No landmark or tabs roles on the panel**: each section keeps its `aria-label` (tests and screen readers find `[aria-label="Strength"]`), now with a visible `h2` of the same name.
+- **Faint rules between sections**: the issue asks for headed sections; at the label size the heads read too close to the rows' small-caps names, so each section after the first takes a rule at the gold's 20% (DESIGN.md: divided by faint gold rules, never by surfaces).
+- **Spec 06 and 07 reworded too**: "the buildings panel" there names the same thing as in spec 04, so it reads "section" everywhere.
+- **The Grimoire's Placement page** says "choose a kind under Buildings" (was "in the Buildings tab").
+
+**Pace**: nothing moved. `TUNING`, `play`, the engine and the plain player are untouched.
+
+**Checks**: `npm run check`, `npm test` (1040), `npm run build`, `npm run measure -- --layout` (above). A screenshot at 1280×800 after a 25-minute session shows the column with Orders and Buildings under their heads.
+
 ### #327 The ladder drawn as the Tree of Life in the bivouac
 
 **Built**: decided by the author on 2026-12-10. The bivouac's shell list is gone; its panel opens with the ladder drawn as the Tree of Life (spec 06, The Tree).
