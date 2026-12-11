@@ -5984,3 +5984,25 @@ npm run pace -- --seeds 0 --hours 330 --override strength.brood.price=15000 --ov
 **Checks**: `npm run check`, `npm test`; `npm run measure -- --layout` passed (no region moved while each return report was open; `REGIONS` unchanged). By eye in headless Chromium at 1280×800 and 390×844: the honesty report (Esc left it open), then the return report with focus on `Tend`, then a click on the scrim closed it.
 
 No pace change: UI only.
+
+### #327 The ladder drawn as the Tree of Life in the bivouac
+
+**Built**: decided by the author on 2026-12-10. The bivouac's shell list is gone; its panel opens with the ladder drawn as the Tree of Life (spec 06, The Tree).
+
+- **Engine** (`src/engine/bivouac.ts`): `ladderReadout` now reads the Tree's thirteen cells: every named shell in ladder order, open or not, then the numbered cell's shell (the highest open numbered shell, or `Shell 11` unopened until Thaumiel falls). `ShellReadout` gains `averse` (the sphere, null for Naamah and a numbered shell) and `open`. `shellReadout(state, shell)` reads any one shell, and `highestNumberedOpen` bounds the numbered cell's stepping. This replaces #305's and spec 08's list of every open named shell and the two highest numbered shells. `mayChoose` is unchanged.
+- **UI** (`src/ui/ShellTree.tsx`, `bivouac.css`): the Tree on the map's own pointy-top lattice (`centre`), each named shell on her sphere's cell, Choronzon on Da'ath, Naamah below Malkuth, one numbered cell above Kether; the Tree's twenty-two paths and the ladder's way in from Naamah and on past Kether as plain gold lines. Each cell is her ground in small (her hue sunk 62% toward the ground, outline and sigil in her hue); an unopened shell at 0.32; the chosen shell gold-filled with her sigil near-black; the selected cell ringed in her hue. Each cell is a keyboard button (`role="button"`, Enter or Space). Under it a three-line readout: name and sphere, defeats and bounty, `Choose`, with ‹ › (`Down a numbered shell`, `Up a numbered shell`) on the numbered cell. `Bivouac.tsx` keeps its row groups (vows, Queen powers, achievements) under it; `shellRow` is gone.
+- **Docs**: spec 06 (a revision note, the bivouac's Fixed line, and **The Tree**), spec 08's numbered-shells line, `GLOSSARY.md`'s Bivouac, `DESIGN.md`'s layout line and `design-full.md`'s column, and the Grimoire's Bivouac entry.
+
+**Improvised**
+
+- **The lattice**: the middle pillar on even rows and the side pillars two and a half cells out on odd rows, so every sphere is one empty cell or more from the next and the paths show between them; the classic Tree has Malkuth further below Yesod than the other steps, so she sits two rows under Yesod, and Naamah two under her. The Tree is 17rem tall in the column at every width; on a phone it falls under the map with the column.
+- **Unopened shells can be tapped and read**: "can't be chosen" is kept by a disabled `Choose`; the readout says `not yet open` in place of the defeats, with the bounty she would pay, so the climb ahead reads as well as shows.
+- **The sphere line**: `averse to Malkuth`; Naamah, averse to no sphere, reads `the threshold` (the issue's word for her cell); a numbered shell reads `averse to no sphere`.
+- **Selection** is view state in `ShellTree`, not saved: the bivouac opens with the chosen shell selected, and the numbered cell opens on the chosen numbered shell if one is chosen, else the highest open. Stepping ‹ › selects the shell stepped to; › stops at the highest open, ‹ at `Shell 11`.
+- **Paths for Naamah and the numbered cell**: plain lines like the rest (Naamah to Malkuth, Kether to the numbered cell), so the ladder reads as one climb from the threshold up.
+- **The chosen cell takes the gold fill**, not her hue: The State Rule names "the shell chosen" as gold-filled. The selected cell's ring is her hue, as the map's selected cell's line is its side's.
+- **Defeats aren't marked on the cells**: the readout says them, and a fourth state on a 1.5rem cell crowded it.
+
+**Pace**: nothing moved. `TUNING`, `play`, the plain player and every engine rule are untouched; only the bivouac's readouts changed.
+
+**Checks**: `npm run check`, `npm test`, `npm run build`. Checked by eye in headless Chromium at 1280×800 and 390×844, in a bivouac after Golachab's fall and after Shell 13's. No measure run: the hive screen's frame and map are untouched.

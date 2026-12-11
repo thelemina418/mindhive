@@ -4,6 +4,8 @@
 
 *Revised by #305, approved by the author on 2026-12-09: **Naamah, the threshold** below puts a shell before Lilith, and wins over anything else here that names Lilith as the first shell.*
 
+*Revised by #327, decided by the author on 2026-12-10: the bivouac draws the ladder as the Tree of Life instead of listing the shells (**The Tree** below). Where this file speaks of the bivouac's list, read the Tree.*
+
 What happens when a shell falls, and how the hive moves on. Royal jelly, tribute, the swarm, the bivouac, Queen powers and vows, and the ladder up to Gha'agsheblah.
 
 ## Fixed
@@ -11,7 +13,7 @@ What happens when a shell falls, and how the hive moves on. Royal jelly, tribute
 - **Defeat.** Taking a shell's heart defeats it. The simulation of the attempt stops. Its **bounty** of royal jelly is paid at once: in full the first time that shell falls, reduced for every later defeat of it.
 - **Tribute.** Until the player swarms, a defeated shell pays tribute in royal jelly at a small rate, during sessions and breathers only (the hive is frozen in tending).
 - **Swarm.** A tending action, taken at any time, offered at the foot of the tending panel under its sections (#322; was in the session bar). Swarming from a defeated shell or from one still standing (abandoning it, with no bounty) leads to the bivouac. The swarm clears and keeps what `progression-map.md` says.
-- **The bivouac.** The pause between attempts, and the only place where the player chooses the next shell (any open shell: Naamah, any shell already defeated, or the next one up; #305), takes or sets aside vows, spends royal jelly on Queen powers, and re-attunes habits (ADR 0011). Leaving it begins the next attempt in tending.
+- **The bivouac.** The pause between attempts, and the only place where the player chooses the next shell (any open shell: Naamah, any shell already defeated, or the next one up; #305), takes or sets aside vows, spends royal jelly on Queen powers, and re-attunes habits (ADR 0011). The shells are chosen from the ladder drawn as the Tree of Life (#327; **The Tree** below). Leaving it begins the next attempt in tending.
 - **Queen powers.** Permanent hive-wide strength, bought with royal jelly in the bivouac and nowhere else.
 - **Vows.** A hardship the next attempt is bound to, for a larger bounty. Vows stack, and their bounties multiply.
 - **The ladder.** The ten qliphoth (`progression-map.md`) in order, each opened by the first defeat of the one before. *(#305: Naamah, the threshold, before them, open from the start; her first defeat opens Lilith.)* Each shell's ground is larger and holds harder than the last. *(#304: each shell's formation is her own, and she holds harder than the last; she grows harder by formation and hold, not area, within the glance.)* Choronzon and the shells beyond Thaumiel are chunk 08's.
@@ -108,6 +110,19 @@ The Grimoire teaches the words, as for every shell, unprompted.
 ### Built
 
 As built by #305: `NamedShellId` and `SHELLS` take `naamah` first, so a lookup by place reads the table one on; `LAST_NAMED` stays Thaumiel's 10; `shellAt` takes −1; `highestFallen` with no defeat is −1 and `opens` reads the rule above; the Grimoire lists a later shell's entry once it opens or while it is attempted, so a save on Lilith from before Naamah keeps Lilith's; `groundOf` never gives her a rectangle; the pace runner starts on her, with `Naamah falls` judged in its band (0:40 to 1:40), Lilith's band 3:30 to 4:30, and every later shell's cumulative target 1 hour later (`progression-map.md`); its farming check still starts at Gamaliel's swarm. It is pace-moving and leaves the tables to #308 (`docs/agents/workflow.md`, Pace-moving tickets).
+
+## The Tree (#327)
+
+Decided by the author on 2026-12-10. The ladder already maps one to one onto the Tree of Life, so the bivouac draws it as the Tree: it shows the climb ahead.
+
+- **A hex grid in the Tree's shape.** At the top of the bivouac's panel, each named shell stands on the cell of the sphere she is averse to (Lilith on Malkuth up to Thaumiel on Kether), Choronzon on Da'ath. The cells sit on the map's own pointy-top lattice, the middle pillar on even rows and the two side pillars on odd rows either side, no two spheres touching. The paths between the spheres are plain lines, not cells: the Tree's twenty-two (Kether to Tiphareth passing under Da'ath), with the ladder's way in from Naamah and on to the numbered shells. The map beside it still shows the chosen shell's layout, faint.
+- **Naamah**, averse to no sphere, takes a cell below Malkuth, as the threshold.
+- **The numbered shells share one cell** above Kether, showing the highest open numbered shell (`Shell 11`, unopened, until Thaumiel falls). Its readout has ‹ › to step down to the numbered shells already defeated and back up, so any open one can be retaken.
+- **An unopened shell is drawn faint** and can't be chosen. It can still be tapped and read, its readout saying `not yet open`, its Choose disabled.
+- **Tapping a cell selects it**; the bivouac opens with the chosen shell selected. A readout under the Tree gives the name and the sphere (`Lilith · averse to Malkuth`; Naamah `the threshold`; a numbered shell `averse to no sphere`), then `defeated N`, `not yet defeated` or `not yet open` with the bounty under the vows taken (`defeated 1 · bounty 3`), then `Choose` (`Chosen` once chosen).
+- **The look** (`DESIGN.md`): each cell her ground in small, her hue sunk toward the ground with her outline and sigil in her hue; the shell chosen takes the solid gold fill (The State Rule); the cell selected one bright line round it in her hue, as the map's selected cell.
+
+As built by #327: `ladderReadout` reads the Tree's cells, every named shell in ladder order, open or not, then the numbered cell's shell, each a `ShellReadout` with its sphere (`averse`) and whether it is `open`; `shellReadout` reads any one shell, which the numbered cell steps with; `highestNumberedOpen` bounds the step. `ShellTree` (`src/ui/ShellTree.tsx`) draws it and its readout.
 
 ## Pace targets
 

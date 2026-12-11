@@ -51,7 +51,7 @@ export { heldGround, returnReport, reportStart, toHeart, type ReportLine, type R
 export { goal } from './goal';
 export { bounty, bountyNow, defeatsOf, opens, paid, showsJelly } from './ladder';
 export { nextUp, showsSwarm, swarmAsks } from './swarm';
-export { ladderReadout, type ShellReadout } from './bivouac';
+export { highestNumberedOpen, ladderReadout, shellReadout, type ShellReadout } from './bivouac';
 export { queenReadout, type PowerReadout } from './queen-readout';
 export { MOST_LEVELS, POWER_NAMES } from './queen';
 export { isVowId, showsVows, vowReadout, vowsNow, type VowReadout } from './vows';

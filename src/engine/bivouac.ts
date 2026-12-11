@@ -1,11 +1,12 @@
 /**
  * The bivouac (spec 06, The bivouac): the pause between attempts, opened by
- * the swarm. Here and nowhere else the next shell is chosen (any defeated, or
- * the next one up), and leaving begins the attempt on it in tending. Its
- * numbers are pure readouts (`ladderReadout`). Pure.
+ * the swarm. Here and nowhere else the next shell is chosen (any open: Naamah,
+ * any defeated, or the next one up), and leaving begins the attempt on it in
+ * tending. Its numbers are pure readouts for the Tree it is chosen from
+ * (`ladderReadout`, `shellReadout`). Pure.
  */
 import { bounty, defeatsOf, highestFallen, opens } from './ladder';
-import { LAST_NAMED, ladderTo, shellAt, type ShellId } from './shells';
+import { LAST_NAMED, SHELLS, shellAt, shellById, type ShellId } from './shells';
 import { rallyOn } from './swarm';
 import { startingBrood, startingHoney } from './queen';
 import { vowBrood } from './vows';
@@ -52,33 +53,46 @@ export function leaveBivouac(state: GameState): GameState {
   };
 }
 
-/** One shell open to choose, as the bivouac's panel reads it: its id and name, its defeats so far, what it would pay under the vows taken, and whether it is chosen. */
+/**
+ * One shell as the bivouac's Tree reads it (spec 06, The bivouac): its id and
+ * name, the sphere it is averse to (Naamah and a numbered shell none), whether
+ * it is open, its defeats so far, what it would pay under the vows taken, and
+ * whether it is chosen.
+ */
 export interface ShellReadout {
   readonly shell: ShellId;
   readonly name: string;
+  readonly averse: string | null;
+  readonly open: boolean;
   readonly defeats: number;
   readonly bounty: number;
   readonly chosen: boolean;
 }
 
-/** How many numbered shells the bivouac lists: the highest open ones. */
-const NUMBERED_LISTED = 2;
-
-/**
- * Each shell the bivouac lists to choose, in ladder order, read from the
- * ladder's defeats and the vows taken (spec 06, Pure readouts): every named
- * shell open, and only the two highest numbered shells open (spec 08), so the
- * list stays short far up the ladder. `mayChoose` still allows any open shell.
- */
-export function ladderReadout(state: GameState): readonly ShellReadout[] {
+/** `shell` as the bivouac reads it, from the ladder's defeats and the vows taken (spec 06, Pure readouts). */
+export function shellReadout(state: GameState, shell: ShellId): ShellReadout {
   const { defeats } = state.ladder;
+  const s = shellById(shell);
+  const before = defeatsOf(defeats, s.id);
   const vows = state.bivouac?.vows ?? state.vows;
   const chosen = state.bivouac?.shell ?? state.ladder.shell;
-  const top = highestFallen(defeats) + 1;
-  const numbered = Array.from({ length: NUMBERED_LISTED }, (_, i) => top - NUMBERED_LISTED + 1 + i).filter((p) => p > LAST_NAMED).map((p) => shellAt(p));
-  const open = [...ladderTo(Math.min(top, LAST_NAMED)), ...numbered].filter((s) => opens(defeats, s.id));
-  return open.map((s) => {
-    const before = defeatsOf(defeats, s.id);
-    return { shell: s.id, name: s.name, defeats: before, bounty: bounty(s, before, vows), chosen: s.id === chosen };
-  });
+  return { shell: s.id, name: s.name, averse: s.averse, open: opens(defeats, s.id), defeats: before, bounty: bounty(s, before, vows), chosen: s.id === chosen };
+}
+
+/** The highest numbered shell open (`Shell 11` and up), or null while Thaumiel has not fallen. Every numbered shell below it has fallen. */
+export function highestNumberedOpen(state: GameState): number | null {
+  const top = highestFallen(state.ladder.defeats) + 1;
+  return top > LAST_NAMED ? top : null;
+}
+
+/**
+ * The Tree's cells (spec 06, The bivouac): every named shell in ladder order,
+ * open or not, then the one cell the numbered shells share, showing the
+ * highest open (`Shell 11`, unopened, while none is). The bivouac steps that
+ * cell down through the numbered shells already defeated with `shellReadout`;
+ * `mayChoose` allows any open shell.
+ */
+export function ladderReadout(state: GameState): readonly ShellReadout[] {
+  const numbered = shellAt(highestNumberedOpen(state) ?? LAST_NAMED + 1);
+  return [...SHELLS, numbered].map((s) => shellReadout(state, s.id));
 }

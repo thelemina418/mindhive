@@ -84,15 +84,16 @@ describe('the vows in the bivouac (spec 06, UI)', () => {
 
   it('taking a vow raises the shell row’s bounty, and setting it aside lowers it again', async () => {
     const app = await afterGamaliel();
-    const samael = () => rows(group(app.root, 'Shells')).find((r) => r.readout?.startsWith('Samael'))?.readout;
-    expect(samael()).toBe('Samael · not yet defeated · bounty 32');
+    // Samael, the next up, is chosen, so the readout under the Tree reads her.
+    const samael = () => [...(group(app.root, 'Shells')?.querySelectorAll('.tree-readout p') ?? [])].map((p) => text(p)).join(' · ');
+    expect(samael()).toBe('Samael · averse to Hod · not yet defeated · bounty 32');
     await app.click('Take Adamant');
-    expect(samael()).toBe('Samael · not yet defeated · bounty 49');
+    expect(samael()).toBe('Samael · averse to Hod · not yet defeated · bounty 49');
     await app.click('Take Unwalled');
-    expect(samael()).toBe('Samael · not yet defeated · bounty 73');
+    expect(samael()).toBe('Samael · averse to Hod · not yet defeated · bounty 73');
     expect(rows(group(app.root, 'Vows'))[0]?.button).toBe('Set aside');
     await app.click('Set aside Adamant');
-    expect(samael()).toBe('Samael · not yet defeated · bounty 49');
+    expect(samael()).toBe('Samael · averse to Hod · not yet defeated · bounty 49');
   });
 
   it('shows Ascesis in Fecund’s row: the brood the attempt will start with', async () => {

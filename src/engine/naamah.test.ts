@@ -24,7 +24,7 @@ const swarmed = (s: GameState): GameState => acted(fell(s), { type: 'swarm', at:
 /** `state` exported and imported again through the save. */
 const reloaded = (state: GameState) => createSaveStore(fakeStorage()).importText(createSaveStore(fakeStorage()).exportText(state));
 
-const shells = (s: GameState) => ladderReadout(s).map((r) => `${r.name} · ${r.defeats} · ${r.bounty}${r.chosen ? ' · chosen' : ''}`);
+const shells = (s: GameState) => ladderReadout(s).filter((r) => r.open).map((r) => `${r.name} · ${r.defeats} · ${r.bounty}${r.chosen ? ' · chosen' : ''}`);
 
 describe('Naamah on the ladder', () => {
   it('stands first at place −1, averse to no sphere, with no number', () => {

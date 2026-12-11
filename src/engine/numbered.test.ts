@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { advanceTo, goal, returnReport, grimoireEntries, heartOf, HEART, initialState, isShellId, layOut, ladderReadout, levelPrice, neighbours, NO_STRENGTH, nextUp, price, shellAt, shellById, TUNING, type GameState, type ShellId } from './engine';
+import { advanceTo, goal, returnReport, grimoireEntries, heartOf, HEART, highestNumberedOpen, initialState, isShellId, layOut, ladderReadout, levelPrice, neighbours, NO_STRENGTH, nextUp, price, shellAt, shellById, shellReadout, TUNING, type GameState, type ShellId } from './engine';
 import { depthOf, fullShellHold } from './map';
 import { formationAt, placeSeed } from './numbered-formation';
 import { mayChoose } from './bivouac';
@@ -94,13 +94,17 @@ describe('the numbered shells (spec 08, Numbered shells)', () => {
     expect(concepts(fallAndSwarm(climbedTo(10)))).toContain('Numbered shells');
   });
 
-  it('lists every named shell and only the two highest numbered shells far up the ladder, while any open shell may be chosen', () => {
+  it('draws every named shell and one numbered cell showing the highest open far up the ladder, stepping down to any defeated, while any open shell may be chosen', () => {
     const b = fallAndSwarm(climbedTo(500));
-    const names = ladderReadout(b).map((l) => l.name);
-    expect(names).toHaveLength(14);
-    expect(names[0]).toBe('Naamah');
-    expect(names.slice(0, 12).at(-1)).toBe('Thaumiel');
-    expect(names.slice(12)).toEqual(['Shell 500', 'Shell 501']);
+    const cells = ladderReadout(b);
+    expect(cells).toHaveLength(13);
+    expect(cells[0]!.name).toBe('Naamah');
+    expect(cells[11]!.name).toBe('Thaumiel');
+    expect(cells[12]).toMatchObject({ name: 'Shell 501', open: true, defeats: 0, chosen: true });
+    expect(highestNumberedOpen(b)).toBe(501);
+    expect(highestNumberedOpen(climbedTo(10))).toBeNull();
+    expect(shellReadout(b, 'shell-500')).toMatchObject({ name: 'Shell 500', open: true, defeats: 1, chosen: false });
+    expect(shellReadout(b, 'shell-502').open).toBe(false);
     expect(mayChoose(b, 'shell-11')).toBe(true);
     expect(mayChoose(b, 'lilith')).toBe(true);
     expect(mayChoose(b, 'shell-502')).toBe(false);

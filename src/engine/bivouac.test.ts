@@ -14,15 +14,19 @@ const bivouac = (): GameState => {
 };
 
 describe('choosing the next shell (spec 06, The bivouac)', () => {
-  it('offers the shells defeated and the next one up, with their defeats and bounties, the next up chosen', () => {
-    expect(ladderReadout(bivouac())).toEqual([
+  it('reads every named shell on the Tree, open or not, and the numbered cell, the next up chosen', () => {
+    const cells = ladderReadout(bivouac());
+    expect(cells.map((r) => r.name)).toEqual(['Naamah', 'Lilith', 'Gamaliel', 'Samael', "A'arab Zaraq", 'Thagirion', 'Golachab', "Gha'agsheblah", 'Choronzon', 'Satariel', 'Ghagiel', 'Thaumiel', 'Shell 11']);
+    expect(cells.filter((r) => r.open)).toEqual([
       // Lilith fell on a game begun on her, as before Naamah: Naamah is open, not fallen, and pays her first bounty, 10 ÷ 1.8 (#305).
-      { shell: 'naamah', name: 'Naamah', defeats: 0, bounty: 6, chosen: false },
+      { shell: 'naamah', name: 'Naamah', averse: null, open: true, defeats: 0, bounty: 6, chosen: false },
       // Lilith's second defeat pays 10 × 0.25, rounded.
-      { shell: 'lilith', name: 'Lilith', defeats: 1, bounty: 3, chosen: false },
+      { shell: 'lilith', name: 'Lilith', averse: 'Malkuth', open: true, defeats: 1, bounty: 3, chosen: false },
       // Gamaliel's first pays 10 × 1.8.
-      { shell: 'gamaliel', name: 'Gamaliel', defeats: 0, bounty: 18, chosen: true },
+      { shell: 'gamaliel', name: 'Gamaliel', averse: 'Yesod', open: true, defeats: 0, bounty: 18, chosen: true },
     ]);
+    expect(cells.find((r) => r.shell === 'choronzon')).toMatchObject({ averse: "Da'ath", open: false, defeats: 0 });
+    expect(cells.at(-1)).toMatchObject({ shell: 'shell-11', averse: null, open: false });
   });
 
   it('chooses only a shell defeated or the next one up, and only in the bivouac', () => {
@@ -37,7 +41,7 @@ describe('choosing the next shell (spec 06, The bivouac)', () => {
   it('never opens a shell on jelly', () => {
     const rich = { ...bivouac(), jelly: D(1e9) };
     expect(permits(rich, { type: 'chooseShell', shell: 'samael' })).toEqual({ refused: true });
-    expect(ladderReadout(rich).map((r) => r.shell)).toEqual(['naamah', 'lilith', 'gamaliel']);
+    expect(ladderReadout(rich).filter((r) => r.open).map((r) => r.shell)).toEqual(['naamah', 'lilith', 'gamaliel']);
   });
 
   it('shows the chosen shell’s layout and names its heart in the Goal', () => {
