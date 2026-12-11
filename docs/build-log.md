@@ -5943,6 +5943,48 @@ npm run pace -- --seeds 0 --hours 330 --override strength.brood.price=15000 --ov
 
 **Checks**: `npm run check`, `npm test` (1040), `npm run build`, `npm run measure -- --layout` (above). A screenshot at 1280×800 after a 25-minute session shows the column with Orders and Buildings under their heads.
 
+### #323 The Inspector as an unboxed strip under the ledger
+
+**Built**
+
+- **The strip** (`src/ui/Inspector.tsx`, `src/ui/frame.css`): `App` renders the Inspector in the frame between `main.hive` and the column, not in `Column` (whose `selected`, `pointed` and `moving` props went with it). From 768×600 the frame is a grid of `'inspector inspector' / 'hive column'`: the Inspector is an unboxed strip across the frame beneath the ledger, 5rem high (a 1.5rem heading line and two 1.5rem lines of rows), a faint gold rule beneath it, its actions (`Rally here` / `Clear rally`, `Move`, `Take down`) at its right end in tending only. The column now holds only the tending panel, its full height. On a phone it falls under the map, unboxed, 11rem tall as before, its rows stacked label then value, the actions right under them.
+- **A readout, not lines** (`src/ui/inspect.ts`): `inspection(state, key)` and `planetInspection` return a `Readout`, a `head` and `Row`s of `label` and `value`. The heading leads with what the cell is: `Deposit ×8 · Lilith’s · depth 4`, `Ground · the hive’s · depth 1`, `The Heart · depth 0`, `Lilith’s heart · depth 17` (`cellLine`, which the map's cells also take as their `aria-label`). The rows, in order: `Workers` (`4 · 0.48 honey/s · 244 waiting · 2 nurses`), `Building` (`Comb · ×3 honey · +2 workers`) or `Site` (`fort · 400 honey · 2 points`) and `Waits for` (`honey · 220 of 400`), `Hold`, `Strike` (`21/s · falls in 2:36`, `none · would fall back (…)`), `Push back` (`1.2/s on the hive beside it`), then the Heart's `Queen powers` and `Achievements` and Choronzon's `Rally marker`. The `*Line` builders became `*Row`s (`workerRow`, `buildingRow`, `waitsRow`, `holdRow`, `strikeRow`, `pressRow`, `queenRow`, `achievementsRow`, `scatteredRow`). `inspectorLines` and `planetLines` still give the readout as lines, each row `label · value`, for tests.
+- **Rows flow across**: each row is a `div.row` of `dt` and `dd` in a `dl`, carrying `--at` (its label's grid column: 1, 1, 3, 3, 5, …) and `--line` (1 or 2), so on desktop the rows fill two lines and flow into the next column of label and value, labels aligned with labels; on a phone the same `dl` is a two-column grid, stacked.
+- **Blank when empty**: nothing selected is `aside.inspector[data-empty]` with no children and no drawn corners, at the same height.
+- **Tests**: `src/ui/inspector.test-helper.ts` (`inspectorText`) reads the strip as `inspectorLines` gives it; the Inspector assertions in `map`, `buildings-panel`, `planets`, `queen`, `rally`, `pointing`, `nectary`, `nurse`, `spur`, `strength`, `swarm`, `ladder-map` and `column` tests read the new heading and rows, and `map.test.tsx` checks the rows' placement.
+- **Layout check**: `REGIONS` keeps `Inspector` on `.inspector`, now the strip. `npm run measure -- --layout`: 1913 frames over 28 steps, the honey 0 → 1 204, nothing moved or resized.
+- **Docs**: `GLOSSARY.md`'s Inspector entry is the issue's wording, with `panel` in its _Avoid_. `DESIGN.md` (the No-Shift Rule, the frame, the phone, disclosure) and `design-full.md` (the layout, spacing, the No-Shift Rule, the Inspector component) say the strip; the `inspector` token's height is `5rem` (was `12.5rem`) and its padding `0.25rem 1rem` in both files. Spec 02's Ledger and Inspector examples and spec 04's site readout show the heading and rows.
+
+**Improvised**
+
+- **Across the whole frame, not over the map alone**: "between the ledger and the map" is read as a strip spanning the frame, over the column too, so the rows get the screen's width (the map alone would leave about 650px at 1280 once the actions take theirs), and the column keeps a single box, the panel, its full height.
+- **What a plain cell is called**: `Ground`, with whose next (`Ground · Lilith’s · depth 5`); a deposit leads with `Deposit ×N`; the two hearts keep their names and need no "whose". `the hive’s` is lower case after `Ground`; the shell's possessive takes the typographic apostrophe the code already used (`Lilith’s heart`).
+- **Row order** follows the issue's list: workers, building (or site and why it waits), hold, strike, push back; then the Queen powers, achievements and Choronzon's rule, labelled by the words their lines already led with.
+- **Row labels and values**: the strike row's value for a cell not struck reads `none · would fall back (…)`; the planet's allowance row reads `Allowance` · `+1 · from level 3`, and each granted kind is its own row (`Spur` · `from level 1`).
+- **A readout wider than the strip scrolls sideways inside it** (three columns of long rows at 800px wide, e.g. a fort's site waiting on the front), its actions staying at the right end; the issue fixes the height at two lines of rows, so it can't grow.
+- **No corners when blank**: the issue says blank; the plate's corner ticks (#311) went with the box.
+- **A faint rule under the strip** on desktop, as under the ledger, so the map reads apart from the chrome; no rule on the phone, where the column's own top rule follows it.
+
+**Pace**: nothing moved. The engine, `TUNING` and the plain player are untouched.
+
+**Checks**: `npm run check`, `npm test` (1040), `npm run build`, `npm run measure -- --layout` (above). Headless Chromium screenshots at 1280×800 and 800×640 (Lilith and Gha'agsheblah with a spur standing: a deposit pinned, a struck cell, the spur's cell with `Move` and `Take down`) and at 390×844 (a deposit and the Heart pinned).
+
+### #324 The return report as a dismissable modal
+
+**Built**: the honesty and return reports (`Reports`, `src/ui/ReturnReport.tsx`) are one modal over the whole screen, drawn once by `App` on every view instead of inside the column (`Column.tsx`) and at the top of the Almanac and the Grimoire. A `.report-modal` scrim (the ground at 78%) covers everything, the session bar included, and centres the card (`session.css`), at most 29rem wide and the screen's width less its margins on a phone. The card is a real dialog (`role="dialog"`, `aria-modal`, the existing `aria-label`s kept): focus moves to its first control as each report opens (`Working`, then `Tend`), Tab stays in it, and focus goes back where it was once the last report closes. `Tend`, Esc or a click on the scrim dispatches `dismiss` (each through `permits`); the honesty report ignores Esc and the scrim and closes only on its answer. `frame.css` lost `.column > .report`. Tests in `src/ui/report-modal.test.tsx`; `column.test.tsx`'s report test now checks the report is outside the frame. DESIGN.md's No-Shift Rule, `.impeccable/design-full.md` (the column, the No-Shift Rule, a new **Reports** component section replacing the bullet under the tending panel) and spec 03's return report say so.
+
+**Improvised**:
+- **A hand-rolled dialog, not `<dialog>.showModal()`**: Chrome may force-close a modal `<dialog>` on a second Esc without user activation in between, which would break "the honesty report is never dismissed"; a `div` scrim with a document-level key listener keeps that in the game's hands and tests the same in happy-dom.
+- **Esc is caught at the document in the capture phase and goes no further**, so it never also reaches the map's pick-disarming or the Begin focus sheet's listeners while a report is open, and works wherever focus is.
+- **A press on the scrim keeps focus in the card** (`mousedown` default prevented), so clicking outside the honesty report doesn't drop focus to the page.
+- **Focus starts on the first control, not the card**: `Working` for the honesty report, `Tend` for the return report, so Enter closes it; the card itself takes focus only if it ever holds no control.
+- **Scrim at the ground's 78%**: dims the map enough for the card to read first while the hive as it now stands still shows through (spec 03).
+- **The column keeps `position: relative`**: nothing needs it now, but #323 is moving the Inspector in the same file at the same time, so it is left alone.
+
+**Checks**: `npm run check`, `npm test`; `npm run measure -- --layout` passed (no region moved while each return report was open; `REGIONS` unchanged). By eye in headless Chromium at 1280×800 and 390×844: the honesty report (Esc left it open), then the return report with focus on `Tend`, then a click on the scrim closed it.
+
+No pace change: UI only.
+
 ### #327 The ladder drawn as the Tree of Life in the bivouac
 
 **Built**: decided by the author on 2026-12-10. The bivouac's shell list is gone; its panel opens with the ladder drawn as the Tree of Life (spec 06, The Tree).

@@ -5,6 +5,7 @@ import { signal } from '@preact/signals';
 import { App, type View } from './App';
 import { createHost } from './host';
 import { advanceTo, apply, hiveFront, initialState, strikes, type Action } from '../engine/engine';
+import { inspectorText } from './inspector.test-helper';
 
 const MIN = 60_000;
 
@@ -122,7 +123,7 @@ describe('the strength panel (spec 05, UI)', () => {
     expect(strike).toBeCloseTo(172.38, 9);
     app.selected.value = key;
     app.pass(16);
-    expect(text(app.root.querySelector('.inspector'))).toContain('Struck 172.3/s');
+    expect(inspectorText(app.root)?.join(' | ')).toContain('Strike · 172.3/s');
   });
 
   it('buys a brood level with a click: its level and hatching rise', () => {
@@ -147,7 +148,7 @@ describe('the strength panel (spec 05, UI)', () => {
     expect(app.host.state.value.strength.levels.wax).toBe(1);
     expect(rows(app.root)[2]).toBe('Wax · 1 · recovery ×1.5 · 4.8 → 7.2/s');
     expect(text(app.root.querySelector('.inspector'))).toMatch(/recovers [\d.]+\/s · wax ×1\.5/);
-    expect(app.root.querySelectorAll('.inspector li').length).toBeLessThanOrEqual(5);
+    expect(app.root.querySelectorAll('.inspector .row').length).toBeLessThanOrEqual(5);
   });
 
   it('lists Brood and Wax in the Grimoire once the panel appears', () => {

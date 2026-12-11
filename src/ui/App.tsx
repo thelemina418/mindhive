@@ -4,7 +4,7 @@ import { goal, hasUnseen, inBivouac, permits, waitsFor, showsCarried, showsOpeni
 import type { Refusal } from '../save/store';
 import { AlmanacView } from './Almanac';
 import { ledgerLines } from './inspect';
-import { cancelPick, clickCell, disarmOnEscape, type Picks } from './Inspector';
+import { cancelPick, clickCell, disarmOnEscape, Inspector, type Picks } from './Inspector';
 import { sender } from './send';
 import { ShellMap } from './ShellMap';
 import { FIT, type Viewport } from './viewport';
@@ -45,9 +45,11 @@ export const showsAlmanac = (s: GameState): boolean => s.history.length > 0;
  * a planet grants an option, spec 07, and the views once the Almanac is
  * disclosed, spec 03), then the hive screen's frame (#301): the map of the
  * hive and Lilith at the left, and the column at the right, the Inspector
- * above the tending panel: the orders first (spec 04), then the buildings
+ * a strip over both (#323; under the map on a phone), and the column the
+ * tending panel: the orders first (spec 04), then the buildings
  * and strength sections as each is disclosed, and Swarm once a shell has
- * fallen (`Column`, #322), the return report over them while owed. The Almanac holds the save controls and the Settings, and
+ * fallen (`Column`, #322). The honesty and return reports, while owed, are a
+ * modal over the whole screen on every view (#324). The Almanac holds the save controls and the Settings, and
  * the Grimoire comes with it. Between attempts the bivouac keeps the frame:
  * the chosen shell's map drawn faint, and the bivouac's panel in the
  * column (spec 06). The save controls also take a save exported from the
@@ -143,19 +145,17 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves }:
       </header>
       {screen === 'grimoire' ? (
         <>
-          <Reports state={s} dispatch={dispatch} now={now} />
           <Grimoire state={s} entry={entry} dispatch={dispatch} now={now} />
         </>
       ) : screen === 'almanac' ? (
         <section class="almanac" aria-label="Almanac">
           <h2 class="visually-hidden">Almanac</h2>
-          <Reports state={s} dispatch={dispatch} now={now} />
           <AlmanacView state={s} dispatch={dispatch} now={now} localDay={localDayKey} />
           <SaveControls {...saves} locked={waitsFor(s, 'setPlan') !== null} />
           <Settings state={s} dispatch={dispatch} now={now} />
         </section>
       ) : (
-        // The hive screen's frame (#301): the map takes everything at the left, the column its fixed width at the right; the bivouac keeps the same frame.
+        // The hive screen's frame (#301): the Inspector's strip at the top, the map taking everything at the left beneath it, the column its fixed width at the right; the bivouac keeps the same frame.
         <div class="frame" data-bivouac={bivouac || undefined}>
           <main class="hive">
             {/* In tending a drag carries a building or site to any cell that would take it (spec 04, Placement and sites); a drag elsewhere pans. */}
@@ -178,9 +178,13 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves }:
               />
             )}
           </main>
-          <Column state={s} dispatch={dispatch} now={now} selected={selected} pointed={pointed} moving={moving} armed={armed} disclosed={disclosed.current} />
+          {/* The Inspector (#323): a strip beneath the ledger, over the map and the column; on a phone under the map. */}
+          <Inspector state={s} cell={pointed.value ?? selected.value} dispatch={dispatch} now={now} moving={moving} />
+          <Column state={s} dispatch={dispatch} now={now} armed={armed} disclosed={disclosed.current} />
         </div>
       )}
+      {/* The honesty and return reports, while owed: one modal over the whole screen on every view (#324). */}
+      <Reports state={s} dispatch={dispatch} now={now} />
     </div>
   );
 }

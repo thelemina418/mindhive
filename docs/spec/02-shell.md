@@ -201,22 +201,22 @@ Redrawn by #307 to the direction the author chose on #306 (the living hive, `phi
 
 The ledger shows, in this order: `Honey · 12 480 · +4.2/s`, `Bees · 61 · 40 workers · 21 soldiers`, and the front's word.
 
-Clicking a cell fills the Inspector, at most five lines; on desktop, pointing at one previews it there until the pointer leaves the map (#302; DESIGN.md, The Pointing Rule). Examples:
+Clicking a cell fills the Inspector: a heading that leads with what the cell is, then aligned label/value rows (#323; DESIGN.md, Inspector). On desktop, pointing at one previews it there until the pointer leaves the map (#302; DESIGN.md, The Pointing Rule). Examples:
 
 ```
-Lilith · depth 6 · deposit ×4
-Hold 2 211 / 3 417 · recovers 6.8/s
-Struck 21/s · falls in 2:36
-Presses 1.2/s on the hive beside it
+Deposit ×4 · Lilith’s · depth 6
+Hold        2 211 / 3 417 · recovers 6.8/s
+Strike      21/s · falls in 2:36
+Push back   1.2/s on the hive beside it
 ```
 
 ```
-The hive · depth 3 · deposit ×4
-4 workers · 0.48 honey/s
-Hold 100 · pressed 0.9/s · recovers 1.1/s
+Deposit ×4 · the hive’s · depth 3
+Workers     4 · 0.48 honey/s
+Hold        100 · pressed 0.9/s · recovers 1.1/s
 ```
 
-A front cell the soldiers won't strike says why, in a readout: `Not struck · would fall back (pressed 2.4/s, recovers 1.1/s)`.
+Ground with no deposit leads with `Ground` (`Ground · Lilith’s · depth 5`), and the hearts with their names (`The Heart · depth 0`, `Lilith’s heart · depth 17`). A front cell the soldiers won't strike says why, in its strike row: `Strike  none · would fall back (pressed 2.4/s, recovers 1.1/s)`.
 
 ## Design files
 

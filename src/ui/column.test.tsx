@@ -41,11 +41,13 @@ afterEach(() => {
   document.body.innerHTML = '';
 });
 
-describe("the hive screen's column (#301, #322)", () => {
-  it('opens with the Inspector, empty, and one panel holding only the orders, under their head: no tab strip', () => {
+describe("the hive screen's column (#301, #322, #323)", () => {
+  it('opens with the Inspector blank, out of the column between the map and it (#323), and one panel holding only the orders, under their head: no tab strip', () => {
     const { root } = draw(seen());
     const column = root.querySelector('.column')!;
-    expect(column.firstElementChild?.matches('.inspector[data-empty]')).toBe(true);
+    expect(column.querySelector('.inspector')).toBeNull();
+    expect(root.querySelector('main.hive + .inspector[data-empty] + .column')).not.toBeNull();
+    expect(root.querySelector('.inspector[data-empty]')?.childElementCount).toBe(0);
     expect(column.querySelector('[role="tablist"], [role="tab"]')).toBeNull();
     expect(column.querySelectorAll('.panel')).toHaveLength(1);
     expect(shown(root)).toEqual(['Orders']);
@@ -78,10 +80,9 @@ describe("the hive screen's column (#301, #322)", () => {
     expect([...app.root.querySelectorAll<HTMLButtonElement>('.column .panel button')].every((b) => b.disabled)).toBe(true);
   });
 
-  it('draws the return report over the column, never before the map', () => {
+  it('leaves the return report out of the column and the frame: it is a modal over the screen (#324)', () => {
     const { root } = draw(after(11, false));
-    const report = root.querySelector('[aria-label="Return report"]')!;
-    expect(report.parentElement?.matches('.column')).toBe(true);
+    expect(root.querySelector('[aria-label="Return report"]')?.closest('.frame')).toBeNull();
     expect(root.querySelector('main.hive')?.previousElementSibling).toBeNull();
   });
 
@@ -89,7 +90,7 @@ describe("the hive screen's column (#301, #322)", () => {
     const fell = acted(advanceTo(acted(advanceTo(lastCell(), 0), { type: 'seeOpening', at: 0 }, { type: 'beginFocus', habit: null, minutes: 10, at: 0 }), 10 * MIN), { type: 'endFocus', at: 10 * MIN });
     const { root } = draw(acted(fell, { type: 'dismiss', at: 10 * MIN }, { type: 'swarm', at: 10 * MIN }));
     expect(root.querySelector('.frame[data-bivouac] main.hive svg.map.faint')).not.toBeNull();
-    expect(root.querySelector('.column .inspector')).not.toBeNull();
+    expect(root.querySelector('.frame[data-bivouac] > .inspector')).not.toBeNull();
     expect(shown(root)).toEqual(['Bivouac']);
     expect([...root.querySelectorAll('.ledger')].map((l) => [l.getAttribute('data-slot'), text(l)])).toEqual([
       ['honey', ''],

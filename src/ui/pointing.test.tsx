@@ -7,6 +7,7 @@ import { inspectorLines } from './inspect';
 import { hiveFront, related, strikes, type GameState } from '../engine/engine';
 import { crafted } from '../engine/ground.test-helper';
 import { acted } from '../engine/cadence.test-helper';
+import { inspectorText } from './inspector.test-helper';
 
 /**
  * Pointing previews (philosophy, Look: pointing previews; DESIGN.md, The
@@ -31,7 +32,7 @@ function draw(state: GameState) {
 
 const settle = () => new Promise((r) => setTimeout(r, 0));
 const cell = (root: Element, key: string) => root.querySelector<SVGElement>(`svg.map [data-cell="${key}"]`)!;
-const lines = (root: Element) => [...root.querySelectorAll('[aria-label="Inspector"] p')].map((p) => p.textContent);
+const lines = (root: Element) => inspectorText(root) ?? [];
 const lifted = (root: Element) => [...root.querySelectorAll('svg.map .lifted')].map((g) => g.getAttribute('data-pointed'));
 const marked = (root: Element) => [...root.querySelectorAll('svg.map .related [data-related]')].map((g) => g.getAttribute('data-related')).sort();
 async function point(el: Element, pointerType = 'mouse') {

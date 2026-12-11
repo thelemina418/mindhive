@@ -7,6 +7,7 @@ import { browser } from './tab.test-helper';
 import { acted } from '../engine/cadence.test-helper';
 import { lastCell } from '../engine/ground.test-helper';
 import { advanceTo, HEART, type Action, type GameState } from '../engine/engine';
+import { inspectorText } from './inspector.test-helper';
 
 const MIN = 60_000;
 
@@ -31,7 +32,7 @@ const buttonNamed = (root: Element, name: string) =>
 const group = (root: Element, name: string) => root.querySelector(`.bivouac-group[aria-label="${name}"]`);
 const rows = (el: Element | null) => [...(el?.querySelectorAll('.bivouac-row') ?? [])].map((r) => ({ readout: text(r.querySelector('.readout')), button: text(r.querySelector('button')) }));
 const ledger = (root: Element, name: string) => [...root.querySelectorAll('.ledger')].map((p) => text(p)).find((t) => t?.startsWith(name));
-const inspector = (root: Element) => [...(root.querySelector('[aria-label="Inspector"]')?.querySelectorAll('p') ?? [])].map((p) => text(p));
+const inspector = (root: Element) => inspectorText(root) ?? [];
 
 /** Lilith falling in the first second of a 10-minute session on h1, ended, the report dismissed, and the hive swarmed: the bivouac, drawn in a fake browser. */
 async function inBivouac() {
