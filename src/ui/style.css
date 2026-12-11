@@ -68,8 +68,7 @@ button:active {
   background-color: color-mix(in srgb, var(--gold) 22%, transparent);
 }
 
-button[aria-pressed='true'],
-button[aria-selected='true'] {
+button[aria-pressed='true'] {
   background-color: var(--gold);
   border-color: var(--gold);
   color: var(--ground);
@@ -83,8 +82,7 @@ button:disabled {
 }
 
 /* Selected and waiting (the chosen push in focus): still filled, as muted as the rest. */
-button[aria-pressed='true']:disabled,
-button[aria-selected='true']:disabled {
+button[aria-pressed='true']:disabled {
   background-color: var(--gold);
 }
 

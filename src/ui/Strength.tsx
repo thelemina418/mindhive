@@ -1,5 +1,6 @@
 /**
- * The strength panel (spec 05, UI), shown once the first level can be
+ * The strength section (spec 05, UI) of the column's tending panel (#322),
+ * under the buildings section, shown once the first level can be
  * afforded (`showsStrength`): it renders `strengthReadout`, one row per kind
  * in the ledger's `name · number · effect` form (`Stingers · 3 · strike ×1.5
  * · 21 → 31.5/s`, `Brood · 2 · hatching ×1.5 · 0.8 → 1.3/min`), each with one button carrying its price. Every button asks
@@ -26,6 +27,7 @@ export function Strength({ state: s, dispatch, now }: StrengthProps) {
   const send = sender(s, dispatch, now);
   return (
     <section class="strength" aria-label="Strength">
+      <h2 class="section-head">Strength</h2>
       <ul class="strength-kinds">
         {strengthReadout(s).kinds.map((r) => (
           <li key={r.kind} class="strength-kind">

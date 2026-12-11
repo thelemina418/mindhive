@@ -33,59 +33,49 @@ const after = (minutes: number, dismissed = true): GameState => {
 };
 
 const text = (el: Element | null | undefined) => el?.textContent?.replace(/\s+/g, ' ').trim();
-/** The tab strip's slots in order: a tab's name, or null for a slot not yet disclosed. */
-const strip = (root: Element) => [...root.querySelectorAll('.tabs > *')].map((el) => (el.getAttribute('role') === 'tab' ? text(el) : null));
-const shown = (root: Element) => [...root.querySelectorAll('.column .panel:not([hidden]) > section')].map((s) => s.getAttribute('aria-label'));
-const tab = (root: Element, name: string) => [...root.querySelectorAll<HTMLButtonElement>('[role="tab"]')].find((t) => text(t) === name);
+/** The sections in the column's one panel, in order, by their heads. */
+const shown = (root: Element) => [...root.querySelectorAll('.column .panel > section')].map((s) => s.getAttribute('aria-label'));
+const heads = (root: Element) => [...root.querySelectorAll('.column .panel .section-head')].map((h) => text(h));
 
 afterEach(() => {
   document.body.innerHTML = '';
 });
 
-describe("the hive screen's column (#301)", () => {
-  it('opens with the Inspector, empty, and the orders, the tab strip standing empty: one tab is not a choice', () => {
+describe("the hive screen's column (#301, #322)", () => {
+  it('opens with the Inspector, empty, and one panel holding only the orders, under their head: no tab strip', () => {
     const { root } = draw(seen());
     const column = root.querySelector('.column')!;
     expect(column.firstElementChild?.matches('.inspector[data-empty]')).toBe(true);
-    expect(column.querySelector('.tabs')).not.toBeNull();
-    expect(strip(root)).toEqual([]);
+    expect(column.querySelector('[role="tablist"], [role="tab"]')).toBeNull();
+    expect(column.querySelectorAll('.panel')).toHaveLength(1);
     expect(shown(root)).toEqual(['Orders']);
+    expect(heads(root)).toEqual(['Orders']);
   });
 
-  it('shows Buildings in its own slot when the buildings panel would show, Strength’s slot standing empty until it would', () => {
+  it('adds Buildings under Orders when the buildings section would show, Strength not until it would', () => {
     const s = after(11);
     expect([showsBuildings(s), showsStrength(s)]).toEqual([true, false]);
     const { root } = draw(s);
-    expect(strip(root)).toEqual(['Orders', null, 'Buildings']);
-    expect(tab(root, 'Orders')?.getAttribute('aria-selected')).toBe('true');
+    expect(shown(root)).toEqual(['Orders', 'Buildings']);
   });
 
-  it('keeps a tab once shown, in its place, though the honey falls back under every price', () => {
+  it('keeps the sections in the order Orders, Buildings, Strength, and keeps one once shown though the honey falls back under every price', () => {
     const rich = after(50);
     expect(showsStrength(rich)).toBe(true);
     const app = draw(rich);
-    expect(strip(app.root)).toEqual(['Orders', 'Strength', 'Buildings']);
+    expect(shown(app.root)).toEqual(['Orders', 'Buildings', 'Strength']);
+    expect(heads(app.root)).toEqual(['Orders', 'Buildings', 'Strength']);
     app.redraw(seen());
     expect(showsBuildings(seen()) || showsStrength(seen())).toBe(false);
-    expect(strip(app.root)).toEqual(['Orders', 'Strength', 'Buildings']);
+    expect(shown(app.root)).toEqual(['Orders', 'Buildings', 'Strength']);
   });
 
-  it('switches the one panel on show, the tab selected filled, and keeps the tabs viewable in focus with the panel’s controls disabled', async () => {
+  it('keeps every section in view in focus, its controls drawn disabled', () => {
     const s = after(50);
     const app = draw(s);
-    tab(app.root, 'Strength')!.click();
-    await Promise.resolve();
-    app.redraw(s);
-    expect(shown(app.root)).toEqual(['Strength']);
-    expect(tab(app.root, 'Strength')?.getAttribute('aria-selected')).toBe('true');
-    const focus = acted(s, { type: 'beginFocus', habit: null, minutes: null, at: 50 * MIN });
-    app.redraw(focus);
-    tab(app.root, 'Buildings')!.click();
-    await Promise.resolve();
-    app.redraw(focus);
-    expect(tab(app.root, 'Buildings')?.disabled).toBe(false);
-    expect(shown(app.root)).toEqual(['Buildings']);
-    expect([...app.root.querySelectorAll<HTMLButtonElement>('[aria-label="Buildings"] button')].every((b) => b.disabled)).toBe(true);
+    app.redraw(acted(s, { type: 'beginFocus', habit: null, minutes: null, at: 50 * MIN }));
+    expect(shown(app.root)).toEqual(['Orders', 'Buildings', 'Strength']);
+    expect([...app.root.querySelectorAll<HTMLButtonElement>('.column .panel button')].every((b) => b.disabled)).toBe(true);
   });
 
   it('draws the return report over the column, never before the map', () => {
@@ -101,7 +91,6 @@ describe("the hive screen's column (#301)", () => {
     expect(root.querySelector('.frame[data-bivouac] main.hive svg.map.faint')).not.toBeNull();
     expect(root.querySelector('.column .inspector')).not.toBeNull();
     expect(shown(root)).toEqual(['Bivouac']);
-    expect(strip(root)).toEqual([]);
     expect([...root.querySelectorAll('.ledger')].map((l) => [l.getAttribute('data-slot'), text(l)])).toEqual([
       ['honey', ''],
       ['bees', ''],

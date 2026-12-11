@@ -17,8 +17,8 @@ export interface Region {
 
 /**
  * The hive screen's fixed slots, in the frame #301 gave it: the top strip,
- * the map and its line beneath, and the column (the Inspector, the tab strip
- * and the panel on show). A later layout changes the frame, not this list's
+ * the map and its line beneath, and the column (the Inspector and the one
+ * tending panel; #322 took the tab strip away). A later layout changes the frame, not this list's
  * meaning: keep each region's name and point its selector at the new markup.
  */
 export const REGIONS: readonly Region[] = [
@@ -30,8 +30,7 @@ export const REGIONS: readonly Region[] = [
   { name: 'map', selector: 'svg.map' },
   { name: "map's line", selector: '.map-tools' },
   { name: 'Inspector', selector: '.inspector' },
-  { name: 'tab strip', selector: '.tabs' },
-  { name: 'panel', selector: '.panel:not([hidden])' },
+  { name: 'panel', selector: '.column .panel' },
 ];
 
 /** How far, in CSS px, an edge may move before it counts: sub-pixel rounding, not a shift. */

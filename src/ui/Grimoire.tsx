@@ -113,7 +113,7 @@ export const ENTRIES: Readonly<Record<Concept, Entry>> = {
   },
   Placement: {
     title: 'Placement',
-    body: ['Putting a building on a cell, in tending and nowhere else: choose a kind in the Buildings tab, then click cells. On held ground the hive can pay for, it stands at once and its honey is paid. Anywhere else it is a site. The Heart and the shell’s heart never take one. Moving a building or site is placement too, and free.'],
+    body: ['Putting a building on a cell, in tending and nowhere else: choose a kind under Buildings, then click cells. On held ground the hive can pay for, it stands at once and its honey is paid. Anywhere else it is a site. The Heart and the shell’s heart never take one. Moving a building or site is placement too, and free.'],
   },
   Site: {
     title: 'Site',

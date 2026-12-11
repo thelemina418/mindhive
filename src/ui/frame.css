@@ -2,9 +2,9 @@
  * The hive screen's frame (#301; DESIGN.md, Layout): the session bar and the
  * ledger fixed at the top; beneath them the map takes everything at the left,
  * and one fixed column at the right holds the Inspector at its fixed height,
- * then the tabs and one panel. From 768×600 the page never scrolls; on a
+ * then the tending panel. From 768×600 the page never scrolls; on a
  * phone the column falls under the map. Nothing here changes size when a
- * number, mode, selection or tab changes (The No-Shift Rule). Imported after
+ * number, mode, selection or section's disclosure changes (The No-Shift Rule). Imported after
  * layout.css; tokens are on :root in style.css.
  */
 
@@ -57,7 +57,7 @@
   letter-spacing: 0.05em;
 }
 
-/* The column: the Inspector, then the tabs and the panel, divided by faint gold rules, never by surfaces. */
+/* The column: the Inspector, then the tending panel, divided by faint gold rules, never by surfaces. */
 .column {
   position: relative;
   min-width: 0;
@@ -156,7 +156,7 @@
   margin: 0.5rem 0 0;
 }
 
-/* The tabs and the panel beneath them. */
+/* The tending panel's box, under the Inspector. */
 .deck {
   position: relative;
   flex: 1 1 0;
@@ -166,36 +166,35 @@
   margin-top: 1rem;
 }
 
-/* The strip: three fixed slots, Orders · Strength · Buildings, each the same width; a slot not yet disclosed stands empty, so no tab moves when one appears. */
-.tabs {
-  flex: none;
-  height: 2.25rem;
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-}
-
-.tabs [role='tab'] {
-  padding: 0 0.5rem;
-  font-size: 0.8rem;
-  font-variant-caps: small-caps;
-  letter-spacing: 0.05em;
-}
-
-.tabs [role='tab'] + [role='tab'],
-.tabs .tab-slot + [role='tab'] {
-  margin-left: -1px;
-}
-
 .panel {
   flex: 1 1 0;
   min-height: 0;
   overflow-y: auto;
-  padding: 1rem 0 0;
+  padding: 0;
   font-variant-numeric: tabular-nums;
 }
 
-.panel[hidden] {
-  display: none;
+/* One panel, its sections stacked in their order (#322): Orders, Buildings, Strength, each under its small-caps head, then Swarm. None collapses; the panel scrolls. */
+.panel .section-head {
+  margin: 0;
+  opacity: 0.72;
+}
+
+/* Each section after the first, and Swarm, under a faint gold rule, never a surface. */
+.panel > section + section,
+.panel > .swarm-row {
+  margin-top: 1.25rem;
+  padding-top: 1rem;
+  border-top: 1px solid color-mix(in srgb, var(--gold) 20%, transparent);
+}
+
+/* Swarm at the foot of the panel, its ask from a standing shell taking its line in place: the words, then Swarm and Stay. */
+.swarm-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
 }
 
 /* The honesty and return reports, while owed: over the whole column, inside its margins, so the map stays where it is and shows the hive as it now stands beside them. */
