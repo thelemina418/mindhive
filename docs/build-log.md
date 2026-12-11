@@ -5798,6 +5798,22 @@ The final check, the grid as printed by `npm run pace -- --seeds <s>` for each s
 
 **Checks**: `npm run check`, `npm test` (1040), `npm run build`, `npm run measure -- --layout` (1927 frames over 28 steps, honey 0 → 1 203: nothing moved) and `npm run measure -- --record` (1181 frames, 76 bee marks, 6 cells struck: passed). Before and after screenshots of the front close up at 1280×800 and of Naamah, Lilith and Gha'agsheblah at 390×844 are on the PR.
 
+### #326 Centre the Almanac on wide screens
+
+**Built**: from 64rem the Almanac's two columns (`30rem` habits, `36rem` history) are centred in the screen (`habits.css`, `justify-content: center`), so a wide screen leaves even margins instead of an empty right side that read as a missing column. No new column. At 1600×900 each margin is 240 px; between 64rem and the pair's full width (74rem with padding) the columns shrink as before.
+
+- **The stray fourth row is gone**: `grid-template-rows` listed four tracks (`auto auto auto 1fr`) for three area rows, so the unused `1fr` row added a row gap under Settings, and a history taller than the habits spread its slack over the three `auto` rows, pushing Save and Settings down from the habits. The rows are now `auto auto 1fr`: Settings' row takes the slack, and Save sits under the habits whatever the history's length (checked with the history forced to 3 000 px).
+- **Reports placed deliberately**: the honesty or return report, still rendered inline at the top of the Almanac (`App.tsx`), fell into that stray row under Settings. While one is owed (`.almanac:has(> .report)`), the grid gains a `report` row across both columns at the top, the card centred in it at its own 29rem; with none owed there is no empty row or gap.
+- `almanac.css`'s header comment and `design-full.md`'s Almanac paragraph say so. `DESIGN.md` doesn't describe the Almanac's layout.
+
+**Improvised**
+
+- **The report heads the page across both columns, centred**: rather than at the top of the habits column. It is the first thing to read on return, and centring it matches the centred pair beneath. #324 (the return report as a modal over the whole screen) will take it out of the Almanac; the `report` row then never appears and can go with it. `App.tsx` is untouched so the two don't conflict.
+- **`:has()` for the report row**: an always-present empty `report` row would add a row gap above the habits. `:has()` is in every browser the game supports; without it the report would fall back to auto-placement under Settings, as before.
+
+**Pace**: nothing moved. CSS only.
+
+**Checks**: `npm run check`, `npm test`. Measured by eye in headless Chromium with the built save fixture at 1600×900 (centred, 240 px each side), 1100×800 (two columns filling the width, unchanged) and 390×844 (one column, order unchanged), and with a report injected at 1600×900 (heads the page, centred). `measure --layout` not run: it measures the hive screen, which this doesn't touch.
 ### #325 The comb goal only until the first shell falls
 
 **Built**: `Place a comb on a deposit` shows only until the first shell ever falls. `goal.ts`'s comb rule adds `ladder.defeats.length === 0` (`anyFallen`), derived with no new flag, so every attempt after the first fall goes straight to `Take <shell>'s heart`. Spec 06's Goal lines and spec 04's two Goal lines say so; `goal.test.ts` pins it.

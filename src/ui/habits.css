@@ -221,15 +221,32 @@
 }
 
 @media (min-width: 64rem) {
+  /* The pair is centred in the screen, so a wide screen leaves even margins, not an empty right side (#326). Settings' row takes any height the history has over the rest, so Save and Settings sit under the habits whatever its length. */
   .almanac {
     grid-template-columns: minmax(0, 30rem) minmax(0, 36rem);
-    grid-template-rows: auto auto auto 1fr;
+    grid-template-rows: auto auto 1fr;
     grid-template-areas:
       'main log'
       'save log'
       'settings log';
+    justify-content: center;
     column-gap: 4rem;
     padding: 1.5rem 2rem 2rem;
+  }
+
+  /* A report owed on the Almanac heads the page across both columns, centred, rather than falling into a row under Settings. */
+  .almanac:has(> .report) {
+    grid-template-rows: auto auto auto 1fr;
+    grid-template-areas:
+      'report report'
+      'main log'
+      'save log'
+      'settings log';
+  }
+
+  .almanac > .report {
+    grid-area: report;
+    margin-top: 0;
   }
 
   .almanac-main {
