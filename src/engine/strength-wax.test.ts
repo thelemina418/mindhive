@@ -17,11 +17,11 @@ const buy = (state: GameState, at = AT): GameState => acted(state, { type: 'buyL
 const waxed = (s: GameState, wax: number): GameState => ({ ...s, strength: { ...s.strength, levels: { ...s.strength.levels, wax } } });
 
 describe('buying a wax level (spec 05, Engine)', () => {
-  it('pays 30 000 honey for the first level and raises wax to 1', () => {
+  it('pays 15 000 honey for the first level and raises wax to 1', () => {
     const s = saved(RICH);
     const bought = buy(s);
     expect(bought.strength.levels.wax).toBe(1);
-    expect(s.honey.sub(bought.honey).toNumber()).toBe(30000);
+    expect(s.honey.sub(bought.honey).toNumber()).toBe(15000);
   });
 });
 
@@ -57,7 +57,7 @@ describe('the wax readout (spec 05, Engine)', () => {
   it('reads the next wax level: its price, its factor and the least recovery on the hive’s front before and after', () => {
     const s = saved(RICH);
     const wax = strengthReadout(s).kinds.find((k) => k.kind === 'wax')!;
-    expect(wax).toMatchObject({ name: 'Wax', level: 0, effect: 'recovery', factor: 1.5, price: 30000, affordable: true });
+    expect(wax).toMatchObject({ name: 'Wax', level: 0, effect: 'recovery', factor: 1.5, price: 15000, affordable: true });
     expect(wax.before).toBeCloseTo(least(s), 12);
     expect(wax.after).toBeCloseTo(wax.before * 1.5, 12);
   });
@@ -74,7 +74,7 @@ describe('the wax readout (spec 05, Engine)', () => {
 
 describe('brood and wax in tending (spec 05, Engine)', () => {
   it('leave levels, honey, the brood and the ground as they were through an hour of tending', () => {
-    // Sessions of 150 and 80 minutes saved, 63 828 honey, cover both first levels (30 000 each).
+    // Sessions of 150 and 80 minutes saved, 63 828 honey, cover both first levels (15 000 each).
     const s = acted(savedMore(saved(150), 80), { type: 'buyLevel', kind: 'brood', at: 230 * MIN }, { type: 'buyLevel', kind: 'wax', at: 230 * MIN });
     const later = advance(advanceTo(s, 290 * MIN), 3600, 'tending');
     expect(later.strength.levels).toEqual({ brood: 1, stingers: 0, wax: 1 });

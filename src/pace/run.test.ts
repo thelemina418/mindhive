@@ -224,19 +224,19 @@ describe('the pace runner counts the levels a tending could afford (spec 05, Pac
   const report = runPace(2.5, initialState(0, 'lilith'));
 
   it('counts the purchases the honey covers, bought cheapest first', () => {
-    // Cheapest first: stingers 10 000, then brood, stingers and wax at 30 000 each, then the allowance point 60 000, then brood, stingers and wax at 90 000.
+    // Cheapest first (#321): stingers 1 500, brood and wax at 15 000 each, stingers 50 000, the allowance point 60 000, brood and wax at 90 000 each, then stingers 150 000.
     expect(couldAfford(advanceTo(initialState(0, 'lilith'), 0))).toBe(0);
     expect(couldAfford(saved(80))).toBe(1); // 10 245 honey
-    const two = savedMore(saved(150), 30); // 41 756
-    expect(couldAfford(two)).toBe(2);
-    const five = savedMore(savedMore(two, 120), 120); // 169 601: 160 000 covers five
+    const three = savedMore(saved(150), 30); // 41 756: 31 500 covers three
+    expect(couldAfford(three)).toBe(3);
+    const five = savedMore(savedMore(three, 120), 120); // 169 601: 141 500 covers five
     expect(couldAfford(five)).toBe(5);
-    const six = savedMore(five, 179); // 283 704: 250 000 covers six
+    const six = savedMore(five, 179); // 283 704: 231 500 covers six
     expect(couldAfford(six)).toBe(6);
     // Lilith falls about 10.9 hours in, at 320 755 honey, short of seven: the honey past it is set by hand.
-    const seven = { ...six, honey: D(384_939) }; // 340 000 covers seven
+    const seven = { ...six, honey: D(384_939) }; // 321 500 covers seven
     expect(couldAfford(seven)).toBe(7);
-    expect(couldAfford({ ...seven, honey: D(467_606) })).toBe(8); // 430 000 covers eight
+    expect(couldAfford({ ...seven, honey: D(480_000) })).toBe(8); // 471 500 covers eight
   });
 
   it('counts it in each tending, before the plain player buys', () => {

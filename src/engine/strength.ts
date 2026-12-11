@@ -13,10 +13,12 @@ import type { GameState, Strength, StrengthKind } from './state';
 /** What `strength`'s levels of `kind` multiply their effect by: `factor^level`. */
 export const strengthFactor = (strength: Strength, kind: StrengthKind): number => TUNING.strength[kind].factor ** strength.levels[kind];
 
-/** The honey the next level of `kind` costs on `shell`: `price × growth^level` × the shell's prices, rounded to whole honey. */
+/** The honey the next level of `kind` costs on `shell`, rounded to whole honey: `price × growth^level` × the shell's prices; a kind with a `first` sells its first level for that on every shell (#321), and each after it for `price × growth^(level − 1)` × the shell's prices. */
 export const levelPrice = (shell: Shell, strength: Strength, kind: StrengthKind): number => {
-  const { price, growth } = TUNING.strength[kind];
-  return Math.round(price * growth ** strength.levels[kind] * shell.prices);
+  const { first, price, growth } = TUNING.strength[kind];
+  const level = strength.levels[kind];
+  if (first === undefined) return Math.round(price * growth ** level * shell.prices);
+  return level === 0 ? Math.round(first) : Math.round(price * growth ** (level - 1) * shell.prices);
 };
 
 /** Each soldier's strike per second with `strength`'s stingers (the hive's own unless given): `strike.perSoldier × factor^level`, × ♂'s blessing and Triplex's. */

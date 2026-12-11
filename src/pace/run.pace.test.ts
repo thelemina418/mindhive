@@ -3,6 +3,7 @@ import { nextBetter } from './farming';
 import { formatReport } from './format';
 import { gapHours, longestOptionGap, MAX_OPTION_GAP_HOURS, neverUsed } from './planets';
 import { CLIMBED, LADDER_HOURS, runPace } from './run';
+import { earlyMissed } from './early';
 import { burst, fallMissed, fewLevels, into, missed } from './targets';
 
 describe('the plain player on the ladder', () => {
@@ -28,7 +29,7 @@ describe('the plain player on the ladder', () => {
     expect(lilith.powers).toEqual(['fecund']);
   });
 
-  // Pins of the first two attempts, re-recorded by #308 from `npm run pace -- --seed 0` on its re-derived tables. Temenos isn't held yet, so the first deployment is a site raised.
+  // Pins of the first two attempts, re-recorded by #321 from `npm run pace -- --seed 0` on its re-derived tables (Naamah's unchanged since #308). Temenos isn't held yet, so the first deployment is a site raised.
   it('takes its first ground at 2:47, deploys at 2:57, takes the ×4 in her court at 16:51 and fells Naamah at 58:03, credited', () => {
     expect(report.reached.filter((m) => m.attempt === 0).map((m) => [m.id, Math.round(m.hours * 3600)])).toEqual([
       ['first-ground', 167],
@@ -38,13 +39,13 @@ describe('the plain player on the ladder', () => {
     ]);
   });
 
-  it('takes Lilith’s first ground 1:51 into her attempt, first stalls at 3:20:00 and fells her at 4:06:54, credited', () => {
+  it('takes Lilith’s first ground 1:51 into her attempt, first stalls at 3:20:00 and fells her at 4:21:38, credited', () => {
     expect(report.reached.filter((m) => m.attempt === 1).map((m) => [m.id, Math.round(m.hours * 3600)])).toEqual([
       ['first-ground', 6111],
       ['first-deployment', 6257],
       ['first-deposit', 6552],
       ['first-stall', 12000],
-      ['lilith-falls', 14814],
+      ['lilith-falls', 15698],
     ]);
   });
 
@@ -54,30 +55,37 @@ describe('the plain player on the ladder', () => {
     expect(report.fortMoves.slice(0, 3)).toEqual([1, 0, 1]);
   });
 
-  it('could afford one level a tending on Naamah and Lilith, and buys stingers (spec 05, Pace runner)', () => {
-    expect(naamah.afford).toEqual([1]);
-    expect(lilith.afford).toEqual([1, 1]);
-    expect(report.buys.slice(0, 3)).toEqual([['stingers'], ['stingers'], ['stingers']]);
+  it('could afford one or two levels a tending on Naamah and Lilith, buys the early stingers level first in each, then brood (spec 05, Pace runner)', () => {
+    expect(naamah.afford).toEqual([2]);
+    expect(lilith.afford).toEqual([1, 2, 2]);
+    expect(report.buys.slice(0, 4)).toEqual([['stingers'], ['stingers'], ['brood'], ['stingers']]);
   });
 
-  // Pins of the climb, re-recorded by #308 from `npm run pace -- --seed 0` (CI's pace run prints it) on its re-derived tables.
-  it('fells each shell at its pinned credited time, through Shell 11 at 239:18:59', () => {
+  // The early level (#321): 30 credited minutes into every attempt the honey covers the first stingers level, 1 500 on every shell.
+  it('could buy a level 30 minutes into every attempt', () => {
+    expect(report.attempts.map((a) => a.early?.price)).toEqual(report.attempts.map(() => 1500));
+    expect(report.attempts.map((a) => a.early?.honey)).toEqual([2932, 3441, 4196, 5155, 4472, 5428, 8339, 9758, 6167, 12054, 12404, 12309, 7584]);
+    expect(report.attempts.filter((a) => earlyMissed(a.early))).toEqual([]);
+  });
+
+  // Pins of the climb, re-recorded by #321 from `npm run pace -- --seed 0` (CI's pace run prints it) on its re-derived tables.
+  it('fells each shell at its pinned credited time, through Shell 11 at 236:11:33', () => {
     expect(report.reached.filter((m) => m.id.endsWith('-falls')).map((m) => [m.id, Math.round(m.hours * 3600)])).toEqual([
       ['naamah-falls', 3483],
-      ['lilith-falls', 14814],
-      ['gamaliel-falls', 30000],
-      ['samael-falls', 48000],
-      ['aarab-zaraq-falls', 74798],
-      ['thagirion-falls', 110195],
-      ['golachab-falls', 157036],
-      ['ghagsheblah-falls', 227834],
-      ['choronzon-falls', 366000],
-      ['satariel-falls', 471000],
-      ['ghagiel-falls', 560612],
-      ['thaumiel-falls', 696337],
-      ['shell-11-falls', 861539],
+      ['lilith-falls', 15698],
+      ['gamaliel-falls', 33000],
+      ['samael-falls', 53247],
+      ['aarab-zaraq-falls', 79855],
+      ['thagirion-falls', 118277],
+      ['golachab-falls', 162000],
+      ['ghagsheblah-falls', 222000],
+      ['choronzon-falls', 351030],
+      ['satariel-falls', 458474],
+      ['ghagiel-falls', 568931],
+      ['thaumiel-falls', 697070],
+      ['shell-11-falls', 850293],
     ]);
-    expect(report.sessions).toBe(287);
+    expect(report.sessions).toBe(283);
   });
 
   it('buys its Queen powers cheapest first in each bivouac', () => {
@@ -98,16 +106,17 @@ describe('the plain player on the ladder', () => {
     ]);
   });
 
-  // The ladder's targets (spec 06 and spec 08, Pace targets), on #308's tables.
+  // The ladder's targets (spec 06 and spec 08, Pace targets), on #321's tables.
   it('fells every shell through Shell 11 within its band', () => {
     expect(CLIMBED.filter((s) => fallMissed(report, s.id)).map((s) => s.name)).toEqual([]);
   });
 
-  it('meets every per-attempt target: first ground under 10 minutes, first deployment and deposit in the first session, most tendings affording at most two levels', () => {
+  it('meets every per-attempt target: first ground under 10 minutes, first deployment and deposit in the first session, a level in reach 30 minutes in, most tendings affording at most two levels', () => {
     for (const [i, a] of report.attempts.entries()) {
       expect(into(report, i, 'first-ground')! * 60).toBeLessThan(10);
       expect(into(report, i, 'first-deposit')! * 60).toBeLessThan(50);
       expect(into(report, i, 'first-deployment')! * 60).toBeLessThan(50);
+      expect(a.early!.honey).toBeGreaterThanOrEqual(a.early!.price);
       const { few, of } = fewLevels(a);
       expect(few).toBeGreaterThanOrEqual(of * 0.75);
     }

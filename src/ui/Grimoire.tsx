@@ -146,7 +146,7 @@ export const ENTRIES: Readonly<Record<Concept, Entry>> = {
   },
   Stingers: {
     title: 'Stingers',
-    body: [`A kind of strength. Each level multiplies every soldier’s strike by ×${TUNING.strength.stingers.factor}, so the cells the soldiers strike fall sooner. The first costs ${TUNING.strength.stingers.price} honey, each next ×${TUNING.strength.stingers.growth} the one before.`],
+    body: [`A kind of strength. Each level multiplies every soldier’s strike by ×${TUNING.strength.stingers.factor}, so the cells the soldiers strike fall sooner. The first costs ${TUNING.strength.stingers.first} honey on every shell, the next ${TUNING.strength.stingers.price}, each after ×${TUNING.strength.stingers.growth} the one before.`],
   },
   Wax: {
     title: 'Wax',
