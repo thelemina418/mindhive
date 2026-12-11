@@ -105,6 +105,17 @@ describe('the guardrail against a shop (spec 05, Guardrails), per attempt', () =
   });
 });
 
+describe('the early level (spec 05, Pace targets; #321), per attempt', () => {
+  it('is met when the honey 30 minutes into an attempt covers the cheapest level, or the attempt ended first', () => {
+    expect(missed(report({ attempts: [attempt({ early: { honey: 3000, price: 3000 } })] }))).toEqual([]);
+    expect(missed(report({ attempts: [attempt({ early: undefined })] }))).toEqual([]);
+  });
+
+  it('names an attempt whose honey falls short', () => {
+    expect(missed(report({ attempts: [attempt({ early: { honey: 1500, price: 3000 } })] }))).toEqual(['Lilith: 1500 honey 30 minutes into it, short of the cheapest level’s 3000']);
+  });
+});
+
 describe('the pacing law, per attempt (progression-map.md)', () => {
   it('names an attempt whose longest flat stretch is over 3 hours', () => {
     expect(missed(report({ attempts: [attempt({ longest: 3 })] }))).toEqual([]);

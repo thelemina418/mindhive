@@ -15,11 +15,11 @@ const buy = (state: GameState, at = AT): GameState => acted(state, { type: 'buyL
 const session = (state: GameState, at = AT): GameState => advanceTo(acted(state, { type: 'beginFocus', habit: 'h1', minutes: 25, at }), at + 25 * MIN);
 
 describe('buying a brood level (spec 05, Engine)', () => {
-  it('pays 30 000 honey for the first level and raises brood to 1', () => {
+  it('pays 15 000 honey for the first level and raises brood to 1', () => {
     const s = saved(RICH);
     const bought = buy(s);
     expect(bought.strength.levels.brood).toBe(1);
-    expect(s.honey.sub(bought.honey).toNumber()).toBe(30000);
+    expect(s.honey.sub(bought.honey).toNumber()).toBe(15000);
   });
 });
 
@@ -44,7 +44,7 @@ describe('a brood level in play (spec 05, Engine)', () => {
 describe('the brood readout (spec 05, Engine)', () => {
   it('reads the next brood level: its price, its factor and the hatching before and after', () => {
     const brood = strengthReadout(saved(RICH)).kinds.find((k) => k.kind === 'brood')!;
-    expect(brood).toMatchObject({ name: 'Brood', level: 0, effect: 'hatching', factor: 1.5, unit: 'min', price: 30000, affordable: true });
+    expect(brood).toMatchObject({ name: 'Brood', level: 0, effect: 'hatching', factor: 1.5, unit: 'min', price: 15000, affordable: true });
     expect(brood.after).toBeCloseTo(brood.before * 1.5, 12);
   });
 

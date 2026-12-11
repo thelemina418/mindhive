@@ -130,19 +130,19 @@ describe('the Grimoire’s entries (spec 03, Grimoire)', () => {
   });
 
   it('lists Strength and Stingers once the first level can be bought, and keeps them once one is', () => {
-    // 78 minutes save about 9 765 honey, 79 about 10 005: the first stingers level costs 10 000.
-    expect(listed(saved(78))).not.toContain('Strength');
-    const rich = saved(79);
+    // 25 minutes save about 1 420 honey, 26 about 1 510: the first stingers level costs 1 500 (#321).
+    expect(listed(saved(25))).not.toContain('Strength');
+    const rich = saved(26);
     expect(listed(rich)).toEqual(expect.arrayContaining(['Strength', 'Stingers']));
-    const bought = acted(rich, { type: 'buyLevel', kind: 'stingers', at: 79 * MIN });
-    expect(bought.honey.toNumber()).toBeLessThan(10000);
+    const bought = acted(rich, { type: 'buyLevel', kind: 'stingers', at: 26 * MIN });
+    expect(bought.honey.toNumber()).toBeLessThan(1500);
     expect(listed(bought)).toEqual(expect.arrayContaining(['Strength', 'Stingers']));
   });
 
   it('lists Brood and Wax with the strength panel', () => {
-    expect(listed(saved(78))).not.toContain('Brood');
-    expect(listed(saved(78))).not.toContain('Wax');
-    expect(listed(saved(79))).toEqual(expect.arrayContaining(['Brood', 'Wax']));
+    expect(listed(saved(25))).not.toContain('Brood');
+    expect(listed(saved(25))).not.toContain('Wax');
+    expect(listed(saved(26))).toEqual(expect.arrayContaining(['Brood', 'Wax']));
   });
 
   it('keeps the entries in the Grimoire’s order', () => {
