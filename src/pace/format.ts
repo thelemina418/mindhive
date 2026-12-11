@@ -1,4 +1,5 @@
 import { HORIZON_HOURS } from './buy';
+import { earlyMissed, earlyWords, FIRST_LEVEL_MINUTES } from './early';
 import { nextBetter, jellyRate, type Rung, type Earned } from './farming';
 import { FLICKER_MINUTES } from './flicker';
 import { importedLines, PLANET_HEADS, planetCells, planetLines } from './format-planets';
@@ -56,6 +57,7 @@ function attemptLines(report: PaceReport, a: Attempt, i: number): string[] {
   for (const m of report.reached) {
     if (m.attempt === i && MILESTONES.some((t) => t.id === m.id)) lines.push(`  ${clock(m.hours - a.from)} into it  ${m.label}  (target ${m.target})`);
   }
+  if (a.early) lines.push(`  Honey ${FIRST_LEVEL_MINUTES} minutes into it · ${a.early.honey}, the cheapest level ${a.early.price} (target covers it)${ends(earlyMissed(a.early))}`);
   lines.push(`  Longest flat stretch · ${h(a.longest)} (target at most ${MAX_GAP_HOURS}h)${ends(a.longest > MAX_GAP_HOURS)}`);
   const { few, of } = fewLevels(a);
   lines.push(`  Levels a tending could afford · ${a.afford.length === 0 ? 'no tendings' : a.afford.join(' · ')}`);
@@ -179,6 +181,7 @@ export function formatGrid(rows: readonly GridRow[]): string[] {
     `First ground, into each attempt (under ${FIRST_GROUND_MINUTES} minutes)`,
     'First deployment, into each attempt (within the first session)',
     'First deposit taken, into each attempt (within the first session)',
+    `Honey ${FIRST_LEVEL_MINUTES} minutes in, of the cheapest level, each attempt (covers it)`,
     `Longest flat stretch, each attempt (at most ${MAX_GAP_HOURS}h)`,
     `Tendings that could afford at most ${AFFORD_AT_MOST} levels, each attempt (at least 3 in 4)`,
     'Flicker, each attempt (none)',
@@ -212,6 +215,7 @@ export function formatGrid(rows: readonly GridRow[]): string[] {
       firstIn('first-ground', FIRST_GROUND_MINUTES),
       firstIn('first-deployment', FIRST_SESSION_MINUTES),
       firstIn('first-deposit', FIRST_SESSION_MINUTES),
+      each((a) => earlyWords(a.early)),
       each((a) => `${h(a.longest)}${miss(a.longest > MAX_GAP_HOURS)}`),
       each((a) => {
         const { few, of } = fewLevels(a);
