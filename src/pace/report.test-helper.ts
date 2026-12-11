@@ -10,6 +10,7 @@ export const attempt = (over: Partial<Attempt> = {}): Attempt => ({
   to: 3,
   powers: [],
   afford: [0, 1, 2, 2],
+  early: { honey: 3500, price: 3000 },
   flicker: [],
   bounty: 0,
   tribute: 0,
