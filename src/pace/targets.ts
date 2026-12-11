@@ -5,6 +5,7 @@
  * cap, and judges flicker instead.
  */
 import { LAST_NAMED, NAAMAH_PLACE, shellAt, shellById, type NamedShellId, type ShellId } from '../engine/engine';
+import { earlyMissed, FIRST_LEVEL_MINUTES } from './early';
 import { nextBetter, jellyRate } from './farming';
 import { FLICKER_MINUTES } from './flicker';
 import { MAX_GAP_HOURS } from './gaps';
@@ -202,6 +203,7 @@ function attemptMissed(report: PaceReport, attempt: Attempt, index: number): str
       if (length >= FIRST_SESSION_MINUTES) out.push(none);
     } else if (at * 60 >= FIRST_SESSION_MINUTES) out.push(`${words} at ${clock(at)} into it, not within the first session`);
   }
+  if (earlyMissed(attempt.early)) out.push(`${attempt.early!.honey} honey ${FIRST_LEVEL_MINUTES} minutes into it, short of the cheapest level’s ${attempt.early!.price}`);
   if (attempt.longest > MAX_GAP_HOURS) out.push(`a flat stretch of ${attempt.longest.toFixed(1)}h, over ${MAX_GAP_HOURS}h`);
   if (shop(attempt)) {
     const { few, of } = fewLevels(attempt);

@@ -1,10 +1,9 @@
 /**
  * The hive screen's column (#301, #322): one fixed column at the right of the
- * map (under it on a phone). The Inspector at the top at its fixed height,
- * and beneath it the tending panel: one box that scrolls inside itself,
+ * map (under it on a phone), holding the tending panel (#323 moved the
+ * Inspector out to the frame): one box that scrolls inside itself,
  * holding three headed sections, `Orders`, `Buildings`, `Strength`, in that
- * order, and under them `Swarm`. The column opens with the Inspector and the
- * orders; Buildings appears when the buildings section would
+ * order, and under them `Swarm`. The panel opens with the orders; Buildings appears when the buildings section would
  * (`showsBuildings`), Strength when strength would (`showsStrength`), each in
  * its place in the order, so a section appears once and never moves after
  * (philosophy, Disclosure). No section collapses. Swarm comes once any shell
@@ -18,7 +17,6 @@ import type { Signal } from '@preact/signals';
 import { inBivouac, showsBuildings, showsStrength, showsSwarm, type Action, type BuildingKind, type GameState } from '../engine/engine';
 import { BivouacPanel } from './Bivouac';
 import { Buildings } from './Buildings';
-import { Inspector } from './Inspector';
 import { Orders } from './Orders';
 import { Strength } from './Strength';
 import { Swarm } from './Swarm';
@@ -38,24 +36,18 @@ export interface ColumnProps {
   state: GameState;
   dispatch: (action: Action) => void;
   now: () => number;
-  selected: Signal<string | null>;
-  /** The cell a mouse points at on the map: the Inspector previews it over the one selected (#302). */
-  pointed: Signal<string | null>;
-  /** The cell whose building or site `Move` has armed, or null. */
-  moving: Signal<string | null>;
   /** The kind the buildings section has armed to place, or null. */
   armed: Signal<BuildingKind | null>;
   /** The sections disclosed while the page is open, added to as the state discloses more: a section once shown stays (honey spent below a price takes none away). UI state, never saved. */
   disclosed: Set<Section>;
 }
 
-export function Column({ state: s, dispatch, now, selected, pointed, moving, armed, disclosed }: ColumnProps) {
+export function Column({ state: s, dispatch, now, armed, disclosed }: ColumnProps) {
   for (const section of sectionsShown(s)) disclosed.add(section);
   const props = { state: s, dispatch, now };
   const sections: Record<Section, () => preact.JSX.Element> = { orders: () => <Orders {...props} />, buildings: () => <Buildings {...props} armed={armed} />, strength: () => <Strength {...props} /> };
   return (
     <div class="column">
-      <Inspector state={s} cell={pointed.value ?? selected.value} dispatch={dispatch} now={now} moving={moving} />
       <div class="deck">
         {inBivouac(s) ? (
           <div class="panel">

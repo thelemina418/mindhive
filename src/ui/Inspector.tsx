@@ -1,27 +1,30 @@
 /**
- * The Inspector (spec 02, Drawing it; spec 04, UI): the clicked cell's lines,
- * and below them, in tending only, what may be done there: `Rally here` on
- * any cell, `Clear rally` on the rally marker's own, and on a building's or
- * a site's cell `Move` and `Take down` (spec 04, Placement and sites).
+ * The Inspector (spec 02, Drawing it; spec 04, UI; #323): the fixed readout
+ * beneath the ledger, unboxed, that names the clicked cell. Its heading leads
+ * with what the cell is (`Deposit ×8 · Lilith’s · depth 4`), then aligned
+ * label/value rows (workers, building, hold, strike, push back). At its right
+ * end, in tending only, what may be done there: `Rally here` on any cell,
+ * `Clear rally` on the rally marker's own, and on a building's or a site's
+ * cell `Move` and `Take down` (spec 04, Placement and sites).
  * `Move` arms a pick: the next click on a cell that would take it moves the
  * building or site there (`clickCell`), and a click anywhere else cancels it
  * (`cancelPick`); Esc cancels it too, and disarms a kind armed in the
- * buildings panel (`disarmOnEscape`). Every action asks `permits`: `Move` is
+ * buildings section (`disarmOnEscape`). Every action asks `permits`: `Move` is
  * drawn disabled when no cell would take the building or site. During focus and
- * breathers it shows the lines alone. A planet clicked in the planet row
- * shows its lines alone (spec 07). It is always on the hive screen, at one
- * fixed size (DESIGN.md, The No-Shift Rule): with nothing selected it is empty,
- * only its corners drawn. Its actions stay under its lines; a cell with more
- * lines than it holds scrolls its lines, never its actions (#311).
- * A click on the cell already inspected clears it. On desktop the column
- * hands it the cell a mouse points at, over the one clicked (#302; DESIGN.md,
- * The Pointing Rule), so pointing previews and a click pins.
+ * breathers it shows the readout alone. A planet clicked in the planet row
+ * shows its readout alone (spec 07). It is always on the hive screen, at one
+ * fixed size (DESIGN.md, The No-Shift Rule): on desktop a strip between the
+ * ledger and the map, a heading and two lines of rows flowing across in
+ * columns; on a phone under the map, its rows stacked. With nothing selected
+ * it is blank. A click on the cell already inspected clears it. On desktop
+ * the frame hands it the cell a mouse points at, over the one clicked (#302;
+ * DESIGN.md, The Pointing Rule), so pointing previews and a click pins.
  */
 import { Fragment } from 'preact';
 import type { Signal } from '@preact/signals';
 import { inBivouac, isPlanet, permits, rallyInEffect, waitsFor, type Action, type BuildingKind, type GameState, type Intent } from '../engine/engine';
 import { sender } from './send';
-import { inspectorLines, planetLines } from './inspect';
+import { inspection, planetInspection, type Readout } from './inspect';
 
 export interface InspectorProps {
   state: GameState;
@@ -90,32 +93,53 @@ export function cancelPick(doc: Document, moving: Signal<string | null>): () => 
 }
 
 /** One readout line, which wraps only between its parts (`Hold 100 ·` | `fort ×4`), never inside one. */
-function Line({ line }: { line: string }) {
+function Parts({ line }: { line: string }) {
   const parts = line.split(' · ');
   return (
-    <p>
+    <>
       {parts.map((part, i) => (
         <Fragment key={i}>
           {i > 0 && ' '}
           <span class="part">{i < parts.length - 1 ? `${part} ·` : part}</span>
         </Fragment>
       ))}
-    </p>
+    </>
+  );
+}
+
+/**
+ * The readout (#323): the heading, then the rows, each a label and its value.
+ * On desktop the rows flow down two lines and then across, in columns of
+ * label and value (`--at` places each); on a phone they stack.
+ */
+function Read({ readout }: { readout: Readout }) {
+  return (
+    <div class="inspector-read">
+      <p class="inspector-head">
+        <Parts line={readout.head} />
+      </p>
+      <dl class="inspector-rows">
+        {readout.rows.map((r, i) => (
+          <div key={r.label} class="row" data-later={i > 1 || undefined} style={{ '--at': 2 * Math.floor(i / 2) + 1, '--line': (i % 2) + 1 }}>
+            <dt>{r.label}</dt>
+            <dd>
+              <Parts line={r.value} />
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </div>
   );
 }
 
 export function Inspector({ state: s, cell, dispatch, now, moving }: InspectorProps) {
-  // Nothing selected: the empty slot, at the same size.
+  // Nothing selected: blank, at the same size.
   if (cell === null) return <aside class="inspector" aria-label="Inspector" data-empty="true" />;
-  // A planet clicked in the planet row (spec 07): its lines, and nothing to do there.
+  // A planet clicked in the planet row (spec 07): its readout, and nothing to do there.
   if (isPlanet(cell)) {
     return (
       <aside class="inspector" aria-label="Inspector">
-        <div class="inspector-lines">
-          {planetLines(s, cell).map((line) => (
-            <Line key={line} line={line} />
-          ))}
-        </div>
+        <Read readout={planetInspection(s, cell)} />
       </aside>
     );
   }
@@ -131,11 +155,7 @@ export function Inspector({ state: s, cell, dispatch, now, moving }: InspectorPr
   const mayMove = standing && Object.keys(s.map.cells).some((to) => permits(s, { type: 'moveBuilding', from: cell, to }) === true);
   return (
     <aside class="inspector" aria-label="Inspector">
-      <div class="inspector-lines">
-        {inspectorLines(s, cell).map((line) => (
-          <Line key={line} line={line} />
-        ))}
-      </div>
+      <Read readout={inspection(s, cell)} />
       {tending && (
         <div class="inspector-actions">
           <button type="button" disabled={permits(s, rally) !== true} onClick={() => send(rally)}>

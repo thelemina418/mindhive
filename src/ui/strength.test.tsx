@@ -5,6 +5,7 @@ import { signal } from '@preact/signals';
 import { App, type View } from './App';
 import { createHost } from './host';
 import { advanceTo, apply, hiveFront, initialState, strikes, type Action } from '../engine/engine';
+import { inspectorText } from './inspector.test-helper';
 
 const MIN = 60_000;
 
@@ -73,17 +74,17 @@ afterEach(() => {
 describe('the strength panel (spec 05, UI)', () => {
   it('appears once the first level can be afforded', () => {
     const app = play();
-    app.session(70);
-    // Seventy minutes save about 7 880 honey, eighty more than 10 000: the first stingers level costs 10 000.
+    app.session(25);
+    // Twenty-five minutes save about 1 420 honey, ten more over 1 500: the first stingers level costs 1 500 (#321).
     expect(panel(app.root)).toBeNull();
     app.session(10);
     expect(panel(app.root)).not.toBeNull();
-    expect(rows(app.root)).toEqual(['Brood · 0 · hatching ×1.5 · 1.2 → 1.9/min', 'Stingers · 0 · strike ×1.7 · 169 → 287.3/s', 'Wax · 0 · recovery ×1.5 · 4.5 → 6.7/s']);
-    // Brood's and wax's first levels cost 30 000: drawn disabled.
+    expect(rows(app.root)).toEqual(['Brood · 0 · hatching ×1.5 · 1 → 1.5/min', 'Stingers · 0 · strike ×1.7 · 150 → 255/s', 'Wax · 0 · recovery ×1.5 · 2.8 → 4.2/s']);
+    // Brood's and wax's first levels cost 15 000: drawn disabled.
     expect(buttons(app.root)).toEqual([
-      ['30 000 honey', true],
-      ['10 000 honey', false],
-      ['30 000 honey', true],
+      ['15 000 honey', true],
+      ['1 500 honey', false],
+      ['15 000 honey', true],
     ]);
   });
 
@@ -95,12 +96,12 @@ describe('the strength panel (spec 05, UI)', () => {
     app.pass(16);
     expect(app.host.state.value.strength.levels.stingers).toBe(1);
     expect(rows(app.root)[1]).toBe('Stingers · 1 · strike ×1.7 · 287.3 → 488.4/s');
-    expect(honey(app.root)).toMatch(/^Honey · 245 /);
-    // The next level costs 30 000, as do brood's and wax's first: drawn disabled, the panel kept.
+    expect(honey(app.root)).toMatch(/^Honey · 8 745 /);
+    // The next level costs 50 000, brood's and wax's first 15 000: drawn disabled, the panel kept.
     expect(buttons(app.root)).toEqual([
-      ['30 000 honey', true],
-      ['30 000 honey', true],
-      ['30 000 honey', true],
+      ['15 000 honey', true],
+      ['50 000 honey', true],
+      ['15 000 honey', true],
     ]);
   });
 
@@ -122,7 +123,7 @@ describe('the strength panel (spec 05, UI)', () => {
     expect(strike).toBeCloseTo(172.38, 9);
     app.selected.value = key;
     app.pass(16);
-    expect(text(app.root.querySelector('.inspector'))).toContain('Struck 172.3/s');
+    expect(inspectorText(app.root)?.join(' | ')).toContain('Strike · 172.3/s');
   });
 
   it('buys a brood level with a click: its level and hatching rise', () => {
@@ -132,7 +133,7 @@ describe('the strength panel (spec 05, UI)', () => {
     app.pass(16);
     expect(app.host.state.value.strength.levels.brood).toBe(1);
     expect(rows(app.root)[0]).toBe('Brood · 1 · hatching ×1.5 · 2.3 → 3.5/min');
-    expect(honey(app.root)).toMatch(/^Honey · 310 /);
+    expect(honey(app.root)).toMatch(/^Honey · 15 310 /);
   });
 
   it('buys a wax level with a click: its level and recovery rise, and the Inspector’s hold line shows the wax', () => {
@@ -147,12 +148,12 @@ describe('the strength panel (spec 05, UI)', () => {
     expect(app.host.state.value.strength.levels.wax).toBe(1);
     expect(rows(app.root)[2]).toBe('Wax · 1 · recovery ×1.5 · 4.8 → 7.2/s');
     expect(text(app.root.querySelector('.inspector'))).toMatch(/recovers [\d.]+\/s · wax ×1\.5/);
-    expect(app.root.querySelectorAll('.inspector li').length).toBeLessThanOrEqual(5);
+    expect(app.root.querySelectorAll('.inspector .row').length).toBeLessThanOrEqual(5);
   });
 
   it('lists Brood and Wax in the Grimoire once the panel appears', () => {
     const app = play();
-    app.session(70);
+    app.session(25);
     app.view.value = 'grimoire';
     app.pass(16);
     expect(grimoireTitles(app.root)).not.toContain('Wax');

@@ -23,6 +23,14 @@ describe('the Goal (spec 03, The Goal)', () => {
     expect(goal(acted(tended, { type: 'place', kind: 'comb', cell: '4,-2', at: AT }))).toBe("Take Lilith's heart");
   });
 
+  it('drops the comb’s line once any shell has ever fallen, on every later attempt (#325)', () => {
+    // The same rich first screen as above, but with Naamah behind it: a swarm cleared the buildings, and the comb no longer teaches anything.
+    const rich = { ...initialState(5), honey: D(86) };
+    expect(goal(rich)).toBe('Place a comb on a deposit');
+    const later = { ...rich, ladder: { ...rich.ladder, defeats: [{ shell: 'naamah' as const, vows: [], credited: 0 }] } };
+    expect(goal(later)).toBe("Take Naamah's heart");
+  });
+
   it('reads Swarm once the hive holds her heart (spec 06, Goal lines)', () => {
     expect(goal(crafted({ [LILITH_HEART]: { side: 'hive' } }))).toBe('Swarm');
   });

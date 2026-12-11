@@ -12,6 +12,7 @@ import { farm, type Rung } from './farming';
 import { flickered, type Flicker } from './flicker';
 import { findGaps, stretches, type Gap, type Point } from './gaps';
 import { deepestHeld, deployments, groundEvents } from './ground-events';
+import { FIRST_LEVEL_MINUTES, readEarly, type Early } from './early';
 import { fellAt, grantedBetween, type Fell, type Granted } from './planets';
 import { fallTarget } from './targets';
 
@@ -22,7 +23,6 @@ export interface Milestone {
   readonly target: string;
   readonly reached: (state: GameState) => boolean;
 }
-
 
 /** The milestones each attempt times from its own start (spec 02, spec 04 and spec 05, Pace runner; spec 06: per attempt). */
 export const MILESTONES: readonly Milestone[] = [
@@ -72,6 +72,8 @@ export interface Attempt {
   readonly powers: readonly QueenPower[];
   /** For each of its tendings, the purchases its honey could afford (`couldAfford`), after the plain player's fort move and before it buys. */
   readonly afford: readonly number[];
+  /** Its honey and the cheapest level's price `FIRST_LEVEL_MINUTES` credited minutes into it (`readEarly`); undefined if it ended first. */
+  readonly early: Early | undefined;
   /** Each cell the hive took and lost back within the window (`flickered`). */
   readonly flicker: readonly Flicker[];
   /** The royal jelly its shell's defeat paid: 0 when it didn't fall. */
@@ -178,6 +180,7 @@ interface Ongoing {
   readonly from: number;
   readonly powers: readonly QueenPower[];
   readonly afford: number[];
+  early: Early | undefined;
   readonly flicker: Flicker[];
   /** Its defeats and royal jelly as it began. */
   readonly defeats: number;
@@ -189,6 +192,7 @@ const begin = (state: GameState, powers: readonly QueenPower[]): Ongoing => ({
   from: state.credited / 3600,
   powers,
   afford: [],
+  early: undefined,
   flicker: [],
   defeats: state.ladder.defeats.length,
   jelly: state.jelly,
@@ -261,8 +265,11 @@ function playLadder(start: GameState, { hours, until, farming }: Rules): PaceRep
     nextHour++;
   };
   readGround();
+  const earlyAt = () => (ongoing.early === undefined ? ongoing.from * 3600 + FIRST_LEVEL_MINUTES * 60 : Infinity);
   const note = () => {
     const attempt = attempts.length;
+    // `from` is in hours, so its mark may sit a rounding error past the credited seconds.
+    if (state.credited >= earlyAt() - 1e-6) ongoing.early = readEarly(state);
     for (const m of MILESTONES) {
       if (!reached.some((r) => r.id === m.id && r.attempt === attempt) && m.reached(state)) reached.push({ id: m.id, label: m.label, target: m.target, hours: state.credited / 3600, attempt });
     }
@@ -277,9 +284,11 @@ function playLadder(start: GameState, { hours, until, farming }: Rules): PaceRep
   const walk = (from: GameState, to: number): GameState => {
     state = from;
     for (let t = state.clock!; t < to && !until(state); ) {
-      // In focus credited time runs with the clock, so a step stops at the next whole credited hour to read the ground there.
-      const toHour = state.session.mode === 'focus' && state.credited < nextHour * 3600 ? (nextHour * 3600 - state.credited) * 1000 : Infinity;
-      const next = Math.min(to, t + LOOK_MS, t + toHour);
+      // In focus credited time runs with the clock, so a step stops at the next whole credited hour to read the ground there, and on the whole ms at or past the early reading.
+      const focus = state.session.mode === 'focus';
+      const toHour = focus && state.credited < nextHour * 3600 ? (nextHour * 3600 - state.credited) * 1000 : Infinity;
+      const toEarly = focus && earlyAt() < Infinity ? Math.max(1, Math.ceil((earlyAt() - state.credited) * 1000)) : Infinity;
+      const next = Math.min(to, t + LOOK_MS, t + toHour, t + toEarly);
       const after = advanceTo(state, next);
       if (after.hive.gained === state.hive.gained && after.hive.lost === state.hive.lost && deployments(after) === deployments(state)) state = after;
       else {

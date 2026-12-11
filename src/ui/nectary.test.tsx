@@ -5,6 +5,7 @@ import { signal } from '@preact/signals';
 import { App, type View } from './App';
 import { createHost } from './host';
 import { advanceTo, apply, initialState, type Action } from '../engine/engine';
+import { inspectorText } from './inspector.test-helper';
 
 const MIN = 60_000;
 
@@ -67,7 +68,7 @@ describe('the nectary in the app (spec 07, The kinds)', () => {
     // ♀'s Inspector names the grant.
     app.selected.value = 'Venus';
     app.pass(16);
-    expect([...app.root.querySelectorAll('[aria-label="Inspector"] p')].map((p) => text(p))).toContain('Nectary · from level 2');
+    expect((inspectorText(app.root) ?? [])).toContain('Nectary · from level 2');
     // A deposit won't take it, and disarms it; held plain ground the saved honey pays for stands it at once.
     const cells = app.host.state.value.map.cells;
     const deposit = Object.keys(cells).find((k) => cells[k]!.side === 'hive' && cells[k]!.yield > 1)!;
@@ -89,6 +90,6 @@ describe('the nectary in the app (spec 07, The kinds)', () => {
     expect(mark.querySelectorAll('polygon, polyline').length).toBeGreaterThan(0);
     app.selected.value = site;
     app.pass(16);
-    expect([...app.root.querySelectorAll('[aria-label="Inspector"] p')].map((p) => text(p))).toContain('Nectary · ×1.5 honey on deposits beside');
+    expect((inspectorText(app.root) ?? [])).toContain('Building · Nectary · ×1.5 honey on deposits beside');
   });
 });

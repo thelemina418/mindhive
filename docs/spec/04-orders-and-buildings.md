@@ -39,7 +39,7 @@ Made exact by #244, then revised by #303 (ADR 0018): the bullets struck through 
 
 - **Prices are flat** per kind in this chunk, in `TUNING`, starting at the prototype's: comb 150 honey, fort 400. Whether and how they scale with the shell is chunk 06's to settle when the next shell opens.
 - **Moving a standing building is free**: no honey and no delay. It is a tending action, not a deployment.
-- **The Goal** gains `Place a comb on a deposit` (#303; was `Deploy …`), ahead of `Take Lilith's heart`. It holds while no comb stands on a cell of yield above 1 and Lilith stands, derived from the map with no flag, so losing that comb's ground brings it back. *(#305, approved by the author on 2026-12-09: it holds only once the buildings section is disclosed, so a new game's first Goal is `Take Naamah's heart`; spec 06, Naamah, the threshold.)*
+- **The Goal** gains `Place a comb on a deposit` (#303; was `Deploy …`), ahead of `Take Lilith's heart`. It holds while no comb stands on a cell of yield above 1 and Lilith stands, derived from the map with no flag, so losing that comb's ground brings it back. *(#305, approved by the author on 2026-12-09: it holds only once the buildings section is disclosed, so a new game's first Goal is `Take Naamah's heart`; spec 06, Naamah, the threshold. #325, decided on 2026-12-10: and only until the first shell ever falls, since each swarm clears the buildings and the line would come back on every attempt; spec 06, Goal lines.)*
 - **Two kinds until planets** (chunk 07). No third kind in this chunk.
 - **Exact numbers** start at the prototype's: comb ×3 honey and +2 workers, 1 point; fort ×4 recovery, 2 points; allowance 3, one budget (categories and planet grants are chunk 07's); rally pull 2.5 per cell (the push's key only, since #303). The pace-owning ticket re-derives them.
 - **The caste mix** is a whole percent from 0 to 100 in steps of 5, 35 by default (`TUNING.castes.soldiers`). Each step's hatched bees go to the caste short of the share until it is reached, then split at it. Soldiers are the floor of the soldier brood, workers the floor of the rest.
@@ -75,7 +75,7 @@ Made exact by #303 from ADR 0018, and approved by the author on 2026-12-09. It r
 ### Seen on the map and in the Inspector
 
 - A standing building keeps its mark. A site is the same mark, outline only, at reduced opacity (the redraw in #307 gives the final look).
-- The Inspector on a site: `Site · fort · 400 honey · 2 points`, then why it waits, one readout: `Waits for its ground`, `Waits for honey · 220 of 400`, or `Waits for points · 3 of 3 used`. Its actions: `Move`, `Take down`.
+- The Inspector on a site: its `Site` row, `fort · 400 honey · 2 points`, then why it waits, a `Waits for` row: `its ground`, `honey · 220 of 400`, or `points · 3 of 3 used` (#323: rows of label and value). A building's `Building` row reads `Comb · ×3 honey · +2 workers`. Its actions: `Move`, `Take down`.
 
 ### The buildings section
 
@@ -84,7 +84,7 @@ The build plan's panel becomes the **buildings section** of the tending panel (#
 ### Disclosure and the Goal
 
 - The buildings section appears when the build plan did: honey reaches the cheapest kind's price, or any building or site stands.
-- The Goal reads `Place a comb on a deposit` while no comb stands on a deposit and the shell stands, derived as before. A comb *site* on a deposit does not satisfy it; a raised one does.
+- The Goal reads `Place a comb on a deposit` while no comb stands on a deposit and the shell stands, derived as before, and only until the first shell ever falls (#325). A comb *site* on a deposit does not satisfy it; a raised one does.
 
 ### Save v13
 

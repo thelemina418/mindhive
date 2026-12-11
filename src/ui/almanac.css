@@ -42,7 +42,7 @@ button.quiet:hover {
  * The Almanac: the focus time as a whole, the habits, each on a grid of
  * labelled rows, the archived habits folded, then the history as a table. One
  * column on a phone; from 64rem the history stands beside the rest, the Save
- * disclosure under them.
+ * disclosure under them, the pair centred in the screen (habits.css).
  */
 .almanac {
   display: grid;
