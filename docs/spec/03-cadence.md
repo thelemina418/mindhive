@@ -50,7 +50,8 @@ Breather banked · 10 min
 
 - When the front stalled for the last part of the session, one line says where: `Stalled · 22 min · at depth 7`.
 - When Lilith fell: `Lilith falls · 41 min in`. It is the report's first line.
-- `Tend` closes it. The map behind it already shows the hive as it now stands.
+- It is a modal over the whole screen, on every view (#324). `Tend`, Esc or a click outside it closes it. The map behind it already shows the hive as it now stands.
+- The honesty report is the same modal, and closes only on its answer.
 
 ## Breather
 

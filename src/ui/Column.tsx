@@ -9,8 +9,7 @@
  * (philosophy, Disclosure). No section collapses. Swarm comes once any shell
  * has fallen (`showsSwarm`). Every section stays viewable in every mode;
  * outside tending each draws its controls disabled. The honesty and return
- * reports cover the column while one is owed, so the map never moves for them
- * and stays in view beside them (DESIGN.md, The No-Shift Rule).
+ * reports are a modal over the whole screen (#324), not part of the column.
  * In the bivouac the panel is the bivouac's.
  */
 import { Fragment } from 'preact';
@@ -19,7 +18,6 @@ import { inBivouac, showsBuildings, showsStrength, showsSwarm, type Action, type
 import { BivouacPanel } from './Bivouac';
 import { Buildings } from './Buildings';
 import { Orders } from './Orders';
-import { Reports } from './ReturnReport';
 import { Strength } from './Strength';
 import { Swarm } from './Swarm';
 
@@ -64,7 +62,6 @@ export function Column({ state: s, dispatch, now, armed, disclosed }: ColumnProp
           </div>
         )}
       </div>
-      <Reports state={s} dispatch={dispatch} now={now} />
     </div>
   );
 }

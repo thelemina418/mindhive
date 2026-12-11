@@ -80,10 +80,9 @@ describe("the hive screen's column (#301, #322, #323)", () => {
     expect([...app.root.querySelectorAll<HTMLButtonElement>('.column .panel button')].every((b) => b.disabled)).toBe(true);
   });
 
-  it('draws the return report over the column, never before the map', () => {
+  it('leaves the return report out of the column and the frame: it is a modal over the screen (#324)', () => {
     const { root } = draw(after(11, false));
-    const report = root.querySelector('[aria-label="Return report"]')!;
-    expect(report.parentElement?.matches('.column')).toBe(true);
+    expect(root.querySelector('[aria-label="Return report"]')?.closest('.frame')).toBeNull();
     expect(root.querySelector('main.hive')?.previousElementSibling).toBeNull();
   });
 

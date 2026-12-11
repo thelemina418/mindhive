@@ -5968,3 +5968,19 @@ npm run pace -- --seeds 0 --hours 330 --override strength.brood.price=15000 --ov
 **Pace**: nothing moved. The engine, `TUNING` and the plain player are untouched.
 
 **Checks**: `npm run check`, `npm test` (1040), `npm run build`, `npm run measure -- --layout` (above). Headless Chromium screenshots at 1280×800 and 800×640 (Lilith and Gha'agsheblah with a spur standing: a deposit pinned, a struck cell, the spur's cell with `Move` and `Take down`) and at 390×844 (a deposit and the Heart pinned).
+
+### #324 The return report as a dismissable modal
+
+**Built**: the honesty and return reports (`Reports`, `src/ui/ReturnReport.tsx`) are one modal over the whole screen, drawn once by `App` on every view instead of inside the column (`Column.tsx`) and at the top of the Almanac and the Grimoire. A `.report-modal` scrim (the ground at 78%) covers everything, the session bar included, and centres the card (`session.css`), at most 29rem wide and the screen's width less its margins on a phone. The card is a real dialog (`role="dialog"`, `aria-modal`, the existing `aria-label`s kept): focus moves to its first control as each report opens (`Working`, then `Tend`), Tab stays in it, and focus goes back where it was once the last report closes. `Tend`, Esc or a click on the scrim dispatches `dismiss` (each through `permits`); the honesty report ignores Esc and the scrim and closes only on its answer. `frame.css` lost `.column > .report`. Tests in `src/ui/report-modal.test.tsx`; `column.test.tsx`'s report test now checks the report is outside the frame. DESIGN.md's No-Shift Rule, `.impeccable/design-full.md` (the column, the No-Shift Rule, a new **Reports** component section replacing the bullet under the tending panel) and spec 03's return report say so.
+
+**Improvised**:
+- **A hand-rolled dialog, not `<dialog>.showModal()`**: Chrome may force-close a modal `<dialog>` on a second Esc without user activation in between, which would break "the honesty report is never dismissed"; a `div` scrim with a document-level key listener keeps that in the game's hands and tests the same in happy-dom.
+- **Esc is caught at the document in the capture phase and goes no further**, so it never also reaches the map's pick-disarming or the Begin focus sheet's listeners while a report is open, and works wherever focus is.
+- **A press on the scrim keeps focus in the card** (`mousedown` default prevented), so clicking outside the honesty report doesn't drop focus to the page.
+- **Focus starts on the first control, not the card**: `Working` for the honesty report, `Tend` for the return report, so Enter closes it; the card itself takes focus only if it ever holds no control.
+- **Scrim at the ground's 78%**: dims the map enough for the card to read first while the hive as it now stands still shows through (spec 03).
+- **The column keeps `position: relative`**: nothing needs it now, but #323 is moving the Inspector in the same file at the same time, so it is left alone.
+
+**Checks**: `npm run check`, `npm test`; `npm run measure -- --layout` passed (no region moved while each return report was open; `REGIONS` unchanged). By eye in headless Chromium at 1280×800 and 390×844: the honesty report (Esc left it open), then the return report with focus on `Tend`, then a click on the scrim closed it.
+
+No pace change: UI only.
