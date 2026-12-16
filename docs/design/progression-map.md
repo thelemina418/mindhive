@@ -10,7 +10,7 @@ A stall is a calm line, never a **flicker**: a cell the hive takes and loses bac
 
 ## What pays for what
 
-- **Real hours buy options.** Planet levels come from credited focus on each planet's habit and grant castes, building kinds and allowance, plus each planet's blessing. Honey can't speed them up.
+- **Real hours buy options.** Planet levels come from credited focus on each planet's habit and grant building kinds and allowance, plus each planet's blessing. Honey can't speed them up.
 - **Honey buys strength**, within an attempt. A swarm clears it.
 - **Royal jelly buys permanence**: Queen powers, in the bivouac. Jelly comes only from defeating shells (bounty) and from defeated shells still held (tribute).
 - **Deeds win achievements**: small lasting bonuses that gate nothing.
@@ -23,7 +23,7 @@ Credited hours from the start, for the pace runner's plain player. A shell's tim
 
 | # | Shell | Sphere it is averse to | Time for it | Falls at (cumulative) |
 |---|---|---|---|---|
-| — | **Naamah**, the threshold | none | about 1h (0:40 to 1:40, the first session or two) | 1h |
+| — | **Naamah**, the threshold | none | about 1:20 (1:10 to 1:45, the first few sessions), set by play | 1h *(until re-derived)* |
 | 1 | Lilith | Malkuth | 3h | 4h |
 | 2 | Gamaliel | Yesod | 4h | 8h |
 | 3 | Samael | Hod | 5.5h | 13.5h |
@@ -37,7 +37,8 @@ Credited hours from the start, for the pace runner's plain player. A shell's tim
 | 10 | Thaumiel | Kether | 45h | 225.5h |
 | 11+ | Numbered shells | — | Shell 11 1.15 to 1.55× Thaumiel's, then each harder than the last | endless |
 
-- **Naamah is the threshold**: small, open from the start, falling within the first session or two so the whole loop (fall, bounty, swarm, bivouac) is seen early. She is outside the 1.35× trend and takes no number.
+- **Naamah is the threshold**: small, open from the start, falling within the first few sessions so the whole loop (fall, bounty, swarm, bivouac) is seen early. She is outside the 1.35× trend and takes no number.
+- **Naamah's target is set by play** (ADR 0019; spec 06, Naamah, As played), on 2026-12-16: the author took her at 77 to 90 played minutes in the last three rounds of her prototype. Those were 25-minute sessions, where this map assumes 50: the prototype's scripted players took 5 to 22 minutes longer in 50-minute sessions, since tending is where the hive is aimed again (`parked.md`, A long session worth its length). The cumulative column, and the built game's pins, still count her as 1 hour until the tended hive is built and the tables re-derived. Lilith's target is set by her own prototype.
 - The seven lower shells grow by about 1.35× each.
 - **Choronzon is the biggest single wall**: the longest time for any shell, and the longest stall. It scatters the rally marker, so it falls to the build alone.
 - **Crossing the Abyss pays a burst** (spec 08, Settled): Choronzon's first bounty is × `abyss.bounty` (starting ×3) over what her place pays, and the three supernal shells' tables are tuned below the trend, so they fall faster than the climb before the wall would predict (30h, 38h, 45h against about 33h, 44h, 60h). Her achievement, Transitus, is no larger than any other.
@@ -91,7 +92,7 @@ Each planet's level grants options at set levels and a blessing that grows with 
 | ☿ Mercury | Expansion speed | allowance +1 at level 4 | the shell's recovery ÷, step 0.02 |
 | ♀ Venus | Deposits and yield | the nectary (a building kind) at level 2 | honey from deposits ×, step 0.02 |
 | ♂ Mars | Soldiers | the spur (a building kind) at level 1 | each soldier's strike ×, step 0.02 |
-| ♃ Jupiter | The Queen and growth | the nurse (a caste) at level 3 | the hatching ×, step 0.02 |
+| ♃ Jupiter | The Queen and growth | allowance +1 at level 3 *(was the nurse, a caste: spec 07, The tended hive)* | the hatching ×, step 0.02 |
 | ♄ Saturn | Holding ground, and forts | allowance +1 at level 5 | the hive's recovery ×, step 0.02 |
 
 Planet level thresholds stay those of the game as built, so a planet's level on the day the rewrite opens is the level it had before. Options and blessings are derived from planet time, never stored, and never lost.

@@ -55,6 +55,15 @@ Settled in a design grilling on 2026-12-08, replacing "alchemical engraving". Th
 7. **Symbolism names things and never adds a system.** Knowing what Naamah, Lilith or Malkuth means is never needed to play.
 8. Concept teaching lives in the **Grimoire**: voluntary, with quiet unseen dots, no tours and no locked entries. The one exception is the **Opening**, a single plate shown once.
 
+## The Grimoire
+
+Settled in a design grilling on 2026-12-14, after the author found the Grimoire disconnected from what it describes and far too granular. Not yet built: as built it holds a page per glossary term, 53 in all, twelve of them single shells, and nothing on the hive screen leads to it. Its pages are rebuilt to these rules once the redesign of tending and the swarm layer settles, since their words change with it.
+
+- **The fewest pages that teach the concepts.** A page per idea, never per glossary term: one page for shells, not twelve.
+- **A page teaches from an example**, drawn as the map draws it, before it says anything in words. The pages that matter most are marked.
+- **A page is reached from the thing it describes.** The Inspector, on a pinned thing, offers that thing's page. It gives the way to the page, never the explanation itself, so "no tooltips" holds.
+- **What the map can't show isn't taught by a page instead.** A rule the player meets only by reading is a defect in the map (the bible's principle 7), not a page owed. As built, two fail it: hold growing with depth, and what a planet's level gives.
+
 ## Disclosure
 
 - The Opening comes first, once: one quiet plate saying what the game is.

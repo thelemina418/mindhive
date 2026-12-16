@@ -4,6 +4,8 @@ The hive and its first shell, Lilith, on one map, and the simulation that plays 
 
 *Revised by #304, approved by the author on 2026-12-09: **Formations** below makes each shell's ground a formation, not a rectangle. It wins over anything earlier in this file and in spec 06.*
 
+*Revised on 2026-12-16, the author's decisions after six played rounds of the Naamah tending prototype (ADR 0019): **The tended hive** below changes the castes and the simulation's steps. It wins over anything else in this file where the two differ. It is not built: the code follows the rest of this file until its tickets are cut, and none is cut until Lilith's prototype has been played (**The tended hive**, Push back).*
+
 This chunk's job is the glance. The prototype showed the idea holds, and that two things spoil it: motion that means nothing, and a contest that can't be read until it ends. Both are acceptance criteria here.
 
 ## The map
@@ -172,6 +174,88 @@ The hive never loses. With nothing to strike that it could hold, the front stall
 **Posts.** `posts(state)` returns, for each cell, how many workers and soldiers are posted there: workers where they harvest, soldiers where they strike, and the rest of the soldiers spread over the hive's front cells as guards. The same state always gives the same posts, and one step's change in the hive moves only the posts it has to.
 
 **Speed.** Advancing Lilith by 8 hours runs in under a second in Node.
+
+## The tended hive
+
+*Decided by the author on 2026-12-16, from the Naamah tending prototype: its rules, its six verdicts and the decisions made on them are in `prototypes/naamah-tending/README.md` on that prototype's branch. Every rule here was played over real focus sessions unless it says otherwise. Spec 04 has the orders and buildings that go with it, spec 05 the strength.*
+
+The hive now has reasons to build itself up behind its front. The Heart gives **warmth**, which fades across every cell on the way out; **builders** build up held cells so that less of it is lost; and soldiers strike at the warmth of the cell they stand on. A hive that only pushes arrives at the front cold.
+
+### Castes and room
+
+- **Four castes from the first tending**: workers, builders, soldiers and nurses. No caste is a planet's grant (spec 07, The tended hive).
+- **Room** is how many bees of a caste the hive has work for now:
+
+  | Caste | Room |
+  |---|---|
+  | Workers | 4 on each held cell with no building, the Heart among them, and 1 more for each of the cell's levels. A comb's cell is spec 04's. |
+  | Builders | The hive's own 4, and 4 more for each level of each lodge |
+  | Nurses | 3 for each level of each nursery; none without one |
+  | Soldiers | 4 across each edge of the front, with what the champions add (spec 04) |
+
+- **Room never limits the hatching** (`vision.md`: growth within a session cannot depend on ground taken). No bee joins the builders or the nurses past their room, by hatching or by the player's hand. A worker past the workers' room waits. A soldier past the soldiers' room harries (**Each step**, 4).
+
+### Levels and warmth
+
+- **A held cell has a level**, 0 to 3. Building it up to level 1, 2 and 3 takes 150, 600 and 2,400 builder-seconds of work and no honey. Ground just taken is at level 0. The Heart has no level and is never built up.
+- **Warmth** is 1 at the Heart. Every held cell on the way out from it, the cell itself included, multiplies it by what the cell passes on at its level: ×0.7, ×0.85, ×0.93 and ×0.97 at levels 0 to 3. A cell's warmth is the most any way through held ground gives it.
+- **A level also feeds its cell's workers**: room for one more worker, and each worker there makes half as much honey again, for each level.
+
+### Each step
+
+In this order, replacing **The simulation**'s five steps where they differ:
+
+1. **Hatch.** The brood grows by the hatching rate: the hive's own, plus what each nurse adds at the warmth of its nursery's cell, all multiplied by the brood's strength. Each new bee joins the first caste in the caste mix's order that is short of what it wants, and the caste that takes the rest when none is (spec 04).
+2. **Harvest.** Workers take posts on held cells with no building, the richest first (yield × the level's honey), then the nearest the Heart, then by cell key, up to each cell's room. Each makes honey at its cell's yield, × `1 + 0.5 × level`, × foragers.
+3. **Build up.** Each of the hive's own builders does 1 work a second and each of a lodge's does its lodge's cell's warmth, × craft. The first building in the build-up order takes up to two builders, the fastest, while the honey lasts (spec 04, Levels). The rest build up held cells, at most two to a cell: the lowest level first, a cell on the way to the front counted one level lower than it is, then cells on the way before others, then the nearest the Heart, then by cell key.
+4. **Strike.** Soldiers strike across **edges**: from a held cell into a cell of hers beside it, at most 4 across each edge, each taking `strike` hold a second × the warmth of the held cell it stands on, × stingers.
+   - Soldiers take the front's cells in the push's order (spec 04). A cell's edges fill from the warmest. A cell is struck only if the soldiers given it beat its recovery; otherwise they go to the next.
+   - **Champions** let more soldiers strike across the edges where they stand (spec 04).
+   - **Harrying.** Soldiers the front has no room for harry the cell the push points at: it recovers 5% slower for each of them, and at most half as fast. Soldiers with room and no cell they can beat wait.
+   - This replaces the shares of 60%, 25% and 15% over the three best cells.
+5. **Take.** A struck cell whose hold reaches 0 becomes the hive's, at level 0.
+6. **Recover.** Her cells recover a share of their full hold each second; beside a mending elite that still stands, twice that; a harried cell, less.
+
+### Push back
+
+The prototype had none: ground once taken was kept, and no building was ever lost. **On Naamah the shell presses nothing**, as a value in her table (her push back is 0), not a rule of hers. Everything this file and spec 04 say about push back, guard, forts and the wax kind stays as written for the shells that press, and is **not played with these rules**. What a built-up cell loses when the shell retakes it is the open question. Lilith's prototype, which ADR 0019 requires, plays it; no ticket to build this section is cut before then.
+
+### Elites
+
+A formation may place **elites** (`GLOSSARY.md`): cells of hers with something of their own, fixed on the formation as a fixed deposit is and seen from the first tending. An elite is layout, not a rule: it changes its own cell or the cells beside it.
+
+| Kind | What it does |
+|---|---|
+| Stout | It holds ×1.5, and so recovers ×1.5 a second |
+| Close | Only 2 soldiers may strike across each edge into it, and a champion adds none |
+| Mending | While it stands, her cells beside it recover ×2. It does not mend itself |
+
+Only Naamah's are placed (spec 06). Every other formation's wait for its own play or its own re-derivation.
+
+### Naamah as played
+
+Her numbers are the prototype's, set by play (ADR 0019), and replace **The simulation**'s table and #308's entry for her. Past Lilith the pace runner derives each shell's as ADR 0005 says; Lilith's wait for her prototype.
+
+| Value | Naamah |
+|---|---|
+| Bees at the start | 12: 6 workers, 2 builders, 4 soldiers, no nurses |
+| Honey at the first tending | 160 |
+| Hatching | 1 bee in 300 s, and as much again for each nurse × its nursery's warmth |
+| Honey per worker | 0.1/s × the cell's yield × `1 + 0.5 × level` |
+| Soldier strike | 1 hold/s × warmth |
+| Her cells' hold | 1,000 at every depth; her heart ×2 |
+| Her recovery | 0.25% of full hold a second |
+| Push back | none |
+
+### Seen on the map
+
+The redraw is its own ticket. What the glance must give (the author's notes on round 1 asked for numbers readable at a glance, "especially at the front"):
+
+- A held cell's level, and the warmth reaching the front.
+- On each edge, how many soldiers strike against how many may; on each struck cell, strike against recovery, as the teeth already say.
+- An elite's kind, on her ground, from the first tending.
+- The champions, where they stand; soldiers that harry, behind the edge they harry across; builders at the cell or building they build up; nurses at their nursery.
+- The Inspector gives, for a held cell, its level, warmth, room and workers; for a cell of hers, its hold, what it recovers now and why (mending beside it, harried), and each edge into it.
 
 ## Drawing it
 

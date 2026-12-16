@@ -30,6 +30,8 @@ Spec 17's routing tie-break (#186), under which equal routes prefer the one past
 
 The rewrite's spec 07 (#271) changed the plain player's habits, by the author's decision. It keeps seven habits, one a planet (☉ included, ADR 0013), made before its first session and worked in turn, so that every planet's options and blessing are earned and measured on its run: ☉ levels from all of it, every other planet from about a seventh. This replaces ADR 0013's "☉, ☽, then any other habit" for the rewrite's runner. It also uses each option by a fixed rule as it arrives (spec 07, Settled), a rule a person follows without searching layouts.
 
+[ADR 0019](0019-the-first-hours-are-set-by-play.md) (2026-12-14) amends this for the first four credited hours, Naamah and Lilith: their numbers are set by the author playing them, and the runner pins what was chosen and keeps its hard checks. Every hour past Lilith is derived as above.
+
 ## How to re-derive
 
 When a spec has several pace-moving tickets, only one re-derives: see **Pace-moving tickets** in `docs/agents/workflow.md`.

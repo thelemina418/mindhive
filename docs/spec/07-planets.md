@@ -2,6 +2,8 @@
 
 *A framework: the structure and guardrails are fixed, the numbers and concrete kinds open. Made exact just before it is built (`00-overview.md`).*
 
+*Revised on 2026-12-16, the author's decisions after the Naamah tending prototype (ADR 0019): **The tended hive** below takes the nurse out of ♃'s grants. It wins over anything else in this file where the two differ, and is not built (spec 02, The tended hive, Push back).*
+
 Real hours buy options. Each planet's level, earned by credited focus on its habit, grants options in its domain and a blessing that grows with it. The planets are the rewrite's one symbolic set that is also a mechanic, because they tie the game to the player's real practices.
 
 ## Fixed
@@ -55,6 +57,17 @@ The re-derivation (#280) kept these levels: on its grid the longest gap through 
 - **The nectary** (♀, deposits and yield). It stands on a free held cell that is not a deposit: the one beside the most held deposits, ties by the richest. Each held deposit beside it makes honey × `nectary.honey` (×1.5), multiplied with a comb's on it. A cell's yield is never changed. It costs 1 point and 150 honey (the comb's). It wants the ground between deposits, where a comb never goes.
 - **The nurse** (♃, the Queen and growth). A caste posted at the Heart. Each nurse adds `nurse.hatch` (0.00001) bees/s to the hatching before the brood's strength, Quickening and Ascesis multiply it. Nurses neither harvest, strike nor guard. The caste mix gains a nurse share, 0 to 100 in steps of 5, starting at 0, with soldiers + nurses ≤ 100 and workers the rest. The hatching moves toward both shares without ever losing a bee, generalising the soldiers' rule. Nurses are drawn as dots at the Heart.
 - **The plain player's rule for each**, applied through `apply` in the next tending after it is granted: the spur makes its own list `comb · spur · fort · comb`; the nectary is added after the list's first comb (its list and sites: spec 04, Placement and sites, The plain player); the nurse share is set to 10%; allowance needs nothing.
+
+### The tended hive
+
+*Decided by the author on 2026-12-16.*
+
+- **No caste is a planet's grant.** Workers, builders, soldiers and nurses are the hive's from the first tending (spec 02, The tended hive): builders were in play from the first minute of every round, and the nursery was the first building placed in rounds 5 and 6. A grant is a building kind or allowance points.
+- **♃'s level 3 grants allowance +1**, where it granted the nurse. ♃'s blessing is unchanged.
+- **Nurses work in nurseries**, at each one's warmth, and not at the Heart (spec 04, The tended hive). The nurse's share of the caste mix gives way to the mix's numbers. `nurse.hatch` is replaced by Naamah's played value there.
+- **The spur and the nectary cost points only**, 2 and 1, as every building does.
+- **The spur is flagged.** As written it stands on a free held front cell, so it has to follow the front, which spec 04's revised guardrail no longer allows ("no building has to be moved to stay useful"). The author's alternative is a second kind of champion. It is left as written until it is played.
+- **The plain player's rule for the nurse** (a 10% share) goes; its rules for the tended hive are spec 04's.
 
 ### The blessings
 
