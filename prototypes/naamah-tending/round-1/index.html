@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Naamah's tending (prototype)</title>
+<style>
+  :root { --bg: #0d0c0a; --panel: #15130f; --line: #3a3326; --gold: #d9a441; --gold-dim: #7d6330; --text: #e8dfcc; --muted: #8c8270; --rose: #d4808c; --bad: #c0675a; --good: #9fbf6a; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.45 ui-sans-serif, system-ui, sans-serif; }
+  header { display: flex; flex-wrap: wrap; gap: 8px 24px; align-items: center; padding: 10px 16px; border-bottom: 1px solid var(--line); background: var(--panel); position: sticky; top: 0; z-index: 2; }
+  header .mode { font-weight: 600; letter-spacing: .02em; min-width: 150px; }
+  .stat { display: flex; flex-direction: column; }
+  .stat b { font-size: 17px; font-variant-numeric: tabular-nums; color: var(--gold); font-weight: 600; }
+  .stat span { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+  .word-Advancing { color: var(--good) !important; } .word-Striking { color: var(--gold) !important; } .word-Stalled { color: var(--bad) !important; } .word-Fallen { color: var(--rose) !important; }
+  .proto { margin-left: auto; font-size: 12px; color: var(--muted); border: 1px dashed var(--line); padding: 2px 8px; border-radius: 3px; }
+  main { display: grid; grid-template-columns: minmax(0, 1fr) 350px; }
+  @media (max-width: 900px) { main { grid-template-columns: 1fr; } }
+  #mapwrap { padding: 16px; }
+  svg { width: 100%; height: auto; display: block; }
+  aside { border-left: 1px solid var(--line); padding: 12px 16px 40px; background: var(--panel); }
+  h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 18px 0 8px; font-weight: 600; }
+  h2:first-child { margin-top: 4px; }
+  h2 span { text-transform: none; letter-spacing: 0; }
+  button { background: transparent; color: var(--text); border: 1px solid var(--gold-dim); border-radius: 3px; padding: 5px 10px; font: inherit; cursor: pointer; }
+  button:hover:not(:disabled) { border-color: var(--gold); }
+  button.on { background: #3a2c10; border-color: var(--gold); color: var(--gold); }
+  button:disabled { opacity: .35; cursor: default; }
+  button.primary { border-color: var(--gold); color: var(--gold); font-weight: 600; }
+  button.step { width: 28px; padding: 3px 0; }
+  .row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .line { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 5px 0; border-bottom: 1px solid #221e17; }
+  .line small { color: var(--muted); display: block; }
+  .line > div:first-child { flex: 1; min-width: 0; }
+  .line > .row { flex: none; justify-content: flex-end; max-width: 62%; }
+  .line > .ctl { flex-wrap: nowrap; }
+  .line .n { font-variant-numeric: tabular-nums; min-width: 58px; text-align: center; }
+  .warn { color: var(--bad) !important; }
+  .muted { color: var(--muted); } .note { font-size: 12px; color: var(--muted); margin: 6px 0; }
+  #goal { color: var(--gold); font-size: 15px; margin: 0 0 10px; }
+  #log div { font-size: 12px; color: var(--muted); } #log div b { color: var(--text); font-weight: 500; }
+  #inspect { font-size: 12px; min-height: 64px; }
+  textarea { width: 100%; min-height: 54px; background: #0f0e0b; color: var(--text); border: 1px solid var(--line); border-radius: 3px; font: inherit; padding: 6px; }
+  dialog { background: var(--panel); color: var(--text); border: 1px solid var(--gold-dim); border-radius: 4px; max-width: 520px; width: calc(100% - 32px); padding: 20px 24px; }
+  dialog::backdrop { background: rgba(0,0,0,.6); }
+  dialog h3 { margin: 0 0 4px; color: var(--gold); font-weight: 600; }
+  dialog table { width: 100%; border-collapse: collapse; margin: 12px 0; } dialog td { padding: 4px 0; border-bottom: 1px solid #221e17; } dialog td:last-child { text-align: right; font-variant-numeric: tabular-nums; }
+  dialog pre { font-size: 11px; white-space: pre-wrap; color: var(--muted); max-height: 240px; overflow: auto; }
+  .bee { transition: transform 1.4s ease-in-out, opacity .6s; }
+  @media (prefers-reduced-motion: reduce) { .bee { transition: none; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="mode" id="mode">Tending</div>
+  <div class="row" id="cadence"></div>
+  <div class="stat"><b id="honey">0</b><span id="honeyRate">honey</span></div>
+  <div class="stat"><b id="bees">0</b><span id="beesNote">bees</span></div>
+  <div class="stat"><b id="ground">0</b><span>ground</span></div>
+  <div class="stat"><b id="word">—</b><span id="toHer">front</span></div>
+  <div class="proto">PROTOTYPE · throwaway</div>
+</header>
+<main>
+  <div id="mapwrap">
+    <p id="goal">Take Naamah's heart</p>
+    <svg id="map"></svg>
+    <p class="note">Question: does each of her tendings give you a choice you want to make, and does the hive visibly build itself between them? The hive runs only while a session runs, even with the tab hidden. Tending is frozen.</p>
+    <p class="note">Reading the map: held ground is brighter the stronger it is. The Heart's strength fades across every cell, and less across a cell the builders have built up (its inner rings are its level). Soldiers strike with the strength of the ground they strike from. A dashed cell of hers is one they cannot beat yet. ● worker · ◆ builder · ▲ soldier · ○ nurse; a faint mark is a bee with nothing to do.</p>
+  </div>
+  <aside>
+    <h2>Bees <span class="muted" id="unposted"></span></h2>
+    <div id="castes"></div>
+    <div class="line"><div>New bees join</div><div class="row" id="join"></div></div>
+
+    <h2>Orders</h2>
+    <div class="line"><div>Soldiers push</div><div class="row" id="push"></div></div>
+    <div class="line"><div>Builders build up</div><div class="row" id="build"></div></div>
+
+    <h2>Open <span class="muted" id="openPrice"></span></h2>
+    <div id="open"></div>
+
+    <h2>Cell</h2>
+    <div id="inspect" class="muted">Click a cell.</div>
+
+    <h2>What do you want right now?</h2>
+    <textarea id="note" placeholder="A line for the play log: what you were hoping to find here, what you wish you could do."></textarea>
+
+    <h2>Hive log</h2>
+    <div id="log"></div>
+
+    <h2>Prototype controls</h2>
+    <div class="row"><button id="speed">Speed ×1</button><button id="skip">Run 10 min now</button><button id="copy">Copy the play log</button><button id="wipe">Wipe</button></div>
+  </aside>
+</main>
+<dialog id="report"></dialog>
+<script src="sim.js"></script>
+<script>
+// The page: a thin shell over NT (sim.js). Saves to localStorage under a PROTOTYPE key so the hive survives reloads across real sessions.
+const KEY = 'PROTOTYPE-naamah-tending (wipe me)';
+const $ = (id) => document.getElementById(id);
+const fmt = (n) => n >= 1e4 ? Math.round(n).toLocaleString() : n >= 100 ? Math.round(n).toString() : n >= 10 ? n.toFixed(1) : n.toFixed(2);
+const whole = (n) => Math.floor(n).toLocaleString();
+const clock = (sec) => `${Math.floor(sec / 60)}:${String(Math.floor(sec % 60)).padStart(2, '0')}`;
+const cells = (n) => `${n} ${n === 1 ? 'cell' : 'cells'}`;
+const NAMES = { workers: 'Workers', builders: 'Builders', soldiers: 'Soldiers', nurses: 'Nurses' };
+
+let G = load() || { run: NT.newAttempt(1), session: null, snap: null, pendingReport: null, speed: 1, plays: [], bought: [], note: '' };
+let ui = { inspect: null };
+function load() { try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; } }
+function save() { try { localStorage.setItem(KEY, JSON.stringify(G)); } catch {} }
+const focusing = () => !!G.session;
+const act = (a) => { G.run = NT.act(G.run, a); save(); render(); };
+
+// --- Cadence -------------------------------------------------------------
+// Each Begin writes a line of the play log: what the player set before leaving, and what they wanted.
+function logPlay(kind) {
+  const s = G.run;
+  G.plays.push({ kind, attempt: s.attempt, at: s.time, wall: new Date().toISOString().slice(0, 16), castes: { ...s.castes }, unposted: s.unposted, orders: { ...s.orders }, opened: { ...s.opened }, bought: G.bought, honey: Math.round(s.honey), ground: NT.held(s).length, toHer: NT.toHer(s), note: G.note.trim() });
+  G.bought = []; G.note = ''; $('note').value = '';
+}
+function begin(minutes) { logPlay(`begins ${minutes} min`); G.session = { planned: minutes * 60, done: 0, lastTick: Date.now(), budget: 0 }; G.snap = NT.snapshot(G.run); save(); render(); }
+function end() {
+  if (!G.session) return;
+  G.pendingReport = { ...NT.report(G.snap, G.run), planned: G.session.planned, done: G.session.done };
+  G.session = null; G.snap = null;
+  if (G.run.fallen) logPlay('Naamah falls');
+  save(); render(); showReport();
+}
+function tick() {
+  if (G.session) {
+    const now = Date.now();
+    G.session.budget += (now - G.session.lastTick) / 1000 * G.speed; G.session.lastTick = now;
+    const n = Math.min(Math.floor(G.session.budget), G.session.planned - G.session.done);
+    for (let i = 0; i < n && !G.run.fallen; i++) { NT.step(G.run); G.session.done++; }
+    G.session.budget -= n;
+    if (G.session.done >= G.session.planned || G.run.fallen) end();
+  }
+  render(); save();
+}
+setInterval(tick, 1000);
+document.addEventListener('visibilitychange', tick);
+
+function playLog() {
+  return G.plays.map((p) => `attempt ${p.attempt} · ${clock(p.at)} played · ${p.wall} · ${p.kind}\n  workers ${p.castes.workers}, builders ${p.castes.builders}, soldiers ${p.castes.soldiers}, nurses ${p.castes.nurses}, unposted ${p.unposted}; new bees join ${p.orders.join}\n  push ${p.orders.push}; build up ${p.orders.build}; opened ${p.bought.length ? p.bought.join(', ') : 'nothing'}; honey left ${p.honey}; ground ${p.ground}; ${p.toHer} to her heart${p.note ? `\n  wanted: ${p.note}` : ''}`).join('\n');
+}
+
+function showReport() {
+  const r = G.pendingReport; if (!r) return;
+  const d = $('report'), s = G.run;
+  const rows = [
+    ['Ground', `${r.ground[0]} → ${r.ground[1]}`],
+    ['Levels built up', r.levels],
+    ['Honey made', fmt(r.honey)],
+    ['Bees hatched', r.hatched],
+    ['Cells to her heart', `${r.toHer[0]} → ${r.toHer[1]}`],
+  ];
+  if (r.waited > 60) rows.push(['Builders waited', `${Math.round(r.waited / 60)} bee-minutes`]);
+  if (r.stalled > 60) rows.push(['The front stalled', `${Math.round(r.stalled / 60)} min`]);
+  if (s.unposted) rows.push(['Bees with no caste', s.unposted]);
+  d.innerHTML = `<h3>${r.fell ? `Naamah falls · ${Math.round(s.fallenAt / 60)} min in` : 'While you worked'}</h3>
+    <div class="muted">${clock(r.done)} of ${clock(r.planned)}${r.fell ? '' : ` · the front: ${NT.word(s)}`}</div>
+    <table>${rows.map(([a, b]) => `<tr><td>${a}</td><td>${b}</td></tr>`).join('')}</table>
+    ${r.fell ? `<pre>${playLog().replace(/</g, '&lt;')}</pre>` : ''}
+    <div class="row"><button class="primary" id="closeReport">${r.fell ? 'Close' : 'Tend the hive'}</button>${r.fell ? '<button id="copyReport">Copy the play log</button>' : ''}</div>`;
+  d.showModal();
+  $('closeReport').onclick = () => { G.pendingReport = null; save(); d.close(); };
+  const c = $('copyReport'); if (c) c.onclick = () => navigator.clipboard.writeText(playLog());
+}
+
+// --- Map -----------------------------------------------------------------
+const SZ = 46, SQ = Math.sqrt(3), PAD = 6;
+const AT = {};
+for (const c of NT.CELLS) AT[c.key] = [PAD + SQ * SZ * (c.q + c.r / 2) + SQ * SZ / 2, PAD + 1.5 * SZ * (c.r + 2) + SZ];
+const hexPts = (x, y, r) => [0, 1, 2, 3, 4, 5].map((k) => { const a = Math.PI / 180 * (60 * k - 30); return `${(x + r * Math.cos(a)).toFixed(1)},${(y + r * Math.sin(a)).toFixed(1)}`; }).join(' ');
+const svg = $('map'), NS = 'http://www.w3.org/2000/svg';
+const el = (tag, attrs, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); parent && parent.appendChild(e); return e; };
+svg.setAttribute('viewBox', `0 0 ${SQ * SZ * 8 + 2 * PAD} ${1.5 * SZ * 4 + 2 * SZ + 2 * PAD}`);
+const gCells = el('g', {}, svg), gMarks = el('g', { 'pointer-events': 'none' }, svg), gBees = el('g', { 'pointer-events': 'none' }, svg);
+const cellEls = {}, holdEls = {}, markEls = {};
+for (const k of NT.KEYS) {
+  const [x, y] = AT[k];
+  const p = el('polygon', { points: hexPts(x, y, SZ - 2), 'stroke-width': 1.4 }, gCells);
+  p.style.cursor = 'pointer'; p.onclick = () => clickCell(k); cellEls[k] = p;
+  holdEls[k] = el('polygon', { points: '', fill: '#d4808c', 'fill-opacity': 0.22, 'pointer-events': 'none' }, gCells);
+  markEls[k] = el('g', {}, gMarks);
+}
+const beeEls = {};
+const SHAPES = {
+  workers: (g) => el('circle', { r: 3, fill: '#d9a441' }, g),
+  builders: (g) => el('rect', { x: -2.8, y: -2.8, width: 5.6, height: 5.6, fill: '#f3ead3', transform: 'rotate(45)' }, g),
+  soldiers: (g) => el('polygon', { points: '0,-4 3.6,3 -3.6,3', fill: '#e8dfcc', stroke: '#0d0c0a', 'stroke-width': 0.6 }, g),
+  nurses: (g) => el('circle', { r: 3, fill: 'none', stroke: '#d9a441', 'stroke-width': 1.4 }, g),
+  unposted: (g) => el('circle', { r: 2.4, fill: '#8c8270' }, g),
+};
+function beeEl(id, kind) {
+  if (beeEls[id]) return beeEls[id];
+  const g = el('g', { class: 'bee' }, gBees); SHAPES[kind](g);
+  g.style.transform = `translate(${AT[NT.HEART][0]}px, ${AT[NT.HEART][1]}px)`;
+  return (beeEls[id] = g);
+}
+// A group of bees round a point, in rows of four.
+const slot = (i, n, x, y) => { const cols = Math.min(4, n), row = Math.floor(i / 4), inRow = Math.min(4, n - row * 4); return [x + ((i % 4) - (inRow - 1) / 2) * 8, y + row * 8]; };
+
+function renderMap(p) {
+  const s = G.run;
+  const struck = new Set(p.struck.map((t) => t.key)), beyond = new Set(p.beyond), front = new Set(p.front);
+  for (const k of NT.KEYS) {
+    const c = s.cells[k], e = cellEls[k], [x, y] = AT[k], m = markEls[k];
+    m.innerHTML = '';
+    if (c.side === 'hive') {
+      const str = p.str[k] || 0;
+      e.setAttribute('fill', `hsl(40, ${35 + 40 * str}%, ${5 + 36 * str * str}%)`);
+      e.setAttribute('stroke', ui.inspect === k ? '#fff' : '#d9a441'); e.setAttribute('stroke-opacity', 0.35 + 0.65 * str); e.setAttribute('stroke-dasharray', '');
+      holdEls[k].setAttribute('points', '');
+      // Its level: one inner ring a level; the ring being built is drawn as far as the work has gone.
+      const per = 6 * (SZ - 2);
+      for (let l = 1; l <= c.level; l++) el('polygon', { points: hexPts(x, y, SZ - 2 - 6 * l), fill: 'none', stroke: '#f6e2a8', 'stroke-width': 1.6, 'stroke-opacity': 0.85 }, m);
+      if (k !== NT.HEART && c.level < NT.MAX_LEVEL && c.work > 0) {
+        const r = SZ - 2 - 6 * (c.level + 1), len = 6 * r;
+        el('polygon', { points: hexPts(x, y, r), fill: 'none', stroke: '#f6e2a8', 'stroke-width': 1.6, 'stroke-opacity': 0.5, 'stroke-dasharray': `${(len * c.work / NT.T.work[c.level]).toFixed(1)} ${len}` }, m);
+      }
+    } else {
+      e.setAttribute('fill', '#1c1417');
+      e.setAttribute('stroke', ui.inspect === k ? '#fff' : front.has(k) ? '#d4808c' : '#4a343b');
+      e.setAttribute('stroke-opacity', 1); e.setAttribute('stroke-dasharray', beyond.has(k) ? '4 4' : '');
+      holdEls[k].setAttribute('points', hexPts(x, y, Math.max(0, (SZ - 6) * Math.sqrt(Math.max(0, c.hold) / c.max))));
+      holdEls[k].setAttribute('fill-opacity', struck.has(k) ? 0.42 : 0.2);
+    }
+    if (k === NT.HEART) { el('circle', { cx: x, cy: y - 2, r: 11, fill: 'none', stroke: '#fff3cf', 'stroke-width': 2.4 }, m); el('circle', { cx: x, cy: y - 2, r: 3.5, fill: '#fff3cf' }, m); }
+    if (k === NT.HER_HEART && c.side === 'shell') el('path', { d: `M${x - 10},${y + 12} L${x - 10},${y - 10} L${x + 10},${y - 10} L${x + 10},${y + 12} M${x - 4},${y - 10} L${x},${y + 2} L${x + 4},${y - 10}`, fill: 'none', stroke: '#d4808c', 'stroke-width': 2.2 }, m);
+    if (c.yield > 1) el('text', { x, y: y + SZ * 0.72, 'text-anchor': 'middle', 'font-size': 10, fill: c.side === 'hive' ? '#d9a441' : '#d4808c' }, m).textContent = `◆×${c.yield}`;
+  }
+  // Bees: each caste's bees keep their order, so a mark moves only when its post does.
+  const [hx, hy] = AT[NT.HEART];
+  const groups = {}, put = (id, kind, gk, x, y, faint) => { (groups[gk] ||= { x, y, list: [] }).list.push({ id, kind, faint }); };
+  p.workers.forEach((k, i) => put(`w${i}`, 'workers', `w${k}`, AT[k][0], AT[k][1] + 6));
+  for (let i = 0; i < p.idleWorkers; i++) put(`w${p.workers.length + i}`, 'workers', 'idle', hx, hy + 22, true);
+  p.builders.forEach((k, i) => put(`b${i}`, 'builders', `b${k}`, AT[k][0], AT[k][1] - 10));
+  for (let i = 0; i < p.idleBuilders; i++) put(`b${p.builders.length + i}`, 'builders', 'idle', hx, hy + 22, true);
+  p.soldiers.forEach((k, i) => { const a = AT[p.from[k]], b = AT[k]; put(`s${i}`, 'soldiers', `s${k}`, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2 - 4); });
+  for (let i = 0; i < p.idleSoldiers; i++) put(`s${p.soldiers.length + i}`, 'soldiers', 'idle', hx, hy + 22, true);
+  for (let i = 0; i < s.castes.nurses; i++) put(`n${i}`, 'nurses', 'nurses', hx, hy - 24);
+  for (let i = 0; i < s.unposted; i++) put(`u${i}`, 'unposted', 'idle', hx, hy + 22, true);
+  const seen = new Set();
+  for (const g of Object.values(groups)) g.list.forEach((b, i) => {
+    const [x, y] = slot(i, g.list.length, g.x, g.y), e = beeEl(b.id, b.kind);
+    e.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`; e.style.opacity = b.faint ? 0.35 : 1; seen.add(b.id);
+  });
+  for (const id in beeEls) if (!seen.has(id)) { beeEls[id].remove(); delete beeEls[id]; }
+}
+
+function clickCell(k) { ui.inspect = k; render(); }
+
+// --- Panel ---------------------------------------------------------------
+const button = (label, on, disabled, click, cls) => { const b = document.createElement('button'); b.textContent = label; b.className = (cls || '') + (on ? ' on' : ''); b.disabled = disabled; b.onclick = click; return b; };
+function renderPanel(p) {
+  const s = G.run, f = focusing() || s.fallen;
+  $('unposted').textContent = s.unposted ? `· ${s.unposted} with no caste` : '';
+  $('unposted').className = s.unposted ? 'warn' : 'muted';
+  // Castes: − sends a bee to wait with no caste, + takes one that waits.
+  const doing = {
+    workers: `${fmt(p.honeyRate)} honey/s on ${cells(new Set(p.workers).size)}` + (p.idleWorkers ? ` · <span class="warn">${p.idleWorkers} with no free ground</span>` : ''),
+    builders: p.builders.length ? `building up ${cells(new Set(p.builders).size)}` + (p.idleBuilders ? ` · <span class="warn">${p.idleBuilders} with nothing to build</span>` : '') : s.castes.builders ? '<span class="warn">nothing to build</span>' : 'none',
+    soldiers: (p.struck.length ? `striking ${cells(p.struck.length)}` : s.castes.soldiers ? '<span class="warn">no cell they can beat</span>' : 'none') + (p.idleSoldiers && p.struck.length ? ` · <span class="warn">${p.idleSoldiers} with no cell they can beat</span>` : '') + ` · ${NT.perCellOf(s)} to a cell`,
+    nurses: `a bee hatches every ${clock(1 / p.hatchRate)}`,
+  };
+  $('castes').innerHTML = '';
+  for (const c of NT.CASTES) {
+    const lim = NT.limitOf(s, c);
+    if (c === 'nurses' && lim === 0) continue;
+    const row = document.createElement('div'); row.className = 'line';
+    row.innerHTML = `<div>${NAMES[c]}<small>${doing[c]}</small></div>`;
+    const ctl = document.createElement('div'); ctl.className = 'row ctl';
+    const n = document.createElement('span'); n.className = 'n'; n.textContent = lim === Infinity ? s.castes[c] : `${s.castes[c]} of ${lim}`;
+    ctl.append(button('−', false, f || s.castes[c] < 1, () => act({ type: 'move', from: c, to: 'unposted' }), 'step'), n, button('+', false, f || s.unposted < 1 || s.castes[c] >= lim, () => act({ type: 'move', from: 'unposted', to: c }), 'step'));
+    row.appendChild(ctl); $('castes').appendChild(row);
+  }
+  $('join').innerHTML = '';
+  for (const c of NT.CASTES) if (NT.limitOf(s, c) > 0) $('join').appendChild(button(NAMES[c], s.orders.join === c, f, () => act({ type: 'join', caste: c })));
+  $('push').innerHTML = ''; $('build').innerHTML = '';
+  [['wide', 'Wide'], ['heart', 'Toward her heart']].forEach(([v, l]) => $('push').appendChild(button(l, s.orders.push === v, f, () => act({ type: 'push', value: v }))));
+  [['front', 'The way to the front first'], ['even', 'Evenly, from the Heart']].forEach(([v, l]) => $('build').appendChild(button(l, s.orders.build === v, f, () => act({ type: 'build', value: v }))));
+  // What honey opens: one price for whichever is opened next, all shown from the start.
+  const price = NT.priceOf(s);
+  $('openPrice').textContent = `· the next costs ${whole(price)} honey`;
+  $('open').innerHTML = '';
+  for (const k of Object.keys(NT.T.open)) {
+    const o = NT.T.open[k], row = document.createElement('div'); row.className = 'line';
+    row.innerHTML = `<div>${o.label}${s.opened[k] ? ` · ${s.opened[k]}` : ''}<small>${o.does}</small></div>`;
+    row.appendChild(button('Open', false, f || s.honey < price, () => { act({ type: 'open', key: k }); G.bought.push(o.label); save(); }));
+    $('open').appendChild(row);
+  }
+  // The cell clicked.
+  const k = ui.inspect;
+  if (k != null) {
+    const c = s.cells[k], T = NT.T, parts = [];
+    if (k === NT.HEART) parts.push('The Heart · strength 1.00, the source of the hive\'s strength');
+    else if (c.side === 'hive') {
+      parts.push(`Held ground · ${NT.DEPTH[k]} from the Heart${c.yield > 1 ? ` · deposit ×${c.yield}` : ''}`);
+      parts.push(`Strength ${(p.str[k] || 0).toFixed(2)} · level ${c.level}: it keeps ${Math.round(T.carry[c.level] * 100)}% of the strength that reaches it`);
+      parts.push(c.level < NT.MAX_LEVEL ? `Level ${c.level + 1}: ${Math.round(100 * c.work / T.work[c.level])}% built · ${fmt(T.work[c.level] * T.feed[c.level])} honey in all` : 'Built up in full');
+      parts.push(`A worker here makes ${fmt(T.honey * NT.cellHoney(c))} honey/s`);
+    } else {
+      const t = p.struck.find((x) => x.key === k), rec = c.max * T.recover;
+      parts.push(`Her ${k === NT.HER_HEART ? 'heart' : 'ground'} · ${NT.TO_HER[k]} from her heart${c.yield > 1 ? ` · deposit ×${c.yield}` : ''}`);
+      parts.push(`Hold ${whole(Math.max(0, c.hold))} of ${whole(c.max)} · recovers ${fmt(rec)}/s`);
+      if (t) parts.push(`Struck by ${t.n} soldiers at strength ${p.reach[k].toFixed(2)}: ${fmt(t.rate)}/s`);
+      else if (p.reach[k] != null) parts.push(p.beyond.includes(k) ? `On the front. ${NT.perCellOf(s)} soldiers would strike ${fmt(NT.perCellOf(s) * p.reach[k])}/s from ground of strength ${p.reach[k].toFixed(2)}: not enough` : `On the front, at strength ${p.reach[k].toFixed(2)}: no soldiers free for it`);
+      else parts.push('Behind her front');
+    }
+    $('inspect').className = ''; $('inspect').innerHTML = parts.map((x) => `<div>${x}</div>`).join('');
+  }
+  $('note').disabled = focusing();
+  $('log').innerHTML = s.log.slice(-8).reverse().map((e) => `<div><b>${e.text}</b> · ${clock(e.t)} in</div>`).join('') || '<div>Nothing yet.</div>';
+  $('speed').textContent = `Speed ×${G.speed}`;
+}
+
+function renderHeader(p) {
+  const s = G.run;
+  $('mode').textContent = G.session ? `In focus · ${clock(G.session.planned - G.session.done)} left` : s.fallen ? 'Naamah has fallen' : 'Tending';
+  $('cadence').innerHTML = '';
+  if (G.session) $('cadence').appendChild(button('End session', false, false, end));
+  else if (s.fallen) $('cadence').appendChild(button('Swarm: attempt her again', false, false, () => { if (confirm('Begin a new attempt on Naamah? Honey, ground and everything opened are cleared.')) act({ type: 'swarm' }); }, 'primary'));
+  else for (const m of [25, 50]) $('cadence').appendChild(button(`Begin ${m} min`, false, false, () => begin(m), 'primary'));
+  $('honey').textContent = whole(s.honey);
+  $('honeyRate').textContent = `honey · ${fmt(p.honeyRate)}/s`;
+  $('bees').textContent = s.bees;
+  $('beesNote').textContent = `bees · one every ${clock(1 / p.hatchRate)}`;
+  $('ground').textContent = `${NT.held(s).length} / ${NT.KEYS.length}`;
+  const w = NT.word(s, p); $('word').textContent = w; $('word').className = `word-${w}`;
+  $('toHer').textContent = s.fallen ? `fell ${Math.round(s.fallenAt / 60)} min in` : `${cells(NT.toHer(s))} to her heart · ${clock(s.time)} played`;
+  $('goal').textContent = s.fallen ? 'Swarm' : "Take Naamah's heart";
+  document.title = G.session ? `${clock(G.session.planned - G.session.done)} · ${w} · Naamah` : "Naamah's tending (prototype)";
+}
+function render() { const p = NT.plan(G.run); renderHeader(p); renderMap(p); renderPanel(p); }
+
+$('note').value = G.note || '';
+$('note').oninput = (e) => { G.note = e.target.value; save(); };
+$('speed').onclick = () => { G.speed = G.speed === 1 ? 30 : 1; save(); render(); };
+$('skip').onclick = () => { if (G.run.fallen) return; if (!G.session) begin(10); G.session.budget += Math.min(600, G.session.planned - G.session.done); tick(); };
+$('copy').onclick = () => navigator.clipboard.writeText(playLog()).then(() => { $('copy').textContent = 'Copied'; setTimeout(() => ($('copy').textContent = 'Copy the play log'), 1500); });
+$('wipe').onclick = () => { if (confirm('Wipe the prototype hive and its play log?')) { localStorage.removeItem(KEY); location.reload(); } };
+render();
+if (G.pendingReport) showReport();
+</script>
+</body>
+</html>
