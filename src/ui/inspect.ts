@@ -4,7 +4,7 @@
  * (`Deposit ×8 · Lilith’s · depth 4`), then label/value rows (`Hold` ·
  * `2 211 / 3 417 · recovers 6.8/s`).
  */
-import { achievementReadout, bees, cellHoneyRate, gather, grantName, holdsNurses, isAllowance, habitById, planetReadout, PLANET_SYMBOL, type Planet, depthOf, fallsIn, fortRecovery, front, frontWord, fullShellHold, HEART, heartOf, hiveFront, honeyRate, inBivouac, judged, neighbours, MOST_LEVELS, posts, POWER_NAMES, press, pushedOn, QUEEN_POWERS, recoveryOn, scattered, shellOf, shellRecoveryOn, showsJelly, siteLine, siteWaits, strengthFactor, strikes, TUNING, type BuildingKind, type GameState } from '../engine/engine';
+import { achievementReadout, bees, buildersNow, cellHoneyRate, cellRoom, gather, grantName, isAllowance, habitById, levelIn, planetReadout, PLANET_SYMBOL, type Planet, depthOf, fallsIn, frontWord, fullShellHold, HEART, heartOf, honeyRate, inBivouac, MOST_LEVELS, posts, POWER_NAMES, QUEEN_POWERS, scattered, shellOf, shellRecoveryOn, showsJelly, showsNurses, siteLine, siteWaits, strikes, TOP_LEVEL, TUNING, warmth, warmthAt, type BuildingKind, type GameState } from '../engine/engine';
 import { fmt, fmtRate, perSecond } from '../engine/num';
 import { levelList } from './format';
 
@@ -57,7 +57,7 @@ const capitalise = (word: string): string => word[0]!.toUpperCase() + word.slice
 /** What each kind does, as its Inspector row says it. */
 const BUILDING_LINES: Readonly<Record<BuildingKind, () => string>> = {
   comb: () => `Comb · ×${TUNING.comb.yield} honey · +${TUNING.comb.workers} workers`,
-  fort: () => `Fort · recovers ×${TUNING.fort.recovery} here and beside`,
+  fort: () => 'Fort · no effect',
   spur: () => `Spur · strike ×${TUNING.spur.strike} beside`,
   nectary: () => `Nectary · ×${TUNING.nectary.honey} honey on deposits beside`,
 };
@@ -83,17 +83,39 @@ const count = (n: number, noun: string): string => `${n} ${noun}${n === 1 ? '' :
 const cellRate = (perSecond: number): string => (Math.floor(perSecond * 100 + 1e-6) / 100).toFixed(2);
 
 /**
- * A held cell's workers row: its posted workers and the honey they make,
- * and at the Heart the workers waiting for a post and the nurses
- * (`Workers` · `4 · 0.12 honey/s · 244 waiting · 2 nurses`). Null for the shell's cells.
+ * A held cell's workers row: its posted workers against its room and the
+ * honey they make, and at the Heart the workers waiting for a post and the
+ * nurses (`Workers` · `4 of 5 · 0.12 honey/s · 244 waiting · 2 nurses`).
+ * Null for the shell's cells.
  */
 export function workerRow(state: GameState, key: string): Row | null {
   if (state.map.cells[key]?.side !== 'hive') return null;
   const post = posts(state)[key];
-  const parts = [String(post?.workers ?? 0), `${cellRate(cellHoneyRate(state, key).toNumber())} honey/s`];
+  const parts = [`${post?.workers ?? 0} of ${cellRoom(state.levels, state.buildings, key)}`, `${cellRate(cellHoneyRate(state, key).toNumber())} honey/s`];
   if (post?.waiting) parts.push(`${post.waiting} waiting`);
   if (post?.nurses) parts.push(count(post.nurses, 'nurse'));
   return { label: 'Workers', value: parts.join(' · ') };
+}
+
+/**
+ * A held cell's level and the work toward its next, with the builders on it
+ * (spec 02, The tended hive, Seen on the map): `Level` · `1 · 120 / 600 ·
+ * 2 builders`, or `3` at the top. The Heart has none; null there and on the
+ * shell's cells.
+ */
+export function levelRow(state: GameState, key: string): Row | null {
+  if (key === HEART || state.map.cells[key]?.side !== 'hive') return null;
+  const level = levelIn(state.levels, key);
+  if (level >= TOP_LEVEL) return { label: 'Level', value: String(level) };
+  const work = Math.floor(state.levels[key]?.work ?? 0);
+  const builders = buildersNow(state).filter((b) => b.key === key).length;
+  return { label: 'Level', value: [String(level), `${work} / ${TUNING.levels.work[level]}`, ...(builders > 0 ? [count(builders, 'builder')] : [])].join(' · ') };
+}
+
+/** A held cell's warmth, to two places (`Warmth` · `0.7`). Null on the shell's cells. */
+export function warmthRow(state: GameState, key: string): Row | null {
+  if (state.map.cells[key]?.side !== 'hive') return null;
+  return { label: 'Warmth', value: warmthAt(warmth(state), key).toFixed(2) };
 }
 
 /** A count of seconds as `m:ss`, or `h:mm:ss` from an hour. */
@@ -108,47 +130,23 @@ function clock(seconds: number): string {
 const times = (x: number): string => String(Math.round(x * 100) / 100);
 
 /**
- * A cell's hold: a shell cell's against its full hold, and its recovery
- * (`Hold` · `2 211 / 3 417 · recovers 6.8/s`); a hive cell's on the front, the
- * push back on it and its recovery (`100 · pressed 0.9/s · recovers 1.1/s`),
- * with what a fort beside it gives (`· fort ×4`) and the hive's wax (`· wax ×2.25`).
- * Null for the hive's cells off the front.
+ * A shell cell's hold against its full hold, and its recovery (`Hold` ·
+ * `2 211 / 3 417 · recovers 6.8/s`). The hive's cells no longer recover or
+ * are pushed back (#340): null for them.
  */
 export function holdRow(state: GameState, key: string): Row | null {
   const cell = state.map.cells[key];
-  if (cell?.side === 'shell') return { label: 'Hold', value: `${fmt(cell.hold)} / ${fmt(fullShellHold(shellOf(state), key))} · recovers ${perSecond(shellRecoveryOn(state, key))}` };
-  const hive = hiveFront(state);
-  if (!cell || !hive.includes(key)) return null;
-  const fort = fortRecovery(shellOf(state), state.buildings, key);
-  const wax = strengthFactor(state.strength, 'wax');
-  return { label: 'Hold', value: `${fmt(cell.hold)} · pressed ${perSecond(pushedOn(shellOf(state), state.map.cells, key))} · recovers ${perSecond(recoveryOn(state, key))}${fort > 1 ? ` · fort ×${fort}` : ''}${wax > 1 ? ` · wax ×${times(wax)}` : ''}` };
+  if (cell?.side !== 'shell') return null;
+  return { label: 'Hold', value: `${fmt(cell.hold)} / ${fmt(fullShellHold(shellOf(state), key))} · recovers ${perSecond(shellRecoveryOn(state, key))}` };
 }
 
-/**
- * The strike on a shell cell and when it falls: `Strike` · `21/s · falls in 4:10`,
- * or `· won’t fall`. A front cell the soldiers won't strike because the hive
- * couldn't hold it says so: `none · would fall back (pressed 2.4/s,
- * recovers 1.1/s)`. Null otherwise.
- */
+/** The strike on a shell cell and when it falls: `Strike` · `21/s · falls in 4:10`, or `· won’t fall`. Null where nothing strikes. */
 export function strikeRow(state: GameState, key: string): Row | null {
   const strike = strikes(state)[key];
   const cell = state.map.cells[key];
-  if (!cell) return null;
-  if (strike === undefined) {
-    if (!front(state).includes(key)) return null;
-    const j = judged(state, key);
-    return j.holdable ? null : { label: 'Strike', value: `none · would fall back (pressed ${perSecond(j.pressed)}, recovers ${perSecond(j.recovers)})` };
-  }
+  if (!cell || strike === undefined) return null;
   const steps = fallsIn(cell.hold.toNumber(), strike, shellRecoveryOn(state, key));
   return { label: 'Strike', value: `${perSecond(strike)} · ${steps === null ? 'won’t fall' : `falls in ${clock(steps)}`}` };
-}
-
-/** A shell cell's push back on each hive cell beside it: `Push back` · `1.2/s on the hive beside it`. Null off the front. */
-export function pressRow(state: GameState, key: string): Row | null {
-  const cells = state.map.cells;
-  const shell = shellOf(state);
-  if (cells[key]?.side !== 'shell' || !neighbours(shell, key).some((n) => cells[n]?.side === 'hive')) return null;
-  return { label: 'Push back', value: `${perSecond(press(shell, key))} on the hive beside it` };
 }
 
 /**
@@ -189,10 +187,10 @@ const present = (r: Row | null): r is Row => r !== null;
 
 /**
  * The Inspector's readout for a cell (#323): the heading, what the cell is
- * and whose, then its rows: its workers, its building or site and why a site
- * waits, its hold, the strike on it and its push back. A held cell shows no
- * strike or push back, a shell cell no building but a site; the Heart (never
- * built on) adds the Queen powers and achievements held. On Choronzon each
+ * and whose, then its rows: a held cell's level, warmth and workers, its
+ * building or site and why a site waits, a shell cell's hold and the strike
+ * on it. A held cell shows no hold or strike, a shell cell no building but a
+ * site; the Heart (never built on, and with no level) adds the Queen powers and achievements held. On Choronzon each
  * ends with her rule (`scatteredRow`). In the bivouac, the heading and a
  * shell cell's hold, and her rule on her heart.
  */
@@ -201,7 +199,7 @@ export const inspection = (state: GameState, key: string): Readout => ({
   rows: inBivouac(state)
     ? // In the bivouac the map is the chosen shell's ground, with no bees on it: a shell cell's hold.
       [state.map.cells[key]?.side === 'shell' ? holdRow(state, key) : null, scatteredRow(state, key)].filter(present)
-    : [workerRow(state, key), buildingRow(state, key), waitsRow(state, key), holdRow(state, key), strikeRow(state, key), pressRow(state, key), queenRow(state, key), achievementsRow(state, key), scatteredRow(state, key)].filter(present),
+    : [levelRow(state, key), warmthRow(state, key), workerRow(state, key), buildingRow(state, key), waitsRow(state, key), holdRow(state, key), strikeRow(state, key), queenRow(state, key), achievementsRow(state, key), scatteredRow(state, key)].filter(present),
 });
 
 /** The Inspector's readout for a cell as lines, `label · value` (`inspection`). */
@@ -237,12 +235,12 @@ export function planetInspection(state: GameState, planet: Planet): Readout {
 /** A planet's readout as lines (`planetInspection`). */
 export const planetLines = (state: GameState, planet: Planet): string[] => readoutLines(planetInspection(state, planet));
 
-/** The ledger's lines: honey and its rate, the bees by caste (nurses once ♃ grants them), royal jelly once shown (null before), then the front's word. */
+/** The ledger's lines: honey and its rate, the bees by caste (nurses once the hive has room for them), royal jelly once shown (null before), then the front's word. */
 export function ledgerLines(state: GameState): { honey: string; bees: string; jelly: string | null; front: string } {
   const b = bees(state);
   return {
     honey: `${fmt(state.honey)} · +${fmtRate(honeyRate(state))}/s`,
-    bees: [b.total, count(b.workers, 'worker'), count(b.soldiers, 'soldier'), ...(holdsNurses(state) ? [count(b.nurses, 'nurse')] : [])].join(' · '),
+    bees: [b.total, count(b.workers, 'worker'), count(b.builders, 'builder'), count(b.soldiers, 'soldier'), ...(showsNurses(state) ? [count(b.nurses, 'nurse')] : [])].join(' · '),
     jelly: showsJelly(state) ? fmt(state.jelly) : null,
     front: frontWord(state),
   };

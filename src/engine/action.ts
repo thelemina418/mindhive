@@ -4,7 +4,7 @@
  */
 import type { Planet } from './planets';
 import type { NewHabit } from './plan';
-import type { BuildingKind, Length, Push, QueenPower, StrengthKind, VowId } from './state';
+import type { BuildingKind, Kept, Length, Push, QueenPower, StrengthKind, VowId, Want } from './state';
 import type { ShellId } from './shells';
 import type { Concept } from './grimoire';
 
@@ -39,10 +39,16 @@ export type Action =
   | { readonly type: 'seeCarried'; readonly at: number }
   /** A Grimoire entry read: its unseen dot clears. */
   | { readonly type: 'readEntry'; readonly concept: Concept; readonly at: number }
-  /** The caste mix: the soldiers' share of the hatching, in whole percent. */
+  /** The caste mix: the soldiers' share of the workers and soldiers, in whole percent, kept every second. */
   | { readonly type: 'setCastes'; readonly soldiers: number; readonly at: number }
-  /** The caste mix's nurse share (spec 07): the nurses' share of the hatching, in whole percent. */
-  | { readonly type: 'setNurses'; readonly nurses: number; readonly at: number }
+  /** The caste mix's tick box: no more soldiers than the front can use. */
+  | { readonly type: 'setCapped'; readonly capped: boolean; readonly at: number }
+  /** The caste mix: what the nurses or the builders want of the new bees, a number or all their room. */
+  | { readonly type: 'setWant'; readonly caste: Kept; readonly want: Want; readonly at: number }
+  /** The caste mix: which of the nurses and the builders is offered a new bee first. */
+  | { readonly type: 'setFirst'; readonly caste: Kept; readonly at: number }
+  /** Bees moved by hand to the nurses or the builders from the workers and soldiers, or (negative) back. */
+  | { readonly type: 'moveBees'; readonly caste: Kept; readonly bees: number; readonly at: number }
   | { readonly type: 'setPush'; readonly push: Push; readonly at: number }
   /** The rally marker: a cell's key, or null to clear it. */
   | { readonly type: 'setRally'; readonly rally: string | null; readonly at: number }

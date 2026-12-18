@@ -4,13 +4,13 @@
  * (engine.ts). Imports no engine logic but the map's layout, the shells and `TUNING`, so every module may import it. Its parts
  * live by concept in `ladder-state.ts`, `hive-state.ts` and `session-state.ts`, re-exported here.
  */
-import { ZERO, type Num } from './num';
+import { D, ZERO, type Num } from './num';
 import type { Planet } from './planets';
 import { layOut, type ShellMap } from './map';
 import { shellById, type ShellId } from './shells';
 import { TUNING } from './tuning';
 import { NO_QUEEN, type Bivouac, type Ladder, type Queen, type VowId } from './ladder-state';
-import { DEFAULT_ORDERS, NO_KINDS, NO_STRENGTH, type Buildings, type HiveLife, type Orders, type Strength, type TemenosMark } from './hive-state';
+import { DEFAULT_ORDERS, NO_KINDS, NO_STRENGTH, type Buildings, type CellLevels, type HiveLife, type Orders, type Strength, type TemenosMark } from './hive-state';
 import { session, type Away, type Habit, type Plan, type Session } from './session-state';
 import type { Breather, BreatherReport, HistoryEntry, SessionReport } from './history';
 import { NO_GRIMOIRE, type Grimoire } from './grimoire';
@@ -88,6 +88,8 @@ export interface GameState {
   readonly map: ShellMap;
   /** The hive's life: its brood and the time played but not yet stepped. */
   readonly hive: HiveLife;
+  /** Each cell's level and the work toward its next (spec 02, The tended hive, Levels and warmth): kept beside the map, so the layout stays the deposit roll's. */
+  readonly levels: CellLevels;
   /** The orders the player sets in tending (spec 04, Orders): they act from the next played second. */
   readonly orders: Orders;
   /**
@@ -127,19 +129,22 @@ export interface Deeds {
 
 /**
  * What an attempt begins with (spec 06, Swarm): `shell` laid out from `seed`,
- * no honey, no buildings or sites, no Temenos mark (leaving the bivouac sets
- * it), no strength, and a new hive of `brood` cast as
- * every hive's first brood is. The swarm clears exactly these, and a new game
- * starts with them; leaving the bivouac passes the Queen's brood.
+ * `honey.start` honey, no buildings, sites or cell levels, no Temenos mark
+ * (leaving the bivouac sets it), no strength, and a new hive of `brood` cast
+ * as every hive's first brood is: `brood.builders` of every `brood.start`
+ * builders, rounded, no nurses, and the rest workers and soldiers by the
+ * share. The swarm clears exactly these, and a new game starts with them;
+ * leaving the bivouac passes the Queen's brood and honey.
  */
-export const attempt = (seed: number, shell: ShellId, brood: number = TUNING.brood.start): Pick<GameState, 'honey' | 'map' | 'buildings' | 'sites' | 'temenos' | 'strength' | 'hive'> => ({
-  honey: ZERO,
+export const attempt = (seed: number, shell: ShellId, brood: number = TUNING.brood.start): Pick<GameState, 'honey' | 'map' | 'buildings' | 'sites' | 'levels' | 'temenos' | 'strength' | 'hive'> => ({
+  honey: D(TUNING.honey.start),
   map: layOut(seed, shellById(shell)),
   buildings: {},
   sites: {},
+  levels: {},
   temenos: 'none',
   strength: NO_STRENGTH,
-  hive: { brood, soldierBrood: brood * TUNING.castes.soldiers, nurseBrood: 0, carry: 0, played: 0, gained: null, lost: null, cellsTaken: 0, cellsLost: 0, fellAt: null, deployed: NO_KINDS, buildingsLost: NO_KINDS },
+  hive: { brood, builders: Math.round((brood * TUNING.brood.builders) / TUNING.brood.start), nurses: 0, carry: 0, played: 0, gained: null, lost: null, cellsTaken: 0, cellsLost: 0, fellAt: null, deployed: NO_KINDS, buildingsLost: NO_KINDS },
 });
 
 /**

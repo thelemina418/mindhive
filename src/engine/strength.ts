@@ -25,9 +25,6 @@ export const levelPrice = (shell: Shell, strength: Strength, kind: StrengthKind)
 export const strikePerSoldier = (state: Pick<GameState, 'strength'> & Blessed, strength: Strength = state.strength): number =>
   TUNING.strike.perSoldier * strengthFactor(strength, 'stingers') * rateFactor(state, 'Mars');
 
-/** What the hive's held ground's recovery is multiplied by, before a fort's: `strength`'s wax (the hive's own unless given) × ♄'s blessing and Votum's. */
-export const holdingFactor = (state: Pick<GameState, 'strength'> & Blessed, strength: Strength = state.strength): number => strengthFactor(strength, 'wax') * rateFactor(state, 'Saturn');
-
 /** The honey the next allowance point costs on `shell`: `price × growth^bought` × the shell's prices, rounded to whole honey. */
 export const pointPrice = (shell: Shell, strength: Strength): number => Math.round(TUNING.strength.point.price * TUNING.strength.point.growth ** strength.points * shell.prices);
 

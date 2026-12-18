@@ -10,7 +10,8 @@ import { breatherLength } from './breather';
 import { showsOpening } from './opening';
 import { showsCarried } from './carried';
 import { mayRead } from './grimoire';
-import { mayCastes, mayNurses, mayPush } from './orders';
+import { mayPush } from './orders';
+import { mayCapped, mayCastes, mayFirst, mayMoveBees, mayWant } from './caste-mix';
 import { mayRally } from './rally';
 import { mayMove, mayPlace, mayTakeDown } from './placement';
 import { mayBuyLevel, mayBuyPoint } from './buying';
@@ -84,7 +85,10 @@ const RULES: { readonly [T in Action['type']]: Rule<T> } = {
   seeCarried: { waits: ANY, legal: (s) => showsCarried(s) },
   readEntry: { waits: ANY, legal: (s, a) => mayRead(s, a.concept) },
   setCastes: { waits: TENDING, legal: (s, a) => mayCastes(s, a.soldiers) },
-  setNurses: { waits: TENDING, legal: (s, a) => mayNurses(s, a.nurses) },
+  setCapped: { waits: TENDING, legal: (s, a) => mayCapped(s, a.capped) },
+  setWant: { waits: TENDING, legal: (s, a) => mayWant(s, a.caste, a.want) },
+  setFirst: { waits: TENDING, legal: (s, a) => mayFirst(s, a.caste) },
+  moveBees: { waits: TENDING, legal: (s, a) => mayMoveBees(s, a.caste, a.bees) },
   setPush: { waits: TENDING, legal: (s, a) => mayPush(s, a.push) },
   setRally: { waits: TENDING, legal: (s, a) => mayRally(s, a.rally) },
   place: { waits: TENDING, legal: (s, a) => mayPlace(s, a.kind, a.cell) },

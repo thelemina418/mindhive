@@ -32,7 +32,7 @@
  */
 import type { Signal } from '@preact/signals';
 import { useEffect, useId, useRef } from 'preact/hooks';
-import { affects, depthOf, front, fullShellHold, HEART, heartOf, hiveFront, mapCells, neighbours, notches, pushedOn, rallyInEffect, recoveryOn, related, shellOf, shellRecoveryOn, strikes, TUNING, type BuildingKind, type GameState, type Shell } from '../engine/engine';
+import { affects, depthOf, front, fullShellHold, HEART, heartOf, hiveFront, mapCells, neighbours, levelIn, notches, rallyInEffect, related, shellOf, shellRecoveryOn, strikes, warmth, warmthAt, type BuildingKind, type GameState, type Shell } from '../engine/engine';
 import { cellLine } from './inspect';
 import { edgeTo, flourish, type Flourishes } from './flourish';
 import { centre, R } from './geometry';
@@ -91,8 +91,6 @@ function Rally({ ghost = false }: { ghost?: boolean }) {
   );
 }
 
-/** Her teeth on a hive cell (#319): only once her push beats its recovery, so a held cell draws its wall and no teeth. */
-const pressedPast = (n: 0 | 1 | 2 | 3): number => (n < 2 ? 0 : n);
 
 /** Whether the player asks for reduced motion: the marks don't drift, and the flourishes are instant swaps (map.css). */
 const still = (): boolean => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -147,6 +145,7 @@ export function ShellMap({ state, selected, wall, onCell = (key) => (selected.va
   const onFront = new Set(faint ? [] : front(state));
   const hiveOnFront = new Set(faint ? [] : hiveFront(state));
   const struck = faint ? {} : strikes(state);
+  const heat = warmth(state);
   const rising = new Set(flourishes?.running.filter((f) => f.kind === 'raised').map((f) => f.key));
   /** A front cell's contest, or null off the front. */
   const contest = (key: string): Contest | null => {
@@ -156,8 +155,8 @@ export function ShellMap({ state, selected, wall, onCell = (key) => (selected.va
       const strike = struck[key];
       return { share: cell.hold.toNumber() / fullShellHold(shell, key).toNumber(), count: strike === undefined ? 0 : notches(strike, shellRecoveryOn(state, key)), faces: faces('hive') };
     }
-    // Her teeth only where she presses past its recovery (#319): two falls slowly, three falls; a cell she can't fell shows its wall alone.
-    if (hiveOnFront.has(key)) return { share: cell.hold.toNumber() / TUNING.holds.hive, count: pressedPast(notches(pushedOn(shell, cells, key), recoveryOn(state, key))), faces: faces('shell') };
+    // The hive's ground is no longer pushed back (#340): its wall stands full, with no teeth, until her husks come (#344).
+    if (hiveOnFront.has(key)) return { share: 1, count: 0, faces: faces('shell') };
     return null;
   };
   const herGround = places.filter((p) => cells[p.key]?.side === 'shell');
@@ -237,12 +236,17 @@ export function ShellMap({ state, selected, wall, onCell = (key) => (selected.va
           if (!cell) return null;
           const held = cell.side === 'hive';
           const c = faint ? null : contest(p.key);
+          // A held cell's level and warmth, plainly (spec 02, The tended hive, Seen on the map): the redraw is its own ticket (#345).
+          const level = held && p.key !== HEART && !faint ? levelIn(state.levels, p.key) : null;
+          const warm = level === null ? null : warmthAt(heat, p.key).toFixed(2);
           return (
             <g
               key={p.key}
               data-cell={p.key}
               data-notches={c?.count ?? 0}
               data-struck={onFront.has(p.key) && (struck[p.key] ?? 0) > 0 ? 'true' : undefined}
+              data-level={level ?? undefined}
+              data-warmth={warm ?? undefined}
               class={held ? 'cell held' : 'cell shell'}
               transform={at(p.key)}
               role="button"
@@ -254,6 +258,11 @@ export function ShellMap({ state, selected, wall, onCell = (key) => (selected.va
               }}
             >
               <polygon class="hit" points={MASS} />
+              {level !== null && (
+                <text class="cell-level" y={-9} aria-hidden="true">
+                  {`${level} · ${warm}`}
+                </text>
+              )}
               {marks(p.key, false)}
             </g>
           );

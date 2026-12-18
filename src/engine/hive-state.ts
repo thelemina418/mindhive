@@ -7,10 +7,10 @@ import type { Num } from './num';
 import { TUNING } from './tuning';
 
 /** A kind of strength (GLOSSARY.md, Strength). */
-export type StrengthKind = 'brood' | 'stingers' | 'wax';
+export type StrengthKind = 'brood' | 'stingers';
 
 /** The kinds, in the order the strength panel lists them. */
-export const STRENGTH_KINDS: readonly StrengthKind[] = ['brood', 'stingers', 'wax'];
+export const STRENGTH_KINDS: readonly StrengthKind[] = ['brood', 'stingers'];
 
 /** The strength held: a whole level of each kind, and the allowance points bought, all from 0. */
 export interface Strength {
@@ -19,7 +19,7 @@ export interface Strength {
 }
 
 /** A new attempt's strength: no levels, no points. */
-export const NO_STRENGTH: Strength = { levels: { brood: 0, stingers: 0, wax: 0 }, points: 0 };
+export const NO_STRENGTH: Strength = { levels: { brood: 0, stingers: 0 }, points: 0 };
 
 /** A building's kind (spec 04, Buildings). */
 export type BuildingKind = 'comb' | 'fort' | 'spur' | 'nectary';
@@ -50,14 +50,29 @@ export type Push = 'wide' | 'deposits' | 'heart';
 /** The pushes, in the order the orders panel offers them. */
 export const PUSHES: readonly Push[] = ['wide', 'deposits', 'heart'];
 
+/** The two castes the player sets a number for (spec 04, The tended hive, Orders): every other bee is a worker or a soldier. */
+export type Kept = 'nurses' | 'builders';
+
+/** The kept castes, in the order a new attempt offers them a new bee. */
+export const KEPT: readonly Kept[] = ['nurses', 'builders'];
+
+/** What a kept caste wants of the new bees: a number hatched up to, or `all` its room. */
+export type Want = number | 'all';
+
 /**
- * The orders (spec 04, Orders): the caste mix, as the soldiers' and the
- * nurses' (spec 07) shares of the hatching in whole percent (0 to 100 in steps
- * of 5, at most 100 together), the push, and the rally marker: a cell's key or null.
+ * The orders (spec 04, The tended hive, Orders): the caste mix, the push and
+ * the rally marker (a cell's key or null). The caste mix is the soldiers'
+ * share of the workers and soldiers together in whole percent (0 to 100 in
+ * steps of 5), kept to every second; `capped`, never more soldiers than the
+ * front can use; what the nurses and the builders want of the new bees; and
+ * which of the two is offered a new bee `first`.
  */
 export interface Orders {
   readonly soldiers: number;
-  readonly nurses: number;
+  readonly capped: boolean;
+  readonly nurses: Want;
+  readonly builders: Want;
+  readonly first: Kept;
   readonly push: Push;
   readonly rally: string | null;
 }
@@ -69,27 +84,35 @@ export interface OrderReadout {
   readonly effect: string | null;
 }
 
-/** A new game's orders: the default caste mix (`TUNING.castes.soldiers`, no nurses), the push `wide` and no rally marker. */
-export const DEFAULT_ORDERS: Orders = { soldiers: Math.round(TUNING.castes.soldiers * 100), nurses: 0, push: 'wide', rally: null };
+/** A new attempt's orders, as played: the soldiers' share `TUNING.castes.soldiers` with the cap on, nurses first, both kept castes at all their room, the push `wide` and no rally marker. */
+export const DEFAULT_ORDERS: Orders = { soldiers: Math.round(TUNING.castes.soldiers * 100), capped: true, nurses: 'all', builders: 'all', first: 'nurses', push: 'wide', rally: null };
+
+/** A held cell's level, 0 to 3, and the builder-seconds of work done toward its next (spec 02, The tended hive, Levels and warmth). */
+export interface CellLevel {
+  readonly level: number;
+  readonly work: number;
+}
+
+/** Each cell's level, by key: a cell not listed is at level 0 with no work done. Kept beside the map, so a cell she takes back keeps its level for when the hive retakes it. */
+export type CellLevels = Readonly<Record<string, CellLevel>>;
 
 /**
  * The hive's life (spec 02, The simulation): the brood, a fractional count of
- * bees, and `carry`, the milliseconds played but short of a whole one-second
+ * bees, of which `builders` and `nurses` are whole bees of their castes and
+ * the rest the pool of workers and soldiers, split by the soldiers' share
+ * (spec 04, The tended hive, Orders); and `carry`, the milliseconds played but short of a whole one-second
  * step, kept so many small advances equal one large one. `played` counts the
  * whole steps played, and `gained` and `lost` the step at which ground last
  * changed hands each way (null if never), for the front's word. `cellsTaken`
  * and `cellsLost` count every cell that ever changed hands each way, and
  * `fellAt` is the step the shell fell at (null while it stands), for the return
- * report. `soldierBrood` is the soldiers' share of the brood, a fractional
- * count no greater than it: the hatching goes to the caste short of the
- * orders' share (spec 04, Orders); `nurseBrood` is the nurses' (spec 07).
- * `deployed` counts every building ever deployed, and `buildingsLost` every
+ * report. `deployed` counts every building ever deployed, and `buildingsLost` every
  * one lost with its ground, by kind, for the return report.
  */
 export interface HiveLife {
   readonly brood: number;
-  readonly soldierBrood: number;
-  readonly nurseBrood: number;
+  readonly builders: number;
+  readonly nurses: number;
   readonly carry: number;
   readonly played: number;
   readonly gained: number | null;

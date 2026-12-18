@@ -2,8 +2,8 @@
  * The shells (spec 06, Shells): one table, `SHELLS`, in ladder order from
  * Propylaia, the threshold (spec 06, Propylaia, the threshold; #305), and Lilith to
  * Thaumiel, and past her the numbered shells (`shellAt`). Each entry is a shell's name, the sphere it is
- * averse to, its formation (spec 02, Formations), its holds, its push back
- * and its deposit odds. Shells differ by these alone, never by a rule. The
+ * averse to, its formation (spec 02, Formations), its holds
+ * and its deposit odds (she presses nothing until her push back is built: #344). Shells differ by these alone, never by a rule. The
  * numbers are read from `TUNING` as the engine loads (the pace runner
  * patches it first). Imports only `TUNING` and the formations, which import
  * nothing else of the engine's, so every module may import it.
@@ -34,7 +34,6 @@ export interface Shell {
   /** A shell cell's full hold: `base × growth^depth`, and the shell's heart × `heart`. */
   readonly holds: { readonly base: number; readonly growth: number; readonly heart: number };
   /** Each shell cell presses `base × growth^depth` hold/s on each hive cell beside it. */
-  readonly pushBack: { readonly base: number; readonly growth: number };
   /** Each cell's deposit roll: ×8 at `x8`, ×4 at `x4`, else ×1. */
   readonly deposits: { readonly x8: number; readonly x4: number };
   /** What its strength and building prices are multiplied by: `ladder.prices^place`. */
@@ -88,7 +87,6 @@ const shellOn = (id: ShellId, place: number, name: string, averse: string | null
   averse,
   formation,
   holds: { base: TUNING.holds.shell * placeHolds(place) * (id === CHORONZON ? TUNING.abyss.holds : 1), growth: placeGrowth(place), heart: TUNING.holds.shellHeart },
-  pushBack: { base: TUNING.pushBack.base, growth: TUNING.pushBack.growth },
   deposits: { x8: TUNING.deposits.x8, x4: TUNING.deposits.x4 },
   prices: TUNING.ladder.prices ** place,
 });

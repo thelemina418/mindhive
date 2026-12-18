@@ -1,0 +1,117 @@
+/**
+ * Warmth, cell levels and builders (spec 02, The tended hive, Levels and
+ * warmth; Each step 3): the Heart's warmth over the held ground, faded
+ * across every held cell on the way out and less across a built-up one, the
+ * way it takes to the front, and where the builders build up. Pure.
+ */
+import { byKey } from './front';
+import { depthOf, HEART, neighbours, type Cell } from './map';
+import { TUNING } from './tuning';
+import type { Shell } from './shells';
+import type { CellLevels } from './state';
+
+type Cells = Readonly<Record<string, Cell>>;
+
+/** The highest level a held cell is built up to. */
+export const TOP_LEVEL = TUNING.levels.work.length;
+
+/** A cell's level in `levels`: 0 where none is kept. */
+export const levelIn = (levels: CellLevels, key: string): number => levels[key]?.level ?? 0;
+
+/** The warmth over the held ground: each held cell's, the Heart's 1, and the cell each was reached from on its warmest way. A held cell cut off from the Heart has none. */
+export interface Warmth {
+  readonly of: ReadonlyMap<string, number>;
+  readonly from: ReadonlyMap<string, string>;
+}
+
+/**
+ * The Heart's warmth over the held ground of `cells`: 1 at the Heart, and
+ * on each held cell the most any way through held ground gives it, each
+ * cell on the way, itself included, passing on `levels.carry` at its level.
+ * Every carry is below 1, so the warmest cells are settled first; ties by key.
+ */
+export function warmthOf(shell: Shell, cells: Cells, levels: CellLevels): Warmth {
+  const of = new Map<string, number>([[HEART, 1]]);
+  const from = new Map<string, string>();
+  const done = new Set<string>();
+  const open = [HEART];
+  while (open.length > 0) {
+    open.sort((a, b) => of.get(b)! - of.get(a)! || byKey(a, b));
+    const k = open.shift()!;
+    if (done.has(k)) continue;
+    done.add(k);
+    for (const n of neighbours(shell, k)) {
+      if (n === HEART || done.has(n) || cells[n]?.side !== 'hive') continue;
+      const w = of.get(k)! * TUNING.levels.carry[levelIn(levels, n)]!;
+      if (w > (of.get(n) ?? 0) + 1e-12) {
+        of.set(n, w);
+        from.set(n, k);
+        open.push(n);
+      }
+    }
+  }
+  return { of, from };
+}
+
+/** A held cell's warmth in `warmth`: 0 where the Heart's doesn't reach. */
+export const warmthAt = (warmth: Warmth, key: string): number => warmth.of.get(key) ?? 0;
+
+/**
+ * The way to the front: for each cell of hers beside held ground, its
+ * warmest held neighbour (ties by key) and every held cell its warmth came
+ * through from the Heart, the Heart left out.
+ */
+export function wayToFront(shell: Shell, cells: Cells, warmth: Warmth, front: readonly string[]): ReadonlySet<string> {
+  const way = new Set<string>();
+  for (const k of front) {
+    const beside = neighbours(shell, k).filter((n) => cells[n]?.side === 'hive');
+    const warmest = beside.sort((a, b) => warmthAt(warmth, b) - warmthAt(warmth, a) || byKey(a, b))[0];
+    for (let n = warmest; n !== undefined && n !== HEART; n = warmth.from.get(n)) way.add(n);
+  }
+  return way;
+}
+
+/** A builder at work: the cell it builds up and the work it does there a second. */
+export interface BuilderPost {
+  readonly key: string;
+  readonly rate: number;
+}
+
+/**
+ * Where `builders` builders build up the held ground (spec 02, Each step 3):
+ * at most `builders.perCell` to a cell, each doing `builders.work` a
+ * second, on cells short of the top level, the Heart never: the lowest
+ * level first, a cell on the way to the front counted one level lower than
+ * it is, then cells on the way before others, then the nearest the Heart,
+ * then by key. Builders past the cells left wait.
+ */
+export function builderPosts(shell: Shell, cells: Cells, levels: CellLevels, way: ReadonlySet<string>, builders: number): BuilderPost[] {
+  const on = (k: string): number => (way.has(k) ? 1 : 0);
+  const cellsLeft = Object.keys(cells)
+    .filter((k) => k !== HEART && cells[k]!.side === 'hive' && levelIn(levels, k) < TOP_LEVEL)
+    .sort((a, b) => levelIn(levels, a) - on(a) - (levelIn(levels, b) - on(b)) || on(b) - on(a) || depthOf(shell, a) - depthOf(shell, b) || byKey(a, b));
+  const out: BuilderPost[] = [];
+  let left = builders;
+  for (const key of cellsLeft) {
+    for (let i = 0; i < TUNING.builders.perCell && left > 0; i++, left--) out.push({ key, rate: TUNING.builders.work });
+    if (left <= 0) break;
+  }
+  return out;
+}
+
+/** `levels` once each builder of `posts` has done a second's work: a cell reaching its next level's work rises a level and starts the next from 0. */
+export function builtUp(levels: CellLevels, posts: readonly BuilderPost[]): { levels: CellLevels; rose: boolean } {
+  if (posts.length === 0) return { levels, rose: false };
+  const out: Record<string, { level: number; work: number }> = { ...levels };
+  let rose = false;
+  for (const { key, rate } of posts) {
+    const was = out[key] ?? { level: 0, work: 0 };
+    if (was.level >= TOP_LEVEL) continue;
+    const work = was.work + rate;
+    if (work >= TUNING.levels.work[was.level]! - 1e-9) {
+      out[key] = { level: was.level + 1, work: 0 };
+      rose = true;
+    } else out[key] = { level: was.level, work };
+  }
+  return { levels: out, rose };
+}
