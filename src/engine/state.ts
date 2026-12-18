@@ -14,6 +14,7 @@ import { DEFAULT_ORDERS, NO_KINDS, NO_STRENGTH, type BuildingLevels, type Buildi
 import { session, type Away, type Habit, type Plan, type Session } from './session-state';
 import type { Breather, BreatherReport, HistoryEntry, SessionReport } from './history';
 import { NO_GRIMOIRE, type Grimoire } from './grimoire';
+import { NO_TALLY } from './tally';
 import type { CarriedPlate } from './carried';
 
 export type { Breather, BreatherEntry, BreatherReport, HistoryEntry, SessionEntry, SessionReport } from './history';
@@ -176,7 +177,7 @@ export const attempt = (seed: number, id: ShellId, brood: number = TUNING.brood.
   levels: {},
   temenos: 'none',
   strength: NO_STRENGTH,
-  hive: { brood, builders: Math.round((brood * TUNING.brood.builders) / TUNING.brood.start), nurses: 0, champions: 0, raising: false, carry: 0, played: 0, gained: null, lost: null, cellsTaken: 0, cellsLost: 0, fellAt: null, deployed: NO_KINDS, buildingsLost: NO_KINDS },
+  hive: { brood, builders: Math.round((brood * TUNING.brood.builders) / TUNING.brood.start), nurses: 0, champions: 0, raising: false, carry: 0, played: 0, gained: null, lost: null, cellsTaken: 0, cellsLost: 0, fellAt: null, deployed: NO_KINDS, buildingsLost: NO_KINDS, tally: NO_TALLY },
   };
 };
 

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { createSaveStore } from './store';
 import { encode } from './codec';
-import { initialState, type GameState } from '../engine/engine';
+import { initialState, NO_TALLY, type GameState } from '../engine/engine';
 import { begunAgain, fakeStorage, KEY, played } from './store.test-helper';
 import { SAVE_VERSION } from './migrations';
 import { D } from '../engine/num';
@@ -22,7 +22,7 @@ const v10 = (state: GameState) => {
 describe('version 11 of the save: the spur and the nectary (spec 07)', () => {
   it('migrates a version 10 save, its attempt begun again by version 19', () => {
     const none = { nursery: 0, lodge: 0, armoury: 0, comb: 0, chandlery: 0, nectary: 0 };
-    const from = { ground: 4, cellsTaken: 1, cellsLost: 0, deposits: { '4': 0, '8': 0 }, honey: D(10), bees: 20, toHeart: 9, played: 60, deployed: { ...none, comb: 1 }, buildingsLost: none, jelly: D(0) };
+    const from = { ground: 4, cellsTaken: 1, cellsLost: 0, deposits: { '4': 0, '8': 0 }, honey: D(10), bees: 20, toHeart: 9, played: 60, deployed: { ...none, comb: 1 }, buildingsLost: none, jelly: D(0), tally: NO_TALLY };
     const state: GameState = { ...played, session: { ...played.session, from }, hive: { ...played.hive, deployed: { ...none, comb: 2 }, buildingsLost: { ...none, comb: 1 } } };
     expect(createSaveStore(fakeStorage({ [KEY]: v10(state) })).load()).toEqual(begunAgain(state));
   });

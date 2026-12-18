@@ -323,6 +323,13 @@ button.clock:hover .mark {
   opacity: 0.72;
 }
 
+/* The cells her husks took back (#348): the one line that asks the player to tend, set as the wax section sets a cell that falls to the next husk. */
+.report .report-line[data-kind='lostToHusks'] .value,
+.report .report-line[data-kind='lostToHusks'] .effect {
+  font-weight: 600;
+  opacity: 1;
+}
+
 .report-actions {
   display: flex;
   justify-content: flex-end;

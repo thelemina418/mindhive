@@ -108,9 +108,9 @@ describe('version 19 of the save: the tended hive (#350)', () => {
 
   it('writes at the version now, and refuses a plate of the wrong value', () => {
     const text = createSaveStore(fakeStorage()).exportText(load(MID));
-    expect(SAVE_VERSION).toBe(19);
-    expect(JSON.parse(text).version).toBe(19);
-    const wrong = JSON.stringify({ format: 'hive', version: 19, revision: 1, savedAt: 0, state: encode({ ...initialState(), beganAgain: 'maybe' as never }) });
+    expect(SAVE_VERSION).toBe(20);
+    expect(JSON.parse(text).version).toBe(20);
+    const wrong = JSON.stringify({ format: 'hive', version: 20, revision: 1, savedAt: 0, state: encode({ ...initialState(), beganAgain: 'maybe' as never }) });
     expect(createSaveStore(fakeStorage()).importText(wrong)).toEqual({ ok: false, refusal: 'unreadable' });
   });
 

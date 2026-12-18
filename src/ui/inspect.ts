@@ -4,7 +4,7 @@
  * (`Deposit ×8 · Lilith’s · depth 4`), then label/value rows (`Hold` ·
  * `2 211 / 3 417 · recovers 6.8/s`).
  */
-import { achievementReadout, bees, buildingLevel, buildersNow, hatchingNow, cellHoneyRate, cellRoom, gather, grantName, isAllowance, habitById, levelIn, planetReadout, PLANET_SYMBOL, type Planet, depthOf, eliteAt, fallsIn, mendingOf, frontWord, fullShellHold, HEART, heartOf, honeyRate, inBivouac, MOST_LEVELS, posts, POWER_NAMES, QUEEN_POWERS, scattered, shellOf, shellRecoveryOn, showsJelly, showsNurses, siteLine, siteWaits, strikePlanOf, strikes, TOP_LEVEL, TUNING, warmth, warmthAt, type BuildingKind, type EliteKind, type GameState } from '../engine/engine';
+import { achievementReadout, alarmReadout, bees, frontWalls, buildingLevel, buildersNow, hatchingNow, cellHoneyRate, cellRoom, gather, grantName, isAllowance, habitById, levelIn, planetReadout, PLANET_SYMBOL, type Planet, depthOf, eliteAt, fallsIn, mendingOf, frontWord, fullShellHold, HEART, heartOf, honeyRate, inBivouac, MOST_LEVELS, posts, POWER_NAMES, QUEEN_POWERS, scattered, shellOf, shellRecoveryOn, showsJelly, showsNurses, siteLine, siteWaits, strikePlanOf, strikes, TOP_LEVEL, TUNING, warmth, warmthAt, type BuildingKind, type EliteKind, type GameState } from '../engine/engine';
 import { fmt, fmtRate, perSecond } from '../engine/num';
 import { levelList } from './format';
 
@@ -128,6 +128,37 @@ export function warmthRow(state: GameState, key: string): Row | null {
   return { label: 'Warmth', value: warmthAt(warmth(state), key).toFixed(2) };
 }
 
+/**
+ * A held cell of the front's walls, as the wax section reads them (#344):
+ * those standing full of what a cell can hold, its wax, and whether it
+ * stands her next husk (`Walls` · `3 of 3 · 300 wax · stands the next
+ * husk`). Null off the front, on the Heart, and on a shell that sends no
+ * husks.
+ */
+export function wallsRow(state: GameState, key: string): Row | null {
+  const w = frontWalls(state).find((f) => f.key === key);
+  if (w === undefined) return null;
+  return { label: 'Walls', value: `${w.full} of ${w.cap} · ${Math.floor(w.wax)} wax · ${w.stands ? 'stands' : 'falls to'} the next husk` };
+}
+
+/** Whole seconds, as the wax section writes them. */
+const seconds = (s: number): string => `${Math.ceil(s)} s`;
+
+/**
+ * Her alarm on her heart, and what its next step brings, as the wax section
+ * reads them (`Her alarm` · `0 · a husk every 240 s · takes 100 wax`, `Next
+ * step` · `1 · every 233 s · takes 106 wax`). None elsewhere, or on a shell
+ * that sends no husks.
+ */
+export function alarmRows(state: GameState, key: string): Row[] {
+  const a = key === heartOf(shellOf(state)) ? alarmReadout(state) : null;
+  if (a === null) return [];
+  return [
+    { label: 'Her alarm', value: `${a.alarm} · a husk every ${seconds(a.every)} · takes ${a.takes} wax` },
+    { label: 'Next step', value: `${a.alarm + 1} · every ${seconds(a.next.every)} · takes ${a.next.takes} wax` },
+  ];
+}
+
 /** A count of seconds as `m:ss`, or `h:mm:ss` from an hour. */
 function clock(seconds: number): string {
   const h = Math.floor(seconds / 3600);
@@ -219,10 +250,11 @@ export function scatteredRow(state: GameState, key: string): Row | null {
 const present = (r: Row | null): r is Row => r !== null;
 
 /**
- * The Inspector's readout for a cell (#323): the heading, what the cell is
- * and whose, then its rows: a held cell's level, warmth and workers, its
- * building or site and why a site waits, a shell cell's hold and the strike
- * on it. A held cell shows no hold or strike, a shell cell no building but a
+ * The Inspector's readout for a cell (#323; #348): the heading, what the
+ * cell is and whose, then its rows: a held cell's level, warmth and workers,
+ * and on the front its walls, its building or site and why a site waits, a
+ * shell cell's hold, the strike on it and its edges, and on her heart her
+ * alarm and its next step. A held cell shows no hold or strike, a shell cell no building but a
  * site; the Heart (never built on, and with no level) adds the Queen powers and achievements held. On Choronzon each
  * ends with her rule (`scatteredRow`). In the bivouac, the heading and a
  * shell cell's hold, and her rule on her heart.
@@ -236,6 +268,7 @@ export const inspection = (state: GameState, key: string): Readout => ({
         levelRow(state, key),
         warmthRow(state, key),
         workerRow(state, key),
+        wallsRow(state, key),
         hatchingRow(state, key),
         buildingRow(state, key),
         waitsRow(state, key),
@@ -243,6 +276,7 @@ export const inspection = (state: GameState, key: string): Readout => ({
         eliteRow(state, key),
         strikeRow(state, key),
         edgesRow(state, key),
+        ...alarmRows(state, key),
         queenRow(state, key),
         achievementsRow(state, key),
         scatteredRow(state, key),

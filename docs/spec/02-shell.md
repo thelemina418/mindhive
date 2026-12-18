@@ -470,6 +470,31 @@ Hold        100 · pressed 0.9/s · recovers 1.1/s
 
 Ground with no deposit leads with `Ground` (`Ground · Lilith’s · depth 5`), and the hearts with their names (`The Heart · depth 0`, `Lilith’s heart · depth 17`). A front cell the soldiers won't strike says why, in its strike row: `Strike  none · would fall back (pressed 2.4/s, recovers 1.1/s)`.
 
+### Made exact: the Inspector of the tended hive (#348)
+
+*Built by #348. These rows win over the examples above, which are the game before push back.* Each row is shown only where it has something to say, in this order:
+
+```
+Ground · the hive’s · depth 1
+Level       1 · 120 / 600 · 2 builders · 2/s
+Warmth      0.70
+Workers     4 of 5 · 0.40 honey/s
+Walls       3 of 3 · 300 wax · stands the next husk
+Building    Chandlery · level 1 of 3 · +1 wall on every cell
+```
+
+```
+Lilith’s heart · depth 17
+Hold        3 727 / 3 727 · recovers 9.3/s
+Her alarm   4 · a husk every 213 s · takes 128 wax
+Next step   5 · every 207 s · takes 136 wax
+```
+
+- **A held cell**: its level and the work toward the next, its warmth, its workers against its room and their honey (at the Heart, the workers waiting, the nurses and the hatching); on the front, its walls standing full of what a cell can hold, its wax, and whether it `stands` or `falls to` the next husk, as the wax section writes them. None on the Heart, which no husk strikes, and none on a shell that sends no husks.
+- **A cell of hers**: its hold, what it recovers now and why (`mending beside it`, `harried by 10`), an elite's kind, the strike on it, and on the front each edge into it.
+- **A building** reads what it does at its level (`Nursery · level 2 of 3 · room for 6 nurses`); a site, its kind and points.
+- **Her heart**, on a shell that sends husks: her alarm with a husk's seconds apart and its wax, and what the next step brings.
+
 ## Design files
 
 Update `DESIGN.md` and `.impeccable/design-full.md` together (`CLAUDE.md`):

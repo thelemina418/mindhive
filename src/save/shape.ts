@@ -7,7 +7,7 @@
  * return report's start, the Grimoire and strength, which a type alone does
  * not check.
  */
-import { BUILDING_KINDS, CONCEPTS, TUNING, FLAGGED, groundOf, HEART, initialState, isPlanet, KEPT, layOut, shellById, isShare, isShellId, isVowId, MOST_LEVELS, PUSHES, QUEEN_POWERS, STRENGTH_KINDS, TOP_LEVEL, topLevel, type BuildingKind, type GameState } from '../engine/engine';
+import { BUILDING_KINDS, CONCEPTS, TUNING, FLAGGED, groundOf, HEART, initialState, isPlanet, KEPT, layOut, shellById, isShare, isShellId, isVowId, MOST_LEVELS, NO_TALLY, PUSHES, QUEEN_POWERS, STRENGTH_KINDS, TOP_LEVEL, topLevel, type BuildingKind, type GameState } from '../engine/engine';
 import { isNum } from '../engine/num';
 
 export type Plain = Record<string, unknown>;
@@ -114,7 +114,19 @@ const hiveFits = (hive: unknown): boolean =>
   isCount(hive.cellsLost) &&
   isStepOrNever(hive.fellAt, hive.played as number) &&
   byKindFits(hive.deployed) &&
-  byKindFits(hive.buildingsLost);
+  byKindFits(hive.buildingsLost) &&
+  tallyFits(hive.tally);
+
+/** Whether `tally` is the hive's tally (#348): honey `Num`s, whole counts, wax laid a finite amount, building levels by kind and the cells lost by key, each a count. */
+const tallyFits = (tally: unknown): boolean =>
+  isPlain(tally) &&
+  fits(tally, NO_TALLY) &&
+  ['hatched', 'nursesHatched', 'buildersHatched', 'levels', 'waited', 'scaffolds', 'wallsEmptied', 'husksCame', 'husksDied', 'trained', 'trainedByHive', 'harried'].every((k) => isCount(tally[k])) &&
+  Number.isFinite(tally.waxLaid) &&
+  (tally.waxLaid as number) >= 0 &&
+  byKindFits(tally.builtUp) &&
+  isPlain(tally.lostTo) &&
+  Object.values(tally.lostTo).every(isCount);
 
 /** Whether `from` is the hive as a return report's start kept it: whole counts, deposits by yield, and honey and royal jelly `Num`s. */
 const startFits = (from: unknown): boolean =>
@@ -126,7 +138,8 @@ const startFits = (from: unknown): boolean =>
   isNum(from.honey) &&
   isNum(from.jelly) &&
   byKindFits(from.deployed) &&
-  byKindFits(from.buildingsLost);
+  byKindFits(from.buildingsLost) &&
+  tallyFits(from.tally);
 
 /** Whether `report` is null or a report whose start, when kept, fits (`startFits`). */
 const reportFits = (report: unknown): boolean => report === null || (isPlain(report) && (report.from === undefined || startFits(report.from)));
