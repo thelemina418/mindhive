@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { advance, advanceTo, goal, returnReport, grimoireEntries, heartOf, initialState, layOut, ladderReadout, levelPrice, mapCells, depthOf, NO_STRENGTH, price, shellById, TUNING, type GameState, type ShellId } from './engine';
+import { advance, advanceTo, goal, returnReport, grimoireEntries, heartOf, initialState, layOut, ladderReadout, levelPrice, mapCells, depthOf, NO_STRENGTH, shellById, TUNING, type GameState, type ShellId } from './engine';
 import { acted } from './cadence.test-helper';
 import { climbedTo, fallAndSwarm } from './climb.test-helper';
 import { builtUp, crafted } from './ground.test-helper';
@@ -92,9 +92,8 @@ describe('Choronzon and the supernal shells (spec 08)', () => {
     expect(base('ghagiel')).toBeGreaterThan(base('satariel'));
     expect(base('thaumiel')).toBeGreaterThan(base('ghagiel'));
     expect(base('choronzon')).toBeGreaterThan(base('thaumiel'));
-    // Prices × 1.75 a place: a comb 150 × 1.75^10, a kind's first level Lilith's 88 × 1.75^10 (#343).
+    // Prices × 1.75 a place: a kind's first level Lilith's 88 × 1.75^10 (#343).
     const thaumiel = shellById('thaumiel');
-    expect(price(thaumiel, 'comb')).toBe(Math.round(150 * 1.75 ** 10));
     expect(levelPrice(thaumiel, NO_STRENGTH, 'brood')).toBe(23_706);
     expect(levelPrice(thaumiel, NO_STRENGTH, 'stingers')).toBe(23_706);
     expect(heartOf(thaumiel)).toBe('-12,11');

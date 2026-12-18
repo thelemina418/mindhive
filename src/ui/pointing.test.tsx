@@ -17,6 +17,8 @@ import { inspectorText } from './inspector.test-helper';
 
 // A new game's hive with 2,0 (a ×8 deposit) and 2,-1 taken, and 60 bees: a front with soldiers striking.
 const ground = crafted({ '2,0': { side: 'hive' }, '2,-1': { side: 'hive' } }, 60, 'lilith');
+/** `ground` with 2,0 and 2,-1, held beside 1,0, made deposits by hand. */
+const deposits = crafted({ '2,0': { side: 'hive', yield: 4 }, '2,-1': { side: 'hive', yield: 8 } }, 60, 'lilith');
 // Propylaia's ground at the start with 60 bees: Lilith's cold front can't be struck, hers can (#341).
 const striking = crafted({}, 60, 'propylaia');
 const seen = (s: GameState): GameState => acted(s, { type: 'seeOpening', at: 0 });
@@ -94,12 +96,12 @@ describe('pointing at a cell with a mouse (#302)', () => {
     expect(lifted(root)).toEqual([]);
   });
 
-  it('lightly marks a fort’s covered cells', async () => {
-    const s = { ...ground, buildings: { '1,0': 'fort' as const } };
+  it('lightly marks the held deposits beside a nectary', async () => {
+    const s = { ...deposits, buildings: { '1,0': 'nectary' as const } };
     const { root } = draw(s);
     await point(cell(root, '1,0'));
     expect(marked(root)).toEqual(related(seen(s), '1,0').sort());
-    expect(marked(root)).toEqual(['0,0', '0,1', '1,-1', '2,-1', '2,0']);
+    expect(marked(root)).toEqual(['2,-1', '2,0']);
   });
 
   it('marks a front cell’s attackers: none for a held one, which nothing presses (#344), and the soldiers striking one of hers across each edge', async () => {
@@ -126,7 +128,7 @@ describe('pointing at a cell with a mouse (#302)', () => {
   });
 
   it('adds no tooltip, no floating card and no words on the map', async () => {
-    const { root } = draw({ ...ground, buildings: { '1,0': 'fort' } });
+    const { root } = draw({ ...ground, buildings: { '1,0': 'nursery' } });
     const before = root.querySelector('svg.map')!.textContent;
     await point(cell(root, '1,0'));
     expect(root.querySelectorAll('title, [title]')).toHaveLength(0);
@@ -149,9 +151,10 @@ describe('a tap on touch (#302)', () => {
   });
 
   it('marks what the selected cell acts on, as the pointed one would', async () => {
-    const s = { ...ground, buildings: { '1,0': 'fort' as const } };
+    const s = { ...deposits, buildings: { '1,0': 'nectary' as const } };
     const { root } = draw(s);
     await click(cell(root, '1,0'));
+    expect(marked(root)).toEqual(['2,-1', '2,0']);
     expect(marked(root)).toEqual(related(seen(s), '1,0').sort());
   });
 });

@@ -174,6 +174,41 @@ Five from the first tending. The nectary stays ♀'s grant (spec 07). The fort a
 - **A building on a cell she takes back stands down to a site.** It keeps its level and its points, leaves the build-up order, and rises again at its level when the hive retakes the cell. Nurses or builders past the room left become workers. *(Played in Lilith's rounds 3 to 6; in rounds 5 and 6 no cell was lost, so it was seen only in the scripts. Round 2's rule, that a building keeps its ground, was dropped: it "encourages ending a session early to move a building".)*
 - **Temenos is left with nothing to pay** once a building costs no honey. What it gives instead is open (spec 06).
 
+### Made exact: buildings on points, levels and champions (#342)
+
+What #342 built, exactly. The rules above bind; this pins the numbers, names and choices the text left open.
+
+**`TUNING`** (`src/engine/tuning.ts`):
+
+| Row | Value | What |
+|---|---|---|
+| `allowance` | 1 | The allowance's base |
+| `strength.point` | 1,225, ×2.2 | A point's honey on Lilith, × the shell's prices (Propylaia 700) |
+| `nursery` | 1 point, 3 levels, room 3 | Nurses' room a level |
+| `lodge` | 1 point, 3 levels, room 4 | Builders' room a level, beyond the hive's own `builders.room` |
+| `armoury` | 1 point, 3 levels, room 1 | Champions' room a level |
+| `comb` | 1 point, 1 level, ×3, +2 workers | As before, with no honey price |
+| `nectary` | 1 point, 1 level, ×1.5 | ♀'s grant, as before, with no honey price |
+| `raising` | work 300, 900; honey 600, 2,400; stretch 30 s; 2 builders | A building's levels 2 and 3 |
+| `champions` | 250, ×1.8 | A champion's honey, for each the hive has; the same on every shell until the pace ticket |
+
+The fort and the spur are gone, with their rows, their Grimoire entries and the old Unwalled rule (`forbids`): until #349 the vow binds the bounty alone, since no cell has walls before #344. ♂'s level 1 grants nothing until #349 gives it a champion's room.
+
+**Actions** (each waits for tending): `place {kind, cell}` (refused without its points free); `moveBuilding` and `takeDown` as before; `orderLevel {cell}` (one entry for the building on `cell`, refused past its top level counting the entries it has); `unorderLevel {cell}` (its last entry out, free); `setTraining {on}` (the tick box); `train` (one champion by hand, refused without room, honey or a soldier). `buyPoint` stays.
+
+**The state**: `buildingLevels` beside `buildings`, by cell: a building or site not listed stands at level 1 with no work toward the next. It moves with its building and is dropped when it is taken down. `orders.buildUp` is the build-up order, a list of cell keys, one an entry; `orders.train` the tick box. `hive.champions` counts the champions, whole bees out of the pool of workers and soldiers; `hive.raising` whether the builders are at the head building in a stretch.
+
+**Chosen where the text was open:**
+
+- **Room** comes from the buildings' levels wherever they stand: nurses 3 a nursery level, builders 4 and 4 a lodge level, champions 1 an armoury level. A nurse or a lodge builder works at its building's cell's warmth; the warmest places are filled first, and the hive's own four builders, at 1, before any lodge's. Craft (#343) quickens every builder alike (`builderWork`).
+- **The build-up order's builders** are the fastest one or two; the honey they need is checked after the second's harvest. The order loses its head entry when the level is done, and an entry whose building was taken down or moved is moved with it or dropped.
+- **A building's cell holds no workers** (a comb's apart, nectary's included); builders still build up its cell's level, since its warmth carries on.
+- **A site** is raised at most one a second, the nearest the Heart first, at the level it holds (1 unless it stood down, #344).
+- **Champions stand** beside the push's first cell (the strike's order), the held cell whose warmth reaches most of that cell's edges, by the sum of their warmths, then warmth, then key. Each edge from that cell or a held cell beside it takes one more soldier for each champion, an edge into a close elite none (`championEdges`). The strike across the edges adds it to each edge's cap once its lead is read (`StrikeInput.extra`, `championsAt`), and the soldiers' room and the cap on soldiers count it.
+- **Auto-training** comes last in a second but for raising a site, with `castes` read after the strike; a champion is trained only from a soldier, by hand or by itself.
+- **Temenos** pays for nothing: a save that holds it keeps its mark, and placement never reads it.
+- **Saves**: version 17 (`withBuildingPoints`, after #343's version 16), a stop-gap until #350: forts and spurs, standing or marked, are dropped and the counts by kind recast; no levels, an empty build-up order, training on, no champions.
+
 ### Guardrails, as revised
 
 - ~~**Each tending has a building decision worth revisiting.** As the front moves, the best cell for a fort moves with it …~~ **Each tending has a building decision worth making**: a point to buy, a kind to choose, a cell to give up, a level to order. **No building has to be moved to stay useful**, and none has to stand on the front (Building kinds). *(In round 3 the armoury had to stand at the front, and the author found it "a bit clunky" to move. From round 4 no building was moved, and the author did not remark on it.)*

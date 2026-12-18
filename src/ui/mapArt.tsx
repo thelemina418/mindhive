@@ -41,23 +41,24 @@ export function Sigil({ strokes, size, width, cls }: { strokes: readonly string[
 
 /* ---------- Buildings: one silhouette a kind; a site the same silhouette, outline only. ---------- */
 
-/** A rowel: a spiked wheel of `n` points, outer radius `o`, inner `i`. */
-function rowel(o: number, i: number, n: number): string {
-  return Array.from({ length: n * 2 }, (_, j) => {
-    const a = (Math.PI / n) * j - Math.PI / 2;
-    const r = j % 2 ? i : o;
-    return `${f2(Math.cos(a) * r)},${f2(Math.sin(a) * r)}`;
+/** An egg: an oval of `n` points, `w` wide and `h` high, at (x, y). */
+function egg(x: number, y: number, w: number, h: number, n = 12): string {
+  return Array.from({ length: n }, (_, j) => {
+    const a = ((Math.PI * 2) / n) * j;
+    return `${f2(x + Math.cos(a) * w)},${f2(y + Math.sin(a) * h)}`;
   }).join(' ');
 }
 
-/** Each kind's body, and the cut through it (the fort's gate, the spur's hub, the nectary's fleck of light). */
+/** Each kind's body, and the cut through it (the nursery's egg, the lodge's door, the armoury's chevron, the nectary's fleck of light). */
 const SHAPES: Readonly<Record<BuildingKind, { body: readonly string[]; cut: string }>> = {
+  // A brood cell, an egg laid in it.
+  nursery: { body: [hexAt(0, 0, 4.4)], cut: egg(0, 0.2, 1.4, 2) },
+  // A peaked lodge, its door open.
+  lodge: { body: ['-3.8,4 -3.8,-0.6 0,-4.4 3.8,-0.6 3.8,4'], cut: '-1,4 -1,1.2 1,1.2 1,4' },
+  // A shield, a chevron across it.
+  armoury: { body: ['-3.6,-3.8 3.6,-3.8 3.6,0 2.4,2.6 0,4.4 -2.4,2.6 -3.6,0'], cut: '-2.2,1 0,-1.2 2.2,1' },
   // A piece of honeycomb: three cells.
   comb: { body: [hexAt(-1.6, 1.2, 1.75), hexAt(1.6, 1.2, 1.75), hexAt(0, -1.6, 1.75)], cut: '' },
-  // A crenellated keep with a gate.
-  fort: { body: ['-3.6,4 -3.6,-2.6 -2.2,-2.6 -2.2,-1.1 -0.7,-1.1 -0.7,-2.6 0.7,-2.6 0.7,-1.1 2.2,-1.1 2.2,-2.6 3.6,-2.6 3.6,4'], cut: '-1,4 -1,1.6 1,1.6 1,4' },
-  // A rowel, spiked all round, its hub cut out.
-  spur: { body: [rowel(4.6, 2.3, 8)], cut: hexAt(0, 0, 1) },
   // A drop of nectar, a fleck of light in it.
   nectary: { body: ['0,-4.6 1.5,-2.4 2.9,-0.2 3.3,1.6 2.6,3.4 1.2,4.3 -1.2,4.3 -2.6,3.4 -3.3,1.6 -2.9,-0.2 -1.5,-2.4'], cut: '-1.6,1 -1.2,2.6 -0.4,3.2' },
 };
@@ -82,7 +83,7 @@ export function Building({ kind, site = false, rising = false, ghost = false }: 
         {s.body.map((p) => (
           <polygon key={p} points={p} />
         ))}
-        {!site && s.cut !== '' && (kind === 'spur' ? <polygon class="cut hub" points={s.cut} /> : <polyline class="cut" points={s.cut} />)}
+        {!site && s.cut !== '' && (kind === 'nursery' ? <polygon class="cut hub" points={s.cut} /> : <polyline class="cut" points={s.cut} />)}
       </g>
     </g>
   );

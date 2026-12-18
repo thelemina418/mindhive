@@ -5,8 +5,8 @@ import { DEFAULT_ORDERS, initialState, type GameState } from '../engine/engine';
 import { fakeStorage, KEY, played } from './store.test-helper';
 import { D } from '../engine/num';
 
-/** `counts` as version 10 kept them: comb and fort, no spur or nectary. */
-const old = ({ comb, fort }: GameState['hive']['deployed']) => ({ comb, fort });
+/** `counts` as version 10 kept them: comb and fort (retired since), no spur or nectary. */
+const old = ({ comb }: GameState['hive']['deployed']) => ({ comb, fort: 0 });
 
 /** `state` as version 10 saved it: its counts by kind with no spur or nectary, the hive's and a return report's start's, a soldier brood and no builders or nurses, the orders a soldiers' share, a push and a rally marker, and no cell levels. */
 const v10 = (state: GameState) => {
@@ -20,16 +20,17 @@ const v10 = (state: GameState) => {
 
 describe('version 11 of the save: the spur and the nectary (spec 07)', () => {
   it('migrates a version 10 save to no spur or nectary deployed or lost, the rest as it was', () => {
-    const from = { ground: 4, cellsTaken: 1, cellsLost: 0, deposits: { '4': 0, '8': 0 }, honey: D(10), bees: 20, toHeart: 9, played: 60, deployed: { comb: 1, fort: 0, spur: 0, nectary: 0 }, buildingsLost: { comb: 0, fort: 0, spur: 0, nectary: 0 }, jelly: D(0) };
-    const state: GameState = { ...played, session: { ...played.session, from }, hive: { ...played.hive, deployed: { comb: 2, fort: 1, spur: 0, nectary: 0 }, buildingsLost: { comb: 1, fort: 0, spur: 0, nectary: 0 } } };
+    const none = { nursery: 0, lodge: 0, armoury: 0, comb: 0, nectary: 0 };
+    const from = { ground: 4, cellsTaken: 1, cellsLost: 0, deposits: { '4': 0, '8': 0 }, honey: D(10), bees: 20, toHeart: 9, played: 60, deployed: { ...none, comb: 1 }, buildingsLost: none, jelly: D(0) };
+    const state: GameState = { ...played, session: { ...played.session, from }, hive: { ...played.hive, deployed: { ...none, comb: 2 }, buildingsLost: { ...none, comb: 1 } } };
     // Version 15 keeps no builders or nurses.
     expect(createSaveStore(fakeStorage({ [KEY]: v10(state) })).load()).toEqual({ ...state, hive: { ...state.hive, builders: 0, nurses: 0 } });
   });
 
-  it('round-trips spurs and nectaries deployed and lost exactly', () => {
-    const state: GameState = { ...played, buildings: { '0,1': 'spur', '1,0': 'nectary' }, hive: { ...played.hive, deployed: { comb: 0, fort: 0, spur: 2, nectary: 3 }, buildingsLost: { comb: 0, fort: 0, spur: 1, nectary: 2 } } };
+  it('round-trips every kind deployed and lost exactly', () => {
+    const state: GameState = { ...played, buildings: { '0,1': 'armoury', '1,0': 'nectary' }, hive: { ...played.hive, deployed: { nursery: 1, lodge: 4, armoury: 2, comb: 0, nectary: 3 }, buildingsLost: { nursery: 0, lodge: 1, armoury: 1, comb: 0, nectary: 2 } } };
     const text = createSaveStore(fakeStorage()).exportText(state);
-    expect(JSON.parse(text).version).toBe(16);
+    expect(JSON.parse(text).version).toBe(17);
     expect(createSaveStore(fakeStorage()).importText(text)).toEqual({ ok: true, state });
   });
 

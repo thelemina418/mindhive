@@ -92,7 +92,7 @@ export function cancelPick(doc: Document, moving: Signal<string | null>): () => 
   return () => doc.removeEventListener('click', off, true);
 }
 
-/** One readout line, which wraps only between its parts (`Hold 100 ·` | `fort ×4`), never inside one. */
+/** One readout line, which wraps only between its parts (`Hold 100 ·` | `deposit ×4`), never inside one. */
 function Parts({ line }: { line: string }) {
   const parts = line.split(' · ');
   return (

@@ -33,7 +33,7 @@ describe('posts (spec 02, Posts)', () => {
     // 40 bees, no builders kept: 16 soldiers (40%, under the 38 the front can use: 7 edges × 4 + 10), 24 workers.
     // Held: 0,0 1,0 1,-1 0,1 (×1, level 0) and 2,0 (×8), 2,-1 (×4), 1,1 (×4).
     const s = holding({ '2,0': 8, '2,-1': 4, '1,1': 4 }, 40.5);
-    expect(bees(s)).toEqual({ total: 40, workers: 24, builders: 0, soldiers: 16, nurses: 0 });
+    expect(bees(s)).toEqual({ total: 40, workers: 24, builders: 0, soldiers: 16, nurses: 0, champions: 0 });
     const p = posts(s);
     expect(p['2,0']).toMatchObject({ workers: 4, waiting: 0 });
     // The two ×4 cells, both at depth 2, by key: "1,1" before "2,-1".

@@ -6,17 +6,15 @@
  * marks never say more or less than the play does. Pure.
  */
 import { neighbours } from './map';
-import { fortCovers, spurStrike } from './front';
 import { nectaryHoney, strikePlanOf } from './hive';
 import { shellOf } from './shells';
 import type { BuildingKind, GameState } from './state';
 
 /**
- * The cells a building of `kind` on `key` acts on now: a fort its own cell
- * and the held cells beside it, which recover faster (`fortCovers`); a spur
- * her cells beside it, struck harder (`spurStrike`); a nectary the held
- * deposits beside it, which yield more honey (`nectaryHoney`); a comb its own
- * cell. It asks only the ground, not whether a building stands there, so it
+ * The cells a building of `kind` on `key` acts on now: a nectary the held
+ * deposits beside it, which yield more honey (`nectaryHoney`); every other
+ * kind its own cell alone, since its place matters to nothing beside it
+ * (spec 04, The tended hive). It asks only the ground, not whether a building stands there, so it
  * also says what a kind would act on from a cell it isn't on.
  */
 export function affects(state: GameState, kind: BuildingKind, key: string): string[] {
@@ -25,16 +23,8 @@ export function affects(state: GameState, kind: BuildingKind, key: string): stri
   const beside = neighbours(shell, key).filter((n) => cells[n] !== undefined);
   const side = (k: string) => cells[k]!.side;
   const one = { [key]: kind };
-  switch (kind) {
-    case 'comb':
-      return [key];
-    case 'fort':
-      return [key, ...beside].filter((k) => cells[k] !== undefined && side(k) === 'hive' && fortCovers(shell, one, k));
-    case 'spur':
-      return beside.filter((k) => side(k) === 'shell' && spurStrike(shell, one, k) > 1);
-    case 'nectary':
-      return beside.filter((k) => side(k) === 'hive' && cells[k]!.yield > 1 && nectaryHoney(shell, one, k) > 1);
-  }
+  if (kind !== 'nectary') return [key];
+  return beside.filter((k) => side(k) === 'hive' && cells[k]!.yield > 1 && nectaryHoney(shell, one, k) > 1);
 }
 
 /**

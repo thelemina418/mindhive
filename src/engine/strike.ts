@@ -3,7 +3,8 @@
  * The tended hive, Orders: Push and Rally marker): soldiers strike from a
  * held cell into a cell of hers beside it, at most `castes.perEdge` across
  * each edge (an elite's close cap less), each at the warmth of the held cell
- * it stands on. The push ranks the front's cells, the rally marker's nearest
+ * it stands on, and the champions' soldiers more beside where they stand
+ * (#342). The push ranks the front's cells, the rally marker's nearest
  * first; a cell is struck only if the soldiers given it beat its recovery.
  * Soldiers the front has no room for harry the cell the push points at.
  * Pure.
@@ -51,27 +52,36 @@ export interface StrikePlan {
   readonly waiting: number;
 }
 
-/** What the strike reads besides the ground: the warmth over it, the orders' push and rally marker, each soldier's strike, a cell's factor on it (a spur beside it), each cell's recovery before harrying and its hold now. */
+/** The soldiers more than its cap that may strike across the edge from the held cell `from` into her cell `into`. */
+export type EdgeExtra = (into: string, from: string) => number;
+
+/** What the strike reads besides the ground: the warmth over it, the orders' push and rally marker, each soldier's strike, each cell's recovery before harrying and its hold now, and the extra soldiers' room on the edges once the lead is known (the champions', `championsAt`; none when absent). */
 export interface StrikeInput {
   readonly warmth: Warmth;
   readonly push: Push;
   readonly rally: string | null;
   readonly each: number;
-  readonly spurred: (key: string) => number;
   readonly recovery: (key: string) => number;
   readonly hold: (key: string) => number;
+  readonly extra?: (lead: string | null) => EdgeExtra;
 }
 
 /** Each front cell's edges, warmest first (ties by key), none struck yet, and its strike with every edge full. */
-function edgesOf(shell: Shell, cells: Cells, warmth: Warmth, front: readonly string[], each: number, spurred: (key: string) => number): { key: string; edges: Edge[]; full: number }[] {
+function edgesOf(shell: Shell, cells: Cells, warmth: Warmth, front: readonly string[], each: number): { key: string; edges: Edge[]; full: number }[] {
   return front.map((key) => {
     const may = edgeCap(shell, cells, key);
     const edges = neighbours(shell, key)
       .filter((n) => cells[n]?.side === 'hive')
       .map((from) => ({ from, warmth: warmthAt(warmth, from), may, soldiers: 0 }))
       .sort((a, b) => b.warmth - a.warmth || byKey(a.from, b.from));
-    return { key, edges, full: edges.reduce((n, e) => n + e.may * e.warmth, 0) * each * spurred(key) };
+    return { key, edges, full: edges.reduce((n, e) => n + e.may * e.warmth, 0) * each };
   });
+}
+
+/** `cell` with the `extra` soldiers' room on each of its edges: its order in the push is kept, read before. */
+function widened<C extends { key: string; edges: Edge[]; full: number }>(cell: C, extra: EdgeExtra, each: number): C {
+  const edges = cell.edges.map((e) => ({ ...e, may: e.may + extra(cell.key, e.from) }));
+  return { ...cell, edges, full: edges.reduce((n, e) => n + e.may * e.warmth, 0) * each };
 }
 
 /**
@@ -99,14 +109,18 @@ function ranked<C extends { key: string; full: number }>(shell: Shell, cells: Ce
  * each edge from the warmest, as many as may strike across it; a cell whose
  * soldiers would not beat its recovery is passed over, and they go to the
  * next, unless they would take it outright this second. Soldiers past the front's room harry the lead: it recovers
- * `strike.harry` slower for each, at most `strike.harried` slower.
+ * `strike.harry` slower for each, at most `strike.harried` slower. The
+ * push's order is read before the `extra` room is added, so the lead it
+ * hangs on stays the cell the push points at.
  */
 export function strikePlan(shell: Shell, cells: Cells, soldiers: number, input: StrikeInput): StrikePlan {
-  const order = ranked(shell, cells, edgesOf(shell, cells, input.warmth, frontOf(shell, cells), input.each, input.spurred), input.push, input.rally);
+  const base = ranked(shell, cells, edgesOf(shell, cells, input.warmth, frontOf(shell, cells), input.each), input.push, input.rally);
+  const lead = base[0]?.key ?? null;
+  const extra = input.extra?.(lead);
+  const order = extra === undefined ? base : base.map((c) => widened(c, extra, input.each));
   const room = order.reduce((n, c) => n + c.edges.reduce((m, e) => m + e.may, 0), 0);
   const harriers = Math.max(0, soldiers - room);
   const cut = Math.min(TUNING.strike.harried, TUNING.strike.harry * harriers);
-  const lead = order[0]?.key ?? null;
   let left = soldiers;
   const front = order.map(({ key, edges, full }): FrontStrike => {
     const recovery = input.recovery(key) * (key === lead ? 1 - cut : 1);
@@ -118,7 +132,7 @@ export function strikePlan(shell: Shell, cells: Cells, soldiers: number, input: 
       if (m < 1) break;
       given.push({ ...e, soldiers: m });
       n += m;
-      strike += m * e.warmth * input.each * input.spurred(key);
+      strike += m * e.warmth * input.each;
     }
     if (!(strike > recovery) && !(strike >= input.hold(key))) return { key, edges, full, strike: 0, recovery };
     left -= n;
@@ -139,4 +153,4 @@ export interface Aim {
 
 /** The front cells of `cells` in the push's order (`strikePlan`'s, every edge full): the first is the cell the push points at. */
 export const strikeOrder = (shell: Shell, cells: Cells, { push, rally, levels = {} }: Aim): string[] =>
-  ranked(shell, cells, edgesOf(shell, cells, warmthOf(shell, cells, levels), frontOf(shell, cells), 1, () => 1), push, rally).map((c) => c.key);
+  ranked(shell, cells, edgesOf(shell, cells, warmthOf(shell, cells, levels), frontOf(shell, cells), 1), push, rally).map((c) => c.key);

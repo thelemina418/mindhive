@@ -47,7 +47,6 @@ export const report = (over: Partial<PaceReport> = {}): PaceReport => ({
   changes: [22, 4, 1],
   honeyZero: false,
   ground: [4, 9, 11, 12],
-  fortMoves: [0, 1, 2],
   attempts: [attempt()],
   farming: [],
   options: [],

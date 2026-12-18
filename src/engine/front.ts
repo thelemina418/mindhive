@@ -8,7 +8,7 @@ import { mendingOf } from './elites';
 import { shellOf, type Shell } from './shells';
 import { TUNING } from './tuning';
 import { vowRecovery } from './vows';
-import type { Buildings, GameState, VowId } from './state';
+import type { GameState, VowId } from './state';
 
 type Cells = Readonly<Record<string, Cell>>;
 
@@ -28,8 +28,7 @@ export const front = (state: GameState): string[] => frontOf(shellOf(state), sta
 /** Cell keys in order, as a sort's comparison: the tie-break every ranking ends on. */
 export const byKey = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0);
 
-/** What a spur among `buildings` makes of the soldiers' strike on the shell cell `key`: × `spur.strike` where one stands beside it, else × 1. */
-export const spurStrike = (shell: Shell, buildings: Buildings, key: string): number => (neighbours(shell, key).some((n) => buildings[n] === 'spur') ? TUNING.spur.strike : 1);
+
 
 /** The hive's cells on the front in `cells` on `shell`: every hive cell beside a shell cell, by key. */
 export function hiveFrontOf(shell: Shell, cells: Cells): string[] {
@@ -40,9 +39,6 @@ export function hiveFrontOf(shell: Shell, cells: Cells): string[] {
 
 /** The hive's cells on the front now. */
 export const hiveFront = (state: GameState): string[] => hiveFrontOf(shellOf(state), state.map.cells);
-
-/** Whether a fort among `buildings` stands on `key` or beside it: the cells it covered (it no longer quickens anything; #342 retires it). */
-export const fortCovers = (shell: Shell, buildings: Buildings, key: string): boolean => buildings[key] === 'fort' || neighbours(shell, key).some((n) => buildings[n] === 'fort');
 
 /** A cell of `shell`'s recovery per second in `cells` under `vows`, before any harrying: `recovery.shell` of its full hold, × a mending elite's beside it, × Adamant's factor, ÷ ☿'s blessing (`expansion`). */
 export const shellRecovery = (shell: Shell, cells: Cells, key: string, vows: readonly VowId[], expansion: number): number =>

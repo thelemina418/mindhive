@@ -70,7 +70,7 @@ export interface Attempt {
   readonly to: number;
   /** The Queen powers bought in the bivouac before it, in order. */
   readonly powers: readonly QueenPower[];
-  /** For each of its tendings, the purchases its honey could afford (`couldAfford`), after the plain player's fort move and before it buys. */
+  /** For each of its tendings, the purchases its honey could afford (`couldAfford`), after the plain player's points and build-up order and before it buys strength. */
   readonly afford: readonly number[];
   /** Its honey and the cheapest level's price `FIRST_LEVEL_MINUTES` credited minutes into it (`readEarly`); undefined if it ended first. */
   readonly early: Early | undefined;
@@ -117,8 +117,6 @@ export interface PaceReport {
   readonly honeyZero: boolean;
   /** The cells the hive held at each whole credited hour, by hour from 0. */
   readonly ground: readonly number[];
-  /** In each credited hour, by hour from 0, the tendings in which the plain player's move changed a fort's cell (spec 04, Guardrails). */
-  readonly fortMoves: readonly number[];
   /** Each attempt, in order. */
   readonly attempts: readonly Attempt[];
   /** The farming check's rungs, from Gamaliel's on (`farm`). */
@@ -218,7 +216,7 @@ interface Rules {
  * runner): it makes its habits (`HABITS`), then plays a 50-minute session,
  * ended at its plan, on its habits in rotation, goes back to tending
  * (`backToTending`), takes the banked breather in full and goes back again
- * (`sessionAndBreather`), then tends: it moves its fort (`tend`) and buys
+ * (`sessionAndBreather`), then tends: it buys its points and orders every level (`tend`), and buys
  * strength (`buyStrength`). When a shell falls it plays out that session and
  * its breather, and in the next tending swarms and climbs to the next shell
  * (`climb`), first playing a copy that retakes the one just beaten (`farm`,
@@ -253,7 +251,6 @@ function playLadder(start: GameState, { hours, until, farming }: Rules): PaceRep
   const events: Point[] = [];
   let deepest = deepestHeld(state);
   let taken = new Map<string, number>();
-  const fortMoves: number[] = [];
   const buys: (readonly Bought[])[] = [];
   let fallbacks = 0;
   const attempts: Omit<Attempt, 'longest'>[] = [];
@@ -350,12 +347,7 @@ function playLadder(start: GameState, { hours, until, farming }: Rules): PaceRep
       note();
       continue;
     }
-    const tended = tend(state, at);
-    state = tended.state;
-    if (tended.moved) {
-      const hour = Math.floor(state.credited / 3600);
-      fortMoves[hour] = (fortMoves[hour] ?? 0) + 1;
-    }
+    state = tend(state, at);
     // What the honey could buy is counted as the player arrives at its purchases, before it buys.
     ongoing.afford.push(couldAfford(state));
     const buying = buyStrength(state, at);
@@ -385,7 +377,6 @@ function playLadder(start: GameState, { hours, until, farming }: Rules): PaceRep
     changes: byHour(changes),
     honeyZero,
     ground,
-    fortMoves: byHour(fortMoves),
     attempts: attempts.map((a) => ({ ...a, longest: longest(a) })),
     options,
     fell,

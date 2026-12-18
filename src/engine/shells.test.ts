@@ -1,7 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { depthOf, fullShellHold, groundOf, heartOf, initialState, layOut, levelPrice, NO_STRENGTH, buildingsReadout, price, SHELLS, shellAt, shellById, shellOf, TUNING } from './engine';
+import { depthOf, fullShellHold, groundOf, heartOf, initialState, layOut, levelPrice, NO_STRENGTH, SHELLS, shellAt, shellById, shellOf, TUNING } from './engine';
+import { pointPrice } from './strength';
 import { rectangle } from './formation';
 import { RECTANGLES_BEFORE_304 } from './shells';
 
@@ -118,13 +119,10 @@ describe('the shells (spec 06, Shells)', () => {
   });
 
   it('prices strength and buildings at Lilith’s × `ladder.prices` a place, rounded to whole honey', () => {
-    // Lilith keeps spec 05's prices: a comb 150 honey, a fort 400. Strength's levels are 50 on Propylaia and 88 on Lilith, each ×1.5 (#343; strength.test.ts), and past her Lilith's × the shell's prices.
-    expect(buildingsReadout(initialState(5, 'lilith')).kinds.map((k) => k.price)).toEqual(['150 honey', '400 honey']);
-    // Propylaia, one rung below Lilith: a comb 86 honey, a fort 229 (#305; provisional, #308 re-derives).
-    expect(buildingsReadout(initialState(5)).kinds.map((k) => k.price)).toEqual(['86 honey', '229 honey']);
+    // Strength's levels are 50 on Propylaia and 88 on Lilith, each ×1.5 (#343; strength.test.ts), and past her Lilith's × the shell's prices; so is the allowance point, 1 225 on Lilith. A building costs no honey (spec 04, The tended hive).
     for (const s of SHELLS) {
       const factor = TUNING.ladder.prices ** s.place;
-      expect([price(s, 'comb'), price(s, 'fort')]).toEqual([Math.round(150 * factor), Math.round(400 * factor)]);
+      expect(pointPrice(s, NO_STRENGTH)).toBe(Math.round(1225 * factor));
     }
     // ×1.75 a place past Lilith: Gha'agsheblah's first brood level costs 88 × 1.75^6.
     expect(levelPrice(shellById('ghagsheblah'), NO_STRENGTH, 'brood')).toBe(2_528);

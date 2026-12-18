@@ -51,18 +51,19 @@ describe("the hive screen's column (#301, #322, #323)", () => {
     expect(root.querySelector('.inspector[data-empty]')?.childElementCount).toBe(0);
     expect(column.querySelector('[role="tablist"], [role="tab"]')).toBeNull();
     expect(column.querySelectorAll('.panel')).toHaveLength(1);
-    // The 160 honey a new game starts with affords Propylaia's comb (150 ÷ 1.75 = 86) and a strength level (50, #343): both show from the first screen (spec 04, Settled).
+    // The allowance's point is free from the start, and the 160 honey a new game starts with covers a strength level (50, #343): both show from the first screen (spec 04, Settled).
     expect(shown(root)).toEqual(['Orders', 'Buildings', 'Strength']);
     expect(heads(root)).toEqual(['Orders', 'Buildings', 'Strength']);
   });
 
-  it('adds each of Buildings and Strength under Orders only when it would show', () => {
-    // Honey set by hand on a new game (every new game starts with 160): 60 covers a strength level (50) but not a comb (86); none covers neither.
+  it('adds Strength under Orders and Buildings only when it would show', () => {
+    // Honey set by hand on a new game (every new game starts with 160): 60 covers a strength level (50); none covers none.
+    // The buildings show whatever the honey, while the allowance's point is free.
     const some: GameState = { ...seen(), honey: D(60) };
-    expect([showsBuildings(some), showsStrength(some)]).toEqual([false, true]);
-    expect(shown(draw(some).root)).toEqual(['Orders', 'Strength']);
+    expect([showsBuildings(some), showsStrength(some)]).toEqual([true, true]);
+    expect(shown(draw(some).root)).toEqual(['Orders', 'Buildings', 'Strength']);
     document.body.innerHTML = '';
-    expect(shown(draw({ ...seen(), honey: D(0) }).root)).toEqual(['Orders']);
+    expect(shown(draw({ ...seen(), honey: D(0) }).root)).toEqual(['Orders', 'Buildings']);
   });
 
   it('keeps the sections in the order Orders, Buildings, Strength, and keeps one once shown though the honey falls back under every price', () => {
@@ -71,10 +72,11 @@ describe("the hive screen's column (#301, #322, #323)", () => {
     const app = draw(rich);
     expect(shown(app.root)).toEqual(['Orders', 'Buildings', 'Strength']);
     expect(heads(app.root)).toEqual(['Orders', 'Buildings', 'Strength']);
-    // A new game with no honey, set by hand (every new game starts with 160): under every price.
+    // A new game with no honey, set by hand (every new game starts with 160): under every price. The buildings show
+    // whatever the honey, while the allowance's point is free.
     const poor: GameState = { ...seen(), honey: D(0) };
     app.redraw(poor);
-    expect(showsBuildings(poor) || showsStrength(poor)).toBe(false);
+    expect([showsBuildings(poor), showsStrength(poor)]).toEqual([true, false]);
     expect(shown(app.root)).toEqual(['Orders', 'Buildings', 'Strength']);
   });
 

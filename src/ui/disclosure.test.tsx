@@ -117,9 +117,8 @@ describe('the first screen (spec 03, Disclosure)', () => {
     // The map's own line under it: Fit (#298).
     expect([...root.querySelectorAll('.map-tools > *')].map((e) => e.textContent?.trim())).toEqual(['Fit']);
     // Outside the map: the honey, the bees line and the front's word (the map's and the front's), the Goal, Begin focus, the orders under
-    // their head with their controls (#322), the buildings: the 160 honey a new game starts with affords a comb, and strength: it affords a
-    // level, 50 on Propylaia (#343), with the allowance point beside the allowance. Nothing else.
-    // Propylaia's prices are Lilith's ÷ 1.75: a comb 150 ÷ 1.75 = 86, a fort 400 ÷ 1.75 = 229.
+    // their head with their controls (#322), the buildings: the allowance's point is free, the next on sale for 700 honey on
+    // Propylaia, and strength: the 160 honey a new game starts with affords a level, 50 on Propylaia (#343). Nothing else.
     // 12 bees: 2 builders, and of the 10 left round(40% × 10) = 4 soldiers striking 4 × 1/s, 6 workers; four held cells of room 4 = 16.
     map.remove();
     root.querySelector('.map-tools')?.remove();
@@ -148,9 +147,12 @@ describe('the first screen (spec 03, Disclosure)', () => {
       'heart',
       'Rally · none',
       'Buildings',
-      'comb · 86 honey · 1 point',
-      'fort · 229 honey · 2 points',
-      'Allowance · 0 of 334\u2009286 honey',
+      'nursery · 1 point',
+      'lodge · 1 point',
+      'armoury · 1 point',
+      'comb · 1 point',
+      // The allowance readout and its point's priced button share a line.
+      'Allowance · 0 of 1700 honey',
       'Strength',
       'Foragers · 0 · honey +5% · 0.6 → 0.63/s50 honey',
       '5 · 660 honey',
@@ -177,9 +179,11 @@ describe('the first screen (spec 03, Disclosure)', () => {
       'wide',
       'deposits',
       'heart',
-      'comb · 86 honey · 1 point',
-      'fort · 229 honey · 2 points',
-      'Allowance point, 34\u2009286 honey',
+      'nursery · 1 point',
+      'lodge · 1 point',
+      'armoury · 1 point',
+      'comb · 1 point',
+      'Allowance point, 700 honey',
       'Foragers, next level, 50 honey',
       'Foragers, next 5 levels, 660 honey',
       'Foragers, all the honey covers, 2 levels, 125 honey',

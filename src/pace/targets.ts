@@ -108,9 +108,6 @@ export function clock(hours: number): string {
 /** The most changes of hands in any credited hour after the first (0 if none): reported, not judged. */
 export const busiestHourAfterFirst = (report: PaceReport): number => Math.max(0, ...report.changes.slice(1));
 
-/** Whether, after the first credited hour, any of the plain player's fort moves changed a fort's cell (spec 04, Guardrails). */
-export const fortMoved = (report: PaceReport): boolean => report.fortMoves.slice(1).some((n) => n > 0);
-
 /** The first fall of `shell` in the run, if it fell. */
 export const fallOf = (report: PaceReport, shell: ShellId) => report.reached.find((m) => m.id === `${shell}-falls`);
 
@@ -241,7 +238,6 @@ export function missed(report: PaceReport): string[] {
   }
   if (report.honeyZero) out.push('honey per second fell to 0');
   if (report.tendingChanged) out.push('tending changed the game');
-  if (report.credited > 1 && !fortMoved(report)) out.push('no fort move changed the fort’s cell after the first hour');
   out.push(...planetsMissed(report));
   return out;
 }

@@ -1,6 +1,6 @@
 /**
  * The plain player's buying (spec 05, Pace runner): in each tending, after
- * its fort move, it buys up to two purchases, each the one that takes ground
+ * its points and build-up order (`tend`), it buys up to two purchases, each the one that takes ground
  * soonest when a copy of the game is played forward.
  */
 import { advanceTo, fallen, type GameState } from '../engine/engine';
@@ -13,7 +13,7 @@ export const BUYS_A_TENDING = 2;
 
 /**
  * Plays `state`, in tending at `at`, forward as plain play would (sessions,
- * breathers, tending's fort move, buying nothing) until the hive next takes
+ * breathers, tending's points and build-up order, buying no strength) until the hive next takes
  * ground or its shell falls, and returns the wall clock it happened at; Infinity
  * when `horizon` credited hours pass first.
  */
@@ -41,7 +41,7 @@ export function groundTakenAt(state: GameState, at: number, horizon = HORIZON_HO
     at = cycled.at;
     if (cycled.stopped || over(state)) break;
     at += TENDING_SECONDS * 1000;
-    state = tend(advanceTo(state, at), at).state;
+    state = tend(advanceTo(state, at), at);
   }
   return took(state) ? state.clock! : Infinity;
 }
@@ -55,10 +55,11 @@ export interface Buying {
 
 /**
  * The plain player's buying in a tending at `at` (spec 05, Pace runner): up
- * to two purchases, one at a time. For each affordable purchase, and for
+ * to two strength levels, one at a time; its allowance points are bought
+ * before, whenever the honey covers one (`tend`). For each affordable purchase, and for
  * buying nothing, it plays a copy forward (`groundTakenAt`); it buys the one
  * that takes ground soonest, if sooner than buying nothing, ties going to the
- * cheaper, then foragers, craft, stingers, brood, point (`purchases`' order). When no
+ * cheaper, then foragers, craft, stingers, brood (`purchases`' order). When no
  * copy takes ground within the horizon, it buys the cheapest affordable
  * purchase: the fallback, counted. Every buy goes through `apply`.
  */
@@ -66,7 +67,7 @@ export function buyStrength(state: GameState, at: number, horizon = HORIZON_HOUR
   const bought: Bought[] = [];
   let fallbacks = 0;
   while (bought.length < BUYS_A_TENDING) {
-    const onSale = affordable(state);
+    const onSale = affordable(state).filter((p) => p.what !== 'point');
     if (onSale.length === 0) break;
     const nothing = groundTakenAt(state, at, horizon);
     const timed = onSale.map((p) => ({ p, at: groundTakenAt(act(state, p.action), at, horizon) }));

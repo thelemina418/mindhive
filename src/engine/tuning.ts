@@ -75,8 +75,8 @@ export const TUNING = {
    * depth, gentler, since her heart lies deeper. Each
    * shell's hold beside the Heart is harder than the last's, Choronzon's the
    * hardest of the named (the Ladder rule, `shells.test.ts`).
-   * Strength and building prices are Lilith's × `prices^place` (Lilith 0,
-   * Propylaia −1: a comb 86 honey).
+   * Strength and point prices are Lilith's × `prices^place` (Lilith 0,
+   * Propylaia −1: a point 700 honey).
    */
   ladder: {
     holds: [0.4283, 0.4489, 0.5073, 0.637, 0.6987, 0.8651, 1.1537, 1.2519, 4.8, 3.0221, 4.3, 4.4] as readonly number[],
@@ -184,27 +184,36 @@ export const TUNING = {
    */
   rally: { near: 2 },
   /**
-   * The comb (spec 04, Buildings): it costs `price` honey and `points` of the
-   * allowance; its cell's worth is its yield × `yield`, and it takes
-   * `workers` more than `harvest.perCell`.
+   * The building kinds (spec 04, The tended hive, Building kinds): each costs
+   * `points` of the allowance and no honey, and is built up to `levels`.
+   * A nursery has room for `room` nurses a level, a lodge `room` builders
+   * beyond the hive's own, an armoury `room` champions. A comb's cell is worth
+   * its yield × `yield` and holds `workers` more than `harvest.perCell`; a
+   * nectary (♀'s level 2) makes each held deposit beside it × `honey`.
    */
-  comb: { price: 150, points: 1, yield: 3, workers: 2 },
-  /** The fort (spec 04, Buildings): it costs `price` honey and `points` of the allowance. It quickened the hive's recovery, which is gone (#340); #342 retires it. */
-  fort: { price: 400, points: 2 },
-  /** The spur (spec 07, The kinds): it costs `price` honey and `points` of the allowance, and the soldiers' strike on the shell cells beside it is × `strike`. Granted by ♂'s level 1. */
-  spur: { price: 400, points: 2, strike: 1.5 },
-  /** The nectary (spec 07, The kinds): it costs `price` honey and `points` of the allowance, and each held deposit beside it makes honey × `honey`, with a comb's on it. Granted by ♀'s level 2. */
-  nectary: { price: 150, points: 1, honey: 1.5 },
+  nursery: { points: 1, levels: 3, room: 3 },
+  lodge: { points: 1, levels: 3, room: 4 },
+  armoury: { points: 1, levels: 3, room: 1 },
+  comb: { points: 1, levels: 1, yield: 3, workers: 2 },
+  nectary: { points: 1, levels: 1, honey: 1.5 },
+  /**
+   * A building's levels (spec 04, The tended hive, Levels): level 2 and 3
+   * take `work` builder-seconds and `honey`, spent evenly as the work is
+   * done, by up to `builders` builders, who go to it in whole stretches when
+   * the honey in hand covers `stretch` seconds of the work.
+   */
+  raising: { work: [300, 900] as readonly number[], honey: [600, 2400] as readonly number[], builders: 2, stretch: 30 },
+  /** A champion (spec 04, The tended hive): trained from a soldier for `price` × `growth` for each champion the hive has, on every shell until the pace ticket. */
+  champions: { price: 250, growth: 1.8 },
   /** The nurse (spec 02, The tended hive, Each step 1): each adds `hatch` bees/s to the hatching, at its nursery's warmth, before the brood's strength, Quickening, Ascesis and ♃'s blessing multiply it. */
   nurse: { hatch: 1 / 300 },
-  /** The allowance (spec 04, Buildings; spec 07): the base of the one budget of points standing buildings may cost in all, beside the points bought and the planets' points. */
-  allowance: 3,
+  /** The allowance (spec 04, The tended hive; spec 07): the base of the one budget of points buildings and sites may cost in all, beside the points bought and the planets' points. */
+  allowance: 1,
   /**
    * The options (spec 07, Settled): at each row's `level` its `planet` grants
    * `grant`, derived from planet time and never lost.
    */
   options: [
-    { planet: 'Mars', level: 1, grant: { type: 'kind', kind: 'spur' } },
     { planet: 'Sun', level: 3, grant: { type: 'allowance', points: 1 } },
     { planet: 'Venus', level: 2, grant: { type: 'kind', kind: 'nectary' } },
     { planet: 'Jupiter', level: 3, grant: { type: 'allowance', points: 1 } },
@@ -245,7 +254,7 @@ export const TUNING = {
     adds: 0.05,
     first: [50, 88] as readonly number[],
     growth: 1.5,
-    point: { price: 60000, growth: 3 },
+    point: { price: 1225, growth: 2.2 },
   },
   /**
    * The front's word (spec 02), in simulated seconds: `Advancing` while ground

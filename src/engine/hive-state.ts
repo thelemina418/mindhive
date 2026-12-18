@@ -21,20 +21,20 @@ export interface Strength {
 /** A new attempt's strength: no levels, no points. */
 export const NO_STRENGTH: Strength = { levels: { foragers: 0, craft: 0, stingers: 0, brood: 0 }, points: 0 };
 
-/** A building's kind (spec 04, Buildings). */
-export type BuildingKind = 'comb' | 'fort' | 'spur' | 'nectary';
+/** A building's kind (spec 04, The tended hive, Building kinds). */
+export type BuildingKind = 'nursery' | 'lodge' | 'armoury' | 'comb' | 'nectary';
 
 /** The kinds, in the order the buildings panel and the report list them. */
-export const BUILDING_KINDS: readonly BuildingKind[] = ['comb', 'fort', 'spur', 'nectary'];
+export const BUILDING_KINDS: readonly BuildingKind[] = ['nursery', 'lodge', 'armoury', 'comb', 'nectary'];
 
 /** The buildings standing, or the sites marked: each cell key with its kind. */
 export type Buildings = Readonly<Record<string, BuildingKind>>;
 
 /**
- * The attempt's Temenos mark (spec 04, Placement and sites): `unspent` from
- * an attempt begun with Temenos held until the first building placed on held
- * ground stands with its honey paid, then `spent`; `none` for an attempt
- * begun without it.
+ * The attempt's Temenos mark (spec 04, Placement and sites): `unspent` for an
+ * attempt begun with Temenos held, `none` for one begun without it. Since a
+ * building costs no honey (spec 04, The tended hive) it pays for nothing and
+ * is never `spent`; a save that holds it keeps it.
  */
 export type TemenosMark = 'unspent' | 'spent' | 'none';
 
@@ -42,7 +42,7 @@ export type TemenosMark = 'unspent' | 'spent' | 'none';
 export type ByKind = Readonly<Record<BuildingKind, number>>;
 
 /** None of any kind. */
-export const NO_KINDS: ByKind = { comb: 0, fort: 0, spur: 0, nectary: 0 };
+export const NO_KINDS: ByKind = { nursery: 0, lodge: 0, armoury: 0, comb: 0, nectary: 0 };
 
 /** The push (GLOSSARY.md, Push): which front cells the soldiers strike first. */
 export type Push = 'wide' | 'deposits' | 'heart';
@@ -65,7 +65,9 @@ export type Want = number | 'all';
  * share of the workers and soldiers together in whole percent (0 to 100 in
  * steps of 5), kept to every second; `capped`, never more soldiers than the
  * front can use; what the nurses and the builders want of the new bees; and
- * which of the two is offered a new bee `first`.
+ * which of the two is offered a new bee `first`. `buildUp` is the build-up
+ * order, the cells of the buildings to build up, one level an entry, first
+ * first; `train`, the champions' training tick box.
  */
 export interface Orders {
   readonly soldiers: number;
@@ -75,6 +77,8 @@ export interface Orders {
   readonly first: Kept;
   readonly push: Push;
   readonly rally: string | null;
+  readonly buildUp: readonly string[];
+  readonly train: boolean;
 }
 
 /** One order as a readout: its name, its setting and its effect (null when it has none: `Rally · none`). */
@@ -84,8 +88,8 @@ export interface OrderReadout {
   readonly effect: string | null;
 }
 
-/** A new attempt's orders, as played: the soldiers' share `TUNING.castes.soldiers` with the cap on, nurses first, both kept castes at all their room, the push `wide` and no rally marker. */
-export const DEFAULT_ORDERS: Orders = { soldiers: Math.round(TUNING.castes.soldiers * 100), capped: true, nurses: 'all', builders: 'all', first: 'nurses', push: 'wide', rally: null };
+/** A new attempt's orders, as played: the soldiers' share `TUNING.castes.soldiers` with the cap on, nurses first, both kept castes at all their room, the push `wide`, no rally marker, nothing in the build-up order and the champions' training on. */
+export const DEFAULT_ORDERS: Orders = { soldiers: Math.round(TUNING.castes.soldiers * 100), capped: true, nurses: 'all', builders: 'all', first: 'nurses', push: 'wide', rally: null, buildUp: [], train: true };
 
 /** A held cell's level, 0 to 3, and the builder-seconds of work done toward its next (spec 02, The tended hive, Levels and warmth). */
 export interface CellLevel {
@@ -95,6 +99,9 @@ export interface CellLevel {
 
 /** Each cell's level, by key: a cell not listed is at level 0 with no work done. Kept beside the map, so a cell she takes back keeps its level for when the hive retakes it. */
 export type CellLevels = Readonly<Record<string, CellLevel>>;
+
+/** Each building's or site's level and the builder-seconds done toward its next, by its cell (spec 04, The tended hive, Levels): one not listed stands at level 1 with no work done. */
+export type BuildingLevels = Readonly<Record<string, CellLevel>>;
 
 /**
  * The hive's life (spec 02, The simulation): the brood, a fractional count of
@@ -107,12 +114,17 @@ export type CellLevels = Readonly<Record<string, CellLevel>>;
  * and `cellsLost` count every cell that ever changed hands each way, and
  * `fellAt` is the step the shell fell at (null while it stands), for the return
  * report. `deployed` counts every building ever deployed, and `buildingsLost` every
- * one lost with its ground, by kind, for the return report.
+ * one lost with its ground, by kind, for the return report. `champions` are
+ * whole bees trained from soldiers, out of the pool (spec 04, The tended
+ * hive, Building kinds); `raising`, whether the builders were at the build-up
+ * order's first building the last second, in a stretch.
  */
 export interface HiveLife {
   readonly brood: number;
   readonly builders: number;
   readonly nurses: number;
+  readonly champions: number;
+  readonly raising: boolean;
   readonly carry: number;
   readonly played: number;
   readonly gained: number | null;

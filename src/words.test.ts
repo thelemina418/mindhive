@@ -58,6 +58,27 @@ function cutWords(text: string): string[] {
   return [...found, ...hours];
 }
 
+/**
+ * Files that read a save from before #342 retired the fort and the spur
+ * (ADR 0023), so name them: the migrations and the tests of old saves.
+ */
+const READS_RETIRED_KINDS = new Set(['src/save/migrations.ts', 'src/save/kinds-save.test.ts', 'src/save/sites-save.test.ts', 'src/save/building-points-save.test.ts', 'src/save/vow-save.test.ts', 'src/words.test.ts']);
+
+/** The kinds #342 retired, whole words in any case, with their plurals. */
+const RETIRED = /^(forts?|spurs?)$/i;
+
+describe('no retired building kind (#342: the fort and the spur)', () => {
+  it('in any source file, string, identifier or comment', () => {
+    const files = [...sources('src'), ...sources('scripts'), 'index.html'].filter((f) => !READS_RETIRED_KINDS.has(f));
+    const offending = files.flatMap((f) => words(readFileSync(join(ROOT, f), 'utf8')).filter((w) => RETIRED.test(w)).map((w) => `${f}: ${w}`));
+    expect(offending).toEqual([]);
+  });
+
+  it('finds them, split from camelCase', () => {
+    expect(words('fortCovers(spurStrike); SPURS · effort').filter((w) => RETIRED.test(w))).toEqual(['fort', 'spur', 'SPURS']);
+  });
+});
+
 describe('no word of a cut system', () => {
   const files = [...sources('src'), ...sources('scripts'), 'index.html'].filter((f) => !READS_BUILT.has(f) && !READS_OLD_THRESHOLD.has(f));
 

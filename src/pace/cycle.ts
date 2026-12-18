@@ -3,7 +3,7 @@
  * breather, and tending. The pace run plays it, and so does each copy the
  * plain player plays forward before it buys (`buy.ts`).
  */
-import { allowance, apply, grantableKinds, isSession, kindsHeld, points, pointsUsed, strengthReadout, type Action, type BuildingKind, type GameState, type StrengthKind } from '../engine/engine';
+import { allowance, apply, isSession, mayOrderLevel, permits, points, pointsUsed, strengthReadout, type Action, type BuildingKind, type GameState, type StrengthKind } from '../engine/engine';
 import { siteFor } from './sites';
 
 /** One focus session of the plain player: 50 minutes, fully visible (all trusted). */
@@ -36,61 +36,44 @@ export function backToTending(state: GameState, at: number): GameState {
 }
 
 /**
- * The plain player's tending (spec 04, Pace targets): it keeps the caste
- * mix an attempt starts with (spec 04, The tended hive, The plain player),
- * and moves each fort to the cell `siteFor` gives a fort once that fort is
- * taken away (a free hive front cell no fort covers), when that isn't the
- * fort's own. Its
- * sites are marked as each session begins (`markSites`), after its buying.
- * Returns the state and whether a fort moved.
+ * The plain player's tending (spec 04, The tended hive, The plain player):
+ * it keeps the caste mix an attempt starts with, buys an allowance point
+ * whenever the honey covers one, and puts every building into the build-up
+ * order (`orderEvery`). Its sites are marked as each session begins
+ * (`markSites`), after its buying of strength.
  */
-export function tend(state: GameState, at: number): { state: GameState; moved: boolean } {
-  let moved = false;
-  for (const [from, kind] of Object.entries(state.buildings)) {
-    if (kind !== 'fort') continue;
-    const away = Object.fromEntries(Object.entries(state.buildings).filter(([key]) => key !== from));
-    const to = siteFor({ ...state, buildings: away }, 'fort');
-    if (to === null || to === from) continue;
-    state = act(state, { type: 'moveBuilding', from, to, at });
-    moved = true;
+export function tend(state: GameState, at: number): GameState {
+  while (permits(state, { type: 'buyPoint' }) === true) state = act(state, { type: 'buyPoint', at });
+  return orderEvery(state, at);
+}
+
+/** `state` with every level each standing building still lacks put into the build-up order, in the order they stand. */
+export function orderEvery(state: GameState, at: number): GameState {
+  for (const cell of Object.keys(state.buildings)) {
+    while (mayOrderLevel(state, cell)) state = act(state, { type: 'orderLevel', cell, at });
   }
-  return { state, moved };
+  return state;
 }
 
-/**
- * The plain player's own list of kinds (spec 04, Placement and sites, The
- * plain player; spec 07, The kinds): the build plan's old default `comb ·
- * fort · comb`, with the spur after the first comb once ♂ grants it, and the
- * nectary before the spur once ♀ does (`comb · nectary · spur · fort ·
- * comb`); a kind a vow forbids (Unwalled's fort) passed over.
- */
-export function buildList(state: GameState): BuildingKind[] {
-  const held = kindsHeld(state);
-  const granted = grantableKinds().filter((kind) => held.includes(kind)).reverse();
-  return (['comb', ...granted, 'fort', 'comb'] as BuildingKind[]).filter((kind) => permitsKind(state, kind));
-}
-
-/** Whether a vow leaves `kind` placeable at all. */
-const permitsKind = (state: GameState, kind: BuildingKind): boolean => kind !== 'fort' || !state.vows.includes('unwalled');
+/** The plain player's own list of kinds (spec 04, The tended hive, The plain player): an armoury, a nursery, a lodge, in turn. */
+export const BUILD_LIST: readonly BuildingKind[] = ['armoury', 'nursery', 'lodge'];
 
 /**
- * The plain player's sites (spec 04, Placement and sites, The plain player),
+ * The plain player's sites (spec 04, The tended hive, The plain player),
  * marked in tending as a session begins: the list's next kinds in turn (the
  * buildings standing and sites marked so far say where in it the player is),
  * each at the cell its rule chooses on held ground (`siteFor`), as far as
- * the allowance's free points go. Each stands at once where the honey
- * covers it, and the hive raises the rest during the session.
+ * the allowance's free points go. Each stands at once on held ground, and
+ * goes into the build-up order (`orderEvery`).
  */
 export function markSites(state: GameState, at: number): GameState {
-  const list = buildList(state);
-  if (list.length === 0) return state;
   const marked = (s: GameState): number => Object.keys(s.buildings).length + Object.keys(s.sites).length;
   let free = allowance(state).total - pointsUsed({ ...state.buildings, ...state.sites });
   for (;;) {
-    const kind = list[marked(state) % list.length]!;
-    if (points(kind) > free) return state;
+    const kind = BUILD_LIST[marked(state) % BUILD_LIST.length]!;
+    if (points(kind) > free) return orderEvery(state, at);
     const cell = siteFor(state, kind);
-    if (cell === null) return state;
+    if (cell === null) return orderEvery(state, at);
     state = act(state, { type: 'place', kind, cell, at });
     free -= points(kind);
   }

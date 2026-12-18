@@ -23,13 +23,15 @@ describe('the plain player buys strength (spec 05, Pace runner)', () => {
   });
 
   it('buys at most two purchases a tending, however much honey it holds', () => {
-    // 178 minutes saved on Lilith: 39 purchases, cheapest first, from four kinds' 88 honey.
+    // 178 minutes saved on Lilith: many purchases, cheapest first, from four kinds' 88 honey and the allowance point's 1 225.
+    // The allowance points are its tending's to buy, never its buying's.
     const rich = saved(178);
-    expect(couldAfford(rich)).toBe(39);
+    expect(couldAfford(rich)).toBe(40);
     const { state, bought } = buyStrength(rich, rich.clock!);
     expect(bought.length).toBe(2);
     const { levels, points } = kinds(state);
-    expect(levels.foragers + levels.craft + levels.stingers + levels.brood + points).toBe(bought.length);
+    expect(levels.foragers + levels.craft + levels.stingers + levels.brood).toBe(bought.length);
+    expect(points).toBe(0);
   });
 
   it('pays for each through `apply`: the honey falls by the prices paid', () => {

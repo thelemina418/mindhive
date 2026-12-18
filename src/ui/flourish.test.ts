@@ -37,12 +37,12 @@ describe('flourishes (#307)', () => {
 
   it('marks a building raised and one lost', () => {
     const first = flourish(null, game(), 0);
-    const raised = flourish(first, game({}, { '1,0': 'fort' }), 10);
-    expect(raised.running.map((f) => [f.key, f.kind, f.building])).toEqual([['1,0', 'raised', 'fort']]);
+    const raised = flourish(first, game({}, { '1,0': 'nursery' }), 10);
+    expect(raised.running.map((f) => [f.key, f.kind, f.building])).toEqual([['1,0', 'raised', 'nursery']]);
     const lost = flourish(raised, game(), 20);
     expect(lost.running.map((f) => [f.key, f.kind, f.building])).toEqual([
-      ['1,0', 'raised', 'fort'],
-      ['1,0', 'lost', 'fort'],
+      ['1,0', 'raised', 'nursery'],
+      ['1,0', 'lost', 'nursery'],
     ]);
   });
 

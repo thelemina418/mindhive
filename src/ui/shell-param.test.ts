@@ -16,13 +16,13 @@ describe('the development shell', () => {
   });
 });
 
-describe('the development spur (spec 07, for `npm run measure -- --spur`)', () => {
-  it('begins a new game with ♂ at level 1 and a spur standing on its site', () => {
+describe('the development armoury (spec 04, for `npm run measure -- --armoury`)', () => {
+  it('begins a new game with an armoury standing on its site, no planet time credited', () => {
     const fresh = initialState(5, 'ghagsheblah');
-    const s = standing('?shell=ghagsheblah&standing=spur', fresh);
-    expect(kindsHeld(s)).toContain('spur');
-    expect(Object.entries(s.buildings)).toEqual([[siteFor(fresh, 'spur'), 'spur']]);
-    expect(s.hive.deployed.spur).toBe(1);
+    const s = standing('?shell=ghagsheblah&standing=armoury', fresh);
+    expect(s.planetTime).toEqual(fresh.planetTime);
+    expect(Object.entries(s.buildings)).toEqual([[siteFor(fresh, 'armoury'), 'armoury']]);
+    expect(s.hive.deployed.armoury).toBe(1);
   });
 
   it('leaves the new game as it is without one named', () => {
@@ -64,7 +64,7 @@ describe('the development nurses (spec 07, for `npm run measure -- --nurse`)', (
       // 12 bees: floor(12 × 20%) = 2 nurses. The pool of workers and soldiers is 12 − 2 builders − 2 nurses = 8,
       // round(40% × 8) = 3 soldiers, 5 workers (a new game's 10 split 4 soldiers, 6 workers).
       expect(s.hive.nurses, shell).toBe(2);
-      expect(bees(s), shell).toEqual({ total: 12, workers: 5, builders: 2, soldiers: 3, nurses: 2 });
+      expect(bees(s), shell).toEqual({ total: 12, workers: 5, builders: 2, soldiers: 3, nurses: 2, champions: 0 });
       expect(posts(s)[HEART]!.nurses, shell).toBe(2);
     }
   });

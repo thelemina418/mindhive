@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import { affects, attackers, BUILDING_KINDS, front, hiveFront, mapCells, neighbours, posts, related, shellOf, strikes, type Buildings, type BuildingKind, type GameState } from './engine';
-import { fortCovers, spurStrike } from './front';
 import { nectaryHoney } from './hive';
 import { crafted } from './ground.test-helper';
 import { D } from './num';
@@ -12,12 +11,8 @@ const keys = (s: GameState) => mapCells(shellOf(s)).map((p) => p.key);
 const s = crafted({ '2,0': { side: 'hive' }, '2,-1': { side: 'hive' } }, 60);
 
 describe('what a building acts on (spec 04 and 07, the kinds)', () => {
-  it('a fort: its own cell and the held cells beside it, the cells it quickens', () => {
-    expect(sorted(affects(s, 'fort', '1,0'))).toEqual(['0,0', '0,1', '1,-1', '1,0', '2,-1', '2,0']);
-  });
-
-  it('a spur: her cells beside it, the cells it sharpens the strike on', () => {
-    expect(sorted(affects(s, 'spur', '1,0'))).toEqual(['1,1']);
+  it('a nursery, a lodge and an armoury: only their own cell, since their place matters to nothing beside them', () => {
+    for (const kind of ['nursery', 'lodge', 'armoury'] as const) expect(affects(s, kind, '1,0')).toEqual(['1,0']);
   });
 
   it('a nectary: the held deposits beside it', () => {
@@ -30,8 +25,9 @@ describe('what a building acts on (spec 04 and 07, the kinds)', () => {
 
   it('agrees with the engine’s own rules on every cell, for every kind, from every held cell', () => {
     const rule: Record<BuildingKind, (b: Buildings, k: string) => boolean> = {
-      fort: (b, k) => s.map.cells[k]!.side === 'hive' && fortCovers(shellOf(s), b, k),
-      spur: (b, k) => s.map.cells[k]!.side === 'shell' && spurStrike(shellOf(s), b, k) > 1,
+      nursery: (b, k) => b[k] === 'nursery',
+      lodge: (b, k) => b[k] === 'lodge',
+      armoury: (b, k) => b[k] === 'armoury',
       nectary: (b, k) => s.map.cells[k]!.side === 'hive' && s.map.cells[k]!.yield > 1 && nectaryHoney(shellOf(s), b, k) > 1,
       comb: (b, k) => b[k] === 'comb',
     };
@@ -79,9 +75,9 @@ describe('a front cell’s attackers', () => {
 
 describe('the cells the map marks for a pointed cell', () => {
   it('a building’s cells, and on the front its attackers too, never the cell itself', () => {
-    // A fort on 1,0 covers the held cells beside it (2,0 and 2,-1 are held here); nothing presses 1,0 itself.
-    const fort = { ...s, buildings: { '1,0': 'fort' as const } };
-    expect(sorted(related(fort, '1,0'))).toEqual(['0,0', '0,1', '1,-1', '2,-1', '2,0']);
+    // A nectary on 1,0 acts on the held deposit beside it, 2,0; nothing presses 1,0 itself.
+    const nectary = { ...s, buildings: { '1,0': 'nectary' as const } };
+    expect(related(nectary, '1,0')).toEqual(['2,0']);
     // A struck cell of hers: the post the soldiers strike it from.
     const struck = Object.keys(strikes(s))[0]!;
     expect(related(s, struck)).toEqual(attackers(s, struck));

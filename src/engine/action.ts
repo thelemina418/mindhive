@@ -53,12 +53,20 @@ export type Action =
   | { readonly type: 'setPush'; readonly push: Push; readonly at: number }
   /** The rally marker: a cell's key, or null to clear it. */
   | { readonly type: 'setRally'; readonly rally: string | null; readonly at: number }
-  /** A building of `kind` placed on `cell`: standing at once on held ground the hive can pay for, else a site (spec 04, Placement and sites). */
+  /** A building of `kind` placed on `cell`, its points free: standing at once on held ground, else a site (spec 04, The tended hive). */
   | { readonly type: 'place'; readonly kind: BuildingKind; readonly cell: string; readonly at: number }
   /** A standing building or a site moved from its cell to another, at no cost (spec 04, Placement and sites). */
   | { readonly type: 'moveBuilding'; readonly from: string; readonly to: string; readonly at: number }
-  /** The building or site on `cell` taken down: a building's points freed, no honey back. */
+  /** The building or site on `cell` taken down: its points freed, its levels lost. */
   | { readonly type: 'takeDown'; readonly cell: string; readonly at: number }
+  /** One entry for the building on `cell` added to the end of the build-up order: one level more (spec 04, The tended hive, Orders). */
+  | { readonly type: 'orderLevel'; readonly cell: string; readonly at: number }
+  /** The last entry for the building on `cell` taken out of the build-up order, at no cost. */
+  | { readonly type: 'unorderLevel'; readonly cell: string; readonly at: number }
+  /** The champions' training tick box: whether the hive trains champions by itself in a session. */
+  | { readonly type: 'setTraining'; readonly on: boolean; readonly at: number }
+  /** One champion trained by hand from a soldier, its honey paid. */
+  | { readonly type: 'train'; readonly at: number }
   /** Levels of one strength kind bought with honey (spec 05, Made exact #343): `levels` of them (one when left out), or `'all'` the honey covers, each level's price paid. */
   | { readonly type: 'buyLevel'; readonly kind: StrengthKind; readonly levels?: Levels; readonly at: number }
   /** One allowance point bought with honey: its price paid, the allowance raised by one (spec 05). */

@@ -6103,3 +6103,30 @@ No pace change: UI only.
 **Pace**: not run (the ticket says so). The scripted player (a new game's orders, sessions of 25 minutes, nothing bought) takes Propylaia at 4:20:42 played, in its 11th session: her door `3,0` at about 58 minutes, the stout `4,0` struck at about 70 with harriers, the court-to-heart run after. The target, about 1:20 within 1:10 to 1:45, waits on #342's buildings and a player who buys strength. The pace runner's plain player, which buys, takes her past 2:00 credited with #343 merged. `npm run measure -- --record` passes on Propylaia (`--shell propylaia`); on its default, Lilith, nothing is struck in 10 minutes now, so it fails with "no cell was struck".
 
 **Checks**: `npm run check`, `npm test`.
+
+### #342 Buildings on points: nursery, lodge, armoury and comb, their levels, and champions
+
+**Built**: spec 04's **Made exact: buildings on points, levels and champions (#342)** sets the numbers and choices; `TUNING` carries them (`allowance` 1, `strength.point` 1,225 ×2.2, `nursery`, `lodge`, `armoury`, `comb`, `nectary`, `raising`, `champions`).
+
+- **Points, no honey** (`src/engine/buildings.ts`, `placement.ts`): each kind costs 1 point; placing needs the point free and stands at once on held ground, or marks a site on hers. A site is raised one a second, nearest the Heart first, waiting for no honey. The allowance's base is 1; a point costs 1,225 honey on Lilith (700 on Propylaia), ×2.2 a point. Temenos pays for nothing.
+- **Kinds**: the nursery (3 nurses a level), the lodge (4 builders a level beyond the hive's own 4), the armoury (1 champion a level), the comb, and ♀'s nectary. A building's cell holds no workers, a comb's apart (`cellRoom`). Nurses and lodge builders work at their building's cell's warmth, the warmest places first (`src/engine/workplaces.ts`); craft (#343) quickens every builder.
+- **Levels** (`src/engine/build-up.ts`): `buildingLevels` by cell; `orderLevel` and `unorderLevel` keep the build-up order (`orders.buildUp`). The fastest 1–2 builders work its first entry in whole stretches (`hive.raising`), paid as they go; the rest build up cells.
+- **Champions** (`champions.ts`, `champion-post.ts`): `train` by hand in tending, or by itself in a session while `orders.train` is ticked; each from a soldier, 250 honey ×1.8. They stand beside the push's lead (`championPost`), and each adds a soldier's room to the edges there (`championEdges`), passed to #341's strike as `StrikeInput.extra` (`championsAt`) and counted in the soldiers' room; close elites take none.
+- **Retired**: the fort and the spur, with their rows, rules (`fortCovers`, `spurStrike`, the strike's `spurred`), Grimoire entries, map shapes and tests; `forbids` (Unwalled now binds the bounty alone); ♂1's grant. `src/words.test.ts` fails on either word outside the old saves' readers (`READS_RETIRED_KINDS`).
+- **UI**: the buildings section lists the kinds by points, the allowance with its point's button always, a row a standing building with levels (`nursery · level 1 of 3 · 1 ordered · work 120 of 300`, −/+), and the champions with `Train` and the tick box. The Inspector reads each kind with its level and room. New map silhouettes: the nursery a brood cell with an egg, the lodge a peaked roof, the armoury a shield. `?standing=armoury` (`npm run measure -- --armoury`) replaces the spur's.
+- **Pace runner**: the plain player buys a point whenever the honey covers one, places an armoury, a nursery and a lodge in turn on the poorest, warmest free held cell, orders every level, and buys strength as before (never the point). The fort moves and their target are gone.
+- **Saves**: version 17, `MIGRATIONS[16]` (`withBuildingPoints`), after #343's 16, a stop-gap until #350: forts and spurs, standing or marked, are dropped, the counts by kind recast, Fort and Spur unread; no levels, an empty build-up order, training on, no champions. `src/save/building-points-save.test.ts` covers it.
+
+**Improvised** (spec 04, **Chosen where the text was open**)
+
+- Room from the buildings' levels; the warmest places first, the hive's own builders before a lodge's.
+- The build-up order's builders are the fastest one or two, the honey checked after the second's harvest; an entry follows its building when moved and goes when it is taken down.
+- A building's cell takes no workers, the nectary's included; builders still build up its cell.
+- The champions' post, and the strike's push order read before their room is added, so the lead stays the cell the push points at.
+- Auto-training comes after recovery and before raising; champions are trained only from a soldier.
+- The plain player places on held ground only, so it raises no site: the pace runner's first deployment comes only from ground lost and retaken. Its build list leaves out the nectary.
+- A stand-down (#344) must call `roomsAfter` and keep the building's level entry; the armoury's champions past its room are tested through `takeDown`.
+
+**Pace**: not run (the ticket says so). Points replace the honey a building cost, and the plain player's buildings and champions take Propylaia sooner: the grown hive of `run.test.ts` now takes her heart within two credited hours.
+
+**Checks**: `npm run check`, `npm test`.

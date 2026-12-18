@@ -41,8 +41,8 @@ describe('the recording’s report (#233)', () => {
     expect(report(passed, { ...run, standing: 'nectary' }).text).toMatch(/^measure: recorded 10 minutes of play at ×30 from seed 5 with a nectary standing \(/);
   });
 
-  it('names the shell and a spur standing when the run had them', () => {
-    expect(report(passed, { ...run, shell: 'ghagsheblah', standing: 'spur' }).text).toMatch(/^measure: recorded 10 minutes of play at ×30 from seed 5 on ghagsheblah with a spur standing \(/);
+  it('names the shell and an armoury standing when the run had them', () => {
+    expect(report(passed, { ...run, shell: 'ghagsheblah', standing: 'armoury' }).text).toMatch(/^measure: recorded 10 minutes of play at ×30 from seed 5 on ghagsheblah with an armoury standing \(/);
   });
 
   it('lists the failures, counting them, and cuts a long list after 20', () => {

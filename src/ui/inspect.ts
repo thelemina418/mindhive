@@ -4,7 +4,7 @@
  * (`Deposit ×8 · Lilith’s · depth 4`), then label/value rows (`Hold` ·
  * `2 211 / 3 417 · recovers 6.8/s`).
  */
-import { achievementReadout, bees, buildersNow, hatchingNow, cellHoneyRate, cellRoom, gather, grantName, isAllowance, habitById, levelIn, planetReadout, PLANET_SYMBOL, type Planet, depthOf, eliteAt, fallsIn, mendingOf, frontWord, fullShellHold, HEART, heartOf, honeyRate, inBivouac, MOST_LEVELS, posts, POWER_NAMES, QUEEN_POWERS, scattered, shellOf, shellRecoveryOn, showsJelly, showsNurses, siteLine, siteWaits, strikePlanOf, strikes, TOP_LEVEL, TUNING, warmth, warmthAt, type BuildingKind, type EliteKind, type GameState } from '../engine/engine';
+import { achievementReadout, bees, buildingLevel, buildersNow, hatchingNow, cellHoneyRate, cellRoom, gather, grantName, isAllowance, habitById, levelIn, planetReadout, PLANET_SYMBOL, type Planet, depthOf, eliteAt, fallsIn, mendingOf, frontWord, fullShellHold, HEART, heartOf, honeyRate, inBivouac, MOST_LEVELS, posts, POWER_NAMES, QUEEN_POWERS, scattered, shellOf, shellRecoveryOn, showsJelly, showsNurses, siteLine, siteWaits, strikePlanOf, strikes, TOP_LEVEL, TUNING, warmth, warmthAt, type BuildingKind, type EliteKind, type GameState } from '../engine/engine';
 import { fmt, fmtRate, perSecond } from '../engine/num';
 import { levelList } from './format';
 
@@ -51,23 +51,24 @@ export function cellLine(state: GameState, key: string): string {
   return [y > 1 ? `Deposit ×${y}` : 'Ground', whose(state, key), depth].join(' · ');
 }
 
-/** `word` with its first letter capitalised: `Spur`. */
+/** `word` with its first letter capitalised: `Nectary`. */
 const capitalise = (word: string): string => word[0]!.toUpperCase() + word.slice(1);
 
-/** What each kind does, as its Inspector row says it. */
-const BUILDING_LINES: Readonly<Record<BuildingKind, () => string>> = {
+/** What each kind does, as its Inspector row says it, with its level where it has more than one. */
+const BUILDING_LINES: Readonly<Record<BuildingKind, (level: number) => string>> = {
+  nursery: (l) => `Nursery · level ${l} of ${TUNING.nursery.levels} · room for ${TUNING.nursery.room * l} nurses`,
+  lodge: (l) => `Lodge · level ${l} of ${TUNING.lodge.levels} · room for ${TUNING.lodge.room * l} builders`,
+  armoury: (l) => `Armoury · level ${l} of ${TUNING.armoury.levels} · room for ${TUNING.armoury.room * l} ${TUNING.armoury.room * l === 1 ? 'champion' : 'champions'}`,
   comb: () => `Comb · ×${TUNING.comb.yield} honey · +${TUNING.comb.workers} workers`,
-  fort: () => 'Fort · no effect',
-  spur: () => `Spur · strike ×${TUNING.spur.strike} beside`,
   nectary: () => `Nectary · ×${TUNING.nectary.honey} honey on deposits beside`,
 };
 
-/** The building on a cell and what it does (`Building` · `Comb · ×3 honey · +2 workers`), or the site marked there and its cost (`Site` · `fort · 400 honey · 2 points`, spec 04, Placement and sites), or null with neither. */
+/** The building on a cell and what it does (`Building` · `Nursery · level 1 of 3 · room for 3 nurses`), or the site marked there and its points (`Site` · `armoury · 1 point`, spec 04, Placement and sites), or null with neither. */
 export function buildingRow(state: GameState, key: string): Row | null {
   const kind = state.buildings[key];
-  if (kind !== undefined) return { label: 'Building', value: BUILDING_LINES[kind]() };
+  if (kind !== undefined) return { label: 'Building', value: BUILDING_LINES[kind](buildingLevel(state.buildingLevels, key)) };
   const site = state.sites[key];
-  return site === undefined ? null : row(siteLine(state, site));
+  return site === undefined ? null : row(siteLine(site));
 }
 
 /** Why a site waits (`Waits for` · `honey · 220 of 400`), or null. */
@@ -254,7 +255,7 @@ export const inspectorLines = (state: GameState, key: string): string[] => reado
  * A planet's readout (spec 07, The Inspector): its level and the hours to
  * the next as the heading (`☉ Sun · level 3 · 3 h to 4`), then its habit, its
  * blessing (`Blessing · harvest ×1.09`), the kinds and caste its levels have
- * granted (`Spur · from level 1`), the allowance they have granted and from
+ * granted (`Nectary · from level 2`), the allowance they have granted and from
  * which (`Allowance · +1 · from level 3`), and its next grant (`Next · level 6 · allowance +1`).
  */
 export function planetInspection(state: GameState, planet: Planet): Readout {

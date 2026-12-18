@@ -28,7 +28,7 @@ export interface SaveBlob {
 export const FORMAT = 'hive';
 
 /** The version a save is written at. Bump it, and add a migration, whenever the saved state's shape changes in a way old saves cannot load. */
-export const SAVE_VERSION = 16;
+export const SAVE_VERSION = 17;
 
 /**
  * Migrations, keyed by the version they upgrade from: `MIGRATIONS[n]` turns a
@@ -82,12 +82,31 @@ export const MIGRATIONS: Readonly<Record<number, (blob: SaveBlob) => SaveBlob>> 
   14: (blob) => ({ ...blob, version: 15, state: withTendedCastes(blob.state) }),
   // 16 brings strength in four kinds (#343): foragers and craft at level 0 beside the brood and stingers kept.
   15: (blob) => ({ ...blob, version: 16, state: withFourKinds(blob.state) }),
+  // 17 brings buildings on points, their levels and the champions (#342), a stop-gap until #350 begins an attempt in progress again: the retired kinds dropped, standing or marked, with their counts and Grimoire entries; no building levels, an empty build-up order, the training on, no champions.
+  16: (blob) => ({ ...blob, version: 17, state: withBuildingPoints(blob.state) }),
 };
 
 /** A version 15 state with foragers and craft at level 0 beside its brood and stingers; a level already there is kept. */
 function withFourKinds(state: unknown): unknown {
   if (!isPlain(state) || !isPlain(state.strength) || !isPlain(state.strength.levels)) return state;
   return { ...state, strength: { ...state.strength, levels: { foragers: 0, craft: 0, ...state.strength.levels } } };
+}
+
+/** The kinds #342 retired (spec 04, The tended hive): a version 16 save may hold them, standing, marked or counted. */
+const RETIRED = ['fort', 'spur'];
+
+/** A version 16 state with buildings on points: the retired kinds dropped, the counts by kind recast, building levels, the build-up order, the training and champions. */
+function withBuildingPoints(state: unknown): unknown {
+  if (!isPlain(state)) return state;
+  const kept = (placed: unknown): unknown => (isPlain(placed) ? Object.fromEntries(Object.entries(placed).filter(([, kind]) => !RETIRED.includes(kind as string))) : placed);
+  const counts = (byKind: unknown): unknown =>
+    isPlain(byKind) ? { nursery: 0, lodge: 0, armoury: 0, comb: byKind.comb, nectary: byKind.nectary } : byKind;
+  const counted = (holder: unknown): unknown => (isPlain(holder) ? { ...holder, deployed: counts(holder.deployed), buildingsLost: counts(holder.buildingsLost) } : holder);
+  const start = (holder: unknown): unknown => (isPlain(holder) && isPlain(holder.from) ? { ...holder, from: counted(holder.from) } : holder);
+  const hive = isPlain(state.hive) ? { ...(counted(state.hive) as object), champions: 0, raising: false } : state.hive;
+  const orders = isPlain(state.orders) ? { ...state.orders, buildUp: [], train: true } : state.orders;
+  const grimoire = isPlain(state.grimoire) && Array.isArray(state.grimoire.seen) ? { ...state.grimoire, seen: state.grimoire.seen.filter((c: unknown) => c !== 'Fort' && c !== 'Spur') } : state.grimoire;
+  return { ...state, buildings: kept(state.buildings), sites: kept(state.sites), buildingLevels: {}, hive, orders, grimoire, session: start(state.session), report: start(state.report) };
 }
 
 /** The threshold shell's id and Grimoire entry before ADR 0020 renamed her. */

@@ -29,11 +29,11 @@ describe('version 16 of the save: strength in four kinds (#343)', () => {
     expect(loaded).toEqual(state);
   });
 
-  it('writes at version 16, and reads its own write back', () => {
+  it('writes at version 17, and reads its own write back', () => {
     const loaded = createSaveStore(fakeStorage({ [KEY]: v15(bought()) })).load()!;
     const text = createSaveStore(fakeStorage()).exportText(loaded);
-    expect(SAVE_VERSION).toBe(16);
-    expect(JSON.parse(text).version).toBe(16);
+    expect(SAVE_VERSION).toBe(17);
+    expect(JSON.parse(text).version).toBe(17);
     expect(createSaveStore(fakeStorage()).importText(text)).toEqual({ ok: true, state: loaded });
   });
 });

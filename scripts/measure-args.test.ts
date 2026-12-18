@@ -10,8 +10,8 @@ describe('npm run measure’s arguments (#233)', () => {
     expect(parseArgs(['--seed', '11', '--record', '--speed', '60', '--shell', 'ghagsheblah', '--minutes', '2.5'])).toEqual({ ok: true, mode: 'record', minutes: 2.5, speed: 60, seed: 11, shell: 'ghagsheblah', standing: null });
   });
 
-  it('begins with a spur standing on --spur (spec 07)', () => {
-    expect(parseArgs(['--record', '--spur', '--shell', 'ghagsheblah'])).toMatchObject({ ok: true, shell: 'ghagsheblah', standing: 'spur' });
+  it('begins with an armoury standing on --armoury (spec 04)', () => {
+    expect(parseArgs(['--record', '--armoury', '--shell', 'ghagsheblah'])).toMatchObject({ ok: true, shell: 'ghagsheblah', standing: 'armoury' });
   });
 
   it('begins with nurses hatched on --nurse (spec 07)', () => {

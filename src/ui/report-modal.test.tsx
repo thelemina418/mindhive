@@ -101,6 +101,8 @@ describe('the return report as a dismissable modal (#324)', () => {
     app.pass(MIN);
     await app.end();
     const tend = buttonNamed(app.root, 'Tend');
+    // The card takes focus, and listens for Tab, once its effects have run.
+    await vi.waitFor(() => expect(document.activeElement).toBe(tend));
     expect((await press('Tab')).defaultPrevented).toBe(true);
     expect(document.activeElement).toBe(tend);
     expect((await press('Tab', true)).defaultPrevented).toBe(true);

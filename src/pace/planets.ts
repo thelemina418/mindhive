@@ -55,7 +55,7 @@ export const fellAt = (state: GameState, shell: ShellId): Fell => ({
   nurses: bees(state).nurses,
 });
 
-/** `♂ spur`. */
+/** `♀ nectary`. */
 export const optionLabel = (o: Pick<Granted, 'planet' | 'grant'>): string => `${PLANET_SYMBOL[o.planet]} ${grantName(o.grant)}`;
 
 /** Where the options' gaps end: Gha'agsheblah's fall, or the run's end before it. */

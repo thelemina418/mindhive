@@ -16,8 +16,9 @@ const fallenLilith = (): GameState => {
 /**
  * Gamaliel standing, mid-attempt, after a defeat of Lilith: 80 minutes of
  * Lilith's play (her map serves; only the shell named changes nothing here
- * but what the swarm reads), honey saved, a level of stingers bought, a comb
- * standing and a fort site marked, the orders changed and a rally marker set, its held cells built
+ * but what the swarm reads), honey saved, a level of stingers and two points
+ * bought, a comb standing, an armoury standing with a level ordered and a
+ * champion trained, a lodge site marked, the orders changed and a rally marker set, its held cells built
  * up. The defeat is spread over the state: no play reaches a second shell cheaply; so is 2,0, held
  * by hand, since the hive takes no ground in that time now (#340).
  */
@@ -26,13 +27,15 @@ function standing(): GameState {
   const ladder = { shell: 'lilith' as const, defeats: [{ shell: 'lilith' as const, vows: [], credited: 0 }] };
   const at = s.clock!;
   const tended = acted(
-    placed({ ...s, ladder }, [['comb', '1,0'], ['fort', '9,0']], at),
+    placed(acted({ ...s, ladder }, { type: 'buyPoint', at }, { type: 'buyPoint', at }), [['comb', '1,0'], ['armoury', '0,1'], ['lodge', '9,0']], at),
+    { type: 'train', at },
     { type: 'buyLevel', kind: 'stingers', at },
     { type: 'setCastes', soldiers: 50, at },
     { type: 'setPush', push: 'heart', at },
     { type: 'setRally', rally: '1,1', at },
   );
-  return savedMore(tended, 10);
+  const more = savedMore(tended, 10);
+  return acted(more, { type: 'orderLevel', cell: '0,1', at: more.clock! });
 }
 
 const swarmAt = (s: GameState): GameState => acted(s, { type: 'swarm', at: s.clock ?? 0 });
@@ -91,7 +94,9 @@ describe('swarm (spec 06, Swarm)', () => {
     expect(b.sites).toEqual({});
     expect(b.temenos).toBe('none');
     expect(b.levels).toEqual({});
+    expect(s.hive.champions).toBeGreaterThan(0);
     expect(b.hive).toEqual(initialState().hive);
+    expect(b.buildingLevels).toEqual({});
   });
 
   it('keeps jelly, defeats, planet time, habits, history, intentions, the Grimoire, deeds and the orders; a standing shell pays nothing', () => {
@@ -106,7 +111,9 @@ describe('swarm (spec 06, Swarm)', () => {
     expect(b.intentions).toEqual(s.intentions);
     expect(b.grimoire.seen).toEqual(s.grimoire.seen);
     expect(b.deeds).toEqual(s.deeds);
-    expect(b.orders).toEqual(s.orders);
+    // The build-up order names buildings the swarm clears: it is emptied.
+    expect(s.orders.buildUp).not.toEqual([]);
+    expect(b.orders).toEqual({ ...s.orders, buildUp: [] });
   });
 
   it('keeps a banked breather banked, and stops tribute', () => {

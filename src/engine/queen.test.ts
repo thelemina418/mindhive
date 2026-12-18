@@ -83,31 +83,16 @@ describe('leaving with Queen powers (spec 06, Leaving)', () => {
     expect(hatched(leftWith('quickening')) / hatched(leftWith())).toBeCloseTo(1.25, 9);
   });
 
-  it('with Temenos, stands the first building placed on held ground at once, its honey paid and its points used, and only the first', () => {
-    const plain = leftWith();
-    expect(plain.temenos).toBe('none');
-    const [a, b] = neighbours(shellOf(plain), HEART);
-    expect(placed(plain, [['fort', a!]], AT).sites).toEqual({ [a!]: 'fort' });
+  it('with Temenos, keeps its mark and pays for nothing: a building costs no honey (spec 04, The tended hive)', () => {
     const founded = leftWith('temenos');
     expect(founded.temenos).toBe('unspent');
-    expect(founded.buildings).toEqual({});
-    const first = placed(founded, [['fort', a!], ['comb', b!]], AT);
-    expect(first.buildings).toEqual({ [a!]: 'fort' });
-    // Gamaliel's comb costs 150 × 1.75 = 262.5, more than the 160 she starts with: a site.
-    expect(first.sites).toEqual({ [b!]: 'comb' });
-    expect(first.honey.toNumber()).toBe(160);
-    expect(first.temenos).toBe('spent');
-    expect(allowance(first).used).toBe(2);
-    expect(first.hive.deployed.fort).toBe(0);
-  });
-
-  it('with Temenos, spends no mark on the shell’s ground: the next placement on held ground still stands', () => {
-    const founded = leftWith('temenos');
     const [a] = neighbours(shellOf(founded), HEART);
-    const s = placed(founded, [['comb', '9,0'], ['comb', a!]], AT);
-    expect(s.sites).toEqual({ '9,0': 'comb' });
+    const s = placed(founded, [['comb', a!]], AT);
     expect(s.buildings).toEqual({ [a!]: 'comb' });
-    expect(s.temenos).toBe('spent');
+    expect(s.honey.eq(founded.honey)).toBe(true);
+    expect(s.temenos).toBe('unspent');
+    expect(allowance(s).used).toBe(1);
+    expect(placed(leftWith(), [['comb', a!]], AT).buildings).toEqual(s.buildings);
   });
 
   it('keeps the powers through the swarm and into the attempt after', () => {

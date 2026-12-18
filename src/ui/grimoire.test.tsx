@@ -68,8 +68,8 @@ describe('the Grimoire (spec 03, Grimoire)', () => {
     const { root, redraw } = draw(signal(afterFirstSession()), () => {});
     await click(buttonNamed(root, 'Grimoire'));
     redraw();
-    // The 160 honey a new game starts with affords a comb (150) and a strength level (88, #343), so the buildings' and strength's entries have appeared too.
-    expect(titles(root)).toEqual(['The Opening', 'The map', 'Heart', 'Bee', 'Caste', 'Order', 'Push', 'Front', 'Honey', 'Building', 'Comb', 'Fort', 'Placement', 'Site', 'Deployment', 'Allowance', 'Strength', 'Foragers', 'Craft', 'Brood', 'Stingers', 'Shell', 'Propylaia', 'Focus session']);
+    // The allowance's point is free from the start, and the 160 honey a new game starts with covers a strength level (88, #343), so the buildings' and strength's entries have appeared too.
+    expect(titles(root)).toEqual(['The Opening', 'The map', 'Heart', 'Bee', 'Caste', 'Order', 'Push', 'Front', 'Honey', 'Building', 'Nursery', 'Lodge', 'Armoury', 'Comb', 'Placement', 'Site', 'Deployment', 'Allowance', 'Strength', 'Foragers', 'Craft', 'Brood', 'Stingers', 'Shell', 'Propylaia', 'Focus session']);
   });
 
   it('marks unread entries and the view with one quiet dot, cleared as each is read, across a reload', async () => {
@@ -93,7 +93,7 @@ describe('the Grimoire (spec 03, Grimoire)', () => {
     const second = draw(again.state, again.dispatch, b.now, signal<View>('grimoire'));
     expect(dotted(second.root)).toBe(true);
     expect(buttonNamed(second.root, 'Heart')?.hasAttribute('data-unseen')).toBe(false);
-    for (const title of ['Bee', 'Caste', 'Order', 'Push', 'Front', 'Honey', 'Building', 'Comb', 'Fort', 'Placement', 'Site', 'Deployment', 'Allowance', 'Strength', 'Foragers', 'Craft', 'Brood', 'Stingers', 'Shell', 'Propylaia', 'Focus session']) {
+    for (const title of ['Bee', 'Caste', 'Order', 'Push', 'Front', 'Honey', 'Building', 'Nursery', 'Lodge', 'Armoury', 'Comb', 'Placement', 'Site', 'Deployment', 'Allowance', 'Strength', 'Foragers', 'Craft', 'Brood', 'Stingers', 'Shell', 'Propylaia', 'Focus session']) {
       await click(buttonNamed(second.root, title));
       second.redraw();
     }
@@ -139,8 +139,8 @@ describe('the plate “The map” (#307)', () => {
     expect(plate.getAttribute('style')).toContain('--shell: #d4808c');
     expect([...plate.querySelectorAll('h4')].map((h) => h.textContent)).toEqual(['Ground', 'Deposits', 'Hearts', 'The front', 'Buildings', 'Sites', 'Bees · 1 · 10 · 100']);
     expect(plate.querySelectorAll('.pit').length).toBe(3 + 6 + 6);
-    expect(plate.querySelectorAll('.building:not(.site)')).toHaveLength(4);
-    expect(plate.querySelectorAll('.building.site')).toHaveLength(5);
+    expect(plate.querySelectorAll('.building:not(.site)')).toHaveLength(5);
+    expect(plate.querySelectorAll('.building.site')).toHaveLength(6);
     expect(plate.querySelectorAll('[data-building], [data-site]')).toHaveLength(0);
     expect(plate.querySelectorAll('.tooth').length).toBe(1 + 2 + 3 + 2);
     for (const caste of ['worker', 'soldier', 'nurse']) for (const tier of [1, 10, 100]) expect(plate.querySelector(`.bee.${caste}.t${tier}`), `${caste} ${tier}`).not.toBeNull();

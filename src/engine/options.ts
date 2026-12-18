@@ -13,7 +13,7 @@ import type { BuildingKind, GameState } from './state';
 /** What an option grants: allowance points or a building kind. No caste is a planet's grant (spec 07, The tended hive). */
 export type Grant = { readonly type: 'allowance'; readonly points: number } | { readonly type: 'kind'; readonly kind: BuildingKind };
 
-/** A grant as the readouts name it: `allowance +1`, or the kind, `spur`. */
+/** A grant as the readouts name it: `allowance +1`, or the kind, `nectary`. */
 export const grantName = (grant: Grant): string => (grant.type === 'allowance' ? `allowance +${grant.points}` : grant.kind);
 
 /** Whether `grant` is allowance points, not a named kind. */
@@ -31,7 +31,7 @@ export const gather = (grants: readonly Grant[]): OptionsHeld => ({
   allowance: grants.reduce((n, g) => n + (isAllowance(g) ? g.points : 0), 0),
 });
 
-/** The building kinds any option grants, in the table's order (the spur and the nectary). */
+/** The building kinds any option grants, in the table's order (the nectary). */
 export const grantableKinds = (): readonly BuildingKind[] => gather(TUNING.options.map((o) => o.grant)).kinds;
 
 /** The grants of `planet`'s levels above `from` up to `to`, in the table's order. */

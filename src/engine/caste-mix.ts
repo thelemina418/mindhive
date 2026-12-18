@@ -8,8 +8,10 @@ import { shellOf, type Shell } from './shells';
 import { isShare } from './orders';
 import { TUNING } from './tuning';
 import { levelIn } from './warmth';
+import { levelsOf } from './buildings';
+import { championsRoom } from './champion-post';
 import { edgeCap } from './elites';
-import { KEPT, type Buildings, type CellLevels, type GameState, type HiveLife, type Kept, type OrderReadout, type Orders, type Want } from './state';
+import { KEPT, type BuildingLevels, type Buildings, type CellLevels, type GameState, type HiveLife, type Kept, type OrderReadout, type Orders, type Want } from './state';
 
 type Cells = Readonly<Record<string, Cell>>;
 
@@ -20,14 +22,16 @@ export interface Bees {
   readonly builders: number;
   readonly soldiers: number;
   readonly nurses: number;
+  readonly champions: number;
 }
 
-/** How many bees of each caste the hive has work for now (GLOSSARY.md, Room), and what the front can use: the soldiers' room and the harriers. */
+/** How many bees of each caste the hive has work for now (GLOSSARY.md, Room), the champions the armouries have room for, and what the front can use: the soldiers' room and the harriers. */
 export interface Room {
   readonly workers: number;
   readonly builders: number;
   readonly nurses: number;
   readonly soldiers: number;
+  readonly champions: number;
   readonly use: number;
 }
 
@@ -58,26 +62,43 @@ function soldiersRoom(shell: Shell, cells: Cells): number {
   return n;
 }
 
-/** The workers' room on one held cell: `harvest.perCell`, `levels.room` more a level, and a comb's `comb.workers`. */
-export const cellRoom = (levels: CellLevels, buildings: Buildings, key: string): number =>
-  TUNING.harvest.perCell + TUNING.levels.room * levelIn(levels, key) + (buildings[key] === 'comb' ? TUNING.comb.workers : 0);
-
-/**
- * Each caste's room (spec 02, Castes and room): workers on every held cell
- * by its level, builders the hive's own `builders.room`, nurses none
- * without a nursery (#342), soldiers `castes.perEdge` across each edge of
- * the front (an elite's close cap into a close cell); and what the front can use, its room and `castes.harriers` more
- * while there is a front.
- */
-export function roomIn(shell: Shell, cells: Cells, levels: CellLevels, buildings: Buildings): Room {
-  let workers = 0;
-  for (const [key, cell] of Object.entries(cells)) if (cell.side === 'hive') workers += cellRoom(levels, buildings, key);
-  const soldiers = soldiersRoom(shell, cells);
-  return { workers, builders: TUNING.builders.room, nurses: 0, soldiers, use: soldiers + (soldiers > 0 ? TUNING.castes.harriers : 0) };
+/** The workers' room on one held cell: `harvest.perCell`, `levels.room` more a level, and a comb's `comb.workers`; none on a cell another building takes (spec 04, The tended hive, Building kinds). */
+export function cellRoom(levels: CellLevels, buildings: Buildings, key: string): number {
+  const kind = buildings[key];
+  if (kind !== undefined && kind !== 'comb') return 0;
+  return TUNING.harvest.perCell + TUNING.levels.room * levelIn(levels, key) + (kind === 'comb' ? TUNING.comb.workers : 0);
 }
 
-/** Each caste's room now. */
-export const room = (state: GameState): Room => roomIn(shellOf(state), state.map.cells, state.levels, state.buildings);
+/**
+ * Each caste's room (spec 02, Castes and room; spec 04, The tended hive,
+ * Building kinds): workers on every held cell by its level, none on a
+ * building's but a comb's; builders the hive's own `builders.room` and
+ * `lodge.room` a lodge level; nurses `nursery.room` a nursery level;
+ * champions `armoury.room` an armoury level; soldiers `castes.perEdge`
+ * across each edge of the front (an elite's close cap into a close cell),
+ * and `champions` more where the champions stand (`championEdges`); and
+ * what the front can use, its room and `castes.harriers` more while there
+ * is a front.
+ */
+export function roomIn(shell: Shell, cells: Cells, levels: CellLevels, buildings: Buildings, buildingLevels: BuildingLevels, champions = 0): Room {
+  let workers = 0;
+  for (const [key, cell] of Object.entries(cells)) if (cell.side === 'hive') workers += cellRoom(levels, buildings, key);
+  const front = soldiersRoom(shell, cells);
+  const soldiers = front + champions;
+  const of = (kind: 'nursery' | 'lodge' | 'armoury'): number => TUNING[kind].room * levelsOf(buildings, buildingLevels, kind);
+  return { workers, builders: TUNING.builders.room + of('lodge'), nurses: of('nursery'), soldiers, champions: of('armoury'), use: soldiers + (front > 0 ? TUNING.castes.harriers : 0) };
+}
+
+/** Each caste's room now, the champions' edges counted. */
+export const room = (state: GameState): Room => roomIn(shellOf(state), state.map.cells, state.levels, state.buildings, state.buildingLevels, championsRoom(state));
+
+/** `state` with its nurses, builders and champions no more than their room: those past it are workers and soldiers again (spec 04, The tended hive: a building taken down or standing down). */
+export function roomsAfter(state: GameState): GameState {
+  const r = room(state);
+  const { nurses, builders, champions } = state.hive;
+  if (nurses <= r.nurses && builders <= r.builders && champions <= r.champions) return state;
+  return { ...state, hive: { ...state.hive, nurses: Math.min(nurses, r.nurses), builders: Math.min(builders, r.builders), champions: Math.min(champions, r.champions) } };
+}
 
 /** How many of a `pool` of workers and soldiers are soldiers: the share, rounded, and no more than the front can `use` when the cap is on. */
 export function soldiersOf(pool: number, orders: Pick<Orders, 'soldiers' | 'capped'>, use: number): number {
@@ -85,12 +106,12 @@ export function soldiersOf(pool: number, orders: Pick<Orders, 'soldiers' | 'capp
   return Math.max(0, Math.min(pool, orders.capped ? Math.min(share, use) : share));
 }
 
-/** The castes of `hive` under `orders`, the front able to `use` so many soldiers: builders and nurses as kept, the rest split by the soldiers' share every second. */
-export function castesOf(hive: Pick<HiveLife, 'brood' | 'builders' | 'nurses'>, orders: Pick<Orders, 'soldiers' | 'capped'>, use: number): Bees {
+/** The castes of `hive` under `orders`, the front able to `use` so many soldiers: builders and nurses as kept, champions apart, the rest split by the soldiers' share every second. */
+export function castesOf(hive: Pick<HiveLife, 'brood' | 'builders' | 'nurses' | 'champions'>, orders: Pick<Orders, 'soldiers' | 'capped'>, use: number): Bees {
   const total = wholeBees(hive.brood);
-  const pool = Math.max(0, total - hive.builders - hive.nurses);
+  const pool = Math.max(0, total - hive.builders - hive.nurses - hive.champions);
   const soldiers = soldiersOf(pool, orders, use);
-  return { total, workers: pool - soldiers, builders: hive.builders, soldiers, nurses: hive.nurses };
+  return { total, workers: pool - soldiers, builders: hive.builders, soldiers, nurses: hive.nurses, champions: hive.champions };
 }
 
 /** The hive's bees now. */
@@ -165,7 +186,7 @@ export function moveBees(state: GameState, caste: Kept, count: number): GameStat
   };
 }
 
-/** Whether the nurses' rows show: the hive has room for a nurse, or keeps one. Until a nursery stands (#342), it has neither. */
+/** Whether the nurses' rows show: the hive has room for a nurse (a nursery stands), or keeps one. */
 export const showsNurses = (state: GameState): boolean => room(state).nurses > 0 || state.hive.nurses > 0;
 
 /** A kept caste's name, as its rows read it. */
