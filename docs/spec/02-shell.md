@@ -343,7 +343,42 @@ These are every shell's until the pace ticket derives each past Lilith. Removed 
 - **Posts**: builders stand on the cells they build up, the rest at the Heart; soldiers with nothing to strike stand at the Heart (the guard is gone).
 - **Leaving the bivouac** starts the caste mix as a new attempt's; the push and the rally marker are kept.
 - **The nurses' row is hidden** while the hive has no room for a nurse, which it has none of until a nursery stands (#342).
-- **Until #341** the strike is the old one (60/25/15% of `strike.perSoldier` a soldier, Propylaia's holds unchanged), so a new game on Propylaia builds up and stalls at her court; every cell of the front is struck, since nothing is pushed back.
+- ~~**Until #341** the strike is the old one (60/25/15% of `strike.perSoldier` a soldier, Propylaia's holds unchanged), so a new game on Propylaia builds up and stalls at her court; every cell of the front is struck, since nothing is pushed back.~~ Replaced by **Made exact: strike across edges, harrying and elites (#341)** below; the orders' readout now reads `strike 2.8/s` there.
+
+### Made exact: strike across edges, harrying and elites (#341)
+
+What #341 built, exactly. It replaces the shares of 60%, 25% and 15% (and with them `strike.shares` and `rally.pull`) with **Each step**, 4, and sets **Propylaia as played** and her elites.
+
+**`TUNING`** (`src/engine/tuning.ts`):
+
+| Row | Value | What |
+|---|---|---|
+| `strike.perSoldier` | 1 | Hold a second each soldier takes, × the warmth of the held cell it stands on |
+| `castes.perEdge` | 4 | Soldiers who may strike across an edge (#340's) |
+| `strike.harry`, `strike.harried` | 0.05, 0.5 | How much slower the cell the push points at recovers for each harrier, and the most |
+| `castes.harriers` | 10 | Harriers the front can use: `harried ÷ harry` (#340's) |
+| `elites.stout`, `elites.close`, `elites.mending` | 1.5, 2, 2 | A stout cell's hold ×; soldiers across each edge into a close cell; recovery × beside a mending cell |
+| `recovery.shell` | 0.0025 | Her cells' recovery, a share of full hold a second, on every shell |
+| `played.propylaia` | holds 1,000, growth 1, heart ×2; no rolled deposits | **Propylaia as played**: `shellOn` takes a shell's holds and deposit odds from `played` where it has an entry |
+| `rally.near` | 2 | Unchanged: front cells within 2 of the marker are near, for its readout |
+
+**Propylaia's formation** (`src/engine/formations.ts`): her two fixed ×4 deposits at `3,-2` and `4,2`, nothing rolled; `Formation.elites` places stout at `4,0`, close at `5,1` and mending at `6,-1`. `flaw` refuses an elite off her ground, on her heart or beside the Heart, as it does a fixed deposit.
+
+**The strike** (`src/engine/strike.ts`, `strikePlan`): for each cell of the front, its edges (each held cell beside it), warmest first, then by key; each may take 4 (2 into a close cell). A cell's **full** strike is every edge full. The front is ranked by the push: a rally marker on her cell, when one is set, puts the cells nearest it along the ground first; then `wide` by full strike, most first, then the shallowest; `heart` by distance to her heart along the ground, then full strike; `deposits` as before (its key, then `wide`); by key last. Soldiers go down the ranking, filling each cell's edges in order; a cell whose strike would not beat its recovery is left for the next. The **room** is the sum of every edge's may; soldiers past it harry the **lead** (the first cell in the ranking), which recovers `1 − min(harried, harry × harriers)` as fast. Soldiers with room and no cell they beat wait at the Heart.
+
+- **Readouts**: the orders' soldier row reads the lead's strike (`Soldiers · 40% · 4 · strike 2.8/s`), and the push's row its depth. The stingers row of strength (spec 05) reads the strike that lands on the front now, summed over the cells struck, so a hive striking nothing reads `0 → 0/s`.
+- **The map** (`src/ui/FrontMarks.tsx`), in plain form until the redraw (#345): on each edge of the front `n/m`, soldiers striking across it against how many may (`data-edge="from>to"`, `data-soldiers`, `data-may`; `.striking` while any do); on each elite of hers its kind (`data-elite`, `data-at`), shown in the bivouac too; on the lead `harried · N` (`data-harried`, `data-harriers`). Soldiers stand on the cell they strike from, harriers on the lead's warmest held neighbour.
+- **The Inspector** gives a cell of hers `Elite · stout · holds ×1.5` (or `close · 2 soldiers an edge`, `mending · her cells beside it recover ×2`) and `Edges · 4 of 4 · 0 of 4`, warmest first; its hold row says why it recovers as it does: `· mending beside it`, `· harried by 10`.
+
+**Chosen where the text was open:**
+
+- **A cell struck as hard as its hold is taken** though the strike does not beat its recovery: a cell left at 0.01 hold (tests, or a cell nearly taken when soldiers move) falls rather than holding forever.
+- **An elite acts while its cell is hers.** Taken, it stops; were the cell hers again (by her husks, #344), it would act again. The prototype cleared an elite for good when taken; #344 decides.
+- **The rally marker** may stand only on her cells, and clears when its cell is taken. Its pull is distance along the ground, first in the ranking, with no weight.
+- **The fixed deposits are ×4**, as decision 3 and the glossary's yields give; spec 06 leaves ×2 open.
+- **Lilith's as-played numbers** are not built: she keeps #308's derived holds, which a new hive's cold front cannot beat (#344, or the ticket that plays her).
+- **The spur** still multiplies the strike of the cells it covers until #342 retires it.
+- **The scripted player** (`src/engine/propylaia-played.test.ts`) keeps a new game's orders and buys nothing: it takes Propylaia at 4:20:42 played, in its 11th session of 25 minutes. The target (about 1:20) waits on #342's buildings and the strength the player buys.
 
 ## Drawing it
 

@@ -102,7 +102,7 @@ describe('the Opening (spec 03, Disclosure)', () => {
 });
 
 describe('the first screen (spec 03, Disclosure)', () => {
-  it('holds the map, Propylaia, the front, the honey, the Goal, Begin focus, the orders and the buildings (spec 04, Settled; #305)', () => {
+  it('holds the map, Propylaia, the front, the honey, the Goal, Begin focus, the orders, the buildings and strength (spec 04, Settled; #305; spec 05, #343)', () => {
     const { root } = draw(signal(seen()), () => {});
     const map = root.querySelector('svg.map')!;
     // The map: the Heart, its first ground, its bees; and Propylaia's ground and her heart, in her hue.
@@ -117,8 +117,8 @@ describe('the first screen (spec 03, Disclosure)', () => {
     // The map's own line under it: Fit (#298).
     expect([...root.querySelectorAll('.map-tools > *')].map((e) => e.textContent?.trim())).toEqual(['Fit']);
     // Outside the map: the honey, the bees line and the front's word (the map's and the front's), the Goal, Begin focus, the orders under
-    // their head with their controls (#322), and the buildings: the allowance's point is free, the next on sale for 700 honey
-    // on Propylaia. Nothing else.
+    // their head with their controls (#322), the buildings: the allowance's point is free, the next on sale for 700 honey on
+    // Propylaia, and strength: the 160 honey a new game starts with affords a level, 50 on Propylaia (#343). Nothing else.
     // 12 bees: 2 builders, and of the 10 left round(40% × 10) = 4 soldiers striking 4 × 1/s, 6 workers; four held cells of room 4 = 16.
     map.remove();
     root.querySelector('.map-tools')?.remove();
@@ -129,7 +129,7 @@ describe('the first screen (spec 03, Disclosure)', () => {
       'Holding',
       'Place a comb on a deposit',
       'Orders',
-      'Soldiers · 40% · 4 · strike 4/s',
+      'Soldiers · 40% · 4 · strike 2.8/s',
       '−',
       '+',
       'No more soldiers than the front can use',
@@ -153,6 +153,19 @@ describe('the first screen (spec 03, Disclosure)', () => {
       'comb · 1 point',
       // The allowance readout and its point's priced button share a line.
       'Allowance · 0 of 1700 honey',
+      'Strength',
+      'Foragers · 0 · honey +5% · 0.6 → 0.63/s50 honey',
+      '5 · 660 honey',
+      'All · 2 · 125 honey',
+      'Craft · 0 · building +5% · 2 → 2.1/s50 honey',
+      '5 · 660 honey',
+      'All · 2 · 125 honey',
+      'Stingers · 0 · strike +5% · 2.8 → 2.94/s50 honey',
+      '5 · 660 honey',
+      'All · 2 · 125 honey',
+      'Brood · 0 · hatching +5% · 12 → 12.6/h50 honey',
+      '5 · 660 honey',
+      'All · 2 · 125 honey',
     ]);
     expect(buttons(root)).toEqual([
       'Begin focus',
@@ -171,6 +184,18 @@ describe('the first screen (spec 03, Disclosure)', () => {
       'armoury · 1 point',
       'comb · 1 point',
       'Allowance point, 700 honey',
+      'Foragers, next level, 50 honey',
+      'Foragers, next 5 levels, 660 honey',
+      'Foragers, all the honey covers, 2 levels, 125 honey',
+      'Craft, next level, 50 honey',
+      'Craft, next 5 levels, 660 honey',
+      'Craft, all the honey covers, 2 levels, 125 honey',
+      'Stingers, next level, 50 honey',
+      'Stingers, next 5 levels, 660 honey',
+      'Stingers, all the honey covers, 2 levels, 125 honey',
+      'Brood, next level, 50 honey',
+      'Brood, next 5 levels, 660 honey',
+      'Brood, all the honey covers, 2 levels, 125 honey',
     ]);
     expect(root.querySelector('input[type="checkbox"]')).not.toBeNull();
   });

@@ -18,17 +18,22 @@ import type { NamedShellId } from './shells';
  * one door in it, a pass one cell wide, and beyond it a chamber with a gap
  * hung in it before her heart, so the hive goes round it above or below.
  * 27 cells, her heart 7 deep along the ground; the size is #308's to settle.
- * A ×4 deposit is fixed in her court (`4`, at `3,-2`), so the first session
- * always sees one. Small enough to read at once: every word of a formation
- * (ground, gap, pass, going round) shows in it.
+ * Two ×4 deposits are fixed, one in her court (`4`, at `3,-2`), so the first
+ * session always sees one, and one in her chamber at `4,2` (spec 06, As
+ * played). Her elites (#341): stout at her door's far side `4,0`, close at
+ * `5,1` and mending at `6,-1`, both beside her heart. Small enough to read at
+ * once: every word of a formation (ground, gap, pass, going round) shows in it.
  */
-export const PROPYLAIA: Formation = drawn([
-  '  o 4 . o o o',
-  ' o o . . o o o',
-  'H o o o o . @ o',
-  ' o o . . o o o',
-  '  o o . o o o',
-]);
+export const PROPYLAIA: Formation = {
+  ...drawn([
+    '  o 4 . o o o',
+    ' o o . . o o o',
+    'H o o o o . @ o',
+    ' o o . . o o o',
+    '  o o . o 4 o',
+  ]),
+  elites: { '4,0': 'stout', '5,1': 'close', '6,-1': 'mending' },
+};
 
 /** The cell of Propylaia's door: the one pass from her court into her chamber. */
 export const PROPYLAIA_DOOR = '3,0';

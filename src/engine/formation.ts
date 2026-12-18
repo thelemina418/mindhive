@@ -17,7 +17,12 @@ export interface Formation {
   readonly shellHeart: string;
   /** Deposits fixed by the formation, by cell (#305): laid out at this yield on every seed; every other cell rolls. Absent when none. */
   readonly deposits?: Readonly<Record<string, 4 | 8>>;
+  /** Her elites, by cell (spec 02, The tended hive, Elites; #341): cells of hers with something of their own, fixed as a fixed deposit is. Absent when none. */
+  readonly elites?: Readonly<Record<string, EliteKind>>;
 }
+
+/** An elite's kind (GLOSSARY.md, Elite): stout holds harder, close lets fewer soldiers strike into it, mending quickens the recovery of her cells beside it. */
+export type EliteKind = 'stout' | 'close' | 'mending';
 
 export { around };
 
@@ -152,6 +157,8 @@ export function flaw(formation: Formation): string | null {
   if (depths.get(formation.shellHeart)! < 2) return "the shell's heart is beside the Heart";
   const misplaced = Object.keys(formation.deposits ?? {}).find((key) => !ground.has(key) || key === formation.shellHeart || depths.get(key)! < 2);
   if (misplaced !== undefined) return `a fixed deposit at ${misplaced} is off the ground, on a heart or beside the Heart`;
+  const elite = Object.keys(formation.elites ?? {}).find((key) => !ground.has(key) || key === formation.shellHeart || depths.get(key)! < 2);
+  if (elite !== undefined) return `an elite at ${elite} is off the ground, on her heart or beside the Heart`;
   if (cellPxAtFit(formation) < GLANCE.cellPx) return `cells are ${cellPxAtFit(formation).toFixed(1)} px at fit, under ${GLANCE.cellPx}`;
   return null;
 }

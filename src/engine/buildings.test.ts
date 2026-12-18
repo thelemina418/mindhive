@@ -141,12 +141,16 @@ describe('raising (spec 04, The tended hive, The allowance, placement and sites)
   });
 
   it('gives the same state for many small advances as for one large one across a deployment', () => {
-    // 400 bees with the cap off strike 2,0 (held at 2,000 by hand) down within the ten minutes.
-    const begun = acted(placed(crafted({ '2,0': { hold: D(2000) } }, 400), [['comb', '2,0']]), { type: 'setCapped', capped: false, at: 0 }, { type: 'beginFocus', habit: null, minutes: 50, at: 0 });
+    // 400 bees on Propylaia with the cap off fill every edge of her front and take her first cells in minutes (#341); a comb
+    // marked on each cell of her front, a point bought for each, is raised as its cell is taken.
+    const s = crafted({}, 400, 'propylaia');
+    const front = shellFront(s);
+    const pointed = { ...s, strength: { ...s.strength, points: front.length } };
+    const begun = acted(placed(pointed, front.map((cell) => ['comb', cell] as const)), { type: 'setCapped', capped: false, at: 0 }, { type: 'beginFocus', habit: null, minutes: 50, at: 0 });
     const one = advance(begun, 600, 'focus');
     let many = begun;
     for (let t = 0; t < 600; t += 0.7) many = advance(many, Math.min(0.7, 600 - t), 'focus');
-    expect(one.hive.deployed.comb).toBe(1);
+    expect(one.hive.deployed.comb).toBeGreaterThan(0);
     expect(many.buildings).toEqual(one.buildings);
     expect(many.hive).toEqual(one.hive);
     expect(many.honey.eq(one.honey)).toBe(true);

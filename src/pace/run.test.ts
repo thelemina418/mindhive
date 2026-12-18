@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { acted, focusing, hiddenAt } from '../engine/cadence.test-helper';
 import { advanceTo, initialState, mayOrderLevel, DEFAULT_ORDERS, depthOf, fallen, isSession, shellOf, type GameState } from '../engine/engine';
-import { crafted, lastCell } from '../engine/ground.test-helper';
-import { saved, savedMore } from '../engine/saved.test-helper';
+import { lastCell } from '../engine/ground.test-helper';
+import { saved } from '../engine/saved.test-helper';
 import { D } from '../engine/num';
 import { findGaps, stretches, type Point } from './gaps';
 import { backToTending, nextHabit } from './cycle';
@@ -12,12 +12,13 @@ import { couldAfford, FALLS, MILESTONES, runPace } from './run';
 const MIN = 60 * 1000;
 
 /**
- * Lilith with a brood of 200 and two allowance points bought: a hive that
- * takes ground within the run, and whose list's third kind, a lodge, finds a
- * point free.
+ * A new game on Propylaia with two allowance points bought: a hive that takes
+ * ground within the run (#341: on Lilith a new game's 12 bees stall), and
+ * whose list's third kind, a lodge, finds a point free. Its runs stop at
+ * her fall, before the swarm lays out Lilith afresh.
  */
 const grown = (): GameState => {
-  const s = crafted({}, 200);
+  const s = initialState(0);
   return { ...s, strength: { ...s.strength, points: 2 } };
 };
 
@@ -41,13 +42,15 @@ describe('the plain player plays the cadence (spec 03, Pace runner)', () => {
   });
 
   it('reports the ground held at each whole credited hour, from the Heart’s four cells at 0', () => {
-    // Each reports it from the Heart's four cells, growing once the hive takes ground, and never shrinking: no held cell is lost.
-    for (const { ground } of [report, runPace(2.5, grown())]) {
-      expect(ground).toHaveLength(3);
-      expect(ground[0]).toBe(4);
-      expect(ground[2]).toBeGreaterThan(4);
-      expect(ground).toEqual([...ground].sort((a, b) => a - b));
-    }
+    // A new game's 12 bees take no ground (#340): it stalls on the Heart's four cells.
+    expect(report.ground).toEqual([4, 4, 4]);
+    // A hive that takes ground reports it growing, and never shrinking: no held cell is lost.
+    const { ground, state } = runPace(2.5, grown(), 'propylaia');
+    expect(fallen(state)).toBe(true);
+    expect(ground).toHaveLength(Math.ceil(state.credited / 3600));
+    expect(ground[0]).toBe(4);
+    expect(ground[1]).toBeGreaterThan(4);
+    expect(ground).toEqual([...ground].sort((a, b) => a - b));
   });
 });
 
@@ -185,11 +188,11 @@ describe('the plain player climbs the ladder (spec 06, Pace runner)', () => {
 });
 
 describe('the pace runner counts ground events toward flat stretches (spec 05, Pace runner)', () => {
-  const report = runPace(2.5, grown());
+  const report = runPace(2.5, grown(), 'propylaia');
   const named = (label: string) => report.events.filter((e) => e.label === label);
 
   it('counts every deployment, not only the first', () => {
-    const report = runPace(2.5, marked());
+    const report = runPace(2.5, marked(), 'propylaia');
     const named = (label: string) => report.events.filter((e) => e.label === label);
     const deployed = Object.values(report.state.hive.deployed).reduce((n, d) => n + d, 0);
     expect(deployed).toBeGreaterThan(1);
@@ -224,7 +227,7 @@ describe('the pace runner counts ground events toward flat stretches (spec 05, P
   });
 
   it('doesn’t count a strength level bought', () => {
-    // 80 minutes saved: enough for stingers' first level (1 500).
+    // 80 minutes saved: enough for stingers' first level (88).
     const tending = saved(80);
     expect(groundEvents(tending, acted(tending, { type: 'buyLevel', kind: 'stingers', at: tending.clock! }), 1)).toEqual([]);
   });
@@ -234,23 +237,13 @@ describe('the pace runner counts the levels a tending could afford (spec 05, Pac
   const report = runPace(2.5, initialState(0, 'lilith'));
 
   it('counts the purchases the honey covers, bought cheapest first', () => {
-    // Cheapest first (#321), on Lilith: the allowance point 1 225, stingers 1 500, the point 2 695, 5 929
-    // and 13 044, brood 15 000, the point 28 696, stingers 50 000, the point 63 132. Their running sums:
-    // 1 225, 2 725, 5 420, 11 349, 24 393, 39 393, 68 089, 118 089, 181 221.
-    expect(couldAfford(advanceTo(initialState(0, 'lilith'), 0))).toBe(0); // 160 honey
-    const three = saved(80);
-    expect(three.honey.toNumber()).toBeGreaterThanOrEqual(5420);
-    expect(three.honey.toNumber()).toBeLessThan(11349);
-    expect(couldAfford(three)).toBe(3);
-    const six = savedMore(saved(150), 30);
-    expect(six.honey.toNumber()).toBeGreaterThanOrEqual(39393);
-    expect(six.honey.toNumber()).toBeLessThan(68089);
-    expect(couldAfford(six)).toBe(6);
-    // The honey for more is set by hand, at each running sum and a honey short of it.
-    const sums = [68_089, 118_089, 181_221];
+    // Cheapest first, on Lilith: every kind's first level 88, then each's second 132, its third 198. Their running sums: 88, 176, 264, 352, then 484, 616, 748, 880, then 1 078.
+    const fresh = advanceTo(initialState(0, 'lilith'), 0);
+    expect(couldAfford(fresh)).toBe(1); // 160 honey
+    const sums = [88, 176, 264, 352, 484, 616, 748, 880, 1078];
     sums.forEach((honey, i) => {
-      expect(couldAfford({ ...six, honey: D(honey) })).toBe(i + 7);
-      expect(couldAfford({ ...six, honey: D(honey - 1) })).toBe(i + 6);
+      expect(couldAfford({ ...fresh, honey: D(honey) })).toBe(i + 1);
+      expect(couldAfford({ ...fresh, honey: D(honey - 1) })).toBe(i);
     });
   });
 
@@ -271,7 +264,7 @@ describe('the plain player buys strength in each tending (spec 05, Pace runner)'
     expect(report.buys.every((b) => b.length <= 2)).toBe(true);
     const { levels, points } = report.state.strength;
     const count = (what: string) => report.buys.flat().filter((b) => b === what).length;
-    expect([levels.brood, levels.stingers]).toEqual([count('brood'), count('stingers')]);
+    expect([levels.foragers, levels.craft, levels.stingers, levels.brood]).toEqual([count('foragers'), count('craft'), count('stingers'), count('brood')]);
     // Its tending buys the points the honey covers before it buys strength (`tend`): none is left for the buying to pick.
     expect(count('point')).toBe(0);
     expect(points).toBeGreaterThan(0);

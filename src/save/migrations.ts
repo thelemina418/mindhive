@@ -28,7 +28,7 @@ export interface SaveBlob {
 export const FORMAT = 'hive';
 
 /** The version a save is written at. Bump it, and add a migration, whenever the saved state's shape changes in a way old saves cannot load. */
-export const SAVE_VERSION = 16;
+export const SAVE_VERSION = 17;
 
 /**
  * Migrations, keyed by the version they upgrade from: `MIGRATIONS[n]` turns a
@@ -80,14 +80,22 @@ export const MIGRATIONS: Readonly<Record<number, (blob: SaveBlob) => SaveBlob>> 
   13: (blob) => ({ ...blob, version: 14, state: withPropylaia(blob.state) }),
   // 15 brings the tended hive's castes and cell levels (#340), a stop-gap until #350 begins an attempt in progress again: the brood kept, no builders or nurses kept, a new attempt's caste mix with the soldiers' share kept, no cell levels, and the wax strength kind dropped with the hive's recovery.
   14: (blob) => ({ ...blob, version: 15, state: withTendedCastes(blob.state) }),
-  // 16 brings buildings on points, their levels and the champions (#342), a stop-gap until #350 begins an attempt in progress again: the retired kinds dropped, standing or marked, with their counts and Grimoire entries; no building levels, an empty build-up order, the training on, no champions.
-  15: (blob) => ({ ...blob, version: 16, state: withBuildingPoints(blob.state) }),
+  // 16 brings strength in four kinds (#343): foragers and craft at level 0 beside the brood and stingers kept.
+  15: (blob) => ({ ...blob, version: 16, state: withFourKinds(blob.state) }),
+  // 17 brings buildings on points, their levels and the champions (#342), a stop-gap until #350 begins an attempt in progress again: the retired kinds dropped, standing or marked, with their counts and Grimoire entries; no building levels, an empty build-up order, the training on, no champions.
+  16: (blob) => ({ ...blob, version: 17, state: withBuildingPoints(blob.state) }),
 };
 
-/** The kinds #342 retired (spec 04, The tended hive): a version 15 save may hold them, standing, marked or counted. */
+/** A version 15 state with foragers and craft at level 0 beside its brood and stingers; a level already there is kept. */
+function withFourKinds(state: unknown): unknown {
+  if (!isPlain(state) || !isPlain(state.strength) || !isPlain(state.strength.levels)) return state;
+  return { ...state, strength: { ...state.strength, levels: { foragers: 0, craft: 0, ...state.strength.levels } } };
+}
+
+/** The kinds #342 retired (spec 04, The tended hive): a version 16 save may hold them, standing, marked or counted. */
 const RETIRED = ['fort', 'spur'];
 
-/** A version 15 state with buildings on points: the retired kinds dropped, the counts by kind recast, building levels, the build-up order, the training and champions. */
+/** A version 16 state with buildings on points: the retired kinds dropped, the counts by kind recast, building levels, the build-up order, the training and champions. */
 function withBuildingPoints(state: unknown): unknown {
   if (!isPlain(state)) return state;
   const kept = (placed: unknown): unknown => (isPlain(placed) ? Object.fromEntries(Object.entries(placed).filter(([, kind]) => !RETIRED.includes(kind as string))) : placed);

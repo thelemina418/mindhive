@@ -59,7 +59,7 @@ export interface Buying {
  * before, whenever the honey covers one (`tend`). For each affordable purchase, and for
  * buying nothing, it plays a copy forward (`groundTakenAt`); it buys the one
  * that takes ground soonest, if sooner than buying nothing, ties going to the
- * cheaper, then brood, stingers (`purchases`' order). When no
+ * cheaper, then foragers, craft, stingers, brood (`purchases`' order). When no
  * copy takes ground within the horizon, it buys the cheapest affordable
  * purchase: the fallback, counted. Every buy goes through `apply`.
  */

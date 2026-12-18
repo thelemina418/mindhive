@@ -44,7 +44,7 @@ describe("Lilith's map (spec 02, The map and Formations)", () => {
 
   it('gives the same map and deposits for the same seed, and others for another', () => {
     expect(initialState(42, 'lilith').map).toEqual(initialState(42, 'lilith').map);
-    const yields = (seed: number) => Object.values(initialState(seed).map.cells).map((c) => c.yield);
+    const yields = (seed: number) => Object.values(initialState(seed, 'lilith').map.cells).map((c) => c.yield);
     expect(yields(42)).not.toEqual(yields(43));
     expect(initialState(42, 'lilith').map.seed).toBe(42);
   });

@@ -2,14 +2,6 @@ import type { AchievementRow } from './achievements';
 import type { Option } from './options';
 import type { Planet } from './planets';
 
-/** A strength kind's factor and price curve (spec 05, Settled): `first`, where given, is its first level's price on every shell (#321). */
-export interface StrengthPrice {
-  readonly factor: number;
-  readonly first?: number;
-  readonly price: number;
-  readonly growth: number;
-}
-
 /**
  * The one table of tunable numbers. Every number the pace runner may tune
  * lives here (ADR 0005's method).
@@ -57,6 +49,22 @@ export const TUNING = {
    * ×`shellHeart` for the shell's heart; the hive's ground holds `hive`.
    */
   holds: { shell: 17000, shellHeart: 1, hive: 100 },
+  /**
+   * Shells whose numbers are set by play (ADR 0019; spec 02, Propylaia as
+   * played): their `holds` (`base × growth^depth`, her heart × `heart`) and
+   * deposit odds stand in for the ladder's derived entries. Propylaia holds
+   * 1,000 at every depth, her heart 2,000, and rolls no deposit but her two
+   * fixed ones.
+   */
+  played: {
+    propylaia: { holds: { base: 1000, growth: 1, heart: 2 }, deposits: { x8: 0, x4: 0 } },
+  } as Readonly<Record<string, { readonly holds: { readonly base: number; readonly growth: number; readonly heart: number }; readonly deposits: { readonly x8: number; readonly x4: number } }>>,
+  /**
+   * Elites (spec 02, The tended hive, Elites): a stout cell holds ×`stout`;
+   * at most `close` soldiers strike across each edge into a close cell; her
+   * cells beside a mending one recover ×`mending`.
+   */
+  elites: { stout: 1.5, close: 2, mending: 2 },
   /**
    * The ladder (spec 06, Shells; #308): each named shell's holds over
    * `holds.shell` and her growth of hold a depth along the ground, one entry
@@ -161,18 +169,20 @@ export const TUNING = {
   /** Builders (spec 02, The tended hive): the hive has room for `room` of its own, each doing `work` a second, at most `perCell` to a cell. */
   builders: { room: 4, work: 1, perCell: 2 },
   /**
-   * The strike (spec 02): each soldier strikes `perSoldier` hold/s, and the
-   * three best front cells take `shares` of it.
+   * The strike (spec 02, The tended hive, Each step 4): each soldier strikes
+   * `perSoldier` hold/s × the warmth of the held cell it stands on; each
+   * harrier slows the recovery of the cell the push points at by `harry`, at
+   * most by `harried` (`castes.harriers` of them).
    */
-  strike: { perSoldier: 1, shares: [0.6, 0.25, 0.15] as readonly number[] },
-  /** Recovery (spec 02): the shell's cells recover `shell` of their full hold per second, up to it. The hive's cells recover nothing (spec 02, The tended hive, Push back). */
-  recovery: { shell: 0.002 },
+  strike: { perSoldier: 1, harry: 0.05, harried: 0.5 },
+  /** Recovery (spec 02, The tended hive, Each step 6): the shell's cells recover `shell` of their full hold per second, up to it. The hive's cells recover nothing (spec 02, The tended hive, Push back). */
+  recovery: { shell: 0.0025 },
   /**
-   * The rally marker (spec 04, Orders): `pull` × a front cell's distance to
-   * the marker is added to the push's key, and the readout counts the front
-   * cells within `near` of it.
+   * The rally marker (spec 04, The tended hive, Orders): the front nearest it
+   * is struck first, and the readout counts the front cells within `near` of
+   * it.
    */
-  rally: { pull: 2.5, near: 2 },
+  rally: { near: 2 },
   /**
    * The building kinds (spec 04, The tended hive, Building kinds): each costs
    * `points` of the allowance and no honey, and is built up to `levels`.
@@ -234,17 +244,16 @@ export const TUNING = {
     { id: 'apertum', rate: 'expansion', factor: 1.05 },
   ] as readonly AchievementRow[],
   /**
-   * Strength (spec 05, Settled): each kind's level multiplies its effect by
-   * `factor`, and its next level costs `price × growth^level` × the shell's
-   * prices. A kind with a `first` (stingers, #321: in reach at the end of
-   * every attempt's first session) sells its first level for `first` honey
-   * on every shell, and each after it for `price × growth^(level − 1)` × the
-   * shell's prices. An allowance point costs `price × growth^bought` × the
-   * shell's prices.
+   * Strength (spec 05, Made exact #343): a level of any kind adds `adds` of
+   * its base, × `1 + adds × level`. A kind's next level costs
+   * `first × growth^level` honey, rounded, where `first` is Propylaia's, then
+   * Lilith's, and past her Lilith's × `ladder.prices^place` (ADR 0005). An
+   * allowance point costs `price × growth^bought` × the shell's prices.
    */
   strength: {
-    brood: { factor: 1.5, price: 15000, growth: 6 } as StrengthPrice,
-    stingers: { factor: 1.7, first: 1500, price: 50000, growth: 3 } as StrengthPrice,
+    adds: 0.05,
+    first: [50, 88] as readonly number[],
+    growth: 1.5,
     point: { price: 1225, growth: 2.2 },
   },
   /**

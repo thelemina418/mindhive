@@ -43,7 +43,7 @@ afterEach(() => {
 });
 
 describe("the hive screen's column (#301, #322, #323)", () => {
-  it('opens with the Inspector blank, out of the column between the map and it (#323), and one panel holding the orders and the buildings, under their heads: no tab strip', () => {
+  it('opens with the Inspector blank, out of the column between the map and it (#323), and one panel holding the orders, the buildings and strength, under their heads: no tab strip', () => {
     const { root } = draw(seen());
     const column = root.querySelector('.column')!;
     expect(column.querySelector('.inspector')).toBeNull();
@@ -51,16 +51,19 @@ describe("the hive screen's column (#301, #322, #323)", () => {
     expect(root.querySelector('.inspector[data-empty]')?.childElementCount).toBe(0);
     expect(column.querySelector('[role="tablist"], [role="tab"]')).toBeNull();
     expect(column.querySelectorAll('.panel')).toHaveLength(1);
-    // The allowance's point is free from the start: the buildings show from the first screen (spec 04, Settled).
-    expect(shown(root)).toEqual(['Orders', 'Buildings']);
-    expect(heads(root)).toEqual(['Orders', 'Buildings']);
+    // The allowance's point is free from the start, and the 160 honey a new game starts with covers a strength level (50, #343): both show from the first screen (spec 04, Settled).
+    expect(shown(root)).toEqual(['Orders', 'Buildings', 'Strength']);
+    expect(heads(root)).toEqual(['Orders', 'Buildings', 'Strength']);
   });
 
-  it('adds Buildings under Orders when the buildings section would show, Strength not until it would', () => {
-    const s = after(11);
-    expect([showsBuildings(s), showsStrength(s)]).toEqual([true, false]);
-    const { root } = draw(s);
-    expect(shown(root)).toEqual(['Orders', 'Buildings']);
+  it('adds Strength under Orders and Buildings only when it would show', () => {
+    // Honey set by hand on a new game (every new game starts with 160): 60 covers a strength level (50); none covers none.
+    // The buildings show whatever the honey, while the allowance's point is free.
+    const some: GameState = { ...seen(), honey: D(60) };
+    expect([showsBuildings(some), showsStrength(some)]).toEqual([true, true]);
+    expect(shown(draw(some).root)).toEqual(['Orders', 'Buildings', 'Strength']);
+    document.body.innerHTML = '';
+    expect(shown(draw({ ...seen(), honey: D(0) }).root)).toEqual(['Orders', 'Buildings']);
   });
 
   it('keeps the sections in the order Orders, Buildings, Strength, and keeps one once shown though the honey falls back under every price', () => {

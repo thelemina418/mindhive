@@ -200,14 +200,14 @@ The fort and the spur are gone, with their rows, their Grimoire entries and the 
 
 **Chosen where the text was open:**
 
-- **Room** comes from the buildings' levels wherever they stand: nurses 3 a nursery level, builders 4 and 4 a lodge level, champions 1 an armoury level. A nurse or a lodge builder works at its building's cell's warmth; the warmest places are filled first, and the hive's own four builders, at 1, before any lodge's.
+- **Room** comes from the buildings' levels wherever they stand: nurses 3 a nursery level, builders 4 and 4 a lodge level, champions 1 an armoury level. A nurse or a lodge builder works at its building's cell's warmth; the warmest places are filled first, and the hive's own four builders, at 1, before any lodge's. Craft (#343) quickens every builder alike (`builderWork`).
 - **The build-up order's builders** are the fastest one or two; the honey they need is checked after the second's harvest. The order loses its head entry when the level is done, and an entry whose building was taken down or moved is moved with it or dropped.
 - **A building's cell holds no workers** (a comb's apart, nectary's included); builders still build up its cell's level, since its warmth carries on.
 - **A site** is raised at most one a second, the nearest the Heart first, at the level it holds (1 unless it stood down, #344).
-- **Champions stand** beside the push's first cell (the strike's order), the held cell whose warmth reaches most of that cell's edges, by the sum of their warmths, then warmth, then key. Until #341's strike across the edges, what they add is the soldiers' room on those edges (`championEdges`, its hook, with close elites passed in); the cap on soldiers follows.
+- **Champions stand** beside the push's first cell (the strike's order), the held cell whose warmth reaches most of that cell's edges, by the sum of their warmths, then warmth, then key. Each edge from that cell or a held cell beside it takes one more soldier for each champion, an edge into a close elite none (`championEdges`). The strike across the edges adds it to each edge's cap once its lead is read (`StrikeInput.extra`, `championsAt`), and the soldiers' room and the cap on soldiers count it.
 - **Auto-training** comes last in a second but for raising a site, with `castes` read after the strike; a champion is trained only from a soldier, by hand or by itself.
 - **Temenos** pays for nothing: a save that holds it keeps its mark, and placement never reads it.
-- **Saves**: version 16 (`withBuildingPoints`), a stop-gap until #350: forts and spurs, standing or marked, are dropped and the counts by kind recast; no levels, an empty build-up order, training on, no champions.
+- **Saves**: version 17 (`withBuildingPoints`, after #343's version 16), a stop-gap until #350: forts and spurs, standing or marked, are dropped and the counts by kind recast; no levels, an empty build-up order, training on, no champions.
 
 ### Guardrails, as revised
 

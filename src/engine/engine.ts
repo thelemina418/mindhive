@@ -40,10 +40,12 @@ export { championPrice, championsReadout, mayTrain, showsChampions } from './cha
 export { championEdges, championPost, championPostNow, championsAtWork, type Closed } from './champion-post';
 export { levelRows, mayOrderLevel, mayUnorderLevel, type LevelRow } from './build-up';
 export { mayMove, mayPlace, placedAs } from './placement';
-export { bees, buildersNow, cellHoneyRate, hatchingNow, honeyRate, nursedNow, nursesHatching, posts, shellRecoveryOn, strikes, warmth, type Bees, type Post } from './hive';
+export { bees, buildersNow, cellHoneyRate, hatchingNow, honeyRate, nursedNow, nursesHatching, posts, shellRecoveryOn, strikePlanOf, strikes, warmth, type Bees, type Post } from './hive';
 export { casteReadout, cellRoom, edgesOf, mayMoveBees, mayWant, room, showsNurses, wantOf, type CasteReadout, type Room } from './caste-mix';
 export { levelIn, TOP_LEVEL, warmthAt, warmthOf, type Warmth } from './warmth';
-export { byKey, fallen, fallsIn, front, frontWord, hiveFront, hiveFrontOf, notches, strikeOrder, type Aim, type FrontWord } from './front';
+export { byKey, fallen, fallsIn, front, frontWord, hiveFront, hiveFrontOf, notches, shellRecovery, type FrontWord } from './front';
+export { strikeOrder, strikePlan, struckIn, type Aim, type Edge, type FrontStrike, type StrikePlan } from './strike';
+export { edgeCap, eliteAt, elitesOf, mendingOf, type EliteKind } from './elites';
 export { affects, attackers, related } from './affects';
 export { permits, waitsFor, type Intent, type Permit, type Wait } from './permits';
 export { almanac, almanacNow, dayView, type Almanac, type AlmanacDay, type AlmanacHabit, type AlmanacRow, type AlmanacStats, type DayBlock, type DayView, type LocalDay } from './almanac';
@@ -63,8 +65,8 @@ export { highestNumberedOpen, ladderReadout, shellReadout, type ShellReadout } f
 export { queenReadout, type PowerReadout } from './queen-readout';
 export { MOST_LEVELS, POWER_NAMES } from './queen';
 export { isVowId, showsVows, vowReadout, vowsNow, type VowReadout } from './vows';
-export { levelPrice, strengthFactor, strikePerSoldier } from './strength';
-export { mayBuyLevel, showsStrength, strengthReadout, type LevelReadout, type Per, type StrengthReadout } from './buying';
+export { builderWork, honeyPerWorker, levelPrice, levelsCovered, levelsPrice, strengthFactor, strikePerSoldier } from './strength';
+export { mayBuyLevel, SEVERAL, showsStrength, strengthReadout, type LevelReadout, type Levels, type Per, type StrengthReadout } from './buying';
 export { wholeMinutes } from './minutes';
 export { seeOpening, showsOpening } from './opening';
 export { carriedDeedsOn, carriedLines, carriedOn, carriedReadout, seeCarried, showsCarried, type CarriedPlate } from './carried';
@@ -153,7 +155,7 @@ export function apply(state: GameState, action: Action): GameState {
     case 'train':
       return train(state);
     case 'buyLevel':
-      return buyLevel(state, action.kind);
+      return buyLevel(state, action.kind, action.levels);
     case 'buyPoint':
       return buyPoint(state);
     case 'swarm':

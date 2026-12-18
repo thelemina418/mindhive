@@ -39,7 +39,7 @@ describe('version 2 of the save: the map', () => {
   it('round-trips a map exactly, holds included', () => {
     const state = { ...played, map: initialState(99, 'lilith').map };
     const text = createSaveStore(fakeStorage()).exportText(state);
-    expect(JSON.parse(text).version).toBe(16);
+    expect(JSON.parse(text).version).toBe(17);
     expect(createSaveStore(fakeStorage()).importText(text)).toEqual({ ok: true, state });
   });
 
@@ -251,7 +251,7 @@ describe('version 7 of the save: the orders', () => {
       { ...fresh, hive: { ...fresh.hive, builders: fresh.hive.brood, nurses: 1 } },
     ];
     for (const state of wrong) {
-      const text = JSON.stringify({ format: 'hive', version: 16, revision: 1, savedAt: 0, state: encode(state) });
+      const text = JSON.stringify({ format: 'hive', version: 17, revision: 1, savedAt: 0, state: encode(state) });
       expect(createSaveStore(fakeStorage()).importText(text)).toEqual({ ok: false, refusal: 'unreadable' });
     }
   });
@@ -268,11 +268,11 @@ describe('buildings on points in the save (spec 04, The tended hive)', () => {
       { ...fresh, buildingLevels: { '1,0': { level: 1, work: 0 } } },
     ];
     for (const state of wrong) {
-      const text = JSON.stringify({ format: 'hive', version: 16, revision: 1, savedAt: 0, state: encode(state) });
+      const text = JSON.stringify({ format: 'hive', version: 17, revision: 1, savedAt: 0, state: encode(state) });
       expect(createSaveStore(fakeStorage()).importText(text)).toEqual({ ok: false, refusal: 'unreadable' });
     }
     const right = { ...fresh, buildings: { '1,0': 'lodge' as const }, buildingLevels: { '1,0': { level: 3, work: 0 } } };
-    const text = JSON.stringify({ format: 'hive', version: 16, revision: 1, savedAt: 0, state: encode(right) });
+    const text = JSON.stringify({ format: 'hive', version: 17, revision: 1, savedAt: 0, state: encode(right) });
     expect(createSaveStore(fakeStorage()).importText(text)).toEqual({ ok: true, state: right });
   });
 });
@@ -329,8 +329,8 @@ describe('version 8 of the save: strength', () => {
   it('migrates a version 7 save to no levels and no points bought, the rest as it was', () => {
     const ended = acted(advanceTo(focusing(50), 50 * MIN), { type: 'endFocus', at: 50 * MIN });
     const loaded = createSaveStore(fakeStorage({ [KEY]: v7(ended) })).load()!;
-    // Version 8 wrote a wax level of 0 too; version 15 drops the wax kind.
-    expect(loaded.strength).toEqual({ levels: { brood: 0, stingers: 0 }, points: 0 });
+    // Version 8 wrote a wax level of 0 too; version 15 drops the wax kind, and version 16 adds foragers and craft.
+    expect(loaded.strength).toEqual({ levels: { foragers: 0, craft: 0, stingers: 0, brood: 0 }, points: 0 });
     // Version 15 keeps no cell levels; the builders the save kept are kept.
     expect(loaded).toEqual({ ...ended, levels: {} });
     // The report owed reads no strength.
@@ -338,10 +338,10 @@ describe('version 8 of the save: strength', () => {
   });
 
   it('round-trips the levels held exactly', () => {
-    // 150 minutes saved and 30 more cover the first level of each kind: stingers 1 500, brood 15 000.
+    // 150 minutes saved and 30 more cover levels of every kind.
     const at = 180 * MIN;
-    const state = acted(savedMore(saved(150), 30), { type: 'buyLevel', kind: 'stingers', at }, { type: 'buyLevel', kind: 'brood', at });
-    expect(state.strength.levels).toEqual({ brood: 1, stingers: 1 });
+    const state = acted(savedMore(saved(150), 30), { type: 'buyLevel', kind: 'foragers', at }, { type: 'buyLevel', kind: 'craft', levels: 2, at }, { type: 'buyLevel', kind: 'stingers', at }, { type: 'buyLevel', kind: 'brood', levels: 3, at });
+    expect(state.strength.levels).toEqual({ foragers: 1, craft: 2, stingers: 1, brood: 3 });
     const text = createSaveStore(fakeStorage()).exportText(state);
     expect(createSaveStore(fakeStorage()).importText(text)).toEqual({ ok: true, state });
   });

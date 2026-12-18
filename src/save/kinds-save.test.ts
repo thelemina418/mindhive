@@ -30,7 +30,7 @@ describe('version 11 of the save: the spur and the nectary (spec 07)', () => {
   it('round-trips every kind deployed and lost exactly', () => {
     const state: GameState = { ...played, buildings: { '0,1': 'armoury', '1,0': 'nectary' }, hive: { ...played.hive, deployed: { nursery: 1, lodge: 4, armoury: 2, comb: 0, nectary: 3 }, buildingsLost: { nursery: 0, lodge: 1, armoury: 1, comb: 0, nectary: 2 } } };
     const text = createSaveStore(fakeStorage()).exportText(state);
-    expect(JSON.parse(text).version).toBe(16);
+    expect(JSON.parse(text).version).toBe(17);
     expect(createSaveStore(fakeStorage()).importText(text)).toEqual({ ok: true, state });
   });
 

@@ -54,19 +54,22 @@ describe('posts (spec 02, Posts)', () => {
     expect(cellHoneyRate(s, '2,-1').toNumber()).toBeCloseTo(1.6, 10);
   });
 
-  it('posts strikers beside the cells they strike, in proportion to their share, on the shallowest hive cell beside it', () => {
-    // 400 bees: 160 soldiers by the share, capped at the 38 the front can use (edges 0,2 1, 1,1 2, 2,-1 2, 2,-2 1,
-    // 2,0 1: 7 × 4 + 10). They strike 2,-1 (60%), 1,1 (25%) and 0,2 (15%, first of the rest by key): 22.8, 9.5 and
-    // 5.7, whole by largest remainder: 23, 9 and 6. 2,-1's post is 1,-1 (before 1,0 by key); 1,1's is 0,1 (before
-    // 1,0); 0,2's is 0,1, its only hive cell beside it. 362 workers: 4 on each ×1 cell, 346 waiting at the Heart.
-    const s = holding({}, 400);
-    const cells = { ...s.map.cells, '2,-1': { ...s.map.cells['2,-1']!, hold: D(10) }, '1,1': { ...s.map.cells['1,1']!, hold: D(500) } };
-    const p = posts({ ...s, map: { ...s.map, cells } });
-    expect(p['1,-1']).toEqual({ workers: 4, builders: 0, soldiers: 23, waiting: 0, nurses: 0 });
-    expect(p['0,1']).toEqual({ workers: 4, builders: 0, soldiers: 15, waiting: 0, nurses: 0 });
-    expect(p['1,0']).toEqual({ workers: 4, builders: 0, soldiers: 0, waiting: 0, nurses: 0 });
-    expect(p['0,0']).toEqual({ workers: 4, builders: 0, soldiers: 0, waiting: 346, nurses: 0 });
-    expect(Object.values(p).reduce((n, x) => n + x.soldiers, 0)).toBe(38);
+  it('posts strikers on the held cells they strike from, across each edge, and harriers behind the cell they harry', () => {
+    // 400 bees on Propylaia: 160 soldiers by the share, capped at the 38 the front can use: its 7 edges × 4 and 10 to
+    // harry. Every edge takes its 4: from 1,-1 into 2,-2 and 2,-1 (8), from 1,0 into 2,-1, 2,0 and 1,1 (12), from 0,1
+    // into 1,1 and 0,2 (8). The 10 harriers stand behind 1,1, the cell wide points at, on 0,1, its warmest held cell
+    // beside it (before 1,0 by key). 362 workers: 4 on each of the four held cells, 346 waiting at the Heart.
+    const p = posts(holding({}, 400));
+    expect(p['1,-1']).toEqual({ workers: 4, builders: 0, soldiers: 8, harriers: 0, waiting: 0, nurses: 0 });
+    expect(p['1,0']).toEqual({ workers: 4, builders: 0, soldiers: 12, harriers: 0, waiting: 0, nurses: 0 });
+    expect(p['0,1']).toEqual({ workers: 4, builders: 0, soldiers: 8, harriers: 10, waiting: 0, nurses: 0 });
+    expect(p['0,0']).toEqual({ workers: 4, builders: 0, soldiers: 0, harriers: 0, waiting: 346, nurses: 0 });
+  });
+
+  it('posts soldiers with room and no cell they can beat at the Heart', () => {
+    // 25 bees: 10 soldiers. 8 strike 1,1 from 0,1 and 1,0; the 2 left can beat no cell and wait.
+    const p = posts(holding({}, 25));
+    expect([p['0,1']?.soldiers, p['1,0']?.soldiers, p['0,0']?.soldiers]).toEqual([4, 4, 2]);
   });
 
   it('sends workers past every cell’s cap to wait at the Heart', () => {

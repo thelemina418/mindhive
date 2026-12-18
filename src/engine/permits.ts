@@ -101,7 +101,7 @@ const RULES: { readonly [T in Action['type']]: Rule<T> } = {
   setTraining: { waits: TENDING, legal: (s, a) => mayTraining(s, a.on) },
   // By hand in tending only: in a session the tick box trains.
   train: { waits: TENDING, legal: (s) => mayTrain(s) },
-  buyLevel: { waits: TENDING, legal: (s, a) => mayBuyLevel(s, a.kind) },
+  buyLevel: { waits: TENDING, legal: (s, a) => mayBuyLevel(s, a.kind, a.levels) },
   buyPoint: { waits: TENDING, legal: (s) => mayBuyPoint(s) },
   // As Begin focus: tending, with the reports answered and closed.
   swarm: { waits: SETTLED, legal: (s) => showsSwarm(s) },

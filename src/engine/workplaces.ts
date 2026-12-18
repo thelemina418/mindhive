@@ -28,9 +28,9 @@ export function nursing(buildings: Buildings, levels: BuildingLevels, warmth: Wa
     .reduce((n, w) => n + w, 0);
 }
 
-/** Each of `builders` builders' work a second, fastest first: the hive's own `builders.room` at `builders.work`, then the lodges' places at their cells' warmth. */
-export function builderRates(buildings: Buildings, levels: BuildingLevels, warmth: Warmth, builders: number): number[] {
-  const own = Array.from({ length: TUNING.builders.room }, () => TUNING.builders.work);
-  const lodges = places(buildings, levels, warmth, 'lodge').map((w) => w * TUNING.builders.work);
+/** Each of `builders` builders' work a second, fastest first, each doing `work` a second at warmth 1 (`builderWork`): the hive's own `builders.room` at 1, then the lodges' places at their cells' warmth. */
+export function builderRates(buildings: Buildings, levels: BuildingLevels, warmth: Warmth, builders: number, work: number): number[] {
+  const own = Array.from({ length: TUNING.builders.room }, () => work);
+  const lodges = places(buildings, levels, warmth, 'lodge').map((w) => w * work);
   return [...own, ...lodges].sort((a, b) => b - a).slice(0, builders);
 }

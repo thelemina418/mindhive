@@ -15,12 +15,12 @@ const tended = (): GameState => {
 };
 
 /**
- * `state` as version 15 saved it: a fort standing on 1,0 and a spur marked
+ * `state` as version 16 saved it: a fort standing on 1,0 and a spur marked
  * on 9,1 beside what stands; counts by kind of comb, fort, spur and nectary;
  * no building levels, build-up order, training, champions or stretch; and
  * the Grimoire's Fort and Spur read.
  */
-const v15 = (state: GameState): string => {
+const v16 = (state: GameState): string => {
   const { buildingLevels: _, ...rest } = state;
   const { champions: _c, raising: _r, ...hive } = state.hive;
   const { buildUp: _b, train: _t, ...orders } = state.orders;
@@ -33,19 +33,19 @@ const v15 = (state: GameState): string => {
     orders,
     grimoire: { ...state.grimoire, seen: [...state.grimoire.seen, 'Fort', 'Spur', 'Comb'] },
   };
-  return JSON.stringify({ format: 'hive', version: 15, revision: 1, savedAt: 0, state: encode(old) });
+  return JSON.stringify({ format: 'hive', version: 16, revision: 1, savedAt: 0, state: encode(old) });
 };
 
-describe('version 16 of the save: buildings on points, a stop-gap until #350', () => {
+describe('version 17 of the save: buildings on points, a stop-gap until #350', () => {
   it('drops the retired kinds, standing or marked, and keeps every other building and site', () => {
     const state = tended();
-    const loaded = createSaveStore(fakeStorage({ [KEY]: v15(state) })).load()!;
+    const loaded = createSaveStore(fakeStorage({ [KEY]: v16(state) })).load()!;
     expect(loaded.buildings).toEqual({ '0,1': 'armoury' });
     expect(loaded.sites).toEqual({ '9,0': 'comb' });
   });
 
   it('recasts the counts by kind, the comb’s and the nectary’s kept, and drops the retired kinds’ Grimoire entries', () => {
-    const loaded = createSaveStore(fakeStorage({ [KEY]: v15(tended()) })).load()!;
+    const loaded = createSaveStore(fakeStorage({ [KEY]: v16(tended()) })).load()!;
     const counts = { nursery: 0, lodge: 0, armoury: 0, comb: 1, nectary: 0 };
     expect(loaded.hive.deployed).toEqual(counts);
     expect(loaded.hive.buildingsLost).toEqual(counts);
@@ -55,7 +55,7 @@ describe('version 16 of the save: buildings on points, a stop-gap until #350', (
   });
 
   it('gives no building levels, an empty build-up order, the training on and no champions', () => {
-    const loaded = createSaveStore(fakeStorage({ [KEY]: v15(tended()) })).load()!;
+    const loaded = createSaveStore(fakeStorage({ [KEY]: v16(tended()) })).load()!;
     expect(loaded.buildingLevels).toEqual({});
     expect(loaded.orders.buildUp).toEqual([]);
     expect(loaded.orders.train).toBe(true);
@@ -63,13 +63,13 @@ describe('version 16 of the save: buildings on points, a stop-gap until #350', (
     expect(loaded.hive.raising).toBe(false);
   });
 
-  it('writes at version 16, and round-trips building levels, the build-up order, the training and champions exactly', () => {
+  it('writes at version 17, and round-trips building levels, the build-up order, the training and champions exactly', () => {
     const state = acted(tended(), { type: 'setTraining', on: false, at: tended().clock! });
     expect(state.hive.champions).toBe(1);
     expect(state.orders.buildUp).toEqual(['0,1']);
     const text = createSaveStore(fakeStorage()).exportText(state);
-    expect(SAVE_VERSION).toBe(16);
-    expect(JSON.parse(text).version).toBe(16);
+    expect(SAVE_VERSION).toBe(17);
+    expect(JSON.parse(text).version).toBe(17);
     expect(createSaveStore(fakeStorage()).importText(text)).toEqual({ ok: true, state });
   });
 });

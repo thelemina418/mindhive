@@ -116,7 +116,7 @@ export function distance(shell: Shell, a: string, b: string): number {
 /** Each shell's full holds as read, by cell: a shell's holds never change, and reading them was a quarter of a long pace run (#291). */
 const FULL_HOLDS = new WeakMap<Shell, Map<string, Num>>();
 
-/** A shell cell's full hold on `shell`: `base × growth^depth` (depth along the ground), and the shell's heart ×`heart`. */
+/** A shell cell's full hold on `shell`: `base × growth^depth` (depth along the ground), the shell's heart ×`heart`, and a stout elite × `elites.stout`. */
 export function fullShellHold(shell: Shell, key: string): Num {
   let known = FULL_HOLDS.get(shell);
   if (!known) FULL_HOLDS.set(shell, (known = new Map()));
@@ -124,7 +124,8 @@ export function fullShellHold(shell: Shell, key: string): Num {
   if (cached) return cached;
   const { base, growth, heart } = shell.holds;
   const hold = mul(base, pow(growth, depthOf(shell, key)));
-  const full = key === heartOf(shell) ? mul(hold, heart) : hold;
+  const hearted = key === heartOf(shell) ? mul(hold, heart) : hold;
+  const full = shell.formation.elites?.[key] === 'stout' ? mul(hearted, TUNING.elites.stout) : hearted;
   known.set(key, full);
   return full;
 }

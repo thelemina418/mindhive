@@ -10,6 +10,7 @@ import { TUNING } from './tuning';
 import { levelIn } from './warmth';
 import { levelsOf } from './buildings';
 import { championsRoom } from './champion-post';
+import { edgeCap } from './elites';
 import { KEPT, type BuildingLevels, type Buildings, type CellLevels, type GameState, type HiveLife, type Kept, type OrderReadout, type Orders, type Want } from './state';
 
 type Cells = Readonly<Record<string, Cell>>;
@@ -50,6 +51,17 @@ export function edgesOf(shell: Shell, cells: Cells): number {
   return n;
 }
 
+/** The soldiers' room across the front's edges in `cells`: `castes.perEdge` across each, and an elite's close cap across each into a close cell (`edgeCap`). */
+function soldiersRoom(shell: Shell, cells: Cells): number {
+  let n = 0;
+  for (const [key, cell] of Object.entries(cells)) {
+    if (cell.side !== 'shell') continue;
+    const beside = neighbours(shell, key).filter((b) => cells[b]?.side === 'hive').length;
+    if (beside > 0) n += beside * edgeCap(shell, cells, key);
+  }
+  return n;
+}
+
 /** The workers' room on one held cell: `harvest.perCell`, `levels.room` more a level, and a comb's `comb.workers`; none on a cell another building takes (spec 04, The tended hive, Building kinds). */
 export function cellRoom(levels: CellLevels, buildings: Buildings, key: string): number {
   const kind = buildings[key];
@@ -63,17 +75,18 @@ export function cellRoom(levels: CellLevels, buildings: Buildings, key: string):
  * building's but a comb's; builders the hive's own `builders.room` and
  * `lodge.room` a lodge level; nurses `nursery.room` a nursery level;
  * champions `armoury.room` an armoury level; soldiers `castes.perEdge`
- * across each edge of the front, and `champions` more where the champions
- * stand (`championEdges`); and what the front can use, its room and
- * `castes.harriers` more while there is a front.
+ * across each edge of the front (an elite's close cap into a close cell),
+ * and `champions` more where the champions stand (`championEdges`); and
+ * what the front can use, its room and `castes.harriers` more while there
+ * is a front.
  */
 export function roomIn(shell: Shell, cells: Cells, levels: CellLevels, buildings: Buildings, buildingLevels: BuildingLevels, champions = 0): Room {
   let workers = 0;
   for (const [key, cell] of Object.entries(cells)) if (cell.side === 'hive') workers += cellRoom(levels, buildings, key);
-  const edges = edgesOf(shell, cells);
-  const soldiers = TUNING.castes.perEdge * edges + champions;
+  const front = soldiersRoom(shell, cells);
+  const soldiers = front + champions;
   const of = (kind: 'nursery' | 'lodge' | 'armoury'): number => TUNING[kind].room * levelsOf(buildings, buildingLevels, kind);
-  return { workers, builders: TUNING.builders.room + of('lodge'), nurses: of('nursery'), soldiers, champions: of('armoury'), use: soldiers + (edges > 0 ? TUNING.castes.harriers : 0) };
+  return { workers, builders: TUNING.builders.room + of('lodge'), nurses: of('nursery'), soldiers, champions: of('armoury'), use: soldiers + (front > 0 ? TUNING.castes.harriers : 0) };
 }
 
 /** Each caste's room now, the champions' edges counted. */

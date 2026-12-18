@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { advance, bees, depthOf, frontWord, HEART, initialState, neighbours, strikes, type Cell, type GameState } from './engine';
+import { advance, bees, depthOf, frontWord, HEART, initialState, neighbours, shellOf, strikes, type Cell, type GameState } from './engine';
 import { D } from './num';
-import { crafted, held, LILITH, LILITH_HEART } from './ground.test-helper';
+import { alsoHeld, crafted, held, lastCell, LILITH } from './ground.test-helper';
+
+const PROPYLAIA_HEART = '6,0';
 
 const HOUR = 3600;
 
@@ -20,23 +22,21 @@ describe('a hive that takes no ground (spec 02, The tended hive)', () => {
 });
 
 describe('the strike on the front (spec 02, The tended hive, Each step 4)', () => {
-  it('may always strike Lilith’s heart', () => {
-    const cells: Record<string, Partial<Cell>> = {};
-    for (const key of Object.keys(initialState(5, 'lilith').map.cells)) if (depthOf(LILITH, key) <= 16) cells[key] = { side: 'hive', hold: D(100) };
-    expect(Object.keys(strikes(crafted(cells, 20)))).toEqual([LILITH_HEART]);
+  it('may strike her heart once the hive is beside it, warm enough to beat its recovery', () => {
+    // Every cell of Propylaia's but her heart held and built up; her heart at full hold, 2,000, recovering 5 a second.
+    const last = lastCell('propylaia');
+    const s = { ...last, map: { ...last.map, cells: { ...last.map.cells, [PROPYLAIA_HEART]: { ...last.map.cells[PROPYLAIA_HEART]!, hold: D(2000) } } } };
+    expect(Object.keys(strikes(s))).toEqual([PROPYLAIA_HEART]);
   });
 
   it('strikes the front however deep, since nothing is pushed back', () => {
-    // Hold every cell to depth 10: the front narrows to 8,0's neighbours 9,-1 and 9,0 (depth 11), struck though the hive could not have held them under the old push back.
-    const cells: Record<string, Partial<Cell>> = {};
-    for (const key of Object.keys(initialState(5, 'lilith').map.cells)) if (depthOf(LILITH, key) <= 10) cells[key] = { side: 'hive', hold: D(100) };
-    const s = crafted(cells, 8);
-    // 8 bees, none kept: 40% is 3 soldiers, striking 3/s in all.
-    expect(bees(s).soldiers).toBe(3);
-    const struck = strikes(s);
-    expect(Object.keys(struck).length).toBeGreaterThan(0);
-    for (const key of Object.keys(struck)) expect(depthOf(LILITH, key)).toBeGreaterThan(10);
-    expect(Object.values(struck).reduce((n, x) => n + x, 0)).toBeCloseTo(3);
+    // Propylaia's court held to her door, 3,0, by hand, built up on the way: her stout door cell 4,0 (depth 4) is the
+    // whole front, and 14 soldiers, 10 of them harrying, strike it.
+    const court = alsoHeld(crafted({}, 35, 'propylaia'), '2,-2', '3,-2', '2,-1', '2,0', '1,1', '0,2', '1,2', '3,0');
+    const s = { ...court, levels: Object.fromEntries(['1,0', '2,0', '3,0'].map((k) => [k, { level: 3, work: 0 }])) };
+    expect(bees(s).soldiers).toBe(14);
+    expect(Object.keys(strikes(s))).toEqual(['4,0']);
+    expect(depthOf(shellOf(s), '4,0')).toBe(4);
   });
 });
 

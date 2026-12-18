@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { advanceTo, apply, frontWord, grimoireEntries, hasUnseen, initialState, strikes, type GameState } from './engine';
-import { acted, focusing } from './cadence.test-helper';
-import { saved } from './saved.test-helper';
+import { advanceTo, apply, frontWord, grimoireEntries, hasUnseen, initialState, strikePlanOf, type GameState } from './engine';
+import { acted, focusing, habited } from './cadence.test-helper';
+
 import { crafted } from './ground.test-helper';
 import { D, ZERO } from './num';
 
@@ -32,6 +32,12 @@ describe('the Grimoire’s entries (spec 03, Grimoire)', () => {
       { concept: 'Site', seen: false },
       { concept: 'Deployment', seen: false },
       { concept: 'Allowance', seen: false },
+      // And a strength level (#343): the strength panel and its entries.
+      { concept: 'Strength', seen: false },
+      { concept: 'Foragers', seen: false },
+      { concept: 'Craft', seen: false },
+      { concept: 'Brood', seen: false },
+      { concept: 'Stingers', seen: false },
       { concept: 'Shell', seen: false },
       { concept: 'Propylaia', seen: false },
     ]);
@@ -43,7 +49,7 @@ describe('the Grimoire’s entries (spec 03, Grimoire)', () => {
     const read = acted(fresh, { type: 'readEntry', concept: 'Heart', at: 0 });
     expect(grimoireEntries(read).find((e) => e.concept === 'Heart')!.seen).toBe(true);
     expect(hasUnseen(read)).toBe(true);
-    const all = acted(read, ...(['Bee', 'Caste', 'Order', 'Push', 'Front', 'Honey', 'Building', 'Nursery', 'Lodge', 'Armoury', 'Comb', 'Placement', 'Site', 'Deployment', 'Allowance', 'Shell', 'Propylaia'] as const).map((concept) => ({ type: 'readEntry' as const, concept, at: 0 })));
+    const all = acted(read, ...(['Bee', 'Caste', 'Order', 'Push', 'Front', 'Honey', 'Building', 'Nursery', 'Lodge', 'Armoury', 'Comb', 'Placement', 'Site', 'Deployment', 'Allowance', 'Strength', 'Foragers', 'Craft', 'Brood', 'Stingers', 'Shell', 'Propylaia'] as const).map((concept) => ({ type: 'readEntry' as const, concept, at: 0 })));
     expect(hasUnseen(all)).toBe(false);
   });
 
@@ -115,10 +121,10 @@ describe('the Grimoire’s entries (spec 03, Grimoire)', () => {
     const { shows, listedAt } = firstShown('Stall', 0, 12);
     expect(shows).toBe(10);
     expect(listedAt).toBe(shows);
-    // A struck cell brought down to a hold of 1 by hand falls in the next second: the front reads Advancing, and Stall stays listed.
+    // The cell the push points at brought down to a hold of 0.01 by hand: the soldiers take it outright in the next second, the front reads Advancing, and Stall stays listed.
     const stalled = advanceTo(acted(advanceTo(initialState(0, 'lilith'), 0), { type: 'beginFocus', habit: null, minutes: null, at: 0 }), 12 * MIN);
-    const [key] = Object.keys(strikes(stalled));
-    const weak = { ...stalled, map: { ...stalled.map, cells: { ...stalled.map.cells, [key!]: { ...stalled.map.cells[key!]!, hold: D(1) } } } };
+    const key = strikePlanOf(stalled).lead;
+    const weak = { ...stalled, map: { ...stalled.map, cells: { ...stalled.map.cells, [key!]: { ...stalled.map.cells[key!]!, hold: D(0.01) } } } };
     const gained = advanceTo(weak, 12 * MIN + 1000);
     expect(frontWord(gained)).toBe('Advancing');
     expect(listed(gained)).toContain('Stall');
@@ -130,23 +136,13 @@ describe('the Grimoire’s entries (spec 03, Grimoire)', () => {
     expect(listed(acted(ended, { type: 'takeBreather', at: 50 * MIN }))).toContain('Breather');
   });
 
-  it('lists Strength and Stingers once the first level can be bought, and keeps them once one is', () => {
-    // The first stingers level costs 1 500 honey (#321); 20 minutes save less, 21 more.
-    const poor = saved(20);
-    const rich = saved(21);
-    expect(poor.honey.toNumber()).toBeLessThan(1500);
-    expect(rich.honey.toNumber()).toBeGreaterThanOrEqual(1500);
-    expect(listed(poor)).not.toContain('Strength');
-    expect(listed(rich)).toEqual(expect.arrayContaining(['Strength', 'Stingers']));
-    const bought = acted(rich, { type: 'buyLevel', kind: 'stingers', at: 21 * MIN });
-    expect(bought.honey.toNumber()).toBeLessThan(1500);
-    expect(listed(bought)).toEqual(expect.arrayContaining(['Strength', 'Stingers']));
-  });
-
-  it('lists Brood with the strength panel, and never Wax', () => {
-    expect(listed(saved(20))).not.toContain('Brood');
-    expect(listed(saved(21))).toContain('Brood');
-    expect(listed(saved(21))).not.toContain('Wax');
+  it('lists Strength and its four kinds from the first screen, whose 160 honey covers a level, and keeps them once it covers none (#343)', () => {
+    const fresh = advanceTo(initialState(0, 'lilith'), 0);
+    expect(listed(fresh)).toEqual(expect.arrayContaining(['Strength', 'Foragers', 'Craft', 'Brood', 'Stingers']));
+    const spent = acted(habited(), { type: 'buyLevel', kind: 'stingers', levels: 'all', at: 0 });
+    expect(spent.honey.toNumber()).toBeLessThan(132);
+    expect(listed(spent)).toEqual(expect.arrayContaining(['Strength', 'Foragers', 'Craft', 'Brood', 'Stingers']));
+    expect(listed(spent)).not.toContain('Wax');
   });
 
   it('keeps the entries in the Grimoire’s order', () => {
@@ -157,6 +153,6 @@ describe('the Grimoire’s entries (spec 03, Grimoire)', () => {
       s = acted(advanceTo(acted(s, { type: 'beginFocus', habit: 'h1', minutes: 180, at: session * 180 * MIN }), at), { type: 'dismiss', at });
     }
     const ended = acted(s, { type: 'takeBreather', at: 540 * MIN });
-    expect(listed(ended)).toEqual(['Opening', 'Heart', 'Bee', 'Caste', 'Order', 'Push', 'Front', 'Stall', 'Honey', 'Building', 'Nursery', 'Lodge', 'Armoury', 'Comb', 'Placement', 'Site', 'Deployment', 'Allowance', 'Strength', 'Brood', 'Stingers', 'Shell', 'Propylaia', 'Lilith', 'Focus session', 'Breather', 'Habit', 'Planet level', 'Blessing']);
+    expect(listed(ended)).toEqual(['Opening', 'Heart', 'Bee', 'Caste', 'Order', 'Push', 'Front', 'Stall', 'Honey', 'Building', 'Nursery', 'Lodge', 'Armoury', 'Comb', 'Placement', 'Site', 'Deployment', 'Allowance', 'Strength', 'Foragers', 'Craft', 'Brood', 'Stingers', 'Shell', 'Propylaia', 'Lilith', 'Focus session', 'Breather', 'Habit', 'Planet level', 'Blessing']);
   });
 });

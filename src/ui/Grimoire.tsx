@@ -26,6 +26,8 @@ export type Page = Concept | typeof MAP_PLATE;
 const MAP_WORDS = ['Every mark the map draws. Warm colours are the hive’s; the shell’s own hue is hers. On the front, the line along each edge where the sides meet is as long as its cell’s hold, and the marks biting across it show how hard the other side strikes or pushes back. Among the bees, a mark stands for one, ten or a hundred of its caste.'];
 
 const SOLDIERS = Math.round(TUNING.castes.soldiers * 100);
+/** What a strength level adds of its kind's base, as a share: `5%`. */
+const PER_LEVEL = `${Math.round(TUNING.strength.adds * 100)}%`;
 
 /** Choronzon's rule, the only shell rule (spec 08): in her Grimoire entry. */
 const CHORONZON_RULE = 'She scatters the rally marker: during her attempt it can’t be set and has no effect, so she falls to the build alone. The marker stays in the orders as you left it, and acts again on the next shell whose ground it is on.';
@@ -150,20 +152,28 @@ export const ENTRIES: Readonly<Record<Concept, Entry>> = {
   Strength: {
     title: 'Strength',
     body: [
-      `What honey buys the hive in tending, one level at a time. Each level of a kind multiplies its effect by a fixed factor, and each costs more than the last. A level acts from the next second played.`,
+      `What honey buys the hive in tending, one level, five, or all the honey covers, of one kind at a time. Each level of a kind adds ${PER_LEVEL} of its base effect, and each costs more than the last: ${TUNING.strength.first[0]} honey for a kind’s first on Propylaia, ${TUNING.strength.first[1]} on Lilith, each next ×${TUNING.strength.growth} the one before. A level acts from the next second played.`,
       'Nothing is sold back. A swarm clears it.',
     ],
+  },
+  Foragers: {
+    title: 'Foragers',
+    body: [`A kind of strength. Each level adds ${PER_LEVEL} to the honey every worker makes, so the ledger’s honey a second rises.`],
+  },
+  Craft: {
+    title: 'Craft',
+    body: [`A kind of strength. Each level adds ${PER_LEVEL} to every builder’s work, so the cells the builders build up reach their next level sooner.`],
   },
   Brood: {
     title: 'Brood',
     body: [
       'The hive’s bees as a count that grows by itself, a fraction at a time, faster the more ground the hive holds. Each bee hatches to the caste mix.',
-      `Brood is also a kind of strength. Each level quickens the hatching ×${TUNING.strength.brood.factor}, so more bees come out on the map. The first costs ${TUNING.strength.brood.price} honey, each next ×${TUNING.strength.brood.growth} the one before.`,
+      `Brood is also a kind of strength. Each level adds ${PER_LEVEL} to the hatching, the nurses’ part with it, so more bees come out on the map.`,
     ],
   },
   Stingers: {
     title: 'Stingers',
-    body: [`A kind of strength. Each level multiplies every soldier’s strike by ×${TUNING.strength.stingers.factor}, so the cells the soldiers strike fall sooner. The first costs ${TUNING.strength.stingers.first} honey on every shell, the next ${TUNING.strength.stingers.price}, each after ×${TUNING.strength.stingers.growth} the one before.`],
+    body: [`A kind of strength. Each level adds ${PER_LEVEL} to every soldier’s strike, so the cells the soldiers strike fall sooner.`],
   },
   Wax: {
     title: 'Wax',

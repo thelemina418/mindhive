@@ -6054,3 +6054,79 @@ No pace change: UI only.
 **Pace**: not run (the ticket says so). Times move: with no push back and the old strike, Propylaia stalls until #341.
 
 **Checks**: `npm run check`, `npm test`.
+
+### #343 Strength in four kinds, 5% a level, several levels at once
+
+**Built**: spec 05's **Made exact: four kinds, 5% a level, several at once (#343)** sets the numbers and choices; `TUNING.strength` carries them (`adds`, `first`, `growth`).
+
+- **Kinds** (`StrengthKind`, `STRENGTH_KINDS`): foragers, craft, stingers, brood, in the panel's order. Wax processing, the fifth, comes with #344; the old wax kind went with #340.
+- **A level adds 5%** (`strengthFactor` = `1 + adds × level`), each multiplier applied at one point in `src/engine/strength.ts`: foragers in `honeyPerWorker` (read by `harvestRate`, `honeyRate`, `cellHoneyRate`), craft in `builderWork` (passed to `builderPosts`), stingers in `strikePerSoldier`, brood in `hatchRate` as before.
+- **Prices**: 50 honey on Propylaia, 88 on Lilith, ×1.5 a level, rounded a level at a time (`levelPrice`, `levelsPrice`, `levelsCovered`); past Lilith, Lilith's × `ladder.prices^place`. #321's `first: 1500` on stingers is gone.
+- **Several at once**: `buyLevel {kind, levels?}`, `levels` a whole number from 1 or `'all'`. The panel (`src/ui/Strength.tsx`) gives each row three buttons: the next level, the next five (`SEVERAL`), all the honey covers.
+- **Readouts**: `name · level · effect +5% · now → next` with craft as the builders' work a second; the Inspector's `Level` line adds the builders' work (`· 2/s`), the Heart gains `Hatching · 12/h`; the Grimoire has `Foragers` and `Craft` entries with the strength panel.
+- **Saves**: version 16, `MIGRATIONS[15]` (`withFourKinds`) adds foragers and craft at 0. `src/save/strength-kinds-save.test.ts` covers it.
+- **Shows**: a new game's 160 honey covers a level, so the strength section and the allowance point's button are on the first screen (`disclosure.test.tsx` counts them; #346 settles the nine).
+
+**Improvised** (spec 05, **Chosen where the text was open**)
+
+- "Several" is five; the "all" button reads `All` and is disabled while the honey covers none.
+- The panel writes a rate under 10 to the hundredth, so a level's 5% of 0.6 honey/s shows (`0.6 → 0.63/s`).
+- Brood is read on the Heart, where new bees come out.
+- The plain player still buys one level at a time; ties go to the panel's order.
+- `src/pace/run.test.ts`'s grown hive has the soldiers' cap off: at 5% a level, stingers alone no longer carried it to a deposit in 2.5 hours.
+
+**Pace**: not run (the ticket says so). The levels are far cheaper and far weaker than #321's; the pins move.
+
+**Checks**: `npm run check`, `npm test`.
+
+### #341 Strike across edges, harrying and elites
+
+**Built**: spec 02's **Made exact: strike across edges, harrying and elites (#341)** sets the numbers and choices; `TUNING` carries them (`strike.harry`, `strike.harried`, `elites`, `played`, `recovery.shell` 0.0025). `strike.shares` and `rally.pull` are gone.
+
+- **The strike** (`src/engine/strike.ts`): `strikePlan` gives each front cell its edges (warmest first, `may` 4, or 2 into a close elite), ranks the front by the push (rally marker first, then `wide`, `heart` or `deposits`), hands soldiers out edge by edge to cells they beat, harries the lead with the rest (5% each, at most half) and leaves the others waiting. `struckIn`, `strikeOrder` and `hive.ts`'s `strikePlanOf` and `strikes` read it; `play` caches the plan for the second and recomputes it as the soldiers change. `front.ts` loses `strikableFront`, `strikesBy`, the shares and `Aim`.
+- **Elites** (`src/engine/elites.ts`): `Formation.elites`; stout holds ×1.5 (`fullShellHold`), close caps its edges at 2 (`edgeCap`, also in the soldiers' room), mending doubles its neighbours' recovery (`mendingOf` in `shellRecovery`). They act while their cell is hers.
+- **Propylaia as played**: 1,000 at every depth, her heart ×2, 0.25% recovery, two fixed ×4 deposits (`3,-2`, `4,2`) and nothing rolled (`TUNING.played`, read by `shellOn`); stout `4,0`, close `5,1`, mending `6,-1`.
+- **The rally marker** stands only on her cells (`mayRally`), and `play` clears it when its cell is taken.
+- **Readouts**: the orders' strike reads the lead's (`strike 2.8/s`); the stingers row reads the strike that lands now (Σ `struckIn`), not soldiers × stingers. The map's `FrontMarks.tsx` writes each edge's `n/m`, each elite's kind and `harried · N`; the Inspector gains `Elite` and `Edges` rows, and its hold row says `mending beside it` or `harried by N`. Soldiers post on the cell they strike from, harriers behind the lead, the rest at the Heart.
+- **Tests**: `strike.test.ts` (edges, beating recovery, harrying, the pushes, rally, close, mending, the stout door stalling a cold hive and falling sooner to harriers), `propylaia-played.test.ts` (the scripted player), `front-marks.test.tsx`. The tests of the shares are rewritten on Propylaia, where a new hive can strike; `ground.test-helper.ts`'s `lastCell` now builds the hive up and leaves her heart at 0.01, and `builtUp` warms a map for tests that need a struck front on Lilith.
+
+**Improvised** (spec 02, **Chosen where the text was open**)
+
+- A cell struck as hard as its hold falls though the strike doesn't beat its recovery.
+- An elite acts while its cell is hers, so one lost back would act again (#344 decides).
+- The rally marker only on her cells, cleared when taken, ranked by ground distance with no weight.
+- The fixed deposits at ×4; spec 06 leaves ×2 open.
+- Lilith's as-played numbers are not built (`TUNING.played` is where they go): her derived holds and 0.7-a-step cold front stall a new hive, so Lilith tests that need a strike use `builtUp` and small holds.
+- The spur still multiplies the strike until #342.
+- The Inspector stays within five lines: mending and harrying are said on the hold row, not rows of their own.
+
+**Pace**: not run (the ticket says so). The scripted player (a new game's orders, sessions of 25 minutes, nothing bought) takes Propylaia at 4:20:42 played, in its 11th session: her door `3,0` at about 58 minutes, the stout `4,0` struck at about 70 with harriers, the court-to-heart run after. The target, about 1:20 within 1:10 to 1:45, waits on #342's buildings and a player who buys strength. The pace runner's plain player, which buys, takes her past 2:00 credited with #343 merged. `npm run measure -- --record` passes on Propylaia (`--shell propylaia`); on its default, Lilith, nothing is struck in 10 minutes now, so it fails with "no cell was struck".
+
+**Checks**: `npm run check`, `npm test`.
+
+### #342 Buildings on points: nursery, lodge, armoury and comb, their levels, and champions
+
+**Built**: spec 04's **Made exact: buildings on points, levels and champions (#342)** sets the numbers and choices; `TUNING` carries them (`allowance` 1, `strength.point` 1,225 ×2.2, `nursery`, `lodge`, `armoury`, `comb`, `nectary`, `raising`, `champions`).
+
+- **Points, no honey** (`src/engine/buildings.ts`, `placement.ts`): each kind costs 1 point; placing needs the point free and stands at once on held ground, or marks a site on hers. A site is raised one a second, nearest the Heart first, waiting for no honey. The allowance's base is 1; a point costs 1,225 honey on Lilith (700 on Propylaia), ×2.2 a point. Temenos pays for nothing.
+- **Kinds**: the nursery (3 nurses a level), the lodge (4 builders a level beyond the hive's own 4), the armoury (1 champion a level), the comb, and ♀'s nectary. A building's cell holds no workers, a comb's apart (`cellRoom`). Nurses and lodge builders work at their building's cell's warmth, the warmest places first (`src/engine/workplaces.ts`); craft (#343) quickens every builder.
+- **Levels** (`src/engine/build-up.ts`): `buildingLevels` by cell; `orderLevel` and `unorderLevel` keep the build-up order (`orders.buildUp`). The fastest 1–2 builders work its first entry in whole stretches (`hive.raising`), paid as they go; the rest build up cells.
+- **Champions** (`champions.ts`, `champion-post.ts`): `train` by hand in tending, or by itself in a session while `orders.train` is ticked; each from a soldier, 250 honey ×1.8. They stand beside the push's lead (`championPost`), and each adds a soldier's room to the edges there (`championEdges`), passed to #341's strike as `StrikeInput.extra` (`championsAt`) and counted in the soldiers' room; close elites take none.
+- **Retired**: the fort and the spur, with their rows, rules (`fortCovers`, `spurStrike`, the strike's `spurred`), Grimoire entries, map shapes and tests; `forbids` (Unwalled now binds the bounty alone); ♂1's grant. `src/words.test.ts` fails on either word outside the old saves' readers (`READS_RETIRED_KINDS`).
+- **UI**: the buildings section lists the kinds by points, the allowance with its point's button always, a row a standing building with levels (`nursery · level 1 of 3 · 1 ordered · work 120 of 300`, −/+), and the champions with `Train` and the tick box. The Inspector reads each kind with its level and room. New map silhouettes: the nursery a brood cell with an egg, the lodge a peaked roof, the armoury a shield. `?standing=armoury` (`npm run measure -- --armoury`) replaces the spur's.
+- **Pace runner**: the plain player buys a point whenever the honey covers one, places an armoury, a nursery and a lodge in turn on the poorest, warmest free held cell, orders every level, and buys strength as before (never the point). The fort moves and their target are gone.
+- **Saves**: version 17, `MIGRATIONS[16]` (`withBuildingPoints`), after #343's 16, a stop-gap until #350: forts and spurs, standing or marked, are dropped, the counts by kind recast, Fort and Spur unread; no levels, an empty build-up order, training on, no champions. `src/save/building-points-save.test.ts` covers it.
+
+**Improvised** (spec 04, **Chosen where the text was open**)
+
+- Room from the buildings' levels; the warmest places first, the hive's own builders before a lodge's.
+- The build-up order's builders are the fastest one or two, the honey checked after the second's harvest; an entry follows its building when moved and goes when it is taken down.
+- A building's cell takes no workers, the nectary's included; builders still build up its cell.
+- The champions' post, and the strike's push order read before their room is added, so the lead stays the cell the push points at.
+- Auto-training comes after recovery and before raising; champions are trained only from a soldier.
+- The plain player places on held ground only, so it raises no site: the pace runner's first deployment comes only from ground lost and retaken. Its build list leaves out the nectary.
+- A stand-down (#344) must call `roomsAfter` and keep the building's level entry; the armoury's champions past its room are tested through `takeDown`.
+
+**Pace**: not run (the ticket says so). Points replace the honey a building cost, and the plain player's buildings and champions take Propylaia sooner: the grown hive of `run.test.ts` now takes her heart within two credited hours.
+
+**Checks**: `npm run check`, `npm test`.

@@ -61,7 +61,7 @@ describe('the numbered shells (spec 08, Numbered shells)', () => {
     expect(entries).toHaveLength(growth.length);
     // Each numbered shell after × ladder.numbered.step a place.
     expect(holds[2]! / holds[1]!).toBeCloseTo(numbered.step, 9);
-    expect(levelPrice(shellAt(11), NO_STRENGTH, 'brood')).toBe(Math.round(15_000 * 1.75 ** 11));
+    expect(levelPrice(shellAt(11), NO_STRENGTH, 'brood')).toBe(Math.round(88 * 1.75 ** 11));
   });
 
   it('lays each out on her formation, her heart reachable from the Heart', () => {

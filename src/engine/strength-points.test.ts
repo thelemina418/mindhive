@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { acted } from './cadence.test-helper';
 import { saved } from './saved.test-helper';
-import { advance, advanceTo, allowance, apply, buildingsReadout, permits, showsStrength, strengthReadout, type GameState } from './engine';
+import { advance, advanceTo, allowance, apply, buildingsReadout, permits, strengthReadout, type GameState } from './engine';
 
 const MIN = 60_000;
 /** A 50-minute session saved: about 5 100 honey, enough for the first two points on Lilith (1 225 and 2 695) and not the third. */
@@ -62,9 +62,10 @@ describe('the allowance point’s readout (spec 04, The tended hive)', () => {
     expect(strengthReadout(buy(buy(s))).point).toEqual({ bought: 2, price: 5929, affordable: false });
   });
 
-  it('is not strength: a point bought does not show the strength panel', () => {
-    const bought = buy(saved(25));
-    expect(bought.honey.toNumber()).toBeLessThan(1500);
-    expect(showsStrength(bought)).toBe(false);
+  it('is not strength: a point bought raises no strength kind', () => {
+    const s = saved(25);
+    const bought = buy(s);
+    expect(bought.strength.levels).toEqual(s.strength.levels);
+    expect(bought.strength.points).toBe(s.strength.points + 1);
   });
 });

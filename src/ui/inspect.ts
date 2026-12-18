@@ -4,7 +4,7 @@
  * (`Deposit ×8 · Lilith’s · depth 4`), then label/value rows (`Hold` ·
  * `2 211 / 3 417 · recovers 6.8/s`).
  */
-import { achievementReadout, bees, buildingLevel, buildersNow, cellHoneyRate, cellRoom, gather, grantName, isAllowance, habitById, levelIn, planetReadout, PLANET_SYMBOL, type Planet, depthOf, fallsIn, frontWord, fullShellHold, HEART, heartOf, honeyRate, inBivouac, MOST_LEVELS, posts, POWER_NAMES, QUEEN_POWERS, scattered, shellOf, shellRecoveryOn, showsJelly, showsNurses, siteLine, siteWaits, strikes, TOP_LEVEL, TUNING, warmth, warmthAt, type BuildingKind, type GameState } from '../engine/engine';
+import { achievementReadout, bees, buildingLevel, buildersNow, hatchingNow, cellHoneyRate, cellRoom, gather, grantName, isAllowance, habitById, levelIn, planetReadout, PLANET_SYMBOL, type Planet, depthOf, eliteAt, fallsIn, mendingOf, frontWord, fullShellHold, HEART, heartOf, honeyRate, inBivouac, MOST_LEVELS, posts, POWER_NAMES, QUEEN_POWERS, scattered, shellOf, shellRecoveryOn, showsJelly, showsNurses, siteLine, siteWaits, strikePlanOf, strikes, TOP_LEVEL, TUNING, warmth, warmthAt, type BuildingKind, type EliteKind, type GameState } from '../engine/engine';
 import { fmt, fmtRate, perSecond } from '../engine/num';
 import { levelList } from './format';
 
@@ -100,17 +100,25 @@ export function workerRow(state: GameState, key: string): Row | null {
 
 /**
  * A held cell's level and the work toward its next, with the builders on it
- * (spec 02, The tended hive, Seen on the map): `Level` · `1 · 120 / 600 ·
- * 2 builders`, or `3` at the top. The Heart has none; null there and on the
- * shell's cells.
+ * and their work a second, craft's levels with it (spec 02, The tended hive,
+ * Seen on the map; spec 05, Made exact #343): `Level` · `1 · 120 / 600 ·
+ * 2 builders · 2/s`, or `3` at the top. The Heart has none; null there and
+ * on the shell's cells.
  */
 export function levelRow(state: GameState, key: string): Row | null {
   if (key === HEART || state.map.cells[key]?.side !== 'hive') return null;
   const level = levelIn(state.levels, key);
   if (level >= TOP_LEVEL) return { label: 'Level', value: String(level) };
   const work = Math.floor(state.levels[key]?.work ?? 0);
-  const builders = buildersNow(state).filter((b) => b.key === key).length;
-  return { label: 'Level', value: [String(level), `${work} / ${TUNING.levels.work[level]}`, ...(builders > 0 ? [count(builders, 'builder')] : [])].join(' · ') };
+  const builders = buildersNow(state).filter((b) => b.key === key);
+  const at = builders.length > 0 ? [count(builders.length, 'builder'), perSecond(builders.reduce((n, b) => n + b.rate, 0))] : [];
+  return { label: 'Level', value: [String(level), `${work} / ${TUNING.levels.work[level]}`, ...at].join(' · ') };
+}
+
+/** The hatching on the Heart during an attempt, bees an hour, the brood's levels with it (spec 05, Made exact #343): `Hatching` · `12/h`. Null elsewhere and in the bivouac. */
+export function hatchingRow(state: GameState, key: string): Row | null {
+  if (key !== HEART || inBivouac(state)) return null;
+  return { label: 'Hatching', value: perSecond(3600 * hatchingNow(state)).replace(/\/s$/, '/h') };
 }
 
 /** A held cell's warmth, to two places (`Warmth` · `0.7`). Null on the shell's cells. */
@@ -131,14 +139,18 @@ function clock(seconds: number): string {
 const times = (x: number): string => String(Math.round(x * 100) / 100);
 
 /**
- * A shell cell's hold against its full hold, and its recovery (`Hold` ·
- * `2 211 / 3 417 · recovers 6.8/s`). The hive's cells no longer recover or
- * are pushed back (#340): null for them.
+ * A shell cell's hold against its full hold, and what it recovers now and
+ * why (`Hold` · `2 211 / 3 417 · recovers 6.8/s`, and `· mending beside it`,
+ * `· harried by 10`; #341). The hive's cells no longer recover or are pushed
+ * back (#340): null for them.
  */
 export function holdRow(state: GameState, key: string): Row | null {
   const cell = state.map.cells[key];
   if (cell?.side !== 'shell') return null;
-  return { label: 'Hold', value: `${fmt(cell.hold)} / ${fmt(fullShellHold(shellOf(state), key))} · recovers ${perSecond(shellRecoveryOn(state, key))}` };
+  const shell = shellOf(state);
+  const plan = inBivouac(state) ? null : strikePlanOf(state);
+  const why = [mendingOf(shell, state.map.cells, key) > 1 ? 'mending beside it' : null, plan?.lead === key && plan.harriers > 0 ? `harried by ${plan.harriers}` : null].filter((w) => w !== null);
+  return { label: 'Hold', value: [`${fmt(cell.hold)} / ${fmt(fullShellHold(shell, key))}`, `recovers ${perSecond(shellRecoveryOn(state, key))}`, ...why].join(' · ') };
 }
 
 /** The strike on a shell cell and when it falls: `Strike` · `21/s · falls in 4:10`, or `· won’t fall`. Null where nothing strikes. */
@@ -148,6 +160,25 @@ export function strikeRow(state: GameState, key: string): Row | null {
   if (!cell || strike === undefined) return null;
   const steps = fallsIn(cell.hold.toNumber(), strike, shellRecoveryOn(state, key));
   return { label: 'Strike', value: `${perSecond(strike)} · ${steps === null ? 'won’t fall' : `falls in ${clock(steps)}`}` };
+}
+
+/** What each elite kind does, as its row reads (spec 02, The tended hive, Elites). */
+const ELITE_LINES: Readonly<Record<EliteKind, string>> = {
+  stout: `holds ×${TUNING.elites.stout}`,
+  close: `${TUNING.elites.close} soldiers an edge`,
+  mending: `her cells beside it recover ×${TUNING.elites.mending}`,
+};
+
+/** A cell of hers that is an elite, its kind and what it does: `Elite · stout · holds ×1.5`. Null elsewhere. */
+export function eliteRow(state: GameState, key: string): Row | null {
+  const kind = eliteAt(shellOf(state), state.map.cells, key);
+  return kind === null ? null : { label: 'Elite', value: `${kind} · ${ELITE_LINES[kind]}` };
+}
+
+/** Each edge into a front cell of hers, warmest first, as soldiers striking across it of those that may: `Edges · 4 of 4 · 2 of 4`. Null off the front. */
+export function edgesRow(state: GameState, key: string): Row | null {
+  const cell = strikePlanOf(state).front.find((c) => c.key === key);
+  return cell ? { label: 'Edges', value: cell.edges.map((e) => `${e.soldiers} of ${e.may}`).join(' · ') } : null;
 }
 
 /**
@@ -199,8 +230,22 @@ export const inspection = (state: GameState, key: string): Readout => ({
   head: cellLine(state, key),
   rows: inBivouac(state)
     ? // In the bivouac the map is the chosen shell's ground, with no bees on it: a shell cell's hold.
-      [state.map.cells[key]?.side === 'shell' ? holdRow(state, key) : null, scatteredRow(state, key)].filter(present)
-    : [levelRow(state, key), warmthRow(state, key), workerRow(state, key), buildingRow(state, key), waitsRow(state, key), holdRow(state, key), strikeRow(state, key), queenRow(state, key), achievementsRow(state, key), scatteredRow(state, key)].filter(present),
+      [state.map.cells[key]?.side === 'shell' ? holdRow(state, key) : null, eliteRow(state, key), scatteredRow(state, key)].filter(present)
+    : [
+        levelRow(state, key),
+        warmthRow(state, key),
+        workerRow(state, key),
+        hatchingRow(state, key),
+        buildingRow(state, key),
+        waitsRow(state, key),
+        holdRow(state, key),
+        eliteRow(state, key),
+        strikeRow(state, key),
+        edgesRow(state, key),
+        queenRow(state, key),
+        achievementsRow(state, key),
+        scatteredRow(state, key),
+      ].filter(present),
 });
 
 /** The Inspector's readout for a cell as lines, `label · value` (`inspection`). */

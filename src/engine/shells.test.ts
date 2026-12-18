@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { depthOf, fullShellHold, groundOf, heartOf, initialState, layOut, levelPrice, NO_STRENGTH, SHELLS, shellAt, shellById, shellOf, TUNING } from './engine';
+import { pointPrice } from './strength';
 import { rectangle } from './formation';
 import { RECTANGLES_BEFORE_304 } from './shells';
 
@@ -69,13 +70,13 @@ describe('the shells (spec 06, Shells)', () => {
     expect(groundOf(propylaia, LILITH_RECTANGLE.formation.cells.reduce((o, k) => ({ ...o, [k]: {} }), {}))).toBe(propylaia);
   });
 
-  it('lays Propylaia’s court deposit, ×4 at 3,-2, on every seed, and rolls every other cell as the seed always did', () => {
-    const propylaia = shellById('propylaia');
-    const { deposits: _fixed, ...bare } = propylaia.formation;
-    const unfixed = { ...propylaia, formation: bare };
+  it('lays a fixed deposit in place of its roll, and rolls every other cell as the seed always did', () => {
+    // Lilith's ground with Propylaia's way of fixing a deposit: 3,-2 ×8 on every seed, the rest unchanged.
+    const lilith = shellById('lilith');
+    const fixed = { ...lilith, formation: { ...lilith.formation, deposits: { '3,-2': 8 as const } } };
     for (const seed of [0, 1, 2, 3, 4, 5, 6, 7]) {
-      const [cells, rolled] = [layOut(seed, propylaia).cells, layOut(seed, unfixed).cells];
-      expect(cells['3,-2']!.yield).toBe(4);
+      const [cells, rolled] = [layOut(seed, fixed).cells, layOut(seed, lilith).cells];
+      expect(cells['3,-2']!.yield).toBe(8);
       for (const key of Object.keys(cells)) if (key !== '3,-2') expect(cells[key]!.yield, key).toBe(rolled[key]!.yield);
     }
   });
@@ -118,14 +119,12 @@ describe('the shells (spec 06, Shells)', () => {
   });
 
   it('prices strength and buildings at Lilith’s × `ladder.prices` a place, rounded to whole honey', () => {
-    // Lilith keeps spec 05's prices: the first level of brood 15 000. The first stingers level is 1 500 on every shell (#321), its next 50 000 × the shell's prices. A building costs no honey (spec 04, The tended hive).
+    // Strength's levels are 50 on Propylaia and 88 on Lilith, each ×1.5 (#343; strength.test.ts), and past her Lilith's × the shell's prices; so is the allowance point, 1 225 on Lilith. A building costs no honey (spec 04, The tended hive).
     for (const s of SHELLS) {
       const factor = TUNING.ladder.prices ** s.place;
-      expect(levelPrice(s, NO_STRENGTH, 'brood')).toBe(Math.round(15_000 * factor));
-      expect(levelPrice(s, NO_STRENGTH, 'stingers')).toBe(1500);
-      expect(levelPrice(s, { ...NO_STRENGTH, levels: { ...NO_STRENGTH.levels, stingers: 1 } }, 'stingers')).toBe(Math.round(50_000 * factor));
+      expect(pointPrice(s, NO_STRENGTH)).toBe(Math.round(1225 * factor));
     }
-    // #269's tables: ×1.75 a place, so Gha'agsheblah's first brood level costs 15 000 × 1.75^6.
-    expect(levelPrice(shellById('ghagsheblah'), NO_STRENGTH, 'brood')).toBe(430_844);
+    // ×1.75 a place past Lilith: Gha'agsheblah's first brood level costs 88 × 1.75^6.
+    expect(levelPrice(shellById('ghagsheblah'), NO_STRENGTH, 'brood')).toBe(2_528);
   });
 });

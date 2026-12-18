@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { advance, advanceTo, fallen, front, fullShellHold, goal, heartOf, mapCells, returnReport, shellById, strikes, type Cell, type GameState } from './engine';
+import { advance, advanceTo, fallen, front, fullShellHold, goal, returnReport, shellById, shellRecoveryOn, strikePlanOf, strikes, type GameState } from './engine';
 import { acted } from './cadence.test-helper';
-import { crafted, LILITH_HEART } from './ground.test-helper';
+import { crafted, lastCell as lastCellOf, LILITH_HEART } from './ground.test-helper';
 import { D } from './num';
 
 const MIN = 60_000;
@@ -13,22 +13,19 @@ const focused = (state: GameState): GameState => acted(advanceTo(state, 0), { ty
 /** `state` with the soldiers' cap turned off, in tending at 0: every soldier the share gives strikes. */
 const uncapped = (state: GameState): GameState => acted(advanceTo(state, 0), { type: 'setCapped', capped: false, at: 0 });
 
-/** Gha'agsheblah (seed 5) with the hive holding every cell but her heart, struck down to a hold of 1: she falls in the first second struck. */
-const lastCell = (): GameState => {
-  const heart = heartOf(GHA);
-  const cells: Record<string, Partial<Cell>> = Object.fromEntries(mapCells(GHA).map(({ key }) => [key, key === heart ? { hold: D(1) } : { side: 'hive', yield: 1 }]));
-  return crafted(cells, 400, 'ghagsheblah');
-};
+/** Gha'agsheblah's last cell (`lastCell`): she falls in the first second struck. */
+const lastCell = (): GameState => lastCellOf('ghagsheblah');
 
 describe('a later shell in play (spec 06, Shells)', () => {
-  it('is struck by the soldiers on its own front, at its own holds', () => {
-    // A new game's 4 soldiers never bring her holds down (#340); 400 bees with the cap off (160 soldiers) do.
+  it('recovers at her own holds, and is taken on her own front', () => {
+    // Her cells hold far past what 4 soldiers to an edge beat (#341): one struck down by hand to 0.01 is taken outright.
     const s = uncapped(crafted({}, 400, 'ghagsheblah'));
-    const struck = Object.keys(strikes(s));
-    expect(struck.length).toBeGreaterThan(0);
-    for (const key of struck) expect(front(s)).toContain(key);
-    const later = advance(s, 60, 'focus');
-    expect(struck.some((key) => later.map.cells[key]!.hold.toNumber() < fullShellHold(GHA, key).toNumber())).toBe(true);
+    const key = strikePlanOf(s).lead!;
+    // Every cell of her front recovers 0.25% of her own full hold; the one the push points at is harried to half that.
+    for (const k of front(s)) expect(shellRecoveryOn(s, k)).toBeCloseTo((k === key ? 0.5 : 1) * 0.0025 * fullShellHold(GHA, k).toNumber(), 9);
+    const weak = { ...s, map: { ...s.map, cells: { ...s.map.cells, [key]: { ...s.map.cells[key]!, hold: D(0.01) } } } };
+    expect(Object.keys(strikes(weak))).toEqual([key]);
+    expect(advance(weak, 1, 'focus').map.cells[key]!.side).toBe('hive');
   });
 
   it('falls when its own heart is taken, and not at Lilith’s', () => {
@@ -56,9 +53,11 @@ describe('a later shell in play (spec 06, Shells)', () => {
   it('is named by the return report: its fall, and the cells to its heart', () => {
     const fell = acted(advanceTo(focused(lastCell()), 2 * MIN), { type: 'endFocus', at: 2 * MIN });
     expect(returnReport(fell)[0]).toEqual({ kind: 'falls', name: "Gha'agsheblah falls", value: '1 min in', detail: null });
-    // Samael's heart is 20 cells from the Heart along the ground; the hive holds ground within 1 of the Heart. A new game stalls (#340);
-    // 400 bees with the cap off (160 soldiers) take more in 50 minutes.
-    const ended = acted(advanceTo(focused(uncapped(crafted({}, 400, 'samael'))), 50 * MIN), { type: 'endFocus', at: 50 * MIN });
+    // Samael's heart is 20 cells from the Heart along the ground; the hive holds ground within 1 of the Heart. Her front
+    // struck down by hand to 0.01 is taken in the first second.
+    const samael = crafted({}, 400, 'samael');
+    const weak = Object.fromEntries(front(samael).map((k) => [k, { ...samael.map.cells[k]!, hold: D(0.01) }]));
+    const ended = acted(advanceTo(focused({ ...samael, map: { ...samael.map, cells: { ...samael.map.cells, ...weak } } }), 50 * MIN), { type: 'endFocus', at: 50 * MIN });
     const line = returnReport(ended).find((l) => l.kind === 'heart');
     expect(line).toMatchObject({ name: 'Samael', detail: 'was 19' });
     expect(line?.value).toMatch(/^\d+ cells? to her heart$/);

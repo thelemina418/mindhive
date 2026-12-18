@@ -5,6 +5,7 @@
 import type { Planet } from './planets';
 import type { NewHabit } from './plan';
 import type { BuildingKind, Kept, Length, Push, QueenPower, StrengthKind, VowId, Want } from './state';
+import type { Levels } from './buying';
 import type { ShellId } from './shells';
 import type { Concept } from './grimoire';
 
@@ -66,8 +67,8 @@ export type Action =
   | { readonly type: 'setTraining'; readonly on: boolean; readonly at: number }
   /** One champion trained by hand from a soldier, its honey paid. */
   | { readonly type: 'train'; readonly at: number }
-  /** One level of a strength kind bought with honey: its price paid, the kind raised by one (spec 05). */
-  | { readonly type: 'buyLevel'; readonly kind: StrengthKind; readonly at: number }
+  /** Levels of one strength kind bought with honey (spec 05, Made exact #343): `levels` of them (one when left out), or `'all'` the honey covers, each level's price paid. */
+  | { readonly type: 'buyLevel'; readonly kind: StrengthKind; readonly levels?: Levels; readonly at: number }
   /** One allowance point bought with honey: its price paid, the allowance raised by one (spec 05). */
   | { readonly type: 'buyPoint'; readonly at: number }
   /** The swarm (spec 06): the attempt left, fallen or standing, for the bivouac. */

@@ -4,11 +4,12 @@
  * beside the push's first cell whose warmth reaches the most of that cell's
  * edges, and each edge of the cell they stand on and of the held cells
  * beside it takes one more soldier for each champion, an edge into a close
- * elite none. The strike's hook (`championEdges`): the soldiers' room counts
- * it now, and the strike across the edges (#341) adds it to each edge's cap.
- * Pure.
+ * elite none (`championEdges`). The strike across the edges adds it to each
+ * edge's cap (`championsAt`), and the soldiers' room counts it. Pure.
  */
-import { byKey, frontOf, strikeOrder } from './front';
+import { byKey, frontOf } from './front';
+import { edgeCap } from './elites';
+import { strikeOrder, type EdgeExtra } from './strike';
 import { neighbours, type Cell } from './map';
 import { shellOf, type Shell } from './shells';
 import { rallyInEffect } from './rally';
@@ -19,10 +20,16 @@ import type { GameState } from './state';
 
 type Cells = Readonly<Record<string, Cell>>;
 
-/** Whether a cell of hers is a close elite, which takes no champion's soldier: none until the elites are placed (#341). */
+/** Whether a cell of hers is a close elite, which takes no champion's soldier. */
 export type Closed = (key: string) => boolean;
 
 const NONE_CLOSED: Closed = () => false;
+
+/** The close elites of `cells`: each cell whose edges take fewer than `castes.perEdge` (`edgeCap`). */
+export const closedIn =
+  (shell: Shell, cells: Cells): Closed =>
+  (key) =>
+    edgeCap(shell, cells, key) < TUNING.castes.perEdge;
 
 /**
  * The held cell the champions stand on, beside `lead`, the push's first cell:
@@ -50,6 +57,12 @@ export const championEdges =
 export const championsAtWork = (state: Pick<GameState, 'hive' | 'buildings' | 'buildingLevels'>): number =>
   Math.min(state.hive.champions, TUNING.armoury.room * levelsOf(state.buildings, state.buildingLevels, 'armoury'));
 
+/** The strike's hook (`StrikeInput.extra`): for the push's first cell `lead`, the soldiers `champions` add across each edge of the front, standing beside it (`championPost`), close elites taking none. */
+export const championsAt =
+  (shell: Shell, cells: Cells, warmth: Warmth, champions: number) =>
+  (lead: string | null): EdgeExtra =>
+    championEdges(shell, lead === null || champions === 0 ? null : championPost(shell, cells, warmth, lead), champions, closedIn(shell, cells));
+
 /** The soldiers' room the `champions` on `post` add over every edge of the front in `cells`. */
 export function championsRoomIn(shell: Shell, cells: Cells, post: string | null, champions: number, closed: Closed = NONE_CLOSED): number {
   const edge = championEdges(shell, post, champions, closed);
@@ -62,12 +75,13 @@ export function championsRoomIn(shell: Shell, cells: Cells, post: string | null,
 export function championPostNow(state: GameState): string | null {
   const shell = shellOf(state);
   const cells = state.map.cells;
-  const lead = strikeOrder(shell, cells, { push: state.orders.push, rally: rallyInEffect(state) })[0];
+  const lead = strikeOrder(shell, cells, { push: state.orders.push, rally: rallyInEffect(state), levels: state.levels })[0];
   return lead === undefined ? null : championPost(shell, cells, warmthOf(shell, cells, state.levels), lead);
 }
 
 /** The soldiers' room the champions add now. */
 export function championsRoom(state: GameState): number {
   const champions = championsAtWork(state);
-  return champions === 0 ? 0 : championsRoomIn(shellOf(state), state.map.cells, championPostNow(state), champions);
+  const shell = shellOf(state);
+  return champions === 0 ? 0 : championsRoomIn(shell, state.map.cells, championPostNow(state), champions, closedIn(shell, state.map.cells));
 }
