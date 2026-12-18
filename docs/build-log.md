@@ -6156,6 +6156,28 @@ No pace change: UI only.
 
 **Checks**: `npm run check`, `npm test`, `npm run measure -- --record`.
 
+### #346 Disclosure in the tended hive: a control appears when its thing exists
+
+**Built**: decided by the author on 2026-12-18 (`philosophy.md`, Disclosure; spec 04, The tended hive, Not settled by the prototype); spec 06's **Propylaia and Hekate** is made exact for where a line sits.
+
+- **The nine** (`src/ui/disclosure.test.tsx`): a new game's first screen holds philosophy's seven, the Buildings section and Strength, and nothing else: the panel's sections are Orders, Buildings, Strength; no wax, champions, build-up order, nurses' choice, planets, views, Swarm or Hekate line; the Inspector blank. #343's Strength and point button and #340's Goal `Place a comb on a deposit` stand.
+- **What exists** (`src/engine/disclosure.ts`, pure): `disclosedNow` lists the things of the tended hive that exist, in the panel's order: `wax` (`showsWalls`), `buildings`, `strength`, `nurses` (`showsNurses`), `champions` (`showsChampions`), `buildUp` (a building stands).
+- **Kept by the page** (`src/ui/disclosure.ts`, `pageDisclosure`, `disclose`): App keeps what it has disclosed while open, replacing Column's set of sections. Orders takes `nursing` and Buildings `champions` from it, so the nurses' rows and the champions' line stay in place when their thing goes (a nursery or armoury taken down).
+- **Nothing of wax on Propylaia**: already so by #344 (`Shell.husks` null); `src/ui/disclosure-controls.test.tsx` pins it on a grown hive, the Inspector on several cells included, against Lilith where all four show.
+- **Hekate's line**: `HEKATE_LINES`, one table by topic (`threshold` and each thing), shipped empty; `hekateLines` picks those met and not heard. `Hekate.tsx` draws them in the Inspector's strip while it is blank (`class="inspector"`, same height), so nothing moves and the map is never covered. App takes an optional `hekate` table for tests.
+
+**Improvised**
+
+- **Page lifetime, not the save**: met and heard lines, and controls kept after their thing goes, live in the open page, as Column's sections already did. A saved field would need a save version while #350 rebuilds the save; the lines ticket or #350 can move `heard` into the save. Meanwhile a thing first met while the tab was closed has its line missed, and a reload re-derives the controls.
+- **When a line goes**: at the next focus session's start (the lines shown before it are heard), so it is seen through a whole tending and never stops play.
+- **Several due at once** (the threshold, Buildings, Strength on the first screen) are shown together, one paragraph each, in the table's order.
+- **Where**: the Inspector's blank strip. A cell pointed at or selected takes it; the lines wait under it.
+- The build-up order needs no keeping: its rows are its buildings', and a building that goes leaves the order (spec 04).
+
+**Pace**: not run (the ticket says so). Nothing in the engine's play moved.
+
+**Layout**: the frame is unchanged (the table is empty, and a line would take the Inspector's place at its size), so `npm run measure -- --layout` was not run.
+
 ### #350 The save for the tended hive: a new version, and an attempt in progress begins again
 
 **Built**: spec 04's **An attempt in progress when the tended hive arrives begins again** (The tended hive, Not settled by the prototype).

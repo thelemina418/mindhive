@@ -21,6 +21,7 @@ import { orderLevel, unorderLevel } from './build-up';
 import { setTraining, train } from './champions';
 import { setKeep } from './walls';
 export { alarm, alarmReadout, frontWalls, keepReadout, mayKeep, scaffoldNow, showsWalls, wallsCapNow, type AlarmReadout, type FrontWalls } from './walls';
+export { DISCLOSED, disclosedNow, HEKATE_LINES, HEKATE_TOPICS, hekateLines, type Disclosed, type HekateLine, type HekateTopic } from './disclosure';
 import { swarm } from './swarm';
 import { chooseShell, leaveBivouac } from './bivouac';
 import { buyPower } from './queen';

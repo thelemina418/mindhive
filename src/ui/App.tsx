@@ -1,6 +1,6 @@
 import { useSignal, type ReadonlySignal, type Signal } from '@preact/signals';
 import { useEffect, useRef } from 'preact/hooks';
-import { goal, hasUnseen, inBivouac, permits, waitsFor, showsBeganAgain, showsCarried, showsOpening, type Action, type BuildingKind, type GameState } from '../engine/engine';
+import { goal, hasUnseen, inBivouac, permits, waitsFor, showsBeganAgain, showsCarried, showsOpening, type Action, type BuildingKind, type GameState, type HekateTopic } from '../engine/engine';
 import type { Refusal } from '../save/store';
 import { AlmanacView } from './Almanac';
 import { ledgerLines } from './inspect';
@@ -17,7 +17,9 @@ import { Opening } from './Opening';
 import { Carried } from './Carried';
 import { BegunAgain } from './BegunAgain';
 import { Grimoire, type Page } from './Grimoire';
-import { Column, type Section } from './Column';
+import { Column } from './Column';
+import { disclose, pageDisclosure } from './disclosure';
+import { Hekate } from './Hekate';
 import { PlanetRow } from './PlanetRow';
 import { listenForSheetDismissal, type BeginDraft } from './BeginFocusDialog';
 
@@ -34,6 +36,8 @@ export interface AppProps {
   /** The cell clicked into the Inspector, a planet clicked in the planet row, or null. */
   selected: Signal<string | null>;
   saves: { exportText: () => string; importText: (text: string) => true | Refusal; clearSave: () => void };
+  /** Hekate's lines by topic: `HEKATE_LINES` unless a test names its own. */
+  hekate?: Readonly<Partial<Record<HekateTopic, string>>> | undefined;
 }
 
 /** Whether the Almanac and the Grimoire are disclosed: once the history holds an entry, an imported save's included. Habits alone do not disclose them. */
@@ -59,7 +63,7 @@ export const showsAlmanac = (s: GameState): boolean => s.history.length > 0;
  * panel stay live, and the views open as in tending. A breather is a mode of the
  * session bar, not a screen: the map stays live through it, as in focus.
  */
-export function App({ state, dispatch, now, wall = now, view, selected, saves }: AppProps) {
+export function App({ state, dispatch, now, wall = now, view, selected, saves, hekate }: AppProps) {
   const s = state.value;
   // The Begin focus sheet's draft while it is open: UI state, never saved.
   const begin = useSignal<BeginDraft | null>(null);
@@ -74,8 +78,8 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves }:
   const viewport = useSignal<Viewport>(FIT);
   // The cell a mouse points at on the map, previewed in the Inspector over the one selected (#302): UI state, never saved.
   const pointed = useSignal<string | null>(null);
-  // The tending panel's sections disclosed while the page is open: a section appears once and stays in its place. UI state, never saved.
-  const disclosed = useRef(new Set<Section>(['orders']));
+  // What the page has disclosed while it is open, and Hekate's lines met and heard (#346): a section or control appears once and stays in its place. UI state, never saved.
+  const page = useRef(pageDisclosure(s));
   const pickArmed = moving.value !== null;
   useEffect(() => (pickArmed ? cancelPick(document, moving) : undefined), [pickArmed, moving]);
   const anyArmed = pickArmed || armed.value !== null;
@@ -95,6 +99,9 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves }:
   if (showsOpening(s)) return <Opening dispatch={dispatch} now={now} />;
   if (showsCarried(s)) return <Carried state={s} dispatch={dispatch} now={now} />;
   if (showsBeganAgain(s)) return <BegunAgain state={s} dispatch={dispatch} now={now} />;
+  const lines = disclose(page.current, s, hekate);
+  // The cell the Inspector reads; with none, its blank strip is where Hekate's lines are shown (#346).
+  const inspected = pointed.value ?? selected.value;
   return (
     // The hive screen never scrolls from 768×600 (frame.css); the Almanac and the Grimoire scroll as pages.
     <div class="screen" data-frame={screen === 'hive' || undefined}>
@@ -181,8 +188,8 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves }:
             )}
           </main>
           {/* The Inspector (#323): a strip beneath the ledger, over the map and the column; on a phone under the map. */}
-          <Inspector state={s} cell={pointed.value ?? selected.value} dispatch={dispatch} now={now} moving={moving} />
-          <Column state={s} dispatch={dispatch} now={now} armed={armed} disclosed={disclosed.current} />
+          {inspected === null && lines.length > 0 && !bivouac ? <Hekate lines={lines} /> : <Inspector state={s} cell={inspected} dispatch={dispatch} now={now} moving={moving} />}
+          <Column state={s} dispatch={dispatch} now={now} armed={armed} disclosed={page.current.disclosed} />
         </div>
       )}
       {/* The honesty and return reports, while owed: one modal over the whole screen on every view (#324). */}
