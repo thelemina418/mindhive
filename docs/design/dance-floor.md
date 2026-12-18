@@ -1,0 +1,101 @@
+# The dance floor
+
+What the game looks like once [ADR 0024](../adr/0024-the-look-is-the-dance-floor.md) is built. It is the reference for the redraw's tickets, and is folded into `DESIGN.md` and `philosophy.md` when the redraw is done. `GLOSSARY.md` binds every name here.
+
+Two drawings go with it. Open them in a browser; neither is code to copy.
+
+- [`dance-floor/marks.html`](dance-floor/marks.html): every mark the map draws, on the light sheet. Add `#dark` to the address for the dark sheet.
+- [`dance-floor/hive-screen.html`](dance-floor/hive-screen.html): the hive screen on Propylaia in tending, at 1440×900. It shows the arrangement and the manner. Its numbers are placeholders.
+
+## The sheet
+
+The game is a research diagram of a hive: a plain matte sheet, dark ink rules, paint for bees, ruled arcs for readings, dotted paths for whatever travels, a loose pencil ring for whatever is pointed at.
+
+| Role | Light sheet | Dark sheet |
+|---|---|---|
+| Ground | `#f4efe2` | `#1c1a16` |
+| Ink (text, rules) | `#22201c` | `#efe8d6` |
+| Soft ink (captions, effects) | `#5e584c` | `#a69e8c` |
+| Honey (the hive's cells, "this one is on") | `#e8a316` | `#e8a316` |
+| Paint (bees, the Heart) | `#d9542b` | `#e0603a` |
+| Her ground, by depth | `#5b6fd6` to `#344196` | `#6f82e6` to `#4757bf` |
+| Her heart | `#1a1f52` | `#3643a6` |
+| Marks on honey | `#22201c` | `#22201c` |
+| Marks on her ground | `#f4efe2` | `#f4efe2` |
+
+These are where the first ticket starts. It makes them exact, gives each shell her own cold hue, and holds every pair of text and ground to WCAG AA on both sheets.
+
+- **Light is the default.** The sheet follows the system's setting unless the player picks light or dark in the Almanac's settings. The choice is kept with the others there.
+- **Hue means side.** Honey and paint are the hive's. A shell's cold hue is hers. Nothing else on screen takes a hue, except that honey also fills the one control that is on.
+- **One face**: Jost, self-hosted, with tabular lining figures. Planet symbols keep their symbol face. Captions are small spaced capitals in soft ink; ledger figures are large.
+- **Controls** have a 1.5 px ink outline and a 3 px corner. Unavailable is soft ink with a faint outline; available is ink; pointed at is a pencil ring; on is filled with ink, or with honey for the session's control. Focus by keyboard shows a ring that is never the pencil ring.
+- **Rules divide, boxes don't.** Groups are separated by a ruled line and a caption. The one boxed region is the Inspector.
+
+## The map
+
+Nothing is written over a cell except a number. Four numbers are drawn, and no others:
+
+| Number | Where | When |
+|---|---|---|
+| Warmth | On the hive's cells of the front | Always |
+| Time left | In a struck cell | Only while it is falling |
+| Soldiers striking / how many may | On an edge | Only when the edge is not full |
+| Time to her next husk | In her heart | When she sends husks |
+
+Every other reading is a mark. `marks.html` draws each.
+
+| Reading | Mark |
+|---|---|
+| The hive's cell | Flat honey, paler as warmth falls |
+| The Heart | The one painted cell: a ring and a dot |
+| A cell's level | One to three pips at the foot of the cell |
+| A wall | One side of the hexagon inked thick, counted clockwise from the top. Six walls ink every side |
+| A wall the cell could hold | That side dotted |
+| A scaffold being filled | That side thin, with the wax laid so far inked along it |
+| A cell that would not stand the next husk | Her bite: a notch in her hue on the cell's side |
+| A husk | A dart in her hue on a dotted path, and a ring in her hue round the cell it is going to |
+| Her alarm | Ticks round her sigil, the steps reached inked |
+| Her ground | Her hue, darker with depth |
+| A deposit | One, two or three small hexagons for ×1, ×4, ×8 |
+| Stout | A solid block in the centre |
+| Close | Two brackets: a narrow gate |
+| Mending | A cross in a dotted ring |
+| A site | The building's mark in dashed outline |
+| A struck cell | Two arcs that follow the hexagon. Inner: strike, with a tick where her recovery stands; past the tick the cell is falling. Outer: the hold left |
+| A bee | Paint with an ink outline. Worker a dot, builder a diamond, soldier a dart pointing where it strikes, nurse a square. Small for one, large for ten, ringed for a hundred |
+| A champion | A star, each drawn singly |
+| Soldiers that harry | Hollow darts across the edge |
+| The rally marker | The waggle dance: a dotted figure of eight with a zigzag through it |
+| A building | One ink mark per kind, with one to three bars under it for its level |
+| Pointed at | A loose pencil ring |
+| Selected | A full ink outline |
+
+- **A mark keeps one size and one place** through tending, focus and a breather.
+- **Motion** keeps the three layers of `philosophy.md`. Nothing idles. An arc grows or shrinks along the hexagon. A pencil ring is drawn on in under 200 ms. A cell taken gets one short waggle, under 600 ms. With reduced motion each is an instant swap.
+- **Every mark reads on both sheets.** A wall on the dark sheet must not sink into the ground beside the cell.
+
+## The hive screen
+
+`hive-screen.html` draws it. From 1280×800 up, an ordinary tending needs no scrolling.
+
+- **Top strip**: the screens; honey with its rate; the bee count; the Goal; the session's control, over the panel's column. Nothing else.
+- **The map** fills the left. It does not move or change size between tending, focus and a breather.
+- **The Inspector** is one fixed block with the map, in a corner the formation leaves empty. It covers no cell and is never a tooltip. It keeps its size whatever it shows.
+- **The tending panel** is the right column, in four groups in this order:
+  1. **Bees**: the caste mix and the soldiers' share.
+  2. **Front**: push, the rally marker, champions, and the walls to keep once she sends husks.
+  3. **Build**: the allowance, the building kinds, the order builders build up in.
+  4. **Strength**.
+- **The panel and the map point at each other.** Pointing at or focusing a row rings its cells on the map: the Builders row rings the cells being built up, a building kind rings where it stands, Push rings the cells it ranks first. Selecting a cell rings the rows that act on it.
+- **A building is placed from either side**: pick the kind and then the cell, or pick the cell and then the kind.
+- **During focus** the panel's space gives the session's clock and what has been taken, built and lost. A ruled line along the map's foot fills over the session's length.
+
+## The other screens
+
+The Almanac, the Grimoire, the Bivouac, the opening, Hekate's lines and the reports take the sheet: its ground, ink, face and controls. Their arrangement changes only where the old one depended on the engraved look. The Grimoire explains each of the map's marks once, on the page for the thing it marks.
+
+## Bounds
+
+- Desktop from 1280×800. On a phone nothing may break.
+- No faces, mascots or scenery.
+- No tooltips. Colour is never the only signal. Every action is reachable by keyboard.

@@ -20,6 +20,8 @@ Settled in a design grilling on 2026-12-18. The author, after playing the tended
 - **Nothing is written over a cell except a number, and only four numbers are drawn**: warmth on the hive's cells of the front; the time left on a cell that is falling; soldiers striking against how many may, on an edge that is not full; the time to her next husk.
 - **Each elite kind has its own mark** and no word on the map. The word is in the Inspector, and the Grimoire explains each mark once.
 - **A struck cell's reading follows the hexagon**: one arc for strike against her recovery, one for the hold left. It replaces the teeth and the walls as long as a cell's hold.
+- **A cell's level is pips, a building's level is bars**, so neither is taken for the walls inked on a cell's sides.
+- **Motion: nothing idles.** The play is in the paint, the pencil rings and one short waggle when a cell is taken.
 - **Playful stops short of characters**: no faces, mascots or scenery.
 
 ## The screen
@@ -32,9 +34,10 @@ Settled in a design grilling on 2026-12-18. The author, after playing the tended
 
 ## Consequences
 
+- **[`docs/design/dance-floor.md`](../design/dance-floor.md) is the reference for the redraw**, with a drawing of every mark and of the hive screen.
 - **`DESIGN.md` and the Look section of `docs/design/philosophy.md` describe the old look until the redraw is built.** They are rewritten from what is built, not ahead of it. Where they disagree with this ADR, this ADR decides.
 - **`PRODUCT.md`'s brand commitment to an alchemical-engraving look is withdrawn.**
-- **The light sheet is the default**, chosen from where the game is played: a side window in a lit room through a working day. The dark sheet is the same drawing on dark ground, and every mark must read on both.
+- **The light sheet is the default**, chosen from where the game is played: a side window in a lit room through a working day. The dark sheet is the same drawing on dark ground, and every mark must read on both. The sheet follows the system's setting unless the player picks one in the Almanac's settings.
 - **The map's redraw (#345) is part of this**, with the top strip, the Inspector and the tending panel. The playtest (#351) waits on those.
 - **EB Garamond goes.** The new face is self-hosted like the old.
 

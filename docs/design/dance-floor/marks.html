@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Mindhive · The Dance Floor · marks</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jost:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#f4efe2;--ink:#22201c;--soft:#5e584c;--rule:#22201c38;--honey:#e8a316;--paint:#d9542b;--her:#5b6fd6;
+  --her1:#5b6fd6;--her2:#4758ba;--her3:#344196;--herheart:#1a1f52;--onhive:#22201c;--onher:#f4efe2}
+.dark{--paper:#1c1a16;--ink:#efe8d6;--soft:#a69e8c;--rule:#efe8d638;--paint:#e0603a;--her:#7d8ef0;
+  --her1:#6f82e6;--her2:#5a6cd4;--her3:#4757bf;--herheart:#3643a6}
+*{box-sizing:border-box;margin:0}
+body{width:1440px;background:var(--paper);color:var(--ink);font:400 15px/1.25 Jost,"Century Gothic",sans-serif;font-variant-numeric:tabular-nums lining-nums;padding:34px 40px 40px}
+h1{font-size:30px;font-weight:500;letter-spacing:-.01em}
+.sub{color:var(--soft);margin-top:4px;font-size:16px}
+h2{font-size:11px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:var(--soft);border-top:2px solid var(--ink);padding-top:9px;margin-top:26px}
+.row{display:grid;grid-template-columns:repeat(6,1fr);gap:0 8px}
+figure{padding:6px 0 4px}
+figure svg{display:block;width:100%;height:150px}
+figcaption b{display:block;font-size:16px;font-weight:500}
+figcaption span{display:block;font-size:13.5px;color:var(--soft);max-width:205px}
+text{font-family:Jost,sans-serif;font-weight:500;text-anchor:middle}
+.gap{stroke:var(--paper);stroke-width:2.5;stroke-linejoin:round}
+.hive{fill:var(--honey)}.heart{fill:var(--paint)}
+.h1{fill:var(--her1)}.h2{fill:var(--her2)}.h3{fill:var(--her3)}.hh{fill:var(--herheart)}
+.oh{fill:none;stroke:var(--onhive);stroke-linejoin:round;stroke-linecap:round}
+.ohf{fill:var(--onhive)}
+.or{fill:none;stroke:var(--onher);stroke-linejoin:round;stroke-linecap:round}
+.orf{fill:var(--onher)}
+.bee{fill:var(--paint);stroke:var(--onhive);stroke-width:1.2;stroke-linejoin:round}
+.cold{fill:none;stroke:var(--her)}
+.g{fill:var(--ink)}.gs{fill:none;stroke:var(--ink)}
+</style></head>
+<body>
+<h1>The Dance Floor · every mark on the map</h1>
+<p class="sub">One sheet of the readings the map gives. Only four of them are numbers: warmth, time left, soldiers striking, and her next husk.</p>
+<div id="out"></div>
+<script>
+if (location.hash === '#dark') document.documentElement.classList.add('dark');
+const V = r => [[0,-r],[.866*r,-r/2],[.866*r,r/2],[0,r],[-.866*r,r/2],[-.866*r,-r/2]];
+const f = n => +n.toFixed(2);
+const hex = (r, x=0, y=0) => 'M' + V(r).map(p => f(p[0]+x)+' '+f(p[1]+y)).join('L') + 'Z';
+const cell = (cls, r=50, x=0, y=0, extra='') => `<path class="gap ${cls}" d="${hex(r,x,y)}" ${extra}/>`;
+const side = (r, i, frac=1) => { const v=V(r), a=v[i], b=v[(i+1)%6]; return `M${f(a[0])} ${f(a[1])}L${f(a[0]+(b[0]-a[0])*frac)} ${f(a[1]+(b[1]-a[1])*frac)}`; };
+const walls = (full, part, room) => { let s=''; for (let i=0;i<6;i++){
+  if (i<full) s+=`<path class="oh" stroke-width="6" stroke-linecap="butt" d="${side(43,i)}"/>`;
+  else if (i===full && part) s+=`<path class="oh" stroke-width="1.4" d="${side(43,i)}"/><path class="oh" stroke-width="6" stroke-linecap="butt" d="${side(43,i,part)}"/>`;
+  else if (i<room) s+=`<path class="oh" stroke-width="1.6" stroke-dasharray="0 5" d="${side(43,i)}"/>`; } return s; };
+const mk = (shape, x, y, s) => ({
+  worker:`<circle class="bee" cx="${x}" cy="${y}" r="${s}"/>`,
+  builder:`<path class="bee" d="M${x} ${y-s*1.25}L${x+s*1.25} ${y}L${x} ${y+s*1.25}L${x-s*1.25} ${y}Z"/>`,
+  soldier:`<path class="bee" d="M${x-s} ${y-s*1.1}L${x+s*1.3} ${y}L${x-s} ${y+s*1.1}Z"/>`,
+  nurse:`<rect class="bee" x="${x-s}" y="${y-s}" width="${2*s}" height="${2*s}"/>`,
+  champion:`<path class="bee" d="${star(x,y,s*1.5)}"/>` })[shape];
+function star(x,y,R){let d='';for(let i=0;i<10;i++){const r=i%2?R*.45:R,a=-Math.PI/2+i*Math.PI/5;d+=(i?'L':'M')+f(x+r*Math.cos(a))+' '+f(y+r*Math.sin(a));}return d+'Z';}
+const tiers = shape => cell('hive') + mk(shape,-24,0,3.6) + mk(shape,-4,0,6.5) + mk(shape,22,0,6.5) + `<circle class="oh" cx="22" cy="0" r="13" stroke-width="1.3"/>`;
+const pips = n => Array.from({length:n},(_,i)=>`<circle class="ohf" cx="${(i-(n-1)/2)*8}" cy="33" r="2.5"/>`).join('');
+const bars = n => Array.from({length:n},(_,i)=>`<path class="oh" stroke-width="2.4" stroke-linecap="butt" d="M${(i-(n-1)/2)*10-3.5} 17h7"/>`).join('');
+const B = {
+  comb:`<path d="${hex(8.5,0,-11)}${hex(8.5,-8,3)}${hex(8.5,8,3)}"/>`,
+  nursery:`<path d="M-13-6A13 13 0 0 0 13-6"/><circle class="ohf" cx="0" cy="-9" r="4.2" stroke="none"/>`,
+  lodge:`<path d="M-13 12V-3L0-15 13-3V12Z"/>`,
+  armoury:`<path d="M0-18L6 12H-6ZM-12 1H12"/>`,
+  chandlery:`<path d="M-6-3H6V13H-6ZM0-19C5-13 3-9 0-8C-3-9-5-13 0-19Z"/>`,
+  nectary:`<path d="M0-18C8-6 11 0 11 3A11 11 0 0 1-11 3C-11 0-8-6 0-18Z"/>` };
+const bld = (k, lv) => cell('hive') + `<g class="oh" stroke-width="2.4" transform="translate(0 -9)">${B[k]}</g>` + bars(lv[0]) + pips(lv[1]);
+const rings = pips;
+const struck = (strike, holdPct, time) => cell('h1') + `<g class="or">
+  <path d="${hex(41)}" stroke-opacity=".35"/><path d="${hex(41)}" pathLength="100" stroke-width="4" stroke-linecap="butt" stroke-dasharray="${holdPct} 100"/>
+  <path d="${hex(31)}" stroke-opacity=".35"/><path d="${hex(31)}" pathLength="100" stroke="var(--honey)" stroke-width="4" stroke-linecap="butt" stroke-dasharray="${strike} 100"/>
+  <path d="${hex(31)}" pathLength="100" stroke-width="12" stroke-linecap="butt" stroke-dasharray="0 61.9 1.4 100"/></g>` +
+  (time ? `<text class="orf" y="6" font-size="16" font-weight="600">${time}</text>` : '');
+const drops = (n, x) => cell('h2', 27, x, 0) + [[0],[-6,6],[-9,0,9]][n-1].map(dx=>`<path class="or" stroke-width="1.4" d="${hex(5.5, x+dx, n===3&&dx===0?-5:n===3?4:0)}"/>`).join('');
+const ticks = (n, of) => Array.from({length:of},(_,i)=>{const a=-Math.PI/2+(i+.5)*2*Math.PI/of,c=Math.cos(a),s=Math.sin(a);
+  return `<path class="or" stroke-width="${i<n?3:1}" stroke-opacity="${i<n?1:.45}" stroke-linecap="butt" d="M${f(22*c)} ${f(-8+22*s)}L${f(28*c)} ${f(-8+28*s)}"/>`;}).join('');
+const sigil = `<g class="or" transform="translate(0 -8)" stroke-width="1.6"><circle r="16"/><path d="M-10-6H10L0 12Z"/><circle class="orf" r="2" stroke="none"/></g>`;
+
+const figs = [
+ ['The hive\'s ground', [
+  ['Held', 'Flat honey. The hive\'s.', cell('hive')],
+  ['Level 1', 'One pip at the foot of the cell.', cell('hive')+rings(1)],
+  ['Level 2', 'Two pips.', cell('hive')+rings(2)],
+  ['Level 3', 'Three pips: built up in full.', cell('hive')+rings(3)],
+  ['Warmth', 'Paler as it cools. A front cell also carries the number.', cell('hive',34,-30,0)+cell('hive',34,30,0,'fill-opacity=".5"')+`<text class="ohf" x="-30" y="5" font-size="13">1.00</text><text class="ohf" x="30" y="5" font-size="13">0.40</text>`],
+  ['Heart', 'The one painted cell.', cell('heart')+`<circle class="oh" r="15" stroke-width="1.5"/><circle class="ohf" r="4"/>`],
+ ]],
+ ['Walls, on the hive\'s cells of the front', [
+  ['2 walls of 3', 'A full wall inks one side. A dotted side is a wall it could hold.', cell('hive')+walls(2,0,3)],
+  ['Scaffold, filling', 'A thin side with wax laid along it so far.', cell('hive')+walls(2,.55,3)],
+  ['6 walls of 6', 'Three chandlery levels: every side inked.', cell('hive')+walls(6,0,6)],
+  ['Short of wax', 'Falls to the next husk. Her bite shows on the cell.', cell('hive')+walls(0,.4,3)+`<path d="M43.3-13L24 0 43.3 13" fill="var(--paper)" stroke="var(--her)" stroke-width="3" stroke-linejoin="round"/>`],
+  ['Husk', 'A dart on a dotted path, and a ring on the cell it is going to.', cell('hive',34,-56,6)+`<path class="cold" stroke-width="3" d="${hex(40,-56,6)}"/><path class="cold" stroke-width="2" stroke-linecap="round" stroke-dasharray="0 6" d="M92-40Q30-52-14-14"/><path d="M-14-14l17-3-9 13Z" fill="var(--her)" stroke="var(--ink)" stroke-width="1.2" stroke-linejoin="round"/>`],
+  ['Her heart', 'Time to her next husk, and her alarm in ticks: 6 of 15.', cell('hh')+sigil+ticks(6,15)+`<text class="orf" y="40" font-size="13">0:42</text>`],
+ ]],
+ ['Her ground', [
+  ['Depth', 'Darker where she holds harder.', cell('h1',27,-48,0)+cell('h2',27,0,0)+cell('h3',27,48,0)],
+  ['Deposit', 'Yield in drops: one, two or three for ×1, ×4, ×8.', drops(1,-48)+drops(2,0)+drops(3,48)],
+  ['Stout', 'Elite. A solid block: she holds half as much again.', cell('h2')+`<path class="orf" d="${hex(17)}"/>`],
+  ['Close', 'Elite. A narrow gate.', cell('h2')+`<path class="or" stroke-width="2.6" d="M-7-20H-17V20H-7M7-20H17V20H7"/>`],
+  ['Mending', 'Elite. Her cells beside it recover faster.', cell('h2')+`<path class="or" stroke-width="3.2" d="M0-18V18M-18 0H18"/><circle class="or" r="27" stroke-width="1.3" stroke-dasharray="0 5"/>`],
+  ['Site', 'A building placed ahead, in outline.', cell('h1')+`<g class="or" stroke-width="2" stroke-dasharray="4 4" transform="translate(0 -2)">${B.lodge}</g>`],
+ ]],
+ ['The contest', [
+  ['Struck, falling', 'Inner arc: strike, past her recovery tick. Outer arc: hold left. Then the time.', struck(70,64,'2:40')],
+  ['Struck, holding', 'Strike short of the tick. No time: it will not fall.', struck(48,100,'')],
+  ['An edge', 'Soldiers striking against how many may, when it is not full.', cell('hive',34,-29.5,0)+cell('h1',34,29.5,0)+mk('soldier',-22,-8,4)+mk('soldier',-22,8,4)+`<circle r="12" fill="var(--paper)"/><text class="g" y="4" font-size="11.5">2/3</text>`],
+  ['Rally marker', 'The dance that says where: soldiers take the front nearest it.', cell('h1')+`<path class="or" stroke-width="2.2" stroke-dasharray="0 5" d="M0 18C-30 18-30-18 0-18M0 18C30 18 30-18 0-18"/><path class="or" stroke-width="2" d="M0-18L4-11-4-4 4 3-4 10 0 18"/>`],
+  ['Pointed at', 'A pencil ring joins a row of the panel to its cells.', cell('hive')+`<ellipse class="gs" rx="52" ry="58" transform="rotate(-9)" stroke-width="1.5" stroke-opacity=".85"/><path class="gs" stroke-width="1.5" stroke-opacity=".85" d="M-46-36q-6-6-2-14"/>`],
+  ['Selected', 'A full ink outline, held until another is chosen.', cell('h1')+`<path class="gs" stroke-width="3.5" stroke-linejoin="round" d="${hex(51)}"/>`],
+ ]],
+ ['Bees: one, ten, a hundred', [
+  ['Worker', 'A dot of paint.', tiers('worker')],
+  ['Builder', 'A diamond.', tiers('builder')],
+  ['Soldier', 'A dart, pointing where it strikes.', tiers('soldier')],
+  ['Nurse', 'A square.', tiers('nurse')],
+  ['Champion', 'A star, each drawn singly.', cell('hive')+mk('champion',-14,0,6)+mk('champion',14,0,6)],
+  ['Harrying', 'Soldiers that harry stand outside the edge, hollow.', cell('hive',34,-29.5,0)+cell('h1',34,29.5,0)+`<path d="M16-12L26-6 16 0ZM16 4L26 10 16 16Z" fill="none" stroke="var(--onher)" stroke-width="1.5" stroke-linejoin="round"/>`],
+ ]],
+ ['Buildings', [
+  ['Comb', 'Level 1, on a level 1 cell.', bld('comb',[1,1])],
+  ['Nursery', 'Level 2: bars under the mark. The level of the cell stays in pips.', bld('nursery',[2,3])],
+  ['Lodge', 'Level 3.', bld('lodge',[3,2])],
+  ['Armoury', 'Level 1, on a cell not built up.', bld('armoury',[1,0])],
+  ['Chandlery', 'Level 2.', bld('chandlery',[2,1])],
+  ['Nectary', 'Level 1.', bld('nectary',[1,2])],
+ ]],
+];
+document.getElementById('out').innerHTML = figs.map(([h, items], i) => `<h2>Fig. ${i+1} · ${h}</h2><div class="row">` +
+  items.map(([n, d, s]) => `<figure><svg viewBox="-110 -75 220 150" role="img" aria-label="${n}">${s}</svg><figcaption><b>${n}</b><span>${d}</span></figcaption></figure>`).join('') + '</div>').join('');
+</script>
+</body></html>
