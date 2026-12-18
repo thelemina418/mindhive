@@ -116,7 +116,7 @@ describe('the return report as a dismissable modal (#324)', () => {
     await app.end();
     const honesty = dialog(app.root, 'Honesty report')!;
     expect(honesty.getAttribute('aria-modal')).toBe('true');
-    expect(document.activeElement).toBe(buttonNamed(honesty, 'Working'));
+    await vi.waitFor(() => expect(document.activeElement).toBe(buttonNamed(honesty, 'Working')));
     await press('Escape');
     modal(app.root)!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
     app.redraw();
