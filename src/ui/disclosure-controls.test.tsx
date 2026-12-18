@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { render } from 'preact';
 import { signal } from '@preact/signals';
 import { App, type View } from './App';
+import { Grimoire, type Page } from './Grimoire';
 import { acted } from '../engine/cadence.test-helper';
 import { lastCell } from '../engine/ground.test-helper';
 import { advanceTo, HEART, HEKATE_LINES, initialState, type Action, type GameState, type HekateTable, type ShellId } from '../engine/engine';
@@ -101,8 +102,39 @@ describe('nothing of wax on Propylaia (philosophy, Disclosure; #346)', () => {
   });
 });
 
-const hekate = (root: Element) => [...root.querySelectorAll('[aria-label="Hekate"] p')].map(text);
 const inspector = (root: Element) => root.querySelector('[aria-label="Inspector"]');
+
+describe('nothing of ♄’s wax on Propylaia (philosophy, Disclosure; #346; review of #338)', () => {
+  /** A grown hive on `shell` with ♄ at level 5, eight hours credited: hours play could reach, spread to keep the test fast. */
+  const saturn = (shell: ShellId): GameState => {
+    const s = lastCell(shell);
+    return { ...s, planetTime: { ...s.planetTime, Saturn: 8 * 3600 } };
+  };
+  const grimoireBlessing = (state: GameState): string => {
+    const root = document.createElement('div');
+    document.body.append(root);
+    render(<Grimoire state={state} entry={signal<Page | null>('Blessing')} dispatch={() => {}} now={() => 0} />, root);
+    return text(root.querySelector('[aria-label="Blessing"]'));
+  };
+
+  it('shows ♄’s Inspector and the Grimoire’s Blessing without wax on Propylaia', () => {
+    const p = page(saturn('propylaia'));
+    expect(p.root.querySelector('[aria-label="Planets"]')).not.toBeNull();
+    expect(waxOnScreen(p, ['Saturn'])).toEqual([]);
+    expect(text(inspector(p.root))).toContain('Saturn · level 5');
+    expect(grimoireBlessing(saturn('propylaia'))).not.toMatch(/wax/i);
+  });
+
+  it('shows ♄’s blessing as wax on Lilith, whose heart sends husks', () => {
+    const p = page(saturn('lilith'));
+    p.selected.value = 'Saturn';
+    p.draw();
+    expect(text(inspector(p.root))).toMatch(/Blessing\s*wax ×/);
+    expect(grimoireBlessing(saturn('lilith'))).toContain('Wax (♄): each worker’s laying.');
+  });
+});
+
+const hekate = (root: Element) => [...root.querySelectorAll('[aria-label="Hekate"] p')].map(text);
 const LINES = { threshold: 'The gate is open.', buildings: 'Raise a building on a point.', nurses: 'A nursery keeps nurses.' };
 
 describe('Hekate’s lines (ADR 0020; spec 06, Propylaia and Hekate; #346)', () => {

@@ -305,7 +305,7 @@ export function planetInspection(state: GameState, planet: Planet): Readout {
     head: `${PLANET_SYMBOL[planet]} ${planet} · level ${p.level} · ${toNext} h to ${p.level + 1}`,
     rows: [
       ...(habit === undefined ? [] : [{ label: 'Habit', value: habit }]),
-      { label: 'Blessing', value: `${p.blessing.effect} ×${times(p.blessing.factor)}` },
+      ...(p.blessing === null ? [] : [{ label: 'Blessing', value: `${p.blessing.effect} ×${times(p.blessing.factor)}` }]),
       ...kinds,
       ...(allowance > 0 ? [{ label: 'Allowance', value: `+${allowance} · from ${from}` }] : []),
       ...(p.next ? [{ label: 'Next', value: `level ${p.next.level} · ${grantName(p.next.grant)}` }] : []),

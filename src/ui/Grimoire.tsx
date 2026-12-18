@@ -5,7 +5,7 @@
  * and on the view's button. The words name things; none teaches the Tree.
  */
 import type { Signal } from '@preact/signals';
-import { byLaterShell, grantName, grimoireEntries, isAllowance, PLANET_SYMBOL, PLANETS, SHARE_STEP, shellOf, TUNING, type Action, type Concept, type GameState } from '../engine/engine';
+import { byLaterShell, grantName, grimoireEntries, isAllowance, PLANET_SYMBOL, PLANETS, SHARE_STEP, shellOf, showsWalls, TUNING, type Action, type Concept, type GameState } from '../engine/engine';
 import { MapPlate } from './MapPlate';
 import { OPENING } from './Opening';
 import { levelList } from './format';
@@ -291,10 +291,19 @@ export const ENTRIES: Readonly<Record<Concept, Entry>> = {
     title: 'Blessing',
     body: [
       `Each planet also blesses the hive, always, in its domain: one rate, raised by ${percent(TUNING.blessings.Sun)}% of itself for each of ☉’s levels and ${percent(TUNING.blessings.Moon)}% for each level of every other planet. It acts from the first level. Nothing is chosen and nothing is spent.`,
-      'Harvest (☉): the honey each worker makes. Breathers (☽): how fast the hive plays in one. Expansion (☿): the shell’s recovery, divided. Deposits (♀): the honey made on them. Strike (♂): each soldier’s. Hatching (♃): the brood’s growth. Wax (♄): each worker’s laying.',
+      blessingRates(true),
     ],
   },
 };
+
+/** The Blessing entry's rates, ♄'s wax among them only where `wax` is shown (#346: nothing of wax on a shell whose heart sends no husks). */
+function blessingRates(wax: boolean): string {
+  return `Harvest (☉): the honey each worker makes. Breathers (☽): how fast the hive plays in one. Expansion (☿): the shell’s recovery, divided. Deposits (♀): the honey made on them. Strike (♂): each soldier’s. Hatching (♃): the brood’s growth.${wax ? ' Wax (♄): each worker’s laying.' : ''}`;
+}
+
+/** `concept`'s entry as `state` shows it: the Blessing's without ♄'s wax where nothing of wax is shown. */
+const entryOn = (state: GameState, concept: Concept): Entry =>
+  concept === 'Blessing' && !showsWalls(state) ? { ...ENTRIES.Blessing, body: [ENTRIES.Blessing.body[0]!, blessingRates(false)] } : ENTRIES[concept];
 
 /** A step as whole percent: 0.05 is 5. */
 function percent(step: number): number {
@@ -333,7 +342,7 @@ export function Grimoire({ state, entry, dispatch, now }: GrimoireProps) {
     entry.value = page;
     if (!seen && page !== MAP_PLATE) dispatch({ type: 'readEntry', concept: page, at: now() });
   };
-  const shown = opened === MAP_PLATE ? { title: MAP_PLATE, body: MAP_WORDS } : opened ? ENTRIES[opened] : null;
+  const shown = opened === MAP_PLATE ? { title: MAP_PLATE, body: MAP_WORDS } : opened ? entryOn(state, opened) : null;
   return (
     <section class="grimoire" aria-label="Grimoire" data-open={opened ? true : undefined}>
       <h2 class="visually-hidden">Grimoire</h2>

@@ -7,6 +7,7 @@ import { levelOf, levelProgress, levelThreshold } from './levels';
 import { activeHabits } from './habit-lookups';
 import { blessing, BLESSING_EFFECT } from './blessings';
 import { PLANETS, type Planet } from './planets';
+import { shellOf } from './shells';
 import { TUNING } from './tuning';
 import type { BuildingKind, GameState } from './state';
 
@@ -71,8 +72,8 @@ export interface PlanetReadout {
   readonly hours: number;
   /** The credited hours its next level still needs. */
   readonly toNext: number;
-  /** Its blessing now: the rate it acts on and its factor. */
-  readonly blessing: { readonly effect: string; readonly factor: number };
+  /** Its blessing now: the rate it acts on and its factor; null for ♄'s wax on a shell whose heart sends no husks, where nothing of wax is shown (#346). */
+  readonly blessing: { readonly effect: string; readonly factor: number } | null;
   /** The options its level has granted, in the table's order. */
   readonly granted: readonly Grant[];
   /** Its next option not yet granted, or null with none left. */
@@ -82,7 +83,7 @@ export interface PlanetReadout {
 }
 
 /** Each planet in Tree order, as `PlanetReadout` reads it. */
-export const planetReadout = (state: Pick<GameState, 'planetTime' | 'habits'>): PlanetReadout[] =>
+export const planetReadout = (state: Pick<GameState, 'planetTime' | 'habits' | 'ladder' | 'map'>): PlanetReadout[] =>
   PLANETS.map((planet) => {
     const { level, hours } = levelProgress(state, planet);
     const rows = [...TUNING.options.filter((o) => o.planet === planet)].sort((a, b) => a.level - b.level);
@@ -92,7 +93,7 @@ export const planetReadout = (state: Pick<GameState, 'planetTime' | 'habits'>): 
       level,
       hours,
       toNext: levelThreshold(level + 1, planet) - hours,
-      blessing: { effect: BLESSING_EFFECT[planet], factor: blessing(state, planet) },
+      blessing: BLESSING_EFFECT[planet] === 'wax' && shellOf(state).husks === null ? null : { effect: BLESSING_EFFECT[planet], factor: blessing(state, planet) },
       granted: rows.filter((o) => o.level <= level).map((o) => o.grant),
       next: next ? { level: next.level, grant: next.grant } : null,
       habit: activeHabits(state).find((h) => h.planet === planet)?.id ?? null,
