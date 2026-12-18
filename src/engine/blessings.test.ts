@@ -3,6 +3,7 @@ import { advance, advanceTo, inBivouac, PLANETS, breatherRate, blessing, cellHon
 import { broodOf, crafted, lastCell } from './ground.test-helper';
 import { D } from './num';
 import { acted, habited } from './cadence.test-helper';
+import { laying, shortOfWax } from './laying.test-helper';
 
 /** A new game with `planetTime` already credited: hours play could reach, spread to keep the test fast. */
 const withTime = (planetTime: GameState['planetTime'], state: GameState = initialState()): GameState => ({ ...state, planetTime });
@@ -107,6 +108,19 @@ describe('each blessing acts on its one rate, and the readout agrees with play',
     const blessed = hatching(withTime({ Jupiter: 1.5 * 3600 }, habited()));
     expect(blessed.read / plain.read).toBeCloseTo(1.04);
     expect(blessed.played).toBeCloseTo(blessed.read);
+  });
+});
+
+describe('♄’s blessing (spec 07, The tended hive)', () => {
+  it('multiplies the wax each worker lays, with wax processing, and nothing else', () => {
+    const plain = laying(shortOfWax());
+    // ♄ at level 2 (1.5h, ×1.04).
+    const blessed = laying(withTime({ Saturn: 1.5 * 3600 }, shortOfWax()));
+    expect(plain.played).toBeGreaterThan(0);
+    expect(blessed.read / plain.read).toBeCloseTo(1.04, 9);
+    expect(blessed.played).toBeCloseTo(blessed.read, 9);
+    expect([blessed.honey, blessed.strike]).toEqual([plain.honey, plain.strike]);
+    expect(blessing(withTime({ Saturn: 1.5 * 3600 }), 'Saturn')).toBeCloseTo(1.04, 9);
   });
 });
 

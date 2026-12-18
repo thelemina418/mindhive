@@ -3,7 +3,6 @@ import { createSaveStore } from './store';
 import { encode } from './codec';
 import { importBuilt } from './built-import';
 import { advanceTo, type GameState } from '../engine/engine';
-import { D } from '../engine/num';
 import { acted } from '../engine/cadence.test-helper';
 import { lastCell } from '../engine/ground.test-helper';
 import { BUILT_V30, fakeStorage } from './store.test-helper';
@@ -11,12 +10,12 @@ import { BUILT_V30, fakeStorage } from './store.test-helper';
 const MIN = 60_000;
 const AT = 15 * MIN;
 
-/** Lilith fallen in a 15-minute session, its report dismissed, the hive swarmed, and Fecund and Temenos bought: in the bivouac. */
+/** Lilith fallen in a 15-minute session, its report dismissed, the hive swarmed, Fecund bought, and Temenos held as a save from before #349 holds it (it is off offer now): in the bivouac. */
 const crowned = (): GameState => {
   const s = acted(advanceTo(lastCell(), 0), { type: 'beginFocus', habit: null, minutes: null, at: 0 });
   const b = acted(advanceTo(s, AT), { type: 'endFocus', at: AT }, { type: 'dismiss', at: AT }, { type: 'swarm', at: AT });
-  // More jelly than one defeat pays: Temenos costs 20.
-  return acted({ ...b, jelly: D(30) }, { type: 'buyPower', power: 'fecund', at: AT }, { type: 'buyPower', power: 'temenos', at: AT });
+  const bought = acted(b, { type: 'buyPower', power: 'fecund', at: AT });
+  return { ...bought, queen: { ...bought.queen, temenos: 1 } };
 };
 
 const saved = (state: GameState) => JSON.stringify({ format: 'hive', version: 9, revision: 1, savedAt: 0, state: encode(state) });

@@ -33,7 +33,7 @@ const EFFECTS: { readonly [K in StrengthKind]: Effect } = {
   // The brood's growth in an hour, since a second's is thousandths of a bee and a minute's tenths.
   brood: { name: 'Brood', effect: 'hatching', unit: 'h', measure: (s, strength) => 3600 * hatchingNow(s, strength) },
   // The wax the hive's layers lay a second now, at the warmth of the cells they lay on (#344): none while every wall is full.
-  waxProcessing: { name: 'Wax processing', effect: 'wax', unit: 's', measure: (s, strength) => layingNow(s).reduce((n, l) => n + layRate(l, warmth(s), waxPerWorker(strength)), 0) },
+  waxProcessing: { name: 'Wax processing', effect: 'wax', unit: 's', measure: (s, strength) => layingNow(s).reduce((n, l) => n + layRate(l, warmth(s), waxPerWorker(s, strength)), 0) },
 };
 
 /** The kinds the strength panel offers on the shell attempted: wax processing only where her heart sends husks (spec 04, The tended hive, Not settled: Disclosure). */

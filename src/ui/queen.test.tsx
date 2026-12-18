@@ -66,18 +66,17 @@ afterEach(() => {
 });
 
 describe('the Queen powers in the bivouac (spec 06, UI)', () => {
-  it('lists each power as name · level · effect, its button carrying the price', async () => {
+  it('lists the threshold’s three powers as name · level · effect, each first level’s button carrying the same price, and no Temenos', async () => {
     const app = await inBivouac();
     // 12 bees, × 1.5 = 18. 160 honey, + 500 = 660. Hatching 1/300 bees/s is 12 an hour; × 1.25 = 15.
     expect(rows(group(app.root, 'Queen powers'))).toEqual([
       { readout: 'Fecund · 0 · starting brood ×1.5 · 12 → 18', button: '5 jelly' },
-      { readout: 'Viaticum · 0 · +500 honey to start · 160 → 660', button: '8 jelly' },
-      { readout: 'Quickening · 0 · hatching ×1.25 · 12 → 15/h', button: '12 jelly' },
-      { readout: 'Temenos · 0 · first building placed, honey paid · 0 → 1', button: '20 jelly' },
+      { readout: 'Viaticum · 0 · +500 honey to start · 160 → 660', button: '5 jelly' },
+      { readout: 'Quickening · 0 · hatching ×1.25 · 12 → 15/h', button: '5 jelly' },
     ]);
-    // About 10 jelly: Quickening and Temenos are out of reach.
+    // About 10 jelly: every first level is within reach.
     expect(buttonNamed(app.root, 'Fecund, next level, 5 jelly')?.disabled).toBe(false);
-    expect(buttonNamed(app.root, 'Temenos, next level, 20 jelly')?.disabled).toBe(true);
+    expect(buttonNamed(app.root, 'Quickening, next level, 5 jelly')?.disabled).toBe(false);
   });
 
   it('spends the jelly shown on the ledger and raises the power’s row', async () => {

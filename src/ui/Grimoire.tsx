@@ -130,7 +130,7 @@ export const ENTRIES: Readonly<Record<Concept, Entry>> = {
   Champion: {
     title: 'Champion',
     body: [
-      `A soldier trained for honey, one at a time, while an armoury has room: the first costs ${TUNING.champions.price} honey, each next ×${TUNING.champions.growth} the one before. Champions stand beside the first cell the push points at, where the soldiers gain room for them.`,
+      `A soldier trained for honey while an armoury, or ♂ from its level 1, has room: the first costs ${TUNING.champions.price} honey, each next ×${TUNING.champions.growth}. Champions stand beside the first cell the push points at, where the soldiers gain room for them.`,
       'In a session the hive trains one by itself whenever it can, unless you untick it under Buildings; in tending only `Train` does. An armoury taken down returns the champions past its room to the soldiers.',
     ],
   },
@@ -248,14 +248,14 @@ export const ENTRIES: Readonly<Record<Concept, Entry>> = {
     title: 'Queen power',
     body: [
       'A permanent hive-wide upgrade, bought with royal jelly in the bivouac and nowhere else. Each level costs more than the last, and every attempt after begins with it in place; the swarm never clears it.',
-      'Fecund starts the brood larger. Viaticum starts the attempt with honey. Quickening speeds the hatching, with the brood’s strength. Temenos, one level only, kept its mark from when buildings cost honey; it pays for nothing now.',
+      'Fecund starts the brood larger. Viaticum starts the attempt with honey. Quickening speeds the hatching, with the brood’s strength. Each first level costs the same. Temenos is offered no more; a hive that holds it keeps it, doing nothing.',
     ],
   },
   Vow: {
     title: 'Vow',
     body: [
       `A hardship you bind the next attempt to, for a larger bounty. Once two shells have fallen, the bivouac offers vows to take or set aside; leaving it binds them until the swarm. Each multiplies the bounty ×${TUNING.vows.bounty}, and vows taken together multiply theirs.`,
-      `Adamant makes the shell’s ground recover ×${TUNING.vows.recovery}. Unwalled will keep walls off the cells it takes; until walls come, it binds the bounty alone. Ascesis starts and hatches the brood ×${TUNING.vows.brood}.`,
+      `Adamant makes the shell’s ground recover ×${TUNING.vows.recovery}. Unwalled starts every cell the hive takes with no walls. Ascesis starts and hatches the brood ×${TUNING.vows.brood}.`,
     ],
   },
   Achievement: {
@@ -291,7 +291,7 @@ export const ENTRIES: Readonly<Record<Concept, Entry>> = {
     title: 'Blessing',
     body: [
       `Each planet also blesses the hive, always, in its domain: one rate, raised by ${percent(TUNING.blessings.Sun)}% of itself for each of ☉’s levels and ${percent(TUNING.blessings.Moon)}% for each level of every other planet. It acts from the first level. Nothing is chosen and nothing is spent.`,
-      'Harvest (☉): the honey each worker makes. Breathers (☽): how fast the hive plays in one. Expansion (☿): the shell’s recovery, divided. Deposits (♀): the honey made on them. Strike (♂): each soldier’s. Hatching (♃): the brood’s growth. Holding (♄): the hive’s recovery.',
+      'Harvest (☉): the honey each worker makes. Breathers (☽): how fast the hive plays in one. Expansion (☿): the shell’s recovery, divided. Deposits (♀): the honey made on them. Strike (♂): each soldier’s. Hatching (♃): the brood’s growth. Wax (♄): each worker’s laying.',
     ],
   },
 };
@@ -301,9 +301,9 @@ function percent(step: number): number {
   return Math.round(step * 100);
 }
 
-/** The kinds and the caste granted, each with its planet and level, in the table's order: `the nectary at ♀ level 2, …, the nurse at ♃ level 3`. */
+/** The kinds and the champions' room granted, each with its planet and level, in the table's order: `room for a champion at ♂ level 1, the nectary at ♀ level 2`. */
 function optionLevels(): string {
-  return TUNING.options.flatMap((o) => (isAllowance(o.grant) ? [] : [`the ${grantName(o.grant)} at ${PLANET_SYMBOL[o.planet]} level ${o.level}`])).join(', ');
+  return TUNING.options.flatMap((o) => (isAllowance(o.grant) ? [] : [`${o.grant.type === 'kind' ? 'the ' : ''}${grantName(o.grant)} at ${PLANET_SYMBOL[o.planet]} level ${o.level}`])).join(', ');
 }
 
 /** The levels that grant allowance points, planet by planet in Tree order: `allowance points, ♄ at level 5, ☉ at levels 3, 6 and 8`. */

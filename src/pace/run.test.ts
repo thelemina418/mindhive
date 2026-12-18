@@ -170,9 +170,9 @@ describe('the plain player climbs the ladder (spec 06, Pace runner)', () => {
   });
 
   it('spends the jelly on the cheapest Queen power it can afford before leaving the bivouac', () => {
-    // 10.2 jelly: Fecund at 5, then nothing (Fecund 10, Viaticum 8).
-    expect(gamaliel!.powers).toEqual(['fecund']);
-    expect(report.state.queen).toEqual({ fecund: 1, viaticum: 0, quickening: 0, temenos: 0 });
+    // 10.2 jelly: Fecund and Viaticum at 5 each (in the panel's order), then nothing (Quickening 5 more than the 0.2 left).
+    expect(gamaliel!.powers).toEqual(['fecund', 'viaticum']);
+    expect(report.state.queen).toEqual({ fecund: 1, viaticum: 1, quickening: 0, temenos: 0 });
   });
 
   it('times each attempt’s milestones from the attempt’s own start', () => {

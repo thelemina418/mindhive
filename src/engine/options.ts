@@ -10,25 +10,34 @@ import { PLANETS, type Planet } from './planets';
 import { TUNING } from './tuning';
 import type { BuildingKind, GameState } from './state';
 
-/** What an option grants: allowance points or a building kind. No caste is a planet's grant (spec 07, The tended hive). */
-export type Grant = { readonly type: 'allowance'; readonly points: number } | { readonly type: 'kind'; readonly kind: BuildingKind };
+/** What an option grants: allowance points, a building kind, or room for champions with no armoury. No caste is a planet's grant (spec 07, The tended hive). */
+export type Grant =
+  | { readonly type: 'allowance'; readonly points: number }
+  | { readonly type: 'kind'; readonly kind: BuildingKind }
+  | { readonly type: 'champions'; readonly champions: number };
 
-/** A grant as the readouts name it: `allowance +1`, or the kind, `nectary`. */
-export const grantName = (grant: Grant): string => (grant.type === 'allowance' ? `allowance +${grant.points}` : grant.kind);
+/** A grant as the readouts name it: `allowance +1`, the kind, `nectary`, or `room for a champion`. */
+export function grantName(grant: Grant): string {
+  if (grant.type === 'allowance') return `allowance +${grant.points}`;
+  if (grant.type === 'kind') return grant.kind;
+  return grant.champions === 1 ? 'room for a champion' : `room for ${grant.champions} champions`;
+}
 
 /** Whether `grant` is allowance points, not a named kind. */
 export const isAllowance = (grant: Grant): grant is Extract<Grant, { type: 'allowance' }> => grant.type === 'allowance';
 
-/** What a set of grants comes to: the building kinds, and the allowance points summed. */
+/** What a set of grants comes to: the building kinds, the allowance points summed, and the champions' room summed. */
 export interface OptionsHeld {
   readonly kinds: readonly BuildingKind[];
   readonly allowance: number;
+  readonly champions: number;
 }
 
-/** `grants` sorted by type, kinds in their order, the allowance points summed: the one place a grant's type is split out. */
+/** `grants` sorted by type, kinds in their order, the allowance points and the champions' room summed: the one place a grant's type is split out. */
 export const gather = (grants: readonly Grant[]): OptionsHeld => ({
   kinds: grants.flatMap((g) => (g.type === 'kind' ? [g.kind] : [])),
   allowance: grants.reduce((n, g) => n + (isAllowance(g) ? g.points : 0), 0),
+  champions: grants.reduce((n, g) => n + (g.type === 'champions' ? g.champions : 0), 0),
 });
 
 /** The building kinds any option grants, in the table's order (the nectary). */
@@ -48,7 +57,7 @@ export interface Option {
 /** The option rows `state`'s planet levels have reached, in the table's order. */
 export const optionsReached = (state: Pick<GameState, 'planetTime'>): Option[] => TUNING.options.filter((o) => levelOf(state, o.planet) >= o.level);
 
-/** What the planets grant now (spec 07, Engine): the building kinds held, and the allowance points granted. */
+/** What the planets grant now (spec 07, Engine): the building kinds held, the allowance points granted, and the champions' room. */
 export const optionsHeld = (state: Pick<GameState, 'planetTime'>): OptionsHeld => gather(optionsReached(state).map((o) => o.grant));
 
 /** Whether the planet row is disclosed (spec 07, Disclosure): any planet has granted an option. Derived: no flag. */

@@ -139,7 +139,7 @@ As built by #305: `NamedShellId` and `SHELLS` take `propylaia` first, so a looku
 - **Her deposits** were fixed for the prototype so that every attempt met the same ground: ×4 at `3,-3`, `1,2`, `4,3`, `10,-2` and `12,-1`, ×8 at `6,-1` and `9,1`. Built fixed, as Propylaia's are (#344).
 - **The hive came to her with one Queen power**, chosen from Fecund, Viaticum and Quickening; the author took Fecund in every attempt. What Propylaia's first defeat opens is still open (**Redeemed spheres**).
 - **Her alarm reaches 15** beside her heart, a husk every 2:32 taking 250 wax. (The prototype's notes said 16; the hive's first ground is 16 cells from her heart and the nearest it holds before her heart falls is 1, #344.)
-- **The Unwalled vow**: under it a cell the hive has just taken starts with no walls, where it forbade a fort. *(Author's decision, 2026-12-18, after the prototypes; not played.)* It is to be scripted before it is built: "no chandlery" was set aside because a scripted player without one took 304 minutes against 184 and lost 34 cells, more than a bounty ×1.5 pays for. Against the engine (#344) the same players took 5:05:20 with 34 lost, and 2:56:40 with 1.
+- **The Unwalled vow**: under it a cell the hive has just taken starts with no walls, where it forbade a fort. *(Author's decision, 2026-12-18, after the prototypes; not played.)* It is to be scripted before it is built: "no chandlery" was set aside because a scripted player without one took 304 minutes against 184 and lost 34 cells, more than a bounty ×1.5 pays for. Against the engine (#344) the same players took 5:05:20 with 34 lost, and 2:56:40 with 1. Built by #349 and scripted there (**Made exact: the threshold's powers, ♂, ♄, Votum and Unwalled (#349)** below): it costs the reference player far more than Adamant or Ascesis do, and the rule is left for the author.
 - **Her bounty, her place, her look and her sigil stand.**
 
 ## Propylaia and Hekate
@@ -155,7 +155,7 @@ Open, for the ticket that builds it: her lines and where they appear (when is se
 
 ## Redeemed spheres
 
-*Decided by the author on 2026-12-17 ([ADR 0021](../adr/0021-a-shells-first-defeat-redeems-its-sphere.md)). Not built.*
+*Decided by the author on 2026-12-17 ([ADR 0021](../adr/0021-a-shells-first-defeat-redeems-its-sphere.md)). Not built, but for **The threshold's powers** (#349).*
 
 - **A shell's first defeat redeems the sphere she is averse to** (`GLOSSARY.md`, Redeem). Derived from the shells defeated, as an achievement is.
 - **A redeemed sphere opens its Queen power in the bivouac.** A power whose sphere is not redeemed is not offered there. Once offered it is bought and raised with royal jelly exactly as **Fixed** and **The first Queen powers** say.
@@ -177,6 +177,33 @@ Open, for the ticket that builds it:
 - **A power in a planet's sphere** (Yesod ☽, Hod ☿, Netzach ♀, Tiphareth ☉, Geburah ♂, Chesed ♃, Binah ♄): whether it acts only in, or more in, a session of that planet's habit, as a blessing does (spec 07, A blessing in its own session).
 - **A save holding a level of a power whose sphere is not redeemed**: likely the levels stay and act, and no more are bought until the sphere is redeemed.
 - **The prices**, set for four powers offered at once.
+
+### Made exact: the threshold's powers, ♂, ♄, Votum and Unwalled (#349)
+
+What #349 built, exactly (`TUNING`, `src/engine/tuning.ts`):
+
+- **The threshold's powers** (`OFFERED` in `src/engine/queen.ts`): Fecund, Viaticum and Quickening, in that order, on offer in every bivouac. Each first level costs `queen.first`, **5** jelly; each later level its own `price × growth^level` as before: Fecund 10, 20…, Viaticum 16, 32…, Quickening 24, 48…. Propylaia's first bounty (6) buys exactly one, and the 1 left buys nothing.
+- **Temenos is off offer**: not in the readout, and `buyPower` refuses it at any jelly. `QueenPower`, `NO_QUEEN` and the save keep it, so a save that holds it loads and keeps its level through leaving and the swarm; leaving still sets the attempt's `temenos` mark from it, which nothing reads. It does nothing.
+- **♂'s level 1** grants room for one champion (`{ type: 'champions', champions: 1 }`, first in `TUNING.options`), added to the armouries' room wherever room is read (`room`, `play`, `championsAtWork`). Readouts name it `room for a champion`: `♂ Mars · level 1 · room for a champion` on the carried plate and in the return report, `Room for a champion · from level 1` in the planet's Inspector, `Next · level 1 · room for a champion` before.
+- **♄'s blessing and Votum** multiply the wax a worker lays (`waxPerWorker`, with wax processing): their rate is `wax`, where it was `holding`, so the readouts read `Blessing · wax ×1.04` and `Votum · wax ×1.05`. They change nothing else.
+- **Unwalled**: on a shell that sends husks, a cell the hive has just taken starts with no wax and no scaffolds, a chandlery's wall included (`unwalled` in `src/engine/vows.ts`, read by `play`); the hive scaffolds and lays on it after as on any cell.
+
+**Unwalled, scripted** (`src/engine/lilith-played.pace.test.ts`, seed 0, the reference player, 25-minute sessions):
+
+| Under | Lilith falls | Sessions | Cells lost |
+|---|---|---|---|
+| no vow | 2:56:40 | 8 | 1 |
+| Adamant | 3:49:07 | 10 | 3 |
+| Ascesis | 3:14:02 | 8 | 1 |
+| **Unwalled** | **9:25:33** | 23 | **192** (80 of them `11,2`) |
+
+Unwalled costs about 6:30 more than no vow, where Adamant costs about 0:50 and Ascesis about 0:20, and more than "no chandlery" (5:05:20, 34 lost) did. Each vow pays the same ×1.5 bounty. The rule is built as decided; whether it stands is the author's.
+
+**Chosen where the text was open:**
+
+- "Their later levels keep their own prices" read as each power's `price × growth^level` from level 1, so only the first level moved.
+- Temenos's `TUNING.queen.temenos` row stays, read by nothing, for the pace runner's overrides; the attempt's `temenos` mark stays in the save, inert (#350 may drop it).
+- Under Unwalled the chandlery's extra wall goes too: "starts with no walls".
 
 ## The Tree (#327)
 

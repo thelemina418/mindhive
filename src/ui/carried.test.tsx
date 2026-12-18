@@ -152,7 +152,7 @@ describe('the carried plate’s achievements (spec 08, The built save’s deeds)
   it('a save that already saw chunk 07’s plate shows only its achievements’ lines', () => {
     const seen: GameState = { ...carriedSave(), carried: 'seen', deeds: { swarms: 0, abyssCrossed: true, stonesMade: 2, unsealed: [], vowsFulfilled: ['Wards'], shellsFallen: ['Mars'] }, carriedDeeds: 'owed' };
     const { root } = inBrowser(seen).open();
-    expect(lines(root)).toEqual(['Votum · holding ×1.05', 'Transitus · hatching ×1.05', 'Opus · deposits ×1.05']);
+    expect(lines(root)).toEqual(['Votum · wax ×1.05', 'Transitus · hatching ×1.05', 'Opus · deposits ×1.05']);
   });
 
   it('a new game never shows them', async () => {

@@ -25,8 +25,8 @@ describe('formatReport', () => {
       '  Flicker, cells lost back within 10 credited minutes · none (target none).',
       '  Royal jelly · bounty 0 · tribute 0.00',
       '',
-      'Queen powers bought by kind · Fecund 0 · Viaticum 0 · Quickening 0 · Temenos 0',
-      'Queen powers never bought, for the owner to cut or merge · Fecund · Viaticum · Quickening · Temenos',
+      'Queen powers bought by kind · Fecund 0 · Viaticum 0 · Quickening 0',
+      'Queen powers never bought, for the owner to cut or merge · Fecund · Viaticum · Quickening',
       'Achievements held, each first held at · none',
       'Ground held at each credited hour from 0 · 4 · 9 · 11 · 12',
       'Ground changed hands each credited hour (counted, not judged) · 22 · 4 · 1',
@@ -99,10 +99,10 @@ describe('formatReport', () => {
 
   it('prints the Queen powers bought by kind, flagging for the owner each never bought', () => {
     const s = bivouac();
-    const state = acted(s, { type: 'buyPower', power: 'fecund', at: s.clock! }, { type: 'buyPower', power: 'viaticum', at: s.clock! }, { type: 'buyPower', power: 'quickening', at: s.clock! });
+    const state = acted(s, { type: 'buyPower', power: 'fecund', at: s.clock! }, { type: 'buyPower', power: 'viaticum', at: s.clock! });
     const lines = formatReport(report({ state }), 0);
-    expect(lines).toContain('Queen powers bought by kind · Fecund 1 · Viaticum 1 · Quickening 1 · Temenos 0');
-    expect(lines).toContain('Queen powers never bought, for the owner to cut or merge · Temenos');
+    expect(lines).toContain('Queen powers bought by kind · Fecund 1 · Viaticum 1 · Quickening 0');
+    expect(lines).toContain('Queen powers never bought, for the owner to cut or merge · Quickening');
   });
 
   it('prints the farming check, a rung a line, marking one where retaking pays more', () => {
@@ -179,8 +179,8 @@ describe('formatGrid', () => {
     ).toEqual([
       "| Seed | Propylaia falls (0:40 to 1:40) | Lilith falls (3:30 to 4:30) | Gamaliel falls (6:48 to 9:12) | Samael falls (11:28 to 15:32) | A'arab Zaraq falls (17:51 to 24:09) | Thagirion falls (26:21 to 35:39) | Golachab falls (37:49 to 51:11) | Gha'agsheblah falls (53:07 to 71:53) | Choronzon falls (95:37 to 129:23) | Satariel falls (121:07 to 163:53) | Ghagiel falls (153:25 to 207:35) | Thaumiel falls (191:40 to 259:20) | Shell 11 falls (its own 1.15× to 1.55× Thaumiel’s) | Shell 11’s own time ÷ Thaumiel’s (1.15× to 1.55×) | The burst, supernal own times (under the 1.35× trend from Gha’agsheblah’s) | Achievements held (credited) | First ground, into each attempt (under 10 minutes) | First deployment, into each attempt (within the first session) | First deposit taken, into each attempt (within the first session) | Honey 30 minutes in, of the cheapest level, each attempt (covers it) | Longest flat stretch, each attempt (at most 3h) | Tendings that could afford at most 2 levels, each attempt (at least 3 in 4) | Flicker, each attempt (none) | Farming, jelly a credited hour retaken → next, each rung (the next better) | Queen powers bought | Levels bought | Fallback buys | Honey/s ever 0 | Changes of hands, busiest hour after the first (counted) | Options granted (credited) | Longest gap between options (at most 15h) | Blessings at the last fall | Options used: nectaries deployed · nurses at the last fall (each kind granted, used) | Imported start, falls (reported) |",
       '|' + ' --- |'.repeat(35),
-      '| 0 | 1:00:00 | 4:15:00 | never | never | never | never | never | never | never | never | never | never | never | — | — | none | 0:03:54 | 0:05:10 | 0:48:00 | 3500 of 3000 | 0.8h | 4 of 4 | none | — | Fecund 0 · Viaticum 0 · Quickening 0 · Temenos 0 | Foragers 0 · Craft 0 · Stingers 0 · Brood 0 · Wax processing 0 · allowance points 0 | 0 | no | 4 | none | 3.0h | — | 0 · 0 | — |',
-      '| 4 | 1:00:00 | never ✗ | never | never | never | never | never | never | never | never | never | never | never | — | — | none | 0:03:54 | 0:05:10 | 1:12:00 ✗ | 1500 of 3000 ✗ | 0.8h | 2 of 4 ✗ | 1 ✗ | — | Fecund 0 · Viaticum 0 · Quickening 0 · Temenos 0 | Foragers 0 · Craft 0 · Stingers 0 · Brood 0 · Wax processing 0 · allowance points 0 | 0 | no | 7 | none | 5.0h | — | 0 · 0 | — |',
+      '| 0 | 1:00:00 | 4:15:00 | never | never | never | never | never | never | never | never | never | never | never | — | — | none | 0:03:54 | 0:05:10 | 0:48:00 | 3500 of 3000 | 0.8h | 4 of 4 | none | — | Fecund 0 · Viaticum 0 · Quickening 0 | Foragers 0 · Craft 0 · Stingers 0 · Brood 0 · Wax processing 0 · allowance points 0 | 0 | no | 4 | none | 3.0h | — | 0 · 0 | — |',
+      '| 4 | 1:00:00 | never ✗ | never | never | never | never | never | never | never | never | never | never | never | — | — | none | 0:03:54 | 0:05:10 | 1:12:00 ✗ | 1500 of 3000 ✗ | 0.8h | 2 of 4 ✗ | 1 ✗ | — | Fecund 0 · Viaticum 0 · Quickening 0 | Foragers 0 · Craft 0 · Stingers 0 · Brood 0 · Wax processing 0 · allowance points 0 | 0 | no | 7 | none | 5.0h | — | 0 · 0 | — |',
     ]);
   });
 });
