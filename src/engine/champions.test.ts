@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { advance, bees, championEdges, championPostNow, permits, room, shellOf, type GameState } from './engine';
+import { advance, bees, championEdges, championPostNow, permits, room, shellOf, strikePlanOf, type GameState } from './engine';
 import { acted } from './cadence.test-helper';
 import { placed, saved } from './saved.test-helper';
 
@@ -66,6 +66,17 @@ describe('the champions at the front (spec 04, The tended hive, Building kinds)'
     // Edges from 0,1 and the held cells beside it: 0,1 → 0,2 and 1,1; 1,0 → 1,1, 2,-1 and 2,0. Five, one soldier more each.
     expect(room(s).soldiers).toBe(room(armed()).soldiers + 5);
     expect(room(s).use).toBe(room(armed()).use + 5);
+  });
+
+  it('widen the strike’s edges beside where they stand, read after the push’s order', () => {
+    const before = strikePlanOf(armed());
+    const s = acted(armed(), { type: 'train', at: AT });
+    const after = strikePlanOf(s);
+    // The lead is the cell the push points at either way; its edge from 0,1 takes one more soldier.
+    expect(after.lead).toBe(before.lead);
+    expect(after.room).toBe(before.room + 5);
+    const may = (plan: typeof before, into: string, from: string) => plan.front.find((c) => c.key === into)!.edges.find((e) => e.from === from)!.may;
+    expect(may(after, '0,2', '0,1')).toBe(may(before, '0,2', '0,1') + 1);
   });
 
   it('give an edge into a close elite none (the strike’s hook, for the elites)', () => {
