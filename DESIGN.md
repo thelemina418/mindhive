@@ -1,52 +1,64 @@
 ---
 # The source of truth for the design: DESIGN.md wins. .impeccable/design-full.md holds the long form and a copy of this frontmatter; change a token in both (src/ui/design-files.test.ts checks they agree).
 name: Mindhive
-description: The living hive: a filled, textured map where a warm beeswax hive meets one cold shell in her own hue, framed by chrome kept as gold line on near-black.
+description: The dance floor, a research diagram of a hive on a plain matte sheet, light or dark. Dark ink, honey and paint for the hive, each shell her own cold hue, and one sans serif for every word.
 colors:
-  ground: "#0b0a08"
-  gold: "#c9a45c"
-  hive: "#f1e3b4"
-  wax: "#a0742f"
-  brood: "#2a1806"
-  shell-propylaia: "#d4808c"
-  shell-lilith: "#b9a6d4"
-  shell-gamaliel: "#8fa8d8"
-  shell-samael: "#7fc4b0"
-  shell-aarab-zaraq: "#8cc490"
-  shell-thagirion: "#b4b8c4"
-  shell-golachab: "#d085a8"
-  shell-ghagsheblah: "#7f8ee0"
-  shell-choronzon: "#6fbcc0"
-  shell-satariel: "#9aa6b8"
-  shell-ghagiel: "#c09ae0"
-  shell-thaumiel: "#d4dcec"
-  shell-numbered: "#a29ab0"
+  ground: "#f4efe2"
+  ground-dark: "#1c1a16"
+  ink: "#22201c"
+  ink-dark: "#efe8d6"
+  soft: "#5e584c"
+  soft-dark: "#a69e8c"
+  honey: "#e8a316"
+  paint: "#d9542b"
+  paint-dark: "#e0603a"
+  on-honey: "#22201c"
+  on-her: "#f4efe2"
+  shell-propylaia: "#5063ca"
+  shell-lilith: "#a74696"
+  shell-gamaliel: "#1a6fb2"
+  shell-samael: "#047970"
+  shell-aarab-zaraq: "#257a4b"
+  shell-thagirion: "#616c80"
+  shell-golachab: "#8954b2"
+  shell-ghagsheblah: "#6e56d7"
+  shell-choronzon: "#037687"
+  shell-satariel: "#437186"
+  shell-ghagiel: "#864bd3"
+  shell-thaumiel: "#4a7274"
+  shell-numbered: "#706783"
 typography:
   body:
-    fontFamily: "'EB Garamond', Georgia, serif"
-    fontSize: "1rem"
+    fontFamily: "'Jost', 'Century Gothic', sans-serif"
+    fontSize: "0.9375rem"
     fontWeight: 400
+    fontFeature: "tnum, lnum"
   readout:
-    fontFamily: "'EB Garamond', Georgia, serif"
-    fontSize: "1rem"
+    fontFamily: "'Jost', 'Century Gothic', sans-serif"
+    fontSize: "0.9375rem"
     fontWeight: 400
-    fontFeature: "tnum"
+    fontFeature: "tnum, lnum"
   label:
-    fontFamily: "'EB Garamond', Georgia, serif"
-    fontSize: "0.8rem"
-    fontWeight: 400
-    fontFeature: "smcp"
+    fontFamily: "'Jost', 'Century Gothic', sans-serif"
+    fontSize: "0.6875rem"
+    fontWeight: 500
+    letterSpacing: "0.14em"
+  control:
+    fontFamily: "'Jost', 'Century Gothic', sans-serif"
+    fontSize: "0.9375rem"
+    fontWeight: 500
   clock:
-    fontFamily: "'EB Garamond', Georgia, serif"
+    fontFamily: "'Jost', 'Century Gothic', sans-serif"
     fontSize: "2.25rem"
     fontWeight: 400
-    fontFeature: "tnum"
+    fontFeature: "tnum, lnum"
   symbol:
-    fontFamily: "'Noto Sans Symbols', 'Noto Sans Symbols 2', 'EB Garamond', serif"
+    fontFamily: "'Noto Sans Symbols', 'Noto Sans Symbols 2', 'Jost', sans-serif"
   save-text:
     fontFamily: "monospace"
 rounded:
   none: "0"
+  control: "3px"
 spacing:
   hairline: "0.15rem"
   xs: "0.2rem"
@@ -57,47 +69,70 @@ spacing:
 components:
   inspector:
     backgroundColor: "{colors.ground}"
-    textColor: "{colors.gold}"
+    textColor: "{colors.ink}"
     typography: "{typography.readout}"
     rounded: "{rounded.none}"
     padding: "0.25rem 1rem"
     height: "5rem"
   button:
     backgroundColor: "transparent"
-    textColor: "{colors.gold}"
-    typography: "{typography.body}"
-    rounded: "{rounded.none}"
+    textColor: "{colors.ink}"
+    typography: "{typography.control}"
+    rounded: "{rounded.control}"
+    padding: "0.2rem 0.75rem"
+  button-on:
+    backgroundColor: "{colors.ink}"
+    textColor: "{colors.ground}"
+    typography: "{typography.control}"
+    rounded: "{rounded.control}"
+    padding: "0.2rem 0.75rem"
+  button-unavailable:
+    backgroundColor: "transparent"
+    textColor: "{colors.soft}"
+    typography: "{typography.control}"
+    rounded: "{rounded.control}"
+    padding: "0.2rem 0.75rem"
+  session-control:
+    backgroundColor: "{colors.honey}"
+    textColor: "{colors.on-honey}"
+    typography: "{typography.control}"
+    rounded: "{rounded.control}"
     padding: "0.2rem 0.75rem"
   allowance-readout:
     backgroundColor: "transparent"
-    textColor: "{colors.gold}"
+    textColor: "{colors.ink}"
     typography: "{typography.readout}"
-    rounded: "{rounded.none}"
+    rounded: "{rounded.control}"
     padding: "0.2rem 0.5rem"
   allowance-readout-picked:
-    backgroundColor: "transparent"
-    textColor: "{colors.gold}"
-    rounded: "{rounded.none}"
+    backgroundColor: "{colors.ink}"
+    textColor: "{colors.ground}"
+    rounded: "{rounded.control}"
     padding: "0.2rem 0.5rem"
   session-clock:
     backgroundColor: "transparent"
-    textColor: "{colors.gold}"
+    textColor: "{colors.ink}"
     typography: "{typography.clock}"
     rounded: "{rounded.none}"
     padding: "0 0.25rem"
     height: "2.75rem"
   form-field:
     backgroundColor: "{colors.ground}"
-    textColor: "{colors.gold}"
+    textColor: "{colors.ink}"
     typography: "{typography.body}"
-    rounded: "{rounded.none}"
+    rounded: "{rounded.control}"
     padding: "0.2rem 0.5rem"
     height: "2rem"
+  dialog:
+    backgroundColor: "{colors.ground}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.control}"
+    padding: "1rem"
   save-field:
     backgroundColor: "transparent"
-    textColor: "{colors.gold}"
+    textColor: "{colors.ink}"
     typography: "{typography.save-text}"
-    rounded: "{rounded.none}"
+    rounded: "{rounded.control}"
     width: "40rem"
 ---
 

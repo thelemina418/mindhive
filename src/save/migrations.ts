@@ -28,7 +28,7 @@ export interface SaveBlob {
 export const FORMAT = 'hive';
 
 /** The version a save is written at. Bump it, and add a migration, whenever the saved state's shape changes in a way old saves cannot load. */
-export const SAVE_VERSION = 21;
+export const SAVE_VERSION = 22;
 
 /**
  * Migrations, keyed by the version they upgrade from: `MIGRATIONS[n]` turns a
@@ -89,6 +89,8 @@ export const MIGRATIONS: Readonly<Record<number, (blob: SaveBlob) => SaveBlob>> 
   19: (blob) => ({ ...blob, version: 20, state: withTally(blob.state) }),
   // 21 renames the orders' `capped` to `onlyUsable`, the tick box No more soldiers than the front can use (GLOSSARY.md, Room avoids "cap"): its value kept, under what is there.
   20: (blob) => ({ ...blob, version: 21, state: withOnlyUsable(blob.state) }),
+  // 22 brings the sheet (ADR 0024; #366): every older save follows the system's setting, as a new game does. A literal, as version 22 wrote it.
+  21: (blob) => ({ ...blob, version: 22, state: isPlain(blob.state) ? { ...blob.state, sheet: 'system' } : blob.state }),
 };
 
 /** A version 20 state with its orders' `capped` renamed `onlyUsable`, the value kept; orders without it (as `tendedHive` writes them) are untouched. */

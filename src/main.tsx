@@ -10,9 +10,11 @@ import { shellParam, standing } from './ui/shell-param';
 import './ui/fonts.css';
 // Stylesheets in cascade order.
 import './ui/style.css';
+import './ui/controls.css';
 import './ui/layout.css';
 import './ui/frame.css';
 import './ui/map.css';
+import './ui/map-motion.css';
 import './ui/panels.css';
 import './ui/buildings.css';
 import './ui/bivouac.css';

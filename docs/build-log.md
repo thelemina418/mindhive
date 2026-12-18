@@ -6264,3 +6264,41 @@ Review fixes for the tended hive (#338), on `t3/tended-hive-review`.
 - **Spec text**: spec 02's elites name Lilith's as placed; spec 05's `point` row reads 1,225, ×2.2 × the shell's prices (700 on Propylaia), as `pointPrice` has it, not 60,000, ×3; wax processing adds 5% a level, `1 + 0.05 × level`, not ×1.05 a level.
 
 **Pace**: not run (the pins past Lilith wait for #352). No `TUNING` value or rule `play` follows moved; the Goal, the readouts and the save's field name are not pace.
+
+## The dance floor
+
+The redraw of ADR 0024 (#365), on `t3/tended-hive`.
+
+### #366 The sheet: colours, type and controls, light and dark
+
+**Built**
+
+- **The sheet's colours as tokens** (`src/ui/style.css`, `:root`): `--ground`, `--ink`, `--soft`, `--paint`, each `light-dark(light, dark)`, and `--honey`, `--on-honey`, `--on-her`, the same on both sheets. `--rule`, `--faint` and `--pencil` are the ink thinned, never a second ink. The root's `color-scheme: light dark` follows `prefers-color-scheme`; `data-sheet='light'` or `'dark'` on the root sets it over the system's. The old tokens (`--gold`, `--hive`, `--wax`, `--brood`) are gone.
+- **Each shell her own cold hue** (`src/ui/sigils.ts`): one colour a shell, the same on both sheets. `groundOn(hue, depth, sheet)` sinks it toward black with depth and `heartOn` gives her heart, each sheet by its own amount (`SINK`); `shellFill` and `heartFill` give the map both sheets' colours in one `light-dark()` value, so the map follows the sheet with no script. `shellDark` is her hue at its darkest, for her words on the honey.
+- **The sheet as a setting**: `GameState.sheet` (`'system' | 'light' | 'dark'`, `SHEETS`, `isSheet`), the action `setSheet` (permitted in every mode), and the Almanac's Settings beside Overrun and Chime, one segmented choice of three (`src/ui/Settings.tsx`). `drawSheet` (`src/ui/sheet.ts`) marks the root; `App` calls it before the paint, on every screen, the Opening included. Save version 22 (`MIGRATIONS[21]`): an older save gets `'system'`; the game as built's import too. `isGameState` refuses any other value.
+- **Jost, self-hosted** (`src/ui/fonts/Jost-subset.woff2`, `OFL-Jost.txt`; `fonts.css` has the commands): the weight axis kept from 400 to 600, Latin and the signs a readout uses, tabular figures on everywhere (`font-variant-numeric: tabular-nums lining-nums` on the body). EB Garamond and its licence are removed. Jost has no arrows, so the Noto Sans Symbols subset now also holds `→` (U+2190–2193), and Noto Sans Symbols 2 `▾`.
+- **Controls in the sheet's grammar** (`src/ui/controls.css`): buttons, the segmented choice (`.choice`, `.segments`, `.views`), the tick box, the slider, the select, text fields and the dialog, each with a 1.5 px ink outline and a 3 px corner. The states are in its header comment.
+- **The parts the browser draws**: selection is honey with ink, the caret ink, scrollbars soft ink and thin (`scrollbar-color`), the focus ring a heavy ink line; `color-scheme` turns the rest.
+- **Every screen repainted by the tokens**: `layout.css`, `frame.css`, `session.css`, `panels.css`, `almanac.css`, `habits.css`, `dayview.css`, `grimoire.css`, `bivouac.css`, `map.css` (its flourishes moved to `map-motion.css` for the line limit). Captions are small spaced capitals in soft ink (`--caption`, `--caption-track`); what was dimmed by opacity is soft ink. On the map the hive's cells are honey, the Heart paint (`.ground.comb.painted`), bees paint with an ink outline, her ground her hue with a seam of the sheet between cells, marks on honey `--on-honey` and on her ground `--on-her`.
+- **`DESIGN.md`'s frontmatter** holds the new tokens, each dark value as `<name>-dark`, and `.impeccable/design-full.md` mirrors it. Its prose is untouched.
+- **Tests**: `src/ui/sheet.test.ts` (the contrast floors on both sheets, the tokens, no colour or face of the old look in any stylesheet, the bundled face), `src/ui/side-hues.test.ts` rewritten (warm against cold, each hue off the honey, the paint, the ground and the ink by ΔE00), `src/save/sheet-save.test.ts` (version 22), `almanac.test.tsx` (the choice, and the root following it). `colour.test-helper.ts` gained `luminance`, `contrast` and `sheetTokens`.
+
+**Improvised**
+
+- **Her hue is one colour on both sheets.** `dance-floor.md`'s table gave her a lighter ground on the dark sheet, but the marks on her ground are `#f4efe2` on both, and need 4.5:1: her ground can be no lighter than about `#5063ca`. That colour still stands 3.3:1 off the dark sheet, so it serves both. `dance-floor.md` now says so.
+- **Depth sinks less on the dark sheet** (34% and 62% for her heart on light, 14% and 26% on dark), so her deepest ground stands 2.6:1 off the dark sheet and her heart 2.1:1. Text never sits on that pair; a darker heart would have met no floor on the dark sheet at all.
+- **The hues**: Propylaia `#5063ca` (the drawings' blue), Lilith `#a74696`, Gamaliel `#1a6fb2`, Samael `#047970`, A'arab Zaraq `#257a4b`, Thagirion `#616c80`, Golachab `#8954b2`, Gha'agsheblah `#6e56d7`, Choronzon `#037687`, Satariel `#437186`, Ghagiel `#864bd3`, Thaumiel `#4a7274`, the numbered shells `#706783`. Each was found at one luminance (4.6:1 under the marks), so they differ by hue and chroma only. Lilith moved from violet to orchid to stand ΔE00 23.6 off Propylaia's blue; Golachab took the violet.
+- **Unavailable is dashed.** The reference says "soft ink with a faint outline"; a dashed outline of the same width makes it differ from available by shape too, and moves nothing. On and waiting (the chosen push in focus) is a soft-ink fill set inside the dashed outline.
+- **The pencil ring** is the button's `::after` (and a tick box's label's): a thin loop a little off level, drawn on in 160 ms, an instant swap under reduced motion. A field cannot hold one, so a select or text field pointed at takes the pencil's thin line set well off it. The Grimoire's unseen dot moved to `::before` to leave `::after` free.
+- **The focus ring** is 2.5 px of ink, straight, 2 px off the control: heavier and squarer than the pencil ring, and never drawn by the pointer.
+- **The session's control** is filled with honey: Begin focus in tending, End in focus, Begin in the Begin focus sheet (the bar's Begin focus is then plain, holding the sheet open). So one control is honey at a time.
+- **Selection is honey**, the one fill a player turns on themselves.
+- **The slider is drawn though nothing uses one yet**: a ruled ink line and a dot of paint with an ink outline, as the drawing has the soldiers' share. #367 can place it.
+- **The map's plain marks moved inside their own cells** (`FrontMarks.tsx`, the level and warmth in `ShellMap.tsx`), smaller: an elite's word, a wall count and a husk's time each sat across a cell's edge, where the ground under it changes with the sheet. An edge's count lies across both sides by nature, so it is light figures in a dark halo. The marks themselves are #368's.
+- **`scripts/formations-sheet.ts`** draws on the light sheet's colours.
+- **`.impeccable/design.json`** still describes the old look: it is generated from `DESIGN.md`'s prose, which the last ticket rewrites.
+- **`light-dark()`** needs a browser from 2024 on (Chrome 123, Firefox 120, Safari 17.5). The build rewrites the stylesheet's uses for older ones, but not the map's inline fills.
+
+**Pace**: not run (the ticket says so). Nothing in `TUNING` or `play` moved; the sheet is a setting.
+
+**Checks**: `npm run check`, `npm test`, `npm run build`, `npm run measure -- --layout`, `npm run measure -- --record`. Looked at in Chromium at 1440×900 on both sheets: the Opening, the hive screen in tending and focus on Propylaia and Lilith, the Begin focus sheet, a return report, the Almanac, the Grimoire and the Bivouac.

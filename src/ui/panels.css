@@ -36,10 +36,11 @@
 .strength .name,
 .buildings .name,
 .bivouac-row .name {
-  font-size: 0.8rem;
-  font-variant-caps: small-caps;
-  letter-spacing: 0.05em;
-  opacity: 0.72;
+  font-size: var(--caption);
+  font-weight: 500;
+  letter-spacing: var(--caption-track);
+  text-transform: uppercase;
+  color: var(--soft);
 }
 
 /* The controls keep to the right, on the readout's line or, wrapped, under it. */
@@ -54,13 +55,16 @@
   min-width: 2.25rem;
 }
 
-/* The push words: one segmented row, the rules between them shared, the chosen one filled. */
+/* The push words: one segmented row, the rules between them shared, the chosen one filled (controls.css). */
 .orders .choice {
   gap: 0;
 }
 
-.orders .choice button + button {
-  margin-left: -1px;
+/* A tick box's row: the box, then its words beside it. */
+label.order-row.tick {
+  justify-content: flex-start;
+  flex-wrap: nowrap;
+  gap: 0.5rem;
 }
 
 /* A cell of the front whose wax won't stand her next husk (#344). */

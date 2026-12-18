@@ -52,12 +52,13 @@
 }
 
 .map-tools .fit {
-  font-size: 0.8rem;
-  font-variant-caps: small-caps;
-  letter-spacing: 0.05em;
+  font-size: var(--caption);
+  font-weight: 500;
+  letter-spacing: var(--caption-track);
+  text-transform: uppercase;
 }
 
-/* The column: the tending panel, set off by faint gold rules, never by surfaces. */
+/* The column: the tending panel, set off by ruled lines, never by surfaces. */
 .column {
   position: relative;
   min-width: 0;
@@ -73,8 +74,7 @@
   top: 0;
   left: 0;
   right: 0;
-  border-top: 1px solid var(--gold);
-  opacity: 0.2;
+  border-top: 1px solid var(--rule);
 }
 
 /*
@@ -113,7 +113,7 @@
   line-height: 1.5rem;
 }
 
-/* The rows: a small-caps label, its value beside it, aligned. */
+/* The rows: a caption for a label, its value beside it, aligned. */
 .inspector-rows {
   display: grid;
   column-gap: 0.75rem;
@@ -125,9 +125,11 @@
 }
 
 .inspector-rows dt {
-  font-variant-caps: small-caps;
-  letter-spacing: 0.03em;
-  opacity: 0.72;
+  font-size: var(--caption);
+  font-weight: 500;
+  letter-spacing: var(--caption-track);
+  text-transform: uppercase;
+  color: var(--soft);
 }
 
 /* What may be done on the cell, in tending. */
@@ -157,18 +159,17 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* One panel, its sections stacked in their order (#322): Orders, Buildings, Strength, each under its small-caps head, then Swarm. None collapses; the panel scrolls. */
+/* One panel, its sections stacked in their order (#322): Orders, Buildings, Strength, each under its caption, then Swarm. None collapses; the panel scrolls. */
 .panel .section-head {
-  margin: 0;
-  opacity: 0.72;
+  margin: 0 0 0.5rem;
 }
 
-/* Each section after the first, and Swarm, under a faint gold rule, never a surface. */
+/* Each section after the first, and Swarm, under a ruled line, never a surface. */
 .panel > section + section,
 .panel > .swarm-row {
   margin-top: 1.25rem;
   padding-top: 1rem;
-  border-top: 1px solid color-mix(in srgb, var(--gold) 20%, transparent);
+  border-top: 1px solid var(--rule);
 }
 
 /* Swarm at the foot of the panel, its ask from a standing shell taking its line in place: the words, then Swarm and Stay. */
@@ -224,8 +225,7 @@
     left: 0;
     right: 0;
     bottom: 0;
-    border-top: 1px solid var(--gold);
-    opacity: 0.2;
+    border-top: 1px solid var(--rule);
   }
 
   .inspector-read {
@@ -266,7 +266,7 @@
     bottom: 0;
     right: auto;
     border-top: none;
-    border-left: 1px solid var(--gold);
+    border-left: 2px solid var(--ink);
   }
 }
 

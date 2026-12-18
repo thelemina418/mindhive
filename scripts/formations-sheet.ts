@@ -18,7 +18,13 @@ import { axialOf, shellAt, SHELLS } from '../src/engine/engine';
 import { cellPxAtFit, depthsOn, GLANCE, type Formation } from '../src/engine/formation';
 import { FORMATIONS } from '../src/engine/formations';
 import { gapLines, numberedFormation } from '../src/engine/numbered-formation';
-import { GROUND, lookOf, shellFill } from '../src/ui/sigils';
+import { groundOn, lookOf } from '../src/ui/sigils';
+
+/** The light sheet's ground, honey and ink (src/ui/style.css): the sheet is drawn on it. */
+const GROUND = '#f4efe2';
+const HONEY = '#e8a316';
+const INK = '#22201c';
+const ON_HER = '#f4efe2';
 
 const SQRT3 = Math.sqrt(3);
 const HEADER = 56;
@@ -44,28 +50,28 @@ function page(title: string, formation: Formation, hue: string, sigil: readonly 
     .map(({ key }, i) => {
       const [x, y] = [ox + xs[i]! * s, oy + ys[i]! * s];
       const d = depths.get(key)!;
-      const fill = d <= 1 ? '#a0742f' : shellFill(hue, (d - 2) / Math.max(1, deepest - 2));
+      const fill = d <= 1 ? HONEY : groundOn(hue, (d - 2) / Math.max(1, deepest - 2), 'light');
       let mark = '';
-      if (key === formation.hiveHeart) mark = `<polygon points="${hex(x, y, s * 0.62)}" fill="none" stroke="#2a1806" stroke-width="${s * 0.09}"/><polygon points="${hex(x, y, s * 0.42)}" fill="none" stroke="#2a1806" stroke-width="${s * 0.09}"/>`;
+      if (key === formation.hiveHeart) mark = `<polygon points="${hex(x, y, s * 0.62)}" fill="none" stroke="${INK}" stroke-width="${s * 0.09}"/><polygon points="${hex(x, y, s * 0.42)}" fill="none" stroke="${INK}" stroke-width="${s * 0.09}"/>`;
       else if (key === formation.shellHeart)
-        mark = `<polygon points="${hex(x, y, s * 0.86)}" fill="none" stroke="${hue}" stroke-width="${s * 0.12}"/><g transform="translate(${x},${y}) scale(${(s * 1.2) / 100})" fill="none" stroke="${hue}" stroke-width="7" stroke-linecap="round">${sigil.map((d) => `<path d="${d}"/>`).join('')}</g>`;
-      else if (formation.deposits?.[key]) mark = `<text x="${x}" y="${y + s * 0.18}" font-size="${s * 0.42}" text-anchor="middle" fill="${hue}">×${formation.deposits[key]} · ${d}</text>`;
-      else mark = `<text x="${x}" y="${y + s * 0.18}" font-size="${s * 0.5}" text-anchor="middle" fill="${d <= 1 ? "#2a1806" : hue}" opacity="0.75">${d}</text>`;
+        mark = `<polygon points="${hex(x, y, s * 0.86)}" fill="none" stroke="${ON_HER}" stroke-width="${s * 0.12}"/><g transform="translate(${x},${y}) scale(${(s * 1.2) / 100})" fill="none" stroke="${ON_HER}" stroke-width="7" stroke-linecap="round">${sigil.map((d) => `<path d="${d}"/>`).join('')}</g>`;
+      else if (formation.deposits?.[key]) mark = `<text x="${x}" y="${y + s * 0.18}" font-size="${s * 0.42}" text-anchor="middle" fill="${ON_HER}">×${formation.deposits[key]} · ${d}</text>`;
+      else mark = `<text x="${x}" y="${y + s * 0.18}" font-size="${s * 0.5}" text-anchor="middle" fill="${d <= 1 ? INK : ON_HER}" opacity="0.9">${d}</text>`;
       return `<polygon points="${hex(x, y, s * 0.97)}" fill="${fill}" stroke="${GROUND}" stroke-width="${s * 0.06}"/>${mark}`;
     })
     .join('');
   const sigilMark = `<g transform="translate(${W - 30},${HEADER / 2}) scale(0.4)" fill="none" stroke="${hue}" stroke-width="5" stroke-linecap="round">${sigil.map((d) => `<path d="${d}"/>`).join('')}</g>`;
   const line = `${title} · ${formation.cells.length} cells · her heart at depth ${depths.get(formation.shellHeart)} · ${cellPxAtFit(formation).toFixed(0)} px a cell at fit`;
-  return `<!doctype html><html><body style="margin:0;background:${GROUND}"><svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H + HEADER}" style="display:block;font-family:Georgia,serif">
-<rect width="${W}" height="${H + HEADER}" fill="${GROUND}"/><text x="16" y="34" font-size="20" fill="#c9a45c">${line}</text>${sigilMark}
-<rect x="0.5" y="${HEADER + 0.5}" width="${W - 1}" height="${H - 1}" fill="none" stroke="#3a3020"/>${cells}</svg></body></html>`;
+  return `<!doctype html><html><body style="margin:0;background:${GROUND}"><svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H + HEADER}" style="display:block;font-family:Jost,'Century Gothic',sans-serif">
+<rect width="${W}" height="${H + HEADER}" fill="${GROUND}"/><text x="16" y="34" font-size="20" fill="${INK}">${line}</text>${sigilMark}
+<rect x="0.5" y="${HEADER + 0.5}" width="${W - 1}" height="${H - 1}" fill="none" stroke="${INK}"/>${cells}</svg></body></html>`;
 }
 
 /** One sigil drawn at `px` across on her heart's hex, filled as her shallowest ground: as the map draws it on her heart. */
 function sigilAt(x: number, y: number, px: number, hue: string, sigil: readonly string[]): string {
   const s = px / SQRT3;
   const strokes = sigil.map((d) => `<path d="${d}"/>`).join('');
-  return `<polygon points="${hex(x, y, s * 0.97)}" fill="${shellFill(hue, 0)}" stroke="${GROUND}" stroke-width="${s * 0.06}"/><polygon points="${hex(x, y, s * 0.86)}" fill="none" stroke="${hue}" stroke-width="${s * 0.12}"/><g transform="translate(${x},${y}) scale(${(s * 1.2) / 100})" fill="none" stroke="${hue}" stroke-width="7" stroke-linecap="round">${strokes}</g>`;
+  return `<polygon points="${hex(x, y, s * 0.97)}" fill="${hue}" stroke="${GROUND}" stroke-width="${s * 0.06}"/><polygon points="${hex(x, y, s * 0.86)}" fill="none" stroke="${ON_HER}" stroke-width="${s * 0.12}"/><g transform="translate(${x},${y}) scale(${(s * 1.2) / 100})" fill="none" stroke="${ON_HER}" stroke-width="7" stroke-linecap="round">${strokes}</g>`;
 }
 
 /** Propylaia's sigil closer, beside Lilith's: each large, at her map's cell size and at the glance's floor (44 px), and her hue's swatch. */
@@ -73,13 +79,13 @@ function sigilPage(): string {
   const { width: W, height: H } = GLANCE.map;
   const [propylaia, lilith] = [lookOf({ id: 'propylaia' }), lookOf({ id: 'lilith' })];
   const column = (cx: number, name: string, look: typeof propylaia, mapPx: number): string =>
-    `<text x="${cx}" y="${HEADER + 30}" font-size="20" text-anchor="middle" fill="#c9a45c">${name} · ${look.hue}</text>` +
+    `<text x="${cx}" y="${HEADER + 30}" font-size="20" text-anchor="middle" fill="${INK}">${name} · ${look.hue}</text>` +
     sigilAt(cx, HEADER + 230, 340, look.hue, look.sigil) +
     sigilAt(cx - 70, HEADER + 500, mapPx, look.hue, look.sigil) +
     sigilAt(cx + 90, HEADER + 500, GLANCE.cellPx, look.hue, look.sigil) +
-    `<text x="${cx - 70}" y="${HEADER + 590}" font-size="13" text-anchor="middle" fill="#c9a45c">${mapPx.toFixed(0)} px, her map at fit</text><text x="${cx + 90}" y="${HEADER + 590}" font-size="13" text-anchor="middle" fill="#c9a45c">44 px</text>`;
-  return `<!doctype html><html><body style="margin:0;background:${GROUND}"><svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H + HEADER}" style="display:block;font-family:Georgia,serif">
-<rect width="${W}" height="${H + HEADER}" fill="${GROUND}"/><text x="16" y="34" font-size="20" fill="#c9a45c">Propylaia's sigil, the open door made a maw, beside Lilith's</text>
+    `<text x="${cx - 70}" y="${HEADER + 590}" font-size="13" text-anchor="middle" fill="${INK}">${mapPx.toFixed(0)} px, her map at fit</text><text x="${cx + 90}" y="${HEADER + 590}" font-size="13" text-anchor="middle" fill="${INK}">44 px</text>`;
+  return `<!doctype html><html><body style="margin:0;background:${GROUND}"><svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H + HEADER}" style="display:block;font-family:Jost,'Century Gothic',sans-serif">
+<rect width="${W}" height="${H + HEADER}" fill="${GROUND}"/><text x="16" y="34" font-size="20" fill="${INK}">Propylaia's sigil, the open door made a maw, beside Lilith's</text>
 ${column(W / 4, 'Propylaia', propylaia, cellPxAtFit(FORMATIONS.propylaia))}${column((3 * W) / 4, 'Lilith', lilith, cellPxAtFit(FORMATIONS.lilith))}</svg></body></html>`;
 }
 

@@ -20,15 +20,14 @@
   padding: 0 1rem;
 }
 
-/* The bar's edge: a faint engraved rule. */
+/* The bar's edge: a ruled line. */
 .bar-row::after {
   content: '';
   position: absolute;
   left: 0;
   right: 0;
   bottom: 0;
-  border-top: 1px solid var(--gold);
-  opacity: 0.2;
+  border-top: 1px solid var(--rule);
 }
 
 .session-bar p {
@@ -43,10 +42,11 @@
 .session-bar .plan,
 .begin-focus .label,
 .report .report-line .name {
-  font-size: 0.8rem;
-  font-variant-caps: small-caps;
-  letter-spacing: 0.05em;
-  opacity: 0.72;
+  font-size: var(--caption);
+  font-weight: 500;
+  letter-spacing: var(--caption-track);
+  text-transform: uppercase;
+  color: var(--soft);
 }
 
 /* The plan in tending, in the label size: it yields before the controls move. */
@@ -58,7 +58,7 @@
   white-space: nowrap;
 }
 
-/* In focus the clock is the pause control and the largest text on the screen: no box, an engraved mark beside the digits, a 44px hit area. */
+/* In focus the clock is the pause control and the largest text on the screen: no box, a drawn mark beside the digits, a 44px hit area. */
 button.clock {
   grid-area: clock;
   min-height: 2.75rem;
@@ -145,7 +145,7 @@ button.clock:hover .mark {
 }
 
 /*
- * The sheet: a thin gold rule around it, a form on a grid, the labels in one
+ * The sheet: the dialog's ink outline round it (controls.css), a form on a grid, the labels in one
  * column and their controls aligned in the next; then a faint rule and the
  * actions at the right.
  */
@@ -159,8 +159,6 @@ button.clock:hover .mark {
   align-items: center;
   gap: 0.75rem 1rem;
   padding: 1rem;
-  border: 1px solid var(--gold);
-  background: var(--ground);
 }
 
 .begin-focus .field {
@@ -209,10 +207,6 @@ button.clock:hover .mark {
   font-variant-numeric: tabular-nums;
 }
 
-.begin-focus .segments button + button {
-  margin-left: -1px;
-}
-
 .begin-focus .custom {
   display: inline-flex;
   align-items: center;
@@ -228,7 +222,7 @@ button.clock:hover .mark {
 .begin-focus .refusal {
   flex: 1 1 100%;
   font-size: 0.8rem;
-  opacity: 0.72;
+  color: var(--soft);
 }
 
 .begin-focus .begin-actions {
@@ -247,8 +241,7 @@ button.clock:hover .mark {
   top: 0;
   left: 0;
   right: 0;
-  border-top: 1px solid var(--gold);
-  opacity: 0.3;
+  border-top: 1px solid var(--rule);
 }
 
 .begin-focus .begin-actions button {
@@ -263,7 +256,7 @@ button.clock:hover .mark {
  * The honesty report and the return report (spec 03, End of a session; #324):
  * a modal over the whole screen. The scrim dims everything behind it, the map
  * included, which already shows the hive as it now stands; the card sits
- * centred on it, framed in a thin gold rule. Readouts only, in the ledger's
+ * centred on it, in the dialog's ink outline. Readouts only, in the ledger's
  * form: the name in small caps, the number in tabular figures, the effect
  * after it. Over the session bar and its sheet, under the Elsewhere cover.
  */
@@ -285,8 +278,6 @@ button.clock:hover .mark {
   box-sizing: border-box;
   width: 100%;
   padding: 1rem;
-  border: 1px solid var(--gold);
-  background: var(--ground);
 }
 
 /* The card takes focus only when it holds no control; it draws no ring for it. */
@@ -309,10 +300,11 @@ button.clock:hover .mark {
 }
 
 .report .report-line[data-kind='header'] .name {
-  font-size: 1rem;
-  font-variant-caps: normal;
+  font-size: 1.125rem;
+  font-weight: 500;
   letter-spacing: 0;
-  opacity: 1;
+  text-transform: none;
+  color: var(--ink);
 }
 
 .report .report-line[data-kind='banked'] {
@@ -320,14 +312,14 @@ button.clock:hover .mark {
 }
 
 .report .report-line .effect {
-  opacity: 0.72;
+  color: var(--soft);
 }
 
 /* The cells her husks took back (#348): the one line that asks the player to tend, set as the wax section sets a cell that falls to the next husk. */
 .report .report-line[data-kind='lostToHusks'] .value,
 .report .report-line[data-kind='lostToHusks'] .effect {
   font-weight: 600;
-  opacity: 1;
+  color: var(--ink);
 }
 
 .report-actions {

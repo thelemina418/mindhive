@@ -113,7 +113,7 @@ describe('the first screen (spec 03, Disclosure)', () => {
     expect(map.querySelectorAll('.cell.shell').length).toBeGreaterThan(0);
     expect(map.querySelector('.shell-heart')).not.toBeNull();
     expect(root.querySelector('[data-shell]')?.getAttribute('data-shell')).toBe('propylaia');
-    expect(root.querySelector('[data-shell]')?.getAttribute('style')).toContain('--shell: #d4808c');
+    expect(root.querySelector('[data-shell]')?.getAttribute('style')).toContain('--shell: #5063ca');
     // The map's own line under it: Fit (#298).
     expect([...root.querySelectorAll('.map-tools > *')].map((e) => e.textContent?.trim())).toEqual(['Fit']);
     // Outside the map: the honey, the bees line and the front's word (the map's and the front's), the Goal, Begin focus, the orders under

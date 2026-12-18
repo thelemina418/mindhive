@@ -1,4 +1,4 @@
-/* The Almanac: its frame, stats, chart, habits and history. Tokens are on :root in style.css; form fields are engraved once, in style.css; the habits' rows are in habits.css and the day view in dayview.css. */
+/* The Almanac: its frame, stats, chart, habits and history. Tokens are on :root in style.css; form fields are drawn once, in controls.css; the habits' rows are in habits.css and the day view in dayview.css. */
 
 /* The label size (spec 09, Type): small caps, quieter than the body. The Almanac's labels, column heads and section heads. */
 .almanac .label,
@@ -7,13 +7,14 @@
 .almanac h3,
 .almanac .history th,
 .almanac .save summary {
-  font-size: 0.8rem;
-  font-variant-caps: small-caps;
-  letter-spacing: 0.05em;
-  opacity: 0.72;
+  font-size: var(--caption);
+  font-weight: 500;
+  letter-spacing: var(--caption-track);
+  text-transform: uppercase;
+  color: var(--soft);
 }
 
-/* A faint engraved rule across a block's top: a hairline of gold at 0.3, the bar's edge weight. */
+/* A ruled line across a block's top, the bar's edge weight. */
 .almanac .habit::before,
 .almanac .save::before,
 .almanac .clear-save::before,
@@ -23,19 +24,15 @@
   top: 0;
   left: 0;
   right: 0;
-  border-top: 1px solid var(--gold);
-  opacity: 0.3;
+  border-top: 1px solid var(--rule);
 }
 
-/* A quiet control: no rule at rest and quieter than the gold; the rule shows on hover, as a readout's does. */
+/* A quiet control: no outline at rest, its words underlined so it still reads as one; the pencil ring shows on hover, as on any control. */
 button.quiet {
   border-color: transparent;
-  opacity: 0.72;
-}
-
-button.quiet:hover {
-  opacity: 1;
-  border-color: var(--gold);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.25em;
 }
 
 /*
@@ -83,7 +80,7 @@ button.quiet:hover {
 }
 
 /*
- * The 30-day chart: a gold line per day on a 1px baseline, scaled to the
+ * The 30-day chart: an ink line per day on a 1px baseline, scaled to the
  * fullest day, whose minutes label the top over a faint hairline. Today stands
  * at full strength; every other day is quieter. Line work, never a fill, and no
  * hue.
@@ -109,8 +106,7 @@ button.quiet:hover {
   top: 1.25rem;
   left: 0;
   right: 0;
-  border-top: 1px solid var(--gold);
-  opacity: 0.25;
+  border-top: 1px solid var(--rule);
 }
 
 .almanac .chart-max {
@@ -127,13 +123,13 @@ button.quiet:hover {
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
-  border-bottom: 1px solid var(--gold);
+  border-bottom: 1px solid var(--ink);
 }
 
 .almanac .chart-bars i {
   width: 0;
   min-height: 0.2rem;
-  border-left: 3px solid var(--gold);
+  border-left: 3px solid var(--ink);
   opacity: 0.6;
 }
 
@@ -171,7 +167,7 @@ button.quiet:hover {
 
 .almanac .chart-bars .chart-day.shown i {
   opacity: 1;
-  outline: 1px solid var(--gold);
+  outline: 1px solid var(--ink);
   outline-offset: 2px;
 }
 

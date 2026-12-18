@@ -1,6 +1,6 @@
 /* The bivouac (spec 06, UI): its panel, the Tree of shells and the groups beneath it, in the column. */
 
-/* The panel, in the column: each group under its small-caps name, its rows in the ledger's form with one button each at the right, as the strength panel. */
+/* The panel, in the column: each group under its caption, its rows in the ledger's form with one button each at the right, as the strength panel. */
 .bivouac {
   display: flex;
   flex-direction: column;
@@ -9,7 +9,6 @@
 
 .bivouac-group h2 {
   margin: 0 0 0.5rem;
-  opacity: 0.72;
 }
 
 .bivouac-group ul {
@@ -28,11 +27,12 @@
 
 /*
  * The ladder drawn as the Tree of Life (#327): the ladder on the Tree of Life's cells, the paths
- * plain gold line. Each cell is her ground in small: her hue sunk toward the
- * ground, her outline and sigil in her hue (The Side Rule: hue names her). An
- * unopened shell is faint; the shell chosen takes the solid gold fill with her
- * sigil near-black (The State Rule); the cell selected for the readout one
- * bright line round it in her hue, as the map's selected cell.
+ * plain ink line. Each cell is her ground in small: filled with her hue, her
+ * sigil on it in the mark colour of her ground (hue means side). An unopened
+ * shell is unavailable: no fill, a dashed outline and her sigil in her hue.
+ * The shell chosen is on: filled with ink, her sigil in the sheet's ground.
+ * The cell selected for the readout takes a full ink outline round it; the
+ * one pointed at, the pencil's thin line.
  */
 .shell-tree {
   display: flex;
@@ -49,9 +49,8 @@
 }
 
 .tree-paths line {
-  stroke: var(--gold);
+  stroke: var(--faint);
   stroke-width: 1;
-  stroke-opacity: 0.4;
   vector-effect: non-scaling-stroke;
 }
 
@@ -61,48 +60,57 @@
 }
 
 .tree-cell .hex {
-  fill: var(--fill);
+  fill: var(--hue);
   stroke: var(--hue);
   stroke-width: 1.2;
 }
 
 .tree-cell .sigil path {
   fill: none;
-  stroke: var(--hue);
+  stroke: var(--on-her);
   stroke-linecap: round;
   stroke-linejoin: round;
 }
 
 .tree-cell .ring {
   fill: none;
-  stroke: var(--hue);
+  stroke: var(--ink);
   stroke-width: 1.6;
-}
-
-.tree-cell[data-open='false'] {
-  opacity: 0.32;
 }
 
 .tree-cell[data-open='false'] .hex {
   fill: var(--ground);
+  stroke-dasharray: 2.2 1.6;
+}
+
+.tree-cell[data-open='false'] .sigil path {
+  stroke: var(--hue);
 }
 
 .tree-cell[data-chosen='true'] .hex {
-  fill: var(--gold);
-  stroke: var(--gold);
+  fill: var(--ink);
+  stroke: var(--ink);
 }
 
 .tree-cell[data-chosen='true'] .sigil path {
   stroke: var(--ground);
 }
 
-.tree-cell:hover .hex {
-  stroke-width: 2;
+.tree-cell:hover .ring {
+  visibility: visible;
+  stroke: var(--pencil);
+  stroke-width: 0.9;
+}
+
+.tree-cell[aria-pressed='true'] .ring {
+  stroke: var(--ink);
+  stroke-width: 1.6;
 }
 
 .tree-cell:focus-visible .ring {
   visibility: visible;
-  stroke: var(--gold);
+  stroke: var(--ink);
+  stroke-width: 2.6;
 }
 
 /* The readout under the Tree: three fixed lines, so selecting or choosing moves nothing. */
@@ -123,9 +131,10 @@
 }
 
 .tree-readout .name {
-  font-size: 0.8rem;
-  font-variant-caps: small-caps;
-  letter-spacing: 0.05em;
+  font-size: var(--caption);
+  font-weight: 500;
+  letter-spacing: var(--caption-track);
+  text-transform: uppercase;
 }
 
 .tree-readout .step {

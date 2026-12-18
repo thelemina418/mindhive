@@ -4,7 +4,7 @@
  */
 import type { Planet } from './planets';
 import type { NewHabit } from './plan';
-import type { BuildingKind, Kept, Length, Push, QueenPower, StrengthKind, VowId, Want } from './state';
+import type { BuildingKind, Kept, Length, Push, QueenPower, Sheet, StrengthKind, VowId, Want } from './state';
 import type { Levels } from './buying';
 import type { ShellId } from './shells';
 import type { Concept } from './grimoire';
@@ -34,6 +34,8 @@ export type Action =
   | { readonly type: 'endBreather'; readonly at: number }
   | { readonly type: 'setOverrun'; readonly on: boolean; readonly at: number }
   | { readonly type: 'setMute'; readonly on: boolean; readonly at: number }
+  /** The sheet the game is drawn on: light, dark, or the system's setting (ADR 0024). */
+  | { readonly type: 'setSheet'; readonly sheet: Sheet; readonly at: number }
   /** The Opening's `Begin`: it never shows again. */
   | { readonly type: 'seeOpening'; readonly at: number }
   /** The carried plate's dismiss control: it never shows again. */

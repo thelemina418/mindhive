@@ -29,7 +29,6 @@ describe('version 21 of the save: the soldiers kept to what the front can use, r
 
   it('writes at the version now', () => {
     const text = createSaveStore(fakeStorage()).exportText(pastUse());
-    expect(SAVE_VERSION).toBe(21);
-    expect(JSON.parse(text).version).toBe(21);
+    expect(JSON.parse(text).version).toBe(SAVE_VERSION);
   });
 });

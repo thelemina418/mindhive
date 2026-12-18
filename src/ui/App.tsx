@@ -1,5 +1,5 @@
 import { useSignal, type ReadonlySignal, type Signal } from '@preact/signals';
-import { useEffect, useRef } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useRef } from 'preact/hooks';
 import { goal, hasUnseen, inBivouac, permits, waitsFor, showsBeganAgain, showsCarried, showsOpening, type Action, type BuildingKind, type GameState, type HekateTable } from '../engine/engine';
 import type { Refusal } from '../save/store';
 import { AlmanacView } from './Almanac';
@@ -22,6 +22,7 @@ import { disclose, pageDisclosure } from './disclosure';
 import { Hekate } from './Hekate';
 import { PlanetRow } from './PlanetRow';
 import { listenForSheetDismissal, type BeginDraft } from './BeginFocusDialog';
+import { drawSheet } from './sheet';
 
 /** The view on screen: the hive, or the Almanac or the Grimoire once disclosed. */
 export type View = 'hive' | 'almanac' | 'grimoire';
@@ -70,6 +71,8 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves, h
   // The Grimoire entry opened: UI state, never saved.
   const entry = useSignal<Page | null>(null);
   useEffect(() => listenForSheetDismissal(document, begin), [begin]);
+  // The sheet the player picked, on every screen, the Opening included; before the paint, so a picked sheet never shows the system's first.
+  useLayoutEffect(() => drawSheet(s.sheet, document.documentElement), [s.sheet]);
   // The building or site a `Move` has armed to move, while the next click on the map waits, and the kind the buildings section has armed to place: UI state, never saved.
   const moving = useSignal<string | null>(null);
   const armed = useSignal<BuildingKind | null>(null);

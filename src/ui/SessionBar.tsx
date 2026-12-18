@@ -24,7 +24,7 @@ export function planLabel(state: GameState): string | null {
 }
 
 /**
- * The clock's engraved mark, in gold line with no fill: two thin bars while
+ * The clock's drawn mark, in ink line with no fill: two thin bars while
  * running (tapping pauses), an outline triangle while paused (tapping resumes).
  */
 function ClockMark({ paused }: { paused: boolean }) {
@@ -76,7 +76,7 @@ export function SessionBar({ state: s, dispatch, now, begin }: SessionBarProps) 
   return (
     <header class="session-bar" aria-label="Session" data-mode={focus ? (s.session.paused ? 'paused' : 'in-focus') : s.session.mode}>
       <div class="bar-row">
-        {/* The clock is the pause control: a button naming its action, with an engraved mark beside the digits. */}
+        {/* The clock is the pause control: a button naming its action, with a drawn mark beside the digits. */}
         {focus && (
           <button type="button" class="clock" aria-label={s.session.paused ? 'Resume' : 'Pause'} onClick={() => dispatch({ type: s.session.paused ? 'resume' : 'pause', at: now() })}>
             <ClockMark paused={s.session.paused} />

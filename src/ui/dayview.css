@@ -1,8 +1,8 @@
 /* The Almanac's day view, imported after almanac.css. Tokens are on :root in style.css. */
 
 /*
- * The day view: a 24-hour strip of one day. Each session a block engraved
- * in its planet's own hatching in the one gold, its planet's symbol above.
+ * The day view: a 24-hour strip of one day. Each session a block drawn
+ * in its planet's own hatching in ink, its planet's symbol above.
  * A breather is a thin tick; away time held for the honesty report a dashed,
  * hollow outline until answered. Line work and opacity only: no hue.
  */
@@ -16,7 +16,7 @@
 
 .almanac .day-sum {
   font-variant-numeric: tabular-nums;
-  opacity: 0.75;
+  color: var(--soft);
 }
 
 .almanac .day-strip-wrap {
@@ -37,7 +37,7 @@
 .almanac .day-breather,
 .almanac .day-block,
 .almanac .day-held {
-  stroke: var(--gold);
+  stroke: var(--ink);
 }
 
 .almanac .day-lane-top {
@@ -59,7 +59,7 @@
 }
 
 .almanac .day-axis {
-  fill: var(--gold);
+  fill: var(--ink);
   font-size: 0.8rem;
   font-variant-numeric: tabular-nums;
 }
@@ -85,13 +85,13 @@
 }
 
 .almanac .day-symbol {
-  fill: var(--gold);
+  fill: var(--ink);
   font-size: 1rem;
 }
 
 /* A session with no habit wears ☉'s stipple, its symbol quieter: no habit chose it. */
 .almanac .day-symbol.no-habit {
-  opacity: 0.55;
+  fill: var(--soft);
 }
 
 .almanac .day-mark {
