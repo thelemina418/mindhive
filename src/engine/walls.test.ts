@@ -72,8 +72,10 @@ describe('laying (spec 02, Push back, Laying)', () => {
     const s = short();
     // A cell beside the Heart at level 0: warmth 0.7.
     expect(played(s, 1).walls[first(s)]!.wax).toBeCloseTo(100 + 3 * 0.3 * 0.7, 9);
-    const processed = { ...s, strength: { ...s.strength, levels: { ...s.strength.levels, waxProcessing: 2 } } };
-    expect(played(processed, 1).walls[first(s)]!.wax).toBeCloseTo(100 + 3 * 0.3 * 0.7 * 1.1, 9);
+    // A level of wax processing, bought with 88 of the 160 honey a new attempt starts with: × 1.05.
+    const processed = acted(s, { type: 'buyLevel', kind: 'waxProcessing', at: 0 });
+    expect(processed.strength.levels.waxProcessing).toBe(1);
+    expect(played(processed, 1).walls[first(s)]!.wax).toBeCloseTo(100 + 3 * 0.3 * 0.7 * 1.05, 9);
   });
 
   it('fills a wall no further than its scaffold: a full cell takes no layers', () => {
@@ -87,22 +89,23 @@ describe('scaffolds (spec 02, Push back, Scaffolds)', () => {
     expect([scaffoldPrice(1, 15), scaffoldPrice(6, 15)]).toEqual([1685, 6257]);
   });
 
-  /** A new Lilith attempt with the first cell holding two full walls and `honey`. */
-  const two = (honey: number): GameState => {
+  /** A new Lilith attempt, with the 160 honey it starts with, and the first cell holding two full walls. */
+  const two = (): GameState => {
     const s = initialState(5, 'lilith');
-    return { ...s, honey: D(honey), walls: { ...s.walls, [first(s)]: { wax: 200, scaffolds: 2 } } };
+    return { ...s, walls: { ...s.walls, [first(s)]: { wax: 200, scaffolds: 2 } } };
   };
 
   it('raises the next as soon as the honey in hand covers it, on a cell whose walls are full and fewer than it keeps', () => {
-    const s = played(two(160), 1);
+    const s = played(two(), 1);
     expect(s.walls[first(s)]).toMatchObject({ scaffolds: 3 });
     // 160 + a second's honey (6 workers × 0.1) − 14.
     expect(s.honey.toNumber()).toBeCloseTo(160 + 0.6 - 14, 9);
   });
 
   it('waits while the honey doesn’t cover it, and raises none past the walls kept', () => {
-    expect(played(two(5), 1).walls[first(initialState(5, 'lilith'))]).toEqual({ wax: 200, scaffolds: 2 });
-    const kept = acted(two(160), { type: 'setKeep', keep: 2, at: 0 });
+    // 5 honey, set by hand: no action spends a new attempt's 160 below 72 (its cheapest buy is a level at 88).
+    expect(played({ ...two(), honey: D(5) }, 1).walls[first(initialState(5, 'lilith'))]).toEqual({ wax: 200, scaffolds: 2 });
+    const kept = acted(two(), { type: 'setKeep', keep: 2, at: 0 });
     expect(played(kept, 60).walls[first(kept)]).toEqual({ wax: 200, scaffolds: 2 });
   });
 });

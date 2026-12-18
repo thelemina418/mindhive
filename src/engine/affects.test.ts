@@ -2,9 +2,12 @@ import { describe, expect, it } from 'vitest';
 import { affects, attackers, BUILDING_KINDS, front, hiveFront, mapCells, neighbours, posts, related, shellOf, strikes, type Buildings, type BuildingKind, type GameState } from './engine';
 import { nectaryHoney } from './hive';
 import { crafted } from './ground.test-helper';
+import { acted } from './cadence.test-helper';
 import { D } from './num';
 
 const sorted = (keys: readonly string[]) => [...keys].sort();
+/** `state` with ♀ at level 2, where she grants the nectary: an hour and a half credited, hours play could reach, spread to keep the test fast. */
+const venus = (state: GameState): GameState => ({ ...state, planetTime: { ...state.planetTime, Venus: 1.5 * 3600 } });
 const keys = (s: GameState) => mapCells(shellOf(s)).map((p) => p.key);
 
 // A new game's hive holds 0,0, 1,0, 1,-1 and 0,1; here 2,0 (a ×8 deposit, set by hand: Lilith's are fixed elsewhere, #344) and 2,-1 are the hive's too, so a building on 1,0 has held ground and her ground beside it.
@@ -77,12 +80,13 @@ describe('a front cell’s attackers', () => {
 describe('the cells the map marks for a pointed cell', () => {
   it('a building’s cells, and on the front its attackers too, never the cell itself', () => {
     // A nectary on 1,0 acts on the held deposit beside it, 2,0; nothing presses 1,0 itself.
-    const nectary = { ...s, buildings: { '1,0': 'nectary' as const } };
+    const nectary = acted(venus(s), { type: 'place', kind: 'nectary', cell: '1,0', at: 0 });
     expect(related(nectary, '1,0')).toEqual(['2,0']);
     // A struck cell of hers: the post the soldiers strike it from.
     const struck = Object.keys(strikes(s))[0]!;
     expect(related(s, struck)).toEqual(attackers(s, struck));
-    expect(related({ ...s, buildings: { '0,0': 'comb' as const } }, '0,0')).toEqual([]);
+    // A comb acts only on its own cell, so on 1,0 the map marks the cell's attackers alone.
+    expect(related(acted(s, { type: 'place', kind: 'comb', cell: '1,0', at: 0 }), '1,0')).toEqual(attackers(s, '1,0'));
   });
 
   it('a held cell off the front with no building: none', () => {

@@ -18,8 +18,11 @@ const MIN = 60 * 1000;
  * her fall, before the swarm lays out Lilith afresh.
  */
 const grown = (): GameState => {
+  // The two points' honey, 700 and 700 × 2.2, given by hand over the 160 a new game starts with (no play earns it without taking ground first), then bought.
   const s = initialState(0);
-  return { ...s, strength: { ...s.strength, points: 2 } };
+  const bought = acted({ ...s, honey: s.honey.add(700 + 1540) }, { type: 'buyPoint', at: 0 }, { type: 'buyPoint', at: 0 });
+  if (!bought.honey.eq(s.honey)) throw new Error('two points no longer cost 700 and 1,540');
+  return bought;
 };
 
 /** `grown()` with two combs marked on the shell's ground beside the hive's (the plain player marks none there): sites the run raises. */
