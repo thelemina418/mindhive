@@ -2,7 +2,7 @@
  * The vows (spec 06, Vows): hardships the next attempt is bound to for a
  * larger bounty, taken and set aside in the bivouac once two shells have
  * fallen, and bound from leaving it until the swarm. Each is seen on the map:
- * Adamant's ground recovers faster (fewer notches), Unwalled's cells just taken start with no walls (none has walls until her push back, #344),
+ * Adamant's ground recovers faster (fewer notches), Unwalled's cells just taken start with no walls (walls came with her push back, #344; the vow's rule comes with #349),
  * Ascesis starts and hatches a smaller brood. What each does is read here, so
  * `play`, leaving the bivouac and the readouts share one rule. Pure.
  */

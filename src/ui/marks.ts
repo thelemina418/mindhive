@@ -52,11 +52,11 @@ const ROOM = { open: { w: 13.5, h: 12, y: 0.4 }, low: { w: 12, h: 4.6, y: 5 } } 
 /** The gap between castes' blocks. */
 const GAP = 1.2;
 
-/** Each post's whole bees per caste; the workers waiting at the Heart count as its workers. */
+/** Each post's whole bees per caste; the workers waiting at the Heart and those laying wax count as its workers. */
 export function counts(state: GameState): Map<string, Record<Caste, number>> {
   const out = new Map<string, Record<Caste, number>>();
   for (const [key, p] of Object.entries(posts(state)).sort(([a], [b]) => (a < b ? -1 : 1))) {
-    out.set(key, { worker: Math.floor(p.workers + p.waiting), soldier: Math.floor(p.soldiers + p.harriers), nurse: Math.floor(p.nurses) });
+    out.set(key, { worker: Math.floor(p.workers + p.layers + p.waiting), soldier: Math.floor(p.soldiers + p.harriers), nurse: Math.floor(p.nurses) });
   }
   return out;
 }

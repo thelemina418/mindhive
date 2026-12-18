@@ -112,7 +112,7 @@ describe('what each vow does to the glance (spec 06, Vows)', () => {
     expect(recovered(leftUnder('adamant')) / plain).toBeCloseTo(1.5, 9);
   });
 
-  it('Unwalled: forbids no building kind, none of them a wall’s (its walls rule comes with them, #344 and #349)', () => {
+  it('Unwalled: forbids no building kind, none of them a wall’s (its walls rule comes with #349)', () => {
     for (const kind of ['nursery', 'lodge', 'armoury', 'comb'] as const) expect(permits(leftUnder('unwalled'), { type: 'place', kind, cell: '1,0' })).toBe(true);
   });
 

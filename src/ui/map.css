@@ -56,6 +56,18 @@
   font-size: 5px;
 }
 
+/* The hive's walls on its cells of the front, and her husks in flight (#344), plain until the redraw. */
+.map .front-marks .walls {
+  fill: var(--hive);
+  font-size: 5px;
+}
+
+.map .front-marks .walls.weak,
+.map .front-marks .husk {
+  fill: var(--shell-dark);
+  font-size: 5px;
+}
+
 /* A cell takes a click anywhere inside it, the gaps between comb walls included. */
 .map .hit {
   fill: transparent;
