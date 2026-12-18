@@ -124,7 +124,8 @@ describe('the buildings panel’s allowance readout (spec 07, UI)', () => {
     app.host.dispatch({ type: 'beginFocus', habit: 'h1', minutes: 50, at: 0 });
     // The comb site is raised on 150 honey, at about four minutes.
     app.pass(5 * MIN);
-    expect(text(app.root.querySelector('[aria-label="Buildings"] .allowance'))).toBe('Allowance · 1 of 4 · 1 from planets');
+    // The allowance point's button sits beside it, strength showing from the first screen (#343).
+    expect(text(app.root.querySelector('[aria-label="Buildings"] .allowance .name')?.parentElement)).toMatch(/^Allowance · 1 of 4 · 1 from planets(?!\S)/);
   });
 });
 

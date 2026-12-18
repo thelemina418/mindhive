@@ -18,7 +18,7 @@ import { SHELLS, shellAt, LAST_NAMED, type Shell } from './shells';
 import { inBivouac, type GameState } from './state';
 
 /** The concepts the Grimoire holds, in its order; the Opening is its first entry. */
-export const CONCEPTS = ['Opening', 'Heart', 'Bee', 'Caste', 'Order', 'Push', 'Rally marker', 'Front', 'Stall', 'Deposit', 'Honey', 'Building', 'Comb', 'Fort', 'Spur', 'Nectary', 'Nurse', 'Placement', 'Site', 'Deployment', 'Allowance', 'Strength', 'Brood', 'Stingers', 'Wax', 'Shell', 'Propylaia', 'Lilith', 'Gamaliel', 'Samael', "A'arab Zaraq", 'Thagirion', 'Golachab', "Gha'agsheblah", 'Choronzon', 'Satariel', 'Ghagiel', 'Thaumiel', 'Numbered shells', 'Ladder', 'Royal jelly', 'Bounty', 'Tribute', 'Swarm', 'Bivouac', 'Queen power', 'Vow', 'Achievement', 'Focus session', 'Breather', 'Habit', 'Planet level', 'Blessing'] as const;
+export const CONCEPTS = ['Opening', 'Heart', 'Bee', 'Caste', 'Order', 'Push', 'Rally marker', 'Front', 'Stall', 'Deposit', 'Honey', 'Building', 'Comb', 'Fort', 'Spur', 'Nectary', 'Nurse', 'Placement', 'Site', 'Deployment', 'Allowance', 'Strength', 'Foragers', 'Craft', 'Brood', 'Stingers', 'Wax', 'Shell', 'Propylaia', 'Lilith', 'Gamaliel', 'Samael', "A'arab Zaraq", 'Thagirion', 'Golachab', "Gha'agsheblah", 'Choronzon', 'Satariel', 'Ghagiel', 'Thaumiel', 'Numbered shells', 'Ladder', 'Royal jelly', 'Bounty', 'Tribute', 'Swarm', 'Bivouac', 'Queen power', 'Vow', 'Achievement', 'Focus session', 'Breather', 'Habit', 'Planet level', 'Blessing'] as const;
 
 export type Concept = (typeof CONCEPTS)[number];
 
@@ -64,7 +64,7 @@ type WithBuildings = (typeof WITH_BUILDINGS)[number];
 const withBuildings = (concept: Concept): concept is WithBuildings => (WITH_BUILDINGS as readonly Concept[]).includes(concept);
 
 /** The concepts that appear with the strength panel (`showsStrength`). */
-const WITH_STRENGTH = ['Strength', 'Brood', 'Stingers'] as const satisfies readonly Concept[];
+const WITH_STRENGTH = ['Strength', 'Foragers', 'Craft', 'Brood', 'Stingers'] as const satisfies readonly Concept[];
 type WithStrength = (typeof WITH_STRENGTH)[number];
 const withStrength = (concept: Concept): concept is WithStrength => (WITH_STRENGTH as readonly Concept[]).includes(concept);
 

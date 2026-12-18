@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { acted, focusing, hiddenAt } from '../engine/cadence.test-helper';
 import { advanceTo, initialState, DEFAULT_ORDERS, depthOf, fallen, isSession, shellOf, type GameState } from '../engine/engine';
 import { crafted, lastCell } from '../engine/ground.test-helper';
-import { saved, savedMore } from '../engine/saved.test-helper';
+import { saved } from '../engine/saved.test-helper';
 import { D } from '../engine/num';
 import { findGaps, stretches, type Point } from './gaps';
 import { backToTending, nextHabit } from './cycle';
@@ -13,13 +13,15 @@ import { couldAfford, FALLS, MILESTONES, runPace } from './run';
 const MIN = 60 * 1000;
 
 /**
- * Lilith with a brood of 200 and two allowance points bought: a hive that
- * takes ground within the run (a new game's 12 bees stall, #340), and whose
- * list's third kind, a second comb, finds a point free.
+ * Lilith with a brood of 200, the soldiers' cap off and two allowance points
+ * bought: a hive that takes ground and deposits within the run (a new game's
+ * 12 bees stall, #340; with the cap on, stingers' 5% a level (#343) leaves
+ * it short of a deposit), and whose list's third kind, a second comb, finds
+ * a point free.
  */
 const grown = (): GameState => {
   const s = crafted({}, 200);
-  return { ...s, strength: { ...s.strength, points: 2 } };
+  return { ...s, orders: { ...s.orders, capped: false }, strength: { ...s.strength, points: 2 } };
 };
 
 describe('the plain player plays the cadence (spec 03, Pace runner)', () => {
@@ -229,7 +231,7 @@ describe('the pace runner counts ground events toward flat stretches (spec 05, P
   });
 
   it('doesn’t count a strength level bought', () => {
-    // 80 minutes saved: enough for stingers' first level (1 500).
+    // 80 minutes saved: enough for stingers' first level (88).
     const tending = saved(80);
     expect(groundEvents(tending, acted(tending, { type: 'buyLevel', kind: 'stingers', at: tending.clock! }), 1)).toEqual([]);
   });
@@ -239,23 +241,13 @@ describe('the pace runner counts the levels a tending could afford (spec 05, Pac
   const report = runPace(2.5, initialState(0, 'lilith'));
 
   it('counts the purchases the honey covers, bought cheapest first', () => {
-    // Cheapest first (#321), on Lilith: stingers 1 500, brood 15 000, stingers 50 000, the allowance
-    // point 60 000, brood 90 000, stingers 150 000, the point 180 000. Their running sums: 1 500,
-    // 16 500, 66 500, 126 500, 216 500, 366 500, 546 500.
-    expect(couldAfford(advanceTo(initialState(0, 'lilith'), 0))).toBe(0); // 160 honey
-    const one = saved(80);
-    expect(one.honey.toNumber()).toBeGreaterThanOrEqual(1500);
-    expect(one.honey.toNumber()).toBeLessThan(16500);
-    expect(couldAfford(one)).toBe(1);
-    const two = savedMore(saved(150), 30);
-    expect(two.honey.toNumber()).toBeGreaterThanOrEqual(16500);
-    expect(two.honey.toNumber()).toBeLessThan(66500);
-    expect(couldAfford(two)).toBe(2);
-    // The honey for more is set by hand, at each running sum and a honey short of it.
-    const sums = [66_500, 126_500, 216_500, 366_500, 546_500];
+    // Cheapest first, on Lilith: every kind's first level 88, then each's second 132, its third 198. Their running sums: 88, 176, 264, 352, then 484, 616, 748, 880, then 1 078.
+    const fresh = advanceTo(initialState(0, 'lilith'), 0);
+    expect(couldAfford(fresh)).toBe(1); // 160 honey
+    const sums = [88, 176, 264, 352, 484, 616, 748, 880, 1078];
     sums.forEach((honey, i) => {
-      expect(couldAfford({ ...two, honey: D(honey) })).toBe(i + 3);
-      expect(couldAfford({ ...two, honey: D(honey - 1) })).toBe(i + 2);
+      expect(couldAfford({ ...fresh, honey: D(honey) })).toBe(i + 1);
+      expect(couldAfford({ ...fresh, honey: D(honey - 1) })).toBe(i);
     });
   });
 
@@ -276,7 +268,7 @@ describe('the plain player buys strength in each tending (spec 05, Pace runner)'
     expect(report.buys.every((b) => b.length <= 2)).toBe(true);
     const { levels, points } = report.state.strength;
     const count = (what: string) => report.buys.flat().filter((b) => b === what).length;
-    expect([levels.brood, levels.stingers, points]).toEqual([count('brood'), count('stingers'), count('point')]);
+    expect([levels.foragers, levels.craft, levels.stingers, levels.brood, points]).toEqual([count('foragers'), count('craft'), count('stingers'), count('brood'), count('point')]);
     expect(report.buys.flat().length).toBeGreaterThan(0);
   });
 });

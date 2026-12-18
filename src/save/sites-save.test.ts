@@ -35,7 +35,7 @@ describe('version 13 of the save: placement and sites (spec 04, Placement and si
     const state = { ...placed(tended(), [['comb', '9,0']], 50 * MIN), temenos: 'unspent' as const };
     expect(state.sites).toEqual({ '9,0': 'comb' });
     const text = createSaveStore(fakeStorage()).exportText(state);
-    expect(JSON.parse(text).version).toBe(15);
+    expect(JSON.parse(text).version).toBe(16);
     expect(createSaveStore(fakeStorage()).importText(text)).toEqual({ ok: true, state });
   });
 

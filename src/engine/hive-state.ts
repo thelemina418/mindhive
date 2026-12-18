@@ -7,10 +7,10 @@ import type { Num } from './num';
 import { TUNING } from './tuning';
 
 /** A kind of strength (GLOSSARY.md, Strength). */
-export type StrengthKind = 'brood' | 'stingers';
+export type StrengthKind = 'foragers' | 'craft' | 'stingers' | 'brood';
 
 /** The kinds, in the order the strength panel lists them. */
-export const STRENGTH_KINDS: readonly StrengthKind[] = ['brood', 'stingers'];
+export const STRENGTH_KINDS: readonly StrengthKind[] = ['foragers', 'craft', 'stingers', 'brood'];
 
 /** The strength held: a whole level of each kind, and the allowance points bought, all from 0. */
 export interface Strength {
@@ -19,7 +19,7 @@ export interface Strength {
 }
 
 /** A new attempt's strength: no levels, no points. */
-export const NO_STRENGTH: Strength = { levels: { brood: 0, stingers: 0 }, points: 0 };
+export const NO_STRENGTH: Strength = { levels: { foragers: 0, craft: 0, stingers: 0, brood: 0 }, points: 0 };
 
 /** A building's kind (spec 04, Buildings). */
 export type BuildingKind = 'comb' | 'fort' | 'spur' | 'nectary';

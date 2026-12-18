@@ -6054,3 +6054,27 @@ No pace change: UI only.
 **Pace**: not run (the ticket says so). Times move: with no push back and the old strike, Propylaia stalls until #341.
 
 **Checks**: `npm run check`, `npm test`.
+
+### #343 Strength in four kinds, 5% a level, several levels at once
+
+**Built**: spec 05's **Made exact: four kinds, 5% a level, several at once (#343)** sets the numbers and choices; `TUNING.strength` carries them (`adds`, `first`, `growth`).
+
+- **Kinds** (`StrengthKind`, `STRENGTH_KINDS`): foragers, craft, stingers, brood, in the panel's order. Wax processing, the fifth, comes with #344; the old wax kind went with #340.
+- **A level adds 5%** (`strengthFactor` = `1 + adds × level`), each multiplier applied at one point in `src/engine/strength.ts`: foragers in `honeyPerWorker` (read by `harvestRate`, `honeyRate`, `cellHoneyRate`), craft in `builderWork` (passed to `builderPosts`), stingers in `strikePerSoldier`, brood in `hatchRate` as before.
+- **Prices**: 50 honey on Propylaia, 88 on Lilith, ×1.5 a level, rounded a level at a time (`levelPrice`, `levelsPrice`, `levelsCovered`); past Lilith, Lilith's × `ladder.prices^place`. #321's `first: 1500` on stingers is gone.
+- **Several at once**: `buyLevel {kind, levels?}`, `levels` a whole number from 1 or `'all'`. The panel (`src/ui/Strength.tsx`) gives each row three buttons: the next level, the next five (`SEVERAL`), all the honey covers.
+- **Readouts**: `name · level · effect +5% · now → next` with craft as the builders' work a second; the Inspector's `Level` line adds the builders' work (`· 2/s`), the Heart gains `Hatching · 12/h`; the Grimoire has `Foragers` and `Craft` entries with the strength panel.
+- **Saves**: version 16, `MIGRATIONS[15]` (`withFourKinds`) adds foragers and craft at 0. `src/save/strength-kinds-save.test.ts` covers it.
+- **Shows**: a new game's 160 honey covers a level, so the strength section and the allowance point's button are on the first screen (`disclosure.test.tsx` counts them; #346 settles the nine).
+
+**Improvised** (spec 05, **Chosen where the text was open**)
+
+- "Several" is five; the "all" button reads `All` and is disabled while the honey covers none.
+- The panel writes a rate under 10 to the hundredth, so a level's 5% of 0.6 honey/s shows (`0.6 → 0.63/s`).
+- Brood is read on the Heart, where new bees come out.
+- The plain player still buys one level at a time; ties go to the panel's order.
+- `src/pace/run.test.ts`'s grown hive has the soldiers' cap off: at 5% a level, stingers alone no longer carried it to a deposit in 2.5 hours.
+
+**Pace**: not run (the ticket says so). The levels are far cheaper and far weaker than #321's; the pins move.
+
+**Checks**: `npm run check`, `npm test`.
