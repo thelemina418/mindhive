@@ -44,7 +44,7 @@ const click = async (el: Element | null) => {
 const inspector = (root: Element) => root.querySelector('[aria-label="Inspector"]');
 const action = (root: Element, name: string) => [...(inspector(root)?.querySelectorAll('button') ?? [])].find((b) => b.textContent?.trim() === name) ?? null;
 const actions = (root: Element) => [...(inspector(root)?.querySelectorAll('button') ?? [])].map((b) => b.textContent?.trim());
-const rallyLine = (root: Element) => [...root.querySelectorAll('.orders .order')].map((p) => p.textContent?.trim()).find((t) => t?.startsWith('Rally'));
+const rallyLine = (root: Element) => [...root.querySelectorAll('[aria-label="Front"] .order')].map((p) => p.textContent?.trim()).find((t) => t?.startsWith('Rally'));
 const marks = (root: Element) => [...root.querySelectorAll('svg.map [data-cell]')].filter((g) => g.querySelector('[data-rally]')).map((g) => g.getAttribute('data-cell'));
 
 describe('the rally marker on the map and in the Inspector (spec 04, UI)', () => {

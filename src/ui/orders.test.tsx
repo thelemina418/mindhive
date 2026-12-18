@@ -38,10 +38,11 @@ function play() {
   };
 }
 
-const orders = (root: Element) => root.querySelector('[aria-label="Orders"]')!;
-const readouts = (root: Element) => [...orders(root).querySelectorAll('.order')].map((p) => p.textContent?.replace(/\s+/g, ' ').trim());
-const control = (root: Element, name: string) =>
-  [...orders(root).querySelectorAll('button')].find((b) => (b.getAttribute('aria-label') ?? b.textContent?.trim()) === name) ?? null;
+/** The orders: the panel's Bees group, then its Front group (#368). */
+const orders = (root: Element) => [...root.querySelectorAll('.panel > [aria-label="Bees"], .panel > [aria-label="Front"]')];
+const buttonsIn = (root: Element) => orders(root).flatMap((g) => [...g.querySelectorAll('button')]);
+const readouts = (root: Element) => orders(root).flatMap((g) => [...g.querySelectorAll('.order')].map((p) => p.textContent?.replace(/\s+/g, ' ').trim()));
+const control = (root: Element, name: string) => buttonsIn(root).find((b) => (b.getAttribute('aria-label') ?? b.textContent?.trim()) === name) ?? null;
 const click = async (el: Element | null) => {
   if (!el) throw new Error('no such control');
   el.dispatchEvent(new MouseEvent('click', { bubbles: true }));
@@ -52,10 +53,10 @@ afterEach(() => {
   document.body.innerHTML = '';
 });
 
-const tick = (root: Element) => orders(root).querySelector<HTMLInputElement>('input[type="checkbox"]')!;
+const tick = (root: Element) => root.querySelector<HTMLInputElement>('[aria-label="Bees"] input[type="checkbox"]')!;
 const disabled = (root: Element, name: string) => (control(root, name) as HTMLButtonElement).disabled;
 
-describe('the orders panel (spec 04, Orders)', () => {
+describe('the orders, the Bees and Front groups (spec 04, Orders; #368)', () => {
   it('reads the caste mix, the push and the rally marker, the chosen push inset', () => {
     const { root } = play();
     // 12 bees: 2 builders (their room is 4), and of the 10 left round(40% × 10) = 4 soldiers, 6 workers; four held cells
@@ -64,6 +65,19 @@ describe('the orders panel (spec 04, Orders)', () => {
     expect(tick(root).checked).toBe(true);
     expect(control(root, 'wide')?.getAttribute('aria-pressed')).toBe('true');
     expect(control(root, 'heart')?.getAttribute('aria-pressed')).toBe('false');
+  });
+
+  it('heads each caste’s row with its map mark: a dart for the soldiers, a dot for the workers, a diamond for the builders', () => {
+    const { root } = play();
+    const marked = [...root.querySelectorAll('[aria-label="Bees"] .order')].map((p) => [p.querySelector('.name')?.textContent, p.querySelector('.name .caste-mark')?.getAttribute('data-caste') ?? null]);
+    expect(marked).toEqual([
+      ['Soldiers', 'soldier'],
+      ['Workers', 'worker'],
+      ['Builders', 'builder'],
+      ['Builders hatched to', null],
+    ]);
+    // Drawn, never read out: the row's name says the caste.
+    for (const mark of root.querySelectorAll('.caste-mark')) expect(mark.getAttribute('aria-hidden')).toBe('true');
   });
 
   it('changes the readouts in tending', async () => {
@@ -86,7 +100,7 @@ describe('the orders panel (spec 04, Orders)', () => {
     game.host.dispatch({ type: 'beginFocus', habit: 'h1', minutes: 25, at: 0 });
     game.pass(1000);
     expect(game.host.state.value.session.mode).toBe('focus');
-    const buttons = [...orders(game.root).querySelectorAll('button')];
+    const buttons = buttonsIn(game.root);
     expect(buttons.map((b) => b.getAttribute('aria-label') ?? b.textContent?.trim())).toEqual([
       'Fewer soldiers',
       'More soldiers',

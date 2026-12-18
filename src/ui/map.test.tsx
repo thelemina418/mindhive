@@ -148,17 +148,20 @@ describe("Lilith's map on screen (spec 02, Drawing it)", () => {
 });
 
 describe('the ledger (spec 02, Ledger and Inspector)', () => {
-  it('reads honey with its rate, then bees by caste', () => {
+  it('reads honey with its rate, then the bee count: the castes are the Bees group’s rows (#368)', () => {
     // A brood with no builders kept: no play reaches it.
     const s = { ...initialState(3, 'lilith'), honey: D(12_480.7), hive: { ...initialState(0, 'lilith').hive, ...broodOf(61.9) } };
     // 61 bees: round(40% × 61) = 24 soldiers, 37 workers; four ×1 cells post 16 of them, 16 × 0.1 = 1.6 honey/s.
-    expect(ledger(draw(s))).toEqual(['Honey · 12\u2009480 · +1.6/s', 'Bees · 61 · 37 workers · 0 builders · 24 soldiers', 'Holding']);
+    const root = draw(s);
+    expect(ledger(root)).toEqual(['Honey · 12\u2009480 · +1.6/s', 'Bees · 61']);
+    expect([...root.querySelectorAll('[aria-label="Bees"] .order')].map((o) => o.textContent?.split(' · ').slice(0, 3).join(' · ')).filter((t) => /^(Soldiers|Workers|Builders) ·/.test(t ?? ''))).toEqual(['Soldiers · 40% · 24', 'Workers · 37 · room 16', 'Builders · 0 · room 4']);
   });
 
-  it('reads the front’s word third', () => {
+  it('reads the front’s word beside the Front group’s caption (#368)', () => {
     const s = { ...initialState(3, 'lilith'), hive: { ...initialState(0, 'lilith').hive, played: 700, gained: 650 } };
-    expect(ledger(draw(s))[2]).toBe('Advancing');
-    expect(ledger(draw({ ...s, hive: { ...s.hive, gained: null, lost: 650 } }))[2]).toBe('Pushed back');
+    const word = (root: HTMLElement) => root.querySelector('[aria-label="Front"] .section-head [data-slot="front"]')?.textContent;
+    expect(word(draw(s))).toBe('Advancing');
+    expect(word(draw({ ...s, hive: { ...s.hive, gained: null, lost: 650 } }))).toBe('Pushed back');
   });
 
   it('reads the rate as the posted workers make it', () => {
@@ -329,13 +332,15 @@ describe('a shell cell in the Inspector (spec 02, Ledger and Inspector)', () => 
     const root = draw({ ...s, map: { ...s.map, cells: { ...s.map.cells, '1,1': { ...s.map.cells['1,1']!, hold: D(100) } } } });
     await click(cellAt(root, '1,1'));
     expect(inspector(root)).toEqual(['Ground · Propylaia’s · depth 2', 'Hold · 100 / 1\u2009000 · recovers 2.5/s', 'Strike · 5.6/s · falls in 0:32', 'Edges · 4 of 4 · 4 of 4']);
-    // #323: a heading, then label/value rows that fill two lines and flow into the next column of label and value.
+    // #368: a heading, then label/value rows, a long one on its own line and two short ones sharing the next.
     const rows = [...root.querySelectorAll<HTMLElement>('.inspector .inspector-rows .row')];
-    expect(rows.map((r) => [r.querySelector('dt')?.textContent, r.style.getPropertyValue('--at'), r.style.getPropertyValue('--line')])).toEqual([
-      ['Hold', '1', '1'],
-      ['Strike', '1', '2'],
-      ['Edges', '3', '1'],
+    expect(rows.map((r) => [r.querySelector('dt')?.textContent, r.getAttribute('data-half')])).toEqual([
+      ['Hold', null],
+      ['Strike', 'left'],
+      ['Edges', 'right'],
     ]);
+    // The band down the block's edge is the cell's side: hers, in her hue.
+    expect(root.querySelector('.inspector')?.getAttribute('data-side')).toBe('shell');
   });
 
   it('gives a front cell it doesn’t strike its edges and no strike row; a cell harried, mended or elite says so', async () => {

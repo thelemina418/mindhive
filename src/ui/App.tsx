@@ -24,7 +24,7 @@ import { PlanetRow } from './PlanetRow';
 import { listenForSheetDismissal, type BeginDraft } from './BeginFocusDialog';
 import { drawSheet } from './sheet';
 
-/** The view on screen: the hive, or the Almanac or the Grimoire once disclosed. */
+/** The screen shown: the hive, or the Almanac or the Grimoire once disclosed. */
 export type View = 'hive' | 'almanac' | 'grimoire';
 
 export interface AppProps {
@@ -46,23 +46,23 @@ export const showsAlmanac = (s: GameState): boolean => s.history.length > 0;
 
 /**
  * The screen, after the Opening has been seen once, and the carried plate
- * when a save arrived already holding an option (spec 07): the session bar,
- * the ledger strip (the ledger with the Goal beneath it, the planet row once
- * a planet grants an option, spec 07, and the views once the Almanac is
- * disclosed, spec 03), then the hive screen's frame (#301): the map of the
- * hive and Lilith at the left, and the column at the right, the Inspector
- * a strip over both (#323; under the map on a phone), and the column the
- * tending panel: the orders first (spec 04), then the buildings
- * and strength sections as each is disclosed, and Swarm once a shell has
- * fallen (`Column`, #322). The honesty and return reports, while owed, are a
- * modal over the whole screen on every view (#324). The Almanac holds the save controls and the Settings, and
+ * when a save arrived already holding an option (spec 07). The top strip
+ * (ADR 0024; #368) holds only the honey with its rate, the bee count, the
+ * Goal, the screens once the Almanac is disclosed (spec 03), and, over the
+ * panel's column, the session's control (`SessionBar`). Under it the hive
+ * screen's frame: the map at the left, and under the map, in a band the map
+ * never reaches, the Inspector's one fixed block (Hekate's lines in it while
+ * it is blank, #346) and the planet row once a planet grants an option (spec
+ * 07); at the right the tending panel in its four groups (`Column`). The
+ * caste breakdown is the panel's Bees group, the front's word heads its Front
+ * group, and Royal jelly stands with Swarm at its foot. The honesty and
+ * return reports, while owed, are a modal over the whole screen on every
+ * screen (#324). The Almanac holds the save controls and the Settings, and
  * the Grimoire comes with it. Between attempts the bivouac keeps the frame:
- * the chosen shell's map drawn faint, and the bivouac's panel in the
- * column (spec 06). The save controls also take a save exported from the
- * game as built (ADR 0017). In focus the hive is on screen, and every
- * tending control is drawn disabled: the map, ledger, Inspector and tending
- * panel stay live, and the views open as in tending. A breather is a mode of the
- * session bar, not a screen: the map stays live through it, as in focus.
+ * the chosen shell's map drawn faint, and the bivouac's panel in the column
+ * (spec 06). In focus the hive is on screen, and every tending control is
+ * drawn disabled: the map, ledger, Inspector and tending panel stay live. A
+ * breather is a mode of the session's control, not a screen.
  */
 export function App({ state, dispatch, now, wall = now, view, selected, saves, hekate }: AppProps) {
   const s = state.value;
@@ -103,57 +103,58 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves, h
   if (showsCarried(s)) return <Carried state={s} dispatch={dispatch} now={now} />;
   if (showsBeganAgain(s)) return <BegunAgain state={s} dispatch={dispatch} now={now} />;
   const lines = disclose(page.current, s, hekate);
-  // The cell the Inspector reads; with none, its blank strip is where Hekate's lines are shown (#346).
+  // The cell the Inspector reads; with none, its blank block is where Hekate's lines are shown (#346).
   const inspected = pointed.value ?? selected.value;
   return (
     // The hive screen never scrolls from 768×600 (frame.css); the Almanac and the Grimoire scroll as pages.
     <div class="screen" data-frame={screen === 'hive' || undefined}>
-      <SessionBar state={s} dispatch={dispatch} now={now} begin={begin} />
       <header class="top">
         <div class="standing">
-          {/* Fixed slots (DESIGN.md, The No-Shift Rule): each keeps its width as its number grows, and Royal jelly, disclosed last, comes last, so its arrival moves no other. */}
+          {/* Fixed slots (The No-Shift Rule): each keeps its width as its number grows. They lead the strip, so the screens, disclosed after the first session, arrive at its end and move neither. */}
           <div class="ledgers">
-            {/* In the bivouac the three slots stay, empty, so Royal jelly keeps its place. */}
+            {/* In the bivouac the slots stay, empty. */}
             <p class="ledger" data-slot="honey" aria-hidden={bivouac || undefined}>
               {!bivouac && (
                 <>
-                  <span class="name">Honey</span> · <span class="value">{ledger.honey}</span>
+                  <span class="name">Honey</span>
+                  <span class="sep"> · </span>
+                  <span class="value">
+                    <span class="figure">{ledger.honey}</span> · <span class="rate">{ledger.rate}</span>
+                  </span>
                 </>
               )}
             </p>
             <p class="ledger" data-slot="bees" aria-hidden={bivouac || undefined}>
               {!bivouac && (
                 <>
-                  <span class="name">Bees</span> · <span class="value">{ledger.bees}</span>
+                  <span class="name">Bees</span>
+                  <span class="sep"> · </span>
+                  <span class="value figure">{ledger.bees}</span>
                 </>
               )}
             </p>
-            <p class="ledger" data-slot="front" aria-hidden={bivouac || undefined}>
-              {!bivouac && <span class="value">{ledger.front}</span>}
-            </p>
-            {ledger.jelly !== null && (
-              <p class="ledger" data-slot="jelly">
-                <span class="name">Royal jelly</span> · <span class="value">{ledger.jelly}</span>
-              </p>
-            )}
           </div>
-          <p class="goal">{goal(s)}</p>
+          <p class="goal">
+            <span class="name">Goal</span>
+            <span class="sep"> · </span>
+            <span class="value">{goal(s)}</span>
+          </p>
+          {almanac && (
+            <nav class="views" aria-label="Screens">
+              <button type="button" aria-pressed={screen === 'hive'} onClick={() => (view.value = 'hive')}>
+                Hive
+              </button>
+              <button type="button" aria-pressed={screen === 'almanac'} onClick={() => (view.value = 'almanac')}>
+                Almanac
+              </button>
+              {/* The quiet dot while any entry is unread. */}
+              <button type="button" aria-pressed={screen === 'grimoire'} data-unseen={hasUnseen(s) || undefined} onClick={() => (view.value = 'grimoire')}>
+                Grimoire
+              </button>
+            </nav>
+          )}
         </div>
-        <PlanetRow state={s} selected={selected} />
-        {almanac && (
-          <nav class="views" aria-label="Views">
-            <button type="button" aria-pressed={screen === 'hive'} onClick={() => (view.value = 'hive')}>
-              Hive
-            </button>
-            <button type="button" aria-pressed={screen === 'almanac'} onClick={() => (view.value = 'almanac')}>
-              Almanac
-            </button>
-            {/* The quiet dot while any entry is unread. */}
-            <button type="button" aria-pressed={screen === 'grimoire'} data-unseen={hasUnseen(s) || undefined} onClick={() => (view.value = 'grimoire')}>
-              Grimoire
-            </button>
-          </nav>
-        )}
+        <SessionBar state={s} dispatch={dispatch} now={now} begin={begin} />
       </header>
       {screen === 'grimoire' ? (
         <>
@@ -167,7 +168,7 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves, h
           <Settings state={s} dispatch={dispatch} now={now} />
         </section>
       ) : (
-        // The hive screen's frame (#301): the Inspector's strip at the top, the map taking everything at the left beneath it, the column its fixed width at the right; the bivouac keeps the same frame.
+        // The hive screen's frame (#301, #368): the map at the left with the Inspector's block in the band under it, the column its fixed width at the right; the bivouac keeps the same frame.
         <div class="frame" data-bivouac={bivouac || undefined}>
           <main class="hive">
             {/* In tending a drag carries a building or site to any cell that would take it (spec 04, Placement and sites); a drag elsewhere pans. */}
@@ -190,8 +191,11 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves, h
               />
             )}
           </main>
-          {/* The Inspector (#323): a strip beneath the ledger, over the map and the column; on a phone under the map. */}
-          {inspected === null && lines.length > 0 && !bivouac ? <Hekate lines={lines} /> : <Inspector state={s} cell={inspected} dispatch={dispatch} now={now} moving={moving} />}
+          {/* The map's foot (#368): a band under the map, which the map's box stops short of, so no cell is ever under the Inspector. */}
+          <div class="map-foot">
+            {inspected === null && lines.length > 0 && !bivouac ? <Hekate lines={lines} /> : <Inspector state={s} cell={inspected} dispatch={dispatch} now={now} moving={moving} />}
+            <PlanetRow state={s} selected={selected} />
+          </div>
           <Column state={s} dispatch={dispatch} now={now} armed={armed} disclosed={page.current.disclosed} />
         </div>
       )}

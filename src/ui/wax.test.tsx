@@ -4,13 +4,14 @@ import { render } from 'preact';
 import { signal } from '@preact/signals';
 import { App, type View } from './App';
 import { createHost } from './host';
+import { inspectorLines } from './inspect';
 import { advanceTo, apply, initialState, type Action, type GameState } from '../engine/engine';
 
 /**
  * Push back in plain form (spec 02, The tended hive, Push back; spec 04,
- * Orders, Walls to keep; #344): the wax section of the tending panel, her
- * alarm with what its next step brings, each cell of the front's walls on
- * the map, and a husk in flight.
+ * Orders, Walls to keep; #344; #368): the wax rows of the tending panel's
+ * Front group, her alarm with her next husk and the walls-kept order, each
+ * cell of the front's walls on the map, and a husk in flight.
  */
 
 /** The App drawn through a host on a fake clock, from `state` (a new game on Lilith unless given), its Opening seen and a Writing habit (h1) made. */
@@ -48,9 +49,10 @@ function play(state: GameState = initialState(0, 'lilith')) {
 }
 
 const text = (el: Element | null | undefined) => el?.textContent?.replace(/\s+/g, ' ').trim();
-const section = (root: Element) => root.querySelector('[aria-label="Wax"]');
+/** The wax rows: her alarm and the walls-kept order, in the Front group (#368). */
+const section = (root: Element) => root.querySelector('[aria-label="Front"] [aria-label="Walls"]');
 const lines = (root: Element) => [...(section(root)?.querySelectorAll('.order') ?? [])].map((l) => text(l));
-const tick = (root: Element) => section(root)!.querySelector<HTMLInputElement>('input[type="checkbox"]')!;
+const every = (root: Element) => section(root)!.querySelector<HTMLButtonElement>('button[aria-label="Keep every wall a cell can hold"]')!;
 const step = (root: Element, name: string) => section(root)!.querySelector<HTMLButtonElement>(`button[aria-label="${name}"]`)!;
 const sectionHeads = (root: Element) => [...root.querySelectorAll('.panel .section-head')].map((h) => text(h));
 const mapMark = (root: Element, selector: string) => root.querySelector(`svg.map ${selector}`);
@@ -59,43 +61,47 @@ afterEach(() => {
   document.body.innerHTML = '';
 });
 
-describe('the wax section (spec 04, Orders, Walls to keep)', () => {
-  it('follows the orders on Lilith: her alarm and its next step, her next husk, every wall kept, and the front’s walls', () => {
+describe('the wax rows of the Front group (spec 04, Orders, Walls to keep; #368)', () => {
+  it('follows push and the rally marker on Lilith: her alarm with her next husk, and every wall kept; a cell’s walls are its reading in the Inspector', () => {
     const app = play();
-    expect(sectionHeads(app.root).slice(0, 2)).toEqual(['Orders', 'Wax']);
-    // A new game: alarm 0, a husk every 240 s taking 100 wax; the next step, every 240 × 0.97 = 232.8 s taking 100 × 1.063 = 106.
-    // Her starting ground stands full at 3 walls of 100 each; the husk's 100 doesn't break them.
-    expect(lines(app.root)).toEqual([
-      'Her alarm · 0 · a husk every 240 s · takes 100 wax',
-      'Next step · 1 · every 233 s · takes 106 wax',
-      'Next husk · in 240 s',
-      'Walls kept · every wall · 3',
-      '0,1 · 3 of 3 walls · 300 wax',
-      '1,-1 · 3 of 3 walls · 300 wax',
-      '1,0 · 3 of 3 walls · 300 wax',
-    ]);
-    expect(tick(app.root).checked).toBe(true);
+    expect(sectionHeads(app.root).slice(0, 2)).toEqual(['Bees', 'Front · Holding']);
+    expect([...app.root.querySelectorAll('[aria-label="Front"] .order')].map((l) => text(l)?.split(' · ')[0])).toEqual(['Push', 'Rally', 'Her alarm', 'Walls kept']);
+    // A new game: alarm 0, her next husk in 240 s taking 100 wax. Every wall a cell can hold is kept: 3.
+    expect(lines(app.root)).toEqual(['Her alarm · 0 · next husk 240 s · takes 100 wax', 'Walls kept · every wall · 3']);
+    expect(every(app.root).getAttribute('aria-pressed')).toBe('true');
+    // No cell's walls are listed in the panel: her starting ground's, full at 3 walls of 100 each, are each cell's
+    // reading, in the Inspector (`wallsRow`, inspect-tended.test.ts) and on the map.
+    expect(app.root.querySelector('.panel .front-walls, .panel [data-walls]')).toBeNull();
+    expect(inspectorLines(app.host.state.value, '1,0')).toContain('Walls · 3 of 3 · 300 wax · stands the next husk');
   });
 
   it('is not drawn on Propylaia, which sends no husks', () => {
     const app = play(initialState(0, 'propylaia'));
     expect(section(app.root)).toBeNull();
-    expect(sectionHeads(app.root)).not.toContain('Wax');
+    expect(app.root.querySelector('.panel [data-alarm]')).toBeNull();
   });
 
-  it('keeps a number of walls once unticked, stepped by its −/+ pair, and waits for tending', () => {
+  it('keeps a number of walls once `every` is off, stepped by its −/+ pair, and waits for tending', () => {
     const app = play();
-    tick(app.root).click();
+    every(app.root).click();
     app.pass(16);
     expect(app.host.state.value.orders.keep).toBe(3);
-    expect(lines(app.root)[3]).toBe('Walls kept · 3 · 3 of 3');
+    expect(every(app.root).getAttribute('aria-pressed')).toBe('false');
+    expect(lines(app.root)[1]).toBe('Walls kept · 3 · 3 of 3');
     step(app.root, 'Keep fewer walls').click();
     app.pass(16);
     expect(app.host.state.value.orders.keep).toBe(2);
-    expect(lines(app.root)[3]).toBe('Walls kept · 2 · 2 of 3');
+    expect(lines(app.root)[1]).toBe('Walls kept · 2 · 2 of 3');
+    // From every wall, one fewer is one short of what a cell holds now; `every` on again keeps them all.
+    every(app.root).click();
+    app.pass(16);
+    expect(app.host.state.value.orders.keep).toBe('all');
+    step(app.root, 'Keep fewer walls').click();
+    app.pass(16);
+    expect(app.host.state.value.orders.keep).toBe(2);
     app.host.dispatch({ type: 'beginFocus', habit: 'h1', minutes: 25, at: 16 });
     app.pass(16);
-    expect(tick(app.root).disabled).toBe(true);
+    expect(every(app.root).disabled).toBe(true);
     expect(step(app.root, 'Keep more walls').disabled).toBe(true);
   });
 });
@@ -135,6 +141,7 @@ describe('push back on the map (spec 02, The tended hive, Push back)', () => {
     expect(husk!.querySelector('.target')).not.toBeNull();
     // No word is written for it.
     expect(text(husk)).toBe('');
-    expect(lines(app.root)[2]).toMatch(/^Next husk · in \d+ s · 1 in flight$/);
+    // The panel reads the seconds to the one after it; the husk in flight is the map's to show.
+    expect(lines(app.root)[0]).toMatch(/^Her alarm · 0 · next husk \d+ s · takes 100 wax$/);
   });
 });

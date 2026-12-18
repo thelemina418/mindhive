@@ -177,18 +177,18 @@ describe('the focus screen (spec 03, Focus session)', () => {
     return app;
   }
 
-  it("enables nothing but the clock (pause), End, the map's Fit and, once disclosed, the views", async () => {
+  it("enables nothing but the clock (pause), End, the map's Fit and, once disclosed, the screens", async () => {
     const app = await focusing('25');
     // Fit is the view's, never a tending control: zoom and pan are never locked by the mode (#298).
     expect(enabled(app.root)).toEqual(['Pause', 'End', 'Fit']);
-    // The tending controls are drawn, disabled.
-    for (const name of ['Begin focus', 'Change plan']) expect(buttonNamed(app.root, name)?.disabled).toBe(true);
+    // The session's control holds the clock, the plan and End alone (#368): Begin focus and its plan's mark give their place to them.
+    expect([...app.root.querySelectorAll('.session-bar button')].map((b) => b.getAttribute('aria-label') ?? b.textContent?.trim())).toEqual(['Pause', 'End']);
     expect(app.root.querySelector('.plan')?.textContent).toBe('Writing ☽ · 25 min');
     const again = await disclosedFocus(app);
-    // A breather banked: Take breather is drawn too, disabled.
-    for (const name of ['Begin focus', 'Change plan', 'Take breather · 5 min']) expect(buttonNamed(again.root, name)?.disabled).toBe(true);
-    // The Almanac is disclosed once a session has ended, and the Buildings section once the honey reached a building, its controls disabled: viewing is never locked by the mode of play (#296, #301, #322).
-    expect(enabled(again.root)).toEqual(['Pause', 'End', 'Hive', 'Almanac', 'Grimoire', 'Fit']);
+    // A breather banked: it waits for tending, and is not drawn in the session.
+    expect([...again.root.querySelectorAll('.session-bar button')].map((b) => b.getAttribute('aria-label') ?? b.textContent?.trim())).toEqual(['Pause', 'End']);
+    // The Almanac is disclosed once a session has ended, and the panel's groups stay, their controls disabled: viewing is never locked by the mode of play (#296, #301, #322).
+    expect(enabled(again.root)).toEqual(['Hive', 'Almanac', 'Grimoire', 'Pause', 'End', 'Fit']);
   });
 
   it('keeps the map and the Inspector live', async () => {
@@ -249,11 +249,11 @@ describe('the focus screen (spec 03, Focus session)', () => {
       expect(map(app.root)).not.toBeNull();
     }
 
-    it('opens the Almanac and the Grimoire during focus, the session running on and the tending controls still disabled', async () => {
+    it('opens the Almanac and the Grimoire during focus, the session running on and no session beginning from them', async () => {
       const app = await disclosedFocus(await focusing('25'));
       await throughTheViews(app);
       expect(app.host.state.value.session.mode).toBe('focus');
-      for (const name of ['Begin focus', 'Change plan']) expect(buttonNamed(app.root, name)?.disabled).toBe(true);
+      for (const name of ['Begin focus', 'Change plan']) expect(buttonNamed(app.root, name) ?? null).toBeNull();
       expect(buttonNamed(app.root, 'Pause')?.disabled).toBe(false);
     });
 

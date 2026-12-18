@@ -139,7 +139,7 @@ describe('the Swarm control (spec 06, UI)', () => {
     await app.tap('Thaumiel');
     expect(reading(app.root)).toEqual(['Thaumiel · averse to Kether', 'not yet open · bounty 3570', 'Choose']);
     expect(buttonNamed(app.root, 'Choose Thaumiel')?.disabled).toBe(true);
-    expect(text(app.root.querySelector('.goal'))).toBe("Take Gamaliel's heart");
+    expect(text(app.root.querySelector('.goal .value'))).toBe("Take Gamaliel's heart");
   });
 
   it('reads the faint map’s cells in the Inspector, with nothing to do there', async () => {
@@ -173,7 +173,7 @@ describe('the Swarm control (spec 06, UI)', () => {
     expect(map.querySelectorAll('.bee').length).toBeGreaterThan(0);
     expect(buttonNamed(app.root, 'Begin focus')).toBeDefined();
     // No honey yet, so no buildings panel: the comb's line waits for it, and the Goal names her heart (#305).
-    expect(text(app.root.querySelector('.goal'))).toBe("Take Gamaliel's heart");
+    expect(text(app.root.querySelector('.goal .value'))).toBe("Take Gamaliel's heart");
   });
 
   it('asks once, in one line, from a shell that still stands', async () => {
@@ -236,7 +236,7 @@ describe('past Gha’agsheblah (spec 08, Choronzon and the supernal shells)', ()
     await app.click('Swarm');
     expect(app.root.querySelector('svg.map')!.getAttribute('data-shell')).toBe('choronzon');
     expect(reading(app.root)).toEqual(["Choronzon · averse to Da'ath", 'not yet defeated · bounty 1837', 'Chosen']);
-    expect(text(app.root.querySelector('.goal'))).toBe("Take Choronzon's heart");
+    expect(text(app.root.querySelector('.goal .value'))).toBe("Take Choronzon's heart");
     await app.click('Grimoire');
     const titles = [...app.root.querySelectorAll('.grimoire-list button')].map((b) => text(b));
     expect(titles).toContain('Choronzon');
@@ -273,7 +273,7 @@ describe('past Thaumiel (spec 08, Numbered shells)', () => {
     expect(app.root.querySelector('.tree-cell[data-tree-cell="numbered"]')?.getAttribute('aria-label')).toBe('Shell 11');
     expect(buttonNamed(app.root, 'Down a numbered shell')?.disabled).toBe(true);
     expect(buttonNamed(app.root, 'Up a numbered shell')?.disabled).toBe(true);
-    expect(text(app.root.querySelector('.goal'))).toBe("Take Shell 11's heart");
+    expect(text(app.root.querySelector('.goal .value'))).toBe("Take Shell 11's heart");
     await app.click('Grimoire');
     const entry = [...app.root.querySelectorAll('.grimoire-list button')].find((b) => text(b) === 'Numbered shells') as HTMLButtonElement;
     entry.click();

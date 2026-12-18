@@ -75,18 +75,20 @@ afterEach(() => {
 /** The ledger's honey line for `honey` honey, as `fmt` writes it, its thin spaces read as `text` reads them. */
 const honeyLine = (honey: Num) => new RegExp(`^Honey · ${fmt(honey).replace(/\s/g, ' ')} `);
 
-describe('the strength panel (spec 05, Made exact #343)', () => {
+describe('the Strength group (spec 05, Made exact #343; #368)', () => {
   it('shows at the first tending, five kinds each with its next level, the next five and all the honey covers', () => {
     const app = play();
     expect(app.host.state.value.honey.toNumber()).toBe(160);
     // 6 workers × 0.1 honey; 2 builders × 1 work; 4 soldiers at warmth 0.7, 2.8 strike, her holds as played (#344); 1 bee in 300 s
     // is 12 an hour. A level adds 5% of each. Her starting walls stand full, so no bee lays wax yet: 5% more of nothing is nothing.
-    expect(rows(app.root)).toEqual(['Foragers · 0 · honey +5% · 0.6 → 0.63/s', 'Craft · 0 · building +5% · 2 → 2.1/s', 'Stingers · 0 · strike +5% · 2.8 → 2.94/s', 'Brood · 0 · hatching +5% · 12 → 12.6/h', 'Wax processing · 0 · wax +5% · 0 → 0/s']);
-    // On Lilith: 88, and 88 + 132 + 198 + 297 + 446 for five; 160 honey covers one.
+    expect(rows(app.root)).toEqual(['Foragers · 0 · honey +5%', 'Craft · 0 · building +5%', 'Stingers · 0 · strike +5%', 'Brood · 0 · hatching +5%', 'Wax processing · 0 · wax +5%']);
+    // On Lilith: 88 a level, written beside each row; 88 + 132 + 198 + 297 + 446 for five; 160 honey covers one.
+    expect([...panel(app.root)!.querySelectorAll('.strength-price')].map((p) => text(p))).toEqual(['88 honey', '88 honey', '88 honey', '88 honey', '88 honey']);
+    // One, five, and all the honey covers (#368): each button's name says its price.
     const each = [
-      ['88 honey', false],
-      ['5 · 1 161 honey', true],
-      ['All · 1 · 88 honey', false],
+      ['1', false],
+      ['5', true],
+      ['All', false],
     ] as const;
     expect(buttons(app.root)).toEqual([...each, ...each, ...each, ...each, ...each]);
   });
@@ -103,7 +105,9 @@ describe('the strength panel (spec 05, Made exact #343)', () => {
     button(app.root, 'Foragers').click();
     app.pass(16);
     expect(app.host.state.value.strength.levels.foragers).toBe(1);
-    expect(rows(app.root)[0]).toBe('Foragers · 1 · honey +5% · 0.63 → 0.66/s');
+    expect(rows(app.root)[0]).toBe('Foragers · 1 · honey +5%');
+    // The next level's price rose by half: 88 × 1.5.
+    expect(text(panel(app.root)!.querySelector('.strength-price'))).toBe('132 honey');
     expect(app.host.state.value.honey.toNumber()).toBe(before.toNumber() - 88);
     expect(honey(app.root)).toMatch(honeyLine(app.host.state.value.honey));
     // 72 honey left covers no level: every button disabled, the panel kept.
@@ -178,8 +182,8 @@ describe('the strength panel (spec 05, Made exact #343)', () => {
 /** The cheapest next level of any kind in `state`. */
 const levelPriceNext = (state: GameState) => Math.min(...strengthReadout(state).kinds.map((k) => k.price));
 
-const plan = (root: Element) => root.querySelector('[aria-label="Buildings"]');
-const allowanceLine = (root: Element) => text(plan(root)?.querySelector('.allowance .name')?.parentElement);
+const plan = (root: Element) => root.querySelector('[aria-label="Build"]');
+const allowanceLine = (root: Element) => text(plan(root)?.querySelector('.allowance .order'));
 const pointButton = (root: Element) => plan(root)?.querySelector<HTMLButtonElement>('button[aria-label^="Allowance point,"]') ?? null;
 
 describe('the allowance point (spec 05, UI)', () => {

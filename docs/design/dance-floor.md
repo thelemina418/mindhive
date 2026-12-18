@@ -104,6 +104,12 @@ Every other reading is a mark. `marks.html` draws each.
 - **A building is placed from either side**: pick the kind and then the cell, or pick the cell and then the kind.
 - **During focus** the panel's space gives the session's clock and what has been taken, built and lost. A ruled line along the map's foot fills over the session's length.
 
+#368 built the strip, the Inspector and the panel. Where it differs from the drawing:
+
+- **The screens close the strip's left part**, after the Goal. They are disclosed after the first session, and their arrival may move no fixed slot.
+- **The Inspector's corner is a band under the map**, which the map's box stops short of, since a formation may fill its box and the map pans. `Fit` and the planet row share the band's right.
+- **Royal jelly stands beside Swarm** at the panel's foot, and the front's word beside the Front group's caption.
+
 ## The other screens
 
 The Almanac, the Grimoire, the Bivouac, the opening, Hekate's lines and the reports take the sheet: its ground, ink, face and controls. Their arrangement changes only where the old one depended on the engraved look. The Grimoire explains each of the map's marks once, on the page for the thing it marks.

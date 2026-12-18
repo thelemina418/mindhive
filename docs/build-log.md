@@ -6342,3 +6342,48 @@ The redraw of ADR 0024 (#365), on `t3/tended-hive`.
 **Pace**: not run (the ticket says so). Nothing in `TUNING` or `play` moved.
 
 **Checks**: `npm run check`, `npm test`, `npm run measure -- --record`, `npm run measure -- --layout`. Looked at in Chromium at 1440×900 on both sheets: Propylaia in tending (levels, a lodge and a nursery, a site ahead, the rally marker, a cell selected and one pointed at) and Lilith mid-attempt (a chandlery at level 3, cells with none to six walls, a scaffold filling, her bite, a husk in flight, champions, harriers), and the Grimoire's plate.
+
+### #368 The hive screen: top strip, Inspector and tending panel
+
+**Built**
+
+- **The top strip** (`App.tsx`, `layout.css`): one row at one height over the sheet's heavy rule. At its left the honey with its rate and the bee count as large ledger figures beside small captions, then the Goal under its caption, then the screens (`Hive`, `Almanac`, `Grimoire`: words on the strip, the one on screen over a bar of honey). At its right, over the panel's column, the session's control. `ledgerLines` (`inspect.ts`) now gives `honey`, `rate`, `bees` (the count alone), `jelly` and `front`.
+- **The session's control** (`SessionBar.tsx`, `session.css`): one block, the same box in every mode. In tending `Begin focus`, filled with honey, the plan written on it under its words (`Writing ☉ · 50 min`), a mark beside it that drops the Begin focus sheet to change the plan, and at its left `Take breather · 10 min` once one is banked. In a session the clock (which pauses), the plan under it, and `End`. In a breather the clock, `Breather` and `Return early`; in the bivouac `Bivouac` and `Take flight`. The session bar's own row above the ledger is gone.
+- **The Inspector with the map** (`Inspector.tsx`, `frame.css`): one boxed block, 32rem by 7.5rem, in a band under the map (`.map-foot`). A band of the cell's side runs down its left edge (honey for the hive's cell, paint for the Heart, her hue for hers). The heading has the cell's actions at its right; the rows follow, the short ones two to a line (`HALF`, chosen by label, so a line's split never turns on a number). Hekate's lines take the block while it is blank, as before.
+- **The tending panel in four groups** (`Column.tsx`, `GROUPS`): `Bees.tsx` (was `Orders.tsx`), `Front.tsx` (was `Wax.tsx`, with push, the rally marker and the champions moved in), `Build.tsx` (was `Buildings.tsx`), `Strength.tsx`, each under a rule and a caption (`panels.css`, `buildings.css`). A row is one line: the name at the left in ink, the numbers at the right, the control last. Each caste's row carries its map mark (`CasteMark`: a dart, a dot, a square, a diamond, and a star for the champions), drawn in paint with an ink outline.
+- **What left the top**, and where it is now: the caste breakdown is the Bees group's rows; the front's word stands beside the Front group's caption (`.front-word`, at its longest word's width); Royal jelly stands beside `Swarm` at the panel's foot (`Jelly`, `Swarm.tsx`) and over the bivouac's panel; the planet row is in the map's foot beside the Inspector that reads it; the Inspector is with the map; the session bar's plan is on `Begin focus`.
+- **The panel fits**: a row's height follows the window's (`--row`, `--air` in `panels.css`), 23 px at 800 px of height and up to 30 px on a taller one. Looked at in Chromium on Lilith with nurses, champions, her alarm, the walls-kept order, five kinds, three buildings in the build-up order, five strength kinds and Swarm: the panel's content is 732 px in its 732 px at 1280×800, 832 in 832 at 1440×900, 1012 in 1012 at 1920×1080.
+- **`report.css`**: the reports' modal, split from `session.css` for the line limit.
+- **Tests**: `hive-screen.test.tsx` (what the strip holds, the screens after the fixed slots, the session's control by mode, the Inspector's place and side, the planet row's place, the panel walked by keyboard in its order, no row for a building at its top level). Rewritten to the new arrangement: `column.test.tsx`, `disclosure.test.tsx`, `orders.test.tsx`, `wax.test.tsx`, `strength.test.tsx`, `buildings-panel.test.tsx`, and the selectors of `map`, `bounty`, `queen`, `rally`, `nurse`, `nectary`, `planets`, `swarm`, `session-bar` and `disclosure-controls`.
+- **`npm run measure -- --layout`** keeps its regions' names; `front slot` now points at the Front group's word. Its focus session runs 13 minutes: with this layout's steps the honey ended at 993 after 11, short of the digit the check asks for, and #367's 12 is one more than that.
+
+**Improvised**
+
+- **The screens stand after the Goal, not first.** The drawing has them at the strip's left end. They are disclosed after the first session, and a fixed slot may not move when they arrive (the ticket's point 6), nor may a gap be left for them. So the honey and the bees lead, and the screens close the strip's left part.
+- **The Inspector's corner is a band the map never enters.** The ticket asks for a corner the formation leaves empty. Lilith's formation fills its box, and the map pans and zooms, so no corner of the map's own box is sure to be empty. The map's box stops above the band instead. At 1280×800 the map is 588 px high, against 560 before.
+- **`Fit` and the planet row share the band's right.** `Fit` keeps its own line under the map, which the band is drawn up over; the planet row is at the band's foot.
+- **In a session the control holds the clock and `End` alone.** `Begin focus`, the plan's mark and `Take breather` were drawn disabled beside them. In one block there is no room, and nothing is lost: none could be pressed.
+- **`Take breather` stands at the control's left**, so `Begin focus` keeps its place whether one is banked or not, and the room it takes is the strip's own blank while none is.
+- **The soldiers' share keeps its −/+ pair.** The drawing has a slider, which takes a line of its own. #366 drew the slider's parts; nothing uses them yet.
+- **The panel's wax rows are two**: `Her alarm · 13 · next husk 39 s · takes 221 wax` and `Walls kept · every wall · 6` with its −/+ and `every`. The alarm's next step, a husk's seconds apart and each cell's walls and wax are readings of her heart and of a cell: they are in the Inspector (`alarmRows`, `wallsRow`), where they already were. The count of husks in flight is the map's.
+- **`every` is a button that is on or off**, like `all` beside what a caste is hatched to; it was a tick box on a line of its own. From every wall, `−` keeps one fewer than a cell holds now.
+- **`all its room` reads `all`** on its button; the readout beside it says the rest, and the button's name is still `all its room`.
+- **A strength row reads `Foragers · 0 · honey +5%`, the next level's price, then `1`, `5`, `All`**, as the drawing has it. The rate before and after (`0.6 → 0.63/s`) and the prices of five and of all are no longer written on the row; each button's name still says what it buys and for how much.
+- **A building at its top level has no row in the build-up order.** It had one with both buttons disabled. Its level is in the Inspector.
+- **The allowance is the Build group's first row**, as the drawing has it; it was under the kinds.
+- **The champions are in the Front group** (the ticket's list), with a star for their mark, as the map draws them.
+- **Names in the panel are plain ink, not small capitals.** Small spaced capitals are the captions' alone now: a group's, the ledger's, the Goal's.
+- **The first separator of a readout is kept in the text and not drawn** where the name and the numbers stand at the row's two ends (`.sep`): a reader of the text still gets `Soldiers · 40% · 4`.
+- **Under 1152 px wide** the Goal and the screens take a second line of the strip; **on a phone** the control leads, the rows are 40 px high, and the page scrolls, where the panel was a box that scrolled inside it.
+- **`aria-label="Screens"`** names the strip's `nav`; it was `Views`.
+
+**Not done**
+
+- **More than three buildings in the build-up order at once, on Lilith at 1280×800, scroll the panel.** Each has a row; the panel keeps its scroll for that.
+- **Rows ringing their cells (#369) and the focus view (#370)** are theirs. In focus the panel stays as it is, its controls drawn disabled.
+- **The bivouac's panel** keeps its arrangement; only the royal jelly over it is new.
+- **`DESIGN.md`'s prose** still describes the old layout; the redraw's last ticket rewrites it.
+
+**Pace**: not run (the ticket says so). Nothing in `TUNING` or `play` moved.
+
+**Checks**: `npm run check`, `npm test`, `npm run build`, `npm run measure -- --layout`. Looked at in Chromium at 1440×900 and 1280×800, on Propylaia and Lilith, on both sheets, in tending with a cell selected and without, in focus and a breather, with the Begin focus sheet open, in the bivouac, and at 390×844.

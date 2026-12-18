@@ -40,10 +40,10 @@ function play() {
 }
 
 const text = (el: Element | null | undefined) => el?.textContent?.replace(/\s+/g, ' ').trim();
-const orders = (root: Element) => root.querySelector('[aria-label="Orders"]')!;
+const orders = (root: Element) => root.querySelector('[aria-label="Bees"]')!;
 const readouts = (root: Element) => [...orders(root).querySelectorAll('.order')].map((p) => text(p));
 const control = (root: Element, name: string) => orders(root).querySelector<HTMLButtonElement>(`button[aria-label="${name}"]`);
-const allowanceLine = (root: Element) => text(root.querySelector('[aria-label="Buildings"] .allowance .name')?.parentElement);
+const allowanceLine = (root: Element) => text(root.querySelector('[aria-label="Build"] .allowance .order'));
 
 /** Every trace of the nurses on screen: their rows and controls in the orders, the ledger's count, the Heart's, and their marks. */
 function nurseTraces(app: ReturnType<typeof play>): string[] {

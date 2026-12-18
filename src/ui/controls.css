@@ -69,9 +69,9 @@ button[aria-pressed='true'] {
 }
 
 /* The session's control: the one thing filled with honey. */
-/* Begin focus in tending, End in focus, Begin in the Begin focus sheet (and then not the bar's, which only holds the sheet open). */
+/* Begin focus in tending, End in focus, Return early in a breather, Take flight in the bivouac, and Begin in the Begin focus sheet (and then not the control's own, which only holds the sheet open). */
 .session-bar .begin > button:first-child:not([aria-expanded='true']),
-.session-bar .end,
+.session-bar .bar-main > button,
 .begin-focus .primary {
   background-color: var(--honey);
   color: var(--on-honey);
@@ -96,6 +96,7 @@ button[aria-pressed='true']:disabled {
 
 /* The session's control, unavailable: no fill, as any other. */
 .session-bar .begin > button:first-child:disabled,
+.session-bar .bar-main > button:disabled,
 .begin-focus .primary:disabled {
   background-color: transparent;
   color: var(--soft);
@@ -302,26 +303,25 @@ input[type='range']:disabled::-moz-range-thumb {
   display: inline-flex;
 }
 
-:is(.choice, .segments, .views) button + button {
+:is(.choice, .segments) button + button {
   margin-left: -1.5px;
 }
 
 .choice button,
-.segments button,
-.views button {
+.segments button {
   border-radius: 0;
 }
 
-:is(.choice, .segments, .views) button:first-child {
+:is(.choice, .segments) button:first-child {
   border-radius: 3px 0 0 3px;
 }
 
-:is(.choice, .segments, .views) button:last-child {
+:is(.choice, .segments) button:last-child {
   border-radius: 0 3px 3px 0;
 }
 
 /* The pointed-at or focused segment over its neighbours, so its ring is whole. */
-:is(.choice, .segments, .views) button:is(:hover, :focus-visible) {
+:is(.choice, .segments) button:is(:hover, :focus-visible) {
   z-index: 1;
 }
 

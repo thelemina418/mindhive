@@ -1,12 +1,13 @@
 /**
- * The strength section (spec 05, Made exact #343) of the column's tending
- * panel, under the buildings section, shown once a level can be afforded
- * (`showsStrength`): it renders `strengthReadout`, one row per kind in the
- * ledger's `name · number · effect` form (`Foragers · 0 · honey +5% · 0.6 →
- * 0.63/s`), each with three buttons: the next level, the next `SEVERAL`, and
- * all the honey covers. Every button buys one kind only, and asks `permits`,
- * so it is drawn disabled when the honey doesn't cover it and in focus and
- * breathers.
+ * The Strength group (spec 05, Made exact #343; ADR 0024, #368), last in the
+ * tending panel, shown once a level can be afforded (`showsStrength`): it
+ * renders `strengthReadout`, one row per kind in the ledger's `name · number
+ * · effect` form (`Foragers · 0 · honey +5%`), then the next level's price
+ * and three buttons: the next level, the next `SEVERAL`, and all the honey
+ * covers. Each button's name says what it buys and for how much (`Foragers,
+ * next 5 levels, 276 honey`). Every button buys one kind only, and asks
+ * `permits`, so it is drawn disabled when the honey doesn't cover it and in
+ * focus and breathers.
  */
 import { permits, SEVERAL, strengthReadout, type Action, type GameState, type LevelReadout, type Levels } from '../engine/engine';
 import { D, fmt, perSecond } from '../engine/num';
@@ -26,28 +27,29 @@ export const effectLine = (r: LevelReadout): string => `${r.effect} +${Math.roun
 
 /** A row's three buys: the button's text, its aria-label and the levels it asks for. */
 function buys(r: LevelReadout): readonly { text: string; label: string; levels: Levels }[] {
-  const honey = (n: number) => `${fmt(D(n))} honey`;
-  const all = r.all.levels === 0 ? 'All' : `All · ${r.all.levels} · ${honey(r.all.price)}`;
   const allLabel = `${r.name}, all the honey covers${r.all.levels === 0 ? '' : `, ${r.all.levels} ${r.all.levels === 1 ? 'level' : 'levels'}, ${honey(r.all.price)}`}`;
   return [
-    { text: honey(r.price), label: `${r.name}, next level, ${honey(r.price)}`, levels: 1 },
-    { text: `${SEVERAL} · ${honey(r.five)}`, label: `${r.name}, next ${SEVERAL} levels, ${honey(r.five)}`, levels: SEVERAL },
-    { text: all, label: allLabel, levels: 'all' },
+    { text: '1', label: `${r.name}, next level, ${honey(r.price)}`, levels: 1 },
+    { text: String(SEVERAL), label: `${r.name}, next ${SEVERAL} levels, ${honey(r.five)}`, levels: SEVERAL },
+    { text: 'All', label: allLabel, levels: 'all' },
   ];
 }
+
+const honey = (n: number) => `${fmt(D(n))} honey`;
 
 export function Strength({ state: s, dispatch, now }: StrengthProps) {
   const send = sender(s, dispatch, now);
   return (
-    <section class="strength" aria-label="Strength">
+    <section class="group strength" aria-label="Strength">
       <h2 class="section-head">Strength</h2>
       <ul class="strength-kinds">
         {strengthReadout(s).kinds.map((r) => (
-          <li key={r.kind} class="strength-kind">
-            <span class="strength-readout">
-              <span class="name">{r.name}</span> · <span class="value">{r.level}</span> · <span class="effect">{effectLine(r)}</span>
+          <li key={r.kind} class="strength-kind order-row">
+            <span class="strength-readout order">
+              <span class="name">{r.name}</span> · <span class="value">{r.level}</span> · <span class="effect">{`${r.effect} +${Math.round(r.adds * 100)}%`}</span>
             </span>
-            <span class="strength-buys">
+            <span class="strength-price">{honey(r.price)}</span>
+            <span class="strength-buys steps">
               {buys(r).map((b) => (
                 <button key={String(b.levels)} type="button" aria-label={b.label} disabled={permits(s, { type: 'buyLevel', kind: r.kind, levels: b.levels }) !== true} onClick={() => send({ type: 'buyLevel', kind: r.kind, levels: b.levels })}>
                   {b.text}

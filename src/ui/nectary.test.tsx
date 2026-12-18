@@ -46,7 +46,7 @@ function play() {
 }
 
 const text = (el: Element | null | undefined) => el?.textContent?.replace(/\s+/g, ' ').trim();
-const panel = (root: Element) => root.querySelector('[aria-label="Buildings"]');
+const panel = (root: Element) => root.querySelector('[aria-label="Build"]');
 const kinds = (root: Element) => [...(panel(root)?.querySelectorAll('.building-kind') ?? [])].map((b) => text(b)?.split(' · ')[0]);
 const arm = (root: Element, kind: string) => [...panel(root)!.querySelectorAll<HTMLButtonElement>('.building-kind')].find((b) => text(b)?.startsWith(`${kind} ·`))!.click();
 const clickCell = (root: Element, key: string) => root.querySelector(`svg.map [data-cell="${key}"]`)!.dispatchEvent(new MouseEvent('click', { bubbles: true }));

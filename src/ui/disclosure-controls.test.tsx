@@ -40,7 +40,7 @@ function page(seed: GameState, { opening = false, hekate }: { opening?: boolean;
 }
 
 const text = (el: Element | null | undefined) => el?.textContent?.replace(/\s+/g, ' ').trim() ?? '';
-const nurseRows = (root: Element) => [...root.querySelectorAll('[aria-label="Orders"] .order')].map(text).filter((t) => /nurse/i.test(t));
+const nurseRows = (root: Element) => [...root.querySelectorAll('[aria-label="Bees"] .order')].map(text).filter((t) => /nurse/i.test(t));
 const champions = (root: Element) => root.querySelector('[aria-label="Champions"]');
 const buildUp = (root: Element) => root.querySelector('[aria-label="Build-up order"]');
 
@@ -96,7 +96,7 @@ describe('nothing of wax on Propylaia (philosophy, Disclosure; #346)', () => {
   it('shows them on Lilith, the first shell whose heart sends husks', () => {
     const p = onShell('lilith');
     const words = waxOnScreen(p, []).map((w) => w.toLowerCase());
-    expect(p.root.querySelector('[aria-label="Wax"]')).not.toBeNull();
+    expect(p.root.querySelector('[aria-label="Front"] [aria-label="Walls"]')).not.toBeNull();
     expect(words).toEqual(expect.arrayContaining(['wax', 'alarm', 'chandlery']));
     expect(text(p.root.querySelector('[aria-label="Strength"]'))).toContain('Wax processing');
   });

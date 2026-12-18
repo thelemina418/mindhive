@@ -4,7 +4,7 @@
  * (`Deposit ×8 · Lilith’s · depth 4`), then label/value rows (`Hold` ·
  * `2 211 / 3 417 · recovers 6.8/s`).
  */
-import { achievementReadout, alarmReadout, bees, frontWalls, buildingLevel, buildersNow, hatchingNow, cellHoneyRate, cellRoom, gather, grantName, isAllowance, habitById, levelIn, planetReadout, PLANET_SYMBOL, type Planet, depthOf, eliteAt, fallsIn, mendingOf, frontWord, fullShellHold, HEART, heartOf, honeyRate, inBivouac, MOST_LEVELS, posts, POWER_NAMES, QUEEN_POWERS, scattered, shellOf, shellRecoveryOn, showsJelly, showsNurses, siteLine, siteWaits, strikePlanOf, strikes, TOP_LEVEL, TUNING, warmth, warmthAt, type BuildingKind, type EliteKind, type GameState } from '../engine/engine';
+import { achievementReadout, alarmReadout, bees, frontWalls, buildingLevel, buildersNow, hatchingNow, cellHoneyRate, cellRoom, gather, grantName, isAllowance, habitById, levelIn, planetReadout, PLANET_SYMBOL, type Planet, depthOf, eliteAt, fallsIn, mendingOf, frontWord, fullShellHold, HEART, heartOf, honeyRate, inBivouac, MOST_LEVELS, posts, POWER_NAMES, QUEEN_POWERS, scattered, shellOf, shellRecoveryOn, showsJelly, siteLine, siteWaits, strikePlanOf, strikes, TOP_LEVEL, TUNING, warmth, warmthAt, type BuildingKind, type EliteKind, type GameState } from '../engine/engine';
 import { fmt, fmtRate, perSecond } from '../engine/num';
 import { levelList } from './format';
 
@@ -316,12 +316,12 @@ export function planetInspection(state: GameState, planet: Planet): Readout {
 /** A planet's readout as lines (`planetInspection`). */
 export const planetLines = (state: GameState, planet: Planet): string[] => readoutLines(planetInspection(state, planet));
 
-/** The ledger's lines: honey and its rate, the bees by caste (nurses once the hive has room for them), royal jelly once shown (null before), then the front's word. */
-export function ledgerLines(state: GameState): { honey: string; bees: string; jelly: string | null; front: string } {
-  const b = bees(state);
+/** The top strip's ledger and what left it for the panel (#368): the honey and its rate, the bee count, royal jelly once shown (null before), and the front's word. */
+export function ledgerLines(state: GameState): { honey: string; rate: string; bees: string; jelly: string | null; front: string } {
   return {
-    honey: `${fmt(state.honey)} · +${fmtRate(honeyRate(state))}/s`,
-    bees: [b.total, count(b.workers, 'worker'), count(b.builders, 'builder'), count(b.soldiers, 'soldier'), ...(showsNurses(state) ? [count(b.nurses, 'nurse')] : [])].join(' · '),
+    honey: fmt(state.honey),
+    rate: `+${fmtRate(honeyRate(state))}/s`,
+    bees: String(bees(state).total),
     jelly: showsJelly(state) ? fmt(state.jelly) : null,
     front: frontWord(state),
   };
