@@ -14,8 +14,8 @@ import { HEART } from '../src/engine/map';
 import { REGIONS, type Sample } from './measure-layout';
 import { sampleLayout } from './measure-page';
 
-/** Minutes of play the focus session runs: past the 10 credited minutes that bank a breather, and long enough for the honey to gain a digit with a margin (at 11 it ended within a few honey of 1,000 either way, #367). */
-const FOCUS_MINUTES = 12;
+/** Minutes of play the focus session runs: past the 10 credited minutes that bank a breather, and long enough for the honey to gain a digit with a margin (at 11 it ended within a few honey of 1,000 either way, #367 and #368). */
+const FOCUS_MINUTES = 13;
 
 /** Plays the run on `page`, the first screen showing, the clock at ×`speed`, and returns every frame sampled. */
 export async function playLayout(page: Page, speed: number): Promise<Sample[]> {
@@ -87,9 +87,9 @@ export async function playLayout(page: Page, speed: number): Promise<Sample[]> {
   await button('End').click();
   await tend('focus');
   await watch('tending after focus');
-  // The tending panel (#322): by now the honey has disclosed Buildings under Orders. The panel is scrolled to its foot and back, and moves for neither.
+  // The tending panel (#322, #368): its groups stand, Bees and Front and at least one of Build and Strength. The panel is scrolled to its foot and back, and moves for neither.
   const sections = await page.locator('.column .panel > section').count();
-  if (sections < 2) throw new Error(`the tending panel shows ${sections} sections after the session: Buildings never appeared`);
+  if (sections < 3) throw new Error(`the tending panel shows ${sections} groups after the session: neither Build nor Strength appeared`);
   const panel = page.locator('.column .panel');
   await panel.evaluate((el) => el.scrollTo(0, el.scrollHeight));
   await watch('the panel scrolled');

@@ -1,30 +1,33 @@
 /**
- * The Inspector (spec 02, Drawing it; spec 04, UI; #323): the fixed readout
- * beneath the ledger, unboxed, that names the clicked cell. Its heading leads
- * with what the cell is (`Deposit ×8 · Lilith’s · depth 4`), then aligned
- * label/value rows (workers, building, hold, strike, push back). At its right
- * end, in tending only, what may be done there: `Rally here` on any cell,
- * `Clear rally` on the rally marker's own, and on a building's or a site's
- * cell `Move` and `Take down` (spec 04, Placement and sites).
- * `Move` arms a pick: the next click on a cell that would take it moves the
- * building or site there (`clickCell`), and a click anywhere else cancels it
- * (`cancelPick`); Esc cancels it too, and disarms a kind armed in the
- * buildings section (`disarmOnEscape`). Every action asks `permits`: `Move` is
- * drawn disabled when no cell would take the building or site. During focus and
- * breathers it shows the readout alone. A planet clicked in the planet row
- * shows its readout alone (spec 07). It is always on the hive screen, at one
- * fixed size (DESIGN.md, The No-Shift Rule): on desktop a strip between the
- * ledger and the map, a heading and two lines of rows flowing across in
- * columns; on a phone under the map, its rows stacked. With nothing selected
- * it is blank. A click on the cell already inspected clears it. On desktop
- * the frame hands it the cell a mouse points at, over the one clicked (#302;
- * DESIGN.md, The Pointing Rule), so pointing previews and a click pins.
+ * The Inspector (spec 02, Drawing it; spec 04, UI; ADR 0024, #368): the one
+ * boxed block with the map, in the band under it that the map's box stops
+ * short of, so it covers no cell however the map is panned. It names the
+ * clicked cell: its heading leads with what the cell is (`Deposit ×8 ·
+ * Lilith’s · depth 4`), a band of the cell's side down its left edge (honey
+ * for the hive's, paint for the Heart, her hue for hers), then label and
+ * value rows, the short ones two to a line (`HALF`). At the heading's right,
+ * in tending only, what may be done there: `Rally here` on any cell, `Clear
+ * rally` on the rally marker's own, and on a building's or a site's cell
+ * `Move` and `Take down` (spec 04, Placement and sites). `Move` arms a pick:
+ * the next click on a cell that would take it moves the building or site
+ * there (`clickCell`), and a click anywhere else cancels it (`cancelPick`);
+ * Esc cancels it too, and disarms a kind armed in the Build group
+ * (`disarmOnEscape`). Every action asks `permits`: `Move` is drawn disabled
+ * when no cell would take the building or site. During focus and breathers
+ * it shows the readout alone. A planet clicked in the planet row shows its
+ * readout alone (spec 07). It is always on the hive screen, at one fixed size
+ * whatever it shows (The No-Shift Rule); with nothing selected it is blank.
+ * A click on the cell already inspected clears it. On desktop the frame
+ * hands it the cell a mouse points at, over the one clicked (#302; The
+ * Pointing Rule), so pointing previews and a click pins. It is never a
+ * tooltip: it does not move to the pointer.
  */
 import { Fragment } from 'preact';
 import type { Signal } from '@preact/signals';
-import { inBivouac, isPlanet, permits, rallyInEffect, waitsFor, type Action, type BuildingKind, type GameState, type Intent } from '../engine/engine';
+import { HEART, inBivouac, isPlanet, permits, rallyInEffect, shellOf, waitsFor, type Action, type BuildingKind, type GameState, type Intent } from '../engine/engine';
 import { sender } from './send';
 import { inspection, planetInspection, type Readout } from './inspect';
+import { lookOf } from './sigils';
 
 export interface InspectorProps {
   state: GameState;
@@ -107,20 +110,35 @@ function Parts({ line }: { line: string }) {
   );
 }
 
-/**
- * The readout (#323): the heading, then the rows, each a label and its value.
- * On desktop the rows flow down two lines and then across, in columns of
- * label and value (`--at` places each); on a phone they stack.
- */
-function Read({ readout }: { readout: Readout }) {
+/** The rows short enough to stand two to a line, by label, so a line's split never depends on a number. */
+const HALF: ReadonlySet<string> = new Set(['Level', 'Warmth', 'Hatching', 'Elite', 'Strike', 'Edges', 'Site', 'Waits for']);
+
+/** Each row with where it stands on its line: `left` and `right` for two short rows side by side, null for a row with the line to itself. */
+function placed(rows: Readout['rows']): readonly ('left' | 'right' | null)[] {
+  const at: ('left' | 'right' | null)[] = rows.map(() => null);
+  for (let i = 0; i + 1 < rows.length; i++) {
+    if (!HALF.has(rows[i]!.label) || !HALF.has(rows[i + 1]!.label)) continue;
+    at[i] = 'left';
+    at[i + 1] = 'right';
+    i++;
+  }
+  return at;
+}
+
+/** The heading with what may be done there at its right, then the rows, each a label and its value. */
+function Read({ readout, children }: { readout: Readout; children?: preact.ComponentChildren }) {
+  const at = placed(readout.rows);
   return (
     <div class="inspector-read">
-      <p class="inspector-head">
-        <Parts line={readout.head} />
-      </p>
+      <div class="inspector-top">
+        <p class="inspector-head">
+          <Parts line={readout.head} />
+        </p>
+        {children}
+      </div>
       <dl class="inspector-rows">
         {readout.rows.map((r, i) => (
-          <div key={r.label} class="row" data-later={i > 1 || undefined} style={{ '--at': 2 * Math.floor(i / 2) + 1, '--line': (i % 2) + 1 }}>
+          <div key={r.label} class="row" data-half={at[i] ?? undefined}>
             <dt>{r.label}</dt>
             <dd>
               <Parts line={r.value} />
@@ -131,6 +149,9 @@ function Read({ readout }: { readout: Readout }) {
     </div>
   );
 }
+
+/** Whose side a cell is on, for the band down the block's edge: the Heart, the hive's, or hers. */
+const sideOf = (s: GameState, cell: string): 'heart' | 'hive' | 'shell' => (cell === HEART ? 'heart' : s.map.cells[cell]?.side === 'hive' ? 'hive' : 'shell');
 
 export function Inspector({ state: s, cell, dispatch, now, moving }: InspectorProps) {
   // Nothing selected: blank, at the same size.
@@ -154,25 +175,26 @@ export function Inspector({ state: s, cell, dispatch, now, moving }: InspectorPr
   // Move arms a pick, so it asks whether any cell would take the building or site: none in a full hive.
   const mayMove = standing && Object.keys(s.map.cells).some((to) => permits(s, { type: 'moveBuilding', from: cell, to }) === true);
   return (
-    <aside class="inspector" aria-label="Inspector">
-      <Read readout={inspection(s, cell)} />
-      {tending && (
-        <div class="inspector-actions">
-          <button type="button" disabled={permits(s, rally) !== true} onClick={() => send(rally)}>
-            {marked ? 'Clear rally' : 'Rally here'}
-          </button>
-          {standing && (
-            <button type="button" aria-pressed={moving.value === cell} disabled={!mayMove} onClick={() => (moving.value = cell)}>
-              Move
+    <aside class="inspector" aria-label="Inspector" data-side={sideOf(s, cell)} style={{ '--her': lookOf(shellOf(s)).hue }}>
+      <Read readout={inspection(s, cell)}>
+        {tending && (
+          <div class="inspector-actions">
+            <button type="button" disabled={permits(s, rally) !== true} onClick={() => send(rally)}>
+              {marked ? 'Clear rally' : 'Rally here'}
             </button>
-          )}
-          {standing && (
-            <button type="button" disabled={permits(s, down) !== true} onClick={() => send(down)}>
-              Take down
-            </button>
-          )}
-        </div>
-      )}
+            {standing && (
+              <button type="button" aria-pressed={moving.value === cell} disabled={!mayMove} onClick={() => (moving.value = cell)}>
+                Move
+              </button>
+            )}
+            {standing && (
+              <button type="button" disabled={permits(s, down) !== true} onClick={() => send(down)}>
+                Take down
+              </button>
+            )}
+          </div>
+        )}
+      </Read>
     </aside>
   );
 }

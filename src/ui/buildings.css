@@ -1,42 +1,57 @@
-/* The buildings panel (spec 04, Placement and sites), a section of the column's tending panel (#322): one button a kind, pressed while armed, then the allowance. */
-.buildings {
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-}
+/* The Build and Strength groups of the tending panel (spec 04, Placement and sites; spec 05, UI; #368). */
 
-/* The kinds sit closer than the orders' rows: each is one button. */
+/* The kinds, two to a line: each one button, its name at the left and its points at the right, filled while armed. */
 .building-kinds {
-  gap: 0.25rem;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.1875rem 0.375rem;
+  padding: 0.125rem 0;
 }
 
 .building-kind {
+  box-sizing: border-box;
   width: 100%;
-  text-align: left;
-}
-
-.buildings .allowance {
+  height: var(--control);
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 0.35rem 0.75rem;
-  margin: 0;
+  padding: 0 0.5rem;
+  font-size: 0.8125rem;
 }
 
-/* The allowance point's priced button, at the row's right. */
-.buildings .allowance button {
-  margin-left: auto;
+.building-kind .effect {
+  font-weight: 400;
+  color: var(--soft);
 }
 
-/* The strength panel (spec 05, UI; #343), a section of the column's tending panel (#322): each kind in the ledger's form with its three priced buttons (one, five, all the honey covers) together at its right, wrapping under it when the column is narrow. */
-.strength-buys {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.2rem;
-  margin-left: auto;
+.building-kind[aria-pressed='true'] .effect {
+  color: inherit;
 }
 
-.strength-buys button {
+/* A building's row in the build-up order: its kind in soft ink, as a line under the kinds. */
+.building-levels .order .name {
+  font-weight: 400;
+}
+
+/* A strength kind: its readout, the next level's price at the right, then one, five and all the honey covers. */
+.strength-readout {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.strength-readout .name {
+  display: inline;
+}
+
+.strength-readout .effect {
+  color: var(--soft);
+  font-size: 0.8125rem;
+}
+
+.strength-price {
+  flex: none;
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums lining-nums;
   white-space: nowrap;
 }

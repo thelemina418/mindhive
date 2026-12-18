@@ -16,10 +16,11 @@ export interface Region {
 }
 
 /**
- * The hive screen's fixed slots, in the frame #301 gave it: the top strip,
- * the Inspector's strip between the ledger and the map (#323; was the
- * column's top), the map and its line beneath, and the column's one tending
- * panel (#322 took the tab strip away). A later layout changes the frame, not this list's
+ * The hive screen's fixed slots, in the frame #301 gave it and #368
+ * rearranged: the session's control and the ledger's slots on the top strip,
+ * the front's word beside the Front group's caption, the map and its line
+ * beneath, the Inspector's block in the map's foot (#323 had it a strip
+ * under the ledger), and the column's one tending panel. A later layout changes the frame, not this list's
  * meaning: keep each region's name and point its selector at the new markup.
  */
 export const REGIONS: readonly Region[] = [
@@ -27,7 +28,7 @@ export const REGIONS: readonly Region[] = [
   { name: 'ledger', selector: '.ledgers' },
   { name: 'Honey slot', selector: '.ledger[data-slot="honey"]' },
   { name: 'Bees slot', selector: '.ledger[data-slot="bees"]' },
-  { name: 'front slot', selector: '.ledger[data-slot="front"]' },
+  { name: 'front slot', selector: '.front-word[data-slot="front"]' },
   { name: 'map', selector: 'svg.map' },
   { name: "map's line", selector: '.map-tools' },
   { name: 'Inspector', selector: '.inspector' },

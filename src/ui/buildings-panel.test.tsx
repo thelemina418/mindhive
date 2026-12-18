@@ -44,7 +44,7 @@ function play(over: (s: GameState) => GameState = (s) => s) {
 }
 
 const text = (el: Element | null | undefined) => el?.textContent?.replace(/\s+/g, ' ').trim();
-const panel = (root: Element) => root.querySelector('[aria-label="Buildings"]');
+const panel = (root: Element) => root.querySelector('[aria-label="Build"]');
 const kinds = (root: Element) => [...(panel(root)?.querySelectorAll('.building-kind') ?? [])].map((b) => text(b));
 const kindButton = (root: Element, kind: string) => [...(panel(root)?.querySelectorAll<HTMLButtonElement>('.building-kind') ?? [])].find((b) => text(b)?.startsWith(`${kind} ·`))!;
 const armed = (root: Element) => [...(panel(root)?.querySelectorAll('.building-kind[aria-pressed="true"]') ?? [])].map((b) => text(b)?.split(' · ')[0]);
@@ -73,7 +73,7 @@ afterEach(() => {
   document.body.innerHTML = '';
 });
 
-describe('the buildings panel (spec 04, The tended hive)', () => {
+describe('the Build group (spec 04, The tended hive; #368)', () => {
   it('appears from the first screen, the allowance’s point free: one row a kind held, by its points, and the allowance with its point’s price', () => {
     const app = play();
     expect(panel(app.root)).not.toBeNull();
@@ -200,7 +200,7 @@ describe('the buildings panel (spec 04, The tended hive)', () => {
   });
 });
 
-describe('the build-up order in the buildings panel (spec 04, The tended hive, Levels)', () => {
+describe('the build-up order in the Build group (spec 04, The tended hive, Levels)', () => {
   const levels = (root: Element) => [...(panel(root)?.querySelectorAll('.building-levels .order') ?? [])].map((p) => text(p));
   const step = (root: Element, label: string) => panel(root)!.querySelector<HTMLButtonElement>(`[aria-label="${label}"]`)!;
 
@@ -234,8 +234,8 @@ describe('the build-up order in the buildings panel (spec 04, The tended hive, L
   });
 });
 
-describe('the champions in the buildings panel (spec 04, The tended hive, Orders)', () => {
-  const champions = (root: Element) => panel(root)?.querySelector('[aria-label="Champions"]');
+describe('the champions in the Front group (spec 04, The tended hive, Orders; #368)', () => {
+  const champions = (root: Element) => root.querySelector('[aria-label="Front"] [aria-label="Champions"]');
   const train = (root: Element) => [...(champions(root)?.querySelectorAll<HTMLButtonElement>('button') ?? [])].find((b) => text(b) === 'Train')!;
   const tick = (root: Element) => champions(root)!.querySelector<HTMLInputElement>('input[type="checkbox"]')!;
 

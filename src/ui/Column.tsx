@@ -1,63 +1,69 @@
 /**
- * The hive screen's column (#301, #322): one fixed column at the right of the
- * map (under it on a phone), holding the tending panel (#323 moved the
- * Inspector out to the frame): one box that scrolls inside itself,
- * holding headed sections, `Orders`, `Wax`, `Buildings`, `Strength`, in that
- * order, and under them `Swarm`. The panel opens with the orders; the others
- * and the controls within them (the nurses' rows, the champions' line) show
- * once the page has disclosed them (`disclose`, #346), each in its place in
- * the order, so a section appears once and never moves after (philosophy,
- * Disclosure). No section collapses. Swarm comes once any shell
- * has fallen (`showsSwarm`). Every section stays viewable in every mode;
- * outside tending each draws its controls disabled. The honesty and return
- * reports are a modal over the whole screen (#324), not part of the column.
- * In the bivouac the panel is the bivouac's.
+ * The hive screen's column (#301, #322; ADR 0024, #368): one fixed column at
+ * the right of the map (under it on a phone), holding the tending panel in
+ * four groups, in this order: `Bees` (the caste mix), `Front` (push, the
+ * rally marker, champions, and her alarm and the walls to keep once she
+ * sends husks), `Build` (the allowance, the kinds, the order builders build
+ * up in) and `Strength`, each under a rule and a caption; at its foot Swarm,
+ * with the royal jelly beside it once any is held. Bees and Front open the
+ * panel; Build and Strength, and the controls within a group (the nurses'
+ * rows, the champions' line, the wax rows), show once the page has disclosed
+ * them (`disclose`, #346), each in its place in the order, so nothing appears
+ * twice or moves after (philosophy, Disclosure). No group collapses, and at
+ * 1280×800 an ordinary tending needs no scrolling. Swarm comes once any
+ * shell has fallen (`showsSwarm`). Every group stays in view in every mode;
+ * outside tending each draws its controls disabled. In the bivouac the panel
+ * is the bivouac's, the royal jelly it spends over it.
  */
 import { Fragment } from 'preact';
 import type { Signal } from '@preact/signals';
 import { inBivouac, showsSwarm, type Action, type BuildingKind, type Disclosed, type GameState } from '../engine/engine';
+import { Bees } from './Bees';
 import { BivouacPanel } from './Bivouac';
-import { Buildings } from './Buildings';
-import { Orders } from './Orders';
+import { Build } from './Build';
+import { Front } from './Front';
 import { Strength } from './Strength';
-import { Swarm } from './Swarm';
-import { Wax } from './Wax';
+import { Jelly, Swarm } from './Swarm';
 
-/** One of the tending panel's sections. */
-export type Section = 'orders' | 'wax' | 'buildings' | 'strength';
+/** One of the tending panel's groups. */
+export type Group = 'bees' | 'front' | 'build' | 'strength';
 
-/** The sections in the panel's order. */
-export const SECTIONS: readonly Section[] = ['orders', 'wax', 'buildings', 'strength'];
+/** The groups in the panel's order. */
+export const GROUPS: readonly Group[] = ['bees', 'front', 'build', 'strength'];
 
 export interface ColumnProps {
   state: GameState;
   dispatch: (action: Action) => void;
   now: () => number;
-  /** The kind the buildings section has armed to place, or null. */
+  /** The kind the Build group has armed to place, or null. */
   armed: Signal<BuildingKind | null>;
-  /** What the page has disclosed while it is open (`disclose`): a section once shown stays (honey spent below a price takes none away), and so does a control. UI state, never saved. */
+  /** What the page has disclosed while it is open (`disclose`): a group once shown stays (honey spent below a price takes none away), and so does a control. UI state, never saved. */
   disclosed: ReadonlySet<Disclosed>;
 }
 
 export function Column({ state: s, dispatch, now, armed, disclosed }: ColumnProps) {
   const props = { state: s, dispatch, now };
-  const sections: Record<Section, () => preact.JSX.Element> = {
-    orders: () => <Orders {...props} nursing={disclosed.has('nurses')} />,
-    wax: () => <Wax {...props} />,
-    buildings: () => <Buildings {...props} armed={armed} champions={disclosed.has('champions')} />,
-    strength: () => <Strength {...props} />,
+  const groups: Record<Group, () => preact.JSX.Element | null> = {
+    bees: () => <Bees {...props} nursing={disclosed.has('nurses')} />,
+    front: () => <Front {...props} champions={disclosed.has('champions')} wax={disclosed.has('wax')} />,
+    build: () => (disclosed.has('buildings') ? <Build {...props} armed={armed} /> : null),
+    strength: () => (disclosed.has('strength') ? <Strength {...props} /> : null),
   };
   return (
     <div class="column">
       <div class="deck">
         {inBivouac(s) ? (
           <div class="panel">
+            {/* What the bivouac spends, over its panel. */}
+            <p class="swarm-row bivouac-jelly">
+              <Jelly state={s} />
+            </p>
             <BivouacPanel {...props} />
           </div>
         ) : (
           <div class="panel">
-            {SECTIONS.filter((section) => section === 'orders' || disclosed.has(section)).map((section) => (
-              <Fragment key={section}>{sections[section]()}</Fragment>
+            {GROUPS.map((group) => (
+              <Fragment key={group}>{groups[group]()}</Fragment>
             ))}
             {showsSwarm(s) && <Swarm {...props} />}
           </div>

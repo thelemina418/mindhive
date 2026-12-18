@@ -19,6 +19,7 @@ import './ui/panels.css';
 import './ui/buildings.css';
 import './ui/bivouac.css';
 import './ui/session.css';
+import './ui/report.css';
 import './ui/almanac.css';
 import './ui/habits.css';
 import './ui/dayview.css';

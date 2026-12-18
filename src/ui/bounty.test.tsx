@@ -68,14 +68,14 @@ describe('a fall on screen (spec 06, Defeat and bounty)', () => {
     expect(ledger(app.root).some((l) => l?.startsWith('Royal jelly'))).toBe(false);
   });
 
-  it('reports the fall and its bounty, then shows royal jelly on the ledger, and the Goal reads Swarm', () => {
+  it('reports the fall and its bounty, then shows royal jelly beside Swarm, and the Goal reads Swarm', () => {
     const app = play(lastCell());
     expect(ledger(app.root).some((l) => l?.startsWith('Royal jelly'))).toBe(false);
     app.session(10);
     expect(report(app.root)).toContain('Lilith falls · 1 min in');
     expect(report(app.root)).toContain('Royal jelly · +10 · bounty');
     expect(ledger(app.root)).toContain('Royal jelly · 10');
-    expect(text(app.root.querySelector('.goal'))).toBe('Swarm');
+    expect(text(app.root.querySelector('.goal .value'))).toBe('Swarm');
   });
 });
 
