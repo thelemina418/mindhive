@@ -6,6 +6,7 @@ import { App, type View } from './App';
 import { acted } from '../engine/cadence.test-helper';
 import { lastCell } from '../engine/ground.test-helper';
 import { advanceTo, initialState, showsBuildings, showsStrength, type GameState } from '../engine/engine';
+import { D } from '../engine/num';
 
 const MIN = 60_000;
 
@@ -42,7 +43,7 @@ afterEach(() => {
 });
 
 describe("the hive screen's column (#301, #322, #323)", () => {
-  it('opens with the Inspector blank, out of the column between the map and it (#323), and one panel holding only the orders, under their head: no tab strip', () => {
+  it('opens with the Inspector blank, out of the column between the map and it (#323), and one panel holding the orders and the buildings, under their heads: no tab strip', () => {
     const { root } = draw(seen());
     const column = root.querySelector('.column')!;
     expect(column.querySelector('.inspector')).toBeNull();
@@ -50,8 +51,9 @@ describe("the hive screen's column (#301, #322, #323)", () => {
     expect(root.querySelector('.inspector[data-empty]')?.childElementCount).toBe(0);
     expect(column.querySelector('[role="tablist"], [role="tab"]')).toBeNull();
     expect(column.querySelectorAll('.panel')).toHaveLength(1);
-    expect(shown(root)).toEqual(['Orders']);
-    expect(heads(root)).toEqual(['Orders']);
+    // The 160 honey a new game starts with affords Propylaia's comb (150 ÷ 1.75 = 86): the buildings show from the first screen (spec 04, Settled).
+    expect(shown(root)).toEqual(['Orders', 'Buildings']);
+    expect(heads(root)).toEqual(['Orders', 'Buildings']);
   });
 
   it('adds Buildings under Orders when the buildings section would show, Strength not until it would', () => {
@@ -67,8 +69,10 @@ describe("the hive screen's column (#301, #322, #323)", () => {
     const app = draw(rich);
     expect(shown(app.root)).toEqual(['Orders', 'Buildings', 'Strength']);
     expect(heads(app.root)).toEqual(['Orders', 'Buildings', 'Strength']);
-    app.redraw(seen());
-    expect(showsBuildings(seen()) || showsStrength(seen())).toBe(false);
+    // A new game with no honey, set by hand (every new game starts with 160): under every price.
+    const poor: GameState = { ...seen(), honey: D(0) };
+    app.redraw(poor);
+    expect(showsBuildings(poor) || showsStrength(poor)).toBe(false);
     expect(shown(app.root)).toEqual(['Orders', 'Buildings', 'Strength']);
   });
 

@@ -52,10 +52,16 @@ afterEach(() => {
   document.body.innerHTML = '';
 });
 
+const tick = (root: Element) => orders(root).querySelector<HTMLInputElement>('input[type="checkbox"]')!;
+const disabled = (root: Element, name: string) => (control(root, name) as HTMLButtonElement).disabled;
+
 describe('the orders panel (spec 04, Orders)', () => {
   it('reads the caste mix, the push and the rally marker, the chosen push inset', () => {
     const { root } = play();
-    expect(readouts(root)).toEqual(['Soldiers · 35% · strike 140/s', 'Push · wide · striking depth 2', 'Rally · none']);
+    // 12 bees: 2 builders (their room is 4), and of the 10 left round(40% × 10) = 4 soldiers striking 4 × 1/s, 6 workers;
+    // four held cells of room 4 each: 16.
+    expect(readouts(root)).toEqual(['Soldiers · 40% · 4 · strike 4/s', 'Workers · 6 · room 16', 'Builders · 2 · room 4', 'Builders hatched to · all its room', 'Push · wide · striking depth 2', 'Rally · none']);
+    expect(tick(root).checked).toBe(true);
     expect(control(root, 'wide')?.getAttribute('aria-pressed')).toBe('true');
     expect(control(root, 'heart')?.getAttribute('aria-pressed')).toBe('false');
   });
@@ -64,11 +70,13 @@ describe('the orders panel (spec 04, Orders)', () => {
     const game = play();
     await click(control(game.root, 'More soldiers'));
     await click(control(game.root, 'More soldiers'));
+    await click(control(game.root, 'More soldiers'));
     await click(control(game.root, 'Fewer soldiers'));
     await click(control(game.root, 'heart'));
     game.redraw();
-    expect(game.host.state.value.orders).toEqual({ soldiers: 40, nurses: 0, push: 'heart', rally: null });
-    expect(readouts(game.root)).toEqual(['Soldiers · 40% · strike 140/s', 'Push · heart · striking depth 2', 'Rally · none']);
+    expect(game.host.state.value.orders).toEqual({ soldiers: 50, capped: true, nurses: 'all', builders: 'all', first: 'nurses', push: 'heart', rally: null });
+    // 50% of the 10 bees not kept: 5 soldiers, 5 workers, at once.
+    expect(readouts(game.root)).toEqual(['Soldiers · 50% · 5 · strike 5/s', 'Workers · 5 · room 16', 'Builders · 2 · room 4', 'Builders hatched to · all its room', 'Push · heart · striking depth 2', 'Rally · none']);
     expect(control(game.root, 'heart')?.getAttribute('aria-pressed')).toBe('true');
   });
 
@@ -78,11 +86,25 @@ describe('the orders panel (spec 04, Orders)', () => {
     game.pass(1000);
     expect(game.host.state.value.session.mode).toBe('focus');
     const buttons = [...orders(game.root).querySelectorAll('button')];
-    expect(buttons.map((b) => b.getAttribute('aria-label') ?? b.textContent?.trim())).toEqual(['Fewer soldiers', 'More soldiers', 'wide', 'deposits', 'heart']);
-    for (const b of buttons) expect(b.disabled).toBe(true);
+    expect(buttons.map((b) => b.getAttribute('aria-label') ?? b.textContent?.trim())).toEqual([
+      'Fewer soldiers',
+      'More soldiers',
+      'Fewer builders',
+      'More builders',
+      'Hatch fewer builders',
+      'Hatch more builders',
+      'all its room',
+      'wide',
+      'deposits',
+      'heart',
+    ]);
+    expect(tick(game.root).disabled).toBe(true);
+    for (const b of buttons) expect(b.disabled, b.getAttribute('aria-label') ?? b.textContent?.trim()).toBe(true);
     await click(control(game.root, 'heart'));
+    await click(control(game.root, 'More builders'));
     expect(game.host.state.value.orders.push).toBe('wide');
-    expect(readouts(game.root)).toHaveLength(3);
+    expect(game.host.state.value.hive.builders).toBe(2);
+    expect(readouts(game.root)).toHaveLength(6);
   });
 
   it('refuses a share past 100%: More soldiers is drawn disabled there', async () => {
@@ -92,7 +114,67 @@ describe('the orders panel (spec 04, Orders)', () => {
       game.redraw();
     }
     expect(game.host.state.value.orders.soldiers).toBe(100);
-    expect((control(game.root, 'More soldiers') as HTMLButtonElement).disabled).toBe(true);
-    expect((control(game.root, 'Fewer soldiers') as HTMLButtonElement).disabled).toBe(false);
+    expect(disabled(game.root, 'More soldiers')).toBe(true);
+    expect(disabled(game.root, 'Fewer soldiers')).toBe(false);
+  });
+});
+
+describe('the builders’ rows (spec 04, The tended hive, Orders)', () => {
+  it('moves bees to and from the builders by hand, and refuses a move past their room', async () => {
+    const game = play();
+    await click(control(game.root, 'More builders'));
+    game.redraw();
+    // 3 builders; of the 9 left round(40% × 9) = 4 soldiers, 5 workers.
+    expect(game.host.state.value.hive.builders).toBe(3);
+    expect(readouts(game.root).slice(0, 3)).toEqual(['Soldiers · 40% · 4 · strike 4/s', 'Workers · 5 · room 16', 'Builders · 3 · room 4']);
+    await click(control(game.root, 'More builders'));
+    game.redraw();
+    // 4 builders fill their room of 4: one more is refused.
+    expect(readouts(game.root)[2]).toBe('Builders · 4 · room 4');
+    expect(disabled(game.root, 'More builders')).toBe(true);
+    await click(control(game.root, 'More builders'));
+    game.redraw();
+    expect(game.host.state.value.hive.builders).toBe(4);
+    await click(control(game.root, 'Fewer builders'));
+    game.redraw();
+    expect(game.host.state.value.hive.builders).toBe(3);
+    expect(readouts(game.root)[2]).toBe('Builders · 3 · room 4');
+    // Moving bees by hand leaves what they are hatched to.
+    expect(game.host.state.value.orders.builders).toBe('all');
+  });
+
+  it('sets the number hatched as builders with Hatch fewer and Hatch more builders, and all its room', async () => {
+    const game = play();
+    // From all its room, 4, one fewer is 3.
+    expect(control(game.root, 'all its room')?.getAttribute('aria-pressed')).toBe('true');
+    expect(disabled(game.root, 'Hatch more builders')).toBe(true);
+    await click(control(game.root, 'Hatch fewer builders'));
+    game.redraw();
+    expect(game.host.state.value.orders.builders).toBe(3);
+    expect(readouts(game.root)[3]).toBe('Builders hatched to · 3');
+    expect(control(game.root, 'all its room')?.getAttribute('aria-pressed')).toBe('false');
+    await click(control(game.root, 'Hatch more builders'));
+    game.redraw();
+    // 4, the room: no more than it.
+    expect(game.host.state.value.orders.builders).toBe(4);
+    expect(disabled(game.root, 'Hatch more builders')).toBe(true);
+    await click(control(game.root, 'all its room'));
+    game.redraw();
+    expect(game.host.state.value.orders.builders).toBe('all');
+    expect(readouts(game.root)[3]).toBe('Builders hatched to · all its room');
+    expect(control(game.root, 'all its room')?.getAttribute('aria-pressed')).toBe('true');
+  });
+
+  it('turns the soldiers’ cap off and on with its tick box', async () => {
+    const game = play();
+    expect(tick(game.root).checked).toBe(true);
+    await click(tick(game.root));
+    game.redraw();
+    expect(game.host.state.value.orders.capped).toBe(false);
+    expect(tick(game.root).checked).toBe(false);
+    await click(tick(game.root));
+    game.redraw();
+    expect(game.host.state.value.orders.capped).toBe(true);
+    expect(tick(game.root).checked).toBe(true);
   });
 });

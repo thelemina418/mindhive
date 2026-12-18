@@ -27,14 +27,15 @@ describe('version 13 of the save: placement and sites (spec 04, Placement and si
     expect(loaded.temenos).toBe('none');
     expect('buildPlan' in loaded).toBe(false);
     expect(loaded.grimoire.seen).not.toContain('Build plan');
-    expect(loaded).toEqual(state);
+    // Version 15 keeps no cell levels.
+    expect(loaded).toEqual({ ...state, levels: {} });
   });
 
   it('round-trips sites and the Temenos mark exactly, and writes the version now', () => {
     const state = { ...placed(tended(), [['comb', '9,0']], 50 * MIN), temenos: 'unspent' as const };
     expect(state.sites).toEqual({ '9,0': 'comb' });
     const text = createSaveStore(fakeStorage()).exportText(state);
-    expect(JSON.parse(text).version).toBe(14);
+    expect(JSON.parse(text).version).toBe(15);
     expect(createSaveStore(fakeStorage()).importText(text)).toEqual({ ok: true, state });
   });
 

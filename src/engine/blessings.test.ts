@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { advance, advanceTo, inBivouac, PLANETS, breatherRate, blessing, cellHoneyRate, HEART, honeyRate, initialState, pushedOn, recoveryOn, shellOf, shellRecoveryOn, strengthReadout, strikes, type GameState } from './engine';
-import { crafted, lastCell } from './ground.test-helper';
+import { advance, advanceTo, inBivouac, PLANETS, breatherRate, blessing, cellHoneyRate, HEART, honeyRate, initialState, shellRecoveryOn, strengthReadout, strikes, type GameState } from './engine';
+import { broodOf, crafted, lastCell } from './ground.test-helper';
 import { D } from './num';
 import { acted, habited } from './cadence.test-helper';
 
@@ -27,6 +27,12 @@ const honeyOver = (state: GameState, seconds: number): number => advance(state, 
 
 /** ☉ at level 2 (2h, ×1.02): it grants no option, so nothing else changes. */
 const SUN_2 = { Sun: 2 * 3600 };
+
+/** `state` with the soldiers' cap off and 400 bees: 160 soldiers, whose strike outruns Lilith's recovery beside the Heart, so a struck hold falls. */
+const striking = (state: GameState): GameState => {
+  const uncapped = acted(state, { type: 'setCapped', capped: false, at: 0 });
+  return { ...uncapped, hive: { ...uncapped.hive, ...broodOf(400) } };
+};
 
 describe('each blessing acts on its one rate, and the readout agrees with play', () => {
   it('☉: honey each worker makes', () => {
@@ -71,18 +77,18 @@ describe('each blessing acts on its one rate, and the readout agrees with play',
   };
 
   it('♂: each soldier’s strike', () => {
-    const plain = struck(habited());
+    const plain = struck(striking(habited()));
     // ♂ at level 2 (1.5h, ×1.04).
-    const blessed = struck(withTime({ Mars: 1.5 * 3600 }, habited()));
+    const blessed = struck(striking(withTime({ Mars: 1.5 * 3600 }, habited())));
     expect(blessed.strike / plain.strike).toBeCloseTo(1.04);
     expect(blessed.recovery).toBe(plain.recovery);
     expect(blessed.fell).toBeCloseTo(blessed.strike - blessed.recovery);
   });
 
   it('☿: the shell’s recovery, divided', () => {
-    const plain = struck(habited());
+    const plain = struck(striking(habited()));
     // ☿ at level 2 (1.5h, ×1.04).
-    const blessed = struck(withTime({ Mercury: 1.5 * 3600 }, habited()));
+    const blessed = struck(striking(withTime({ Mercury: 1.5 * 3600 }, habited())));
     expect(plain.recovery / blessed.recovery).toBeCloseTo(1.04);
     expect(blessed.strike).toBe(plain.strike);
     expect(blessed.fell).toBeCloseTo(blessed.strike - blessed.recovery);
@@ -92,26 +98,11 @@ describe('each blessing acts on its one rate, and the readout agrees with play',
     /** The hatching a minute, as the strength panel reads it, and the brood a played second adds, × 60. */
     const hatching = (state: GameState) => ({
       read: strengthReadout(state).kinds.find((k) => k.kind === 'brood')!.before,
-      played: 60 * (advance(state, 1, 'focus').hive.brood - state.hive.brood),
+      played: 3600 * (advance(state, 1, 'focus').hive.brood - state.hive.brood),
     });
     const plain = hatching(habited());
     // ♃ at level 2 (1.5h, ×1.04).
     const blessed = hatching(withTime({ Jupiter: 1.5 * 3600 }, habited()));
-    expect(blessed.read / plain.read).toBeCloseTo(1.04);
-    expect(blessed.played).toBeCloseTo(blessed.read);
-  });
-
-  it('♄: the hive’s recovery', () => {
-    /** A held front cell's recovery as read after a played second, and what that second did to its hold beside the push back on it. */
-    const holding = (state: GameState) => {
-      const after = advance(state, 1, 'focus');
-      const pressed = pushedOn(shellOf(state), state.map.cells, '2,0');
-      return { read: recoveryOn(after, '2,0'), played: after.map.cells['2,0']!.hold.toNumber() - state.map.cells['2,0']!.hold.toNumber() + pressed };
-    };
-    const ground = crafted({ '2,0': { side: 'hive', hold: D(50) } }, 400);
-    const plain = holding(ground);
-    // ♄ at level 2 (1.5h, ×1.04).
-    const blessed = holding(withTime({ Saturn: 1.5 * 3600 }, ground));
     expect(blessed.read / plain.read).toBeCloseTo(1.04);
     expect(blessed.played).toBeCloseTo(blessed.read);
   });
@@ -120,7 +111,7 @@ describe('each blessing acts on its one rate, and the readout agrees with play',
 describe('when a blessing changes', () => {
   it('a level crossed mid-session acts from the next played second, in one call or many', () => {
     // ♂ a second short of level 2 (1.5h), in a session on its habit: the first played second reaches it.
-    const start = focused(withTime({ Mars: 1.5 * 3600 - 1 }, habited()));
+    const start = focused(striking(withTime({ Mars: 1.5 * 3600 - 1 }, habited())));
     expect(blessing(start, 'Mars')).toBeCloseTo(1.02);
     const [key, strike] = Object.entries(strikes(start)).sort(([, a], [, b]) => b - a)[0]!;
     const hold = (s: GameState): number => s.map.cells[key]!.hold.toNumber();

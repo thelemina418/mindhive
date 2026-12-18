@@ -68,7 +68,8 @@ describe('the Grimoire (spec 03, Grimoire)', () => {
     const { root, redraw } = draw(signal(afterFirstSession()), () => {});
     await click(buttonNamed(root, 'Grimoire'));
     redraw();
-    expect(titles(root)).toEqual(['The Opening', 'The map', 'Heart', 'Bee', 'Caste', 'Order', 'Push', 'Front', 'Honey', 'Shell', 'Propylaia', 'Focus session']);
+    // The 160 honey a new game starts with affords a comb (150), so the buildings' entries have appeared too.
+    expect(titles(root)).toEqual(['The Opening', 'The map', 'Heart', 'Bee', 'Caste', 'Order', 'Push', 'Front', 'Honey', 'Building', 'Comb', 'Fort', 'Placement', 'Site', 'Deployment', 'Allowance', 'Shell', 'Propylaia', 'Focus session']);
   });
 
   it('marks unread entries and the view with one quiet dot, cleared as each is read, across a reload', async () => {
@@ -92,7 +93,7 @@ describe('the Grimoire (spec 03, Grimoire)', () => {
     const second = draw(again.state, again.dispatch, b.now, signal<View>('grimoire'));
     expect(dotted(second.root)).toBe(true);
     expect(buttonNamed(second.root, 'Heart')?.hasAttribute('data-unseen')).toBe(false);
-    for (const title of ['Bee', 'Caste', 'Order', 'Push', 'Front', 'Honey', 'Shell', 'Propylaia', 'Focus session']) {
+    for (const title of ['Bee', 'Caste', 'Order', 'Push', 'Front', 'Honey', 'Building', 'Comb', 'Fort', 'Placement', 'Site', 'Deployment', 'Allowance', 'Shell', 'Propylaia', 'Focus session']) {
       await click(buttonNamed(second.root, title));
       second.redraw();
     }
@@ -122,7 +123,6 @@ describe('the Grimoire’s words', () => {
   it('gives each kind of strength its own first price and growth (TUNING.strength)', () => {
     expect(ENTRIES.Brood.body.join(' ')).toContain('The first costs 15000 honey, each next ×6 the one before.');
     expect(ENTRIES.Stingers.body.join(' ')).toContain('The first costs 1500 honey on every shell, the next 50000, each after ×3 the one before.');
-    expect(ENTRIES.Wax.body.join(' ')).toContain('The first costs 15000 honey, each next ×6 the one before.');
     expect(ENTRIES.Strength.body.join(' ')).not.toMatch(/×\d/);
   });
 });

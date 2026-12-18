@@ -44,14 +44,15 @@ describe('the spur granted (spec 07, The options)', () => {
 });
 
 describe('a spur at work (spec 07, The kinds)', () => {
-  const ground = (): GameState => crafted({}, 100);
+  /** Lilith with 400 bees, none kept, the cap off: 40% is 160 soldiers, striking 160/s. */
+  const ground = (): GameState => acted(crafted({}, 400), { type: 'setCapped', capped: false, at: 0 });
 
   it('multiplies the soldiers’ strike on the shell cells beside it ×1.5, and no other', () => {
-    // 0,2 and 1,1 are beside 0,1; 2,-1 is not.
-    expect(strikes({ ...ground(), buildings: { '0,1': 'spur' } })).toEqual({ '0,2': 21 * 1.5, '1,1': 8.75 * 1.5, '2,-1': 5.25 });
+    // 0,2 and 1,1 are beside 0,1; 2,-1 is not. 60%, 25% and 15% of 160: 96, 40 and 24.
+    expect(strikes({ ...ground(), buildings: { '0,1': 'spur' } })).toEqual({ '0,2': 96 * 1.5, '1,1': 40 * 1.5, '2,-1': 24 });
   });
 
-  it('changes no hold, so the judge strikes the same cells', () => {
+  it('changes no hold, so the same cells are struck', () => {
     expect(Object.keys(strikes({ ...ground(), buildings: { '0,1': 'spur' } }))).toEqual(Object.keys(strikes(ground())));
   });
 
@@ -59,7 +60,8 @@ describe('a spur at work (spec 07, The kinds)', () => {
     // The seconds until 0,2, struck first and beside the spur on 0,1, is the hive's.
     const fallsAt = (s: GameState): number => {
       let t = 0;
-      while (s.map.cells['0,2']!.side === 'shell') [s, t] = [advance(s, 1, 'focus'), t + 1];
+      while (s.map.cells['0,2']!.side === 'shell' && t < 3600) [s, t] = [advance(s, 1, 'focus'), t + 1];
+      expect(s.map.cells['0,2']!.side).toBe('hive');
       return t;
     };
     const spurred = { ...ground(), buildings: { '0,1': 'spur' as const } };
@@ -72,7 +74,8 @@ describe('a spur deployed (spec 07, The kinds)', () => {
     const s = placed(mars(MARS_1, crafted({}, 100)), [['spur', '0,1']]);
     const after = advance({ ...s, honey: D(1000) }, 1, 'focus');
     expect(after.buildings).toEqual({ '0,1': 'spur' });
-    expect(after.honey.toNumber()).toBeLessThan(1000 - TUNING.spur.price + 1);
+    // 1 000 − 400, and a second's harvest: the 4 held cells have room for 16 of the 60 workers, each making 0.1/s.
+    expect(after.honey.toNumber()).toBeCloseTo(1000 - TUNING.spur.price + 16 * 0.1, 9);
     expect(allowance(after)).toEqual({ used: 2, total: 3 });
     expect(after.hive.deployed).toEqual({ comb: 0, fort: 0, spur: 1, nectary: 0 });
   });

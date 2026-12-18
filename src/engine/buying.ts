@@ -4,15 +4,14 @@
  * `play` and the pace runner share one rule. Pure.
  */
 import { gte, sub } from './num';
-import { holdingFactor, levelPrice, pointPrice, strikePerSoldier } from './strength';
-import { bees, hatchingNow, recoveryOn } from './hive';
-import { hiveFront } from './front';
-import { TUNING } from './tuning';
+import { levelPrice, pointPrice, strikePerSoldier } from './strength';
+import { bees, hatchingNow } from './hive';
 import { shellOf } from './shells';
+import { TUNING } from './tuning';
 import { STRENGTH_KINDS, type GameState, type Strength, type StrengthKind } from './state';
 
-/** The time a readout's rate is counted over: a second, or (for a rate too slow to read a second at a time) a minute. */
-export type Per = 's' | 'min';
+/** The time a readout's rate is counted over: a second, or (for a rate too slow to read a second at a time) an hour. */
+export type Per = 's' | 'h';
 
 /** What a kind's level does, as the readout reads it: its name, the effect it multiplies, and that effect's measure per `unit` with a given strength. */
 interface Effect {
@@ -22,19 +21,11 @@ interface Effect {
   readonly measure: (state: GameState, strength: Strength) => number;
 }
 
-/** The hive's recovery per second on its front cell that recovers least, with `strength`: on a hive with no front, the guard's alone × the wax and ♄'s blessing. */
-function leastRecovery(state: GameState, strength: Strength): number {
-  const front = hiveFront(state);
-  return front.length > 0 ? Math.min(...front.map((key) => recoveryOn(state, key, strength))) : TUNING.recovery.hive * holdingFactor(state, strength);
-}
-
 const EFFECTS: { readonly [K in StrengthKind]: Effect } = {
-  // The brood's growth a minute on the ground held now: a second's is hundredths of a bee.
-  brood: { name: 'Brood', effect: 'hatching', unit: 'min', measure: (s, strength) => 60 * hatchingNow(s, strength) },
+  // The brood's growth in an hour, since a second's is thousandths of a bee and a minute's tenths.
+  brood: { name: 'Brood', effect: 'hatching', unit: 'h', measure: (s, strength) => 3600 * hatchingNow(s, strength) },
   // The soldiers' strike per second: what lands on the front whenever anything there is struck.
   stingers: { name: 'Stingers', effect: 'strike', unit: 's', measure: (s, strength) => bees(s).soldiers * strikePerSoldier(s, strength) },
-  // The hive's recovery per second on its front cell that recovers least (the guard's, with no front).
-  wax: { name: 'Wax', effect: 'recovery', unit: 's', measure: (s, strength) => leastRecovery(s, strength) },
 };
 
 /** Whether a level of `kind` may be bought: the honey covers its price. */

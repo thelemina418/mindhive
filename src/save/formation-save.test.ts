@@ -6,6 +6,7 @@ import { rectangle } from '../engine/formation';
 import { D } from '../engine/num';
 import { RECTANGLES_BEFORE_304 } from '../engine/shells';
 import { untimedSession, fallAndSwarm } from '../engine/climb.test-helper';
+import { acted } from '../engine/cadence.test-helper';
 
 const MIN = 60_000;
 const GAMALIEL = shellById('gamaliel');
@@ -18,7 +19,7 @@ const onRectangle = (cells: Record<string, Partial<Cell>> = {}): GameState => {
   const map = layOut(5, RECTANGLE);
   const all = { ...map.cells };
   for (const [k, c] of Object.entries(cells)) all[k] = { ...all[k]!, ...c };
-  return { ...s, map: { ...map, cells: all }, hive: { ...s.hive, brood: 400, soldierBrood: 140 } };
+  return { ...s, map: { ...map, cells: all }, hive: { ...s.hive, brood: 400 } };
 };
 
 describe('an attempt saved on a rectangle before #304 (spec 02, Formations)', () => {
@@ -26,13 +27,15 @@ describe('an attempt saved on a rectangle before #304 (spec 02, Formations)', ()
     const state = onRectangle();
     expect(Object.keys(state.map.cells)).toHaveLength(16 * 9);
     const text = createSaveStore(fakeStorage()).exportText(state);
-    expect(JSON.parse(text).version).toBe(14);
+    expect(JSON.parse(text).version).toBe(15);
     const loaded = createSaveStore(fakeStorage()).importText(text);
     expect(loaded).toEqual({ ok: true, state });
   });
 
   it('plays on from the map’s own cells, her heart the rectangle’s', () => {
-    const played = untimedSession(onRectangle(), 0, 20 * MIN);
+    // Every bee a soldier, uncapped, so the 400 take ground on the old strike (#341 changes it).
+    const ordered = acted(onRectangle(), { type: 'setCapped', capped: false, at: 0 }, { type: 'setCastes', soldiers: 100, at: 0 });
+    const played = untimedSession(ordered, 0, 20 * MIN);
     expect(shellOf(played)).toBe(RECTANGLE);
     expect(heartOf(shellOf(played))).toBe('15,0');
     expect(Object.keys(played.map.cells).sort()).toEqual(mapCells(RECTANGLE).map((p) => p.key).sort());

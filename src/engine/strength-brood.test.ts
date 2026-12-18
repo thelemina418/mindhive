@@ -44,7 +44,7 @@ describe('a brood level in play (spec 05, Engine)', () => {
 describe('the brood readout (spec 05, Engine)', () => {
   it('reads the next brood level: its price, its factor and the hatching before and after', () => {
     const brood = strengthReadout(saved(RICH)).kinds.find((k) => k.kind === 'brood')!;
-    expect(brood).toMatchObject({ name: 'Brood', level: 0, effect: 'hatching', factor: 1.5, unit: 'min', price: 15000, affordable: true });
+    expect(brood).toMatchObject({ name: 'Brood', level: 0, effect: 'hatching', factor: 1.5, unit: 'h', price: 15000, affordable: true });
     expect(brood.after).toBeCloseTo(brood.before * 1.5, 12);
   });
 
@@ -53,7 +53,7 @@ describe('the brood readout (spec 05, Engine)', () => {
     const next = strengthReadout(s).kinds.find((k) => k.kind === 'brood')!;
     const begun = acted(buy(s), { type: 'beginFocus', habit: 'h1', minutes: 25, at: AT });
     const second = advanceTo(begun, AT + 1000);
-    // The readout counts bees a minute.
-    expect((second.hive.brood - begun.hive.brood) * 60).toBeCloseTo(next.after, 9);
+    // The readout counts bees an hour.
+    expect((second.hive.brood - begun.hive.brood) * 3600).toBeCloseTo(next.after, 9);
   });
 });

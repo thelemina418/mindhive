@@ -25,6 +25,14 @@
   cursor: pointer;
 }
 
+/* A held cell's level and warmth, plainly, until the redraw (#345): the hive's ink, small, taking no pointer. */
+.map .cell-level {
+  fill: var(--hive);
+  font-size: 6px;
+  text-anchor: middle;
+  pointer-events: none;
+}
+
 /* A cell takes a click anywhere inside it, the gaps between comb walls included. */
 .map .hit {
   fill: transparent;

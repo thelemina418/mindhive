@@ -92,20 +92,19 @@ describe('pointing at a cell with a mouse (#302)', () => {
     expect(lifted(root)).toEqual([]);
   });
 
-  it('lightly marks a fort’s covered cells and the cells pressing it', async () => {
+  it('lightly marks a fort’s covered cells', async () => {
     const s = { ...ground, buildings: { '1,0': 'fort' as const } };
     const { root } = draw(s);
     await point(cell(root, '1,0'));
     expect(marked(root)).toEqual(related(seen(s), '1,0').sort());
-    expect(marked(root)).toEqual(['0,0', '0,1', '1,-1', '1,1', '2,-1', '2,0']);
+    expect(marked(root)).toEqual(['0,0', '0,1', '1,-1', '2,-1', '2,0']);
   });
 
-  it('marks a front cell’s attackers: her cells pressing a held one, the soldiers’ post striking one of hers', async () => {
+  it('marks a front cell’s attackers: none for a held one, which nothing presses (#344), and the soldiers’ post striking one of hers', async () => {
     const { root } = draw(ground);
     const held = hiveFront(ground)[0]!;
     await point(cell(root, held));
-    expect(marked(root)).toEqual(related(seen(ground), held).sort());
-    expect(marked(root).length).toBeGreaterThan(0);
+    expect(marked(root)).toEqual([]);
     const hers = Object.keys(strikes(ground))[0]!;
     await point(cell(root, hers));
     expect(marked(root)).toEqual(related(seen(ground), hers));
@@ -116,7 +115,7 @@ describe('pointing at a cell with a mouse (#302)', () => {
     const { root } = draw(ground);
     await point(cell(root, '0,0'));
     expect(marked(root)).toEqual([]);
-    await point(cell(root, '1,0'));
+    await point(cell(root, Object.keys(strikes(ground))[0]!));
     expect(marked(root).length).toBeGreaterThan(0);
     await leave(root);
     expect(marked(root)).toEqual([]);

@@ -12,7 +12,8 @@ import { showsStrength } from './buying';
 import { opens, showsJelly, tributeSince } from './ladder';
 import { showsVows } from './vows';
 import { achievementsHeld } from './achievements';
-import { holdsNurses, showsPlanets } from './options';
+import { showsPlanets } from './options';
+import { showsNurses } from './caste-mix';
 import { SHELLS, shellAt, LAST_NAMED, type Shell } from './shells';
 import { inBivouac, type GameState } from './state';
 
@@ -63,7 +64,7 @@ type WithBuildings = (typeof WITH_BUILDINGS)[number];
 const withBuildings = (concept: Concept): concept is WithBuildings => (WITH_BUILDINGS as readonly Concept[]).includes(concept);
 
 /** The concepts that appear with the strength panel (`showsStrength`). */
-const WITH_STRENGTH = ['Strength', 'Brood', 'Stingers', 'Wax'] as const satisfies readonly Concept[];
+const WITH_STRENGTH = ['Strength', 'Brood', 'Stingers'] as const satisfies readonly Concept[];
 type WithStrength = (typeof WITH_STRENGTH)[number];
 const withStrength = (concept: Concept): concept is WithStrength => (WITH_STRENGTH as readonly Concept[]).includes(concept);
 
@@ -125,8 +126,10 @@ const APPEARS: Readonly<Record<Exclude<Concept, WithBuildings | WithStrength>, (
   Spur: (s) => kindsHeld(s).includes('spur'),
   // From ♀'s level that grants it, as the spur.
   Nectary: (s) => kindsHeld(s).includes('nectary'),
-  // From ♃'s level that grants it, as the spur.
-  Nurse: holdsNurses,
+  // With the nurses' rows: once the hive has room for one, in a nursery (#342).
+  Nurse: showsNurses,
+  // The wax strength kind went with the hive's recovery (#340); wax returns with her push back (#344).
+  Wax: () => false,
 };
 
 /**

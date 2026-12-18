@@ -24,7 +24,7 @@ export interface PowerReadout {
   readonly name: string;
   readonly level: number;
   readonly effect: string;
-  readonly unit: '' | '/min';
+  readonly unit: '' | '/h';
   readonly before: number;
   readonly after: number;
   readonly price: number | null;
@@ -34,20 +34,17 @@ export interface PowerReadout {
 /** What a power does, as the readout reads it: its effect, and the measure it moves on the attempt `state` will begin, with `queen`. */
 interface Effect {
   readonly effect: (state: GameState) => string;
-  readonly unit: '' | '/min';
+  readonly unit: '' | '/h';
   readonly measure: (state: GameState, queen: Queen) => number;
 }
-
-/** The cells a new attempt on the map laid out now holds: the Heart and its ring. */
-const heldAtStart = (state: GameState): number => Object.values(state.map.cells).filter((c) => c.side === 'hive').length;
 
 const EFFECTS: { readonly [P in QueenPower]: Effect } = {
   // The bees on the first frame, Ascesis's smaller brood included.
   fecund: { effect: () => `starting brood ×${TUNING.queen.fecund.factor}`, unit: '', measure: (s, queen) => startingBrood(queen) * vowBrood(vowsNow(s)) },
-  // The honey on the first frame.
-  viaticum: { effect: () => `+${TUNING.queen.viaticum.amount} honey to start`, unit: '', measure: (_s, queen) => startingHoney(queen) },
-  // The hatching a minute on the first frame, before any strength or nurse, ♃'s blessing included: a second's is hundredths of a bee.
-  quickening: { effect: () => `hatching ×${TUNING.queen.quickening.factor}`, unit: '/min', measure: (s, queen) => 60 * hatchRate(heldAtStart(s), 0, NO_STRENGTH, queen, vowsNow(s), rateFactor(s, 'Jupiter')) },
+  // The honey on the first frame: the attempt's own and Viaticum's.
+  viaticum: { effect: () => `+${TUNING.queen.viaticum.amount} honey to start`, unit: '', measure: (_s, queen) => TUNING.honey.start + startingHoney(queen) },
+  // The hatching an hour on the first frame, before any strength or nurse, ♃'s blessing included: a second's is thousandths of a bee.
+  quickening: { effect: () => `hatching ×${TUNING.queen.quickening.factor}`, unit: '/h', measure: (s, queen) => 3600 * hatchRate(0, NO_STRENGTH, queen, vowsNow(s), rateFactor(s, 'Jupiter')) },
   // The buildings the attempt may place with their honey paid (its Temenos mark unspent): the first on held ground.
   temenos: {
     effect: () => 'first building placed, honey paid',

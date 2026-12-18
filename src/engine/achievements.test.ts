@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { achievementReadout, achievementsHeld, advance, returnReport, advanceTo, breatherRate, cellHoneyRate, HEART, honeyRate, pushedOn, recoveryOn, shellOf, shellRecoveryOn, strengthReadout, strikes, type Deeds, type Defeat, type GameState, type ShellId, type VowId, TUNING } from './engine';
+import { achievementReadout, achievementsHeld, advance, returnReport, advanceTo, breatherRate, cellHoneyRate, HEART, honeyRate, shellRecoveryOn, strengthReadout, strikes, type Deeds, type Defeat, type GameState, type ShellId, type VowId, TUNING } from './engine';
 import { acted, habited } from './cadence.test-helper';
-import { crafted, lastCell } from './ground.test-helper';
+import { broodOf, crafted, lastCell } from './ground.test-helper';
 import { D } from './num';
 
 const MIN = 60_000;
@@ -87,9 +87,14 @@ describe('each achievement multiplies its one rate ×1.05, and the readout agree
   };
 
   it('Triplex: each soldier’s strike (Votum leaves it alone)', () => {
-    const plain = struck(habited());
-    const votum = struck(withDefeats(VOTUM));
-    const held = struck(withDefeats(TRIPLEX_ALSO_VOTUM));
+    // 400 bees with the cap off: 160 soldiers, whose strike outruns Lilith's recovery beside the Heart, so the hold falls.
+    const striking = (state: GameState): GameState => {
+      const uncapped = acted(state, { type: 'setCapped', capped: false, at: 0 });
+      return { ...uncapped, hive: { ...uncapped.hive, ...broodOf(400) } };
+    };
+    const plain = struck(striking(habited()));
+    const votum = struck(striking(withDefeats(VOTUM)));
+    const held = struck(striking(withDefeats(TRIPLEX_ALSO_VOTUM)));
     expect(votum.strike).toBe(plain.strike);
     expect(held.strike / plain.strike).toBeCloseTo(1.05);
     expect(held.recovery).toBe(plain.recovery);
@@ -108,23 +113,10 @@ describe('each achievement multiplies its one rate ×1.05, and the readout agree
   it('Transitus: the hatching', () => {
     const hatching = (state: GameState) => ({
       read: strengthReadout(state).kinds.find((k) => k.kind === 'brood')!.before,
-      played: 60 * (advance(state, 1, 'focus').hive.brood - state.hive.brood),
+      played: 3600 * (advance(state, 1, 'focus').hive.brood - state.hive.brood),
     });
     const plain = hatching(habited());
     const held = hatching(withDefeats(TRANSITUS));
-    expect(held.read / plain.read).toBeCloseTo(1.05);
-    expect(held.played).toBeCloseTo(held.read);
-  });
-
-  it('Votum: the hive’s recovery', () => {
-    const holding = (state: GameState) => {
-      const after = advance(state, 1, 'focus');
-      const pressed = pushedOn(shellOf(state), state.map.cells, '2,0');
-      return { read: recoveryOn(after, '2,0'), played: after.map.cells['2,0']!.hold.toNumber() - state.map.cells['2,0']!.hold.toNumber() + pressed };
-    };
-    const ground = crafted({ '2,0': { side: 'hive', hold: D(50) } }, 400);
-    const plain = holding(ground);
-    const held = holding(withDefeats(VOTUM, ground));
     expect(held.read / plain.read).toBeCloseTo(1.05);
     expect(held.played).toBeCloseTo(held.read);
   });

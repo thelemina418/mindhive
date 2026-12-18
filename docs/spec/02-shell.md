@@ -307,6 +307,44 @@ The redraw is its own ticket. What the glance must give (the author's notes on r
 - On each of the hive's cells of the front, its walls: how many stand full, how many have a scaffold and are being filled, how many it could hold, and whether what it has would stand a husk. A husk in flight, and the cell it is going to. Her alarm, with the count of the hive's bees and honey.
 - The Inspector gives, for a held cell, its level, warmth, room and workers; for a cell of hers, its hold, what it recovers now and why (mending beside it, harried), and each edge into it.
 
+### Made exact: castes, levels, warmth and builders (#340)
+
+The tracer bullet of #338 (the hive builds itself up behind its front, with a panel to tend it). What it built, exactly; spec 04's **The tended hive**, Orders, has the caste mix's rules it follows.
+
+**`TUNING`** (`src/engine/tuning.ts`):
+
+| Row | Value | What |
+|---|---|---|
+| `brood.start`, `brood.builders` | 12, 2 | Bees an attempt starts with, and its builders among them, in proportion for a brood Fecund or Ascesis changes (18 → 3) |
+| `brood.hatch` | 1/300 | Bees a second before the nurses' |
+| `nurse.hatch` | 1/300 | Each nurse's, at its nursery's warmth (#342) |
+| `honey.start` | 160 | Honey at the first tending, before Viaticum's |
+| `castes.soldiers` | 0.4 | A new attempt's soldiers' share |
+| `castes.perEdge`, `castes.harriers` | 4, 10 | The soldiers' room across each edge, and the harriers past it that the front can use |
+| `harvest.perCell`, `harvest.honey` | 4, 0.1 | Workers on a held cell at level 0, and honey a second each × yield |
+| `levels.work` | 150, 600, 2,400 | Builder-seconds to levels 1, 2, 3 |
+| `levels.carry` | 0.7, 0.85, 0.93, 0.97 | Warmth passed on at levels 0 to 3 |
+| `levels.room`, `levels.honey` | 1, 0.5 | Workers' room and honey added for each level |
+| `builders.room`, `builders.work`, `builders.perCell` | 4, 1, 2 | The hive's own builders, their work a second, at most to a cell |
+
+These are every shell's until the pace ticket derives each past Lilith. Removed with the push back: `pushBack`, `recovery.hive`, `recovery.guard`, `strike.margin`, `fort.recovery`, `brood.perCell` and the wax strength kind (`strength.wax`). ♃'s level 3 grants allowance +1 (spec 07).
+
+**Actions** (each waits for tending, as every order does): `setCastes {soldiers}` (the share, 0–100 in steps of 5); `setCapped {capped}` (the tick box); `setWant {caste: 'nurses' | 'builders', want: n | 'all'}` (a whole number up to the caste's room, or all its room); `setFirst {caste}`; `moveBees {caste, bees}` (positive from the workers and soldiers to the caste, negative back; refused past the caste's room or past the bees there). `setNurses` is gone.
+
+**The state**: the brood stays a fractional count; `hive.builders` and `hive.nurses` are whole bees, and the rest are the pool, split afresh every second, so the soldiers are never stored. `levels` holds each cell's level and the work toward its next beside the map, by key, so a cell she takes keeps its level for when the hive retakes it.
+
+**Readouts**: the orders section reads `Soldiers · 40% · 4 · strike 4/s`, the tick box `No more soldiers than the front can use`, `Workers · 6 · room 16`, `Builders · 2 · room 4` with `Fewer builders` and `More builders` (hand moves), and `Builders hatched to · all its room` with `Hatch fewer builders`, `Hatch more builders` and `all its room`. The nurses' rows and `New bees · nurses first` show once the hive has room for a nurse. The ledger's bees: `12 · 6 workers · 2 builders · 4 soldiers`. The Inspector gives a held cell `Level · 1 · 120 / 600 · 2 builders` (`3` at the top; none at the Heart), `Warmth · 0.70` and `Workers · 4 of 5 · 0.40 honey/s`. The map writes `level · warmth` small on each held cell but the Heart (`data-level`, `data-warmth`), until the redraw (#345).
+
+**Chosen where the text was open:**
+
+- **Two cells tie on warmth or rank**: by cell key, as every ranking ends.
+- **A cell reaching its next level** starts the next at 0: work past the threshold is lost, as in the prototype.
+- **Workers rank** by yield × the level's honey × the comb's, then the nearest the Heart, then key. Until #342 a building's cell still holds workers, as before.
+- **Posts**: builders stand on the cells they build up, the rest at the Heart; soldiers with nothing to strike stand at the Heart (the guard is gone).
+- **Leaving the bivouac** starts the caste mix as a new attempt's; the push and the rally marker are kept.
+- **The nurses' row is hidden** while the hive has no room for a nurse, which it has none of until a nursery stands (#342).
+- **Until #341** the strike is the old one (60/25/15% of `strike.perSoldier` a soldier, Propylaia's holds unchanged), so a new game on Propylaia builds up and stalls at her court; every cell of the front is struck, since nothing is pushed back.
+
 ## Drawing it
 
 Redrawn by #307 to the direction the author chose on #306 (the living hive, `philosophy.md`'s Look): C's front walls for the contest, with B's comb-walled hive fill and quieter worker marks. The map is filled and textured; nothing on it glows or flashes. One channel carries one meaning (`DESIGN.md`, the Channel Rule).

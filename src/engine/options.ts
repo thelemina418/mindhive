@@ -10,31 +10,23 @@ import { PLANETS, type Planet } from './planets';
 import { TUNING } from './tuning';
 import type { BuildingKind, GameState } from './state';
 
-/** A caste a planet grants: the nurse (spec 07, The kinds and the caste). Workers and soldiers are every hive's. */
-export type GrantedCaste = 'nurse';
+/** What an option grants: allowance points or a building kind. No caste is a planet's grant (spec 07, The tended hive). */
+export type Grant = { readonly type: 'allowance'; readonly points: number } | { readonly type: 'kind'; readonly kind: BuildingKind };
 
-/** What an option grants: allowance points, a building kind, or a caste. */
-export type Grant =
-  | { readonly type: 'allowance'; readonly points: number }
-  | { readonly type: 'kind'; readonly kind: BuildingKind }
-  | { readonly type: 'caste'; readonly caste: GrantedCaste };
+/** A grant as the readouts name it: `allowance +1`, or the kind, `spur`. */
+export const grantName = (grant: Grant): string => (grant.type === 'allowance' ? `allowance +${grant.points}` : grant.kind);
 
-/** A grant as the readouts name it: `allowance +1`, or the kind or caste, `spur`, `nurse`. */
-export const grantName = (grant: Grant): string => (grant.type === 'allowance' ? `allowance +${grant.points}` : grant.type === 'kind' ? grant.kind : grant.caste);
-
-/** Whether `grant` is allowance points, not a named kind or caste. */
+/** Whether `grant` is allowance points, not a named kind. */
 export const isAllowance = (grant: Grant): grant is Extract<Grant, { type: 'allowance' }> => grant.type === 'allowance';
 
-/** What a set of grants comes to: the castes, the building kinds, and the allowance points summed. */
+/** What a set of grants comes to: the building kinds, and the allowance points summed. */
 export interface OptionsHeld {
-  readonly castes: readonly GrantedCaste[];
   readonly kinds: readonly BuildingKind[];
   readonly allowance: number;
 }
 
-/** `grants` sorted by type, kinds and castes in their order, the allowance points summed: the one place a grant's type is split out. */
+/** `grants` sorted by type, kinds in their order, the allowance points summed: the one place a grant's type is split out. */
 export const gather = (grants: readonly Grant[]): OptionsHeld => ({
-  castes: grants.flatMap((g) => (g.type === 'caste' ? [g.caste] : [])),
   kinds: grants.flatMap((g) => (g.type === 'kind' ? [g.kind] : [])),
   allowance: grants.reduce((n, g) => n + (isAllowance(g) ? g.points : 0), 0),
 });
@@ -56,11 +48,8 @@ export interface Option {
 /** The option rows `state`'s planet levels have reached, in the table's order. */
 export const optionsReached = (state: Pick<GameState, 'planetTime'>): Option[] => TUNING.options.filter((o) => levelOf(state, o.planet) >= o.level);
 
-/** What the planets grant now (spec 07, Engine): the castes held, the building kinds held, and the allowance points granted. */
+/** What the planets grant now (spec 07, Engine): the building kinds held, and the allowance points granted. */
 export const optionsHeld = (state: Pick<GameState, 'planetTime'>): OptionsHeld => gather(optionsReached(state).map((o) => o.grant));
-
-/** Whether the planets grant the nurse now: ♃'s level 3 (spec 07, The options). */
-export const holdsNurses = (state: Pick<GameState, 'planetTime'>): boolean => optionsHeld(state).castes.includes('nurse');
 
 /** Whether the planet row is disclosed (spec 07, Disclosure): any planet has granted an option. Derived: no flag. */
 export const showsPlanets = (state: Pick<GameState, 'planetTime'>): boolean => optionsReached(state).length > 0;

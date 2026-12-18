@@ -7,6 +7,7 @@ import { describe, expect, it } from 'vitest';
 import { axialOf, HEART, initialState, neighbours, type Cell, type GameState } from '../engine/engine';
 import { D } from '../engine/num';
 import { broodOf, LILITH } from '../engine/ground.test-helper';
+import { acted } from '../engine/cadence.test-helper';
 import { counts, markPoint, settle, stack, type Caste, type Swarm } from './marks';
 import { centre, R } from './geometry';
 
@@ -42,8 +43,10 @@ describe('bees counted like change (spec 02, Bees)', () => {
   });
 
   it('counts 244 waiting workers at the Heart as two hundreds, four tens and four ones, with its posted four', () => {
-    // 400 bees: 260 workers, 16 posted, 244 waiting at the Heart (map.test.tsx); 4 of the Heart's own posted beside them.
-    const sw = settle(null, game(400), 0);
+    // 400 bees at a 35% share, uncapped: round(0.35 × 400) = 140 soldiers, 260 workers. Four held cells of room 4
+    // post 16 of them, so 244 wait at the Heart, beside the Heart's own posted 4: 248 = 2 hundreds, 4 tens, 8 ones.
+    const s = acted(game(400), { type: 'setCastes', soldiers: 35, at: 0 }, { type: 'setCapped', capped: false, at: 0 });
+    const sw = settle(null, s, 0);
     const tiers = sw.marks.filter((m) => m.post === HEART && m.caste === 'worker').map((m) => m.tier);
     expect(tiers.sort((a, b) => b - a)).toEqual([100, 100, 10, 10, 10, 10, 1, 1, 1, 1, 1, 1, 1, 1]);
   });
@@ -116,7 +119,9 @@ describe('a mark travels to a new post (spec 02, Bees)', () => {
 
   it('turns back from ground the shell takes mid-crossing, and never sets foot on it', () => {
     const start = settle(null, before, 0);
-    const halfway = frames(start, after, 1.5).at(-1)!;
+    // 12 workers of 20 bees (round(0.4 × 20) = 8 soldiers) fill the Heart, 0,1 and 1,-1 before the deposit; after it,
+    // 1,-1's four go to 0,3 by 1,0, 1,1 and 1,2, a cell a second: between 2 and 3 seconds they are stepping onto 1,2.
+    const halfway = frames(start, after, 2.5).at(-1)!;
     const crossing = halfway.marks.filter((m) => m.path[0] === '1,2');
     expect(crossing.length).toBeGreaterThan(0);
     const lost = game(20, { '1,1': held(), '0,3': held(8) });

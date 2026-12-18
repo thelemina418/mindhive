@@ -1,42 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { advance, bees, depthOf, frontWord, HEART, initialState, neighbours, posts, strikes, type Cell, type GameState } from './engine';
+import { advance, bees, depthOf, frontWord, HEART, initialState, neighbours, strikes, type Cell, type GameState } from './engine';
 import { D } from './num';
 import { crafted, held, LILITH, LILITH_HEART } from './ground.test-helper';
 
 const HOUR = 3600;
 
-describe('push back (spec 02, The simulation, step 5)', () => {
-  it('pushes a hive front cell 0.077 × 1.05^depth per shell cell beside it, by the pushing cell’s depth, against 0.3/s recovery', () => {
-    // No bees: no strike, guard 1, recovery 0.3/s. 2,0 is pushed by 3,-1 2,1 (depth 3, 0.089137125/s each)
-    // and 2,-1 1,1 (depth 2, 0.0848925/s each), never across the slit's gap at 3,0: 0.34805925/s.
-    // 100 + 0.3 − 0.34805925 = 99.95194075.
-    const s = advance(crafted({ '2,0': { side: 'hive', hold: D(100) } }, 0), 1, 'focus');
-    expect(s.map.cells['2,0']!.hold.toNumber()).toBeCloseTo(99.95194075, 7);
-  });
-
-  it('returns a hive cell whose hold reaches 0 to the shell, at its full hold', () => {
-    // 0.01 + 0.3 recovered − 0.34805925 pushed (above) falls below 0; 2,0 is depth 2: 17 000 × 0.4489 × 1.2253².
-    const s = advance(crafted({ '2,0': { side: 'hive', hold: D(0.01) } }, 0), 1, 'focus');
-    expect(s.map.cells['2,0']).toMatchObject({ side: 'shell' });
-    expect(s.map.cells['2,0']!.hold.toNumber()).toBe(11_457.329254817001);
-    expect(frontWord(s)).toBe('Pushed back');
-  });
-
-  it('recovers no higher than the hive’s full hold', () => {
-    // 100 bees: 35 soldiers over 1,0 1,-1 0,1, so 1,-1 recovers 0.3 × (1 + 35/3/3) = 1.467/s, pushed by
-    // 2,-1 2,-2 (depth 2): 0.170/s, so 99.99 gains 1.297 and stops at 100. Nothing falls in one step.
-    const s = advance(crafted({ '1,-1': { hold: D(99.99) } }, 100), 1, 'focus');
-    expect(s.map.cells['1,-1']!.hold.toNumber()).toBe(100);
-  });
-
-  it('quickens recovery by the guard: 1 + (soldiers ÷ the hive’s front cells) ÷ 3', () => {
-    // 60 bees: 21 soldiers over 1,0 1,-1 0,1: guard 1 + 7/3, recovery 1/s. The strike falls on shell
-    // cells, so what it ranks doesn’t matter here: 1,0 at 50 gains 1 − its push.
-    // 1,0 is pushed by 2,0 2,-1 1,1 (depth 2): 3 × 0.0848925.
-    const s = advance(crafted({ '1,0': { hold: D(50) } }, 60.5), 1, 'focus');
-    expect(s.map.cells['1,0']!.hold.toNumber()).toBeCloseTo(50 + 1 - 3 * 0.0848925, 7);
-  });
-
+describe('a hive that takes no ground (spec 02, The tended hive)', () => {
   it('never loses the Heart or the cells beside it, and the brood grows over 8 hours with no ground gained', () => {
     // Every shell cell held far past any strike: nothing falls in 8 hours.
     const cells: Record<string, Partial<Cell>> = {};
@@ -50,40 +19,33 @@ describe('push back (spec 02, The simulation, step 5)', () => {
   });
 });
 
-describe('strike only holdable ground (spec 02, The simulation, step 3)', () => {
-  it('never strikes a front cell whose push back as the hive’s would exceed its recovery (by more than `strike.margin`, 0 since #251)', () => {
-    // 5 bees: 1 soldier. Taken, 2,0 would be pushed 0.3481/s (above) and the hive's front would be
-    // 1,0 1,-1 0,1 2,0: recovery 0.3 × (1 + 1/4/3) = 0.325/s, short of it. Struck before the rule
-    // as the lowest hold, it is now passed over.
-    const s = crafted({ '2,0': { hold: D(1) } }, 5);
-    expect(Object.keys(strikes(s))).not.toContain('2,0');
-    // 6 bees: 2 soldiers make recovery 0.3 × (1 + 2/4/3) = 0.35/s, and 2,0 is struck.
-    expect(Object.keys(strikes(crafted({ '2,0': { hold: D(1) } }, 6)))).toContain('2,0');
-  });
-
+describe('the strike on the front (spec 02, The tended hive, Each step 4)', () => {
   it('may always strike Lilith’s heart', () => {
     const cells: Record<string, Partial<Cell>> = {};
     for (const key of Object.keys(initialState(5, 'lilith').map.cells)) if (depthOf(LILITH, key) <= 16) cells[key] = { side: 'hive', hold: D(100) };
     expect(Object.keys(strikes(crafted(cells, 20)))).toEqual([LILITH_HEART]);
   });
 
-  it('stalls with nothing it could hold: no strike, every soldier guarding the hive’s front cells, still harvesting', () => {
-    // Hold every cell to depth 10: the front narrows to 8,0, and either shell cell beside it, 9,-1 or 9,0
-    // (depth 11), taken, would be pushed 0.408/s or more, past the 0.4/s 2 soldiers' guard recovers.
+  it('strikes the front however deep, since nothing is pushed back', () => {
+    // Hold every cell to depth 10: the front narrows to 8,0's neighbours 9,-1 and 9,0 (depth 11), struck though the hive could not have held them under the old push back.
     const cells: Record<string, Partial<Cell>> = {};
     for (const key of Object.keys(initialState(5, 'lilith').map.cells)) if (depthOf(LILITH, key) <= 10) cells[key] = { side: 'hive', hold: D(100) };
     const s = crafted(cells, 8);
-    expect(strikes(s)).toEqual({});
-    const p = posts(s);
-    const guards = Object.values(p).reduce((n, x) => n + x.soldiers, 0);
-    expect(guards).toBe(bees(s).soldiers);
-    expect(p[HEART]?.soldiers ?? 0).toBe(0);
-    expect(posts(s)).toEqual(posts(crafted(cells, 8)));
+    // 8 bees, none kept: 40% is 3 soldiers, striking 3/s in all.
+    expect(bees(s).soldiers).toBe(3);
+    const struck = strikes(s);
+    expect(Object.keys(struck).length).toBeGreaterThan(0);
+    for (const key of Object.keys(struck)) expect(depthOf(LILITH, key)).toBeGreaterThan(10);
+    expect(Object.values(struck).reduce((n, x) => n + x, 0)).toBeCloseTo(3);
   });
 });
 
 describe('the front’s word (spec 02, Drawing it)', () => {
-  const lost = () => advance(crafted({ '2,0': { side: 'hive', hold: D(0.01) } }, 0), 1, 'focus');
+  /** A new game with ground lost at its last step, set by hand: no shell takes ground back now (#344 brings her push back). */
+  const lost = (): GameState => {
+    const s = advance(crafted({}, 0), 1, 'focus');
+    return { ...s, hive: { ...s.hive, lost: s.hive.played } };
+  };
   const gained = () => advance(crafted({ '2,-1': { hold: D(1) } }, 300), 1, 'focus');
 
   it('reads Advancing for 10 minutes after ground is gained, then Stalled with nothing else changing hands', () => {

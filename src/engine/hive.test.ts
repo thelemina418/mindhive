@@ -20,7 +20,7 @@ describe('the hive plays itself (spec 02, The simulation)', () => {
   });
 });
 
-/** A game holding the cells `held` beside its four, each with the given yield, and `brood` bees: below the 400 a new game starts with, so no play reaches it. */
+/** A game holding the cells `held` beside its four, each with the given yield, and `brood` bees with no builders kept: ground and broods no play reaches. */
 function holding(held: Record<string, 1 | 4 | 8>, brood: number): GameState {
   const s = initialState(5);
   const cells = { ...s.map.cells };
@@ -29,58 +29,64 @@ function holding(held: Record<string, 1 | 4 | 8>, brood: number): GameState {
 }
 
 describe('posts (spec 02, Posts)', () => {
-  it('fills the richest held cells first, ties by key, at most 4 to a cell, the rest waiting at the Heart', () => {
-    // 40 bees: 14 soldiers, 26 workers. Held: 0,0 1,0 1,-1 0,1 (×1) and 2,0 (×8), 2,-1 (×4), 1,1 (×4).
+  it('fills the richest held cells first, then the nearest the Heart, then by key, at most 4 to a cell', () => {
+    // 40 bees, no builders kept: 16 soldiers (40%, under the 38 the front can use: 7 edges × 4 + 10), 24 workers.
+    // Held: 0,0 1,0 1,-1 0,1 (×1, level 0) and 2,0 (×8), 2,-1 (×4), 1,1 (×4).
     const s = holding({ '2,0': 8, '2,-1': 4, '1,1': 4 }, 40.5);
-    expect(bees(s)).toEqual({ total: 40, workers: 26, soldiers: 14, nurses: 0 });
+    expect(bees(s)).toEqual({ total: 40, workers: 24, builders: 0, soldiers: 16, nurses: 0 });
     const p = posts(s);
     expect(p['2,0']).toMatchObject({ workers: 4, waiting: 0 });
+    // The two ×4 cells, both at depth 2, by key: "1,1" before "2,-1".
     expect(p['1,1']).toMatchObject({ workers: 4, waiting: 0 });
     expect(p['2,-1']).toMatchObject({ workers: 4, waiting: 0 });
-    // Then the ×1 cells by key: "0,0", "0,1", "1,-1", "1,0".
+    // Then the ×1 cells: the Heart first, nearest, then those at depth 1 by key: "0,1", "1,-1"; none are left for "1,0".
     expect(p['0,0']).toMatchObject({ workers: 4, waiting: 0 });
     expect(p['0,1']).toMatchObject({ workers: 4, waiting: 0 });
     expect(p['1,-1']).toMatchObject({ workers: 4, waiting: 0 });
-    expect(p['1,0']).toMatchObject({ workers: 2, waiting: 0 });
+    expect(p['1,0']).toBeUndefined();
   });
 
-  it('makes honey at the sum of the posted workers’ yields × 0.03/s', () => {
+  it('makes honey at the sum of the posted workers’ yields × 0.1/s', () => {
     const s = holding({ '2,0': 8, '2,-1': 4, '1,1': 4 }, 40.5);
-    // 4×8 + 4×4 + 4×4 + 14×1 = 78 yields.
-    expect(honeyRate(s).toNumber()).toBeCloseTo(78 * 0.03, 10);
-    expect(cellHoneyRate(s, '2,-1').toNumber()).toBeCloseTo(0.48, 10);
+    // 4×8 + 4×4 + 4×4 + 12×1 = 76 yields, every cell at level 0.
+    expect(honeyRate(s).toNumber()).toBeCloseTo(76 * 0.1, 10);
+    // 4 workers × 4 × 0.1.
+    expect(cellHoneyRate(s, '2,-1').toNumber()).toBeCloseTo(1.6, 10);
   });
 
   it('posts strikers beside the cells they strike, in proportion to their share, on the shallowest hive cell beside it', () => {
-    // 400 bees: 140 soldiers (enough to hold every depth-2 cell) strike 2,-1 (60%), 1,1 (25%) and -1,2 (15%):
-    // 84, 35 and 21 soldiers. 2,-1's post is 1,-1 (before 1,0 by key); 1,1's is 0,1 (before 1,0);
-    // -1,2's is 0,1, its only hive cell beside it.
+    // 400 bees: 160 soldiers by the share, capped at the 38 the front can use (edges 0,2 1, 1,1 2, 2,-1 2, 2,-2 1,
+    // 2,0 1: 7 × 4 + 10). They strike 2,-1 (60%), 1,1 (25%) and 0,2 (15%, first of the rest by key): 22.8, 9.5 and
+    // 5.7, whole by largest remainder: 23, 9 and 6. 2,-1's post is 1,-1 (before 1,0 by key); 1,1's is 0,1 (before
+    // 1,0); 0,2's is 0,1, its only hive cell beside it. 362 workers: 4 on each ×1 cell, 346 waiting at the Heart.
     const s = holding({}, 400);
     const cells = { ...s.map.cells, '2,-1': { ...s.map.cells['2,-1']!, hold: D(10) }, '1,1': { ...s.map.cells['1,1']!, hold: D(500) } };
     const p = posts({ ...s, map: { ...s.map, cells } });
-    expect(p['1,-1']).toEqual({ workers: 4, soldiers: 84, waiting: 0, nurses: 0 });
-    expect(p['0,1']).toEqual({ workers: 4, soldiers: 56, waiting: 0, nurses: 0 });
-    expect(p['1,0']).toEqual({ workers: 4, soldiers: 0, waiting: 0, nurses: 0 });
-    expect(p['0,0']).toEqual({ workers: 4, soldiers: 0, waiting: 244, nurses: 0 });
-    expect(Object.values(p).reduce((n, x) => n + x.soldiers, 0)).toBe(140);
+    expect(p['1,-1']).toEqual({ workers: 4, builders: 0, soldiers: 23, waiting: 0, nurses: 0 });
+    expect(p['0,1']).toEqual({ workers: 4, builders: 0, soldiers: 15, waiting: 0, nurses: 0 });
+    expect(p['1,0']).toEqual({ workers: 4, builders: 0, soldiers: 0, waiting: 0, nurses: 0 });
+    expect(p['0,0']).toEqual({ workers: 4, builders: 0, soldiers: 0, waiting: 346, nurses: 0 });
+    expect(Object.values(p).reduce((n, x) => n + x.soldiers, 0)).toBe(38);
   });
 
   it('sends workers past every cell’s cap to wait at the Heart', () => {
-    // 100 bees: 35 soldiers, 65 workers; four ×1 cells take 16.
+    // 100 bees: 40 soldiers by the share, capped at the 38 the front can use; 62 workers, of whom four ×1 cells take 16.
     const p = posts(holding({}, 100));
-    expect(p['0,0']).toMatchObject({ workers: 4, waiting: 49 });
+    expect(p['0,0']).toMatchObject({ workers: 4, waiting: 46 });
   });
 
-  it('is the same for the same state, and no cell’s workers fall between steps with no ground changing hands', () => {
+  it('is the same for the same state, and no cell’s workers fall between steps with no ground changing hands or level gained', () => {
     let s = holding({ '2,0': 8, '2,-1': 4 }, 20);
     // structuredClone would strip the holds' Num type, so the same state is built twice.
     expect(posts(s)).toEqual(posts(holding({ '2,0': 8, '2,-1': 4 }, 20)));
-    expect(Object.values(posts(s)).reduce((n, p) => n + p.soldiers, 0)).toBe(7);
+    // 20 bees: 8 soldiers (40%), under the 42 the front can use.
+    expect(Object.values(posts(s)).reduce((n, p) => n + p.soldiers, 0)).toBe(8);
     let calm = 0;
     for (let i = 0; i < 3000; i++) {
       const next = advance(s, 1, 'focus');
-      // A comb deployed moves workers onto its cell, as ground changing hands does.
-      if (held(next).join() === held(s).join() && next.buildings === s.buildings) {
+      // A comb deployed moves workers onto its cell, as ground changing hands does, and so does a cell rising a level (more room, more worth).
+      const levelsOf = (g: GameState) => JSON.stringify(Object.entries(g.levels).map(([k, l]) => [k, l.level]));
+      if (held(next).join() === held(s).join() && next.buildings === s.buildings && levelsOf(next) === levelsOf(s)) {
         calm++;
         const before = posts(s);
         const after = posts(next);

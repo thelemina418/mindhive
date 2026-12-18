@@ -1,5 +1,5 @@
 /** Test helper: games whose ground is set by hand, for layouts and broods no play reaches. */
-import { heartOf, initialState, mapCells, shellById, TUNING, type Cell, type GameState, type HiveLife, type ShellId } from './engine';
+import { heartOf, initialState, mapCells, shellById, type Cell, type GameState, type HiveLife, type ShellId } from './engine';
 import { D } from './num';
 
 /** Lilith, the shell most tests play on (a new game attempts Propylaia, #305). */
@@ -8,8 +8,8 @@ export const LILITH = shellById('lilith');
 /** Lilith's heart, at column 14 of her middle row. */
 export const LILITH_HEART = heartOf(LILITH);
 
-/** A brood of `brood` bees cast as chunk 03 cast them: soldiers the floor of 35% of the whole bees, workers the rest. */
-export const broodOf = (brood: number): Pick<HiveLife, 'brood' | 'soldierBrood'> => ({ brood, soldierBrood: Math.floor(Math.floor(brood) * TUNING.castes.soldiers) });
+/** A brood of `brood` bees with no builders or nurses kept: every bee a worker or a soldier, by the soldiers' share. */
+export const broodOf = (brood: number): Pick<HiveLife, 'brood' | 'builders' | 'nurses'> => ({ brood, builders: 0, nurses: 0 });
 
 /**
  * A new game (seed 5) on `shell` (Lilith unless named) with the cells given
@@ -35,3 +35,9 @@ export function lastCell(shell: ShellId = 'lilith'): GameState {
   const cells: Record<string, Partial<Cell>> = Object.fromEntries(mapCells(shellById(shell)).map(({ key }) => [key, key === heart ? { hold: D(1) } : { side: 'hive', yield: 1 }]));
   return crafted(cells, 400, shell);
 }
+
+/** `state` with `keys` held by the hive too, set by hand: ground a hive that stalls (#340) won't take in a test's time. */
+export const alsoHeld = (state: GameState, ...keys: string[]): GameState => ({
+  ...state,
+  map: { ...state.map, cells: { ...state.map.cells, ...Object.fromEntries(keys.map((k) => [k, { ...state.map.cells[k]!, side: 'hive' as const }])) } },
+});

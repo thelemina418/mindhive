@@ -11,7 +11,8 @@ import { seeOpening } from './opening';
 import { seeCarried } from './carried';
 import { noteConcepts, readEntry } from './grimoire';
 import { play } from './play';
-import { setCastes, setNurses, setPush } from './orders';
+import { setPush } from './orders';
+import { moveBees, setCapped, setCastes, setFirst, setWant } from './caste-mix';
 import { setRally } from './rally';
 import { moveBuilding, place, takeDown } from './placement';
 import { buyLevel, buyPoint } from './buying';
@@ -34,13 +35,15 @@ export { isShare, ordersReadout, SHARE_STEP } from './orders';
 export { byRally, nearestRally, rallyInEffect, scattered } from './rally';
 export { allowance, buildingsReadout, kindsHeld, points, pointsUsed, price, showsBuildings, siteLine, siteWaits, type KindItem } from './buildings';
 export { mayMove, mayPlace, placedAs } from './placement';
-export { bees, cellHoneyRate, hatchingNow, honeyRate, nursesHatching, judged, posts, recoveryOn, shellRecoveryOn, strikes, type Bees, type Post } from './hive';
-export { byKey, fallen, fallsIn, fortCovers, fortRecovery, front, frontWord, hiveFront, hiveFrontOf, hiveRecovery, judge, notches, press, pushedOn, spurStrike, standsFast, strikeOrder, type Aim, type FrontWord, type Judgement } from './front';
+export { bees, buildersNow, cellHoneyRate, hatchingNow, honeyRate, nursesHatching, posts, shellRecoveryOn, strikes, warmth, type Bees, type Post } from './hive';
+export { casteReadout, cellRoom, edgesOf, mayMoveBees, mayWant, room, showsNurses, wantOf, type CasteReadout, type Room } from './caste-mix';
+export { levelIn, TOP_LEVEL, warmthAt, warmthOf, type Warmth } from './warmth';
+export { byKey, fallen, fallsIn, fortCovers, front, frontWord, hiveFront, hiveFrontOf, notches, spurStrike, strikeOrder, type Aim, type FrontWord } from './front';
 export { affects, attackers, related } from './affects';
 export { permits, waitsFor, type Intent, type Permit, type Wait } from './permits';
 export { almanac, almanacNow, dayView, type Almanac, type AlmanacDay, type AlmanacHabit, type AlmanacRow, type AlmanacStats, type DayBlock, type DayView, type LocalDay } from './almanac';
 export { levelOf, levelProgress, levelThreshold, planetLevel, type LevelProgress } from './levels';
-export { gather, grantableKinds, grantName, holdsNurses, isAllowance, optionsHeld, planetReadout, showsPlanets, type Grant, type OptionsHeld, type GrantedCaste, type Option, type PlanetReadout } from './options';
+export { gather, grantableKinds, grantName, isAllowance, optionsHeld, planetReadout, showsPlanets, type Grant, type OptionsHeld, type Option, type PlanetReadout } from './options';
 export { blessing, BLESSING_EFFECT, breatherRate } from './blessings';
 export { ACHIEVEMENT_NAME, achievementFactor, achievementReadout, achievementsHeld, type AchievementId, type AchievementReadout, type AchievementRow, type Rate } from './achievements';
 export { attunablePlanets, isIntention, mayReattune, mayRestore, nameTaken, nextHabitId } from './habits';
@@ -55,7 +58,7 @@ export { highestNumberedOpen, ladderReadout, shellReadout, type ShellReadout } f
 export { queenReadout, type PowerReadout } from './queen-readout';
 export { MOST_LEVELS, POWER_NAMES } from './queen';
 export { isVowId, showsVows, vowReadout, vowsNow, type VowReadout } from './vows';
-export { holdingFactor, levelPrice, strengthFactor, strikePerSoldier } from './strength';
+export { levelPrice, strengthFactor, strikePerSoldier } from './strength';
 export { mayBuyLevel, showsStrength, strengthReadout, type LevelReadout, type Per, type StrengthReadout } from './buying';
 export { wholeMinutes } from './minutes';
 export { seeOpening, showsOpening } from './opening';
@@ -118,8 +121,14 @@ export function apply(state: GameState, action: Action): GameState {
       return readEntry(state, action.concept);
     case 'setCastes':
       return setCastes(state, action.soldiers);
-    case 'setNurses':
-      return setNurses(state, action.nurses);
+    case 'setCapped':
+      return setCapped(state, action.capped);
+    case 'setWant':
+      return setWant(state, action.caste, action.want);
+    case 'setFirst':
+      return setFirst(state, action.caste);
+    case 'moveBees':
+      return moveBees(state, action.caste, action.bees);
     case 'setPush':
       return setPush(state, action.push);
     case 'setRally':

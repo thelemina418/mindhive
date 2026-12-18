@@ -62,15 +62,17 @@ const leftWith = (...powers: QueenPower[]): GameState =>
   acted(withJelly(1000), ...powers.map((power) => ({ type: 'buyPower' as const, power, at: AT })), { type: 'leaveBivouac', at: AT });
 
 describe('leaving with Queen powers (spec 06, Leaving)', () => {
-  it('starts the brood ×1.5 a level of Fecund: 600 bees on the first frame, not 400', () => {
-    expect(bees(leftWith()).total).toBe(400);
-    expect(bees(leftWith('fecund')).total).toBe(600);
-    expect(bees(leftWith('fecund', 'fecund')).total).toBe(900);
+  it('starts the brood ×1.5 a level of Fecund: 18 bees on the first frame, 3 of them builders, not 12', () => {
+    // 12 × 1.5 = 18, 12 × 1.5² = 27; the builders in proportion, 2 × 1.5 = 3.
+    expect(bees(leftWith())).toMatchObject({ total: 12, builders: 2 });
+    expect(bees(leftWith('fecund'))).toMatchObject({ total: 18, builders: 3 });
+    expect(bees(leftWith('fecund', 'fecund')).total).toBe(27);
   });
 
-  it('starts with 500 honey a level of Viaticum', () => {
-    expect(leftWith().honey.toNumber()).toBe(0);
-    expect(leftWith('viaticum', 'viaticum').honey.toNumber()).toBe(1000);
+  it('starts with 500 honey a level of Viaticum, beside the 160 every attempt starts with', () => {
+    expect(leftWith().honey.toNumber()).toBe(160);
+    // 160 + 2 × 500.
+    expect(leftWith('viaticum', 'viaticum').honey.toNumber()).toBe(1160);
   });
 
   it('hatches ×1.25 a level of Quickening, from the first minute played', () => {
@@ -91,8 +93,9 @@ describe('leaving with Queen powers (spec 06, Leaving)', () => {
     expect(founded.buildings).toEqual({});
     const first = placed(founded, [['fort', a!], ['comb', b!]], AT);
     expect(first.buildings).toEqual({ [a!]: 'fort' });
+    // Gamaliel's comb costs 150 × 1.75 = 262.5, more than the 160 she starts with: a site.
     expect(first.sites).toEqual({ [b!]: 'comb' });
-    expect(first.honey.toNumber()).toBe(0);
+    expect(first.honey.toNumber()).toBe(160);
     expect(first.temenos).toBe('spent');
     expect(allowance(first).used).toBe(2);
     expect(first.hive.deployed.fort).toBe(0);
@@ -112,7 +115,7 @@ describe('leaving with Queen powers (spec 06, Leaving)', () => {
     const again = acted(left, { type: 'swarm', at: AT });
     expect(again.queen).toEqual(left.queen);
     const next = acted(again, { type: 'leaveBivouac', at: AT });
-    expect(bees(next).total).toBe(600);
+    expect(bees(next).total).toBe(18);
     expect(next.temenos).toBe('unspent');
   });
 });
@@ -127,11 +130,11 @@ describe('the Queen powers’ readout (spec 06, Pure readouts)', () => {
       { power: 'quickening', name: 'Quickening', level: 0, effect: 'hatching ×1.25', price: 12, affordable: false },
       { power: 'temenos', name: 'Temenos', level: 0, effect: 'first building placed, honey paid', price: 20, affordable: false },
     ]);
-    expect(rows.map((r) => [r.before, r.after])).toEqual([
-      [400, 600],
-      [0, 500],
-      // Gamaliel's first frame: the Heart and its three cells on the map, hatching (0.01 + 4 × 0.0005)/s.
-      [expect.closeTo(0.72, 9), expect.closeTo(0.9, 9)],
+    // Viaticum's before and after: the test below.
+    expect(rows.filter((r) => r.power !== 'viaticum').map((r) => [r.before, r.after])).toEqual([
+      [12, 18],
+      // Hatching 1/300 bees/s on the first frame, whatever the ground: 12 an hour, × 1.25 = 15.
+      [expect.closeTo(12, 9), expect.closeTo(15, 9)],
       [0, 1],
     ]);
   });
@@ -147,10 +150,20 @@ describe('the Queen powers’ readout (spec 06, Pure readouts)', () => {
     const left = (power: QueenPower) => acted(b, { type: 'buyPower', power, at: AT }, { type: 'buyPower', power: power === 'temenos' ? 'fecund' : power, at: AT }, { type: 'leaveBivouac', at: AT });
     // Two levels each (Temenos one): the readout after the first names the second's start.
     expect(bees(left('fecund')).total).toBe(after('fecund'));
-    expect(left('viaticum').honey.toNumber()).toBe(after('viaticum'));
     const quick = acted(left('quickening'), { type: 'beginFocus', habit: null, minutes: null, at: AT });
-    expect(advance(quick, 60, 'focus').hive.brood - quick.hive.brood).toBeCloseTo(after('quickening'), 9);
+    expect(advance(quick, 3600, 'focus').hive.brood - quick.hive.brood).toBeCloseTo(after('quickening'), 9);
     expect(left('temenos').temenos === 'unspent' ? 1 : 0).toBe(after('temenos'));
+  });
+});
+
+describe('the Viaticum readout (spec 06, Pure readouts)', () => {
+  it('reads as `after` the honey the attempt then starts with, the 160 included', () => {
+    const b = withJelly(1000);
+    const row = queenReadout(acted(b, { type: 'buyPower', power: 'viaticum', at: AT })).find((r) => r.power === 'viaticum')!;
+    const left = acted(b, { type: 'buyPower', power: 'viaticum', at: AT }, { type: 'buyPower', power: 'viaticum', at: AT }, { type: 'leaveBivouac', at: AT });
+    // One level held: 160 + 500 now, 160 + 2 × 500 with the next, as the attempt after two levels starts.
+    expect(left.honey.toNumber()).toBe(1160);
+    expect([row.before, row.after]).toEqual([660, 1160]);
   });
 });
 

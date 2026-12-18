@@ -41,7 +41,7 @@ export const vowRow = (r: VowReadout): BivouacRow => ({
 });
 
 /** A power's measure: a rate a minute as `perSecond` writes it (`0.7`), else whole (`600`). */
-const measure = (r: PowerReadout, n: number): string => (r.unit === '/min' ? perSecond(n).replace(/\/s$/, '') : fmt(D(Math.floor(n))));
+const measure = (r: PowerReadout, n: number): string => (r.unit === '/h' ? perSecond(n).replace(/\/s$/, '') : fmt(D(Math.floor(n))));
 
 /** A Queen power's row: `Fecund · 2 · starting brood ×1.5 · 900 → 1350`, its button the next level's price (`20 jelly`), or `Held` once every level is. */
 export const powerRow = (r: PowerReadout): BivouacRow => ({

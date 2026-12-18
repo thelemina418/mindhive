@@ -47,7 +47,7 @@ describe('version 12 of the save: the carried plate’s achievements (spec 08)',
     for (const carriedDeeds of ['owed', 'seen', 'never'] as const) {
       const state: GameState = { ...played, carriedDeeds };
       const text = createSaveStore(fakeStorage()).exportText(state);
-      expect(JSON.parse(text).version).toBe(14);
+      expect(JSON.parse(text).version).toBe(15);
       expect(createSaveStore(fakeStorage()).importText(text)).toEqual({ ok: true, state });
     }
   });

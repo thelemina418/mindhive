@@ -3,7 +3,7 @@
  * breather, and tending. The pace run plays it, and so does each copy the
  * plain player plays forward before it buys (`buy.ts`).
  */
-import { allowance, apply, grantableKinds, holdsNurses, isSession, kindsHeld, points, pointsUsed, strengthReadout, type Action, type BuildingKind, type GameState, type StrengthKind } from '../engine/engine';
+import { allowance, apply, grantableKinds, isSession, kindsHeld, points, pointsUsed, strengthReadout, type Action, type BuildingKind, type GameState, type StrengthKind } from '../engine/engine';
 import { siteFor } from './sites';
 
 /** One focus session of the plain player: 50 minutes, fully visible (all trusted). */
@@ -36,16 +36,15 @@ export function backToTending(state: GameState, at: number): GameState {
 }
 
 /**
- * The plain player's tending (spec 04, Pace targets): it keeps default orders
- * until ♃ grants the nurse (`NURSE_SHARE`), and moves each fort to the cell
- * `siteFor` gives a fort once that fort is taken away (the free hive front
- * cell where push back is hardest), when that isn't the fort's own. Its
+ * The plain player's tending (spec 04, Pace targets): it keeps the caste
+ * mix an attempt starts with (spec 04, The tended hive, The plain player),
+ * and moves each fort to the cell `siteFor` gives a fort once that fort is
+ * taken away (a free hive front cell no fort covers), when that isn't the
+ * fort's own. Its
  * sites are marked as each session begins (`markSites`), after its buying.
  * Returns the state and whether a fort moved.
  */
 export function tend(state: GameState, at: number): { state: GameState; moved: boolean } {
-  // The nurse (spec 07, The kinds and the caste): a share of 10% once ♃ grants it.
-  if (holdsNurses(state) && state.orders.nurses === 0) state = act(state, { type: 'setNurses', nurses: NURSE_SHARE, at });
   let moved = false;
   for (const [from, kind] of Object.entries(state.buildings)) {
     if (kind !== 'fort') continue;
@@ -96,9 +95,6 @@ export function markSites(state: GameState, at: number): GameState {
     free -= points(kind);
   }
 }
-
-/** The plain player's nurse share once ♃ grants the caste (spec 07), in whole percent. */
-export const NURSE_SHARE = 10;
 
 /** What a purchase buys: a kind's next level, or the next allowance point. */
 export type Bought = StrengthKind | 'point';

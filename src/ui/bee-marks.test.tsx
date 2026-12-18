@@ -87,11 +87,14 @@ describe('bees on the map (spec 02, Bees)', () => {
   });
 
   it('marks each cell with its notch count', () => {
-    // 500 bees on a new game's ground (by hand: the hive takes ground as its brood grows). 175 soldiers strike 0,2 105/s against 12.5/s recovery (three notches) and leave 2,0 unstruck.
-    const { root } = draw({ ...initialState(11), hive: { ...initialState(11).hive, ...broodOf(500) } });
-    expect(root.querySelector('[data-cell="0,2"]')!.getAttribute('data-notches')).toBe('3');
-    expect(root.querySelector('[data-cell="2,0"]')!.getAttribute('data-notches')).toBe('0');
-    expect(root.querySelector(`[data-cell="${HEART}"]`)!.getAttribute('data-notches')).toBe('0');
+    // 500 bees on a new game's ground (by hand: the brood no play reaches), the cap off: round(40% × 500) = 200 soldiers.
+    // Propylaia's front cells recover 0.002 × 10 484.784 = 20.97/s each. The three first in the strike's order take
+    // 60/25/15%: 0,2 120/s (÷ 20.97 = 5.7, three notches), 1,1 50/s (2.4, two), 2,-1 30/s (1.4, two); 2,-2 and 2,0 none.
+    const s = acted({ ...initialState(11), hive: { ...initialState(11).hive, ...broodOf(500) } }, { type: 'setCapped', capped: false, at: 0 });
+    const { root } = draw(s);
+    const notched = (key: string) => root.querySelector(`[data-cell="${key}"]`)!.getAttribute('data-notches');
+    expect(['0,2', '1,1', '2,-1', '2,-2', '2,0'].map(notched)).toEqual(['3', '2', '2', '0', '0']);
+    expect(notched(HEART)).toBe('0');
   });
 
   it('marks each cell the hive strikes now, and no other', () => {
@@ -100,7 +103,7 @@ describe('bees on the map (spec 02, Bees)', () => {
     const struck = [...root.querySelectorAll<SVGElement>('[data-struck]')].map((g) => g.dataset.cell).sort();
     expect(struck).toEqual(Object.keys(strikes(state)).filter((k) => strikes(state)[k]! > 0).sort());
     expect(struck.length).toBeGreaterThan(0);
-    // A hive cell notched for the push back on it is not struck.
+    // The Heart, a hive cell, is never struck.
     expect(root.querySelector(`[data-cell="${HEART}"]`)!.hasAttribute('data-struck')).toBe(false);
   });
 });

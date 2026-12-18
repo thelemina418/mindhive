@@ -31,11 +31,12 @@ describe('the plain player’s sites (spec 04, Placement and sites, The plain pl
   it('marks its list’s next kinds at the cells their rules choose on held ground, as far as the allowance’s free points go', () => {
     const s = advanceTo(habited(), 0);
     const marked = markSites(s, 0);
-    // A comb (1 point) and a fort (2): the third kind, a comb, finds no point free.
-    expect(Object.values(marked.sites).sort()).toEqual(['comb', 'fort']);
-    expect(marked.buildings).toEqual({});
-    const comb = Object.keys(marked.sites).find((k) => marked.sites[k] === 'comb')!;
-    expect(siteFor({ ...s, sites: { [comb]: 'comb' } }, 'fort')).toBe(Object.keys(marked.sites).find((k) => marked.sites[k] === 'fort'));
+    // A comb (1 point) and a fort (2): the third kind, a comb, finds no point free. A new game's
+    // 160 honey covers the comb (150 on Lilith), which stands at once; the fort (400) is marked.
+    expect(Object.values(marked.buildings)).toEqual(['comb']);
+    expect(Object.values(marked.sites)).toEqual(['fort']);
+    const comb = Object.keys(marked.buildings)[0]!;
+    expect(siteFor({ ...s, sites: { [comb]: 'comb' } }, 'fort')).toBe(Object.keys(marked.sites)[0]);
     expect(markSites(marked, 0)).toBe(marked);
   });
 
@@ -53,17 +54,17 @@ describe('the plain player’s sites (spec 04, Placement and sites, The plain pl
 /** `state`, in tending, with ♃ credited `hours`. */
 const jupiter = (hours: number, state: GameState = advanceTo(habited(), 0)): GameState => ({ ...state, planetTime: { ...state.planetTime, Jupiter: hours * 3600 } });
 
-describe('the plain player’s tending with the nurse (spec 07, The kinds and the caste)', () => {
-  it('keeps no nurses before ♃ grants the caste', () => {
-    expect(tend(jupiter(2.9), 0).state.orders.nurses).toBe(0);
+describe('the plain player’s tending keeps the caste mix (spec 04, The tended hive, The plain player)', () => {
+  it('keeps the orders an attempt starts with, ♃ granting or not', () => {
+    // ♃ no longer grants nurses (#340): its level 3 grants an allowance point instead.
+    for (const hours of [0, 2.9, 3]) {
+      const s = jupiter(hours);
+      expect(tend(s, 0).state.orders).toEqual(s.orders);
+    }
   });
 
-  it('sets the nurse share to 10% in the tending after, the soldiers’ share as it was', () => {
-    expect(tend(jupiter(3), 0).state.orders).toMatchObject({ soldiers: 35, nurses: 10 });
-  });
-
-  it('leaves a nurse share already set as it is', () => {
-    const s = acted(jupiter(3), { type: 'setNurses', nurses: 20, at: 0 });
+  it('leaves a caste mix the player set as it is', () => {
+    const s = acted(jupiter(3), { type: 'setCastes', soldiers: 60, at: 0 });
     expect(tend(s, 0).state).toBe(s);
   });
 });

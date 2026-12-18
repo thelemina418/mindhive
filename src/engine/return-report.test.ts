@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { advanceTo, depthOf, initialState, permits, returnReport, type Cell, type GameState } from './engine';
+import { advanceTo, depthOf, distance, heartOf, initialState, mapCells, permits, returnReport, shellById, type Cell, type GameState } from './engine';
 import { D } from './num';
 import { acted, focusing, habited, hiddenAt } from './cadence.test-helper';
 import { crafted, LILITH, LILITH_HEART } from './ground.test-helper';
@@ -20,8 +20,8 @@ function besieged(hold: number): GameState {
 
 /**
  * A hive holding every cell to depth 2 with 20 bees, its clock started at 0, its Writing habit (h1)
- * made and a focus session of `minutes` begun: a front its 7 soldiers can't hold (push.test.ts), so
- * it stalls at depth 3 from the start. A hand-made front: play from a new game doesn't stall this early.
+ * made and a focus session of `minutes` begun: its 8 soldiers strike 8/s, far short of what her depth-3
+ * cells recover, so it stalls at depth 3 from the start.
  */
 function stalledFocus(minutes: number): GameState {
   const cells: Record<string, Partial<Cell>> = {};
@@ -40,18 +40,17 @@ describe('the return report (spec 03, The return report)', () => {
   });
 
   it('names what changed in an hour-long session', () => {
-    // From a new game (seed 0) the hive takes 16 cells, still advancing at End, 1 of them a deposit (the ×4; since #308 not yet at 50 minutes).
-    // A comb site on 0,1 is raised on the first 150 honey and a fort site on 1,0 on the next 400 (spec 04); the comb's ×3 more than pays for both by the end, and ☉'s level 1 at 30 minutes blesses the harvest ×1.01 after.
+    // From a new game on Lilith (seed 0) the hive takes no ground in an hour (#340: 4 soldiers strike 4/s, her depth-2 cells recover far more), so no Ground, Deposits or heart line.
+    // A comb on 0,1 stands at once on the 160 honey she starts with (150 paid: not a deployment); a fort site on 1,0 is raised once 400 more is saved.
     const s = acted(advanceTo(focusingPlaced(habited(), [['comb', '0,1'], ['fort', '1,0']], 60), 60 * MIN), { type: 'endFocus', at: 60 * MIN });
     expect(returnReport(s)).toEqual([
       { kind: 'header', name: '60 min of focus', value: 'Writing', detail: null },
-      { kind: 'ground', name: 'Ground', value: '4 → 20', detail: '+16 taken' },
-      { kind: 'deposits', name: 'Deposits', value: '+1', detail: '×4' },
-      { kind: 'deployed', name: 'Deployed', value: '2', detail: 'comb · fort' },
-      { kind: 'honey', name: 'Honey', value: '+6\u2009543', detail: null },
-      { kind: 'bees', name: 'Bees', value: '+58', detail: '458' },
-      // Along the ground: her heart is 17 deep, 16 from the Heart's ring.
-      { kind: 'heart', name: 'Lilith', value: '13 cells to her heart', detail: 'was 16' },
+      { kind: 'deployed', name: 'Deployed', value: '1', detail: 'fort' },
+      { kind: 'honey', name: 'Honey', value: expect.stringMatching(/^\+\d/), detail: null },
+      // 3,600 s at 1/300 bees/s: 12 more, 12 → 24.
+      { kind: 'bees', name: 'Bees', value: '+12', detail: '24' },
+      // The Heart's ring is depth 1, so her cells on the front are depth 2.
+      { kind: 'stall', name: 'Stalled', value: '60 min', detail: 'at depth 2' },
       { kind: 'level', name: '☉ Sun', value: 'level 1', detail: null },
       { kind: 'level', name: '☽ Moon', value: 'level 1', detail: null },
       { kind: 'banked', name: 'Breather banked', value: '12 min', detail: null },
@@ -59,10 +58,18 @@ describe('the return report (spec 03, The return report)', () => {
   });
 
   it('counts one cell to her heart in the singular (#311)', () => {
-    // From a new game on Propylaia (seed 5), an hour of untimed focus leaves the hive one cell from her heart.
-    const s = acted(advanceTo(initialState(5, 'propylaia'), 0), { type: 'createHabit', name: 'Writing', planet: 'Moon', at: 0 }, { type: 'beginFocus', habit: 'h1', minutes: null, at: 0 });
-    const ended = acted(advanceTo(s, 60 * MIN), { type: 'endFocus', at: 60 * MIN });
-    expect(returnReport(ended).find((l) => l.kind === 'heart')).toEqual({ kind: 'heart', name: 'Propylaia', value: '1 cell to her heart', detail: 'was 6' });
+    // Propylaia (seed 5) held by hand to 2 cells from her heart, the cells beside her heart struck to a hold of 1: the first second takes one.
+    const propylaia = shellById('propylaia');
+    const heart = heartOf(propylaia);
+    const cells: Record<string, Partial<Cell>> = {};
+    for (const { key } of mapCells(propylaia)) {
+      const d = distance(propylaia, key, heart);
+      if (d >= 2) cells[key] = { side: 'hive', hold: D(100) };
+      else if (d === 1) cells[key] = { hold: D(1) };
+    }
+    const s = acted(advanceTo(crafted(cells, 12, 'propylaia'), 0), { type: 'createHabit', name: 'Writing', planet: 'Moon', at: 0 }, { type: 'beginFocus', habit: 'h1', minutes: null, at: 0 });
+    const ended = acted(advanceTo(s, MIN), { type: 'endFocus', at: MIN });
+    expect(returnReport(ended).find((l) => l.kind === 'heart')).toEqual({ kind: 'heart', name: 'Propylaia', value: '1 cell to her heart', detail: 'was 2' });
   });
 
   it('names where the front stalled, at the depth of its shallowest front cell', () => {

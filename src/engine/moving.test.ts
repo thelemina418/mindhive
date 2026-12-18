@@ -1,17 +1,16 @@
 import { describe, expect, it } from 'vitest';
-import { advanceTo, allowance, apply, fortRecovery, goal, HEART, permits, returnReport, type GameState } from './engine';
+import { advanceTo, allowance, apply, goal, HEART, permits, returnReport, type GameState } from './engine';
 import { acted, habited } from './cadence.test-helper';
-import { LILITH } from './ground.test-helper';
 import { focusingPlaced } from './saved.test-helper';
 
 const MIN = 60_000;
 
-/** A fresh game's first 50-minute session with a comb marked on 0,1 and a fort on 1,0, both raised in it. */
+/** A fresh game's first 50-minute session with a comb on 0,1, standing at once from the starting 160 honey, and a fort marked on 1,0, raised in it. */
 const focusing = (): GameState => focusingPlaced(habited(), [['comb', '0,1'], ['fort', '1,0']], 50);
 
 /**
  * That game ended at 50:00 and back in tending with the report still open:
- * the comb and the fort spend all 3 of the allowance. It holds every cell to depth 4.
+ * the comb and the fort spend all 3 of the allowance. It holds the Heart's ring alone: a new game stalls on Lilith (#340).
  */
 const tended = (): GameState => acted(advanceTo(focusing(), 50 * MIN), { type: 'endFocus', at: 50 * MIN });
 const AT = 50 * MIN;
@@ -26,18 +25,6 @@ describe('moving a building (spec 04, Placement and sites)', () => {
     expect(allowance(moved)).toEqual({ used: 3, total: 3 });
     expect(moved.hive).toEqual(s.hive);
     expect(moved.sites).toEqual({});
-  });
-
-  it('moves a fort’s recovery with it', () => {
-    const s = tended();
-    expect(fortRecovery(LILITH, s.buildings, '3,-1')).toBe(1);
-    const moved = acted(s, { type: 'moveBuilding', from: '1,0', to: '3,-1', at: AT });
-    expect(fortRecovery(LILITH, moved.buildings, '3,-1')).toBe(4);
-    // 4,-2 and 2,0 beside the new cell; 1,0 and 1,-1 by the old are no longer covered.
-    expect(fortRecovery(LILITH, moved.buildings, '4,-2')).toBe(4);
-    expect(fortRecovery(LILITH, moved.buildings, '2,0')).toBe(4);
-    expect(fortRecovery(LILITH, moved.buildings, '1,0')).toBe(1);
-    expect(fortRecovery(LILITH, moved.buildings, '1,-1')).toBe(1);
   });
 
   it('refuses the Heart, a cell with a building, Lilith’s ground, an empty cell and a move to itself', () => {

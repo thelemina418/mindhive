@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { render } from 'preact';
 import { signal } from '@preact/signals';
 import { App, type View } from './App';
@@ -116,7 +116,7 @@ describe('the return report as a dismissable modal (#324)', () => {
     await app.end();
     const honesty = dialog(app.root, 'Honesty report')!;
     expect(honesty.getAttribute('aria-modal')).toBe('true');
-    expect(document.activeElement).toBe(buttonNamed(honesty, 'Working'));
+    await vi.waitFor(() => expect(document.activeElement).toBe(buttonNamed(honesty, 'Working')));
     await press('Escape');
     modal(app.root)!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
     app.redraw();
@@ -124,9 +124,10 @@ describe('the return report as a dismissable modal (#324)', () => {
     expect(app.host.state.value.honesty).not.toBeNull();
     buttonNamed(app.root, 'Working')!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
     app.redraw();
-    await settle();
-    expect(dialog(app.root, 'Honesty report')).toBeNull();
-    expect(document.activeElement).toBe(buttonNamed(dialog(app.root, 'Return report')!, 'Tend'));
+    await vi.waitFor(() => {
+      expect(dialog(app.root, 'Honesty report')).toBeNull();
+      expect(document.activeElement).toBe(buttonNamed(dialog(app.root, 'Return report')!, 'Tend'));
+    });
   });
 
   it('is the same modal on the Almanac and the Grimoire, not a card on the page', async () => {

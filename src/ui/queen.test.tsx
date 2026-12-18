@@ -68,10 +68,11 @@ afterEach(() => {
 describe('the Queen powers in the bivouac (spec 06, UI)', () => {
   it('lists each power as name · level · effect, its button carrying the price', async () => {
     const app = await inBivouac();
+    // 12 bees, × 1.5 = 18. 160 honey, + 500 = 660. Hatching 1/300 bees/s is 12 an hour; × 1.25 = 15.
     expect(rows(group(app.root, 'Queen powers'))).toEqual([
-      { readout: 'Fecund · 0 · starting brood ×1.5 · 400 → 600', button: '5 jelly' },
-      { readout: 'Viaticum · 0 · +500 honey to start · 0 → 500', button: '8 jelly' },
-      { readout: 'Quickening · 0 · hatching ×1.25 · 0.7 → 0.9/min', button: '12 jelly' },
+      { readout: 'Fecund · 0 · starting brood ×1.5 · 12 → 18', button: '5 jelly' },
+      { readout: 'Viaticum · 0 · +500 honey to start · 160 → 660', button: '8 jelly' },
+      { readout: 'Quickening · 0 · hatching ×1.25 · 12 → 15/h', button: '12 jelly' },
       { readout: 'Temenos · 0 · first building placed, honey paid · 0 → 1', button: '20 jelly' },
     ]);
     // About 10 jelly: Quickening and Temenos are out of reach.
@@ -84,7 +85,8 @@ describe('the Queen powers in the bivouac (spec 06, UI)', () => {
     expect(ledger(app.root, 'Royal jelly')).toBe('Royal jelly · 10');
     await app.click('Fecund, next level, 5 jelly');
     expect(ledger(app.root, 'Royal jelly')).toBe('Royal jelly · 5');
-    expect(rows(group(app.root, 'Queen powers'))[0]).toEqual({ readout: 'Fecund · 1 · starting brood ×1.5 · 600 → 900', button: '10 jelly' });
+    // 12 × 1.5 = 18, × 1.5 = 27.
+    expect(rows(group(app.root, 'Queen powers'))[0]).toEqual({ readout: 'Fecund · 1 · starting brood ×1.5 · 18 → 27', button: '10 jelly' });
     expect(buttonNamed(app.root, 'Fecund, next level, 10 jelly')?.disabled).toBe(true);
   });
 
@@ -93,7 +95,8 @@ describe('the Queen powers in the bivouac (spec 06, UI)', () => {
     await app.click('Fecund, next level, 5 jelly');
     await app.click('Take flight');
     expect(group(app.root, 'Queen powers')).toBeNull();
-    expect(ledger(app.root, 'Bees')).toBe('Bees · 600 · 390 workers · 210 soldiers');
+    // Fecund 1: 12 × 1.5 = 18 bees, builders in proportion 2 × 1.5 = 3; of the 15 left round(40% × 15) = 6 soldiers, 9 workers.
+    expect(ledger(app.root, 'Bees')).toBe('Bees · 18 · 9 workers · 3 builders · 6 soldiers');
     (app.root.querySelector(`[data-cell="${HEART}"]`) as SVGElement).dispatchEvent(new MouseEvent('click', { bubbles: true }));
     await Promise.resolve();
     app.redraw();

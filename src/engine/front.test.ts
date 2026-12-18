@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { advance, fallen, fallsIn, front, notches, initialState, strikes, type Cell, type GameState } from './engine';
+import { advance, advanceTo, fallen, fallsIn, front, notches, initialState, strikes, type Cell, type GameState } from './engine';
 import { D } from './num';
+import { acted } from './cadence.test-helper';
 import { crafted, held, LILITH_HEART } from './ground.test-helper';
 
 describe('the strike (spec 02, The simulation, step 3)', () => {
@@ -10,10 +11,15 @@ describe('the strike (spec 02, The simulation, step 3)', () => {
   });
 
   it('splits 60/25/15 over the three best cells, ranked wide: shallowest, nearest to falling, then key', () => {
-    // 400 bees: 140 soldiers strike 140 hold/s, and guard every depth-2 cell well enough to hold it. Every
-    // front cell is depth 2; 2,-1 is the nearest to falling, then 1,1, then the rest by key: "0,2" first.
+    // 400 bees, 40% soldiers (160), capped at what the front can use: its 7 edges (0,2 1, 1,1 2, 2,-1 2, 2,-2 1, 2,0 1)
+    // × 4 + 10 = 38 soldiers, striking 38 hold/s. Every front cell is depth 2; 2,-1 is the nearest to falling, then 1,1,
+    // then the rest by key: "0,2" first.
     const s = crafted({ '2,-1': { hold: D(10) }, '1,1': { hold: D(500) } }, 400);
-    expect(strikes(s)).toEqual({ '2,-1': 140 * 0.6, '1,1': 140 * 0.25, '0,2': 140 * 0.15 });
+    const struck = strikes(s);
+    expect(Object.keys(struck)).toEqual(['2,-1', '1,1', '0,2']);
+    expect(struck['2,-1']).toBeCloseTo(38 * 0.6, 9);
+    expect(struck['1,1']).toBeCloseTo(38 * 0.25, 9);
+    expect(struck['0,2']).toBeCloseTo(38 * 0.15, 9);
   });
 
   it('ranks shallower cells first, whatever their hold', () => {
@@ -27,9 +33,13 @@ describe('the strike (spec 02, The simulation, step 3)', () => {
     const cells: Record<string, Partial<Cell>> = {};
     for (const key of Object.keys(initialState(5, 'lilith').map.cells)) cells[key] = { side: 'hive' };
     cells[LILITH_HEART] = { side: 'shell' };
-    expect(strikes(crafted(cells, 100))).toEqual({ [LILITH_HEART]: 35 });
+    // 100 bees, 40% soldiers (40), capped at what the front can use: Lilith's heart has one cell beside it, one edge, × 4 + 10 = 14.
+    expect(strikes(crafted(cells, 100))).toEqual({ [LILITH_HEART]: 14 });
   });
 });
+
+/** `state` with the soldiers' cap turned off, in tending at 0: every soldier the share gives strikes. */
+const uncapped = (state: GameState): GameState => acted(advanceTo(state, 0), { type: 'setCapped', capped: false, at: 0 });
 
 /** Every cell the hive's but Lilith's heart, at `hold`. */
 function besieged(hold: number): GameState {
@@ -41,9 +51,9 @@ function besieged(hold: number): GameState {
 
 describe('strike, take and recover (spec 02, The simulation, steps 3–5)', () => {
   it('strikes a cell and lets it recover 0.2% of its full hold, in one step', () => {
-    // 140 soldiers; 2,-1 (depth 2, full hold 11 457.33, recovering 22.91/s) is struck 84/s.
-    const s = advance(crafted({ '2,-1': { hold: D(600) } }, 400), 1, 'focus');
-    expect(s.map.cells['2,-1']!.hold.toNumber()).toBeCloseTo(600 - 84 + 0.002 * 11_457.329254817001, 9);
+    // 400 bees with the cap off: 160 soldiers (40%); 2,-1 (depth 2, full hold 11 457.33, recovering 22.91/s), the nearest to falling, is struck 160 × 0.6 = 96/s.
+    const s = advance(uncapped(crafted({ '2,-1': { hold: D(600) } }, 400)), 1, 'focus');
+    expect(s.map.cells['2,-1']!.hold.toNumber()).toBeCloseTo(600 - 96 + 0.002 * 11_457.329254817001, 9);
   });
 
   it('recovers the shell’s cells up to their full hold and no further', () => {
@@ -59,8 +69,9 @@ describe('strike, take and recover (spec 02, The simulation, steps 3–5)', () =
     expect(s.map.cells['2,-1']!.hold.toNumber()).toBe(100);
   });
 
-  it('grows the hive’s ground over an advance from a new game', () => {
-    const start = initialState(5, 'lilith');
+  it('grows the hive’s ground over an advance, with soldiers to outstrike her recovery', () => {
+    // A new game's 4 soldiers stall on Lilith (#340); 400 bees with the cap off (160 soldiers) take ground.
+    const start = uncapped(crafted({}, 400));
     const s = advance(start, 3600, 'focus');
     expect(held(s).length).toBeGreaterThan(held(start).length);
     for (const key of held(s)) expect(s.map.cells[key]!.hold.toNumber()).toBeLessThanOrEqual(100);

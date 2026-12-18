@@ -28,7 +28,7 @@ export interface SaveBlob {
 export const FORMAT = 'hive';
 
 /** The version a save is written at. Bump it, and add a migration, whenever the saved state's shape changes in a way old saves cannot load. */
-export const SAVE_VERSION = 14;
+export const SAVE_VERSION = 15;
 
 /**
  * Migrations, keyed by the version they upgrade from: `MIGRATIONS[n]` turns a
@@ -78,6 +78,8 @@ export const MIGRATIONS: Readonly<Record<number, (blob: SaveBlob) => SaveBlob>> 
   12: (blob) => ({ ...blob, version: 13, state: withSites(blob.state) }),
   // 14 renames the threshold shell Propylaia (ADR 0020): her old id in the ladder, its defeats and the bivouac's choice, and her Grimoire entry's old name among those read, become hers. Nothing else moves.
   13: (blob) => ({ ...blob, version: 14, state: withPropylaia(blob.state) }),
+  // 15 brings the tended hive's castes and cell levels (#340), a stop-gap until #350 begins an attempt in progress again: the brood kept, no builders or nurses kept, a new attempt's caste mix with the soldiers' share kept, no cell levels, and the wax strength kind dropped with the hive's recovery.
+  14: (blob) => ({ ...blob, version: 15, state: withTendedCastes(blob.state) }),
 };
 
 /** The threshold shell's id and Grimoire entry before ADR 0020 renamed her. */
@@ -92,6 +94,19 @@ function withPropylaia(state: unknown): unknown {
   const ladder = isPlain(state.ladder) ? { ...state.ladder, shell: id(state.ladder.shell), defeats: Array.isArray(state.ladder.defeats) ? state.ladder.defeats.map(named) : state.ladder.defeats } : state.ladder;
   const grimoire = isPlain(state.grimoire) && Array.isArray(state.grimoire.seen) ? { ...state.grimoire, seen: state.grimoire.seen.map((c: unknown) => (c === OLD_ENTRY ? 'Propylaia' : c)) } : state.grimoire;
   return { ...state, ladder, bivouac: named(state.bivouac), grimoire };
+}
+
+/** A version 14 state with the tended hive's castes, caste mix and cell levels in place of the caste broods and the nurse share. */
+function withTendedCastes(state: unknown): unknown {
+  if (!isPlain(state)) return state;
+  // A version 14 hive keeps no builders or nurses; a caste or order already in the new shape is kept as it is.
+  const kept = (x: unknown): unknown => (typeof x === 'number' ? x : 0);
+  const hive = isPlain(state.hive) ? (({ soldierBrood: _s, nurseBrood: _n, ...rest }) => ({ ...rest, builders: kept(rest.builders), nurses: kept(rest.nurses) }))(state.hive) : state.hive;
+  const orders = isPlain(state.orders)
+    ? { capped: true, nurses: 'all', builders: 'all', first: 'nurses', ...(({ nurses: share, ...rest }) => (typeof share === 'number' ? rest : { ...rest, nurses: share }))(state.orders) }
+    : state.orders;
+  const strength = isPlain(state.strength) && isPlain(state.strength.levels) ? { ...state.strength, levels: (({ wax: _w, ...rest }) => rest)(state.strength.levels) } : state.strength;
+  return { ...state, hive, orders, strength, levels: {} };
 }
 
 /** A version 12 state with sites and the Temenos mark in place of the build plan: the standing buildings kept, no sites, the mark `none`, and `Build plan` no longer among the entries read. */

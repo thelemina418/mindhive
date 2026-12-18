@@ -6029,3 +6029,28 @@ No pace change: UI only.
 **Pace**: nothing moved. No `TUNING` value, formation, hold, price, bounty, hue or sigil changed; the pace runner reads the milestone by its new name only. The pace set was not run locally; it runs on the PR.
 
 **Checks**: `npm run check`, `npm test`.
+
+### #340 Warmth, cell levels, builders and the caste mix
+
+**Built**: spec 02's **Made exact: castes, levels, warmth and builders (#340)** sets the numbers and choices; `TUNING` carries them (`brood`, `honey`, `castes`, `harvest`, `levels`, `builders`).
+
+- **Castes** (`src/engine/caste-mix.ts`): four, as whole bees. Nurses and builders are counts (`hive.nurses`, `hive.builders`) that new bees join while either is short of its want (a number or `'all'` of its room, `orders.first` breaking the tie). The rest split every second by the soldiers' share, capped at what the front can use (`castes.perEdge` per edge plus `castes.harriers`) when `orders.capped`. Tending moves bees by hand (`moveBees`); `setWant`, `setCapped`, `setFirst` replace `setNurses`.
+- **Levels and warmth** (`src/engine/warmth.ts`): builders build held cells up from level 0 to 3 (`levels.work`), at most `builders.perCell` to a cell, warmest-short first. Warmth is 1 at the Heart, × `levels.carry[level]` for each step, the best held path. A level gives its cell `levels.room` more worker room and ×(1 + `levels.honey` × level) honey. `GameState.levels` holds them; a taken cell keeps its level.
+- **Start**: 12 bees (6 workers, 2 builders, 4 soldiers, 0 nurses), 160 honey, a hatch of 1 in 300 s, 0.1 honey a worker.
+- **Removed**: the old push back (`pushBack`), the guard, hive recovery and its judgement (`front.ts`), the wax strength kind (and `strength-wax.test.ts`), fort recovery (`forts.test.ts`); ♃3 now grants the allowance +1.
+- **Panel** (`src/ui/Orders.tsx`): the Workers readout, builders' moves and wants, the cap's checkbox, and the nurses' rows only when nurses have room or are kept (`showsNurses`). The map labels each held cell's level and warmth; the Inspector has level and warmth rows; the Grimoire's Caste, Front, Fort and Nurse entries say the new rules.
+- **Saves**: version 15, `MIGRATIONS[14]` (`withTendedCastes`), a stop-gap for #350: it drops the caste broods and the wax level, fills the new orders and adds empty `levels`. `src/save/tended-castes-save.test.ts` covers it.
+
+**Improvised** (spec 02, **Chosen where the text was open**)
+
+- Ties in warmth and building go by key; work past a level is lost.
+- Workers rank by worth, then nearest the Heart, then key; building cells still hold workers until #342.
+- Builders and idle soldiers post at the Heart.
+- The bivouac resets the caste mix to the defaults.
+- Brood growth and Quickening read per hour (`/h`), since a second's is thousandths.
+- The strike stays the old 60/25/15 until #341, so Propylaia stalls without push back; the hive's front has no attackers in `affects` until her husks come (#344).
+- The fort and `holding` (♄, Votum) act on nothing until #342 and #349.
+
+**Pace**: not run (the ticket says so). Times move: with no push back and the old strike, Propylaia stalls until #341.
+
+**Checks**: `npm run check`, `npm test`.

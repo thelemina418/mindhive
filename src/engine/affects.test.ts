@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { affects, attackers, BUILDING_KINDS, front, hiveFront, mapCells, neighbours, posts, pushedOn, related, shellOf, strikes, type Buildings, type BuildingKind, type GameState } from './engine';
+import { affects, attackers, BUILDING_KINDS, front, hiveFront, mapCells, neighbours, posts, related, shellOf, strikes, type Buildings, type BuildingKind, type GameState } from './engine';
 import { fortCovers, spurStrike } from './front';
 import { nectaryHoney } from './hive';
 import { crafted } from './ground.test-helper';
@@ -45,13 +45,9 @@ describe('what a building acts on (spec 04 and 07, the kinds)', () => {
 });
 
 describe('a front cell’s attackers', () => {
-  it('a held front cell: her cells pressing it', () => {
-    const shell = shellOf(s);
-    for (const key of hiveFront(s)) {
-      const pressing = neighbours(shell, key).filter((n) => s.map.cells[n]?.side === 'shell');
-      expect(sorted(attackers(s, key)), key).toEqual(sorted(pressing));
-      expect(pushedOn(shell, s.map.cells, key)).toBeGreaterThan(0);
-    }
+  it('a held front cell: none, since nothing presses the hive’s ground until her husks come (#344)', () => {
+    expect(hiveFront(s).length).toBeGreaterThan(0);
+    for (const key of hiveFront(s)) expect(attackers(s, key), key).toEqual([]);
   });
 
   it('a cell of hers the soldiers strike: the post they strike it from, where soldiers stand', () => {
@@ -76,8 +72,12 @@ describe('a front cell’s attackers', () => {
 
 describe('the cells the map marks for a pointed cell', () => {
   it('a building’s cells, and on the front its attackers too, never the cell itself', () => {
+    // A fort on 1,0 covers the held cells beside it (2,0 and 2,-1 are held here); nothing presses 1,0 itself.
     const fort = { ...s, buildings: { '1,0': 'fort' as const } };
-    expect(sorted(related(fort, '1,0'))).toEqual(['0,0', '0,1', '1,-1', '1,1', '2,-1', '2,0']);
+    expect(sorted(related(fort, '1,0'))).toEqual(['0,0', '0,1', '1,-1', '2,-1', '2,0']);
+    // A struck cell of hers: the post the soldiers strike it from.
+    const struck = Object.keys(strikes(s))[0]!;
+    expect(related(s, struck)).toEqual(attackers(s, struck));
     expect(related({ ...s, buildings: { '0,0': 'comb' as const } }, '0,0')).toEqual([]);
   });
 

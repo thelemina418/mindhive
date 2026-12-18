@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { advance, advanceTo, allowance, apply, initialState, optionsHeld, planetLevel, planetReadout, buildingsReadout, showsPlanets, type GameState } from './engine';
-import { lastCell } from './ground.test-helper';
+import { alsoHeld, lastCell } from './ground.test-helper';
 import { acted, habited } from './cadence.test-helper';
 import { FOUR_COMBS, placed } from './saved.test-helper';
 
@@ -12,12 +12,14 @@ const SUN_3 = 5.5 * 3600;
 
 describe('options held (spec 07, Settled)', () => {
   it('a new game holds none', () => {
-    expect(optionsHeld(initialState())).toEqual({ castes: [], kinds: [], allowance: 0 });
+    expect(optionsHeld(initialState())).toEqual({ kinds: [], allowance: 0 });
   });
 
-  it('holds the castes, the building kinds and the allowance points the levels have reached', () => {
-    expect(optionsHeld(withTime({ Mars: 0.5 * 3600, Venus: 1.5 * 3600, Jupiter: 3 * 3600, Sun: SUN_3 }))).toEqual({ castes: ['nurse'], kinds: ['spur', 'nectary'], allowance: 1 });
-    expect(optionsHeld(withTime({ Mars: 0.5 * 3600 - 1, Venus: 1.5 * 3600 - 1, Jupiter: 3 * 3600 - 1 }))).toEqual({ castes: [], kinds: [], allowance: 0 });
+  it('holds the building kinds and the allowance points the levels have reached, ♃’s level 3 among them', () => {
+    // ♂ 1 grants the spur, ♀ 2 the nectary, ♃ 3 and ☉ 3 an allowance point each: 2.
+    expect(optionsHeld(withTime({ Mars: 0.5 * 3600, Venus: 1.5 * 3600, Jupiter: 3 * 3600, Sun: SUN_3 }))).toEqual({ kinds: ['spur', 'nectary'], allowance: 2 });
+    expect(optionsHeld(withTime({ Jupiter: 3 * 3600 })).allowance).toBe(1);
+    expect(optionsHeld(withTime({ Mars: 0.5 * 3600 - 1, Venus: 1.5 * 3600 - 1, Jupiter: 3 * 3600 - 1 }))).toEqual({ kinds: [], allowance: 0 });
   });
 
   it('☉ grants an allowance point at levels 3, 6 and 8, ☿ and ☽ at 4, ♄ at 5', () => {
@@ -42,8 +44,8 @@ describe('allowance from planets (spec 07, Settled)', () => {
   });
 
   it('a session that crosses ☉’s level 3 grants its point from the next played second', () => {
-    // ☉ 20 minutes short of level 3, four comb sites: the fourth waits on points until the level is crossed.
-    const start = acted(placed(withTime({ Sun: SUN_3 - 20 * 60 }, habited()), FOUR_COMBS), { type: 'beginFocus', habit: 'h1', minutes: 50, at: 0 });
+    // ☉ 20 minutes short of level 3, four comb sites, 2,0 held by hand (the hive doesn't take it now, #340): the fourth waits on points until the level is crossed.
+    const start = acted(placed(withTime({ Sun: SUN_3 - 20 * 60 }, alsoHeld(habited(), '2,0')), FOUR_COMBS), { type: 'beginFocus', habit: 'h1', minutes: 50, at: 0 });
     const before = advance(start, 20 * 60 - 1, 'focus');
     expect(allowance(before)).toEqual({ used: 3, total: 3 });
     const after = advance(advance(before, 1, 'focus'), 1, 'focus');

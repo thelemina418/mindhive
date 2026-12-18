@@ -7,7 +7,7 @@
  * return report's start, the Grimoire and strength, which a type alone does
  * not check.
  */
-import { BUILDING_KINDS, CONCEPTS, FLAGGED, groundOf, HEART, initialState, isPlanet, layOut, shellById, isShare, isShellId, isVowId, MOST_LEVELS, PUSHES, QUEEN_POWERS, STRENGTH_KINDS, type GameState } from '../engine/engine';
+import { BUILDING_KINDS, CONCEPTS, FLAGGED, groundOf, HEART, initialState, isPlanet, KEPT, layOut, shellById, isShare, isShellId, isVowId, MOST_LEVELS, PUSHES, QUEEN_POWERS, STRENGTH_KINDS, TOP_LEVEL, type GameState } from '../engine/engine';
 import { isNum } from '../engine/num';
 
 export type Plain = Record<string, unknown>;
@@ -99,13 +99,10 @@ const hiveFits = (hive: unknown): boolean =>
   typeof hive.brood === 'number' &&
   Number.isFinite(hive.brood) &&
   hive.brood >= 0 &&
-  typeof hive.soldierBrood === 'number' &&
-  hive.soldierBrood >= 0 &&
-  hive.soldierBrood <= hive.brood &&
-  typeof hive.nurseBrood === 'number' &&
-  hive.nurseBrood >= 0 &&
-  // The two castes' broods grow by sums of hatches, so their total may pass the brood's by float error.
-  hive.soldierBrood + hive.nurseBrood <= hive.brood + 1e-6 &&
+  isCount(hive.builders) &&
+  isCount(hive.nurses) &&
+  // The brood grows by sums of hatches, so its whole bees may fall short of the kept castes' by float error.
+  (hive.builders as number) + (hive.nurses as number) <= hive.brood + 1e-6 &&
   isCount(hive.carry) &&
   (hive.carry as number) < 1000 &&
   isCount(hive.played) &&
@@ -140,16 +137,24 @@ const grimoireFits = (grimoire: unknown): boolean =>
   Array.isArray(grimoire.flagged) &&
   grimoire.flagged.every((c) => (FLAGGED as readonly unknown[]).includes(c));
 
-/** Whether `orders` are the orders: shares of soldiers and nurses in their steps, at most 100 between them, a push, and a rally marker on a cell of `cells` or none. */
+/** Whether `x` is what a kept caste wants: all its room, or a whole number. */
+const isWant = (x: unknown): boolean => x === 'all' || isCount(x);
+
+/** Whether `orders` are the orders: the soldiers' share in its steps, the cap on or off, what each kept caste wants and which is first, a push, and a rally marker on a cell of `cells` or none. */
 const ordersFit = (orders: unknown, cells: Readonly<Record<string, unknown>>): boolean =>
   isPlain(orders) &&
   typeof orders.soldiers === 'number' &&
   isShare(orders.soldiers) &&
-  typeof orders.nurses === 'number' &&
-  isShare(orders.nurses) &&
-  orders.soldiers + orders.nurses <= 100 &&
+  typeof orders.capped === 'boolean' &&
+  KEPT.every((c) => isWant(orders[c])) &&
+  (KEPT as readonly unknown[]).includes(orders.first) &&
   (PUSHES as readonly unknown[]).includes(orders.push) &&
   (orders.rally === null || (typeof orders.rally === 'string' && Object.hasOwn(cells, orders.rally)));
+
+/** Whether `levels` are each a cell of `cells` at a whole level up to the top, with the work done toward its next. */
+const levelsFit = (levels: unknown, cells: Readonly<Record<string, unknown>>): boolean =>
+  isPlain(levels) &&
+  Object.entries(levels).every(([key, l]) => isPlain(cells[key]) && isPlain(l) && isCount(l.level) && (l.level as number) <= TOP_LEVEL && typeof l.work === 'number' && l.work >= 0);
 
 /** Whether `x` is a building's kind. */
 const isKind = (x: unknown): boolean => (BUILDING_KINDS as readonly unknown[]).includes(x);
@@ -186,7 +191,9 @@ const ladderFits = (ladder: unknown): boolean => isPlain(ladder) && isShellId(la
 function templateOf(s: GameState): GameState {
   const fresh = initialState(0, s.ladder.shell);
   const cells = isPlain(s.map) && isPlain(s.map.cells) ? s.map.cells : {};
-  return { ...fresh, map: layOut(0, groundOf(shellById(s.ladder.shell), cells)) };
+  // What a kept caste wants is a number or `all`, so `ordersFit` checks it, not the template.
+  const orders = { ...fresh.orders, nurses: null, builders: null } as unknown as GameState['orders'];
+  return { ...fresh, orders, map: layOut(0, groundOf(shellById(s.ladder.shell), cells)) };
 }
 
 /** Whether a decoded `state` has a game state's shape. */
@@ -210,6 +217,7 @@ export function isGameState(state: unknown): state is GameState {
     grimoireFits(s.grimoire) &&
     ordersFit(s.orders, s.map.cells) &&
     buildingsFit(s.buildings, s.map.cells) &&
+    levelsFit(s.levels, s.map.cells) &&
     sitesFit(s.sites, s.buildings, s.map.cells) &&
     (['unspent', 'spent', 'none'] as unknown[]).includes(s.temenos) &&
     strengthFits(s.strength) &&

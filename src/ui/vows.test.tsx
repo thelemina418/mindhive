@@ -99,7 +99,8 @@ describe('the vows in the bivouac (spec 06, UI)', () => {
   it('shows Ascesis in Fecund’s row: the brood the attempt will start with', async () => {
     const app = await afterGamaliel();
     await app.click('Take Ascesis');
-    expect(rows(group(app.root, 'Queen powers'))[0]?.readout).toBe('Fecund · 0 · starting brood ×1.5 · 300 → 450');
+    // 12 bees × Ascesis's 0.75 = 9; with Fecund's next level × 1.5 = 13.5, shown whole: 13.
+    expect(rows(group(app.root, 'Queen powers'))[0]?.readout).toBe('Fecund · 0 · starting brood ×1.5 · 9 → 13');
   });
 
   it('binds the vows taken to the attempt, the panel gone', async () => {

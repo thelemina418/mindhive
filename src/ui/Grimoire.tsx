@@ -45,7 +45,10 @@ export const ENTRIES: Readonly<Record<Concept, Entry>> = {
   },
   Caste: {
     title: 'Caste',
-    body: [`A kind of bee. Workers harvest honey on held ground. Soldiers strike the shell’s cells along the front, and guard the hive’s own there. The hive hatches toward the share of soldiers the orders set, ${SOLDIERS}% at first, and the rest workers.`],
+    body: [
+      'A kind of bee: workers harvest held ground, builders build it up, soldiers strike the shell along the front, and nurses quicken the hatching in a nursery.',
+      `A new bee joins the nurses or builders while either is short of what the orders want: a number, or all its room. Every other bee is a worker or soldier, by the soldiers’ share, ${SOLDIERS}% at first, kept every second. Tending moves bees to and from nurses and builders by hand.`,
+    ],
   },
   Order: {
     title: 'Order',
@@ -71,7 +74,7 @@ export const ENTRIES: Readonly<Record<Concept, Entry>> = {
   Front: {
     title: 'Front',
     body: [
-      'The line where the hive’s ground meets the shell’s. Soldiers strike the shell’s cells along it, wearing down their hold; a cell whose hold reaches 0 changes side. The shell pushes back on the hive’s cells beside it in the same way.',
+      'The line where the hive’s ground meets the shell’s. Soldiers strike the shell’s cells along it, wearing down their hold; a cell whose hold reaches 0 changes side. Each meeting of a held cell and one of hers is an edge, and the front has room for four soldiers across each.',
       'One word reads the front: Advancing, Pushed back, Holding or Stalled.',
     ],
   },
@@ -97,7 +100,7 @@ export const ENTRIES: Readonly<Record<Concept, Entry>> = {
   },
   Fort: {
     title: 'Fort',
-    body: [`A building for holding ground. Its cell and the held cells beside it recover ×${TUNING.fort.recovery} against the push back, so the soldiers strike ground beside it they would otherwise leave. It is worth most on the front where the push back is hardest, and the front moves. ${TUNING.fort.price} honey, ${TUNING.fort.points} points.`],
+    body: [`A building that held ground against the push back. The hive’s ground no longer recovers, so it does nothing now. ${TUNING.fort.price} honey, ${TUNING.fort.points} points.`],
   },
   Spur: {
     title: 'Spur',
@@ -109,7 +112,7 @@ export const ENTRIES: Readonly<Record<Concept, Entry>> = {
   },
   Nurse: {
     title: 'Nurse',
-    body: [`A caste, granted by ♃’s level 3. Nurses stay at the Heart and tend the brood: each adds ${+(TUNING.nurse.hatch * 3600).toFixed(3)} bees an hour to the hatching, before brood, Quickening and ♃’s blessing multiply it. Nurses neither harvest, strike nor guard. Set their share beside the soldiers’ in the orders; workers are the rest.`],
+    body: [`A caste that quickens the hatching: each adds ${+(TUNING.nurse.hatch * 3600).toFixed(0)} bees an hour, before brood, Quickening and ♃’s blessing multiply it. Nurses neither harvest nor strike. The hive has room for them only in its nurseries.`],
   },
   Placement: {
     title: 'Placement',
@@ -150,10 +153,7 @@ export const ENTRIES: Readonly<Record<Concept, Entry>> = {
   },
   Wax: {
     title: 'Wax',
-    body: [
-      `A kind of strength. Each level quickens the recovery of all the hive’s ground ×${TUNING.strength.wax.factor}, so the front holds where the shell pushes back. It multiplies with a fort’s. The first costs ${TUNING.strength.wax.price} honey, each next ×${TUNING.strength.wax.growth} the one before.`,
-      'The soldiers strike only ground the hive could hold, so wax can open ground they left alone.',
-    ],
+    body: ['What the hive laid against the push back. The hive’s ground no longer recovers, so there is no wax to buy.'],
   },
   Shell: {
     title: 'Shell',

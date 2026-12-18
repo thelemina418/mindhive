@@ -54,12 +54,11 @@ export function standing(search: string, fresh: GameState): GameState {
 }
 
 /**
- * A new game `fresh` as `?standing=nurse` begins it: ♃ credited the three
- * hours that grant the nurse, a nurse share of `NURSES`%, and that share of
- * the first brood's whole bees hatched as nurses, taken from the workers, so
- * the Heart draws them from the first frame.
+ * A new game `fresh` as `?standing=nurse` begins it: `NURSES`% of the first
+ * brood's whole bees kept as nurses, taken from the workers, so the Heart
+ * draws them from the first frame. No play reaches it until a nursery stands
+ * (#342): it is for measuring the marks alone.
  */
 function nursed(fresh: GameState): GameState {
-  const nurseBrood = Math.floor((Math.floor(fresh.hive.brood) * NURSES) / 100);
-  return { ...fresh, planetTime: { ...fresh.planetTime, Jupiter: 3 * 3600 }, orders: { ...fresh.orders, nurses: NURSES }, hive: { ...fresh.hive, nurseBrood } };
+  return { ...fresh, hive: { ...fresh.hive, nurses: Math.floor((Math.floor(fresh.hive.brood) * NURSES) / 100) } };
 }

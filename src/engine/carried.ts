@@ -35,10 +35,10 @@ export const seeCarried = (state: GameState): GameState => ({ ...state, carried:
 /** The achievements `deeds` alone award, as their lines read: `Examen · breathers ×1.05`. */
 const awardedLines = (deeds: Deeds | null): string[] => deedsReadout(deeds).map((a) => `${a.name} · ${a.effect}`);
 
-/** Grants as one line names them: a planet's allowance points summed into one, then each kind and caste by name. */
+/** Grants as one line names them: a planet's allowance points summed into one, then each kind by name. */
 const grantsNamed = (grants: readonly Grant[]): string[] => {
-  const { allowance, kinds, castes } = gather(grants);
-  return [...(allowance > 0 ? [grantName({ type: 'allowance', points: allowance })] : []), ...kinds, ...castes];
+  const { allowance, kinds } = gather(grants);
+  return [...(allowance > 0 ? [grantName({ type: 'allowance', points: allowance })] : []), ...kinds];
 };
 
 /** Each planet holding an option, in Tree order: `☉ Sun · level 8 · allowance +3`. */

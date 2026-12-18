@@ -69,17 +69,15 @@ afterEach(() => {
 });
 
 describe('the buildings panel (spec 04, Placement and sites)', () => {
-  it('appears once the first building can be afforded, one row a kind held, and the allowance', () => {
+  it('appears from the first screen, the 160 honey a new game starts with affording a comb: one row a kind held, and the allowance', () => {
     const app = play();
-    app.host.dispatch({ type: 'beginFocus', habit: 'h1', minutes: 50, at: 0 });
-    app.pass(4.5 * MIN);
-    expect(panel(app.root)).toBeNull();
-    // 150 honey comes at about five minutes.
-    app.pass(MIN);
     expect(panel(app.root)).not.toBeNull();
     expect(kinds(app.root)).toEqual(['comb · 150 honey · 1 point', 'fort · 400 honey · 2 points']);
     expect(allowanceLine(app.root)).toBe('Allowance · 0 of 3');
+    expect(kindButton(app.root, 'comb').disabled).toBe(false);
     // In focus every kind is drawn disabled: placement waits for tending.
+    app.host.dispatch({ type: 'beginFocus', habit: 'h1', minutes: 50, at: 0 });
+    app.pass(16);
     expect(kindButton(app.root, 'comb').disabled).toBe(true);
   });
 
@@ -154,13 +152,15 @@ describe('the buildings panel (spec 04, Placement and sites)', () => {
 
   it('shows a raised comb’s mark on its cell, rising, and its line in the Inspector', () => {
     const app = play();
+    // The first comb's 150 of the 160 honey stand it at once; the second waits as a site for 150 more.
+    app.host.dispatch({ type: 'place', kind: 'comb', cell: '1,-1', at: 0 });
     app.host.dispatch({ type: 'place', kind: 'comb', cell: '1,0', at: 0 });
     app.host.dispatch({ type: 'beginFocus', habit: 'h1', minutes: 50, at: 0 });
-    app.pass(4.5 * MIN);
-    expect(marks(app.root)).toEqual([]);
+    app.pass(16);
+    expect(marks(app.root)).toEqual(['1,-1']);
     expect(siteMarks(app.root)).toEqual([['1,0', 'comb']]);
-    app.pass(MIN);
-    expect(marks(app.root)).toEqual(['1,0']);
+    for (let m = 0; m < 50 && app.host.state.value.buildings['1,0'] === undefined; m++) app.pass(MIN);
+    expect(marks(app.root).sort()).toEqual(['1,-1', '1,0']);
     const mark = app.root.querySelector('[data-cell="1,0"] [data-building]')!;
     expect(mark.getAttribute('data-building')).toBe('comb');
     expect(mark.getAttribute('data-rising')).toBe('comb');
@@ -172,23 +172,23 @@ describe('the buildings panel (spec 04, Placement and sites)', () => {
     expect(inspector(app.root)).toContain('Building · Comb · ×3 honey · +2 workers');
   });
 
-  it('shows a raised fort’s mark, its own shape, rising, and its line and recovery in the Inspector', () => {
+  it('shows a raised fort’s mark, its own shape, rising, and its line in the Inspector: it does nothing now, and the cell has no hold row', () => {
     const app = play();
-    // 0,2, on the shell's ground, is taken in the first minutes and still on the front when the fort's 400 honey is made.
-    app.host.dispatch({ type: 'place', kind: 'fort', cell: '0,2', at: 0 });
+    // 0,1, held from the start, waits as a site until the fort's 400 honey is made.
+    app.host.dispatch({ type: 'place', kind: 'fort', cell: '0,1', at: 0 });
     app.host.dispatch({ type: 'beginFocus', habit: 'h1', minutes: 50, at: 0 });
-    for (let m = 0; m < 50 && app.host.state.value.buildings['0,2'] === undefined; m++) app.pass(MIN);
-    const mark = app.root.querySelector('[data-cell="0,2"] [data-building]')!;
+    for (let m = 0; m < 50 && app.host.state.value.buildings['0,1'] === undefined; m++) app.pass(MIN);
+    const mark = app.root.querySelector('[data-cell="0,1"] [data-building]')!;
     expect(mark.getAttribute('data-building')).toBe('fort');
     expect(mark.getAttribute('data-rising')).toBe('fort');
     // A shape of its own, no comb's.
     const shape = (kind: string) => [...app.root.querySelectorAll(`[data-building="${kind}"] polygon`)].map((p) => p.getAttribute('points'));
     expect(shape('fort').length).toBeGreaterThan(0);
     expect(shape('fort').filter((p) => shape('comb').includes(p))).toEqual([]);
-    app.selected.value = '0,2';
+    app.selected.value = '0,1';
     app.pass(16);
     const lines = inspector(app.root);
-    expect(lines).toContain('Building · Fort · recovers ×4 here and beside');
-    expect(lines.find((l) => l?.startsWith('Hold · '))).toMatch(/· recovers [\d.]+\/s · fort ×4$/);
+    expect(lines).toContain('Building · Fort · no effect');
+    expect(lines.find((l) => l?.startsWith('Hold · '))).toBeUndefined();
   });
 });

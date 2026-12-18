@@ -128,32 +128,45 @@ export const TUNING = {
    */
   vows: { bounty: 1.5, recovery: 1.5, brood: 0.75 },
   /**
-   * The brood (spec 02, Hatch): it starts at `start` bees and grows by
-   * `hatch` bees/s plus `perCell` per cell the hive holds. Nothing caps it.
+   * The brood (spec 02, The tended hive; Propylaia as played): an attempt
+   * starts with `start` bees, `builders` of them builders (in proportion, for
+   * a brood Fecund or Ascesis changes), and grows by `hatch` bees/s before the
+   * nurses add theirs. Nothing caps it.
    */
-  brood: { start: 400, hatch: 0.01, perCell: 0.0005 },
-  /** The default caste mix (spec 02, spec 04 Orders): the soldiers' share of the hatching a new game's orders set. */
-  castes: { soldiers: 0.35 },
+  brood: { start: 12, builders: 2, hatch: 1 / 300 },
+  /** The honey an attempt starts with at its first tending (Propylaia as played), before Viaticum's. */
+  honey: { start: 160 },
   /**
-   * Harvest (spec 02): at most `perCell` workers to a held cell, each making
-   * `honey`/s × the cell's yield.
+   * The caste mix (spec 04, The tended hive, Orders): a new attempt's
+   * soldiers' share of the workers and soldiers. With the cap on, the
+   * soldiers stop at what the front can use: `perEdge` across each edge of
+   * the front and `harriers` more (spec 02, Each step 4: ten harriers bring
+   * the most harrying gives).
    */
-  harvest: { perCell: 4, honey: 0.03 },
+  castes: { soldiers: 0.4, perEdge: 4, harriers: 10 },
+  /**
+   * Harvest (spec 02, The tended hive): `perCell` workers to a held cell and
+   * `levels.room` more for each of its levels, each making `honey`/s × the
+   * cell's yield × `1 + levels.honey × level`.
+   */
+  harvest: { perCell: 4, honey: 0.1 },
+  /**
+   * A held cell's levels (spec 02, The tended hive, Levels and warmth):
+   * building it up to level 1, 2 and 3 takes `work` builder-seconds each; at
+   * each level it passes on `carry` of the warmth reaching it, has room for
+   * `room` more worker a level, and each worker there makes `honey` more a
+   * level. The Heart has no level.
+   */
+  levels: { work: [150, 600, 2400] as readonly number[], carry: [0.7, 0.85, 0.93, 0.97] as readonly number[], room: 1, honey: 0.5 },
+  /** Builders (spec 02, The tended hive): the hive has room for `room` of its own, each doing `work` a second, at most `perCell` to a cell. */
+  builders: { room: 4, work: 1, perCell: 2 },
   /**
    * The strike (spec 02): each soldier strikes `perSoldier` hold/s, and the
-   * three best front cells take `shares` of it. Only ground the hive could
-   * hold is struck: where, judged as the hive's, the push back on it exceeds
-   * the hive's recovery there by no more than `margin` (Lilith's heart always).
+   * three best front cells take `shares` of it.
    */
-  strike: { perSoldier: 1, shares: [0.6, 0.25, 0.15] as readonly number[], margin: 0 },
-  /**
-   * Recovery (spec 02): the shell's cells recover `shell` of their full hold
-   * per second, up to it; the hive's recover `hive`/s × guard, where guard is
-   * 1 + (soldiers ÷ the hive's cells on the front) × `guard`.
-   */
-  recovery: { shell: 0.002, hive: 0.3, guard: 1 / 3 },
-  /** Push back (spec 02): each shell cell presses `base × growth^depth` hold/s (its own depth) on each hive cell beside it. */
-  pushBack: { base: 0.077, growth: 1.05 },
+  strike: { perSoldier: 1, shares: [0.6, 0.25, 0.15] as readonly number[] },
+  /** Recovery (spec 02): the shell's cells recover `shell` of their full hold per second, up to it. The hive's cells recover nothing (spec 02, The tended hive, Push back). */
+  recovery: { shell: 0.002 },
   /**
    * The rally marker (spec 04, Orders): `pull` × a front cell's distance to
    * the marker is added to the push's key, and the readout counts the front
@@ -166,14 +179,14 @@ export const TUNING = {
    * `workers` more than `harvest.perCell`.
    */
   comb: { price: 150, points: 1, yield: 3, workers: 2 },
-  /** The fort (spec 04, Buildings): it costs `price` honey and `points` of the allowance, and its cell and the held cells beside it recover × `recovery`. */
-  fort: { price: 400, points: 2, recovery: 4 },
+  /** The fort (spec 04, Buildings): it costs `price` honey and `points` of the allowance. It quickened the hive's recovery, which is gone (#340); #342 retires it. */
+  fort: { price: 400, points: 2 },
   /** The spur (spec 07, The kinds): it costs `price` honey and `points` of the allowance, and the soldiers' strike on the shell cells beside it is × `strike`. Granted by ♂'s level 1. */
   spur: { price: 400, points: 2, strike: 1.5 },
   /** The nectary (spec 07, The kinds): it costs `price` honey and `points` of the allowance, and each held deposit beside it makes honey × `honey`, with a comb's on it. Granted by ♀'s level 2. */
   nectary: { price: 150, points: 1, honey: 1.5 },
-  /** The nurse (spec 07, The kinds and the caste): each nurse, posted at the Heart, adds `hatch` bees/s to the hatching before the brood's strength, Quickening, Ascesis and ♃'s blessing multiply it. Granted by ♃'s level 3. */
-  nurse: { hatch: 0.00001 },
+  /** The nurse (spec 02, The tended hive, Each step 1): each adds `hatch` bees/s to the hatching, at its nursery's warmth, before the brood's strength, Quickening, Ascesis and ♃'s blessing multiply it. */
+  nurse: { hatch: 1 / 300 },
   /** The allowance (spec 04, Buildings; spec 07): the base of the one budget of points standing buildings may cost in all, beside the points bought and the planets' points. */
   allowance: 3,
   /**
@@ -184,7 +197,7 @@ export const TUNING = {
     { planet: 'Mars', level: 1, grant: { type: 'kind', kind: 'spur' } },
     { planet: 'Sun', level: 3, grant: { type: 'allowance', points: 1 } },
     { planet: 'Venus', level: 2, grant: { type: 'kind', kind: 'nectary' } },
-    { planet: 'Jupiter', level: 3, grant: { type: 'caste', caste: 'nurse' } },
+    { planet: 'Jupiter', level: 3, grant: { type: 'allowance', points: 1 } },
     { planet: 'Sun', level: 6, grant: { type: 'allowance', points: 1 } },
     { planet: 'Mercury', level: 4, grant: { type: 'allowance', points: 1 } },
     { planet: 'Moon', level: 4, grant: { type: 'allowance', points: 1 } },
@@ -223,7 +236,6 @@ export const TUNING = {
   strength: {
     brood: { factor: 1.5, price: 15000, growth: 6 } as StrengthPrice,
     stingers: { factor: 1.7, first: 1500, price: 50000, growth: 3 } as StrengthPrice,
-    wax: { factor: 1.5, price: 15000, growth: 6 } as StrengthPrice,
     point: { price: 60000, growth: 3 },
   },
   /**

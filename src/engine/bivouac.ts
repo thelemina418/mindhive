@@ -11,8 +11,8 @@ import { rallyOn } from './swarm';
 import { startingBrood, startingHoney } from './queen';
 import { vowBrood } from './vows';
 import { heldNow } from './habits';
-import { D } from './num';
-import { attempt, inBivouac, type GameState } from './state';
+import { add, D } from './num';
+import { attempt, DEFAULT_ORDERS, inBivouac, type GameState } from './state';
 
 /** Whether `shell` may be chosen now: in the bivouac, open, and not already chosen. */
 export const mayChoose = (state: GameState, shell: ShellId): boolean => inBivouac(state) && state.bivouac.shell !== shell && opens(state.ladder.defeats, shell);
@@ -30,8 +30,8 @@ export function chooseShell(state: GameState, shell: ShellId): GameState {
  * bound, the orders kept (a rally marker off the new ground cleared), no
  * buildings or sites, the planets held since the bivouac reset to those
  * holding a habit now, and the Queen powers applied (spec 06, Leaving):
- * Fecund's brood, Ascesis's smaller, cast as a new attempt casts it;
- * Viaticum's honey; and Temenos's mark, unspent, so the first building
+ * Fecund's brood, Ascesis's smaller, cast as a new attempt casts it, with
+ * a new attempt's caste mix; Viaticum's honey beside its own; and Temenos's mark, unspent, so the first building
  * placed on held ground stands with its honey paid (spec 04, Placement and
  * sites).
  */
@@ -42,11 +42,12 @@ export function leaveBivouac(state: GameState): GameState {
   return {
     ...state,
     ...begun,
-    honey: D(startingHoney(queen)),
+    honey: add(begun.honey, D(startingHoney(queen))),
     ladder: { ...state.ladder, shell: b.shell },
     vows: b.vows,
     bivouac: null,
-    orders: rallyOn(state.orders, begun.map.cells),
+    // The caste mix starts as a new attempt's (spec 04, The tended hive, Orders); the push and the rally marker are kept.
+    orders: rallyOn({ ...DEFAULT_ORDERS, push: state.orders.push, rally: state.orders.rally }, begun.map.cells),
     temenos: queen.temenos > 0 ? 'unspent' : 'none',
     // "Since the bivouac" starts now: the planets holding a habit as it is left have held one since.
     heldSinceBivouac: heldNow(state),
