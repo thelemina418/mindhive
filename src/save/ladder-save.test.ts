@@ -72,7 +72,7 @@ describe('version 9 of the save: the ladder', () => {
     const state = playedOn('ghagsheblah');
     expect(Object.keys(state.map.cells)).toHaveLength(101);
     const text = createSaveStore(fakeStorage()).exportText(state);
-    expect(JSON.parse(text).version).toBe(15);
+    expect(JSON.parse(text).version).toBe(16);
     expect(createSaveStore(fakeStorage()).importText(text)).toEqual({ ok: true, state });
   });
 

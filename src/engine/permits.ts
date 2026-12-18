@@ -94,7 +94,7 @@ const RULES: { readonly [T in Action['type']]: Rule<T> } = {
   place: { waits: TENDING, legal: (s, a) => mayPlace(s, a.kind, a.cell) },
   moveBuilding: { waits: TENDING, legal: (s, a) => mayMove(s, a.from, a.to) },
   takeDown: { waits: TENDING, legal: (s, a) => mayTakeDown(s, a.cell) },
-  buyLevel: { waits: TENDING, legal: (s, a) => mayBuyLevel(s, a.kind) },
+  buyLevel: { waits: TENDING, legal: (s, a) => mayBuyLevel(s, a.kind, a.levels) },
   buyPoint: { waits: TENDING, legal: (s) => mayBuyPoint(s) },
   // As Begin focus: tending, with the reports answered and closed.
   swarm: { waits: SETTLED, legal: (s) => showsSwarm(s) },

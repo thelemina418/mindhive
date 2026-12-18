@@ -47,7 +47,8 @@ const panel = (root: Element) => root.querySelector('[aria-label="Buildings"]');
 const kinds = (root: Element) => [...(panel(root)?.querySelectorAll('.building-kind') ?? [])].map((b) => text(b));
 const kindButton = (root: Element, kind: string) => [...(panel(root)?.querySelectorAll<HTMLButtonElement>('.building-kind') ?? [])].find((b) => text(b)?.startsWith(`${kind} ·`))!;
 const armed = (root: Element) => [...(panel(root)?.querySelectorAll('.building-kind[aria-pressed="true"]') ?? [])].map((b) => text(b)?.split(' · ')[0]);
-const allowanceLine = (root: Element) => text(panel(root)?.querySelector('.allowance'));
+/** The allowance readout, without the allowance point's button beside it. */
+const allowanceLine = (root: Element) => text(panel(root)?.querySelector('.allowance .name')?.parentElement);
 const cell = (root: Element, key: string) => root.querySelector<SVGGElement>(`svg.map [data-cell="${key}"]`)!;
 const marks = (root: Element) => [...root.querySelectorAll('svg.map [data-cell]')].filter((g) => g.querySelector('[data-building]')).map((g) => g.getAttribute('data-cell'));
 const siteMarks = (root: Element) => [...root.querySelectorAll('svg.map [data-cell]')].filter((g) => g.querySelector('[data-site]')).map((g) => [g.getAttribute('data-cell'), g.querySelector('[data-site]')!.getAttribute('data-site')]);
