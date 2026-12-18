@@ -1,6 +1,6 @@
 import { useSignal, type ReadonlySignal, type Signal } from '@preact/signals';
 import { useEffect, useRef } from 'preact/hooks';
-import { goal, hasUnseen, inBivouac, permits, waitsFor, showsBeganAgain, showsCarried, showsOpening, type Action, type BuildingKind, type GameState, type HekateTopic } from '../engine/engine';
+import { goal, hasUnseen, inBivouac, permits, waitsFor, showsBeganAgain, showsCarried, showsOpening, type Action, type BuildingKind, type GameState, type HekateTable } from '../engine/engine';
 import type { Refusal } from '../save/store';
 import { AlmanacView } from './Almanac';
 import { ledgerLines } from './inspect';
@@ -37,7 +37,7 @@ export interface AppProps {
   selected: Signal<string | null>;
   saves: { exportText: () => string; importText: (text: string) => true | Refusal; clearSave: () => void };
   /** Hekate's lines by topic: `HEKATE_LINES` unless a test names its own. */
-  hekate?: Readonly<Partial<Record<HekateTopic, string>>> | undefined;
+  hekate?: HekateTable | undefined;
 }
 
 /** Whether the Almanac and the Grimoire are disclosed: once the history holds an entry, an imported save's included. Habits alone do not disclose them. */

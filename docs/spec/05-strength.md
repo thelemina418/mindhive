@@ -61,7 +61,7 @@ What #343 built, exactly. Wax processing, the fifth kind, comes with the push ba
 | `adds` | 0.05 | What a level adds, of the kind's base: × `1 + adds × level` |
 | `first` | 50, 88 | A kind's first level on Propylaia and on Lilith, in honey; past Lilith, Lilith's × `ladder.prices^place` (ADR 0005, until the ladder past Lilith re-derives it) |
 | `growth` | 1.5 | Each level after costs this × the one before |
-| `point` | 60,000, ×3 | Unchanged here: the allowance point's prices are #342's |
+| `point` | 1,225, ×2.2 | The allowance point's price on Lilith and the growth for each one bought (#342's), × the shell's prices: 700 on Propylaia (`pointPrice`) |
 
 A level's price is `first × growth^level`, rounded to whole honey, each level on its own: buying five at once costs what five single buys cost. Every kind has the same curve, each on its own count. #321's early stingers level at 1,500 on every shell is gone: the first level of any kind is the early level.
 
@@ -89,7 +89,7 @@ A level's price is `first × growth^level`, rounded to whole honey, each level o
 
 ### Made exact: wax processing (#344)
 
-- **Wax processing** is the fifth kind, last in the panel: each level multiplies the wax every worker lays by 1.05 (`waxPerWorker`, its one point of use). It is offered, bought and shown only on a shell that sends husks (`kindsOffered`); on Propylaia the panel keeps four rows and `buyLevel` refuses it. Its row reads the wax the hive lays now, `Wax processing · 0 · wax +5% · 0 → 0/s` while every wall stands full. Its price is every kind's.
+- **Wax processing** is the fifth kind, last in the panel: each level adds 5% of the base to the wax every worker lays, × `1 + 0.05 × level` as every kind (`waxPerWorker`, its one point of use). It is offered, bought and shown only on a shell that sends husks (`kindsOffered`); on Propylaia the panel keeps four rows and `buyLevel` refuses it. Its row reads the wax the hive lays now, `Wax processing · 0 · wax +5% · 0 → 0/s` while every wall stands full. Its price is every kind's.
 - **The plain player** buys it as any other kind, cheapest first, so its could-afford count on Lilith counts five kinds.
 - **The save**: version 18 adds it at level 0.
 

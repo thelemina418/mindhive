@@ -45,7 +45,7 @@ export type Action =
   /** The caste mix: the soldiers' share of the workers and soldiers, in whole percent, kept every second. */
   | { readonly type: 'setCastes'; readonly soldiers: number; readonly at: number }
   /** The caste mix's tick box: no more soldiers than the front can use. */
-  | { readonly type: 'setCapped'; readonly capped: boolean; readonly at: number }
+  | { readonly type: 'setOnlyUsable'; readonly onlyUsable: boolean; readonly at: number }
   /** The caste mix: what the nurses or the builders want of the new bees, a number or all their room. */
   | { readonly type: 'setWant'; readonly caste: Kept; readonly want: Want; readonly at: number }
   /** The caste mix: which of the nurses and the builders is offered a new bee first. */

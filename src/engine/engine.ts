@@ -13,7 +13,7 @@ import { seeBeganAgain } from './began-again';
 import { noteConcepts, readEntry } from './grimoire';
 import { play } from './play';
 import { setPush } from './orders';
-import { moveBees, setCapped, setCastes, setFirst, setWant } from './caste-mix';
+import { moveBees, setOnlyUsable, setCastes, setFirst, setWant } from './caste-mix';
 import { setRally } from './rally';
 import { moveBuilding, place, takeDown } from './placement';
 import { buyLevel, buyPoint } from './buying';
@@ -21,7 +21,7 @@ import { orderLevel, unorderLevel } from './build-up';
 import { setTraining, train } from './champions';
 import { setKeep } from './walls';
 export { alarm, alarmReadout, frontWalls, keepReadout, mayKeep, scaffoldNow, showsWalls, wallsCapNow, type AlarmReadout, type FrontWalls } from './walls';
-export { DISCLOSED, disclosedNow, HEKATE_LINES, HEKATE_TOPICS, hekateLines, type Disclosed, type HekateLine, type HekateTopic } from './disclosure';
+export { DISCLOSED, disclosedNow, HEKATE_LINES, HEKATE_TOPICS, hekateLines, type Disclosed, type HekateLine, type HekateTable, type HekateTopic } from './disclosure';
 import { swarm } from './swarm';
 import { chooseShell, leaveBivouac } from './bivouac';
 import { buyPower } from './queen';
@@ -137,8 +137,8 @@ export function apply(state: GameState, action: Action): GameState {
       return readEntry(state, action.concept);
     case 'setCastes':
       return setCastes(state, action.soldiers);
-    case 'setCapped':
-      return setCapped(state, action.capped);
+    case 'setOnlyUsable':
+      return setOnlyUsable(state, action.onlyUsable);
     case 'setWant':
       return setWant(state, action.caste, action.want);
     case 'setFirst':

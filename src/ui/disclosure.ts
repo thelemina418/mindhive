@@ -10,7 +10,7 @@
  * state, never saved: a page opened on a save shows no line for what was
  * already there.
  */
-import { disclosedNow, HEKATE_LINES, hekateLines, showsOpening, type Disclosed, type GameState, type HekateLine, type HekateTopic, type Mode } from '../engine/engine';
+import { disclosedNow, HEKATE_LINES, hekateLines, showsOpening, type Disclosed, type GameState, type HekateLine, type HekateTable, type HekateTopic, type Mode } from '../engine/engine';
 
 export interface PageDisclosure {
   /** The things disclosed while the page is open. */
@@ -33,7 +33,7 @@ export interface PageDisclosure {
 export const pageDisclosure = (state: GameState): PageDisclosure => ({ disclosed: new Set(), baseline: null, fresh: showsOpening(state), met: new Set(), heard: new Set(), mode: null, shown: [] });
 
 /** Takes in `state` as the screen draws it, and returns Hekate's lines to show (`lines` the table, `HEKATE_LINES` unless a test names its own). */
-export function disclose(page: PageDisclosure, state: GameState, lines: Readonly<Partial<Record<HekateTopic, string>>> = HEKATE_LINES): readonly HekateLine[] {
+export function disclose(page: PageDisclosure, state: GameState, lines: HekateTable = HEKATE_LINES): readonly HekateLine[] {
   const now = disclosedNow(state);
   for (const d of now) page.disclosed.add(d);
   const present = new Set<HekateTopic>(['threshold', ...now]);

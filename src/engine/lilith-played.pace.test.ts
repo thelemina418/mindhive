@@ -10,7 +10,7 @@ import { siteFor } from '../pace/sites';
  * round, played against the engine second by second in 25-minute sessions.
  *
  * The reference player starts with Fecund (18 bees), sets the soldiers'
- * share to 40% with the cap on, keeps every wall and trains champions (the
+ * share to 40% kept to what the front can use, keeps every wall and trains champions (the
  * defaults), and each tending buys every allowance point the honey covers,
  * places the next kind of its list where the plain player would
  * (`siteFor`), orders every level its buildings lack, and spends the rest on

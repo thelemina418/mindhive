@@ -1,7 +1,7 @@
 /**
  * Propylaia falls as she was played (#341; spec 06, As played): a scripted
  * player keeps the orders a new game starts with (the caste mix, builders
- * building up, soldiers at 40% with the cap on) and plays sessions of 25
+ * building up, soldiers at 40% kept to what the front can use) and plays sessions of 25
  * minutes until her heart falls. The author's target is about 1:20 played,
  * within 1:10 to 1:45, reached for certain only once buildings (#342) and
  * strength (#343) are built too; until then the time is reported in

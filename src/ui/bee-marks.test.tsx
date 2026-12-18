@@ -87,11 +87,11 @@ describe('bees on the map (spec 02, Bees)', () => {
   });
 
   it('marks each cell with its notch count', () => {
-    // 500 bees on a new game's ground (by hand: the brood no play reaches), the cap off: round(40% × 500) = 200 soldiers,
+    // 500 bees on a new game's ground (by hand: the brood no play reaches), soldiers past what the front can use: round(40% × 500) = 200 soldiers,
     // past the front's room. Each of her front cells recovers 0.0025 × 1 000 = 2.5/s; every edge gets its 4 at warmth 0.7
     // (#341). 1,1, the lead, is struck across two edges, 5.6/s, against a recovery harried to half, 1.25/s (4.5, three
     // notches); the rest across one or two, 2.8 or 5.6/s (÷ 2.5 = 1.1 or 2.2, two).
-    const s = acted({ ...initialState(11), hive: { ...initialState(11).hive, ...broodOf(500) } }, { type: 'setCapped', capped: false, at: 0 });
+    const s = acted({ ...initialState(11), hive: { ...initialState(11).hive, ...broodOf(500) } }, { type: 'setOnlyUsable', onlyUsable: false, at: 0 });
     const { root } = draw(s);
     const notched = (key: string) => root.querySelector(`[data-cell="${key}"]`)!.getAttribute('data-notches');
     expect(['0,2', '1,1', '2,-1', '2,-2', '2,0'].map(notched)).toEqual(['2', '3', '2', '2', '2']);

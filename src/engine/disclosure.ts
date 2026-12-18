@@ -46,7 +46,10 @@ export const HEKATE_TOPICS: readonly HekateTopic[] = ['threshold', ...DISCLOSED]
  * Hekate's lines, one or two sentences a topic: the author's, the next ticket
  * of #338. Empty until then, so none is shown.
  */
-export const HEKATE_LINES: Readonly<Partial<Record<HekateTopic, string>>> = {};
+/** Hekate's lines by topic: a topic left out has none. */
+export type HekateTable = Readonly<Partial<Record<HekateTopic, string>>>;
+
+export const HEKATE_LINES: HekateTable = {};
 
 /** One of Hekate's lines as shown. */
 export interface HekateLine {
@@ -55,7 +58,7 @@ export interface HekateLine {
 }
 
 /** The lines to show: each topic met and not yet heard that has a line, in `HEKATE_TOPICS`' order. */
-export const hekateLines = (met: ReadonlySet<HekateTopic>, heard: ReadonlySet<HekateTopic>, lines: Readonly<Partial<Record<HekateTopic, string>>> = HEKATE_LINES): HekateLine[] =>
+export const hekateLines = (met: ReadonlySet<HekateTopic>, heard: ReadonlySet<HekateTopic>, lines: HekateTable = HEKATE_LINES): HekateLine[] =>
   HEKATE_TOPICS.flatMap((topic) => {
     const text = lines[topic];
     return met.has(topic) && !heard.has(topic) && text !== undefined ? [{ topic, text }] : [];

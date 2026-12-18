@@ -35,7 +35,7 @@ import { useEffect, useId, useRef } from 'preact/hooks';
 import { affects, depthOf, front, fullShellHold, HEART, heartOf, hiveFront, mapCells, neighbours, levelIn, notches, rallyInEffect, related, shellOf, shellRecoveryOn, strikes, warmth, warmthAt, type BuildingKind, type GameState, type Shell } from '../engine/engine';
 import { cellLine } from './inspect';
 import { edgeTo, flourish, type Flourishes } from './flourish';
-import { centre, R } from './geometry';
+import { centre, centreOf, R } from './geometry';
 import { BeeFigure, Building, hex, HiveHeart, Pits, ShellHeart, Sigil, Walls, type Contest } from './mapArt';
 import { FlourishMark } from './MapFlourish';
 import { FrontMarks } from './FrontMarks';
@@ -70,12 +70,6 @@ function watermark(shell: Shell): { x: number; y: number; size: number } {
   const [top, bottom] = [Math.min(...ys), Math.max(...ys)];
   return { x: lo + (hi - lo) * 0.62, y: (top + bottom) / 2 + R * 0.2, size: Math.min((bottom - top + 2 * R) * 0.7, (hi - lo) * 0.6) };
 }
-
-/** A cell's centre on the map, by its key. */
-const centreOf = (key: string) => {
-  const [q, r] = key.split(',').map(Number);
-  return centre({ q: q!, r: r! });
-};
 
 const at = (key: string) => {
   const c = centreOf(key);

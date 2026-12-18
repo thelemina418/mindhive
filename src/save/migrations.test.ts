@@ -170,15 +170,15 @@ describe('version 7 of the save: the orders', () => {
 
   it('refuses orders or kept castes of the wrong shape, saved at the version now', () => {
     const fresh = initialState();
-    const { capped: _, ...uncapped } = fresh.orders;
+    const { onlyUsable: _, ...pastUse } = fresh.orders;
     const wrong: GameState[] = [
       { ...fresh, orders: { ...fresh.orders, soldiers: 33 } },
       { ...fresh, orders: { ...fresh.orders, soldiers: 105 } },
       { ...fresh, orders: { ...fresh.orders, push: 'north' as never } },
       { ...fresh, orders: { ...fresh.orders, rally: '99,99' } },
       { ...fresh, orders: { ...fresh.orders, rally: 7 as never } },
-      { ...fresh, orders: uncapped as never },
-      { ...fresh, orders: { ...fresh.orders, capped: 'yes' as never } },
+      { ...fresh, orders: pastUse as never },
+      { ...fresh, orders: { ...fresh.orders, onlyUsable: 'yes' as never } },
       { ...fresh, orders: { ...fresh.orders, builders: 'some' as never } },
       { ...fresh, orders: { ...fresh.orders, nurses: 1.5 } },
       { ...fresh, orders: { ...fresh.orders, first: 'soldiers' as never } },

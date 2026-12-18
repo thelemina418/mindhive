@@ -6249,3 +6249,18 @@ No pace change: UI only.
 **Pace**: not run (the ticket says so). No rule or `TUNING` value moved; `play` only counts what it already did.
 
 **Checks**: `npm run check`, `npm test`, `npm run measure -- --layout`.
+
+### Review fixes
+
+Review fixes for the tended hive (#338), on `t3/tended-hive-review`.
+
+- **"Cap" renamed** (`GLOSSARY.md`, Room avoids it): the tick box No more soldiers than the front can use is `orders.onlyUsable` and `setOnlyUsable` (`mayOnlyUsable`), and the map's walls count `data-holds` (`FrontWalls.holds`), what a cell can hold. Comments and test names say "kept to what the front can use". This corrects #340's entry, which named `orders.capped`, `setCapped` and "the cap's checkbox", and #343's, which wrote "the soldiers' cap off". Version 21 of the save renames `capped` to `onlyUsable`, its value kept (`src/save/migrations.ts`).
+- **Test states through `acted`**: `affects.test.ts` places its nectary and comb, `buildings.test.ts` marks one comb on the allowance's first point, `walls.test.ts` buys a level of wax processing (× 1.05, not two levels at × 1.1) and keeps the 160 honey a new attempt starts with, and `run.test.ts`'s grown hive buys its two points with `buyPoint`. Still set by hand, with a comment: `walls.test.ts`'s 5 honey (no action spends a new attempt's 160 below 72) and the honey `grown` buys its points with (no play earns 2,240 without taking ground first).
+- **Philosophy's pointing marks** name the kinds that exist: a nectary's held deposits and a struck cell's attackers; every other kind marks none.
+- **One `centreOf`**, in `src/ui/geometry.ts` on `axialOf`, for `ShellMap.tsx` and `FrontMarks.tsx`; **`HekateTable`** names Hekate's lines' type.
+- **The first Goal** is `Take Propylaia's heart` again (spec 06, The first Goal): the free point discloses the buildings section from a new game, so `Place a comb on a deposit` now also waits for a deposit held (`goal.ts`). It shows when the hive takes her court's deposit and goes once a comb stands on one. Spec 06 says so.
+- **Nothing of ♄'s wax on Propylaia**: `planetReadout`'s blessing is null for ♄ on a shell whose heart sends no husks, so ♄'s Inspector drops its Blessing row there, and the Grimoire's Blessing entry drops `Wax (♄)` (`disclosure-controls.test.tsx`).
+- **Propylaia against a player that tends** (`src/engine/propylaia-tended.test.ts`, a fast test): the caste mix a new game starts with, builders building up, soldiers at 40% kept to what the front can use, every point the honey covers bought and the next of an armoury, a nursery, a lodge and a comb placed (`siteFor`), the rest on the cheapest strength level, 25-minute sessions. Seed 5: **she falls at 1:35:21, in the 4th session**, within the target's 1:10 to 1:45 and past its 1:20 (the untended player: 4:20:42). Nothing was tuned.
+- **Spec text**: spec 02's elites name Lilith's as placed; spec 05's `point` row reads 1,225, ×2.2 × the shell's prices (700 on Propylaia), as `pointPrice` has it, not 60,000, ×3; wax processing adds 5% a level, `1 + 0.05 × level`, not ×1.05 a level.
+
+**Pace**: not run (the pins past Lilith wait for #352). No `TUNING` value or rule `play` follows moved; the Goal, the readouts and the save's field name are not pace.

@@ -28,12 +28,12 @@ export interface SaveBlob {
 export const FORMAT = 'hive';
 
 /** The version a save is written at. Bump it, and add a migration, whenever the saved state's shape changes in a way old saves cannot load. */
-export const SAVE_VERSION = 20;
+export const SAVE_VERSION = 21;
 
 /**
  * Migrations, keyed by the version they upgrade from: `MIGRATIONS[n]` turns a
  * version-n blob into a version-(n+1) blob, but 14 to 18, which each turn
- * straight into 19, which turns into 20. A migration may meet a malformed
+ * straight into 19. A migration may meet a malformed
  * state; it passes it on and the shape check rejects it.
  */
 export const MIGRATIONS: Readonly<Record<number, (blob: SaveBlob) => SaveBlob>> = {
@@ -87,7 +87,16 @@ export const MIGRATIONS: Readonly<Record<number, (blob: SaveBlob) => SaveBlob>> 
   18: tendedHive,
   // 20 brings the tally (#348): nothing counted, in the hive and in the start a session or report kept, under any tally already there.
   19: (blob) => ({ ...blob, version: 20, state: withTally(blob.state) }),
+  // 21 renames the orders' `capped` to `onlyUsable`, the tick box No more soldiers than the front can use (GLOSSARY.md, Room avoids "cap"): its value kept, under what is there.
+  20: (blob) => ({ ...blob, version: 21, state: withOnlyUsable(blob.state) }),
 };
+
+/** A version 20 state with its orders' `capped` renamed `onlyUsable`, the value kept; orders without it (as `tendedHive` writes them) are untouched. */
+function withOnlyUsable(state: unknown): unknown {
+  if (!isPlain(state) || !isPlain(state.orders) || !('capped' in state.orders)) return state;
+  const { capped, ...orders } = state.orders;
+  return { ...state, orders: { onlyUsable: capped, ...orders } };
+}
 
 /** Nothing counted, as version 20 wrote it: a literal, whatever a new attempt's tally becomes. */
 const EMPTY_TALLY = encode({

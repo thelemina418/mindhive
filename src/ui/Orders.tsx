@@ -3,7 +3,7 @@
  * (#322): the first screen's seventh thing. Each
  * order is a readout in `name · value · effect` form with its control. The
  * caste mix (spec 04, The tended hive, Orders): a −/+ pair for the soldiers'
- * share and the tick box that caps it at what the front can use, the
+ * share and the tick box that keeps it to what the front can use, the
  * workers' count and room, and for each kept caste (the nurses once the hive
  * has room for one) a −/+ pair that moves bees by hand and a −/+ pair with
  * `all its room` for what it is hatched to, then which is offered a new bee
@@ -85,7 +85,7 @@ export function Orders({ state: s, dispatch, now, nursing = showsNurses(s) }: Or
   const c = casteReadout(s);
   const send = sender(s, dispatch, now);
   const soldierShare = (soldiers: number): Intent => ({ type: 'setCastes', soldiers });
-  const capped: Intent = { type: 'setCapped', capped: !s.orders.capped };
+  const onlyUsable: Intent = { type: 'setOnlyUsable', onlyUsable: !s.orders.onlyUsable };
   // The push words wait, as every order does, for the end of focus or a breather; the chosen one is inset.
   const pushWaits = permits(s, { type: 'setPush', push: s.orders.push === 'wide' ? 'heart' : 'wide' }) !== true;
   const firstWaits = permits(s, { type: 'setFirst', caste: s.orders.first === 'nurses' ? 'builders' : 'nurses' }) !== true;
@@ -94,7 +94,7 @@ export function Orders({ state: s, dispatch, now, nursing = showsNurses(s) }: Or
       <h2 class="section-head">Orders</h2>
       <StepRow r={r.castes} s={s} send={send} fewer={['Fewer soldiers', soldierShare(s.orders.soldiers - SHARE_STEP)]} more={['More soldiers', soldierShare(s.orders.soldiers + SHARE_STEP)]} />
       <label class="order-row tick">
-        <input type="checkbox" checked={s.orders.capped} disabled={permits(s, capped) !== true} onChange={() => send(capped)} />
+        <input type="checkbox" checked={s.orders.onlyUsable} disabled={permits(s, onlyUsable) !== true} onChange={() => send(onlyUsable)} />
         No more soldiers than the front can use
       </label>
       <div class="order-row">

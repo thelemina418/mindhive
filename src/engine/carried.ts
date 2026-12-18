@@ -46,13 +46,13 @@ const grantsNamed = (grants: readonly Grant[]): string[] => {
 };
 
 /** Each planet holding an option, in Tree order: `☉ Sun · level 8 · allowance +3`. */
-export const carriedReadout = (state: Pick<GameState, 'planetTime' | 'habits'>): string[] =>
+export const carriedReadout = (state: Pick<GameState, 'planetTime' | 'habits' | 'ladder' | 'map'>): string[] =>
   planetReadout(state)
     .filter((p) => p.granted.length > 0)
     .map((p) => [`${PLANET_SYMBOL[p.planet]} ${p.planet}`, `level ${p.level}`, ...grantsNamed(p.granted)].join(' · '));
 
 /** The plate's lines: each planet holding an option when `carried` is owed, then each achievement the built deeds award when `carriedDeeds` is. */
-export const carriedLines = (state: Pick<GameState, 'planetTime' | 'habits' | 'carried' | 'carriedDeeds' | 'deeds'>): string[] => [
+export const carriedLines = (state: Pick<GameState, 'planetTime' | 'habits' | 'ladder' | 'map' | 'carried' | 'carriedDeeds' | 'deeds'>): string[] => [
   ...(state.carried === 'owed' ? carriedReadout(state) : []),
   ...(state.carriedDeeds === 'owed' ? awardedLines(state.deeds) : []),
 ];

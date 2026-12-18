@@ -103,14 +103,14 @@ export function roomsAfter(state: GameState): GameState {
   return { ...state, hive: { ...state.hive, nurses: Math.min(nurses, r.nurses), builders: Math.min(builders, r.builders), champions: Math.min(champions, r.champions) } };
 }
 
-/** How many of a `pool` of workers and soldiers are soldiers: the share, rounded, and no more than the front can `use` when the cap is on. */
-export function soldiersOf(pool: number, orders: Pick<Orders, 'soldiers' | 'capped'>, use: number): number {
+/** How many of a `pool` of workers and soldiers are soldiers: the share, rounded, and no more than the front can `use` when the tick box is on. */
+export function soldiersOf(pool: number, orders: Pick<Orders, 'soldiers' | 'onlyUsable'>, use: number): number {
   const share = Math.round((orders.soldiers / 100) * pool);
-  return Math.max(0, Math.min(pool, orders.capped ? Math.min(share, use) : share));
+  return Math.max(0, Math.min(pool, orders.onlyUsable ? Math.min(share, use) : share));
 }
 
 /** The castes of `hive` under `orders`, the front able to `use` so many soldiers: builders and nurses as kept, champions apart, the rest split by the soldiers' share every second. */
-export function castesOf(hive: Pick<HiveLife, 'brood' | 'builders' | 'nurses' | 'champions'>, orders: Pick<Orders, 'soldiers' | 'capped'>, use: number): Bees {
+export function castesOf(hive: Pick<HiveLife, 'brood' | 'builders' | 'nurses' | 'champions'>, orders: Pick<Orders, 'soldiers' | 'onlyUsable'>, use: number): Bees {
   const total = wholeBees(hive.brood);
   const pool = Math.max(0, total - hive.builders - hive.nurses - hive.champions);
   const soldiers = soldiersOf(pool, orders, use);
@@ -147,11 +147,11 @@ export const mayCastes = (state: GameState, soldiers: number): boolean => isShar
 /** `state` with the soldiers' share set: the hive keeps to it from now, so it moves bees at once. */
 export const setCastes = (state: GameState, soldiers: number): GameState => ({ ...state, orders: { ...state.orders, soldiers } });
 
-/** Whether `setCapped` would change something. */
-export const mayCapped = (state: GameState, capped: boolean): boolean => capped !== state.orders.capped;
+/** Whether `setOnlyUsable` would change something. */
+export const mayOnlyUsable = (state: GameState, onlyUsable: boolean): boolean => onlyUsable !== state.orders.onlyUsable;
 
-/** `state` with the cap on or off: no more soldiers than the front can use. */
-export const setCapped = (state: GameState, capped: boolean): GameState => ({ ...state, orders: { ...state.orders, capped } });
+/** `state` kept to what the front can use or off: no more soldiers than the front can use. */
+export const setOnlyUsable = (state: GameState, onlyUsable: boolean): GameState => ({ ...state, orders: { ...state.orders, onlyUsable } });
 
 /** Whether `setWant` would change something: all its room, or a whole number up to the caste's room, and not the one set. */
 export const mayWant = (state: GameState, caste: Kept, want: Want): boolean =>

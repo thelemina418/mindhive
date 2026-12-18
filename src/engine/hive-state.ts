@@ -64,7 +64,7 @@ export type Want = number | 'all';
  * The orders (spec 04, The tended hive, Orders): the caste mix, the push and
  * the rally marker (a cell's key or null). The caste mix is the soldiers'
  * share of the workers and soldiers together in whole percent (0 to 100 in
- * steps of 5), kept to every second; `capped`, never more soldiers than the
+ * steps of 5), kept to every second; `onlyUsable`, never more soldiers than the
  * front can use; what the nurses and the builders want of the new bees; and
  * which of the two is offered a new bee `first`. `buildUp` is the build-up
  * order, the cells of the buildings to build up, one level an entry, first
@@ -74,7 +74,7 @@ export type Want = number | 'all';
  */
 export interface Orders {
   readonly soldiers: number;
-  readonly capped: boolean;
+  readonly onlyUsable: boolean;
   readonly nurses: Want;
   readonly builders: Want;
   readonly first: Kept;
@@ -92,8 +92,8 @@ export interface OrderReadout {
   readonly effect: string | null;
 }
 
-/** A new attempt's orders, as played: the soldiers' share `TUNING.castes.soldiers` with the cap on, nurses first, both kept castes at all their room, the push `wide`, no rally marker, nothing in the build-up order, the champions' training on, and every wall a cell can hold kept. */
-export const DEFAULT_ORDERS: Orders = { soldiers: Math.round(TUNING.castes.soldiers * 100), capped: true, nurses: 'all', builders: 'all', first: 'nurses', push: 'wide', rally: null, buildUp: [], train: true, keep: 'all' };
+/** A new attempt's orders, as played: the soldiers' share `TUNING.castes.soldiers` kept to what the front can use, nurses first, both kept castes at all their room, the push `wide`, no rally marker, nothing in the build-up order, the champions' training on, and every wall a cell can hold kept. */
+export const DEFAULT_ORDERS: Orders = { soldiers: Math.round(TUNING.castes.soldiers * 100), onlyUsable: true, nurses: 'all', builders: 'all', first: 'nurses', push: 'wide', rally: null, buildUp: [], train: true, keep: 'all' };
 
 /** A held cell's wax (spec 02, The tended hive, Push back): the wax in its walls, filled from the innermost out, and how many of its walls have a scaffold. */
 export interface Walls {
