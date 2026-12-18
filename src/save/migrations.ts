@@ -1,4 +1,4 @@
-import { bounty, carriedDeedsOn, carriedOn, groundOf, HEART, heartOf, initialState, isPlanet, isShellId, layOut, shellById, startingHusks, TUNING, type Deeds } from '../engine/engine';
+import { begin, bounty, carriedDeedsOn, carriedOn, CONCEPTS, FLAGGED, groundOf, heartOf, initialState, isPlanet, isShellId, isVowId, layOut, NO_QUEEN, PUSHES, QUEEN_POWERS, shellById, type Deeds, type GameState, type Orders, type Queen } from '../engine/engine';
 import { D } from '../engine/num';
 import { encode } from './codec';
 import { deedsFit, isPlain } from './shape';
@@ -28,11 +28,12 @@ export interface SaveBlob {
 export const FORMAT = 'hive';
 
 /** The version a save is written at. Bump it, and add a migration, whenever the saved state's shape changes in a way old saves cannot load. */
-export const SAVE_VERSION = 18;
+export const SAVE_VERSION = 19;
 
 /**
  * Migrations, keyed by the version they upgrade from: `MIGRATIONS[n]` turns a
- * version-n blob into a version-(n+1) blob. A migration may meet a malformed
+ * version-n blob into a version-(n+1) blob, but 14 to 18, which each turn
+ * straight into 19. A migration may meet a malformed
  * state; it passes it on and the shape check rejects it.
  */
 export const MIGRATIONS: Readonly<Record<number, (blob: SaveBlob) => SaveBlob>> = {
@@ -78,59 +79,70 @@ export const MIGRATIONS: Readonly<Record<number, (blob: SaveBlob) => SaveBlob>> 
   12: (blob) => ({ ...blob, version: 13, state: withSites(blob.state) }),
   // 14 renames the threshold shell Propylaia (ADR 0020): her old id in the ladder, its defeats and the bivouac's choice, and her Grimoire entry's old name among those read, become hers. Nothing else moves.
   13: (blob) => ({ ...blob, version: 14, state: withPropylaia(blob.state) }),
-  // 15 brings the tended hive's castes and cell levels (#340), a stop-gap until #350 begins an attempt in progress again: the brood kept, no builders or nurses kept, a new attempt's caste mix with the soldiers' share kept, no cell levels, and the wax strength kind dropped with the hive's recovery.
-  14: (blob) => ({ ...blob, version: 15, state: withTendedCastes(blob.state) }),
-  // 16 brings strength in four kinds (#343): foragers and craft at level 0 beside the brood and stingers kept.
-  15: (blob) => ({ ...blob, version: 16, state: withFourKinds(blob.state) }),
-  // 17 brings buildings on points, their levels and the champions (#342), a stop-gap until #350 begins an attempt in progress again: the retired kinds dropped, standing or marked, with their counts and Grimoire entries; no building levels, an empty build-up order, the training on, no champions.
-  16: (blob) => ({ ...blob, version: 17, state: withBuildingPoints(blob.state) }),
-  // 18 brings her push back (#344): walls, her husks, the walls kept, wax processing and the chandlery.
-  17: (blob) => ({ ...blob, version: 18, state: withPushBack(blob.state) }),
+  // 19 brings the tended hive (spec 02, 04, 05 The tended hive; #350): an attempt in progress begins again on the same shell, and one plate says so. Versions 15 to 18 were written only by the tended hive's branch before #350, so each begins again the same way.
+  14: tendedHive,
+  15: tendedHive,
+  16: tendedHive,
+  17: tendedHive,
+  18: tendedHive,
 };
 
 /**
- * A version 17 state with her push back (#344), a stop-gap until #350
- * restarts an attempt in progress: on a shell that sends husks every held
- * cell but the Heart holds `wax.walls` full walls with their scaffolds, and
- * her first husk is due after her `every` seconds; every wall kept; wax
- * processing at level 0; no chandlery counted.
+ * A version 14 (to 18) blob with the tended hive's version 19 (#350). Every
+ * field an attempt holds is written afresh by the engine (`begin`,
+ * `attempt`), not as literals: the attempt begins again, as the engine
+ * begins one now, so a half-played hive is never migrated onto warmth and
+ * walls. Everything permanent is passed on untouched.
+ *
+ * Mid-attempt, the attempt on the shell attempted begins again as leaving
+ * the bivouac begins one: the same seed, the Queen's brood and honey, the
+ * attempt's own vows, a new caste mix with the push and the rally marker
+ * kept; and the plate is owed. In the bivouac the choice is kept and the
+ * attempt cleared as the swarm clears it, with no plate.
+ *
+ * Either way a session's or report's start is dropped (it counted an
+ * attempt that no longer is: the report shows its header and its breather
+ * banked), and the Grimoire's entries read and flags appeared keep only
+ * concepts that still are (the retired Fort and Spur go; Wax stays).
+ *
+ * Adding a field later: one the attempt or the orders hold reaches every
+ * save older than 19 through `attempt` and `DEFAULT_ORDERS` with no code
+ * here; the next version's migration writes it under what is there
+ * (`{ field: default, ...holder }`), never over it, so it is harmless on a
+ * state this one wrote. A permanent field is added by the next version's
+ * migration alone.
  */
-function withPushBack(state: unknown): unknown {
-  if (!isPlain(state)) return state;
-  const shell = isPlain(state.ladder) && isShellId(state.ladder.shell) ? shellById(state.ladder.shell) : null;
-  const cells = isPlain(state.map) && isPlain(state.map.cells) ? state.map.cells : {};
-  const full = { wax: TUNING.wax.walls * TUNING.wax.wall, scaffolds: TUNING.wax.walls };
-  const walls = shell?.husks ? Object.fromEntries(Object.entries(cells).filter(([k, c]) => k !== HEART && isPlain(c) && c.side === 'hive').map(([k]) => [k, full])) : {};
-  const husks = shell === null ? { next: 0, flying: [] } : startingHusks(shell);
-  const counts = (byKind: unknown): unknown => (isPlain(byKind) ? { chandlery: 0, ...byKind } : byKind);
-  const counted = (holder: unknown): unknown => (isPlain(holder) ? { ...holder, deployed: counts(holder.deployed), buildingsLost: counts(holder.buildingsLost) } : holder);
-  const start = (holder: unknown): unknown => (isPlain(holder) && isPlain(holder.from) ? { ...holder, from: counted(holder.from) } : holder);
-  const orders = isPlain(state.orders) ? { keep: 'all', ...state.orders } : state.orders;
-  const strength = isPlain(state.strength) && isPlain(state.strength.levels) ? { ...state.strength, levels: { waxProcessing: 0, ...state.strength.levels } } : state.strength;
-  return { ...state, walls, husks, orders, strength, hive: counted(state.hive), session: start(state.session), report: start(state.report) };
+function tendedHive(blob: SaveBlob): SaveBlob {
+  return { ...blob, version: 19, state: begunAgain(blob.state) };
 }
 
-/** A version 15 state with foragers and craft at level 0 beside its brood and stingers; a level already there is kept. */
-function withFourKinds(state: unknown): unknown {
-  if (!isPlain(state) || !isPlain(state.strength) || !isPlain(state.strength.levels)) return state;
-  return { ...state, strength: { ...state.strength, levels: { foragers: 0, craft: 0, ...state.strength.levels } } };
-}
-
-/** The kinds #342 retired (spec 04, The tended hive): a version 16 save may hold them, standing, marked or counted. */
-const RETIRED = ['fort', 'spur'];
-
-/** A version 16 state with buildings on points: the retired kinds dropped, the counts by kind recast, building levels, the build-up order, the training and champions. */
-function withBuildingPoints(state: unknown): unknown {
-  if (!isPlain(state)) return state;
-  const kept = (placed: unknown): unknown => (isPlain(placed) ? Object.fromEntries(Object.entries(placed).filter(([, kind]) => !RETIRED.includes(kind as string))) : placed);
-  const counts = (byKind: unknown): unknown =>
-    isPlain(byKind) ? { nursery: 0, lodge: 0, armoury: 0, comb: byKind.comb, nectary: byKind.nectary } : byKind;
-  const counted = (holder: unknown): unknown => (isPlain(holder) ? { ...holder, deployed: counts(holder.deployed), buildingsLost: counts(holder.buildingsLost) } : holder);
-  const start = (holder: unknown): unknown => (isPlain(holder) && isPlain(holder.from) ? { ...holder, from: counted(holder.from) } : holder);
-  const hive = isPlain(state.hive) ? { ...(counted(state.hive) as object), champions: 0, raising: false } : state.hive;
-  const orders = isPlain(state.orders) ? { ...state.orders, buildUp: [], train: true } : state.orders;
-  const grimoire = isPlain(state.grimoire) && Array.isArray(state.grimoire.seen) ? { ...state.grimoire, seen: state.grimoire.seen.filter((c: unknown) => c !== 'Fort' && c !== 'Spur') } : state.grimoire;
-  return { ...state, buildings: kept(state.buildings), sites: kept(state.sites), buildingLevels: {}, hive, orders, grimoire, session: start(state.session), report: start(state.report) };
+/** A version 14 to 18 state with its attempt begun again, or cleared in the bivouac; a state whose shell, seed, Queen, vows or orders don't fit is passed on for the shape check to reject. */
+function begunAgain(state: unknown): unknown {
+  if (!isPlain(state) || !isPlain(state.ladder) || !isPlain(state.map) || !isPlain(state.orders)) return state;
+  const { shell } = state.ladder;
+  const { seed } = state.map;
+  const { push, rally } = state.orders;
+  const queen = state.queen;
+  const vows: unknown = state.vows;
+  if (!isShellId(shell) || typeof seed !== 'number' || !isPlain(queen) || !QUEEN_POWERS.every((p) => typeof queen[p] === 'number')) return state;
+  if (!Array.isArray(vows) || !vows.every(isVowId) || !(PUSHES as readonly unknown[]).includes(push) || !(rally === null || typeof rally === 'string')) return state;
+  const held = { map: { seed }, queen: queen as unknown as Queen, orders: { push, rally } as Pick<Orders, 'push' | 'rally'> };
+  const inBivouac = state.bivouac !== null;
+  // In the bivouac the attempt is cleared as the swarm clears it: no Queen's brood or honey, no vows, no Temenos mark, until leaving.
+  const begun = begin(inBivouac ? { ...held, queen: NO_QUEEN } : held, shell, inBivouac ? [] : vows);
+  const known = (list: unknown, among: readonly string[]): unknown => (Array.isArray(list) ? list.filter((c) => among.includes(c)) : list);
+  const grimoire = isPlain(state.grimoire) ? { ...state.grimoire, seen: known(state.grimoire.seen, CONCEPTS), flagged: known(state.grimoire.flagged, FLAGGED) } : state.grimoire;
+  // A session's start is null with none kept; a report's is absent, as on a report from an older save.
+  const session = isPlain(state.session) ? { ...state.session, from: null } : state.session;
+  const report = isPlain(state.report) ? (({ from: _, ...rest }) => rest)(state.report) : state.report;
+  return {
+    ...state,
+    ...(encode(begun as unknown as GameState) as object),
+    grimoire,
+    session,
+    report,
+    beganAgain: inBivouac ? 'never' : 'owed',
+  };
 }
 
 /** The threshold shell's id and Grimoire entry before ADR 0020 renamed her. */
@@ -145,19 +157,6 @@ function withPropylaia(state: unknown): unknown {
   const ladder = isPlain(state.ladder) ? { ...state.ladder, shell: id(state.ladder.shell), defeats: Array.isArray(state.ladder.defeats) ? state.ladder.defeats.map(named) : state.ladder.defeats } : state.ladder;
   const grimoire = isPlain(state.grimoire) && Array.isArray(state.grimoire.seen) ? { ...state.grimoire, seen: state.grimoire.seen.map((c: unknown) => (c === OLD_ENTRY ? 'Propylaia' : c)) } : state.grimoire;
   return { ...state, ladder, bivouac: named(state.bivouac), grimoire };
-}
-
-/** A version 14 state with the tended hive's castes, caste mix and cell levels in place of the caste broods and the nurse share. */
-function withTendedCastes(state: unknown): unknown {
-  if (!isPlain(state)) return state;
-  // A version 14 hive keeps no builders or nurses; a caste or order already in the new shape is kept as it is.
-  const kept = (x: unknown): unknown => (typeof x === 'number' ? x : 0);
-  const hive = isPlain(state.hive) ? (({ soldierBrood: _s, nurseBrood: _n, ...rest }) => ({ ...rest, builders: kept(rest.builders), nurses: kept(rest.nurses) }))(state.hive) : state.hive;
-  const orders = isPlain(state.orders)
-    ? { capped: true, nurses: 'all', builders: 'all', first: 'nurses', ...(({ nurses: share, ...rest }) => (typeof share === 'number' ? rest : { ...rest, nurses: share }))(state.orders) }
-    : state.orders;
-  const strength = isPlain(state.strength) && isPlain(state.strength.levels) ? { ...state.strength, levels: (({ wax: _w, ...rest }) => rest)(state.strength.levels) } : state.strength;
-  return { ...state, hive, orders, strength, levels: {} };
 }
 
 /** A version 12 state with sites and the Temenos mark in place of the build plan: the standing buildings kept, no sites, the mark `none`, and `Build plan` no longer among the entries read. */

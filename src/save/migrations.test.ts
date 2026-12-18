@@ -1,15 +1,18 @@
 import { describe, expect, it } from 'vitest';
 import { createSaveStore } from './store';
 import { encode } from './codec';
-import { envelopeSeed } from './migrations';
+import { envelopeSeed, SAVE_VERSION } from './migrations';
 import { importBuilt } from './built-import';
-import { advanceTo, bees, heartOf, initialState, layOut, returnReport, shellById, type GameState, type ReportStart } from '../engine/engine';
+import { advanceTo, initialState, layOut, returnReport, shellById, type GameState } from '../engine/engine';
 import { acted, focusing, habited } from '../engine/cadence.test-helper';
 import { focusingPlaced, saved, savedMore } from '../engine/saved.test-helper';
 
 const MIN = 60_000;
-import { BUILT_V30, fakeStorage, KEY, played, pushedBack } from './store.test-helper';
+import { begunAgain, BUILT_V30, fakeStorage, KEY, played } from './store.test-helper';
 import { LILITH } from '../engine/ground.test-helper';
+
+/** `state` as text saved at the version now, for the shape check alone: a save older than 19 begins its attempt again (#350). */
+const now = (state: unknown): string => JSON.stringify({ format: 'hive', version: SAVE_VERSION, revision: 1, savedAt: 0, state: encode(state as GameState) });
 
 /** `played` as version 1 saved it: no map, and no hive life. */
 const v1 = (savedAt: number, revision: number) => {
@@ -18,10 +21,9 @@ const v1 = (savedAt: number, revision: number) => {
 };
 
 describe('version 2 of the save: the map', () => {
-  it('migrates a version 1 save to a laid-out Lilith, seeded from its envelope', () => {
+  it('migrates a version 1 save to a laid-out Lilith, seeded from its envelope, where version 19 begins its attempt again', () => {
     const loaded = createSaveStore(fakeStorage({ [KEY]: v1(1_765_000_000_000, 4) })).load();
-    // Version 7 gave it the orders of then, 35% soldiers, and version 15 keeps the soldiers' share.
-    expect(loaded).toEqual({ ...played, map: layOut(envelopeSeed(1_765_000_000_000, 4), LILITH), orders: { ...played.orders, soldiers: 35 } });
+    expect(loaded).toEqual(begunAgain({ ...played, map: layOut(envelopeSeed(1_765_000_000_000, 4), LILITH) }));
   });
 
   it('lays out the same Lilith for the same envelope, and another for another', () => {
@@ -39,7 +41,7 @@ describe('version 2 of the save: the map', () => {
   it('round-trips a map exactly, holds included', () => {
     const state = { ...played, map: initialState(99, 'lilith').map };
     const text = createSaveStore(fakeStorage()).exportText(state);
-    expect(JSON.parse(text).version).toBe(18);
+    expect(JSON.parse(text).version).toBe(SAVE_VERSION);
     expect(createSaveStore(fakeStorage()).importText(text)).toEqual({ ok: true, state });
   });
 
@@ -52,7 +54,7 @@ describe('version 2 of the save: the map', () => {
       { ...fresh.map, cells: { ...fresh.map.cells, '0,0': { side: 'hive', hold: fresh.map.cells['0,0']!.hold, yield: 3 } } },
     ];
     for (const map of bad) {
-      const text = JSON.stringify({ format: 'hive', version: 3, revision: 1, savedAt: 0, state: encode({ ...fresh, map }) });
+      const text = now({ ...fresh, map });
       expect(createSaveStore(fakeStorage()).importText(text)).toEqual({ ok: false, refusal: 'unreadable' });
     }
   });
@@ -65,9 +67,8 @@ describe('version 3 of the save: the hive’s life', () => {
     return JSON.stringify({ format: 'hive', version: 2, revision: 1, savedAt: 0, state: encode(state) });
   };
 
-  it('migrates a version 2 save to a new game’s hive', () => {
-    // Version 7 gave it the orders of then, 35% soldiers, and version 15 keeps the soldiers' share.
-    expect(createSaveStore(fakeStorage({ [KEY]: v2() })).load()).toEqual({ ...played, hive: initialState().hive, orders: { ...played.orders, soldiers: 35 } });
+  it('migrates a version 2 save, its attempt begun again by version 19', () => {
+    expect(createSaveStore(fakeStorage({ [KEY]: v2() })).load()).toEqual(begunAgain(played));
   });
 
   it('round-trips the brood and the carried remainder exactly', () => {
@@ -91,17 +92,9 @@ describe('version 3 of the save: the hive’s life', () => {
       { brood: 20, carry: 0, ...ok, played: 10, lost: -1 },
     ];
     for (const hive of wrong) {
-      const text = JSON.stringify({ format: 'hive', version: 6, revision: 1, savedAt: 0, state: encode({ ...initialState(), hive }) });
+      const text = now({ ...initialState(), hive });
       expect(createSaveStore(fakeStorage()).importText(text)).toEqual({ ok: false, refusal: 'unreadable' });
     }
-  });
-});
-
-describe('version 4 of the save: the front’s word', () => {
-  it('migrates a version 3 save to nothing played, no ground gained or lost', () => {
-    const v3 = JSON.stringify({ format: 'hive', version: 3, revision: 1, savedAt: 0, state: encode({ ...played, hive: { brood: 61.25, carry: 420 } }) });
-    // Version 15 keeps no builders or nurses, and the soldiers' share version 7 gave it, 35%.
-    expect(createSaveStore(fakeStorage({ [KEY]: v3 })).load()).toEqual({ ...played, orders: { ...played.orders, soldiers: 35 }, hive: { brood: 61.25, builders: 0, nurses: 0, champions: 0, raising: false, carry: 420, played: 0, gained: null, lost: null, cellsTaken: 0, cellsLost: 0, fellAt: null, deployed: { nursery: 0, lodge: 0, armoury: 0, comb: 0, chandlery: 0, nectary: 0 }, buildingsLost: { nursery: 0, lodge: 0, armoury: 0, comb: 0, chandlery: 0, nectary: 0 } } });
   });
 });
 
@@ -114,29 +107,10 @@ describe('version 5 of the save: the return report', () => {
     return JSON.stringify({ format: 'hive', version: 4, revision: 1, savedAt: 0, state: encode({ ...state, hive, session, report }) });
   };
 
-  it('counts the ground beyond the starting ground as taken, none lost, and no fall while Lilith stands', () => {
-    const played50 = acted(advanceTo(focusing(50), 50 * MIN), { type: 'endFocus', at: 50 * MIN });
-    // The hive takes 5 cells in the 50 minutes played (#344); three more of hers are crafted held, so 8 beyond the starting ground.
-    const taken = Object.entries(played50.map.cells)
-      .filter(([k, c]) => c.side === 'shell' && k !== heartOf(LILITH))
-      .slice(0, 3)
-      .map(([k, c]) => [k, { ...c, side: 'hive' as const }]);
-    const ended = { ...played50, map: { ...played50.map, cells: { ...played50.map.cells, ...Object.fromEntries(taken) } } };
-    const loaded = createSaveStore(fakeStorage({ [KEY]: v4(ended) })).load()!;
-    // Version 7 counts nothing deployed before it (spec 04).
-    expect(loaded.hive).toEqual({ ...ended.hive, cellsTaken: 8, cellsLost: 0, fellAt: null, deployed: { nursery: 0, lodge: 0, armoury: 0, comb: 0, chandlery: 0, nectary: 0 }, buildingsLost: { nursery: 0, lodge: 0, armoury: 0, comb: 0, chandlery: 0, nectary: 0 } });
-  });
-
   it('keeps a report as its header and the breather it banked, and a session under way with no start', () => {
     const ended = acted(advanceTo(focusing(50), 50 * MIN), { type: 'endFocus', at: 50 * MIN });
     expect(returnReport(createSaveStore(fakeStorage({ [KEY]: v4(ended) })).load()!).map((l) => l.kind)).toEqual(['header', 'banked']);
     expect(createSaveStore(fakeStorage({ [KEY]: v4(played) })).load()!.session.from).toBeNull();
-  });
-
-  it('gives a fallen Lilith the step played as her fall', () => {
-    const cells = Object.fromEntries(Object.entries(played.map.cells).map(([k, c]) => [k, { ...c, side: 'hive' as const }]));
-    const fallen = { ...played, map: { ...played.map, cells }, hive: { ...played.hive, played: 900 } };
-    expect(createSaveStore(fakeStorage({ [KEY]: v4(fallen) })).load()!.hive.fellAt).toBe(900);
   });
 
   it('round-trips a report with its start exactly', () => {
@@ -148,7 +122,7 @@ describe('version 5 of the save: the return report', () => {
   it('refuses a report start of the wrong shape', () => {
     const state = acted(advanceTo(focusing(50), 50 * MIN), { type: 'endFocus', at: 50 * MIN });
     const report = { ...state.report!, from: { ...state.report!.from!, honey: 5 } };
-    const text = JSON.stringify({ format: 'hive', version: 6, revision: 1, savedAt: 0, state: encode({ ...state, report }) });
+    const text = now({ ...state, report });
     expect(createSaveStore(fakeStorage()).importText(text)).toEqual({ ok: false, refusal: 'unreadable' });
   });
 });
@@ -161,8 +135,7 @@ describe('version 6 of the save: the Grimoire', () => {
   };
 
   it('migrates a version 5 save to nothing read and nothing flagged', () => {
-    // Version 7 gave it the orders of then, 35% soldiers, and version 15 keeps the soldiers' share.
-    expect(createSaveStore(fakeStorage({ [KEY]: v5(played) })).load()).toEqual({ ...played, grimoire: { seen: [], flagged: [] }, orders: { ...played.orders, soldiers: 35 } });
+    expect(createSaveStore(fakeStorage({ [KEY]: v5(played) })).load()).toEqual(begunAgain({ ...played, grimoire: { seen: [], flagged: [] } }));
   });
 
   it('round-trips the entries read and the concepts flagged exactly', () => {
@@ -174,42 +147,13 @@ describe('version 6 of the save: the Grimoire', () => {
   it('refuses a Grimoire of the wrong shape', () => {
     const wrong = [{ seen: ['Tree'], flagged: [] }, { seen: [], flagged: ['Heart'] }, { seen: 'Heart', flagged: [] }, { seen: [] }];
     for (const grimoire of wrong) {
-      const text = JSON.stringify({ format: 'hive', version: 6, revision: 1, savedAt: 0, state: encode({ ...played, grimoire }) });
+      const text = now({ ...played, grimoire });
       expect(createSaveStore(fakeStorage()).importText(text)).toEqual({ ok: false, refusal: 'unreadable' });
     }
   });
 });
 
-/** A return report's start as version 6 kept it: no deployments or buildings lost. */
-const startV6 = (from: ReportStart | null | undefined) => {
-  if (!from) return from;
-  const { deployed: _, buildingsLost: __, ...rest } = from;
-  return rest;
-};
-
-/** `state` as version 6 saved it: no orders, no builders or nurses, no buildings, no build plan or sites, no cell levels, and no deployments or losses counted. */
-const v6 = (state: GameState) => {
-  const { orders: _, buildings: __, sites: ___, temenos: _t, levels: _v, ...rest } = state;
-  const { builders: _b, nurses: _n, deployed: _d, buildingsLost: _l, ...hive } = state.hive;
-  const report = state.report && { ...state.report, from: startV6(state.report.from) };
-  const session = { ...state.session, from: startV6(state.session.from) };
-  return JSON.stringify({ format: 'hive', version: 6, revision: 1, savedAt: 0, state: encode({ ...rest, hive, report, session }) });
-};
-
 describe('version 7 of the save: the orders', () => {
-  it('migrates a version 6 save to the orders of then, 35% soldiers, and through version 15 to no builders or nurses', () => {
-    // Three minutes: short of the first comb's honey, as a version 6 game never deployed.
-    const ended = acted(advanceTo(focusing(50), 3 * MIN), { type: 'endFocus', at: 3 * MIN });
-    const loaded = createSaveStore(fakeStorage({ [KEY]: v6(ended) })).load()!;
-    // Version 15 gives a new attempt's caste mix and keeps the soldiers' share version 7 gave.
-    expect(loaded.orders).toEqual({ soldiers: 35, capped: true, nurses: 'all', builders: 'all', first: 'nurses', push: 'wide', rally: null, buildUp: [], train: true, keep: 'all' });
-    expect(loaded.hive).toEqual({ ...ended.hive, builders: 0, nurses: 0 });
-    expect(bees(loaded)).toMatchObject({ total: Math.floor(ended.hive.brood), builders: 0, nurses: 0 });
-    // Version 15 keeps no cell levels.
-    expect(loaded.levels).toEqual({});
-    expect({ ...loaded, hive: ended.hive, orders: ended.orders, levels: ended.levels }).toEqual(pushedBack(ended));
-  });
-
   it('round-trips the orders, the rally marker and the soldier brood exactly', () => {
     const state = acted(
       advanceTo(focusing(50), 50 * MIN),
@@ -251,7 +195,7 @@ describe('version 7 of the save: the orders', () => {
       { ...fresh, hive: { ...fresh.hive, builders: fresh.hive.brood, nurses: 1 } },
     ];
     for (const state of wrong) {
-      const text = JSON.stringify({ format: 'hive', version: 18, revision: 1, savedAt: 0, state: encode(state) });
+      const text = now(state);
       expect(createSaveStore(fakeStorage()).importText(text)).toEqual({ ok: false, refusal: 'unreadable' });
     }
   });
@@ -268,28 +212,16 @@ describe('buildings on points in the save (spec 04, The tended hive)', () => {
       { ...fresh, buildingLevels: { '1,0': { level: 1, work: 0 } } },
     ];
     for (const state of wrong) {
-      const text = JSON.stringify({ format: 'hive', version: 18, revision: 1, savedAt: 0, state: encode(state) });
+      const text = now(state);
       expect(createSaveStore(fakeStorage()).importText(text)).toEqual({ ok: false, refusal: 'unreadable' });
     }
     const right = { ...fresh, buildings: { '1,0': 'lodge' as const }, buildingLevels: { '1,0': { level: 3, work: 0 } } };
-    const text = JSON.stringify({ format: 'hive', version: 18, revision: 1, savedAt: 0, state: encode(right) });
+    const text = now(right);
     expect(createSaveStore(fakeStorage()).importText(text)).toEqual({ ok: true, state: right });
   });
 });
 
 describe('version 7 of the save: the buildings', () => {
-  it('migrates a version 6 save to no buildings and nothing deployed (and through version 13 to no sites)', () => {
-    const ended = acted(advanceTo(focusing(50), 3 * MIN), { type: 'endFocus', at: 3 * MIN });
-    const loaded = createSaveStore(fakeStorage({ [KEY]: v6(ended) })).load()!;
-    expect(loaded.buildings).toEqual({});
-    expect(loaded.sites).toEqual({});
-    expect(loaded.hive.deployed).toEqual({ nursery: 0, lodge: 0, armoury: 0, comb: 0, chandlery: 0, nectary: 0 });
-    expect(loaded.hive.buildingsLost).toEqual({ nursery: 0, lodge: 0, armoury: 0, comb: 0, chandlery: 0, nectary: 0 });
-    // The report owed keeps its start, which reads nothing deployed or lost.
-    expect(loaded.report).toEqual(ended.report);
-    expect(returnReport(loaded)).toEqual(returnReport(ended));
-  });
-
   it('round-trips the buildings and the deployments exactly', () => {
     // An armoury stands at once on a new game's point, with a level ordered: in the session it rises a level and trains a champion.
     const state = acted(advanceTo(focusingPlaced(acted(habited(), { type: 'place', kind: 'armoury', cell: '0,1', at: 0 }, { type: 'orderLevel', cell: '0,1', at: 0 }), [], 50), 50 * MIN), { type: 'endFocus', at: 50 * MIN });
@@ -313,30 +245,13 @@ describe('version 7 of the save: the buildings', () => {
       { ...fresh, hive: { ...fresh.hive, buildingsLost: undefined as never } },
     ];
     for (const state of wrong) {
-      const text = JSON.stringify({ format: 'hive', version: 7, revision: 1, savedAt: 0, state: encode(state) });
+      const text = now(state);
       expect(createSaveStore(fakeStorage()).importText(text)).toEqual({ ok: false, refusal: 'unreadable' });
     }
   });
 });
 
 describe('version 8 of the save: strength', () => {
-  /** `state` as version 7 saved it: no strength. */
-  const v7 = (state: GameState) => {
-    const { strength: _, ...rest } = state;
-    return JSON.stringify({ format: 'hive', version: 7, revision: 1, savedAt: 0, state: encode(rest) });
-  };
-
-  it('migrates a version 7 save to no levels and no points bought, the rest as it was', () => {
-    const ended = acted(advanceTo(focusing(50), 50 * MIN), { type: 'endFocus', at: 50 * MIN });
-    const loaded = createSaveStore(fakeStorage({ [KEY]: v7(ended) })).load()!;
-    // Version 8 wrote a wax level of 0 too; version 15 drops the wax kind, and version 16 adds foragers and craft.
-    expect(loaded.strength).toEqual({ levels: { foragers: 0, craft: 0, stingers: 0, brood: 0, waxProcessing: 0 }, points: 0 });
-    // Version 15 keeps no cell levels; the builders the save kept are kept.
-    expect(loaded).toEqual(pushedBack({ ...ended, levels: {} }));
-    // The report owed reads no strength.
-    expect(returnReport(loaded)).toEqual(returnReport(ended));
-  });
-
   it('round-trips the levels held exactly', () => {
     // 150 minutes saved and 30 more cover levels of every kind.
     const at = 180 * MIN;
@@ -367,7 +282,7 @@ describe('version 8 of the save: strength', () => {
       { ...fresh, strength: undefined as never },
     ];
     for (const state of wrong) {
-      const text = JSON.stringify({ format: 'hive', version: 8, revision: 1, savedAt: 0, state: encode(state) });
+      const text = now(state);
       expect(createSaveStore(fakeStorage()).importText(text)).toEqual({ ok: false, refusal: 'unreadable' });
     }
   });

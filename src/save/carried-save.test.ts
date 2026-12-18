@@ -3,7 +3,8 @@ import { createSaveStore } from './store';
 import { encode } from './codec';
 import { importBuilt } from './built-import';
 import { initialState, type GameState } from '../engine/engine';
-import { BUILT_V30, fakeStorage, KEY, played } from './store.test-helper';
+import { begunAgain, BUILT_V30, fakeStorage, KEY, played } from './store.test-helper';
+import { SAVE_VERSION } from './migrations';
 
 const H = 3600;
 
@@ -20,15 +21,15 @@ describe('version 10 of the save: the carried plate (spec 07)', () => {
     expect(initialState().carried).toBe('never');
   });
 
-  it('migrates a version 9 save whose planet time grants an option to the plate owed, the rest as it was', () => {
+  it('migrates a version 9 save whose planet time grants an option to the plate owed, the rest as it was, its attempt begun again by version 19', () => {
     // ☉ 5.5h is level 3, its first allowance point.
     const state: GameState = { ...played, planetTime: { Sun: 5.5 * H }, credited: 5.5 * H };
-    expect(load(v9(state))).toEqual({ ...state, carried: 'owed' });
+    expect(load(v9(state))).toEqual(begunAgain({ ...state, carried: 'owed' }));
   });
 
-  it('migrates a version 9 save whose planet time grants none to the plate never owed, the rest as it was', () => {
+  it('migrates a version 9 save whose planet time grants none to the plate never owed, the rest as it was, its attempt begun again by version 19', () => {
     // `played`: ☉ 1.5h and ☿ 10 minutes, below any option.
-    expect(load(v9(played))).toEqual({ ...played, carried: 'never' });
+    expect(load(v9(played))).toEqual(begunAgain({ ...played, carried: 'never' }));
   });
 
   it('the built-save import owes it when the imported planet time grants an option', () => {
@@ -46,7 +47,7 @@ describe('version 10 of the save: the carried plate (spec 07)', () => {
     for (const carried of ['owed', 'seen', 'never'] as const) {
       const state = { ...played, carried };
       const text = createSaveStore(fakeStorage()).exportText(state);
-      expect(JSON.parse(text).version).toBe(18);
+      expect(JSON.parse(text).version).toBe(SAVE_VERSION);
       expect(createSaveStore(fakeStorage()).importText(text)).toEqual({ ok: true, state });
     }
   });

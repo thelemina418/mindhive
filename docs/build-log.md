@@ -6178,6 +6178,26 @@ No pace change: UI only.
 
 **Layout**: the frame is unchanged (the table is empty, and a line would take the Inspector's place at its size), so `npm run measure -- --layout` was not run.
 
+### #350 The save for the tended hive: a new version, and an attempt in progress begins again
+
+**Built**: spec 04's **An attempt in progress when the tended hive arrives begins again** (The tended hive, Not settled by the prototype).
+
+- **Version 19** (`src/save/migrations.ts`, `tendedHive`) replaces #340–#344's stop-gaps (versions 15 to 18: `withTendedCastes`, `withFourKinds`, `withBuildingPoints`, `withPushBack`, and `pushedBack` in the test helper). A version 14 save mid-attempt begins its attempt again on the same shell, from the same seed, as leaving the bivouac begins one (`begin` in `bivouac.ts`, now shared with `leaveBivouac`): the Queen's brood and honey, the attempt's own vows, a new caste mix with the push and the rally marker kept, the Temenos mark if she holds it. Planet time, habits, history, royal jelly, Queen powers, deeds and plates, defeats and vows are passed on untouched. Everything the tended hive adds (cell levels and work, walls and scaffolds, her husks, the caste mix, the build-up order, building levels, champions and their training, walls to keep) is written fresh by the engine.
+- **One plate** (`engine/began-again.ts`, `ui/BegunAgain.tsx`, the `seeBeganAgain` action): `beganAgain` is a `CarriedPlate` (`owed`, `seen`, `never`), owed only by a save begun again, shown after the Opening and the carried plate, with the carried plate's look: `Lilith · the attempt begins again under the hive’s new rules` and `Nothing lasting was lost · planet time, habits, royal jelly, Queen powers, achievements, shells defeated, vows`.
+- **In the bivouac** the choice is kept and the attempt cleared as the swarm clears it, with no plate. **The built game's import** lays its hive out with `attempt` from the envelope's seed, so its walls and husks are the new rules' (it laid out only the map before).
+- **Fixtures** `src/save/fixtures/v14-mid-attempt.save.json` and `v14-bivouac.save.json`, written by master's code at version 14 (a fort, a spur site, wax at 2, Fort, Spur and Wax read, Adamant, Propylaia fallen), then marked past the Opening. `src/save/tended-hive-save.test.ts` and `src/ui/began-again.test.tsx` cover them.
+
+**Improvised**
+
+- Versions 15 to 18 were written only by this branch; each now begins again the same way as 14 (`MIGRATIONS[14..18]` all go straight to 19), so no save is refused as from an unknown version.
+- The restart is written by the engine (`begin`, `attempt`, `DEFAULT_ORDERS`), not as literals: it is a new attempt as the engine begins one. **Adding a field later**: a field the attempt or the orders hold reaches every save older than 19 with no migration code; the next version's migration writes it under what is there (`{ field: default, ...holder }`) so it is harmless on a state version 19 wrote. A permanent field (a report counter in `ReportStart`, say) needs only the next version's migration, since version 19 drops every start.
+- A session's start is set to null and a report's start removed, as on older saves: a report owed shows its header and its breather banked.
+- The Grimoire's entries read and flags keep only concepts that still are: Fort and Spur go, Wax stays (it names the walls now).
+- The soldiers' share resets to the default with the caste mix, as leaving the bivouac does.
+- Tests of the older migrations whose effects were on the attempt (the map's hive, the front's word, the report's counts, the orders and buildings of version 7, strength at 8, kinds at 11, sites at 13, and the stop-gaps) are removed; those of permanent fields now expect the attempt begun again (`begunAgain` in `store.test-helper.ts`); refusal tests write at the version now.
+
+**Pace**: not run (the ticket says so).
+
 **Checks**: `npm run check`, `npm test`.
 
 ### #349 What rested on the fort and the spur: the threshold's powers, Mars, Saturn, Votum and Unwalled

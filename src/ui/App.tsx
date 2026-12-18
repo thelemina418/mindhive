@@ -1,6 +1,6 @@
 import { useSignal, type ReadonlySignal, type Signal } from '@preact/signals';
 import { useEffect, useRef } from 'preact/hooks';
-import { goal, hasUnseen, inBivouac, permits, waitsFor, showsCarried, showsOpening, type Action, type BuildingKind, type GameState, type HekateTopic } from '../engine/engine';
+import { goal, hasUnseen, inBivouac, permits, waitsFor, showsBeganAgain, showsCarried, showsOpening, type Action, type BuildingKind, type GameState, type HekateTopic } from '../engine/engine';
 import type { Refusal } from '../save/store';
 import { AlmanacView } from './Almanac';
 import { ledgerLines } from './inspect';
@@ -15,6 +15,7 @@ import { SessionBar } from './SessionBar';
 import { Reports } from './ReturnReport';
 import { Opening } from './Opening';
 import { Carried } from './Carried';
+import { BegunAgain } from './BegunAgain';
 import { Grimoire, type Page } from './Grimoire';
 import { Column } from './Column';
 import { disclose, pageDisclosure } from './disclosure';
@@ -97,6 +98,7 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves, h
   const bivouac = inBivouac(s);
   if (showsOpening(s)) return <Opening dispatch={dispatch} now={now} />;
   if (showsCarried(s)) return <Carried state={s} dispatch={dispatch} now={now} />;
+  if (showsBeganAgain(s)) return <BegunAgain state={s} dispatch={dispatch} now={now} />;
   const lines = disclose(page.current, s, hekate);
   // The cell the Inspector reads; with none, its blank strip is where Hekate's lines are shown (#346).
   const inspected = pointed.value ?? selected.value;
