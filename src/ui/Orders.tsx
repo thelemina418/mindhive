@@ -12,7 +12,7 @@
  * the Inspector. Every control asks `permits`, so all are drawn disabled in
  * focus; the readouts stay live.
  */
-import { casteReadout, KEPT, ordersReadout, permits, PUSHES, room, SHARE_STEP, showsNurses, type Action, type GameState, type Intent, type Kept, type OrderReadout, type Want } from '../engine/engine';
+import { casteReadout, KEPT, ordersReadout, permits, PUSHES, room, SHARE_STEP, showsNurses, waitsFor, type Action, type GameState, type Intent, type Kept, type OrderReadout, type Want } from '../engine/engine';
 import { sender } from './send';
 
 export interface OrdersProps {
@@ -69,7 +69,8 @@ function KeptRows({ s, send, caste }: { s: GameState; send: (intent: Intent) => 
     <>
       <StepRow r={c.kept[caste]} s={s} send={send} fewer={[`Fewer ${caste}`, move(-1)]} more={[`More ${caste}`, move(1)]} />
       <StepRow r={c.wants[caste]} s={s} send={send} fewer={[`Hatch fewer ${caste}`, wanting(stepWant(want, roomFor, -1))]} more={[`Hatch more ${caste}`, wanting(stepWant(want, roomFor, 1))]}>
-        <button type="button" aria-pressed={want === 'all'} disabled={want !== 'all' && permits(s, all) !== true} onClick={() => send(all)}>
+        {/* Pressed while it is the want, and drawn disabled, as every order is, while it waits. */}
+        <button type="button" aria-pressed={want === 'all'} disabled={waitsFor(s, 'setWant') !== null || (want !== 'all' && permits(s, all) !== true)} onClick={() => send(all)}>
           all its room
         </button>
       </StepRow>

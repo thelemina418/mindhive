@@ -31,18 +31,20 @@ describe('where the plain player places a comb', () => {
 });
 
 describe('where the plain player places a fort', () => {
-  // The hive holds the Heart's three cells on the map and 2,0: its front is 0,1 1,-1 and 1,0 (pushed
-  // 0.2406/s each) and 2,0 (0.5414/s).
+  // The hive holds the Heart's three cells on the map and 2,0: its front is 0,1, 1,-1, 1,0 and 2,0.
   const front = (): GameState => crafted({ '2,0': { side: 'hive', hold: D(100) } });
 
-  it('takes the free hive front cell with the most push back on it', () => {
-    expect(siteFor(front(), 'fort')).toBe('2,0');
-    // A fort on 1,0 covers every front cell: still the hardest pressed.
-    expect(siteFor({ ...front(), buildings: { '1,0': 'fort' } }, 'fort')).toBe('2,0');
+  it('takes a free hive front cell, ties toward the rally marker, then by key', () => {
+    // No rule reads push back now (#340): with no fort standing, the four front cells tie.
+    expect(siteFor(front(), 'fort')).toBe('0,1');
+    // From 2,1 along the ground: 2,0 is 1 cell, the rest further.
+    expect(siteFor(acted(front(), { type: 'setRally', rally: '2,1', at: 0 }), 'fort')).toBe('2,0');
+    // A fort on 1,0 covers every front cell: the rest tie again.
+    expect(siteFor({ ...front(), buildings: { '1,0': 'fort' } }, 'fort')).toBe('0,1');
   });
 
   it('prefers a cell no fort covers, ties toward the rally marker, then by key', () => {
-    // A fort on 2,1 covers 2,0 (pushed 0.3910/s now): the uncovered 0,1, 1,-1 and 1,0 tie at 0.2406/s.
+    // A fort on 2,1 covers 2,0: the uncovered 0,1, 1,-1 and 1,0 tie.
     const s = { ...crafted({ '2,0': { side: 'hive', hold: D(100) }, '2,1': { side: 'hive', hold: D(100) } }), buildings: { '2,1': 'fort' as const } };
     expect(siteFor(s, 'fort')).toBe('0,1');
     expect(siteFor(acted(s, { type: 'setRally', rally: '2,-2', at: 0 }), 'fort')).toBe('1,-1');
@@ -55,8 +57,8 @@ describe('where the plain player places a fort', () => {
 });
 
 describe('where the plain player places a spur', () => {
-  // 100 bees, 35 soldiers, the push wide: the strike falls on 0,2 first (21/s), then 1,1 and 2,-1.
-  // The hive holds 2,0 too, the hardest pressed (a fort's), and 1,0 is a ×8 deposit (a comb's).
+  // 100 bees, 40 soldiers, the push wide: the strike falls on 0,2 first (24/s), then 1,1 and 2,-1.
+  // The hive holds 2,0 too, and 1,0 is a ×8 deposit (a comb's).
   const ground = (): GameState => crafted({ '2,0': { side: 'hive', hold: D(100) }, '1,0': { yield: 8 } }, 100);
 
   it('takes the free held front cell beside the shell cell struck first', () => {
@@ -64,9 +66,12 @@ describe('where the plain player places a spur', () => {
     expect(siteFor(ground(), 'spur')).toBe('0,1');
   });
 
-  it('stands apart from the cells comb’s and fort’s rules choose', () => {
+  it('stands apart from the cell comb’s rule chooses, and a fort goes elsewhere once it is taken', () => {
     expect(siteFor(ground(), 'comb')).toBe('1,0');
-    expect(siteFor(ground(), 'fort')).toBe('2,0');
+    // The fort's rule ties the front cells by key, so alone it would take 0,1 too; with the spur
+    // marked there it takes the next, 1,-1.
+    expect(siteFor(ground(), 'fort')).toBe('0,1');
+    expect(siteFor({ ...ground(), sites: { '0,1': 'spur' } }, 'fort')).toBe('1,-1');
   });
 
   it('follows the rally marker’s pull on the strike', () => {

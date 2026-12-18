@@ -38,8 +38,9 @@ describe('the nectary granted (spec 07, The options)', () => {
     const before = venus(VENUS_2 - 1);
     expect(permits(before, { type: 'place', kind: 'nectary', cell: '1,0' })).toEqual({ refused: true });
     expect(apply(before, { type: 'place', kind: 'nectary', cell: '1,0', at: 0 })).toBe(before);
+    // A new game's 160 honey pays its 150: it stands at once.
     const after = acted(venus(VENUS_2), { type: 'place', kind: 'nectary', cell: '1,0', at: 0 });
-    expect(after.sites).toEqual({ '1,0': 'nectary' });
+    expect(after.buildings).toEqual({ '1,0': 'nectary' });
     expect(permits(venus(VENUS_2, crafted({ '1,0': { yield: 4 } })), { type: 'place', kind: 'nectary', cell: '1,0' })).toEqual({ refused: true });
   });
 });
@@ -54,10 +55,13 @@ const more = { '2,-1': { side: 'hive' as const }, '1,1': { side: 'hive' as const
 /**
  * `ground` with ♀ past level 2, `places` marked as sites and played in focus
  * until its `n`th building stands: the state a tenth of a second before it
- * deployed and the state it deployed in, the hive otherwise alike.
+ * deployed and the state it deployed in, the hive otherwise alike. The
+ * starting 160 honey is first spent on a comb on 1,0, taken down again (no
+ * honey back), so that every place is a site the hive raises in play.
  */
 function deploying(ground: GameState, places: readonly (readonly [BuildingKind, string])[], n = 1): { before: GameState; after: GameState } {
-  let s = acted(placed(venus(VENUS_2, advanceTo(ground, 0)), places), { type: 'beginFocus', habit: null, minutes: 120, at: 0 });
+  const spent = acted(placed(venus(VENUS_2, advanceTo(ground, 0)), [['comb', '1,0']]), { type: 'takeDown', cell: '1,0', at: 0 });
+  let s = acted(placed(spent, places), { type: 'beginFocus', habit: null, minutes: 120, at: 0 });
   const standing = (g: GameState) => Object.keys(g.buildings).length >= n;
   let t = 0;
   while (!standing(advanceTo(s, t + 5000))) s = advanceTo(s, (t += 5000));
@@ -105,8 +109,9 @@ describe('a nectary deployed (spec 07, The kinds)', () => {
   it('costs its honey and 1 point of the allowance', () => {
     const { before, after } = deploying(ground(), [['nectary', '1,0']]);
     expect(after.buildings).toEqual({ '1,0': 'nectary' });
-    // A tenth of a second's harvest is under 2 honey.
-    expect(after.honey.toNumber()).toBeLessThan(before.honey.toNumber() - TUNING.nectary.price + 2);
+    // Its 150 paid, beside at most a played second's harvest, at the rate with it standing (the higher).
+    expect(after.honey.toNumber()).toBeLessThanOrEqual(before.honey.toNumber() - TUNING.nectary.price + honeyRate(after).toNumber() + 1e-9);
+    expect(after.honey.toNumber()).toBeGreaterThan(before.honey.toNumber() - TUNING.nectary.price);
     expect(allowance(after)).toEqual({ used: 1, total: 3 });
     expect(after.hive.deployed).toEqual({ comb: 0, fort: 0, spur: 0, nectary: 1 });
   });

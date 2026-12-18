@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { advance, advanceTo, apply, fallen, goal, grimoireEntries, heartOf, initialState, layOut, mapCells, permits, shellById, showsSwarm, type GameState } from './engine';
 import { acted } from './cadence.test-helper';
-import { held, lastCell } from './ground.test-helper';
+import { alsoHeld, held, lastCell } from './ground.test-helper';
 import { placed, saved, savedMore } from './saved.test-helper';
-import { ZERO } from './num';
+import { D } from './num';
 
 const MIN = 60_000;
 
@@ -17,11 +17,12 @@ const fallenLilith = (): GameState => {
  * Gamaliel standing, mid-attempt, after a defeat of Lilith: 80 minutes of
  * Lilith's play (her map serves; only the shell named changes nothing here
  * but what the swarm reads), honey saved, a level of stingers bought, a comb
- * standing and a fort site marked, the orders changed and a rally marker set. The defeat is spread
- * over the state: no play reaches a second shell cheaply.
+ * standing and a fort site marked, the orders changed and a rally marker set, its held cells built
+ * up. The defeat is spread over the state: no play reaches a second shell cheaply; so is 2,0, held
+ * by hand, since the hive takes no ground in that time now (#340).
  */
 function standing(): GameState {
-  const s = saved(80);
+  const s = alsoHeld(saved(80), '2,0');
   const ladder = { shell: 'lilith' as const, defeats: [{ shell: 'lilith' as const, vows: [], credited: 0 }] };
   const at = s.clock!;
   const tended = acted(
@@ -74,19 +75,22 @@ describe('swarm (spec 06, Swarm)', () => {
     expect(swarmAt(fell).map.seed).toBe(b.map.seed);
   });
 
-  it('clears honey, strength, buildings, sites, ground held and the hive’s life', () => {
+  it('clears strength, buildings, sites, ground held, the cells’ levels and the hive’s life, and starts the honey afresh', () => {
     const s = standing();
     expect(s.honey.gt(0)).toBe(true);
     expect(Object.keys(s.buildings)).not.toHaveLength(0);
     expect(held(s).length).toBeGreaterThan(4);
+    expect(s.levels).not.toEqual({});
     const b = swarmAt(s);
-    expect(b.honey).toEqual(ZERO);
+    // Back to the 160 every attempt starts with (#340), what leaving the bivouac begins from.
+    expect(b.honey).toEqual(D(160));
     expect(b.strength).toEqual(initialState().strength);
     expect(b.buildings).toEqual({});
     expect(held(b)).toHaveLength(4);
     expect(s.sites).not.toEqual({});
     expect(b.sites).toEqual({});
     expect(b.temenos).toBe('none');
+    expect(b.levels).toEqual({});
     expect(b.hive).toEqual(initialState().hive);
   });
 

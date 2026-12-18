@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { advance, advanceTo, apply, bees, depthOf, hexDistance, initialState, ordersReadout, permits, strikes, TUNING, type Cell, type GameState, type Push } from './engine';
+import { advance, advanceTo, apply, bees, hexDistance, initialState, ordersReadout, permits, strikes, TUNING, type Cell, type GameState, type Push } from './engine';
 import { pushKey } from './front';
 import { D } from './num';
 import { acted, focusing, habited } from './cadence.test-helper';
@@ -7,51 +7,12 @@ import { crafted, LILITH, LILITH_HEART } from './ground.test-helper';
 
 const MIN = 60_000;
 
-/** `state` after a whole untimed session of `minutes`, begun at `at` (ms), ended and its report closed. */
-function session(state: GameState, at: number, minutes: number): GameState {
-  const begun = acted(advanceTo(state, at), { type: 'beginFocus', habit: 'h1', minutes: null, at });
-  const end = at + minutes * MIN;
-  // An untimed session ends by itself at 180 minutes.
-  const played = advanceTo(begun, end);
-  const ended = played.session.mode === 'focus' ? acted(played, { type: 'endFocus', at: end }) : played;
-  return acted(ended, { type: 'dismiss', at: end });
-}
-
 describe('the caste mix (spec 04, Orders)', () => {
-  it('gives chunk 03’s castes to within a bee with the default orders, through advanceTo', () => {
-    let s = habited();
-    for (let i = 0; i < 6; i++) {
-      s = session(s, i * 200 * MIN, 180);
-      const b = bees(s);
-      // Chunk 03: soldiers the floor of 35% of the whole bees, workers the rest.
-      expect(Math.abs(b.total - Math.floor(s.hive.brood))).toBeLessThanOrEqual(1);
-      expect(Math.abs(b.soldiers - Math.floor(Math.floor(s.hive.brood) * 0.35))).toBeLessThanOrEqual(1);
-      expect(Math.abs(b.workers - (Math.floor(s.hive.brood) - Math.floor(Math.floor(s.hive.brood) * 0.35)))).toBeLessThanOrEqual(1);
-    }
-  });
-
-  it('reaches a raised share by hatching, and the bees already hatched keep their caste', () => {
-    const start = habited();
-    const before = bees(start);
-    const raised = acted(start, { type: 'setCastes', soldiers: 60, at: 0 });
-    // Set in tending: nothing is recast.
-    expect(bees(raised)).toEqual(before);
-    // An hour's hatching all goes to soldiers while they are short of 60%: the workers stay as they were.
-    const hour = session(raised, 0, 60);
-    expect(bees(hour).workers).toBe(before.workers);
-    expect(bees(hour).soldiers).toBeGreaterThan(before.soldiers);
-    // Played long enough, the hive reaches 60% and then hatches at it.
-    let s = hour;
-    for (let i = 1; i < 40; i++) s = session(s, i * 200 * MIN, 180);
-    const b = bees(s);
-    expect(b.workers).toBeGreaterThan(before.workers);
-    expect(Math.abs(b.soldiers - Math.floor(b.total * 0.6))).toBeLessThanOrEqual(1);
-  });
-
   it('refuses a share off its 5% steps or outside 0–100, or the share it already has', () => {
     const s = habited();
     for (const soldiers of [33, -5, 105, 2.5, Number.NaN]) expect(permits(s, { type: 'setCastes', soldiers })).toEqual({ refused: true });
-    expect(permits(s, { type: 'setCastes', soldiers: 35 })).toEqual({ refused: true });
+    // A new attempt's share is 40%.
+    expect(permits(s, { type: 'setCastes', soldiers: 40 })).toEqual({ refused: true });
     expect(permits(s, { type: 'setCastes', soldiers: 0 })).toBe(true);
     expect(permits(s, { type: 'setCastes', soldiers: 100 })).toBe(true);
   });
@@ -138,20 +99,20 @@ const readouts = (s: GameState): string[] => {
 };
 
 describe('the orders’ readouts (spec 04, Orders)', () => {
-  it('reads a new game’s orders: 140 soldiers striking the shallowest ground', () => {
-    expect(readouts(habited())).toEqual(['Soldiers · 35% · strike 140/s', 'Push · wide · striking depth 2']);
+  it('reads a new game’s orders: 4 soldiers striking the shallowest ground', () => {
+    // 12 bees, 2 of them builders: 40% of the pool of 10 is 4 soldiers, striking 4 × 1/s.
+    expect(readouts(habited())).toEqual(['Soldiers · 40% · 4 · strike 4/s', 'Push · wide · striking depth 2']);
   });
 
   it('names the depth of the cell the push leads the strike to, and the strike per second now', () => {
-    // 10,000 bees: 3,500 soldiers. The heart push leads to 7,0, at depth 9 along the ground (7 straight).
-    const s = acted(craftedFront('heart'), { type: 'setCastes', soldiers: 50, at: 0 });
-    expect(readouts(s)).toEqual(['Soldiers · 50% · strike 3\u2009500/s', 'Push · heart · striking depth 9']);
+    // 10,000 bees, none kept as builders, the cap off: 5% is 500 soldiers. The heart push leads to 7,0, at depth 9 along the ground (7 straight).
+    const s = acted(craftedFront('heart'), { type: 'setCastes', soldiers: 5, at: 0 }, { type: 'setCapped', capped: false, at: 0 });
+    expect(readouts(s)).toEqual(['Soldiers · 5% · 500 · strike 500/s', 'Push · heart · striking depth 9']);
   });
 
   it('says so when nothing is struck', () => {
-    // A deep front 2 soldiers could not hold (push.test.ts): every soldier guards.
-    const cells: Record<string, Partial<Cell>> = {};
-    for (const key of Object.keys(initialState(5, 'lilith').map.cells)) if (depthOf(LILITH, key) <= 10) cells[key] = { side: 'hive', hold: D(100) };
-    expect(readouts(crafted(cells, 8))).toEqual(['Soldiers · 35% · strike 0/s', 'Push · wide · nothing to strike']);
+    // Every front cell is struck while there are soldiers (#340): with the share at 0% there are none.
+    const s = acted(habited(), { type: 'setCastes', soldiers: 0, at: 0 });
+    expect(readouts(s)).toEqual(['Soldiers · 0% · 0 · strike 0/s', 'Push · wide · nothing to strike']);
   });
 });

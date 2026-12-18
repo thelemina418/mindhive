@@ -51,7 +51,7 @@ function inBrowser(seed: GameState) {
 /** Rendered text, line breaks and block ends as newlines. */
 const lines = (el: Element) =>
   el.innerHTML
-    .replace(/<br\s*\/?>|<\/(h1|h2|p|button)>/g, '\n')
+    .replace(/<br\s*\/?>|<\/(h1|h2|p|button|label)>/g, '\n')
     .replace(/<[^>]+>/g, '')
     .replace(/&#39;|&#x27;/g, "'")
     .split('\n')
@@ -102,7 +102,7 @@ describe('the Opening (spec 03, Disclosure)', () => {
 });
 
 describe('the first screen (spec 03, Disclosure)', () => {
-  it('holds exactly seven things: the map, Propylaia, the front, the honey, the Goal, Begin focus and the orders (spec 04; #305)', () => {
+  it('holds the map, Propylaia, the front, the honey, the Goal, Begin focus, the orders and the buildings (spec 04, Settled; #305)', () => {
     const { root } = draw(signal(seen()), () => {});
     const map = root.querySelector('svg.map')!;
     // The map: the Heart, its first ground, its bees; and Propylaia's ground and her heart, in her hue.
@@ -116,32 +116,64 @@ describe('the first screen (spec 03, Disclosure)', () => {
     expect(root.querySelector('[data-shell]')?.getAttribute('style')).toContain('--shell: #d4808c');
     // The map's own line under it: Fit (#298).
     expect([...root.querySelectorAll('.map-tools > *')].map((e) => e.textContent?.trim())).toEqual(['Fit']);
-    // Outside the map: the honey, the bees line and the front's word (the map's and the front's), the Goal, Begin focus, and the orders under their head with their controls (#322). Nothing else.
+    // Outside the map: the honey, the bees line and the front's word (the map's and the front's), the Goal, Begin focus, the orders under
+    // their head with their controls (#322), and the buildings: the 160 honey a new game starts with affords a comb. Nothing else.
+    // Propylaia's prices are Lilith's ÷ 1.75: a comb 150 ÷ 1.75 = 86, a fort 400 ÷ 1.75 = 229.
+    // 12 bees: 2 builders, and of the 10 left round(40% × 10) = 4 soldiers striking 4 × 1/s, 6 workers; four held cells of room 4 = 16.
     map.remove();
     root.querySelector('.map-tools')?.remove();
     expect(lines(root)).toEqual([
       'Begin focus',
-      'Honey · 0 · +0.4/s',
-      'Bees · 400 · 260 workers · 140 soldiers',
+      'Honey · 160 · +0.6/s',
+      'Bees · 12 · 6 workers · 2 builders · 4 soldiers',
       'Holding',
-      "Take Propylaia's heart",
+      'Place a comb on a deposit',
       'Orders',
-      'Soldiers · 35% · strike 140/s',
+      'Soldiers · 40% · 4 · strike 4/s',
       '−',
       '+',
+      'No more soldiers than the front can use',
+      'Workers · 6 · room 16',
+      'Builders · 2 · room 4',
+      '−',
+      '+',
+      'Builders hatched to · all its room',
+      '−',
+      '+',
+      'all its room',
       'Push · wide · striking depth 2',
       'wide',
       'deposits',
       'heart',
       'Rally · none',
+      'Buildings',
+      'comb · 86 honey · 1 point',
+      'fort · 229 honey · 2 points',
+      'Allowance · 0 of 3',
     ]);
-    expect(buttons(root)).toEqual(['Begin focus', 'Fewer soldiers', 'More soldiers', 'wide', 'deposits', 'heart']);
+    expect(buttons(root)).toEqual([
+      'Begin focus',
+      'Fewer soldiers',
+      'More soldiers',
+      'Fewer builders',
+      'More builders',
+      'Hatch fewer builders',
+      'Hatch more builders',
+      'all its room',
+      'wide',
+      'deposits',
+      'heart',
+      'comb · 86 honey · 1 point',
+      'fort · 229 honey · 2 points',
+    ]);
+    expect(root.querySelector('input[type="checkbox"]')).not.toBeNull();
   });
 
   it('sets the Goal line under the ledger', () => {
     const { root } = draw(signal(seen()), () => {});
     const goal = root.querySelector('.goal')!;
-    expect(goal.textContent).toBe("Take Propylaia's heart");
+    // A comb is affordable from the first screen, so the Goal asks for one before Propylaia's heart.
+    expect(goal.textContent).toBe('Place a comb on a deposit');
     expect(goal.previousElementSibling?.classList.contains('ledgers')).toBe(true);
   });
 });

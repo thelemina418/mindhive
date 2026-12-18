@@ -58,7 +58,8 @@ describe('version 9 of the save: the ladder', () => {
     expect(loaded.queen).toEqual({ fecund: 0, viaticum: 0, quickening: 0, temenos: 0 });
     expect(loaded.vows).toEqual([]);
     expect(loaded.bivouac).toBeNull();
-    expect(loaded).toEqual(ended);
+    // Version 15 keeps no cell levels.
+    expect(loaded).toEqual({ ...ended, levels: {} });
   });
 
   it('records on each session in a version 8 history its habit’s planet, ☉ for none: no habit had been re-attuned', () => {
@@ -71,7 +72,7 @@ describe('version 9 of the save: the ladder', () => {
     const state = playedOn('ghagsheblah');
     expect(Object.keys(state.map.cells)).toHaveLength(101);
     const text = createSaveStore(fakeStorage()).exportText(state);
-    expect(JSON.parse(text).version).toBe(14);
+    expect(JSON.parse(text).version).toBe(15);
     expect(createSaveStore(fakeStorage()).importText(text)).toEqual({ ok: true, state });
   });
 

@@ -27,7 +27,7 @@ export function planetLines(report: PaceReport): string[] {
   lines.push('Blessings at each fall');
   if (report.fell.length === 0) lines.push('  no fall');
   for (const f of report.fell) lines.push(`  ${shellById(f.shell).name} · ${blessingWords(f)}`);
-  lines.push('Options used (target: each kind and the caste granted, used)');
+  lines.push('Options used (target: each kind granted, used)');
   lines.push(`  Spurs deployed, each attempt · ${report.attempts.map((a) => a.deployed.spur).join(' · ')}`);
   lines.push(`  Nectaries deployed, each attempt · ${report.attempts.map((a) => a.deployed.nectary).join(' · ')}`);
   lines.push(`  Nurses at each fall · ${report.fell.length === 0 ? 'no fall' : report.fell.map((f) => `${shellById(f.shell).name} ${f.nurses}`).join(' · ')}`);
@@ -57,7 +57,7 @@ export const PLANET_HEADS = [
   'Options granted (credited)',
   `Longest gap between options (at most ${MAX_OPTION_GAP_HOURS}h)`,
   'Blessings at the last fall',
-  'Options used: spurs · nectaries deployed · nurses at the last fall (each granted, used)',
+  'Options used: spurs · nectaries deployed · nurses at the last fall (each kind granted, used)',
   'Imported start, falls (reported)',
 ] as const;
 

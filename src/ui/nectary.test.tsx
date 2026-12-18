@@ -4,15 +4,24 @@ import { render } from 'preact';
 import { signal } from '@preact/signals';
 import { App, type View } from './App';
 import { createHost } from './host';
-import { advanceTo, apply, initialState, type Action } from '../engine/engine';
+import { advanceTo, apply, initialState, type Action, type GameState } from '../engine/engine';
 import { inspectorText } from './inspector.test-helper';
 
 const MIN = 60_000;
 
-/** The App drawn through a host on a fake clock, on the first screen with a Drawing habit on ♀ (h1). */
+/**
+ * A new game with its held cell 1,0 a ×4 deposit, set by hand: a new game's hive takes no ground in the
+ * sessions this plays (#340, until #341), so it never holds a deposit through play.
+ */
+function withDeposit(): GameState {
+  const s = initialState();
+  return { ...s, map: { ...s.map, cells: { ...s.map.cells, '1,0': { ...s.map.cells['1,0']!, yield: 4 } } } };
+}
+
+/** The App drawn through a host on a fake clock, on the first screen with a Drawing habit on ♀ (h1), on `withDeposit`'s ground. */
 function play() {
   let t = 0;
-  const seen = apply(apply(advanceTo(initialState(), 0), { type: 'seeOpening', at: 0 }), { type: 'createHabit', name: 'Drawing', planet: 'Venus', at: 0 });
+  const seen = apply(apply(advanceTo(withDeposit(), 0), { type: 'seeOpening', at: 0 }), { type: 'createHabit', name: 'Drawing', planet: 'Venus', at: 0 });
   const host = createHost(seen, t);
   const root = document.createElement('div');
   document.body.append(root);

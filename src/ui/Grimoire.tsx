@@ -46,8 +46,8 @@ export const ENTRIES: Readonly<Record<Concept, Entry>> = {
   Caste: {
     title: 'Caste',
     body: [
-      'A kind of bee: workers harvest honey on held ground, builders build up the held cells, soldiers strike the shell’s cells along the front, and nurses quicken the hatching in a nursery.',
-      `A new bee joins the nurses or the builders while either is short of what the orders want of it: a number, or all its room. Every other bee is a worker or a soldier, by the soldiers’ share, ${SOLDIERS}% at first, which the hive keeps to every second. In tending, bees may be moved to and from the nurses and the builders by hand.`,
+      'A kind of bee: workers harvest held ground, builders build it up, soldiers strike the shell along the front, and nurses quicken the hatching in a nursery.',
+      `A new bee joins the nurses or builders while either is short of what the orders want: a number, or all its room. Every other bee is a worker or soldier, by the soldiers’ share, ${SOLDIERS}% at first, kept every second. Tending moves bees to and from nurses and builders by hand.`,
     ],
   },
   Order: {

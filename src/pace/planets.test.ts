@@ -13,7 +13,8 @@ import type { PaceReport } from './run';
 const granted = (planet: Granted['planet'], level: number, grant: Granted['grant'], hours: number, shell: Granted['shell'] = 'gamaliel'): Granted => ({ planet, level, grant, hours, shell });
 const spur = granted('Mars', 1, { type: 'kind', kind: 'spur' }, 3.5);
 const sun3 = granted('Sun', 3, { type: 'allowance', points: 1 }, 5.5);
-const nurse = granted('Jupiter', 3, { type: 'caste', caste: 'nurse' }, 21, 'aarab-zaraq');
+/** ♃'s level 3 grants an allowance point (#340: no longer the nurse). */
+const jupiter3 = granted('Jupiter', 3, { type: 'allowance', points: 1 }, 21, 'aarab-zaraq');
 
 /** A shell's fall at `hours`, every planet's blessing ×1 but ☉'s ×1.06 and ♄'s ×1.05. */
 const fell = (shell: Fell['shell'], hours: number, nurses = 0): Fell => ({
@@ -29,14 +30,14 @@ const ladder = (over: Partial<PaceReport> = {}): PaceReport =>
 
 describe('the longest gap between options (spec 07, Pace targets)', () => {
   it('runs from the start, through each option, to Gha’agsheblah’s fall, or the run’s end before it', () => {
-    expect(longestOptionGap(report({ credited: 30, options: [spur, sun3, nurse] }))).toEqual({ from: { label: '☉ allowance +1', hours: 5.5 }, to: { label: '♃ nurse', hours: 21 } });
-    expect(longestOptionGap(ladder({ options: [spur, nurse] }))).toEqual({ from: { label: '♃ nurse', hours: 21 }, to: { label: "Gha'agsheblah falls", hours: 60 } });
+    expect(longestOptionGap(report({ credited: 30, options: [spur, sun3, jupiter3] }))).toEqual({ from: { label: '☉ allowance +1', hours: 5.5 }, to: { label: '♃ allowance +1', hours: 21 } });
+    expect(longestOptionGap(ladder({ options: [spur, jupiter3] }))).toEqual({ from: { label: '♃ allowance +1', hours: 21 }, to: { label: "Gha'agsheblah falls", hours: 60 } });
     expect(longestOptionGap(report({ credited: 3 }))).toEqual({ from: { label: 'start', hours: 0 }, to: { label: 'end of run', hours: 3 } });
   });
 
   it('leaves out an option granted after Gha’agsheblah’s fall', () => {
     const late = granted('Saturn', 5, { type: 'allowance', points: 1 }, 62);
-    expect(longestOptionGap(ladder({ options: [spur, nurse, late] })).to).toEqual({ label: "Gha'agsheblah falls", hours: 60 });
+    expect(longestOptionGap(ladder({ options: [spur, jupiter3, late] })).to).toEqual({ label: "Gha'agsheblah falls", hours: 60 });
   });
 
   it('is a target of at most 15 hours', () => {
@@ -48,14 +49,13 @@ describe('the longest gap between options (spec 07, Pace targets)', () => {
 describe('options used (spec 07, Pace runner)', () => {
   const nectary = granted('Venus', 2, { type: 'kind', kind: 'nectary' }, 10.5, 'samael');
 
-  it('names each kind and the caste granted but never used, once the ladder is run', () => {
+  it('names each kind granted but never deployed, once the ladder is run', () => {
     const run = ladder({
-      options: [spur, nectary, nurse],
+      options: [spur, nectary, jupiter3],
       attempts: [attempt(), attempt({ shell: 'ghagsheblah', from: 3, to: 60, deployed: { ...NO_KINDS, spur: 2 } })],
       fell: [fell('lilith', 3), fell('ghagsheblah', 60)],
     });
-    expect(missed(run)).toEqual(expect.arrayContaining(['the nectary was granted and never deployed', 'the nurse was granted and no nurse stood at any fall']));
-    expect(missed(run)).not.toContain('the spur was granted and never deployed');
+    expect(missed(run).filter((m) => m.includes('granted'))).toEqual(['the nectary was granted and never deployed']);
   });
 
   it('judges no option not granted, and none on a run that ended before Gha’agsheblah fell', () => {
@@ -66,7 +66,7 @@ describe('options used (spec 07, Pace runner)', () => {
 
 describe('the report’s planet lines', () => {
   const run = ladder({
-    options: [spur, sun3, nurse],
+    options: [spur, sun3, jupiter3],
     attempts: [attempt(), attempt({ shell: 'ghagsheblah', from: 3, to: 60, deployed: { ...NO_KINDS, spur: 3 } })],
     fell: [fell('lilith', 3), fell('ghagsheblah', 60, 14)],
   });
@@ -78,8 +78,8 @@ describe('the report’s planet lines', () => {
         'Options granted, credited time and the shell attempted',
         '  3:30:00  ♂ Mars level 1 · spur · Gamaliel',
         '  5:30:00  ☉ Sun level 3 · allowance +1 · Gamaliel',
-        "  21:00:00  ♃ Jupiter level 3 · nurse · A'arab Zaraq",
-        "Longest gap between options, through Gha'agsheblah's fall · 39.0h · ♃ nurse (21.0h) → Gha'agsheblah falls (60.0h) (target at most 15h) ✗",
+        "  21:00:00  ♃ Jupiter level 3 · allowance +1 · A'arab Zaraq",
+        "Longest gap between options, through Gha'agsheblah's fall · 39.0h · ♃ allowance +1 (21.0h) → Gha'agsheblah falls (60.0h) (target at most 15h) ✗",
       ]),
     );
   });
@@ -91,7 +91,7 @@ describe('the report’s planet lines', () => {
   it('counts each new kind’s deployments each attempt and the nurses at each fall, and names an option never used', () => {
     expect(lines).toEqual(
       expect.arrayContaining([
-        'Options used (target: each kind and the caste granted, used)',
+        'Options used (target: each kind granted, used)',
         '  Spurs deployed, each attempt · 0 · 3',
         '  Nectaries deployed, each attempt · 0 · 0',
         "  Nurses at each fall · Lilith 0 · Gha'agsheblah 14",
@@ -138,7 +138,7 @@ describe('the grid’s planet columns', () => {
       'Options granted (credited)',
       'Longest gap between options (at most 15h)',
       'Blessings at the last fall',
-      'Options used: spurs · nectaries deployed · nurses at the last fall (each granted, used)',
+      'Options used: spurs · nectaries deployed · nurses at the last fall (each kind granted, used)',
       'Imported start, falls (reported) |',
     ]);
     expect(cells(row!)).toEqual(['♂ spur 3.5h · ☉ allowance +1 5.5h', '54.5h ✗', '♄ ×1.05 · ♃ ×1.00 · ♂ ×1.00 · ☉ ×1.06 · ♀ ×1.00 · ☿ ×1.00 · ☽ ×1.00', '1 · 0 · 9', 'Propylaia 1:00:00 · Lilith 4:00:00 |']);

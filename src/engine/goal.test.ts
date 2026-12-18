@@ -1,26 +1,22 @@
 import { describe, expect, it } from 'vitest';
 import { advanceTo, goal, initialState } from './engine';
-import { acted, focusing } from './cadence.test-helper';
+import { acted } from './cadence.test-helper';
 import { crafted, LILITH_HEART } from './ground.test-helper';
 import { D } from './num';
 
-const AT = 60 * 60_000;
-
 describe('the Goal (spec 03, The Goal)', () => {
-  it('names Propylaia’s heart on a new game’s first screen, before any building can be afforded (#305)', () => {
-    expect(goal(initialState(5))).toBe("Take Propylaia's heart");
-    // Her court's ×4 deposit, held, and the honey for a comb (86 on her): the buildings panel shows, and the comb's line with it.
-    const rich = { ...initialState(5), honey: D(86) };
-    expect(goal(rich)).toBe('Place a comb on a deposit');
-    expect(goal({ ...rich, honey: D(85) })).toBe("Take Propylaia's heart");
+  it('names the comb’s line on a new game’s first screen, its honey paying a comb, and Propylaia’s heart below that (#305)', () => {
+    // A new game's 160 honey pays a comb (86 on Propylaia): the buildings panel shows, and the comb's line with it.
+    expect(goal(initialState(5))).toBe('Place a comb on a deposit');
+    // Below a comb's price, set by hand, nothing is placed and the panel waits.
+    expect(goal({ ...initialState(5), honey: D(85) })).toBe("Take Propylaia's heart");
   });
 
   it('names Lilith’s heart while she stands, once a comb stands on a deposit', () => {
-    expect(goal(initialState(5, 'lilith'))).toBe("Take Lilith's heart");
-    // An hour-long first session takes the ×4 deposit at 4,-2 (not yet at 50 minutes since #308); a comb placed there, its honey saved, stands at once.
-    const tended = acted(advanceTo(focusing(60), AT), { type: 'endFocus', at: AT }, { type: 'dismiss', at: AT });
+    // The ×4 deposit at 2,0 held, set by hand (a new game stalls short of it, #340); a comb placed there with the starting 160 honey stands at once.
+    const tended = advanceTo(crafted({ '2,0': { side: 'hive', hold: D(100) } }), 0);
     expect(goal(tended)).toBe('Place a comb on a deposit');
-    expect(goal(acted(tended, { type: 'place', kind: 'comb', cell: '4,-2', at: AT }))).toBe("Take Lilith's heart");
+    expect(goal(acted(tended, { type: 'place', kind: 'comb', cell: '2,0', at: 0 }))).toBe("Take Lilith's heart");
   });
 
   it('drops the comb’s line once any shell has ever fallen, on every later attempt (#325)', () => {

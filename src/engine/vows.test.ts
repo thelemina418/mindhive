@@ -127,8 +127,9 @@ describe('what each vow does to the glance (spec 06, Vows)', () => {
   });
 
   it('Ascesis: the brood starts and hatches ×0.75', () => {
-    expect(bees(leftUnder()).total).toBe(400);
-    expect(bees(leftUnder('ascesis')).total).toBe(300);
+    // 12 × 0.75 = 9 bees; the builders in proportion, 2 × 0.75 = 1.5.
+    expect(bees(leftUnder()).total).toBe(12);
+    expect(bees(leftUnder('ascesis')).total).toBe(9);
     const hatched = (s: GameState) => played(s, 60).hive.brood - s.hive.brood;
     expect(hatched(leftUnder('ascesis')) / hatched(leftUnder())).toBeCloseTo(0.75, 9);
   });

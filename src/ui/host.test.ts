@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createHost, localDayKey } from './host';
-import { advanceTo, apply, initialState } from '../engine/engine';
+import { advanceTo, apply, initialState, TUNING } from '../engine/engine';
 
 /** A Writing · ☽ habit, h1. */
 const writing = () => apply(initialState(), { type: 'createHabit', name: 'Writing', planet: 'Moon', at: 0 });
@@ -11,7 +11,8 @@ describe('host', () => {
     const before = host.state.value;
     host.frame(3_600_000);
     expect(host.state.value.credited).toBe(0);
-    expect(host.state.value.honey.toNumber()).toBe(0);
+    // A new game starts with TUNING.honey.start (160) honey, and an hour open in tending adds none.
+    expect(host.state.value.honey.toNumber()).toBe(TUNING.honey.start);
     expect(host.state.value.hive).toEqual(before.hive);
     expect(host.state.value.map).toEqual(before.map);
   });
@@ -39,7 +40,8 @@ describe('host', () => {
   it('plays none of the time a saved game was closed', () => {
     const saved = advanceTo(writing(), 0);
     const host = createHost(saved, 3_600_000);
-    expect(host.state.value.honey.toNumber()).toBe(0);
+    // The starting TUNING.honey.start (160), and nothing for the hour it was closed.
+    expect(host.state.value.honey.toNumber()).toBe(TUNING.honey.start);
   });
 
   it('advances focus by the wall-clock gap between frames, not the frame count', () => {

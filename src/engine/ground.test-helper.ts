@@ -35,3 +35,9 @@ export function lastCell(shell: ShellId = 'lilith'): GameState {
   const cells: Record<string, Partial<Cell>> = Object.fromEntries(mapCells(shellById(shell)).map(({ key }) => [key, key === heart ? { hold: D(1) } : { side: 'hive', yield: 1 }]));
   return crafted(cells, 400, shell);
 }
+
+/** `state` with `keys` held by the hive too, set by hand: ground a hive that stalls (#340) won't take in a test's time. */
+export const alsoHeld = (state: GameState, ...keys: string[]): GameState => ({
+  ...state,
+  map: { ...state.map, cells: { ...state.map.cells, ...Object.fromEntries(keys.map((k) => [k, { ...state.map.cells[k]!, side: 'hive' as const }])) } },
+});
