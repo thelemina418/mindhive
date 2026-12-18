@@ -1,0 +1,484 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Naamah's tending (prototype, round 3)</title>
+<style>
+  :root { --bg: #0d0c0a; --panel: #15130f; --line: #3a3326; --gold: #d9a441; --gold-dim: #7d6330; --text: #e8dfcc; --muted: #9a907c; --rose: #d4808c; --bad: #d07a6c; --good: #9fbf6a; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.45 ui-sans-serif, system-ui, sans-serif; }
+  header { display: flex; flex-wrap: wrap; gap: 8px 24px; align-items: center; padding: 10px 16px; border-bottom: 1px solid var(--line); background: var(--panel); position: sticky; top: 0; z-index: 2; }
+  header .mode { font-weight: 600; letter-spacing: .02em; min-width: 150px; }
+  .stat { display: flex; flex-direction: column; }
+  .stat b { font-size: 17px; font-variant-numeric: tabular-nums; color: var(--gold); font-weight: 600; }
+  .stat span { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+  .word-Advancing { color: var(--good) !important; } .word-Striking { color: var(--gold) !important; } .word-Stalled { color: var(--bad) !important; } .word-Fallen { color: var(--rose) !important; }
+  .proto { margin-left: auto; font-size: 12px; color: var(--muted); border: 1px dashed var(--line); padding: 2px 8px; border-radius: 3px; }
+  main { display: grid; grid-template-columns: minmax(0, 1fr) 380px; }
+  @media (max-width: 900px) { main { grid-template-columns: 1fr; } }
+  #mapwrap { padding: 16px; }
+  svg { width: 100%; height: auto; display: block; }
+  aside { border-left: 1px solid var(--line); padding: 12px 16px 40px; background: var(--panel); }
+  h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 18px 0 8px; font-weight: 600; }
+  h2:first-child { margin-top: 4px; }
+  h2 span { text-transform: none; letter-spacing: 0; }
+  button { background: transparent; color: var(--text); border: 1px solid var(--gold-dim); border-radius: 3px; padding: 5px 10px; font: inherit; cursor: pointer; }
+  button:hover:not(:disabled) { border-color: var(--gold); }
+  button.on { background: #3a2c10; border-color: var(--gold); color: var(--gold); }
+  button:disabled { opacity: .35; cursor: default; }
+  button.primary { border-color: var(--gold); color: var(--gold); font-weight: 600; }
+  button.step { width: 26px; padding: 2px 0; }
+  button.small { padding: 3px 7px; font-size: 12.5px; }
+  .row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .line { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px solid #221e17; }
+  .line small { color: var(--muted); display: block; }
+  .line > div:first-child { flex: 1; min-width: 0; }
+  .line > .row { flex: none; justify-content: flex-end; max-width: 62%; }
+  .line > .ctl { flex-wrap: nowrap; }
+  .line .n { font-variant-numeric: tabular-nums; min-width: 52px; text-align: center; }
+  .steps { display: flex; flex-direction: column; gap: 4px; align-items: flex-end; flex: none; }
+  .steps > div { display: flex; gap: 5px; align-items: center; }
+  .steps .lbl { font-size: 12px; color: var(--muted); }
+  .warn { color: var(--bad) !important; }
+  .muted { color: var(--muted); } .note { font-size: 12px; color: var(--muted); margin: 6px 0; }
+  #goal { color: var(--gold); font-size: 15px; margin: 0 0 10px; min-height: 30px; display: flex; gap: 10px; align-items: center; }
+  #log div { font-size: 12px; color: var(--muted); } #log div b { color: var(--text); font-weight: 500; }
+  #inspect { font-size: 12px; min-height: 64px; }
+  #inspect .row { margin-top: 6px; }
+  textarea { width: 100%; min-height: 54px; background: #0f0e0b; color: var(--text); border: 1px solid var(--line); border-radius: 3px; font: inherit; padding: 6px; }
+  dialog { background: var(--panel); color: var(--text); border: 1px solid var(--gold-dim); border-radius: 4px; max-width: 520px; width: calc(100% - 32px); padding: 20px 24px; }
+  dialog::backdrop { background: rgba(0,0,0,.6); }
+  dialog h3 { margin: 0 0 4px; color: var(--gold); font-weight: 600; }
+  dialog table { width: 100%; border-collapse: collapse; margin: 12px 0; } dialog td { padding: 4px 0; border-bottom: 1px solid #221e17; } dialog td:last-child { text-align: right; font-variant-numeric: tabular-nums; }
+  dialog pre { font-size: 11px; white-space: pre-wrap; color: var(--muted); max-height: 240px; overflow: auto; }
+  a { color: var(--gold); }
+  .bee { transition: transform 1.4s ease-in-out, opacity .6s; }
+  @media (prefers-reduced-motion: reduce) { .bee { transition: none; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="mode" id="mode">Tending</div>
+  <div class="row" id="cadence"></div>
+  <div class="stat"><b id="honey">0</b><span id="honeyRate">honey</span></div>
+  <div class="stat"><b id="bees">0</b><span id="beesNote">bees</span></div>
+  <div class="stat"><b id="ground">0</b><span>ground</span></div>
+  <div class="stat"><b id="word">—</b><span id="toHer">front</span></div>
+  <div class="proto">PROTOTYPE · round 3 · throwaway</div>
+</header>
+<main>
+  <div id="mapwrap">
+    <div id="goal"></div>
+    <svg id="map"></svg>
+    <p class="note">Question for round 3: now that what you open is a building on the map, does where it stands, and whether to buy another or raise the one you have, give you something to decide? The hive runs only while a session runs, even with the tab hidden. Tending is frozen.</p>
+    <p class="note">Reading the map: held ground is brighter the warmer it is, and its number is its warmth. The Heart's warmth fades across every cell, and less across a cell the builders have built up (its inner rings are its level). A building stands on one cell, which then holds no workers: N nursery, W wax works, A armoury, with its level. Soldiers strike across an edge, four to an edge and more beside an armoury, each with the warmth of the cell it stands on; a struck edge is drawn bright. On a cell of hers at the front, the bar is the strike against it and the tick is what she recovers: past the tick it is falling, and the time is how long it has left. A dashed cell holds even with every edge full. ● worker · ◆ builder · ▲ soldier · ○ nurse; a faint mark is a bee with nothing to do.</p>
+    <p class="note">Round 3, 2026-12-15, kept as it was played (<a href="../">the current round</a>). Earlier rounds are kept as they were played, each with its own saved hive: <a href="../round-2/">round 2</a>, <a href="../round-1/">round 1</a>.</p>
+  </div>
+  <aside>
+    <h2>Bees <span class="muted" id="unposted"></span></h2>
+    <div id="castes"></div>
+    <p class="note">− sends a bee to wait with no caste; + takes one that waits. A new bee joins the caste furthest short of its "new bees until", and the workers when none is short. Hold Shift for five.</p>
+
+    <h2>Push</h2>
+    <div class="line"><div>Soldiers push</div><div class="row" id="push"></div></div>
+
+    <h2>Buildings <span class="muted" id="buildPrice"></span></h2>
+    <div id="kinds"></div>
+    <div id="standing"></div>
+    <div id="queue"></div>
+
+    <h2>Strength <span class="muted">· each kind on its own price</span></h2>
+    <div id="strength"></div>
+
+    <h2>Cell</h2>
+    <div id="inspect" class="muted">Click a cell.</div>
+
+    <h2>What do you want right now?</h2>
+    <textarea id="note" placeholder="A line for the play log: what you were hoping to find here, what you wish you could do."></textarea>
+
+    <h2>Hive log</h2>
+    <div id="log"></div>
+
+    <h2>Prototype controls</h2>
+    <div class="row"><button id="speed">Speed ×1</button><button id="skip">Run 10 min now</button><button id="copy">Copy the play log</button><button id="wipe">Wipe</button></div>
+  </aside>
+</main>
+<dialog id="report"></dialog>
+<script src="sim.js"></script>
+<script>
+// The page: a thin shell over NT (sim.js). Saves to localStorage under a PROTOTYPE key so the hive survives reloads across real sessions.
+const KEY = 'PROTOTYPE-naamah-tending-3 (wipe me)';
+const $ = (id) => document.getElementById(id);
+const fmt = (n) => n >= 1e4 ? Math.round(n).toLocaleString() : n >= 100 ? Math.round(n).toString() : n >= 10 ? n.toFixed(1) : n.toFixed(2);
+const whole = (n) => Math.floor(n).toLocaleString();
+const clock = (sec) => `${Math.floor(sec / 60)}:${String(Math.floor(sec % 60)).padStart(2, '0')}`;
+const cells = (n) => `${n} ${n === 1 ? 'cell' : 'cells'}`;
+const edgesN = (n) => `${n} ${n === 1 ? 'edge' : 'edges'}`;
+const NAMES = { workers: 'Workers', builders: 'Builders', soldiers: 'Soldiers', nurses: 'Nurses' };
+const T = NT.T, B = T.buildings;
+
+let G = load() || { run: NT.newAttempt(1), session: null, snap: null, pendingReport: null, speed: 1, plays: [], did: [], note: '' };
+// `placing`: the kind being placed; `moving`: the id of the building being moved. Either waits for a click on a held cell.
+let ui = { inspect: null, placing: null, moving: null };
+function load() { try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; } }
+function save() { try { localStorage.setItem(KEY, JSON.stringify(G)); } catch {} }
+const focusing = () => !!G.session;
+const frozen = () => focusing() || G.run.fallen;
+const act = (a) => { G.run = NT.act(G.run, a); save(); render(); };
+const did = (text) => { G.did.push(text); save(); };
+
+// --- Cadence -------------------------------------------------------------
+// Each Begin writes a line of the play log: what the player set before leaving, and what they wanted.
+function logPlay(kind) {
+  const s = G.run;
+  G.plays.push({ kind, attempt: s.attempt, at: s.time, wall: new Date().toISOString().slice(0, 16), castes: { ...s.castes }, unposted: s.unposted, targets: { ...s.targets }, push: s.orders.push, strength: { ...s.strength },
+    buildings: s.buildings.map((b) => `${B[b.kind].mark}${b.level}@${b.cell}`), queue: s.queue.map((id) => B[NT.byId(s, id).kind].mark), did: G.did, honey: Math.round(s.honey), ground: NT.held(s).length, toHer: NT.toHer(s), note: G.note.trim() });
+  G.did = []; G.note = ''; $('note').value = '';
+}
+function begin(minutes) { ui.placing = null; ui.moving = null; logPlay(`begins ${minutes} min`); G.session = { planned: minutes * 60, done: 0, lastTick: Date.now(), budget: 0 }; G.snap = NT.snapshot(G.run); save(); render(); }
+function end() {
+  if (!G.session) return;
+  G.pendingReport = { ...NT.report(G.snap, G.run), planned: G.session.planned, done: G.session.done };
+  G.session = null; G.snap = null;
+  if (G.run.fallen) logPlay('Naamah falls');
+  save(); render(); showReport();
+}
+function tick() {
+  if (G.session) {
+    const now = Date.now();
+    G.session.budget += (now - G.session.lastTick) / 1000 * G.speed; G.session.lastTick = now;
+    const n = Math.min(Math.floor(G.session.budget), G.session.planned - G.session.done);
+    for (let i = 0; i < n && !G.run.fallen; i++) { NT.step(G.run); G.session.done++; }
+    G.session.budget -= n;
+    if (G.session.done >= G.session.planned || G.run.fallen) end();
+  }
+  render(); save();
+}
+setInterval(tick, 1000);
+document.addEventListener('visibilitychange', tick);
+
+function playLog() {
+  return G.plays.map((p) => `attempt ${p.attempt} · ${clock(p.at)} played · ${p.wall} · ${p.kind}\n  workers ${p.castes.workers}, builders ${p.castes.builders}, soldiers ${p.castes.soldiers}, nurses ${p.castes.nurses}, no caste ${p.unposted}; new bees until builders ${p.targets.builders}, soldiers ${p.targets.soldiers}, nurses ${p.targets.nurses}\n  push ${p.push}; did ${p.did.length ? p.did.join(', ') : 'nothing'}\n  strength foragers ${p.strength.workers}, craft ${p.strength.builders}, stingers ${p.strength.soldiers}, brood ${p.strength.nurses}; buildings ${p.buildings.join(' ') || 'none'}; queue ${p.queue.join(' ') || 'empty'}; honey left ${p.honey}; ground ${p.ground}; ${p.toHer} to her heart${p.note ? `\n  wanted: ${p.note}` : ''}`).join('\n');
+}
+
+function showReport() {
+  const r = G.pendingReport; if (!r) return;
+  const d = $('report'), s = G.run;
+  const rows = [
+    ['Ground', `${r.ground[0]} → ${r.ground[1]}`],
+    ['Levels built up', r.levels],
+    ['Honey made', fmt(r.honey)],
+    ['Bees hatched', r.hatched],
+    ['Cells to her heart', `${r.toHer[0]} → ${r.toHer[1]}`],
+  ];
+  if (r.raised || r.raiseHoney > 1) rows.push(['Buildings raised', r.raised], ['Honey spent raising', fmt(r.raiseHoney)]);
+  if (r.raiseWaited > 60) rows.push(['Raising waited for honey', `${Math.round(r.raiseWaited / 60)} min`]);
+  if (r.stalled > 60) rows.push(['The front stalled', `${Math.round(r.stalled / 60)} min`]);
+  if (s.unposted) rows.push(['Bees with no caste', s.unposted]);
+  d.innerHTML = `<h3>${r.fell ? `Naamah falls · ${Math.round(s.fallenAt / 60)} min in` : 'While you worked'}</h3>
+    <div class="muted">${clock(r.done)} of ${clock(r.planned)}${r.fell ? '' : ` · the front: ${NT.word(s)}`}</div>
+    <table>${rows.map(([a, b]) => `<tr><td>${a}</td><td>${b}</td></tr>`).join('')}</table>
+    ${r.fell ? `<pre>${playLog().replace(/</g, '&lt;')}</pre>` : ''}
+    <div class="row"><button class="primary" id="closeReport">${r.fell ? 'Close' : 'Tend the hive'}</button>${r.fell ? '<button id="copyReport">Copy the play log</button>' : ''}</div>`;
+  d.showModal();
+  $('closeReport').onclick = () => { G.pendingReport = null; save(); d.close(); };
+  const c = $('copyReport'); if (c) c.onclick = () => navigator.clipboard.writeText(playLog());
+}
+
+// --- Map -----------------------------------------------------------------
+const SZ = 46, SQ = Math.sqrt(3), PAD = 6;
+const AT = {};
+for (const c of NT.CELLS) AT[c.key] = [PAD + SQ * SZ * (c.q + c.r / 2) + SQ * SZ / 2, PAD + 1.5 * SZ * (c.r + 2) + SZ];
+const hexPts = (x, y, r) => [0, 1, 2, 3, 4, 5].map((k) => { const a = Math.PI / 180 * (60 * k - 30); return `${(x + r * Math.cos(a)).toFixed(1)},${(y + r * Math.sin(a)).toFixed(1)}`; }).join(' ');
+const svg = $('map'), NS = 'http://www.w3.org/2000/svg';
+const el = (tag, attrs, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); parent && parent.appendChild(e); return e; };
+svg.setAttribute('viewBox', `0 0 ${SQ * SZ * 8 + 2 * PAD} ${1.5 * SZ * 4 + 2 * SZ + 2 * PAD}`);
+const gCells = el('g', {}, svg), gEdges = el('g', { 'pointer-events': 'none' }, svg), gMarks = el('g', { 'pointer-events': 'none' }, svg), gBees = el('g', { 'pointer-events': 'none' }, svg);
+const cellEls = {}, holdEls = {}, markEls = {};
+for (const k of NT.KEYS) {
+  const [x, y] = AT[k];
+  const p = el('polygon', { points: hexPts(x, y, SZ - 2), 'stroke-width': 1.4 }, gCells);
+  p.style.cursor = 'pointer'; p.onclick = () => clickCell(k); cellEls[k] = p;
+  holdEls[k] = el('polygon', { points: '', fill: '#d4808c', 'fill-opacity': 0.22, 'pointer-events': 'none' }, gCells);
+  markEls[k] = el('g', {}, gMarks);
+}
+const beeEls = {};
+const SHAPES = {
+  workers: (g) => el('circle', { r: 3, fill: '#d9a441' }, g),
+  builders: (g) => el('rect', { x: -2.8, y: -2.8, width: 5.6, height: 5.6, fill: '#f3ead3', transform: 'rotate(45)' }, g),
+  soldiers: (g) => el('polygon', { points: '0,-4 3.6,3 -3.6,3', fill: '#e8dfcc', stroke: '#0d0c0a', 'stroke-width': 0.6 }, g),
+  nurses: (g) => el('circle', { r: 3, fill: '#0d0c0a', stroke: '#d9a441', 'stroke-width': 1.4 }, g),
+  unposted: (g) => el('circle', { r: 2.4, fill: '#8c8270' }, g),
+};
+function beeEl(id, kind) {
+  if (beeEls[id]) return beeEls[id];
+  const g = el('g', { class: 'bee' }, gBees); SHAPES[kind](g);
+  g.style.transform = `translate(${AT[NT.HEART][0]}px, ${AT[NT.HEART][1]}px)`;
+  return (beeEls[id] = g);
+}
+// A group of bees round a point, in rows of four.
+const slot = (i, n, x, y) => { const row = Math.floor(i / 4), inRow = Math.min(4, n - row * 4); return [x + ((i % 4) - (inRow - 1) / 2) * 8, y + row * 8]; };
+const text = (parent, x, y, str, size, fill, bold) => { el('text', { x, y, 'text-anchor': 'middle', 'font-size': size, 'font-weight': bold ? 700 : 400, fill, stroke: '#0d0c0a', 'stroke-width': 2.4, 'paint-order': 'stroke' }, parent).textContent = str; };
+
+function renderMap(p) {
+  const s = G.run;
+  const struck = new Set(p.struck.map((t) => t.key)), beyond = new Set(p.beyond), front = new Set(p.front);
+  const strikes = {}; for (const t of p.struck) strikes[t.key] = t;
+  const edgeCells = new Set(); for (const k of p.front) for (const a of p.edges[k]) edgeCells.add(a);
+  const choosing = !frozen() && (ui.placing || ui.moving != null);
+  gEdges.innerHTML = '';
+  // Every edge being struck across: the shared side of the two cells, drawn bright.
+  for (const t of p.struck) for (const u of t.use) {
+    const a = AT[u.from], b = AT[t.key], mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2, d = Math.hypot(b[0] - a[0], b[1] - a[1]), px = -(b[1] - a[1]) / d * 21, py = (b[0] - a[0]) / d * 21;
+    el('line', { x1: mx - px, y1: my - py, x2: mx + px, y2: my + py, stroke: '#fff3cf', 'stroke-width': 3.2, 'stroke-linecap': 'round' }, gEdges);
+  }
+  for (const k of NT.KEYS) {
+    const c = s.cells[k], e = cellEls[k], [x, y] = AT[k], m = markEls[k];
+    m.innerHTML = '';
+    if (c.side === 'hive') {
+      const w = p.str[k] || 0, can = choosing && NT.canStand(s, k);
+      e.setAttribute('fill', `hsl(40, ${35 + 40 * w}%, ${5 + 36 * w * w}%)`);
+      e.setAttribute('stroke', ui.inspect === k || can ? '#fff' : '#d9a441'); e.setAttribute('stroke-opacity', can ? 1 : 0.35 + 0.65 * w);
+      e.setAttribute('stroke-width', can ? 3 : 1.4); e.setAttribute('stroke-dasharray', can ? '6 4' : '');
+      holdEls[k].setAttribute('points', '');
+      // Its level: one inner ring a level; the ring being built is drawn as far as the work has gone.
+      for (let l = 1; l <= c.level; l++) el('polygon', { points: hexPts(x, y, SZ - 2 - 6 * l), fill: 'none', stroke: '#f6e2a8', 'stroke-width': 1.6, 'stroke-opacity': 0.85 }, m);
+      if (k !== NT.HEART && c.level < NT.MAX_LEVEL && c.work > 0) {
+        const r = SZ - 2 - 6 * (c.level + 1), len = 6 * r;
+        el('polygon', { points: hexPts(x, y, r), fill: 'none', stroke: '#f6e2a8', 'stroke-width': 1.6, 'stroke-opacity': 0.5, 'stroke-dasharray': `${(len * c.work / T.work[c.level]).toFixed(1)} ${len}` }, m);
+      }
+      // Its warmth, bright where soldiers could strike from it.
+      if (k !== NT.HEART) el('text', { x, y: y - 24, 'text-anchor': 'middle', 'font-size': 10.5, 'font-weight': edgeCells.has(k) ? 700 : 400, fill: edgeCells.has(k) ? '#fff3cf' : '#0d0c0a', 'fill-opacity': edgeCells.has(k) ? 1 : 0.7, stroke: edgeCells.has(k) ? '#0d0c0a' : 'none', 'stroke-width': 2.4, 'paint-order': 'stroke' }, m).textContent = w.toFixed(2);
+      // Its building: the kind's letter and its level, with the work toward the next level under it.
+      const b = p.built[k];
+      if (b) {
+        const queued = s.queue.includes(b.id);
+        el('rect', { x: x - 16, y: y - 6, width: 32, height: 20, rx: 3, fill: '#0d0c0a', stroke: queued ? '#fff3cf' : '#d9a441', 'stroke-width': 1.6, 'stroke-dasharray': queued ? '4 3' : '' }, m);
+        el('text', { x, y: y + 9, 'text-anchor': 'middle', 'font-size': 13, 'font-weight': 700, fill: '#fff3cf' }, m).textContent = `${B[b.kind].mark}${b.level}`;
+        if (b.work > 0 && b.level < T.maxBuildingLevel) el('rect', { x: x - 16, y: y + 16, width: (32 * b.work / T.up.work[b.level - 1]).toFixed(1), height: 3, fill: '#fff3cf' }, m);
+        if (b.kind === 'nursery') { const n = p.nurses.filter((u) => u.cell === k).length; el('text', { x, y: y + 30, 'text-anchor': 'middle', 'font-size': 10, fill: '#0d0c0a', 'font-weight': 700 }, m).textContent = `${n} ${n === 1 ? 'nurse' : 'nurses'}`; }
+      }
+    } else {
+      e.setAttribute('fill', '#1c1417');
+      e.setAttribute('stroke', ui.inspect === k ? '#fff' : front.has(k) ? '#d4808c' : '#4a343b');
+      e.setAttribute('stroke-opacity', 1); e.setAttribute('stroke-width', 1.4); e.setAttribute('stroke-dasharray', beyond.has(k) ? '4 4' : '');
+      holdEls[k].setAttribute('points', hexPts(x, y, Math.max(0, (SZ - 6) * Math.sqrt(Math.max(0, c.hold) / c.max))));
+      holdEls[k].setAttribute('fill-opacity', struck.has(k) ? 0.42 : 0.2);
+      // At the front: the strike against it as a bar, with a tick at what she recovers, and how long it has left.
+      if (front.has(k)) {
+        const t = strikes[k], rec = c.max * T.recover, rate = t ? t.rate : p.full[k], W = 40, top = y - 13;
+        text(m, x, top - 4, t ? clock(c.hold / (t.rate - rec)) : beyond.has(k) ? 'holds' : 'no soldiers', 11, t ? '#fff3cf' : '#d4808c', true);
+        el('rect', { x: x - W / 2, y: top, width: W, height: 5, fill: '#0d0c0a', stroke: '#6b4a52', 'stroke-width': 0.8 }, m);
+        el('rect', { x: x - W / 2, y: top, width: (W * Math.min(1, rate / (2 * rec))).toFixed(1), height: 5, fill: t ? '#d9a441' : '#d4808c', 'fill-opacity': t ? 1 : 0.45 }, m);
+        el('line', { x1: x, x2: x, y1: top - 2, y2: top + 7, stroke: '#fff', 'stroke-width': 1.2 }, m);
+      }
+    }
+    if (k === NT.HEART) { el('circle', { cx: x, cy: y - 2, r: 11, fill: 'none', stroke: '#fff3cf', 'stroke-width': 2.4 }, m); el('circle', { cx: x, cy: y - 2, r: 3.5, fill: '#fff3cf' }, m); }
+    if (k === NT.HER_HEART && c.side === 'shell') el('path', { d: `M${x - 10},${y + 24} L${x - 10},${y + 2} L${x + 10},${y + 2} L${x + 10},${y + 24} M${x - 4},${y + 2} L${x},${y + 14} L${x + 4},${y + 2}`, fill: 'none', stroke: '#d4808c', 'stroke-width': 2.2 }, m);
+    if (c.yield > 1) el('text', { x, y: y + SZ * 0.72, 'text-anchor': 'middle', 'font-size': 10, fill: c.side === 'hive' ? '#d9a441' : '#d4808c' }, m).textContent = `◆×${c.yield}`;
+  }
+  // Bees: each caste's bees keep their order, so a mark moves only when its post does.
+  const [hx, hy] = AT[NT.HEART];
+  const groups = {}, put = (id, kind, gk, x, y, faint) => { (groups[gk] ||= { x, y, list: [] }).list.push({ id, kind, faint }); };
+  p.workers.forEach((k, i) => put(`w${i}`, 'workers', `w${k}`, AT[k][0], AT[k][1] + 6));
+  for (let i = 0; i < p.idleWorkers; i++) put(`w${p.workers.length + i}`, 'workers', 'idle', hx, hy + 22, true);
+  let bn = 0;
+  if (p.raise && p.raise.paid) for (let i = 0; i < p.raise.n; i++) put(`b${bn++}`, 'builders', `b${p.raise.cell}`, AT[p.raise.cell][0], AT[p.raise.cell][1] - 13);
+  for (const u of p.builders) put(`b${bn++}`, 'builders', `b${u.cell}`, AT[u.cell][0], AT[u.cell][1] - 13);
+  for (let i = 0; i < p.idleBuilders; i++) put(`b${bn++}`, 'builders', 'idle', hx, hy + 22, true);
+  p.soldiers.forEach((o, i) => { const a = AT[o.from], b = AT[o.key]; put(`s${i}`, 'soldiers', `s${o.from}|${o.key}`, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2 - 2); });
+  for (let i = 0; i < p.idleSoldiers; i++) put(`s${p.soldiers.length + i}`, 'soldiers', 'idle', hx, hy + 22, true);
+  for (let i = 0; i < s.castes.nurses - p.nurses.length; i++) put(`n${i}`, 'nurses', 'idle', hx, hy + 22, true);
+  for (let i = 0; i < s.unposted; i++) put(`u${i}`, 'unposted', 'idle', hx, hy + 22, true);
+  const seen = new Set();
+  for (const g of Object.values(groups)) g.list.forEach((b, i) => {
+    const [x, y] = slot(i, g.list.length, g.x, g.y), e = beeEl(b.id, b.kind);
+    e.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`; e.style.opacity = b.faint ? 0.35 : 1; seen.add(b.id);
+  });
+  for (const id in beeEls) if (!seen.has(id)) { beeEls[id].remove(); delete beeEls[id]; }
+}
+
+// A click on the map places or moves a building when one is waiting for its cell, and otherwise picks the cell to read.
+function clickCell(k) {
+  const s = G.run;
+  if (!frozen() && ui.placing) {
+    if (!NT.canStand(s, k)) return;
+    const kind = ui.placing; ui.placing = null; ui.inspect = k;
+    act({ type: 'place', kind, cell: k }); did(`${B[kind].label} placed at ${k}`);
+    return;
+  }
+  if (!frozen() && ui.moving != null) {
+    if (!NT.canStand(s, k)) return;
+    const b = NT.byId(s, ui.moving); ui.moving = null; ui.inspect = k;
+    act({ type: 'moveBuilding', id: b.id, cell: k }); did(`${B[b.kind].label} moved to ${k}`);
+    return;
+  }
+  ui.inspect = k; render();
+}
+
+// --- Panel ---------------------------------------------------------------
+const button = (label, on, disabled, click, cls) => { const b = document.createElement('button'); b.textContent = label; b.className = (cls || '') + (on ? ' on' : ''); b.disabled = !!disabled; b.onclick = click; return b; };
+// What a building gives where it stands now.
+function gives(s, p, b) {
+  const w = (p.str[b.cell] || 0).toFixed(2);
+  if (b.kind === 'nursery') return `room for ${B.nursery.room * b.level} nurses, at warmth ${w}`;
+  if (b.kind === 'waxworks') return `room for ${B.waxworks.room * b.level} more builders, at warmth ${w}`;
+  let n = 0; for (const k of p.front) for (const a of p.edges[k]) if (a === b.cell || NT.NB[a].includes(b.cell)) n++;
+  return n ? `${b.level} more to each of ${edgesN(n)} of the front` : '<span class="warn">it covers no edge of the front: move it</span>';
+}
+// The honey the queue still has to spend, and the work it has left.
+function queueCost(s) {
+  let honey = 0; const ahead = {};
+  for (const id of s.queue) { const b = NT.byId(s, id), lvl = b.level + (ahead[id] || 0), done = ahead[id] ? 0 : b.work / T.up.work[lvl - 1]; honey += T.up.honey[lvl - 1] * (1 - done); ahead[id] = (ahead[id] || 0) + 1; }
+  return honey;
+}
+function renderPanel(p) {
+  const s = G.run, f = frozen();
+  $('unposted').textContent = s.unposted ? `· ${s.unposted} with no caste` : '';
+  $('unposted').className = s.unposted ? 'warn' : 'muted';
+  const doing = {
+    workers: `${fmt(p.honeyRate)} honey/s on ${cells(new Set(p.workers).size)}` + (p.idleWorkers ? ` · <span class="warn">${p.idleWorkers} with no free ground</span>` : ''),
+    builders: (p.builders.length || (p.raise && p.raise.paid) ? [p.raise && p.raise.paid ? `${p.raise.n} raising a building` : '', p.builders.length ? `${p.builders.length} building up ${cells(new Set(p.builders.map((u) => u.cell)).size)}` : ''].filter(Boolean).join(' · ') : s.castes.builders ? '<span class="warn">nothing to build</span>' : 'none') + (p.idleBuilders ? ` · <span class="warn">${p.idleBuilders} with nothing to build</span>` : ''),
+    soldiers: (p.struck.length ? `striking ${cells(p.struck.length)} across ${edgesN(p.struck.reduce((n, t) => n + t.use.length, 0))}` : s.castes.soldiers ? '<span class="warn">no cell they can beat</span>' : 'none') + (p.idleSoldiers && p.struck.length ? ` · <span class="warn">${p.idleSoldiers} with no cell they can beat</span>` : ''),
+    nurses: `a bee hatches every ${clock(1 / p.hatchRate)}`,
+  };
+  $('castes').innerHTML = '';
+  for (const c of NT.CASTES) {
+    const lim = NT.limitOf(s, c);
+    if (c === 'nurses' && lim === 0) continue;
+    const row = document.createElement('div'); row.className = 'line';
+    row.innerHTML = `<div>${NAMES[c]}<small>${doing[c]}</small></div>`;
+    const steps = document.createElement('div'); steps.className = 'steps';
+    const now = document.createElement('div');
+    const n = document.createElement('span'); n.className = 'n'; n.textContent = lim === Infinity ? s.castes[c] : `${s.castes[c]} of ${lim}`;
+    now.append(button('−', false, f || s.castes[c] < 1, (e) => act({ type: 'move', from: c, to: 'unposted', n: e.shiftKey ? 5 : 1 }), 'step'), n, button('+', false, f || s.unposted < 1 || s.castes[c] >= lim, (e) => act({ type: 'move', from: 'unposted', to: c, n: e.shiftKey ? 5 : 1 }), 'step'));
+    steps.appendChild(now);
+    if (c !== 'workers') {
+      const t = s.targets[c], until = document.createElement('div');
+      const lbl = document.createElement('span'); lbl.className = 'lbl'; lbl.innerHTML = `new bees until${t > lim ? ` <span class="warn">(room for ${lim})</span>` : ''}`;
+      const tn = document.createElement('span'); tn.className = 'n'; tn.style.minWidth = '28px'; tn.textContent = t;
+      until.append(lbl, button('−', false, f || t < 1, (e) => act({ type: 'target', caste: c, value: t - (e.shiftKey ? 5 : 1) }), 'step'), tn, button('+', false, f, (e) => act({ type: 'target', caste: c, value: t + (e.shiftKey ? 5 : 1) }), 'step'));
+      steps.appendChild(until);
+    }
+    row.appendChild(steps); $('castes').appendChild(row);
+  }
+  $('push').innerHTML = '';
+  [['wide', 'Wide'], ['heart', 'Toward her heart']].forEach(([v, l]) => $('push').appendChild(button(l, s.orders.push === v, f, () => act({ type: 'push', value: v }))));
+
+  // Buildings: one price for whichever is bought next. Buying one waits for a click on the cell it is to stand on.
+  const price = NT.priceOf(s), room = NT.held(s).some((k) => NT.canStand(s, k));
+  $('buildPrice').textContent = `· the next costs ${whole(price)} honey`;
+  $('kinds').innerHTML = '';
+  for (const k of Object.keys(B)) {
+    const row = document.createElement('div'); row.className = 'line';
+    row.innerHTML = `<div>${B[k].label}<small>${B[k].does}</small></div>`;
+    row.appendChild(ui.placing === k ? button('Cancel', true, f, () => { ui.placing = null; render(); }) : button('Place', false, f || s.honey < price || !room, () => { ui.placing = k; ui.moving = null; render(); }));
+    $('kinds').appendChild(row);
+  }
+  $('standing').innerHTML = '';
+  for (const b of s.buildings) {
+    const row = document.createElement('div'); row.className = 'line';
+    const q = s.queue.filter((id) => id === b.id).length, next = b.level + q;
+    row.innerHTML = `<div><span style="cursor:pointer">${B[b.kind].label} · ${b.level}${q ? ` <span class="muted">→ ${next}</span>` : ''}</span><small>${gives(s, p, b)}</small></div>`;
+    row.firstChild.firstChild.onclick = () => { ui.inspect = b.cell; render(); };
+    const ctl = document.createElement('div'); ctl.className = 'row ctl';
+    ctl.append(
+      next < T.maxBuildingLevel ? button(`Raise · ${whole(T.up.honey[next - 1])}`, false, f, () => { act({ type: 'queue', id: b.id }); did(`${B[b.kind].label} queued for level ${next + 1}`); }, 'small') : button('Full', false, true, null, 'small'),
+      ui.moving === b.id ? button('Cancel', true, f, () => { ui.moving = null; render(); }, 'small') : button('Move', false, f || !room, () => { ui.moving = b.id; ui.placing = null; render(); }, 'small'));
+    row.appendChild(ctl); $('standing').appendChild(row);
+  }
+  // The queue: the buildings to raise, in order. Builders raise the first while the honey lasts.
+  $('queue').innerHTML = '';
+  if (s.queue.length) {
+    const cost = queueCost(s), per = p.honeyRate * 1500;
+    const head = document.createElement('p'); head.className = 'note';
+    head.innerHTML = `Raising, in this order. Two builders raise the first, spending honey as they work; with none in hand they build up cells and come back. The queue will take <b style="color:var(--text)">${whole(cost)} honey</b>; at this rate a 25-minute session makes about ${whole(per)}${cost > per ? ', so <span class="warn">it will take all of it</span>' : ''}.`;
+    $('queue').appendChild(head);
+    const ahead = {};
+    s.queue.forEach((id, i) => {
+      const b = NT.byId(s, id), lvl = b.level + (ahead[id] || 0); ahead[id] = (ahead[id] || 0) + 1;
+      const row = document.createElement('div'); row.className = 'line';
+      const pct = i === 0 ? Math.round(100 * b.work / T.up.work[lvl - 1]) : 0;
+      row.innerHTML = `<div>${i + 1}. ${B[b.kind].label} to level ${lvl + 1}<small>${whole(T.up.honey[lvl - 1])} honey${i === 0 ? ` · ${pct}% raised${p.raise && !p.raise.paid && focusing() ? ' · <span class="warn">waiting for honey</span>' : ''}` : ''}</small></div>`;
+      row.appendChild(button('✕', false, f, () => { act({ type: 'unqueue', index: i }); did(`${B[b.kind].label} taken off the queue`); }, 'small'));
+      $('queue').appendChild(row);
+    });
+  }
+
+  // Strength: each kind's own ladder, the next price always shown. One level, five, or as many as the honey covers.
+  $('strength').innerHTML = '';
+  for (const c of NT.CASTES) {
+    const g = s.strength[c], gp = NT.strengthPrice(s, c), a = T.strength.adds, row = document.createElement('div'); row.className = 'line';
+    let afford = 0, sum = 0, five = 0; for (let i = 0; i < 5; i++) five += NT.strengthPrice(s, c, g + i);
+    for (let i = 0; ; i++) { const pr = NT.strengthPrice(s, c, g + i); if (sum + pr > s.honey) break; sum += pr; afford++; }
+    row.innerHTML = `<div>${T.kinds[c].name} · ${g}<small>${T.kinds[c].does} ×${(1 + a * g).toFixed(2)} → ×${(1 + a * (g + 1)).toFixed(2)}</small></div>`;
+    const ctl = document.createElement('div'); ctl.className = 'row ctl';
+    const buy = (n) => () => { const before = s.strength[c]; act({ type: 'strength', caste: c, n }); const got = G.run.strength[c] - before; if (got) did(`${T.kinds[c].name} +${got} (to ${G.run.strength[c]})`); };
+    ctl.append(button(whole(gp), false, f || afford < 1, buy(1), 'small'), button(`×5 · ${whole(five)}`, false, f || afford < 5, buy(5), 'small'), button(`Max${afford > 1 ? ` · ${afford}` : ''}`, false, f || afford < 2, buy('max'), 'small'));
+    row.appendChild(ctl); $('strength').appendChild(row);
+  }
+
+  // The cell clicked.
+  const k = ui.inspect;
+  if (k != null) {
+    const c = s.cells[k], parts = [];
+    if (k === NT.HEART) parts.push('The Heart · warmth 1.00, the source of the hive\'s warmth');
+    else if (c.side === 'hive') {
+      const b = p.built[k];
+      parts.push(`Held ground · ${NT.DEPTH[k]} from the Heart${c.yield > 1 ? ` · deposit ×${c.yield}` : ''}`);
+      parts.push(`Warmth ${(p.str[k] || 0).toFixed(2)} · level ${c.level}: it keeps ${Math.round(T.carry[c.level] * 100)}% of the warmth that reaches it`);
+      parts.push(c.level < NT.MAX_LEVEL ? `Level ${c.level + 1}: ${Math.round(100 * c.work / T.work[c.level])}% built · ${clock(T.work[c.level] / (T.buildersPerCell * NT.factorOf(s, 'builders')))} for two builders` : 'Built up in full');
+      const four = fmt(T.workersPerCell * T.honey * NT.factorOf(s, 'workers') * NT.cellHoney(c));
+      parts.push(b ? `${B[b.kind].label} · level ${b.level}: ${gives(s, p, b)}. It holds no workers; four would make ${four} honey/s here` : `Four workers here make ${four} honey/s · a soldier on it strikes ${fmt(T.strike * NT.factorOf(s, 'soldiers') * (p.str[k] || 0))}/s`);
+      if (p.cap[k] != null) parts.push(`${p.cap[k]} soldiers may strike across each of its edges`);
+    } else {
+      const t = p.struck.find((x) => x.key === k), rec = c.max * T.recover;
+      parts.push(`Her ${k === NT.HER_HEART ? 'heart' : 'ground'} · ${NT.TO_HER[k]} from her heart${c.yield > 1 ? ` · deposit ×${c.yield}` : ''}`);
+      parts.push(`Hold ${whole(Math.max(0, c.hold))} of ${whole(c.max)} · recovers ${fmt(rec)}/s`);
+      if (p.edges[k]) parts.push(`Held ground on ${p.edges[k].length} of its ${NT.NB[k].length} sides, at warmth ${p.edges[k].map((a) => p.str[a].toFixed(2)).join(', ')}`);
+      if (t) parts.push(`Struck across ${edgesN(t.use.length)} by ${t.n} soldiers: ${fmt(t.rate)}/s · falls in ${clock(c.hold / (t.rate - rec))}`);
+      else if (p.edges[k]) parts.push(p.beyond.includes(k) ? `With every edge full, ${p.edges[k].reduce((n, a) => n + p.cap[a], 0)} soldiers would strike ${fmt(p.full[k])}/s: it holds. Warmer ground beside it, another side taken, an armoury beside it or stingers would change that` : `Every edge full would strike ${fmt(p.full[k])}/s: no soldiers free for it`);
+      else parts.push('Behind her front');
+    }
+    $('inspect').className = ''; $('inspect').innerHTML = parts.map((x) => `<div>${x}</div>`).join('');
+  }
+  $('note').disabled = focusing();
+  $('log').innerHTML = s.log.slice(-8).reverse().map((e) => `<div><b>${e.text}</b> · ${clock(e.t)} in</div>`).join('') || '<div>Nothing yet.</div>';
+  $('speed').textContent = `Speed ×${G.speed}`;
+}
+
+function renderHeader(p) {
+  const s = G.run;
+  $('mode').textContent = G.session ? `In focus · ${clock(G.session.planned - G.session.done)} left` : s.fallen ? 'Naamah has fallen' : 'Tending';
+  $('cadence').innerHTML = '';
+  if (G.session) $('cadence').appendChild(button('End session', false, false, end));
+  else if (s.fallen) $('cadence').appendChild(button('Swarm: attempt her again', false, false, () => { if (confirm('Begin a new attempt on Naamah? Honey, ground, buildings and strength are cleared.')) act({ type: 'swarm' }); }, 'primary'));
+  else for (const m of [25, 50]) $('cadence').appendChild(button(`Begin ${m} min`, false, false, () => begin(m), 'primary'));
+  $('honey').textContent = whole(s.honey);
+  $('honeyRate').innerHTML = `honey · +${fmt(p.honeyRate)}/s` + (p.raise && focusing() ? (p.raise.paid ? ` · −${fmt(p.raise.need)}/s raising` : ' · raising waits for honey') : '');
+  $('bees').textContent = s.bees;
+  $('beesNote').textContent = `bees · one every ${clock(1 / p.hatchRate)}`;
+  $('ground').textContent = `${NT.held(s).length} / ${NT.KEYS.length}`;
+  const w = NT.word(s, p); $('word').textContent = w; $('word').className = `word-${w}`;
+  $('toHer').textContent = s.fallen ? `fell ${Math.round(s.fallenAt / 60)} min in` : `${cells(NT.toHer(s))} to her heart · ${clock(s.time)} played`;
+  // The goal line, or what a waiting building is waiting for.
+  const goal = $('goal'); goal.innerHTML = '';
+  const waiting = !frozen() && (ui.placing ? `Placing ${B[ui.placing].label.toLowerCase()}` : ui.moving != null ? `Moving ${B[NT.byId(s, ui.moving).kind].label.toLowerCase()}` : null);
+  if (waiting) { goal.append(`${waiting}: click a held cell with no building. Its workers will leave it.`, button('Cancel', false, false, () => { ui.placing = null; ui.moving = null; render(); }, 'small')); }
+  else goal.textContent = s.fallen ? 'Swarm' : "Take Naamah's heart";
+  document.title = G.session ? `${clock(G.session.planned - G.session.done)} · ${w} · Naamah` : "Naamah's tending (prototype, round 3)";
+}
+function render() { const p = NT.plan(G.run); renderHeader(p); renderMap(p); renderPanel(p); }
+
+$('note').value = G.note || '';
+$('note').oninput = (e) => { G.note = e.target.value; save(); };
+$('speed').onclick = () => { G.speed = G.speed === 1 ? 30 : 1; save(); render(); };
+$('skip').onclick = () => { if (G.run.fallen) return; if (!G.session) begin(10); G.session.budget += Math.min(600, G.session.planned - G.session.done); tick(); };
+$('copy').onclick = () => navigator.clipboard.writeText(playLog()).then(() => { $('copy').textContent = 'Copied'; setTimeout(() => ($('copy').textContent = 'Copy the play log'), 1500); });
+$('wipe').onclick = () => { if (confirm('Wipe the prototype hive and its play log?')) { localStorage.removeItem(KEY); location.reload(); } };
+render();
+if (G.pendingReport) showReport();
+</script>
+</body>
+</html>

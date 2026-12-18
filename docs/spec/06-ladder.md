@@ -6,6 +6,8 @@
 
 *Revised by #327, decided by the author on 2026-12-10: the bivouac draws the ladder as the Tree of Life instead of listing the shells (**The Tree** below). Where this file speaks of the bivouac's list, read the Tree.*
 
+*Revised on 2026-12-17, the author's decisions after round 5 of Lilith's tending prototype (ADRs 0020 and 0021): **Propylaia and Hekate** and **Redeemed spheres** below rename the threshold shell, give the hive a guide who speaks, and open each Queen power by a shell's first defeat. They win over anything else in this file where the two differ. Neither is built: the code follows the rest of this file, and where this file says Naamah, read Propylaia.*
+
 What happens when a shell falls, and how the hive moves on. Royal jelly, tribute, the swarm, the bivouac, Queen powers and vows, and the ladder up to Gha'agsheblah.
 
 ## Fixed
@@ -49,6 +51,19 @@ Settled by #260, the spec revision that made this framework exact. Where #260 an
 **The author's decisions (2026-12-09)**: (1) her place in the arithmetic is −1; (2) her hold, prices and bounty are open for #308, her first bounty buying at least Fecund's first level; (3) a fixed ×4 deposit in her court at `3,-2`; (4) `Place a comb on a deposit` waits for the buildings section, on every shell; (5) saves past Lilith see her opened, not defeated, with no migration; (6) vows and Iterum stay as written. Her formation, the open door, is approved. Her sigil was redrawn at the author's asking, to be sinister (**Her look** below).
 
 Naamah (`GLOSSARY.md`) is the threshold shell: first on the ladder, open from the start, small enough to fall within the first session or two, so the whole loop (fall, bounty, swarm, bivouac) is seen early. She is a shell like any other: no rule of her own, and she can be retaken.
+
+### As played
+
+*Decided by the author on 2026-12-16, from six played rounds of the Naamah tending prototype (ADR 0019; `prototypes/naamah-tending/README.md` on that prototype's branch). It wins over anything else in this section where the two differ, and is not built (spec 02, The tended hive, Push back).*
+
+- **Her numbers are set by play**, not derived: spec 02's table, **Naamah as played**. Her cells hold 1,000 at every depth and her heart 2,000; she presses nothing. #308's entry for her (7,281 × 1.2^depth) is replaced when this is built. She is easy by her size, and hard only where the hive arrives cold.
+- **Her time**: about **1:20**, within 1:10 to 1:45, where it was about 1 hour within 0:40 to 1:40. The author took her at 81:29, 89:38 and 76:36 played in rounds 4 to 6, in sessions of 25 minutes. In round 6 three tendings carried the attempt, each a pivot point. The glossary's "within the first session or two" becomes "within the first few sessions".
+- **Her deposits are fixed, two of them**: `3,-2` in her court, as decision 3 has it, and `4,2` in her chamber. Nothing else is rolled on her. Both were played at ×2, where decision 3 and the glossary's yields give ×4. *Open*: ×4 on these rules, or ×2 as a yield of the glossary's.
+- **Her elites**: stout at `4,0`, the chamber's first cell behind her door; close at `5,1` and mending at `6,-1`, both beside her heart. The stout door was the attempt's turning point in round 5, where the author found little to answer it with; with harrying it fell in under eleven minutes in round 6 with no tending spent on it, which the author accepted for the first shell. The close cell fell late and the mending cell was never taken in round 6.
+- **Her prices**: strength from 50 honey a kind, ×1.5 a level; an allowance point 700 honey, ×2.2 (specs 04 and 05, The tended hive). Buildings cost no honey. The hive begins with 160 honey and one point, so her first tending has a level to buy and a building to place.
+- **Her bounty, her place, her look and her formation's shape stand.**
+- **Temenos**, which pays a first building's honey, has nothing to pay once a building costs none. What it gives instead is open, with the rest of the swarm's layer.
+- **Elites as a lever for vows** seemed "promising" to the author and are not designed.
 
 ### Her place
 
@@ -110,6 +125,36 @@ The Grimoire teaches the words, as for every shell, unprompted.
 ### Built
 
 As built by #305: `NamedShellId` and `SHELLS` take `naamah` first, so a lookup by place reads the table one on; `LAST_NAMED` stays Thaumiel's 10; `shellAt` takes −1; `highestFallen` with no defeat is −1 and `opens` reads the rule above; the Grimoire lists a later shell's entry once it opens or while it is attempted, so a save on Lilith from before Naamah keeps Lilith's; `groundOf` never gives her a rectangle; the pace runner starts on her, with `Naamah falls` judged in its band (0:40 to 1:40), Lilith's band 3:30 to 4:30, and every later shell's cumulative target 1 hour later (`progression-map.md`); its farming check still starts at Gamaliel's swarm. It is pace-moving and leaves the tables to #308 (`docs/agents/workflow.md`, Pace-moving tickets).
+
+## Propylaia and Hekate
+
+*Decided by the author on 2026-12-17 ([ADR 0020](../adr/0020-hekate-keeps-the-threshold.md)). Not built.*
+
+- **The threshold shell is Propylaia.** Everything **Naamah, the threshold** says of her place, formation, hold, bounty and saves stands under the new name. The code's names (`NAAMAH`, her row in `SHELLS`, her sigil) and the copy (`Take Naamah's heart`, `Naamah · 4 cells to her heart`, `Naamah falls · 47 min in`, the Tree's readout) change when it is built.
+- **Hekate is the guide** (`GLOSSARY.md`): she keeps the threshold and speaks to the player, there and when something is first met. She is not in `SHELLS`, holds no ground, and has no heart to take.
+- **This replaces the first line of "Teach by being small".** Propylaia still teaches by her layout and by falling soon, and there is still no tour. But a line may be written for her alone, and it is Hekate's. The Grimoire still teaches the words, and still unprompted.
+- **A line of Hekate's**: one or two sentences, shown once, when the thing it names is first on the screen; never over the map, never stopping play, never needed again. Where it is shown is open.
+
+Open, for the ticket that builds it: her lines and where they appear; whether the first screen's seven things become eight; Propylaia's hue and sigil (**Her look** was drawn to be sinister, for Naamah); what the Goal reads on Propylaia, whose name is Hekate's own epithet; whether the Opening becomes Hekate's; the stages of her own, off the Tree (`docs/design/parked.md`).
+
+## Redeemed spheres
+
+*Decided by the author on 2026-12-17 ([ADR 0021](../adr/0021-a-shells-first-defeat-redeems-its-sphere.md)). Not built.*
+
+- **A shell's first defeat redeems the sphere she is averse to** (`GLOSSARY.md`, Redeem). Derived from the shells defeated, as an achievement is.
+- **A redeemed sphere opens its Queen power in the bivouac.** A power whose sphere is not redeemed is not offered there. Once offered it is bought and raised with royal jelly exactly as **Fixed** and **The first Queen powers** say.
+- **Malkuth's power, opened by Lilith's first defeat, acts for every habit.**
+- **The Tree shows it**: a sphere's cell is where its power is read before the shell falls, and where it is seen to be redeemed after. How it is drawn is open.
+- **Nothing else is added**: no new currency, and no layer between the swarm and the planets.
+
+Open, for the ticket that builds it:
+
+- **What Propylaia's first defeat opens.** She is averse to no sphere, and **Her hold and bounty** keeps the guardrail that the first bivouac shows a real choice. Lilith's prototype plays it as one power chosen, from Fecund, Viaticum and Quickening, before Lilith.
+- **Which power each sphere opens.** Four are named for eleven named shells, and Temenos has nothing to pay (**As played**).
+- **Choronzon and the numbered shells**, averse to no sphere.
+- **A power in a planet's sphere** (Yesod ☽, Hod ☿, Netzach ♀, Tiphareth ☉, Geburah ♂, Chesed ♃, Binah ♄): whether it acts only in, or more in, a session of that planet's habit, as a blessing does (spec 07, A blessing in its own session).
+- **A save holding a level of a power whose sphere is not redeemed**: likely the levels stay and act, and no more are bought until the sphere is redeemed.
+- **The prices**, set for four powers offered at once.
 
 ## The Tree (#327)
 
