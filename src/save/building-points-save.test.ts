@@ -68,8 +68,8 @@ describe('version 17 of the save: buildings on points, a stop-gap until #350', (
     expect(state.hive.champions).toBe(1);
     expect(state.orders.buildUp).toEqual(['0,1']);
     const text = createSaveStore(fakeStorage()).exportText(state);
-    expect(SAVE_VERSION).toBe(18);
-    expect(JSON.parse(text).version).toBe(18);
+    expect(SAVE_VERSION).toBe(19);
+    expect(JSON.parse(text).version).toBe(19);
     expect(createSaveStore(fakeStorage()).importText(text)).toEqual({ ok: true, state });
   });
 });

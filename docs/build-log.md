@@ -6155,3 +6155,30 @@ No pace change: UI only.
 **Pace**: the pace set not run (the ticket says so). The scripted players ran once locally, alone. `npm run measure -- --record` passes on Lilith, its default shell: her front is now struck from the first frame.
 
 **Checks**: `npm run check`, `npm test`, `npm run measure -- --record`.
+
+### #348 The return report and the Inspector for the tended hive
+
+**Built**: spec 03's **Made exact: the return report of the tended hive (#348)** lists every line with its wording and order; spec 02's **Made exact: the Inspector of the tended hive (#348)** lists the rows.
+
+- **The tally** (`src/engine/tally.ts`): `Tally`, `NO_TALLY`, `counting`, `countTrained`. `hive.tally` counts, as `play` steps, the honey made, the bees hatched and the castes they joined, the cell levels and building levels built up (by kind) with the honey the stints took, the seconds building up waited for honey, the wax laid, the scaffolds raised and their honey, the walls her husks emptied, her husks that came and that died on the wax, the cells they took back by key, the champions trained (by the hive, and by hand through `train`) with their honey, and the seconds soldiers harried. `reportStart` keeps a copy (`ReportStart.tally`); the report reads the change. `builtUp` (`warmth.ts`) now also gives the levels `risen`, `scaffolded` (`husks.ts`) the scaffolds `raised`, and `waxGained` the wax a second's laying laid.
+- **The report** (`src/engine/report.ts`): new `ReportLineKind`s `lostToHusks`, `levels`, `builtUp`, `waited`, `wax`, `scaffolds`, `husks`, `wallsEmptied`, `champions`, `harried`, in `tendedLines`; `Honey` reads the honey made (`· made`), not the net; `Bees` names the castes the new bees joined; `kinds` writes plurals (`2 nurseries`). The drawn report sets the cells lost to her husks heavier (`session.css`).
+- **The Inspector** (`src/ui/inspect.ts`): `wallsRow` on a held cell of the front (`Walls · 3 of 3 · 300 wax · stands the next husk`), `alarmRows` on her heart (`Her alarm`, `Next step`), both read from `walls.ts` as the wax section is.
+- **The Goal** is unchanged: `goal.ts` already reads spec 06's list (bivouac, `Place a comb on a deposit`, `Take <shell>'s heart`, `Swarm`), and the comb's line stays until its own decision.
+- **Saves**: version 19, `MIGRATIONS[18]` (`withTally`), a stop-gap for #350: an empty tally in the hive and in a kept start, a tally already there kept. `MIGRATIONS[2]` no longer copies a new game's tally into a version 3 hive. `shape.ts` `tallyFits` checks the hive's and each start's tally. `src/save/tally-save.test.ts` covers it.
+- **Tests**: `engine/tended-report.test.ts` (the done-when session on Lilith: a husk dies on the wax and scaffolds are raised, with their honey and share; readouts equal play: honey made less the scaffolds' honey is the honey gained, the cells lost by cell, her husks, the champions, the levels and the bees against the state; harrying; plurals), `ui/inspect-tended.test.ts`, `ui/tended-report-modal.test.tsx`. Rewritten for the replaced rules: the hour-long report and the one-minute report in `return-report.test.ts` (the new lines, honey made), and in `build-report.test.ts` the honey-as-a-fall test (now the champion's line and the honey made) and the deployments' place (after the honey).
+
+**Improvised**
+
+- **Honey made, not the net**: the report gives what the workers made; what the hive spent by itself is on its own lines, and the ledger has the total.
+- **A husk came** when it struck a cell of the front; one with nothing to strike is not counted. So `came` is always `died` plus the cells lost to her husks.
+- **Walls emptied** counts every scaffolded wall a husk left empty, a cell it took included.
+- **Built up** names the levels finished by kind (`armoury +2`), not each building's level reached, which a moved or stood-down building would make ambiguous.
+- **Waited for honey** counts a second when the build-up order's first building has builders but the honey doesn't cover their stint; **Harried** a second when the strike has harriers.
+- **Champions by hand** are counted too, though tending never falls inside a report; the line says how many the hive trained.
+- **Lost to her husks** names cells by key, as the prototype did, the most often first, and is drawn heavier.
+- **The Inspector's walls and alarm** read the wax section's words, so the two never differ. Her heart's rows can pass five lines.
+- **A save version for the tally**, as #340–#344 each took one: #350 must carry `hive.tally` and the tally in `session.from` and `report.from`. Merged with #350, the two migrations need renumbering in order.
+
+**Pace**: not run (the ticket says so). No rule or `TUNING` value moved; `play` only counts what it already did.
+
+**Checks**: `npm run check`, `npm test`, `npm run measure -- --layout`.

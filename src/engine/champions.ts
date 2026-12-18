@@ -7,6 +7,7 @@
 import { gte, sub, type Num } from './num';
 import { bees, room } from './caste-mix';
 import { TUNING } from './tuning';
+import { countTrained } from './tally';
 import type { GameState, OrderReadout } from './state';
 
 /** The honey the next champion costs with `champions` held: `champions.price` × `champions.growth` for each, rounded to whole honey. */
@@ -18,12 +19,11 @@ export const trains = (champions: number, roomFor: number, honey: Num, soldiers:
 /** Whether `train` may train a champion now: the armouries have room, the honey covers its price and there is a soldier. */
 export const mayTrain = (state: GameState): boolean => trains(state.hive.champions, room(state).champions, state.honey, bees(state).soldiers);
 
-/** `state` with one champion trained from a soldier, its price paid. */
-export const train = (state: GameState): GameState => ({
-  ...state,
-  honey: sub(state.honey, championPrice(state.hive.champions)),
-  hive: { ...state.hive, champions: state.hive.champions + 1 },
-});
+/** `state` with one champion trained from a soldier by hand, its price paid and counted. */
+export const train = (state: GameState): GameState => {
+  const price = championPrice(state.hive.champions);
+  return { ...state, honey: sub(state.honey, price), hive: { ...state.hive, champions: state.hive.champions + 1, tally: countTrained(state.hive.tally, price, false) } };
+};
 
 /** Whether `setTraining` would change something. */
 export const mayTraining = (state: GameState, on: boolean): boolean => on !== state.orders.train;

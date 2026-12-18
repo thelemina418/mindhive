@@ -4,7 +4,7 @@
  * comparing that start with the hive now. The UI only renders the lines.
  * Pure.
  */
-import { fmt, lt, sub, type Num } from './num';
+import { D, fmt, sub, type Num } from './num';
 import { depthOf, distance, heartOf } from './map';
 import { shellOf } from './shells';
 import { bees } from './hive';
@@ -18,10 +18,35 @@ import { paid, tributeSince } from './ladder';
 import { planetLevel } from './levels';
 import { grantName, grantsBetween } from './options';
 import { PLANET_SYMBOL, type Planet } from './planets';
-import { BUILDING_KINDS, type ByKind, type GameState, type ReportStart } from './state';
+import { BUILDING_KINDS, type BuildingKind, type ByKind, type GameState, type ReportStart } from './state';
 
-/** Which line of the report: each appears at most once, in this order, but `level`, once for ☉ and once for the session's planet, and `achievement`, once for each first held. */
-export type ReportLineKind = 'falls' | 'header' | 'ground' | 'deposits' | 'deployed' | 'buildingsLost' | 'honey' | 'bounty' | 'tribute' | 'achievement' | 'bees' | 'heart' | 'stall' | 'level' | 'banked';
+/** Which line of the report: each appears at most once, in this order, but `level`, once for ☉ and once for the session's planet, and `achievement`, once for each first held (spec 03, Made exact: the return report). */
+export type ReportLineKind =
+  | 'falls'
+  | 'header'
+  | 'ground'
+  | 'lostToHusks'
+  | 'deposits'
+  | 'honey'
+  | 'bounty'
+  | 'achievement'
+  | 'tribute'
+  | 'bees'
+  | 'levels'
+  | 'builtUp'
+  | 'waited'
+  | 'deployed'
+  | 'buildingsLost'
+  | 'wax'
+  | 'scaffolds'
+  | 'husks'
+  | 'wallsEmptied'
+  | 'champions'
+  | 'harried'
+  | 'heart'
+  | 'stall'
+  | 'level'
+  | 'banked';
 
 /** One line of the return report, as a readout: its name, its number or change, and its detail (null for none). */
 export interface ReportLine {
@@ -61,6 +86,7 @@ export function reportStart(state: GameState): ReportStart {
     deployed: state.hive.deployed,
     buildingsLost: state.hive.buildingsLost,
     jelly: state.jelly,
+    tally: state.hive.tally,
   };
 }
 
@@ -101,28 +127,30 @@ export function returnReport(state: GameState): ReportLine[] {
   if (fell) out.push(line('falls', `${name} falls`, `${Math.ceil(inReportTime(fellAt - from.played) / 60)} min in`));
   out.push(header);
   const now = reportStart(state);
+  const t = now.tally;
+  const was = from.tally;
   const taken = cellsTaken - from.cellsTaken;
   const lost = cellsLost - from.cellsLost;
   if (taken || lost || now.ground !== from.ground) out.push(line('ground', 'Ground', `${from.ground} → ${now.ground}`, parts(taken ? `+${taken} taken` : null, lost ? `${lost} lost` : null)));
+  const lostTo = Object.entries(t.lostTo)
+    .map(([key, n]) => [key, n - (was.lostTo[key] ?? 0)] as const)
+    .filter(([, n]) => n > 0)
+    .sort(([a, m], [b, n]) => n - m || (a < b ? -1 : 1));
+  const lostCount = lostTo.reduce((sum, [, n]) => sum + n, 0);
+  if (lostCount > 0) out.push(line('lostToHusks', 'Lost to her husks', `${lostCount}`, lostTo.map(([key, n]) => (n > 1 ? `${key} ×${n}` : key)).join(' · ')));
   // Deposits by yield, gained and lost: the line shows whenever either moved, its net left out at 0.
   const change = (y: '4' | '8') => now.deposits[y] - from.deposits[y];
   const gained = (['4', '8'] as const).flatMap((y) => Array<string>(Math.max(0, change(y))).fill(`×${y}`));
   const dropped = (['4', '8'] as const).flatMap((y) => Array<string>(Math.max(0, -change(y))).fill(`×${y}`));
   const deposits = change('4') + change('8');
   if (gained.length || dropped.length) out.push(line('deposits', 'Deposits', deposits ? signed(deposits) : null, parts(gained.join(' ') || null, dropped.length ? `${dropped.join(' ')} lost` : null)));
-  const deployed = since(state.hive.deployed, from.deployed);
-  if (total(deployed) > 0) out.push(line('deployed', 'Deployed', `${total(deployed)}`, kinds(deployed)));
-  const razed = since(state.hive.buildingsLost, from.buildingsLost);
-  if (total(razed) > 0) out.push(line('buildingsLost', 'Buildings lost', `${total(razed)}`, kinds(razed)));
-  // Honey spent on buildings can leave the session's net below its start.
-  const net = sub(now.honey, from.honey);
-  const honey = lt(net, 0) ? `-${fmt(sub(0, net))}` : `+${fmt(net)}`;
-  if (fmt(net) !== '0') out.push(line('honey', 'Honey', honey));
+  const made = sub(t.made, was.made);
+  if (fmt(made) !== '0') out.push(line('honey', 'Honey', `+${fmt(made)}`, 'made'));
   if (fell && defeats.length > 0) out.push(line('bounty', 'Royal jelly', `+${paid(defeats, defeats.length - 1)}`, 'bounty'));
   if (fell) out.push(...earnedLines(state));
   const tribute = jellyFraction(tributeSince(state, from));
   if (tribute !== '0') out.push(line('tribute', 'Royal jelly', `+${tribute}`, 'tribute'));
-  if (now.bees !== from.bees) out.push(line('bees', 'Bees', signed(now.bees - from.bees), `${now.bees}`));
+  out.push(...tendedLines(now, from, made, inReportTime));
   if (!fallen(state) && now.toHeart !== from.toHeart) out.push(line('heart', name, `${now.toHeart} ${now.toHeart === 1 ? 'cell' : 'cells'} to her heart`, `was ${from.toHeart}`));
   if (frontWord(state) === 'Stalled') {
     const still = Math.min(played - Math.max(state.hive.gained ?? 0, state.hive.lost ?? 0), played - from.played);
@@ -133,6 +161,62 @@ export function returnReport(state: GameState): ReportLine[] {
   if (focus) out.push(...levelLines(state, r.planet, r.credited));
   return [...out, ...banked];
 }
+
+/**
+ * What the tended hive did by itself, from `from` to `now` (spec 03, Made
+ * exact: the return report), each line left out at nothing: the bees hatched
+ * and the castes they joined, the cell levels and building levels built up
+ * (with the honey they took), the minutes building up waited for honey, the
+ * buildings deployed and lost, the wax laid, the scaffolds raised (with their
+ * honey and its share of the `made`), her husks, the walls they emptied, the
+ * champions trained, and the minutes soldiers harried. Minutes are in the
+ * report's own time (`inReportTime`).
+ */
+function tendedLines(now: ReportStart, from: ReportStart, made: Num, inReportTime: (simulated: number) => number): ReportLine[] {
+  const t = now.tally;
+  const was = from.tally;
+  const out: ReportLine[] = [];
+  const hatched = t.hatched - was.hatched;
+  const nurses = t.nursesHatched - was.nursesHatched;
+  const builders = t.buildersHatched - was.buildersHatched;
+  const rest = hatched - nurses - builders;
+  if (hatched > 0) out.push(line('bees', 'Bees', `+${hatched}`, parts(`${now.bees}`, nurses ? count(nurses, 'nurse') : null, builders ? count(builders, 'builder') : null, rest ? `${rest} workers and soldiers` : null)));
+  const levels = t.levels - was.levels;
+  if (levels > 0) out.push(line('levels', 'Levels', `+${levels}`, 'cells built up'));
+  const builtUp = since(t.builtUp, was.builtUp);
+  const builtUpHoney = sub(t.builtUpHoney, was.builtUpHoney);
+  if (total(builtUp) > 0 || fmt(builtUpHoney) !== '0') out.push(line('builtUp', 'Built up', `+${total(builtUp)}`, parts(levelsByKind(builtUp), `${fmt(builtUpHoney)} honey`)));
+  const waited = minutes(inReportTime(t.waited - was.waited));
+  if (waited > 0) out.push(line('waited', 'Waited for honey', `${waited} min`, 'building up'));
+  const deployed = since(now.deployed, from.deployed);
+  if (total(deployed) > 0) out.push(line('deployed', 'Deployed', `${total(deployed)}`, kinds(deployed)));
+  const razed = since(now.buildingsLost, from.buildingsLost);
+  if (total(razed) > 0) out.push(line('buildingsLost', 'Buildings lost', `${total(razed)}`, kinds(razed)));
+  const wax = Math.floor(t.waxLaid - was.waxLaid + 1e-6);
+  if (wax > 0) out.push(line('wax', 'Wax laid', fmt(D(wax))));
+  const scaffolds = t.scaffolds - was.scaffolds;
+  const scaffoldHoney = sub(t.scaffoldHoney, was.scaffoldHoney);
+  const share = made.gt(0) ? `${Math.round(scaffoldHoney.div(made).toNumber() * 100)}% of the honey made` : null;
+  if (scaffolds > 0) out.push(line('scaffolds', 'Scaffolds', `${scaffolds} raised`, parts(`${fmt(scaffoldHoney)} honey`, share)));
+  const came = t.husksCame - was.husksCame;
+  if (came > 0) out.push(line('husks', 'Her husks', `${came} came`, `${t.husksDied - was.husksDied} died on the wax`));
+  const emptied = t.wallsEmptied - was.wallsEmptied;
+  if (emptied > 0) out.push(line('wallsEmptied', 'Walls emptied', `${emptied}`, 'by her husks'));
+  const trained = t.trained - was.trained;
+  if (trained > 0) out.push(line('champions', 'Champions', `+${trained}`, parts(`${t.trainedByHive - was.trainedByHive} by the hive`, `${fmt(sub(t.trainingHoney, was.trainingHoney))} honey`)));
+  const harried = minutes(inReportTime(t.harried - was.harried));
+  if (harried > 0) out.push(line('harried', 'Harried', `${harried} min`, 'soldiers the front had no room for'));
+  return out;
+}
+
+/** The building levels finished by kind, in the panel's order: `nursery +1 · armoury +2`. */
+const levelsByKind = (counts: ByKind): string | null =>
+  BUILDING_KINDS.filter((k) => counts[k] > 0)
+    .map((k) => `${k} +${counts[k]}`)
+    .join(' · ') || null;
+
+/** `n` and a noun, plural unless `n` is 1. */
+const count = (n: number, noun: string): string => `${n} ${noun}${n === 1 ? '' : 's'}`;
 
 /**
  * The planets whose level a session's `credited` seconds raised, ☉ first,
@@ -166,10 +250,13 @@ function earnedLines(state: GameState): ReportLine[] {
 /** Each kind's count now less its count at the start. */
 const since = (now: ByKind, from: ByKind): ByKind => Object.fromEntries(BUILDING_KINDS.map((k) => [k, now[k] - from[k]])) as Record<keyof ByKind, number>;
 
-/** The kinds counted, in the plan panel's order, a count before a kind counted more than once: `2 combs · nursery`. */
+/** Each kind's plural. */
+const PLURAL: Readonly<Record<BuildingKind, string>> = { nursery: 'nurseries', lodge: 'lodges', armoury: 'armouries', comb: 'combs', chandlery: 'chandleries', nectary: 'nectaries' };
+
+/** The kinds counted, in the plan panel's order, a count before a kind counted more than once: `nursery · 2 combs`. */
 export const kinds = (counts: ByKind): string =>
   BUILDING_KINDS.filter((k) => counts[k] > 0)
-    .map((k) => (counts[k] === 1 ? k : `${counts[k]} ${k}s`))
+    .map((k) => (counts[k] === 1 ? k : `${counts[k]} ${PLURAL[k]}`))
     .join(' · ');
 
 /**

@@ -23,6 +23,7 @@ import { builderPosts, builtUp, warmthOf, wayToFront, type BuilderPost, type War
 import { builderRates, nursing } from './workplaces';
 import { stintOn, worked as stintWorked } from './build-up';
 import { championPrice, trains } from './champions';
+import { counting, countTrained } from './tally';
 import { championPost, championsAt, championsRoomIn, closedIn } from './champion-post';
 import { byKey, fallen, frontOf, shellRecovery } from './front';
 import { strikeOrder, strikePlan, type StrikePlan } from './strike';
@@ -32,7 +33,7 @@ import { scattered } from './rally';
 import { defeat, tribute } from './ladder';
 import { harvesting, rateFactor } from './blessings';
 import { builderWork, honeyPerWorker, strikePerSoldier, waxPerWorker } from './strength';
-import { alarmOf, byWaxIn, chandleryLevels, flown, huskTakes, laid, layersIn, layersOn, scaffolded, struckable, struckWalls, takenWalls, wallsCap, wallsKept, wallsOn, type Laying } from './husks';
+import { alarmOf, byWaxIn, chandleryLevels, flown, huskTakes, laid, layersIn, layersOn, scaffolded, struckable, struckWalls, takenWalls, wallsCap, wallsKept, wallsOn, waxGained, type Laying } from './husks';
 import { TUNING } from './tuning';
 import type { BuildingKind, BuildingLevels, Buildings, CellLevels, CellWalls, GameState, VowId } from './state';
 
@@ -122,6 +123,8 @@ export function play(state: GameState, seconds: number): GameState {
   // The state with the defeat, once the heart is taken: recorded and its bounty paid at that step, its tribute after.
   let won: GameState | null = null;
   let { deployed, buildingsLost } = state.hive;
+  // What the hive does by itself, counted for the return report (`tally.ts`).
+  const t = counting(state.hive.tally);
   let buildings = state.buildings;
   let sites = state.sites;
   let walls: CellWalls = state.walls;
@@ -209,6 +212,7 @@ export function play(state: GameState, seconds: number): GameState {
     const hatched = wholeBees(brood) - was;
     if (hatched > 0) {
       const kept = hatchInto({ nurses, builders }, hatched, orders, room);
+      Object.assign(t, { hatched: t.hatched + hatched, nursesHatched: t.nursesHatched + kept.nurses - nurses, buildersHatched: t.buildersHatched + kept.builders - builders });
       if (kept.builders !== builders) {
         builders = kept.builders;
         posted();
@@ -228,21 +232,27 @@ export function play(state: GameState, seconds: number): GameState {
       rate = D(harvestRate(order, workers, perWorker));
     }
     honey = add(honey, rate);
+    t.made = add(t.made, rate);
     // 3. Build up: the build-up order's first building, while the honey keeps its builders there, then the cells.
     const stint = stintOn(buildUp, buildings, buildingLevels, rates, honey, raising);
     raising = stint?.paid ?? false;
+    if (stint !== null && !stint.paid) t.waited++;
     let rose = false;
     if (stint?.paid) {
       honey = sub(honey, stint.need);
+      t.builtUpHoney = add(t.builtUpHoney, stint.need);
       const done = stintWorked(buildingLevels, stint);
       buildingLevels = done.levels;
       if (done.rose) {
+        const kind = buildings[stint.cell]!;
+        t.builtUp = { ...t.builtUp, [kind]: t.builtUp[kind] + 1 };
         buildUp = buildUp.slice(1);
         rose = true;
       }
     }
     const up = builtUp(levels, stint?.paid ? restOnCells : allOnCells);
     levels = up.levels;
+    t.levels += up.risen;
     if (up.rose || rose) {
       writeBack(cells, worked);
       survey();
@@ -253,6 +263,7 @@ export function play(state: GameState, seconds: number): GameState {
       planned = bees.soldiers;
     }
     const struck = plan;
+    if (struck.harriers > 0) t.harried++;
     const taken = new Set<string>();
     for (const { key, strike } of struck.front) {
       if (strike === 0) continue;
@@ -286,10 +297,13 @@ export function play(state: GameState, seconds: number): GameState {
     for (const c of worked) if (c.hold < c.full) c.hold = Math.min(c.full, c.hold + (c.key === struck.lead ? c.recovery * (1 - struck.cut) : c.recovery));
     // 7. Wax: the layers lay it, then the hive raises the scaffolds the honey covers.
     if (table !== null) {
+      const before = walls;
       walls = laid(walls, laying, cells, warm, perLayer);
+      t.waxLaid += waxGained(before, walls, laying);
       const raised = scaffolded(byWax(), walls, kept, honey, alarm);
       walls = raised.walls;
       honey = raised.honey;
+      Object.assign(t, { scaffolds: t.scaffolds + raised.raised, scaffoldHoney: add(t.scaffoldHoney, raised.spent) });
     }
     // The champions' training: while the tick box is on, a champion from a soldier whenever an armoury has room and the honey covers it.
     if (orders.train) {
@@ -298,6 +312,7 @@ export function play(state: GameState, seconds: number): GameState {
         const soldiers = castesOf({ brood, builders, nurses, champions }, orders, use()).soldiers;
         if (!trains(champions, room.champions, honey, soldiers)) break;
         honey = sub(honey, championPrice(champions));
+        Object.assign(t, countTrained(t, championPrice(champions), true));
         champions++;
       }
       if (champions !== before) plan = null;
@@ -311,11 +326,16 @@ export function play(state: GameState, seconds: number): GameState {
         const key = now.includes(target) ? target : now[0];
         // A husk with no cell of the front to strike dies.
         if (key === undefined) continue;
-        const left = struckWalls(wallsOn(walls, key), huskTakes(table, alarm));
+        t.husksCame++;
+        const struckOn = wallsOn(walls, key);
+        const left = struckWalls(struckOn, huskTakes(table, alarm));
+        t.wallsEmptied += struckOn.scaffolds - (left?.scaffolds ?? 0);
         if (left !== null) {
           walls = { ...walls, [key]: left };
+          t.husksDied++;
           continue;
         }
+        t.lostTo = { ...t.lostTo, [key]: (t.lostTo[key] ?? 0) + 1 };
         // Too little wax: hers again at part of its full hold, its walls gone; it keeps its level, and a building on it stands down to a site.
         writeBack(cells, worked);
         cells[key] = { ...cells[key]!, side: 'shell', hold: D(fullShellHold(shell, key).toNumber() * table.back) };
@@ -362,7 +382,7 @@ export function play(state: GameState, seconds: number): GameState {
     map: { ...state.map, cells },
     walls,
     husks,
-    hive: { brood, builders, nurses, champions, raising, carry, played, gained, lost, cellsTaken, cellsLost, fellAt, deployed, buildingsLost },
+    hive: { brood, builders, nurses, champions, raising, carry, played, gained, lost, cellsTaken, cellsLost, fellAt, deployed, buildingsLost, tally: { ...t } },
   };
 }
 

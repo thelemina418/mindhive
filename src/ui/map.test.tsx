@@ -99,7 +99,8 @@ describe("Lilith's map on screen (spec 02, Drawing it)", () => {
     // A new game's 2 builders build up 0,1, the first by key of the cells on the way to the front at depth 1: none on 1,0.
     // Warmth 1 at the Heart × 0.7 across a level-0 cell. 12 bees: 2 builders, round(40% × 10) = 4 soldiers, 6 workers;
     // the ×8 cell ranks first and takes its room of 4, making 4 × 0.1 × 8 = 3.2 honey/s. No hold row: the hive's ground isn't pushed back.
-    expect(inspector(root)).toEqual(['Deposit ×8 · the hive’s · depth 1', 'Level · 0 · 0 / 150', 'Warmth · 0.70', 'Workers · 4 of 4 · 3.20 honey/s']);
+    // On her front it holds its 3 starting walls of 100, which stand her first husk's 100 (#348).
+    expect(inspector(root)).toEqual(['Deposit ×8 · the hive’s · depth 1', 'Level · 0 · 0 / 150', 'Warmth · 0.70', 'Workers · 4 of 4 · 3.20 honey/s', 'Walls · 3 of 3 · 300 wax · stands the next husk']);
   });
 
   it('names no deposit on a ×1 cell, and names both hearts', async () => {

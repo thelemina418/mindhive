@@ -99,19 +99,19 @@ export function builderPosts(shell: Shell, cells: Cells, levels: CellLevels, way
   return out;
 }
 
-/** `levels` once each builder of `posts` has done a second's work: a cell reaching its next level's work rises a level and starts the next from 0. */
-export function builtUp(levels: CellLevels, posts: readonly BuilderPost[]): { levels: CellLevels; rose: boolean } {
-  if (posts.length === 0) return { levels, rose: false };
+/** `levels` once each builder of `posts` has done a second's work: a cell reaching its next level's work rises a level and starts the next from 0. With whether any rose, and how many levels `risen`. */
+export function builtUp(levels: CellLevels, posts: readonly BuilderPost[]): { levels: CellLevels; rose: boolean; risen: number } {
+  if (posts.length === 0) return { levels, rose: false, risen: 0 };
   const out: Record<string, { level: number; work: number }> = { ...levels };
-  let rose = false;
+  let risen = 0;
   for (const { key, rate } of posts) {
     const was = out[key] ?? { level: 0, work: 0 };
     if (was.level >= TOP_LEVEL) continue;
     const work = was.work + rate;
     if (work >= TUNING.levels.work[was.level]! - 1e-9) {
       out[key] = { level: was.level + 1, work: 0 };
-      rose = true;
+      risen++;
     } else out[key] = { level: was.level, work };
   }
-  return { levels: out, rose };
+  return { levels: out, rose: risen > 0, risen };
 }

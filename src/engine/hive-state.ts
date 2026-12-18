@@ -5,6 +5,7 @@
  */
 import type { Num } from './num';
 import { TUNING } from './tuning';
+import type { Tally } from './tally';
 
 /** A kind of strength (GLOSSARY.md, Strength). */
 export type StrengthKind = 'foragers' | 'craft' | 'stingers' | 'brood' | 'waxProcessing';
@@ -141,7 +142,8 @@ export type BuildingLevels = Readonly<Record<string, CellLevel>>;
  * one lost with its ground, by kind, for the return report. `champions` are
  * whole bees trained from soldiers, out of the pool (spec 04, The tended
  * hive, Building kinds); `raising`, whether the builders were at the build-up
- * order's first building the last second, in a stretch.
+ * order's first building the last second, in a stretch. `tally` counts what
+ * the hive did by itself, for the return report (`tally.ts`).
  */
 export interface HiveLife {
   readonly brood: number;
@@ -158,6 +160,7 @@ export interface HiveLife {
   readonly fellAt: number | null;
   readonly deployed: ByKind;
   readonly buildingsLost: ByKind;
+  readonly tally: Tally;
 }
 
 /**
@@ -165,7 +168,8 @@ export interface HiveLife {
  * what the return report compares the hive's end with (`returnReport`).
  * Ground held, the cells ever taken and lost, the deposits held by yield,
  * honey, whole bees, cells to the shell's heart, the step played, the
- * buildings deployed and lost so far by kind, and royal jelly.
+ * buildings deployed and lost so far by kind, royal jelly, and the hive's
+ * tally.
  */
 export interface ReportStart {
   readonly ground: number;
@@ -179,4 +183,5 @@ export interface ReportStart {
   readonly deployed: ByKind;
   readonly buildingsLost: ByKind;
   readonly jelly: Num;
+  readonly tally: Tally;
 }

@@ -3,7 +3,7 @@ import { createSaveStore } from './store';
 import { encode } from './codec';
 import { envelopeSeed } from './migrations';
 import { importBuilt } from './built-import';
-import { advanceTo, bees, heartOf, initialState, layOut, returnReport, shellById, type GameState, type ReportStart } from '../engine/engine';
+import { advanceTo, bees, heartOf, initialState, layOut, NO_TALLY, returnReport, shellById, type GameState, type ReportStart } from '../engine/engine';
 import { acted, focusing, habited } from '../engine/cadence.test-helper';
 import { focusingPlaced, saved, savedMore } from '../engine/saved.test-helper';
 
@@ -39,7 +39,7 @@ describe('version 2 of the save: the map', () => {
   it('round-trips a map exactly, holds included', () => {
     const state = { ...played, map: initialState(99, 'lilith').map };
     const text = createSaveStore(fakeStorage()).exportText(state);
-    expect(JSON.parse(text).version).toBe(18);
+    expect(JSON.parse(text).version).toBe(19);
     expect(createSaveStore(fakeStorage()).importText(text)).toEqual({ ok: true, state });
   });
 
@@ -71,7 +71,7 @@ describe('version 3 of the save: the hive’s life', () => {
   });
 
   it('round-trips the brood and the carried remainder exactly', () => {
-    const state = { ...played, hive: { brood: 61.25, builders: 3, nurses: 2, champions: 1, raising: true, carry: 420, played: 900, gained: 300, lost: null, cellsTaken: 2, cellsLost: 1, fellAt: null, deployed: { nursery: 0, lodge: 0, armoury: 0, comb: 1, chandlery: 0, nectary: 0 }, buildingsLost: { nursery: 0, lodge: 1, armoury: 0, comb: 0, chandlery: 0, nectary: 0 } } };
+    const state = { ...played, hive: { brood: 61.25, builders: 3, nurses: 2, champions: 1, raising: true, carry: 420, played: 900, gained: 300, lost: null, cellsTaken: 2, cellsLost: 1, fellAt: null, deployed: { nursery: 0, lodge: 0, armoury: 0, comb: 1, chandlery: 0, nectary: 0 }, buildingsLost: { nursery: 0, lodge: 1, armoury: 0, comb: 0, chandlery: 0, nectary: 0 }, tally: NO_TALLY } };
     const text = createSaveStore(fakeStorage()).exportText(state);
     expect(createSaveStore(fakeStorage()).importText(text)).toEqual({ ok: true, state });
   });
@@ -101,7 +101,7 @@ describe('version 4 of the save: the front’s word', () => {
   it('migrates a version 3 save to nothing played, no ground gained or lost', () => {
     const v3 = JSON.stringify({ format: 'hive', version: 3, revision: 1, savedAt: 0, state: encode({ ...played, hive: { brood: 61.25, carry: 420 } }) });
     // Version 15 keeps no builders or nurses, and the soldiers' share version 7 gave it, 35%.
-    expect(createSaveStore(fakeStorage({ [KEY]: v3 })).load()).toEqual({ ...played, orders: { ...played.orders, soldiers: 35 }, hive: { brood: 61.25, builders: 0, nurses: 0, champions: 0, raising: false, carry: 420, played: 0, gained: null, lost: null, cellsTaken: 0, cellsLost: 0, fellAt: null, deployed: { nursery: 0, lodge: 0, armoury: 0, comb: 0, chandlery: 0, nectary: 0 }, buildingsLost: { nursery: 0, lodge: 0, armoury: 0, comb: 0, chandlery: 0, nectary: 0 } } });
+    expect(createSaveStore(fakeStorage({ [KEY]: v3 })).load()).toEqual({ ...played, orders: { ...played.orders, soldiers: 35 }, hive: { brood: 61.25, builders: 0, nurses: 0, champions: 0, raising: false, carry: 420, played: 0, gained: null, lost: null, cellsTaken: 0, cellsLost: 0, fellAt: null, deployed: { nursery: 0, lodge: 0, armoury: 0, comb: 0, chandlery: 0, nectary: 0 }, buildingsLost: { nursery: 0, lodge: 0, armoury: 0, comb: 0, chandlery: 0, nectary: 0 }, tally: NO_TALLY } });
   });
 });
 

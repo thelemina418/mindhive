@@ -27,21 +27,24 @@ const rich = (kinds: readonly BuildingKind[] = ['comb', 'comb', 'comb']): GameSt
 };
 
 describe('the return report’s deployments (spec 04, Settled)', () => {
-  it('counts the session’s deployments by kind, before the honey', () => {
+  it('counts the session’s deployments by kind, among what the hive built after the honey (spec 03, Made exact #348)', () => {
     const lines = returnReport(ended(rich(['comb', 'armoury', 'comb']), SAVED + 1));
     expect(lines.find((l) => l.kind === 'deployed')).toEqual({ kind: 'deployed', name: 'Deployed', value: '3', detail: 'armoury · 2 combs' });
-    expect(lines.findIndex((l) => l.kind === 'deployed')).toBeLessThan(lines.findIndex((l) => l.kind === 'honey'));
+    expect(lines.findIndex((l) => l.kind === 'deployed')).toBeGreaterThan(lines.findIndex((l) => l.kind === 'honey'));
   });
 
   it('names a kind deployed more than once with its count', () => {
     expect(returnReport(ended(rich(), SAVED + 1)).find((l) => l.kind === 'deployed')).toEqual({ kind: 'deployed', name: 'Deployed', value: '3', detail: '3 combs' });
   });
 
-  it('shows honey spent past what was made as a fall', () => {
+  it('names the champion the hive trained and its honey, and the honey made rather than what was left (spec 03, Made exact #348)', () => {
     // An armoury raised in the first second trains a champion at once, for 250 honey: more than the minute makes.
-    const s = ended(rich(['armoury', 'comb', 'comb']), SAVED + 1);
+    const start = rich(['armoury', 'comb', 'comb']);
+    const s = ended(start, SAVED + 1);
     expect(s.hive.champions).toBe(1);
-    expect(returnReport(s).find((l) => l.kind === 'honey')?.value).toMatch(/^-/);
+    expect(s.honey.lt(start.honey)).toBe(true);
+    expect(returnReport(s).find((l) => l.kind === 'champions')).toEqual({ kind: 'champions', name: 'Champions', value: '+1', detail: '1 by the hive · 250 honey' });
+    expect(returnReport(s).find((l) => l.kind === 'honey')).toEqual({ kind: 'honey', name: 'Honey', value: expect.stringMatching(/^\+\d/), detail: 'made' });
   });
 
   it('leaves the lines out when nothing deployed or was lost', () => {

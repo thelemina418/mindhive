@@ -51,8 +51,8 @@ describe('version 18 of the save: push back (#344)', () => {
     const state = acted(s, { type: 'setKeep', keep: 2, at: s.clock! });
     const inFlight: GameState = { ...state, husks: { next: 17, flying: [{ target: Object.keys(state.walls)[0]!, left: 5 }] } };
     const text = createSaveStore(fakeStorage()).exportText(inFlight);
-    expect(SAVE_VERSION).toBe(18);
-    expect(JSON.parse(text).version).toBe(18);
+    expect(SAVE_VERSION).toBe(19);
+    expect(JSON.parse(text).version).toBe(19);
     expect(createSaveStore(fakeStorage()).importText(text)).toEqual({ ok: true, state: inFlight });
   });
 

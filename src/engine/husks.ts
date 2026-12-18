@@ -135,16 +135,22 @@ export function laid(walls: CellWalls, laying: readonly Laying[], cells: Cells, 
   return out;
 }
 
+/** The wax `laying` laid between `before` and `after` (`laid`), on its cells. */
+export const waxGained = (before: CellWalls, after: CellWalls, laying: readonly Laying[]): number =>
+  laying.reduce((n, l) => n + wallsOn(after, l.key).wax - wallsOn(before, l.key).wax, 0);
+
 /**
  * `walls` and `honey` once the hive raises its scaffolds (spec 02, Push
  * back, Scaffolds): each cell of `front` (by wax) whose walls are full and
  * fewer than it keeps gets its next scaffold, at most one a second, if the
  * honey in hand covers it at `alarm`; one it doesn't cover waits, and a
- * cheaper one after it may still be raised.
+ * cheaper one after it may still be raised. With the honey `spent` and the
+ * scaffolds `raised`.
  */
-export function scaffolded(front: readonly string[], walls: CellWalls, kept: number, honey: Num, alarm: number): { walls: CellWalls; honey: Num; spent: number } {
+export function scaffolded(front: readonly string[], walls: CellWalls, kept: number, honey: Num, alarm: number): { walls: CellWalls; honey: Num; spent: number; raised: number } {
   let out = walls;
   let spent = 0;
+  let raised = 0;
   for (const key of front) {
     const w = wallsOn(out, key);
     if (w.scaffolds >= kept || !full(w)) continue;
@@ -152,9 +158,10 @@ export function scaffolded(front: readonly string[], walls: CellWalls, kept: num
     if (!gte(honey, price)) continue;
     honey = sub(honey, price);
     spent += price;
+    raised++;
     out = { ...out, [key]: { ...w, scaffolds: w.scaffolds + 1 } };
   }
-  return { walls: out, honey, spent };
+  return { walls: out, honey, spent, raised };
 }
 
 /** Her husks after one second (spec 02, Push back, Husks): the next counted down, one sent at `alarm` toward `target` (the front's first by wax, if any) when due, and the husks that arrive this second, each with the cell it flew to. */

@@ -28,7 +28,7 @@ export interface SaveBlob {
 export const FORMAT = 'hive';
 
 /** The version a save is written at. Bump it, and add a migration, whenever the saved state's shape changes in a way old saves cannot load. */
-export const SAVE_VERSION = 18;
+export const SAVE_VERSION = 19;
 
 /**
  * Migrations, keyed by the version they upgrade from: `MIGRATIONS[n]` turns a
@@ -42,11 +42,11 @@ export const MIGRATIONS: Readonly<Record<number, (blob: SaveBlob) => SaveBlob>> 
     version: 2,
     state: isPlain(blob.state) ? { ...blob.state, map: encode(layOut(envelopeSeed(blob.savedAt, blob.revision), LILITH)) } : blob.state,
   }),
-  // 3 brings the hive's life (spec 02, The simulation): a fresh brood, nothing carried.
+  // 3 brings the hive's life (spec 02, The simulation): a fresh brood, nothing carried. The tally is version 19's (`withTally`).
   2: (blob) => ({
     ...blob,
     version: 3,
-    state: isPlain(blob.state) ? { ...blob.state, hive: initialState().hive } : blob.state,
+    state: isPlain(blob.state) ? { ...blob.state, hive: (({ tally: _, ...hive }) => hive)(initialState().hive) } : blob.state,
   }),
   // 4 brings the front's word (spec 02): nothing played yet, no ground gained or lost.
   3: (blob) => ({
@@ -86,7 +86,45 @@ export const MIGRATIONS: Readonly<Record<number, (blob: SaveBlob) => SaveBlob>> 
   16: (blob) => ({ ...blob, version: 17, state: withBuildingPoints(blob.state) }),
   // 18 brings her push back (#344): walls, her husks, the walls kept, wax processing and the chandlery.
   17: (blob) => ({ ...blob, version: 18, state: withPushBack(blob.state) }),
+  // 19 brings the tally (#348), a stop-gap until #350: nothing counted, in the hive and in a return report's start; a tally already there is kept.
+  18: (blob) => ({ ...blob, version: 19, state: withTally(blob.state) }),
 };
+
+/** Nothing counted, as version 19 wrote it: a literal, whatever a new attempt's tally becomes. */
+const EMPTY_TALLY = encode({
+  made: D(0),
+  hatched: 0,
+  nursesHatched: 0,
+  buildersHatched: 0,
+  levels: 0,
+  builtUp: { nursery: 0, lodge: 0, armoury: 0, comb: 0, chandlery: 0, nectary: 0 },
+  builtUpHoney: D(0),
+  waited: 0,
+  waxLaid: 0,
+  scaffolds: 0,
+  scaffoldHoney: D(0),
+  wallsEmptied: 0,
+  husksCame: 0,
+  husksDied: 0,
+  lostTo: {},
+  trained: 0,
+  trainedByHive: 0,
+  trainingHoney: D(0),
+  harried: 0,
+});
+
+/**
+ * A version 18 state with the hive's tally (#348), a stop-gap until #350:
+ * nothing counted in the hive, nor in the start a session, breather or
+ * report kept, so a report under way counts from the load. A tally already
+ * there is kept.
+ */
+function withTally(state: unknown): unknown {
+  if (!isPlain(state)) return state;
+  const counted = (holder: unknown): unknown => (isPlain(holder) ? { tally: EMPTY_TALLY, ...holder } : holder);
+  const start = (holder: unknown): unknown => (isPlain(holder) && isPlain(holder.from) ? { ...holder, from: counted(holder.from) } : holder);
+  return { ...state, hive: counted(state.hive), session: start(state.session), report: start(state.report) };
+}
 
 /**
  * A version 17 state with her push back (#344), a stop-gap until #350

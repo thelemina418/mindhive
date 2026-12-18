@@ -63,8 +63,8 @@ describe('version 15 of the save: the tended hive’s castes, a stop-gap until #
   it('writes at the version now', () => {
     const loaded = createSaveStore(fakeStorage({ [KEY]: v14(tended()) })).load()!;
     const text = createSaveStore(fakeStorage()).exportText(loaded);
-    expect(SAVE_VERSION).toBe(18);
-    expect(JSON.parse(text).version).toBe(18);
+    expect(SAVE_VERSION).toBe(19);
+    expect(JSON.parse(text).version).toBe(19);
     expect(createSaveStore(fakeStorage()).importText(text)).toEqual({ ok: true, state: loaded });
   });
 });
