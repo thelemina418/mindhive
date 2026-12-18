@@ -6302,3 +6302,43 @@ The redraw of ADR 0024 (#365), on `t3/tended-hive`.
 **Pace**: not run (the ticket says so). Nothing in `TUNING` or `play` moved; the sheet is a setting.
 
 **Checks**: `npm run check`, `npm test`, `npm run build`, `npm run measure -- --layout`, `npm run measure -- --record`. Looked at in Chromium at 1440×900 on both sheets: the Opening, the hive screen in tending and focus on Propylaia and Lilith, the Begin focus sheet, a return report, the Almanac, the Grimoire and the Bivouac.
+
+### #367 The map redrawn: every mark of the dance floor
+
+**Built**
+
+- **What the map reads, worked out once a frame** (`src/ui/mapReading.ts`): `readMap(state, faint)` gives each cell's `CellReading` (level, warmth and whether it is written, walls, her bite, elite, building and level, site, rally marker, the struck cell's reading, the seconds it falls in, husks flying at it, harriers, champions), the front's edges, the husks in flight and her alarm. The drawing and each cell's accessible name (`spoken`) both read it, so they say the same.
+- **What stands on a cell** (`src/ui/mapArt.tsx`): a deposit's drops (`Drops`), a level's pips (`Pips`), the six building marks in ink line with one to three bars for the level (`Building`; a site the mark dashed), the Heart's ring and dot, her sigil in her heart with her alarm in ticks (`ShellHeart`), and the bee marks (`BeeFigure`): worker a dot, builder a diamond, soldier a dart, nurse a square, champion a star; small for one, large for ten, ringed for a hundred.
+- **The contest on a cell** (`src/ui/frontArt.tsx`): the hive's walls on the hexagon's sides counted clockwise from the top (`Walls`: full thick, a scaffold thin with its wax along it, room for one dotted), her bite (`Bite`), a struck cell's two readings along the hexagon (`Traces`: the hold outside, the strike inside with a tick at her recovery), her three elite marks (`Elite`), the rally marker as the waggle dance (`Rally`), the selected cell's outline (`Picked`) and the pencil ring (`PencilRing`).
+- **`CellMarks.tsx`** draws one cell from its reading and writes two of the four numbers (warmth, the time left). **`FrontMarks.tsx`** draws what lies across cells and writes the other two: an edge's count on a disc of the sheet, her husks (a dart on a dotted path from her heart, a ring round the cell it flies at), and the time to her next husk.
+- **`ShellMap.tsx`** is the layers: grounds, cells, front marks, the pencil, flourishes, bees. The hive's cells and hers are both flat hexagons with a seam of the sheet; the honey pales with warmth. Her sigil cut large through her ground, the lifted copy of the pointed cell, the teeth, the walls as long as a cell's hold and every word over a cell are gone.
+- **Bees** (`src/ui/marks.ts`): `Caste` gains `builder`, `champion` and `harrier`. `counts` posts builders where they build and champions where the push points; `aims` turns each post's soldiers toward the cells they strike; harriers stand in a row across the edge they harry over, hollow. A stack stands in the middle of its cell, or to the right of a building's mark or the Heart's, two to a row. The drift at a post is gone: `markPoint(m)` takes no time.
+- **Motion** (`src/ui/map-motion.css`): a reading along the hexagon changes over 400 ms; the pencil ring is drawn on in 180 ms; a cell taken waggles once over 520 ms, its ground and marks together (`data-waggle`); a building rising or lost and her heart falling keep their one short mark. Reduced motion turns each into an instant swap.
+- **The Grimoire's plate "The map"** (`src/ui/MapPlate.tsx`) is the key to the new marks, drawn through the same functions.
+- **The measure scripts**: `--record` checks each struck cell draws the strike's reading (`.trace.strike`) where it checked the teeth; `--layout` points at the hive's front by its warmth and waits for the pencil ring, and its session runs 12 minutes.
+- **Tests**: `src/ui/map-numbers.test.tsx` (nothing but the four numbers is text on the map, on Propylaia, on Lilith mid-attempt and through twenty minutes of play; each cell's accessible name), `map.test.tsx`, `front-marks.test.tsx`, `marks.test.ts`, `bee-marks.test.tsx`, `pointing.test.tsx`, `wax.test.tsx`, `grimoire.test.tsx`, `buildings-panel.test.tsx` and `nectary.test.tsx` rewritten for the marks they read.
+
+**Improvised**
+
+- **Fixed places in every cell.** Drops at the head, the cell's own mark in the middle, its number below the middle, pips at the foot, walls on the sides, so nothing moves when a cell gains a reading. The drawing has the time in the middle of a struck cell; it stands lower so an elite, a site or the rally marker can share the cell.
+- **Plain ground carries no drop.** The table gives one, two and three for ×1, ×4 and ×8, and the drawing of the hive screen leaves ×1 ground bare; one drop on every plain cell would be the map's loudest mark.
+- **Warmth pales the honey toward `--on-her`**, from all honey at warmth 1 to 40% at none, the same on both sheets. The drawing thins it over the sheet, which on the dark sheet sinks a cool cell into the ground and drops the number under AA.
+- **Walls stand at 0.83 of the cell's radius**, a band of honey outside them. At the drawing's 0.86 the seam ate the band, and a wall on the dark sheet sank into the ground beside the cell.
+- **Her bite faces her**: the first of the cell's sides that meets her ground.
+- **An edge's count shows only where soldiers strike across it and fewer than may.** The table says "when the edge is not full"; an edge nothing strikes across is not full either, and a `0/4` on each would cover the front. The drawing of the hive screen writes none there.
+- **The strike's reading is measured against the most the cell's edges can carry** (`FrontStrike.full`), so the tick is her recovery's share of that and moves when soldiers harry. The soldiers pass over a cell they cannot beat, so a struck cell is falling in every state play reaches; the drawing still has "struck, holding".
+- **A cell short of its hold that nothing strikes draws the hold's reading alone**, so ground she is mending shows it.
+- **Her heart's ticks number the steps her alarm can reach**: the cells from the hive's first ground to her heart, less one.
+- **A husk's path runs from her heart to its cell**, its dots light with a dark rim so they read over her ground, the honey and the sheet; the dart is her hue with a light outline.
+- **Harriers are drawn in the bee tiers**, at most a row along the edge, filled with her ground under them so the cell's readings do not run through them.
+- **Soldiers face the sum of the cells they strike**, by soldiers; those waiting at the Heart face east.
+- **The selected outline and the pencil ring are cased in the sheet's ground**, since each lies over both sides' ground. The cells the Inspector's cell acts on take a lighter pencil ring with no tail, where they had a broken line that would now read as a site.
+- **A cell taken by either side waggles**; the old side's ground no longer recedes.
+- **Her sigil is no longer cut through her ground.** The reference has flat ground, and the faint lines crossed the marks.
+- **The Heart's bees stand beside its ring and dot**, as beside a building's mark.
+- **The source says "trace" where the docs say "arc"**: `src/words.test.ts` bans the word.
+- **`DESIGN.md`'s prose is untouched**; the PR says what its Contest Rule should read.
+
+**Pace**: not run (the ticket says so). Nothing in `TUNING` or `play` moved.
+
+**Checks**: `npm run check`, `npm test`, `npm run measure -- --record`, `npm run measure -- --layout`. Looked at in Chromium at 1440×900 on both sheets: Propylaia in tending (levels, a lodge and a nursery, a site ahead, the rally marker, a cell selected and one pointed at) and Lilith mid-attempt (a chandlery at level 3, cells with none to six walls, a scaffold filling, her bite, a husk in flight, champions, harriers), and the Grimoire's plate.

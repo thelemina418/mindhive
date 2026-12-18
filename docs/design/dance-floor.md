@@ -77,6 +77,17 @@ Every other reading is a mark. `marks.html` draws each.
 - **Motion** keeps the three layers of `philosophy.md`. Nothing idles. An arc grows or shrinks along the hexagon. A pencil ring is drawn on in under 200 ms. A cell taken gets one short waggle, under 600 ms. With reduced motion each is an instant swap.
 - **Every mark reads on both sheets.** A wall on the dark sheet must not sink into the ground beside the cell.
 
+#367 drew the map. Where the table left room, the map now has it so:
+
+- **Every cell keeps the same places.** Drops at its head, its own mark in the middle (a building, an elite, a site, the rally marker), its number below the middle, pips at its foot, walls on its sides. Bees stand in the middle, or to the right of a mark that is there.
+- **Plain ground carries no drop.** Two for ×4, three for ×8; the single drop is the key's alone.
+- **The hive's honey pales toward the pale of the marks on her ground**, the same on both sheets, so a cool cell is light on the dark sheet too.
+- **Walls are inked inside the honey**, a band of it left outside them. Her bite is cut into a side that faces her.
+- **An edge's count is written only where soldiers strike across it and fewer than may.** An edge nothing strikes across carries none.
+- **The strike's arc is measured against the most the cell's edges can carry**, so its tick stands at her recovery's share of that. An arc starts at the top corner and runs clockwise. A cell short of its hold that nothing strikes draws the hold's arc alone.
+- **What lies across both sides is cased in the sheet's ground**: the selected cell's outline, the pencil ring, an edge's disc, a husk's ring. The cells the Inspector's cell acts on take a lighter pencil ring with no tail.
+- **A cell taken by either side waggles.** A mark at its post stands still.
+
 ## The hive screen
 
 `hive-screen.html` draws it. From 1280×800 up, an ordinary tending needs no scrolling.

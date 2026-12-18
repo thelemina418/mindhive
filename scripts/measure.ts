@@ -106,7 +106,7 @@ async function recordGlance(page: Page, args: Extract<Args, { ok: true }>): Prom
   const sheet = page.getByRole('dialog', { name: 'Begin focus' });
   await sheet.getByRole('button', { name: 'untimed' }).click();
   await sheet.getByRole('button', { name: 'Begin', exact: true }).click();
-  await page.getByRole('button', { name: 'End' }).waitFor();
+  await page.getByRole('button', { name: 'End', exact: true }).waitFor();
   const ms = (args.minutes * 60 * 1000) / args.speed;
   log(`measure: recording ${args.minutes} minutes of play at ×${args.speed} (${(ms / 1000).toFixed(1)} s)…`);
   const frames = await page.evaluate(record, ms);

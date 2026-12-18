@@ -37,7 +37,7 @@ function draw(state: GameState) {
 const settle = () => new Promise((r) => setTimeout(r, 0));
 const cell = (root: Element, key: string) => root.querySelector<SVGElement>(`svg.map [data-cell="${key}"]`)!;
 const lines = (root: Element) => inspectorText(root) ?? [];
-const lifted = (root: Element) => [...root.querySelectorAll('svg.map .lifted')].map((g) => g.getAttribute('data-pointed'));
+const ringed = (root: Element) => [...root.querySelectorAll('svg.map .pointed')].map((g) => g.getAttribute('data-pointed'));
 const marked = (root: Element) => [...root.querySelectorAll('svg.map .related [data-related]')].map((g) => g.getAttribute('data-related')).sort();
 async function point(el: Element, pointerType = 'mouse') {
   el.dispatchEvent(new PointerEvent('pointerenter', { pointerType, bubbles: false }));
@@ -67,19 +67,23 @@ describe('pointing at a cell with a mouse (#302)', () => {
     expect(root.querySelector('[aria-label="Inspector"]')?.hasAttribute('data-empty')).toBe(true);
   });
 
-  it('lifts it above its neighbours, a copy drawn last with the bright outline, which takes no pointer', async () => {
+  it('draws a loose pencil ring round it, over every cell, which takes no pointer and moves no cell', async () => {
     const { root } = draw(ground);
-    expect(lifted(root)).toEqual([]);
+    expect(ringed(root)).toEqual([]);
+    const before = cell(root, '1,0').getAttribute('transform');
     await point(cell(root, '1,0'));
-    expect(lifted(root)).toEqual(['1,0']);
-    const copy = root.querySelector('svg.map .lifted')!;
-    expect(copy.querySelector('.lift .picked')).not.toBeNull();
+    expect(ringed(root)).toEqual(['1,0']);
+    const ring = root.querySelector('svg.map .pointed')!;
+    expect(ring.querySelector('.pencil ellipse.line')).not.toBeNull();
     // Above every cell: after the last of them in the drawing.
     const cells = root.querySelectorAll('svg.map [data-cell]');
-    expect(cells[cells.length - 1]!.compareDocumentPosition(copy) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(copy.getAttribute('aria-hidden')).toBe('true');
-    // The copy carries none of the cells' data: the map has one of each cell, and the measure reads only those.
-    expect(copy.querySelector('[data-cell], [data-building], [data-rally], [data-struck]')).toBeNull();
+    expect(cells[cells.length - 1]!.compareDocumentPosition(ring) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(ring.getAttribute('aria-hidden')).toBe('true');
+    // The ring carries none of the cells' data, and the cell stays where it was: nothing is drawn twice or lifted.
+    expect(ring.querySelector('[data-cell], [data-building], [data-rally], [data-struck]')).toBeNull();
+    expect(cell(root, '1,0').getAttribute('transform')).toBe(before);
+    // It is not the selected cell's full outline.
+    expect(root.querySelector('svg.map .picked')).toBeNull();
   });
 
   it('keeps a click’s pin: pointing elsewhere previews, and leaving the map shows the pinned cell again', async () => {
@@ -93,15 +97,16 @@ describe('pointing at a cell with a mouse (#302)', () => {
     expect(lines(root)).toEqual(inspectorLines(seen(ground), '0,0'));
     // The pinned cell keeps its bright outline, unlifted.
     expect(cell(root, '0,0').querySelector('.picked')).not.toBeNull();
-    expect(lifted(root)).toEqual([]);
+    expect(ringed(root)).toEqual([]);
   });
 
-  it('lightly marks the held deposits beside a nectary', async () => {
+  it('rings the held deposits beside a nectary, more lightly', async () => {
     const s = { ...deposits, buildings: { '1,0': 'nectary' as const } };
     const { root } = draw(s);
     await point(cell(root, '1,0'));
     expect(marked(root)).toEqual(related(seen(s), '1,0').sort());
     expect(marked(root)).toEqual(['2,-1', '2,0']);
+    expect(root.querySelectorAll('svg.map .related .pencil.light')).toHaveLength(2);
   });
 
   it('marks a front cell’s attackers: none for a held one, which nothing presses across an edge (her husks strike walls, #344), and the soldiers striking one of hers across each edge', async () => {
@@ -138,16 +143,16 @@ describe('pointing at a cell with a mouse (#302)', () => {
 });
 
 describe('a tap on touch (#302)', () => {
-  it('neither previews nor lifts: the tap selects, and the selected cell keeps its bright outline unlifted', async () => {
+  it('neither previews nor rings: the tap selects, and the selected cell takes its full ink outline', async () => {
     const { root, selected } = draw(ground);
     await point(cell(root, '2,0'), 'touch');
     expect(lines(root)).toEqual([]);
-    expect(lifted(root)).toEqual([]);
+    expect(ringed(root)).toEqual([]);
     await click(cell(root, '2,0'));
     expect(selected.value).toBe('2,0');
     expect(lines(root)).toEqual(inspectorLines(seen(ground), '2,0'));
     expect(cell(root, '2,0').querySelector('.picked')).not.toBeNull();
-    expect(lifted(root)).toEqual([]);
+    expect(ringed(root)).toEqual([]);
   });
 
   it('marks what the selected cell acts on, as the pointed one would', async () => {

@@ -1,0 +1,164 @@
+/**
+ * The drawing of the contest on one cell (ADR 0024; `docs/design/dance-floor.md`,
+ * The map), each round the cell's centre: the hive's walls of wax inked on
+ * the hexagon's sides, her bite, a struck cell's two traces along the
+ * hexagon, her three elite marks, the rally marker, and the two ways a cell
+ * is singled out (pointed at, selected). `mapArt.tsx` draws what stands on a
+ * cell; the Grimoire's plate draws through both.
+ */
+import type { EliteKind } from '../engine/engine';
+import { R } from './geometry';
+import { corner, f2, hexAt } from './mapArt';
+
+/* ---------- The hive's walls: one side of the hexagon a wall, counted clockwise from the top. ---------- */
+
+/** How far in from the cell's corners its walls are inked: well inside the honey, a band of it left outside, so a wall never sinks into the ground beside the cell on the dark sheet. */
+const WALL_K = 0.83;
+
+/** Side `i` of the hexagon, clockwise from the top (0 runs from the top corner to the upper right), at `k`, as far along as `part`. */
+function side(i: number, k: number, part = 1) {
+  const a = corner(i + 5, k);
+  const b = corner(i, k);
+  return { x1: f2(a.x), y1: f2(a.y), x2: f2(a.x + (b.x - a.x) * part), y2: f2(a.y + (b.y - a.y) * part) };
+}
+
+/** A cell's walls as the map draws them: those standing full, whether a scaffold is being filled and how far (0–1), and how many the cell could hold. */
+export interface WaxWalls {
+  readonly full: number;
+  readonly filling: number | null;
+  readonly holds: number;
+}
+
+/**
+ * A full wall inks one side thick; a scaffold being filled is that side
+ * thin, with the wax laid so far inked along it; a wall the cell could hold
+ * is that side dotted. Six walls ink every side.
+ */
+export function Walls({ full, filling, holds }: WaxWalls) {
+  return (
+    <g class="walls" data-full={full} data-holds={holds} data-filling={filling === null ? undefined : filling.toFixed(2)}>
+      {Array.from({ length: 6 }, (_, i) => {
+        if (i < full) return <line key={i} class="wall" {...side(i, WALL_K)} />;
+        if (i === full && filling !== null)
+          return (
+            <g key={i} class="scaffold">
+              <line class="frame" {...side(i, WALL_K)} />
+              {filling > 0 && <line class="wall" {...side(i, WALL_K, Math.min(1, filling))} />}
+            </g>
+          );
+        if (i < holds) return <line key={i} class="room" {...side(i, WALL_K)} />;
+        return null;
+      })}
+    </g>
+  );
+}
+
+/** Her bite, on a cell that would not stand the next husk: a notch out of the cell's edge `edge` (0–5: E SE SW W NW NE), outlined in her hue. */
+export function Bite({ edge }: { edge: number }) {
+  const [a, b] = [corner(edge, 1), corner(edge + 1, 1)];
+  const m = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+  const span = Math.hypot(b.x - a.x, b.y - a.y);
+  const along = { x: (b.x - a.x) / span, y: (b.y - a.y) / span };
+  const reach = Math.hypot(m.x, m.y);
+  const tip = { x: m.x * (1 - 4.2 / reach), y: m.y * (1 - 4.2 / reach) };
+  return <path class="bite" data-bite={edge} d={`M${f2(m.x - along.x * 2.7)} ${f2(m.y - along.y * 2.7)}L${f2(tip.x)} ${f2(tip.y)}L${f2(m.x + along.x * 2.7)} ${f2(m.y + along.y * 2.7)}`} />;
+}
+
+/* ---------- A struck cell: two traces that follow the hexagon. ---------- */
+
+/** A struck cell's reading: the strike on it and her recovery, each as a share of the most strike the cell's edges can carry, and the hold left (0–1). */
+export interface Struck {
+  readonly strike: number;
+  readonly recovery: number;
+  readonly hold: number;
+}
+
+/** A closed hexagon at `k`, from the top corner clockwise, as a path: a trace is laid along it by dashes. */
+const round = (k: number): string => `M${[5, 0, 1, 2, 3, 4].map((i) => `${f2(corner(i, k).x)} ${f2(corner(i, k).y)}`).join('L')}Z`;
+
+const OUTER = round(0.865);
+const INNER = round(0.74);
+
+const share = (n: number) => Math.max(0, Math.min(1, n));
+
+/**
+ * The outer trace is the hold left; the inner is the strike, with a tick
+ * where her recovery stands: past the tick the cell is falling. Each grows
+ * and shrinks along the hexagon (map-motion.css). A cell not struck but
+ * short of its hold draws the outer alone (`strike` 0).
+ */
+export function Traces({ strike, recovery, hold }: Struck) {
+  const tick = Math.min(0.985, share(recovery)) * 100;
+  return (
+    <g class="traces" data-hold={Math.round(share(hold) * 1000) / 1000} data-strike={strike > 0 ? Math.round(share(strike) * 1000) / 1000 : undefined} data-recovery={strike > 0 ? Math.round(share(recovery) * 1000) / 1000 : undefined}>
+      <path class="track" d={OUTER} />
+      <path class="trace hold" d={OUTER} pathLength={100} style={{ strokeDasharray: `${f2(share(hold) * 100)} 100` }} />
+      {strike > 0 && (
+        <>
+          <path class="track" d={INNER} />
+          <path class="trace strike" d={INNER} pathLength={100} style={{ strokeDasharray: `${f2(share(strike) * 100)} 100` }} />
+          <path class="recovery" d={INNER} pathLength={100} style={{ strokeDasharray: `0 ${f2(tick - 0.9)} 1.8 100` }} />
+        </>
+      )}
+    </g>
+  );
+}
+
+/* ---------- Her elites: one mark a kind, in the middle of the cell. ---------- */
+
+const ELITE_Y = -0.9;
+
+/** Stout a solid block; close two brackets, a narrow gate; mending a cross in a dotted ring. */
+export function Elite({ kind, ghost = false }: { kind: EliteKind; ghost?: boolean }) {
+  return (
+    <g class={`elite ${kind}`} data-elite={ghost ? undefined : kind} transform={`translate(0 ${ELITE_Y})`}>
+      {kind === 'stout' && <polygon class="block" points={hexAt(0, 0, 2.9)} />}
+      {kind === 'close' && <path d="M-1.3 -3.2H-2.9V3.2H-1.3M1.3 -3.2H2.9V3.2H1.3" />}
+      {kind === 'mending' && (
+        <>
+          <path class="cross" d="M0 -2.5V2.5M-2.5 0H2.5" />
+          <circle class="dotted" r={3.7} />
+        </>
+      )}
+    </g>
+  );
+}
+
+/* ---------- The rally marker: the waggle dance, a dotted figure of eight with a zigzag through it. ---------- */
+
+export function Rally({ ghost = false }: { ghost?: boolean }) {
+  return (
+    <g class="rally" data-rally={ghost ? undefined : 'true'} transform={`translate(0 ${ELITE_Y})`}>
+      <path class="dotted" d="M0 3.2C-5.6 3.2 -5.6 -3.2 0 -3.2M0 3.2C5.6 3.2 5.6 -3.2 0 -3.2" />
+      <path d="M0 -3.2L0.75 -1.92L-0.75 -0.64L0.75 0.64L-0.75 1.92L0 3.2" />
+    </g>
+  );
+}
+
+/* ---------- Singled out: pointed at, a loose pencil ring; selected, a full ink outline. ---------- */
+
+/** The selected cell's outline, just outside the cell's boundary: ink, cased in the sheet's ground so it reads over either side's. */
+export function Picked() {
+  const pts = hexAt(0, 0, R * 1.03);
+  return (
+    <g class="picked">
+      <polygon class="case" points={pts} />
+      <polygon class="line" points={pts} />
+    </g>
+  );
+}
+
+/**
+ * A pencil ring round a cell: a loose loop a little off level, its end
+ * running past its start. `light` is the ring of a cell the Inspector's cell
+ * acts on: thinner, with no tail.
+ */
+export function PencilRing({ light = false }: { light?: boolean }) {
+  return (
+    <g class={light ? 'pencil light' : 'pencil'} transform="rotate(-9)">
+      <ellipse class="case" rx={R * 1.04} ry={R * 1.15} pathLength={100} />
+      <ellipse class="line" rx={R * 1.04} ry={R * 1.15} pathLength={100} />
+      {!light && <path class="line tail" d={`M${f2(-R * 0.94)} ${f2(-R * 0.62)}q-1.3 -1.2 -0.5 -2.9`} />}
+    </g>
+  );
+}
