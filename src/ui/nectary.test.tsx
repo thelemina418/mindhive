@@ -96,7 +96,9 @@ describe('the nectary in the app (spec 07, The kinds)', () => {
     expect(mark.getAttribute('data-building')).toBe('nectary');
     expect(mark.getAttribute('data-rising')).toBe('nectary');
     expect(app.host.state.value.map.cells[site]!.yield).toBe(1);
-    expect(mark.querySelectorAll('polygon, polyline').length).toBeGreaterThan(0);
+    expect(mark.querySelectorAll('path').length).toBeGreaterThan(0);
+    // A nectary has one level: one bar under its mark.
+    expect(mark.querySelector('[data-bars]')!.getAttribute('data-bars')).toBe('1');
     app.selected.value = site;
     app.pass(16);
     expect((inspectorText(app.root) ?? [])).toContain('Building · Nectary · ×1.5 honey on deposits beside');

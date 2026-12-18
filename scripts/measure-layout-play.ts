@@ -14,8 +14,8 @@ import { HEART } from '../src/engine/map';
 import { REGIONS, type Sample } from './measure-layout';
 import { sampleLayout } from './measure-page';
 
-/** Minutes of play the focus session runs: past the 10 credited minutes that bank a breather. */
-const FOCUS_MINUTES = 11;
+/** Minutes of play the focus session runs: past the 10 credited minutes that bank a breather, and long enough for the honey to gain a digit with a margin (at 11 it ended within a few honey of 1,000 either way, #367). */
+const FOCUS_MINUTES = 12;
 
 /** Plays the run on `page`, the first screen showing, the clock at ×`speed`, and returns every frame sampled. */
 export async function playLayout(page: Page, speed: number): Promise<Sample[]> {
@@ -32,20 +32,20 @@ export async function playLayout(page: Page, speed: number): Promise<Sample[]> {
    */
   const point = async (mode: string) => {
     const cells = [
-      ['the hive’s front', 'svg.map .cell.held:has(.contest)'],
+      ['the hive’s front', 'svg.map .cell.held:has(.number.warmth)'],
       ['a struck cell', 'svg.map [data-struck]'],
-      ['her ground', 'svg.map .cell.shell:not(:has(.contest))'],
+      ['her ground', 'svg.map .cell.shell:not(:has(.traces))'],
     ] as const;
     for (const [name, selector] of cells) {
       const cell = page.locator(selector).last();
       if ((await cell.count()) === 0) continue;
       const box = (await cell.boundingBox())!;
       await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: 4 });
-      await page.locator('svg.map .lifted').waitFor();
+      await page.locator('svg.map .pointed').waitFor();
       await watch(`${mode}, pointing at ${name}`, 150);
     }
     await page.mouse.move(1, 1);
-    await page.locator('svg.map .lifted').waitFor({ state: 'detached' });
+    await page.locator('svg.map .pointed').waitFor({ state: 'detached' });
     await watch(`${mode}, the pointer off the map`, 150);
   };
   /**

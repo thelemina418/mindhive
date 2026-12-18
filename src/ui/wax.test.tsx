@@ -101,15 +101,25 @@ describe('the wax section (spec 04, Orders, Walls to keep)', () => {
 });
 
 describe('push back on the map (spec 02, The tended hive, Push back)', () => {
-  it('writes each cell of the front’s walls, full of what it can hold', () => {
+  it('inks each cell of the front’s walls on its sides, full of what it can hold, and writes no count', () => {
     const app = play();
-    const walls = mapMark(app.root, '[data-walls="1,0"]');
-    expect(text(walls)).toBe('3/3');
-    expect(walls?.getAttribute('data-holds')).toBe('3');
-    expect(mapMark(app.root, '[data-walls="0,0"]')).toBeNull();
+    const walls = mapMark(app.root, '[data-cell="1,0"] .walls');
+    expect([walls?.getAttribute('data-full'), walls?.getAttribute('data-holds')]).toEqual(['3', '3']);
+    // Three full walls: three sides inked thick, none dotted, no scaffold.
+    expect(walls!.querySelectorAll('.wall')).toHaveLength(3);
+    expect(walls!.querySelectorAll('.room, .scaffold')).toHaveLength(0);
+    expect(text(walls)).toBe('');
+    // The Heart is never struck: it has no walls.
+    expect(mapMark(app.root, '[data-cell="0,0"] .walls')).toBeNull();
+    // Her heart carries her alarm in ticks, none reached yet, and the time to her next husk.
+    const alarm = mapMark(app.root, '[data-alarm]');
+    expect(alarm?.getAttribute('data-alarm')).toBe('0');
+    expect(alarm!.querySelectorAll('.tick')).toHaveLength(Number(alarm!.getAttribute('data-of')));
+    expect(alarm!.querySelectorAll('.tick.reached')).toHaveLength(0);
+    expect(text(mapMark(app.root, '.number.due'))).toBe('4:00');
   });
 
-  it('draws a husk in flight on the cell it flies at, with the seconds it has left', () => {
+  it('draws a husk in flight as a dart on a dotted path, and a ring round the cell it flies at', () => {
     const app = play();
     app.host.dispatch({ type: 'beginFocus', habit: 'h1', minutes: 25, at: 0 });
     // Her first husk leaves at 240 s; a second later it is in flight.
@@ -119,7 +129,12 @@ describe('push back on the map (spec 02, The tended hive, Push back)', () => {
     expect(app.host.state.value.husks.flying).toHaveLength(1);
     const { target, left } = app.host.state.value.husks.flying[0]!;
     expect(husk!.getAttribute('data-husk')).toBe(target);
-    expect(text(husk)).toBe(`husk · ${left} s`);
+    expect(husk!.getAttribute('data-left')).toBe(String(left));
+    expect(husk!.querySelector('.dart')).not.toBeNull();
+    expect(husk!.querySelector('.path')).not.toBeNull();
+    expect(husk!.querySelector('.target')).not.toBeNull();
+    // No word is written for it.
+    expect(text(husk)).toBe('');
     expect(lines(app.root)[2]).toMatch(/^Next husk · in \d+ s · 1 in flight$/);
   });
 });

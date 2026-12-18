@@ -1,19 +1,20 @@
 /*
- * The map's drawing (spec 02, Drawing it; DESIGN.md, The Map): the hive's
- * comb and the shell's mass, the contest's walls and teeth, deposits, hearts,
- * buildings and sites, the bees, and the flourishes, on the sheet's colours
- * (ADR 0024; #366): the hive's cells honey, its Heart and bees paint, the
- * marks on honey `--on-honey`; her ground her hue, darker with depth (filled
- * inline from sigils.ts, which also sets `--shell` and `--shell-dark`), the
- * marks on it `--on-her`. The marks themselves are the redraw's (#368).
- * Nothing glows or flashes.
- * The pointed cell lifts (The Pointing Rule).
+ * The map's drawing (ADR 0024; docs/design/dance-floor.md, The map): the
+ * sheet's colours and no others. The hive's cells are flat honey (filled
+ * inline, paler as warmth falls), its Heart and bees paint; her ground her
+ * hue, darker with depth (filled inline from sigils.ts, which also sets
+ * `--shell` and `--shell-dark`). A mark on honey is `--on-honey`, one on her
+ * ground `--on-her`: `--mark` is whichever the cell's side makes it. What
+ * lies across both sides (a selected cell's outline, the pencil, an edge's
+ * count, a husk's ring) is cased in the sheet's ground, so it reads over
+ * either on both sheets. Every mark differs from every other by shape.
+ * Nothing glows or flashes. Motion is map-motion.css's.
  */
 :is(.map, .map-key) polygon,
 :is(.map, .map-key) line,
 :is(.map, .map-key) circle,
-:is(.map, .map-key) path,
-:is(.map, .map-key) polyline {
+:is(.map, .map-key) ellipse,
+:is(.map, .map-key) path {
   vector-effect: none;
 }
 
@@ -28,134 +29,104 @@
   cursor: pointer;
 }
 
-/* A held cell's level and warmth, plainly, until the redraw: the mark colour on honey, small, taking no pointer. */
-.map .cell-level {
-  fill: var(--on-honey);
-  font-weight: 500;
-  font-size: 2.9px;
-  text-anchor: middle;
-  pointer-events: none;
+:is(.map, .map-key) .held {
+  --mark: var(--on-honey);
 }
 
-/* The strike across edges, written plainly until the redraw (#341, #345): soldiers per edge, elites, harriers. */
-.map .front-marks text {
-  font-size: 4.5px;
-  text-anchor: middle;
-  dominant-baseline: middle;
-  pointer-events: none;
+:is(.map, .map-key) .shell {
+  --mark: var(--on-her);
 }
 
-/* An edge's count lies across both sides' ground: light figures in a dark halo, so it reads on either. Struck across, it is heavier. */
-.map .front-marks .edge {
-  fill: var(--on-her);
-  stroke: var(--on-honey);
-  stroke-width: 0.8px;
-  stroke-linejoin: round;
-  paint-order: stroke;
-  font-size: 3.2px;
-  font-weight: 400;
-}
-
-.map .front-marks .edge.striking {
-  font-weight: 600;
-}
-
-/* On her ground. */
-.map .front-marks .elite,
-.map .front-marks .harried {
-  fill: var(--on-her);
-  font-size: 3.8px;
-  font-weight: 500;
-}
-
-/* The hive's walls on its cells of the front, and her husks in flight (#344), plain until the redraw. */
-.map .front-marks .walls {
-  fill: var(--on-honey);
-  font-size: 3.4px;
-  font-weight: 500;
-}
-
-/* What is hers on the honey, in her hue at its darkest; a wall that won't stand is heavier too. */
-.map .front-marks .walls.weak,
-.map .front-marks .husk {
-  fill: var(--shell-dark);
-  font-size: 3.4px;
-  font-weight: 600;
-}
-
-/* A cell takes a click anywhere inside it, the gaps between comb walls included. */
+/* A cell takes a click anywhere inside it. */
 .map .hit {
   fill: transparent;
   stroke: none;
   pointer-events: all;
 }
 
-.map .watermark,
+.map .front-marks,
 .map .flourishes,
+.map .pointed,
+.map .related,
 .map .bees {
   pointer-events: none;
 }
 
-/* The hive's ground: flat honey, the sheet showing between cells. The Heart is the one painted cell. */
-:is(.map, .map-key) .ground.comb {
+/* The grounds: flat fills, the sheet showing as a seam between cells. The Heart is the one painted cell. */
+:is(.map, .map-key) .ground polygon {
+  stroke: none;
+}
+
+:is(.map, .map-key) .ground.comb polygon {
   fill: var(--honey);
-  stroke: var(--honey);
-  stroke-width: 1.5;
+}
+
+:is(.map, .map-key) .ground.comb.painted polygon {
+  fill: var(--paint);
+}
+
+:is(.map, .map-key) .ground polygon.seam {
+  fill: none;
+  stroke: var(--ground);
+  stroke-width: 0.5;
   stroke-linejoin: round;
 }
 
-:is(.map, .map-key) .ground.comb.painted {
-  fill: var(--paint);
-  stroke: var(--paint);
+/* The four numbers: the only words on the map. Each in the mark colour of its ground, below the middle of its cell. */
+:is(.map, .map-key) .number {
+  fill: var(--mark);
+  font-size: 2.75px;
+  font-weight: 600;
+  text-anchor: middle;
+  dominant-baseline: central;
+  pointer-events: none;
 }
 
-/* The shell's ground: one unbroken mass in her hue (filled inline, darker with depth), its cells told apart by a seam of the sheet. */
-:is(.map, .map-key) .ground.mass polygon:not(.seam) {
-  stroke-width: 0;
+/* Soldiers striking against how many may: ink on a disc of the sheet, across the edge. */
+:is(.map, .map-key) .edge circle {
+  fill: var(--ground);
 }
 
-:is(.map, .map-key) .ground .seam {
+:is(.map, .map-key) .edge .number {
+  fill: var(--ink);
+  font-size: 2.5px;
+}
+
+/* The time to her next husk, at the foot of her heart. */
+:is(.map, .map-key) .number.due {
+  fill: var(--on-her);
+  font-size: 2.3px;
+}
+
+/* A deposit's drops: small hexagons in outline at the head of the cell. */
+:is(.map, .map-key) .drop {
   fill: none;
-  stroke: var(--ground);
-  stroke-width: 0.75;
+  stroke: var(--mark);
+  stroke-width: 0.3;
+  stroke-linejoin: round;
 }
 
-/* Her sigil, drawn large through her ground: the mark colour of her ground, faint. */
+/* A held cell's level: pips at its foot. */
+:is(.map, .map-key) .pip {
+  fill: var(--mark);
+}
+
+/* The Heart: a ring and a dot, ink on its paint. */
+:is(.map, .map-key) .heart .ring {
+  fill: none;
+  stroke: var(--on-honey);
+  stroke-width: 0.34;
+}
+
+:is(.map, .map-key) .heart .dot {
+  fill: var(--on-honey);
+}
+
+/* Her heart: her sigil, and her alarm in ticks round it, those reached inked heavy. Once taken, the sigil in ink on the honey. */
 :is(.map, .map-key) .sigil path {
   fill: none;
   stroke-linecap: round;
   stroke-linejoin: round;
-}
-
-:is(.map, .map-key) .watermark path {
-  stroke: var(--on-her);
-  opacity: 0.1;
-}
-
-/* A deposit's pits, pressed into its ground. */
-:is(.map, .map-key) .pit {
-  stroke: none;
-}
-
-:is(.map, .map-key) .held .pit {
-  fill: var(--on-honey);
-  opacity: 0.6;
-}
-
-:is(.map, .map-key) .shell .pit {
-  fill: var(--on-her);
-  opacity: 0.8;
-}
-
-/* The hearts: the Heart two ink lines on its paint; her sigil on hers in the mark colour of her ground, and of the honey once taken. */
-:is(.map, .map-key) .heart polygon {
-  fill: none;
-  stroke: var(--on-honey);
-  stroke-width: 1;
-}
-
-:is(.map, .map-key) .heart polygon + polygon {
-  stroke-width: 0.45;
 }
 
 :is(.map, .map-key) .shell-heart path {
@@ -164,162 +135,241 @@
 
 :is(.map, .map-key) .shell-heart.fallen path {
   stroke: var(--on-honey);
-  opacity: 0.6;
 }
 
-/* The contest: each side's wall inked on its own ground, the other side's teeth biting in across it: the hive's honey with an ink outline, hers her hue at its darkest. */
-:is(.map, .map-key) .contest .wall {
-  stroke-width: 1.5;
+:is(.map, .map-key) .alarm .tick {
+  stroke: var(--on-her);
+  stroke-width: 0.2;
+  stroke-opacity: 0.5;
+}
+
+:is(.map, .map-key) .alarm .tick.reached {
+  stroke-width: 0.62;
+  stroke-opacity: 1;
+}
+
+/* The hive's walls, inked on the hexagon's sides inside the honey: full thick, a scaffold thin with its wax thick along it, room for one dotted. */
+:is(.map, .map-key) .walls line {
+  stroke: var(--on-honey);
   stroke-linecap: butt;
 }
 
-:is(.map, .map-key) .shell .wall {
+:is(.map, .map-key) .walls .wall {
+  stroke-width: 1.05;
+}
+
+:is(.map, .map-key) .walls .frame {
+  stroke-width: 0.28;
+}
+
+:is(.map, .map-key) .walls .room {
+  stroke-width: 0.36;
+  stroke-linecap: round;
+  stroke-dasharray: 0 1.06;
+}
+
+/* Her bite: a notch out of the cell, the sheet showing through it, outlined in her hue. */
+:is(.map, .map-key) .bite {
+  fill: var(--ground);
+  stroke: var(--shell);
+  stroke-width: 0.62;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+/* A struck cell: the hold left outside, the strike inside in honey, a tick where her recovery stands. */
+:is(.map, .map-key) .traces path {
+  fill: none;
+  stroke-linecap: butt;
+  stroke-linejoin: round;
+}
+
+:is(.map, .map-key) .traces .track {
+  stroke: var(--on-her);
+  stroke-width: 0.22;
+  stroke-opacity: 0.35;
+}
+
+:is(.map, .map-key) .traces .trace {
+  stroke-width: 0.78;
+}
+
+:is(.map, .map-key) .traces .hold {
   stroke: var(--on-her);
 }
 
-:is(.map, .map-key) .shell .tooth {
-  fill: var(--honey);
-  stroke: var(--on-honey);
-  stroke-width: 0.3;
-  stroke-linejoin: round;
-}
-
-:is(.map, .map-key) .held .wall {
-  stroke: var(--on-honey);
-}
-
-:is(.map, .map-key) .held .tooth {
-  fill: var(--shell-dark);
-}
-
-/* A building: its silhouette solid ink on the honey, its cut in honey. A site: the silhouette in dashed outline only. */
-:is(.map, .map-key) .building polygon,
-:is(.map, .map-key) .building polyline {
-  stroke-linejoin: round;
-}
-
-:is(.map, .map-key) .building polygon {
-  fill: var(--on-honey);
-}
-
-:is(.map, .map-key) .building .cut {
-  fill: none;
+:is(.map, .map-key) .traces .strike {
   stroke: var(--honey);
-  stroke-width: 0.8;
 }
 
-:is(.map, .map-key) .building .cut.hub {
-  fill: var(--honey);
-  stroke: none;
-}
-
-:is(.map, .map-key) .building.site polygon {
-  fill: none;
-  stroke: var(--on-honey);
-  stroke-width: 0.6;
-  stroke-dasharray: 1.3 0.9;
-}
-
-:is(.map, .map-key) .shell .building.site polygon {
+:is(.map, .map-key) .traces .recovery {
   stroke: var(--on-her);
+  stroke-width: 2.1;
 }
 
-/* The rally marker: a pennant, in the mark colour of the ground it stands on. */
-:is(.map, .map-key) .rally line,
-:is(.map, .map-key) .rally polygon {
+/* Her elites: a solid block, two brackets, a cross in a dotted ring. */
+:is(.map, .map-key) .elite :is(path, circle) {
   fill: none;
-  stroke: var(--on-honey);
-  stroke-width: 0.9;
+  stroke: var(--on-her);
+  stroke-width: 0.55;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
 
-:is(.map, .map-key) .shell .rally line,
-:is(.map, .map-key) .shell .rally polygon {
-  stroke: var(--on-her);
+:is(.map, .map-key) .elite .block {
+  fill: var(--on-her);
 }
 
-/* The cell selected for the Inspector: a full outline round it, in the mark colour of its ground. */
-:is(.map, .map-key) .picked {
+:is(.map, .map-key) .elite .cross {
+  stroke-width: 0.66;
+}
+
+:is(.map, .map-key) :is(.elite, .rally) .dotted {
+  stroke-width: 0.34;
+  stroke-dasharray: 0 0.98;
+}
+
+/* The rally marker: the waggle dance, in the mark colour of its ground. */
+:is(.map, .map-key) .rally path {
   fill: none;
-  stroke: var(--on-honey);
-  stroke-width: 1.1;
+  stroke: var(--mark);
+  stroke-width: 0.42;
+  stroke-linecap: round;
   stroke-linejoin: round;
 }
 
-:is(.map, .map-key) .shell .picked {
-  stroke: var(--on-her);
-}
-
-/*
- * Pointing (DESIGN.md, The Pointing Rule; #302): the pointed cell drawn again
- * over its neighbours, lifted 4.5% over 100 ms, its bright line a step thicker;
- * never a shadow. The cells the Inspector's cell acts on take a light broken
- * line in the mark colour of their ground. Neither takes the pointer.
- */
-.map .lifted,
-.map .related {
-  pointer-events: none;
-}
-
-.map .lift {
-  transform: scale(1.045);
-  animation: lift 100ms ease-out both;
-}
-
-.map .lift .picked {
-  stroke-width: 1.4;
-}
-
-.map .related polygon {
+/* A building: its mark in ink line, its level in bars under it. A site: the mark in dashed outline, in the mark colour of its ground. */
+:is(.map, .map-key) .building :is(path, circle, line) {
   fill: none;
-  stroke: var(--on-honey);
+  stroke: var(--mark);
   stroke-width: 0.5;
-  stroke-dasharray: 1.2 1.1;
+  stroke-linecap: round;
   stroke-linejoin: round;
 }
 
-.map .related .shell {
+:is(.map, .map-key) .building .dot {
+  fill: var(--mark);
+  stroke: none;
+}
+
+:is(.map, .map-key) .building .bars line {
+  stroke-linecap: butt;
+}
+
+:is(.map, .map-key) .building.site :is(path, circle) {
+  stroke-width: 0.42;
+  stroke-linecap: butt;
+  stroke-dasharray: 0.85 0.7;
+}
+
+/* A husk: a ring in her hue round the cell it flies at, a dotted path, a dart. */
+:is(.map, .map-key) .husk :is(polygon, path) {
+  fill: none;
+  stroke-linejoin: round;
+}
+
+:is(.map, .map-key) .husk polygon.case {
+  stroke: var(--ground);
+  stroke-width: 1.9;
+}
+
+:is(.map, .map-key) .husk .target {
+  stroke: var(--shell);
+  stroke-width: 0.95;
+}
+
+:is(.map, .map-key) .husk path {
+  stroke-linecap: round;
+  stroke-dasharray: 0 1.25;
+}
+
+:is(.map, .map-key) .husk path.case {
+  stroke: var(--shell-dark);
+  stroke-width: 0.66;
+}
+
+:is(.map, .map-key) .husk .path {
   stroke: var(--on-her);
+  stroke-width: 0.36;
 }
 
-@keyframes lift {
-  from {
-    transform: scale(1);
-  }
+:is(.map, .map-key) .husk .dart {
+  fill: var(--shell);
+  stroke: var(--on-her);
+  stroke-width: 0.3;
 }
 
-/* The bees: paint with an ink outline, caste by shape; a hundred an ink ring round a core of paint. */
-:is(.map, .map-key) .bee .solid,
-:is(.map, .map-key) .bee .core {
+/* Selected: a full ink outline round the cell. */
+:is(.map, .map-key) .picked polygon {
+  fill: none;
+  stroke-linejoin: round;
+}
+
+:is(.map, .map-key) .picked .case {
+  stroke: var(--ground);
+  stroke-width: 1.3;
+}
+
+:is(.map, .map-key) .picked .line {
+  stroke: var(--ink);
+  stroke-width: 0.72;
+}
+
+/* Pointed at: a loose pencil ring; lighter round a cell the Inspector's cell acts on. */
+:is(.map, .map-key) .pencil :is(ellipse, path) {
+  fill: none;
+  stroke-linecap: round;
+}
+
+:is(.map, .map-key) .pencil .case {
+  stroke: var(--ground);
+  stroke-width: 0.95;
+  stroke-opacity: 0.6;
+}
+
+:is(.map, .map-key) .pencil .line {
+  stroke: var(--pencil);
+  stroke-width: 0.34;
+}
+
+:is(.map, .map-key) .pencil.light .case {
+  stroke-width: 0.6;
+}
+
+:is(.map, .map-key) .pencil.light .line {
+  stroke-width: 0.2;
+}
+
+/* The bees: paint with an ink outline, caste by shape; a hundred ringed. Soldiers that harry are hollow, in the mark colour of her ground. */
+:is(.map, .map-key) .bee .paint {
   fill: var(--paint);
   stroke: var(--on-honey);
-  stroke-width: 0.22;
+  stroke-width: 0.24;
   stroke-linejoin: round;
 }
 
-:is(.map, .map-key) .bee .hollow {
+:is(.map, .map-key) .bee .hundred {
   fill: none;
   stroke: var(--on-honey);
-  stroke-width: 0.5;
+  stroke-width: 0.28;
+}
+
+:is(.map, .map-key) .bee.harrier .paint {
+  fill: inherit;
+  stroke: var(--on-her);
+  stroke-width: 0.32;
+}
+
+:is(.map, .map-key) .bee.harrier .hundred {
+  stroke: var(--on-her);
 }
 
 /* The bivouac: her ground as the attempt will find it, drawn faint. */
 .map.faint .grounds,
-.map.faint .watermark,
 .map.faint .cell {
   opacity: 0.45;
 }
 
 .map.faint .cell[aria-pressed='true'] {
-  opacity: 0.8;
-}
-
-.map.faint .lifted .ground,
-.map.faint .lifted .watermark {
-  opacity: 0.45;
-}
-
-.map.faint .lifted .lift > :not(.ground, .watermark) {
   opacity: 0.8;
 }

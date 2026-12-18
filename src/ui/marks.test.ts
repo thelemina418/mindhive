@@ -8,7 +8,7 @@ import { axialOf, HEART, initialState, neighbours, type Cell, type GameState } f
 import { D } from '../engine/num';
 import { broodOf, LILITH } from '../engine/ground.test-helper';
 import { acted } from '../engine/cadence.test-helper';
-import { counts, markPoint, settle, stack, type Caste, type Swarm } from './marks';
+import { aims, counts, markPoint, NO_BEES, settle, stack, type Caste, type Swarm } from './marks';
 import { centre, R } from './geometry';
 
 /** A new game (seed 3) with `brood` bees and the cells given set by hand: broods and ground no play reaches, as the hive takes ground while its brood grows. */
@@ -25,7 +25,7 @@ const held = (yieldOf: 1 | 4 | 8 = 1): Partial<Cell> => ({ side: 'hive', hold: D
 const summed = (sw: Swarm): Map<string, Record<Caste, number>> => {
   const out = new Map<string, Record<Caste, number>>();
   for (const m of sw.marks) {
-    const c = out.get(m.post) ?? { worker: 0, soldier: 0, nurse: 0 };
+    const c = out.get(m.post) ?? { ...NO_BEES };
     c[m.caste] += m.tier;
     out.set(m.post, c);
   }
@@ -37,7 +37,7 @@ describe('bees counted like change (spec 02, Bees)', () => {
     for (const n of [20, 61, 400, 1000]) {
       const s = game(n);
       const sw = settle(null, s, 0);
-      const want = [...counts(s)].filter(([, c]) => c.worker + c.soldier + c.nurse > 0);
+      const want = [...counts(s)].filter(([, c]) => Object.values(c).some((n) => n > 0));
       expect(new Map(want)).toEqual(summed(sw));
     }
   });
@@ -52,17 +52,63 @@ describe('bees counted like change (spec 02, Bees)', () => {
   });
 
   it('stacks three to a row, like dice pips, inside its cell', () => {
-    const wants = stack('0,0', { worker: 7, soldier: 0, nurse: 0 }, false);
+    const wants = stack('0,0', { ...NO_BEES, worker: 7 }, false);
     expect(wants).toHaveLength(7);
     const rows = new Set(wants.map((w) => w.slot.y.toFixed(2)));
     expect(rows.size).toBe(3);
-    for (const w of stack('0,0', { worker: 999, soldier: 999, nurse: 999 }, false)) expect(Math.hypot(w.slot.x, w.slot.y)).toBeLessThan(R * 0.8);
+    for (const w of stack('0,0', { ...NO_BEES, worker: 999, builder: 999, soldier: 999, nurse: 999 }, false)) expect(Math.hypot(w.slot.x, w.slot.y)).toBeLessThan(R * 0.8);
   });
 
-  it('stacks low in the cell under a building', () => {
-    const open = stack('0,0', { worker: 4, soldier: 0, nurse: 0 }, false);
-    const low = stack('0,0', { worker: 4, soldier: 0, nurse: 0 }, true);
-    expect(Math.min(...low.map((w) => w.slot.y))).toBeGreaterThan(Math.max(...open.map((w) => w.slot.y)) - 1);
+  it('stands beside the mark in the middle of a cell that has one (a building, the Heart): to its right, two to a row, clear of the mark', () => {
+    const beside = stack('0,0', { ...NO_BEES, soldier: 4, builder: 2 }, true);
+    expect(beside).toHaveLength(6);
+    for (const w of beside) expect(w.slot.x).toBeGreaterThan(2.6);
+    // Two to a row, and one caste under another.
+    expect(new Set(beside.map((w) => w.slot.y.toFixed(2))).size).toBe(3);
+    for (const w of stack('0,0', { ...NO_BEES, worker: 999, soldier: 999 }, true)) expect(Math.hypot(w.slot.x, w.slot.y)).toBeLessThan(R * 0.8);
+  });
+
+  it('counts the builders where they build, and each champion singly where the push points', () => {
+    // A new game keeps 2 builders of its 12 bees; they build up the cells beside the Heart.
+    const s = initialState(3, 'lilith');
+    const builders = [...counts(s).values()].reduce((n, c) => n + c.builder, 0);
+    expect(builders).toBe(2);
+    expect(settle(null, s, 0).marks.filter((m) => m.caste === 'builder')).toHaveLength(2);
+    // Twelve champions by hand (no play trains so many): twelve stars, never a ten.
+    const led = { ...s, hive: { ...s.hive, champions: 12, ...{ brood: 40 } } };
+    const stars = settle(null, led, 0).marks.filter((m) => m.caste === 'champion');
+    expect(stars).toHaveLength(12);
+    expect(new Set(stars.map((m) => m.tier))).toEqual(new Set([1]));
+    expect(new Set(stars.map((m) => m.post)).size).toBe(1);
+  });
+});
+
+describe('darts face where they strike (dance-floor.md, The map)', () => {
+  it('turns a post’s soldiers toward the cell they strike, and leaves every other caste level', () => {
+    const s = initialState(3, 'lilith');
+    const aim = aims(s);
+    const sw = settle(null, s, 0);
+    const soldiers = sw.marks.filter((m) => m.caste === 'soldier');
+    expect(soldiers.length).toBeGreaterThan(0);
+    for (const m of soldiers) {
+      const to = aim.strike.get(m.post)!;
+      expect(m.turn).toBe(Math.round((Math.atan2(to.y, to.x) * 180) / Math.PI));
+    }
+    for (const m of sw.marks.filter((m) => m.caste !== 'soldier')) expect(m.turn).toBe(0);
+  });
+
+  it('stands the soldiers that harry across the edge they harry over, on her side of it, apart from the post’s stack', () => {
+    // 100 bees with soldiers past what the front can use: those past its room harry the cell the push points at.
+    const s = acted(game(100), { type: 'setOnlyUsable', onlyUsable: false, at: 0 });
+    const sw = settle(null, s, 0);
+    const harriers = sw.marks.filter((m) => m.caste === 'harrier');
+    expect(harriers.length).toBeGreaterThan(0);
+    const aim = aims(s).harry.get(harriers[0]!.post)!;
+    for (const m of harriers) {
+      // Past the edge: farther from the post's centre than the edge is.
+      expect(m.slot.x * aim.x + m.slot.y * aim.y).toBeGreaterThan((R * Math.sqrt(3)) / 2);
+      expect(m.turn).toBe(Math.round((Math.atan2(aim.y, aim.x) * 180) / Math.PI));
+    }
   });
 });
 
@@ -131,8 +177,8 @@ describe('a mark travels to a new post (spec 02, Bees)', () => {
     for (const { id } of crossing) {
       const mark = run[0]!.marks.find((m) => m.id === id);
       if (!mark) continue;
-      const p = markPoint(mark, 0, true);
-      const q = markPoint(halfway.marks.find((m) => m.id === id)!, 0, true);
+      const p = markPoint(mark);
+      const q = markPoint(halfway.marks.find((m) => m.id === id)!);
       expect(Math.hypot(p.x - gone.x, p.y - gone.y)).toBeGreaterThanOrEqual(Math.hypot(q.x - gone.x, q.y - gone.y) - 0.5);
     }
   });
@@ -146,23 +192,17 @@ describe('a mark travels to a new post (spec 02, Bees)', () => {
       for (const m of run[i]!.marks) {
         const was = run[i - 1]!.marks.find((o) => o.id === m.id);
         if (!was) continue;
-        const [a, b] = [markPoint(was, run[i - 1]!.at), markPoint(m, run[i]!.at)];
+        const [a, b] = [markPoint(was), markPoint(m)];
         expect(Math.hypot(a.x - b.x, a.y - b.y)).toBeLessThan(R * 0.5);
       }
   });
 });
 
-describe('a mark drifts at its post (spec 02, Bees)', () => {
-  it('drifts the same way every time for the same mark, slowly, and not at all when still', () => {
-    const [a, b] = [settle(null, game(20), 0).marks[0]!, settle(null, game(20), 0).marks[0]!];
-    for (const t of [0, 3.5, 40]) expect(markPoint(a, t)).toEqual(markPoint(b, t));
-    expect(markPoint(a, 3)).not.toEqual(markPoint(a, 7));
-    expect(markPoint(a, 3, true)).toEqual(markPoint(a, 7, true));
-    let last = markPoint(a, 0);
-    for (let t = 0.1; t < 30; t += 0.1) {
-      const p = markPoint(a, t);
-      expect(Math.hypot(p.x - last.x, p.y - last.y)).toBeLessThan(R * 0.02);
-      last = p;
-    }
+describe('a mark stands still at its post (ADR 0024: nothing idles)', () => {
+  it('is drawn in the same place frame after frame while nothing changes', () => {
+    let sw = settle(null, game(20), 0);
+    const first = sw.marks.map((m) => markPoint(m));
+    for (let t = 0.1; t < 30; t += 0.1) sw = settle(sw, game(20), t);
+    expect(sw.marks.map((m) => markPoint(m))).toEqual(first);
   });
 });

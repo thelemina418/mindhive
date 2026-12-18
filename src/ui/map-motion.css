@@ -1,21 +1,66 @@
-/* The map's flourishes and what reduced motion makes of them (DESIGN.md, The Motion Rule), apart from its drawing in map.css. Imported after it. */
-
-/* Flourishes: one short mark for each change, under 600 ms, never looping, never a flash. */
+/*
+ * The map's motion (docs/design/dance-floor.md, The map): nothing idles. A
+ * trace grows or shrinks along the hexagon; a pencil ring is drawn on in
+ * under 200 ms; a cell taken waggles once, under 600 ms; a building rises
+ * or is lost and her heart falls in one short mark each (`flourish.ts`).
+ * None loops, none flashes. Under reduced motion each is an instant swap.
+ * Imported after map.css.
+ */
 .map .fl {
   pointer-events: none;
 }
 
-.map .was.comb {
-  fill: var(--honey);
-  stroke: var(--honey);
+/* A trace follows the hexagon as its reading changes. */
+.map .traces .trace,
+.map .traces .recovery {
+  transition: stroke-dasharray 400ms cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
-.map .was {
-  stroke-width: 0.6;
+/* The pencil ring, drawn on from its tail. */
+.map .pointed .pencil ellipse {
+  stroke-dasharray: 100;
+  animation: pencil 180ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
 
-.fl-recede {
-  animation: recede 500ms cubic-bezier(0.5, 0, 0.8, 0.4) both;
+.map .pointed .pencil .tail {
+  animation: pencil-tail 180ms linear both;
+}
+
+@keyframes pencil {
+  from {
+    stroke-dashoffset: 100;
+  }
+}
+
+@keyframes pencil-tail {
+  from,
+  80% {
+    opacity: 0;
+  }
+}
+
+/* A cell taken: one short waggle, its ground and its marks together, round its centre. */
+.map [data-waggle] {
+  transform-origin: 0 0;
+  animation: waggle 520ms cubic-bezier(0.3, 0, 0.3, 1) both;
+}
+
+@keyframes waggle {
+  15% {
+    transform: rotate(-7deg);
+  }
+
+  35% {
+    transform: rotate(6deg);
+  }
+
+  55% {
+    transform: rotate(-4deg);
+  }
+
+  75% {
+    transform: rotate(2.5deg);
+  }
 }
 
 .fl-lost {
@@ -35,12 +80,6 @@
 
 .fl-sink {
   animation: sink 540ms ease-in both;
-}
-
-@keyframes recede {
-  to {
-    transform: scale(0);
-  }
 }
 
 @keyframes lost {
@@ -75,19 +114,21 @@
   }
 }
 
-/* Reduced motion: every flourish an instant swap. */
+/* Reduced motion: every change an instant swap. */
 @media (prefers-reduced-motion: reduce) {
   .map .fl {
     display: none;
   }
 
-  .map .building[data-rising] {
+  .map .building[data-rising],
+  .map [data-waggle],
+  .map .pointed .pencil ellipse,
+  .map .pointed .pencil .tail {
     animation: none;
   }
 
-  /* Pointing: only the outline changes. */
-  .map .lift {
-    transform: none;
-    animation: none;
+  .map .traces .trace,
+  .map .traces .recovery {
+    transition: none;
   }
 }

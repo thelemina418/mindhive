@@ -167,10 +167,12 @@ describe('the buildings panel (spec 04, The tended hive)', () => {
     for (const [cellKey, kind] of Object.entries(placed)) app.host.dispatch({ type: 'place', kind, cell: cellKey, at: 0 });
     app.pass(16);
     expect(marks(app.root).sort()).toEqual(Object.keys(placed).sort());
-    const shape = (kind: string) => [...app.root.querySelectorAll(`[data-building="${kind}"] polygon`)].map((p) => p.getAttribute('points'));
+    const shape = (kind: string) => [...app.root.querySelectorAll(`[data-building="${kind}"] path`)].map((p) => p.getAttribute('d'));
     for (const kind of Object.values(placed)) {
       expect(shape(kind).length, kind).toBeGreaterThan(0);
       for (const other of Object.values(placed)) if (other !== kind) expect(shape(kind).filter((p) => shape(other).includes(p)), `${kind} ${other}`).toEqual([]);
+      // Its level in bars under the mark: one at level 1.
+      expect(app.root.querySelectorAll(`[data-building="${kind}"] [data-bars="1"] line`), kind).toHaveLength(1);
     }
     const line = (cellKey: string) => {
       app.selected.value = cellKey;

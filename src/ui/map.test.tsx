@@ -66,25 +66,27 @@ describe("Lilith's map on screen (spec 02, Drawing it)", () => {
     for (const gap of ['3,0', '4,0', '4,-1', '3,1']) expect(root.querySelector(`[data-cell="${gap}"]`), gap).toBeNull();
   });
 
-  it('pits a deposit, three for ×4 and six for ×8', () => {
+  it('marks a deposit with drops at the head of its cell, two for ×4 and three for ×8, and plain ground with none', () => {
     const root = draw(withCells({ '2,1': { yield: 4 }, '2,2': { yield: 8 }, '4,1': { yield: 1 } }));
-    expect(cellAt(root, '2,1').querySelectorAll('.pit')).toHaveLength(3);
-    expect(cellAt(root, '2,2').querySelectorAll('.pit')).toHaveLength(6);
-    expect(cellAt(root, '4,1').querySelectorAll('.pit')).toHaveLength(0);
+    expect(cellAt(root, '2,1').querySelectorAll('.drop')).toHaveLength(2);
+    expect(cellAt(root, '2,2').querySelectorAll('.drop')).toHaveLength(3);
+    expect(cellAt(root, '4,1').querySelectorAll('.drop')).toHaveLength(0);
     const s = initialState(11, 'lilith');
-    const pits = Object.values(s.map.cells).reduce((n, c) => n + (c.yield === 8 ? 6 : c.yield === 4 ? 3 : 0), 0);
-    expect(draw(s).querySelectorAll('.pit')).toHaveLength(pits);
+    const drops = Object.values(s.map.cells).reduce((n, c) => n + (c.yield === 8 ? 3 : c.yield === 4 ? 2 : 0), 0);
+    expect(draw(s).querySelectorAll('.drop')).toHaveLength(drops);
   });
 
-  it('draws her ground in her hue, darker the deeper, with her sigil cut through it', () => {
+  it('draws her ground in her hue, darker the deeper, flat: nothing is drawn through it', () => {
     const root = draw(initialState(11, 'lilith'));
-    const fill = (key: string) => [...root.querySelectorAll<SVGPolygonElement>('.ground.mass polygon:not(.seam)')].find((p) => p.parentElement!.getAttribute('transform') === cellAt(root, key).getAttribute('transform'))!.style.fill;
+    const fill = (key: string) => [...root.querySelectorAll<SVGPolygonElement>('.ground.mass polygon:not(.seam)')].find((p) => p.parentElement!.parentElement!.getAttribute('transform') === cellAt(root, key).getAttribute('transform'))!.style.fill;
     // Each fill holds her colour on the light sheet and on the dark one (`light-dark(…)`): darker the deeper on both.
     const drawn = (key: string) => fill(key).match(/#[0-9a-f]{6}/gi)!;
     expect(drawn('2,0')).toHaveLength(2);
     for (const sheet of [0, 1]) expect(luminance(drawn('2,0')[sheet]!)).toBeGreaterThan(luminance(drawn('10,0')[sheet]!));
     expect(root.querySelector('svg.map')!.getAttribute('style')).toContain('--shell: #a74696');
-    expect(root.querySelectorAll('.watermark path').length).toBeGreaterThan(0);
+    expect(root.querySelector('.watermark')).toBeNull();
+    // Her sigil stands in her heart alone.
+    expect(root.querySelectorAll('.sigil')).toHaveLength(1);
   });
 
   it('marks Lilith’s heart from the first frame', () => {
@@ -175,83 +177,112 @@ function deepFront(): GameState {
   return { ...withCells(cells), hive: { ...initialState(0, 'lilith').hive, ...broodOf(100) } };
 }
 
-/** The teeth biting into each wall of a cell: one count per edge it walls. */
-const teeth = (root: HTMLElement, key: string) => [...cellAt(root, key).querySelectorAll('.contest > g')].map((g) => g.querySelectorAll('.tooth').length);
-/** A cell's hold as its walls draw it, or null with none. */
-const hold = (root: HTMLElement, key: string) => cellAt(root, key).querySelector('.contest')?.getAttribute('data-hold') ?? null;
+/** A cell's traces (a struck cell's two, or the hold's alone), or null with none. */
+const traces = (root: HTMLElement, key: string) => cellAt(root, key).querySelector('.traces');
+/** The number written in a cell, or null with none. */
+const written = (root: HTMLElement, key: string) => cellAt(root, key).querySelector('text')?.textContent ?? null;
 
-describe('the contest (spec 02, Drawing it)', () => {
-  it('walls every shell cell on the front along the edges it meets the hive, as long as its hold', () => {
-    const root = draw(initialState(11, 'lilith'));
-    // The front of a new game: five cells, all at full hold (the Heart has no ground to its west).
-    expect(root.querySelectorAll('[data-cell].shell .contest')).toHaveLength(5);
-    expect(hold(root, '2,0')).toBe('1');
-    // 2,0 meets the hive only at 1,0: one wall, a whole edge long.
-    expect(cellAt(root, '2,0').querySelectorAll('.wall')).toHaveLength(1);
-    const wall = cellAt(root, '2,0').querySelector('.wall')!;
-    const length = Math.hypot(Number(wall.getAttribute('x2')) - Number(wall.getAttribute('x1')), Number(wall.getAttribute('y2')) - Number(wall.getAttribute('y1')));
-    expect(length).toBeCloseTo(8.4, 1);
-    expect(hold(root, '3,-1')).toBeNull();
-    const half = draw(withCells({ '2,0': { hold: D(556.5) } }));
-    expect(hold(half, '2,0')).toBe('0.5');
-    const halfWall = cellAt(half, '2,0').querySelector('.wall')!;
-    expect(Math.hypot(Number(halfWall.getAttribute('x2')) - Number(halfWall.getAttribute('x1')), Number(halfWall.getAttribute('y2')) - Number(halfWall.getAttribute('y1')))).toBeCloseTo(4.2, 1);
-  });
-
-  it('bites the struck cells’ walls with the hive’s teeth from the first frame, by strike ÷ recovery', () => {
+describe('the contest (dance-floor.md, The map)', () => {
+  it('draws a struck cell’s two traces along the hexagon: the hold left outside, the strike inside with a tick where her recovery stands', () => {
     // Propylaia, 400 bees, soldiers past what the front can use: 160 soldiers fill every edge of her front, 4 at warmth 0.7 an edge, and 132
-    // harry 1,1, which recovers half its 2.5. 1,1: 5.6 ÷ 1.25 = 4.48; 2,-1: 5.6 ÷ 2.5 = 2.24; 0,2: 2.8 ÷ 2.5 = 1.12.
-    // With 25 bees (10 soldiers) only 1,1 is struck: 2,0 has none.
+    // harry 1,1, which recovers half its 2.5. 1,1: 5.6 against 1.25; 2,-1: 5.6 against 2.5; 0,2: 2.8 against 2.5.
     const root = draw(pastUse(withBrood(initialState(11), 400)));
-    for (const [key, n] of [['1,1', 3], ['2,-1', 2], ['0,2', 2]] as const) {
-      expect(teeth(root, key).length, key).toBeGreaterThan(0);
-      for (const t of teeth(root, key)) expect(t, key).toBe(n);
-      expect(cellAt(root, key).getAttribute('data-notches')).toBe(String(n));
+    for (const [key, recovery] of [['1,1', 1.25 / 5.6], ['2,-1', 2.5 / 5.6], ['0,2', 2.5 / 2.8]] as const) {
+      const t = traces(root, key)!;
+      expect(t.querySelectorAll('.trace'), key).toHaveLength(2);
+      expect(t.querySelector('.trace.hold'), key).not.toBeNull();
+      expect(t.querySelector('.trace.strike'), key).not.toBeNull();
+      expect(t.querySelectorAll('.recovery'), key).toHaveLength(1);
+      // Every edge is full, so the strike's trace runs the whole hexagon, and the tick stands at her recovery's share of it.
+      expect(t.getAttribute('data-strike'), key).toBe('1');
+      expect(Number(t.getAttribute('data-recovery')), key).toBeCloseTo(recovery, 3);
+      expect(t.getAttribute('data-hold'), key).toBe('1');
+      expect(cellAt(root, key).getAttribute('data-struck')).toBe('true');
     }
+    // The teeth and the walls as long as a cell's hold are gone.
+    expect(root.querySelector('.tooth, .contest')).toBeNull();
+  });
+
+  it('writes the time left in a cell that is falling, and nothing in one that is not struck', () => {
+    const root = draw(pastUse(withBrood(initialState(11), 400)));
+    // 1,1: (1 000 − 1.25) ÷ (5.6 − 1.25) = 229.6 s; 2,-1: 997.5 ÷ 3.1 = 321.8 s.
+    expect(written(root, '1,1')).toBe('3:50');
+    expect(written(root, '2,-1')).toBe('5:22');
+    expect(written(root, '0,2')).toMatch(/^\d+:\d\d$/);
+    // With 25 bees (10 soldiers) only 1,1 is struck: 2,0, at its full hold, draws no trace and no number.
     const few = draw(withBrood(initialState(11), 25));
-    for (const [key, n] of [['1,1', 2], ['2,0', 0]] as const) {
-      expect(teeth(few, key).length, key).toBeGreaterThan(0);
-      for (const t of teeth(few, key)) expect(t, key).toBe(n);
-      expect(cellAt(few, key).getAttribute('data-notches')).toBe(String(n));
-    }
-    document.body.innerHTML = '';
-    const lilith = draw(pastUse(withBrood(initialState(11, 'lilith'), 360)));
-    // And each of the hive's three front cells: walled, but none of her teeth, as nothing pushes it back (#340).
-    for (const key of ['1,0', '0,1', '1,-1']) {
-      expect(teeth(lilith, key).length, key).toBeGreaterThan(0);
-      for (const t of teeth(lilith, key)) expect(t, key).toBe(0);
-      expect(cellAt(lilith, key).getAttribute('data-notches')).toBe('0');
-    }
+    expect(traces(few, '1,1')).not.toBeNull();
+    expect(written(few, '1,1')).toMatch(/^\d+:\d\d$/);
+    expect(traces(few, '2,0')).toBeNull();
+    expect(written(few, '2,0')).toBeNull();
+    expect(cellAt(few, '2,0').hasAttribute('data-struck')).toBe(false);
   });
 
-  it('bites the same strikes with fewer teeth under Adamant, the ground recovering ×1.5 (spec 06, Vows)', () => {
-    // As above, each cell recovering 2.5 × 1.5 = 3.75/s: 1,1 5.6 ÷ 1.875 = 2.99, 2,-1 5.6 ÷ 3.75 = 1.49; 0,2's 2.8
-    // no longer beats 3.75, and it is passed over.
+  it('draws the hold’s trace alone on a cell short of its hold that nothing strikes, as long as the hold left', () => {
+    const half = draw(withBrood(withCells({ '2,0': { hold: D(556.5) } }), 0));
+    const t = traces(half, '2,0')!;
+    expect(t.getAttribute('data-hold')).toBe('0.5');
+    expect(t.querySelectorAll('.trace')).toHaveLength(1);
+    expect(t.querySelector('.trace.hold')!.getAttribute('style')).toContain('50.00 100');
+    expect(t.querySelector('.recovery')).toBeNull();
+    expect(written(half, '2,0')).toBeNull();
+    // Deep in her ground, at full hold: nothing.
+    expect(traces(half, '3,-1')).toBeNull();
+  });
+
+  it('passes over a cell the soldiers cannot beat under Adamant, the ground recovering ×1.5 (spec 06, Vows)', () => {
+    // As above, each cell recovering 2.5 × 1.5 = 3.75/s: 1,1 5.6 against 1.875, 2,-1 5.6 against 3.75; 0,2's 2.8
+    // no longer beats 3.75, and it is passed over: no trace, no time.
     const root = draw({ ...pastUse(withBrood(initialState(11), 400)), vows: ['adamant'] });
-    expect(cellAt(root, '1,1').getAttribute('data-notches')).toBe('2');
-    expect(cellAt(root, '2,-1').getAttribute('data-notches')).toBe('2');
-    expect(cellAt(root, '0,2').getAttribute('data-notches')).toBe('0');
-    for (const t of teeth(root, '1,1')) expect(t).toBe(2);
+    expect(Number(traces(root, '1,1')!.getAttribute('data-recovery'))).toBeCloseTo(1.875 / 5.6, 3);
+    expect(Number(traces(root, '2,-1')!.getAttribute('data-recovery'))).toBeCloseTo(3.75 / 5.6, 3);
+    expect(traces(root, '0,2')).toBeNull();
+    expect(written(root, '0,2')).toBeNull();
   });
 
-  it('walls every hive cell on the front toward the shell at full, and draws none of her teeth on it (#340)', () => {
-    expect(draw(initialState(11, 'lilith')).querySelectorAll('[data-cell].held .contest')).toHaveLength(3);
-    // The hive's ground isn't pushed back: 2,0, held at a hold of 50, is walled at full like 1,0, with no teeth.
-    const s = withBrood(withCells({ '2,0': { side: 'hive', hold: D(50) } }), 0);
-    const root = draw(s);
-    for (const key of ['1,0', '2,0', '0,1', '1,-1']) {
-      expect(hold(root, key), key).toBe('1');
-      expect(teeth(root, key).length, key).toBeGreaterThan(0);
-      for (const t of teeth(root, key)) expect(t, key).toBe(0);
-      expect(cellAt(root, key).getAttribute('data-notches'), key).toBe('0');
+  it('draws no trace on the hive’s ground, which nothing strikes across an edge (#340): her husks strike its walls of wax', () => {
+    const lilith = draw(pastUse(withBrood(initialState(11, 'lilith'), 360)));
+    expect(lilith.querySelectorAll('[data-cell].held .traces')).toHaveLength(0);
+    // Each of the hive's three cells of the front: three full walls inked on its sides, counted from the top.
+    for (const key of ['1,0', '0,1', '1,-1']) {
+      const walls = cellAt(lilith, key).querySelector('.walls')!;
+      expect([walls.getAttribute('data-full'), walls.getAttribute('data-holds')], key).toEqual(['3', '3']);
+      expect(walls.querySelectorAll('.wall'), key).toHaveLength(3);
+      expect(cellAt(lilith, key).querySelector('.bite'), key).toBeNull();
     }
-    // The Heart is not on the front: it draws no walls.
-    expect(hold(root, '0,0')).toBeNull();
-    // Deep in her ground too: Gamaliel's 14,0, held and ringed by her cells, draws no teeth.
-    const g = initialState(3, 'gamaliel');
-    const deep = draw(withBrood({ ...g, map: { ...g.map, cells: { ...g.map.cells, '14,0': { ...g.map.cells['14,0']!, side: 'hive', hold: D(100) } } } }, 0));
-    expect(teeth(deep, '14,0').length).toBeGreaterThan(0);
-    for (const t of teeth(deep, '14,0')) expect(t).toBe(0);
+    // The Heart is never struck: no walls. Propylaia sends no husks: none anywhere.
+    expect(cellAt(lilith, '0,0').querySelector('.walls')).toBeNull();
+    expect(draw(initialState(11)).querySelector('.walls')).toBeNull();
+  });
+
+  it('inks a scaffold thin with its wax along it, dots a wall the cell could hold, and cuts her bite into a cell that would not stand the next husk', () => {
+    // By hand: 1,0 with one full wall and a second scaffolded, 55 of its 100 wax laid; 0,1 with 60 wax, short of the 100 a husk takes.
+    const s = initialState(11, 'lilith');
+    const root = draw({ ...s, walls: { ...s.walls, '1,0': { wax: 155, scaffolds: 2 }, '0,1': { wax: 60, scaffolds: 1 } } });
+    const walls = cellAt(root, '1,0').querySelector('.walls')!;
+    expect(walls.querySelectorAll(':scope > .wall')).toHaveLength(1);
+    expect(walls.querySelectorAll('.scaffold .frame')).toHaveLength(1);
+    expect(walls.querySelectorAll('.scaffold .wall')).toHaveLength(1);
+    expect(walls.getAttribute('data-filling')).toBe('0.55');
+    expect(walls.querySelectorAll('.room')).toHaveLength(1);
+    expect(cellAt(root, '1,0').querySelector('.bite')).toBeNull();
+    // The bite is cut into a side facing her: 0,1's east, where 1,1 is hers.
+    expect(cellAt(root, '0,1').querySelector('.bite')!.getAttribute('data-bite')).toBe('0');
+  });
+
+  it('inks every side of a cell with six walls, on Lilith with three chandlery levels', () => {
+    const s = initialState(11, 'lilith');
+    const root = draw({ ...s, buildings: { '1,-1': 'chandlery' }, buildingLevels: { '1,-1': { level: 3, work: 0 } }, walls: { ...s.walls, '1,0': { wax: 600, scaffolds: 6 } } });
+    const walls = cellAt(root, '1,0').querySelector('.walls')!;
+    expect([walls.getAttribute('data-full'), walls.getAttribute('data-holds')]).toEqual(['6', '6']);
+    expect(walls.querySelectorAll('.wall')).toHaveLength(6);
+    // Each on a side of its own.
+    expect(new Set([...walls.querySelectorAll('.wall')].map((w) => `${w.getAttribute('x1')},${w.getAttribute('y1')}`)).size).toBe(6);
+    // 0,1 still holds three of the six it could: three inked, three dotted.
+    const three = cellAt(root, '0,1').querySelector('.walls')!;
+    expect([three.querySelectorAll('.wall').length, three.querySelectorAll('.room').length]).toEqual([3, 3]);
+    // The chandlery's level is three bars under its mark.
+    expect(cellAt(root, '1,-1').querySelectorAll('[data-building="chandlery"] [data-bars="3"] line')).toHaveLength(3);
   });
 
   it('shows Lilith fallen once her heart is taken', () => {
@@ -260,18 +291,33 @@ describe('the contest (spec 02, Drawing it)', () => {
   });
 });
 
-describe('levels and warmth on the map (spec 02, The tended hive, Seen on the map)', () => {
-  it('writes each held cell’s level and warmth on it but the Heart’s, and nothing on her cells', () => {
+describe('levels and warmth on the map (dance-floor.md, The map)', () => {
+  it('marks each held cell’s level in pips at its foot, and writes its warmth on the hive’s cells of the front but the Heart', () => {
     // 0,1 built up to level 1 by hand: warmth 1 × 0.85 there, 1 × 0.7 on the level-0 cells 1,0 and 1,-1.
     const s = { ...initialState(11, 'lilith'), levels: { '0,1': { level: 1, work: 0 } } };
     const root = draw(s);
-    const marked = (key: string) => [cellAt(root, key).getAttribute('data-level'), cellAt(root, key).getAttribute('data-warmth'), cellAt(root, key).querySelector('.cell-level')?.textContent ?? null];
-    expect(marked('0,1')).toEqual(['1', '0.85', '1 · 0.85']);
-    expect(marked('1,0')).toEqual(['0', '0.70', '0 · 0.70']);
-    expect(marked('1,-1')).toEqual(['0', '0.70', '0 · 0.70']);
-    expect(marked('0,0')).toEqual([null, null, null]);
-    expect(marked('2,0')).toEqual([null, null, null]);
+    const marked = (key: string) => [cellAt(root, key).getAttribute('data-level'), cellAt(root, key).getAttribute('data-warmth'), cellAt(root, key).querySelectorAll('.pip').length, cellAt(root, key).querySelector('.number.warmth')?.textContent ?? null];
+    expect(marked('0,1')).toEqual(['1', '0.85', 1, '0.85']);
+    expect(marked('1,0')).toEqual(['0', '0.70', 0, '0.70']);
+    expect(marked('1,-1')).toEqual(['0', '0.70', 0, '0.70']);
+    expect(marked('0,0')).toEqual([null, null, 0, null]);
+    expect(marked('2,0')).toEqual([null, null, 0, null]);
     expect(root.querySelectorAll('[data-level]')).toHaveLength(3);
+    // The level is never written.
+    expect(root.querySelector('.cell-level')).toBeNull();
+  });
+
+  it('writes no warmth on a held cell off the front, and draws the hive’s honey paler as warmth falls', () => {
+    // 1,0, 2,0 and every cell beside 1,0 held by hand: 1,0 is ringed by held ground, off the front.
+    const s = withBrood(withCells({ '2,0': { side: 'hive', hold: D(100) }, '2,-1': { side: 'hive', hold: D(100) }, '1,1': { side: 'hive', hold: D(100) } }), 0);
+    const root = draw({ ...s, levels: { '1,0': { level: 3, work: 0 } } });
+    expect(cellAt(root, '1,0').getAttribute('data-warmth')).toBe('0.97');
+    expect(cellAt(root, '1,0').querySelector('.number.warmth')).toBeNull();
+    expect(cellAt(root, '1,0').querySelectorAll('.pip')).toHaveLength(3);
+    const honey = (key: string) => Number(/var\(--honey\) (\d+)%/.exec([...root.querySelectorAll<SVGPolygonElement>('.ground.comb polygon:not(.seam)')].find((p) => p.parentElement!.parentElement!.getAttribute('transform') === cellAt(root, key).getAttribute('transform'))!.getAttribute('style') ?? '')![1]);
+    // 2,0 stands past 1,0, cooler than it.
+    expect(honey('1,0')).toBeGreaterThan(honey('2,0'));
+    expect(cellAt(root, '2,0').querySelector('.number.warmth')!.textContent).toBe(cellAt(root, '2,0').getAttribute('data-warmth'));
   });
 });
 
