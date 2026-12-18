@@ -41,7 +41,7 @@ Progress is earned by real-world focus and never wiped (ADR-0002): planet levels
 ## Brand Commitments
 
 - Name: Mindhive. Icon: `assets/icon.svg`.
-- `docs/design/philosophy.md` is binding on look, words and disclosure. It sets an alchemical-engraving look (near-black ground, thin honey-gold line art in the manner of 17th-century emblem plates), states that hue means side and nothing else (the hive warm honey, the shell one cold hue), and identifies planets by their symbol in gold.
+- `docs/design/philosophy.md` is binding on words and disclosure, and on look as [ADR 0024](docs/adr/0024-the-look-is-the-dance-floor.md) amends it. The look is the dance floor: a plain sheet, paint dots and ruled arcs, in the manner of bee-research diagrams. Hue means side and nothing else (the hive warm, each shell her own cold hue), and planets are identified by their symbol.
 - Voice: the mystical voice belongs to names (Hebrew, Latin, alchemical); instructions are dry and plain. A readout is `name · number · effect`. No tooltips, no explanatory paragraphs on screen.
 - Banned in UI copy: unlock, boost, enhance, powerful, synergy, seamless, journey, unleash, harness, empower, optimize, "level up" as a verb, amazing, and exclamation marks. A unit test enforces this (`src/words.test.ts`).
 
