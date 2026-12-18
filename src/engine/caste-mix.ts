@@ -8,6 +8,7 @@ import { shellOf, type Shell } from './shells';
 import { isShare } from './orders';
 import { TUNING } from './tuning';
 import { levelIn } from './warmth';
+import { edgeCap } from './elites';
 import { KEPT, type Buildings, type CellLevels, type GameState, type HiveLife, type Kept, type OrderReadout, type Orders, type Want } from './state';
 
 type Cells = Readonly<Record<string, Cell>>;
@@ -46,6 +47,17 @@ export function edgesOf(shell: Shell, cells: Cells): number {
   return n;
 }
 
+/** The soldiers' room across the front's edges in `cells`: `castes.perEdge` across each, and an elite's close cap across each into a close cell (`edgeCap`). */
+function soldiersRoom(shell: Shell, cells: Cells): number {
+  let n = 0;
+  for (const [key, cell] of Object.entries(cells)) {
+    if (cell.side !== 'shell') continue;
+    const beside = neighbours(shell, key).filter((b) => cells[b]?.side === 'hive').length;
+    if (beside > 0) n += beside * edgeCap(shell, cells, key);
+  }
+  return n;
+}
+
 /** The workers' room on one held cell: `harvest.perCell`, `levels.room` more a level, and a comb's `comb.workers`. */
 export const cellRoom = (levels: CellLevels, buildings: Buildings, key: string): number =>
   TUNING.harvest.perCell + TUNING.levels.room * levelIn(levels, key) + (buildings[key] === 'comb' ? TUNING.comb.workers : 0);
@@ -54,15 +66,14 @@ export const cellRoom = (levels: CellLevels, buildings: Buildings, key: string):
  * Each caste's room (spec 02, Castes and room): workers on every held cell
  * by its level, builders the hive's own `builders.room`, nurses none
  * without a nursery (#342), soldiers `castes.perEdge` across each edge of
- * the front; and what the front can use, its room and `castes.harriers` more
+ * the front (an elite's close cap into a close cell); and what the front can use, its room and `castes.harriers` more
  * while there is a front.
  */
 export function roomIn(shell: Shell, cells: Cells, levels: CellLevels, buildings: Buildings): Room {
   let workers = 0;
   for (const [key, cell] of Object.entries(cells)) if (cell.side === 'hive') workers += cellRoom(levels, buildings, key);
-  const edges = edgesOf(shell, cells);
-  const soldiers = TUNING.castes.perEdge * edges;
-  return { workers, builders: TUNING.builders.room, nurses: 0, soldiers, use: soldiers + (edges > 0 ? TUNING.castes.harriers : 0) };
+  const soldiers = soldiersRoom(shell, cells);
+  return { workers, builders: TUNING.builders.room, nurses: 0, soldiers, use: soldiers + (soldiers > 0 ? TUNING.castes.harriers : 0) };
 }
 
 /** Each caste's room now. */

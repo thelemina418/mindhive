@@ -38,6 +38,7 @@ import { edgeTo, flourish, type Flourishes } from './flourish';
 import { centre, R } from './geometry';
 import { BeeFigure, Building, hex, HiveHeart, Pits, ShellHeart, Sigil, Walls, type Contest } from './mapArt';
 import { FlourishMark } from './MapFlourish';
+import { FrontMarks } from './FrontMarks';
 import { markPoint, settle, type Swarm } from './marks';
 import { glideTo, navigationFor, navigationRef } from './mapNavigation';
 import { lookOf, shellDark, shellFill } from './sigils';
@@ -267,6 +268,7 @@ export function ShellMap({ state, selected, wall, onCell = (key) => (selected.va
             </g>
           );
         })}
+        <FrontMarks state={state} shell={shell} faint={faint} />
         {marked.length > 0 && (
           <g class="related" aria-hidden="true">
             {marked.map((key) => (

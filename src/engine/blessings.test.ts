@@ -28,10 +28,10 @@ const honeyOver = (state: GameState, seconds: number): number => advance(state, 
 /** ☉ at level 2 (2h, ×1.02): it grants no option, so nothing else changes. */
 const SUN_2 = { Sun: 2 * 3600 };
 
-/** `state` with the soldiers' cap off and 400 bees: 160 soldiers, whose strike outruns Lilith's recovery beside the Heart, so a struck hold falls. */
+/** `state` moved to a new attempt on Propylaia with the soldiers' cap off and 400 bees: every edge of her front full, so a struck hold falls. */
 const striking = (state: GameState): GameState => {
   const uncapped = acted(state, { type: 'setCapped', capped: false, at: 0 });
-  return { ...uncapped, hive: { ...uncapped.hive, ...broodOf(400) } };
+  return { ...uncapped, ladder: { ...uncapped.ladder, shell: 'propylaia' }, map: initialState(5).map, hive: { ...uncapped.hive, ...broodOf(400) } };
 };
 
 describe('each blessing acts on its one rate, and the readout agrees with play', () => {

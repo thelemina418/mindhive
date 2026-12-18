@@ -65,4 +65,4 @@ export const taken = (state: GameState): Buildings => ({ ...state.sites, ...stat
 
 /** Where the plain player would place `kind` now, or null with no cell for it. */
 export const siteFor = (state: GameState, kind: BuildingKind): string | null =>
-  siteOn(shellOf(state), state.map.cells, taken(state), kind, { push: state.orders.push, rally: rallyInEffect(state) });
+  siteOn(shellOf(state), state.map.cells, taken(state), kind, { push: state.orders.push, rally: rallyInEffect(state), levels: state.levels });

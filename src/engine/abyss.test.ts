@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { advance, advanceTo, goal, returnReport, grimoireEntries, heartOf, initialState, layOut, ladderReadout, levelPrice, mapCells, depthOf, NO_STRENGTH, price, shellById, TUNING, type GameState, type ShellId } from './engine';
 import { acted } from './cadence.test-helper';
 import { climbedTo, fallAndSwarm } from './climb.test-helper';
-import { crafted } from './ground.test-helper';
+import { builtUp, crafted } from './ground.test-helper';
 import { D } from './num';
 import { fullShellHold } from './map';
 
@@ -35,10 +35,10 @@ describe('Choronzon and the supernal shells (spec 08)', () => {
     const s = acted(advanceTo(climbedTo('choronzon'), 0), { type: 'beginFocus', habit: null, minutes: null, at: 0 });
     const fell = acted(advanceTo(s, 2 * MIN), { type: 'endFocus', at: 2 * MIN });
     expect(returnReport(fell)[0]).toEqual({ kind: 'falls', name: 'Choronzon falls', value: '1 min in', detail: null });
-    // Thaumiel with the hive holding to depth 49 and depth 50 struck down to a hold of 1: the front reaches toward her heart (depth 53) within the session.
+    // Thaumiel with the hive holding to depth 49, built up, and depth 50 struck down to a hold of 0.01: the front reaches toward her heart (depth 53) within the session.
     const thaumiel = shellById('thaumiel');
-    const near = crafted(Object.fromEntries(mapCells(thaumiel).filter(({ key }) => depthOf(thaumiel, key) <= 50).map(({ key }) => [key, depthOf(thaumiel, key) < 50 ? { side: 'hive' as const, yield: 1 } : { hold: D(1) }])), 400, 'thaumiel');
-    const start = acted(advanceTo(near, 0), { type: 'beginFocus', habit: null, minutes: null, at: 0 });
+    const near = crafted(Object.fromEntries(mapCells(thaumiel).filter(({ key }) => depthOf(thaumiel, key) <= 50).map(({ key }) => [key, depthOf(thaumiel, key) < 50 ? { side: 'hive' as const, yield: 1 } : { hold: D(0.01) }])), 400, 'thaumiel');
+    const start = acted(advanceTo(builtUp(near), 0), { type: 'beginFocus', habit: null, minutes: null, at: 0 });
     const played = acted(advanceTo(start, 20 * MIN), { type: 'endFocus', at: 20 * MIN });
     expect(returnReport(played).find((l) => l.kind === 'heart')?.name).toBe('Thaumiel');
   });

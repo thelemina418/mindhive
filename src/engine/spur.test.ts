@@ -44,12 +44,16 @@ describe('the spur granted (spec 07, The options)', () => {
 });
 
 describe('a spur at work (spec 07, The kinds)', () => {
-  /** Lilith with 400 bees, none kept, the cap off: 40% is 160 soldiers, striking 160/s. */
-  const ground = (): GameState => acted(crafted({}, 400), { type: 'setCapped', capped: false, at: 0 });
+  /** Propylaia with 400 bees, none kept, the cap off: 160 soldiers, every edge of her front full. */
+  const ground = (): GameState => acted(crafted({}, 400, 'propylaia'), { type: 'setCapped', capped: false, at: 0 });
 
   it('multiplies the soldiers’ strike on the shell cells beside it ×1.5, and no other', () => {
-    // 0,2 and 1,1 are beside 0,1; 2,-1 is not. 60%, 25% and 15% of 160: 96, 40 and 24.
-    expect(strikes({ ...ground(), buildings: { '0,1': 'spur' } })).toEqual({ '0,2': 96 * 1.5, '1,1': 40 * 1.5, '2,-1': 24 });
+    // 0,2 and 1,1 are beside 0,1; the rest are not. 4 soldiers across each edge at warmth 0.7: 2.8 an edge, 1,1 and
+    // 2,-1 with two edges, the rest with one.
+    const spurred = strikes({ ...ground(), buildings: { '0,1': 'spur' } });
+    const want = { '1,1': 5.6 * 1.5, '0,2': 2.8 * 1.5, '2,-1': 5.6, '2,-2': 2.8, '2,0': 2.8 };
+    for (const [key, strike] of Object.entries(want)) expect(spurred[key], key).toBeCloseTo(strike, 9);
+    expect(Object.keys(spurred).sort()).toEqual(Object.keys(want).sort());
   });
 
   it('changes no hold, so the same cells are struck', () => {

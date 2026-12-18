@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { advanceTo, depthOf, distance, heartOf, initialState, mapCells, permits, returnReport, shellById, type Cell, type GameState } from './engine';
 import { D } from './num';
 import { acted, focusing, habited, hiddenAt } from './cadence.test-helper';
-import { crafted, LILITH, LILITH_HEART } from './ground.test-helper';
+import { builtUp, crafted, LILITH, LILITH_HEART } from './ground.test-helper';
 import { focusingPlaced } from './saved.test-helper';
 
 const MIN = 60_000;
@@ -15,7 +15,7 @@ function besieged(hold: number): GameState {
   const cells: Record<string, Partial<Cell>> = {};
   for (const key of Object.keys(initialState(5, 'lilith').map.cells)) cells[key] = { side: 'hive', hold: D(100) };
   cells[LILITH_HEART] = { side: 'shell', hold: D(hold) };
-  return advanceTo(crafted(cells, 100), 0);
+  return advanceTo(builtUp(crafted(cells, 100)), 0);
 }
 
 /**
@@ -58,14 +58,14 @@ describe('the return report (spec 03, The return report)', () => {
   });
 
   it('counts one cell to her heart in the singular (#311)', () => {
-    // Propylaia (seed 5) held by hand to 2 cells from her heart, the cells beside her heart struck to a hold of 1: the first second takes one.
+    // Propylaia (seed 5) held by hand to 2 cells from her heart, the cells beside her heart struck to a hold of 0.01: the first second takes one outright.
     const propylaia = shellById('propylaia');
     const heart = heartOf(propylaia);
     const cells: Record<string, Partial<Cell>> = {};
     for (const { key } of mapCells(propylaia)) {
       const d = distance(propylaia, key, heart);
       if (d >= 2) cells[key] = { side: 'hive', hold: D(100) };
-      else if (d === 1) cells[key] = { hold: D(1) };
+      else if (d === 1) cells[key] = { hold: D(0.01) };
     }
     const s = acted(advanceTo(crafted(cells, 12, 'propylaia'), 0), { type: 'createHabit', name: 'Writing', planet: 'Moon', at: 0 }, { type: 'beginFocus', habit: 'h1', minutes: null, at: 0 });
     const ended = acted(advanceTo(s, MIN), { type: 'endFocus', at: MIN });
@@ -109,7 +109,7 @@ describe('the return report (spec 03, The return report)', () => {
   });
 
   it('puts Lilith falls first when she fell during it, and leaves out the distance to her heart', () => {
-    const s = acted(besieged(10), { type: 'beginFocus', habit: null, minutes: 25, at: 0 });
+    const s = acted(besieged(1), { type: 'beginFocus', habit: null, minutes: 25, at: 0 });
     const ended = acted(advanceTo(s, 2 * MIN), { type: 'endFocus', at: 2 * MIN });
     expect(returnReport(ended)[0]).toEqual({ kind: 'falls', name: 'Lilith falls', value: '1 min in', detail: null });
     expect(returnReport(ended)[1]).toEqual({ kind: 'header', name: '2 min of focus', value: null, detail: null });

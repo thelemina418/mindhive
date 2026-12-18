@@ -1,17 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { advance, advanceTo, fallen, grimoireEntries, heartOf, mapCells, returnReport, shellById, type Cell, type GameState, type ShellId } from './engine';
+import { advance, advanceTo, fallen, grimoireEntries, returnReport, type GameState, type ShellId } from './engine';
 import { acted } from './cadence.test-helper';
-import { crafted } from './ground.test-helper';
-import { D } from './num';
+import { crafted, lastCell as lastCellOf } from './ground.test-helper';
 
 const MIN = 60_000;
 
-/** `shell` (seed 5) with the hive holding every cell but its heart, struck down to a hold of 1: it falls in the first second played. */
-const lastCell = (shell: ShellId = 'lilith'): GameState => {
-  const heart = heartOf(shellById(shell));
-  const cells: Record<string, Partial<Cell>> = Object.fromEntries(mapCells(shellById(shell)).map(({ key }) => [key, key === heart ? { hold: D(1) } : { side: 'hive', yield: 1 }]));
-  return advanceTo(crafted(cells, 400, shell), 0);
-};
+/** `shell`'s last cell (`lastCell`), its clock at 0: it falls in the first second played. */
+const lastCell = (shell: ShellId = 'lilith'): GameState => advanceTo(lastCellOf(shell), 0);
 
 const jelly = (s: GameState): number => s.jelly.toNumber();
 

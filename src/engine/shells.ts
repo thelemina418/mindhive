@@ -79,15 +79,15 @@ function placeHolds(place: number): number {
 /** A shell's growth of hold a depth at `place`: a named shell's own (`ladder.growth`), a numbered shell's `ladder.numbered.growth`. */
 const placeGrowth = (place: number): number => TUNING.ladder.growth[place - PROPYLAIA_PLACE] ?? TUNING.ladder.numbered.growth;
 
-/** The shell at `place` on `formation`: holds × her place's entry in the holds table (Choronzon's × `abyss.holds` besides), growing by her place's growth a depth, and prices × `ladder.prices^place`. */
+/** The shell at `place` on `formation`: her numbers as played where `TUNING.played` has them (Propylaia's), else holds × her place's entry in the holds table (Choronzon's × `abyss.holds` besides), growing by her place's growth a depth, and prices × `ladder.prices^place`. */
 const shellOn = (id: ShellId, place: number, name: string, averse: string | null, formation: Formation): Shell => ({
   id,
   place,
   name,
   averse,
   formation,
-  holds: { base: TUNING.holds.shell * placeHolds(place) * (id === CHORONZON ? TUNING.abyss.holds : 1), growth: placeGrowth(place), heart: TUNING.holds.shellHeart },
-  deposits: { x8: TUNING.deposits.x8, x4: TUNING.deposits.x4 },
+  holds: TUNING.played[id]?.holds ?? { base: TUNING.holds.shell * placeHolds(place) * (id === CHORONZON ? TUNING.abyss.holds : 1), growth: placeGrowth(place), heart: TUNING.holds.shellHeart },
+  deposits: TUNING.played[id]?.deposits ?? { x8: TUNING.deposits.x8, x4: TUNING.deposits.x4 },
   prices: TUNING.ladder.prices ** place,
 });
 

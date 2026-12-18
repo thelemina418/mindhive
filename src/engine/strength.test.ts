@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { acted } from './cadence.test-helper';
 import { saved } from './saved.test-helper';
 import { crafted } from './ground.test-helper';
+import { D } from './num';
 import { advance, advanceTo, apply, bees, levelPrice, NO_STRENGTH, permits, shellById, showsStrength, strengthReadout, strikes, type GameState } from './engine';
 
 const MIN = 60_000;
@@ -9,10 +10,6 @@ const AT = 80 * MIN;
 
 /** `state` with a stingers level bought at `at`, the end of the saved session. */
 const buy = (state: GameState, at = AT): GameState => acted(state, { type: 'buyLevel', kind: 'stingers', at });
-
-/** A 79-minute session saved: about 10 500 honey, and the soldiers striking three cells. */
-const STRIKING = 79 * MIN;
-const striking = (): GameState => saved(79);
 
 describe('buying a stingers level (spec 05, Engine)', () => {
   it('pays 1 500 honey for the first level and raises stingers to 1', () => {
@@ -64,8 +61,11 @@ describe('buying a stingers level (spec 05, Engine)', () => {
   });
 });
 
-/** A new game on Lilith with 400 bees, none kept, the cap off: 40% is 160 soldiers, enough to take her first cells. */
-const army = (): GameState => acted(advanceTo(crafted({}, 400), 0), { type: 'setCapped', capped: false, at: 0 });
+/** A new game on Propylaia with 400 bees, none kept: 38 soldiers, every edge of her front full and 10 harrying. */
+const army = (): GameState => advanceTo(crafted({}, 400, 'propylaia'), 0);
+
+/** A game on Propylaia with 25 bees, none kept, and 10,500 honey, in tending at 80 minutes: 10 soldiers, 8 striking 1,1 across its two edges at warmth 0.7 (5.6 a second), 2 waiting, since 1.4 beats no cell's 2.5. */
+const strikingOn = (): GameState => advanceTo({ ...crafted({}, 25, 'propylaia'), honey: D(10_500) }, AT);
 
 /** The seconds of focus played from `state` before the hive first takes ground. */
 function firstTaken(state: GameState): number {
@@ -85,14 +85,13 @@ describe('a stingers level in play (spec 05, Engine)', () => {
     expect(stung).toBeLessThan(plain);
   });
 
-  it('strikes the hive’s whole strike × 1.7 from the next played second', () => {
-    const rich = striking();
+  it('strikes × 1.7 from the next played second', () => {
+    const rich = strikingOn();
     const total = (s: GameState) => Object.values(strikes(s)).reduce((n, x) => n + x, 0);
-    // 79 minutes hatch 4 740 ÷ 300 = 15.8, 15 whole bees: 27, 4 of them builders. 40% of the pool of 23 is 9.2: 9 soldiers, striking 1/s each.
-    expect(bees(rich).soldiers).toBe(9);
-    expect(total(rich)).toBeCloseTo(9, 9);
-    // 9 × 1.7.
-    expect(total(buy(rich, STRIKING))).toBeCloseTo(15.3, 9);
+    expect(bees(rich).soldiers).toBe(10);
+    expect(total(rich)).toBeCloseTo(5.6, 9);
+    // 5.6 × 1.7; the 2 waiting would strike 2.38, still under 2.5.
+    expect(total(buy(rich))).toBeCloseTo(9.52, 9);
   });
 });
 
@@ -101,19 +100,21 @@ const stingers = (state: GameState) => strengthReadout(state).kinds.find((k) => 
 
 describe('the strength readout (spec 05, Engine)', () => {
   it('reads the next stingers level: its price, its factor and the strike before and after', () => {
-    const next = stingers(striking());
-    // 9 soldiers (above): 9/s, × 1.7 = 15.3/s.
-    expect(next).toEqual({ kind: 'stingers', name: 'Stingers', level: 0, effect: 'strike', factor: 1.7, unit: 's', before: 9, after: next.after, price: 1500, affordable: true });
-    expect(next.after).toBeCloseTo(15.3, 9);
+    const next = stingers(strikingOn());
+    // The strike on the front (above): 5.6/s, × 1.7 = 9.52/s.
+    expect(next).toEqual({ kind: 'stingers', name: 'Stingers', level: 0, effect: 'strike', factor: 1.7, unit: 's', before: next.before, after: next.after, price: 1500, affordable: true });
+    expect(next.before).toBeCloseTo(5.6, 9);
+    expect(next.after).toBeCloseTo(9.52, 9);
   });
 
   it('gives as its after the strike play then gives', () => {
-    const rich = striking();
+    const rich = strikingOn();
     const next = stingers(rich);
-    const bought = buy(rich, STRIKING);
+    const bought = buy(rich);
     const total = Object.values(strikes(bought)).reduce((n, x) => n + x, 0);
     expect(total).toBeCloseTo(next.after, 9);
-    expect(stingers(bought)).toMatchObject({ level: 1, before: next.after, price: 50000, affordable: false });
+    // On Propylaia the second level is 50,000 ÷ 1.75.
+    expect(stingers(bought)).toMatchObject({ level: 1, before: next.after, price: 28571, affordable: false });
   });
 });
 

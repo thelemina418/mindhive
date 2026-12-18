@@ -26,15 +26,15 @@ export const setPush = (state: GameState, push: Push): GameState => ({ ...state,
 /**
  * The orders' readouts (spec 04, Orders): the soldiers' share with the
  * soldiers it keeps and their strike per second now (`Soldiers · 40% · 4 ·
- * strike 4/s`), the push with the depth of the cell it leads the strike to
+ * strike 2.8/s`), the push with the depth of the first cell struck in its order
  * (`Push · heart · striking depth 4`), or `nothing to strike`, and the rally
  * marker (`rallyReadout`).
  */
 export function ordersReadout(state: GameState): { castes: OrderReadout; push: OrderReadout; rally: OrderReadout } {
   const struck = Object.entries(strikes(state));
   const strike = struck.reduce((n, [, x]) => n + x, 0);
-  // The strike's first cell takes its largest share; the first listed wins a tie, as ranked.
-  const lead = struck.reduce<[string, number] | null>((best, x) => (best === null || x[1] > best[1] ? x : best), null);
+  // The first struck in the push's order.
+  const lead = struck[0] ?? null;
   return {
     castes: { name: 'Soldiers', value: `${state.orders.soldiers}%`, effect: `${bees(state).soldiers} · strike ${perSecond(strike)}` },
     push: { name: 'Push', value: state.orders.push, effect: lead ? `striking depth ${depthOf(shellOf(state), lead[0])}` : 'nothing to strike' },

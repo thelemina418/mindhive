@@ -15,13 +15,13 @@ const MIN = 60_000;
  * Writing habit (h1) and nothing placed, so the honey a session makes is
  * saved for strength.
  */
-function play() {
+function play(shell: 'lilith' | 'propylaia' = 'lilith') {
   let t = 0;
   const steps: Action[] = [
     { type: 'seeOpening', at: 0 },
     { type: 'createHabit', name: 'Writing', planet: 'Moon', at: 0 },
   ];
-  const host = createHost(steps.reduce(apply, advanceTo(initialState(0, 'lilith'), 0)), t);
+  const host = createHost(steps.reduce(apply, advanceTo(initialState(0, shell), 0)), t);
   const root = document.createElement('div');
   document.body.append(root);
   const selected = signal<string | null>(null);
@@ -77,7 +77,7 @@ const honeyLine = (honey: Num) => new RegExp(`^Honey · ${fmt(honey).replace(/\s
 
 describe('the strength panel (spec 05, UI)', () => {
   it('appears once the first level can be afforded', () => {
-    const app = play();
+    const app = play('propylaia');
     app.session(15);
     // 160 honey at the start and 0.6/s, rising as the builders build the cells up: under the first stingers level's 1 500 (#321).
     expect(app.host.state.value.honey.toNumber()).toBeLessThan(1500);
@@ -86,31 +86,33 @@ describe('the strength panel (spec 05, UI)', () => {
     expect(app.host.state.value.honey.toNumber()).toBeGreaterThanOrEqual(1500);
     expect(panel(app.root)).not.toBeNull();
     // Hatching 1/300 bees/s is 12 an hour, ×1.5 = 18. After 25 minutes 12 + 1 500/300 = 17 bees: 4 builders (their room),
-    // and of the 13 left round(40% × 13) = 5 soldiers, striking 5 × 1/s, ×1.7 = 8.5.
-    expect(rows(app.root)).toEqual(['Brood · 0 · hatching ×1.5 · 12 → 18/h', 'Stingers · 0 · strike ×1.7 · 5 → 8.5/s']);
-    // Brood's first level costs 15 000: drawn disabled.
+    // and of the 13 left round(40% × 13) = 5 soldiers. 1,1 is taken; they strike 2,-1 across its two edges, 4 and 1, each
+    // from a cell built to level 2 (warmth 0.93): 5 × 0.93 = 4.65/s, ×1.7 = 7.9 (#341).
+    expect(rows(app.root)).toEqual(['Brood · 0 · hatching ×1.5 · 12 → 18/h', 'Stingers · 0 · strike ×1.7 · 4.6 → 7.9/s']);
+    // Brood's first level costs 15 000 ÷ 1.75 on Propylaia, whose prices are Lilith's ÷ 1.75: drawn disabled.
     expect(buttons(app.root)).toEqual([
-      ['15 000 honey', true],
+      ['8 571 honey', true],
       ['1 500 honey', false],
     ]);
   });
 
   it('buys a level with a click: the level and readout rise, and the ledger’s honey falls by the price', () => {
-    const app = play();
+    const app = play('propylaia');
     app.session(80);
     const before = app.host.state.value.honey;
     expect(honey(app.root)).toMatch(honeyLine(before));
     button(app.root, 'Stingers').click();
     app.pass(16);
     expect(app.host.state.value.strength.levels.stingers).toBe(1);
-    // After 80 minutes 12 + 4 800/300 = 28 bees: 4 builders, round(40% × 24) = 10 soldiers; 10 × 1.7 = 17/s, × 1.7 = 28.9.
-    expect(rows(app.root)[1]).toBe('Stingers · 1 · strike ×1.7 · 17 → 28.9/s');
+    // After 80 minutes 28 bees: 4 builders, round(40% × 24) = 10 soldiers. The way is taken to her stout door, 4,0, which
+    // has one edge: 4 strike across it from 3,0 at warmth 0.875, ×1.7 = 5.95/s, and the other 6 harry it. ×1.7 = 10.1 (#341).
+    expect(rows(app.root)[1]).toBe('Stingers · 1 · strike ×1.7 · 5.9 → 10.1/s');
     expect(app.host.state.value.honey.toNumber()).toBe(before.toNumber() - 1500);
     expect(honey(app.root)).toMatch(honeyLine(app.host.state.value.honey));
-    // The next level costs 50 000, brood's first 15 000: drawn disabled, the panel kept.
+    // On Propylaia the next level costs 50 000 ÷ 1.75, out of reach; brood's first, 15 000 ÷ 1.75, is affordable.
     expect(buttons(app.root)).toEqual([
-      ['15 000 honey', true],
-      ['50 000 honey', true],
+      ['8 571 honey', false],
+      ['28 571 honey', true],
     ]);
   });
 
@@ -123,16 +125,17 @@ describe('the strength panel (spec 05, UI)', () => {
   });
 
   it('strikes with the stingers in the Inspector’s strike line', () => {
-    const app = play();
+    const app = play('propylaia');
     app.session(80);
     button(app.root, 'Stingers').click();
     app.pass(16);
     const [key, strike] = Object.entries(strikes(app.host.state.value)).sort((a, b) => b[1] - a[1])[0]!;
-    // The lead cell takes 0.6 of the strike with three cells struck: 10 soldiers × 1.7 × 0.6.
-    expect(strike).toBeCloseTo(10.2, 9);
+    // Her stout door: 4 soldiers across its one edge at warmth 0.875, × 1.7 (#341).
+    expect(key).toBe('4,0');
+    expect(strike).toBeCloseTo(4 * 0.875037 * 1.7, 5);
     app.selected.value = key;
     app.pass(16);
-    expect(inspectorText(app.root)?.join(' | ')).toContain('Strike · 10.2/s');
+    expect(inspectorText(app.root)?.join(' | ')).toContain('Strike · 5.9/s');
   });
 
   it('buys a brood level with a click: its level and hatching rise', () => {

@@ -4,7 +4,7 @@
  * and saves from before her neither sent back nor credited with her fall.
  */
 import { describe, expect, it } from 'vitest';
-import { achievementsHeld, advance, advanceTo, bounty, goal, grimoireEntries, initialState, inBivouac, ladderReadout, nextUp, opens, permits, shellById, shellOf, showsSwarm, TUNING, type GameState } from './engine';
+import { achievementsHeld, elitesOf, fullShellHold, shellRecoveryOn, advance, advanceTo, bounty, goal, grimoireEntries, initialState, inBivouac, ladderReadout, nextUp, opens, permits, shellById, shellOf, showsSwarm, TUNING, type GameState } from './engine';
 import { acted } from './cadence.test-helper';
 import { lastCell } from './ground.test-helper';
 import { createSaveStore } from '../save/store';
@@ -34,14 +34,42 @@ describe('Propylaia on the ladder', () => {
     expect(shellById('shell-11').name).toBe('Shell 11');
   });
 
-  it('holds one rung softer than Lilith and costs one rung less; her first bounty buys Fecund’s first level (provisional, #308)', () => {
+  it('costs one rung less than Lilith; her first bounty buys Fecund’s first level', () => {
     const [propylaia, lilith] = [shellById('propylaia'), shellById('lilith')];
-    // One rung down the ladder's holds table: Propylaia's entry is its first, Lilith's its second.
-    expect(propylaia.holds.base).toBeCloseTo((lilith.holds.base * TUNING.ladder.holds[0]!) / TUNING.ladder.holds[1]!);
-    expect(propylaia.holds.base).toBeLessThan(lilith.holds.base);
     expect(propylaia.prices).toBeCloseTo(1 / TUNING.ladder.prices);
+    expect(propylaia.holds.base).toBeLessThan(lilith.holds.base);
     expect(bounty(propylaia, 0, [])).toBe(6);
     expect(bounty(propylaia, 0, [])).toBeGreaterThanOrEqual(TUNING.queen.fecund.price);
+  });
+});
+
+describe('Propylaia as played (spec 02, The tended hive; spec 06, As played)', () => {
+  const propylaia = shellById('propylaia');
+  const fresh = initialState(5);
+
+  it('holds 1,000 at every depth, her heart 2,000 and her stout door 1,500', () => {
+    const hold = (key: string) => fullShellHold(propylaia, key).toNumber();
+    expect([hold('2,0'), hold('3,0'), hold('5,1'), hold('7,0'), hold('6,-1')]).toEqual([1000, 1000, 1000, 1000, 1000]);
+    expect(hold('6,0')).toBe(2000);
+    expect(hold('4,0')).toBe(1500);
+    expect(fresh.map.cells['4,0']!.hold.toNumber()).toBe(1500);
+  });
+
+  it('recovers 0.25% of full hold a second', () => {
+    expect(shellRecoveryOn(fresh, '2,0')).toBeCloseTo(2.5, 9);
+    expect(shellRecoveryOn(fresh, '4,0')).toBeCloseTo(3.75, 9);
+  });
+
+  it('fixes her two deposits, in her court and her chamber, and rolls none else, on every seed', () => {
+    for (const seed of [0, 1, 2, 3, 4, 5, 6, 7]) {
+      const deposits = Object.entries(initialState(seed).map.cells).filter(([, c]) => c.yield > 1).map(([k, c]) => `${k} ×${c.yield}`);
+      expect(deposits.sort()).toEqual(['3,-2 ×4', '4,2 ×4']);
+    }
+  });
+
+  it('places her three elites: stout at her door, close and mending beside her heart', () => {
+    expect(elitesOf(propylaia)).toEqual({ '4,0': 'stout', '5,1': 'close', '6,-1': 'mending' });
+    expect(elitesOf(shellById('lilith'))).toEqual({});
   });
 });
 

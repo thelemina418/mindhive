@@ -56,7 +56,7 @@ const GAP = 1.2;
 export function counts(state: GameState): Map<string, Record<Caste, number>> {
   const out = new Map<string, Record<Caste, number>>();
   for (const [key, p] of Object.entries(posts(state)).sort(([a], [b]) => (a < b ? -1 : 1))) {
-    out.set(key, { worker: Math.floor(p.workers + p.waiting), soldier: Math.floor(p.soldiers), nurse: Math.floor(p.nurses) });
+    out.set(key, { worker: Math.floor(p.workers + p.waiting), soldier: Math.floor(p.soldiers + p.harriers), nurse: Math.floor(p.nurses) });
   }
   return out;
 }

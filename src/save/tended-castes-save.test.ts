@@ -11,7 +11,7 @@ import { fakeStorage, KEY } from './store.test-helper';
 const tended = (): GameState => {
   const s = saved(50);
   const at = s.clock!;
-  return acted(s, { type: 'setCastes', soldiers: 70, at }, { type: 'setPush', push: 'heart', at }, { type: 'setRally', rally: '1,0', at });
+  return acted(s, { type: 'setCastes', soldiers: 70, at }, { type: 'setPush', push: 'heart', at }, { type: 'setRally', rally: '7,0', at });
 };
 
 /**
@@ -48,7 +48,7 @@ describe('version 15 of the save: the tended hive’s castes, a stop-gap until #
 
   it('gives it the default caste mix, its push and rally kept, no wax level and no cell levels', () => {
     const loaded = createSaveStore(fakeStorage({ [KEY]: v14(tended()) })).load()!;
-    expect(loaded.orders).toEqual({ ...DEFAULT_ORDERS, soldiers: 70, push: 'heart', rally: '1,0' });
+    expect(loaded.orders).toEqual({ ...DEFAULT_ORDERS, soldiers: 70, push: 'heart', rally: '7,0' });
     expect(loaded.strength.levels).toEqual({ brood: 0, stingers: 0 });
     expect(loaded.levels).toEqual({});
   });

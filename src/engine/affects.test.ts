@@ -45,20 +45,27 @@ describe('what a building acts on (spec 04 and 07, the kinds)', () => {
 });
 
 describe('a front cell’s attackers', () => {
+  // On Propylaia, where 60 bees' 24 soldiers beat her recovery: the same ground held.
+  const s = crafted({ '2,0': { side: 'hive' }, '2,-1': { side: 'hive' } }, 60, 'propylaia');
+
   it('a held front cell: none, since nothing presses the hive’s ground until her husks come (#344)', () => {
     expect(hiveFront(s).length).toBeGreaterThan(0);
     for (const key of hiveFront(s)) expect(attackers(s, key), key).toEqual([]);
   });
 
-  it('a cell of hers the soldiers strike: the post they strike it from, where soldiers stand', () => {
+  it('a cell of hers the soldiers strike: the held cells they strike it from across its edges, where soldiers stand', () => {
     const struck = Object.keys(strikes(s));
     expect(struck.length).toBeGreaterThan(0);
     for (const key of struck) {
-      const [from] = attackers(s, key);
-      expect(attackers(s, key)).toHaveLength(1);
-      expect(neighbours(shellOf(s), key)).toContain(from);
-      expect(posts(s)[from!]?.soldiers).toBeGreaterThan(0);
+      const from = attackers(s, key);
+      expect(from.length).toBeGreaterThan(0);
+      for (const f of from) {
+        expect(neighbours(shellOf(s), key)).toContain(f);
+        expect(posts(s)[f]?.soldiers).toBeGreaterThan(0);
+      }
     }
+    // 60 bees: 24 soldiers; wide points at 1,1, struck across its three edges, the warmest first.
+    expect(attackers(s, '1,1')).toEqual(['0,1', '1,0', '2,0']);
   });
 
   it('none for a cell of hers on the front no soldier strikes, or a cell off the front', () => {

@@ -17,6 +17,8 @@ import { inspectorText } from './inspector.test-helper';
 
 // A new game's hive with 2,0 (a ×8 deposit) and 2,-1 taken, and 60 bees: a front with soldiers striking.
 const ground = crafted({ '2,0': { side: 'hive' }, '2,-1': { side: 'hive' } }, 60, 'lilith');
+// Propylaia's ground at the start with 60 bees: Lilith's cold front can't be struck, hers can (#341).
+const striking = crafted({}, 60, 'propylaia');
 const seen = (s: GameState): GameState => acted(s, { type: 'seeOpening', at: 0 });
 
 function draw(state: GameState) {
@@ -100,22 +102,24 @@ describe('pointing at a cell with a mouse (#302)', () => {
     expect(marked(root)).toEqual(['0,0', '0,1', '1,-1', '2,-1', '2,0']);
   });
 
-  it('marks a front cell’s attackers: none for a held one, which nothing presses (#344), and the soldiers’ post striking one of hers', async () => {
-    const { root } = draw(ground);
-    const held = hiveFront(ground)[0]!;
+  it('marks a front cell’s attackers: none for a held one, which nothing presses (#344), and the soldiers striking one of hers across each edge', async () => {
+    const { root } = draw(striking);
+    const held = hiveFront(striking)[0]!;
     await point(cell(root, held));
     expect(marked(root)).toEqual([]);
-    const hers = Object.keys(strikes(ground))[0]!;
+    // 1,1 is struck across both its edges, from 0,1 and 1,0 (#341).
+    const hers = Object.keys(strikes(striking))[0]!;
+    expect(hers).toBe('1,1');
     await point(cell(root, hers));
-    expect(marked(root)).toEqual(related(seen(ground), hers));
-    expect(marked(root)).toHaveLength(1);
+    expect(marked(root)).toEqual(related(seen(striking), hers));
+    expect(marked(root)).toEqual(['0,1', '1,0']);
   });
 
   it('marks nothing for a cell that acts on none, and nothing once the pointer has left with nothing pinned', async () => {
-    const { root } = draw(ground);
+    const { root } = draw(striking);
     await point(cell(root, '0,0'));
     expect(marked(root)).toEqual([]);
-    await point(cell(root, Object.keys(strikes(ground))[0]!));
+    await point(cell(root, Object.keys(strikes(striking))[0]!));
     expect(marked(root).length).toBeGreaterThan(0);
     await leave(root);
     expect(marked(root)).toEqual([]);

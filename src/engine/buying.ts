@@ -4,8 +4,9 @@
  * `play` and the pace runner share one rule. Pure.
  */
 import { gte, sub } from './num';
-import { levelPrice, pointPrice, strikePerSoldier } from './strength';
-import { bees, hatchingNow } from './hive';
+import { levelPrice, pointPrice } from './strength';
+import { hatchingNow, strikePlanOf } from './hive';
+import { struckIn } from './strike';
 import { shellOf } from './shells';
 import { TUNING } from './tuning';
 import { STRENGTH_KINDS, type GameState, type Strength, type StrengthKind } from './state';
@@ -24,8 +25,8 @@ interface Effect {
 const EFFECTS: { readonly [K in StrengthKind]: Effect } = {
   // The brood's growth in an hour, since a second's is thousandths of a bee and a minute's tenths.
   brood: { name: 'Brood', effect: 'hatching', unit: 'h', measure: (s, strength) => 3600 * hatchingNow(s, strength) },
-  // The soldiers' strike per second: what lands on the front whenever anything there is struck.
-  stingers: { name: 'Stingers', effect: 'strike', unit: 's', measure: (s, strength) => bees(s).soldiers * strikePerSoldier(s, strength) },
+  // The soldiers' strike per second on the front now, across its edges (#341).
+  stingers: { name: 'Stingers', effect: 'strike', unit: 's', measure: (s, strength) => Object.values(struckIn(strikePlanOf(s, strength))).reduce((n, x) => n + x, 0) },
 };
 
 /** Whether a level of `kind` may be bought: the honey covers its price. */

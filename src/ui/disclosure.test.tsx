@@ -129,7 +129,7 @@ describe('the first screen (spec 03, Disclosure)', () => {
       'Holding',
       'Place a comb on a deposit',
       'Orders',
-      'Soldiers · 40% · 4 · strike 4/s',
+      'Soldiers · 40% · 4 · strike 2.8/s',
       '−',
       '+',
       'No more soldiers than the front can use',

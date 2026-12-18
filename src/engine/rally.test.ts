@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { advance, advanceTo, apply, byRally, grimoireEntries, HEART, initialState, nearestRally, ordersReadout, permits, strikes, type Cell, type GameState } from './engine';
+import { advance, advanceTo, apply, byRally, grimoireEntries, HEART, initialState, nearestRally, ordersReadout, permits, strikeOrder, strikes, type Cell, type GameState } from './engine';
 import { D } from './num';
 import { acted, focusing, habited } from './cadence.test-helper';
 import { crafted, LILITH } from './ground.test-helper';
@@ -9,7 +9,7 @@ const MIN = 60_000;
 /**
  * One crafted front: the hive holds its first ground and a line over the top
  * of Lilith's slit, 2,-1 to 7,-1, with 10,000 bees, so every front cell is
- * worth striking, and the shell has no deposits.
+ * a front to rank, and the shell has no deposits.
  */
 function craftedFront(): GameState {
   const cells: Record<string, Partial<Cell>> = {};
@@ -18,29 +18,25 @@ function craftedFront(): GameState {
   return crafted(cells, 10000);
 }
 
-/** The cell taking the strike's largest share. */
-const first = (s: GameState): string => Object.entries(strikes(s)).sort((a, b) => b[1] - a[1])[0]![0];
-
-describe('the rally marker’s pull (spec 04, Orders)', () => {
-  it('with no marker, the push alone ranks the strike: wide takes the shallowest cell first', () => {
-    expect(first(craftedFront())).toBe('0,2');
+describe('the rally marker (spec 04, The tended hive, Orders)', () => {
+  it('puts the front nearest it first, along the ground, and the push ranks the rest', () => {
+    // The marker at 4,1, under the slit: 5,0 is 1 from it; 0,2, 1,1 and 2,0 are 4, round the slit's west end; 3,-1 is
+    // 5. Straight across the slit 1,1 and 2,0 would be 3 away.
+    const s = craftedFront();
+    const order = strikeOrder(LILITH, s.map.cells, { push: 'wide', rally: '4,1' });
+    expect(order[0]).toBe('5,0');
+    expect(order.indexOf('3,-1')).toBeGreaterThan(order.indexOf('2,0'));
+    expect(strikeOrder(LILITH, s.map.cells, { push: 'wide', rally: null })[0]).not.toBe('5,0');
   });
 
-  it('pulls the strike toward the marker: 2.5 × the distance to it is added to the push’s key', () => {
-    // The marker at 4,1, under the slit. 5,0: depth 7 + 2.5 × 1 = 9.5. 0,2, 1,1 and 2,0: depth 2 + 2.5 × 4 = 12,
-    // round the slit's west end; 3,-1: depth 3 + 2.5 × 5 = 15.5, round either end. Every distance is along the
-    // ground: straight across the slit 1,1 and 2,0 would be 3 away, 9.5 and shallower than 5,0.
-    const s = acted(craftedFront(), { type: 'setRally', rally: '4,1', at: 0 });
-    expect(first(s)).toBe('5,0');
-    expect(Object.keys(strikes(s)).sort()).toEqual(['0,2', '1,1', '5,0']);
-  });
-
-  it('acts in play from the next played second: the struck cell near the marker falls first', () => {
-    const s = acted(craftedFront(), { type: 'setRally', rally: '4,1', at: 0 });
-    const cells = { ...s.map.cells, '5,0': { ...s.map.cells['5,0']!, hold: D(1) }, '2,-2': { ...s.map.cells['2,-2']!, hold: D(1) } };
-    const played = advance({ ...s, map: { ...s.map, cells } }, 1, 'focus');
-    expect(played.map.cells['5,0']!.side).toBe('hive');
-    expect(played.map.cells['2,-2']!.side).toBe('shell');
+  it('acts in play from the next played second: on Propylaia the soldiers go first to the cell nearest it', () => {
+    // 20 bees: 8 soldiers. With no marker all 8 strike 1,1; with the marker on 0,2, 4 strike 0,2 (2.8 against its 2.5)
+    // and 4 strike 1,1. 0,2 at a hold of 2 falls only to the marker.
+    const s = crafted({ '0,2': { hold: D(2) } }, 20, 'propylaia');
+    expect(advance(s, 1, 'focus').map.cells['0,2']!.side).toBe('shell');
+    const marked = acted(s, { type: 'setRally', rally: '0,2', at: 0 });
+    expect(Object.keys(strikes(marked))).toEqual(['0,2', '1,1']);
+    expect(advance(marked, 1, 'focus').map.cells['0,2']!.side).toBe('hive');
   });
 });
 
@@ -98,17 +94,20 @@ describe('setRally (spec 04, Orders)', () => {
   it('sets, moves and clears the marker in tending', () => {
     const set = acted(habited(), { type: 'setRally', rally: '2,1', at: 0 });
     expect(set.orders.rally).toBe('2,1');
-    const moved = acted(set, { type: 'setRally', rally: HEART, at: 0 });
-    expect(moved.orders.rally).toBe(HEART);
+    const moved = acted(set, { type: 'setRally', rally: '2,0', at: 0 });
+    expect(moved.orders.rally).toBe('2,0');
     expect(acted(moved, { type: 'setRally', rally: null, at: 0 }).orders.rally).toBeNull();
   });
 
-  it('is refused when it changes nothing, or names no cell of the map', () => {
+  it('is refused when it changes nothing, or names no cell of hers', () => {
     const s = habited();
     expect(permits(s, { type: 'setRally', rally: null })).toEqual({ refused: true });
     expect(permits(s, { type: 'setRally', rally: '99,99' })).toEqual({ refused: true });
     // 3,1 lies in Lilith's slit: a gap, not a cell of the map.
     expect(permits(s, { type: 'setRally', rally: '3,1' })).toEqual({ refused: true });
+    // The hive's own ground: the Heart and the cells beside it.
+    expect(permits(s, { type: 'setRally', rally: HEART })).toEqual({ refused: true });
+    expect(permits(s, { type: 'setRally', rally: '1,0' })).toEqual({ refused: true });
     const set = acted(s, { type: 'setRally', rally: '2,1', at: 0 });
     expect(permits(set, { type: 'setRally', rally: '2,1' })).toEqual({ refused: true });
     expect(apply(set, { type: 'setRally', rally: '2,1', at: 0 })).toBe(set);

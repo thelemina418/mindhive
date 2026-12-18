@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { achievementReadout, achievementsHeld, advance, returnReport, advanceTo, breatherRate, cellHoneyRate, HEART, honeyRate, shellRecoveryOn, strengthReadout, strikes, type Deeds, type Defeat, type GameState, type ShellId, type VowId, TUNING } from './engine';
+import { achievementReadout, achievementsHeld, advance, returnReport, advanceTo, breatherRate, cellHoneyRate, HEART, honeyRate, initialState, shellRecoveryOn, strengthReadout, strikes, type Deeds, type Defeat, type GameState, type ShellId, type VowId, TUNING } from './engine';
 import { acted, habited } from './cadence.test-helper';
 import { broodOf, crafted, lastCell } from './ground.test-helper';
 import { D } from './num';
@@ -87,10 +87,10 @@ describe('each achievement multiplies its one rate ×1.05, and the readout agree
   };
 
   it('Triplex: each soldier’s strike (Votum leaves it alone)', () => {
-    // 400 bees with the cap off: 160 soldiers, whose strike outruns Lilith's recovery beside the Heart, so the hold falls.
+    // On a new attempt on Propylaia, 400 bees with the cap off: every edge of her front full, so the hold falls.
     const striking = (state: GameState): GameState => {
       const uncapped = acted(state, { type: 'setCapped', capped: false, at: 0 });
-      return { ...uncapped, hive: { ...uncapped.hive, ...broodOf(400) } };
+      return { ...uncapped, ladder: { ...uncapped.ladder, shell: 'propylaia' }, map: initialState(5).map, hive: { ...uncapped.hive, ...broodOf(400) } };
     };
     const plain = struck(striking(habited()));
     const votum = struck(striking(withDefeats(VOTUM)));
@@ -198,7 +198,7 @@ describe('the built save’s deeds award their achievements (spec 08, The achiev
     const opus = carrying({ stonesMade: 1 }, ground);
     expect(cellHoneyRate(opus, '2,0').toNumber() / cellHoneyRate(ground, '2,0').toNumber()).toBeCloseTo(1.05);
     expect(cellHoneyRate(opus, HEART).toNumber()).toBeCloseTo(cellHoneyRate(ground, HEART).toNumber());
-    const [key] = Object.entries(strikes(plain)).sort(([, a], [, b]) => b - a)[0]!;
+    const key = '2,0';
     expect(shellRecoveryOn(plain, key) / shellRecoveryOn(carrying({ unsealed: ['Mercury'] }), key)).toBeCloseTo(1.05);
   });
 });
