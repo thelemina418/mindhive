@@ -46,3 +46,36 @@ export function deltaE00([L1, a1, b1]: readonly [number, number, number], [L2, a
   const RT = -Math.sin(2 * dTheta * rad) * RC;
   return Math.sqrt((dL / SL) ** 2 + (dC / SC) ** 2 + (dH / SH) ** 2 + RT * (dC / SC) * (dH / SH));
 }
+
+/** A `#rrggbb` colour's relative luminance (WCAG 2). */
+export function luminance(hex: string): number {
+  const [r, g, b] = [1, 3, 5].map((i) => lin(parseInt(hex.slice(i, i + 2), 16) / 255)) as [number, number, number];
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+/** The contrast ratio between two `#rrggbb` colours (WCAG 2): 1 to 21, whichever is the lighter. */
+export function contrast(hex1: string, hex2: string): number {
+  const [hi, lo] = [luminance(hex1), luminance(hex2)].sort((a, b) => b - a) as [number, number];
+  return (hi + 0.05) / (lo + 0.05);
+}
+
+/** The sheets a colour token is drawn on. */
+export type DrawnOn = 'light' | 'dark';
+
+/**
+ * The colour tokens a stylesheet's `:root` declares, by name, each with its
+ * value on the light sheet and on the dark one: `#rrggbb` (the same on both)
+ * or `light-dark(#rrggbb, #rrggbb)`. Other custom properties are left out.
+ */
+export function sheetTokens(css: string): Map<string, Readonly<Record<DrawnOn, string>>> {
+  const block = css.match(/:root\s*\{([^}]*)\}/)![1]!;
+  const out = new Map<string, Readonly<Record<DrawnOn, string>>>();
+  for (const [, name, value] of block.matchAll(/--([\w-]+):\s*([^;]+);/g)) {
+    const v = value!.trim().toLowerCase();
+    const one = v.match(/^#[0-9a-f]{6}$/);
+    const two = v.match(/^light-dark\((#[0-9a-f]{6}),\s*(#[0-9a-f]{6})\)$/);
+    if (one) out.set(name!, { light: v, dark: v });
+    else if (two) out.set(name!, { light: two[1]!, dark: two[2]! });
+  }
+  return out;
+}

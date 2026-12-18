@@ -3,8 +3,8 @@
 /*
  * The top strip, under the session bar, at one fixed height (DESIGN.md, The
  * No-Shift Rule): the ledger's slots across its first line; the Goal at the
- * left of its second, the planet row and the views at its right. Over a faint
- * engraved rule.
+ * left of its second, the planet row and the views at its right. Over the sheet's
+ * heavy ink rule.
  */
 .top {
   position: relative;
@@ -29,8 +29,7 @@
   left: 0;
   right: 0;
   bottom: 0;
-  border-top: 1px solid var(--gold);
-  opacity: 0.2;
+  border-top: 2px solid var(--ink);
 }
 
 /* The ledger with the Goal beneath it (spec 03, The Goal): each its own place on the strip's grid. */
@@ -98,10 +97,11 @@
 }
 
 .ledger .name {
-  font-size: 0.8rem;
-  font-variant-caps: small-caps;
-  letter-spacing: 0.05em;
-  opacity: 0.72;
+  font-size: var(--caption);
+  font-weight: 500;
+  letter-spacing: var(--caption-track);
+  text-transform: uppercase;
+  color: var(--soft);
 }
 
 /* The views, Hive · Almanac · Grimoire: one segmented row at the label size, the view on screen filled. */
@@ -111,13 +111,10 @@
 
 .views button {
   padding: 0.15rem 0.75rem;
-  font-size: 0.8rem;
-  font-variant-caps: small-caps;
-  letter-spacing: 0.05em;
-}
-
-.views button + button {
-  margin-left: -1px;
+  font-size: var(--caption);
+  font-weight: 500;
+  letter-spacing: var(--caption-track);
+  text-transform: uppercase;
 }
 
 /* A phone: the strip's parts one under another, the ledger's slots wrapping, the honey and the front's word first. */
@@ -156,7 +153,7 @@
   }
 }
 
-/* The Opening (spec 03, Disclosure; the game as built's #85): one quiet plate, gold on the ground, shown once before the first screen. */
+/* The Opening (spec 03, Disclosure; the game as built's #85): one quiet plate, ink on the sheet, shown once before the first screen. */
 .opening {
   min-height: 100vh;
   box-sizing: border-box;
@@ -182,7 +179,7 @@
   text-align: right;
 }
 
-/* The planet row (spec 07, DESIGN.md): the seven planets at the label size, gold line only, the next session's habit planet marked by a lozenge before it. */
+/* The planet row (spec 07, DESIGN.md): the seven planets at the label size, ink line only, the next session's habit planet marked by a lozenge before it. */
 .planet-row {
   display: flex;
   flex-wrap: nowrap;

@@ -1,0 +1,333 @@
+/*
+ * Controls in the sheet's grammar (docs/design/dance-floor.md, The sheet):
+ * a 1.5 px ink outline and a 3 px corner. Each state differs from the others
+ * by more than colour:
+ *
+ *   unavailable  soft ink, a faint dashed outline
+ *   available    ink, the solid outline
+ *   pointed at   a pencil ring, loose and a little off level, drawn round it
+ *   on           filled with ink, its words in the sheet's ground and a step
+ *                heavier; with honey for the session's control
+ *   focus        by keyboard: a heavy straight ring set off the control,
+ *                never the pencil ring
+ *
+ * No shadows, and nothing here changes a control's size. Imported after style.css.
+ */
+button {
+  position: relative;
+  font: inherit;
+  font-weight: 500;
+  color: var(--ink);
+  background: transparent;
+  border: 1.5px solid var(--ink);
+  border-radius: 3px;
+  padding: 0.2rem 0.75rem;
+  cursor: pointer;
+}
+
+/* Pointed at: the pencil ring, drawn on in 160 ms. It takes no room and no pointer. */
+button:not(:disabled):hover::after,
+label.tick:not(:has(:disabled)):hover::after {
+  content: '';
+  position: absolute;
+  inset: -0.3rem -0.5rem;
+  border: 1.4px solid var(--pencil);
+  border-radius: 999px;
+  transform: rotate(-1.2deg);
+  pointer-events: none;
+  animation: pencil 160ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes pencil {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  button:hover::after,
+  label.tick:hover::after {
+    animation: none;
+  }
+}
+
+/* Pressed: the outline a step heavier, inside the control, so nothing moves. */
+button:not(:disabled):active {
+  box-shadow: inset 0 0 0 1px var(--ink);
+}
+
+/* On: filled with ink. */
+button[aria-pressed='true'] {
+  background-color: var(--ink);
+  border-color: var(--ink);
+  color: var(--ground);
+  font-weight: 600;
+}
+
+/* The session's control: the one thing filled with honey. */
+/* Begin focus in tending, End in focus, Begin in the Begin focus sheet (and then not the bar's, which only holds the sheet open). */
+.session-bar .begin > button:first-child:not([aria-expanded='true']),
+.session-bar .end,
+.begin-focus .primary {
+  background-color: var(--honey);
+  color: var(--on-honey);
+  border-color: var(--ink);
+  font-weight: 600;
+}
+
+/* Unavailable: soft ink, a dashed and fainter outline of the same width, so nothing shifts. */
+button:disabled {
+  color: var(--soft);
+  border: 1.5px dashed var(--faint);
+  background-color: transparent;
+  cursor: default;
+}
+
+/* On and waiting (the chosen push in focus): still filled, in soft ink, set inside the dashed outline. */
+button[aria-pressed='true']:disabled {
+  background-color: var(--soft);
+  color: var(--ground);
+  box-shadow: inset 0 0 0 2px var(--ground);
+}
+
+/* The session's control, unavailable: no fill, as any other. */
+.session-bar .begin > button:first-child:disabled,
+.begin-focus .primary:disabled {
+  background-color: transparent;
+  color: var(--soft);
+}
+
+/* Keyboard focus: a heavy straight ring off the control. */
+:focus-visible {
+  outline: 2.5px solid var(--ink);
+  outline-offset: 2px;
+}
+
+/* A disclosure's summary is a control in its own right: its label, a drawn line chevron in place of the browser's triangle, turning down when open. */
+summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  cursor: pointer;
+  list-style: none;
+}
+
+summary::-webkit-details-marker {
+  display: none;
+}
+
+summary::before {
+  content: '';
+  width: 0.4em;
+  height: 0.4em;
+  border-right: 1.5px solid var(--ink);
+  border-bottom: 1.5px solid var(--ink);
+  transform: rotate(-45deg);
+}
+
+details[open] > summary::before {
+  transform: rotate(45deg);
+}
+
+summary:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 1.4px;
+  text-underline-offset: 0.25em;
+}
+
+/*
+ * Every form field, once for the whole app: the sheet behind it, the ink
+ * outline, the 3 px corner, an ink caret. No browser chrome is left: a
+ * select's arrow is drawn, a number has no spinner.
+ */
+input,
+select,
+textarea {
+  box-sizing: border-box;
+  min-height: 2rem;
+  margin: 0;
+  padding: 0.2rem 0.5rem;
+  font: inherit;
+  font-variant-numeric: tabular-nums lining-nums;
+  color: var(--ink);
+  background-color: var(--ground);
+  border: 1.5px solid var(--ink);
+  border-radius: 3px;
+  appearance: none;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--soft);
+  opacity: 1;
+}
+
+/* Pointed at, on a field: the pencil's line round it, thin and set well off (a field takes no drawn ring of its own). */
+:is(input, select, textarea):not(:disabled, :focus-visible):hover {
+  outline: 1.4px solid var(--pencil);
+  outline-offset: 4px;
+}
+
+/* A select's arrow: a small ink wedge, drawn, at the right of the field. */
+select {
+  padding-right: 1.75rem;
+  background-image: linear-gradient(45deg, transparent 50%, var(--ink) 50%), linear-gradient(-45deg, transparent 50%, var(--ink) 50%);
+  background-repeat: no-repeat;
+  background-position:
+    right 0.95rem center,
+    right 0.6rem center;
+  background-size:
+    0.35rem 0.35rem,
+    0.35rem 0.35rem;
+  cursor: pointer;
+}
+
+select option {
+  color: var(--ink);
+  background-color: var(--ground);
+}
+
+input[type='number'] {
+  -moz-appearance: textfield;
+}
+
+input[type='number']::-webkit-inner-spin-button,
+input[type='number']::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+input:disabled,
+select:disabled,
+textarea:disabled {
+  color: var(--soft);
+  border: 1.5px dashed var(--faint);
+  cursor: default;
+}
+
+/* The tick box: a small outlined square; on, it is filled with ink and the tick is cut out of it, so the sheet shows through. */
+label.tick {
+  position: relative;
+  cursor: pointer;
+}
+
+label.tick:has(:disabled) {
+  color: var(--soft);
+  cursor: default;
+}
+
+input[type='checkbox'] {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  min-height: 0;
+  padding: 0;
+  vertical-align: -0.15em;
+  cursor: inherit;
+}
+
+input[type='checkbox']:checked {
+  background-color: var(--ink);
+  -webkit-mask: var(--tick) center / 100% 100% no-repeat;
+  mask: var(--tick) center / 100% 100% no-repeat;
+  --tick: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill-rule='evenodd' d='M0 0h16v16H0z M3 8.4l1.6-1.6 2.3 2.3 4.6-5 1.6 1.5-6.1 6.6z'/%3E%3C/svg%3E");
+}
+
+input[type='checkbox']:checked:disabled {
+  background-color: var(--soft);
+  border-style: solid;
+  border-color: var(--soft);
+}
+
+/* The hover's line is the label's ring, not the box's own. */
+label.tick input[type='checkbox']:hover {
+  outline: none;
+}
+
+/* The slider: a ruled ink line, and on it one dot of paint with an ink outline, as a bee is drawn. */
+input[type='range'] {
+  width: 100%;
+  height: 1.5rem;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: linear-gradient(var(--ink), var(--ink)) center / 100% 1.5px no-repeat;
+  cursor: pointer;
+}
+
+input[type='range']::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 0.9rem;
+  height: 0.9rem;
+  border: 1.5px solid var(--ink);
+  border-radius: 50%;
+  background: var(--paint);
+}
+
+input[type='range']::-moz-range-thumb {
+  box-sizing: border-box;
+  width: 0.9rem;
+  height: 0.9rem;
+  border: 1.5px solid var(--ink);
+  border-radius: 50%;
+  background: var(--paint);
+}
+
+input[type='range']::-moz-range-track {
+  background: transparent;
+}
+
+input[type='range']:disabled {
+  border: 0;
+  background-image: repeating-linear-gradient(90deg, var(--faint) 0 4px, transparent 4px 8px);
+  background-size: 100% 1.5px;
+}
+
+input[type='range']:disabled::-webkit-slider-thumb {
+  background: var(--ground);
+  border: 1.5px dashed var(--faint);
+}
+
+input[type='range']:disabled::-moz-range-thumb {
+  background: var(--ground);
+  border: 1.5px dashed var(--faint);
+}
+
+/* A segmented choice: its buttons share their rules; the one on is filled. */
+.choice {
+  display: inline-flex;
+}
+
+:is(.choice, .segments, .views) button + button {
+  margin-left: -1.5px;
+}
+
+.choice button,
+.segments button,
+.views button {
+  border-radius: 0;
+}
+
+:is(.choice, .segments, .views) button:first-child {
+  border-radius: 3px 0 0 3px;
+}
+
+:is(.choice, .segments, .views) button:last-child {
+  border-radius: 0 3px 3px 0;
+}
+
+/* The pointed-at or focused segment over its neighbours, so its ring is whole. */
+:is(.choice, .segments, .views) button:is(:hover, :focus-visible) {
+  z-index: 1;
+}
+
+/* The dialog: the sheet again, boxed in the ink outline. */
+[role='dialog']:not(.elsewhere) {
+  border: 1.5px solid var(--ink);
+  border-radius: 3px;
+  background: var(--ground);
+}

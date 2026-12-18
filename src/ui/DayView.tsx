@@ -4,7 +4,7 @@ import { almanacNow, dayView, PLANET_SYMBOL, PLANETS, type DayBlock, type DayVie
 /**
  * The Almanac's day view: a 24-hour strip of one local day, opened by
  * clicking a day in the 30-day chart. Each session is a block at the time it
- * ran, engraved in its habit's planet's own hatching in the one gold, under
+ * ran, drawn in its habit's planet's own hatching in ink, under
  * that planet's symbol. Breathers are thin ticks; away time held for
  * the honesty report is hollow until answered. A planning view only: nothing
  * here touches the hive.
@@ -39,9 +39,9 @@ const HATCH: Record<Planet, string> = {
 /** The pattern a planet's blocks are engraved with. */
 export const hatchId = (planet: Planet): string => `day-hatch-${planet}`;
 
-/** Each planet's engraving as an SVG pattern, line work in the one gold. */
+/** Each planet's engraving as an SVG pattern, line work in ink. */
 function HatchPatterns() {
-  const line = { stroke: 'var(--gold)', 'stroke-width': 0.9, fill: 'none' } as const;
+  const line = { stroke: 'var(--ink)', 'stroke-width': 0.9, fill: 'none' } as const;
   return (
     <defs>
       <pattern id={hatchId('Saturn')} width="6" height="6" patternUnits="userSpaceOnUse">
@@ -54,8 +54,8 @@ function HatchPatterns() {
         <path d="M1 0V5" {...line} stroke-width={1.2} />
       </pattern>
       <pattern id={hatchId('Sun')} width="3.5" height="3.5" patternUnits="userSpaceOnUse">
-        <circle cx="1" cy="1" r="0.75" fill="var(--gold)" />
-        <circle cx="2.75" cy="2.75" r="0.75" fill="var(--gold)" />
+        <circle cx="1" cy="1" r="0.75" fill="var(--ink)" />
+        <circle cx="2.75" cy="2.75" r="0.75" fill="var(--ink)" />
       </pattern>
       <pattern id={hatchId('Venus')} width="10" height="5" patternUnits="userSpaceOnUse">
         <path d="M0 2.5Q2.5 0 5 2.5T10 2.5" {...line} />

@@ -107,7 +107,7 @@ function Reattune({ habit, state, dispatch, now }: Pick<AlmanacViewProps, 'state
 const sum = (xs: readonly number[]): number => xs.reduce((a, b) => a + b, 0);
 
 /**
- * The last 30 days as one series of columns (the dataviz skill): a gold line
+ * The last 30 days as one series of columns (the dataviz skill): an ink line
  * per day on a visible baseline, scaled to the fullest day, whose minutes label
  * the top; today drawn at full strength and named beneath. No element hue:
  * this is time, not the hive. Each day is a button that opens it in the day view,

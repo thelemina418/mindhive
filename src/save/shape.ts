@@ -7,7 +7,7 @@
  * return report's start, the Grimoire and strength, which a type alone does
  * not check.
  */
-import { BUILDING_KINDS, CONCEPTS, TUNING, FLAGGED, groundOf, HEART, initialState, isPlanet, KEPT, layOut, shellById, isShare, isShellId, isVowId, MOST_LEVELS, NO_TALLY, PUSHES, QUEEN_POWERS, STRENGTH_KINDS, TOP_LEVEL, topLevel, type BuildingKind, type GameState } from '../engine/engine';
+import { BUILDING_KINDS, CONCEPTS, TUNING, FLAGGED, groundOf, HEART, initialState, isPlanet, KEPT, layOut, shellById, isShare, isSheet, isShellId, isVowId, MOST_LEVELS, NO_TALLY, PUSHES, QUEEN_POWERS, STRENGTH_KINDS, TOP_LEVEL, topLevel, type BuildingKind, type GameState } from '../engine/engine';
 import { isNum } from '../engine/num';
 
 export type Plain = Record<string, unknown>;
@@ -267,6 +267,7 @@ export function isGameState(state: unknown): state is GameState {
     sitesFit(s.sites, s.buildings, s.map.cells) &&
     buildingLevelsFit(s.buildingLevels, { ...(s.sites as object), ...(s.buildings as object) }) &&
     (['unspent', 'spent', 'none'] as unknown[]).includes(s.temenos) &&
+    isSheet(s.sheet) &&
     strengthFits(s.strength) &&
     queenFits(s.queen) &&
     isVows(s.vows) &&

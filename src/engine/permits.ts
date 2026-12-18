@@ -25,7 +25,7 @@ import { mayBuyPower } from './queen';
 import { maySetAsideVow, mayTakeVow } from './vows';
 import { mayArchive, mayCreate, mayIntend, mayReattune, mayRename, mayRestore } from './habits';
 import type { Action } from './action';
-import { inBivouac, type GameState } from './state';
+import { inBivouac, isSheet, type GameState } from './state';
 
 /**
  * What an action waits for (GLOSSARY.md, Tending): the end of focus or a
@@ -85,6 +85,7 @@ const RULES: { readonly [T in Action['type']]: Rule<T> } = {
   show: { waits: ANY, legal: always },
   setOverrun: { waits: ANY, legal: always },
   setMute: { waits: ANY, legal: always },
+  setSheet: { waits: ANY, legal: (_, a) => isSheet(a.sheet) },
   seeOpening: { waits: ANY, legal: (s) => showsOpening(s) },
   seeCarried: { waits: ANY, legal: (s) => showsCarried(s) },
   seeBeganAgain: { waits: ANY, legal: (s) => showsBeganAgain(s) },

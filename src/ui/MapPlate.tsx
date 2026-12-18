@@ -9,7 +9,7 @@ import { BUILDING_KINDS, type BuildingKind, type Shell, type Yield } from '../en
 import { R } from './geometry';
 import { BeeFigure, Building, hex, HiveHeart, Pits, ShellHeart, Walls } from './mapArt';
 import { TIERS, type Caste } from './marks';
-import { lookOf, shellDark, shellFill } from './sigils';
+import { heartFill, lookOf, shellDark, shellFill } from './sigils';
 
 const COMB = hex(0.88);
 const MASS = hex(1);
@@ -17,12 +17,12 @@ const MASS = hex(1);
 const HALF = (R * Math.sqrt(3)) / 2;
 
 /** One cell's ground and what is drawn on it, the hive's or hers. */
-function Cell({ held, depth = 0, yield: y = 1, children, hue }: { held: boolean; depth?: number; yield?: Yield; children?: ComponentChildren; hue: string }) {
-  const fill = shellFill(hue, depth);
+function Cell({ held, depth = 0, yield: y = 1, children, hue, heart = false }: { held: boolean; depth?: number; yield?: Yield; children?: ComponentChildren; hue: string; /** The Heart (painted) on the hive's, her heart (her darkest) on hers. */ heart?: boolean }) {
+  const fill = heart ? heartFill(hue) : shellFill(hue, depth);
   return (
     <>
       {held ? (
-        <polygon class="ground comb" points={COMB} />
+        <polygon class={heart ? 'ground comb painted' : 'ground comb'} points={COMB} />
       ) : (
         <g class="ground mass">
           <polygon points={MASS} style={{ fill, stroke: fill }} />
@@ -110,12 +110,12 @@ export function MapPlate({ shell }: { shell: Shell }) {
       </Row>
       <Row name="Hearts">
         <Figure label="The Heart">
-          <Cell held hue={hue}>
+          <Cell held hue={hue} heart>
             <HiveHeart />
           </Cell>
         </Figure>
         <Figure label={`${shell.name}’s heart`}>
-          <Cell held={false} hue={hue}>
+          <Cell held={false} hue={hue} heart>
             <ShellHeart strokes={look.sigil} fallen={false} />
           </Cell>
         </Figure>

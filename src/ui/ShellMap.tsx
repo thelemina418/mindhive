@@ -41,7 +41,7 @@ import { FlourishMark } from './MapFlourish';
 import { FrontMarks } from './FrontMarks';
 import { markPoint, settle, type Swarm } from './marks';
 import { glideTo, navigationFor, navigationRef } from './mapNavigation';
-import { lookOf, shellDark, shellFill } from './sigils';
+import { heartFill, lookOf, shellDark, shellFill } from './sigils';
 import { FIT, viewBox, type Frame, type Viewport } from './viewport';
 
 const COMB = hex(0.88);
@@ -134,7 +134,8 @@ export function ShellMap({ state, selected, wall, onCell = (key) => (selected.va
   const places = mapCells(shell);
   const cells = state.map.cells;
   const deepest = Math.max(...places.map((p) => depthOf(shell, p.key)));
-  const fill = (key: string) => shellFill(look.hue, (depthOf(shell, key) - 2) / Math.max(1, deepest - 2));
+  // Her heart is her darkest; the rest of her ground darkens with depth.
+  const fill = (key: string) => (key === heart ? heartFill(look.hue) : shellFill(look.hue, (depthOf(shell, key) - 2) / Math.max(1, deepest - 2)));
   // The marker in effect: none on Choronzon, who scatters it, so none is drawn.
   const rally = rallyInEffect(state);
   const onFront = new Set(faint ? [] : front(state));
@@ -164,7 +165,8 @@ export function ShellMap({ state, selected, wall, onCell = (key) => (selected.va
   const marked = faint ? [] : armed && lift ? affects(state, armed, lift) : inspected === null ? [] : related(state, inspected);
   /** A cell's ground, placed by `transform`: comb on the hive's, her mass (with its seam) on hers. */
   const ground = (key: string, side: 'hive' | 'shell', transform?: string) => {
-    if (side === 'hive') return <polygon key={key} class="ground comb" transform={transform} points={COMB} />;
+    // The Heart is the one painted cell (map.css).
+    if (side === 'hive') return <polygon key={key} class={key === HEART ? 'ground comb painted' : 'ground comb'} transform={transform} points={COMB} />;
     const f = fill(key);
     return (
       <g key={key} class="ground mass" transform={transform}>
@@ -254,7 +256,7 @@ export function ShellMap({ state, selected, wall, onCell = (key) => (selected.va
             >
               <polygon class="hit" points={MASS} />
               {level !== null && (
-                <text class="cell-level" y={-9} aria-hidden="true">
+                <text class="cell-level" y={-4.6} aria-hidden="true">
                   {`${level} · ${warm}`}
                 </text>
               )}

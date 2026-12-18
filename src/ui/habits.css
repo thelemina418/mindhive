@@ -47,7 +47,7 @@
   width: 12rem;
 }
 
-/* A habit's last 30 days as a small bar strip: a gold line per day on a hairline baseline, the last 7 at full strength. */
+/* A habit's last 30 days as a small bar strip: an ink line per day on a hairline baseline, the last 7 at full strength. */
 .almanac .strip {
   box-sizing: border-box;
   height: 1.5rem;
@@ -56,13 +56,13 @@
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
-  border-bottom: 1px solid var(--gold);
+  border-bottom: 1px solid var(--ink);
 }
 
 .almanac .strip i {
   width: 0;
   min-height: 0.15rem;
-  border-left: 2px solid var(--gold);
+  border-left: 2px solid var(--ink);
   opacity: 0.45;
 }
 
@@ -76,7 +76,7 @@
 }
 
 .almanac .habit .span {
-  opacity: 0.72;
+  color: var(--soft);
   font-variant-numeric: tabular-nums;
   margin-bottom: 0.25rem;
 }
@@ -130,7 +130,7 @@
 .almanac .history th {
   text-align: left;
   padding: 0 1rem 0.35rem 0;
-  border-bottom: 1px solid var(--gold);
+  border-bottom: 1px solid var(--ink);
 }
 
 .almanac .history td {
@@ -165,7 +165,7 @@
   order: 1;
 }
 
-/* Settings: its label, then its toggles on one wrapping line, under a faint rule like Save's. */
+/* Settings: its label, then its toggles on one wrapping line, under a ruled line like Save's. */
 .almanac .settings {
   order: 2;
   position: relative;
@@ -180,7 +180,23 @@
 .almanac .settings div {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+}
+
+/* The sheet: its caption, then the three as one segmented choice. */
+.almanac .settings .sheet-setting {
+  display: inline-flex;
+  align-items: center;
   gap: 0.5rem;
+}
+
+.almanac .settings .sheet-setting .name {
+  font-size: var(--caption);
+  font-weight: 500;
+  letter-spacing: var(--caption-track);
+  text-transform: uppercase;
+  color: var(--soft);
 }
 
 .almanac .log {
@@ -251,4 +267,12 @@
     grid-area: settings;
     align-self: start;
   }
+}
+
+/* The new habit's row: its caption, the name, the planet and Create, set apart on one wrapping line. */
+.almanac .new-habit-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
 }

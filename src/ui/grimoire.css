@@ -1,10 +1,9 @@
 /* The Grimoire (spec 03): the appeared entries in a list and the opened one to read. Tokens are on :root in style.css. */
 
-/* The unseen dot: one quiet point of text beside a label, dimmed. Never a filled shape. */
-button[data-unseen]::after {
+/* The unseen dot: one point of ink before a label (the pencil ring is the button's `::after`). */
+button[data-unseen]::before {
   content: '\2022';
-  margin-left: 0.4em;
-  opacity: 0.6;
+  margin-right: 0.4em;
 }
 
 /* On a phone, the list or the entry, with a way back; from 48rem, two panes, the list at the left and the entry at the right. */
@@ -34,23 +33,24 @@ button[data-unseen]::after {
   gap: 0.1rem;
 }
 
-/* An entry's name, in the State Rule's grammar: no box, quieter than the gold until it is the one opened. */
+/* An entry's name, in the State Rule's grammar: no outline, in soft ink until it is pointed at or the one opened. */
 .grimoire-list button {
   min-height: 2.25rem;
   padding: 0.2rem 0.5rem;
   border-color: transparent;
   text-align: left;
-  opacity: 0.72;
-  transition: opacity 150ms ease-out, border-color 150ms ease-out;
+  font-weight: 400;
+  color: var(--soft);
 }
 
 .grimoire-list button:hover {
-  opacity: 1;
+  color: var(--ink);
 }
 
-/* The entry opened: the solid fill, as every choice that is on. */
+/* The entry opened: the ink fill, as every choice that is on. */
 .grimoire-list button[aria-pressed='true'] {
-  opacity: 1;
+  color: var(--ground);
+  font-weight: 600;
 }
 
 .grimoire-entry {
@@ -68,7 +68,7 @@ button[data-unseen]::after {
 
 .grimoire-empty {
   margin: 0;
-  opacity: 0.72;
+  color: var(--soft);
 }
 
 .grimoire .back {
@@ -96,7 +96,7 @@ button[data-unseen]::after {
   }
 }
 
-/* The plate "The map" (#307): each row of figures under its small-caps name, each figure a cell of the map with its words beneath. */
+/* The plate "The map" (#307): each row of figures under its caption, each figure a cell of the map with its words beneath. */
 .map-key {
   display: flex;
   flex-direction: column;
@@ -107,9 +107,10 @@ button[data-unseen]::after {
 .plate-row h4 {
   margin: 0 0 0.35rem;
   font: inherit;
-  font-size: 0.8rem;
-  font-variant-caps: small-caps;
-  letter-spacing: 0.05em;
+  font-size: var(--caption);
+  font-weight: 500;
+  letter-spacing: var(--caption-track);
+  text-transform: uppercase;
 }
 
 .plate-figures {
@@ -142,5 +143,5 @@ button[data-unseen]::after {
 .plate-figures figcaption {
   font-size: 0.8rem;
   line-height: 1.2;
-  opacity: 0.8;
+  color: var(--soft);
 }

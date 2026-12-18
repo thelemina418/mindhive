@@ -8,6 +8,7 @@ import { D } from '../engine/num';
 import { acted } from '../engine/cadence.test-helper';
 import { broodOf, LILITH, LILITH_HEART } from '../engine/ground.test-helper';
 import { inspectorText } from './inspector.test-helper';
+import { luminance } from './colour.test-helper';
 
 /** Draws the App for `state`, its Opening seen, into a fresh container. */
 function draw(state: GameState) {
@@ -78,9 +79,11 @@ describe("Lilith's map on screen (spec 02, Drawing it)", () => {
   it('draws her ground in her hue, darker the deeper, with her sigil cut through it', () => {
     const root = draw(initialState(11, 'lilith'));
     const fill = (key: string) => [...root.querySelectorAll<SVGPolygonElement>('.ground.mass polygon:not(.seam)')].find((p) => p.parentElement!.getAttribute('transform') === cellAt(root, key).getAttribute('transform'))!.style.fill;
-    const lum = (c: string) => (c.match(/\d+/g) ?? c.match(/[0-9a-f]{2}/gi)!.map((h) => String(parseInt(h, 16)))).slice(0, 3).reduce((n, v) => n + Number(v), 0);
-    expect(lum(fill('2,0'))).toBeGreaterThan(lum(fill('10,0')));
-    expect(root.querySelector('svg.map')!.getAttribute('style')).toContain('--shell: #b9a6d4');
+    // Each fill holds her colour on the light sheet and on the dark one (`light-dark(…)`): darker the deeper on both.
+    const drawn = (key: string) => fill(key).match(/#[0-9a-f]{6}/gi)!;
+    expect(drawn('2,0')).toHaveLength(2);
+    for (const sheet of [0, 1]) expect(luminance(drawn('2,0')[sheet]!)).toBeGreaterThan(luminance(drawn('10,0')[sheet]!));
+    expect(root.querySelector('svg.map')!.getAttribute('style')).toContain('--shell: #a74696');
     expect(root.querySelectorAll('.watermark path').length).toBeGreaterThan(0);
   });
 

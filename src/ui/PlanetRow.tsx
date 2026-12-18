@@ -1,6 +1,6 @@
 /**
  * The planet row (spec 07, UI; DESIGN.md): the seven planets in Tree order,
- * each `symbol · level` (`♂ 3`) in gold line only, the planet the next
+ * each `symbol · level` (`♂ 3`) in ink line only, the planet the next
  * session's habit is attuned to marked with a lozenge. Nothing until the
  * first planet grants an option (`showsPlanets`); from then on it stays in
  * every mode. A click opens the planet in the Inspector.

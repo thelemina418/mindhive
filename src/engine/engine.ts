@@ -127,6 +127,8 @@ export function apply(state: GameState, action: Action): GameState {
       return state.overrun === action.on ? state : { ...state, overrun: action.on };
     case 'setMute':
       return state.mute === action.on ? state : { ...state, mute: action.on };
+    case 'setSheet':
+      return state.sheet === action.sheet ? state : { ...state, sheet: action.sheet };
     case 'seeOpening':
       return seeOpening(state);
     case 'seeCarried':

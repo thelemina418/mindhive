@@ -6,6 +6,8 @@
  * points at, the soldiers harrying it. On a shell that sends husks (#344),
  * on each of the hive's cells of the front its walls standing full against
  * what it can hold (`2/3`), and on each cell a husk flies at, `husk · 5 s`.
+ * Each word stands inside its own cell, so it is read on its own ground on
+ * either sheet (#366); an edge's count lies across both, in a dark halo.
  * Each carries data attributes for tests and the measure script.
  */
 import { elitesOf, frontWalls, strikePlanOf, type GameState, type Shell } from '../engine/engine';
@@ -29,7 +31,7 @@ export function FrontMarks({ state, shell, faint }: { state: GameState; shell: S
       {elites.map(([key, kind]) => {
         const c = centreOf(key);
         return (
-          <text key={`elite-${key}`} class="elite" data-elite={kind} data-at={key} x={c.x.toFixed(2)} y={(c.y + 11).toFixed(2)}>
+          <text key={`elite-${key}`} class="elite" data-elite={kind} data-at={key} x={c.x.toFixed(2)} y={(c.y + 6.2).toFixed(2)}>
             {kind}
           </text>
         );
@@ -47,7 +49,7 @@ export function FrontMarks({ state, shell, faint }: { state: GameState; shell: S
       {walls.map((w) => {
         const c = centreOf(w.key);
         return (
-          <text key={`walls-${w.key}`} class={w.stands ? 'walls' : 'walls weak'} data-walls={w.key} data-full={w.full} data-holds={w.holds} x={c.x.toFixed(2)} y={(c.y + 11).toFixed(2)}>
+          <text key={`walls-${w.key}`} class={w.stands ? 'walls' : 'walls weak'} data-walls={w.key} data-full={w.full} data-holds={w.holds} x={c.x.toFixed(2)} y={(c.y + 7.2).toFixed(2)}>
             {`${w.full}/${w.holds}`}
           </text>
         );
@@ -55,13 +57,13 @@ export function FrontMarks({ state, shell, faint }: { state: GameState; shell: S
       {husks.map((h, i) => {
         const c = centreOf(h.target);
         return (
-          <text key={`husk-${i}`} class="husk" data-husk={h.target} data-left={h.left} x={c.x.toFixed(2)} y={(c.y - 9).toFixed(2)}>
+          <text key={`husk-${i}`} class="husk" data-husk={h.target} data-left={h.left} x={c.x.toFixed(2)} y={(c.y - 0.6).toFixed(2)}>
             {`husk · ${h.left} s`}
           </text>
         );
       })}
       {plan && lead !== null && plan.harriers > 0 && (
-        <text class="harried" data-harried={lead} data-harriers={plan.harriers} x={centreOf(lead).x.toFixed(2)} y={(centreOf(lead).y - 9).toFixed(2)}>
+        <text class="harried" data-harried={lead} data-harriers={plan.harriers} x={centreOf(lead).x.toFixed(2)} y={(centreOf(lead).y - 4.4).toFixed(2)}>
           {`harried · ${plan.harriers}`}
         </text>
       )}

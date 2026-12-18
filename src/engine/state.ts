@@ -23,6 +23,11 @@ export * from './ladder-state';
 export * from './hive-state';
 export * from './session-state';
 
+/** The sheets the game can be drawn on (ADR 0024): `system` follows the system's setting. */
+export const SHEETS = ['system', 'light', 'dark'] as const;
+export type Sheet = (typeof SHEETS)[number];
+export const isSheet = (value: unknown): value is Sheet => (SHEETS as readonly unknown[]).includes(value);
+
 export interface GameState {
   /** The one in-run currency (GLOSSARY.md, Honey). Nothing makes it until the shell (spec 02). */
   readonly honey: Num;
@@ -59,6 +64,8 @@ export interface GameState {
   readonly overrun: boolean;
   /** Whether the end of a session or breather sounds no chime. */
   readonly mute: boolean;
+  /** The sheet the game is drawn on (ADR 0024): the light one, the dark one, or the system's setting (the default). */
+  readonly sheet: Sheet;
   readonly openingSeen: boolean;
   /** The carried plate (spec 07, Disclosure): owed by a save that arrived already holding an option, seen once dismissed, never owed by a new game. */
   readonly carried: CarriedPlate;
@@ -204,6 +211,7 @@ export const initialState = (seed = 0, shell: ShellId = 'propylaia'): GameState 
   intentions: {},
   overrun: true,
   mute: false,
+  sheet: 'system',
   openingSeen: false,
   carried: 'never',
   carriedDeeds: 'never',

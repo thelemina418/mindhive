@@ -136,7 +136,7 @@ describe('the plate “The map” (#307)', () => {
     redraw();
     const plate = root.querySelector<HTMLElement>('.map-key')!;
     expect(root.querySelector('.grimoire-entry h3')?.textContent).toBe('The map');
-    expect(plate.getAttribute('style')).toContain('--shell: #d4808c');
+    expect(plate.getAttribute('style')).toContain('--shell: #5063ca');
     expect([...plate.querySelectorAll('h4')].map((h) => h.textContent)).toEqual(['Ground', 'Deposits', 'Hearts', 'The front', 'Buildings', 'Sites', 'Bees · 1 · 10 · 100']);
     expect(plate.querySelectorAll('.pit').length).toBe(3 + 6 + 6);
     expect(plate.querySelectorAll('.building:not(.site)')).toHaveLength(6);
