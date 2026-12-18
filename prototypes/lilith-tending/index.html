@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lilith's tending (prototype, round 6)</title>
+<title>Lilith's tending (prototype, round 7)</title>
 <style>
   :root { --bg: #0d0c0a; --panel: #15130f; --line: #3a3326; --gold: #d9a441; --gold-dim: #7d6330; --text: #e8dfcc; --muted: #9a907c; --rose: #d4808c; --bad: #d07a6c; --good: #9fbf6a; }
   * { box-sizing: border-box; }
@@ -70,15 +70,15 @@
   <div class="stat"><b id="ground">0</b><span>ground</span></div>
   <div class="stat"><b id="word">—</b><span id="toHer">front</span></div>
   <div class="stat"><b id="alarm" style="color:var(--rose)">0</b><span id="alarmNote">her alarm</span></div>
-  <div class="proto">PROTOTYPE · Lilith · round 6 · throwaway</div>
+  <div class="proto">PROTOTYPE · Lilith · round 7 · throwaway</div>
 </header>
 <main>
   <div id="mapwrap">
     <div id="goal"></div>
     <svg id="map"></svg>
-    <p class="note">Question for round 6: wax stands in walls now, and each wall needs a scaffold that costs honey. Is holding the front a scramble you can steer, and does it cost enough to feel? Her alarm rises one step for each cell the hive comes nearer her heart; with each step her husks come sooner and take more wax. A husk flies to the hive's cell on the front with the least wax and strikes it once: a cell with enough wax loses what the husk takes, from its outermost wall inward, and the husk dies; a cell with less is hers again, at half its hold. A wall the husk empties loses its scaffold. Workers lay wax in the walls that have a scaffold, three to a cell, each at the cell's warmth, for no honey. When a cell's walls are full and it has fewer than you keep, the hive raises the next scaffold as soon as the honey in hand covers it: a higher wall costs more, and every scaffold costs more at each step of her alarm. Under Wax, you say how many walls to keep. A cell holds three walls, and one more for each chandlery level. A cell just taken starts with walls enough for one husk, and one more for each chandlery level, scaffolds given. Wax processing, the strength kind, adds to the wax each worker lays. Workers and soldiers are one pool, split by the soldiers' share. Champions are trained from soldiers for honey, one to an armoury level. A building on a cell she takes stands down to a site, keeps its level and its point, and rises when the hive takes the cell again. The Heart is never struck. The hive runs only while a session runs, even with the tab hidden. Tending is frozen.</p>
+    <p class="note">Question for round 7: round 6's rules, with two things the hive now does by itself in a session. It keeps every wall a cell can hold, so a new chandlery level is used at once; and it trains a champion whenever an armoury has room and the honey in hand covers it, after the scaffolds. Both are tick boxes, on to begin with. Does the attempt run without those two being remembered, and does honey spent in a session leave enough for tending? The rules: wax stands in walls now, and each wall needs a scaffold that costs honey. Is holding the front a scramble you can steer, and does it cost enough to feel? Her alarm rises one step for each cell the hive comes nearer her heart; with each step her husks come sooner and take more wax. A husk flies to the hive's cell on the front with the least wax and strikes it once: a cell with enough wax loses what the husk takes, from its outermost wall inward, and the husk dies; a cell with less is hers again, at half its hold. A wall the husk empties loses its scaffold. Workers lay wax in the walls that have a scaffold, three to a cell, each at the cell's warmth, for no honey. When a cell's walls are full and it has fewer than you keep, the hive raises the next scaffold as soon as the honey in hand covers it: a higher wall costs more, and every scaffold costs more at each step of her alarm. Under Wax, the hive keeps every wall a cell can hold; untick the box to name a number yourself. A cell holds three walls, and one more for each chandlery level. A cell just taken starts with walls enough for one husk, and one more for each chandlery level, scaffolds given. Wax processing, the strength kind, adds to the wax each worker lays. Workers and soldiers are one pool, split by the soldiers' share. Champions are trained from soldiers for honey, one to an armoury level: by the hive in a session, or by you in tending with Train. A building on a cell she takes stands down to a site, keeps its level and its point, and rises when the hive takes the cell again. The Heart is never struck. The hive runs only while a session runs, even with the tab hidden. Tending is frozen.</p>
     <p class="note">Reading the map: held ground is brighter the warmer it is, and its number is its warmth. The Heart's warmth fades across every cell, and less across a cell the builders have built up (its inner rings are its level). A cell holds four workers and one more for each level. A building stands on one cell, which then holds no workers, a comb's apart: N nursery, L lodge, A armoury, C comb, Ch chandlery, with its level. The same mark faint and dashed is a site on her ground: it holds its point and waits for the hive to take the cell. ◆×4 and ◆×8 are deposits. Soldiers strike across an edge, four to an edge, each with the warmth of the cell it stands on; a struck edge is drawn bright. ★ is a champion: they stand together where the push points, and the ground they reach shows how many soldiers an edge takes there (6▲). An elite is a cell of hers with a bright inner ring and its word: stout (it holds half as much again), close (two soldiers to an edge, and a champion adds none), mending (her cells beside it recover twice as fast while it stands). A white dashed ring is your rally marker: soldiers and champions take the front nearest it first. On a cell of hers at the front, the bar is the strike against it and the tick is what she recovers: past the tick it is falling, and the time is how long it has left. A dashed cell holds even with every edge full. ● worker · ◆ builder · ▲ soldier · ○ nurse; paler soldiers behind an edge have no room at the front and harry the cell beyond it, which shows how much slower it recovers. On the hive's cells of the front, the row of small bars is the cell's walls: a pale bar is a wall as full as it is drawn, an empty outline is a scaffold with no wax yet, and a dot is a wall the cell could hold and has no scaffold for. The bars turn rose when the cell has less wax than a husk takes. The paler workers standing low on such a cell are laying wax. A rose dart leaving her heart is a husk, the rose dashed ring is the cell it will strike, and the time under her heart is when the next one leaves. A cell of hers marked ↩ has been lost to her that many times; rings on it are levels that still stand. A faint mark by the Heart is a bee with nothing to do.</p>
-    <p class="note">Lilith, round 6, 2026-12-17. Her deposits and elites are fixed, so every attempt meets the same ground.</p>
+    <p class="note">Lilith, round 7, 2026-12-18. Her deposits and elites are fixed, so every attempt meets the same ground.</p>
   </div>
   <aside>
     <div id="power"></div>
@@ -90,7 +90,8 @@
       <small id="splitNote"></small>
       <div class="row" id="idleRow" style="margin-top:6px"></div>
     </div>
-    <div class="line"><div>Champions <span id="champN"></span><small id="champNote"></small></div><div class="row" id="train"></div></div>
+    <div class="line" style="border-bottom:0;padding-bottom:2px"><div>Champions <span id="champN"></span><small id="champNote"></small></div><div class="row" id="train"></div></div>
+    <label class="lbl" style="display:flex;gap:6px;align-items:center;cursor:pointer;font-size:12px;color:var(--muted);justify-content:flex-end;border-bottom:1px solid var(--line);padding-bottom:8px"><input type="checkbox" id="autoTrain">in a session, train one whenever there is room and honey</label>
     <p class="note">Nurses and builders take new bees first, in this order, up to "new bees until"; ↑ and ↓ change the order, − sends a bee to wait with no caste and + takes one that waits. Hold Shift for five. Every other bee is a worker or a soldier, and the slider says how many of them are soldiers: the hive keeps to it as bees hatch, and moving it moves bees at once. With the box ticked, soldiers stop at what the front can use (its room, and ten more to harry the cell the push points at, which then recovers half as fast), and the rest are workers. Workers lay wax first, three to a cell of the front, and make honey otherwise; workers past the ground's room wait.</p>
 
     <h2>Push</h2>
@@ -98,7 +99,8 @@
     <div class="line"><div>Rally<small id="rallyNote"></small></div><div class="row" id="rally"></div></div>
 
     <h2>Wax <span class="muted" id="waxHead"></span></h2>
-    <div class="line"><div>Walls to keep<small id="keepNote"></small></div><div class="row" id="keep"></div></div>
+    <div class="line" style="border-bottom:0;padding-bottom:2px"><div>Walls to keep<small id="keepNote"></small></div><div class="row" id="keep"></div></div>
+    <label class="lbl" style="display:flex;gap:6px;align-items:center;cursor:pointer;font-size:12px;color:var(--muted);justify-content:flex-end;border-bottom:1px solid var(--line);padding-bottom:8px"><input type="checkbox" id="keepAll">every wall a cell can hold</label>
     <div class="line"><div>Her alarm<small id="herNote"></small></div></div>
 
     <h2>Buildings <span class="muted" id="buildPrice"></span></h2>
@@ -127,7 +129,7 @@
 <script src="sim.js"></script>
 <script>
 // The page: a thin shell over LT (sim.js). Saves to localStorage under a PROTOTYPE key so the hive survives reloads across real sessions.
-const KEY = 'PROTOTYPE-lilith-tending-6 (wipe me)';
+const KEY = 'PROTOTYPE-lilith-tending-7 (wipe me)';
 const $ = (id) => document.getElementById(id);
 const fmt = (n) => n >= 1e4 ? Math.round(n).toLocaleString() : n >= 100 ? Math.round(n).toString() : n >= 10 ? n.toFixed(1) : n.toFixed(2);
 const whole = (n) => Math.floor(n).toLocaleString();
@@ -155,7 +157,7 @@ const did = (text) => { G.did.push(text); save(); };
 // Each Begin writes a line of the play log: what the player set before leaving, and what they wanted.
 function logPlay(kind) {
   const s = G.run, pl = LT.plan(s);
-  G.plays.push({ kind, power: s.power, lost: s.stats.lost, lostAt: Object.keys(s.lost).map((k) => `${k}${s.lost[k] > 1 ? `×${s.lost[k]}` : ''}`), came: s.stats.came, broke: s.stats.broke, laying: pl.laying, every: pl.every, strike: pl.strike, alarm: pl.alarm, keep: pl.keep, wallMost: pl.wallMost, wax: pl.mineFront.map((k) => `${Math.round(s.cells[k].wax)}/${s.cells[k].scaf}`), share: s.share, stop: s.stopAtRoom, champions: s.champions, champRoom: LT.championRoom(s), scaffolds: s.stats.scaffolds, scaffoldHoney: Math.round(s.stats.scaffoldHoney), broken: s.stats.wallsBroken, made: Math.round(s.stats.honeyMade), harrying: pl.harried ? `${pl.harried.n} at ${pl.harried.cell}` : '0', attempt: s.attempt, at: s.time, wall: new Date().toISOString().slice(0, 16), castes: { ...s.castes }, unposted: s.unposted, targets: { ...s.targets }, fill: { ...s.fill }, order: [...s.order], rally: s.orders.rally, points: LT.freePoints(s), bought: s.bought, idle: pl.idleWorkers, sites: Object.keys(s.sites).map((k) => `${B[s.sites[k]].mark}@${k}`), push: s.orders.push, strength: { ...s.strength },
+  G.plays.push({ kind, power: s.power, lost: s.stats.lost, lostAt: Object.keys(s.lost).map((k) => `${k}${s.lost[k] > 1 ? `×${s.lost[k]}` : ''}`), came: s.stats.came, broke: s.stats.broke, laying: pl.laying, every: pl.every, strike: pl.strike, alarm: pl.alarm, keep: pl.keep, wallMost: pl.wallMost, wax: pl.mineFront.map((k) => `${Math.round(s.cells[k].wax)}/${s.cells[k].scaf}`), share: s.share, stop: s.stopAtRoom, champions: s.champions, champRoom: LT.championRoom(s), keepAll: s.keepAll, autoTrain: s.autoTrain, autoTrained: s.stats.autoTrained, trainHoney: Math.round(s.stats.trainHoney), scaffolds: s.stats.scaffolds, scaffoldHoney: Math.round(s.stats.scaffoldHoney), broken: s.stats.wallsBroken, made: Math.round(s.stats.honeyMade), harrying: pl.harried ? `${pl.harried.n} at ${pl.harried.cell}` : '0', attempt: s.attempt, at: s.time, wall: new Date().toISOString().slice(0, 16), castes: { ...s.castes }, unposted: s.unposted, targets: { ...s.targets }, fill: { ...s.fill }, order: [...s.order], rally: s.orders.rally, points: LT.freePoints(s), bought: s.bought, idle: pl.idleWorkers, sites: Object.keys(s.sites).map((k) => `${B[s.sites[k]].mark}@${k}`), push: s.orders.push, strength: { ...s.strength },
     buildings: s.buildings.map((b) => `${B[b.kind].mark}${b.level}@${b.cell}`), queue: s.queue.map((id) => B[LT.byId(s, id).kind].mark), did: G.did, honey: Math.round(s.honey), ground: LT.held(s).length, toHer: LT.toHer(s), note: G.note.trim() });
   G.did = []; G.note = ''; $('note').value = '';
 }
@@ -182,7 +184,7 @@ setInterval(tick, 1000);
 document.addEventListener('visibilitychange', tick);
 
 function playLog() {
-  return G.plays.map((p) => `attempt ${p.attempt} · ${clock(p.at)} played · ${p.wall} · ${p.kind}\n  workers ${p.castes.workers}, soldiers ${p.castes.soldiers} (share ${pct(p.share)}${p.stop ? ', no more than the front can use' : ', past the front too'}), builders ${p.castes.builders}, nurses ${p.castes.nurses}, champions ${p.champions} of ${p.champRoom}, no caste ${p.unposted}; workers with no ground ${p.idle}, workers laying wax ${p.laying}, soldiers harrying ${p.harrying}\n  Queen power ${p.power || 'none'}; her alarm ${p.alarm}: a husk every ${clock(p.every)}, taking ${p.strike} wax; husks so far ${p.came}: ${p.broke} died on the wax, ${p.lost} took a cell${p.lostAt.length ? ` (${p.lostAt.join(' ')})` : ''}\n  walls kept ${p.keep} of ${p.wallMost}; wax/scaffolds on the front ${p.wax.join(' ') || 'none'}; scaffolds raised so far ${p.scaffolds} for ${p.scaffoldHoney} honey of ${p.made} made; walls her husks broke ${p.broken}\n  new bees, in order: ${p.order.map((c) => `${c} ${p.fill[c] ? 'all its room' : `until ${p.targets[c]}`}`).join(', ')}, then workers and soldiers by the share\n  push ${p.push}, rally ${p.rally ? `${p.rally}${T.elites[p.rally] ? ` (${T.elites[p.rally]})` : p.rally === LT.HER_HEART ? ' (her heart)' : ''}` : 'none'}; did ${p.did.length ? p.did.join(', ') : 'nothing'}\n  strength foragers ${p.strength.workers}, craft ${p.strength.builders}, stingers ${p.strength.soldiers}, brood ${p.strength.nurses}, wax processing ${p.strength.wax}; buildings ${p.buildings.join(' ') || 'none'}; sites ${p.sites.join(' ') || 'none'}; build-up order ${p.queue.join(' ') || 'empty'}; points ${p.points} free, ${p.bought} bought; honey left ${p.honey}; ground ${p.ground}; ${p.toHer} to her heart${p.note ? `\n  wanted: ${p.note}` : ''}`).join('\n');
+  return G.plays.map((p) => `attempt ${p.attempt} · ${clock(p.at)} played · ${p.wall} · ${p.kind}\n  workers ${p.castes.workers}, soldiers ${p.castes.soldiers} (share ${pct(p.share)}${p.stop ? ', no more than the front can use' : ', past the front too'}), builders ${p.castes.builders}, nurses ${p.castes.nurses}, champions ${p.champions} of ${p.champRoom} (${p.autoTrain ? 'the hive trains them' : 'trained by hand'}; ${p.autoTrained} by the hive so far, ${p.trainHoney} honey on training), no caste ${p.unposted}; workers with no ground ${p.idle}, workers laying wax ${p.laying}, soldiers harrying ${p.harrying}\n  Queen power ${p.power || 'none'}; her alarm ${p.alarm}: a husk every ${clock(p.every)}, taking ${p.strike} wax; husks so far ${p.came}: ${p.broke} died on the wax, ${p.lost} took a cell${p.lostAt.length ? ` (${p.lostAt.join(' ')})` : ''}\n  walls kept ${p.keep} of ${p.wallMost}${p.keepAll ? ' (every wall)' : ' (by the number)'}; wax/scaffolds on the front ${p.wax.join(' ') || 'none'}; scaffolds raised so far ${p.scaffolds} for ${p.scaffoldHoney} honey of ${p.made} made; walls her husks broke ${p.broken}\n  new bees, in order: ${p.order.map((c) => `${c} ${p.fill[c] ? 'all its room' : `until ${p.targets[c]}`}`).join(', ')}, then workers and soldiers by the share\n  push ${p.push}, rally ${p.rally ? `${p.rally}${T.elites[p.rally] ? ` (${T.elites[p.rally]})` : p.rally === LT.HER_HEART ? ' (her heart)' : ''}` : 'none'}; did ${p.did.length ? p.did.join(', ') : 'nothing'}\n  strength foragers ${p.strength.workers}, craft ${p.strength.builders}, stingers ${p.strength.soldiers}, brood ${p.strength.nurses}, wax processing ${p.strength.wax}; buildings ${p.buildings.join(' ') || 'none'}; sites ${p.sites.join(' ') || 'none'}; build-up order ${p.queue.join(' ') || 'empty'}; points ${p.points} free, ${p.bought} bought; honey left ${p.honey}; ground ${p.ground}; ${p.toHer} to her heart${p.note ? `\n  wanted: ${p.note}` : ''}`).join('\n');
 }
 
 function showReport() {
@@ -199,7 +201,7 @@ function showReport() {
   if (r.came) rows.splice(2, 0, ['Her husks', `${r.came} came · ${r.broke} died on the wax`]);
   if (r.lost.length) rows.splice(r.came ? 3 : 2, 0, ['<span class="warn">Lost to her husks</span>', r.lost.map(([k, n]) => `${k}${n > 1 ? ` ×${n}` : ''}`).join(' · ')]);
   if (r.waxLaid >= 1 || r.scaffolds) rows.splice(2, 0, ['Wax laid', whole(r.waxLaid)], ['Scaffolds raised', `${r.scaffolds} · ${whole(r.scaffoldHoney)} honey${r.honey > 0 ? ` (${pct(r.scaffoldHoney / r.honey)} of the honey made)` : ''}`], ['Walls her husks broke', r.wallsBroken]);
-  if (r.trained) rows.push(['Champions trained', r.trained]);
+  if (r.trained) rows.push(['Champions trained', `${r.trained}${r.autoTrained ? ` (${r.autoTrained} by the hive)` : ''} · ${whole(r.trainHoney)} honey${r.honey > 0 ? ` (${pct(r.trainHoney / r.honey)} of the honey made)` : ''}`]);
   if (r.deployed) rows.push(['Sites raised', r.deployed]);
   if (r.raised || r.raiseHoney > 1) rows.push(['Building levels built up', r.raised], ['Honey spent on them', fmt(r.raiseHoney)]);
   if (r.raiseWaited > 60) rows.push(['Building up waited for honey', `${Math.round(r.raiseWaited / 60)} min`]);
@@ -477,6 +479,8 @@ function renderPanel(p) {
   $('champNote').textContent = cRoom ? 'each lets one more soldier strike across every edge where the champions stand · an armoury has room for one a level' : 'an armoury has room for one a level: none stands';
   $('train').innerHTML = '';
   $('train').appendChild(button(s.champions >= cRoom ? (cRoom ? 'No room' : 'No armoury') : `Train · ${whole(cPrice)}`, false, f || s.champions >= cRoom || s.honey < cPrice || pool < 1, () => { act({ type: 'train' }); did(`Champion trained (${whole(cPrice)})`); }));
+  $('autoTrain').checked = s.autoTrain; $('autoTrain').disabled = f;
+  $('autoTrain').onchange = (e) => { act({ type: 'autoTrain', value: e.target.checked }); did(e.target.checked ? 'Champions train themselves' : 'Champions trained by hand only'); };
   const rk = p.rally;
   $('rallyNote').textContent = rk ? `on ${rname(rk)}: soldiers and champions take the front nearest it first` : 'none: click a cell of hers, then Rally here';
   $('rally').innerHTML = '';
@@ -484,7 +488,9 @@ function renderPanel(p) {
   // Wax: how many walls to keep, what the next scaffolds cost, and her alarm.
   $('keep').innerHTML = '';
   const kn = document.createElement('span'); kn.className = 'n'; kn.textContent = `${p.keep} of ${p.wallMost}`;
-  $('keep').append(button('−', false, f || p.keep < 1, () => { act({ type: 'keep', value: p.keep - 1 }); did(`Walls to keep ${G.run.keep}`); }, 'step'), kn, button('+', false, f || p.keep >= p.wallMost, () => { act({ type: 'keep', value: p.keep + 1 }); did(`Walls to keep ${G.run.keep}`); }, 'step'));
+  $('keep').append(button('−', false, f || s.keepAll || p.keep < 1, () => { act({ type: 'keep', value: p.keep - 1 }); did(`Walls to keep ${G.run.keep}`); }, 'step'), kn, button('+', false, f || s.keepAll || p.keep >= p.wallMost, () => { act({ type: 'keep', value: p.keep + 1 }); did(`Walls to keep ${G.run.keep}`); }, 'step'));
+  $('keepAll').checked = s.keepAll; $('keepAll').disabled = f;
+  $('keepAll').onchange = (e) => { act({ type: 'keepAll', value: e.target.checked }); did(e.target.checked ? 'Walls to keep: every wall' : `Walls to keep ${G.run.keep}, by the number`); };
   const prices = []; for (let i = 1; i <= p.wallMost; i++) prices.push(i <= p.keep ? whole(LT.scaffoldPrice(s, i)) : `<span style="opacity:.45">${whole(LT.scaffoldPrice(s, i))}</span>`);
   $('keepNote').innerHTML = `on each of the hive's cells of the front · a scaffold costs, from the first wall out: ${prices.join(' · ')} honey now` + (p.keep < p.wallMost && p.mineFront.length ? ` · keeping ${p.keep + 1} would cost about ${whole(p.mineFront.reduce((n, k) => { for (let i = Math.max(s.cells[k].scaf, p.keep) + 1; i <= p.keep + 1; i++) n += LT.scaffoldPrice(s, i); return n; }, 0))} more on the front's ${cells(p.mineFront.length)} as they stand` : '') + (s.stats.scaffolds ? ` · so far ${s.stats.scaffolds} raised for ${whole(s.stats.scaffoldHoney)}, ${pct(s.stats.scaffoldHoney / Math.max(1, s.stats.honeyMade))} of the honey made` : '');
   const lowest = p.weakest ? s.cells[p.weakest].wax : 0;
@@ -631,7 +637,7 @@ function renderHeader(p) {
   const waiting = !frozen() && (ui.placing ? `Placing ${B[ui.placing].label.toLowerCase()}` : ui.moving != null ? `Moving ${B[LT.byId(s, ui.moving).kind].label.toLowerCase()}` : null);
   if (waiting) { goal.append(ui.placing ? `${waiting}: click a cell. On held ground it stands at once${ui.placing === 'comb' ? '' : ', and its workers leave'}; on her ground it is a site, which holds its point until the hive takes the cell. A building on the front stands down if she takes its cell.` : `${waiting}: click a held cell with no building.`, button('Cancel', false, false, () => { ui.placing = null; ui.moving = null; render(); }, 'small')); }
   else goal.textContent = s.fallen ? 'Swarm' : !s.power ? 'Choose the Queen power carried from Naamah' : "Take Lilith's heart";
-  document.title = G.session ? `${clock(G.session.planned - G.session.done)} · ${w} · Lilith` : "Lilith's tending (prototype, round 6)";
+  document.title = G.session ? `${clock(G.session.planned - G.session.done)} · ${w} · Lilith` : "Lilith's tending (prototype, round 7)";
 }
 function render() { const p = LT.plan(G.run); renderHeader(p); renderMap(p); renderPanel(p); }
 

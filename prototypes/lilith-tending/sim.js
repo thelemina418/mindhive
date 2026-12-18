@@ -1,9 +1,11 @@
-// PROTOTYPE, throwaway. Lilith's tending, round 6, as a pure module: no DOM, no clock.
+// PROTOTYPE, throwaway. Lilith's tending, round 7, as a pure module: no DOM, no clock.
 // The rules are Naamah's as folded into the specs ("The tended hive"), on Lilith's formation, with the comb, sites and a push toward deposits.
 // Push back is the author's idea from round 4: her heart sends husks (her bees), and a husk strikes the hive's cell of the front with the least wax.
 // Round 5: workers lay the wax; a cell she takes back comes at half hold; her husks strike harder nearer her heart (her alarm).
 // Round 6: wax stands in walls, each on a scaffold that costs honey; the player says how many walls to keep; a cell just taken starts with walls for one husk, and one more
-// for each chandlery level; workers and soldiers are split by one share; champions are trained from soldiers for honey. Rounds 2 to 5 are in round-2/ … round-5/.
+// for each chandlery level; workers and soldiers are split by one share; champions are trained from soldiers for honey.
+// Round 7: the hive keeps every wall a cell can hold unless the player names a number, and trains champions by itself in a session as the armouries make room.
+// Rounds 1 to 6 are in round-1/ … round-6/.
 // The page calls step() once a played second and act() with tending actions.
 // Sets globalThis.LT (the repo is an ES-module package, so Node scripts require() this file and read globalThis.LT).
 (function (root) {
@@ -130,7 +132,7 @@
     const start = { ...T.start };
     if (power === 'fecund') for (const c of CASTES) start[c] = Math.round(start[c] * T.queen.fecund);
     return {
-      v: 6, attempt: attempt || 1, time: 0, cells, honey: T.startHoney + (power === 'viaticum' ? T.queen.viaticum : 0), bees: CASTES.reduce((n, c) => n + start[c], 0), hatching: 0,
+      v: 7, attempt: attempt || 1, time: 0, cells, honey: T.startHoney + (power === 'viaticum' ? T.queen.viaticum : 0), bees: CASTES.reduce((n, c) => n + start[c], 0), hatching: 0,
       // `power`: the Queen power carried from Naamah, chosen before the first session; null until then.
       power: power || null,
       castes: start, unposted: 0,
@@ -139,7 +141,8 @@
       // `share`: the soldiers' share of the workers and soldiers together. The hive keeps to it every second. `stopAtRoom`: never more soldiers than the front can use: its room, and enough to harry as far as harrying goes.
       share: T.start.soldiers / (T.start.soldiers + T.start.workers), stopAtRoom: true,
       // `keep`: how many walls the hive keeps on each of its cells of the front, as far as the cell can hold. `champions`: trained so far.
-      keep: T.wax.walls, champions: 0,
+      // `keepAll`: keep every wall a cell can hold, so the number follows the chandlery. `autoTrain`: in a session, train a champion whenever an armoury has room and the honey is there.
+      keep: T.wax.walls, keepAll: true, champions: 0, autoTrain: true,
       // `rally`: a cell of hers the player has marked, or none. Soldiers and champions take the front nearest it first.
       orders: { push: 'wide', rally: null },
       // Buildings: { id, kind, cell, level, work }. `queue` is the build-up order: the ids of buildings to build up a level, in sequence.
@@ -151,7 +154,7 @@
       fallen: false, fallenAt: null, lastTaken: 0, lastLost: null,
       // `lost`: cell → how many times she has taken it back.
       lost: {},
-      stats: { lost: 0, came: 0, broke: 0, waxLaid: 0, scaffolds: 0, scaffoldHoney: 0, wallsBroken: 0, trained: 0, trainHoney: 0, taken: 0, levels: 0, honeyMade: 0, honeySpent: 0, hatched: 0, stalled: 0, raised: 0, raiseHoney: 0, raiseWaited: 0, harried: 0, deployed: 0 },
+      stats: { lost: 0, came: 0, broke: 0, waxLaid: 0, scaffolds: 0, scaffoldHoney: 0, wallsBroken: 0, trained: 0, autoTrained: 0, trainHoney: 0, taken: 0, levels: 0, honeyMade: 0, honeySpent: 0, hatched: 0, stalled: 0, raised: 0, raiseHoney: 0, raiseWaited: 0, harried: 0, deployed: 0 },
       log: [],
     };
   }
@@ -185,6 +188,15 @@
   // Champions: an armoury has room for one a level. Past their room they are soldiers again.
   const championRoom = (s) => s.buildings.reduce((n, b) => n + (b.kind === 'armoury' ? b.level : 0), 0);
   const championPrice = (s) => Math.round(T.champion.price * Math.pow(T.champion.growth, s.champions));
+  // Train one champion from a soldier (a worker if there is none): honey, a bee, and room in an armoury. True if one was trained.
+  const train1 = (s) => {
+    const price = championPrice(s);
+    if (s.champions >= championRoom(s) || s.honey < price || s.castes.soldiers + s.castes.workers < 1) return false;
+    s.honey -= price; s.stats.honeySpent += price; s.stats.trainHoney += price; s.stats.trained++;
+    if (s.castes.soldiers > 0) s.castes.soldiers--; else s.castes.workers--;
+    s.champions++;
+    return true;
+  };
   const standDown = (s) => { const over = s.champions - championRoom(s); if (over > 0) { s.champions -= over; s.castes.soldiers += over; } };
   // The hive's cells of the front: held cells beside a cell of hers. The Heart is not counted: her husks never strike it.
   const hiveFront = (s) => KEYS.filter((k) => k !== HEART && s.cells[k].side === 'hive' && NB[k].some((n) => s.cells[n].side === 'shell'));
@@ -201,7 +213,7 @@
   const wallCap = (s) => T.wax.walls + T.buildings.chandlery.walls * chandleryLevels(s);
   const waxCap = (s) => wallCap(s) * T.wax.wall;
   // Walls the hive keeps on a cell of the front: the player's number, as far as a cell can hold.
-  const keepOf = (s) => Math.max(0, Math.min(s.keep, wallCap(s)));
+  const keepOf = (s) => s.keepAll ? wallCap(s) : Math.max(0, Math.min(s.keep, wallCap(s)));
   // Walls a cell just taken starts with, scaffolds and wax given: enough for one husk, and one more for each chandlery level.
   const startWalls = (s) => Math.min(wallCap(s), Math.ceil(herStrike(s) / T.wax.wall) + T.buildings.chandlery.walls * chandleryLevels(s));
   // The honey a cell's `n`th wall's scaffold costs now, or at another alarm.
@@ -429,6 +441,8 @@
       if (s.honey < price) continue;
       s.honey -= price; c.scaf++; s.stats.scaffolds++; s.stats.scaffoldHoney += price; s.stats.honeySpent += price;
     }
+    // Champions train themselves, after the scaffolds, when the player has left that on.
+    if (s.autoTrain) while (train1(s)) s.stats.autoTrained++;
     // Her heart sends a husk toward the hive's cell of the front with the least wax.
     s.nextBee--;
     if (s.nextBee <= 0) {
@@ -514,16 +528,13 @@
       case 'share': s.share = Math.max(0, Math.min(1, Math.round(a.value * 20) / 20)); break;
       case 'stopAtRoom': s.stopAtRoom = !!a.value; break;
       // How many walls the hive keeps on each of its cells of the front.
-      case 'keep': s.keep = Math.max(0, Math.min(wallCap(s), Math.round(a.value))); break;
+      case 'keep': s.keep = Math.max(0, Math.min(wallCap(s), Math.round(a.value))); s.keepAll = false; break;
+      // Keep every wall a cell can hold, or go back to a number: the number starts at what was being kept.
+      case 'keepAll': if (!a.value) s.keep = keepOf(s); s.keepAll = !!a.value; break;
+      case 'autoTrain': s.autoTrain = !!a.value; break;
       // Train a champion from a soldier, or `n` of them: honey, a soldier, and room in an armoury.
       case 'train': {
-        for (let i = 0; i < (a.n || 1); i++) {
-          const price = championPrice(s);
-          if (s.champions >= championRoom(s) || s.honey < price || s.castes.soldiers + s.castes.workers < 1) break;
-          s.honey -= price; s.stats.honeySpent += price; s.stats.trainHoney += price; s.stats.trained++;
-          if (s.castes.soldiers > 0) s.castes.soldiers--; else s.castes.workers--;
-          s.champions++;
-        }
+        for (let i = 0; i < (a.n || 1); i++) if (!train1(s)) break;
         break;
       }
       // One more point of the allowance.
@@ -594,7 +605,7 @@
     hatched: s.stats.hatched - before.stats.hatched, raised: s.stats.raised - before.stats.raised,
     raiseHoney: s.stats.raiseHoney - before.stats.raiseHoney, raiseWaited: s.stats.raiseWaited - before.stats.raiseWaited, deployed: s.stats.deployed - before.stats.deployed,
     came: s.stats.came - before.stats.came, broke: s.stats.broke - before.stats.broke, waxLaid: s.stats.waxLaid - before.stats.waxLaid,
-    scaffolds: s.stats.scaffolds - before.stats.scaffolds, scaffoldHoney: s.stats.scaffoldHoney - before.stats.scaffoldHoney, wallsBroken: s.stats.wallsBroken - before.stats.wallsBroken, trained: s.stats.trained - before.stats.trained,
+    scaffolds: s.stats.scaffolds - before.stats.scaffolds, scaffoldHoney: s.stats.scaffoldHoney - before.stats.scaffoldHoney, wallsBroken: s.stats.wallsBroken - before.stats.wallsBroken, trained: s.stats.trained - before.stats.trained, autoTrained: s.stats.autoTrained - before.stats.autoTrained, trainHoney: s.stats.trainHoney - before.stats.trainHoney,
     lost: Object.keys(s.lost).map((k) => [k, s.lost[k] - ((before.lost || {})[k] || 0)]).filter((x) => x[1] > 0), taken: s.stats.taken - before.stats.taken,
     stalled: s.stats.stalled - before.stats.stalled, harried: s.stats.harried - before.stats.harried, toHer: [before.toHer, toHer(s)], fell: !before.fallen && s.fallen,
   });

@@ -1,24 +1,65 @@
 # Lilith's tending (PROTOTYPE, throwaway)
 
-The second prototype ADR 0019 asks for. Naamah's (`prototypes/naamah-tending/`, branch `prototype/naamah-tending`) settled the tended hive over six played rounds, and its rules are the specs' **The tended hive** sections. This one plays those rules on Lilith, the first shell of about three hours, and plays what Naamah's left out. Its only output is the verdicts at the foot of this file. Nothing here is the rewrite's code.
+**Stopped by the author on 2026-12-18**, after six played rounds; its rules are folded into the specs (ADR 0023). The second prototype ADR 0019 asks for. Naamah's (`prototypes/naamah-tending/`, branch `prototype/naamah-tending`) settled the tended hive over six played rounds, and its rules are the specs' **The tended hive** sections. This one plays those rules on Lilith, the first shell of about three hours, and plays what Naamah's left out. Its only output is the verdicts at the foot of this file. Nothing here is the rewrite's code.
 
 Run: `python3 -m http.server --bind 127.0.0.1 4471 -d prototypes/lilith-tending`, or open `index.html` directly.
 
 - `sim.js`: the simulation, pure (no DOM, no clock), every number in `T` at its top. It sets `globalThis.LT`.
-- `index.html`: the page over it. Saved in localStorage under `PROTOTYPE-lilith-tending-6 (wipe me)`.
+- `index.html`: the page over it. Saved in localStorage under `PROTOTYPE-lilith-tending-7 (wipe me)`.
+- `round-6/`: the rules round 6's verdict was played on (her alarm, wax in walls on scaffolds that cost honey, walls to keep set by hand, the soldiers' share, champions trained by hand). Saved under `PROTOTYPE-lilith-tending-6 (wipe me)`.
 - `round-4/`: the rules round 4's verdict was played on (her bees, wax laid by soldiers, a switch between laying wax and striking). Saved under `PROTOTYPE-lilith-tending-4 (wipe me)`.
 - `round-5/`: the rules round 5's verdict was played on (workers lay wax for a little honey, a switch between wax and honey first, a chandlery that raises what a cell holds). Saved under `PROTOTYPE-lilith-tending-5 (wipe me)`.
 - `round-3/`: the rules round 3's verdict was played on (her press on fresh ground, guards the player posts, wax that makes fresh ground last). Saved under `PROTOTYPE-lilith-tending-3 (wipe me)`, so a hive begun on round 3 goes on at `round-3/index.html`.
 - `round-2/`: the rules round 2's verdict was played on (guards post themselves, a building keeps its ground). Saved under `PROTOTYPE-lilith-tending-2 (wipe me)`.
 - `round-1/`: the rules round 1's verdict was played on (no push back). Saved under `PROTOTYPE-lilith-tending-1 (wipe me)`.
 
-## Round 6's question
+## Round 7's question
+
+**With the hive keeping its walls and training its champions by itself, does an attempt run without those two being remembered, and does honey spent in a session leave enough for tending?**
+
+Round 6's verdict: the walls do their job, and the two things the player had to remember, raising the walls to keep and training champions, were forgotten for most of the attempt (**Verdict**, round 6). Round 7 is round 6 with those two done by the hive. It was built on the verdict alone, before the questions on it were answered, because the author asked for both.
+
+## What round 7 plays
+
+Everything round 6 played, and:
+
+- **The hive keeps every wall a cell can hold.** A tick box under Walls to keep, on to begin with. A new chandlery level is used from the second it stands. Unticked, the number is the player's again, as in round 6, starting from what was being kept.
+- **The hive trains its champions.** A tick box under Champions, on to begin with: in a session, whenever an armoury has room, the honey in hand covers the price and there is a soldier, one is trained. Scaffolds are paid first in the same second. In tending nothing is trained without the `Train` button, so the honey there is the player's to plan with.
+- The report gives the honey spent on training and how many the hive trained; the play log says which way each box stands.
+
+Nothing else is changed: no number in `T`, no rule of her husks, the walls or the share.
+
+## What to watch for (round 7)
+
+- **Honey in hand at a tending.** The hive now spends on scaffolds and on champions while a session runs. The seventh to ninth champions cost 8,503 to 27,550 each; does a tending still open with enough to buy what you wanted?
+- **Whether either box is ever unticked**, and why.
+- **Cells lost.** Round 6's aim was three to eight in a well-tended attempt, and none was lost. With champions trained on time the hive reaches the ground where her husks strike hardest sooner, with less strength bought.
+- **Length.** Round 6 fell at 209:24.
+
+## What the scripted players showed (round 7)
+
+25-minute sessions, Fecund, the same players as round 6.
+
+- **The reference player** (every wall, champions by the hive): falls at **183:43**, one cell lost (`11,2`, at 171:53), 120 scaffolds for 142,452 honey of 939,994 made (15.2%).
+- **The same player with both boxes off**, raising the walls to keep and training in tending only: 193:36, two lost, 10.0%. This is round 6's reference to the second, so round 7 with the boxes off is round 6. The ten minutes between the two are inside the scripts' noise (about twelve minutes either way).
+- **Round 6's played log with the two boxes on** is the better measure, since it is a person's play: she falls at about **185** (183:43 to 185:55 over three ways of running it), 24 minutes sooner than played, with one or two cells lost. Training alone brings 25 of those minutes; keeping every wall alone brings none (211:23). The log's later purchases do not all fit, since the honey differs, so this is a rough figure.
+- Keeping three or four walls by the number: 180:14 and 181:31, one lost, 3.1% and 4.2% of the honey. As in round 6, walls past the third buy little in the scripts.
+- Share 25%: 191:41. Share 60%: 189:34, two lost. Past what the front can use: 192:57.
+- No champions trained, and no armoury: she stands, two cells from her heart, as in round 6.
+- 50-minute sessions: 210:10, two lost. No Queen power: 208:34. Buildings on the front: 175:25.
+- The page was driven in a headless browser through a whole attempt (185:49, three lost): no errors; the walls to keep went from 3 to 6 with the chandlery by themselves; the hive trained 7 of 9 champions, the other two by the button; a box unticked stayed off until ticked.
+
+## Round 6
+
+Kept as it was written before it was played.
+
+### Its question
 
 **Wax stands in walls, and each wall's scaffold costs honey. Is holding the front a scramble the player can steer, and does it cost enough to feel?**
 
 Round 5's verdict: her husks never took a cell, wax cost four parts in a thousand of the honey made, and the switch was never touched. Fourteen questions were asked and answered before this round was built (**Verdict**, round 5).
 
-## What round 6 plays
+### What round 6 plays
 
 Round 5's push back stands: her heart sends a husk at a cadence, it flies to the hive's cell on the front with the least wax and strikes it once, a cell with enough wax loses what the husk takes and the husk dies, and a cell with less is hers again at half its hold. Changed:
 
@@ -42,7 +83,7 @@ Left as they were: the level caps, nurses and builders hatching into their caste
 
 How this differs from the glossary: Alarm, wall, scaffold and husk are not in it. Its Armoury keeps one champion, whose reach grows with the armoury's level; here a level is room for one champion, and each is paid for. Its Push back, Guard and Wax are as round 4's section says.
 
-## What to watch for (round 6)
+### What to watch for (round 6)
 
 1. **The scramble.** After taking a cell, did you watch its walls? Did a cell ever feel in danger, and could you do anything about it?
 2. **Walls to keep.** Did you raise it, and could you tell what the extra walls bought? The scripted players get as far keeping three as keeping six.
@@ -52,7 +93,7 @@ How this differs from the glossary: Alarm, wall, scaffold and husk are not in it
 6. **Champions for honey.** Was training one a choice, or a button to press whenever it lit?
 7. **The length.** The scripted players take 175 to 220 minutes. Round 5 took you 169.
 
-## What the scripted players showed (round 6)
+### What the scripted players showed (round 6)
 
 Not a verdict. Sessions of 25 minutes and Fecund. The player all the others vary: a nursery, an armoury, a lodge, a chandlery and a comb, then more of the first four but the chandlery; every wall kept; champions trained when the honey is there; all five strength kinds; the share at 40% with the box ticked; buildings kept off the front; all its honey spent at each tending.
 
@@ -598,4 +639,43 @@ Decided for the game, and folded into the glossary, ADRs 0020 to 0022, specs 06 
 
 ### Round 6
 
-Not yet played.
+Played on 2026-12-17 and 18, to the end: **Lilith falls at 209:24**, on the first attempt, with Fecund. Nine sessions of 25 minutes, the last ended by her fall. The author's words:
+
+> Wallkeep and champion training need automation during focus. I kept forgetting to do it. Overall though the wax walls seem to do their job. I didn't get taken but got close and I was playing trying not to be.
+>
+> A couople interactions I think have potential -
+> - Buffs and enemies that debuff warmth could be an interesting interaction
+> - I like the idea of lodge and builders to scale up, more on one tile and loosen the limit on builders? tied in with the one above but extend tail of upgrades for cells - probably not a prototpye thing but getting me thinking
+
+What the log shows, replayed move for move in the sim (the honey left at each of the nine tendings matches to within one, and she falls at 209:24 with 143,787 honey):
+
+- **Her husks never took a cell.** 64 came and 64 died on the wax; they broke 98 walls. The nearest was at 201:18: the cell her husk struck had 290 wax against the 235 it took, 1.23 husks' worth. One other landing was under one and a half (327 against 221 at 190:46). Until 150:00 no husk landed on a cell with less than two husks' worth.
+- **Scaffolds cost 118,281 honey of 1,023,350 made, 11.6%**: the tenth round 6 aimed at. By session: 15%, 10%, 10%, 29%, 11%, 13%, 13%, 11%, 6%. The 29% is the session that began with the walls to keep raised from 4 to 5.
+- **The walls to keep were below what a cell could hold for 42 of the 209 minutes.** The number was raised at three tendings (4 at 50:00, 5 at 75:00, 6 at 125:00). The chandlery's second and third levels stood during a session, and the number waited for the next tending.
+- **An armoury had room for a champion nobody trained for 133 of the 209 minutes.** Two champions from 100:00 to 200:00, with room for 4 at 125:00, 6 at 150:00 and 7 at 175:00. Seven were trained together at the last tending, for 60,975 honey, and she fell 9:24 later.
+- **The share stayed at 40% throughout.** Until 100:00 the share set the soldiers (43 of 108). From 125:00 the tick box did: 16 to 38 soldiers of 169 to 395, with ten harrying.
+- **The push, the rally marker and the order of new bees were never touched.**
+- **Honey made in each session**: 2,252; 8,218; 22,420; 28,439; 95,324; 156,086; 243,972; 326,370; 140,269 (in 9:24). At the fall 143,787 was unspent.
+- **What was left to buy at the fall**: a point for 305,559, a tenth champion for 49,590 (no room for it), and the five strength kinds from 17,127 (foragers) to 86,703 (wax processing). Every building but the comb stood at level 3, eight in all.
+- **Bees at the fall**: 432, of them 372 workers, 20 of those with no ground.
+- **It ran 40 minutes longer than round 5** (168:49). Run again with the hive training champions as soon as there was room and honey, the same log falls at about 185, with one or two cells lost.
+
+Decided on this verdict, and built as round 7 before any question was answered, since the author asked for both: the hive keeps every wall a cell can hold, and trains champions by itself in a session.
+
+Nine questions were put to the author on 2026-12-18, each with a recommendation. The author's answer: "Stop Lilith here - I don't think the need the feel of the boxes - agree all".
+
+Decided on this verdict:
+
+1. **Walls to keep** is a tick box, on to begin with, for every wall a cell can hold; unticked, the number is the player's. As built in round 7, and not played.
+2. **The hive trains its champions in a session**, one whenever there is room, honey and a soldier, after the scaffolds; never in tending, where `Train` stays. As built in round 7, and not played.
+3. **Lilith's prototype stops here**, as Naamah's did at six rounds. Round 7 is not played.
+4. **No housing**: no limit on the bees. The ground's room already limits what workers can do.
+5. **The share slider stays**, with its tick box, to be judged again in the app.
+6. **Things that raise and lower warmth** are parked (`docs/design/parked.md`), shaped as an elite kind that chills the hive's ground beside it, for a later shell.
+7. **The lodge and builders scaling further, and a longer tail of cell levels**, are parked with the level caps.
+8. **Lilith's target**: about 3:10, within 2:45 to 3:30, in 25-minute sessions.
+9. **Lilith's rules are folded into the specs**, on 2026-12-18: ADR 0023, the glossary, the **The tended hive** sections of specs 02, 04 and 05, spec 06's **Lilith, as played**, the progression map and `docs/design/tending-ledger.md`, on the documents branch.
+
+### Round 7
+
+Not played. The author stopped Lilith's prototype on 2026-12-18 (round 6's verdict, above). The two things it adds are folded into the specs as decided and not played.
