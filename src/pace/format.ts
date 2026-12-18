@@ -7,16 +7,13 @@ import type { Imported } from './planets';
 import { MAX_GAP_HOURS } from './gaps';
 import { CLIMBED, FALLS, MILESTONES, type Attempt, type PaceReport } from './run';
 import { ACHIEVEMENT_NAME, LAST_NAMED, queenReadout, shellById, strengthReadout, type QueenPower } from '../engine/engine';
-import { AFFORD_AT_MOST, before, burst, busiestHourAfterFirst, clock, fallMissed, fallOf, fewLevels, FIRST_GROUND_MINUTES, FIRST_SESSION_MINUTES, fortMoved, into, missed, ownTime, prose, ratioOf, ratioWords, shop, TREND, TREND_FROM } from './targets';
+import { AFFORD_AT_MOST, before, burst, busiestHourAfterFirst, clock, fallMissed, fallOf, fewLevels, FIRST_GROUND_MINUTES, FIRST_SESSION_MINUTES, into, missed, ownTime, prose, ratioOf, ratioWords, shop, TREND, TREND_FROM } from './targets';
 
 /** Credited hours to one decimal place. */
 const h = (hours: number): string => `${hours.toFixed(1)}h`;
 
 const miss = (bad: boolean): string => (bad ? ' ✗' : '');
 const ends = (bad: boolean): string => (bad ? ' ✗' : '.');
-
-/** Whether the run is long enough to judge the fort moves after the first hour, and none changed anything. */
-const fortMissed = (report: PaceReport): boolean => report.credited > 1 && !fortMoved(report);
 
 /** The strength levels the plain player bought in all its tendings, by kind, then the allowance points. */
 const bought = (report: PaceReport): { kinds: { name: string; level: number }[]; points: number } => {
@@ -126,9 +123,6 @@ export function formatReport(report: PaceReport, seed: number, imported?: Import
   for (const r of report.farming) lines.push(`  ${rungWords(r)}${ends(!nextBetter(r))}`);
   lines.push(`Ground held at each credited hour from 0 · ${report.ground.join(' · ')}`);
   lines.push(`Ground changed hands each credited hour (counted, not judged) · ${report.changes.join(' · ')}`);
-  lines.push(`Tendings whose fort move changed its cell, each credited hour · ${report.fortMoves.join(' · ')}`);
-  const moves = report.fortMoves.slice(1).reduce((n, m) => n + m, 0);
-  lines.push(`After the first hour, the fort moved in ${moves} ${moves === 1 ? 'tending' : 'tendings'} (target at least 1)${ends(fortMissed(report))}`);
   lines.push(`Levels bought by kind · ${boughtWords(report)}`);
   const unbought = bought(report).kinds.filter((k) => k.level === 0);
   if (unbought.length > 0) lines.push(`Never bought · ${unbought.map((k) => k.name).join(' · ')}`);
@@ -189,7 +183,6 @@ export function formatGrid(rows: readonly GridRow[]): string[] {
     'Queen powers bought',
     'Levels bought',
     'Fallback buys',
-    'Fort moves after the first hour (at least one)',
     'Honey/s ever 0',
     'Changes of hands, busiest hour after the first (counted)',
     ...PLANET_HEADS,
@@ -226,7 +219,6 @@ export function formatGrid(rows: readonly GridRow[]): string[] {
       powerWords(report),
       boughtWords(report),
       String(report.fallbacks),
-      `${report.fortMoves.slice(1).reduce((n, m) => n + m, 0)}${miss(fortMissed(report))}`,
       report.honeyZero ? 'yes ✗' : 'no',
       String(busiestHourAfterFirst(report)),
       ...planetCells(report, imported),

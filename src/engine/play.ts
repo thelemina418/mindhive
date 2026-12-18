@@ -3,8 +3,9 @@
  * breather passes through `play`, and held away time only once the honesty
  * report credits it; tending and a paused session play nothing (engine.ts).
  * The simulation (spec 02, The tended hive, Each step) advances in whole
- * one-second steps: hatch, harvest, build up, strike, take and recover, then
- * raise a site (`raisable`). No shell pushes back until her push back is
+ * one-second steps: hatch, harvest, build up (the build-up order's first
+ * building, then the cells), strike, take and recover, train champions
+ * while the order stands, then raise a site (`raisable`). No shell pushes back until her push back is
  * built (#344). The hive's strength (spec 05) quickens the hatching (brood,
  * with the Queen's Quickening, spec 06) and each soldier's strike
  * (stingers); each planet's blessing (spec 07) one rate, read at the call's
@@ -15,21 +16,23 @@
  * its grid and holds.
  * Pure.
  */
-import { add, D, gte, sub } from './num';
-import { points, pointsUsed, price } from './buildings';
+import { add, D, sub } from './num';
 import { harvestOrder, harvestRate, hatchRate } from './hive';
 import { castesOf, hatchInto, roomIn, wholeBees, type Room } from './caste-mix';
-import { builderPosts, builtUp, warmthOf, wayToFront, type BuilderPost } from './warmth';
-import { byKey, fallen, frontOf, pushKey, shellRecovery, spurStrike, strikableFront, strikeOn, type FrontCell, type PushKey } from './front';
+import { builderPosts, builtUp, warmthOf, wayToFront, type BuilderPost, type Warmth } from './warmth';
+import { builderRates, nursing } from './workplaces';
+import { stintOn, worked as stintWorked } from './build-up';
+import { championPrice, trains } from './champions';
+import { championPost, championsRoomIn } from './champion-post';
+import { byKey, fallen, frontOf, pushKey, rank, shellRecovery, strikableFront, strikeOn, type FrontCell, type PushKey } from './front';
 import { depthOf, fullShellHold, heartOf, type Cell } from './map';
 import { shellOf, type Shell } from './shells';
 import { rallyInEffect } from './rally';
 import { defeat, tribute } from './ladder';
 import { harvesting, rateFactor } from './blessings';
-import { allowanceTotal, strikePerSoldier } from './strength';
+import { strikePerSoldier } from './strength';
 import { TUNING } from './tuning';
-import { forbids } from './vows';
-import type { BuildingKind, Buildings, CellLevels, GameState, VowId } from './state';
+import type { BuildingKind, BuildingLevels, Buildings, CellLevels, GameState, VowId } from './state';
 
 const STEP_MS = 1000;
 
@@ -61,26 +64,20 @@ function writeBack(cells: Record<string, Cell>, shell: readonly ShellCell[]): vo
   }
 }
 
-/** A site the hive may raise: its cell, its kind, and the honey and points it costs. */
+/** A site the hive may raise: its cell and its kind. */
 interface Site {
   readonly key: string;
   readonly kind: BuildingKind;
-  readonly price: number;
-  readonly points: number;
 }
 
 /**
- * The sites deployment looks at (spec 04, Raising): each on held ground, of a
- * kind no vow forbids (Unwalled's fort), whose points fit the allowance's
- * `free` points, nearest the Heart first (lowest depth, then key). The first
- * the honey covers is raised, so one it can't pay never holds the others back.
+ * The sites the hive may raise (spec 04, The tended hive, The allowance,
+ * placement and sites): each on held ground, nearest the Heart first (lowest
+ * depth, then key). A site already holds its points and waits for no honey.
  */
-function raisable(shell: Shell, cells: Readonly<Record<string, Cell>>, sites: Buildings, free: number, vows: readonly VowId[]): Site[] {
+function raisable(shell: Shell, cells: Readonly<Record<string, Cell>>, sites: Buildings): Site[] {
   const out: Site[] = [];
-  for (const [key, kind] of Object.entries(sites)) {
-    if (cells[key]?.side !== 'hive' || forbids(vows, kind) || points(kind) > free) continue;
-    out.push({ key, kind, price: price(shell, kind), points: points(kind) });
-  }
+  for (const [key, kind] of Object.entries(sites)) if (cells[key]?.side === 'hive') out.push({ key, kind });
   return out.sort((a, b) => depthOf(shell, a.key) - depthOf(shell, b.key) || byKey(a.key, b.key));
 }
 
@@ -103,57 +100,71 @@ export function play(state: GameState, seconds: number): GameState {
   const heart = heartOf(shell);
   const cells: Record<string, Cell> = { ...state.map.cells };
   const { orders } = state;
-  // Strength changes only in tending, so between calls: read once here, it holds for the whole play. So do the allowance and the blessings: focus splits a call where a planet reaches a level and plays each part at the levels it starts at (`creditAndPlay`), so a level counts from the next played second.
+  // Strength changes only in tending, so between calls: read once here, it holds for the whole play. So do the blessings: focus splits a call where a planet reaches a level and plays each part at the levels it starts at (`creditAndPlay`), so a level counts from the next played second.
   const each = strikePerSoldier(state);
-  const budget = allowanceTotal(state);
   const honeyBlessed = harvesting(state);
   const expansion = rateFactor(state, 'Mercury');
   const hatching = rateFactor(state, 'Jupiter');
-  let { brood, builders, nurses, played, gained, lost, cellsTaken, cellsLost, fellAt } = state.hive;
+  const rally = rallyInEffect(state);
+  let { brood, builders, nurses, champions, raising, played, gained, lost, cellsTaken, cellsLost, fellAt } = state.hive;
   let honey = state.honey;
   let levels: CellLevels = state.levels;
+  let buildingLevels: BuildingLevels = state.buildingLevels;
+  let buildUp = state.orders.buildUp;
   // The state with the defeat, once the heart is taken: recorded and its bounty paid at that step, its tribute after.
   let won: GameState | null = null;
   let { deployed, buildingsLost } = state.hive;
   let buildings = state.buildings;
   let sites = state.sites;
-  const used = pointsUsed(buildings);
-  let spent = 0;
-  // What holds until ground changes hands, a cell rises a level or a building stands: the sites that may be raised, the cheapest of them, the harvest order, the front, the cells worked, each caste's room and where the builders build up.
+  // What holds until ground changes hands, a level rises or a building stands: the sites that may be raised, the harvest order, the front, the cells worked, each caste's room, the warmth, and where the builders and nurses work.
   let ready: Site[] = [];
-  let cheapest = Infinity;
   let order = harvestOrder(shell, cells, buildings, honeyBlessed, levels);
   let front: string[] = [];
   let worked: ShellCell[] = [];
-  let room: Room = roomIn(shell, cells, levels, buildings);
-  let building: BuilderPost[] = [];
+  let room: Room = roomIn(shell, cells, levels, buildings, buildingLevels);
+  let warmth: Warmth = warmthOf(shell, cells, levels);
+  let rates: number[] = [];
+  // The builders' posts on cells: all of them, or those the build-up order leaves.
+  let allOnCells: BuilderPost[] = [];
+  let restOnCells: BuilderPost[] = [];
+  let restFrom = 0;
   let way: ReadonlySet<string> = new Set();
-  let hatch = hatchRate(nurses, state.strength, state.queen, state.vows, hatching);
+  let hatch = 0;
   // The push's key for each cell worth striking, kept with it: the deposits' depend on the ground.
   let by: PushKey = () => 0;
-  // Each struck cell's spur factor, kept with it: the buildings change only with a survey.
-  let spurred: (key: string) => number = () => 1;
   let strikable: ShellCell[] = [];
+  const nursed = (): void => {
+    hatch = hatchRate(nursing(buildings, buildingLevels, warmth, nurses), state.strength, state.queen, state.vows, hatching);
+  };
   const posted = (): void => {
-    building = builderPosts(shell, cells, levels, way, builders);
+    rates = builderRates(buildings, buildingLevels, warmth, builders);
+    allOnCells = builderPosts(shell, cells, levels, way, rates);
+    restFrom = Math.min(TUNING.raising.builders, rates.length);
+    restOnCells = builderPosts(shell, cells, levels, way, rates.slice(restFrom));
   };
   const survey = (): void => {
-    ready = raisable(shell, cells, sites, budget - used - spent, state.vows);
-    cheapest = Math.min(...ready.map((c) => c.price));
+    ready = raisable(shell, cells, sites);
     order = harvestOrder(shell, cells, buildings, honeyBlessed, levels);
     front = frontOf(shell, cells);
     worked = shellCells(shell, cells, front, state.vows, expansion);
-    room = roomIn(shell, cells, levels, buildings);
-    way = wayToFront(shell, cells, warmthOf(shell, cells, levels), front);
+    room = roomIn(shell, cells, levels, buildings, buildingLevels);
+    warmth = warmthOf(shell, cells, levels);
+    way = wayToFront(shell, cells, warmth, front);
     posted();
+    nursed();
     const onKey = new Map(worked.map((c) => [c.key, c]));
     strikable = strikableFront(shell, cells, (key) => onKey.get(key)!, front);
-    const key = pushKey(shell, cells, orders.push, rallyInEffect(state));
+    const key = pushKey(shell, cells, orders.push, rally);
     const keys = new Map(strikable.map((c) => [c.key, key(c.key)]));
     by = (k) => keys.get(k)!;
-    const spurs = new Map(strikable.map((c) => [c.key, spurStrike(shell, buildings, c.key)]));
-    spurred = (k) => spurs.get(k)!;
     workers = -1;
+  };
+  // What the front can use this second: its room, and the champions' edges beside the push's first cell (`championEdges`).
+  const use = (): number => {
+    const at = Math.min(champions, room.champions);
+    if (at === 0) return room.use;
+    const lead = rank(strikable, by)[0];
+    return room.use + (lead === undefined ? 0 : championsRoomIn(shell, cells, championPost(shell, cells, warmth, lead.key), at));
   };
   let workers = -1;
   let rate = D(0);
@@ -172,27 +183,39 @@ export function play(state: GameState, seconds: number): GameState {
       }
       if (kept.nurses !== nurses) {
         nurses = kept.nurses;
-        hatch = hatchRate(nurses, state.strength, state.queen, state.vows, hatching);
+        nursed();
       }
     }
     // The soldiers' share is kept every second: the pool splits afresh.
-    const bees = castesOf({ brood, builders, nurses }, orders, room.use);
+    const bees = castesOf({ brood, builders, nurses, champions }, orders, use());
     // 2. Harvest.
     if (bees.workers !== workers) {
       workers = bees.workers;
       rate = D(harvestRate(order, workers));
     }
     honey = add(honey, rate);
-    // 3. Build up.
-    const up = builtUp(levels, building);
+    // 3. Build up: the build-up order's first building, while the honey keeps its builders there, then the cells.
+    const stint = stintOn(buildUp, buildings, buildingLevels, rates, honey, raising);
+    raising = stint?.paid ?? false;
+    let rose = false;
+    if (stint?.paid) {
+      honey = sub(honey, stint.need);
+      const done = stintWorked(buildingLevels, stint);
+      buildingLevels = done.levels;
+      if (done.rose) {
+        buildUp = buildUp.slice(1);
+        rose = true;
+      }
+    }
+    const up = builtUp(levels, stint?.paid ? restOnCells : allOnCells);
     levels = up.levels;
-    if (up.rose) {
+    if (up.rose || rose) {
       writeBack(cells, worked);
       survey();
     }
     // 4. Strike, and 5. take.
     const taken = new Set<string>();
-    for (const { key, strike } of strikeOn(strikable, bees.soldiers, by, each, spurred)) {
+    for (const { key, strike } of strikeOn(strikable, bees.soldiers, by, each)) {
       const c = strikable.find((s) => s.key === key)!;
       c.hold -= strike;
       if (c.hold <= 0) taken.add(key);
@@ -214,13 +237,20 @@ export function play(state: GameState, seconds: number): GameState {
     }
     // 6. Recover: her cells.
     for (const c of worked) if (c.hold < c.full) c.hold = Math.min(c.full, c.hold + c.recovery);
-    // Deployment, at most one a step: the site nearest the Heart whose ground is held and whose honey and points are free.
-    if (ready.length === 0 || !gte(honey, cheapest)) continue;
-    const site = ready.find((c) => gte(honey, c.price))!;
-    honey = sub(honey, site.price);
+    // The champions' training: while the tick box is on, a champion from a soldier whenever an armoury has room and the honey covers it.
+    if (orders.train) {
+      for (;;) {
+        const soldiers = castesOf({ brood, builders, nurses, champions }, orders, use()).soldiers;
+        if (!trains(champions, room.champions, honey, soldiers)) break;
+        honey = sub(honey, championPrice(champions));
+        champions++;
+      }
+    }
+    // Raising, at most one a step: the site nearest the Heart whose ground is held, at the level it holds.
+    const site = ready[0];
+    if (site === undefined) continue;
     buildings = { ...buildings, [site.key]: site.kind };
     sites = Object.fromEntries(Object.entries(sites).filter(([k]) => k !== site.key));
-    spent += site.points;
     deployed = { ...deployed, [site.kind]: deployed[site.kind] + 1 };
     // The holds worked so far are written back first: the survey reads them from the cells.
     writeBack(cells, worked);
@@ -233,9 +263,11 @@ export function play(state: GameState, seconds: number): GameState {
     honey,
     buildings,
     sites,
+    buildingLevels,
     levels,
+    orders: buildUp === state.orders.buildUp ? state.orders : { ...state.orders, buildUp },
     map: { ...state.map, cells },
-    hive: { brood, builders, nurses, carry, played, gained, lost, cellsTaken, cellsLost, fellAt, deployed, buildingsLost },
+    hive: { brood, builders, nurses, champions, raising, carry, played, gained, lost, cellsTaken, cellsLost, fellAt, deployed, buildingsLost },
   };
 }
 

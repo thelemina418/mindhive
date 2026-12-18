@@ -1,70 +1,58 @@
 import { describe, expect, it } from 'vitest';
-import { advanceTo, type GameState } from '../engine/engine';
+import { advanceTo, buildingLevel, type GameState } from '../engine/engine';
 import { acted, habited } from '../engine/cadence.test-helper';
+import { D } from '../engine/num';
 import { saved } from '../engine/saved.test-helper';
-import { buildList, markSites, tend } from './cycle';
+import { BUILD_LIST, markSites, tend } from './cycle';
 import { siteFor } from './sites';
 
-/** `state`, in tending, with ♂ credited `hours`: hours play could reach, spread to keep the test fast. */
-const mars = (hours: number, state: GameState = advanceTo(habited(), 0)): GameState => ({ ...state, planetTime: { ...state.planetTime, Mars: hours * 3600 } });
-
-/** `state`, in tending, with ♀ credited `hours` and ♂ past the spur's level. */
-const venus = (hours: number, state: GameState = mars(0.5)): GameState => ({ ...state, planetTime: { ...state.planetTime, Venus: hours * 3600 } });
-
-describe('the plain player’s list (spec 04, Placement and sites, The plain player; spec 07, The kinds)', () => {
-  it('keeps comb · fort · comb before ♂ grants the spur', () => {
-    expect(buildList(mars(0.4))).toEqual(['comb', 'fort', 'comb']);
+describe('the plain player’s sites (spec 04, The tended hive, The plain player)', () => {
+  it('keeps an armoury, a nursery and a lodge, in turn', () => {
+    expect(BUILD_LIST).toEqual(['armoury', 'nursery', 'lodge']);
   });
 
-  it('puts the spur after its first comb once ♂ grants it, and the nectary before the spur once ♀ does', () => {
-    expect(buildList(mars(0.5))).toEqual(['comb', 'spur', 'fort', 'comb']);
-    expect(buildList(venus(1.4))).toEqual(['comb', 'spur', 'fort', 'comb']);
-    expect(buildList(venus(1.5))).toEqual(['comb', 'nectary', 'spur', 'fort', 'comb']);
-  });
-
-  it('passes over the fort under Unwalled', () => {
-    expect(buildList({ ...mars(0), vows: ['unwalled'] })).toEqual(['comb', 'comb']);
-  });
-});
-
-describe('the plain player’s sites (spec 04, Placement and sites, The plain player)', () => {
   it('marks its list’s next kinds at the cells their rules choose on held ground, as far as the allowance’s free points go', () => {
     const s = advanceTo(habited(), 0);
     const marked = markSites(s, 0);
-    // A comb (1 point) and a fort (2): the third kind, a comb, finds no point free. A new game's
-    // 160 honey covers the comb (150 on Lilith), which stands at once; the fort (400) is marked.
-    expect(Object.values(marked.buildings)).toEqual(['comb']);
-    expect(Object.values(marked.sites)).toEqual(['fort']);
-    const comb = Object.keys(marked.buildings)[0]!;
-    expect(siteFor({ ...s, sites: { [comb]: 'comb' } }, 'fort')).toBe(Object.keys(marked.sites)[0]);
-    expect(markSites(marked, 0)).toBe(marked);
+    // The allowance's one point: an armoury, standing at once on held ground, and no honey spent.
+    expect(Object.entries(marked.buildings)).toEqual([[siteFor(s, 'armoury'), 'armoury']]);
+    expect(marked.sites).toEqual({});
+    expect(marked.honey).toEqual(s.honey);
+    // A point bought frees one for the next kind, a nursery, where its rule chooses with the armoury standing.
+    const more = markSites({ ...marked, strength: { ...marked.strength, points: 1 } }, 0);
+    expect(Object.values(more.buildings)).toEqual(['armoury', 'nursery']);
+    expect(markSites(more, 0)).toBe(more);
   });
 
-  it('places what the honey covers standing at once, and goes on through its list as points free up', () => {
-    // 50 minutes saved, 12 750 honey: the comb and the fort stand at once; a point bought frees one for the third, a comb.
-    const s = saved();
-    const marked = markSites(s, s.clock!);
-    expect(Object.values(marked.buildings).sort()).toEqual(['comb', 'fort']);
-    expect(marked.sites).toEqual({});
-    const more = markSites({ ...marked, strength: { ...marked.strength, points: 1 } }, s.clock!);
-    expect(Object.values(more.buildings).sort()).toEqual(['comb', 'comb', 'fort']);
+  it('puts every level of what it places into the build-up order', () => {
+    const marked = markSites(advanceTo(habited(), 0), 0);
+    const armoury = Object.keys(marked.buildings)[0]!;
+    // An armoury stands at level 1 of 3: two entries.
+    expect(marked.orders.buildUp).toEqual([armoury, armoury]);
   });
 });
 
-/** `state`, in tending, with ♃ credited `hours`. */
-const jupiter = (hours: number, state: GameState = advanceTo(habited(), 0)): GameState => ({ ...state, planetTime: { ...state.planetTime, Jupiter: hours * 3600 } });
-
-describe('the plain player’s tending keeps the caste mix (spec 04, The tended hive, The plain player)', () => {
-  it('keeps the orders an attempt starts with, ♃ granting or not', () => {
-    // ♃ no longer grants nurses (#340): its level 3 grants an allowance point instead.
-    for (const hours of [0, 2.9, 3]) {
-      const s = jupiter(hours);
-      expect(tend(s, 0).state.orders).toEqual(s.orders);
-    }
+describe('the plain player’s tending (spec 04, The tended hive, The plain player)', () => {
+  it('buys an allowance point whenever the honey covers one, each dearer than the last', () => {
+    // 50 minutes saved on Lilith, about 5 127 honey: it covers the first point (1 225) and the second (2 695), not the third (5 929).
+    const s = saved();
+    const t = tend(s, s.clock!);
+    expect(t.strength.points).toBe(2);
+    expect(t.honey.toNumber()).toBeCloseTo(s.honey.toNumber() - 1225 - 2695, 6);
   });
 
-  it('leaves a caste mix the player set as it is', () => {
-    const s = acted(jupiter(3), { type: 'setCastes', soldiers: 60, at: 0 });
-    expect(tend(s, 0).state).toBe(s);
+  it('orders every level its buildings still lack, and leaves an order it gave as it is', () => {
+    const s = acted(saved(), { type: 'place', kind: 'nursery', cell: '0,1', at: saved().clock! });
+    const t = tend({ ...s, honey: D(0) }, s.clock!);
+    expect(t.orders.buildUp).toEqual(['0,1', '0,1']);
+    expect(buildingLevel(t.buildingLevels, '0,1')).toBe(1);
+    expect(tend(t, s.clock!)).toBe(t);
+  });
+
+  it('keeps the orders an attempt starts with, but for the build-up order', () => {
+    const s: GameState = { ...advanceTo(habited(), 0), honey: D(0) };
+    expect(tend(s, 0)).toBe(s);
+    const set = acted(s, { type: 'setCastes', soldiers: 60, at: 0 });
+    expect(tend(set, 0)).toBe(set);
   });
 });

@@ -16,7 +16,7 @@ function session(state: GameState, from: number, to: number): GameState {
 describe('Propylaia as played (spec 02, The tended hive)', () => {
   it('begins an attempt with 12 bees, 6 workers, 2 builders, 4 soldiers and no nurses, and 160 honey', () => {
     const s = initialState(5);
-    expect(bees(s)).toEqual({ total: 12, workers: 6, builders: 2, soldiers: 4, nurses: 0 });
+    expect(bees(s)).toEqual({ total: 12, workers: 6, builders: 2, soldiers: 4, nurses: 0, champions: 0 });
     expect(s.honey.toNumber()).toBe(160);
   });
 
@@ -37,7 +37,7 @@ describe('the caste mix (spec 04, The tended hive, Orders)', () => {
     expect(bees(s)).toMatchObject({ total: 14, builders: 4, nurses: 0 });
     const later = session(s, 10 * MIN, 25 * MIN);
     // Three more: the builders are full, so the pool of 13 splits 40%: 5 soldiers, 8 workers.
-    expect(bees(later)).toEqual({ total: 17, workers: 8, builders: 4, soldiers: 5, nurses: 0 });
+    expect(bees(later)).toEqual({ total: 17, workers: 8, builders: 4, soldiers: 5, nurses: 0, champions: 0 });
   });
 
   it('hatches the builders only up to a number the player names', () => {
@@ -63,7 +63,7 @@ describe('the caste mix (spec 04, The tended hive, Orders)', () => {
 
   it('moves bees by hand to and from the builders, never past their room', () => {
     const s = acted(fresh(), { type: 'moveBees', caste: 'builders', bees: 2, at: 0 });
-    expect(bees(s)).toEqual({ total: 12, workers: 5, builders: 4, soldiers: 3, nurses: 0 });
+    expect(bees(s)).toEqual({ total: 12, workers: 5, builders: 4, soldiers: 3, nurses: 0, champions: 0 });
     // The builders' room is 4, and the nurses' none until a nursery stands.
     expect(permits(s, { type: 'moveBees', caste: 'builders', bees: 1 })).toEqual({ refused: true });
     expect(permits(fresh(), { type: 'moveBees', caste: 'nurses', bees: 1 })).toEqual({ refused: true });

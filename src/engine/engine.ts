@@ -16,6 +16,8 @@ import { moveBees, setCapped, setCastes, setFirst, setWant } from './caste-mix';
 import { setRally } from './rally';
 import { moveBuilding, place, takeDown } from './placement';
 import { buyLevel, buyPoint } from './buying';
+import { orderLevel, unorderLevel } from './build-up';
+import { setTraining, train } from './champions';
 import { swarm } from './swarm';
 import { chooseShell, leaveBivouac } from './bivouac';
 import { buyPower } from './queen';
@@ -33,12 +35,15 @@ export { groundOf, isShellId, LAST_NAMED, ladderTo, PROPYLAIA_ID, PROPYLAIA_PLAC
 export { toSeed } from './rng';
 export { isShare, ordersReadout, SHARE_STEP } from './orders';
 export { byRally, nearestRally, rallyInEffect, scattered } from './rally';
-export { allowance, buildingsReadout, kindsHeld, points, pointsUsed, price, showsBuildings, siteLine, siteWaits, type KindItem } from './buildings';
+export { allowance, buildingLevel, buildingsReadout, kindsHeld, levelsOf, points, pointsUsed, showsBuildings, siteLine, siteWaits, topLevel, type KindItem } from './buildings';
+export { championPrice, championsReadout, mayTrain, showsChampions } from './champions';
+export { championEdges, championPost, championPostNow, championsAtWork, type Closed } from './champion-post';
+export { levelRows, mayOrderLevel, mayUnorderLevel, type LevelRow } from './build-up';
 export { mayMove, mayPlace, placedAs } from './placement';
-export { bees, buildersNow, cellHoneyRate, hatchingNow, honeyRate, nursesHatching, posts, shellRecoveryOn, strikes, warmth, type Bees, type Post } from './hive';
+export { bees, buildersNow, cellHoneyRate, hatchingNow, honeyRate, nursedNow, nursesHatching, posts, shellRecoveryOn, strikes, warmth, type Bees, type Post } from './hive';
 export { casteReadout, cellRoom, edgesOf, mayMoveBees, mayWant, room, showsNurses, wantOf, type CasteReadout, type Room } from './caste-mix';
 export { levelIn, TOP_LEVEL, warmthAt, warmthOf, type Warmth } from './warmth';
-export { byKey, fallen, fallsIn, fortCovers, front, frontWord, hiveFront, hiveFrontOf, notches, spurStrike, strikeOrder, type Aim, type FrontWord } from './front';
+export { byKey, fallen, fallsIn, front, frontWord, hiveFront, hiveFrontOf, notches, strikeOrder, type Aim, type FrontWord } from './front';
 export { affects, attackers, related } from './affects';
 export { permits, waitsFor, type Intent, type Permit, type Wait } from './permits';
 export { almanac, almanacNow, dayView, type Almanac, type AlmanacDay, type AlmanacHabit, type AlmanacRow, type AlmanacStats, type DayBlock, type DayView, type LocalDay } from './almanac';
@@ -139,6 +144,14 @@ export function apply(state: GameState, action: Action): GameState {
       return moveBuilding(state, action.from, action.to);
     case 'takeDown':
       return takeDown(state, action.cell);
+    case 'orderLevel':
+      return orderLevel(state, action.cell);
+    case 'unorderLevel':
+      return unorderLevel(state, action.cell);
+    case 'setTraining':
+      return setTraining(state, action.on);
+    case 'train':
+      return train(state);
     case 'buyLevel':
       return buyLevel(state, action.kind);
     case 'buyPoint':

@@ -107,24 +107,23 @@ describe('the planet row (spec 07, UI)', () => {
 
 describe('the return report (spec 07, UI)', () => {
   it('names the level a session reached and what it grants', () => {
-    const app = play({ Mars: 0.5 * 3600 - 2 * 60 });
-    app.host.dispatch({ type: 'createHabit', name: 'Running', planet: 'Mars', at: 0 });
+    const app = play({ Venus: 1.5 * 3600 - 2 * 60 });
+    app.host.dispatch({ type: 'createHabit', name: 'Singing', planet: 'Venus', at: 0 });
     app.host.dispatch({ type: 'beginFocus', habit: 'h2', minutes: 25, at: 0 });
     app.pass(25 * MIN);
     app.host.dispatch({ type: 'endFocus', at: 25 * MIN });
     app.draw();
-    expect(reportLines(app.root)).toContain('♂ Mars · level 1 · spur');
+    expect(reportLines(app.root)).toContain('♀ Venus · level 2 · nectary');
   });
 });
 
 describe('the buildings panel’s allowance readout (spec 07, UI)', () => {
   it('gives the planets’ points apart, as one figure', () => {
     const app = play({ Sun: SUN_3 });
+    // The comb stands at once on held ground.
     app.host.dispatch({ type: 'place', kind: 'comb', cell: '1,0', at: 0 });
-    app.host.dispatch({ type: 'beginFocus', habit: 'h1', minutes: 50, at: 0 });
-    // The comb site is raised on 150 honey, at about four minutes.
-    app.pass(5 * MIN);
-    expect(text(app.root.querySelector('[aria-label="Buildings"] .allowance'))).toBe('Allowance · 1 of 4 · 1 from planets');
+    app.pass(16);
+    expect(text(app.root.querySelector('[aria-label="Buildings"] .allowance > span'))).toBe('Allowance · 1 of 2 · 1 from planets');
   });
 });
 

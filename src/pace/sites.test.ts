@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { strikes, type GameState } from '../engine/engine';
+import { type GameState } from '../engine/engine';
 import { D } from '../engine/num';
 import { acted } from '../engine/cadence.test-helper';
 import { crafted } from '../engine/ground.test-helper';
@@ -30,60 +30,28 @@ describe('where the plain player places a comb', () => {
   });
 });
 
-describe('where the plain player places a fort', () => {
-  // The hive holds the Heart's three cells on the map and 2,0: its front is 0,1, 1,-1, 1,0 and 2,0.
-  const front = (): GameState => crafted({ '2,0': { side: 'hive', hold: D(100) } });
+describe('where the plain player places a nursery, a lodge or an armoury', () => {
+  // The hive holds the Heart's three cells on the map and 2,0, further out; 1,0 is a ×4 deposit.
+  const ground = (): GameState => crafted({ '2,0': { side: 'hive', hold: D(100), yield: 1 }, '1,0': { yield: 4 } });
 
-  it('takes a free hive front cell, ties toward the rally marker, then by key', () => {
-    // No rule reads push back now (#340): with no fort standing, the four front cells tie.
-    expect(siteFor(front(), 'fort')).toBe('0,1');
-    // From 2,1 along the ground: 2,0 is 1 cell, the rest further.
-    expect(siteFor(acted(front(), { type: 'setRally', rally: '2,1', at: 0 }), 'fort')).toBe('2,0');
-    // A fort on 1,0 covers every front cell: the rest tie again.
-    expect(siteFor({ ...front(), buildings: { '1,0': 'fort' } }, 'fort')).toBe('0,1');
+  it('takes the warmest free plain cell, ties toward the rally marker, then by key', () => {
+    for (const kind of ['nursery', 'lodge', 'armoury'] as const) {
+      // 0,1 and 1,-1 lie beside the Heart and tie by warmth; 2,0 is a cell further out.
+      expect(siteFor(ground(), kind), kind).toBe('0,1');
+      expect(siteFor({ ...ground(), buildings: { '0,1': 'nursery' } }, kind), kind).toBe('1,-1');
+      // From 2,-2 along the ground, 1,-1 is the nearer of the two.
+      expect(siteFor(acted(ground(), { type: 'setRally', rally: '2,-2', at: 0 }), kind), kind).toBe('1,-1');
+    }
   });
 
-  it('prefers a cell no fort covers, ties toward the rally marker, then by key', () => {
-    // A fort on 2,1 covers 2,0: the uncovered 0,1, 1,-1 and 1,0 tie.
-    const s = { ...crafted({ '2,0': { side: 'hive', hold: D(100) }, '2,1': { side: 'hive', hold: D(100) } }), buildings: { '2,1': 'fort' as const } };
-    expect(siteFor(s, 'fort')).toBe('0,1');
-    expect(siteFor(acted(s, { type: 'setRally', rally: '2,-2', at: 0 }), 'fort')).toBe('1,-1');
+  it('takes colder plain ground before a deposit, and a deposit last', () => {
+    expect(siteFor({ ...ground(), buildings: { '0,1': 'nursery' }, sites: { '1,-1': 'lodge' } }, 'armoury')).toBe('2,0');
+    expect(siteFor({ ...ground(), buildings: { '0,1': 'nursery', '2,0': 'armoury' }, sites: { '1,-1': 'lodge' } }, 'armoury')).toBe('1,0');
   });
 
-  it('never takes a cell off the front, or one a building stands or a site is marked on', () => {
-    const s = { ...front(), buildings: { '2,0': 'comb' as const, '0,1': 'comb' as const, '1,-1': 'comb' as const }, sites: { '1,0': 'comb' as const } };
-    expect(siteFor(s, 'fort')).toBeNull();
-  });
-});
-
-describe('where the plain player places a spur', () => {
-  // 100 bees, 40 soldiers, the push wide: the strike falls on 0,2 first (24/s), then 1,1 and 2,-1.
-  // The hive holds 2,0 too, and 1,0 is a ×8 deposit (a comb's).
-  const ground = (): GameState => crafted({ '2,0': { side: 'hive', hold: D(100) }, '1,0': { yield: 8 } }, 100);
-
-  it('takes the free held front cell beside the shell cell struck first', () => {
-    expect(Object.keys(strikes(ground()))[0]).toBe('0,2');
-    expect(siteFor(ground(), 'spur')).toBe('0,1');
-  });
-
-  it('stands apart from the cell comb’s rule chooses, and a fort goes elsewhere once it is taken', () => {
-    expect(siteFor(ground(), 'comb')).toBe('1,0');
-    // The fort's rule ties the front cells by key, so alone it would take 0,1 too; with the spur
-    // marked there it takes the next, 1,-1.
-    expect(siteFor(ground(), 'fort')).toBe('0,1');
-    expect(siteFor({ ...ground(), sites: { '0,1': 'spur' } }, 'fort')).toBe('1,-1');
-  });
-
-  it('follows the rally marker’s pull on the strike', () => {
-    // A marker at 2,-2 pulls the strike onto it first: beside it the hive holds only 1,-1.
-    const s = acted(ground(), { type: 'setRally', rally: '2,-2', at: 0 });
-    expect(Object.keys(strikes(s))[0]).toBe('2,-2');
-    expect(siteFor(s, 'spur')).toBe('1,-1');
-  });
-
-  it('a second spur goes beside the first-struck cell no spur faces yet', () => {
-    // 0,1 faces -1,2 (and 0,2): the next struck, 1,-2, is faced from 1,-1.
-    expect(siteFor({ ...ground(), buildings: { '0,1': 'spur' } }, 'spur')).toBe('1,-1');
+  it('never takes the shell’s ground, or a cell a building stands or a site is marked on', () => {
+    const full = { ...ground(), buildings: { '0,1': 'nursery' as const, '1,-1': 'lodge' as const, '2,0': 'armoury' as const }, sites: { '1,0': 'comb' as const } };
+    expect(siteFor(full, 'nursery')).toBeNull();
   });
 });
 

@@ -21,11 +21,13 @@ describe('the Grimoire’s entries (spec 03, Grimoire)', () => {
       { concept: 'Order', seen: false },
       { concept: 'Push', seen: false },
       { concept: 'Front', seen: false },
-      // A new game's 160 honey, enough for a comb, shows the honey and the buildings panel.
+      // A new game's 160 honey and its point to place show the honey and the buildings panel.
       { concept: 'Honey', seen: false },
       { concept: 'Building', seen: false },
+      { concept: 'Nursery', seen: false },
+      { concept: 'Lodge', seen: false },
+      { concept: 'Armoury', seen: false },
       { concept: 'Comb', seen: false },
-      { concept: 'Fort', seen: false },
       { concept: 'Placement', seen: false },
       { concept: 'Site', seen: false },
       { concept: 'Deployment', seen: false },
@@ -41,7 +43,7 @@ describe('the Grimoire’s entries (spec 03, Grimoire)', () => {
     const read = acted(fresh, { type: 'readEntry', concept: 'Heart', at: 0 });
     expect(grimoireEntries(read).find((e) => e.concept === 'Heart')!.seen).toBe(true);
     expect(hasUnseen(read)).toBe(true);
-    const all = acted(read, ...(['Bee', 'Caste', 'Order', 'Push', 'Front', 'Honey', 'Building', 'Comb', 'Fort', 'Placement', 'Site', 'Deployment', 'Allowance', 'Shell', 'Propylaia'] as const).map((concept) => ({ type: 'readEntry' as const, concept, at: 0 })));
+    const all = acted(read, ...(['Bee', 'Caste', 'Order', 'Push', 'Front', 'Honey', 'Building', 'Nursery', 'Lodge', 'Armoury', 'Comb', 'Placement', 'Site', 'Deployment', 'Allowance', 'Shell', 'Propylaia'] as const).map((concept) => ({ type: 'readEntry' as const, concept, at: 0 })));
     expect(hasUnseen(all)).toBe(false);
   });
 
@@ -155,6 +157,6 @@ describe('the Grimoire’s entries (spec 03, Grimoire)', () => {
       s = acted(advanceTo(acted(s, { type: 'beginFocus', habit: 'h1', minutes: 180, at: session * 180 * MIN }), at), { type: 'dismiss', at });
     }
     const ended = acted(s, { type: 'takeBreather', at: 540 * MIN });
-    expect(listed(ended)).toEqual(['Opening', 'Heart', 'Bee', 'Caste', 'Order', 'Push', 'Front', 'Stall', 'Honey', 'Building', 'Comb', 'Fort', 'Placement', 'Site', 'Deployment', 'Allowance', 'Strength', 'Brood', 'Stingers', 'Shell', 'Propylaia', 'Lilith', 'Focus session', 'Breather', 'Habit', 'Planet level', 'Blessing']);
+    expect(listed(ended)).toEqual(['Opening', 'Heart', 'Bee', 'Caste', 'Order', 'Push', 'Front', 'Stall', 'Honey', 'Building', 'Nursery', 'Lodge', 'Armoury', 'Comb', 'Placement', 'Site', 'Deployment', 'Allowance', 'Strength', 'Brood', 'Stingers', 'Shell', 'Propylaia', 'Lilith', 'Focus session', 'Breather', 'Habit', 'Planet level', 'Blessing']);
   });
 });

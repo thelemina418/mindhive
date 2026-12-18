@@ -51,7 +51,7 @@ describe("the hive screen's column (#301, #322, #323)", () => {
     expect(root.querySelector('.inspector[data-empty]')?.childElementCount).toBe(0);
     expect(column.querySelector('[role="tablist"], [role="tab"]')).toBeNull();
     expect(column.querySelectorAll('.panel')).toHaveLength(1);
-    // The 160 honey a new game starts with affords Propylaia's comb (150 ÷ 1.75 = 86): the buildings show from the first screen (spec 04, Settled).
+    // The allowance's point is free from the start: the buildings show from the first screen (spec 04, Settled).
     expect(shown(root)).toEqual(['Orders', 'Buildings']);
     expect(heads(root)).toEqual(['Orders', 'Buildings']);
   });
@@ -69,10 +69,11 @@ describe("the hive screen's column (#301, #322, #323)", () => {
     const app = draw(rich);
     expect(shown(app.root)).toEqual(['Orders', 'Buildings', 'Strength']);
     expect(heads(app.root)).toEqual(['Orders', 'Buildings', 'Strength']);
-    // A new game with no honey, set by hand (every new game starts with 160): under every price.
+    // A new game with no honey, set by hand (every new game starts with 160): under every price. The buildings show
+    // whatever the honey, while the allowance's point is free.
     const poor: GameState = { ...seen(), honey: D(0) };
     app.redraw(poor);
-    expect(showsBuildings(poor) || showsStrength(poor)).toBe(false);
+    expect([showsBuildings(poor), showsStrength(poor)]).toEqual([true, false]);
     expect(shown(app.root)).toEqual(['Orders', 'Buildings', 'Strength']);
   });
 

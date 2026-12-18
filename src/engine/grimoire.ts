@@ -14,11 +14,12 @@ import { showsVows } from './vows';
 import { achievementsHeld } from './achievements';
 import { showsPlanets } from './options';
 import { showsNurses } from './caste-mix';
+import { showsChampions } from './champions';
 import { SHELLS, shellAt, LAST_NAMED, type Shell } from './shells';
 import { inBivouac, type GameState } from './state';
 
 /** The concepts the Grimoire holds, in its order; the Opening is its first entry. */
-export const CONCEPTS = ['Opening', 'Heart', 'Bee', 'Caste', 'Order', 'Push', 'Rally marker', 'Front', 'Stall', 'Deposit', 'Honey', 'Building', 'Comb', 'Fort', 'Spur', 'Nectary', 'Nurse', 'Placement', 'Site', 'Deployment', 'Allowance', 'Strength', 'Brood', 'Stingers', 'Wax', 'Shell', 'Propylaia', 'Lilith', 'Gamaliel', 'Samael', "A'arab Zaraq", 'Thagirion', 'Golachab', "Gha'agsheblah", 'Choronzon', 'Satariel', 'Ghagiel', 'Thaumiel', 'Numbered shells', 'Ladder', 'Royal jelly', 'Bounty', 'Tribute', 'Swarm', 'Bivouac', 'Queen power', 'Vow', 'Achievement', 'Focus session', 'Breather', 'Habit', 'Planet level', 'Blessing'] as const;
+export const CONCEPTS = ['Opening', 'Heart', 'Bee', 'Caste', 'Order', 'Push', 'Rally marker', 'Front', 'Stall', 'Deposit', 'Honey', 'Building', 'Nursery', 'Lodge', 'Armoury', 'Comb', 'Nectary', 'Nurse', 'Champion', 'Placement', 'Site', 'Deployment', 'Allowance', 'Strength', 'Brood', 'Stingers', 'Wax', 'Shell', 'Propylaia', 'Lilith', 'Gamaliel', 'Samael', "A'arab Zaraq", 'Thagirion', 'Golachab', "Gha'agsheblah", 'Choronzon', 'Satariel', 'Ghagiel', 'Thaumiel', 'Numbered shells', 'Ladder', 'Royal jelly', 'Bounty', 'Tribute', 'Swarm', 'Bivouac', 'Queen power', 'Vow', 'Achievement', 'Focus session', 'Breather', 'Habit', 'Planet level', 'Blessing'] as const;
 
 export type Concept = (typeof CONCEPTS)[number];
 
@@ -59,7 +60,7 @@ const FLAGS: Readonly<Record<Flagged, (state: GameState) => boolean>> = {
 };
 
 /** The concepts that appear with the buildings panel (`showsBuildings`). */
-const WITH_BUILDINGS = ['Building', 'Comb', 'Fort', 'Placement', 'Site', 'Deployment', 'Allowance'] as const satisfies readonly Concept[];
+const WITH_BUILDINGS = ['Building', 'Nursery', 'Lodge', 'Armoury', 'Comb', 'Placement', 'Site', 'Deployment', 'Allowance'] as const satisfies readonly Concept[];
 type WithBuildings = (typeof WITH_BUILDINGS)[number];
 const withBuildings = (concept: Concept): concept is WithBuildings => (WITH_BUILDINGS as readonly Concept[]).includes(concept);
 
@@ -112,7 +113,7 @@ const APPEARS: Readonly<Record<Exclude<Concept, WithBuildings | WithStrength>, (
   Deposit: flagged('Deposit'),
   'Rally marker': flagged('Rally marker'),
   Tribute: flagged('Tribute'),
-  // Honey is first spent on a building, placed or deployed: once one stands or has deployed, honey has been made.
+  // Honey has been made once there is any, or a building stands or has deployed.
   Honey: (s) => gt(s.honey, ZERO) || total(s.hive.deployed) > 0 || Object.keys(s.buildings).length > 0,
   'Focus session': (s) => s.session.mode === 'focus' || s.history.some((e) => e.kind === 'session'),
   Breather: (s) => s.session.mode === 'breather' || s.history.some((e) => e.kind === 'breather'),
@@ -122,12 +123,12 @@ const APPEARS: Readonly<Record<Exclude<Concept, WithBuildings | WithStrength>, (
   'Planet level': showsPlanets,
   // A blessing acts from a planet's first level, but is named with the planet row, whose Inspector shows it.
   Blessing: showsPlanets,
-  // From ♂'s level that grants it: derived from planet time, which never falls, so no flag.
-  Spur: (s) => kindsHeld(s).includes('spur'),
-  // From ♀'s level that grants it, as the spur.
+  // From ♀'s level that grants it: derived from planet time, which never falls, so no flag.
   Nectary: (s) => kindsHeld(s).includes('nectary'),
   // With the nurses' rows: once the hive has room for one, in a nursery (#342).
   Nurse: showsNurses,
+  // With the champions' line: once an armoury gives room for one, or one is trained.
+  Champion: showsChampions,
   // The wax strength kind went with the hive's recovery (#340); wax returns with her push back (#344).
   Wax: () => false,
 };

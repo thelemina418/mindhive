@@ -47,7 +47,7 @@ describe('the chunk 04 targets, per attempt (spec 06, Pace runner)', () => {
   it('time a later attempt’s milestones from its own start', () => {
     const gamaliel = attempt({ shell: 'gamaliel', from: 4, to: 5 });
     const reached = [...report().reached, at('lilith-falls', 3.75), at('first-ground', 4 + 5 / 60, 1), at('first-deployment', 4 + 55 / 60, 1), at('first-deposit', 4 + 49 / 60, 1)];
-    expect(missed(report({ credited: 5, reached, attempts: [attempt({ to: 4 }), gamaliel], fortMoves: [0, 1, 0, 0, 0] }))).toEqual([
+    expect(missed(report({ credited: 5, reached, attempts: [attempt({ to: 4 }), gamaliel] }))).toEqual([
       'Gamaliel: first deployment at 0:55:00 into it, not within the first session',
     ]);
   });
@@ -55,12 +55,6 @@ describe('the chunk 04 targets, per attempt (spec 06, Pace runner)', () => {
   it('wait on an attempt the run ended before its window closed', () => {
     const begun = attempt({ shell: 'gamaliel', from: 3, to: 3 + 5 / 60 });
     expect(missed(report({ attempts: [attempt(), begun] }))).toEqual([]);
-  });
-
-  it('name a run in which no fort move changed anything after the first credited hour (spec 04, Guardrails)', () => {
-    expect(missed(report({ fortMoves: [3, 0, 0] }))).toEqual(['no fort move changed the fort’s cell after the first hour']);
-    // A run of an hour or less has no hour after the first to judge.
-    expect(missed(report({ credited: 1, fortMoves: [0], attempts: [attempt({ to: 1 })] }))).toEqual([]);
   });
 });
 

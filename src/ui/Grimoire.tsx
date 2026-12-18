@@ -92,44 +92,58 @@ export const ENTRIES: Readonly<Record<Concept, Entry>> = {
   },
   Building: {
     title: 'Building',
-    body: ['Something you place on one cell that strengthens what happens there. It never acts: bees act, buildings strengthen. Each kind costs honey to stand and points of the allowance while it stands. Ground lost to the shell loses its building, which becomes a site again.'],
+    body: [
+      'A building on one cell gives the hive room or honey. Each kind costs points of the allowance, never honey, and takes its cell from the workers, a comb’s apart. Ground lost to the shell turns its building back into a site.',
+      `A nursery, a lodge or an armoury has ${TUNING.nursery.levels} levels. Builders build one up only when you order it under Buildings, first entry first: level 2 takes ${TUNING.raising.work[0]} work and ${TUNING.raising.honey[0]} honey, level 3 ${TUNING.raising.work[1]} and ${TUNING.raising.honey[1]}.`,
+    ],
+  },
+  Nursery: {
+    title: 'Nursery',
+    body: [`A building with room for ${TUNING.nursery.room} nurses a level. They nurse at its cell’s warmth, so it is worth most near the Heart. ${TUNING.nursery.points} point.`],
+  },
+  Lodge: {
+    title: 'Lodge',
+    body: [`A building with room for ${TUNING.lodge.room} more builders a level, beyond the hive’s own ${TUNING.builders.room}. They build at its cell’s warmth, the warmest places filled first. ${TUNING.lodge.points} point.`],
+  },
+  Armoury: {
+    title: 'Armoury',
+    body: [`A building with room for ${TUNING.armoury.room} champion a level. ${TUNING.armoury.points} point.`],
   },
   Comb: {
     title: 'Comb',
-    body: [`A building for honey. Its cell takes ${TUNING.comb.workers} more workers, and each makes ×${TUNING.comb.yield} the honey there. It is worth most where honey is: on a deposit, the richest best. ${TUNING.comb.price} honey, ${TUNING.comb.points} point.`],
-  },
-  Fort: {
-    title: 'Fort',
-    body: [`A building that held ground against the push back. The hive’s ground no longer recovers, so it does nothing now. ${TUNING.fort.price} honey, ${TUNING.fort.points} points.`],
-  },
-  Spur: {
-    title: 'Spur',
-    body: [`A building for the strike, granted by ♂’s level 1. The soldiers strike the shell’s cells beside it ×${TUNING.spur.strike}. It changes no hold, so the soldiers strike the same ground. It is worth most on the front beside the cells the push points at. ${TUNING.spur.price} honey, ${TUNING.spur.points} points.`],
+    body: [`A building for honey. Its cell takes ${TUNING.comb.workers} more workers, and each makes ×${TUNING.comb.yield} the honey there. It is worth most where honey is: on a deposit, the richest best. ${TUNING.comb.points} point.`],
   },
   Nectary: {
     title: 'Nectary',
-    body: [`A building for honey, granted by ♀’s level 2. Each held deposit beside it gives ×${TUNING.nectary.honey} honey, on top of a comb’s ×${TUNING.comb.yield} there. A cell’s yield never changes. It stands between deposits, never on one, and is worth most beside the most. ${TUNING.nectary.price} honey, ${TUNING.nectary.points} point.`],
+    body: [`A building for honey, granted by ♀’s level 2. Each held deposit beside it gives ×${TUNING.nectary.honey} honey, on top of a comb’s ×${TUNING.comb.yield} there. A cell’s yield never changes. It stands between deposits, never on one, and is worth most beside the most. ${TUNING.nectary.points} point.`],
   },
   Nurse: {
     title: 'Nurse',
-    body: [`A caste that quickens the hatching: each adds ${+(TUNING.nurse.hatch * 3600).toFixed(0)} bees an hour, before brood, Quickening and ♃’s blessing multiply it. Nurses neither harvest nor strike. The hive has room for them only in its nurseries.`],
+    body: [`A caste that quickens the hatching: each adds ${+(TUNING.nurse.hatch * 3600).toFixed(0)} bees an hour at the warmth of its place, before brood, Quickening and ♃’s blessing multiply it. Nurses neither harvest nor strike. The hive has room for them only in its nurseries.`],
+  },
+  Champion: {
+    title: 'Champion',
+    body: [
+      `A soldier trained for honey, one at a time, while an armoury has room: the first costs ${TUNING.champions.price} honey, each next ×${TUNING.champions.growth} the one before. Champions stand beside the first cell the push points at, where the soldiers gain room for them.`,
+      'In a session the hive trains one by itself whenever it can, unless you untick it under Buildings; in tending only `Train` does. An armoury taken down returns the champions past its room to the soldiers.',
+    ],
   },
   Placement: {
     title: 'Placement',
-    body: ['Putting a building on a cell, in tending and nowhere else: choose a kind under Buildings, then click cells. On held ground the hive can pay for, it stands at once and its honey is paid. Anywhere else it is a site. The Heart and the shell’s heart never take one. Moving a building or site is placement too, and free.'],
+    body: ['Putting a building on a cell, in tending and nowhere else: choose a kind under Buildings, then click cells. It needs its points free. On held ground it stands at once; on the shell’s ground it is a site. The Heart and the shell’s heart never take one. Moving a building or site is placement too, and free.'],
   },
   Site: {
     title: 'Site',
-    body: ['A building placed where it can’t stand yet: on the shell’s ground, or where the honey or the allowance’s points aren’t free. The map draws it in outline only. It costs nothing until the hive raises it. The map is the hive’s plan; there is no list.'],
+    body: ['A building placed on the shell’s ground. The map draws it in outline only. It holds its points and waits for its ground. The map is the hive’s plan; there is no list.'],
   },
   Deployment: {
     title: 'Deployment',
-    body: ['The hive raising a site during a session or breather, without you, once its ground is held and its honey and points are free: one at a time, the one nearest the Heart first. A site it can’t pay for yet never holds the others back. The building rises on its cell.'],
+    body: ['The hive raising a site during a session or breather, without you, once its ground is held: one a second, the one nearest the Heart first. The building rises on its cell.'],
   },
   Allowance: {
     title: 'Allowance',
     body: [
-      `The points standing buildings may cost in all: ${TUNING.allowance}, and one more for each point bought with honey beside it. Each point bought costs more than the last, and lasts until the swarm. A rarer kind costs more. A site waits while its points aren’t free.`,
+      `The points buildings and sites may hold in all: ${TUNING.allowance}, and one more for each point bought with honey beside it. Each point bought costs more than the last, and lasts until the swarm.`,
       'A planet’s level grants points too, at set levels. They join the same budget, and the swarm keeps them: a planet’s level is never lost.',
     ],
   },
@@ -206,14 +220,14 @@ export const ENTRIES: Readonly<Record<Concept, Entry>> = {
     title: 'Queen power',
     body: [
       'A permanent hive-wide upgrade, bought with royal jelly in the bivouac and nowhere else. Each level costs more than the last, and every attempt after begins with it in place; the swarm never clears it.',
-      'Fecund starts the brood larger. Viaticum starts the attempt with honey. Quickening speeds the hatching, with the brood’s strength. Temenos, one level only, stands the first building you place on held ground in each attempt, its honey paid.',
+      'Fecund starts the brood larger. Viaticum starts the attempt with honey. Quickening speeds the hatching, with the brood’s strength. Temenos, one level only, kept its mark from when buildings cost honey; it pays for nothing now.',
     ],
   },
   Vow: {
     title: 'Vow',
     body: [
       `A hardship you bind the next attempt to, for a larger bounty. Once two shells have fallen, the bivouac offers vows to take or set aside; leaving it binds them until the swarm. Each multiplies the bounty ×${TUNING.vows.bounty}, and vows taken together multiply theirs.`,
-      `Adamant makes the shell’s ground recover ×${TUNING.vows.recovery}. Unwalled: no fort can be placed or raised. Ascesis starts and hatches the brood ×${TUNING.vows.brood}.`,
+      `Adamant makes the shell’s ground recover ×${TUNING.vows.recovery}. Unwalled will keep walls off the cells it takes; until walls come, it binds the bounty alone. Ascesis starts and hatches the brood ×${TUNING.vows.brood}.`,
     ],
   },
   Achievement: {
@@ -259,7 +273,7 @@ function percent(step: number): number {
   return Math.round(step * 100);
 }
 
-/** The kinds and the caste granted, each with its planet and level, in the table's order: `the spur at ♂ level 1, …, the nurse at ♃ level 3`. */
+/** The kinds and the caste granted, each with its planet and level, in the table's order: `the nectary at ♀ level 2, …, the nurse at ♃ level 3`. */
 function optionLevels(): string {
   return TUNING.options.flatMap((o) => (isAllowance(o.grant) ? [] : [`the ${grantName(o.grant)} at ${PLANET_SYMBOL[o.planet]} level ${o.level}`])).join(', ');
 }

@@ -167,35 +167,28 @@ const allowanceLine = (root: Element) => text(plan(root)?.querySelector('.allowa
 const pointButton = (root: Element) => plan(root)?.querySelector<HTMLButtonElement>('button[aria-label^="Allowance point,"]') ?? null;
 
 describe('the allowance point (spec 05, UI)', () => {
-  it('sits beside the allowance readout once strength shows, its price on its button', () => {
+  it('sits beside the allowance readout from the first screen, its price on its button, waiting for the honey', () => {
     const app = play();
-    app.session(10);
-    // Under 1 500 honey: the buildings panel shows, strength doesn't, and nor does the point.
-    expect(plan(app.root)).not.toBeNull();
-    expect(pointButton(app.root)).toBeNull();
-    // A session is at most 180 minutes: 180 more, then 80, save over 60 000.
-    app.session(180);
-    app.session(80);
-    expect(app.host.state.value.honey.toNumber()).toBeGreaterThanOrEqual(60000);
+    // A new game's 160 honey: the point is shown, its 1 225 not covered.
     const button = pointButton(app.root)!;
-    expect(text(button)).toBe('60 000 honey');
-    expect(button.getAttribute('aria-label')).toBe('Allowance point, 60\u2009000 honey');
-    expect(button.disabled).toBe(false);
+    expect(text(button)).toBe('1 225 honey');
+    expect(button.getAttribute('aria-label')).toBe('Allowance point, 1\u2009225 honey');
+    expect(button.disabled).toBe(true);
+    app.session(50);
+    expect(app.host.state.value.honey.toNumber()).toBeGreaterThanOrEqual(1225);
+    expect(pointButton(app.root)!.disabled).toBe(false);
   });
 
-  it('raises the allowance from 3 to 4 when clicked, and is disabled in focus', () => {
+  it('raises the allowance from 1 to 2 when clicked, and is disabled in focus', () => {
     const app = play();
-    // A session is at most 180 minutes: 180, then 80, save over 60 000.
-    app.session(180);
-    app.session(80);
-    expect(app.host.state.value.honey.toNumber()).toBeGreaterThanOrEqual(60000);
-    expect(allowanceLine(app.root)).toMatch(/^Allowance · 0 of 3/);
+    app.session(50);
+    expect(allowanceLine(app.root)).toBe('Allowance · 0 of 1');
     pointButton(app.root)!.click();
     app.pass(16);
     expect(app.host.state.value.strength.points).toBe(1);
-    expect(allowanceLine(app.root)).toMatch(/^Allowance · 0 of 4/);
-    expect(text(pointButton(app.root))).toBe('180 000 honey');
-    app.host.dispatch({ type: 'beginFocus', habit: 'h1', minutes: 25, at: 260 * MIN + 32 });
+    expect(allowanceLine(app.root)).toBe('Allowance · 0 of 2');
+    expect(text(pointButton(app.root))).toBe('2 695 honey');
+    app.host.dispatch({ type: 'beginFocus', habit: 'h1', minutes: 25, at: app.host.state.value.clock! });
     app.pass(16);
     expect(pointButton(app.root)!.disabled).toBe(true);
   });

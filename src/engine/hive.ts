@@ -11,6 +11,8 @@ import { byKey, front, shellRecovery, strikesBy } from './front';
 import { strengthFactor, strikePerSoldier } from './strength';
 import { bees, cellRoom } from './caste-mix';
 import { builderPosts, levelIn, warmthOf, wayToFront, type BuilderPost, type Warmth } from './warmth';
+import { builderRates, nursing } from './workplaces';
+import { stintOn } from './build-up';
 import { quickening } from './queen';
 import { harvesting, rateFactor, type Harvesting } from './blessings';
 import { TUNING } from './tuning';
@@ -32,7 +34,7 @@ export { bees };
 
 /** The soldiers' strike per second on each cell they strike now, the hive's stingers included. */
 export const strikes = (state: GameState): Record<string, number> =>
-  strikesBy(shellOf(state), state.map.cells, bees(state).soldiers, { push: state.orders.push, rally: rallyInEffect(state), buildings: state.buildings, each: strikePerSoldier(state) });
+  strikesBy(shellOf(state), state.map.cells, bees(state).soldiers, { push: state.orders.push, rally: rallyInEffect(state), each: strikePerSoldier(state) });
 
 /** A shell cell's recovery per second, under the vows the attempt is bound to (or, in the bivouac, those taken), ÷ ☿'s blessing. */
 export const shellRecoveryOn = (state: GameState, key: string): number => shellRecovery(shellOf(state), key, vowsNow(state), rateFactor(state, 'Mercury'));
@@ -58,7 +60,8 @@ export interface Worked {
 export function harvestOrder(shell: Shell, cells: Readonly<Record<string, Cell>>, buildings: Buildings, honey: Harvesting, levels: CellLevels): readonly Worked[] {
   const held: (Worked & { depth: number })[] = [];
   for (const [key, cell] of Object.entries(cells)) {
-    if (cell.side !== 'hive') continue;
+    // A building takes its cell from the workers, a comb's apart.
+    if (cell.side !== 'hive' || cellRoom(levels, buildings, key) === 0) continue;
     const comb = buildings[key] === 'comb';
     const blessed = cell.yield > 1 ? honey.harvest * honey.deposits * nectaryHoney(shell, buildings, key) : honey.harvest;
     const level = 1 + TUNING.levels.honey * levelIn(levels, key);
@@ -73,15 +76,18 @@ export const harvestOrderOf = (state: GameState): readonly Worked[] => harvestOr
 /** What a nectary among `buildings` makes of the honey on the held deposit `key`: × `nectary.honey` where one stands beside it, else × 1. Nectaries don't stack. */
 export const nectaryHoney = (shell: Shell, buildings: Buildings, key: string): number => (neighbours(shell, key).some((n) => buildings[n] === 'nectary') ? TUNING.nectary.honey : 1);
 
-/** The brood's growth per second (spec 02, The tended hive, Each step 1): `brood.hatch` plus `nurse.hatch` per nurse, × the brood factor of `strength`, × `queen`'s Quickening, × Ascesis's factor among `vows` and × ♃'s blessing (`hatching`). Nurses work in nurseries at their warmth (#342); until one stands the hive has none. */
-export const hatchRate = (nurses: number, strength: Strength, queen: Queen, vows: readonly VowId[], hatching: number): number =>
-  (TUNING.brood.hatch + TUNING.nurse.hatch * nurses) * strengthFactor(strength, 'brood') * quickening(queen) * vowBrood(vows) * hatching;
+/** The brood's growth per second (spec 02, The tended hive, Each step 1): `brood.hatch` plus `nurse.hatch` × the warmth each nurse works at (`nursing`, their warmths added up), × the brood factor of `strength`, × `queen`'s Quickening, × Ascesis's factor among `vows` and × ♃'s blessing (`hatching`). */
+export const hatchRate = (nursed: number, strength: Strength, queen: Queen, vows: readonly VowId[], hatching: number): number =>
+  (TUNING.brood.hatch + TUNING.nurse.hatch * nursed) * strengthFactor(strength, 'brood') * quickening(queen) * vowBrood(vows) * hatching;
+
+/** The warmths the hive's nurses work at now, added up (`nursing`). */
+export const nursedNow = (state: GameState): number => nursing(state.buildings, state.buildingLevels, warmth(state), state.hive.nurses);
 
 /** What the nurses add to the hatching now, per second: their `nurse.hatch` each, under the same multipliers as the rest of it. */
 export const nursesHatching = (state: GameState): number => hatchingNow(state) - hatchRate(0, state.strength, state.queen, vowsNow(state), rateFactor(state, 'Jupiter'));
 
 /** The brood's growth per second now, with `strength` (the hive's own unless given): `hatchRate` of the nurses, under the vows the attempt is bound to. */
-export const hatchingNow = (state: GameState, strength: Strength = state.strength): number => hatchRate(state.hive.nurses, strength, state.queen, vowsNow(state), rateFactor(state, 'Jupiter'));
+export const hatchingNow = (state: GameState, strength: Strength = state.strength): number => hatchRate(nursedNow(state), strength, state.queen, vowsNow(state), rateFactor(state, 'Jupiter'));
 
 /** The honey per second `workers` make posted in `order`: each cell taking at most its cap, each worker `honey` × the cell's worth. */
 export function harvestRate(order: readonly Worked[], workers: number): number {
@@ -157,11 +163,14 @@ export function posts(state: GameState): Readonly<Record<string, Post>> {
 /** The warmth over the hive's held ground now. */
 export const warmth = (state: GameState): Warmth => warmthOf(shellOf(state), state.map.cells, state.levels);
 
-/** Where the hive's builders build up now (`builderPosts`), on the way to the front first. */
+/** Where the hive's builders work now: at the build-up order's first building while the honey keeps them there (`stintOn`), and the rest building up cells (`builderPosts`), on the way to the front first. */
 export function buildersNow(state: GameState): BuilderPost[] {
   const shell = shellOf(state);
   const w = warmth(state);
-  return builderPosts(shell, state.map.cells, state.levels, wayToFront(shell, state.map.cells, w, front(state)), bees(state).builders);
+  const rates = builderRates(state.buildings, state.buildingLevels, w, bees(state).builders);
+  const stint = stintOn(state.orders.buildUp, state.buildings, state.buildingLevels, rates, state.honey, state.hive.raising);
+  const at = stint?.paid ? rates.slice(0, stint.builders).map((rate) => ({ key: stint.cell, rate })) : [];
+  return [...at, ...builderPosts(shell, state.map.cells, state.levels, wayToFront(shell, state.map.cells, w, front(state)), rates.slice(at.length))];
 }
 
 /** The honey per second the hive's posted workers make now. */

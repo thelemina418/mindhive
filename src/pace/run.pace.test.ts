@@ -49,10 +49,9 @@ describe('the plain player on the ladder', () => {
     ]);
   });
 
-  it('changes hands many cells an hour on its way to the first hearts, holds ground in steps, and moves its fort', () => {
+  it('changes hands many cells an hour on its way to the first hearts, and holds ground in steps', () => {
     expect(report.changes.slice(0, 3)).toEqual([19, 11, 27]);
     expect(report.ground.slice(0, 3)).toEqual([4, 23, 15]);
-    expect(report.fortMoves.slice(0, 3)).toEqual([1, 0, 1]);
   });
 
   it('could afford one or two levels a tending on Propylaia and Lilith, buys the early stingers level first in each, then brood (spec 05, Pace runner)', () => {

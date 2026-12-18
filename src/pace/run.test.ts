@@ -1,12 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { acted, focusing, hiddenAt } from '../engine/cadence.test-helper';
-import { advanceTo, initialState, DEFAULT_ORDERS, depthOf, fallen, isSession, shellOf, type GameState } from '../engine/engine';
+import { advanceTo, initialState, mayOrderLevel, DEFAULT_ORDERS, depthOf, fallen, isSession, shellOf, type GameState } from '../engine/engine';
 import { crafted, lastCell } from '../engine/ground.test-helper';
 import { saved, savedMore } from '../engine/saved.test-helper';
 import { D } from '../engine/num';
 import { findGaps, stretches, type Point } from './gaps';
 import { backToTending, nextHabit } from './cycle';
-import { siteFor } from './sites';
 import { groundEvents } from './ground-events';
 import { couldAfford, FALLS, MILESTONES, runPace } from './run';
 
@@ -14,13 +13,16 @@ const MIN = 60 * 1000;
 
 /**
  * Lilith with a brood of 200 and two allowance points bought: a hive that
- * takes ground within the run (a new game's 12 bees stall, #340), and whose
- * list's third kind, a second comb, finds a point free.
+ * takes ground within the run, and whose list's third kind, a lodge, finds a
+ * point free.
  */
 const grown = (): GameState => {
   const s = crafted({}, 200);
   return { ...s, strength: { ...s.strength, points: 2 } };
 };
+
+/** `grown()` with two combs marked on the shell's ground beside the hive's (the plain player marks none there): sites the run raises. */
+const marked = (): GameState => ({ ...grown(), sites: { '1,1': 'comb', '2,-1': 'comb' } });
 
 describe('the plain player plays the cadence (spec 03, Pace runner)', () => {
   const report = runPace(2.5, initialState(0, 'lilith'));
@@ -39,14 +41,13 @@ describe('the plain player plays the cadence (spec 03, Pace runner)', () => {
   });
 
   it('reports the ground held at each whole credited hour, from the Heart’s four cells at 0', () => {
-    // A new game's 12 bees take no ground (#340): it stalls on the Heart's four cells.
-    expect(report.ground).toEqual([4, 4, 4]);
-    // A hive that takes ground reports it growing, and never shrinking: no held cell is lost.
-    const { ground } = runPace(2.5, grown());
-    expect(ground).toHaveLength(3);
-    expect(ground[0]).toBe(4);
-    expect(ground[2]).toBeGreaterThan(4);
-    expect(ground).toEqual([...ground].sort((a, b) => a - b));
+    // Each reports it from the Heart's four cells, growing once the hive takes ground, and never shrinking: no held cell is lost.
+    for (const { ground } of [report, runPace(2.5, grown())]) {
+      expect(ground).toHaveLength(3);
+      expect(ground[0]).toBe(4);
+      expect(ground[2]).toBeGreaterThan(4);
+      expect(ground).toEqual([...ground].sort((a, b) => a - b));
+    }
   });
 });
 
@@ -69,13 +70,11 @@ describe('the plain player’s way back to tending', () => {
 
 describe('the plain player builds (spec 04, Pace runner)', () => {
   const report = runPace(2.5, initialState(0, 'lilith'));
-  const without = (s: GameState, key: string): GameState => ({ ...s, buildings: Object.fromEntries(Object.entries(s.buildings).filter(([k]) => k !== key)) });
 
-  it('keeps default orders, and builds from its own list: a comb and a fort first', () => {
-    expect(report.state.orders).toEqual(DEFAULT_ORDERS);
+  it('keeps default orders but for the build-up order, and builds from its own list: an armoury first', () => {
+    expect({ ...report.state.orders, buildUp: [] }).toEqual(DEFAULT_ORDERS);
     const kinds = Object.values({ ...report.state.buildings, ...report.state.sites });
-    expect(kinds).toContain('comb');
-    expect(kinds).toContain('fort');
+    expect(kinds[0]).toBe('armoury');
   });
 
   it('times its first deployment and its first deposit taken against the first session', () => {
@@ -87,15 +86,8 @@ describe('the plain player builds (spec 04, Pace runner)', () => {
     expect(report.reached.find((m) => m.id === 'first-deployment')!.hours * 60).toBeLessThan(50);
   });
 
-  it('leaves its fort, after tending, on the cell `siteFor` gives a fort once that fort is taken away', () => {
-    const fort = Object.keys(report.state.buildings).find((k) => report.state.buildings[k] === 'fort');
-    expect(fort).toBeDefined();
-    expect(siteFor(without(report.state, fort!), 'fort')).toBe(fort);
-  });
-
-  it('counts, for each credited hour, the tendings in which its move changed the fort’s cell', () => {
-    expect(report.fortMoves).toHaveLength(3);
-    expect(report.fortMoves.every((n) => Number.isInteger(n) && n >= 0)).toBe(true);
+  it('orders every level its buildings lack, after tending', () => {
+    for (const cell of Object.keys(report.state.buildings)) expect(mayOrderLevel(report.state, cell), cell).toBe(false);
   });
 });
 
@@ -181,7 +173,7 @@ describe('the plain player climbs the ladder (spec 06, Pace runner)', () => {
   });
 
   it('times each attempt’s milestones from the attempt’s own start', () => {
-    // Gamaliel's hive stalls (#340), but raises its fort site: its own first deployment, after Lilith's.
+    // Gamaliel's own first deployment, after Lilith's.
     const deployed = report.reached.filter((m) => m.id === 'first-deployment');
     expect(deployed.map((m) => m.attempt)).toEqual([0, 1]);
     expect(deployed[1]!.hours).toBeGreaterThan(gamaliel!.from);
@@ -197,9 +189,11 @@ describe('the pace runner counts ground events toward flat stretches (spec 05, P
   const named = (label: string) => report.events.filter((e) => e.label === label);
 
   it('counts every deployment, not only the first', () => {
-    const { comb, fort } = report.state.hive.deployed;
-    expect(comb + fort).toBeGreaterThan(1);
-    expect(named('Deployment')).toHaveLength(comb + fort);
+    const report = runPace(2.5, marked());
+    const named = (label: string) => report.events.filter((e) => e.label === label);
+    const deployed = Object.values(report.state.hive.deployed).reduce((n, d) => n + d, 0);
+    expect(deployed).toBeGreaterThan(1);
+    expect(named('Deployment')).toHaveLength(deployed);
   });
 
   it('counts every deposit taken, not only the first', () => {
@@ -221,7 +215,8 @@ describe('the pace runner counts ground events toward flat stretches (spec 05, P
   });
 
   it('judges flat stretches between them as between milestones', () => {
-    const longest = (points: readonly Point[]) => Math.max(...stretches(points, report.credited).map((g) => g.to.hours - g.from.hours));
+    const deposit = report.reached.find((m) => m.id === 'first-deposit')!.hours;
+    const longest = (points: readonly Point[]) => Math.max(...stretches(points, report.credited).filter((g) => g.from.hours >= deposit).map((g) => g.to.hours - g.from.hours));
     const timeline = [...report.reached, ...report.events].sort((a, b) => a.hours - b.hours);
     // The milestones alone leave a long stretch from the first deposit to the run's end; the deposits and depths taken after it break it.
     expect(longest(timeline)).toBeLessThan(longest(report.reached));
@@ -239,23 +234,23 @@ describe('the pace runner counts the levels a tending could afford (spec 05, Pac
   const report = runPace(2.5, initialState(0, 'lilith'));
 
   it('counts the purchases the honey covers, bought cheapest first', () => {
-    // Cheapest first (#321), on Lilith: stingers 1 500, brood 15 000, stingers 50 000, the allowance
-    // point 60 000, brood 90 000, stingers 150 000, the point 180 000. Their running sums: 1 500,
-    // 16 500, 66 500, 126 500, 216 500, 366 500, 546 500.
+    // Cheapest first (#321), on Lilith: the allowance point 1 225, stingers 1 500, the point 2 695, 5 929
+    // and 13 044, brood 15 000, the point 28 696, stingers 50 000, the point 63 132. Their running sums:
+    // 1 225, 2 725, 5 420, 11 349, 24 393, 39 393, 68 089, 118 089, 181 221.
     expect(couldAfford(advanceTo(initialState(0, 'lilith'), 0))).toBe(0); // 160 honey
-    const one = saved(80);
-    expect(one.honey.toNumber()).toBeGreaterThanOrEqual(1500);
-    expect(one.honey.toNumber()).toBeLessThan(16500);
-    expect(couldAfford(one)).toBe(1);
-    const two = savedMore(saved(150), 30);
-    expect(two.honey.toNumber()).toBeGreaterThanOrEqual(16500);
-    expect(two.honey.toNumber()).toBeLessThan(66500);
-    expect(couldAfford(two)).toBe(2);
+    const three = saved(80);
+    expect(three.honey.toNumber()).toBeGreaterThanOrEqual(5420);
+    expect(three.honey.toNumber()).toBeLessThan(11349);
+    expect(couldAfford(three)).toBe(3);
+    const six = savedMore(saved(150), 30);
+    expect(six.honey.toNumber()).toBeGreaterThanOrEqual(39393);
+    expect(six.honey.toNumber()).toBeLessThan(68089);
+    expect(couldAfford(six)).toBe(6);
     // The honey for more is set by hand, at each running sum and a honey short of it.
-    const sums = [66_500, 126_500, 216_500, 366_500, 546_500];
+    const sums = [68_089, 118_089, 181_221];
     sums.forEach((honey, i) => {
-      expect(couldAfford({ ...two, honey: D(honey) })).toBe(i + 3);
-      expect(couldAfford({ ...two, honey: D(honey - 1) })).toBe(i + 2);
+      expect(couldAfford({ ...six, honey: D(honey) })).toBe(i + 7);
+      expect(couldAfford({ ...six, honey: D(honey - 1) })).toBe(i + 6);
     });
   });
 
@@ -276,7 +271,10 @@ describe('the plain player buys strength in each tending (spec 05, Pace runner)'
     expect(report.buys.every((b) => b.length <= 2)).toBe(true);
     const { levels, points } = report.state.strength;
     const count = (what: string) => report.buys.flat().filter((b) => b === what).length;
-    expect([levels.brood, levels.stingers, points]).toEqual([count('brood'), count('stingers'), count('point')]);
+    expect([levels.brood, levels.stingers]).toEqual([count('brood'), count('stingers')]);
+    // Its tending buys the points the honey covers before it buys strength (`tend`): none is left for the buying to pick.
+    expect(count('point')).toBe(0);
+    expect(points).toBeGreaterThan(0);
     expect(report.buys.flat().length).toBeGreaterThan(0);
   });
 });

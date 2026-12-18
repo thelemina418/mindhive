@@ -117,8 +117,8 @@ describe('the first screen (spec 03, Disclosure)', () => {
     // The map's own line under it: Fit (#298).
     expect([...root.querySelectorAll('.map-tools > *')].map((e) => e.textContent?.trim())).toEqual(['Fit']);
     // Outside the map: the honey, the bees line and the front's word (the map's and the front's), the Goal, Begin focus, the orders under
-    // their head with their controls (#322), and the buildings: the 160 honey a new game starts with affords a comb. Nothing else.
-    // Propylaia's prices are Lilith's ÷ 1.75: a comb 150 ÷ 1.75 = 86, a fort 400 ÷ 1.75 = 229.
+    // their head with their controls (#322), and the buildings: the allowance's point is free, the next on sale for 700 honey
+    // on Propylaia. Nothing else.
     // 12 bees: 2 builders, and of the 10 left round(40% × 10) = 4 soldiers striking 4 × 1/s, 6 workers; four held cells of room 4 = 16.
     map.remove();
     root.querySelector('.map-tools')?.remove();
@@ -147,9 +147,12 @@ describe('the first screen (spec 03, Disclosure)', () => {
       'heart',
       'Rally · none',
       'Buildings',
-      'comb · 86 honey · 1 point',
-      'fort · 229 honey · 2 points',
-      'Allowance · 0 of 3',
+      'nursery · 1 point',
+      'lodge · 1 point',
+      'armoury · 1 point',
+      'comb · 1 point',
+      // The allowance readout and its point's priced button share a line.
+      'Allowance · 0 of 1700 honey',
     ]);
     expect(buttons(root)).toEqual([
       'Begin focus',
@@ -163,8 +166,11 @@ describe('the first screen (spec 03, Disclosure)', () => {
       'wide',
       'deposits',
       'heart',
-      'comb · 86 honey · 1 point',
-      'fort · 229 honey · 2 points',
+      'nursery · 1 point',
+      'lodge · 1 point',
+      'armoury · 1 point',
+      'comb · 1 point',
+      'Allowance point, 700 honey',
     ]);
     expect(root.querySelector('input[type="checkbox"]')).not.toBeNull();
   });

@@ -105,9 +105,9 @@ export function strengthReadout(state: GameState): StrengthReadout {
   return { kinds, point: { bought: strength.points, price, affordable: gte(state.honey, price) } };
 }
 
-/** Whether anything has been bought: a level of any kind, or a point. */
-const bought = (strength: Strength): boolean => strength.points > 0 || Object.values(strength.levels).some((n) => n > 0);
+/** Whether any level has been bought. */
+const bought = (strength: Strength): boolean => Object.values(strength.levels).some((n) => n > 0);
 
-/** Whether the strength panel is disclosed (spec 05, Settled): the honey covers the cheapest purchase (a level or the point), or anything has been bought. Derived: no flag. */
+/** Whether the strength panel is disclosed (spec 05, Settled): the honey covers the cheapest level, or one has been bought. The allowance point is the buildings panel's (spec 04, The tended hive). Derived: no flag. */
 export const showsStrength = (state: GameState): boolean =>
-  bought(state.strength) || gte(state.honey, Math.min(pointPrice(shellOf(state), state.strength), ...STRENGTH_KINDS.map((kind) => levelPrice(shellOf(state), state.strength, kind))));
+  bought(state.strength) || gte(state.honey, Math.min(...STRENGTH_KINDS.map((kind) => levelPrice(shellOf(state), state.strength, kind))));

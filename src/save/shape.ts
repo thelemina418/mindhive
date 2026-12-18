@@ -7,7 +7,7 @@
  * return report's start, the Grimoire and strength, which a type alone does
  * not check.
  */
-import { BUILDING_KINDS, CONCEPTS, FLAGGED, groundOf, HEART, initialState, isPlanet, KEPT, layOut, shellById, isShare, isShellId, isVowId, MOST_LEVELS, PUSHES, QUEEN_POWERS, STRENGTH_KINDS, TOP_LEVEL, type GameState } from '../engine/engine';
+import { BUILDING_KINDS, CONCEPTS, FLAGGED, groundOf, HEART, initialState, isPlanet, KEPT, layOut, shellById, isShare, isShellId, isVowId, MOST_LEVELS, PUSHES, QUEEN_POWERS, STRENGTH_KINDS, TOP_LEVEL, topLevel, type BuildingKind, type GameState } from '../engine/engine';
 import { isNum } from '../engine/num';
 
 export type Plain = Record<string, unknown>;
@@ -101,8 +101,10 @@ const hiveFits = (hive: unknown): boolean =>
   hive.brood >= 0 &&
   isCount(hive.builders) &&
   isCount(hive.nurses) &&
+  isCount(hive.champions) &&
+  typeof hive.raising === 'boolean' &&
   // The brood grows by sums of hatches, so its whole bees may fall short of the kept castes' by float error.
-  (hive.builders as number) + (hive.nurses as number) <= hive.brood + 1e-6 &&
+  (hive.builders as number) + (hive.nurses as number) + (hive.champions as number) <= hive.brood + 1e-6 &&
   isCount(hive.carry) &&
   (hive.carry as number) < 1000 &&
   isCount(hive.played) &&
@@ -140,9 +142,13 @@ const grimoireFits = (grimoire: unknown): boolean =>
 /** Whether `x` is what a kept caste wants: all its room, or a whole number. */
 const isWant = (x: unknown): boolean => x === 'all' || isCount(x);
 
-/** Whether `orders` are the orders: the soldiers' share in its steps, the cap on or off, what each kept caste wants and which is first, a push, and a rally marker on a cell of `cells` or none. */
-const ordersFit = (orders: unknown, cells: Readonly<Record<string, unknown>>): boolean =>
+/** Whether `orders` are the orders: the soldiers' share in its steps, the cap on or off, what each kept caste wants and which is first, a push, a rally marker on a cell of `cells` or none, the build-up order's entries each a cell `buildings` stand on, and the training on or off. */
+const ordersFit = (orders: unknown, cells: Readonly<Record<string, unknown>>, buildings: unknown): boolean =>
   isPlain(orders) &&
+  isPlain(buildings) &&
+  Array.isArray(orders.buildUp) &&
+  orders.buildUp.every((k) => typeof k === 'string' && buildings[k] !== undefined) &&
+  typeof orders.train === 'boolean' &&
   typeof orders.soldiers === 'number' &&
   isShare(orders.soldiers) &&
   typeof orders.capped === 'boolean' &&
@@ -155,6 +161,13 @@ const ordersFit = (orders: unknown, cells: Readonly<Record<string, unknown>>): b
 const levelsFit = (levels: unknown, cells: Readonly<Record<string, unknown>>): boolean =>
   isPlain(levels) &&
   Object.entries(levels).every(([key, l]) => isPlain(cells[key]) && isPlain(l) && isCount(l.level) && (l.level as number) <= TOP_LEVEL && typeof l.work === 'number' && l.work >= 0);
+
+/** Whether `levels` are each a building's or site's cell among `taken`, at a whole level from 1 up to its kind's top, with the work done toward its next. */
+const buildingLevelsFit = (levels: unknown, taken: Readonly<Record<string, unknown>>): boolean =>
+  isPlain(levels) &&
+  Object.entries(levels).every(
+    ([key, l]) => isKind(taken[key]) && isPlain(l) && isCount(l.level) && (l.level as number) >= 1 && (l.level as number) <= topLevel(taken[key] as BuildingKind) && typeof l.work === 'number' && l.work >= 0,
+  );
 
 /** Whether `x` is a building's kind. */
 const isKind = (x: unknown): boolean => (BUILDING_KINDS as readonly unknown[]).includes(x);
@@ -215,10 +228,11 @@ export function isGameState(state: unknown): state is GameState {
     hiveFits(s.hive) &&
     reportFits(s.report) &&
     grimoireFits(s.grimoire) &&
-    ordersFit(s.orders, s.map.cells) &&
+    ordersFit(s.orders, s.map.cells, s.buildings) &&
     buildingsFit(s.buildings, s.map.cells) &&
     levelsFit(s.levels, s.map.cells) &&
     sitesFit(s.sites, s.buildings, s.map.cells) &&
+    buildingLevelsFit(s.buildingLevels, { ...(s.sites as object), ...(s.buildings as object) }) &&
     (['unspent', 'spent', 'none'] as unknown[]).includes(s.temenos) &&
     strengthFits(s.strength) &&
     queenFits(s.queen) &&

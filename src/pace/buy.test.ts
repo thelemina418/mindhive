@@ -3,7 +3,6 @@ import { advanceTo, mapCells, type GameState } from '../engine/engine';
 import { crafted, LILITH, LILITH_HEART } from '../engine/ground.test-helper';
 import { D } from '../engine/num';
 import { saved, savedMore } from '../engine/saved.test-helper';
-import { couldAfford } from './run';
 import { buyStrength } from './buy';
 
 /** A crafted front in tending at clock 0, with `honey` to spend: part of a layout no play reaches. */
@@ -18,7 +17,6 @@ describe('the plain player buys strength (spec 05, Pace runner)', () => {
     const rich = saved(178);
     expect(rich.honey.toNumber()).toBeGreaterThanOrEqual(16500);
     expect(rich.honey.toNumber()).toBeLessThan(66500);
-    expect(couldAfford(rich)).toBe(2);
     const { state, bought } = buyStrength(rich, rich.clock!);
     expect(bought[0]).toBe('stingers');
     expect(state.strength.levels.stingers).toBeGreaterThanOrEqual(1);
@@ -26,16 +24,15 @@ describe('the plain player buys strength (spec 05, Pace runner)', () => {
 
   it('buys at most two purchases a tending, however much honey it holds', () => {
     // Sessions of 150, 150 and 120 minutes saved: honey for three purchases, cheapest first, stingers
-    // (1 500), brood (15 000) and stingers again (50 000), 66 500 in all; short of the point after
-    // them (60 000 more, 126 500).
+    // (1 500), brood (15 000) and stingers again (50 000), 66 500 in all. The allowance points are its
+    // tending's to buy, never its buying's.
     const richer = savedMore(savedMore(saved(150), 150), 120);
     expect(richer.honey.toNumber()).toBeGreaterThanOrEqual(66500);
-    expect(richer.honey.toNumber()).toBeLessThan(126500);
-    expect(couldAfford(richer)).toBe(3);
     const { state, bought } = buyStrength(richer, richer.clock!);
     expect(bought.length).toBeLessThanOrEqual(2);
     const { levels, points } = kinds(state);
-    expect(levels.brood + levels.stingers + points).toBe(bought.length);
+    expect(levels.brood + levels.stingers).toBe(bought.length);
+    expect(points).toBe(0);
   });
 
   it('pays for each through `apply`: the honey falls by the prices paid', () => {

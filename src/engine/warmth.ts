@@ -78,23 +78,23 @@ export interface BuilderPost {
 }
 
 /**
- * Where `builders` builders build up the held ground (spec 02, Each step 3):
- * at most `builders.perCell` to a cell, each doing `builders.work` a
- * second, on cells short of the top level, the Heart never: the lowest
+ * Where builders working at `rates` a second (fastest first, `builderRates`)
+ * build up the held ground (spec 02, Each step 3): at most
+ * `builders.perCell` to a cell, the fastest first, on cells short of the top level, the Heart never: the lowest
  * level first, a cell on the way to the front counted one level lower than
  * it is, then cells on the way before others, then the nearest the Heart,
  * then by key. Builders past the cells left wait.
  */
-export function builderPosts(shell: Shell, cells: Cells, levels: CellLevels, way: ReadonlySet<string>, builders: number): BuilderPost[] {
+export function builderPosts(shell: Shell, cells: Cells, levels: CellLevels, way: ReadonlySet<string>, rates: readonly number[]): BuilderPost[] {
   const on = (k: string): number => (way.has(k) ? 1 : 0);
   const cellsLeft = Object.keys(cells)
     .filter((k) => k !== HEART && cells[k]!.side === 'hive' && levelIn(levels, k) < TOP_LEVEL)
     .sort((a, b) => levelIn(levels, a) - on(a) - (levelIn(levels, b) - on(b)) || on(b) - on(a) || depthOf(shell, a) - depthOf(shell, b) || byKey(a, b));
   const out: BuilderPost[] = [];
-  let left = builders;
+  let next = 0;
   for (const key of cellsLeft) {
-    for (let i = 0; i < TUNING.builders.perCell && left > 0; i++, left--) out.push({ key, rate: TUNING.builders.work });
-    if (left <= 0) break;
+    for (let i = 0; i < TUNING.builders.perCell && next < rates.length; i++, next++) out.push({ key, rate: rates[next]! });
+    if (next >= rates.length) break;
   }
   return out;
 }

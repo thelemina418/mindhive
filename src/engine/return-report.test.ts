@@ -41,11 +41,10 @@ describe('the return report (spec 03, The return report)', () => {
 
   it('names what changed in an hour-long session', () => {
     // From a new game on Lilith (seed 0) the hive takes no ground in an hour (#340: 4 soldiers strike 4/s, her depth-2 cells recover far more), so no Ground, Deposits or heart line.
-    // A comb on 0,1 stands at once on the 160 honey she starts with (150 paid: not a deployment); a fort site on 1,0 is raised once 400 more is saved.
-    const s = acted(advanceTo(focusingPlaced(habited(), [['comb', '0,1'], ['fort', '1,0']], 60), 60 * MIN), { type: 'endFocus', at: 60 * MIN });
+    // A comb on 0,1 stands at once on her first point: placed, not a deployment.
+    const s = acted(advanceTo(focusingPlaced(habited(), [['comb', '0,1']], 60), 60 * MIN), { type: 'endFocus', at: 60 * MIN });
     expect(returnReport(s)).toEqual([
       { kind: 'header', name: '60 min of focus', value: 'Writing', detail: null },
-      { kind: 'deployed', name: 'Deployed', value: '1', detail: 'fort' },
       { kind: 'honey', name: 'Honey', value: expect.stringMatching(/^\+\d/), detail: null },
       // 3,600 s at 1/300 bees/s: 12 more, 12 → 24.
       { kind: 'bees', name: 'Bees', value: '+12', detail: '24' },

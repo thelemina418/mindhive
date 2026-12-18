@@ -22,10 +22,10 @@ describe('Choronzon scatters the rally marker (spec 08, Choronzon and the supern
   });
 
   it('plays a session with the carried marker exactly as without it: the strike and the sites raised unchanged', () => {
-    const marked = acted(onChoronzon(), { type: 'place', kind: 'comb', cell: '1,0', at: MIN }, { type: 'place', kind: 'comb', cell: '0,1', at: MIN });
+    // A comb standing on 1,0 on her first point: it changes nothing with the marker.
+    const marked = acted(onChoronzon(), { type: 'place', kind: 'comb', cell: '1,0', at: MIN });
     const unmarked: GameState = { ...marked, orders: { ...marked.orders, rally: null } };
     expect(strikes(marked)).toEqual(strikes(unmarked));
-    // Five hour-long sessions: enough honey for the first comb to deploy (#308: about 1 750 an hour, a comb 7 540).
     const hours = (s: GameState): GameState => [0, 1, 2, 3, 4].reduce((t, h) => untimedSession(t, (1 + 61 * h) * MIN, (61 + 61 * h) * MIN), s);
     const a = hours(marked);
     const b = hours(unmarked);

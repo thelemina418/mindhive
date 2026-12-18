@@ -22,7 +22,7 @@ export interface OrdersProps {
 }
 
 /** One order's readout line. */
-function Readout({ r }: { r: OrderReadout }) {
+export function Readout({ r }: { r: OrderReadout }) {
   return (
     <p class="order">
       <span class="name">{r.name}</span> · <span class="value">{r.value}</span>
@@ -37,7 +37,7 @@ function Readout({ r }: { r: OrderReadout }) {
 }
 
 /** An order's readout with its −/+ pair, each step asking `permits`, and any controls after it: `fewer` and `more` name the pair (`Fewer soldiers`). */
-function StepRow({ r, s, send, fewer, more, children }: { r: OrderReadout; s: GameState; send: (intent: Intent) => void; fewer: [string, Intent]; more: [string, Intent]; children?: preact.ComponentChildren }) {
+export function StepRow({ r, s, send, fewer, more, children }: { r: OrderReadout; s: GameState; send: (intent: Intent) => void; fewer: [string, Intent]; more: [string, Intent]; children?: preact.ComponentChildren }) {
   return (
     <div class="order-row">
       <Readout r={r} />
