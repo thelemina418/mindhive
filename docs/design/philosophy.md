@@ -52,12 +52,23 @@ Settled in a design grilling on 2026-12-08, replacing "alchemical engraving". Th
 4. **Banned in UI copy**: unlock, boost, enhance, powerful, synergy, seamless, journey, unleash, harness, empower, optimize, "level up" (as a verb), amazing, and exclamation marks.
 5. **Removal test**: if deleting a word would not let a player make a materially wrong choice, delete it.
 6. **The mystical voice belongs to names, not sentences.** Shells, planets and Queen powers may have Hebrew, Latin or alchemical names; instructions are dry and plain.
-7. **Symbolism names things and never adds a system.** Knowing what Naamah, Lilith or Malkuth means is never needed to play.
-8. Concept teaching lives in the **Grimoire**: voluntary, with quiet unseen dots, no tours and no locked entries. The one exception is the **Opening**, a single plate shown once.
+7. **Symbolism names things and never adds a system.** Knowing what Propylaia, Lilith or Malkuth means is never needed to play.
+8. Concept teaching lives in the **Grimoire**: voluntary, with quiet unseen dots, no tours and no locked entries. Two exceptions: the **Opening**, a single plate shown once, and a line of **Hekate**'s, the guide, shown once when something is first met (ADR 0020; her lines are not written).
+
+## The Grimoire
+
+Settled in a design grilling on 2026-12-14, after the author found the Grimoire disconnected from what it describes and far too granular. Not yet built: as built it holds a page per glossary term, 53 in all, twelve of them single shells, and nothing on the hive screen leads to it. Its pages are rebuilt to these rules once the redesign of tending and the swarm layer settles, since their words change with it.
+
+- **The fewest pages that teach the concepts.** A page per idea, never per glossary term: one page for shells, not twelve.
+- **A page teaches from an example**, drawn as the map draws it, before it says anything in words. The pages that matter most are marked.
+- **A page is reached from the thing it describes.** The Inspector, on a pinned thing, offers that thing's page. It gives the way to the page, never the explanation itself, so "no tooltips" holds.
+- **What the map can't show isn't taught by a page instead.** A rule the player meets only by reading is a defect in the map (the bible's principle 7), not a page owed. As built, two fail it: hold growing with depth, and what a planet's level gives.
 
 ## Disclosure
 
 - The Opening comes first, once: one quiet plate saying what the game is.
-- The first screen shows exactly seven things: the map (the Heart and its first ground, the bees on it), Naamah's ground and her heart, the front between them, the honey count, the Goal (`Take Naamah's heart`), the orders, and `Begin focus`.
+- The first screen shows exactly seven things: the map (the Heart and its first ground, the bees on it), Propylaia's ground and her heart, the front between them, the honey count, the Goal (`Take Propylaia's heart`; as built, Naamah's), the orders, and `Begin focus`.
+- **In the tended hive the first screen shows nine** *(author's decision, 2026-12-18; not built)*: those seven, the Buildings section, since there is a point to place, and Strength, since the honey in hand covers a level. Hekate's first line is hers and is not counted.
+- **A control appears when the thing it acts on exists**, and Hekate's line names it then: the nurses' row when a nursery stands, the champions' line when the hive has room for one, the build-up order when a building stands, and the wax section, her alarm, wax processing and the chandlery on the first shell whose heart sends husks, never on Propylaia.
 - Everything else appears the first time it matters: the Buildings section when the first building can be afforded, Strength when the first purchase can (a section appears once and never moves after), the Almanac and Grimoire after the first session, planets when the first planet offers an option, the bivouac at the first swarm.
 - Signposting comes only from the single Goal line and the visible map. The shell's heart is always in view: the player can see what they are reaching for from the first second.

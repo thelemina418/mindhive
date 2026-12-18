@@ -2,6 +2,8 @@
 
 *A framework: the structure and guardrails are fixed, the numbers and concrete kinds open. Made exact just before it is built (`00-overview.md`).*
 
+*Revised on 2026-12-18, the author's decision after Lilith's tending prototype (ADR 0023): **Votum** multiplies the wax each worker lays, where the table below has the hive's recovery, which the hive's cells no longer have. Not built.*
+
 Achievements, the built save's deeds turned into them, Choronzon, the three supernal shells, and the numbered shells without end.
 
 ## Fixed

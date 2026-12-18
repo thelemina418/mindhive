@@ -33,6 +33,8 @@ A session with at least 10 credited minutes banks one breather. At most one is b
 
 ## The return report
 
+*Revised on 2026-12-16 from the Naamah tending prototype (ADR 0019; spec 02, The tended hive), and not built: the report gains what the tended hive does by itself, each line left out at zero as every line is. `Levels · +5` counts the levels builders added to held cells. `Built up · nursery 2 · armoury 2` names each building's level finished. `Waited for honey · 8 min` is the time the first building in the build-up order had no honey for its work. `Harried · 12 min` is the time soldiers the front had no room for harried a cell. `Bees` names the castes the new bees joined. The exact wording is the build's.*
+
 The screen the player comes back for. It shows what the hive did, as readouts, with no sentences. It follows every session, every breather, and any reopening of the game after one of them ended unseen. It names the change, not the totals: a line that would read `+0` is left out.
 
 ```

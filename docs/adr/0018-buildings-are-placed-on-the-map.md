@@ -18,6 +18,7 @@ Settled in a design grilling on 2026-12-08, after playing the rewrite. The build
 - The rally marker steers soldiers only; it no longer draws deployment. Choronzon's rule (she scatters it) is unchanged.
 - Unwalled: no fort can be placed or raised. Temenos: the first building placed in each attempt stands at once on any held ground, its honey paid.
 - Sites don't carry over a swarm: each shell has its own formation.
+- *Amended on 2026-12-16 (spec 04, The tended hive): a building costs allowance points and no honey. A site waits for its ground and its points only, "can pay" above means its points are free, and Temenos is left with nothing to pay.*
 - The per-kind deploy rules (comb on the richest free cell, fort on the hardest-pressed front, …) are gone; each kind's glossary entry says where it is worth most instead. Spec 04's guardrail "each tending has a building decision worth revisiting" still binds, and the pace runner's plain player places and moves its own buildings.
 
 ## Considered options

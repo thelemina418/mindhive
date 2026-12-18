@@ -2,6 +2,10 @@
 
 *A framework: the structure and guardrails are fixed, the numbers and concrete kinds open. Made exact just before it is built (`00-overview.md`). Revised by #303 for ADR 0018: the build plan is replaced by placement and sites; see **Placement and sites** below, which wins over anything earlier in this file.*
 
+*Revised again on 2026-12-16, the author's decisions after six played rounds of the Naamah tending prototype (ADR 0019): **The tended hive** below changes the caste mix, the building kinds, what a building costs and two guardrails. It wins over anything else in this file where the two differ. It is not built: the code follows the rest of this file until its tickets are cut.*
+
+*Revised again on 2026-12-18, the author's decisions after six played rounds of Lilith's tending prototype (ADRs 0019 and 0023): **The tended hive** below is changed in place. The caste mix splits workers and soldiers by a share; two orders are added, the walls to keep and the champions' training; champions are trained for honey; the chandlery is a building kind and the fort is left out; placing needs its points free. Each changed rule says so.*
+
 Tending gets its first decisions: what the bees are told to pursue, and what the hive builds and where. After this chunk, tending is a balance of rewriting orders and moving buildings, with buying strength joining in chunk 05 (`docs/design/vision.md`, "Balance tending").
 
 ## Fixed
@@ -113,6 +117,86 @@ The build plan's panel becomes the **buildings section** of the tending panel (#
 - Unwalled refuses a fort's `place`; Temenos's first placement on held ground costs no honey and only the first.
 - `place`, `moveBuilding` and `takeDown` are refused during focus and breathers.
 - Save v12 migrates to v13 with buildings kept and no sites.
+
+## The tended hive
+
+*Decided by the author on 2026-12-16, from the Naamah tending prototype (`prototypes/naamah-tending/README.md` on that prototype's branch). Played over real focus sessions unless it says otherwise. Spec 02's **The tended hive** has the castes, room, levels, warmth and the steps these act on.*
+
+### Orders
+
+Six, set only in tending, acting from the next played second:
+
+- **Caste mix.** *(Changed by Lilith's prototype, round 6: for workers and soldiers a share replaces the numbers.)*
+  - **Nurses and builders**: for each the player sets a number that new bees are hatched up to, or `all its room`, and the order the two are offered a new bee in. A new bee joins the first of them short of what it wants.
+  - **Workers and soldiers** are every other bee, one pool. A slider sets **the soldiers' share** of the pool, in steps of 5%. The hive keeps to it every second, so moving it in tending moves bees at once and bees change caste as the pool grows.
+  - **No more soldiers than the front can use**: a tick box, on to begin with. With it the soldiers stop at the front's room and ten more to harry (spec 02), and the rest are workers.
+  - A new attempt starts as played: nurses first, at all their room; then builders, at all their room; the share at 40%, with the box ticked.
+  - **Moving bees.** In tending the player may also move bees to and from the nurses and the builders, any number at a time. A move past a caste's room is refused. A caste's number that stood at its count follows the move.
+  - The author kept the numbers and the hand moves after Naamah's round 4, since taking them away "restricts agency in a way that hurts gameplay", and asked for the share after Lilith's round 5: "A strategic split of bees during a session that's not manual has some appeal to me". In round 6 the share was never moved from 40%; until 100 minutes it set the soldiers, and from 125 the tick box did. Both stay, to be judged again in the app.
+- **Push.** It ranks the front's cells for the soldiers: `wide` takes first the cell they could strike hardest with every edge full, then the shallowest; `heart` the cell nearest her heart along the ground, then the hardest struck. `deposits` stays as written above and was not played.
+- **Rally marker.** One cell of hers, or none. The front nearest it comes first, and the push ranks the rest. Soldiers and champions follow it; nothing else does. It clears when its cell is taken. The author never set it in rounds 5 and 6; it stays as small agency (Guardrails).
+- **The build-up order.** The buildings the builders are to build up, in sequence, one level an entry. A building may stand in it for every level it lacks. An entry may be given without the honey to finish it, and taken out again at no cost. It is shown as a number on each building's row, never on the map (ADR 0018).
+- **Walls to keep.** *(Lilith's prototype.)* How many walls the hive keeps on each of its cells of the front (spec 02, Push back): every wall a cell can hold, by a tick box that is on to begin with, or a number the player names when it is off. The number is one for the whole hive. *(Played as the number alone, which the author kept forgetting to raise when a chandlery level stood; the tick box is the author's decision on round 6 and is not played.)*
+- **Champions' training.** *(Lilith's prototype.)* A tick box, on to begin with: in a session the hive trains a champion whenever an armoury has room, the honey in hand covers the price and there is a soldier, after the scaffolds are paid. In tending the hive trains none by itself, so the honey there is the player's to plan with, and `Train` trains one by hand. *(Played by hand alone: room for a champion stood unfilled for 133 of 209 minutes. The tick box is the author's decision on round 6 and is not played. Round 6's log run again with it falls about 24 minutes sooner.)*
+
+### Building kinds
+
+Five from the first tending. The nectary stays ♀'s grant (spec 07). The fort and the spur are retired (below).
+
+| Kind | Points | What it does | Played |
+|---|---|---|---|
+| Nursery | 1 | Room for 3 nurses a level, working at its cell's warmth | yes |
+| Lodge | 1 | Room for 4 more builders a level, working at its cell's warmth | yes, as "wax works" |
+| Armoury | 1 | Room for 1 champion a level | yes, on Lilith; on Naamah it kept one champion |
+| Comb | 1 | Its cell holds more workers, and they make more honey there (×3, +2 workers, as written above). One level | once, on Lilith, on a ×4 deposit |
+| Chandlery | 1 | Every cell of the hive's holds 1 more wall a level, wherever it stands, and a cell just taken starts with 1 more | yes, on Lilith |
+
+- **A building costs points of the allowance and no honey.** *(Author's decision, 2026-12-15.)* The honey prices above, and Settled's "Prices are flat", are struck.
+- **A building takes its cell from the workers**: a held cell with a building holds none, a comb's apart. Never the Heart. *(Author's decision: "displacing workers is an interesting tradeoff".)*
+- **Moving** a standing building stays free, and it keeps its level and the work done on its next.
+- **The champions.** *(Changed by Lilith's prototype, round 6.)* A champion is trained from a soldier for honey: 250, and ×1.8 for each champion the hive has. The armouries have room for one a level in all, wherever they stand. They go together, by themselves, to where the push points: of the held cells beside the push's first cell, the one whose warmth reaches the most of that cell's edges. Each edge of the cell they stand on, and of the held cells beside it, takes one more soldier for each champion. An edge into a close elite takes none of them. When an armoury stands down or is taken down, the champions past the room left are soldiers again, and the honey is not returned. The champion replaced Naamah's round 3 armoury that had to stand at the front, which the author found "a bit clunky" to move.
+- **The chandlery.** *(Lilith's prototype, rounds 5 and 6.)* It raises what every cell can hold, so its place never matters to the front. The author, on a building that would raise it only for cells near by: "a max for a cell dependent on placement feels weird to me".
+- **No building's place matters to the front.** *(Author's decision, Lilith's rounds 4 and 5.)* "Having these required things needing to be on the front seems like an anti-pattern", since buildings can't be moved while a session runs. The author does not want adjacency for the front.
+- **The fort is retired.** *(Author's decision, 2026-12-18, after the prototypes; not played.)* It quickened a recovery the hive's cells no longer have, and it had to stand at the front (ADR 0023). The chandlery is the building that helps the hive hold. The Unwalled vow no longer names it (spec 06).
+- **The spur is retired**, for the same reason: it stood on the front. ♂'s level 1 grants **room for one more champion**, with no armoury needed (spec 07). *(Author's decision, 2026-12-18, after the prototypes; not played.)*
+
+### Levels
+
+- A building stands at level 1 and may be built up to level 3. Level 2 takes 300 builder-seconds of work and 600 honey; level 3 takes 900 and 2,400. The honey is spent evenly as the work is done. *(Author's decision: a level costs honey and builders' time, and only when the player orders it.)*
+- Up to two builders work on the first building in the build-up order. **They work in whole stretches**: they go to it when the honey in hand covers 30 seconds of its work at their rate, and stay until the honey no longer covers the next second. Without that they build up cells. *(Author's decision, 2026-12-16. In round 6 builders went to it for any second the honey covered, and changed over 266 times in one session; in a copy of the prototype this rule changed over 7 times, with the level done four seconds sooner. Not played.)*
+- What a level does for a comb and a nectary is not settled: each has one level until it is played.
+
+### The allowance, placement and sites
+
+- **The allowance stays a budget**, as written above: a building taken down frees its points, and its levels are lost. Nothing was ever taken down in the prototype, where a point was spent for good, so this is not played.
+- **Its base is 1 point**, where it was 3. On Naamah a point costs 700 honey, and each one bought ×2.2 more than the last. The author on round 4: "I immediately dump the max into allowance so maxing on building quantity feels good and natural here".
+- **Placement and sites stay** (ADR 0018), with one change from Lilith's prototype: **placing needs its points free, and a site holds its points from the moment it is placed.** *(The author on round 1, where a site could be placed with no point: "doesn't feel like it made sense to be able to place the buildings before points are available".)* On held ground a building stands at once; on her ground it is a site, raised by the hive once the ground is held. A site waits for no honey.
+- **A building on a cell she takes back stands down to a site.** It keeps its level and its points, leaves the build-up order, and rises again at its level when the hive retakes the cell. Nurses or builders past the room left become workers. *(Played in Lilith's rounds 3 to 6; in rounds 5 and 6 no cell was lost, so it was seen only in the scripts. Round 2's rule, that a building keeps its ground, was dropped: it "encourages ending a session early to move a building".)*
+- **Temenos is left with nothing to pay** once a building costs no honey. What it gives instead is open (spec 06).
+
+### Guardrails, as revised
+
+- ~~**Each tending has a building decision worth revisiting.** As the front moves, the best cell for a fort moves with it …~~ **Each tending has a building decision worth making**: a point to buy, a kind to choose, a cell to give up, a level to order. **No building has to be moved to stay useful**, and none has to stand on the front (Building kinds). *(In round 3 the armoury had to stand at the front, and the author found it "a bit clunky" to move. From round 4 no building was moved, and the author did not remark on it.)*
+- ~~**No building kind is only a number.** Each must change where the player wants it to stand.~~ **No building kind is only a number.** Each must change where the player wants it to stand or what the bees do. An armoury changes the second: it is worth placing on the poorest ground.
+- **The build carries itself out**, **Orders are small agency** and the first screen's count stand.
+
+### Not settled by the prototype
+
+- ~~**Disclosure.**~~ Settled on 2026-12-18 (`philosophy.md`, Disclosure): a control appears when the thing it acts on exists. The first screen holds philosophy's seven things and two more, the Buildings section (there is a point to place) and Strength (160 honey covers a level). The nurses' row appears when a nursery stands, the champions' line when the hive has room for one, the build-up order when a building stands. The wax section, her alarm, wax processing and the chandlery are not shown on Propylaia: they first appear on a shell whose heart sends husks. Hekate's line names each as it appears (ADR 0020).
+- **The readouts, the actions' names and the save's version** are made exact with the build's tickets.
+- **An attempt in progress when the tended hive arrives begins again** on the same shell, with everything permanent untouched (planet time, habits and history, royal jelly, Queen powers, achievements, shells defeated, vows fulfilled), and one plate says so, once. *(Author's decision, 2026-12-18.)* A half-played hive is not migrated onto warmth and walls: that would invent state nobody played.
+- **The Goal's** `Place a comb on a deposit` stands until then.
+
+### Not decided on Lilith
+
+- **Late in an attempt there is less and less to buy.** Round 6 ended with 143,787 honey unspent, every building at its top level and a point at 305,559. The level caps stay; the author wants them looked at again for the game (`parked.md`).
+- **Housing.** No limit on the bees *(author's decision, 2026-12-18)*: the ground's room already limits what workers can do, and round 6 ended with 432 bees, 20 of them workers with no ground. Food is not adopted.
+- **Sites paid in points alone, the allowance as a budget, and `deposits` as a push** were in the prototype and never used by the author.
+- **Buildings on Lilith**: the author placed a nursery, a chandlery, three armouries, two lodges and a comb, with seven points bought.
+
+### The plain player
+
+Proposed, and made exact with the build (ADR 0019: each a rule a person follows without searching). It keeps the caste mix it starts with. In each tending it buys a point whenever the honey covers one and places the next of armoury, nursery, lodge, in turn; puts every building into the build-up order; and spends the rest on the cheapest strength level. Which cell it places on is settled with the build. A scripted player much like it took Naamah at 93 played minutes in 25-minute sessions and at 101 in 50-minute ones, and without the build-up order at 86 and 105. On Lilith it also places a chandlery, fourth, leaves the share at 40% with both tick boxes on, and keeps every wall: a scripted player like it took her at 184 played minutes in 25-minute sessions with one cell lost, and at 210 in 50-minute ones; one that placed no chandlery took 304 and lost 34 cells, and one that trained no champion never took her.
 
 ## Pace targets
 

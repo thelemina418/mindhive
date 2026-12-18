@@ -4,6 +4,10 @@ The hive and its first shell, Lilith, on one map, and the simulation that plays 
 
 *Revised by #304, approved by the author on 2026-12-09: **Formations** below makes each shell's ground a formation, not a rectangle. It wins over anything earlier in this file and in spec 06.*
 
+*Revised on 2026-12-16, the author's decisions after six played rounds of the Naamah tending prototype (ADR 0019): **The tended hive** below changes the castes and the simulation's steps. It wins over anything else in this file where the two differ. It is not built: the code follows the rest of this file until its tickets are cut.*
+
+*Revised again on 2026-12-18, the author's decisions after six played rounds of Lilith's tending prototype (ADRs 0019 and 0023): **The tended hive**'s **Push back** is now her husks against the hive's wax, and **Lilith as played** gives her numbers. Both were played. The push back, guard and recovery of the hive's cells in **The simulation** are superseded for the tended hive, and stay as a description of the built code.*
+
 This chunk's job is the glance. The prototype showed the idea holds, and that two things spoil it: motion that means nothing, and a contest that can't be read until it ends. Both are acceptance criteria here.
 
 ## The map
@@ -172,6 +176,136 @@ The hive never loses. With nothing to strike that it could hold, the front stall
 **Posts.** `posts(state)` returns, for each cell, how many workers and soldiers are posted there: workers where they harvest, soldiers where they strike, and the rest of the soldiers spread over the hive's front cells as guards. The same state always gives the same posts, and one step's change in the hive moves only the posts it has to.
 
 **Speed.** Advancing Lilith by 8 hours runs in under a second in Node.
+
+## The tended hive
+
+*Decided by the author on 2026-12-16, from the Naamah tending prototype: its rules, its six verdicts and the decisions made on them are in `prototypes/naamah-tending/README.md` on that prototype's branch. Every rule here was played over real focus sessions unless it says otherwise. Spec 04 has the orders and buildings that go with it, spec 05 the strength.*
+
+The hive now has reasons to build itself up behind its front. The Heart gives **warmth**, which fades across every cell on the way out; **builders** build up held cells so that less of it is lost; and soldiers strike at the warmth of the cell they stand on. A hive that only pushes arrives at the front cold.
+
+### Castes and room
+
+- **Four castes from the first tending**: workers, builders, soldiers and nurses. No caste is a planet's grant (spec 07, The tended hive).
+- **Room** is how many bees of a caste the hive has work for now:
+
+  | Caste | Room |
+  |---|---|
+  | Workers | 4 on each held cell with no building, the Heart among them, and 1 more for each of the cell's levels. A comb's cell is spec 04's. |
+  | Builders | The hive's own 4, and 4 more for each level of each lodge |
+  | Nurses | 3 for each level of each nursery; none without one |
+  | Soldiers | 4 across each edge of the front, with what the champions add (spec 04) |
+
+  Workers and soldiers are one pool, split by the soldiers' share (spec 04). Champions are trained from soldiers and are no caste.
+
+- **Room never limits the hatching** (`vision.md`: growth within a session cannot depend on ground taken). No bee joins the builders or the nurses past their room, by hatching or by the player's hand. A worker past the workers' room waits. A soldier past the soldiers' room harries (**Each step**, 4).
+
+### Levels and warmth
+
+- **A held cell has a level**, 0 to 3. Building it up to level 1, 2 and 3 takes 150, 600 and 2,400 builder-seconds of work and no honey. Ground just taken is at level 0. The Heart has no level and is never built up.
+- **Warmth** is 1 at the Heart. Every held cell on the way out from it, the cell itself included, multiplies it by what the cell passes on at its level: ×0.7, ×0.85, ×0.93 and ×0.97 at levels 0 to 3. A cell's warmth is the most any way through held ground gives it.
+- **A level also feeds its cell's workers**: room for one more worker, and each worker there makes half as much honey again, for each level.
+
+### Each step
+
+In this order, replacing **The simulation**'s five steps where they differ:
+
+1. **Hatch.** The brood grows by the hatching rate: the hive's own, plus what each nurse adds at the warmth of its nursery's cell, all multiplied by the brood's strength. Each new bee joins the nurses or the builders, in the caste mix's order, if one is short of what it wants; otherwise it is a worker or a soldier, by the soldiers' share, which the hive keeps to every second (spec 04).
+2. **Harvest.** Workers lay wax first where the front wants it (**Push back**); the rest take posts on held cells with no building, the richest first (yield × the level's honey), then the nearest the Heart, then by cell key, up to each cell's room. Each makes honey at its cell's yield, × `1 + 0.5 × level`, × foragers.
+3. **Build up.** Each of the hive's own builders does 1 work a second and each of a lodge's does its lodge's cell's warmth, × craft. The first building in the build-up order takes up to two builders, the fastest, while the honey lasts (spec 04, Levels). The rest build up held cells, at most two to a cell: the lowest level first, a cell on the way to the front counted one level lower than it is, then cells on the way before others, then the nearest the Heart, then by cell key.
+4. **Strike.** Soldiers strike across **edges**: from a held cell into a cell of hers beside it, at most 4 across each edge, each taking `strike` hold a second × the warmth of the held cell it stands on, × stingers.
+   - Soldiers take the front's cells in the push's order (spec 04). A cell's edges fill from the warmest. A cell is struck only if the soldiers given it beat its recovery; otherwise they go to the next.
+   - **Champions** let more soldiers strike across the edges where they stand (spec 04).
+   - **Harrying.** Soldiers the front has no room for harry the cell the push points at: it recovers 5% slower for each of them, and at most half as fast. Soldiers with room and no cell they can beat wait. Ten harriers bring the most harrying gives, so **what the front can use** is its room and ten more.
+   - This replaces the shares of 60%, 25% and 15% over the three best cells.
+5. **Take.** A struck cell whose hold reaches 0 becomes the hive's, at level 0, or at the level it had if the hive held it before. It starts with walls (**Push back**).
+6. **Recover.** Her cells recover a share of their full hold each second; beside a mending elite that still stands, twice that; a harried cell, less.
+7. **Wax, scaffolds, champions, husks**, in that order (**Push back**; spec 04 for the champions).
+
+### Push back
+
+*Decided by the author over six played rounds of Lilith's tending prototype, 2026-12-16 to 18 ([ADR 0023](../adr/0023-push-back-is-her-husks-against-the-hives-wax.md); `prototypes/lilith-tending/README.md` on the branch `prototype/lilith-tending`). Played, in the form of round 6, unless it says otherwise. It replaces **The simulation**'s push back, the guard and the recovery of the hive's cells.*
+
+**On Propylaia the shell presses nothing**: she sends no husks, as a value in her table, not a rule of hers. On Lilith, and on every shell after her until its own numbers say otherwise:
+
+- **Alarm.** One number for the shell: a step for each cell the hive has come nearer her heart, along the ground, than it began. It falls again only when she takes that ground back. It is shown, with what the next step brings.
+- **Husks.** Her heart sends a husk every `every` seconds, × `quicken` for each step of alarm. It flies 2 seconds for each cell of the way to the hive's cell of the front with the least wax, and strikes that cell once when it arrives, or the cell with the least wax then if its own is no longer on the front. It takes `takes` wax, × `harder` for each step of alarm.
+  - **A cell with at least that much wax** loses it, from its outermost wall inward, and the husk dies. A wall left empty loses its scaffold.
+  - **A cell with less is hers again**, at half its full hold, its wax and scaffolds gone. It keeps the level the builders gave it, for when the hive retakes it. A building on it stands down to a site (spec 04).
+  - The Heart is never struck. A husk with no cell of the front to strike dies.
+- **Walls.** Wax stands in walls of 100. A cell holds 3 walls, and 1 more for each level of each chandlery, wherever the chandlery stands.
+- **Laying.** Workers lay wax on the hive's cells of the front that have a scaffolded wall short of full, the cell with the least wax first, at most 3 workers to a cell. Each lays 0.3 wax a second × its cell's warmth × wax processing. They lay before any worker makes honey. Laying costs no honey.
+- **Scaffolds.** A wall needs a scaffold before wax can be laid in it. When a cell of the front has its walls full and fewer than the hive keeps, the hive raises the next scaffold as soon as the honey in hand covers it, the cell with the least wax first. The `n`th wall's scaffold costs `8 × 1.3^(n−1) × (1 + alarm ÷ 2)^2.5` honey, rounded.
+- **Walls to keep.** One order for the whole hive: every wall a cell can hold, or a number the player names (spec 04).
+- **A cell just taken** starts with walls enough for one husk as her alarm stands, and 1 more for each chandlery level, never more than a cell can hold: full, scaffolds given.
+- **Wax stays on a cell** when the front moves on. Nothing strikes it there.
+- **Honey is spent while a session runs**, on scaffolds here and on champions (spec 04), as it already is on the levels in the build-up order. Each follows a choice set in tending and needs no input in a session.
+
+Not played: the hive keeping every wall by itself (played as a number raised by hand, which the author kept forgetting: it stood under what a cell could hold for 42 of 209 minutes).
+
+**Open**, each to settle when this is built:
+
+- **One cell takes every husk**, since a husk strikes the cell with the least wax. Right, or to be spread (ADR 0023).
+- **How many cells a well-tended attempt loses.** The aim was three to eight, each at a stall, with scaffolds at about a tenth of the honey made. Round 6 met the tenth (11.6%) and lost none; the nearest husk landed on 1.23 husks' worth of wax.
+- ~~**The fort, the Unwalled vow, ♄'s blessing and Votum**~~ Settled on 2026-12-18: the fort is retired (spec 04); under Unwalled a cell just taken starts with no walls (spec 06); ♄'s blessing and Votum multiply the wax each worker lays (specs 07 and 08).
+- ~~**The contest's mark on the hive's side of the front**~~ Settled on 2026-12-18: it shows the cell's wax walls, where it showed a hive cell's hold; her side shows hold as before; her teeth mark a hive cell that would not stand the next husk. `DESIGN.md`'s Contest Rule is rewritten by the redraw's ticket, which also settles how six walls are drawn at the map's scale.
+- **What the soldiers judge worth striking**, where **The simulation** had them strike only cells they could hold: in the prototype they strike any cell they can beat.
+
+### Elites
+
+A formation may place **elites** (`GLOSSARY.md`): cells of hers with something of their own, fixed on the formation as a fixed deposit is and seen from the first tending. An elite is layout, not a rule: it changes its own cell or the cells beside it.
+
+| Kind | What it does |
+|---|---|
+| Stout | It holds ×1.5, and so recovers ×1.5 a second |
+| Close | Only 2 soldiers may strike across each edge into it, and a champion adds none |
+| Mending | While it stands, her cells beside it recover ×2. It does not mend itself |
+
+Only Naamah's are placed (spec 06). Every other formation's wait for its own play or its own re-derivation.
+
+### Naamah as played
+
+Her numbers are the prototype's, set by play (ADR 0019), and replace **The simulation**'s table and #308's entry for her. Past Lilith the pace runner derives each shell's as ADR 0005 says; Lilith's are **Lilith as played**, below.
+
+| Value | Naamah |
+|---|---|
+| Bees at the start | 12: 6 workers, 2 builders, 4 soldiers, no nurses |
+| Honey at the first tending | 160 |
+| Hatching | 1 bee in 300 s, and as much again for each nurse × its nursery's warmth |
+| Honey per worker | 0.1/s × the cell's yield × `1 + 0.5 × level` |
+| Soldier strike | 1 hold/s × warmth |
+| Her cells' hold | 1,000 at every depth; her heart ×2 |
+| Her recovery | 0.25% of full hold a second |
+| Push back | none |
+
+### Lilith as played
+
+Her numbers are her prototype's round 6, set by play (ADR 0019). They replace **The simulation**'s table for her. Where a row is not given, Naamah's holds. Spec 06 has her time, her elites and her deposits.
+
+| Value | Lilith |
+|---|---|
+| Bees at the start | 12, as Naamah; 18 with Fecund, the Queen power every played attempt carried |
+| Honey at the first tending | 160 |
+| Her cells' hold | 1,000 × 1.055 for each cell of depth; her heart ×1.5 |
+| Her recovery | 0.25% of full hold a second |
+| A husk | every 240 s, ×0.97 for each step of alarm; it takes 100 wax, ×1.063 for each step. At alarm 16, beside her heart: every 2:27, taking 266 |
+| A cell she takes back | hers at half its full hold |
+| A wall | 100 wax; 3 to a cell, and 1 more for each chandlery level (6 at most, with one chandlery) |
+| Laying | 0.3 wax a second for each worker × warmth, 3 workers to a cell |
+| A scaffold | `8 × 1.3^(n−1) × (1 + alarm ÷ 2)^2.5` honey: 8, 10, 14 for a cell's first three walls at alarm 0; 1,944 for the first and 7,218 for the sixth at alarm 16 |
+| A champion | 250 honey, ×1.8 for each the hive has |
+| A strength level | 88 honey a kind, ×1.5 a level (spec 05) |
+| An allowance point | 1,225 honey, ×2.2 for each bought (spec 04) |
+
+### Seen on the map
+
+The redraw is its own ticket. What the glance must give (the author's notes on round 1 asked for numbers readable at a glance, "especially at the front"):
+
+- A held cell's level, and the warmth reaching the front.
+- On each edge, how many soldiers strike against how many may; on each struck cell, strike against recovery, as the teeth already say.
+- An elite's kind, on her ground, from the first tending.
+- The champions, where they stand; soldiers that harry, behind the edge they harry across; builders at the cell or building they build up; nurses at their nursery.
+- On each of the hive's cells of the front, its walls: how many stand full, how many have a scaffold and are being filled, how many it could hold, and whether what it has would stand a husk. A husk in flight, and the cell it is going to. Her alarm, with the count of the hive's bees and honey.
+- The Inspector gives, for a held cell, its level, warmth, room and workers; for a cell of hers, its hold, what it recovers now and why (mending beside it, harried), and each edge into it.
 
 ## Drawing it
 

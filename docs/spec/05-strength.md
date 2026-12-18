@@ -2,6 +2,10 @@
 
 *A framework: the structure and guardrails are fixed, the numbers and concrete kinds open. Made exact just before it is built (`00-overview.md`).*
 
+*Revised on 2026-12-16, the author's decisions after six played rounds of the Naamah tending prototype (ADR 0019): **The tended hive** below changes the kinds, what a level does, Naamah's prices and how levels are bought. It wins over anything else in this file where the two differ. It is not built: the code follows the rest of this file until its tickets are cut.*
+
+*Revised again on 2026-12-18, after six played rounds of Lilith's tending prototype (ADRs 0019 and 0023): in **The tended hive** the wax kind becomes **wax processing**, and Lilith's prices are given.*
+
 Honey buys the hive's strength within an attempt. A swarm clears it. This is the chunk that makes Lilith fall at about 3 credited hours.
 
 ## Fixed
@@ -13,7 +17,7 @@ Honey buys the hive's strength within an attempt. A swarm clears it. This is the
 
 ## Guardrails
 
-- **The first purchase comes early; after it, fewer and meatier purchases.** In the prototype tending was mostly buying strength, and tending drifted toward a shop (bible principle 4). A level is in reach at the end of every attempt's first session, as the hook; after it, prefer fewer, meatier purchases over many small ones: most tendings should afford one or two levels, not a run of them. Never a "buy all" control. *(Revised by #321, the author's decision: it read "Buying must not dominate tending".)*
+- **One weighty choice, then small levels.** A level is in reach at an attempt's first tending, as the hook. After it, a tending's weighty choice is what to open (a point of the allowance and the building it places: spec 04, The tended hive), and strength levels are the small purchases that spend the rest of its honey. Most tendings should afford a handful of levels. A tending with nothing to buy is worse than one with many; a run of twenty is welcome now and then and is not the norm. One click may buy several levels of one kind, or as many as the honey covers; no control buys across kinds. *(Revised on 2026-12-15, the author's decision after playing the Naamah tending prototype, ADR 0019: its verdicts are in `prototypes/naamah-tending/README.md` on that prototype's branch. It read "The first purchase comes early; after it, fewer and meatier purchases ... most tendings should afford one or two levels, not a run of them. Never a 'buy all' control", #321's revision of "Buying must not dominate tending". **The tended hive** below folds the prototype's rules in.)*
 - **No strength level is invisible.** If a level changes nothing the glance can see, it is merged into another or cut.
 - **Strength is cleared by a swarm.** Anything lasting is a Queen power (chunk 06), never a honey purchase.
 
@@ -21,7 +25,7 @@ Honey buys the hive's strength within an attempt. A swarm clears it. This is the
 
 Settled by #253, the spec revision that made this framework exact. Where #253 and this file differ, this file wins.
 
-- **The kinds are brood, stingers and wax.** Brood multiplies the hatching (`brood.hatch` plus `brood.perCell` per cell held), split by the caste mix as now. Stingers multiplies each soldier's strike (`strike.perSoldier`). Wax multiplies the hive's recovery on every held cell, multiplied with a fort's where one covers it, and holdability (`judge`) reads it, so wax opens ground to strike. Foragers are cut: they changed only honey, which the map doesn't show (guardrail "No strength level is invisible"), and their honey compounded into more buying (guardrail "Buying must not dominate tending"). *(Author's decision.)*
+- **The kinds are brood, stingers and wax.** Brood multiplies the hatching (`brood.hatch` plus `brood.perCell` per cell held), split by the caste mix as now. Stingers multiplies each soldier's strike (`strike.perSoldier`). Wax multiplies the hive's recovery on every held cell, multiplied with a fort's where one covers it, and holdability (`judge`) reads it, so wax opens ground to strike. Foragers are cut: they changed only honey, which the map doesn't show (guardrail "No strength level is invisible"), and their honey compounded into more buying (guardrail "Buying must not dominate tending"). *(Author's decision.)* *(Reversed in part on 2026-12-15, the author's decision on the same play: the workers' kind comes back, since honey is now what a tending spends freely. **The tended hive** below settles the kinds; until it is built the kinds built are these three.)*
 - **No selling back.** A level or a bought point lasts until the swarm. *(Author's decision.)*
 - **Prices are flat for Lilith.** Whether and how they scale with the shell attempted is chunk 06's to settle, with the buildings' prices. Settled there: Lilith's × `ladder.prices^place` (spec 06, Settled).
 - **Factors and price curves.** A kind's effect is `factor^level`, and its next level costs `price × growth^level` honey × the shell's prices, rounded to whole honey. A kind with a `first` sells its first level for `first` honey on every shell, unscaled, and each after it for `price × growth^(level − 1)` × the shell's prices: the early level (Pace targets), since an attempt's first-session honey grows far slower up the ladder than ×1.75 a place. An allowance point costs `price × growth^bought` × the shell's prices. The values are `TUNING.strength`'s, re-derived by #321: stingers ×1.7 a level, the first 1 500 honey on every shell, then 50 000, each after ×3; brood and wax ×1.5 a level from 15 000, each ×6 dearer than the last; a point 60 000 honey, ×3, unchanged (the author's decision). #258's were stingers from 10 000, brood and wax from 30 000, each ×3 (they started at ×1.5, 500 honey (brood 600) and ×2.5, a point 1 500). Spec 04's 3 points stay the base.
@@ -32,6 +36,19 @@ Settled by #253, the spec revision that made this framework exact. Where #253 an
 - **The Inspector** reads strength through the rules `play` uses: the strike line with stingers, the hold line with wax and forts.
 - **The return report and the Goal gain nothing.** Purchases are made in tending, and their effect shows in the lines the report already has.
 - **What counts as new for a flat stretch**: ground events (a deployment, a deposit taken, a new depth reached, a shell falling), not a strength level bought. *(Author's decision.)*
+
+## The tended hive
+
+*Decided by the author on 2026-12-16, from the Naamah tending prototype (`prototypes/naamah-tending/README.md` on that prototype's branch). Played over real focus sessions unless it says otherwise.*
+
+- **Five kinds**: one for each caste, **foragers** (the honey each worker makes), **craft** (each builder's work), **stingers** (each soldier's strike) and **brood** (the hatching, the nurses' part with it); and **wax processing** (the wax each worker lays), on the shells that send husks. *(Lilith's prototype, rounds 5 and 6.)* It replaces the kind called wax, which multiplied a recovery the hive's cells no longer have (spec 02, The tended hive, Push back). The author named it, so that wax is one thing: "so we don't keep having this name conflict".
+- **A level adds 5% of the kind's base**: the effect is × `1 + 0.05 × level`, where it was `factor^level`. Whether that form holds past Lilith is the pace-owning ticket's to keep or change; cost still grows faster than effect, as the pacing law needs.
+- **Naamah's prices**: each kind on its own price, 50 honey for its first level and ×1.5 a level after. An allowance point is 700 honey, ×2.2 for each one bought (spec 04). **Lilith's prices**: 88 honey for a kind's first level and ×1.5 a level after; an allowance point 1,225 honey, ×2.2 for each one bought; a champion 250, ×1.8 for each the hive has (spec 04). Past her, ADR 0005.
+- **The first tending has something to buy**: on Naamah the hive begins with 160 honey, which covers a level or two. This is the early level of Pace targets, on Naamah; Viaticum adds to it.
+- **Several levels at once.** A kind's row buys one level, several, or as many as the honey covers. No control buys across kinds. Settled's "One a click" under Buying is struck. *(Author's decision, 2026-12-15: "buy multiple/max for a single option".)*
+- **How it played on Lilith.** In round 6 the author bought 74 levels, 13 to 17 of each kind, almost all from the fifth tending on, in runs across the kinds. At the fall the next levels cost 17,127 to 86,703 honey and 143,787 was unspent.
+- **How it played.** On Naamah the author bought 31, 12, 23 and 30 levels in rounds 3 to 6. In rounds 5 and 6 most came in one or two tendings late in the attempt, after the points were bought: the guardrail's small purchases that spend the rest, with a run now and then.
+- **No strength level is invisible** still binds. Foragers and craft change what the ledger and the cells' levels show; how each is read at a glance is settled with the redraw (spec 02, The tended hive, Seen on the map).
 
 ## Pace targets
 

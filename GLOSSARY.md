@@ -15,15 +15,19 @@ The hive's fixed starting cell, where bees hatch.
 _Avoid_: Queen, core, base
 
 **Cell**:
-One hex of the map. Each cell is the hive's or a shell's.
+One hex of the map. Each cell is the hive's or a shell's. A cell the hive holds has a level, 0 to 3, which builders build up: a built-up cell passes on more warmth, has room for more workers and gives each of them more honey. Ground just taken is at level 0.
 _Avoid_: Tile, slot, hex
 
 **Depth**:
 A cell's distance in cells from the Heart, counted along the ground and never across a gap. Deeper ground holds harder and pushes back harder.
 _Avoid_: Ring, distance, tier
 
+**Warmth**:
+What the Heart gives the hive's ground: full at the Heart, and less across every held cell on the way out, less lost across a built-up one. A soldier strikes at the warmth of the cell it stands on, and a nurse or a lodge's builder works at the warmth of its building's cell. It is why the hive builds up the ground behind its front.
+_Avoid_: Strength (that is what honey buys), aura, range, supply, power
+
 **Bee**:
-A member of the hive that acts on its own during focus sessions and breathers, following the hive's orders: taking ground, fighting, harvesting. Bees alone can carry the hive forward without any building. Bees are a population that hatches by itself; none is bought or placed.
+A member of the hive that acts on its own during focus sessions and breathers, following the hive's orders: taking ground, fighting, harvesting, building up. Bees alone can carry the hive forward without any building. Bees are a population that hatches by itself; none is bought or placed.
 _Avoid_: Unit, minion, troop
 
 **Brood**:
@@ -31,19 +35,27 @@ The hive's bees as a count that grows by itself at the hatching rate, a fraction
 _Avoid_: Population (in copy), spawn, supply
 
 **Caste**:
-A kind of bee: worker, soldier, and nurse once ♃ grants it. The player sets the hive's caste mix as the shares of the castes other than workers, with workers the rest; the hive hatches toward it without ever losing a bee.
+A kind of bee: worker, builder, soldier and nurse, all four from the first tending. The player sets the hive's caste mix. For nurses and builders: a number that new bees are hatched up to, or all the room the hive has for them, and the order the two are offered a new bee in. Every other bee is a worker or a soldier, by the soldiers' share of the two, which the hive keeps to; it may be told never to keep more soldiers than the front can use. In tending the player may also move bees from one caste to another. The hive never loses a bee.
 _Avoid_: Class, type, role, unit type
 
+**Builder**:
+The caste that builds up the hive: its held cells, level by level, and the buildings the player has ordered built up. The hive has room for four, and a lodge makes room for more. Building up a cell costs no honey; a building's level does.
+_Avoid_: Engineer, constructor, architect, drone (a male bee)
+
+**Room**:
+How many bees of a caste the hive has work for now: workers by the held ground and its levels, soldiers by the edges of the front, builders and nurses by their buildings. Room never limits the hatching. No bee joins the builders or the nurses past their room; a worker past the workers' room waits, and a soldier past the soldiers' harries.
+_Avoid_: Cap, capacity, slots, limit, supply
+
 **Nurse**:
-The caste posted at the Heart that quickens the hatching: each nurse adds to it before the brood's strength and Quickening multiply it. Nurses neither harvest, strike nor guard. Granted by ♃'s level, never hatched before it.
+The caste that quickens the hatching: each nurse adds to it, at the warmth of its nursery's cell, before the brood's strength and Quickening multiply it. Nurses neither harvest, strike nor guard. The hive has room for nurses only in its nurseries.
 _Avoid_: Breeder, drone (a male bee), healer, spawner, Queen
 
 **Post**:
-The cell a bee works at: a worker's where it harvests, a soldier's where it strikes or guards, a nurse's at the Heart. A bee keeps its post until the hive needs it elsewhere, and travels there along held ground.
+The cell a bee works at: a worker's where it harvests, a builder's where it builds up, a soldier's where it strikes, harries or guards, a nurse's at its nursery. A bee keeps its post until the hive needs it elsewhere, and travels there along held ground.
 _Avoid_: Assignment, job, slot, target
 
 **Order**:
-A standing instruction the player gives the bees in tending, which they carry out during sessions without further input: the caste mix, where to push, and one rally marker on the map.
+A standing instruction the player gives the bees in tending, which they carry out during sessions without further input: the caste mix, where to push, one rally marker on the map, which buildings the builders build up and in what order, how many walls to keep, and whether the hive trains its champions.
 _Avoid_: Command, script, behaviour, AI, gambit
 
 **Push**:
@@ -51,35 +63,47 @@ The order that ranks which cells of the front soldiers strike: wide, toward depo
 _Avoid_: Strategy, direction, focus, aim
 
 **Rally marker**:
-The one cell the player marks in tending. Soldiers favour the front near it. It steers soldiers only; where buildings go is the player's placement.
+The one cell the player marks in tending. Soldiers, and the champions with them, take the front nearest it first. It steers soldiers and champions only; where buildings go is the player's placement.
 _Avoid_: Waypoint, flag, target, pin
 
 **Building**:
-Something the hive raises on one cell that strengthens what happens on that cell. It is not an actor: bees act, buildings strengthen.
+Something the hive raises on one held cell, which then holds no workers unless the building is a comb. It strengthens what happens on its cell or makes room for a caste. It is not an actor: bees act, buildings strengthen. A building costs points of the allowance and no honey. It has a level, 1 to 3, which builders build up for honey.
 _Avoid_: Tower, structure, module, glyph
 
 **Comb**:
 A building whose cell holds more workers, and whose workers make more honey there. It is worth most where honey is: the richest ground.
 _Avoid_: Farm, mine, extractor, harvester
 
-**Fort**:
-A building whose cell, and the held cells beside it, recover hold faster against the shell's push back. It is worth most where the push back is hardest. Ground near a fort is easier to hold, so the soldiers judge it worth striking.
-_Avoid_: Tower, wall, bunker, turret, defense
+**Nursery**:
+A building that makes room for nurses, three for each of its levels. Its nurses work at its cell's warmth, so it is worth most near the Heart.
+_Avoid_: Hatchery, creche, incubator, brood chamber
 
-**Spur**:
-A building on the front whose soldiers strike the shell cells beside it harder, so those fall sooner. It is worth most where the push points. It changes no hold. Granted by ♂'s level.
-_Avoid_: Breach (its working name), barracks, siege, ram, tower
+**Lodge**:
+A building that makes room for builders beyond the hive's own four, four for each of its levels. Its builders work at its cell's warmth.
+_Avoid_: Wax works (its working name; wax is what workers lay), workshop, guild, forge
+
+**Armoury**:
+A building with room for one champion for each of its levels. Where it stands changes nothing but the workers its cell no longer holds, so it is worth placing on the poorest ground.
+_Avoid_: Barracks, arsenal, garrison, war camp
+
+**Champion**:
+A bee trained from a soldier for honey, each dearer than the last, as far as the hive has room for them: one for each armoury level, and one more by ♂'s grant. The hive trains one by itself during a session when there is room and honey, unless the player has told it not to; in tending the player trains by hand. Champions go together, by themselves, to where the push points, and follow the rally marker as soldiers do. One more soldier for each champion may strike across every edge of the cell they stand on and of the held cells beside it.
+_Avoid_: Commander, hero, general, captain, elite (that is a cell of a shell's), spur (a building the rewrite retired)
+
+**Chandlery**:
+A building that lets every cell of the hive's hold one more wall for each of its levels, wherever it stands. A cell just taken starts with one more wall for each level too.
+_Avoid_: Wax works (the lodge's old working name), fort (a building the rewrite retired, ADR 0023), candle maker, wax building
 
 **Nectary**:
 A building that stands between deposits, never on one, and makes each held deposit beside it give more honey, multiplied with a comb's there. It is worth most beside the most deposits. A deposit's yield is unchanged. Granted by ♀'s level.
 _Avoid_: Gilding (its working name), refinery, mine, bonus
 
 **Placement**:
-The player putting a building on a cell, in tending and nowhere else. On held ground the hive can pay for, the building stands at once; anywhere else it is a site. Standing buildings move only by placement.
+The player putting a building on a cell, in tending and nowhere else. It needs its points of the allowance free. On held ground the building stands at once; on the shell's ground it is a site. Standing buildings move only by placement.
 _Avoid_: Build, deploy (that is the hive's act), drag
 
 **Site**:
-A building placed where it can't stand yet: on the shell's ground, or where the honey or the allowance's points aren't free. The map shows it faint. The hive raises it during a session, without the player, once the ground is held and it can pay. The map itself is the hive's plan; there is no list.
+A building placed where it can't stand yet, on the shell's ground. It holds its points of the allowance from the moment it is placed. The map shows it faint. The hive raises it during a session, without the player, once the ground is held. A building on a cell the shell takes back stands down to a site, keeping its level and its points, and rises again at that level when the hive retakes the cell. The map itself is the hive's plan; there is no list.
 _Avoid_: Build plan, queue, blueprint, ghost, order (that is the bees')
 
 **Deployment**:
@@ -87,20 +111,40 @@ The hive raising a site during a session or breather, without the player.
 _Avoid_: Placement (the player's act in tending), spawn, build
 
 **Allowance**:
-The budget of points that the hive's standing buildings may cost in all. A rarer building costs more of it. One budget, made of three parts: a fixed base; points bought with honey within an attempt, one at a time, each costing more than the last; and points granted by planets' levels. A swarm clears the points bought and keeps the planets'.
+The budget of points that the hive's standing buildings may cost in all. Points are all a building costs; a rarer building costs more of them. One budget, made of three parts: a fixed base; points bought with honey within an attempt, one at a time, each costing more than the last; and points granted by planets' levels. A swarm clears the points bought and keeps the planets'.
 _Avoid_: Slots, cap, supply, inventory
 
 **Strength**:
-What honey buys the hive within an attempt, in tending: repeatable levels of a kind, each multiplying one effect the map shows by a fixed factor, each costing more than the last. Never sold back; cleared by a swarm.
+What honey buys the hive within an attempt, in tending: repeatable levels of a kind, each strengthening one effect the map shows by the same step, each costing more than the last. Several levels of one kind may be bought at once, never several kinds. Never sold back; cleared by a swarm.
 _Avoid_: Upgrade, buff, tier, perk, power (that is a Queen power)
+
+**Foragers**:
+The strength kind that multiplies the honey each worker makes.
+_Avoid_: Harvest level, income, gatherers, yield (that is a deposit's)
+
+**Craft**:
+The strength kind that multiplies each builder's work, on cells and on buildings.
+_Avoid_: Build speed, construction, masonry, labour
 
 **Stingers**:
 The strength kind that multiplies each soldier's strike, so struck cells fall sooner.
 _Avoid_: Attack, damage, weapons, strike level
 
 **Wax**:
-The strength kind that multiplies the recovery of all the hive's held ground, multiplied with a fort's where one covers the cell. The soldiers judge what they could hold with it, so wax can open ground they left alone.
-_Avoid_: Armor, defense, shield, walls, recovery level
+What workers lay on the hive's cells of the front, in walls, against the shell's husks. Workers lay wax before they make honey, a few to a cell, each at its cell's warmth. Laying costs no honey. Wax is the hive's only answer to push back.
+_Avoid_: Armor, defense, shield, recovery level, guard
+
+**Wall**:
+A measure of wax on a cell of the hive's: a cell holds a few walls, and one more for each chandlery level. A husk empties walls from the outermost inward. A cell just taken starts with walls enough for one husk. The player says how many walls the hive keeps on each cell of the front, or leaves it to keep every wall a cell can hold. On the map, the hive's side of the front shows its cells' walls, as the shell's side shows hold.
+_Avoid_: Layer, ring, barrier, rampart
+
+**Scaffold**:
+What a wall stands on. The hive raises a wall's scaffold for honey, by itself, when the cell's other walls are full and the honey in hand covers it; then workers fill the wall with wax. A higher wall's scaffold costs more, and every scaffold costs more as the shell's alarm rises. A wall a husk empties loses its scaffold.
+_Avoid_: Frame, foundation, slot
+
+**Wax processing**:
+The strength kind that multiplies the wax each worker lays.
+_Avoid_: Wax (that is what is laid), wax level, wax works
 
 **Deposit**:
 A cell richer than others: bees harvesting it make more honey. Deposits differ in yield, never in kind.
@@ -111,37 +155,65 @@ How much more honey a deposit makes than ordinary ground: ×1, ×4 or ×8, rolle
 _Avoid_: Richness, multiplier (in copy), bonus, rate
 
 **Honey**:
-The one in-run currency, harvested by bees and spent on the hive's strength during an attempt. Cleared by a swarm.
+The one in-run currency, harvested by bees and spent during an attempt on the hive's strength, its allowance points and its buildings' levels. Cleared by a swarm.
 _Avoid_: Gold, points, money
 
 ### Shells
 
 **Shell**:
-A rival hive the hive attacks, each named for a qliphah and averse to a sphere, and each drawn in its own hue with its own sigil. Taking its heart defeats it. Shells differ by layout only (their size, deposits and how hard they hold), never by a rule; only Choronzon has a rule of its own.
+A rival hive the hive attacks, each named for a qliphah and averse to a sphere, and each drawn in its own hue with its own sigil. Taking its heart defeats it. Shells differ by layout only (their size, deposits, elites and how hard they hold), never by a rule that covers the whole shell; only Choronzon has one.
 _Avoid_: Enemy hive, rival hive, boss, level, stage
+
+**Elite**:
+A cell of a shell's with something of its own, placed by her formation and seen from the first tending. It changes its own cell or the cells beside it, never the whole shell. Three kinds so far: stout, close and mending.
+_Avoid_: Boss, miniboss, guardian, special cell, champion (that is the hive's)
+
+**Stout**:
+The elite that holds half as much again as her other cells.
+_Avoid_: Tough, armoured, heavy
+
+**Close**:
+The elite that few soldiers can reach: two may strike across each edge into it, and a champion adds none.
+_Avoid_: Narrow, tight, shielded
+
+**Mending**:
+The elite beside which her cells recover twice as fast, for as long as it stands. It does not mend itself.
+_Avoid_: Healer, regenerating, medic
 
 **Front**:
 The line where the hive's ground meets a shell's. A shell pushes back against it.
-_Avoid_: Frontline, border, edge
+_Avoid_: Frontline, border, edge (that is one meeting of two cells on it)
+
+**Edge**:
+Where one held cell meets one cell of a shell's beside it. Soldiers strike across edges, at most four across each, so a cell of the front with more held cells beside it can be struck harder.
+_Avoid_: Side, face, border, lane
 
 **Hold**:
-How much a cell resists being taken. Strike wears it down, and it recovers by itself. A cell whose hold reaches 0 changes side, at full hold.
+How much a cell of a shell's resists being taken. Strike wears it down, and it recovers by itself. A cell whose hold reaches 0 becomes the hive's. A cell a husk takes back is hers at half its full hold. The hive's own cells have no hold: wax keeps them.
 _Avoid_: HP, health, resistance, durability
 
 **Strike**:
-The hold soldiers take off a cell of the front each second.
+The hold soldiers take off a cell of the front each second. Each soldier strikes across an edge, at the warmth of the held cell it stands on.
 _Avoid_: Damage, DPS, attack
 
-**Push back**:
-The hold a shell takes off the hive's cells beside it each second.
-_Avoid_: Counterattack, damage, aggression
+**Harry**:
+What soldiers do when the front has no room for them: together they slow the recovery of the cell the push points at, each by a little and never by more than half.
+_Avoid_: Siege, harass, sap, weaken
 
-**Guard**:
-The soldiers posted on the hive's cells of the front and not striking, and how much they quicken those cells' recovery against push back.
-_Avoid_: Defence, garrison, armour, shield
+**Push back**:
+What a shell does against the hive's front: her heart sends husks. A shell that sends none presses nothing, as Propylaia.
+_Avoid_: Counterattack, damage, aggression, press (the rate it was before ADR 0023), guard (no soldier stands back)
+
+**Husk**:
+A bee of the shell's. Her heart sends one at a cadence; it flies to the hive's cell of the front with the least wax and strikes it once. A cell with at least the wax a husk takes loses that wax, and the husk dies. A cell with less is hers again. The Heart is never struck.
+_Avoid_: Enemy, enemy bee, drone, raider, wasp
+
+**Alarm**:
+How far a shell is roused: one number, a step for each cell the hive has come nearer her heart than it began. With each step her husks come sooner and take more wax, and scaffolds cost more. It is shown with what the next step brings.
+_Avoid_: Heat (avoided under Vow too), threat, threat level, curse, aggro
 
 **Stall**:
-The state of a hive whose front holds still against a shell's push back. A stall is never a loss: what the hive holds still harvests, and its strength keeps growing.
+The state of a hive whose front holds still: its soldiers can beat no cell's recovery, or her husks take ground back as fast as it is taken. A stall is never a loss: what the hive holds still harvests, and its strength keeps growing.
 _Avoid_: Defeat, loss, stuck, wall
 
 **Swarm**:
@@ -153,12 +225,12 @@ A hive's time against one shell, from leaving the bivouac to the next swarm. The
 _Avoid_: Run (in copy), round, game, life
 
 **Ladder**:
-The order in which shells open: Naamah, the threshold; then ten named for the qliphoth, from Lilith to Thaumiel, with Choronzon between the seventh and the eighth of those ten; then numbered shells without end. A shell's place on the ladder decides how hard it holds: each holds harder, and costs more, than the last, but for Choronzon, the biggest wall, who holds harder than the three supernal shells after her. A shell's size and formation are its own, not its place's. Defeating a shell for the first time opens the next.
+The order in which shells open: Propylaia, the threshold; then ten named for the qliphoth, from Lilith to Thaumiel, with Choronzon between the seventh and the eighth of those ten; then numbered shells without end. A shell's place on the ladder decides how hard it holds: each holds harder, and costs more, than the last, but for Choronzon, the biggest wall, who holds harder than the three supernal shells after her. A shell's size and formation are its own, not its place's. Defeating a shell for the first time opens the next, and redeems the sphere she is averse to.
 _Avoid_: Levels, tiers, progression track, map list
 
 **Formation**:
 The shape of a shell's ground: where it runs, where it breaks off into gaps, narrows into passes or stands nearly apart as an island, joined to the rest by a single pass. Every cell of a formation is reached from the Heart along the ground. Shells differ most by their formation.
-_Avoid_: Layout (that is the formation with its deposits and holds), terrain, map shape, pattern
+_Avoid_: Layout (that is the formation with its deposits, elites and holds), terrain, map shape, pattern
 
 **Gap**:
 A place inside a shell's formation that is not ground: no one holds it, nothing is struck, pressed or placed there, and bees never cross it. Two cells with a gap between them are not beside each other.
@@ -172,9 +244,17 @@ _Avoid_: Corridor, choke, bridge, chokepoint
 A shell's own mark, drawn on its heart and through its ground. It names the shell and adds no rule.
 _Avoid_: Seal, glyph, icon, emblem, crest
 
-**Naamah**:
-The threshold shell, first on the ladder and open from the start, averse to no sphere: small enough to fall within the first session or two, so the whole loop is seen early. Her first defeat opens Lilith. She can be retaken like any shell.
-_Avoid_: Tutorial, Shell 0, practice shell, intro level
+**Propylaia**:
+The threshold shell, first on the ladder and open from the start, averse to no sphere: small enough to fall within the first few sessions, so the whole loop is seen early. She is the gate Hekate keeps. Her first defeat opens Lilith. She can be retaken like any shell.
+_Avoid_: Naamah (her name before ADR 0020), tutorial, Shell 0, practice shell, intro level
+
+**Hekate**:
+The keeper of the threshold and the hive's guide. She speaks to the player at Propylaia, and afterwards when something is first met, in a line or two: imposing and friendly, guiding and never threatening. She is not a shell: she holds no ground and her heart is never taken. The Grimoire stays the reference; nothing she says is needed twice.
+_Avoid_: Hecate, narrator, tutor, tutorial, mascot, advisor
+
+**Redeem**:
+What a shell's first defeat does to the sphere she is averse to. A redeemed sphere opens its Queen power in the bivouac, for good: derived from the shells defeated, never stored and never lost. Malkuth is redeemed by Lilith's first defeat. A shell averse to no sphere redeems none.
+_Avoid_: Unlock, restore, cleanse, purify, awaken
 
 **Choronzon**:
 The shell of Da'ath, in the Abyss between the seven lower shells and the three supernal ones: the hardest stall in the game, and the only shell with a rule of its own. It scatters the hive's rally marker: during her attempt the marker can't be set and has no effect, so she falls to the build alone. The marker stays in the orders as written, and counts again on the next shell whose ground it is on. Her first defeat pays a larger bounty than her place would, and opens Satariel.
@@ -213,8 +293,8 @@ The vow under which the shell's ground recovers faster: its struck cells read fe
 _Avoid_: Hard ground, hard mode, tough shell
 
 **Unwalled**:
-The vow under which no fort can be placed or raised.
-_Avoid_: No forts, fortless, defenceless
+The vow under which a cell the hive has just taken starts with no walls.
+_Avoid_: No forts (what it forbade before ADR 0023), fortless, defenceless
 
 **Ascesis**:
 The vow under which the brood starts and hatches smaller: fewer bees all attempt.
@@ -231,7 +311,7 @@ The royal jelly a shell pays the moment its heart is taken: in full the first ti
 _Avoid_: Reward, loot, prize
 
 **Queen power**:
-A permanent hive-wide upgrade bought with royal jelly, in the bivouac and nowhere else, level by level, each level dearer than the last. The swarm keeps it; every attempt after begins with it in place. Four so far: Fecund, Viaticum, Quickening and Temenos.
+A permanent hive-wide upgrade bought with royal jelly, in the bivouac and nowhere else, level by level, each level dearer than the last. Three belong to the threshold and to no sphere: Hekate gives Fecund, Viaticum and Quickening when Propylaia first falls. Every other belongs to a sphere and is offered once that sphere is redeemed; Malkuth's acts for every habit. The swarm keeps it; every attempt after begins with it in place. Four so far: the threshold's three and Temenos, which has no sphere yet.
 _Avoid_: Perk, prestige upgrade, talent
 
 **Fecund**:
@@ -255,15 +335,15 @@ A real-world practice the player works on during focus sessions, attuned to one 
 _Avoid_: Task, activity, skill
 
 **Planet level**:
-A planet's lifelong standing, earned by credited focus time on its habit (☉'s by all credited focus), on the game as built's thresholds. At set levels it grants an option in that planet's domain (a caste, a building kind or allowance points), never bought with honey or jelly and never lost. Levels, options and blessings are derived from planet time, never stored.
+A planet's lifelong standing, earned by credited focus time on its habit (☉'s by all credited focus), on the game as built's thresholds. At set levels it grants an option in that planet's domain (a building kind, room for a champion or allowance points), never bought with honey or jelly and never lost. Levels, options and blessings are derived from planet time, never stored.
 _Avoid_: Planet XP, rank, tier
 
 **Blessing**:
-A planet's hive-wide effect in its domain, always on and never chosen: one rate multiplied by `1 + step × level` (☿'s divides the shell's recovery), so it grows with the level from the first.
+A planet's hive-wide effect in its domain, always on and never chosen: one rate multiplied by `1 + step × level` (☿'s divides the shell's recovery), so it grows with the level from the first. During a focus session of the habit attuned to its planet it is stronger: its step counts for about half as much again.
 _Avoid_: Buff, aura, bonus
 
 **Option**:
-What a planet level grants at a set level, in that planet's domain: a caste (the nurse), a building kind (the spur, the nectary) or allowance points. Derived from planet time, never stored, chosen, bought or lost; the planets' allowance points survive the swarm, unlike bought ones. In the code, a row of `TUNING.options` and its `Grant`; `optionsHeld` gives the castes, kinds and points held now.
+What a planet level grants at a set level, in that planet's domain: a building kind (the nectary), room for a champion (♂'s) or allowance points. Derived from planet time, never stored, chosen, bought or lost; the planets' allowance points survive the swarm, unlike bought ones. In the code, a row of `TUNING.options` and its `Grant`; `optionsHeld` gives the castes, kinds and points held now.
 _Avoid_: Unlock, perk, reward, talent
 
 **Achievement**:
@@ -271,7 +351,7 @@ A one-time deed the player did, each multiplying one rate the hive already has b
 _Avoid_: Milestone (a design-doc pacing term), trophy, badge, quest, unlock
 
 **Votum**:
-The achievement for a shell defeated under at least one vow, or a vow fulfilled in the game as built. It multiplies the hive's recovery.
+The achievement for a shell defeated under at least one vow, or a vow fulfilled in the game as built. It multiplies the wax each worker lays.
 _Avoid_: Vow kept (its working name), vow badge
 
 **Triplex**:
@@ -349,6 +429,10 @@ _Avoid_: Summary, recap, offline report, results
 **Goal**:
 The single line that always names the next thing worth reaching, something the player can see. Exactly one is shown.
 _Avoid_: Quest, objective, mission, task
+
+**Pivot point**:
+A tending where the right move changes what the hive does: bees moved to other work, or something new opened. A tending where the only move is the next level of what the hive already has is not one. Every tending of the first four hours is meant to be a pivot point (ADR 0019).
+_Avoid_: Decision point, choice point, turning point, milestone
 
 **Flat stretch**:
 Credited time within one attempt in which nothing new becomes reachable. Something new is a ground event: a deployment, a deposit taken, a new depth reached (the first cell the hive holds at a deeper depth) or a shell falling. A strength level or an allowance point bought is not. The pacing law allows no flat stretch longer than 3 hours. A stall may last longer, if a ground event comes within it.
