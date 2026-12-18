@@ -260,7 +260,7 @@ A formation may place **elites** (`GLOSSARY.md`): cells of hers with something o
 | Close | Only 2 soldiers may strike across each edge into it, and a champion adds none |
 | Mending | While it stands, her cells beside it recover ×2. It does not mend itself |
 
-Only Propylaia's are placed (spec 06). Every other formation's wait for its own play or its own re-derivation.
+Propylaia's (#341) and Lilith's (#344, as played: mending `6,0` and `11,-1`, stout `8,0`, close `10,0`) are placed, in `src/engine/formations.ts` (spec 06). Every other formation's wait for its own play or its own re-derivation.
 
 ### Propylaia as played
 
