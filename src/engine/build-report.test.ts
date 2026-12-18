@@ -55,13 +55,13 @@ describe('the return report’s deployments (spec 04, Settled)', () => {
 });
 
 describe('the Goal with buildings (spec 04, Settled)', () => {
-  it('reads Place a comb on a deposit from the buildings panel until a comb stands on one, then Take Lilith’s heart', () => {
-    // A new game has a point to place, so the buildings panel shows from the first screen, and the comb's line with it.
-    expect(goal(plainFocusing(50))).toBe('Place a comb on a deposit');
+  it('reads Place a comb on a deposit once a deposit is held, until a comb stands on one, then Take Lilith’s heart', () => {
+    // A new game has a point to place, so the buildings panel shows from the first screen, but no deposit is held: her heart leads.
+    expect(goal(plainFocusing(50))).toBe("Take Lilith's heart");
     // A comb on plain ground does not do, nor a comb site on her ×4 deposit 3,-3. Moved onto it, held, the comb does.
     const tended = placed(habited(), [['comb', '0,1']]);
-    expect(goal(tended)).toBe('Place a comb on a deposit');
-    expect(goal({ ...tended, sites: { '3,-3': 'comb' } })).toBe('Place a comb on a deposit');
+    expect(goal(tended)).toBe("Take Lilith's heart");
+    expect(goal({ ...tended, sites: { '3,-3': 'comb' } })).toBe("Take Lilith's heart");
     // The hive holding 3,-3, set by hand: a new game stalls short of it (#340).
     const deposit = { ...tended, map: { ...tended.map, cells: { ...tended.map.cells, '3,-3': { ...tended.map.cells['3,-3']!, side: 'hive' as const, hold: D(100) } } } };
     expect(goal(deposit)).toBe('Place a comb on a deposit');

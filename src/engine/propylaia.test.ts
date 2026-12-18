@@ -78,12 +78,12 @@ describe('Propylaia as played (spec 02, The tended hive; spec 06, As played)', (
 describe('a new game (#305)', () => {
   const fresh = initialState(5);
 
-  it('starts on Propylaia, open from the start, Lilith not yet open, the comb’s line the Goal', () => {
+  it('starts on Propylaia, open from the start, Lilith not yet open, her heart the Goal', () => {
     expect(shellOf(fresh).name).toBe('Propylaia');
     expect(opens(fresh.ladder.defeats, 'propylaia')).toBe(true);
     expect(opens(fresh.ladder.defeats, 'lilith')).toBe(false);
-    // Her start's 160 honey covers her comb's 150 ÷ 1.75 ≈ 86 (#340), so the buildings show and the comb's line leads.
-    expect(goal(fresh)).toBe('Place a comb on a deposit');
+    // The free point shows the buildings, but no deposit is held yet: her heart leads (spec 06, The first Goal).
+    expect(goal(fresh)).toBe("Take Propylaia's heart");
     expect(grimoireEntries(fresh).map((e) => e.concept)).toContain('Propylaia');
     expect(grimoireEntries(fresh).map((e) => e.concept)).not.toContain('Lilith');
   });
@@ -128,8 +128,8 @@ describe('a save from before Propylaia (#305: opened, not defeated)', () => {
     const mid = advance(initialState(5, 'lilith'), 60, 'focus');
     expect(mid.ladder).toEqual({ shell: 'lilith', defeats: [] });
     expect(showsSwarm(mid)).toBe(false);
-    // 160 honey covers Lilith's comb at 150, so the comb's line leads there too.
-    expect(goal(initialState(5, 'lilith'))).toBe('Place a comb on a deposit');
+    // No deposit held on a new attempt on Lilith either: her heart leads.
+    expect(goal(initialState(5, 'lilith'))).toBe("Take Lilith's heart");
     expect(grimoireEntries(mid).map((e) => e.concept)).toEqual(expect.arrayContaining(['Propylaia', 'Lilith']));
     expect(reloaded(mid)).toEqual({ ok: true, state: mid });
     const b = swarmed(lastCell('lilith'));

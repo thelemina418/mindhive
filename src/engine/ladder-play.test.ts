@@ -44,7 +44,7 @@ describe('a later shell in play (spec 06, Shells)', () => {
 
   it('is named by the Goal', () => {
     const s = crafted({ '2,0': { side: 'hive', yield: 4 } }, 20, 'samael');
-    // A new game has a point to place: the comb's line comes first.
+    // A deposit held, 2,0, and a point to place: the comb's line comes first.
     expect(goal(s)).toBe('Place a comb on a deposit');
     expect(goal({ ...s, buildings: { '2,0': 'comb' } })).toBe("Take Samael's heart");
     expect(goal(advance(lastCell(), 1, 'focus'))).toBe('Swarm');

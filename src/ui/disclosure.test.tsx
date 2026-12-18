@@ -127,7 +127,7 @@ describe('the first screen (spec 03, Disclosure)', () => {
       'Honey · 160 · +0.6/s',
       'Bees · 12 · 6 workers · 2 builders · 4 soldiers',
       'Holding',
-      'Place a comb on a deposit',
+      "Take Propylaia's heart",
       'Orders',
       'Soldiers · 40% · 4 · strike 2.8/s',
       '−',
@@ -208,7 +208,7 @@ describe('the first screen (spec 03, Disclosure)', () => {
       propylaia: map.querySelector('.shell-heart') !== null && root.querySelector('[data-shell="propylaia"]') !== null,
       front: root.querySelector('[data-slot="front"]')?.textContent === 'Holding',
       honey: root.querySelector('[data-slot="honey"]')?.textContent?.startsWith('Honey') === true,
-      goal: root.querySelector('.goal')?.textContent === 'Place a comb on a deposit',
+      goal: root.querySelector('.goal')?.textContent === "Take Propylaia's heart",
       orders: root.querySelector('[aria-label="Orders"]') !== null,
       beginFocus: buttonNamed(root, 'Begin focus') !== undefined,
       buildings: root.querySelector('[aria-label="Buildings"]') !== null,
@@ -225,8 +225,8 @@ describe('the first screen (spec 03, Disclosure)', () => {
   it('sets the Goal line under the ledger', () => {
     const { root } = draw(signal(seen()), () => {});
     const goal = root.querySelector('.goal')!;
-    // A comb is affordable from the first screen, so the Goal asks for one before Propylaia's heart.
-    expect(goal.textContent).toBe('Place a comb on a deposit');
+    // No deposit is held on the first screen, so the Goal names Propylaia's heart (spec 06, The first Goal).
+    expect(goal.textContent).toBe("Take Propylaia's heart");
     expect(goal.previousElementSibling?.classList.contains('ledgers')).toBe(true);
   });
 });
