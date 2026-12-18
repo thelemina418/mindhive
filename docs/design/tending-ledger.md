@@ -65,16 +65,31 @@ The author stopped the prototype without playing round 7: "I don't think the nee
 
 Round 6's log run again with U9 and U10 falls at about 185 minutes, 24 sooner than played, with one or two cells lost.
 
+## Folded: decided after the prototypes, 2026-12-18
+
+Nine answers in a short grilling before the build's tickets were drafted, and two on the draft. None was played.
+
+| # | Decision | Where |
+|---|---|---|
+| D1 | **The fort is retired.** | Spec 04, Building kinds; ADR 0023; glossary (entry removed) |
+| D2 | **Under Unwalled a cell just taken starts with no walls.** To be scripted before it is built. | Spec 06, Lilith, as played; glossary Unwalled |
+| D3 | **♄'s blessing multiplies the wax each worker lays.** | Spec 07, The tended hive; the progression map |
+| D4 | **Votum multiplies the wax each worker lays.** | Spec 08; glossary Votum |
+| D5 | **The spur is retired; ♂'s level 1 grants room for one more champion**, with no armoury needed. | Specs 04 and 07; glossary Champion, Option |
+| D6 | **Hekate gives three Queen powers when Propylaia first falls**: Fecund, Viaticum, Quickening, each first level at the same price, the first bounty buying exactly one. It settles L11. | Spec 06, Redeemed spheres; ADR 0021; glossary Queen power |
+| D7 | **Malkuth's power is not designed**: Lilith's first defeat opens nothing new until it is. | Spec 06; ADR 0021 |
+| D8 | **A control appears when the thing it acts on exists.** The first screen shows nine things; nothing of wax is shown on Propylaia. | `philosophy.md`, Disclosure; spec 04 |
+| D9 | **The hive's side of the front shows its wax walls.** | Spec 02, Push back; ADR 0023; glossary Wall |
+| D10 | **An attempt in progress when the tended hive arrives begins again** on the same shell, everything permanent untouched, with one plate. | Spec 04, Not settled by the prototype |
+| D11 | **The tended hive is built on an integration branch**, `t3/tended-hive`: its slices merge there on check and fast, and one last ticket re-derives the ladder past Lilith and opens the PR to master. | The build's parent issue |
+
 ## Not decided
 
-- **The fort.** Left out of every round, and now left out of the tended hive (spec 04; ADR 0023). The author's thought after round 4 was a building near which her husks take less wax; L9, after round 5, rules out anything that must stand on the front. It returns only with a job.
-- ~~**Housing.**~~ Decided on 2026-12-18: no limit on the bees (spec 04, Not decided on Lilith; `parked.md`). Food is not adopted.
+- **Malkuth's power**, and which power each other sphere opens (D7; spec 06, Redeemed spheres).
+- **One cell takes every husk**, and how many cells a well-tended attempt loses: open in spec 02 (Push back) and ADR 0023.
 - **The level caps.** Kept for round 6. The author wants them looked at again for the game: "that's a major power growth lever" (`parked.md`).
-- ~~**Lilith's numbers.**~~ Folded on 2026-12-18: about 3:10, within 2:45 to 3:30 (spec 02, Lilith as played; spec 06, Lilith, as played; the progression map).
-- **The Unwalled vow, ♄'s blessing and Votum**, which the specs rest on guard, forts and the old wax kind. No round touched them. Named as open in spec 02 (Push back) and spec 06 (Lilith, as played).
-- **One cell takes every husk**, how many cells a well-tended attempt loses, and what the contest's mark shows on the hive's side: open in spec 02 (Push back) and ADR 0023.
-- **What Propylaia's first defeat opens** (spec 06, Redeemed spheres).
 - **Sites paid in points alone**, the allowance as a budget, and `deposits` as a push: in the specs, never played.
+- **Hekate's lines**, Propylaia's look, and the Goal on Propylaia (ADR 0020).
 
 ## Folded: from the threshold shell's prototype
 

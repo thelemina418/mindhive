@@ -58,7 +58,7 @@ Chunks 01–03 are specified exactly. Chunks 04–08 are **frameworks**: fixed s
 
 - **No tooltips.** Pointing previews in the Inspector, clicking pins it; nothing floats and no explanation appears on hover.
 - **No explanatory paragraphs on screen.** A readout is `name · number · effect`. Concepts go in the Grimoire.
-- **Nothing appears before it matters.** The first screen holds the seven things in `philosophy.md`. An eighth is a bug.
+- **Nothing appears before it matters.** The first screen holds the things `philosophy.md` lists, seven as built and nine in the tended hive. One more is a bug.
 - **Hue means side.** Warm honey for the hive's life, each shell its own hue. Never colour buttons, categories, buildings or deposits.
 - **The hive never changes during tending.** No hatching, no harvest, no ground taken or lost.
 - **Nothing during focus asks for input.** Every decision waits for tending.

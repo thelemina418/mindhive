@@ -141,7 +141,7 @@ Six, set only in tending, acting from the next played second:
 
 ### Building kinds
 
-Five from the first tending. The spur and the nectary stay ♂'s and ♀'s grants (spec 07). The fort is left out (below).
+Five from the first tending. The nectary stays ♀'s grant (spec 07). The fort and the spur are retired (below).
 
 | Kind | Points | What it does | Played |
 |---|---|---|---|
@@ -157,13 +157,14 @@ Five from the first tending. The spur and the nectary stay ♂'s and ♀'s grant
 - **The champions.** *(Changed by Lilith's prototype, round 6.)* A champion is trained from a soldier for honey: 250, and ×1.8 for each champion the hive has. The armouries have room for one a level in all, wherever they stand. They go together, by themselves, to where the push points: of the held cells beside the push's first cell, the one whose warmth reaches the most of that cell's edges. Each edge of the cell they stand on, and of the held cells beside it, takes one more soldier for each champion. An edge into a close elite takes none of them. When an armoury stands down or is taken down, the champions past the room left are soldiers again, and the honey is not returned. The champion replaced Naamah's round 3 armoury that had to stand at the front, which the author found "a bit clunky" to move.
 - **The chandlery.** *(Lilith's prototype, rounds 5 and 6.)* It raises what every cell can hold, so its place never matters to the front. The author, on a building that would raise it only for cells near by: "a max for a cell dependent on placement feels weird to me".
 - **No building's place matters to the front.** *(Author's decision, Lilith's rounds 4 and 5.)* "Having these required things needing to be on the front seems like an anti-pattern", since buildings can't be moved while a session runs. The author does not want adjacency for the front.
-- **The fort is left out.** It quickened a recovery the hive's cells no longer have, and it had to stand at the front (ADR 0023). The author's one thought for it, a building near which her husks take less wax, is ruled out by the line above. It returns only with a job; the Unwalled vow (spec 06) waits with it.
+- **The fort is retired.** *(Author's decision, 2026-12-18, after the prototypes; not played.)* It quickened a recovery the hive's cells no longer have, and it had to stand at the front (ADR 0023). The chandlery is the building that helps the hive hold. The Unwalled vow no longer names it (spec 06).
+- **The spur is retired**, for the same reason: it stood on the front. ♂'s level 1 grants **room for one more champion**, with no armoury needed (spec 07). *(Author's decision, 2026-12-18, after the prototypes; not played.)*
 
 ### Levels
 
 - A building stands at level 1 and may be built up to level 3. Level 2 takes 300 builder-seconds of work and 600 honey; level 3 takes 900 and 2,400. The honey is spent evenly as the work is done. *(Author's decision: a level costs honey and builders' time, and only when the player orders it.)*
 - Up to two builders work on the first building in the build-up order. **They work in whole stretches**: they go to it when the honey in hand covers 30 seconds of its work at their rate, and stay until the honey no longer covers the next second. Without that they build up cells. *(Author's decision, 2026-12-16. In round 6 builders went to it for any second the honey covered, and changed over 266 times in one session; in a copy of the prototype this rule changed over 7 times, with the level done four seconds sooner. Not played.)*
-- What a level does for a comb, a fort, a spur and a nectary is not settled: each has one level until it is played.
+- What a level does for a comb and a nectary is not settled: each has one level until it is played.
 
 ### The allowance, placement and sites
 
@@ -181,8 +182,9 @@ Five from the first tending. The spur and the nectary stay ♂'s and ♀'s grant
 
 ### Not settled by the prototype
 
-- **Disclosure.** The prototype showed every section from the first tending, with a point to place and 160 honey in hand. When the caste mix, the buildings section and the strength section first appear, against philosophy's seven things on the first screen, is settled with the build.
+- ~~**Disclosure.**~~ Settled on 2026-12-18 (`philosophy.md`, Disclosure): a control appears when the thing it acts on exists. The first screen holds philosophy's seven things and two more, the Buildings section (there is a point to place) and Strength (160 honey covers a level). The nurses' row appears when a nursery stands, the champions' line when the hive has room for one, the build-up order when a building stands. The wax section, her alarm, wax processing and the chandlery are not shown on Propylaia: they first appear on a shell whose heart sends husks. Hekate's line names each as it appears (ADR 0020).
 - **The readouts, the actions' names and the save's version** are made exact with the build's tickets.
+- **An attempt in progress when the tended hive arrives begins again** on the same shell, with everything permanent untouched (planet time, habits and history, royal jelly, Queen powers, achievements, shells defeated, vows fulfilled), and one plate says so, once. *(Author's decision, 2026-12-18.)* A half-played hive is not migrated onto warmth and walls: that would invent state nobody played.
 - **The Goal's** `Place a comb on a deposit` stands until then.
 
 ### Not decided on Lilith

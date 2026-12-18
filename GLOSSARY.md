@@ -87,20 +87,12 @@ A building with room for one champion for each of its levels. Where it stands ch
 _Avoid_: Barracks, arsenal, garrison, war camp
 
 **Champion**:
-A bee trained from a soldier for honey, each dearer than the last, as far as the armouries have room. The hive trains one by itself during a session when there is room and honey, unless the player has told it not to; in tending the player trains by hand. Champions go together, by themselves, to where the push points, and follow the rally marker as soldiers do. One more soldier for each champion may strike across every edge of the cell they stand on and of the held cells beside it.
-_Avoid_: Commander, hero, general, captain, elite (that is a cell of a shell's)
+A bee trained from a soldier for honey, each dearer than the last, as far as the hive has room for them: one for each armoury level, and one more by ♂'s grant. The hive trains one by itself during a session when there is room and honey, unless the player has told it not to; in tending the player trains by hand. Champions go together, by themselves, to where the push points, and follow the rally marker as soldiers do. One more soldier for each champion may strike across every edge of the cell they stand on and of the held cells beside it.
+_Avoid_: Commander, hero, general, captain, elite (that is a cell of a shell's), spur (a building the rewrite retired)
 
 **Chandlery**:
 A building that lets every cell of the hive's hold one more wall for each of its levels, wherever it stands. A cell just taken starts with one more wall for each level too.
-_Avoid_: Wax works (the lodge's old working name), fort, candle maker, wax building
-
-**Fort**:
-A building of the rewrite as first written: its cell, and the held cells beside it, recovered hold faster against a push back that pressed every second. Against husks it has no job, and it is in no tended hive until it is given one (ADR 0023).
-_Avoid_: Tower, wall (that is wax's), bunker, turret, defense
-
-**Spur**:
-A building on the front whose soldiers strike the shell cells beside it harder, so those fall sooner. It is worth most where the push points. It changes no hold. Granted by ♂'s level.
-_Avoid_: Breach (its working name), barracks, siege, ram, tower
+_Avoid_: Wax works (the lodge's old working name), fort (a building the rewrite retired, ADR 0023), candle maker, wax building
 
 **Nectary**:
 A building that stands between deposits, never on one, and makes each held deposit beside it give more honey, multiplied with a comb's there. It is worth most beside the most deposits. A deposit's yield is unchanged. Granted by ♀'s level.
@@ -143,7 +135,7 @@ What workers lay on the hive's cells of the front, in walls, against the shell's
 _Avoid_: Armor, defense, shield, recovery level, guard
 
 **Wall**:
-A measure of wax on a cell of the hive's: a cell holds a few walls, and one more for each chandlery level. A husk empties walls from the outermost inward. A cell just taken starts with walls enough for one husk. The player says how many walls the hive keeps on each cell of the front, or leaves it to keep every wall a cell can hold. (`DESIGN.md` also calls the contest's mark on an edge of the front a wall; the redraw makes the two one or renames it.)
+A measure of wax on a cell of the hive's: a cell holds a few walls, and one more for each chandlery level. A husk empties walls from the outermost inward. A cell just taken starts with walls enough for one husk. The player says how many walls the hive keeps on each cell of the front, or leaves it to keep every wall a cell can hold. On the map, the hive's side of the front shows its cells' walls, as the shell's side shows hold.
 _Avoid_: Layer, ring, barrier, rampart
 
 **Scaffold**:
@@ -301,8 +293,8 @@ The vow under which the shell's ground recovers faster: its struck cells read fe
 _Avoid_: Hard ground, hard mode, tough shell
 
 **Unwalled**:
-The vow under which no fort can be placed or raised.
-_Avoid_: No forts, fortless, defenceless
+The vow under which a cell the hive has just taken starts with no walls.
+_Avoid_: No forts (what it forbade before ADR 0023), fortless, defenceless
 
 **Ascesis**:
 The vow under which the brood starts and hatches smaller: fewer bees all attempt.
@@ -319,7 +311,7 @@ The royal jelly a shell pays the moment its heart is taken: in full the first ti
 _Avoid_: Reward, loot, prize
 
 **Queen power**:
-A permanent hive-wide upgrade bought with royal jelly, in the bivouac and nowhere else, level by level, each level dearer than the last. Each belongs to a sphere and is offered once that sphere is redeemed; Malkuth's acts for every habit. The swarm keeps it; every attempt after begins with it in place. Four so far: Fecund, Viaticum, Quickening and Temenos, none yet given its sphere.
+A permanent hive-wide upgrade bought with royal jelly, in the bivouac and nowhere else, level by level, each level dearer than the last. Three belong to the threshold and to no sphere: Hekate gives Fecund, Viaticum and Quickening when Propylaia first falls. Every other belongs to a sphere and is offered once that sphere is redeemed; Malkuth's acts for every habit. The swarm keeps it; every attempt after begins with it in place. Four so far: the threshold's three and Temenos, which has no sphere yet.
 _Avoid_: Perk, prestige upgrade, talent
 
 **Fecund**:
@@ -343,7 +335,7 @@ A real-world practice the player works on during focus sessions, attuned to one 
 _Avoid_: Task, activity, skill
 
 **Planet level**:
-A planet's lifelong standing, earned by credited focus time on its habit (☉'s by all credited focus), on the game as built's thresholds. At set levels it grants an option in that planet's domain (a building kind or allowance points), never bought with honey or jelly and never lost. Levels, options and blessings are derived from planet time, never stored.
+A planet's lifelong standing, earned by credited focus time on its habit (☉'s by all credited focus), on the game as built's thresholds. At set levels it grants an option in that planet's domain (a building kind, room for a champion or allowance points), never bought with honey or jelly and never lost. Levels, options and blessings are derived from planet time, never stored.
 _Avoid_: Planet XP, rank, tier
 
 **Blessing**:
@@ -351,7 +343,7 @@ A planet's hive-wide effect in its domain, always on and never chosen: one rate 
 _Avoid_: Buff, aura, bonus
 
 **Option**:
-What a planet level grants at a set level, in that planet's domain: a building kind (the spur, the nectary) or allowance points. Derived from planet time, never stored, chosen, bought or lost; the planets' allowance points survive the swarm, unlike bought ones. In the code, a row of `TUNING.options` and its `Grant`; `optionsHeld` gives the castes, kinds and points held now.
+What a planet level grants at a set level, in that planet's domain: a building kind (the nectary), room for a champion (♂'s) or allowance points. Derived from planet time, never stored, chosen, bought or lost; the planets' allowance points survive the swarm, unlike bought ones. In the code, a row of `TUNING.options` and its `Grant`; `optionsHeld` gives the castes, kinds and points held now.
 _Avoid_: Unlock, perk, reward, talent
 
 **Achievement**:
@@ -359,7 +351,7 @@ A one-time deed the player did, each multiplying one rate the hive already has b
 _Avoid_: Milestone (a design-doc pacing term), trophy, badge, quest, unlock
 
 **Votum**:
-The achievement for a shell defeated under at least one vow, or a vow fulfilled in the game as built. It multiplies the hive's recovery.
+The achievement for a shell defeated under at least one vow, or a vow fulfilled in the game as built. It multiplies the wax each worker lays.
 _Avoid_: Vow kept (its working name), vow badge
 
 **Triplex**:

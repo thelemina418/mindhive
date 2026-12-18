@@ -17,7 +17,7 @@ Settled in a design grilling on 2026-12-17, after the author played round 5 of L
 
 ## Not settled
 
-- **Her lines**: what she says, when, where on the screen it appears, and whether the first screen's seven things become eight.
+- **Her lines**: what she says and where on the screen it appears. When is settled (2026-12-18): a control appears when the thing it acts on exists, and her line names it then (`philosophy.md`, Disclosure).
 - **Propylaia's look.** Naamah's sigil was redrawn at the author's asking to be sinister, the open door made a maw, in a cold rose. A gate kept by a friendly guide may want another drawing and hue.
 - **Whose heart is taken.** Propylaia is an epithet of Hekate's. The Goal reads `Take <shell>'s heart`; whether taking Propylaia's heart reads as passing the gate with Hekate's leave, and what the Goal says there, is for her lines to settle.
 - **The Opening**, a plate that names no shell and no speaker, may become hers.

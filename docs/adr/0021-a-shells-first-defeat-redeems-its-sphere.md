@@ -17,7 +17,8 @@ Settled in a design grilling on 2026-12-17, after the author played round 5 of L
 
 ## Not settled
 
-- **What Propylaia's first defeat opens.** She is averse to no sphere, so by this rule she redeems nothing, yet spec 06 keeps a guardrail that the first bivouac shows a real choice. Lilith's prototype plays it as one power chosen from Fecund, Viaticum and Quickening before Lilith.
+- ~~**What Propylaia's first defeat opens.**~~ Settled on 2026-12-18: she redeems no sphere, and Hekate gives the hive the three powers of the threshold, Fecund, Viaticum and Quickening. Each one's first level costs the same, and Propylaia's first bounty buys exactly one, the choice Lilith's prototype played.
+- **Malkuth's power.** Not designed: until it is, Lilith's first defeat opens nothing new. Temenos, which has nothing to pay, is the candidate to rework for it.
 - **Which power each sphere opens.** Four are named so far (Fecund, Viaticum, Quickening, Temenos) for eleven named shells, and Temenos has had nothing to pay since buildings stopped costing honey to place (spec 06).
 - **Choronzon and the numbered shells**, which are averse to no sphere: Da'ath is not a sphere, and a numbered shell has none.
 - **A save that already holds a level of a power whose sphere it has not redeemed.** The likely answer is that the levels stay and act, and no more can be bought until the sphere is redeemed.

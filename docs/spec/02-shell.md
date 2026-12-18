@@ -246,8 +246,8 @@ Not played: the hive keeping every wall by itself (played as a number raised by 
 
 - **One cell takes every husk**, since a husk strikes the cell with the least wax. Right, or to be spread (ADR 0023).
 - **How many cells a well-tended attempt loses.** The aim was three to eight, each at a stall, with scaffolds at about a tenth of the honey made. Round 6 met the tenth (11.6%) and lost none; the nearest husk landed on 1.23 husks' worth of wax.
-- **The fort, the Unwalled vow, ♄'s blessing and Votum** all rest on a recovery the hive's cells no longer have (spec 04; spec 06; spec 07; spec 08).
-- **The contest's mark on the hive's side of the front** (**Drawing it**; `DESIGN.md`'s Contest Rule) showed a hive cell's hold. A cell's walls are what there is to show now.
+- ~~**The fort, the Unwalled vow, ♄'s blessing and Votum**~~ Settled on 2026-12-18: the fort is retired (spec 04); under Unwalled a cell just taken starts with no walls (spec 06); ♄'s blessing and Votum multiply the wax each worker lays (specs 07 and 08).
+- ~~**The contest's mark on the hive's side of the front**~~ Settled on 2026-12-18: it shows the cell's wax walls, where it showed a hive cell's hold; her side shows hold as before; her teeth mark a hive cell that would not stand the next husk. `DESIGN.md`'s Contest Rule is rewritten by the redraw's ticket, which also settles how six walls are drawn at the map's scale.
 - **What the soldiers judge worth striking**, where **The simulation** had them strike only cells they could hold: in the prototype they strike any cell they can beat.
 
 ### Elites

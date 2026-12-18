@@ -92,8 +92,8 @@ Each planet's level grants options at set levels and a blessing that grows with 
 | ☽ Moon | Breathers | allowance +1 at level 4 | the breather's rate ×, step 0.02 |
 | ☿ Mercury | Expansion speed | allowance +1 at level 4 | the shell's recovery ÷, step 0.02 |
 | ♀ Venus | Deposits and yield | the nectary (a building kind) at level 2 | honey from deposits ×, step 0.02 |
-| ♂ Mars | Soldiers | the spur (a building kind) at level 1 | each soldier's strike ×, step 0.02 |
+| ♂ Mars | Soldiers | room for one more champion at level 1 *(was the spur, a building kind: spec 07, The tended hive)* | each soldier's strike ×, step 0.02 |
 | ♃ Jupiter | The Queen and growth | allowance +1 at level 3 *(was the nurse, a caste: spec 07, The tended hive)* | the hatching ×, step 0.02 |
-| ♄ Saturn | Holding ground, and forts | allowance +1 at level 5 | the hive's recovery ×, step 0.02 |
+| ♄ Saturn | Holding ground | allowance +1 at level 5 | the wax each worker lays ×, step 0.02 *(was the hive's recovery: spec 07, The tended hive)* |
 
 Planet level thresholds stay those of the game as built, so a planet's level on the day the rewrite opens is the level it had before. Options and blessings are derived from planet time, never stored, and never lost.

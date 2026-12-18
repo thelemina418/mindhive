@@ -139,7 +139,7 @@ As built by #305: `NamedShellId` and `SHELLS` take `naamah` first, so a lookup b
 - **Her deposits** were fixed for the prototype so that every attempt met the same ground: ×4 at `3,-3`, `1,2`, `4,3`, `10,-2` and `12,-1`, ×8 at `6,-1` and `9,1`. Whether hers are rolled, as written above, or fixed as Propylaia's are, is open.
 - **The hive came to her with one Queen power**, chosen from Fecund, Viaticum and Quickening; the author took Fecund in every attempt. What Propylaia's first defeat opens is still open (**Redeemed spheres**).
 - **Her alarm reached 16**, a husk every 2:27 taking 266 wax, beside her heart.
-- **The Unwalled vow** forbids a fort, and the fort is left out (spec 04, The tended hive). What the vow forbids instead is open: the chandlery is the nearest thing.
+- **The Unwalled vow**: under it a cell the hive has just taken starts with no walls, where it forbade a fort. *(Author's decision, 2026-12-18, after the prototypes; not played.)* It is to be scripted before it is built: "no chandlery" was set aside because a scripted player without one took 304 minutes against 184 and lost 34 cells, more than a bounty ×1.5 pays for.
 - **Her bounty, her place, her look and her sigil stand.**
 
 ## Propylaia and Hekate
@@ -151,7 +151,7 @@ As built by #305: `NamedShellId` and `SHELLS` take `naamah` first, so a lookup b
 - **This replaces the first line of "Teach by being small".** Propylaia still teaches by her layout and by falling soon, and there is still no tour. But a line may be written for her alone, and it is Hekate's. The Grimoire still teaches the words, and still unprompted.
 - **A line of Hekate's**: one or two sentences, shown once, when the thing it names is first on the screen; never over the map, never stopping play, never needed again. Where it is shown is open.
 
-Open, for the ticket that builds it: her lines and where they appear; whether the first screen's seven things become eight; Propylaia's hue and sigil (**Her look** was drawn to be sinister, for Naamah); what the Goal reads on Propylaia, whose name is Hekate's own epithet; whether the Opening becomes Hekate's; the stages of her own, off the Tree (`docs/design/parked.md`).
+Open, for the ticket that builds it: her lines and where they appear (when is settled: `philosophy.md`, Disclosure); Propylaia's hue and sigil (**Her look** was drawn to be sinister, for Naamah); what the Goal reads on Propylaia, whose name is Hekate's own epithet; whether the Opening becomes Hekate's; the stages of her own, off the Tree (`docs/design/parked.md`).
 
 ## Redeemed spheres
 
@@ -163,9 +163,15 @@ Open, for the ticket that builds it: her lines and where they appear; whether th
 - **The Tree shows it**: a sphere's cell is where its power is read before the shell falls, and where it is seen to be redeemed after. How it is drawn is open.
 - **Nothing else is added**: no new currency, and no layer between the swarm and the planets.
 
+**The threshold's powers.** *(Author's decision, 2026-12-18, after the prototypes; not played.)*
+
+- **Propylaia redeems no sphere. Hekate gives the hive three Queen powers when Propylaia first falls**: Fecund, Viaticum and Quickening. They belong to the threshold and to no sphere, and are on offer in every bivouac from the first.
+- **Each one's first level costs the same, and Propylaia's first bounty buys exactly one.** Starting values: 5 jelly each, against her bounty of 6. It is the choice every attempt of Lilith's prototype began with, and it keeps **Her hold and bounty**'s guardrail that the first bivouac shows a real choice. Their later levels keep their own prices.
+- **Malkuth's power is not designed.** Until it is, Lilith's first defeat redeems Malkuth and opens nothing new. Temenos, which has nothing to pay, is the candidate to rework for it.
+
 Open, for the ticket that builds it:
 
-- **What Propylaia's first defeat opens.** She is averse to no sphere, and **Her hold and bounty** keeps the guardrail that the first bivouac shows a real choice. Lilith's prototype plays it as one power chosen, from Fecund, Viaticum and Quickening, before Lilith.
+- ~~**What Propylaia's first defeat opens.**~~ Settled, below.
 - **Which power each sphere opens.** Four are named for eleven named shells, and Temenos has nothing to pay (**As played**).
 - **Choronzon and the numbered shells**, averse to no sphere.
 - **A power in a planet's sphere** (Yesod ☽, Hod ☿, Netzach ♀, Tiphareth ☉, Geburah ♂, Chesed ♃, Binah ♄): whether it acts only in, or more in, a session of that planet's habit, as a blessing does (spec 07, A blessing in its own session).
