@@ -6006,3 +6006,26 @@ No pace change: UI only.
 **Pace**: nothing moved. `TUNING`, `play`, the plain player and every engine rule are untouched; only the bivouac's readouts changed.
 
 **Checks**: `npm run check`, `npm test`, `npm run build`. Checked by eye in headless Chromium at 1280×800 and 390×844, in a bivouac after Golachab's fall and after Shell 13's. No measure run: the hive screen's frame and map are untouched.
+
+## The tended hive (#338)
+
+### #339 Rename Naamah to Propylaia in the code and the copy
+
+**Built**: decided by the author on 2026-12-17 (ADR 0020; `GLOSSARY.md`, Propylaia). The threshold shell is Propylaia everywhere in `src/`, and nothing else moved.
+
+- **Names**: her id `propylaia` (`NamedShellId`, `SHELLS`, `initialState`'s default, `shellParam`'s and `main.tsx`'s fallback), `PROPYLAIA_ID` and `PROPYLAIA_PLACE` (`src/engine/shells.ts`), `PROPYLAIA` and `PROPYLAIA_DOOR` (`src/engine/formations.ts`), her look (`src/ui/sigils.ts`), her Tree cell (`src/ui/ShellTree.tsx`), the pace runner's `propylaia-falls` milestone and `PROPYLAIA_FALLS_HOURS` (`src/pace/targets.ts`), every comment, and `src/engine/naamah.test.ts` renamed `propylaia.test.ts`.
+- **Copy**: the Goal `Take Propylaia's heart`, `Propylaia · 4 cells to her heart`, `Propylaia falls · 47 min in`, the Tree's readout, and the Grimoire's concept and entry `Propylaia`, by her name in `SHELLS` and `CONCEPTS`.
+- **Saves**: version 14 (`SAVE_VERSION`; `MIGRATIONS[13]`, `withPropylaia` in `src/save/migrations.ts`) renames her old id in `ladder.shell`, each of `ladder.defeats` and `bivouac.shell`, and her old Grimoire entry among those read. `src/save/propylaia-save.test.ts` loads and imports a version 13 save that names her the old way, and checks a write names her the new way.
+- **Words**: `src/words.test.ts` cuts `naamah` in any case, with the migration and its test excepted (`READS_OLD_THRESHOLD`), as the built save's readers are.
+- **Docs**: her colour token `shell-propylaia` in `DESIGN.md` and `.impeccable/design-full.md` (same hex); the specs' bodies (02 to 08), `philosophy.md` and `progression-map.md` name her Propylaia where they describe the code, and spec 06's **Propylaia and Hekate** says the rename is built.
+
+**Improvised**
+
+- **A save version, not a read-time alias**: the shape check stays strict on `isShellId`, and the old id is read in one place, the migration, rather than accepted by every reader of a shell.
+- **The prototype keeps its name**: `prototypes/naamah-tending/` and "the Naamah tending prototype" stay as written in the specs and design docs, as do the ADRs, the glossary's avoid line, the tending ledger, `parked.md` and earlier build-log entries: each records what was played or decided under the old name.
+- **The colour token is renamed with her**: `side-hues.test.ts` reads the token names from `sigils.ts`, so `DESIGN.md`'s token follows the code; the hex is unchanged.
+- **Older save tests** that check the version written now expect 14, as each earlier bump did.
+
+**Pace**: nothing moved. No `TUNING` value, formation, hold, price, bounty, hue or sigil changed; the pace runner reads the milestone by its new name only. The pace set was not run locally; it runs on the PR.
+
+**Checks**: `npm run check`, `npm test`.

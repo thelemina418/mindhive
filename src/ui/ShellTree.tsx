@@ -1,7 +1,7 @@
 /**
  * The ladder drawn as the Tree of Life (spec 06, The bivouac; #327): each
  * named shell on the cell of the sphere she is averse to, Choronzon on
- * Da'ath, Naamah on a cell below Malkuth as the threshold, and one cell above
+ * Da'ath, Propylaia on a cell below Malkuth as the threshold, and one cell above
  * Kether that the numbered shells share. The cells sit on the map's own
  * pointy-top lattice (`centre`); the paths between the spheres are plain
  * lines, not cells. An unopened shell is drawn faint. Tapping a cell selects
@@ -39,16 +39,16 @@ const CELLS: Readonly<Record<Cell, { readonly q: number; readonly r: number }>> 
   samael: { q: -5, r: 5 }, // Hod
   gamaliel: { q: -3, r: 6 }, // Yesod
   lilith: { q: -4, r: 8 }, // Malkuth
-  naamah: { q: -5, r: 10 }, // the threshold
+  propylaia: { q: -5, r: 10 }, // the threshold
 };
 
-/** The paths drawn: the Tree's twenty-two between the spheres (Kether to Tiphareth passing under Da'ath), and the ladder's way in from Naamah and on to the numbered shells. */
+/** The paths drawn: the Tree's twenty-two between the spheres (Kether to Tiphareth passing under Da'ath), and the ladder's way in from Propylaia and on to the numbered shells. */
 const PATHS: readonly (readonly [Cell, Cell])[] = [
   ['thaumiel', 'ghagiel'], ['thaumiel', 'satariel'], ['thaumiel', 'thagirion'], ['ghagiel', 'satariel'], ['ghagiel', 'thagirion'], ['ghagiel', 'ghagsheblah'],
   ['satariel', 'thagirion'], ['satariel', 'golachab'], ['ghagsheblah', 'golachab'], ['ghagsheblah', 'thagirion'], ['ghagsheblah', 'aarab-zaraq'], ['golachab', 'thagirion'],
   ['golachab', 'samael'], ['thagirion', 'aarab-zaraq'], ['thagirion', 'gamaliel'], ['thagirion', 'samael'], ['aarab-zaraq', 'samael'], ['aarab-zaraq', 'gamaliel'],
   ['aarab-zaraq', 'lilith'], ['samael', 'gamaliel'], ['samael', 'lilith'], ['gamaliel', 'lilith'],
-  ['naamah', 'lilith'], ['thaumiel', NUMBERED],
+  ['propylaia', 'lilith'], ['thaumiel', NUMBERED],
 ];
 
 const cellOf = (shell: ShellId): Cell => (shellById(shell).place > LAST_NAMED ? NUMBERED : (shell as NamedShellId));
@@ -67,8 +67,8 @@ const SPAN = (() => {
   return `${Math.min(...xs) - pad} ${Math.min(...ys) - pad} ${Math.max(...xs) - Math.min(...xs) + 2 * pad} ${Math.max(...ys) - Math.min(...ys) + 2 * pad}`;
 })();
 
-/** The sphere line of a readout: `averse to Malkuth`, Naamah `the threshold`, a numbered shell `averse to no sphere`. */
-export const sphereLine = (r: ShellReadout): string => (r.averse ? `averse to ${r.averse}` : r.shell === 'naamah' ? 'the threshold' : 'averse to no sphere');
+/** The sphere line of a readout: `averse to Malkuth`, Propylaia `the threshold`, a numbered shell `averse to no sphere`. */
+export const sphereLine = (r: ShellReadout): string => (r.averse ? `averse to ${r.averse}` : r.shell === 'propylaia' ? 'the threshold' : 'averse to no sphere');
 
 /** The defeats line of a readout: `defeated 1 · bounty 3`, `not yet defeated · bounty 18`, or `not yet open · bounty 32`. */
 export const defeatsLine = (r: ShellReadout): string => `${!r.open ? 'not yet open' : r.defeats === 0 ? 'not yet defeated' : `defeated ${r.defeats}`} · bounty ${r.bounty}`;

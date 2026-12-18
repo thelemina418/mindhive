@@ -28,7 +28,7 @@ export interface SaveBlob {
 export const FORMAT = 'hive';
 
 /** The version a save is written at. Bump it, and add a migration, whenever the saved state's shape changes in a way old saves cannot load. */
-export const SAVE_VERSION = 13;
+export const SAVE_VERSION = 14;
 
 /**
  * Migrations, keyed by the version they upgrade from: `MIGRATIONS[n]` turns a
@@ -76,7 +76,23 @@ export const MIGRATIONS: Readonly<Record<number, (blob: SaveBlob) => SaveBlob>> 
   11: (blob) => ({ ...blob, version: 12, state: withCarriedDeeds(blob.state) }),
   // 13 brings placement and sites (spec 04, Placement and sites; ADR 0018): the build plan dropped, no site made from it, no Temenos mark (an attempt in progress already had its Temenos building), and the build plan's Grimoire entry gone from those read.
   12: (blob) => ({ ...blob, version: 13, state: withSites(blob.state) }),
+  // 14 renames the threshold shell Propylaia (ADR 0020): her old id in the ladder, its defeats and the bivouac's choice, and her Grimoire entry's old name among those read, become hers. Nothing else moves.
+  13: (blob) => ({ ...blob, version: 14, state: withPropylaia(blob.state) }),
 };
+
+/** The threshold shell's id and Grimoire entry before ADR 0020 renamed her. */
+const OLD_ID = 'naamah';
+const OLD_ENTRY = 'Naamah';
+
+/** A version 13 state with Propylaia's id and entry in place of her old ones, wherever a save names a shell or an entry read. */
+function withPropylaia(state: unknown): unknown {
+  if (!isPlain(state)) return state;
+  const id = (shell: unknown): unknown => (shell === OLD_ID ? 'propylaia' : shell);
+  const named = (holder: unknown): unknown => (isPlain(holder) ? { ...holder, shell: id(holder.shell) } : holder);
+  const ladder = isPlain(state.ladder) ? { ...state.ladder, shell: id(state.ladder.shell), defeats: Array.isArray(state.ladder.defeats) ? state.ladder.defeats.map(named) : state.ladder.defeats } : state.ladder;
+  const grimoire = isPlain(state.grimoire) && Array.isArray(state.grimoire.seen) ? { ...state.grimoire, seen: state.grimoire.seen.map((c: unknown) => (c === OLD_ENTRY ? 'Propylaia' : c)) } : state.grimoire;
+  return { ...state, ladder, bivouac: named(state.bivouac), grimoire };
+}
 
 /** A version 12 state with sites and the Temenos mark in place of the build plan: the standing buildings kept, no sites, the mark `none`, and `Build plan` no longer among the entries read. */
 function withSites(state: unknown): unknown {

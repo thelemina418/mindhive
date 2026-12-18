@@ -127,14 +127,14 @@ describe('the Swarm control (spec 06, UI)', () => {
     expect(map.getAttribute('data-shell')).toBe('gamaliel');
     expect(map.querySelectorAll('.bee')).toHaveLength(0);
     expect(map.querySelector('.shell-heart')).not.toBeNull();
-    // A game begun on Lilith, as before Naamah: Naamah is open, not fallen (#305).
-    expect(openCells(app.root)).toEqual(['Naamah', 'Lilith', 'Gamaliel']);
+    // A game begun on Lilith, as before Propylaia: Propylaia is open, not fallen (#305).
+    expect(openCells(app.root)).toEqual(['Propylaia', 'Lilith', 'Gamaliel']);
     expect(app.root.querySelectorAll('.tree-cell')).toHaveLength(13);
     expect(reading(app.root)).toEqual(['Gamaliel · averse to Yesod', 'not yet defeated · bounty 18', 'Chosen']);
     await app.tap('Lilith');
     expect(reading(app.root)).toEqual(['Lilith · averse to Malkuth', 'defeated 1 · bounty 3', 'Choose']);
-    await app.tap('Naamah');
-    expect(reading(app.root)).toEqual(['Naamah · the threshold', 'not yet defeated · bounty 6', 'Choose']);
+    await app.tap('Propylaia');
+    expect(reading(app.root)).toEqual(['Propylaia · the threshold', 'not yet defeated · bounty 6', 'Choose']);
     // An unopened shell reads as one, faint, and can't be chosen.
     await app.tap('Thaumiel');
     expect(reading(app.root)).toEqual(['Thaumiel · averse to Kether', 'not yet open · bounty 3570', 'Choose']);

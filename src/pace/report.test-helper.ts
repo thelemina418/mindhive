@@ -32,13 +32,13 @@ export const at = (id: string, hours: number, attempt = 0): ReachedMilestone => 
   return { id, label, target, hours, attempt };
 };
 
-/** A 3-hour run of one attempt on Lilith, every target met; Naamah's fall, before it, is reached within her band (#305). */
+/** A 3-hour run of one attempt on Lilith, every target met; Propylaia's fall, before it, is reached within her band (#305). */
 export const report = (over: Partial<PaceReport> = {}): PaceReport => ({
   hours: 3,
   credited: 3,
   sessions: 4,
   breathers: 4,
-  reached: [at('naamah-falls', 1), at('first-ground', 234 / 3600), at('first-deployment', 310 / 3600), at('first-stall', 0.75), at('first-deposit', 0.8)],
+  reached: [at('propylaia-falls', 1), at('first-ground', 234 / 3600), at('first-deployment', 310 / 3600), at('first-stall', 0.75), at('first-deposit', 0.8)],
   events: [],
   gaps: [],
   buys: [[], [], [], []],

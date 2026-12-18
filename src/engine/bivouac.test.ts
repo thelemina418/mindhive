@@ -16,10 +16,10 @@ const bivouac = (): GameState => {
 describe('choosing the next shell (spec 06, The bivouac)', () => {
   it('reads every named shell on the Tree, open or not, and the numbered cell, the next up chosen', () => {
     const cells = ladderReadout(bivouac());
-    expect(cells.map((r) => r.name)).toEqual(['Naamah', 'Lilith', 'Gamaliel', 'Samael', "A'arab Zaraq", 'Thagirion', 'Golachab', "Gha'agsheblah", 'Choronzon', 'Satariel', 'Ghagiel', 'Thaumiel', 'Shell 11']);
+    expect(cells.map((r) => r.name)).toEqual(['Propylaia', 'Lilith', 'Gamaliel', 'Samael', "A'arab Zaraq", 'Thagirion', 'Golachab', "Gha'agsheblah", 'Choronzon', 'Satariel', 'Ghagiel', 'Thaumiel', 'Shell 11']);
     expect(cells.filter((r) => r.open)).toEqual([
-      // Lilith fell on a game begun on her, as before Naamah: Naamah is open, not fallen, and pays her first bounty, 10 ÷ 1.8 (#305).
-      { shell: 'naamah', name: 'Naamah', averse: null, open: true, defeats: 0, bounty: 6, chosen: false },
+      // Lilith fell on a game begun on her, as before Propylaia: Propylaia is open, not fallen, and pays her first bounty, 10 ÷ 1.8 (#305).
+      { shell: 'propylaia', name: 'Propylaia', averse: null, open: true, defeats: 0, bounty: 6, chosen: false },
       // Lilith's second defeat pays 10 × 0.25, rounded.
       { shell: 'lilith', name: 'Lilith', averse: 'Malkuth', open: true, defeats: 1, bounty: 3, chosen: false },
       // Gamaliel's first pays 10 × 1.8.
@@ -41,7 +41,7 @@ describe('choosing the next shell (spec 06, The bivouac)', () => {
   it('never opens a shell on jelly', () => {
     const rich = { ...bivouac(), jelly: D(1e9) };
     expect(permits(rich, { type: 'chooseShell', shell: 'samael' })).toEqual({ refused: true });
-    expect(ladderReadout(rich).filter((r) => r.open).map((r) => r.shell)).toEqual(['naamah', 'lilith', 'gamaliel']);
+    expect(ladderReadout(rich).filter((r) => r.open).map((r) => r.shell)).toEqual(['propylaia', 'lilith', 'gamaliel']);
   });
 
   it('shows the chosen shell’s layout and names its heart in the Goal', () => {

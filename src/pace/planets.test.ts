@@ -115,7 +115,7 @@ describe('the report’s planet lines', () => {
       expect.arrayContaining([
         'Imported start, the built-v30 fixture’s planet time and deeds, to Choronzon’s fall (reported, not judged) · ♄ 7 · ☉ 11',
         '  Achievements held, each first held at · Examen 0:00:00',
-        '  1:00:00  Naamah falls, its own 1:00:00',
+        '  1:00:00  Propylaia falls, its own 1:00:00',
         '  4:00:00  Lilith falls, its own 3:00:00',
       ]),
     );
@@ -141,7 +141,7 @@ describe('the grid’s planet columns', () => {
       'Options used: spurs · nectaries deployed · nurses at the last fall (each granted, used)',
       'Imported start, falls (reported) |',
     ]);
-    expect(cells(row!)).toEqual(['♂ spur 3.5h · ☉ allowance +1 5.5h', '54.5h ✗', '♄ ×1.05 · ♃ ×1.00 · ♂ ×1.00 · ☉ ×1.06 · ♀ ×1.00 · ☿ ×1.00 · ☽ ×1.00', '1 · 0 · 9', 'Naamah 1:00:00 · Lilith 4:00:00 |']);
+    expect(cells(row!)).toEqual(['♂ spur 3.5h · ☉ allowance +1 5.5h', '54.5h ✗', '♄ ×1.05 · ♃ ×1.00 · ♂ ×1.00 · ☉ ×1.06 · ♀ ×1.00 · ☿ ×1.00 · ☽ ×1.00', '1 · 0 · 9', 'Propylaia 1:00:00 · Lilith 4:00:00 |']);
   });
 });
 

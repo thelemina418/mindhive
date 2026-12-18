@@ -16,9 +16,9 @@ const recorded = (seed: number, shell = LILITH_RECTANGLE) =>
   Object.fromEntries(Object.entries(layOut(seed, shell).cells).map(([k, c]) => [k, [c.side, c.hold.toNumber(), c.yield]]));
 
 describe('the shells (spec 06, Shells)', () => {
-  it('runs in ladder order from Naamah, averse to none, then Lilith to Thaumiel, each with the sphere it is averse to', () => {
+  it('runs in ladder order from Propylaia, averse to none, then Lilith to Thaumiel, each with the sphere it is averse to', () => {
     expect(SHELLS.map((s) => `${s.name} · ${s.averse}`)).toEqual([
-      'Naamah · null',
+      'Propylaia · null',
       'Lilith · Malkuth',
       'Gamaliel · Yesod',
       'Samael · Hod',
@@ -33,9 +33,9 @@ describe('the shells (spec 06, Shells)', () => {
     ]);
   });
 
-  it('finds each named shell by its place on the ladder, Naamah at −1, Lilith at 0, numbered shells past Thaumiel, and none below Naamah', () => {
+  it('finds each named shell by its place on the ladder, Propylaia at −1, Lilith at 0, numbered shells past Thaumiel, and none below Propylaia', () => {
     const places = [-1, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
-    expect(places.map((p) => shellAt(p).name)).toEqual(['Naamah', 'Lilith', 'Gamaliel', 'Samael', "A'arab Zaraq", 'Thagirion', 'Golachab', "Gha'agsheblah", 'Choronzon', 'Satariel', 'Ghagiel', 'Thaumiel']);
+    expect(places.map((p) => shellAt(p).name)).toEqual(['Propylaia', 'Lilith', 'Gamaliel', 'Samael', "A'arab Zaraq", 'Thagirion', 'Golachab', "Gha'agsheblah", 'Choronzon', 'Satariel', 'Ghagiel', 'Thaumiel']);
     expect(places.map((p) => shellAt(p).place)).toEqual(places);
     expect(shellAt(11).name).toBe('Shell 11');
     expect(() => shellAt(-2)).toThrow();
@@ -59,22 +59,22 @@ describe('the shells (spec 06, Shells)', () => {
     }
   });
 
-  it('starts a new game, and a game with no shell named, on Naamah (#305)', () => {
-    expect(shellOf(initialState(3)).name).toBe('Naamah');
-    expect(initialState(3).map).toEqual(layOut(3, shellById('naamah')));
+  it('starts a new game, and a game with no shell named, on Propylaia (#305)', () => {
+    expect(shellOf(initialState(3)).name).toBe('Propylaia');
+    expect(initialState(3).map).toEqual(layOut(3, shellById('propylaia')));
   });
 
-  it('never reads Naamah on a rectangle: no attempt was laid out on one of hers', () => {
-    const naamah = shellById('naamah');
-    expect(groundOf(naamah, LILITH_RECTANGLE.formation.cells.reduce((o, k) => ({ ...o, [k]: {} }), {}))).toBe(naamah);
+  it('never reads Propylaia on a rectangle: no attempt was laid out on one of hers', () => {
+    const propylaia = shellById('propylaia');
+    expect(groundOf(propylaia, LILITH_RECTANGLE.formation.cells.reduce((o, k) => ({ ...o, [k]: {} }), {}))).toBe(propylaia);
   });
 
-  it('lays Naamah’s court deposit, ×4 at 3,-2, on every seed, and rolls every other cell as the seed always did', () => {
-    const naamah = shellById('naamah');
-    const { deposits: _fixed, ...bare } = naamah.formation;
-    const unfixed = { ...naamah, formation: bare };
+  it('lays Propylaia’s court deposit, ×4 at 3,-2, on every seed, and rolls every other cell as the seed always did', () => {
+    const propylaia = shellById('propylaia');
+    const { deposits: _fixed, ...bare } = propylaia.formation;
+    const unfixed = { ...propylaia, formation: bare };
     for (const seed of [0, 1, 2, 3, 4, 5, 6, 7]) {
-      const [cells, rolled] = [layOut(seed, naamah).cells, layOut(seed, unfixed).cells];
+      const [cells, rolled] = [layOut(seed, propylaia).cells, layOut(seed, unfixed).cells];
       expect(cells['3,-2']!.yield).toBe(4);
       for (const key of Object.keys(cells)) if (key !== '3,-2') expect(cells[key]!.yield, key).toBe(rolled[key]!.yield);
     }
@@ -98,7 +98,7 @@ describe('the shells (spec 06, Shells)', () => {
     const at = '1,0';
     for (const s of SHELLS) expect(depthOf(s, at), s.id).toBe(1);
     const holds = SHELLS.map((s) => fullShellHold(s, at).toNumber());
-    // Naamah (place −1) holds softest. Choronzon (place 7) holds × abyss.holds over her place, more than the supernal shells past her; each of them holds harder than the one before her.
+    // Propylaia (place −1) holds softest. Choronzon (place 7) holds × abyss.holds over her place, more than the supernal shells past her; each of them holds harder than the one before her.
     const climb = [...holds.slice(0, 8), ...holds.slice(9)];
     for (let i = 1; i < climb.length; i++) expect(climb[i]).toBeGreaterThan(climb[i - 1]!);
     expect(Math.max(...holds)).toBe(holds[8]);
@@ -108,8 +108,8 @@ describe('the shells (spec 06, Shells)', () => {
     for (const s of SHELLS) {
       const { cells } = layOut(9, s);
       expect(heartOf(s)).toBe(s.formation.shellHeart);
-      // Naamah's heart lies shallow, 7 deep: the threshold falls within a session or two.
-      expect(depthOf(s, heartOf(s)), s.id).toBeGreaterThanOrEqual(s.id === 'naamah' ? 7 : 17);
+      // Propylaia's heart lies shallow, 7 deep: the threshold falls within a session or two.
+      expect(depthOf(s, heartOf(s)), s.id).toBeGreaterThanOrEqual(s.id === 'propylaia' ? 7 : 17);
       expect(cells[heartOf(s)]!.side).toBe('shell');
       expect(cells[heartOf(s)]!.yield).toBe(1);
       expect(cells['0,0']!.side).toBe('hive');
@@ -120,7 +120,7 @@ describe('the shells (spec 06, Shells)', () => {
   it('prices strength and buildings at Lilith’s × `ladder.prices` a place, rounded to whole honey', () => {
     // Lilith keeps spec 05's prices: a comb 150 honey, a fort 400, the first level of brood 15 000. The first stingers level is 1 500 on every shell (#321), its next 50 000 × the shell's prices.
     expect(buildingsReadout(initialState(5, 'lilith')).kinds.map((k) => k.price)).toEqual(['150 honey', '400 honey']);
-    // Naamah, one rung below Lilith: a comb 86 honey, a fort 229 (#305; provisional, #308 re-derives).
+    // Propylaia, one rung below Lilith: a comb 86 honey, a fort 229 (#305; provisional, #308 re-derives).
     expect(buildingsReadout(initialState(5)).kinds.map((k) => k.price)).toEqual(['86 honey', '229 honey']);
     for (const s of SHELLS) {
       const factor = TUNING.ladder.prices ** s.place;

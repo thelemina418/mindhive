@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { hexDistance as distance, HEART, SHELLS } from './engine';
 import { art, cellPxAtFit, depthsOn, drawn, flaw, GLANCE, rectangle as grid, type Formation } from './formation';
-import { FORMATIONS, NAAMAH, NAAMAH_DOOR } from './formations';
+import { FORMATIONS, PROPYLAIA, PROPYLAIA_DOOR } from './formations';
 import { gapLines, numberedFormation } from './numbered-formation';
 
 /** A shell's grid as built before #304, as a formation: her rectangle, the Heart and her heart. */
@@ -92,12 +92,12 @@ describe('the named formations (`FORMATIONS`)', () => {
   });
 });
 
-describe("Naamah's formation (`NAAMAH`; #305)", () => {
+describe("Propylaia's formation (`PROPYLAIA`; #305)", () => {
   it('keeps every rule, draws back to itself, her court deposit with it, and is first on the ladder', () => {
-    expect(flaw(NAAMAH)).toBeNull();
-    expect(drawn(art(NAAMAH))).toEqual(NAAMAH);
-    expect(NAAMAH.deposits).toEqual({ '3,-2': 4 });
-    expect(FORMATIONS.naamah).toBe(NAAMAH);
+    expect(flaw(PROPYLAIA)).toBeNull();
+    expect(drawn(art(PROPYLAIA))).toEqual(PROPYLAIA);
+    expect(PROPYLAIA.deposits).toEqual({ '3,-2': 4 });
+    expect(FORMATIONS.propylaia).toBe(PROPYLAIA);
   });
 
   it('refuses a fixed deposit beside the Heart', () => {
@@ -105,21 +105,21 @@ describe("Naamah's formation (`NAAMAH`; #305)", () => {
   });
 
   it('is small, her heart shallower than Lilith’s: 20 to 35 cells, her heart 5 to 9 deep', () => {
-    const depths = depthsOn(NAAMAH);
-    expect(NAAMAH.cells.length).toBeGreaterThanOrEqual(20);
-    expect(NAAMAH.cells.length).toBeLessThanOrEqual(35);
-    expect(depths.get(NAAMAH.shellHeart)).toBeGreaterThanOrEqual(5);
-    expect(depths.get(NAAMAH.shellHeart)).toBeLessThanOrEqual(9);
-    expect(depths.get(NAAMAH.shellHeart)).toBeLessThan(depthsOn(FORMATIONS.lilith).get(FORMATIONS.lilith.shellHeart)!);
+    const depths = depthsOn(PROPYLAIA);
+    expect(PROPYLAIA.cells.length).toBeGreaterThanOrEqual(20);
+    expect(PROPYLAIA.cells.length).toBeLessThanOrEqual(35);
+    expect(depths.get(PROPYLAIA.shellHeart)).toBeGreaterThanOrEqual(5);
+    expect(depths.get(PROPYLAIA.shellHeart)).toBeLessThanOrEqual(9);
+    expect(depths.get(PROPYLAIA.shellHeart)).toBeLessThan(depthsOn(FORMATIONS.lilith).get(FORMATIONS.lilith.shellHeart)!);
   });
 
   it('has one door: a pass one cell wide, without which no path reaches her heart', () => {
-    const shut = { ...NAAMAH, cells: NAAMAH.cells.filter((k) => k !== NAAMAH_DOOR) };
-    expect(depthsOn(shut).has(NAAMAH.shellHeart)).toBe(false);
+    const shut = { ...PROPYLAIA, cells: PROPYLAIA.cells.filter((k) => k !== PROPYLAIA_DOOR) };
+    expect(depthsOn(shut).has(PROPYLAIA.shellHeart)).toBe(false);
   });
 
   it('hangs a gap before her heart, so the hive goes round it', () => {
-    expect(depthsOn(NAAMAH).get(NAAMAH.shellHeart)).toBeGreaterThan(distance(HEART, NAAMAH.shellHeart));
+    expect(depthsOn(PROPYLAIA).get(PROPYLAIA.shellHeart)).toBeGreaterThan(distance(HEART, PROPYLAIA.shellHeart));
   });
 });
 

@@ -79,7 +79,7 @@ describe("Lilith's map (spec 02, The map and Formations)", () => {
   it('reads its deposit odds and starting holds from TUNING', () => {
     expect(TUNING.deposits).toEqual({ x8: 0.05, x4: 0.13 });
     expect(TUNING.holds).toEqual({ shell: 17000, shellHeart: 1, hive: 100 });
-    // Lilith's entries in the ladder's holds table (Naamah's first).
+    // Lilith's entries in the ladder's holds table (Propylaia's first).
     expect([TUNING.ladder.holds[1], TUNING.ladder.growth[1]]).toEqual([0.4489, 1.2253]);
   });
 });

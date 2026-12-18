@@ -59,10 +59,10 @@ describe('the return report (spec 03, The return report)', () => {
   });
 
   it('counts one cell to her heart in the singular (#311)', () => {
-    // From a new game on Naamah (seed 5), an hour of untimed focus leaves the hive one cell from her heart.
-    const s = acted(advanceTo(initialState(5, 'naamah'), 0), { type: 'createHabit', name: 'Writing', planet: 'Moon', at: 0 }, { type: 'beginFocus', habit: 'h1', minutes: null, at: 0 });
+    // From a new game on Propylaia (seed 5), an hour of untimed focus leaves the hive one cell from her heart.
+    const s = acted(advanceTo(initialState(5, 'propylaia'), 0), { type: 'createHabit', name: 'Writing', planet: 'Moon', at: 0 }, { type: 'beginFocus', habit: 'h1', minutes: null, at: 0 });
     const ended = acted(advanceTo(s, 60 * MIN), { type: 'endFocus', at: 60 * MIN });
-    expect(returnReport(ended).find((l) => l.kind === 'heart')).toEqual({ kind: 'heart', name: 'Naamah', value: '1 cell to her heart', detail: 'was 6' });
+    expect(returnReport(ended).find((l) => l.kind === 'heart')).toEqual({ kind: 'heart', name: 'Propylaia', value: '1 cell to her heart', detail: 'was 6' });
   });
 
   it('names where the front stalled, at the depth of its shallowest front cell', () => {

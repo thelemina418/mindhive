@@ -14,8 +14,8 @@ describe('the chunk 02 targets', () => {
       'honey per second fell to 0',
       'tending changed the game',
     ]);
-    expect(missed(report({ reached: [at('naamah-falls', 1)] }))).toEqual(['Lilith: no ground taken', 'Lilith: no deployment', 'Lilith: no deposit taken']);
-    expect(missed(report({ reached: report().reached.slice(1) }))).toEqual(['Naamah never fell']);
+    expect(missed(report({ reached: [at('propylaia-falls', 1)] }))).toEqual(['Lilith: no ground taken', 'Lilith: no deployment', 'Lilith: no deposit taken']);
+    expect(missed(report({ reached: report().reached.slice(1) }))).toEqual(['Propylaia never fell']);
   });
 });
 
@@ -40,7 +40,7 @@ describe('flicker (spec 06, Settled)', () => {
 
 describe('the chunk 04 targets, per attempt (spec 06, Pace runner)', () => {
   it('name a first deployment or first deposit outside the attempt’s first session', () => {
-    const late = [at('naamah-falls', 1), at('first-ground', 0.05), at('first-deployment', 50 / 60), at('first-deposit', 1.5)];
+    const late = [at('propylaia-falls', 1), at('first-ground', 0.05), at('first-deployment', 50 / 60), at('first-deposit', 1.5)];
     expect(missed(report({ reached: late }))).toEqual(['Lilith: first deployment at 0:50:00 into it, not within the first session', 'Lilith: first deposit taken at 1:30:00 into it, not within the first session']);
   });
 
@@ -67,9 +67,9 @@ describe('the chunk 04 targets, per attempt (spec 06, Pace runner)', () => {
 describe('the falls (spec 05 and spec 06, Pace runner)', () => {
   const fell = (...falls: ReturnType<typeof at>[]) => report({ reached: [...report().reached, ...falls], credited: Math.max(...falls.map((f) => f.hours)) });
 
-  it('give Naamah 0:40 to 1:40 and Lilith 3:30 to 4:30, and each later shell its cumulative time ±15% (#305: an hour later)', () => {
-    expect(fallBand('naamah').from).toBeCloseTo(40 / 60);
-    expect(fallBand('naamah').to).toBeCloseTo(100 / 60);
+  it('give Propylaia 0:40 to 1:40 and Lilith 3:30 to 4:30, and each later shell its cumulative time ±15% (#305: an hour later)', () => {
+    expect(fallBand('propylaia').from).toBeCloseTo(40 / 60);
+    expect(fallBand('propylaia').to).toBeCloseTo(100 / 60);
     expect(fallBand('lilith')).toEqual({ from: 3.5, to: 4.5 });
     expect(fallBand('gamaliel').from).toBeCloseTo(6.8);
     expect(fallBand('gamaliel').to).toBeCloseTo(9.2);
@@ -85,7 +85,7 @@ describe('the falls (spec 05 and spec 06, Pace runner)', () => {
   it('name a fall outside its band', () => {
     expect(missed(fell(at('lilith-falls', 3.4)))).toEqual(['Lilith fell at 3:24:00, not within 3:30 to 4:30']);
     expect(missed(fell(at('lilith-falls', 4), at('gamaliel-falls', 9.5, 1)))).toEqual(['Gamaliel fell at 9:30:00, not within 6:48 to 9:12']);
-    expect(missed(report({ reached: report().reached.map((m) => (m.id === 'naamah-falls' ? at('naamah-falls', 1.75) : m)) }))).toEqual(['Naamah fell at 1:45:00, not within 0:40 to 1:40']);
+    expect(missed(report({ reached: report().reached.map((m) => (m.id === 'propylaia-falls' ? at('propylaia-falls', 1.75) : m)) }))).toEqual(['Propylaia fell at 1:45:00, not within 0:40 to 1:40']);
   });
 
   it('name a shell that never fell in a run past its band, and wait on a shorter one', () => {

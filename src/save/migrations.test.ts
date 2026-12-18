@@ -29,16 +29,16 @@ describe('version 2 of the save: the map', () => {
     expect(map(5)).not.toEqual(map(6));
   });
 
-  it('lays out a fresh Naamah for a built save, seeded from its envelope, as a new game (#305)', () => {
+  it('lays out a fresh Propylaia for a built save, seeded from its envelope, as a new game (#305)', () => {
     const built = JSON.parse(BUILT_V30);
-    expect(importBuilt(built).map).toEqual(layOut(envelopeSeed(built.savedAt, built.revision), shellById('naamah')));
-    expect(importBuilt(built).ladder.shell).toBe('naamah');
+    expect(importBuilt(built).map).toEqual(layOut(envelopeSeed(built.savedAt, built.revision), shellById('propylaia')));
+    expect(importBuilt(built).ladder.shell).toBe('propylaia');
   });
 
   it('round-trips a map exactly, holds included', () => {
     const state = { ...played, map: initialState(99, 'lilith').map };
     const text = createSaveStore(fakeStorage()).exportText(state);
-    expect(JSON.parse(text).version).toBe(13);
+    expect(JSON.parse(text).version).toBe(14);
     expect(createSaveStore(fakeStorage()).importText(text)).toEqual({ ok: true, state });
   });
 

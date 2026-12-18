@@ -55,13 +55,13 @@ Shells differ most by their **formation** (`GLOSSARY.md`; philosophy, Look: "she
 
 ### The named formations
 
-Drawn by hand in `src/engine/formations.ts`, from Lilith to Thaumiel; and Naamah's (`NAAMAH`), first on the ladder, approved by the author on 2026-12-09 and built by #305 (spec 06, Naamah, the threshold). Each keeps every rule above (`flaw`; `formation.test.ts`). The shapes are the author's; the rebalance (#308) re-derives the holds against the depth of each one's heart.
+Drawn by hand in `src/engine/formations.ts`, from Lilith to Thaumiel; and Propylaia's (`PROPYLAIA`), first on the ladder, approved by the author on 2026-12-09 and built by #305 (spec 06, Propylaia, the threshold). Each keeps every rule above (`flaw`; `formation.test.ts`). The shapes are the author's; the rebalance (#308) re-derives the holds against the depth of each one's heart.
 
 **No long corridor one cell wide** (decision 7). A run of ground to her heart is two cells wide; a pass, one cell wide, is a short choke point between wider bodies. Choronzon keeps her spiral, since it is her character, two cells wide like the rest (#308, the author, 2026-12-09).
 
 | Shell | Before #304: grid · cells · her heart's depth · px a cell at fit | Formation: cells · her heart's depth · px a cell at fit |
 |---|---|---|
-| Naamah *(#305)* | — | 27 · 7 · 109 |
+| Propylaia *(#305)* | — | 27 · 7 · 109 |
 | Lilith | 15 × 9 · 135 · 14 · 57 | 58 · 17 · 65 |
 | Gamaliel | 16 × 9 · 144 · 15 · 54 | 93 · 19 · 53 |
 | Samael | 17 × 11 · 187 · 16 · 51 | 81 · 20 · 50 |
@@ -74,7 +74,7 @@ Drawn by hand in `src/engine/formations.ts`, from Lilith to Thaumiel; and Naamah
 | Ghagiel | 35 × 21 · 735 · 34 · 25 | 152 · 48 · 46 |
 | Thaumiel | 39 × 21 · 819 · 38 · 23 | 149 · 53 · 46 |
 
-- **Naamah** *(#305)*, the open door: a small court round the Heart, a ×4 deposit fixed in its corner (`3,-2`), a wall of gaps with one door in it, a pass one cell wide, and beyond it a chamber with a gap hung before her heart, so the hive goes round it above or below. Her size is #308's within 20 to 35 cells, her heart 5 to 9 deep.
+- **Propylaia** *(#305)*, the open door: a small court round the Heart, a ×4 deposit fixed in its corner (`3,-2`), a wall of gaps with one door in it, a pass one cell wide, and beyond it a chamber with a gap hung before her heart, so the hive goes round it above or below. Her size is #308's within 20 to 35 cells, her heart 5 to 9 deep.
 - **Lilith**, the slit eye and the barbed spine: an almond of ground under a brow, a slit gap for its pupil so the hive goes round it above or below; from its point a spine two cells wide, barbed once, to a hook, her heart at its tip.
 - **Gamaliel**, the bowl turned over, spilling: two arches nested over a rim, each two cells wide, a gap between them and the bowl's hollow under the inner one; three drips fall from the rim, her heart in the drop at the end of the long middle one, two cells wide.
 - **Samael**, the forked staff: a thick shaft crossed by a slanting bar, forking into two tines two cells wide, each ending in a barb; her heart in the upper barb, the lower tine a dead end.
@@ -260,13 +260,13 @@ A formation may place **elites** (`GLOSSARY.md`): cells of hers with something o
 | Close | Only 2 soldiers may strike across each edge into it, and a champion adds none |
 | Mending | While it stands, her cells beside it recover ×2. It does not mend itself |
 
-Only Naamah's are placed (spec 06). Every other formation's wait for its own play or its own re-derivation.
+Only Propylaia's are placed (spec 06). Every other formation's wait for its own play or its own re-derivation.
 
-### Naamah as played
+### Propylaia as played
 
 Her numbers are the prototype's, set by play (ADR 0019), and replace **The simulation**'s table and #308's entry for her. Past Lilith the pace runner derives each shell's as ADR 0005 says; Lilith's are **Lilith as played**, below.
 
-| Value | Naamah |
+| Value | Propylaia |
 |---|---|
 | Bees at the start | 12: 6 workers, 2 builders, 4 soldiers, no nurses |
 | Honey at the first tending | 160 |
@@ -279,11 +279,11 @@ Her numbers are the prototype's, set by play (ADR 0019), and replace **The simul
 
 ### Lilith as played
 
-Her numbers are her prototype's round 6, set by play (ADR 0019). They replace **The simulation**'s table for her. Where a row is not given, Naamah's holds. Spec 06 has her time, her elites and her deposits.
+Her numbers are her prototype's round 6, set by play (ADR 0019). They replace **The simulation**'s table for her. Where a row is not given, Propylaia's holds. Spec 06 has her time, her elites and her deposits.
 
 | Value | Lilith |
 |---|---|
-| Bees at the start | 12, as Naamah; 18 with Fecund, the Queen power every played attempt carried |
+| Bees at the start | 12, as Propylaia; 18 with Fecund, the Queen power every played attempt carried |
 | Honey at the first tending | 160 |
 | Her cells' hold | 1,000 × 1.055 for each cell of depth; her heart ×1.5 |
 | Her recovery | 0.25% of full hold a second |

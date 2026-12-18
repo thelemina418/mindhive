@@ -67,7 +67,7 @@ Settled in a design grilling on 2026-12-14, after the author found the Grimoire 
 ## Disclosure
 
 - The Opening comes first, once: one quiet plate saying what the game is.
-- The first screen shows exactly seven things: the map (the Heart and its first ground, the bees on it), Propylaia's ground and her heart, the front between them, the honey count, the Goal (`Take Propylaia's heart`; as built, Naamah's), the orders, and `Begin focus`.
+- The first screen shows exactly seven things: the map (the Heart and its first ground, the bees on it), Propylaia's ground and her heart, the front between them, the honey count, the Goal (`Take Propylaia's heart`), the orders, and `Begin focus`.
 - **In the tended hive the first screen shows nine** *(author's decision, 2026-12-18; not built)*: those seven, the Buildings section, since there is a point to place, and Strength, since the honey in hand covers a level. Hekate's first line is hers and is not counted.
 - **A control appears when the thing it acts on exists**, and Hekate's line names it then: the nurses' row when a nursery stands, the champions' line when the hive has room for one, the build-up order when a building stands, and the wax section, her alarm, wax processing and the chandlery on the first shell whose heart sends husks, never on Propylaia.
 - Everything else appears the first time it matters: the Buildings section when the first building can be afforded, Strength when the first purchase can (a section appears once and never moves after), the Almanac and Grimoire after the first session, planets when the first planet offers an option, the bivouac at the first swarm.

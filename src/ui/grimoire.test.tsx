@@ -68,7 +68,7 @@ describe('the Grimoire (spec 03, Grimoire)', () => {
     const { root, redraw } = draw(signal(afterFirstSession()), () => {});
     await click(buttonNamed(root, 'Grimoire'));
     redraw();
-    expect(titles(root)).toEqual(['The Opening', 'The map', 'Heart', 'Bee', 'Caste', 'Order', 'Push', 'Front', 'Honey', 'Shell', 'Naamah', 'Focus session']);
+    expect(titles(root)).toEqual(['The Opening', 'The map', 'Heart', 'Bee', 'Caste', 'Order', 'Push', 'Front', 'Honey', 'Shell', 'Propylaia', 'Focus session']);
   });
 
   it('marks unread entries and the view with one quiet dot, cleared as each is read, across a reload', async () => {
@@ -92,7 +92,7 @@ describe('the Grimoire (spec 03, Grimoire)', () => {
     const second = draw(again.state, again.dispatch, b.now, signal<View>('grimoire'));
     expect(dotted(second.root)).toBe(true);
     expect(buttonNamed(second.root, 'Heart')?.hasAttribute('data-unseen')).toBe(false);
-    for (const title of ['Bee', 'Caste', 'Order', 'Push', 'Front', 'Honey', 'Shell', 'Naamah', 'Focus session']) {
+    for (const title of ['Bee', 'Caste', 'Order', 'Push', 'Front', 'Honey', 'Shell', 'Propylaia', 'Focus session']) {
       await click(buttonNamed(second.root, title));
       second.redraw();
     }
@@ -113,9 +113,9 @@ describe('the Grimoire’s words', () => {
     }
   });
 
-  it('gives the Opening its own words, and Naamah and Lilith one line each', () => {
+  it('gives the Opening its own words, and Propylaia and Lilith one line each', () => {
     expect(ENTRIES.Opening.body).toEqual(OPENING.map((lines) => lines.join(' ')));
-    expect(ENTRIES.Naamah.body).toEqual(['Averse to no sphere']);
+    expect(ENTRIES.Propylaia.body).toEqual(['Averse to no sphere']);
     expect(ENTRIES.Lilith.body).toEqual(['Averse to Malkuth']);
   });
 

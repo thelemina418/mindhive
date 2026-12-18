@@ -12,7 +12,7 @@ const MIN = 60_000;
 
 /**
  * The App drawn through a host on a fake clock, on the first screen with a
- * Study habit on ♃ (h1), on Lilith: Naamah falls in the first session's
+ * Study habit on ♃ (h1), on Lilith: Propylaia falls in the first session's
  * first hour and a half (#308), and a fallen shell's hive hatches no more.
  */
 function play() {

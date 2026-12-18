@@ -1,6 +1,6 @@
 /**
  * The bivouac (spec 06, The bivouac): the pause between attempts, opened by
- * the swarm. Here and nowhere else the next shell is chosen (any open: Naamah,
+ * the swarm. Here and nowhere else the next shell is chosen (any open: Propylaia,
  * any defeated, or the next one up), and leaving begins the attempt on it in
  * tending. Its numbers are pure readouts for the Tree it is chosen from
  * (`ladderReadout`, `shellReadout`). Pure.
@@ -55,7 +55,7 @@ export function leaveBivouac(state: GameState): GameState {
 
 /**
  * One shell as the bivouac's Tree reads it (spec 06, The bivouac): its id and
- * name, the sphere it is averse to (Naamah and a numbered shell none), whether
+ * name, the sphere it is averse to (Propylaia and a numbered shell none), whether
  * it is open, its defeats so far, what it would pay under the vows taken, and
  * whether it is chosen.
  */

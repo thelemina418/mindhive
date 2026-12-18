@@ -98,7 +98,7 @@ describe('the numbered shells (spec 08, Numbered shells)', () => {
     const b = fallAndSwarm(climbedTo(500));
     const cells = ladderReadout(b);
     expect(cells).toHaveLength(13);
-    expect(cells[0]!.name).toBe('Naamah');
+    expect(cells[0]!.name).toBe('Propylaia');
     expect(cells[11]!.name).toBe('Thaumiel');
     expect(cells[12]).toMatchObject({ name: 'Shell 501', open: true, defeats: 0, chosen: true });
     expect(highestNumberedOpen(b)).toBe(501);
