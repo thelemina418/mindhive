@@ -5,7 +5,7 @@ import { importBuilt } from './built-import';
 import { advance, advanceTo, initialState, returnReport, type GameState } from '../engine/engine';
 import { lastCell as lastCellOf } from '../engine/ground.test-helper';
 import { acted, habited } from '../engine/cadence.test-helper';
-import { BUILT_V30, fakeStorage, KEY } from './store.test-helper';
+import { BUILT_V30, fakeStorage, KEY, pushedBack } from './store.test-helper';
 
 const MIN = 60_000;
 
@@ -54,7 +54,7 @@ describe('version 9 of the save: the ladder', () => {
     expect(loaded.vows).toEqual([]);
     expect(loaded.bivouac).toBeNull();
     // Version 15 keeps no cell levels.
-    expect(loaded).toEqual({ ...ended, levels: {} });
+    expect(loaded).toEqual(pushedBack({ ...ended, levels: {} }));
   });
 
   it('records on each session in a version 8 history its habit’s planet, ☉ for none: no habit had been re-attuned', () => {
@@ -67,7 +67,7 @@ describe('version 9 of the save: the ladder', () => {
     const state = playedOn('ghagsheblah');
     expect(Object.keys(state.map.cells)).toHaveLength(101);
     const text = createSaveStore(fakeStorage()).exportText(state);
-    expect(JSON.parse(text).version).toBe(17);
+    expect(JSON.parse(text).version).toBe(18);
     expect(createSaveStore(fakeStorage()).importText(text)).toEqual({ ok: true, state });
   });
 
@@ -132,7 +132,7 @@ describe('version 9 of the save: the ladder', () => {
     expect(loaded.ladder).toEqual({ shell: 'lilith', defeats: [{ shell: 'lilith', vows: [], credited: 600 }] });
     expect(loaded.jelly.toNumber()).toBe(10);
     // Version 8 had no cell levels: version 15's migration starts them empty (#340).
-    expect(loaded).toEqual({ ...fell, levels: {} });
+    expect(loaded).toEqual(pushedBack({ ...fell, levels: {} }));
   });
 
   it('keeps a version 8 report of Lilith’s fall showing her bounty and no tribute', () => {

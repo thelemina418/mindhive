@@ -76,19 +76,19 @@ afterEach(() => {
 const honeyLine = (honey: Num) => new RegExp(`^Honey · ${fmt(honey).replace(/\s/g, ' ')} `);
 
 describe('the strength panel (spec 05, Made exact #343)', () => {
-  it('shows at the first tending, four kinds each with its next level, the next five and all the honey covers', () => {
+  it('shows at the first tending, five kinds each with its next level, the next five and all the honey covers', () => {
     const app = play();
     expect(app.host.state.value.honey.toNumber()).toBe(160);
-    // 6 workers × 0.1 honey; 2 builders × 1 work; 1 bee in 300 s is 12 an hour. A level adds 5% of each. Lilith's cold front
-    // holds against the 4 soldiers: they strike nothing, and 5% more of nothing is nothing (#341).
-    expect(rows(app.root)).toEqual(['Foragers · 0 · honey +5% · 0.6 → 0.63/s', 'Craft · 0 · building +5% · 2 → 2.1/s', 'Stingers · 0 · strike +5% · 0 → 0/s', 'Brood · 0 · hatching +5% · 12 → 12.6/h']);
+    // 6 workers × 0.1 honey; 2 builders × 1 work; 4 soldiers at warmth 0.7, 2.8 strike, her holds as played (#344); 1 bee in 300 s
+    // is 12 an hour. A level adds 5% of each. Her starting walls stand full, so no bee lays wax yet: 5% more of nothing is nothing.
+    expect(rows(app.root)).toEqual(['Foragers · 0 · honey +5% · 0.6 → 0.63/s', 'Craft · 0 · building +5% · 2 → 2.1/s', 'Stingers · 0 · strike +5% · 2.8 → 2.94/s', 'Brood · 0 · hatching +5% · 12 → 12.6/h', 'Wax processing · 0 · wax +5% · 0 → 0/s']);
     // On Lilith: 88, and 88 + 132 + 198 + 297 + 446 for five; 160 honey covers one.
     const each = [
       ['88 honey', false],
       ['5 · 1 161 honey', true],
       ['All · 1 · 88 honey', false],
     ] as const;
-    expect(buttons(app.root)).toEqual([...each, ...each, ...each, ...each]);
+    expect(buttons(app.root)).toEqual([...each, ...each, ...each, ...each, ...each]);
   });
 
   it('names each button for its kind, its count and its price', () => {
@@ -165,14 +165,13 @@ describe('the strength panel (spec 05, Made exact #343)', () => {
     expect(inspectorText(app.root)).toContain('Hatching · 12.6/h');
   });
 
-  it('lists the four kinds in the Grimoire with the panel, and no Wax among them', () => {
+  it('lists the five kinds in the Grimoire with the panel, Wax beside them on a shell that sends husks (#344)', () => {
     const app = play();
     // The Grimoire opens once a first session has ended.
     app.session(10);
     app.view.value = 'grimoire';
     app.pass(16);
-    expect(grimoireTitles(app.root)).toEqual(expect.arrayContaining(['Strength', 'Foragers', 'Craft', 'Brood', 'Stingers']));
-    expect(grimoireTitles(app.root)).not.toContain('Wax');
+    expect(grimoireTitles(app.root)).toEqual(expect.arrayContaining(['Strength', 'Foragers', 'Craft', 'Brood', 'Stingers', 'Wax processing', 'Wax']));
   });
 });
 

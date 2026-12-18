@@ -115,6 +115,10 @@ export const ENTRIES: Readonly<Record<Concept, Entry>> = {
     title: 'Comb',
     body: [`A building for honey. Its cell takes ${TUNING.comb.workers} more workers, and each makes ×${TUNING.comb.yield} the honey there. It is worth most where honey is: on a deposit, the richest best. ${TUNING.comb.points} point.`],
   },
+  Chandlery: {
+    title: 'Chandlery',
+    body: [`A building for wax, on a shell that sends husks. Every cell of the hive holds ${TUNING.chandlery.walls} more wall a level, wherever it stands, and a cell just taken starts with as many more. Its place never matters. ${TUNING.chandlery.points} point.`],
+  },
   Nectary: {
     title: 'Nectary',
     body: [`A building for honey, granted by ♀’s level 2. Each held deposit beside it gives ×${TUNING.nectary.honey} honey, on top of a comb’s ×${TUNING.comb.yield} there. A cell’s yield never changes. It stands between deposits, never on one, and is worth most beside the most. ${TUNING.nectary.points} point.`],
@@ -175,9 +179,23 @@ export const ENTRIES: Readonly<Record<Concept, Entry>> = {
     title: 'Stingers',
     body: [`A kind of strength. Each level adds ${PER_LEVEL} to every soldier’s strike, so the cells the soldiers strike fall sooner.`],
   },
+  'Wax processing': {
+    title: 'Wax processing',
+    body: [`A kind of strength, on a shell that sends husks. Each level adds ${PER_LEVEL} to the wax every worker lays, so the walls fill sooner after a husk.`],
+  },
   Wax: {
     title: 'Wax',
-    body: ['What the hive laid against the push back. The hive’s ground no longer recovers, so there is no wax to buy.'],
+    body: [
+      `Walls the hive’s cells of the front stand in against her husks: ${TUNING.wax.wall} wax each, ${TUNING.wax.walls} to a cell, one more for each chandlery level. Wax stays as the front moves.`,
+      `Workers lay it before any makes honey, ${TUNING.wax.layers} to a cell, at its warmth. A wall needs a scaffold, raised for honey by itself once a cell’s walls are full, as many as you keep: ${TUNING.wax.scaffold} honey for the first, dearer above it, far dearer as her alarm rises.`,
+    ],
+  },
+  Husk: {
+    title: 'Husk',
+    body: [
+      'Her push back: a husk from her heart strikes the hive’s cell of the front with least wax. Enough wax, and the cell loses what it takes. Too little, and the cell is hers again at half its hold; a building there stands down to a site until retaken. The Heart is never struck.',
+      'Her alarm rises a step for each cell the hive comes nearer her heart than it began, sending husks sooner and harder.',
+    ],
   },
   Shell: {
     title: 'Shell',

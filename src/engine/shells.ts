@@ -3,7 +3,7 @@
  * Propylaia, the threshold (spec 06, Propylaia, the threshold; #305), and Lilith to
  * Thaumiel, and past her the numbered shells (`shellAt`). Each entry is a shell's name, the sphere it is
  * averse to, its formation (spec 02, Formations), its holds
- * and its deposit odds (she presses nothing until her push back is built: #344). Shells differ by these alone, never by a rule. The
+ * her deposit odds and her husks (Propylaia sends none). Shells differ by these alone, never by a rule. The
  * numbers are read from `TUNING` as the engine loads (the pace runner
  * patches it first). Imports only `TUNING` and the formations, which import
  * nothing else of the engine's, so every module may import it.
@@ -11,7 +11,7 @@
 import { rectangle, type Formation } from './formation';
 import { FORMATIONS } from './formations';
 import { formationAt } from './numbered-formation';
-import { TUNING } from './tuning';
+import { TUNING, type Husks } from './tuning';
 
 /** A named shell's id, in ladder order: Propylaia, the threshold, the Qliphoth to Gha'agsheblah, Choronzon in the Abyss, then the three supernal shells. */
 export type NamedShellId = 'propylaia' | 'lilith' | 'gamaliel' | 'samael' | 'aarab-zaraq' | 'thagirion' | 'golachab' | 'ghagsheblah' | 'choronzon' | 'satariel' | 'ghagiel' | 'thaumiel';
@@ -33,11 +33,12 @@ export interface Shell {
   readonly formation: Formation;
   /** A shell cell's full hold: `base × growth^depth`, and the shell's heart × `heart`. */
   readonly holds: { readonly base: number; readonly growth: number; readonly heart: number };
-  /** Each shell cell presses `base × growth^depth` hold/s on each hive cell beside it. */
   /** Each cell's deposit roll: ×8 at `x8`, ×4 at `x4`, else ×1. */
   readonly deposits: { readonly x8: number; readonly x4: number };
   /** What its strength and building prices are multiplied by: `ladder.prices^place`. */
   readonly prices: number;
+  /** Her husks (spec 02, The tended hive, Push back): `TUNING.husks`, or her own where `TUNING.played` gives them; null for a shell that sends none (Propylaia). */
+  readonly husks: Husks | null;
 }
 
 /** Each shell's id, name and sphere, in ladder order (progression-map.md, The ladder). */
@@ -79,7 +80,7 @@ function placeHolds(place: number): number {
 /** A shell's growth of hold a depth at `place`: a named shell's own (`ladder.growth`), a numbered shell's `ladder.numbered.growth`. */
 const placeGrowth = (place: number): number => TUNING.ladder.growth[place - PROPYLAIA_PLACE] ?? TUNING.ladder.numbered.growth;
 
-/** The shell at `place` on `formation`: her numbers as played where `TUNING.played` has them (Propylaia's), else holds × her place's entry in the holds table (Choronzon's × `abyss.holds` besides), growing by her place's growth a depth, and prices × `ladder.prices^place`. */
+/** The shell at `place` on `formation`: her numbers as played where `TUNING.played` has them (Propylaia's and Lilith's), else holds × her place's entry in the holds table (Choronzon's × `abyss.holds` besides), growing by her place's growth a depth, and prices × `ladder.prices^place`. */
 const shellOn = (id: ShellId, place: number, name: string, averse: string | null, formation: Formation): Shell => ({
   id,
   place,
@@ -89,6 +90,7 @@ const shellOn = (id: ShellId, place: number, name: string, averse: string | null
   holds: TUNING.played[id]?.holds ?? { base: TUNING.holds.shell * placeHolds(place) * (id === CHORONZON ? TUNING.abyss.holds : 1), growth: placeGrowth(place), heart: TUNING.holds.shellHeart },
   deposits: TUNING.played[id]?.deposits ?? { x8: TUNING.deposits.x8, x4: TUNING.deposits.x4 },
   prices: TUNING.ladder.prices ** place,
+  husks: TUNING.played[id]?.husks === undefined ? TUNING.husks : TUNING.played[id]!.husks!,
 });
 
 /** The named shells in ladder order, Propylaia, then Lilith to Thaumiel, each holding by her own entry in `ladder.holds` and `ladder.growth`, Choronzon × `abyss.holds` besides. */
@@ -173,7 +175,8 @@ export function groundOf(shell: Shell, cells: Readonly<Record<string, unknown>>)
   if (!known) {
     const formation = rectangleOf(shell);
     const hers = new Set(shell.formation.cells);
-    known = { shell: { ...shell, formation }, probe: formation.cells.find((key) => !hers.has(key))! };
+    // Her deposit odds then: rolled on every cell, as before her deposits were fixed as played (#344).
+    known = { shell: { ...shell, formation, deposits: { x8: TUNING.deposits.x8, x4: TUNING.deposits.x4 } }, probe: formation.cells.find((key) => !hers.has(key))! };
     RECTANGLES.set(shell, known);
   }
   return cells[known.probe] === undefined ? shell : known.shell;

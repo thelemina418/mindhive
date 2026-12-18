@@ -139,8 +139,8 @@ describe('the plate “The map” (#307)', () => {
     expect(plate.getAttribute('style')).toContain('--shell: #d4808c');
     expect([...plate.querySelectorAll('h4')].map((h) => h.textContent)).toEqual(['Ground', 'Deposits', 'Hearts', 'The front', 'Buildings', 'Sites', 'Bees · 1 · 10 · 100']);
     expect(plate.querySelectorAll('.pit').length).toBe(3 + 6 + 6);
-    expect(plate.querySelectorAll('.building:not(.site)')).toHaveLength(5);
-    expect(plate.querySelectorAll('.building.site')).toHaveLength(6);
+    expect(plate.querySelectorAll('.building:not(.site)')).toHaveLength(6);
+    expect(plate.querySelectorAll('.building.site')).toHaveLength(7);
     expect(plate.querySelectorAll('[data-building], [data-site]')).toHaveLength(0);
     expect(plate.querySelectorAll('.tooth').length).toBe(1 + 2 + 3 + 2);
     for (const caste of ['worker', 'soldier', 'nurse']) for (const tier of [1, 10, 100]) expect(plate.querySelector(`.bee.${caste}.t${tier}`), `${caste} ${tier}`).not.toBeNull();

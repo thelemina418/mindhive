@@ -20,7 +20,7 @@ const v10 = (state: GameState) => {
 
 describe('version 11 of the save: the spur and the nectary (spec 07)', () => {
   it('migrates a version 10 save to no spur or nectary deployed or lost, the rest as it was', () => {
-    const none = { nursery: 0, lodge: 0, armoury: 0, comb: 0, nectary: 0 };
+    const none = { nursery: 0, lodge: 0, armoury: 0, comb: 0, chandlery: 0, nectary: 0 };
     const from = { ground: 4, cellsTaken: 1, cellsLost: 0, deposits: { '4': 0, '8': 0 }, honey: D(10), bees: 20, toHeart: 9, played: 60, deployed: { ...none, comb: 1 }, buildingsLost: none, jelly: D(0) };
     const state: GameState = { ...played, session: { ...played.session, from }, hive: { ...played.hive, deployed: { ...none, comb: 2 }, buildingsLost: { ...none, comb: 1 } } };
     // Version 15 keeps no builders or nurses.
@@ -28,9 +28,9 @@ describe('version 11 of the save: the spur and the nectary (spec 07)', () => {
   });
 
   it('round-trips every kind deployed and lost exactly', () => {
-    const state: GameState = { ...played, buildings: { '0,1': 'armoury', '1,0': 'nectary' }, hive: { ...played.hive, deployed: { nursery: 1, lodge: 4, armoury: 2, comb: 0, nectary: 3 }, buildingsLost: { nursery: 0, lodge: 1, armoury: 1, comb: 0, nectary: 2 } } };
+    const state: GameState = { ...played, buildings: { '0,1': 'armoury', '1,0': 'nectary' }, hive: { ...played.hive, deployed: { nursery: 1, lodge: 4, armoury: 2, comb: 0, chandlery: 1, nectary: 3 }, buildingsLost: { nursery: 0, lodge: 1, armoury: 1, comb: 0, chandlery: 0, nectary: 2 } } };
     const text = createSaveStore(fakeStorage()).exportText(state);
-    expect(JSON.parse(text).version).toBe(17);
+    expect(JSON.parse(text).version).toBe(18);
     expect(createSaveStore(fakeStorage()).importText(text)).toEqual({ ok: true, state });
   });
 

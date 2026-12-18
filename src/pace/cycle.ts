@@ -3,7 +3,7 @@
  * breather, and tending. The pace run plays it, and so does each copy the
  * plain player plays forward before it buys (`buy.ts`).
  */
-import { allowance, apply, isSession, mayOrderLevel, permits, points, pointsUsed, strengthReadout, type Action, type BuildingKind, type GameState, type StrengthKind } from '../engine/engine';
+import { allowance, apply, isSession, mayOrderLevel, permits, points, pointsUsed, shellOf, strengthReadout, type Action, type BuildingKind, type GameState, type StrengthKind } from '../engine/engine';
 import { siteFor } from './sites';
 
 /** One focus session of the plain player: 50 minutes, fully visible (all trusted). */
@@ -58,6 +58,12 @@ export function orderEvery(state: GameState, at: number): GameState {
 /** The plain player's own list of kinds (spec 04, The tended hive, The plain player): an armoury, a nursery, a lodge, in turn. */
 export const BUILD_LIST: readonly BuildingKind[] = ['armoury', 'nursery', 'lodge'];
 
+/** The list on a shell that sends husks: a chandlery fourth (spec 04, The plain player: "On Lilith it also places a chandlery, fourth"). */
+export const WALLED_LIST: readonly BuildingKind[] = [...BUILD_LIST, 'chandlery'];
+
+/** The plain player's list on the shell `state` attempts. */
+export const buildList = (state: GameState): readonly BuildingKind[] => (shellOf(state).husks === null ? BUILD_LIST : WALLED_LIST);
+
 /**
  * The plain player's sites (spec 04, The tended hive, The plain player),
  * marked in tending as a session begins: the list's next kinds in turn (the
@@ -70,7 +76,8 @@ export function markSites(state: GameState, at: number): GameState {
   const marked = (s: GameState): number => Object.keys(s.buildings).length + Object.keys(s.sites).length;
   let free = allowance(state).total - pointsUsed({ ...state.buildings, ...state.sites });
   for (;;) {
-    const kind = BUILD_LIST[marked(state) % BUILD_LIST.length]!;
+    const list = buildList(state);
+    const kind = list[marked(state) % list.length]!;
     if (points(kind) > free) return orderEvery(state, at);
     const cell = siteFor(state, kind);
     if (cell === null) return orderEvery(state, at);

@@ -94,7 +94,7 @@ describe("Lilith's map on screen (spec 02, Drawing it)", () => {
     const root = draw(withCells({ '2,1': { yield: 4 }, '1,0': { yield: 8 } }));
     expect(inspector(root)).toEqual([]);
     await click(cellAt(root, '2,1'));
-    expect(inspector(root)).toEqual(['Deposit ×4 · Lilith’s · depth 3', 'Hold · 14\u2009038 / 14\u2009038 · recovers 35/s']);
+    expect(inspector(root)).toEqual(['Deposit ×4 · Lilith’s · depth 3', 'Hold · 1\u2009174 / 1\u2009174 · recovers 2.9/s']);
     await click(cellAt(root, '1,0'));
     // A new game's 2 builders build up 0,1, the first by key of the cells on the way to the front at depth 1: none on 1,0.
     // Warmth 1 at the Heart × 0.7 across a level-0 cell. 12 bees: 2 builders, round(40% × 10) = 4 soldiers, 6 workers;
@@ -105,7 +105,7 @@ describe("Lilith's map on screen (spec 02, Drawing it)", () => {
   it('names no deposit on a ×1 cell, and names both hearts', async () => {
     const root = draw(withCells({ '3,2': { yield: 1 } }));
     await click(cellAt(root, '3,2'));
-    expect(inspector(root)).toEqual(['Ground · Lilith’s · depth 5', 'Hold · 21\u2009077 / 21\u2009077 · recovers 52.6/s']);
+    expect(inspector(root)).toEqual(['Ground · Lilith’s · depth 5', 'Hold · 1\u2009306 / 1\u2009306 · recovers 3.2/s']);
     await click(cellAt(root, LILITH_HEART));
     // Along the ground, round the slit and out along the spine to the hook: 17 (12 straight).
     expect(inspector(root)?.[0]).toBe('Lilith’s heart · depth 17');
@@ -188,7 +188,7 @@ describe('the contest (spec 02, Drawing it)', () => {
     const length = Math.hypot(Number(wall.getAttribute('x2')) - Number(wall.getAttribute('x1')), Number(wall.getAttribute('y2')) - Number(wall.getAttribute('y1')));
     expect(length).toBeCloseTo(8.4, 1);
     expect(hold(root, '3,-1')).toBeNull();
-    const half = draw(withCells({ '2,0': { hold: D(5728.7) } }));
+    const half = draw(withCells({ '2,0': { hold: D(556.5) } }));
     expect(hold(half, '2,0')).toBe('0.5');
     const halfWall = cellAt(half, '2,0').querySelector('.wall')!;
     expect(Math.hypot(Number(halfWall.getAttribute('x2')) - Number(halfWall.getAttribute('x1')), Number(halfWall.getAttribute('y2')) - Number(halfWall.getAttribute('y1')))).toBeCloseTo(4.2, 1);

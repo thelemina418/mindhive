@@ -32,7 +32,7 @@ function standing(): GameState {
     { type: 'buyLevel', kind: 'stingers', at },
     { type: 'setCastes', soldiers: 50, at },
     { type: 'setPush', push: 'heart', at },
-    { type: 'setRally', rally: '1,1', at },
+    { type: 'setRally', rally: '9,0', at },
   );
   const more = savedMore(tended, 10);
   return acted(more, { type: 'orderLevel', cell: '0,1', at: more.clock! });

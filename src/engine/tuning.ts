@@ -6,6 +6,23 @@ import type { Planet } from './planets';
  * The one table of tunable numbers. Every number the pace runner may tune
  * lives here (ADR 0005's method).
  */
+/** A shell's husks (`TUNING.husks`): null for a shell that sends none. */
+export interface Husks {
+  readonly every: number;
+  readonly quicken: number;
+  readonly fly: number;
+  readonly takes: number;
+  readonly harder: number;
+  readonly back: number;
+}
+
+/** A shell's numbers set by play (ADR 0019): her holds, her deposit odds and, where they differ from `TUNING.husks`, her husks. */
+export interface Played {
+  readonly holds: { readonly base: number; readonly growth: number; readonly heart: number };
+  readonly deposits: { readonly x8: number; readonly x4: number };
+  readonly husks?: Husks | null;
+}
+
 export const TUNING = {
   /** How much faster the hive plays during a breather than in a focus session. */
   breather: 2,
@@ -54,11 +71,31 @@ export const TUNING = {
    * played): their `holds` (`base × growth^depth`, her heart × `heart`) and
    * deposit odds stand in for the ladder's derived entries. Propylaia holds
    * 1,000 at every depth, her heart 2,000, and rolls no deposit but her two
-   * fixed ones.
+   * fixed ones, and sends no husks. Lilith holds 1,000 × 1.055 a depth, her
+   * heart ×1.5, her deposits fixed on her formation (spec 06, Lilith, as
+   * played).
    */
   played: {
-    propylaia: { holds: { base: 1000, growth: 1, heart: 2 }, deposits: { x8: 0, x4: 0 } },
-  } as Readonly<Record<string, { readonly holds: { readonly base: number; readonly growth: number; readonly heart: number }; readonly deposits: { readonly x8: number; readonly x4: number } }>>,
+    propylaia: { holds: { base: 1000, growth: 1, heart: 2 }, deposits: { x8: 0, x4: 0 }, husks: null },
+    lilith: { holds: { base: 1000, growth: 1.055, heart: 1.5 }, deposits: { x8: 0, x4: 0 } },
+  } as Readonly<Record<string, Played>>,
+  /**
+   * Her husks (spec 02, The tended hive, Push back; Lilith as played): every
+   * shell's from Lilith on until her own numbers say otherwise (Propylaia
+   * sends none, `played`). Her heart sends one every `every` seconds ×
+   * `quicken` a step of alarm; it flies `fly` seconds a cell of the way and
+   * takes `takes` wax × `harder` a step of alarm; a cell with less is hers
+   * again at `back` of its full hold.
+   */
+  husks: { every: 240, quicken: 0.97, fly: 2, takes: 100, harder: 1.063, back: 0.5 } as Husks,
+  /**
+   * Wax (spec 02, The tended hive, Push back): it stands in walls of `wall`,
+   * `walls` to a cell and `chandlery.walls` more a chandlery level. Workers
+   * lay `lay` a second each × the cell's warmth × wax processing, at most
+   * `layers` to a cell. The `n`th wall's scaffold costs
+   * `scaffold × growth^(n−1) × (1 + alarm ÷ 2)^alarmPower` honey, rounded.
+   */
+  wax: { wall: 100, walls: 3, lay: 0.3, layers: 3, scaffold: 8, growth: 1.3, alarmPower: 2.5 },
   /**
    * Elites (spec 02, The tended hive, Elites): a stout cell holds ×`stout`;
    * at most `close` soldiers strike across each edge into a close cell; her
@@ -196,6 +233,8 @@ export const TUNING = {
   armoury: { points: 1, levels: 3, room: 1 },
   comb: { points: 1, levels: 1, yield: 3, workers: 2 },
   nectary: { points: 1, levels: 1, honey: 1.5 },
+  /** The chandlery (spec 04, The tended hive): every cell of the hive holds `walls` more walls a level, wherever it stands, and a cell just taken starts with as many more. */
+  chandlery: { points: 1, levels: 3, walls: 1 },
   /**
    * A building's levels (spec 04, The tended hive, Levels): level 2 and 3
    * take `work` builder-seconds and `honey`, spent evenly as the work is

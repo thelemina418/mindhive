@@ -71,13 +71,14 @@ describe('the shells (spec 06, Shells)', () => {
   });
 
   it('lays a fixed deposit in place of its roll, and rolls every other cell as the seed always did', () => {
-    // Lilith's ground with Propylaia's way of fixing a deposit: 3,-2 ×8 on every seed, the rest unchanged.
-    const lilith = shellById('lilith');
-    const fixed = { ...lilith, formation: { ...lilith.formation, deposits: { '3,-2': 8 as const } } };
+    // Gamaliel's ground (she rolls hers) with Propylaia's way of fixing a deposit: one cell ×8 on every seed, the rest unchanged.
+    const gamaliel = shellById('gamaliel');
+    const at = gamaliel.formation.cells.find((k) => depthOf(gamaliel, k) === 3)!;
+    const fixed = { ...gamaliel, formation: { ...gamaliel.formation, deposits: { [at]: 8 as const } } };
     for (const seed of [0, 1, 2, 3, 4, 5, 6, 7]) {
-      const [cells, rolled] = [layOut(seed, fixed).cells, layOut(seed, lilith).cells];
-      expect(cells['3,-2']!.yield).toBe(8);
-      for (const key of Object.keys(cells)) if (key !== '3,-2') expect(cells[key]!.yield, key).toBe(rolled[key]!.yield);
+      const [cells, rolled] = [layOut(seed, fixed).cells, layOut(seed, gamaliel).cells];
+      expect(cells[at]!.yield).toBe(8);
+      for (const key of Object.keys(cells)) if (key !== at) expect(cells[key]!.yield, key).toBe(rolled[key]!.yield);
     }
   });
 

@@ -26,13 +26,13 @@ const bought = (state: GameState, n: number, at = 50 * MIN): GameState => acted(
 describe('the allowance (spec 04, The tended hive, The allowance, placement and sites)', () => {
   it('starts at one point, each bought costing 1,225 honey on Lilith and ×2.2 the last', () => {
     expect(allowance(habited())).toEqual({ used: 0, total: 1 });
-    // 50 minutes saved: 5,127 honey, enough for 1,225 and then 2,695.
-    const s = saved();
+    // 80 minutes saved: 10,369 honey (her husks' scaffolds spent from it, #344), enough for 1,225 and then 2,695.
+    const s = saved(80);
     expect(strengthReadout(s).point.price).toBe(1225);
-    const one = bought(s, 1);
+    const one = bought(s, 1, 80 * MIN);
     expect(s.honey.sub(one.honey).toNumber()).toBe(1225);
     expect(strengthReadout(one).point.price).toBe(2695);
-    expect(allowance(bought(s, 2))).toEqual({ used: 0, total: 3 });
+    expect(allowance(bought(s, 2, 80 * MIN))).toEqual({ used: 0, total: 3 });
   });
 
   it('prices a point at 700 on Propylaia', () => {
@@ -107,8 +107,8 @@ describe('moving and taking down (spec 04, The tended hive, The allowance, place
 
 describe('raising (spec 04, The tended hive, The allowance, placement and sites)', () => {
   it('raises a site on her ground in the step its ground is taken, waiting for no honey', () => {
-    // 2,0 held at a hold of 1, set by hand: the hive's first soldiers take it in its first second.
-    const s = { ...placed(crafted({ '2,0': { hold: D(1) } }, 20), [['armoury', '2,0']]), honey: D(0) };
+    // 2,0 held at a hold of 1, set by hand, the rally marker on it: the hive's first soldiers take it in its first second.
+    const s = { ...acted(placed(crafted({ '2,0': { hold: D(1) } }, 20), [['armoury', '2,0']]), { type: 'setRally', rally: '2,0', at: 0 }), honey: D(0) };
     const one = advance(s, 1, 'focus');
     expect(one.map.cells['2,0']!.side).toBe('hive');
     expect(one.buildings).toEqual({ '2,0': 'armoury' });
@@ -117,13 +117,16 @@ describe('raising (spec 04, The tended hive, The allowance, placement and sites)
   });
 
   it('raises the site nearer the Heart first, at most one a step', () => {
-    // 2,0 (depth 2) and 3,-1 (depth 3) held by hand after the sites are marked on them as her ground.
+    // Two cells of hers, one deeper than the other, held by hand after the sites are marked on them as her ground.
     const s = bought(saved(), 1);
-    const marked = alsoHeld(placed(s, [['comb', '3,-1'], ['comb', '2,0']], 50 * MIN), '2,0', '3,-1');
+    const hers = Object.keys(s.map.cells).filter((k) => s.map.cells[k]!.side === 'shell').sort((a, b) => depthOf(LILITH, a) - depthOf(LILITH, b) || (a < b ? -1 : 1));
+    const near = hers[0]!;
+    const far = hers.find((k) => depthOf(LILITH, k) > depthOf(LILITH, near))!;
+    const marked = alsoHeld(placed(s, [['comb', far], ['comb', near]], 50 * MIN), near, far);
     const ready = acted(marked, { type: 'beginFocus', habit: 'h1', minutes: 50, at: 50 * MIN });
     const one = advance(ready, 1, 'focus');
-    expect(one.buildings).toEqual({ '2,0': 'comb' });
-    expect(advance(one, 1, 'focus').buildings).toEqual({ '2,0': 'comb', '3,-1': 'comb' });
+    expect(one.buildings).toEqual({ [near]: 'comb' });
+    expect(advance(one, 1, 'focus').buildings).toEqual({ [near]: 'comb', [far]: 'comb' });
   });
 
   it('never raises on the Heart', () => {
@@ -136,7 +139,7 @@ describe('raising (spec 04, The tended hive, The allowance, placement and sites)
   it('plays a hive with nothing placed on bees alone', () => {
     const s = advance(focusing(180), 3 * HOUR, 'focus');
     expect(s.buildings).toEqual({});
-    expect(s.hive.deployed).toEqual({ nursery: 0, lodge: 0, armoury: 0, comb: 0, nectary: 0 });
+    expect(s.hive.deployed).toEqual({ nursery: 0, lodge: 0, armoury: 0, comb: 0, chandlery: 0, nectary: 0 });
     expect(s.honey.toNumber()).toBeGreaterThan(1000);
   });
 

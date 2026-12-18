@@ -7,7 +7,7 @@
  * return report's start, the Grimoire and strength, which a type alone does
  * not check.
  */
-import { BUILDING_KINDS, CONCEPTS, FLAGGED, groundOf, HEART, initialState, isPlanet, KEPT, layOut, shellById, isShare, isShellId, isVowId, MOST_LEVELS, PUSHES, QUEEN_POWERS, STRENGTH_KINDS, TOP_LEVEL, topLevel, type BuildingKind, type GameState } from '../engine/engine';
+import { BUILDING_KINDS, CONCEPTS, TUNING, FLAGGED, groundOf, HEART, initialState, isPlanet, KEPT, layOut, shellById, isShare, isShellId, isVowId, MOST_LEVELS, PUSHES, QUEEN_POWERS, STRENGTH_KINDS, TOP_LEVEL, topLevel, type BuildingKind, type GameState } from '../engine/engine';
 import { isNum } from '../engine/num';
 
 export type Plain = Record<string, unknown>;
@@ -155,7 +155,24 @@ const ordersFit = (orders: unknown, cells: Readonly<Record<string, unknown>>, bu
   KEPT.every((c) => isWant(orders[c])) &&
   (KEPT as readonly unknown[]).includes(orders.first) &&
   (PUSHES as readonly unknown[]).includes(orders.push) &&
-  (orders.rally === null || (typeof orders.rally === 'string' && Object.hasOwn(cells, orders.rally)));
+  (orders.rally === null || (typeof orders.rally === 'string' && Object.hasOwn(cells, orders.rally))) &&
+  isWant(orders.keep);
+
+/** Whether `walls` are each a held cell of `cells` with wax from 0 to what its scaffolds hold and a whole count of scaffolds. */
+const wallsFit = (walls: unknown, cells: Readonly<Record<string, unknown>>): boolean =>
+  isPlain(walls) &&
+  Object.entries(walls).every(([key, w]) => {
+    const cell = cells[key];
+    return isPlain(cell) && cell.side === 'hive' && isPlain(w) && isCount(w.scaffolds) && typeof w.wax === 'number' && w.wax >= 0 && w.wax <= (w.scaffolds as number) * TUNING.wax.wall + 1e-6;
+  });
+
+/** Whether `husks` are her husks: the seconds to the next, and each in flight a cell of `cells` with whole seconds left. */
+const husksFit = (husks: unknown, cells: Readonly<Record<string, unknown>>): boolean =>
+  isPlain(husks) &&
+  typeof husks.next === 'number' &&
+  Number.isFinite(husks.next) &&
+  Array.isArray(husks.flying) &&
+  husks.flying.every((h) => isPlain(h) && typeof h.target === 'string' && Object.hasOwn(cells, h.target) && isCount(h.left));
 
 /** Whether `levels` are each a cell of `cells` at a whole level up to the top, with the work done toward its next. */
 const levelsFit = (levels: unknown, cells: Readonly<Record<string, unknown>>): boolean =>
@@ -205,8 +222,9 @@ function templateOf(s: GameState): GameState {
   const fresh = initialState(0, s.ladder.shell);
   const cells = isPlain(s.map) && isPlain(s.map.cells) ? s.map.cells : {};
   // What a kept caste wants is a number or `all`, so `ordersFit` checks it, not the template.
-  const orders = { ...fresh.orders, nurses: null, builders: null } as unknown as GameState['orders'];
-  return { ...fresh, orders, map: layOut(0, groundOf(shellById(s.ladder.shell), cells)) };
+  const orders = { ...fresh.orders, nurses: null, builders: null, keep: null } as unknown as GameState['orders'];
+  // Walls are kept by cell, as levels are: `wallsFit` checks them.
+  return { ...fresh, orders, walls: {}, map: layOut(0, groundOf(shellById(s.ladder.shell), cells)) };
 }
 
 /** Whether a decoded `state` has a game state's shape. */
@@ -231,6 +249,8 @@ export function isGameState(state: unknown): state is GameState {
     ordersFit(s.orders, s.map.cells, s.buildings) &&
     buildingsFit(s.buildings, s.map.cells) &&
     levelsFit(s.levels, s.map.cells) &&
+    wallsFit(s.walls, s.map.cells) &&
+    husksFit(s.husks, s.map.cells) &&
     sitesFit(s.sites, s.buildings, s.map.cells) &&
     buildingLevelsFit(s.buildingLevels, { ...(s.sites as object), ...(s.buildings as object) }) &&
     (['unspent', 'spent', 'none'] as unknown[]).includes(s.temenos) &&

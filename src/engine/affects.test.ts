@@ -7,8 +7,8 @@ import { D } from './num';
 const sorted = (keys: readonly string[]) => [...keys].sort();
 const keys = (s: GameState) => mapCells(shellOf(s)).map((p) => p.key);
 
-// A new game's hive holds 0,0, 1,0, 1,-1 and 0,1; here 2,0 (a ×8 deposit) and 2,-1 are the hive's too, so a building on 1,0 has held ground and her ground beside it.
-const s = crafted({ '2,0': { side: 'hive' }, '2,-1': { side: 'hive' } }, 60);
+// A new game's hive holds 0,0, 1,0, 1,-1 and 0,1; here 2,0 (a ×8 deposit, set by hand: Lilith's are fixed elsewhere, #344) and 2,-1 are the hive's too, so a building on 1,0 has held ground and her ground beside it.
+const s = crafted({ '2,0': { side: 'hive', yield: 8 }, '2,-1': { side: 'hive' } }, 60);
 
 describe('what a building acts on (spec 04 and 07, the kinds)', () => {
   it('a nursery, a lodge and an armoury: only their own cell, since their place matters to nothing beside them', () => {
@@ -30,6 +30,7 @@ describe('what a building acts on (spec 04 and 07, the kinds)', () => {
       armoury: (b, k) => b[k] === 'armoury',
       nectary: (b, k) => s.map.cells[k]!.side === 'hive' && s.map.cells[k]!.yield > 1 && nectaryHoney(shellOf(s), b, k) > 1,
       comb: (b, k) => b[k] === 'comb',
+      chandlery: (b, k) => b[k] === 'chandlery',
     };
     for (const at of keys(s).filter((k) => s.map.cells[k]!.side === 'hive')) {
       for (const kind of BUILDING_KINDS) {

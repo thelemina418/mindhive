@@ -38,7 +38,8 @@ describe('Choronzon and the supernal shells (spec 08)', () => {
     // Thaumiel with the hive holding to depth 49, built up, and depth 50 struck down to a hold of 0.01: the front reaches toward her heart (depth 53) within the session.
     const thaumiel = shellById('thaumiel');
     const near = crafted(Object.fromEntries(mapCells(thaumiel).filter(({ key }) => depthOf(thaumiel, key) <= 50).map(({ key }) => [key, depthOf(thaumiel, key) < 50 ? { side: 'hive' as const, yield: 1 } : { hold: D(0.01) }])), 400, 'thaumiel');
-    const start = acted(advanceTo(builtUp(near), 0), { type: 'beginFocus', habit: null, minutes: null, at: 0 });
+    // Her husks held off for the session (#344): the crafted cells stand bare, and a husk would take back the cell nearest her heart.
+    const start = acted(advanceTo({ ...builtUp(near), husks: { next: 3600, flying: [] } }, 0), { type: 'beginFocus', habit: null, minutes: null, at: 0 });
     const played = acted(advanceTo(start, 20 * MIN), { type: 'endFocus', at: 20 * MIN });
     expect(returnReport(played).find((l) => l.kind === 'heart')?.name).toBe('Thaumiel');
   });

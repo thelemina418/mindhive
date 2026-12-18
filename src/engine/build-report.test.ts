@@ -12,7 +12,8 @@ const MIN = 60_000;
 const ended = (state: GameState, minutes: number): GameState => acted(advanceTo(state, minutes * MIN), { type: 'endFocus', at: minutes * MIN });
 
 /** `saved()`'s 5,127 honey with two points bought (3 in all) and `kinds` marked as sites on the shell's ground under Lilith's slit, taken back by hand, in a second focus session begun at 50 minutes. */
-const SAVED = 50;
+// An hour saved: 4,482 honey (her husks' scaffolds spent from it, #344), enough for two points.
+const SAVED = 60;
 const rich = (kinds: readonly BuildingKind[] = ['comb', 'comb', 'comb']): GameState => {
   const at = SAVED * MIN;
   const cells3 = ['3,2', '4,1', '4,2'];
@@ -20,7 +21,9 @@ const rich = (kinds: readonly BuildingKind[] = ['comb', 'comb', 'comb']): GameSt
   // A hand-made hold of the cells, so all are ready at once: no play reaches it.
   const cells = { ...s.map.cells };
   for (const key of cells3) cells[key] = { ...cells[key]!, side: 'hive', hold: D(100) };
-  return acted({ ...s, map: { ...s.map, cells } }, { type: 'beginFocus', habit: 'h1', minutes: 50, at });
+  // Their walls full, as cells just taken stand (#344), so no honey goes on their scaffolds.
+  const walls = { ...s.walls, ...Object.fromEntries(cells3.map((key) => [key, { wax: 300, scaffolds: 3 }])) };
+  return acted({ ...s, walls, map: { ...s.map, cells } }, { type: 'beginFocus', habit: 'h1', minutes: 50, at });
 };
 
 describe('the return report’s deployments (spec 04, Settled)', () => {
@@ -52,15 +55,15 @@ describe('the Goal with buildings (spec 04, Settled)', () => {
   it('reads Place a comb on a deposit from the buildings panel until a comb stands on one, then Take Lilith’s heart', () => {
     // A new game has a point to place, so the buildings panel shows from the first screen, and the comb's line with it.
     expect(goal(plainFocusing(50))).toBe('Place a comb on a deposit');
-    // A comb on plain ground does not do, nor a comb site on the ×4 deposit 4,-2. Moved onto it, held, the comb does.
+    // A comb on plain ground does not do, nor a comb site on her ×4 deposit 3,-3. Moved onto it, held, the comb does.
     const tended = placed(habited(), [['comb', '0,1']]);
     expect(goal(tended)).toBe('Place a comb on a deposit');
-    expect(goal({ ...tended, sites: { '4,-2': 'comb' } })).toBe('Place a comb on a deposit');
-    // The hive holding 4,-2, set by hand: a new game stalls short of it (#340).
-    const deposit = { ...tended, map: { ...tended.map, cells: { ...tended.map.cells, '4,-2': { ...tended.map.cells['4,-2']!, side: 'hive' as const, hold: D(100) } } } };
+    expect(goal({ ...tended, sites: { '3,-3': 'comb' } })).toBe('Place a comb on a deposit');
+    // The hive holding 3,-3, set by hand: a new game stalls short of it (#340).
+    const deposit = { ...tended, map: { ...tended.map, cells: { ...tended.map.cells, '3,-3': { ...tended.map.cells['3,-3']!, side: 'hive' as const, hold: D(100) } } } };
     expect(goal(deposit)).toBe('Place a comb on a deposit');
-    expect(goal(placed(acted(deposit, { type: 'takeDown', cell: '0,1', at: 0 }), [['comb', '4,-2']]))).toBe("Take Lilith's heart");
-    expect(goal(acted(deposit, { type: 'moveBuilding', from: '0,1', to: '4,-2', at: 0 }))).toBe("Take Lilith's heart");
+    expect(goal(placed(acted(deposit, { type: 'takeDown', cell: '0,1', at: 0 }), [['comb', '3,-3']]))).toBe("Take Lilith's heart");
+    expect(goal(acted(deposit, { type: 'moveBuilding', from: '0,1', to: '3,-3', at: 0 }))).toBe("Take Lilith's heart");
     // Lilith fallen, Swarm is the Goal whatever stands (spec 06, Goal lines).
     expect(goal(crafted({ [LILITH_HEART]: { side: 'hive' } }))).toBe('Swarm');
   });

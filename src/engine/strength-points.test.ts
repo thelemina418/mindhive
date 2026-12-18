@@ -4,8 +4,8 @@ import { saved } from './saved.test-helper';
 import { advance, advanceTo, allowance, apply, buildingsReadout, permits, strengthReadout, type GameState } from './engine';
 
 const MIN = 60_000;
-/** A 50-minute session saved: about 5 100 honey, enough for the first two points on Lilith (1 225 and 2 695) and not the third. */
-const savedRich = (): GameState => saved(50);
+/** A 60-minute session saved: about 4 480 honey (her husks' scaffolds spent from it, #344), enough for the first two points on Lilith (1 225 and 2 695) and not the third. */
+const savedRich = (): GameState => saved(60);
 const AT = 50 * MIN;
 
 /** `state` with an allowance point bought at `at`. */

@@ -34,7 +34,8 @@ describe('time passing', () => {
     let many = focusing(25);
     for (let t = 7_000; t <= 40 * MIN; t += 7_000) many = advanceTo(many, t);
     many = advanceTo(many, 40 * MIN);
-    expect(many).toEqual(advanceTo(focusing(25), 40 * MIN));
+    // The Grimoire records what appeared at each call (`noteConcepts`): the front stalled at a call in the middle, before Lilith's cell fell, is flagged only there. Play itself is the same.
+    expect({ ...many, grimoire: null }).toEqual({ ...advanceTo(focusing(25), 40 * MIN), grimoire: null });
   });
 });
 

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { advanceTo, depthOf, distance, heartOf, initialState, mapCells, permits, returnReport, shellById, type Cell, type GameState } from './engine';
 import { D } from './num';
 import { acted, focusing, habited, hiddenAt } from './cadence.test-helper';
-import { builtUp, crafted, LILITH, LILITH_HEART } from './ground.test-helper';
+import { builtUp, crafted, LILITH_HEART } from './ground.test-helper';
 import { focusingPlaced } from './saved.test-helper';
 
 const MIN = 60_000;
@@ -19,14 +19,15 @@ function besieged(hold: number): GameState {
 }
 
 /**
- * A hive holding every cell to depth 2 with 20 bees, its clock started at 0, its Writing habit (h1)
- * made and a focus session of `minutes` begun: its 8 soldiers strike 8/s, far short of what her depth-3
- * cells recover, so it stalls at depth 3 from the start.
+ * A hive holding every cell of Propylaia to depth 3 with 6 bees, its clock started at 0, its Writing habit (h1)
+ * made and a focus session of `minutes` begun: its few soldiers strike far short of what her depth-4
+ * cells recover, so it stalls at depth 4 from the start. (Propylaia sends no husks, so nothing is taken back.)
  */
 function stalledFocus(minutes: number): GameState {
+  const propylaia = shellById('propylaia');
   const cells: Record<string, Partial<Cell>> = {};
-  for (const key of Object.keys(initialState(5, 'lilith').map.cells)) if (depthOf(LILITH, key) <= 2) cells[key] = { side: 'hive', hold: D(100) };
-  return acted(advanceTo(crafted(cells, 20), 0), { type: 'createHabit', name: 'Writing', planet: 'Moon', at: 0 }, { type: 'beginFocus', habit: 'h1', minutes, at: 0 });
+  for (const { key } of mapCells(propylaia)) if (depthOf(propylaia, key) <= 3) cells[key] = { side: 'hive', hold: D(100) };
+  return acted(advanceTo(crafted(cells, 6, 'propylaia'), 0), { type: 'createHabit', name: 'Writing', planet: 'Moon', at: 0 }, { type: 'beginFocus', habit: 'h1', minutes, at: 0 });
 }
 
 describe('the return report (spec 03, The return report)', () => {
@@ -40,16 +41,17 @@ describe('the return report (spec 03, The return report)', () => {
   });
 
   it('names what changed in an hour-long session', () => {
-    // From a new game on Lilith (seed 0) the hive takes no ground in an hour (#340: 4 soldiers strike 4/s, her depth-2 cells recover far more), so no Ground, Deposits or heart line.
+    // From a new game on Lilith (seed 0) her holds are as played (#344): 4 soldiers take 6 cells in an hour, one of them a ×4 deposit, and the front comes 2 cells nearer her heart.
     // A comb on 0,1 stands at once on her first point: placed, not a deployment.
     const s = acted(advanceTo(focusingPlaced(habited(), [['comb', '0,1']], 60), 60 * MIN), { type: 'endFocus', at: 60 * MIN });
     expect(returnReport(s)).toEqual([
       { kind: 'header', name: '60 min of focus', value: 'Writing', detail: null },
+      { kind: 'ground', name: 'Ground', value: '4 → 10', detail: '+6 taken' },
+      { kind: 'deposits', name: 'Deposits', value: '+1', detail: '×4' },
       { kind: 'honey', name: 'Honey', value: expect.stringMatching(/^\+\d/), detail: null },
       // 3,600 s at 1/300 bees/s: 12 more, 12 → 24.
       { kind: 'bees', name: 'Bees', value: '+12', detail: '24' },
-      // The Heart's ring is depth 1, so her cells on the front are depth 2.
-      { kind: 'stall', name: 'Stalled', value: '60 min', detail: 'at depth 2' },
+      { kind: 'heart', name: 'Lilith', value: '14 cells to her heart', detail: 'was 16' },
       { kind: 'level', name: '☉ Sun', value: 'level 1', detail: null },
       { kind: 'level', name: '☽ Moon', value: 'level 1', detail: null },
       { kind: 'banked', name: 'Breather banked', value: '12 min', detail: null },
@@ -73,14 +75,14 @@ describe('the return report (spec 03, The return report)', () => {
 
   it('names where the front stalled, at the depth of its shallowest front cell', () => {
     const s = acted(advanceTo(stalledFocus(50), 50 * MIN), { type: 'endFocus', at: 50 * MIN });
-    expect(returnReport(s).find((l) => l.kind === 'stall')).toEqual({ kind: 'stall', name: 'Stalled', value: '50 min', detail: 'at depth 3' });
+    expect(returnReport(s).find((l) => l.kind === 'stall')).toEqual({ kind: 'stall', name: 'Stalled', value: '50 min', detail: 'at depth 4' });
   });
 
   it('caps the stall at the time the report played', () => {
     // Stalled from the start of the first session: the second, 20 minutes long, stalled all of it.
     let s = acted(advanceTo(stalledFocus(50), 50 * MIN), { type: 'endFocus', at: 50 * MIN }, { type: 'dismiss', at: 50 * MIN }, { type: 'beginFocus', habit: 'h1', minutes: 20, at: 50 * MIN });
     s = acted(advanceTo(s, 70 * MIN), { type: 'endFocus', at: 70 * MIN });
-    expect(returnReport(s).find((l) => l.kind === 'stall')).toMatchObject({ value: '20 min', detail: 'at depth 3' });
+    expect(returnReport(s).find((l) => l.kind === 'stall')).toMatchObject({ value: '20 min', detail: 'at depth 4' });
   });
 
   it('leaves out a stall whose minutes round to 0', () => {
@@ -175,7 +177,7 @@ describe('a breather’s report (spec 03, The return report)', () => {
   it('counts its time in real minutes: a front stalled all of a 10-minute breather reads 10 min', () => {
     // Stalled from the start of the session; the breather plays 20 minutes of the hive's time at ×2.
     const s = advanceTo(breathing(advanceTo(stalledFocus(50), 50 * MIN)), 60 * MIN);
-    expect(returnReport(s).find((l) => l.kind === 'stall')).toMatchObject({ value: '10 min', detail: 'at depth 3' });
+    expect(returnReport(s).find((l) => l.kind === 'stall')).toMatchObject({ value: '10 min', detail: 'at depth 4' });
   });
 
   it('shows only its header and the breather banked for a report from an older save', () => {

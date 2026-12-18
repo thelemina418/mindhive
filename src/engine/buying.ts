@@ -4,8 +4,9 @@
  * `play` and the pace runner share one rule. Pure.
  */
 import { gte, sub } from './num';
-import { levelPrice, levelsCovered, levelsPrice, pointPrice } from './strength';
-import { buildersNow, hatchingNow, honeyRate, strikePlanOf } from './hive';
+import { levelPrice, levelsCovered, levelsPrice, pointPrice, waxPerWorker } from './strength';
+import { buildersNow, hatchingNow, honeyRate, layingNow, strikePlanOf, warmth } from './hive';
+import { layRate } from './husks';
 import { struckIn } from './strike';
 import { shellOf } from './shells';
 import { TUNING } from './tuning';
@@ -24,14 +25,19 @@ interface Effect {
 
 const EFFECTS: { readonly [K in StrengthKind]: Effect } = {
   // The honey the hive's posted workers make a second: what the ledger reads.
-  foragers: { name: 'Foragers', effect: 'honey', unit: 's', measure: (s, strength) => honeyRate({ ...s, strength }).toNumber() },
+  foragers: { name: 'Foragers', effect: 'honey', unit: 's', measure: (s, strength) => honeyRate(s, strength).toNumber() },
   // The work the builders building up do a second, those with a cell to build.
   craft: { name: 'Craft', effect: 'building', unit: 's', measure: (s, strength) => buildersNow({ ...s, strength }).reduce((n, b) => n + b.rate, 0) },
   // The soldiers' strike per second on the front now, across its edges at the warmth they stand on (#341).
   stingers: { name: 'Stingers', effect: 'strike', unit: 's', measure: (s, strength) => Object.values(struckIn(strikePlanOf(s, strength))).reduce((n, x) => n + x, 0) },
   // The brood's growth in an hour, since a second's is thousandths of a bee and a minute's tenths.
   brood: { name: 'Brood', effect: 'hatching', unit: 'h', measure: (s, strength) => 3600 * hatchingNow(s, strength) },
+  // The wax the hive's layers lay a second now, at the warmth of the cells they lay on (#344): none while every wall is full.
+  waxProcessing: { name: 'Wax processing', effect: 'wax', unit: 's', measure: (s, strength) => layingNow(s).reduce((n, l) => n + layRate(l, warmth(s), waxPerWorker(strength)), 0) },
 };
+
+/** The kinds the strength panel offers on the shell attempted: wax processing only where her heart sends husks (spec 04, The tended hive, Not settled: Disclosure). */
+export const kindsOffered = (state: GameState): readonly StrengthKind[] => (shellOf(state).husks === null ? STRENGTH_KINDS.filter((k) => k !== 'waxProcessing') : STRENGTH_KINDS);
 
 /** How many levels one buy asks for: a whole number from 1, or `'all'` the honey covers (spec 05, Made exact #343). */
 export type Levels = number | 'all';
@@ -52,14 +58,14 @@ function asked(state: GameState, kind: StrengthKind, levels: Levels): { levels: 
 }
 
 /** Whether `levels` levels of `kind` may be bought: a whole number from 1 the honey covers, or `'all'` while it covers one. */
-export const mayBuyLevel = (state: GameState, kind: StrengthKind, levels: Levels = 1): boolean => asked(state, kind, levels) !== null;
+export const mayBuyLevel = (state: GameState, kind: StrengthKind, levels: Levels = 1): boolean => kindsOffered(state).includes(kind) && asked(state, kind, levels) !== null;
 
 /** `strength` with `count` more levels of `kind`. */
 const raised = (strength: Strength, kind: StrengthKind, count = 1): Strength => ({ ...strength, levels: { ...strength.levels, [kind]: strength.levels[kind] + count } });
 
 /** `state` with `levels` levels of `kind` paid for and held (`state` itself when they may not be bought). No buy reaches across kinds. */
 export function buyLevel(state: GameState, kind: StrengthKind, levels: Levels = 1): GameState {
-  const buy = asked(state, kind, levels);
+  const buy = mayBuyLevel(state, kind, levels) ? asked(state, kind, levels) : null;
   if (buy === null) return state;
   return { ...state, honey: sub(state.honey, buy.price), strength: raised(state.strength, kind, buy.levels) };
 }
@@ -103,7 +109,7 @@ export interface PointReadout {
   readonly affordable: boolean;
 }
 
-/** The strength panel's readout: each kind, in `STRENGTH_KINDS`' order, and the allowance point. */
+/** The strength panel's readout: each kind offered (`kindsOffered`), in `STRENGTH_KINDS`' order, and the allowance point. */
 export interface StrengthReadout {
   readonly kinds: readonly LevelReadout[];
   readonly point: PointReadout;
@@ -113,7 +119,7 @@ export interface StrengthReadout {
 export function strengthReadout(state: GameState): StrengthReadout {
   const { strength } = state;
   const shell = shellOf(state);
-  const kinds = STRENGTH_KINDS.map((kind): LevelReadout => {
+  const kinds = kindsOffered(state).map((kind): LevelReadout => {
     const { name, effect, unit, measure } = EFFECTS[kind];
     const price = levelPrice(shell, strength, kind);
     return {
@@ -140,4 +146,4 @@ const bought = (strength: Strength): boolean => Object.values(strength.levels).s
 
 /** Whether the strength panel is disclosed (spec 05, Settled): the honey covers the cheapest level, or one has been bought. The allowance point is the buildings panel's (spec 04, The tended hive). Derived: no flag. */
 export const showsStrength = (state: GameState): boolean =>
-  bought(state.strength) || gte(state.honey, Math.min(...STRENGTH_KINDS.map((kind) => levelPrice(shellOf(state), state.strength, kind))));
+  bought(state.strength) || gte(state.honey, Math.min(...kindsOffered(state).map((kind) => levelPrice(shellOf(state), state.strength, kind))));

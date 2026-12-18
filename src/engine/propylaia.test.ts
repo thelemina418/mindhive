@@ -37,7 +37,8 @@ describe('Propylaia on the ladder', () => {
   it('costs one rung less than Lilith; her first bounty buys Fecund’s first level', () => {
     const [propylaia, lilith] = [shellById('propylaia'), shellById('lilith')];
     expect(propylaia.prices).toBeCloseTo(1 / TUNING.ladder.prices);
-    expect(propylaia.holds.base).toBeLessThan(lilith.holds.base);
+    // Both as played (#344): 1,000 at depth 0, Propylaia's flat, Lilith's growing ×1.055 a depth.
+    expect(propylaia.holds.growth).toBeLessThan(lilith.holds.growth);
     expect(bounty(propylaia, 0, [])).toBe(6);
     expect(bounty(propylaia, 0, [])).toBeGreaterThanOrEqual(TUNING.queen.fecund.price);
   });
@@ -69,7 +70,8 @@ describe('Propylaia as played (spec 02, The tended hive; spec 06, As played)', (
 
   it('places her three elites: stout at her door, close and mending beside her heart', () => {
     expect(elitesOf(propylaia)).toEqual({ '4,0': 'stout', '5,1': 'close', '6,-1': 'mending' });
-    expect(elitesOf(shellById('lilith'))).toEqual({});
+    // Lilith's are hers as played (#344; spec 06, Lilith, as played).
+    expect(elitesOf(shellById('lilith'))).toEqual({ '6,0': 'mending', '8,0': 'stout', '10,0': 'close', '11,-1': 'mending' });
   });
 });
 

@@ -9,6 +9,7 @@
 import { allowanceTotal } from './strength';
 import { optionsHeld } from './options';
 import { TUNING } from './tuning';
+import { shellOf } from './shells';
 import { BUILDING_KINDS, type BuildingKind, type BuildingLevels, type Buildings, type ByKind, type GameState } from './state';
 
 /** The allowance points a building or site of `kind` holds. */
@@ -17,13 +18,14 @@ export const points = (kind: BuildingKind): number => TUNING[kind].points;
 /** The highest level a building of `kind` is built up to. */
 export const topLevel = (kind: BuildingKind): number => TUNING[kind].levels;
 
-/** The kinds granted from the first tending (spec 04, The tended hive): nursery, lodge, armoury and comb. The nectary is ♀'s option (spec 07). */
-const BASE_KINDS: readonly BuildingKind[] = ['nursery', 'lodge', 'armoury', 'comb'];
+/** The kinds granted from the first tending (spec 04, The tended hive): nursery, lodge, armoury, comb and chandlery. The nectary is ♀'s option (spec 07). */
+const BASE_KINDS: readonly BuildingKind[] = ['nursery', 'lodge', 'armoury', 'comb', 'chandlery'];
 
-/** The building kinds the hive holds now, in the buildings panel's order: the four from the first tending, and each the planets have granted. */
-export const kindsHeld = (state: Pick<GameState, 'planetTime'>): BuildingKind[] => {
+/** The building kinds the hive holds now, in the buildings panel's order: the five from the first tending (the chandlery only on a shell that sends husks, spec 04, Not settled: Disclosure), and each the planets have granted. */
+export const kindsHeld = (state: Pick<GameState, 'planetTime' | 'ladder' | 'map'>): BuildingKind[] => {
   const granted = optionsHeld(state).kinds;
-  return BUILDING_KINDS.filter((kind) => BASE_KINDS.includes(kind) || granted.includes(kind));
+  const walled = shellOf(state).husks !== null;
+  return BUILDING_KINDS.filter((kind) => (BASE_KINDS.includes(kind) && (walled || kind !== 'chandlery')) || granted.includes(kind));
 };
 
 /** The points the `buildings` standing and the `sites` marked hold in all: a site holds its points from the moment it is placed. */

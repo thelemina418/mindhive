@@ -65,6 +65,8 @@ export type Action =
   | { readonly type: 'unorderLevel'; readonly cell: string; readonly at: number }
   /** The champions' training tick box: whether the hive trains champions by itself in a session. */
   | { readonly type: 'setTraining'; readonly on: boolean; readonly at: number }
+  /** Walls to keep (spec 04, The tended hive, Orders): on each of the hive's cells of the front, every wall a cell can hold (`'all'`, the tick box) or a number. */
+  | { readonly type: 'setKeep'; readonly keep: Want; readonly at: number }
   /** One champion trained by hand from a soldier, its honey paid. */
   | { readonly type: 'train'; readonly at: number }
   /** Levels of one strength kind bought with honey (spec 05, Made exact #343): `levels` of them (one when left out), or `'all'` the honey covers, each level's price paid. */

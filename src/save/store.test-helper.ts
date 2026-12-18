@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { SaveStorage } from './store';
-import { initialState, type GameState } from '../engine/engine';
+import { HEART, initialState, shellOf, startingHusks, TUNING, type GameState } from '../engine/engine';
 import { D } from '../engine/num';
 
 export const KEY = 'mindhive.hive';
@@ -63,3 +63,14 @@ export const UNREADABLE: Record<string, string> = {
   'a corrupt number': JSON.stringify({ format: 'hive', version: 1, revision: 1, savedAt: 0, state: { honey: { $num: [1, 'x', 2] } } }),
   'a built save from a version the game as built never had': JSON.stringify({ version: 31, revision: 1, savedAt: 0, state: {} }),
 };
+
+/**
+ * `state` as version 18 of the save loads it from an older save (#344): on a shell that sends husks,
+ * every held cell but the Heart walled full, and her husks started afresh.
+ */
+export function pushedBack(state: GameState): GameState {
+  const shell = shellOf(state);
+  const full = { wax: TUNING.wax.walls * TUNING.wax.wall, scaffolds: TUNING.wax.walls };
+  const walls = shell.husks ? Object.fromEntries(Object.entries(state.map.cells).filter(([key, cell]) => key !== HEART && cell.side === 'hive').map(([key]) => [key, full])) : {};
+  return { ...state, walls, husks: startingHusks(shell) };
+}
