@@ -7,12 +7,12 @@ import { D } from './num';
 const AT = 60 * 60_000;
 
 describe('the Goal (spec 03, The Goal)', () => {
-  it('names Naamah’s heart on a new game’s first screen, before any building can be afforded (#305)', () => {
-    expect(goal(initialState(5))).toBe("Take Naamah's heart");
+  it('names Propylaia’s heart on a new game’s first screen, before any building can be afforded (#305)', () => {
+    expect(goal(initialState(5))).toBe("Take Propylaia's heart");
     // Her court's ×4 deposit, held, and the honey for a comb (86 on her): the buildings panel shows, and the comb's line with it.
     const rich = { ...initialState(5), honey: D(86) };
     expect(goal(rich)).toBe('Place a comb on a deposit');
-    expect(goal({ ...rich, honey: D(85) })).toBe("Take Naamah's heart");
+    expect(goal({ ...rich, honey: D(85) })).toBe("Take Propylaia's heart");
   });
 
   it('names Lilith’s heart while she stands, once a comb stands on a deposit', () => {
@@ -24,11 +24,11 @@ describe('the Goal (spec 03, The Goal)', () => {
   });
 
   it('drops the comb’s line once any shell has ever fallen, on every later attempt (#325)', () => {
-    // The same rich first screen as above, but with Naamah behind it: a swarm cleared the buildings, and the comb no longer teaches anything.
+    // The same rich first screen as above, but with Propylaia behind it: a swarm cleared the buildings, and the comb no longer teaches anything.
     const rich = { ...initialState(5), honey: D(86) };
     expect(goal(rich)).toBe('Place a comb on a deposit');
-    const later = { ...rich, ladder: { ...rich.ladder, defeats: [{ shell: 'naamah' as const, vows: [], credited: 0 }] } };
-    expect(goal(later)).toBe("Take Naamah's heart");
+    const later = { ...rich, ladder: { ...rich.ladder, defeats: [{ shell: 'propylaia' as const, vows: [], credited: 0 }] } };
+    expect(goal(later)).toBe("Take Propylaia's heart");
   });
 
   it('reads Swarm once the hive holds her heart (spec 06, Goal lines)', () => {

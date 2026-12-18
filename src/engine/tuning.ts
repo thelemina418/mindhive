@@ -60,7 +60,7 @@ export const TUNING = {
   /**
    * The ladder (spec 06, Shells; #308): each named shell's holds over
    * `holds.shell` and her growth of hold a depth along the ground, one entry
-   * a place, Naamah first, then Lilith to Thaumiel (`SHELLS`), so each is set
+   * a place, Propylaia first, then Lilith to Thaumiel (`SHELLS`), so each is set
    * for her formation; Choronzon holds × `abyss.holds` besides. Shell 11
    * holds Thaumiel's × `numbered.holds`, each numbered shell after her
    * × `numbered.step` more a place, and each grows by `numbered.growth` a
@@ -68,7 +68,7 @@ export const TUNING = {
    * shell's hold beside the Heart is harder than the last's, Choronzon's the
    * hardest of the named (the Ladder rule, `shells.test.ts`).
    * Strength and building prices are Lilith's × `prices^place` (Lilith 0,
-   * Naamah −1: a comb 86 honey).
+   * Propylaia −1: a comb 86 honey).
    */
   ladder: {
     holds: [0.4283, 0.4489, 0.5073, 0.637, 0.6987, 0.8651, 1.1537, 1.2519, 4.8, 3.0221, 4.3, 4.4] as readonly number[],
@@ -92,7 +92,7 @@ export const TUNING = {
    * The bounty (spec 06, Settled): a shell's first defeat pays
    * `base × growth^place` royal jelly (Lilith's place 0), each later defeat of
    * it the first × `repeat^k` after k before, rounded to whole jelly.
-   * Naamah's, at place −1, is 10 ÷ 1.8 → 6 (#305). Provisional for #308,
+   * Propylaia's, at place −1, is 10 ÷ 1.8 → 6 (#305). Provisional for #308,
    * which keeps it at least `queen.fecund.price`, so her first bounty buys a
    * Queen power in the first bivouac.
    */

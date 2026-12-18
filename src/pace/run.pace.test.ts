@@ -12,7 +12,7 @@ describe('the plain player on the ladder', () => {
   // The whole report in the log, so a pace run in CI shows the ladder (spec 06 to spec 08, Pace runner); the imported start is `imported.pace.test.ts`'s, run beside it.
   console.log(formatReport(report, 0).join('\n'));
   console.log(`Seed 0 to ${report.credited.toFixed(1)}h credited took ${((performance.now() - began) / 60_000).toFixed(1)} minutes`);
-  const naamah = report.attempts[0]!;
+  const propylaia = report.attempts[0]!;
   const lilith = report.attempts[1]!;
 
   it('plays 50-minute sessions on its seven habits in turn, each followed by its breather, and never changes the game in tending', () => {
@@ -21,21 +21,21 @@ describe('the plain player on the ladder', () => {
     expect(report.tendingChanged).toBe(false);
   });
 
-  it('plays out the session Naamah fell in and climbs to Lilith, then to Gamaliel', () => {
-    expect(report.attempts.map((a) => a.shell).slice(0, 3)).toEqual(['naamah', 'lilith', 'gamaliel']);
-    // 10 ÷ 1.8, rounded: enough for Fecund's first level (spec 06, Naamah, the threshold).
-    expect(naamah.bounty).toBe(6);
-    expect(naamah.tribute).toBeGreaterThan(0);
+  it('plays out the session Propylaia fell in and climbs to Lilith, then to Gamaliel', () => {
+    expect(report.attempts.map((a) => a.shell).slice(0, 3)).toEqual(['propylaia', 'lilith', 'gamaliel']);
+    // 10 ÷ 1.8, rounded: enough for Fecund's first level (spec 06, Propylaia, the threshold).
+    expect(propylaia.bounty).toBe(6);
+    expect(propylaia.tribute).toBeGreaterThan(0);
     expect(lilith.powers).toEqual(['fecund']);
   });
 
-  // Pins of the first two attempts, re-recorded by #321 from `npm run pace -- --seed 0` on its re-derived tables (Naamah's unchanged since #308). Temenos isn't held yet, so the first deployment is a site raised.
-  it('takes its first ground at 2:47, deploys at 2:57, takes the ×4 in her court at 16:51 and fells Naamah at 58:03, credited', () => {
+  // Pins of the first two attempts, re-recorded by #321 from `npm run pace -- --seed 0` on its re-derived tables (Propylaia's unchanged since #308). Temenos isn't held yet, so the first deployment is a site raised.
+  it('takes its first ground at 2:47, deploys at 2:57, takes the ×4 in her court at 16:51 and fells Propylaia at 58:03, credited', () => {
     expect(report.reached.filter((m) => m.attempt === 0).map((m) => [m.id, Math.round(m.hours * 3600)])).toEqual([
       ['first-ground', 167],
       ['first-deployment', 177],
       ['first-deposit', 1011],
-      ['naamah-falls', 3483],
+      ['propylaia-falls', 3483],
     ]);
   });
 
@@ -55,8 +55,8 @@ describe('the plain player on the ladder', () => {
     expect(report.fortMoves.slice(0, 3)).toEqual([1, 0, 1]);
   });
 
-  it('could afford one or two levels a tending on Naamah and Lilith, buys the early stingers level first in each, then brood (spec 05, Pace runner)', () => {
-    expect(naamah.afford).toEqual([2]);
+  it('could afford one or two levels a tending on Propylaia and Lilith, buys the early stingers level first in each, then brood (spec 05, Pace runner)', () => {
+    expect(propylaia.afford).toEqual([2]);
     expect(lilith.afford).toEqual([1, 2, 2]);
     expect(report.buys.slice(0, 4)).toEqual([['stingers'], ['stingers'], ['brood'], ['stingers']]);
   });
@@ -71,7 +71,7 @@ describe('the plain player on the ladder', () => {
   // Pins of the climb, re-recorded by #321 from `npm run pace -- --seed 0` (CI's pace run prints it) on its re-derived tables.
   it('fells each shell at its pinned credited time, through Shell 11 at 236:11:33', () => {
     expect(report.reached.filter((m) => m.id.endsWith('-falls')).map((m) => [m.id, Math.round(m.hours * 3600)])).toEqual([
-      ['naamah-falls', 3483],
+      ['propylaia-falls', 3483],
       ['lilith-falls', 15698],
       ['gamaliel-falls', 33000],
       ['samael-falls', 53247],
@@ -132,7 +132,7 @@ describe('the plain player on the ladder', () => {
   });
 
   it('finds taking the next shell better than farming the last on every rung', () => {
-    // A rung for each fall from Gamaliel's to Thaumiel's: none for Naamah's or Lilith's, nor Shell 11's, where the run ends.
+    // A rung for each fall from Gamaliel's to Thaumiel's: none for Propylaia's or Lilith's, nor Shell 11's, where the run ends.
     expect(report.farming).toHaveLength(CLIMBED.length - 3);
     expect(report.farming.filter((r) => !nextBetter(r))).toEqual([]);
   });

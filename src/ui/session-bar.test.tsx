@@ -44,8 +44,8 @@ function play(initial: GameState = initialState()) {
   };
 }
 
-/** A game with a Writing · ☽ habit (h1), on `shell` (Naamah, where a new game begins, unless named). */
-const writing = (shell: ShellId = 'naamah') => apply(advanceTo(initialState(0, shell), 0), { type: 'createHabit', name: 'Writing', planet: 'Moon', at: 0 });
+/** A game with a Writing · ☽ habit (h1), on `shell` (Propylaia, where a new game begins, unless named). */
+const writing = (shell: ShellId = 'propylaia') => apply(advanceTo(initialState(0, shell), 0), { type: 'createHabit', name: 'Writing', planet: 'Moon', at: 0 });
 
 const buttonNamed = (root: Element, name: string) =>
   [...root.querySelectorAll('button')].find((b) => (b.getAttribute('aria-label') ?? b.textContent?.trim()) === name) ?? null;
@@ -341,7 +341,7 @@ describe('the end of a session (spec 03, End of a session; The return report)', 
   });
 
   it('shows a report that ended unseen after a reload', async () => {
-    // On Lilith: Naamah falls 91 minutes in (#308), and her fall would lead the report.
+    // On Lilith: Propylaia falls 91 minutes in (#308), and her fall would lead the report.
     const app = await writingFor25('lilith');
     // Overrun on: the session ends by itself at 180 minutes.
     app.pass(181 * MIN);

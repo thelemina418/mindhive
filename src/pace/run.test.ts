@@ -86,9 +86,9 @@ describe('the plain player builds (spec 04, Pace runner)', () => {
 });
 
 describe('the pace runner times each shell’s fall (spec 05 and spec 06, Pace runner)', () => {
-  it('names Naamah’s against about 1 credited hour, Lilith’s against hers 3 hours later, and each later one against progression-map.md’s cumulative time ±15%', () => {
+  it('names Propylaia’s against about 1 credited hour, Lilith’s against hers 3 hours later, and each later one against progression-map.md’s cumulative time ±15%', () => {
     expect(FALLS.map((m) => [m.id, m.label, m.target])).toEqual([
-      ['naamah-falls', 'Naamah falls', '0:40 to 1:40'],
+      ['propylaia-falls', 'Propylaia falls', '0:40 to 1:40'],
       ['lilith-falls', 'Lilith falls', '3:30 to 4:30'],
       ['gamaliel-falls', 'Gamaliel falls', '6:48 to 9:12'],
       ['samael-falls', 'Samael falls', '11:28 to 15:32'],

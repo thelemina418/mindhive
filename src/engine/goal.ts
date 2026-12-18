@@ -20,7 +20,7 @@ const takeHeart = (s: GameState): string => `Take ${shellOf(s).name}'s heart`;
 /**
  * Each goal, its line and its test, in priority order: the first whose test
  * holds is the Goal. The last always holds. The comb's line waits for the
- * buildings panel (#305), so a new game's first Goal is `Take Naamah's heart`,
+ * buildings panel (#305), so a new game's first Goal is `Take Propylaia's heart`,
  * and shows only until the first shell ever falls (#325).
  */
 const GOALS: readonly (readonly [(state: GameState) => string, (state: GameState) => boolean])[] = [

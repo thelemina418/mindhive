@@ -68,7 +68,7 @@ The re-derivation (#280) kept these levels: on its grid the longest gap through 
 
 - **No caste is a planet's grant.** Workers, builders, soldiers and nurses are the hive's from the first tending (spec 02, The tended hive): builders were in play from the first minute of every round, and the nursery was the first building placed in rounds 5 and 6. A grant is a building kind or allowance points.
 - **♃'s level 3 grants allowance +1**, where it granted the nurse. ♃'s blessing is unchanged.
-- **Nurses work in nurseries**, at each one's warmth, and not at the Heart (spec 04, The tended hive). The nurse's share of the caste mix gives way to the mix's numbers. `nurse.hatch` is replaced by Naamah's played value there.
+- **Nurses work in nurseries**, at each one's warmth, and not at the Heart (spec 04, The tended hive). The nurse's share of the caste mix gives way to the mix's numbers. `nurse.hatch` is replaced by Propylaia's played value there.
 - **The nectary costs points only**, 1, as every building does.
 - **The spur is retired.** *(Author's decision, 2026-12-18, after the prototypes; not played.)* It stood on a free held front cell, so it had to follow the front, and no building's place matters to the front now (spec 04). **♂'s level 1 grants room for one more champion**, with no armoury needed: the hive may train one from the day the grant is held, for honey, as any champion. A grant is now a building kind, room for a champion, or allowance points.
 - **The plain player's rule for the nurse** (a 10% share) goes; its rules for the tended hive are spec 04's.

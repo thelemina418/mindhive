@@ -2,7 +2,7 @@
 
 *A framework: the structure and guardrails are fixed, the numbers and concrete kinds open. Made exact just before it is built (`00-overview.md`).*
 
-*Revised on 2026-12-16, the author's decisions after six played rounds of the Naamah tending prototype (ADR 0019): **The tended hive** below changes the kinds, what a level does, Naamah's prices and how levels are bought. It wins over anything else in this file where the two differ. It is not built: the code follows the rest of this file until its tickets are cut.*
+*Revised on 2026-12-16, the author's decisions after six played rounds of the Naamah tending prototype (ADR 0019): **The tended hive** below changes the kinds, what a level does, Propylaia's prices and how levels are bought. It wins over anything else in this file where the two differ. It is not built: the code follows the rest of this file until its tickets are cut.*
 
 *Revised again on 2026-12-18, after six played rounds of Lilith's tending prototype (ADRs 0019 and 0023): in **The tended hive** the wax kind becomes **wax processing**, and Lilith's prices are given.*
 
@@ -43,11 +43,11 @@ Settled by #253, the spec revision that made this framework exact. Where #253 an
 
 - **Five kinds**: one for each caste, **foragers** (the honey each worker makes), **craft** (each builder's work), **stingers** (each soldier's strike) and **brood** (the hatching, the nurses' part with it); and **wax processing** (the wax each worker lays), on the shells that send husks. *(Lilith's prototype, rounds 5 and 6.)* It replaces the kind called wax, which multiplied a recovery the hive's cells no longer have (spec 02, The tended hive, Push back). The author named it, so that wax is one thing: "so we don't keep having this name conflict".
 - **A level adds 5% of the kind's base**: the effect is × `1 + 0.05 × level`, where it was `factor^level`. Whether that form holds past Lilith is the pace-owning ticket's to keep or change; cost still grows faster than effect, as the pacing law needs.
-- **Naamah's prices**: each kind on its own price, 50 honey for its first level and ×1.5 a level after. An allowance point is 700 honey, ×2.2 for each one bought (spec 04). **Lilith's prices**: 88 honey for a kind's first level and ×1.5 a level after; an allowance point 1,225 honey, ×2.2 for each one bought; a champion 250, ×1.8 for each the hive has (spec 04). Past her, ADR 0005.
-- **The first tending has something to buy**: on Naamah the hive begins with 160 honey, which covers a level or two. This is the early level of Pace targets, on Naamah; Viaticum adds to it.
+- **Propylaia's prices**: each kind on its own price, 50 honey for its first level and ×1.5 a level after. An allowance point is 700 honey, ×2.2 for each one bought (spec 04). **Lilith's prices**: 88 honey for a kind's first level and ×1.5 a level after; an allowance point 1,225 honey, ×2.2 for each one bought; a champion 250, ×1.8 for each the hive has (spec 04). Past her, ADR 0005.
+- **The first tending has something to buy**: on Propylaia the hive begins with 160 honey, which covers a level or two. This is the early level of Pace targets, on Propylaia; Viaticum adds to it.
 - **Several levels at once.** A kind's row buys one level, several, or as many as the honey covers. No control buys across kinds. Settled's "One a click" under Buying is struck. *(Author's decision, 2026-12-15: "buy multiple/max for a single option".)*
 - **How it played on Lilith.** In round 6 the author bought 74 levels, 13 to 17 of each kind, almost all from the fifth tending on, in runs across the kinds. At the fall the next levels cost 17,127 to 86,703 honey and 143,787 was unspent.
-- **How it played.** On Naamah the author bought 31, 12, 23 and 30 levels in rounds 3 to 6. In rounds 5 and 6 most came in one or two tendings late in the attempt, after the points were bought: the guardrail's small purchases that spend the rest, with a run now and then.
+- **How it played.** On Propylaia the author bought 31, 12, 23 and 30 levels in rounds 3 to 6. In rounds 5 and 6 most came in one or two tendings late in the attempt, after the points were bought: the guardrail's small purchases that spend the rest, with a run now and then.
 - **No strength level is invisible** still binds. Foragers and craft change what the ledger and the cells' levels show; how each is read at a glance is settled with the redraw (spec 02, The tended hive, Seen on the map).
 
 ## Pace targets

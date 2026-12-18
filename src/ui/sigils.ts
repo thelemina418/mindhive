@@ -21,19 +21,19 @@ export interface ShellLook {
 const ring = (x: number, y: number, r: number) => `M${x - r},${y} a${r},${r} 0 1 0 ${2 * r},0 a${r},${r} 0 1 0 ${-2 * r},0`;
 
 /**
- * Naamah's (#305; redrawn in #311 to read at a glance): a cold rose, well
+ * Propylaia's (#305; redrawn in #311 to read at a glance): a cold rose, well
  * off Lilith's violet, the next shell a player meets. Her sigil is the open
  * door made a maw: a doorframe whose lintel ends in one thorn, a curved
  * fang hanging from the lintel and one rising from the sill to meet it, and
  * the door's leaf hanging askew beside the frame.
  */
-const NAAMAH: ShellLook = {
+const PROPYLAIA: ShellLook = {
   hue: '#d4808c',
   sigil: ['M-48,-46 L-38,-34 L8,-34', 'M-38,-34 L-38,46 L8,46 L8,-34', 'M-34,-34 Q-32,-6 -18,8 Q-20,-14 -10,-34', 'M-14,46 Q-14,22 0,10 Q-2,30 6,46', 'M18,-26 L42,-12 L44,38 L20,32 Z'],
 };
 
 const NAMED: Readonly<Record<NamedShellId, ShellLook>> = {
-  naamah: NAAMAH,
+  propylaia: PROPYLAIA,
   // A slit eye that never closes, under a scowling brow; hanging from it a barbed spine ending in a hook.
   lilith: {
     hue: '#b9a6d4',
@@ -94,7 +94,7 @@ const NAMED: Readonly<Record<NamedShellId, ShellLook>> = {
 /** Every numbered shell's (#311): a cold ash, a tally stave, the shells past the names only counted: three notches cut across it on a slant, on a foot. */
 const NUMBERED: ShellLook = { hue: '#a29ab0', sigil: ['M0,-46 L0,46', 'M-16,-32 L16,-22', 'M-16,-10 L16,0', 'M-16,12 L16,22', 'M-24,40 L24,40'] };
 
-/** Every look, the named shells in ladder order from Naamah, then the numbered shells' (for the mote check and the Grimoire). */
+/** Every look, the named shells in ladder order from Propylaia, then the numbered shells' (for the mote check and the Grimoire). */
 export const LOOKS: readonly (readonly [string, ShellLook])[] = [...Object.entries(NAMED), ['numbered', NUMBERED]];
 
 /** `shell`'s hue and sigil. */
