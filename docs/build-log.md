@@ -6130,3 +6130,28 @@ No pace change: UI only.
 **Pace**: not run (the ticket says so). Points replace the honey a building cost, and the plain player's buildings and champions take Propylaia sooner: the grown hive of `run.test.ts` now takes her heart within two credited hours.
 
 **Checks**: `npm run check`, `npm test`.
+
+### #344 Push back on Lilith: her husks against the hive's wax
+
+**Built**: spec 02's **Made exact: push back (#344)** sets the numbers and choices, with notes in spec 04 (the chandlery, walls to keep, standing down) and spec 05 (wax processing). `TUNING` carries them (`played.lilith`, `husks`, `wax`, `chandlery`; `played.propylaia.husks` null).
+
+- **Lilith as played**: holds 1,000 ×1.055 a depth, her heart ×1.5; her seven fixed deposits and four elites (`formations.ts`). `Shell.husks` is her table, null on Propylaia.
+- **Her husks and the hive's wax** (`src/engine/husks.ts`, pure; stepped by `play`): the alarm read from the ground; husks sent, flown and struck at the cell with the least wax; walls of 100, 3 to a cell and 1 more a chandlery level; workers laying before any harvest (`Post.layers`, left out of `honeyRate`); scaffolds raised for honey; a cell just taken walled for one husk; a cell lost hers at half hold, its level kept, its building standing down to a site at its level, the castes clamped to room.
+- **The chandlery** (held only where husks come), **wax processing** (the fifth strength kind, offered only there, its multiplier in `waxPerWorker`), and **walls to keep** (`orders.keep`, `setKeep`).
+- **UI**, plain until the redraw (#345): the Wax section after the orders (`Wax.tsx`); walls and husks in flight on the map (`FrontMarks.tsx`); the bee marks count the layers; the Grimoire's Wax, Husk, Chandlery and Wax processing; a candle silhouette for the chandlery.
+- **Saves**: version 18, `MIGRATIONS[17]` (`withPushBack`): on a shell that sends husks every held cell but the Heart gets 3 full walls; her husks start afresh; every wall kept; wax processing 0; no chandlery counted. `src/save/push-back-save.test.ts` covers it; `pushedBack` (`store.test-helper.ts`) is what older saves' round-trips now load to.
+- **Scripted players** (`src/engine/lilith-played.pace.test.ts`, about 25 s, run alone): the reference player takes her at **2:56:40**, losing 1 cell (`11,2`), scaffolds 12.2% of the honey made; with no chandlery 5:05:20 and 34 lost; a player that never tends loses `7,0` 13 times of 15 and she stands, the Heart never struck.
+
+**Improvised** (spec 02, **Chosen where the text was open**)
+
+- Her alarm tops out at 15, not 16: spec 02's table and spec 06 corrected (a husk every 2:32 taking 250; scaffolds 1,685 and 6,257).
+- Her deposits fixed; an elite acts again when its cell is retaken.
+- A stood-down building keeps its work in progress (the prototype lost it).
+- Scaffolds skip a cell the honey doesn't cover and go on to a cheaper one; a cell just taken counts the alarm after the take.
+- The hive's starting ground on Lilith has 3 full walls, as the prototype's.
+- The v18 migration is a stop-gap: every held cell gets 3 full walls rather than walls by the alarm.
+- Tests that relied on a cold Lilith now stall on Propylaia or Gamaliel, or hold her husks off (`return-report`, `abyss`, `shell-param`); `saved(m)` honey is lower, so tests needing more honey take more minutes.
+
+**Pace**: the pace set not run (the ticket says so). The scripted players ran once locally, alone. `npm run measure -- --record` passes on Lilith, its default shell: her front is now struck from the first frame.
+
+**Checks**: `npm run check`, `npm test`, `npm run measure -- --record`.

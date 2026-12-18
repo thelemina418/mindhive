@@ -6,6 +6,7 @@
  */
 
 .orders,
+.front-walls,
 .strength-kinds,
 .building-kinds {
   display: flex;
@@ -60,4 +61,9 @@
 
 .orders .choice button + button {
   margin-left: -1px;
+}
+
+/* A cell of the front whose wax won't stand her next husk (#344). */
+.front-walls .weak .effect {
+  font-weight: 600;
 }

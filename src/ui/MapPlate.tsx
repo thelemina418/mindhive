@@ -69,7 +69,7 @@ function Front({ hue, teeth, pressed, share = 1 }: { hue: string; teeth: number;
 /** The castes as the plate shows them, the workers first; each mark a little larger than on the map, to be read. */
 const PLATE_CASTES: readonly Caste[] = ['worker', 'soldier', 'nurse'];
 const CASTE_NAME: Readonly<Record<Caste, string>> = { worker: 'Worker', soldier: 'Soldier', nurse: 'Nurse' };
-const KIND_NAME: Readonly<Record<BuildingKind, string>> = { nursery: 'Nursery', lodge: 'Lodge', armoury: 'Armoury', comb: 'Comb', nectary: 'Nectary' };
+const KIND_NAME: Readonly<Record<BuildingKind, string>> = { nursery: 'Nursery', lodge: 'Lodge', armoury: 'Armoury', comb: 'Comb', chandlery: 'Chandlery', nectary: 'Nectary' };
 
 /** A row of figures under its name. */
 function Row({ name, children }: { name: string; children: ComponentChildren }) {

@@ -287,11 +287,11 @@ Her numbers are her prototype's round 6, set by play (ADR 0019). They replace **
 | Honey at the first tending | 160 |
 | Her cells' hold | 1,000 × 1.055 for each cell of depth; her heart ×1.5 |
 | Her recovery | 0.25% of full hold a second |
-| A husk | every 240 s, ×0.97 for each step of alarm; it takes 100 wax, ×1.063 for each step. At alarm 16, beside her heart: every 2:27, taking 266 |
+| A husk | every 240 s, ×0.97 for each step of alarm; it takes 100 wax, ×1.063 for each step. At alarm 15, beside her heart, the most it reaches: every 2:32, taking 250 |
 | A cell she takes back | hers at half its full hold |
 | A wall | 100 wax; 3 to a cell, and 1 more for each chandlery level (6 at most, with one chandlery) |
 | Laying | 0.3 wax a second for each worker × warmth, 3 workers to a cell |
-| A scaffold | `8 × 1.3^(n−1) × (1 + alarm ÷ 2)^2.5` honey: 8, 10, 14 for a cell's first three walls at alarm 0; 1,944 for the first and 7,218 for the sixth at alarm 16 |
+| A scaffold | `8 × 1.3^(n−1) × (1 + alarm ÷ 2)^2.5` honey: 8, 10, 14 for a cell's first three walls at alarm 0; 1,685 for the first and 6,257 for the sixth at alarm 15 |
 | A champion | 250 honey, ×1.8 for each the hive has |
 | A strength level | 88 honey a kind, ×1.5 a level (spec 05) |
 | An allowance point | 1,225 honey, ×2.2 for each bought (spec 04) |
@@ -373,12 +373,57 @@ What #341 built, exactly. It replaces the shares of 60%, 25% and 15% (and with t
 **Chosen where the text was open:**
 
 - **A cell struck as hard as its hold is taken** though the strike does not beat its recovery: a cell left at 0.01 hold (tests, or a cell nearly taken when soldiers move) falls rather than holding forever.
-- **An elite acts while its cell is hers.** Taken, it stops; were the cell hers again (by her husks, #344), it would act again. The prototype cleared an elite for good when taken; #344 decides.
+- **An elite acts while its cell is hers.** Taken, it stops; when her husks take the cell back, it acts again (decided by #344, below). The prototype cleared an elite for good when taken.
 - **The rally marker** may stand only on her cells, and clears when its cell is taken. Its pull is distance along the ground, first in the ranking, with no weight.
 - **The fixed deposits are ×4**, as decision 3 and the glossary's yields give; spec 06 leaves ×2 open.
-- **Lilith's as-played numbers** are not built: she keeps #308's derived holds, which a new hive's cold front cannot beat (#344, or the ticket that plays her).
+- ~~**Lilith's as-played numbers** are not built~~ Built by #344 (below).
 - **The spur** still multiplies the strike of the cells it covers until #342 retires it.
 - **The scripted player** (`src/engine/propylaia-played.test.ts`) keeps a new game's orders and buys nothing: it takes Propylaia at 4:20:42 played, in its 11th session of 25 minutes. The target (about 1:20) waits on #342's buildings and the strength the player buys.
+
+### Made exact: push back (#344)
+
+What #344 built, exactly: **Push back** above, **Lilith as played**, her formation as played (spec 06, Lilith, as played), the chandlery and the walls to keep (spec 04) and wax processing (spec 05). Her alarm tops out at **15**, not 16 as the prototype's notes have it: the hive's first ground is 16 cells from her heart, and the nearest it can hold before her heart falls is 1.
+
+**`TUNING`** (`src/engine/tuning.ts`):
+
+| Row | Value | What |
+|---|---|---|
+| `played.lilith` | holds 1,000, growth 1.055, heart ×1.5; no rolled deposits | **Lilith as played** |
+| `husks` | every 240, quicken 0.97, fly 2, takes 100, harder 1.063, back 0.5 | Her husks on every shell after Propylaia, until a shell's own `played` entry says otherwise; `back` is the share of full hold a cell taken back is hers at |
+| `played.propylaia.husks` | null | Propylaia sends none: a value in her table, so `Shell.husks` is null and every rule of walls is off on her |
+| `wax` | wall 100, walls 3, lay 0.3, layers 3, scaffold 8, growth 1.3, alarmPower 2.5 | A wall's wax, walls to a cell, wax a worker lays a second at warmth 1, workers to a cell, and the scaffold's price `scaffold × growth^(n−1) × (1 + alarm ÷ 2)^alarmPower` |
+| `chandlery` | points 1, levels 3, walls 1 | Its points, its top level, and the walls a cell holds more for each chandlery level |
+
+**Her formation** (`src/engine/formations.ts`): ×4 at `3,-3`, `1,2`, `4,3`, `10,-2` and `12,-1`, ×8 at `6,-1` and `9,1`, nothing rolled; elites mending at `6,0`, stout at `8,0`, close at `10,0` and mending at `11,-1`.
+
+**The rules** (`src/engine/husks.ts`, pure; stepped by `play`):
+
+- **The alarm** is read from the ground, not kept: `startToHer − ` the distance along the ground from her heart to the nearest held cell, at least 0. `startToHer` is that distance for the hive's first ground (16 on Lilith).
+- **Each second**, after the strike, takes and recovery: the layers lay wax (they are posted before any worker harvests, and `honeyRate` leaves them out), then the hive raises scaffolds, then champions train, then her husks move. A husk is sent at the alarm as it stands when `next` reaches 0, aimed at the front's first cell by wax, and flies `max(1, round(fly × distance))` seconds. On arrival it strikes its cell if still on the front, else the front's first by wax.
+- **Scaffolds**: each cell of the front, least wax first, whose walls are full and fewer than it keeps, gets its next scaffold if the honey in hand covers it, at most one a cell a second. One the honey doesn't cover waits; a cheaper one after it may still be raised (as the prototype).
+- **A cell just taken** gets `ceil(takes at the alarm after the take ÷ 100)` walls plus one a chandlery level, at most the cap, full and scaffolded, given.
+- **A cell lost** keeps its level (`levels`) and its building's `buildingLevels` entry, level and work in progress both (the prototype lost the work). The building becomes a site and leaves the build-up order; it rises at its level when the hive retakes the cell. Nurses, builders and champions past the room left go back to workers and soldiers. `cellsLost` and `buildingsLost` count it.
+- **The hive's starting ground** on a shell that sends husks: each cell but the Heart starts with 3 full walls, as the prototype's did.
+- **The walls to keep** (`orders.keep`, a `Want`): `'all'` (every wall a cell can hold, to begin with) or a whole number from 0, set by `setKeep` in tending.
+
+**Readouts** (`src/engine/walls.ts`): `alarmReadout` (alarm, a husk's seconds apart and wax, the same at the next step, seconds to the next), `frontWalls` (each cell a husk may strike, least wax first: full walls, scaffolds, cap, wax, and whether it stands the next husk), `keepReadout` (`Walls kept · every wall · 3`, or `Walls kept · 2 · 2 of 3`). All are null or empty on a shell that sends no husks (`showsWalls`).
+
+**Seen**, in plain form until the redraw (#345): the tending panel's **Wax** section, after the orders (`src/ui/Wax.tsx`: `Her alarm · 3 · a husk every 219 s · takes 120 wax`, `Next step · 4 · …`, `Next husk · in 42 s · 1 in flight`, the walls-kept tick box and its −/+ pair, and the front's cells `1,0 · 3 of 3 walls · 300 wax`, `· falls to the next husk` when it won't stand). On the map (`FrontMarks.tsx`), each cell of the front's walls `2/3` (`data-walls`, `data-full`, `data-cap`; `.weak` when it won't stand) and each husk in flight on its cell, `husk · 5 s` (`data-husk`, `data-left`). The map's bee marks count the layers as workers. The Grimoire has **Wax**, **Husk**, **Chandlery** and **Wax processing**.
+
+**Chosen where the text was open:**
+
+- **Her deposits are fixed**, as in the prototype, so every attempt meets the same ground.
+- **An elite acts again** when her husks take its cell back: an elite is layout, not state.
+- **One cell takes every husk** stands as built: the scripted reference player's one loss is `11,2`, beside her heart, as the prototype's was.
+- **The save** is version 18: a save from before gives each held cell but the Heart 3 full walls on a shell that sends husks, starts her husks afresh, keeps every wall, wax processing at 0 and no chandlery counted.
+
+**Played** (`src/engine/lilith-played.pace.test.ts`, seed 0, Fecund, 25-minute sessions, played second by second):
+
+| Player | Falls | Cells lost | Scaffolds, of the honey made | The prototype |
+|---|---|---|---|---|
+| Reference: nursery, armoury, lodge, chandlery, comb, then more but the chandlery; every wall; champions trained; 40% | **2:56:40** | 1 (`11,2`) | 12.2% | 183:43, 1 lost, 15.2% |
+| The same with no chandlery | 5:05:20 | 34 (29 of them `11,2`) | 3.6% | 304, 34 lost |
+| Never tends | stands after 6:40 | 15, 13 of them `7,0`; the Heart never struck | 8.1% | 44 cells after 400 minutes |
 
 ## Drawing it
 

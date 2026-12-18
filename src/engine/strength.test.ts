@@ -51,10 +51,10 @@ describe('a strength level’s price (spec 05, Made exact #343)', () => {
 });
 
 describe('the first tending (spec 05, The tended hive)', () => {
-  it('on Propylaia, with 160 honey, has a level of every kind to buy, and shows the panel', () => {
+  it('on Propylaia, with 160 honey, has a level of every kind to buy but wax processing, which she sends no husks for, and shows the panel', () => {
     const s = firstTending();
     expect(s.honey.toNumber()).toBe(160);
-    for (const kind of STRENGTH_KINDS) expect(permits(s, { type: 'buyLevel', kind })).toBe(true);
+    for (const kind of STRENGTH_KINDS) expect(permits(s, { type: 'buyLevel', kind })).toEqual(kind === 'waxProcessing' ? { refused: true } : true);
     expect(showsStrength(s)).toBe(true);
   });
 });
@@ -63,7 +63,7 @@ describe('buying levels (spec 05, Made exact #343)', () => {
   it('pays the next level’s price and raises the kind by one, the others left', () => {
     const s = firstTending();
     const bought = acted(s, { type: 'buyLevel', kind: 'craft', at: 0 });
-    expect(bought.strength.levels).toEqual({ foragers: 0, craft: 1, stingers: 0, brood: 0 });
+    expect(bought.strength.levels).toEqual({ foragers: 0, craft: 1, stingers: 0, brood: 0, waxProcessing: 0 });
     expect(s.honey.sub(bought.honey).toNumber()).toBe(50);
   });
 
@@ -121,8 +121,8 @@ const rates = (s: GameState) => ({
   hatching: hatchingNow(s),
 });
 
-/** The rate each kind names. */
-const NAMES: Record<StrengthKind, keyof ReturnType<typeof rates>> = { foragers: 'honey', craft: 'work', stingers: 'strike', brood: 'hatching' };
+/** The rate each kind names; wax processing's, on a shell that sends husks, is `husks.test.ts`'s. */
+const NAMES: Record<Exclude<StrengthKind, 'waxProcessing'>, keyof ReturnType<typeof rates>> = { foragers: 'honey', craft: 'work', stingers: 'strike', brood: 'hatching' };
 
 describe('what a level does (spec 05, The tended hive)', () => {
   it('has every rate at work in the hive the levels are tried on', () => {

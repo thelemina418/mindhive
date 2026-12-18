@@ -41,7 +41,7 @@ describe('the strike on the front (spec 02, The tended hive, Each step 4)', () =
 });
 
 describe('the front’s word (spec 02, Drawing it)', () => {
-  /** A new game with ground lost at its last step, set by hand: no shell takes ground back now (#344 brings her push back). */
+  /** A new game with ground lost at its last step, set by hand: a husk's take is hard to reach by play this early (#344). */
   const lost = (): GameState => {
     const s = advance(crafted({}, 0), 1, 'focus');
     return { ...s, hive: { ...s.hive, lost: s.hive.played } };

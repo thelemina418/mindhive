@@ -47,8 +47,8 @@ describe('the development nectary (spec 07, for `npm run measure -- --nectary`)'
   });
 
   it('plays a new game forward two hours looking for a site, and stands none when the hive takes no deposit', () => {
-    // A new game's 12 bees hold no deposit and take none in two hours under the old strike (#340, until #341).
-    const s = standing('?shell=lilith&standing=nectary', initialState(1, 'lilith'));
+    // On Gamaliel a new game's 12 bees hold no deposit and take none in two hours (Lilith's holds as played let them take one, #344).
+    const s = standing('?shell=gamaliel&standing=nectary', initialState(1, 'gamaliel'));
     expect(kindsHeld(s)).toContain('nectary');
     expect(s.credited).toBe(7200);
     expect(Object.values(s.buildings)).toEqual([]);

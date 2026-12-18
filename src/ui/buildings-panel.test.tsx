@@ -77,7 +77,7 @@ describe('the buildings panel (spec 04, The tended hive)', () => {
   it('appears from the first screen, the allowance’s point free: one row a kind held, by its points, and the allowance with its point’s price', () => {
     const app = play();
     expect(panel(app.root)).not.toBeNull();
-    expect(kinds(app.root)).toEqual(['nursery · 1 point', 'lodge · 1 point', 'armoury · 1 point', 'comb · 1 point']);
+    expect(kinds(app.root)).toEqual(['nursery · 1 point', 'lodge · 1 point', 'armoury · 1 point', 'comb · 1 point', 'chandlery · 1 point']);
     expect(allowanceLine(app.root)).toBe('0 of 1');
     // The point's price on its button, which the 160 honey a new game starts with doesn't cover.
     expect(text(pointButton(app.root))).toBe('1 225 honey');

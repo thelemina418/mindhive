@@ -46,7 +46,7 @@ describe('version 17 of the save: buildings on points, a stop-gap until #350', (
 
   it('recasts the counts by kind, the comb’s and the nectary’s kept, and drops the retired kinds’ Grimoire entries', () => {
     const loaded = createSaveStore(fakeStorage({ [KEY]: v16(tended()) })).load()!;
-    const counts = { nursery: 0, lodge: 0, armoury: 0, comb: 1, nectary: 0 };
+    const counts = { nursery: 0, lodge: 0, armoury: 0, comb: 1, chandlery: 0, nectary: 0 };
     expect(loaded.hive.deployed).toEqual(counts);
     expect(loaded.hive.buildingsLost).toEqual(counts);
     expect(loaded.grimoire.seen).toContain('Comb');
@@ -63,13 +63,13 @@ describe('version 17 of the save: buildings on points, a stop-gap until #350', (
     expect(loaded.hive.raising).toBe(false);
   });
 
-  it('writes at version 17, and round-trips building levels, the build-up order, the training and champions exactly', () => {
+  it('writes at the version now, and round-trips building levels, the build-up order, the training and champions exactly', () => {
     const state = acted(tended(), { type: 'setTraining', on: false, at: tended().clock! });
     expect(state.hive.champions).toBe(1);
     expect(state.orders.buildUp).toEqual(['0,1']);
     const text = createSaveStore(fakeStorage()).exportText(state);
-    expect(SAVE_VERSION).toBe(17);
-    expect(JSON.parse(text).version).toBe(17);
+    expect(SAVE_VERSION).toBe(18);
+    expect(JSON.parse(text).version).toBe(18);
     expect(createSaveStore(fakeStorage()).importText(text)).toEqual({ ok: true, state });
   });
 });

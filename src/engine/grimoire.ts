@@ -15,11 +15,12 @@ import { achievementsHeld } from './achievements';
 import { showsPlanets } from './options';
 import { showsNurses } from './caste-mix';
 import { showsChampions } from './champions';
+import { showsWalls } from './walls';
 import { SHELLS, shellAt, LAST_NAMED, type Shell } from './shells';
 import { inBivouac, type GameState } from './state';
 
 /** The concepts the Grimoire holds, in its order; the Opening is its first entry. */
-export const CONCEPTS = ['Opening', 'Heart', 'Bee', 'Caste', 'Order', 'Push', 'Rally marker', 'Front', 'Stall', 'Deposit', 'Honey', 'Building', 'Nursery', 'Lodge', 'Armoury', 'Comb', 'Nectary', 'Nurse', 'Champion', 'Placement', 'Site', 'Deployment', 'Allowance', 'Strength', 'Foragers', 'Craft', 'Brood', 'Stingers', 'Wax', 'Shell', 'Propylaia', 'Lilith', 'Gamaliel', 'Samael', "A'arab Zaraq", 'Thagirion', 'Golachab', "Gha'agsheblah", 'Choronzon', 'Satariel', 'Ghagiel', 'Thaumiel', 'Numbered shells', 'Ladder', 'Royal jelly', 'Bounty', 'Tribute', 'Swarm', 'Bivouac', 'Queen power', 'Vow', 'Achievement', 'Focus session', 'Breather', 'Habit', 'Planet level', 'Blessing'] as const;
+export const CONCEPTS = ['Opening', 'Heart', 'Bee', 'Caste', 'Order', 'Push', 'Rally marker', 'Front', 'Stall', 'Deposit', 'Honey', 'Building', 'Nursery', 'Lodge', 'Armoury', 'Chandlery', 'Comb', 'Nectary', 'Nurse', 'Champion', 'Placement', 'Site', 'Deployment', 'Allowance', 'Strength', 'Foragers', 'Craft', 'Brood', 'Stingers', 'Wax processing', 'Wax', 'Husk', 'Shell', 'Propylaia', 'Lilith', 'Gamaliel', 'Samael', "A'arab Zaraq", 'Thagirion', 'Golachab', "Gha'agsheblah", 'Choronzon', 'Satariel', 'Ghagiel', 'Thaumiel', 'Numbered shells', 'Ladder', 'Royal jelly', 'Bounty', 'Tribute', 'Swarm', 'Bivouac', 'Queen power', 'Vow', 'Achievement', 'Focus session', 'Breather', 'Habit', 'Planet level', 'Blessing'] as const;
 
 export type Concept = (typeof CONCEPTS)[number];
 
@@ -129,8 +130,11 @@ const APPEARS: Readonly<Record<Exclude<Concept, WithBuildings | WithStrength>, (
   Nurse: showsNurses,
   // With the champions' line: once an armoury gives room for one, or one is trained.
   Champion: showsChampions,
-  // The wax strength kind went with the hive's recovery (#340); wax returns with her push back (#344).
-  Wax: () => false,
+  // Her push back (#344): wax, her husks and the chandlery from the first tending on a shell that sends husks, derived from the shell attempted.
+  Wax: showsWalls,
+  Husk: showsWalls,
+  Chandlery: (s) => showsBuildings(s) && kindsHeld(s).includes('chandlery'),
+  'Wax processing': (s) => showsStrength(s) && showsWalls(s),
 };
 
 /**

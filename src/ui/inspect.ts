@@ -60,6 +60,7 @@ const BUILDING_LINES: Readonly<Record<BuildingKind, (level: number) => string>> 
   lodge: (l) => `Lodge · level ${l} of ${TUNING.lodge.levels} · room for ${TUNING.lodge.room * l} builders`,
   armoury: (l) => `Armoury · level ${l} of ${TUNING.armoury.levels} · room for ${TUNING.armoury.room * l} ${TUNING.armoury.room * l === 1 ? 'champion' : 'champions'}`,
   comb: () => `Comb · ×${TUNING.comb.yield} honey · +${TUNING.comb.workers} workers`,
+  chandlery: (l) => `Chandlery · level ${l} of ${TUNING.chandlery.levels} · +${TUNING.chandlery.walls * l} ${TUNING.chandlery.walls * l === 1 ? 'wall' : 'walls'} on every cell`,
   nectary: () => `Nectary · ×${TUNING.nectary.honey} honey on deposits beside`,
 };
 

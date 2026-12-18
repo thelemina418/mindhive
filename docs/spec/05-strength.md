@@ -87,6 +87,12 @@ A level's price is `first × growth^level`, rounded to whole honey, each level o
 - **The plain player** (`src/pace/buy.ts`) still buys one level at a time, ties going to foragers, craft, stingers, brood, then the point, the panel's order.
 - **Brood is read on the Heart**, where new bees come out, since nothing else on screen showed the hatching.
 
+### Made exact: wax processing (#344)
+
+- **Wax processing** is the fifth kind, last in the panel: each level multiplies the wax every worker lays by 1.05 (`waxPerWorker`, its one point of use). It is offered, bought and shown only on a shell that sends husks (`kindsOffered`); on Propylaia the panel keeps four rows and `buyLevel` refuses it. Its row reads the wax the hive lays now, `Wax processing · 0 · wax +5% · 0 → 0/s` while every wall stands full. Its price is every kind's.
+- **The plain player** buys it as any other kind, cheapest first, so its could-afford count on Lilith counts five kinds.
+- **The save**: version 18 adds it at level 0.
+
 ## Pace targets
 
 - The plain player (default orders, plan `comb · fort · comb`, buying the purchase that most shortens the time to the next ground, at most two a tending) defeats Lilith at about 3 credited hours.

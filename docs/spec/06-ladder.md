@@ -130,16 +130,16 @@ As built by #305: `NamedShellId` and `SHELLS` take `propylaia` first, so a looku
 
 ## Lilith, as played
 
-*Decided by the author on 2026-12-18, from six played rounds of Lilith's tending prototype (ADR 0019; `prototypes/lilith-tending/README.md` on the branch `prototype/lilith-tending`). It wins over anything else in this file where the two differ, and is not built.*
+*Decided by the author on 2026-12-18, from six played rounds of Lilith's tending prototype (ADR 0019; `prototypes/lilith-tending/README.md` on the branch `prototype/lilith-tending`). It wins over anything else in this file where the two differ. Built by #344 (spec 02, Made exact: push back).*
 
 - **Her numbers are set by play**, not derived: spec 02's table, **Lilith as played**, on the rules of spec 02's **Push back** (ADR 0023). Her entry in the holds table is replaced when this is built.
 - **Her time**: about **3:10**, within 2:45 to 3:30, in sessions of 25 minutes, where it was about 3 hours. The author took her at 158:25, 165:25, 168:49 and 209:24 played, each under a different push back; the last, round 6, is the rule that stands. In it the author forgot the champions for 133 minutes; the same log with the hive training them falls at about 185. In sessions of 50 minutes the scripted player took about 25 minutes longer.
 - **Her formation** is her own, as drawn (spec 02, Formations): 58 cells, the hive's first ground 16 cells from her heart along the ground.
-- **Her elites**: mending at `6,0`, stout at `8,0`, close at `10,0` and mending at `11,-1`. The author said nothing of them on Lilith.
-- **Her deposits** were fixed for the prototype so that every attempt met the same ground: ×4 at `3,-3`, `1,2`, `4,3`, `10,-2` and `12,-1`, ×8 at `6,-1` and `9,1`. Whether hers are rolled, as written above, or fixed as Propylaia's are, is open.
+- **Her elites**: mending at `6,0`, stout at `8,0`, close at `10,0` and mending at `11,-1`. The author said nothing of them on Lilith. As built, an elite acts again when her husks take its cell back (#344).
+- **Her deposits** were fixed for the prototype so that every attempt met the same ground: ×4 at `3,-3`, `1,2`, `4,3`, `10,-2` and `12,-1`, ×8 at `6,-1` and `9,1`. Built fixed, as Propylaia's are (#344).
 - **The hive came to her with one Queen power**, chosen from Fecund, Viaticum and Quickening; the author took Fecund in every attempt. What Propylaia's first defeat opens is still open (**Redeemed spheres**).
-- **Her alarm reached 16**, a husk every 2:27 taking 266 wax, beside her heart.
-- **The Unwalled vow**: under it a cell the hive has just taken starts with no walls, where it forbade a fort. *(Author's decision, 2026-12-18, after the prototypes; not played.)* It is to be scripted before it is built: "no chandlery" was set aside because a scripted player without one took 304 minutes against 184 and lost 34 cells, more than a bounty ×1.5 pays for.
+- **Her alarm reaches 15** beside her heart, a husk every 2:32 taking 250 wax. (The prototype's notes said 16; the hive's first ground is 16 cells from her heart and the nearest it holds before her heart falls is 1, #344.)
+- **The Unwalled vow**: under it a cell the hive has just taken starts with no walls, where it forbade a fort. *(Author's decision, 2026-12-18, after the prototypes; not played.)* It is to be scripted before it is built: "no chandlery" was set aside because a scripted player without one took 304 minutes against 184 and lost 34 cells, more than a bounty ×1.5 pays for. Against the engine (#344) the same players took 5:05:20 with 34 lost, and 2:56:40 with 1.
 - **Her bounty, her place, her look and her sigil stand.**
 
 ## Propylaia and Hekate

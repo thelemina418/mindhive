@@ -44,7 +44,9 @@ describe('each blessing acts on its one rate, and the readout agrees with play',
 
   it('♀: honey from deposits, never a cell’s yield', () => {
     // A held ×4 deposit beside the Heart's ring, with bees for every post; ♀ at level 2 (1.5h, ×1.04).
-    const ground = crafted({ '2,0': { side: 'hive', yield: 4, hold: D(100) } }, 400);
+    const held = crafted({ '2,0': { side: 'hive', yield: 4, hold: D(100) } }, 400);
+    // Its walls full, as a cell just taken stands (#344), so no honey goes on a scaffold in the second played.
+    const ground = { ...held, walls: { ...held.walls, '2,0': { wax: 300, scaffolds: 3 } } };
     const blessed = withTime({ Venus: 1.5 * 3600 }, ground);
     expect(cellHoneyRate(blessed, '2,0').toNumber() / cellHoneyRate(ground, '2,0').toNumber()).toBeCloseTo(1.04);
     expect(cellHoneyRate(blessed, HEART).toNumber()).toBeCloseTo(cellHoneyRate(ground, HEART).toNumber());

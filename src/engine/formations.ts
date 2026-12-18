@@ -41,16 +41,21 @@ export const PROPYLAIA_DOOR = '3,0';
 export const FORMATIONS: Readonly<Record<NamedShellId, Formation>> = {
   propylaia: PROPYLAIA,
   /** The slit eye and the barbed spine: an almond of ground under a brow, a slit gap for its pupil so the hive goes round it above or below; from its point one pass into a spine two cells wide, barbed once, to a hook with her heart at its tip. */
-  lilith: drawn([
-    '. o o . . o o',
-    ' . o o o o o',
-    '. o o o o o o . . o',
-    ' o o o . o o o . o o o o',
-    'H o o . . o o o o o o o o',
-    ' o o o . o o o . . o . . o',
-    '. o o o o o o . . . . @ o',
-    ' . o o o o o',
-  ]),
+  lilith: {
+    ...drawn([
+      '. o o . . o o',
+      ' . o o o o o',
+      '. o o o o o o . . o',
+      ' o o o . o o o . o o o o',
+      'H o o . . o o o o o o o o',
+      ' o o o . o o o . . o . . o',
+      '. o o o o o o . . . . @ o',
+      ' . o o o o o',
+    ]),
+    // As played (spec 06, Lilith, as played; #344): her deposits fixed, as Propylaia's are, so every attempt meets the ground every played round met, and her elites.
+    deposits: { '3,-3': 4, '1,2': 4, '6,-1': 8, '4,3': 4, '10,-2': 4, '9,1': 8, '12,-1': 4 },
+    elites: { '6,0': 'mending', '8,0': 'stout', '10,0': 'close', '11,-1': 'mending' },
+  },
   /** The bowl turned over, spilling: two arches nested over a rim two cells wide, a gap between them and the bowl's hollow under the inner one; three drips fall from the rim, her heart in the drop at the end of the long middle one, two cells wide. */
   gamaliel: drawn([
     '. . . . . o o o o',

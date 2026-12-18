@@ -1,4 +1,4 @@
-import { bounty, carriedDeedsOn, carriedOn, groundOf, heartOf, initialState, isPlanet, layOut, shellById, type Deeds } from '../engine/engine';
+import { bounty, carriedDeedsOn, carriedOn, groundOf, HEART, heartOf, initialState, isPlanet, isShellId, layOut, shellById, startingHusks, TUNING, type Deeds } from '../engine/engine';
 import { D } from '../engine/num';
 import { encode } from './codec';
 import { deedsFit, isPlain } from './shape';
@@ -28,7 +28,7 @@ export interface SaveBlob {
 export const FORMAT = 'hive';
 
 /** The version a save is written at. Bump it, and add a migration, whenever the saved state's shape changes in a way old saves cannot load. */
-export const SAVE_VERSION = 17;
+export const SAVE_VERSION = 18;
 
 /**
  * Migrations, keyed by the version they upgrade from: `MIGRATIONS[n]` turns a
@@ -84,7 +84,31 @@ export const MIGRATIONS: Readonly<Record<number, (blob: SaveBlob) => SaveBlob>> 
   15: (blob) => ({ ...blob, version: 16, state: withFourKinds(blob.state) }),
   // 17 brings buildings on points, their levels and the champions (#342), a stop-gap until #350 begins an attempt in progress again: the retired kinds dropped, standing or marked, with their counts and Grimoire entries; no building levels, an empty build-up order, the training on, no champions.
   16: (blob) => ({ ...blob, version: 17, state: withBuildingPoints(blob.state) }),
+  // 18 brings her push back (#344): walls, her husks, the walls kept, wax processing and the chandlery.
+  17: (blob) => ({ ...blob, version: 18, state: withPushBack(blob.state) }),
 };
+
+/**
+ * A version 17 state with her push back (#344), a stop-gap until #350
+ * restarts an attempt in progress: on a shell that sends husks every held
+ * cell but the Heart holds `wax.walls` full walls with their scaffolds, and
+ * her first husk is due after her `every` seconds; every wall kept; wax
+ * processing at level 0; no chandlery counted.
+ */
+function withPushBack(state: unknown): unknown {
+  if (!isPlain(state)) return state;
+  const shell = isPlain(state.ladder) && isShellId(state.ladder.shell) ? shellById(state.ladder.shell) : null;
+  const cells = isPlain(state.map) && isPlain(state.map.cells) ? state.map.cells : {};
+  const full = { wax: TUNING.wax.walls * TUNING.wax.wall, scaffolds: TUNING.wax.walls };
+  const walls = shell?.husks ? Object.fromEntries(Object.entries(cells).filter(([k, c]) => k !== HEART && isPlain(c) && c.side === 'hive').map(([k]) => [k, full])) : {};
+  const husks = shell === null ? { next: 0, flying: [] } : startingHusks(shell);
+  const counts = (byKind: unknown): unknown => (isPlain(byKind) ? { chandlery: 0, ...byKind } : byKind);
+  const counted = (holder: unknown): unknown => (isPlain(holder) ? { ...holder, deployed: counts(holder.deployed), buildingsLost: counts(holder.buildingsLost) } : holder);
+  const start = (holder: unknown): unknown => (isPlain(holder) && isPlain(holder.from) ? { ...holder, from: counted(holder.from) } : holder);
+  const orders = isPlain(state.orders) ? { keep: 'all', ...state.orders } : state.orders;
+  const strength = isPlain(state.strength) && isPlain(state.strength.levels) ? { ...state.strength, levels: { waxProcessing: 0, ...state.strength.levels } } : state.strength;
+  return { ...state, walls, husks, orders, strength, hive: counted(state.hive), session: start(state.session), report: start(state.report) };
+}
 
 /** A version 15 state with foragers and craft at level 0 beside its brood and stingers; a level already there is kept. */
 function withFourKinds(state: unknown): unknown {

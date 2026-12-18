@@ -59,6 +59,8 @@ const SHAPES: Readonly<Record<BuildingKind, { body: readonly string[]; cut: stri
   armoury: { body: ['-3.6,-3.8 3.6,-3.8 3.6,0 2.4,2.6 0,4.4 -2.4,2.6 -3.6,0'], cut: '-2.2,1 0,-1.2 2.2,1' },
   // A piece of honeycomb: three cells.
   comb: { body: [hexAt(-1.6, 1.2, 1.75), hexAt(1.6, 1.2, 1.75), hexAt(0, -1.6, 1.75)], cut: '' },
+  // A candle on its stand, its wick cut through it.
+  chandlery: { body: ['-1.6,-2.6 1.6,-2.6 1.6,2.6 3.6,2.6 3.6,4.2 -3.6,4.2 -3.6,2.6 -1.6,2.6', '0,-4.8 0.9,-3.4 0,-2.9 -0.9,-3.4'], cut: '-0.3,-2.6 0.3,-2.6 0.3,0.4 -0.3,0.4' },
   // A drop of nectar, a fleck of light in it.
   nectary: { body: ['0,-4.6 1.5,-2.4 2.9,-0.2 3.3,1.6 2.6,3.4 1.2,4.3 -1.2,4.3 -2.6,3.4 -3.3,1.6 -2.9,-0.2 -1.5,-2.4'], cut: '-1.6,1 -1.2,2.6 -0.4,3.2' },
 };

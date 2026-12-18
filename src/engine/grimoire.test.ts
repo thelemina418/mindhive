@@ -108,11 +108,11 @@ describe('the Grimoire’s entries (spec 03, Grimoire)', () => {
   });
 
   it('lists Deposit from the second one is first held', () => {
-    // A new game stalls short of every deposit (#340), so the ground is set by hand: the ×4 deposit 2,0 on seed 5 brought down to a hold of 1, which the soldiers take in the first second.
-    const s = acted(advanceTo(crafted({ '2,0': { hold: D(1) } }), 0), { type: 'beginFocus', habit: null, minutes: null, at: 0 });
+    // The ground set by hand: 1,1 held, and beside it her ×4 deposit 1,2 brought down to a hold of 1 under the rally marker, which the soldiers take in the first second.
+    const s = acted(advanceTo(crafted({ '1,1': { side: 'hive' }, '1,2': { hold: D(1) } }), 0), { type: 'setRally', rally: '1,2', at: 0 }, { type: 'beginFocus', habit: null, minutes: null, at: 0 });
     expect(listed(s)).not.toContain('Deposit');
     const taken = advanceTo(s, 1000);
-    expect(taken.map.cells['2,0']!.side).toBe('hive');
+    expect(taken.map.cells['1,2']!.side).toBe('hive');
     expect(listed(taken)).toContain('Deposit');
   });
 
@@ -142,17 +142,19 @@ describe('the Grimoire’s entries (spec 03, Grimoire)', () => {
     const spent = acted(habited(), { type: 'buyLevel', kind: 'stingers', levels: 'all', at: 0 });
     expect(spent.honey.toNumber()).toBeLessThan(132);
     expect(listed(spent)).toEqual(expect.arrayContaining(['Strength', 'Foragers', 'Craft', 'Brood', 'Stingers']));
-    expect(listed(spent)).not.toContain('Wax');
+    // Lilith sends husks: wax processing is a fifth kind there (#344), and her wax and husks are listed from the first screen.
+    expect(listed(spent)).toEqual(expect.arrayContaining(['Wax processing', 'Wax', 'Husk']));
+    expect(listed(advanceTo(initialState(0), 0))).not.toContain('Wax');
   });
 
   it('keeps the entries in the Grimoire’s order', () => {
-    // On seed 4, three 180-minute sessions: the front stalls 10 minutes in, short of every deposit (#340).
+    // On seed 4, three 180-minute sessions: Lilith as played (#344) gives ground from the first, so the front never stalls, and her deposits are held.
     let s = acted(advanceTo(initialState(4, 'lilith'), 0), { type: 'createHabit', name: 'Writing', planet: 'Moon', at: 0 });
     for (let session = 0; session < 3; session++) {
       const at = (session + 1) * 180 * MIN;
       s = acted(advanceTo(acted(s, { type: 'beginFocus', habit: 'h1', minutes: 180, at: session * 180 * MIN }), at), { type: 'dismiss', at });
     }
     const ended = acted(s, { type: 'takeBreather', at: 540 * MIN });
-    expect(listed(ended)).toEqual(['Opening', 'Heart', 'Bee', 'Caste', 'Order', 'Push', 'Front', 'Stall', 'Honey', 'Building', 'Nursery', 'Lodge', 'Armoury', 'Comb', 'Placement', 'Site', 'Deployment', 'Allowance', 'Strength', 'Foragers', 'Craft', 'Brood', 'Stingers', 'Shell', 'Propylaia', 'Lilith', 'Focus session', 'Breather', 'Habit', 'Planet level', 'Blessing']);
+    expect(listed(ended)).toEqual(['Opening', 'Heart', 'Bee', 'Caste', 'Order', 'Push', 'Front', 'Deposit', 'Honey', 'Building', 'Nursery', 'Lodge', 'Armoury', 'Chandlery', 'Comb', 'Placement', 'Site', 'Deployment', 'Allowance', 'Strength', 'Foragers', 'Craft', 'Brood', 'Stingers', 'Wax processing', 'Wax', 'Husk', 'Shell', 'Propylaia', 'Lilith', 'Focus session', 'Breather', 'Habit', 'Planet level', 'Blessing']);
   });
 });

@@ -10,10 +10,10 @@ describe('the Goal (spec 03, The Goal)', () => {
   });
 
   it('names Lilith’s heart while she stands, once a comb stands on a deposit', () => {
-    // The ×4 deposit at 2,0 held, set by hand (a new game stalls short of it, #340); a comb placed there on the first point stands at once.
-    const tended = advanceTo(crafted({ '2,0': { side: 'hive', hold: D(100) } }), 0);
+    // Her ×4 deposit at 1,2 held, set by hand; a comb placed there on the first point stands at once.
+    const tended = advanceTo(crafted({ '1,2': { side: 'hive', hold: D(100) } }), 0);
     expect(goal(tended)).toBe('Place a comb on a deposit');
-    expect(goal(acted(tended, { type: 'place', kind: 'comb', cell: '2,0', at: 0 }))).toBe("Take Lilith's heart");
+    expect(goal(acted(tended, { type: 'place', kind: 'comb', cell: '1,2', at: 0 }))).toBe("Take Lilith's heart");
   });
 
   it('drops the comb’s line once any shell has ever fallen, on every later attempt (#325)', () => {

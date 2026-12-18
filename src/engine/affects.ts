@@ -30,7 +30,7 @@ export function affects(state: GameState, kind: BuildingKind, key: string): stri
 /**
  * The cells a front cell's contest comes from: on hers, the held cells the
  * soldiers strike it from across its edges, while they strike it. Nothing presses the hive's own front
- * until her husks come (#344), and nothing off the front is contested.
+ * across an edge: her husks strike its walls instead (#344). Nothing off the front is contested.
  */
 export function attackers(state: GameState, key: string): string[] {
   const struck = strikePlanOf(state).front.find((c) => c.key === key && c.strike > 0);

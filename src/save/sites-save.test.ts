@@ -4,7 +4,7 @@ import { encode } from './codec';
 import { advanceTo, initialState, type GameState } from '../engine/engine';
 import { acted, habited } from '../engine/cadence.test-helper';
 import { focusingPlaced, placed } from '../engine/saved.test-helper';
-import { fakeStorage, KEY } from './store.test-helper';
+import { fakeStorage, KEY, pushedBack } from './store.test-helper';
 
 const MIN = 60_000;
 
@@ -29,14 +29,14 @@ describe('version 13 of the save: placement and sites (spec 04, Placement and si
     expect('buildPlan' in loaded).toBe(false);
     expect(loaded.grimoire.seen).not.toContain('Build plan');
     // Version 15 keeps no cell levels, nor version 16 the builders working at a building.
-    expect(loaded).toEqual({ ...state, levels: {}, hive: { ...state.hive, raising: false } });
+    expect(loaded).toEqual(pushedBack({ ...state, levels: {}, hive: { ...state.hive, raising: false } }));
   });
 
   it('round-trips sites and the Temenos mark exactly, and writes the version now', () => {
     const state = { ...placed(tended(), [['comb', '9,0']], 50 * MIN), temenos: 'unspent' as const };
     expect(state.sites).toEqual({ '9,0': 'comb' });
     const text = createSaveStore(fakeStorage()).exportText(state);
-    expect(JSON.parse(text).version).toBe(17);
+    expect(JSON.parse(text).version).toBe(18);
     expect(createSaveStore(fakeStorage()).importText(text)).toEqual({ ok: true, state });
   });
 

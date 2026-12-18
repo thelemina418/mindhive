@@ -104,7 +104,7 @@ describe('pointing at a cell with a mouse (#302)', () => {
     expect(marked(root)).toEqual(['2,-1', '2,0']);
   });
 
-  it('marks a front cell’s attackers: none for a held one, which nothing presses (#344), and the soldiers striking one of hers across each edge', async () => {
+  it('marks a front cell’s attackers: none for a held one, which nothing presses across an edge (her husks strike walls, #344), and the soldiers striking one of hers across each edge', async () => {
     const { root } = draw(striking);
     const held = hiveFront(striking)[0]!;
     await point(cell(root, held));

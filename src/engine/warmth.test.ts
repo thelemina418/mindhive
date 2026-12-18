@@ -110,11 +110,14 @@ describe('ground taken (spec 02, The tended hive, Each step 5)', () => {
   });
 });
 
-describe('no shell pushes back yet (spec 02, The tended hive, Push back; #344)', () => {
-  it('never takes a held cell back, deep in a shell or at her door', () => {
+describe('Propylaia never pushes back (spec 02, The tended hive, Push back; #344)', () => {
+  it('never takes a held cell back, deep in her or at her door: she sends no husks, and the hive keeps no walls', () => {
     const s = session(court(['2,-1', '2,0', '1,1', '0,2', '2,-2']), 0, 3600);
+    expect(s.ladder.shell).toBe('propylaia');
     expect(s.hive.cellsLost).toBe(0);
     for (const k of ['2,-1', '2,0', '1,1', '0,2', '2,-2']) expect(s.map.cells[k]!.side).toBe('hive');
+    expect(s.walls).toEqual({});
+    expect(s.husks.flying).toEqual([]);
     expect(permits(s, { type: 'setCapped', capped: false })).toBe(true);
   });
 });

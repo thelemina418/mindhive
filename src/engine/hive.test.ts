@@ -60,10 +60,10 @@ describe('posts (spec 02, Posts)', () => {
     // into 1,1 and 0,2 (8). The 10 harriers stand behind 1,1, the cell wide points at, on 0,1, its warmest held cell
     // beside it (before 1,0 by key). 362 workers: 4 on each of the four held cells, 346 waiting at the Heart.
     const p = posts(holding({}, 400));
-    expect(p['1,-1']).toEqual({ workers: 4, builders: 0, soldiers: 8, harriers: 0, waiting: 0, nurses: 0 });
-    expect(p['1,0']).toEqual({ workers: 4, builders: 0, soldiers: 12, harriers: 0, waiting: 0, nurses: 0 });
-    expect(p['0,1']).toEqual({ workers: 4, builders: 0, soldiers: 8, harriers: 10, waiting: 0, nurses: 0 });
-    expect(p['0,0']).toEqual({ workers: 4, builders: 0, soldiers: 0, harriers: 0, waiting: 346, nurses: 0 });
+    expect(p['1,-1']).toEqual({ workers: 4, layers: 0, builders: 0, soldiers: 8, harriers: 0, waiting: 0, nurses: 0 });
+    expect(p['1,0']).toEqual({ workers: 4, layers: 0, builders: 0, soldiers: 12, harriers: 0, waiting: 0, nurses: 0 });
+    expect(p['0,1']).toEqual({ workers: 4, layers: 0, builders: 0, soldiers: 8, harriers: 10, waiting: 0, nurses: 0 });
+    expect(p['0,0']).toEqual({ workers: 4, layers: 0, builders: 0, soldiers: 0, harriers: 0, waiting: 346, nurses: 0 });
   });
 
   it('posts soldiers with room and no cell they can beat at the Heart', () => {

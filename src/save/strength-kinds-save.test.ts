@@ -5,7 +5,7 @@ import { SAVE_VERSION } from './migrations';
 import type { GameState } from '../engine/engine';
 import { acted } from '../engine/cadence.test-helper';
 import { saved } from '../engine/saved.test-helper';
-import { fakeStorage, KEY } from './store.test-helper';
+import { fakeStorage, KEY, pushedBack } from './store.test-helper';
 
 /** A first session played out and dismissed, a stingers level and two brood levels bought: in tending. */
 const bought = (): GameState => {
@@ -25,15 +25,15 @@ describe('version 16 of the save: strength in four kinds (#343)', () => {
   it('loads a version 15 save with foragers and craft at level 0, its brood and stingers kept', () => {
     const state = bought();
     const loaded = createSaveStore(fakeStorage({ [KEY]: v15(state) })).load()!;
-    expect(loaded.strength.levels).toEqual({ foragers: 0, craft: 0, stingers: 1, brood: 2 });
-    expect(loaded).toEqual(state);
+    expect(loaded.strength.levels).toEqual({ foragers: 0, craft: 0, stingers: 1, brood: 2, waxProcessing: 0 });
+    expect(loaded).toEqual(pushedBack(state));
   });
 
-  it('writes at version 17, and reads its own write back', () => {
+  it('writes at the version now, and reads its own write back', () => {
     const loaded = createSaveStore(fakeStorage({ [KEY]: v15(bought()) })).load()!;
     const text = createSaveStore(fakeStorage()).exportText(loaded);
-    expect(SAVE_VERSION).toBe(17);
-    expect(JSON.parse(text).version).toBe(17);
+    expect(SAVE_VERSION).toBe(18);
+    expect(JSON.parse(text).version).toBe(18);
     expect(createSaveStore(fakeStorage()).importText(text)).toEqual({ ok: true, state: loaded });
   });
 });

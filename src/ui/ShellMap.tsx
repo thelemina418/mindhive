@@ -156,7 +156,7 @@ export function ShellMap({ state, selected, wall, onCell = (key) => (selected.va
       const strike = struck[key];
       return { share: cell.hold.toNumber() / fullShellHold(shell, key).toNumber(), count: strike === undefined ? 0 : notches(strike, shellRecoveryOn(state, key)), faces: faces('hive') };
     }
-    // The hive's ground is no longer pushed back (#340): its wall stands full, with no teeth, until her husks come (#344).
+    // Nothing strikes the hive's ground across an edge (#340): its wall stands full, with no teeth. Her husks strike its walls of wax instead, written by FrontMarks (#344).
     if (hiveOnFront.has(key)) return { share: 1, count: 0, faces: faces('shell') };
     return null;
   };

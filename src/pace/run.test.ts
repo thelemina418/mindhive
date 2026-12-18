@@ -42,8 +42,8 @@ describe('the plain player plays the cadence (spec 03, Pace runner)', () => {
   });
 
   it('reports the ground held at each whole credited hour, from the Heart’s four cells at 0', () => {
-    // A new game's 12 bees take no ground (#340): it stalls on the Heart's four cells.
-    expect(report.ground).toEqual([4, 4, 4]);
+    // Her holds as played (#344), a new game's bees take ground on Lilith from the first hour.
+    expect(report.ground).toEqual([4, 14, 44]);
     // A hive that takes ground reports it growing, and never shrinking: no held cell is lost.
     const { ground, state } = runPace(2.5, grown(), 'propylaia');
     expect(fallen(state)).toBe(true);
@@ -237,10 +237,10 @@ describe('the pace runner counts the levels a tending could afford (spec 05, Pac
   const report = runPace(2.5, initialState(0, 'lilith'));
 
   it('counts the purchases the honey covers, bought cheapest first', () => {
-    // Cheapest first, on Lilith: every kind's first level 88, then each's second 132, its third 198. Their running sums: 88, 176, 264, 352, then 484, 616, 748, 880, then 1 078.
+    // Cheapest first, on Lilith: each of five kinds' first level 88 (wax processing among them, #344), then each's second 132, its third 198. Their running sums: 88 to 440, then 572 to 1 100, then 1 298.
     const fresh = advanceTo(initialState(0, 'lilith'), 0);
     expect(couldAfford(fresh)).toBe(1); // 160 honey
-    const sums = [88, 176, 264, 352, 484, 616, 748, 880, 1078];
+    const sums = [88, 176, 264, 352, 440, 572, 704, 836, 968, 1100, 1298];
     sums.forEach((honey, i) => {
       expect(couldAfford({ ...fresh, honey: D(honey) })).toBe(i + 1);
       expect(couldAfford({ ...fresh, honey: D(honey - 1) })).toBe(i);

@@ -34,8 +34,8 @@ describe('the plain player’s sites (spec 04, The tended hive, The plain player
 
 describe('the plain player’s tending (spec 04, The tended hive, The plain player)', () => {
   it('buys an allowance point whenever the honey covers one, each dearer than the last', () => {
-    // 50 minutes saved on Lilith, about 5 127 honey: it covers the first point (1 225) and the second (2 695), not the third (5 929).
-    const s = saved();
+    // 60 minutes saved on Lilith, about 4 482 honey: it covers the first point (1 225) and the second (2 695), not the third (5 929).
+    const s = saved(60);
     const t = tend(s, s.clock!);
     expect(t.strength.points).toBe(2);
     expect(t.honey.toNumber()).toBeCloseTo(s.honey.toNumber() - 1225 - 2695, 6);

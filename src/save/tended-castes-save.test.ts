@@ -5,7 +5,7 @@ import { SAVE_VERSION } from './migrations';
 import { DEFAULT_ORDERS, type GameState } from '../engine/engine';
 import { acted } from '../engine/cadence.test-helper';
 import { saved } from '../engine/saved.test-helper';
-import { fakeStorage, KEY } from './store.test-helper';
+import { fakeStorage, KEY, pushedBack } from './store.test-helper';
 
 /** A first session played out and dismissed, the soldiers' share set to 70%, and the push and rally set: in tending. */
 const tended = (): GameState => {
@@ -50,21 +50,21 @@ describe('version 15 of the save: the tended hive’s castes, a stop-gap until #
     const loaded = createSaveStore(fakeStorage({ [KEY]: v14(tended()) })).load()!;
     expect(loaded.orders).toEqual({ ...DEFAULT_ORDERS, soldiers: 70, push: 'heart', rally: '7,0' });
     // Version 16 adds foragers and craft (#343).
-    expect(loaded.strength.levels).toEqual({ foragers: 0, craft: 0, stingers: 0, brood: 0 });
+    expect(loaded.strength.levels).toEqual({ foragers: 0, craft: 0, stingers: 0, brood: 0, waxProcessing: 0 });
     expect(loaded.levels).toEqual({});
   });
 
   it('loads the rest as it was', () => {
     const state = tended();
     const loaded = createSaveStore(fakeStorage({ [KEY]: v14(state) })).load()!;
-    expect({ ...loaded, hive: state.hive, levels: state.levels }).toEqual(state);
+    expect({ ...loaded, hive: state.hive, levels: state.levels }).toEqual(pushedBack(state));
   });
 
   it('writes at the version now', () => {
     const loaded = createSaveStore(fakeStorage({ [KEY]: v14(tended()) })).load()!;
     const text = createSaveStore(fakeStorage()).exportText(loaded);
-    expect(SAVE_VERSION).toBe(17);
-    expect(JSON.parse(text).version).toBe(17);
+    expect(SAVE_VERSION).toBe(18);
+    expect(JSON.parse(text).version).toBe(18);
     expect(createSaveStore(fakeStorage()).importText(text)).toEqual({ ok: true, state: loaded });
   });
 });

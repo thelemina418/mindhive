@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { advance, advanceTo, allowance, apply, carriedReadout, cellHoneyRate, CONCEPTS, grantName, grimoireEntries, honeyRate, kindsHeld, permits, planetReadout, TUNING, type BuildingKind, type GameState } from './engine';
+import { advance, advanceTo, allowance, apply, carriedReadout, cellHoneyRate, CONCEPTS, grantName, grimoireEntries, honeyRate, initialState, kindsHeld, permits, planetReadout, TUNING, type BuildingKind, type GameState } from './engine';
 import { acted, habited } from './cadence.test-helper';
 import { crafted } from './ground.test-helper';
 import { placed } from './saved.test-helper';
@@ -21,9 +21,11 @@ describe('the nectary granted (spec 07, The options)', () => {
     expect(carriedReadout(venus(VENUS_2))).toEqual(['♀ Venus · level 2 · nectary']);
   });
 
-  it('is held from ♀’s level 2, after the comb in the buildings panel’s order', () => {
-    expect(kindsHeld(venus(VENUS_2 - 1))).toEqual(['nursery', 'lodge', 'armoury', 'comb']);
-    expect(kindsHeld(venus(VENUS_2))).toEqual(['nursery', 'lodge', 'armoury', 'comb', 'nectary']);
+  it('is held from ♀’s level 2, after the comb and Lilith’s chandlery in the buildings panel’s order', () => {
+    expect(kindsHeld(venus(VENUS_2 - 1))).toEqual(['nursery', 'lodge', 'armoury', 'comb', 'chandlery']);
+    expect(kindsHeld(venus(VENUS_2))).toEqual(['nursery', 'lodge', 'armoury', 'comb', 'chandlery', 'nectary']);
+    // Propylaia sends no husks, so holds no chandlery (spec 04, Not settled: Disclosure).
+    expect(kindsHeld(venus(VENUS_2, initialState(0)))).toEqual(['nursery', 'lodge', 'armoury', 'comb', 'nectary']);
   });
 
   it('the Grimoire lists its entry, after Comb, from the level that grants it', () => {

@@ -209,6 +209,16 @@ The fort and the spur are gone, with their rows, their Grimoire entries and the 
 - **Temenos** pays for nothing: a save that holds it keeps its mark, and placement never reads it.
 - **Saves**: version 17 (`withBuildingPoints`, after #343's version 16), a stop-gap until #350: forts and spurs, standing or marked, are dropped and the counts by kind recast; no levels, an empty build-up order, training on, no champions.
 
+
+### Made exact: the chandlery, the walls to keep and standing down (#344)
+
+What #344 built here (the rules are spec 02's **Made exact: push back**):
+
+- **The chandlery** is a kind of 1 point and 3 levels, held only on a shell that sends husks (`kindsHeld`), between the comb and the nectary in the buildings section. Each of its levels, wherever it stands, raises the walls every cell can hold by 1 and the walls a cell just taken starts with by 1. Its cell holds no workers, as every building's. The plain player places it fourth on such a shell (`src/pace/cycle.ts`, `WALLED_LIST`), on the warmest held cell its rule finds (`src/pace/sites.ts`).
+- **Walls to keep** is `orders.keep`, every wall to begin with; `setKeep` waits for tending. In the Wax section a tick box keeps every wall; unticked, the number starts at what a cell can hold now and steps by −/+ from 0. A number above what a cell can hold keeps all it can.
+- **Standing down**: a building on a cell she takes back becomes a site at its level, its work in progress kept, and leaves the build-up order; nurses, builders and champions past the room left are workers and soldiers again, the champions' honey not returned. It rises at its level when the hive retakes the cell.
+- **Saves**: version 18 (`withPushBack`) counts no chandlery deployed or lost in an older save.
+
 ### Guardrails, as revised
 
 - ~~**Each tending has a building decision worth revisiting.** As the front moves, the best cell for a fort moves with it …~~ **Each tending has a building decision worth making**: a point to buy, a kind to choose, a cell to give up, a level to order. **No building has to be moved to stay useful**, and none has to stand on the front (Building kinds). *(In round 3 the armoury had to stand at the front, and the author found it "a bit clunky" to move. From round 4 no building was moved, and the author did not remark on it.)*

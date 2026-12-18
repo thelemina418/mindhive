@@ -23,23 +23,23 @@ describe('the plain player buys strength (spec 05, Pace runner)', () => {
   });
 
   it('buys at most two purchases a tending, however much honey it holds', () => {
-    // 178 minutes saved on Lilith: many purchases, cheapest first, from four kinds' 88 honey and the allowance point's 1 225.
+    // 178 minutes saved on Lilith: many purchases, cheapest first, from five kinds' 88 honey (wax processing among them, #344) and the allowance point's 1 225.
     // The allowance points are its tending's to buy, never its buying's.
     const rich = saved(178);
-    expect(couldAfford(rich)).toBe(40);
+    expect(couldAfford(rich)).toBe(55);
     const { state, bought } = buyStrength(rich, rich.clock!);
     expect(bought.length).toBe(2);
     const { levels, points } = kinds(state);
-    expect(levels.foragers + levels.craft + levels.stingers + levels.brood).toBe(bought.length);
+    expect(levels.foragers + levels.craft + levels.stingers + levels.brood + levels.waxProcessing).toBe(bought.length);
     expect(points).toBe(0);
   });
 
   it('pays for each through `apply`: the honey falls by the prices paid', () => {
-    // Lilith's cold front stalls a new hive (#341), so no purchase takes ground: two fallbacks, each a first level at 88.
+    // Her holds as played (#344), a new hive's front advances on Lilith: sharper stingers take her next cell soonest, twice, at 88 and then 132.
     const saving = saved(90);
     const { state, bought } = buyStrength(saving, saving.clock!);
-    expect(bought).toEqual(['foragers', 'craft']);
-    expect(saving.honey.sub(state.honey).toNumber()).toBe(176);
+    expect(bought).toEqual(['stingers', 'stingers']);
+    expect(saving.honey.sub(state.honey).toNumber()).toBe(220);
   });
 
   it('buys nothing when no purchase takes ground sooner than buying nothing', () => {

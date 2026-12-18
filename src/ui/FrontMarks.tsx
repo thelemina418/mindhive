@@ -3,10 +3,12 @@
  * hive, Seen on the map; #341) until the redraw (#345): on each edge of the
  * front, the soldiers striking across it against how many may (`4/4`); on
  * each elite of hers, its kind, from the first tending; on the cell the push
- * points at, the soldiers harrying it. Each carries data attributes for
- * tests and the measure script.
+ * points at, the soldiers harrying it. On a shell that sends husks (#344),
+ * on each of the hive's cells of the front its walls standing full against
+ * what it can hold (`2/3`), and on each cell a husk flies at, `husk · 5 s`.
+ * Each carries data attributes for tests and the measure script.
  */
-import { elitesOf, strikePlanOf, type GameState, type Shell } from '../engine/engine';
+import { elitesOf, frontWalls, strikePlanOf, type GameState, type Shell } from '../engine/engine';
 import { centre } from './geometry';
 
 /** A cell's centre on the map, by its key. */
@@ -26,6 +28,8 @@ export function FrontMarks({ state, shell, faint }: { state: GameState; shell: S
   const plan = faint ? null : strikePlanOf(state);
   const elites = Object.entries(elitesOf(shell)).filter(([key]) => state.map.cells[key]?.side === 'shell');
   const lead = plan?.lead ?? null;
+  const walls = faint ? [] : frontWalls(state);
+  const husks = faint ? [] : state.husks.flying;
   return (
     <g class="front-marks" aria-hidden="true">
       {elites.map(([key, kind]) => {
@@ -46,6 +50,22 @@ export function FrontMarks({ state, shell, faint }: { state: GameState; shell: S
           );
         }),
       )}
+      {walls.map((w) => {
+        const c = centreOf(w.key);
+        return (
+          <text key={`walls-${w.key}`} class={w.stands ? 'walls' : 'walls weak'} data-walls={w.key} data-full={w.full} data-cap={w.cap} x={c.x.toFixed(2)} y={(c.y + 11).toFixed(2)}>
+            {`${w.full}/${w.cap}`}
+          </text>
+        );
+      })}
+      {husks.map((h, i) => {
+        const c = centreOf(h.target);
+        return (
+          <text key={`husk-${i}`} class="husk" data-husk={h.target} data-left={h.left} x={c.x.toFixed(2)} y={(c.y - 9).toFixed(2)}>
+            {`husk · ${h.left} s`}
+          </text>
+        );
+      })}
       {plan && lead !== null && plan.harriers > 0 && (
         <text class="harried" data-harried={lead} data-harriers={plan.harriers} x={centreOf(lead).x.toFixed(2)} y={(centreOf(lead).y - 9).toFixed(2)}>
           {`harried · ${plan.harriers}`}
