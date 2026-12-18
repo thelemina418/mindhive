@@ -9,6 +9,7 @@ import { breathe, endBreather, skipBreather, takeBreather } from './breather';
 import { permits } from './permits';
 import { seeOpening } from './opening';
 import { seeCarried } from './carried';
+import { seeBeganAgain } from './began-again';
 import { noteConcepts, readEntry } from './grimoire';
 import { play } from './play';
 import { setPush } from './orders';
@@ -63,7 +64,7 @@ export { heldGround, returnReport, reportStart, toHeart, type ReportLine, type R
 export { goal } from './goal';
 export { bounty, bountyNow, defeatsOf, opens, paid, showsJelly } from './ladder';
 export { nextUp, showsSwarm, swarmAsks } from './swarm';
-export { highestNumberedOpen, ladderReadout, shellReadout, type ShellReadout } from './bivouac';
+export { begin, highestNumberedOpen, ladderReadout, shellReadout, type ShellReadout } from './bivouac';
 export { queenReadout, type PowerReadout } from './queen-readout';
 export { MOST_LEVELS, POWER_NAMES } from './queen';
 export { isVowId, showsVows, vowReadout, vowsNow, type VowReadout } from './vows';
@@ -73,6 +74,7 @@ export { kindsOffered, mayBuyLevel, SEVERAL, showsStrength, strengthReadout, typ
 export { wholeMinutes } from './minutes';
 export { seeOpening, showsOpening } from './opening';
 export { carriedDeedsOn, carriedLines, carriedOn, carriedReadout, seeCarried, showsCarried, type CarriedPlate } from './carried';
+export { beganAgainLines, showsBeganAgain } from './began-again';
 export { byLaterShell, CONCEPTS, FLAGGED, grimoireEntries, hasUnseen, NO_GRIMOIRE, type Concept, type Flagged, type Grimoire, type GrimoireEntry, type LaterShell } from './grimoire';
 
 /**
@@ -127,6 +129,8 @@ export function apply(state: GameState, action: Action): GameState {
       return seeOpening(state);
     case 'seeCarried':
       return seeCarried(state);
+    case 'seeBeganAgain':
+      return seeBeganAgain(state);
     case 'readEntry':
       return readEntry(state, action.concept);
     case 'setCastes':

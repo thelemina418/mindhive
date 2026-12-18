@@ -9,6 +9,7 @@ import { changedPlan, mayBegin } from './plan';
 import { breatherLength } from './breather';
 import { showsOpening } from './opening';
 import { showsCarried } from './carried';
+import { showsBeganAgain } from './began-again';
 import { mayRead } from './grimoire';
 import { mayPush } from './orders';
 import { mayCapped, mayCastes, mayFirst, mayMoveBees, mayWant } from './caste-mix';
@@ -86,6 +87,7 @@ const RULES: { readonly [T in Action['type']]: Rule<T> } = {
   setMute: { waits: ANY, legal: always },
   seeOpening: { waits: ANY, legal: (s) => showsOpening(s) },
   seeCarried: { waits: ANY, legal: (s) => showsCarried(s) },
+  seeBeganAgain: { waits: ANY, legal: (s) => showsBeganAgain(s) },
   readEntry: { waits: ANY, legal: (s, a) => mayRead(s, a.concept) },
   setCastes: { waits: TENDING, legal: (s, a) => mayCastes(s, a.soldiers) },
   setCapped: { waits: TENDING, legal: (s, a) => mayCapped(s, a.capped) },

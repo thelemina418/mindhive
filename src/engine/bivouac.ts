@@ -12,7 +12,7 @@ import { startingBrood, startingHoney } from './queen';
 import { vowBrood } from './vows';
 import { heldNow } from './habits';
 import { add, D } from './num';
-import { attempt, DEFAULT_ORDERS, inBivouac, type GameState } from './state';
+import { attempt, DEFAULT_ORDERS, inBivouac, type AttemptField, type GameState, type Orders, type Queen, type VowId } from './state';
 
 /** Whether `shell` may be chosen now: in the bivouac, open, and not already chosen. */
 export const mayChoose = (state: GameState, shell: ShellId): boolean => inBivouac(state) && state.bivouac.shell !== shell && opens(state.ladder.defeats, shell);
@@ -37,20 +37,36 @@ export function chooseShell(state: GameState, shell: ShellId): GameState {
  */
 export function leaveBivouac(state: GameState): GameState {
   if (!inBivouac(state)) return state;
-  const { bivouac: b, queen } = state;
-  const begun = attempt(state.map.seed, b.shell, startingBrood(queen) * vowBrood(b.vows));
+  const b = state.bivouac;
   return {
     ...state,
-    ...begun,
-    honey: add(begun.honey, D(startingHoney(queen))),
+    ...begin(state, b.shell, b.vows),
     ladder: { ...state.ladder, shell: b.shell },
     vows: b.vows,
     bivouac: null,
+    // "Since the bivouac" starts now: the planets holding a habit as it is left have held one since.
+    heldSinceBivouac: heldNow(state),
+  };
+}
+
+/**
+ * What an attempt on `shell` under `vows` begins with, laid out from
+ * `state`'s seed (spec 06, Leaving): a new attempt (`attempt`) of Fecund's
+ * brood, Ascesis's smaller; Viaticum's honey beside its own; a new
+ * attempt's caste mix, the push and the rally marker kept (a marker off the
+ * new ground cleared); and Temenos's mark, unspent, if she holds it.
+ * Leaving the bivouac begins one, and so does a save whose attempt was in
+ * progress when the tended hive arrived (#350).
+ */
+export function begin(state: { readonly map: Pick<GameState['map'], 'seed'>; readonly queen: Queen; readonly orders: Pick<Orders, 'push' | 'rally'> }, shell: ShellId, vows: readonly VowId[]): Pick<GameState, AttemptField | 'orders'> {
+  const { queen } = state;
+  const begun = attempt(state.map.seed, shell, startingBrood(queen) * vowBrood(vows));
+  return {
+    ...begun,
+    honey: add(begun.honey, D(startingHoney(queen))),
     // The caste mix starts as a new attempt's (spec 04, The tended hive, Orders); the push and the rally marker are kept.
     orders: rallyOn({ ...DEFAULT_ORDERS, push: state.orders.push, rally: state.orders.rally }, begun.map.cells),
     temenos: queen.temenos > 0 ? 'unspent' : 'none',
-    // "Since the bivouac" starts now: the planets holding a habit as it is left have held one since.
-    heldSinceBivouac: heldNow(state),
   };
 }
 

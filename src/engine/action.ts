@@ -38,6 +38,8 @@ export type Action =
   | { readonly type: 'seeOpening'; readonly at: number }
   /** The carried plate's dismiss control: it never shows again. */
   | { readonly type: 'seeCarried'; readonly at: number }
+  /** The plate of an attempt begun again: dismissed, it never shows again. */
+  | { readonly type: 'seeBeganAgain'; readonly at: number }
   /** A Grimoire entry read: its unseen dot clears. */
   | { readonly type: 'readEntry'; readonly concept: Concept; readonly at: number }
   /** The caste mix: the soldiers' share of the workers and soldiers, in whole percent, kept every second. */

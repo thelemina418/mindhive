@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { SaveStorage } from './store';
-import { HEART, initialState, shellOf, startingHusks, TUNING, type GameState } from '../engine/engine';
+import { begin, initialState, type GameState } from '../engine/engine';
 import { D } from '../engine/num';
 
 export const KEY = 'mindhive.hive';
@@ -65,12 +65,17 @@ export const UNREADABLE: Record<string, string> = {
 };
 
 /**
- * `state` as version 18 of the save loads it from an older save (#344): on a shell that sends husks,
- * every held cell but the Heart walled full, and her husks started afresh.
+ * `state` as version 19 of the save loads it from an older save made
+ * mid-attempt (#350): its attempt begun again on the same shell as the
+ * engine begins one (`begin`), a session's and a report's start dropped, and
+ * the plate owed.
  */
-export function pushedBack(state: GameState): GameState {
-  const shell = shellOf(state);
-  const full = { wax: TUNING.wax.walls * TUNING.wax.wall, scaffolds: TUNING.wax.walls };
-  const walls = shell.husks ? Object.fromEntries(Object.entries(state.map.cells).filter(([key, cell]) => key !== HEART && cell.side === 'hive').map(([key]) => [key, full])) : {};
-  return { ...state, walls, husks: startingHusks(shell) };
+export function begunAgain(state: GameState): GameState {
+  return {
+    ...state,
+    ...begin(state, state.ladder.shell, state.vows),
+    session: { ...state.session, from: null },
+    report: state.report && (({ from: _, ...rest }) => rest)(state.report),
+    beganAgain: 'owed',
+  };
 }

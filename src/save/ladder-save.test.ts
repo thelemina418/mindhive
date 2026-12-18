@@ -2,10 +2,11 @@ import { describe, expect, it } from 'vitest';
 import { createSaveStore } from './store';
 import { encode } from './codec';
 import { importBuilt } from './built-import';
-import { advance, advanceTo, initialState, returnReport, type GameState } from '../engine/engine';
+import { advance, advanceTo, initialState, type GameState } from '../engine/engine';
 import { lastCell as lastCellOf } from '../engine/ground.test-helper';
 import { acted, habited } from '../engine/cadence.test-helper';
-import { BUILT_V30, fakeStorage, KEY, pushedBack } from './store.test-helper';
+import { begunAgain, BUILT_V30, fakeStorage, KEY } from './store.test-helper';
+import { SAVE_VERSION } from './migrations';
 
 const MIN = 60_000;
 
@@ -53,8 +54,8 @@ describe('version 9 of the save: the ladder', () => {
     expect(loaded.queen).toEqual({ fecund: 0, viaticum: 0, quickening: 0, temenos: 0 });
     expect(loaded.vows).toEqual([]);
     expect(loaded.bivouac).toBeNull();
-    // Version 15 keeps no cell levels.
-    expect(loaded).toEqual(pushedBack({ ...ended, levels: {} }));
+    // Version 19 begins the attempt again (#350).
+    expect(loaded).toEqual(begunAgain(ended));
   });
 
   it('records on each session in a version 8 history its habit’s planet, ☉ for none: no habit had been re-attuned', () => {
@@ -67,7 +68,7 @@ describe('version 9 of the save: the ladder', () => {
     const state = playedOn('ghagsheblah');
     expect(Object.keys(state.map.cells)).toHaveLength(101);
     const text = createSaveStore(fakeStorage()).exportText(state);
-    expect(JSON.parse(text).version).toBe(18);
+    expect(JSON.parse(text).version).toBe(SAVE_VERSION);
     expect(createSaveStore(fakeStorage()).importText(text)).toEqual({ ok: true, state });
   });
 
@@ -92,7 +93,7 @@ describe('version 9 of the save: the ladder', () => {
         { ...fresh, ladder: { shell: 'lilith', defeats: [{ shell: bad as never, vows: [], credited: 0 }] } },
       ];
       for (const state of wrong) {
-        const text = JSON.stringify({ format: 'hive', version: 9, revision: 1, savedAt: 0, state: encode(state) });
+        const text = JSON.stringify({ format: 'hive', version: SAVE_VERSION, revision: 1, savedAt: 0, state: encode(state) });
         expect(createSaveStore(fakeStorage()).importText(text), bad).toEqual({ ok: false, refusal: 'unreadable' });
       }
     }
@@ -113,7 +114,7 @@ describe('version 9 of the save: the ladder', () => {
       { ...fresh, vows: [3 as never] },
     ];
     for (const state of wrong) {
-      const text = JSON.stringify({ format: 'hive', version: 9, revision: 1, savedAt: 0, state: encode(state) });
+      const text = JSON.stringify({ format: 'hive', version: SAVE_VERSION, revision: 1, savedAt: 0, state: encode(state) });
       expect(createSaveStore(fakeStorage()).importText(text)).toEqual({ ok: false, refusal: 'unreadable' });
     }
   });
@@ -131,18 +132,8 @@ describe('version 9 of the save: the ladder', () => {
     const loaded = createSaveStore(fakeStorage({ [KEY]: v8(fell) })).load()!;
     expect(loaded.ladder).toEqual({ shell: 'lilith', defeats: [{ shell: 'lilith', vows: [], credited: 600 }] });
     expect(loaded.jelly.toNumber()).toBe(10);
-    // Version 8 had no cell levels: version 15's migration starts them empty (#340).
-    expect(loaded).toEqual(pushedBack({ ...fell, levels: {} }));
-  });
-
-  it('keeps a version 8 report of Lilith’s fall showing her bounty and no tribute', () => {
-    const start = acted(advanceTo(lastCell(), 0), { type: 'beginFocus', habit: null, minutes: 25, at: 0 });
-    const ended = acted(advanceTo(start, 20 * MIN), { type: 'endFocus', at: 20 * MIN });
-    const loaded = createSaveStore(fakeStorage({ [KEY]: v8(ended) })).load()!;
-    expect(loaded.report?.from?.jelly.toNumber()).toBe(0);
-    const kinds = returnReport(loaded).map((l) => l.kind);
-    expect(kinds).toContain('bounty');
-    expect(kinds).not.toContain('tribute');
+    // Version 19 begins the attempt again on Lilith, her defeat and bounty kept (#350).
+    expect(loaded).toEqual(begunAgain(fell));
   });
 
   it('round-trips a session’s start with its royal jelly', () => {
