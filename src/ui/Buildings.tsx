@@ -24,9 +24,11 @@ export interface BuildingsProps {
   now: () => number;
   /** The kind armed for placement, or null: UI state, never saved. */
   armed: Signal<BuildingKind | null>;
+  /** Whether the champions' line shows: once the page has disclosed it (#346); unnamed, while the hive has room for a champion or has one. */
+  champions?: boolean;
 }
 
-export function Buildings({ state: s, dispatch, now, armed }: BuildingsProps) {
+export function Buildings({ state: s, dispatch, now, armed, champions = showsChampions(s) }: BuildingsProps) {
   const readout = buildingsReadout(s);
   const tending = waitsFor(s, 'place') === null;
   const send = sender(s, dispatch, now);
@@ -49,7 +51,7 @@ export function Buildings({ state: s, dispatch, now, armed }: BuildingsProps) {
         <Point state={s} send={send} />
       </p>
       <Levels state={s} send={send} />
-      {showsChampions(s) && <Champions state={s} send={send} />}
+      {champions && <Champions state={s} send={send} />}
     </section>
   );
 }
