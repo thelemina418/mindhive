@@ -19,11 +19,12 @@ import { add, D, gte, sub } from './num';
 import { points, pointsUsed, price } from './buildings';
 import { harvestOrder, harvestRate, hatchRate } from './hive';
 import { castesOf, hatchInto, roomIn, wholeBees, type Room } from './caste-mix';
-import { builderPosts, builtUp, warmthOf, wayToFront, type BuilderPost } from './warmth';
-import { byKey, fallen, frontOf, pushKey, shellRecovery, spurStrike, strikableFront, strikeOn, type FrontCell, type PushKey } from './front';
+import { builderPosts, builtUp, warmthOf, wayToFront, type BuilderPost, type Warmth } from './warmth';
+import { byKey, fallen, frontOf, shellRecovery, spurStrike } from './front';
+import { strikePlan, type StrikePlan } from './strike';
 import { depthOf, fullShellHold, heartOf, type Cell } from './map';
 import { shellOf, type Shell } from './shells';
-import { rallyInEffect } from './rally';
+import { scattered } from './rally';
 import { defeat, tribute } from './ladder';
 import { harvesting, rateFactor } from './blessings';
 import { allowanceTotal, builderWork, honeyPerWorker, strikePerSoldier } from './strength';
@@ -33,14 +34,15 @@ import type { BuildingKind, Buildings, CellLevels, GameState, VowId } from './st
 
 const STEP_MS = 1000;
 
-/** A shell cell the steps work on: on the front, or short of its full hold. Holds are plain numbers within a play. */
-interface ShellCell extends FrontCell {
+/** A shell cell the steps work on: on the front, or short of its full hold, with its recovery before harrying. Holds are plain numbers within a play. */
+interface ShellCell {
+  readonly key: string;
   readonly full: number;
   readonly recovery: number;
-  readonly onFront: boolean;
+  hold: number;
 }
 
-/** The shell cells a play works on: the front, and every shell cell recovering, at the recovery `vows` and ☿'s blessing (`expansion`) leave it. */
+/** The shell cells a play works on: the front, and every shell cell recovering, at the recovery a mending elite, `vows` and ☿'s blessing (`expansion`) leave it. */
 function shellCells(shell: Shell, cells: Readonly<Record<string, Cell>>, front: readonly string[], vows: readonly VowId[], expansion: number): ShellCell[] {
   const onFront = new Set(front);
   const out: ShellCell[] = [];
@@ -48,7 +50,7 @@ function shellCells(shell: Shell, cells: Readonly<Record<string, Cell>>, front: 
     if (cell.side !== 'shell') continue;
     const full = fullShellHold(shell, key).toNumber();
     const hold = cell.hold.toNumber();
-    if (onFront.has(key) || hold < full) out.push({ key, depth: depthOf(shell, key), full, recovery: shellRecovery(shell, key, vows, expansion), onFront: onFront.has(key), hold });
+    if (onFront.has(key) || hold < full) out.push({ key, full, recovery: shellRecovery(shell, cells, key, vows, expansion), hold });
   }
   return out;
 }
@@ -103,6 +105,7 @@ export function play(state: GameState, seconds: number): GameState {
   const heart = heartOf(shell);
   const cells: Record<string, Cell> = { ...state.map.cells };
   const { orders } = state;
+  let rally = orders.rally;
   // Strength changes only in tending, so between calls: read once here, it holds for the whole play. So do the allowance and the blessings: focus splits a call where a planet reaches a level and plays each part at the levels it starts at (`creditAndPlay`), so a level counts from the next played second.
   const each = strikePerSoldier(state);
   const perWorker = honeyPerWorker(state.strength);
@@ -131,11 +134,14 @@ export function play(state: GameState, seconds: number): GameState {
   let building: BuilderPost[] = [];
   let way: ReadonlySet<string> = new Set();
   let hatch = hatchRate(nurses, state.strength, state.queen, state.vows, hatching);
-  // The push's key for each cell worth striking, kept with it: the deposits' depend on the ground.
-  let by: PushKey = () => 0;
-  // Each struck cell's spur factor, kept with it: the buildings change only with a survey.
+  // The warmth over the held ground, each front cell's spur factor and the cells worked by key, kept with the ground; the strike, kept until the ground or the soldiers change.
+  let warm: Warmth = warmthOf(shell, cells, levels);
   let spurred: (key: string) => number = () => 1;
-  let strikable: ShellCell[] = [];
+  let onKey = new Map<string, ShellCell>();
+  let plan: StrikePlan | null = null;
+  let planned = -1;
+  const aimed = (soldiers: number): StrikePlan =>
+    strikePlan(shell, cells, soldiers, { warmth: warm, push: orders.push, rally: scattered(state) ? null : rally, each, spurred, recovery: (k) => onKey.get(k)!.recovery, hold: (k) => onKey.get(k)!.hold });
   const posted = (): void => {
     building = builderPosts(shell, cells, levels, way, builders, work);
   };
@@ -146,15 +152,13 @@ export function play(state: GameState, seconds: number): GameState {
     front = frontOf(shell, cells);
     worked = shellCells(shell, cells, front, state.vows, expansion);
     room = roomIn(shell, cells, levels, buildings);
-    way = wayToFront(shell, cells, warmthOf(shell, cells, levels), front);
+    warm = warmthOf(shell, cells, levels);
+    way = wayToFront(shell, cells, warm, front);
     posted();
-    const onKey = new Map(worked.map((c) => [c.key, c]));
-    strikable = strikableFront(shell, cells, (key) => onKey.get(key)!, front);
-    const key = pushKey(shell, cells, orders.push, rallyInEffect(state));
-    const keys = new Map(strikable.map((c) => [c.key, key(c.key)]));
-    by = (k) => keys.get(k)!;
-    const spurs = new Map(strikable.map((c) => [c.key, spurStrike(shell, buildings, c.key)]));
+    onKey = new Map(worked.map((c) => [c.key, c]));
+    const spurs = new Map(front.map((k) => [k, spurStrike(shell, buildings, k)]));
     spurred = (k) => spurs.get(k)!;
+    plan = null;
     workers = -1;
   };
   let workers = -1;
@@ -192,10 +196,16 @@ export function play(state: GameState, seconds: number): GameState {
       writeBack(cells, worked);
       survey();
     }
-    // 4. Strike, and 5. take.
+    // 4. Strike across the edges, and 5. take.
+    if (plan === null || planned !== bees.soldiers) {
+      plan = aimed(bees.soldiers);
+      planned = bees.soldiers;
+    }
+    const struck = plan;
     const taken = new Set<string>();
-    for (const { key, strike } of strikeOn(strikable, bees.soldiers, by, each, spurred)) {
-      const c = strikable.find((s) => s.key === key)!;
+    for (const { key, strike } of struck.front) {
+      if (strike === 0) continue;
+      const c = onKey.get(key)!;
       c.hold -= strike;
       if (c.hold <= 0) taken.add(key);
     }
@@ -203,6 +213,8 @@ export function play(state: GameState, seconds: number): GameState {
       writeBack(cells, worked);
       // A cell taken keeps the level it had, if the hive held it before (`levels` is kept beside the map).
       for (const key of taken) cells[key] = { ...cells[key]!, side: 'hive', hold: D(TUNING.holds.hive) };
+      // The rally marker clears when its cell is taken (spec 04, The tended hive, Orders).
+      if (rally !== null && taken.has(rally)) rally = null;
       gained = played;
       cellsTaken += taken.size;
       if (taken.has(heart)) {
@@ -214,8 +226,8 @@ export function play(state: GameState, seconds: number): GameState {
       }
       survey();
     }
-    // 6. Recover: her cells.
-    for (const c of worked) if (c.hold < c.full) c.hold = Math.min(c.full, c.hold + c.recovery);
+    // 6. Recover: her cells, the harried one less.
+    for (const c of worked) if (c.hold < c.full) c.hold = Math.min(c.full, c.hold + (c.key === struck.lead ? c.recovery * (1 - struck.cut) : c.recovery));
     // Deployment, at most one a step: the site nearest the Heart whose ground is held and whose honey and points are free.
     if (ready.length === 0 || !gte(honey, cheapest)) continue;
     const site = ready.find((c) => gte(honey, c.price))!;
@@ -233,6 +245,7 @@ export function play(state: GameState, seconds: number): GameState {
     ...state,
     ...(won && { ladder: won.ladder, jelly: won.jelly }),
     honey,
+    ...(rally !== orders.rally && { orders: { ...orders, rally } }),
     buildings,
     sites,
     levels,

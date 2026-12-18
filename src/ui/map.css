@@ -33,6 +33,29 @@
   pointer-events: none;
 }
 
+/* The strike across edges, written plainly until the redraw (#341, #345): soldiers per edge, elites, harriers. */
+.map .front-marks text {
+  font-size: 4.5px;
+  text-anchor: middle;
+  dominant-baseline: middle;
+  pointer-events: none;
+}
+
+.map .front-marks .edge {
+  fill: var(--hive);
+  opacity: 0.55;
+}
+
+.map .front-marks .edge.striking {
+  opacity: 1;
+}
+
+.map .front-marks .elite,
+.map .front-marks .harried {
+  fill: var(--shell-dark);
+  font-size: 5px;
+}
+
 /* A cell takes a click anywhere inside it, the gaps between comb walls included. */
 .map .hit {
   fill: transparent;

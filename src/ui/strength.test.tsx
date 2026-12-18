@@ -15,13 +15,13 @@ const MIN = 60_000;
  * Writing habit (h1) and nothing placed, so the honey a session makes is
  * saved for strength.
  */
-function play() {
+function play(shell: 'lilith' | 'propylaia' = 'lilith') {
   let t = 0;
   const steps: Action[] = [
     { type: 'seeOpening', at: 0 },
     { type: 'createHabit', name: 'Writing', planet: 'Moon', at: 0 },
   ];
-  const host = createHost(steps.reduce(apply, advanceTo(initialState(0, 'lilith'), 0)), t);
+  const host = createHost(steps.reduce(apply, advanceTo(initialState(0, shell), 0)), t);
   const root = document.createElement('div');
   document.body.append(root);
   const selected = signal<string | null>(null);
@@ -79,8 +79,9 @@ describe('the strength panel (spec 05, Made exact #343)', () => {
   it('shows at the first tending, four kinds each with its next level, the next five and all the honey covers', () => {
     const app = play();
     expect(app.host.state.value.honey.toNumber()).toBe(160);
-    // 6 workers × 0.1 honey; 2 builders × 1 work; 4 soldiers × 1 strike; 1 bee in 300 s is 12 an hour. A level adds 5% of each.
-    expect(rows(app.root)).toEqual(['Foragers · 0 · honey +5% · 0.6 → 0.63/s', 'Craft · 0 · building +5% · 2 → 2.1/s', 'Stingers · 0 · strike +5% · 4 → 4.2/s', 'Brood · 0 · hatching +5% · 12 → 12.6/h']);
+    // 6 workers × 0.1 honey; 2 builders × 1 work; 1 bee in 300 s is 12 an hour. A level adds 5% of each. Lilith's cold front
+    // holds against the 4 soldiers: they strike nothing, and 5% more of nothing is nothing (#341).
+    expect(rows(app.root)).toEqual(['Foragers · 0 · honey +5% · 0.6 → 0.63/s', 'Craft · 0 · building +5% · 2 → 2.1/s', 'Stingers · 0 · strike +5% · 0 → 0/s', 'Brood · 0 · hatching +5% · 12 → 12.6/h']);
     // On Lilith: 88, and 88 + 132 + 198 + 297 + 446 for five; 160 honey covers one.
     const each = [
       ['88 honey', false],
@@ -133,7 +134,8 @@ describe('the strength panel (spec 05, Made exact #343)', () => {
   });
 
   it('strikes with the stingers in the Inspector’s strike line', () => {
-    const app = play();
+    // On Propylaia, where the 4 strike 1,1 (#341).
+    const app = play('propylaia');
     const [key, strike] = Object.entries(strikes(app.host.state.value)).sort((a, b) => b[1] - a[1])[0]!;
     button(app.root, 'Stingers').click();
     app.pass(16);

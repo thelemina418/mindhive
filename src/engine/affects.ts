@@ -6,8 +6,8 @@
  * marks never say more or less than the play does. Pure.
  */
 import { neighbours } from './map';
-import { fortCovers, frontOf, spurStrike } from './front';
-import { nectaryHoney, strikerPost, strikes } from './hive';
+import { fortCovers, spurStrike } from './front';
+import { nectaryHoney, strikePlanOf } from './hive';
 import { shellOf } from './shells';
 import type { BuildingKind, GameState } from './state';
 
@@ -38,15 +38,13 @@ export function affects(state: GameState, kind: BuildingKind, key: string): stri
 }
 
 /**
- * The cells a front cell's contest comes from: on hers, the post the soldiers
- * strike it from, while they strike it. Nothing presses the hive's own front
+ * The cells a front cell's contest comes from: on hers, the held cells the
+ * soldiers strike it from across its edges, while they strike it. Nothing presses the hive's own front
  * until her husks come (#344), and nothing off the front is contested.
  */
 export function attackers(state: GameState, key: string): string[] {
-  const shell = shellOf(state);
-  const cells = state.map.cells;
-  if (frontOf(shell, cells).includes(key) && (strikes(state)[key] ?? 0) > 0) return [strikerPost(shell, cells, key)];
-  return [];
+  const struck = strikePlanOf(state).front.find((c) => c.key === key && c.strike > 0);
+  return struck ? struck.edges.filter((e) => e.soldiers > 0).map((e) => e.from) : [];
 }
 
 /** The cells the map lightly marks for the cell `key` pointed at: its building's (`affects`) and, on the front, its attackers; never `key` itself, which is lifted. */

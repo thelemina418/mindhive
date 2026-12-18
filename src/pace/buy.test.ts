@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { advanceTo, mapCells, type GameState } from '../engine/engine';
-import { crafted, LILITH, LILITH_HEART } from '../engine/ground.test-helper';
+import { advanceTo, type GameState } from '../engine/engine';
+import { crafted, lastCell } from '../engine/ground.test-helper';
 import { D } from '../engine/num';
 import { saved } from '../engine/saved.test-helper';
 import { acted } from '../engine/cadence.test-helper';
@@ -14,8 +14,9 @@ const kinds = (s: GameState) => ({ levels: s.strength.levels, points: s.strength
 
 describe('the plain player buys strength (spec 05, Pace runner)', () => {
   it('buys the purchase that takes ground soonest: an army’s next cell falls sooner to sharper stingers', () => {
-    // 400 bees, the cap off: 160 soldiers take Lilith's first cells within minutes, so 5% more strike takes the next one sooner; no other kind's level moves the strike.
-    const army = acted(tending(crafted({}, 400), 500), { type: 'setCapped', capped: false, at: 0 });
+    // 400 bees on Propylaia, the cap off: every edge of her front full and harrying at its most, so 5% more strike takes the
+    // next cell sooner; no other kind's level moves the strike. (On Lilith a new hive's cold front holds against any army, #341.)
+    const army = acted(tending(crafted({}, 400, 'propylaia'), 500), { type: 'setCapped', capped: false, at: 0 });
     const { state, bought } = buyStrength(army, 0);
     expect(bought[0]).toBe('stingers');
     expect(state.strength.levels.stingers).toBeGreaterThanOrEqual(1);
@@ -32,7 +33,7 @@ describe('the plain player buys strength (spec 05, Pace runner)', () => {
   });
 
   it('pays for each through `apply`: the honey falls by the prices paid', () => {
-    // Lilith stalls on the old strike until #341, so no purchase takes ground: two fallbacks, each a first level at 88.
+    // Lilith's cold front stalls a new hive (#341), so no purchase takes ground: two fallbacks, each a first level at 88.
     const saving = saved(90);
     const { state, bought } = buyStrength(saving, saving.clock!);
     expect(bought).toEqual(['foragers', 'craft']);
@@ -40,9 +41,8 @@ describe('the plain player buys strength (spec 05, Pace runner)', () => {
   });
 
   it('buys nothing when no purchase takes ground sooner than buying nothing', () => {
-    // Lilith's heart, struck down to a hold of 1, falls in the first second whatever is bought.
-    const cells = Object.fromEntries(mapCells(LILITH).map(({ key }) => [key, key === LILITH_HEART ? { hold: D(1) } : { side: 'hive' as const, yield: 1 as const }]));
-    const { state, bought, fallbacks } = buyStrength(tending(crafted(cells, 400), 20000), 0);
+    // Lilith's last cell, her heart struck down to a hold of 0.01, falls in the first second whatever is bought.
+    const { state, bought, fallbacks } = buyStrength(tending(lastCell('lilith'), 20000), 0);
     expect(bought).toEqual([]);
     expect(fallbacks).toBe(0);
     expect(state.honey.toNumber()).toBe(20000);

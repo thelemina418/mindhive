@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { advanceTo, apply, frontWord, grimoireEntries, hasUnseen, initialState, strikes, type GameState } from './engine';
+import { advanceTo, apply, frontWord, grimoireEntries, hasUnseen, initialState, strikePlanOf, type GameState } from './engine';
 import { acted, focusing, habited } from './cadence.test-helper';
+
 import { crafted } from './ground.test-helper';
 import { D, ZERO } from './num';
 
@@ -118,10 +119,10 @@ describe('the Grimoire’s entries (spec 03, Grimoire)', () => {
     const { shows, listedAt } = firstShown('Stall', 0, 12);
     expect(shows).toBe(10);
     expect(listedAt).toBe(shows);
-    // A struck cell brought down to a hold of 1 by hand falls in the next second: the front reads Advancing, and Stall stays listed.
+    // The cell the push points at brought down to a hold of 0.01 by hand: the soldiers take it outright in the next second, the front reads Advancing, and Stall stays listed.
     const stalled = advanceTo(acted(advanceTo(initialState(0, 'lilith'), 0), { type: 'beginFocus', habit: null, minutes: null, at: 0 }), 12 * MIN);
-    const [key] = Object.keys(strikes(stalled));
-    const weak = { ...stalled, map: { ...stalled.map, cells: { ...stalled.map.cells, [key!]: { ...stalled.map.cells[key!]!, hold: D(1) } } } };
+    const key = strikePlanOf(stalled).lead;
+    const weak = { ...stalled, map: { ...stalled.map, cells: { ...stalled.map.cells, [key!]: { ...stalled.map.cells[key!]!, hold: D(0.01) } } } };
     const gained = advanceTo(weak, 12 * MIN + 1000);
     expect(frontWord(gained)).toBe('Advancing');
     expect(listed(gained)).toContain('Stall');

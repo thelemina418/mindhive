@@ -87,13 +87,14 @@ describe('bees on the map (spec 02, Bees)', () => {
   });
 
   it('marks each cell with its notch count', () => {
-    // 500 bees on a new game's ground (by hand: the brood no play reaches), the cap off: round(40% × 500) = 200 soldiers.
-    // Propylaia's front cells recover 0.002 × 10 484.784 = 20.97/s each. The three first in the strike's order take
-    // 60/25/15%: 0,2 120/s (÷ 20.97 = 5.7, three notches), 1,1 50/s (2.4, two), 2,-1 30/s (1.4, two); 2,-2 and 2,0 none.
+    // 500 bees on a new game's ground (by hand: the brood no play reaches), the cap off: round(40% × 500) = 200 soldiers,
+    // past the front's room. Each of her front cells recovers 0.0025 × 1 000 = 2.5/s; every edge gets its 4 at warmth 0.7
+    // (#341). 1,1, the lead, is struck across two edges, 5.6/s, against a recovery harried to half, 1.25/s (4.5, three
+    // notches); the rest across one or two, 2.8 or 5.6/s (÷ 2.5 = 1.1 or 2.2, two).
     const s = acted({ ...initialState(11), hive: { ...initialState(11).hive, ...broodOf(500) } }, { type: 'setCapped', capped: false, at: 0 });
     const { root } = draw(s);
     const notched = (key: string) => root.querySelector(`[data-cell="${key}"]`)!.getAttribute('data-notches');
-    expect(['0,2', '1,1', '2,-1', '2,-2', '2,0'].map(notched)).toEqual(['3', '2', '2', '0', '0']);
+    expect(['0,2', '1,1', '2,-1', '2,-2', '2,0'].map(notched)).toEqual(['2', '3', '2', '2', '2']);
     expect(notched(HEART)).toBe('0');
   });
 

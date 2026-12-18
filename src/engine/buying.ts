@@ -4,8 +4,9 @@
  * `play` and the pace runner share one rule. Pure.
  */
 import { gte, sub } from './num';
-import { levelPrice, levelsCovered, levelsPrice, pointPrice, strikePerSoldier } from './strength';
-import { bees, buildersNow, hatchingNow, honeyRate } from './hive';
+import { levelPrice, levelsCovered, levelsPrice, pointPrice } from './strength';
+import { buildersNow, hatchingNow, honeyRate, strikePlanOf } from './hive';
+import { struckIn } from './strike';
 import { shellOf } from './shells';
 import { TUNING } from './tuning';
 import { STRENGTH_KINDS, type GameState, type Strength, type StrengthKind } from './state';
@@ -26,8 +27,8 @@ const EFFECTS: { readonly [K in StrengthKind]: Effect } = {
   foragers: { name: 'Foragers', effect: 'honey', unit: 's', measure: (s, strength) => honeyRate({ ...s, strength }).toNumber() },
   // The work the builders building up do a second, those with a cell to build.
   craft: { name: 'Craft', effect: 'building', unit: 's', measure: (s, strength) => buildersNow({ ...s, strength }).reduce((n, b) => n + b.rate, 0) },
-  // The soldiers' strike per second: what lands on the front whenever anything there is struck.
-  stingers: { name: 'Stingers', effect: 'strike', unit: 's', measure: (s, strength) => bees(s).soldiers * strikePerSoldier(s, strength) },
+  // The soldiers' strike per second on the front now, across its edges at the warmth they stand on (#341).
+  stingers: { name: 'Stingers', effect: 'strike', unit: 's', measure: (s, strength) => Object.values(struckIn(strikePlanOf(s, strength))).reduce((n, x) => n + x, 0) },
   // The brood's growth in an hour, since a second's is thousandths of a bee and a minute's tenths.
   brood: { name: 'Brood', effect: 'hatching', unit: 'h', measure: (s, strength) => 3600 * hatchingNow(s, strength) },
 };

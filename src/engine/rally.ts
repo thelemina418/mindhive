@@ -47,9 +47,9 @@ export function rallyReadout(state: GameState): OrderReadout {
 /** The first of `keys`, equally ranked candidate cells, by `byRally`; null with none. */
 export const nearestRally = (shell: Shell, keys: readonly string[], rally: string | null): string | null => [...keys].sort(byRally(shell, rally))[0] ?? null;
 
-/** Whether `setRally` would change something: a cell of the map or none, and not the marker set. Never on Choronzon, who scatters it. */
+/** Whether `setRally` would change something: a cell of hers or none (spec 04, The tended hive, Orders), and not the marker set. Never on Choronzon, who scatters it. */
 export const mayRally = (state: GameState, rally: string | null): boolean =>
-  !scattered(state) && rally !== state.orders.rally && (rally === null || Object.hasOwn(state.map.cells, rally));
+  !scattered(state) && rally !== state.orders.rally && (rally === null || state.map.cells[rally]?.side === 'shell');
 
 /** `state` with the rally marker set at `rally`, or cleared. A marker first set flags its Grimoire entry. */
 export function setRally(state: GameState, rally: string | null): GameState {

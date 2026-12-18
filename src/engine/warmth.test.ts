@@ -3,9 +3,9 @@ import { advanceTo, bees, honeyRate, initialState, permits, posts, room, warmth,
 import { acted } from './cadence.test-helper';
 import { D } from './num';
 
-/** A new game on Propylaia (seed 5), its clock started at 0, holding `extra` cells of her court as well, and its cell levels as given: ground no play reaches before her strike is built (#341). */
+/** A new game on Propylaia (seed 5), its clock started at 0, holding `extra` cells of her court as well, and its cell levels as given, with the soldiers' share at 0 so the front stands still while the builders work. */
 function court(extra: readonly string[] = [], levels: GameState['levels'] = {}): GameState {
-  const s = advanceTo(initialState(5), 0);
+  const s = acted(advanceTo(initialState(5), 0), { type: 'setCastes', soldiers: 0, at: 0 });
   const cells = { ...s.map.cells };
   for (const k of extra) cells[k] = { ...cells[k]!, side: 'hive', hold: D(100) };
   return { ...s, map: { ...s.map, cells }, levels };
@@ -84,21 +84,22 @@ describe('builders build up the held cells (spec 02, The tended hive, Each step 
 describe('a level feeds its cell’s workers (spec 02, The tended hive, Levels and warmth)', () => {
   it('gives its cell room for one more worker, and each worker there half as much honey again', () => {
     const s = court();
-    // Six workers: four at the Heart, two on 0,1, at 0.1/s each.
+    // Ten workers, no soldiers: four at the Heart, four on 0,1, two on 1,-1, at 0.1/s each.
     expect(room(s).workers).toBe(16);
-    expect(honeyRate(s).toNumber()).toBeCloseTo(0.6, 10);
+    expect(honeyRate(s).toNumber()).toBeCloseTo(1, 10);
     const built = session(s, 0, 75);
-    // 0,1 at level 1 is the richest now: five workers there at 0.15/s, one at the Heart.
+    // 0,1 at level 1 is the richest now: five workers there at 0.15/s, four at the Heart, one on 1,-1.
     expect(room(built).workers).toBe(17);
     expect(posts(built)['0,1']).toMatchObject({ workers: 5 });
-    expect(honeyRate(built).toNumber()).toBeCloseTo(0.85, 10);
+    expect(honeyRate(built).toNumber()).toBeCloseTo(1.25, 10);
   });
 });
 
 describe('ground taken (spec 02, The tended hive, Each step 5)', () => {
   it('is at level 0, or at the level it had if the hive held it before', () => {
-    // 2,0 and 2,-1, two of her front cells, struck down to almost nothing: the strike's first two cells, the lowest hold first. The hive held 2,0 before, at level 2.
-    const s = court([], { '2,0': { level: 2, work: 30 } });
+    // 2,0 and 2,-1, two of her front cells, struck down to almost nothing; 100 bees at 40% fill every edge of the front. The hive held 2,0 before, at level 2.
+    const c = acted(court([], { '2,0': { level: 2, work: 30 } }), { type: 'setCastes', soldiers: 40, at: 0 });
+    const s = { ...c, hive: { ...c.hive, brood: 100 } };
     const cells = { ...s.map.cells, '2,0': { ...s.map.cells['2,0']!, hold: D(0.001) }, '2,-1': { ...s.map.cells['2,-1']!, hold: D(0.002) } };
     const taken = session({ ...s, map: { ...s.map, cells } }, 0, 1);
     expect(taken.map.cells['2,0']!.side).toBe('hive');

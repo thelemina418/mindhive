@@ -4,19 +4,13 @@ import { render } from 'preact';
 import { signal } from '@preact/signals';
 import { App, type View } from './App';
 import { createHost } from './host';
-import { advanceTo, apply, heartOf, initialState, mapCells, shellById, type Action, type Cell, type GameState } from '../engine/engine';
-import { D } from '../engine/num';
-import { crafted } from '../engine/ground.test-helper';
+import { advanceTo, apply, initialState, type Action, type GameState } from '../engine/engine';
+import { lastCell as lastCellOf } from '../engine/ground.test-helper';
+
+const lastCell = (): GameState => lastCellOf('lilith');
 
 const MIN = 60_000;
-const LILITH = shellById('lilith');
 
-/** Lilith (seed 5) with the hive holding every cell but her heart, struck down to a hold of 1: she falls in the first second of play. */
-const lastCell = (): GameState => {
-  const heart = heartOf(LILITH);
-  const cells: Record<string, Partial<Cell>> = Object.fromEntries(mapCells(LILITH).map(({ key }) => [key, key === heart ? { hold: D(1) } : { side: 'hive', yield: 1 }]));
-  return crafted(cells, 400);
-};
 
 /** The App drawn through a host on a fake clock, from `state` with the Opening seen and a Writing habit (h1). */
 function play(state: GameState) {

@@ -150,9 +150,9 @@ describe('raising (spec 04, Placement and sites)', () => {
   });
 
   it('raises a site on the shell’s ground in the step its ground is taken, when it can pay', () => {
-    // 400 bees, none kept, the cap off: 160 soldiers take Lilith's first cells in minutes, as a new game's 4 don't (#340).
+    // 400 bees on Propylaia, none kept: 38 soldiers fill every edge of her front and take her first cells in minutes.
     // Every cell where the hive strikes next marked for a comb: the first taken is raised as it is taken, on the 160 honey she starts with.
-    const s = acted(crafted({}, 400), { type: 'setCapped', capped: false, at: 0 });
+    const s = crafted({}, 400, 'propylaia');
     const front = shellFront(s);
     let step = placed(s, front.map((cell) => ['comb', cell] as const));
     for (let t = 0; t < 600 && step.hive.cellsTaken === s.hive.cellsTaken; t++) step = advance(step, 1, 'focus');

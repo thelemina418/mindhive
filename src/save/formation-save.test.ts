@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { createSaveStore } from './store';
 import { fakeStorage } from './store.test-helper';
-import { groundOf, heartOf, HEART, initialState, layOut, mapCells, shellById, shellOf, type Cell, type GameState } from '../engine/engine';
+import { groundOf, heartOf, HEART, initialState, layOut, mapCells, shellById, shellOf, strikePlanOf, type Cell, type GameState } from '../engine/engine';
 import { rectangle } from '../engine/formation';
 import { D } from '../engine/num';
 import { RECTANGLES_BEFORE_304 } from '../engine/shells';
 import { untimedSession, fallAndSwarm } from '../engine/climb.test-helper';
-import { acted } from '../engine/cadence.test-helper';
+import { builtUp } from '../engine/ground.test-helper';
 
 const MIN = 60_000;
 const GAMALIEL = shellById('gamaliel');
@@ -33,8 +33,9 @@ describe('an attempt saved on a rectangle before #304 (spec 02, Formations)', ()
   });
 
   it('plays on from the map’s own cells, her heart the rectangle’s', () => {
-    // Every bee a soldier, uncapped, so the 400 take ground on the old strike (#341 changes it).
-    const ordered = acted(onRectangle(), { type: 'setCapped', capped: false, at: 0 }, { type: 'setCastes', soldiers: 100, at: 0 });
+    // Her holds beat 4 soldiers to an edge (#341): the cell the push points at, struck down by hand to 0.01, is taken outright.
+    const lead = strikePlanOf(onRectangle()).lead!;
+    const ordered = onRectangle({ [lead]: { hold: D(0.01) } });
     const played = untimedSession(ordered, 0, 20 * MIN);
     expect(shellOf(played)).toBe(RECTANGLE);
     expect(heartOf(shellOf(played))).toBe('15,0');
@@ -44,7 +45,7 @@ describe('an attempt saved on a rectangle before #304 (spec 02, Formations)', ()
 
   it('falls at the rectangle’s heart, and the next attempt lays out her formation', () => {
     const heart = heartOf(RECTANGLE);
-    const last = onRectangle(Object.fromEntries(mapCells(RECTANGLE).map(({ key }) => [key, key === heart ? { hold: D(1) } : { side: 'hive' as const, yield: 1 as const }])));
+    const last = builtUp(onRectangle(Object.fromEntries(mapCells(RECTANGLE).map(({ key }) => [key, key === heart ? { hold: D(0.01) } : { side: 'hive' as const, yield: 1 as const }]))));
     const bivouac = fallAndSwarm(last);
     expect(bivouac.ladder.defeats.map((d) => d.shell)).toContain('gamaliel');
     const next = shellOf(bivouac);

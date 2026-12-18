@@ -2,9 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { createSaveStore } from './store';
 import { encode } from './codec';
 import { importBuilt } from './built-import';
-import { advance, advanceTo, heartOf, initialState, mapCells, returnReport, shellById, type Cell, type GameState } from '../engine/engine';
-import { D } from '../engine/num';
-import { crafted } from '../engine/ground.test-helper';
+import { advance, advanceTo, initialState, returnReport, type GameState } from '../engine/engine';
+import { lastCell as lastCellOf } from '../engine/ground.test-helper';
 import { acted, habited } from '../engine/cadence.test-helper';
 import { BUILT_V30, fakeStorage, KEY } from './store.test-helper';
 
@@ -42,12 +41,8 @@ const playedOn = (shell: GameState['ladder']['shell']): GameState => {
   return acted(advanceTo(start, 20 * MIN), { type: 'endFocus', at: 20 * MIN });
 };
 
-/** Lilith (seed 5) with 600 credited seconds and the hive holding every cell but her heart, struck down to a hold of 1: she falls in the first second played. */
-const lastCell = (): GameState => {
-  const lilith = shellById('lilith');
-  const cells: Record<string, Partial<Cell>> = Object.fromEntries(mapCells(lilith).map(({ key }) => [key, key === heartOf(lilith) ? { hold: D(1) } : { side: 'hive', yield: 1 }]));
-  return { ...crafted(cells, 400), credited: 600 };
-};
+/** Lilith's last cell (`lastCell`) with 600 credited seconds: she falls in the first second played. */
+const lastCell = (): GameState => ({ ...lastCellOf('lilith'), credited: 600 });
 
 describe('version 9 of the save: the ladder', () => {
   it('migrates a version 8 save to attempting Lilith, the rest as it was', () => {
@@ -136,7 +131,8 @@ describe('version 9 of the save: the ladder', () => {
     const loaded = createSaveStore(fakeStorage({ [KEY]: v8(fell) })).load()!;
     expect(loaded.ladder).toEqual({ shell: 'lilith', defeats: [{ shell: 'lilith', vows: [], credited: 600 }] });
     expect(loaded.jelly.toNumber()).toBe(10);
-    expect(loaded).toEqual(fell);
+    // Version 8 had no cell levels: version 15's migration starts them empty (#340).
+    expect(loaded).toEqual({ ...fell, levels: {} });
   });
 
   it('keeps a version 8 report of Lilith’s fall showing her bounty and no tribute', () => {

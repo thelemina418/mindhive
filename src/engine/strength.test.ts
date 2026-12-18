@@ -29,9 +29,10 @@ const at = (kind: StrengthKind, level: number) => ({ ...NO_STRENGTH, levels: { .
 /** A new game on Propylaia at its first tending, with a habit: 160 honey and nothing bought. */
 const firstTending = (): GameState => acted(advanceTo(initialState(0), 0), { type: 'createHabit', name: 'Writing', planet: 'Moon', at: 0 });
 
-/** A 20-minute session saved on Lilith: 7 workers harvesting, 4 builders building three cells up, 5 soldiers striking, about 1 480 honey. */
+/** A 20-minute session saved on Propylaia: workers harvesting, builders building cells up and soldiers striking her front, which on Lilith they couldn't beat (#341). */
 const STRIKING = 20 * MIN;
-const striking = (): GameState => saved(20);
+const striking = (): GameState =>
+  acted(advanceTo(acted(firstTending(), { type: 'beginFocus', habit: 'h1', minutes: 20, at: 0 }), STRIKING), { type: 'endFocus', at: STRIKING }, { type: 'dismiss', at: STRIKING });
 
 describe('a strength level’s price (spec 05, Made exact #343)', () => {
   it('is 50 honey on Propylaia, ×1.5 a level, rounded each level: 50, 75, 113, 169, 253', () => {

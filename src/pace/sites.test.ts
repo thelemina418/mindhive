@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { strikes, type GameState } from '../engine/engine';
+import { shellOf, strikeOrder, type GameState } from '../engine/engine';
 import { D } from '../engine/num';
 import { acted } from '../engine/cadence.test-helper';
 import { crafted } from '../engine/ground.test-helper';
@@ -57,12 +57,13 @@ describe('where the plain player places a fort', () => {
 });
 
 describe('where the plain player places a spur', () => {
-  // 100 bees, 40 soldiers, the push wide: the strike falls on 0,2 first (24/s), then 1,1 and 2,-1.
-  // The hive holds 2,0 too, and 1,0 is a ×8 deposit (a comb's).
+  // The hive holds 2,0 too, and 1,0 is a ×8 deposit (a comb's). The push wide: the strike's order starts with 1,1
+  // and 2,-1, three edges each (1,1 by key), then the cells with fewer.
   const ground = (): GameState => crafted({ '2,0': { side: 'hive', hold: D(100) }, '1,0': { yield: 8 } }, 100);
+  const first = (s: GameState): string => strikeOrder(shellOf(s), s.map.cells, { push: s.orders.push, rally: s.orders.rally })[0]!;
 
   it('takes the free held front cell beside the shell cell struck first', () => {
-    expect(Object.keys(strikes(ground()))[0]).toBe('0,2');
+    expect(first(ground())).toBe('1,1');
     expect(siteFor(ground(), 'spur')).toBe('0,1');
   });
 
@@ -74,15 +75,15 @@ describe('where the plain player places a spur', () => {
     expect(siteFor({ ...ground(), sites: { '0,1': 'spur' } }, 'fort')).toBe('1,-1');
   });
 
-  it('follows the rally marker’s pull on the strike', () => {
-    // A marker at 2,-2 pulls the strike onto it first: beside it the hive holds only 1,-1.
+  it('follows the rally marker on the strike', () => {
+    // A marker at 2,-2 puts it first in the strike's order: beside it the hive holds only 1,-1.
     const s = acted(ground(), { type: 'setRally', rally: '2,-2', at: 0 });
-    expect(Object.keys(strikes(s))[0]).toBe('2,-2');
+    expect(first(s)).toBe('2,-2');
     expect(siteFor(s, 'spur')).toBe('1,-1');
   });
 
   it('a second spur goes beside the first-struck cell no spur faces yet', () => {
-    // 0,1 faces -1,2 (and 0,2): the next struck, 1,-2, is faced from 1,-1.
+    // 0,1 faces 1,1 (and 0,2): the next in the strike's order, 2,-1, is faced from 1,-1 first by key.
     expect(siteFor({ ...ground(), buildings: { '0,1': 'spur' } }, 'spur')).toBe('1,-1');
   });
 });

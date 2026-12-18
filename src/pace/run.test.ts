@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { acted, focusing, hiddenAt } from '../engine/cadence.test-helper';
 import { advanceTo, initialState, DEFAULT_ORDERS, depthOf, fallen, isSession, shellOf, type GameState } from '../engine/engine';
-import { crafted, lastCell } from '../engine/ground.test-helper';
+import { lastCell } from '../engine/ground.test-helper';
 import { saved } from '../engine/saved.test-helper';
 import { D } from '../engine/num';
 import { findGaps, stretches, type Point } from './gaps';
@@ -13,15 +13,14 @@ import { couldAfford, FALLS, MILESTONES, runPace } from './run';
 const MIN = 60 * 1000;
 
 /**
- * Lilith with a brood of 200, the soldiers' cap off and two allowance points
- * bought: a hive that takes ground and deposits within the run (a new game's
- * 12 bees stall, #340; with the cap on, stingers' 5% a level (#343) leaves
- * it short of a deposit), and whose list's third kind, a second comb, finds
- * a point free.
+ * A new game on Propylaia with two allowance points bought: a hive that takes
+ * ground within the run (#341: on Lilith a new game's 12 bees stall), and
+ * whose list's third kind, a second comb, finds a point free. Its runs stop at
+ * her fall (past 2:00 credited), before the swarm lays out Lilith afresh.
  */
 const grown = (): GameState => {
-  const s = crafted({}, 200);
-  return { ...s, orders: { ...s.orders, capped: false }, strength: { ...s.strength, points: 2 } };
+  const s = initialState(0);
+  return { ...s, strength: { ...s.strength, points: 2 } };
 };
 
 describe('the plain player plays the cadence (spec 03, Pace runner)', () => {
@@ -44,10 +43,11 @@ describe('the plain player plays the cadence (spec 03, Pace runner)', () => {
     // A new game's 12 bees take no ground (#340): it stalls on the Heart's four cells.
     expect(report.ground).toEqual([4, 4, 4]);
     // A hive that takes ground reports it growing, and never shrinking: no held cell is lost.
-    const { ground } = runPace(2.5, grown());
+    const { ground, state } = runPace(2.5, grown(), 'propylaia');
+    expect(fallen(state)).toBe(true);
     expect(ground).toHaveLength(3);
     expect(ground[0]).toBe(4);
-    expect(ground[2]).toBeGreaterThan(4);
+    expect(ground[1]).toBeGreaterThan(4);
     expect(ground).toEqual([...ground].sort((a, b) => a - b));
   });
 });
@@ -195,7 +195,7 @@ describe('the plain player climbs the ladder (spec 06, Pace runner)', () => {
 });
 
 describe('the pace runner counts ground events toward flat stretches (spec 05, Pace runner)', () => {
-  const report = runPace(2.5, grown());
+  const report = runPace(2.5, grown(), 'propylaia');
   const named = (label: string) => report.events.filter((e) => e.label === label);
 
   it('counts every deployment, not only the first', () => {
