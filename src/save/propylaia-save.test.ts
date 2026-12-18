@@ -44,8 +44,7 @@ describe('version 14 of the save: the threshold renamed Propylaia (ADR 0020)', (
 
   it('writes the new id, at the version now', () => {
     const text = createSaveStore(fakeStorage()).exportText(hers);
-    expect(SAVE_VERSION).toBe(19);
-    expect(JSON.parse(text).version).toBe(19);
+    expect(JSON.parse(text).version).toBe(SAVE_VERSION);
     expect(text).not.toMatch(/naamah/i);
   });
 });

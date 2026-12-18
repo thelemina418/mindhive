@@ -62,7 +62,7 @@ function cutWords(text: string): string[] {
  * Files that read a save from before #342 retired the fort and the spur
  * (ADR 0023), so name them: the migrations and the tests of old saves.
  */
-const READS_RETIRED_KINDS = new Set(['src/save/migrations.ts', 'src/save/kinds-save.test.ts', 'src/save/sites-save.test.ts', 'src/save/building-points-save.test.ts', 'src/save/vow-save.test.ts', 'src/words.test.ts']);
+const READS_RETIRED_KINDS = new Set(['src/save/migrations.ts', 'src/save/kinds-save.test.ts', 'src/save/sites-save.test.ts', 'src/save/vow-save.test.ts', 'src/save/tended-hive-save.test.ts', 'src/words.test.ts']);
 
 /** The kinds #342 retired, whole words in any case, with their plurals. */
 const RETIRED = /^(forts?|spurs?)$/i;

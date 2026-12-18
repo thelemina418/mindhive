@@ -4,7 +4,8 @@ import { encode } from './codec';
 import { advanceTo, initialState, type GameState } from '../engine/engine';
 import { acted, habited } from '../engine/cadence.test-helper';
 import { focusingPlaced, placed } from '../engine/saved.test-helper';
-import { fakeStorage, KEY, pushedBack } from './store.test-helper';
+import { begunAgain, fakeStorage, KEY } from './store.test-helper';
+import { SAVE_VERSION } from './migrations';
 
 const MIN = 60_000;
 
@@ -20,23 +21,19 @@ const tended = (): GameState =>
   acted(advanceTo(focusingPlaced(habited(), [['comb', '0,1']], 50), 50 * MIN), { type: 'endFocus', at: 50 * MIN }, { type: 'dismiss', at: 50 * MIN }, { type: 'buyPoint', at: 50 * MIN });
 
 describe('version 13 of the save: placement and sites (spec 04, Placement and sites)', () => {
-  it('migrates a version 12 save to its buildings kept, no sites, no Temenos mark, and the plan dropped', () => {
+  it('migrates a version 12 save with the plan and its Grimoire entry dropped, its attempt begun again by version 19', () => {
     const state = tended();
     const loaded = createSaveStore(fakeStorage({ [KEY]: v12(state, 2) })).load()!;
-    expect(loaded.buildings).toEqual({ '0,1': 'comb' });
-    expect(loaded.sites).toEqual({});
-    expect(loaded.temenos).toBe('none');
     expect('buildPlan' in loaded).toBe(false);
     expect(loaded.grimoire.seen).not.toContain('Build plan');
-    // Version 15 keeps no cell levels, nor version 16 the builders working at a building.
-    expect(loaded).toEqual(pushedBack({ ...state, levels: {}, hive: { ...state.hive, raising: false } }));
+    expect(loaded).toEqual(begunAgain(state));
   });
 
   it('round-trips sites and the Temenos mark exactly, and writes the version now', () => {
     const state = { ...placed(tended(), [['comb', '9,0']], 50 * MIN), temenos: 'unspent' as const };
     expect(state.sites).toEqual({ '9,0': 'comb' });
     const text = createSaveStore(fakeStorage()).exportText(state);
-    expect(JSON.parse(text).version).toBe(19);
+    expect(JSON.parse(text).version).toBe(SAVE_VERSION);
     expect(createSaveStore(fakeStorage()).importText(text)).toEqual({ ok: true, state });
   });
 
@@ -52,11 +49,11 @@ describe('version 13 of the save: placement and sites (spec 04, Placement and si
       { ...fresh, temenos: 'maybe' as never },
     ];
     for (const state of wrong) {
-      const text = JSON.stringify({ format: 'hive', version: 13, revision: 1, savedAt: 0, state: encode(state) });
+      const text = JSON.stringify({ format: 'hive', version: SAVE_VERSION, revision: 1, savedAt: 0, state: encode(state) });
       expect(createSaveStore(fakeStorage()).importText(text)).toEqual({ ok: false, refusal: 'unreadable' });
     }
     // A site on the shell's ground is a site's own.
-    const text = JSON.stringify({ format: 'hive', version: 13, revision: 1, savedAt: 0, state: encode({ ...fresh, sites: { '9,0': 'comb' } }) });
+    const text = JSON.stringify({ format: 'hive', version: SAVE_VERSION, revision: 1, savedAt: 0, state: encode({ ...fresh, sites: { '9,0': 'comb' } }) });
     expect(createSaveStore(fakeStorage()).importText(text)).toMatchObject({ ok: true });
   });
 });

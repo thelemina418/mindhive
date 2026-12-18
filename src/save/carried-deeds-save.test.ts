@@ -3,7 +3,8 @@ import { createSaveStore } from './store';
 import { encode } from './codec';
 import { importBuilt } from './built-import';
 import { initialState, type Deeds, type GameState } from '../engine/engine';
-import { BUILT_V30, fakeStorage, KEY, played } from './store.test-helper';
+import { begunAgain, BUILT_V30, fakeStorage, KEY, played } from './store.test-helper';
+import { SAVE_VERSION } from './migrations';
 
 /** `state` as version 11 saved it: no `carriedDeeds`. */
 const v11 = (state: GameState) => {
@@ -21,16 +22,16 @@ describe('version 12 of the save: the carried plate’s achievements (spec 08)',
     expect(initialState().carriedDeeds).toBe('never');
   });
 
-  it('migrates a version 11 save whose deeds award an achievement to them owed, the rest as it was', () => {
+  it('migrates a version 11 save whose deeds award an achievement to them owed, the rest as it was, its attempt begun again by version 19', () => {
     const state: GameState = { ...played, carried: 'seen', deeds: { ...NOTHING, swarms: 2 }, carriedDeeds: 'owed' };
-    expect(load(v11(state))).toEqual(state);
+    expect(load(v11(state))).toEqual(begunAgain(state));
   });
 
-  it('migrates a version 11 save whose deeds award none, or with no deeds, to them never owed, the rest as it was', () => {
+  it('migrates a version 11 save whose deeds award none, or with no deeds, to them never owed, the rest as it was, its attempt begun again by version 19', () => {
     const state: GameState = { ...played, carried: 'owed', deeds: NOTHING, carriedDeeds: 'never' };
-    expect(load(v11(state))).toEqual(state);
+    expect(load(v11(state))).toEqual(begunAgain(state));
     const fresh: GameState = { ...played, deeds: null, carriedDeeds: 'never' };
-    expect(load(v11(fresh))).toEqual(fresh);
+    expect(load(v11(fresh))).toEqual(begunAgain(fresh));
   });
 
   it('the built-save import owes them for the fixture’s deeds (12 swarms, 5 planets unsealed)', () => {
@@ -47,7 +48,7 @@ describe('version 12 of the save: the carried plate’s achievements (spec 08)',
     for (const carriedDeeds of ['owed', 'seen', 'never'] as const) {
       const state: GameState = { ...played, carriedDeeds };
       const text = createSaveStore(fakeStorage()).exportText(state);
-      expect(JSON.parse(text).version).toBe(19);
+      expect(JSON.parse(text).version).toBe(SAVE_VERSION);
       expect(createSaveStore(fakeStorage()).importText(text)).toEqual({ ok: true, state });
     }
   });

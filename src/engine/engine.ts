@@ -9,6 +9,7 @@ import { breathe, endBreather, skipBreather, takeBreather } from './breather';
 import { permits } from './permits';
 import { seeOpening } from './opening';
 import { seeCarried } from './carried';
+import { seeBeganAgain } from './began-again';
 import { noteConcepts, readEntry } from './grimoire';
 import { play } from './play';
 import { setPush } from './orders';
@@ -20,6 +21,7 @@ import { orderLevel, unorderLevel } from './build-up';
 import { setTraining, train } from './champions';
 import { setKeep } from './walls';
 export { alarm, alarmReadout, frontWalls, keepReadout, mayKeep, scaffoldNow, showsWalls, wallsCapNow, type AlarmReadout, type FrontWalls } from './walls';
+export { DISCLOSED, disclosedNow, HEKATE_LINES, HEKATE_TOPICS, hekateLines, type Disclosed, type HekateLine, type HekateTopic } from './disclosure';
 import { swarm } from './swarm';
 import { chooseShell, leaveBivouac } from './bivouac';
 import { buyPower } from './queen';
@@ -64,16 +66,17 @@ export { NO_TALLY, type Tally } from './tally';
 export { goal } from './goal';
 export { bounty, bountyNow, defeatsOf, opens, paid, showsJelly } from './ladder';
 export { nextUp, showsSwarm, swarmAsks } from './swarm';
-export { highestNumberedOpen, ladderReadout, shellReadout, type ShellReadout } from './bivouac';
+export { begin, highestNumberedOpen, ladderReadout, shellReadout, type ShellReadout } from './bivouac';
 export { queenReadout, type PowerReadout } from './queen-readout';
 export { MOST_LEVELS, POWER_NAMES } from './queen';
-export { isVowId, showsVows, vowReadout, vowsNow, type VowReadout } from './vows';
+export { isVowId, showsVows, unwalled, vowBrood, vowReadout, vowsNow, type VowReadout } from './vows';
 export { builderWork, honeyPerWorker, levelPrice, levelsCovered, levelsPrice, strengthFactor, strikePerSoldier, waxPerWorker } from './strength';
 export { alarmOf, byWax, chandleryLevels, huskEvery, huskTakes, layRate, scaffoldPrice, startToHer, struckWalls, takenWalls, wallsCap, wallsFull, wallsKept, wallsOn, type Laying } from './husks';
 export { kindsOffered, mayBuyLevel, SEVERAL, showsStrength, strengthReadout, type LevelReadout, type Levels, type Per, type StrengthReadout } from './buying';
 export { wholeMinutes } from './minutes';
 export { seeOpening, showsOpening } from './opening';
 export { carriedDeedsOn, carriedLines, carriedOn, carriedReadout, seeCarried, showsCarried, type CarriedPlate } from './carried';
+export { beganAgainLines, showsBeganAgain } from './began-again';
 export { byLaterShell, CONCEPTS, FLAGGED, grimoireEntries, hasUnseen, NO_GRIMOIRE, type Concept, type Flagged, type Grimoire, type GrimoireEntry, type LaterShell } from './grimoire';
 
 /**
@@ -128,6 +131,8 @@ export function apply(state: GameState, action: Action): GameState {
       return seeOpening(state);
     case 'seeCarried':
       return seeCarried(state);
+    case 'seeBeganAgain':
+      return seeBeganAgain(state);
     case 'readEntry':
       return readEntry(state, action.concept);
     case 'setCastes':

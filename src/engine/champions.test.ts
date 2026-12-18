@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { advance, bees, championEdges, championPostNow, permits, room, shellOf, strikePlanOf, type GameState } from './engine';
+import { advance, bees, championEdges, championPostNow, championsAtWork, permits, room, shellOf, strikePlanOf, type GameState } from './engine';
 import { acted } from './cadence.test-helper';
 import { placed, saved } from './saved.test-helper';
 
@@ -40,6 +40,31 @@ describe('training a champion (spec 04, The tended hive, Building kinds)', () =>
     expect(down.hive.champions).toBe(0);
     expect(bees(down).total).toBe(bees(one).total);
     expect(down.honey.eq(one.honey)).toBe(true);
+  });
+});
+
+describe('♂’s level 1: room for one more champion (spec 07, The tended hive)', () => {
+  /** `state` with ♂ at level 1: half an hour credited, spread as hours play could reach. */
+  const marsOne = (state: GameState): GameState => ({ ...state, planetTime: { ...state.planetTime, Mars: 0.5 * 3600 } });
+
+  it('lets the hive train one champion with no armoury standing, for honey as any champion', () => {
+    const s = marsOne(saved());
+    expect(Object.values(s.buildings)).not.toContain('armoury');
+    expect(room(s).champions).toBe(1);
+    const one = acted(s, { type: 'train', at: AT });
+    expect(one.hive.champions).toBe(1);
+    expect(s.honey.sub(one.honey).toNumber()).toBe(250);
+    expect(permits(one, { type: 'train' })).toEqual({ refused: true });
+  });
+
+  it('adds its room to the armouries’', () => {
+    expect(room(marsOne(armed())).champions).toBe(2);
+  });
+
+  it('puts its champion to work at the front in a session, the training trained by itself', () => {
+    const one = advance(focused(marsOne(saved())), 1, 'focus');
+    expect(one.hive.champions).toBe(1);
+    expect(championsAtWork(one)).toBe(1);
   });
 });
 

@@ -154,13 +154,16 @@ export const TUNING = {
    */
   tribute: { share: 0.02 },
   /**
-   * The Queen powers (spec 06, Settled): each power's next level costs
-   * `price × growth^level` royal jelly. Fecund multiplies an attempt's
-   * starting brood by `factor^level`, Viaticum starts it with `amount × level`
-   * honey, Quickening multiplies the hatching by `factor^level`, and Temenos
-   * (one level) stands its first building placed on held ground with its honey paid.
+   * The Queen powers (spec 06, Settled; Redeemed spheres, The threshold's
+   * powers): each power's first level costs `first` royal jelly, the same for
+   * all, so Propylaia's first bounty (6) buys exactly one; each later level
+   * `price × growth^level`. Fecund multiplies an attempt's starting brood by
+   * `factor^level`, Viaticum starts it with `amount × level` honey, and
+   * Quickening multiplies the hatching by `factor^level`. Temenos (one level)
+   * is off offer and does nothing: its row stays for the saves that hold it.
    */
   queen: {
+    first: 5,
     fecund: { price: 5, growth: 2, factor: 1.5 },
     viaticum: { price: 8, growth: 2, amount: 500 },
     quickening: { price: 12, growth: 2, factor: 1.25 },
@@ -249,10 +252,12 @@ export const TUNING = {
   /** The allowance (spec 04, The tended hive; spec 07): the base of the one budget of points buildings and sites may cost in all, beside the points bought and the planets' points. */
   allowance: 1,
   /**
-   * The options (spec 07, Settled): at each row's `level` its `planet` grants
-   * `grant`, derived from planet time and never lost.
+   * The options (spec 07, Settled; The tended hive): at each row's `level`
+   * its `planet` grants `grant`, derived from planet time and never lost. ♂'s
+   * level 1 grants room for one champion, with no armoury needed.
    */
   options: [
+    { planet: 'Mars', level: 1, grant: { type: 'champions', champions: 1 } },
     { planet: 'Sun', level: 3, grant: { type: 'allowance', points: 1 } },
     { planet: 'Venus', level: 2, grant: { type: 'kind', kind: 'nectary' } },
     { planet: 'Jupiter', level: 3, grant: { type: 'allowance', points: 1 } },
@@ -272,7 +277,7 @@ export const TUNING = {
    * rate it names (a blessing's, `achievements.ts`) by `factor`, for good.
    */
   achievements: [
-    { id: 'votum', rate: 'holding', factor: 1.05 },
+    { id: 'votum', rate: 'wax', factor: 1.05 },
     { id: 'triplex', rate: 'strike', factor: 1.05 },
     { id: 'iterum', rate: 'harvest', factor: 1.05 },
     { id: 'transitus', rate: 'hatching', factor: 1.05 },

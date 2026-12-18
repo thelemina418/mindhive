@@ -1,0 +1,822 @@
+{
+  "format": "hive",
+  "version": 14,
+  "revision": 0,
+  "savedAt": 3000000,
+  "state": {
+    "session": {
+      "mode": "tending",
+      "since": 3000000,
+      "habit": null,
+      "minutes": null,
+      "trusted": 0,
+      "provisional": {
+        "seconds": 0,
+        "planets": {}
+      },
+      "stretch": {
+        "seconds": 0,
+        "planets": {}
+      },
+      "paused": false,
+      "from": null
+    },
+    "credited": 3000,
+    "planetTime": {
+      "Sun": 3000,
+      "Moon": 3000
+    },
+    "visible": true,
+    "honesty": null,
+    "clock": 3000000,
+    "habits": [
+      {
+        "id": "h1",
+        "name": "Writing",
+        "planet": "Moon",
+        "archived": false
+      },
+      {
+        "id": "h2",
+        "name": "Running",
+        "planet": "Mars",
+        "archived": false
+      }
+    ],
+    "habitCount": 2,
+    "heldSinceBivouac": [
+      "Moon",
+      "Mars"
+    ],
+    "plan": {
+      "habit": "h1",
+      "length": 50
+    },
+    "report": null,
+    "history": [
+      {
+        "kind": "session",
+        "at": 3000000,
+        "start": 0,
+        "habit": "h1",
+        "planet": "Moon",
+        "credited": 3000
+      }
+    ],
+    "banked": 600,
+    "breather": null,
+    "intentions": {
+      "h1": 40
+    },
+    "overrun": true,
+    "mute": false,
+    "openingSeen": true,
+    "carried": "seen",
+    "carriedDeeds": "seen",
+    "grimoire": {
+      "seen": [
+        "Fort",
+        "Spur",
+        "Wax",
+        "Comb",
+        "Propylaia"
+      ],
+      "flagged": []
+    },
+    "deeds": {
+      "swarms": 2,
+      "abyssCrossed": false,
+      "stonesMade": 1,
+      "unsealed": [
+        "Mercury"
+      ],
+      "vowsFulfilled": [
+        "Wards"
+      ],
+      "shellsFallen": []
+    },
+    "ladder": {
+      "shell": "lilith",
+      "defeats": [
+        {
+          "shell": "propylaia",
+          "vows": [],
+          "credited": 1200
+        }
+      ]
+    },
+    "jelly": {
+      "$num": [
+        1,
+        0,
+        9
+      ]
+    },
+    "queen": {
+      "fecund": 1,
+      "viaticum": 0,
+      "quickening": 0,
+      "temenos": 0
+    },
+    "vows": [
+      "adamant"
+    ],
+    "bivouac": null,
+    "orders": {
+      "soldiers": 50,
+      "nurses": 0,
+      "push": "heart",
+      "rally": null
+    },
+    "honey": {
+      "$num": [
+        1,
+        0,
+        3607.101199999971
+      ]
+    },
+    "map": {
+      "seed": 0,
+      "cells": {
+        "3,-4": {
+          "side": "hive",
+          "hold": {
+            "$num": [
+              1,
+              0,
+              100
+            ]
+          },
+          "yield": 1
+        },
+        "4,-4": {
+          "side": "shell",
+          "hold": {
+            "$num": [
+              1,
+              0,
+              17201.576881171688
+            ]
+          },
+          "yield": 8
+        },
+        "7,-4": {
+          "side": "shell",
+          "hold": {
+            "$num": [
+              1,
+              0,
+              31644.304971015197
+            ]
+          },
+          "yield": 1
+        },
+        "8,-4": {
+          "side": "shell",
+          "hold": {
+            "$num": [
+              1,
+              0,
+              38773.76688098493
+            ]
+          },
+          "yield": 4
+        },
+        "3,-3": {
+          "side": "hive",
+          "hold": {
+            "$num": [
+              1,
+              0,
+              100
+            ]
+          },
+          "yield": 1
+        },
+        "4,-3": {
+          "side": "shell",
+          "hold": {
+            "$num": [
+              1,
+              0,
+              16746.89225740619
+            ]
+          },
+          "yield": 1
+        },
+        "5,-3": {
+          "side": "shell",
+          "hold": {
+            "$num": [
+              1,
+              0,
+              21077.09215249967
+            ]
+          },
+          "yield": 1
+        },
+        "6,-3": {
+          "side": "shell",
+          "hold": {
+            "$num": [
+              1,
+              0,
+              25825.761014457847
+            ]
+          },
+          "yield": 1
+        },
+        "7,-3": {
+          "side": "shell",
+          "hold": {
+            "$num": [
+              1,
+              0,
+              31644.304971015197
+            ]
+          },
+          "yield": 1
+        },
+        "2,-2": {
+          "side": "hive",
+          "hold": {
+            "$num": [
+              1,
+              0,
+              100
+            ]
+          },
+          "yield": 1
+        },
+        "3,-2": {
+          "side": "hive",
+          "hold": {
+            "$num": [
+              1,
+              0,
+              100
+            ]
+          },
+          "yield": 1
+        },
+        "4,-2": {
+          "side": "shell",
+          "hold": {
+            "$num": [
+              1,
+              0,
+              10125.565849575405
+            ]
+          },
+          "yield": 4
+        },
+        "5,-2": {
+          "side": "shell",
+          "hold": {
+            "$num": [
+              1,
+              0,
+              21077.09215249967
+            ]
+          },
+          "yield": 1
+        },
+        "6,-2": {
+          "side": "shell",
+          "hold": {
+            "$num": [
+              1,
+              0,
+              25825.761014457847
+            ]
+          },
+          "yield": 1
+        },
+        "7,-2": {
+          "side": "shell",
+          "hold": {
+            "$num": [
+              1,
+              0,
+              31644.304971015197
+            ]
+          },
+          "yield": 1
+        },
+        "10,-2": {
+          "side": "shell",
+          "hold": {
+            "$num": [
+              1,
+              0,
+              87399.25464545895
+            ]
+          },
+          "yield": 1
+        },
+        "1,-1": {
+          "side": "hive",
+          "hold": {
+            "$num": [
+              1,
+              0,
+              100
+            ]
+          },
+          "yield": 1
+        },
+        "2,-1": {
+          "side": "hive",
+          "hold": {
+            "$num": [
+              1,
+              0,
+              100
+            ]
+          },
+          "yield": 1
+        },
+        "3,-1": {
+          "side": "hive",
+          "hold": {
+            "$num": [
+              1,
+              0,
+              100
+            ]
+          },
+          "yield": 1
+        },
+        "5,-1": {
+          "side": "shell",
+          "hold": {
+            "$num": [
+              1,
+              0,
+              25825.761014457847
+            ]
+          },
+          "yield": 1
+        },
+        "6,-1": {
+          "side": "shell",
+          "hold": {
+            "$num": [
+              1,
+              0,
+              31644.304971015197
+            ]
+          },
+          "yield": 4
+        },
+        "7,-1": {
+          "side": "shell",
+          "hold": {
+            "$num": [
+              1,
+              0,
+              38773.76688098493
+            ]
+          },
+          "yield": 1
+        },
+        "9,-1": {
+          "side": "shell",
+          "hold": {
+            "$num": [
+              1,
+              0,
+              71328.86203008157
+            ]
+          },
+          "yield": 1
+        },
+        "10,-1": {
+          "side": "shell",
+          "hold": {
+            "$num": [
+              1,
+              0,
+              87399.25464545895
+            ]
+          },
+          "yield": 1
+        },
+        "11,-1": {
+          "side": "shell",
+          "hold": {
+            "$num": [
+              1,
+              0,
+              107090.30671708084
+            ]
+          },
+          "yield": 4
+        },
+        "12,-1": {
+          "side": "shell",
+          "hold": {
+            "$num": [
+              1,
+              0,
+              131217.75282043914
+            ]
+          },
+          "yield": 1
+        },
+        "0,0": {
+          "side": "hive",
+          "hold": {
+            "$num": [
+              1,
+              0,
+              100
+            ]
+          },
+          "yield": 1
+        },
+        "1,0": {
+          "side": "hive",
+          "hold": {
+            "$num": [
+              1,
+              0,
+              100
+            ]
+          },
+          "yield": 1
+        },
+        "2,0": {
+          "side": "hive",
+          "hold": {
+            "$num": [
+              1,
+              0,
+              100
+            ]
+          },
+          "yield": 1
+        },
+        "5,0": {
+          "side": "shell",
+          "hold": {
+            "$num": [
+              1,
+              0,
+              31644.304971015197
+            ]
+          },
+          "yield": 1
+        },
+        "6,0": {
+          "side": "shell",
+          "hold": {
+            "$num": [
+              1,
+              0,
+              38773.76688098493
+            ]
+          },
+          "yield": 1
+        },
+        "7,0": {
+          "side": "shell",
+          "hold": {
+            "$num": [
+              1,
+              0,
+              47509.49655927084
+            ]
+          },
+          "yield": 1
+        },
+        "8,0": {
+          "side": "shell",
+          "hold": {
+            "$num": [
+              1,
+              0,
+              58213.38613407456
+            ]
+          },
+          "yield": 4
+        },
+        "9,0": {
+          "side": "shell",
+          "hold": {
+            "$num": [
+              1,
+              0,
+              71328.86203008157
+            ]
+          },
+          "yield": 1
+        },
+        "10,0": {
+          "side": "shell",
+          "hold": {
+            "$num": [
+              1,
+              0,
+              87399.25464545895
+            ]
+          },
+          "yield": 1
+        },
+        "11,0": {
+          "side": "shell",
+          "hold": {
+            "$num": [
+              1,
+              0,
+              107090.30671708084
+            ]
+          },
+          "yield": 1
+        },
+        "12,0": {
+          "side": "shell",
+          "hold": {
+            "$num": [
+              1,
+              0,
+              131217.75282043914
+            ]
+          },
+          "yield": 4
+        },
+        "0,1": {
+          "side": "hive",
+          "hold": {
+            "$num": [
+              1,
+              0,
+              100
+            ]
+          },
+          "yield": 1
+        },
+        "1,1": {
+          "side": "hive",
+          "hold": {
+            "$num": [
+              1,
+              0,
+              100
+            ]
+          },
+          "yield": 1
+        },
+        "2,1": {
+          "side": "hive",
+          "hold": {
+            "$num": [
+              1,
+              0,
+              100
+            ]
+          },
+          "yield": 1
+        },
+        "4,1": {
+          "side": "shell",
+          "hold": {
+            "$num": [
+              1,
+              0,
+              25825.761014457847
+            ]
+          },
+          "yield": 1
+        },
+        "5,1": {
+          "side": "shell",
+          "hold": {
+            "$num": [
+              1,
+              0,
+              31644.304971015197
+            ]
+          },
+          "yield": 1
+        },
+        "6,1": {
+          "side": "shell",
+          "hold": {
+            "$num": [
+              1,
+              0,
+              38773.76688098493
+            ]
+          },
+          "yield": 4
+        },
+        "9,1": {
+          "side": "shell",
+          "hold": {
+            "$num": [
+              1,
+              0,
+              87399.25464545895
+            ]
+          },
+          "yield": 1
+        },
+        "12,1": {
+          "side": "shell",
+          "hold": {
+            "$num": [
+              1,
+              0,
+              160781.11253088416
+            ]
+          },
+          "yield": 1
+        },
+        "0,2": {
+          "side": "hive",
+          "hold": {
+            "$num": [
+              1,
+              0,
+              100
+            ]
+          },
+          "yield": 1
+        },
+        "1,2": {
+          "side": "hive",
+          "hold": {
+            "$num": [
+              1,
+              0,
+              100
+            ]
+          },
+          "yield": 1
+        },
+        "2,2": {
+          "side": "hive",
+          "hold": {
+            "$num": [
+              1,
+              0,
+              100
+            ]
+          },
+          "yield": 1
+        },
+        "3,2": {
+          "side": "shell",
+          "hold": {
+            "$num": [
+              1,
+              0,
+              21077.09215249967
+            ]
+          },
+          "yield": 1
+        },
+        "4,2": {
+          "side": "shell",
+          "hold": {
+            "$num": [
+              1,
+              0,
+              25825.761014457847
+            ]
+          },
+          "yield": 1
+        },
+        "5,2": {
+          "side": "shell",
+          "hold": {
+            "$num": [
+              1,
+              0,
+              31644.304971015197
+            ]
+          },
+          "yield": 1
+        },
+        "10,2": {
+          "side": "shell",
+          "hold": {
+            "$num": [
+              1,
+              0,
+              241390.3455796683
+            ]
+          },
+          "yield": 1
+        },
+        "11,2": {
+          "side": "shell",
+          "hold": {
+            "$num": [
+              1,
+              0,
+              197005.09718409233
+            ]
+          },
+          "yield": 1
+        },
+        "0,3": {
+          "side": "hive",
+          "hold": {
+            "$num": [
+              1,
+              0,
+              100
+            ]
+          },
+          "yield": 1
+        },
+        "1,3": {
+          "side": "hive",
+          "hold": {
+            "$num": [
+              1,
+              0,
+              100
+            ]
+          },
+          "yield": 1
+        },
+        "2,3": {
+          "side": "shell",
+          "hold": {
+            "$num": [
+              1,
+              0,
+              21077.09215249967
+            ]
+          },
+          "yield": 1
+        },
+        "3,3": {
+          "side": "shell",
+          "hold": {
+            "$num": [
+              1,
+              0,
+              25825.761014457847
+            ]
+          },
+          "yield": 1
+        },
+        "4,3": {
+          "side": "shell",
+          "hold": {
+            "$num": [
+              1,
+              0,
+              31644.304971015197
+            ]
+          },
+          "yield": 8
+        }
+      }
+    },
+    "buildings": {
+      "1,0": "fort",
+      "0,1": "comb"
+    },
+    "sites": {
+      "9,1": "spur"
+    },
+    "temenos": "none",
+    "strength": {
+      "levels": {
+        "brood": 1,
+        "stingers": 0,
+        "wax": 2
+      },
+      "points": 1
+    },
+    "hive": {
+      "brood": 447.22699999998855,
+      "soldierBrood": 156.529449999996,
+      "nurseBrood": 0,
+      "carry": 0,
+      "played": 3000,
+      "gained": 2900,
+      "lost": null,
+      "cellsTaken": 14,
+      "cellsLost": 0,
+      "fellAt": null,
+      "deployed": {
+        "comb": 0,
+        "fort": 0,
+        "spur": 0,
+        "nectary": 0
+      },
+      "buildingsLost": {
+        "comb": 0,
+        "fort": 0,
+        "spur": 0,
+        "nectary": 0
+      }
+    }
+  }
+}

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { createSaveStore } from './store';
 import { fakeStorage } from './store.test-helper';
+import { SAVE_VERSION } from './migrations';
 import { groundOf, heartOf, HEART, initialState, layOut, mapCells, shellById, shellOf, strikePlanOf, type Cell, type GameState } from '../engine/engine';
 import { rectangle } from '../engine/formation';
 import { D } from '../engine/num';
@@ -27,7 +28,7 @@ describe('an attempt saved on a rectangle before #304 (spec 02, Formations)', ()
     const state = onRectangle();
     expect(Object.keys(state.map.cells)).toHaveLength(16 * 9);
     const text = createSaveStore(fakeStorage()).exportText(state);
-    expect(JSON.parse(text).version).toBe(19);
+    expect(JSON.parse(text).version).toBe(SAVE_VERSION);
     const loaded = createSaveStore(fakeStorage()).importText(text);
     expect(loaded).toEqual({ ok: true, state });
   });

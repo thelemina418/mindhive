@@ -200,6 +200,28 @@ describe('the first screen (spec 03, Disclosure)', () => {
     expect(root.querySelector('input[type="checkbox"]')).not.toBeNull();
   });
 
+  it('holds nine things, philosophy’s seven, the buildings and strength, and nothing else (philosophy, Disclosure; #346)', () => {
+    const { root } = draw(signal(seen()), () => {});
+    const map = root.querySelector('svg.map')!;
+    const nine = {
+      map: map.querySelector('.heart') !== null && map.querySelector('.bees') !== null,
+      propylaia: map.querySelector('.shell-heart') !== null && root.querySelector('[data-shell="propylaia"]') !== null,
+      front: root.querySelector('[data-slot="front"]')?.textContent === 'Holding',
+      honey: root.querySelector('[data-slot="honey"]')?.textContent?.startsWith('Honey') === true,
+      goal: root.querySelector('.goal')?.textContent === 'Place a comb on a deposit',
+      orders: root.querySelector('[aria-label="Orders"]') !== null,
+      beginFocus: buttonNamed(root, 'Begin focus') !== undefined,
+      buildings: root.querySelector('[aria-label="Buildings"]') !== null,
+      strength: root.querySelector('[aria-label="Strength"]') !== null,
+    };
+    expect(Object.values(nine).filter(Boolean)).toHaveLength(9);
+    // The tending panel holds those three sections and nothing more; no later control, view, row or line is there yet.
+    expect([...root.querySelectorAll('.panel > section')].map((s) => s.getAttribute('aria-label'))).toEqual(['Orders', 'Buildings', 'Strength']);
+    for (const later of ['Wax', 'Champions', 'Build-up order', 'New bees', 'Planets', 'Views', 'Hekate']) expect(root.querySelector(`[aria-label="${later}"]`), later).toBeNull();
+    expect(root.querySelector('[aria-label="Inspector"]')?.getAttribute('data-empty')).toBe('true');
+    expect(root.querySelector('.swarm-row')).toBeNull();
+  });
+
   it('sets the Goal line under the ledger', () => {
     const { root } = draw(signal(seen()), () => {});
     const goal = root.querySelector('.goal')!;

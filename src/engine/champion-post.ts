@@ -15,6 +15,7 @@ import { shellOf, type Shell } from './shells';
 import { rallyInEffect } from './rally';
 import { warmthAt, warmthOf, type Warmth } from './warmth';
 import { levelsOf } from './buildings';
+import { optionsHeld } from './options';
 import { TUNING } from './tuning';
 import type { GameState } from './state';
 
@@ -53,9 +54,9 @@ export const championEdges =
   (into: string, from: string): number =>
     post !== null && champions > 0 && !closed(into) && (from === post || neighbours(shell, post).includes(from)) ? champions : 0;
 
-/** The champions the armouries have room for that the hive has: those past the room are soldiers again. */
-export const championsAtWork = (state: Pick<GameState, 'hive' | 'buildings' | 'buildingLevels'>): number =>
-  Math.min(state.hive.champions, TUNING.armoury.room * levelsOf(state.buildings, state.buildingLevels, 'armoury'));
+/** The champions the armouries and the planets have room for that the hive has: those past the room are soldiers again. */
+export const championsAtWork = (state: Pick<GameState, 'hive' | 'buildings' | 'buildingLevels' | 'planetTime'>): number =>
+  Math.min(state.hive.champions, TUNING.armoury.room * levelsOf(state.buildings, state.buildingLevels, 'armoury') + optionsHeld(state).champions);
 
 /** The strike's hook (`StrikeInput.extra`): for the push's first cell `lead`, the soldiers `champions` add across each edge of the front, standing beside it (`championPost`), close elites taking none. */
 export const championsAt =

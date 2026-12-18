@@ -88,7 +88,7 @@ Every line is a readout, `name · value · detail`, and is left out when it has 
 
 - Minutes are whole, rounded, in the report's own time: credited time for focus, real time for a breather. A line under half a minute is left out.
 - The cells lost to her husks are drawn heavier, as the wax section draws a cell that falls to the next husk.
-- A report kept by a save from before the tally (version 18) counts from the load (`MIGRATIONS[18]`, a stop-gap for #350).
+- A report kept by a version 19 save, from before the tally, counts from the load (`MIGRATIONS[19]`); older saves keep no report's start (#350).
 
 ## Breather
 

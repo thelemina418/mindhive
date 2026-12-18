@@ -92,6 +92,14 @@ describe('the planet row (spec 07, UI)', () => {
     expect(app.root.querySelector('.inspector-actions')).toBeNull();
   });
 
+  it('reads ♂’s level 1 as room for a champion, from the planet’s Inspector to the buildings panel’s champions', () => {
+    const app = play({ Mars: 0.5 * 3600 });
+    row(app.root)!.querySelectorAll('button')[2]!.click();
+    app.draw();
+    expect(inspector(app.root)).toContain('Room for a champion · from level 1');
+    expect(text(app.root.querySelector('[aria-label="Buildings"]'))).toContain('Champions · 0 of 1');
+  });
+
   it('stays through a breather', () => {
     const app = play({ Sun: SUN_3 });
     app.host.dispatch({ type: 'beginFocus', habit: 'h1', minutes: 25, at: 0 });

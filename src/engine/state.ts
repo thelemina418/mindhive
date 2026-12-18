@@ -64,6 +64,8 @@ export interface GameState {
   readonly carried: CarriedPlate;
   /** The carried plate's achievements (spec 08): owed by a save whose built `deeds` award any, seen once dismissed, never owed otherwise. */
   readonly carriedDeeds: CarriedPlate;
+  /** The plate of an attempt begun again (#350): owed by a save whose attempt was in progress when the tended hive arrived, seen once dismissed, never owed otherwise. */
+  readonly beganAgain: CarriedPlate;
   /** The Grimoire's entries read and its flagged concepts appeared (spec 03, Grimoire). */
   readonly grimoire: Grimoire;
   /**
@@ -149,6 +151,9 @@ export function startingWalls(shell: Shell, map: ShellMap): CellWalls {
 /** Her husks at an attempt's start: the first due after her `every` seconds, none in flight. */
 export const startingHusks = (shell: Shell): HerHusks => ({ next: shell.husks?.every ?? 0, flying: [] });
 
+/** The fields an attempt holds, which the swarm clears and a new attempt begins with. */
+export type AttemptField = 'honey' | 'map' | 'buildings' | 'sites' | 'buildingLevels' | 'levels' | 'walls' | 'husks' | 'temenos' | 'strength' | 'hive';
+
 /**
  * What an attempt begins with (spec 06, Swarm): `shell` laid out from `seed`,
  * `honey.start` honey, its ground's starting walls and her first husk due, no buildings, sites, building or cell levels, no champions, no Temenos mark
@@ -158,7 +163,7 @@ export const startingHusks = (shell: Shell): HerHusks => ({ next: shell.husks?.e
  * share. The swarm clears exactly these, and a new game starts with them;
  * leaving the bivouac passes the Queen's brood and honey.
  */
-export const attempt = (seed: number, id: ShellId, brood: number = TUNING.brood.start): Pick<GameState, 'honey' | 'map' | 'buildings' | 'sites' | 'buildingLevels' | 'levels' | 'walls' | 'husks' | 'temenos' | 'strength' | 'hive'> => {
+export const attempt = (seed: number, id: ShellId, brood: number = TUNING.brood.start): Pick<GameState, AttemptField> => {
   const shell = shellById(id);
   const map = layOut(seed, shell);
   return {
@@ -202,6 +207,7 @@ export const initialState = (seed = 0, shell: ShellId = 'propylaia'): GameState 
   openingSeen: false,
   carried: 'never',
   carriedDeeds: 'never',
+  beganAgain: 'never',
   grimoire: NO_GRIMOIRE,
   deeds: null,
   ladder: { shell, defeats: [] },

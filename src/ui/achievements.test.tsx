@@ -84,7 +84,7 @@ describe('achievements on screen (spec 08, Where achievements are shown)', () =>
     const app = await fallFrom(underAVow());
     const lines = reportLines(app.root);
     expect(lines[0]).toMatch(/^Samael falls/);
-    expect(lines).toContain('Achievement · Votum · holding ×1.05');
+    expect(lines).toContain('Achievement · Votum · wax ×1.05');
   });
 
   it('lists those held in the bivouac under the Queen powers, with no button', async () => {
@@ -95,7 +95,7 @@ describe('achievements on screen (spec 08, Where achievements are shown)', () =>
     expect(groups.at(-1)).toBe('Achievements');
     expect(groups.indexOf('Achievements')).toBe(groups.indexOf('Queen powers') + 1);
     const achievements = group(app.root, 'Achievements')!;
-    expect([...achievements.querySelectorAll('li')].map((l) => text(l))).toEqual(['Votum · holding ×1.05']);
+    expect([...achievements.querySelectorAll('li')].map((l) => text(l))).toEqual(['Votum · wax ×1.05']);
     expect(achievements.querySelector('button')).toBeNull();
   });
 

@@ -100,7 +100,7 @@ const parts = (...xs: (string | null)[]): string | null => xs.filter((x) => x !=
  * without one): `<Shell> falls` first when the shell fell during it, the header,
  * then each readout that changed (ground, deposits, buildings deployed and lost,
  * honey, the royal jelly its bounty paid (`Royal jelly · +18 · bounty`) and its
- * achievements its fall first held (`Achievement · Votum · holding ×1.05`), the
+ * achievements its fall first held (`Achievement · Votum · wax ×1.05`), the
  * tribute paid (`Royal jelly · +0.2 · tribute`), bees, cells to the shell's
  * heart (`Samael · 9 cells to her heart`), where the front stalled, and the
  * planets whose level rose (`☉ Sun · level 3 · allowance +1`), and the
@@ -237,7 +237,7 @@ function levelLines(state: GameState, planet: Planet, credited: number): ReportL
 
 /**
  * The achievements the last defeat first held (spec 08), each
- * `Achievement · Votum · holding ×1.05`: those held now and not without it.
+ * `Achievement · Votum · wax ×1.05`: those held now and not without it.
  * A report holds at most one defeat, its fall's.
  */
 function earnedLines(state: GameState): ReportLine[] {

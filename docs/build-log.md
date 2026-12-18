@@ -6156,6 +6156,73 @@ No pace change: UI only.
 
 **Checks**: `npm run check`, `npm test`, `npm run measure -- --record`.
 
+### #346 Disclosure in the tended hive: a control appears when its thing exists
+
+**Built**: decided by the author on 2026-12-18 (`philosophy.md`, Disclosure; spec 04, The tended hive, Not settled by the prototype); spec 06's **Propylaia and Hekate** is made exact for where a line sits.
+
+- **The nine** (`src/ui/disclosure.test.tsx`): a new game's first screen holds philosophy's seven, the Buildings section and Strength, and nothing else: the panel's sections are Orders, Buildings, Strength; no wax, champions, build-up order, nurses' choice, planets, views, Swarm or Hekate line; the Inspector blank. #343's Strength and point button and #340's Goal `Place a comb on a deposit` stand.
+- **What exists** (`src/engine/disclosure.ts`, pure): `disclosedNow` lists the things of the tended hive that exist, in the panel's order: `wax` (`showsWalls`), `buildings`, `strength`, `nurses` (`showsNurses`), `champions` (`showsChampions`), `buildUp` (a building stands).
+- **Kept by the page** (`src/ui/disclosure.ts`, `pageDisclosure`, `disclose`): App keeps what it has disclosed while open, replacing Column's set of sections. Orders takes `nursing` and Buildings `champions` from it, so the nurses' rows and the champions' line stay in place when their thing goes (a nursery or armoury taken down).
+- **Nothing of wax on Propylaia**: already so by #344 (`Shell.husks` null); `src/ui/disclosure-controls.test.tsx` pins it on a grown hive, the Inspector on several cells included, against Lilith where all four show.
+- **Hekate's line**: `HEKATE_LINES`, one table by topic (`threshold` and each thing), shipped empty; `hekateLines` picks those met and not heard. `Hekate.tsx` draws them in the Inspector's strip while it is blank (`class="inspector"`, same height), so nothing moves and the map is never covered. App takes an optional `hekate` table for tests.
+
+**Improvised**
+
+- **Page lifetime, not the save**: met and heard lines, and controls kept after their thing goes, live in the open page, as Column's sections already did. A saved field would need a save version while #350 rebuilds the save; the lines ticket or #350 can move `heard` into the save. Meanwhile a thing first met while the tab was closed has its line missed, and a reload re-derives the controls.
+- **When a line goes**: at the next focus session's start (the lines shown before it are heard), so it is seen through a whole tending and never stops play.
+- **Several due at once** (the threshold, Buildings, Strength on the first screen) are shown together, one paragraph each, in the table's order.
+- **Where**: the Inspector's blank strip. A cell pointed at or selected takes it; the lines wait under it.
+- The build-up order needs no keeping: its rows are its buildings', and a building that goes leaves the order (spec 04).
+
+**Pace**: not run (the ticket says so). Nothing in the engine's play moved.
+
+**Layout**: the frame is unchanged (the table is empty, and a line would take the Inspector's place at its size), so `npm run measure -- --layout` was not run.
+
+### #350 The save for the tended hive: a new version, and an attempt in progress begins again
+
+**Built**: spec 04's **An attempt in progress when the tended hive arrives begins again** (The tended hive, Not settled by the prototype).
+
+- **Version 19** (`src/save/migrations.ts`, `tendedHive`) replaces #340–#344's stop-gaps (versions 15 to 18: `withTendedCastes`, `withFourKinds`, `withBuildingPoints`, `withPushBack`, and `pushedBack` in the test helper). A version 14 save mid-attempt begins its attempt again on the same shell, from the same seed, as leaving the bivouac begins one (`begin` in `bivouac.ts`, now shared with `leaveBivouac`): the Queen's brood and honey, the attempt's own vows, a new caste mix with the push and the rally marker kept, the Temenos mark if she holds it. Planet time, habits, history, royal jelly, Queen powers, deeds and plates, defeats and vows are passed on untouched. Everything the tended hive adds (cell levels and work, walls and scaffolds, her husks, the caste mix, the build-up order, building levels, champions and their training, walls to keep) is written fresh by the engine.
+- **One plate** (`engine/began-again.ts`, `ui/BegunAgain.tsx`, the `seeBeganAgain` action): `beganAgain` is a `CarriedPlate` (`owed`, `seen`, `never`), owed only by a save begun again, shown after the Opening and the carried plate, with the carried plate's look: `Lilith · the attempt begins again under the hive’s new rules` and `Nothing lasting was lost · planet time, habits, royal jelly, Queen powers, achievements, shells defeated, vows`.
+- **In the bivouac** the choice is kept and the attempt cleared as the swarm clears it, with no plate. **The built game's import** lays its hive out with `attempt` from the envelope's seed, so its walls and husks are the new rules' (it laid out only the map before).
+- **Fixtures** `src/save/fixtures/v14-mid-attempt.save.json` and `v14-bivouac.save.json`, written by master's code at version 14 (a fort, a spur site, wax at 2, Fort, Spur and Wax read, Adamant, Propylaia fallen), then marked past the Opening. `src/save/tended-hive-save.test.ts` and `src/ui/began-again.test.tsx` cover them.
+
+**Improvised**
+
+- Versions 15 to 18 were written only by this branch; each now begins again the same way as 14 (`MIGRATIONS[14..18]` all go straight to 19), so no save is refused as from an unknown version.
+- The restart is written by the engine (`begin`, `attempt`, `DEFAULT_ORDERS`), not as literals: it is a new attempt as the engine begins one. **Adding a field later**: a field the attempt or the orders hold reaches every save older than 19 with no migration code; the next version's migration writes it under what is there (`{ field: default, ...holder }`) so it is harmless on a state version 19 wrote. A permanent field (a report counter in `ReportStart`, say) needs only the next version's migration, since version 19 drops every start.
+- A session's start is set to null and a report's start removed, as on older saves: a report owed shows its header and its breather banked.
+- The Grimoire's entries read and flags keep only concepts that still are: Fort and Spur go, Wax stays (it names the walls now).
+- The soldiers' share resets to the default with the caste mix, as leaving the bivouac does.
+- Tests of the older migrations whose effects were on the attempt (the map's hive, the front's word, the report's counts, the orders and buildings of version 7, strength at 8, kinds at 11, sites at 13, and the stop-gaps) are removed; those of permanent fields now expect the attempt begun again (`begunAgain` in `store.test-helper.ts`); refusal tests write at the version now.
+
+**Pace**: not run (the ticket says so).
+
+**Checks**: `npm run check`, `npm test`.
+
+### #349 What rested on the fort and the spur: the threshold's powers, Mars, Saturn, Votum and Unwalled
+
+**Built**: spec 06's **Made exact: the threshold's powers, ♂, ♄, Votum and Unwalled (#349)** sets the numbers and choices; `TUNING` carries them (`queen.first`, ♂'s row in `options`, Votum's rate).
+
+- **The threshold's powers** (`OFFERED`, `src/engine/queen.ts`): Fecund, Viaticum and Quickening on offer in every bivouac, each first level 5 jelly (`queen.first`), the later ones at their own prices (Fecund 10, Viaticum 16, Quickening 24). Propylaia's bounty of 6 buys one. **Temenos** is off offer and out of the readout; a save holding it keeps it, and it does nothing.
+- **♂'s level 1** grants room for one champion with no armoury (`Grant` `{ type: 'champions' }`, `OptionsHeld.champions`), counted in `room`, `play`'s room and `championsAtWork`. It reads `room for a champion` on the carried plate, the return report, the planet's Inspector and the Grimoire.
+- **♄ and Votum** multiply the wax a worker lays: the rate `holding` is now `wax` (`Rate`, `BLESSING_EFFECT`, `TUNING.achievements`), read by `waxPerWorker`, which play and the wax processing readout share.
+- **Unwalled**: a cell just taken starts with no walls (`unwalled`, `src/engine/vows.ts`, read where `play` walls a taken cell). The Grimoire's Vow, Queen power, Champion and Blessing entries say the new rules.
+- **Tests**: `queen.test.ts` (the first bivouac's three at 5, the bounty buying one, later prices, Temenos refused and kept), `champions.test.ts` and `options.test.ts` (♂'s room), `planets.test.tsx` (its readouts), `blessings.test.ts` and `achievements.test.ts` (the wax laid, read and played, and nothing else, through `laying.test-helper.ts`), `walls.test.ts` (Unwalled), and the pace runner's tests where the plain player now buys three firsts at 5.
+
+**Improvised** (spec 06, **Chosen where the text was open**)
+
+- Later levels keep `price × growth^level`; only the first moved.
+- `TUNING.queen.temenos` and the attempt's `temenos` mark stay, read by nothing. No save field changed, so no save version: **for #350**, Temenos is kept in `QueenPower` and `queenFits` on purpose, and the inert `temenos` mark may go with its migration.
+- Under Unwalled the chandlery's extra wall goes too.
+- The rate is named `wax`, as the wax processing row names its effect.
+
+**Unwalled, scripted** (`lilith-played.pace.test.ts`, run once locally, alone): the reference player takes Lilith at 9:25:33 in 23 sessions, losing 192 cells, under Unwalled; at 3:49:07 (3 lost) under Adamant; at 3:14:02 (1 lost) under Ascesis; at 2:56:40 (1 lost) under none. **Unwalled costs far more than the other two vows**, and more than the "no chandlery" set aside as too harsh (5:05:20 here). The rule is built as decided and left for the author.
+
+**Pace**: the pace set not run (the ticket says so). The plain player's first bivouac now buys Fecund and Viaticum where it bought Fecund, and ♂ 1 gives its hive a champion's room around Lilith's fall.
+
+**Checks**: `npm run check`, `npm test`; `lilith-played.pace.test.ts` locally.
+
 ### #348 The return report and the Inspector for the tended hive
 
 **Built**: spec 03's **Made exact: the return report of the tended hive (#348)** lists every line with its wording and order; spec 02's **Made exact: the Inspector of the tended hive (#348)** lists the rows.
@@ -6164,7 +6231,7 @@ No pace change: UI only.
 - **The report** (`src/engine/report.ts`): new `ReportLineKind`s `lostToHusks`, `levels`, `builtUp`, `waited`, `wax`, `scaffolds`, `husks`, `wallsEmptied`, `champions`, `harried`, in `tendedLines`; `Honey` reads the honey made (`· made`), not the net; `Bees` names the castes the new bees joined; `kinds` writes plurals (`2 nurseries`). The drawn report sets the cells lost to her husks heavier (`session.css`).
 - **The Inspector** (`src/ui/inspect.ts`): `wallsRow` on a held cell of the front (`Walls · 3 of 3 · 300 wax · stands the next husk`), `alarmRows` on her heart (`Her alarm`, `Next step`), both read from `walls.ts` as the wax section is.
 - **The Goal** is unchanged: `goal.ts` already reads spec 06's list (bivouac, `Place a comb on a deposit`, `Take <shell>'s heart`, `Swarm`), and the comb's line stays until its own decision.
-- **Saves**: version 19, `MIGRATIONS[18]` (`withTally`), a stop-gap for #350: an empty tally in the hive and in a kept start, a tally already there kept. `MIGRATIONS[2]` no longer copies a new game's tally into a version 3 hive. `shape.ts` `tallyFits` checks the hive's and each start's tally. `src/save/tally-save.test.ts` covers it.
+- **Saves**: version 20, `MIGRATIONS[19]` (`withTally`), after #350's 19 and by its rule: an empty tally written under what is there, in the hive and in a kept start. A save older than 19 gets its tally from `attempt`, as #350 begins its attempt again. `MIGRATIONS[2]` no longer copies a new game's tally into a version 3 hive. `shape.ts` `tallyFits` checks the hive's and each start's tally. `src/save/tally-save.test.ts` covers it; `tended-hive-save.test.ts`'s write test expects 20.
 - **Tests**: `engine/tended-report.test.ts` (the done-when session on Lilith: a husk dies on the wax and scaffolds are raised, with their honey and share; readouts equal play: honey made less the scaffolds' honey is the honey gained, the cells lost by cell, her husks, the champions, the levels and the bees against the state; harrying; plurals), `ui/inspect-tended.test.ts`, `ui/tended-report-modal.test.tsx`. Rewritten for the replaced rules: the hour-long report and the one-minute report in `return-report.test.ts` (the new lines, honey made), and in `build-report.test.ts` the honey-as-a-fall test (now the champion's line and the honey made) and the deployments' place (after the honey).
 
 **Improvised**
@@ -6177,7 +6244,7 @@ No pace change: UI only.
 - **Champions by hand** are counted too, though tending never falls inside a report; the line says how many the hive trained.
 - **Lost to her husks** names cells by key, as the prototype did, the most often first, and is drawn heavier.
 - **The Inspector's walls and alarm** read the wax section's words, so the two never differ. Her heart's rows can pass five lines.
-- **A save version for the tally**, as #340–#344 each took one: #350 must carry `hive.tally` and the tally in `session.from` and `report.from`. Merged with #350, the two migrations need renumbering in order.
+- **A save version for the tally**: #350 landed first with version 19, so the tally is version 20, one migration on top, as #350's notes say a later field should be.
 
 **Pace**: not run (the ticket says so). No rule or `TUNING` value moved; `play` only counts what it already did.
 
