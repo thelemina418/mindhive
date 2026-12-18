@@ -30,7 +30,7 @@ describe('Propylaia taken by a scripted player (spec 06, As played)', () => {
     const { state, sessions } = played(12);
     expect(fallen(state)).toBe(true);
     expect(state.ladder.defeats.map((d) => d.shell)).toEqual(['propylaia']);
-    // 15,642 s, 4:20:42, in its 11th session (#341, before #342 and #343).
+    // 15,642 s, 4:20:42, in its 11th session (#341, before #342; #343's strength is merged, but this player buys none).
     expect(state.hive.fellAt).toBeLessThan(4.5 * 3600);
     expect(sessions).toBe(11);
   });

@@ -27,7 +27,7 @@ describe('an attempt saved on a rectangle before #304 (spec 02, Formations)', ()
     const state = onRectangle();
     expect(Object.keys(state.map.cells)).toHaveLength(16 * 9);
     const text = createSaveStore(fakeStorage()).exportText(state);
-    expect(JSON.parse(text).version).toBe(15);
+    expect(JSON.parse(text).version).toBe(16);
     const loaded = createSaveStore(fakeStorage()).importText(text);
     expect(loaded).toEqual({ ok: true, state });
   });

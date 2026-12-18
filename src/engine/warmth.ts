@@ -79,13 +79,13 @@ export interface BuilderPost {
 
 /**
  * Where `builders` builders build up the held ground (spec 02, Each step 3):
- * at most `builders.perCell` to a cell, each doing `builders.work` a
+ * at most `builders.perCell` to a cell, each doing `work` a
  * second, on cells short of the top level, the Heart never: the lowest
  * level first, a cell on the way to the front counted one level lower than
  * it is, then cells on the way before others, then the nearest the Heart,
  * then by key. Builders past the cells left wait.
  */
-export function builderPosts(shell: Shell, cells: Cells, levels: CellLevels, way: ReadonlySet<string>, builders: number): BuilderPost[] {
+export function builderPosts(shell: Shell, cells: Cells, levels: CellLevels, way: ReadonlySet<string>, builders: number, work: number): BuilderPost[] {
   const on = (k: string): number => (way.has(k) ? 1 : 0);
   const cellsLeft = Object.keys(cells)
     .filter((k) => k !== HEART && cells[k]!.side === 'hive' && levelIn(levels, k) < TOP_LEVEL)
@@ -93,7 +93,7 @@ export function builderPosts(shell: Shell, cells: Cells, levels: CellLevels, way
   const out: BuilderPost[] = [];
   let left = builders;
   for (const key of cellsLeft) {
-    for (let i = 0; i < TUNING.builders.perCell && left > 0; i++, left--) out.push({ key, rate: TUNING.builders.work });
+    for (let i = 0; i < TUNING.builders.perCell && left > 0; i++, left--) out.push({ key, rate: work });
     if (left <= 0) break;
   }
   return out;

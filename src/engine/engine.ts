@@ -60,8 +60,8 @@ export { highestNumberedOpen, ladderReadout, shellReadout, type ShellReadout } f
 export { queenReadout, type PowerReadout } from './queen-readout';
 export { MOST_LEVELS, POWER_NAMES } from './queen';
 export { isVowId, showsVows, vowReadout, vowsNow, type VowReadout } from './vows';
-export { levelPrice, strengthFactor, strikePerSoldier } from './strength';
-export { mayBuyLevel, showsStrength, strengthReadout, type LevelReadout, type Per, type StrengthReadout } from './buying';
+export { builderWork, honeyPerWorker, levelPrice, levelsCovered, levelsPrice, strengthFactor, strikePerSoldier } from './strength';
+export { mayBuyLevel, SEVERAL, showsStrength, strengthReadout, type LevelReadout, type Levels, type Per, type StrengthReadout } from './buying';
 export { wholeMinutes } from './minutes';
 export { seeOpening, showsOpening } from './opening';
 export { carriedDeedsOn, carriedLines, carriedOn, carriedReadout, seeCarried, showsCarried, type CarriedPlate } from './carried';
@@ -142,7 +142,7 @@ export function apply(state: GameState, action: Action): GameState {
     case 'takeDown':
       return takeDown(state, action.cell);
     case 'buyLevel':
-      return buyLevel(state, action.kind);
+      return buyLevel(state, action.kind, action.levels);
     case 'buyPoint':
       return buyPoint(state);
     case 'swarm':

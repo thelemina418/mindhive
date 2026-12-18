@@ -27,7 +27,7 @@ import { shellOf, type Shell } from './shells';
 import { scattered } from './rally';
 import { defeat, tribute } from './ladder';
 import { harvesting, rateFactor } from './blessings';
-import { allowanceTotal, strikePerSoldier } from './strength';
+import { allowanceTotal, builderWork, honeyPerWorker, strikePerSoldier } from './strength';
 import { TUNING } from './tuning';
 import { forbids } from './vows';
 import type { BuildingKind, Buildings, CellLevels, GameState, VowId } from './state';
@@ -108,6 +108,8 @@ export function play(state: GameState, seconds: number): GameState {
   let rally = orders.rally;
   // Strength changes only in tending, so between calls: read once here, it holds for the whole play. So do the allowance and the blessings: focus splits a call where a planet reaches a level and plays each part at the levels it starts at (`creditAndPlay`), so a level counts from the next played second.
   const each = strikePerSoldier(state);
+  const perWorker = honeyPerWorker(state.strength);
+  const work = builderWork(state.strength);
   const budget = allowanceTotal(state);
   const honeyBlessed = harvesting(state);
   const expansion = rateFactor(state, 'Mercury');
@@ -141,7 +143,7 @@ export function play(state: GameState, seconds: number): GameState {
   const aimed = (soldiers: number): StrikePlan =>
     strikePlan(shell, cells, soldiers, { warmth: warm, push: orders.push, rally: scattered(state) ? null : rally, each, spurred, recovery: (k) => onKey.get(k)!.recovery, hold: (k) => onKey.get(k)!.hold });
   const posted = (): void => {
-    building = builderPosts(shell, cells, levels, way, builders);
+    building = builderPosts(shell, cells, levels, way, builders, work);
   };
   const survey = (): void => {
     ready = raisable(shell, cells, sites, budget - used - spent, state.vows);
@@ -184,7 +186,7 @@ export function play(state: GameState, seconds: number): GameState {
     // 2. Harvest.
     if (bees.workers !== workers) {
       workers = bees.workers;
-      rate = D(harvestRate(order, workers));
+      rate = D(harvestRate(order, workers, perWorker));
     }
     honey = add(honey, rate);
     // 3. Build up.

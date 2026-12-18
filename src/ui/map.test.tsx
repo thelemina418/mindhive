@@ -110,8 +110,8 @@ describe("Lilith's map on screen (spec 02, Drawing it)", () => {
     // Along the ground, round the slit and out along the spine to the hook: 17 (12 straight).
     expect(inspector(root)?.[0]).toBe('Lilith’s heart · depth 17');
     await click(cellAt(root, '0,0'));
-    // The Heart has no level and warmth 1. Of a new game's 6 workers it takes its room of 4 first, the nearest: 4 × 0.1 = 0.4 honey/s.
-    expect(inspector(root)).toEqual(['The Heart · depth 0', 'Warmth · 1.00', 'Workers · 4 of 4 · 0.40 honey/s']);
+    // The Heart has no level and warmth 1. Of a new game's 6 workers it takes its room of 4 first, the nearest: 4 × 0.1 = 0.4 honey/s. It hatches 1 bee in 300 s (#343).
+    expect(inspector(root)).toEqual(['The Heart · depth 0', 'Warmth · 1.00', 'Workers · 4 of 4 · 0.40 honey/s', 'Hatching · 12/h']);
   });
 
   it('shows a held cell’s posted workers and their honey, none on one with no post', async () => {
@@ -132,7 +132,7 @@ describe("Lilith's map on screen (spec 02, Drawing it)", () => {
     // 16 posted on the four held cells, 46 waiting at the Heart.
     const full = draw({ ...initialState(3, 'lilith'), hive: { ...initialState(0, 'lilith').hive, ...broodOf(100) } });
     await click(cellAt(full, '0,0'));
-    expect(inspector(full)).toEqual(['The Heart · depth 0', 'Warmth · 1.00', 'Workers · 4 of 4 · 0.40 honey/s · 46 waiting']);
+    expect(inspector(full)).toEqual(['The Heart · depth 0', 'Warmth · 1.00', 'Workers · 4 of 4 · 0.40 honey/s · 46 waiting', 'Hatching · 12/h']);
   });
 
   it('has no tooltips', () => {

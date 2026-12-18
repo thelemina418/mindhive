@@ -4,7 +4,7 @@
  * (`Deposit ×8 · Lilith’s · depth 4`), then label/value rows (`Hold` ·
  * `2 211 / 3 417 · recovers 6.8/s`).
  */
-import { achievementReadout, bees, buildersNow, cellHoneyRate, cellRoom, gather, grantName, isAllowance, habitById, levelIn, planetReadout, PLANET_SYMBOL, type Planet, depthOf, eliteAt, fallsIn, mendingOf, frontWord, fullShellHold, HEART, heartOf, honeyRate, inBivouac, MOST_LEVELS, posts, POWER_NAMES, QUEEN_POWERS, scattered, shellOf, shellRecoveryOn, showsJelly, showsNurses, siteLine, siteWaits, strikePlanOf, strikes, TOP_LEVEL, TUNING, warmth, warmthAt, type BuildingKind, type EliteKind, type GameState } from '../engine/engine';
+import { achievementReadout, bees, buildersNow, hatchingNow, cellHoneyRate, cellRoom, gather, grantName, isAllowance, habitById, levelIn, planetReadout, PLANET_SYMBOL, type Planet, depthOf, eliteAt, fallsIn, mendingOf, frontWord, fullShellHold, HEART, heartOf, honeyRate, inBivouac, MOST_LEVELS, posts, POWER_NAMES, QUEEN_POWERS, scattered, shellOf, shellRecoveryOn, showsJelly, showsNurses, siteLine, siteWaits, strikePlanOf, strikes, TOP_LEVEL, TUNING, warmth, warmthAt, type BuildingKind, type EliteKind, type GameState } from '../engine/engine';
 import { fmt, fmtRate, perSecond } from '../engine/num';
 import { levelList } from './format';
 
@@ -99,17 +99,25 @@ export function workerRow(state: GameState, key: string): Row | null {
 
 /**
  * A held cell's level and the work toward its next, with the builders on it
- * (spec 02, The tended hive, Seen on the map): `Level` · `1 · 120 / 600 ·
- * 2 builders`, or `3` at the top. The Heart has none; null there and on the
- * shell's cells.
+ * and their work a second, craft's levels with it (spec 02, The tended hive,
+ * Seen on the map; spec 05, Made exact #343): `Level` · `1 · 120 / 600 ·
+ * 2 builders · 2/s`, or `3` at the top. The Heart has none; null there and
+ * on the shell's cells.
  */
 export function levelRow(state: GameState, key: string): Row | null {
   if (key === HEART || state.map.cells[key]?.side !== 'hive') return null;
   const level = levelIn(state.levels, key);
   if (level >= TOP_LEVEL) return { label: 'Level', value: String(level) };
   const work = Math.floor(state.levels[key]?.work ?? 0);
-  const builders = buildersNow(state).filter((b) => b.key === key).length;
-  return { label: 'Level', value: [String(level), `${work} / ${TUNING.levels.work[level]}`, ...(builders > 0 ? [count(builders, 'builder')] : [])].join(' · ') };
+  const builders = buildersNow(state).filter((b) => b.key === key);
+  const at = builders.length > 0 ? [count(builders.length, 'builder'), perSecond(builders.reduce((n, b) => n + b.rate, 0))] : [];
+  return { label: 'Level', value: [String(level), `${work} / ${TUNING.levels.work[level]}`, ...at].join(' · ') };
+}
+
+/** The hatching on the Heart during an attempt, bees an hour, the brood's levels with it (spec 05, Made exact #343): `Hatching` · `12/h`. Null elsewhere and in the bivouac. */
+export function hatchingRow(state: GameState, key: string): Row | null {
+  if (key !== HEART || inBivouac(state)) return null;
+  return { label: 'Hatching', value: perSecond(3600 * hatchingNow(state)).replace(/\/s$/, '/h') };
 }
 
 /** A held cell's warmth, to two places (`Warmth` · `0.7`). Null on the shell's cells. */
@@ -226,6 +234,7 @@ export const inspection = (state: GameState, key: string): Readout => ({
         levelRow(state, key),
         warmthRow(state, key),
         workerRow(state, key),
+        hatchingRow(state, key),
         buildingRow(state, key),
         waitsRow(state, key),
         holdRow(state, key),

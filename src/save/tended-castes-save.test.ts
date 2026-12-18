@@ -27,7 +27,7 @@ const v14 = (state: GameState): string => {
     ...rest,
     hive: { ...hive, soldierBrood: 7.5, nurseBrood: 2.25 },
     orders: { ...orders, nurses: 10 },
-    strength: { ...state.strength, levels: { ...state.strength.levels, wax: 2 } },
+    strength: { ...state.strength, levels: { brood: state.strength.levels.brood, stingers: state.strength.levels.stingers, wax: 2 } },
   };
   return JSON.stringify({ format: 'hive', version: 14, revision: 1, savedAt: 0, state: encode(old) });
 };
@@ -49,7 +49,8 @@ describe('version 15 of the save: the tended hive’s castes, a stop-gap until #
   it('gives it the default caste mix, its push and rally kept, no wax level and no cell levels', () => {
     const loaded = createSaveStore(fakeStorage({ [KEY]: v14(tended()) })).load()!;
     expect(loaded.orders).toEqual({ ...DEFAULT_ORDERS, soldiers: 70, push: 'heart', rally: '7,0' });
-    expect(loaded.strength.levels).toEqual({ brood: 0, stingers: 0 });
+    // Version 16 adds foragers and craft (#343).
+    expect(loaded.strength.levels).toEqual({ foragers: 0, craft: 0, stingers: 0, brood: 0 });
     expect(loaded.levels).toEqual({});
   });
 
@@ -59,11 +60,11 @@ describe('version 15 of the save: the tended hive’s castes, a stop-gap until #
     expect({ ...loaded, hive: state.hive, levels: state.levels }).toEqual(state);
   });
 
-  it('writes at version 15', () => {
+  it('writes at the version now', () => {
     const loaded = createSaveStore(fakeStorage({ [KEY]: v14(tended()) })).load()!;
     const text = createSaveStore(fakeStorage()).exportText(loaded);
-    expect(SAVE_VERSION).toBe(15);
-    expect(JSON.parse(text).version).toBe(15);
+    expect(SAVE_VERSION).toBe(16);
+    expect(JSON.parse(text).version).toBe(16);
     expect(createSaveStore(fakeStorage()).importText(text)).toEqual({ ok: true, state: loaded });
   });
 });
