@@ -6,6 +6,8 @@
 
 *Revised by #327, decided by the author on 2026-12-10: the bivouac draws the ladder as the Tree of Life instead of listing the shells (**The Tree** below). Where this file speaks of the bivouac's list, read the Tree.*
 
+*Revised on 2026-12-17, the author's decisions after round 5 of Lilith's tending prototype (ADRs 0020 and 0021): **Propylaia and Hekate** and **Redeemed spheres** below rename the threshold shell, give the hive a guide who speaks, and open each Queen power by a shell's first defeat. They win over anything else in this file where the two differ. Neither is built: the code follows the rest of this file, and where this file says Naamah, read Propylaia.*
+
 What happens when a shell falls, and how the hive moves on. Royal jelly, tribute, the swarm, the bivouac, Queen powers and vows, and the ladder up to Gha'agsheblah.
 
 ## Fixed
@@ -123,6 +125,36 @@ The Grimoire teaches the words, as for every shell, unprompted.
 ### Built
 
 As built by #305: `NamedShellId` and `SHELLS` take `naamah` first, so a lookup by place reads the table one on; `LAST_NAMED` stays Thaumiel's 10; `shellAt` takes −1; `highestFallen` with no defeat is −1 and `opens` reads the rule above; the Grimoire lists a later shell's entry once it opens or while it is attempted, so a save on Lilith from before Naamah keeps Lilith's; `groundOf` never gives her a rectangle; the pace runner starts on her, with `Naamah falls` judged in its band (0:40 to 1:40), Lilith's band 3:30 to 4:30, and every later shell's cumulative target 1 hour later (`progression-map.md`); its farming check still starts at Gamaliel's swarm. It is pace-moving and leaves the tables to #308 (`docs/agents/workflow.md`, Pace-moving tickets).
+
+## Propylaia and Hekate
+
+*Decided by the author on 2026-12-17 ([ADR 0020](../adr/0020-hekate-keeps-the-threshold.md)). Not built.*
+
+- **The threshold shell is Propylaia.** Everything **Naamah, the threshold** says of her place, formation, hold, bounty and saves stands under the new name. The code's names (`NAAMAH`, her row in `SHELLS`, her sigil) and the copy (`Take Naamah's heart`, `Naamah · 4 cells to her heart`, `Naamah falls · 47 min in`, the Tree's readout) change when it is built.
+- **Hekate is the guide** (`GLOSSARY.md`): she keeps the threshold and speaks to the player, there and when something is first met. She is not in `SHELLS`, holds no ground, and has no heart to take.
+- **This replaces the first line of "Teach by being small".** Propylaia still teaches by her layout and by falling soon, and there is still no tour. But a line may be written for her alone, and it is Hekate's. The Grimoire still teaches the words, and still unprompted.
+- **A line of Hekate's**: one or two sentences, shown once, when the thing it names is first on the screen; never over the map, never stopping play, never needed again. Where it is shown is open.
+
+Open, for the ticket that builds it: her lines and where they appear; whether the first screen's seven things become eight; Propylaia's hue and sigil (**Her look** was drawn to be sinister, for Naamah); what the Goal reads on Propylaia, whose name is Hekate's own epithet; whether the Opening becomes Hekate's; the stages of her own, off the Tree (`docs/design/parked.md`).
+
+## Redeemed spheres
+
+*Decided by the author on 2026-12-17 ([ADR 0021](../adr/0021-a-shells-first-defeat-redeems-its-sphere.md)). Not built.*
+
+- **A shell's first defeat redeems the sphere she is averse to** (`GLOSSARY.md`, Redeem). Derived from the shells defeated, as an achievement is.
+- **A redeemed sphere opens its Queen power in the bivouac.** A power whose sphere is not redeemed is not offered there. Once offered it is bought and raised with royal jelly exactly as **Fixed** and **The first Queen powers** say.
+- **Malkuth's power, opened by Lilith's first defeat, acts for every habit.**
+- **The Tree shows it**: a sphere's cell is where its power is read before the shell falls, and where it is seen to be redeemed after. How it is drawn is open.
+- **Nothing else is added**: no new currency, and no layer between the swarm and the planets.
+
+Open, for the ticket that builds it:
+
+- **What Propylaia's first defeat opens.** She is averse to no sphere, and **Her hold and bounty** keeps the guardrail that the first bivouac shows a real choice. Lilith's prototype plays it as one power chosen, from Fecund, Viaticum and Quickening, before Lilith.
+- **Which power each sphere opens.** Four are named for eleven named shells, and Temenos has nothing to pay (**As played**).
+- **Choronzon and the numbered shells**, averse to no sphere.
+- **A power in a planet's sphere** (Yesod ☽, Hod ☿, Netzach ♀, Tiphareth ☉, Geburah ♂, Chesed ♃, Binah ♄): whether it acts only in, or more in, a session of that planet's habit, as a blessing does (spec 07, A blessing in its own session).
+- **A save holding a level of a power whose sphere is not redeemed**: likely the levels stay and act, and no more are bought until the sphere is redeemed.
+- **The prices**, set for four powers offered at once.
 
 ## The Tree (#327)
 

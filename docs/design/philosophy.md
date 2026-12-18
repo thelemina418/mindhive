@@ -52,8 +52,8 @@ Settled in a design grilling on 2026-12-08, replacing "alchemical engraving". Th
 4. **Banned in UI copy**: unlock, boost, enhance, powerful, synergy, seamless, journey, unleash, harness, empower, optimize, "level up" (as a verb), amazing, and exclamation marks.
 5. **Removal test**: if deleting a word would not let a player make a materially wrong choice, delete it.
 6. **The mystical voice belongs to names, not sentences.** Shells, planets and Queen powers may have Hebrew, Latin or alchemical names; instructions are dry and plain.
-7. **Symbolism names things and never adds a system.** Knowing what Naamah, Lilith or Malkuth means is never needed to play.
-8. Concept teaching lives in the **Grimoire**: voluntary, with quiet unseen dots, no tours and no locked entries. The one exception is the **Opening**, a single plate shown once.
+7. **Symbolism names things and never adds a system.** Knowing what Propylaia, Lilith or Malkuth means is never needed to play.
+8. Concept teaching lives in the **Grimoire**: voluntary, with quiet unseen dots, no tours and no locked entries. Two exceptions: the **Opening**, a single plate shown once, and a line of **Hekate**'s, the guide, shown once when something is first met (ADR 0020; her lines are not written).
 
 ## The Grimoire
 
@@ -67,6 +67,6 @@ Settled in a design grilling on 2026-12-14, after the author found the Grimoire 
 ## Disclosure
 
 - The Opening comes first, once: one quiet plate saying what the game is.
-- The first screen shows exactly seven things: the map (the Heart and its first ground, the bees on it), Naamah's ground and her heart, the front between them, the honey count, the Goal (`Take Naamah's heart`), the orders, and `Begin focus`.
+- The first screen shows exactly seven things: the map (the Heart and its first ground, the bees on it), Propylaia's ground and her heart, the front between them, the honey count, the Goal (`Take Propylaia's heart`; as built, Naamah's), the orders, and `Begin focus`. Whether Hekate's first line makes an eighth is open (ADR 0020).
 - Everything else appears the first time it matters: the Buildings section when the first building can be afforded, Strength when the first purchase can (a section appears once and never moves after), the Almanac and Grimoire after the first session, planets when the first planet offers an option, the bivouac at the first swarm.
 - Signposting comes only from the single Goal line and the visible map. The shell's heart is always in view: the player can see what they are reaching for from the first second.

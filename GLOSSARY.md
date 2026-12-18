@@ -213,7 +213,7 @@ A hive's time against one shell, from leaving the bivouac to the next swarm. The
 _Avoid_: Run (in copy), round, game, life
 
 **Ladder**:
-The order in which shells open: Naamah, the threshold; then ten named for the qliphoth, from Lilith to Thaumiel, with Choronzon between the seventh and the eighth of those ten; then numbered shells without end. A shell's place on the ladder decides how hard it holds: each holds harder, and costs more, than the last, but for Choronzon, the biggest wall, who holds harder than the three supernal shells after her. A shell's size and formation are its own, not its place's. Defeating a shell for the first time opens the next.
+The order in which shells open: Propylaia, the threshold; then ten named for the qliphoth, from Lilith to Thaumiel, with Choronzon between the seventh and the eighth of those ten; then numbered shells without end. A shell's place on the ladder decides how hard it holds: each holds harder, and costs more, than the last, but for Choronzon, the biggest wall, who holds harder than the three supernal shells after her. A shell's size and formation are its own, not its place's. Defeating a shell for the first time opens the next, and redeems the sphere she is averse to.
 _Avoid_: Levels, tiers, progression track, map list
 
 **Formation**:
@@ -232,9 +232,17 @@ _Avoid_: Corridor, choke, bridge, chokepoint
 A shell's own mark, drawn on its heart and through its ground. It names the shell and adds no rule.
 _Avoid_: Seal, glyph, icon, emblem, crest
 
-**Naamah**:
-The threshold shell, first on the ladder and open from the start, averse to no sphere: small enough to fall within the first few sessions, so the whole loop is seen early. Her first defeat opens Lilith. She can be retaken like any shell.
-_Avoid_: Tutorial, Shell 0, practice shell, intro level
+**Propylaia**:
+The threshold shell, first on the ladder and open from the start, averse to no sphere: small enough to fall within the first few sessions, so the whole loop is seen early. She is the gate Hekate keeps. Her first defeat opens Lilith. She can be retaken like any shell.
+_Avoid_: Naamah (her name before ADR 0020), tutorial, Shell 0, practice shell, intro level
+
+**Hekate**:
+The keeper of the threshold and the hive's guide. She speaks to the player at Propylaia, and afterwards when something is first met, in a line or two: imposing and friendly, guiding and never threatening. She is not a shell: she holds no ground and her heart is never taken. The Grimoire stays the reference; nothing she says is needed twice.
+_Avoid_: Hecate, narrator, tutor, tutorial, mascot, advisor
+
+**Redeem**:
+What a shell's first defeat does to the sphere she is averse to. A redeemed sphere opens its Queen power in the bivouac, for good: derived from the shells defeated, never stored and never lost. Malkuth is redeemed by Lilith's first defeat. A shell averse to no sphere redeems none.
+_Avoid_: Unlock, restore, cleanse, purify, awaken
 
 **Choronzon**:
 The shell of Da'ath, in the Abyss between the seven lower shells and the three supernal ones: the hardest stall in the game, and the only shell with a rule of its own. It scatters the hive's rally marker: during her attempt the marker can't be set and has no effect, so she falls to the build alone. The marker stays in the orders as written, and counts again on the next shell whose ground it is on. Her first defeat pays a larger bounty than her place would, and opens Satariel.
@@ -291,7 +299,7 @@ The royal jelly a shell pays the moment its heart is taken: in full the first ti
 _Avoid_: Reward, loot, prize
 
 **Queen power**:
-A permanent hive-wide upgrade bought with royal jelly, in the bivouac and nowhere else, level by level, each level dearer than the last. The swarm keeps it; every attempt after begins with it in place. Four so far: Fecund, Viaticum, Quickening and Temenos.
+A permanent hive-wide upgrade bought with royal jelly, in the bivouac and nowhere else, level by level, each level dearer than the last. Each belongs to a sphere and is offered once that sphere is redeemed; Malkuth's acts for every habit. The swarm keeps it; every attempt after begins with it in place. Four so far: Fecund, Viaticum, Quickening and Temenos, none yet given its sphere.
 _Avoid_: Perk, prestige upgrade, talent
 
 **Fecund**:
@@ -319,7 +327,7 @@ A planet's lifelong standing, earned by credited focus time on its habit (☉'s 
 _Avoid_: Planet XP, rank, tier
 
 **Blessing**:
-A planet's hive-wide effect in its domain, always on and never chosen: one rate multiplied by `1 + step × level` (☿'s divides the shell's recovery), so it grows with the level from the first.
+A planet's hive-wide effect in its domain, always on and never chosen: one rate multiplied by `1 + step × level` (☿'s divides the shell's recovery), so it grows with the level from the first. During a focus session of the habit attuned to its planet it is stronger: its step counts for about half as much again.
 _Avoid_: Buff, aura, bonus
 
 **Option**:

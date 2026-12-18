@@ -4,6 +4,8 @@
 
 *Revised on 2026-12-16, the author's decisions after the Naamah tending prototype (ADR 0019): **The tended hive** below takes the nurse out of ♃'s grants. It wins over anything else in this file where the two differ, and is not built (spec 02, The tended hive, Push back).*
 
+*Revised on 2026-12-17, the author's decision after round 5 of Lilith's tending prototype (ADR 0022): **A blessing in its own session** below makes a blessing stronger during a session of its planet's habit. It wins over "every blessing is always on, acting at its planet's level" where the two differ, and is neither built nor played.*
+
 Real hours buy options. Each planet's level, earned by credited focus on its habit, grants options in its domain and a blessing that grows with it. The planets are the rewrite's one symbolic set that is also a mechanic, because they tie the game to the player's real practices.
 
 ## Fixed
@@ -84,6 +86,18 @@ Each planet's factor is `1 + blessings[planet] × level`: linear, so a long-prac
 | ♄ | holding | the hive's recovery ×, with wax and forts |
 
 A level crossed mid-session changes play from the next played second. Tending, the bivouac and an open tab change no level and no blessing.
+
+### A blessing in its own session
+
+*Decided by the author on 2026-12-17 ([ADR 0022](../adr/0022-a-blessing-is-stronger-in-its-own-habits-session.md)). Not built, and not yet played in a prototype.*
+
+- **During a focus session of the habit attuned to a planet, that planet's factor is `1 + blessings[planet] × own × level`**, with `own` 1.5 as a starting value (`TUNING`, provisional). At level 10 and a step of 0.02: ×1.20 outside its own sessions, ×1.30 inside them.
+- **Every other planet's blessing acts as before**, in that session and every other. Nothing is switched off: the blessing is stronger, never only.
+- **It holds for the session**, from its first played second to its last. Tending, the bivouac and a breather have no habit running, so no blessing is stronger in them. *(Whether the breather after a session keeps that session's stronger blessing is open.)*
+- **Shown in tending**: the next session's habit planet is already marked in the planet row (**Disclosure and the Goal**), and the readout of its blessed rate shows the rate the session will have.
+- **It stays small.** It is a reason to notice which habit is running, never a reason to choose a habit for the hive (ADR 0011). If play shows otherwise, `own` comes down.
+
+Open: ☉, whose level comes from all credited focus; a session on no habit; the breather; the value of `own`, until a prototype has run sessions on more than one habit.
 
 ### Disclosure and the Goal
 
