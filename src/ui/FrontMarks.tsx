@@ -31,7 +31,7 @@ export function FrontMarks({ state, shell, faint }: { state: GameState; shell: S
       {elites.map(([key, kind]) => {
         const c = centreOf(key);
         return (
-          <text key={`elite-${key}`} class="elite" data-elite={kind} data-at={key} x={c.x.toFixed(2)} y={(c.y + 6.2).toFixed(2)}>
+          <text key={`elite-${key}`} class="elite" data-elite={kind} data-at={key} x={c.x.toFixed(2)} y={(c.y + 1.3).toFixed(2)}>
             {kind}
           </text>
         );

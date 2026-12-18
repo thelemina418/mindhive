@@ -23,7 +23,10 @@ The game is a research diagram of a hive: a plain matte sheet, dark ink rules, p
 | Marks on honey | `#22201c` | `#22201c` |
 | Marks on her ground | `#f4efe2` | `#f4efe2` |
 
-These are where the first ticket starts. It makes them exact, gives each shell her own cold hue, and holds every pair of text and ground to WCAG AA on both sheets.
+These are where the first ticket started. #366 made them exact, gave each shell her own cold hue, and holds every pair of text and ground to WCAG AA on both sheets (`src/ui/sheet.test.ts`). Every row stands as written but her ground and her heart:
+
+- **Her ground is one hue on both sheets**, Propylaia's `#5063ca`. The marks on it (`#f4efe2`) need 4.5:1, which the table's `#5b6fd6` and `#6f82e6` miss; one colour dark enough for that still stands 3:1 off the dark sheet. Each shell's hue is in `src/ui/sigils.ts` and `DESIGN.md`'s tokens.
+- **It darkens with depth by sinking toward black**: by 34% at her deepest on the light sheet (`#354185`) and 14% on the dark (`#4555ae`), so her deepest ground still stands off the dark sheet. **Her heart** sinks 62% (`#1e264d`) and 26% (`#3b4995`).
 
 - **Light is the default.** The sheet follows the system's setting unless the player picks light or dark in the Almanac's settings. The choice is kept with the others there.
 - **Hue means side.** Honey and paint are the hive's. A shell's cold hue is hers. Nothing else on screen takes a hue, except that honey also fills the one control that is on.
