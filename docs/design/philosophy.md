@@ -17,6 +17,8 @@ The focus screen's job is to be **meaningful background noise**: something worki
 
 ## Look: the living hive
 
+**Replaced by [ADR 0024](../adr/0024-the-look-is-the-dance-floor.md) on 2026-12-18.** What follows describes the game as drawn until the redraw is built, when this section is rewritten from it. Where the two disagree, the ADR decides.
+
 Settled in a design grilling on 2026-12-08, replacing "alchemical engraving". The map is the centrepiece and the only living thing on screen; everything around it keeps the engraver's restraint. The author chose the map's direction on 2026-12-09 (#306): C's front walls for the contest, with B's comb-walled hive fill and quieter worker marks. `DESIGN.md` and spec 02's "Drawing it" were rewritten to it (#307).
 
 - **The hive against corruption.** The hive is warm and organic: wax, honey, brood. Each shell is a cold, wrong intrusion with its own hue and its own **sigil**, an original drawing for the game, never copied from an occult source. Restraint still holds: the map may be filled and textured, but nothing glows or flashes.
