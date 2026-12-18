@@ -146,7 +146,7 @@ describe('a cell just taken (spec 02, Push back)', () => {
     const placed = acted(s, { type: 'place', kind: 'chandlery', cell: farFrom(s, key), at: 0 });
     const taken = played(nearly(placed, key), 1);
     expect(taken.walls[key]).toEqual({ wax: 300, scaffolds: 4 });
-    expect(frontWalls(taken).find((w) => w.key === key)).toMatchObject({ full: 3, scaffolds: 4, cap: 4, stands: true });
+    expect(frontWalls(taken).find((w) => w.key === key)).toMatchObject({ full: 3, scaffolds: 4, holds: 4, stands: true });
   });
 
   it('starts with no walls under the Unwalled vow (spec 06, Vows), its chandleries’ wall too, the hive scaffolding it after as any cell', () => {

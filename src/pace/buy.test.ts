@@ -14,9 +14,9 @@ const kinds = (s: GameState) => ({ levels: s.strength.levels, points: s.strength
 
 describe('the plain player buys strength (spec 05, Pace runner)', () => {
   it('buys the purchase that takes ground soonest: an army’s next cell falls sooner to sharper stingers', () => {
-    // 400 bees on Propylaia, the cap off: every edge of her front full and harrying at its most, so 5% more strike takes the
+    // 400 bees on Propylaia, soldiers past what the front can use: every edge of her front full and harrying at its most, so 5% more strike takes the
     // next cell sooner; no other kind's level moves the strike. (On Lilith a new hive's cold front holds against any army, #341.)
-    const army = acted(tending(crafted({}, 400, 'propylaia'), 500), { type: 'setCapped', capped: false, at: 0 });
+    const army = acted(tending(crafted({}, 400, 'propylaia'), 500), { type: 'setOnlyUsable', onlyUsable: false, at: 0 });
     const { state, bought } = buyStrength(army, 0);
     expect(bought[0]).toBe('stingers');
     expect(state.strength.levels.stingers).toBeGreaterThanOrEqual(1);

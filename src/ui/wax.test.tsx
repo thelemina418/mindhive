@@ -105,7 +105,7 @@ describe('push back on the map (spec 02, The tended hive, Push back)', () => {
     const app = play();
     const walls = mapMark(app.root, '[data-walls="1,0"]');
     expect(text(walls)).toBe('3/3');
-    expect(walls?.getAttribute('data-cap')).toBe('3');
+    expect(walls?.getAttribute('data-holds')).toBe('3');
     expect(mapMark(app.root, '[data-walls="0,0"]')).toBeNull();
   });
 

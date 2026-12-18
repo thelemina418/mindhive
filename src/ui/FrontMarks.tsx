@@ -53,8 +53,8 @@ export function FrontMarks({ state, shell, faint }: { state: GameState; shell: S
       {walls.map((w) => {
         const c = centreOf(w.key);
         return (
-          <text key={`walls-${w.key}`} class={w.stands ? 'walls' : 'walls weak'} data-walls={w.key} data-full={w.full} data-cap={w.cap} x={c.x.toFixed(2)} y={(c.y + 11).toFixed(2)}>
-            {`${w.full}/${w.cap}`}
+          <text key={`walls-${w.key}`} class={w.stands ? 'walls' : 'walls weak'} data-walls={w.key} data-full={w.full} data-holds={w.holds} x={c.x.toFixed(2)} y={(c.y + 11).toFixed(2)}>
+            {`${w.full}/${w.holds}`}
           </text>
         );
       })}

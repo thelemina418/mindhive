@@ -88,10 +88,10 @@ describe('each achievement multiplies its one rate ×1.05, and the readout agree
   };
 
   it('Triplex: each soldier’s strike (Votum leaves it alone)', () => {
-    // On a new attempt on Propylaia, 400 bees with the cap off: every edge of her front full, so the hold falls.
+    // On a new attempt on Propylaia, 400 bees with soldiers past what the front can use: every edge of her front full, so the hold falls.
     const striking = (state: GameState): GameState => {
-      const uncapped = acted(state, { type: 'setCapped', capped: false, at: 0 });
-      return { ...uncapped, ladder: { ...uncapped.ladder, shell: 'propylaia' }, map: initialState(5).map, hive: { ...uncapped.hive, ...broodOf(400) } };
+      const pastUse = acted(state, { type: 'setOnlyUsable', onlyUsable: false, at: 0 });
+      return { ...pastUse, ladder: { ...pastUse.ladder, shell: 'propylaia' }, map: initialState(5).map, hive: { ...pastUse.hive, ...broodOf(400) } };
     };
     const plain = struck(striking(habited()));
     const votum = struck(striking(withDefeats(VOTUM)));

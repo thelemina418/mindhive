@@ -35,8 +35,7 @@ describe('version 20 of the save: the tally (#348)', () => {
   it('writes at the version now, and round-trips a tally exactly', () => {
     const state = midSession();
     const text = createSaveStore(fakeStorage()).exportText(state);
-    expect(SAVE_VERSION).toBe(20);
-    expect(JSON.parse(text).version).toBe(20);
+    expect(JSON.parse(text).version).toBe(SAVE_VERSION);
     expect(createSaveStore(fakeStorage()).importText(text)).toEqual({ ok: true, state });
   });
 

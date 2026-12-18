@@ -118,6 +118,6 @@ describe('Propylaia never pushes back (spec 02, The tended hive, Push back; #344
     for (const k of ['2,-1', '2,0', '1,1', '0,2', '2,-2']) expect(s.map.cells[k]!.side).toBe('hive');
     expect(s.walls).toEqual({});
     expect(s.husks.flying).toEqual([]);
-    expect(permits(s, { type: 'setCapped', capped: false })).toBe(true);
+    expect(permits(s, { type: 'setOnlyUsable', onlyUsable: false })).toBe(true);
   });
 });

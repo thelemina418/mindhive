@@ -52,14 +52,14 @@ function session(state: GameState, minutes: number): GameState {
 
 /**
  * A first 50 minutes saved on Lilith, then an armoury on `1,0` with both its
- * levels ordered and every bee a soldier, the cap off, for a 50-minute
+ * levels ordered and every bee a soldier, soldiers past what the front can use, for a 50-minute
  * session: nothing makes honey or lays wax, so her husks take cells back,
  * the hive trains champions and builds the armoury up from what was saved.
  */
 function armed(): { start: GameState; end: GameState } {
   const s = saved(50);
   const at = s.clock!;
-  const start = acted(s, { type: 'place', kind: 'armoury', cell: '1,0', at }, { type: 'orderLevel', cell: '1,0', at }, { type: 'orderLevel', cell: '1,0', at }, { type: 'setCapped', capped: false, at }, { type: 'setCastes', soldiers: 100, at });
+  const start = acted(s, { type: 'place', kind: 'armoury', cell: '1,0', at }, { type: 'orderLevel', cell: '1,0', at }, { type: 'orderLevel', cell: '1,0', at }, { type: 'setOnlyUsable', onlyUsable: false, at }, { type: 'setCastes', soldiers: 100, at });
   return { start, end: session(start, 50) };
 }
 
@@ -109,11 +109,11 @@ describe('readouts equal play (#348)', () => {
 
 describe('harrying in the report (#348)', () => {
   it('counts the minutes soldiers the front had no room for harried a cell', () => {
-    // Propylaia held to depth 3 by 400 bees with the cap off: far more soldiers than her front's edges take, every second of the 10 minutes.
+    // Propylaia held to depth 3 by 400 bees with soldiers past what the front can use: far more soldiers than her front's edges take, every second of the 10 minutes.
     const propylaia = shellById('propylaia');
     const cells: Record<string, Partial<Cell>> = {};
     for (const { key } of mapCells(propylaia)) if (depthOf(propylaia, key) <= 3) cells[key] = { side: 'hive', hold: D(100) };
-    const start = acted(advanceTo(crafted(cells, 400, 'propylaia'), 0), { type: 'createHabit', name: 'Writing', planet: 'Moon', at: 0 }, { type: 'setCapped', capped: false, at: 0 });
+    const start = acted(advanceTo(crafted(cells, 400, 'propylaia'), 0), { type: 'createHabit', name: 'Writing', planet: 'Moon', at: 0 }, { type: 'setOnlyUsable', onlyUsable: false, at: 0 });
     const end = session(start, 10);
     expect(end.hive.tally.harried).toBe(600);
     expect(returnReport(end).find((l) => l.kind === 'harried')).toEqual({ kind: 'harried', name: 'Harried', value: '10 min', detail: 'soldiers the front had no room for' });

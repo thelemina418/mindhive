@@ -138,7 +138,7 @@ export function warmthRow(state: GameState, key: string): Row | null {
 export function wallsRow(state: GameState, key: string): Row | null {
   const w = frontWalls(state).find((f) => f.key === key);
   if (w === undefined) return null;
-  return { label: 'Walls', value: `${w.full} of ${w.cap} · ${Math.floor(w.wax)} wax · ${w.stands ? 'stands' : 'falls to'} the next husk` };
+  return { label: 'Walls', value: `${w.full} of ${w.holds} · ${Math.floor(w.wax)} wax · ${w.stands ? 'stands' : 'falls to'} the next husk` };
 }
 
 /** Whole seconds, as the wax section writes them. */

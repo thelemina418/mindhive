@@ -12,7 +12,7 @@ import { showsCarried } from './carried';
 import { showsBeganAgain } from './began-again';
 import { mayRead } from './grimoire';
 import { mayPush } from './orders';
-import { mayCapped, mayCastes, mayFirst, mayMoveBees, mayWant } from './caste-mix';
+import { mayOnlyUsable, mayCastes, mayFirst, mayMoveBees, mayWant } from './caste-mix';
 import { mayRally } from './rally';
 import { mayMove, mayPlace, mayTakeDown } from './placement';
 import { mayBuyLevel, mayBuyPoint } from './buying';
@@ -90,7 +90,7 @@ const RULES: { readonly [T in Action['type']]: Rule<T> } = {
   seeBeganAgain: { waits: ANY, legal: (s) => showsBeganAgain(s) },
   readEntry: { waits: ANY, legal: (s, a) => mayRead(s, a.concept) },
   setCastes: { waits: TENDING, legal: (s, a) => mayCastes(s, a.soldiers) },
-  setCapped: { waits: TENDING, legal: (s, a) => mayCapped(s, a.capped) },
+  setOnlyUsable: { waits: TENDING, legal: (s, a) => mayOnlyUsable(s, a.onlyUsable) },
   setWant: { waits: TENDING, legal: (s, a) => mayWant(s, a.caste, a.want) },
   setFirst: { waits: TENDING, legal: (s, a) => mayFirst(s, a.caste) },
   moveBees: { waits: TENDING, legal: (s, a) => mayMoveBees(s, a.caste, a.bees) },

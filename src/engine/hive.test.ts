@@ -55,7 +55,7 @@ describe('posts (spec 02, Posts)', () => {
   });
 
   it('posts strikers on the held cells they strike from, across each edge, and harriers behind the cell they harry', () => {
-    // 400 bees on Propylaia: 160 soldiers by the share, capped at the 38 the front can use: its 7 edges × 4 and 10 to
+    // 400 bees on Propylaia: 160 soldiers by the share, kept to the 38 the front can use: its 7 edges × 4 and 10 to
     // harry. Every edge takes its 4: from 1,-1 into 2,-2 and 2,-1 (8), from 1,0 into 2,-1, 2,0 and 1,1 (12), from 0,1
     // into 1,1 and 0,2 (8). The 10 harriers stand behind 1,1, the cell wide points at, on 0,1, its warmest held cell
     // beside it (before 1,0 by key). 362 workers: 4 on each of the four held cells, 346 waiting at the Heart.
@@ -72,8 +72,8 @@ describe('posts (spec 02, Posts)', () => {
     expect([p['0,1']?.soldiers, p['1,0']?.soldiers, p['0,0']?.soldiers]).toEqual([4, 4, 2]);
   });
 
-  it('sends workers past every cell’s cap to wait at the Heart', () => {
-    // 100 bees: 40 soldiers by the share, capped at the 38 the front can use; 62 workers, of whom four ×1 cells take 16.
+  it('sends workers past every cell’s room to wait at the Heart', () => {
+    // 100 bees: 40 soldiers by the share, kept to the 38 the front can use; 62 workers, of whom four ×1 cells take 16.
     const p = posts(holding({}, 100));
     expect(p['0,0']).toMatchObject({ workers: 4, waiting: 46 });
   });

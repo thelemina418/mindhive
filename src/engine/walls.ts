@@ -29,7 +29,7 @@ export interface FrontWalls {
   readonly key: string;
   readonly full: number;
   readonly scaffolds: number;
-  readonly cap: number;
+  readonly holds: number;
   readonly wax: number;
   readonly stands: boolean;
 }
@@ -62,10 +62,10 @@ export function frontWalls(state: GameState): FrontWalls[] {
   const shell = shellOf(state);
   if (shell.husks === null) return [];
   const takes = huskTakes(shell.husks, alarm(state));
-  const cap = wallsCapNow(state);
+  const holds = wallsCapNow(state);
   return byWax(shell, state.map.cells, state.walls).map((key) => {
     const w = wallsOn(state.walls, key);
-    return { key, full: wallsFull(w), scaffolds: w.scaffolds, cap, wax: w.wax, stands: w.wax >= takes };
+    return { key, full: wallsFull(w), scaffolds: w.scaffolds, holds, wax: w.wax, stands: w.wax >= takes };
   });
 }
 

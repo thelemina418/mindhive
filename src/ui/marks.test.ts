@@ -43,9 +43,9 @@ describe('bees counted like change (spec 02, Bees)', () => {
   });
 
   it('counts 244 waiting workers at the Heart as two hundreds, four tens and four ones, with its posted four', () => {
-    // 400 bees at a 35% share, uncapped: round(0.35 × 400) = 140 soldiers, 260 workers. Four held cells of room 4
+    // 400 bees at a 35% share, pastUse: round(0.35 × 400) = 140 soldiers, 260 workers. Four held cells of room 4
     // post 16 of them, so 244 wait at the Heart, beside the Heart's own posted 4: 248 = 2 hundreds, 4 tens, 8 ones.
-    const s = acted(game(400), { type: 'setCastes', soldiers: 35, at: 0 }, { type: 'setCapped', capped: false, at: 0 });
+    const s = acted(game(400), { type: 'setCastes', soldiers: 35, at: 0 }, { type: 'setOnlyUsable', onlyUsable: false, at: 0 });
     const sw = settle(null, s, 0);
     const tiers = sw.marks.filter((m) => m.post === HEART && m.caste === 'worker').map((m) => m.tier);
     expect(tiers.sort((a, b) => b - a)).toEqual([100, 100, 10, 10, 10, 10, 1, 1, 1, 1, 1, 1, 1, 1]);

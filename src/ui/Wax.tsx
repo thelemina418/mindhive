@@ -58,7 +58,7 @@ export function Wax({ state: s, dispatch, now }: WaxProps) {
       <ul class="front-walls" aria-label="Walls on the front">
         {frontWalls(s).map((w) => (
           <li key={w.key} class={w.stands ? 'order' : 'order weak'} data-walls={w.key}>
-            <span class="name">{w.key}</span> · <span class="value">{`${w.full} of ${w.cap} walls`}</span> · <span class="effect">{`${Math.floor(w.wax)} wax${w.stands ? '' : ' · falls to the next husk'}`}</span>
+            <span class="name">{w.key}</span> · <span class="value">{`${w.full} of ${w.holds} walls`}</span> · <span class="effect">{`${Math.floor(w.wax)} wax${w.stands ? '' : ' · falls to the next husk'}`}</span>
           </li>
         ))}
       </ul>

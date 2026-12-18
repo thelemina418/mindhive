@@ -40,8 +40,8 @@ const click = async (el: Element) => {
 /** `state` with a brood of `bees` and no builders kept: a brood no play reaches on that ground. */
 const withBrood = (state: GameState, bees: number): GameState => ({ ...state, hive: { ...state.hive, ...broodOf(bees) } });
 
-/** `state` with the soldiers' cap off, through the tick box's order: every soldier the share makes strikes. */
-const uncapped = (state: GameState): GameState => acted(state, { type: 'setCapped', capped: false, at: 0 });
+/** `state` with soldiers past what the front can use, through the tick box's order: every soldier the share makes strikes. */
+const pastUse = (state: GameState): GameState => acted(state, { type: 'setOnlyUsable', onlyUsable: false, at: 0 });
 
 /** A game whose map is set by hand: one deposit on the hive's ground no play reaches yet. */
 function withCells(cells: Record<string, Partial<Cell>>): GameState {
@@ -129,7 +129,7 @@ describe("Lilith's map on screen (spec 02, Drawing it)", () => {
     const crowded = draw({ ...initialState(3, 'lilith'), hive: { ...initialState(0, 'lilith').hive, ...broodOf(5) } });
     await click(cellAt(crowded, '1,0'));
     expect(workers(crowded)).toEqual(['Ground · the hive’s · depth 1', 'Workers · 0 of 4 · 0.00 honey/s']);
-    // 100 bees: round(40% × 100) = 40 soldiers, capped at what the front can use, 4 × 7 edges + 10 = 38; 62 workers,
+    // 100 bees: round(40% × 100) = 40 soldiers, kept to what the front can use, 4 × 7 edges + 10 = 38; 62 workers,
     // 16 posted on the four held cells, 46 waiting at the Heart.
     const full = draw({ ...initialState(3, 'lilith'), hive: { ...initialState(0, 'lilith').hive, ...broodOf(100) } });
     await click(cellAt(full, '0,0'));
@@ -196,10 +196,10 @@ describe('the contest (spec 02, Drawing it)', () => {
   });
 
   it('bites the struck cells’ walls with the hive’s teeth from the first frame, by strike ÷ recovery', () => {
-    // Propylaia, 400 bees, the cap off: 160 soldiers fill every edge of her front, 4 at warmth 0.7 an edge, and 132
+    // Propylaia, 400 bees, soldiers past what the front can use: 160 soldiers fill every edge of her front, 4 at warmth 0.7 an edge, and 132
     // harry 1,1, which recovers half its 2.5. 1,1: 5.6 ÷ 1.25 = 4.48; 2,-1: 5.6 ÷ 2.5 = 2.24; 0,2: 2.8 ÷ 2.5 = 1.12.
     // With 25 bees (10 soldiers) only 1,1 is struck: 2,0 has none.
-    const root = draw(uncapped(withBrood(initialState(11), 400)));
+    const root = draw(pastUse(withBrood(initialState(11), 400)));
     for (const [key, n] of [['1,1', 3], ['2,-1', 2], ['0,2', 2]] as const) {
       expect(teeth(root, key).length, key).toBeGreaterThan(0);
       for (const t of teeth(root, key)) expect(t, key).toBe(n);
@@ -212,7 +212,7 @@ describe('the contest (spec 02, Drawing it)', () => {
       expect(cellAt(few, key).getAttribute('data-notches')).toBe(String(n));
     }
     document.body.innerHTML = '';
-    const lilith = draw(uncapped(withBrood(initialState(11, 'lilith'), 360)));
+    const lilith = draw(pastUse(withBrood(initialState(11, 'lilith'), 360)));
     // And each of the hive's three front cells: walled, but none of her teeth, as nothing pushes it back (#340).
     for (const key of ['1,0', '0,1', '1,-1']) {
       expect(teeth(lilith, key).length, key).toBeGreaterThan(0);
@@ -224,7 +224,7 @@ describe('the contest (spec 02, Drawing it)', () => {
   it('bites the same strikes with fewer teeth under Adamant, the ground recovering ×1.5 (spec 06, Vows)', () => {
     // As above, each cell recovering 2.5 × 1.5 = 3.75/s: 1,1 5.6 ÷ 1.875 = 2.99, 2,-1 5.6 ÷ 3.75 = 1.49; 0,2's 2.8
     // no longer beats 3.75, and it is passed over.
-    const root = draw({ ...uncapped(withBrood(initialState(11), 400)), vows: ['adamant'] });
+    const root = draw({ ...pastUse(withBrood(initialState(11), 400)), vows: ['adamant'] });
     expect(cellAt(root, '1,1').getAttribute('data-notches')).toBe('2');
     expect(cellAt(root, '2,-1').getAttribute('data-notches')).toBe('2');
     expect(cellAt(root, '0,2').getAttribute('data-notches')).toBe('0');

@@ -10,8 +10,8 @@ const GHA = shellById('ghagsheblah');
 /** `state` with its clock started, in a 25-minute focus session on no habit, begun at 0. */
 const focused = (state: GameState): GameState => acted(advanceTo(state, 0), { type: 'beginFocus', habit: null, minutes: 25, at: 0 });
 
-/** `state` with the soldiers' cap turned off, in tending at 0: every soldier the share gives strikes. */
-const uncapped = (state: GameState): GameState => acted(advanceTo(state, 0), { type: 'setCapped', capped: false, at: 0 });
+/** `state` with soldiers let past what the front can use, in tending at 0: every soldier the share gives strikes. */
+const pastUse = (state: GameState): GameState => acted(advanceTo(state, 0), { type: 'setOnlyUsable', onlyUsable: false, at: 0 });
 
 /** Gha'agsheblah's last cell (`lastCell`): she falls in the first second struck. */
 const lastCell = (): GameState => lastCellOf('ghagsheblah');
@@ -19,7 +19,7 @@ const lastCell = (): GameState => lastCellOf('ghagsheblah');
 describe('a later shell in play (spec 06, Shells)', () => {
   it('recovers at her own holds, and is taken on her own front', () => {
     // Her cells hold far past what 4 soldiers to an edge beat (#341): one struck down by hand to 0.01 is taken outright.
-    const s = uncapped(crafted({}, 400, 'ghagsheblah'));
+    const s = pastUse(crafted({}, 400, 'ghagsheblah'));
     const key = strikePlanOf(s).lead!;
     // Every cell of her front recovers 0.25% of her own full hold; the one the push points at is harried to half that.
     for (const k of front(s)) expect(shellRecoveryOn(s, k)).toBeCloseTo((k === key ? 0.5 : 1) * 0.0025 * fullShellHold(GHA, k).toNumber(), 9);

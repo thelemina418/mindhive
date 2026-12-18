@@ -186,7 +186,7 @@ export const TUNING = {
   honey: { start: 160 },
   /**
    * The caste mix (spec 04, The tended hive, Orders): a new attempt's
-   * soldiers' share of the workers and soldiers. With the cap on, the
+   * soldiers' share of the workers and soldiers. With its tick box on, the
    * soldiers stop at what the front can use: `perEdge` across each edge of
    * the front and `harriers` more (spec 02, Each step 4: ten harriers bring
    * the most harrying gives).

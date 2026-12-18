@@ -29,10 +29,10 @@ const honeyOver = (state: GameState, seconds: number): number => advance(state, 
 /** ☉ at level 2 (2h, ×1.02): it grants no option, so nothing else changes. */
 const SUN_2 = { Sun: 2 * 3600 };
 
-/** `state` moved to a new attempt on Propylaia with the soldiers' cap off and 400 bees: every edge of her front full, so a struck hold falls. */
+/** `state` moved to a new attempt on Propylaia with soldiers past what the front can use and 400 bees: every edge of her front full, so a struck hold falls. */
 const striking = (state: GameState): GameState => {
-  const uncapped = acted(state, { type: 'setCapped', capped: false, at: 0 });
-  return { ...uncapped, ladder: { ...uncapped.ladder, shell: 'propylaia' }, map: initialState(5).map, hive: { ...uncapped.hive, ...broodOf(400) } };
+  const pastUse = acted(state, { type: 'setOnlyUsable', onlyUsable: false, at: 0 });
+  return { ...pastUse, ladder: { ...pastUse.ladder, shell: 'propylaia' }, map: initialState(5).map, hive: { ...pastUse.hive, ...broodOf(400) } };
 };
 
 describe('each blessing acts on its one rate, and the readout agrees with play', () => {

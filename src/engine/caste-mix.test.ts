@@ -27,8 +27,8 @@ describe('Propylaia as played (spec 02, The tended hive)', () => {
 });
 
 describe('the caste mix (spec 04, The tended hive, Orders)', () => {
-  it('starts as played: nurses first, both at all their room, the soldiers at 40% with the cap on', () => {
-    expect(initialState(5).orders).toMatchObject({ soldiers: 40, capped: true, nurses: 'all', builders: 'all', first: 'nurses' });
+  it('starts as played: nurses first, both at all their room, the soldiers at 40% kept to what the front can use', () => {
+    expect(initialState(5).orders).toMatchObject({ soldiers: 40, onlyUsable: true, nurses: 'all', builders: 'all', first: 'nurses' });
   });
 
   it('gives each new bee to the builders while they are short of all their room, and the rest to the workers and soldiers', () => {
@@ -58,7 +58,7 @@ describe('the caste mix (spec 04, The tended hive, Orders)', () => {
     const s = acted({ ...fresh(), hive: { ...fresh().hive, brood: 50 } }, { type: 'setCastes', soldiers: 100, at: 0 });
     expect(room(s)).toMatchObject({ soldiers: 28, use: 38 });
     expect(bees(s)).toMatchObject({ workers: 10, soldiers: 38 });
-    expect(bees(acted(s, { type: 'setCapped', capped: false, at: 0 }))).toMatchObject({ workers: 0, soldiers: 48 });
+    expect(bees(acted(s, { type: 'setOnlyUsable', onlyUsable: false, at: 0 }))).toMatchObject({ workers: 0, soldiers: 48 });
   });
 
   it('moves bees by hand to and from the builders, never past their room', () => {
@@ -85,6 +85,6 @@ describe('the caste mix (spec 04, The tended hive, Orders)', () => {
   it('waits for tending, as every order does', () => {
     const s = acted(fresh(), { type: 'beginFocus', habit: null, minutes: 25, at: 0 });
     expect(permits(s, { type: 'moveBees', caste: 'builders', bees: 1 })).toEqual({ waits: 'focus' });
-    expect(apply(s, { type: 'setCapped', capped: false, at: 0 })).toBe(s);
+    expect(apply(s, { type: 'setOnlyUsable', onlyUsable: false, at: 0 })).toBe(s);
   });
 });

@@ -155,7 +155,7 @@ const grimoireFits = (grimoire: unknown): boolean =>
 /** Whether `x` is what a kept caste wants: all its room, or a whole number. */
 const isWant = (x: unknown): boolean => x === 'all' || isCount(x);
 
-/** Whether `orders` are the orders: the soldiers' share in its steps, the cap on or off, what each kept caste wants and which is first, a push, a rally marker on a cell of `cells` or none, the build-up order's entries each a cell `buildings` stand on, and the training on or off. */
+/** Whether `orders` are the orders: the soldiers' share in its steps, no more soldiers than the front can use or not, what each kept caste wants and which is first, a push, a rally marker on a cell of `cells` or none, the build-up order's entries each a cell `buildings` stand on, and the training on or off. */
 const ordersFit = (orders: unknown, cells: Readonly<Record<string, unknown>>, buildings: unknown): boolean =>
   isPlain(orders) &&
   isPlain(buildings) &&
@@ -164,7 +164,7 @@ const ordersFit = (orders: unknown, cells: Readonly<Record<string, unknown>>, bu
   typeof orders.train === 'boolean' &&
   typeof orders.soldiers === 'number' &&
   isShare(orders.soldiers) &&
-  typeof orders.capped === 'boolean' &&
+  typeof orders.onlyUsable === 'boolean' &&
   KEPT.every((c) => isWant(orders[c])) &&
   (KEPT as readonly unknown[]).includes(orders.first) &&
   (PUSHES as readonly unknown[]).includes(orders.push) &&

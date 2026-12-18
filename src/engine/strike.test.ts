@@ -40,7 +40,7 @@ describe('the strike across edges (spec 02, The tended hive, Each step 4)', () =
   });
 
   it('fills the front in the push’s order, every edge its 4, and harries with the soldiers past its room', () => {
-    // 100 bees: 40 soldiers, capped at the front's room of 28 and 10 to harry: 38. Every edge full; 10 harry 1,1,
+    // 100 bees: 40 soldiers, kept to the front's room of 28 and 10 to harry: 38. Every edge full; 10 harry 1,1,
     // whose recovery is half its 2.5.
     const s = propylaia(100);
     const plan = strikePlanOf(s);
@@ -52,10 +52,10 @@ describe('the strike across edges (spec 02, The tended hive, Each step 4)', () =
   });
 
   it('harries 5% for each soldier past the front’s room, ten bringing the most: half', () => {
-    // The cap off and the share at 100%: 33 soldiers are 5 past the room, 25%; 60 are 32 past it, still half.
-    const uncapped = (brood: number) => acted(propylaia(brood), { type: 'setCapped', capped: false, at: 0 }, { type: 'setCastes', soldiers: 100, at: 0 });
-    expect(strikePlanOf(uncapped(33)).cut).toBeCloseTo(0.25, 9);
-    expect(strikePlanOf(uncapped(60)).cut).toBe(0.5);
+    // Soldiers past what the front can use and the share at 100%: 33 soldiers are 5 past the room, 25%; 60 are 32 past it, still half.
+    const pastUse = (brood: number) => acted(propylaia(brood), { type: 'setOnlyUsable', onlyUsable: false, at: 0 }, { type: 'setCastes', soldiers: 100, at: 0 });
+    expect(strikePlanOf(pastUse(33)).cut).toBeCloseTo(0.25, 9);
+    expect(strikePlanOf(pastUse(60)).cut).toBe(0.5);
     expect(TUNING.castes.harriers * TUNING.strike.harry).toBe(TUNING.strike.harried);
   });
 });
