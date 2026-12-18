@@ -9,13 +9,7 @@
  * Each carries data attributes for tests and the measure script.
  */
 import { elitesOf, frontWalls, strikePlanOf, type GameState, type Shell } from '../engine/engine';
-import { centre } from './geometry';
-
-/** A cell's centre on the map, by its key. */
-const centreOf = (key: string) => {
-  const [q, r] = key.split(',').map(Number);
-  return centre({ q: q!, r: r! });
-};
+import { centreOf } from './geometry';
 
 /** Where an edge's count is written: on the wall between its two cells, a little toward hers. */
 function edgePoint(from: string, to: string): { x: number; y: number } {

@@ -5,7 +5,7 @@ import { signal } from '@preact/signals';
 import { App, type View } from './App';
 import { acted } from '../engine/cadence.test-helper';
 import { lastCell } from '../engine/ground.test-helper';
-import { advanceTo, HEART, HEKATE_LINES, initialState, type Action, type GameState, type HekateTopic, type ShellId } from '../engine/engine';
+import { advanceTo, HEART, HEKATE_LINES, initialState, type Action, type GameState, type HekateTable, type ShellId } from '../engine/engine';
 
 /**
  * The App drawn once for `seed`, the Opening seen, and kept on the page: each
@@ -14,7 +14,7 @@ import { advanceTo, HEART, HEKATE_LINES, initialState, type Action, type GameSta
  * draws the Opening first and leaves it on the page, as a new game does;
  * `hekate` names Hekate's lines.
  */
-function page(seed: GameState, { opening = false, hekate }: { opening?: boolean; hekate?: Partial<Record<HekateTopic, string>> } = {}) {
+function page(seed: GameState, { opening = false, hekate }: { opening?: boolean; hekate?: HekateTable } = {}) {
   const begun = advanceTo(seed, 0);
   const state = signal(opening ? begun : acted(begun, { type: 'seeOpening', at: 0 }));
   const selected = signal<string | null>(null);
