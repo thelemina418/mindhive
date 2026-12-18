@@ -52,8 +52,9 @@ export const honeyPerWorker = (strength: Strength): number => TUNING.harvest.hon
 /** A builder's work a second with `strength`'s craft: `builders.work × (1 + adds × level)`. Every builder's work is taken from here. */
 export const builderWork = (strength: Strength): number => TUNING.builders.work * strengthFactor(strength, 'craft');
 
-/** The wax a worker lays a second at warmth 1, with `strength`'s wax processing: `wax.lay × (1 + adds × level)`. Every reader of the wax laid takes it from here. */
-export const waxPerWorker = (strength: Strength): number => TUNING.wax.lay * strengthFactor(strength, 'waxProcessing');
+/** The wax a worker lays a second at warmth 1, with `strength`'s wax processing (the hive's own unless given): `wax.lay × (1 + adds × level)`, × ♄'s blessing and Votum's (spec 07, The tended hive; spec 08). Every reader of the wax laid takes it from here. */
+export const waxPerWorker = (state: Pick<GameState, 'strength'> & Blessed, strength: Strength = state.strength): number =>
+  TUNING.wax.lay * strengthFactor(strength, 'waxProcessing') * rateFactor(state, 'Saturn');
 
 /** Each soldier's strike per second with `strength`'s stingers (the hive's own unless given): `strike.perSoldier × (1 + adds × level)`, × ♂'s blessing and Triplex's. */
 export const strikePerSoldier = (state: Pick<GameState, 'strength'> & Blessed, strength: Strength = state.strength): number =>

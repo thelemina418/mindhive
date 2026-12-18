@@ -6,7 +6,7 @@
 
 *Revised on 2026-12-17, the author's decision after round 5 of Lilith's tending prototype (ADR 0022): **A blessing in its own session** below makes a blessing stronger during a session of its planet's habit. It wins over "every blessing is always on, acting at its planet's level" where the two differ, and is neither built nor played.*
 
-*Revised on 2026-12-18, the author's decisions after Lilith's tending prototype (ADR 0023): in **The tended hive**, ♄'s blessing multiplies the wax each worker lays, and ♂'s grant is room for a champion where it was the spur. Not built.*
+*Revised on 2026-12-18, the author's decisions after Lilith's tending prototype (ADR 0023): in **The tended hive**, ♄'s blessing multiplies the wax each worker lays, and ♂'s grant is room for a champion where it was the spur. Built by #349 (spec 06, **Made exact: the threshold's powers, ♂, ♄, Votum and Unwalled**).*
 
 Real hours buy options. Each planet's level, earned by credited focus on its habit, grants options in its domain and a blessing that grows with it. The planets are the rewrite's one symbolic set that is also a mechanic, because they tie the game to the player's real practices.
 
@@ -43,7 +43,7 @@ One table in `TUNING`, rows of `{ planet, level, grant }`, where a grant is a ca
 
 | Planet | Level | Grant | Plain player reaches it at about |
 | --- | --- | --- | --- |
-| ♂ | 1 | building kind: the **spur** | 3h |
+| ♂ | 1 | room for one champion (#349; was the **spur**) | 3h |
 | ☉ | 3 | allowance +1 | 5.5h |
 | ♀ | 2 | building kind: the **nectary** | 10h |
 | ♃ | 3 | caste: the **nurse** | 19.5h |
@@ -86,7 +86,7 @@ Each planet's factor is `1 + blessings[planet] × level`: linear, so a long-prac
 | ♀ | deposits | honey from deposits (yield ×4 and ×8) × |
 | ♂ | strike | each soldier's strike ×, with stingers |
 | ♃ | hatching | the hatching ×, with brood and Quickening |
-| ♄ | holding | the hive's recovery ×, with wax and forts |
+| ♄ | wax (#349; was holding) | the wax each worker lays ×, with wax processing |
 
 A level crossed mid-session changes play from the next played second. Tending, the bivouac and an open tab change no level and no blessing.
 

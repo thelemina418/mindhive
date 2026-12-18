@@ -67,7 +67,7 @@ export { nextUp, showsSwarm, swarmAsks } from './swarm';
 export { highestNumberedOpen, ladderReadout, shellReadout, type ShellReadout } from './bivouac';
 export { queenReadout, type PowerReadout } from './queen-readout';
 export { MOST_LEVELS, POWER_NAMES } from './queen';
-export { isVowId, showsVows, vowReadout, vowsNow, type VowReadout } from './vows';
+export { isVowId, showsVows, unwalled, vowBrood, vowReadout, vowsNow, type VowReadout } from './vows';
 export { builderWork, honeyPerWorker, levelPrice, levelsCovered, levelsPrice, strengthFactor, strikePerSoldier, waxPerWorker } from './strength';
 export { alarmOf, byWax, chandleryLevels, huskEvery, huskTakes, layRate, scaffoldPrice, startToHer, struckWalls, takenWalls, wallsCap, wallsFull, wallsKept, wallsOn, type Laying } from './husks';
 export { kindsOffered, mayBuyLevel, SEVERAL, showsStrength, strengthReadout, type LevelReadout, type Levels, type Per, type StrengthReadout } from './buying';

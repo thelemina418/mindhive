@@ -2,7 +2,7 @@
  * The vows (spec 06, Vows): hardships the next attempt is bound to for a
  * larger bounty, taken and set aside in the bivouac once two shells have
  * fallen, and bound from leaving it until the swarm. Each is seen on the map:
- * Adamant's ground recovers faster (fewer notches), Unwalled's cells just taken start with no walls (walls came with her push back, #344; the vow's rule comes with #349),
+ * Adamant's ground recovers faster (fewer notches), Unwalled's cells just taken start with no walls,
  * Ascesis starts and hatches a smaller brood. What each does is read here, so
  * `play`, leaving the bivouac and the readouts share one rule. Pure.
  */
@@ -42,6 +42,9 @@ export const vowBounty = (vows: readonly VowId[]): number => TUNING.vows.bounty 
 
 /** What `vows` multiply the shell's recovery by: Adamant's `vows.recovery`, else 1. */
 export const vowRecovery = (vows: readonly VowId[]): number => (vows.includes('adamant') ? TUNING.vows.recovery : 1);
+
+/** Whether a cell the hive has just taken starts with no walls: under Unwalled (spec 06, Vows; ADR 0023). */
+export const unwalled = (vows: readonly VowId[]): boolean => vows.includes('unwalled');
 
 /** What `vows` multiply the brood by, at the start and in the hatching: Ascesis's `vows.brood`, else 1. */
 export const vowBrood = (vows: readonly VowId[]): number => (vows.includes('ascesis') ? TUNING.vows.brood : 1);

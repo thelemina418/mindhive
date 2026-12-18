@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { advanceTo, alarm, allowance, attempt, fallen, HEART, honeyRate, initialState, permits, points, pointsUsed, scaffoldPrice, type BuildingKind, type GameState } from './engine';
+import { advanceTo, alarm, allowance, attempt, fallen, HEART, honeyRate, initialState, permits, points, pointsUsed, scaffoldPrice, vowBrood, type BuildingKind, type GameState, type VowId } from './engine';
 import { acted } from './cadence.test-helper';
 import { act, affordable, backToTending, orderEvery } from '../pace/cycle';
 import { siteFor } from '../pace/sites';
@@ -26,9 +26,9 @@ const REFERENCE: readonly BuildingKind[] = ['nursery', 'armoury', 'lodge', 'chan
 const AFTER: readonly BuildingKind[] = ['nursery', 'armoury', 'lodge', 'comb'];
 const NO_CHANDLERY: readonly BuildingKind[] = ['nursery', 'armoury', 'lodge', 'comb'];
 
-/** A new attempt on Lilith with Fecund 1: 18 bees. Its Opening seen and a Writing habit (h1) made, in tending at clock 0. */
-function fecund(): GameState {
-  const s = { ...initialState(0, 'lilith'), queen: { fecund: 1, viaticum: 0, quickening: 0, temenos: 0 }, ...attempt(0, 'lilith', 18) };
+/** A new attempt on Lilith with Fecund 1: 18 bees (× Ascesis's brood), bound to `vows`. Its Opening seen and a Writing habit (h1) made, in tending at clock 0. */
+function fecund(vows: readonly VowId[] = []): GameState {
+  const s = { ...initialState(0, 'lilith'), queen: { fecund: 1, viaticum: 0, quickening: 0, temenos: 0 }, ...attempt(0, 'lilith', 18 * vowBrood(vows)), vows };
   return acted(advanceTo(s, 0), { type: 'seeOpening', at: 0 }, { type: 'createHabit', name: 'Writing', planet: 'Moon', at: 0 });
 }
 
@@ -83,8 +83,8 @@ function tally(prev: GameState, next: GameState, lostBy: Record<string, number>)
 }
 
 /** Plays sessions of 25 minutes, tending between them with `tending` (or not at all), until she falls or `MAX_SESSIONS` are played. */
-function run(tending: ((s: GameState, at: number) => GameState) | null, sessions = MAX_SESSIONS): Played {
-  let state = fecund();
+function run(tending: ((s: GameState, at: number) => GameState) | null, sessions = MAX_SESSIONS, vows: readonly VowId[] = []): Played {
+  let state = fecund(vows);
   if (tending && state.orders.soldiers !== 40) state = act(state, { type: 'setCastes', soldiers: 40, at: 0 });
   let at = 0;
   let made = 0;
@@ -146,5 +146,23 @@ describe('Lilith as played (spec 06, Lilith, as played)', () => {
     expect(most).toBeGreaterThanOrEqual(5);
     expect(most / p.lost).toBeGreaterThan(0.5);
     expect(p.heartLost).toBe(false);
+  });
+
+  it('costs the reference player far more under Unwalled than under Adamant or Ascesis (#349, reported for the author)', () => {
+    // Played (seed 0), against the reference's 2:56:40 and 1 cell lost:
+    // Adamant 3:49:07 in 10 sessions, 3 lost; Ascesis 3:14:02 in 8, 1 lost;
+    // Unwalled 9:25:33 in 23, 192 lost (80 of them 11,2), scaffolds 1.3% of the honey made.
+    const [adamant, unwalled, ascesis] = (['adamant', 'unwalled', 'ascesis'] as const).map((vow) => {
+      const p = run((s, at) => tendAll(s, at, REFERENCE, AFTER), 40, [vow]);
+      say(vow, p);
+      return p;
+    });
+    for (const p of [adamant!, ascesis!]) {
+      expect(p.fellAt).toBeLessThanOrEqual(4.5 * 3600);
+      expect(p.lost).toBeLessThanOrEqual(5);
+    }
+    expect(unwalled!.fellAt).toBeGreaterThan(2 * adamant!.fellAt!);
+    expect(unwalled!.lost).toBeGreaterThanOrEqual(50);
+    for (const p of [adamant!, unwalled!, ascesis!]) expect(p.heartLost).toBe(false);
   });
 });

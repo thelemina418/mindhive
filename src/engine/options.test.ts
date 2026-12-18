@@ -11,14 +11,14 @@ const SUN_3 = 5.5 * 3600;
 
 describe('options held (spec 07, Settled)', () => {
   it('a new game holds none', () => {
-    expect(optionsHeld(initialState())).toEqual({ kinds: [], allowance: 0 });
+    expect(optionsHeld(initialState())).toEqual({ kinds: [], allowance: 0, champions: 0 });
   });
 
-  it('holds the building kinds and the allowance points the levels have reached, ♃’s level 3 among them', () => {
-    // ♀ 2 grants the nectary, ♃ 3 and ☉ 3 an allowance point each: 2. ♂ 1 grants nothing until #349 gives it a champion's room.
-    expect(optionsHeld(withTime({ Mars: 0.5 * 3600, Venus: 1.5 * 3600, Jupiter: 3 * 3600, Sun: SUN_3 }))).toEqual({ kinds: ['nectary'], allowance: 2 });
+  it('holds the building kinds, the allowance points and the champions’ room the levels have reached, ♃’s level 3 and ♂’s level 1 among them', () => {
+    // ♀ 2 grants the nectary, ♃ 3 and ☉ 3 an allowance point each: 2. ♂ 1 grants room for one champion.
+    expect(optionsHeld(withTime({ Mars: 0.5 * 3600, Venus: 1.5 * 3600, Jupiter: 3 * 3600, Sun: SUN_3 }))).toEqual({ kinds: ['nectary'], allowance: 2, champions: 1 });
     expect(optionsHeld(withTime({ Jupiter: 3 * 3600 })).allowance).toBe(1);
-    expect(optionsHeld(withTime({ Mars: 0.5 * 3600 - 1, Venus: 1.5 * 3600 - 1, Jupiter: 3 * 3600 - 1 }))).toEqual({ kinds: [], allowance: 0 });
+    expect(optionsHeld(withTime({ Mars: 0.5 * 3600 - 1, Venus: 1.5 * 3600 - 1, Jupiter: 3 * 3600 - 1 }))).toEqual({ kinds: [], allowance: 0, champions: 0 });
   });
 
   it('☉ grants an allowance point at levels 3, 6 and 8, ☿ and ☽ at 4, ♄ at 5', () => {
@@ -100,7 +100,7 @@ describe('the planet readout (spec 07, Engine)', () => {
     const moon = rows.find((r) => r.planet === 'Moon')!;
     expect(moon).toEqual({ planet: 'Moon', level: 3, hours: 4.5, toNext: 0.5, blessing: { effect: 'breathers', factor: expect.closeTo(1.06) }, granted: [], next: { level: 4, grant: { type: 'allowance', points: 1 } }, habit: 'h1' });
     const mars = rows.find((r) => r.planet === 'Mars')!;
-    expect(mars).toMatchObject({ level: 0, hours: 0, toNext: 0.5, blessing: { effect: 'strike', factor: 1 }, granted: [], next: null, habit: 'h2' });
+    expect(mars).toMatchObject({ level: 0, hours: 0, toNext: 0.5, blessing: { effect: 'strike', factor: 1 }, granted: [], next: { level: 1, grant: { type: 'champions', champions: 1 } }, habit: 'h2' });
   });
 
   it('gives no next grant once a planet has granted its last', () => {

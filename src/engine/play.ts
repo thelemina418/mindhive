@@ -31,6 +31,8 @@ import { shellOf, type Shell } from './shells';
 import { scattered } from './rally';
 import { defeat, tribute } from './ladder';
 import { harvesting, rateFactor } from './blessings';
+import { optionsHeld } from './options';
+import { unwalled } from './vows';
 import { builderWork, honeyPerWorker, strikePerSoldier, waxPerWorker } from './strength';
 import { alarmOf, byWaxIn, chandleryLevels, flown, huskTakes, laid, layersIn, layersOn, scaffolded, struckable, struckWalls, takenWalls, wallsCap, wallsKept, wallsOn, type Laying } from './husks';
 import { TUNING } from './tuning';
@@ -108,7 +110,7 @@ export function play(state: GameState, seconds: number): GameState {
   const each = strikePerSoldier(state);
   const perWorker = honeyPerWorker(state.strength);
   const work = builderWork(state.strength);
-  const perLayer = waxPerWorker(state.strength);
+  const perLayer = waxPerWorker(state);
   // Her husks (spec 02, The tended hive, Push back): none on a shell that sends none, and with them no wax.
   const table = shell.husks;
   const honeyBlessed = harvesting(state);
@@ -137,7 +139,9 @@ export function play(state: GameState, seconds: number): GameState {
   let order = harvestOrder(shell, cells, buildings, honeyBlessed, levels);
   let front: string[] = [];
   let worked: ShellCell[] = [];
-  let room: Room = roomIn(shell, cells, levels, buildings, buildingLevels);
+  // The planets' champions' room (♂'s level 1) holds for the play, as the blessings do.
+  const granted = optionsHeld(state).champions;
+  let room: Room = roomIn(shell, cells, levels, buildings, buildingLevels, 0, granted);
   let warm: Warmth = warmthOf(shell, cells, levels);
   let lead: string | null = null;
   let rates: number[] = [];
@@ -174,7 +178,7 @@ export function play(state: GameState, seconds: number): GameState {
     order = harvestOrder(shell, cells, buildings, honeyBlessed, levels);
     front = frontOf(shell, cells);
     worked = shellCells(shell, cells, front, state.vows, expansion);
-    room = roomIn(shell, cells, levels, buildings, buildingLevels);
+    room = roomIn(shell, cells, levels, buildings, buildingLevels, 0, granted);
     warm = warmthOf(shell, cells, levels);
     way = wayToFront(shell, cells, warm, front);
     lead = strikeOrder(shell, cells, { push: orders.push, rally: scattered(state) ? null : rally, levels })[0] ?? null;
@@ -264,10 +268,11 @@ export function play(state: GameState, seconds: number): GameState {
       writeBack(cells, worked);
       // A cell taken keeps the level it had, if the hive held it before (`levels` is kept beside the map).
       for (const key of taken) cells[key] = { ...cells[key]!, side: 'hive', hold: D(TUNING.holds.hive) };
-      // Each starts with walls for one husk as her alarm now stands, and one more a chandlery level, full (spec 02, Push back).
+      // Each starts with walls for one husk as her alarm now stands, and one more a chandlery level, full (spec 02, Push back); none under Unwalled (spec 06, Vows).
       if (table !== null) {
         const now = alarmOf(shell, cells);
-        for (const key of taken) walls = { ...walls, [key]: takenWalls(table, now, cap, chandleries) };
+        const start = unwalled(state.vows) ? { wax: 0, scaffolds: 0 } : takenWalls(table, now, cap, chandleries);
+        for (const key of taken) walls = { ...walls, [key]: start };
       }
       // The rally marker clears when its cell is taken (spec 04, The tended hive, Orders).
       if (rally !== null && taken.has(rally)) rally = null;

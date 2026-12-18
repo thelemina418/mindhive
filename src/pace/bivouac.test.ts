@@ -32,11 +32,11 @@ describe('the plain player between attempts (spec 06, Pace runner)', () => {
   });
 
   it('buys the cheapest Queen power it can afford, again and again until none is affordable, a tie going to the first in the panel’s order', () => {
-    // 75 jelly: Fecund 5, Viaticum 8, Fecund 10, Quickening 12, Viaticum 16, then Fecund and Temenos both at 20 (Fecund first in the panel), leaving 4.
+    // 75 jelly: Fecund, Viaticum and Quickening 5 each (in the panel's order), Fecund 10, Viaticum 16, Fecund 20, leaving 14: Quickening's second (24), Viaticum's third (32) and Fecund's fourth (40) are out of reach. Temenos is never offered.
     const { state, bought } = climb(fallenWith(75), 15 * MIN);
-    expect(bought).toEqual(['fecund', 'viaticum', 'fecund', 'quickening', 'viaticum', 'fecund']);
+    expect(bought).toEqual(['fecund', 'viaticum', 'quickening', 'fecund', 'viaticum', 'fecund']);
     expect(state.queen).toEqual({ fecund: 3, viaticum: 2, quickening: 1, temenos: 0 });
-    expect(toNumber(state.jelly)).toBe(4);
+    expect(toNumber(state.jelly)).toBe(14);
   });
 
   it('buys nothing when no power is affordable', () => {

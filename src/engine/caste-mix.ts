@@ -10,6 +10,7 @@ import { TUNING } from './tuning';
 import { levelIn } from './warmth';
 import { levelsOf } from './buildings';
 import { championsRoom } from './champion-post';
+import { optionsHeld } from './options';
 import { edgeCap } from './elites';
 import { KEPT, type BuildingLevels, type Buildings, type CellLevels, type GameState, type HiveLife, type Kept, type OrderReadout, type Orders, type Want } from './state';
 
@@ -74,23 +75,25 @@ export function cellRoom(levels: CellLevels, buildings: Buildings, key: string):
  * Building kinds): workers on every held cell by its level, none on a
  * building's but a comb's; builders the hive's own `builders.room` and
  * `lodge.room` a lodge level; nurses `nursery.room` a nursery level;
- * champions `armoury.room` an armoury level; soldiers `castes.perEdge`
+ * champions `armoury.room` an armoury level and the planets' `granted`
+ * room (♂'s level 1, spec 07); soldiers `castes.perEdge`
  * across each edge of the front (an elite's close cap into a close cell),
  * and `champions` more where the champions stand (`championEdges`); and
  * what the front can use, its room and `castes.harriers` more while there
  * is a front.
  */
-export function roomIn(shell: Shell, cells: Cells, levels: CellLevels, buildings: Buildings, buildingLevels: BuildingLevels, champions = 0): Room {
+export function roomIn(shell: Shell, cells: Cells, levels: CellLevels, buildings: Buildings, buildingLevels: BuildingLevels, champions = 0, granted = 0): Room {
   let workers = 0;
   for (const [key, cell] of Object.entries(cells)) if (cell.side === 'hive') workers += cellRoom(levels, buildings, key);
   const front = soldiersRoom(shell, cells);
   const soldiers = front + champions;
   const of = (kind: 'nursery' | 'lodge' | 'armoury'): number => TUNING[kind].room * levelsOf(buildings, buildingLevels, kind);
-  return { workers, builders: TUNING.builders.room + of('lodge'), nurses: of('nursery'), soldiers, champions: of('armoury'), use: soldiers + (front > 0 ? TUNING.castes.harriers : 0) };
+  return { workers, builders: TUNING.builders.room + of('lodge'), nurses: of('nursery'), soldiers, champions: of('armoury') + granted, use: soldiers + (front > 0 ? TUNING.castes.harriers : 0) };
 }
 
-/** Each caste's room now, the champions' edges counted. */
-export const room = (state: GameState): Room => roomIn(shellOf(state), state.map.cells, state.levels, state.buildings, state.buildingLevels, championsRoom(state));
+/** Each caste's room now, the champions' edges and the planets' champions' room counted. */
+export const room = (state: GameState): Room =>
+  roomIn(shellOf(state), state.map.cells, state.levels, state.buildings, state.buildingLevels, championsRoom(state), optionsHeld(state).champions);
 
 /** `state` with its nurses, builders and champions no more than their room: those past it are workers and soldiers again (spec 04, The tended hive: a building taken down or standing down). */
 export function roomsAfter(state: GameState): GameState {

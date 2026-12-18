@@ -148,6 +148,19 @@ describe('a cell just taken (spec 02, Push back)', () => {
     expect(taken.walls[key]).toEqual({ wax: 300, scaffolds: 4 });
     expect(frontWalls(taken).find((w) => w.key === key)).toMatchObject({ full: 3, scaffolds: 4, cap: 4, stands: true });
   });
+
+  it('starts with no walls under the Unwalled vow (spec 06, Vows), its chandleries’ wall too, the hive scaffolding it after as any cell', () => {
+    const s = { ...initialState(5, 'lilith'), vows: ['unwalled' as const] };
+    const key = frontCellNearest(s);
+    const bare = played(nearly(acted(s, { type: 'setKeep', keep: 0, at: 0 }), key), 1);
+    expect(bare.map.cells[key]!.side).toBe('hive');
+    expect(bare.walls[key]).toEqual({ wax: 0, scaffolds: 0 });
+    const chandlered = acted(s, { type: 'place', kind: 'chandlery', cell: farFrom(s, key), at: 0 });
+    expect(played(nearly(chandlered, key), 1).walls[key]!.wax).toBe(0);
+    // Every wall kept: its first scaffold (8 honey at alarm 0, 9 at 1) is raised in the same second, and laid from the next.
+    const kept = played(nearly(s, key), 1);
+    expect(kept.walls[key]).toEqual({ wax: 0, scaffolds: 1 });
+  });
 });
 
 /** The cell of hers on the front nearest her heart, then by key. */

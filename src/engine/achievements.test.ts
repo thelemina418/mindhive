@@ -3,6 +3,7 @@ import { achievementReadout, achievementsHeld, advance, returnReport, advanceTo,
 import { acted, habited } from './cadence.test-helper';
 import { broodOf, crafted, lastCell } from './ground.test-helper';
 import { D } from './num';
+import { laying, shortOfWax } from './laying.test-helper';
 
 const MIN = 60_000;
 
@@ -101,6 +102,14 @@ describe('each achievement multiplies its one rate ×1.05, and the readout agree
     expect(held.fell).toBeCloseTo(held.strike - held.recovery);
   });
 
+  it('Votum: the wax each worker lays, ×1.05, and nothing else', () => {
+    const plain = laying(shortOfWax());
+    const votum = laying(withDefeats(VOTUM, shortOfWax()));
+    expect(votum.read / plain.read).toBeCloseTo(1.05, 9);
+    expect(votum.played).toBeCloseTo(votum.read, 9);
+    expect([votum.honey, votum.strike]).toEqual([plain.honey, plain.strike]);
+  });
+
   it('Iterum: honey each worker makes', () => {
     const honeyOver = (s: GameState): number => advance(s, 60, 'focus').honey.toNumber() - s.honey.toNumber();
     const plain = focused(habited());
@@ -142,7 +151,7 @@ describe('the return report names an achievement first held during it', () => {
     expect(lines[0]).toMatchObject({ kind: 'falls', name: 'Samael falls' });
     const earned = lines.filter((l) => l.kind === 'achievement');
     expect(earned).toEqual([
-      { kind: 'achievement', name: 'Achievement', value: 'Votum', detail: 'holding ×1.05' },
+      { kind: 'achievement', name: 'Achievement', value: 'Votum', detail: 'wax ×1.05' },
       { kind: 'achievement', name: 'Achievement', value: 'Triplex', detail: 'strike ×1.05' },
     ]);
     expect(lines.findIndex((l) => l.kind === 'achievement')).toBe(lines.findIndex((l) => l.kind === 'bounty') + 1);

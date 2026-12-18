@@ -6179,3 +6179,26 @@ No pace change: UI only.
 **Layout**: the frame is unchanged (the table is empty, and a line would take the Inspector's place at its size), so `npm run measure -- --layout` was not run.
 
 **Checks**: `npm run check`, `npm test`.
+
+### #349 What rested on the fort and the spur: the threshold's powers, Mars, Saturn, Votum and Unwalled
+
+**Built**: spec 06's **Made exact: the threshold's powers, ♂, ♄, Votum and Unwalled (#349)** sets the numbers and choices; `TUNING` carries them (`queen.first`, ♂'s row in `options`, Votum's rate).
+
+- **The threshold's powers** (`OFFERED`, `src/engine/queen.ts`): Fecund, Viaticum and Quickening on offer in every bivouac, each first level 5 jelly (`queen.first`), the later ones at their own prices (Fecund 10, Viaticum 16, Quickening 24). Propylaia's bounty of 6 buys one. **Temenos** is off offer and out of the readout; a save holding it keeps it, and it does nothing.
+- **♂'s level 1** grants room for one champion with no armoury (`Grant` `{ type: 'champions' }`, `OptionsHeld.champions`), counted in `room`, `play`'s room and `championsAtWork`. It reads `room for a champion` on the carried plate, the return report, the planet's Inspector and the Grimoire.
+- **♄ and Votum** multiply the wax a worker lays: the rate `holding` is now `wax` (`Rate`, `BLESSING_EFFECT`, `TUNING.achievements`), read by `waxPerWorker`, which play and the wax processing readout share.
+- **Unwalled**: a cell just taken starts with no walls (`unwalled`, `src/engine/vows.ts`, read where `play` walls a taken cell). The Grimoire's Vow, Queen power, Champion and Blessing entries say the new rules.
+- **Tests**: `queen.test.ts` (the first bivouac's three at 5, the bounty buying one, later prices, Temenos refused and kept), `champions.test.ts` and `options.test.ts` (♂'s room), `planets.test.tsx` (its readouts), `blessings.test.ts` and `achievements.test.ts` (the wax laid, read and played, and nothing else, through `laying.test-helper.ts`), `walls.test.ts` (Unwalled), and the pace runner's tests where the plain player now buys three firsts at 5.
+
+**Improvised** (spec 06, **Chosen where the text was open**)
+
+- Later levels keep `price × growth^level`; only the first moved.
+- `TUNING.queen.temenos` and the attempt's `temenos` mark stay, read by nothing. No save field changed, so no save version: **for #350**, Temenos is kept in `QueenPower` and `queenFits` on purpose, and the inert `temenos` mark may go with its migration.
+- Under Unwalled the chandlery's extra wall goes too.
+- The rate is named `wax`, as the wax processing row names its effect.
+
+**Unwalled, scripted** (`lilith-played.pace.test.ts`, run once locally, alone): the reference player takes Lilith at 9:25:33 in 23 sessions, losing 192 cells, under Unwalled; at 3:49:07 (3 lost) under Adamant; at 3:14:02 (1 lost) under Ascesis; at 2:56:40 (1 lost) under none. **Unwalled costs far more than the other two vows**, and more than the "no chandlery" set aside as too harsh (5:05:20 here). The rule is built as decided and left for the author.
+
+**Pace**: the pace set not run (the ticket says so). The plain player's first bivouac now buys Fecund and Viaticum where it bought Fecund, and ♂ 1 gives its hive a champion's room around Lilith's fall.
+
+**Checks**: `npm run check`, `npm test`; `lilith-played.pace.test.ts` locally.

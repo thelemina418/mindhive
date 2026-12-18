@@ -20,7 +20,7 @@ export const BLESSING_EFFECT: Readonly<Record<Planet, Rate>> = {
   Venus: 'deposits',
   Mars: 'strike',
   Jupiter: 'hatching',
-  Saturn: 'holding',
+  Saturn: 'wax',
 };
 
 /** `planet`'s blessing now: `1 + blessings[planet] × level`. */
