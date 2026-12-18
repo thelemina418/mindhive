@@ -19,6 +19,8 @@ export interface OrdersProps {
   state: GameState;
   dispatch: (action: Action) => void;
   now: () => number;
+  /** Whether the nurses' rows show: once the page has disclosed them (#346); unnamed, while the hive has room for a nurse or keeps one. */
+  nursing?: boolean;
 }
 
 /** One order's readout line. */
@@ -78,13 +80,12 @@ function KeptRows({ s, send, caste }: { s: GameState; send: (intent: Intent) => 
   );
 }
 
-export function Orders({ state: s, dispatch, now }: OrdersProps) {
+export function Orders({ state: s, dispatch, now, nursing = showsNurses(s) }: OrdersProps) {
   const r = ordersReadout(s);
   const c = casteReadout(s);
   const send = sender(s, dispatch, now);
   const soldierShare = (soldiers: number): Intent => ({ type: 'setCastes', soldiers });
   const capped: Intent = { type: 'setCapped', capped: !s.orders.capped };
-  const nursing = showsNurses(s);
   // The push words wait, as every order does, for the end of focus or a breather; the chosen one is inset.
   const pushWaits = permits(s, { type: 'setPush', push: s.orders.push === 'wide' ? 'heart' : 'wide' }) !== true;
   const firstWaits = permits(s, { type: 'setFirst', caste: s.orders.first === 'nurses' ? 'builders' : 'nurses' }) !== true;
