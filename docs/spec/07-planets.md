@@ -6,6 +6,8 @@
 
 *Revised on 2026-12-17, the author's decision after round 5 of Lilith's tending prototype (ADR 0022): **A blessing in its own session** below makes a blessing stronger during a session of its planet's habit. It wins over "every blessing is always on, acting at its planet's level" where the two differ, and is neither built nor played.*
 
+*Noted on 2026-12-18, after Lilith's tending prototype (ADR 0023): ♄'s blessing has lost what it acted on (**The tended hive**).*
+
 Real hours buy options. Each planet's level, earned by credited focus on its habit, grants options in its domain and a blessing that grows with it. The planets are the rewrite's one symbolic set that is also a mechanic, because they tie the game to the player's real practices.
 
 ## Fixed
@@ -70,6 +72,7 @@ The re-derivation (#280) kept these levels: on its grid the longest gap through 
 - **The spur and the nectary cost points only**, 2 and 1, as every building does.
 - **The spur is flagged.** As written it stands on a free held front cell, so it has to follow the front, which spec 04's revised guardrail no longer allows ("no building has to be moved to stay useful"). The author's alternative is a second kind of champion. It is left as written until it is played.
 - **The plain player's rule for the nurse** (a 10% share) goes; its rules for the tended hive are spec 04's.
+- **♄'s blessing has nothing to act on.** *(Noted on 2026-12-18, after Lilith's prototype; ADR 0023.)* It multiplied the hive's recovery, with wax and forts, and the hive's cells no longer recover: wax keeps them, and the fort is left out. What ♄ blesses instead is open; the wax each worker lays is the nearest rate. ♄'s level 5 point and its domain, holding ground, stand. The spur, which stands on the front, is also against Lilith's "no building's place matters to the front" (spec 04).
 
 ### The blessings
 

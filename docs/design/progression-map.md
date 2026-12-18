@@ -24,7 +24,7 @@ Credited hours from the start, for the pace runner's plain player. A shell's tim
 | # | Shell | Sphere it is averse to | Time for it | Falls at (cumulative) |
 |---|---|---|---|---|
 | — | **Propylaia**, the threshold (Naamah before ADR 0020) | none | about 1:20 (1:10 to 1:45, the first few sessions), set by play | 1h *(until re-derived)* |
-| 1 | Lilith | Malkuth | 3h | 4h |
+| 1 | Lilith | Malkuth | about 3:10 (2:45 to 3:30), set by play | 4h *(until re-derived)* |
 | 2 | Gamaliel | Yesod | 4h | 8h |
 | 3 | Samael | Hod | 5.5h | 13.5h |
 | 4 | A'arab Zaraq | Netzach | 7.5h | 21h |
@@ -38,7 +38,8 @@ Credited hours from the start, for the pace runner's plain player. A shell's tim
 | 11+ | Numbered shells | — | Shell 11 1.15 to 1.55× Thaumiel's, then each harder than the last | endless |
 
 - **Propylaia is the threshold**, the gate Hekate keeps (ADR 0020; Naamah as built): small, open from the start, falling within the first few sessions so the whole loop (fall, bounty, swarm, bivouac) is seen early. She is outside the 1.35× trend and takes no number.
-- **Propylaia's target is set by play** (ADR 0019; spec 06, Naamah, As played), on 2026-12-16: the author took her at 77 to 90 played minutes in the last three rounds of her prototype, played under the name Naamah. Those were 25-minute sessions, where this map assumes 50: the prototype's scripted players took 5 to 22 minutes longer in 50-minute sessions, since tending is where the hive is aimed again (`parked.md`, A long session worth its length). The cumulative column, and the built game's pins, still count her as 1 hour until the tended hive is built and the tables re-derived. Lilith's target is set by her own prototype.
+- **Propylaia's target is set by play** (ADR 0019; spec 06, Naamah, As played), on 2026-12-16: the author took her at 77 to 90 played minutes in the last three rounds of her prototype, played under the name Naamah. Those were 25-minute sessions, where this map assumes 50: the prototype's scripted players took 5 to 22 minutes longer in 50-minute sessions, since tending is where the hive is aimed again (`parked.md`, A long session worth its length). The cumulative column, and the built game's pins, still count her as 1 hour until the tended hive is built and the tables re-derived.
+- **Lilith's target is set by play** (ADR 0019; spec 06, Lilith, as played), on 2026-12-18: about 3:10, within 2:45 to 3:30. The author took her at 209:24 played in the last round of her prototype, having left room for champions unfilled for 133 minutes; the same log with the hive training them falls at about 185. Those were 25-minute sessions; the scripted player took about 25 minutes longer in 50-minute ones. Her push back is her husks against the hive's wax (ADR 0023). The cumulative column still counts her as 3 hours until the tended hive is built and the tables re-derived.
 - The seven lower shells grow by about 1.35× each.
 - **Choronzon is the biggest single wall**: the longest time for any shell, and the longest stall. It scatters the rally marker, so it falls to the build alone.
 - **Crossing the Abyss pays a burst** (spec 08, Settled): Choronzon's first bounty is × `abyss.bounty` (starting ×3) over what her place pays, and the three supernal shells' tables are tuned below the trend, so they fall faster than the climb before the wall would predict (30h, 38h, 45h against about 33h, 44h, 60h). Her achievement, Transitus, is no larger than any other.

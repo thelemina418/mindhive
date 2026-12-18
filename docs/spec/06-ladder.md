@@ -8,6 +8,8 @@
 
 *Revised on 2026-12-17, the author's decisions after round 5 of Lilith's tending prototype (ADRs 0020 and 0021): **Propylaia and Hekate** and **Redeemed spheres** below rename the threshold shell, give the hive a guide who speaks, and open each Queen power by a shell's first defeat. They win over anything else in this file where the two differ. Neither is built: the code follows the rest of this file, and where this file says Naamah, read Propylaia.*
 
+*Revised on 2026-12-18, after six played rounds of Lilith's tending prototype (ADRs 0019 and 0023): **Lilith, as played** below sets her time, her elites and her deposits by play. Not built.*
+
 What happens when a shell falls, and how the hive moves on. Royal jelly, tribute, the swarm, the bivouac, Queen powers and vows, and the ladder up to Gha'agsheblah.
 
 ## Fixed
@@ -125,6 +127,20 @@ The Grimoire teaches the words, as for every shell, unprompted.
 ### Built
 
 As built by #305: `NamedShellId` and `SHELLS` take `naamah` first, so a lookup by place reads the table one on; `LAST_NAMED` stays Thaumiel's 10; `shellAt` takes −1; `highestFallen` with no defeat is −1 and `opens` reads the rule above; the Grimoire lists a later shell's entry once it opens or while it is attempted, so a save on Lilith from before Naamah keeps Lilith's; `groundOf` never gives her a rectangle; the pace runner starts on her, with `Naamah falls` judged in its band (0:40 to 1:40), Lilith's band 3:30 to 4:30, and every later shell's cumulative target 1 hour later (`progression-map.md`); its farming check still starts at Gamaliel's swarm. It is pace-moving and leaves the tables to #308 (`docs/agents/workflow.md`, Pace-moving tickets).
+
+## Lilith, as played
+
+*Decided by the author on 2026-12-18, from six played rounds of Lilith's tending prototype (ADR 0019; `prototypes/lilith-tending/README.md` on the branch `prototype/lilith-tending`). It wins over anything else in this file where the two differ, and is not built.*
+
+- **Her numbers are set by play**, not derived: spec 02's table, **Lilith as played**, on the rules of spec 02's **Push back** (ADR 0023). Her entry in the holds table is replaced when this is built.
+- **Her time**: about **3:10**, within 2:45 to 3:30, in sessions of 25 minutes, where it was about 3 hours. The author took her at 158:25, 165:25, 168:49 and 209:24 played, each under a different push back; the last, round 6, is the rule that stands. In it the author forgot the champions for 133 minutes; the same log with the hive training them falls at about 185. In sessions of 50 minutes the scripted player took about 25 minutes longer.
+- **Her formation** is her own, as drawn (spec 02, Formations): 58 cells, the hive's first ground 16 cells from her heart along the ground.
+- **Her elites**: mending at `6,0`, stout at `8,0`, close at `10,0` and mending at `11,-1`. The author said nothing of them on Lilith.
+- **Her deposits** were fixed for the prototype so that every attempt met the same ground: ×4 at `3,-3`, `1,2`, `4,3`, `10,-2` and `12,-1`, ×8 at `6,-1` and `9,1`. Whether hers are rolled, as written above, or fixed as Propylaia's are, is open.
+- **The hive came to her with one Queen power**, chosen from Fecund, Viaticum and Quickening; the author took Fecund in every attempt. What Propylaia's first defeat opens is still open (**Redeemed spheres**).
+- **Her alarm reached 16**, a husk every 2:27 taking 266 wax, beside her heart.
+- **The Unwalled vow** forbids a fort, and the fort is left out (spec 04, The tended hive). What the vow forbids instead is open: the chandlery is the nearest thing.
+- **Her bounty, her place, her look and her sigil stand.**
 
 ## Propylaia and Hekate
 

@@ -17,8 +17,9 @@ Settled in a design grilling on 2026-12-14, after the author played the rewrite.
 
 ## What has been played
 
-- **Naamah's tending** (`prototypes/naamah-tending/` on its own branch): six rounds over real focus sessions, stopped by the author on 2026-12-16. Its rules are the **The tended hive** sections of specs 02, 04, 05 and 07, and Naamah's target is rewritten from it (spec 06, Naamah, As played). They are not built until Lilith's prototype has been played.
-- **Lilith's is next.** It plays what Naamah's left out: push back against built-up ground, and with it the fort and the wax kind; the comb; sites paid in points alone.
+- **Naamah's tending** (`prototypes/naamah-tending/` on its own branch): six rounds over real focus sessions, stopped by the author on 2026-12-16. Its rules are the **The tended hive** sections of specs 02, 04, 05 and 07, and Naamah's target is rewritten from it (spec 06, Naamah, As played). They were not to be built until Lilith's prototype had been played.
+- **Lilith's tending** (`prototypes/lilith-tending/` on the branch `prototype/lilith-tending`): six rounds over real focus sessions, 2026-12-16 to 18, stopped by the author. It settled push back ([ADR 0023](0023-push-back-is-her-husks-against-the-hives-wax.md)): her husks, her alarm, wax in walls on scaffolds, the chandlery, champions trained for honey, and the soldiers' share. Its rules are in the **The tended hive** sections of specs 02, 04 and 05, and Lilith's target is rewritten from it (spec 06, Lilith, as played). A seventh round, in which the hive keeps its walls and trains its champions by itself, was built and not played. The fort was never played and is left out.
+- **Both are played, so the tended hive may be built.**
 
 ## Considered options
 

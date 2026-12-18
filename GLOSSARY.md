@@ -35,7 +35,7 @@ The hive's bees as a count that grows by itself at the hatching rate, a fraction
 _Avoid_: Population (in copy), spawn, supply
 
 **Caste**:
-A kind of bee: worker, builder, soldier and nurse, all four from the first tending. The player sets the hive's caste mix: for each caste a number that new bees are hatched up to, or all the room the hive has for it; the order the castes are offered a new bee in; and which of workers and soldiers takes every bee no other caste wants. In tending the player may also move bees from one caste to another. The hive never loses a bee.
+A kind of bee: worker, builder, soldier and nurse, all four from the first tending. The player sets the hive's caste mix. For nurses and builders: a number that new bees are hatched up to, or all the room the hive has for them, and the order the two are offered a new bee in. Every other bee is a worker or a soldier, by the soldiers' share of the two, which the hive keeps to; it may be told never to keep more soldiers than the front can use. In tending the player may also move bees from one caste to another. The hive never loses a bee.
 _Avoid_: Class, type, role, unit type
 
 **Builder**:
@@ -55,7 +55,7 @@ The cell a bee works at: a worker's where it harvests, a builder's where it buil
 _Avoid_: Assignment, job, slot, target
 
 **Order**:
-A standing instruction the player gives the bees in tending, which they carry out during sessions without further input: the caste mix, where to push, one rally marker on the map, and which buildings the builders build up, in what order.
+A standing instruction the player gives the bees in tending, which they carry out during sessions without further input: the caste mix, where to push, one rally marker on the map, which buildings the builders build up and in what order, how many walls to keep, and whether the hive trains its champions.
 _Avoid_: Command, script, behaviour, AI, gambit
 
 **Push**:
@@ -80,19 +80,23 @@ _Avoid_: Hatchery, creche, incubator, brood chamber
 
 **Lodge**:
 A building that makes room for builders beyond the hive's own four, four for each of its levels. Its builders work at its cell's warmth.
-_Avoid_: Wax works (its working name; wax is a strength kind), workshop, guild, forge
+_Avoid_: Wax works (its working name; wax is what workers lay), workshop, guild, forge
 
 **Armoury**:
-A building that keeps a champion. Each of its levels lets the champion bring one more soldier to an edge. Where it stands changes nothing but the workers its cell no longer holds, so it is worth placing on the poorest ground.
+A building with room for one champion for each of its levels. Where it stands changes nothing but the workers its cell no longer holds, so it is worth placing on the poorest ground.
 _Avoid_: Barracks, arsenal, garrison, war camp
 
 **Champion**:
-The bee an armoury keeps. It goes by itself to where the push points, and more soldiers may strike across every edge of the cell it stands on and of the held cells beside it: one more for each level of its armoury. Champions go together, and follow the rally marker as soldiers do.
+A bee trained from a soldier for honey, each dearer than the last, as far as the armouries have room. The hive trains one by itself during a session when there is room and honey, unless the player has told it not to; in tending the player trains by hand. Champions go together, by themselves, to where the push points, and follow the rally marker as soldiers do. One more soldier for each champion may strike across every edge of the cell they stand on and of the held cells beside it.
 _Avoid_: Commander, hero, general, captain, elite (that is a cell of a shell's)
 
+**Chandlery**:
+A building that lets every cell of the hive's hold one more wall for each of its levels, wherever it stands. A cell just taken starts with one more wall for each level too.
+_Avoid_: Wax works (the lodge's old working name), fort, candle maker, wax building
+
 **Fort**:
-A building whose cell, and the held cells beside it, recover hold faster against the shell's push back. It is worth most where the push back is hardest. Ground near a fort is easier to hold, so the soldiers judge it worth striking.
-_Avoid_: Tower, wall, bunker, turret, defense
+A building of the rewrite as first written: its cell, and the held cells beside it, recovered hold faster against a push back that pressed every second. Against husks it has no job, and it is in no tended hive until it is given one (ADR 0023).
+_Avoid_: Tower, wall (that is wax's), bunker, turret, defense
 
 **Spur**:
 A building on the front whose soldiers strike the shell cells beside it harder, so those fall sooner. It is worth most where the push points. It changes no hold. Granted by ♂'s level.
@@ -103,11 +107,11 @@ A building that stands between deposits, never on one, and makes each held depos
 _Avoid_: Gilding (its working name), refinery, mine, bonus
 
 **Placement**:
-The player putting a building on a cell, in tending and nowhere else. On held ground, with its points of the allowance free, the building stands at once; anywhere else it is a site. Standing buildings move only by placement.
+The player putting a building on a cell, in tending and nowhere else. It needs its points of the allowance free. On held ground the building stands at once; on the shell's ground it is a site. Standing buildings move only by placement.
 _Avoid_: Build, deploy (that is the hive's act), drag
 
 **Site**:
-A building placed where it can't stand yet: on the shell's ground, or where the allowance's points aren't free. The map shows it faint. The hive raises it during a session, without the player, once the ground is held and its points are free. The map itself is the hive's plan; there is no list.
+A building placed where it can't stand yet, on the shell's ground. It holds its points of the allowance from the moment it is placed. The map shows it faint. The hive raises it during a session, without the player, once the ground is held. A building on a cell the shell takes back stands down to a site, keeping its level and its points, and rises again at that level when the hive retakes the cell. The map itself is the hive's plan; there is no list.
 _Avoid_: Build plan, queue, blueprint, ghost, order (that is the bees')
 
 **Deployment**:
@@ -135,8 +139,20 @@ The strength kind that multiplies each soldier's strike, so struck cells fall so
 _Avoid_: Attack, damage, weapons, strike level
 
 **Wax**:
-The strength kind that multiplies the recovery of all the hive's held ground, multiplied with a fort's where one covers the cell. The soldiers judge what they could hold with it, so wax can open ground they left alone.
-_Avoid_: Armor, defense, shield, walls, recovery level
+What workers lay on the hive's cells of the front, in walls, against the shell's husks. Workers lay wax before they make honey, a few to a cell, each at its cell's warmth. Laying costs no honey. Wax is the hive's only answer to push back.
+_Avoid_: Armor, defense, shield, recovery level, guard
+
+**Wall**:
+A measure of wax on a cell of the hive's: a cell holds a few walls, and one more for each chandlery level. A husk empties walls from the outermost inward. A cell just taken starts with walls enough for one husk. The player says how many walls the hive keeps on each cell of the front, or leaves it to keep every wall a cell can hold. (`DESIGN.md` also calls the contest's mark on an edge of the front a wall; the redraw makes the two one or renames it.)
+_Avoid_: Layer, ring, barrier, rampart
+
+**Scaffold**:
+What a wall stands on. The hive raises a wall's scaffold for honey, by itself, when the cell's other walls are full and the honey in hand covers it; then workers fill the wall with wax. A higher wall's scaffold costs more, and every scaffold costs more as the shell's alarm rises. A wall a husk empties loses its scaffold.
+_Avoid_: Frame, foundation, slot
+
+**Wax processing**:
+The strength kind that multiplies the wax each worker lays.
+_Avoid_: Wax (that is what is laid), wax level, wax works
 
 **Deposit**:
 A cell richer than others: bees harvesting it make more honey. Deposits differ in yield, never in kind.
@@ -181,7 +197,7 @@ Where one held cell meets one cell of a shell's beside it. Soldiers strike acros
 _Avoid_: Side, face, border, lane
 
 **Hold**:
-How much a cell resists being taken. Strike wears it down, and it recovers by itself. A cell whose hold reaches 0 changes side, at full hold.
+How much a cell of a shell's resists being taken. Strike wears it down, and it recovers by itself. A cell whose hold reaches 0 becomes the hive's. A cell a husk takes back is hers at half its full hold. The hive's own cells have no hold: wax keeps them.
 _Avoid_: HP, health, resistance, durability
 
 **Strike**:
@@ -193,15 +209,19 @@ What soldiers do when the front has no room for them: together they slow the rec
 _Avoid_: Siege, harass, sap, weaken
 
 **Push back**:
-The hold a shell takes off the hive's cells beside it each second.
-_Avoid_: Counterattack, damage, aggression
+What a shell does against the hive's front: her heart sends husks. A shell that sends none presses nothing, as Propylaia.
+_Avoid_: Counterattack, damage, aggression, press (the rate it was before ADR 0023), guard (no soldier stands back)
 
-**Guard**:
-The soldiers posted on the hive's cells of the front and not striking, and how much they quicken those cells' recovery against push back.
-_Avoid_: Defence, garrison, armour, shield
+**Husk**:
+A bee of the shell's. Her heart sends one at a cadence; it flies to the hive's cell of the front with the least wax and strikes it once. A cell with at least the wax a husk takes loses that wax, and the husk dies. A cell with less is hers again. The Heart is never struck.
+_Avoid_: Enemy, enemy bee, drone, raider, wasp
+
+**Alarm**:
+How far a shell is roused: one number, a step for each cell the hive has come nearer her heart than it began. With each step her husks come sooner and take more wax, and scaffolds cost more. It is shown with what the next step brings.
+_Avoid_: Heat (avoided under Vow too), threat, threat level, curse, aggro
 
 **Stall**:
-The state of a hive whose front holds still: its soldiers can beat no cell's recovery, or the shell's push back holds them. A stall is never a loss: what the hive holds still harvests, and its strength keeps growing.
+The state of a hive whose front holds still: its soldiers can beat no cell's recovery, or her husks take ground back as fast as it is taken. A stall is never a loss: what the hive holds still harvests, and its strength keeps growing.
 _Avoid_: Defeat, loss, stuck, wall
 
 **Swarm**:
