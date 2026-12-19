@@ -4,7 +4,8 @@ import { render } from 'preact';
 import { signal } from '@preact/signals';
 import { App, type View } from './App';
 import { acted } from '../engine/cadence.test-helper';
-import { advanceTo, HEART, initialState, type GameState } from '../engine/engine';
+import { advanceTo, HEART, initialState, shellById, type GameState } from '../engine/engine';
+import { lookOf } from './sigils';
 
 /**
  * The hive screen's arrangement (ADR 0024; DESIGN.md, the hive screen;
@@ -65,7 +66,7 @@ describe('the top strip (#368)', () => {
 });
 
 describe('the Inspector with the map (#368)', () => {
-  it('is one block in the map’s foot, blank or reading a cell, with the cell’s side down its edge', () => {
+  it('is one block in the map’s foot, blank or a cell’s card, with the side’s symbol on a plate at its left', () => {
     const blank = draw(seen());
     expect(blank.querySelector('.frame > main.hive + .map-foot > .inspector')?.getAttribute('data-empty')).toBe('true');
     // It is outside the map's own box, so no cell is ever under it.
@@ -73,13 +74,25 @@ describe('the Inspector with the map (#368)', () => {
     const heart = draw(seen(), HEART);
     const block = heart.querySelector('.frame > main.hive + .map-foot > .inspector')!;
     expect(block.getAttribute('data-side')).toBe('heart');
-    expect(text(block.querySelector('.inspector-head'))).toBe('The Heart · depth 0');
-    expect(draw(seen(), '1,0').querySelector('.inspector')?.getAttribute('data-side')).toBe('hive');
+    expect(text(block.querySelector('.inspector-head'))).toBe('Heart');
+    expect(text(block.querySelector('.inspector-under'))).toBe('the hive’s · depth 0');
+    const held = draw(seen(), '1,0').querySelector('.inspector')!;
+    expect(held.getAttribute('data-side')).toBe('hive');
+    // The plate and the symbol behind the card are drawing only: the line under the heading says the side.
+    for (const card of [block, held]) {
+      expect(card.querySelector('.plate[aria-hidden="true"] svg circle')).not.toBeNull();
+      expect(card.querySelector('.ghost[aria-hidden="true"] svg circle')).not.toBeNull();
+    }
+    // Her cell: her sigil's strokes on the plate, and her hue handed to the card.
+    const hers = draw(seen(), '3,0').querySelector<HTMLElement>('.inspector')!;
+    expect(hers.getAttribute('data-side')).toBe('shell');
+    expect(hers.querySelectorAll('.plate svg path')).toHaveLength(lookOf(shellById('propylaia')).sigil.length);
+    expect(hers.style.getPropertyValue('--her')).toBe(lookOf(shellById('propylaia')).hue);
   });
 
   it('writes what may be done on the cell beside its heading, in tending', () => {
     const root = draw(seen(), '1,0');
-    expect([...root.querySelectorAll('.inspector .inspector-top .inspector-actions button')].map((b) => text(b))).toEqual(['Rally here']);
+    expect([...root.querySelectorAll('.inspector .inspector-top .inspector-actions button')].map((b) => text(b))).toEqual(['Rally']);
   });
 
   it('seats the planet row beside it once a planet grants an option', () => {
@@ -119,6 +132,7 @@ describe('the Build group’s build-up order (#368)', () => {
     const root = draw(built, '1,0');
     expect([...root.querySelectorAll('.building-levels .order')].map((p) => text(p))).toEqual(['nursery · level 1 of 3']);
     expect(root.querySelector('[aria-label="Order a level for the nursery at 1,0"]')).toBeNull();
-    expect([...root.querySelectorAll('.inspector .row')].map((r) => text(r))).toContain('BuildingNursery · level 3 of 3 · room for 9 nurses');
+    expect(text(root.querySelector('.inspector .inspector-head'))).toBe('Nurserylevel 3 of 3');
+    expect(text(root.querySelector('.inspector .inspector-more'))).toBe('Givesroom for 9 nurses');
   });
 });

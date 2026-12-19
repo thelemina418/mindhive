@@ -155,9 +155,9 @@ describe('the Build group (spec 04, The tended hive; #368)', () => {
     app.pass(16);
     expect(siteMarks(app.root)).toEqual([['9,0', 'armoury']]);
     expect(marks(app.root)).toEqual([]);
-    expect(inspector(app.root).slice(1, 3)).toEqual(['Site · armoury · 1 point', 'Waits for · its ground']);
+    expect(inspector(app.root)[0]).toMatch(/^Armoury site · 1 point · \S+ · depth \d+ · waits for its ground$/);
     const actions = [...app.root.querySelectorAll('[aria-label="Inspector"] button')].map((b) => text(b));
-    expect(actions).toEqual(['Rally here', 'Move', 'Take down']);
+    expect(actions).toEqual(['Rally', 'Move', 'Take down']);
   });
 
   it('shows each kind’s mark on its cell, a shape of its own, and its line in the Inspector with its level', () => {
@@ -177,12 +177,14 @@ describe('the Build group (spec 04, The tended hive; #368)', () => {
     const line = (cellKey: string) => {
       app.selected.value = cellKey;
       app.pass(16);
-      return inspector(app.root).find((l) => l?.startsWith('Building · '));
+      const lines = inspector(app.root);
+      // Its heading is the building and its level; its second line, what it gives.
+      return [lines[0]!.split(' · the hive’s')[0], lines.find((l) => l?.startsWith('Gives · '))];
     };
-    expect(line('1,-1')).toBe('Building · Nursery · level 1 of 3 · room for 3 nurses');
-    expect(line('1,0')).toBe('Building · Lodge · level 1 of 3 · room for 4 builders');
-    expect(line('0,1')).toBe('Building · Armoury · level 1 of 3 · room for 1 champion');
-    expect(line('1,1')).toBe('Building · Comb · ×3 honey · +2 workers');
+    expect(line('1,-1')).toEqual(['Nursery · level 1 of 3', 'Gives · room for 3 nurses']);
+    expect(line('1,0')).toEqual(['Lodge · level 1 of 3', 'Gives · room for 4 builders']);
+    expect(line('0,1')).toEqual(['Armoury · level 1 of 3', 'Gives · room for 1 champion']);
+    expect(line('1,1')).toEqual(['Comb', 'Gives · ×3 honey · +2 workers']);
   });
 
   it('shows a site raised as it rises on its cell', () => {
