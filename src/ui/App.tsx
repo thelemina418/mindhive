@@ -8,6 +8,7 @@ import { cancelPick, clickCell, disarmOnEscape, Inspector, type Picks } from './
 import { sender } from './send';
 import { ShellMap } from './ShellMap';
 import { FIT, type Viewport } from './viewport';
+import { pointedCell, usePointing } from './pointing';
 import { localDayKey } from './host';
 import { SaveControls } from './SaveControls';
 import { Settings } from './Settings';
@@ -81,8 +82,8 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves, h
   const picks: Picks = { armed, moving };
   // The map's pan and zoom, kept across views and modes: view state, never saved, never a tending action.
   const viewport = useSignal<Viewport>(FIT);
-  // The cell a mouse points at on the map, previewed in the Inspector over the one selected (#302): UI state, never saved.
-  const pointed = useSignal<string | null>(null);
+  // What is pointed at, on the map or in the panel, by the mouse or by keyboard focus (#369): a cell is previewed in the Inspector over the one selected (#302). UI state, never saved.
+  const pointing = usePointing();
   // What the page has disclosed while it is open, and Hekate's lines met and heard (#346): a section or control appears once and stays in its place. UI state, never saved.
   const page = useRef(pageDisclosure(s));
   const pickArmed = moving.value !== null;
@@ -106,7 +107,7 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves, h
   if (showsBeganAgain(s)) return <BegunAgain state={s} dispatch={dispatch} now={now} />;
   const lines = disclose(page.current, s, hekate);
   // The cell the Inspector reads; with none, its blank block is where Hekate's lines are shown (#346).
-  const inspected = pointed.value ?? selected.value;
+  const inspected = pointedCell(pointing) ?? selected.value;
   return (
     // The hive screen never scrolls from 768×600 (frame.css); the Almanac and the Grimoire scroll as pages.
     <div class="screen" data-frame={screen === 'hive' || undefined}>
@@ -175,14 +176,14 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves, h
           <main class="hive">
             {/* In tending a drag carries a building or site to any cell that would take it (spec 04, Placement and sites); a drag elsewhere pans. */}
             {bivouac ? (
-              <ShellMap state={s} selected={selected} wall={wall} viewport={viewport} pointed={pointed} faint />
+              <ShellMap state={s} selected={selected} wall={wall} viewport={viewport} pointing={pointing} faint />
             ) : (
               <ShellMap
                 state={s}
                 selected={selected}
                 wall={wall}
                 viewport={viewport}
-                pointed={pointed}
+                pointing={pointing}
                 armed={armed.value}
                 onCell={(key) => clickCell(s, key, picks, selected, dispatch, now)}
                 carries={(key) => Object.keys(s.map.cells).some((to) => permits(s, { type: 'moveBuilding', from: key, to }) === true)}
@@ -200,7 +201,7 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves, h
             {inspected === null && lines.length > 0 && !bivouac ? <Hekate lines={lines} /> : <Inspector state={s} cell={inspected} dispatch={dispatch} now={now} moving={moving} />}
             <PlanetRow state={s} selected={selected} />
           </div>
-          <Column state={s} dispatch={dispatch} now={now} armed={armed} disclosed={page.current.disclosed} />
+          <Column state={s} dispatch={dispatch} now={now} armed={armed} disclosed={page.current.disclosed} pointing={pointing} selected={selected} />
         </div>
       )}
       {/* The honesty and return reports, while owed: one modal over the whole screen on every view (#324). */}

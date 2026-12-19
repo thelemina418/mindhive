@@ -12,11 +12,17 @@
  * its top level has no row: its level is its cell's reading, in the
  * Inspector. Arming is UI state, never saved; every button waits for tending
  * like the action it leads to.
+ * A building is placed from either side (#369): the kind and then the cell,
+ * as above, or the cell and then the kind. With a cell selected that would
+ * take a kind, and none armed, that kind's button reads `here` before its
+ * points and places it there at once. A kind and a building's row each name themselves
+ * to the pointing (`useRows`): a kind rings where it stands and its sites.
  */
 import type { Signal } from '@preact/signals';
 import { buildingLevel, buildingsReadout, levelRows, permits, strengthReadout, topLevel, waitsFor, type Action, type BuildingKind, type GameState, type Intent } from '../engine/engine';
 import { D, fmt } from '../engine/num';
 import { Readout, StepRow } from './Bees';
+import { useRows } from './PanelRows';
 import { sender } from './send';
 
 export interface BuildProps {
@@ -25,12 +31,21 @@ export interface BuildProps {
   now: () => number;
   /** The kind armed for placement, or null: UI state, never saved. */
   armed: Signal<BuildingKind | null>;
+  /** The cell selected on the map, or null: a kind it would take is placed there by its button. */
+  selected?: string | null;
 }
 
-export function Build({ state: s, dispatch, now, armed }: BuildProps) {
+export function Build({ state: s, dispatch, now, armed, selected = null }: BuildProps) {
   const readout = buildingsReadout(s);
   const tending = waitsFor(s, 'place') === null;
   const send = sender(s, dispatch, now);
+  const ring = useRows();
+  // The cell first: with none armed, a kind the selected cell would take is placed there.
+  const here = (kind: BuildingKind): Intent | null => {
+    if (armed.value !== null || selected === null) return null;
+    const place: Intent = { type: 'place', kind, cell: selected };
+    return permits(s, place) === true ? place : null;
+  };
   return (
     <section class="group build" aria-label="Build">
       <h2 class="section-head">Build</h2>
@@ -39,15 +54,27 @@ export function Build({ state: s, dispatch, now, armed }: BuildProps) {
         <Point state={s} send={send} />
       </div>
       <ul class="building-kinds" role="group" aria-label="Place a building">
-        {readout.kinds.map(({ kind, points }) => (
-          <li key={kind}>
-            <button type="button" class="building-kind" aria-pressed={armed.value === kind} disabled={!tending} onClick={() => (armed.value = armed.value === kind ? null : kind)}>
-              <span class="name">{kind}</span>
-              <span class="sep"> · </span>
-              <span class="effect">{points}</span>
-            </button>
-          </li>
-        ))}
+        {readout.kinds.map(({ kind, points }) => {
+          const place = here(kind);
+          return (
+            <li key={kind}>
+              <button
+                type="button"
+                class="building-kind"
+                aria-pressed={armed.value === kind}
+                disabled={!tending}
+                data-here={place !== null || undefined}
+                aria-label={place !== null ? `Place a ${kind} here, ${points}` : undefined}
+                onClick={() => (place !== null ? send(place) : (armed.value = armed.value === kind ? null : kind))}
+                {...ring(`kind:${kind}`)}
+              >
+                <span class="name">{kind}</span>
+                <span class="sep"> · </span>
+                <span class="effect">{place !== null ? `here · ${points}` : points}</span>
+              </button>
+            </li>
+          );
+        })}
       </ul>
       <Levels state={s} send={send} />
     </section>
@@ -75,6 +102,7 @@ function Levels({ state, send }: { state: GameState; send: (intent: Intent) => v
       {rows.map((r) => (
         <StepRow
           key={r.cell}
+          row={`level:${r.cell}`}
           r={{ name: r.kind, value: r.value, effect: r.effect }}
           s={state}
           send={send}

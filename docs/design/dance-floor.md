@@ -117,6 +117,14 @@ Every other reading is a mark. `marks.html` draws each.
 - **The clock that pauses and `End` stay on the strip.**
 - **The reports are set as the panel sets a row**: the name at the left, the numbers at the right, under a header in the ledger's large figures.
 
+#369 made the panel and the map point at each other. Where the points above left room:
+
+- **A row's cells take the full pencil ring with no tail**, as the row takes a loop with none: the two ends of one mark. The cell the mouse is on keeps its ring with the tail, and the cells the Inspector's cell acts on their lighter one.
+- **A row is ringed only while a cell is too**: with a cell selected, the rows that act on it; pointed at, when it acts on some cell. A row with no cells rings nothing.
+- **Each row's cells**: Soldiers the cells of hers struck now; Workers where they stand, the Heart with those waiting; Nurses the nurseries; Builders the cells being built up; Champions where they stand; Push the first three cells of its order, and each push word the three it would rank first; the rally row the marker; the walls kept the hive's cells of the front; a building kind where it stands and its sites; a building in the build-up order its own cell.
+- **The map is walked by keyboard.** It is one stop in the tab order, the arrows move from cell to cell, and Enter or Space does what a click does. Focus on a cell previews it as pointing does, and draws the focus ring: a heavy straight outline set off from the cell, outside the selected outline, never the pencil's.
+- **The cell first**: with a cell selected that would take a kind, that kind's button in the Build group reads `here` before its points and places it there; the Inspector has `Place` and a button for each kind the cell would take. With a kind armed the kinds keep to the kind first.
+
 ## The other screens
 
 The Almanac, the Grimoire, the Bivouac, the opening, Hekate's lines and the reports take the sheet: its ground, ink, face and controls. Their arrangement changes only where the old one depended on the engraved look. The Grimoire explains each of the map's marks once, on the page for the thing it marks.
