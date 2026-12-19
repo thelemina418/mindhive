@@ -34,7 +34,7 @@ Settled in a design grilling on 2026-12-18. The author, after playing the tended
 
 ## Consequences
 
-- **[`docs/design/dance-floor.md`](../design/dance-floor.md) is the reference for the redraw**, with a drawing of every mark and of the hive screen.
+- **[`docs/design/dance-floor.md`](../../DESIGN.md) is the reference for the redraw**, with a drawing of every mark and of the hive screen.
 - **`DESIGN.md` and the Look section of `docs/design/philosophy.md` describe the old look until the redraw is built.** They are rewritten from what is built, not ahead of it. Where they disagree with this ADR, this ADR decides.
 - **`PRODUCT.md`'s brand commitment to an alchemical-engraving look is withdrawn.**
 - **The light sheet is the default**, chosen from where the game is played: a side window in a lit room through a working day. The dark sheet is the same drawing on dark ground, and every mark must read on both. The sheet follows the system's setting unless the player picks one in the Almanac's settings.

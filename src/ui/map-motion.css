@@ -1,5 +1,5 @@
 /*
- * The map's motion (docs/design/dance-floor.md, The map): nothing idles. A
+ * The map's motion (DESIGN.md, the map): nothing idles. A
  * trace grows or shrinks along the hexagon; a pencil ring is drawn on in
  * under 200 ms; a cell taken waggles once, under 600 ms; a building rises
  * or is lost and her heart falls in one short mark each (`flourish.ts`).

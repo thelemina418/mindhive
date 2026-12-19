@@ -1,5 +1,5 @@
 /**
- * The session's line (ADR 0024; dance-floor.md, The hive screen; #370): a
+ * The session's line (ADR 0024; DESIGN.md, the hive screen; #370): a
  * ruled line along the map's foot, ticked off in minutes, that fills over the
  * session's length. It is always there, at one size: in tending it is empty
  * and ticked for the plan; in a focus session it fills to the plan and stays

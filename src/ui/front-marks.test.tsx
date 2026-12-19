@@ -8,8 +8,8 @@ import { acted } from '../engine/cadence.test-helper';
 import { broodOf } from '../engine/ground.test-helper';
 
 /**
- * The strike across edges as the map marks it (`docs/design/dance-floor.md`,
- * The map; #341, #367): soldiers striking against how many may on an edge
+ * The strike across edges as the map marks it (`DESIGN.md`,
+ * the map; #341, #367): soldiers striking against how many may on an edge
  * that is not full, her elites each by a mark of its own, the soldiers that
  * harry as hollow darts across the edge, and no word over any cell.
  */

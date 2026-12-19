@@ -1,5 +1,5 @@
 /**
- * What is pointed at (ADR 0024; dance-floor.md, The hive screen; #369): one
+ * What is pointed at (ADR 0024; DESIGN.md, the hive screen; #369): one
  * small signal the map and the tending panel both read, so each says where
  * the other connects. A mouse points (`mouse`), and keyboard focus does what
  * pointing does (`keys`); the mouse's is read first. Pointed at is a cell of

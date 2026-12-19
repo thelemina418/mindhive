@@ -1,7 +1,7 @@
 /**
  * The map (spec 02, Drawing it; ADR 0024): the hive and the shell on one
  * sheet, drawn at the shell's own grid (spec 06) in the marks of
- * `docs/design/dance-floor.md`, The map. It fills the room the layout gives
+ * `DESIGN.md`, the map. It fills the room the layout gives
  * it and opens fitted to the shell's whole ground, her heart in view; the
  * wheel or a pinch zooms and a drag pans, in every mode of play, and `Fit`
  * glides back (`viewport.ts`, `mapNavigation.ts`). The view is never saved,
@@ -75,7 +75,7 @@ const place = (key: string) => {
 export interface ShellMapProps {
   state: GameState;
   selected: Signal<string | null>;
-  /** The wall clock (ms) the marks travel and drift by and the flourishes run on: real time, even when the host plays faster. */
+  /** The wall clock (ms) the marks travel by and the flourishes run on: real time, even when the host plays faster. */
   wall: () => number;
   /** A cell clicked: selects it for the Inspector when not given. */
   onCell?: (key: string) => void;

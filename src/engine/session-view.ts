@@ -1,5 +1,5 @@
 /**
- * The session view's readings (ADR 0024; dance-floor.md, The hive screen,
+ * The session view's readings (ADR 0024; DESIGN.md, the hive screen,
  * During focus; #370): what the hive has gained, built and lost since the
  * focus session began or the breather was taken, counted as the return
  * report will count it (`reportStart`, the hive's tally), and how far the

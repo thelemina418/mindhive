@@ -1,6 +1,6 @@
 /**
- * The drawing of what stands on one cell (ADR 0024; `docs/design/dance-floor.md`,
- * The map), each round the cell's centre: a deposit's drops, a level's pips,
+ * The drawing of what stands on one cell (ADR 0024; `DESIGN.md`,
+ * the map), each round the cell's centre: a deposit's drops, a level's pips,
  * a building's mark with its bars or a site's outline, the hearts, and the
  * bee marks. The contest's marks are `frontArt.tsx`'s. The Grimoire's plate
  * "The map" draws them through the same functions.

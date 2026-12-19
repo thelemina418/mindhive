@@ -4,7 +4,7 @@
  * own mark in the middle, its number below, pips at its foot, its walls on
  * its sides. Two of the map's four numbers are written here: warmth on the
  * hive's cells of the front, and the time left in a struck cell that is
- * falling (`docs/design/dance-floor.md`, The map).
+ * falling (`DESIGN.md`, the map).
  */
 import { timer } from './format';
 import { Bite, Elite, Picked, Rally, Traces, Walls } from './frontArt';

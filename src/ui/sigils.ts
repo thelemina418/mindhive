@@ -97,7 +97,7 @@ const NAMED: Readonly<Record<NamedShellId, ShellLook>> = {
 /** Every numbered shell's (#311): a cold ash violet, a tally stave, the shells past the names only counted: three notches cut across it on a slant, on a foot. */
 const NUMBERED: ShellLook = { hue: '#706783', sigil: ['M0,-46 L0,46', 'M-16,-32 L16,-22', 'M-16,-10 L16,0', 'M-16,12 L16,22', 'M-24,40 L24,40'] };
 
-/** Every look, the named shells in ladder order from Propylaia, then the numbered shells' (for the mote check and the Grimoire). */
+/** Every look, the named shells in ladder order from Propylaia, then the numbered shells' (for the side hues’ test and the Grimoire). */
 export const LOOKS: readonly (readonly [string, ShellLook])[] = [...Object.entries(NAMED), ['numbered', NUMBERED]];
 
 /** `shell`'s hue and sigil. */

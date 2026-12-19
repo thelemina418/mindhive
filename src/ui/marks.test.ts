@@ -121,7 +121,7 @@ describe('bees counted like change (spec 02, Bees)', () => {
   });
 });
 
-describe('darts face where they strike (dance-floor.md, The map)', () => {
+describe('darts face where they strike (DESIGN.md, the map)', () => {
   it('turns a post’s soldiers toward the cell they strike, and leaves every other caste level', () => {
     const s = initialState(3, 'lilith');
     const aim = aims(s);

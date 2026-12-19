@@ -1,6 +1,6 @@
 /**
- * The drawing of the contest on one cell (ADR 0024; `docs/design/dance-floor.md`,
- * The map), each round the cell's centre: the hive's walls of wax inked on
+ * The drawing of the contest on one cell (ADR 0024; `DESIGN.md`,
+ * the map), each round the cell's centre: the hive's walls of wax inked on
  * the hexagon's sides, her bite, a struck cell's two traces along the
  * hexagon, her three elite marks, the rally marker, and the two ways a cell
  * is singled out (pointed at, selected). `mapArt.tsx` draws what stands on a
@@ -108,16 +108,16 @@ export function Traces({ strike, recovery, hold }: Struck) {
 
 const ELITE_Y = -0.9;
 
-/** Stout a solid block; close two brackets, a narrow gate; mending a cross in a dotted ring. */
+/** Stout a solid block; close two brackets, a narrow gate; mending a cross in a dotted ring. Each ends above the cell's number, which a struck cell that is falling writes under it. */
 export function Elite({ kind, ghost = false }: { kind: EliteKind; ghost?: boolean }) {
   return (
     <g class={`elite ${kind}`} data-elite={ghost ? undefined : kind} transform={`translate(0 ${ELITE_Y})`}>
       {kind === 'stout' && <polygon class="block" points={hexAt(0, 0, 2.9)} />}
-      {kind === 'close' && <path d="M-1.3 -3.2H-2.9V3.2H-1.3M1.3 -3.2H2.9V3.2H1.3" />}
+      {kind === 'close' && <path d="M-1.3 -3H-2.9V3H-1.3M1.3 -3H2.9V3H1.3" />}
       {kind === 'mending' && (
         <>
-          <path class="cross" d="M0 -2.5V2.5M-2.5 0H2.5" />
-          <circle class="dotted" r={3.7} />
+          <path class="cross" d="M0 -2.1V2.1M-2.1 0H2.1" />
+          <circle class="dotted" r={3.1} />
         </>
       )}
     </g>
@@ -128,7 +128,7 @@ export function Elite({ kind, ghost = false }: { kind: EliteKind; ghost?: boolea
 
 export function Rally({ ghost = false }: { ghost?: boolean }) {
   return (
-    <g class="rally" data-rally={ghost ? undefined : 'true'} transform={`translate(0 ${ELITE_Y})`}>
+    <g class="rally" data-rally={ghost ? undefined : 'true'} transform={`translate(0 ${ELITE_Y}) scale(0.94)`}>
       <path class="dotted" d="M0 3.2C-5.6 3.2 -5.6 -3.2 0 -3.2M0 3.2C5.6 3.2 5.6 -3.2 0 -3.2" />
       <path d="M0 -3.2L0.75 -1.92L-0.75 -0.64L0.75 0.64L-0.75 1.92L0 3.2" />
     </g>

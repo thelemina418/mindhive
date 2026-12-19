@@ -1,7 +1,7 @@
 /* The top strip, the Opening and the planet row. The frame and the column are in frame.css, the session's control in session.css, the map's drawing in map.css; tokens are on :root in style.css. */
 
 /*
- * The top strip (ADR 0024; dance-floor.md, The hive screen; #368), at one
+ * The top strip (ADR 0024; DESIGN.md, the hive screen; #368), at one
  * fixed height over the sheet's heavy ink rule: the honey with its rate and
  * the bee count as large ledger figures under small captions' voice, the
  * Goal, the screens, and at the right, over the panel's column, the

@@ -11,8 +11,8 @@ import { cellsOf, rowsOn, type Row } from './pointing';
 import { busy, ROWS } from './pointing.test-helper';
 
 /**
- * The panel and the map point at each other (#369; ADR 0024; dance-floor.md,
- * The hive screen): a row pointed at or focused rings its cells on the map,
+ * The panel and the map point at each other (#369; ADR 0024; `DESIGN.md`,
+ * the hive screen): a row pointed at or focused rings its cells on the map,
  * a selected cell rings the rows that act on it, the ring is the pencil's
  * and never the focus ring or the selected outline, and the map is walked
  * and acted on by keyboard.

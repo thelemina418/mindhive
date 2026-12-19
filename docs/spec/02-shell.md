@@ -247,7 +247,7 @@ Not played: the hive keeping every wall by itself (played as a number raised by 
 - **One cell takes every husk**, since a husk strikes the cell with the least wax. Right, or to be spread (ADR 0023).
 - **How many cells a well-tended attempt loses.** The aim was three to eight, each at a stall, with scaffolds at about a tenth of the honey made. Round 6 met the tenth (11.6%) and lost none; the nearest husk landed on 1.23 husks' worth of wax.
 - ~~**The fort, the Unwalled vow, ♄'s blessing and Votum**~~ Settled on 2026-12-18: the fort is retired (spec 04); under Unwalled a cell just taken starts with no walls (spec 06); ♄'s blessing and Votum multiply the wax each worker lays (specs 07 and 08).
-- ~~**The contest's mark on the hive's side of the front**~~ Settled on 2026-12-18: it shows the cell's wax walls, where it showed a hive cell's hold; her side shows hold as before; her teeth mark a hive cell that would not stand the next husk. `DESIGN.md`'s Contest Rule is rewritten by the redraw's ticket, which also settles how six walls are drawn at the map's scale.
+- ~~**The contest's mark on the hive's side of the front**~~ Settled on 2026-12-18: it shows the cell's wax walls, where it showed a hive cell's hold; her side shows hold as before; her bite marks a hive cell that would not stand the next husk. `DESIGN.md`'s Contest Rule was rewritten by the redraw (#372): a wall is a side of the hexagon inked thick, so six walls ink every side.
 - **What the soldiers judge worth striking**, where **The simulation** had them strike only cells they could hold: in the prototype they strike any cell they can beat.
 
 ### Elites
@@ -298,13 +298,13 @@ Her numbers are her prototype's round 6, set by play (ADR 0019). They replace **
 
 ### Seen on the map
 
-The redraw is its own ticket. What the glance must give (the author's notes on round 1 asked for numbers readable at a glance, "especially at the front"):
+Drawn by the redraw (#365); `DESIGN.md` holds each mark. What the glance gives (the author's notes on round 1 asked for numbers readable at a glance, "especially at the front"):
 
-- A held cell's level, and the warmth reaching the front.
-- On each edge, how many soldiers strike against how many may; on each struck cell, strike against recovery, as the teeth already say.
-- An elite's kind, on her ground, from the first tending.
-- The champions, where they stand; soldiers that harry, behind the edge they harry across; builders at the cell or building they build up; nurses at their nursery.
-- On each of the hive's cells of the front, its walls: how many stand full, how many have a scaffold and are being filled, how many it could hold, and whether what it has would stand a husk. A husk in flight, and the cell it is going to. Her alarm, with the count of the hive's bees and honey.
+- A held cell's level, as pips at its foot, and the warmth reaching the front, as a number on each of the hive's cells there and in how pale the honey is.
+- On each edge where fewer soldiers strike than may, the two counts; on each struck cell, two lines along its hexagon: the hold left, and the strike against the most its edges can carry, with a tick where her recovery stands. Past the tick the cell is falling, and its time left is written in it.
+- An elite's kind, on her ground, from the first tending: a block for stout, brackets for close, a cross in a dotted ring for mending.
+- The champions, where they stand, each a star; soldiers that harry, hollow, across the edge they harry over; builders at the cell or building they build up; nurses at their nursery.
+- On each of the hive's cells of the front, its walls: a side inked thick for each that stands full, thin with its wax inked along it for a scaffold being filled, dotted for each more it could hold, and her bite cut into a cell that would not stand a husk. A husk in flight on its dotted path, and a ring round the cell it is going to. Her alarm as ticks round her sigil, with the time to her next husk under it; the count of the hive's bees and honey is the panel's.
 - The Inspector gives, for a held cell, its level, warmth, room and workers; for a cell of hers, its hold, what it recovers now and why (mending beside it, harried), and each edge into it.
 
 ### Made exact: castes, levels, warmth and builders (#340)
@@ -427,27 +427,29 @@ What #344 built, exactly: **Push back** above, **Lilith as played**, her formati
 
 ## Drawing it
 
-Redrawn by #307 to the direction the author chose on #306 (the living hive, `philosophy.md`'s Look): C's front walls for the contest, with B's comb-walled hive fill and quieter worker marks. The map is filled and textured; nothing on it glows or flashes. One channel carries one meaning (`DESIGN.md`, the Channel Rule).
+Redrawn by #365 to the dance floor ([ADR 0024](../adr/0024-the-look-is-the-dance-floor.md); `philosophy.md`'s Look), replacing #307's living hive. The map is a diagram on a plain sheet, light or dark: flat fills, ink lines, nothing that glows, flashes or idles. `DESIGN.md` is the reference for every mark and rule named here; this section says what the map must draw.
 
-- **Hue means side.** Warm is the hive's: honey (`hive`) for its walls and teeth, beeswax (`wax`) for its ground, brood-dark (`brood`) for its buildings, Heart and bees. Each shell is drawn in her own cold hue, with her own **sigil**, an original drawing (`src/ui/sigils.ts`); only one shell is on the map at a time. Every hued thing also differs in shape, and the Inspector names the side in words.
-- **The hive's ground** is beeswax comb: each cell a soft-walled cell of wax, the ground showing in the seams between cells.
-- **The shell's ground** is one unbroken mass in her hue, darker the deeper it lies, where she holds harder. Her sigil is cut large and faint through her ground, clipped to it, so the hive erases it as it takes the ground.
-- **A deposit** is pitted: three pits for ×4, six for ×8, on either side's ground.
-- **The Heart** is two brood-dark hex lines inside its comb. **Lilith's heart** carries her sigil in her hue, visible and marked from the first second; once taken, the sigil lies brood-dark on the wax.
-- **A building** is a solid brood-dark silhouette at the cell's centre, one shape per kind (the comb three cells of honeycomb, the fort a keep with its gate, the spur a rowel, the nectary a drop). **A site** (ADR 0018) is the same silhouette in outline only. One function draws both (`Building` in `src/ui/mapArt.tsx`, taking the kind and whether it is a site).
-- **Bees.** Each post's bees are counted like change: per caste, a mark for each hundred, ten and one, three to a row like dice pips, centred in the cell, or low in it under a building. A worker is a dot, a soldier a triangle pointing on, a nurse a diamond; a ten is larger than a one, and a hundred hollow round a core. All are brood-dark, the workers quieter than the soldiers and nurses. Every mark has a post from `posts(state)` and keeps its identity: when its post changes, it travels there along held ground at about one cell a second, by the shortest path through the hive. When coins change (ten ones become a ten), the new mark appears where a removed mark of its caste stood; a mark with no such place appears at the Heart and travels out. A mark never re-appears elsewhere, never jumps, and never travels over the shell's ground. At its post a mark drifts slightly; the drift is only decoration, seeded per mark.
-- **The contest.** Every cell on the front, both sides of it, walls each edge where it meets the other side, in its side's colour, the wall as long as its hold (a whole edge at full hold). Teeth go only on the side being struck (#319). A struck shell cell shows how hard it is struck against how hard it recovers, from the first second it is struck, with one to three of the hive's teeth biting in across each of its walls from the hive's side:
+- **Hue means side.** Warm is the hive's: `honey` for its cells, `paint` for its bees and its Heart. Each shell is drawn in her own cold hue, with her own **sigil**, an original drawing (`src/ui/sigils.ts`); only one shell is on the map at a time. Every hued thing also differs in shape, and the Inspector names the side in words.
+- **The hive's ground** is flat honey, paler as a cell's warmth falls, the sheet showing in the seams between cells. A cell's level is one to three pips at its foot.
+- **The shell's ground** is her hue, darker the deeper it lies, where she holds harder.
+- **A deposit** carries small hexagons at the head of its cell: two for ×4, three for ×8, on either side's ground.
+- **The Heart** is the one painted cell, a ring and a dot. **Her heart** is her darkest cell and carries her sigil, visible from the first second; her alarm is ticks round it, and the time to her next husk is written at its foot. Once taken, her sigil lies in ink on the hive's honey.
+- **An elite** carries its kind in the middle of its cell: a solid block for stout, two brackets for close, a cross in a dotted ring for mending.
+- **A building** is one ink mark in the middle of its cell, one shape a kind (nursery a cradle, lodge a peaked house, armoury a barred sting, comb three cells, chandlery a candle, nectary a drop), with one to three bars under it for its level. **A site** (ADR 0018) is the same mark in dashed outline. One function draws both (`Building` in `src/ui/mapArt.tsx`, taking the kind and whether it is a site). **The rally marker** is the waggle dance: a dotted figure of eight with a zigzag through it.
+- **Bees.** Each post's bees are counted like change: for each caste, a mark for each hundred, ten and one, three to a row like dice pips where the cell has room, in the middle of the cell or to the right of a mark that stands there. A worker is a dot, a builder a diamond, a soldier a dart pointing where it strikes, a nurse a square; a ten is larger than a one, and a hundred ringed; a champion is a star, each drawn singly; soldiers that harry are hollow darts across the edge. All are paint in an ink outline (honey over the painted Heart). A stack too large for its room is drawn smaller, every mark by the same amount, so none covers another; one that would fall under half size leaves out its small change, and the Inspector gives the exact counts (`stack` in `src/ui/marks.ts`). Every mark has a post from `posts(state)` and keeps its identity: when its post changes, it travels there along held ground at about one cell a second, by the shortest path through the hive. When coins change (ten ones become a ten), the new mark appears where a removed mark of its caste stood; a mark with no such place appears at the Heart and travels out. A mark never re-appears elsewhere, never jumps, and never travels over the shell's ground. At its post it stands still.
+- **The contest.** A wall is wax and the hive's (ADR 0023): each of its cells of the front inks one side thick for each full wall, counted clockwise from the top, a scaffold thin with the wax laid so far inked along it, and a wall it could hold dotted; a cell that would not stand her next husk carries her bite, a notch in her hue. A husk is a dart in her hue on a dotted path, with a ring in her hue round the cell it flies at. A cell of hers the hive strikes carries two lines along its hexagon, each from the top corner clockwise, from the first second it is struck:
 
-  | Strike ÷ recovery | Teeth | Reads as |
-  |---|---|---|
-  | ≤ 1 | 1 | Held: it won't fall |
-  | 1–3 | 2 | Falling slowly |
-  | > 3 | 3 | Falling |
+  | Line | Reads |
+  |---|---|
+  | Outer | The hold left, as a share of the whole hexagon |
+  | Inner | The strike, against the most the cell's edges can carry |
+  | The tick on the inner | Where her recovery stands. Short of it the cell holds; past it the cell is falling, and its time left is written in it |
 
-  A hive cell on the front draws her teeth, in her darker hue, only where her push beats its recovery: two falling slowly, three falling, by the same table. A hive cell that holds shows its wall alone, so a shared edge carries the teeth of the side that is winning there, never two sets crossed.
-- **Flourishes.** One short mark for each change on the map, under 600 ms and never looping: a cell changing side, its old ground receding from the edge it was taken across; a building raised, rising on its cell; a building lost, swelling and fading; her heart falling, a ring widening as her sigil sinks. With reduced motion each is an instant swap, and the marks don't drift.
+  A cell short of its hold that nothing strikes draws the outer line alone. Across an edge where fewer soldiers strike than may, the two counts are written on a disc of the sheet.
+- **Four numbers** are written on the map and no others (`src/ui/map-numbers.test.tsx`): warmth, the time left in a falling cell, soldiers striking against how many may, and the time to her next husk. The map writes no word.
+- **Flourishes.** One short mark for a change on the map, under 600 ms and never looping: a cell taken, by either side, waggles once; a building raised rises on its cell; a building lost fades; her heart falling, a ring widening as her sigil sinks. With reduced motion each is an instant swap.
 - **The key.** There is no legend on the map. The Grimoire draws each mark once, with its line, on the page of the thing it marks, once that thing is disclosed (#371); its plate "The map" says how the map is read and draws the two grounds, a cell pointed at and a cell selected.
-- **The front's word.** The ledger reads the front as one word: `Advancing` (ground gained in the last 10 minutes), `Pushed back` (ground lost in the last 2 minutes and none gained), `Holding`, or `Stalled` (nothing changed hands for 10 minutes).
+- **The front's word.** The panel's Front group reads the front as one word beside its caption: `Advancing` (ground gained in the last 10 minutes), `Pushed back` (ground lost in the last 2 minutes and none gained), `Holding`, or `Stalled` (nothing changed hands for 10 minutes).
 
 ## Ledger and Inspector
 
@@ -497,13 +499,11 @@ Next step   5 · every 207 s · takes 136 wax
 
 ## Design files
 
-Update `DESIGN.md` and `.impeccable/design-full.md` together (`CLAUDE.md`):
+`DESIGN.md` is the source of truth and `.impeccable/design-full.md` its long form; they are changed together (`CLAUDE.md`). Both were rewritten from the game as built at the end of the redraw (#372):
 
-- Remove the element hues and the qi tokens, and every rule that speaks of qi, elements, glyphs or routes.
-- Add `hive` (warm honey; start from the built `qi-raw`, `#f1e3b4`) and `shell` (one cold hue; start from `#7d9fc4`). They pass a mote check like the built one: each at least 40 CIEDE2000 off the ground, at least 15 off gold and at least 15 off each other. A test guards it, replacing `qi-hues.test.ts`.
-- Rewrite the colour rule as **The Side Rule**: hue means side and nothing else.
-
-#307 replaced the one `shell` token with a hue per shell (`src/ui/sigils.ts`), each held to the same floors against the ground, the gold and the honey, and added `wax` and `brood` for the hive's comb and its dark (`DESIGN.md`).
+- The tokens are the sheet's (`ground`, `ink`, `soft`), the hive's (`honey`, `paint`) and a hue a shell (`shell-<id>`, from `src/ui/sigils.ts`), each recorded for the light sheet and, where it differs, the dark.
+- **The Side Rule**: hue means side and nothing else.
+- **The Both Sheets Rule** holds the floors: text at WCAG AA, marks at 3:1, and by CIEDE2000 every shell's hue at least 30 from honey and paint and at least 20 from the sheet and the ink. `src/ui/sheet.test.ts` and `src/ui/side-hues.test.ts` guard them.
 
 ## Pace runner
 
@@ -521,4 +521,4 @@ The plain player plays sessions with no tending. Targets for this chunk:
 - A front cell whose push back exceeds the hive's recovery there by more than `strike.margin` (0 since #251) is never struck; Lilith's heart always may be.
 - Ground taken starts at full hold.
 - `posts(state)` is the same for the same state, and between two consecutive steps with no ground changing hands, no cell's count of posted workers falls.
-- A recorded 10-minute run at ×30 (development builds only, `?speed=30`) shows no bee mark jumping more than one cell between frames, and every struck cell bitten by the hive's teeth from the first frame it is struck. The Playwright check in `npm run measure` asserts both.
+- A recorded 10-minute run at ×30 (development builds only, `?speed=30`) shows no bee mark jumping more than one cell between frames, and every struck cell drawing the strike's line from the first frame it is struck. The Playwright check in `npm run measure` asserts both.

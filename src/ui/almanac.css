@@ -1,6 +1,6 @@
 /* The Almanac: its frame, stats, chart, habits and history. Tokens are on :root in style.css; form fields are drawn once, in controls.css; the habits' rows are in habits.css and the day view in dayview.css. */
 
-/* The label size (spec 09, Type): small caps, quieter than the body. The Almanac's labels, column heads and section heads. */
+/* The caption (DESIGN.md, Typography): capitals, tracked, quieter than the body. The Almanac's labels, column heads and section heads. */
 .almanac .label,
 .almanac .chart-max,
 .almanac .chart-axis,

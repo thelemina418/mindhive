@@ -1,5 +1,5 @@
 /*
- * The tending panel's groups (ADR 0024; dance-floor.md, The hive screen;
+ * The tending panel's groups (ADR 0024; DESIGN.md, the hive screen;
  * #368): Bees, Front, Build, Strength, each under a ruled line and a caption,
  * never in a box. Every row is one line at one height (`--row`), its name at
  * the left in ink, its numbers at the right, its control last, so the panel
@@ -203,6 +203,15 @@ label.order-row.tick {
 
   .panel :is(.steps, .choice) button {
     min-width: 2.25rem;
+  }
+
+  /* A strength kind: its readout on a line of its own, then its price beside its three buys, so the price is never read as the row above's. */
+  .panel .strength-kind {
+    padding: 0.3125rem 0;
+  }
+
+  .panel .strength-kind .order {
+    flex-basis: 100%;
   }
 }
 

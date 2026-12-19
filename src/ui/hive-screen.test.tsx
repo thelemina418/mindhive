@@ -7,7 +7,7 @@ import { acted } from '../engine/cadence.test-helper';
 import { advanceTo, HEART, initialState, type GameState } from '../engine/engine';
 
 /**
- * The hive screen's arrangement (ADR 0024; dance-floor.md, The hive screen;
+ * The hive screen's arrangement (ADR 0024; DESIGN.md, the hive screen;
  * #368): what the top strip holds, where the Inspector sits, and the order a
  * keyboard walks the tending panel in.
  */

@@ -1,5 +1,5 @@
 /*
- * The map's drawing (ADR 0024; docs/design/dance-floor.md, The map): the
+ * The map's drawing (ADR 0024; DESIGN.md, the map): the
  * sheet's colours and no others. The hive's cells are flat honey (filled
  * inline, paler as warmth falls), its Heart and bees paint; her ground her
  * hue, darker with depth (filled inline from sigils.ts, which also sets

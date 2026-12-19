@@ -1,5 +1,5 @@
 /**
- * The session view (ADR 0024; dance-floor.md, The hive screen, During focus;
+ * The session view (ADR 0024; DESIGN.md, the hive screen, During focus;
  * #370): what the panel's space holds while a focus session or a breather
  * runs, in the panel's own box, so nothing beside it moves. The session's
  * clock, large, under a word that says what it counts (`Time left`,

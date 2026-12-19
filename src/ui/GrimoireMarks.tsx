@@ -1,6 +1,6 @@
 /**
- * The marks a page of the Grimoire draws (ADR 0024; `docs/design/dance-floor.md`,
- * The other screens; #371): each of the map's marks once, on the page of the
+ * The marks a page of the Grimoire draws (ADR 0024; `DESIGN.md`,
+ * the other screens; #371): each of the map's marks once, on the page of the
  * thing it marks, drawn through the map's own functions (`mapArt.tsx`,
  * `frontArt.tsx`, `FrontMarks.tsx`) in the hue of the shell attempted, with
  * one line beside it in the readout's form. A page is listed only once its
