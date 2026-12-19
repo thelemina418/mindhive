@@ -108,7 +108,7 @@ describe('the fall, announced (#400)', () => {
     // The session's line marks the moment, near its start, and says it.
     const fall = app.root.querySelector<HTMLElement>('.session-line .fall');
     expect(parseFloat(fall!.style.left)).toBeLessThan(1);
-    expect(app.root.querySelector('.session-line')?.getAttribute('aria-valuetext')).toContain('heart taken 1 min in');
+    expect(app.root.querySelector('.session-line .meter')?.getAttribute('aria-valuetext')).toContain('heart taken 1 min in');
     // The bees rest: no work motion.
     expect(app.root.querySelector('.bees [data-motion]')).toBeNull();
     // The report leads with the fall, and offers Swarm first and Keep tending beside it.
