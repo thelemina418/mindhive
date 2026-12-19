@@ -97,7 +97,7 @@ describe('the planet row (spec 07, UI)', () => {
     row(app.root)!.querySelectorAll('button')[2]!.click();
     app.draw();
     expect(inspector(app.root)).toContain('Room for a champion · from level 1');
-    expect(text(app.root.querySelector('[aria-label="Front"] [aria-label="Champions"]'))).toContain('Champions · 0 of 1');
+    expect(app.root.querySelector('[aria-label="Front"] .mark-row.champions')?.getAttribute('aria-label')).toContain('Champions · 0 of 1');
   });
 
   it('stays through a breather', () => {

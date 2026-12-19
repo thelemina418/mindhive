@@ -9,6 +9,7 @@
 import type { EliteKind } from '../engine/engine';
 import { R } from './geometry';
 import { corner, f2, hexAt } from './mapArt';
+import { PENNANT } from './Pennant';
 
 /* ---------- The hive's walls: one side of the hexagon a wall, counted clockwise from the top. ---------- */
 
@@ -124,13 +125,15 @@ export function Elite({ kind, ghost = false }: { kind: EliteKind; ghost?: boolea
   );
 }
 
-/* ---------- The rally marker: the waggle dance, a dotted figure of eight with a zigzag through it. ---------- */
+/* ---------- The rally marker: a pennant (ADR 0025), heavy while the aim is rally and quiet, in dashed line, under any other aim. ---------- */
 
-export function Rally({ ghost = false }: { ghost?: boolean }) {
+/** The pennant's 14-unit box drawn 7 map units across, its staff's foot at the cell's middle line. */
+const PENNANT_AT = `translate(-3 ${f2(ELITE_Y - 3.6)}) scale(0.5)`;
+
+export function Rally({ ghost = false, quiet = false }: { ghost?: boolean; quiet?: boolean }) {
   return (
-    <g class="rally" data-rally={ghost ? undefined : 'true'} transform={`translate(0 ${ELITE_Y}) scale(0.94)`}>
-      <path class="dotted" d="M0 3.2C-5.6 3.2 -5.6 -3.2 0 -3.2M0 3.2C5.6 3.2 5.6 -3.2 0 -3.2" />
-      <path d="M0 -3.2L0.75 -1.92L-0.75 -0.64L0.75 0.64L-0.75 1.92L0 3.2" />
+    <g class={quiet ? 'rally quiet' : 'rally'} data-rally={ghost ? undefined : quiet ? 'quiet' : 'aimed'} transform={PENNANT_AT}>
+      <path d={PENNANT} />
     </g>
   );
 }

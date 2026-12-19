@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ordersReadout, permits, rallyInEffect, shellById, strikeOrder, strikes, type GameState } from './engine';
+import { aimInEffect, ordersReadout, permits, rallyInEffect, shellById, strikeOrder, strikes, type GameState } from './engine';
 import { acted } from './cadence.test-helper';
 import { fallInto, MARK, onChoronzon } from './choronzon.test-helper';
 import { untimedSession } from './climb.test-helper';
@@ -33,9 +33,14 @@ describe('Choronzon scatters the rally marker (spec 08, Choronzon and the supern
     expect(a).toEqual({ ...b, orders: { ...b.orders, rally: MARK } });
   });
 
-  it('reads the orders’ readout as scattered', () => {
-    const r = ordersReadout(onChoronzon()).rally;
-    expect([r.name, r.value, r.effect].filter((x) => x !== null).join(' · ')).toBe('Rally · scattered by Choronzon');
+  it('an aim of rally acts as wide on her, rally cannot be chosen, and the orders keep the aim as written (ADR 0025)', () => {
+    const s = onChoronzon();
+    expect(s.orders.aim).toBe('rally');
+    expect(aimInEffect(s)).toBe('wide');
+    expect(ordersReadout(s).aim.value).toBe('wide');
+    expect(strikes(s)).toEqual(strikes({ ...s, orders: { ...s.orders, aim: 'wide' } }));
+    const heart = acted(s, { type: 'setAim', aim: 'heart', at: MIN });
+    expect(permits(heart, { type: 'setAim', aim: 'rally' })).toEqual({ refused: true });
   });
 
   it('keeps the marker in the orders past her fall, and it acts again on the next shell', () => {
@@ -47,6 +52,7 @@ describe('Choronzon scatters the rally marker (spec 08, Choronzon and the supern
     expect(rallyInEffect(satariel)).toBe(MARK);
     expect(permits(satariel, { type: 'setRally', rally: null })).toBe(true);
     const shell = shellById('satariel');
-    expect(strikeOrder(shell, satariel.map.cells, { push: 'wide', rally: rallyInEffect(satariel) })).not.toEqual(strikeOrder(shell, satariel.map.cells, { push: 'wide', rally: null }));
+    expect(strikeOrder(shell, satariel.map.cells, { aim: 'rally', rally: rallyInEffect(satariel) })).not.toEqual(strikeOrder(shell, satariel.map.cells, { aim: 'rally', rally: null }));
+    expect(aimInEffect(satariel)).toBe('rally');
   });
 });

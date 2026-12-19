@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 import { afterEach, describe, expect, it } from 'vitest';
 import { render } from 'preact';
+import { rowReads } from './mark-rows.test-helper';
 import { signal } from '@preact/signals';
 import { App, type View } from './App';
 import { depthOf, initialState, type Cell, type GameState } from '../engine/engine';
@@ -154,7 +155,7 @@ describe('the ledger (spec 02, Ledger and Inspector)', () => {
     // 61 bees: round(40% × 61) = 24 soldiers, 37 workers; four ×1 cells post 16 of them, 16 × 0.1 = 1.6 honey/s.
     const root = draw(s);
     expect(ledger(root)).toEqual(['Honey · 12\u2009480 · +1.6/s', 'Bees · 61']);
-    expect([...root.querySelectorAll('[aria-label="Bees"] .order')].map((o) => o.textContent?.split(' · ').slice(0, 3).join(' · ')).filter((t) => /^(Soldiers|Workers|Builders) ·/.test(t ?? ''))).toEqual(['Soldiers · 40% · 24', 'Workers · 37 · room 16', 'Builders · 0 · room 4']);
+    expect(rowReads(root.querySelector('[aria-label="Bees"]')).map((o) => o?.split(' · ').slice(0, 3).join(' · '))).toEqual(['Soldiers · 40% · 24', 'Workers · 37 · room 16', 'Builders · 0 · room 4']);
   });
 
   it('reads the front’s word beside the Front group’s caption (#368)', () => {

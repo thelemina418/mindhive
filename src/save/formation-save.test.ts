@@ -34,7 +34,7 @@ describe('an attempt saved on a rectangle before #304 (spec 02, Formations)', ()
   });
 
   it('plays on from the map’s own cells, her heart the rectangle’s', () => {
-    // Her holds beat 4 soldiers to an edge (#341): the cell the push points at, struck down by hand to 0.01, is taken outright.
+    // Her holds beat 4 soldiers to an edge (#341): the cell the aim points at, struck down by hand to 0.01, is taken outright.
     const lead = strikePlanOf(onRectangle()).lead!;
     const ordered = onRectangle({ [lead]: { hold: D(0.01) } });
     const played = untimedSession(ordered, 0, 20 * MIN);

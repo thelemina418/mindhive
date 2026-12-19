@@ -93,7 +93,7 @@
   color: var(--ink);
 }
 
-/* A line that belongs to the row over it (what a caste is hatched to, the soldiers' tick box): set in under that row's name, in soft ink. */
+/* A line that belongs to the row over it: set in under that row's name, in soft ink. */
 .panel .order-row[data-sub] {
   height: calc(var(--row) - 0.1875rem);
   padding-left: 1.3125rem;
@@ -135,12 +135,6 @@
   padding: 0 0.4375rem;
   font-size: 0.8125rem;
   line-height: 1;
-  white-space: nowrap;
-}
-
-/* A tick box's row: the box, then its words beside it. */
-label.order-row.tick {
-  gap: 0.4375rem;
   white-space: nowrap;
 }
 
@@ -213,11 +207,6 @@ label.order-row.tick {
   .panel .strength-kind .order {
     flex-basis: 100%;
   }
-}
-
-/* Rows that belong together for a reader (the champions', the walls') lie in the group's one run of rows. */
-.panel .rows {
-  display: contents;
 }
 
 /*

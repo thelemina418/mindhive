@@ -5,6 +5,7 @@ import { signal } from '@preact/signals';
 import { App, type View } from './App';
 import { createHost } from './host';
 import { inspectorLines } from './inspect';
+import { rowReads } from './mark-rows.test-helper';
 import { advanceTo, apply, initialState, type Action, type GameState } from '../engine/engine';
 
 /**
@@ -50,8 +51,8 @@ function play(state: GameState = initialState(0, 'lilith')) {
 
 const text = (el: Element | null | undefined) => el?.textContent?.replace(/\s+/g, ' ').trim();
 /** The wax rows: her alarm and the walls-kept order, in the Front group (#368). */
-const section = (root: Element) => root.querySelector('[aria-label="Front"] [aria-label="Walls"]');
-const lines = (root: Element) => [...(section(root)?.querySelectorAll('.order') ?? [])].map((l) => text(l));
+const section = (root: Element) => root.querySelector('[aria-label="Front"] .mark-row.walls');
+const lines = (root: Element) => [...root.querySelectorAll('[aria-label="Front"] :is(.mark-row.walls, .alarm-row)')].map((l) => l.getAttribute('aria-label'));
 const every = (root: Element) => section(root)!.querySelector<HTMLButtonElement>('button[aria-label="Keep every wall a cell can hold"]')!;
 const step = (root: Element, name: string) => section(root)!.querySelector<HTMLButtonElement>(`button[aria-label="${name}"]`)!;
 const sectionHeads = (root: Element) => [...root.querySelectorAll('.panel .section-head')].map((h) => text(h));
@@ -62,12 +63,14 @@ afterEach(() => {
 });
 
 describe('the wax rows of the Front group (spec 04, Orders, Walls to keep; #368)', () => {
-  it('follows push and the rally marker on Lilith: her alarm with her next husk, and every wall kept; a cell’s walls are its reading in the Inspector', () => {
+  it('follows the aim on Lilith: every wall kept, a bar of kept against what a cell can hold, and her alarm with her next husk small beside it; a cell’s walls are its reading in the Inspector', () => {
     const app = play();
     expect(sectionHeads(app.root).slice(0, 2)).toEqual(['Bees', 'Front · Holding']);
-    expect([...app.root.querySelectorAll('[aria-label="Front"] .order')].map((l) => text(l)?.split(' · ')[0])).toEqual(['Push', 'Rally', 'Her alarm', 'Walls kept']);
+    expect(rowReads(app.root.querySelector('[aria-label="Front"]')).map((l) => l?.split(' · ')[0])).toEqual(['Aim', 'Walls kept', 'Her alarm']);
     // A new game: alarm 0, her next husk in 240 s taking 100 wax. Every wall a cell can hold is kept: 3.
-    expect(lines(app.root)).toEqual(['Her alarm · 0 · next husk 240 s · takes 100 wax', 'Walls kept · every wall · 3']);
+    expect(lines(app.root)).toEqual(['Walls kept · every wall · 3', 'Her alarm · 0 · next husk 240 s · 100 wax']);
+    expect([text(section(app.root)?.querySelector('.count')), section(app.root)?.querySelector<HTMLElement>('.bar .fill')?.style.width]).toEqual(['3 / 3', '100.00%']);
+    expect([...app.root.querySelectorAll('[aria-label="Front"] .alarm-row > :not(.mark)')].map((e) => text(e))).toEqual(['Her alarm', 'next husk 240 s · 100 wax', '0']);
     expect(every(app.root).getAttribute('aria-pressed')).toBe('true');
     // No cell's walls are listed in the panel: her starting ground's, full at 3 walls of 100 each, are each cell's
     // reading, in the Inspector (`wallsRow`, inspect-tended.test.ts) and on the map.
@@ -87,11 +90,12 @@ describe('the wax rows of the Front group (spec 04, Orders, Walls to keep; #368)
     app.pass(16);
     expect(app.host.state.value.orders.keep).toBe(3);
     expect(every(app.root).getAttribute('aria-pressed')).toBe('false');
-    expect(lines(app.root)[1]).toBe('Walls kept · 3 · 3 of 3');
+    expect(lines(app.root)[0]).toBe('Walls kept · 3 · 3 of 3');
     step(app.root, 'Keep fewer walls').click();
     app.pass(16);
     expect(app.host.state.value.orders.keep).toBe(2);
-    expect(lines(app.root)[1]).toBe('Walls kept · 2 · 2 of 3');
+    expect(lines(app.root)[0]).toBe('Walls kept · 2 · 2 of 3');
+    expect([text(section(app.root)?.querySelector('.count')), section(app.root)?.querySelector<HTMLElement>('.bar .fill')?.style.width]).toEqual(['2 / 3', '66.67%']);
     // From every wall, one fewer is one short of what a cell holds now; `every` on again keeps them all.
     every(app.root).click();
     app.pass(16);
@@ -103,7 +107,7 @@ describe('the wax rows of the Front group (spec 04, Orders, Walls to keep; #368)
     app.pass(16);
     // In focus the order is read, not set (#370): no −/+ pair and no `every`, the number kept in the session view's line of orders.
     expect(section(app.root)).toBeNull();
-    expect(app.root.querySelector('.column .panel .standing-orders')?.textContent).toBe('Soldiers 40% · Push wide · Rally none · Walls kept 2');
+    expect(app.root.querySelector('.column .panel .standing-orders')?.textContent).toBe('Soldiers 40% · Aim wide · Walls kept 2');
   });
 });
 

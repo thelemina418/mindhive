@@ -84,7 +84,7 @@ describe('the champions’ training (spec 04, The tended hive, Orders)', () => {
 });
 
 describe('the champions at the front (spec 04, The tended hive, Building kinds)', () => {
-  it('stand beside the push’s first cell and give each edge there one more soldier’s room each', () => {
+  it('stand beside the aim’s first cell and give each edge there one more soldier’s room each', () => {
     // The front, wide: the ×4 deposit 1,2 is struck first, from 1,1 (the warmer) and 0,2; 1,1's warmth reaches the most.
     const s = acted(armed(), { type: 'train', at: AT });
     expect(strikePlanOf(armed()).lead).toBe('1,2');
@@ -94,11 +94,11 @@ describe('the champions at the front (spec 04, The tended hive, Building kinds)'
     expect(room(s).use).toBe(room(armed()).use + 6);
   });
 
-  it('widen the strike’s edges beside where they stand, read after the push’s order', () => {
+  it('widen the strike’s edges beside where they stand, read after the aim’s order', () => {
     const before = strikePlanOf(armed());
     const s = acted(armed(), { type: 'train', at: AT });
     const after = strikePlanOf(s);
-    // The lead is the cell the push points at either way; its edge from 1,1 takes one more soldier.
+    // The lead is the cell the aim points at either way; its edge from 1,1 takes one more soldier.
     expect(after.lead).toBe(before.lead);
     expect(after.room).toBe(before.room + 6);
     const may = (plan: typeof before, into: string, from: string) => plan.front.find((c) => c.key === into)!.edges.find((e) => e.from === from)!.may;

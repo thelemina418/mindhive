@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { render } from 'preact';
+import { rowReads } from './mark-rows.test-helper';
 import { signal, type ReadonlySignal } from '@preact/signals';
 import { App, type View } from './App';
 import { browser } from './tab.test-helper';
@@ -127,30 +128,29 @@ describe('the first screen (spec 03, Disclosure)', () => {
     map.remove();
     root.querySelector('.map-tools')?.remove();
     line.remove();
+    // Bees and Front are rows of marks and bars (ADR 0025): each row as its name reads it, and each control by its name.
+    const orders = ['Bees', 'Front'].map((name) => root.querySelector(`.panel > [aria-label="${name}"]`)!);
+    expect(orders.map((g) => g.querySelector('.section-head')?.textContent)).toEqual(['Bees', 'Front · Holding']);
+    expect(orders[0]!.querySelector('.mix')?.getAttribute('aria-label')).toBe('Bees · 12 · soldiers 4, workers 6, builders 2');
+    expect(orders.flatMap((g) => rowReads(g))).toEqual(['Soldiers · 40% · 4 · strike 2.8/s · the front can use 38', 'Workers · 6 · room 16', 'Builders · 2 · room 4 · hatched to all its room', 'Aim · wide · striking depth 2']);
+    expect(orders.flatMap((g) => [...g.querySelectorAll('button, input')].map((c) => c.getAttribute('aria-label') ?? c.textContent?.trim()))).toEqual([
+      'No more soldiers than the front can use',
+      'Fewer soldiers',
+      'More soldiers',
+      'Builders hatched to',
+      'Fewer builders',
+      'More builders',
+      'wide',
+      'deposits',
+      'heart',
+      'rally',
+    ]);
+    for (const g of orders) g.remove();
     expect(lines(root)).toEqual([
       'Honey · 160 · +0.6/s',
       'Bees · 12',
       "Goal · Take Propylaia's heart",
       'Begin focus',
-      'Bees',
-      'Soldiers · 40% · 4 · strike 2.8/s',
-      '−',
-      '+',
-      'No more soldiers than the front can use',
-      'Workers · 6 · room 16',
-      'Builders · 2 · room 4',
-      '−',
-      '+',
-      'Builders hatched to · all its room',
-      '−',
-      '+',
-      'all',
-      'Front · Holding',
-      'Push · wide · striking depth 2',
-      'wide',
-      'deposits',
-      'heart',
-      'Rally · none',
       'Build',
       // The allowance readout, then its point's priced button on its line.
       'Allowance · 0 of 1',
@@ -176,16 +176,6 @@ describe('the first screen (spec 03, Disclosure)', () => {
     ]);
     expect(buttons(root)).toEqual([
       'Begin focus',
-      'Fewer soldiers',
-      'More soldiers',
-      'Fewer builders',
-      'More builders',
-      'Hatch fewer builders',
-      'Hatch more builders',
-      'all its room',
-      'wide',
-      'deposits',
-      'heart',
       'Allowance point, 700 honey',
       'nursery · 1 point',
       'lodge · 1 point',
@@ -204,7 +194,6 @@ describe('the first screen (spec 03, Disclosure)', () => {
       'Brood, next 5 levels, 660 honey',
       'Brood, all the honey covers, 2 levels, 125 honey',
     ]);
-    expect(root.querySelector('input[type="checkbox"]')).not.toBeNull();
   });
 
   it('holds nine things, philosophy’s seven, the buildings and strength, and nothing else (philosophy, Disclosure; #346)', () => {
@@ -216,8 +205,8 @@ describe('the first screen (spec 03, Disclosure)', () => {
       front: root.querySelector('[data-slot="front"]')?.textContent === 'Holding',
       honey: root.querySelector('[data-slot="honey"]')?.textContent?.startsWith('Honey') === true,
       goal: root.querySelector('.goal .value')?.textContent === "Take Propylaia's heart",
-      // The orders are the panel's first two groups: the caste mix, and the push and the rally marker.
-      orders: root.querySelector('[aria-label="Bees"]') !== null && root.querySelector('[aria-label="Front"] [aria-label="Push"]') !== null,
+      // The orders are the panel's first two groups: the caste mix, and the aim.
+      orders: root.querySelector('[aria-label="Bees"]') !== null && root.querySelector('[aria-label="Front"] .aim-row [role="group"]')?.getAttribute('aria-label')?.startsWith('Aim ·') === true,
       beginFocus: buttonNamed(root, 'Begin focus') !== undefined,
       buildings: root.querySelector('[aria-label="Build"]') !== null,
       strength: root.querySelector('[aria-label="Strength"]') !== null,

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildersNow, championPostNow, front, hiveFront, posts, PUSHES, rallyInEffect, shellOf, strikeOrder, strikes, type GameState } from '../engine/engine';
+import { buildersNow, championPostNow, front, hiveFront, posts, AIMS, rallyInEffect, shellOf, strikeOrder, strikes, type GameState } from '../engine/engine';
 import { acted } from '../engine/cadence.test-helper';
 import { crafted } from '../engine/ground.test-helper';
 import { cellsOf, FIRST, rowsOn } from './pointing';
@@ -11,7 +11,7 @@ import { busy, ROWS } from './pointing.test-helper';
  */
 describe('the cells a row of the panel acts on (#369)', () => {
   const s = busy(true);
-  const order = (state: GameState, push = state.orders.push) => strikeOrder(shellOf(state), state.map.cells, { push, rally: rallyInEffect(state), levels: state.levels });
+  const order = (state: GameState, aim = state.orders.aim) => strikeOrder(shellOf(state), state.map.cells, { aim, rally: rallyInEffect(state), levels: state.levels });
 
   it('Soldiers: the cells of hers struck now', () => {
     expect(cellsOf(s, 'soldiers')).toEqual(Object.keys(strikes(s)).sort());
@@ -49,20 +49,15 @@ describe('the cells a row of the panel acts on (#369)', () => {
     expect(cellsOf(s, 'level:9,0')).toEqual([]);
   });
 
-  it('Push: the cells it ranks first, and each word the cells it would', () => {
+  it('Aim: the cells it ranks first, and each word the cells it would', () => {
     const plain = busy();
-    expect(cellsOf(plain, 'push')).toEqual(order(plain).slice(0, FIRST).sort());
-    for (const push of PUSHES) expect(cellsOf(plain, `push:${push}`)).toEqual(order(plain, push).slice(0, FIRST).sort());
+    expect(cellsOf(plain, 'aim')).toEqual(order(plain).slice(0, FIRST).sort());
+    for (const aim of AIMS) expect(cellsOf(plain, `aim:${aim}`)).toEqual(order(plain, aim).slice(0, FIRST).sort());
     // The words differ: the one nearest her heart is not the widest strike's first.
-    expect(cellsOf(plain, 'push:heart')).not.toEqual(cellsOf(plain, 'push:wide'));
+    expect(cellsOf(plain, 'aim:heart')).not.toEqual(cellsOf(plain, 'aim:wide'));
     // The rally marker's pull is in it.
-    expect(cellsOf(s, 'push')).toEqual(order(s).slice(0, FIRST).sort());
-    expect(cellsOf(s, 'push')).toContain(front(s)[1]);
-  });
-
-  it('the rally row: the marker, and nothing with none set', () => {
-    expect(cellsOf(s, 'rally')).toEqual([front(s)[1]]);
-    expect(cellsOf(busy(), 'rally')).toEqual([]);
+    expect(cellsOf(s, 'aim')).toEqual(order(s).slice(0, FIRST).sort());
+    expect(cellsOf(s, 'aim')).toContain(front(s)[1]);
   });
 
   it('the walls to keep: the hive’s cells of the front, on a shell that sends husks', () => {
@@ -94,7 +89,7 @@ describe('the rows that act on a cell (#369)', () => {
     expect(championPostNow(s)).toBe('1,0');
     expect(rowsOn(s, '1,0')).toEqual(['nurses', 'champions', 'keep', 'kind:nursery', 'level:1,0']);
     expect(rowsOn(s, '9,0')).toEqual(['kind:nursery']);
-    expect(rowsOn(s, front(s)[1]!)).toEqual(expect.arrayContaining(['push', 'rally']));
+    expect(rowsOn(s, front(s)[1]!)).toEqual(expect.arrayContaining(['aim']));
     for (const row of ROWS) for (const key of cellsOf(s, row)) expect(rowsOn(s, key), `${row} on ${key}`).toContain(row);
   });
 
@@ -104,7 +99,7 @@ describe('the rows that act on a cell (#369)', () => {
     expect(rowsOn(s, '99,99')).toEqual([]);
   });
 
-  it('leave a push’s words out: a word is pointed at, the row is what acts', () => {
-    expect(rowsOn(acted(s, { type: 'setPush', push: 'heart', at: 0 }), cellsOf(s, 'push:heart')[0]!).some((row) => row.startsWith('push:'))).toBe(false);
+  it('leave an aim’s words out: a word is pointed at, the row is what acts', () => {
+    expect(rowsOn(acted(s, { type: 'setAim', aim: 'heart', at: 0 }), cellsOf(s, 'aim:heart')[0]!).some((row) => row.startsWith('aim:'))).toBe(false);
   });
 });

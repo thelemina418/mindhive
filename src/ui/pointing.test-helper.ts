@@ -20,4 +20,4 @@ export function busy(rally = false): GameState {
 }
 
 /** The rows the ticket names, and the two more that act on cells. */
-export const ROWS: readonly Row[] = ['soldiers', 'workers', 'nurses', 'builders', 'champions', 'push', 'rally', 'keep', 'kind:nursery', 'kind:armoury', 'level:1,0'];
+export const ROWS: readonly Row[] = ['soldiers', 'workers', 'nurses', 'builders', 'champions', 'aim', 'keep', 'kind:nursery', 'kind:armoury', 'level:1,0'];

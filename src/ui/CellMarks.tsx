@@ -34,7 +34,7 @@ export function CellMarks({ cell: c, yield: y, heart, rising, picked }: CellMark
       {c.elite && <Elite kind={c.elite} />}
       {c.building && <Building kind={c.building.kind} level={c.building.level} rising={rising} />}
       {c.site && <Building kind={c.site} site />}
-      {c.rally && <Rally />}
+      {c.rally && <Rally quiet={c.rallyQuiet} />}
       {c.warmthShown && c.warmth !== null && (
         <text class="number warmth" y={NUMBER_Y} aria-hidden="true">
           {c.warmth.toFixed(2)}

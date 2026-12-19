@@ -6541,3 +6541,40 @@ The redraw of ADR 0024 (#365), on `t3/tended-hive`.
 **Pace**: not run (the ticket says so). Nothing in `TUNING` or `play` moved.
 
 **Checks**: `npm run check`, `npm test`, `npm run build`, `npm run measure -- --layout`, `npm run measure -- --record`.
+
+## The second pass
+
+### #383 Bees and Front in marks and bars; Push becomes Aim
+
+**Built**
+
+- **Aim, a rule of play** (`src/engine/hive-state.ts`, `orders.ts`, `rally.ts`, `strike.ts`; ADR 0025). The order is `Aim`, one of `wide`, `deposits`, `heart`, `rally` (`AIMS`); the action is `setAim`, the orders' field `aim`. The strike's order (`ranked`) pulls toward the rally marker only under `rally`, then ranks as `wide`; under the other three the marker is not read. `setRally` on a cell sets the aim to `rally`; clearing it, its cell being taken (`play`) or a new ground lacking it (`rallyOn`) takes an aim of `rally` back to `wide` (`unmarked`). `mayAim` refuses `rally` with no marker in effect, so with none set and on Choronzon; `aimInEffect` reads an aim of `rally` left there as `wide`, and the orders keep it as written, so the marker steers again past her. `ordersReadout` gives `Aim · rally · striking depth 4`, the aim in effect; `rallyReadout` and the orders' `rally` readout are gone. `strike.ts`'s `Aim` interface, a site's view of the strike, is now `Sights`.
+- **Save version 23** (`src/save/migrations.ts`, `withAim`): `orders.push` becomes `orders.aim`, `rally` where a marker is set; the Grimoire's entry read as `Push` is kept as `Aim`. The 14-to-19 migration, which writes orders through the engine, passes the push on as the aim.
+- **The Grimoire** (`grimoire.ts`, `grimoireEntries.ts`, `GrimoireMarks.tsx`): the concept `Push` is `Aim`, with rally as its fourth choice; `Rally marker` says what marking does and that it is a pennant.
+- **The pennant** (`src/ui/Pennant.tsx`): one figure, `PENNANT`, as the map's rally marker in place of the figure of eight (`frontArt.tsx`, `Rally`; `data-rally="aimed"`), drawn `quiet`, a thinner dashed line, while the aim is not rally (`mapReading.ts`, `rallyQuiet`), and as the mark on Aim's `rally` choice.
+- **The row grammar** (`src/ui/MarkRow.tsx`, `mark-rows.css`): a row is five places on one line, its mark, its name with a small tag after it, a bar, its count, its steps, the same on every row, so the bars stand in one column and an absent control leaves its place. Each row's accessible name is its readout (`Soldiers · 40% · 46 · strike 2.8/s · the front can use 46`).
+- **Bees** (`Bees.tsx`, `MixBar.tsx`, `CasteMark.tsx`): one mix bar, a segment a caste as wide as its share with its mark and count where they fit (a container query takes them out of a narrow segment); then a row a caste. The soldiers' bar is the workers and soldiers together: filled to the soldiers there are, faint on to the share asked for, notched at what the front can use, with the toggle after the name that stops the share there. A kept caste's bar carries the tick of what it is hatched to, a native slider over the bar (arrows, Home and End, a drag), its last place `all its room`; the `1st` and `2nd` tags after the two names are which is offered a new bee first, moved by choosing `2nd`.
+- **Front** (`Front.tsx`): Aim as one row of four choices, the one in effect filled, `rally` unavailable in its place with no marker in effect; pointing at a choice rings the cells it would rank first (`aim:<word>` in `pointing.ts`; the `rally` row is gone with its readout). Champions: the star, a bar of held against room, `Train 450` with the cost on the button, and the training's toggle after the name. Walls: a bar of kept against what a cell can hold, its steps, and `every` after the name. Her alarm: its number at the right, `next husk 59 s · 235 wax` small beside the name.
+- **The specs** (`docs/spec/02`, `04` to `08`) name the aim, and spec 04's tended-hive orders state the rule; `src/words.test.ts` fails on the old name in any copy, readout or identifier outside the migration.
+- **Tests**: `rally.test.ts` (the four choices, the marker without effect under the other three, an aim of rally with no marker, the marker's cell taken), `scattered.test.ts` (Choronzon), `save/aim-save.test.ts` (version 23), `orders.test.tsx`, `rally.test.tsx`, `wax.test.tsx`, `buildings-panel.test.tsx` and the disclosure tests rewritten against the rows (`mark-rows.test-helper.ts`).
+
+**Improvised**
+
+- **Clearing the marker leaves an aim that is not rally.** The ticket says clearing sets the aim to wide. Read to the letter, clearing a quiet marker under `heart` would turn the soldiers wide; here only an aim of `rally` goes back to `wide`.
+- **A caste's fill is its own**: soldiers paint, workers honey, nurses ink, builders ink hatched, champions ink dotted, the same in the mix bar and in its row, so a segment is tied to its row by fill, mark, order and number. The sketch drew every row's bar in paint.
+- **The mix bar's counts stand on a slip of the sheet**, so they read the same over every fill on both sheets.
+- **The third control of a row is a tag after its name** (the soldiers' stop, `1st`, `every`, the champions' training), which leaves the steps' place at a −/+ pair's width and the bars as long as the column allows.
+- **The tick's last place is `all its room`**, so a number equal to the room is no longer set from the panel; all the room is what that place means.
+- **`strike 2.8/s`, `striking depth 4` and `room 16` are in the rows' accessible names**, not drawn: the bar and the count carry them, and Strength's stingers row still writes the strike.
+- **The Bees caption carries no count**: the strip's is one line above it.
+- **The focus view's line of orders** reads `Soldiers 40% · Aim wide`, the rally part gone with its readout; the rest of that view is another ticket's.
+
+**Not done**
+
+- **`DESIGN.md` and `.impeccable/design-full.md`** still say "the chosen push" in two places of prose: the last ticket of the pass rewrites them.
+- **The plain player's sites** (`src/pace/sites.ts`) still break ties toward the marker in effect whatever the aim: the plain player sets no marker, and the tie-break is not the soldiers'.
+- **A phone pass** beyond checking that the rows hold at 390 px.
+
+**Pace**: not run. The plain player sets no rally marker, so its strike order is as it was.
+
+**Checks**: `npm run check`, `npm test`, `npm run build`, `npm run measure -- --layout`.

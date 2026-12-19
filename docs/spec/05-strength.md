@@ -52,7 +52,7 @@ Settled by #253, the spec revision that made this framework exact. Where #253 an
 
 ### Made exact: four kinds, 5% a level, several at once (#343)
 
-What #343 built, exactly. Wax processing, the fifth kind, comes with the push back (#344); the old wax kind went with #340.
+What #343 built, exactly. Wax processing, the fifth kind, comes with the aim back (#344); the old wax kind went with #340.
 
 **`TUNING.strength`** (`src/engine/tuning.ts`):
 
@@ -99,6 +99,6 @@ A level's price is `first × growth^level`, rounded to whole honey, each level o
 - **The plain player's buying** (`src/pace/buy.ts`): in each tending, after its fort move, it buys up to two purchases, one at a time. For each affordable purchase, and for buying nothing, it plays a copy forward as plain play would (sessions, breathers and fort moves, buying nothing more) until the hive next takes ground or 3 credited hours pass, and buys the purchase that takes ground soonest if sooner than buying nothing; ties go to the cheaper, then brood, stingers, wax, point. If no copy takes ground within the 3 hours, it buys the cheapest affordable purchase (the fallback), and the report counts it. The could-afford count is read before it buys.
 - No flat stretch over 3 hours inside the attempt.
 - **An early level in every attempt** (#321, the author's decision): at the end of the first ~30-minute session of every attempt, on every shell, the honey covers at least one strength level (an allowance point is not one). The pace runner reads the plain player's honey 30 credited minutes into each attempt, in its first session and before anything is bought, against the cheapest level's price then (`src/pace/early.ts`). The early level is a hook, not something new for the pacing law: flat stretches still count ground events only.
-- **Open miss, closed by spec 06 (#260): changes of hands.** The author retired spec 02's cap; the flicker check replaces it (spec 06, Settled). The miss as recorded: Spec 02's "at most 5 changes of hands an hour after the first" is missed on every seed on #258's tables: up to 42 an hour (the second hour), against 5. Reaching Lilith's heart (depth 14) in about 3 hours under the default push (`wide`) takes 89 to 106 cells, most after the first hour. Pushing `heart` or `deposits` from the start makes it worse (45 to 57) and misses the fall (`docs/build-log.md`, #258's **Review fixes**). The author chooses which target gives: the 3-hour fall or the 5 changes an hour.
+- **Open miss, closed by spec 06 (#260): changes of hands.** The author retired spec 02's cap; the flicker check replaces it (spec 06, Settled). The miss as recorded: Spec 02's "at most 5 changes of hands an hour after the first" is missed on every seed on #258's tables: up to 42 an hour (the second hour), against 5. Reaching Lilith's heart (depth 14) in about 3 hours under the default aim (`wide`) takes 89 to 106 cells, most after the first hour. Aiming `heart` or `deposits` from the start makes it worse (45 to 57) and misses the fall (`docs/build-log.md`, #258's **Review fixes**). The author chooses which target gives: the 3-hour fall or the 5 changes an hour.
 
 This chunk is pace-moving. It owns re-deriving `TUNING` against the plain player (ADR 0005's method).

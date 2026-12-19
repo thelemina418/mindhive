@@ -46,7 +46,7 @@ export function strikePlanOf(state: GameState, strength: Strength = state.streng
   const w = warmth(state);
   return strikePlan(shell, cells, bees(state).soldiers, {
     warmth: w,
-    push: state.orders.push,
+    aim: state.orders.aim,
     rally: rallyInEffect(state),
     each: strikePerSoldier(state, strength),
     recovery: (key) => shellRecovery(shell, cells, key, vows, expansion),
@@ -55,7 +55,7 @@ export function strikePlanOf(state: GameState, strength: Strength = state.streng
   });
 }
 
-/** The soldiers' strike per second on each cell they strike now, in the push's order, the hive's stingers included. */
+/** The soldiers' strike per second on each cell they strike now, in the aim's order, the hive's stingers included. */
 export const strikes = (state: GameState): Record<string, number> => struckIn(strikePlanOf(state));
 
 /**

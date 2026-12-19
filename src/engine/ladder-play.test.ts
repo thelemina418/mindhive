@@ -21,7 +21,7 @@ describe('a later shell in play (spec 06, Shells)', () => {
     // Her cells hold far past what 4 soldiers to an edge beat (#341): one struck down by hand to 0.01 is taken outright.
     const s = pastUse(crafted({}, 400, 'ghagsheblah'));
     const key = strikePlanOf(s).lead!;
-    // Every cell of her front recovers 0.25% of her own full hold; the one the push points at is harried to half that.
+    // Every cell of her front recovers 0.25% of her own full hold; the one the aim points at is harried to half that.
     for (const k of front(s)) expect(shellRecoveryOn(s, k)).toBeCloseTo((k === key ? 0.5 : 1) * 0.0025 * fullShellHold(GHA, k).toNumber(), 9);
     const weak = { ...s, map: { ...s.map, cells: { ...s.map.cells, [key]: { ...s.map.cells[key]!, hold: D(0.01) } } } };
     expect(Object.keys(strikes(weak))).toEqual([key]);

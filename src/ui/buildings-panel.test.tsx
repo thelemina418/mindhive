@@ -249,31 +249,36 @@ describe('the build-up order in the Build group (spec 04, The tended hive, Level
 });
 
 describe('the champions in the Front group (spec 04, The tended hive, Orders; #368)', () => {
-  const champions = (root: Element) => root.querySelector('[aria-label="Front"] [aria-label="Champions"]');
-  const train = (root: Element) => [...(champions(root)?.querySelectorAll<HTMLButtonElement>('button') ?? [])].find((b) => text(b) === 'Train')!;
-  const tick = (root: Element) => champions(root)!.querySelector<HTMLInputElement>('input[type="checkbox"]')!;
+  const champions = (root: Element) => root.querySelector('[aria-label="Front"] .mark-row.champions');
+  const train = (root: Element) => [...(champions(root)?.querySelectorAll<HTMLButtonElement>('button') ?? [])].find((b) => b.getAttribute('aria-label')?.startsWith('Train a champion'))!;
+  /** The toggle after the champions' name: the training in a session. */
+  const training = (root: Element) => champions(root)!.querySelector<HTMLButtonElement>('button[aria-label="Train champions by themselves in a session"]')!;
 
   it('shows nothing of them until an armoury gives them room', () => {
     const app = play();
     expect(champions(app.root)).toBeNull();
   });
 
-  it('reads the champions and the next one’s price, trains one with Train, and turns the training on with its tick box', () => {
+  it('reads the champions and the next one’s price, trains one with Train, and turns the training on with the toggle after their name', () => {
     // The training off: in the session the hive trains none by itself.
     const app = saved(15, (s) => ({ ...s, buildings: { '1,0': 'armoury' }, orders: { ...s.orders, train: false } }));
     app.host.replace({ ...app.host.state.value, honey: D(1000) });
     app.pass(16);
-    expect(text(champions(app.root)?.querySelector('.order'))).toBe('Champions · 0 of 1 · next 250 honey');
-    expect(tick(app.root).checked).toBe(false);
+    expect(champions(app.root)?.getAttribute('aria-label')).toBe('Champions · 0 of 1 · next 250 honey');
+    // The cost is on the button, and the bar is those held against their room.
+    expect([text(train(app.root)), train(app.root).getAttribute('aria-label'), text(champions(app.root)?.querySelector('.count'))]).toEqual(['Train 250', 'Train a champion for 250 honey', '0 / 1']);
+    expect(training(app.root).getAttribute('aria-pressed')).toBe('false');
     train(app.root).click();
     app.pass(16);
     expect(app.host.state.value.hive.champions).toBe(1);
-    expect(text(champions(app.root)?.querySelector('.order'))).toBe('Champions · 1 of 1 · next 450 honey');
+    expect(champions(app.root)?.getAttribute('aria-label')).toBe('Champions · 1 of 1 · next 450 honey');
+    expect([text(train(app.root)), text(champions(app.root)?.querySelector('.count')), champions(app.root)?.querySelector<HTMLElement>('.bar .fill')?.style.width]).toEqual(['Train 450', '1 / 1', '100.00%']);
     // The armoury's room is full: Train waits for more.
     expect(train(app.root).disabled).toBe(true);
-    tick(app.root).click();
+    training(app.root).click();
     app.pass(16);
     expect(app.host.state.value.orders.train).toBe(true);
+    expect(training(app.root).getAttribute('aria-pressed')).toBe('true');
     // In focus both wait for tending: neither is drawn (#370).
     app.host.dispatch({ type: 'beginFocus', habit: 'h1', minutes: 50, at: app.host.state.value.clock! });
     app.pass(16);

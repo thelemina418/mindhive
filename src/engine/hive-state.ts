@@ -45,11 +45,11 @@ export type ByKind = Readonly<Record<BuildingKind, number>>;
 /** None of any kind. */
 export const NO_KINDS: ByKind = { nursery: 0, lodge: 0, armoury: 0, comb: 0, chandlery: 0, nectary: 0 };
 
-/** The push (GLOSSARY.md, Push): which front cells the soldiers strike first. */
-export type Push = 'wide' | 'deposits' | 'heart';
+/** The aim (GLOSSARY.md, Aim; ADR 0025): which front cells the soldiers strike first. `rally` is the front nearest the rally marker. */
+export type Aim = 'wide' | 'deposits' | 'heart' | 'rally';
 
-/** The pushes, in the order the orders panel offers them. */
-export const PUSHES: readonly Push[] = ['wide', 'deposits', 'heart'];
+/** The aims, in the order the Front group offers them. */
+export const AIMS: readonly Aim[] = ['wide', 'deposits', 'heart', 'rally'];
 
 /** The two castes the player sets a number for (spec 04, The tended hive, Orders): every other bee is a worker or a soldier. */
 export type Kept = 'nurses' | 'builders';
@@ -61,8 +61,9 @@ export const KEPT: readonly Kept[] = ['nurses', 'builders'];
 export type Want = number | 'all';
 
 /**
- * The orders (spec 04, The tended hive, Orders): the caste mix, the push and
- * the rally marker (a cell's key or null). The caste mix is the soldiers'
+ * The orders (spec 04, The tended hive, Orders): the caste mix, the aim and
+ * the rally marker (a cell's key or null; it steers only while the aim is
+ * `rally`). The caste mix is the soldiers'
  * share of the workers and soldiers together in whole percent (0 to 100 in
  * steps of 5), kept to every second; `onlyUsable`, never more soldiers than the
  * front can use; what the nurses and the builders want of the new bees; and
@@ -78,22 +79,25 @@ export interface Orders {
   readonly nurses: Want;
   readonly builders: Want;
   readonly first: Kept;
-  readonly push: Push;
+  readonly aim: Aim;
   readonly rally: string | null;
   readonly buildUp: readonly string[];
   readonly train: boolean;
   readonly keep: Want;
 }
 
-/** One order as a readout: its name, its setting and its effect (null when it has none: `Rally · none`). */
+/** One order as a readout: its name, its setting and its effect (null when it has none). */
 export interface OrderReadout {
   readonly name: string;
   readonly value: string;
   readonly effect: string | null;
 }
 
-/** A new attempt's orders, as played: the soldiers' share `TUNING.castes.soldiers` kept to what the front can use, nurses first, both kept castes at all their room, the push `wide`, no rally marker, nothing in the build-up order, the champions' training on, and every wall a cell can hold kept. */
-export const DEFAULT_ORDERS: Orders = { soldiers: Math.round(TUNING.castes.soldiers * 100), onlyUsable: true, nurses: 'all', builders: 'all', first: 'nurses', push: 'wide', rally: null, buildUp: [], train: true, keep: 'all' };
+/** A new attempt's orders, as played: the soldiers' share `TUNING.castes.soldiers` kept to what the front can use, nurses first, both kept castes at all their room, the aim `wide`, no rally marker, nothing in the build-up order, the champions' training on, and every wall a cell can hold kept. */
+export const DEFAULT_ORDERS: Orders = { soldiers: Math.round(TUNING.castes.soldiers * 100), onlyUsable: true, nurses: 'all', builders: 'all', first: 'nurses', aim: 'wide', rally: null, buildUp: [], train: true, keep: 'all' };
+
+/** `orders` with no rally marker: an aim of `rally` goes back to `wide` with it (ADR 0025), any other aim stays. */
+export const unmarked = (orders: Orders): Orders => ({ ...orders, rally: null, aim: orders.aim === 'rally' ? 'wide' : orders.aim });
 
 /** A held cell's wax (spec 02, The tended hive, Push back): the wax in its walls, filled from the innermost out, and how many of its walls have a scaffold. */
 export interface Walls {

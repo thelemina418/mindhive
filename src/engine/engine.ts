@@ -12,7 +12,7 @@ import { seeCarried } from './carried';
 import { seeBeganAgain } from './began-again';
 import { noteConcepts, readEntry } from './grimoire';
 import { play } from './play';
-import { setPush } from './orders';
+import { setAim } from './orders';
 import { moveBees, setOnlyUsable, setCastes, setFirst, setWant } from './caste-mix';
 import { setRally } from './rally';
 import { moveBuilding, place, takeDown } from './placement';
@@ -38,7 +38,7 @@ export { axialOf, neighbours, depthOf, distance, fullShellHold, HEART, heartOf, 
 export { groundOf, isShellId, LAST_NAMED, ladderTo, PROPYLAIA_ID, PROPYLAIA_PLACE, SHELLS, shellAt, shellById, shellOf, type NamedShellId, type NumberedShellId, type Shell, type ShellId } from './shells';
 export { toSeed } from './rng';
 export { isShare, ordersReadout, SHARE_STEP } from './orders';
-export { byRally, nearestRally, rallyInEffect, scattered } from './rally';
+export { aimInEffect, byRally, nearestRally, rallyInEffect, scattered } from './rally';
 export { allowance, buildingLevel, buildingsReadout, kindsHeld, levelsOf, points, pointsUsed, showsBuildings, siteLine, siteWaits, topLevel, type KindItem } from './buildings';
 export { championPrice, championsReadout, mayTrain, showsChampions } from './champions';
 export { championEdges, championPost, championPostNow, championsAtWork, type Closed } from './champion-post';
@@ -48,7 +48,7 @@ export { bees, buildersNow, cellHoneyRate, hatchingNow, honeyRate, layingNow, nu
 export { casteReadout, cellRoom, edgesOf, mayMoveBees, mayWant, room, showsNurses, wantOf, type CasteReadout, type Room } from './caste-mix';
 export { levelIn, TOP_LEVEL, warmthAt, warmthOf, type Warmth } from './warmth';
 export { byKey, fallen, fallsIn, front, frontWord, hiveFront, hiveFrontOf, notches, shellRecovery, type FrontWord } from './front';
-export { strikeOrder, strikePlan, struckIn, type Aim, type Edge, type FrontStrike, type StrikePlan } from './strike';
+export { strikeOrder, strikePlan, struckIn, type Sights, type Edge, type FrontStrike, type StrikePlan } from './strike';
 export { edgeCap, eliteAt, elitesOf, mendingOf, type EliteKind } from './elites';
 export { affects, attackers, related } from './affects';
 export { permits, waitsFor, type Intent, type Permit, type Wait } from './permits';
@@ -148,8 +148,8 @@ export function apply(state: GameState, action: Action): GameState {
       return setFirst(state, action.caste);
     case 'moveBees':
       return moveBees(state, action.caste, action.bees);
-    case 'setPush':
-      return setPush(state, action.push);
+    case 'setAim':
+      return setAim(state, action.aim);
     case 'setRally':
       return setRally(state, action.rally);
     case 'place':

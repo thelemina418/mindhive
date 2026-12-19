@@ -44,7 +44,7 @@ function planRows(s: GameState): OrderReadout[] {
 /** The orders the bees carry out, each a name and what it is set to: read, never set, here. */
 function standingOrders(s: GameState, wax: boolean): OrderReadout[] {
   const r = ordersReadout(s);
-  return [{ ...r.castes, effect: null }, { ...r.push, effect: null }, { ...r.rally, effect: null }, ...(wax && alarmReadout(s) !== null ? [{ ...keepReadout(s), effect: null }] : [])];
+  return [{ ...r.castes, effect: null }, { ...r.aim, effect: null }, ...(wax && alarmReadout(s) !== null ? [{ ...keepReadout(s), effect: null }] : [])];
 }
 
 export interface SessionViewProps {
