@@ -1,14 +1,15 @@
 /**
- * The map's flourishes (philosophy, Look: motion in three layers): one short
- * mark for each change on the map, under 600 ms and never looping. A cell
- * changing side (`taken` by the hive, `retaken` by the shell), a building
- * raised or lost, and a shell's heart falling. Each is found by comparing the
- * map with the last frame's, and lasts `FLOURISH_MS` of wall time. What
- * stood at the first frame, or on another shell's ground, stands already.
- * Pure: the map keeps the last answer. Under reduced motion the CSS draws
- * none of them, so each change is an instant swap.
+ * The map's flourishes (ADR 0025, Won and lost): one short mark for each
+ * change on the map, under 600 ms and never looping. A cell changing side
+ * (`taken` by the hive: it turns honey from the striking edge across;
+ * `retaken` by the shell: it drains to her hue from the side her husk
+ * came), a building raised or lost, and a shell's heart falling. Each is
+ * found by comparing the map with the last frame's, and lasts `FLOURISH_MS`
+ * of wall time. What stood at the first frame, or on another shell's ground,
+ * stands already. Pure: the map keeps the last answer. Under reduced motion
+ * the CSS draws none of them, so each change is an instant swap.
  */
-import { heartOf, neighbours, shellOf, type BuildingKind, type Buildings, type GameState, type Side } from '../engine/engine';
+import { byKey, distance, heartOf, neighbours, shellOf, warmth, warmthAt, type BuildingKind, type Buildings, type GameState, type Side } from '../engine/engine';
 
 export type FlourishKind = 'taken' | 'retaken' | 'raised' | 'lost' | 'heart';
 
@@ -18,7 +19,7 @@ export interface Flourish {
   readonly kind: FlourishKind;
   /** Wall ms it began. */
   readonly at: number;
-  /** The edge (0–5: E SE SW W NW NE) the change came from, or -1. */
+  /** The edge (0–5: E SE SW W NW NE) the change came across, or -1: a cell taken, the edge from the warmest held cell beside it, which the strike fills first; a cell retaken, the edge nearest her heart, where her husk flew from. */
   readonly edge: number;
   readonly building?: BuildingKind;
 }
@@ -74,7 +75,10 @@ export function flourish(last: Flourishes | null, state: GameState, now: number)
     const was = last.sides[key];
     if (was === undefined || was === cell.side) continue;
     changed = true;
-    const from = neighbours(shell, key).find((n) => cells[n]?.side === cell.side);
+    const beside = neighbours(shell, key).filter((n) => cells[n]?.side === cell.side);
+    const heat = cell.side === 'hive' ? warmth(state) : null;
+    const her = heartOf(shell);
+    const from = heat ? [...beside].sort((a, b) => warmthAt(heat, b) - warmthAt(heat, a) || byKey(a, b))[0] : [...beside].sort((a, b) => distance(shell, a, her) - distance(shell, b, her) || byKey(a, b))[0];
     add(key, cell.side === 'hive' ? 'taken' : 'retaken', from === undefined ? -1 : edgeTo(key, from));
     if (key === heartOf(shell) && cell.side === 'hive') add(key, 'heart');
   }

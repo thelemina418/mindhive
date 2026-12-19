@@ -6668,3 +6668,40 @@ The redraw of ADR 0024 (#365), on `t3/tended-hive`.
 **Pace**: not run. The plain player sets no rally marker, so its strike order is as it was.
 
 **Checks**: `npm run check`, `npm test`, `npm run build`, `npm run measure -- --layout`.
+
+### #385 The map shows what is happening
+
+**Built**
+
+- **Soldiers stand at the edge.** `src/ui/stacks.ts` (new; the layout that was in `marks.ts`, which keeps the marks' identity and travel) lays a post's soldiers in a line along each edge they strike across, on the hive's side of it and facing in: `aims` (`marks.ts`) gives each post its `Line`s from `strikePlanOf`, one an edge, with that edge's soldiers. A cell striking two cells has two lines. The champions stand in the line of the edge from their post into the cell the aim points at. A line is one rank, or two when one would be drawn too small, and is drawn smaller and then without its small change, as a stack is. Soldiers with nothing to strike, workers, builders and nurses keep the middle, in the room the lines leave (`behind`); beside a mark in the middle the stack moves to the mark's left when the lines leave more room there. Harriers are unchanged. A mark carries `edge`, her cell it strikes at (`data-strikes`).
+- **Every motion is something happening.** `src/ui/beats.ts` (new, pure) compares the state with the last step seen (`hive.played`) and counts, per cell, strikes landed (her cell's hold fell), work landed (a cell's or a building's work rose), coins of honey made and coins of bees hatched. `BeeMarks.tsx` (new) gives a mark `data-beat`, which turns over each time its count goes up, and `map-motion.css` plays one motion on the turn: a soldier or champion in a line jabs across its edge, a builder taps, a worker or a nurse swells. No motion of the map loops. The waggle of a taken cell is gone.
+- **Arrows on pointing.** `Arrows.tsx` (new): for the cell the Inspector reads (pointed at, focused by keyboard, or selected), one arrow across each edge struck over, into a cell of hers or out of a cell of the hive's; 0.75 map units wide for one soldier, 2 for six or more (`weightOf`). The lighter pencil rings round the cells striking a cell are gone; a building's (`affects`) stay, and so do the panel rows' (`pointing.ts`, untouched).
+- **A level is seen building.** `Pips` (`mapArt.tsx`): pips of radius 0.62 (0.45 before), and the next level's pip a ring filled clockwise as far as `work ÷ TUNING.levels.work[level]` (`CellReading.next`), while work is done toward it or builders stand on the cell.
+- **Won and lost.** `flourish.ts` gives a cell that changes side the edge the change came across; `MapFlourish.tsx` draws the ground it had back over it and draws it off from that edge (520 ms), and a cell taken sends one ring in honey out. `src/ui/happenings.ts` (new, pure; kept by `App`, never saved) keeps a tick for each cell that changes hands in the session, and names the last deposit, elite or heart taken or lost for `NAMED_MS` (4 000 ms). `SessionLine.tsx` draws the ticks (won: an upright bar in honey standing on the line; lost: a wedge in her hue hanging under it) and counts them in the line's spoken value; `Named` writes `Took a deposit ×8` in a `role="status"` line beside the Inspector.
+- **Accessible names** (`spoken`, `mapReading.ts`): `next level 40% built`, and a held cell's soldiers as `4 soldiers striking across 1 edge` (or `10 soldiers, 8 striking across 2 edges`).
+- `map-bees.css` (new) holds the bee marks' and the arrows' styles, moved out of `map.css` for the line limit. `harvestOrderOf` is exported from `engine.ts`. `docs/agents/workflow.md` lists the new files for `npm run measure -- --record`.
+
+**Improvised**
+
+- **What a strike, a tap and a pulse are.** The simulation plays in whole one-second steps, so a step is the beat: a line jabs in each step in which the cell across its edge lost hold; a builder taps in each step in which work rose on its cell. Honey and bees are made every step by every worker, which would be one pulse a second across the whole map, so they are counted in coins: a worker's cell pulses each time it has made another coin of honey, a coin being 1, or the least power of ten the cell takes two seconds or longer to make (`coinOf`, `COIN_SECONDS`); the nurses pulse on each coin of bees hatched, counted the same way from `hatchingNow`. A cell then pulses every 2 to 20 seconds of play, a richer cell on a larger coin.
+- **Slowed to a readable beat.** A step beats no sooner than `BEAT_MS` (900 ms) of wall time after the last. At the hive's own pace every step beats; played faster than the clock (`?speed`, or a long step after a hidden tab) the steps between are skipped, never queued.
+- **Harriers do not jab.** They strike nothing; they stand as they did.
+- **Which edge a change came across.** A cell taken: the warmest held cell beside it (ties by key), which is the edge the strike fills first. A cell lost: the edge nearest her heart, where her husk flew from.
+- **An arrow takes the place of its edge's count** while it is drawn: the two would stand on each other, and the count is then in the Inspector. Otherwise the count moved off the edge, which the soldiers now line: just inside her cell, behind the middle of an edge at her cell's side, and toward her cell's side across a slanted edge, clear of her drops and her number.
+- **Where a tick stands.** At the session's running time over its plan; past the plan the line is ruled over the running time, so earlier ticks draw together; an untimed session is ruled to the next half hour of its running time; a breather over its length. A new session or a breather starts the ticks again. In tending the hive is still, so the line carries none.
+- **What is named.** `Took` or `Lost`, then `a deposit ×8`, `a stout elite`, `a stout elite · deposit ×8`, `Lilith’s heart`, `the Heart`. The latest replaces one still showing.
+- **Where it is named.** On a wide window, beside the Inspector in the band, under `Fit` and over the planet row. Narrower, in the map's own line at `Fit`'s left, which is always there. It is laid over room that exists, so nothing moves.
+- **The ring out is honey, the ticks' shapes a bar and a wedge**: the ticket fixed neither.
+- **A mark that arrives at a line already beating** plays its motion once as it takes its place.
+
+**Frame cost** (headless Chromium, software rendering, 1440×900, 12 s of rAF intervals each): Lilith with 46 of her 58 cells held by hand and 4 200 bees draws 319 marks, since a cell's room caps its workers; with motion and with reduced motion alike, median 16.7 ms, 95th centile 16.8 ms, and nine or ten frames of 83 to 150 ms, one a second, which are the simulation's step at that brood and are there with `beats.ts` switched off too. To reach a thousand, the marks were cloned in the page to 1 276 and every one made to beat at once each second, the worst a step could ask: median 16.7 ms, 95th centile 33.4 ms (a doubled frame while the motions run), 18 frames over 33 ms against 11 with reduced motion. `beats.ts` does its work once a step, not once a frame.
+
+**Not done**
+
+- **A real thousand marks** was not reached by play or by hand: the count was made up in the page as above.
+- **The Grimoire's plate** still draws the edge's count on the edge and says nothing of the lines or the arrows; `DESIGN.md`'s Motion, Pointing and Channel rules still describe the first pass. The pass's last ticket rewrites them.
+- **A count that stands toward her cell's side** can touch the point of a dart in the line at the next edge round; it is drawn under the bees.
+
+**Pace**: not run. Nothing in `TUNING` or `play` moved.
+
+**Checks**: `npm run check`, `npm test`, `npm run build`, `npm run measure -- --record`, `npm run measure -- --layout`.

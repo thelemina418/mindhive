@@ -1,6 +1,6 @@
 /**
  * The drawing of what stands on one cell (ADR 0024; `DESIGN.md`,
- * the map), each round the cell's centre: a deposit's drops, a level's pips,
+ * the map), each round the cell's centre: a deposit's drops, a level's pips (the one being built a ring that fills),
  * a building's mark with its bars or a site's outline, the hearts, and the
  * bee marks. The contest's marks are `frontArt.tsx`'s. The Grimoire's plate
  * "The map" draws them through the same functions.
@@ -123,14 +123,33 @@ export function Drops({ yield: y, n = DROPS[y] }: { yield: Yield; n?: number }) 
   );
 }
 
-/* ---------- A held cell's level: one to three pips at its foot. ---------- */
+/* ---------- A held cell's level: one to three pips at its foot, and the pip of the level being built an empty ring that fills as its work lands. ---------- */
 
-export function Pips({ level }: { level: number }) {
+const PIP = 0.62;
+const PIP_GAP = 1.95;
+const PIP_Y = 6.25;
+
+/** A pip's ring filled as far as `share` (0–1), clockwise from its top. */
+const filled = (share: number): string => {
+  const a = Math.min(0.9999, Math.max(0, share)) * 2 * Math.PI;
+  return `M0 0V${f2(-PIP)}A${PIP} ${PIP} 0 ${a > Math.PI ? 1 : 0} 1 ${f2(Math.sin(a) * PIP)} ${f2(-Math.cos(a) * PIP)}Z`;
+};
+
+/** `level` pips; with `next` (the share of the next level's work done, 0–1), one more as a ring filled that far. */
+export function Pips({ level, next = null }: { level: number; next?: number | null }) {
+  const n = level + (next === null ? 0 : 1);
+  const x = (i: number) => f2((i - (n - 1) / 2) * PIP_GAP);
   return (
     <>
       {Array.from({ length: level }, (_, i) => (
-        <circle key={i} class="pip" cx={f2((i - (level - 1) / 2) * 1.5)} cy={6.2} r={0.45} />
+        <circle key={i} class="pip" cx={x(i)} cy={PIP_Y} r={PIP} />
       ))}
+      {next !== null && (
+        <g class="pip-next" data-next={next.toFixed(2)} transform={`translate(${x(level)} ${PIP_Y})`}>
+          <circle r={PIP - 0.11} />
+          {next > 0 && <path d={filled(next)} />}
+        </g>
+      )}
     </>
   );
 }
@@ -158,13 +177,14 @@ function shape(caste: Caste, s: number): string | null {
   return null;
 }
 
-/** One mark's figure round the origin, turned `turn` degrees (a dart's facing). */
+/** One mark's figure round the origin; a dart is turned `turn` degrees, to face where it strikes. */
 export function BeeFigure({ caste, tier, turn = 0 }: { caste: Caste; tier: Tier; turn?: number }) {
   const s = SIZE[tier];
   const pts = shape(caste, s);
+  const dart = caste === 'soldier' || caste === 'harrier';
   return (
     <>
-      {pts ? <polygon class="paint" points={pts} transform={turn === 0 ? undefined : `rotate(${turn.toFixed(1)})`} /> : <circle class="paint" r={s} />}
+      {pts ? <polygon class="paint" points={pts} transform={!dart || turn === 0 ? undefined : `rotate(${turn.toFixed(1)})`} /> : <circle class="paint" r={s} />}
       {tier === 100 && <circle class="hundred" r={RING} />}
     </>
   );
