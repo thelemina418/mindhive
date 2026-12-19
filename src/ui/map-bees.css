@@ -33,6 +33,26 @@
   stroke: var(--on-her);
 }
 
+/* The next bee at the Heart (spec #400; `NextBee.tsx`): a faint fill rising inside its ring as it grows. */
+:is(.map, .map-key) .hatching .grown {
+  fill: var(--on-honey);
+  opacity: 0.2;
+}
+
+/* The bee rising out of the Heart as it hatches: honey over the painted cell, as a bee there is drawn. Still, and gone, under reduced motion (map-motion.css). */
+:is(.map, .map-key) .hatching .hatched .paint {
+  fill: var(--honey);
+  stroke: var(--on-honey);
+  stroke-width: 0.24;
+  opacity: 0;
+}
+
+/* The Grimoire's figure: the bee still, halfway out of the ring. */
+.map-key .hatching .hatched.risen .paint {
+  translate: 0 -3.4px;
+  opacity: 0.9;
+}
+
 /* The strike of the Inspector's cell: an arrow across each edge struck over, heavier for more soldiers. Ink, cased in the sheet's ground, so it reads over honey and over her hue on both sheets. */
 :is(.map, .map-key) .arrow {
   fill: var(--ink);

@@ -6882,3 +6882,24 @@ From the author's third playtest of the tended hive.
 - **Improvised: computed, not a CSS transition.** The map is already drawn every frame (the bees settle by the wall clock), so the dart's place is computed from the step's share instead of transitioned: no transition to restart on each step, nothing to match to a breather's rate, and a reload or a hidden tab lands it where it is.
 - **Improvised: a cell's walls stay its own.** Walls are inked inside each cell's honey (`WALL_K`), so two cells' walls never touch; "one continuous line" is read as one line round each cell's walled sides, not across cells. Joining them across cells would put walls on the seam, where the Channel Rule keeps the ground's.
 - **Pace**: nothing moved (UI only; `stepShare` reads the state and plays nothing).
+### #400 1. A bee's hatching is seen (Panel and Heart)
+
+From the author's playtest after #398: the brood is fractional, and its fraction is the next bee grown, but nothing showed it.
+
+**Built**
+
+- **`nextBee(state)`** (`src/engine/next-bee.ts`, exported from `engine.ts`): `{ grown, seconds, each }`, the share of the next whole bee grown (0 to 1), the seconds of play to it, and the seconds a bee takes at `hatchingNow`. The seconds are the whole steps the brood still needs (`wholeBees`' slack counted) less the part of a step carried in `hive.carry`, and `grown` is `1 − seconds × rate`, so it moves with the clock between steps and reaches 1 the moment the bee hatches. Null once the shell has fallen, or with no hatching. `wholeBees` is exported too.
+- **The panel** (`NextBeeLine`, `src/ui/NextBee.tsx`): in the Bees group's head, at its right, a small pointy-top hex in ink filling with honey from the bottom, and `next in 0:42` (`timer`) in the caption's soft colour. In tending, focus and a breather alike. Fallen, it keeps its place, hidden (`data-none`), so nothing shifts; `npm run measure -- --layout` passes.
+- **The Heart** (`HeartHatching`, drawn by `CellMarks` under the Heart's ring): a faint fill (`--on-honey` at 20%) rising inside the ring as a disc's segment. As the whole bees grow while the hive plays, one honey bee rises 5 map units out of the ring and fades (2.8 s, eased both ways, once, keyed by the count; `map-motion.css`). `hatchingOf` keeps what the map last saw between frames, so a count that changes in tending or on the map's first frame raises none. A pause holds it (`data-paused`); under reduced motion none rises.
+- **The Grimoire**: the Heart's page draws `A bee hatching` beside the Heart. `DESIGN.md` (the Heart's line and the Motion Rule), `.impeccable/design-full.md` (its marks table and Motion Rule) and `.impeccable/design.json` (a `hatched` motion token) say the same.
+
+**Improvised**
+
+- **No room never stops it.** The glossary says room never limits the hatching, so `nextBee` is null only for a fallen shell or a rate of 0, not for a hive with no room.
+- **Following the clock, not a transition.** The host advances the state every frame and the engine carries the part of a step played, so the fill is computed each frame and needs no CSS transition: it cannot step on the tick or run backwards when a bee hatches.
+- **Quick hatching stands still.** Where a bee takes under 4 s (`QUICK`), the hex and the ring stand full and no bee rises, so neither changes on every tick.
+- **The time is read in tending too**, at the hatching rate now, though nothing plays there: it shows what the nurses would make of the next session.
+- **The rising bee is a worker's dot in honey**, as a bee over the Heart is drawn; which caste it joins is not shown.
+- **The session strip's one-clock test** now leaves the next bee's time out: it is a time to a bee, not a second clock.
+
+**Pace**: not run; nothing in `TUNING` or `play` moved.

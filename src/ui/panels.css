@@ -34,6 +34,47 @@
   line-height: 1rem;
 }
 
+/* A group's caption with something read beside it at the right: the Bees group's next bee. */
+.group-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  line-height: 1rem;
+}
+
+/* The next bee (spec #400): a small hex filling from the bottom as it grows, and the time to it. Its place is kept while none hatches (The No-Shift Rule). */
+.next-bee {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3125rem;
+  margin: 0;
+  color: var(--soft);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.next-bee[data-none] {
+  visibility: hidden;
+}
+
+.next-hex {
+  flex: none;
+  width: 0.8125rem;
+  height: 0.8125rem;
+}
+
+.next-hex .outline {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.2;
+  stroke-linejoin: round;
+}
+
+.next-hex .grown {
+  fill: var(--honey);
+}
+
 /* The front's word, beside the Front group's caption: ink, where the caption is soft. */
 .front-word {
   /* Its longest word's width, so the word changing moves nothing (The No-Shift Rule). */
