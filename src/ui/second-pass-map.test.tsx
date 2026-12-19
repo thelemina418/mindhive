@@ -16,7 +16,6 @@ import { advanceTo, heartOf, shellOf, strikes, TUNING, type Cell, type GameState
 import { D } from '../engine/num';
 import { acted } from '../engine/cadence.test-helper';
 import { crafted } from '../engine/ground.test-helper';
-import { BEAT_MS } from './beats';
 import { edgeTo, flourish } from './flourish';
 import { NAMED_MS } from './happenings';
 import { Pips } from './mapArt';
@@ -69,31 +68,37 @@ describe('soldiers at the edge, on the map', () => {
   });
 });
 
-describe('every motion is something happening (ADR 0025, Motion)', () => {
-  it('is still in tending, and turns a line’s marks over once each step its strike lands', async () => {
+describe('the bees at work move in a slow wave (ADR 0026)', () => {
+  it('is still in tending, and waves a line’s marks across their edge while the hive plays, each from its own place in the wave', async () => {
     const screen = draw(striking);
-    expect(screen.root.querySelector('svg.map .bee[data-beat]')).toBeNull();
-    // Tending: the hive is frozen, and nothing beats however long the screen is open.
+    expect(screen.root.querySelector('svg.map .bee[data-motion]')).toBeNull();
+    // Tending: the hive is frozen, and nothing moves however long the screen is open.
     await show(screen, advanceTo(advanceTo(striking, 0), 5000), 5000);
-    expect(screen.root.querySelector('svg.map .bee[data-beat]')).toBeNull();
+    expect(screen.root.querySelector('svg.map .bee[data-motion]')).toBeNull();
     const playing = draw(focusing);
     await show(playing, advanceTo(focusing, 1000), 1000);
-    const jabbing = () => [...playing.root.querySelectorAll(`svg.map .bee.soldier[data-strikes="${hers}"]`)];
-    await vi.waitFor(() => expect(jabbing().every((b) => b.getAttribute('data-beat') === '1')).toBe(true));
-    // The way it jabs is the way it faces: across its edge.
-    for (const b of jabbing()) expect((b as SVGElement).style.getPropertyValue('--jx')).not.toBe('');
-    await show(playing, advanceTo(focusing, 2000), 1000 + BEAT_MS + 100);
-    await vi.waitFor(() => expect(jabbing().every((b) => b.getAttribute('data-beat') === '0')).toBe(true));
+    const line = () => [...playing.root.querySelectorAll(`svg.map .bee.soldier[data-strikes="${hers}"]`)] as SVGElement[];
+    await vi.waitFor(() => expect(line().length).toBeGreaterThan(0));
+    for (const b of line()) {
+      expect(b.getAttribute('data-motion')).toBe('lean');
+      // The way it leans is the way it faces: across its edge.
+      expect(b.style.getPropertyValue('--wx')).not.toBe('');
+    }
+    // A line ripples: its marks do not all stand at one place in the wave.
+    if (line().length > 1) expect(new Set(line().map((b) => b.style.getPropertyValue('--ph'))).size).toBeGreaterThan(1);
+    // And it stays the same wave from step to step: nothing restarts on the tick.
+    const before = line().map((b) => b.style.getPropertyValue('--ph'));
+    await show(playing, advanceTo(focusing, 2000), 2000);
+    expect(line().map((b) => b.style.getPropertyValue('--ph'))).toEqual(before);
   });
 
-  it('plays each motion once from a turn of `data-beat`, never from a loop, and none under reduced motion', () => {
+  it('plays each wave continuously and eased both ways, only on a mark at work, holds it in a pause, and none under reduced motion', () => {
     const motion = css('map-motion.css');
-    // No motion of the map repeats.
-    expect(motion).not.toMatch(/infinite|animation-iteration-count/);
-    // The marks' motions are given only where motion is welcome: every rule that plays one is inside that query.
-    const welcome = motion.slice(motion.indexOf('@media (prefers-reduced-motion: no-preference) {'), motion.indexOf('@keyframes jab-a'));
-    for (const name of ['jab', 'tap', 'swell']) expect(welcome).toMatch(new RegExp(`\\[data-beat='0'\\][^{]*\\{\\s*animation: ${name}-a`));
-    expect(motion.replace(welcome, '').replace(/\/\*[\s\S]*?\*\//g, '')).not.toMatch(/data-beat/);
+    const welcome = motion.slice(motion.indexOf('@media (prefers-reduced-motion: no-preference) {'), motion.indexOf('@keyframes lean'));
+    for (const name of ['lean', 'rock', 'swell']) expect(welcome).toMatch(new RegExp(`\\[data-motion='${name}'\\][^{]*\\{\\s*animation: ${name} [^;]*infinite alternate`));
+    expect(welcome).toContain('animation-play-state: paused');
+    // Every loop on the map is a bee at work, given only where motion is welcome.
+    expect(motion.replace(welcome, '').replace(/\/\*[\s\S]*?\*\//g, '')).not.toMatch(/data-motion|infinite/);
     // And a cell's change of side is an instant swap under reduced motion.
     expect(motion.slice(motion.indexOf('@media (prefers-reduced-motion: reduce)'))).toContain('.map .fl');
   });

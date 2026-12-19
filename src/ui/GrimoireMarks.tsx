@@ -198,7 +198,7 @@ export function marksOf(page: Page, state: GameState): readonly Mark[] {
         },
         {
           name: 'Soldiers at an edge',
-          reads: 'a line of darts on the hive’s side of the edge they strike across, pointing in · each jabs as its strike lands',
+          reads: 'a line of darts on the hive’s side of the edge they strike across, pointing in · the line leans across in a slow wave while it strikes',
           cells: EDGE / BOX + 1,
           draw: [...pair(hue), <g key="l" class="line">{[-3.6, 0, 3.6].map((y) => bee('soldier', 10, EDGE / 2 - 2.6, y))}</g>],
         },

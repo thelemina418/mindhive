@@ -1,25 +1,26 @@
 /**
  * The bee marks on the map (`marks.ts`, `stacks.ts`): each where it stands
- * or travels, and each seen at its work (`beats.ts`; ADR 0025, Motion). A
- * mark whose bees have just done something carries `data-beat`, which turns
- * over each time they do; map-motion.css plays one short motion on the
- * turn: a soldier or champion in a line jabs across its edge (`--jx`,
- * `--jy`: the way), a builder taps, a worker or a nurse pulses. Between
- * turns, and under reduced motion, every mark is still.
+ * or travels, and each seen at its work (`work.ts`; ADR 0026). A mark whose
+ * bees are at work carries `data-motion` (`lean`, `rock`, `swell`) and the
+ * place in its wave it starts from (`--ph`); map-motion.css plays the
+ * motion continuously and slowly. A line's marks lean the way they face
+ * (`--wx`, `--wy`). The group carries `data-paused` while a session is
+ * paused, which holds every wave where it is. Idle marks, travelling marks,
+ * tending and reduced motion: still.
  */
-import { beatOf, type Beats } from './beats';
+import { motionOf, PERIOD, phaseOf, type Work } from './work';
 import { BeeFigure } from './mapArt';
 import { markPoint, overHeart, type Swarm } from './marks';
 
-/** How far a jab reaches across its edge, in map units. */
-const JAB = 1.15;
+/** How far a lean reaches either way across its edge, in map units. */
+const LEAN = 0.6;
 
-export function BeeMarks({ swarm, beats, under }: { swarm: Swarm; beats: Beats | null; /** The ground a harrier stands on: it is drawn hollow, filled with it. */ under: string | undefined }) {
+export function BeeMarks({ swarm, work, under }: { swarm: Swarm; work: Work | null; /** The ground a harrier stands on: it is drawn hollow, filled with it. */ under: string | undefined }) {
   return (
-    <g class="bees" aria-hidden="true">
+    <g class="bees" aria-hidden="true" data-paused={work?.paused || undefined}>
       {swarm.marks.map((m) => {
         const { x, y } = markPoint(m);
-        const n = beats ? beatOf(beats, m) : 0;
+        const motion = motionOf(work, m);
         const a = (m.turn * Math.PI) / 180;
         // A harrier stands hollow on her ground: filled with the ground under it, so the cell's traces don't run through it.
         const style =
@@ -27,9 +28,13 @@ export function BeeMarks({ swarm, beats, under }: { swarm: Swarm; beats: Beats |
             ? under === undefined
               ? undefined
               : { fill: under }
-            : m.edge !== null && n > 0
-              ? { '--jx': `${(Math.cos(a) * JAB).toFixed(2)}px`, '--jy': `${(Math.sin(a) * JAB).toFixed(2)}px` }
-              : undefined;
+            : motion === null
+              ? undefined
+              : {
+                  '--ph': `${phaseOf(motion, x, y, m.turn).toFixed(2)}s`,
+                  '--period': `${PERIOD[motion] / 2}s`,
+                  ...(motion === 'lean' ? { '--wx': `${(Math.cos(a) * LEAN).toFixed(2)}px`, '--wy': `${(Math.sin(a) * LEAN).toFixed(2)}px` } : {}),
+                };
         return (
           <g
             key={m.id}
@@ -42,7 +47,7 @@ export function BeeMarks({ swarm, beats, under }: { swarm: Swarm; beats: Beats |
             data-size={m.size < 1 ? m.size.toFixed(2) : undefined}
             data-over={overHeart(m) ? 'heart' : undefined}
             data-strikes={m.edge ?? undefined}
-            data-beat={n > 0 ? n % 2 : undefined}
+            data-motion={motion ?? undefined}
             transform={`translate(${x.toFixed(2)} ${y.toFixed(2)})${m.size < 1 ? ` scale(${m.size.toFixed(3)})` : ''}`}
             style={style}
           >

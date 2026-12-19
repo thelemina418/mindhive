@@ -23,7 +23,7 @@ export type Page = Concept | typeof MAP_PLATE;
 export const mapWords = (wax: boolean): readonly string[] => [
   'The map draws the hive and the shell it attempts, cell by cell. Hue means side: warm colours are the hive’s, the shell’s own cold hue is hers.',
   `Nothing is written over a cell except a number, and only ${wax ? 'four' : 'three'} are: warmth on the hive’s cells of the front, the time left in a cell that is falling, ${wax ? '' : 'and '}the soldiers striking across an edge against how many may${wax ? ', and the time to her next husk' : ''}. Every other reading is a mark, drawn once in this book, on the page of the thing it marks.`,
-  'Nothing on the map moves unless something is happening. Soldiers stand in a line at the edge they strike across and jab as a strike lands; a builder taps as its work lands; a worker swells as honey is made. A cell taken turns honey from the edge it was struck across, and a cell lost drains to her hue the same way.',
+  'Nothing on the map moves unless something is happening. Soldiers stand in a line at the edge they strike across and lean across it in a slow wave; a builder rocks where its work lands; a worker swells and settles as honey is made. In tending the hive is still, and so is the map. A cell taken turns honey from the edge it was struck across, and a cell lost drains to her hue the same way.',
   'Pointing at a cell of hers draws an arrow across each edge striking it, heavier for more soldiers; pointing at a cell of the hive’s draws its arrows out.',
 ];
 

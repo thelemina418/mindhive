@@ -6844,3 +6844,14 @@ At 1024 px the column is 20rem, so the session's control had 280 px. `Begin focu
 **Pace**: not run. `src/pace/sites.ts`'s tie-break changed; nothing in `TUNING` or `play` moved.
 
 **Checks**: `npm run check`, `npm test` (147 files, 1355 tests), `npm run build`, `npm run measure -- --layout` and `-- --record` pass.
+
+### The bees move in slow waves (ADR 0026)
+
+The author's playtest of the second pass found the bees' beats, a jab, a tap or a swell on each one-second step, quick and choppy enough to pull the eye during a focus session. They asked for continuous, slower, sine-like motion.
+
+- **`src/ui/work.ts` replaces `src/ui/beats.ts`.** It reads who is at work once a simulation step (cached in `ShellMap` by shell, step, mode and pause), never once a frame: soldiers and champions in a line, harriers, builders on a cell where work lands (`buildersNow`), workers on a cell making honey (the harvest order), nurses while bees hatch. Tending and the bivouac: no work, so no motion.
+- **Three waves, eased both ways** (`cubic-bezier(0.37, 0, 0.63, 1)`, `alternate`, the closest CSS comes to a sine): `lean` 3.6 s a wave, ±0.6 map units the way the dart faces; `rock` 3 s, ±9°; `swell` 6 s, 0.94 to 1.1.
+- **The phase is where a mark stands** (`phaseOf`, a negative `animation-delay`): a line's marks by their place along the line, a wave 14 map units long, so four darts on one edge stand at four places in it and the line ripples; everyone else by their place along one diagonal, 40 units for builders and 90 for workers, so the hive's workers roll in one long wave. A phase never changes from step to step, so nothing restarts on the tick.
+- **A pause holds the waves** (`data-paused` on the marks' group, `animation-play-state: paused`) instead of snapping them to rest.
+- **Frame cost** (headless Chromium, software rendering, 1440×900, 600 frames): Propylaia in focus, 17 marks moving: median 16.7 ms, 95th centile 16.8 ms. Marks cloned to 320 moving: 16.7 / 16.8 ms, 12 frames over 33 ms. To 600: 16.7 / 33.4 ms, 103 over 33 ms. To 1 200: 33.3 / 50 ms. Late Lilith draws about 320 marks and not all move; past about 500 moving marks a cap would be wanted.
+- **Words.** `DESIGN.md`'s Motion Rule and its copies, `.impeccable/design.json`'s motion tokens (`lean`, `rock`, `swell`, `pause` in place of `jab`, `tap`, `swell`, `beat-gap`), and the Grimoire's line on the map's motion say the same.
