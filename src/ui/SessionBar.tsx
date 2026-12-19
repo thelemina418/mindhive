@@ -1,5 +1,5 @@
 import type { Signal } from '@preact/signals';
-import { breatherLength, elapsedSeconds, habitById, inBivouac, pastPlanSeconds, permits, PLANET_SYMBOL, plannedBegin, remainingSeconds, sessionCells, type Action, type GameState } from '../engine/engine';
+import { breatherLength, elapsedSeconds, habitById, inBivouac, pastPlanSeconds, permits, PLANET_SYMBOL, plannedBegin, remainingSeconds, type Action, type GameState } from '../engine/engine';
 import { sender } from './send';
 import { isOpen, mayOpen, reopenDraft, type BeginDraft } from './BeginFocusDialog';
 import { Cup } from './sessionArt';
@@ -55,31 +55,6 @@ function ClockMark({ paused }: { paused: boolean }) {
   );
 }
 
-const cells = (n: number): string => `${n} ${n === 1 ? 'cell' : 'cells'}`;
-
-/**
- * What the session has gained and lost, in cells, beside its clock (ADR
- * 0025, Focus keeps the panel): two short readouts, there from the first
- * second at 0, in a place of one width. The full tally is the return report's.
- */
-function Cells({ state }: { state: GameState }) {
-  const c = sessionCells(state);
-  return (
-    <div class="cells">
-      <p>
-        <span class="name">Gained</span>
-        <span class="sep"> · </span>
-        <span class="value">{cells(c.gained)}</span>
-      </p>
-      <p>
-        <span class="name">Lost</span>
-        <span class="sep"> · </span>
-        <span class="value">{cells(c.lost)}</span>
-      </p>
-    </div>
-  );
-}
-
 export interface SessionBarProps {
   state: GameState;
   dispatch: (action: Action) => void;
@@ -101,8 +76,8 @@ export interface SessionBarProps {
  * own while none is banked: Begin focus takes what the place leaves and
  * clips its plan, so neither is ever pushed out of the block. In a session
  * the block holds the screen's one clock, which pauses and resumes, the
- * habit with its planet and the plan under it, once, what the session has
- * gained and lost in cells (`Cells`), and `End`; while a breather runs it
+ * habit with its planet and the plan under it, once, and `End` (what the
+ * session has gained and lost is on the session's line, under the map); while a breather runs it
  * is in breather (`BreatherBar`), and the map stays live beneath it. The
  * honesty report and the return report that follow End are a modal over the
  * whole screen (`Reports`); Begin focus waits for them.
@@ -126,7 +101,6 @@ export function SessionBar({ state: s, dispatch, now, begin }: SessionBarProps) 
               <Plan state={s} />
             </p>
           </div>
-          <Cells state={s} />
           <div class="bar-main">
             <button type="button" class="end" onClick={() => dispatch({ type: 'endFocus', at: now() })}>
               End
@@ -192,8 +166,7 @@ interface ControlProps {
 
 /**
  * The session's control while a breather runs (spec 03, Breather): the mode
- * named, `Breather`, its clock counting down the time left, what the hive
- * has gained and lost in cells since it was taken, and its one action,
+ * named, `Breather`, its clock counting down the time left, and its one action,
  * `Return early`. It is a mode of the control, not a screen: the map,
  * ledger and Inspector stay live beneath it, and stepping away is the player's choice.
  */
@@ -208,7 +181,6 @@ function BreatherBar({ state: s, dispatch, now }: ControlProps) {
           </p>
           <p class="plan mode">Breather</p>
         </div>
-        <Cells state={s} />
         <div class="bar-main">
           <button type="button" class="return-early" onClick={() => dispatch({ type: 'endBreather', at: now() })}>
             Return early

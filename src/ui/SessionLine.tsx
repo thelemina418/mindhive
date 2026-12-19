@@ -8,16 +8,19 @@
  * breather it fills over the breather's length. It reads, and takes no
  * press: the clock is the session's control.
  * Each cell that changes hands while the session runs drops a tick on it
- * where the run then stood (ADR 0025, Won and lost; `happenings.ts`): a cell
+ * where the run then stood (ADR 0025, Won and lost; `sessionTicks`, read from
+ * the save, so a reload keeps them): a cell
  * won an upright bar in honey above the line, a cell lost a wedge in her hue
  * hanging below it, so side is read from place and shape as well as colour.
- * The line's spoken value counts them. `Named` is the line under the map
+ * At its right end, the session's cells gained and lost, each beside the
+ * mark its ticks are drawn with, so the count is the ticks' legend too; in
+ * tending the place is kept, empty. The line's spoken value counts them. `Named` is the line under the map
  * that names a deposit, an elite or a heart taken or lost, for about four
  * seconds, with the same mark; it is announced politely.
  */
-import { pastPlanSeconds, plannedBegin, sessionRun, shellOf, type GameState } from '../engine/engine';
+import { pastPlanSeconds, plannedBegin, sessionCells, sessionRun, sessionTicks, shellOf, type GameState } from '../engine/engine';
 import { wholeMinutes } from './format';
-import { ruledSeconds, type Named as NamedChange, type Tick } from './happenings';
+import { ruledSeconds, type Named as NamedChange } from './happenings';
 import { lookOf } from './sigils';
 
 const count = (n: number, word: string): string => `${n} ${n === 1 ? 'cell' : 'cells'} ${word}`;
@@ -61,7 +64,8 @@ function ruledFor(s: GameState): number | null {
   return plannedBegin(s)?.minutes ?? null;
 }
 
-export function SessionLine({ state: s, ticks = [] }: { state: GameState; ticks?: readonly Tick[] }) {
+export function SessionLine({ state: s }: { state: GameState }) {
+  const ticks = sessionTicks(s);
   const mode = s.session.mode;
   const run = sessionRun(s);
   const minutes = ruledFor(s);
@@ -70,7 +74,8 @@ export function SessionLine({ state: s, ticks = [] }: { state: GameState; ticks?
   const length = overrun ? 'overrun' : minutes !== null ? `${wholeMinutes(minutes * 60)} min` : untimed ? 'untimed' : '';
   const name = mode === 'breather' ? 'Breather' : 'Session';
   const percent = Math.round((run ?? 0) * 100);
-  const [won, lost] = [ticks.filter((t) => t.won).length, ticks.length - ticks.filter((t) => t.won).length];
+  const { gained: won, lost } = sessionCells(s);
+  const running = mode !== 'tending';
   const over = ruledSeconds(s);
   return (
     <div
@@ -88,13 +93,27 @@ export function SessionLine({ state: s, ticks = [] }: { state: GameState; ticks?
       <span class="name">{name}</span>
       <span class="rule" style={{ '--run': String(run ?? 0), '--gaps': minutes === null ? undefined : String(Math.max(1, gaps(minutes))) }}>
         <span class="run" />
-        {ticks.map((t) => (
-          <span key={t.id} class="tick" data-tick={t.won ? 'won' : 'lost'} style={{ left: `${(Math.min(1, t.at / over) * 100).toFixed(2)}%` }}>
+        {ticks.map((t, i) => (
+          <span key={`${t.step}:${i}`} class="tick" data-tick={t.won ? 'won' : 'lost'} style={{ left: `${(Math.min(1, t.at / over) * 100).toFixed(2)}%` }}>
             <ChangeMark won={t.won} />
           </span>
         ))}
       </span>
       <span class="length">{length}</span>
+      <span class="changes" aria-hidden="true">
+        {running && (
+          <>
+            <span class="change" data-change="won">
+              <ChangeMark won />
+              <span class="value">{won}</span> gained
+            </span>
+            <span class="change" data-change="lost">
+              <ChangeMark won={false} />
+              <span class="value">{lost}</span> lost
+            </span>
+          </>
+        )}
+      </span>
     </div>
   );
 }

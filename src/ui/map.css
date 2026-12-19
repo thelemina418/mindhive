@@ -255,6 +255,11 @@
   stroke-linejoin: round;
 }
 
+:is(.map, .map-key) .building .full {
+  fill: var(--mark);
+  stroke: none;
+}
+
 :is(.map, .map-key) .building .dot {
   fill: var(--mark);
   stroke: none;

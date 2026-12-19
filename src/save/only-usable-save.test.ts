@@ -5,7 +5,7 @@ import { SAVE_VERSION } from './migrations';
 import { advanceTo, type GameState } from '../engine/engine';
 import { acted } from '../engine/cadence.test-helper';
 import { saved } from '../engine/saved.test-helper';
-import { fakeStorage, KEY } from './store.test-helper';
+import { beforeChanges, fakeStorage, KEY } from './store.test-helper';
 
 /** A hive in tending with the tick box No more soldiers than the front can use turned off. */
 function pastUse(): GameState {
@@ -21,7 +21,7 @@ const v20 = (state: GameState): string => {
 
 describe('version 21 of the save: the soldiers kept to what the front can use, renamed', () => {
   it('keeps the tick box as it was, under its new name', () => {
-    const state = pastUse();
+    const state = beforeChanges(pastUse());
     const loaded = createSaveStore(fakeStorage({ [KEY]: v20(state) })).load()!;
     expect(loaded.orders.onlyUsable).toBe(false);
     expect(loaded).toEqual(state);

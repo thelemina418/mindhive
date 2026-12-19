@@ -72,7 +72,7 @@ describe('version 3 of the save: the hive’s life', () => {
   });
 
   it('round-trips the brood and the carried remainder exactly', () => {
-    const state = { ...played, hive: { brood: 61.25, builders: 3, nurses: 2, champions: 1, raising: true, carry: 420, played: 900, gained: 300, lost: null, cellsTaken: 2, cellsLost: 1, fellAt: null, deployed: { nursery: 0, lodge: 0, armoury: 0, comb: 1, chandlery: 0, nectary: 0 }, buildingsLost: { nursery: 0, lodge: 1, armoury: 0, comb: 0, chandlery: 0, nectary: 0 }, tally: NO_TALLY } };
+    const state = { ...played, hive: { brood: 61.25, builders: 3, nurses: 2, champions: 1, raising: true, carry: 420, played: 900, gained: 300, lost: null, cellsTaken: 2, cellsLost: 1, fellAt: null, changes: [{ step: 300, won: true }, { step: 640, won: false }], deployed: { nursery: 0, lodge: 0, armoury: 0, comb: 1, chandlery: 0, nectary: 0 }, buildingsLost: { nursery: 0, lodge: 1, armoury: 0, comb: 0, chandlery: 0, nectary: 0 }, tally: NO_TALLY } };
     const text = createSaveStore(fakeStorage()).exportText(state);
     expect(createSaveStore(fakeStorage()).importText(text)).toEqual({ ok: true, state });
   });

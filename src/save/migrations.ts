@@ -28,7 +28,7 @@ export interface SaveBlob {
 export const FORMAT = 'hive';
 
 /** The version a save is written at. Bump it, and add a migration, whenever the saved state's shape changes in a way old saves cannot load. */
-export const SAVE_VERSION = 23;
+export const SAVE_VERSION = 24;
 
 /**
  * Migrations, keyed by the version they upgrade from: `MIGRATIONS[n]` turns a
@@ -93,6 +93,8 @@ export const MIGRATIONS: Readonly<Record<number, (blob: SaveBlob) => SaveBlob>> 
   21: (blob) => ({ ...blob, version: 22, state: isPlain(blob.state) ? { ...blob.state, sheet: 'system' } : blob.state }),
   // 23 names the push the aim and takes the rally marker in as its fourth choice (ADR 0025; #383).
   22: (blob) => ({ ...blob, version: 23, state: withAim(blob.state) }),
+  // 24 keeps the cells that changed hands, for the ticks on the session's line across a reload: none kept before it.
+  23: (blob) => ({ ...blob, version: 24, state: isPlain(blob.state) && isPlain(blob.state.hive) ? { ...blob.state, hive: { ...blob.state.hive, changes: [] } } : blob.state }),
 };
 
 /** The order's choices before version 23, when it was the push. */

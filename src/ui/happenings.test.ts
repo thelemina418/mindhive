@@ -1,4 +1,4 @@
-/** What changed hands (ADR 0025, Won and lost): the ticks on the session's line and the change named under the map. */
+/** What changed hands (ADR 0025, Won and lost): the change named under the map, and where the session's line places a tick. The ticks themselves are the engine's (`sessionTicks`). */
 import { describe, expect, it } from 'vitest';
 import { elitesOf, HEART, heartOf, initialState, shellOf, type Cell, type GameState } from '../engine/engine';
 import { D } from '../engine/num';
@@ -23,24 +23,13 @@ const taken = (k: string): Record<string, Partial<Cell>> => ({ [k]: { side: 'hiv
 describe('happenings (ADR 0025, Won and lost)', () => {
   it('drops nothing for what stood at the first frame, and keeps its answer while nothing changes', () => {
     const first = happen(null, withCells(base, taken(plain)), 0);
-    expect(first.ticks).toEqual([]);
     expect(first.named).toBeNull();
     expect(happen(first, withCells(base, taken(plain)), 500)).toBe(first);
   });
 
-  it('drops a tick for a cell won and one for a cell lost, each where the session’s run then stood', () => {
+  it('names nothing for plain ground changing hands', () => {
     const first = happen(null, base, 0);
-    const running: GameState = { ...base, session: { ...base.session, trusted: 300 } };
-    const won = happen(first, withCells(running, taken(plain)), 1000);
-    expect(won.ticks.map((t) => [t.won, t.at])).toEqual([[true, 300]]);
-    const later: GameState = { ...base, session: { ...base.session, trusted: 900 } };
-    const lost = happen(won, later, 2000);
-    expect(lost.ticks.map((t) => [t.won, t.at])).toEqual([
-      [true, 300],
-      [false, 900],
-    ]);
-    // Plain ground names nothing.
-    expect(lost.named).toBeNull();
+    expect(happen(first, withCells(base, taken(plain)), 1000).named).toBeNull();
   });
 
   it('names a deposit, an elite or a heart taken or lost, for about four seconds', () => {
@@ -57,18 +46,13 @@ describe('happenings (ADR 0025, Won and lost)', () => {
     expect(happen(took, withCells(base, taken(deposit)), 1000 + NAMED_MS - 1).named).not.toBeNull();
     const gone = happen(took, withCells(base, taken(deposit)), 1000 + NAMED_MS);
     expect(gone.named).toBeNull();
-    expect(gone.ticks).toHaveLength(1);
     // Lost again: named as lost.
     expect(happen(gone, base, 9000).named).toMatchObject({ won: false, text: `Lost a deposit ×${y}` });
   });
 
-  it('starts the ticks again with a new session, and on another shell’s ground', () => {
+  it('names nothing for another shell’s ground, which stands already', () => {
     const first = happen(null, base, 0);
-    const won = happen(first, withCells(base, taken(plain)), 1000);
-    expect(won.ticks).toHaveLength(1);
-    const ended = acted(withCells(base, taken(plain)), { type: 'endFocus', at: 0 });
-    expect(happen(won, ended, 2000).ticks).toEqual([]);
-    expect(happen(won, initialState(3, 'propylaia'), 2000).ticks).toEqual([]);
+    expect(happen(first, initialState(3, 'propylaia'), 2000).named).toBeNull();
   });
 
   it('rules the line for placing a tick: the plan, the running time once past it, an untimed session to the next half hour', () => {

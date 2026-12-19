@@ -36,7 +36,8 @@ const text = (el: Element | null | undefined) => el?.textContent?.replace(/\s+/g
 const panelMode = (root: Element) => root.querySelector('.column .panel')?.getAttribute('data-mode');
 const bar = (root: Element) => root.querySelector('.top .session-bar')!;
 /** What the session has gained and lost, as the strip reads it. */
-const cells = (root: Element) => [...bar(root).querySelectorAll('.cells p')].map((p) => text(p));
+/** The session's cells gained and lost, at the session line's right end. */
+const cells = (root: Element) => [...line(root).querySelectorAll('.changes .change')].map((p) => text(p));
 const line = (root: Element) => root.querySelector<HTMLElement>('main.hive > .session-line')!;
 
 /**
@@ -104,20 +105,20 @@ describe('a session on the strip (ADR 0025, Focus keeps the panel; #386)', () =>
     expect([...bar(app.root).querySelectorAll('.plan > *')].map((p) => [p.className, p.textContent])).toEqual([['habit', 'Writing'], ['rest', ' ☽ · 25 min']]);
   });
 
-  it('reads the cells gained and lost beside the clock, there from the first second', () => {
+  it('reads the cells gained and lost on the session’s line, there from the first second, and leaves the strip to the clock and the plan', () => {
     const app = draw(inFocus(0));
-    expect(cells(app.root)).toEqual(['Gained · 0 cells', 'Lost · 0 cells']);
-    // The full tally is the report's: the strip has these two readouts and no other.
-    expect([...bar(app.root).querySelectorAll('.bar-row > *')].map((el) => el.className)).toEqual(['bar-side', 'cells', 'bar-main']);
+    expect(cells(app.root)).toEqual(['0 gained', '0 lost']);
+    // The full tally is the report's; the strip keeps the clock, the plan and End.
+    expect([...bar(app.root).querySelectorAll('.bar-row > *')].map((el) => el.className)).toEqual(['bar-side', 'bar-main']);
     app.redraw(advanceTo(acted(seen(), { type: 'beginFocus', habit: null, minutes: null, at: 0 }), 30 * MIN));
-    expect(cells(app.root)[0]).toMatch(/^Gained · ([2-9]|\d\d) cells$/);
-    expect(cells(app.root)[1]).toBe('Lost · 0 cells');
+    expect(cells(app.root)[0]).toMatch(/^([2-9]|\d\d) gained$/);
+    expect(cells(app.root)[1]).toBe('0 lost');
   });
 
-  it('says one cell as `1 cell`', () => {
+  it('counts one cell', () => {
     const one = Array.from({ length: 40 }, (_, m) => advanceTo(acted(seen(), { type: 'beginFocus', habit: null, minutes: null, at: 0 }), m * MIN)).find((s) => sessionCells(s).gained === 1);
     expect(one).toBeDefined();
-    expect(cells(draw(one!).root)[0]).toBe('Gained · 1 cell');
+    expect(cells(draw(one!).root)[0]).toBe('1 gained');
   });
 
   it('says so in overrun, on the clock and on the line, which stays full', () => {
@@ -155,7 +156,7 @@ describe('a session on the strip (ADR 0025, Focus keeps the panel; #386)', () =>
     expect(text(bar(app.root).querySelector('.mode'))).toBe('Breather');
     expect(app.root.querySelectorAll('[role="timer"]')).toHaveLength(1);
     expect(text(bar(app.root).querySelector('[role="timer"]'))).toBe(`${Math.round(length / 60)}:00`);
-    expect(cells(app.root)).toEqual(['Gained · 0 cells', 'Lost · 0 cells']);
+    expect(cells(app.root)).toEqual(['0 gained', '0 lost']);
     expect([...bar(app.root).querySelectorAll('button')].map((b) => text(b))).toEqual(['Return early']);
     expect(line(app.root).getAttribute('aria-label')).toBe('Breather');
     expect(text(line(app.root).querySelector('.length'))).toBe(`${Math.round(length / 60)} min`);

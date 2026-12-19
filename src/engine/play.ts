@@ -25,7 +25,7 @@ import { stintOn, worked as stintWorked } from './build-up';
 import { championPrice, trains } from './champions';
 import { counting, countTrained } from './tally';
 import { championPost, championsAt, championsRoomIn, closedIn } from './champion-post';
-import { byKey, fallen, frontOf, shellRecovery } from './front';
+import { byKey, fallen, frontOf } from './front';
 import { strikeOrder, strikePlan, type StrikePlan } from './strike';
 import { depthOf, fullShellHold, heartOf, type Cell } from './map';
 import { shellOf, type Shell } from './shells';
@@ -37,38 +37,11 @@ import { unwalled } from './vows';
 import { builderWork, honeyPerWorker, strikePerSoldier, waxPerWorker } from './strength';
 import { alarmOf, byWaxIn, chandleryLevels, flown, huskTakes, laid, layersIn, layersOn, scaffolded, struckable, struckWalls, takenWalls, wallsCap, wallsKept, wallsOn, waxGained, type Laying } from './husks';
 import { TUNING } from './tuning';
-import { unmarked, type BuildingKind, type BuildingLevels, type Buildings, type CellLevels, type CellWalls, type GameState, type VowId } from './state';
+import { unmarked, type BuildingKind, type BuildingLevels, type Buildings, type CellLevels, type CellWalls, type GameState } from './state';
+import { CHANGES_KEPT, type HandChange } from './hive-state';
+import { shellCells, writeBack, type ShellCell } from './shell-cells';
 
 const STEP_MS = 1000;
-
-/** A shell cell the steps work on: on the front, or short of its full hold, with its recovery before harrying. Holds are plain numbers within a play. */
-interface ShellCell {
-  readonly key: string;
-  readonly full: number;
-  readonly recovery: number;
-  hold: number;
-}
-
-/** The shell cells a play works on: the front, and every shell cell recovering, at the recovery a mending elite, `vows` and ☿'s blessing (`expansion`) leave it. */
-function shellCells(shell: Shell, cells: Readonly<Record<string, Cell>>, front: readonly string[], vows: readonly VowId[], expansion: number): ShellCell[] {
-  const onFront = new Set(front);
-  const out: ShellCell[] = [];
-  for (const [key, cell] of Object.entries(cells)) {
-    if (cell.side !== 'shell') continue;
-    const full = fullShellHold(shell, key).toNumber();
-    const hold = cell.hold.toNumber();
-    if (onFront.has(key) || hold < full) out.push({ key, full, recovery: shellRecovery(shell, cells, key, vows, expansion), hold });
-  }
-  return out;
-}
-
-/** `cells` with the worked holds written back, where they moved and the cell is still hers. */
-function writeBack(cells: Record<string, Cell>, shell: readonly ShellCell[]): void {
-  for (const c of shell) {
-    const cell = cells[c.key]!;
-    if (cell.side === 'shell' && cell.hold.toNumber() !== c.hold) cells[c.key] = { ...cell, hold: D(c.hold) };
-  }
-}
 
 /** A site the hive may raise: its cell and its kind. */
 interface Site {
@@ -118,6 +91,8 @@ export function play(state: GameState, seconds: number): GameState {
   const expansion = rateFactor(state, 'Mercury');
   const hatching = rateFactor(state, 'Jupiter');
   let { brood, builders, nurses, champions, raising, played, gained, lost, cellsTaken, cellsLost, fellAt } = state.hive;
+  // The cells that changed hands, each with the step it happened at: kept for the session's line.
+  const changes: HandChange[] = [...state.hive.changes];
   let honey = state.honey;
   let levels: CellLevels = state.levels;
   let buildingLevels: BuildingLevels = state.buildingLevels;
@@ -279,6 +254,7 @@ export function play(state: GameState, seconds: number): GameState {
       writeBack(cells, worked);
       // A cell taken keeps the level it had, if the hive held it before (`levels` is kept beside the map).
       for (const key of taken) cells[key] = { ...cells[key]!, side: 'hive', hold: D(TUNING.holds.hive) };
+      for (let i = 0; i < taken.size; i++) changes.push({ step: played, won: true });
       // Each starts with walls for one husk as her alarm now stands, and one more a chandlery level, full (spec 02, Push back); none under Unwalled (spec 06, Vows).
       if (table !== null) {
         const now = alarmOf(shell, cells);
@@ -347,6 +323,7 @@ export function play(state: GameState, seconds: number): GameState {
         walls = Object.fromEntries(Object.entries(walls).filter(([k]) => k !== key));
         lost = played;
         cellsLost++;
+        changes.push({ step: played, won: false });
         const kind = buildings[key];
         if (kind !== undefined) {
           buildings = Object.fromEntries(Object.entries(buildings).filter(([k]) => k !== key));
@@ -388,7 +365,7 @@ export function play(state: GameState, seconds: number): GameState {
     map: { ...state.map, cells },
     walls,
     husks,
-    hive: { brood, builders, nurses, champions, raising, carry, played, gained, lost, cellsTaken, cellsLost, fellAt, deployed, buildingsLost, tally: { ...t } },
+    hive: { brood, builders, nurses, champions, raising, carry, played, gained, lost, cellsTaken, cellsLost, fellAt, changes: changes.length === state.hive.changes.length ? state.hive.changes : changes.slice(-CHANGES_KEPT), deployed, buildingsLost, tally: { ...t } },
   };
 }
 

@@ -14,7 +14,7 @@ import { StrikeArrow } from './Arrows';
 import { COUNT_IN, Due, EdgeCount, HuskFlight } from './FrontMarks';
 import { Bite, Elite, PencilRing, Picked, Rally, Traces, Walls } from './frontArt';
 import { MAP_PLATE, type Page } from './grimoireEntries';
-import { BeeFigure, Building, Drops, hex, HiveHeart, honeyAt, NUMBER_Y, Pips, ShellHeart } from './mapArt';
+import { BeeFigure, Building, Drops, fullOn, hex, HiveHeart, honeyAt, NUMBER_Y, Pips, ShellHeart } from './mapArt';
 import { TIERS, type Caste } from './marks';
 import { heartFill, lookOf, shellDark, shellFill } from './sigils';
 
@@ -103,6 +103,20 @@ export function marksOf(page: Page, state: GameState): readonly Mark[] {
   const look = lookOf(shell);
   const hue = look.hue;
   const kind = KIND_OF[page];
+  if (kind === 'comb')
+    return [
+      kindMark(kind, hue),
+      {
+        name: 'On a deposit',
+        reads: 'its cells filled with the deposit’s honey · two on ×4, three on ×8, in place of the drops',
+        cells: 2,
+        draw: ([4, 8] as const).map((y, i) => (
+          <Cell key={y} held at={i} hue={hue}>
+            <Building kind="comb" level={1} full={fullOn(y)} ghost />
+          </Cell>
+        )),
+      },
+    ];
   if (kind) return [kindMark(kind, hue)];
   const named = SHELLS.find((s) => s.name === page);
   if (named) return [shellMark(named)];

@@ -14,7 +14,7 @@
   height: 1.75rem;
   padding-bottom: 0.375rem;
   display: grid;
-  grid-template-columns: 4.5rem minmax(0, 1fr) 4.5rem;
+  grid-template-columns: 4.5rem minmax(0, 1fr) 4.5rem 9.5rem;
   align-items: center;
   gap: 0.625rem;
   font-size: var(--caption);
@@ -23,6 +23,32 @@
   text-transform: uppercase;
   white-space: nowrap;
   color: var(--soft);
+}
+
+/*
+ * The session's cells gained and lost, at the line's right end, each beside
+ * the mark its ticks are drawn with: the count and the ticks' legend in one.
+ * A place of one width, kept empty in tending, so nothing moves when a
+ * session begins.
+ */
+.session-line .changes {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.75rem;
+}
+
+.session-line .change {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3125rem;
+}
+
+.session-line .change .value {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums lining-nums;
 }
 
 /* The map's own line (`Fit`) stays under the session's. */
