@@ -1,11 +1,143 @@
-/* The Build and Strength groups of the tending panel (spec 04, Placement and sites; spec 05, UI; #368). */
+/*
+ * The Build and Strength groups of the tending panel (spec 04, Placement and
+ * sites; spec 05, UI; #368), in rows of marks and bars (ADR 0025, #384): a
+ * row is its mark, its name, a bar, its count and its steps, each in its own
+ * column, so the rows of a group read down as well as across. Imported after
+ * panels.css, whose `--row` and `--control` set every row's height.
+ */
 
-/* The kinds, two to a line: each one button, its name at the left and its points at the right, filled while armed. */
+/* A row: mark, name, bar, count, steps. */
+.panel .mark-row {
+  display: grid;
+  grid-template-columns: 1.125rem 4.625rem minmax(0, 1fr) 3.75rem auto;
+  align-items: center;
+  column-gap: 0.5rem;
+  height: var(--row);
+  font-size: 0.8125rem;
+  white-space: nowrap;
+}
+
+.mark-row .name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: 500;
+}
+
+.mark-row .count {
+  text-align: right;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+/* A kind's map mark, in the ink of what it stands on. */
+.kind-mark {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  overflow: visible;
+}
+
+.kind-mark :is(path, circle) {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 0.56;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.kind-mark .dot {
+  fill: currentColor;
+  stroke: none;
+}
+
+/* Honey, before a price: a cell of comb. */
+.honey-mark {
+  flex: none;
+  width: 0.75rem;
+  height: 0.75rem;
+}
+
+.honey-mark polygon {
+  fill: var(--honey);
+  stroke: currentColor;
+  stroke-width: 1.1;
+  stroke-linejoin: round;
+}
+
+/* What a control can't buy yet: the comb empty, as the control is. */
+button:disabled .honey-mark polygon {
+  fill: none;
+}
+
+/* A point of the allowance: a dot, a planet's a diamond; outlined while free, filled once spent. */
+.point {
+  flex: 0 1 0.5625rem;
+  min-width: 0.25rem;
+  height: 0.5625rem;
+  overflow: visible;
+}
+
+.point :is(circle, path) {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4;
+  stroke-linejoin: round;
+}
+
+.point[data-spent] :is(circle, path) {
+  fill: currentColor;
+}
+
+/* The allowance's points, in one line however many: past the row's width they draw closer. */
+.points {
+  display: flex;
+  align-items: center;
+  gap: 0.1875rem;
+  min-width: 0;
+}
+
+/* The allowance row has no mark (its points are its mark) and no count of its own (it is beside the caption): its name stands under the kinds' names, and its points take the room. */
+.panel .mark-row.allowance {
+  grid-template-columns: 4.625rem minmax(0, 1fr) auto;
+  padding-left: 1.625rem;
+}
+
+/* The allowance's count, beside the Build group's caption: ink, where the caption is soft. */
+.allowance-count {
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+/* The next point's button: a plus, then its price in honey. */
+.panel .buy-point {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  height: var(--control);
+  padding: 0 0.4375rem;
+  font-size: 0.8125rem;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+/* The plus is drawn, not said: the button's name says what it buys. */
+.buy-point::before {
+  content: '+';
+  font-weight: 600;
+}
+
+/* The kinds, two or three to a line: each one button, its mark and name at the left and its points at the right, filled while armed. */
 .building-kinds {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.1875rem 0.375rem;
-  padding: 0.125rem 0;
+  padding: 0.125rem 0 0.1875rem;
+}
+
+.building-kinds[data-across='3'] {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  column-gap: 0.25rem;
 }
 
 .building-kind {
@@ -14,49 +146,191 @@
   height: var(--control);
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  padding: 0 0.5rem;
+  gap: 0.3125rem;
+  padding: 0 0.375rem 0 0.3125rem;
   font-size: 0.8125rem;
+  white-space: nowrap;
 }
 
-.building-kind .effect {
-  font-weight: 400;
+.building-kind .name {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-align: left;
+}
+
+/* A kind the selected cell would take: `here`, small, where its points were. */
+.building-kind .here {
+  flex: none;
+  font-size: var(--caption);
+  font-weight: 600;
+}
+
+.building-kind[data-here] .cost {
+  display: none;
+}
+
+/* Three to a line, a button is narrow: its mark and words sit closer. */
+.building-kinds[data-across='3'] .building-kind {
+  gap: 0.25rem;
+  padding: 0 0.3125rem 0 0.25rem;
+}
+
+.building-kind .cost {
+  flex: none;
+  display: inline-flex;
+  gap: 0.125rem;
+}
+
+.building-kind .cost .point {
+  flex: none;
+  width: 0.5rem;
+  height: 0.5rem;
+}
+
+/* A building's turn in the build-up order, after its name. */
+.mark-row .turn {
+  margin-left: 0.1875rem;
+  font-size: 0.625rem;
+  font-weight: 500;
+  line-height: 0;
   color: var(--soft);
 }
 
-.building-kind[aria-pressed='true'] .effect {
-  color: inherit;
+/* A building's level, then the work toward its next. */
+.mark-row .work {
+  display: flex;
+  align-items: center;
+  gap: 0.4375rem;
+  min-width: 0;
 }
 
-/* A building's row in the build-up order: its kind in soft ink, as a line under the kinds. */
-.building-levels .order .name {
-  font-weight: 400;
+/* The map's bars: one a level, built in ink, ordered in outline, the rest a faint line. */
+.level-bars {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 0.125rem;
 }
 
-/* A strength kind: its readout, the next level's price at the right, then one, five and all the honey covers. */
+.level-bars i {
+  box-sizing: border-box;
+  width: 0.5rem;
+  height: 0.3125rem;
+  border: 1.4px solid var(--ink);
+}
+
+.level-bars [data-bar='built'] {
+  background: var(--ink);
+}
+
+.level-bars [data-bar='none'] {
+  height: 0;
+  border-width: 1.4px 0 0;
+  border-color: var(--faint);
+}
+
+/* A bar: a faint track, filled in ink from its left. */
+.panel .bar {
+  flex: 1 1 0;
+  position: relative;
+  height: 0.375rem;
+  background: color-mix(in srgb, var(--ink) 12%, transparent);
+}
+
+.panel .bar i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: var(--ink);
+}
+
+/* A strength kind: its name, its level, what a level gives, the next level's price, then one, five and all the honey covers. The kinds share their columns, the names' as wide as the longest. */
+.strength-kinds {
+  display: grid;
+  grid-template-columns: max-content 1.125rem minmax(0, 1fr) auto auto;
+  column-gap: 0.375rem;
+}
+
+.strength-kind {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: subgrid;
+  align-items: center;
+  height: var(--row);
+  font-size: 0.8125rem;
+  white-space: nowrap;
+}
+
 .strength-readout {
-  display: block;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  display: contents;
 }
 
 .strength-readout .name {
-  display: inline;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: 500;
+}
+
+.strength-readout .value {
+  text-align: right;
+  font-weight: 600;
 }
 
 .strength-readout .effect {
+  overflow: hidden;
+  text-overflow: ellipsis;
   color: var(--soft);
-  font-size: 0.8125rem;
+  font-size: 0.75rem;
 }
 
 .strength-price {
   flex: none;
-  font-size: 0.8125rem;
-  font-variant-numeric: tabular-nums lining-nums;
-  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem;
+  min-width: 2.75rem;
+  font-weight: 500;
 }
 
-/* A kind's words keep to one line, whatever they offer. */
-.building-kind .effect {
-  white-space: nowrap;
+/* The three buys, close set, so what a level gives keeps its room. */
+.panel .strength-buys {
+  gap: 0.125rem;
+}
+
+.panel .strength-buys button {
+  padding: 0 0.3125rem;
+}
+
+.building-kinds[data-across='3'] .kind-mark {
+  width: 0.875rem;
+  height: 0.875rem;
+}
+
+/* A phone: a strength kind's name, level and effect on a line of their own, then its price beside its three buys, so the price is never read as the row above's. */
+@media not ((min-width: 48rem) and (min-height: 37.5rem)) {
+  .strength-kinds {
+    display: block;
+  }
+
+  .strength-kind {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.25rem 0.5rem;
+    height: auto;
+    padding: 0.3125rem 0;
+  }
+
+  .strength-readout {
+    flex: 1 1 100%;
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+  }
+
+  .strength-price {
+    justify-content: flex-end;
+  }
 }

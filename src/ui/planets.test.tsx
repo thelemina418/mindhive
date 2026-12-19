@@ -131,7 +131,7 @@ describe('the buildings panel’s allowance readout (spec 07, UI)', () => {
     // The comb stands at once on held ground.
     app.host.dispatch({ type: 'place', kind: 'comb', cell: '1,0', at: 0 });
     app.pass(16);
-    expect(text(app.root.querySelector('[aria-label="Build"] .allowance .order'))).toBe('Allowance · 1 of 2 · 1 from planets');
+    expect(text(app.root.querySelector('[aria-label="Build"] .allowance-count'))).toBe('1 of 2 · 1 from planets');
   });
 });
 

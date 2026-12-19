@@ -117,7 +117,7 @@ describe('the Build group’s build-up order (#368)', () => {
     const s = seen();
     const built: GameState = { ...s, buildings: { '1,0': 'nursery', '0,1': 'nursery' }, buildingLevels: { '1,0': { level: 3, work: 0 } }, strength: { ...s.strength, points: 1 } };
     const root = draw(built, '1,0');
-    expect([...root.querySelectorAll('.building-levels .order')].map((p) => text(p))).toEqual(['nursery · level 1 of 3']);
+    expect([...root.querySelectorAll('.building-levels .reading')].map((p) => text(p))).toEqual(['nursery · level 1 of 3']);
     expect(root.querySelector('[aria-label="Order a level for the nursery at 1,0"]')).toBeNull();
     expect([...root.querySelectorAll('.inspector .row')].map((r) => text(r))).toContain('BuildingNursery · level 3 of 3 · room for 9 nurses');
   });
