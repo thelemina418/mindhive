@@ -1,9 +1,10 @@
 /**
  * The Almanac's marks and bars (#407, item 7): the focus time drawn in the
  * Dance Floor's idiom (ADR 0024). A planet's focus time is drawn in that
- * planet's own hue, the Almanac's alone (DESIGN.md, The Side Rule), its
- * symbol in ink and its own line pattern laid over the hue, as the day view
- * draws it (`DayView.tsx`); the 30 days, all the time the hive is fed, in honey.
+ * planet's own hue, the Almanac's alone (DESIGN.md, The Side Rule), flat,
+ * its symbol in ink beside it, as the day view draws it (`DayView.tsx`); the
+ * 30 days, all the time the hive is fed, in honey. A time chart fills from the
+ * left (#412): it begins on the first day, the days not yet come empty at its right.
  */
 import { span, wholeMinutes as minutes } from './format';
 import { DayView, showDay, shownDay } from './DayView';
@@ -20,35 +21,54 @@ export const Symbol = ({ planet }: { planet: Planet }) => <span class="planet-sy
 
 /**
  * A bar of focus time against its room (the panel's bar, DESIGN.md, The Row
- * Rule): a faint track filled from the left in honey, the planet's line
- * pattern laid over the fill. `over` marks the end where the count passes its
+ * Rule): a faint track filled from the left flat in the planet's hue.
+ * `over` marks the end where the count passes its
  * room (a day's intention met).
  */
 export function FocusBar({ share, planet, over = false }: { share: number; planet: Planet; over?: boolean }) {
   return (
     <span class="focus-bar" data-over={over || undefined} aria-hidden="true">
-      <i class="hatched" data-planet={planet} style={{ width: `${Math.round(Math.max(0, Math.min(1, share)) * 1000) / 10}%` }} />
+      <i class="fill" data-planet={planet} style={{ width: `${Math.round(Math.max(0, Math.min(1, share)) * 1000) / 10}%` }} />
     </span>
   );
 }
 
+/** The days of a time chart not yet come: a faint tick each on the baseline, no column, after today. */
+const ToCome = ({ count, wrap }: { count: number; wrap?: boolean }) => (
+  <>
+    {Array.from({ length: count }, (_, i) =>
+      wrap ? (
+        <span key={`to-come-${i}`} class="chart-day to-come" aria-hidden="true">
+          <i />
+        </span>
+      ) : (
+        <i key={`to-come-${i}`} class="to-come" aria-hidden="true" />
+      ),
+    )}
+  </>
+);
+
 /**
- * The last 30 days as one series of columns (the dataviz skill): a column of
+ * The 30-day chart as one series of columns (the dataviz skill): a column of
  * honey a day on an ink baseline, scaled to the fullest day, whose minutes
- * label the top. The last 7 days stand in full honey, the older ones paler, as
- * honey pales on the map; today in honey's ink outline, named beneath. Each day
- * is a button that opens it in the day view, the day shown ringed. The history
- * is its table.
+ * label the top. It begins on the player's first day and fills rightwards, the
+ * days not yet come a faint tick at the right, until it spans the last 30
+ * (#412). The last 7 days stand in full honey, the older ones paler, as honey
+ * pales on the map; today in honey's ink outline, named beneath. Each day is a
+ * button that opens it in the day view, the day shown ringed. The history is
+ * its table.
  */
-function DaysChart({ days }: { days: readonly AlmanacDay[] }) {
+function DaysChart({ days, toCome }: { days: readonly AlmanacDay[]; toCome: number }) {
   const most = Math.max(0, ...days.map((d) => d.seconds));
   const today = days.at(-1)?.seconds ?? 0;
   const last = days.length - 1;
   const shown = shownDay.value ?? days.at(-1)?.day;
-  const label = `Focus per day, last 30 days. Most in a day: ${minutes(most)} min. Today: ${minutes(today)} min.`;
+  const n = days.length;
+  const which = toCome === 0 ? 'last 30 days' : n === 1 ? 'the first day, today' : `the first ${n} days, ${days[0]!.day} to today`;
+  const label = `Focus per day, ${which}. Most in a day: ${minutes(most)} min. Today: ${minutes(today)} min.`;
   return (
     <figure class="chart">
-      <figcaption class="label">Last 30 days</figcaption>
+      <figcaption class="label">{toCome === 0 ? 'Last 30 days' : n === 1 ? 'First day' : `First ${n} days`}</figcaption>
       <div class="chart-plot">
         <span class="chart-max" aria-hidden="true">{`${minutes(most)} min`}</span>
         <div class="chart-bars" role="group" aria-label={label}>
@@ -68,38 +88,78 @@ function DaysChart({ days }: { days: readonly AlmanacDay[] }) {
               />
             </button>
           ))}
+          <ToCome count={toCome} wrap />
         </div>
       </div>
-      <div class="chart-axis" aria-hidden="true">
-        <span>30 days ago</span>
-        <span>today</span>
-      </div>
+      <Axis days={n} toCome={toCome} />
     </figure>
   );
 }
 
 /**
- * A habit's last 30 days as a small bar strip (spec 03, Almanac): a column
- * a day in its planet's hue, oldest first, scaled to its fullest day; the
- * last 7 in the full hue, the older paler; a day with no time a faint tick. Its label reads
- * the 7- and 30-day totals.
+ * The chart's axis, read true: `30 days ago` and `today` at its ends once
+ * full; while it fills, `first day` at the left and `today` under today's
+ * column, or one label at the left while today is too near it to stand apart.
  */
-export function Strip({ name, planet, last7, last30 }: { name: string; planet: Planet; last7: readonly number[]; last30: readonly number[] }) {
-  const most = Math.max(0, ...last30);
-  const week = last30.length - last7.length;
+function Axis({ days, toCome }: { days: number; toCome: number }) {
+  if (toCome === 0) {
+    return (
+      <div class="chart-axis" aria-hidden="true">
+        <span>30 days ago</span>
+        <span>today</span>
+      </div>
+    );
+  }
+  if (days < 8) {
+    return (
+      <div class="chart-axis" aria-hidden="true">
+        <span>{days === 1 ? 'first day · today' : 'first day → today'}</span>
+      </div>
+    );
+  }
   return (
-    <p class="strip" data-planet={planet} role="img" aria-label={`${name}, last 30 days: 7 days · ${span(sum(last7))} · 30 days · ${span(sum(last30))}`}>
-      {last30.map((seconds, i) => (
+    <div class="chart-axis filling" aria-hidden="true">
+      <span>first day</span>
+      <span class="chart-today" style={{ left: `${Math.round(((days - 0.5) / (days + toCome)) * 1000) / 10}%` }}>
+        today
+      </span>
+    </div>
+  );
+}
+
+/**
+ * A habit's 30 days as a small bar strip (spec 03, Almanac): a column a day
+ * in its planet's hue, oldest first, scaled to its fullest day, from its first
+ * session's day, the days not yet come a fainter tick at the right, until it
+ * spans the last 30 (#412); the last 7 in the full hue, the older paler; a day
+ * with no time a faint tick. Its label reads the 7-day total and the strip's.
+ */
+export function Strip({ name, planet, last7, days, toCome }: { name: string; planet: Planet; last7: readonly number[]; days: readonly number[]; toCome: number }) {
+  const most = Math.max(0, ...days);
+  const week = days.length - 7;
+  const n = days.length;
+  const label =
+    toCome === 0
+      ? `${name}, last 30 days: 7 days · ${span(sum(last7))} · 30 days · ${span(sum(days))}`
+      : most === 0
+        ? `${name}, no time yet`
+        : n === 1
+          ? `${name}, its first day, today: ${span(sum(days))}`
+          : `${name}, ${n} days from its first session: 7 days · ${span(sum(last7))} · ${n} days · ${span(sum(days))}`;
+  return (
+    <p class="strip" data-planet={planet} role="img" aria-label={label}>
+      {days.map((seconds, i) => (
         <i key={i} class={[i >= week ? 'week' : '', seconds > 0 ? '' : 'empty'].filter(Boolean).join(' ') || undefined} style={seconds > 0 ? { height: pct(seconds, most) } : undefined} />
       ))}
+      <ToCome count={toCome} />
     </p>
   );
 }
 
 /**
  * Each planet's time as a row of the panel's grammar: its symbol as the
- * mark, its name, a bar against the fullest planet in honey under the
- * planet's own line pattern, and its time as the count.
+ * mark, its name, a bar against the fullest planet flat in the planet's
+ * hue, and its time as the count.
  */
 function PlanetRows({ planets }: { planets: AlmanacStats['planets'] }) {
   const most = Math.max(0, ...planets.map((p) => p.seconds));
@@ -161,7 +221,7 @@ export function Stats({ stats, state, localDay }: { stats: AlmanacStats; state: 
           <PlanetRows planets={stats.planets} />
         </div>
       )}
-      <DaysChart days={stats.days} />
+      <DaysChart days={stats.days} toCome={stats.toCome} />
       <DayView state={state} localDay={localDay} />
     </section>
   );

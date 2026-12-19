@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { almanac, dayView, initialState, type GameState, type HistoryEntry } from './engine';
+import { chartDays } from './almanac';
 
 /** UTC days, so the tests read no timezone. */
 const utcDay = (ms: number) => new Date(ms).toISOString().slice(0, 10);
@@ -33,7 +34,9 @@ describe('the Almanac', () => {
     const [writing] = a.habits;
     expect(writing).toMatchObject({ id: 'h1', total: 2700, today: 1200, intention: 30 });
     expect(writing!.last7).toEqual([0, 0, 0, 0, 0, 0, 1200]);
-    expect(writing!.last30[30 - 9]).toBe(1500);
+    // Its strip begins on the day of its first session, 8 days ago: 9 days come, 21 to come.
+    expect(writing!.days).toEqual([1500, 0, 0, 0, 0, 0, 0, 0, 1200]);
+    expect(writing!.toCome).toBe(21);
     expect(a.archived.map((h) => [h.name, h.total])).toEqual([['Running', 3000]]);
   });
 
@@ -45,8 +48,9 @@ describe('the Almanac', () => {
       { planet: 'Sun', seconds: 6300 },
       { planet: 'Moon', seconds: 2700 },
     ]);
-    expect(stats.days).toHaveLength(30);
+    expect(stats.days.map((d) => d.day)).toEqual(['2026-11-28', '2026-11-29', '2026-11-30', '2026-12-01', '2026-12-02', '2026-12-03', '2026-12-04', '2026-12-05', '2026-12-06']);
     expect(stats.days.at(-1)).toEqual({ day: '2026-12-06', seconds: 1800 });
+    expect(stats.toCome).toBe(21);
   });
 
   it('lists the history oldest first, a breather with no habit or credited time, and the time it ran', () => {
@@ -73,5 +77,42 @@ describe('the Almanac', () => {
     const before = dayView(game(history), utcDay, '2026-12-05');
     expect(before.blocks.map((b) => b.kind)).toEqual(['session', 'breather']);
     expect(before.now).toBeNull();
+  });
+});
+
+describe('a time chart’s days fill from the left (#412)', () => {
+  it('begins on the first day and runs to today, the rest of the 30 to come', () => {
+    expect(chartDays(T0, utcDay, T0 - 2 * DAY)).toEqual({ days: ['2026-12-04', '2026-12-05', '2026-12-06'], toCome: 27 });
+  });
+
+  it('is today alone on the first day, before any session, or with a first day after today', () => {
+    for (const first of [T0 - 3_600_000, null, T0 + DAY]) expect(chartDays(T0, utcDay, first)).toEqual({ days: ['2026-12-06'], toCome: 29 });
+  });
+
+  it('is the last 30 days ending today once 30 have passed', () => {
+    for (const first of [T0 - 29 * DAY, T0 - 400 * DAY]) {
+      const { days, toCome } = chartDays(T0, utcDay, first);
+      expect([days.length, days[0], days.at(-1), toCome]).toEqual([30, '2026-11-07', '2026-12-06', 0]);
+    }
+  });
+
+  it('starts the player’s chart on the day their first session began, though it ended the next day', () => {
+    const midnight = Date.UTC(2026, 11, 4);
+    const { stats } = almanac(game([{ kind: 'session', at: midnight + 600_000, start: midnight - 600_000, habit: null, credited: 1200 }]), utcDay);
+    expect(stats.days.map((d) => [d.day, d.seconds])).toEqual([
+      ['2026-12-03', 0],
+      ['2026-12-04', 1200],
+      ['2026-12-05', 0],
+      ['2026-12-06', 0],
+    ]);
+  });
+
+  it('starts a habit’s strip on its own first session, not the player’s', () => {
+    const a = almanac(game([
+      { kind: 'session', at: T0 - 5 * DAY, habit: null, credited: 600 },
+      { kind: 'session', at: T0 - DAY, habit: 'h1', credited: 900 },
+    ]), utcDay);
+    expect(a.stats.days).toHaveLength(6);
+    expect(a.habits[0]).toMatchObject({ days: [900, 0], toCome: 28, today: 0, last7: [0, 0, 0, 0, 0, 900, 0] });
   });
 });

@@ -92,6 +92,17 @@
   background: var(--ink);
 }
 
+/* A day not yet come, while the chart fills from the first day (#412): a fainter, shorter tick than a day with no time, no column, nothing to press. */
+.almanac .chart-bars .chart-day.to-come {
+  cursor: default;
+}
+
+.almanac .chart-bars .to-come i {
+  width: 1px;
+  min-height: 0.2rem;
+  background: var(--rule);
+}
+
 /* Pointed at, an older day's column fills to full honey; the day shown in the day view carries a heavy ink tick under the baseline. */
 .almanac .chart-bars .chart-day:hover i:not(.empty) {
   background: var(--honey);
@@ -115,6 +126,17 @@
   display: flex;
   justify-content: space-between;
   margin-top: 0.5rem;
+}
+
+/* While the chart fills, `today` stands centred under today's column. */
+.almanac .chart-axis.filling {
+  position: relative;
+}
+
+.almanac .chart-axis .chart-today {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
 }
 
 /* The history: day and habit at the left, time and yield in right-aligned tabular columns, under one head rule. */
