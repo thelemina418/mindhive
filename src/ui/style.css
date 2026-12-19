@@ -16,6 +16,9 @@
   /* The hive's two (hue means side): honey for its cells and the one control that is on, paint for its bees and the Heart. */
   --honey: #e8a316;
   --paint: light-dark(#d9542b, #e0603a);
+  /* The two other castes' own warm hues (#412), off the map alone, where every bee is paint and shape tells caste: the nurses' fill and mark in salmon, light as honey and the same on both sheets; the builders' in umber, a step lighter on the dark sheet. */
+  --nurse: #f2a7a0;
+  --builder: light-dark(#8c6c3c, #957546);
   /* Marks drawn on honey, and on her ground: the same on both sheets, as the honey and her hue are. */
   --on-honey: #22201c;
   --on-her: #f4efe2;

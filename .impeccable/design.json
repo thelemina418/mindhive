@@ -35,7 +35,20 @@
           "oklch(95% 0.137 37)"
         ],
         "dark": "#e0603a",
-        "note": "The bees and the Heart; a caste's mark in the panel."
+        "note": "The bees and the Heart; the soldiers' and the champions' mark and the soldiers' fill in the panel."
+      },
+      "nurse": {
+        "role": "primary",
+        "displayName": "The nurses' salmon",
+        "canonical": "#f2a7a0",
+        "note": "The nurses' fill and mark in the panel, the caste mix and the strip, off the map alone (#412). A light fill, as honey is, with the dark mark on it. The same on both sheets."
+      },
+      "builder": {
+        "role": "primary",
+        "displayName": "The builders' umber",
+        "canonical": "#8c6c3c",
+        "dark": "#957546",
+        "note": "The builders' fill and mark in the panel, the caste mix and the strip, off the map alone (#412). Stands 3:1 off both sheets."
       },
       "ground": {
         "role": "neutral",

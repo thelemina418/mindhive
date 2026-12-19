@@ -21,7 +21,7 @@ const MARKS: Readonly<Record<Mark, preact.JSX.Element>> = {
   champion: <path d={`${STAR}Z`} />,
 };
 
-/** A caste's map mark, small, in paint with an ink outline: a worker a dot, a builder a diamond, a soldier a dart, a nurse a square. Drawn, never read out: the row's name says it. */
+/** A caste's map mark, small, in its caste's own hue with an ink outline (panels.css; #412): a worker a dot, a builder a diamond, a soldier a dart, a nurse a square. Drawn, never read out: the row's name says it. */
 export function CasteMark({ mark }: { mark: Mark }) {
   return (
     <svg class="caste-mark" data-caste={mark} viewBox="-7 -7 14 14" aria-hidden="true">

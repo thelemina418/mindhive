@@ -34,15 +34,29 @@ const PLANET_HUES = [['saturn'], ['jupiter'], ['mars'], ['sun'], ['venus'], ['me
 const mix = (a: string, b: string, share: number): string =>
   `#${[1, 3, 5].map((i) => Math.round(parseInt(a.slice(i, i + 2), 16) * share + parseInt(b.slice(i, i + 2), 16) * (1 - share)).toString(16).padStart(2, '0')).join('')}`;
 
+/** The castes' fills off the map (#412, mark-rows.css): soldiers paint, workers honey, nurses salmon, builders umber. */
+const CASTE_FILLS = ['paint', 'honey', 'nurse', 'builder'] as const;
+
 describe('the sheet’s colours (ADR 0024; #366)', () => {
   it('declares the dance floor’s roles, each for the light sheet and the dark, and no other colour', () => {
-    expect([...tokens.keys()].sort()).toEqual(['ground', 'honey', 'ink', 'on-her', 'on-honey', 'paint', ...PLANET_HUES.map(([p]) => `planet-${p}`), 'soft'].sort());
+    expect([...tokens.keys()].sort()).toEqual(['builder', 'ground', 'honey', 'ink', 'nurse', 'on-her', 'on-honey', 'paint', ...PLANET_HUES.map(([p]) => `planet-${p}`), 'soft'].sort());
     expect(tokens.get('ground')).toEqual({ light: '#f4efe2', dark: '#1c1a16' });
     expect(tokens.get('ink')).toEqual({ light: '#22201c', dark: '#efe8d6' });
     // Honey, and the marks on honey and on her ground, are the same on both sheets.
     // So are the planets' hues, the Almanac's alone.
     for (const [p] of PLANET_HUES) expect(tokens.get(`planet-${p}`)!.light, p).toBe(tokens.get(`planet-${p}`)!.dark);
-    for (const same of ['honey', 'on-honey', 'on-her']) expect(tokens.get(same)!.light, same).toBe(tokens.get(same)!.dark);
+    for (const same of ['honey', 'nurse', 'on-honey', 'on-her']) expect(tokens.get(same)!.light, same).toBe(tokens.get(same)!.dark);
+  });
+
+  it('fills each caste’s bar and mix segment, and its mark, with its own hue, no texture but the champions’ dots (#412)', () => {
+    const rows = css('mark-rows.css').replace(/\/\*[\s\S]*?\*\//g, '');
+    const marks = css('panels.css').replace(/\/\*[\s\S]*?\*\//g, '');
+    for (const [caste, mark, fill] of [['soldiers', 'soldier', 'paint'], ['workers', 'worker', 'honey'], ['nurses', 'nurse', 'nurse'], ['builders', 'builder', 'builder']] as const) {
+      expect(rows, caste).toMatch(new RegExp(`\\.bar\\[data-tone='${caste}'\\] \\.fill,\\s*\\.mix-seg\\[data-caste='${caste}'\\] \\{\\s*background-color: var\\(--${fill}\\);\\s*\\}`));
+      if (mark !== 'soldier') expect(marks, mark).toMatch(new RegExp(`\\.caste-mark\\[data-caste='${mark}'\\] \\{\\s*fill: var\\(--${fill}\\);\\s*\\}`));
+    }
+    expect(marks).toMatch(/\.caste-mark \{[^}]*fill: var\(--paint\);/);
+    expect(rows.match(/gradient\(/g)).toHaveLength(1);
   });
 
   it('follows the system’s setting unless a sheet is picked', () => {
@@ -85,6 +99,23 @@ describe('the sheet’s colours (ADR 0024; #366)', () => {
       expect(contrast(on('paint', sheet), on('ground', sheet))).toBeGreaterThanOrEqual(MARK);
       expect(contrast(on('on-honey', sheet), on('paint', sheet))).toBeGreaterThanOrEqual(MARK);
       expect(contrast(on('on-honey', sheet), on('honey', sheet))).toBeGreaterThanOrEqual(MARK);
+    });
+
+    it('the castes’ fills take the dark mark (3:1): the mix bar’s ink border, a caste mark’s outline on the light sheet', () => {
+      for (const fill of CASTE_FILLS) expect(contrast(on('on-honey', sheet), on(fill, sheet)), fill).toBeGreaterThanOrEqual(MARK);
+    });
+
+    it('the nurses’ salmon is a light fill, as honey is: words in the dark mark on it meet AA', () => {
+      expect(contrast(on('on-honey', sheet), on('nurse', sheet))).toBeGreaterThanOrEqual(AA);
+    });
+
+    it('the builders’ umber stands off the sheet, and the sheet’s ink off it (3:1)', () => {
+      expect(contrast(on('builder', sheet), on('ground', sheet))).toBeGreaterThanOrEqual(MARK);
+      expect(contrast(on('ink', sheet), on('builder', sheet))).toBeGreaterThanOrEqual(MARK);
+    });
+
+    it('a tick on a kept caste’s bar, ink cased in the ground, stands 3:1 off the nurses’ and the builders’ fills', () => {
+      for (const fill of ['nurse', 'builder']) expect(Math.max(contrast(on('ink', sheet), on(fill, sheet)), contrast(on('ground', sheet), on(fill, sheet))), fill).toBeGreaterThanOrEqual(MARK);
     });
 
     it('every shell’s hue stands off the sheet (3:1), and her ground darkens with depth to her heart', () => {

@@ -7012,6 +7012,16 @@ From the author, after #409: the Almanac should carry the planets' colours, the 
 - **`Breathers`** at the history caption's right (a cup and the word, pressed while shown) hides or shows the breathers' rows, remembered by this browser in `localStorage` (`mindhive:history-breathers`), not the save, so no save version moves. It is offered only where the history has a breather; a day's date is written over its first row still shown.
 - **Pace**: nothing moved (UI only; the pace set was not run).
 
+### #412 1. The castes in colour
+
+- **Built**: two warm tokens, `--nurse` (salmon `#f2a7a0`, the same on both sheets) and `--builder` (umber `light-dark(#8c6c3c, #957546)`), in `style.css`, DESIGN.md's frontmatter, `.impeccable/design-full.md` and `.impeccable/design.json`. They fill the nurses' and the builders' bars and mix-bar segments (`mark-rows.css`), on the strip too, where the builders were ink hatched and the nurses plain ink before. A caste's mark (`CasteMark`, `panels.css`) now takes its caste's hue: workers honey, nurses salmon, builders umber, soldiers and champions still paint. The tick on a kept caste's bar is cased in the sheet's ground. DESIGN.md's Side Rule, Row Rule and Tier Rule, and the full file's Colors, Side Rule, caste mix and Tier Rule, say so.
+- **Improvised**:
+  - **Two kinds of fill.** A rose was the first try, but it stood ΔE00 13 from Lilith's magenta, which would break the Side Rule. So the fills differ in lightness as well as hue: salmon is a light fill, as honey is, with the dark mark (`on-honey`) on it at AA; umber is a middle fill that stands 3:1 off both sheets and takes either sheet's ink at 3:1. `sheet.test.ts` checks these, and that every caste fill takes the dark mark at 3:1. `side-hues.test.ts` checks the four caste fills are warm (CIELAB hue 20–100°), at least ΔE00 20 apart and from the ground and the ink, and at least 25 from every shell's hue.
+  - **Names.** The tokens are named for the castes (`nurse`, `builder`); `wax` is a banned token name, and the colours are only the castes'.
+  - **Champions keep ink dotted.** The spec names nurses and builders only. Champions' fill is now the only ink one, and their dots stay.
+  - **The tick is cased** in the ground (`box-shadow`), so it reads over the salmon on the dark sheet, where ink on salmon is 1.6:1.
+  - **The map is unchanged.** Every bee there is paint, its caste told by shape; no texture on the map existed to tell builders from nurses. The Grimoire's caste pictures draw the map's bees, so they stay too.
+- **Pace**: nothing moved (UI only; the pace set was not run). `npm run measure -- --layout` passed.
 ### #412 2. The Almanac in flat colours; time charts fill from the left
 
 - **Built**: the planets' line patterns are gone from the Almanac. A planet's bar under `Planets`, a habit's today bar (`.focus-bar .fill`, was `.hatched`), its strip, a session's block in the day view and its key are flat in `planet-<id>`; `almanac.css`'s `--hatch` masks and `--on-planet`, and `DayView.tsx`'s SVG patterns, `HATCH` names and `ON_PLANET`, are removed. The planet's symbol still names every row, block (above it) and key entry, so hue is never the only sign; the key reads swatch, symbol and name (`☽ Moon`, no longer `☽ Moon · level lines`). DESIGN.md's Side Rule and Almanac lines, and the `.impeccable` mirrors, say so.

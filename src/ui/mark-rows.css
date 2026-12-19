@@ -8,9 +8,10 @@
  * (DESIGN.md, The No-Shift Rule). A row that has no bar (the aim, the
  * allowance, her alarm, a strength kind) keeps the mark's and the name's
  * places and lays the rest out its own way.
- * A caste's fill is told by more than its hue: soldiers paint, workers
- * honey, nurses ink, builders ink hatched, champions ink dotted, and the
- * mix bar's segments wear the same. Tokens are on :root in style.css; what
+ * A caste's fill is its own warm hue (#412): soldiers paint, workers honey,
+ * nurses salmon, builders umber, champions ink dotted, and the mix bar's
+ * segments wear the same. Hue is never the only signal: each row and
+ * segment also carries its caste's mark, a shape of its own. Tokens are on :root in style.css; what
  * only Build and Strength draw (points, kinds, level bars, prices) is in
  * buildings.css.
  */
@@ -189,10 +190,14 @@
   background-color: var(--honey);
 }
 
-/* Builders: ink hatched, so they are told from the nurses' ink beside them. */
+.mark-row .bar[data-tone='nurses'] .fill,
+.mix-seg[data-caste='nurses'] {
+  background-color: var(--nurse);
+}
+
 .mark-row .bar[data-tone='builders'] .fill,
 .mix-seg[data-caste='builders'] {
-  background-image: repeating-linear-gradient(135deg, transparent 0 2px, var(--ground) 2px 3.5px);
+  background-color: var(--builder);
 }
 
 /* Champions: ink dotted. */
@@ -236,7 +241,7 @@
   border-right: 1.5px solid var(--faint);
 }
 
-/* The tick while a session runs: the same line where the slider's thumb stood, drawn and not stepped. */
+/* The tick while a session runs: the same line where the slider's thumb stood, drawn and not stepped. Cased in the sheet's ground, so it reads over a light fill on the dark sheet as over a dark one. */
 .mark-row .bar .tick {
   top: -0.25rem;
   bottom: -0.25rem;
@@ -244,6 +249,7 @@
   width: 2.5px;
   margin-left: -1.25px;
   background: var(--ink);
+  box-shadow: 0 0 0 1px var(--ground);
 }
 
 /* ---------- The mix bar: every bee by caste. ---------- */
