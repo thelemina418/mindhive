@@ -73,6 +73,18 @@
   height: 0.75rem;
 }
 
+/* In a session a tag is no control (#386): what was chosen stays in its place, in soft ink with no outline. */
+.panel :is(.bees, .front) .mark-row .tag.set {
+  border: 1.5px solid transparent;
+  font-weight: 500;
+  color: var(--soft);
+}
+
+/* One that was on keeps the weight it had, so its words stand where they stood. */
+.panel :is(.bees, .front) .mark-row .tag.set[data-on] {
+  font-weight: 600;
+}
+
 /* A mark drawn in solid shapes, not line. */
 :is(.bees, .front) .mark-row .line-mark.solid {
   fill: currentColor;
@@ -184,6 +196,16 @@
   bottom: -0.1875rem;
   right: -1.5px;
   border-right: 1.5px solid var(--faint);
+}
+
+/* The tick while a session runs: the same line where the slider's thumb stood, drawn and not stepped. */
+:is(.bees, .front) .mark-row .bar .tick {
+  top: -0.25rem;
+  bottom: -0.25rem;
+  left: auto;
+  width: 2.5px;
+  margin-left: -1.25px;
+  background: var(--ink);
 }
 
 /*
@@ -329,6 +351,16 @@
   display: inline-flex;
   align-items: center;
   gap: 0.25rem;
+}
+
+/* In a session the aim in effect is one word, under the counts. */
+.panel .aim-row .choice .set {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin-right: calc(var(--steps-place) + 0.5rem);
+  font-size: 0.8125rem;
+  font-weight: 600;
 }
 
 .aim-row .pennant {

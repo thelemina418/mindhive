@@ -54,7 +54,7 @@ function opened() {
       tab.frame(b.now());
       redraw();
       await click('End');
-      await click('Tend');
+      await click('Keep tending');
     },
     redraw,
   };

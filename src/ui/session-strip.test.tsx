@@ -5,7 +5,7 @@ import { signal } from '@preact/signals';
 import { App, type View } from './App';
 import { acted } from '../engine/cadence.test-helper';
 import { lastCell } from '../engine/ground.test-helper';
-import { advanceTo, initialState, type GameState } from '../engine/engine';
+import { advanceTo, bees, initialState, sessionCells, type GameState } from '../engine/engine';
 
 const MIN = 60_000;
 
@@ -32,8 +32,11 @@ const tended = (): GameState => acted(advanceTo(acted(seen(), { type: 'beginFocu
 const inFocus = (played: number): GameState => advanceTo(acted(seen(), { type: 'beginFocus', habit: 'h1', minutes: 25, at: 0 }), played * MIN);
 
 const text = (el: Element | null | undefined) => el?.textContent?.replace(/\s+/g, ' ').trim();
-const view = (root: Element) => root.querySelector('.column .panel.session-view');
-const rows = (root: Element, group: string) => [...root.querySelectorAll(`.column .panel [aria-label="${group}"] .order`)].map((p) => text(p));
+/** The mode the panel is drawn in. */
+const panelMode = (root: Element) => root.querySelector('.column .panel')?.getAttribute('data-mode');
+const bar = (root: Element) => root.querySelector('.top .session-bar')!;
+/** What the session has gained and lost, as the strip reads it. */
+const cells = (root: Element) => [...bar(root).querySelectorAll('.cells p')].map((p) => text(p));
 const line = (root: Element) => root.querySelector<HTMLElement>('main.hive > .session-line')!;
 
 /**
@@ -68,13 +71,13 @@ describe('the map through tending, focus and a breather (#370)', () => {
     expect(tending.room).toEqual(['svg.map', 'div.map-tools', 'div.session-line']);
     // Each mode is entered with no time played, so any difference is the mode's own.
     app.redraw(acted(s, { type: 'beginFocus', habit: null, minutes: 25, at: 30 * MIN }));
-    expect(view(app.root)?.getAttribute('data-mode')).toBe('focus');
+    expect(panelMode(app.root)).toBe('focus');
     expect(mapPlaces(app.root)).toEqual(tending);
     app.redraw(acted(s, { type: 'takeBreather', at: 30 * MIN }));
-    expect(view(app.root)?.getAttribute('data-mode')).toBe('breather');
+    expect(panelMode(app.root)).toBe('breather');
     expect(mapPlaces(app.root)).toEqual(tending);
     app.redraw(s);
-    expect(view(app.root)).toBeNull();
+    expect(panelMode(app.root)).toBe('tending');
     expect(mapPlaces(app.root)).toEqual(tending);
   });
 
@@ -87,36 +90,42 @@ describe('the map through tending, focus and a breather (#370)', () => {
   });
 });
 
-describe('the session view (#370)', () => {
-  it('holds the clock, large, with what it counts, the habit and the plan, in the panel’s box', () => {
+describe('a session on the strip (ADR 0025, Focus keeps the panel; #386)', () => {
+  it('has the screen’s one clock, with the habit, its planet and the plan once, in the session’s control', () => {
     const app = draw(inFocus(10));
-    const session = app.root.querySelector('.column .panel [aria-label="Session"]')!;
-    expect(text(session.querySelector('.section-head'))).toBe('Session · Time left');
-    expect(text(session.querySelector('.big-clock'))).toBe('15:00');
-    // The same reading as the session's control, which is the timer and the pause.
-    expect(text(app.root.querySelector('.session-bar [role="timer"]'))).toBe('15:00');
     expect(app.root.querySelectorAll('[role="timer"]')).toHaveLength(1);
-    expect(rows(app.root, 'Session')).toEqual(['Habit · Writing ☽', 'Plan · 25 min · banks a 5 min breather']);
+    expect(text(bar(app.root).querySelector('[role="timer"]'))).toBe('15:00');
+    // No second clock, in the panel or on the session's line, and the plan written nowhere else.
+    expect(app.root.querySelector('.column .panel')?.textContent).not.toMatch(/\d:\d\d/);
+    expect(line(app.root).textContent).not.toMatch(/\d:\d\d/);
+    expect([...app.root.querySelectorAll('.plan')].map((p) => text(p))).toEqual(['Writing ☽ · 25 min']);
+    expect(app.root.querySelector('.frame')?.textContent).not.toContain('Writing');
+    // A long name is the part that clips: the planet and the length stand after it, apart.
+    expect([...bar(app.root).querySelectorAll('.plan > *')].map((p) => [p.className, p.textContent])).toEqual([['habit', 'Writing'], ['rest', ' ☽ · 25 min']]);
   });
 
-  it('reads what the session has gained, built and lost, each row there from its first second', () => {
+  it('reads the cells gained and lost beside the clock, there from the first second', () => {
     const app = draw(inFocus(0));
-    expect(rows(app.root, 'Gained')).toEqual(['Cells · 0 · ground 4 → 4', 'Honey · 0 · made', 'Bees · 0 · hatched']);
-    expect(rows(app.root, 'Built')).toEqual(['Cell levels · 0', 'Buildings · 0', 'Building levels · 0']);
-    expect(rows(app.root, 'Lost')).toEqual(['Cells · 0', 'Buildings · 0']);
-    const first = [...app.root.querySelectorAll('.column .panel .order .name')].map((n) => text(n));
-    app.redraw(inFocus(20));
-    expect([...app.root.querySelectorAll('.column .panel .order .name')].map((n) => text(n))).toEqual(first);
-    expect(rows(app.root, 'Gained')[1]).toMatch(/^Honey · [1-9][\d  ]* · made$/);
+    expect(cells(app.root)).toEqual(['Gained · 0 cells', 'Lost · 0 cells']);
+    // The full tally is the report's: the strip has these two readouts and no other.
+    expect([...bar(app.root).querySelectorAll('.bar-row > *')].map((el) => el.className)).toEqual(['bar-side', 'cells', 'bar-main']);
+    app.redraw(advanceTo(acted(seen(), { type: 'beginFocus', habit: null, minutes: null, at: 0 }), 30 * MIN));
+    expect(cells(app.root)[0]).toMatch(/^Gained · ([2-9]|\d\d) cells$/);
+    expect(cells(app.root)[1]).toBe('Lost · 0 cells');
   });
 
-  it('says so in overrun, on the clock’s word and on the line, which stays full', () => {
+  it('says one cell as `1 cell`', () => {
+    const one = Array.from({ length: 40 }, (_, m) => advanceTo(acted(seen(), { type: 'beginFocus', habit: null, minutes: null, at: 0 }), m * MIN)).find((s) => sessionCells(s).gained === 1);
+    expect(one).toBeDefined();
+    expect(cells(draw(one!).root)[0]).toBe('Gained · 1 cell');
+  });
+
+  it('says so in overrun, on the clock and on the line, which stays full', () => {
     const app = draw(inFocus(24));
     expect(Number(line(app.root).getAttribute('aria-valuenow'))).toBe(96);
     expect(line(app.root).hasAttribute('data-overrun')).toBe(false);
     app.redraw(inFocus(28));
-    expect(text(app.root.querySelector('.column .panel [aria-label="Session"] .section-head'))).toBe('Session · Overrun');
-    expect(text(app.root.querySelector('.big-clock'))).toBe('+3:00');
+    expect(text(bar(app.root).querySelector('[role="timer"]'))).toBe('+3:00');
     expect(line(app.root).getAttribute('data-overrun')).toBe('true');
     expect(line(app.root).getAttribute('aria-valuenow')).toBe('100');
     expect(line(app.root).querySelector<HTMLElement>('.rule')?.style.getPropertyValue('--run')).toBe('1');
@@ -125,28 +134,61 @@ describe('the session view (#370)', () => {
     expect(line(app.root).querySelector<HTMLElement>('.rule')?.style.getPropertyValue('--run')).toBe('1');
   });
 
-  it('says paused while the session is paused, and elapsed in an untimed one, whose line has no length to fill', () => {
+  it('holds the clock while paused, its button then `Resume`, and counts an untimed session up, whose line has no length to fill', () => {
     const app = draw(acted(inFocus(10), { type: 'pause', at: 10 * MIN }));
-    expect(text(app.root.querySelector('.column .panel [aria-label="Session"] .section-head'))).toBe('Session · Paused');
+    expect(bar(app.root).getAttribute('data-mode')).toBe('paused');
+    expect(bar(app.root).querySelector('button.clock')?.getAttribute('aria-label')).toBe('Resume');
+    expect(text(bar(app.root).querySelector('[role="timer"]'))).toBe('15:00');
     app.redraw(advanceTo(acted(seen(), { type: 'beginFocus', habit: null, minutes: null, at: 0 }), 10 * MIN));
-    expect(text(app.root.querySelector('.column .panel [aria-label="Session"] .section-head'))).toBe('Session · Elapsed');
-    expect(text(app.root.querySelector('.big-clock'))).toBe('10:00');
-    expect(rows(app.root, 'Session')).toEqual(['Habit · none', 'Plan · untimed · banks a 5 min breather']);
+    expect(text(bar(app.root).querySelector('[role="timer"]'))).toBe('10:00');
+    expect(text(bar(app.root).querySelector('.plan'))).toBe('No habit · untimed');
     expect(text(line(app.root).querySelector('.length'))).toBe('untimed');
     expect(line(app.root).hasAttribute('aria-valuenow')).toBe(false);
     expect(line(app.root).querySelector<HTMLElement>('.rule')?.style.getPropertyValue('--run')).toBe('0');
   });
 
-  it('is the breather’s in a breather: its clock, its length, and the line filling over it', () => {
+  it('is the breather’s in a breather: the mode named, its clock, the cells since it was taken, `Return early`, and the line filling over it', () => {
     const s = acted(tended(), { type: 'takeBreather', at: 30 * MIN });
     const app = draw(s);
     const length = s.breather!.length;
-    expect(text(app.root.querySelector('.column .panel [aria-label="Breather"] .section-head'))).toBe('Breather · Time left');
-    expect(rows(app.root, 'Breather')[0]).toMatch(new RegExp(`^Length · ${Math.round(length / 60)} min · the hive plays ×[\\d.]+$`));
+    expect(bar(app.root).getAttribute('data-mode')).toBe('breather');
+    expect(text(bar(app.root).querySelector('.mode'))).toBe('Breather');
+    expect(app.root.querySelectorAll('[role="timer"]')).toHaveLength(1);
+    expect(text(bar(app.root).querySelector('[role="timer"]'))).toBe(`${Math.round(length / 60)}:00`);
+    expect(cells(app.root)).toEqual(['Gained · 0 cells', 'Lost · 0 cells']);
+    expect([...bar(app.root).querySelectorAll('button')].map((b) => text(b))).toEqual(['Return early']);
     expect(line(app.root).getAttribute('aria-label')).toBe('Breather');
+    expect(text(line(app.root).querySelector('.length'))).toBe(`${Math.round(length / 60)} min`);
     expect(line(app.root).getAttribute('aria-valuenow')).toBe('0');
     app.redraw(advanceTo(s, 30 * MIN + (length / 2) * 1000));
     expect(line(app.root).getAttribute('aria-valuenow')).toBe('50');
+  });
+});
+
+describe('the caste mix on the strip (ADR 0025, Focus keeps the panel; #386)', () => {
+  const strip = (root: Element) => root.querySelector('.top .ledger[data-slot="bees"] .mix-strip');
+  const segments = (root: Element) => [...strip(root)!.querySelectorAll<HTMLElement>('.mix-seg')].map((el) => [el.getAttribute('data-caste'), Number(el.style.flexGrow)]);
+
+  it('is a small bar under the bee count, a segment a caste as wide as its share, read out in words', () => {
+    const s = tended();
+    const b = bees(s);
+    const app = draw(s);
+    expect(strip(app.root)?.getAttribute('role')).toBe('img');
+    expect(strip(app.root)?.getAttribute('aria-label')).toBe(`soldiers ${b.soldiers}, workers ${b.workers}, builders ${b.builders}`);
+    expect(segments(app.root)).toEqual([['soldiers', b.soldiers], ['workers', b.workers], ['builders', b.builders]]);
+    // The count is still the slot's figure, read first.
+    expect(text(app.root.querySelector('.top .ledger[data-slot="bees"] .figure'))).toBe(String(b.total));
+  });
+
+  it('is there in tending, in focus and in a breather alike, and not in the bivouac', () => {
+    const s = tended();
+    const app = draw(s);
+    app.redraw(acted(s, { type: 'beginFocus', habit: null, minutes: 25, at: 30 * MIN }));
+    expect(strip(app.root)).not.toBeNull();
+    app.redraw(acted(s, { type: 'takeBreather', at: 30 * MIN }));
+    expect(strip(app.root)).not.toBeNull();
+    const fell = acted(advanceTo(acted(advanceTo(lastCell(), 0), { type: 'seeOpening', at: 0 }, { type: 'beginFocus', habit: null, minutes: 10, at: 0 }), 10 * MIN), { type: 'endFocus', at: 10 * MIN });
+    expect(strip(draw(acted(fell, { type: 'dismiss', at: 10 * MIN }, { type: 'swarm', at: 10 * MIN })).root)).toBeNull();
   });
 });
 

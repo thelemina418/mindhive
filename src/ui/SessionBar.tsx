@@ -1,5 +1,5 @@
 import type { Signal } from '@preact/signals';
-import { breatherLength, elapsedSeconds, habitById, inBivouac, pastPlanSeconds, permits, PLANET_SYMBOL, plannedBegin, remainingSeconds, type Action, type GameState } from '../engine/engine';
+import { breatherLength, elapsedSeconds, habitById, inBivouac, pastPlanSeconds, permits, PLANET_SYMBOL, plannedBegin, remainingSeconds, sessionCells, type Action, type GameState } from '../engine/engine';
 import { sender } from './send';
 import { BeginFocusDialog, isOpen, reopenDraft, type BeginDraft } from './BeginFocusDialog';
 import { timer, wholeMinutes } from './format';
@@ -15,12 +15,31 @@ export function focusClock(state: GameState): string {
   return past > 0 ? `+${timer(Math.floor(past))}` : timer(remainingSeconds(state));
 }
 
-/** The plan as the session's control shows it, `Writing ☽ · 50 min`, or null while it is unset. */
-export function planLabel(state: GameState): string | null {
+/** The plan in its two parts: the habit's name, which a long one clips, and what always shows after it, its planet and the length. Null while the plan is unset. */
+function planParts(state: GameState): { habit: string; rest: string } | null {
   const planned = plannedBegin(state);
   if (!planned) return null;
   const h = habitById(state, planned.habit);
-  return `${h ? `${h.name} ${PLANET_SYMBOL[h.planet]}` : 'No habit'} · ${planned.minutes === null ? 'untimed' : `${planned.minutes} min`}`;
+  const length = planned.minutes === null ? 'untimed' : `${planned.minutes} min`;
+  return { habit: h ? h.name : 'No habit', rest: `${h ? ` ${PLANET_SYMBOL[h.planet]}` : ''} · ${length}` };
+}
+
+/** The plan as the session's control shows it, `Writing ☽ · 50 min`, or null while it is unset. */
+export function planLabel(state: GameState): string | null {
+  const parts = planParts(state);
+  return parts && parts.habit + parts.rest;
+}
+
+/** The plan's words: a habit's name too long for its place is clipped, its planet and the length never. */
+function Plan({ state }: { state: GameState }) {
+  const parts = planParts(state);
+  if (!parts) return null;
+  return (
+    <>
+      <span class="habit">{parts.habit}</span>
+      <span class="rest">{parts.rest}</span>
+    </>
+  );
 }
 
 /**
@@ -32,6 +51,40 @@ function ClockMark({ paused }: { paused: boolean }) {
     <svg class="mark" data-mark={paused ? 'resume' : 'pause'} viewBox="0 0 12 12" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1">
       {paused ? <path d="M3.5 2 L10 6 L3.5 10 Z" stroke-linejoin="miter" /> : <path d="M4 2 V10 M8 2 V10" />}
     </svg>
+  );
+}
+
+/** A breather: a cup, steaming. */
+function Cup() {
+  return (
+    <svg class="cup" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M2 5.5h9v4.5a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3zM11 6.5h1.5a1.75 1.75 0 0 1 0 3.5H11M5 1.25v2M8 1.25v2" />
+    </svg>
+  );
+}
+
+const cells = (n: number): string => `${n} ${n === 1 ? 'cell' : 'cells'}`;
+
+/**
+ * What the session has gained and lost, in cells, beside its clock (ADR
+ * 0025, Focus keeps the panel): two short readouts, there from the first
+ * second at 0, in a place of one width. The full tally is the return report's.
+ */
+function Cells({ state }: { state: GameState }) {
+  const c = sessionCells(state);
+  return (
+    <div class="cells">
+      <p>
+        <span class="name">Gained</span>
+        <span class="sep"> · </span>
+        <span class="value">{cells(c.gained)}</span>
+      </p>
+      <p>
+        <span class="name">Lost</span>
+        <span class="sep"> · </span>
+        <span class="value">{cells(c.lost)}</span>
+      </p>
+    </div>
   );
 }
 
@@ -49,10 +102,14 @@ export interface SessionBarProps {
  * in every mode (The No-Shift Rule). In tending it is `Begin focus`, the plan
  * written under its words (`Writing ☽ · 50 min`): with the plan complete,
  * Begin focus starts it at once and the mark beside it drops the sheet to
- * change it; without one, Begin focus drops the sheet. With a breather
- * banked, `Take breather · 10 min` stands at its left, in room that is the
- * strip's own while none is. In a session the block holds the clock, which
- * pauses and resumes, the plan under it, and `End`; while a breather runs it
+ * change it; without one, Begin focus drops the sheet. A banked breather is
+ * a cup and its minutes at its left (ADR 0025, The breather; #386), a button
+ * named `Take breather · 10 min`, in a place of one width that is the strip's
+ * own while none is banked: Begin focus takes what the place leaves and
+ * clips its plan, so neither is ever pushed out of the block. In a session
+ * the block holds the screen's one clock, which pauses and resumes, the
+ * habit with its planet and the plan under it, once, what the session has
+ * gained and lost in cells (`Cells`), and `End`; while a breather runs it
  * is in breather (`BreatherBar`), and the map stays live beneath it. The
  * honesty report and the return report that follow End are a modal over the
  * whole screen (`Reports`); Begin focus waits for them.
@@ -72,8 +129,11 @@ export function SessionBar({ state: s, dispatch, now, begin }: SessionBarProps) 
               <ClockMark paused={s.session.paused} />
               <span role="timer">{focusClock(s)}</span>
             </button>
-            <p class="plan">{plan ?? ''}</p>
+            <p class="plan">
+              <Plan state={s} />
+            </p>
           </div>
+          <Cells state={s} />
           <div class="bar-main">
             <button type="button" class="end" onClick={() => dispatch({ type: 'endFocus', at: now() })}>
               End
@@ -98,11 +158,11 @@ export function SessionBar({ state: s, dispatch, now, begin }: SessionBarProps) 
   return (
     <section class="session-bar" aria-label="Session" data-mode={s.session.mode}>
       <div class="bar-row">
-        <div class="bar-side">
+        {/* The banked breather's place, kept while none is banked. */}
+        <div class="bar-cup">
           {banked !== null && (
-            <button type="button" class="take-breather" disabled={permits(s, { type: 'takeBreather' }) !== true} onClick={() => dispatch({ type: 'takeBreather', at: now() })}>
-              <span>Take breather</span>
-              <span class="sep"> · </span>
+            <button type="button" class="take-breather" aria-label={`Take breather · ${wholeMinutes(banked)} min`} disabled={permits(s, { type: 'takeBreather' }) !== true} onClick={() => dispatch({ type: 'takeBreather', at: now() })}>
+              <Cup />
               <span class="sub">{`${wholeMinutes(banked)} min`}</span>
             </button>
           )}
@@ -114,7 +174,7 @@ export function SessionBar({ state: s, dispatch, now, begin }: SessionBarProps) 
             </button>
             {/* The plan, written on the button under its words, and read after its name as what it begins. */}
             <span class="plan" id="session-plan">
-              {plan ?? ''}
+              <Plan state={s} />
             </span>
             {planned && (
               <button type="button" class="plan-toggle" disabled={!may} aria-label="Change plan" aria-expanded={sheet !== null} onClick={() => (begin.value = sheet ? null : reopenDraft(s, begin.value))}>
@@ -143,8 +203,9 @@ interface ControlProps {
 
 /**
  * The session's control while a breather runs (spec 03, Breather): the mode
- * named, `Breather`, its clock counting down the time left, and its one
- * action, `Return early`. It is a mode of the control, not a screen: the map,
+ * named, `Breather`, its clock counting down the time left, what the hive
+ * has gained and lost in cells since it was taken, and its one action,
+ * `Return early`. It is a mode of the control, not a screen: the map,
  * ledger and Inspector stay live beneath it, and stepping away is the player's choice.
  */
 function BreatherBar({ state: s, dispatch, now }: ControlProps) {
@@ -158,6 +219,7 @@ function BreatherBar({ state: s, dispatch, now }: ControlProps) {
           </p>
           <p class="plan mode">Breather</p>
         </div>
+        <Cells state={s} />
         <div class="bar-main">
           <button type="button" class="return-early" onClick={() => dispatch({ type: 'endBreather', at: now() })}>
             Return early

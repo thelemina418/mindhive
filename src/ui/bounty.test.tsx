@@ -84,7 +84,7 @@ describe('tribute on screen (spec 06, Tribute)', () => {
     const app = play(lastCell());
     app.session(10);
     app.pass(MIN);
-    const tend = [...app.root.querySelectorAll('.report-actions button')].find((b) => text(b) === 'Tend') as HTMLButtonElement | undefined;
+    const tend = [...app.root.querySelectorAll('.report-actions button')].find((b) => text(b) === 'Keep tending') as HTMLButtonElement | undefined;
     tend!.click();
     app.pass(16);
     app.session(60);

@@ -39,12 +39,14 @@ describe('the layout check (#299)', () => {
     expect(text).toContain('Inspector, in focus (0.10 s, 2 frames): was 100.0×20.0 at (0.0, 210.0), now missing');
   });
 
-  it('lets a region of tending alone leave in focus (#370), and still holds it to its box whenever it is there', () => {
-    const away = checkLayout([sample('tending', 0, '9 · +1.0/s'), sample('focus', 100, '10 · +1.0/s', { 'front slot': null }), sample('tending after focus', 200, '10 · +1.0/s')]);
-    expect(away.shifts).toEqual([]);
-    const back = checkLayout([sample('tending', 0, '9 · +1.0/s'), sample('focus', 100, '10 · +1.0/s', { 'front slot': null }), sample('tending after focus', 200, '10 · +1.0/s', { 'front slot': box(4, 120) })]);
-    expect(back.shifts.map((s) => [s.region, s.step])).toEqual([['front slot', 'tending after focus']]);
-    // The panel's box is the session view's in focus: it may not leave.
+  it('holds the panel’s groups and the front’s word through focus: the panel is the tending panel there, and none may leave (#386)', () => {
+    const away = checkLayout([sample('tending', 0, '9 · +1.0/s'), sample('focus', 100, '10 · +1.0/s', { 'front slot': null, 'Bees group': null }), sample('tending after focus', 200, '10 · +1.0/s')]);
+    expect(away.shifts.map((s) => [s.region, s.step, s.now])).toEqual([
+      ['front slot', 'focus', null],
+      ['Bees group', 'focus', null],
+    ]);
+    const moved = checkLayout([sample('tending', 0, '9 · +1.0/s'), sample('focus', 100, '10 · +1.0/s', { 'Front group': box(0, 400, 100, 26) })]);
+    expect(moved.shifts.map((s) => s.region)).toEqual(['Front group']);
     expect(checkLayout([sample('tending', 0, '9 · +1.0/s'), sample('focus', 100, '10 · +1.0/s', { panel: null })]).shifts.map((s) => s.region)).toEqual(['panel']);
   });
 

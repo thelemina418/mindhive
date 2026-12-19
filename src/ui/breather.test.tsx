@@ -74,7 +74,7 @@ async function banked() {
   app.tab.dispatch({ type: 'beginFocus', habit: null, minutes: 50, at: b.now() });
   app.pass(50 * MIN);
   await app.press('End');
-  await app.press('Tend');
+  await app.press('Keep tending');
   return { b, open, app };
 }
 
@@ -159,7 +159,7 @@ describe('the full loop on a fake clock (spec 03, Acceptance)', () => {
     expect(app.root.querySelector('[aria-label="Honesty report"]')).not.toBeNull();
     await app.press('Working');
     expect(reportLines(app.root)).toContain('Breather banked · 8 min');
-    await app.press('Tend');
+    await app.press('Keep tending');
     expect(app.tab.state.value.session.mode).toBe('tending');
     await app.press('Take breather · 8 min');
     expect(breather(app.root)).not.toBeNull();

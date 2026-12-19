@@ -119,16 +119,24 @@ describe('the orders, the Bees and Front groups (spec 04, Orders; ADR 0025, #383
     expect(control(game.root, 'heart')?.getAttribute('aria-pressed')).toBe('true');
   });
 
-  it('draws no control of an order in focus: the orders are read in one line of the session view, and wait for tending (#370)', () => {
+  it('draws no control of an order in focus: the rows stay, their bars live and what was chosen read in its place, and the orders wait for tending (ADR 0025, #386)', () => {
     const game = play();
+    const rows = () => [...game.root.querySelectorAll('.column .panel .mark-row')].map((r) => r.getAttribute('data-row') ?? r.className);
+    const tending = rows();
+    expect(game.root.querySelector('.column .panel .tick-range')).not.toBeNull();
     game.host.dispatch({ type: 'beginFocus', habit: 'h1', minutes: 25, at: 0 });
     game.pass(1000);
     expect(game.host.state.value.session.mode).toBe('focus');
     expect(buttonsIn(game.root)).toEqual([]);
     expect(game.root.querySelectorAll('.column .panel :is(button, input, select)')).toHaveLength(0);
-    const orders = game.root.querySelector('.column .panel [aria-label="Orders"]')!;
-    expect(orders.querySelector('.section-head')?.textContent).toBe('Orders · set in tending');
-    expect(orders.querySelector('.standing-orders')?.textContent).toBe('Soldiers 40% · Aim wide');
+    // The same rows in the same order, each still read in full.
+    expect(rows()).toEqual(tending);
+    expect(readouts(game.root)[0]).toMatch(/^Soldiers · 40% · /);
+    // The aim in effect is one word where its choices were; what a kept caste is hatched to is a tick drawn on its bar.
+    expect(game.root.querySelector('.panel .aim-row .choice')?.textContent).toBe('wide');
+    expect(game.root.querySelector('.panel .aim-row .choice')?.getAttribute('aria-label')).toMatch(/^Aim · wide · /);
+    expect(rowOf(game.root, 'builders')?.querySelector<HTMLElement>('.bar .tick')?.style.left).toBe('100.00%');
+    expect(rowOf(game.root, 'soldiers')?.querySelector('.steps')?.children).toHaveLength(0);
     // The engine refuses an order sent in focus all the same.
     game.host.dispatch({ type: 'setAim', aim: 'heart', at: 1000 });
     expect(game.host.state.value.orders.aim).toBe('wide');

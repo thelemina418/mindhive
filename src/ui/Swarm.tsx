@@ -1,7 +1,8 @@
 /**
  * Swarm (spec 06, UI): a tending control at the foot of the tending panel,
  * under its groups (#322), shown once any shell has fallen (`showsSwarm`) and
- * drawn disabled while `permits` waits (focus, a breather, a report owed).
+ * drawn disabled while a report is owed; while a focus session or a breather
+ * runs it is gone, its room kept (ADR 0025, Focus keeps the panel; #386).
  * The royal jelly held stands at its left (`Royal jelly · 12`; it left the
  * top strip, #368), once any has been (`showsJelly`). From a fallen shell it swarms at once. From one
  * still standing it asks once, in one line in its place (`Swarm · Gamaliel
@@ -11,6 +12,7 @@
 import { useSignal } from '@preact/signals';
 import { permits, showsJelly, swarmAsks, type Action, type GameState } from '../engine/engine';
 import { fmt } from '../engine/num';
+import { inSession, StandIn } from './MarkRow';
 import { sender } from './send';
 
 export interface SwarmProps {
@@ -52,9 +54,13 @@ export function Swarm({ state: s, dispatch, now }: SwarmProps) {
   return (
     <p class="swarm-row">
       <Jelly state={s} />
-      <button type="button" class="swarm" disabled={!may} onClick={() => (ask === null ? send({ type: 'swarm' }) : (asking.value = true))}>
-        Swarm
-      </button>
+      {inSession(s) ? (
+        <StandIn class="swarm">Swarm</StandIn>
+      ) : (
+        <button type="button" class="swarm" disabled={!may} onClick={() => (ask === null ? send({ type: 'swarm' }) : (asking.value = true))}>
+          Swarm
+        </button>
+      )}
     </p>
   );
 }

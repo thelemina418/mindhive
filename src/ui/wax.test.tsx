@@ -105,9 +105,11 @@ describe('the wax rows of the Front group (spec 04, Orders, Walls to keep; #368)
     expect(app.host.state.value.orders.keep).toBe(2);
     app.host.dispatch({ type: 'beginFocus', habit: 'h1', minutes: 25, at: 16 });
     app.pass(16);
-    // In focus the order is read, not set (#370): no −/+ pair and no `every`, the number kept in the session view's line of orders.
-    expect(section(app.root)).toBeNull();
-    expect(app.root.querySelector('.column .panel .standing-orders')?.textContent).toBe('Soldiers 40% · Aim wide · Walls kept 2');
+    // In focus the order is read, not set (ADR 0025, #386): the row stays with its bar and the number kept, and no −/+ pair and no `every`.
+    expect(section(app.root)!.querySelectorAll('button')).toHaveLength(0);
+    expect(section(app.root)!.querySelector('.tag')).toBeNull();
+    expect(section(app.root)!.getAttribute('aria-label')).toMatch(/^Walls kept · 2 /);
+    expect(text(section(app.root)!.querySelector('.count'))).toMatch(/^2 \/ \d$/);
   });
 });
 
@@ -146,8 +148,9 @@ describe('push back on the map (spec 02, The tended hive, Push back)', () => {
     expect(husk!.querySelector('.target')).not.toBeNull();
     // No word is written for it.
     expect(text(husk)).toBe('');
-    // The time to the one after it is the map's to show in focus too, in her heart; the session view counts what her husks cost.
+    // The time to the one after it is the map's to show in focus too, in her heart; the strip counts the cells lost, and her alarm stays in the panel.
     expect(text(mapMark(app.root, '.number.due'))).toMatch(/^\d:\d\d$/);
-    expect([...app.root.querySelectorAll('.column .panel [data-tally="lost"] .order')].map((l) => text(l))).toEqual(['Cells · 0 · 0 to her husks', 'Buildings · 0', 'Walls · 0 · emptied by her husks']);
+    expect([...app.root.querySelectorAll('.session-bar .cells p')].map((l) => text(l))).toEqual(['Gained · 0 cells', 'Lost · 0 cells']);
+    expect(app.root.querySelector('.column .panel .alarm-row')).not.toBeNull();
   });
 });

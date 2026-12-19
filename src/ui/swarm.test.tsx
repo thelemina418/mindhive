@@ -79,7 +79,7 @@ async function afterTheFall(app: ReturnType<ReturnType<typeof inBrowser>['open']
   app.begin();
   app.pass(10 * MIN);
   await app.click('End');
-  await app.click('Tend');
+  await app.click('Keep tending');
 }
 
 beforeEach(() => {
@@ -98,7 +98,7 @@ describe('the Swarm control (spec 06, UI)', () => {
     app.begin();
     app.pass(10 * MIN);
     await app.click('End');
-    await app.click('Tend');
+    await app.click('Keep tending');
     expect(buttonNamed(app.root, 'Swarm')).toBeUndefined();
   });
 

@@ -40,8 +40,9 @@ describe('the top strip (#368)', () => {
     const root = draw(after());
     expect([...root.querySelectorAll('.top > *, .top .standing > *')].map((e) => e.className)).toEqual(['standing', 'ledgers', 'goal', 'views', 'session-bar']);
     expect([...root.querySelectorAll('.top .ledger')].map((l) => l.getAttribute('data-slot'))).toEqual(['honey', 'bees']);
-    // The bee count alone: the castes are the panel's Bees group.
+    // The bee count, and under it the caste mix as a small drawn bar with no words of its own (#386).
     expect(text(root.querySelector('.top [data-slot="bees"]'))).toMatch(/^Bees · \d+$/);
+    expect(root.querySelector('.top [data-slot="bees"] .mix-strip')?.getAttribute('aria-label')).toMatch(/^soldiers \d+, workers \d+/);
     expect(text(root.querySelector('.top [data-slot="honey"]'))).toMatch(/^Honey · [\d\s]+ · \+[\d.]+\/s$/);
     // The front's word, the Inspector and the planet row left it.
     expect(root.querySelector('.top [data-slot="front"], .top .inspector, .top .planet-row')).toBeNull();
@@ -62,6 +63,10 @@ describe('the top strip (#368)', () => {
     const focus = draw(acted(after(), { type: 'beginFocus', habit: null, minutes: null, at: 50 * MIN }));
     expect([...focus.querySelectorAll('.session-bar button')].map(named)).toEqual(['Pause', 'End']);
     for (const root of [tending, focus]) expect(root.querySelector('.top > .session-bar > .bar-row')).not.toBeNull();
+    // The banked breather is a cup and its minutes, in a place the row keeps while none is banked (ADR 0025, The breather; #386).
+    const cup = tending.querySelector('.session-bar .bar-cup > .take-breather')!;
+    expect([cup.querySelector('svg.cup')?.getAttribute('aria-hidden'), text(cup)]).toEqual(['true', '10 min']);
+    expect(draw(seen()).querySelector('.session-bar .bar-cup')?.children).toHaveLength(0);
   });
 });
 

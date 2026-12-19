@@ -19,12 +19,15 @@
  *              beside it.
  *
  * A cell's own walls and wax are that cell's reading, in the Inspector
- * (`wallsRow`). Every control asks `permits`, so all are drawn unavailable
- * in focus; the bars and numbers stay live.
+ * (`wallsRow`). Every control asks `permits`. While a focus session or a
+ * breather runs the controls are gone and their room kept (ADR 0025, Focus
+ * keeps the panel; #386): the bars and numbers stay live, the aim in effect
+ * is one word where its choices were, and `every` and the training stay as
+ * plain marks while they are on.
  */
 import { aimInEffect, AIMS, alarmReadout, bees, championsReadout, frontWord, keepReadout, ordersReadout, permits, room, showsChampions, waitsFor, wallsCapNow, type Action, type GameState, type Intent } from '../engine/engine';
 import { CasteMark } from './CasteMark';
-import { Bar, MarkRow, share, Steps } from './MarkRow';
+import { Bar, inSession, MarkRow, share, Steps, Tag } from './MarkRow';
 import { useRows } from './PanelRows';
 import { Pennant } from './Pennant';
 import { sender } from './send';
@@ -88,17 +91,25 @@ function AimRow({ state: s, send }: { state: GameState; send: (intent: Intent) =
       </span>
       <span class="name">{r.name}</span>
       <span class="choice" role="group" aria-label={`${r.name} · ${r.value} · ${r.effect}`}>
-        {AIMS.map((aim) => {
-          const intent: Intent = { type: 'setAim', aim };
-          const chosen = inEffect === aim;
-          return (
-            // Each word names itself too: pointing at one rings the cells it would rank first. Rally with no marker in effect is unavailable, in its place.
-            <button key={aim} type="button" aria-pressed={chosen} disabled={waits || (!chosen && permits(s, intent) !== true)} onClick={() => permits(s, intent) === true && send(intent)} {...ring(`aim:${aim}`)}>
-              {aim === 'rally' && <Pennant />}
-              {aim}
-            </button>
-          );
-        })}
+        {inSession(s) && (
+          // In a session the aim is read, not chosen: the one in effect, in its words.
+          <b class="set" aria-hidden="true">
+            {inEffect === 'rally' && <Pennant />}
+            {inEffect}
+          </b>
+        )}
+        {!inSession(s) &&
+          AIMS.map((aim) => {
+            const intent: Intent = { type: 'setAim', aim };
+            const chosen = inEffect === aim;
+            return (
+              // Each word names itself too: pointing at one rings the cells it would rank first. Rally with no marker in effect is unavailable, in its place.
+              <button key={aim} type="button" aria-pressed={chosen} disabled={waits || (!chosen && permits(s, intent) !== true)} onClick={() => permits(s, intent) === true && send(intent)} {...ring(`aim:${aim}`)}>
+                {aim === 'rally' && <Pennant />}
+                {aim}
+              </button>
+            );
+          })}
       </span>
     </div>
   );
@@ -118,17 +129,19 @@ function Champions({ state: s, send }: { state: GameState; send: (intent: Intent
       mark={<CasteMark mark="champion" />}
       name="Champions"
       tag={
-        <button type="button" class="tag" aria-label="Train champions by themselves in a session" aria-pressed={s.orders.train} disabled={permits(s, training) !== true} onClick={() => send(training)}>
+        <Tag s={s} label="Train champions by themselves in a session" on={s.orders.train} disabled={permits(s, training) !== true} onClick={() => send(training)}>
           {TURNS}
-        </button>
+        </Tag>
       }
       bar={<Bar fill={share(held, roomFor)} tone="champions" />}
       count={String(held)}
       of={`/ ${roomFor}`}
       steps={
-        <button type="button" class="train" aria-label={`Train a champion for ${r.price} honey`} disabled={permits(s, { type: 'train' }) !== true} onClick={() => send({ type: 'train' })}>
-          Train <span class="price">{r.price}</span>
-        </button>
+        !inSession(s) && (
+          <button type="button" class="train" aria-label={`Train a champion for ${r.price} honey`} disabled={permits(s, { type: 'train' }) !== true} onClick={() => send({ type: 'train' })}>
+            Train <span class="price">{r.price}</span>
+          </button>
+        )
       }
     />
   );
@@ -154,9 +167,9 @@ function Walls({ state: s, send }: { state: GameState; send: (intent: Intent) =>
         mark={WALL}
         name="Walls"
         tag={
-          <button type="button" class="tag" aria-label="Keep every wall a cell can hold" aria-pressed={keep === 'all'} disabled={permits(s, every) !== true} onClick={() => send(every)}>
+          <Tag s={s} label="Keep every wall a cell can hold" on={keep === 'all'} disabled={permits(s, every) !== true} onClick={() => send(every)}>
             every
-          </button>
+          </Tag>
         }
         bar={<Bar fill={share(kept, cap)} />}
         count={String(Math.min(kept, cap))}

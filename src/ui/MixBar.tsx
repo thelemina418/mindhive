@@ -35,3 +35,21 @@ export function MixBar({ state }: { state: GameState }) {
     </div>
   );
 }
+
+/**
+ * The caste mix on the top strip, under the bee count, at all times (ADR
+ * 0025, Focus keeps the panel; #386): the mix bar small, a segment a caste
+ * in the same fill and order, with no marks or counts on it. Its accessible
+ * name reads the mix (`soldiers 830, workers 554`).
+ */
+export function MixStrip({ state }: { state: GameState }) {
+  const b = bees(state);
+  const present = MIX.filter(({ caste }) => b[caste] > 0);
+  return (
+    <span class="mix-strip" role="img" aria-label={present.map(({ caste }) => `${caste} ${b[caste]}`).join(', ') || 'no bees'}>
+      {present.map(({ caste }) => (
+        <i key={caste} class="mix-seg" data-caste={caste} style={{ flexGrow: b[caste] }} />
+      ))}
+    </span>
+  );
+}

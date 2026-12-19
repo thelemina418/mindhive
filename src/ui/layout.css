@@ -14,7 +14,8 @@
   flex: none;
   height: var(--strip);
   display: grid;
-  grid-template-columns: minmax(0, 1fr) var(--column);
+  /* The session's control is over the panel's column, and never narrower than its own row needs (#386): on a narrow window it reaches a little past the column's edge. */
+  grid-template-columns: minmax(0, 1fr) max(var(--column), 23rem);
   background: var(--ground);
 }
 
@@ -97,6 +98,31 @@
 
 .top .ledger[data-slot='bees'] {
   min-width: calc(2.4 * var(--figure) + 2.9rem);
+}
+
+/*
+ * The caste mix under the bee count (ADR 0025, Focus keeps the panel; #386):
+ * a small bar, a segment a caste as wide as its share, in the fills the
+ * Bees group's mix bar gives them (mark-rows.css). It hangs under the
+ * figure, as wide as the figure's four digits, and takes no room.
+ */
+.top .ledger[data-slot='bees'] .value {
+  position: relative;
+}
+
+.mix-strip {
+  position: absolute;
+  left: 0;
+  top: calc(100% + 0.125rem);
+  box-sizing: border-box;
+  width: calc(2.4 * var(--figure));
+  height: 0.4375rem;
+  display: flex;
+  border: 1px solid var(--ink);
+}
+
+.mix-strip .mix-seg + .mix-seg {
+  border-left-width: 1px;
 }
 
 /* The Goal (spec 03, The Goal): its caption, then its words on two lines at most, taking what the slots leave. */

@@ -7,12 +7,14 @@
  * next level's price in honey beside three buttons: the next level, the next
  * `SEVERAL`, and all the honey covers. Each button's name says what it buys and for how much (`Foragers,
  * next 5 levels, 276 honey`). Every button buys one kind only, and asks
- * `permits`, so it is drawn disabled when the honey doesn't cover it and in
- * focus and breathers.
+ * `permits`, so it is drawn disabled when the honey doesn't cover it. While
+ * a focus session or a breather runs the buttons are gone, their room kept,
+ * and the levels and prices stay live (ADR 0025, Focus keeps the panel; #386).
  */
 import { permits, SEVERAL, strengthReadout, type Action, type GameState, type LevelReadout, type Levels } from '../engine/engine';
 import { D, fmt, perSecond } from '../engine/num';
 import { HoneyMark } from './buildArt';
+import { inSession, StandIn } from './MarkRow';
 import { sender } from './send';
 
 export interface StrengthProps {
@@ -60,11 +62,15 @@ export function Strength({ state: s, dispatch, now }: StrengthProps) {
               <span class="visually-hidden"> honey</span>
             </span>
             <span class="strength-buys steps">
-              {buys(r).map((b) => (
-                <button key={String(b.levels)} type="button" aria-label={b.label} disabled={permits(s, { type: 'buyLevel', kind: r.kind, levels: b.levels }) !== true} onClick={() => send({ type: 'buyLevel', kind: r.kind, levels: b.levels })}>
-                  {b.text}
-                </button>
-              ))}
+              {buys(r).map((b) =>
+                inSession(s) ? (
+                  <StandIn key={String(b.levels)}>{b.text}</StandIn>
+                ) : (
+                  <button key={String(b.levels)} type="button" aria-label={b.label} disabled={permits(s, { type: 'buyLevel', kind: r.kind, levels: b.levels }) !== true} onClick={() => send({ type: 'buyLevel', kind: r.kind, levels: b.levels })}>
+                    {b.text}
+                  </button>
+                ),
+              )}
             </span>
           </li>
         ))}

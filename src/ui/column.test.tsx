@@ -83,20 +83,34 @@ describe("the hive screen's column (#301, #322, #368)", () => {
     expect(shown(app.root)).toEqual(['Bees', 'Front', 'Build', 'Strength']);
   });
 
-  it('holds the session view in the panel’s box in focus and in a breather, with no control in it, and the groups again in tending (#370)', () => {
+  it('keeps the tending panel in focus and in a breather: the same groups and rows in the same places, with no control in it, and the controls again in tending (ADR 0025, #386)', () => {
     const s = after(50);
     const app = draw(s);
-    const focus = acted(s, { type: 'beginFocus', habit: null, minutes: null, at: 50 * MIN });
-    app.redraw(focus);
-    expect(shown(app.root)).toEqual(['Session', 'Gained', 'Built', 'Lost', 'Orders']);
-    expect(app.root.querySelectorAll('.column .panel :is(button, input, select)')).toHaveLength(0);
-    // The breather the first session banked, taken: the same box, named for it.
+    /** Every row and place of the panel, in order: what must stay where it is. */
+    const places = () => [...app.root.querySelectorAll('.column .panel :is(.group, .section-head, .mix, .mark-row, .mark-row > *, .building-kinds li, .strength-kind, .strength-kind > *, .swarm-row)')].map((el) => `${el.tagName.toLowerCase()}.${el.getAttribute('class') ?? ''}`);
+    const controls = () => app.root.querySelectorAll('.column .panel :is(button, input, select)');
+    const tending = places();
+    expect(tending.length).toBeGreaterThan(15);
+    expect(controls().length).toBeGreaterThan(5);
+    app.redraw(acted(s, { type: 'beginFocus', habit: null, minutes: null, at: 50 * MIN }));
+    expect(app.root.querySelector('.column .panel')?.getAttribute('data-mode')).toBe('focus');
+    expect(shown(app.root)).toEqual(['Bees', 'Front', 'Build', 'Strength']);
+    expect(places()).toEqual(tending);
+    expect(controls()).toHaveLength(0);
+    // A control whose room no column holds leaves a stand-in, which says and takes nothing.
+    const standIns = [...app.root.querySelectorAll('.column .panel .stand-in')];
+    expect(standIns.length).toBeGreaterThan(0);
+    expect(standIns.every((el) => el.getAttribute('aria-hidden') === 'true' && el.tagName === 'SPAN')).toBe(true);
+    // The breather the first session banked, taken: the same panel.
     app.redraw(acted(s, { type: 'takeBreather', at: 50 * MIN }));
-    expect(shown(app.root)).toEqual(['Breather', 'Gained', 'Built', 'Lost', 'Orders']);
-    expect(app.root.querySelectorAll('.column .panel :is(button, input, select)')).toHaveLength(0);
+    expect(app.root.querySelector('.column .panel')?.getAttribute('data-mode')).toBe('breather');
+    expect(shown(app.root)).toEqual(['Bees', 'Front', 'Build', 'Strength']);
+    expect(places()).toEqual(tending);
+    expect(controls()).toHaveLength(0);
     expect(app.root.querySelectorAll('.column .panel')).toHaveLength(1);
     app.redraw(s);
-    expect(shown(app.root)).toEqual(['Bees', 'Front', 'Build', 'Strength']);
+    expect(places()).toEqual(tending);
+    expect(controls().length).toBeGreaterThan(5);
   });
 
   it('leaves the return report out of the column and the frame: it is a modal over the screen (#324)', () => {
