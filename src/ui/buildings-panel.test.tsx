@@ -214,7 +214,7 @@ describe('the build-up order in the Build group (spec 04, The tended hive, Level
     step(app.root, 'Order a level for the nursery at 1,0').click();
     app.pass(16);
     expect(app.host.state.value.orders.buildUp).toEqual(['1,0', '1,0']);
-    expect(levels(app.root)).toEqual(['nursery · level 1 of 3 · 2 ordered · work 0 of 300']);
+    expect(levels(app.root)).toEqual(['nursery · level 1 of 3 · 2 ordered · work 0/300']);
     // Its top level ordered: no more.
     expect(step(app.root, 'Order a level for the nursery at 1,0').disabled).toBe(true);
     step(app.root, 'Order one level fewer for the nursery at 1,0').click();
@@ -238,7 +238,7 @@ describe('the build-up order in the Build group (spec 04, The tended hive, Level
     expect(built()).toContain('Building levels · 0');
     tend();
     const working = levels(app.root)[0]!;
-    expect(working).toMatch(/^lodge · level 1 of 3 · 1 ordered · work \d+ of 300$/);
+    expect(working).toMatch(/^lodge · level 1 of 3 · 1 ordered · work \d+\/300$/);
     expect(Number(working.match(/work (\d+)/)![1])).toBeGreaterThan(0);
     app.host.dispatch({ type: 'beginFocus', habit: 'h1', minutes: 50, at: app.host.state.value.clock! });
     for (let m = 0; m < 50 && app.host.state.value.buildingLevels['1,0']?.level !== 2; m++) app.pass(MIN);

@@ -3,6 +3,9 @@
  * out like change, per caste, in hundreds, tens and ones, a mark each, three
  * to a row like dice pips; a champion each drawn singly. Soldiers face where
  * they strike, and those that harry stand across the edge they harry over.
+ * A cell's stack never covers itself: one too large for its room is drawn
+ * smaller, all of it by the same amount, and past `FLOOR` without its small
+ * change (`stack`).
  * A mark keeps its identity from frame to frame: a
  * post that loses a ten and another that gains one see the same mark travel
  * between them over held ground, at about a cell a second. A new mark appears
@@ -10,7 +13,7 @@
  * never anywhere it couldn't have walked to. At its post a mark stands still:
  * nothing on the map idles (ADR 0024). Pure: the UI hands in the time.
  */
-import { axialOf, bees, championPostNow, hexDistance as distance, HEART, neighbours, posts, shellOf, strikePlanOf, type Cell, type GameState, type Shell } from '../engine/engine';
+import { axialOf, bees, championPostNow, hexDistance as distance, HEART, heartOf, neighbours, posts, shellOf, strikePlanOf, type Cell, type GameState, type Shell } from '../engine/engine';
 import { centre, R } from './geometry';
 
 export type Caste = 'worker' | 'builder' | 'soldier' | 'nurse' | 'champion' | 'harrier';
@@ -26,7 +29,7 @@ interface Point {
   readonly y: number;
 }
 
-/** One mark: its identity, caste and tier, its post, the cell it last stood on, the cells still to cross and how far it is toward the next (0–1), its place in its post's stack, where it stands now from its cell's centre, easing toward that place, and the way a dart faces, in degrees clockwise from east. */
+/** One mark: its identity, caste and tier, its post, the cell it last stood on, the cells still to cross and how far it is toward the next (0–1), its place in its post's stack, where it stands now from its cell's centre, easing toward that place, the way a dart faces, in degrees clockwise from east, and the size its post's stack is drawn at (1, or less in a crowded cell). */
 export interface Mark {
   readonly id: number;
   readonly caste: Caste;
@@ -38,6 +41,7 @@ export interface Mark {
   readonly slot: Point;
   readonly off: Point;
   readonly turn: number;
+  readonly size: number;
 }
 
 /** The marks at time `at` (seconds), the next identity to hand out, and the counts they were laid out for. */
@@ -48,14 +52,20 @@ export interface Swarm {
   readonly marks: readonly Mark[];
 }
 
-/** How far apart a tier's marks stand. */
+/** How far apart a tier's marks stand at full size. */
 export const PITCH: Readonly<Record<Tier, number>> = { 1: 2, 10: 3.3, 100: 5 };
-/** Marks to a row, as dice pips. */
+/** A champion's star is drawn singly and is as wide as a ten. */
+const pitchOf = (caste: Caste, tier: Tier): number => (caste === 'champion' ? PITCH[10] : PITCH[tier]);
+/** Marks to a row, as dice pips, where the cell has the room. */
 const PER_ROW = 3;
-/** The room a stack may take: in the middle of a cell, over its number; or beside the mark in the middle of a cell (a building's, the Heart's), to its right, two to a row. */
-const ROOM = { open: { w: 12.5, h: 6.2, x: 0, y: -1.3, perRow: PER_ROW }, low: { w: 4.6, h: 7.6, x: 5, y: -0.9, perRow: 2 } } as const;
+/** The room a stack may take: in the middle of a cell, over its number; or beside the mark in the middle of a cell (a building's, a site's, the Heart's, the rally marker's), to its right. `rows` are the marks to a row it may try, the first where there is room. */
+const ROOM = { open: { w: 12.5, h: 6.2, x: 0, y: -1.3, rows: [PER_ROW, 2, 4, 5, 6] }, low: { w: 4.6, h: 7.6, x: 5, y: -0.9, rows: [2, 1, 3] } } as const;
 /** The gap between castes' blocks. */
 const GAP = 1.2;
+/** The least a stack is drawn at before its small change is left out: under it a one can't be told from the cell's pips. */
+export const FLOOR = 0.5;
+/** The castes that fight: they take the upper band of a shared cell, the rest the lower. */
+const FIGHTS: ReadonlySet<Caste> = new Set(['soldier', 'champion']);
 
 /** Each post's whole bees per caste; the workers waiting at the Heart and those laying wax count as its workers, and the champions stand where the push points (at the Heart with no front). */
 export function counts(state: GameState): Map<string, Record<Caste, number>> {
@@ -118,15 +128,19 @@ interface Want {
   readonly tier: Tier;
   readonly slot: Point;
   readonly turn: number;
+  readonly size: number;
 }
 
-/** A count as rows of marks: its hundreds, then its tens, then its ones, three to a row; a champion each singly. */
-function rowsOf(caste: Caste, count: number, perRow = PER_ROW): { tier: Tier; n: number }[] {
+/** A count as rows of marks: its hundreds, then its tens, then its ones, `perRow` to a row; a champion each singly. `keep` is how many tiers under its largest are drawn: fewer in a cell too crowded for its small change. */
+function rowsOf(caste: Caste, count: number, perRow: number, keep = 2): { tier: Tier; n: number }[] {
   const rows: { tier: Tier; n: number }[] = [];
   let n = count;
+  let left = keep + 1;
   for (const tier of caste === 'champion' ? ([1] as const) : TIERS) {
     const k = Math.floor(n / tier);
     n -= k * tier;
+    if (k === 0 && left > keep) continue;
+    if (left-- <= 0) break;
     for (let i = 0; i < k; i += perRow) rows.push({ tier, n: Math.min(perRow, k - i) });
   }
   return rows;
@@ -137,52 +151,102 @@ const ACROSS = (R * Math.sqrt(3)) / 2 + 1.8;
 /** The length of an edge the harriers may take. */
 const ALONG = R * 0.8;
 
-/** A post's harriers: one row along the edge they harry across, on her side of it, facing in. */
+/** A post's harriers: one row along the edge they harry across, on her side of it, facing in; drawn smaller to fit the edge, and past `FLOOR` without their small change. */
 function harrying(post: string, n: number, aim: Point): Want[] {
-  const marks = rowsOf('harrier', n, Infinity).flatMap((r) => Array.from({ length: r.n }, () => r.tier));
+  let marks: Tier[] = [];
+  let k = 1;
+  for (const keep of [2, 1, 0]) {
+    marks = rowsOf('harrier', n, Infinity, keep).flatMap((r) => Array.from({ length: r.n }, () => r.tier));
+    k = Math.min(1, ALONG / Math.max(marks.reduce((t, tier) => t + PITCH[tier], 0), 0.01));
+    if (k >= FLOOR) break;
+  }
   const length = marks.reduce((t, tier) => t + PITCH[tier], 0);
-  const k = Math.min(1, ALONG / Math.max(length, 0.01));
   let at = (-length * k) / 2;
   return marks.map((tier) => {
     const mid = at + (PITCH[tier] * k) / 2;
     at += PITCH[tier] * k;
-    return { post, caste: 'harrier' as const, tier, slot: { x: aim.x * ACROSS - aim.y * mid, y: aim.y * ACROSS + aim.x * mid }, turn: degrees(aim) };
+    return { post, caste: 'harrier' as const, tier, slot: { x: aim.x * ACROSS - aim.y * mid, y: aim.y * ACROSS + aim.x * mid }, turn: degrees(aim), size: k };
   });
 }
 
+interface Block {
+  readonly caste: Caste;
+  readonly rows: readonly { tier: Tier; n: number }[];
+  readonly w: number;
+  readonly h: number;
+}
+
+/** A stack laid out before it is fitted: each block's middle and top from the stack's own middle, and the stack's size. */
+interface Laid {
+  readonly blocks: readonly (Block & { readonly x: number; readonly top: number })[];
+  readonly w: number;
+  readonly h: number;
+}
+
+/** Blocks side by side, each centred on the row's middle line. */
+function abreast(blocks: readonly Block[]): Laid {
+  const w = blocks.reduce((t, b) => t + b.w, 0) + GAP * Math.max(0, blocks.length - 1);
+  let x = -w / 2;
+  const placed = blocks.map((b) => {
+    const at = { ...b, x: x + b.w / 2, top: -b.h / 2 };
+    x += b.w + GAP;
+    return at;
+  });
+  return { blocks: placed, w, h: Math.max(0, ...blocks.map((b) => b.h)) };
+}
+
+/** Rows of blocks one under another, each row centred. */
+function banded(bands: readonly Laid[]): Laid {
+  const rows = bands.filter((b) => b.blocks.length > 0);
+  const h = rows.reduce((t, b) => t + b.h, 0) + GAP * Math.max(0, rows.length - 1);
+  let top = -h / 2;
+  const blocks = rows.flatMap((band) => {
+    const moved = band.blocks.map((b) => ({ ...b, top: top + band.h / 2 + b.top }));
+    top += band.h + GAP;
+    return moved;
+  });
+  return { blocks, w: Math.max(0, ...rows.map((b) => b.w)), h };
+}
+
 /**
- * A post's stack: a block per caste side by side, each its hundreds, then its
- * tens, then its ones, three to a row; in the middle of the cell, or beside
- * a building's mark; squeezed to fit. Its soldiers face `aim.strike`, and
- * its harriers stand across the edge toward `aim.harry`.
+ * A post's stack: a block per caste, each its hundreds, then its tens, then
+ * its ones, three to a row where there is room. In the middle of a cell the
+ * blocks stand side by side, or in two bands when that fits larger: the
+ * castes that fight above, the rest below. Beside a mark in the middle, one
+ * block under another. A stack that would not fit is drawn smaller, every
+ * mark of it by the same amount, so none covers another; one that would
+ * fall under `FLOOR` leaves out its small change, each caste's ones and
+ * then its tens. Its soldiers face `aim.strike`, and its harriers stand
+ * across the edge toward `aim.harry`.
  */
 export function stack(post: string, c: Readonly<Record<Caste, number>>, low: boolean, aim: Aims = NO_AIMS): Want[] {
   const room = low ? ROOM.low : ROOM.open;
-  const blocks: { caste: Caste; rows: { tier: Tier; n: number }[]; w: number; h: number }[] = [];
-  for (const caste of CASTES) {
-    if (c[caste] <= 0) continue;
-    const rows = rowsOf(caste, c[caste], room.perRow);
-    blocks.push({ caste, rows, w: Math.max(...rows.map((r) => r.n * PITCH[r.tier])), h: rows.reduce((t, r) => t + PITCH[r.tier], 0) });
+  let best: Laid = { blocks: [], w: 0, h: 0 };
+  let k = 1;
+  for (const keep of [2, 1, 0]) {
+    k = -1;
+    for (const perRow of room.rows) {
+      const blocks: Block[] = CASTES.filter((caste) => c[caste] > 0).map((caste) => {
+        const rows = rowsOf(caste, c[caste], perRow, keep);
+        return { caste, rows, w: Math.max(...rows.map((r) => r.n * pitchOf(caste, r.tier))), h: rows.reduce((t, r) => t + pitchOf(caste, r.tier), 0) };
+      });
+      const ways = low ? [banded(blocks.map((b) => abreast([b])))] : [abreast(blocks), banded([abreast(blocks.filter((b) => FIGHTS.has(b.caste))), abreast(blocks.filter((b) => !FIGHTS.has(b.caste)))])];
+      for (const laid of ways) {
+        const fits = Math.min(1, room.w / Math.max(laid.w, 0.01), room.h / Math.max(laid.h, 0.01));
+        if (fits > k + 1e-9) [best, k] = [laid, fits];
+      }
+    }
+    if (k >= FLOOR) break;
   }
-  // In the middle of a cell the castes' blocks stand side by side; beside a mark, one under another.
-  const gaps = GAP * Math.max(0, blocks.length - 1);
-  const width = low ? Math.max(0, ...blocks.map((b) => b.w)) : blocks.reduce((t, b) => t + b.w, 0) + gaps;
-  const height = low ? blocks.reduce((t, b) => t + b.h, 0) + gaps : Math.max(0, ...blocks.map((b) => b.h));
-  const k = Math.min(1, room.w / Math.max(width, 0.01), room.h / Math.max(height, 0.01));
-  let x = room.x - (width * k) / 2;
-  let top = room.y - (height * k) / 2;
   const turn = degrees(aim.strike.get(post));
   const out: Want[] = c.harrier > 0 ? harrying(post, c.harrier, aim.harry.get(post) ?? { x: 1, y: 0 }) : [];
-  for (const b of blocks) {
-    const mid = low ? room.x : x + (b.w * k) / 2;
-    let y = low ? top : room.y - (b.h * k) / 2;
+  for (const b of best.blocks) {
+    let y = b.top;
     for (const r of b.rows) {
-      const p = PITCH[r.tier] * k;
-      for (let i = 0; i < r.n; i++) out.push({ post, caste: b.caste, tier: r.tier, slot: { x: mid + (i - (r.n - 1) / 2) * p, y: y + p / 2 }, turn: b.caste === 'soldier' ? turn : 0 });
+      const p = pitchOf(b.caste, r.tier);
+      for (let i = 0; i < r.n; i++) out.push({ post, caste: b.caste, tier: r.tier, slot: { x: room.x + (b.x + (i - (r.n - 1) / 2) * p) * k, y: room.y + (y + p / 2) * k }, turn: b.caste === 'soldier' ? turn : 0, size: k });
       y += p;
     }
-    x += (b.w + GAP) * k;
-    top += (b.h + GAP) * k;
   }
   return out;
 }
@@ -228,8 +292,8 @@ function headFor(m: Mark, shell: Shell, cells: Readonly<Record<string, Cell>>): 
   return { ...m, path: way(shell, cells, going, m.post) ?? [going] };
 }
 
-/** Whether a post's bees stand beside the mark in the middle of its cell: a building's, or the Heart's. */
-const beside = (state: GameState, key: string): boolean => key === HEART || state.buildings[key] !== undefined;
+/** Whether a post's bees stand beside the mark in the middle of its cell: a building's, a site's, the Heart's, her taken heart's sigil, or the rally marker's. */
+const beside = (state: GameState, key: string): boolean => key === HEART || key === heartOf(shellOf(state)) || state.buildings[key] !== undefined || state.sites[key] !== undefined || state.orders.rally === key;
 
 /** The signature of a layout: each post's counts, whether it stacks beside a building, and where its darts face. */
 const signature = (c: Map<string, Record<Caste, number>>, state: GameState, aim: Aims): string =>
@@ -248,7 +312,7 @@ function relay(prev: readonly Mark[], state: GameState, c: Map<string, Record<Ca
     const list = pool.get(`${w.caste}|${w.tier}`) ?? [];
     const i = list.findIndex((m) => m.post === w.post);
     if (i < 0) open.push(w);
-    else kept.push({ ...list.splice(i, 1)[0]!, slot: w.slot, turn: w.turn });
+    else kept.push({ ...list.splice(i, 1)[0]!, slot: w.slot, turn: w.turn, size: w.size });
   }
   // The rest walk to the nearest post that wants their kind.
   const left: Want[] = [];
@@ -257,7 +321,7 @@ function relay(prev: readonly Mark[], state: GameState, c: Map<string, Record<Ca
     let best = -1;
     for (let i = 0; i < list.length; i++) if (best < 0 || distance(list[i]!.cell, w.post) < distance(list[best]!.cell, w.post)) best = i;
     if (best < 0) left.push(w);
-    else kept.push({ ...list.splice(best, 1)[0]!, post: w.post, slot: w.slot, turn: w.turn });
+    else kept.push({ ...list.splice(best, 1)[0]!, post: w.post, slot: w.slot, turn: w.turn, size: w.size });
   }
   // Coins changed: a new mark takes the place of the nearest removed one of its caste, else appears at the Heart.
   const gone = [...pool.values()].flat();
@@ -265,8 +329,8 @@ function relay(prev: readonly Mark[], state: GameState, c: Map<string, Record<Ca
     const from = gone.filter((g) => g.caste === w.caste).sort((a, b) => distance(a.cell, w.post) - distance(b.cell, w.post))[0];
     kept.push(
       from
-        ? { ...from, id: next++, tier: w.tier, post: w.post, slot: w.slot, turn: w.turn }
-        : { id: next++, caste: w.caste, tier: w.tier, post: w.post, cell: HEART, path: [], progress: 0, slot: w.slot, off: { x: 0, y: 0 }, turn: w.turn },
+        ? { ...from, id: next++, tier: w.tier, post: w.post, slot: w.slot, turn: w.turn, size: w.size }
+        : { id: next++, caste: w.caste, tier: w.tier, post: w.post, cell: HEART, path: [], progress: 0, slot: w.slot, off: { x: 0, y: 0 }, turn: w.turn, size: w.size },
     );
   }
   return { marks: kept, next };
@@ -318,3 +382,6 @@ export function markPoint(m: Mark): Point {
   const to = going === undefined ? from : centre(axialOf(going));
   return { x: from.x + (to.x - from.x) * m.progress + m.off.x, y: from.y + (to.y - from.y) * m.progress + m.off.y };
 }
+
+/** Whether a mark is over the Heart, the one painted cell: standing on it, or on the half of a crossing that lies in it. There it is drawn in honey, since paint on paint is no mark. */
+export const overHeart = (m: Mark): boolean => (m.path.length > 0 && m.progress >= 0.5 ? m.path[0] : m.cell) === HEART;

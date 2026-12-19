@@ -22,8 +22,9 @@
  * never points. A row of the panel pointed at rings the cells it acts on
  * (`cellsOf`, #369): the same ring, with no tail.
  * By keyboard the map is one stop in the tab order and the arrows walk its
- * cells (`mapKeys.ts`); focus on a cell points at it, and draws the focus
- * ring, which is never the pencil's.
+ * cells (`mapKeys.ts`); focus on a cell points at it, draws the focus
+ * ring, which is never the pencil's, and pans it into view when the map is
+ * zoomed in past it (`reveal`).
  * A cell taken waggles once (`flourish.ts`, map-motion.css); nothing idles.
  * Cells and marks carry data attributes (`data-cell`, `data-struck` on a
  * cell the hive strikes now, `data-falling`, `data-level`, `data-warmth`;
@@ -45,12 +46,12 @@ import { BeeFigure, hex, honeyAt } from './mapArt';
 import { FlourishMark } from './MapFlourish';
 import { FrontMarks } from './FrontMarks';
 import { readMap, spoken } from './mapReading';
-import { markPoint, settle, type Swarm } from './marks';
+import { markPoint, overHeart, settle, type Swarm } from './marks';
 import { keyOnCell, type Walk } from './mapKeys';
 import { glideTo, navigationFor, navigationRef } from './mapNavigation';
 import { byKeyboard, cellsOf, pointedCell, pointedRow, type Pointing } from './pointing';
 import { heartFill, lookOf, shellDark, shellFill } from './sigils';
-import { FIT, viewBox, type Frame, type Viewport } from './viewport';
+import { FIT, reveal, viewBox, type Frame, type Viewport } from './viewport';
 
 const MASS = hex(1);
 const SEAM = hex(0.985);
@@ -194,7 +195,11 @@ export function ShellMap({ state, selected, wall, onCell = (key) => (selected.va
               tabindex={p.key === stop ? 0 : -1}
               onFocus={(e) => {
                 last.current = p.key;
-                pointing.keys.value = byKeyboard(e.currentTarget) ? { cell: p.key } : null;
+                const keyed = byKeyboard(e.currentTarget);
+                pointing.keys.value = keyed ? { cell: p.key } : null;
+                // Walked to by keyboard off the edge of a zoomed-in map: the map pans it into view.
+                const shown = keyed ? reveal(viewport.value, centreOf(p.key), R * 1.25, frame) : viewport.value;
+                if (shown !== viewport.value) glideTo(nav, shown);
               }}
               onBlur={() => (pointing.keys.value = null)}
               onKeyDown={(e) => (walk.current = keyOnCell(e, p.key, live, walk.current, onCell))}
@@ -256,7 +261,19 @@ export function ShellMap({ state, selected, wall, onCell = (key) => (selected.va
               // A harrier stands hollow on her ground: filled with the ground under it, so the cell's traces don't run through it.
               const under = m.caste === 'harrier' && reading.plan?.lead ? { fill: fill(reading.plan.lead) } : undefined;
               return (
-                <g key={m.id} class={`bee ${m.caste} t${m.tier}`} data-mark={m.id} data-post={m.post} data-at={m.cell} data-x={x.toFixed(2)} data-y={y.toFixed(2)} transform={`translate(${x.toFixed(2)} ${y.toFixed(2)})`} style={under}>
+                <g
+                  key={m.id}
+                  class={`bee ${m.caste} t${m.tier}`}
+                  data-mark={m.id}
+                  data-post={m.post}
+                  data-at={m.cell}
+                  data-x={x.toFixed(2)}
+                  data-y={y.toFixed(2)}
+                  data-size={m.size < 1 ? m.size.toFixed(2) : undefined}
+                  data-over={overHeart(m) ? 'heart' : undefined}
+                  transform={`translate(${x.toFixed(2)} ${y.toFixed(2)})${m.size < 1 ? ` scale(${m.size.toFixed(3)})` : ''}`}
+                  style={under}
+                >
                   <BeeFigure caste={m.caste} tier={m.tier} turn={m.turn} />
                 </g>
               );

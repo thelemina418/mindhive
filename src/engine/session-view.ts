@@ -1,6 +1,6 @@
 /**
  * The session view's readings (ADR 0024; dance-floor.md, The hive screen,
- * During focus; #370): what the hive has taken, built and lost since the
+ * During focus; #370): what the hive has gained, built and lost since the
  * focus session began or the breather was taken, counted as the return
  * report will count it (`reportStart`, the hive's tally), and how far the
  * session has run of its length. The UI only renders them. Pure.
@@ -12,10 +12,10 @@ import { kinds, levelsByKind, reportStart, since } from './report';
 import type { GameState, OrderReadout } from './state';
 
 /** One of the session view's three groups. */
-export type TallyGroup = 'taken' | 'built' | 'lost';
+export type TallyGroup = 'gained' | 'built' | 'lost';
 
 /** The groups in the view's order. */
-export const TALLY_GROUPS: readonly TallyGroup[] = ['taken', 'built', 'lost'];
+export const TALLY_GROUPS: readonly TallyGroup[] = ['gained', 'built', 'lost'];
 
 /** Which rows the view draws: those of what the page has disclosed, so a hive with no building reads none. */
 export interface TallyShows {
@@ -26,7 +26,7 @@ export interface TallyShows {
 const row = (name: string, value: string, effect: string | null = null): OrderReadout => ({ name, value, effect });
 
 /**
- * What the hive has taken, built and lost since the session began (a focus
+ * What the hive has gained, built and lost since the session began (a focus
  * session or a breather; `state.session.from`), each a readout, `name ·
  * number · effect`. Every row is there from the first second, at 0, so none
  * arrives in play: `Cells · 2 · ground 4 → 6`, `Honey · 2 055 · made`,
@@ -49,7 +49,7 @@ export function sessionTally(state: GameState, shows: TallyShows): Readonly<Reco
   const razed = since(now.buildingsLost, from.buildingsLost);
   const ground = `ground ${from.ground} → ${now.ground}`;
   return {
-    taken: [row('Cells', `${taken}`, ground), row('Honey', fmt(sub(t.made, was.made)), 'made'), row('Bees', `${t.hatched - was.hatched}`, 'hatched')],
+    gained: [row('Cells', `${taken}`, ground), row('Honey', fmt(sub(t.made, was.made)), 'made'), row('Bees', `${t.hatched - was.hatched}`, 'hatched')],
     built: [
       row('Cell levels', `${t.levels - was.levels}`),
       ...(shows.buildings ? [row('Buildings', `${total(deployed)}`, kinds(deployed) || null), row('Building levels', `${total(builtUp)}`, levelsByKind(builtUp))] : []),

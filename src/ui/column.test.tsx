@@ -88,7 +88,7 @@ describe("the hive screen's column (#301, #322, #368)", () => {
     const app = draw(s);
     const focus = acted(s, { type: 'beginFocus', habit: null, minutes: null, at: 50 * MIN });
     app.redraw(focus);
-    expect(shown(app.root)).toEqual(['Session', 'Taken', 'Built', 'Lost', 'Orders']);
+    expect(shown(app.root)).toEqual(['Session', 'Gained', 'Built', 'Lost', 'Orders']);
     expect(app.root.querySelectorAll('.column .panel :is(button, input, select)')).toHaveLength(0);
     // The breather the first session banked, taken: the same box, named for it.
     app.redraw(acted(s, { type: 'takeBreather', at: 50 * MIN }));

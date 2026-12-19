@@ -8,7 +8,7 @@ import { axialOf, HEART, initialState, neighbours, type Cell, type GameState } f
 import { D } from '../engine/num';
 import { broodOf, LILITH } from '../engine/ground.test-helper';
 import { acted } from '../engine/cadence.test-helper';
-import { aims, counts, markPoint, NO_BEES, settle, stack, type Caste, type Swarm } from './marks';
+import { aims, counts, FLOOR, markPoint, NO_BEES, settle, stack, type Caste, type Swarm } from './marks';
 import { centre, R } from './geometry';
 
 /** A new game (seed 3) with `brood` bees and the cells given set by hand: broods and ground no play reaches, as the hive takes ground while its brood grows. */
@@ -33,22 +33,60 @@ const summed = (sw: Swarm): Map<string, Record<Caste, number>> => {
 };
 
 describe('bees counted like change (spec 02, Bees)', () => {
-  it('stands a mark for each hundred, ten and one of a caste at a post, adding up to its bees', () => {
+  it('stands a mark for each hundred, ten and one of a caste at a post, adding up to its bees wherever the cell has the room', () => {
     for (const n of [20, 61, 400, 1000]) {
       const s = game(n);
       const sw = settle(null, s, 0);
-      const want = [...counts(s)].filter(([, c]) => Object.values(c).some((n) => n > 0));
-      expect(new Map(want)).toEqual(summed(sw));
+      const drawn = summed(sw);
+      for (const [post, c] of counts(s)) {
+        for (const caste of Object.keys(c) as Caste[]) {
+          const marks = sw.marks.filter((m) => m.post === post && m.caste === caste);
+          const sum = drawn.get(post)?.[caste] ?? 0;
+          // Never more than its bees; all of them when drawn at full size; and never short by a whole mark of its largest tier.
+          expect(sum).toBeLessThanOrEqual(c[caste]);
+          if (marks.every((m) => m.size === 1)) expect(sum).toBe(c[caste]);
+          else expect(c[caste] - sum).toBeLessThan(Math.max(1, ...marks.map((m) => m.tier)));
+        }
+      }
     }
   });
 
-  it('counts 244 waiting workers at the Heart as two hundreds, four tens and four ones, with its posted four', () => {
+  it('counts 248 workers out as two hundreds, four tens and eight ones', () => {
+    const tiers = stack('1,0', { ...NO_BEES, worker: 248 }, false).map((w) => w.tier);
+    expect(tiers.sort((a, b) => b - a)).toEqual([100, 100, 10, 10, 10, 10, 1, 1, 1, 1, 1, 1, 1, 1]);
+  });
+
+  it('leaves the small change out of a stack its cell cannot draw at half size: beside the Heart, 248 waiting workers are two hundreds', () => {
     // 400 bees at a 35% share, pastUse: round(0.35 × 400) = 140 soldiers, 260 workers. Four held cells of room 4
-    // post 16 of them, so 244 wait at the Heart, beside the Heart's own posted 4: 248 = 2 hundreds, 4 tens, 8 ones.
+    // post 16 of them, so 244 wait at the Heart, beside the Heart's own posted 4.
     const s = acted(game(400), { type: 'setCastes', soldiers: 35, at: 0 }, { type: 'setOnlyUsable', onlyUsable: false, at: 0 });
     const sw = settle(null, s, 0);
-    const tiers = sw.marks.filter((m) => m.post === HEART && m.caste === 'worker').map((m) => m.tier);
-    expect(tiers.sort((a, b) => b - a)).toEqual([100, 100, 10, 10, 10, 10, 1, 1, 1, 1, 1, 1, 1, 1]);
+    const workers = sw.marks.filter((m) => m.post === HEART && m.caste === 'worker');
+    expect(workers.map((m) => m.tier)).toEqual([100, 100]);
+  });
+
+  it('draws a crowded stack smaller, every mark by the same amount, and none over another', () => {
+    // A front cell late in an attempt: soldiers, champions and workers share it.
+    const wants = stack('1,0', { ...NO_BEES, soldier: 28, champion: 5, worker: 9 }, false);
+    const size = wants[0]!.size;
+    expect(size).toBeLessThan(1);
+    expect(size).toBeGreaterThanOrEqual(FLOOR);
+    expect(new Set(wants.map((w) => w.size)).size).toBe(1);
+    // Each mark's reach at full size: a one's, a ten's or a star's, a hundred's ring.
+    const reach = (w: (typeof wants)[number]) => (w.tier === 100 ? 2.3 : w.tier === 10 || w.caste === 'champion' ? 1.5 : 0.9) * w.size;
+    for (const a of wants) for (const b of wants) if (a !== b) expect(Math.hypot(a.slot.x - b.slot.x, a.slot.y - b.slot.y)).toBeGreaterThanOrEqual(reach(a) + reach(b) - 0.25 * size);
+    // The castes that fight stand above the rest when two bands fit larger than one row.
+    expect(stack('1,0', { ...NO_BEES, worker: 3 }, false)[0]!.size).toBe(1);
+  });
+
+  it('stands a cell’s bees beside a site or the rally marker as beside a building', () => {
+    const s = initialState(3, 'lilith');
+    const post = [...counts(s)].find(([k, c]) => k !== HEART && c.worker + c.builder + c.soldier > 0)![0];
+    const plain = settle(null, s, 0).marks.filter((m) => m.post === post);
+    const sited = settle(null, { ...s, sites: { [post]: 'armoury' } }, 0).marks.filter((m) => m.post === post);
+    expect(Math.min(...plain.map((m) => m.slot.x))).toBeLessThan(2.6);
+    for (const m of sited) expect(m.slot.x).toBeGreaterThan(2.6);
+    for (const m of settle(null, { ...s, orders: { ...s.orders, rally: post } }, 0).marks.filter((m) => m.post === post)) expect(m.slot.x).toBeGreaterThan(2.6);
   });
 
   it('stacks three to a row, like dice pips, inside its cell', () => {

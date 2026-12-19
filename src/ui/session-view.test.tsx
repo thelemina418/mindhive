@@ -99,15 +99,15 @@ describe('the session view (#370)', () => {
     expect(rows(app.root, 'Session')).toEqual(['Habit · Writing ☽', 'Plan · 25 min · banks a 5 min breather']);
   });
 
-  it('reads what the session has taken, built and lost, each row there from its first second', () => {
+  it('reads what the session has gained, built and lost, each row there from its first second', () => {
     const app = draw(inFocus(0));
-    expect(rows(app.root, 'Taken')).toEqual(['Cells · 0 · ground 4 → 4', 'Honey · 0 · made', 'Bees · 0 · hatched']);
+    expect(rows(app.root, 'Gained')).toEqual(['Cells · 0 · ground 4 → 4', 'Honey · 0 · made', 'Bees · 0 · hatched']);
     expect(rows(app.root, 'Built')).toEqual(['Cell levels · 0', 'Buildings · 0', 'Building levels · 0']);
     expect(rows(app.root, 'Lost')).toEqual(['Cells · 0', 'Buildings · 0']);
     const first = [...app.root.querySelectorAll('.column .panel .order .name')].map((n) => text(n));
     app.redraw(inFocus(20));
     expect([...app.root.querySelectorAll('.column .panel .order .name')].map((n) => text(n))).toEqual(first);
-    expect(rows(app.root, 'Taken')[1]).toMatch(/^Honey · [1-9][\d  ]* · made$/);
+    expect(rows(app.root, 'Gained')[1]).toMatch(/^Honey · [1-9][\d  ]* · made$/);
   });
 
   it('says so in overrun, on the clock’s word and on the line, which stays full', () => {
