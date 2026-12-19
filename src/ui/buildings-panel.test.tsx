@@ -83,10 +83,10 @@ describe('the Build group (spec 04, The tended hive; #368)', () => {
     expect(text(pointButton(app.root))).toBe('1 225 honey');
     expect(pointButton(app.root)?.disabled).toBe(true);
     expect(kindButton(app.root, 'nursery').disabled).toBe(false);
-    // In focus every kind is drawn disabled: placement waits for tending.
+    // In focus the group gives its place to the session view (#370): placement waits for tending, and no kind is drawn.
     app.host.dispatch({ type: 'beginFocus', habit: 'h1', minutes: 50, at: 0 });
     app.pass(16);
-    expect(kindButton(app.root, 'nursery').disabled).toBe(true);
+    expect(panel(app.root)).toBeNull();
   });
 
   it('arms a kind with a click, places it on each cell clicked while armed, and disarms on a second click', () => {
@@ -224,12 +224,26 @@ describe('the build-up order in the Build group (spec 04, The tended hive, Level
 
   it('reads the builders’ work on the head entry as a session goes, and the level once it rises', () => {
     const app = play((s) => ({ ...s, honey: D(100_000), buildings: { '1,0': 'lodge' }, strength: { ...s.strength, points: 1 }, orders: { ...s.orders, buildUp: ['1,0'] } }));
+    /** The session ended and its report dismissed: tending, the group in the panel again. */
+    const tend = () => {
+      const at = app.host.state.value.clock!;
+      app.host.dispatch({ type: 'endFocus', at });
+      app.host.dispatch({ type: 'dismiss', at });
+      app.pass(16);
+    };
+    const built = () => [...app.root.querySelectorAll('.column .panel [data-tally="built"] .order')].map((p) => text(p));
     app.host.dispatch({ type: 'beginFocus', habit: 'h1', minutes: 50, at: 0 });
     app.pass(60_000);
+    // In the session the panel's box holds the session view (#370), which counts the levels finished.
+    expect(built()).toContain('Building levels · 0');
+    tend();
     const working = levels(app.root)[0]!;
     expect(working).toMatch(/^lodge · level 1 of 3 · 1 ordered · work \d+ of 300$/);
     expect(Number(working.match(/work (\d+)/)![1])).toBeGreaterThan(0);
+    app.host.dispatch({ type: 'beginFocus', habit: 'h1', minutes: 50, at: app.host.state.value.clock! });
     for (let m = 0; m < 50 && app.host.state.value.buildingLevels['1,0']?.level !== 2; m++) app.pass(MIN);
+    expect(built()).toContain('Building levels · 1 · lodge +1');
+    tend();
     expect(levels(app.root)).toEqual(['lodge · level 2 of 3']);
   });
 });
@@ -260,9 +274,9 @@ describe('the champions in the Front group (spec 04, The tended hive, Orders; #3
     tick(app.root).click();
     app.pass(16);
     expect(app.host.state.value.orders.train).toBe(true);
-    // In focus both wait for tending.
+    // In focus both wait for tending: neither is drawn (#370).
     app.host.dispatch({ type: 'beginFocus', habit: 'h1', minutes: 50, at: app.host.state.value.clock! });
     app.pass(16);
-    expect(tick(app.root).disabled).toBe(true);
+    expect(champions(app.root)).toBeNull();
   });
 });

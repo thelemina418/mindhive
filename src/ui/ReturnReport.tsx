@@ -38,8 +38,9 @@ function trapTab(e: KeyboardEvent, card: HTMLElement) {
  * card centred on a dimming scrim. First the honesty report while away time
  * is held (`Away 14 min · Working · Not working`), which only an answer
  * closes; then the return report, `returnReport(state)` drawn line by line as
- * readouts (`name · number · effect`), which `Tend`, Esc or a click on the
- * scrim dismisses. The same modal on every view. Focus moves into the card as
+ * readouts (`name · number · effect`), set as the panel sets a row: the name
+ * at the left, the numbers at the right (#370). `Tend`, Esc or a click on the
+ * scrim dismisses it. The same modal on every view. Focus moves into the card as
  * each opens and goes back where it was once both are closed. The map
  * beneath already shows the hive as it now stands. Nothing while neither is
  * owed.
@@ -71,16 +72,14 @@ export function Reports({ state: s, dispatch, now }: ReportsProps) {
           {lines.map((l) => (
             <p key={`${l.kind} ${l.name}`} class="report-line" data-kind={l.kind}>
               <span class="name">{l.name}</span>
-              {l.value !== null && (
+              {(l.value !== null || l.detail !== null) && (
                 <>
-                  {' · '}
-                  <span class="value">{l.value}</span>
-                </>
-              )}
-              {l.detail !== null && (
-                <>
-                  {' · '}
-                  <span class="effect">{l.detail}</span>
+                  <span class="sep"> · </span>
+                  <span class="reading">
+                    {l.value !== null && <span class="value">{l.value}</span>}
+                    {l.value !== null && l.detail !== null && ' · '}
+                    {l.detail !== null && <span class="effect">{l.detail}</span>}
+                  </span>
                 </>
               )}
             </p>

@@ -199,7 +199,7 @@ describe('the allowance point (spec 05, UI)', () => {
     expect(pointButton(app.root)!.disabled).toBe(false);
   });
 
-  it('raises the allowance from 1 to 2 when clicked, and is disabled in focus', () => {
+  it('raises the allowance from 1 to 2 when clicked, and is not drawn in focus', () => {
     const app = play();
     app.session(50);
     expect(allowanceLine(app.root)).toBe('Allowance · 0 of 1');
@@ -210,6 +210,7 @@ describe('the allowance point (spec 05, UI)', () => {
     expect(text(pointButton(app.root))).toBe('2 695 honey');
     app.host.dispatch({ type: 'beginFocus', habit: 'h1', minutes: 25, at: app.host.state.value.clock! });
     app.pass(16);
-    expect(pointButton(app.root)!.disabled).toBe(true);
+    // In focus the Build group gives its place to the session view (#370): no point to buy.
+    expect(pointButton(app.root)).toBeNull();
   });
 });
