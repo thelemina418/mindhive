@@ -17,9 +17,13 @@
  * `onCell`): a full ink outline. In tending a drag that starts on a building
  * or site carries it to the cell it is let go on (`carries`, `onCarry`); a
  * drag anywhere else pans. Pointing at a cell with a mouse previews it
- * (`pointed`, #302): a loose pencil ring is drawn round it, and a lighter
+ * (`pointing`, #302): a loose pencil ring is drawn round it, and a lighter
  * one round each cell the Inspector's cell acts on (`related`). A touch
- * never points.
+ * never points. A row of the panel pointed at rings the cells it acts on
+ * (`cellsOf`, #369): the same ring, with no tail.
+ * By keyboard the map is one stop in the tab order and the arrows walk its
+ * cells (`mapKeys.ts`); focus on a cell points at it, and draws the focus
+ * ring, which is never the pencil's.
  * A cell taken waggles once (`flourish.ts`, map-motion.css); nothing idles.
  * Cells and marks carry data attributes (`data-cell`, `data-struck` on a
  * cell the hive strikes now, `data-falling`, `data-level`, `data-warmth`;
@@ -35,14 +39,16 @@ import { useEffect, useRef } from 'preact/hooks';
 import { affects, depthOf, HEART, heartOf, mapCells, related, shellOf, type BuildingKind, type GameState, type Shell } from '../engine/engine';
 import { CellMarks } from './CellMarks';
 import { flourish, type Flourishes } from './flourish';
-import { PencilRing } from './frontArt';
+import { Focused, PencilRing } from './frontArt';
 import { centre, centreOf, R } from './geometry';
 import { BeeFigure, hex, honeyAt } from './mapArt';
 import { FlourishMark } from './MapFlourish';
 import { FrontMarks } from './FrontMarks';
 import { readMap, spoken } from './mapReading';
 import { markPoint, settle, type Swarm } from './marks';
+import { keyOnCell, type Walk } from './mapKeys';
 import { glideTo, navigationFor, navigationRef } from './mapNavigation';
+import { byKeyboard, cellsOf, pointedCell, pointedRow, type Pointing } from './pointing';
 import { heartFill, lookOf, shellDark, shellFill } from './sigils';
 import { FIT, viewBox, type Frame, type Viewport } from './viewport';
 
@@ -59,7 +65,7 @@ function frameOf(shell: Shell): Frame {
   return { bounds: { x: Math.min(...xs) - PAD, y: Math.min(...ys) - PAD, width: Math.max(...xs) - Math.min(...xs) + 2 * PAD, height: Math.max(...ys) - Math.min(...ys) + 2 * PAD } };
 }
 
-const at = (key: string) => {
+const place = (key: string) => {
   const c = centreOf(key);
   return `translate(${c.x.toFixed(2)} ${c.y.toFixed(2)})`;
 };
@@ -76,8 +82,8 @@ export interface ShellMapProps {
   faint?: boolean;
   /** The pan and zoom: view state, kept by the screen across views, never saved. */
   viewport: Signal<Viewport>;
-  /** The cell a mouse points at, previewed in the Inspector, or null: UI state, never saved. Never set by a touch. */
-  pointed: Signal<string | null>;
+  /** What is pointed at, by the mouse or by keyboard focus: UI state, never saved. Never set by a touch. */
+  pointing: Pointing;
   /** Whether a drag that starts on cell `key` carries what is on it, instead of panning. None carried when not given. */
   carries?: (key: string) => boolean;
   /** What a carry does once let go on another cell. */
@@ -86,7 +92,7 @@ export interface ShellMapProps {
   armed?: BuildingKind | null;
 }
 
-export function ShellMap({ state, selected, wall, onCell = (key) => (selected.value = key), faint = false, viewport, pointed, carries, onCarry, armed = null }: ShellMapProps) {
+export function ShellMap({ state, selected, wall, onCell = (key) => (selected.value = key), faint = false, viewport, pointing, carries, onCarry, armed = null }: ShellMapProps) {
   const now = wall();
   const swarmRef = useRef<Swarm | null>(null);
   // No hive has landed in the bivouac: no marks are settled, and none are kept for the attempt.
@@ -115,11 +121,25 @@ export function ShellMap({ state, selected, wall, onCell = (key) => (selected.va
   // A cell taken, by either side, waggles once: its ground and its marks together.
   const taken = new Set(flourishes?.running.filter((f) => f.kind === 'taken' || f.kind === 'retaken').map((f) => f.key));
   const waggle = (key: string) => (taken.has(key) ? 'waggle' : undefined);
-  const ring = pointed.value !== null && cells[pointed.value] ? pointed.value : null;
+  // The cell previewed: the mouse's, else the one keyboard focus is on. Only the mouse's takes the pencil ring: focus draws its own.
+  const at = pointedCell(pointing);
+  const previewed = at !== null && cells[at] ? at : null;
+  const moused = pointing.mouse.value;
+  const ring = moused !== null && 'cell' in moused && cells[moused.cell] ? moused.cell : null;
+  // A row of the panel pointed at: the cells it acts on.
+  const row = faint ? null : pointedRow(pointing);
+  const linked = row === null ? [] : cellsOf(state, row);
+  // By keyboard: the cell focus is on, and the one stop the map has in the tab order.
+  const keyed = pointing.keys.value;
+  const focused = keyed !== null && 'cell' in keyed && cells[keyed.cell] ? keyed.cell : null;
+  const last = useRef<string | null>(null);
+  const walk = useRef<Walk>(null);
+  const live = places.filter((p) => cells[p.key]);
+  const stop = [last.current, selected.value, HEART].find((key) => key !== null && cells[key]) ?? live[0]?.key;
   // What the Inspector's cell acts on: the pointed cell's, else the selected one's. The bivouac's map has no front and no buildings at work.
-  const inspected = ring ?? (selected.value !== null && cells[selected.value] ? selected.value : null);
+  const inspected = previewed ?? (selected.value !== null && cells[selected.value] ? selected.value : null);
   // With a kind armed to place, the pointed cell marks what that kind would act on from it (#302, #303).
-  const marked = faint ? [] : armed && ring ? affects(state, armed, ring) : inspected === null ? [] : related(state, inspected);
+  const marked = faint ? [] : armed && previewed ? affects(state, armed, previewed) : inspected === null ? [] : related(state, inspected);
   return (
     <>
       <svg
@@ -128,7 +148,7 @@ export function ShellMap({ state, selected, wall, onCell = (key) => (selected.va
         viewBox={viewBox(viewport.value, frame)}
         role="group"
         aria-label="The map"
-        onPointerLeave={() => (pointed.value = null)}
+        onPointerLeave={() => (pointing.mouse.value = null)}
         data-shell={shell.id}
         style={{ '--shell': look.hue, '--shell-dark': shellDark(look.hue), '--aspect': `${frame.bounds.width.toFixed(2)} / ${frame.bounds.height.toFixed(2)}` }}
       >
@@ -140,7 +160,7 @@ export function ShellMap({ state, selected, wall, onCell = (key) => (selected.va
             // The Heart is the one painted cell (map.css).
             const f = held ? (p.key === HEART ? undefined : honeyAt(reading.cells.get(p.key)?.warmth ?? 0)) : fill(p.key);
             return (
-              <g key={p.key} transform={at(p.key)}>
+              <g key={p.key} transform={place(p.key)}>
                 <g class={held ? (p.key === HEART ? 'ground comb painted' : 'ground comb') : 'ground mass'} data-waggle={waggle(p.key)}>
                   <polygon points={MASS} style={f === undefined ? undefined : { fill: f }} />
                   <polygon class="seam" points={SEAM} />
@@ -163,14 +183,21 @@ export function ShellMap({ state, selected, wall, onCell = (key) => (selected.va
               data-level={c.level ?? undefined}
               data-warmth={c.level === null ? undefined : c.warmth?.toFixed(2)}
               class={held ? 'cell held' : 'cell shell'}
-              transform={at(p.key)}
+              transform={place(p.key)}
               role="button"
               aria-label={spoken(state, reading, p.key)}
               aria-pressed={selected.value === p.key}
               onClick={() => onCell(p.key)}
               onPointerEnter={(e) => {
-                if (e.pointerType === 'mouse') pointed.value = p.key;
+                if (e.pointerType === 'mouse') pointing.mouse.value = { cell: p.key };
               }}
+              tabindex={p.key === stop ? 0 : -1}
+              onFocus={(e) => {
+                last.current = p.key;
+                pointing.keys.value = byKeyboard(e.currentTarget) ? { cell: p.key } : null;
+              }}
+              onBlur={() => (pointing.keys.value = null)}
+              onKeyDown={(e) => (walk.current = keyOnCell(e, p.key, live, walk.current, onCell))}
             >
               <polygon class="hit" points={MASS} />
               <g data-waggle={waggle(p.key)}>
@@ -186,25 +213,39 @@ export function ShellMap({ state, selected, wall, onCell = (key) => (selected.va
           );
         })}
         <FrontMarks map={reading} shell={shell} />
-        {/* The pencil: a ring round the pointed cell, and a lighter one round each cell the Inspector's cell acts on. Neither takes the pointer. */}
+        {/* The pencil: a ring round the pointed cell, one round each cell the pointed row acts on, and a lighter one round each cell the Inspector's cell acts on. None takes the pointer. */}
         {marked.length > 0 && (
           <g class="related" aria-hidden="true">
             {marked.map((key) => (
-              <g key={key} data-related={key} transform={at(key)}>
+              <g key={key} data-related={key} transform={place(key)}>
                 <PencilRing light />
               </g>
             ))}
           </g>
         )}
+        {linked.length > 0 && (
+          <g key={row} class="linked" aria-hidden="true">
+            {linked.map((key) => (
+              <g key={key} data-linked={key} transform={place(key)}>
+                <PencilRing tail={false} />
+              </g>
+            ))}
+          </g>
+        )}
         {ring && (
-          <g key={ring} class="pointed" data-pointed={ring} transform={at(ring)} aria-hidden="true">
+          <g key={ring} class="pointed" data-pointed={ring} transform={place(ring)} aria-hidden="true">
             <PencilRing />
+          </g>
+        )}
+        {focused && (
+          <g class="focused" data-focused={focused} transform={place(focused)} aria-hidden="true">
+            <Focused />
           </g>
         )}
         {flourishes && (
           <g class="flourishes" aria-hidden="true">
             {flourishes.running.map((f) => (
-              <FlourishMark key={f.id} f={f} at={at(f.key)} sigil={look.sigil} />
+              <FlourishMark key={f.id} f={f} at={place(f.key)} sigil={look.sigil} />
             ))}
           </g>
         )}

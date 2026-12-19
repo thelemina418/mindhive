@@ -8,9 +8,12 @@
  * has room for one) a −/+ pair that moves bees by hand and, on the line
  * under it, a −/+ pair with `all its room` for what it is hatched to, then
  * which is offered a new bee first. Every control asks `permits`, so all are
- * drawn disabled in focus; the readouts stay live.
+ * drawn disabled in focus; the readouts stay live. Each caste's row names
+ * itself to the pointing (`useRows`), so pointing at it rings its cells.
  */
 import { casteReadout, KEPT, ordersReadout, permits, room, SHARE_STEP, showsNurses, waitsFor, type Action, type GameState, type Intent, type Kept, type OrderReadout, type Want } from '../engine/engine';
+import { useRows } from './PanelRows';
+import type { Row } from './pointing';
 import { sender } from './send';
 
 /** What a caste's mark is drawn as: the map's shapes (dance-floor.md, The map), and the champion's star. */
@@ -62,10 +65,24 @@ export function Readout({ r, mark }: { r: OrderReadout; mark?: Mark | undefined 
   );
 }
 
+interface StepRowProps {
+  r: OrderReadout;
+  s: GameState;
+  send: (intent: Intent) => void;
+  fewer: [string, Intent];
+  more: [string, Intent];
+  mark?: Mark;
+  sub?: boolean;
+  /** The row's name to the pointing (`pointing.ts`), when it acts on cells. */
+  row?: Row;
+  children?: preact.ComponentChildren;
+}
+
 /** A readout with its −/+ pair, each step asking `permits`, and any controls after it: `fewer` and `more` name the pair (`Fewer soldiers`). */
-export function StepRow({ r, s, send, fewer, more, mark, sub, children }: { r: OrderReadout; s: GameState; send: (intent: Intent) => void; fewer: [string, Intent]; more: [string, Intent]; mark?: Mark; sub?: boolean; children?: preact.ComponentChildren }) {
+export function StepRow({ r, s, send, fewer, more, mark, sub, row, children }: StepRowProps) {
+  const ring = useRows();
   return (
-    <div class="order-row" data-sub={sub || undefined}>
+    <div class="order-row" data-sub={sub || undefined} {...ring(row)}>
       <Readout r={r} mark={mark} />
       <span class="steps">
         <button type="button" aria-label={fewer[0]} disabled={permits(s, fewer[1]) !== true} onClick={() => send(fewer[1])}>
@@ -95,7 +112,7 @@ function KeptRows({ s, send, caste }: { s: GameState; send: (intent: Intent) => 
   const all = wanting('all');
   return (
     <>
-      <StepRow r={c.kept[caste]} mark={KEPT_MARK[caste]} s={s} send={send} fewer={[`Fewer ${caste}`, move(-1)]} more={[`More ${caste}`, move(1)]} />
+      <StepRow r={c.kept[caste]} mark={KEPT_MARK[caste]} row={caste} s={s} send={send} fewer={[`Fewer ${caste}`, move(-1)]} more={[`More ${caste}`, move(1)]} />
       <StepRow sub r={c.wants[caste]} s={s} send={send} fewer={[`Hatch fewer ${caste}`, wanting(stepWant(want, roomFor, -1))]} more={[`Hatch more ${caste}`, wanting(stepWant(want, roomFor, 1))]}>
         {/* Pressed while it is the want, and drawn disabled, as every order is, while it waits. */}
         <button type="button" aria-label="all its room" aria-pressed={want === 'all'} disabled={waitsFor(s, 'setWant') !== null || (want !== 'all' && permits(s, all) !== true)} onClick={() => send(all)}>
@@ -120,16 +137,17 @@ export function Bees({ state: s, dispatch, now, nursing = showsNurses(s) }: Bees
   const send = sender(s, dispatch, now);
   const soldierShare = (soldiers: number): Intent => ({ type: 'setCastes', soldiers });
   const onlyUsable: Intent = { type: 'setOnlyUsable', onlyUsable: !s.orders.onlyUsable };
+  const ring = useRows();
   const firstWaits = permits(s, { type: 'setFirst', caste: s.orders.first === 'nurses' ? 'builders' : 'nurses' }) !== true;
   return (
     <section class="group bees" aria-label="Bees">
       <h2 class="section-head">Bees</h2>
-      <StepRow r={r.castes} mark="soldier" s={s} send={send} fewer={['Fewer soldiers', soldierShare(s.orders.soldiers - SHARE_STEP)]} more={['More soldiers', soldierShare(s.orders.soldiers + SHARE_STEP)]} />
+      <StepRow r={r.castes} mark="soldier" row="soldiers" s={s} send={send} fewer={['Fewer soldiers', soldierShare(s.orders.soldiers - SHARE_STEP)]} more={['More soldiers', soldierShare(s.orders.soldiers + SHARE_STEP)]} />
       <label class="order-row tick" data-sub>
         <input type="checkbox" checked={s.orders.onlyUsable} disabled={permits(s, onlyUsable) !== true} onChange={() => send(onlyUsable)} />
         No more soldiers than the front can use
       </label>
-      <div class="order-row">
+      <div class="order-row" {...ring('workers')}>
         <Readout r={c.workers} mark="worker" />
       </div>
       {KEPT.filter((k) => k === 'builders' || nursing).map((k) => (

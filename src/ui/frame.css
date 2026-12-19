@@ -220,6 +220,27 @@
   white-space: nowrap;
 }
 
+/* The cell first, then the kind (#369): under the rows, each kind the cell would take. */
+.inspector-place {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  margin-top: 0.1875rem;
+}
+
+.inspector-place .label {
+  margin-right: 0.125rem;
+  font-weight: 400;
+  color: var(--soft);
+}
+
+.inspector-place button {
+  height: 1.5rem;
+  padding: 0 0.5rem;
+  font-size: 0.8125rem;
+  white-space: nowrap;
+}
+
 /* Hekate's lines, in the Inspector's block while it is blank. */
 .inspector.hekate {
   padding-left: 0.875rem;

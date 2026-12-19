@@ -13,7 +13,10 @@
  * there (`clickCell`), and a click anywhere else cancels it (`cancelPick`);
  * Esc cancels it too, and disarms a kind armed in the Build group
  * (`disarmOnEscape`). Every action asks `permits`: `Move` is drawn disabled
- * when no cell would take the building or site. During focus and breathers
+ * when no cell would take the building or site. Under the rows, on a cell
+ * that would take a building, `Place` and a button for each kind it would
+ * take: the cell first and then the kind (#369; the Build group's kinds do
+ * the same, and the kind first is `clickCell`). During focus and breathers
  * it shows the readout alone. A planet clicked in the planet row shows its
  * readout alone (spec 07). It is always on the hive screen, at one fixed size
  * whatever it shows (The No-Shift Rule); with nothing selected it is blank.
@@ -24,7 +27,8 @@
  */
 import { Fragment } from 'preact';
 import type { Signal } from '@preact/signals';
-import { HEART, inBivouac, isPlanet, permits, rallyInEffect, shellOf, waitsFor, type Action, type BuildingKind, type GameState, type Intent } from '../engine/engine';
+import { HEART, inBivouac, isPlanet, kindsHeld, permits, rallyInEffect, shellOf, waitsFor, type Action, type BuildingKind, type GameState, type Intent } from '../engine/engine';
+import { focusCell } from './mapKeys';
 import { sender } from './send';
 import { inspection, planetInspection, type Readout } from './inspect';
 import { lookOf } from './sigils';
@@ -125,8 +129,8 @@ function placed(rows: Readout['rows']): readonly ('left' | 'right' | null)[] {
   return at;
 }
 
-/** The heading with what may be done there at its right, then the rows, each a label and its value. */
-function Read({ readout, children }: { readout: Readout; children?: preact.ComponentChildren }) {
+/** The heading with what may be done there at its right, then the rows, each a label and its value, then `foot`. */
+function Read({ readout, children, foot }: { readout: Readout; children?: preact.ComponentChildren; foot?: preact.ComponentChildren }) {
   const at = placed(readout.rows);
   return (
     <div class="inspector-read">
@@ -146,6 +150,7 @@ function Read({ readout, children }: { readout: Readout; children?: preact.Compo
           </div>
         ))}
       </dl>
+      {foot}
     </div>
   );
 }
@@ -174,9 +179,26 @@ export function Inspector({ state: s, cell, dispatch, now, moving }: InspectorPr
   const standing = s.buildings[cell] !== undefined || s.sites[cell] !== undefined;
   // Move arms a pick, so it asks whether any cell would take the building or site: none in a full hive.
   const mayMove = standing && Object.keys(s.map.cells).some((to) => permits(s, { type: 'moveBuilding', from: cell, to }) === true);
+  // The cell first, then the kind: each kind this cell would take now.
+  const kinds = tending ? kindsHeld(s).filter((kind) => permits(s, { type: 'place', kind, cell }) === true) : [];
+  const place = (kind: BuildingKind, e: MouseEvent) => {
+    send({ type: 'place', kind, cell });
+    // Placed by keyboard, the buttons go with the cell's room: focus returns to the cell on the map.
+    if (e.detail === 0) focusCell(document, cell);
+  };
+  const foot = kinds.length > 0 && (
+    <div class="inspector-place" role="group" aria-label="Place a building here">
+      <span class="label">Place</span>
+      {kinds.map((kind) => (
+        <button key={kind} type="button" onClick={(e) => place(kind, e)}>
+          {kind}
+        </button>
+      ))}
+    </div>
+  );
   return (
     <aside class="inspector" aria-label="Inspector" data-side={sideOf(s, cell)} style={{ '--her': lookOf(shellOf(s)).hue }}>
-      <Read readout={inspection(s, cell)}>
+      <Read readout={inspection(s, cell)} foot={foot}>
         {tending && (
           <div class="inspector-actions">
             <button type="button" disabled={permits(s, rally) !== true} onClick={() => send(rally)}>

@@ -55,3 +55,8 @@
   font-variant-numeric: tabular-nums lining-nums;
   white-space: nowrap;
 }
+
+/* A kind's words keep to one line, whatever they offer. */
+.building-kind .effect {
+  white-space: nowrap;
+}
