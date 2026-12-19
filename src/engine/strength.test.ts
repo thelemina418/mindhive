@@ -46,8 +46,8 @@ describe('a strength level’s price (spec 05, Made exact #343)', () => {
     for (const kind of STRENGTH_KINDS) expect([0, 1, 2, 3].map((n) => levelPrice(lilith, at(kind, n), kind))).toEqual([88, 132, 198, 297]);
   });
 
-  it('is Lilith’s × 1.75 a place past her: Gamaliel’s first 154', () => {
-    expect(levelPrice(shellById('gamaliel'), NO_STRENGTH, 'foragers')).toBe(154);
+  it('is Lilith’s × 1.35 a place past her: Gamaliel’s first 119', () => {
+    expect(levelPrice(shellById('gamaliel'), NO_STRENGTH, 'foragers')).toBe(119);
   });
 });
 

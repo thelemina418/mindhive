@@ -7049,3 +7049,96 @@ From the author, after #409: the Almanac should carry the planets' colours, the 
   - **Half in view.** An entry is read when half of it is in view, or (taller than twice the view) when it fills half the view: a glimpse at the page's foot does not read it. The view is the viewport, through the page's own scroll box. An entry scrolled past in one jump (a link to an entry further down) is not read on the way.
 - **Checks**: `npm run check`, `npm test` and `npm run measure -- --layout` (nothing moved or resized) passed. Looked at by eye at 1024 and 1280: the rows' line fits whole at both widths beside a three-figure price.
 - Pace: nothing moved (UI and a pure read; the pace set was not run).
+
+### #352 The plain player for the tended hive, and the ladder past Lilith re-derived
+
+**Built**
+- **The plain player's rules** (spec 04, **Made exact: the plain player (#352)**). Each tending it puts every level its buildings lack into the build-up order, then spends the rest of its honey on strength: the cheapest level each time, a tie going to the panel's order, until the honey covers none (`buy.ts`, `buyStrength`). It plays no copy forward. As a session begins it places an armoury, a nursery, a lodge in turn; a chandlery fourth where she sends husks; and once ♀ grants it, a nectary last, with a point kept free for the nectary until it stands (`cycle.ts`, `buildList`, `markSites`). A kind with no cell is passed over for the next in the list. Each building goes on held ground, so it stands at once (`sites.ts`, unchanged).
+- **Propylaia and Lilith pinned as played** (`targets.ts`: `PINNED`, `PINNED_FALLS` 1:26:11 and 4:16:15). The runner judges them by the hard checks only: flat stretches, flicker, a fall. Their soft targets are printed `reported: set by play`. Her prices stay as played: `Played.prices`, Propylaia's 1 ÷ 1.75, since `ladder.prices` moved.
+- **The targets past Lilith run from her pin**: `OWN_HOURS`, the map's times for each shell. `FALLS_AT` is Lilith's pin plus their running sum, so Thaumiel's target is 225:48 and every band past her stands.
+- **The early level read at the attempt's first tending**, before anything is bought (`early.ts`). The could-afford guardrail ("at least one level in 3 tendings of 4") is reported, not judged: with prices ×1.5 a level, a long attempt's late tendings cannot keep up.
+- **Her husks past Lilith derived from hers** (`shells.ts`, `derivedHusks`; `tuning.ts`, `ladder.husks`; husks.test.ts):
+  - The alarm's quickening, hardening and the scaffold's dearness are scaled by Lilith's reach over the shell's, so at her heart they stand as Lilith's at hers.
+  - A husk comes `ladder.husks.every` (1.2) slower a place, takes `ladder.husks.takes` (1) more wax a place, and a scaffold costs `ladder.husks.scaffold` (1.35) more a place.
+  - The scaffold's price moved from `wax` to the husks (`scaffold` 8, `dearer` 0.5) so it can be derived a shell at a time.
+- **Prices** ×1.35 a place past Lilith (was ×1.75).
+- **A building placed standing counts as deployed** for "every option used" (`run.ts`, `used`), as it already did for the first deployment. The plain player places every building on held ground, so before this nothing was ever counted as deployed.
+- **Elites**: none past Lilith. The ladder is derived with none, and placing them is the author's.
+- **Docs**: specs 04, 05 and 06 (Pace targets), the progression map (the cumulative column from the pins, "As re-derived"), ADR 0005 (a paragraph for #352).
+
+**Improvised**
+- **The structural miss: from Gha'agsheblah on, no single attempt runs as long as her band without a flat stretch over 3h.** Within an attempt the hive's strike saturates:
+  - soldiers are capped at the front's room;
+  - strength adds 5% a level while prices rise ×1.5;
+  - her husks retake new ground.
+  So a hold above roughly strike ÷ recovery never falls. The closer a shell's hold sits to that line, the longer it takes and the longer it stalls first. What I tried for Gha'agsheblah (seed 0):
+  - H1 4 000 at growth 1.03: own 10h, flat 2.7h.
+  - Growth 1.05: own 47h, flat 32h.
+  - H1 2 500 at growth 1.065 to 1.075: no fall in 40h.
+  - Recovery ×0.1 past Lilith (tried, reverted): own 14h still had a 4h flat.
+  - Swarming on a stall gains nothing, since tribute stops at the swarm.
+
+  So each shell from Gha'agsheblah on is derived to fall as late as a flat stretch under 3h allows, with margin for other seeds (longest flat 1.3 to 2.4h on seed 0). The targets stand. Their misses are pinned by name in `run.pace.test.ts`, for #399 (progression between shells).
+- **Lilith flickers twice on 11,2** (taken 3:59:47, lost 4:07:52; taken and lost at 4:10:00, in the breather). Things tried:
+  - the chandlery earlier in the list;
+  - honey kept back for scaffolds;
+  - aiming at her heart.
+  None stopped it, and the scripted reference player loses 11,2 too. She is pinned as played (#351 may move her), so the flicker is pinned as a miss, not retuned.
+- **Shell 11 holds softer than Thaumiel beside the Heart** (`numbered.holds` 0.5). Her heart winds 69 deep, and at Thaumiel's hold or above she never fell in 40h. Even at 0.6 she took 31h, with a 13h flat. `numbered.test.ts` pins the soft hold as a miss.
+- **Thagirion's corridor from the Heart is one cell wide**, so her first ground is slow (9:02). Her hold beside the Heart stays near 1 100, so the ladder from Lilith's 1 055 to her climbs in 1% steps.
+
+**Final numbers** (`TUNING.ladder`)
+
+| Shell | `holds` | `growth` | Hold at depth 1 | Was |
+| --- | --- | --- | --- | --- |
+| Gamaliel | 0.05572 | 1.125 | 1 066 | 0.5073, 1.1827 |
+| Samael | 0.05768 | 1.09766 | 1 076 | 0.637, 1.204 |
+| A'arab Zaraq | 0.05559 | 1.15039 | 1 087 | 0.6987, 1.2037 |
+| Thagirion | 0.05798 | 1.114 | 1 098 | 0.8651, 1.2034 |
+| Golachab | 0.10637 | 1.106 | 2 000 | 1.1537, 1.2135 |
+| Gha'agsheblah | 0.14141 | 1.04 | 2 500 | 1.2519, 1.2022 |
+| Choronzon | 0.13295 (×1.3) | 1.021 | 3 000 | 4.8, 1.1 |
+| Satariel | 0.14706 | 1.04 | 2 600 | 3.0221, 1.1581 |
+| Ghagiel | 0.15736 | 1.028 | 2 750 | 4.3, 1.134 |
+| Thaumiel | 0.16708 | 1.021 | 2 900 | 4.4, 1.1269 |
+| Shell 11 (`numbered`) | holds 0.5, step 1.1 | 1.01 | 1 434 | 5.6, 1.1, 1.084 |
+
+Besides these: `ladder.prices` 1.35 (was 1.75); `ladder.husks` { every 1.2, takes 1, scaffold 1.35 } (new); `husks` gains `scaffold` 8 and `dearer` 0.5 (from `wax.scaffold`).
+
+**Pace** (`npm run pace -- --seed 0`)
+
+| Shell | Falls at | Her own | Band | Longest flat |
+| --- | --- | --- | --- | --- |
+| Propylaia | 1:26:11 | 1:26:11 | set by play | 0.5h |
+| Lilith | 4:16:15 | 2:50:04 | set by play | 0.7h (flickers twice) |
+| Gamaliel | 8:20:48 | 4:04:33 | 7:01 to 9:31 | 0.8h |
+| Samael | 13:44:28 | 5:23:40 | 11:42 to 15:51 | 0.8h |
+| A'arab Zaraq | 19:59:23 | 6:14:55 | 18:04 to 24:28 | 1.4h |
+| Thagirion | 27:34:56 | 7:35:33 | 26:34 to 35:58 | 2.3h |
+| Golachab | 39:10:00 | 11:35:04 | 38:03 to 51:30 | 1.6h |
+| Gha'agsheblah | 47:05:25 ✗ | 7:55:25 | 53:21 to 72:12 | 2.1h |
+| Choronzon | 70:00:00 ✗ | 22:54:35 | 95:51 to 129:42 | 1.7h |
+| Satariel | 85:11:51 ✗ | 15:11:51 | 121:21 to 164:12 | 1.3h |
+| Ghagiel | 106:27:33 ✗ | 21:15:42 | 153:39 to 207:54 | 2.1h |
+| Thaumiel | 129:11:58 ✗ | 22:44:25 | 191:54 to 259:39 | 2.2h |
+| Shell 11 | 144:20:25 ✗ | 15:08:27, 0.67× Thaumiel's | 1.15 to 1.55× | 2.4h |
+
+Misses, each pinned by name: Lilith's flicker; Choronzon's first deposit, at the first session's end (50:00); the six late falls; the burst on Satariel and Ghagiel, over the 1.35× trend from Gha'agsheblah's short own time. Every other per-attempt target past Lilith is met:
+- first ground under 10 minutes;
+- deployment and deposit in the first session;
+- the early level, honey 660 to 4 160 against prices 119 to 2 389.
+
+The nectary is used, from Samael's attempt on. 173 sessions.
+
+**Other seeds** (`npm run pace -- --seed 1` and `--seed 4`, run here; the pace grid's committed variants are another scan's, and widening its matrix was out of this ticket's bounds):
+- No flat stretch over 3h on either seed, and the same pinned falls short.
+- Satariel and Gha'agsheblah were first set nearer the cliff (growth 1.047 and 1.042). Seeds 1 and 4 then stalled Satariel 8.8 to 11.2h and Gha'agsheblah 3.1 to 3.2h, so both moved to 1.04.
+- Seed-dependent misses left for the author:
+  - Thagirion falls a second under her band on seed 1 (26:33:07).
+  - Gamaliel flickers once on seed 4.
+  - Thaumiel's first deposit comes at 1:21 on seed 1.
+  - Choronzon's comes at 50:00 on seeds 0 and 4.
+
+**Pins** (`run.pace.test.ts`): the first two attempts' milestones, every fall, 173 sessions, the Queen powers, the early prices and honey, the first tendings' buying, and each miss above by name.
+
+**Scan method**: one variant per process, since TUNING is read when the shells are built: `--override ladder.holds=… --override ladder.growth=…`, seed 0, run from the first shell to the one being tuned. Each shell's hold at depth 1 was fixed within the Ladder rule. Her growth was then searched for her band, or, from Gha'agsheblah on, for the longest own time with a flat stretch under 3h.

@@ -5,11 +5,12 @@
  * averse to, its formation (spec 02, Formations), its holds
  * her deposit odds and her husks (Propylaia sends none). Shells differ by these alone, never by a rule. The
  * numbers are read from `TUNING` as the engine loads (the pace runner
- * patches it first). Imports only `TUNING` and the formations, which import
- * nothing else of the engine's, so every module may import it.
+ * patches it first). Imports only `TUNING`, the formations and the map's
+ * ground (whose shells are a type alone), so every module may import it.
  */
 import { rectangle, type Formation } from './formation';
 import { FORMATIONS } from './formations';
+import { depthOf, distance, heartOf } from './map';
 import { formationAt } from './numbered-formation';
 import { TUNING, type Husks } from './tuning';
 
@@ -80,18 +81,49 @@ function placeHolds(place: number): number {
 /** A shell's growth of hold a depth at `place`: a named shell's own (`ladder.growth`), a numbered shell's `ladder.numbered.growth`. */
 const placeGrowth = (place: number): number => TUNING.ladder.growth[place - PROPYLAIA_PLACE] ?? TUNING.ladder.numbered.growth;
 
-/** The shell at `place` on `formation`: her numbers as played where `TUNING.played` has them (Propylaia's and Lilith's), else holds × her place's entry in the holds table (Choronzon's × `abyss.holds` besides), growing by her place's growth a depth, and prices × `ladder.prices^place`. */
-const shellOn = (id: ShellId, place: number, name: string, averse: string | null, formation: Formation): Shell => ({
-  id,
-  place,
-  name,
-  averse,
-  formation,
-  holds: TUNING.played[id]?.holds ?? { base: TUNING.holds.shell * placeHolds(place) * (id === CHORONZON ? TUNING.abyss.holds : 1), growth: placeGrowth(place), heart: TUNING.holds.shellHeart },
-  deposits: TUNING.played[id]?.deposits ?? { x8: TUNING.deposits.x8, x4: TUNING.deposits.x4 },
-  prices: TUNING.ladder.prices ** place,
-  husks: TUNING.played[id]?.husks === undefined ? TUNING.husks : TUNING.played[id]!.husks!,
-});
+/** How far a shell's first ground lies from her heart along the ground: the alarm's zero (`startToHer` in `husks.ts` reads the same). */
+const reach = (shell: Shell): number => {
+  const heart = heartOf(shell);
+  return Math.min(...shell.formation.cells.filter((k) => depthOf(shell, k) <= 1).map((k) => distance(shell, k, heart)));
+};
+
+/**
+ * Her husks past Lilith (#352), derived from Lilith's (`TUNING.husks`) by
+ * rule: her alarm's steps count for Lilith's reach over hers, so at her heart
+ * her husks come as soon and her scaffolds are as much dearer as Lilith's at
+ * hers (`quicken`, `harder` and `dearer`, normalised); she sends them
+ * `ladder.husks.every^place` further apart, a husk takes
+ * `ladder.husks.takes^place` more wax, and a scaffold costs
+ * `ladder.husks.scaffold^place` more honey.
+ */
+function derivedHusks(shell: Shell, lilith: number): Husks {
+  const h = TUNING.husks;
+  const k = lilith / reach(shell);
+  const { every, takes, scaffold } = TUNING.ladder.husks;
+  const p = shell.place;
+  return { ...h, every: h.every * every ** p, quicken: h.quicken ** k, harder: h.harder ** k, dearer: h.dearer * k, takes: h.takes * takes ** p, scaffold: h.scaffold * scaffold ** p };
+}
+
+/** The shell at `place` on `formation`: her numbers as played where `TUNING.played` has them (Propylaia's and Lilith's), else holds × her place's entry in the holds table (Choronzon's × `abyss.holds` besides), growing by her place's growth a depth, prices × `ladder.prices^place` (Propylaia's as played), and her husks derived from Lilith's (`derivedHusks`). */
+const shellOn = (id: ShellId, place: number, name: string, averse: string | null, formation: Formation): Shell => {
+  const played = TUNING.played[id];
+  const shell: Shell = {
+    id,
+    place,
+    name,
+    averse,
+    formation,
+    holds: played?.holds ?? { base: TUNING.holds.shell * placeHolds(place) * (id === CHORONZON ? TUNING.abyss.holds : 1), growth: placeGrowth(place), heart: TUNING.holds.shellHeart },
+    deposits: played?.deposits ?? { x8: TUNING.deposits.x8, x4: TUNING.deposits.x4 },
+    prices: played?.prices ?? TUNING.ladder.prices ** place,
+    husks: played?.husks === undefined ? TUNING.husks : played.husks,
+  };
+  return played === undefined && place > 0 ? { ...shell, husks: derivedHusks(shell, LILITH_REACH()) } : shell;
+};
+
+/** Lilith's reach, the alarm's zero the derived shells' husks are normalised to, read once. */
+let lilithReach: number | undefined;
+const LILITH_REACH = (): number => (lilithReach ??= reach(shellOn('lilith', 0, 'Lilith', 'Malkuth', FORMATIONS.lilith)));
 
 /** The named shells in ladder order, Propylaia, then Lilith to Thaumiel, each holding by her own entry in `ladder.holds` and `ladder.growth`, Choronzon × `abyss.holds` besides. */
 export const SHELLS: readonly Shell[] = NAMES.map(([id, name, averse], i) => shellOn(id, i + PROPYLAIA_PLACE, name, averse, FORMATIONS[id]));

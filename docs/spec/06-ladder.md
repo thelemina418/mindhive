@@ -220,6 +220,6 @@ As built by #327: `ladderReadout` reads the Tree's cells, every named shell in l
 
 ## Pace targets
 
-The ladder in `progression-map.md` through Gha'agsheblah (about 62.5 credited hours with Propylaia first, #305), with the plain player swarming as soon as a shell falls and spending jelly on the cheapest Queen power. No flat stretch over 3 hours inside any attempt.
+The ladder in `progression-map.md`, with the plain player (spec 04, **Made exact: the plain player (#352)**) swarming as soon as a shell falls and spending jelly on the cheapest Queen power. Propylaia and Lilith are set by play (ADR 0019): the runner pins the plain player's falls on them and holds them to the hard checks, and the cumulative targets past Lilith run from her pin (#352). No flat stretch over 3 hours inside any attempt, and no flicker. No formation past Lilith has an elite placed; the ladder past her is derived with none, and placing them is the author's (#352).
 
-This chunk is pace-moving. It owns re-deriving the tables for shells 2–7.
+This chunk is pace-moving. It owns re-deriving the tables for shells 2–7. #352 re-derived them, with the rest of the ladder past Lilith, for the tended hive. As #352 derived them, Gamaliel to Golachab fall within their bands; Gha'agsheblah to Shell 11 fall early, each as late as a flat stretch under 3 hours allows, since within one attempt the hive's strike saturates, and Lilith, as played, flickers twice on 11,2. These are pinned as misses, by name, in `run.pace.test.ts`, to be met by #399 (progression between shells).

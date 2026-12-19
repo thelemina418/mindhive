@@ -4,7 +4,7 @@
  * the walls the workers lay and the scaffolds the hive raises for honey.
  */
 import { describe, expect, it } from 'vitest';
-import { advance, depthOf, distance, fullShellHold, HEART, heartOf, hiveFront, initialState, layingNow, layOut, shellById, type GameState } from './engine';
+import { advance, depthOf, distance, fullShellHold, HEART, heartOf, hiveFront, huskEvery, huskTakes, initialState, layingNow, layOut, scaffoldPrice, shellById, startToHer, TUNING, type GameState } from './engine';
 
 const LILITH = shellById('lilith');
 
@@ -25,9 +25,28 @@ describe('Lilith as played (spec 02, Lilith as played)', () => {
   });
 
   it('sends husks, where Propylaia sends none (a value in her table)', () => {
-    expect(LILITH.husks).toEqual({ every: 240, quicken: 0.97, fly: 2, takes: 100, harder: 1.063, back: 0.5 });
+    expect(LILITH.husks).toEqual({ every: 240, quicken: 0.97, fly: 2, takes: 100, harder: 1.063, back: 0.5, scaffold: 8, dearer: 0.5 });
     expect(shellById('propylaia').husks).toBeNull();
     expect(initialState(5, 'lilith').map.cells['1,0']!.side).toBe('hive');
+  });
+});
+
+describe('her husks past Lilith (#352)', () => {
+  it('are derived from Lilith’s: at her heart they come slower by `ladder.husks.every` a place and her scaffolds are as much dearer as Lilith’s at hers, a husk takes and a scaffold costs more a place', () => {
+    const lilith = LILITH.husks!;
+    const reach = startToHer(LILITH);
+    for (const id of ['gamaliel', 'choronzon', 'thaumiel', 'shell-12'] as const) {
+      const shell = shellById(id);
+      const husks = shell.husks!;
+      const hers = startToHer(shell);
+      expect(huskEvery(husks, hers) / TUNING.ladder.husks.every ** shell.place, id).toBeCloseTo(huskEvery(lilith, reach), 6);
+      expect(huskTakes(husks, hers) / husks.takes, id).toBeCloseTo(lilith.harder ** reach, 2);
+      expect(scaffoldPrice(husks, 1, hers) / husks.scaffold, id).toBeCloseTo(scaffoldPrice(lilith, 1, reach) / lilith.scaffold, 0);
+      expect(husks.takes, id).toBeCloseTo(lilith.takes * TUNING.ladder.husks.takes ** shell.place, 6);
+      expect(husks.scaffold, id).toBeCloseTo(lilith.scaffold * TUNING.ladder.husks.scaffold ** shell.place, 6);
+      expect(husks.every, id).toBeCloseTo(lilith.every * TUNING.ladder.husks.every ** shell.place, 6);
+      expect([husks.fly, husks.back], id).toEqual([lilith.fly, lilith.back]);
+    }
   });
 });
 

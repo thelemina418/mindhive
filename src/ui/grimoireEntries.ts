@@ -201,7 +201,7 @@ export const ENTRIES: Readonly<Record<Concept, Entry>> = {
     title: 'Wax',
     body: [
       `Walls the hive’s cells of the front stand in against her husks: ${TUNING.wax.wall} wax each, ${TUNING.wax.walls} to a cell, one more for each chandlery level. Wax stays as the front moves.`,
-      `Workers lay it before any makes honey, ${TUNING.wax.layers} to a cell, at its warmth. A wall needs a scaffold, raised for honey by itself once a cell’s walls are full, as many as you keep: ${TUNING.wax.scaffold} honey for the first, dearer above it, far dearer as her alarm rises.`,
+      `Workers lay it before any makes honey, ${TUNING.wax.layers} to a cell, at its warmth. A wall needs a scaffold, raised for honey by itself once a cell’s walls are full, as many as you keep: dearer above the first, past Lilith, far dearer as her alarm rises.`,
     ],
   },
   Husk: {

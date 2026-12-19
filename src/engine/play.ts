@@ -284,7 +284,7 @@ export function play(state: GameState, seconds: number): GameState {
       const before = walls;
       walls = laid(walls, laying, cells, warm, perLayer);
       t.waxLaid += waxGained(before, walls, laying);
-      const raised = scaffolded(byWax(), walls, kept, honey, alarm);
+      const raised = scaffolded(table, byWax(), walls, kept, honey, alarm);
       walls = raised.walls;
       honey = raised.honey;
       Object.assign(t, { scaffolds: t.scaffolds + raised.raised, scaffoldHoney: add(t.scaffoldHoney, raised.spent) });

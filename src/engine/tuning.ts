@@ -14,6 +14,10 @@ export interface Husks {
   readonly takes: number;
   readonly harder: number;
   readonly back: number;
+  /** The honey of a cell's first scaffold at no alarm. */
+  readonly scaffold: number;
+  /** How much dearer a scaffold is a step of alarm: × `(1 + alarm × dearer)^wax.alarmPower`. */
+  readonly dearer: number;
 }
 
 /** A shell's numbers set by play (ADR 0019): her holds, her deposit odds and, where they differ from `TUNING.husks`, her husks. */
@@ -21,6 +25,8 @@ export interface Played {
   readonly holds: { readonly base: number; readonly growth: number; readonly heart: number };
   readonly deposits: { readonly x8: number; readonly x4: number };
   readonly husks?: Husks | null;
+  /** Her prices over Lilith's where they are not `ladder.prices^place`: Propylaia's as played, 1 ÷ 1.75 (#352). */
+  readonly prices?: number;
 }
 
 export const TUNING = {
@@ -76,7 +82,7 @@ export const TUNING = {
    * played).
    */
   played: {
-    propylaia: { holds: { base: 1000, growth: 1, heart: 2 }, deposits: { x8: 0, x4: 0 }, husks: null },
+    propylaia: { holds: { base: 1000, growth: 1, heart: 2 }, deposits: { x8: 0, x4: 0 }, husks: null, prices: 1 / 1.75 },
     lilith: { holds: { base: 1000, growth: 1.055, heart: 1.5 }, deposits: { x8: 0, x4: 0 } },
   } as Readonly<Record<string, Played>>,
   /**
@@ -85,17 +91,21 @@ export const TUNING = {
    * sends none, `played`). Her heart sends one every `every` seconds ×
    * `quicken` a step of alarm; it flies `fly` seconds a cell of the way and
    * takes `takes` wax × `harder` a step of alarm; a cell with less is hers
-   * again at `back` of its full hold.
+   * again at `back` of its full hold. A cell's `n`th wall's scaffold costs
+   * `scaffold × wax.growth^(n−1) × (1 + alarm × dearer)^wax.alarmPower`
+   * honey, rounded. Past Lilith each shell's are derived from these
+   * (`ladder.husks`, `shells.ts`).
    */
-  husks: { every: 240, quicken: 0.97, fly: 2, takes: 100, harder: 1.063, back: 0.5 } as Husks,
+  husks: { every: 240, quicken: 0.97, fly: 2, takes: 100, harder: 1.063, back: 0.5, scaffold: 8, dearer: 0.5 } as Husks,
   /**
    * Wax (spec 02, The tended hive, Push back): it stands in walls of `wall`,
    * `walls` to a cell and `chandlery.walls` more a chandlery level. Workers
    * lay `lay` a second each × the cell's warmth × wax processing, at most
-   * `layers` to a cell. The `n`th wall's scaffold costs
-   * `scaffold × growth^(n−1) × (1 + alarm ÷ 2)^alarmPower` honey, rounded.
+   * `layers` to a cell. Each wall's scaffold above the first costs `growth`
+   * × the one below, and her alarm makes them dearer to the `alarmPower`
+   * (her `husks.scaffold` and `husks.dearer`).
    */
-  wax: { wall: 100, walls: 3, lay: 0.3, layers: 3, scaffold: 8, growth: 1.3, alarmPower: 2.5 },
+  wax: { wall: 100, walls: 3, lay: 0.3, layers: 3, growth: 1.3, alarmPower: 2.5 },
   /**
    * Elites (spec 02, The tended hive, Elites): a stout cell holds ×`stout`;
    * at most `close` soldiers strike across each edge into a close cell; her
@@ -112,14 +122,17 @@ export const TUNING = {
    * depth, gentler, since her heart lies deeper. Each
    * shell's hold beside the Heart is harder than the last's, Choronzon's the
    * hardest of the named (the Ladder rule, `shells.test.ts`).
-   * Strength and point prices are Lilith's × `prices^place` (Lilith 0,
-   * Propylaia −1: a point 700 honey).
+   * Strength and point prices past Lilith are hers × `prices^place`
+   * (Lilith 0; Propylaia's as played, a point 700 honey). Past Lilith her husks take
+   * `husks.takes^place` more wax and her scaffolds cost `husks.scaffold^place`
+   * more honey than Lilith's (`shells.ts`, `derivedHusks`).
    */
   ladder: {
-    holds: [0.4283, 0.4489, 0.5073, 0.637, 0.6987, 0.8651, 1.1537, 1.2519, 4.8, 3.0221, 4.3, 4.4] as readonly number[],
-    growth: [1.2, 1.2253, 1.1827, 1.204, 1.2037, 1.2034, 1.2135, 1.2022, 1.1, 1.1581, 1.134, 1.1269] as readonly number[],
-    numbered: { holds: 5.6, step: 1.1, growth: 1.084 },
-    prices: 1.75,
+    holds: [0.4283, 0.4489, 0.05572, 0.05768, 0.05559, 0.05798, 0.10637, 0.14141, 0.13295, 0.14706, 0.15736, 0.16708] as readonly number[],
+    growth: [1.2, 1.2253, 1.125, 1.09766, 1.15039, 1.114, 1.106, 1.04, 1.021, 1.04, 1.028, 1.021] as readonly number[],
+    numbered: { holds: 0.5, step: 1.1, growth: 1.01 },
+    prices: 1.35,
+    husks: { every: 1.2, takes: 1, scaffold: 1.35 },
   },
   /**
    * The numbered shells' formation rule (spec 02, Numbered shells;

@@ -98,20 +98,20 @@ describe('the plain player builds (spec 04, Pace runner)', () => {
 });
 
 describe('the pace runner times each shell’s fall (spec 05 and spec 06, Pace runner)', () => {
-  it('names Propylaia’s against about 1 credited hour, Lilith’s against hers 3 hours later, and each later one against progression-map.md’s cumulative time ±15%', () => {
+  it('pins Propylaia’s and Lilith’s, set by play, and names each later one against progression-map.md’s cumulative time ±15% from Lilith’s pin (#352)', () => {
     expect(FALLS.map((m) => [m.id, m.label, m.target])).toEqual([
-      ['propylaia-falls', 'Propylaia falls', '0:40 to 1:40'],
-      ['lilith-falls', 'Lilith falls', '3:30 to 4:30'],
-      ['gamaliel-falls', 'Gamaliel falls', '6:48 to 9:12'],
-      ['samael-falls', 'Samael falls', '11:28 to 15:32'],
-      ['aarab-zaraq-falls', "A'arab Zaraq falls", '17:51 to 24:09'],
-      ['thagirion-falls', 'Thagirion falls', '26:21 to 35:39'],
-      ['golachab-falls', 'Golachab falls', '37:49 to 51:11'],
-      ['ghagsheblah-falls', "Gha'agsheblah falls", '53:07 to 71:53'],
-      ['choronzon-falls', 'Choronzon falls', '95:37 to 129:23'],
-      ['satariel-falls', 'Satariel falls', '121:07 to 163:53'],
-      ['ghagiel-falls', 'Ghagiel falls', '153:25 to 207:35'],
-      ['thaumiel-falls', 'Thaumiel falls', '191:40 to 259:20'],
+      ['propylaia-falls', 'Propylaia falls', 'set by play, pinned at 1:26:11'],
+      ['lilith-falls', 'Lilith falls', 'set by play, pinned at 4:16:15'],
+      ['gamaliel-falls', 'Gamaliel falls', '7:01 to 9:31'],
+      ['samael-falls', 'Samael falls', '11:42 to 15:51'],
+      ['aarab-zaraq-falls', "A'arab Zaraq falls", '18:04 to 24:28'],
+      ['thagirion-falls', 'Thagirion falls', '26:34 to 35:58'],
+      ['golachab-falls', 'Golachab falls', '38:03 to 51:30'],
+      ['ghagsheblah-falls', "Gha'agsheblah falls", '53:21 to 72:12'],
+      ['choronzon-falls', 'Choronzon falls', '95:51 to 129:42'],
+      ['satariel-falls', 'Satariel falls', '121:21 to 164:12'],
+      ['ghagiel-falls', 'Ghagiel falls', '153:39 to 207:54'],
+      ['thaumiel-falls', 'Thaumiel falls', '191:54 to 259:39'],
       ['shell-11-falls', 'Shell 11 falls', 'its own 1.15× to 1.55× Thaumiel’s'],
     ]);
   });
@@ -250,21 +250,20 @@ describe('the pace runner counts the levels a tending could afford (spec 05, Pac
     });
   });
 
-  it('counts it in each tending, before the plain player buys', () => {
+  it('counts it in each tending, the attempt’s first before its first session among them, before the plain player buys', () => {
     const { afford } = report.attempts[0]!;
-    expect(afford).toHaveLength(report.sessions);
+    expect(afford).toHaveLength(report.sessions + 1);
     expect(afford.every((n) => Number.isInteger(n) && n >= 0)).toBe(true);
     // No tending buys more than its honey could afford.
     expect(report.buys.every((b, i) => b.length <= afford[i]!)).toBe(true);
   });
 });
 
-describe('the plain player buys strength in each tending (spec 05, Pace runner)', () => {
+describe('the plain player buys strength in each tending (spec 04 and spec 05, The plain player)', () => {
   const report = runPace(2.5, initialState(0, 'lilith'));
 
-  it('records what each tending bought, at most two, and every level held was bought so', () => {
-    expect(report.buys).toHaveLength(report.sessions);
-    expect(report.buys.every((b) => b.length <= 2)).toBe(true);
+  it('records what each tending bought, the first before any session among them, and every level held was bought so (#352: the rest on the cheapest level)', () => {
+    expect(report.buys).toHaveLength(report.sessions + 1);
     const { levels, points } = report.state.strength;
     const count = (what: string) => report.buys.flat().filter((b) => b === what).length;
     expect([levels.foragers, levels.craft, levels.stingers, levels.brood]).toEqual([count('foragers'), count('craft'), count('stingers'), count('brood')]);

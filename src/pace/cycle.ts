@@ -3,7 +3,7 @@
  * breather, and tending. The pace run plays it, and so does each copy the
  * plain player plays forward before it buys (`buy.ts`).
  */
-import { allowance, apply, isSession, mayOrderLevel, permits, points, pointsUsed, shellOf, strengthReadout, type Action, type BuildingKind, type GameState, type StrengthKind } from '../engine/engine';
+import { allowance, apply, isSession, kindsHeld, mayOrderLevel, permits, points, pointsUsed, shellOf, strengthReadout, type Action, type BuildingKind, type GameState, type StrengthKind } from '../engine/engine';
 import { siteFor } from './sites';
 
 /** One focus session of the plain player: 50 minutes, fully visible (all trusted). */
@@ -61,28 +61,36 @@ export const BUILD_LIST: readonly BuildingKind[] = ['armoury', 'nursery', 'lodge
 /** The list on a shell that sends husks: a chandlery fourth (spec 04, The plain player: "On Lilith it also places a chandlery, fourth"). */
 export const WALLED_LIST: readonly BuildingKind[] = [...BUILD_LIST, 'chandlery'];
 
-/** The plain player's list on the shell `state` attempts. */
-export const buildList = (state: GameState): readonly BuildingKind[] => (shellOf(state).husks === null ? BUILD_LIST : WALLED_LIST);
+/** The plain player's list on the shell `state` attempts: a chandlery fourth where she sends husks, and the nectary last once ♀ grants it (#352). */
+export const buildList = (state: GameState): readonly BuildingKind[] => {
+  const list = shellOf(state).husks === null ? BUILD_LIST : WALLED_LIST;
+  return kindsHeld(state).includes('nectary') ? [...list, 'nectary'] : list;
+};
 
 /**
  * The plain player's sites (spec 04, The tended hive, The plain player),
  * marked in tending as a session begins: the list's next kinds in turn (the
  * buildings standing and sites marked so far say where in it the player is),
  * each at the cell its rule chooses on held ground (`siteFor`), as far as
- * the allowance's free points go. Each stands at once on held ground, and
- * goes into the build-up order (`orderEvery`).
+ * the allowance's free points go. A kind its rule finds no cell for (a
+ * nectary with no held deposit beside free ground) is passed over for the
+ * next in the list that has one, and a point is kept back for the nectary
+ * until it stands (#352). Each stands at once on held ground,
+ * and goes into the build-up order (`orderEvery`).
  */
 export function markSites(state: GameState, at: number): GameState {
   const marked = (s: GameState): number => Object.keys(s.buildings).length + Object.keys(s.sites).length;
   let free = allowance(state).total - pointsUsed({ ...state.buildings, ...state.sites });
   for (;;) {
     const list = buildList(state);
-    const kind = list[marked(state) % list.length]!;
-    if (points(kind) > free) return orderEvery(state, at);
-    const cell = siteFor(state, kind);
-    if (cell === null) return orderEvery(state, at);
-    state = act(state, { type: 'place', kind, cell, at });
-    free -= points(kind);
+    const turn = marked(state);
+    // A point kept back for the nectary until it stands: at an attempt's start no deposit is held to set it beside (#352).
+    const owed = list.includes('nectary') && !Object.values({ ...state.buildings, ...state.sites }).includes('nectary') ? points('nectary') : 0;
+    const room = (kind: BuildingKind): number => (kind === 'nectary' ? free : free - owed);
+    const next = list.map((_k, i) => list[(turn + i) % list.length]!).find((kind) => points(kind) <= room(kind) && siteFor(state, kind) !== null);
+    if (next === undefined) return orderEvery(state, at);
+    state = act(state, { type: 'place', kind: next, cell: siteFor(state, next)!, at });
+    free -= points(next);
   }
 }
 

@@ -119,7 +119,7 @@ describe('the report’s planet lines', () => {
         '  4:00:00  Lilith falls, its own 3:00:00',
       ]),
     );
-    expect(out.filter((l) => l.includes('Gamaliel'))).toEqual([]);
+    expect(out.filter((l) => l.includes('Gamaliel falls'))).toEqual([]);
     expect(out.at(-1)).toBe('Every target met.');
   });
 });
