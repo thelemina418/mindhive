@@ -4,7 +4,7 @@
  */
 import type { Planet } from './planets';
 import type { NewHabit } from './plan';
-import type { BuildingKind, Kept, Length, Push, QueenPower, Sheet, StrengthKind, VowId, Want } from './state';
+import type { BuildingKind, Kept, Length, Aim, QueenPower, Sheet, StrengthKind, VowId, Want } from './state';
 import type { Levels } from './buying';
 import type { ShellId } from './shells';
 import type { Concept } from './grimoire';
@@ -54,7 +54,7 @@ export type Action =
   | { readonly type: 'setFirst'; readonly caste: Kept; readonly at: number }
   /** Bees moved by hand to the nurses or the builders from the workers and soldiers, or (negative) back. */
   | { readonly type: 'moveBees'; readonly caste: Kept; readonly bees: number; readonly at: number }
-  | { readonly type: 'setPush'; readonly push: Push; readonly at: number }
+  | { readonly type: 'setAim'; readonly aim: Aim; readonly at: number }
   /** The rally marker: a cell's key, or null to clear it. */
   | { readonly type: 'setRally'; readonly rally: string | null; readonly at: number }
   /** A building of `kind` placed on `cell`, its points free: standing at once on held ground, else a site (spec 04, The tended hive). */

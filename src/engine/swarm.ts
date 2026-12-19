@@ -7,7 +7,7 @@ import { fallen } from './front';
 import { rolls, toSeed } from './rng';
 import { highestFallen } from './ladder';
 import { shellAt, shellOf, type ShellId } from './shells';
-import { attempt, inBivouac, type Defeat, type GameState, type Orders } from './state';
+import { attempt, inBivouac, unmarked, type Defeat, type GameState, type Orders } from './state';
 import { noteFlags } from './grimoire';
 
 /**
@@ -28,9 +28,8 @@ export function nextUp(defeats: readonly Defeat[]): ShellId {
 /** The seed of the next attempt's layout, derived purely from the last: the first roll of its generator. */
 export const nextSeed = (seed: number): number => toSeed(rolls(seed)() * 2 ** 32);
 
-/** `orders` with the rally marker cleared when its cell is not on `cells`. */
-export const rallyOn = (orders: Orders, cells: GameState['map']['cells']): Orders =>
-  orders.rally !== null && !Object.hasOwn(cells, orders.rally) ? { ...orders, rally: null } : orders;
+/** `orders` with the rally marker cleared when its cell is not on `cells`, and an aim of `rally` with it (`unmarked`). */
+export const rallyOn = (orders: Orders, cells: GameState['map']['cells']): Orders => (orders.rally !== null && !Object.hasOwn(cells, orders.rally) ? unmarked(orders) : orders);
 
 /**
  * `state` swarmed: the attempt cleared, the vows it was bound to ended, and the

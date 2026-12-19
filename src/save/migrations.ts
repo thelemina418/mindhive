@@ -1,4 +1,4 @@
-import { begin, bounty, carriedDeedsOn, carriedOn, CONCEPTS, FLAGGED, groundOf, heartOf, initialState, isPlanet, isShellId, isVowId, layOut, NO_QUEEN, PUSHES, QUEEN_POWERS, shellById, type Deeds, type GameState, type Orders, type Queen } from '../engine/engine';
+import { begin, bounty, carriedDeedsOn, carriedOn, CONCEPTS, FLAGGED, groundOf, heartOf, initialState, isPlanet, isShellId, isVowId, layOut, NO_QUEEN, QUEEN_POWERS, shellById, type Deeds, type GameState, type Orders, type Queen } from '../engine/engine';
 import { D } from '../engine/num';
 import { encode } from './codec';
 import { deedsFit, isPlain } from './shape';
@@ -28,7 +28,7 @@ export interface SaveBlob {
 export const FORMAT = 'hive';
 
 /** The version a save is written at. Bump it, and add a migration, whenever the saved state's shape changes in a way old saves cannot load. */
-export const SAVE_VERSION = 22;
+export const SAVE_VERSION = 23;
 
 /**
  * Migrations, keyed by the version they upgrade from: `MIGRATIONS[n]` turns a
@@ -91,7 +91,30 @@ export const MIGRATIONS: Readonly<Record<number, (blob: SaveBlob) => SaveBlob>> 
   20: (blob) => ({ ...blob, version: 21, state: withOnlyUsable(blob.state) }),
   // 22 brings the sheet (ADR 0024; #366): every older save follows the system's setting, as a new game does. A literal, as version 22 wrote it.
   21: (blob) => ({ ...blob, version: 22, state: isPlain(blob.state) ? { ...blob.state, sheet: 'system' } : blob.state }),
+  // 23 names the push the aim and takes the rally marker in as its fourth choice (ADR 0025; #383).
+  22: (blob) => ({ ...blob, version: 23, state: withAim(blob.state) }),
 };
+
+/** The order's choices before version 23, when it was the push. */
+const OLD_PUSHES: readonly unknown[] = ['wide', 'deposits', 'heart'];
+
+/** The Grimoire's entry for the order before version 23. */
+const OLD_AIM_ENTRY = 'Push';
+
+/**
+ * A version 22 state with its orders' `push` renamed `aim` (ADR 0025): a
+ * save with a rally marker set aims at it, `rally`, as its soldiers already
+ * did; any other keeps its choice. Orders that already hold an aim (as
+ * `tendedHive` writes them, through the engine) keep it unless a marker is
+ * set. The Grimoire's entry read keeps its place under its new name.
+ */
+function withAim(state: unknown): unknown {
+  if (!isPlain(state) || !isPlain(state.orders)) return state;
+  const { push, ...orders } = state.orders;
+  const aim = typeof orders.rally === 'string' ? 'rally' : (orders.aim ?? push);
+  const grimoire = isPlain(state.grimoire) && Array.isArray(state.grimoire.seen) ? { ...state.grimoire, seen: state.grimoire.seen.map((c: unknown) => (c === OLD_AIM_ENTRY ? 'Aim' : c)) } : state.grimoire;
+  return { ...state, orders: { ...orders, aim }, grimoire };
+}
 
 /** A version 20 state with its orders' `capped` renamed `onlyUsable`, the value kept; orders without it (as `tendedHive` writes them) are untouched. */
 function withOnlyUsable(state: unknown): unknown {
@@ -146,8 +169,8 @@ function withTally(state: unknown): unknown {
  *
  * Mid-attempt, the attempt on the shell attempted begins again as leaving
  * the bivouac begins one: the same seed, the Queen's brood and honey, the
- * attempt's own vows, a new caste mix with the push and the rally marker
- * kept; and the plate is owed. In the bivouac the choice is kept and the
+ * attempt's own vows, a new caste mix with the push (the aim, from version 23) and the rally
+ * marker kept; and the plate is owed. In the bivouac the choice is kept and the
  * attempt cleared as the swarm clears it, with no plate.
  *
  * Either way a session's or report's start is dropped (it counted an
@@ -171,17 +194,19 @@ function begunAgain(state: unknown): unknown {
   if (!isPlain(state) || !isPlain(state.ladder) || !isPlain(state.map) || !isPlain(state.orders)) return state;
   const { shell } = state.ladder;
   const { seed } = state.map;
-  const { push, rally } = state.orders;
+  // The push, or the aim on a state written with the engine's orders of version 23 on.
+  const { rally } = state.orders;
+  const push = state.orders.push ?? state.orders.aim;
   const queen = state.queen;
   const vows: unknown = state.vows;
   if (!isShellId(shell) || typeof seed !== 'number' || !isPlain(queen) || !QUEEN_POWERS.every((p) => typeof queen[p] === 'number')) return state;
-  if (!Array.isArray(vows) || !vows.every(isVowId) || !(PUSHES as readonly unknown[]).includes(push) || !(rally === null || typeof rally === 'string')) return state;
-  const held = { map: { seed }, queen: queen as unknown as Queen, orders: { push, rally } as Pick<Orders, 'push' | 'rally'> };
+  if (!Array.isArray(vows) || !vows.every(isVowId) || ![...OLD_PUSHES, 'rally'].includes(push) || !(rally === null || typeof rally === 'string')) return state;
+  const held = { map: { seed }, queen: queen as unknown as Queen, orders: { aim: push, rally } as Pick<Orders, 'aim' | 'rally'> };
   const inBivouac = state.bivouac !== null;
   // In the bivouac the attempt is cleared as the swarm clears it: no Queen's brood or honey, no vows, no Temenos mark, until leaving.
   const begun = begin(inBivouac ? { ...held, queen: NO_QUEEN } : held, shell, inBivouac ? [] : vows);
   const known = (list: unknown, among: readonly string[]): unknown => (Array.isArray(list) ? list.filter((c) => among.includes(c)) : list);
-  const grimoire = isPlain(state.grimoire) ? { ...state.grimoire, seen: known(state.grimoire.seen, CONCEPTS), flagged: known(state.grimoire.flagged, FLAGGED) } : state.grimoire;
+  const grimoire = isPlain(state.grimoire) ? { ...state.grimoire, seen: known(state.grimoire.seen, [...CONCEPTS, OLD_AIM_ENTRY]), flagged: known(state.grimoire.flagged, FLAGGED) } : state.grimoire;
   // A session's start is null with none kept; a report's is absent, as on a report from an older save.
   const session = isPlain(state.session) ? { ...state.session, from: null } : state.session;
   const report = isPlain(state.report) ? (({ from: _, ...rest }) => rest)(state.report) : state.report;

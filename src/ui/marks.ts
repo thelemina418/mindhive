@@ -67,7 +67,7 @@ export const FLOOR = 0.5;
 /** The castes that fight: they take the upper band of a shared cell, the rest the lower. */
 const FIGHTS: ReadonlySet<Caste> = new Set(['soldier', 'champion']);
 
-/** Each post's whole bees per caste; the workers waiting at the Heart and those laying wax count as its workers, and the champions stand where the push points (at the Heart with no front). */
+/** Each post's whole bees per caste; the workers waiting at the Heart and those laying wax count as its workers, and the champions stand where the aim points (at the Heart with no front). */
 export function counts(state: GameState): Map<string, Record<Caste, number>> {
   const out = new Map<string, Record<Caste, number>>();
   const all: Record<string, Partial<Record<Caste, number>>> = {};

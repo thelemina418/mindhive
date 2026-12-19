@@ -39,7 +39,7 @@ describe('the strike across edges (spec 02, The tended hive, Each step 4)', () =
     expect(strikes(initialState(5))).toEqual({ '1,1': expect.closeTo(2.8, 9) });
   });
 
-  it('fills the front in the push’s order, every edge its 4, and harries with the soldiers past its room', () => {
+  it('fills the front in the aim’s order, every edge its 4, and harries with the soldiers past its room', () => {
     // 100 bees: 40 soldiers, kept to the front's room of 28 and 10 to harry: 38. Every edge full; 10 harry 1,1,
     // whose recovery is half its 2.5.
     const s = propylaia(100);
@@ -60,9 +60,9 @@ describe('the strike across edges (spec 02, The tended hive, Each step 4)', () =
   });
 });
 
-describe('the push and the rally marker (spec 04, The tended hive, Orders)', () => {
+describe('the aim and the rally marker (spec 04, The tended hive, Orders)', () => {
   const lead = (s: GameState): string | null => strikePlanOf(s).lead;
-  const pushed = (push: 'heart' | 'deposits'): GameState => acted(propylaia(100), { type: 'setPush', push, at: 0 });
+  const aimed = (aim: 'heart' | 'deposits'): GameState => acted(propylaia(100), { type: 'setAim', aim, at: 0 });
 
   it('wide points at the cell struck hardest with every edge full, then the shallowest, then by key', () => {
     expect(lead(propylaia(100))).toBe('1,1');
@@ -70,12 +70,12 @@ describe('the push and the rally marker (spec 04, The tended hive, Orders)', () 
 
   it('heart points at the front cell nearest her heart along the ground', () => {
     // 2,0 is 5 from her heart at 6,0, through the door and round the gap; every other front cell 6 or more.
-    expect(lead(pushed('heart'))).toBe('2,0');
+    expect(lead(aimed('heart'))).toBe('2,0');
   });
 
   it('deposits, as written, points at the cell nearest a deposit of hers less its yield ÷ 4, then as wide', () => {
     // 2,-2 and 2,-1 are each 1 from her court's ×4 at 3,-2, less 1: 0. 2,-1 has two edges.
-    expect(lead(pushed('deposits'))).toBe('2,-1');
+    expect(lead(aimed('deposits'))).toBe('2,-1');
   });
 
   it('with a rally marker on her ground, points first at the front nearest it', () => {

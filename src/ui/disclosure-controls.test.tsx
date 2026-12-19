@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 import { afterEach, describe, expect, it } from 'vitest';
 import { render } from 'preact';
+import { rowReads } from './mark-rows.test-helper';
 import { signal } from '@preact/signals';
 import { App, type View } from './App';
 import { Grimoire, type Page } from './Grimoire';
@@ -40,8 +41,10 @@ function page(seed: GameState, { opening = false, hekate }: { opening?: boolean;
 }
 
 const text = (el: Element | null | undefined) => el?.textContent?.replace(/\s+/g, ' ').trim() ?? '';
-const nurseRows = (root: Element) => [...root.querySelectorAll('[aria-label="Bees"] .order')].map(text).filter((t) => /nurse/i.test(t));
-const champions = (root: Element) => root.querySelector('[aria-label="Champions"]');
+const nurseRows = (root: Element) => rowReads(root.querySelector('[aria-label="Bees"]')).filter((t) => /nurse/i.test(t ?? ''));
+/** The `1st` and `2nd` tags, which rank the kept castes once there are two. */
+const ranks = (root: Element) => [...root.querySelectorAll('[aria-label="Bees"] .tag')].map(text).filter((t) => /^\d/.test(t));
+const champions = (root: Element) => root.querySelector('.mark-row.champions');
 const buildUp = (root: Element) => root.querySelector('[aria-label="Build-up order"]');
 
 afterEach(() => {
@@ -49,13 +52,16 @@ afterEach(() => {
 });
 
 describe('a control appears when the thing it acts on exists, and stays (philosophy, Disclosure; #346)', () => {
-  it('shows the nurses’ rows when a nursery stands, and keeps them where they are once it is taken down', () => {
+  it('shows the nurses’ row and the kept castes’ ranks when a nursery stands, and keeps them where they are once it is taken down', () => {
     const p = page(initialState(5));
     expect(nurseRows(p.root)).toEqual([]);
+    expect(ranks(p.root)).toEqual([]);
     p.act({ type: 'place', kind: 'nursery', cell: '0,1', at: 0 });
-    expect(nurseRows(p.root)).toEqual(['Nurses · 0 · room 3', 'Nurses hatched to · all its room', 'New bees · nurses first']);
+    expect(nurseRows(p.root)).toEqual(['Nurses · 0 · room 3 · hatched to all its room · offered a new bee first']);
+    expect(ranks(p.root)).toEqual(['1st', '2nd']);
     p.act({ type: 'takeDown', cell: '0,1', at: 0 });
-    expect(nurseRows(p.root)).toHaveLength(3);
+    expect(nurseRows(p.root)).toHaveLength(1);
+    expect(ranks(p.root)).toEqual(['1st', '2nd']);
   });
 
   it('shows the champions’ line and the build-up order when an armoury stands, and keeps the champions’ line once it is taken down', () => {
@@ -63,10 +69,10 @@ describe('a control appears when the thing it acts on exists, and stays (philoso
     expect(champions(p.root)).toBeNull();
     expect(buildUp(p.root)).toBeNull();
     p.act({ type: 'place', kind: 'armoury', cell: '0,1', at: 0 });
-    expect(text(champions(p.root))).toContain('Champions · 0 of 1');
+    expect(champions(p.root)?.getAttribute('aria-label')).toContain('Champions · 0 of 1');
     expect(text(buildUp(p.root))).toContain('armoury · level 1 of 3');
     p.act({ type: 'takeDown', cell: '0,1', at: 0 });
-    expect(text(champions(p.root))).toContain('Champions · 0 of 0');
+    expect(champions(p.root)?.getAttribute('aria-label')).toContain('Champions · 0 of 0');
   });
 });
 
@@ -96,7 +102,7 @@ describe('nothing of wax on Propylaia (philosophy, Disclosure; #346)', () => {
   it('shows them on Lilith, the first shell whose heart sends husks', () => {
     const p = onShell('lilith');
     const words = waxOnScreen(p, []).map((w) => w.toLowerCase());
-    expect(p.root.querySelector('[aria-label="Front"] [aria-label="Walls"]')).not.toBeNull();
+    expect(p.root.querySelector('[aria-label="Front"] .mark-row.walls')).not.toBeNull();
     expect(words).toEqual(expect.arrayContaining(['wax', 'alarm', 'chandlery']));
     expect(text(p.root.querySelector('[aria-label="Strength"]'))).toContain('Wax processing');
   });

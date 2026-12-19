@@ -106,7 +106,7 @@ describe('bees counted like change (spec 02, Bees)', () => {
     for (const w of stack('0,0', { ...NO_BEES, worker: 999, soldier: 999 }, true)) expect(Math.hypot(w.slot.x, w.slot.y)).toBeLessThan(R * 0.8);
   });
 
-  it('counts the builders where they build, and each champion singly where the push points', () => {
+  it('counts the builders where they build, and each champion singly where the aim points', () => {
     // A new game keeps 2 builders of its 12 bees; they build up the cells beside the Heart.
     const s = initialState(3, 'lilith');
     const builders = [...counts(s).values()].reduce((n, c) => n + c.builder, 0);
@@ -136,7 +136,7 @@ describe('darts face where they strike (DESIGN.md, the map)', () => {
   });
 
   it('stands the soldiers that harry across the edge they harry over, on her side of it, apart from the post’s stack', () => {
-    // 100 bees with soldiers past what the front can use: those past its room harry the cell the push points at.
+    // 100 bees with soldiers past what the front can use: those past its room harry the cell the aim points at.
     const s = acted(game(100), { type: 'setOnlyUsable', onlyUsable: false, at: 0 });
     const sw = settle(null, s, 0);
     const harriers = sw.marks.filter((m) => m.caste === 'harrier');

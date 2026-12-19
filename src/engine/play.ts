@@ -37,7 +37,7 @@ import { unwalled } from './vows';
 import { builderWork, honeyPerWorker, strikePerSoldier, waxPerWorker } from './strength';
 import { alarmOf, byWaxIn, chandleryLevels, flown, huskTakes, laid, layersIn, layersOn, scaffolded, struckable, struckWalls, takenWalls, wallsCap, wallsKept, wallsOn, waxGained, type Laying } from './husks';
 import { TUNING } from './tuning';
-import type { BuildingKind, BuildingLevels, Buildings, CellLevels, CellWalls, GameState, VowId } from './state';
+import { unmarked, type BuildingKind, type BuildingLevels, type Buildings, type CellLevels, type CellWalls, type GameState, type VowId } from './state';
 
 const STEP_MS = 1000;
 
@@ -137,7 +137,7 @@ export function play(state: GameState, seconds: number): GameState {
   let kept = 0;
   let chandleries = 0;
   let edge: string[] = [];
-  // What holds until ground changes hands, a level rises or a building stands: the sites that may be raised, the harvest order, the front, the cells worked, each caste's room, the warmth, the push's first cell, and where the builders and nurses work.
+  // What holds until ground changes hands, a level rises or a building stands: the sites that may be raised, the harvest order, the front, the cells worked, each caste's room, the warmth, the aim's first cell, and where the builders and nurses work.
   let ready: Site[] = [];
   let order = harvestOrder(shell, cells, buildings, honeyBlessed, levels);
   let front: string[] = [];
@@ -161,7 +161,7 @@ export function play(state: GameState, seconds: number): GameState {
   const aimed = (soldiers: number): StrikePlan =>
     strikePlan(shell, cells, soldiers, {
       warmth: warm,
-      push: orders.push,
+      aim: orders.aim,
       rally: scattered(state) ? null : rally,
       each,
       recovery: (k) => onKey.get(k)!.recovery,
@@ -184,7 +184,7 @@ export function play(state: GameState, seconds: number): GameState {
     room = roomIn(shell, cells, levels, buildings, buildingLevels, 0, granted);
     warm = warmthOf(shell, cells, levels);
     way = wayToFront(shell, cells, warm, front);
-    lead = strikeOrder(shell, cells, { push: orders.push, rally: scattered(state) ? null : rally, levels })[0] ?? null;
+    lead = strikeOrder(shell, cells, { aim: orders.aim, rally: scattered(state) ? null : rally, levels })[0] ?? null;
     posted();
     nursed();
     onKey = new Map(worked.map((c) => [c.key, c]));
@@ -199,7 +199,7 @@ export function play(state: GameState, seconds: number): GameState {
   };
   // The hive's cells a husk may strike, the one it strikes first first: read afresh, since the wax moves every second.
   const byWax = (): string[] => byWaxIn(shell, edge, walls);
-  // What the front can use this second: its room, and the champions' edges beside the push's first cell (`championEdges`).
+  // What the front can use this second: its room, and the champions' edges beside the aim's first cell (`championEdges`).
   const use = (): number => {
     const at = atWork();
     if (at === 0 || lead === null) return room.use;
@@ -374,7 +374,8 @@ export function play(state: GameState, seconds: number): GameState {
     survey();
   }
   writeBack(cells, worked);
-  const newOrders = rally === orders.rally && buildUp === orders.buildUp ? orders : { ...orders, rally, buildUp };
+  // A marker cleared takes an aim of `rally` back to `wide` (`unmarked`): the aim acted as `wide` from the second its cell was taken.
+  const newOrders = rally === orders.rally && buildUp === orders.buildUp ? orders : { ...(rally === orders.rally ? orders : unmarked(orders)), buildUp };
   return {
     ...state,
     ...(won && { ladder: won.ladder, jelly: won.jelly }),
