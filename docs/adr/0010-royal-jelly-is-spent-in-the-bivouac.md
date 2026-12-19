@@ -1,3 +1,6 @@
+---
+status: superseded by ADR-0027
+---
 # Royal jelly is spent in the bivouac
 
 A swarm no longer refounds the hive in one step. It leads into the **bivouac**: the old hive is gone, the new hive's arrangement is drawn faintly from its seed, and royal jelly is spent on the Queen row there and nowhere else. **Found the hive** ends the bivouac and deploys the new hive with every purchase already applied. The Queen row leaves the tending panel.
