@@ -1,4 +1,4 @@
-import { breatherLength, inBivouac, permits, returnReport, type Action, type GameState } from '../engine/engine';
+import { apply, fallen, permits, returnReport, type Action, type GameState } from '../engine/engine';
 import { wholeMinutes } from './format';
 import { Modal } from './Modal';
 
@@ -15,9 +15,12 @@ export interface ReportsProps {
  * closes; then the return report, `returnReport(state)` drawn line by line as
  * readouts (`name · number · effect`), set as the panel sets a row: the name
  * at the left, the numbers at the right (#370). `Tend`, Esc or a click on the
- * scrim dismisses it. A report that banks a breather offers `Take breather ·
- * 10 min` first, which closes it and takes the breather, and `Keep tending`
- * second, in `Tend`'s place (ADR 0025, The breather; #386). The same modal on every view. Focus moves into the card as
+ * scrim dismisses it. A report whose session saw the shell fall leads with
+ * the fall and offers `Swarm` first, which closes it and swarms, as the
+ * tending panel's Swarm does, and `Keep tending` second, in `Tend`'s place
+ * (#400). A breather banked is read in its line and taken from the strip:
+ * the report no longer offers it, as that would skip the tending the report
+ * opens onto (#400, replacing #386's offer). The same modal on every view. Focus moves into the card as
  * each opens and goes back where it was once both are closed. The map
  * beneath already shows the hive as it now stands. Nothing while neither is
  * owed.
@@ -30,13 +33,13 @@ export function Reports({ state: s, dispatch, now }: ReportsProps) {
   const dismiss = () => {
     if (permits(s, { type: 'dismiss' }) === true) dispatch({ type: 'dismiss', at: now() });
   };
-  // The breather the report banked, while it may be taken once the report is closed: not in the bivouac.
-  const banked = !honesty && !inBivouac(s) && lines.some((l) => l.kind === 'banked') ? breatherLength(s) : null;
-  /** Closes the report and takes the breather it banked. */
-  const breathe = () => {
+  // The session saw the shell fall (its report leads with it): Swarm is offered, while the engine would swarm once the report is closed.
+  const swarms = !honesty && lines[0]?.kind === 'falls' && fallen(s) && permits(apply(s, { type: 'dismiss', at: now() }), { type: 'swarm' }) === true;
+  /** Closes the report and swarms, as the tending panel's Swarm does: from a fallen shell, at once. */
+  const swarm = () => {
     if (permits(s, { type: 'dismiss' }) !== true) return;
     dispatch({ type: 'dismiss', at: now() });
-    dispatch({ type: 'takeBreather', at: now() });
+    dispatch({ type: 'swarm', at: now() });
   };
   const answer = (working: boolean) => () => dispatch({ type: 'answerHonesty', working, at: now() });
   return (
@@ -70,11 +73,11 @@ export function Reports({ state: s, dispatch, now }: ReportsProps) {
             </p>
           ))}
           <div class="report-actions">
-            {banked !== null ? (
+            {swarms ? (
               <>
-                {/* The breather this session banked is offered first (ADR 0025, The breather). */}
-                <button type="button" class="primary" disabled={permits(s, { type: 'dismiss' }) !== true} onClick={breathe}>
-                  {`Take breather · ${wholeMinutes(banked)} min`}
+                {/* The fall leads the report, and Swarm is offered first (#400). */}
+                <button type="button" class="primary" disabled={permits(s, { type: 'dismiss' }) !== true} onClick={swarm}>
+                  Swarm
                 </button>
                 <button type="button" disabled={permits(s, { type: 'dismiss' }) !== true} onClick={dismiss}>
                   Keep tending

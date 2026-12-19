@@ -63,7 +63,7 @@ export { isFocusLength, isNewHabit, planDraft, settlePlan, type NewHabit, type P
 export { breatherLength } from './breather';
 export { stepShare } from './play';
 export { heldGround, returnReport, reportStart, toHeart, type ReportLine, type ReportLineKind } from './report';
-export { sessionCells, sessionRun, sessionTicks } from './session-view';
+export { sessionCells, sessionFall, sessionRun, sessionTicks } from './session-view';
 export { NO_TALLY, type Tally } from './tally';
 export { goal } from './goal';
 export { bounty, bountyNow, defeatsOf, opens, paid, showsJelly } from './ladder';
