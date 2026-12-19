@@ -116,6 +116,11 @@
   padding: 0 0.375rem;
 }
 
+/* The champions' row holds at any price (#387): up to four figures `Train` and its price fit the steps' place; past that the place is as wide as they are, and the bar gives the room. */
+.panel :is(.bees, .front) .mark-row.champions {
+  grid-template-columns: 1.125rem var(--name-place) minmax(1.5rem, 1fr) var(--count-place) minmax(var(--steps-place), max-content);
+}
+
 :is(.bees, .front) .mark-row .train .price {
   font-variant-numeric: tabular-nums lining-nums;
 }
@@ -206,84 +211,6 @@
   width: 2.5px;
   margin-left: -1.25px;
   background: var(--ink);
-}
-
-/*
- * The tick of what a caste is hatched to: a slider laid over its bar, its
- * track unseen and its thumb the tick, an ink line through the bar. It is a
- * thumb's width wider than the bar, so the tick stands on the bar's scale
- * from end to end; the row's height is its target.
- */
-:is(.bees, .front) .mark-row .bar .tick-range {
-  --thumb: 0.875rem;
-  position: absolute;
-  top: 50%;
-  left: calc(var(--thumb) / -2);
-  width: calc(100% + var(--thumb));
-  height: var(--row, 1.5rem);
-  min-height: 0;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  background: none;
-  transform: translateY(-50%);
-  cursor: ew-resize;
-}
-
-:is(.bees, .front) .mark-row .bar .tick-range::-webkit-slider-runnable-track {
-  height: 100%;
-  background: none;
-}
-
-:is(.bees, .front) .mark-row .bar .tick-range::-moz-range-track {
-  height: 100%;
-  background: none;
-}
-
-:is(.bees, .front) .mark-row .bar .tick-range::-webkit-slider-thumb {
-  -webkit-appearance: none;
-  box-sizing: border-box;
-  width: var(--thumb);
-  height: 0.9375rem;
-  margin-top: calc((var(--row, 1.5rem) - 0.9375rem) / 2);
-  border: 0;
-  border-radius: 0;
-  background: linear-gradient(var(--ink), var(--ink)) center / 2.5px 100% no-repeat;
-}
-
-:is(.bees, .front) .mark-row .bar .tick-range::-moz-range-thumb {
-  box-sizing: border-box;
-  width: var(--thumb);
-  height: 0.9375rem;
-  border: 0;
-  border-radius: 0;
-  background: linear-gradient(var(--ink), var(--ink)) center / 2.5px 100% no-repeat;
-}
-
-/* Unavailable: the tick stays where it is, thinner and in soft ink. */
-:is(.bees, .front) .mark-row .bar .tick-range:disabled {
-  border: 0;
-  background: none;
-  cursor: default;
-}
-
-:is(.bees, .front) .mark-row .bar .tick-range:disabled::-webkit-slider-thumb {
-  border: 0;
-  background: linear-gradient(var(--soft), var(--soft)) center / 1.5px 100% no-repeat;
-}
-
-:is(.bees, .front) .mark-row .bar .tick-range:disabled::-moz-range-thumb {
-  border: 0;
-  background: linear-gradient(var(--soft), var(--soft)) center / 1.5px 100% no-repeat;
-}
-
-/* Pointed at: the pencil's line round the tick's bar, in place of a field's outline. */
-:is(.bees, .front) .mark-row .bar .tick-range:not(:disabled, :focus-visible):hover {
-  outline: 0;
-}
-
-:is(.bees, .front) .mark-row .bar .tick-range:focus-visible {
-  outline-offset: -0.25rem;
 }
 
 /* ---------- The mix bar: every bee by caste. ---------- */

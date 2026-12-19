@@ -1,4 +1,6 @@
 // @vitest-environment happy-dom
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { render } from 'preact';
 import { signal } from '@preact/signals';
@@ -343,5 +345,16 @@ describe('the champions in the Front group (spec 04, The tended hive, Orders; #3
     expect(champions(app.root)!.querySelectorAll('button')).toHaveLength(0);
     expect(text(champions(app.root)!.querySelector('.count'))).toBe('1 / 1');
     expect(champions(app.root)!.querySelector('.tag.set[data-on]')).not.toBeNull();
+    // Train's room is kept with its price in it, unseen, so a long price holds the row's places in focus as in tending (#387).
+    expect(text(champions(app.root)!.querySelector('.steps .stand-in.train[aria-hidden="true"]'))).toBe('Train 450');
+  });
+
+  it('holds its row at any price: the price grouped as the panel writes one, and the steps’ place as wide as it needs (#387)', () => {
+    // Nine champions held: the tenth's price has five figures.
+    const app = saved(15, (s) => ({ ...s, buildings: { '1,0': 'armoury' }, hive: { ...s.hive, champions: 9 } }));
+    app.pass(16);
+    expect(text(train(app.root))).toMatch(/^Train \d\d \d{3}$/);
+    const css = readFileSync(join(import.meta.dirname, 'mark-rows.css'), 'utf8');
+    expect(css.slice(css.indexOf('.mark-row.champions {')).match(/\{([^}]*)\}/)![1]).toContain('minmax(var(--steps-place), max-content)');
   });
 });

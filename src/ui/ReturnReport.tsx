@@ -1,36 +1,11 @@
-import { useEffect, useRef } from 'preact/hooks';
 import { breatherLength, inBivouac, permits, returnReport, type Action, type GameState } from '../engine/engine';
 import { wholeMinutes } from './format';
+import { Modal } from './Modal';
 
 export interface ReportsProps {
   state: GameState;
   dispatch: (action: Action) => void;
   now: () => number;
-}
-
-/** What may take focus inside the card. */
-const FOCUSABLE = 'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
-
-/**
- * Keeps focus inside `card` while the modal is open: Tab past its last
- * control comes back to its first, Shift+Tab past its first to its last.
- */
-function trapTab(e: KeyboardEvent, card: HTMLElement) {
-  const inside = [...card.querySelectorAll<HTMLElement>(FOCUSABLE)];
-  const first = inside[0];
-  const last = inside[inside.length - 1];
-  if (!first || !last) {
-    e.preventDefault();
-    return;
-  }
-  const at = document.activeElement;
-  if (e.shiftKey && (at === first || !card.contains(at))) {
-    e.preventDefault();
-    last.focus();
-  } else if (!e.shiftKey && (at === last || !card.contains(at))) {
-    e.preventDefault();
-    first.focus();
-  }
 }
 
 /**
@@ -65,7 +40,7 @@ export function Reports({ state: s, dispatch, now }: ReportsProps) {
   };
   const answer = (working: boolean) => () => dispatch({ type: 'answerHonesty', working, at: now() });
   return (
-    <ReportModal kind={kind} label={honesty ? 'Honesty report' : 'Return report'} onDismiss={honesty ? null : dismiss}>
+    <Modal class="report-modal" card="report" data={{ 'data-report': kind }} kind={kind} label={honesty ? 'Honesty report' : 'Return report'} onDismiss={honesty ? null : dismiss}>
       {s.honesty ? (
         <p class="honesty">
           {`Away ${Math.max(1, wholeMinutes(s.honesty.seconds))} min · `}
@@ -113,63 +88,6 @@ export function Reports({ state: s, dispatch, now }: ReportsProps) {
           </div>
         </>
       )}
-    </ReportModal>
-  );
-}
-
-interface ReportModalProps {
-  /** Which report the card holds: focus moves to its first control each time this changes. */
-  kind: 'honesty' | 'return';
-  label: string;
-  /** Closes the report on Esc or a click on the scrim; null when only an answer may (the honesty report). */
-  onDismiss: (() => void) | null;
-  children: preact.ComponentChildren;
-}
-
-/** The scrim and the card on it: a modal dialog that holds focus while open and gives it back when closed. */
-function ReportModal({ kind, label, onDismiss, children }: ReportModalProps) {
-  const card = useRef<HTMLElement>(null);
-  // Where focus was when the modal opened, given back when it closes (both reports answered).
-  useEffect(() => {
-    const was = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    return () => {
-      if (was?.isConnected) was.focus();
-    };
-  }, []);
-  // Focus the card's first control as each report opens: the honesty answers, then Tend.
-  useEffect(() => {
-    const el = card.current;
-    (el?.querySelector<HTMLElement>(FOCUSABLE) ?? el)?.focus();
-  }, [kind]);
-  // Keys go through the document while the modal is open, wherever focus is: Esc dismisses (never the honesty report) and goes no further, Tab stays in the card.
-  const dismiss = useRef(onDismiss);
-  dismiss.current = onDismiss;
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        e.preventDefault();
-        e.stopPropagation();
-        dismiss.current?.();
-      } else if (e.key === 'Tab' && card.current) trapTab(e, card.current);
-    };
-    document.addEventListener('keydown', onKey, true);
-    return () => document.removeEventListener('keydown', onKey, true);
-  }, []);
-  return (
-    <div
-      class="report-modal"
-      data-report={kind}
-      // A press on the scrim keeps focus in the card.
-      onMouseDown={(e) => {
-        if (e.target === e.currentTarget) e.preventDefault();
-      }}
-      onClick={(e) => {
-        if (e.target === e.currentTarget) onDismiss?.();
-      }}
-    >
-      <section ref={card} class="report" role="dialog" aria-modal="true" aria-label={label} tabIndex={-1}>
-        {children}
-      </section>
-    </div>
+    </Modal>
   );
 }

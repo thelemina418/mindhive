@@ -1,7 +1,8 @@
 import type { Signal } from '@preact/signals';
 import { breatherLength, elapsedSeconds, habitById, inBivouac, pastPlanSeconds, permits, PLANET_SYMBOL, plannedBegin, remainingSeconds, sessionCells, type Action, type GameState } from '../engine/engine';
 import { sender } from './send';
-import { BeginFocusDialog, isOpen, reopenDraft, type BeginDraft } from './BeginFocusDialog';
+import { isOpen, mayOpen, reopenDraft, type BeginDraft } from './BeginFocusDialog';
+import { Cup } from './sessionArt';
 import { timer, wholeMinutes } from './format';
 
 /**
@@ -54,15 +55,6 @@ function ClockMark({ paused }: { paused: boolean }) {
   );
 }
 
-/** A breather: a cup, steaming. */
-function Cup() {
-  return (
-    <svg class="cup" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M2 5.5h9v4.5a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3zM11 6.5h1.5a1.75 1.75 0 0 1 0 3.5H11M5 1.25v2M8 1.25v2" />
-    </svg>
-  );
-}
-
 const cells = (n: number): string => `${n} ${n === 1 ? 'cell' : 'cells'}`;
 
 /**
@@ -101,8 +93,9 @@ export interface SessionBarProps {
  * block at the right of the top strip, over the panel's column, the same size
  * in every mode (The No-Shift Rule). In tending it is `Begin focus`, the plan
  * written under its words (`Writing ☽ · 50 min`): with the plan complete,
- * Begin focus starts it at once and the mark beside it drops the sheet to
- * change it; without one, Begin focus drops the sheet. A banked breather is
+ * Begin focus starts it at once and the mark beside it opens the Begin focus
+ * sheet to change it; without one, Begin focus opens the sheet, a modal
+ * over the whole screen (`BeginFocusDialog`; #387). A banked breather is
  * a cup and its minutes at its left (ADR 0025, The breather; #386), a button
  * named `Take breather · 10 min`, in a place of one width that is the strip's
  * own while none is banked: Begin focus takes what the place leaves and
@@ -145,8 +138,9 @@ export function SessionBar({ state: s, dispatch, now, begin }: SessionBarProps) 
   }
   const banked = breatherLength(s);
   // Whether a session may begin now on some plan: tending, with no report owed or shown.
-  const may = permits(s, { type: 'beginFocus', habit: null, minutes: null }) === true;
-  const sheet = may && isOpen(begin.value) ? begin.value : null;
+  const may = mayOpen(s);
+  // Whether the Begin focus sheet is open: a modal over the whole screen, which `App` draws.
+  const open = may && isOpen(begin.value);
   const planned = plannedBegin(s);
   /** Begin focus: at once from a complete plan, else it opens the sheet. */
   const beginNow = () => {
@@ -169,7 +163,7 @@ export function SessionBar({ state: s, dispatch, now, begin }: SessionBarProps) 
         </div>
         <div class="bar-main">
           <span class="begin" data-planned={plan !== null || undefined}>
-            <button type="button" aria-describedby={plan === null ? undefined : 'session-plan'} disabled={beginWaits} aria-expanded={planned ? undefined : sheet !== null} onClick={beginNow}>
+            <button type="button" aria-describedby={plan === null ? undefined : 'session-plan'} disabled={beginWaits} aria-haspopup={planned ? undefined : 'dialog'} aria-expanded={planned ? undefined : open} onClick={beginNow}>
               Begin focus
             </button>
             {/* The plan, written on the button under its words, and read after its name as what it begins. */}
@@ -177,7 +171,7 @@ export function SessionBar({ state: s, dispatch, now, begin }: SessionBarProps) 
               <Plan state={s} />
             </span>
             {planned && (
-              <button type="button" class="plan-toggle" disabled={!may} aria-label="Change plan" aria-expanded={sheet !== null} onClick={() => (begin.value = sheet ? null : reopenDraft(s, begin.value))}>
+              <button type="button" class="plan-toggle" disabled={!may} aria-label="Change plan" aria-haspopup="dialog" aria-expanded={open} onClick={() => (begin.value = reopenDraft(s, begin.value))}>
                 <svg class="mark" viewBox="0 0 12 12" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5">
                   <path d="M2.5 4.5 L6 8 L9.5 4.5" />
                 </svg>
@@ -185,11 +179,6 @@ export function SessionBar({ state: s, dispatch, now, begin }: SessionBarProps) 
             )}
           </span>
         </div>
-        {sheet && (
-          <div class="sheet">
-            <BeginFocusDialog state={s} draft={begin} dispatch={dispatch} now={now} />
-          </div>
-        )}
       </div>
     </section>
   );

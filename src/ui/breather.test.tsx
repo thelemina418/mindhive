@@ -146,7 +146,7 @@ describe('the full loop on a fake clock (spec 03, Acceptance)', () => {
     const { b, open } = inBrowser();
     const app = open();
     await app.press('Begin focus');
-    await app.press('25');
+    await app.press('25 min');
     await app.press('Begin');
     expect(app.tab.state.value.session.mode).toBe('focus');
     // Away for most of it: the hidden time past the plan is held for the honesty report.
