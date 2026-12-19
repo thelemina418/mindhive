@@ -257,7 +257,7 @@ export function play(state: GameState, seconds: number): GameState {
       writeBack(cells, worked);
       // A cell taken keeps the level it had, if the hive held it before (`levels` is kept beside the map).
       for (const key of taken) cells[key] = { ...cells[key]!, side: 'hive', hold: D(TUNING.holds.hive) };
-      for (let i = 0; i < taken.size; i++) changes.push({ step: played, won: true });
+      for (const key of taken) changes.push({ step: played, won: true, cell: key });
       // Each starts with walls for one husk as her alarm now stands, and one more a chandlery level, full (spec 02, Push back); none under Unwalled (spec 06, Vows).
       if (table !== null) {
         const now = alarmOf(shell, cells);
@@ -326,7 +326,7 @@ export function play(state: GameState, seconds: number): GameState {
         walls = Object.fromEntries(Object.entries(walls).filter(([k]) => k !== key));
         lost = played;
         cellsLost++;
-        changes.push({ step: played, won: false });
+        changes.push({ step: played, won: false, cell: key });
         const kind = buildings[key];
         if (kind !== undefined) {
           buildings = Object.fromEntries(Object.entries(buildings).filter(([k]) => k !== key));

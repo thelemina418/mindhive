@@ -1,22 +1,24 @@
 /* The session's line along the map's foot (ADR 0024; #370). The session view this sheet was named for is gone: in focus and a breather the panel is the tending panel (ADR 0025; #386). Tokens are on :root in style.css. */
 
 /*
- * The session's line: one row at one height between the map and the band at
+ * The session's line: two rows at one height between the map and the band at
  * its foot, the same in tending, focus and a breather. Its name at the left,
- * its length at the right, each in a slot of one width; between them a thin
- * ruled line with a tick at each end and at each step of its length, and over
- * it the run so far, inked thick.
+ * its length at the right, each in a slot of one width; between them, the
+ * whole width left, a thin ruled line with a tick at each end and at each
+ * step of its length, and over it the run so far, inked thick. Under the
+ * line, the counts (#400).
  */
 .session-line {
   order: 1;
   flex: none;
   box-sizing: border-box;
-  height: 1.75rem;
-  padding-bottom: 0.375rem;
+  height: 2.5rem;
+  padding-bottom: 0.25rem;
   display: grid;
-  grid-template-columns: 4.5rem minmax(0, 1fr) 4.5rem 9.5rem;
+  grid-template-columns: 4.5rem minmax(0, 1fr) 4.5rem;
+  grid-template-rows: 1.375rem minmax(0, 1fr);
   align-items: center;
-  gap: 0.625rem;
+  column-gap: 0.625rem;
   font-size: var(--caption);
   font-weight: 500;
   letter-spacing: var(--caption-track);
@@ -26,14 +28,15 @@
 }
 
 /*
- * The session's cells gained and lost, at the line's right end, each beside
- * the mark its ticks are drawn with: the count and the ticks' legend in one.
- * A place of one width, kept empty in tending, so nothing moves when a
- * session begins.
+ * The session's cells gained and lost, under the line from its left end,
+ * each beside the mark its ticks are drawn with: the count and the ticks'
+ * legend in one. A row kept empty in tending, so nothing moves when a
+ * session begins (#400).
  */
 .session-line .changes {
+  grid-column: 2;
+  grid-row: 2;
   display: flex;
-  justify-content: flex-end;
   gap: 0.75rem;
 }
 
@@ -87,6 +90,12 @@
   transform: translateY(-50%);
 }
 
+/* The progress bar the line is: over the whole rule. */
+.session-line .meter {
+  position: absolute;
+  inset: 0;
+}
+
 /* The run so far: the line inked thick from its left end. */
 .session-line .run {
   position: absolute;
@@ -107,22 +116,78 @@
  * A cell that changed hands while the session ran (ADR 0025, Won and lost):
  * a tick where the run then stood. Won, an upright bar in honey standing on
  * the line; lost, a wedge in her hue hanging under it. Side is read from
- * place and shape, and from colour last.
+ * place and shape, and from colour last. A tick that keeps its cell is a
+ * button (#400) whose hit area is the line's whole row and wider than its
+ * mark, centred on the line; it draws no outline of its own.
  */
+.ticks {
+  position: absolute;
+  inset: 0;
+}
+
 .session-line .tick {
   position: absolute;
-  width: 0.5rem;
-  height: 0.625rem;
-  margin-left: -0.25rem;
+  top: calc(50% - 0.6875rem);
+  width: 1.25rem;
+  height: 1.375rem;
+  margin-left: -0.625rem;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
   line-height: 0;
 }
 
-.session-line .tick[data-tick='won'] {
+.session-line .tick:is(:active, [aria-pressed='true']) {
+  background: none;
+  box-shadow: none;
+}
+
+.session-line .tick .change-mark {
+  position: absolute;
+  left: calc(50% - 4px);
+}
+
+.tick[data-tick='won'] .change-mark {
   bottom: 50%;
 }
 
-.session-line .tick[data-tick='lost'] {
+.tick[data-tick='lost'] .change-mark {
   top: 50%;
+}
+
+/* Pointed at: the pencil ring, loose round the tick's row. Pinned: its mark a step heavier. */
+.session-line .tick:hover::after {
+  inset: 0 -0.0625rem;
+}
+
+.session-line .tick[aria-pressed='true'] .change-mark {
+  stroke-width: 2;
+}
+
+.session-line .tick:focus-visible {
+  outline-offset: 0;
+}
+
+/* What the tick shown reads, `Gained · 4:12`: over it, on the sheet's ground, at the line's ends kept inside it. */
+.tick-caption {
+  position: absolute;
+  bottom: calc(50% + 0.75rem);
+  transform: translateX(-50%);
+  padding: 0.0625rem 0.3125rem;
+  background: var(--ground);
+  color: var(--ink);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums lining-nums;
+  pointer-events: none;
+}
+
+.tick-caption[data-edge='start'] {
+  transform: translateX(-0.5rem);
+}
+
+.tick-caption[data-edge='end'] {
+  transform: translateX(calc(-100% + 0.5rem));
 }
 
 .change-mark {
@@ -140,6 +205,22 @@
 
 .change-mark[data-change='lost'] {
   fill: var(--her, var(--ink));
+}
+
+/* The cell a tick on the session's line points to (#400): a true circle in ink with four short marks out from it, cased in the sheet's ground. Drawn on the map, and on the Grimoire's map plate. */
+:is(.map, .map-key) .change-ring {
+  fill: none;
+  pointer-events: none;
+}
+
+:is(.map, .map-key) .change-ring .case {
+  stroke: var(--ground);
+  stroke-width: 1.3;
+}
+
+:is(.map, .map-key) .change-ring .line {
+  stroke: var(--ink);
+  stroke-width: 0.5;
 }
 
 /*

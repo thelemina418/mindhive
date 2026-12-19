@@ -12,9 +12,12 @@
  * the save, so a reload keeps them): a cell
  * won an upright bar in honey above the line, a cell lost a wedge in her hue
  * hanging below it, so side is read from place and shape as well as colour.
- * At its right end, the session's cells gained and lost, each beside the
- * mark its ticks are drawn with, so the count is the ticks' legend too; in
- * tending the place is kept, empty. The line's spoken value counts them. `Named` is the line under the map
+ * A tick that keeps its cell points to it (`SessionTicks`, #400): pointed
+ * at, focused or tapped, its cell is ringed on the map (`tickCell`).
+ * Under the line, from its left end, the session's cells gained and lost,
+ * each beside the mark its ticks are drawn with, so the count is the ticks'
+ * legend too; in tending the row is kept, empty (#400). The line itself is
+ * the progress bar (`.meter`), and its spoken value counts them. `Named` is the line under the map
  * that names a deposit, an elite or a heart taken or lost, for about four
  * seconds, with the same mark; it is announced politely.
  */
@@ -22,17 +25,12 @@ import { pastPlanSeconds, plannedBegin, sessionCells, sessionRun, sessionTicks, 
 import { wholeMinutes } from './format';
 import { ruledSeconds, type Named as NamedChange } from './happenings';
 import { lookOf } from './sigils';
+import { ChangeMark, SessionTicks } from './SessionTicks';
+import type { Signal } from '@preact/signals';
+
+export { ChangeMark };
 
 const count = (n: number, word: string): string => `${n} ${n === 1 ? 'cell' : 'cells'} ${word}`;
-
-/** The mark of a cell won (an upright bar) or lost (a wedge, point down), 8 by 10: the session's line and the line that names one draw the same. */
-export function ChangeMark({ won }: { won: boolean }) {
-  return (
-    <svg class="change-mark" data-change={won ? 'won' : 'lost'} viewBox="0 0 8 10" width="8" height="10" aria-hidden="true">
-      {won ? <rect x="2" y="1" width="4" height="8.5" /> : <path d="M0.8 0.5H7.2L4 9.2Z" />}
-    </svg>
-  );
-}
 
 /**
  * The line that names a change worth naming (`Took a deposit ×8`): in the
@@ -64,7 +62,7 @@ function ruledFor(s: GameState): number | null {
   return plannedBegin(s)?.minutes ?? null;
 }
 
-export function SessionLine({ state: s }: { state: GameState }) {
+export function SessionLine({ state: s, tickCell }: { state: GameState; tickCell?: Signal<string | null> }) {
   const ticks = sessionTicks(s);
   const mode = s.session.mode;
   const run = sessionRun(s);
@@ -78,28 +76,27 @@ export function SessionLine({ state: s }: { state: GameState }) {
   const running = mode !== 'tending';
   const over = ruledSeconds(s);
   return (
-    <div
-      class="session-line"
-      data-mode={mode}
-      data-overrun={overrun || undefined}
-      role="progressbar"
-      aria-label={name}
-      aria-valuemin={0}
-      aria-valuemax={100}
-      aria-valuenow={run === null && mode !== 'tending' ? undefined : percent}
-      aria-valuetext={[run === null ? null : `${percent}%`, length || null, won > 0 ? count(won, 'won') : null, lost > 0 ? count(lost, 'lost') : null].filter(Boolean).join(' · ') || undefined}
-      style={{ '--her': lookOf(shellOf(s)).hue }}
-    >
-      <span class="name">{name}</span>
-      <span class="rule" style={{ '--run': String(run ?? 0), '--gaps': minutes === null ? undefined : String(Math.max(1, gaps(minutes))) }}>
-        <span class="run" />
-        {ticks.map((t, i) => (
-          <span key={`${t.step}:${i}`} class="tick" data-tick={t.won ? 'won' : 'lost'} style={{ left: `${(Math.min(1, t.at / over) * 100).toFixed(2)}%` }}>
-            <ChangeMark won={t.won} />
-          </span>
-        ))}
+    <div class="session-line" data-mode={mode} data-overrun={overrun || undefined} style={{ '--her': lookOf(shellOf(s)).hue }}>
+      <span class="name" aria-hidden="true">
+        {name}
       </span>
-      <span class="length">{length}</span>
+      <span class="rule" style={{ '--run': String(run ?? 0), '--gaps': minutes === null ? undefined : String(Math.max(1, gaps(minutes))) }}>
+        <span
+          class="meter"
+          role="progressbar"
+          aria-label={name}
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={run === null && mode !== 'tending' ? undefined : percent}
+          aria-valuetext={[run === null ? null : `${percent}%`, length || null, won > 0 ? count(won, 'won') : null, lost > 0 ? count(lost, 'lost') : null].filter(Boolean).join(' · ') || undefined}
+        >
+          <span class="run" />
+        </span>
+        <SessionTicks ticks={ticks} over={over} tickCell={tickCell} />
+      </span>
+      <span class="length" aria-hidden="true">
+        {length}
+      </span>
       <span class="changes" aria-hidden="true">
         {running && (
           <>

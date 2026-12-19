@@ -199,3 +199,21 @@ export function Focused() {
     </g>
   );
 }
+
+/** The cell a tick on the session's line points to (#400): a true circle in ink set well off the cell, with four short marks out from it like a sight, cased in the sheet's ground. Never the pencil's loose ring nor her husk's ring in her hue. */
+export function ChangeRing() {
+  const r = R * 1.1;
+  const marks = [0, 90, 180, 270].map((deg) => <path key={deg} d={`M0 ${f2(-r)}V${f2(-r - R * 0.17)}`} transform={`rotate(${deg})`} />);
+  return (
+    <g class="change-ring">
+      <g class="case">
+        <circle r={r} pathLength={100} />
+        {marks}
+      </g>
+      <g class="line">
+        <circle r={r} pathLength={100} />
+        {marks}
+      </g>
+    </g>
+  );
+}

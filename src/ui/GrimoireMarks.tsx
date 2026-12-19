@@ -12,7 +12,7 @@ import type { ComponentChildren } from 'preact';
 import { shellOf, SHELLS, TUNING, topLevel, type BuildingKind, type EliteKind, type GameState, type Shell, type Yield } from '../engine/engine';
 import { StrikeArrow } from './Arrows';
 import { COUNT_IN, Due, EdgeCount, HuskFlight } from './FrontMarks';
-import { Bite, Elite, PencilRing, Picked, Rally, Traces, Walls } from './frontArt';
+import { Bite, ChangeRing, Elite, PencilRing, Picked, Rally, Traces, Walls } from './frontArt';
 import { MAP_PLATE, type Page } from './grimoireEntries';
 import { BeeFigure, Building, Drops, fullOn, hex, HiveHeart, honeyAt, NUMBER_Y, Pips, ShellHeart } from './mapArt';
 import { TIERS, type Caste } from './marks';
@@ -127,6 +127,7 @@ export function marksOf(page: Page, state: GameState): readonly Mark[] {
         { name: `${shell.name}’s ground`, reads: 'her own hue', draw: <Cell hue={hue} /> },
         { name: 'Pointed at', reads: 'a loose pencil ring', draw: [<Cell key="c" held hue={hue} />, <PencilRing key="p" />] },
         { name: 'Selected', reads: 'a full ink outline', draw: [<Cell key="c" hue={hue} />, <Picked key="p" />] },
+        { name: 'Its tick pointed at', reads: 'an ink circle marked like a sight · the cell a tick on the session’s line points to', draw: [<Cell key="c" held hue={hue} />, <ChangeRing key="r" />] },
       ];
     case 'Heart':
       return [{ name: 'The Heart', reads: 'the one painted cell · a ring and a dot', draw: <Cell held heart hue={hue}><HiveHeart /></Cell> }];

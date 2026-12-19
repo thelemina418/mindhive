@@ -36,9 +36,11 @@ const text = (el: Element | null | undefined) => el?.textContent?.replace(/\s+/g
 const panelMode = (root: Element) => root.querySelector('.column .panel')?.getAttribute('data-mode');
 const bar = (root: Element) => root.querySelector('.top .session-bar')!;
 /** What the session has gained and lost, as the strip reads it. */
-/** The session's cells gained and lost, at the session line's right end. */
+/** The session's cells gained and lost, under the session's line. */
 const cells = (root: Element) => [...line(root).querySelectorAll('.changes .change')].map((p) => text(p));
 const line = (root: Element) => root.querySelector<HTMLElement>('main.hive > .session-line')!;
+/** The progress bar the session's line is. */
+const meter = (root: Element) => line(root).querySelector<HTMLElement>('.rule > [role="progressbar"]')!;
 
 /**
  * Where everything on the map stands, as the page would lay it out: the
@@ -123,12 +125,12 @@ describe('a session on the strip (ADR 0025, Focus keeps the panel; #386)', () =>
 
   it('says so in overrun, on the clock and on the line, which stays full', () => {
     const app = draw(inFocus(24));
-    expect(Number(line(app.root).getAttribute('aria-valuenow'))).toBe(96);
+    expect(Number(meter(app.root).getAttribute('aria-valuenow'))).toBe(96);
     expect(line(app.root).hasAttribute('data-overrun')).toBe(false);
     app.redraw(inFocus(28));
     expect(text(bar(app.root).querySelector('[role="timer"]'))).toBe('+3:00');
     expect(line(app.root).getAttribute('data-overrun')).toBe('true');
-    expect(line(app.root).getAttribute('aria-valuenow')).toBe('100');
+    expect(meter(app.root).getAttribute('aria-valuenow')).toBe('100');
     expect(line(app.root).querySelector<HTMLElement>('.rule')?.style.getPropertyValue('--run')).toBe('1');
     expect(text(line(app.root).querySelector('.length'))).toBe('overrun');
     app.redraw(inFocus(40));
@@ -144,7 +146,7 @@ describe('a session on the strip (ADR 0025, Focus keeps the panel; #386)', () =>
     expect(text(bar(app.root).querySelector('[role="timer"]'))).toBe('10:00');
     expect(text(bar(app.root).querySelector('.plan'))).toBe('No habit · untimed');
     expect(text(line(app.root).querySelector('.length'))).toBe('untimed');
-    expect(line(app.root).hasAttribute('aria-valuenow')).toBe(false);
+    expect(meter(app.root).hasAttribute('aria-valuenow')).toBe(false);
     expect(line(app.root).querySelector<HTMLElement>('.rule')?.style.getPropertyValue('--run')).toBe('0');
   });
 
@@ -158,11 +160,11 @@ describe('a session on the strip (ADR 0025, Focus keeps the panel; #386)', () =>
     expect(text(bar(app.root).querySelector('[role="timer"]'))).toBe(`${Math.round(length / 60)}:00`);
     expect(cells(app.root)).toEqual(['0 gained', '0 lost']);
     expect([...bar(app.root).querySelectorAll('button')].map((b) => text(b))).toEqual(['Return early']);
-    expect(line(app.root).getAttribute('aria-label')).toBe('Breather');
+    expect(meter(app.root).getAttribute('aria-label')).toBe('Breather');
     expect(text(line(app.root).querySelector('.length'))).toBe(`${Math.round(length / 60)} min`);
-    expect(line(app.root).getAttribute('aria-valuenow')).toBe('0');
+    expect(meter(app.root).getAttribute('aria-valuenow')).toBe('0');
     app.redraw(advanceTo(s, 30 * MIN + (length / 2) * 1000));
-    expect(line(app.root).getAttribute('aria-valuenow')).toBe('50');
+    expect(meter(app.root).getAttribute('aria-valuenow')).toBe('50');
   });
 });
 
@@ -198,8 +200,7 @@ describe('the session’s line in tending (#370)', () => {
     const app = draw(acted(seen(), { type: 'setPlan', habit: 'h1', length: 50, at: 0 }));
     const l = line(app.root);
     expect(l.closest('.map-foot')).toBeNull();
-    expect(l.getAttribute('role')).toBe('progressbar');
-    expect([l.getAttribute('data-mode'), l.getAttribute('aria-valuenow'), text(l.querySelector('.name')), text(l.querySelector('.length'))]).toEqual(['tending', '0', 'Session', '50 min']);
+    expect([l.getAttribute('data-mode'), meter(app.root).getAttribute('aria-valuenow'), text(l.querySelector('.name')), text(l.querySelector('.length'))]).toEqual(['tending', '0', 'Session', '50 min']);
     // A tick each five minutes of the fifty.
     expect(l.querySelector<HTMLElement>('.rule')?.style.getPropertyValue('--gaps')).toBe('10');
     expect(l.querySelectorAll('button, [tabindex]')).toHaveLength(0);
