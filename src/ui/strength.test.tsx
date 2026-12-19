@@ -7,6 +7,7 @@ import { createHost } from './host';
 import { advanceTo, apply, buildersNow, HEART, initialState, strengthReadout, strikes, type Action, type GameState } from '../engine/engine';
 import { fmt, perSecond, type Num } from '../engine/num';
 import { inspectorText } from './inspector.test-helper';
+import { beeLine } from './Strength';
 
 const MIN = 60_000;
 
@@ -81,8 +82,18 @@ describe('the Strength group (spec 05, Made exact #343; #368)', () => {
     expect(app.host.state.value.honey.toNumber()).toBe(160);
     // 6 workers × 0.1 honey; 2 builders × 1 work; 4 soldiers at warmth 0.7, 2.8 strike, her holds as played (#344); 1 bee in 300 s
     // is 12 an hour. A level adds 5% of each. Her starting walls stand full, so no bee lays wax yet: 5% more of nothing is nothing.
-    // Each says what its levels do and what the next makes it (#407): none held, ×1.00, the next ×1.05.
-    expect(rows(app.root)).toEqual(['Foragers · 0 · honey +5% · ×1.00 → ×1.05', 'Craft · 0 · building +5% · ×1.00 → ×1.05', 'Stingers · 0 · strike +5% · ×1.00 → ×1.05', 'Brood · 0 · hatching +5% · ×1.00 → ×1.05', 'Wax processing · 0 · wax +5% · ×1.00 → ×1.05']);
+    // Each says what one bee of the caste it serves does now and with the next level (#412): a worker's honey on ground worth 1,
+    // the rest at warmth 1, a nurse's share of the hatching an hour, as the Heart's line reads it.
+    expect(rows(app.root)).toEqual([
+      'Foragers · 0 · +5% · a worker makes 0.1 honey/s → 0.105',
+      'Craft · 0 · +5% · a builder builds 1 work/s → 1.05',
+      'Stingers · 0 · +5% · a soldier strikes 1 hold/s → 1.05',
+      'Brood · 0 · +5% · a nurse adds 12 bees/h → 12.6',
+      'Wax processing · 0 · +5% · a worker lays 0.3 wax/s → 0.315',
+    ]);
+    // What a level adds is the same for every kind: written once, beside the caption, and only said on each row.
+    expect(text(panel(app.root)!.querySelector('.level-adds'))).toBe('+5% a level');
+    expect([...panel(app.root)!.querySelectorAll('.per-bee')].map((p) => text(p))[0]).toBe('a worker makes 0.1 honey/s → 0.105');
     // On Lilith: 88 a level, written beside each row; 88 + 132 + 198 + 297 + 446 for five; 160 honey covers one.
     expect([...panel(app.root)!.querySelectorAll('.strength-price')].map((p) => text(p))).toEqual(['88 honey', '88 honey', '88 honey', '88 honey', '88 honey']);
     // Honey is drawn before each price (#384), a cell of comb, and said in words.
@@ -94,6 +105,13 @@ describe('the Strength group (spec 05, Made exact #343; #368)', () => {
       ['All', false],
     ] as const;
     expect(buttons(app.root)).toEqual([...each, ...each, ...each, ...each, ...each]);
+  });
+
+  it('writes one bee’s rate to three figures, or as many more as tell the next level from it', () => {
+    const s = play().host.state.value;
+    // 1 + 0.05 × 2000 = 101 work/s, and 101.05 with the next: three figures would write both 101.
+    expect(beeLine(s, 'craft', 2000)).toBe('a builder builds 101 work/s → 101.1');
+    expect(beeLine(s, 'foragers', 2)).toBe('a worker makes 0.11 honey/s → 0.115');
   });
 
   it('names each button for its kind, its count and its price', () => {
@@ -108,7 +126,7 @@ describe('the Strength group (spec 05, Made exact #343; #368)', () => {
     button(app.root, 'Foragers').click();
     app.pass(16);
     expect(app.host.state.value.strength.levels.foragers).toBe(1);
-    expect(rows(app.root)[0]).toBe('Foragers · 1 · honey +5% · ×1.05 → ×1.10');
+    expect(rows(app.root)[0]).toBe('Foragers · 1 · +5% · a worker makes 0.105 honey/s → 0.11');
     // The next level's price rose by half: 88 × 1.5.
     expect(text(panel(app.root)!.querySelector('.strength-price'))).toBe('132 honey');
     expect(app.host.state.value.honey.toNumber()).toBe(before.toNumber() - 88);

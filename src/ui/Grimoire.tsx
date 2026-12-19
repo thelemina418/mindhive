@@ -3,7 +3,8 @@
  * entries that have appeared in play, in sections, and the section opened
  * laid out as one page to scroll through, every entry of it at once (#407).
  * Voluntary: no popups, no tours, one quiet dot on each unread entry, on its
- * section and on the view's button. The words name things; none teaches the
+ * section and on the view's button; an entry is read the moment it is in
+ * view on its section's page (`useReadOnSight`, #412). The words name things; none teaches the
  * Tree. On the sheet (ADR 0024; #371) the index is a column of its own, each
  * section's name over its entries, each a link to it on its section's page,
  * and on a phone a row of the sections' names; an entry on the page is its
@@ -14,6 +15,7 @@ import { useLayoutEffect, useRef } from 'preact/hooks';
 import { CONCEPTS, grimoireEntries, showsWalls, type Action, type Concept, type GameState } from '../engine/engine';
 import { ENTRIES, entryOn, MAP_PLATE, mapWords, type Page } from './grimoireEntries';
 import { Marks } from './GrimoireMarks';
+import { useReadOnSight } from './readOnSight';
 
 export { ENTRIES, MAP_PLATE, type Entry, type Page } from './grimoireEntries';
 
@@ -83,24 +85,18 @@ export interface GrimoireProps {
 
 /**
  * The Grimoire view: its sections, and the opened one's page beside them,
- * every entry of it laid out to scroll through. Opening a section reads its
- * unread entries; their dots stay on the page while the view is open, and
- * clear from the section's name and the view's button at once.
+ * every entry of it laid out to scroll through. An entry is read when it
+ * comes into view: its dot goes from the page and the index at once, and
+ * the section's and the view's button's go with the last unread entry.
  */
 export function Grimoire({ state, section, entry, dispatch, now }: GrimoireProps) {
   const sections = sectioned(state);
   const linked = entry.value !== null && sections.some((g) => g.pages.some((p) => p.page === entry.value)) ? entry.value : null;
   const wanted = linked === null ? section.value : sectionOfPage(linked);
   const open = sections.find((g) => g.name === wanted) ?? sections[0];
-  // The entries unread when their section was opened, dotted on its page while the view is open though they are read.
-  const fresh = useRef(new Set<Page>());
-  for (const p of open?.pages ?? []) if (!p.seen) fresh.current.add(p.page);
   const unread = (open?.pages ?? []).filter((p) => !p.seen && p.page !== MAP_PLATE).map((p) => p.page as Concept);
-  const unreadKey = unread.join('|');
-  useLayoutEffect(() => {
-    for (const concept of unread) dispatch({ type: 'readEntry', concept, at: now() });
-  }, [unreadKey]);
   const pageRef = useRef<HTMLDivElement>(null);
+  useReadOnSight(pageRef, unread, (concept) => dispatch({ type: 'readEntry', concept, at: now() }), `${open?.name}:${unread.join('|')}`);
   const shownBefore = useRef<string | null>(null);
   // A link to an entry scrolls it into view and takes focus to it; a section opened by its name starts at its head. The view's first drawing scrolls nowhere.
   useLayoutEffect(() => {
@@ -140,7 +136,7 @@ export function Grimoire({ state, section, entry, dispatch, now }: GrimoireProps
                 <ul class="grimoire-list" aria-label={`In ${g.name}`} data-open={isOpen || undefined}>
                   {g.pages.map(({ page, seen }) => (
                     <li key={page}>
-                      <button type="button" aria-current={page === linked ? 'location' : undefined} data-unseen={!seen || fresh.current.has(page) || undefined} onClick={() => toEntry(page)}>
+                      <button type="button" aria-current={page === linked ? 'location' : undefined} data-unseen={!seen || undefined} onClick={() => toEntry(page)}>
                         {titleOf(page)}
                       </button>
                     </li>
@@ -156,10 +152,10 @@ export function Grimoire({ state, section, entry, dispatch, now }: GrimoireProps
           <h3 id={headingId} class="grimoire-section-title">
             {open.name}
           </h3>
-          {open.pages.map(({ page }) => {
+          {open.pages.map(({ page, seen }) => {
             const shown = page === MAP_PLATE ? { title: MAP_PLATE, body: mapWords(showsWalls(state)) } : entryOn(state, page);
             return (
-              <article key={page} id={idOf(page)} class="grimoire-entry" tabIndex={-1} aria-label={shown.title} data-marked={page === linked || undefined} data-unseen={fresh.current.has(page) || undefined}>
+              <article key={page} id={idOf(page)} class="grimoire-entry" tabIndex={-1} aria-label={shown.title} data-page={page} data-marked={page === linked || undefined} data-unseen={!seen || undefined}>
                 <h4>{shown.title}</h4>
                 <div class="entry-words">
                   {shown.body.map((paragraph) => (

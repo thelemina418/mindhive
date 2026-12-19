@@ -3,18 +3,18 @@
  * tending panel, shown once a level can be afforded (`showsStrength`): it
  * renders `strengthReadout`, one row per kind (ADR 0025, The panel is rows of
  * marks and bars, #384): the mark of what it strengthens, its name, its level as a number (a level has no
- * top, so no bar or pips), the rate a level raises, small (`honey`; the share a level adds, the same
- * for every kind, stands once beside the group's caption, `+5% a level`), what the levels held
- * multiply it by and what the next level makes it (`×1.10 → ×1.15`, #407), then the
- * next level's price in honey beside three buttons: the next level, the next
+ * top, so no bar or pips), and on a small line under them (the share a level adds, the same
+ * for every kind, stands once beside the group's caption, `+5% a level`) what the levels held
+ * now and with the next level do for one bee of the caste it serves (`a worker makes 0.1 honey/s → 0.105`,
+ * `perBee`, #412; it replaced #407's `×1.10 → ×1.15`), then the next level's price in honey beside three buttons: the next level, the next
  * `SEVERAL`, and all the honey covers. Each button's name says what it buys and for how much (`Foragers,
  * next 5 levels, 276 honey`). Every button buys one kind only, and asks
  * `permits`, so it is drawn disabled when the honey doesn't cover it. While
  * a focus session or a breather runs the buttons are gone, their room kept,
  * and the levels and prices stay live (ADR 0025, Focus keeps the panel; #386).
  */
-import { permits, SEVERAL, strengthReadout, type Action, type GameState, type LevelReadout, type Levels, type StrengthKind } from '../engine/engine';
-import { D, fmt, perSecond } from '../engine/num';
+import { perBee, permits, SEVERAL, strengthReadout, type Action, type GameState, type LevelReadout, type Levels, type StrengthKind } from '../engine/engine';
+import { D, fmt } from '../engine/num';
 import { HoneyMark } from './buildArt';
 import { CasteMark } from './CasteMark';
 import { HEART_MARK, WALL } from './lineMarks';
@@ -39,14 +39,35 @@ export interface StrengthProps {
   now: () => number;
 }
 
-/** A rate as `perSecond` writes it, without its `/s`, but under 10 to the hundredth, truncated (`0.63`, `2.1`), so a level's 5% of a small rate shows. */
-const bare = (n: number): string => (n > 0 && n < 10 ? String(Math.floor(n * 100 + 1e-6) / 100) : perSecond(n).replace(/\/s$/, ''));
+/**
+ * What one bee of the caste a kind serves does, in words (#412): the bee, its verb, what it makes and the
+ * time it is counted over, each kind's chosen so its figures read whole (`perBee`'s reference: honey on
+ * ground worth 1, the rest at warmth 1). Hatching is an hour's, as the Heart's line reads it.
+ */
+const BEE: Readonly<Record<StrengthKind, { bee: string; does: string; what: string; per: 's' | 'h' }>> = {
+  foragers: { bee: 'worker', does: 'makes', what: 'honey', per: 's' },
+  craft: { bee: 'builder', does: 'builds', what: 'work', per: 's' },
+  stingers: { bee: 'soldier', does: 'strikes', what: 'hold', per: 's' },
+  brood: { bee: 'nurse', does: 'adds', what: 'bees', per: 'h' },
+  waxProcessing: { bee: 'worker', does: 'lays', what: 'wax', per: 's' },
+};
 
-/** One kind's effect, the share of its base a level adds and its rate per its readout's unit: `honey +5% · 0.6 → 0.63/s`, `hatching +5% · 12 → 12.6/h`. */
-export const effectLine = (r: LevelReadout): string => `${r.effect} +${Math.round(r.adds * 100)}% · ${bare(r.before)} → ${bare(r.after)}/${r.unit}`;
+/** `now` and `next` to three significant figures, or more where three would write them alike; past a thousand, as `fmt` writes it. */
+function figures(now: number, next: number): [string, string] {
+  if (now >= 1000) return [fmt(D(now)), fmt(D(next))];
+  const at = (n: number, p: number) => String(Number(n.toPrecision(p)));
+  let p = 3;
+  while (p < 6 && at(now, p) === at(next, p)) p++;
+  return [at(now, p), at(next, p)];
+}
 
-/** What the levels held multiply the kind's rate by, and what the next level makes it: `×1.10 → ×1.15`. */
-export const factorLine = (r: Pick<LevelReadout, 'factor' | 'nextFactor'>): string => `×${r.factor.toFixed(2)} → ×${r.nextFactor.toFixed(2)}`;
+/** What one bee does with `level` levels of `kind` and with the next: `a worker makes 0.1 honey/s → 0.105`. */
+export function beeLine(state: GameState, kind: StrengthKind, level: number): string {
+  const { bee, does, what, per } = BEE[kind];
+  const scale = per === 'h' ? 3600 : 1;
+  const [now, next] = figures(perBee(state, kind, level) * scale, perBee(state, kind, level + 1) * scale);
+  return `a ${bee} ${does} ${now} ${what}/${per} → ${next}`;
+}
 
 /** A row's three buys: the button's text, its aria-label and the levels it asks for. */
 function buys(r: LevelReadout): readonly { text: string; label: string; levels: Levels }[] {
@@ -86,12 +107,10 @@ export function Strength({ state: s, dispatch, now }: StrengthProps) {
               <span class="value">{r.level}</span>
               <span class="visually-hidden"> · </span>
               <span class="effect">
-                <span class="effect-word">{r.effect}</span>
                 {/* What a level adds stands once, beside the group's caption, when every kind adds the same; a row still says its own to a screen reader. */}
-                <span class={same === null ? undefined : 'visually-hidden'}>{` +${Math.round(r.adds * 100)}%`}</span>
-                <span class="visually-hidden"> ·</span>
-                {/* What the levels held do, and what the next makes it (#407). */}
-                <span class="factor">{` ${factorLine(r)}`}</span>
+                <span class={same === null ? undefined : 'visually-hidden'}>{`+${Math.round(r.adds * 100)}% · `}</span>
+                {/* What one bee does now, and with the next level (#412). */}
+                <span class="per-bee">{beeLine(s, r.kind, r.level)}</span>
               </span>
             </span>
             <span class="strength-price">
