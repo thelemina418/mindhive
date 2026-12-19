@@ -1,5 +1,5 @@
 ---
-status: accepted
+status: amended by ADR-0030 (a redeemed sphere grants a virtue, not a Queen power)
 ---
 # A shell's first defeat redeems its sphere
 

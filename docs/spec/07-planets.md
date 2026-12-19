@@ -8,6 +8,8 @@
 
 *Revised on 2026-12-18, the author's decisions after Lilith's tending prototype (ADR 0023): in **The tended hive**, ♄'s blessing multiplies the wax each worker lays, and ♂'s grant is room for a champion where it was the spur. Built by #349 (spec 06, **Made exact: the threshold's powers, ♂, ♄, Votum and Unwalled**).*
 
+*Revised on 2026-12-19, the author's decisions in the triage grilling of #419, #420, #422 and #425 (ADR 0029): **Blessings and talismans (#422, #425)** below moves ☉'s, ☽'s and ☿'s blessings, leaves ♀'s open for #406, and adds talismans. It wins over anything else in this file where the two differ. Not built.*
+
 Real hours buy options. Each planet's level, earned by credited focus on its habit, grants options in its domain and a blessing that grows with it. The planets are the rewrite's one symbolic set that is also a mechanic, because they tie the game to the player's real practices.
 
 ## Fixed
@@ -113,3 +115,53 @@ Open: ☉, whose level comes from all credited focus; a session on no habit; the
 Planet levels from the plain player's rotation across its habits arrive at a pace that puts a new option within reach at least every 10–15 credited hours through Gha'agsheblah. The ladder's targets hold with the options and blessings in place.
 
 This chunk is pace-moving.
+
+## Blessings and talismans (#422, #425)
+
+Decided by the author on 2026-12-19, in the triage grilling of #419, #420, #422 and #425 ([ADR 0029](../adr/0029-a-planets-talismans-are-placed.md)). From the author's playtest through Lilith: ☉'s harvest belongs with warmth; ☽'s breathers "mess with the timing", and her husks come faster in a breather; ☿ and ♀ need a rethink; ♂, ♃ and ♄ are fine. Values marked *proposed* are moved by the re-derivation.
+
+### The blessings, as revised
+
+Each still `1 + blessings[planet] × level`, stronger in its own habit's session (ADR 0022), acting on one rate whose readouts read the same helper.
+
+| Planet | Blessing | Acts on |
+| --- | --- | --- |
+| ☉ | **warmth** (was harvest) | the warmth lost across each held cell ÷: warmth carries further |
+| ☽ | **breathers** (was the breather's rate) | her husks' rate during a breather ÷: the hive plays at `TUNING.breather`, her husks at `TUNING.breather` ÷ ☽'s factor |
+| ☿ | **alarm** (was her recovery) | the cells a step of her alarm needs ×: her husks quicken, and her scaffolds dear, later |
+| ♀ | deposits, **open** | left to #406 (the comb as a deposit's own build-up), which settles ♀'s blessing and the nectary grant |
+| ♂ | strike | unchanged |
+| ♃ | hatching | unchanged |
+| ♄ | wax | unchanged |
+
+- **The breather's rate is fixed again**, `TUNING.breather`, for the hive. A breather's length is unchanged: it was never ☽'s (spec 03, banking).
+- **Her recovery** is set by her layout and Adamant alone once ☿ leaves it.
+- **The grants stay**: ☉'s allowance points at 3, 6 and 8, ☽'s and ☿'s at 4, ♂'s champion's room, ♃'s and ♄'s points.
+- **Achievements on the breather's rate** (`corona`, `examen`) act on ☽'s new rate (spec 08).
+
+### Talismans
+
+- **Talisman points** are an option of every planet's level: *proposed* 1 at level 2, then one more every 3 levels (5, 8, 11…). ☉'s count, as its level does, from all credited focus. A planet's points are spent only on its own talismans.
+- **A talisman** is placed on a held cell in tending, any held cell with a building or without, never her ground, and acts on its cell and the cells beside it. It is moved freely, at no cost, in any tending; it goes back to its planet when a husk takes its cell, and every talisman goes back at the swarm. It is not part of the kit.
+- **A planet's talismans differ by effect.** One that costs more points exists only if it does something its cheaper ones together can't (a rule, a reach, several effects at once). Cheaper ones **stack** where they overlap, so they stay worth having. Talismans of different planets stack, and a talisman stacks with its blessing, a comb, a nectary and warmth.
+- **Stronger in its own habit's session**, by ADR 0022's `own`, as its blessing is.
+- **Only the 1-point talisman of each planet is designed now**, each one step (*proposed*: its blessing's step × 5) on its area:
+
+| Planet | 1-point talisman, on its cell and the cells beside it |
+| --- | --- |
+| ☉ | more warmth there |
+| ☽ | her husks take less wax there during a breather |
+| ☿ | her cells beside it recover more slowly (a mending elite's opposite) |
+| ♂ | each soldier there strikes harder |
+| ♃ | a nursery's nurses there hatch faster |
+| ♄ | workers there lay more wax |
+| ♀ | open, with #406 |
+
+- **Seen on the map** with its planet's symbol on the cell, its area outlined while it is selected or being placed. Placed by tapping a talisman in the planet row and then a cell, as a building is armed and placed (spec 04); dragged on a pointer that can drag. The look is `DESIGN.md`'s.
+- **The plain player** places one talisman per planet, with all its points as 1-point talismans on one cell, re-placed each tending: ☉ on the Heart; ♂ on the cell the champions stand on; ♄ and ☽ on the front cell with the least wax; ☿ on the front cell beside the most of her cells; ♃ on its warmest nursery. The exact cells are settled with the build.
+
+### Not settled
+
+- **The dearer talismans**, each planet's 2- and 3-point ones with their distinct effects: a follow-up issue, with the spheres' virtues.
+- **♀**, with #406.
+- **What a breather does to the session's stronger blessing** (ADR 0022's open question) applies to talismans too.
