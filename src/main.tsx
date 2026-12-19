@@ -28,6 +28,7 @@ import './ui/begin.css';
 import './ui/session-strip.css';
 import './ui/report.css';
 import './ui/almanac.css';
+import './ui/almanac-marks.css';
 import './ui/habits.css';
 import './ui/dayview.css';
 import './ui/grimoire.css';

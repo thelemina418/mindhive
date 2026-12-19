@@ -6959,3 +6959,26 @@ From the author's playtest: the Grimoire, one entry at a time, was still too gra
 - Screenshots were taken at 390, 1024 and 1280 px from a save made by a first session on Propylaia and on Lilith.
 
 No pace moved: the UI only.
+
+### #407 7. The Almanac in the hive's idiom
+
+From the author's playtest: the Almanac was left in the older, plainer look. It is redrawn in the Dance Floor's idiom (ADR 0024), every reading kept.
+
+**Built**
+
+- **Focus time is honey.** `AlmanacStats.tsx` (new; `Stats`, `DaysChart`, `Strip`, `FocusBar`, `Symbol` moved out of `Almanac.tsx`): the 30-day chart's columns, a habit's 30 days, its bar for today and a planet's bar fill with honey, the hive's hue, as the time the hive is fed. The last 7 days are full honey and the older paler (`color-mix` with the sheet), today in honey's ink outline; the day shown is a heavy ink tick under the baseline (it was an outline round a thin ink line).
+- **A planet is its symbol and its own line pattern.** The day view's seven patterns are laid over the honey in `--on-honey` (CSS masks keyed by `data-planet`, `almanac.css`; `DayView.tsx` draws a session's block and its key's swatch as honey under the pattern, in an ink outline). A planet gets no hue.
+- **Focus** puts the session count and the longest session beside its caption as the group's fact; the three totals are ledger figures, today's the heaviest. **Planets** is a row a planet in the panel's grammar: symbol and name, a bar against the fullest planet, its time.
+- **Habits** sits under its caption. A habit is a row of marks: its planet's symbol large at the left as the row's mark, its line and menu, today against its intention as a `FocusBar` (its end marked once met; none without an intention), its planet and total (`Moon · 7h 55m in all`, the symbol now the mark) beside its 30 days, then its fields.
+- **History** (`AlmanacHistory.tsx`, new) is a ruled ledger: a day's rows under one rule, its date written on the first row and kept, unseen, for a screen reader on the rest; a session's planet as a mark before its habit (from the stylesheet, so the cell's words are unchanged) and a honey bar against the longest session (3rem at most) before its minutes; a breather a cup, in soft ink.
+- `almanac-marks.css` (new) holds the chart and the history's ledger, so `habits.css` stays under 400 lines. DESIGN.md's Side Rule names the Almanac's focus time among honey's places off the map, and a Do describes the Almanac; `.impeccable/design-full.md` and `design.json` follow.
+
+**Improvised**
+
+- **Honey, not "the planets' colours".** The brief asked for the planets' own colours, but DESIGN.md gives a planet no hue: a planet is no side (the Inspector draws it in ink on the sheet), and hue means side. The colour comes from honey, a side's hue that has a reason to be there: focus is what feeds the hive. The planets keep their symbols and patterns.
+- **No habit's row keeps its mark's place empty**, since its words already write `☉`.
+- **A day's date once**: the repeated dates are transparent text rather than removed, so the table reads the same to a screen reader and to the tests.
+- **The type stays on the ramp**: totals at the clock's size (1.875rem at most), a habit's mark at the title's (1.5rem).
+- The page scrolled at 1280×800 before (a month's history) and still does.
+
+No pace moved (UI only; the pace set was not run).

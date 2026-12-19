@@ -79,9 +79,24 @@ describe('the Almanac per habit (spec 03, Almanac)', () => {
     expect(habitRow(root, 'Writing')?.querySelector('.habit-head')?.textContent).toBe('Writing · 40 min today');
   });
 
-  it('shows its planet and total credited time', () => {
-    const { root } = almanacOf(writing());
-    expect(habitRow(root, 'Writing')?.textContent).toContain('☽ Moon · 40 min in all');
+  it('shows its planet and total credited time, the planet’s symbol as the row’s mark', () => {
+    const row = habitRow(almanacOf(writing()).root, 'Writing')!;
+    expect(row.querySelector('.span')?.textContent).toBe('Moon · 40 min in all');
+    expect(row.querySelector('.habit-mark')?.textContent).toBe('☽');
+  });
+
+  it('draws today against the intention as a bar in the planet’s pattern, its end marked once the intention is met', () => {
+    const a = almanacOf(writing());
+    const bar = () => habitRow(a.root, 'Writing')!.querySelector('.focus-bar');
+    expect(bar()?.querySelector<HTMLElement>('.hatched')?.dataset.planet).toBe('Moon');
+    expect(bar()?.querySelector<HTMLElement>('.hatched')?.style.width).toBe('66.7%');
+    expect(bar()?.hasAttribute('data-over')).toBe(false);
+    a.state.value = acted(a.state.value, { type: 'setIntention', habit: 'h1', minutes: 30, at: 41 * MIN });
+    a.redraw();
+    expect(bar()?.hasAttribute('data-over')).toBe(true);
+    a.state.value = acted(a.state.value, { type: 'setIntention', habit: 'h1', minutes: null, at: 41 * MIN });
+    a.redraw();
+    expect(bar()).toBeNull();
   });
 
   it('draws the last 30 days as a small bar strip, the last 7 marked, today’s bar the one with time', () => {
@@ -115,6 +130,20 @@ describe('the Almanac’s history (spec 03, Almanac)', () => {
     expect(rows[1]).toMatch(/ \| Writing \| 40 min$/);
     expect(rows[2]).toMatch(/ \| Breather \| 8 min$/);
   });
+
+  it('writes a day once over its rows, marks a session by its planet with a bar of its time, and a breather by a cup', () => {
+    const s = acted(advanceTo(acted(writing(), { type: 'takeBreather', at: 41 * MIN }), 49 * MIN), { type: 'dismiss', at: 49 * MIN });
+    const trs = [...almanacOf(s).root.querySelectorAll('table.history tbody tr')];
+    expect(trs.map((tr) => [tr.classList.contains('day-start'), tr.querySelector('td')!.classList.contains('again')])).toEqual([
+      [true, false],
+      [false, true],
+      [false, true],
+    ]);
+    // No habit's words write its ☉ already: its mark's place is kept, empty.
+    expect(trs.map((tr) => (tr.querySelector('.cup') ? 'cup' : tr.querySelector('.row-mark')?.getAttribute('data-symbol')))).toEqual([null, '☽', 'cup']);
+    // Each session's bar is its share of the longest's 3rem (the first credited none); a breather has none.
+    expect(trs.map((tr) => tr.querySelector<HTMLElement>('.time-bar')?.style.width ?? null)).toEqual(['0rem', '3rem', null]);
+  });
 });
 
 describe('an imported save of the game as built (ADR 0017)', () => {
@@ -125,9 +154,9 @@ describe('an imported save of the game as built (ADR 0017)', () => {
     const { root } = almanacOf(imported());
     const heads = [...root.querySelectorAll('li.habit')].map((li) => [li.querySelector('.habit-head')?.textContent, li.querySelector('.span')?.textContent]);
     expect(heads).toEqual([
-      ['Reading · 75 / 60 min today', '☽ Moon · 2h 30m in all'],
-      ['Writing · 75 min today', '☉ Sun · 2h 30m in all'],
-      ['Study · 75 min today', '♄ Saturn · 2h 30m in all'],
+      ['Reading · 75 / 60 min today', 'Moon · 2h 30m in all'],
+      ['Writing · 75 min today', 'Sun · 2h 30m in all'],
+      ['Study · 75 min today', 'Saturn · 2h 30m in all'],
     ]);
     expect(root.querySelector('.stat-grid')?.textContent).toContain('All time10h');
   });

@@ -1,0 +1,209 @@
+/*
+ * The Almanac's 30-day chart and its history's ledger (#407, item 7). The chart: a column of honey a day on an
+ * ink baseline, as a cell won stands in honey on the session's line, scaled
+ * to the fullest day, whose minutes label the top over a faint hairline. The
+ * last 7 days stand in full honey; the older are paler, as honey pales on the
+ * map; today stands in honey's ink outline. Tokens are on :root in style.css.
+ */
+.almanac .chart {
+  margin: 1.25rem 0 0;
+}
+
+.almanac .chart figcaption {
+  display: block;
+  margin-bottom: 0.35rem;
+}
+
+.almanac .chart-plot {
+  position: relative;
+  padding-top: 1.25rem;
+}
+
+/* The top of the scale: a hairline at the fullest day's height, faint, so the label above it reads as its value. */
+.almanac .chart-plot::before {
+  content: '';
+  position: absolute;
+  top: 1.25rem;
+  left: 0;
+  right: 0;
+  border-top: 1px dashed var(--rule);
+}
+
+.almanac .chart-max {
+  position: absolute;
+  top: 0;
+  left: 0;
+  line-height: 1.1rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.almanac .chart-bars {
+  box-sizing: border-box;
+  height: 5.5rem;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  border-bottom: 1.5px solid var(--ink);
+}
+
+/* Each day is a button the full height of the plot, its column at the foot. */
+.almanac .chart-bars .chart-day {
+  position: relative;
+  height: 100%;
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 0;
+  padding: 0 1px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.almanac .chart-bars i {
+  box-sizing: border-box;
+  width: 62%;
+  min-height: 0.2rem;
+  background: color-mix(in srgb, var(--honey) 48%, var(--ground));
+}
+
+.almanac .chart-bars i.week {
+  background: var(--honey);
+}
+
+.almanac .chart-bars i.today {
+  border: 1.5px solid var(--ink);
+  border-bottom: 0;
+}
+
+/* A day with no time: a short faint tick on the baseline, so the chart reads as days. */
+.almanac .chart-bars i.empty {
+  width: 1px;
+  min-height: 0.3rem;
+  border: 0;
+  background: var(--faint);
+}
+
+.almanac .chart-bars i.today.empty {
+  width: 1.5px;
+  background: var(--ink);
+}
+
+/* Pointed at, an older day's column fills to full honey; the day shown in the day view carries a heavy ink tick under the baseline. */
+.almanac .chart-bars .chart-day:hover i:not(.empty) {
+  background: var(--honey);
+}
+
+.almanac .chart-bars .chart-day.shown::after {
+  content: '';
+  position: absolute;
+  left: 20%;
+  right: 20%;
+  bottom: -0.5rem;
+  border-bottom: 3px solid var(--ink);
+}
+
+.almanac .chart-bars .chart-day:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 1px;
+}
+
+.almanac .chart-axis {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 0.5rem;
+}
+
+/* The history: day and habit at the left, time and yield in right-aligned tabular columns, under one head rule. */
+.almanac .history {
+  width: 100%;
+  max-width: 36rem;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.almanac .history th {
+  text-align: left;
+  padding: 0 1rem 0.35rem 0;
+  border-bottom: 1px solid var(--ink);
+}
+
+.almanac .history td {
+  padding: 0.3rem 1rem 0.3rem 0;
+  white-space: nowrap;
+}
+
+.almanac .history th:nth-child(n + 3),
+.almanac .history td:nth-child(n + 3) {
+  text-align: right;
+}
+
+.almanac .history th:last-child,
+.almanac .history td:last-child {
+  padding-right: 0;
+}
+
+/* A new day's rows begin under a faint rule; the date is written on its first row and kept, unseen, for a screen reader on the rest. */
+.almanac .history tr.day-start td {
+  border-top: 1px solid var(--rule);
+}
+
+.almanac .history tbody tr:first-child td {
+  border-top: 0;
+}
+
+.almanac .history tbody tr td.again {
+  color: transparent;
+  user-select: none;
+}
+
+/* A row's mark before its words: the session's planet in ink, a breather's cup; a breather in soft ink, as time that fed nothing. */
+.almanac .history .row-mark,
+.almanac .history .cup {
+  display: inline-block;
+  width: 1.125rem;
+  margin-right: 0.375rem;
+  text-align: center;
+  vertical-align: -0.125em;
+}
+
+.almanac .history .row-mark::before {
+  content: attr(data-symbol);
+  font-style: normal;
+  font-size: 0.9375rem;
+  line-height: 1;
+}
+
+.almanac .history .cup {
+  height: 0.875rem;
+}
+
+.almanac .history tr.breather td {
+  color: var(--soft);
+}
+
+/* A session's time drawn before its minutes: a honey bar against the longest session, in a place 3rem wide. */
+.almanac .history .time-bar {
+  display: inline-block;
+  height: 0.5rem;
+  margin-right: 0.625rem;
+  background: var(--honey);
+  outline: 1px solid var(--on-honey);
+  outline-offset: -1px;
+  vertical-align: 0.05em;
+}
+
+/* The habit's name may be long: it alone wraps. */
+.almanac .history td:nth-child(2) {
+  white-space: normal;
+}
+
+@media (max-width: 29.99rem) {
+  .almanac .history th,
+  .almanac .history td {
+    padding-right: 0.6rem;
+  }
+}
