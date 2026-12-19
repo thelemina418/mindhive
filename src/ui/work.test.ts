@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { advanceTo, type GameState } from '../engine/engine';
 import { acted } from '../engine/cadence.test-helper';
-import { crafted } from '../engine/ground.test-helper';
+import { crafted, lastCell } from '../engine/ground.test-helper';
 import { lineRanks, motionOf, PERIOD, phaseOf, STAGGER, workOf } from './work';
 
 const tending = acted(crafted({}, 60, 'propylaia'), { type: 'seeOpening', at: 0 });
@@ -29,6 +29,13 @@ describe('who is at work (ADR 0026)', () => {
     const made = [...work.made][0]!;
     expect(motionOf(work, at('worker', made))).toBe('swell');
     expect(motionOf(work, at('worker', 'nowhere'))).toBeNull();
+  });
+
+  it('finds none once the shell’s heart is taken, a session still running: the hive settles (#400)', () => {
+    const fell = advanceTo(acted(advanceTo(lastCell('gamaliel'), 0), { type: 'beginFocus', habit: null, minutes: 25, at: 0 }), 60_000);
+    expect(fell.session.mode).toBe('focus');
+    expect(fell.hive.fellAt).not.toBeNull();
+    expect(workOf(fell)).toBeNull();
   });
 
   it('keeps the work through a pause, marked paused, so each wave holds where it is', () => {

@@ -8,6 +8,8 @@
  */
 import { elapsedSeconds } from './focus';
 import { reportStart } from './report';
+import { fallen } from './front';
+import { breatherRate } from './blessings';
 import type { GameState } from './state';
 
 /**
@@ -35,10 +37,41 @@ export function sessionCells(state: GameState): { readonly gained: number; reado
  */
 export function sessionTicks(state: GameState): readonly { readonly step: number; readonly won: boolean; readonly cell?: string; readonly at: number }[] {
   const from = state.session.from;
-  if (state.session.mode === 'tending' || !from) return [];
+  const at = placer(state);
+  if (!from || !at) return [];
+  return state.hive.changes.filter((c) => c.step > from.played).map((c) => ({ step: c.step, won: c.won, ...(c.cell === undefined ? {} : { cell: c.cell }), at: at(c.step) }));
+}
+
+/**
+ * Where the shell attempted fell on the session's line (spec #400, The fall
+ * is announced): how far into the run its heart was taken, in seconds, as
+ * `sessionTicks` places a change; null while it stands, when it fell before
+ * the session began, in tending, and in a session from a save that kept no start.
+ */
+export function sessionFall(state: GameState): number | null {
+  const from = state.session.from;
+  const { fellAt } = state.hive;
+  const at = placer(state);
+  if (!from || !at || fellAt === null || fellAt <= from.played || !fallen(state)) return null;
+  return at(fellAt);
+}
+
+/**
+ * How far into the session's run a step played stood, in seconds, or null
+ * where no session runs. A step's place is its share of the steps played
+ * since the session began, of the time run so far. Once the shell has fallen
+ * no step plays (`play`), so the time run is taken at the fall: the steps to
+ * it at the session's own rate, one a second in focus, the breather's rate in
+ * a breather. Without that, every tick would slide on as the session ran.
+ */
+function placer(state: GameState): ((step: number) => number) | null {
+  const from = state.session.from;
+  const { mode } = state.session;
+  if (mode === 'tending' || !from) return null;
   const steps = state.hive.played - from.played;
-  const ran = state.session.mode === 'breather' ? (state.breather?.elapsed ?? 0) : elapsedSeconds(state);
-  return state.hive.changes.filter((c) => c.step > from.played).map((c) => ({ step: c.step, won: c.won, ...(c.cell === undefined ? {} : { cell: c.cell }), at: steps > 0 ? (ran * (c.step - from.played)) / steps : 0 }));
+  const fell = state.hive.fellAt !== null && state.hive.fellAt > from.played && fallen(state);
+  const ran = fell ? (mode === 'breather' ? steps / breatherRate(state) : steps) : mode === 'breather' ? (state.breather?.elapsed ?? 0) : elapsedSeconds(state);
+  return (step) => (steps > 0 ? (ran * (step - from.played)) / steps : 0);
 }
 
 /**

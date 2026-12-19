@@ -45,7 +45,8 @@ export { championEdges, championPost, championPostNow, championsAtWork, type Clo
 export { levelRows, mayOrderLevel, mayUnorderLevel, type LevelRow } from './build-up';
 export { mayMove, mayPlace, placedAs } from './placement';
 export { bees, buildersNow, cellHoneyRate, harvestOrderOf, hatchingNow, honeyRate, layingNow, nursedNow, nursesHatching, posts, shellRecoveryOn, strikePlanOf, strikes, warmth, type Bees, type Post } from './hive';
-export { casteReadout, cellRoom, edgesOf, mayMoveBees, mayWant, room, showsNurses, wantOf, type CasteReadout, type Room } from './caste-mix';
+export { casteReadout, cellRoom, edgesOf, mayMoveBees, mayWant, room, showsNurses, wantOf, wholeBees, type CasteReadout, type Room } from './caste-mix';
+export { nextBee, type NextBee } from './next-bee';
 export { levelIn, TOP_LEVEL, warmthAt, warmthOf, type Warmth } from './warmth';
 export { byKey, fallen, fallsIn, front, frontWord, hiveFront, hiveFrontOf, notches, shellRecovery, type FrontWord } from './front';
 export { strikeOrder, strikePlan, struckIn, type Sights, type Edge, type FrontStrike, type StrikePlan } from './strike';
@@ -63,7 +64,7 @@ export { isFocusLength, isNewHabit, planDraft, settlePlan, type NewHabit, type P
 export { breatherLength } from './breather';
 export { stepShare } from './play';
 export { heldGround, returnReport, reportStart, toHeart, type ReportLine, type ReportLineKind } from './report';
-export { sessionCells, sessionRun, sessionTicks } from './session-view';
+export { sessionCells, sessionFall, sessionRun, sessionTicks } from './session-view';
 export { NO_TALLY, type Tally } from './tally';
 export { goal } from './goal';
 export { bounty, bountyNow, defeatsOf, opens, paid, showsJelly } from './ladder';

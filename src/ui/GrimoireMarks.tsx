@@ -16,6 +16,7 @@ import { Bite, ChangeRing, Elite, PencilRing, Picked, Rally, Traces, Walls } fro
 import { MAP_PLATE, type Page } from './grimoireEntries';
 import { BeeFigure, Building, Drops, fullOn, hex, HiveHeart, honeyAt, NUMBER_Y, Pips, ShellHeart } from './mapArt';
 import { TIERS, type Caste } from './marks';
+import { HeartHatching } from './NextBee';
 import { heartFill, lookOf, shellDark, shellFill } from './sigils';
 
 /** One mark as a page explains it: its drawing, `cells` wide, its name and what it reads. */
@@ -130,7 +131,19 @@ export function marksOf(page: Page, state: GameState): readonly Mark[] {
         { name: 'Its tick pointed at', reads: 'an ink circle marked like a sight · the cell a tick on the session’s line points to', draw: [<Cell key="c" held hue={hue} />, <ChangeRing key="r" />] },
       ];
     case 'Heart':
-      return [{ name: 'The Heart', reads: 'the one painted cell · a ring and a dot', draw: <Cell held heart hue={hue}><HiveHeart /></Cell> }];
+      return [
+        { name: 'The Heart', reads: 'the one painted cell · a ring and a dot', draw: <Cell held heart hue={hue}><HiveHeart /></Cell> },
+        {
+          name: 'A bee hatching',
+          reads: 'the ring filling as the next bee grows · a bee rising out of it as it hatches',
+          draw: (
+            <Cell held heart hue={hue}>
+              <HeartHatching grown={0.6} hatched={1} risen />
+              <HiveHeart />
+            </Cell>
+          ),
+        },
+      ];
     case 'Cell':
       return [
         {

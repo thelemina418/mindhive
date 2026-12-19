@@ -19,13 +19,15 @@
  * the controls are gone and their room kept (ADR 0025, Focus keeps the
  * panel; #386): the bars and counts stay live, the tick stays on its bar,
  * drawn and not stepped, and `1st`, `2nd` and the soldiers' stop stay as
- * plain marks. Each caste's row names itself to the pointing (`useRows`), so
+ * plain marks. In the head, the next bee: a small hex filling as it grows,
+ * and the time to it (`NextBee.tsx`; spec #400). Each caste's row names itself to the pointing (`useRows`), so
  * pointing at it rings its cells.
  */
 import { bees, casteReadout, KEPT, ordersReadout, permits, room, SHARE_STEP, showsNurses, waitsFor, wantOf, type Action, type GameState, type Intent, type Kept, type Want } from '../engine/engine';
 import { Bar, inSession, MarkRow, share, Steps, Tag } from './MarkRow';
 import { CasteMark, type Mark } from './CasteMark';
 import { MixBar } from './MixBar';
+import { NextBeeLine } from './NextBee';
 import { sender } from './send';
 
 export { CasteMark, type Mark } from './CasteMark';
@@ -116,7 +118,10 @@ export function Bees({ state: s, dispatch, now, nursing = showsNurses(s) }: Bees
   const pool = b.workers + b.soldiers;
   return (
     <section class="group bees" aria-label="Bees">
-      <h2 class="section-head">Bees</h2>
+      <div class="group-head">
+        <h2 class="section-head">Bees</h2>
+        <NextBeeLine state={s} />
+      </div>
       <MixBar state={s} />
       <MarkRow
         row="soldiers"

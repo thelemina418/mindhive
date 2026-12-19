@@ -128,35 +128,18 @@ describe('the return report as a dismissable modal (#324)', () => {
     app.redraw();
     await vi.waitFor(() => {
       expect(dialog(app.root, 'Honesty report')).toBeNull();
-      // Forty minutes bank a breather: the report offers it first (ADR 0025, #386).
-      expect(document.activeElement).toBe(buttonNamed(dialog(app.root, 'Return report')!, 'Take breather · 8 min'));
+      // Forty minutes bank a breather, which the report reads and does not offer (#400): its one button is Tend.
+      expect(document.activeElement).toBe(buttonNamed(dialog(app.root, 'Return report')!, 'Tend'));
     });
   });
 
-  it('offers the breather it banks first and `Keep tending` second, and `Tend` alone when it banks none (ADR 0025, The breather; #386)', async () => {
-    const actions = (root: Element) => [...root.querySelectorAll('.report-actions button')].map((b) => b.textContent?.trim());
-    const none = inSession();
-    none.pass(MIN);
-    await none.end();
-    expect(actions(none.root)).toEqual(['Tend']);
-    document.body.innerHTML = '';
+  it('reads the breather it banks and offers only `Tend`: the breather is taken from the strip (#400)', async () => {
     const app = inSession();
     app.pass(25 * MIN);
     await app.end();
-    expect(actions(app.root)).toEqual(['Take breather · 5 min', 'Keep tending']);
-    // Taking it closes the report and begins the breather.
-    buttonNamed(dialog(app.root, 'Return report')!, 'Take breather · 5 min')!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
-    app.redraw();
-    expect(modal(app.root)).toBeNull();
-    expect(app.host.state.value.session.mode).toBe('breather');
-    expect(app.host.state.value.banked).toBeNull();
-  });
-
-  it('keeps the banked breather for the strip when the report is closed with `Keep tending`', async () => {
-    const app = inSession();
-    app.pass(25 * MIN);
-    await app.end();
-    buttonNamed(app.root, 'Keep tending')!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    expect([...app.root.querySelectorAll('.report-line')].map((l) => l.textContent)).toContain('Breather banked · 5 min');
+    expect([...app.root.querySelectorAll('.report-actions button')].map((b) => b.textContent?.trim())).toEqual(['Tend']);
+    buttonNamed(app.root, 'Tend')!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
     app.redraw();
     expect(modal(app.root)).toBeNull();
     expect(app.host.state.value.session.mode).toBe('tending');

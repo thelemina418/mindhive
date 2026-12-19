@@ -32,7 +32,8 @@
  * Every motion is something happening (ADR 0025): a mark moves as its bees
  * do their work (`work.ts`, `BeeMarks`), and a cell that changes side turns
  * to its new ground from the edge the change came across (`flourish.ts`,
- * `MapFlourish`). Nothing else moves, and under reduced motion nothing does.
+ * `MapFlourish`); as a bee hatches it rises out of the Heart (`NextBee.tsx`).
+ * Nothing else moves, and under reduced motion nothing does.
  * Cells and marks carry data attributes (`data-cell`, `data-struck` on a
  * cell the hive strikes now, `data-falling`, `data-level`, `data-warmth`;
  * `data-mark`, `data-post`, `data-at`, `data-x`, `data-y`) for
@@ -55,6 +56,7 @@ import { centre, centreOf, R } from './geometry';
 import { hex, honeyAt } from './mapArt';
 import { CellClip, FlourishMark } from './MapFlourish';
 import { FrontMarks } from './FrontMarks';
+import { hatchingOf, type HatchMemo } from './NextBee';
 import { readMap, spoken } from './mapReading';
 import { settle, type Swarm } from './marks';
 import { keyOnCell, type Walk } from './mapKeys';
@@ -116,6 +118,10 @@ export function ShellMap({ state, selected, wall, onCell = (key) => (selected.va
   const workKey = faint ? '' : `${shellOf(state).id}:${state.hive.played}:${state.session.mode}:${state.session.paused}`;
   if (workRef.current?.key !== workKey) workRef.current = { key: workKey, work: faint ? null : workOf(state) };
   const work = workRef.current.work;
+  // The next bee at the Heart: its fill, and the bee that rises as one hatches (`NextBee.tsx`).
+  const hatchRef = useRef<HatchMemo | null>(null);
+  const hatchNow = faint ? null : hatchingOf(hatchRef.current, state);
+  if (hatchNow) hatchRef.current = hatchNow.memo;
   const flourishRef = useRef<Flourishes | null>(null);
   const flourishes = (flourishRef.current = faint ? null : flourish(flourishRef.current, state, now));
   const shell = shellOf(state);
@@ -230,6 +236,8 @@ export function ShellMap({ state, selected, wall, onCell = (key) => (selected.va
                 cell={c}
                 yield={cell.yield}
                 heart={p.key === HEART ? 'hive' : p.key === heart ? { sigil: look.sigil, alarm: reading.alarm } : null}
+                hatching={p.key === HEART ? (hatchNow?.hatching ?? null) : null}
+                paused={state.session.paused}
                 rising={rising.has(p.key)}
                 picked={selected.value === p.key}
               />

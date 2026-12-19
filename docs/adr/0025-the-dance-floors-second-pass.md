@@ -28,6 +28,8 @@ The author played the redraw of ADR 0024 and kept its direction: the grid, the s
 
 **The breather.** A banked breather is a cup and its minutes beside `Begin focus`, and the report that banks it offers `Take breather` first.
 
+*Amended on 2026-12-19 (#400): the report no longer offers `Take breather`, as it would skip the tending the report opens onto. It reads the breather banked; the breather is taken from the strip. A report whose session saw the shell fall offers `Swarm` first instead, with `Keep tending` beside it.*
+
 **Beginning a session.** The box under `Begin focus` becomes a centred sheet: habits as chips with their planet, lengths as large choices, one line for what the session will bank.
 
 ## Consequences

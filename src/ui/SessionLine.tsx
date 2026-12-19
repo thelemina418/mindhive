@@ -19,9 +19,12 @@
  * legend too; in tending the row is kept, empty (#400). The line itself is
  * the progress bar (`.meter`), and its spoken value counts them. `Named` is the line under the map
  * that names a deposit, an elite or a heart taken or lost, for about four
- * seconds, with the same mark; it is announced politely.
+ * seconds, with the same mark; it is announced politely. Once the shell's
+ * heart is taken it holds `<Shell>’s heart is taken` until the swarm, and
+ * the session's line marks the moment of the fall with the heart's own mark,
+ * a ring round a dot, on the line where the run then stood (`sessionFall`; #400).
  */
-import { pastPlanSeconds, plannedBegin, sessionCells, sessionRun, sessionTicks, shellOf, type GameState } from '../engine/engine';
+import { fallen, pastPlanSeconds, plannedBegin, sessionCells, sessionFall, sessionRun, sessionTicks, shellOf, type GameState } from '../engine/engine';
 import { wholeMinutes } from './format';
 import { ruledSeconds, type Named as NamedChange } from './happenings';
 import { lookOf } from './sigils';
@@ -39,15 +42,35 @@ const count = (n: number, word: string): string => `${n} ${n === 1 ? 'cell' : 'c
  * takes no room.
  */
 export function Named({ state, named }: { state: GameState; named: NamedChange | null }) {
+  const shell = shellOf(state);
+  // Once her heart is taken the line holds the fall, not a change: nothing more plays until the swarm (#400).
+  const fell = fallen(state);
   return (
-    <p class="named" role="status" aria-live="polite" data-named={named ? (named.won ? 'won' : 'lost') : undefined} style={{ '--her': lookOf(shellOf(state)).hue }}>
-      {named && (
-        <span key={named.id} class="named-line">
-          <ChangeMark won={named.won} />
-          {named.text}
+    <p class="named" role="status" aria-live="polite" data-named={fell ? 'fallen' : named ? (named.won ? 'won' : 'lost') : undefined} style={{ '--her': lookOf(shell).hue }}>
+      {fell ? (
+        <span key={`fell ${shell.id}`} class="named-line">
+          <FallMark />
+          {`${shell.name}’s heart is taken`}
         </span>
+      ) : (
+        named && (
+          <span key={named.id} class="named-line">
+            <ChangeMark won={named.won} />
+            {named.text}
+          </span>
+        )
       )}
     </p>
+  );
+}
+
+/** The mark of the fall, 10 by 10: the heart's own, a ring round a dot, in ink on honey. The session's line and the held line under the map draw the same. */
+export function FallMark() {
+  return (
+    <svg class="fall-mark" viewBox="0 0 10 10" width="10" height="10" aria-hidden="true">
+      <circle class="ring" cx="5" cy="5" r="4.2" />
+      <circle class="dot" cx="5" cy="5" r="1.3" />
+    </svg>
   );
 }
 
@@ -75,6 +98,7 @@ export function SessionLine({ state: s, tickCell }: { state: GameState; tickCell
   const { gained: won, lost } = sessionCells(s);
   const running = mode !== 'tending';
   const over = ruledSeconds(s);
+  const fell = sessionFall(s);
   return (
     <div class="session-line" data-mode={mode} data-overrun={overrun || undefined} style={{ '--her': lookOf(shellOf(s)).hue }}>
       <span class="name" aria-hidden="true">
@@ -88,11 +112,16 @@ export function SessionLine({ state: s, tickCell }: { state: GameState; tickCell
           aria-valuemin={0}
           aria-valuemax={100}
           aria-valuenow={run === null && mode !== 'tending' ? undefined : percent}
-          aria-valuetext={[run === null ? null : `${percent}%`, length || null, won > 0 ? count(won, 'won') : null, lost > 0 ? count(lost, 'lost') : null].filter(Boolean).join(' · ') || undefined}
+          aria-valuetext={[run === null ? null : `${percent}%`, length || null, won > 0 ? count(won, 'won') : null, lost > 0 ? count(lost, 'lost') : null, fell === null ? null : `heart taken ${Math.max(1, Math.ceil(fell / 60))} min in`].filter(Boolean).join(' · ') || undefined}
         >
           <span class="run" />
         </span>
         <SessionTicks ticks={ticks} over={over} tickCell={tickCell} />
+        {fell !== null && (
+          <span class="fall" style={{ left: `${(Math.min(1, fell / over) * 100).toFixed(2)}%` }}>
+            <FallMark />
+          </span>
+        )}
       </span>
       <span class="length" aria-hidden="true">
         {length}

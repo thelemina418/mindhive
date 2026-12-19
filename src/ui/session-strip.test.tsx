@@ -98,8 +98,11 @@ describe('a session on the strip (ADR 0025, Focus keeps the panel; #386)', () =>
     const app = draw(inFocus(10));
     expect(app.root.querySelectorAll('[role="timer"]')).toHaveLength(1);
     expect(text(bar(app.root).querySelector('[role="timer"]'))).toBe('15:00');
-    // No second clock, in the panel or on the session's line, and the plan written nowhere else.
-    expect(app.root.querySelector('.column .panel')?.textContent).not.toMatch(/\d:\d\d/);
+    // No second clock, in the panel or on the session's line, and the plan written nowhere else. The next bee's time in the Bees group's head (spec #400) is a time to a bee, not a clock.
+    const panel = app.root.querySelector('.column .panel')!.cloneNode(true) as Element;
+    expect(panel.querySelector('.next-bee')?.textContent).toMatch(/^next in \d+:\d\d$/);
+    panel.querySelector('.next-bee')!.remove();
+    expect(panel.textContent).not.toMatch(/\d:\d\d/);
     expect(line(app.root).textContent).not.toMatch(/\d:\d\d/);
     expect([...app.root.querySelectorAll('.plan')].map((p) => text(p))).toEqual(['Writing ☽ · 25 min']);
     expect(app.root.querySelector('.frame')?.textContent).not.toContain('Writing');

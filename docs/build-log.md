@@ -6882,6 +6882,41 @@ From the author's third playtest of the tended hive.
 - **Improvised: computed, not a CSS transition.** The map is already drawn every frame (the bees settle by the wall clock), so the dart's place is computed from the step's share instead of transitioned: no transition to restart on each step, nothing to match to a breather's rate, and a reload or a hidden tab lands it where it is.
 - **Improvised: a cell's walls stay its own.** Walls are inked inside each cell's honey (`WALL_K`), so two cells' walls never touch; "one continuous line" is read as one line round each cell's walled sides, not across cells. Joining them across cells would put walls on the seam, where the Channel Rule keeps the ground's.
 - **Pace**: nothing moved (UI only; `stepShare` reads the state and plays nothing).
+### #400 1. A bee's hatching is seen (Panel and Heart)
+
+From the author's playtest after #398: the brood is fractional, and its fraction is the next bee grown, but nothing showed it.
+
+**Built**
+
+- **`nextBee(state)`** (`src/engine/next-bee.ts`, exported from `engine.ts`): `{ grown, seconds, each }`, the share of the next whole bee grown (0 to 1), the seconds of play to it, and the seconds a bee takes at `hatchingNow`. The seconds are the whole steps the brood still needs (`wholeBees`' slack counted) less the part of a step carried in `hive.carry`, and `grown` is `1 − seconds × rate`, so it moves with the clock between steps and reaches 1 the moment the bee hatches. Null once the shell has fallen, or with no hatching. `wholeBees` is exported too.
+- **The panel** (`NextBeeLine`, `src/ui/NextBee.tsx`): in the Bees group's head, at its right, a small pointy-top hex in ink filling with honey from the bottom, and `next in 0:42` (`timer`) in the caption's soft colour. In tending, focus and a breather alike. Fallen, it keeps its place, hidden (`data-none`), so nothing shifts; `npm run measure -- --layout` passes.
+- **The Heart** (`HeartHatching`, drawn by `CellMarks` under the Heart's ring): a faint fill (`--on-honey` at 20%) rising inside the ring as a disc's segment. As the whole bees grow while the hive plays, one honey bee rises 5 map units out of the ring and fades (2.8 s, eased both ways, once, keyed by the count; `map-motion.css`). `hatchingOf` keeps what the map last saw between frames, so a count that changes in tending or on the map's first frame raises none. A pause holds it (`data-paused`); under reduced motion none rises.
+- **The Grimoire**: the Heart's page draws `A bee hatching` beside the Heart. `DESIGN.md` (the Heart's line and the Motion Rule), `.impeccable/design-full.md` (its marks table and Motion Rule) and `.impeccable/design.json` (a `hatched` motion token) say the same.
+
+**Improvised**
+
+- **No room never stops it.** The glossary says room never limits the hatching, so `nextBee` is null only for a fallen shell or a rate of 0, not for a hive with no room.
+- **Following the clock, not a transition.** The host advances the state every frame and the engine carries the part of a step played, so the fill is computed each frame and needs no CSS transition: it cannot step on the tick or run backwards when a bee hatches.
+- **Quick hatching stands still.** Where a bee takes under 4 s (`QUICK`), the hex and the ring stand full and no bee rises, so neither changes on every tick.
+- **The time is read in tending too**, at the hatching rate now, though nothing plays there: it shows what the nurses would make of the next session.
+- **The rising bee is a worker's dot in honey**, as a bee over the Heart is drawn; which caste it joins is not shown.
+- **The session strip's one-clock test** now leaves the next bee's time out: it is a time to a bee, not a second clock.
+
+**Pace**: not run; nothing in `TUNING` or `play` moved.
+
+### #400 items 2 and 4: the fall announced; no breather in the report
+
+From the author's playtest: a heart taken mid-focus stopped everything with nothing said; and the report's `Take breather` skipped the tending it opens onto. The engine is unchanged: the hive still stops at the fall (the progression is #399).
+
+- **Built**: `sessionFall` (`session-view.ts`) places the fall on the session's line as `sessionTicks` places a change. While the shell stands it is null. `Named` (`SessionLine.tsx`) holds `<Shell>’s heart is taken` once `fallen` until the swarm. `FallMark` is the Heart's ring round a dot, in ink on honey, drawn beside that line and on the session's line at the fall. `workOf` (`work.ts`) is null once fallen, so the bees rest. `Fell` (`SessionBar.tsx`) writes `<Shell> has fallen · swarm when you’re done` under the plan in focus and in a breather. `Reports` (`ReturnReport.tsx`) offers `Swarm` and `Keep tending` when the report leads with `falls` and the engine would swarm once it is closed (`permits` on the state with the report dismissed). Swarm dismisses, then dispatches `swarm`, as the panel's Swarm does. The `Take breather · N min` offer is gone: a report has `Tend` alone otherwise, and its `Breather banked` line stays. DESIGN.md, `.impeccable/design-full.md`, `.impeccable/design.json` and a dated amendment to ADR 0025 say so.
+- **Improvised**:
+  - **Ticks no longer slide after a fall.** `play` stops advancing `hive.played` at the fall, so `sessionTicks`' share of steps over the time run let every tick drift right as the session ran on. Once the shell fell during the session, the time run is taken at the fall: the steps to it at the session's own rate, one a second in focus and the breather's rate in a breather.
+  - **The held line is `Named`'s place.** Under the map beside the Inspector, where a heart taken was already named for four seconds, so it moves nothing. The heart's own taken drawing and its flourish (#392) are kept, not duplicated.
+  - **The fall's mark is the Heart's**: a ring round a dot. It differs in shape from a won bar and a lost wedge, and it sits on the line rather than above or below it.
+  - **The strip's line is a third caption under the clock and the plan**, in ink, clipped and never wrapped. On a wide window it runs left into the strip's empty middle as a long plan does. The habit's name keeps its own line. The side's column grows by a caption's height, so the clock rises a little once, at the fall.
+  - **The report's lead stays `<Shell> falls · N min in`.** The spec asked that the report lead with the fall, and it already did.
+  - **The session's line says it too**: its spoken value adds `heart taken N min in`.
+- Pace: nothing moved (no engine rule changed; the pace set was not run).
 
 ### #400 A tick points to its cell; gained and lost under the line (items 3 and 5)
 
