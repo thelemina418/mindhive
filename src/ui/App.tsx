@@ -13,7 +13,8 @@ import { localDayKey } from './host';
 import { SaveControls } from './SaveControls';
 import { Settings } from './Settings';
 import { SessionBar } from './SessionBar';
-import { SessionLine } from './SessionLine';
+import { Named, SessionLine } from './SessionLine';
+import { happen, type Happenings } from './happenings';
 import { Reports } from './ReturnReport';
 import { Opening } from './Opening';
 import { Carried } from './Carried';
@@ -89,6 +90,9 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves, h
   const pointing = usePointing();
   // What the page has disclosed while it is open, and Hekate's lines met and heard (#346): a section or control appears once and stays in its place. UI state, never saved.
   const page = useRef(pageDisclosure(s));
+  // The cells that changed hands this session, for the ticks on its line, and the last one worth naming (ADR 0025): UI state, never saved.
+  const happened = useRef<Happenings | null>(null);
+  const happenings = (happened.current = happen(happened.current, s, wall()));
   const pickArmed = moving.value !== null;
   useEffect(() => (pickArmed ? cancelPick(document, moving) : undefined), [pickArmed, moving]);
   const anyArmed = pickArmed || armed.value !== null;
@@ -201,12 +205,14 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves, h
               />
             )}
             {/* The session's line, along the map's foot in every mode (#370); CSS sets it over the map's own line. The bivouac keeps its room, empty, so the map's box is one size there too. */}
-            {bivouac ? <div class="session-line" aria-hidden="true" /> : <SessionLine state={s} />}
+            {bivouac ? <div class="session-line" aria-hidden="true" /> : <SessionLine state={s} ticks={happenings.ticks} />}
           </main>
           {/* The map's foot (#368): a band under the map, which the map's box stops short of, so no cell is ever under the Inspector. */}
           <div class="map-foot">
             {inspected === null && lines.length > 0 && !bivouac ? <Hekate lines={lines} /> : <Inspector state={s} cell={inspected} dispatch={dispatch} now={now} moving={moving} />}
             <PlanetRow state={s} selected={selected} />
+            {/* A deposit, an elite or a heart taken or lost names itself here for a few seconds, beside the Inspector. */}
+            {!bivouac && <Named state={s} named={happenings.named} />}
           </div>
           <Column state={s} dispatch={dispatch} now={now} armed={armed} disclosed={page.current.disclosed} pointing={pointing} selected={selected} />
         </div>

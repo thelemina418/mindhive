@@ -17,15 +17,20 @@
  * `onCell`): a full ink outline. In tending a drag that starts on a building
  * or site carries it to the cell it is let go on (`carries`, `onCarry`); a
  * drag anywhere else pans. Pointing at a cell with a mouse previews it
- * (`pointing`, #302): a loose pencil ring is drawn round it, and a lighter
- * one round each cell the Inspector's cell acts on (`related`). A touch
- * never points. A row of the panel pointed at rings the cells it acts on
- * (`cellsOf`, #369): the same ring, with no tail.
+ * (`pointing`, #302): a loose pencil ring is drawn round it. The cell the
+ * Inspector reads (pointed at, focused, or selected) shows its strike: an
+ * arrow across each edge striking it, or striking out of it (`Arrows`; ADR
+ * 0025); a building there, a lighter ring round each cell it acts on
+ * (`affects`). A touch never points. A row of the panel pointed at rings
+ * the cells it acts on (`cellsOf`, #369): the same ring, with no tail.
  * By keyboard the map is one stop in the tab order and the arrows walk its
  * cells (`mapKeys.ts`); focus on a cell points at it, draws the focus
  * ring, which is never the pencil's, and pans it into view when the map is
  * zoomed in past it (`reveal`).
- * A cell taken waggles once (`flourish.ts`, map-motion.css); nothing idles.
+ * Every motion is something happening (ADR 0025): a mark moves as its bees
+ * do their work (`beats.ts`, `BeeMarks`), and a cell that changes side turns
+ * to its new ground from the edge the change came across (`flourish.ts`,
+ * `MapFlourish`). Nothing else moves, and under reduced motion nothing does.
  * Cells and marks carry data attributes (`data-cell`, `data-struck` on a
  * cell the hive strikes now, `data-falling`, `data-level`, `data-warmth`;
  * `data-mark`, `data-post`, `data-at`, `data-x`, `data-y`) for
@@ -37,16 +42,19 @@
  */
 import type { Signal } from '@preact/signals';
 import { useEffect, useRef } from 'preact/hooks';
-import { affects, depthOf, HEART, heartOf, mapCells, related, shellOf, type BuildingKind, type GameState, type Shell } from '../engine/engine';
+import { affects, depthOf, HEART, heartOf, mapCells, shellOf, type BuildingKind, type GameState, type Shell } from '../engine/engine';
+import { Arrows, strikesAt } from './Arrows';
+import { beat, type Beats } from './beats';
+import { BeeMarks } from './BeeMarks';
 import { CellMarks } from './CellMarks';
 import { flourish, type Flourishes } from './flourish';
 import { Focused, PencilRing } from './frontArt';
 import { centre, centreOf, R } from './geometry';
-import { BeeFigure, hex, honeyAt } from './mapArt';
-import { FlourishMark } from './MapFlourish';
+import { hex, honeyAt } from './mapArt';
+import { CellClip, FlourishMark } from './MapFlourish';
 import { FrontMarks } from './FrontMarks';
 import { readMap, spoken } from './mapReading';
-import { markPoint, overHeart, settle, type Swarm } from './marks';
+import { settle, type Swarm } from './marks';
 import { keyOnCell, type Walk } from './mapKeys';
 import { glideTo, navigationFor, navigationRef } from './mapNavigation';
 import { byKeyboard, cellsOf, pointedCell, pointedRow, type Pointing } from './pointing';
@@ -98,6 +106,9 @@ export function ShellMap({ state, selected, wall, onCell = (key) => (selected.va
   const swarmRef = useRef<Swarm | null>(null);
   // No hive has landed in the bivouac: no marks are settled, and none are kept for the attempt.
   const swarm = (swarmRef.current = faint ? null : settle(swarmRef.current, state, now / 1000));
+  // What the bees were last seen doing: a mark moves only as its bees' work lands.
+  const beatsRef = useRef<Beats | null>(null);
+  const beats = (beatsRef.current = faint ? null : beat(beatsRef.current, state, now));
   const flourishRef = useRef<Flourishes | null>(null);
   const flourishes = (flourishRef.current = faint ? null : flourish(flourishRef.current, state, now));
   const shell = shellOf(state);
@@ -119,9 +130,6 @@ export function ShellMap({ state, selected, wall, onCell = (key) => (selected.va
   // Her heart is her darkest; the rest of her ground darkens with depth.
   const fill = (key: string) => (key === heart ? heartFill(look.hue) : shellFill(look.hue, (depthOf(shell, key) - 2) / Math.max(1, deepest - 2)));
   const rising = new Set(flourishes?.running.filter((f) => f.kind === 'raised').map((f) => f.key));
-  // A cell taken, by either side, waggles once: its ground and its marks together.
-  const taken = new Set(flourishes?.running.filter((f) => f.kind === 'taken' || f.kind === 'retaken').map((f) => f.key));
-  const waggle = (key: string) => (taken.has(key) ? 'waggle' : undefined);
   // The cell previewed: the mouse's, else the one keyboard focus is on. Only the mouse's takes the pencil ring: focus draws its own.
   const at = pointedCell(pointing);
   const previewed = at !== null && cells[at] ? at : null;
@@ -137,10 +145,11 @@ export function ShellMap({ state, selected, wall, onCell = (key) => (selected.va
   const walk = useRef<Walk>(null);
   const live = places.filter((p) => cells[p.key]);
   const stop = [last.current, selected.value, HEART].find((key) => key !== null && cells[key]) ?? live[0]?.key;
-  // What the Inspector's cell acts on: the pointed cell's, else the selected one's. The bivouac's map has no front and no buildings at work.
+  // The Inspector's cell: the pointed one, else the selected one. The bivouac's map has no front and no buildings at work.
   const inspected = previewed ?? (selected.value !== null && cells[selected.value] ? selected.value : null);
-  // With a kind armed to place, the pointed cell marks what that kind would act on from it (#302, #303).
-  const marked = faint ? [] : armed && previewed ? affects(state, armed, previewed) : inspected === null ? [] : related(state, inspected);
+  // With a kind armed to place, the pointed cell marks what that kind would act on from it (#302, #303); else the Inspector's cell marks what its building acts on. Its strike is the arrows'.
+  const standing = inspected === null ? undefined : state.buildings[inspected];
+  const marked = faint ? [] : armed && previewed ? affects(state, armed, previewed) : inspected === null || standing === undefined ? [] : affects(state, standing, inspected).filter((key) => key !== inspected);
   return (
     <>
       <svg
@@ -153,6 +162,9 @@ export function ShellMap({ state, selected, wall, onCell = (key) => (selected.va
         data-shell={shell.id}
         style={{ '--shell': look.hue, '--shell-dark': shellDark(look.hue), '--aspect': `${frame.bounds.width.toFixed(2)} / ${frame.bounds.height.toFixed(2)}` }}
       >
+        <defs>
+          <CellClip />
+        </defs>
         <g class="grounds">
           {places.map((p) => {
             const cell = cells[p.key];
@@ -162,7 +174,7 @@ export function ShellMap({ state, selected, wall, onCell = (key) => (selected.va
             const f = held ? (p.key === HEART ? undefined : honeyAt(reading.cells.get(p.key)?.warmth ?? 0)) : fill(p.key);
             return (
               <g key={p.key} transform={place(p.key)}>
-                <g class={held ? (p.key === HEART ? 'ground comb painted' : 'ground comb') : 'ground mass'} data-waggle={waggle(p.key)}>
+                <g class={held ? (p.key === HEART ? 'ground comb painted' : 'ground comb') : 'ground mass'}>
                   <polygon points={MASS} style={f === undefined ? undefined : { fill: f }} />
                   <polygon class="seam" points={SEAM} />
                 </g>
@@ -205,20 +217,18 @@ export function ShellMap({ state, selected, wall, onCell = (key) => (selected.va
               onKeyDown={(e) => (walk.current = keyOnCell(e, p.key, live, walk.current, onCell))}
             >
               <polygon class="hit" points={MASS} />
-              <g data-waggle={waggle(p.key)}>
-                <CellMarks
-                  cell={c}
-                  yield={cell.yield}
-                  heart={p.key === HEART ? 'hive' : p.key === heart ? { sigil: look.sigil, alarm: reading.alarm } : null}
-                  rising={rising.has(p.key)}
-                  picked={selected.value === p.key}
-                />
-              </g>
+              <CellMarks
+                cell={c}
+                yield={cell.yield}
+                heart={p.key === HEART ? 'hive' : p.key === heart ? { sigil: look.sigil, alarm: reading.alarm } : null}
+                rising={rising.has(p.key)}
+                picked={selected.value === p.key}
+              />
             </g>
           );
         })}
-        <FrontMarks map={reading} shell={shell} />
-        {/* The pencil: a ring round the pointed cell, one round each cell the pointed row acts on, and a lighter one round each cell the Inspector's cell acts on. None takes the pointer. */}
+        <FrontMarks map={reading} shell={shell} arrowed={inspected === null || faint ? [] : strikesAt(reading, inspected).map((e) => `${e.from}>${e.to}`)} />
+        {/* The pencil: a ring round the pointed cell, one round each cell the pointed row acts on, and a lighter one round each cell the Inspector's cell's building acts on. None takes the pointer. */}
         {marked.length > 0 && (
           <g class="related" aria-hidden="true">
             {marked.map((key) => (
@@ -242,6 +252,8 @@ export function ShellMap({ state, selected, wall, onCell = (key) => (selected.va
             <PencilRing />
           </g>
         )}
+        {/* The strike of the Inspector's cell: an arrow across each edge struck over. */}
+        {inspected !== null && !faint && <Arrows map={reading} at={inspected} />}
         {focused && (
           <g class="focused" data-focused={focused} transform={place(focused)} aria-hidden="true">
             <Focused />
@@ -250,36 +262,11 @@ export function ShellMap({ state, selected, wall, onCell = (key) => (selected.va
         {flourishes && (
           <g class="flourishes" aria-hidden="true">
             {flourishes.running.map((f) => (
-              <FlourishMark key={f.id} f={f} at={place(f.key)} sigil={look.sigil} />
+              <FlourishMark key={f.id} f={f} at={place(f.key)} sigil={look.sigil} was={f.kind === 'taken' ? fill(f.key) : honeyAt(reading.cells.get(f.key)?.warmth ?? 1)} />
             ))}
           </g>
         )}
-        {swarm && (
-          <g class="bees" aria-hidden="true">
-            {swarm.marks.map((m) => {
-              const { x, y } = markPoint(m);
-              // A harrier stands hollow on her ground: filled with the ground under it, so the cell's traces don't run through it.
-              const under = m.caste === 'harrier' && reading.plan?.lead ? { fill: fill(reading.plan.lead) } : undefined;
-              return (
-                <g
-                  key={m.id}
-                  class={`bee ${m.caste} t${m.tier}`}
-                  data-mark={m.id}
-                  data-post={m.post}
-                  data-at={m.cell}
-                  data-x={x.toFixed(2)}
-                  data-y={y.toFixed(2)}
-                  data-size={m.size < 1 ? m.size.toFixed(2) : undefined}
-                  data-over={overHeart(m) ? 'heart' : undefined}
-                  transform={`translate(${x.toFixed(2)} ${y.toFixed(2)})${m.size < 1 ? ` scale(${m.size.toFixed(3)})` : ''}`}
-                  style={under}
-                >
-                  <BeeFigure caste={m.caste} tier={m.tier} turn={m.turn} />
-                </g>
-              );
-            })}
-          </g>
-        )}
+        {swarm && <BeeMarks swarm={swarm} beats={beats} under={reading.plan?.lead ? fill(reading.plan.lead) : undefined} />}
       </svg>
       <div class="map-tools">
         <button type="button" class="fit" onClick={() => glideTo(nav, FIT)}>

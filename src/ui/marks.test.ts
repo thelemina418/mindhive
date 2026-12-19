@@ -4,9 +4,9 @@
  * over held ground when its post changes.
  */
 import { describe, expect, it } from 'vitest';
-import { axialOf, HEART, initialState, neighbours, type Cell, type GameState } from '../engine/engine';
+import { axialOf, championPostNow, HEART, initialState, neighbours, strikePlanOf, type Cell, type GameState } from '../engine/engine';
 import { D } from '../engine/num';
-import { broodOf, LILITH } from '../engine/ground.test-helper';
+import { broodOf, crafted, LILITH } from '../engine/ground.test-helper';
 import { acted } from '../engine/cadence.test-helper';
 import { aims, counts, FLOOR, markPoint, NO_BEES, settle, stack, type Caste, type Swarm } from './marks';
 import { centre, R } from './geometry';
@@ -121,20 +121,97 @@ describe('bees counted like change (spec 02, Bees)', () => {
   });
 });
 
-describe('darts face where they strike (DESIGN.md, the map)', () => {
-  it('turns a post’s soldiers toward the cell they strike, and leaves every other caste level', () => {
-    const s = initialState(3, 'lilith');
-    const aim = aims(s);
-    const sw = settle(null, s, 0);
-    const soldiers = sw.marks.filter((m) => m.caste === 'soldier');
-    expect(soldiers.length).toBeGreaterThan(0);
-    for (const m of soldiers) {
-      const to = aim.strike.get(m.post)!;
-      expect(m.turn).toBe(Math.round((Math.atan2(to.y, to.x) * 180) / Math.PI));
+describe('soldiers stand at the edge they strike across (ADR 0025)', () => {
+  const APOTHEM = (R * Math.sqrt(3)) / 2;
+  // Propylaia with 60 bees: 24 soldiers, and 1,1 struck across both its edges, from 0,1 and 1,0 (#341).
+  const striking = crafted({}, 60, 'propylaia');
+
+  it('lines each edge with the soldiers the strike plan gives it, on the hive’s side of it and facing in', () => {
+    const aim = aims(striking);
+    const sw = settle(null, striking, 0);
+    const lined = [...aim.lines].flatMap(([post, lines]) => lines.map((line) => ({ post, line })));
+    expect(lined.length).toBeGreaterThan(1);
+    for (const { post, line } of lined) {
+      const edge = strikePlanOf(striking)
+        .front.find((c) => c.key === line.to)!
+        .edges.find((e) => e.from === post)!;
+      expect(line.soldiers).toBe(edge.soldiers);
+      const marks = sw.marks.filter((m) => m.post === post && m.edge === line.to);
+      expect(marks.reduce((n, m) => n + m.tier, 0)).toBe(edge.soldiers);
+      for (const m of marks) {
+        // Out by the edge and inside it: nearer the edge than the cell's middle, and its centre on the hive's side.
+        const out = m.slot.x * line.dir.x + m.slot.y * line.dir.y;
+        expect(out).toBeGreaterThan(APOTHEM - 4.4);
+        expect(out).toBeLessThan(APOTHEM);
+        // Along the edge, within its length.
+        expect(Math.abs(-m.slot.x * line.dir.y + m.slot.y * line.dir.x)).toBeLessThan(R / 2);
+        expect(m.turn).toBe(Math.round((Math.atan2(line.dir.y, line.dir.x) * 180) / Math.PI));
+      }
     }
-    for (const m of sw.marks.filter((m) => m.caste !== 'soldier')) expect(m.turn).toBe(0);
   });
 
+  it('splits a cell striking two cells between its two edges, by the strike plan’s numbers', () => {
+    // 120 bees on Lilith’s cold front can strike nothing; on Propylaia a cell beside two of her cells strikes both.
+    const s = crafted({ '1,1': { side: 'hive' } }, 120, 'propylaia');
+    const two = [...aims(s).lines].find(([, lines]) => lines.length > 1);
+    expect(two).toBeDefined();
+    const [post, lines] = two!;
+    const sw = settle(null, s, 0);
+    for (const line of lines) expect(sw.marks.filter((m) => m.post === post && m.edge === line.to).reduce((n, m) => n + m.tier, 0)).toBe(line.soldiers);
+    expect(new Set(sw.marks.filter((m) => m.post === post && m.edge !== null).map((m) => m.turn)).size).toBe(lines.length);
+  });
+
+  it('keeps soldiers with nothing to strike in the cell’s middle, and every other caste with them', () => {
+    // No edge struck: all seven keep the middle.
+    for (const w of stack('1,0', { ...NO_BEES, soldier: 7, worker: 5 }, false)) expect(w.edge).toBeNull();
+    // Four of seven at an edge to the east: the other three keep the middle, level.
+    const east = { lines: new Map([['1,0', [{ to: '2,0', dir: { x: 1, y: 0 }, soldiers: 4, champions: 0 }]]]), harry: new Map() };
+    const wants = stack('1,0', { ...NO_BEES, soldier: 7, worker: 5 }, false, east).filter((w) => w.caste === 'soldier');
+    expect(wants.filter((w) => w.edge === '2,0')).toHaveLength(4);
+    const waiting = wants.filter((w) => w.edge === null);
+    expect(waiting).toHaveLength(3);
+    for (const w of waiting) expect(w.slot.x).toBeLessThan(APOTHEM - 2);
+    // And where soldiers do strike, the workers, builders and nurses stand behind every line.
+    const busy = settle(null, { ...striking, hive: { ...striking.hive, builders: 2 } }, 0);
+    const lines = aims(striking).lines;
+    for (const m of busy.marks.filter((m) => m.caste !== 'soldier' && m.caste !== 'champion')) {
+      expect(m.edge).toBeNull();
+      for (const line of lines.get(m.post) ?? []) expect(m.slot.x * line.dir.x + m.slot.y * line.dir.y).toBeLessThan(APOTHEM - 2);
+    }
+  });
+
+  it('stands the champions in the line of the edge they add to, toward the cell the aim points at', () => {
+    const s: GameState = { ...striking, hive: { ...striking.hive, champions: 2 }, buildings: { '0,1': 'armoury' } };
+    const post = championPostNow(s)!;
+    const lead = strikePlanOf(s).lead!;
+    const stars = settle(null, s, 0).marks.filter((m) => m.caste === 'champion');
+    expect(stars).toHaveLength(2);
+    for (const m of stars) {
+      expect(m.post).toBe(post);
+      expect(m.edge).toBe(lead);
+    }
+  });
+
+  it('never lays one mark of a cell over another, lines and middle together', () => {
+    for (const s of [striking, crafted({ '1,1': { side: 'hive' } }, 400, 'propylaia'), crafted({}, 1000, 'propylaia')]) {
+      const sw = settle(null, s, 0);
+      const by = new Map<string, typeof sw.marks>();
+      for (const m of sw.marks) by.set(m.post, [...(by.get(m.post) ?? []), m]);
+      for (const [post, marks] of by) {
+        for (let i = 0; i < marks.length; i++)
+          for (let j = i + 1; j < marks.length; j++) {
+            const [a, b] = [marks[i]!, marks[j]!];
+            if (a.caste === 'harrier' || b.caste === 'harrier') continue;
+            // Each mark keeps its own square of half a pitch: a one's is 1 wide at full size.
+            const gap = Math.max(Math.abs(a.slot.x - b.slot.x), Math.abs(a.slot.y - b.slot.y));
+            expect(gap, `${post}: ${a.caste}${a.tier} over ${b.caste}${b.tier}`).toBeGreaterThan(0.99 * Math.min(a.size, b.size));
+          }
+      }
+    }
+  });
+});
+
+describe('soldiers that harry (DESIGN.md, the map)', () => {
   it('stands the soldiers that harry across the edge they harry over, on her side of it, apart from the post’s stack', () => {
     // 100 bees with soldiers past what the front can use: those past its room harry the cell the aim points at.
     const s = acted(game(100), { type: 'setOnlyUsable', onlyUsable: false, at: 0 });

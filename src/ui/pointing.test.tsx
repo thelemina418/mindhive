@@ -4,7 +4,8 @@ import { render } from 'preact';
 import { signal } from '@preact/signals';
 import { App, type View } from './App';
 import { inspectorLines } from './inspect';
-import { hiveFront, related, strikes, type GameState } from '../engine/engine';
+import { related, strikePlanOf, strikes, type GameState } from '../engine/engine';
+import { weightOf } from './Arrows';
 import { crafted } from '../engine/ground.test-helper';
 import { acted } from '../engine/cadence.test-helper';
 import { inspectorText } from './inspector.test-helper';
@@ -12,7 +13,8 @@ import { inspectorText } from './inspector.test-helper';
 /**
  * Pointing previews (philosophy, Look: pointing previews; DESIGN.md, The
  * Pointing Rule; #302): a mouse pointed at a cell previews it in the
- * Inspector, lifts it and lightly marks what it acts on; a click pins it.
+ * Inspector, lifts it, lightly marks what its building acts on and draws
+ * its strike in arrows (ADR 0025); a click pins it.
  */
 
 // A new game's hive with 2,0 (a ×8 deposit) and 2,-1 taken, and 60 bees: a front with soldiers striking.
@@ -38,6 +40,7 @@ const settle = () => new Promise((r) => setTimeout(r, 0));
 const cell = (root: Element, key: string) => root.querySelector<SVGElement>(`svg.map [data-cell="${key}"]`)!;
 const lines = (root: Element) => inspectorText(root) ?? [];
 const ringed = (root: Element) => [...root.querySelectorAll('svg.map .pointed')].map((g) => g.getAttribute('data-pointed'));
+const arrows = (root: Element) => [...root.querySelectorAll('svg.map .arrows [data-arrow]')].map((g) => g.getAttribute('data-arrow')).sort();
 const marked = (root: Element) => [...root.querySelectorAll('svg.map .related [data-related]')].map((g) => g.getAttribute('data-related')).sort();
 async function point(el: Element, pointerType = 'mouse') {
   el.dispatchEvent(new PointerEvent('pointerenter', { pointerType, bubbles: false }));
@@ -109,27 +112,58 @@ describe('pointing at a cell with a mouse (#302)', () => {
     expect(root.querySelectorAll('svg.map .related .pencil.light')).toHaveLength(2);
   });
 
-  it('marks a front cell’s attackers: none for a held one, which nothing presses across an edge (her husks strike walls, #344), and the soldiers striking one of hers across each edge', async () => {
+  it('draws an arrow across each edge striking a cell of hers, heavier for more soldiers, and no ring on the cells that strike it (ADR 0025)', async () => {
     const { root } = draw(striking);
-    const held = hiveFront(striking)[0]!;
-    await point(cell(root, held));
-    expect(marked(root)).toEqual([]);
     // 1,1 is struck across both its edges, from 0,1 and 1,0 (#341).
     const hers = Object.keys(strikes(striking))[0]!;
     expect(hers).toBe('1,1');
+    expect(arrows(root)).toEqual([]);
     await point(cell(root, hers));
-    expect(marked(root)).toEqual(related(seen(striking), hers));
-    expect(marked(root)).toEqual(['0,1', '1,0']);
+    expect(arrows(root)).toEqual(['0,1>1,1', '1,0>1,1']);
+    expect(marked(root)).toEqual([]);
+    // Pointing at a cell of the hive's draws its arrows out.
+    await point(cell(root, '0,1'));
+    expect(arrows(root)).toContain('0,1>1,1');
+    for (const a of arrows(root)) expect(a!.startsWith('0,1>')).toBe(true);
+    // The weight is the soldiers': more of them, a heavier arrow, to a most.
+    expect([1, 2, 4, 6, 40].map(weightOf)).toEqual([0.75, 1, 1.5, 2, 2]);
+    const plan = strikePlanOf(seen(striking)).front.find((c) => c.key === hers)!;
+    for (const e of plan.edges) expect(root.querySelector(`svg.map [data-arrow="${e.from}>${hers}"]`)?.getAttribute('data-weight') ?? weightOf(e.soldiers).toFixed(2)).toBe(weightOf(e.soldiers).toFixed(2));
+    // An arrow is a drawing, with no number in it.
+    expect(root.querySelector('svg.map .arrows text')).toBeNull();
   });
 
-  it('marks nothing for a cell that acts on none, and nothing once the pointer has left with nothing pinned', async () => {
-    const { root } = draw(striking);
+  it('draws the arrows for a cell focused by keyboard and for the selected cell, and none once nothing is inspected', async () => {
+    const { root, selected } = draw(striking);
+    const hers = Object.keys(strikes(striking))[0]!;
+    cell(root, hers).focus();
+    await settle();
+    expect(arrows(root)).toEqual(['0,1>1,1', '1,0>1,1']);
+    cell(root, hers).blur();
+    await settle();
+    expect(arrows(root)).toEqual([]);
+    await click(cell(root, hers));
+    expect(selected.value).toBe(hers);
+    expect(arrows(root)).toEqual(['0,1>1,1', '1,0>1,1']);
+    // A cell nothing strikes and that strikes nothing draws none.
     await point(cell(root, '0,0'));
-    expect(marked(root)).toEqual([]);
-    await point(cell(root, Object.keys(strikes(striking))[0]!));
-    expect(marked(root).length).toBeGreaterThan(0);
+    expect(arrows(root)).toEqual([]);
     await leave(root);
-    expect(marked(root)).toEqual([]);
+    expect(arrows(root)).toEqual(['0,1>1,1', '1,0>1,1']);
+  });
+
+  it('lets an arrow take the place of its edge’s count, which is the Inspector’s while it reads that cell', async () => {
+    // 15 bees: too few soldiers to fill the edges they strike across, so an edge carries its count, until its cell is pointed at.
+    const short = crafted({}, 15, 'propylaia');
+    const { root } = draw(short);
+    const counted = [...root.querySelectorAll('svg.map .edge[data-edge]')].map((g) => g.getAttribute('data-edge')!);
+    expect(counted.length).toBeGreaterThan(0);
+    const to = counted[0]!.split('>')[1]!;
+    await point(cell(root, to));
+    expect(root.querySelector(`svg.map .edge[data-edge="${counted[0]}"]`)).toBeNull();
+    expect(arrows(root)).toContain(counted[0]);
+    await leave(root);
+    expect(root.querySelector(`svg.map .edge[data-edge="${counted[0]}"]`)).not.toBeNull();
   });
 
   it('adds no tooltip, no floating card and no words on the map', async () => {

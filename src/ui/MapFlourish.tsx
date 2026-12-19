@@ -1,16 +1,47 @@
 /**
- * One flourish's overlay on the map (`flourish.ts`): under 600 ms, never
- * looping, never a flash. A building lost: its mark swells and fades. Her
- * heart falling: a ring widens from it as her sigil sinks. A cell taken
- * waggles where it stands (`ShellMap`'s `data-waggle`), and a building
- * raised rises on its cell (`Building`'s `rising`), so neither draws an
- * overlay. Under reduced motion map-motion.css draws none of them.
+ * One flourish's overlay on the map (`flourish.ts`; ADR 0025, Won and
+ * lost): under 600 ms, never looping, never a flash. A cell taken: the
+ * ground it had is drawn back over it and drawn off from the striking edge
+ * across, so the cell turns honey that way, and one ring in honey goes out
+ * from it. A cell lost: the honey it had is drawn off from the side her husk
+ * came, so it drains to her hue, with no ring. A building lost: its mark
+ * swells and fades. Her heart falling: a ring widens from it as her sigil
+ * sinks. A building raised rises on its cell (`Building`'s `rising`), so it
+ * draws no overlay. Under reduced motion map-motion.css draws none of them.
  */
 import { R } from './geometry';
 import type { Flourish } from './flourish';
-import { Building, Sigil } from './mapArt';
+import { Building, hex, Sigil } from './mapArt';
 
-export function FlourishMark({ f, at, sigil }: { f: Flourish; at: string; sigil: readonly string[] }) {
+/** The id of the clip a cell's ground is drawn inside: one cell's hexagon round its centre (`CellClip`, once a map). */
+export const CELL_CLIP = 'cell-clip';
+
+/** The clip itself, for the map's `defs`. */
+export function CellClip() {
+  return (
+    <clipPath id={CELL_CLIP}>
+      <polygon points={hex(1)} />
+    </clipPath>
+  );
+}
+
+const OUT = hex(1.02);
+
+/** `was` is the ground a cell that changed side had: its fill. */
+export function FlourishMark({ f, at, sigil, was }: { f: Flourish; at: string; sigil: readonly string[]; was?: string }) {
+  if (f.kind === 'taken' || f.kind === 'retaken') {
+    return (
+      <g transform={at} class="fl" data-flourish={f.kind} data-edge={f.edge < 0 ? undefined : f.edge}>
+        <g clip-path={`url(#${CELL_CLIP})`}>
+          {/* Turned so the edge the change came across is at its right: the old ground leaves from there. */}
+          <g transform={`rotate(${Math.max(0, f.edge) * 60})`}>
+            <rect class="fl-wipe" x={-R} y={-R} width={2 * R} height={2 * R} style={{ fill: was }} />
+          </g>
+        </g>
+        {f.kind === 'taken' && <polygon class="fl-out" points={OUT} />}
+      </g>
+    );
+  }
   if (f.kind === 'lost' && f.building) {
     return (
       <g transform={at} class="fl" data-flourish="lost">
