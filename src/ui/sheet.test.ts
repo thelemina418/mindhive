@@ -8,7 +8,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { contrast, sheetTokens, type DrawnOn } from './colour.test-helper';
+import { contrast, deltaE, sheetTokens, type DrawnOn } from './colour.test-helper';
 import { groundOn, heartOn, LOOKS, shellDark, shellFill, heartFill } from './sigils';
 
 const css = (file: string) => readFileSync(join(import.meta.dirname, file), 'utf8');
@@ -27,16 +27,12 @@ const on = (name: string, sheet: DrawnOn): string => {
 /** Her ground on `sheet`, shallowest to deepest, then her heart. */
 const hers = (hue: string, sheet: DrawnOn): string[] => [...[0, 0.25, 0.5, 0.75, 1].map((d) => groundOn(hue, d, sheet)), heartOn(hue, sheet)];
 
-/** Each planet's hue and the mark its pattern is drawn in on it (DayView.tsx `ON_PLANET`, almanac.css). */
-const PLANET_HUES = [
-  ['saturn', 'on-her'],
-  ['jupiter', 'on-her'],
-  ['mars', 'on-her'],
-  ['sun', 'on-honey'],
-  ['venus', 'on-her'],
-  ['mercury', 'on-honey'],
-  ['moon', 'on-honey'],
-] as const;
+/** The planets whose hues the Almanac draws flat (#411, #412). */
+const PLANET_HUES = [['saturn'], ['jupiter'], ['mars'], ['sun'], ['venus'], ['mercury'], ['moon']] as const;
+
+/** `a` mixed with `b`, `share` of it `a`, as CSS `color-mix(in srgb, …)` mixes. */
+const mix = (a: string, b: string, share: number): string =>
+  `#${[1, 3, 5].map((i) => Math.round(parseInt(a.slice(i, i + 2), 16) * share + parseInt(b.slice(i, i + 2), 16) * (1 - share)).toString(16).padStart(2, '0')).join('')}`;
 
 describe('the sheet’s colours (ADR 0024; #366)', () => {
   it('declares the dance floor’s roles, each for the light sheet and the dark, and no other colour', () => {
@@ -67,8 +63,14 @@ describe('the sheet’s colours (ADR 0024; #366)', () => {
       expect(contrast(on(text, sheet), on(ground, sheet))).toBeGreaterThanOrEqual(AA);
     });
 
-    it('each planet’s line pattern stands from its hue (3:1, a mark not text)', () => {
-      for (const [p, mark] of PLANET_HUES) expect(contrast(on(mark, sheet), on(`planet-${p}`, sheet)), p).toBeGreaterThanOrEqual(3);
+    // The planets are drawn flat (#412): no pattern stands on the hue, the symbol beside it names the planet, so the hue need only be told from the sheet.
+    it('each planet’s flat hue is told from the sheet (ΔE00 ≥ 25), and its paler shade for older days (≥ 12)', () => {
+      const ground = on('ground', sheet);
+      for (const [p] of PLANET_HUES) {
+        const hue = on(`planet-${p}`, sheet);
+        expect(deltaE(hue, ground), p).toBeGreaterThanOrEqual(25);
+        expect(deltaE(mix(hue, ground, 0.48), ground), `${p} paler`).toBeGreaterThanOrEqual(12);
+      }
     });
 
     it('the marks on every shell’s ground meet AA at every depth and on her heart', () => {

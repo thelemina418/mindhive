@@ -161,7 +161,7 @@ export function AlmanacView({ state, dispatch, now, localDay }: AlmanacViewProps
                 {h.intention !== null && <FocusBar share={h.today / (h.intention * 60)} planet={h.planet} over={h.today >= h.intention * 60} />}
                 <div class="habit-meta">
                   <p class="readout span">{`${h.planet} · ${span(h.total)} in all`}</p>
-                  <Strip name={h.name} planet={h.planet} last7={h.last7} last30={h.last30} />
+                  <Strip name={h.name} planet={h.planet} last7={h.last7} days={h.days} toCome={h.toCome} />
                 </div>
                 <div class="habit-fields">
                   {bivouac && <Reattune habit={h} state={state} dispatch={dispatch} now={now} />}

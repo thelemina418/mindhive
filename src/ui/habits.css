@@ -116,7 +116,7 @@
   width: 12rem;
 }
 
-/* A habit's last 30 days as a small bar strip: a honey column a day on an ink baseline, the last 7 in full honey, the older paler. */
+/* A habit's 30 days as a small bar strip: a column a day in its planet's hue on an ink baseline, the last 7 full, the older paler; from its first session, the days not yet come a fainter tick (#412). */
 .almanac .strip {
   box-sizing: border-box;
   flex: 0 1 12rem;
@@ -146,10 +146,22 @@
   background: none;
 }
 
-.almanac .strip i.empty::after {
+.almanac .strip i.empty::after,
+.almanac .strip i.to-come::after {
   content: '';
   width: 1px;
   background: var(--faint);
+}
+
+.almanac .strip i.to-come {
+  display: flex;
+  justify-content: center;
+  min-height: 0.15rem;
+  background: none;
+}
+
+.almanac .strip i.to-come::after {
+  background: var(--rule);
 }
 
 .almanac .habit .span {

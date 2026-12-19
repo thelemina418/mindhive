@@ -3,9 +3,9 @@ import { almanacNow, dayView, PLANET_SYMBOL, PLANETS, type DayBlock, type DayVie
 
 /**
  * The Almanac's day view: a 24-hour strip of one local day, opened by
- * clicking a day in the 30-day chart. Each session is a block of honey at the
- * time it ran, its habit's planet's own hatching laid over it in ink, under
- * that planet's symbol. Breathers are thin ticks; away time held for
+ * clicking a day in the 30-day chart. Each session is a block at the time it
+ * ran, flat in its habit's planet's hue in an ink outline, under that planet's
+ * symbol, so the hue is never the only sign of the planet (#412). Breathers are thin ticks; away time held for
  * the honesty report is hollow until answered. A planning view only: nothing
  * here touches the hive.
  */
@@ -23,56 +23,6 @@ const pickedMark = signal<{ day: string; index: number } | null>(null);
 export function showDay(day: string | null): void {
   shownDay.value = day;
   pickedMark.value = null;
-}
-
-/** Each planet's pattern, named for the legend and for a screen reader. */
-const HATCH: Record<Planet, string> = {
-  Saturn: 'cross-hatched',
-  Jupiter: 'upright lines',
-  Mars: 'diagonal lines',
-  Sun: 'stipple',
-  Venus: 'waves',
-  Mercury: 'zigzag',
-  Moon: 'level lines',
-};
-
-/** The pattern a planet's blocks are filled with. */
-/** The mark that reads on each planet's hue: `her` (the light mark) on the dark hues, `honey` (the dark mark) on the light ones. */
-const ON_PLANET: Record<Planet, 'her' | 'honey'> = { Saturn: 'her', Jupiter: 'her', Mars: 'her', Sun: 'honey', Venus: 'her', Mercury: 'honey', Moon: 'honey' };
-
-export const hatchId = (planet: Planet): string => `day-hatch-${planet}`;
-
-/** Each planet's line pattern as an SVG pattern, line work in ink on the honey a session is drawn on. */
-function HatchPatterns() {
-  // Each pattern's line work in the mark that reads on its planet's hue (almanac.css): a pattern is drawn where it is defined, so it cannot inherit the block's.
-  const on = (p: Planet) => `var(--on-${ON_PLANET[p]})`;
-  const lineOf = (p: Planet) => ({ stroke: on(p), 'stroke-width': 0.9, fill: 'none', opacity: 0.6 }) as const;
-  return (
-    <defs>
-      <pattern id={hatchId('Saturn')} width="6" height="6" patternUnits="userSpaceOnUse">
-        <path d="M0 0.5H6M0.5 0V6" {...lineOf('Saturn')} />
-      </pattern>
-      <pattern id={hatchId('Jupiter')} width="4" height="6" patternUnits="userSpaceOnUse">
-        <path d="M1 0V6" {...lineOf('Jupiter')} />
-      </pattern>
-      <pattern id={hatchId('Mars')} width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-        <path d="M1 0V5" {...lineOf('Mars')} stroke-width={1.2} />
-      </pattern>
-      <pattern id={hatchId('Sun')} width="3.5" height="3.5" patternUnits="userSpaceOnUse">
-        <circle cx="1" cy="1" r="0.75" fill={on('Sun')} opacity={0.6} />
-        <circle cx="2.75" cy="2.75" r="0.75" fill={on('Sun')} opacity={0.6} />
-      </pattern>
-      <pattern id={hatchId('Venus')} width="10" height="5" patternUnits="userSpaceOnUse">
-        <path d="M0 2.5Q2.5 0 5 2.5T10 2.5" {...lineOf('Venus')} />
-      </pattern>
-      <pattern id={hatchId('Mercury')} width="6" height="5" patternUnits="userSpaceOnUse">
-        <path d="M0 4L3 1L6 4" {...lineOf('Mercury')} />
-      </pattern>
-      <pattern id={hatchId('Moon')} width="6" height="5" patternUnits="userSpaceOnUse">
-        <path d="M0 2.5H6" {...lineOf('Moon')} />
-      </pattern>
-    </defs>
-  );
 }
 
 /** Ms into the day as `hh:mm`. */
@@ -106,7 +56,6 @@ function Strip({ day }: { day: Day }) {
   const order = day.blocks.map((b, i) => [b, i] as const).sort(([a], [b]) => Number(a.kind === 'breather') - Number(b.kind === 'breather'));
   return (
     <svg class="day-strip" width="100%" height={HEIGHT} role="group" aria-label={`The hours of ${day.day}`}>
-      <HatchPatterns />
       <line class="day-lane-top" x1="0" x2="100%" y1={LANE_TOP} y2={LANE_TOP} />
       <line class="day-baseline" x1="0" x2="100%" y1={LANE_TOP + LANE_H} y2={LANE_TOP + LANE_H} />
       {Array.from({ length: hours + 1 }, (_, h) => {
@@ -173,8 +122,7 @@ function Strip({ day }: { day: Day }) {
         }
         return (
           <g {...mark} data-planet={b.planet}>
-            <rect class="day-ground" x={x0} y={LANE_TOP + 0.5} width={width} height={LANE_H - 1} />
-            <rect class="day-block" x={x0} y={LANE_TOP + 0.5} width={width} height={LANE_H - 1} fill={`url(#${hatchId(b.planet)})`} data-planet={b.planet} />
+            <rect class="day-block" x={x0} y={LANE_TOP + 0.5} width={width} height={LANE_H - 1} />
             <text class={b.habit ? 'day-symbol' : 'day-symbol no-habit'} x={mid} y={LANE_TOP - 6} text-anchor="middle">
               {PLANET_SYMBOL[b.planet]}
             </text>
@@ -185,7 +133,7 @@ function Strip({ day }: { day: Day }) {
   );
 }
 
-/** The key to the marks on the day shown: each planet's pattern there, then the held time and breathers if any. */
+/** The key to the marks on the day shown: each planet there, its symbol, name and hue, then the held time and breathers if any. */
 function Legend({ day }: { day: Day }) {
   const sessions = day.blocks.filter((b): b is Extract<DayBlock, { kind: 'session' }> => b.kind === 'session');
   const planets = PLANETS.filter((p) => sessions.some((b) => b.planet === p));
@@ -198,14 +146,8 @@ function Legend({ day }: { day: Day }) {
     <ul class="day-legend">
       {planets.map((p) => (
         <li key={p}>
-          {swatch(
-            <>
-              <rect class="day-ground" x="0.5" y="0.5" width="43" height="21" />
-              <rect class="day-block" x="0.5" y="0.5" width="43" height="21" fill={`url(#${hatchId(p)})`} />
-            </>,
-            p,
-          )}
-          <span>{`${PLANET_SYMBOL[p]} ${p} · ${HATCH[p]}`}</span>
+          {swatch(<rect class="day-block" x="0.5" y="0.5" width="43" height="21" />, p)}
+          <span>{`${PLANET_SYMBOL[p]} ${p}`}</span>
         </li>
       ))}
       {day.blocks.some((b) => b.kind === 'held') && (

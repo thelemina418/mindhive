@@ -85,11 +85,11 @@ describe('the Almanac per habit (spec 03, Almanac)', () => {
     expect(row.querySelector('.habit-mark')?.textContent).toBe('☽');
   });
 
-  it('draws today against the intention as a bar in the planet’s pattern, its end marked once the intention is met', () => {
+  it('draws today against the intention as a bar in the planet’s hue, its end marked once the intention is met', () => {
     const a = almanacOf(writing());
     const bar = () => habitRow(a.root, 'Writing')!.querySelector('.focus-bar');
-    expect(bar()?.querySelector<HTMLElement>('.hatched')?.dataset.planet).toBe('Moon');
-    expect(bar()?.querySelector<HTMLElement>('.hatched')?.style.width).toBe('66.7%');
+    expect(bar()?.querySelector<HTMLElement>('.fill')?.dataset.planet).toBe('Moon');
+    expect(bar()?.querySelector<HTMLElement>('.fill')?.style.width).toBe('66.7%');
     expect(bar()?.hasAttribute('data-over')).toBe(false);
     a.state.value = acted(a.state.value, { type: 'setIntention', habit: 'h1', minutes: 30, at: 41 * MIN });
     a.redraw();
@@ -99,14 +99,13 @@ describe('the Almanac per habit (spec 03, Almanac)', () => {
     expect(bar()).toBeNull();
   });
 
-  it('draws the last 30 days as a small bar strip, the last 7 marked, today’s bar the one with time', () => {
+  it('draws its 30 days as a small bar strip from its first session, today at the left, the 29 days to come empty (#412)', () => {
     const { root } = almanacOf(writing());
     const strip = habitRow(root, 'Writing')!.querySelector('.strip')!;
     const bars = [...strip.querySelectorAll('i')];
     expect(bars).toHaveLength(30);
-    expect(bars.map((b) => b.classList.contains('week'))).toEqual([...Array(23).fill(false), ...Array(7).fill(true)]);
-    expect(bars.map((b) => b.classList.contains('empty'))).toEqual([...Array(29).fill(true), false]);
-    expect(strip.getAttribute('aria-label')).toBe('Writing, last 30 days: 7 days · 40 min · 30 days · 40 min');
+    expect(bars.map((b) => b.className)).toEqual(['week', ...Array(29).fill('to-come')]);
+    expect(strip.getAttribute('aria-label')).toBe('Writing, its first day, today: 40 min');
   });
 
   it('offers a new habit no planet freed by archiving, and none holding a habit', () => {
