@@ -67,7 +67,7 @@ The one cell the player marks in tending. While the aim is rally, soldiers, and 
 _Avoid_: Waypoint, target, pin
 
 **Building**:
-Something the hive raises on one held cell, which then holds no workers unless the building is a comb. It strengthens what happens on its cell or makes room for a caste. It is not an actor: bees act, buildings strengthen. A building costs points of the allowance and no honey. It has a level, 1 to 3, which builders build up for honey.
+Something the hive raises on one held cell, which then holds no workers unless the building is a comb. It strengthens what happens on its cell or makes room for a caste. It is not an actor: bees act, buildings strengthen. A building costs points of the allowance and no honey. It has a level, 1 to 5, which builders build up for honey; a level past 3 also asks something of the map around it.
 _Avoid_: Tower, structure, module, glyph
 
 **Comb**:
@@ -111,7 +111,7 @@ The hive raising a site during a session or breather, without the player.
 _Avoid_: Placement (the player's act in tending), spawn, build
 
 **Allowance**:
-The budget of points that the hive's standing buildings may cost in all. Points are all a building costs; a rarer building costs more of them. One budget, made of three parts: a fixed base; points bought with honey within an attempt, one at a time, each costing more than the last; and points granted by planets' levels. A swarm clears the points bought and keeps the planets'.
+The budget of points that the hive's standing buildings may cost in all. Points are all a building costs; a rarer building costs more of them, and each further copy of a kind costs more than the one before. One budget, made of three parts: a fixed base; points bought with honey within an attempt, one at a time, each costing more than the last; and points granted by planets' levels. A swarm clears the points bought and keeps the planets'.
 _Avoid_: Slots, cap, supply, inventory
 
 **Strength**:
@@ -180,6 +180,10 @@ _Avoid_: Narrow, tight, shielded
 The elite beside which her cells recover twice as fast, for as long as it stands. It does not mend itself.
 _Avoid_: Healer, regenerating, medic
 
+**Reliquary**:
+A cell of a shell's, away from the road to her heart, that pays the hive when it is taken: royal jelly the first time any attempt takes it, a large cache of honey on every attempt after. Placed by her layout and seen from the first tending.
+_Avoid_: Bounty (that is a defeat's jelly), cache, treasure, chest, loot cell
+
 **Front**:
 The line where the hive's ground meets a shell's. A shell pushes back against it.
 _Avoid_: Frontline, border, edge (that is one meeting of two cells on it)
@@ -217,11 +221,11 @@ The state of a hive whose front holds still: its soldiers can beat no cell's rec
 _Avoid_: Defeat, loss, stuck, wall
 
 **Swarm**:
-The hive leaving one shell, defeated or abandoned, to attempt another. Offered in tending once any shell has fallen, and confirmed once when the shell still stands, since abandoning it pays no bounty. Honey, strength, buildings, ground and the allowance points bought are cleared; everything permanent stays, the planets' allowance points among it, and the hive goes to the bivouac.
-_Avoid_: Prestige, reset, rebirth, retreat
+The hive leaving one shell, defeated or abandoned, for the scouted shell. It happens by itself the moment a heart falls with a shell scouted, even mid-session; by hand it is offered in tending once any shell has fallen, and confirmed once when the shell still stands, since abandoning it pays no bounty. Honey, strength, buildings, ground and the allowance points bought are cleared; everything permanent stays, the planets' allowance points among it, and the hive arrives with its kit.
+_Avoid_: Prestige, reset, rebirth, retreat, fly on (say swarm)
 
 **Attempt**:
-A hive's time against one shell, from leaving the bivouac to the next swarm. The pacing law is judged per attempt.
+A hive's time against one shell, from the swarm that brings it there to the next. The pacing law is judged per attempt.
 _Avoid_: Run (in copy), round, game, life
 
 **Ladder**:
@@ -253,7 +257,7 @@ The keeper of the threshold and the hive's guide. She speaks to the player at Pr
 _Avoid_: Hecate, narrator, tutor, tutorial, mascot, advisor
 
 **Redeem**:
-What a shell's first defeat does to the sphere she is averse to. A redeemed sphere opens its Queen power in the bivouac, for good: derived from the shells defeated, never stored and never lost. Malkuth is redeemed by Lilith's first defeat. A shell averse to no sphere redeems none.
+What a shell's first defeat does to the sphere she is averse to. A redeemed sphere opens its Queen power, for good: derived from the shells defeated, never stored and never lost. Malkuth is redeemed by Lilith's first defeat. A shell averse to no sphere redeems none.
 _Avoid_: Unlock, restore, cleanse, purify, awaken
 
 **Choronzon**:
@@ -276,16 +280,24 @@ _Avoid_: Shell 10, final shell, last boss
 A shell past Thaumiel, named only by its place on the ladder (`Shell 11`, `Shell 12`, …), averse to no sphere, each opened by the first defeat of the one before, without end. Its formation is generated by rule; its size stays one the map can show at a glance, and it grows harder by its formation, in how hard it holds and in its prices.
 _Avoid_: Endless shell, infinite level, New Game+
 
-**Tribute**:
-The royal jelly a defeated shell pays, at a small rate, while the hive still holds it, until the player swarms. It accrues during sessions and breathers only, on the time the hive plays (a breather at its faster rate), never in tending.
-_Avoid_: Idle income, interest, passive jelly
+**Completion**:
+The hive taking every cell of a shell whose heart has fallen, which it plays on to do only when no shell is scouted. A shell's first completion pays royal jelly; a later one pays nothing.
+_Avoid_: Tribute (the trickle it replaced), clear, full clear, 100%
 
-**Bivouac**:
-The pause between shells, entered by swarming: the player chooses the next shell from the ladder drawn as the Tree of Life (each named shell on the sphere she is averse to), takes or sets aside vows, spends royal jelly on Queen powers, and re-attunes habits, here and nowhere else. The chosen shell's layout is shown there, drawn faint, as the attempt will find it. No focus session or breather begins in it; `Take flight` leaves it for the attempt, in tending.
-_Avoid_: Shop, lobby, interlude, menu
+**Tree**:
+The ladder drawn as the Tree of Life, each named shell on the sphere she is averse to: a panel of tending where the player scouts the next shell, takes or sets aside its vows, sets the kit and re-attunes habits, all for the next attempt.
+_Avoid_: Bivouac (the pause between shells it replaced), map, shell list, level select
+
+**Scout**:
+The player's choice, in tending, of the shell the next swarm goes to: the scouted shell. Unless the player scouts another or none, it is the highest open shell. With none scouted the hive stays when a heart falls, and plays on to its completion.
+_Avoid_: Queue, next hive, target, choose (in copy)
+
+**Kit**:
+The buildings the hive brings to a new attempt, chosen in tending for the next one and paid from that attempt's starting allowance points. On arrival each stands at once on a free held cell beside the Heart, nearest first in the kit's order.
+_Avoid_: Loadout, starting kit (a ring of cells in the game as built), starter buildings
 
 **Vow**:
-A hardship the player binds an attempt to, in return for a larger bounty. Taken or set aside in the bivouac once two shells have fallen, bound to the attempt from leaving it until the swarm, and seen on the map. Each multiplies the bounty, and vows taken together multiply theirs. A vow fulfilled is a shell defeated under it. Three so far: Adamant, Unwalled and Ascesis.
+A hardship the player binds an attempt to, in return for a larger bounty. Taken or set aside on the Tree with the scouted shell once two shells have fallen, bound to the attempt from the swarm that begins it until the next, and seen on the map. Each multiplies the bounty, and vows taken together multiply theirs. A vow fulfilled is a shell defeated under it. Three so far: Adamant, Unwalled and Ascesis.
 _Avoid_: Challenge, modifier, difficulty, heat
 
 **Adamant**:
@@ -303,7 +315,7 @@ _Avoid_: Thin brood, starvation, fewer bees
 ### Permanence
 
 **Royal jelly**:
-What lasts from one attempt to the next: paid by a shell's bounty when its heart is taken, and by its tribute until the swarm. Kept by the swarm, spent on Queen powers in the bivouac.
+What lasts from one attempt to the next: paid by a shell's bounty when its heart is taken, by its first completion, and by a reliquary's first taking. Kept by the swarm, spent on Queen powers in any tending.
 _Avoid_: Prestige points, reward, loot
 
 **Bounty**:
@@ -311,7 +323,7 @@ The royal jelly a shell pays the moment its heart is taken: in full the first ti
 _Avoid_: Reward, loot, prize
 
 **Queen power**:
-A permanent hive-wide upgrade bought with royal jelly, in the bivouac and nowhere else, level by level, each level dearer than the last. Three belong to the threshold and to no sphere: Hekate gives Fecund, Viaticum and Quickening when Propylaia first falls. Every other belongs to a sphere and is offered once that sphere is redeemed; Malkuth's acts for every habit. The swarm keeps it; every attempt after begins with it in place. Four so far: the threshold's three and Temenos, which has no sphere yet.
+A permanent hive-wide upgrade bought with royal jelly, in any tending, level by level, each level dearer than the last. A power that acts on the hive's rates acts at once; one read at an attempt's start acts from the next attempt. Three belong to the threshold and to no sphere: Hekate gives Fecund, Viaticum and Quickening when Propylaia first falls. Every other belongs to a sphere and is offered once that sphere is redeemed; Malkuth's acts for every habit. The swarm keeps it; every attempt after begins with it in place. Four so far: the threshold's three and Temenos, which has no sphere yet.
 _Avoid_: Perk, prestige upgrade, talent
 
 **Fecund**:
@@ -327,11 +339,11 @@ The Queen power that multiplies the hatching, level by level, for good: multipli
 _Avoid_: Hatch speed, haste, brood (that is a strength kind)
 
 **Temenos**:
-The Queen power of one level that under which the first building placed in each attempt stands at once on any ground the hive holds, its honey paid, costing its allowance points as any building does.
+The Queen power of one level under which the kit's buildings arrive at level 2.
 _Avoid_: Free building, starter building, founding building
 
 **Habit**:
-A real-world practice the player works on during focus sessions, attuned to one planet, one habit to a planet. It moves to another planet only in the bivouac, and planet time never moves with it. A planet freed by archiving waits for the bivouac to take a new habit; one that has held none since the bivouac was last left takes one at once.
+A real-world practice the player works on during focus sessions, attuned to one planet, one habit to a planet. It is re-attuned on the Tree, moving to another planet when the hive next swarms, and planet time never moves with it. A planet freed by archiving takes a new habit at the next swarm; one that has held none since the last swarm takes one at once.
 _Avoid_: Task, activity, skill
 
 **Planet level**:

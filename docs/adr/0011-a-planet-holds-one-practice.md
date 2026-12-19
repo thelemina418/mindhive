@@ -1,3 +1,6 @@
+---
+status: amended by ADR-0028
+---
 # A planet holds one practice, and changes it only in the bivouac
 
 A planet level is meant to measure the practice the player actually keeps, not where they chose to aim their hours. So each planet other than ☉ holds at most one habit. A planet's practice changes only in the bivouac: re-attuning a habit there, or giving a new habit to a planet whose habit was archived. The one exception is a planet with no habit, which can take one at any time. ☉ takes no habit. Its level comes from all credited focus time, including sessions with no habit. A planet's practice also builds its **Dignity**: a multiplier inside the current hive, cleared by a swarm. Re-attuning still leaves earned planet level where it was, so ADR 0002 holds.

@@ -6,6 +6,8 @@
 
 *Revised again on 2026-12-18, the author's decisions after six played rounds of Lilith's tending prototype (ADRs 0019 and 0023): **The tended hive** below is changed in place. The caste mix splits workers and soldiers by a share; two orders are added, the walls to keep and the champions' training; champions are trained for honey; the chandlery is a building kind and the fort is left out; placing needs its points free. Each changed rule says so.*
 
+*Revised on 2026-12-19, the author's decisions in the triage grilling of #399, #421 and #423 (ADR 0027): **Late buildings (#423)** below takes buildings past level 3 and prices each further copy of a kind, and spec 06's **Between shells** brings a kit to each attempt. Both win over anything else in this file where they differ. Not built.*
+
 Tending gets its first decisions: what the bees are told to pursue, and what the hive builds and where. After this chunk, tending is a balance of rewriting orders and moving buildings, with buying strength joining in chunk 05 (`docs/design/vision.md`, "Balance tending").
 
 ## Fixed
@@ -254,6 +256,16 @@ The pace runner's player for the tended hive (`src/pace/cycle.ts`, `buy.ts`, `si
 - **The kinds it places in turn**, as a session begins and as far as the free points go: an armoury, a nursery, a lodge; a chandlery fourth on a shell that sends husks (Lilith on); and once ♀ grants it, a nectary last. Where it stands in the list is the buildings standing and sites marked so far. A kind its rule finds no cell for (a nectary with no held deposit beside free ground) is passed over for the next in the list that has one. Until the nectary stands, it keeps a point free for it: at an attempt's start no deposit is held to set it beside. It places no comb.
 - **Which cell it places on** (`siteFor`), always on held ground, so each stands at once: a nursery, lodge, armoury or chandlery on the poorest free held cell, then the warmest (plain ground near the Heart: their bees work at its warmth, and a building takes its cell from the workers); a nectary on the free plain cell beside the most held deposits, then the richest; never the Heart or her heart, nor a cell a building stands or a site is marked on; ties by key.
 - **Between attempts** it swarms in the tending after a shell falls, climbs to the next shell up, takes no vow, and buys Queen powers cheapest first until none is affordable (spec 06).
+
+## Late buildings (#423)
+
+Decided by the author on 2026-12-19. Late in an attempt the honey outruns what is left to buy, and the answer was another armoury. Within an attempt the hive's strike saturates (spec 06, **Pace targets**): the front caps soldiers at 4 an edge, and a strength level adds 5% while its price rises ×1.5. A late sink has to raise the strike per soldier or per edge in large steps, so the late honey goes into fewer, stronger buildings, not more of them. Values marked *proposed* are moved by the re-derivation.
+
+- **Levels 4 and 5.** Every kind with levels (nursery, lodge, armoury, chandlery, and the comb and nectary once their levels are played) may be built up to level 5. Each level past 3 does what the kind's levels do, by the same step (an armoury's level 4 is one more champion's room). Builders build them up for honey, as levels 2 and 3. *Proposed*: level 4 takes 2,700 builder-seconds and 9,600 honey, level 5 8,100 and 38,400, × the shell's prices (`raising`).
+- **A level past 3 asks something of the map.** *Proposed*: level 4 needs the building's cell built up to the top level; level 5 needs a building of another kind, at level 3 or more, beside it. The build-up order refuses an entry whose need is not met, and the Inspector shows what is missing (`Level 4 · needs its cell at level 3`). Whether a planet's level also counts, for some kinds, is settled with spec 07.
+- **Each further copy of a kind costs more points.** No limit on copies, but a price. *Proposed*: the first two copies of a kind cost its points; each copy after costs one point more than the one before (a fifth armoury costs 4). Taking a building down frees its points, and the copies left keep the points they were placed for.
+- **No new kind** comes with this. #406 (the comb as a deposit's own build-up) is its own grilling.
+- **The plain player** builds every level each standing building can take, as now, whenever its need is met; it never moves a building to meet one.
 
 ## Pace targets
 

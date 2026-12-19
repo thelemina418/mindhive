@@ -10,6 +10,8 @@
 
 *Revised on 2026-12-18, after six played rounds of Lilith's tending prototype (ADRs 0019 and 0023): **Lilith, as played** below sets her time, her elites and her deposits by play. Not built.*
 
+*Revised on 2026-12-19, the author's decisions in the triage grilling of #399, #421 and #423 (ADRs 0027 and 0028): **Between shells** below retires the bivouac and tribute, spends royal jelly in any tending, swarms by itself to a scouted shell when a heart falls, brings a kit to each attempt, pays for a shell's completion and for reliquaries, and gives the plain player its new rules. It wins over anything else in this file, and over any other spec's mention of the bivouac or tribute, where the two differ. Not built.*
+
 What happens when a shell falls, and how the hive moves on. Royal jelly, tribute, the swarm, the bivouac, Queen powers and vows, and the ladder up to Gha'agsheblah.
 
 ## Fixed
@@ -223,3 +225,57 @@ As built by #327: `ladderReadout` reads the Tree's cells, every named shell in l
 The ladder in `progression-map.md`, with the plain player (spec 04, **Made exact: the plain player (#352)**) swarming as soon as a shell falls and spending jelly on the cheapest Queen power. Propylaia and Lilith are set by play (ADR 0019): the runner pins the plain player's falls on them and holds them to the hard checks, and the cumulative targets past Lilith run from her pin (#352). No flat stretch over 3 hours inside any attempt, and no flicker. No formation past Lilith has an elite placed; the ladder past her is derived with none, and placing them is the author's (#352).
 
 This chunk is pace-moving. It owns re-deriving the tables for shells 2–7. #352 re-derived them, with the rest of the ladder past Lilith, for the tended hive. As #352 derived them, Gamaliel to Golachab fall within their bands; Gha'agsheblah to Shell 11 fall early, each as late as a flat stretch under 3 hours allows, since within one attempt the hive's strike saturates, and Lilith, as played, flickers twice on 11,2. These are pinned as misses, by name, in `run.pace.test.ts`, to be met by #399 (progression between shells).
+
+## Between shells (#399, #421, #423)
+
+Decided by the author on 2026-12-19, in the triage grilling of #399, #421 and #423 ([ADR 0027](../adr/0027-the-next-attempt-is-planned-in-tending.md), [ADR 0028](../adr/0028-a-practice-changes-at-the-swarm.md)). Two problems, one cause. When a heart fell the hive stopped, and the rest of the session paid only tribute: nothing happened and nothing said so. And from Gha'agsheblah on, the hive's strike saturates within an attempt (#352, **Pace targets**), so a long attempt runs out of things to reach, and late honey has nothing good to buy (#423: "spamming a bunch of armories"). The main fix for saturation is spec 04's **Late buildings (#423)**; this section is the rest. Values marked *proposed* start here and are moved by the re-derivation.
+
+### Fixed, as revised
+
+- **The bivouac is retired.** No screen stands between attempts. What it held moves into tending: Queen powers are bought there, and the **Tree** is a panel of tending (it keeps its look and readout, **The Tree** above), where the player scouts the next shell, takes its vows, sets its kit and re-attunes habits.
+- **Queen powers in any tending** (supersedes ADR 0010). A power that acts on the hive's rates (Quickening, and the spheres' powers to come) acts at once. A power read at an attempt's start (Fecund, Viaticum, Temenos) acts from the next attempt, and its readout says so: `Fecund · 2 · starting brood ×1.5 · from the next attempt`.
+- **Scouting.** The player scouts the next shell on the Tree: any open shell, the current one included (a fresh start on it), or none. Unless the player has scouted another or none, the scouted shell is the highest open shell, so a shell's first defeat scouts the shell it opens. The scout is kept from one attempt to the next only when it was set by hand; otherwise it follows the highest open shell.
+- **The swarm.** When a heart falls with a shell scouted, the hive swarms by itself at that moment, mid-session or mid-breather, and plays the rest of it on the scouted shell. By hand, Swarm stays at the foot of the tending panel, flies straight to the scouted shell (with none scouted it asks for one), and is confirmed once when the current shell still stands. What it clears and keeps is unchanged.
+- **Vows** are taken and set aside on the Tree with the scouted shell, once two shells have fallen, and bound at the swarm until the next. Changing them mid-attempt changes only the next attempt's.
+- **Re-attuning** is done on the Tree in any tending and takes effect at the swarm (ADR 0028).
+- **The kit.** The buildings the next attempt brings, set on the Tree as an ordered list of kinds, paid from the next attempt's starting allowance points (the base and the planets' points; never the points bought, which the swarm clears). On arrival each stands at once, at level 1, on a free held cell beside the Heart, nearest first in the kit's order; any the free held cells can't take are marked as sites on the nearest free cells of the next ring. A kit building moves only by placement, as any other. The kit carries from one attempt to the next until changed; a kit that costs more points than the next attempt starts with is cut from its end.
+- **Temenos**, one level: the kit's buildings arrive at level 2. A save that holds it keeps it.
+- **Completion.** With no shell scouted when a heart falls, the hive stays and plays on: her husks stop, since her heart is gone, and the hive goes on taking her cells. Taking every cell of a fallen shell is her **completion**. A shell's first completion pays royal jelly; a later one pays nothing. After a completion the Goal reads `Swarm`.
+- **Tribute is retired.** A defeated shell pays its bounty, its first completion and its reliquaries, and nothing over time.
+- **Reliquaries.** A few cells of each shell from Lilith on, laid out by her seed off the straight road to her heart, drawn with their own mark and seen from the first tending, as elites are. Taking one pays royal jelly the first time any attempt takes it, and a large cache of honey on every attempt after. A reliquary is never an elite's cell, a deposit or her heart. Propylaia has none.
+- **The return report** tells both halves of a session in which the hive swarmed: `Gamaliel falls · 20 min in`, then the new shell's lines, under `Samael · arrived 30 min ago`. A banked breather stays banked across the swarm.
+
+### Proposed numbers
+
+| What | Proposed | Notes |
+|---|---|---|
+| Reliquaries a shell | Lilith 2; 3 from Gamaliel on | `reliquary.count` |
+| A reliquary's jelly, first take | 0.1 × the shell's first bounty, at least 1 | `reliquary.jelly` |
+| A reliquary's honey, later takes | the shell's level-3 raising honey (spec 04, `raising`, × her prices) | `reliquary.honey` |
+| First completion's jelly | 0.5 × the shell's first bounty | `completion.jelly` |
+| Vows | multiply a reliquary's jelly and a completion's, as they do the bounty | |
+
+### Guardrails, as revised
+
+- **Farming has a ceiling**, as before: a repeat defeat's bounty is reduced, a reliquary pays jelly only once ever, and only a first completion pays. A reliquary's honey is spent within its own attempt.
+- **A swarm by itself never surprises the player**: the scouted shell is on the Tree and in the tending panel's Swarm line (`Swarms to Samael when Gamaliel falls`), and unscouting is one tap.
+- **Progress is bought or won**, as before: a shell still opens on a defeat.
+
+### The plain player
+
+The plain player (spec 04, **Made exact: the plain player (#352)**) keeps its rules, with these changes. It never sets the scout, so it always swarms by itself to the highest open shell and never completes a shell. It takes no vow. It buys the cheapest Queen power whenever the jelly covers one, in any tending, before its honey purchases. Its kit is the kinds it would place first (armoury, nursery, lodge, then a chandlery on a shell that sends husks), as far as the starting points go. It takes reliquaries only where its aim brings it, and never turns aside for one; the re-derivation counts what it gets.
+
+### Pace
+
+This section and spec 04's **Late buildings** are pace-moving, together. The re-derivation that follows them aims to bring Gha'agsheblah to Shell 11 into their bands (the misses #352 pinned for #399), with no flat stretch over 3h and no flicker. A Queen power bought or a reliquary's jelly is not a ground event; a reliquary taken is a cell taken.
+
+### Existing saves
+
+A save in the bivouac swarms at once, on load, to the shell it had chosen, with its vows and its purchases, and an empty kit. A save in an attempt keeps it, with the scout following the highest open shell and an empty kit. Tribute already paid is kept.
+
+### Not settled
+
+- **Which cells a reliquary favours** beyond "off the straight road": the far side of a pass, an island, the ground beyond an elite. Settled with spec 02's layout when built.
+- **Its mark** on the map and the Tree (`DESIGN.md`).
+- **Hekate's lines** for the first scout, the first swarm by itself, and the first reliquary.
+

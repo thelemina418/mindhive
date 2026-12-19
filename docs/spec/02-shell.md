@@ -8,6 +8,8 @@ The hive and its first shell, Lilith, on one map, and the simulation that plays 
 
 *Revised again on 2026-12-18, the author's decisions after six played rounds of Lilith's tending prototype (ADRs 0019 and 0023): **The tended hive**'s **Push back** is now her husks against the hive's wax, and **Lilith as played** gives her numbers. Both were played. The aim back, guard and recovery of the hive's cells in **The simulation** are superseded for the tended hive, and stay as a description of the built code.*
 
+*Revised on 2026-12-19 (#421, ADR 0027): a shell's layout also places her **reliquaries**, off the straight road to her heart; spec 06's **Between shells** says what they are and pays for them. Not built.*
+
 This chunk's job is the glance. The prototype showed the idea holds, and that two things spoil it: motion that means nothing, and a contest that can't be read until it ends. Both are acceptance criteria here.
 
 ## The map
