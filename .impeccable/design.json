@@ -340,7 +340,7 @@
       },
       "title": {
         "displayName": "Title",
-        "purpose": "A Grimoire page's title, a dialog's."
+        "purpose": "A Grimoire entry's title, a dialog's."
       },
       "body": {
         "displayName": "Body",
@@ -464,7 +464,7 @@
       {
         "name": "grimoire-wide",
         "value": "80rem",
-        "purpose": "A Grimoire page's marks stand beside its words."
+        "purpose": "On a Grimoire section's page, each entry's marks stand beside its words."
       },
       {
         "name": "phone",

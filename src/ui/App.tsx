@@ -75,7 +75,8 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves, h
   const s = state.value;
   // The Begin focus sheet's draft while it is open: UI state, never saved.
   const begin = useSignal<BeginDraft | null>(null);
-  // The Grimoire entry opened: UI state, never saved.
+  // The Grimoire's section opened and the entry linked to: UI state, never saved.
+  const grimoireSection = useSignal<string | null>(null);
   const entry = useSignal<Page | null>(null);
   // The sheet the player picked, on every screen, the Opening included; before the paint, so a picked sheet never shows the system's first.
   useLayoutEffect(() => drawSheet(s.sheet, document.documentElement), [s.sheet]);
@@ -173,7 +174,7 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves, h
       </header>
       {screen === 'grimoire' ? (
         <>
-          <Grimoire state={s} entry={entry} dispatch={dispatch} now={now} />
+          <Grimoire state={s} section={grimoireSection} entry={entry} dispatch={dispatch} now={now} />
         </>
       ) : screen === 'almanac' ? (
         <section class="almanac" aria-label="Almanac">

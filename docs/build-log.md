@@ -6936,3 +6936,26 @@ From the author's playtest: a heart taken mid-focus stopped everything with noth
 - **A second click on a pinned tick unpins it**; Escape also clears a tick shown by keyboard focus while focus stays on it.
 
 No pace moved: `play` only records the cell; nothing it plays changed.
+
+### #407 6. The Grimoire scrolls
+
+From the author's playtest: the Grimoire, one entry at a time, was still too granular.
+
+**Built**
+
+- **A section is one page** (`Grimoire.tsx`). The index's groups are now its sections (`SECTIONS`; the Opening and the map's plate are `The Opening`, `OPENING_SECTION`), and the section open is laid out as one page to scroll through: its name as an `h3` over a heavy ink rule, then every entry of it as an `article` (labelled by its title) under a rule, each its `h4` title, its words and its marks (`Marks`, whose `On the map` caption is now an `h5`). The view's `h2` and its landmark are kept. The single-entry view, its `All entries` back button and `Open an entry to read it.` are gone.
+- **The index** (`nav`, `Sections`): each section's name is a button (`aria-current="page"` on the one open) over its entries, each a button that links to it. A link opens its section's page, scrolls the entry into view, takes focus to it (`tabIndex=-1`, so a screen reader reads on from its title) and marks it (`data-marked`, a heavy ink rule in the gutter at its left, taking no room); the index's entry carries `aria-current="location"`. Linking the marked entry again reaches it again. Opening a section by its name marks none and starts its page at its head.
+- **Linking from elsewhere**: `App` holds two UI signals, `grimoireSection` and `entry`; setting `entry` (and the view) opens the Grimoire at that entry. Nothing outside the Grimoire links to one yet.
+- **Disclosure is unchanged**: only appeared entries are listed or laid out (`grimoireEntries`), a section with none is not drawn, and each mark still waits on its thing (`GrimoireMarks`).
+- **Layout** (`grimoire.css`): from 48rem the index (15rem) and the page each scroll by themselves; under it the index is a row of the sections' names, held at the top as the page scrolls under it, the entry lists hidden. The page's rules hold the reading measure (34rem), and from 80rem the width of words and marks side by side (63.5rem). A link glides to its entry, instantly under reduced motion. `.impeccable/design-full.md` (the Grimoire's screen, the layout, the Title role) and `.impeccable/design.json` say so.
+- Tests: `grimoire.test.tsx` drives the App: the sections and every entry of the one opened, its headings, words and marks; a link scrolled to, marked and focused; reading by section across a reload.
+
+**Improvised**
+
+- **Opening a section reads its entries.** Read on scroll would need an observer per entry and could leave an entry glanced past unread; the section opened is what was put in front of the player. Their dots stay on the page and in the index while the view is open (`fresh`), so what is new can still be found, and clear from the section's name and the view's button at once.
+- **The index lists every entry, not only the open section's**, so it stays a table of the whole Grimoire and any entry is one click away; the open section's entries are in ink and the others soft.
+- **The open section is marked in ink, not honey**: the strip's open screen has a honey rule, but honey off the map is the session's (The Side Rule); a heavy ink rule at its side (under it on a phone) marks it.
+- **The Opening's section is named `The Opening`**, the name of its first entry, since a section's name must be a button.
+- Screenshots were taken at 390, 1024 and 1280 px from a save made by a first session on Propylaia and on Lilith.
+
+No pace moved: the UI only.

@@ -38,8 +38,13 @@ const click = async (el: Element | null | undefined) => {
 };
 /** Whether the Grimoire's view button carries the unseen dot. */
 const dotted = (root: Element) => buttonNamed(root, 'Grimoire')?.hasAttribute('data-unseen');
-/** The entries listed, by title. */
+/** The entries listed in the index, by title. */
 const titles = (root: Element) => [...root.querySelectorAll('.grimoire-list button')].map((b) => b.textContent?.trim());
+/** The index's sections, by name, and those dotted. */
+const sectionNames = (root: Element) => [...root.querySelectorAll('.grimoire-section-name')].map((b) => b.textContent?.trim());
+const dottedSections = (root: Element) => [...root.querySelectorAll('.grimoire-section-name[data-unseen]')].map((b) => b.textContent?.trim());
+/** The entries laid out on the page opened, by their headings. */
+const onPage = (root: Element) => [...root.querySelectorAll('.grimoire-page .grimoire-entry h4')].map((h) => h.textContent);
 
 /** The pages the Grimoire lists for `state`: the map's plate and each entry that has appeared. */
 const listedPages = (state: GameState): Page[] => [MAP_PLATE, ...grimoireEntries(state).map((e) => e.concept)];
@@ -68,30 +73,73 @@ describe('the Grimoire (spec 03, Grimoire)', () => {
     expect(buttonNamed(root, 'Grimoire')).toBeDefined();
   });
 
-  it('lists the Opening first, then the map’s plate, then each entry that has appeared, in order', async () => {
+  it('lists each section by name over its entries, and lays out the section opened as one page, every entry of it at once', async () => {
     const { root, redraw } = draw(signal(afterFirstSession()), () => {});
     await click(buttonNamed(root, 'Grimoire'));
     redraw();
     // The allowance's point is free from the start, and the 160 honey a new game starts with covers a strength level (88, #343), so the buildings' and strength's entries have appeared too.
     expect(titles(root)).toEqual(['The Opening', 'The map', 'Heart', 'Cell', 'Warmth', 'Bee', 'Caste', 'Order', 'Aim', 'Front', 'Honey', 'Building', 'Nursery', 'Lodge', 'Armoury', 'Comb', 'Placement', 'Site', 'Deployment', 'Allowance', 'Strength', 'Foragers', 'Craft', 'Brood', 'Stingers', 'Shell', 'Elite', 'Propylaia', 'Focus session']);
-    // The index's groups, each under its caption: only those with an entry, so none leaves a gap.
-    expect([...root.querySelectorAll('.grimoire-group')].map((g) => g.getAttribute('aria-label'))).toEqual([null, 'The hive', 'Buildings', 'Strength', 'Shells', 'Focus']);
-    expect([...root.querySelectorAll('.grimoire-group h3')].map((h) => h.textContent)).toEqual(['The hive', 'Buildings', 'Strength', 'Shells', 'Focus']);
+    // Only sections with an entry, so none leaves a gap.
+    expect(sectionNames(root)).toEqual(['The Opening', 'The hive', 'Buildings', 'Strength', 'Shells', 'Focus']);
+    // It opens on the first section: its page heads the Grimoire's landmark under its name, each entry a heading and its words.
+    expect(root.querySelector('.grimoire h2')?.textContent).toBe('Grimoire');
+    expect(root.querySelector('.grimoire-page h3')?.textContent).toBe('The Opening');
+    expect(onPage(root)).toEqual(['The Opening', 'The map']);
+    expect(buttonNamed(root, 'The Opening')?.getAttribute('aria-current')).toBe('page');
+
+    await click(buttonNamed(root, 'Buildings'));
+    redraw();
+    expect(root.querySelector('.grimoire-page h3')?.textContent).toBe('Buildings');
+    expect(onPage(root)).toEqual(['Building', 'Nursery', 'Lodge', 'Armoury', 'Comb', 'Placement', 'Site', 'Deployment', 'Allowance']);
+    for (const article of root.querySelectorAll('.grimoire-entry')) expect(article.querySelector('.entry-words p')?.textContent?.length, article.getAttribute('aria-label')!).toBeGreaterThan(0);
+    // The marks of each entry that has them, under their caption: the lodge's bars and the site's own.
+    expect(root.querySelector('[aria-label="Lodge"] .entry-marks h5')?.textContent).toBe('On the map');
+    expect(root.querySelector('[aria-label="Site"] .building.site')).not.toBeNull();
+    expect(buttonNamed(root, 'Buildings')?.getAttribute('aria-current')).toBe('page');
+    expect(buttonNamed(root, 'The Opening')?.hasAttribute('aria-current')).toBe(false);
   });
 
-  it('marks unread entries and the view with one quiet dot, cleared as each is read, across a reload', async () => {
+  it('opens an entry linked to on its section’s page, scrolled into view, marked and focused', async () => {
+    const scrolled: string[] = [];
+    const spy = vi.spyOn(HTMLElement.prototype, 'scrollIntoView').mockImplementation(function (this: HTMLElement) {
+      scrolled.push(this.getAttribute('aria-label') ?? this.className);
+    });
+    const { root, redraw } = draw(signal(afterFirstSession()), () => {}, () => 0, signal<View>('grimoire'));
+    await click(buttonNamed(root, 'Elite'));
+    redraw();
+    expect(root.querySelector('.grimoire-page h3')?.textContent).toBe('Shells');
+    expect(onPage(root)).toEqual(['Shell', 'Elite', 'Propylaia']);
+    expect([...root.querySelectorAll('.grimoire-entry[data-marked]')].map((a) => a.getAttribute('aria-label'))).toEqual(['Elite']);
+    expect(scrolled).toEqual(['Elite']);
+    expect(document.activeElement?.getAttribute('aria-label')).toBe('Elite');
+    expect(buttonNamed(root, 'Elite')?.getAttribute('aria-current')).toBe('location');
+    // Linked again, it is reached again; a section opened by its name marks none.
+    await click(buttonNamed(root, 'Elite'));
+    redraw();
+    expect(scrolled).toEqual(['Elite', 'Elite']);
+    await click(buttonNamed(root, 'Focus'));
+    redraw();
+    expect(root.querySelectorAll('.grimoire-entry[data-marked]')).toHaveLength(0);
+    spy.mockRestore();
+  });
+
+  it('reads a section’s entries as it is opened, dotting them on its page while the view is open, and the view until every one is read, across a reload', async () => {
     const b = browser(afterFirstSession());
     const tab = b.open();
     const first = draw(tab.state, tab.dispatch, b.now);
     expect(dotted(first.root)).toBe(true);
     await click(buttonNamed(first.root, 'Grimoire'));
     first.redraw();
-    // The Opening was read before the first screen, and the map's plate is a key, never marked.
-    expect(first.root.querySelectorAll('.grimoire-list button[data-unseen]').length).toBe(titles(first.root).length - 2);
-    await click(buttonNamed(first.root, 'Heart'));
+    // The Opening was read before the first screen, and the map's plate is a key, never marked: every other section is dotted.
+    expect(dottedSections(first.root)).toEqual(['The hive', 'Buildings', 'Strength', 'Shells', 'Focus']);
+    expect(first.root.querySelectorAll('.grimoire-entry[data-unseen]')).toHaveLength(0);
+    await click(buttonNamed(first.root, 'The hive'));
     first.redraw();
-    expect(first.root.querySelector('.grimoire-entry h3')?.textContent).toBe('Heart');
-    expect(buttonNamed(first.root, 'Heart')?.hasAttribute('data-unseen')).toBe(false);
+    first.redraw();
+    // Read: the section's dot is gone, its entries keep theirs on the page and in the index while the view is open.
+    expect(dottedSections(first.root)).toEqual(['Buildings', 'Strength', 'Shells', 'Focus']);
+    expect([...first.root.querySelectorAll('.grimoire-entry[data-unseen]')].map((a) => a.getAttribute('aria-label'))).toEqual(['Heart', 'Cell', 'Warmth', 'Bee', 'Caste', 'Order', 'Aim', 'Front', 'Honey']);
+    expect(buttonNamed(first.root, 'Heart')?.hasAttribute('data-unseen')).toBe(true);
     expect(dotted(first.root)).toBe(true);
 
     // A reload keeps what was read, and the dot for what was not.
@@ -100,11 +148,13 @@ describe('the Grimoire (spec 03, Grimoire)', () => {
     const second = draw(again.state, again.dispatch, b.now, signal<View>('grimoire'));
     expect(dotted(second.root)).toBe(true);
     expect(buttonNamed(second.root, 'Heart')?.hasAttribute('data-unseen')).toBe(false);
-    for (const title of ['Cell', 'Warmth', 'Bee', 'Caste', 'Order', 'Aim', 'Front', 'Honey', 'Building', 'Nursery', 'Lodge', 'Armoury', 'Comb', 'Placement', 'Site', 'Deployment', 'Allowance', 'Strength', 'Foragers', 'Craft', 'Brood', 'Stingers', 'Shell', 'Elite', 'Propylaia', 'Focus session']) {
-      await click(buttonNamed(second.root, title));
+    for (const name of ['Buildings', 'Strength', 'Shells', 'Focus']) {
+      await click(buttonNamed(second.root, name));
       second.redraw();
     }
+    second.redraw();
     expect(dotted(second.root)).toBe(false);
+    expect(dottedSections(second.root)).toEqual([]);
     again.page.pagehide();
     expect(dotted(draw(b.open().state, () => {}).root)).toBe(false);
   });
@@ -238,16 +288,16 @@ describe('the map’s marks in the Grimoire (ADR 0024; #371)', () => {
     const { root, redraw } = draw(signal(afterFirstSession()), () => {}, () => 0, signal<View>('grimoire'));
     await click(buttonNamed(root, 'Elite'));
     redraw();
-    expect(root.querySelector('.grimoire-entry h3')?.textContent).toBe('Elite');
-    const marks = root.querySelector<HTMLElement>('.grimoire-entry .entry-marks')!;
+    const marks = root.querySelector<HTMLElement>('[aria-label="Elite"] .entry-marks')!;
     expect(marks.getAttribute('aria-label')).toBe('On the map');
     expect(marks.getAttribute('style')).toContain('--shell: #5063ca');
     expect([...marks.querySelectorAll('.entry-mark .name')].map((n) => n.textContent)).toEqual(['Stout', 'Close', 'Mending']);
     // The map's plate says how the map is read: three numbers on a shell that sends no husks.
     await click(buttonNamed(root, 'The map'));
     redraw();
-    expect(root.querySelector('.entry-words')?.textContent).toContain('only three are');
-    expect(root.querySelector('.entry-words')?.textContent).not.toContain('husk');
-    expect([...root.querySelectorAll('.entry-mark .name')].map((n) => n.textContent)).toEqual(['The hive’s ground', 'Propylaia’s ground', 'Pointed at', 'Selected', 'Its tick pointed at']);
+    const plate = root.querySelector('[aria-label="The map"]')!;
+    expect(plate.querySelector('.entry-words')?.textContent).toContain('only three are');
+    expect(plate.querySelector('.entry-words')?.textContent).not.toContain('husk');
+    expect([...plate.querySelectorAll('.entry-mark .name')].map((n) => n.textContent)).toEqual(['The hive’s ground', 'Propylaia’s ground', 'Pointed at', 'Selected', 'Its tick pointed at']);
   });
 });
