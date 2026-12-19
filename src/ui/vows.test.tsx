@@ -48,7 +48,7 @@ async function bivouacFrom(start: GameState) {
   tab.frame(b.now());
   drawn.redraw();
   await click('End');
-  await click('Tend');
+  await click('Keep tending');
   await click('Swarm');
   return { ...drawn, click, tab };
 }

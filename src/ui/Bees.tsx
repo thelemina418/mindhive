@@ -15,40 +15,20 @@
  *   which kept caste is offered a new bee first is the `1st` tag after its
  *     name, moved by choosing the other's `2nd`.
  *
- * Every control asks `permits`, so all are drawn unavailable in focus; the
- * bars and counts stay live. Each caste's row names itself to the pointing
- * (`useRows`), so pointing at it rings its cells. `Readout` is the
- * readout line the focus view still writes.
+ * Every control asks `permits`. While a focus session or a breather runs
+ * the controls are gone and their room kept (ADR 0025, Focus keeps the
+ * panel; #386): the bars and counts stay live, the tick stays on its bar,
+ * drawn and not stepped, and `1st`, `2nd` and the soldiers' stop stay as
+ * plain marks. Each caste's row names itself to the pointing (`useRows`), so
+ * pointing at it rings its cells.
  */
-import { bees, casteReadout, KEPT, ordersReadout, permits, room, SHARE_STEP, showsNurses, waitsFor, wantOf, type Action, type GameState, type Intent, type Kept, type OrderReadout, type Want } from '../engine/engine';
-import { Bar, MarkRow, share, Steps } from './MarkRow';
+import { bees, casteReadout, KEPT, ordersReadout, permits, room, SHARE_STEP, showsNurses, waitsFor, wantOf, type Action, type GameState, type Intent, type Kept, type Want } from '../engine/engine';
+import { Bar, inSession, MarkRow, share, Steps, Tag } from './MarkRow';
 import { CasteMark, type Mark } from './CasteMark';
 import { MixBar } from './MixBar';
 import { sender } from './send';
 
 export { CasteMark, type Mark } from './CasteMark';
-
-/** One readout line, `name · number · effect`: the name at the row's left, its mark before it, the numbers at its right. */
-export function Readout({ r, mark }: { r: OrderReadout; mark?: Mark | undefined }) {
-  return (
-    <p class="order">
-      <span class="name">
-        {mark && <CasteMark mark={mark} />}
-        {r.name}
-      </span>
-      <span class="sep"> · </span>
-      <span class="reading">
-        <span class="value">{r.value}</span>
-        {r.effect !== null && (
-          <>
-            {' · '}
-            <span class="effect">{r.effect}</span>
-          </>
-        )}
-      </span>
-    </p>
-  );
-}
 
 const KEPT_MARK: Readonly<Record<Kept, Mark>> = { nurses: 'nurse', builders: 'builder' };
 
@@ -84,26 +64,30 @@ function KeptRow({ s, send, caste, ranked }: { s: GameState; send: (intent: Inte
       name={name}
       tag={
         ranked && (
-          <button type="button" class="tag" aria-label={`Offer new bees to the ${caste} first`} aria-pressed={isFirst} disabled={waitsFor(s, 'setFirst') !== null} onClick={() => permits(s, first) === true && send(first)}>
+          <Tag s={s} label={`Offer new bees to the ${caste} first`} on={isFirst} reads disabled={waitsFor(s, 'setFirst') !== null} onClick={() => permits(s, first) === true && send(first)}>
             {isFirst ? '1st' : '2nd'}
-          </button>
+          </Tag>
         )
       }
       bar={
-        <Bar fill={share(count, roomFor)} tone={caste} end>
-          <input
-            type="range"
-            class="tick-range"
-            min={0}
-            max={Math.max(1, roomFor)}
-            step={1}
-            value={wantOf(want, roomFor)}
-            aria-label={`${name} hatched to`}
-            aria-valuetext={c.wants[caste].value}
-            disabled={waitsFor(s, 'setWant') !== null || roomFor === 0}
-            onInput={onTick}
-          />
-        </Bar>
+        inSession(s) ? (
+          <Bar fill={share(count, roomFor)} tone={caste} end tick={share(wantOf(want, roomFor), Math.max(1, roomFor))} />
+        ) : (
+          <Bar fill={share(count, roomFor)} tone={caste} end>
+            <input
+              type="range"
+              class="tick-range"
+              min={0}
+              max={Math.max(1, roomFor)}
+              step={1}
+              value={wantOf(want, roomFor)}
+              aria-label={`${name} hatched to`}
+              aria-valuetext={c.wants[caste].value}
+              disabled={waitsFor(s, 'setWant') !== null || roomFor === 0}
+              onInput={onTick}
+            />
+          </Bar>
+        )
       }
       count={String(count)}
       of={`/ ${roomFor}`}
@@ -140,9 +124,9 @@ export function Bees({ state: s, dispatch, now, nursing = showsNurses(s) }: Bees
         mark={<CasteMark mark="soldier" />}
         name="Soldiers"
         tag={
-          <button type="button" class="tag" aria-label="No more soldiers than the front can use" aria-pressed={s.orders.onlyUsable} disabled={permits(s, onlyUsable) !== true} onClick={() => send(onlyUsable)}>
+          <Tag s={s} label="No more soldiers than the front can use" on={s.orders.onlyUsable} disabled={permits(s, onlyUsable) !== true} onClick={() => send(onlyUsable)}>
             {STOP}
-          </button>
+          </Tag>
         }
         bar={<Bar fill={share(b.soldiers, pool)} asked={s.orders.soldiers / 100} notch={share(rooms.use, pool)} tone="soldiers" />}
         count={String(b.soldiers)}

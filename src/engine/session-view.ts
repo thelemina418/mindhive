@@ -1,66 +1,25 @@
 /**
- * The session view's readings (ADR 0024; DESIGN.md, the hive screen,
- * During focus; #370): what the hive has gained, built and lost since the
- * focus session began or the breather was taken, counted as the return
- * report will count it (`reportStart`, the hive's tally), and how far the
- * session has run of its length. The UI only renders them. Pure.
+ * A running session's readings (ADR 0024, #370; ADR 0025, Focus keeps the
+ * panel, #386): the cells the hive has gained and lost since the focus
+ * session began or the breather was taken, counted as the return report
+ * will count them (`reportStart`), and how far the session has run of its
+ * length. The full tally is the return report's. The UI only renders them.
+ * Pure.
  */
-import { D, fmt, sub } from './num';
-import { total } from './buildings';
 import { elapsedSeconds } from './focus';
-import { kinds, levelsByKind, reportStart, since } from './report';
-import type { GameState, OrderReadout } from './state';
-
-/** One of the session view's three groups. */
-export type TallyGroup = 'gained' | 'built' | 'lost';
-
-/** The groups in the view's order. */
-export const TALLY_GROUPS: readonly TallyGroup[] = ['gained', 'built', 'lost'];
-
-/** Which rows the view draws: those of what the page has disclosed, so a hive with no building reads none. */
-export interface TallyShows {
-  readonly buildings: boolean;
-  readonly wax: boolean;
-}
-
-const row = (name: string, value: string, effect: string | null = null): OrderReadout => ({ name, value, effect });
+import { reportStart } from './report';
+import type { GameState } from './state';
 
 /**
- * What the hive has gained, built and lost since the session began (a focus
- * session or a breather; `state.session.from`), each a readout, `name ·
- * number · effect`. Every row is there from the first second, at 0, so none
- * arrives in play: `Cells · 2 · ground 4 → 6`, `Honey · 2 055 · made`,
- * `Bees · 5 · hatched`; `Cell levels · 9`, and with `buildings` `Buildings ·
- * 1 · comb` and `Building levels · 1 · nursery +1`, with `wax` `Wax · 30 ·
- * laid`; `Cells · 1`, and with `wax` its husks' share, `1 to her husks`,
- * `Buildings · 1 · lodge` and `Walls · 2 · emptied by her husks`. In tending,
- * and in a session from a save that kept no start, every number is 0.
+ * The cells the hive has taken and lost since the session began (a focus
+ * session or a breather; `state.session.from`): the short reading
+ * beside the session's clock (ADR 0025, Focus keeps the panel). Both 0 in
+ * tending and in a session from a save that kept no start.
  */
-export function sessionTally(state: GameState, shows: TallyShows): Readonly<Record<TallyGroup, readonly OrderReadout[]>> {
+export function sessionCells(state: GameState): { readonly gained: number; readonly lost: number } {
   const now = reportStart(state);
   const from = state.session.from ?? now;
-  const t = now.tally;
-  const was = from.tally;
-  const taken = now.cellsTaken - from.cellsTaken;
-  const lost = now.cellsLost - from.cellsLost;
-  const lostTo = Object.entries(t.lostTo).reduce((n, [key, count]) => n + Math.max(0, count - (was.lostTo[key] ?? 0)), 0);
-  const deployed = since(now.deployed, from.deployed);
-  const builtUp = since(t.builtUp, was.builtUp);
-  const razed = since(now.buildingsLost, from.buildingsLost);
-  const ground = `ground ${from.ground} → ${now.ground}`;
-  return {
-    gained: [row('Cells', `${taken}`, ground), row('Honey', fmt(sub(t.made, was.made)), 'made'), row('Bees', `${t.hatched - was.hatched}`, 'hatched')],
-    built: [
-      row('Cell levels', `${t.levels - was.levels}`),
-      ...(shows.buildings ? [row('Buildings', `${total(deployed)}`, kinds(deployed) || null), row('Building levels', `${total(builtUp)}`, levelsByKind(builtUp))] : []),
-      ...(shows.wax ? [row('Wax', fmt(D(Math.floor(t.waxLaid - was.waxLaid + 1e-6))), 'laid')] : []),
-    ],
-    lost: [
-      row('Cells', `${lost}`, shows.wax ? `${lostTo} to her husks` : null),
-      ...(shows.buildings ? [row('Buildings', `${total(razed)}`, kinds(razed) || null)] : []),
-      ...(shows.wax ? [row('Walls', `${t.wallsEmptied - was.wallsEmptied}`, 'emptied by her husks')] : []),
-    ],
-  };
+  return { gained: now.cellsTaken - from.cellsTaken, lost: now.cellsLost - from.cellsLost };
 }
 
 /**

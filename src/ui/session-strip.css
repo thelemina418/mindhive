@@ -1,0 +1,72 @@
+/* The session's control's two small places (ADR 0025; #386): the banked breather's cup beside Begin focus, and the cells gained and lost beside the clock. Split from session.css for its length; imported after it. Tokens are on :root in style.css. */
+
+/* The banked breather's place, beside Begin focus: one width, kept while none is banked. */
+.bar-cup {
+  flex: none;
+  width: 5.5rem;
+  height: 2.75rem;
+  display: flex;
+}
+
+/* A banked breather (ADR 0025, The breather): a cup and its minutes, in its place's own box. */
+.take-breather {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  padding: 0 0.375rem;
+  font-size: 0.875rem;
+  line-height: 1;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.take-breather .cup {
+  flex: none;
+  width: 1.125rem;
+  height: 1.125rem;
+}
+
+/* What the session has gained and lost, in cells, between the clock and the main action: two readouts in a place of one width, their captions at its left and their numbers at its right. */
+.session-bar .cells {
+  flex: none;
+  width: 6.75rem;
+  display: grid;
+  gap: 0.375rem;
+}
+
+.session-bar .cells p {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.375rem;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.session-bar .cells .name {
+  font-size: var(--caption);
+  font-weight: 500;
+  letter-spacing: var(--caption-track);
+  text-transform: uppercase;
+  color: var(--soft);
+}
+
+.session-bar .cells .value {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+/* A phone: the readouts a little closer. */
+@media (max-width: 47.99rem) {
+  .session-bar .cells {
+    width: 6.25rem;
+  }
+}

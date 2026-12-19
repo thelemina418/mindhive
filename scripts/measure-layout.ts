@@ -3,8 +3,7 @@
  * `npm run measure -- --layout` sampled from the hive screen: nothing on it
  * changes size or position when a number, mode or selection changes. Every
  * region in `REGIONS` keeps, in every sampled frame, the box it had in the
- * first, to within `TOLERANCE` px. A region missing from a frame fails too,
- * unless it is one of tending alone (`Region.tending`).
+ * first, to within `TOLERANCE` px. A region missing from a frame fails too.
  *
  * It also asks that the run covered what it claims: that the honey crossed a
  * digit boundary (its stored amount gained a digit) while it was watched.
@@ -14,8 +13,6 @@
 export interface Region {
   readonly name: string;
   readonly selector: string;
-  /** Set for a region that is on screen in tending alone: it may be missing from a frame, and keeps its box in every frame that has it. */
-  readonly tending?: true;
 }
 
 /**
@@ -24,22 +21,26 @@ export interface Region {
  * the front's word beside the Front group's caption, the map and its line
  * beneath, the session's line along the map's foot (#370), the Inspector's
  * block in the map's foot (#323 had it a strip under the ledger), and the
- * column's one panel, which holds the tending panel or, in focus and a
- * breather, the session view in the same box (#370; the front's word is the
- * tending panel's, so it is watched in tending alone). A later layout changes the frame, not this list's
- * meaning: keep each region's name and point its selector at the new markup.
+ * column's one panel. In focus and a breather the panel is the tending panel
+ * with its controls gone (ADR 0025; #386), so its Bees and Front groups and
+ * the front's word are watched in every mode, as is the caste mix under the
+ * bee count. A later layout changes the frame, not this list's meaning: keep
+ * each region's name and point its selector at the new markup.
  */
 export const REGIONS: readonly Region[] = [
   { name: 'session bar', selector: '.session-bar' },
   { name: 'ledger', selector: '.ledgers' },
   { name: 'Honey slot', selector: '.ledger[data-slot="honey"]' },
   { name: 'Bees slot', selector: '.ledger[data-slot="bees"]' },
-  { name: 'front slot', selector: '.front-word[data-slot="front"]', tending: true },
+  { name: 'front slot', selector: '.front-word[data-slot="front"]' },
   { name: 'map', selector: 'svg.map' },
   { name: "map's line", selector: '.map-tools' },
   { name: 'Inspector', selector: '.inspector' },
   { name: 'panel', selector: '.column .panel' },
   { name: "session's line", selector: '.session-line' },
+  { name: 'caste mix', selector: '.ledger[data-slot="bees"] .mix-strip' },
+  { name: 'Bees group', selector: '.column .panel .group.bees' },
+  { name: 'Front group', selector: '.column .panel .group.front' },
 ];
 
 /** How far, in CSS px, an edge may move before it counts: sub-pixel rounding, not a shift. */
@@ -98,10 +99,10 @@ export function checkLayout(samples: readonly Sample[], regions: readonly Region
   if (missing.length) return { ...base, shifts: [], empty: `the first frame (${first.step}) has no ${missing.map((r) => r.name).join(', ')}` };
   const shifts = new Map<string, Shift>();
   for (const s of samples) {
-    for (const { name, tending } of regions) {
+    for (const { name } of regions) {
       const was = first.boxes[name]!;
       const now = s.boxes[name] ?? null;
-      if (now ? !moved(was, now) : tending) continue;
+      if (now && !moved(was, now)) continue;
       const key = `${name}\n${s.step}`;
       const seen = shifts.get(key);
       shifts.set(key, seen ? { ...seen, frames: seen.frames + 1 } : { region: name, step: s.step, ms: s.ms, was, now, frames: 1 });

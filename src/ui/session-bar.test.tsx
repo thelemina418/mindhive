@@ -171,7 +171,7 @@ describe('the focus screen (spec 03, Focus session)', () => {
     app.pass(10 * MIN);
     await click(buttonNamed(app.root, 'End'));
     app.redraw();
-    await click(buttonNamed(app.root, 'Tend'));
+    await click(buttonNamed(app.root, 'Keep tending'));
     await click(buttonNamed(app.root, 'Begin focus'));
     app.redraw();
     return app;
@@ -187,7 +187,7 @@ describe('the focus screen (spec 03, Focus session)', () => {
     const again = await disclosedFocus(app);
     // A breather banked: it waits for tending, and is not drawn in the session.
     expect([...again.root.querySelectorAll('.session-bar button')].map((b) => b.getAttribute('aria-label') ?? b.textContent?.trim())).toEqual(['Pause', 'End']);
-    // The Almanac is disclosed once a session has ended, and the panel's groups stay, their controls disabled: viewing is never locked by the mode of play (#296, #301, #322).
+    // The Almanac is disclosed once a session has ended, and the panel's groups stay, their controls gone (#386): viewing is never locked by the mode of play (#296, #301, #322).
     expect(enabled(again.root)).toEqual(['Hive', 'Almanac', 'Grimoire', 'Pause', 'End', 'Fit']);
   });
 
@@ -328,13 +328,13 @@ describe('the end of a session (spec 03, End of a session; The return report)', 
     app.redraw();
     expect(honesty(app.root)?.textContent).toBe('Away 15 min · Working · Not working');
     expect(report(app.root)).toBeNull();
-    expect(buttonNamed(app.root, 'Tend')).toBeNull();
+    expect(buttonNamed(app.root, 'Keep tending')).toBeNull();
     await click(buttonNamed(app.root, 'Working'));
     app.redraw();
     expect(honesty(app.root)).toBeNull();
     expect(lines(app.root)[0]).toBe('40 min of focus · Writing');
     expect(lines(app.root)).toContain('Breather banked · 8 min');
-    await click(buttonNamed(app.root, 'Tend'));
+    await click(buttonNamed(app.root, 'Keep tending'));
     app.redraw();
     expect(report(app.root)).toBeNull();
     expect(app.host.state.value.session.mode).toBe('tending');
@@ -351,6 +351,6 @@ describe('the end of a session (spec 03, End of a session; The return report)', 
     document.body.innerHTML = '';
     const again = play(reloaded.state);
     expect(lines(again.root)[0]).toBe('180 min of focus · Writing');
-    expect(buttonNamed(again.root, 'Tend')).not.toBeNull();
+    expect(buttonNamed(again.root, 'Keep tending')).not.toBeNull();
   });
 });

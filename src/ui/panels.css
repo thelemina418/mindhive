@@ -49,61 +49,6 @@
   list-style: none;
 }
 
-.order-row {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-.panel .order-row {
-  height: var(--row);
-}
-
-/* A readout: the name at the left, the numbers at the right, clipped before they push a control. */
-.order {
-  flex: 1 1 0;
-  min-width: 0;
-  margin: 0;
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  white-space: nowrap;
-}
-
-.order .name {
-  flex: none;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4375rem;
-  font-weight: 500;
-}
-
-.order .reading {
-  min-width: 0;
-  margin-left: auto;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  color: var(--soft);
-  font-size: 0.8125rem;
-}
-
-.order .value {
-  font-size: 0.875rem;
-  font-weight: 600;
-  color: var(--ink);
-}
-
-/* A line that belongs to the row over it: set in under that row's name, in soft ink. */
-.panel .order-row[data-sub] {
-  height: calc(var(--row) - 0.1875rem);
-  padding-left: 1.3125rem;
-}
-
-.order-row[data-sub] .order .name {
-  font-weight: 400;
-  color: var(--soft);
-}
-
 /* A caste's map mark: paint with an ink outline, as the map draws a bee. */
 .caste-mark {
   flex: none;
@@ -128,7 +73,21 @@
   gap: 0;
 }
 
-.panel :is(.steps, .choice, .swarm-row) button {
+/*
+ * The room of a control that is gone while a session runs (ADR 0025, Focus
+ * keeps the panel; #386): a box set as the button it stands in for, with
+ * nothing drawn, so the row holds its places.
+ */
+.stand-in {
+  box-sizing: border-box;
+  display: inline-block;
+  padding: 0.2rem 0.75rem;
+  border: 1.5px solid transparent;
+  font-weight: 500;
+  visibility: hidden;
+}
+
+.panel :is(.steps, .choice, .swarm-row) :is(button, .stand-in) {
   box-sizing: border-box;
   height: var(--control);
   min-width: var(--control);
@@ -176,37 +135,17 @@
   font-size: 0.8125rem;
 }
 
-/* A phone: the rows at a finger's height, a readout wrapping over its controls when the two don't share a line. */
+/* A phone: the rows at a finger's height. */
 @media not ((min-width: 48rem) and (min-height: 37.5rem)) {
   .panel {
     --row: 2.5rem;
     --control: 2rem;
   }
 
-  .panel .order-row {
-    height: auto;
-    min-height: var(--row);
-    flex-wrap: wrap;
-    justify-content: flex-end;
-    row-gap: 0.25rem;
-  }
-
-  .panel .order {
-    flex: 1 1 12rem;
-  }
-
-  .panel :is(.steps, .choice) button {
+  .panel :is(.steps, .choice) :is(button, .stand-in) {
     min-width: 2.25rem;
   }
 
-  /* A strength kind: its readout on a line of its own, then its price beside its three buys, so the price is never read as the row above's. */
-  .panel .strength-kind {
-    padding: 0.3125rem 0;
-  }
-
-  .panel .strength-kind .order {
-    flex-basis: 100%;
-  }
 }
 
 /*

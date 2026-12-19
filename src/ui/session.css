@@ -3,10 +3,17 @@
 /*
  * The session's control (ADR 0024, #368): one block at the right of the top
  * strip, over the panel's column, the same box in every mode (The No-Shift
- * Rule). Its row is two places: the side (a banked breather in tending, the
- * clock in a session or a breather) and the main action, filled with honey.
+ * Rule). In a session or a breather its row is three places: the clock with
+ * the plan under it, what the session has gained and lost in cells, and the
+ * main action, filled with honey. In tending it is two: the banked
+ * breather's place, at one width whether one is banked or not, and Begin
+ * focus, which takes what that leaves and no more than its own width. Every
+ * place has a width of its own or clips what it holds, so nothing in the
+ * row is pushed out of the block or out of its own box (#386).
  */
 .session-bar {
+  /* The clock's figures: the largest on the strip, a step smaller where the block is at its narrowest. */
+  --clock: clamp(1.625rem, 1.2vw + 0.875rem, 1.875rem);
   position: relative;
   box-sizing: border-box;
   min-width: 0;
@@ -43,12 +50,22 @@
 }
 
 .session-bar .plan {
-  display: block;
+  display: flex;
+  min-width: 0;
+  white-space: pre;
+  line-height: 1;
+}
+
+/* A habit's name too long for the plan's place is clipped; its planet and the length after it never are. */
+.session-bar .plan .habit {
+  flex: 0 1 auto;
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
-  white-space: nowrap;
-  line-height: 1;
+}
+
+.session-bar .plan .rest {
+  flex: none;
 }
 
 /* The side: what stands beside the main action, at the block's left. */
@@ -62,6 +79,11 @@
   gap: 0.25rem;
 }
 
+/* What the side holds is never wider than it: a long plan is clipped, not run out of the block. */
+.bar-side > * {
+  max-width: 100%;
+}
+
 /* The main action, at the block's right. */
 .bar-main {
   flex: none;
@@ -71,15 +93,27 @@
 }
 
 .bar-main > button {
-  min-width: 6.5rem;
+  min-width: 4.5rem;
+  padding: 0 0.75rem;
   font-size: 1rem;
   letter-spacing: 0.02em;
 }
 
-/* Begin focus, the plan under its words, and the mark that drops the sheet to change it: one pair at one width, with a plan or without. */
+/* In tending the row is set from its right: the banked breather's place, then Begin focus. */
+.session-bar[data-mode='tending'] .bar-row {
+  justify-content: flex-end;
+}
+
+.session-bar[data-mode='tending'] .bar-main {
+  flex: 0 1 14.5rem;
+  min-width: 0;
+}
+
+/* Begin focus, the plan under its words, and the mark that drops the sheet to change it: one pair at one width, with a plan or without, with a breather banked or none. */
 .bar-main .begin {
   position: relative;
-  width: 14.5rem;
+  flex: 1 1 0;
+  min-width: 0;
   display: flex;
   align-items: stretch;
   gap: 0.25rem;
@@ -88,6 +122,7 @@
 .bar-main .begin > button:first-child {
   flex: 1 1 0;
   min-width: 0;
+  overflow: hidden;
   padding: 0 0.75rem;
   font-size: 1rem;
   letter-spacing: 0.02em;
@@ -106,7 +141,7 @@
   right: 0.75rem;
   bottom: 0.4375rem;
   z-index: 1;
-  text-align: center;
+  justify-content: center;
   color: var(--on-honey);
   pointer-events: none;
 }
@@ -136,25 +171,6 @@
   height: 0.75rem;
 }
 
-/* A banked breather, at the side: its words over its length. */
-.take-breather {
-  height: 2.75rem;
-  width: 100%;
-  max-width: 7rem;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 0.1875rem;
-  padding: 0 0.5rem;
-  font-size: 0.8125rem;
-  line-height: 1;
-}
-
-.take-breather .sub {
-  font-weight: 400;
-}
-
 /* In focus the clock is the pause control and the largest text on the screen: no box, a drawn mark beside the digits. */
 button.clock {
   display: inline-flex;
@@ -163,7 +179,7 @@ button.clock {
   margin-left: -0.25rem;
   padding: 0 0.25rem;
   border-color: transparent;
-  font-size: 1.875rem;
+  font-size: var(--clock);
   font-weight: 500;
   line-height: 1;
   font-variant-numeric: tabular-nums lining-nums;
@@ -171,7 +187,7 @@ button.clock {
 
 /* In a breather the clock only reads: the time left, counting down, at the clock's size. */
 .session-bar p.clock {
-  font-size: 1.875rem;
+  font-size: var(--clock);
   font-weight: 500;
   line-height: 1;
   font-variant-numeric: tabular-nums lining-nums;
@@ -197,10 +213,6 @@ button.clock:hover .mark {
 @media (max-width: 47.99rem) {
   .session-bar {
     padding: 0.5rem 1rem;
-  }
-
-  .bar-main .begin {
-    width: min(14.5rem, 62vw);
   }
 }
 

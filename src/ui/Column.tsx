@@ -11,10 +11,11 @@
  * them (`disclose`, #346), each in its place in the order, so nothing appears
  * twice or moves after (philosophy, Disclosure). No group collapses, and at
  * 1280×800 an ordinary tending needs no scrolling. Swarm comes once any
- * shell has fallen (`showsSwarm`). While a focus session or a breather runs,
- * the panel's box holds the session view instead (`SessionView`, #370): the
- * clock and what the session has taken, built and lost, with no control in
- * it. In the bivouac the panel is the bivouac's, the royal jelly it spends
+ * shell has fallen (`showsSwarm`). While a focus session or a breather runs
+ * the panel is the same panel (ADR 0025, Focus keeps the panel; #386): the
+ * same groups in the same places, their controls gone and their room kept,
+ * their bars, counts and chosen values live, so nothing in it moves when a
+ * session begins or ends. In the bivouac the panel is the bivouac's, the royal jelly it spends
  * over it.
  * The panel and the map point at each other (#369; `pointing.ts`,
  * `PanelRows.tsx`): a row pointed at or focused rings its cells on the map,
@@ -29,7 +30,6 @@ import { usePointing, type Pointing } from './pointing';
 import { BivouacPanel } from './Bivouac';
 import { Build } from './Build';
 import { Front } from './Front';
-import { SessionView } from './SessionView';
 import { Strength } from './Strength';
 import { Jelly, Swarm } from './Swarm';
 
@@ -75,12 +75,8 @@ export function Column({ state: s, dispatch, now, armed, disclosed, pointing, se
             </p>
             <BivouacPanel {...props} />
           </div>
-        ) : s.session.mode !== 'tending' ? (
-          <div class="panel session-view" data-mode={s.session.mode}>
-            <SessionView state={s} disclosed={disclosed} />
-          </div>
         ) : (
-          <div class="panel" {...rowPointing(at)}>
+          <div class="panel" data-mode={s.session.mode} {...rowPointing(at)}>
             <RingedRows value={ringedRows(s, at, cell)}>
               {GROUPS.map((group) => (
                 <Fragment key={group}>{groups[group]()}</Fragment>

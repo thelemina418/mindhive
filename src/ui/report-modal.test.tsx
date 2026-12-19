@@ -109,7 +109,7 @@ describe('the return report as a dismissable modal (#324)', () => {
     expect(document.activeElement).toBe(tend);
   });
 
-  it('holds the honesty report against Esc and the scrim until it is answered, then moves focus to Tend', async () => {
+  it('holds the honesty report against Esc and the scrim until it is answered, then moves focus to the return report’s first button', async () => {
     const app = inSession();
     app.pass(MIN);
     app.host.dispatch({ type: 'hide', at: MIN });
@@ -128,8 +128,39 @@ describe('the return report as a dismissable modal (#324)', () => {
     app.redraw();
     await vi.waitFor(() => {
       expect(dialog(app.root, 'Honesty report')).toBeNull();
-      expect(document.activeElement).toBe(buttonNamed(dialog(app.root, 'Return report')!, 'Tend'));
+      // Forty minutes bank a breather: the report offers it first (ADR 0025, #386).
+      expect(document.activeElement).toBe(buttonNamed(dialog(app.root, 'Return report')!, 'Take breather · 8 min'));
     });
+  });
+
+  it('offers the breather it banks first and `Keep tending` second, and `Tend` alone when it banks none (ADR 0025, The breather; #386)', async () => {
+    const actions = (root: Element) => [...root.querySelectorAll('.report-actions button')].map((b) => b.textContent?.trim());
+    const none = inSession();
+    none.pass(MIN);
+    await none.end();
+    expect(actions(none.root)).toEqual(['Tend']);
+    document.body.innerHTML = '';
+    const app = inSession();
+    app.pass(25 * MIN);
+    await app.end();
+    expect(actions(app.root)).toEqual(['Take breather · 5 min', 'Keep tending']);
+    // Taking it closes the report and begins the breather.
+    buttonNamed(dialog(app.root, 'Return report')!, 'Take breather · 5 min')!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    app.redraw();
+    expect(modal(app.root)).toBeNull();
+    expect(app.host.state.value.session.mode).toBe('breather');
+    expect(app.host.state.value.banked).toBeNull();
+  });
+
+  it('keeps the banked breather for the strip when the report is closed with `Keep tending`', async () => {
+    const app = inSession();
+    app.pass(25 * MIN);
+    await app.end();
+    buttonNamed(app.root, 'Keep tending')!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    app.redraw();
+    expect(modal(app.root)).toBeNull();
+    expect(app.host.state.value.session.mode).toBe('tending');
+    expect(app.root.querySelector<HTMLButtonElement>('.session-bar .take-breather')?.getAttribute('aria-label')).toBe('Take breather · 5 min');
   });
 
   it('is the same modal on the Almanac and the Grimoire, not a card on the page', async () => {

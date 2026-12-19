@@ -70,9 +70,10 @@ button[aria-pressed='true'] {
 }
 
 /* The session's control: the one thing filled with honey. */
-/* Begin focus in tending, End in focus, Return early in a breather, Take flight in the bivouac, and Begin in the Begin focus sheet (and then not the control's own, which only holds the sheet open). */
+/* Begin focus in tending, End in focus, Return early in a breather, Take flight in the bivouac, the breather a return report offers, and Begin in the Begin focus sheet (and then not the control's own, which only holds the sheet open). */
 .session-bar .begin > button:first-child:not([aria-expanded='true']),
 .session-bar .bar-main > button,
+.report-actions .primary,
 .begin-focus .primary {
   background-color: var(--honey);
   color: var(--on-honey);
@@ -88,7 +89,7 @@ button:disabled {
   cursor: default;
 }
 
-/* On and waiting (the chosen aim in focus): still filled, in soft ink, set inside the dashed outline. */
+/* On and waiting (the chosen aim while a report is owed): still filled, in soft ink, set inside the dashed outline. */
 button[aria-pressed='true']:disabled {
   background-color: var(--soft);
   color: var(--ground);
@@ -98,6 +99,7 @@ button[aria-pressed='true']:disabled {
 /* The session's control, unavailable: no fill, as any other. */
 .session-bar .begin > button:first-child:disabled,
 .session-bar .bar-main > button:disabled,
+.report-actions .primary:disabled,
 .begin-focus .primary:disabled {
   background-color: transparent;
   color: var(--soft);

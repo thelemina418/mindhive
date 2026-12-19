@@ -1,67 +1,36 @@
 import { describe, expect, it } from 'vitest';
 import { acted } from './cadence.test-helper';
-import { advanceTo, initialState, returnReport, sessionRun, sessionTally, type GameState } from './engine';
+import { advanceTo, initialState, returnReport, sessionCells, sessionRun, type GameState } from './engine';
 
 const MIN = 60_000;
-const ALL = { buildings: true, wax: true };
 
 const seen = (): GameState => acted(advanceTo(initialState(5), 0), { type: 'seeOpening', at: 0 });
 /** A session of `minutes` planned (null: untimed), begun at 0 and `played` minutes in. */
 const inFocus = (minutes: number | null, played: number): GameState => advanceTo(acted(seen(), { type: 'beginFocus', habit: null, minutes, at: 0 }), played * MIN);
 
-describe('what a session has gained, built and lost (#370)', () => {
-  it('reads every row at 0 as the session begins, the ground as it stands', () => {
-    const t = sessionTally(inFocus(25, 0), ALL);
-    expect(t.gained).toEqual([
-      { name: 'Cells', value: '0', effect: 'ground 4 → 4' },
-      { name: 'Honey', value: '0', effect: 'made' },
-      { name: 'Bees', value: '0', effect: 'hatched' },
-    ]);
-    expect(t.built).toEqual([
-      { name: 'Cell levels', value: '0', effect: null },
-      { name: 'Buildings', value: '0', effect: null },
-      { name: 'Building levels', value: '0', effect: null },
-      { name: 'Wax', value: '0', effect: 'laid' },
-    ]);
-    expect(t.lost).toEqual([
-      { name: 'Cells', value: '0', effect: '0 to her husks' },
-      { name: 'Buildings', value: '0', effect: null },
-      { name: 'Walls', value: '0', effect: 'emptied by her husks' },
-    ]);
+describe('the cells a session has gained and lost (#370, #386)', () => {
+  it('reads 0 and 0 as the session begins', () => {
+    expect(sessionCells(inFocus(25, 0))).toEqual({ gained: 0, lost: 0 });
   });
 
-  it('leaves out the rows of what the page has not disclosed, and keeps the rest in their places', () => {
-    const t = sessionTally(inFocus(25, 0), { buildings: false, wax: false });
-    expect(t.gained.map((r) => r.name)).toEqual(['Cells', 'Honey', 'Bees']);
-    expect(t.built.map((r) => r.name)).toEqual(['Cell levels']);
-    expect(t.lost).toEqual([{ name: 'Cells', value: '0', effect: null }]);
-  });
-
-  it('counts as the return report will: the cells taken, the honey made, the bees hatched and the levels built up', () => {
+  it('counts as the return report will: the cells taken', () => {
     const playing = inFocus(null, 30);
-    const t = sessionTally(playing, ALL);
+    const { gained } = sessionCells(playing);
+    expect(gained).toBeGreaterThan(0);
+    // `Ground · 4 → 6 · +2 taken`.
     const report = returnReport(acted(playing, { type: 'endFocus', at: 30 * MIN }));
-    const line = (kind: string) => report.find((l) => l.kind === kind);
-    const taken = Number(t.gained[0]!.value);
-    expect(taken).toBeGreaterThan(0);
-    // `Ground · 4 → 6 · +2 taken`, `Honey · +2 055 · made`, `Bees · +5 · …`, `Levels · +9 · cells built up`.
-    expect(line('ground')).toMatchObject({ value: t.gained[0]!.effect!.replace('ground ', ''), detail: `+${taken} taken` });
-    expect(line('honey')?.value).toBe(`+${t.gained[1]!.value}`);
-    expect(line('bees')?.value).toBe(`+${t.gained[2]!.value}`);
-    expect(line('levels')?.value).toBe(`+${t.built[0]!.value}`);
+    expect(report.find((l) => l.kind === 'ground')?.detail).toBe(`+${gained} taken`);
   });
 
   it('counts a breather from when it was taken, not from the session before it', () => {
-    const ended = acted(inFocus(null, 30), { type: 'endFocus', at: 30 * MIN }, { type: 'dismiss', at: 30 * MIN });
-    const breathing = acted(ended, { type: 'takeBreather', at: 30 * MIN });
-    expect(sessionTally(breathing, ALL).gained.map((r) => r.value)).toEqual(['0', '0', '0']);
-    const later = advanceTo(breathing, 32 * MIN);
-    expect(later.session.mode).toBe('breather');
-    expect(sessionTally(later, ALL).gained[1]!.value).not.toBe('0');
+    const playing = inFocus(null, 30);
+    expect(sessionCells(playing).gained).toBeGreaterThan(0);
+    const ended = acted(playing, { type: 'endFocus', at: 30 * MIN }, { type: 'dismiss', at: 30 * MIN });
+    expect(sessionCells(acted(ended, { type: 'takeBreather', at: 30 * MIN }))).toEqual({ gained: 0, lost: 0 });
   });
 
   it('reads 0 in tending, where no session runs', () => {
-    expect(sessionTally(seen(), ALL).gained.map((r) => r.value)).toEqual(['0', '0', '0']);
+    expect(sessionCells(seen())).toEqual({ gained: 0, lost: 0 });
   });
 });
 

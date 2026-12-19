@@ -66,7 +66,8 @@ export async function playLayout(page: Page, speed: number): Promise<Sample[]> {
   const tend = async (after: string) => {
     await page.locator('[aria-label="Return report"]').waitFor();
     await watch(`the return report after ${after}`);
-    await button('Tend').click();
+    // A report that banks a breather offers it first, and `Keep tending` in `Tend`'s place (#386).
+    await button(/^(Keep tending|Tend)$/).click();
     await page.locator('[aria-label="Return report"]').waitFor({ state: 'detached' });
   };
 

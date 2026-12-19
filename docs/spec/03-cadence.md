@@ -52,7 +52,7 @@ Breather banked · 10 min
 
 - When the front stalled for the last part of the session, one line says where: `Stalled · 22 min · at depth 7`.
 - When Lilith fell: `Lilith falls · 41 min in`. It is the report's first line.
-- It is a modal over the whole screen, on every view (#324). `Tend`, Esc or a click outside it closes it. The map behind it already shows the hive as it now stands.
+- It is a modal over the whole screen, on every view (#324). `Tend`, Esc or a click outside it closes it. A report that banks a breather offers `Take breather · 10 min` first, which closes it and takes the breather, and `Keep tending` second, in `Tend`'s place (ADR 0025, #386). The map behind it already shows the hive as it now stands.
 - The honesty report is the same modal, and closes only on its answer.
 
 ### Made exact: the return report of the tended hive (#348)
@@ -93,7 +93,7 @@ Every line is a readout, `name · value · detail`, and is left out when it has 
 ## Breather
 
 - Length is credited minutes ÷ 5, at least 5 and at most 15.
-- Tending shows `Take breather · 10 min` while one is banked.
+- Tending shows the banked breather beside `Begin focus` while one is banked: a cup and its minutes, a button named `Take breather · 10 min` (ADR 0025, #386).
 - Taking it puts the session bar in breather: the status word `Breather`, its clock counting down the time left (`9:41`), and `Return early` as the bar's one action. It is a mode of the bar, not a screen: the map, ledger and Inspector stay live, as in focus, and the planet row stays where it is. Stepping away is the player's choice. The hive plays at ×2.
 - It ends by itself. On return, or the next time the game opens, the return report shows it: `Breather · 10 min`, then the same readouts.
 - A breather left early pays only the time already elapsed.

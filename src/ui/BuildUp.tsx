@@ -9,10 +9,12 @@
  * in the order carries its turn after its name (`1st`, `2nd`): the builders
  * work the order from its head. A building at its top level has no row: its
  * level is its cell's reading, in the Inspector. Each row names itself to
- * the pointing (`useRows`), so pointing at it rings its cell.
+ * the pointing (`useRows`), so pointing at it rings its cell. While a focus
+ * session or a breather runs the −/+ are gone, their room kept (`StandIn`; #386).
  */
 import { buildingLevel, levelRows, permits, topLevel, TUNING, type GameState, type Intent } from '../engine/engine';
 import { Bar, KindMark, LevelBars } from './buildArt';
+import { inSession, StandIn } from './MarkRow';
 import { useRows } from './PanelRows';
 
 /** A turn in the order as written: `1st`, `2nd`, `3rd`, `4th`. */
@@ -50,12 +52,21 @@ export function BuildUp({ state: s, send }: { state: GameState; send: (intent: I
               {(ordered > 0 || at.work > 0) && `${Math.floor(at.work)} / ${need}`}
             </span>
             <span class="steps">
-              <button type="button" aria-label={`Order one level fewer for the ${r.kind} at ${r.cell}`} disabled={permits(s, fewer) !== true} onClick={() => send(fewer)}>
-                −
-              </button>
-              <button type="button" aria-label={`Order a level for the ${r.kind} at ${r.cell}`} disabled={permits(s, more) !== true} onClick={() => send(more)}>
-                +
-              </button>
+              {inSession(s) ? (
+                <>
+                  <StandIn>−</StandIn>
+                  <StandIn>+</StandIn>
+                </>
+              ) : (
+                <>
+                  <button type="button" aria-label={`Order one level fewer for the ${r.kind} at ${r.cell}`} disabled={permits(s, fewer) !== true} onClick={() => send(fewer)}>
+                    −
+                  </button>
+                  <button type="button" aria-label={`Order a level for the ${r.kind} at ${r.cell}`} disabled={permits(s, more) !== true} onClick={() => send(more)}>
+                    +
+                  </button>
+                </>
+              )}
             </span>
           </div>
         );

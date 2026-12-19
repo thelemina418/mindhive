@@ -160,6 +160,12 @@ button:disabled .honey-mark polygon {
   text-align: left;
 }
 
+/* In a session a kind is no control (#386): its mark, its name and its points in its button's room, with no outline. */
+.building-kind.set {
+  border: 1.5px solid transparent;
+  font-weight: 500;
+}
+
 /* A kind the selected cell would take: `here`, small, where its points were. */
 .building-kind .here {
   flex: none;
@@ -299,7 +305,7 @@ button:disabled .honey-mark polygon {
   gap: 0.125rem;
 }
 
-.panel .strength-buys button {
+.panel .strength-buys :is(button, .stand-in) {
   padding: 0 0.3125rem;
 }
 

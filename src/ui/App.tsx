@@ -22,6 +22,7 @@ import { Grimoire, type Page } from './Grimoire';
 import { Column } from './Column';
 import { disclose, pageDisclosure } from './disclosure';
 import { Hekate } from './Hekate';
+import { MixStrip } from './MixBar';
 import { PlanetRow } from './PlanetRow';
 import { listenForSheetDismissal, type BeginDraft } from './BeginFocusDialog';
 import { drawSheet } from './sheet';
@@ -63,8 +64,10 @@ export const showsAlmanac = (s: GameState): boolean => s.history.length > 0;
  * the Grimoire comes with it. Between attempts the bivouac keeps the frame:
  * the chosen shell's map drawn faint, and the bivouac's panel in the column
  * (spec 06). In focus and a breather the hive is on screen, the map where it
- * was: the panel's box holds the session view (#370), and the session's line
- * along the map's foot fills. A breather is a mode of the session's control,
+ * was: the panel is the tending panel with its controls gone (ADR 0025;
+ * #386), the screen's one clock is the session's control's, and the
+ * session's line along the map's foot fills. The caste mix is a small bar
+ * under the bee count at all times (`MixStrip`). A breather is a mode of the session's control,
  * not a screen.
  */
 export function App({ state, dispatch, now, wall = now, view, selected, saves, hekate }: AppProps) {
@@ -132,7 +135,11 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves, h
                 <>
                   <span class="name">Bees</span>
                   <span class="sep"> · </span>
-                  <span class="value figure">{ledger.bees}</span>
+                  <span class="value">
+                    <span class="figure">{ledger.bees}</span>
+                    {/* The caste mix, under the count. */}
+                    <MixStrip state={s} />
+                  </span>
                 </>
               )}
             </p>

@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'preact/hooks';
-import { permits, returnReport, type Action, type GameState } from '../engine/engine';
+import { breatherLength, inBivouac, permits, returnReport, type Action, type GameState } from '../engine/engine';
 import { wholeMinutes } from './format';
 
 export interface ReportsProps {
@@ -40,7 +40,9 @@ function trapTab(e: KeyboardEvent, card: HTMLElement) {
  * closes; then the return report, `returnReport(state)` drawn line by line as
  * readouts (`name · number · effect`), set as the panel sets a row: the name
  * at the left, the numbers at the right (#370). `Tend`, Esc or a click on the
- * scrim dismisses it. The same modal on every view. Focus moves into the card as
+ * scrim dismisses it. A report that banks a breather offers `Take breather ·
+ * 10 min` first, which closes it and takes the breather, and `Keep tending`
+ * second, in `Tend`'s place (ADR 0025, The breather; #386). The same modal on every view. Focus moves into the card as
  * each opens and goes back where it was once both are closed. The map
  * beneath already shows the hive as it now stands. Nothing while neither is
  * owed.
@@ -52,6 +54,14 @@ export function Reports({ state: s, dispatch, now }: ReportsProps) {
   if (kind === null) return null;
   const dismiss = () => {
     if (permits(s, { type: 'dismiss' }) === true) dispatch({ type: 'dismiss', at: now() });
+  };
+  // The breather the report banked, while it may be taken once the report is closed: not in the bivouac.
+  const banked = !honesty && !inBivouac(s) && lines.some((l) => l.kind === 'banked') ? breatherLength(s) : null;
+  /** Closes the report and takes the breather it banked. */
+  const breathe = () => {
+    if (permits(s, { type: 'dismiss' }) !== true) return;
+    dispatch({ type: 'dismiss', at: now() });
+    dispatch({ type: 'takeBreather', at: now() });
   };
   const answer = (working: boolean) => () => dispatch({ type: 'answerHonesty', working, at: now() });
   return (
@@ -85,9 +95,21 @@ export function Reports({ state: s, dispatch, now }: ReportsProps) {
             </p>
           ))}
           <div class="report-actions">
-            <button type="button" disabled={permits(s, { type: 'dismiss' }) !== true} onClick={dismiss}>
-              Tend
-            </button>
+            {banked !== null ? (
+              <>
+                {/* The breather this session banked is offered first (ADR 0025, The breather). */}
+                <button type="button" class="primary" disabled={permits(s, { type: 'dismiss' }) !== true} onClick={breathe}>
+                  {`Take breather · ${wholeMinutes(banked)} min`}
+                </button>
+                <button type="button" disabled={permits(s, { type: 'dismiss' }) !== true} onClick={dismiss}>
+                  Keep tending
+                </button>
+              </>
+            ) : (
+              <button type="button" disabled={permits(s, { type: 'dismiss' }) !== true} onClick={dismiss}>
+                Tend
+              </button>
+            )}
           </div>
         </>
       )}

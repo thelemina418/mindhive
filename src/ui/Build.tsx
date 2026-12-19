@@ -22,12 +22,18 @@
  * where it stands and its sites. Every button waits for tending like the
  * action it leads to. What is drawn is for the eye: a kind's button says its
  * points in words to a screen reader.
+ *
+ * While a focus session or a breather runs (ADR 0025, Focus keeps the panel;
+ * #386) no button is drawn: the points and the build-up order's bars stay
+ * live, a kind is its mark, its name and its points in its button's room,
+ * and the next point's button leaves its room empty.
  */
 import type { Signal } from '@preact/signals';
 import { allowance, buildingsReadout, optionsHeld, permits, points, strengthReadout, waitsFor, type Action, type BuildingKind, type GameState, type Intent } from '../engine/engine';
 import { D, fmt } from '../engine/num';
 import { Cost, HoneyMark, KindMark, Points } from './buildArt';
 import { BuildUp } from './BuildUp';
+import { inSession, StandIn } from './MarkRow';
 import { useRows } from './PanelRows';
 import { sender } from './send';
 
@@ -67,23 +73,33 @@ export function Build({ state: s, dispatch, now, armed, selected = null }: Build
           const place = here(kind);
           return (
             <li key={kind}>
-              <button
-                type="button"
-                class="building-kind"
-                aria-pressed={armed.value === kind}
-                disabled={!tending}
-                data-here={place !== null || undefined}
-                aria-label={place !== null ? `Place a ${kind} here, ${cost}` : undefined}
-                onClick={() => (place !== null ? send(place) : (armed.value = armed.value === kind ? null : kind))}
-                {...ring(`kind:${kind}`)}
-              >
-                <KindMark kind={kind} />
-                <span class="name">{kind}</span>
-                <span class="visually-hidden"> · </span>
-                {place !== null && <span class="here">here</span>}
-                <span class="visually-hidden">{place !== null ? ` · ${cost}` : cost}</span>
-                <Cost points={points(kind)} />
-              </button>
+              {inSession(s) ? (
+                // No control in a session: the kind held and what it costs, in its button's room.
+                <span class="building-kind set" {...ring(`kind:${kind}`)}>
+                  <KindMark kind={kind} />
+                  <span class="name">{kind}</span>
+                  <span class="visually-hidden">{` · ${cost}`}</span>
+                  <Cost points={points(kind)} />
+                </span>
+              ) : (
+                <button
+                  type="button"
+                  class="building-kind"
+                  aria-pressed={armed.value === kind}
+                  disabled={!tending}
+                  data-here={place !== null || undefined}
+                  aria-label={place !== null ? `Place a ${kind} here, ${cost}` : undefined}
+                  onClick={() => (place !== null ? send(place) : (armed.value = armed.value === kind ? null : kind))}
+                  {...ring(`kind:${kind}`)}
+                >
+                  <KindMark kind={kind} />
+                  <span class="name">{kind}</span>
+                  <span class="visually-hidden"> · </span>
+                  {place !== null && <span class="here">here</span>}
+                  <span class="visually-hidden">{place !== null ? ` · ${cost}` : cost}</span>
+                  <Cost points={points(kind)} />
+                </button>
+              )}
             </li>
           );
         })}
@@ -101,11 +117,18 @@ function Allowance({ state, send, planets }: { state: GameState; send: (intent: 
     <div class="mark-row allowance">
       <span class="name">Allowance</span>
       <Points used={used} total={total} planets={planets} />
-      <button type="button" class="buy-point" aria-label={`Allowance point, ${price} honey`} disabled={permits(state, { type: 'buyPoint' }) !== true} onClick={() => send({ type: 'buyPoint' })}>
-        <HoneyMark />
-        {price}
-        <span class="visually-hidden"> honey</span>
-      </button>
+      {inSession(state) ? (
+        <StandIn class="buy-point">
+          <HoneyMark />
+          {price}
+        </StandIn>
+      ) : (
+        <button type="button" class="buy-point" aria-label={`Allowance point, ${price} honey`} disabled={permits(state, { type: 'buyPoint' }) !== true} onClick={() => send({ type: 'buyPoint' })}>
+          <HoneyMark />
+          {price}
+          <span class="visually-hidden"> honey</span>
+        </button>
+      )}
     </div>
   );
 }

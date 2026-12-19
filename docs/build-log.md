@@ -6668,3 +6668,45 @@ The redraw of ADR 0024 (#365), on `t3/tended-hive`.
 **Pace**: not run. The plain player sets no rally marker, so its strike order is as it was.
 
 **Checks**: `npm run check`, `npm test`, `npm run build`, `npm run measure -- --layout`.
+
+### #386 Focus keeps the panel; one clock; the breather's cup
+
+**Built**
+
+- **The panel in a session** (`src/ui/Column.tsx`): in focus and a breather the column draws the tending panel, the same groups and rows, where it drew the session view. `SessionView.tsx` and its styles are gone, with the engine's `sessionTally`; the panel carries `data-mode`.
+- **Controls gone, their room kept** (`src/ui/MarkRow.tsx`): `inSession(state)` is true in focus and a breather. `Steps` then draws nothing, in a place the row's columns hold. `Tag` draws what it had chosen as a plain mark (`1st`, `2nd`, `every`, the soldiers' stop, the champions' training while on) and nothing for a toggle that is off. `Bar` takes a `tick`, drawn where the slider's thumb stood. `StandIn` is the room of a control no column holds: a box set as its button, hidden from the eye and from a reader. It stands in for the next point's button (`Build.tsx`), the build-up order's −/+ (`BuildUp.tsx`), Strength's three buys (`Strength.tsx`) and `Swarm` (`Swarm.tsx`).
+- **What a control had chosen**: the aim in effect is one word where the four choices were (`Front.tsx`); a kind held is its mark, name and points in its button's room, with no outline (`Build.tsx`).
+- **One clock** (`src/ui/SessionBar.tsx`): the strip's is the only `role="timer"`. Under it the habit, its planet and the plan, once (`Plan`: the habit's name clips, the planet and the length after it never do). Between the clock and `End`, `Cells`: `Gained · 2 cells` and `Lost · 0 cells`, from `sessionCells` (`src/engine/session-view.ts`), in a place of one width, there from the first second. A breather's strip has the same two readouts, counted from when it was taken.
+- **The caste mix on the strip** (`MixStrip` in `src/ui/MixBar.tsx`, drawn in `App.tsx`): a bar under the bee count, a segment a caste in the mix bar's fill and order, named `soldiers 830, workers 554`. It hangs under the figure and takes no room. Not drawn in the bivouac.
+- **The banked breather** is a cup and its minutes in a place 5.5rem wide at the left of `Begin focus`, kept while none is banked; the button is named `Take breather · 10 min`. `Begin focus` takes what that place leaves, to 14.5rem.
+- **The report** (`src/ui/ReturnReport.tsx`): one that banks a breather offers `Take breather · 10 min` first, filled with honey, which dismisses the report and takes the breather, and `Keep tending` second. A report that banks none keeps `Tend`.
+- **The layout check** (`scripts/measure-layout.ts`): the caste mix, the Bees group and the Front group are regions, and the front's word is watched in every mode. `Region.tending` is gone: no region leaves in focus now.
+- **Spec 03** says the report's two buttons and the cup.
+
+**How the old button overflowed**
+
+At 1024 px the column is 20rem, so the session's control had 280 px. `Begin focus` was a fixed 14.5rem (232 px), which left the side 40 px; `Take breather` was set `width: 100%` in that side with `white-space: nowrap`, so its 85 px of words ran out of its own 40 px box and over `Begin focus`. In focus the plan under the clock had no width of its own either, and a long habit name ran out of the strip at every width. Now every place in the row has a width or clips what it holds, and the control is `max(column, 23rem)` wide, so it has 328 px at 1024. Checked at 1024, 1280 and 1440 with a 66-letter habit name, a three-digit honey rate, and a clock of `+160:01`.
+
+**Improvised**
+
+- **`Gained` and `Lost` are in the breather's strip too.** The ticket says the breather's strip is as now; ADR 0025 puts the two readouts beside the clock in focus and breathers, and the place would otherwise be empty there.
+- **The plan stays under the clock**, where it was. The sketch has it over the clock; the strip's other captions stand beside their figures, not over them.
+- **The cup's button has a solid outline.** The sketch drew it dashed, which on this sheet means unavailable.
+- **The aim's word stands under the counts' column**, so it reads as a value with them; at the row's far right it stood alone over the empty steps.
+- **A kind held stays drawn in a session**, as a plain label. Empty room the size of six buttons read as something missing.
+- **A toggle that is off leaves nothing in a session.** Only what is chosen is drawn: `every` while on, the stop while on.
+- **The session's control is wider than the column under 1227 px** (23rem against 20rem at 1024). Three places do not fit 280 px with a clock in overrun.
+- **In tending with a report owed** the controls are drawn unavailable, as before: the session has ended, and the report is over them.
+- **`sessionTally` is removed**, not left unused. The full tally is `returnReport`'s.
+- **The clock's figures are a step smaller on a narrow window** (1.625rem at 1024, 1.875rem from 1334).
+
+**Not done**
+
+- **The session's line** has no clock and is unchanged: its ticks are #385's.
+- **The begin-focus box** is #387's.
+- **`Train 89262` runs past its place** in the champions' row when the price has five digits (#383's row); seen in tending while checking this, and left.
+- **A phone pass** beyond the strip holding at 390 px.
+
+**Pace**: not run. Nothing in `TUNING` or `play` moved.
+
+**Checks**: `npm run check`, `npm test`, `npm run build`, `npm run measure -- --layout`. Every box of the panel compared between tending, focus and a breather in Chromium at 1024×768, 1280×800, 1440×900 and 1920×1080: none moved. Looked at on both sheets at 1440×900 and 1280×800.
