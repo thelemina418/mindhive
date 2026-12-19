@@ -7002,3 +7002,12 @@ From the author's playtest (round four of the tended hive).
   - **The bees' slot now runs past its caption and figure.** It reserves the rate's run, and the caste mix under it is as wide as the slot (#388). At 390 px a six-figure honey with its rate now sends the bees to the next line, the strip's designed fallback; the habit's name under the clock is clipped no more than it was.
 - **Checks**: `npm run measure -- --layout` passed (nothing moved or resized). The strip and panel were looked at by eye at 390, 1024 and 1280 px.
 - Pace: nothing moved (`factorAt` gives the same factor as before; the pace set was not run).
+
+### The Almanac in the planets' hues; breathers hidden from its history
+
+From the author, after #409: the Almanac should carry the planets' colours, the Side Rule changed to let it; and an option to hide breathers from the history.
+
+- **The Side Rule** now reads: on the map and the hive screen, hue means side and nothing else; the Almanac alone adds the planets' hues. Seven tokens, `planet-<id>` (Saturn indigo `#5b59a6`, Jupiter blue `#2f6fd0`, Mars crimson `#c2343a`, the Sun gold `#f2c230`, Venus green `#2f9a5c`, Mercury orange `#e2752b`, the Moon silver `#a3a6cc`), the same on both sheets, in DESIGN.md, `.impeccable/design-full.md`, `.impeccable/design.json` and `style.css`. The Inspector keeps a planet's symbol in ink.
+- **Where they are drawn**: each planet's bar under `Planets`, a habit's today bar and its 30-day strip, a session's block in the day view and its key, and a session's bar in the history (the Sun's for no habit, whose words already write ☉). The 30 days over all stay honey, the time the hive is fed. Each pattern is still laid over its hue, in the light mark (`on-her`) on the dark hues and the dark mark (`on-honey`) on the light ones, at 60%; `sheet.test.ts` checks each mark stands 3:1 from its hue and that the hues are the same on both sheets.
+- **`Breathers`** at the history caption's right (a cup and the word, pressed while shown) hides or shows the breathers' rows, remembered by this browser in `localStorage` (`mindhive:history-breathers`), not the save, so no save version moves. It is offered only where the history has a breather; a day's date is written over its first row still shown.
+- **Pace**: nothing moved (UI only; the pace set was not run).

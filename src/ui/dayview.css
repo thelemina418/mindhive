@@ -70,7 +70,7 @@
 }
 
 .almanac .day-ground {
-  fill: var(--honey);
+  fill: var(--planet, var(--honey));
 }
 
 .almanac .day-held {

@@ -18,7 +18,7 @@
           "oklch(85% 0.140 77)",
           "oklch(95% 0.121 77)"
         ],
-        "note": "The hive's cells, the bar under the open screen, the fill of the session's control, the Almanac's focus time. The same on both sheets."
+        "note": "The hive's cells, the bar under the open screen, the fill of the session's control, the Almanac's 30 days. The same on both sheets."
       },
       "paint": {
         "role": "primary",
@@ -327,6 +327,48 @@
           "oklch(95% 0.035 300)"
         ],
         "note": "Her ground, her sigil, her husks, her bite. The same on both sheets."
+      },
+      "planet-saturn": {
+        "role": "tertiary",
+        "displayName": "Saturn's hue",
+        "canonical": "#5b59a6",
+        "note": "The Almanac's alone: a planet's focus time, its bars, its blocks. Never on the map. The same on both sheets."
+      },
+      "planet-jupiter": {
+        "role": "tertiary",
+        "displayName": "Jupiter's hue",
+        "canonical": "#2f6fd0",
+        "note": "The Almanac's alone: a planet's focus time, its bars, its blocks. Never on the map. The same on both sheets."
+      },
+      "planet-mars": {
+        "role": "tertiary",
+        "displayName": "Mars's hue",
+        "canonical": "#c2343a",
+        "note": "The Almanac's alone: a planet's focus time, its bars, its blocks. Never on the map. The same on both sheets."
+      },
+      "planet-sun": {
+        "role": "tertiary",
+        "displayName": "Sun's hue",
+        "canonical": "#f2c230",
+        "note": "The Almanac's alone: a planet's focus time, its bars, its blocks. Never on the map. The same on both sheets."
+      },
+      "planet-venus": {
+        "role": "tertiary",
+        "displayName": "Venus's hue",
+        "canonical": "#2f9a5c",
+        "note": "The Almanac's alone: a planet's focus time, its bars, its blocks. Never on the map. The same on both sheets."
+      },
+      "planet-mercury": {
+        "role": "tertiary",
+        "displayName": "Mercury's hue",
+        "canonical": "#e2752b",
+        "note": "The Almanac's alone: a planet's focus time, its bars, its blocks. Never on the map. The same on both sheets."
+      },
+      "planet-moon": {
+        "role": "tertiary",
+        "displayName": "Moon's hue",
+        "canonical": "#a3a6cc",
+        "note": "The Almanac's alone: a planet's focus time, its bars, its blocks. Never on the map. The same on both sheets."
       }
     },
     "typographyMeta": {
@@ -550,7 +592,7 @@
     "rules": [
       {
         "name": "The Side Rule",
-        "body": "Hue means side and nothing else. Warm is the hive's: honey and paint. A cold hue is the shell's, hers alone. Hue is never used for state, emphasis or warning. Off the map a hue is still a side's: honey on the session's control, under the open screen, in honey's mark, on a cell won on the session's line and on the Almanac's focus time, the time the hive is fed; paint and honey as the castes' marks and fills; the side's colour on the Inspector's plate; her hue on a cell lost. Hue is never the only signal: every hued thing also differs in shape or mark (a caste's fill is also plain, hatched or dotted; a cell won is a bar over the line and one lost a wedge under it), and the Inspector names the side in words (`Lilith’s · depth 5`).",
+        "body": "On the map and the hive screen, hue means side and nothing else; the Almanac alone adds the planets' hues. Warm is the hive's: honey and paint. A cold hue is the shell's, hers alone. Hue is never used for state, emphasis or warning. Off the map a hue is still a side's: honey on the session's control, under the open screen, in honey's mark, on a cell won on the session's line and on the Almanac's 30 days, the time the hive is fed; paint and honey as the castes' marks and fills; the side's colour on the Inspector's plate; her hue on a cell lost. The Almanac draws each planet's focus time in that planet's own hue (`planet-<id>`), its line pattern over it; never on the map. Hue is never the only signal: every hued thing also differs in shape or mark (a caste's fill is also plain, hatched or dotted; a cell won is a bar over the line and one lost a wedge under it), and the Inspector names the side in words (`Lilith’s · depth 5`).",
         "section": "colors"
       },
       {

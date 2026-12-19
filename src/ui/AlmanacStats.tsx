@@ -1,9 +1,9 @@
 /**
  * The Almanac's marks and bars (#407, item 7): the focus time drawn in the
- * Dance Floor's idiom (ADR 0024). Focus time is what the hive is fed, so it
- * is drawn in honey, the hive's own hue (DESIGN.md, The Side Rule); a planet
- * is no side, so it is told by its symbol in ink and by its own line pattern
- * laid over the honey in ink, as the day view draws it (`DayView.tsx`).
+ * Dance Floor's idiom (ADR 0024). A planet's focus time is drawn in that
+ * planet's own hue, the Almanac's alone (DESIGN.md, The Side Rule), its
+ * symbol in ink and its own line pattern laid over the hue, as the day view
+ * draws it (`DayView.tsx`); the 30 days, all the time the hive is fed, in honey.
  */
 import { span, wholeMinutes as minutes } from './format';
 import { DayView, showDay, shownDay } from './DayView';
@@ -79,16 +79,16 @@ function DaysChart({ days }: { days: readonly AlmanacDay[] }) {
 }
 
 /**
- * A habit's last 30 days as a small bar strip (spec 03, Almanac): a honey
- * column a day, oldest first, scaled to its fullest day; the last 7 in full
- * honey, the older paler; a day with no time a faint tick. Its label reads
+ * A habit's last 30 days as a small bar strip (spec 03, Almanac): a column
+ * a day in its planet's hue, oldest first, scaled to its fullest day; the
+ * last 7 in the full hue, the older paler; a day with no time a faint tick. Its label reads
  * the 7- and 30-day totals.
  */
-export function Strip({ name, last7, last30 }: { name: string; last7: readonly number[]; last30: readonly number[] }) {
+export function Strip({ name, planet, last7, last30 }: { name: string; planet: Planet; last7: readonly number[]; last30: readonly number[] }) {
   const most = Math.max(0, ...last30);
   const week = last30.length - last7.length;
   return (
-    <p class="strip" role="img" aria-label={`${name}, last 30 days: 7 days · ${span(sum(last7))} · 30 days · ${span(sum(last30))}`}>
+    <p class="strip" data-planet={planet} role="img" aria-label={`${name}, last 30 days: 7 days · ${span(sum(last7))} · 30 days · ${span(sum(last30))}`}>
       {last30.map((seconds, i) => (
         <i key={i} class={[i >= week ? 'week' : '', seconds > 0 ? '' : 'empty'].filter(Boolean).join(' ') || undefined} style={seconds > 0 ? { height: pct(seconds, most) } : undefined} />
       ))}

@@ -27,12 +27,25 @@ const on = (name: string, sheet: DrawnOn): string => {
 /** Her ground on `sheet`, shallowest to deepest, then her heart. */
 const hers = (hue: string, sheet: DrawnOn): string[] => [...[0, 0.25, 0.5, 0.75, 1].map((d) => groundOn(hue, d, sheet)), heartOn(hue, sheet)];
 
+/** Each planet's hue and the mark its pattern is drawn in on it (DayView.tsx `ON_PLANET`, almanac.css). */
+const PLANET_HUES = [
+  ['saturn', 'on-her'],
+  ['jupiter', 'on-her'],
+  ['mars', 'on-her'],
+  ['sun', 'on-honey'],
+  ['venus', 'on-her'],
+  ['mercury', 'on-honey'],
+  ['moon', 'on-honey'],
+] as const;
+
 describe('the sheet’s colours (ADR 0024; #366)', () => {
   it('declares the dance floor’s roles, each for the light sheet and the dark, and no other colour', () => {
-    expect([...tokens.keys()].sort()).toEqual(['ground', 'honey', 'ink', 'on-her', 'on-honey', 'paint', 'soft']);
+    expect([...tokens.keys()].sort()).toEqual(['ground', 'honey', 'ink', 'on-her', 'on-honey', 'paint', ...PLANET_HUES.map(([p]) => `planet-${p}`), 'soft'].sort());
     expect(tokens.get('ground')).toEqual({ light: '#f4efe2', dark: '#1c1a16' });
     expect(tokens.get('ink')).toEqual({ light: '#22201c', dark: '#efe8d6' });
     // Honey, and the marks on honey and on her ground, are the same on both sheets.
+    // So are the planets' hues, the Almanac's alone.
+    for (const [p] of PLANET_HUES) expect(tokens.get(`planet-${p}`)!.light, p).toBe(tokens.get(`planet-${p}`)!.dark);
     for (const same of ['honey', 'on-honey', 'on-her']) expect(tokens.get(same)!.light, same).toBe(tokens.get(same)!.dark);
   });
 
@@ -52,6 +65,10 @@ describe('the sheet’s colours (ADR 0024; #366)', () => {
       ['on-honey', 'honey', 'marks and words on honey: the session’s control, the hive’s cells, selected text'],
     ])('%s on %s meets AA (%s)', (text, ground) => {
       expect(contrast(on(text, sheet), on(ground, sheet))).toBeGreaterThanOrEqual(AA);
+    });
+
+    it('each planet’s line pattern stands from its hue (3:1, a mark not text)', () => {
+      for (const [p, mark] of PLANET_HUES) expect(contrast(on(mark, sheet), on(`planet-${p}`, sheet)), p).toBeGreaterThanOrEqual(3);
     });
 
     it('the marks on every shell’s ground meet AA at every depth and on her heart', () => {
