@@ -37,13 +37,18 @@ function outline(a: { x: number; y: number }, b: { x: number; y: number }, w: nu
   return [at(-TAIL, w / 2), at(POINT - head, w / 2), at(POINT - head, barb), at(POINT, 0), at(POINT - head, -barb), at(POINT - head, -w / 2), at(-TAIL, -w / 2)].join(' ');
 }
 
+/** One arrow across the edge between the centres `from` and `to`, as heavy as `soldiers` make it: the map's, and the Grimoire's figure of one. */
+export function StrikeArrow({ from, to, soldiers, edge }: { from: { x: number; y: number }; to: { x: number; y: number }; soldiers: number; edge?: string }) {
+  return <polygon class="arrow" data-arrow={edge} data-weight={edge === undefined ? undefined : weightOf(soldiers).toFixed(2)} points={outline(from, to, weightOf(soldiers))} />;
+}
+
 export function Arrows({ map, at }: { map: MapReading; at: string }) {
   const edges = strikesAt(map, at);
   if (edges.length === 0) return null;
   return (
     <g class="arrows" data-arrows={at} aria-hidden="true">
       {edges.map((e) => (
-        <polygon key={`${e.from}>${e.to}`} class="arrow" data-arrow={`${e.from}>${e.to}`} data-weight={weightOf(e.soldiers).toFixed(2)} points={outline(centreOf(e.from), centreOf(e.to), weightOf(e.soldiers))} />
+        <StrikeArrow key={`${e.from}>${e.to}`} from={centreOf(e.from)} to={centreOf(e.to)} soldiers={e.soldiers} edge={`${e.from}>${e.to}`} />
       ))}
     </g>
   );

@@ -14,7 +14,7 @@ import { f2, hexAt } from './mapArt';
 import { counted, type HuskReading, type MapReading } from './mapReading';
 
 /** How far past the edge, into her cell, an edge's count stands: behind the middle of an edge at her cell's side; on a slanted edge, less far in and this far along it, toward her cell's side. */
-const COUNT_IN = 2.9;
+export const COUNT_IN = 2.9;
 /** On a slanted edge the disc stands in her cell's corner, its rim on the seam, so the widest time a cell is written (`99:59`) is clear of it (#388). */
 const COUNT_SLANT = { in: 1.6, along: 3.65 };
 /** The disc's radius, in map units. */

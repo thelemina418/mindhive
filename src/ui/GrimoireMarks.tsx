@@ -10,7 +10,8 @@
  */
 import type { ComponentChildren } from 'preact';
 import { shellOf, SHELLS, TUNING, topLevel, type BuildingKind, type EliteKind, type GameState, type Shell, type Yield } from '../engine/engine';
-import { Due, EdgeCount, HuskFlight } from './FrontMarks';
+import { StrikeArrow } from './Arrows';
+import { COUNT_IN, Due, EdgeCount, HuskFlight } from './FrontMarks';
 import { Bite, Elite, PencilRing, Picked, Rally, Traces, Walls } from './frontArt';
 import { MAP_PLATE, type Page } from './grimoireEntries';
 import { BeeFigure, Building, Drops, hex, HiveHeart, honeyAt, NUMBER_Y, Pips, ShellHeart } from './mapArt';
@@ -71,7 +72,7 @@ const ELITES: readonly { kind: EliteKind; name: string; reads: string }[] = [
 const CASTES: readonly { caste: Caste; name: string; reads: string }[] = [
   { caste: 'worker', name: 'Worker', reads: 'a dot' },
   { caste: 'builder', name: 'Builder', reads: 'a diamond' },
-  { caste: 'soldier', name: 'Soldier', reads: 'a dart, pointing where it strikes' },
+  { caste: 'soldier', name: 'Soldier', reads: 'a dart, pointing where it strikes · in a line at the edge it strikes across' },
 ];
 
 /** A bee mark standing in the middle of a cell. */
@@ -127,6 +128,7 @@ export function marksOf(page: Page, state: GameState): readonly Mark[] {
             </Cell>
           )),
         },
+        { name: 'A level being built', reads: 'the next pip a ring · filled as the builders’ work lands', draw: <Cell held hue={hue}><Pips level={1} next={0.4} /></Cell> },
       ];
     case 'Warmth':
       return [
@@ -195,16 +197,22 @@ export function marksOf(page: Page, state: GameState): readonly Mark[] {
           ),
         },
         {
-          name: 'Soldiers striking / how many may',
-          reads: 'written on an edge struck across by fewer than may',
+          name: 'Soldiers at an edge',
+          reads: 'a line of darts on the hive’s side of the edge they strike across, pointing in · each jabs as its strike lands',
           cells: EDGE / BOX + 1,
-          draw: [
-            <Cell key="h" held hue={hue} />,
-            <g key="s" transform={`translate(${EDGE} 0)`}>
-              <Cell hue={hue} />
-            </g>,
-            <EdgeCount key="e" x={EDGE / 2} y={0} soldiers={2} may={TUNING.castes.perEdge} />,
-          ],
+          draw: [...pair(hue), <g key="l" class="line">{[-3.6, 0, 3.6].map((y) => bee('soldier', 10, EDGE / 2 - 2.6, y))}</g>],
+        },
+        {
+          name: 'Soldiers striking / how many may',
+          reads: 'written just inside her cell, behind an edge struck across by fewer than may',
+          cells: EDGE / BOX + 1,
+          draw: [...pair(hue), <EdgeCount key="e" x={EDGE / 2 + COUNT_IN} y={0} soldiers={2} may={TUNING.castes.perEdge} />],
+        },
+        {
+          name: 'Pointed at',
+          reads: 'an arrow across each edge striking the cell · heavier for more soldiers · it takes the count’s place',
+          cells: EDGE / BOX + 1,
+          draw: [...pair(hue), <g key="a" class="arrows"><StrikeArrow from={{ x: 0, y: 0 }} to={{ x: EDGE, y: 0 }} soldiers={3} /></g>],
         },
       ];
     case 'Deposit':
@@ -259,6 +267,14 @@ export function marksOf(page: Page, state: GameState): readonly Mark[] {
 /** How far apart two cells that share an edge stand, and a husk's flight in its figure. */
 const EDGE = 10 * Math.sqrt(3);
 const FLIGHT = 40;
+
+/** A cell of the hive's and a cell of hers across one edge: the ground of the Front page's figures. */
+const pair = (hue: string) => [
+  <Cell key="h" held hue={hue} />,
+  <g key="s" transform={`translate(${EDGE} 0)`}>
+    <Cell hue={hue} />
+  </g>,
+];
 
 /** A named shell's page: her heart, in her own hue with her own sigil. */
 function shellMark(shell: Shell): Mark {
