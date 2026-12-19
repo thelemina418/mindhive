@@ -42,7 +42,7 @@ export { aimInEffect, byRally, nearestRally, rallyInEffect, scattered } from './
 export { allowance, buildingLevel, buildingsReadout, kindsHeld, levelsOf, points, pointsUsed, showsBuildings, siteLine, siteWaits, topLevel, type KindItem } from './buildings';
 export { championPrice, championsReadout, mayTrain, showsChampions } from './champions';
 export { championEdges, championPost, championPostNow, championsAtWork, type Closed } from './champion-post';
-export { levelRows, mayOrderLevel, mayUnorderLevel, type LevelRow } from './build-up';
+export { levelRows, mayOrderLevel, nextLevelCost, mayUnorderLevel, type LevelRow } from './build-up';
 export { mayMove, mayPlace, placedAs } from './placement';
 export { bees, buildersNow, cellHoneyRate, harvestOrderOf, hatchingNow, honeyRate, layingNow, nursedNow, nursesHatching, posts, shellRecoveryOn, strikePlanOf, strikes, warmth, type Bees, type Post } from './hive';
 export { casteReadout, cellRoom, edgesOf, mayMoveBees, mayWant, room, showsNurses, wantOf, wholeBees, type CasteReadout, type Room } from './caste-mix';
@@ -73,7 +73,7 @@ export { begin, highestNumberedOpen, ladderReadout, shellReadout, type ShellRead
 export { queenReadout, type PowerReadout } from './queen-readout';
 export { MOST_LEVELS, POWER_NAMES } from './queen';
 export { isVowId, showsVows, unwalled, vowBrood, vowReadout, vowsNow, type VowReadout } from './vows';
-export { builderWork, honeyPerWorker, levelPrice, levelsCovered, levelsPrice, strengthFactor, strikePerSoldier, waxPerWorker } from './strength';
+export { builderWork, factorAt, honeyPerWorker, levelPrice, levelsCovered, levelsPrice, strengthFactor, strikePerSoldier, waxPerWorker } from './strength';
 export { alarmOf, byWax, chandleryLevels, huskEvery, huskTakes, layRate, scaffoldPrice, startToHer, struckWalls, takenWalls, wallsCap, wallsFull, wallsKept, wallsOn, type Laying } from './husks';
 export { kindsOffered, mayBuyLevel, SEVERAL, showsStrength, strengthReadout, type LevelReadout, type Levels, type Per, type StrengthReadout } from './buying';
 export { wholeMinutes } from './minutes';

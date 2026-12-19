@@ -6,6 +6,7 @@ import {
   advanceTo,
   apply,
   buildersNow,
+  factorAt,
   hatchingNow,
   honeyRate,
   initialState,
@@ -181,6 +182,16 @@ describe('the strength readout (spec 05, Made exact #343)', () => {
     const brood = one('brood');
     expect((second(brood).hive.brood - brood.hive.brood) * 3600).toBeCloseTo(row(s, 'brood').after, 9);
     expect(rates(one('stingers')).strike).toBeCloseTo(row(s, 'stingers').after, 9);
+  });
+
+  it('reads what a kind multiplies its rate by now and at the next level, as play multiplies it (#407): ×1.10 → ×1.15 at level 2', () => {
+    expect([0, 1, 2, 10].map(factorAt)).toEqual([1, 1.05, 1.1, 1.5]);
+    const s = { ...striking(), strength: at('foragers', 2) };
+    const r = row(s, 'foragers');
+    expect(r).toMatchObject({ level: 2, factor: factorAt(2), nextFactor: factorAt(3) });
+    // The rate now and after the level stand as the factors do: the same base under both.
+    expect(r.after / r.before).toBeCloseTo(r.nextFactor / r.factor, 12);
+    expect(rates(s).honey).toBeCloseTo(rates(striking()).honey * r.factor, 9);
   });
 
   it('disables five while the honey covers fewer, and all while it covers none', () => {

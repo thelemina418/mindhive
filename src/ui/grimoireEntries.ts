@@ -185,7 +185,7 @@ export const ENTRIES: Readonly<Record<Concept, Entry>> = {
   Brood: {
     title: 'Brood',
     body: [
-      'The hive’s bees as a count that grows by itself, a fraction at a time, faster the more ground the hive holds. Each bee hatches to the caste mix.',
+      'The hive’s bees as a count that grows by itself, a fraction at a time, faster the more ground the hive holds. Each bee hatches to the caste mix. The hatching a minute stands beside the bee count at the top.',
       `Brood is also a kind of strength. Each level adds ${PER_LEVEL} to the hatching, the nurses’ part with it, so more bees come out on the map.`,
     ],
   },

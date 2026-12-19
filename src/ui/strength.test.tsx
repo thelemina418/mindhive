@@ -81,7 +81,8 @@ describe('the Strength group (spec 05, Made exact #343; #368)', () => {
     expect(app.host.state.value.honey.toNumber()).toBe(160);
     // 6 workers × 0.1 honey; 2 builders × 1 work; 4 soldiers at warmth 0.7, 2.8 strike, her holds as played (#344); 1 bee in 300 s
     // is 12 an hour. A level adds 5% of each. Her starting walls stand full, so no bee lays wax yet: 5% more of nothing is nothing.
-    expect(rows(app.root)).toEqual(['Foragers · 0 · honey +5%', 'Craft · 0 · building +5%', 'Stingers · 0 · strike +5%', 'Brood · 0 · hatching +5%', 'Wax processing · 0 · wax +5%']);
+    // Each says what its levels do and what the next makes it (#407): none held, ×1.00, the next ×1.05.
+    expect(rows(app.root)).toEqual(['Foragers · 0 · honey +5% · ×1.00 → ×1.05', 'Craft · 0 · building +5% · ×1.00 → ×1.05', 'Stingers · 0 · strike +5% · ×1.00 → ×1.05', 'Brood · 0 · hatching +5% · ×1.00 → ×1.05', 'Wax processing · 0 · wax +5% · ×1.00 → ×1.05']);
     // On Lilith: 88 a level, written beside each row; 88 + 132 + 198 + 297 + 446 for five; 160 honey covers one.
     expect([...panel(app.root)!.querySelectorAll('.strength-price')].map((p) => text(p))).toEqual(['88 honey', '88 honey', '88 honey', '88 honey', '88 honey']);
     // Honey is drawn before each price (#384), a cell of comb, and said in words.
@@ -107,7 +108,7 @@ describe('the Strength group (spec 05, Made exact #343; #368)', () => {
     button(app.root, 'Foragers').click();
     app.pass(16);
     expect(app.host.state.value.strength.levels.foragers).toBe(1);
-    expect(rows(app.root)[0]).toBe('Foragers · 1 · honey +5%');
+    expect(rows(app.root)[0]).toBe('Foragers · 1 · honey +5% · ×1.05 → ×1.10');
     // The next level's price rose by half: 88 × 1.5.
     expect(text(panel(app.root)!.querySelector('.strength-price'))).toBe('132 honey');
     expect(app.host.state.value.honey.toNumber()).toBe(before.toNumber() - 88);

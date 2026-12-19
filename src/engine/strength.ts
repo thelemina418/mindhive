@@ -11,8 +11,11 @@ import { optionsHeld } from './options';
 import { rateFactor, type Blessed } from './blessings';
 import type { GameState, Strength, StrengthKind } from './state';
 
-/** What `strength`'s levels of `kind` multiply the one rate it names by: `1 + adds × level`, a level adding the same share of the base each time. */
-export const strengthFactor = (strength: Strength, kind: StrengthKind): number => 1 + TUNING.strength.adds * strength.levels[kind];
+/** What `level` levels of a kind multiply the one rate it names by: `1 + adds × level`, a level adding the same share of the base each time. */
+export const factorAt = (level: number): number => 1 + TUNING.strength.adds * level;
+
+/** What `strength`'s levels of `kind` multiply the one rate it names by (`factorAt`). */
+export const strengthFactor = (strength: Strength, kind: StrengthKind): number => factorAt(strength.levels[kind]);
 
 /** A kind's first level on `shell`: Propylaia's or Lilith's own (`strength.first`), past her Lilith's × the shell's prices. */
 const firstLevel = (shell: Shell): number => {

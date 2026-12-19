@@ -64,14 +64,14 @@ describe('the Inspector of the tended hive (#348, #382)', () => {
     // A new game: alarm 0, a husk every 240 s taking 100 wax. What the next step brings is the panel's.
     const lines = inspectorLines(lilith(), heartOf(shellById('lilith')));
     expect(lines[0]).toBe('Lilith’s heart · depth 17');
-    expect(rowOf(lines, 'Her alarm')).toBe('Her alarm · 0 · a husk every 240 s · takes 100 wax');
+    expect(rowOf(lines, 'Alarm')).toBe('Alarm · 0 · a husk every 240 s · takes 100 wax');
     expect(rowOf(lines, 'Next step')).toBeUndefined();
   });
 
   it('gives her alarm only on her heart, and none on Propylaia', () => {
-    expect(rowOf(inspectorLines(lilith(), '1,0'), 'Her alarm')).toBeUndefined();
+    expect(rowOf(inspectorLines(lilith(), '1,0'), 'Alarm')).toBeUndefined();
     const propylaia = advanceTo(initialState(0), 0);
-    expect(rowOf(inspectorLines(propylaia, heartOf(shellById('propylaia'))), 'Her alarm')).toBeUndefined();
+    expect(rowOf(inspectorLines(propylaia, heartOf(shellById('propylaia'))), 'Alarm')).toBeUndefined();
   });
 
   it('makes a building its cell’s heading with its level, and says what it gives', () => {

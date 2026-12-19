@@ -6982,3 +6982,23 @@ From the author's playtest: the Almanac was left in the older, plainer look. It 
 - The page scrolled at 1280×800 before (a month's history) and still does.
 
 No pace moved (UI only; the pace set was not run).
+
+### #407 items 1 to 5: Alarm, the hatching a minute, a level's price, the top level kept, what strength does
+
+From the author's playtest (round four of the tended hive).
+
+- **Built**:
+  - **`Alarm`** is the alarm's label in the Front group, the Inspector's line on her heart and the Grimoire's mark key (was `Her alarm`). Prose about her alarm keeps its pronoun.
+  - **The hatching a minute in the top strip.** `ledgerLines` (`inspect.ts`) gains `hatching`, `+0.2/min`, from `nextBee`'s `each` (`perMinute`, `perSecond`'s rounding); null while none hatches or once the shell has fallen, and nothing is then written. `App.tsx` writes it beside the bee count as the honey's rate stands beside its figure, both slots' values in soft ink with the figure in ink. The bees' slot reserves `+99.9/min` (`layout.css`), so the rate gaining a digit moves nothing.
+  - **A level's price before it is ordered.** `nextLevelCost(kind, level)` (`build-up.ts`) gives the next level's work and honey (`TUNING.raising`), null at the top. `levelRows` reads every row with them (`nursery · level 1 of 3 · work 0/300 · 600 honey`). `BuildUp.tsx` writes the honey small under the level bars (`.level-lead`, `.level-price`, `buildings.css`) and the work in the count's place (`0 / 300`) from the start, not only once ordered.
+  - **A building at its top level keeps its row** (`nursery · level 3 of 3 · top`): every segment filled, `top` in the count's place, no price and no −/+; the price's line and the steps' place are kept, empty, so its bar stands with the others. This replaces #384's "a building at its top level has no row".
+  - **What strength does.** `factorAt(level)` (`strength.ts`) is `1 + adds × level`, which `strengthFactor` now reads; `LevelReadout` gains `factor` and `nextFactor`. `Strength.tsx` writes them on a small line under each kind's name with the rate's word (`honey ×1.60 → ×1.65`), `factorLine`.
+- **Improvised**:
+  - **Per minute, not a bee every M:SS.** `+0.2/min` reads as the honey's `+0.6/s` beside it and scales from a bee in five minutes to many a minute without changing form; under a tenth it goes to the hundredth, as `perSecond` does.
+  - **The strength factors on a line of their own.** No one-line arrangement fit them: the effect's column was 67 px at 1280 and 3 px at 1024, where `×1.60 → ×1.65` takes 82. Each kind is now its row and a 0.6875rem line under it (some 14 px a kind); the panel at 1280×800 with three buildings ends some 150 px short of its foot. On a phone the line stays beside the name, as before. The word (`honey`) now shows at every width.
+  - **The level's honey under its bar, not beside it.** Beside it the bars had 19 px at 1280 and none at 1024; under them, inside the row's height, the bars keep the whole place. Each row's price line is kept, empty at the top, so the bars stand at one height.
+  - **`top` in the count's place**, soft, where the work's numbers stand on the other rows.
+  - **The Grimoire says only the hatching's new place** (Brood). Its Building and Strength entries are at the 80-word cap, and their prices and `+5%` already say what the rows now show.
+  - **The bees' slot now runs past its caption and figure.** It reserves the rate's run, and the caste mix under it is as wide as the slot (#388). At 390 px a six-figure honey with its rate now sends the bees to the next line, the strip's designed fallback; the habit's name under the clock is clipped no more than it was.
+- **Checks**: `npm run measure -- --layout` passed (nothing moved or resized). The strip and panel were looked at by eye at 390, 1024 and 1280 px.
+- Pace: nothing moved (`factorAt` gives the same factor as before; the pace set was not run).

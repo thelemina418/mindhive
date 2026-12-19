@@ -143,6 +143,13 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves, h
                   <span class="sep"> · </span>
                   <span class="value">
                     <span class="figure">{ledger.bees}</span>
+                    {/* The hatching rate, as the honey's rate beside its figure (#407); its place kept while none hatches. */}
+                    {ledger.hatching !== null && (
+                      <>
+                        {' · '}
+                        <span class="rate">{ledger.hatching}</span>
+                      </>
+                    )}
                     {/* The caste mix, under the count. */}
                     <MixStrip state={s} />
                   </span>

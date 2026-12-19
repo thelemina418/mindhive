@@ -268,7 +268,7 @@ export function marksOf(page: Page, state: GameState): readonly Mark[] {
           ],
         },
         { name: 'Her bite', reads: 'a notch in her hue · the cell would not stand the next husk', draw: <Cell held hue={hue}><Bite edge={0} /></Cell> },
-        { name: 'Her alarm', reads: 'ticks round her sigil · the steps reached inked heavy', draw: <Cell heart hue={hue}><ShellHeart strokes={look.sigil} fallen={false} alarm={{ steps: 6, of: 15 }} /></Cell> },
+        { name: 'Alarm', reads: 'ticks round her sigil · the steps reached inked heavy', draw: <Cell heart hue={hue}><ShellHeart strokes={look.sigil} fallen={false} alarm={{ steps: 6, of: 15 }} /></Cell> },
         {
           name: 'Time to her next husk',
           reads: 'written in her heart',

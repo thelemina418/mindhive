@@ -96,7 +96,7 @@ describe('the Queen powers in the bivouac (spec 06, UI)', () => {
     await app.click('Take flight');
     expect(group(app.root, 'Queen powers')).toBeNull();
     // Fecund 1: 12 × 1.5 = 18 bees, builders in proportion 2 × 1.5 = 3; of the 15 left round(40% × 15) = 6 soldiers, 9 workers.
-    expect(ledger(app.root, 'Bees')).toBe('Bees · 18');
+    expect(ledger(app.root, 'Bees')).toMatch(/^Bees · 18 · \+[\d.]+\/min$/);
     expect(rowReads(app.root.querySelector('[aria-label="Bees"]')).map((o) => o?.split(' · ').slice(0, 3).join(' · '))).toEqual(['Soldiers · 40% · 6', 'Workers · 9 · room 16', 'Builders · 3 · room 4']);
     (app.root.querySelector(`[data-cell="${HEART}"]`) as SVGElement).dispatchEvent(new MouseEvent('click', { bubbles: true }));
     await Promise.resolve();

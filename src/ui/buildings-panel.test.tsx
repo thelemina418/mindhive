@@ -214,15 +214,15 @@ describe('the build-up order in the Build group (spec 04, The tended hive, Level
 
   it('gives each standing building with levels its row, and puts a level into the order or takes one out with its + and −', () => {
     const app = play((s) => ({ ...s, buildings: { '1,0': 'nursery', '0,1': 'comb' }, strength: { ...s.strength, points: 1 } }));
-    // The comb has one level: no row.
-    expect(levels(app.root)).toEqual(['nursery · level 1 of 3']);
+    // The comb has one level: no row. The nursery's next level's price is read before any is ordered (#407).
+    expect(levels(app.root)).toEqual(['nursery · level 1 of 3 · work 0/300 · 600 honey']);
     expect(step(app.root, 'Order one level fewer for the nursery at 1,0').disabled).toBe(true);
     step(app.root, 'Order a level for the nursery at 1,0').click();
     app.pass(16);
     step(app.root, 'Order a level for the nursery at 1,0').click();
     app.pass(16);
     expect(app.host.state.value.orders.buildUp).toEqual(['1,0', '1,0']);
-    expect(levels(app.root)).toEqual(['nursery · level 1 of 3 · 2 ordered · work 0/300 · 1st']);
+    expect(levels(app.root)).toEqual(['nursery · level 1 of 3 · 2 ordered · work 0/300 · 600 honey · 1st']);
     // Its top level ordered: no more.
     expect(step(app.root, 'Order a level for the nursery at 1,0').disabled).toBe(true);
     step(app.root, 'Order one level fewer for the nursery at 1,0').click();
@@ -243,7 +243,7 @@ describe('the build-up order in the Build group (spec 04, The tended hive, Level
     app.pass(60_000);
     // In the session the row stays, its work live and its −/+ gone, their room kept (ADR 0025, #386).
     const working = levels(app.root)[0]!;
-    expect(working).toMatch(/^lodge · level 1 of 3 · 1 ordered · work \d+\/300 · 1st$/);
+    expect(working).toMatch(/^lodge · level 1 of 3 · 1 ordered · work \d+\/300 · 600 honey · 1st$/);
     expect(Number(working.match(/work (\d+)/)![1])).toBeGreaterThan(0);
     expect(panel(app.root)!.querySelectorAll('button')).toHaveLength(0);
     // The steps' place is the row's own column, so it stays with nothing in it.
@@ -252,9 +252,9 @@ describe('the build-up order in the Build group (spec 04, The tended hive, Level
     expect(panel(app.root)!.querySelectorAll('.building-level .steps button')).toHaveLength(2);
     app.host.dispatch({ type: 'beginFocus', habit: 'h1', minutes: 50, at: app.host.state.value.clock! });
     for (let m = 0; m < 50 && app.host.state.value.buildingLevels['1,0']?.level !== 2; m++) app.pass(MIN);
-    expect(levels(app.root)).toEqual(['lodge · level 2 of 3']);
+    expect(levels(app.root)).toEqual(['lodge · level 2 of 3 · work 0/900 · 2400 honey']);
     tend();
-    expect(levels(app.root)).toEqual(['lodge · level 2 of 3']);
+    expect(levels(app.root)).toEqual(['lodge · level 2 of 3 · work 0/900 · 2400 honey']);
   });
 });
 
@@ -302,12 +302,27 @@ describe('the Build group in marks and bars (ADR 0025; #384)', () => {
     expect(row(app.root, '1,0').querySelector('.kind-mark .building.nursery')).not.toBeNull();
   });
 
-  it('leaves a building out of the order no numbers and no turn, no segment filled past those built', () => {
+  it('gives a building out of the order its next level’s price, the builders’ work and the honey, and no turn, no segment filled past those built (#407)', () => {
     const app = play((s) => ({ ...s, buildings: { '1,0': 'armoury' } }));
     expect(bars(app.root, '1,0')).toEqual(['built', 'none', 'none']);
-    expect(text(row(app.root, '1,0').querySelector('.count'))).toBe('');
+    expect(text(row(app.root, '1,0').querySelector('.count'))).toBe('0 / 300');
+    expect(text(row(app.root, '1,0').querySelector('.level-price'))).toBe('600');
+    expect(row(app.root, '1,0').querySelector('.level-price .honey-mark')).not.toBeNull();
+    expect(row(app.root, '1,0').getAttribute('aria-label')).toBe('armoury · level 1 of 3 · work 0/300 · 600 honey');
     expect(row(app.root, '1,0').querySelector('.turn')).toBeNull();
     expect(row(app.root, '1,0').querySelector('.level-bars b')).toBeNull();
+  });
+
+  it('keeps a building at its top level its row, read as at its top: every segment built, `top`, no price and no −/+ (#407)', () => {
+    // Set by hand: play takes a session's building to reach a top level.
+    const app = play((s) => ({ ...s, buildings: { '1,0': 'nursery', '0,1': 'lodge' }, buildingLevels: { '0,1': { level: 3, work: 0 } }, strength: { ...s.strength, points: 1 } }));
+    expect([row(app.root, '1,0'), row(app.root, '0,1')].map((r) => r.getAttribute('aria-label'))).toEqual(['nursery · level 1 of 3 · work 0/300 · 600 honey', 'lodge · level 3 of 3 · top']);
+    expect(bars(app.root, '0,1')).toEqual(['built', 'built', 'built']);
+    expect(text(row(app.root, '0,1').querySelector('.count'))).toBe('top');
+    expect(text(row(app.root, '0,1').querySelector('.level-price'))).toBe('');
+    // Its steps' place is kept, empty, so its bar ends where the others' do.
+    expect(row(app.root, '0,1').querySelector('.steps')?.childElementCount).toBe(0);
+    expect(row(app.root, '1,0').querySelectorAll('.steps button')).toHaveLength(2);
   });
 });
 

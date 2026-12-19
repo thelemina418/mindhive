@@ -207,6 +207,32 @@ button:disabled .honey-mark polygon {
   inset: -1.4px auto -1.4px -1.4px;
 }
 
+/* The bar's place in a build-up row (#407): the level bars, and under them, small, the honey the next level takes, both inside the row's height. The price's line is kept at a building's top, empty, so every row's bars stand at one height. */
+.level-lead {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.1875rem;
+  min-width: 0;
+}
+
+.level-price {
+  display: flex;
+  align-items: center;
+  gap: 0.125rem;
+  height: 0.625rem;
+  font-size: 0.625rem;
+  line-height: 1;
+  font-variant-numeric: tabular-nums lining-nums;
+  color: var(--soft);
+  white-space: nowrap;
+}
+
+.level-price .honey-mark {
+  width: 0.5625rem;
+  height: 0.5625rem;
+}
+
 /* A strength kind: the mark of what it strengthens, its name, its level, what a level gives, the next level's price, then one, five and all the honey covers. The mark and the name stand in the panel's places; the kinds share the rest of their columns, the names' as wide as the longest. */
 .strength-kinds {
   display: grid;
@@ -223,8 +249,9 @@ button:disabled .honey-mark polygon {
   grid-column: 1 / -1;
   display: grid;
   grid-template-columns: subgrid;
+  /* The row, then what its levels do on a small line of its own under the name (#407). */
+  grid-template-rows: var(--row) auto;
   align-items: center;
-  height: var(--row);
   font-size: 0.8125rem;
   white-space: nowrap;
 }
@@ -246,18 +273,20 @@ button:disabled .honey-mark polygon {
 }
 
 .strength-readout .effect {
+  grid-row: 2;
+  grid-column: 2 / -1;
   overflow: hidden;
   text-overflow: ellipsis;
-  padding-left: 0.125rem;
+  margin-top: -0.1875rem;
+  padding-bottom: 0.25rem;
   color: var(--soft);
-  font-size: 0.75rem;
+  font-size: 0.6875rem;
+  line-height: 1;
 }
 
-/* A narrow window: the row has no room for the rate's word; the kind's mark and name stand for it. */
-@media (max-width: 72rem) and (min-width: 48rem) {
-  .strength-readout .effect {
-    visibility: hidden;
-  }
+/* What the levels held do and what the next makes it (#407): figures, so they stand in line from row to row. */
+.strength-readout .factor {
+  font-variant-numeric: tabular-nums lining-nums;
 }
 
 /* What a level adds, beside the Strength group's caption: ink, where the caption is soft. */
@@ -266,7 +295,9 @@ button:disabled .honey-mark polygon {
   white-space: nowrap;
 }
 
+/* Placed by column: the line under the name leaves the fourth column empty on the row. */
 .strength-price {
+  grid-column: 5;
   flex: none;
   display: inline-flex;
   align-items: center;
@@ -278,6 +309,7 @@ button:disabled .honey-mark polygon {
 
 /* The three buys, close set, so what a level gives keeps its room. */
 .panel .strength-buys {
+  grid-column: 6;
   gap: 0.125rem;
 }
 
