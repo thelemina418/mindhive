@@ -15,7 +15,7 @@ import { COUNT_IN, Due, EdgeCount, HuskFlight } from './FrontMarks';
 import { Bite, ChangeRing, Elite, PencilRing, Picked, Rally, Traces, Walls } from './frontArt';
 import { MAP_PLATE, type Page } from './grimoireEntries';
 import { BeeFigure, Building, Drops, fullOn, hex, HiveHeart, honeyAt, NUMBER_Y, Pips, ShellHeart } from './mapArt';
-import { TIERS, type Caste } from './marks';
+import { TIERS, type Caste, type Tier } from './marks';
 import { HeartHatching } from './NextBee';
 import { heartFill, lookOf, shellDark, shellFill } from './sigils';
 
@@ -77,9 +77,9 @@ const CASTES: readonly { caste: Caste; name: string; reads: string }[] = [
 ];
 
 /** A bee mark standing in the middle of a cell. */
-const bee = (caste: Caste, tier: 1 | 10 | 100 = 10, x = 0, y = 0) => (
+const bee = (caste: Caste, tier: Tier = 10, x = 0, y = 0, count = 1) => (
   <g class={`bee ${caste} t${tier}`} transform={`translate(${x} ${y})`}>
-    <BeeFigure caste={caste} tier={tier} />
+    <BeeFigure caste={caste} tier={tier} count={count} />
   </g>
 );
 
@@ -176,9 +176,9 @@ export function marksOf(page: Page, state: GameState): readonly Mark[] {
     case 'Bee':
       return [
         {
-          name: 'One · ten · a hundred',
-          reads: 'small · large · ringed',
-          draw: <Cell held hue={hue}>{[...TIERS].reverse().map((tier, i) => bee('worker', tier, (i - 1) * 5.2 - 0.6))}</Cell>,
+          name: 'One · five · ten · fifty · a hundred',
+          reads: 'small · small, ringed · large · large, a broken ring · large, ringed',
+          draw: <Cell held hue={hue}>{[...TIERS].reverse().map((tier, i) => (i < 3 ? bee('worker', tier, (i - 1) * 4.4, -2.6) : bee('worker', tier, (i - 3.5) * 5.6, 2.8)))}</Cell>,
         },
       ];
     case 'Caste':
@@ -186,7 +186,7 @@ export function marksOf(page: Page, state: GameState): readonly Mark[] {
     case 'Nurse':
       return [{ name: 'Nurse', reads: 'a square', draw: <Cell held hue={hue}>{bee('nurse')}</Cell> }];
     case 'Champion':
-      return [{ name: 'Champion', reads: 'a star · each drawn singly', draw: <Cell held hue={hue}>{[-2.4, 2.4].map((x) => bee('champion', 1, x))}</Cell> }];
+      return [{ name: 'Champions', reads: 'a star · how many beside it', draw: <Cell held hue={hue}>{bee('champion', 1, 0, 0, 3)}</Cell> }];
     case 'Harry':
       return [
         {

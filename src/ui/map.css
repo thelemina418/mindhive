@@ -88,10 +88,14 @@
   font-size: 2.5px;
 }
 
-/* The time to her next husk, at the foot of her heart. */
+/* The time to her next husk, at the foot of her heart: her hue, a husk's dart before it (#418), so it is never read as the heart's own time to fall above it. */
 :is(.map, .map-key) .number.due {
   fill: var(--on-her);
   font-size: 2.3px;
+}
+
+:is(.map, .map-key) .due-dart {
+  fill: var(--on-her);
 }
 
 /* A deposit's drops: small hexagons in outline at the head of the cell. */

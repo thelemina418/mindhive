@@ -7152,3 +7152,21 @@ The nectary is used, from Samael's attempt on. 173 sessions.
 - **The seed tells one map from another.** An imported save of the same attempt keeps its selection, as its cells are the same.
 
 Pace: nothing moved (no engine change).
+
+### #418 items 2 to 4: soldiers keep their size; the champions one star and a number; her next husk told from her heart's time
+
+**Built**:
+- `src/ui/stacks.ts`: tiers 1, 5, 10, 50 and 100 (`TIERS`). `FLOOR` is 0.85, where it was 0.5. A line or a stack drops its small change a tier at a time before it is drawn under `FLOOR`. A row of the middle's stack may hold several tiers (`marksOf`, `rowsOf`), so 67 workers are `50 10 5 1 1`, all of them, at 0.89. A line may stand two ranks of tens deep (`DEEP` 5.8, was 4.4). The champions are one mark with a `count`, in their line or in the middle; `Want` and `Mark` carry `count`.
+- `src/ui/mapArt.tsx`'s `BeeFigure`: a five is a one in a small ring, a fifty a ten in a broken ring (`map-bees.css`), and a hundred is unchanged. The champions' star stands left, with their number at its right in the mark colour, haloed in the ground. Nothing is written for one champion.
+- `src/ui/FrontMarks.tsx`'s `Due`: her next husk's time now has a husk's dart before it, in her hue (`.due-dart`), at the foot of her heart. The time her heart has left to fall keeps its place and ink.
+- The Grimoire's Bee page draws all five tiers, and its Champion page draws one star with 3 beside it.
+- `DESIGN.md` and `.impeccable/design-full.md` have the Tier Rule and the Four Numbers Rule rewritten to match.
+
+**Improvised**:
+- **The middle's stack took the floor too, not only the lines.** The author's note was soldiers in a crowded cell, and the middle has soldiers with nothing to strike. Mixed-tier rows keep it from losing more than it did at the old floor.
+- **The largest marks may still shrink.** A line of about 200 or more at one edge is drawn under 0.85 (260 soldiers: 0.8). These counts are rare by Lilith. A 500 tier would be the next step if they come up.
+- **The champions' count is a count of bees, not a fifth reading.** The Four Numbers Rule says so in both design files.
+
+Checks: `npm run measure -- --record` passed. Not looked at by eye in a browser.
+
+Pace: nothing moved (no engine change).

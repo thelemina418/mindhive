@@ -1,27 +1,32 @@
 /**
  * Where a post's bees stand in its cell (ADR 0025, Soldiers stand at the
  * edge; `marks.ts` carries the marks between posts). Each caste's count is
- * counted out like change, in hundreds, tens and ones, a mark each; a
- * champion each drawn singly.
+ * counted out like change, in hundreds, fifties, tens, fives and ones, a
+ * mark each; the champions as one star with their number beside it (#418).
  * Soldiers line each edge they strike across, on the hive's side of it and
  * facing in, as many as the strike gives that edge (`Line`); the champions
  * stand in the line of the edge they add to. Soldiers that harry stand
  * across the edge, on her side of it. Everything else keeps the cell's
  * middle: workers, builders, nurses and the soldiers with nothing to strike,
  * a block per caste, in the room the lines leave.
- * Nothing covers anything else: a line or a stack too large for its room is
- * drawn smaller, all of it by the same amount, and past `FLOOR` without its
- * small change. Pure.
+ * Nothing covers anything else: a line or a stack too large for its room
+ * leaves out its small change before it is drawn under `FLOOR`, so a bee
+ * keeps about one size however many share its cell (#418); only a count
+ * too large even for its largest marks is drawn smaller still. Pure.
  */
 import { R } from './geometry';
 
 export type Caste = 'worker' | 'builder' | 'soldier' | 'nurse' | 'champion' | 'harrier';
-export type Tier = 1 | 10 | 100;
+export type Tier = 1 | 5 | 10 | 50 | 100;
 
 /** The castes in a post's stack, in the order their blocks stand. Harriers stand apart, across the edge. */
 export const CASTES: readonly Caste[] = ['soldier', 'champion', 'worker', 'builder', 'nurse'];
 export const NO_BEES: Readonly<Record<Caste, number>> = { worker: 0, builder: 0, soldier: 0, nurse: 0, champion: 0, harrier: 0 };
-export const TIERS: readonly Tier[] = [100, 10, 1];
+export const TIERS: readonly Tier[] = [100, 50, 10, 5, 1];
+/** How many tiers under its largest a count may draw: all of them. */
+const ALL = TIERS.length - 1;
+/** Each `keep` a crowded line or stack tries in turn, its small change left out a tier at a time. */
+const KEEPS = Array.from({ length: ALL + 1 }, (_, i) => ALL - i);
 
 export interface Point {
   readonly x: number;
@@ -44,7 +49,7 @@ export interface Aims {
 
 export const NO_AIMS: Aims = { lines: new Map(), harry: new Map() };
 
-/** A mark a post wants: its caste and tier, its place from the cell's centre, the way it faces (degrees clockwise from east: a dart is turned to it, and a line's marks lean that way), the size it is drawn at, and her cell it strikes at (null in the middle and across the edge). */
+/** A mark a post wants: its caste and tier, its place from the cell's centre, the way it faces (degrees clockwise from east: a dart is turned to it, and a line's marks lean that way), the size it is drawn at, her cell it strikes at (null in the middle and across the edge), and the number written beside it (the champions' star; 1 elsewhere, and for one champion, none written). */
 export interface Want {
   readonly post: string;
   readonly caste: Caste;
@@ -53,37 +58,48 @@ export interface Want {
   readonly turn: number;
   readonly size: number;
   readonly edge: string | null;
+  readonly count: number;
 }
 
 /** How far apart a tier's marks stand at full size. */
-export const PITCH: Readonly<Record<Tier, number>> = { 1: 2, 10: 3.3, 100: 5 };
-/** A champion's star is drawn singly and is as wide as a ten. */
-const pitchOf = (caste: Caste, tier: Tier): number => (caste === 'champion' ? PITCH[10] : PITCH[tier]);
+export const PITCH: Readonly<Record<Tier, number>> = { 1: 2, 5: 2.6, 10: 3.3, 50: 5, 100: 5 };
+/** The champions' star is as wide as a ten, and its number beside it as wide again. */
+const pitchOf = (caste: Caste, tier: Tier, count = 1): number => (caste === 'champion' ? PITCH[10] * (count > 1 ? 1.8 : 1) : PITCH[tier]);
+/** How deep a mark stands: its number beside it adds nothing. */
+const deepOf = (caste: Caste, tier: Tier): number => PITCH[caste === 'champion' ? 10 : tier];
 /** Marks to a row, as dice pips, where the cell has the room. */
 const PER_ROW = 3;
 /** The room a stack may take: in the middle of a cell, over its number; or beside the mark in the middle of a cell (a building's, a site's, the Heart's, the rally marker's), to its right. `rows` are the marks to a row it may try, the first where there is room. */
 const ROOM = { open: { w: 12.5, h: 6.2, x: 0, y: -1.3, rows: [PER_ROW, 2, 4, 5, 6] }, low: { w: 4.6, h: 7.6, x: 5, y: -0.9, rows: [2, 1, 3] } } as const;
 /** The gap between castes' blocks. */
 const GAP = 1.2;
-/** The least a stack is drawn at before its small change is left out: under it a one can't be told from the cell's pips. */
-export const FLOOR = 0.5;
+/** The least a stack is drawn at before its small change is left out: a bee keeps about one size however crowded its cell (#418). */
+export const FLOOR = 0.85;
 /** The castes that fight: they take the upper band of a shared cell, the rest the lower. */
 const FIGHTS: ReadonlySet<Caste> = new Set(['soldier', 'champion']);
 
 const degrees = (p: Point | undefined): number => (p ? Math.round((Math.atan2(p.y, p.x) * 180) / Math.PI) : 0);
 
-/** A count as rows of marks: its hundreds, then its tens, then its ones, `perRow` to a row; a champion each singly. `keep` is how many tiers under its largest are drawn: fewer in a cell too crowded for its small change. */
-function rowsOf(caste: Caste, count: number, perRow: number, keep = 2): { tier: Tier; n: number }[] {
-  const rows: { tier: Tier; n: number }[] = [];
+/** A count as its marks, largest first: its hundreds, fifties, tens, fives and ones; the champions one star. `keep` is how many tiers under its largest are drawn: fewer in a cell too crowded for its small change. */
+function marksOf(caste: Caste, count: number, keep = ALL): Tier[] {
+  if (caste === 'champion') return count > 0 ? [1] : [];
+  const marks: Tier[] = [];
   let n = count;
   let left = keep + 1;
-  for (const tier of caste === 'champion' ? ([1] as const) : TIERS) {
+  for (const tier of TIERS) {
     const k = Math.floor(n / tier);
     n -= k * tier;
     if (k === 0 && left > keep) continue;
     if (left-- <= 0) break;
-    for (let i = 0; i < k; i += perRow) rows.push({ tier, n: Math.min(perRow, k - i) });
+    for (let i = 0; i < k; i++) marks.push(tier);
   }
+  return marks;
+}
+
+/** Marks in rows of `perRow`, like dice pips, larger tiers first: a row may hold several tiers (#418). */
+function rowsOf(marks: readonly Tier[], perRow: number): Tier[][] {
+  const rows: Tier[][] = [];
+  for (let i = 0; i < marks.length; i += perRow) rows.push(marks.slice(i, i + perRow));
   return rows;
 }
 
@@ -95,8 +111,8 @@ const ACROSS = APOTHEM + 1.8;
 const ALONG = R * 0.8;
 /** Where a line's front stands from its cell's centre: at the edge, a dart's point just over it. */
 const FACE = APOTHEM + 0.2;
-/** How deep into its cell a line may stand, in ranks one behind another. */
-const DEEP = 4.4;
+/** How deep into its cell a line may stand, in ranks one behind another: two ranks of tens at `FLOOR`. */
+const DEEP = 5.8;
 /** The room kept clear between a line and the stack in the middle. */
 const CLEAR = 0.5;
 
@@ -104,8 +120,8 @@ const CLEAR = 0.5;
 function harrying(post: string, n: number, aim: Point): Want[] {
   let marks: Tier[] = [];
   let k = 1;
-  for (const keep of [2, 1, 0]) {
-    marks = rowsOf('harrier', n, Infinity, keep).flatMap((r) => Array.from({ length: r.n }, () => r.tier));
+  for (const keep of KEEPS) {
+    marks = marksOf('harrier', n, keep);
     k = Math.min(1, ALONG / Math.max(marks.reduce((t, tier) => t + PITCH[tier], 0), 0.01));
     if (k >= FLOOR) break;
   }
@@ -114,13 +130,14 @@ function harrying(post: string, n: number, aim: Point): Want[] {
   return marks.map((tier) => {
     const mid = at + (PITCH[tier] * k) / 2;
     at += PITCH[tier] * k;
-    return { post, caste: 'harrier' as const, tier, slot: { x: aim.x * ACROSS - aim.y * mid, y: aim.y * ACROSS + aim.x * mid }, turn: degrees(aim), size: k, edge: null };
+    return { post, caste: 'harrier' as const, tier, slot: { x: aim.x * ACROSS - aim.y * mid, y: aim.y * ACROSS + aim.x * mid }, turn: degrees(aim), size: k, edge: null, count: 1 };
   });
 }
 
 interface Stood {
   readonly caste: Caste;
   readonly tier: Tier;
+  readonly count: number;
 }
 
 /** A line's marks in ranks: the largest that fits the edge's length and the depth a line may take, in one rank or two. */
@@ -129,8 +146,8 @@ function ranked(marks: readonly Stood[]): { ranks: Stood[][]; k: number } {
   for (const n of [1, 2]) {
     const per = Math.ceil(marks.length / n);
     const ranks = Array.from({ length: n }, (_, i) => marks.slice(i * per, (i + 1) * per)).filter((r) => r.length > 0);
-    const length = Math.max(...ranks.map((r) => r.reduce((t, m) => t + pitchOf(m.caste, m.tier), 0)), 0.01);
-    const depth = ranks.reduce((t, r) => t + Math.max(...r.map((m) => pitchOf(m.caste, m.tier))), 0);
+    const length = Math.max(...ranks.map((r) => r.reduce((t, m) => t + pitchOf(m.caste, m.tier, m.count), 0)), 0.01);
+    const depth = ranks.reduce((t, r) => t + Math.max(...r.map((m) => deepOf(m.caste, m.tier))), 0);
     const k = Math.min(1, ALONG / length, DEEP / Math.max(depth, 0.01));
     if (k > best.k + 1e-9) best = { ranks, k };
   }
@@ -145,9 +162,9 @@ function ranked(marks: readonly Stood[]): { ranks: Stood[][]; k: number } {
  */
 function lining(post: string, line: Line): { wants: Want[]; back: number } {
   let laid: { ranks: Stood[][]; k: number } = { ranks: [], k: 1 };
-  for (const keep of [2, 1, 0]) {
-    const soldiers = rowsOf('soldier', line.soldiers, Infinity, keep).flatMap((r) => Array.from({ length: r.n }, (): Stood => ({ caste: 'soldier', tier: r.tier })));
-    laid = ranked([...soldiers, ...Array.from({ length: line.champions }, (): Stood => ({ caste: 'champion', tier: 1 }))]);
+  for (const keep of KEEPS) {
+    const soldiers = marksOf('soldier', line.soldiers, keep).map((tier): Stood => ({ caste: 'soldier', tier, count: 1 }));
+    laid = ranked(line.champions > 0 ? [...soldiers, { caste: 'champion', tier: 1, count: line.champions }] : soldiers);
     if (laid.k >= FLOOR) break;
   }
   const { ranks, k } = laid;
@@ -155,14 +172,14 @@ function lining(post: string, line: Line): { wants: Want[]; back: number } {
   const wants: Want[] = [];
   let front = FACE;
   for (const rank of ranks) {
-    const deep = Math.max(...rank.map((m) => pitchOf(m.caste, m.tier))) * k;
-    const length = rank.reduce((t, m) => t + pitchOf(m.caste, m.tier), 0) * k;
+    const deep = Math.max(...rank.map((m) => deepOf(m.caste, m.tier))) * k;
+    const length = rank.reduce((t, m) => t + pitchOf(m.caste, m.tier, m.count), 0) * k;
     let at = -length / 2;
     for (const m of rank) {
-      const p = pitchOf(m.caste, m.tier) * k;
+      const p = pitchOf(m.caste, m.tier, m.count) * k;
       const [out, mid] = [front - deep / 2, at + p / 2];
       at += p;
-      wants.push({ post, caste: m.caste, tier: m.tier, slot: { x: dir.x * out - dir.y * mid, y: dir.y * out + dir.x * mid }, turn: degrees(dir), size: k, edge: line.to });
+      wants.push({ post, caste: m.caste, tier: m.tier, slot: { x: dir.x * out - dir.y * mid, y: dir.y * out + dir.x * mid }, turn: degrees(dir), size: k, edge: line.to, count: m.count });
     }
     front -= deep;
   }
@@ -203,7 +220,8 @@ function roomFor(low: boolean, backs: readonly { dir: Point; back: number }[]): 
 
 interface Block {
   readonly caste: Caste;
-  readonly rows: readonly { tier: Tier; n: number }[];
+  readonly count: number;
+  readonly rows: readonly (readonly Tier[])[];
   readonly w: number;
   readonly h: number;
 }
@@ -268,12 +286,15 @@ export function stack(post: string, c: Readonly<Record<Caste, number>>, low: boo
   const tries = low ? ROOM.low.rows : ROOM.open.rows;
   let best: Laid = { blocks: [], w: 0, h: 0 };
   let k = 1;
-  for (const keep of [2, 1, 0]) {
+  for (const keep of KEEPS) {
     k = -1;
     for (const perRow of tries) {
       const blocks: Block[] = CASTES.filter((caste) => middle[caste] > 0).map((caste) => {
-        const rows = rowsOf(caste, middle[caste], perRow, keep);
-        return { caste, rows, w: Math.max(...rows.map((r) => r.n * pitchOf(caste, r.tier))), h: rows.reduce((t, r) => t + pitchOf(caste, r.tier), 0) };
+        const rows = rowsOf(marksOf(caste, middle[caste], keep), perRow);
+        const count = caste === 'champion' ? middle[caste] : 1;
+        const wide = (row: readonly Tier[]) => row.reduce((w, tier) => w + pitchOf(caste, tier, count), 0);
+        const deep = (row: readonly Tier[]) => Math.max(...row.map((tier) => deepOf(caste, tier)));
+        return { caste, count, rows, w: Math.max(...rows.map(wide)), h: rows.reduce((t, row) => t + deep(row), 0) };
       });
       const ways = low ? [banded(blocks.map((b) => abreast([b])))] : [abreast(blocks), banded([abreast(blocks.filter((b) => FIGHTS.has(b.caste))), abreast(blocks.filter((b) => !FIGHTS.has(b.caste)))])];
       for (const laid of ways) {
@@ -285,10 +306,15 @@ export function stack(post: string, c: Readonly<Record<Caste, number>>, low: boo
   }
   for (const b of best.blocks) {
     let y = b.top;
-    for (const r of b.rows) {
-      const p = pitchOf(b.caste, r.tier);
-      for (let i = 0; i < r.n; i++) out.push({ post, caste: b.caste, tier: r.tier, slot: { x: room.x + (b.x + (i - (r.n - 1) / 2) * p) * k, y: room.y + (y + p / 2) * k }, turn: 0, size: k, edge: null });
-      y += p;
+    for (const row of b.rows) {
+      const deep = Math.max(...row.map((tier) => deepOf(b.caste, tier)));
+      let x = -row.reduce((w, tier) => w + pitchOf(b.caste, tier, b.count), 0) / 2;
+      for (const tier of row) {
+        const p = pitchOf(b.caste, tier, b.count);
+        out.push({ post, caste: b.caste, tier, slot: { x: room.x + (b.x + x + p / 2) * k, y: room.y + (y + deep / 2) * k }, turn: 0, size: k, edge: null, count: b.count });
+        x += p;
+      }
+      y += deep;
     }
   }
   return out;

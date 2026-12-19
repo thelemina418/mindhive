@@ -87,14 +87,23 @@ export function EdgeCount({ x, y, soldiers, may, edge }: { x: number; y: number;
   );
 }
 
-/** The time to her next husk, written in her heart at (`x`, `y`). `named` off for the Grimoire's figure. */
+/** The time to her next husk, written at the foot of her heart at (`x`, `y`) in her hue, a husk's dart before it (#418): told from the time her heart has left to fall, written above it in the mark colour as on every struck cell. `named` off for the Grimoire's figure. */
 export function Due({ x, y, due, named = true }: { x: number; y: number; due: number; named?: boolean }) {
+  const [at, foot] = [x + DUE_SHIFT, y + DUE_Y];
   return (
-    <text class="number due" data-due={named ? due : undefined} x={f2(x)} y={f2(y + 6.5)}>
-      {timer(due)}
-    </text>
+    <g class="due" data-due={named ? due : undefined}>
+      <polygon class="due-dart" points="-0.9,-1 1.3,0 -0.9,1" transform={`translate(${f2(at - DUE_DART)} ${f2(foot)})`} />
+      <text class="number due" x={f2(at)} y={f2(foot)}>
+        {timer(due)}
+      </text>
+    </g>
   );
 }
+
+/** Where her next husk's time stands under her heart's middle, how far right of it, and how far left of the time its dart stands. */
+const DUE_Y = 6.5;
+const DUE_SHIFT = 1.2;
+const DUE_DART = 3.6;
 
 /** The marks across cells of `map`'s reading, on `shell`'s ground. An edge of `arrowed` (`from>to`) has an arrow drawn across it, which takes its count's place: the count is the Inspector's while it reads that cell. */
 export function FrontMarks({ map, shell, arrowed = [] }: { map: MapReading; shell: Shell; arrowed?: readonly string[] }) {

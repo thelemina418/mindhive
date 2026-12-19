@@ -33,7 +33,7 @@ const summed = (sw: Swarm): Map<string, Record<Caste, number>> => {
 };
 
 describe('bees counted like change (spec 02, Bees)', () => {
-  it('stands a mark for each hundred, ten and one of a caste at a post, adding up to its bees wherever the cell has the room', () => {
+  it('stands a mark for each hundred, fifty, ten, five and one of a caste at a post, never more than its bees and never short by a mark of its largest tier', () => {
     for (const n of [20, 61, 400, 1000]) {
       const s = game(n);
       const sw = settle(null, s, 0);
@@ -42,18 +42,26 @@ describe('bees counted like change (spec 02, Bees)', () => {
         for (const caste of Object.keys(c) as Caste[]) {
           const marks = sw.marks.filter((m) => m.post === post && m.caste === caste);
           const sum = drawn.get(post)?.[caste] ?? 0;
-          // Never more than its bees; all of them when drawn at full size; and never short by a whole mark of its largest tier.
+          // Never more than its bees, and never short by a whole mark of its largest tier: a crowded cell leaves out its small change before it draws its bees small (#418).
           expect(sum).toBeLessThanOrEqual(c[caste]);
-          if (marks.every((m) => m.size === 1)) expect(sum).toBe(c[caste]);
-          else expect(c[caste] - sum).toBeLessThan(Math.max(1, ...marks.map((m) => m.tier)));
+          expect(c[caste] - sum).toBeLessThan(Math.max(1, ...marks.map((m) => m.tier)));
         }
       }
     }
   });
 
-  it('counts 248 workers out as two hundreds, four tens and eight ones', () => {
-    const tiers = stack('1,0', { ...NO_BEES, worker: 248 }, false).map((w) => w.tier);
-    expect(tiers.sort((a, b) => b - a)).toEqual([100, 100, 10, 10, 10, 10, 1, 1, 1, 1, 1, 1, 1, 1]);
+  it('counts 67 workers out as a fifty, a ten, a five and two ones, all of them, at about full size (#418)', () => {
+    const wants = stack('1,0', { ...NO_BEES, worker: 67 }, false);
+    expect(wants.map((w) => w.tier)).toEqual([50, 10, 5, 1, 1]);
+    expect(wants[0]!.size).toBeGreaterThanOrEqual(FLOOR);
+  });
+
+  it('leaves out the small change before drawing a line’s soldiers small: they keep about one size however many share the edge (#418)', () => {
+    for (const n of [9, 28, 75, 140, 190]) {
+      const line = { to: '2,0', dir: { x: 1, y: 0 }, soldiers: n, champions: 0 };
+      const wants = stack('1,0', { ...NO_BEES, soldier: n }, false, { lines: new Map([['1,0', [line]]]), harry: new Map() });
+      for (const w of wants) expect(w.size, `${n} soldiers`).toBeGreaterThanOrEqual(FLOOR);
+    }
   });
 
   it('leaves the small change out of a stack its cell cannot draw at half size: beside the Heart, 248 waiting workers are two hundreds', () => {
@@ -90,10 +98,10 @@ describe('bees counted like change (spec 02, Bees)', () => {
   });
 
   it('stacks three to a row, like dice pips, inside its cell', () => {
-    const wants = stack('0,0', { ...NO_BEES, worker: 7 }, false);
-    expect(wants).toHaveLength(7);
+    const wants = stack('0,0', { ...NO_BEES, worker: 4 }, false);
+    expect(wants).toHaveLength(4);
     const rows = new Set(wants.map((w) => w.slot.y.toFixed(2)));
-    expect(rows.size).toBe(3);
+    expect(rows.size).toBe(2);
     for (const w of stack('0,0', { ...NO_BEES, worker: 999, builder: 999, soldier: 999, nurse: 999 }, false)) expect(Math.hypot(w.slot.x, w.slot.y)).toBeLessThan(R * 0.8);
   });
 
@@ -106,18 +114,16 @@ describe('bees counted like change (spec 02, Bees)', () => {
     for (const w of stack('0,0', { ...NO_BEES, worker: 999, soldier: 999 }, true)) expect(Math.hypot(w.slot.x, w.slot.y)).toBeLessThan(R * 0.8);
   });
 
-  it('counts the builders where they build, and each champion singly where the aim points', () => {
+  it('counts the builders where they build, and the champions as one star where the aim points', () => {
     // A new game keeps 2 builders of its 12 bees; they build up the cells beside the Heart.
     const s = initialState(3, 'lilith');
     const builders = [...counts(s).values()].reduce((n, c) => n + c.builder, 0);
     expect(builders).toBe(2);
     expect(settle(null, s, 0).marks.filter((m) => m.caste === 'builder')).toHaveLength(2);
-    // Twelve champions by hand (no play trains so many): twelve stars, never a ten.
+    // Twelve champions by hand (no play trains so many): one star with 12 beside it, never a ten (#418).
     const led = { ...s, hive: { ...s.hive, champions: 12, ...{ brood: 40 } } };
     const stars = settle(null, led, 0).marks.filter((m) => m.caste === 'champion');
-    expect(stars).toHaveLength(12);
-    expect(new Set(stars.map((m) => m.tier))).toEqual(new Set([1]));
-    expect(new Set(stars.map((m) => m.post)).size).toBe(1);
+    expect(stars.map((m) => [m.tier, m.count])).toEqual([[1, 12]]);
   });
 });
 
@@ -185,7 +191,7 @@ describe('soldiers stand at the edge they strike across (ADR 0025)', () => {
     const post = championPostNow(s)!;
     const lead = strikePlanOf(s).lead!;
     const stars = settle(null, s, 0).marks.filter((m) => m.caste === 'champion');
-    expect(stars).toHaveLength(2);
+    expect(stars.map((m) => m.count)).toEqual([2]);
     for (const m of stars) {
       expect(m.post).toBe(post);
       expect(m.edge).toBe(lead);

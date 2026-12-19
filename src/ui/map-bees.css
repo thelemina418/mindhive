@@ -4,7 +4,7 @@
  * the edges struck over. Imported after map.css; motion is map-motion.css's.
  */
 
-/* The bees: paint with an ink outline, caste by shape; a hundred ringed. Soldiers that harry are hollow, in the mark colour of her ground. */
+/* The bees: paint with an ink outline, caste by shape; a five, a fifty and a hundred ringed (#418). Soldiers that harry are hollow, in the mark colour of her ground. */
 :is(.map, .map-key) .bee .paint {
   fill: var(--paint);
   stroke: var(--on-honey);
@@ -21,6 +21,26 @@
   fill: none;
   stroke: var(--on-honey);
   stroke-width: 0.28;
+}
+
+:is(.map, .map-key) .bee .hundred.five {
+  stroke-width: 0.22;
+}
+
+/* A fifty's ring is broken: half a hundred. */
+:is(.map, .map-key) .bee .hundred.fifty {
+  stroke-dasharray: 1.2 0.9;
+}
+
+/* The champions' number beside their star (#418): a number as the map's are, in the mark colour, haloed in the ground so a line's darts don't cross it. */
+:is(.map, .map-key) .bee .count {
+  fill: var(--mark);
+  font-size: 2.75px;
+  font-weight: 600;
+  paint-order: stroke;
+  stroke: var(--ground);
+  stroke-width: 0.5;
+  stroke-linejoin: round;
 }
 
 :is(.map, .map-key) .bee.harrier .paint {
