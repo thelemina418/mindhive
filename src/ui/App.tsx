@@ -25,7 +25,7 @@ import { disclose, pageDisclosure } from './disclosure';
 import { Hekate } from './Hekate';
 import { MixStrip } from './MixBar';
 import { PlanetRow } from './PlanetRow';
-import { listenForSheetDismissal, type BeginDraft } from './BeginFocusDialog';
+import { BeginFocusDialog, type BeginDraft } from './BeginFocusDialog';
 import { drawSheet } from './sheet';
 
 /** The screen shown: the hive, or the Almanac or the Grimoire once disclosed. */
@@ -77,7 +77,6 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves, h
   const begin = useSignal<BeginDraft | null>(null);
   // The Grimoire entry opened: UI state, never saved.
   const entry = useSignal<Page | null>(null);
-  useEffect(() => listenForSheetDismissal(document, begin), [begin]);
   // The sheet the player picked, on every screen, the Opening included; before the paint, so a picked sheet never shows the system's first.
   useLayoutEffect(() => drawSheet(s.sheet, document.documentElement), [s.sheet]);
   // The building or site a `Move` has armed to move, while the next click on the map waits, and the kind the buildings section has armed to place: UI state, never saved.
@@ -219,6 +218,8 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves, h
       )}
       {/* The honesty and return reports, while owed: one modal over the whole screen on every view (#324). */}
       <Reports state={s} dispatch={dispatch} now={now} />
+      {/* The sheet that begins a session, while it is open: a modal over the whole screen on every view (#387). */}
+      <BeginFocusDialog state={s} draft={begin} dispatch={dispatch} now={now} />
     </div>
   );
 }

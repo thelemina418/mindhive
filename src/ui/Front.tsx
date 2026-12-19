@@ -12,7 +12,8 @@
  *   Champions  once an armoury has room (`champions`): the star, a bar of
  *              those held against their room, `Train` with its cost on the
  *              button, and after the name the toggle that trains them in a
- *              session.
+ *              session. A price too long for the steps' place widens it
+ *              and the bar gives the room, so the row holds at any price.
  *   Walls      on a shell that sends husks (`wax`): a bar of the walls kept
  *              against what a cell can hold, its −/+ steps, and `every`.
  *   Her alarm  its number, with her next husk and the wax it takes small
@@ -26,8 +27,9 @@
  * plain marks while they are on.
  */
 import { aimInEffect, AIMS, alarmReadout, bees, championsReadout, frontWord, keepReadout, ordersReadout, permits, room, showsChampions, waitsFor, wallsCapNow, type Action, type GameState, type Intent } from '../engine/engine';
+import { D, fmt } from '../engine/num';
 import { CasteMark } from './CasteMark';
-import { Bar, inSession, MarkRow, share, Steps, Tag } from './MarkRow';
+import { Bar, inSession, MarkRow, share, StandIn, Steps, Tag } from './MarkRow';
 import { useRows } from './PanelRows';
 import { Pennant } from './Pennant';
 import { sender } from './send';
@@ -121,6 +123,8 @@ function Champions({ state: s, send }: { state: GameState; send: (intent: Intent
   const held = bees(s).champions;
   const roomFor = room(s).champions;
   const training: Intent = { type: 'setTraining', on: !s.orders.train };
+  // As every price in the panel is written: grouped, and short from a million.
+  const price = fmt(D(r.price));
   return (
     <MarkRow
       class="champions"
@@ -137,9 +141,14 @@ function Champions({ state: s, send }: { state: GameState; send: (intent: Intent
       count={String(held)}
       of={`/ ${roomFor}`}
       steps={
-        !inSession(s) && (
+        // The price sets the place's width past four figures, so the place is the same with the button gone (#387).
+        inSession(s) ? (
+          <StandIn class="train">
+            Train <span class="price">{price}</span>
+          </StandIn>
+        ) : (
           <button type="button" class="train" aria-label={`Train a champion for ${r.price} honey`} disabled={permits(s, { type: 'train' }) !== true} onClick={() => send({ type: 'train' })}>
-            Train <span class="price">{r.price}</span>
+            Train <span class="price">{price}</span>
           </button>
         )
       }

@@ -14,7 +14,7 @@ Recover the built screens from the tag as starting points (`SessionBar`, `BeginF
 
 ## Focus session
 
-- The plan is a habit (or none) and a length: 25, 50 or 90 minutes, custom 10–180, or untimed. It is kept between sessions. When it is complete, `Begin focus` starts at once.
+- The plan is a habit (or none) and a length: 25, 50 or 90 minutes, custom 10–180, or untimed. It is kept between sessions. When it is complete, `Begin focus` starts at once. Without one, `Begin focus` opens the Begin focus sheet, and so does the plan's change control: a centred sheet over the screen, a dialog, with the habits as chips, the lengths as five large choices, one line for the breather the session banks and the planet it feeds, `Close` and `Begin` (ADR 0025, #387). A change on it is the plan's at once.
 - An untimed session counts up and ends by itself at 180 minutes. Overrun (on by default) lets a planned session run on past its length, counting up, to 180 minutes.
 - Pause is allowed, and paused time is neither credited nor played. In a session the clock is the pause control.
 - Credited minutes go to the habit's planet's time, and to ☉'s time whatever the habit. Planet levels aren't shown until chunk 07.

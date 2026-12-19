@@ -6747,3 +6747,39 @@ At 1024 px the column is 20rem, so the session's control had 280 px. `Begin focu
 **Pace**: not run. Nothing in `TUNING` or `play` moved.
 
 **Checks**: `npm run check`, `npm test`, `npm run build`, `npm run measure -- --layout`. Every box of the panel compared between tending, focus and a breather in Chromium at 1024×768, 1280×800, 1440×900 and 1920×1080: none moved. Looked at on both sheets at 1440×900 and 1280×800.
+
+### #387 The sheet that begins a session
+
+**Built**
+
+- **The sheet is a modal** (`src/ui/BeginFocusDialog.tsx`, drawn by `App.tsx` beside the reports): centred over the whole screen on a scrim, `role="dialog"` and `aria-modal`. `Begin focus` with no complete plan opens it, and so does the plan's change control. `Close`, Esc or a press on the scrim closes it and keeps the draft; focus goes back to the control that opened it. `mayOpen(state)` says when it may be open: tending, out of the bivouac, no report owed.
+- **`Modal`** (`src/ui/Modal.tsx`): the scrim, the card, the Tab trap, Esc and the focus given back, taken out of `ReturnReport.tsx` so the reports and the sheet are one dialog. It takes `opensOn`, the control focus opens on. `listenForSheetDismissal` is gone with the dropped box it closed.
+- **Habits are chips**: `No habit` first, then each active habit with its planet's symbol (named `Writing · Moon`), the chosen one filled. `New habit` is the last chip, in a dashed outline with a drawn plus; pressed, its place holds the name's field and the planets free to take a habit, one segment each by symbol, each named. The caret goes to the name before the next paint. The chips wrap.
+- **Lengths are five large choices** in one row: `25`, `50`, `90` over `min`, `custom` and `untimed`, each a figure over its word. Custom chosen has its number's field where its figure stood, the caret in it; `LengthMark` (`src/ui/sessionArt.tsx`) draws the rule a custom number is written on and the line that runs on for untimed.
+- **The one line** (`Will`): `Banks · 10 min breather` with the cup, from `plannedBreather`, and `Feeds · ☽ Moon`, the habit's planet, ☉ with no habit. An untimed session reads `a breather after 10 min`. While Begin waits on a name another habit has, or on a length that is none, the line says so in the same place: `A habit already has that name`, `A length is 10 to 180 minutes`.
+- **`Begin`** is 3.25rem tall in honey, `Close` quiet beside it. Focus opens on `Begin` when the plan is complete, so Enter begins; Enter in the name's or the number's field begins too. With the plan not complete, focus opens on what it lacks.
+- **Presses**: from a fresh save, `Begin focus`, a length, `Begin` (two with the length it opens on). A habit changed: the change control, then its chip; every change on the sheet is written to the plan at once, as before.
+- **The control under the scrim** keeps its honey: nothing behind the sheet changes while it is open. The plan label on it is as it was.
+- **Styles** in `src/ui/begin.css`; the old sheet's rules left `session.css`. At a phone's width the presets are one line and `custom` and `untimed` the next, and `Begin` is the sheet's width with `Close` under it.
+- **The champions' row holds at any price** (`src/ui/Front.tsx`, `mark-rows.css`): the row's last place is `minmax(var(--steps-place), max-content)`, so `Train` and a price past four figures widen it and the bar gives the room. The price is written as the panel's other prices are (`fmt`: `89 262`, short from a million). In a session `Train` leaves a `StandIn` with its price in it, so the place is as wide there as in tending.
+- **`mark-ticks.css`**: the stepped tick's rules, split from `mark-rows.css`, which the champions' rule took past 400 lines.
+- **Spec 03** says what the sheet is and what opens it.
+- **Tests**: `src/ui/begin-sheet.test.tsx` (the dialog, the chips, the lengths, the line, the presses, Enter); the old sheet's tests in `session-bar.test.tsx` are replaced by it. `report-modal.test.tsx`'s wait for the card's focus is a `vi.waitFor`: it failed under load on a fixed 20 ms.
+
+**Improvised**
+
+- **The planets of a new habit are symbols alone**, seven segments beside the name. The one chosen is named in the line under the lengths (`Feeds · ♄ Saturn`), and each segment has its name for a reader.
+- **`No habit` is a chip.** A session on no habit is a choice the old select offered, and it is what a fresh save opens on.
+- **The line is two readouts, `Banks` and `Feeds`**, the ticket's two verbs. With no habit it feeds ☉, which every session's time levels.
+- **Why Begin waits is said in the line's place**, not under the field: nothing in the sheet moves when it is said. An empty name says nothing; the field with the caret in it is what is lacking.
+- **The sheet hangs from one height**, a little above the middle, not centred on its own height: opening a new habit's fields with many chips adds a line, and what is above it stays. On a fresh save the fields fit beside `No habit` and nothing moves.
+- **The sheet has its name at its head**, `Begin focus`, set as a report's header is.
+- **Custom chosen is not a button**: it is the choice's box filled with ink and a field in it. Pressing another length brings the button back.
+- **The champions' bar gives the room**, a shift when a price gains its fifth figure, at a press of `Train`. A price that kept its place would have had to be cut short.
+
+**Not done**
+
+- **`DESIGN.md`** is not changed; the pass's last ticket rewrites it.
+- **A habit cannot be renamed or archived from the sheet**: that stays the Almanac's.
+
+**Pace**: not run. Nothing in `TUNING` or `play` moved.

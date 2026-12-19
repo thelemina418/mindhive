@@ -75,7 +75,7 @@ describe('the return report as a dismissable modal (#324)', () => {
     const fit = buttonNamed(app.root, 'Fit')!;
     fit.focus();
     await app.end();
-    expect(document.activeElement).not.toBe(fit);
+    await vi.waitFor(() => expect(document.activeElement).not.toBe(fit));
     await press('Escape');
     app.redraw();
     await settle();

@@ -1,4 +1,4 @@
-/* The session's control and the Begin focus sheet (spec 03). Imported after layout.css; tokens are on :root in style.css. */
+/* The session's control (spec 03); the Begin focus sheet is begin.css's. Imported after layout.css; tokens are on :root in style.css. */
 
 /*
  * The session's control (ADR 0024, #368): one block at the right of the top
@@ -109,7 +109,7 @@
   min-width: 0;
 }
 
-/* Begin focus, the plan under its words, and the mark that drops the sheet to change it: one pair at one width, with a plan or without, with a breather banked or none. */
+/* Begin focus, the plan under its words, and the mark that opens the sheet to change it: one pair at one width, with a plan or without, with a breather banked or none. */
 .bar-main .begin {
   position: relative;
   flex: 1 1 0;
@@ -144,10 +144,6 @@
   justify-content: center;
   color: var(--on-honey);
   pointer-events: none;
-}
-
-.bar-main .begin > button[aria-expanded='true'] + .plan {
-  color: var(--ink);
 }
 
 .bar-main .begin > button:disabled + .plan {
@@ -214,121 +210,4 @@ button.clock:hover .mark {
   .session-bar {
     padding: 0.5rem 1rem;
   }
-}
-
-/* The Begin focus sheet, dropped from the control over the panel and the map's edge. */
-.session-bar .sheet {
-  position: absolute;
-  top: 100%;
-  right: 1rem;
-  width: min(29rem, 100vw - 2rem);
-  z-index: 3;
-}
-
-/*
- * The sheet: the dialog's ink outline round it (controls.css), a form on a grid, the labels in one
- * column and their controls aligned in the next; then a faint rule and the
- * actions at the right.
- */
-.begin-focus {
-  box-sizing: border-box;
-  width: 29rem;
-  max-width: 100%;
-  margin-left: auto;
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: center;
-  gap: 0.75rem 1rem;
-  padding: 1rem;
-}
-
-.begin-focus .field {
-  display: contents;
-}
-
-.begin-focus .field > .label {
-  align-self: start;
-  display: flex;
-  align-items: center;
-  min-height: 2rem;
-}
-
-.begin-focus .control {
-  min-width: 0;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-.begin-focus .control > select,
-.begin-focus .control > input {
-  flex: 1 1 8rem;
-  min-width: 0;
-}
-
-.begin-focus .new-habit > select {
-  flex: 0 1 auto;
-}
-
-.begin-focus .control > button {
-  min-height: 2rem;
-}
-
-/* The lengths: one segmented row, every segment the same width, the rules between them shared. */
-.begin-focus .segments {
-  flex: 1 1 100%;
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-}
-
-.begin-focus .segments button {
-  min-height: 2rem;
-  padding: 0.2rem 0.25rem;
-  font-variant-numeric: tabular-nums;
-}
-
-.begin-focus .custom {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-}
-
-.begin-focus .custom input {
-  width: 4.5rem;
-  text-align: right;
-}
-
-/* Why Begin waits: one quiet line under the name. */
-.begin-focus .refusal {
-  flex: 1 1 100%;
-  font-size: 0.8rem;
-  color: var(--soft);
-}
-
-.begin-focus .begin-actions {
-  grid-column: 1 / -1;
-  position: relative;
-  display: flex;
-  justify-content: flex-end;
-  gap: 0.5rem;
-  margin-top: 0.25rem;
-  padding-top: 1rem;
-}
-
-.begin-focus .begin-actions::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  border-top: 1px solid var(--rule);
-}
-
-.begin-focus .begin-actions button {
-  min-height: 2rem;
-}
-
-.begin-focus .begin-actions .primary {
-  min-width: 6rem;
 }
