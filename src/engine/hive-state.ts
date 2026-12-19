@@ -170,10 +170,11 @@ export interface HiveLife {
   readonly tally: Tally;
 }
 
-/** A cell that changed hands: the step it happened at, and whether the hive won it or lost it. */
+/** A cell that changed hands: the step it happened at, whether the hive won it or lost it, and the cell's key (none from a save before version 25). */
 export interface HandChange {
   readonly step: number;
   readonly won: boolean;
+  readonly cell?: string;
 }
 
 /** The most changes the hive keeps: more than a session's line has room for. */

@@ -45,8 +45,42 @@ describe('version 24 of the save: the cells that changed hands (the session line
     expect(createSaveStore(fakeStorage()).importText(at([{ step: 1 }])).ok).toBe(false);
   });
 
+});
+
+/** `state` as version 24 saved it: each change kept with no cell. */
+const v24 = (state: GameState): string => {
+  const hive = { ...state.hive, changes: state.hive.changes.map(({ step, won }) => ({ step, won })) };
+  return JSON.stringify({ format: 'hive', version: 24, revision: 1, savedAt: 0, state: encode({ ...state, hive } as unknown as GameState) });
+};
+
+describe('version 25 of the save: each change keeps its cell, for a tick to point to it (#400)', () => {
+  it('records the cell of each change as play takes it, and keeps it across a save and a load', () => {
+    const s = playing();
+    const ticks = sessionTicks(s);
+    expect(ticks.length).toBeGreaterThan(0);
+    for (const t of ticks) expect(s.map.cells[t.cell!]?.side).toBe(t.won ? 'hive' : 'shell');
+    const store = createSaveStore(fakeStorage());
+    const back = store.importText(store.exportText(s));
+    expect(back.ok && back.state.hive.changes).toEqual(s.hive.changes);
+  });
+
+  it('keeps an older save’s changes, with no cell, and moves nothing else', () => {
+    const s = playing();
+    const loaded = createSaveStore(fakeStorage({ [KEY]: v24(s) })).load()!;
+    expect(loaded.hive.changes.map((c) => c.cell)).toEqual(s.hive.changes.map(() => undefined));
+    expect(sessionTicks(loaded).map(({ step, won, at }) => ({ step, won, at }))).toEqual(sessionTicks(s).map(({ step, won, at }) => ({ step, won, at })));
+    expect({ ...loaded, hive: { ...loaded.hive, changes: s.hive.changes } }).toEqual(s);
+  });
+
+  it('refuses a cell kept as anything but text', () => {
+    const s = saved(50);
+    const at = (changes: unknown): string => JSON.stringify({ format: 'hive', version: SAVE_VERSION, revision: 1, savedAt: 0, state: encode({ ...s, hive: { ...s.hive, changes } } as unknown as GameState) });
+    expect(createSaveStore(fakeStorage()).importText(at([{ step: 1, won: true, cell: '0,1' }])).ok).toBe(true);
+    expect(createSaveStore(fakeStorage()).importText(at([{ step: 1, won: true, cell: 7 }])).ok).toBe(false);
+  });
+
   it('writes at the version now', () => {
-    expect(SAVE_VERSION).toBe(24);
-    expect(JSON.parse(createSaveStore(fakeStorage()).exportText(saved(50))).version).toBe(24);
+    expect(SAVE_VERSION).toBe(25);
+    expect(JSON.parse(createSaveStore(fakeStorage()).exportText(saved(50))).version).toBe(25);
   });
 });

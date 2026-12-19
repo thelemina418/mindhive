@@ -31,13 +31,15 @@ export function sessionCells(state: GameState): { readonly gained: number; reado
  * lost). Read from the hive's saved changes, so a reload keeps them. A
  * change's place is its step's share of the steps played since the session
  * began, of the time run so far, so a breather's faster play lands right.
+ * Each keeps its cell's key where the save kept it (from version 25, #400),
+ * for the tick to point to its cell.
  * None in tending, and in a session from a save that kept no start.
  */
-export function sessionTicks(state: GameState): readonly { readonly step: number; readonly won: boolean; readonly at: number }[] {
+export function sessionTicks(state: GameState): readonly { readonly step: number; readonly won: boolean; readonly cell?: string; readonly at: number }[] {
   const from = state.session.from;
   const at = placer(state);
   if (!from || !at) return [];
-  return state.hive.changes.filter((c) => c.step > from.played).map((c) => ({ step: c.step, won: c.won, at: at(c.step) }));
+  return state.hive.changes.filter((c) => c.step > from.played).map((c) => ({ step: c.step, won: c.won, ...(c.cell === undefined ? {} : { cell: c.cell }), at: at(c.step) }));
 }
 
 /**

@@ -6917,3 +6917,22 @@ From the author's playtest: a heart taken mid-focus stopped everything with noth
   - **The report's lead stays `<Shell> falls · N min in`.** The spec asked that the report lead with the fall, and it already did.
   - **The session's line says it too**: its spoken value adds `heart taken N min in`.
 - Pace: nothing moved (no engine rule changed; the pace set was not run).
+
+### #400 A tick points to its cell; gained and lost under the line (items 3 and 5)
+
+**Built**
+
+- **Each change keeps its cell.** `HandChange` gains `cell` (the cell's key), recorded in `play` where a cell is taken and where a husk takes one back; `sessionTicks` passes it on. Save version 25; its migration keeps a version-24 save's changes as they are, with no cell (`cell` is optional), and the shape check refuses a cell that is not text. Nothing about play moved: `play` records one more field.
+- **A tick points to its cell** (`SessionTicks.tsx`). A tick that keeps its cell is a button whose hit area is the line's row, 1.25rem by 1.375rem round a mark 8 by 10 px. Pointed at by a mouse or focused by keyboard (`:focus-visible`), it rings its cell on the map and writes `Gained · 4:12` over itself, the time from the session's start as the line is ruled; a click or tap pins it (`aria-pressed`, its mark a step heavier) until a click elsewhere, a second click on it, or Escape. A tick from an older save is drawn and takes no pointer. The ticks are one stop in the tab order (the one last focused, else the latest); the arrows walk them, Home and End go to the ends. The cell is told to the map through a signal held by `App` (`tickCell`), UI state, never saved; the selection reads only the ticks, so it works in focus, a breather and paused alike, and goes when the session ends.
+- **The ring** (`ChangeRing`, `frontArt.tsx`; `.tick-ring` on the map): a true circle in ink set off the cell, with four short marks out from it like a sight, cased in the sheet's ground, drawn on as the pencil's ring is and still under reduced motion. It differs by shape from the pencil's loose ring, the heavy straight focus ring, the selected cell's outline and her husk's ring in her hue. The Grimoire's map plate draws it, `Its tick pointed at`.
+- **Gained and lost under the line.** The session's line is two rows (2.5rem, was 1.75rem): its name, the line taking all the width between, and its length; under the line, from its left end, the counts, each beside its tick's mark. The row is kept, empty, in tending, where the line shows too. `npm run measure -- --layout` passed: nothing moved or resized across tending, focus, paused, the reports and a breather.
+- **The progress bar is the rule's `.meter`** now, not the whole row, so the tick buttons are not inside a progress bar (whose children are presentational to a screen reader); the name and length are hidden from it, being its label and value already.
+
+**Improvised**
+
+- **`cell` optional, not old changes dropped**: an older save's ticks stay on its line, unpointable, so a reload into a running session loses nothing it showed.
+- **The caption stands over the tick**, on the sheet's ground over the map's foot, kept inside the line at its ends; under the line the counts row would have collided with it.
+- **The counts start at the line's left end**, under where the run begins, rather than its right, where the length already stands.
+- **A second click on a pinned tick unpins it**; Escape also clears a tick shown by keyboard focus while focus stays on it.
+
+No pace moved: `play` only records the cell; nothing it plays changed.

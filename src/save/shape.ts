@@ -114,7 +114,7 @@ const hiveFits = (hive: unknown): boolean =>
   isCount(hive.cellsLost) &&
   isStepOrNever(hive.fellAt, hive.played as number) &&
   Array.isArray(hive.changes) &&
-  hive.changes.every((c: unknown) => isPlain(c) && isCount(c.step) && (c.step as number) <= (hive.played as number) && typeof c.won === 'boolean') &&
+  hive.changes.every((c: unknown) => isPlain(c) && isCount(c.step) && (c.step as number) <= (hive.played as number) && typeof c.won === 'boolean' && (c.cell === undefined || typeof c.cell === 'string')) &&
   byKindFits(hive.deployed) &&
   byKindFits(hive.buildingsLost) &&
   tallyFits(hive.tally);

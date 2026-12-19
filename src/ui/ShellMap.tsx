@@ -23,6 +23,8 @@
  * 0025); a building there, a lighter ring round each cell it acts on
  * (`affects`). A touch never points. A row of the panel pointed at rings
  * the cells it acts on (`cellsOf`, #369): the same ring, with no tail.
+ * A tick on the session's line pointed at, focused or pinned rings the cell
+ * that changed hands in ink (`tickCell`, `ChangeRing`; #400).
  * By keyboard the map is one stop in the tab order and the arrows walk its
  * cells (`mapKeys.ts`); focus on a cell points at it, draws the focus
  * ring, which is never the pencil's, and pans it into view when the map is
@@ -49,7 +51,7 @@ import { workOf, type Work } from './work';
 import { BeeMarks } from './BeeMarks';
 import { CellMarks } from './CellMarks';
 import { flourish, type Flourishes } from './flourish';
-import { Focused, PencilRing } from './frontArt';
+import { ChangeRing, Focused, PencilRing } from './frontArt';
 import { centre, centreOf, R } from './geometry';
 import { hex, honeyAt } from './mapArt';
 import { CellClip, FlourishMark } from './MapFlourish';
@@ -99,11 +101,13 @@ export interface ShellMapProps {
   carries?: (key: string) => boolean;
   /** What a carry does once let go on another cell. */
   onCarry?: (from: string, to: string) => void;
+  /** The cell a tick on the session's line points to (#400): ringed in ink. None when not given. */
+  tickCell?: Signal<string | null>;
   /** The kind the buildings panel has armed to place, or null: the pointed cell previews what it would act on. */
   armed?: BuildingKind | null;
 }
 
-export function ShellMap({ state, selected, wall, onCell = (key) => (selected.value = key), faint = false, viewport, pointing, carries, onCarry, armed = null }: ShellMapProps) {
+export function ShellMap({ state, selected, wall, onCell = (key) => (selected.value = key), faint = false, viewport, pointing, carries, onCarry, armed = null, tickCell }: ShellMapProps) {
   const now = wall();
   const swarmRef = useRef<Swarm | null>(null);
   // No hive has landed in the bivouac: no marks are settled, and none are kept for the attempt.
@@ -142,6 +146,7 @@ export function ShellMap({ state, selected, wall, onCell = (key) => (selected.va
   const rising = new Set(flourishes?.running.filter((f) => f.kind === 'raised').map((f) => f.key));
   // The cell previewed: the mouse's, else the one keyboard focus is on. Only the mouse's takes the pencil ring: focus draws its own.
   const at = pointedCell(pointing);
+  const changed = faint || !tickCell?.value || !cells[tickCell.value] ? null : tickCell.value;
   const previewed = at !== null && cells[at] ? at : null;
   const moused = pointing.mouse.value;
   const ring = moused !== null && 'cell' in moused && cells[moused.cell] ? moused.cell : null;
@@ -262,6 +267,11 @@ export function ShellMap({ state, selected, wall, onCell = (key) => (selected.va
         {ring && (
           <g key={ring} class="pointed" data-pointed={ring} transform={place(ring)} aria-hidden="true">
             <PencilRing />
+          </g>
+        )}
+        {changed && (
+          <g key={changed} class="tick-ring" data-tick-ring={changed} transform={place(changed)} aria-hidden="true">
+            <ChangeRing />
           </g>
         )}
         {/* The strike of the Inspector's cell: an arrow across each edge struck over. */}

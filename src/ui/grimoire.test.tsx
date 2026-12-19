@@ -248,6 +248,6 @@ describe('the map’s marks in the Grimoire (ADR 0024; #371)', () => {
     redraw();
     expect(root.querySelector('.entry-words')?.textContent).toContain('only three are');
     expect(root.querySelector('.entry-words')?.textContent).not.toContain('husk');
-    expect([...root.querySelectorAll('.entry-mark .name')].map((n) => n.textContent)).toEqual(['The hive’s ground', 'Propylaia’s ground', 'Pointed at', 'Selected']);
+    expect([...root.querySelectorAll('.entry-mark .name')].map((n) => n.textContent)).toEqual(['The hive’s ground', 'Propylaia’s ground', 'Pointed at', 'Selected', 'Its tick pointed at']);
   });
 });

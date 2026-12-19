@@ -185,16 +185,16 @@ describe('won and lost (ADR 0025)', () => {
     ]);
     expect(ticks[0]!.querySelector('rect')).not.toBeNull();
     expect(ticks[2]!.querySelector('path')).not.toBeNull();
-    expect(root.querySelector('.session-line')!.getAttribute('aria-valuetext')).toBe('50% · 25 min · 2 cells won · 1 cell lost');
-    // The line's end counts them beside the marks the ticks are drawn with: the ticks' legend.
+    expect(root.querySelector('.session-line [role="progressbar"]')!.getAttribute('aria-valuetext')).toBe('50% · 25 min · 2 cells won · 1 cell lost');
+    // Under the line, the counts stand beside the marks the ticks are drawn with: the ticks' legend.
     const changes = [...root.querySelectorAll('.session-line .changes .change')];
     expect(changes.map((c) => [c.getAttribute('data-change'), c.textContent])).toEqual([
       ['won', '2 gained'],
       ['lost', '1 lost'],
     ]);
     const sheet = css('session-view.css');
-    expect(sheet).toMatch(/\.tick\[data-tick='won'\] \{\s*bottom: 50%/);
-    expect(sheet).toMatch(/\.tick\[data-tick='lost'\] \{\s*top: 50%/);
+    expect(sheet).toMatch(/\.tick\[data-tick='won'\] \.change-mark \{\s*bottom: 50%/);
+    expect(sheet).toMatch(/\.tick\[data-tick='lost'\] \.change-mark \{\s*top: 50%/);
   });
 
   it('ticks the line on the hive screen as a cell changes hands, and names a deposit taken beside the Inspector for about four seconds, politely', async () => {

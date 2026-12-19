@@ -85,6 +85,8 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves, h
   const picks: Picks = { armed, moving };
   // The map's pan and zoom, kept across views and modes: view state, never saved, never a tending action.
   const viewport = useSignal<Viewport>(FIT);
+  // The cell a tick on the session's line points to, while it is pointed at, focused or pinned (#400): UI state, never saved.
+  const tickCell = useSignal<string | null>(null);
   // What is pointed at, on the map or in the panel, by the mouse or by keyboard focus (#369): a cell is previewed in the Inspector over the one selected (#302). UI state, never saved.
   const pointing = usePointing();
   // What the page has disclosed while it is open, and Hekate's lines met and heard (#346): a section or control appears once and stays in its place. UI state, never saved.
@@ -194,6 +196,7 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves, h
                 wall={wall}
                 viewport={viewport}
                 pointing={pointing}
+                tickCell={tickCell}
                 armed={armed.value}
                 onCell={(key) => clickCell(s, key, picks, selected, dispatch, now)}
                 carries={(key) => Object.keys(s.map.cells).some((to) => permits(s, { type: 'moveBuilding', from: key, to }) === true)}
@@ -204,7 +207,7 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves, h
               />
             )}
             {/* The session's line, along the map's foot in every mode (#370); CSS sets it over the map's own line. The bivouac keeps its room, empty, so the map's box is one size there too. */}
-            {bivouac ? <div class="session-line" aria-hidden="true" /> : <SessionLine state={s} />}
+            {bivouac ? <div class="session-line" aria-hidden="true" /> : <SessionLine state={s} tickCell={tickCell} />}
           </main>
           {/* The map's foot (#368): a band under the map, which the map's box stops short of, so no cell is ever under the Inspector. */}
           <div class="map-foot">
