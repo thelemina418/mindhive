@@ -125,6 +125,35 @@
   top: 50%;
 }
 
+/* The fall (#400): the heart's own mark, a ring round a dot, centred on the line where the run stood when her heart was taken; over the ticks, as the moment the run turned on. */
+.session-line .fall {
+  position: absolute;
+  top: 50%;
+  z-index: 1;
+  width: 0.625rem;
+  height: 0.625rem;
+  margin: -0.3125rem 0 0 -0.3125rem;
+  line-height: 0;
+}
+
+.fall-mark {
+  display: block;
+  flex: none;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.fall-mark .ring {
+  fill: var(--honey);
+  stroke: var(--ink);
+  stroke-width: 1.4;
+}
+
+.fall-mark .dot {
+  fill: var(--ink);
+}
+
 .change-mark {
   display: block;
   flex: none;
@@ -144,7 +173,7 @@
 
 /*
  * The line that names a deposit, an elite or a heart taken or lost, for
- * about four seconds: in the map's own line, at `Fit`'s left, which the band
+ * about four seconds, and holds `<Shell>’s heart is taken` once she has fallen (#400): in the map's own line, at `Fit`'s left, which the band
  * under the map never reaches here. On a wide window, where the band is
  * drawn up over that line, it stands beside the Inspector (below). It is
  * laid over room that is always there, so it moves nothing; empty, it draws
@@ -185,6 +214,11 @@
 .named .change-mark {
   width: 0.625rem;
   height: 0.78125rem;
+}
+
+.named .fall-mark {
+  width: 0.875rem;
+  height: 0.875rem;
 }
 
 @keyframes named {

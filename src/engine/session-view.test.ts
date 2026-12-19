@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { acted } from './cadence.test-helper';
-import { advanceTo, initialState, returnReport, sessionCells, sessionRun, sessionTicks, type GameState } from './engine';
+import { advanceTo, fallen, initialState, returnReport, sessionCells, sessionFall, sessionRun, sessionTicks, type GameState } from './engine';
+import { lastCell } from './ground.test-helper';
 
 const MIN = 60_000;
 
@@ -88,5 +89,32 @@ describe('the ticks on the session’s line (ADR 0025, Won and lost)', () => {
     const half: GameState = { ...later, hive: { ...later.hive, changes: [...later.hive.changes, { step: from.played + steps / 2, won: true }] } };
     const tick = sessionTicks(half).at(-1)!;
     expect(tick.at).toBeCloseTo(later.breather!.elapsed / 2, 5);
+  });
+});
+
+describe('the fall on the session’s line (#400, The fall is announced)', () => {
+  /** One cell from Gamaliel's heart, focused from 0 and `minutes` in. */
+  const falling = (minutes: number): GameState => advanceTo(acted(advanceTo(lastCell('gamaliel'), 0), { type: 'beginFocus', habit: null, minutes: 25, at: 0 }), minutes * MIN);
+
+  it('stands where her heart was taken, and stays there, with the ticks, as the session runs on', () => {
+    const fell = falling(2);
+    expect(fallen(fell)).toBe(true);
+    const at = sessionFall(fell)!;
+    // In focus a step is a second: the fall stands at the steps played to it.
+    expect(at).toBe(fell.hive.fellAt! - fell.session.from!.played);
+    expect(at).toBeGreaterThan(0);
+    expect(at).toBeLessThan(2 * 60);
+    const later = falling(20);
+    expect(sessionFall(later)).toBe(at);
+    expect(sessionTicks(later)).toEqual(sessionTicks(fell));
+    // The heart's own change is the last tick, at the fall.
+    expect(sessionTicks(later).at(-1)).toMatchObject({ won: true, at });
+  });
+
+  it('is not on the line of a session begun after the fall, nor in tending, nor while she stands', () => {
+    const ended = acted(falling(2), { type: 'endFocus', at: 2 * MIN }, { type: 'dismiss', at: 2 * MIN });
+    expect(sessionFall(ended)).toBeNull();
+    expect(sessionFall(acted(ended, { type: 'beginFocus', habit: null, minutes: 25, at: 2 * MIN }))).toBeNull();
+    expect(sessionFall(inFocus(null, 30))).toBeNull();
   });
 });

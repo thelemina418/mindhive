@@ -1,5 +1,5 @@
 import type { Signal } from '@preact/signals';
-import { breatherLength, elapsedSeconds, habitById, inBivouac, pastPlanSeconds, permits, PLANET_SYMBOL, plannedBegin, remainingSeconds, type Action, type GameState } from '../engine/engine';
+import { breatherLength, elapsedSeconds, fallen, habitById, inBivouac, pastPlanSeconds, permits, PLANET_SYMBOL, plannedBegin, remainingSeconds, shellOf, type Action, type GameState } from '../engine/engine';
 import { sender } from './send';
 import { isOpen, mayOpen, reopenDraft, type BeginDraft } from './BeginFocusDialog';
 import { Cup } from './sessionArt';
@@ -44,6 +44,23 @@ function Plan({ state }: { state: GameState }) {
 }
 
 /**
+ * While a session runs after the shell's heart is taken, one short line
+ * under the plan says so (#400): nothing more plays until the swarm, which
+ * waits for tending. On a phone its second part takes a line of its own.
+ * Null while she stands.
+ */
+function Fell({ state }: { state: GameState }) {
+  if (!fallen(state)) return null;
+  return (
+    <p class="fell">
+      <span class="who">{`${shellOf(state).name} has fallen`}</span>
+      <span class="dot"> · </span>
+      <span class="then">swarm when you’re done</span>
+    </p>
+  );
+}
+
+/**
  * The clock's drawn mark, in ink line with no fill: two thin bars while
  * running (tapping pauses), an outline triangle while paused (tapping resumes).
  */
@@ -77,7 +94,8 @@ export interface SessionBarProps {
  * clips its plan, so neither is ever pushed out of the block. In a session
  * the block holds the screen's one clock, which pauses and resumes, the
  * habit with its planet and the plan under it, once, and `End` (what the
- * session has gained and lost is on the session's line, under the map); while a breather runs it
+ * session has gained and lost is on the session's line, under the map), and
+ * once the shell has fallen a line under the plan saying so (`Fell`); while a breather runs it
  * is in breather (`BreatherBar`), and the map stays live beneath it. The
  * honesty report and the return report that follow End are a modal over the
  * whole screen (`Reports`); Begin focus waits for them.
@@ -100,6 +118,7 @@ export function SessionBar({ state: s, dispatch, now, begin }: SessionBarProps) 
             <p class="plan">
               <Plan state={s} />
             </p>
+            <Fell state={s} />
           </div>
           <div class="bar-main">
             <button type="button" class="end" onClick={() => dispatch({ type: 'endFocus', at: now() })}>
@@ -180,6 +199,7 @@ function BreatherBar({ state: s, dispatch, now }: ControlProps) {
             <span role="timer">{timer(b ? Math.max(0, b.length - b.elapsed) : 0)}</span>
           </p>
           <p class="plan mode">Breather</p>
+          <Fell state={s} />
         </div>
         <div class="bar-main">
           <button type="button" class="return-early" onClick={() => dispatch({ type: 'endBreather', at: now() })}>

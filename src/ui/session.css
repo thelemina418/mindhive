@@ -225,3 +225,45 @@ button.clock:hover .mark {
     padding: 0.5rem 1rem;
   }
 }
+
+/*
+ * Once the shell's heart is taken (#400): one short line under the plan, a
+ * caption in ink rather than soft ink, so it reads as the hive's news. It
+ * runs left into the strip's empty middle as a long plan does, and is
+ * clipped there, never wrapped.
+ */
+.session-bar .fell {
+  max-width: max(100%, min(32rem, 44vw));
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--caption);
+  font-weight: 600;
+  letter-spacing: var(--caption-track);
+  text-transform: uppercase;
+  line-height: 1;
+  color: var(--ink);
+}
+
+/* On a phone the block is the page's width and its row may grow: the line breaks after the shell's name, and the row takes the height. */
+@media (max-width: 47.99rem) {
+  .session-bar .bar-row:has(.fell) {
+    height: auto;
+    min-height: 3rem;
+  }
+
+  .session-bar .fell {
+    max-width: 100%;
+    white-space: normal;
+    line-height: 1.25;
+    text-align: right;
+  }
+
+  .session-bar .fell .dot {
+    display: none;
+  }
+
+  .session-bar .fell .then {
+    display: block;
+  }
+}

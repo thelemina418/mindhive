@@ -108,7 +108,7 @@ describe('the focus screen (spec 03, Focus session)', () => {
     app.pass(10 * MIN);
     await click(buttonNamed(app.root, 'End'));
     app.redraw();
-    await click(buttonNamed(app.root, 'Keep tending'));
+    await click(buttonNamed(app.root, 'Tend'));
     await click(buttonNamed(app.root, 'Begin focus'));
     app.redraw();
     return app;
@@ -265,13 +265,13 @@ describe('the end of a session (spec 03, End of a session; The return report)', 
     app.redraw();
     expect(honesty(app.root)?.textContent).toBe('Away 15 min · Working · Not working');
     expect(report(app.root)).toBeNull();
-    expect(buttonNamed(app.root, 'Keep tending')).toBeNull();
+    expect(buttonNamed(app.root, 'Tend')).toBeNull();
     await click(buttonNamed(app.root, 'Working'));
     app.redraw();
     expect(honesty(app.root)).toBeNull();
     expect(lines(app.root)[0]).toBe('40 min of focus · Writing');
     expect(lines(app.root)).toContain('Breather banked · 8 min');
-    await click(buttonNamed(app.root, 'Keep tending'));
+    await click(buttonNamed(app.root, 'Tend'));
     app.redraw();
     expect(report(app.root)).toBeNull();
     expect(app.host.state.value.session.mode).toBe('tending');
@@ -288,6 +288,6 @@ describe('the end of a session (spec 03, End of a session; The return report)', 
     document.body.innerHTML = '';
     const again = play(reloaded.state);
     expect(lines(again.root)[0]).toBe('180 min of focus · Writing');
-    expect(buttonNamed(again.root, 'Keep tending')).not.toBeNull();
+    expect(buttonNamed(again.root, 'Tend')).not.toBeNull();
   });
 });

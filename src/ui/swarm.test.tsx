@@ -91,6 +91,52 @@ afterEach(() => {
   document.body.innerHTML = '';
 });
 
+describe('the fall, announced (#400)', () => {
+  it('is said on the map, the strip and the session’s line, the bees settle, and the report leads with it and offers Swarm', async () => {
+    const app = inBrowser(lastCell()).open();
+    app.begin();
+    // Lilith falls in the first second; the session runs on.
+    app.pass(2 * MIN);
+    expect(app.tab.state.value.session.mode).toBe('focus');
+    // The map's line holds the fall, the heart's mark beside it.
+    expect(app.root.querySelector('.named')?.getAttribute('data-named')).toBe('fallen');
+    expect(text(app.root.querySelector('.named'))).toBe('Lilith’s heart is taken');
+    expect(app.root.querySelector('.named .fall-mark')).not.toBeNull();
+    // The strip says so under the plan, the plan kept.
+    expect(text(app.root.querySelector('.session-bar .fell'))).toBe('Lilith has fallen · swarm when you’re done');
+    expect(text(app.root.querySelector('.session-bar .plan'))).toBe('Writing ☽ · 25 min');
+    // The session's line marks the moment, near its start, and says it.
+    const fall = app.root.querySelector<HTMLElement>('.session-line .fall');
+    expect(parseFloat(fall!.style.left)).toBeLessThan(1);
+    expect(app.root.querySelector('.session-line')?.getAttribute('aria-valuetext')).toContain('heart taken 1 min in');
+    // The bees rest: no work motion.
+    expect(app.root.querySelector('.bees [data-motion]')).toBeNull();
+    // The report leads with the fall, and offers Swarm first and Keep tending beside it.
+    await app.click('End');
+    expect(text(app.root.querySelector('.report-line'))).toBe('Lilith falls · 1 min in');
+    expect([...app.root.querySelectorAll('.report-actions button')].map(text)).toEqual(['Swarm', 'Keep tending']);
+    // The report's own Swarm, not the panel's, drawn disabled under it while the report is owed.
+    app.root.querySelector<HTMLButtonElement>('.report-actions button')!.click();
+    await Promise.resolve();
+    app.redraw();
+    expect(app.root.querySelector('.report-modal')).toBeNull();
+    expect(app.tab.state.value.session.mode).toBe('tending');
+    expect(text(app.root.querySelector('.session-bar'))).toContain('Bivouac');
+  });
+
+  it('keeps the strip’s line in a later session, with no fall on its line, and its report offers no Swarm', async () => {
+    const app = inBrowser(lastCell()).open();
+    await afterTheFall(app);
+    expect(text(app.root.querySelector('.named'))).toBe('Lilith’s heart is taken');
+    app.begin();
+    app.pass(MIN);
+    expect(text(app.root.querySelector('.session-bar .fell'))).toBe('Lilith has fallen · swarm when you’re done');
+    expect(app.root.querySelector('.session-line .fall')).toBeNull();
+    await app.click('End');
+    expect([...app.root.querySelectorAll('.report-actions button')].map(text)).toEqual(['Tend']);
+  });
+});
+
 describe('the Swarm control (spec 06, UI)', () => {
   it('is absent on a fresh game and after a session with no fall', async () => {
     const app = inBrowser(initialState(5)).open();
@@ -98,7 +144,7 @@ describe('the Swarm control (spec 06, UI)', () => {
     app.begin();
     app.pass(10 * MIN);
     await app.click('End');
-    await app.click('Keep tending');
+    await app.click('Tend');
     expect(buttonNamed(app.root, 'Swarm')).toBeUndefined();
   });
 
