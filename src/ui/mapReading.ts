@@ -1,5 +1,5 @@
 /**
- * What the map reads, cell by cell (`docs/design/dance-floor.md`, The map):
+ * What the map reads, cell by cell (`DESIGN.md`, the map):
  * everything a frame draws, worked out once, for the drawing (`ShellMap`,
  * `CellMarks`, `FrontMarks`) and for each cell's accessible name
  * (`spoken`), so the two say the same. Pure.

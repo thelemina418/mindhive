@@ -70,7 +70,7 @@ describe('the side hues (ADR 0024; #366)', () => {
     expect(new Set(LOOKS.map(([, look]) => look.hue)).size).toBe(LOOKS.length);
   });
 
-  it('tells Propylaia’s hue from Lilith’s at mote size (ΔE00 ≥ 20): the first two shells a player meets, back to back (#305)', () => {
+  it('tells Propylaia’s hue from Lilith’s at the size of a bee’s mark (ΔE00 ≥ 20): the first two shells a player meets, back to back (#305)', () => {
     expect(deltaE(lookOf({ id: 'propylaia' }).hue, lookOf({ id: 'lilith' }).hue)).toBeGreaterThanOrEqual(20);
   });
 

@@ -69,7 +69,7 @@ export function worked(levels: BuildingLevels, stint: Stint): { levels: Building
   return { levels: { ...levels, [stint.cell]: { level: was.level, work } }, rose: false };
 }
 
-/** A standing building's row in the buildings panel: `nursery · level 1 of 3 · 2 ordered · work 120 of 300`. */
+/** A standing building's row in the buildings panel: `nursery · level 1 of 3 · 2 ordered · work 120/300`. */
 export interface LevelRow {
   readonly cell: string;
   readonly kind: string;
@@ -84,7 +84,7 @@ export function levelRows(state: GameState): readonly LevelRow[] {
     if (top <= 1) return [];
     const at = state.buildingLevels[cell] ?? { level: 1, work: 0 };
     const ordered = entries(state, cell);
-    const work = at.level < top && (ordered > 0 || at.work > 0) ? `work ${Math.floor(at.work)} of ${TUNING.raising.work[at.level - 1]}` : null;
+    const work = at.level < top && (ordered > 0 || at.work > 0) ? `work ${Math.floor(at.work)}/${TUNING.raising.work[at.level - 1]}` : null;
     const effect = [ordered > 0 ? `${ordered} ordered` : null, work].filter((x) => x !== null).join(' · ');
     return [{ cell, kind, value: `level ${at.level} of ${top}`, effect: effect === '' ? null : effect }];
   });

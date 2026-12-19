@@ -16,7 +16,7 @@ import { useRows } from './PanelRows';
 import type { Row } from './pointing';
 import { sender } from './send';
 
-/** What a caste's mark is drawn as: the map's shapes (dance-floor.md, The map), and the champion's star. */
+/** What a caste's mark is drawn as: the map's shapes (DESIGN.md, the map), and the champion's star. */
 export type Mark = 'worker' | 'builder' | 'soldier' | 'nurse' | 'champion';
 
 /** A star's outline on ten points about the centre. */

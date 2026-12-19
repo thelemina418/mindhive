@@ -158,7 +158,7 @@ describe('the map’s marks in the Grimoire (ADR 0024; #371)', () => {
       return { page, el };
     });
 
-  /** Each mark of `dance-floor.md`'s table, by what the map's function draws for it, and the one page it is explained on. The two grounds are every figure's backdrop: they are named on the map's plate (below). */
+  /** Each mark of `DESIGN.md`'s table, by what the map's function draws for it, and the one page it is explained on. The two grounds are every figure's backdrop: they are named on the map's plate (below). */
   const MARKS: readonly (readonly [string, string, string])[] = [
     ['the Heart', '.heart', 'Heart'],
     ['a cell’s level', '.pip', 'Cell'],

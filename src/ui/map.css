@@ -1,5 +1,5 @@
 /*
- * The map's drawing (ADR 0024; docs/design/dance-floor.md, The map): the
+ * The map's drawing (ADR 0024; DESIGN.md, the map): the
  * sheet's colours and no others. The hive's cells are flat honey (filled
  * inline, paler as warmth falls), its Heart and bees paint; her ground her
  * hue, darker with depth (filled inline from sigils.ts, which also sets
@@ -10,14 +10,6 @@
  * either on both sheets. Every mark differs from every other by shape.
  * Nothing glows or flashes. Motion is map-motion.css's.
  */
-:is(.map, .map-key) polygon,
-:is(.map, .map-key) line,
-:is(.map, .map-key) circle,
-:is(.map, .map-key) ellipse,
-:is(.map, .map-key) path {
-  vector-effect: none;
-}
-
 .map.panning,
 .map.panning .cell,
 .map.carrying,
@@ -368,6 +360,11 @@
   stroke: var(--on-honey);
   stroke-width: 0.24;
   stroke-linejoin: round;
+}
+
+/* Over the Heart, the one painted cell, a bee is honey: paint on paint would read hollow, which is how a soldier that harries is drawn. */
+:is(.map, .map-key) .bee[data-over='heart'] .paint {
+  fill: var(--honey);
 }
 
 :is(.map, .map-key) .bee .hundred {

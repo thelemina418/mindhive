@@ -26,7 +26,7 @@ Progress is earned by real-world focus and never wiped (ADR-0002): planet levels
 
 - A day of play cycles between Tending, a Focus session (the hive plays itself out and needs no input), an optional honesty report, a Breather (the player steps away; the hive plays on harder), and the return report.
 - A finished focus session banks one breather, and at most one is held. The focus screen never asks for anything. Its job is to be meaningful background noise, readable in two seconds.
-- Desktop browser first, usually open beside the player's real work. On a phone nothing may break (a readable focus screen, no overflow) until a dedicated mobile pass.
+- Desktop browser first, usually open beside the player's real work, in a browser from 2024 or later (Chrome or Edge 123, Firefox 120, Safari 17.5): the sheet's colours need `light-dark()`. On a phone nothing may break (a readable focus screen, no overflow) until a dedicated mobile pass.
 - Concept teaching lives in the voluntary Grimoire, and inspection happens in the fixed Inspector, opened by clicking.
 
 ## Capabilities and Constraints
@@ -41,7 +41,7 @@ Progress is earned by real-world focus and never wiped (ADR-0002): planet levels
 ## Brand Commitments
 
 - Name: Mindhive. Icon: `assets/icon.svg`.
-- `docs/design/philosophy.md` is binding on words and disclosure, and on look as [ADR 0024](docs/adr/0024-the-look-is-the-dance-floor.md) amends it. The look is the dance floor: a plain sheet, paint dots and ruled arcs, in the manner of bee-research diagrams. Hue means side and nothing else (the hive warm, each shell her own cold hue), and planets are identified by their symbol.
+- `docs/design/philosophy.md` is binding on words, disclosure and look; `DESIGN.md` holds the look's tokens and marks ([ADR 0024](docs/adr/0024-the-look-is-the-dance-floor.md)). The look is the dance floor: a plain sheet, light or dark, paint dots and ruled lines, in the manner of bee-research diagrams. Hue means side and nothing else (the hive warm, each shell her own cold hue), and planets are identified by their symbol.
 - Voice: the mystical voice belongs to names (Hebrew, Latin, alchemical); instructions are dry and plain. A readout is `name · number · effect`. No tooltips, no explanatory paragraphs on screen.
 - Banned in UI copy: unlock, boost, enhance, powerful, synergy, seamless, journey, unleash, harness, empower, optimize, "level up" as a verb, amazing, and exclamation marks. A unit test enforces this (`src/words.test.ts`).
 
@@ -60,7 +60,7 @@ Progress is earned by real-world focus and never wiped (ADR-0002): planet levels
 
 ## Accessibility & Inclusion
 
-- **Colour is never the only signal.** State uses outline grammar (muted, clear, inset, engraved), and every hued thing also differs in shape or mark.
+- **Colour is never the only signal.** A control's state differs by outline, fill or ring (dashed, solid, filled, ringed), and every hued thing also differs in shape or mark.
 - **Colour-blind safe.** The hive's warm honey and the shell's cold hue stay distinguishable under common colour-vision deficiencies.
 - **Reduced motion.** Bee movement and other animation respect `prefers-reduced-motion`, and the focus screen still conveys progress without movement.
 - **Keyboard play.** Setting orders, buying strength, moving buildings, opening the Inspector, and every tending action work without a mouse; drag is never the only way.

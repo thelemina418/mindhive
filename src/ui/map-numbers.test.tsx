@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 /**
- * The map's words (ADR 0024; `docs/design/dance-floor.md`, The map; #367):
+ * The map's words (ADR 0024; `DESIGN.md`, the map; #367):
  * nothing is written over a cell except a number, and four numbers are
  * drawn and no others: warmth on the hive's cells of the front, the time
  * left in a struck cell that is falling, soldiers striking against how many

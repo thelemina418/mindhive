@@ -1,5 +1,5 @@
 /**
- * What the map draws across cells (`docs/design/dance-floor.md`, The map):
+ * What the map draws across cells (`DESIGN.md`, the map):
  * on an edge of the front struck across and not full, the soldiers striking
  * against how many may, on a disc of the sheet between the two cells; her
  * husks in flight, each a dart in her hue on a dotted path from her heart,

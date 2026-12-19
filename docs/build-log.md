@@ -6499,3 +6499,45 @@ The redraw of ADR 0024 (#365), on `t3/tended-hive`.
 **Pace**: not run (the ticket says so). Nothing in `TUNING` or `play` moved: `Harry`'s flag reads the tally play already keeps.
 
 **Checks**: `npm run check`, `npm test`, `npm run build`. Looked at in Chromium at 1440×900 and 1280×800 on both sheets: the Opening, Hekate's lines, the Almanac, the Grimoire's index and twenty of its pages, the Bivouac after the first fall and deeper, the return and honesty reports; and at 390×844 the Opening, the Almanac, the Bivouac and two Grimoire pages.
+
+### #372 The redraw reviewed and written into the design files
+
+**Built**
+
+- **The review.** Every screen looked at in Chromium on both sheets at 1440×900 and 1280×800, and at 390×844: the hive screen on Propylaia and on Lilith in tending, with a cell selected, in focus and in a breather, and on Lilith late in an attempt (1,400 bees, 5 champions, 60% soldiers); both reports; the Begin focus dialog; the Almanac; the Grimoire's index and all 54 of its pages; the Bivouac; the Opening. The findings, in the order they hurt, are in the PR.
+- **Crowded cells** (`src/ui/marks.ts`, `stack`; #374). A post's marks are laid out to fit their room: the castes' blocks side by side, or in two bands (those that fight above, the rest below) when that fits larger, and beside a mark in the middle one block under another; then every mark of the stack is drawn smaller by the same amount (`size` on each `Mark`) until none covers another. A stack that would fall under half size (`FLOOR`) leaves out its small change, each caste's ones and then its tens, so what is drawn stays readable; the Inspector and the panel give the exact counts. Soldiers that harry scale along their edge the same way. Champions take a ten's pitch, so their stars no longer touch.
+- **Bees stand beside whatever is in the middle of the cell** (`beside`): the Heart, her taken heart, a building, a site and the rally marker, where they stood on her taken heart's sigil and on a site's mark. Over the painted Heart a bee is honey (`map.css`), since paint on paint read hollow, which is how a soldier that harries is drawn.
+- **A cell focused by keyboard is panned into view** (`reveal` in `src/ui/viewport.ts`, from `ShellMap.tsx`'s `onFocus`; #376): the least pan that brings it and a margin inside the frame.
+- **The Inspector is 8rem tall** (was 7.5rem), its lines 1.25rem, so its fourth line and the `Place` row are no longer clipped.
+- **The panel's row** (`panels.css`, `--row`) follows the window's height more closely, so a full panel on Lilith with five buildings in the build-up order fits 1280×800 (#375). The build-up row reads `work 0/300`, where `work 0 of 300` was cut off.
+- **The pencil ring on a screen's name** keeps to the word, inside its own tab (`layout.css`).
+- **The session view's first group is `Gained`**, where `Taken` held honey made and bees hatched.
+- **Elite and rally marks are a little smaller** (`frontArt.tsx`), so the time left in a falling cell never touches them.
+- **On a phone** a Strength row's order sits on a line of its own under the name, where the price read as the row above's.
+- **The Grimoire's words** name the panel's groups as they are now (`under Build`, `under Front`).
+- **`DESIGN.md` rewritten in full** from what is built: the frontmatter's type and components as they are in `src/ui/` (the colours already were), and the design map: the North Star now "The Dance Floor", the rules Side, Both Sheets, Four Numbers, Channel, Contest, Tier, Motion, Pointing, State, One Face, Tabular, Ruled Line and No-Shift. **`.impeccable/design-full.md`** is the long form in the same sections as before, with the table of every mark and each screen's arrangement. **`.impeccable/design.json`** is rewritten to match (it described the qi-era game).
+- **`docs/design/philosophy.md`'s Look** rewritten as the dance floor; its note pointing at ADR 0024 is gone. Words and Disclosure are untouched.
+- **`docs/design/dance-floor.md` and its two drawings are deleted**, folded into the two above. ADR 0024's link is repointed at `DESIGN.md`; every comment in `src/` that cited it cites `DESIGN.md`.
+- **`docs/spec/02-shell.md`**: "Seen on the map", "Drawing it" and "Design files" rewritten to the marks as drawn; the acceptance line on the recorded run names the strike's line.
+- **`PRODUCT.md`**: the accessibility line named the old outline grammar; the brand line no longer says philosophy's look is amended; the browsers the sheet needs are stated.
+
+**Improvised**
+
+- **Retired rules.** One Gold (there is no gold), Burin (now Ruled Line: the sheet is flat, rules divide), Single Face (now One Face: three weights), the Mote Check (now Both Sheets, which holds the contrast and colour-difference floors).
+- **`DESIGN.md` keeps the repo's arrangement**: a compact design map in `DESIGN.md`, the long form in `.impeccable/design-full.md`, one frontmatter. The ticket says "rewrite in full"; both are.
+- **`light-dark()` is kept and its browsers stated** (Chrome and Edge 123, Firefox 120, Safari 17.5) in `DESIGN.md` and `PRODUCT.md`, since nowhere stated supported browsers before. Rewriting every token and the map's inline fills for older browsers would add a second path for nobody known to need it.
+- **The drawings are not kept**: no design file points at them, and the Grimoire draws every mark through the map's own functions.
+- **Small change left out of a crowded stack.** The ticket asked for a way for bee marks to stay legible; a mark under half size is not. The count drawn is then lower than the count held, which the Tier Rule now says.
+- **Reviewed and left**: the Inspector's side band (in the approved drawing); the honesty report's dots; the page scrolling on the Almanac and the Bivouac; the empty Inspector's box on a phone.
+
+**Not done**
+
+- **`Struck, holding`** (a struck cell short of the tick) was reached by no play in the review. Its mark and its Grimoire line stay: whether it can occur is a rule of play, which this ticket may not change. `DESIGN.md`'s Contest Rule says so.
+- **A sixth building in the build-up order** scrolls the panel at 1280×800.
+- **Harriers past about three tens on one edge** are drawn small; the edge is the room they have.
+- **A dedicated phone pass**, as before.
+- **Screenshots are not in the PR**: they cannot be attached from the command line. The implementing agent's report lists them.
+
+**Pace**: not run (the ticket says so). Nothing in `TUNING` or `play` moved.
+
+**Checks**: `npm run check`, `npm test`, `npm run build`, `npm run measure -- --layout`, `npm run measure -- --record`.

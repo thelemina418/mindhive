@@ -1,10 +1,10 @@
 /**
- * The session view (ADR 0024; dance-floor.md, The hive screen, During focus;
+ * The session view (ADR 0024; DESIGN.md, the hive screen, During focus;
  * #370): what the panel's space holds while a focus session or a breather
  * runs, in the panel's own box, so nothing beside it moves. The session's
  * clock, large, under a word that says what it counts (`Time left`,
  * `Elapsed`, `Overrun`, `Paused`); the habit and the plan; then what the hive
- * has taken, built and lost since the session began, each a readout that is
+ * has gained (cells taken, honey made, bees hatched), built and lost since the session began, each a readout that is
  * there from the first second (`sessionTally`); and the orders the bees are
  * carrying out, as one quiet line of words. Nothing here is a control: the
  * orders wait for tending, and are never drawn as if they could be changed.
@@ -16,7 +16,7 @@ import { timer, wholeMinutes } from './format';
 import { focusClock } from './SessionBar';
 import { Jelly } from './Swarm';
 
-const GROUP_NAME: Readonly<Record<TallyGroup, string>> = { taken: 'Taken', built: 'Built', lost: 'Lost' };
+const GROUP_NAME: Readonly<Record<TallyGroup, string>> = { gained: 'Gained', built: 'Built', lost: 'Lost' };
 
 /** What the clock counts, in a word: the time left, or in overrun, an untimed session and a pause, that. */
 export function clockWord(s: GameState): string {

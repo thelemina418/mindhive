@@ -8,7 +8,7 @@ import { advanceTo, type GameState } from '../engine/engine';
 import { busy } from './pointing.test-helper';
 
 /**
- * A building is placed from either side (#369; dance-floor.md, The hive
+ * A building is placed from either side (#369; `DESIGN.md`, the hive
  * screen): the kind and then the cell, or the cell and then the kind, from
  * the Build group or the Inspector, by pointer and by keyboard.
  */

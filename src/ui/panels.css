@@ -1,5 +1,5 @@
 /*
- * The tending panel's groups (ADR 0024; dance-floor.md, The hive screen;
+ * The tending panel's groups (ADR 0024; DESIGN.md, the hive screen;
  * #368): Bees, Front, Build, Strength, each under a ruled line and a caption,
  * never in a box. Every row is one line at one height (`--row`), its name at
  * the left in ink, its numbers at the right, its control last, so the panel
@@ -8,8 +8,8 @@
  * taller one. Tokens are on :root in style.css.
  */
 .panel {
-  /* A full panel on Lilith is some 28 rows and a half under the strip and the captions: the row is what the window's height leaves each. */
-  --row: clamp(1.4375rem, (100dvh - 11rem) / 28.5, 1.875rem);
+  /* A full panel on Lilith, five buildings in the build-up order, is some 30 rows under the strip and the captions: the row is what the window's height leaves each. */
+  --row: clamp(1.3125rem, (100dvh - 11rem) / 30, 1.875rem);
   --control: calc(var(--row) - 0.125rem);
   /* The air over a group's caption and under its last row: tight at 800 px of height, opening with the window as the rows do. */
   --air: clamp(0.375rem, (100dvh - 47rem) / 20, 0.75rem);
@@ -203,6 +203,15 @@ label.order-row.tick {
 
   .panel :is(.steps, .choice) button {
     min-width: 2.25rem;
+  }
+
+  /* A strength kind: its readout on a line of its own, then its price beside its three buys, so the price is never read as the row above's. */
+  .panel .strength-kind {
+    padding: 0.3125rem 0;
+  }
+
+  .panel .strength-kind .order {
+    flex-basis: 100%;
   }
 }
 

@@ -25,7 +25,7 @@ export function showDay(day: string | null): void {
   pickedMark.value = null;
 }
 
-/** Each planet's engraving, named for the legend and for a screen reader. */
+/** Each planet's pattern, named for the legend and for a screen reader. */
 const HATCH: Record<Planet, string> = {
   Saturn: 'cross-hatched',
   Jupiter: 'upright lines',
@@ -36,10 +36,10 @@ const HATCH: Record<Planet, string> = {
   Moon: 'level lines',
 };
 
-/** The pattern a planet's blocks are engraved with. */
+/** The pattern a planet's blocks are filled with. */
 export const hatchId = (planet: Planet): string => `day-hatch-${planet}`;
 
-/** Each planet's engraving as an SVG pattern, line work in ink. */
+/** Each planet's line pattern as an SVG pattern, line work in ink. */
 function HatchPatterns() {
   const line = { stroke: 'var(--ink)', 'stroke-width': 0.9, fill: 'none' } as const;
   return (
@@ -179,7 +179,7 @@ function Strip({ day }: { day: Day }) {
   );
 }
 
-/** The key to the marks on the day shown: each planet's engraving there, then the held time and breathers if any. */
+/** The key to the marks on the day shown: each planet's pattern there, then the held time and breathers if any. */
 function Legend({ day }: { day: Day }) {
   const sessions = day.blocks.filter((b): b is Extract<DayBlock, { kind: 'session' }> => b.kind === 'session');
   const planets = PLANETS.filter((p) => sessions.some((b) => b.planet === p));

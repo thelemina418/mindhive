@@ -185,7 +185,7 @@ const traces = (root: HTMLElement, key: string) => cellAt(root, key).querySelect
 /** The number written in a cell, or null with none. */
 const written = (root: HTMLElement, key: string) => cellAt(root, key).querySelector('text')?.textContent ?? null;
 
-describe('the contest (dance-floor.md, The map)', () => {
+describe('the contest (DESIGN.md, the map)', () => {
   it('draws a struck cell’s two traces along the hexagon: the hold left outside, the strike inside with a tick where her recovery stands', () => {
     // Propylaia, 400 bees, soldiers past what the front can use: 160 soldiers fill every edge of her front, 4 at warmth 0.7 an edge, and 132
     // harry 1,1, which recovers half its 2.5. 1,1: 5.6 against 1.25; 2,-1: 5.6 against 2.5; 0,2: 2.8 against 2.5.
@@ -294,7 +294,7 @@ describe('the contest (dance-floor.md, The map)', () => {
   });
 });
 
-describe('levels and warmth on the map (dance-floor.md, The map)', () => {
+describe('levels and warmth on the map (DESIGN.md, the map)', () => {
   it('marks each held cell’s level in pips at its foot, and writes its warmth on the hive’s cells of the front but the Heart', () => {
     // 0,1 built up to level 1 by hand: warmth 1 × 0.85 there, 1 × 0.7 on the level-0 cells 1,0 and 1,-1.
     const s = { ...initialState(11, 'lilith'), levels: { '0,1': { level: 1, work: 0 } } };

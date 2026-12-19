@@ -6,8 +6,8 @@ import { cellsOf, FIRST, rowsOn } from './pointing';
 import { busy, ROWS } from './pointing.test-helper';
 
 /**
- * Which cells each row of the tending panel acts on (#369; dance-floor.md,
- * The hive screen): each read from the rule the engine plays by.
+ * Which cells each row of the tending panel acts on (#369; `DESIGN.md`,
+ * the hive screen): each read from the rule the engine plays by.
  */
 describe('the cells a row of the panel acts on (#369)', () => {
   const s = busy(true);

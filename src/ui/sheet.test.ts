@@ -1,5 +1,5 @@
 /**
- * The sheet's colours (ADR 0024; docs/design/dance-floor.md, The sheet; #366):
+ * The sheet's colours (ADR 0024; DESIGN.md, the sheet; #366):
  * every pair of text and the ground it is set on meets WCAG AA (4.5:1) on the
  * light sheet and on the dark one, each mark that is not text stands 3:1 off
  * its ground, and her ground stands off the sheet at every depth. Read from

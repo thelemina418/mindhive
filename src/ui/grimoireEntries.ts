@@ -108,7 +108,7 @@ export const ENTRIES: Readonly<Record<Concept, Entry>> = {
     title: 'Building',
     body: [
       'A building on one cell gives the hive room or honey. Each kind costs points of the allowance, never honey, and takes its cell from the workers, a comb’s apart. Ground lost to the shell turns its building back into a site.',
-      `A nursery, a lodge or an armoury has ${TUNING.nursery.levels} levels. Builders build one up only when you order it under Buildings, first entry first: level 2 takes ${TUNING.raising.work[0]} work and ${TUNING.raising.honey[0]} honey, level 3 ${TUNING.raising.work[1]} and ${TUNING.raising.honey[1]}.`,
+      `A nursery, a lodge or an armoury has ${TUNING.nursery.levels} levels. Builders build one up only when you order it under Build, first entry first: level 2 takes ${TUNING.raising.work[0]} work and ${TUNING.raising.honey[0]} honey, level 3 ${TUNING.raising.work[1]} and ${TUNING.raising.honey[1]}.`,
     ],
   },
   Nursery: {
@@ -143,12 +143,12 @@ export const ENTRIES: Readonly<Record<Concept, Entry>> = {
     title: 'Champion',
     body: [
       `A soldier trained for honey while an armoury, or ♂ from its level 1, has room: the first costs ${TUNING.champions.price} honey, each next ×${TUNING.champions.growth}. Champions stand beside the first cell the push points at, where the soldiers gain room for them.`,
-      'In a session the hive trains one by itself whenever it can, unless you untick it under Buildings; in tending only `Train` does. An armoury taken down returns the champions past its room to the soldiers.',
+      'In a session the hive trains one by itself whenever it can, unless you untick it under Front; in tending only `Train` does. An armoury taken down returns the champions past its room to the soldiers.',
     ],
   },
   Placement: {
     title: 'Placement',
-    body: ['Putting a building on a cell, in tending and nowhere else: choose a kind under Buildings, then click cells. It needs its points free. On held ground it stands at once; on the shell’s ground it is a site. The Heart and the shell’s heart never take one. Moving a building or site is placement too, and free.'],
+    body: ['Putting a building on a cell, in tending and nowhere else: choose a kind under Build, then click cells, or select a cell, then choose its kind. It needs its points free. On held ground it stands at once; on the shell’s ground it is a site. The Heart and the shell’s heart never take one. Moving a building or site is placement too, and free.'],
   },
   Site: {
     title: 'Site',
