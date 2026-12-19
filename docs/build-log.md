@@ -6600,3 +6600,36 @@ The redraw of ADR 0024 (#365), on `t3/tended-hive`.
 **Pace**: not run (the ticket says so). Nothing in `TUNING` or `play` moved.
 
 **Checks**: `npm run check`, `npm test`, `npm run build`, `npm run measure -- --layout`.
+
+### #384 Build and Strength in marks and bars
+
+**Built**
+
+- **`src/ui/Build.tsx`** is the Build group in the grammar ADR 0025 gives the panel. The allowance's count stands beside the group's caption, as the engine's readout has it (`8 of 10 · 4 from planets`). Under it, one row: `Allowance`, a row of points (`Points`), the spent ones filled, the planets' the last of them and drawn as diamonds, and the next point's button, a plus, honey's mark and the price (`+ ⬢ 700`; its name still `Allowance point, 700 honey`). Then one button a kind held: its map mark, its name, the points it costs as filled dots. Up to four kinds stand two to a line, five or six three to a line.
+- **`src/ui/BuildUp.tsx`** is the build-up order, one row a building with a level still to build: its kind's map mark, its name, its level as bars (one a level it can reach: built in ink, ordered in outline, the rest a faint line), a bar of the work toward the next level, the work's numbers (`120 / 300`) once any is ordered or done, and the −/+ that take an entry out of the order or put one in. A building in the order carries its turn after its name (`1st`, `2nd`). `2 ordered` and `work 0/300` are no longer written: the outlined bars and the bar with its numbers say them. Each row keeps a line for a screen reader (`.reading`), the engine's `levelRows` line with the turn after it.
+- **`src/ui/Strength.tsx`**: one row a kind, in columns the kinds share (`subgrid`, the names' column as wide as the longest name on the shell): name, level, what a level gives small (`honey +5%`), honey's mark and the next level's price, then `1`, `5`, `All`. The dots between them are written for a screen reader alone.
+- **`src/ui/buildArt.tsx`** holds the drawings: `KindMark` (`mapArt.tsx`'s `Building` with no bars, in the ink of what it stands on), `HoneyMark`, `Points`, `Cost`, `LevelBars`, `Bar`. **`src/ui/buildings.css`** holds both groups' styles and the row (`.mark-row`: mark, name, bar, count, steps).
+- **`src/ui/Swarm.tsx`** is unchanged: royal jelly and `Swarm` keep the panel's foot.
+- Six buildings in the build-up order, five kinds, five strength kinds, the champions and the walls fit the panel at 1280×800 on Lilith with no scrolling (17 px to spare with the Bees and Front groups as #368 left them), where #372 recorded that a sixth scrolled.
+
+**Improvised**
+
+- **Strength's level is a number.** A level has no top (its price grows by half each time, without end), so a bar would have nothing to be a part of, and pips past a handful stop being countable: at level 23 the number is read at a glance and 23 pips are not. The number stands in a column of its own, right-aligned, so the kinds' levels read down.
+- **Strength's price stands beside the three buys, not on them.** Three prices on three buttons do not fit a row of the panel at 1280 px (the five and the all reach six digits). The next level's price is the row's, and each button's name says its own (`Foragers, next 5 levels, 1 161 honey`), as before.
+- **Honey has a mark**: a cell of comb filled with honey, in an ink outline, before a price (`HoneyMark`). It replaces the word `honey` after every price in the two groups. A button that cannot buy draws it empty. It is new to the look, so the last ticket's `DESIGN.md` should name it.
+- **The allowance's count is beside the caption**, where Bees has its count and Front its word, so the row's width goes to the points. A point is a dot and a planet's a diamond: shape, not colour, tells them apart, and filled or outlined tells spent from free. Many points draw closer on the one line, never onto a second.
+- **The allowance row has no mark of its own.** A dot before the name read as one more spent point. Its name stands under the buildings' names.
+- **`here` takes the place of a kind's points** on its button while the selected cell would take the kind, where it stood before them: three to a line there is no room for both, and a kind that can be placed has its point free. The button's name still says both (`Place a lodge here, 1 point`).
+- **A building's turn in the order (`1st`, `2nd`)** is not in the ticket. The rows stand in the order the buildings were placed, not the order they are built up in, and with six of them which is next was not readable. It is the tag ADR 0025 gives the caste offered a new bee first.
+- **The steps are still −/+ on the entries.** The ticket calls them "the steps that reorder it"; the engine has `orderLevel` and `unorderLevel` and no action that moves an entry, and a new one is a rule of play.
+- **The engine is untouched.** `buildingsReadout` and `levelRows` still write their lines; the panel shows the first beside the caption and keeps the second for a screen reader, and draws from the state's own numbers (`allowance`, `buildingLevels`, `orders.buildUp`, `TUNING.raising.work`).
+- **Tests** that read `Allowance · 0 of 1` in the allowance's row read the count beside the caption (`.allowance-count`) in `buildings-panel`, `strength`, `nurse`, `planets`, `column` and `disclosure`; those that read a level's line read `.reading`.
+
+**Not done**
+
+- **`panels.css` still holds the phone rule for a Strength row's `.order`**, which nothing matches now; the phone layout is in `buildings.css`. Left for the ticket that owns `panels.css` in this pass.
+- **The Bees and Front groups** are a sibling ticket's (#383). The row here follows sketch B's columns (mark, name, bar, count, steps); the two stylesheets are apart until that ticket lands.
+
+**Pace**: not run (the brief says so). Nothing in `TUNING` or `play` moved.
+
+**Checks**: `npm run check`, `npm test`, `npm run measure -- --layout`. Looked at in Chromium on both sheets at 1280×800 and 1440×900, early (Propylaia, nothing built) and late (Lilith, six buildings in the order), and at 390×844.

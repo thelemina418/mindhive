@@ -48,7 +48,7 @@ const panel = (root: Element) => root.querySelector('[aria-label="Build"]');
 const kinds = (root: Element) => [...(panel(root)?.querySelectorAll('.building-kind') ?? [])].map((b) => text(b));
 const kindButton = (root: Element, kind: string) => [...(panel(root)?.querySelectorAll<HTMLButtonElement>('.building-kind') ?? [])].find((b) => text(b)?.startsWith(`${kind} ·`))!;
 const armed = (root: Element) => [...(panel(root)?.querySelectorAll('.building-kind[aria-pressed="true"]') ?? [])].map((b) => text(b)?.split(' · ')[0]);
-const allowanceLine = (root: Element) => text(panel(root)?.querySelector('.allowance .value'));
+const allowanceLine = (root: Element) => text(panel(root)?.querySelector('.allowance-count'));
 const pointButton = (root: Element) => panel(root)?.querySelector<HTMLButtonElement>('.allowance button');
 const cell = (root: Element, key: string) => root.querySelector<SVGGElement>(`svg.map [data-cell="${key}"]`)!;
 const marks = (root: Element) => [...root.querySelectorAll('svg.map [data-cell]')].filter((g) => g.querySelector('[data-building]')).map((g) => g.getAttribute('data-cell'));
@@ -203,7 +203,7 @@ describe('the Build group (spec 04, The tended hive; #368)', () => {
 });
 
 describe('the build-up order in the Build group (spec 04, The tended hive, Levels)', () => {
-  const levels = (root: Element) => [...(panel(root)?.querySelectorAll('.building-levels .order') ?? [])].map((p) => text(p));
+  const levels = (root: Element) => [...(panel(root)?.querySelectorAll('.building-levels .reading') ?? [])].map((p) => text(p));
   const step = (root: Element, label: string) => panel(root)!.querySelector<HTMLButtonElement>(`[aria-label="${label}"]`)!;
 
   it('gives each standing building with levels its row, and puts a level into the order or takes one out with its + and −', () => {
@@ -216,7 +216,7 @@ describe('the build-up order in the Build group (spec 04, The tended hive, Level
     step(app.root, 'Order a level for the nursery at 1,0').click();
     app.pass(16);
     expect(app.host.state.value.orders.buildUp).toEqual(['1,0', '1,0']);
-    expect(levels(app.root)).toEqual(['nursery · level 1 of 3 · 2 ordered · work 0/300']);
+    expect(levels(app.root)).toEqual(['nursery · level 1 of 3 · 2 ordered · work 0/300 · 1st']);
     // Its top level ordered: no more.
     expect(step(app.root, 'Order a level for the nursery at 1,0').disabled).toBe(true);
     step(app.root, 'Order one level fewer for the nursery at 1,0').click();
@@ -240,13 +240,65 @@ describe('the build-up order in the Build group (spec 04, The tended hive, Level
     expect(built()).toContain('Building levels · 0');
     tend();
     const working = levels(app.root)[0]!;
-    expect(working).toMatch(/^lodge · level 1 of 3 · 1 ordered · work \d+\/300$/);
+    expect(working).toMatch(/^lodge · level 1 of 3 · 1 ordered · work \d+\/300 · 1st$/);
     expect(Number(working.match(/work (\d+)/)![1])).toBeGreaterThan(0);
     app.host.dispatch({ type: 'beginFocus', habit: 'h1', minutes: 50, at: app.host.state.value.clock! });
     for (let m = 0; m < 50 && app.host.state.value.buildingLevels['1,0']?.level !== 2; m++) app.pass(MIN);
     expect(built()).toContain('Building levels · 1 · lodge +1');
     tend();
     expect(levels(app.root)).toEqual(['lodge · level 2 of 3']);
+  });
+});
+
+describe('the Build group in marks and bars (ADR 0025; #384)', () => {
+  const points = (root: Element) => [...panel(root)!.querySelectorAll('.allowance .points .point')].map((p) => `${p.hasAttribute('data-planet') ? 'planet' : 'point'}${p.hasAttribute('data-spent') ? ' spent' : ''}`);
+  const row = (root: Element, key: string) => panel(root)!.querySelector(`[data-row="level:${key}"]`)!;
+  const bars = (root: Element, key: string) => [...row(root, key).querySelectorAll('.level-bars [data-bar]')].map((b) => b.getAttribute('data-bar'));
+
+  it('draws the allowance as a row of points, the spent ones filled and the planets’ last, as diamonds', () => {
+    // One of the hive's own, one bought, one from ☉'s level 3 (five and a half hours); a nursery stands on one of them.
+    const app = play((s) => ({ ...pointed(1)(s), planetTime: { Sun: 5.5 * 3600 }, buildings: { '1,0': 'nursery' } }));
+    expect(allowanceLine(app.root)).toBe('1 of 3 · 1 from planets');
+    expect(points(app.root)).toEqual(['point spent', 'point', 'planet']);
+    expect(panel(app.root)!.querySelector('.allowance .points [data-planet] path')).not.toBeNull();
+    expect(panel(app.root)!.querySelector('.allowance .points :not([data-planet]) circle')).not.toBeNull();
+  });
+
+  it('gives each kind’s button its map mark, its name and the points it costs, and says them in words', () => {
+    const app = play();
+    const button = kindButton(app.root, 'lodge');
+    // The lodge's mark as its cell would draw it, with no bars.
+    expect(button.querySelector('.kind-mark .building.lodge path')?.getAttribute('d')).toBe('M-2.3 2.3V-0.5L0 -2.8L2.3 -0.5V2.3Z');
+    expect(button.querySelectorAll('.kind-mark .bars line')).toHaveLength(0);
+    expect(button.querySelectorAll('.cost .point[data-spent]')).toHaveLength(1);
+    expect(button.querySelector('.kind-mark')?.getAttribute('aria-hidden')).toBe('true');
+    expect(text(button)).toBe('lodge · 1 point');
+  });
+
+  it('draws a building’s level as bars, built, ordered and still to order, a bar of the work toward the next, and its turn in the order', () => {
+    const app = play((s) => ({
+      ...pointed(1)(s),
+      buildings: { '1,0': 'nursery', '0,1': 'lodge' },
+      buildingLevels: { '0,1': { level: 2, work: 450 } },
+      orders: { ...s.orders, buildUp: ['0,1', '1,0'] },
+    }));
+    expect(bars(app.root, '1,0')).toEqual(['built', 'ordered', 'none']);
+    expect(bars(app.root, '0,1')).toEqual(['built', 'built', 'ordered']);
+    // 450 of the 900 a lodge's third level takes: the bar half filled, its numbers beside it.
+    expect(row(app.root, '0,1').querySelector<HTMLElement>('.bar i')!.style.width).toBe('50.0%');
+    expect(text(row(app.root, '0,1').querySelector('.count'))).toBe('450 / 900');
+    expect(text(row(app.root, '1,0').querySelector('.count'))).toBe('0 / 300');
+    // The lodge heads the order, the nursery follows.
+    expect([text(row(app.root, '0,1').querySelector('.turn')), text(row(app.root, '1,0').querySelector('.turn'))]).toEqual(['1st', '2nd']);
+    expect(row(app.root, '1,0').querySelector('.kind-mark .building.nursery')).not.toBeNull();
+  });
+
+  it('leaves a building out of the order no numbers and no turn, its bar empty', () => {
+    const app = play((s) => ({ ...s, buildings: { '1,0': 'armoury' } }));
+    expect(bars(app.root, '1,0')).toEqual(['built', 'none', 'none']);
+    expect(text(row(app.root, '1,0').querySelector('.count'))).toBe('');
+    expect(row(app.root, '1,0').querySelector('.turn')).toBeNull();
+    expect(row(app.root, '1,0').querySelector<HTMLElement>('.bar i')!.style.width).toBe('0.0%');
   });
 });
 
