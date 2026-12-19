@@ -8,6 +8,8 @@
 
 *Revised on 2026-12-19, the author's decisions in the triage grilling of #399, #421 and #423 (ADR 0027): **Late buildings (#423)** below takes buildings past level 3 and prices each further copy of a kind, and spec 06's **Between shells** brings a kit to each attempt. Both win over anything else in this file where they differ. Not built.*
 
+*Revised on 2026-12-19, the author's decisions in the triage grilling of #406: **Combs and propolis (#406)** below makes the comb a deposit's own build-up, raised with workers, and renames the allowance **propolis**. It wins over anything else in this file where the two differ; read "allowance" as propolis throughout. Not built.*
+
 Tending gets its first decisions: what the bees are told to pursue, and what the hive builds and where. After this chunk, tending is a balance of rewriting orders and moving buildings, with buying strength joining in chunk 05 (`docs/design/vision.md`, "Balance tending").
 
 ## Fixed
@@ -275,3 +277,31 @@ Decided by the author on 2026-12-19. Late in an attempt the honey outruns what i
 - **Every building it places is used**: the nectary, once granted, is deployed in some attempt (spec 07, Pace runner). A building placed standing counts as deployed, as it does for the first deployment.
 - **Propylaia and Lilith are set by play** (ADR 0019): the runner pins the plain player's falls on them and judges them only by the hard checks, no flat stretch over 3 hours, no flicker, a fall on every seed. Their soft targets (first ground, deployment and deposit in the first session, the early level, a level in most tendings) are reported, not judged.
 - Past Lilith every shell falls within its band (`progression-map.md`, The ladder) with the plain player, derived by ADR 0005's method (#352).
+
+## Combs and propolis (#406)
+
+Decided by the author on 2026-12-19, in the triage grilling of #406. From the author's playtest: the comb "should be something that just can be built up on any deposit", taking no allowance ("we really have to change that name - it's a bit immersion breaking"), and raising it might "sacrifice worker bees". Values marked *proposed* are moved by the re-derivation.
+
+### The comb
+
+- **The comb is a deposit's own build-up, not a building.** Every held deposit has a comb, at level 0 until raised. It is never placed, costs no propolis, is never a site, and can't stand off a deposit (ordinary ground has its cell levels). The comb leaves the buildings section and `TUNING`'s kinds; it is raised from the deposit's Inspector.
+- **Raised with workers, in tending, at once.** `raiseComb {cell}` gives up that level's workers on the spot: they leave the hive, and the hatching makes up for them in time. No honey. Refused while the hive has fewer workers than the level asks. *Proposed*: level 1 asks 5 workers, each level after twice the last (5, 10, 20, 40, 80…), the same on every shell: a larger hive on a later shell reaches higher levels.
+- **No top level.** Each level multiplies the honey the deposit's workers make and gives its cell room for more workers, by the same step. *Proposed*: level n gives honey ×(1 + 2n) and +2n workers' room (level 1 is today's ×3, +2). It multiplies with the deposit's yield, a nectary beside it, ♀'s blessing and ♀'s talisman.
+- **A lost cell keeps its comb's level**; it works again when the hive retakes the cell. A swarm clears every comb.
+- **On the map** the bees go into the comb as it is raised, and the comb's level reads on its cell as a building's does (`DESIGN.md`). The Inspector: `Comb · level 2 · honey ×5 · next: 20 workers`.
+- **The Goal** reads `Raise a comb on a deposit` where it read `Place a comb on a deposit`, held as before (until the first shell ever falls).
+- **A comb level raised is not a ground event** (`progression-map.md`, Pacing law).
+- **The plain player**, each tending before its honey purchases: raises one comb level on the held deposit with the highest yield, then the warmest, ties by key, if the hive's workers are at least 4× that level's workers. One level a tending. It still places no comb building, since there is none. Combs enter the derivation for the first time.
+
+### Propolis
+
+- **The allowance is renamed propolis** (GLOSSARY, Propolis): the budget the standing buildings cost, bought with honey a measure at a time within an attempt, granted by planets, freed when a building comes down. Nothing else about it changes. Readouts: `nursery · 1 propolis`, `Propolis · 3 of 4`.
+- **The rename runs everywhere in its build ticket**: copy, the Grimoire, `TUNING.allowance`, `buyPoint`, the readouts and the save field. Once done, `allowance` joins the cut words in `src/words.test.ts`. Until then the specs' "allowance" means propolis.
+
+### Saves
+
+A comb building on a deposit becomes that deposit's comb at level 1, and frees its propolis. A comb off a deposit, and a comb site, is removed and frees its propolis. No workers are charged.
+
+### ♀ (from #425)
+
+♀ keeps deposits: its blessing (honey from deposits ×) and the nectary grant at level 2 stand. **Its 1-point talisman** (spec 07, **Talismans**): raising a comb in its area asks fewer workers, *proposed* a fifth fewer for each point, stacking, never below 1.
