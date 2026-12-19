@@ -70,9 +70,9 @@ describe('the wax rows of the Front group (spec 04, Orders, Walls to keep; #368)
     expect(lines(app.root)).toEqual(['Her alarm · 0 · next husk 240 s · takes 100 wax', 'Walls kept · every wall · 3']);
     expect(every(app.root).getAttribute('aria-pressed')).toBe('true');
     // No cell's walls are listed in the panel: her starting ground's, full at 3 walls of 100 each, are each cell's
-    // reading, in the Inspector (`wallsRow`, inspect-tended.test.ts) and on the map.
+    // reading, in the Inspector (`heldFacts`, inspect-tended.test.ts) and on the map.
     expect(app.root.querySelector('.panel .front-walls, .panel [data-walls]')).toBeNull();
-    expect(inspectorLines(app.host.state.value, '1,0')).toContain('Walls · 3 of 3 · 300 wax · stands the next husk');
+    expect(inspectorLines(app.host.state.value, '1,0')).toContain('Walls · 3/3');
   });
 
   it('is not drawn on Propylaia, which sends no husks', () => {

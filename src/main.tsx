@@ -13,6 +13,7 @@ import './ui/style.css';
 import './ui/controls.css';
 import './ui/layout.css';
 import './ui/frame.css';
+import './ui/inspector.css';
 import './ui/map.css';
 import './ui/map-motion.css';
 import './ui/panels.css';

@@ -99,13 +99,12 @@ describe('achievements on screen (spec 08, Where achievements are shown)', () =>
     expect(achievements.querySelector('button')).toBeNull();
   });
 
-  it('names those held on the Heart’s Inspector during the attempt after', async () => {
+  it('leaves those held off the Heart’s card: they are the bivouac’s and the Grimoire’s (#382)', async () => {
     const app = await fallFrom(underAVow());
     await app.click('Tend');
     await app.click('Swarm');
-    expect(inspectorLines(app.tab.state.value, HEART).join(' ')).not.toMatch(/Achievements/);
     await app.click('Take flight');
-    expect(inspectorLines(app.tab.state.value, HEART)).toContain('Achievements · Votum');
+    expect(inspectorLines(app.tab.state.value, HEART).join(' ')).not.toMatch(/Achievement|Votum/);
   });
 
   it('opens the Grimoire’s Achievement entry from the first held', async () => {
