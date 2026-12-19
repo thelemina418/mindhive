@@ -35,10 +35,11 @@ label.tick:not(:has(:disabled)):hover::after {
   border-radius: 999px;
   transform: rotate(-1.2deg);
   pointer-events: none;
-  animation: pencil 160ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: pencil-loop 160ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
-@keyframes pencil {
+/* Its own name: the map's ring is drawn on by `pencil` (map-motion.css), along its line. */
+@keyframes pencil-loop {
   from {
     clip-path: inset(0 100% 0 0);
   }

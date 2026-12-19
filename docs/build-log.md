@@ -6387,3 +6387,46 @@ The redraw of ADR 0024 (#365), on `t3/tended-hive`.
 **Pace**: not run (the ticket says so). Nothing in `TUNING` or `play` moved.
 
 **Checks**: `npm run check`, `npm test`, `npm run build`, `npm run measure -- --layout`. Looked at in Chromium at 1440×900 and 1280×800, on Propylaia and Lilith, on both sheets, in tending with a cell selected and without, in focus and a breather, with the Begin focus sheet open, in the bivouac, and at 390×844.
+
+### #369 The panel and the map point at each other
+
+**Built**
+
+- **What is pointed at, as one signal** (`src/ui/pointing.ts`): `Pointing` holds what the mouse points at and what keyboard focus is on, each a cell of the map, a row of the panel or nothing (`Pointed`); `pointedAt` reads the mouse's first. `usePointing` makes it in `App`, which hands the same one to `ShellMap` and to `Column`. It replaces the map's own `pointed` signal.
+- **Which cells a row acts on** (`cellsOf(state, row)`, pure): `soldiers` the cells of hers struck now (`strikePlanOf`); `workers` where the map stands a worker (`counts`); `nurses` the nurseries; `builders` the cells being built up (`buildersNow`); `champions` their post (`championPostNow`); `push` the first `FIRST` (3) cells of the push's order (`strikeOrder`), and `push:<word>` the same for a word not chosen; `rally` the marker in effect; `keep` the hive's cells of the front (`hiveFront`) on a shell that sends husks; `kind:<kind>` where that kind stands and its sites; `level:<cell>` a building in the build-up order. `rowsOn(state, cell)` is the other way, a push's words left out.
+- **A row names itself once** (`src/ui/PanelRows.tsx`): `{...ring('builders')}` from `useRows` puts `data-row` on its element, and `StepRow` takes it as `row`. `Column` listens in one place (`rowPointing`: the mouse over the panel, focus inside it) and finds the row by that name; `RingedRows` hands the rows the set drawn ringed (`ringedRows`: the rows that act on the selected cell, and the row pointed at when it acts on some cell). No row is wired by hand, and none is in the tab order for it.
+- **The ring** on the map is `PencilRing` with no tail round each cell of the pointed row (`.linked`, `data-linked`), drawn on in 180 ms like the pointed cell's; in the panel it is the pencil's line as a loop round the row (`[data-ringed]::after`, panels.css), drawn on in 160 ms, and a ringed kind's button takes the ring a control pointed at takes. Reduced motion draws each at once.
+- **The map by keyboard** (`src/ui/mapKeys.ts`): one cell is in the tab order (the last focused, else the selected, else the Heart); `step` finds the cell an arrow goes to, along the row or to the row above or below nearest the column the walk began in; Enter or Space calls what a click does (`keyOnCell`). Focus on a cell sets `pointing.keys`, so the Inspector previews it and its related cells are marked, and the map draws `Focused` (`frontArt.tsx`): a heavy ink hexagon set off from the cell.
+- **The cell first**: `Build` takes the selected cell, and with none armed a kind that cell would take (`permits`) reads `here · 1 point`, is named `Place a nursery here, 1 point`, and places at once. The `Inspector` has `Place` and a button for each kind its cell would take (`.inspector-place`); pressed by keyboard, focus goes back to the cell on the map. The kind first (`clickCell`) is as it was.
+- **Tests**: `row-cells.test.ts` (each row's cells against the engine's own rule, and `rowsOn`), `panel-map.test.tsx` (each row rings its cells by mouse and by focus, a touch does not, a selected cell rings its rows, the ring is the pencil's and never the selected outline or the focus ring, the map's one tab stop, its arrows, Enter and Space), `place-either-way.test.tsx` (both orders, by pointer and by keyboard, from the Build group and the Inspector), `map-keys.test.ts` (`step`). `pointing.test-helper.ts` builds a hive every row acts on. `rally.test.tsx` and `building-moves.test.tsx` now read the Inspector's actions from `.inspector-actions`.
+
+**Improvised**
+
+- **Push rings three cells.** The ticket says "the cells it ranks first"; the order ranks the whole front. Three reads as a direction and is never the Soldiers' row over again, which rings what is struck now.
+- **Each push word is pointed at by itself.** Pointing at `heart` rings what `heart` would rank first, so a word can be weighed before it is chosen. The row rings the chosen word's.
+- **The Workers' row rings where the map draws a worker**, the Heart included while workers wait there, so the ring and the dots agree.
+- **Nurses ring the nurseries**, as the ticket says, though the map stands the nurses at the Heart.
+- **Two rows the ticket does not name ring too**: the Champions on their post, and a building's row in the build-up order on its building.
+- **A row's cells take the ring with no tail.** The drawing has a plain loop round the row and a plain ring round its cell; the tail stays the mouse's own cell's.
+- **A row is ringed only with a cell at the other end.** A row pointed at that acts on nothing (Rally with no marker) draws no ring.
+- **A selected cell rings its rows; a cell only pointed at does not.** The mouse crossing the map would flash rows all down the panel.
+- **A cell focused by keyboard takes the focus ring and no pencil ring.** It is previewed as a pointed cell is; two rings round one cell said the same thing twice.
+- **The mouse's pointing is read before the keyboard's**, and when the mouse leaves, what focus is on shows again.
+- **Focus that a click leaves on a control points at nothing** (`byKeyboard`, `:focus-visible`), or the last row clicked would stay ringed.
+- **The cell first places at once, with no confirmation.** With a kind armed the kinds keep to the kind first, so the two ways never cross: a kind's button there arms or disarms.
+- **`here`, not `place here`**: the kinds stand two to a line, and the longer words did not fit beside `chandlery` at 1280 px.
+- **The Inspector's `Place` row is under its rows**, where the heading's line has no room for six kinds.
+- **The map had no keyboard at all.** The ticket asks for both ways of placing by keyboard, so the cells are now reachable: one tab stop, not one a cell.
+- **The panel's box reaches 0.75rem into the column's margins**, its rows where they were: it scrolls, so it clipped a ring at its edge, a control's own included.
+- **`@keyframes pencil` was declared twice**, in controls.css and map-motion.css, and the later won, so a control's ring was never drawn on. The control's is now `pencil-loop`.
+
+**Not done**
+
+- **In focus the panel is as #368 left it**; what it shows there is #370's. The rows that show ring their cells.
+- **The map does not pan to a cell focused off its edge** when zoomed in. `Fit` brings it back.
+- **The Grimoire's key does not draw the focus ring or the tail-less ring.** The key is #371's.
+- **`DESIGN.md`'s prose** is untouched.
+
+**Pace**: not run (the ticket says so). Nothing in `TUNING` or `play` moved.
+
+**Checks**: `npm run check`, `npm test`, `npm run build`, `npm run measure -- --layout`, `npm run measure -- --record`. Looked at in Chromium at 1440×900 and 1280×800 on both sheets, on Lilith mid-attempt: each row pointed at, a cell selected, a cell offered a building, the map walked by keyboard, and a building placed from the Inspector by keyboard.

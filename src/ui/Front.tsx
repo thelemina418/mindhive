@@ -14,6 +14,7 @@
  */
 import { alarmReadout, championsReadout, frontWord, keepReadout, ordersReadout, permits, PUSHES, showsChampions, wallsCapNow, type Action, type GameState, type Intent } from '../engine/engine';
 import { Readout, StepRow } from './Bees';
+import { useRows } from './PanelRows';
 import { sender } from './send';
 
 export interface FrontProps {
@@ -33,6 +34,7 @@ export function Front({ state: s, dispatch, now, champions = showsChampions(s), 
   const r = ordersReadout(s);
   const send = sender(s, dispatch, now);
   // The push words wait, as every order does, for the end of focus or a breather; the chosen one is filled.
+  const ring = useRows();
   const pushWaits = permits(s, { type: 'setPush', push: s.orders.push === 'wide' ? 'heart' : 'wide' }) !== true;
   return (
     <section class="group front" aria-label="Front">
@@ -43,17 +45,18 @@ export function Front({ state: s, dispatch, now, champions = showsChampions(s), 
           {frontWord(s)}
         </span>
       </h2>
-      <div class="order-row">
+      <div class="order-row" {...ring('push')}>
         <Readout r={r.push} />
         <span class="choice" role="group" aria-label="Push">
           {PUSHES.map((push) => (
-            <button key={push} type="button" aria-pressed={s.orders.push === push} disabled={pushWaits} onClick={() => send({ type: 'setPush', push })}>
+            // Each word names itself too: pointing at one rings the cells it would rank first.
+            <button key={push} type="button" aria-pressed={s.orders.push === push} disabled={pushWaits} onClick={() => send({ type: 'setPush', push })} {...ring(`push:${push}`)}>
               {push}
             </button>
           ))}
         </span>
       </div>
-      <div class="order-row">
+      <div class="order-row" {...ring('rally')}>
         <Readout r={r.rally} />
       </div>
       {champions && <Champions state={s} send={send} />}
@@ -66,9 +69,10 @@ export function Front({ state: s, dispatch, now, champions = showsChampions(s), 
 function Champions({ state, send }: { state: GameState; send: (intent: Intent) => void }) {
   const r = championsReadout(state);
   const training: Intent = { type: 'setTraining', on: !state.orders.train };
+  const ring = useRows();
   return (
     <div class="rows champions" role="group" aria-label="Champions">
-      <div class="order-row">
+      <div class="order-row" {...ring('champions')}>
         <Readout r={r.champions} mark="champion" />
         <span class="steps">
           <button type="button" disabled={permits(state, { type: 'train' }) !== true} onClick={() => send({ type: 'train' })}>
@@ -98,7 +102,7 @@ function Walls({ state: s, send }: { state: GameState; send: (intent: Intent) =>
       <div class="order-row" data-alarm={a.alarm}>
         <Readout r={{ name: 'Her alarm', value: String(a.alarm), effect: `next husk ${seconds(a.due)} · takes ${a.takes} wax` }} />
       </div>
-      <StepRow r={keepReadout(s)} s={s} send={send} fewer={['Keep fewer walls', { type: 'setKeep', keep: kept - 1 }]} more={['Keep more walls', { type: 'setKeep', keep: kept + 1 }]}>
+      <StepRow r={keepReadout(s)} row="keep" s={s} send={send} fewer={['Keep fewer walls', { type: 'setKeep', keep: kept - 1 }]} more={['Keep more walls', { type: 'setKeep', keep: kept + 1 }]}>
         <button type="button" aria-label="Keep every wall a cell can hold" aria-pressed={keep === 'all'} disabled={permits(s, every) !== true} onClick={() => send(every)}>
           every
         </button>

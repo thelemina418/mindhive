@@ -47,6 +47,8 @@
 .map .front-marks,
 .map .flourishes,
 .map .pointed,
+.map .linked,
+.map .focused,
 .map .related,
 .map .bees {
   pointer-events: none;
@@ -338,6 +340,26 @@
 
 :is(.map, .map-key) .pencil.light .line {
   stroke-width: 0.2;
+}
+
+/* Keyboard focus on a cell: a heavy straight outline set off from it, in place of the browser's box. Never the pencil ring. */
+.map .cell:focus {
+  outline: none;
+}
+
+.map .focus-ring polygon {
+  fill: none;
+  stroke-linejoin: miter;
+}
+
+.map .focus-ring .case {
+  stroke: var(--ground);
+  stroke-width: 1.5;
+}
+
+.map .focus-ring .line {
+  stroke: var(--ink);
+  stroke-width: 0.62;
 }
 
 /* The bees: paint with an ink outline, caste by shape; a hundred ringed. Soldiers that harry are hollow, in the mark colour of her ground. */

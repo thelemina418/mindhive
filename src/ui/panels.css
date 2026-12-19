@@ -233,3 +233,43 @@ label.order-row.tick {
 .panel .rows {
   display: contents;
 }
+
+/*
+ * Pointed at, across the screen (#369): the pencil ring round a row whose
+ * cells the map rings, or that acts on the selected cell. The same mark as
+ * the map's round a cell (map.css, `.pencil`) and a control's (controls.css):
+ * the pencil's line, loose and a little off level, drawn on in 160 ms. Never
+ * the focus ring, which is straight, heavy and ink.
+ */
+.panel [data-row] {
+  position: relative;
+}
+
+.panel [data-ringed]::after {
+  content: '';
+  position: absolute;
+  inset: 0 -0.5625rem;
+  border: 1.4px solid var(--pencil);
+  border-radius: 999px;
+  transform: rotate(-0.7deg);
+  pointer-events: none;
+  animation: pencil-loop 160ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* A control ringed takes the ring a control pointed at takes. */
+.panel button[data-ringed]::after {
+  inset: -0.3rem -0.5rem;
+  transform: rotate(-1.2deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panel [data-ringed]::after {
+    animation: none;
+  }
+}
+
+/* The panel's box reaches a little into the column's margins, its rows where they were, so a ring round a row is whole. */
+.column .panel {
+  margin: 0 -0.75rem;
+  padding: 0 0.75rem;
+}

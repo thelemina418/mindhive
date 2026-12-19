@@ -57,7 +57,7 @@ const click = async (app: App, el: Element | null) => {
 };
 const cell = (app: App, key: string) => app.root.querySelector(`svg.map [data-cell="${key}"]`);
 const inspector = (app: App) => app.root.querySelector('[aria-label="Inspector"]');
-const actions = (app: App) => [...(inspector(app)?.querySelectorAll('button') ?? [])].map((b) => b.textContent?.trim());
+const actions = (app: App) => [...(inspector(app)?.querySelectorAll('.inspector-actions button') ?? [])].map((b) => b.textContent?.trim());
 const action = (app: App, name: string) => [...(inspector(app)?.querySelectorAll('button') ?? [])].find((b) => b.textContent?.trim() === name) ?? null;
 const marks = (app: App) =>
   Object.fromEntries([...app.root.querySelectorAll('svg.map [data-building]')].map((g) => [g.closest('[data-cell]')!.getAttribute('data-cell'), g.getAttribute('data-building')]));

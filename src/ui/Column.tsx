@@ -14,11 +14,16 @@
  * shell has fallen (`showsSwarm`). Every group stays in view in every mode;
  * outside tending each draws its controls disabled. In the bivouac the panel
  * is the bivouac's, the royal jelly it spends over it.
+ * The panel and the map point at each other (#369; `pointing.ts`,
+ * `PanelRows.tsx`): a row pointed at or focused rings its cells on the map,
+ * and the rows that act on the selected cell are ringed here.
  */
 import { Fragment } from 'preact';
 import type { Signal } from '@preact/signals';
 import { inBivouac, showsSwarm, type Action, type BuildingKind, type Disclosed, type GameState } from '../engine/engine';
 import { Bees } from './Bees';
+import { ringedRows, RingedRows, rowPointing } from './PanelRows';
+import { usePointing, type Pointing } from './pointing';
 import { BivouacPanel } from './Bivouac';
 import { Build } from './Build';
 import { Front } from './Front';
@@ -39,14 +44,21 @@ export interface ColumnProps {
   armed: Signal<BuildingKind | null>;
   /** What the page has disclosed while it is open (`disclose`): a group once shown stays (honey spent below a price takes none away), and so does a control. UI state, never saved. */
   disclosed: ReadonlySet<Disclosed>;
+  /** What is pointed at (`pointing.ts`): a row pointed at or focused rings its cells on the map. The column's own when not given. */
+  pointing?: Pointing;
+  /** The cell selected on the map, or null: the rows that act on it are ringed, and the Build group's kinds offer to place there. */
+  selected?: Signal<string | null>;
 }
 
-export function Column({ state: s, dispatch, now, armed, disclosed }: ColumnProps) {
+export function Column({ state: s, dispatch, now, armed, disclosed, pointing, selected }: ColumnProps) {
   const props = { state: s, dispatch, now };
+  const own = usePointing();
+  const at = pointing ?? own;
+  const cell = selected?.value ?? null;
   const groups: Record<Group, () => preact.JSX.Element | null> = {
     bees: () => <Bees {...props} nursing={disclosed.has('nurses')} />,
     front: () => <Front {...props} champions={disclosed.has('champions')} wax={disclosed.has('wax')} />,
-    build: () => (disclosed.has('buildings') ? <Build {...props} armed={armed} /> : null),
+    build: () => (disclosed.has('buildings') ? <Build {...props} armed={armed} selected={cell} /> : null),
     strength: () => (disclosed.has('strength') ? <Strength {...props} /> : null),
   };
   return (
@@ -61,10 +73,12 @@ export function Column({ state: s, dispatch, now, armed, disclosed }: ColumnProp
             <BivouacPanel {...props} />
           </div>
         ) : (
-          <div class="panel">
-            {GROUPS.map((group) => (
-              <Fragment key={group}>{groups[group]()}</Fragment>
-            ))}
+          <div class="panel" {...rowPointing(at)}>
+            <RingedRows value={ringedRows(s, at, cell)}>
+              {GROUPS.map((group) => (
+                <Fragment key={group}>{groups[group]()}</Fragment>
+              ))}
+            </RingedRows>
             {showsSwarm(s) && <Swarm {...props} />}
           </div>
         )}
