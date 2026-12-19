@@ -55,16 +55,16 @@ The cell a bee works at: a worker's where it harvests, a builder's where it buil
 _Avoid_: Assignment, job, slot, target
 
 **Order**:
-A standing instruction the player gives the bees in tending, which they carry out during sessions without further input: the caste mix, where to push, one rally marker on the map, which buildings the builders build up and in what order, how many walls to keep, and whether the hive trains its champions.
+A standing instruction the player gives the bees in tending, which they carry out during sessions without further input: the caste mix, where to aim, one rally marker on the map, which buildings the builders build up and in what order, how many walls to keep, and whether the hive trains its champions.
 _Avoid_: Command, script, behaviour, AI, gambit
 
-**Push**:
-The order that ranks which cells of the front soldiers strike: wide, toward deposits, or toward the shell's heart.
-_Avoid_: Strategy, direction, focus, aim
+**Aim**:
+The order that ranks which cells of the front soldiers strike: wide, toward deposits, toward the shell's heart, or toward the rally marker (ADR 0025). It was called the push.
+_Avoid_: Push, strategy, direction, focus, target
 
 **Rally marker**:
-The one cell the player marks in tending. Soldiers, and the champions with them, take the front nearest it first. It steers soldiers and champions only; where buildings go is the player's placement.
-_Avoid_: Waypoint, flag, target, pin
+The one cell the player marks in tending. While the aim is rally, soldiers, and the champions with them, take the front nearest it first; under any other aim it has no effect. Marking a cell sets the aim to rally. It steers soldiers and champions only; where buildings go is the player's placement. It is drawn as a pennant.
+_Avoid_: Waypoint, target, pin
 
 **Building**:
 Something the hive raises on one held cell, which then holds no workers unless the building is a comb. It strengthens what happens on its cell or makes room for a caste. It is not an actor: bees act, buildings strengthen. A building costs points of the allowance and no honey. It has a level, 1 to 3, which builders build up for honey.
@@ -87,7 +87,7 @@ A building with room for one champion for each of its levels. Where it stands ch
 _Avoid_: Barracks, arsenal, garrison, war camp
 
 **Champion**:
-A bee trained from a soldier for honey, each dearer than the last, as far as the hive has room for them: one for each armoury level, and one more by ♂'s grant. The hive trains one by itself during a session when there is room and honey, unless the player has told it not to; in tending the player trains by hand. Champions go together, by themselves, to where the push points, and follow the rally marker as soldiers do. One more soldier for each champion may strike across every edge of the cell they stand on and of the held cells beside it.
+A bee trained from a soldier for honey, each dearer than the last, as far as the hive has room for them: one for each armoury level, and one more by ♂'s grant. The hive trains one by itself during a session when there is room and honey, unless the player has told it not to; in tending the player trains by hand. Champions go together, by themselves, to where the aim points, and follow the rally marker as soldiers do. One more soldier for each champion may strike across every edge of the cell they stand on and of the held cells beside it.
 _Avoid_: Commander, hero, general, captain, elite (that is a cell of a shell's), spur (a building the rewrite retired)
 
 **Chandlery**:
@@ -197,7 +197,7 @@ The hold soldiers take off a cell of the front each second. Each soldier strikes
 _Avoid_: Damage, DPS, attack
 
 **Harry**:
-What soldiers do when the front has no room for them: together they slow the recovery of the cell the push points at, each by a little and never by more than half.
+What soldiers do when the front has no room for them: together they slow the recovery of the cell the aim points at, each by a little and never by more than half.
 _Avoid_: Siege, harass, sap, weaken
 
 **Push back**:
