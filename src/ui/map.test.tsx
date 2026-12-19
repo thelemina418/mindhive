@@ -251,7 +251,10 @@ describe('the contest (DESIGN.md, the map)', () => {
     for (const key of ['1,0', '0,1', '1,-1']) {
       const walls = cellAt(lilith, key).querySelector('.walls')!;
       expect([walls.getAttribute('data-full'), walls.getAttribute('data-holds')], key).toEqual(['3', '3']);
-      expect(walls.querySelectorAll('.wall'), key).toHaveLength(3);
+      // One path inks all three, round the corners, so they meet rather than stop short of each other (#400).
+      expect(walls.querySelectorAll('.wall'), key).toHaveLength(1);
+      expect(walls.querySelector('.wall')!.getAttribute('data-walls'), key).toBe('3');
+      expect(walls.querySelector('.wall')!.getAttribute('d')!.match(/[MLZ]/g), key).toEqual(['M', 'L', 'L', 'L']);
       expect(cellAt(lilith, key).querySelector('.bite'), key).toBeNull();
     }
     // The Heart is never struck: no walls. Propylaia sends no husks: none anywhere.
@@ -264,9 +267,11 @@ describe('the contest (DESIGN.md, the map)', () => {
     const s = initialState(11, 'lilith');
     const root = draw({ ...s, walls: { ...s.walls, '1,0': { wax: 155, scaffolds: 2 }, '0,1': { wax: 60, scaffolds: 1 } } });
     const walls = cellAt(root, '1,0').querySelector('.walls')!;
-    expect(walls.querySelectorAll(':scope > .wall')).toHaveLength(1);
+    // The wall and the wax laid along the scaffold after it are one path: the wall's side, then on round the corner.
+    expect(walls.querySelector('.wall')!.getAttribute('data-walls')).toBe('1');
+    expect(walls.querySelector('.wall')!.getAttribute('d')!.match(/[MLZ]/g)).toEqual(['M', 'L', 'L']);
     expect(walls.querySelectorAll('.scaffold .frame')).toHaveLength(1);
-    expect(walls.querySelectorAll('.scaffold .wall')).toHaveLength(1);
+    expect(walls.querySelector('.scaffold')!.getAttribute('data-laid')).toBe('0.55');
     expect(walls.getAttribute('data-filling')).toBe('0.55');
     expect(walls.querySelectorAll('.room')).toHaveLength(1);
     expect(cellAt(root, '1,0').querySelector('.bite')).toBeNull();
@@ -279,12 +284,12 @@ describe('the contest (DESIGN.md, the map)', () => {
     const root = draw({ ...s, buildings: { '1,-1': 'chandlery' }, buildingLevels: { '1,-1': { level: 3, work: 0 } }, walls: { ...s.walls, '1,0': { wax: 600, scaffolds: 6 } } });
     const walls = cellAt(root, '1,0').querySelector('.walls')!;
     expect([walls.getAttribute('data-full'), walls.getAttribute('data-holds')]).toEqual(['6', '6']);
-    expect(walls.querySelectorAll('.wall')).toHaveLength(6);
-    // Each on a side of its own.
-    expect(new Set([...walls.querySelectorAll('.wall')].map((w) => `${w.getAttribute('x1')},${w.getAttribute('y1')}`)).size).toBe(6);
+    // One path round every side, closed, so the last wall meets the first at the top corner.
+    expect(walls.querySelector('.wall')!.getAttribute('data-walls')).toBe('6');
+    expect(walls.querySelector('.wall')!.getAttribute('d')!.match(/[MLZ]/g)).toEqual(['M', 'L', 'L', 'L', 'L', 'L', 'Z']);
     // 0,1 still holds three of the six it could: three inked, three dotted.
     const three = cellAt(root, '0,1').querySelector('.walls')!;
-    expect([three.querySelectorAll('.wall').length, three.querySelectorAll('.room').length]).toEqual([3, 3]);
+    expect([three.querySelector('.wall')!.getAttribute('data-walls'), three.querySelectorAll('.room').length]).toEqual(['3', 3]);
     // The chandlery's level is three bars under its mark.
     expect(cellAt(root, '1,-1').querySelectorAll('[data-building="chandlery"] [data-bars="3"] line')).toHaveLength(3);
   });

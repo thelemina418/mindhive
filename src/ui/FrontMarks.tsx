@@ -55,12 +55,13 @@ const RING = hexAt(0, 0, R * 0.985);
 /**
  * A husk in flight from `from` to `to` (map units), `along` its way (0–1):
  * the ring round the cell it flies at, its dotted path and its dart. The
- * map draws each husk through this, and the Grimoire its figure of one.
+ * map draws each husk through this, every frame, so the dart glides between
+ * steps (`huskAlong`); the Grimoire draws its figure of one.
  */
 export function HuskFlight({ from, to, along, target, left }: { from: { x: number; y: number }; to: { x: number; y: number }; along: number; target?: string; left?: number }) {
   const f = flight(from, to, along);
   return (
-    <g class="husk" data-husk={target} data-left={left}>
+    <g class="husk" data-husk={target} data-left={left} data-along={target === undefined ? undefined : along.toFixed(3)}>
       <g transform={`translate(${f2(to.x)} ${f2(to.y)})`}>
         <polygon class="case" points={RING} />
         <polygon class="target" points={RING} />
@@ -100,8 +101,8 @@ export function FrontMarks({ map, shell, arrowed = [] }: { map: MapReading; shel
   const heart = centreOf(heartOf(shell));
   return (
     <g class="front-marks" aria-hidden="true">
-      {map.husks.map((h, i) => (
-        <Husk key={i} husk={h} from={heart} />
+      {map.husks.map((h) => (
+        <Husk key={h.id} husk={h} from={heart} />
       ))}
       {map.edges.filter((e) => counted(e) && !arrowed.includes(`${e.from}>${e.to}`)).map((e) => {
         const p = edgePoint(e.from, e.to);

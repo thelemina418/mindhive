@@ -151,14 +151,17 @@
   stroke-opacity: 1;
 }
 
-/* The hive's walls, inked on the hexagon's sides inside the honey: full thick, a scaffold thin with its wax thick along it, room for one dotted. */
-:is(.map, .map-key) .walls line {
+/* The hive's walls, inked on the hexagon's sides inside the honey: full thick, a scaffold thin with its wax thick along it, room for one dotted. The thick ink is one path round the corners, mitred where two walls meet (#400). */
+:is(.map, .map-key) .walls :is(line, path) {
   stroke: var(--on-honey);
   stroke-linecap: butt;
 }
 
 :is(.map, .map-key) .walls .wall {
+  fill: none;
   stroke-width: 1.05;
+  stroke-linejoin: miter;
+  stroke-miterlimit: 4;
 }
 
 :is(.map, .map-key) .walls .frame {

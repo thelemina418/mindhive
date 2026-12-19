@@ -22,6 +22,7 @@ import {
   rallyInEffect,
   shellOf,
   startToHer,
+  stepShare,
   TOP_LEVEL,
   strikePlanOf,
   TUNING,
@@ -83,8 +84,10 @@ export interface EdgeReading {
   readonly may: number;
 }
 
-/** A husk in flight: the cell it flies at, and how far along it is (0–1). */
+/** A husk in flight: the cell it flies at, the steps it has left, and how far along it is drawn (0–1). */
 export interface HuskReading {
+  /** The husk while it flies: its cell and the step it lands at. */
+  readonly id: string;
   readonly target: string;
   readonly left: number;
   readonly along: number;
@@ -109,11 +112,24 @@ export const counted = (e: EdgeReading): boolean => e.soldiers > 0 && e.soldiers
 const WHOLE = 0.999;
 
 /**
+ * How far along its flight a husk is drawn: from her heart as it leaves to
+ * its cell as it lands, in one even motion across the steps it flies, with
+ * `share` of the step under way (#400). It leaves with `whole` steps to
+ * fly, one of which passes in the step it is sent, and lands in the step
+ * its last runs out, so it is drawn over the `whole - 1` steps it is seen.
+ */
+export function huskAlong(left: number, whole: number, share: number): number {
+  return whole <= 1 ? 1 : Math.max(0, Math.min(1, 1 - (left - share) / (whole - 1)));
+}
+
+/**
  * The map's reading of `state`. `faint` is the bivouac's map (spec 06): the
  * chosen shell's ground as the attempt will find it, with no bees, no front
- * and no walls.
+ * and no walls. A husk is drawn between its steps by how far into the next
+ * the hive is (`stepShare`), unless `still` (reduced motion): then where it
+ * stands at its step.
  */
-export function readMap(state: GameState, faint = false): MapReading {
+export function readMap(state: GameState, faint = false, still = false): MapReading {
   const shell = shellOf(state);
   const cells = state.map.cells;
   const herHeart = heartOf(shell);
@@ -163,12 +179,13 @@ export function readMap(state: GameState, faint = false): MapReading {
     });
   }
   const sends = !faint && shell.husks !== null;
+  const share = still ? 0 : stepShare(state);
   return {
     cells: out,
     edges: (plan?.front ?? []).flatMap((c) => c.edges.map((e) => ({ from: e.from, to: c.key, soldiers: e.soldiers, may: e.may }))),
     husks: flying.map((h) => {
       const whole = Math.max(1, Math.round(shell.husks!.fly * distance(shell, herHeart, h.target)));
-      return { target: h.target, left: h.left, along: Math.max(0, Math.min(1, 1 - h.left / whole)) };
+      return { id: `${h.target}@${state.hive.played + h.left}`, target: h.target, left: h.left, along: huskAlong(h.left, whole, share) };
     }),
     alarm: sends && cells[herHeart]?.side === 'shell' ? { steps: alarm(state), of: Math.max(0, startToHer(shell) - 1), due: Math.max(0, state.husks.next) } : null,
     plan,

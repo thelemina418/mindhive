@@ -31,25 +31,47 @@ export interface WaxWalls {
 }
 
 /**
+ * The full walls, and the wax laid so far along the scaffold after them, as
+ * one path round the cell's corners, so the walls meet in a mitred corner
+ * rather than each stopping short of it (#400). Six full walls close it.
+ */
+function run(full: number, laid: number): string {
+  if (full === 0 && laid === 0) return '';
+  const start = side(0, WALL_K);
+  const points = [`M${start.x1} ${start.y1}`];
+  for (let i = 0; i < full; i++) {
+    const s = side(i, WALL_K);
+    points.push(i === 5 ? 'Z' : `L${s.x2} ${s.y2}`);
+  }
+  if (laid > 0 && full < 6) {
+    const s = side(full, WALL_K, laid);
+    points.push(`L${s.x2} ${s.y2}`);
+  }
+  return points.join('');
+}
+
+/**
  * A full wall inks one side thick; a scaffold being filled is that side
  * thin, with the wax laid so far inked along it; a wall the cell could hold
- * is that side dotted. Six walls ink every side.
+ * is that side dotted. Six walls ink every side. The thick ink is one path
+ * (`run`), drawn over the thin and dotted sides, its count of full walls on it.
  */
 export function Walls({ full, filling, holds }: WaxWalls) {
+  const laid = filling === null ? 0 : Math.max(0, Math.min(1, filling));
+  const d = run(full, laid);
   return (
     <g class="walls" data-full={full} data-holds={holds} data-filling={filling === null ? undefined : filling.toFixed(2)}>
       {Array.from({ length: 6 }, (_, i) => {
-        if (i < full) return <line key={i} class="wall" {...side(i, WALL_K)} />;
         if (i === full && filling !== null)
           return (
-            <g key={i} class="scaffold">
+            <g key={i} class="scaffold" data-laid={laid.toFixed(2)}>
               <line class="frame" {...side(i, WALL_K)} />
-              {filling > 0 && <line class="wall" {...side(i, WALL_K, Math.min(1, filling))} />}
             </g>
           );
-        if (i < holds) return <line key={i} class="room" {...side(i, WALL_K)} />;
+        if (i >= full && i < holds) return <line key={i} class="room" {...side(i, WALL_K)} />;
         return null;
       })}
+      {d && <path class="wall" d={d} data-walls={full} />}
     </g>
   );
 }
