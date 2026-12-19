@@ -127,7 +127,7 @@ describe('nothing of ♄’s wax on Propylaia (philosophy, Disclosure; #346; rev
     const p = page(saturn('propylaia'));
     expect(p.root.querySelector('[aria-label="Planets"]')).not.toBeNull();
     expect(waxOnScreen(p, ['Saturn'])).toEqual([]);
-    expect(text(inspector(p.root))).toContain('Saturn · level 5');
+    expect(text(inspector(p.root))).toMatch(/Saturn\s*level 5/);
     expect(grimoireBlessing(saturn('propylaia'))).not.toMatch(/wax/i);
   });
 

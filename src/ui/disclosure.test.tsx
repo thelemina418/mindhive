@@ -151,10 +151,9 @@ describe('the first screen (spec 03, Disclosure)', () => {
       'Bees · 12',
       "Goal · Take Propylaia's heart",
       'Begin focus',
-      'Build',
-      // The allowance readout, then its point's priced button on its line.
-      'Allowance · 0 of 1',
-      '700 honey',
+      // The allowance's count beside the caption, then its row: its name and its point's priced button (#384).
+      'Build · 0 of 1',
+      'Allowance700 honey',
       'nursery · 1 point',
       'lodge · 1 point',
       'armoury · 1 point',

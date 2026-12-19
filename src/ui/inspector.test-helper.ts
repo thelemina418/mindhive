@@ -1,10 +1,16 @@
-/** Reads the Inspector (#323) as the tests read it: its heading, then each row as `label · value`, as `inspectorLines` gives them. */
+/** Reads the Inspector's card (#382) as the tests read it: its lines as `inspectorLines` gives them, from what is drawn. */
 
-/** The Inspector's lines (none while it is blank), or null while it is not on screen. */
+const text = (e: Element | null | undefined): string | null => e?.textContent ?? null;
+
+/** The card's lines (none while it is blank): its heading, note and the parts under it; its lead; each fact; its second line. Null while it is not on screen. */
 export function inspectorText(root: Element): string[] | null {
   const aside = root.querySelector('[aria-label="Inspector"]');
   if (!aside) return null;
-  const head = aside.querySelector('.inspector-head')?.textContent;
-  const rows = [...aside.querySelectorAll('.inspector-rows .row')].map((r) => `${r.querySelector('dt')?.textContent} · ${r.querySelector('dd')?.textContent}`);
-  return head === undefined || head === null ? [] : [head, ...rows];
+  const title = text(aside.querySelector('.inspector-head .title'));
+  if (title === null) return [];
+  const head = [title, text(aside.querySelector('.inspector-head .note')), ...[...aside.querySelectorAll('.inspector-under [data-part]')].map(text)];
+  const lead = aside.querySelector('.inspector-lead');
+  const leadLine = lead ? [[text(lead.querySelector('.label')), text(lead.querySelector('.value')), text(lead.querySelector('.beside'))]] : [];
+  const rows = [...aside.querySelectorAll('.inspector-facts .fact, .inspector-more .fact')].map((r) => [text(r.querySelector('dt')), text(r.querySelector('dd'))]);
+  return [head, ...leadLine, ...rows].map((parts) => parts.filter((p) => p !== null).join(' · '));
 }

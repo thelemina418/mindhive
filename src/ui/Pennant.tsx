@@ -1,18 +1,18 @@
 /**
- * The pennant (ADR 0025): the rally marker's mark, on the map and on every
- * control that sets it. One figure, a staff and a swallow-tailed flag, in a
- * 14-unit box: `PENNANT` is its line, for a drawing that places it itself
- * (the map's cell), and `Pennant` the small mark a control or a row carries.
- * Drawn, never read out: the control's own words name it.
+ * The pennant (ADR 0025, Push becomes Aim): the rally marker's sign, a small
+ * drawn flag on a staff, before the word on every control that sets the
+ * marker. It is drawn in the ink of the words beside it and says nothing by
+ * itself: the control's word names it. `PENNANT` is the same figure's line,
+ * for the map's rally marker, which places it in its cell itself
+ * (`frontArt.tsx`).
  */
 
 /** The pennant's line in a 14-unit box: the staff, then the flag from its head, notched at the fly. */
-export const PENNANT = 'M3 13V1.5M3 2H11L8.5 4.5L11 7H3';
+export const PENNANT = 'M3 13V1.5M3 2h8l-2.5 2.5L11 7H3';
 
-/** The pennant as a small mark, in the ink of what carries it. */
 export function Pennant() {
   return (
-    <svg class="pennant" viewBox="0 0 14 14" aria-hidden="true">
+    <svg class="pennant" viewBox="0 0 14 14" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true" focusable="false">
       <path d={PENNANT} />
     </svg>
   );

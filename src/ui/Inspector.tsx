@@ -1,36 +1,38 @@
 /**
- * The Inspector (spec 02, Drawing it; spec 04, UI; ADR 0024, #368): the one
- * boxed block with the map, in the band under it that the map's box stops
- * short of, so it covers no cell however the map is panned. It names the
- * clicked cell: its heading leads with what the cell is (`Deposit ×8 ·
- * Lilith’s · depth 4`), a band of the cell's side down its left edge (honey
- * for the hive's, paint for the Heart, her hue for hers), then label and
- * value rows, the short ones two to a line (`HALF`). At the heading's right,
- * in tending only, what may be done there: `Rally here` on any cell, `Clear
- * rally` on the rally marker's own, and on a building's or a site's cell
- * `Move` and `Take down` (spec 04, Placement and sites). `Move` arms a pick:
- * the next click on a cell that would take it moves the building or site
- * there (`clickCell`), and a click anywhere else cancels it (`cancelPick`);
- * Esc cancels it too, and disarms a kind armed in the Build group
- * (`disarmOnEscape`). Every action asks `permits`: `Move` is drawn disabled
- * when no cell would take the building or site. Under the rows, on a cell
- * that would take a building, `Place` and a button for each kind it would
- * take: the cell first and then the kind (#369; the Build group's kinds do
- * the same, and the kind first is `clickCell`). During focus and breathers
- * it shows the readout alone. A planet clicked in the planet row shows its
- * readout alone (spec 07). It is always on the hive screen, at one fixed size
+ * The Inspector (spec 02, Drawing it; spec 04, UI; ADR 0024, #368; ADR 0025,
+ * #382): the one boxed block with the map, in the band under it that the
+ * map's box stops short of, so it covers no cell however the map is panned.
+ * It is a card for the clicked cell (`InspectorCard.tsx`, `inspect.ts`): a
+ * plate of the cell's side at its left, a heading that is what is particular
+ * about the cell, one lead with a bar, a line of short facts. At the
+ * heading's right, in tending only, what may be done there: `Rally` on any
+ * cell, with the pennant before it, `Clear rally` on the rally marker's own,
+ * and on a building's or a site's cell `Move` and `Take down` (spec 04,
+ * Placement and sites). `Move` arms a pick: the next click on a cell that
+ * would take it moves the building or site there (`clickCell`), and a click
+ * anywhere else cancels it (`cancelPick`); Esc cancels it too, and disarms a
+ * kind armed in the Build group (`disarmOnEscape`). Every action asks
+ * `permits`: `Move` is drawn disabled when no cell would take the building
+ * or site. At the card's foot, on a cell that would take a building, `Place`
+ * and a button for each kind it would take: the cell first and then the kind
+ * (#369; the Build group's kinds do the same, and the kind first is
+ * `clickCell`). During focus and breathers it shows the card alone. A planet
+ * clicked in the planet row has a card in the same grammar, its symbol on the
+ * plate (spec 07). It is always on the hive screen, at one fixed size
  * whatever it shows (The No-Shift Rule); with nothing selected it is blank.
  * A click on the cell already inspected clears it. On desktop the frame
  * hands it the cell a mouse points at, over the one clicked (#302; The
  * Pointing Rule), so pointing previews and a click pins. It is never a
  * tooltip: it does not move to the pointer.
  */
-import { Fragment } from 'preact';
 import type { Signal } from '@preact/signals';
-import { HEART, inBivouac, isPlanet, kindsHeld, permits, rallyInEffect, shellOf, waitsFor, type Action, type BuildingKind, type GameState, type Intent } from '../engine/engine';
+import { inBivouac, isPlanet, kindsHeld, permits, rallyInEffect, shellOf, waitsFor, type Action, type BuildingKind, type GameState, type Intent } from '../engine/engine';
 import { focusCell } from './mapKeys';
 import { sender } from './send';
-import { inspection, planetInspection, type Readout } from './inspect';
+import { inspection, sideOf } from './inspect';
+import { planetInspection } from './inspectPlanet';
+import { Card, type Mark } from './InspectorCard';
+import { Pennant } from './Pennant';
 import { lookOf } from './sigils';
 
 export interface InspectorProps {
@@ -99,73 +101,14 @@ export function cancelPick(doc: Document, moving: Signal<string | null>): () => 
   return () => doc.removeEventListener('click', off, true);
 }
 
-/** One readout line, which wraps only between its parts (`Hold 100 ·` | `deposit ×4`), never inside one. */
-function Parts({ line }: { line: string }) {
-  const parts = line.split(' · ');
-  return (
-    <>
-      {parts.map((part, i) => (
-        <Fragment key={i}>
-          {i > 0 && ' '}
-          <span class="part">{i < parts.length - 1 ? `${part} ·` : part}</span>
-        </Fragment>
-      ))}
-    </>
-  );
-}
-
-/** The rows short enough to stand two to a line, by label, so a line's split never depends on a number. */
-const HALF: ReadonlySet<string> = new Set(['Level', 'Warmth', 'Hatching', 'Elite', 'Strike', 'Edges', 'Site', 'Waits for']);
-
-/** Each row with where it stands on its line: `left` and `right` for two short rows side by side, null for a row with the line to itself. */
-function placed(rows: Readout['rows']): readonly ('left' | 'right' | null)[] {
-  const at: ('left' | 'right' | null)[] = rows.map(() => null);
-  for (let i = 0; i + 1 < rows.length; i++) {
-    if (!HALF.has(rows[i]!.label) || !HALF.has(rows[i + 1]!.label)) continue;
-    at[i] = 'left';
-    at[i + 1] = 'right';
-    i++;
-  }
-  return at;
-}
-
-/** The heading with what may be done there at its right, then the rows, each a label and its value, then `foot`. */
-function Read({ readout, children, foot }: { readout: Readout; children?: preact.ComponentChildren; foot?: preact.ComponentChildren }) {
-  const at = placed(readout.rows);
-  return (
-    <div class="inspector-read">
-      <div class="inspector-top">
-        <p class="inspector-head">
-          <Parts line={readout.head} />
-        </p>
-        {children}
-      </div>
-      <dl class="inspector-rows">
-        {readout.rows.map((r, i) => (
-          <div key={r.label} class="row" data-half={at[i] ?? undefined}>
-            <dt>{r.label}</dt>
-            <dd>
-              <Parts line={r.value} />
-            </dd>
-          </div>
-        ))}
-      </dl>
-      {foot}
-    </div>
-  );
-}
-
-/** Whose side a cell is on, for the band down the block's edge: the Heart, the hive's, or hers. */
-const sideOf = (s: GameState, cell: string): 'heart' | 'hive' | 'shell' => (cell === HEART ? 'heart' : s.map.cells[cell]?.side === 'hive' ? 'hive' : 'shell');
-
 export function Inspector({ state: s, cell, dispatch, now, moving }: InspectorProps) {
   // Nothing selected: blank, at the same size.
   if (cell === null) return <aside class="inspector" aria-label="Inspector" data-empty="true" />;
   // A planet clicked in the planet row (spec 07): its readout, and nothing to do there.
   if (isPlanet(cell)) {
     return (
-      <aside class="inspector" aria-label="Inspector">
-        <Read readout={planetInspection(s, cell)} />
+      <aside class="inspector" aria-label="Inspector" data-side="planet">
+        <Card readout={planetInspection(s, cell)} mark={{ side: 'planet', planet: cell }} />
       </aside>
     );
   }
@@ -196,27 +139,30 @@ export function Inspector({ state: s, cell, dispatch, now, moving }: InspectorPr
       ))}
     </div>
   );
+  const look = lookOf(shellOf(s));
+  const side = sideOf(s, cell);
+  const mark: Mark = side === 'shell' ? { side, sigil: look.sigil } : { side };
+  const actions = tending && (
+    <div class="inspector-actions">
+      <button type="button" disabled={permits(s, rally) !== true} onClick={() => send(rally)}>
+        <Pennant />
+        {marked ? 'Clear rally' : 'Rally'}
+      </button>
+      {standing && (
+        <button type="button" aria-pressed={moving.value === cell} disabled={!mayMove} onClick={() => (moving.value = cell)}>
+          Move
+        </button>
+      )}
+      {standing && (
+        <button type="button" disabled={permits(s, down) !== true} onClick={() => send(down)}>
+          Take down
+        </button>
+      )}
+    </div>
+  );
   return (
-    <aside class="inspector" aria-label="Inspector" data-side={sideOf(s, cell)} style={{ '--her': lookOf(shellOf(s)).hue }}>
-      <Read readout={inspection(s, cell)} foot={foot}>
-        {tending && (
-          <div class="inspector-actions">
-            <button type="button" disabled={permits(s, rally) !== true} onClick={() => send(rally)}>
-              {marked ? 'Clear rally' : 'Rally here'}
-            </button>
-            {standing && (
-              <button type="button" aria-pressed={moving.value === cell} disabled={!mayMove} onClick={() => (moving.value = cell)}>
-                Move
-              </button>
-            )}
-            {standing && (
-              <button type="button" disabled={permits(s, down) !== true} onClick={() => send(down)}>
-                Take down
-              </button>
-            )}
-          </div>
-        )}
-      </Read>
+    <aside class="inspector" aria-label="Inspector" data-side={side} style={{ '--her': look.hue }}>
+      <Card readout={inspection(s, cell)} mark={mark} actions={actions} foot={foot} />
     </aside>
   );
 }

@@ -53,7 +53,7 @@ const drawn = (root: Element) => [...root.querySelectorAll('svg.map [data-rally]
 const marks = (root: Element) => [...root.querySelectorAll('svg.map [data-cell]')].filter((g) => g.querySelector('[data-rally]')).map((g) => g.getAttribute('data-cell'));
 
 describe('the rally marker on the map and in the Inspector (spec 04, UI)', () => {
-  it('sets the marker with Rally here and clears it with Clear rally, in tending', async () => {
+  it('sets the marker with Rally and clears it with Clear rally, in tending', async () => {
     const app = play(habited());
     // With no marker rally cannot be chosen: it keeps its place, unavailable.
     expect(aims(app.root)).toEqual(['wide on', 'deposits', 'heart', 'rally unavailable']);
@@ -61,8 +61,10 @@ describe('the rally marker on the map and in the Inspector (spec 04, UI)', () =>
     expect(marks(app.root)).toEqual([]);
     await click(app.root.querySelector('[data-cell="2,2"]'));
     app.pass(16);
-    expect(actions(app.root)).toEqual(['Rally here']);
-    await click(action(app.root, 'Rally here'));
+    expect(actions(app.root)).toEqual(['Rally']);
+    // The pennant stands before the word on the control that sets the marker (ADR 0025), and on the one that clears it.
+    expect(action(app.root, 'Rally')!.firstElementChild?.matches('svg.pennant[aria-hidden="true"]')).toBe(true);
+    await click(action(app.root, 'Rally'));
     app.pass(16);
     expect(app.host.state.value.orders.rally).toBe('2,2');
     expect(marks(app.root)).toEqual(['2,2']);
@@ -86,7 +88,7 @@ describe('the rally marker on the map and in the Inspector (spec 04, UI)', () =>
     expect(actions(app.root)).toEqual(['Clear rally']);
     await click(app.root.querySelector('[data-cell="2,1"]'));
     app.pass(16);
-    await click(action(app.root, 'Rally here'));
+    await click(action(app.root, 'Rally'));
     app.pass(16);
     expect(marks(app.root)).toEqual(['2,1']);
     await click(action(app.root, 'Clear rally'));
@@ -125,22 +127,23 @@ describe('Choronzon scatters the rally marker (spec 08, Choronzon and the supern
     await click(app.root.querySelector('[data-cell="3,1"]'));
     app.pass(16);
     expect(app.host.state.value.orders.rally).toBe(MARK);
-    expect(lines(app.root)).toContain('Rally marker · scattered by Choronzon');
-    expect(action(app.root, 'Rally here')?.disabled).toBe(true);
-    await click(action(app.root, 'Rally here'));
+    // Under the card's heading, on every cell during her attempt.
+    expect(lines(app.root)[0]).toMatch(/ · rally marker scattered$/);
+    expect(action(app.root, 'Rally')?.disabled).toBe(true);
+    await click(action(app.root, 'Rally'));
     app.pass(16);
     expect(app.host.state.value.orders.rally).toBe(MARK);
     // On the marker's own cell, nothing is drawn and nothing clears it.
     await click(app.root.querySelector(`[data-cell="${MARK}"]`));
     app.pass(16);
     expect(marks(app.root)).toEqual([]);
-    expect(action(app.root, 'Rally here')?.disabled).toBe(true);
+    expect(action(app.root, 'Rally')?.disabled).toBe(true);
   });
 
   it('names her rule on her heart in the bivouac, and on no other cell there', () => {
     const b = fallAndSwarm(lastOfGhagsheblah(), 0, 60_000);
     expect(b.bivouac?.shell).toBe('choronzon');
-    expect(inspectorLines(b, heartOf(shellById('choronzon')))).toContain('Rally marker · scattered by Choronzon');
-    expect(inspectorLines(b, '3,1')).not.toContain('Rally marker · scattered by Choronzon');
+    expect(inspectorLines(b, heartOf(shellById('choronzon')))[0]).toMatch(/^Choronzon’s heart · depth \d+ · rally marker scattered$/);
+    expect(inspectorLines(b, '3,1').join(' ')).not.toMatch(/scattered/);
   });
 });

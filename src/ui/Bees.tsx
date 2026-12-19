@@ -17,15 +17,13 @@
  *
  * Every control asks `permits`, so all are drawn unavailable in focus; the
  * bars and counts stay live. Each caste's row names itself to the pointing
- * (`useRows`), so pointing at it rings its cells. `Readout` and `StepRow`
- * are the sentence rows the other groups still use.
+ * (`useRows`), so pointing at it rings its cells. `Readout` is the
+ * readout line the focus view still writes.
  */
 import { bees, casteReadout, KEPT, ordersReadout, permits, room, SHARE_STEP, showsNurses, waitsFor, wantOf, type Action, type GameState, type Intent, type Kept, type OrderReadout, type Want } from '../engine/engine';
 import { Bar, MarkRow, share, Steps } from './MarkRow';
 import { CasteMark, type Mark } from './CasteMark';
 import { MixBar } from './MixBar';
-import { useRows } from './PanelRows';
-import type { Row } from './pointing';
 import { sender } from './send';
 
 export { CasteMark, type Mark } from './CasteMark';
@@ -49,38 +47,6 @@ export function Readout({ r, mark }: { r: OrderReadout; mark?: Mark | undefined 
         )}
       </span>
     </p>
-  );
-}
-
-interface StepRowProps {
-  r: OrderReadout;
-  s: GameState;
-  send: (intent: Intent) => void;
-  fewer: [string, Intent];
-  more: [string, Intent];
-  mark?: Mark;
-  sub?: boolean;
-  /** The row's name to the pointing (`pointing.ts`), when it acts on cells. */
-  row?: Row;
-  children?: preact.ComponentChildren;
-}
-
-/** A readout with its −/+ pair, each step asking `permits`, and any controls after it: `fewer` and `more` name the pair (`Fewer soldiers`). */
-export function StepRow({ r, s, send, fewer, more, mark, sub, row, children }: StepRowProps) {
-  const ring = useRows();
-  return (
-    <div class="order-row" data-sub={sub || undefined} {...ring(row)}>
-      <Readout r={r} mark={mark} />
-      <span class="steps">
-        <button type="button" aria-label={fewer[0]} disabled={permits(s, fewer[1]) !== true} onClick={() => send(fewer[1])}>
-          −
-        </button>
-        <button type="button" aria-label={more[0]} disabled={permits(s, more[1]) !== true} onClick={() => send(more[1])}>
-          +
-        </button>
-        {children}
-      </span>
-    </div>
   );
 }
 
