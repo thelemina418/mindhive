@@ -7142,3 +7142,13 @@ The nectary is used, from Samael's attempt on. 173 sessions.
 **Pins** (`run.pace.test.ts`): the first two attempts' milestones, every fall, 173 sessions, the Queen powers, the early prices and honey, the first tendings' buying, and each miss above by name.
 
 **Scan method**: one variant per process, since TUNING is read when the shells are built: `--override ladder.holds=… --override ladder.growth=…`, seed 0, run from the first shell to the one being tuned. Each shell's hold at depth 1 was fixed within the Ladder rule. Her growth was then searched for her band, or, from Gha'agsheblah on, for the longest own time with a flat stretch under 3h.
+
+### #418 1. Swarm with a cell selected
+
+**Built**: `App` (`src/ui/App.tsx`) keeps the map's seed it last drew; when the map is another (a swarm, a save imported) it lets go of everything that names a cell before anything reads it: the selection, a tick's pinned cell, a move armed, and what the mouse or the keyboard points at. Before, a swarm with a cell selected that the next shell's map lacks threw in `inspection` (`holdLead`) on the redraw; the swarm was saved, and the screen kept its last frame, the return report still on it with dead buttons, until a reload. The tending panel's Swarm failed the same way. A test in `swarm.test.tsx` swarms from the report with such a cell selected.
+
+**Improvised**:
+- **Everything cell-keyed is let go, not only the selection.** Only the selection was seen to throw; the others name cells of the old map all the same.
+- **The seed tells one map from another.** An imported save of the same attempt keeps its selection, as its cells are the same.
+
+Pace: nothing moved (no engine change).

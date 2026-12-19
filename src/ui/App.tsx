@@ -90,6 +90,13 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves, h
   const tickCell = useSignal<string | null>(null);
   // What is pointed at, on the map or in the panel, by the mouse or by keyboard focus (#369): a cell is previewed in the Inspector over the one selected (#302). UI state, never saved.
   const pointing = usePointing();
+  // A new map (a swarm, a save imported) has none of the old one's cells: whatever named one is let go before anything reads it, or the Inspector would be handed a cell that isn't there.
+  const ground = useRef(s.map.seed);
+  if (ground.current !== s.map.seed) {
+    ground.current = s.map.seed;
+    selected.value = tickCell.value = moving.value = null;
+    pointing.mouse.value = pointing.keys.value = null;
+  }
   // What the page has disclosed while it is open, and Hekate's lines met and heard (#346): a section or control appears once and stays in its place. UI state, never saved.
   const page = useRef(pageDisclosure(s));
   // The last cell worth naming that changed hands (ADR 0025): UI state, never saved. The line's ticks are read from the save.
