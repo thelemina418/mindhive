@@ -200,8 +200,8 @@ button.quiet {
   position: absolute;
   inset: 0 auto 0 0;
   box-sizing: border-box;
-  background: var(--honey);
-  outline: 1px solid var(--on-honey);
+  background: var(--planet, var(--honey));
+  outline: 1px solid color-mix(in srgb, var(--planet, var(--honey)) 55%, var(--on-honey));
   outline-offset: -1px;
 }
 
@@ -213,7 +213,8 @@ button.quiet {
   content: '';
   position: absolute;
   inset: 0;
-  background: var(--on-honey);
+  background: var(--on-planet, var(--on-honey));
+  opacity: 0.6;
   mask-image: var(--hatch);
   mask-repeat: repeat;
 }
@@ -227,31 +228,45 @@ button.quiet {
   border-right: 2px solid var(--ink);
 }
 
-/* Each planet's line pattern, the day view's (DayView.tsx): drawn shapes, no colour of their own. */
+/* Each planet's hue and line pattern, the day view's (DayView.tsx): the pattern drawn in the mark that reads on its hue. */
 .almanac [data-planet='Saturn'] {
+  --planet: var(--planet-saturn);
+  --on-planet: var(--on-her);
   --hatch: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='6' height='6'><path d='M0 0.5H6M0.5 0V6' stroke='black' stroke-width='0.9' fill='none'/></svg>");
 }
 
 .almanac [data-planet='Jupiter'] {
+  --planet: var(--planet-jupiter);
+  --on-planet: var(--on-her);
   --hatch: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='4' height='6'><path d='M1 0V6' stroke='black' stroke-width='0.9' fill='none'/></svg>");
 }
 
 .almanac [data-planet='Mars'] {
+  --planet: var(--planet-mars);
+  --on-planet: var(--on-her);
   --hatch: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='5' height='5'><path d='M-1 6L6 -1M-1 1L1 -1M4 6L6 4' stroke='black' stroke-width='1.2' fill='none'/></svg>");
 }
 
 .almanac [data-planet='Sun'] {
+  --planet: var(--planet-sun);
+  --on-planet: var(--on-honey);
   --hatch: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='3.5' height='3.5'><circle cx='1' cy='1' r='0.75'/><circle cx='2.75' cy='2.75' r='0.75'/></svg>");
 }
 
 .almanac [data-planet='Venus'] {
+  --planet: var(--planet-venus);
+  --on-planet: var(--on-her);
   --hatch: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='5'><path d='M0 2.5Q2.5 0 5 2.5T10 2.5' stroke='black' stroke-width='0.9' fill='none'/></svg>");
 }
 
 .almanac [data-planet='Mercury'] {
+  --planet: var(--planet-mercury);
+  --on-planet: var(--on-honey);
   --hatch: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='6' height='5'><path d='M0 4L3 1L6 4' stroke='black' stroke-width='0.9' fill='none'/></svg>");
 }
 
 .almanac [data-planet='Moon'] {
+  --planet: var(--planet-moon);
+  --on-planet: var(--on-honey);
   --hatch: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='6' height='5'><path d='M0 2.5H6' stroke='black' stroke-width='0.9' fill='none'/></svg>");
 }

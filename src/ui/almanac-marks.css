@@ -185,13 +185,13 @@
   color: var(--soft);
 }
 
-/* A session's time drawn before its minutes: a honey bar against the longest session, in a place 3rem wide. */
+/* A session's time drawn before its minutes: a bar in its planet's hue (honey for no habit) against the longest session, in a place 3rem wide. */
 .almanac .history .time-bar {
   display: inline-block;
   height: 0.5rem;
   margin-right: 0.625rem;
-  background: var(--honey);
-  outline: 1px solid var(--on-honey);
+  background: var(--planet, var(--honey));
+  outline: 1px solid color-mix(in srgb, var(--planet, var(--honey)) 55%, var(--on-honey));
   outline-offset: -1px;
   vertical-align: 0.05em;
 }
@@ -206,4 +206,23 @@
   .almanac .history td {
     padding-right: 0.6rem;
   }
+}
+
+/* The history's caption with `Breathers` at its right: on (pressed) by the State Rule, shown; off, hidden. */
+.almanac .log-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.almanac .breathers-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+.almanac .breathers-toggle .cup {
+  width: 0.875rem;
+  height: 0.875rem;
 }

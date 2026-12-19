@@ -132,11 +132,11 @@
 .almanac .strip i {
   flex: 1 1 0;
   min-height: 0.15rem;
-  background: color-mix(in srgb, var(--honey) 48%, var(--ground));
+  background: color-mix(in srgb, var(--planet, var(--honey)) 48%, var(--ground));
 }
 
 .almanac .strip i.week {
-  background: var(--honey);
+  background: var(--planet, var(--honey));
 }
 
 .almanac .strip i.empty {

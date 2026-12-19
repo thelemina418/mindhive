@@ -144,6 +144,32 @@ describe('the Almanac’s history (spec 03, Almanac)', () => {
     // Each session's bar is its share of the longest's 3rem (the first credited none); a breather has none.
     expect(trs.map((tr) => tr.querySelector<HTMLElement>('.time-bar')?.style.width ?? null)).toEqual(['0rem', '3rem', null]);
   });
+
+  it('draws a session’s bar in its planet’s hue, the Sun’s for no habit', () => {
+    const s = acted(advanceTo(acted(writing(), { type: 'takeBreather', at: 41 * MIN }), 49 * MIN), { type: 'dismiss', at: 49 * MIN });
+    const bars = [...almanacOf(s).root.querySelectorAll('table.history .time-bar')];
+    expect(bars.map((b) => b.getAttribute('data-planet'))).toEqual(['Sun', 'Moon']);
+  });
+
+  it('hides and shows the breathers’ rows with `Breathers`, and remembers it in this browser', () => {
+    const s = acted(advanceTo(acted(writing(), { type: 'takeBreather', at: 41 * MIN }), 49 * MIN), { type: 'dismiss', at: 49 * MIN });
+    const a = almanacOf(s);
+    const toggle = () => a.root.querySelector('.breathers-toggle')!;
+    expect(toggle().getAttribute('aria-pressed')).toBe('true');
+    expect(historyRows(a.root)).toHaveLength(3);
+    a.click(toggle());
+    expect(toggle().getAttribute('aria-pressed')).toBe('false');
+    expect(historyRows(a.root).some((r) => r.includes('Breather'))).toBe(false);
+    expect(historyRows(a.root)).toHaveLength(2);
+    expect(localStorage.getItem('mindhive:history-breathers')).toBe('hidden');
+    a.click(toggle());
+    expect(historyRows(a.root)).toHaveLength(3);
+    expect(localStorage.getItem('mindhive:history-breathers')).toBe('shown');
+  });
+
+  it('offers no `Breathers` where the history has none', () => {
+    expect(almanacOf(writing()).root.querySelector('.breathers-toggle')).toBeNull();
+  });
 });
 
 describe('an imported save of the game as built (ADR 0017)', () => {
