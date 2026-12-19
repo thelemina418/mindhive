@@ -16,6 +16,9 @@ describe('the Grimoire’s entries (spec 03, Grimoire)', () => {
     expect(grimoireEntries(fresh)).toEqual([
       { concept: 'Opening', seen: true },
       { concept: 'Heart', seen: false },
+      // A cell's level and the warmth written on the front are on the first map (#371).
+      { concept: 'Cell', seen: false },
+      { concept: 'Warmth', seen: false },
       { concept: 'Bee', seen: false },
       { concept: 'Caste', seen: false },
       { concept: 'Order', seen: false },
@@ -39,6 +42,8 @@ describe('the Grimoire’s entries (spec 03, Grimoire)', () => {
       { concept: 'Brood', seen: false },
       { concept: 'Stingers', seen: false },
       { concept: 'Shell', seen: false },
+      // Propylaia's formation places elites, seen from the first tending.
+      { concept: 'Elite', seen: false },
       { concept: 'Propylaia', seen: false },
     ]);
     expect(hasUnseen(fresh)).toBe(true);
@@ -49,7 +54,7 @@ describe('the Grimoire’s entries (spec 03, Grimoire)', () => {
     const read = acted(fresh, { type: 'readEntry', concept: 'Heart', at: 0 });
     expect(grimoireEntries(read).find((e) => e.concept === 'Heart')!.seen).toBe(true);
     expect(hasUnseen(read)).toBe(true);
-    const all = acted(read, ...(['Bee', 'Caste', 'Order', 'Push', 'Front', 'Honey', 'Building', 'Nursery', 'Lodge', 'Armoury', 'Comb', 'Placement', 'Site', 'Deployment', 'Allowance', 'Strength', 'Foragers', 'Craft', 'Brood', 'Stingers', 'Shell', 'Propylaia'] as const).map((concept) => ({ type: 'readEntry' as const, concept, at: 0 })));
+    const all = acted(read, ...(['Cell', 'Warmth', 'Bee', 'Caste', 'Order', 'Push', 'Front', 'Honey', 'Building', 'Nursery', 'Lodge', 'Armoury', 'Comb', 'Placement', 'Site', 'Deployment', 'Allowance', 'Strength', 'Foragers', 'Craft', 'Brood', 'Stingers', 'Shell', 'Elite', 'Propylaia'] as const).map((concept) => ({ type: 'readEntry' as const, concept, at: 0 })));
     expect(hasUnseen(all)).toBe(false);
   });
 
@@ -130,6 +135,30 @@ describe('the Grimoire’s entries (spec 03, Grimoire)', () => {
     expect(listed(gained)).toContain('Stall');
   });
 
+  it('lists Harry from the first second soldiers harry, and keeps it once the front has room for them again (#371)', () => {
+    // Every bee a soldier: more than Propylaia's first edges have room for, so the rest harry.
+    let s = acted(advanceTo(initialState(5), 0), { type: 'setCastes', soldiers: 100, at: 0 }, { type: 'setOnlyUsable', onlyUsable: false, at: 0 }, { type: 'beginFocus', habit: null, minutes: null, at: 0 });
+    expect(listed(s)).not.toContain('Harry');
+    let first: number | null = null;
+    for (let m = 1; m <= 120 && first === null; m++) {
+      s = advanceTo(s, m * MIN);
+      if (s.hive.tally.harried > 0) first = m;
+      expect(listed(s).includes('Harry'), `minute ${m}`).toBe(s.hive.tally.harried > 0);
+    }
+    expect(first).not.toBeNull();
+    // With no soldier ordered, none harries: the entry stays.
+    s = acted(advanceTo(acted(s, { type: 'endFocus', at: first! * MIN }, { type: 'dismiss', at: first! * MIN }), first! * MIN), { type: 'setCastes', soldiers: 0, at: first! * MIN });
+    expect(strikePlanOf(s).harriers).toBe(0);
+    expect(listed(s)).toContain('Harry');
+  });
+
+  it('lists Elite on a shell whose formation places elites, and keeps it on one that places none once such a shell has opened (#371)', () => {
+    expect(listed(advanceTo(initialState(5), 0))).toContain('Elite');
+    expect(listed(advanceTo(initialState(5, 'lilith'), 0))).toContain('Elite');
+    // Gamaliel places none; Propylaia, open from the start, does.
+    expect(listed(advanceTo(initialState(5, 'gamaliel'), 0))).toContain('Elite');
+  });
+
   it('lists Breather once one is taken', () => {
     const ended = acted(advanceTo(focusing(50), 50 * MIN), { type: 'endFocus', at: 50 * MIN }, { type: 'dismiss', at: 50 * MIN });
     expect(listed(ended)).not.toContain('Breather');
@@ -148,13 +177,13 @@ describe('the Grimoire’s entries (spec 03, Grimoire)', () => {
   });
 
   it('keeps the entries in the Grimoire’s order', () => {
-    // On seed 4, three 180-minute sessions: Lilith as played (#344) gives ground from the first, so the front never stalls, and her deposits are held.
+    // On seed 4, three 180-minute sessions: Lilith as played (#344) gives ground from the first, so the front never stalls, her deposits are held, and soldiers the front has no room for harry.
     let s = acted(advanceTo(initialState(4, 'lilith'), 0), { type: 'createHabit', name: 'Writing', planet: 'Moon', at: 0 });
     for (let session = 0; session < 3; session++) {
       const at = (session + 1) * 180 * MIN;
       s = acted(advanceTo(acted(s, { type: 'beginFocus', habit: 'h1', minutes: 180, at: session * 180 * MIN }), at), { type: 'dismiss', at });
     }
     const ended = acted(s, { type: 'takeBreather', at: 540 * MIN });
-    expect(listed(ended)).toEqual(['Opening', 'Heart', 'Bee', 'Caste', 'Order', 'Push', 'Front', 'Deposit', 'Honey', 'Building', 'Nursery', 'Lodge', 'Armoury', 'Chandlery', 'Comb', 'Placement', 'Site', 'Deployment', 'Allowance', 'Strength', 'Foragers', 'Craft', 'Brood', 'Stingers', 'Wax processing', 'Wax', 'Husk', 'Shell', 'Propylaia', 'Lilith', 'Focus session', 'Breather', 'Habit', 'Planet level', 'Blessing']);
+    expect(listed(ended)).toEqual(['Opening', 'Heart', 'Cell', 'Warmth', 'Bee', 'Caste', 'Order', 'Push', 'Front', 'Harry', 'Deposit', 'Honey', 'Building', 'Nursery', 'Lodge', 'Armoury', 'Chandlery', 'Comb', 'Placement', 'Site', 'Deployment', 'Allowance', 'Strength', 'Foragers', 'Craft', 'Brood', 'Stingers', 'Wax processing', 'Wax', 'Husk', 'Shell', 'Elite', 'Propylaia', 'Lilith', 'Focus session', 'Breather', 'Habit', 'Planet level', 'Blessing']);
   });
 });

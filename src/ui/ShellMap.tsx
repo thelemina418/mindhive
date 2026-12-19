@@ -41,7 +41,7 @@ import { CellMarks } from './CellMarks';
 import { flourish, type Flourishes } from './flourish';
 import { Focused, PencilRing } from './frontArt';
 import { centre, centreOf, R } from './geometry';
-import { BeeFigure, hex } from './mapArt';
+import { BeeFigure, hex, honeyAt } from './mapArt';
 import { FlourishMark } from './MapFlourish';
 import { FrontMarks } from './FrontMarks';
 import { readMap, spoken } from './mapReading';
@@ -70,8 +70,6 @@ const place = (key: string) => {
   return `translate(${c.x.toFixed(2)} ${c.y.toFixed(2)})`;
 };
 
-/** The hive's honey at `warmth` (0–1): paler as it falls (toward the pale of the marks on her ground), the same on both sheets, so a cool cell never sinks into the dark one. */
-const honeyAt = (warmth: number): string => `color-mix(in srgb, var(--honey) ${Math.round(40 + 60 * Math.max(0, Math.min(1, warmth)))}%, var(--on-her))`;
 
 export interface ShellMapProps {
   state: GameState;

@@ -33,11 +33,15 @@ function flight(from: { x: number; y: number }, to: { x: number; y: number }, al
 
 const RING = hexAt(0, 0, R * 0.985);
 
-function Husk({ husk, from }: { husk: HuskReading; from: { x: number; y: number } }) {
-  const to = centreOf(husk.target);
-  const f = flight(from, to, husk.along);
+/**
+ * A husk in flight from `from` to `to` (map units), `along` its way (0–1):
+ * the ring round the cell it flies at, its dotted path and its dart. The
+ * map draws each husk through this, and the Grimoire its figure of one.
+ */
+export function HuskFlight({ from, to, along, target, left }: { from: { x: number; y: number }; to: { x: number; y: number }; along: number; target?: string; left?: number }) {
+  const f = flight(from, to, along);
   return (
-    <g class="husk" data-husk={husk.target} data-left={husk.left}>
+    <g class="husk" data-husk={target} data-left={left}>
       <g transform={`translate(${f2(to.x)} ${f2(to.y)})`}>
         <polygon class="case" points={RING} />
         <polygon class="target" points={RING} />
@@ -46,6 +50,29 @@ function Husk({ husk, from }: { husk: HuskReading; from: { x: number; y: number 
       <path class="path" d={f.d} />
       <polygon class="dart" points="-1.5,-1.75 2.3,0 -1.5,1.75" transform={`translate(${f2(f.at.x)} ${f2(f.at.y)}) rotate(${f.turn.toFixed(1)})`} />
     </g>
+  );
+}
+
+function Husk({ husk, from }: { husk: HuskReading; from: { x: number; y: number } }) {
+  return <HuskFlight from={from} to={centreOf(husk.target)} along={husk.along} target={husk.target} left={husk.left} />;
+}
+
+/** An edge's count at (`x`, `y`): the soldiers striking across it against how many may, on a disc of the sheet. `edge` names it on the map. */
+export function EdgeCount({ x, y, soldiers, may, edge }: { x: number; y: number; soldiers: number; may: number; edge?: string }) {
+  return (
+    <g class="edge" data-edge={edge} data-soldiers={edge === undefined ? undefined : soldiers} data-may={edge === undefined ? undefined : may} transform={`translate(${f2(x)} ${f2(y)})`}>
+      <circle r={2.55} />
+      <text class="number" y={0.1}>{`${soldiers}/${may}`}</text>
+    </g>
+  );
+}
+
+/** The time to her next husk, written in her heart at (`x`, `y`). `named` off for the Grimoire's figure. */
+export function Due({ x, y, due, named = true }: { x: number; y: number; due: number; named?: boolean }) {
+  return (
+    <text class="number due" data-due={named ? due : undefined} x={f2(x)} y={f2(y + 6.5)}>
+      {timer(due)}
+    </text>
   );
 }
 
@@ -59,18 +86,9 @@ export function FrontMarks({ map, shell }: { map: MapReading; shell: Shell }) {
       ))}
       {map.edges.filter(counted).map((e) => {
         const p = edgePoint(e.from, e.to);
-        return (
-          <g key={`${e.from}>${e.to}`} class="edge" data-edge={`${e.from}>${e.to}`} data-soldiers={e.soldiers} data-may={e.may} transform={`translate(${f2(p.x)} ${f2(p.y)})`}>
-            <circle r={2.55} />
-            <text class="number" y={0.1}>{`${e.soldiers}/${e.may}`}</text>
-          </g>
-        );
+        return <EdgeCount key={`${e.from}>${e.to}`} x={p.x} y={p.y} soldiers={e.soldiers} may={e.may} edge={`${e.from}>${e.to}`} />;
       })}
-      {map.alarm && (
-        <text class="number due" data-due={map.alarm.due} x={f2(heart.x)} y={f2(heart.y + 6.5)}>
-          {timer(map.alarm.due)}
-        </text>
-      )}
+      {map.alarm && <Due x={heart.x} y={heart.y} due={map.alarm.due} />}
     </g>
   );
 }

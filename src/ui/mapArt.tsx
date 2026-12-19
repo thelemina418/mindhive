@@ -32,6 +32,9 @@ export const f2 = (n: number) => n.toFixed(2);
 /** Where a cell's number is written, the same on every cell: below its middle. */
 export const NUMBER_Y = 3.7;
 
+/** The hive's honey at `warmth` (0–1): paler as it falls (toward the pale of the marks on her ground), the same on both sheets, so a cool cell never sinks into the dark one. */
+export const honeyAt = (warmth: number): string => `color-mix(in srgb, var(--honey) ${Math.round(40 + 60 * Math.max(0, Math.min(1, warmth)))}%, var(--on-her))`;
+
 /* ---------- A sigil: strokes in a 100-unit box, drawn `size` map units across. ---------- */
 
 export function Sigil({ strokes, size, width, cls }: { strokes: readonly string[]; size: number; width: number; cls?: string }) {

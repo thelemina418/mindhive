@@ -1,4 +1,4 @@
-/* The Grimoire's habits, history, Save and Settings. Tokens are on :root in style.css; the shared label and rule classes are in views.css, imported before this. */
+/* The Almanac's habits, history, Save and Settings. Tokens are on :root in style.css; the shared label and rule classes are in views.css, imported before this. */
 
 /* The habit's one line, its row menu at the right end. */
 .almanac .habit-line {
@@ -9,7 +9,10 @@
   gap: 0.5rem;
 }
 
+/* The habit's line: ink, a step heavier than what is read under it. */
 .almanac .habit-head {
+  font-size: 1.0625rem;
+  font-weight: 500;
   font-variant-numeric: tabular-nums;
 }
 

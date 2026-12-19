@@ -24,7 +24,9 @@ export function Jelly({ state }: { state: GameState }) {
   if (!showsJelly(state)) return null;
   return (
     <span class="ledger" data-slot="jelly">
-      <span class="name">Royal jelly</span> · <span class="value">{fmt(state.jelly)}</span>
+      <span class="name">Royal jelly</span>
+      <span class="dot"> · </span>
+      <span class="value">{fmt(state.jelly)}</span>
     </span>
   );
 }

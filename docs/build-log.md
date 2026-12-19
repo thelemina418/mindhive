@@ -6463,3 +6463,39 @@ The redraw of ADR 0024 (#365), on `t3/tended-hive`.
 **Pace**: not run (the ticket says so). Nothing in `TUNING` or `play` moved.
 
 **Checks**: `npm run check`, `npm test`, `npm run build`, `npm run measure -- --layout`, `npm run measure -- --record`. Looked at in Chromium at 1440×900 and 1280×800 on both sheets, on Lilith mid-attempt: each row pointed at, a cell selected, a cell offered a building, the map walked by keyboard, and a building placed from the Inspector by keyboard.
+
+### #371 The Almanac, the Grimoire and the other screens on the sheet
+
+**Built**
+
+- **The Grimoire's marks, page by page** (`src/ui/GrimoireMarks.tsx`): `marksOf(page, state)` gives the marks a page explains, each a drawing through the map's own functions (`mapArt.tsx`, `frontArt.tsx`, `FrontMarks.tsx`) with one line, `name · what is drawn`; `Marks` draws them under the caption `On the map`, in the hue of the shell attempted. Each mark of `dance-floor.md`'s table is on one page: the Heart; a cell's level (Cell); warmth (Warmth); one, ten and a hundred (Bee); worker, builder and soldier (Caste); the nurse; the champion; soldiers that harry (Harry); the rally marker; a struck cell, the time left and an edge's count (Front); a deposit; each building on its kind's page at every level it has; a site; a wall, a wall a cell could hold and a scaffold (Wax); a husk, her bite, her alarm and the time to her next husk (Husk); her ground, her heart and her heart taken (Shell); stout, close and mending (Elite); each named shell's sigil in her hue on her own page. The plate "The map" keeps the two grounds, pointed at and selected, and its words say which numbers are written (three on a shell that sends no husks). `src/ui/MapPlate.tsx` is gone.
+- **Four entries for marks that had no page** (`src/engine/grimoire.ts`, `CONCEPTS`): `Cell` and `Warmth`, from the first screen; `Elite`, once a shell whose formation places any is attempted or open; `Harry`, flagged (`FLAGGED`) the first second soldiers harry, read from the hive's tally (`hive.tally.harried`). Their words are the glossary's. A save from before lists them unread; no migration.
+- **The map's functions the Grimoire shares**: `FrontMarks.tsx` now exports `HuskFlight`, `EdgeCount` and `Due`, which the map draws its own husks, counts and time through; `honeyAt` moved from `ShellMap.tsx` to `mapArt.tsx`.
+- **The Grimoire's page** (`Grimoire.tsx`, `grimoire.css`): the index a column of its own, scrolling by itself from 48rem, its entries in groups under a rule and a caption (The hive, Buildings, Strength, Push back, Shells, The ladder, Focus; a group with no entry is not drawn); an entry its title large, its words at a reading measure, its marks beside them from 80rem and under them below. The words moved to `src/ui/grimoireEntries.ts` for the line limit.
+- **The Almanac** (`Almanac.tsx`, `almanac.css`, `habits.css`, `dayview.css`): All time, 7 days and Today as large ledger figures; under a rule the session count, the longest session and each planet's time, a caption and its number to a row; a planet's symbol in ink at the body's size (`.planet-symbol`), there and on each habit; a habit's line a step heavier; the day's strip fits the column (28rem at least, was 40rem in a 30rem column).
+- **The Bivouac's panel** (`Bivouac.tsx`, `bivouac.css`): the royal jelly a ledger figure over it; each group under a rule and its caption; a row its name and number in ink over its effect in soft ink, its button at the right at one width. The Tree is taller (19.5rem), an unopened shell's sigil soft ink in a dashed outline of her hue, and the readout's name plain ink.
+- **The Opening** (`Opening.tsx`, `layout.css`): the Heart as the map draws it, the name large, the first line over a rule, the words, `Begin` under them at the left. On a narrow sheet the plate's line breaks go.
+- **Tests**: `grimoire.test.tsx` rewritten (each mark on one page, by the class the map's function draws; nothing explained before it is disclosed; the index's groups; no data attribute and no word but the map's numbers in a figure), `grimoire.test.ts` (the four entries, Harry's flag, Elite's rule).
+
+**Improvised**
+
+- **Four new entries rather than marks on borrowed pages.** The ticket asks for each mark on the page of the thing it marks; pips, warmth, the elites and harrying had no page. `GLOSSARY.md` already defines Cell, Warmth, Elite and Harry, so each took an entry.
+- **Her alarm and the time to her next husk are on Husk's page.** Its words already say what her alarm does; a page of its own would repeat them.
+- **Walls are on Wax's page**, which is where the entry explains walls and scaffolds.
+- **The two grounds are every figure's backdrop**, so they are named once, on the plate "The map", with pointed at and selected, which mark no thing of the game's.
+- **A figure shows a level's bars at every level a kind has**, on each kind's page; the Building page draws none, so no mark is explained twice.
+- **Her heart taken is drawn once a shell has fallen.** Every other mark waits on its page being listed.
+- **Each named shell's page draws her heart with her sigil in her own hue**, whatever shell is attempted: the sigil is hers, and ticket point 3 wants sigils read on both sheets.
+- **The index is grouped.** A flat column of fifty-odd names in one voice was the old look's; the groups follow `CONCEPTS`' order and move no entry.
+- **Hekate's lines keep the Inspector's block as they were**: on the sheet's ground, ink and face already, at a measure that reads. Looked at with two lines of sample text; `HEKATE_LINES` is still empty.
+- **The reports are untouched**: their styling is #370's.
+- **The day view keeps each planet's hatching.** It is ink line work, and what tells the planets apart where hue may not.
+
+**Not done**
+
+- **Screenshots are not in the PR**: they cannot be attached from the command line. The implementing agent's report lists them.
+- **`DESIGN.md`'s prose** still names the plate "The map" as the key to every mark; #372 rewrites it.
+
+**Pace**: not run (the ticket says so). Nothing in `TUNING` or `play` moved: `Harry`'s flag reads the tally play already keeps.
+
+**Checks**: `npm run check`, `npm test`, `npm run build`. Looked at in Chromium at 1440×900 and 1280×800 on both sheets: the Opening, Hekate's lines, the Almanac, the Grimoire's index and twenty of its pages, the Bivouac after the first fall and deeper, the return and honesty reports; and at 390×844 the Opening, the Almanac, the Bivouac and two Grimoire pages.

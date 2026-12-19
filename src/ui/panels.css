@@ -49,8 +49,7 @@
   list-style: none;
 }
 
-.order-row,
-.bivouac-row {
+.order-row {
   display: flex;
   align-items: center;
   gap: 0.5rem;
@@ -114,21 +113,6 @@
   stroke: var(--ink);
   stroke-width: 1.2;
   stroke-linejoin: round;
-}
-
-/* The bivouac's rows keep the caption's voice for their names. */
-.bivouac-row .name {
-  font-size: var(--caption);
-  font-weight: 500;
-  letter-spacing: var(--caption-track);
-  text-transform: uppercase;
-  color: var(--soft);
-}
-
-.bivouac-row {
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 0.35rem 0.75rem;
 }
 
 /* The controls keep to the right of the row, at one small size. */
@@ -220,13 +204,6 @@ label.order-row.tick {
   .panel :is(.steps, .choice) button {
     min-width: 2.25rem;
   }
-}
-
-/* In the bivouac the royal jelly leads the panel: what it spends, with no rule over it. */
-.swarm-row.bivouac-jelly {
-  border-top: 0;
-  justify-content: flex-start;
-  padding: 0.625rem 0 0.25rem;
 }
 
 /* Rows that belong together for a reader (the champions', the walls') lie in the group's one run of rows. */

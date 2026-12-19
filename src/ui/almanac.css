@@ -60,23 +60,61 @@ button.quiet {
   max-width: 30rem;
 }
 
-/* The focus time as a whole: labelled pairs, the label in small caps, the number tabular beside it. */
+/* The focus time as a whole: each total a large ledger figure under its caption, three across. */
 .almanac .stats h3 {
-  margin-bottom: 0.75rem;
+  margin-bottom: 0.625rem;
 }
 
 .almanac .stat-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
-  gap: 0.35rem 1.5rem;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem 1.5rem;
 }
 
 .almanac .stat {
   display: flex;
-  justify-content: space-between;
+  flex-direction: column;
+  gap: 0.125rem;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.almanac .stat .value {
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.almanac .stat.total .value {
+  font-size: clamp(1.375rem, 6vw, 1.75rem);
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+}
+
+/* Under a ruled line, the counts and each planet's time: a caption at the left, its number at the right, in the totals' three columns. */
+.almanac .stat-rows {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr));
+  gap: 0.25rem 1.5rem;
+  margin-top: 0.875rem;
+  padding-top: 0.625rem;
+  border-top: 1px solid var(--rule);
+}
+
+.almanac .stat-rows .stat {
+  flex-direction: row;
   align-items: baseline;
-  gap: 0.75rem;
-  font-variant-numeric: tabular-nums;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+/* A planet's symbol: ink, never soft, and large enough to tell from its neighbours on both sheets. */
+.planet-symbol {
+  display: inline-block;
+  font-size: 1.0625rem;
+  font-weight: 400;
+  letter-spacing: 0;
+  line-height: 1;
+  color: var(--ink);
+  vertical-align: -0.06em;
 }
 
 /*
