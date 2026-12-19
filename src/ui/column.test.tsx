@@ -56,7 +56,7 @@ describe("the hive screen's column (#301, #322, #368)", () => {
     expect(column.querySelectorAll('.panel')).toHaveLength(1);
     // The allowance's point is free from the start, and the 160 honey a new game starts with covers a strength level (50, #343): both show from the first screen (spec 04, Settled).
     expect(shown(root)).toEqual(['Bees', 'Front', 'Build', 'Strength']);
-    expect(heads(root)).toEqual(['Bees', 'Front · Holding', 'Build · 0 of 1', 'Strength']);
+    expect(heads(root)).toEqual(['Bees', 'Front · Holding', 'Build · 0 of 1', 'Strength · +5% a level']);
   });
 
   it('adds Strength under Bees, Front and Build only when it would show', () => {

@@ -4,10 +4,11 @@
  * free held cell that is no deposit when one is free (its bees work at its
  * cell's warmth, and it takes its cell from the workers); a comb on the
  * richest free held cell; a nectary beside the most held deposits; ties
- * toward the rally marker, then by key; never the Heart or the shell's
+ * toward the rally marker while the aim is rally (ADR 0025: under any other
+ * aim the marker has no effect), then by key; never the Heart or the shell's
  * heart, nor a cell a building stands or a site is marked on.
  */
-import { byRally, HEART, heartOf, neighbours, rallyInEffect, shellOf, warmthAt, warmthOf, type BuildingKind, type Buildings, type Cell, type CellLevels, type GameState, type Shell, type Warmth } from '../engine/engine';
+import { aimInEffect, byRally, HEART, heartOf, neighbours, rallyInEffect, shellOf, warmthAt, warmthOf, type BuildingKind, type Buildings, type Cell, type CellLevels, type GameState, type Shell, type Warmth } from '../engine/engine';
 
 type Cells = Readonly<Record<string, Cell>>;
 
@@ -56,5 +57,6 @@ export function siteOn(shell: Shell, cells: Cells, levels: CellLevels, taken: Bu
 /** The buildings standing and the sites marked in `state`, as one map of cells taken. */
 export const taken = (state: GameState): Buildings => ({ ...state.sites, ...state.buildings });
 
-/** Where the plain player would place `kind` now, or null with no cell for it. */
-export const siteFor = (state: GameState, kind: BuildingKind): string | null => siteOn(shellOf(state), state.map.cells, state.levels, taken(state), kind, rallyInEffect(state));
+/** Where the plain player would place `kind` now, or null with no cell for it. Its ties go toward the rally marker only while the aim in effect is `rally`. */
+export const siteFor = (state: GameState, kind: BuildingKind): string | null =>
+  siteOn(shellOf(state), state.map.cells, state.levels, taken(state), kind, aimInEffect(state) === 'rally' ? rallyInEffect(state) : null);

@@ -34,7 +34,7 @@ import {
   type StrikePlan,
 } from '../engine/engine';
 import { edgeTo } from './flourish';
-import { timer } from './format';
+import { fallTimer, timer } from './format';
 import type { Struck, WaxWalls } from './frontArt';
 import { cellLine } from './inspect';
 import type { Alarm } from './mapArt';
@@ -203,7 +203,7 @@ export function spoken(state: GameState, map: MapReading, key: string): string {
   if (c.rally) out.push(c.rallyQuiet ? 'the rally marker, not aimed at' : 'the rally marker');
   if (c.struck) {
     if (c.struck.hold < WHOLE) out.push(`hold ${Math.round(c.struck.hold * 100)}%`);
-    if (c.strike > 0) out.push(c.falls === null ? 'struck, holding' : `struck, falls in ${timer(c.falls)}`);
+    if (c.strike > 0) out.push(c.falls === null ? 'struck, holding' : `struck, falls in ${fallTimer(c.falls)}`);
   }
   const edges = map.edges.filter((e) => e.to === key && e.soldiers > 0);
   if (edges.length > 0) out.push(`soldiers striking ${edges.map((e) => `${e.soldiers} of ${e.may}`).join(', ')}`);

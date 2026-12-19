@@ -15,7 +15,10 @@ import { counted, type HuskReading, type MapReading } from './mapReading';
 
 /** How far past the edge, into her cell, an edge's count stands: behind the middle of an edge at her cell's side; on a slanted edge, less far in and this far along it, toward her cell's side. */
 const COUNT_IN = 2.9;
-const COUNT_SLANT = { in: 2, along: 3.2 };
+/** On a slanted edge the disc stands in her cell's corner, its rim on the seam, so the widest time a cell is written (`99:59`) is clear of it (#388). */
+const COUNT_SLANT = { in: 1.6, along: 3.65 };
+/** The disc's radius, in map units. */
+const COUNT_R = 2.4;
 
 /**
  * Where an edge's count is written: just inside her cell, since the edge
@@ -77,7 +80,7 @@ function Husk({ husk, from }: { husk: HuskReading; from: { x: number; y: number 
 export function EdgeCount({ x, y, soldiers, may, edge }: { x: number; y: number; soldiers: number; may: number; edge?: string }) {
   return (
     <g class="edge" data-edge={edge} data-soldiers={edge === undefined ? undefined : soldiers} data-may={edge === undefined ? undefined : may} transform={`translate(${f2(x)} ${f2(y)})`}>
-      <circle r={2.55} />
+      <circle r={COUNT_R} />
       <text class="number" y={0.1}>{`${soldiers}/${may}`}</text>
     </g>
   );

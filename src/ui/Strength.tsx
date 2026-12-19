@@ -2,8 +2,9 @@
  * The Strength group (spec 05, Made exact #343; ADR 0024, #368), last in the
  * tending panel, shown once a level can be afforded (`showsStrength`): it
  * renders `strengthReadout`, one row per kind (ADR 0025, The panel is rows of
- * marks and bars, #384): its name, its level as a number (a level has no
- * top, so no bar or pips), what a level gives, small (`honey +5%`), then the
+ * marks and bars, #384): the mark of what it strengthens, its name, its level as a number (a level has no
+ * top, so no bar or pips), the rate a level raises, small (`honey`; the share a level adds, the same
+ * for every kind, stands once beside the group's caption, `+5% a level`), then the
  * next level's price in honey beside three buttons: the next level, the next
  * `SEVERAL`, and all the honey covers. Each button's name says what it buys and for how much (`Foragers,
  * next 5 levels, 276 honey`). Every button buys one kind only, and asks
@@ -11,11 +12,25 @@
  * a focus session or a breather runs the buttons are gone, their room kept,
  * and the levels and prices stay live (ADR 0025, Focus keeps the panel; #386).
  */
-import { permits, SEVERAL, strengthReadout, type Action, type GameState, type LevelReadout, type Levels } from '../engine/engine';
+import { permits, SEVERAL, strengthReadout, type Action, type GameState, type LevelReadout, type Levels, type StrengthKind } from '../engine/engine';
 import { D, fmt, perSecond } from '../engine/num';
 import { HoneyMark } from './buildArt';
+import { CasteMark } from './CasteMark';
+import { HEART_MARK, WALL } from './lineMarks';
 import { inSession, StandIn } from './MarkRow';
 import { sender } from './send';
+
+/**
+ * A kind's mark: the mark of what it strengthens, so a kind is found by the row of the Bees or Front group it serves (#388).
+ * Foragers the workers' dot, craft the builders' diamond, stingers the soldiers' dart, brood the Heart, where bees hatch, and wax processing the wall.
+ */
+const KIND_MARK: Readonly<Record<StrengthKind, preact.ComponentChildren>> = {
+  foragers: <CasteMark mark="worker" />,
+  craft: <CasteMark mark="builder" />,
+  stingers: <CasteMark mark="soldier" />,
+  brood: HEART_MARK,
+  waxProcessing: WALL,
+};
 
 export interface StrengthProps {
   state: GameState;
@@ -43,18 +58,34 @@ const honey = (n: number) => `${fmt(D(n))} honey`;
 
 export function Strength({ state: s, dispatch, now }: StrengthProps) {
   const send = sender(s, dispatch, now);
+  const kinds = strengthReadout(s).kinds;
+  // What a level adds, when every kind adds the same share (`TUNING.strength.adds`): said once, beside the caption.
+  const same = kinds.length > 0 && kinds.every((r) => r.adds === kinds[0]!.adds) ? Math.round(kinds[0]!.adds * 100) : null;
   return (
     <section class="group strength" aria-label="Strength">
-      <h2 class="section-head">Strength</h2>
+      <h2 class="section-head">
+        Strength
+        {same !== null && (
+          <>
+            <span class="sep"> · </span>
+            <span class="level-adds">{`+${same}% a level`}</span>
+          </>
+        )}
+      </h2>
       <ul class="strength-kinds">
-        {strengthReadout(s).kinds.map((r) => (
+        {kinds.map((r) => (
           <li key={r.kind} class="strength-kind">
+            <span class="mark">{KIND_MARK[r.kind]}</span>
             <span class="strength-readout">
               <span class="name">{r.name}</span>
               <span class="visually-hidden"> · </span>
               <span class="value">{r.level}</span>
               <span class="visually-hidden"> · </span>
-              <span class="effect">{`${r.effect} +${Math.round(r.adds * 100)}%`}</span>
+              <span class="effect">
+                {r.effect}
+                {/* What a level adds stands once, beside the group's caption, when every kind adds the same; a row still says its own to a screen reader. */}
+                <span class={same === null ? undefined : 'visually-hidden'}>{` +${Math.round(r.adds * 100)}%`}</span>
+              </span>
             </span>
             <span class="strength-price">
               <HoneyMark />

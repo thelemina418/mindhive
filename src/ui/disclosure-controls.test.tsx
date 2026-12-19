@@ -70,7 +70,7 @@ describe('a control appears when the thing it acts on exists, and stays (philoso
     expect(buildUp(p.root)).toBeNull();
     p.act({ type: 'place', kind: 'armoury', cell: '0,1', at: 0 });
     expect(champions(p.root)?.getAttribute('aria-label')).toContain('Champions · 0 of 1');
-    expect(text(buildUp(p.root))).toContain('armoury · level 1 of 3');
+    expect(buildUp(p.root)?.querySelector('.building-level')?.getAttribute('aria-label')).toContain('armoury · level 1 of 3');
     p.act({ type: 'takeDown', cell: '0,1', at: 0 });
     expect(champions(p.root)?.getAttribute('aria-label')).toContain('Champions · 0 of 0');
   });

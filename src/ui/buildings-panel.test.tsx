@@ -208,7 +208,8 @@ describe('the Build group (spec 04, The tended hive; #368)', () => {
 });
 
 describe('the build-up order in the Build group (spec 04, The tended hive, Levels)', () => {
-  const levels = (root: Element) => [...(panel(root)?.querySelectorAll('.building-levels .reading') ?? [])].map((p) => text(p));
+  /** Each row of the build-up order, as its name reads it. */
+  const levels = (root: Element) => [...(panel(root)?.querySelectorAll('.building-levels .building-level') ?? [])].map((p) => p.getAttribute('aria-label'));
   const step = (root: Element, label: string) => panel(root)!.querySelector<HTMLButtonElement>(`[aria-label="${label}"]`)!;
 
   it('gives each standing building with levels its row, and puts a level into the order or takes one out with its + and −', () => {
@@ -245,7 +246,8 @@ describe('the build-up order in the Build group (spec 04, The tended hive, Level
     expect(working).toMatch(/^lodge · level 1 of 3 · 1 ordered · work \d+\/300 · 1st$/);
     expect(Number(working.match(/work (\d+)/)![1])).toBeGreaterThan(0);
     expect(panel(app.root)!.querySelectorAll('button')).toHaveLength(0);
-    expect(panel(app.root)!.querySelectorAll('.building-level .steps .stand-in')).toHaveLength(2);
+    // The steps' place is the row's own column, so it stays with nothing in it.
+    expect(panel(app.root)!.querySelector('.building-level .steps')?.childElementCount).toBe(0);
     tend();
     expect(panel(app.root)!.querySelectorAll('.building-level .steps button')).toHaveLength(2);
     app.host.dispatch({ type: 'beginFocus', habit: 'h1', minutes: 50, at: app.host.state.value.clock! });
@@ -281,7 +283,7 @@ describe('the Build group in marks and bars (ADR 0025; #384)', () => {
     expect(text(button)).toBe('lodge · 1 point');
   });
 
-  it('draws a building’s level as bars, built, ordered and still to order, a bar of the work toward the next, and its turn in the order', () => {
+  it('draws a building’s level as a bar of segments, built, ordered and still to order, the next filled as far as its work has come, and its turn in the order', () => {
     const app = play((s) => ({
       ...pointed(1)(s),
       buildings: { '1,0': 'nursery', '0,1': 'lodge' },
@@ -290,8 +292,9 @@ describe('the Build group in marks and bars (ADR 0025; #384)', () => {
     }));
     expect(bars(app.root, '1,0')).toEqual(['built', 'ordered', 'none']);
     expect(bars(app.root, '0,1')).toEqual(['built', 'built', 'ordered']);
-    // 450 of the 900 a lodge's third level takes: the bar half filled, its numbers beside it.
-    expect(row(app.root, '0,1').querySelector<HTMLElement>('.bar i')!.style.width).toBe('50.0%');
+    // 450 of the 900 a lodge's third level takes: that level's segment half filled, its numbers beside it.
+    expect(row(app.root, '0,1').querySelector<HTMLElement>('.level-bars [data-bar="ordered"] b')!.style.width).toBe('50.0%');
+    expect(row(app.root, '0,1').querySelectorAll('.level-bars b')).toHaveLength(1);
     expect(text(row(app.root, '0,1').querySelector('.count'))).toBe('450 / 900');
     expect(text(row(app.root, '1,0').querySelector('.count'))).toBe('0 / 300');
     // The lodge heads the order, the nursery follows.
@@ -299,12 +302,12 @@ describe('the Build group in marks and bars (ADR 0025; #384)', () => {
     expect(row(app.root, '1,0').querySelector('.kind-mark .building.nursery')).not.toBeNull();
   });
 
-  it('leaves a building out of the order no numbers and no turn, its bar empty', () => {
+  it('leaves a building out of the order no numbers and no turn, no segment filled past those built', () => {
     const app = play((s) => ({ ...s, buildings: { '1,0': 'armoury' } }));
     expect(bars(app.root, '1,0')).toEqual(['built', 'none', 'none']);
     expect(text(row(app.root, '1,0').querySelector('.count'))).toBe('');
     expect(row(app.root, '1,0').querySelector('.turn')).toBeNull();
-    expect(row(app.root, '1,0').querySelector<HTMLElement>('.bar i')!.style.width).toBe('0.0%');
+    expect(row(app.root, '1,0').querySelector('.level-bars b')).toBeNull();
   });
 });
 
@@ -319,21 +322,22 @@ describe('the champions in the Front group (spec 04, The tended hive, Orders; #3
     expect(champions(app.root)).toBeNull();
   });
 
-  it('reads the champions and the next one’s price, trains one with Train, and turns the training on with the toggle after their name', () => {
+  it('reads the champions and the next one’s price, trains one with the button that carries it, and turns the training on with the toggle after their name', () => {
     // The training off: in the session the hive trains none by itself.
     const app = saved(15, (s) => ({ ...s, buildings: { '1,0': 'armoury' }, orders: { ...s.orders, train: false } }));
     app.host.replace({ ...app.host.state.value, honey: D(1000) });
     app.pass(16);
     expect(champions(app.root)?.getAttribute('aria-label')).toBe('Champions · 0 of 1 · next 250 honey');
-    // The cost is on the button, and the bar is those held against their room.
-    expect([text(train(app.root)), train(app.root).getAttribute('aria-label'), text(champions(app.root)?.querySelector('.count'))]).toEqual(['Train 250', 'Train a champion for 250 honey', '0 / 1']);
+    // The cost is on the button after honey's mark, as the allowance's next point's is, and the bar is those held against their room.
+    expect([text(train(app.root)), train(app.root).getAttribute('aria-label'), text(champions(app.root)?.querySelector('.count'))]).toEqual(['250', 'Train a champion for 250 honey', '0 / 1']);
+    expect(train(app.root).querySelector('.honey-mark[aria-hidden="true"]')).not.toBeNull();
     expect(training(app.root).getAttribute('aria-pressed')).toBe('false');
     train(app.root).click();
     app.pass(16);
     expect(app.host.state.value.hive.champions).toBe(1);
     expect(champions(app.root)?.getAttribute('aria-label')).toBe('Champions · 1 of 1 · next 450 honey');
-    expect([text(train(app.root)), text(champions(app.root)?.querySelector('.count')), champions(app.root)?.querySelector<HTMLElement>('.bar .fill')?.style.width]).toEqual(['Train 450', '1 / 1', '100.00%']);
-    // The armoury's room is full: Train waits for more.
+    expect([text(train(app.root)), text(champions(app.root)?.querySelector('.count')), champions(app.root)?.querySelector<HTMLElement>('.bar .fill')?.style.width]).toEqual(['450', '1 / 1', '100.00%']);
+    // The armoury's room is full: the button waits for more.
     expect(train(app.root).disabled).toBe(true);
     training(app.root).click();
     app.pass(16);
@@ -345,15 +349,15 @@ describe('the champions in the Front group (spec 04, The tended hive, Orders; #3
     expect(champions(app.root)!.querySelectorAll('button')).toHaveLength(0);
     expect(text(champions(app.root)!.querySelector('.count'))).toBe('1 / 1');
     expect(champions(app.root)!.querySelector('.tag.set[data-on]')).not.toBeNull();
-    // Train's room is kept with its price in it, unseen, so a long price holds the row's places in focus as in tending (#387).
-    expect(text(champions(app.root)!.querySelector('.steps .stand-in.train[aria-hidden="true"]'))).toBe('Train 450');
+    // The button's room is kept with its price in it, unseen, so a long price holds the row's places in focus as in tending (#387).
+    expect(text(champions(app.root)!.querySelector('.steps .stand-in.train[aria-hidden="true"]'))).toBe('450');
   });
 
   it('holds its row at any price: the price grouped as the panel writes one, and the steps’ place as wide as it needs (#387)', () => {
     // Nine champions held: the tenth's price has five figures.
     const app = saved(15, (s) => ({ ...s, buildings: { '1,0': 'armoury' }, hive: { ...s.hive, champions: 9 } }));
     app.pass(16);
-    expect(text(train(app.root))).toMatch(/^Train \d\d \d{3}$/);
+    expect(text(train(app.root))).toMatch(/^\d\d \d{3}$/);
     const css = readFileSync(join(import.meta.dirname, 'mark-rows.css'), 'utf8');
     expect(css.slice(css.indexOf('.mark-row.champions {')).match(/\{([^}]*)\}/)![1]).toContain('minmax(var(--steps-place), max-content)');
   });

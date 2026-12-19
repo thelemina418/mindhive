@@ -36,7 +36,7 @@ function draw(state: GameState) {
 /** The four numbers, each by its class and the form it is written in. */
 const NUMBERS: readonly (readonly [string, RegExp])[] = [
   ['warmth', /^[01]\.\d\d$/],
-  ['falls', /^\d+:\d\d$/],
+  ['falls', /^(\d{1,2}:\d\d|\d+h)$/],
   ['due', /^\d+:\d\d$/],
   ['edge', /^\d+\/\d+$/],
 ];

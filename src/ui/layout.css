@@ -102,27 +102,24 @@
 
 /*
  * The caste mix under the bee count (ADR 0025, Focus keeps the panel; #386):
- * a small bar, a segment a caste as wide as its share, in the fills the
- * Bees group's mix bar gives them (mark-rows.css). It hangs under the
- * figure, as wide as the figure's four digits, and takes no room.
+ * a bar, a segment a caste as wide as its share, in the fills the Bees
+ * group's mix bar gives them (mark-rows.css). It hangs under the slot, as
+ * wide as the whole of it, caption and figure (#388: under the figure alone
+ * it was too small to read), and takes no room.
  */
-.top .ledger[data-slot='bees'] .value {
+.top .ledger[data-slot='bees'] {
   position: relative;
 }
 
 .mix-strip {
   position: absolute;
   left: 0;
-  top: calc(100% + 0.125rem);
+  right: 0;
+  top: calc(100% + 0.1875rem);
   box-sizing: border-box;
-  width: calc(2.4 * var(--figure));
-  height: 0.4375rem;
+  height: 0.5625rem;
   display: flex;
-  border: 1px solid var(--ink);
-}
-
-.mix-strip .mix-seg + .mix-seg {
-  border-left-width: 1px;
+  border: 1.5px solid var(--ink);
 }
 
 /* The Goal (spec 03, The Goal): its caption, then its words on two lines at most, taking what the slots leave. */
