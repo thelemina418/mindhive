@@ -1,8 +1,9 @@
 /*
- * The Grimoire (spec 03; ADR 0024, #371): the appeared entries in an index,
- * in groups under a rule and a caption, and the opened one to read: its
- * title at a heading's size, its words at a reading measure, and under a
- * rule and a caption the marks the map draws for its thing, each a drawing
+ * The Grimoire (spec 03; ADR 0024, #371, #407): the appeared entries in an
+ * index, each section's name over its entries, and the section opened as
+ * one page to scroll through: its name over a heavy rule, then every entry
+ * of it under a rule, each its title, its words at a reading measure, and
+ * under a caption the marks the map draws for its thing, each a drawing
  * with one line beside it. Nothing is boxed. Tokens are on :root in
  * style.css; the marks' own drawing is map.css's (`.map-key`).
  */
@@ -13,75 +14,140 @@ button[data-unseen]::before {
   margin-right: 0.4em;
 }
 
-/* On a phone, the index or the entry, with a way back; from 48rem, two columns, each scrolling by itself, so an entry opened from the index's foot is on screen. */
+/* On a phone, the sections' names in a row held at the top while the page scrolls under it; from 48rem, two columns, each scrolling by itself: the index, every section's name over its entries, and the page. */
 .grimoire {
   flex: 1;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
+  align-content: start;
 }
 
-.grimoire-index,
+.grimoire-index {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 0.5rem 1rem;
+  background: var(--ground);
+  border-bottom: 1px solid var(--rule);
+}
+
 .grimoire-page {
   padding: 1.25rem 1rem 2rem;
+  scroll-margin-top: 3.25rem;
 }
 
-.grimoire[data-open] .grimoire-index,
-.grimoire:not([data-open]) .grimoire-page {
-  display: none;
-}
-
-/* A group of the index: a rule, then its caption. The first, the Opening's and the map's, has neither. */
-.grimoire-group + .grimoire-group {
-  margin-top: 0.75rem;
-  padding-top: 0.75rem;
-  border-top: 1px solid var(--rule);
-}
-
-.grimoire-group h3,
-.entry-marks h4 {
-  margin: 0 0 0.25rem;
-  font: inherit;
-  font-size: var(--caption);
-  font-weight: 500;
-  letter-spacing: var(--caption-track);
-  text-transform: uppercase;
-  color: var(--soft);
-}
-
-.grimoire-group h3 {
-  padding-left: 0.5rem;
-}
-
+.grimoire-sections,
 .grimoire-list {
   list-style: none;
   padding: 0;
   margin: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
 }
 
-/* An entry's name: words on the sheet with no outline, ink; the one opened takes the ink fill, as every choice that is on. */
+.grimoire-sections {
+  display: flex;
+  gap: 0 0.25rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.grimoire-list {
+  display: none;
+}
+
+/* A section's name: a caption, soft ink; the one open in ink, a heavy rule under it as the strip's open screen has (in ink here: honey is the session's alone). */
+.grimoire-section-name {
+  flex: none;
+  min-height: 2.75rem;
+  padding: 0.2rem 0.5rem;
+  border-color: transparent;
+  border-radius: 0;
+  font-size: var(--caption);
+  font-weight: 500;
+  letter-spacing: var(--caption-track);
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--soft);
+}
+
+.grimoire-section-name[aria-current='page'] {
+  color: var(--ink);
+  font-weight: 600;
+  box-shadow: inset 0 -3px 0 var(--ink);
+}
+
+/* An entry's name in the index: words on the sheet with no outline; the open section's in ink, the others' soft, the one linked to heavier. */
 .grimoire-list button {
   min-height: 2.5rem;
   padding: 0.2rem 0.5rem;
   border-color: transparent;
   text-align: left;
   font-weight: 400;
+  color: var(--soft);
 }
 
-.grimoire-list button[aria-pressed='true'] {
+.grimoire-list[data-open] button {
+  color: var(--ink);
+}
+
+.grimoire-list button[aria-current='location'] {
   font-weight: 600;
 }
 
-/* The entry: its title large, its words at a measure a line is read at. */
-.grimoire-entry h3 {
-  margin: 0 0 0.875rem;
-  font-size: 1.75rem;
+/* The page: the section's name at a heading's size over a heavy rule, then every entry of it, each under a rule, the rules as wide as the reading measure (from 80rem, as the words and the marks beside them). */
+.grimoire-section {
+  max-width: 34rem;
+}
+
+.grimoire-section-title {
+  margin: 0 0 0.25rem;
+  padding-bottom: 0.625rem;
+  border-bottom: 2px solid var(--ink);
+  font-size: 2rem;
   font-weight: 500;
-  line-height: 1.15;
+  line-height: 1.1;
+  letter-spacing: -0.015em;
+}
+
+/* An entry: its title, its words at a measure a line is read at, its marks. Linked to, an ink rule stands at its left in the gutter, taking no room. */
+.grimoire-entry {
+  position: relative;
+  padding: 1.5rem 0 1.75rem;
+  scroll-margin-top: 3.75rem;
+  outline: none;
+}
+
+.grimoire-entry + .grimoire-entry {
+  border-top: 1px solid var(--rule);
+}
+
+.grimoire-entry[data-marked]::before {
+  content: '';
+  position: absolute;
+  top: 1.5rem;
+  bottom: 1.75rem;
+  left: -0.625rem;
+  width: 3px;
+  background: var(--ink);
+}
+
+.grimoire-entry:focus-visible h4 {
+  outline: 2px solid var(--ink);
+  outline-offset: 0.25rem;
+}
+
+.grimoire-entry h4 {
+  margin: 0 0 0.75rem;
+  font-size: 1.5rem;
+  font-weight: 500;
+  line-height: 1.2;
   letter-spacing: -0.01em;
   text-wrap: balance;
+}
+
+/* Unread when its section was opened: the quiet dot before its title while the view is open. */
+.grimoire-entry[data-unseen] h4::before {
+  content: '\2022';
+  margin-right: 0.4em;
 }
 
 .entry-words {
@@ -95,13 +161,18 @@ button[data-unseen]::before {
   text-wrap: pretty;
 }
 
-.grimoire-empty {
-  margin: 0;
-  color: var(--soft);
+.entry-words p:last-child {
+  margin-bottom: 0;
 }
 
-.grimoire .back {
-  margin: 0 0 1rem -0.5rem;
+.entry-marks h5 {
+  margin: 0 0 0.25rem;
+  font: inherit;
+  font-size: var(--caption);
+  font-weight: 500;
+  letter-spacing: var(--caption-track);
+  text-transform: uppercase;
+  color: var(--soft);
 }
 
 /* The marks: under a rule and their caption, each a drawing at the map's own scale with its line beside it. */
@@ -177,30 +248,61 @@ button[data-unseen]::before {
   }
 
   .grimoire-index {
+    position: static;
     padding: 1.25rem 0.875rem 2rem;
+    border-bottom: 0;
     border-right: 1px solid var(--rule);
   }
 
   .grimoire-page {
     padding: 1.75rem 2rem 3rem 2.5rem;
+    scroll-margin-top: 0;
   }
 
-  .grimoire[data-open] .grimoire-index,
-  .grimoire:not([data-open]) .grimoire-page {
-    display: block;
+  .grimoire-sections {
+    flex-direction: column;
+    overflow-x: visible;
+  }
+
+  .grimoire-sections > li + li {
+    margin-top: 0.75rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--rule);
+  }
+
+  .grimoire-section-name {
+    min-height: 1.875rem;
+  }
+
+  .grimoire-section-name[aria-current='page'] {
+    box-shadow: inset 3px 0 0 var(--ink);
+  }
+
+  .grimoire-list {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
   }
 
   .grimoire-list button {
     min-height: 1.875rem;
   }
 
-  .grimoire .back {
-    display: none;
+  .grimoire-entry {
+    scroll-margin-top: 1rem;
+  }
+
+  .grimoire-entry[data-marked]::before {
+    left: -1.25rem;
   }
 }
 
 /* From 80rem the marks stand beside the words, each column under its own head, so a page with both is read across and none leaves half the sheet blank. */
 @media (min-width: 80rem) {
+  .grimoire-section {
+    max-width: 63.5rem;
+  }
+
   .grimoire-entry:has(.entry-marks) {
     display: grid;
     grid-template-columns: minmax(0, 30rem) minmax(0, 30rem);
@@ -208,7 +310,7 @@ button[data-unseen]::before {
     align-items: start;
   }
 
-  .grimoire-entry:has(.entry-marks) h3 {
+  .grimoire-entry:has(.entry-marks) h4 {
     grid-column: 1 / -1;
   }
 
@@ -218,15 +320,20 @@ button[data-unseen]::before {
     border-top: 0;
   }
 
-  .entry-marks h4 {
+  .entry-marks h5 {
     margin-bottom: 0.5rem;
     padding-bottom: 0.5rem;
     border-bottom: 1px solid var(--rule);
   }
 }
 
+/* A link to an entry glides to it; under reduced motion it is there at once. */
+.grimoire-page {
+  scroll-behavior: smooth;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .grimoire-list button {
-    transition: none;
+  .grimoire-page {
+    scroll-behavior: auto;
   }
 }

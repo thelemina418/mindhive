@@ -119,7 +119,7 @@ describe('nothing of ♄’s wax on Propylaia (philosophy, Disclosure; #346; rev
   const grimoireBlessing = (state: GameState): string => {
     const root = document.createElement('div');
     document.body.append(root);
-    render(<Grimoire state={state} entry={signal<Page | null>('Blessing')} dispatch={() => {}} now={() => 0} />, root);
+    render(<Grimoire state={state} section={signal<string | null>(null)} entry={signal<Page | null>('Blessing')} dispatch={() => {}} now={() => 0} />, root);
     return text(root.querySelector('[aria-label="Blessing"]'));
   };
 

@@ -317,7 +317,7 @@ export function Marks({ page, state }: { page: Page; state: GameState }) {
   const hue = lookOf(shellOf(state)).hue;
   return (
     <section class="entry-marks map-key" aria-label="On the map" style={{ '--shell': hue, '--shell-dark': shellDark(hue), '--widest': Math.max(...marks.map((m) => m.cells ?? 1)) }}>
-      <h4>On the map</h4>
+      <h5>On the map</h5>
       <ul>
         {marks.map((m) => {
           const cells = m.cells ?? 1;
