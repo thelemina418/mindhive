@@ -12,6 +12,8 @@
 
 *Revised on 2026-12-19, the author's decisions in the triage grilling of #399, #421 and #423 (ADRs 0027 and 0028): **Between shells** below retires the bivouac and tribute, spends royal jelly in any tending, swarms by itself to a scouted shell when a heart falls, brings a kit to each attempt, pays for a shell's completion and for reliquaries, and gives the plain player its new rules. It wins over anything else in this file, and over any other spec's mention of the bivouac or tribute, where the two differ. Not built.*
 
+*Revised on 2026-12-19, the author's decisions in the triage grilling of #419, #420, #422 and #425 (ADRs 0029 and 0030): **Vows in levels, Queen powers and virtues** below replaces Unwalled with Vigil, gives vows levels, splits the spheres' virtues from the Queen powers, and makes Regnum Malkuth's virtue. It wins over anything else in this file, **Redeemed spheres** included, where the two differ. Not built.*
+
 What happens when a shell falls, and how the hive moves on. Royal jelly, tribute, the swarm, the bivouac, Queen powers and vows, and the ladder up to Gha'agsheblah.
 
 ## Fixed
@@ -233,7 +235,7 @@ Decided by the author on 2026-12-19, in the triage grilling of #399, #421 and #4
 ### Fixed, as revised
 
 - **The bivouac is retired.** No screen stands between attempts. What it held moves into tending: Queen powers are bought there, and the **Tree** is a panel of tending (it keeps its look and readout, **The Tree** above), where the player scouts the next shell, takes its vows, sets its kit and re-attunes habits.
-- **Queen powers in any tending** (supersedes ADR 0010). A power that acts on the hive's rates (Quickening, and the spheres' powers to come) acts at once. A power read at an attempt's start (Fecund, Viaticum, Temenos) acts from the next attempt, and its readout says so: `Fecund · 2 · starting brood ×1.5 · from the next attempt`.
+- **Queen powers in any tending** (supersedes ADR 0010). A power that acts on the hive's rates (Quickening) acts at once. A power read at an attempt's start (Fecund, Viaticum, Temenos) acts from the next attempt, and its readout says so: `Fecund · 2 · starting brood ×1.5 · from the next attempt`.
 - **Scouting.** The player scouts the next shell on the Tree: any open shell, the current one included (a fresh start on it), or none. Unless the player has scouted another or none, the scouted shell is the highest open shell, so a shell's first defeat scouts the shell it opens. The scout is kept from one attempt to the next only when it was set by hand; otherwise it follows the highest open shell.
 - **The swarm.** When a heart falls with a shell scouted, the hive swarms by itself at that moment, mid-session or mid-breather, and plays the rest of it on the scouted shell. By hand, Swarm stays at the foot of the tending panel, flies straight to the scouted shell (with none scouted it asks for one), and is confirmed once when the current shell still stands. What it clears and keeps is unchanged.
 - **Vows** are taken and set aside on the Tree with the scouted shell, once two shells have fallen, and bound at the swarm until the next. Changing them mid-attempt changes only the next attempt's.
@@ -279,3 +281,28 @@ A save in the bivouac swarms at once, on load, to the shell it had chosen, with 
 - **Its mark** on the map and the Tree (`DESIGN.md`).
 - **Hekate's lines** for the first scout, the first swarm by itself, and the first reliquary.
 
+## Vows in levels, Queen powers and virtues (#419, #420)
+
+Decided by the author on 2026-12-19, in the triage grilling of #419, #420, #422 and #425 ([ADR 0030](../adr/0030-a-redeemed-sphere-grants-a-virtue.md)). From the author's playtest through Lilith: Unwalled "is too harsh and doesn't scale" (#349 scripted it at 6:30 more than no vow, 192 cells lost); vows should have levels; Queen powers "feel pretty meh but should be more like a nice power boost". Values marked *proposed* are moved by the re-derivation.
+
+### Vows
+
+- **Unwalled is retired; Vigil replaces it.** Under Vigil her alarm starts higher (*proposed*: 3 steps a level), so her husks come sooner and take more wax, and scaffolds cost more, from the first cell. A save that holds Unwalled taken reads it as Vigil I; a shell defeated under Unwalled counts as fulfilled under Vigil I.
+- **Every vow has levels, I to III**, each one more step of its hardship: Adamant's recovery (*proposed* ×1.5 a level, compounding), Ascesis's brood (×0.75 a level), Vigil's starting alarm. **A vow's level II opens once its level I has been fulfilled on any shell**, and III once II has.
+- **The bounty**, a reliquary's jelly and a completion's are multiplied by `vows.bounty` (*proposed* ×1.5) for each level taken, across every vow taken: Adamant II with Vigil I is ×1.5³.
+- **Achievements**: Votum is a shell defeated under at least one vow at any level; Triplex under all three at once, at any levels.
+- **The Tree** shows each vow with its level and what the next level opens on: `Adamant · II · bounty ×2.25 · III opens when fulfilled at II`.
+- **The plain player** takes no vow, as before.
+
+### Queen powers
+
+- **Queen powers are the swarm's scaling**, bought with royal jelly in any tending (ADR 0027), and belong to no sphere: Fecund, Viaticum and Quickening (Hekate's, at Propylaia's first fall), and Temenos (the kit at level 2). More may come, belonging to no sphere.
+- **Fewer, larger levels.** Each level is a step the hive feels in the first minute of the attempt it acts on, and each costs more than the last. *Proposed*: the re-derivation sets the step and the price together so that a shell's first bounty buys about one level, as Propylaia's buys one today.
+
+### Virtues
+
+- **A redeemed sphere grants its virtue**, for good and for nothing (ADR 0030): a rule of its own in the sphere's domain, never another small multiplier, derived from the shells defeated. **Redeemed spheres** above stands except where it says a redeemed sphere opens a Queen power.
+- **Shown on its sphere on the Tree**: the redeemed sphere's readout names its virtue and what it does now (`Malkuth · Regnum · 2 starting cells · the next at 50h`).
+- **Regnum, Malkuth's virtue**, granted by Lilith's first defeat: every attempt starts holding one more cell for each milestone of all credited focus time (any habit or none, as ☉ counts it). *Proposed* milestones: 10, 25, 50, 100 and 200 hours, then each double the last. The cells are her shallowest ground nearest the Heart, never a deposit, an elite, a reliquary or her heart, ties by key; each starts with walls for one husk, as a cell just taken. They raise no alarm, since the hive begins there. The kit stands on free held cells beside the Heart, these among them.
+- **The other spheres' virtues are not designed.** The direction (ADR 0030): virtues on the Tree's paths too, each opened when both its spheres are redeemed. A follow-up issue.
+- **The plain player** holds every virtue its defeats grant; Regnum's cells are counted at its own credited focus time.

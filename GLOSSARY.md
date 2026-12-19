@@ -213,7 +213,7 @@ A bee of the shell's. Her heart sends one at a cadence; it flies to the hive's c
 _Avoid_: Enemy, enemy bee, drone, raider, wasp
 
 **Alarm**:
-How far a shell is roused: one number, a step for each cell the hive has come nearer her heart than it began. With each step her husks come sooner and take more wax, and scaffolds cost more. It is shown with what the next step brings.
+How far a shell is roused: one number, a step for each cell the hive has come nearer her heart than it began (more cells a step by ☿'s blessing; starting higher under Vigil). With each step her husks come sooner and take more wax, and scaffolds cost more. It is shown with what the next step brings.
 _Avoid_: Heat (avoided under Vow too), threat, threat level, curse, aggro
 
 **Stall**:
@@ -257,7 +257,7 @@ The keeper of the threshold and the hive's guide. She speaks to the player at Pr
 _Avoid_: Hecate, narrator, tutor, tutorial, mascot, advisor
 
 **Redeem**:
-What a shell's first defeat does to the sphere she is averse to. A redeemed sphere opens its Queen power, for good: derived from the shells defeated, never stored and never lost. Malkuth is redeemed by Lilith's first defeat. A shell averse to no sphere redeems none.
+What a shell's first defeat does to the sphere she is averse to. A redeemed sphere grants its virtue, for good: derived from the shells defeated, never stored and never lost. Malkuth is redeemed by Lilith's first defeat. A shell averse to no sphere redeems none.
 _Avoid_: Unlock, restore, cleanse, purify, awaken
 
 **Choronzon**:
@@ -297,16 +297,16 @@ The buildings the hive brings to a new attempt, chosen in tending for the next o
 _Avoid_: Loadout, starting kit (a ring of cells in the game as built), starter buildings
 
 **Vow**:
-A hardship the player binds an attempt to, in return for a larger bounty. Taken or set aside on the Tree with the scouted shell once two shells have fallen, bound to the attempt from the swarm that begins it until the next, and seen on the map. Each multiplies the bounty, and vows taken together multiply theirs. A vow fulfilled is a shell defeated under it. Three so far: Adamant, Unwalled and Ascesis.
+A hardship the player binds an attempt to, in return for a larger bounty. Taken or set aside on the Tree with the scouted shell once two shells have fallen, bound to the attempt from the swarm that begins it until the next, and seen on the map. Each is taken at a level, I to III, each level one more step of its hardship and one more multiple of the bounty; vows taken together multiply theirs. A vow's next level opens once its level below has been fulfilled. A vow fulfilled is a shell defeated under it. Three so far: Adamant, Vigil and Ascesis.
 _Avoid_: Challenge, modifier, difficulty, heat
 
 **Adamant**:
 The vow under which the shell's ground recovers faster: its struck cells read fewer notches, and fall later.
 _Avoid_: Hard ground, hard mode, tough shell
 
-**Unwalled**:
-The vow under which a cell the hive has just taken starts with no walls.
-_Avoid_: No forts (what it forbade before ADR 0023), fortless, defenceless
+**Vigil**:
+The vow under which the shell's alarm starts steps higher, more for each level: her husks come sooner and take more wax, and scaffolds cost more, from the first cell.
+_Avoid_: Unwalled (the vow it replaced), alert, heat, hard mode
 
 **Ascesis**:
 The vow under which the brood starts and hatches smaller: fewer bees all attempt.
@@ -323,8 +323,16 @@ The royal jelly a shell pays the moment its heart is taken: in full the first ti
 _Avoid_: Reward, loot, prize
 
 **Queen power**:
-A permanent hive-wide upgrade bought with royal jelly, in any tending, level by level, each level dearer than the last. A power that acts on the hive's rates acts at once; one read at an attempt's start acts from the next attempt. Three belong to the threshold and to no sphere: Hekate gives Fecund, Viaticum and Quickening when Propylaia first falls. Every other belongs to a sphere and is offered once that sphere is redeemed; Malkuth's acts for every habit. The swarm keeps it; every attempt after begins with it in place. Four so far: the threshold's three and Temenos, which has no sphere yet.
-_Avoid_: Perk, prestige upgrade, talent
+A permanent hive-wide upgrade bought with royal jelly, in any tending, level by level, each level a step the hive feels and dearer than the last: the swarm's scaling. A power that acts on the hive's rates acts at once; one read at an attempt's start acts from the next attempt. Queen powers belong to no sphere: Hekate gives Fecund, Viaticum and Quickening when Propylaia first falls. Four so far: those three and Temenos.
+_Avoid_: Perk, prestige upgrade, talent, virtue (that is a sphere's)
+
+**Virtue**:
+What a redeemed sphere grants the hive, for good and for nothing: a rule of its own in its sphere's domain, never another small multiplier. Derived from the shells defeated, never bought, stored or lost, and shown on its sphere on the Tree. It may grow with something besides, as Regnum grows with focus time. One so far: Malkuth's Regnum.
+_Avoid_: Queen power (that is bought with jelly), sphere power, qabalistic power, perk, tech, unlock
+
+**Regnum**:
+Malkuth's virtue, granted by Lilith's first defeat: every attempt starts holding more of the shell's shallowest ground, one cell more for each milestone of all the player's credited focus time.
+_Avoid_: Starting kit (a Queen upgrade of the game as built), head start, free cells
 
 **Fecund**:
 The Queen power that multiplies the brood an attempt starts with, level by level: more bees on its first frame.
@@ -347,15 +355,19 @@ A real-world practice the player works on during focus sessions, attuned to one 
 _Avoid_: Task, activity, skill
 
 **Planet level**:
-A planet's lifelong standing, earned by credited focus time on its habit (☉'s by all credited focus), on the game as built's thresholds. At set levels it grants an option in that planet's domain (a building kind, room for a champion or allowance points), never bought with honey or jelly and never lost. Levels, options and blessings are derived from planet time, never stored.
+A planet's lifelong standing, earned by credited focus time on its habit (☉'s by all credited focus), on the game as built's thresholds. At set levels it grants an option in that planet's domain (a building kind, room for a champion, allowance points or talisman points), never bought with honey or jelly and never lost. Levels, options and blessings are derived from planet time, never stored.
 _Avoid_: Planet XP, rank, tier
 
 **Blessing**:
 A planet's hive-wide effect in its domain, always on and never chosen: one rate multiplied by `1 + step × level` (☿'s divides the shell's recovery), so it grows with the level from the first. During a focus session of the habit attuned to its planet it is stronger: its step counts for about half as much again.
-_Avoid_: Buff, aura, bonus
+_Avoid_: Buff, aura, bonus, talisman (that is placed)
+
+**Talisman**:
+A planet's mark the player places on a held cell in tending, acting in its planet's domain on that cell and the cells beside it, on top of its blessing. Paid for with the planet's own points, which its level grants. Each planet has a few, each different: one that costs more points does something its cheaper ones together can't, and cheaper ones stack where they overlap.
+_Avoid_: Glyph (a system the rewrite cut), sigil (a shell's mark), charm, rune, totem
 
 **Option**:
-What a planet level grants at a set level, in that planet's domain: a building kind (the nectary), room for a champion (♂'s) or allowance points. Derived from planet time, never stored, chosen, bought or lost; the planets' allowance points survive the swarm, unlike bought ones. In the code, a row of `TUNING.options` and its `Grant`; `optionsHeld` gives the castes, kinds and points held now.
+What a planet level grants at a set level, in that planet's domain: a building kind (the nectary), room for a champion (♂'s), allowance points or its talisman points. Derived from planet time, never stored, chosen, bought or lost; the planets' allowance points survive the swarm, unlike bought ones. In the code, a row of `TUNING.options` and its `Grant`; `optionsHeld` gives the castes, kinds and points held now.
 _Avoid_: Unlock, perk, reward, talent
 
 **Achievement**:
@@ -423,7 +435,7 @@ The one question asked at the end of a focus session that held away time, before
 _Avoid_: Check-in, confirmation, audit, prompt
 
 **Breather**:
-A timed step away from the screen, banked at the end of a focus session. While it runs, the hive plays on harder than in a focus session. One left early pays only the time already elapsed.
+A timed step away from the screen, banked at the end of a focus session. While it runs, the hive plays on harder than in a focus session, and her husks only as hard as ☽'s blessing lets them. One left early pays only the time already elapsed.
 _Avoid_: Break, rest, pause
 
 **Intention**:

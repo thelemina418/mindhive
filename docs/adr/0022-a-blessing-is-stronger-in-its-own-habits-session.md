@@ -21,3 +21,5 @@ Settled in a design grilling on 2026-12-17, after the author played round 5 of L
 - **Leave blessings always on and equal.** The habit running then changes nothing the player can see during the session.
 - **A blessing that acts only in its own session.** See above.
 - **A separate effect per planet for its own session**, apart from the blessing. A second thing to teach for each planet, where one rate already says what the planet is for.
+
+*Extended by [ADR 0029](0029-a-planets-talismans-are-placed.md): a planet's talismans are stronger in its own habit's session too, by the same `own`.*
