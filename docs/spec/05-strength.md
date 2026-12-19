@@ -2,7 +2,7 @@
 
 *A framework: the structure and guardrails are fixed, the numbers and concrete kinds open. Made exact just before it is built (`00-overview.md`).*
 
-*Revised on 2026-12-16, the author's decisions after six played rounds of the Naamah tending prototype (ADR 0019): **The tended hive** below changes the kinds, what a level does, Propylaia's prices and how levels are bought. It wins over anything else in this file where the two differ. It is not built: the code follows the rest of this file until its tickets are cut.*
+*Revised on 2026-12-16, the author's decisions after six played rounds of the Naamah tending prototype (ADR 0019): **The tended hive** below changes the kinds, what a level does, Propylaia's prices and how levels are bought. It wins over anything else in this file where the two differ. Built by #343 (its **Made exact** below), wax processing aside, which comes with #344.*
 
 *Revised again on 2026-12-18, after six played rounds of Lilith's tending prototype (ADRs 0019 and 0023): in **The tended hive** the wax kind becomes **wax processing**, and Lilith's prices are given.*
 
@@ -50,12 +50,55 @@ Settled by #253, the spec revision that made this framework exact. Where #253 an
 - **How it played.** On Propylaia the author bought 31, 12, 23 and 30 levels in rounds 3 to 6. In rounds 5 and 6 most came in one or two tendings late in the attempt, after the points were bought: the guardrail's small purchases that spend the rest, with a run now and then.
 - **No strength level is invisible** still binds. Foragers and craft change what the ledger and the cells' levels show; how each is read at a glance is settled with the redraw (spec 02, The tended hive, Seen on the map).
 
+### Made exact: four kinds, 5% a level, several at once (#343)
+
+What #343 built, exactly. Wax processing, the fifth kind, comes with the aim back (#344); the old wax kind went with #340.
+
+**`TUNING.strength`** (`src/engine/tuning.ts`):
+
+| Row | Value | What |
+|---|---|---|
+| `adds` | 0.05 | What a level adds, of the kind's base: × `1 + adds × level` |
+| `first` | 50, 88 | A kind's first level on Propylaia and on Lilith, in honey; past Lilith, Lilith's × `ladder.prices^place` (ADR 0005, until the ladder past Lilith re-derives it) |
+| `growth` | 1.5 | Each level after costs this × the one before |
+| `point` | 1,225, ×2.2 | The allowance point's price on Lilith and the growth for each one bought (#342's), × the shell's prices: 700 on Propylaia (`pointPrice`) |
+
+A level's price is `first × growth^level`, rounded to whole honey, each level on its own: buying five at once costs what five single buys cost. Every kind has the same curve, each on its own count. #321's early stingers level at 1,500 on every shell is gone: the first level of any kind is the early level.
+
+**The kinds**, in the panel's order, and the one rate each multiplies (`src/engine/strength.ts`, where each multiplier is applied once):
+
+| Kind | Multiplies | Read through |
+|---|---|---|
+| `foragers` | `harvest.honey`, the honey a worker makes × the cell's worth (`honeyPerWorker`) | the ledger's honey a second, the Inspector's `Workers` line |
+| `craft` | `builders.work`, a builder's work a second (`builderWork`) | the Inspector's `Level` line, the builders' work on the cell |
+| `stingers` | `strike.perSoldier`, × ♂ and Triplex (`strikePerSoldier`) | the Inspector's `Strike` line |
+| `brood` | the hatching, the nurses' part with it (`hatchRate`) | the Heart's `Hatching` line in the Inspector |
+
+**The action**: `buyLevel {kind, levels}`, where `levels` is a whole number from 1 or `'all'` (as many as the honey covers), one when left out. It waits for tending; it is refused when the honey doesn't cover that many levels, or (for `'all'`) a single one.
+
+**Readouts**: each row reads `Foragers · 0 · honey +5% · 0.6 → 0.63/s` (`name · level · effect +5% · now → with the next level`), the units each kind's: foragers the hive's honey a second, craft its builders' work a second (those building), stingers the soldiers' strike a second (since #341 the strike that lands on the front now, summed over the cells struck at the warmth the soldiers stand on: a hive striking nothing reads `0 → 0/s`), brood the hatching an hour. Each row has three buttons: the next level (`50 honey`), the next five (`5 · 660 honey` on Propylaia), and all the honey covers (`All · 2 · 125 honey`, disabled while it covers none). The Inspector's `Level` line gains the builders' work, `Level · 1 · 120 / 600 · 2 builders · 2/s`; the Heart gains `Hatching · 12/h` during an attempt.
+
+**The save**: version 16 adds `foragers` and `craft` at level 0 to an older save's strength (`MIGRATIONS[15]`).
+
+**Chosen where the text was open:**
+
+- **"Several" is five.** A row's middle button buys the next five; with less honey it is disabled, and the third buys what the honey covers.
+- **The readout's factor** is written `+5%`, since a level now adds the same each time.
+- **The plain player** (`src/pace/buy.ts`) still buys one level at a time, ties going to foragers, craft, stingers, brood, then the point, the panel's order.
+- **Brood is read on the Heart**, where new bees come out, since nothing else on screen showed the hatching.
+
+### Made exact: wax processing (#344)
+
+- **Wax processing** is the fifth kind, last in the panel: each level adds 5% of the base to the wax every worker lays, × `1 + 0.05 × level` as every kind (`waxPerWorker`, its one point of use). It is offered, bought and shown only on a shell that sends husks (`kindsOffered`); on Propylaia the panel keeps four rows and `buyLevel` refuses it. Its row reads the wax the hive lays now, `Wax processing · 0 · wax +5% · 0 → 0/s` while every wall stands full. Its price is every kind's.
+- **The plain player** buys it as any other kind, cheapest first, so its could-afford count on Lilith counts five kinds.
+- **The save**: version 18 adds it at level 0.
+
 ## Pace targets
 
 - The plain player (default orders, plan `comb · fort · comb`, buying the purchase that most shortens the time to the next ground, at most two a tending) defeats Lilith at about 3 credited hours.
 - **The plain player's buying** (`src/pace/buy.ts`): in each tending, after its fort move, it buys up to two purchases, one at a time. For each affordable purchase, and for buying nothing, it plays a copy forward as plain play would (sessions, breathers and fort moves, buying nothing more) until the hive next takes ground or 3 credited hours pass, and buys the purchase that takes ground soonest if sooner than buying nothing; ties go to the cheaper, then brood, stingers, wax, point. If no copy takes ground within the 3 hours, it buys the cheapest affordable purchase (the fallback), and the report counts it. The could-afford count is read before it buys.
 - No flat stretch over 3 hours inside the attempt.
 - **An early level in every attempt** (#321, the author's decision): at the end of the first ~30-minute session of every attempt, on every shell, the honey covers at least one strength level (an allowance point is not one). The pace runner reads the plain player's honey 30 credited minutes into each attempt, in its first session and before anything is bought, against the cheapest level's price then (`src/pace/early.ts`). The early level is a hook, not something new for the pacing law: flat stretches still count ground events only.
-- **Open miss, closed by spec 06 (#260): changes of hands.** The author retired spec 02's cap; the flicker check replaces it (spec 06, Settled). The miss as recorded: Spec 02's "at most 5 changes of hands an hour after the first" is missed on every seed on #258's tables: up to 42 an hour (the second hour), against 5. Reaching Lilith's heart (depth 14) in about 3 hours under the default push (`wide`) takes 89 to 106 cells, most after the first hour. Pushing `heart` or `deposits` from the start makes it worse (45 to 57) and misses the fall (`docs/build-log.md`, #258's **Review fixes**). The author chooses which target gives: the 3-hour fall or the 5 changes an hour.
+- **Open miss, closed by spec 06 (#260): changes of hands.** The author retired spec 02's cap; the flicker check replaces it (spec 06, Settled). The miss as recorded: Spec 02's "at most 5 changes of hands an hour after the first" is missed on every seed on #258's tables: up to 42 an hour (the second hour), against 5. Reaching Lilith's heart (depth 14) in about 3 hours under the default aim (`wide`) takes 89 to 106 cells, most after the first hour. Aiming `heart` or `deposits` from the start makes it worse (45 to 57) and misses the fall (`docs/build-log.md`, #258's **Review fixes**). The author chooses which target gives: the 3-hour fall or the 5 changes an hour.
 
 This chunk is pace-moving. It owns re-deriving `TUNING` against the plain player (ADR 0005's method).

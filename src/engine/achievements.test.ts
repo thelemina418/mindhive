@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { achievementReadout, achievementsHeld, advance, returnReport, advanceTo, breatherRate, cellHoneyRate, HEART, honeyRate, pushedOn, recoveryOn, shellOf, shellRecoveryOn, strengthReadout, strikes, type Deeds, type Defeat, type GameState, type ShellId, type VowId, TUNING } from './engine';
+import { achievementReadout, achievementsHeld, advance, returnReport, advanceTo, breatherRate, cellHoneyRate, HEART, honeyRate, initialState, shellRecoveryOn, strengthReadout, strikes, type Deeds, type Defeat, type GameState, type ShellId, type VowId, TUNING } from './engine';
 import { acted, habited } from './cadence.test-helper';
-import { crafted, lastCell } from './ground.test-helper';
+import { broodOf, crafted, lastCell } from './ground.test-helper';
 import { D } from './num';
+import { laying, shortOfWax } from './laying.test-helper';
 
 const MIN = 60_000;
 
@@ -87,13 +88,26 @@ describe('each achievement multiplies its one rate ×1.05, and the readout agree
   };
 
   it('Triplex: each soldier’s strike (Votum leaves it alone)', () => {
-    const plain = struck(habited());
-    const votum = struck(withDefeats(VOTUM));
-    const held = struck(withDefeats(TRIPLEX_ALSO_VOTUM));
+    // On a new attempt on Propylaia, 400 bees with soldiers past what the front can use: every edge of her front full, so the hold falls.
+    const striking = (state: GameState): GameState => {
+      const pastUse = acted(state, { type: 'setOnlyUsable', onlyUsable: false, at: 0 });
+      return { ...pastUse, ladder: { ...pastUse.ladder, shell: 'propylaia' }, map: initialState(5).map, hive: { ...pastUse.hive, ...broodOf(400) } };
+    };
+    const plain = struck(striking(habited()));
+    const votum = struck(striking(withDefeats(VOTUM)));
+    const held = struck(striking(withDefeats(TRIPLEX_ALSO_VOTUM)));
     expect(votum.strike).toBe(plain.strike);
     expect(held.strike / plain.strike).toBeCloseTo(1.05);
     expect(held.recovery).toBe(plain.recovery);
     expect(held.fell).toBeCloseTo(held.strike - held.recovery);
+  });
+
+  it('Votum: the wax each worker lays, ×1.05, and nothing else', () => {
+    const plain = laying(shortOfWax());
+    const votum = laying(withDefeats(VOTUM, shortOfWax()));
+    expect(votum.read / plain.read).toBeCloseTo(1.05, 9);
+    expect(votum.played).toBeCloseTo(votum.read, 9);
+    expect([votum.honey, votum.strike]).toEqual([plain.honey, plain.strike]);
   });
 
   it('Iterum: honey each worker makes', () => {
@@ -108,23 +122,10 @@ describe('each achievement multiplies its one rate ×1.05, and the readout agree
   it('Transitus: the hatching', () => {
     const hatching = (state: GameState) => ({
       read: strengthReadout(state).kinds.find((k) => k.kind === 'brood')!.before,
-      played: 60 * (advance(state, 1, 'focus').hive.brood - state.hive.brood),
+      played: 3600 * (advance(state, 1, 'focus').hive.brood - state.hive.brood),
     });
     const plain = hatching(habited());
     const held = hatching(withDefeats(TRANSITUS));
-    expect(held.read / plain.read).toBeCloseTo(1.05);
-    expect(held.played).toBeCloseTo(held.read);
-  });
-
-  it('Votum: the hive’s recovery', () => {
-    const holding = (state: GameState) => {
-      const after = advance(state, 1, 'focus');
-      const pressed = pushedOn(shellOf(state), state.map.cells, '2,0');
-      return { read: recoveryOn(after, '2,0'), played: after.map.cells['2,0']!.hold.toNumber() - state.map.cells['2,0']!.hold.toNumber() + pressed };
-    };
-    const ground = crafted({ '2,0': { side: 'hive', hold: D(50) } }, 400);
-    const plain = holding(ground);
-    const held = holding(withDefeats(VOTUM, ground));
     expect(held.read / plain.read).toBeCloseTo(1.05);
     expect(held.played).toBeCloseTo(held.read);
   });
@@ -150,7 +151,7 @@ describe('the return report names an achievement first held during it', () => {
     expect(lines[0]).toMatchObject({ kind: 'falls', name: 'Samael falls' });
     const earned = lines.filter((l) => l.kind === 'achievement');
     expect(earned).toEqual([
-      { kind: 'achievement', name: 'Achievement', value: 'Votum', detail: 'holding ×1.05' },
+      { kind: 'achievement', name: 'Achievement', value: 'Votum', detail: 'wax ×1.05' },
       { kind: 'achievement', name: 'Achievement', value: 'Triplex', detail: 'strike ×1.05' },
     ]);
     expect(lines.findIndex((l) => l.kind === 'achievement')).toBe(lines.findIndex((l) => l.kind === 'bounty') + 1);
@@ -206,7 +207,7 @@ describe('the built save’s deeds award their achievements (spec 08, The achiev
     const opus = carrying({ stonesMade: 1 }, ground);
     expect(cellHoneyRate(opus, '2,0').toNumber() / cellHoneyRate(ground, '2,0').toNumber()).toBeCloseTo(1.05);
     expect(cellHoneyRate(opus, HEART).toNumber()).toBeCloseTo(cellHoneyRate(ground, HEART).toNumber());
-    const [key] = Object.entries(strikes(plain)).sort(([, a], [, b]) => b - a)[0]!;
+    const key = '2,0';
     expect(shellRecoveryOn(plain, key) / shellRecoveryOn(carrying({ unsealed: ['Mercury'] }), key)).toBeCloseTo(1.05);
   });
 });

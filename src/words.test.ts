@@ -58,6 +58,27 @@ function cutWords(text: string): string[] {
   return [...found, ...hours];
 }
 
+/**
+ * Files that read a save from before #342 retired the fort and the spur
+ * (ADR 0023), so name them: the migrations and the tests of old saves.
+ */
+const READS_RETIRED_KINDS = new Set(['src/save/migrations.ts', 'src/save/kinds-save.test.ts', 'src/save/sites-save.test.ts', 'src/save/vow-save.test.ts', 'src/save/tended-hive-save.test.ts', 'src/words.test.ts']);
+
+/** The kinds #342 retired, whole words in any case, with their plurals. */
+const RETIRED = /^(forts?|spurs?)$/i;
+
+describe('no retired building kind (#342: the fort and the spur)', () => {
+  it('in any source file, string, identifier or comment', () => {
+    const files = [...sources('src'), ...sources('scripts'), 'index.html'].filter((f) => !READS_RETIRED_KINDS.has(f));
+    const offending = files.flatMap((f) => words(readFileSync(join(ROOT, f), 'utf8')).filter((w) => RETIRED.test(w)).map((w) => `${f}: ${w}`));
+    expect(offending).toEqual([]);
+  });
+
+  it('finds them, split from camelCase', () => {
+    expect(words('fortCovers(spurStrike); SPURS · effort').filter((w) => RETIRED.test(w))).toEqual(['fort', 'spur', 'SPURS']);
+  });
+});
+
 describe('no word of a cut system', () => {
   const files = [...sources('src'), ...sources('scripts'), 'index.html'].filter((f) => !READS_BUILT.has(f) && !READS_OLD_THRESHOLD.has(f));
 
@@ -106,5 +127,37 @@ describe('UI copy', () => {
 
   it('finds them in strings and JSX text, and not in code', () => {
     expect(copyOf(`<p>Unlock the hive</p>; const a = 'Well done!'; // boost\nif (!x) y();`)).toEqual(['Well done!', 'Unlock the hive']);
+  });
+});
+
+/**
+ * Files that read a save from before ADR 0025 named the order the aim, so
+ * name its field by its old word: the migration and this file.
+ */
+const READS_OLD_AIM = new Set(['src/save/migrations.ts', 'src/words.test.ts']);
+
+/** The order's old name, as a word of copy: `Push`, `push`, `pushes`. Her push back and the front's `Pushed back` are other words, and stay. */
+const OLD_AIM = /\bpush(?:es)?\b(?!\s+back)/i;
+
+describe('the order is the aim (ADR 0025; GLOSSARY.md, Aim)', () => {
+  it('is never written as the push: no copy of the game names it so, in a component, a readout or the Grimoire', () => {
+    const files = sources('src').filter((f) => !/\.test(-helper)?\.tsx?$/.test(f) && !READS_OLD_AIM.has(f));
+    const offending = files.flatMap((f) =>
+      copyOf(readFileSync(join(ROOT, f), 'utf8'))
+        .filter((c) => OLD_AIM.test(c))
+        .map((c) => `${f}: ${c}`),
+    );
+    expect(offending).toEqual([]);
+  });
+
+  it('finds the old name, and passes her push back and the front’s word', () => {
+    expect(['Push', 'Push · wide · striking depth 2', 'on top of the push', 'a row of pushes'].every((c) => OLD_AIM.test(c))).toBe(true);
+    expect(['Her push back: a husk', 'Pushed back', 'spec 02, Push back', 'pushBack.base'].some((c) => OLD_AIM.test(c))).toBe(false);
+  });
+
+  it('is no field, action or identifier of the engine or the UI either', () => {
+    const files = sources('src').filter((f) => !/\.test(-helper)?\.tsx?$/.test(f) && !READS_OLD_AIM.has(f));
+    const offending = files.flatMap((f) => (readFileSync(join(ROOT, f), 'utf8').match(/\b(?:setPush|mayPush|PUSHES|orders\.push|pushKey)\b/g) ?? []).map((w) => `${f}: ${w}`));
+    expect(offending).toEqual([]);
   });
 });

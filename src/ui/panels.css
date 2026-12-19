@@ -1,63 +1,229 @@
 /*
- * The column's panels (#301): the orders, the strength panel, the buildings panel
- * and the bivouac's, each a list of rows in the ledger's `name · number ·
- * effect` form with its controls at the row's right, wrapping beneath the
- * readout when the column is too narrow for both. Tokens are on :root in style.css.
+ * The tending panel's groups (ADR 0024; DESIGN.md, the hive screen;
+ * #368): Bees, Front, Build, Strength, each under a ruled line and a caption,
+ * never in a box. Every row is one line at one height (`--row`), its name at
+ * the left in ink, its numbers at the right, its control last, so the panel
+ * reads down two edges. The row's height follows the window's, so an
+ * ordinary tending needs no scrolling from 1280×800 and opens out on a
+ * taller one. Tokens are on :root in style.css.
  */
+.panel {
+  /* A full panel on Lilith, five buildings in the build-up order, is some 30 rows under the strip and the captions: the row is what the window's height leaves each. */
+  --row: clamp(1.3125rem, (100dvh - 11rem) / 30, 1.875rem);
+  --control: calc(var(--row) - 0.125rem);
+  /* The air over a group's caption and under its last row: tight at 800 px of height, opening with the window as the rows do. */
+  --air: clamp(0.375rem, (100dvh - 47rem) / 20, 0.75rem);
+  font-size: 0.875rem;
+}
 
-.orders,
+/* A group: a rule, then its caption. The first has no rule: the strip's is over it. */
+.panel > .group {
+  padding: var(--air) 0 calc(var(--air) - 0.125rem);
+  border-top: 1px solid var(--rule);
+}
+
+.panel > .group:first-child {
+  border-top: 0;
+}
+
+.panel .section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin: 0;
+  line-height: 1rem;
+}
+
+/* A group's caption with something read beside it at the right: the Bees group's next bee. */
+.group-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  line-height: 1rem;
+}
+
+/* The next bee (spec #400): a small hex filling from the bottom as it grows, and the time to it. Its place is kept while none hatches (The No-Shift Rule). */
+.next-bee {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3125rem;
+  margin: 0;
+  color: var(--soft);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.next-bee[data-none] {
+  visibility: hidden;
+}
+
+.next-hex {
+  flex: none;
+  width: 0.8125rem;
+  height: 0.8125rem;
+}
+
+.next-hex .outline {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.2;
+  stroke-linejoin: round;
+}
+
+.next-hex .grown {
+  fill: var(--honey);
+}
+
+/* The front's word, beside the Front group's caption: ink, where the caption is soft. */
+.front-word {
+  /* Its longest word's width, so the word changing moves nothing (The No-Shift Rule). */
+  min-width: 7.5rem;
+  text-align: right;
+  color: var(--ink);
+}
+
 .strength-kinds,
 .building-kinds {
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.order-row,
-.strength-kind,
-.bivouac-row {
+/* A caste's map mark: paint with an ink outline, as the map draws a bee. */
+.caste-mark {
+  flex: none;
+  width: 0.875rem;
+  height: 0.875rem;
+  fill: var(--paint);
+  stroke: var(--ink);
+  stroke-width: 1.2;
+  stroke-linejoin: round;
+}
+
+/* The controls keep to the right of the row, at one small size. */
+.panel .steps,
+.panel .choice {
+  flex: none;
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: 0.35rem 0.75rem;
+  gap: 0.1875rem;
 }
 
-.order,
-.strength-readout {
-  margin: 0;
-}
-
-.order .name,
-.strength .name,
-.buildings .name,
-.bivouac-row .name {
-  font-size: 0.8rem;
-  font-variant-caps: small-caps;
-  letter-spacing: 0.05em;
-  opacity: 0.72;
-}
-
-/* The controls keep to the right, on the readout's line or, wrapped, under it. */
-.orders .steps,
-.orders .choice {
-  display: flex;
-  gap: 0.2rem;
-  margin-left: auto;
-}
-
-.orders .steps button {
-  min-width: 2.25rem;
-}
-
-/* The push words: one segmented row, the rules between them shared, the chosen one filled. */
-.orders .choice {
+.panel .choice {
   gap: 0;
 }
 
-.orders .choice button + button {
-  margin-left: -1px;
+/*
+ * The room of a control that is gone while a session runs (ADR 0025, Focus
+ * keeps the panel; #386): a box set as the button it stands in for, with
+ * nothing drawn, so the row holds its places.
+ */
+.stand-in {
+  box-sizing: border-box;
+  display: inline-block;
+  padding: 0.2rem 0.75rem;
+  border: 1.5px solid transparent;
+  font-weight: 500;
+  visibility: hidden;
+}
+
+.panel :is(.steps, .choice, .swarm-row) :is(button, .stand-in) {
+  box-sizing: border-box;
+  height: var(--control);
+  min-width: var(--control);
+  padding: 0 0.4375rem;
+  font-size: 0.8125rem;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+/* Swarm at the foot of the panel, the royal jelly at its left; its ask from a standing shell takes its line in place: the words, then Swarm and Stay. */
+.swarm-row {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin: 0;
+  padding: calc(var(--air) - 0.125rem) 0;
+  border-top: 1px solid var(--rule);
+}
+
+.swarm-row .ledger {
+  margin-right: auto;
+}
+
+.swarm-row .ledger {
+  display: block;
+  color: var(--soft);
+}
+
+.swarm-row .ledger .name {
+  font-size: inherit;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--ink);
+}
+
+.swarm-row .ledger .value {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.swarm-row .readout {
+  margin-right: auto;
+  font-size: 0.8125rem;
+}
+
+/* A phone: the rows at a finger's height. */
+@media not ((min-width: 48rem) and (min-height: 37.5rem)) {
+  .panel {
+    --row: 2.5rem;
+    --control: 2rem;
+  }
+
+  .panel :is(.steps, .choice) :is(button, .stand-in) {
+    min-width: 2.25rem;
+  }
+}
+
+/*
+ * Pointed at, across the screen (#369): the pencil ring round a row whose
+ * cells the map rings, or that acts on the selected cell. The same mark as
+ * the map's round a cell (map.css, `.pencil`) and a control's (controls.css):
+ * the pencil's line, loose and a little off level, drawn on in 160 ms. Never
+ * the focus ring, which is straight, heavy and ink.
+ */
+.panel [data-row] {
+  position: relative;
+}
+
+.panel [data-ringed]::after {
+  content: '';
+  position: absolute;
+  inset: 0 -0.5625rem;
+  border: 1.4px solid var(--pencil);
+  border-radius: 999px;
+  transform: rotate(-0.7deg);
+  pointer-events: none;
+  animation: pencil-loop 160ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* A control ringed takes the ring a control pointed at takes. */
+.panel button[data-ringed]::after {
+  inset: -0.3rem -0.5rem;
+  transform: rotate(-1.2deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panel [data-ringed]::after {
+    animation: none;
+  }
+}
+
+/* The panel's box reaches a little into the column's margins, its rows where they were, so a ring round a row is whole. */
+.column .panel {
+  margin: 0 -0.75rem;
+  padding: 0 0.75rem;
 }

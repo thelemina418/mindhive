@@ -1,5 +1,7 @@
 /**
- * The bivouac's panel (spec 06, UI): the shells first, drawn as the Tree of
+ * The bivouac's panel (spec 06, UI; composed for the sheet in #371, each
+ * group under a rule and a caption, a row its name and number over its
+ * effect with its one button at the right): the shells first, drawn as the Tree of
  * Life with a readout under it (`ShellTree`, #327); then its groups, each a
  * list of rows in the ledger's `name · number · effect` form with one button
  * each: the vows (once shown), then the Queen powers (`GROUPS`), then the
@@ -41,7 +43,7 @@ export const vowRow = (r: VowReadout): BivouacRow => ({
 });
 
 /** A power's measure: a rate a minute as `perSecond` writes it (`0.7`), else whole (`600`). */
-const measure = (r: PowerReadout, n: number): string => (r.unit === '/min' ? perSecond(n).replace(/\/s$/, '') : fmt(D(Math.floor(n))));
+const measure = (r: PowerReadout, n: number): string => (r.unit === '/h' ? perSecond(n).replace(/\/s$/, '') : fmt(D(Math.floor(n))));
 
 /** A Queen power's row: `Fecund · 2 · starting brood ×1.5 · 900 → 1350`, its button the next level's price (`20 jelly`), or `Held` once every level is. */
 export const powerRow = (r: PowerReadout): BivouacRow => ({
@@ -82,7 +84,11 @@ export function BivouacPanel({ state: s, dispatch, now }: BivouacProps) {
               {rows.map((row) => (
                 <li key={row.key} class="bivouac-row">
                   <span class="readout">
-                    <span class="name">{row.name}</span> · <span class="value">{row.number}</span> · <span class="effect">{row.effect}</span>
+                    <span class="name">{row.name}</span>
+                    <span class="dot"> · </span>
+                    <span class="value">{row.number}</span>
+                    <span class="dot"> · </span>
+                    <span class="effect">{row.effect}</span>
                   </span>
                   <button type="button" aria-label={row.button.name} disabled={permits(s, row.intent) !== true} onClick={() => send(row.intent)}>
                     {row.button.label}
@@ -108,7 +114,9 @@ function AchievementsHeld({ state }: { state: GameState }) {
         {held.map((a) => (
           <li key={a.id} class="bivouac-row">
             <span class="readout">
-              <span class="name">{a.name}</span> · <span class="effect">{a.effect}</span>
+              <span class="name">{a.name}</span>
+              <span class="dot"> · </span>
+              <span class="effect">{a.effect}</span>
             </span>
           </li>
         ))}

@@ -15,32 +15,37 @@ A finished focus session banks one breather, and at most one is held. One left e
 
 The focus screen's job is to be **meaningful background noise**: something working in the corner of the eye that can be read in two seconds and rewards nothing longer. The payoff is coming back, so the return report is the most important screen in the game.
 
-## Look: the living hive
+## Look: the dance floor
 
-Settled in a design grilling on 2026-12-08, replacing "alchemical engraving". The map is the centrepiece and the only living thing on screen; everything around it keeps the engraver's restraint. The author chose the map's direction on 2026-12-09 (#306): C's front walls for the contest, with B's comb-walled hive fill and quieter worker marks. `DESIGN.md` and spec 02's "Drawing it" were rewritten to it (#307).
+Adopted by [ADR 0024](../adr/0024-the-look-is-the-dance-floor.md) on 2026-12-18, replacing "the living hive", and written here from the game as the redraw (#365) built it. This section holds the principles; `DESIGN.md` holds the tokens, every mark and every rule's detail.
 
-- **The hive against corruption.** The hive is warm and organic: wax, honey, brood. Each shell is a cold, wrong intrusion with its own hue and its own **sigil**, an original drawing for the game, never copied from an occult source. Restraint still holds: the map may be filled and textured, but nothing glows or flashes.
-- **The chrome stays engraved.** The session bar, ledger, Inspector, tending panel, Grimoire and Almanac are gold line on near-black, one serif, no shadows, no rounded corners.
-- **Hue means side, and nothing else.** Warm honey is the hive's life. The shell's hue is that shell's: only one shell is ever on the map, so a hue per shell still means side. Colour is never the only signal (every hued thing also differs in shape or mark).
-- **One channel, one meaning.** On the map:
+- **A diagram of a hive at work.** The game is drawn the way bee researchers drew a hive: a plain matte sheet, dark ink rules, every bee a dot of paint, every reading a ruled line or a ring, a dotted path for whatever travels, a loose pencil ring for whatever is pointed at. No shadow, no gradient, no glow.
+- **Light by default, dark by choice.** The sheet is pale paper with dark ink, chosen from where the game is played: a side window in a lit room through a working day. The dark sheet is the same drawing on dark ground. It follows the system's setting unless the player picks one in the Almanac's settings, and every mark must read on both.
+- **Hue means side, and nothing else.** Honey and paint are the hive's. Each shell has her own cold hue and her own **sigil**, an original drawing for the game, never copied from an occult source. Only one shell is ever on the map, so a hue a shell still means side. Nothing else takes a hue, but for the honey on the session's control and under the open screen. Colour is never the only signal: every hued thing also differs in shape or mark, and the side is said in words wherever it is named.
+- **One reading, one mark, one place.** Every reading on the map has its own mark with its own shape and its own place in the cell, the same in tending, focus and a breather:
 
-  | Channel | Means |
+  | Reading | Mark |
   |---|---|
-  | Hue | Side |
-  | Fill | Held ground: the hive's cells wax-filled; the shell's fill darkens with depth, where it holds harder |
-  | Inner texture | A deposit's yield |
-  | Walls and teeth | The contest: on each edge where the sides meet, a wall as long as the cell's hold, the other side's teeth biting in across it only where it is being struck (#319) |
-  | Centre silhouette | A building, one shape per kind |
-  | Outline only | A site |
-  | Tiered marks | Bees, caste by shape |
+  | Side | Flat honey for the hive, her hue for the shell, darker with depth |
+  | A cell's level | Pips at its foot |
+  | A wall | A side of the hexagon inked thick |
+  | A deposit's yield | Small hexagons at its head |
+  | A building | One ink mark a kind, bars under it for its level |
+  | A site | The same mark in dashed outline |
+  | Bees | Paint marks, caste by shape, counted in tiers |
+  | The contest | Lines along a struck cell's hexagon; her bite in a cell that would not stand; a husk on a dotted path |
 
-- **Bees are counted in tiers.** A small mark stands for one bee, a larger for ten, a hollow one for a hundred, three to a row at the post like coins in change; a worker is a dot, a soldier a triangle, a nurse a diamond, the workers drawn quieter. A mark is never re-placed: it travels between posts along held ground and never jumps.
-- **Motion, in three layers.** *Simulation*: bee marks travel and drift slightly at their posts. *Flourish*: one short mark (under 600 ms, never looping) for each change on the map: a cell changing side, a site raised, a building lost, a shell's heart falling. *Response*: the map answering the pointer. Nothing else moves: no shimmer, breathing or idle animation. With reduced motion, flourishes and responses become instant swaps.
+- **The map writes four numbers and no words**: warmth on the hive's cells of the front, the time left in a cell that is falling, soldiers striking against how many may across an edge, and the time to her next husk. Everything else it says with a mark; the Inspector and the panel give the exact figures.
+- **Bees are counted in tiers.** A small mark stands for one bee, a large one for ten, a ringed one for a hundred, three to a row at the post like coins in change; a worker is a dot, a builder a diamond, a soldier a dart pointing where it strikes, a nurse a square, a champion a star. A crowded post draws its marks smaller together before any covers another, and leaves out its small change before any is too small to read. A mark is never re-placed: it travels between posts along held ground and never jumps.
+- **Motion, in three layers, and nothing idles.** *Simulation*: bee marks travel, and stand still at their posts. *Flourish*: one short mark (under 600 ms, never looping) for a change on the map: a cell taken waggles once, a building rises or is lost, a shell's heart falls. *Response*: the map answering the pointer. Nothing else moves: no shimmer, breathing or idle animation. With reduced motion, flourishes and responses become instant swaps.
 - **Every contest shows its balance from the first second.** A cell on the front shows how hard it holds against how hard it is struck, long before it falls.
-- **Pointing previews.** On desktop, pointing at a cell lifts it slightly (about 4–5%, over about 100 ms, its outline one step brighter and thicker, above its neighbours; never a shadow), previews it in the Inspector, and lightly marks the cells it affects: a fort's covered cells, a nectary's deposits, a spur's struck cells, a front cell's attackers, or, with a kind armed to place, what it would affect from that cell. A click pins it. On touch, the tapped cell keeps the brighter outline without the lift.
-- **The map fills its space** and opens fitted to the ground in play, the shell's heart in view. Zoom and pan are never locked by the mode of play.
+- **Pointing previews.** On desktop, pointing at a cell draws a loose pencil ring round it, previews it in the Inspector, and rings more lightly the cells it acts on: a nectary's held deposits beside it, or a struck cell's attackers, or, with a nectary armed to place, the deposits it would affect from that cell. A click selects it, in a full ink outline. A touch selects and never points. The panel and the map point at each other: a row shows its cells, a selected cell the rows that act on it, and a building is placed from either side.
+- **Playful stops short of characters.** The play is in the paint, the pencil rings and the waggle. No faces, no mascots, no scenery.
+- **One sans serif** sets every word, at three weights; figures are lining and tabular. Planets are known by symbol.
+- **Rules divide; boxes don't.** Groups sit under a ruled line and a caption. The one box on the sheet is the Inspector, which sits with the map and covers no cell.
+- **The map fills its space** and opens fitted to the shell's whole ground, her heart in view. Zoom and pan are never locked by the mode of play, and the map does not move or resize between tending, focus and a breather.
 - **Nothing shifts.** Nothing on the hive screen changes size or position when a number, mode or selection changes: fixed slots, not rows that come and go.
-- **State grammar (chrome)**: muted outline = unavailable, clear outline = available, a faint gold wash = pointed at, **solid gold fill with near-black text = selected or on**, engraved = owned. The solid fill means only "this one is on".
+- **A control's state differs by more than colour**: a dashed outline in soft ink = unavailable, the solid ink outline = available, a pencil ring = pointed at, **filled with ink = selected or on**, filled with honey = the session's one control.
 - **Shells differ by formation.** A named shell's formation is drawn by hand and echoes its sigil; numbered shells' are generated by rule. A shell's size is what the map can show at a glance with every cell's marks readable, never more.
 - Desktop browser first. On a phone nothing may break (a readable focus screen, no overflow) until a dedicated pass.
 
@@ -68,7 +73,7 @@ Settled in a design grilling on 2026-12-14, after the author found the Grimoire 
 
 - The Opening comes first, once: one quiet plate saying what the game is.
 - The first screen shows exactly seven things: the map (the Heart and its first ground, the bees on it), Propylaia's ground and her heart, the front between them, the honey count, the Goal (`Take Propylaia's heart`), the orders, and `Begin focus`.
-- **In the tended hive the first screen shows nine** *(author's decision, 2026-12-18; not built)*: those seven, the Buildings section, since there is a point to place, and Strength, since the honey in hand covers a level. Hekate's first line is hers and is not counted.
-- **A control appears when the thing it acts on exists**, and Hekate's line names it then: the nurses' row when a nursery stands, the champions' line when the hive has room for one, the build-up order when a building stands, and the wax section, her alarm, wax processing and the chandlery on the first shell whose heart sends husks, never on Propylaia.
+- **In the tended hive the first screen shows nine** *(author's decision, 2026-12-18; built by #346)*: those seven, the Buildings section, since there is a point to place, and Strength, since the honey in hand covers a level. Hekate's first line is hers and is not counted.
+- **A control appears when the thing it acts on exists**, and Hekate's line names it then: the nurses' row when a nursery stands, the champions' line when the hive has room for one, the build-up order when a building stands, and the wax section, her alarm, wax processing and the chandlery on the first shell whose heart sends husks, never on Propylaia. Built by #346: once shown, a control stays where it is while the page is open, even when its thing goes (a nursery taken down keeps the nurses' rows).
 - Everything else appears the first time it matters: the Buildings section when the first building can be afforded, Strength when the first purchase can (a section appears once and never moves after), the Almanac and Grimoire after the first session, planets when the first planet offers an option, the bivouac at the first swarm.
 - Signposting comes only from the single Goal line and the visible map. The shell's heart is always in view: the player can see what they are reaching for from the first second.

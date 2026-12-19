@@ -3,7 +3,7 @@
  * earned crosses over, the rest is dropped. Read straight from the built
  * save's JSON, so nothing of the game as built is kept to read it.
  */
-import { carriedDeedsOn, carriedOn, initialState, isPlanet, layOut, shellOf, type Deeds, type GameState, type HistoryEntry, type Planet } from '../engine/engine';
+import { attempt, carriedDeedsOn, carriedOn, initialState, isPlanet, type Deeds, type GameState, type HistoryEntry, type Planet } from '../engine/engine';
 import { Unreadable } from './codec';
 import { envelopeSeed } from './migrations';
 import { habitsFit, isPlain, type Plain } from './shape';
@@ -119,9 +119,12 @@ export function importBuilt(blob: Plain): GameState {
     history: historyOf(s.history, s.habits as GameState['habits']),
     plan: planOf(s.plan),
     mute: s.mute === true,
+    // The game as built had one sheet: its import follows the system, as a new game does.
+    sheet: 'system',
     overrun: s.overrun !== false,
     deeds,
     carriedDeeds: carriedDeedsOn(deeds),
-    map: layOut(envelopeSeed(blob.savedAt, blob.revision), shellOf(fresh)),
+    // Its hive laid out on the rules now (#350): the attempt as a new game begins one, from the envelope's seed.
+    ...attempt(envelopeSeed(blob.savedAt, blob.revision), fresh.ladder.shell),
   };
 }

@@ -1,7 +1,7 @@
 /** `?shell=` in development builds (spec 06, The map): a new game on any shell, for `npm run measure`. */
 import { describe, expect, it } from 'vitest';
 import { shellParam, standing } from './shell-param';
-import { bees, holdsNurses, initialState, kindsHeld, posts, HEART } from '../engine/engine';
+import { bees, initialState, kindsHeld, posts, HEART, type GameState } from '../engine/engine';
 import { siteFor } from '../pace/sites';
 
 describe('the development shell', () => {
@@ -16,13 +16,13 @@ describe('the development shell', () => {
   });
 });
 
-describe('the development spur (spec 07, for `npm run measure -- --spur`)', () => {
-  it('begins a new game with ♂ at level 1 and a spur standing on its site', () => {
+describe('the development armoury (spec 04, for `npm run measure -- --armoury`)', () => {
+  it('begins a new game with an armoury standing on its site, no planet time credited', () => {
     const fresh = initialState(5, 'ghagsheblah');
-    const s = standing('?shell=ghagsheblah&standing=spur', fresh);
-    expect(kindsHeld(s)).toContain('spur');
-    expect(Object.entries(s.buildings)).toEqual([[siteFor(fresh, 'spur'), 'spur']]);
-    expect(s.hive.deployed.spur).toBe(1);
+    const s = standing('?shell=ghagsheblah&standing=armoury', fresh);
+    expect(s.planetTime).toEqual(fresh.planetTime);
+    expect(Object.entries(s.buildings)).toEqual([[siteFor(fresh, 'armoury'), 'armoury']]);
+    expect(s.hive.deployed.armoury).toBe(1);
   });
 
   it('leaves the new game as it is without one named', () => {
@@ -32,10 +32,12 @@ describe('the development spur (spec 07, for `npm run measure -- --spur`)', () =
 });
 
 describe('the development nectary (spec 07, for `npm run measure -- --nectary`)', () => {
-  it('plays a new game forward to its first nectary site, with ♀ at level 2, and a nectary standing there between deposits', () => {
-    // From seed 1, Gha'agsheblah's first site comes at about 58 minutes; since #308 seed 5's comes within no two hours.
+  /** `fresh` with its held cell 1,0 a ×4 deposit: a held deposit play doesn't reach while a new game stalls (#340, until #341). */
+  const holdingADeposit = (fresh: GameState): GameState => ({ ...fresh, map: { ...fresh.map, cells: { ...fresh.map.cells, '1,0': { ...fresh.map.cells['1,0']!, yield: 4 } } } });
+
+  it('stands a nectary on its site between held deposits, with ♀ at level 2', () => {
     for (const shell of ['lilith', 'ghagsheblah'] as const) {
-      const s = standing(`?shell=${shell}&standing=nectary`, initialState(1, shell));
+      const s = standing(`?shell=${shell}&standing=nectary`, holdingADeposit(initialState(1, shell)));
       const [site, ...others] = Object.entries(s.buildings).filter(([, kind]) => kind === 'nectary');
       expect(kindsHeld(s), shell).toContain('nectary');
       expect(others, shell).toEqual([]);
@@ -43,17 +45,27 @@ describe('the development nectary (spec 07, for `npm run measure -- --nectary`)'
       expect(s.hive.deployed.nectary, shell).toBe(1);
     }
   });
+
+  it('plays a new game forward two hours looking for a site, and stands none when the hive takes no deposit', () => {
+    // On Gamaliel a new game's 12 bees hold no deposit and take none in two hours (Lilith's holds as played let them take one, #344).
+    const s = standing('?shell=gamaliel&standing=nectary', initialState(1, 'gamaliel'));
+    expect(kindsHeld(s)).toContain('nectary');
+    expect(s.credited).toBe(7200);
+    expect(Object.values(s.buildings)).toEqual([]);
+    expect(s.hive.deployed.nectary).toBe(0);
+  });
 });
 
 describe('the development nurses (spec 07, for `npm run measure -- --nurse`)', () => {
-  it('begins a new game with ♃ at level 3, a nurse share of 20% and a fifth of the first brood hatched as nurses, at the Heart', () => {
+  it('begins a new game with a fifth of the first brood kept as nurses, at the Heart', () => {
     for (const shell of ['lilith', 'ghagsheblah'] as const) {
       const fresh = initialState(5, shell);
       const s = standing(`?shell=${shell}&standing=nurse`, fresh);
-      expect(holdsNurses(s), shell).toBe(true);
-      expect(s.orders.nurses, shell).toBe(20);
-      expect(bees(s), shell).toEqual({ ...bees(fresh), workers: bees(fresh).workers - 80, nurses: 80 });
-      expect(posts(s)[HEART]!.nurses, shell).toBe(80);
+      // 12 bees: floor(12 × 20%) = 2 nurses. The pool of workers and soldiers is 12 − 2 builders − 2 nurses = 8,
+      // round(40% × 8) = 3 soldiers, 5 workers (a new game's 10 split 4 soldiers, 6 workers).
+      expect(s.hive.nurses, shell).toBe(2);
+      expect(bees(s), shell).toEqual({ total: 12, workers: 5, builders: 2, soldiers: 3, nurses: 2, champions: 0 });
+      expect(posts(s)[HEART]!.nurses, shell).toBe(2);
     }
   });
 });

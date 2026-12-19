@@ -7,39 +7,41 @@ import { levelOf, levelProgress, levelThreshold } from './levels';
 import { activeHabits } from './habit-lookups';
 import { blessing, BLESSING_EFFECT } from './blessings';
 import { PLANETS, type Planet } from './planets';
+import { shellOf } from './shells';
 import { TUNING } from './tuning';
 import type { BuildingKind, GameState } from './state';
 
-/** A caste a planet grants: the nurse (spec 07, The kinds and the caste). Workers and soldiers are every hive's. */
-export type GrantedCaste = 'nurse';
-
-/** What an option grants: allowance points, a building kind, or a caste. */
+/** What an option grants: allowance points, a building kind, or room for champions with no armoury. No caste is a planet's grant (spec 07, The tended hive). */
 export type Grant =
   | { readonly type: 'allowance'; readonly points: number }
   | { readonly type: 'kind'; readonly kind: BuildingKind }
-  | { readonly type: 'caste'; readonly caste: GrantedCaste };
+  | { readonly type: 'champions'; readonly champions: number };
 
-/** A grant as the readouts name it: `allowance +1`, or the kind or caste, `spur`, `nurse`. */
-export const grantName = (grant: Grant): string => (grant.type === 'allowance' ? `allowance +${grant.points}` : grant.type === 'kind' ? grant.kind : grant.caste);
-
-/** Whether `grant` is allowance points, not a named kind or caste. */
-export const isAllowance = (grant: Grant): grant is Extract<Grant, { type: 'allowance' }> => grant.type === 'allowance';
-
-/** What a set of grants comes to: the castes, the building kinds, and the allowance points summed. */
-export interface OptionsHeld {
-  readonly castes: readonly GrantedCaste[];
-  readonly kinds: readonly BuildingKind[];
-  readonly allowance: number;
+/** A grant as the readouts name it: `allowance +1`, the kind, `nectary`, or `room for a champion`. */
+export function grantName(grant: Grant): string {
+  if (grant.type === 'allowance') return `allowance +${grant.points}`;
+  if (grant.type === 'kind') return grant.kind;
+  return grant.champions === 1 ? 'room for a champion' : `room for ${grant.champions} champions`;
 }
 
-/** `grants` sorted by type, kinds and castes in their order, the allowance points summed: the one place a grant's type is split out. */
+/** Whether `grant` is allowance points, not a named kind. */
+export const isAllowance = (grant: Grant): grant is Extract<Grant, { type: 'allowance' }> => grant.type === 'allowance';
+
+/** What a set of grants comes to: the building kinds, the allowance points summed, and the champions' room summed. */
+export interface OptionsHeld {
+  readonly kinds: readonly BuildingKind[];
+  readonly allowance: number;
+  readonly champions: number;
+}
+
+/** `grants` sorted by type, kinds in their order, the allowance points and the champions' room summed: the one place a grant's type is split out. */
 export const gather = (grants: readonly Grant[]): OptionsHeld => ({
-  castes: grants.flatMap((g) => (g.type === 'caste' ? [g.caste] : [])),
   kinds: grants.flatMap((g) => (g.type === 'kind' ? [g.kind] : [])),
   allowance: grants.reduce((n, g) => n + (isAllowance(g) ? g.points : 0), 0),
+  champions: grants.reduce((n, g) => n + (g.type === 'champions' ? g.champions : 0), 0),
 });
 
-/** The building kinds any option grants, in the table's order (the spur and the nectary). */
+/** The building kinds any option grants, in the table's order (the nectary). */
 export const grantableKinds = (): readonly BuildingKind[] => gather(TUNING.options.map((o) => o.grant)).kinds;
 
 /** The grants of `planet`'s levels above `from` up to `to`, in the table's order. */
@@ -56,11 +58,8 @@ export interface Option {
 /** The option rows `state`'s planet levels have reached, in the table's order. */
 export const optionsReached = (state: Pick<GameState, 'planetTime'>): Option[] => TUNING.options.filter((o) => levelOf(state, o.planet) >= o.level);
 
-/** What the planets grant now (spec 07, Engine): the castes held, the building kinds held, and the allowance points granted. */
+/** What the planets grant now (spec 07, Engine): the building kinds held, the allowance points granted, and the champions' room. */
 export const optionsHeld = (state: Pick<GameState, 'planetTime'>): OptionsHeld => gather(optionsReached(state).map((o) => o.grant));
-
-/** Whether the planets grant the nurse now: ♃'s level 3 (spec 07, The options). */
-export const holdsNurses = (state: Pick<GameState, 'planetTime'>): boolean => optionsHeld(state).castes.includes('nurse');
 
 /** Whether the planet row is disclosed (spec 07, Disclosure): any planet has granted an option. Derived: no flag. */
 export const showsPlanets = (state: Pick<GameState, 'planetTime'>): boolean => optionsReached(state).length > 0;
@@ -73,8 +72,8 @@ export interface PlanetReadout {
   readonly hours: number;
   /** The credited hours its next level still needs. */
   readonly toNext: number;
-  /** Its blessing now: the rate it acts on and its factor. */
-  readonly blessing: { readonly effect: string; readonly factor: number };
+  /** Its blessing now: the rate it acts on and its factor; null for ♄'s wax on a shell whose heart sends no husks, where nothing of wax is shown (#346). */
+  readonly blessing: { readonly effect: string; readonly factor: number } | null;
   /** The options its level has granted, in the table's order. */
   readonly granted: readonly Grant[];
   /** Its next option not yet granted, or null with none left. */
@@ -84,7 +83,7 @@ export interface PlanetReadout {
 }
 
 /** Each planet in Tree order, as `PlanetReadout` reads it. */
-export const planetReadout = (state: Pick<GameState, 'planetTime' | 'habits'>): PlanetReadout[] =>
+export const planetReadout = (state: Pick<GameState, 'planetTime' | 'habits' | 'ladder' | 'map'>): PlanetReadout[] =>
   PLANETS.map((planet) => {
     const { level, hours } = levelProgress(state, planet);
     const rows = [...TUNING.options.filter((o) => o.planet === planet)].sort((a, b) => a.level - b.level);
@@ -94,7 +93,7 @@ export const planetReadout = (state: Pick<GameState, 'planetTime' | 'habits'>): 
       level,
       hours,
       toNext: levelThreshold(level + 1, planet) - hours,
-      blessing: { effect: BLESSING_EFFECT[planet], factor: blessing(state, planet) },
+      blessing: BLESSING_EFFECT[planet] === 'wax' && shellOf(state).husks === null ? null : { effect: BLESSING_EFFECT[planet], factor: blessing(state, planet) },
       granted: rows.filter((o) => o.level <= level).map((o) => o.grant),
       next: next ? { level: next.level, grant: next.grant } : null,
       habit: activeHabits(state).find((h) => h.planet === planet)?.id ?? null,

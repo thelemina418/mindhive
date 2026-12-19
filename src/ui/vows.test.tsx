@@ -48,7 +48,7 @@ async function bivouacFrom(start: GameState) {
   tab.frame(b.now());
   drawn.redraw();
   await click('End');
-  await click('Tend');
+  await click('Keep tending');
   await click('Swarm');
   return { ...drawn, click, tab };
 }
@@ -77,7 +77,7 @@ describe('the vows in the bivouac (spec 06, UI)', () => {
     expect([...app.root.querySelectorAll('.bivouac-group')].map((g) => g.getAttribute('aria-label'))).toEqual(['Shells', 'Vows', 'Queen powers']);
     expect(rows(group(app.root, 'Vows'))).toEqual([
       { readout: 'Adamant · bounty ×1.5 · shell recovery ×1.5', button: 'Take' },
-      { readout: 'Unwalled · bounty ×1.5 · no fort placed or raised', button: 'Take' },
+      { readout: 'Unwalled · bounty ×1.5 · no walls on a cell just taken', button: 'Take' },
       { readout: 'Ascesis · bounty ×1.5 · brood ×0.75', button: 'Take' },
     ]);
   });
@@ -99,7 +99,8 @@ describe('the vows in the bivouac (spec 06, UI)', () => {
   it('shows Ascesis in Fecund’s row: the brood the attempt will start with', async () => {
     const app = await afterGamaliel();
     await app.click('Take Ascesis');
-    expect(rows(group(app.root, 'Queen powers'))[0]?.readout).toBe('Fecund · 0 · starting brood ×1.5 · 300 → 450');
+    // 12 bees × Ascesis's 0.75 = 9; with Fecund's next level × 1.5 = 13.5, shown whole: 13.
+    expect(rows(group(app.root, 'Queen powers'))[0]?.readout).toBe('Fecund · 0 · starting brood ×1.5 · 9 → 13');
   });
 
   it('binds the vows taken to the attempt, the panel gone', async () => {

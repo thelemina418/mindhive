@@ -1,341 +1,645 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-11-28T16:02:33Z",
+  "generatedAt": "2026-12-18T00:00:00Z",
   "title": "Design System: Mindhive",
   "extensions": {
     "colorMeta": {
-      "gold": {
+      "honey": {
         "role": "primary",
-        "displayName": "Honey Gold",
-        "canonical": "#c9a45c",
+        "displayName": "Honey",
+        "canonical": "#e8a316",
         "tonalRamp": [
-          "oklch(25% 0.04 80)",
-          "oklch(35% 0.06 80)",
-          "oklch(46% 0.08 80)",
-          "oklch(57% 0.09 80)",
-          "oklch(72% 0.10 80)",
-          "oklch(80% 0.08 80)",
-          "oklch(88% 0.05 80)",
-          "oklch(95% 0.02 80)"
-        ]
+          "oklch(25% 0.121 77)",
+          "oklch(35% 0.140 77)",
+          "oklch(45% 0.155 77)",
+          "oklch(55% 0.155 77)",
+          "oklch(65% 0.155 77)",
+          "oklch(75% 0.155 77)",
+          "oklch(85% 0.140 77)",
+          "oklch(95% 0.121 77)"
+        ],
+        "note": "The hive's cells, the bar under the open screen, the fill of the session's control, the Almanac's focus time. The same on both sheets."
+      },
+      "paint": {
+        "role": "primary",
+        "displayName": "Paint",
+        "canonical": "#d9542b",
+        "tonalRamp": [
+          "oklch(25% 0.137 37)",
+          "oklch(35% 0.158 37)",
+          "oklch(45% 0.176 37)",
+          "oklch(55% 0.176 37)",
+          "oklch(65% 0.176 37)",
+          "oklch(75% 0.176 37)",
+          "oklch(85% 0.158 37)",
+          "oklch(95% 0.137 37)"
+        ],
+        "dark": "#e0603a",
+        "note": "The bees and the Heart; a caste's mark in the panel."
       },
       "ground": {
         "role": "neutral",
-        "displayName": "Plate Black",
-        "canonical": "#0b0a08",
+        "displayName": "Sheet",
+        "canonical": "#f4efe2",
         "tonalRamp": [
-          "oklch(12% 0.005 80)",
-          "oklch(15% 0.006 80)",
-          "oklch(25% 0.008 80)",
-          "oklch(40% 0.008 80)",
-          "oklch(55% 0.008 80)",
-          "oklch(70% 0.006 80)",
-          "oklch(85% 0.004 80)",
-          "oklch(95% 0.002 80)"
-        ]
+          "oklch(25% 0.014 89)",
+          "oklch(35% 0.016 89)",
+          "oklch(45% 0.018 89)",
+          "oklch(55% 0.018 89)",
+          "oklch(65% 0.018 89)",
+          "oklch(75% 0.018 89)",
+          "oklch(85% 0.016 89)",
+          "oklch(95% 0.014 89)"
+        ],
+        "dark": "#1c1a16",
+        "note": "The sheet. Light by default, dark by choice."
       },
-      "qi-raw": {
-        "role": "tertiary",
-        "displayName": "Raw Qi",
-        "canonical": "#f1e3b4",
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "#22201c",
         "tonalRamp": [
-          "oklch(25% 0.03 90)",
-          "oklch(38% 0.05 90)",
-          "oklch(50% 0.06 90)",
-          "oklch(62% 0.07 90)",
-          "oklch(74% 0.07 90)",
-          "oklch(84% 0.06 90)",
-          "oklch(92% 0.06 90)",
-          "oklch(97% 0.02 90)"
-        ]
+          "oklch(25% 0.006 85)",
+          "oklch(35% 0.007 85)",
+          "oklch(45% 0.008 85)",
+          "oklch(55% 0.008 85)",
+          "oklch(65% 0.008 85)",
+          "oklch(75% 0.008 85)",
+          "oklch(85% 0.007 85)",
+          "oklch(95% 0.006 85)"
+        ],
+        "dark": "#efe8d6",
+        "note": "Text, rules, outlines, building marks, walls, the fill of a control that is on."
       },
-      "element-fire": {
-        "role": "tertiary",
-        "displayName": "Fire",
-        "canonical": "#d4466a",
+      "soft": {
+        "role": "neutral",
+        "displayName": "Soft ink",
+        "canonical": "#5e584c",
         "tonalRamp": [
-          "oklch(25% 0.05 8)",
-          "oklch(35% 0.08 8)",
-          "oklch(46% 0.11 8)",
-          "oklch(56% 0.13 8)",
-          "oklch(66% 0.14 8)",
-          "oklch(76% 0.10 8)",
-          "oklch(87% 0.06 8)",
-          "oklch(95% 0.02 8)"
-        ]
+          "oklch(25% 0.016 85)",
+          "oklch(35% 0.018 85)",
+          "oklch(45% 0.020 85)",
+          "oklch(55% 0.020 85)",
+          "oklch(65% 0.020 85)",
+          "oklch(75% 0.020 85)",
+          "oklch(85% 0.018 85)",
+          "oklch(95% 0.016 85)"
+        ],
+        "dark": "#a69e8c",
+        "note": "Captions, effects, what is unavailable."
       },
-      "element-water": {
-        "role": "tertiary",
-        "displayName": "Water",
-        "canonical": "#4f8fd6",
+      "on-honey": {
+        "role": "neutral",
+        "displayName": "On honey",
+        "canonical": "#22201c",
         "tonalRamp": [
-          "oklch(25% 0.06 255)",
-          "oklch(35% 0.09 255)",
-          "oklch(46% 0.12 255)",
-          "oklch(56% 0.13 255)",
-          "oklch(62% 0.13 255)",
-          "oklch(74% 0.10 255)",
-          "oklch(86% 0.06 255)",
-          "oklch(95% 0.02 255)"
-        ]
+          "oklch(25% 0.006 85)",
+          "oklch(35% 0.007 85)",
+          "oklch(45% 0.008 85)",
+          "oklch(55% 0.008 85)",
+          "oklch(65% 0.008 85)",
+          "oklch(75% 0.008 85)",
+          "oklch(85% 0.007 85)",
+          "oklch(95% 0.006 85)"
+        ],
+        "note": "A mark drawn on the hive's honey."
       },
-      "element-air": {
-        "role": "tertiary",
-        "displayName": "Air",
-        "canonical": "#e67e22",
+      "on-her": {
+        "role": "neutral",
+        "displayName": "On her ground",
+        "canonical": "#f4efe2",
         "tonalRamp": [
-          "oklch(25% 0.04 55)",
-          "oklch(38% 0.07 55)",
-          "oklch(52% 0.09 55)",
-          "oklch(65% 0.11 55)",
-          "oklch(78% 0.12 55)",
-          "oklch(85% 0.11 55)",
-          "oklch(91% 0.07 55)",
-          "oklch(97% 0.03 55)"
-        ]
+          "oklch(25% 0.014 89)",
+          "oklch(35% 0.016 89)",
+          "oklch(45% 0.018 89)",
+          "oklch(55% 0.018 89)",
+          "oklch(65% 0.018 89)",
+          "oklch(75% 0.018 89)",
+          "oklch(85% 0.016 89)",
+          "oklch(95% 0.014 89)"
+        ],
+        "note": "A mark drawn on the shell's ground."
       },
-      "element-earth": {
-        "role": "tertiary",
-        "displayName": "Earth",
-        "canonical": "#3d7f35",
+      "shell-propylaia": {
+        "role": "secondary",
+        "displayName": "Propylaia's hue",
+        "canonical": "#5063ca",
         "tonalRamp": [
-          "oklch(22% 0.04 130)",
-          "oklch(32% 0.06 130)",
-          "oklch(44% 0.08 130)",
-          "oklch(55% 0.09 130)",
-          "oklch(64% 0.10 130)",
-          "oklch(76% 0.08 130)",
-          "oklch(87% 0.05 130)",
-          "oklch(95% 0.02 130)"
-        ]
+          "oklch(25% 0.125 272)",
+          "oklch(35% 0.144 272)",
+          "oklch(45% 0.160 272)",
+          "oklch(55% 0.160 272)",
+          "oklch(65% 0.160 272)",
+          "oklch(75% 0.160 272)",
+          "oklch(85% 0.144 272)",
+          "oklch(95% 0.125 272)"
+        ],
+        "note": "Her ground, her sigil, her husks, her bite. The same on both sheets."
       },
-      "element-spirit": {
-        "role": "tertiary",
-        "displayName": "Spirit",
-        "canonical": "#bee9f4",
+      "shell-lilith": {
+        "role": "secondary",
+        "displayName": "Lilith's hue",
+        "canonical": "#a74696",
         "tonalRamp": [
-          "oklch(25% 0.03 215)",
-          "oklch(38% 0.04 215)",
-          "oklch(50% 0.05 215)",
-          "oklch(62% 0.06 215)",
-          "oklch(74% 0.06 215)",
-          "oklch(84% 0.06 215)",
-          "oklch(91% 0.05 215)",
-          "oklch(97% 0.02 215)"
-        ]
+          "oklch(25% 0.125 335)",
+          "oklch(35% 0.144 335)",
+          "oklch(45% 0.160 335)",
+          "oklch(55% 0.160 335)",
+          "oklch(65% 0.160 335)",
+          "oklch(75% 0.160 335)",
+          "oklch(85% 0.144 335)",
+          "oklch(95% 0.125 335)"
+        ],
+        "note": "Her ground, her sigil, her husks, her bite. The same on both sheets."
       },
-      "highlight": {
-        "role": "tertiary",
-        "displayName": "Highlight Violet",
-        "canonical": "#a47de0",
+      "shell-gamaliel": {
+        "role": "secondary",
+        "displayName": "Gamaliel's hue",
+        "canonical": "#1a6fb2",
         "tonalRamp": [
-          "oklch(25% 0.06 300)",
-          "oklch(35% 0.09 300)",
-          "oklch(46% 0.12 300)",
-          "oklch(56% 0.14 300)",
-          "oklch(64% 0.14 300)",
-          "oklch(76% 0.10 300)",
-          "oklch(87% 0.06 300)",
-          "oklch(95% 0.02 300)"
-        ]
+          "oklch(25% 0.102 248)",
+          "oklch(35% 0.117 248)",
+          "oklch(45% 0.130 248)",
+          "oklch(55% 0.130 248)",
+          "oklch(65% 0.130 248)",
+          "oklch(75% 0.130 248)",
+          "oklch(85% 0.117 248)",
+          "oklch(95% 0.102 248)"
+        ],
+        "note": "Her ground, her sigil, her husks, her bite. The same on both sheets."
+      },
+      "shell-samael": {
+        "role": "secondary",
+        "displayName": "Samael's hue",
+        "canonical": "#047970",
+        "tonalRamp": [
+          "oklch(25% 0.070 186)",
+          "oklch(35% 0.081 186)",
+          "oklch(45% 0.090 186)",
+          "oklch(55% 0.090 186)",
+          "oklch(65% 0.090 186)",
+          "oklch(75% 0.090 186)",
+          "oklch(85% 0.081 186)",
+          "oklch(95% 0.070 186)"
+        ],
+        "note": "Her ground, her sigil, her husks, her bite. The same on both sheets."
+      },
+      "shell-aarab-zaraq": {
+        "role": "secondary",
+        "displayName": "A'arab Zaraq's hue",
+        "canonical": "#257a4b",
+        "tonalRamp": [
+          "oklch(25% 0.086 155)",
+          "oklch(35% 0.099 155)",
+          "oklch(45% 0.110 155)",
+          "oklch(55% 0.110 155)",
+          "oklch(65% 0.110 155)",
+          "oklch(75% 0.110 155)",
+          "oklch(85% 0.099 155)",
+          "oklch(95% 0.086 155)"
+        ],
+        "note": "Her ground, her sigil, her husks, her bite. The same on both sheets."
+      },
+      "shell-thagirion": {
+        "role": "secondary",
+        "displayName": "Thagirion's hue",
+        "canonical": "#616c80",
+        "tonalRamp": [
+          "oklch(25% 0.027 262)",
+          "oklch(35% 0.031 262)",
+          "oklch(45% 0.034 262)",
+          "oklch(55% 0.034 262)",
+          "oklch(65% 0.034 262)",
+          "oklch(75% 0.034 262)",
+          "oklch(85% 0.031 262)",
+          "oklch(95% 0.027 262)"
+        ],
+        "note": "Her ground, her sigil, her husks, her bite. The same on both sheets."
+      },
+      "shell-golachab": {
+        "role": "secondary",
+        "displayName": "Golachab's hue",
+        "canonical": "#8954b2",
+        "tonalRamp": [
+          "oklch(25% 0.116 308)",
+          "oklch(35% 0.134 308)",
+          "oklch(45% 0.149 308)",
+          "oklch(55% 0.149 308)",
+          "oklch(65% 0.149 308)",
+          "oklch(75% 0.149 308)",
+          "oklch(85% 0.134 308)",
+          "oklch(95% 0.116 308)"
+        ],
+        "note": "Her ground, her sigil, her husks, her bite. The same on both sheets."
+      },
+      "shell-ghagsheblah": {
+        "role": "secondary",
+        "displayName": "Gha'agsheblah's hue",
+        "canonical": "#6e56d7",
+        "tonalRamp": [
+          "oklch(25% 0.148 287)",
+          "oklch(35% 0.170 287)",
+          "oklch(45% 0.189 287)",
+          "oklch(55% 0.189 287)",
+          "oklch(65% 0.189 287)",
+          "oklch(75% 0.189 287)",
+          "oklch(85% 0.170 287)",
+          "oklch(95% 0.148 287)"
+        ],
+        "note": "Her ground, her sigil, her husks, her bite. The same on both sheets."
+      },
+      "shell-choronzon": {
+        "role": "secondary",
+        "displayName": "Choronzon's hue",
+        "canonical": "#037687",
+        "tonalRamp": [
+          "oklch(25% 0.070 212)",
+          "oklch(35% 0.081 212)",
+          "oklch(45% 0.090 212)",
+          "oklch(55% 0.090 212)",
+          "oklch(65% 0.090 212)",
+          "oklch(75% 0.090 212)",
+          "oklch(85% 0.081 212)",
+          "oklch(95% 0.070 212)"
+        ],
+        "note": "Her ground, her sigil, her husks, her bite. The same on both sheets."
+      },
+      "shell-satariel": {
+        "role": "secondary",
+        "displayName": "Satariel's hue",
+        "canonical": "#437186",
+        "tonalRamp": [
+          "oklch(25% 0.047 229)",
+          "oklch(35% 0.054 229)",
+          "oklch(45% 0.060 229)",
+          "oklch(55% 0.060 229)",
+          "oklch(65% 0.060 229)",
+          "oklch(75% 0.060 229)",
+          "oklch(85% 0.054 229)",
+          "oklch(95% 0.047 229)"
+        ],
+        "note": "Her ground, her sigil, her husks, her bite. The same on both sheets."
+      },
+      "shell-ghagiel": {
+        "role": "secondary",
+        "displayName": "Ghagiel's hue",
+        "canonical": "#864bd3",
+        "tonalRamp": [
+          "oklch(25% 0.156 300)",
+          "oklch(35% 0.180 300)",
+          "oklch(45% 0.200 300)",
+          "oklch(55% 0.200 300)",
+          "oklch(65% 0.200 300)",
+          "oklch(75% 0.200 300)",
+          "oklch(85% 0.180 300)",
+          "oklch(95% 0.156 300)"
+        ],
+        "note": "Her ground, her sigil, her husks, her bite. The same on both sheets."
+      },
+      "shell-thaumiel": {
+        "role": "secondary",
+        "displayName": "Thaumiel's hue",
+        "canonical": "#4a7274",
+        "tonalRamp": [
+          "oklch(25% 0.035 200)",
+          "oklch(35% 0.040 200)",
+          "oklch(45% 0.045 200)",
+          "oklch(55% 0.045 200)",
+          "oklch(65% 0.045 200)",
+          "oklch(75% 0.045 200)",
+          "oklch(85% 0.040 200)",
+          "oklch(95% 0.035 200)"
+        ],
+        "note": "Her ground, her sigil, her husks, her bite. The same on both sheets."
+      },
+      "shell-numbered": {
+        "role": "secondary",
+        "displayName": "A numbered shell's hue",
+        "canonical": "#706783",
+        "tonalRamp": [
+          "oklch(25% 0.035 300)",
+          "oklch(35% 0.040 300)",
+          "oklch(45% 0.044 300)",
+          "oklch(55% 0.044 300)",
+          "oklch(65% 0.044 300)",
+          "oklch(75% 0.044 300)",
+          "oklch(85% 0.040 300)",
+          "oklch(95% 0.035 300)"
+        ],
+        "note": "Her ground, her sigil, her husks, her bite. The same on both sheets."
       }
     },
     "typographyMeta": {
+      "figure": {
+        "displayName": "Ledger figure",
+        "purpose": "Honey and bees on the top strip, the Almanac's totals, the bivouac's royal jelly, a report's header."
+      },
       "clock": {
         "displayName": "Clock",
-        "purpose": "The session bar's clock, the largest text on the screen."
+        "purpose": "The session's one clock, on the strip, which is the pause control."
       },
-      "label": {
-        "displayName": "Label",
-        "purpose": "Tab names, the session bar's status word, the ledger's names, in small caps."
-      },
-      "readout": {
-        "displayName": "Readout",
-        "purpose": "Every name · number · effect line, with tabular numerals."
+      "title": {
+        "displayName": "Title",
+        "purpose": "A Grimoire entry's title, a dialog's."
       },
       "body": {
         "displayName": "Body",
-        "purpose": "Plain instructions and button labels."
+        "purpose": "Instructions and the Grimoire's words."
+      },
+      "control": {
+        "displayName": "Control",
+        "purpose": "A button's or a screen's name."
+      },
+      "readout": {
+        "displayName": "Readout",
+        "purpose": "Every name · number · effect row, with lining tabular figures."
+      },
+      "label": {
+        "displayName": "Caption",
+        "purpose": "A group's name, a ledger slot's name, a table's column heads: capitals, tracked, soft ink."
       },
       "symbol": {
         "displayName": "Symbol",
-        "purpose": "Every planet, sign, element and alchemical glyph, with U+FE0E after signs; never words."
+        "purpose": "Planet and alchemical symbols and arrows, from the bundled Noto Sans Symbols subsets."
       },
       "save-text": {
-        "displayName": "Save Text",
-        "purpose": "The export/import save blob only."
+        "displayName": "Save text",
+        "purpose": "The export and import blob only."
       }
     },
-    "shadows": [
-      {
-        "name": "inset-engraved",
-        "value": "inset 0 0 0 2px #0b0a08, inset 0 0 0 3px #c9a45c",
-        "purpose": "A picked allowance readout: a second engraved line inside the border, not a shadow."
-      },
-      {
-        "name": "rule-doubled",
-        "value": "inset 0 0 0 1px #c9a45c",
-        "purpose": "Button hover: the gold rule doubles to a heavier line."
-      }
-    ],
+    "shadows": [],
     "motion": [
       {
-        "name": "qi-step",
-        "value": "0.9s linear, infinite (SVG animateMotion)",
-        "purpose": "One qi dot crossing one cell toward the Heart. Stops under prefers-reduced-motion."
+        "name": "travel",
+        "value": "about a cell a second, linear",
+        "purpose": "Simulation: a bee mark travelling to a new post over held ground."
       },
       {
-        "name": "state-fade",
-        "value": "150ms",
-        "purpose": "State changes on cells and controls. Stops under prefers-reduced-motion."
+        "name": "lean",
+        "value": "6s a wave, eased both ways, continuous; each soldier 0.45s after the one beside it",
+        "purpose": "Simulation: while the hive plays, a soldier in a line, or a harrier, leans across its edge and back, one after another down the line, so it ripples. Champions keep still."
       },
       {
-        "name": "inspector-crossfade",
-        "value": "cross-fade",
-        "purpose": "The Inspector changing what it shows. Stops under prefers-reduced-motion."
+        "name": "bob",
+        "value": "3.2s a wave, eased both ways, continuous",
+        "purpose": "Simulation: while the hive plays, a builder bobs up and down on the cell where work lands."
       },
       {
-        "name": "progress-line",
-        "value": "linear, the length of the planned session",
-        "purpose": "The session bar's gold hairline filling through focus and running down through a breather. The one motion kept under prefers-reduced-motion."
+        "name": "swell",
+        "value": "6s a wave, eased both ways, continuous",
+        "purpose": "Simulation: while the hive plays, a worker on a cell making honey, and a nurse while bees hatch, swells and settles, each from its place on the map, so the workers roll across the hive."
+      },
+      {
+        "name": "pause",
+        "value": "holds every wave where it is",
+        "purpose": "A paused session freezes the bees' waves; tending and the bivouac are still."
+      },
+      {
+        "name": "hatched",
+        "value": "2.8s eased both ways, once; none quicker than a bee in 4s",
+        "purpose": "Simulation: as a bee hatches it rises out of the Heart's ring and fades; the fill inside the ring follows the clock and needs no motion of its own."
+      },
+      {
+        "name": "won",
+        "value": "wipe 520ms, ring 560ms, once",
+        "purpose": "Change: a cell won turns honey from the edge it was struck across, and one ring in honey goes out."
+      },
+      {
+        "name": "drained",
+        "value": "520ms, once",
+        "purpose": "Change: a cell lost drains to her hue from the edge nearest her heart."
+      },
+      {
+        "name": "rise",
+        "value": "480ms cubic-bezier(0.2, 0.7, 0.2, 1), once",
+        "purpose": "Change: a building finished."
+      },
+      {
+        "name": "lost",
+        "value": "540ms ease-out, once",
+        "purpose": "Change: a building lost."
+      },
+      {
+        "name": "heart-falls",
+        "value": "ring 560ms ease-out, sink 540ms ease-in, once",
+        "purpose": "Change: her heart taken."
+      },
+      {
+        "name": "struck-line",
+        "value": "400ms cubic-bezier(0.2, 0.7, 0.2, 1)",
+        "purpose": "Response: a struck cell's line growing or shrinking along its hexagon."
+      },
+      {
+        "name": "pencil",
+        "value": "180ms on the map, 160ms round a control or a row",
+        "purpose": "Response: the pencil ring drawn on round what is pointed at."
+      },
+      {
+        "name": "fit",
+        "value": "200ms",
+        "purpose": "Response: the map gliding back to the whole ground, or to a cell focused by keyboard."
+      },
+      {
+        "name": "reduced",
+        "value": "none",
+        "purpose": "Under prefers-reduced-motion every beat, change and response is an instant swap."
       }
     ],
     "breakpoints": [
       {
-        "name": "desktop",
-        "value": "1280×720",
-        "purpose": "And up: the page never scrolls; map left and centre, a 22–26rem side column on the right that scrolls inside itself."
+        "name": "frame",
+        "value": "768×600",
+        "purpose": "And up: the hive screen is one frame and the page never scrolls; the map left, one column (clamp(20rem, 30vw, 25rem)) right."
+      },
+      {
+        "name": "strip-two-lines",
+        "value": "under 1152px wide",
+        "purpose": "The Goal and the screens take a second line inside the top strip; the figures are a step smaller, and the panel's count and steps places close up."
+      },
+      {
+        "name": "reference",
+        "value": "1280×800",
+        "purpose": "An ordinary tending needs no scrolling inside the panel; every mark is checked at this size on both sheets."
+      },
+      {
+        "name": "grimoire-wide",
+        "value": "80rem",
+        "purpose": "On a Grimoire section's page, each entry's marks stand beside its words."
       },
       {
         "name": "phone",
-        "value": "below desktop",
-        "purpose": "One column: bar, ledger, map, Inspector, panel. The bar sticks with status, clock and main action; the rest takes a second row."
+        "value": "under 768px wide or 600px tall",
+        "purpose": "One scrolling column: the session's control, the ledger, the map, the Inspector, the panel."
       }
-    ]
+    ],
+    "sheets": {
+      "default": "light",
+      "dark": "by the system's setting, or the Almanac's sheet setting (data-sheet on the root)",
+      "requires": "light-dark() and color-mix(): Chrome and Edge 123, Firefox 120, Safari 17.5"
+    }
   },
   "components": [
     {
-      "name": "Session Bar",
+      "name": "Top strip",
       "kind": "nav",
-      "refersTo": "session-bar",
-      "description": "The cadence's instrument panel: status word left, clock centre, actions right, a gold progress hairline along the bottom.",
-      "html": "<header class=\"ds-bar\"><span class=\"ds-status\">In focus</span><span class=\"ds-clock\">18:42</span><span class=\"ds-actions\"><button>Pause</button><button>End</button></span><span class=\"ds-progress\"></span></header>",
-      "css": ".ds-bar { position: relative; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 0.5rem 1rem; background: #0b0a08; color: #c9a45c; font-family: 'EB Garamond', Georgia, serif; border-bottom: 1px solid rgba(201,164,92,0.3); } .ds-status { font-size: 0.8rem; font-variant-caps: small-caps; } .ds-clock { font-size: 2.25rem; font-variant-numeric: tabular-nums; } .ds-actions { justify-self: end; display: flex; gap: 0.5rem; } .ds-actions button { font: inherit; font-size: 1rem; color: #c9a45c; background: transparent; border: 1px solid #c9a45c; border-radius: 0; padding: 0.2rem 0.75rem; cursor: pointer; } .ds-actions button:hover { box-shadow: inset 0 0 0 1px #c9a45c; } .ds-actions button:focus-visible { outline: 1px solid #c9a45c; outline-offset: 2px; } .ds-progress { position: absolute; left: 0; bottom: -1px; height: 1px; width: 40%; background: #c9a45c; }"
+      "refersTo": "screen-tab",
+      "description": "Honey and bees as ledger figures, the Goal, the screens (the open one over a bar of honey), and the session's control at the right, over one heavy ink rule.",
+      "html": "<header class=\"ds-strip\"><span class=\"ds-slot\"><small>Honey</small><b>1 169</b></span><span class=\"ds-slot\"><small>Bees</small><b>248</b></span><nav><span class=\"ds-on\">Hive</span><span>Almanac</span><span>Grimoire</span></nav><button class=\"ds-go\">Begin focus</button></header>",
+      "css": ".ds-strip { --g:#f4efe2;--i:#22201c;--s:#5e584c;--h:#e8a316;--p:#d9542b; font-family: 'Noto Sans Symbols', 'Noto Sans Symbols 2', 'Jost', 'Century Gothic', sans-serif; font-variant-numeric: tabular-nums lining-nums; color: var(--i); background: var(--g); } .ds-strip { display: flex; align-items: center; gap: 1.5rem; height: 4.25rem; padding: 0 1rem; border-bottom: 2px solid var(--i); } .ds-slot { display: grid; } .ds-slot small { font-size: 0.6875rem; font-weight: 500; letter-spacing: 0.14em; text-transform: uppercase; color: var(--s); } .ds-slot b { font-size: 2.375rem; font-weight: 500; line-height: 1; letter-spacing: -0.01em; } .ds-strip nav { display: flex; align-self: stretch; margin-left: auto; } .ds-strip nav span { display: grid; place-items: center; padding: 0 0.75rem; font-weight: 500; color: var(--s); } .ds-strip nav .ds-on { color: var(--i); font-weight: 600; box-shadow: inset 0 -6px 0 var(--h); } .ds-go { font: inherit; font-weight: 500; padding: 0.5rem 1rem; color: var(--i); background: var(--h); border: 1.5px solid var(--i); border-radius: 3px; }"
     },
     {
       "name": "Button",
       "kind": "button",
       "refersTo": "button",
-      "description": "Every session and save control: an engraved gold rule, doubled on hover, inset when pressed.",
-      "html": "<button class=\"ds-btn\">Begin focus</button>",
-      "css": ".ds-btn { font-family: 'EB Garamond', Georgia, serif; font-size: 1rem; color: #c9a45c; background: transparent; border: 1px solid #c9a45c; border-radius: 0; padding: 0.2rem 0.75rem; cursor: pointer; } .ds-btn:hover { box-shadow: inset 0 0 0 1px #c9a45c; } .ds-btn:active { box-shadow: inset 0 0 0 2px #0b0a08, inset 0 0 0 3px #c9a45c; } .ds-btn:focus-visible { outline: 1px solid #c9a45c; outline-offset: 2px; } .ds-btn:disabled { opacity: 0.4; box-shadow: none; cursor: default; }"
+      "description": "The State Rule: unavailable is dashed and soft, available the solid ink outline, on filled with ink, the session's control filled with honey.",
+      "html": "<div class=\"ds-btns\"><button disabled>Unavailable</button><button>Available</button><button class=\"ds-on\">On</button><button class=\"ds-go\">Begin focus</button></div>",
+      "css": ".ds-btns { --g:#f4efe2;--i:#22201c;--s:#5e584c;--h:#e8a316;--p:#d9542b; font-family: 'Noto Sans Symbols', 'Noto Sans Symbols 2', 'Jost', 'Century Gothic', sans-serif; font-variant-numeric: tabular-nums lining-nums; color: var(--i); background: var(--g); } .ds-btns { display: flex; gap: 0.75rem; padding: 1rem; } .ds-btns button { font: inherit; font-size: 0.9375rem; font-weight: 500; padding: 0.2rem 0.75rem; color: var(--i); background: transparent; border: 1.5px solid var(--i); border-radius: 3px; } .ds-btns button:disabled { color: var(--s); border: 1.5px dashed color-mix(in srgb, var(--i) 45%, transparent); } .ds-btns .ds-on { background: var(--i); color: var(--g); font-weight: 600; } .ds-btns .ds-go { background: var(--h); } .ds-btns button:focus-visible { outline: 2.5px solid var(--i); outline-offset: 2px; }"
+    },
+    {
+      "name": "Segmented choice",
+      "kind": "input",
+      "refersTo": "button-on",
+      "description": "Buttons sharing their rules; the one on is filled with ink (aim, sheet).",
+      "html": "<div class=\"ds-seg\"><button>25</button><button class=\"ds-on\">50</button><button>90</button></div>",
+      "css": ".ds-seg { --g:#f4efe2;--i:#22201c;--s:#5e584c;--h:#e8a316;--p:#d9542b; font-family: 'Noto Sans Symbols', 'Noto Sans Symbols 2', 'Jost', 'Century Gothic', sans-serif; font-variant-numeric: tabular-nums lining-nums; color: var(--i); background: var(--g); } .ds-seg { display: inline-flex; margin: 1rem; border: 1.5px solid var(--i); border-radius: 3px; } .ds-seg button { font: inherit; font-weight: 500; padding: 0.2rem 0.75rem; color: var(--i); background: transparent; border: 0; border-left: 1.5px solid var(--i); } .ds-seg button:first-child { border-left: 0; } .ds-seg .ds-on { background: var(--i); color: var(--g); font-weight: 600; }"
     },
     {
       "name": "Inspector",
       "kind": "card",
       "refersTo": "inspector",
-      "description": "The fixed readout cartouche docked at the top of the side column; shows the Heart when nothing is selected. Never a tooltip.",
-      "html": "<aside class=\"ds-inspector\"><p>☉ Sol · Sulphur · source</p><p>Emits raw qi and multiplies passing qi ×2</p><p class=\"ds-dim\">On route to Heart · 1.2 qi/s through</p></aside>",
-      "css": ".ds-inspector { min-height: 6.5rem; max-width: 26rem; padding: 0.5rem 0.75rem; border: 1px solid #c9a45c; background: #0b0a08; color: #c9a45c; font-family: 'EB Garamond', Georgia, serif; font-variant-numeric: tabular-nums; white-space: pre-wrap; } .ds-inspector p { margin: 0.15rem 0; } .ds-inspector .ds-dim { opacity: 0.6; }"
+      "description": "The one box on the sheet: a card with a plate in the side's colour holding the side's symbol, a heading that leads with what the cell is, one lead over a bar, then at most four facts on a line.",
+      "html": "<section class=\"ds-insp\"><h3>Deposit ×8 · Lilith’s · depth 4 <button>Rally</button></h3><dl><dt>Hold</dt><dd>320 of 400</dd><dt>Struck by</dt><dd>30 soldiers</dd><dt>Falls in</dt><dd>1:12</dd></dl></section>",
+      "css": ".ds-insp { --g:#f4efe2;--i:#22201c;--s:#5e584c;--h:#e8a316;--p:#d9542b; font-family: 'Noto Sans Symbols', 'Noto Sans Symbols 2', 'Jost', 'Century Gothic', sans-serif; font-variant-numeric: tabular-nums lining-nums; color: var(--i); background: var(--g); } .ds-insp { width: 32rem; max-width: 100%; height: 8rem; box-sizing: border-box; padding: 0.375rem 0.875rem 0.375rem 1.375rem; border: 1.5px solid var(--i); border-radius: 3px; box-shadow: inset 0.5rem 0 0 #a74696; font-size: 0.875rem; line-height: 1.25rem; } .ds-insp h3 { display: flex; justify-content: space-between; margin: 0; font-size: 0.9375rem; font-weight: 500; } .ds-insp button { font: inherit; font-size: 0.8125rem; padding: 0 0.5rem; background: transparent; color: var(--i); border: 1.5px solid var(--i); border-radius: 3px; } .ds-insp dl { display: grid; grid-template-columns: auto 1fr auto 1fr; gap: 0 0.75rem; margin: 0.25rem 0 0; } .ds-insp dt { color: var(--s); } .ds-insp dd { margin: 0; font-weight: 600; }"
     },
     {
-      "name": "Allowance Readout",
-      "kind": "button",
-      "refersTo": "allowance-readout",
-      "description": "A pressable readout that picks a glyph from the allowance.",
-      "html": "<button class=\"ds-readout\">☉ Sol · 0 of 1 placed</button>",
-      "css": ".ds-readout { font-family: 'EB Garamond', Georgia, serif; font-size: 1rem; font-variant-numeric: tabular-nums; color: #c9a45c; background: transparent; border: 1px solid transparent; border-radius: 0; padding: 0.2rem 0.5rem; cursor: pointer; } .ds-readout:hover { border-color: #c9a45c; } .ds-readout:focus-visible { outline: 1px solid #c9a45c; outline-offset: 2px; }"
+      "name": "Panel group",
+      "kind": "list",
+      "refersTo": "building-kind",
+      "description": "A group under a ruled line and a caption; each row one line of five places: mark, name, bar, count, steps (The Row Rule).",
+      "html": "<section class=\"ds-group\"><h4>Bees</h4><p><span>Workers</span><b>120</b><i>+2.4 honey/s</i></p><p><span>Soldiers</span><b>80</b><i>strike 160</i></p><p><span>Nurses</span><b>48</b><i>+0.8 bees/s</i></p></section>",
+      "css": ".ds-group { --g:#f4efe2;--i:#22201c;--s:#5e584c;--h:#e8a316;--p:#d9542b; font-family: 'Noto Sans Symbols', 'Noto Sans Symbols 2', 'Jost', 'Century Gothic', sans-serif; font-variant-numeric: tabular-nums lining-nums; color: var(--i); background: var(--g); } .ds-group { width: 22rem; padding: 0.5rem 1rem; border-top: 1px solid color-mix(in srgb, var(--i) 22%, transparent); } .ds-group h4 { margin: 0 0 0.25rem; font-size: 0.6875rem; font-weight: 500; letter-spacing: 0.14em; text-transform: uppercase; color: var(--s); } .ds-group p { display: flex; gap: 0.75rem; align-items: baseline; margin: 0; height: 1.875rem; font-size: 0.875rem; } .ds-group span { flex: 1; font-weight: 500; } .ds-group b { font-weight: 600; } .ds-group i { font-style: normal; font-size: 0.8125rem; color: var(--s); min-width: 6rem; text-align: right; }"
     },
     {
-      "name": "Allowance Readout, Picked",
-      "kind": "button",
-      "refersTo": "allowance-readout-picked",
-      "description": "The inset state: a glyph picked up from the allowance.",
-      "html": "<button class=\"ds-readout-picked\" aria-pressed=\"true\">☽ Luna · 0 of 1 placed</button>",
-      "css": ".ds-readout-picked { font-family: 'EB Garamond', Georgia, serif; font-size: 1rem; font-variant-numeric: tabular-nums; color: #c9a45c; background: transparent; border: 1px solid #c9a45c; border-radius: 0; padding: 0.2rem 0.5rem; box-shadow: inset 0 0 0 2px #0b0a08, inset 0 0 0 3px #c9a45c; cursor: pointer; } .ds-readout-picked:focus-visible { outline: 1px solid #c9a45c; outline-offset: 2px; }"
-    },
-    {
-      "name": "Save Field",
-      "kind": "input",
-      "refersTo": "save-field",
-      "description": "The export/import textarea inside the folded Save details.",
-      "html": "<textarea class=\"ds-save\" rows=\"3\">{\"v\":2,\"honey\":\"0\"}</textarea>",
-      "css": ".ds-save { display: block; width: 100%; max-width: 40rem; background: transparent; color: #c9a45c; border: 1px solid #c9a45c; border-radius: 0; font-family: monospace; } .ds-save:focus-visible { outline: 1px solid #c9a45c; outline-offset: 2px; }"
-    },
-    {
-      "name": "Hex Cell States",
+      "name": "Session clock",
       "kind": "custom",
-      "refersTo": "hive-map",
-      "description": "The outline grammar: unmapped (lattice dots), qliphah (broken), open (clear), Heart (engraved), and a placed glyph, with one qi dot.",
-      "html": "<svg class=\"ds-hexes\" viewBox=\"0 0 110 24\"><circle class=\"u\" cx=\"21.4\" cy=\"12\" r=\"0.5\"/><circle class=\"u\" cx=\"16.7\" cy=\"20.1\" r=\"0.5\"/><circle class=\"u\" cx=\"7.3\" cy=\"20.1\" r=\"0.5\"/><circle class=\"u\" cx=\"2.6\" cy=\"12\" r=\"0.5\"/><circle class=\"u\" cx=\"7.3\" cy=\"3.9\" r=\"0.5\"/><circle class=\"u\" cx=\"16.7\" cy=\"3.9\" r=\"0.5\"/><polygon class=\"q\" points=\"43.4,12 38.7,20.1 29.3,20.1 24.6,12 29.3,3.9 38.7,3.9\"/><polygon class=\"o\" points=\"65.4,12 60.7,20.1 51.3,20.1 46.6,12 51.3,3.9 60.7,3.9\"/><g class=\"h\"><polygon points=\"87.4,12 82.7,20.1 73.3,20.1 68.6,12 73.3,3.9 82.7,3.9\"/><polygon points=\"85,12 81.5,18.1 74.5,18.1 71,12 74.5,5.9 81.5,5.9\"/></g><polygon class=\"o\" points=\"109.4,12 104.7,20.1 95.3,20.1 90.6,12 95.3,3.9 104.7,3.9\"/><text x=\"100\" y=\"13\" text-anchor=\"middle\" dominant-baseline=\"central\">☉</text><circle cx=\"66\" cy=\"12\" r=\"1.2\" fill=\"#4f8fd6\"/></svg>",
-      "css": ".ds-hexes { width: 100%; max-width: 28rem; background: #0b0a08; } .ds-hexes polygon { fill: none; stroke: #c9a45c; } .ds-hexes circle.u { fill: #c9a45c; opacity: 0.25; } .ds-hexes .q { stroke-width: 0.5; stroke-dasharray: 1.6 1.4; opacity: 0.4; } .ds-hexes .o { stroke-width: 0.9; } .ds-hexes .h polygon { stroke-width: 1.1; } .ds-hexes text { fill: #c9a45c; font-family: 'Noto Sans Symbols 2', 'EB Garamond', Georgia, serif; font-size: 8px; }"
+      "refersTo": "session-clock",
+      "description": "The session's one clock, on the strip, over the habit, its planet and the plan; it is the pause control.",
+      "html": "<div class=\"ds-clock\"><small>Time left</small><b>18:42</b><span>Writing ☉ · 50 min</span></div>",
+      "css": ".ds-clock { --g:#f4efe2;--i:#22201c;--s:#5e584c;--h:#e8a316;--p:#d9542b; font-family: 'Noto Sans Symbols', 'Noto Sans Symbols 2', 'Jost', 'Century Gothic', sans-serif; font-variant-numeric: tabular-nums lining-nums; color: var(--i); background: var(--g); } .ds-clock { display: grid; gap: 0.25rem; padding: 1rem; } .ds-clock small { font-size: 0.6875rem; font-weight: 500; letter-spacing: 0.14em; text-transform: uppercase; color: var(--s); } .ds-clock b { font-size: 4.5rem; font-weight: 500; line-height: 1; } .ds-clock span { font-size: 0.9375rem; }"
+    },
+    {
+      "name": "Field",
+      "kind": "input",
+      "refersTo": "form-field",
+      "description": "The sheet behind, the ink outline, a 3px corner; the caret ink and the selection honey.",
+      "html": "<label class=\"ds-field\"><span>Habit</span><input value=\"Writing\"></label>",
+      "css": ".ds-field { --g:#f4efe2;--i:#22201c;--s:#5e584c;--h:#e8a316;--p:#d9542b; font-family: 'Noto Sans Symbols', 'Noto Sans Symbols 2', 'Jost', 'Century Gothic', sans-serif; font-variant-numeric: tabular-nums lining-nums; color: var(--i); background: var(--g); } .ds-field { display: inline-grid; gap: 0.25rem; padding: 1rem; } .ds-field span { font-size: 0.6875rem; font-weight: 500; letter-spacing: 0.14em; text-transform: uppercase; color: var(--s); } .ds-field input { font: inherit; font-size: 0.9375rem; height: 2rem; box-sizing: border-box; padding: 0 0.5rem; color: var(--i); caret-color: var(--i); background: var(--g); border: 1.5px solid var(--i); border-radius: 3px; } .ds-field input::selection { background: var(--h); }"
     }
   ],
   "narrative": {
-    "northStar": "The Engraved Plate",
-    "overview": "The screen is a 17th-century emblem plate: thin honey-gold lines cut into a near-black ground, precise and restrained, never ornamental for its own sake. The hive is the plate's single figure, a field of flat-top hexagons in gold line art. Everything around it (the honey count, the Inspector, the allowance) is set in the same gold serif, as captions engraved beneath the figure. There are no fills, no gradients, no surfaces stacked on surfaces. Depth and state come from line weight, dash and opacity alone, as they would on a copper plate.\n\nColour is not decoration in this world; it is a reagent. Hue means element, and nothing else. Raw qi is a pale gold, and each element carries one colour, but colour only ever appears on qi in motion: the small dots travelling a route toward the Heart. A still hive in tending is entirely monochrome gold. When focus begins, colour enters the plate as movement.\n\nDensity is low and deliberate. The first screen shows exactly seven things, and the plate grows only as the player earns it. Copy is dry readout (name · number · effect); the mystical voice lives in the names and glyphs (☉ ☽ ☿ ♀, the Hebrew path letters), never in sentences.",
+    "northStar": "The Dance Floor",
+    "overview": "The game is drawn the way bee researchers drew a hive: a plain matte sheet, dark ink rules, every bee a dot of paint, every reading a ruled line or a ring, a dotted path for whatever travels, a loose pencil ring for whatever is pointed at. It is a diagram of a hive at work, and it is read as one. The sheet is pale paper with dark ink; the player may turn it to a dark sheet, and every mark is drawn to read on both.\n\nColour names a side and nothing else. Honey and paint are the hive's. Each shell has her own cold hue and her own sigil, an original drawing for the game. Nothing else on screen takes a hue, except that honey fills the one control that is on for the session. One sans serif sets every word. Planets are known by symbol.\n\nThe map is read at a glance during a focus session, so it writes almost nothing: four numbers, and every other reading a mark with its own shape. Every motion on it is something happening: the soldiers striking an edge lean across it in a slow wave, a builder bobs where work lands, a worker swells and settles as honey is made, a cell won turns honey from the edge it was struck across. Nothing moves for decoration. Playful stops short of characters: no faces, no mascots, no scenery.\n\nCopy is dry readout, `name · number · effect`. The mystical voice lives in names and symbols (☉ ☽ ☿ ♀, Lilith) and never in sentences. Nothing is explained on hover: pointing previews in the fixed Inspector, and the Grimoire explains each mark once, on the page of the thing it marks.",
     "keyCharacteristics": [
-      "Two-colour plate: one gold voice on one near-black ground.",
-      "Hue is reserved for qi in motion and always encodes element.",
-      "State is drawn with outline grammar (muted, clear, inset, engraved, broken), never with fills or colour alone.",
-      "Square corners everywhere; the only shape language is the hexagon and the line.",
-      "One serif, set with tabular numerals for every readout."
+      "One sheet, light by default, dark by choice; the same drawing on both.",
+      "Hue means side: honey and paint for the hive, one cold hue for the shell on the map.",
+      "Every reading on the map is a mark with its own shape; four numbers are written and no others.",
+      "Rules divide and captions name; the panel is rows of marks and bars; the one boxed region is the Inspector's card.",
+      "A control's state differs by more than colour: outline, fill, ring.",
+      "Nothing shifts, nothing moves without a cause, and nothing floats over the map."
     ],
     "rules": [
       {
-        "name": "The Reagent Rule",
-        "body": "Hue means element and nothing else. An element hue may appear only on qi in motion (and, when it is written as a tint, beside its element glyph). No button, border, state, warning or chart takes a hue. Two permitted uses beyond qi. The first (spec 04, #34): an element-locked qliphah's element symbol, drawn inside its broken stroke, takes that element's hue, since the lock names the element it accepts. The second (#93): that qliphah's broken stroke takes the same hue, with no fill, so the qi it wants reads at a glance; the hue still means element, and its symbol is present inside the stroke. Its hatching, resistance and everything else about it stay gold. Both cover the four element locks only: the Supernals' Spirit lock (spec 07) draws no symbol. Their three-circle mark already tells them apart, and the Inspector names the lock (`Spirit only`), so a 🜀 in Spirit's hue would add nothing and would put Spirit's hue on something other than Spirit qi.",
+        "name": "The Side Rule",
+        "body": "Hue means side and nothing else. Warm is the hive's: honey and paint. A cold hue is the shell's, hers alone. Hue is never used for state, emphasis or warning. Off the map a hue is still a side's: honey on the session's control, under the open screen, in honey's mark, on a cell won on the session's line and on the Almanac's focus time, the time the hive is fed; paint and honey as the castes' marks and fills; the side's colour on the Inspector's plate; her hue on a cell lost. Hue is never the only signal: every hued thing also differs in shape or mark (a caste's fill is also plain, hatched or dotted; a cell won is a bar over the line and one lost a wedge under it), and the Inspector names the side in words (`Lilith’s · depth 5`).",
         "section": "colors"
       },
       {
-        "name": "The Highlight Exception",
-        "body": "Violet means a highlighted path and nothing else; it appears only while a highlight is on. It is the one named exception to the Reagent Rule (spec 13): it is not an element and never tints qi. It is drawn on a highlighted path's lines and its letter, on the map and in the Paths strip, and goes when the highlight goes. It stands at least ΔE00 15 off every qi hue and Gold and 40 off Plate Black (nearest: Water 21.4); `src/ui/qi-hues.test.ts` guards it.",
+        "name": "The Both Sheets Rule",
+        "body": "Every mark reads on the light sheet and on the dark. Text on the sheet, on honey and on her ground at every depth meets WCAG AA (4.5:1); paint stands 3:1 off the sheet, and ink 3:1 off paint and off honey; every shell's hue stands 3:1 off both sheets (`src/ui/sheet.test.ts`). By CIEDE2000 every shell's hue is at least 30 from honey and from paint and at least 20 from the sheet and the ink, on both sheets (`src/ui/side-hues.test.ts`). What lies across both sides (the selected cell's outline, a pencil ring, an edge's count, a husk's ring, the focus ring) is cased in the sheet's ground so it reads over either.",
         "section": "colors"
       },
       {
-        "name": "The One Gold Rule",
-        "body": "There is one gold. Emphasis, dimness and state come from stroke width and opacity (from 0.08 for unmapped cells to full strength), never from a lighter or darker gold token.",
-        "section": "colors"
-      },
-      {
-        "name": "The Glyph Rides With the Hue Rule",
-        "body": "An element's colour never appears without its alchemical glyph somewhere it can be read, so colour is never the only signal.",
-        "section": "colors"
-      },
-      {
-        "name": "The Single Face Rule",
-        "body": "One serif family, one weight, three sizes (clock, label, body). Don't add a display face, bold, or italics to build hierarchy; use placement, size, symbols and the hive itself. The symbol font draws glyphs only, never words.",
+        "name": "The One Face Rule",
+        "body": "One text family at three weights: 400 for words, 500 for names and controls, 600 for the number that matters and for what is on. No second text face, no italic, no small caps.",
         "section": "typography"
       },
       {
         "name": "The Tabular Rule",
-        "body": "Every element that shows a changing number sets `font-variant-numeric: tabular-nums`, so counts tick without the line jittering.",
+        "body": "Every figure is lining and tabular (`font-variant-numeric: tabular-nums lining-nums`, set on the body), so a count ticks without its line moving.",
         "section": "typography"
       },
       {
-        "name": "The Burin Rule",
-        "body": "Depth is a stroke, not a shadow. If something must stand forward, give it a heavier or doubled line; if it must recede, thin it, dash it or dim it.",
-        "section": "elevation"
+        "name": "The No-Shift Rule",
+        "body": "Nothing on the hive screen changes size or position when a number, a mode or a selection changes, or a group is disclosed: fixed slots, never rows that come and go. The strip is one height in every mode; each ledger slot keeps its width (empty in the bivouac); the session's control is one box whatever it holds; the Inspector is always there at one size, blank with nothing selected; the panel keeps every row in its place through tending, focus and a breather, a control that is gone leaving its room; a group disclosed takes its place at its turn in the order and never above one already shown; a report owed is a modal over the whole screen and pushes nothing. `npm run measure -- --layout` guards it.",
+        "section": "layout"
+      },
+      {
+        "name": "The Ruled Line Rule",
+        "body": "Rules divide; boxes don't. Groups are separated by a ruled line and a caption. The one boxed region on the sheet is the Inspector's card, and a report or the sheet that begins a session is the sheet again in the ink outline.",
+        "section": "layout"
+      },
+      {
+        "name": "The Four Numbers Rule",
+        "body": "Nothing is written over a cell but a number, and four numbers are drawn and no others: warmth, on the hive's cells of the front; the time left, in a struck cell, only while it is falling, as `M:SS` under 100 minutes and in whole hours from there (`12h`; the Inspector gives it to the second); soldiers striking against how many may, on a disc of the sheet just inside her cell behind an edge, only where soldiers strike across it and fewer than may; the time to her next husk, at the foot of her heart, when she sends husks. `src/ui/map-numbers.test.tsx` guards it.",
+        "section": "components"
+      },
+      {
+        "name": "The Channel Rule",
+        "body": "One reading, one mark, one place. Every cell keeps the same places: drops at its head, its own mark in the middle (a building, a site, an elite, a heart, the rally marker's pennant), its number below the middle, pips at its foot, walls on its sides. Soldiers stand at the edge they strike across, on the hive's side of it and facing in, a line an edge: a cell striking two cells has two lines, and the champions stand in the line of the edge from their post into the cell the aim leads to. Soldiers with nothing to strike, workers, builders and nurses keep the middle, in the room the lines leave, or stand beside a mark that is there. An edge's count stands just inside her cell: behind the middle of an edge at her cell's side, and in her cell's corner across a slanted edge, its rim on the seam, so it is clear of her drops and of the widest time written in her cell. A cell's level is pips and a building's level is bars, so neither is taken for the walls on a cell's sides. A mark keeps one size and one place through tending, focus and a breather.",
+        "section": "components"
+      },
+      {
+        "name": "The Contest Rule",
+        "body": "A wall is wax, and the hive's: on each of its cells of the front, one side inked thick for each full wall, a scaffold thin with its wax inked along it, a wall it could hold dotted. A cell that would not stand her next husk carries her bite. A cell of hers the hive strikes carries two lines along its hexagon, each starting at the top corner and running clockwise: the outer is the hold left, the inner the strike measured against the most the cell's edges can carry, with a tick at her recovery's share of that. Past the tick the cell is falling, and only then is the time left written in it. A cell short of its hold that nothing strikes draws the outer line alone. Nothing strikes the hive's ground across an edge: her husks do. The mark for a cell struck short of the tick (`Struck, holding`) is drawn and explained, though no play reached it in the review (#372); whether it can occur is a rule of play, left as it is.",
+        "section": "components"
+      },
+      {
+        "name": "The Tier Rule",
+        "body": "Bees are counted like change: a mark for each hundred, ten and one of a caste at a post, three to a row like dice pips where the cell has room; a champion each singly. In the middle of a cell the castes' blocks stand side by side in one order, or in two bands when that fits larger, and beside a mark in the middle one block under another. A line at an edge is one rank, or two when one would be drawn too small. A stack or a line too large for its room is drawn smaller, every mark of it by the same amount, so no mark covers another; one that would fall under half size leaves out its small change, each caste's ones and then its tens (`src/ui/stacks.ts`). The Inspector and the panel give the exact counts. Over the Heart a bee is honey, since paint on paint would read hollow, which is how a soldier that harries is drawn. A mark keeps its identity (`src/ui/marks.ts`): it travels to a new post along held ground at about a cell a second and never jumps.",
+        "section": "components"
+      },
+      {
+        "name": "The Pointing Rule",
+        "body": "Pointing at a cell with a mouse draws a pencil ring round it and previews it in the Inspector. For the cell the Inspector reads (pointed at, focused by keyboard, or selected) the map draws the strike: an arrow across each edge struck over, into a cell of hers or out of a cell of the hive's, 0.75 map units wide for one soldier and 2 for six or more. An arrow writes no number and takes the place of its edge's count while it is drawn; the counts are then the Inspector's (`Edges · 4 of 4 · 2 of 4`). A building draws a lighter ring with no tail round each cell it acts on. A click selects a cell: a full ink outline, held until another is chosen. A touch selects and never points. The panel and the map point at each other: pointing at or focusing a row rings its cells on the map with the full ring and no tail, pointing at a choice of the aim rings the cells it would rank first, and selecting a cell rings the rows that act on it. By keyboard the map is one stop in the tab order; the arrows walk its cells, Enter or Space does what a click does, focus previews as pointing does and draws the focus ring, never the pencil's, and a cell focused off the edge of a zoomed-in map is panned into view. A building is placed from either side: the kind and then the cell, or the cell and then the kind (`here` on the kind's button, `Place` in the Inspector). No tooltip, no floating card, no legend.",
+        "section": "components"
+      },
+      {
+        "name": "The Motion Rule",
+        "body": "Every motion is something happening, and none pulls the eye; nothing moves for decoration. *Simulation*: bee marks travel between posts at about a cell a second. At its post, while the hive plays (a focus session or a breather), a mark whose bees are at work moves in one continuous, slow wave, eased both ways (ADR 0026; `src/ui/work.ts`): a soldier in a line, or a harrier, leans across its edge and back (6 s a wave), champions standing still over the line; a builder bobs on the cell where work lands (3.2 s); a worker on a cell making honey, and a nurse while bees hatch, swells and settles (6 s). Each soldier in a line leans in a beat (0.45 s) after the one beside it, so the line ripples; the rest start by their place along one diagonal of the map, so the workers roll across the hive. Nothing restarts on a step. Champions, idle soldiers and builders, travelling marks, tending, the bivouac and a shell fallen (#400) are still, and a pause holds each wave where it is. The next bee grows at the Heart as a faint fill rising inside its ring, following the clock and not the step, and as one hatches a bee rises out of the ring and fades (2.8 s, once; none where bees hatch quicker than one in 4 s), held by a pause (`src/ui/NextBee.tsx`). *Change*: one short mark for a change on the map, under 600 ms and never looping: a cell won turns honey from the edge it was struck across (520 ms) and one ring in honey goes out (560 ms); a cell lost drains to her hue from the edge nearest her heart (520 ms); a building rises (480 ms) or is lost (540 ms); her heart falls, a ring widening (560 ms) as her sigil sinks (540 ms). *Response*: a struck cell's line grows or shrinks along the hexagon (400 ms); a pencil ring is drawn on (180 ms on the map, 160 ms round a control or a row); `Fit` glides (200 ms). Things arrive easing out; only what sinks or is lost eases in. No shimmer, glow or flash. Under reduced motion each is still, or an instant swap.",
+        "section": "components"
+      },
+      {
+        "name": "The Row Rule",
+        "body": "One grammar for the four groups. A row is five places on one line: its mark (1.125rem), its name with a small tag after it (5.5rem), a bar, its count (4.5rem) and its steps (4.75rem), in columns every row shares, so the names, the bars and the counts each read down the panel and an absent control leaves its place empty. A row says in its accessible name what its marks show, as a readout (`Soldiers · 40% · 46 · strike 2.8/s · the front can use 46`). A row with no bar keeps the mark's and the name's places and lays the rest out its own way.",
+        "section": "components"
+      },
+      {
+        "name": "The State Rule",
+        "body": "A control's state differs from every other by more than colour.",
+        "section": "components"
       }
     ],
     "dos": [
-      "Do draw every new element as gold line on the ground first, and ask whether it needs anything more.",
-      "Do express state with the outline grammar (muted, clear, inset, engraved, broken), changing stroke width, dash and opacity.",
-      "Do keep element hues on qi in motion, and pair every hue with its element glyph where it is named.",
-      "Do set every changing number with tabular numerals, in the `name · number · effect` shape.",
-      "Do keep the Inspector a fixed panel with a stable minimum height.",
-      "Do keep the map fluid, filling its area on desktop and 100% width on phones, so nothing overflows.",
-      "Do draw every glyph from the symbol font with text presentation (U+FE0E after signs), never leaving it to emoji fallback.",
-      "Do keep motion to what is changing: qi in focus, the progress line, 150ms state fades, the Inspector cross-fade. Under `prefers-reduced-motion` only the progress line moves."
+      "Do draw a new element in ink on the sheet first, under a rule and a caption, and ask whether it needs anything more.",
+      "Do give every new reading on the map its own mark with its own shape, one place in the cell (The Channel Rule), and a figure on its Grimoire page.",
+      "Do check every mark on both sheets, at 1280×800, at the size the map draws it.",
+      "Do express a control's state with The State Rule.",
+      "Do say the side in words wherever it is named.",
+      "Do set every changing number in the `name · number · effect` shape, in a slot as wide as its longest run; in the panel the row's marks and bars show it and the row's accessible name says it.",
+      "Do give a new row of the panel the five places (The Row Rule), and put honey's mark before a new price.",
+      "Do keep every action reachable by keyboard, and every motion an instant swap under reduced motion."
     ],
     "donts": [
-      "Don't use hue for state, emphasis, warnings or decoration. Hue is element (The Reagent Rule).",
-      "Don't add tints or shades of gold as tokens; vary opacity and stroke width instead.",
-      "Don't fill hexes, panels or buttons with colour, and don't add drop shadows, gradients or glows.",
-      "Don't round corners on any HTML element.",
-      "Don't add hover tooltips; inspection is a click into the Inspector (a zodiac sign, decan or Queen item also previews there on hover or keyboard focus, and only its click buys).",
-      "Don't add a second text typeface, bold weights, or sizes beyond clock, label and body.",
-      "Don't leave controls in the browser's default grey button style."
+      "Don't use hue for state, emphasis, warning or decoration, or give anything but the hive and the shell a hue.",
+      "Don't write a word on the map, or a fifth number.",
+      "Don't add a shadow, a gradient, a glow, a blur or a surface behind a group.",
+      "Don't box a group. The Inspector's card is the one box.",
+      "Don't add a tooltip, a floating card, explanatory text on hover or a legend over the map. Pointing at a cell previews it in the fixed Inspector and a click selects it (The Pointing Rule); the Grimoire is the key.",
+      "Don't move anything for decoration, loop anything without a cause in the simulation, or run a change's mark for 600 ms or more.",
+      "Don't draw a face, a mascot or scenery.",
+      "Don't copy a sigil from an occult source or another game.",
+      "Don't add a second text face, an italic, or a colour outside the tokens.",
+      "Don't let a number, a mode, a selection or a disclosure move anything (The No-Shift Rule)."
     ]
   }
 }

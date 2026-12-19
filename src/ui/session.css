@@ -1,34 +1,34 @@
-/* The session bar and the Begin focus sheet (spec 03), recovered from the game as built's. Imported after layout.css; tokens are on :root in style.css. */
+/* The session's control (spec 03); the Begin focus sheet is begin.css's. Imported after layout.css; tokens are on :root in style.css. */
 
-/* The bar's one row in every mode: the plan or the mode, the clock, then the main action, at a fixed height, so nothing beneath it moves (DESIGN.md, The No-Shift Rule). */
+/*
+ * The session's control (ADR 0024, #368): one block at the right of the top
+ * strip, over the panel's column, the same box in every mode (The No-Shift
+ * Rule). In a session or a breather its row is three places: the clock with
+ * the plan under it, what the session has gained and lost in cells, and the
+ * main action, filled with honey. In tending it is two: the banked
+ * breather's place, at one width whether one is banked or not, and Begin
+ * focus, which takes what that leaves and no more than its own width. Every
+ * place has a width of its own or clips what it holds, so nothing in the
+ * row is pushed out of the block or out of its own box (#386).
+ */
 .session-bar {
-  position: sticky;
-  top: 0;
-  z-index: 2;
-  background: var(--ground);
+  /* The clock's figures: the largest on the strip, a step smaller where the block is at its narrowest. */
+  --clock: clamp(1.625rem, 1.2vw + 0.875rem, 1.875rem);
+  position: relative;
+  box-sizing: border-box;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  padding: 0 1.25rem;
 }
 
 .bar-row {
-  position: relative;
-  box-sizing: border-box;
-  height: 3.5rem;
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  grid-template-areas: 'plan clock main';
+  flex: 1;
+  min-width: 0;
+  height: 3rem;
+  display: flex;
   align-items: center;
-  column-gap: 0.5rem;
-  padding: 0 1rem;
-}
-
-/* The bar's edge: a faint engraved rule. */
-.bar-row::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  border-top: 1px solid var(--gold);
-  opacity: 0.2;
+  gap: 0.5rem;
 }
 
 .session-bar p {
@@ -39,47 +39,168 @@
   white-space: nowrap;
 }
 
-/* DESIGN.md's label style, shared by the bar's plan, the sheet's labels and the report's readout names: small caps at the label size, quiet. */
+/* A caption, shared by the control's plan and the sheet's labels: small spaced capitals in soft ink. */
 .session-bar .plan,
-.begin-focus .label,
-.report .report-line .name {
-  font-size: 0.8rem;
-  font-variant-caps: small-caps;
-  letter-spacing: 0.05em;
-  opacity: 0.72;
+.begin-focus .label {
+  font-size: var(--caption);
+  font-weight: 500;
+  letter-spacing: var(--caption-track);
+  text-transform: uppercase;
+  color: var(--soft);
 }
 
-/* The plan in tending, in the label size: it yields before the controls move. */
 .session-bar .plan {
-  grid-area: plan;
+  display: flex;
+  min-width: 0;
+  white-space: pre;
+  line-height: 1;
+}
+
+/* A habit's name too long for the plan's place is clipped; its planet and the length after it never are. */
+.session-bar .plan .habit {
+  flex: 0 1 auto;
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
-/* In focus the clock is the pause control and the largest text on the screen: no box, an engraved mark beside the digits, a 44px hit area. */
+.session-bar .plan .rest {
+  flex: none;
+}
+
+/* The side: what stands beside the main action, at the block's left. */
+.bar-side {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 0.25rem;
+}
+
+/* What the side holds is never wider than it: a long plan is clipped, not run out of the block. */
+.bar-side > * {
+  max-width: 100%;
+}
+
+/*
+ * In focus the clock and the plan stand against End, and a long plan runs
+ * left into the strip's empty middle (the cells gained and lost are on the
+ * session's line now), up to 44% of the window and never less than its block, before the habit's
+ * name is clipped. It overflows its block's start, so nothing else moves.
+ */
+.session-bar:is([data-mode='in-focus'], [data-mode='paused']) .bar-side {
+  align-items: flex-end;
+}
+
+.session-bar:is([data-mode='in-focus'], [data-mode='paused']) .bar-side > .plan {
+  max-width: max(100%, min(32rem, 44vw));
+}
+
+/* The main action, at the block's right. */
+.bar-main {
+  flex: none;
+  height: 2.75rem;
+  display: flex;
+  align-items: stretch;
+}
+
+.bar-main > button {
+  min-width: 4.5rem;
+  padding: 0 0.75rem;
+  font-size: 1rem;
+  letter-spacing: 0.02em;
+}
+
+/* In tending the row is set from its right: the banked breather's place, then Begin focus. */
+.session-bar[data-mode='tending'] .bar-row {
+  justify-content: flex-end;
+}
+
+.session-bar[data-mode='tending'] .bar-main {
+  flex: 0 1 14.5rem;
+  min-width: 0;
+}
+
+/* Begin focus, the plan under its words, and the mark that opens the sheet to change it: one pair at one width, with a plan or without, with a breather banked or none. */
+.bar-main .begin {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  align-items: stretch;
+  gap: 0.25rem;
+}
+
+.bar-main .begin > button:first-child {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  padding: 0 0.75rem;
+  font-size: 1rem;
+  letter-spacing: 0.02em;
+  line-height: 1;
+}
+
+/* With a plan, the words rise to leave it its line. */
+.bar-main .begin[data-planned] > button:first-child {
+  padding-bottom: 0.875rem;
+}
+
+/* The plan lies on the button, in the ink the button's words take, and takes no press from it. */
+.bar-main .begin .plan {
+  position: absolute;
+  left: 0.75rem;
+  right: 0.75rem;
+  bottom: 0.4375rem;
+  z-index: 1;
+  justify-content: center;
+  color: var(--on-honey);
+  pointer-events: none;
+}
+
+.bar-main .begin > button:disabled + .plan {
+  color: var(--soft);
+}
+
+.bar-main .begin:has(.plan-toggle) .plan {
+  right: 3.25rem;
+}
+
+.bar-main .plan-toggle {
+  flex: none;
+  width: 2.25rem;
+  padding: 0;
+  display: grid;
+  place-items: center;
+}
+
+.plan-toggle .mark {
+  width: 0.75rem;
+  height: 0.75rem;
+}
+
+/* In focus the clock is the pause control and the largest text on the screen: no box, a drawn mark beside the digits. */
 button.clock {
-  grid-area: clock;
-  min-height: 2.75rem;
-  min-width: 2.75rem;
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  gap: 0.3rem;
+  gap: 0.4rem;
+  margin-left: -0.25rem;
   padding: 0 0.25rem;
   border-color: transparent;
-  font-size: 2.25rem;
+  font-size: var(--clock);
+  font-weight: 500;
   line-height: 1;
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: tabular-nums lining-nums;
 }
 
 /* In a breather the clock only reads: the time left, counting down, at the clock's size. */
 .session-bar p.clock {
-  grid-area: clock;
-  font-size: 2.25rem;
+  font-size: var(--clock);
+  font-weight: 500;
   line-height: 1;
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: tabular-nums lining-nums;
 }
 
 /* Hover and press deepen the mark's line rather than wash a box. */
@@ -98,238 +219,51 @@ button.clock:hover .mark {
   height: 0.8rem;
 }
 
-/* The actions on one line: in focus End first, then the tending controls drawn disabled. */
-.bar-main {
-  grid-area: main;
-  display: flex;
-  flex-wrap: nowrap;
-  justify-content: flex-end;
-  gap: 0.5rem;
-}
-
-/* Begin focus and its ▾, which drops the sheet to change the plan, as one pair. */
-.bar-main .begin {
-  display: inline-flex;
-  gap: 0.25rem;
-}
-
-.bar-main .plan-toggle {
-  min-width: 2.75rem;
-  padding-left: 0.5rem;
-  padding-right: 0.5rem;
-}
-
-/* A phone: the habit yields first; in a session the clock leads and only what may be done now stays, so the row never wraps. */
+/* A phone: the block is the strip's first line, the page's width. */
 @media (max-width: 47.99rem) {
-  .bar-row {
-    grid-template-columns: minmax(0, 1fr) auto auto;
+  .session-bar {
+    padding: 0.5rem 1rem;
+  }
+}
+
+/*
+ * Once the shell's heart is taken (#400): one short line under the plan, a
+ * caption in ink rather than soft ink, so it reads as the hive's news. It
+ * runs left into the strip's empty middle as a long plan does, and is
+ * clipped there, never wrapped.
+ */
+.session-bar .fell {
+  max-width: max(100%, min(32rem, 44vw));
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--caption);
+  font-weight: 600;
+  letter-spacing: var(--caption-track);
+  text-transform: uppercase;
+  line-height: 1;
+  color: var(--ink);
+}
+
+/* On a phone the block is the page's width and its row may grow: the line breaks after the shell's name, and the row takes the height. */
+@media (max-width: 47.99rem) {
+  .session-bar .bar-row:has(.fell) {
+    height: auto;
+    min-height: 3rem;
   }
 
-  .session-bar:is([data-mode='in-focus'], [data-mode='paused']) .bar-row {
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    grid-template-areas: 'clock plan main';
+  .session-bar .fell {
+    max-width: 100%;
+    white-space: normal;
+    line-height: 1.25;
+    text-align: right;
   }
 
-  .session-bar:is([data-mode='in-focus'], [data-mode='paused']) :is(.begin, .take-breather) {
+  .session-bar .fell .dot {
     display: none;
   }
-}
 
-/* The Begin focus sheet, dropped from the bar over the map. */
-.session-bar .sheet {
-  position: absolute;
-  top: 100%;
-  right: 1rem;
-  left: 1rem;
-  z-index: 3;
-}
-
-/*
- * The sheet: a thin gold rule around it, a form on a grid, the labels in one
- * column and their controls aligned in the next; then a faint rule and the
- * actions at the right.
- */
-.begin-focus {
-  box-sizing: border-box;
-  width: 29rem;
-  max-width: 100%;
-  margin-left: auto;
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: center;
-  gap: 0.75rem 1rem;
-  padding: 1rem;
-  border: 1px solid var(--gold);
-  background: var(--ground);
-}
-
-.begin-focus .field {
-  display: contents;
-}
-
-.begin-focus .field > .label {
-  align-self: start;
-  display: flex;
-  align-items: center;
-  min-height: 2rem;
-}
-
-.begin-focus .control {
-  min-width: 0;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-.begin-focus .control > select,
-.begin-focus .control > input {
-  flex: 1 1 8rem;
-  min-width: 0;
-}
-
-.begin-focus .new-habit > select {
-  flex: 0 1 auto;
-}
-
-.begin-focus .control > button {
-  min-height: 2rem;
-}
-
-/* The lengths: one segmented row, every segment the same width, the rules between them shared. */
-.begin-focus .segments {
-  flex: 1 1 100%;
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-}
-
-.begin-focus .segments button {
-  min-height: 2rem;
-  padding: 0.2rem 0.25rem;
-  font-variant-numeric: tabular-nums;
-}
-
-.begin-focus .segments button + button {
-  margin-left: -1px;
-}
-
-.begin-focus .custom {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-}
-
-.begin-focus .custom input {
-  width: 4.5rem;
-  text-align: right;
-}
-
-/* Why Begin waits: one quiet line under the name. */
-.begin-focus .refusal {
-  flex: 1 1 100%;
-  font-size: 0.8rem;
-  opacity: 0.72;
-}
-
-.begin-focus .begin-actions {
-  grid-column: 1 / -1;
-  position: relative;
-  display: flex;
-  justify-content: flex-end;
-  gap: 0.5rem;
-  margin-top: 0.25rem;
-  padding-top: 1rem;
-}
-
-.begin-focus .begin-actions::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  border-top: 1px solid var(--gold);
-  opacity: 0.3;
-}
-
-.begin-focus .begin-actions button {
-  min-height: 2rem;
-}
-
-.begin-focus .begin-actions .primary {
-  min-width: 6rem;
-}
-
-/*
- * The honesty report and the return report (spec 03, End of a session; #324):
- * a modal over the whole screen. The scrim dims everything behind it, the map
- * included, which already shows the hive as it now stands; the card sits
- * centred on it, framed in a thin gold rule. Readouts only, in the ledger's
- * form: the name in small caps, the number in tabular figures, the effect
- * after it. Over the session bar and its sheet, under the Elsewhere cover.
- */
-.report-modal {
-  position: fixed;
-  inset: 0;
-  z-index: 5;
-  display: grid;
-  /* One track at most 29rem wide, narrower on a phone, so the card never overflows the screen. */
-  grid-template-columns: minmax(0, 29rem);
-  place-content: center;
-  padding: 1rem;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  background: color-mix(in srgb, var(--ground) 78%, transparent);
-}
-
-.report {
-  box-sizing: border-box;
-  width: 100%;
-  padding: 1rem;
-  border: 1px solid var(--gold);
-  background: var(--ground);
-}
-
-/* The card takes focus only when it holds no control; it draws no ring for it. */
-.report:focus {
-  outline: none;
-}
-
-.report p {
-  margin: 0;
-  font-variant-numeric: tabular-nums;
-}
-
-.report .report-line + .report-line {
-  margin-top: 0.35rem;
-}
-
-/* The header names the session: the largest line, set apart from the readouts beneath it. */
-.report .report-line[data-kind='header'] {
-  margin-bottom: 0.75rem;
-}
-
-.report .report-line[data-kind='header'] .name {
-  font-size: 1rem;
-  font-variant-caps: normal;
-  letter-spacing: 0;
-  opacity: 1;
-}
-
-.report .report-line[data-kind='banked'] {
-  margin-top: 0.75rem;
-}
-
-.report .report-line .effect {
-  opacity: 0.72;
-}
-
-.report-actions {
-  display: flex;
-  justify-content: flex-end;
-  margin-top: 1rem;
-}
-
-.report-actions button {
-  min-height: 2rem;
-  min-width: 6rem;
+  .session-bar .fell .then {
+    display: block;
+  }
 }

@@ -2,7 +2,7 @@
 
 *A framework: the structure and guardrails are fixed, the numbers and concrete kinds open. Made exact just before it is built (`00-overview.md`).*
 
-*Revised on 2026-12-18, the author's decision after Lilith's tending prototype (ADR 0023): **Votum** multiplies the wax each worker lays, where the table below has the hive's recovery, which the hive's cells no longer have. Not built.*
+*Revised on 2026-12-18, the author's decision after Lilith's tending prototype (ADR 0023): **Votum** multiplies the wax each worker lays, where the table below has the hive's recovery, which the hive's cells no longer have. Built by #349: its rate is `wax` (`Votum · wax ×1.05`).*
 
 Achievements, the built save's deeds turned into them, Choronzon, the three supernal shells, and the numbered shells without end.
 
@@ -32,7 +32,7 @@ One table in `TUNING`, `achievements`: rows of `{ id, rate, factor }`, each with
 
 | Achievement | Deed | Built deed that also awards it | Rate it multiplies | Factor |
 | --- | --- | --- | --- | --- |
-| **Votum** | a shell defeated under at least one vow | `vowsFulfilled` not empty | the hive's recovery × | 1.05 |
+| **Votum** | a shell defeated under at least one vow | `vowsFulfilled` not empty | the wax each worker lays × (#349; was the hive's recovery) | 1.05 |
 | **Triplex** | a shell defeated under all three vows at once | — | each soldier's strike × | 1.05 |
 | **Iterum** | a shell defeated a second time | — | honey each worker makes × | 1.05 |
 | **Transitus** | Choronzon defeated | `abyssCrossed` | the hatching × | 1.05 |
@@ -51,7 +51,7 @@ One table in `TUNING`, `achievements`: rows of `{ id, rate, factor }`, each with
 
 No panel of their own (bible principle 8), and no list of those not held. Gold line only, no hue (The Side Rule).
 - **The bivouac**: readout lines under the Queen powers (`Transitus · hatching ×1.05`), once any is held.
-- **The Heart's Inspector**, during an attempt, beside the Queen powers line (`Achievements · Transitus · Votum`): every one held by name, in the table's order, however many (eight at most).
+- **The Heart's Inspector**, during an attempt, beside the Queen powers line (`Achievements · Transitus · Votum`): every one held by name, in the table's order, however many (eight at most). *Taken out by #382 (ADR 0025): the Inspector is a card with one second line, the Heart's is its Queen powers, and the achievements held are read in the bivouac and the Grimoire.*
 - **The return report**, in the session that earned one: `Achievement · <name> · <rate> ×<factor>`, with its fall line.
 - **The Grimoire**: the Achievement entry, from the first held.
 - **The carried plate**, once, for the built save's deeds (below).
@@ -65,7 +65,7 @@ No panel of their own (bible principle 8), and no list of those not held. Gold l
 ### Choronzon and the supernal shells
 
 - Choronzon is averse to Da'ath; her holds are × `abyss.holds` (×1.5, kept by #291) over her place. Grids, re-derived by #291: Choronzon 41 × 23, Satariel 33 × 21, Ghagiel 35 × 21, Thaumiel 39 × 21. Choronzon is the largest shell on the named ladder as well as the hardest-holding: her wall is more ground to reach, not flatter holds, so the supernal shells past her are smaller than she is, each larger than the one before (spec 06's "each shell's ground is larger than the last" holds on either side of her; #291 asks the author to confirm the exception).
-- **Her rule is one helper, the rally marker in effect** (`rallyInEffect(state)`): `null` during a Choronzon attempt, the orders' marker otherwise. Every reader of the marker reads it: `pushKey` and `strikesBy`, `rallyReadout`, and the map's mark. (Deployment's tie-break toward it went with ADR 0018, #303; the plain player's own `siteOn` in `src/pace/sites.ts` still reads it.) `mayRally` refuses while the shell is Choronzon. The orders keep the marker as written; `rallyOn` is unchanged.
+- **Her rule is one helper, the rally marker in effect** (`rallyInEffect(state)`): `null` during a Choronzon attempt, the orders' marker otherwise. Every reader of the marker reads it: the strike's order, the aim in effect (`aimInEffect`: an aim of `rally` acts as `wide` on her, and `rally` cannot be chosen, ADR 0025), and the map's mark. (Deployment's tie-break toward it went with ADR 0018, #303; the plain player's own `siteOn` in `src/pace/sites.ts` still reads it.) `mayRally` refuses while the shell is Choronzon. The orders keep the marker as written; `rallyOn` is unchanged.
 - On screen: the marker isn't drawn, the rally control is shown unavailable, a map click opens the cell's Inspector without setting a marker, and the Inspector reads `Rally marker · scattered by Choronzon`.
 
 ### Numbered shells

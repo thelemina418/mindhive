@@ -5,12 +5,13 @@
  */
 import type { Num } from './num';
 import { TUNING } from './tuning';
+import type { Tally } from './tally';
 
 /** A kind of strength (GLOSSARY.md, Strength). */
-export type StrengthKind = 'brood' | 'stingers' | 'wax';
+export type StrengthKind = 'foragers' | 'craft' | 'stingers' | 'brood' | 'waxProcessing';
 
-/** The kinds, in the order the strength panel lists them. */
-export const STRENGTH_KINDS: readonly StrengthKind[] = ['brood', 'stingers', 'wax'];
+/** The kinds, in the order the strength panel lists them: wax processing last, shown only on a shell that sends husks. */
+export const STRENGTH_KINDS: readonly StrengthKind[] = ['foragers', 'craft', 'stingers', 'brood', 'waxProcessing'];
 
 /** The strength held: a whole level of each kind, and the allowance points bought, all from 0. */
 export interface Strength {
@@ -19,22 +20,22 @@ export interface Strength {
 }
 
 /** A new attempt's strength: no levels, no points. */
-export const NO_STRENGTH: Strength = { levels: { brood: 0, stingers: 0, wax: 0 }, points: 0 };
+export const NO_STRENGTH: Strength = { levels: { foragers: 0, craft: 0, stingers: 0, brood: 0, waxProcessing: 0 }, points: 0 };
 
-/** A building's kind (spec 04, Buildings). */
-export type BuildingKind = 'comb' | 'fort' | 'spur' | 'nectary';
+/** A building's kind (spec 04, The tended hive, Building kinds). */
+export type BuildingKind = 'nursery' | 'lodge' | 'armoury' | 'comb' | 'chandlery' | 'nectary';
 
 /** The kinds, in the order the buildings panel and the report list them. */
-export const BUILDING_KINDS: readonly BuildingKind[] = ['comb', 'fort', 'spur', 'nectary'];
+export const BUILDING_KINDS: readonly BuildingKind[] = ['nursery', 'lodge', 'armoury', 'comb', 'chandlery', 'nectary'];
 
 /** The buildings standing, or the sites marked: each cell key with its kind. */
 export type Buildings = Readonly<Record<string, BuildingKind>>;
 
 /**
- * The attempt's Temenos mark (spec 04, Placement and sites): `unspent` from
- * an attempt begun with Temenos held until the first building placed on held
- * ground stands with its honey paid, then `spent`; `none` for an attempt
- * begun without it.
+ * The attempt's Temenos mark (spec 04, Placement and sites): `unspent` for an
+ * attempt begun with Temenos held, `none` for one begun without it. Since a
+ * building costs no honey (spec 04, The tended hive) it pays for nothing and
+ * is never `spent`; a save that holds it keeps it.
  */
 export type TemenosMark = 'unspent' | 'spent' | 'none';
 
@@ -42,54 +43,120 @@ export type TemenosMark = 'unspent' | 'spent' | 'none';
 export type ByKind = Readonly<Record<BuildingKind, number>>;
 
 /** None of any kind. */
-export const NO_KINDS: ByKind = { comb: 0, fort: 0, spur: 0, nectary: 0 };
+export const NO_KINDS: ByKind = { nursery: 0, lodge: 0, armoury: 0, comb: 0, chandlery: 0, nectary: 0 };
 
-/** The push (GLOSSARY.md, Push): which front cells the soldiers strike first. */
-export type Push = 'wide' | 'deposits' | 'heart';
+/** The aim (GLOSSARY.md, Aim; ADR 0025): which front cells the soldiers strike first. `rally` is the front nearest the rally marker. */
+export type Aim = 'wide' | 'deposits' | 'heart' | 'rally';
 
-/** The pushes, in the order the orders panel offers them. */
-export const PUSHES: readonly Push[] = ['wide', 'deposits', 'heart'];
+/** The aims, in the order the Front group offers them. */
+export const AIMS: readonly Aim[] = ['wide', 'deposits', 'heart', 'rally'];
+
+/** The two castes the player sets a number for (spec 04, The tended hive, Orders): every other bee is a worker or a soldier. */
+export type Kept = 'nurses' | 'builders';
+
+/** The kept castes, in the order a new attempt offers them a new bee. */
+export const KEPT: readonly Kept[] = ['nurses', 'builders'];
+
+/** What a kept caste wants of the new bees: a number hatched up to, or `all` its room. */
+export type Want = number | 'all';
 
 /**
- * The orders (spec 04, Orders): the caste mix, as the soldiers' and the
- * nurses' (spec 07) shares of the hatching in whole percent (0 to 100 in steps
- * of 5, at most 100 together), the push, and the rally marker: a cell's key or null.
+ * The orders (spec 04, The tended hive, Orders): the caste mix, the aim and
+ * the rally marker (a cell's key or null; it steers only while the aim is
+ * `rally`). The caste mix is the soldiers'
+ * share of the workers and soldiers together in whole percent (0 to 100 in
+ * steps of 5), kept to every second; `onlyUsable`, never more soldiers than the
+ * front can use; what the nurses and the builders want of the new bees; and
+ * which of the two is offered a new bee `first`. `buildUp` is the build-up
+ * order, the cells of the buildings to build up, one level an entry, first
+ * first; `train`, the champions' training tick box; `keep`, the walls the
+ * hive keeps on each of its cells of the front, a number or `all` a cell
+ * can hold (the tick box).
  */
 export interface Orders {
   readonly soldiers: number;
-  readonly nurses: number;
-  readonly push: Push;
+  readonly onlyUsable: boolean;
+  readonly nurses: Want;
+  readonly builders: Want;
+  readonly first: Kept;
+  readonly aim: Aim;
   readonly rally: string | null;
+  readonly buildUp: readonly string[];
+  readonly train: boolean;
+  readonly keep: Want;
 }
 
-/** One order as a readout: its name, its setting and its effect (null when it has none: `Rally · none`). */
+/** One order as a readout: its name, its setting and its effect (null when it has none). */
 export interface OrderReadout {
   readonly name: string;
   readonly value: string;
   readonly effect: string | null;
 }
 
-/** A new game's orders: the default caste mix (`TUNING.castes.soldiers`, no nurses), the push `wide` and no rally marker. */
-export const DEFAULT_ORDERS: Orders = { soldiers: Math.round(TUNING.castes.soldiers * 100), nurses: 0, push: 'wide', rally: null };
+/** A new attempt's orders, as played: the soldiers' share `TUNING.castes.soldiers` kept to what the front can use, nurses first, both kept castes at all their room, the aim `wide`, no rally marker, nothing in the build-up order, the champions' training on, and every wall a cell can hold kept. */
+export const DEFAULT_ORDERS: Orders = { soldiers: Math.round(TUNING.castes.soldiers * 100), onlyUsable: true, nurses: 'all', builders: 'all', first: 'nurses', aim: 'wide', rally: null, buildUp: [], train: true, keep: 'all' };
+
+/** `orders` with no rally marker: an aim of `rally` goes back to `wide` with it (ADR 0025), any other aim stays. */
+export const unmarked = (orders: Orders): Orders => ({ ...orders, rally: null, aim: orders.aim === 'rally' ? 'wide' : orders.aim });
+
+/** A held cell's wax (spec 02, The tended hive, Push back): the wax in its walls, filled from the innermost out, and how many of its walls have a scaffold. */
+export interface Walls {
+  readonly wax: number;
+  readonly scaffolds: number;
+}
+
+/** Each held cell's walls, by key: a cell not listed has none. */
+export type CellWalls = Readonly<Record<string, Walls>>;
+
+/** A husk in flight: the cell it flies to and the seconds before it strikes. */
+export interface Husk {
+  readonly target: string;
+  readonly left: number;
+}
+
+/** Her husks (spec 02, The tended hive, Push back): the seconds before her heart sends the next, and those in flight. A shell that sends none keeps none. */
+export interface HerHusks {
+  readonly next: number;
+  readonly flying: readonly Husk[];
+}
+
+/** A held cell's level, 0 to 3, and the builder-seconds of work done toward its next (spec 02, The tended hive, Levels and warmth). */
+export interface CellLevel {
+  readonly level: number;
+  readonly work: number;
+}
+
+/** Each cell's level, by key: a cell not listed is at level 0 with no work done. Kept beside the map, so a cell she takes back keeps its level for when the hive retakes it. */
+export type CellLevels = Readonly<Record<string, CellLevel>>;
+
+/** Each building's or site's level and the builder-seconds done toward its next, by its cell (spec 04, The tended hive, Levels): one not listed stands at level 1 with no work done. */
+export type BuildingLevels = Readonly<Record<string, CellLevel>>;
 
 /**
  * The hive's life (spec 02, The simulation): the brood, a fractional count of
- * bees, and `carry`, the milliseconds played but short of a whole one-second
+ * bees, of which `builders` and `nurses` are whole bees of their castes and
+ * the rest the pool of workers and soldiers, split by the soldiers' share
+ * (spec 04, The tended hive, Orders); and `carry`, the milliseconds played but short of a whole one-second
  * step, kept so many small advances equal one large one. `played` counts the
  * whole steps played, and `gained` and `lost` the step at which ground last
  * changed hands each way (null if never), for the front's word. `cellsTaken`
  * and `cellsLost` count every cell that ever changed hands each way, and
  * `fellAt` is the step the shell fell at (null while it stands), for the return
- * report. `soldierBrood` is the soldiers' share of the brood, a fractional
- * count no greater than it: the hatching goes to the caste short of the
- * orders' share (spec 04, Orders); `nurseBrood` is the nurses' (spec 07).
- * `deployed` counts every building ever deployed, and `buildingsLost` every
- * one lost with its ground, by kind, for the return report.
+ * report. `changes` keeps the latest cells that changed hands, each the step
+ * it happened at and which way (`CHANGES_KEPT` of them), for the ticks on the
+ * session's line: saved, so a reload keeps them. `deployed` counts every building ever deployed, and `buildingsLost` every
+ * one lost with its ground, by kind, for the return report. `champions` are
+ * whole bees trained from soldiers, out of the pool (spec 04, The tended
+ * hive, Building kinds); `raising`, whether the builders were at the build-up
+ * order's first building the last second, in a stretch. `tally` counts what
+ * the hive did by itself, for the return report (`tally.ts`).
  */
 export interface HiveLife {
   readonly brood: number;
-  readonly soldierBrood: number;
-  readonly nurseBrood: number;
+  readonly builders: number;
+  readonly nurses: number;
+  readonly champions: number;
+  readonly raising: boolean;
   readonly carry: number;
   readonly played: number;
   readonly gained: number | null;
@@ -97,16 +164,29 @@ export interface HiveLife {
   readonly cellsTaken: number;
   readonly cellsLost: number;
   readonly fellAt: number | null;
+  readonly changes: readonly HandChange[];
   readonly deployed: ByKind;
   readonly buildingsLost: ByKind;
+  readonly tally: Tally;
 }
+
+/** A cell that changed hands: the step it happened at, whether the hive won it or lost it, and the cell's key (none from a save before version 25). */
+export interface HandChange {
+  readonly step: number;
+  readonly won: boolean;
+  readonly cell?: string;
+}
+
+/** The most changes the hive keeps: more than a session's line has room for. */
+export const CHANGES_KEPT = 240;
 
 /**
  * The hive as it stood when a focus session began or a breather was taken:
  * what the return report compares the hive's end with (`returnReport`).
  * Ground held, the cells ever taken and lost, the deposits held by yield,
  * honey, whole bees, cells to the shell's heart, the step played, the
- * buildings deployed and lost so far by kind, and royal jelly.
+ * buildings deployed and lost so far by kind, royal jelly, and the hive's
+ * tally.
  */
 export interface ReportStart {
   readonly ground: number;
@@ -120,4 +200,5 @@ export interface ReportStart {
   readonly deployed: ByKind;
   readonly buildingsLost: ByKind;
   readonly jelly: Num;
+  readonly tally: Tally;
 }

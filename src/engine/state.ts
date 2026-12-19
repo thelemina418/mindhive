@@ -4,16 +4,17 @@
  * (engine.ts). Imports no engine logic but the map's layout, the shells and `TUNING`, so every module may import it. Its parts
  * live by concept in `ladder-state.ts`, `hive-state.ts` and `session-state.ts`, re-exported here.
  */
-import { ZERO, type Num } from './num';
+import { D, ZERO, type Num } from './num';
 import type { Planet } from './planets';
-import { layOut, type ShellMap } from './map';
-import { shellById, type ShellId } from './shells';
+import { depthOf, HEART, layOut, type ShellMap } from './map';
+import { shellById, type Shell, type ShellId } from './shells';
 import { TUNING } from './tuning';
 import { NO_QUEEN, type Bivouac, type Ladder, type Queen, type VowId } from './ladder-state';
-import { DEFAULT_ORDERS, NO_KINDS, NO_STRENGTH, type Buildings, type HiveLife, type Orders, type Strength, type TemenosMark } from './hive-state';
+import { DEFAULT_ORDERS, NO_KINDS, NO_STRENGTH, type BuildingLevels, type Buildings, type CellLevels, type CellWalls, type HerHusks, type HiveLife, type Orders, type Strength, type TemenosMark } from './hive-state';
 import { session, type Away, type Habit, type Plan, type Session } from './session-state';
 import type { Breather, BreatherReport, HistoryEntry, SessionReport } from './history';
 import { NO_GRIMOIRE, type Grimoire } from './grimoire';
+import { NO_TALLY } from './tally';
 import type { CarriedPlate } from './carried';
 
 export type { Breather, BreatherEntry, BreatherReport, HistoryEntry, SessionEntry, SessionReport } from './history';
@@ -21,6 +22,11 @@ export { isBreather, isSession } from './history';
 export * from './ladder-state';
 export * from './hive-state';
 export * from './session-state';
+
+/** The sheets the game can be drawn on (ADR 0024): `system` follows the system's setting. */
+export const SHEETS = ['system', 'light', 'dark'] as const;
+export type Sheet = (typeof SHEETS)[number];
+export const isSheet = (value: unknown): value is Sheet => (SHEETS as readonly unknown[]).includes(value);
 
 export interface GameState {
   /** The one in-run currency (GLOSSARY.md, Honey). Nothing makes it until the shell (spec 02). */
@@ -58,11 +64,15 @@ export interface GameState {
   readonly overrun: boolean;
   /** Whether the end of a session or breather sounds no chime. */
   readonly mute: boolean;
+  /** The sheet the game is drawn on (ADR 0024): the light one, the dark one, or the system's setting (the default). */
+  readonly sheet: Sheet;
   readonly openingSeen: boolean;
   /** The carried plate (spec 07, Disclosure): owed by a save that arrived already holding an option, seen once dismissed, never owed by a new game. */
   readonly carried: CarriedPlate;
   /** The carried plate's achievements (spec 08): owed by a save whose built `deeds` award any, seen once dismissed, never owed otherwise. */
   readonly carriedDeeds: CarriedPlate;
+  /** The plate of an attempt begun again (#350): owed by a save whose attempt was in progress when the tended hive arrived, seen once dismissed, never owed otherwise. */
+  readonly beganAgain: CarriedPlate;
   /** The Grimoire's entries read and its flagged concepts appeared (spec 03, Grimoire). */
   readonly grimoire: Grimoire;
   /**
@@ -88,6 +98,12 @@ export interface GameState {
   readonly map: ShellMap;
   /** The hive's life: its brood and the time played but not yet stepped. */
   readonly hive: HiveLife;
+  /** Each cell's level and the work toward its next (spec 02, The tended hive, Levels and warmth): kept beside the map, so the layout stays the deposit roll's. */
+  readonly levels: CellLevels;
+  /** Each held cell's wax walls (spec 02, The tended hive, Push back): kept beside the map, by key. */
+  readonly walls: CellWalls;
+  /** Her husks: the seconds to the next and those in flight (spec 02, The tended hive, Push back). */
+  readonly husks: HerHusks;
   /** The orders the player sets in tending (spec 04, Orders): they act from the next played second. */
   readonly orders: Orders;
   /**
@@ -101,7 +117,9 @@ export interface GameState {
    * it can pay (spec 04, Placement and sites). Never on a building's cell.
    */
   readonly sites: Buildings;
-  /** The attempt's Temenos mark: whether the first building placed on held ground still stands with its honey paid. */
+  /** Each building's or site's level and the work toward its next, by cell (spec 04, The tended hive, Levels): kept beside `buildings` and `sites`, so it moves with them. */
+  readonly buildingLevels: BuildingLevels;
+  /** The attempt's Temenos mark: held or not; it pays for nothing now a building costs no honey. */
   readonly temenos: TemenosMark;
   /**
    * The hive's strength (spec 05): the levels held of each kind and the
@@ -126,21 +144,49 @@ export interface Deeds {
 }
 
 /**
- * What an attempt begins with (spec 06, Swarm): `shell` laid out from `seed`,
- * no honey, no buildings or sites, no Temenos mark (leaving the bivouac sets
- * it), no strength, and a new hive of `brood` cast as
- * every hive's first brood is. The swarm clears exactly these, and a new game
- * starts with them; leaving the bivouac passes the Queen's brood.
+ * The walls a new attempt's ground starts with (spec 02, The tended hive,
+ * Push back, Made exact #344): on a shell that sends husks, every cell
+ * beside the Heart holds `wax.walls` full walls with their scaffolds; the
+ * Heart, never struck, holds none. A shell that sends none gives none.
  */
-export const attempt = (seed: number, shell: ShellId, brood: number = TUNING.brood.start): Pick<GameState, 'honey' | 'map' | 'buildings' | 'sites' | 'temenos' | 'strength' | 'hive'> => ({
-  honey: ZERO,
-  map: layOut(seed, shellById(shell)),
+export function startingWalls(shell: Shell, map: ShellMap): CellWalls {
+  if (shell.husks === null) return {};
+  const full = { wax: TUNING.wax.walls * TUNING.wax.wall, scaffolds: TUNING.wax.walls };
+  return Object.fromEntries(Object.keys(map.cells).filter((k) => k !== HEART && map.cells[k]!.side === 'hive' && depthOf(shell, k) <= 1).map((k) => [k, full]));
+}
+
+/** Her husks at an attempt's start: the first due after her `every` seconds, none in flight. */
+export const startingHusks = (shell: Shell): HerHusks => ({ next: shell.husks?.every ?? 0, flying: [] });
+
+/** The fields an attempt holds, which the swarm clears and a new attempt begins with. */
+export type AttemptField = 'honey' | 'map' | 'buildings' | 'sites' | 'buildingLevels' | 'levels' | 'walls' | 'husks' | 'temenos' | 'strength' | 'hive';
+
+/**
+ * What an attempt begins with (spec 06, Swarm): `shell` laid out from `seed`,
+ * `honey.start` honey, its ground's starting walls and her first husk due, no buildings, sites, building or cell levels, no champions, no Temenos mark
+ * (leaving the bivouac sets it), no strength, and a new hive of `brood` cast
+ * as every hive's first brood is: `brood.builders` of every `brood.start`
+ * builders, rounded, no nurses, and the rest workers and soldiers by the
+ * share. The swarm clears exactly these, and a new game starts with them;
+ * leaving the bivouac passes the Queen's brood and honey.
+ */
+export const attempt = (seed: number, id: ShellId, brood: number = TUNING.brood.start): Pick<GameState, AttemptField> => {
+  const shell = shellById(id);
+  const map = layOut(seed, shell);
+  return {
+  honey: D(TUNING.honey.start),
+  map,
+  walls: startingWalls(shell, map),
+  husks: startingHusks(shell),
   buildings: {},
   sites: {},
+  buildingLevels: {},
+  levels: {},
   temenos: 'none',
   strength: NO_STRENGTH,
-  hive: { brood, soldierBrood: brood * TUNING.castes.soldiers, nurseBrood: 0, carry: 0, played: 0, gained: null, lost: null, cellsTaken: 0, cellsLost: 0, fellAt: null, deployed: NO_KINDS, buildingsLost: NO_KINDS },
-});
+  hive: { brood, builders: Math.round((brood * TUNING.brood.builders) / TUNING.brood.start), nurses: 0, champions: 0, raising: false, carry: 0, played: 0, gained: null, lost: null, cellsTaken: 0, cellsLost: 0, fellAt: null, changes: [], deployed: NO_KINDS, buildingsLost: NO_KINDS, tally: NO_TALLY },
+  };
+};
 
 /**
  * A new game: tending, no habits, nothing credited, the Opening unseen, and
@@ -165,9 +211,11 @@ export const initialState = (seed = 0, shell: ShellId = 'propylaia'): GameState 
   intentions: {},
   overrun: true,
   mute: false,
+  sheet: 'system',
   openingSeen: false,
   carried: 'never',
   carriedDeeds: 'never',
+  beganAgain: 'never',
   grimoire: NO_GRIMOIRE,
   deeds: null,
   ladder: { shell, defeats: [] },

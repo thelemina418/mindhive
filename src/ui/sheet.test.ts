@@ -1,0 +1,129 @@
+/**
+ * The sheet's colours (ADR 0024; DESIGN.md, the sheet; #366):
+ * every pair of text and the ground it is set on meets WCAG AA (4.5:1) on the
+ * light sheet and on the dark one, each mark that is not text stands 3:1 off
+ * its ground, and her ground stands off the sheet at every depth. Read from
+ * style.css's tokens and sigils.ts's hues, as the page draws them.
+ */
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { describe, expect, it } from 'vitest';
+import { contrast, sheetTokens, type DrawnOn } from './colour.test-helper';
+import { groundOn, heartOn, LOOKS, shellDark, shellFill, heartFill } from './sigils';
+
+const css = (file: string) => readFileSync(join(import.meta.dirname, file), 'utf8');
+const tokens = sheetTokens(css('style.css'));
+const SHEETS: readonly DrawnOn[] = ['light', 'dark'];
+const AA = 4.5;
+const MARK = 3;
+
+/** A token's colour on `sheet`. */
+const on = (name: string, sheet: DrawnOn): string => {
+  const token = tokens.get(name);
+  expect(token, name).toBeDefined();
+  return token![sheet];
+};
+
+/** Her ground on `sheet`, shallowest to deepest, then her heart. */
+const hers = (hue: string, sheet: DrawnOn): string[] => [...[0, 0.25, 0.5, 0.75, 1].map((d) => groundOn(hue, d, sheet)), heartOn(hue, sheet)];
+
+describe('the sheet’s colours (ADR 0024; #366)', () => {
+  it('declares the dance floor’s roles, each for the light sheet and the dark, and no other colour', () => {
+    expect([...tokens.keys()].sort()).toEqual(['ground', 'honey', 'ink', 'on-her', 'on-honey', 'paint', 'soft']);
+    expect(tokens.get('ground')).toEqual({ light: '#f4efe2', dark: '#1c1a16' });
+    expect(tokens.get('ink')).toEqual({ light: '#22201c', dark: '#efe8d6' });
+    // Honey, and the marks on honey and on her ground, are the same on both sheets.
+    for (const same of ['honey', 'on-honey', 'on-her']) expect(tokens.get(same)!.light, same).toBe(tokens.get(same)!.dark);
+  });
+
+  it('follows the system’s setting unless a sheet is picked', () => {
+    const sheet = css('style.css');
+    expect(sheet).toMatch(/:root\s*\{\s*color-scheme: light dark;/);
+    expect(sheet).toMatch(/:root\[data-sheet='light'\]\s*\{\s*color-scheme: light;/);
+    expect(sheet).toMatch(/:root\[data-sheet='dark'\]\s*\{\s*color-scheme: dark;/);
+  });
+
+  describe.each(SHEETS)('on the %s sheet', (sheet) => {
+    it.each([
+      ['ink', 'ground', 'text on the sheet'],
+      ['soft', 'ground', 'captions, effects and what is unavailable'],
+      ['ground', 'ink', 'a control that is on: the sheet’s ground on ink'],
+      ['ground', 'soft', 'a control that is on and waits: the ground on soft ink'],
+      ['on-honey', 'honey', 'marks and words on honey: the session’s control, the hive’s cells, selected text'],
+    ])('%s on %s meets AA (%s)', (text, ground) => {
+      expect(contrast(on(text, sheet), on(ground, sheet))).toBeGreaterThanOrEqual(AA);
+    });
+
+    it('the marks on every shell’s ground meet AA at every depth and on her heart', () => {
+      for (const [id, look] of LOOKS) for (const ground of hers(look.hue, sheet)) expect(contrast(on('on-her', sheet), ground), `${id} ${ground}`).toBeGreaterThanOrEqual(AA);
+    });
+
+    it('her words on the honey (a wall that won’t stand, her husk) meet AA, in her hue at its darkest', () => {
+      for (const [id, look] of LOOKS) expect(contrast(shellDark(look.hue), on('honey', sheet)), id).toBeGreaterThanOrEqual(AA);
+    });
+
+    it('the paint and its ink outline stand off what they are drawn on (3:1): paint off the sheet, ink off the paint and off the honey', () => {
+      expect(contrast(on('paint', sheet), on('ground', sheet))).toBeGreaterThanOrEqual(MARK);
+      expect(contrast(on('on-honey', sheet), on('paint', sheet))).toBeGreaterThanOrEqual(MARK);
+      expect(contrast(on('on-honey', sheet), on('honey', sheet))).toBeGreaterThanOrEqual(MARK);
+    });
+
+    it('every shell’s hue stands off the sheet (3:1), and her ground darkens with depth to her heart', () => {
+      for (const [id, look] of LOOKS) {
+        expect(contrast(look.hue, on('ground', sheet)), id).toBeGreaterThanOrEqual(MARK);
+        const [first, ...deeper] = hers(look.hue, sheet).map((c) => contrast(c, '#000000'));
+        let last = first!;
+        for (const next of deeper) {
+          expect(next, id).toBeLessThan(last);
+          last = next;
+        }
+      }
+    });
+  });
+
+  it('on the dark sheet her deepest ground and her heart still stand off the sheet (2.5:1 and 2:1): her hue sinks less there', () => {
+    for (const [id, look] of LOOKS) {
+      expect(contrast(groundOn(look.hue, 1, 'dark'), on('ground', 'dark')), id).toBeGreaterThanOrEqual(2.5);
+      expect(contrast(heartOn(look.hue, 'dark'), on('ground', 'dark')), id).toBeGreaterThanOrEqual(2);
+    }
+  });
+
+  it('gives the map each sheet’s colour in one value, so the sheet drawn follows the setting', () => {
+    expect(shellFill('#5063ca', 0)).toBe('light-dark(#5063ca, #5063ca)');
+    expect(shellFill('#5063ca', 1)).toBe(`light-dark(${groundOn('#5063ca', 1, 'light')}, ${groundOn('#5063ca', 1, 'dark')})`);
+    expect(heartFill('#5063ca')).toBe(`light-dark(${heartOn('#5063ca', 'light')}, ${heartOn('#5063ca', 'dark')})`);
+  });
+});
+
+describe('no colour or face of the old look is left (ADR 0024; #366)', () => {
+  const sheets = ['style.css', 'controls.css', 'fonts.css', 'layout.css', 'frame.css', 'inspector.css', 'map.css', 'map-bees.css', 'map-motion.css', 'panels.css', 'mark-rows.css', 'mark-ticks.css', 'session-view.css', 'buildings.css', 'bivouac.css', 'session.css', 'begin.css', 'session-strip.css', 'report.css', 'almanac.css', 'almanac-marks.css', 'habits.css', 'dayview.css', 'grimoire.css'];
+
+  it('every stylesheet the page loads is one of these', () => {
+    const loaded = [...readFileSync(join(import.meta.dirname, '../main.tsx'), 'utf8').matchAll(/^import '\.\/ui\/([\w-]+\.css)';$/gm)].map((m) => m[1]!);
+    expect(loaded.sort()).toEqual([...sheets].sort());
+  });
+
+  it.each(sheets)('%s names no colour outside the tokens, and neither the gold nor the serif', (file) => {
+    const sheet = css(file).replace(/\/\*[\s\S]*?\*\//g, '');
+    expect(sheet).not.toMatch(/--(gold|hive|wax|brood)\b/);
+    expect(sheet).not.toMatch(/Garamond|(?<!sans-)serif|small-caps/);
+    // Every colour is a token: no hex or rgb() outside style.css's `:root` (a mask's or an arrow's drawn shape holds none either).
+    const body = file === 'style.css' ? sheet.replace(/:root\s*\{[^}]*\}/, '') : sheet;
+    expect(body).not.toMatch(/#[0-9a-f]{3,8}\b|rgba?\(|hsla?\(/i);
+  });
+
+  it('bundles Jost with its licence, and no EB Garamond; loads no face from elsewhere', () => {
+    const fonts = css('fonts.css');
+    expect(fonts).toContain("font-family: 'Jost'");
+    expect(fonts).toContain("url('./fonts/Jost-subset.woff2')");
+    expect(fonts.replace(/\/\*[\s\S]*?\*\//g, '')).not.toMatch(/https?:/);
+    expect(readFileSync(join(import.meta.dirname, 'fonts/OFL-Jost.txt'), 'utf8')).toContain('SIL Open Font License, Version 1.1');
+    expect(readFileSync(join(import.meta.dirname, '../../index.html'), 'utf8')).not.toMatch(/fonts\.googleapis|fonts\.gstatic/);
+  });
+
+  it('sets every figure tabular and lining, in Jost, the symbol faces before it', () => {
+    const body = css('style.css').match(/\nbody\s*\{([^}]*)\}/)![1]!;
+    expect(body).toContain("font-family: 'Noto Sans Symbols', 'Noto Sans Symbols 2', 'Jost'");
+    expect(body).toContain('font-variant-numeric: tabular-nums lining-nums');
+  });
+});

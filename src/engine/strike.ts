@@ -1,0 +1,158 @@
+/**
+ * The strike across edges (spec 02, The tended hive, Each step 4; spec 04,
+ * The tended hive, Orders: Aim and Rally marker; ADR 0025): soldiers strike from a
+ * held cell into a cell of hers beside it, at most `castes.perEdge` across
+ * each edge (an elite's close cap less), each at the warmth of the held cell
+ * it stands on, and the champions' soldiers more beside where they stand
+ * (#342). The aim ranks the front's cells, the rally marker's nearest
+ * first while it is `rally`; a cell is struck only if the soldiers given it beat its recovery.
+ * Soldiers the front has no room for harry the cell the aim points at.
+ * Pure.
+ */
+import { depthOf, distance, heartOf, neighbours, type Cell } from './map';
+import { edgeCap } from './elites';
+import { byKey, frontOf } from './front';
+import { TUNING } from './tuning';
+import { warmthAt, warmthOf, type Warmth } from './warmth';
+import type { Shell } from './shells';
+import type { Aim, CellLevels } from './state';
+
+type Cells = Readonly<Record<string, Cell>>;
+
+/** One edge into a cell of hers: the held cell the soldiers stand on, its warmth, how many may strike across it and how many do. */
+export interface Edge {
+  readonly from: string;
+  readonly warmth: number;
+  readonly may: number;
+  readonly soldiers: number;
+}
+
+/** A cell of the front as the strike reads it: its edges warmest first, the strike with every edge full, the strike on it now and what it recovers now. */
+export interface FrontStrike {
+  readonly key: string;
+  readonly edges: readonly Edge[];
+  readonly full: number;
+  readonly strike: number;
+  readonly recovery: number;
+}
+
+/**
+ * The strike now: every cell of the front in the aim's order (the first is
+ * the cell the aim points at, `lead`), the soldiers' room across the
+ * front's edges, the soldiers past it who harry the lead (`harriers`), the
+ * share of its recovery they take (`cut`), and the soldiers with room and no
+ * cell they can beat (`waiting`).
+ */
+export interface StrikePlan {
+  readonly front: readonly FrontStrike[];
+  readonly lead: string | null;
+  readonly room: number;
+  readonly harriers: number;
+  readonly cut: number;
+  readonly waiting: number;
+}
+
+/** The soldiers more than its cap that may strike across the edge from the held cell `from` into her cell `into`. */
+export type EdgeExtra = (into: string, from: string) => number;
+
+/** What the strike reads besides the ground: the warmth over it, the orders' aim and rally marker, each soldier's strike, each cell's recovery before harrying and its hold now, and the extra soldiers' room on the edges once the lead is known (the champions', `championsAt`; none when absent). */
+export interface StrikeInput {
+  readonly warmth: Warmth;
+  readonly aim: Aim;
+  readonly rally: string | null;
+  readonly each: number;
+  readonly recovery: (key: string) => number;
+  readonly hold: (key: string) => number;
+  readonly extra?: (lead: string | null) => EdgeExtra;
+}
+
+/** Each front cell's edges, warmest first (ties by key), none struck yet, and its strike with every edge full. */
+function edgesOf(shell: Shell, cells: Cells, warmth: Warmth, front: readonly string[], each: number): { key: string; edges: Edge[]; full: number }[] {
+  return front.map((key) => {
+    const may = edgeCap(shell, cells, key);
+    const edges = neighbours(shell, key)
+      .filter((n) => cells[n]?.side === 'hive')
+      .map((from) => ({ from, warmth: warmthAt(warmth, from), may, soldiers: 0 }))
+      .sort((a, b) => b.warmth - a.warmth || byKey(a.from, b.from));
+    return { key, edges, full: edges.reduce((n, e) => n + e.may * e.warmth, 0) * each };
+  });
+}
+
+/** `cell` with the `extra` soldiers' room on each of its edges: its order in the aim is kept, read before. */
+function widened<C extends { key: string; edges: Edge[]; full: number }>(cell: C, extra: EdgeExtra, each: number): C {
+  const edges = cell.edges.map((e) => ({ ...e, may: e.may + extra(cell.key, e.from) }));
+  return { ...cell, edges, full: edges.reduce((n, e) => n + e.may * e.warmth, 0) * each };
+}
+
+/**
+ * The aim's order over `front` (spec 04, The tended hive, Orders; ADR
+ * 0025): `wide` the cell struck hardest with every edge full, then the
+ * shallowest; `heart` the nearest her heart, then the hardest struck;
+ * `deposits` (as written, not played) the nearest a deposit of hers less
+ * its yield ÷ 4, then as `wide`; `rally` the nearest the rally marker, on a
+ * cell of hers, then as `wide`, and with no such marker `wide` alone. Under
+ * the other three the marker has no effect. Every distance is along the
+ * ground; ties by key.
+ */
+function ranked<C extends { key: string; full: number }>(shell: Shell, cells: Cells, front: readonly C[], aim: Aim, rally: string | null): C[] {
+  const wide = (a: C, b: C): number => b.full - a.full || depthOf(shell, a.key) - depthOf(shell, b.key);
+  const heart = heartOf(shell);
+  const deposits = Object.entries(cells).filter(([, c]) => c.side === 'shell' && c.yield > 1);
+  const toDeposit = (key: string): number => (deposits.length === 0 ? depthOf(shell, key) : Math.min(...deposits.map(([at, c]) => distance(shell, key, at) - c.yield / 4)));
+  const by: (a: C, b: C) => number =
+    aim === 'heart' ? (a, b) => distance(shell, a.key, heart) - distance(shell, b.key, heart) || b.full - a.full : aim === 'deposits' ? (a, b) => toDeposit(a.key) - toDeposit(b.key) || wide(a, b) : wide;
+  const pull = aim === 'rally' && rally !== null && cells[rally]?.side === 'shell' ? (key: string) => distance(shell, key, rally) : () => 0;
+  return [...front].sort((a, b) => pull(a.key) - pull(b.key) || by(a, b) || byKey(a.key, b.key));
+}
+
+/**
+ * The strike of `soldiers` on the front of `cells` (spec 02, The tended
+ * hive, Each step 4). The front's cells take soldiers in the aim's order,
+ * each edge from the warmest, as many as may strike across it; a cell whose
+ * soldiers would not beat its recovery is passed over, and they go to the
+ * next, unless they would take it outright this second. Soldiers past the front's room harry the lead: it recovers
+ * `strike.harry` slower for each, at most `strike.harried` slower. The
+ * aim's order is read before the `extra` room is added, so the lead it
+ * hangs on stays the cell the aim points at.
+ */
+export function strikePlan(shell: Shell, cells: Cells, soldiers: number, input: StrikeInput): StrikePlan {
+  const base = ranked(shell, cells, edgesOf(shell, cells, input.warmth, frontOf(shell, cells), input.each), input.aim, input.rally);
+  const lead = base[0]?.key ?? null;
+  const extra = input.extra?.(lead);
+  const order = extra === undefined ? base : base.map((c) => widened(c, extra, input.each));
+  const room = order.reduce((n, c) => n + c.edges.reduce((m, e) => m + e.may, 0), 0);
+  const harriers = Math.max(0, soldiers - room);
+  const cut = Math.min(TUNING.strike.harried, TUNING.strike.harry * harriers);
+  let left = soldiers;
+  const front = order.map(({ key, edges, full }): FrontStrike => {
+    const recovery = input.recovery(key) * (key === lead ? 1 - cut : 1);
+    const given: Edge[] = [];
+    let n = 0;
+    let strike = 0;
+    for (const e of edges) {
+      const m = Math.min(left - n, e.may);
+      if (m < 1) break;
+      given.push({ ...e, soldiers: m });
+      n += m;
+      strike += m * e.warmth * input.each;
+    }
+    if (!(strike > recovery) && !(strike >= input.hold(key))) return { key, edges, full, strike: 0, recovery };
+    left -= n;
+    return { key, edges: edges.map((e, i) => given[i] ?? e), full, strike, recovery };
+  });
+  return { front, lead, room, harriers, cut, waiting: Math.max(0, left - harriers) };
+}
+
+/** The strike per second on each cell struck in `plan`, in the aim's order. */
+export const struckIn = (plan: StrikePlan): Record<string, number> => Object.fromEntries(plan.front.filter((c) => c.strike > 0).map((c) => [c.key, c.strike]));
+
+/** Where the soldiers would strike, as a building's site reads it: the orders' `aim` and `rally`, and the cells' levels the warmth is read at (none built up when absent). */
+export interface Sights {
+  readonly aim: Aim;
+  readonly rally: string | null;
+  readonly levels?: CellLevels;
+}
+
+/** The front cells of `cells` in the aim's order (`strikePlan`'s, every edge full): the first is the cell the aim points at. */
+export const strikeOrder = (shell: Shell, cells: Cells, { aim, rally, levels = {} }: Sights): string[] =>
+  ranked(shell, cells, edgesOf(shell, cells, warmthOf(shell, cells, levels), frontOf(shell, cells), 1), aim, rally).map((c) => c.key);

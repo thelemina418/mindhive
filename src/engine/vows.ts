@@ -2,12 +2,12 @@
  * The vows (spec 06, Vows): hardships the next attempt is bound to for a
  * larger bounty, taken and set aside in the bivouac once two shells have
  * fallen, and bound from leaving it until the swarm. Each is seen on the map:
- * Adamant's ground recovers faster (fewer notches), Unwalled places and raises no fort,
+ * Adamant's ground recovers faster (fewer notches), Unwalled's cells just taken start with no walls,
  * Ascesis starts and hatches a smaller brood. What each does is read here, so
  * `play`, leaving the bivouac and the readouts share one rule. Pure.
  */
 import { TUNING } from './tuning';
-import { inBivouac, VOWS, type BuildingKind, type GameState, type VowId } from './state';
+import { inBivouac, VOWS, type GameState, type VowId } from './state';
 
 /** Whether `vow` is one of the vows. */
 export const isVowId = (vow: unknown): vow is VowId => (VOWS as readonly unknown[]).includes(vow);
@@ -43,11 +43,11 @@ export const vowBounty = (vows: readonly VowId[]): number => TUNING.vows.bounty 
 /** What `vows` multiply the shell's recovery by: Adamant's `vows.recovery`, else 1. */
 export const vowRecovery = (vows: readonly VowId[]): number => (vows.includes('adamant') ? TUNING.vows.recovery : 1);
 
+/** Whether a cell the hive has just taken starts with no walls: under Unwalled (spec 06, Vows; ADR 0023). */
+export const unwalled = (vows: readonly VowId[]): boolean => vows.includes('unwalled');
+
 /** What `vows` multiply the brood by, at the start and in the hatching: Ascesis's `vows.brood`, else 1. */
 export const vowBrood = (vows: readonly VowId[]): number => (vows.includes('ascesis') ? TUNING.vows.brood : 1);
-
-/** Whether `vows` forbid `kind` to be placed or raised: Unwalled forbids forts. */
-export const forbids = (vows: readonly VowId[], kind: BuildingKind): boolean => kind === 'fort' && vows.includes('unwalled');
 
 /** One vow as the bivouac's panel reads it: its name, what it does, whether it is taken, and what it multiplies the bounty by. */
 export interface VowReadout {
@@ -62,7 +62,7 @@ const NAMES: Readonly<Record<VowId, string>> = { adamant: 'Adamant', unwalled: '
 
 const EFFECTS: Readonly<Record<VowId, () => string>> = {
   adamant: () => `shell recovery ×${TUNING.vows.recovery}`,
-  unwalled: () => 'no fort placed or raised',
+  unwalled: () => 'no walls on a cell just taken',
   ascesis: () => `brood ×${TUNING.vows.brood}`,
 };
 

@@ -9,18 +9,23 @@ import { changedPlan, mayBegin } from './plan';
 import { breatherLength } from './breather';
 import { showsOpening } from './opening';
 import { showsCarried } from './carried';
+import { showsBeganAgain } from './began-again';
 import { mayRead } from './grimoire';
-import { mayCastes, mayNurses, mayPush } from './orders';
+import { mayAim } from './orders';
+import { mayOnlyUsable, mayCastes, mayFirst, mayMoveBees, mayWant } from './caste-mix';
 import { mayRally } from './rally';
 import { mayMove, mayPlace, mayTakeDown } from './placement';
 import { mayBuyLevel, mayBuyPoint } from './buying';
+import { mayOrderLevel, mayUnorderLevel } from './build-up';
+import { mayTrain, mayTraining } from './champions';
+import { mayKeep } from './walls';
 import { showsSwarm } from './swarm';
 import { mayChoose } from './bivouac';
 import { mayBuyPower } from './queen';
 import { maySetAsideVow, mayTakeVow } from './vows';
 import { mayArchive, mayCreate, mayIntend, mayReattune, mayRename, mayRestore } from './habits';
 import type { Action } from './action';
-import { inBivouac, type GameState } from './state';
+import { inBivouac, isSheet, type GameState } from './state';
 
 /**
  * What an action waits for (GLOSSARY.md, Tending): the end of focus or a
@@ -80,17 +85,28 @@ const RULES: { readonly [T in Action['type']]: Rule<T> } = {
   show: { waits: ANY, legal: always },
   setOverrun: { waits: ANY, legal: always },
   setMute: { waits: ANY, legal: always },
+  setSheet: { waits: ANY, legal: (_, a) => isSheet(a.sheet) },
   seeOpening: { waits: ANY, legal: (s) => showsOpening(s) },
   seeCarried: { waits: ANY, legal: (s) => showsCarried(s) },
+  seeBeganAgain: { waits: ANY, legal: (s) => showsBeganAgain(s) },
   readEntry: { waits: ANY, legal: (s, a) => mayRead(s, a.concept) },
   setCastes: { waits: TENDING, legal: (s, a) => mayCastes(s, a.soldiers) },
-  setNurses: { waits: TENDING, legal: (s, a) => mayNurses(s, a.nurses) },
-  setPush: { waits: TENDING, legal: (s, a) => mayPush(s, a.push) },
+  setOnlyUsable: { waits: TENDING, legal: (s, a) => mayOnlyUsable(s, a.onlyUsable) },
+  setWant: { waits: TENDING, legal: (s, a) => mayWant(s, a.caste, a.want) },
+  setFirst: { waits: TENDING, legal: (s, a) => mayFirst(s, a.caste) },
+  moveBees: { waits: TENDING, legal: (s, a) => mayMoveBees(s, a.caste, a.bees) },
+  setAim: { waits: TENDING, legal: (s, a) => mayAim(s, a.aim) },
   setRally: { waits: TENDING, legal: (s, a) => mayRally(s, a.rally) },
   place: { waits: TENDING, legal: (s, a) => mayPlace(s, a.kind, a.cell) },
   moveBuilding: { waits: TENDING, legal: (s, a) => mayMove(s, a.from, a.to) },
   takeDown: { waits: TENDING, legal: (s, a) => mayTakeDown(s, a.cell) },
-  buyLevel: { waits: TENDING, legal: (s, a) => mayBuyLevel(s, a.kind) },
+  orderLevel: { waits: TENDING, legal: (s, a) => mayOrderLevel(s, a.cell) },
+  unorderLevel: { waits: TENDING, legal: (s, a) => mayUnorderLevel(s, a.cell) },
+  setTraining: { waits: TENDING, legal: (s, a) => mayTraining(s, a.on) },
+  setKeep: { waits: TENDING, legal: (s, a) => mayKeep(s, a.keep) },
+  // By hand in tending only: in a session the tick box trains.
+  train: { waits: TENDING, legal: (s) => mayTrain(s) },
+  buyLevel: { waits: TENDING, legal: (s, a) => mayBuyLevel(s, a.kind, a.levels) },
   buyPoint: { waits: TENDING, legal: (s) => mayBuyPoint(s) },
   // As Begin focus: tending, with the reports answered and closed.
   swarm: { waits: SETTLED, legal: (s) => showsSwarm(s) },

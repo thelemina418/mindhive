@@ -1,89 +1,99 @@
+/*
+ * The sheet (ADR 0024; DESIGN.md, the sheet): a plain matte
+ * sheet, dark ink, honey and paint for the hive, each shell her own cold hue
+ * (set on the map from sigils.ts). Every colour token is here, each with its
+ * value on the light sheet and on the dark one. The sheet follows the system's
+ * setting unless the player picks one in the Almanac's settings, which sets
+ * `data-sheet` on the root (sheet.ts). `sheet.test.ts` holds every pair of
+ * text and ground to WCAG AA on both sheets.
+ */
 :root {
-  --ground: #0b0a08;
-  --gold: #c9a45c;
-  /* The hive's colours (The Side Rule): its honey (its walls and teeth on the front), the wax of its comb, and the brood-dark of its buildings and bees. Each shell's own hue is set on the map from sigils.ts. */
-  --hive: #f1e3b4;
-  --wax: #a0742f;
-  --brood: #2a1806;
+  color-scheme: light dark;
+  --ground: light-dark(#f4efe2, #1c1a16);
+  --ink: light-dark(#22201c, #efe8d6);
+  /* Soft ink: captions, effects, what is unavailable. */
+  --soft: light-dark(#5e584c, #a69e8c);
+  /* The hive's two (hue means side): honey for its cells and the one control that is on, paint for its bees and the Heart. */
+  --honey: #e8a316;
+  --paint: light-dark(#d9542b, #e0603a);
+  /* Marks drawn on honey, and on her ground: the same on both sheets, as the honey and her hue are. */
+  --on-honey: #22201c;
+  --on-her: #f4efe2;
+  /* The ink thinned, never a second ink: a ruled line between groups, an unavailable control's outline, the pencil ring. */
+  --rule: color-mix(in srgb, var(--ink) 22%, transparent);
+  --faint: color-mix(in srgb, var(--ink) 45%, transparent);
+  --pencil: color-mix(in srgb, var(--ink) 85%, transparent);
+  /* A caption: small spaced capitals. */
+  --caption: 0.6875rem;
+  --caption-track: 0.14em;
+  scrollbar-color: var(--soft) transparent;
+  scrollbar-width: thin;
+}
+
+:root[data-sheet='light'] {
+  color-scheme: light;
+}
+
+:root[data-sheet='dark'] {
   color-scheme: dark;
 }
 
 body {
   margin: 0;
   background: var(--ground);
-  color: var(--gold);
-  /* The symbol faces first: their unicode-ranges hold only the symbols (fonts.css), so words fall through to EB Garamond, the one text face. */
-  font-family: 'Noto Sans Symbols', 'Noto Sans Symbols 2', 'EB Garamond', Georgia, serif;
-  font-size: 1rem;
+  color: var(--ink);
+  /* The symbol faces first: their unicode-ranges hold only the symbols (fonts.css), so words fall through to Jost, the one text face. */
+  font-family: 'Noto Sans Symbols', 'Noto Sans Symbols 2', 'Jost', 'Century Gothic', sans-serif;
+  font-size: 0.9375rem;
   font-weight: 400;
   /* A set leading, so a symbol face's tall metrics never open a line wider than its words' (a tile with ☽ stood taller than one without). */
   line-height: 1.35;
-  /* EB Garamond's figures are old-style by default; lining figures read as numbers on a readout. A feature setting, so it holds under every rule's tabular-nums. */
-  font-feature-settings: 'lnum';
+  /* Every figure lining and tabular, so a count ticks without its line moving. */
+  font-variant-numeric: tabular-nums lining-nums;
 }
 
-/* One face, one weight: headings take the body's, and a view's title is a label. */
+/* One face: headings take the body's, a step heavier; a view's title is a caption. */
 h1,
 h2,
 h3,
 th {
   font: inherit;
-  font-weight: normal;
+  font-weight: 500;
+}
+
+h1 {
+  font-size: 1.5rem;
+  line-height: 1.2;
+  text-wrap: balance;
 }
 
 h2 {
-  font-size: 0.8rem;
-  font-variant-caps: small-caps;
-  letter-spacing: 0.05em;
+  font-size: var(--caption);
+  letter-spacing: var(--caption-track);
+  text-transform: uppercase;
+  color: var(--soft);
 }
 
+/* No italic is bundled: emphasis is weight. */
+em,
+i,
+cite {
+  font-style: normal;
+}
+
+em {
+  font-weight: 500;
+}
+
+/* The parts the browser draws take the sheet's colours: selection is honey, as a highlighter's; the caret is ink. */
 ::selection {
-  background: var(--gold);
-  color: var(--ground);
+  background: var(--honey);
+  color: var(--on-honey);
 }
 
-/* Every control is engraved: gold serif on the ground, a thin gold rule, square corners. */
-button {
-  font: inherit;
-  color: inherit;
-  background: transparent;
-  border: 1px solid var(--gold);
-  border-radius: 0;
-  padding: 0.2rem 0.75rem;
-  cursor: pointer;
-}
-
-/*
- * The state grammar (philosophy, Look; DESIGN.md, The State Rule): a muted
- * outline is unavailable, a clear outline available, a faint gold wash pointed
- * at, and a solid gold fill with near-black text selected or on. The fill means
- * only "this one is on". One gold: the wash is the gold at low strength, never
- * a second gold. No shadows.
- */
-button:hover {
-  background-color: color-mix(in srgb, var(--gold) 12%, transparent);
-}
-
-button:active {
-  background-color: color-mix(in srgb, var(--gold) 22%, transparent);
-}
-
-button[aria-pressed='true'] {
-  background-color: var(--gold);
-  border-color: var(--gold);
-  color: var(--ground);
-}
-
-/* Unavailable: the muted outline, the words dimmed with it, no wash. */
-button:disabled {
-  opacity: 0.4;
-  cursor: default;
-  background-color: transparent;
-}
-
-/* Selected and waiting (the chosen push in focus): still filled, as muted as the rest. */
-button[aria-pressed='true']:disabled {
-  background-color: var(--gold);
+input,
+textarea {
+  caret-color: var(--ink);
 }
 
 /* Named for a screen reader, kept out of sight: a view heading the bar's view button already shows. */
@@ -99,105 +109,14 @@ button[aria-pressed='true']:disabled {
   border: 0;
 }
 
-:focus-visible {
-  outline: 1px solid var(--gold);
-  outline-offset: 2px;
-}
-
-/* A disclosure's summary is a control in its own right: the serif label, a drawn line chevron in place of the browser's triangle, turning down when open. */
-summary {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  cursor: pointer;
-  list-style: none;
-}
-
-summary::-webkit-details-marker {
-  display: none;
-}
-
-summary::before {
-  content: '';
-  width: 0.4em;
-  height: 0.4em;
-  border-right: 1px solid var(--gold);
-  border-bottom: 1px solid var(--gold);
-  transform: rotate(-45deg);
-}
-
-details[open] > summary::before {
-  transform: rotate(45deg);
-}
-
-/*
- * Every form field is engraved, once for the whole app: the ground behind it, a
- * 1px gold rule, square corners, the serif, a gold caret. No browser chrome is
- * left: a select's arrow is a drawn line chevron, a number has no spinner.
- */
-input,
-select,
-textarea {
-  box-sizing: border-box;
-  min-height: 2rem;
-  margin: 0;
-  padding: 0.2rem 0.5rem;
-  font: inherit;
-  font-variant-numeric: tabular-nums;
-  color: var(--gold);
-  background-color: var(--ground);
-  border: 1px solid var(--gold);
-  border-radius: 0;
-  caret-color: var(--gold);
-  appearance: none;
-}
-
-input::placeholder,
-textarea::placeholder {
-  color: var(--gold);
-  opacity: 0.5;
-}
-
-/* A select's chevron: two gold strokes, drawn, at the right of the field. */
-select {
-  padding-right: 1.75rem;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M0.5 0.5 L5 5 L9.5 0.5' fill='none' stroke='%23c9a45c' stroke-width='1'/%3E%3C/svg%3E");
-  background-repeat: no-repeat;
-  background-position: right 0.6rem center;
-  background-size: 0.65rem 0.4rem;
-  cursor: pointer;
-}
-
-select option {
-  color: var(--gold);
-  background-color: var(--ground);
-}
-
-input[type='number'] {
-  -moz-appearance: textfield;
-}
-
-input[type='number']::-webkit-inner-spin-button,
-input[type='number']::-webkit-outer-spin-button {
-  -webkit-appearance: none;
-  margin: 0;
-}
-
-input:disabled,
-select:disabled,
-textarea:disabled {
-  opacity: 0.4;
-  cursor: default;
-}
-
 .readout {
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: tabular-nums lining-nums;
 }
 
-/* Why a control waits (a taken name, a planet fixed until the bivouac): inline at the label size, never a tooltip. */
+/* Why a control waits (a taken name, a planet fixed until the bivouac): inline, in soft ink, never a tooltip. */
 .refusal {
   font-size: 0.8rem;
-  opacity: 0.72;
+  color: var(--soft);
 }
 
 .save {

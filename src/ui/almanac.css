@@ -1,19 +1,20 @@
-/* The Almanac: its frame, stats, chart, habits and history. Tokens are on :root in style.css; form fields are engraved once, in style.css; the habits' rows are in habits.css and the day view in dayview.css. */
+/* The Almanac: its frame, its focus time, its planets and its bars. Tokens are on :root in style.css; form fields are drawn once, in controls.css; the 30-day chart is in almanac-marks.css, the habits' rows and the history in habits.css and the day view in dayview.css. */
 
-/* The label size (spec 09, Type): small caps, quieter than the body. The Almanac's labels, column heads and section heads. */
+/* The caption (DESIGN.md, Typography): capitals, tracked, quieter than the body. The Almanac's labels, column heads and section heads. */
 .almanac .label,
 .almanac .chart-max,
 .almanac .chart-axis,
 .almanac h3,
 .almanac .history th,
 .almanac .save summary {
-  font-size: 0.8rem;
-  font-variant-caps: small-caps;
-  letter-spacing: 0.05em;
-  opacity: 0.72;
+  font-size: var(--caption);
+  font-weight: 500;
+  letter-spacing: var(--caption-track);
+  text-transform: uppercase;
+  color: var(--soft);
 }
 
-/* A faint engraved rule across a block's top: a hairline of gold at 0.3, the bar's edge weight. */
+/* A ruled line across a block's top, the bar's edge weight. */
 .almanac .habit::before,
 .almanac .save::before,
 .almanac .clear-save::before,
@@ -23,19 +24,15 @@
   top: 0;
   left: 0;
   right: 0;
-  border-top: 1px solid var(--gold);
-  opacity: 0.3;
+  border-top: 1px solid var(--rule);
 }
 
-/* A quiet control: no rule at rest and quieter than the gold; the rule shows on hover, as a readout's does. */
+/* A quiet control: no outline at rest, its words underlined so it still reads as one; the pencil ring shows on hover, as on any control. */
 button.quiet {
   border-color: transparent;
-  opacity: 0.72;
-}
-
-button.quiet:hover {
-  opacity: 1;
-  border-color: var(--gold);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.25em;
 }
 
 /*
@@ -63,143 +60,198 @@ button.quiet:hover {
   max-width: 30rem;
 }
 
-/* The focus time as a whole: labelled pairs, the label in small caps, the number tabular beside it. */
-.almanac .stats h3 {
+/*
+ * The focus time as a whole, in the hive's idiom (#407, item 7). The group
+ * sits under its caption with its one fact beside it (the session count and
+ * the longest session, DESIGN.md, The Ruled Line Rule); the three totals are
+ * ledger figures, as the strip's honey and bees are.
+ */
+.almanac .group-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 0.375rem;
+  border-bottom: 1px solid var(--rule);
   margin-bottom: 0.75rem;
+}
+
+.almanac .group-head h3 {
+  margin: 0;
+}
+
+.almanac .stat-counts {
+  display: flex;
+  gap: 1rem;
+}
+
+.almanac .stat-counts .stat {
+  flex-direction: row;
+  align-items: baseline;
+  gap: 0.375rem;
+}
+
+.almanac .stat-counts .value {
+  font-size: 0.875rem;
 }
 
 .almanac .stat-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
-  gap: 0.35rem 1.5rem;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem 1.5rem;
 }
 
 .almanac .stat {
   display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 0.75rem;
-  font-variant-numeric: tabular-nums;
+  flex-direction: column;
+  gap: 0.125rem;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.almanac .stat .value {
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+/* A total: the strip's ledger figure, the day's the heaviest, the number that matters (The One Face Rule). */
+.almanac .stat.total .value {
+  font-size: clamp(1.5rem, 6.5vw, 1.875rem);
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+}
+
+.almanac .stat.total:last-child .value {
+  font-weight: 600;
+}
+
+/* A planet's symbol: ink, never soft, and large enough to tell from its neighbours on both sheets. */
+.planet-symbol {
+  display: inline-block;
+  font-size: 1.0625rem;
+  font-weight: 400;
+  letter-spacing: 0;
+  line-height: 1;
+  color: var(--ink);
+  vertical-align: -0.06em;
 }
 
 /*
- * The 30-day chart: a gold line per day on a 1px baseline, scaled to the
- * fullest day, whose minutes label the top over a faint hairline. Today stands
- * at full strength; every other day is quieter. Line work, never a fill, and no
- * hue.
+ * Each planet's time, a row of the panel's grammar (DESIGN.md, The Row
+ * Rule): its symbol and name, a bar against the fullest planet, its time; the
+ * names, bars and counts each in one column down the group.
  */
-.almanac .chart {
-  margin: 1rem 0 0;
+.almanac .planets {
+  margin-top: 1.125rem;
 }
 
-.almanac .chart figcaption {
-  display: block;
-  margin-bottom: 0.35rem;
+.almanac .planets h3 {
+  margin: 0 0 0.25rem;
 }
 
-.almanac .chart-plot {
-  position: relative;
-  padding-top: 1.25rem;
-}
-
-/* The top of the scale: a hairline at the fullest day's height, faint, so the label above it reads as its value. */
-.almanac .chart-plot::before {
-  content: '';
-  position: absolute;
-  top: 1.25rem;
-  left: 0;
-  right: 0;
-  border-top: 1px solid var(--gold);
-  opacity: 0.25;
-}
-
-.almanac .chart-max {
-  position: absolute;
-  top: 0;
-  left: 0;
-  line-height: 1.1rem;
-  font-variant-numeric: tabular-nums;
-}
-
-.almanac .chart-bars {
-  box-sizing: border-box;
-  height: 5rem;
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  border-bottom: 1px solid var(--gold);
-}
-
-.almanac .chart-bars i {
-  width: 0;
-  min-height: 0.2rem;
-  border-left: 3px solid var(--gold);
-  opacity: 0.6;
-}
-
-.almanac .chart-bars i.today {
-  opacity: 1;
-}
-
-/* A day with no time: a short tick on the baseline, dimmer still, so the chart reads as days. */
-.almanac .chart-bars i.empty {
-  border-left-width: 1px;
-  opacity: 0.35;
-}
-
-.almanac .chart-bars i.today.empty {
-  opacity: 1;
-}
-
-/* Each day is a button the full height of the plot, its line at the foot; the day shown in the day view is outlined. */
-.almanac .chart-bars .chart-day {
-  height: 100%;
-  width: 3%;
-  padding: 0;
-  border: 0;
-  background: none;
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  cursor: pointer;
-}
-
-.almanac .chart-bars .chart-day:hover i,
-.almanac .chart-bars .chart-day:focus-visible i {
-  opacity: 0.85;
-}
-
-.almanac .chart-bars .chart-day.shown i {
-  opacity: 1;
-  outline: 1px solid var(--gold);
-  outline-offset: 2px;
-}
-
-.almanac .chart-axis {
-  display: flex;
-  justify-content: space-between;
-  margin-top: 0.25rem;
-}
-
-.almanac .habits {
+.almanac .planet-rows {
   list-style: none;
   margin: 0;
   padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 1.5rem;
 }
 
-.almanac .habit {
-  position: relative;
+.almanac .planet-rows .stat {
   display: grid;
-  grid-template-columns: 5rem minmax(0, 1fr);
+  grid-template-columns: 6.5rem minmax(2rem, 1fr) 4.5rem;
   align-items: center;
-  gap: 0.5rem 1rem;
-  padding-top: 1rem;
+  column-gap: 0.75rem;
+  height: 1.625rem;
 }
 
-.almanac .habit p {
-  grid-column: 1 / -1;
-  margin: 0;
+/* The planet's name in ink, a name's weight, as a row of the panel names its caste. */
+.almanac .planet-rows .label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.875rem;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--ink);
+}
+
+.almanac .planet-rows .planet-symbol {
+  width: 1.125rem;
+  text-align: center;
+}
+
+.almanac .planet-rows .value {
+  text-align: right;
+  font-size: 0.875rem;
+}
+
+/*
+ * A bar of focus time: the panel's faint track, filled from the left in
+ * honey in an ink edge, the planet's own line pattern laid over the honey in
+ * the ink drawn on honey. A bar whose count has met its room (a day's
+ * intention) has its end marked.
+ */
+.almanac .focus-bar {
+  position: relative;
+  display: block;
+  height: 0.625rem;
+  background: color-mix(in srgb, var(--ink) 13%, transparent);
+}
+
+.almanac .focus-bar .hatched {
+  position: absolute;
+  inset: 0 auto 0 0;
+  box-sizing: border-box;
+  background: var(--honey);
+  outline: 1px solid var(--on-honey);
+  outline-offset: -1px;
+}
+
+.almanac .focus-bar .hatched[style*='width: 0%'] {
+  outline: 0;
+}
+
+.almanac .hatched::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--on-honey);
+  mask-image: var(--hatch);
+  mask-repeat: repeat;
+}
+
+.almanac .focus-bar[data-over]::after {
+  content: '';
+  position: absolute;
+  top: -0.1875rem;
+  bottom: -0.1875rem;
+  right: -1.5px;
+  border-right: 2px solid var(--ink);
+}
+
+/* Each planet's line pattern, the day view's (DayView.tsx): drawn shapes, no colour of their own. */
+.almanac [data-planet='Saturn'] {
+  --hatch: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='6' height='6'><path d='M0 0.5H6M0.5 0V6' stroke='black' stroke-width='0.9' fill='none'/></svg>");
+}
+
+.almanac [data-planet='Jupiter'] {
+  --hatch: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='4' height='6'><path d='M1 0V6' stroke='black' stroke-width='0.9' fill='none'/></svg>");
+}
+
+.almanac [data-planet='Mars'] {
+  --hatch: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='5' height='5'><path d='M-1 6L6 -1M-1 1L1 -1M4 6L6 4' stroke='black' stroke-width='1.2' fill='none'/></svg>");
+}
+
+.almanac [data-planet='Sun'] {
+  --hatch: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='3.5' height='3.5'><circle cx='1' cy='1' r='0.75'/><circle cx='2.75' cy='2.75' r='0.75'/></svg>");
+}
+
+.almanac [data-planet='Venus'] {
+  --hatch: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='5'><path d='M0 2.5Q2.5 0 5 2.5T10 2.5' stroke='black' stroke-width='0.9' fill='none'/></svg>");
+}
+
+.almanac [data-planet='Mercury'] {
+  --hatch: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='6' height='5'><path d='M0 4L3 1L6 4' stroke='black' stroke-width='0.9' fill='none'/></svg>");
+}
+
+.almanac [data-planet='Moon'] {
+  --hatch: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='6' height='5'><path d='M0 2.5H6' stroke='black' stroke-width='0.9' fill='none'/></svg>");
 }

@@ -7,7 +7,7 @@ import { fallen } from './front';
 import { rolls, toSeed } from './rng';
 import { highestFallen } from './ladder';
 import { shellAt, shellOf, type ShellId } from './shells';
-import { attempt, inBivouac, type Defeat, type GameState, type Orders } from './state';
+import { attempt, inBivouac, unmarked, type Defeat, type GameState, type Orders } from './state';
 import { noteFlags } from './grimoire';
 
 /**
@@ -28,15 +28,14 @@ export function nextUp(defeats: readonly Defeat[]): ShellId {
 /** The seed of the next attempt's layout, derived purely from the last: the first roll of its generator. */
 export const nextSeed = (seed: number): number => toSeed(rolls(seed)() * 2 ** 32);
 
-/** `orders` with the rally marker cleared when its cell is not on `cells`. */
-export const rallyOn = (orders: Orders, cells: GameState['map']['cells']): Orders =>
-  orders.rally !== null && !Object.hasOwn(cells, orders.rally) ? { ...orders, rally: null } : orders;
+/** `orders` with the rally marker cleared when its cell is not on `cells`, and an aim of `rally` with it (`unmarked`). */
+export const rallyOn = (orders: Orders, cells: GameState['map']['cells']): Orders => (orders.rally !== null && !Object.hasOwn(cells, orders.rally) ? unmarked(orders) : orders);
 
 /**
  * `state` swarmed: the attempt cleared, the vows it was bound to ended, and the
  * bivouac opened with the next shell up chosen, laid out from a seed derived
  * from the last, and no vows. Jelly, the ladder, habits, history, planet
- * time and the orders are kept, and the buildings and sites cleared; tribute stops, as the
+ * time and the orders are kept (the build-up order emptied), and the buildings and sites cleared; tribute stops, as the
  * chosen shell stands. The Grimoire's Swarm appears, and its Vow with the
  * first bivouac to show the vows.
  */
@@ -53,6 +52,6 @@ export function swarm(state: GameState): GameState {
     bivouac: { shell, vows: [] },
     // Any planet holding no habit may take one in the bivouac: the record of planets held starts again.
     heldSinceBivouac: [],
-    orders: rallyOn(state.orders, cleared.map.cells),
+    orders: rallyOn({ ...state.orders, buildUp: [] }, cleared.map.cells),
   }, ['Swarm', 'Vow']);
 }

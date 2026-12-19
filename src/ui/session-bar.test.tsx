@@ -54,12 +54,6 @@ const click = async (el: Element | null) => {
   el.dispatchEvent(new MouseEvent('click', { bubbles: true }));
   await Promise.resolve();
 };
-const input = async (el: Element | null, value: string) => {
-  if (!el) throw new Error('no such field');
-  (el as HTMLInputElement).value = value;
-  el.dispatchEvent(new Event('input', { bubbles: true }));
-  await Promise.resolve();
-};
 const sheet = (root: Element) => root.querySelector('[role="dialog"][aria-label="Begin focus"]');
 const clock = (root: Element) => root.querySelector('[role="timer"]')?.textContent ?? null;
 /** Every form control drawn enabled, by its label or text. */
@@ -83,7 +77,7 @@ describe('Begin focus (spec 03, Focus session)', () => {
   it('starts the plan at once when it is complete, and keeps it between sessions', async () => {
     const app = play(writing());
     await click(buttonNamed(app.root, 'Begin focus'));
-    await click(buttonNamed(sheet(app.root)!, '50'));
+    await click(buttonNamed(sheet(app.root)!, '50 min'));
     await click(buttonNamed(sheet(app.root)!, 'Begin'));
     expect(app.host.state.value.session).toMatchObject({ mode: 'focus', habit: 'h1', minutes: 50 });
     app.pass(MIN);
@@ -98,66 +92,9 @@ describe('Begin focus (spec 03, Focus session)', () => {
   });
 });
 
-describe('the Begin focus sheet (spec 03, Habits; Focus session)', () => {
-  it('offers the presets, custom, untimed and no habit', async () => {
-    const { root } = play(writing());
-    await click(buttonNamed(root, 'Begin focus'));
-    const segments = [...sheet(root)!.querySelectorAll('.segments button')].map((b) => b.textContent);
-    expect(segments).toEqual(['25', '50', '90', 'custom', 'untimed']);
-    const habits = [...sheet(root)!.querySelectorAll('select[name="habit"] option')].map((o) => o.textContent);
-    expect(habits).toEqual(['No habit', 'Writing · ☽']);
-  });
-
-  it('takes a custom length from 10 to 180 minutes, and no other', async () => {
-    const app = play(writing());
-    await click(buttonNamed(app.root, 'Begin focus'));
-    await click(buttonNamed(sheet(app.root)!, 'custom'));
-    const minutes = sheet(app.root)!.querySelector('input[name="minutes"]');
-    for (const [typed, ready] of [['9', false], ['181', false], ['10', true], ['180', true]] as const) {
-      await input(minutes, typed);
-      expect(buttonNamed(sheet(app.root)!, 'Begin')!.disabled, typed).toBe(!ready);
-    }
-    await click(buttonNamed(sheet(app.root)!, 'Begin'));
-    expect(app.host.state.value.session).toMatchObject({ mode: 'focus', minutes: 180 });
-  });
-
-  it('begins untimed, on no habit', async () => {
-    const app = play(writing());
-    await click(buttonNamed(app.root, 'Begin focus'));
-    await input(sheet(app.root)!.querySelector('select[name="habit"]'), '');
-    await click(buttonNamed(sheet(app.root)!, 'untimed'));
-    await click(buttonNamed(sheet(app.root)!, 'Begin'));
-    expect(app.host.state.value.session).toMatchObject({ mode: 'focus', habit: null, minutes: null });
-  });
-
-  it('offers a new habit only the planets free to take one, ☉ among them', async () => {
-    const { root } = play(writing());
-    await click(buttonNamed(root, 'Begin focus'));
-    await click(buttonNamed(sheet(root)!, '+ New habit'));
-    const planets = [...sheet(root)!.querySelectorAll('select[name="planet"] option')].map((o) => o.getAttribute('value'));
-    expect(planets).not.toContain('Moon');
-    expect(planets).toContain('Sun');
-    expect(planets).toHaveLength(6);
-  });
-
-  it('refuses a name another habit has, saying why, and makes a new one on Begin', async () => {
-    const app = play(writing());
-    await click(buttonNamed(app.root, 'Begin focus'));
-    await click(buttonNamed(sheet(app.root)!, '+ New habit'));
-    await input(sheet(app.root)!.querySelector('input[name="name"]'), ' writing ');
-    expect(sheet(app.root)!.querySelector('.refusal')?.textContent).toBe('A habit already has that name');
-    expect(buttonNamed(sheet(app.root)!, 'Begin')!.disabled).toBe(true);
-    await input(sheet(app.root)!.querySelector('input[name="name"]'), 'Reading');
-    await input(sheet(app.root)!.querySelector('select[name="planet"]'), 'Sun');
-    await click(buttonNamed(sheet(app.root)!, 'Begin'));
-    expect(app.host.state.value.habits.at(-1)).toMatchObject({ name: 'Reading', planet: 'Sun' });
-    expect(app.host.state.value.session).toMatchObject({ mode: 'focus', habit: 'h2' });
-  });
-});
-
 describe('the focus screen (spec 03, Focus session)', () => {
   /** In a session on Writing for `minutes` (null: untimed), begun through the sheet. */
-  async function focusing(minutes: '25' | '50' | 'untimed', state = writing()) {
+  async function focusing(minutes: '25 min' | '50 min' | 'untimed', state = writing()) {
     const app = play(state);
     await click(buttonNamed(app.root, 'Begin focus'));
     await click(buttonNamed(sheet(app.root)!, minutes));
@@ -177,29 +114,29 @@ describe('the focus screen (spec 03, Focus session)', () => {
     return app;
   }
 
-  it("enables nothing but the clock (pause), End, the map's Fit and, once disclosed, the views", async () => {
-    const app = await focusing('25');
+  it("enables nothing but the clock (pause), End, the map's Fit and, once disclosed, the screens", async () => {
+    const app = await focusing('25 min');
     // Fit is the view's, never a tending control: zoom and pan are never locked by the mode (#298).
     expect(enabled(app.root)).toEqual(['Pause', 'End', 'Fit']);
-    // The tending controls are drawn, disabled.
-    for (const name of ['Begin focus', 'Change plan']) expect(buttonNamed(app.root, name)?.disabled).toBe(true);
+    // The session's control holds the clock, the plan and End alone (#368): Begin focus and its plan's mark give their place to them.
+    expect([...app.root.querySelectorAll('.session-bar button')].map((b) => b.getAttribute('aria-label') ?? b.textContent?.trim())).toEqual(['Pause', 'End']);
     expect(app.root.querySelector('.plan')?.textContent).toBe('Writing ☽ · 25 min');
     const again = await disclosedFocus(app);
-    // A breather banked: Take breather is drawn too, disabled.
-    for (const name of ['Begin focus', 'Change plan', 'Take breather · 5 min']) expect(buttonNamed(again.root, name)?.disabled).toBe(true);
-    // The Almanac is disclosed once a session has ended, and the Buildings section once the honey reached a building, its controls disabled: viewing is never locked by the mode of play (#296, #301, #322).
-    expect(enabled(again.root)).toEqual(['Pause', 'End', 'Hive', 'Almanac', 'Grimoire', 'Fit']);
+    // A breather banked: it waits for tending, and is not drawn in the session.
+    expect([...again.root.querySelectorAll('.session-bar button')].map((b) => b.getAttribute('aria-label') ?? b.textContent?.trim())).toEqual(['Pause', 'End']);
+    // The Almanac is disclosed once a session has ended, and the panel's groups stay, their controls gone (#386): viewing is never locked by the mode of play (#296, #301, #322).
+    expect(enabled(again.root)).toEqual(['Hive', 'Almanac', 'Grimoire', 'Pause', 'End', 'Fit']);
   });
 
   it('keeps the map and the Inspector live', async () => {
-    const app = await focusing('25');
+    const app = await focusing('25 min');
     await click(app.root.querySelector('[data-cell]'));
     app.redraw();
     expect(app.root.querySelector('[aria-label="Inspector"]')).not.toBeNull();
   });
 
   it('counts a planned session down, and pauses and resumes from the clock', async () => {
-    const app = await focusing('25');
+    const app = await focusing('25 min');
     app.pass(MIN);
     expect(clock(app.root)).toBe('24:00');
     await click(buttonNamed(app.root, 'Pause'));
@@ -221,7 +158,7 @@ describe('the focus screen (spec 03, Focus session)', () => {
   });
 
   it('with Overrun on, runs a planned session on past its length, counting up, to 180 minutes', async () => {
-    const app = await focusing('25');
+    const app = await focusing('25 min');
     app.pass(30 * MIN);
     expect(app.host.state.value.session.mode).toBe('focus');
     expect(clock(app.root)).toBe('+5:00');
@@ -249,16 +186,16 @@ describe('the focus screen (spec 03, Focus session)', () => {
       expect(map(app.root)).not.toBeNull();
     }
 
-    it('opens the Almanac and the Grimoire during focus, the session running on and the tending controls still disabled', async () => {
-      const app = await disclosedFocus(await focusing('25'));
+    it('opens the Almanac and the Grimoire during focus, the session running on and no session beginning from them', async () => {
+      const app = await disclosedFocus(await focusing('25 min'));
       await throughTheViews(app);
       expect(app.host.state.value.session.mode).toBe('focus');
-      for (const name of ['Begin focus', 'Change plan']) expect(buttonNamed(app.root, name)?.disabled).toBe(true);
+      for (const name of ['Begin focus', 'Change plan']) expect(buttonNamed(app.root, name) ?? null).toBeNull();
       expect(buttonNamed(app.root, 'Pause')?.disabled).toBe(false);
     });
 
     it('keeps Import and Clear save to tending, Export open in every mode', async () => {
-      const app = await disclosedFocus(await focusing('25'));
+      const app = await disclosedFocus(await focusing('25 min'));
       await click(buttonNamed(app.root, 'Almanac'));
       app.redraw();
       expect(buttonNamed(app.root, 'Export')?.disabled).toBe(false);
@@ -266,7 +203,7 @@ describe('the focus screen (spec 03, Focus session)', () => {
     });
 
     it('opens the Almanac and the Grimoire during a paused focus', async () => {
-      const app = await disclosedFocus(await focusing('25'));
+      const app = await disclosedFocus(await focusing('25 min'));
       await click(buttonNamed(app.root, 'Pause'));
       app.redraw();
       await throughTheViews(app);
@@ -275,7 +212,7 @@ describe('the focus screen (spec 03, Focus session)', () => {
     });
 
     it('opens the Almanac and the Grimoire during a breather', async () => {
-      const app = await disclosedFocus(await focusing('25'));
+      const app = await disclosedFocus(await focusing('25 min'));
       await click(buttonNamed(app.root, 'End'));
       app.redraw();
       await click(buttonNamed(app.root, 'Tend'));
@@ -296,7 +233,7 @@ describe('the end of a session (spec 03, End of a session; The return report)', 
   async function writingFor25(shell?: ShellId) {
     const app = play(writing(shell));
     await click(buttonNamed(app.root, 'Begin focus'));
-    await click(buttonNamed(sheet(app.root)!, '25'));
+    await click(buttonNamed(sheet(app.root)!, '25 min'));
     await click(buttonNamed(sheet(app.root)!, 'Begin'));
     return app;
   }

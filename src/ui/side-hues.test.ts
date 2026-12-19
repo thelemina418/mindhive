@@ -1,83 +1,89 @@
 /**
- * The side hues told apart at mote size (spec 02, Design files; #307): the
- * hive's honey and every shell's own hue (`sigils.ts`), each against the
- * ground, the gold line and the honey, by CIEDE2000 colour difference. A mote
- * is a bee's mark or a tooth a few pixels across, where hue differences
- * shrink, so the floors are set well above a just-noticeable difference.
- * Only one shell is ever on the map, so the shells' hues are not judged
- * against each other.
+ * The side hues (ADR 0024, Hue means side; #366): the hive is warm, its honey
+ * and its paint; each shell is her own cold hue (`sigils.ts`), the same on
+ * both sheets. By CIEDE2000 colour difference every shell's hue stands well
+ * off the honey, the paint, the ink and the sheet's ground, on both sheets,
+ * so a mark a few pixels across is still told apart. Only one shell is ever
+ * on the map, so the shells' hues are not judged against each other, but for
+ * the first two a player meets. `sheet.test.ts` holds the contrast floors.
  */
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { SHELLS } from '../engine/engine';
-import { deltaE } from './colour.test-helper';
-import { GROUND, LOOKS, lookOf } from './sigils';
+import { deltaE, lab, sheetTokens, type DrawnOn } from './colour.test-helper';
+import { LOOKS, lookOf } from './sigils';
 
 const css = readFileSync(join(import.meta.dirname, 'style.css'), 'utf8');
 const design = readFileSync(join(import.meta.dirname, '../../DESIGN.md'), 'utf8');
+const tokens = sheetTokens(css);
+const SHEETS: readonly DrawnOn[] = ['light', 'dark'];
+const token = (name: string, sheet: DrawnOn): string => tokens.get(name)![sheet];
 
-/** The custom properties `:root` in style.css declares, by name. */
-const root = (): Map<string, string> => {
-  const block = css.match(/:root\s*\{([^}]*)\}/)![1]!;
-  return new Map([...block.matchAll(/--([\w-]+):\s*([^;]+);/g)].map((m) => [m[1]!, m[2]!.trim().toLowerCase()]));
+/** A colour's hue angle in CIELAB, in degrees: 0 red, 90 yellow, 180 green, 270 blue. */
+const hueAngle = (hex: string): number => {
+  const [, a, b] = lab(hex);
+  return ((Math.atan2(b, a) * 180) / Math.PI + 360) % 360;
 };
 
-/** A colour token's `#rrggbb` value as `:root` declares it. */
-const token = (name: string): string => {
-  const value = root().get(name);
-  expect(value, name).toMatch(/^#[0-9a-f]{6}$/);
-  return value!;
-};
-
-describe('the side hues on the map (spec 02; #307)', () => {
-  it('the honey stands well off the ground (ΔE00 ≥ 40) and off the gold line (ΔE00 ≥ 15)', () => {
-    expect(deltaE(token('hive'), token('ground'))).toBeGreaterThanOrEqual(40);
-    expect(deltaE(token('hive'), token('gold'))).toBeGreaterThanOrEqual(15);
+describe('the side hues (ADR 0024; #366)', () => {
+  it('the hive’s two are warm: honey and paint, between red and yellow', () => {
+    for (const sheet of SHEETS)
+      for (const warm of ['honey', 'paint']) {
+        expect(hueAngle(token(warm, sheet)), warm).toBeGreaterThan(20);
+        expect(hueAngle(token(warm, sheet)), warm).toBeLessThan(100);
+      }
   });
 
-  it('every shell’s hue stands well off the ground (ΔE00 ≥ 40)', () => {
-    for (const [id, look] of LOOKS) expect(deltaE(look.hue, token('ground')), id).toBeGreaterThanOrEqual(40);
+  it('every shell’s hue is cold: from green round through blue to violet, never between red and yellow', () => {
+    for (const [id, look] of LOOKS) {
+      expect(hueAngle(look.hue), id).toBeGreaterThan(140);
+      expect(hueAngle(look.hue), id).toBeLessThan(345);
+    }
   });
 
-  it('every shell’s hue stands off the gold line (ΔE00 ≥ 15), so none reads as the chrome', () => {
-    for (const [id, look] of LOOKS) expect(deltaE(look.hue, token('gold')), id).toBeGreaterThanOrEqual(15);
+  it.each(SHEETS)('every shell’s hue stands well off the honey and the paint on the %s sheet (ΔE00 ≥ 30)', (sheet) => {
+    for (const [id, look] of LOOKS) {
+      expect(deltaE(look.hue, token('honey', sheet)), id).toBeGreaterThanOrEqual(30);
+      expect(deltaE(look.hue, token('paint', sheet)), id).toBeGreaterThanOrEqual(30);
+    }
   });
 
-  it('every shell’s hue is told apart from the honey at mote size (ΔE00 ≥ 15)', () => {
-    for (const [id, look] of LOOKS) expect(deltaE(look.hue, token('hive')), id).toBeGreaterThanOrEqual(15);
+  it.each(SHEETS)('every shell’s hue stands off the %s sheet’s ground and its ink (ΔE00 ≥ 20), so none reads as the sheet', (sheet) => {
+    for (const [id, look] of LOOKS) {
+      expect(deltaE(look.hue, token('ground', sheet)), id).toBeGreaterThanOrEqual(20);
+      expect(deltaE(look.hue, token('ink', sheet)), id).toBeGreaterThanOrEqual(20);
+    }
   });
 
-  it('gives every named shell its own look, and the numbered shells one', () => {
+  it.each(SHEETS)('the honey and the paint are told apart, and from the %s sheet’s ground and ink (ΔE00 ≥ 20)', (sheet) => {
+    expect(deltaE(token('honey', sheet), token('paint', sheet))).toBeGreaterThanOrEqual(20);
+    for (const warm of ['honey', 'paint'])
+      for (const other of ['ground', 'ink']) expect(deltaE(token(warm, sheet), token(other, sheet)), `${warm} ${other}`).toBeGreaterThanOrEqual(20);
+  });
+
+  it('gives every named shell her own hue and look, and the numbered shells one', () => {
     expect(LOOKS.map(([id]) => id)).toEqual([...SHELLS.map((s) => s.id), 'numbered']);
     expect(lookOf({ id: 'propylaia' })).toBe(LOOKS[0]![1]);
     expect(lookOf({ id: 'shell-12' })).toBe(LOOKS.at(-1)![1]);
     for (const [id, look] of LOOKS) expect(look.sigil.length, id).toBeGreaterThan(0);
+    expect(new Set(LOOKS.map(([, look]) => look.hue)).size).toBe(LOOKS.length);
   });
 
-  it('tells Propylaia’s hue from Lilith’s at mote size (ΔE00 ≥ 20): the first two shells a player meets, back to back (#305)', () => {
+  it('tells Propylaia’s hue from Lilith’s at the size of a bee’s mark (ΔE00 ≥ 20): the first two shells a player meets, back to back (#305)', () => {
     expect(deltaE(lookOf({ id: 'propylaia' }).hue, lookOf({ id: 'lilith' }).hue)).toBeGreaterThanOrEqual(20);
-  });
-
-  it('draws the bees and buildings brood-dark, well off the wax they stand on (ΔE00 ≥ 25)', () => {
-    expect(deltaE(token('brood'), token('wax'))).toBeGreaterThanOrEqual(25);
-  });
-
-  it('style.css declares no colour token but the ground, the gold and the hive’s honey, wax and brood', () => {
-    const colours = [...root()].filter(([, v]) => v.startsWith('#')).map(([k]) => k);
-    expect(colours.sort()).toEqual(['brood', 'gold', 'ground', 'hive', 'wax']);
-    expect(GROUND).toBe(token('ground'));
   });
 
   it('records each colour in DESIGN.md as style.css and sigils.ts draw it, and no other', () => {
     const block = design.match(/^colors:\n((?: {2}.+\n)+)/m)![1]!;
     const recorded = new Map([...block.matchAll(/^ {2}([\w-]+): "(#[0-9a-f]{6})"/gim)].map((m) => [m[1]!, m[2]!.toLowerCase()]));
-    const drawn = new Map<string, string>([...['ground', 'gold', 'hive', 'wax', 'brood'].map((k) => [k, token(k)] as const), ...LOOKS.map(([id, look]) => [`shell-${id}`, look.hue] as const)]);
+    const drawn = new Map<string, string>(LOOKS.map(([id, look]) => [`shell-${id}`, look.hue] as const));
+    // A token the same on both sheets is recorded once; one that differs, again as `<name>-dark`.
+    for (const [name, { light, dark }] of tokens) {
+      drawn.set(name, light);
+      if (dark !== light) drawn.set(`${name}-dark`, dark);
+    }
     expect([...recorded.keys()].sort()).toEqual([...drawn.keys()].sort());
     for (const [name, hex] of recorded) expect(hex, name).toBe(drawn.get(name));
-  });
-
-  it('states the Side Rule in DESIGN.md', () => {
-    expect(design).toMatch(/^- The Side Rule\. Hue means side and nothing else\./m);
   });
 });

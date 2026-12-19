@@ -80,16 +80,27 @@ describe('the planet row (spec 07, UI)', () => {
     expect(marked(app.root)).toEqual(['☽ 0']);
   });
 
-  it('a click on a planet fills the Inspector with its level, hours to the next, what it has granted and its next', () => {
+  it('a click on a planet fills the Inspector with its card: its level, its hours against the next level’s, what it has granted and its next', () => {
     const app = play({ Sun: 6 * 3600, Moon: 4.5 * 3600 });
     row(app.root)!.querySelectorAll('button')[3]!.click();
     app.draw();
-    expect(inspector(app.root)).toEqual(['☉ Sun · level 3 · 3 h to 4', 'Blessing · harvest ×1.03', 'Allowance · +1 · from level 3', 'Next · level 6 · allowance +1']);
+    expect(inspector(app.root)).toEqual(['Sun · level 3 · no habit', 'To level 4 · 6 / 9 h', 'Blessing · harvest ×1.03', 'Next · level 6 · allowance +1', 'Granted · allowance +1 from level 3']);
+    // The planet's symbol on the plate, and behind the card: drawing only, the heading names it.
+    expect([...app.root.querySelectorAll('.inspector[data-side="planet"] :is(.plate, .ghost)[aria-hidden="true"]')].map((e) => e.textContent)).toEqual(['☉', '☉']);
+    expect(app.root.querySelector<HTMLElement>('.inspector .meter i')!.style.width).toBe('66.7%');
     row(app.root)!.querySelectorAll('button')[6]!.click();
     app.draw();
-    expect(inspector(app.root)).toEqual(['☽ Moon · level 3 · 0.5 h to 4', 'Habit · Writing', 'Blessing · breathers ×1.06', 'Next · level 4 · allowance +1']);
+    expect(inspector(app.root)).toEqual(['Moon · level 3 · habit Writing', 'To level 4 · 4.5 / 5 h', 'Blessing · breathers ×1.06', 'Next · level 4 · allowance +1']);
     // A planet offers nothing to do: the Inspector's cell actions stay off it.
     expect(app.root.querySelector('.inspector-actions')).toBeNull();
+  });
+
+  it('reads ♂’s level 1 as room for a champion, from the planet’s Inspector to the buildings panel’s champions', () => {
+    const app = play({ Mars: 0.5 * 3600 });
+    row(app.root)!.querySelectorAll('button')[2]!.click();
+    app.draw();
+    expect(inspector(app.root)).toContain('Granted · room for a champion from level 1');
+    expect(app.root.querySelector('[aria-label="Front"] .mark-row.champions')?.getAttribute('aria-label')).toContain('Champions · 0 of 1');
   });
 
   it('stays through a breather', () => {
@@ -107,24 +118,23 @@ describe('the planet row (spec 07, UI)', () => {
 
 describe('the return report (spec 07, UI)', () => {
   it('names the level a session reached and what it grants', () => {
-    const app = play({ Mars: 0.5 * 3600 - 2 * 60 });
-    app.host.dispatch({ type: 'createHabit', name: 'Running', planet: 'Mars', at: 0 });
+    const app = play({ Venus: 1.5 * 3600 - 2 * 60 });
+    app.host.dispatch({ type: 'createHabit', name: 'Singing', planet: 'Venus', at: 0 });
     app.host.dispatch({ type: 'beginFocus', habit: 'h2', minutes: 25, at: 0 });
     app.pass(25 * MIN);
     app.host.dispatch({ type: 'endFocus', at: 25 * MIN });
     app.draw();
-    expect(reportLines(app.root)).toContain('♂ Mars · level 1 · spur');
+    expect(reportLines(app.root)).toContain('♀ Venus · level 2 · nectary');
   });
 });
 
 describe('the buildings panel’s allowance readout (spec 07, UI)', () => {
   it('gives the planets’ points apart, as one figure', () => {
     const app = play({ Sun: SUN_3 });
+    // The comb stands at once on held ground.
     app.host.dispatch({ type: 'place', kind: 'comb', cell: '1,0', at: 0 });
-    app.host.dispatch({ type: 'beginFocus', habit: 'h1', minutes: 50, at: 0 });
-    // The comb site is raised on 150 honey, at about four minutes.
-    app.pass(5 * MIN);
-    expect(text(app.root.querySelector('[aria-label="Buildings"] .allowance'))).toBe('Allowance · 1 of 4 · 1 from planets');
+    app.pass(16);
+    expect(text(app.root.querySelector('[aria-label="Build"] .allowance-count'))).toBe('1 of 2 · 1 from planets');
   });
 });
 

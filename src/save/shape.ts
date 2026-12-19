@@ -7,7 +7,7 @@
  * return report's start, the Grimoire and strength, which a type alone does
  * not check.
  */
-import { BUILDING_KINDS, CONCEPTS, FLAGGED, groundOf, HEART, initialState, isPlanet, layOut, shellById, isShare, isShellId, isVowId, MOST_LEVELS, PUSHES, QUEEN_POWERS, STRENGTH_KINDS, type GameState } from '../engine/engine';
+import { BUILDING_KINDS, CONCEPTS, TUNING, FLAGGED, groundOf, HEART, initialState, isPlanet, KEPT, layOut, shellById, isShare, isSheet, isShellId, isVowId, MOST_LEVELS, NO_TALLY, AIMS, QUEEN_POWERS, STRENGTH_KINDS, TOP_LEVEL, topLevel, type BuildingKind, type GameState } from '../engine/engine';
 import { isNum } from '../engine/num';
 
 export type Plain = Record<string, unknown>;
@@ -99,13 +99,12 @@ const hiveFits = (hive: unknown): boolean =>
   typeof hive.brood === 'number' &&
   Number.isFinite(hive.brood) &&
   hive.brood >= 0 &&
-  typeof hive.soldierBrood === 'number' &&
-  hive.soldierBrood >= 0 &&
-  hive.soldierBrood <= hive.brood &&
-  typeof hive.nurseBrood === 'number' &&
-  hive.nurseBrood >= 0 &&
-  // The two castes' broods grow by sums of hatches, so their total may pass the brood's by float error.
-  hive.soldierBrood + hive.nurseBrood <= hive.brood + 1e-6 &&
+  isCount(hive.builders) &&
+  isCount(hive.nurses) &&
+  isCount(hive.champions) &&
+  typeof hive.raising === 'boolean' &&
+  // The brood grows by sums of hatches, so its whole bees may fall short of the kept castes' by float error.
+  (hive.builders as number) + (hive.nurses as number) + (hive.champions as number) <= hive.brood + 1e-6 &&
   isCount(hive.carry) &&
   (hive.carry as number) < 1000 &&
   isCount(hive.played) &&
@@ -114,8 +113,22 @@ const hiveFits = (hive: unknown): boolean =>
   isCount(hive.cellsTaken) &&
   isCount(hive.cellsLost) &&
   isStepOrNever(hive.fellAt, hive.played as number) &&
+  Array.isArray(hive.changes) &&
+  hive.changes.every((c: unknown) => isPlain(c) && isCount(c.step) && (c.step as number) <= (hive.played as number) && typeof c.won === 'boolean' && (c.cell === undefined || typeof c.cell === 'string')) &&
   byKindFits(hive.deployed) &&
-  byKindFits(hive.buildingsLost);
+  byKindFits(hive.buildingsLost) &&
+  tallyFits(hive.tally);
+
+/** Whether `tally` is the hive's tally (#348): honey `Num`s, whole counts, wax laid a finite amount, building levels by kind and the cells lost by key, each a count. */
+const tallyFits = (tally: unknown): boolean =>
+  isPlain(tally) &&
+  fits(tally, NO_TALLY) &&
+  ['hatched', 'nursesHatched', 'buildersHatched', 'levels', 'waited', 'scaffolds', 'wallsEmptied', 'husksCame', 'husksDied', 'trained', 'trainedByHive', 'harried'].every((k) => isCount(tally[k])) &&
+  Number.isFinite(tally.waxLaid) &&
+  (tally.waxLaid as number) >= 0 &&
+  byKindFits(tally.builtUp) &&
+  isPlain(tally.lostTo) &&
+  Object.values(tally.lostTo).every(isCount);
 
 /** Whether `from` is the hive as a return report's start kept it: whole counts, deposits by yield, and honey and royal jelly `Num`s. */
 const startFits = (from: unknown): boolean =>
@@ -127,7 +140,8 @@ const startFits = (from: unknown): boolean =>
   isNum(from.honey) &&
   isNum(from.jelly) &&
   byKindFits(from.deployed) &&
-  byKindFits(from.buildingsLost);
+  byKindFits(from.buildingsLost) &&
+  tallyFits(from.tally);
 
 /** Whether `report` is null or a report whose start, when kept, fits (`startFits`). */
 const reportFits = (report: unknown): boolean => report === null || (isPlain(report) && (report.from === undefined || startFits(report.from)));
@@ -140,16 +154,52 @@ const grimoireFits = (grimoire: unknown): boolean =>
   Array.isArray(grimoire.flagged) &&
   grimoire.flagged.every((c) => (FLAGGED as readonly unknown[]).includes(c));
 
-/** Whether `orders` are the orders: shares of soldiers and nurses in their steps, at most 100 between them, a push, and a rally marker on a cell of `cells` or none. */
-const ordersFit = (orders: unknown, cells: Readonly<Record<string, unknown>>): boolean =>
+/** Whether `x` is what a kept caste wants: all its room, or a whole number. */
+const isWant = (x: unknown): boolean => x === 'all' || isCount(x);
+
+/** Whether `orders` are the orders: the soldiers' share in its steps, no more soldiers than the front can use or not, what each kept caste wants and which is first, an aim, a rally marker on a cell of `cells` or none, the build-up order's entries each a cell `buildings` stand on, and the training on or off. */
+const ordersFit = (orders: unknown, cells: Readonly<Record<string, unknown>>, buildings: unknown): boolean =>
   isPlain(orders) &&
+  isPlain(buildings) &&
+  Array.isArray(orders.buildUp) &&
+  orders.buildUp.every((k) => typeof k === 'string' && buildings[k] !== undefined) &&
+  typeof orders.train === 'boolean' &&
   typeof orders.soldiers === 'number' &&
   isShare(orders.soldiers) &&
-  typeof orders.nurses === 'number' &&
-  isShare(orders.nurses) &&
-  orders.soldiers + orders.nurses <= 100 &&
-  (PUSHES as readonly unknown[]).includes(orders.push) &&
-  (orders.rally === null || (typeof orders.rally === 'string' && Object.hasOwn(cells, orders.rally)));
+  typeof orders.onlyUsable === 'boolean' &&
+  KEPT.every((c) => isWant(orders[c])) &&
+  (KEPT as readonly unknown[]).includes(orders.first) &&
+  (AIMS as readonly unknown[]).includes(orders.aim) &&
+  (orders.rally === null || (typeof orders.rally === 'string' && Object.hasOwn(cells, orders.rally))) &&
+  isWant(orders.keep);
+
+/** Whether `walls` are each a held cell of `cells` with wax from 0 to what its scaffolds hold and a whole count of scaffolds. */
+const wallsFit = (walls: unknown, cells: Readonly<Record<string, unknown>>): boolean =>
+  isPlain(walls) &&
+  Object.entries(walls).every(([key, w]) => {
+    const cell = cells[key];
+    return isPlain(cell) && cell.side === 'hive' && isPlain(w) && isCount(w.scaffolds) && typeof w.wax === 'number' && w.wax >= 0 && w.wax <= (w.scaffolds as number) * TUNING.wax.wall + 1e-6;
+  });
+
+/** Whether `husks` are her husks: the seconds to the next, and each in flight a cell of `cells` with whole seconds left. */
+const husksFit = (husks: unknown, cells: Readonly<Record<string, unknown>>): boolean =>
+  isPlain(husks) &&
+  typeof husks.next === 'number' &&
+  Number.isFinite(husks.next) &&
+  Array.isArray(husks.flying) &&
+  husks.flying.every((h) => isPlain(h) && typeof h.target === 'string' && Object.hasOwn(cells, h.target) && isCount(h.left));
+
+/** Whether `levels` are each a cell of `cells` at a whole level up to the top, with the work done toward its next. */
+const levelsFit = (levels: unknown, cells: Readonly<Record<string, unknown>>): boolean =>
+  isPlain(levels) &&
+  Object.entries(levels).every(([key, l]) => isPlain(cells[key]) && isPlain(l) && isCount(l.level) && (l.level as number) <= TOP_LEVEL && typeof l.work === 'number' && l.work >= 0);
+
+/** Whether `levels` are each a building's or site's cell among `taken`, at a whole level from 1 up to its kind's top, with the work done toward its next. */
+const buildingLevelsFit = (levels: unknown, taken: Readonly<Record<string, unknown>>): boolean =>
+  isPlain(levels) &&
+  Object.entries(levels).every(
+    ([key, l]) => isKind(taken[key]) && isPlain(l) && isCount(l.level) && (l.level as number) >= 1 && (l.level as number) <= topLevel(taken[key] as BuildingKind) && typeof l.work === 'number' && l.work >= 0,
+  );
 
 /** Whether `x` is a building's kind. */
 const isKind = (x: unknown): boolean => (BUILDING_KINDS as readonly unknown[]).includes(x);
@@ -186,7 +236,10 @@ const ladderFits = (ladder: unknown): boolean => isPlain(ladder) && isShellId(la
 function templateOf(s: GameState): GameState {
   const fresh = initialState(0, s.ladder.shell);
   const cells = isPlain(s.map) && isPlain(s.map.cells) ? s.map.cells : {};
-  return { ...fresh, map: layOut(0, groundOf(shellById(s.ladder.shell), cells)) };
+  // What a kept caste wants is a number or `all`, so `ordersFit` checks it, not the template.
+  const orders = { ...fresh.orders, nurses: null, builders: null, keep: null } as unknown as GameState['orders'];
+  // Walls are kept by cell, as levels are: `wallsFit` checks them.
+  return { ...fresh, orders, walls: {}, map: layOut(0, groundOf(shellById(s.ladder.shell), cells)) };
 }
 
 /** Whether a decoded `state` has a game state's shape. */
@@ -208,15 +261,21 @@ export function isGameState(state: unknown): state is GameState {
     hiveFits(s.hive) &&
     reportFits(s.report) &&
     grimoireFits(s.grimoire) &&
-    ordersFit(s.orders, s.map.cells) &&
+    ordersFit(s.orders, s.map.cells, s.buildings) &&
     buildingsFit(s.buildings, s.map.cells) &&
+    levelsFit(s.levels, s.map.cells) &&
+    wallsFit(s.walls, s.map.cells) &&
+    husksFit(s.husks, s.map.cells) &&
     sitesFit(s.sites, s.buildings, s.map.cells) &&
+    buildingLevelsFit(s.buildingLevels, { ...(s.sites as object), ...(s.buildings as object) }) &&
     (['unspent', 'spent', 'none'] as unknown[]).includes(s.temenos) &&
+    isSheet(s.sheet) &&
     strengthFits(s.strength) &&
     queenFits(s.queen) &&
     isVows(s.vows) &&
     (['owed', 'seen', 'never'] as unknown[]).includes(s.carried) &&
     (['owed', 'seen', 'never'] as unknown[]).includes(s.carriedDeeds) &&
+    (['owed', 'seen', 'never'] as unknown[]).includes(s.beganAgain) &&
     (s.session.from === null || startFits(s.session.from))
   );
 }

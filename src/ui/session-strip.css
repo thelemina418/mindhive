@@ -1,0 +1,31 @@
+/* The session's control's two small places (ADR 0025; #386): the banked breather's cup beside Begin focus (the cells gained and lost moved to the session's line). Split from session.css for its length; imported after it. Tokens are on :root in style.css. */
+
+/* The banked breather's place, beside Begin focus: one width, kept while none is banked. */
+.bar-cup {
+  flex: none;
+  width: 5.5rem;
+  height: 2.75rem;
+  display: flex;
+}
+
+/* A banked breather (ADR 0025, The breather): a cup and its minutes, in its place's own box. */
+.take-breather {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  padding: 0 0.375rem;
+  font-size: 0.875rem;
+  line-height: 1;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.take-breather .cup {
+  flex: none;
+  width: 1.125rem;
+  height: 1.125rem;
+}

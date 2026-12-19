@@ -3,8 +3,8 @@ import { almanacNow, dayView, PLANET_SYMBOL, PLANETS, type DayBlock, type DayVie
 
 /**
  * The Almanac's day view: a 24-hour strip of one local day, opened by
- * clicking a day in the 30-day chart. Each session is a block at the time it
- * ran, engraved in its habit's planet's own hatching in the one gold, under
+ * clicking a day in the 30-day chart. Each session is a block of honey at the
+ * time it ran, its habit's planet's own hatching laid over it in ink, under
  * that planet's symbol. Breathers are thin ticks; away time held for
  * the honesty report is hollow until answered. A planning view only: nothing
  * here touches the hive.
@@ -25,7 +25,7 @@ export function showDay(day: string | null): void {
   pickedMark.value = null;
 }
 
-/** Each planet's engraving, named for the legend and for a screen reader. */
+/** Each planet's pattern, named for the legend and for a screen reader. */
 const HATCH: Record<Planet, string> = {
   Saturn: 'cross-hatched',
   Jupiter: 'upright lines',
@@ -36,12 +36,12 @@ const HATCH: Record<Planet, string> = {
   Moon: 'level lines',
 };
 
-/** The pattern a planet's blocks are engraved with. */
+/** The pattern a planet's blocks are filled with. */
 export const hatchId = (planet: Planet): string => `day-hatch-${planet}`;
 
-/** Each planet's engraving as an SVG pattern, line work in the one gold. */
+/** Each planet's line pattern as an SVG pattern, line work in ink on the honey a session is drawn on. */
 function HatchPatterns() {
-  const line = { stroke: 'var(--gold)', 'stroke-width': 0.9, fill: 'none' } as const;
+  const line = { stroke: 'var(--on-honey)', 'stroke-width': 0.9, fill: 'none' } as const;
   return (
     <defs>
       <pattern id={hatchId('Saturn')} width="6" height="6" patternUnits="userSpaceOnUse">
@@ -54,8 +54,8 @@ function HatchPatterns() {
         <path d="M1 0V5" {...line} stroke-width={1.2} />
       </pattern>
       <pattern id={hatchId('Sun')} width="3.5" height="3.5" patternUnits="userSpaceOnUse">
-        <circle cx="1" cy="1" r="0.75" fill="var(--gold)" />
-        <circle cx="2.75" cy="2.75" r="0.75" fill="var(--gold)" />
+        <circle cx="1" cy="1" r="0.75" fill="var(--on-honey)" />
+        <circle cx="2.75" cy="2.75" r="0.75" fill="var(--on-honey)" />
       </pattern>
       <pattern id={hatchId('Venus')} width="10" height="5" patternUnits="userSpaceOnUse">
         <path d="M0 2.5Q2.5 0 5 2.5T10 2.5" {...line} />
@@ -168,6 +168,7 @@ function Strip({ day }: { day: Day }) {
         }
         return (
           <g {...mark}>
+            <rect class="day-ground" x={x0} y={LANE_TOP + 0.5} width={width} height={LANE_H - 1} />
             <rect class="day-block" x={x0} y={LANE_TOP + 0.5} width={width} height={LANE_H - 1} fill={`url(#${hatchId(b.planet)})`} data-planet={b.planet} />
             <text class={b.habit ? 'day-symbol' : 'day-symbol no-habit'} x={mid} y={LANE_TOP - 6} text-anchor="middle">
               {PLANET_SYMBOL[b.planet]}
@@ -179,7 +180,7 @@ function Strip({ day }: { day: Day }) {
   );
 }
 
-/** The key to the marks on the day shown: each planet's engraving there, then the held time and breathers if any. */
+/** The key to the marks on the day shown: each planet's pattern there, then the held time and breathers if any. */
 function Legend({ day }: { day: Day }) {
   const sessions = day.blocks.filter((b): b is Extract<DayBlock, { kind: 'session' }> => b.kind === 'session');
   const planets = PLANETS.filter((p) => sessions.some((b) => b.planet === p));
@@ -192,7 +193,12 @@ function Legend({ day }: { day: Day }) {
     <ul class="day-legend">
       {planets.map((p) => (
         <li key={p}>
-          {swatch(<rect class="day-block" x="0.5" y="0.5" width="43" height="21" fill={`url(#${hatchId(p)})`} />)}
+          {swatch(
+            <>
+              <rect class="day-ground" x="0.5" y="0.5" width="43" height="21" />
+              <rect class="day-block" x="0.5" y="0.5" width="43" height="21" fill={`url(#${hatchId(p)})`} />
+            </>,
+          )}
           <span>{`${PLANET_SYMBOL[p]} ${p} · ${HATCH[p]}`}</span>
         </li>
       ))}

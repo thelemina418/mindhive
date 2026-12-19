@@ -14,7 +14,7 @@ Recover the built screens from the tag as starting points (`SessionBar`, `BeginF
 
 ## Focus session
 
-- The plan is a habit (or none) and a length: 25, 50 or 90 minutes, custom 10–180, or untimed. It is kept between sessions. When it is complete, `Begin focus` starts at once.
+- The plan is a habit (or none) and a length: 25, 50 or 90 minutes, custom 10–180, or untimed. It is kept between sessions. When it is complete, `Begin focus` starts at once. Without one, `Begin focus` opens the Begin focus sheet, and so does the plan's change control: a centred sheet over the screen, a dialog, with the habits as chips, the lengths as five large choices, one line for the breather the session banks and the planet it feeds, `Close` and `Begin` (ADR 0025, #387). A change on it is the plan's at once.
 - An untimed session counts up and ends by itself at 180 minutes. Overrun (on by default) lets a planned session run on past its length, counting up, to 180 minutes.
 - Pause is allowed, and paused time is neither credited nor played. In a session the clock is the pause control.
 - Credited minutes go to the habit's planet's time, and to ☉'s time whatever the habit. Planet levels aren't shown until chunk 07.
@@ -33,7 +33,7 @@ A session with at least 10 credited minutes banks one breather. At most one is b
 
 ## The return report
 
-*Revised on 2026-12-16 from the Naamah tending prototype (ADR 0019; spec 02, The tended hive), and not built: the report gains what the tended hive does by itself, each line left out at zero as every line is. `Levels · +5` counts the levels builders added to held cells. `Built up · nursery 2 · armoury 2` names each building's level finished. `Waited for honey · 8 min` is the time the first building in the build-up order had no honey for its work. `Harried · 12 min` is the time soldiers the front had no room for harried a cell. `Bees` names the castes the new bees joined. The exact wording is the build's.*
+*Revised on 2026-12-16 from the Naamah tending prototype (ADR 0019; spec 02, The tended hive), and built by #348 (**Made exact** below): the report gains what the tended hive does by itself, each line left out at zero as every line is. `Levels · +5` counts the levels builders added to held cells. `Built up · nursery 2 · armoury 2` names each building's level finished. `Waited for honey · 8 min` is the time the first building in the build-up order had no honey for its work. `Harried · 12 min` is the time soldiers the front had no room for harried a cell. `Bees` names the castes the new bees joined. The exact wording is the build's.*
 
 The screen the player comes back for. It shows what the hive did, as readouts, with no sentences. It follows every session, every breather, and any reopening of the game after one of them ended unseen. It names the change, not the totals: a line that would read `+0` is left out.
 
@@ -52,13 +52,48 @@ Breather banked · 10 min
 
 - When the front stalled for the last part of the session, one line says where: `Stalled · 22 min · at depth 7`.
 - When Lilith fell: `Lilith falls · 41 min in`. It is the report's first line.
-- It is a modal over the whole screen, on every view (#324). `Tend`, Esc or a click outside it closes it. The map behind it already shows the hive as it now stands.
+- It is a modal over the whole screen, on every view (#324). `Tend`, Esc or a click outside it closes it. A report that banks a breather offers `Take breather · 10 min` first, which closes it and takes the breather, and `Keep tending` second, in `Tend`'s place (ADR 0025, #386). The map behind it already shows the hive as it now stands.
 - The honesty report is the same modal, and closes only on its answer.
+
+### Made exact: the return report of the tended hive (#348)
+
+*Built by #348. It wins over the list above where the two differ. The italic note at the head of this section is settled here.*
+
+Every line is a readout, `name · value · detail`, and is left out when it has nothing to say. Each number is the change since the session began or the breather was taken, read from the state: the hive's **tally** (`hive.tally`, `src/engine/tally.ts`), which `play` counts as it steps, against the copy kept in the report's start (`ReportStart.tally`). In this order:
+
+| Line | Example | Says |
+| --- | --- | --- |
+| Fall | `Lilith falls · 41 min in` | first, when she fell during it |
+| Header | `50 min of focus · Writing`, `Breather · 10 min` | always |
+| Ground | `Ground · 31 → 38 · +9 taken · 2 lost` | ground held, and the cells taken and lost |
+| Lost to her husks | `Lost to her husks · 3 · 7,0 ×2 · 11,2` | the cells her husks took back, by cell, the most often first |
+| Deposits | `Deposits · +1 · ×4` | as before |
+| Honey | `Honey · +12 480 · made` | the honey the workers made: **not** the net, since what the hive spent by itself has its own lines |
+| Royal jelly, Achievement | `Royal jelly · +18 · bounty` | as before |
+| Bees | `Bees · +12 · 24 · 2 builders · 10 workers and soldiers` | bees hatched, the total now, and the castes they joined (the hive never loses a bee) |
+| Levels | `Levels · +5 · cells built up` | levels builders added to held cells |
+| Built up | `Built up · +3 · nursery +1 · armoury +2 · 1 400 honey` | building levels finished, by kind, and the honey their stints took |
+| Waited for honey | `Waited for honey · 8 min · building up` | the time the build-up order's first building had builders but not the honey for their stint |
+| Deployed, Buildings lost | `Deployed · 2 · nursery · armoury` | as before; a kind counted twice in its plural (`2 nurseries`) |
+| Wax laid | `Wax laid · 2 086` | whole wax laid |
+| Scaffolds | `Scaffolds · 21 raised · 779 honey · 15% of the honey made` | scaffolds raised, their honey, and its share of the honey made (left out when none was made) |
+| Her husks | `Her husks · 15 came · 14 died on the wax` | husks that struck a cell of the front, and those whose cell had the wax |
+| Walls emptied | `Walls emptied · 16 · by her husks` | walls a husk left empty, those of a cell it took included |
+| Champions | `Champions · +2 · 2 by the hive · 700 honey` | champions trained, those the hive trained by itself, and their honey |
+| Harried | `Harried · 12 min · soldiers the front had no room for` | the time soldiers past the front's room harried a cell |
+| Distance | `Lilith · 7 cells to her heart · was 9` | as before |
+| Stalled | `Stalled · 22 min · at depth 7` | as before |
+| Planet levels | `☉ Sun · level 3 · allowance +1` | as before |
+| Breather banked | `Breather banked · 10 min` | last |
+
+- Minutes are whole, rounded, in the report's own time: credited time for focus, real time for a breather. A line under half a minute is left out.
+- The cells lost to her husks are drawn heavier, as the wax section draws a cell that falls to the next husk.
+- A report kept by a version 19 save, from before the tally, counts from the load (`MIGRATIONS[19]`); older saves keep no report's start (#350).
 
 ## Breather
 
 - Length is credited minutes ÷ 5, at least 5 and at most 15.
-- Tending shows `Take breather · 10 min` while one is banked.
+- Tending shows the banked breather beside `Begin focus` while one is banked: a cup and its minutes, a button named `Take breather · 10 min` (ADR 0025, #386).
 - Taking it puts the session bar in breather: the status word `Breather`, its clock counting down the time left (`9:41`), and `Return early` as the bar's one action. It is a mode of the bar, not a screen: the map, ledger and Inspector stay live, as in focus, and the planet row stays where it is. Stepping away is the player's choice. The hive plays at ×2.
 - It ends by itself. On return, or the next time the game opens, the return report shows it: `Breather · 10 min`, then the same readouts.
 - A breather left early pays only the time already elapsed.
@@ -106,6 +141,7 @@ Imported history (chunk 01) shows exactly as the rewrite's own.
 
 - Voluntary entries of at most about 80 words, with one small diagram where it helps. An entry appears when its concept first appears in play. No popups, no tours; one quiet dot marks unseen entries.
 - Entries in this chunk: the Opening, Heart, Bee, Caste, Front, Stall, Deposit, Honey, Shell, Lilith, Focus session, Breather, Habit.
+- An entry whose thing the map draws shows its marks beside its words, each drawn by the map's own function with one line (#371). Cell, Warmth, Elite and Harry have entries for the marks they carry: the first three from the first screen, Harry from the first second soldiers harry.
 - Lilith's entry names her sphere in one line, `Averse to Malkuth`, and nothing more. No entry teaches the Tree: symbolism names things, it adds no system.
 
 ## Pace runner

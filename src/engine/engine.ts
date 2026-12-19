@@ -9,12 +9,19 @@ import { breathe, endBreather, skipBreather, takeBreather } from './breather';
 import { permits } from './permits';
 import { seeOpening } from './opening';
 import { seeCarried } from './carried';
+import { seeBeganAgain } from './began-again';
 import { noteConcepts, readEntry } from './grimoire';
 import { play } from './play';
-import { setCastes, setNurses, setPush } from './orders';
+import { setAim } from './orders';
+import { moveBees, setOnlyUsable, setCastes, setFirst, setWant } from './caste-mix';
 import { setRally } from './rally';
 import { moveBuilding, place, takeDown } from './placement';
 import { buyLevel, buyPoint } from './buying';
+import { orderLevel, unorderLevel } from './build-up';
+import { setTraining, train } from './champions';
+import { setKeep } from './walls';
+export { alarm, alarmReadout, frontWalls, keepReadout, mayKeep, scaffoldNow, showsWalls, wallsCapNow, type AlarmReadout, type FrontWalls } from './walls';
+export { DISCLOSED, disclosedNow, HEKATE_LINES, HEKATE_TOPICS, hekateLines, type Disclosed, type HekateLine, type HekateTable, type HekateTopic } from './disclosure';
 import { swarm } from './swarm';
 import { chooseShell, leaveBivouac } from './bivouac';
 import { buyPower } from './queen';
@@ -31,35 +38,48 @@ export { axialOf, neighbours, depthOf, distance, fullShellHold, HEART, heartOf, 
 export { groundOf, isShellId, LAST_NAMED, ladderTo, PROPYLAIA_ID, PROPYLAIA_PLACE, SHELLS, shellAt, shellById, shellOf, type NamedShellId, type NumberedShellId, type Shell, type ShellId } from './shells';
 export { toSeed } from './rng';
 export { isShare, ordersReadout, SHARE_STEP } from './orders';
-export { byRally, nearestRally, rallyInEffect, scattered } from './rally';
-export { allowance, buildingsReadout, kindsHeld, points, pointsUsed, price, showsBuildings, siteLine, siteWaits, type KindItem } from './buildings';
+export { aimInEffect, byRally, nearestRally, rallyInEffect, scattered } from './rally';
+export { allowance, buildingLevel, buildingsReadout, kindsHeld, levelsOf, points, pointsUsed, showsBuildings, siteLine, siteWaits, topLevel, type KindItem } from './buildings';
+export { championPrice, championsReadout, mayTrain, showsChampions } from './champions';
+export { championEdges, championPost, championPostNow, championsAtWork, type Closed } from './champion-post';
+export { levelRows, mayOrderLevel, mayUnorderLevel, type LevelRow } from './build-up';
 export { mayMove, mayPlace, placedAs } from './placement';
-export { bees, cellHoneyRate, hatchingNow, honeyRate, nursesHatching, judged, posts, recoveryOn, shellRecoveryOn, strikes, type Bees, type Post } from './hive';
-export { byKey, fallen, fallsIn, fortCovers, fortRecovery, front, frontWord, hiveFront, hiveFrontOf, hiveRecovery, judge, notches, press, pushedOn, spurStrike, standsFast, strikeOrder, type Aim, type FrontWord, type Judgement } from './front';
+export { bees, buildersNow, cellHoneyRate, harvestOrderOf, hatchingNow, honeyRate, layingNow, nursedNow, nursesHatching, posts, shellRecoveryOn, strikePlanOf, strikes, warmth, type Bees, type Post } from './hive';
+export { casteReadout, cellRoom, edgesOf, mayMoveBees, mayWant, room, showsNurses, wantOf, wholeBees, type CasteReadout, type Room } from './caste-mix';
+export { nextBee, type NextBee } from './next-bee';
+export { levelIn, TOP_LEVEL, warmthAt, warmthOf, type Warmth } from './warmth';
+export { byKey, fallen, fallsIn, front, frontWord, hiveFront, hiveFrontOf, notches, shellRecovery, type FrontWord } from './front';
+export { strikeOrder, strikePlan, struckIn, type Sights, type Edge, type FrontStrike, type StrikePlan } from './strike';
+export { edgeCap, eliteAt, elitesOf, mendingOf, type EliteKind } from './elites';
 export { affects, attackers, related } from './affects';
 export { permits, waitsFor, type Intent, type Permit, type Wait } from './permits';
 export { almanac, almanacNow, dayView, type Almanac, type AlmanacDay, type AlmanacHabit, type AlmanacRow, type AlmanacStats, type DayBlock, type DayView, type LocalDay } from './almanac';
 export { levelOf, levelProgress, levelThreshold, planetLevel, type LevelProgress } from './levels';
-export { gather, grantableKinds, grantName, holdsNurses, isAllowance, optionsHeld, planetReadout, showsPlanets, type Grant, type OptionsHeld, type GrantedCaste, type Option, type PlanetReadout } from './options';
+export { gather, grantableKinds, grantName, isAllowance, optionsHeld, planetReadout, showsPlanets, type Grant, type OptionsHeld, type Option, type PlanetReadout } from './options';
 export { blessing, BLESSING_EFFECT, breatherRate } from './blessings';
 export { ACHIEVEMENT_NAME, achievementFactor, achievementReadout, achievementsHeld, type AchievementId, type AchievementReadout, type AchievementRow, type Rate } from './achievements';
 export { attunablePlanets, isIntention, mayReattune, mayRestore, nameTaken, nextHabitId } from './habits';
 export { bankedFor, elapsedSeconds, pastPlanSeconds, plannedBegin, plannedBreather, plannedEndReached, remainingSeconds, secondsToAnnouncedEnd, sessionBreather } from './focus';
 export { isFocusLength, isNewHabit, planDraft, settlePlan, type NewHabit, type PlanChange, type PlanDraft, type PlanRefusal, type SettledPlan } from './plan';
 export { breatherLength } from './breather';
+export { stepShare } from './play';
 export { heldGround, returnReport, reportStart, toHeart, type ReportLine, type ReportLineKind } from './report';
+export { sessionCells, sessionFall, sessionRun, sessionTicks } from './session-view';
+export { NO_TALLY, type Tally } from './tally';
 export { goal } from './goal';
 export { bounty, bountyNow, defeatsOf, opens, paid, showsJelly } from './ladder';
 export { nextUp, showsSwarm, swarmAsks } from './swarm';
-export { highestNumberedOpen, ladderReadout, shellReadout, type ShellReadout } from './bivouac';
+export { begin, highestNumberedOpen, ladderReadout, shellReadout, type ShellReadout } from './bivouac';
 export { queenReadout, type PowerReadout } from './queen-readout';
 export { MOST_LEVELS, POWER_NAMES } from './queen';
-export { isVowId, showsVows, vowReadout, vowsNow, type VowReadout } from './vows';
-export { holdingFactor, levelPrice, strengthFactor, strikePerSoldier } from './strength';
-export { mayBuyLevel, showsStrength, strengthReadout, type LevelReadout, type Per, type StrengthReadout } from './buying';
+export { isVowId, showsVows, unwalled, vowBrood, vowReadout, vowsNow, type VowReadout } from './vows';
+export { builderWork, honeyPerWorker, levelPrice, levelsCovered, levelsPrice, strengthFactor, strikePerSoldier, waxPerWorker } from './strength';
+export { alarmOf, byWax, chandleryLevels, huskEvery, huskTakes, layRate, scaffoldPrice, startToHer, struckWalls, takenWalls, wallsCap, wallsFull, wallsKept, wallsOn, type Laying } from './husks';
+export { kindsOffered, mayBuyLevel, SEVERAL, showsStrength, strengthReadout, type LevelReadout, type Levels, type Per, type StrengthReadout } from './buying';
 export { wholeMinutes } from './minutes';
 export { seeOpening, showsOpening } from './opening';
 export { carriedDeedsOn, carriedLines, carriedOn, carriedReadout, seeCarried, showsCarried, type CarriedPlate } from './carried';
+export { beganAgainLines, showsBeganAgain } from './began-again';
 export { byLaterShell, CONCEPTS, FLAGGED, grimoireEntries, hasUnseen, NO_GRIMOIRE, type Concept, type Flagged, type Grimoire, type GrimoireEntry, type LaterShell } from './grimoire';
 
 /**
@@ -110,18 +130,28 @@ export function apply(state: GameState, action: Action): GameState {
       return state.overrun === action.on ? state : { ...state, overrun: action.on };
     case 'setMute':
       return state.mute === action.on ? state : { ...state, mute: action.on };
+    case 'setSheet':
+      return state.sheet === action.sheet ? state : { ...state, sheet: action.sheet };
     case 'seeOpening':
       return seeOpening(state);
     case 'seeCarried':
       return seeCarried(state);
+    case 'seeBeganAgain':
+      return seeBeganAgain(state);
     case 'readEntry':
       return readEntry(state, action.concept);
     case 'setCastes':
       return setCastes(state, action.soldiers);
-    case 'setNurses':
-      return setNurses(state, action.nurses);
-    case 'setPush':
-      return setPush(state, action.push);
+    case 'setOnlyUsable':
+      return setOnlyUsable(state, action.onlyUsable);
+    case 'setWant':
+      return setWant(state, action.caste, action.want);
+    case 'setFirst':
+      return setFirst(state, action.caste);
+    case 'moveBees':
+      return moveBees(state, action.caste, action.bees);
+    case 'setAim':
+      return setAim(state, action.aim);
     case 'setRally':
       return setRally(state, action.rally);
     case 'place':
@@ -130,8 +160,18 @@ export function apply(state: GameState, action: Action): GameState {
       return moveBuilding(state, action.from, action.to);
     case 'takeDown':
       return takeDown(state, action.cell);
+    case 'orderLevel':
+      return orderLevel(state, action.cell);
+    case 'unorderLevel':
+      return unorderLevel(state, action.cell);
+    case 'setTraining':
+      return setTraining(state, action.on);
+    case 'setKeep':
+      return setKeep(state, action.keep);
+    case 'train':
+      return train(state);
     case 'buyLevel':
-      return buyLevel(state, action.kind);
+      return buyLevel(state, action.kind, action.levels);
     case 'buyPoint':
       return buyPoint(state);
     case 'swarm':

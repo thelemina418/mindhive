@@ -97,7 +97,7 @@ describe('the ladder’s TUNING keys (spec 06, Pace runner: `--override` works f
       { path: 'ladder.growth.6', value: 1.25 },
       { path: 'ladder.holds.2', value: 2 },
       { path: 'bounty.base', value: 20 },
-      { path: 'queen.fecund.price', value: 7 },
+      { path: 'queen.first', value: 7 },
     ]);
     const { bounty, initialState, queenReadout, shellById } = await import('../engine/engine');
     expect(shellById('gamaliel').holds.base).toBe(34_000);

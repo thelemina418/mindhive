@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 /** The Almanac against spec 03 and the Settings beside its save controls (#241), drawn through the App. */
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { render } from 'preact';
 import { signal, type Signal } from '@preact/signals';
 import { App, type View } from './App';
@@ -57,6 +57,7 @@ const button = (root: Element, text: string) => [...root.querySelectorAll('butto
 
 afterEach(() => {
   document.body.innerHTML = '';
+  delete document.documentElement.dataset.sheet;
 });
 
 /** `played` with Writing ☽ (h1), 40 minutes of it today and an intention of 60. */
@@ -78,9 +79,24 @@ describe('the Almanac per habit (spec 03, Almanac)', () => {
     expect(habitRow(root, 'Writing')?.querySelector('.habit-head')?.textContent).toBe('Writing · 40 min today');
   });
 
-  it('shows its planet and total credited time', () => {
-    const { root } = almanacOf(writing());
-    expect(habitRow(root, 'Writing')?.textContent).toContain('☽ Moon · 40 min in all');
+  it('shows its planet and total credited time, the planet’s symbol as the row’s mark', () => {
+    const row = habitRow(almanacOf(writing()).root, 'Writing')!;
+    expect(row.querySelector('.span')?.textContent).toBe('Moon · 40 min in all');
+    expect(row.querySelector('.habit-mark')?.textContent).toBe('☽');
+  });
+
+  it('draws today against the intention as a bar in the planet’s pattern, its end marked once the intention is met', () => {
+    const a = almanacOf(writing());
+    const bar = () => habitRow(a.root, 'Writing')!.querySelector('.focus-bar');
+    expect(bar()?.querySelector<HTMLElement>('.hatched')?.dataset.planet).toBe('Moon');
+    expect(bar()?.querySelector<HTMLElement>('.hatched')?.style.width).toBe('66.7%');
+    expect(bar()?.hasAttribute('data-over')).toBe(false);
+    a.state.value = acted(a.state.value, { type: 'setIntention', habit: 'h1', minutes: 30, at: 41 * MIN });
+    a.redraw();
+    expect(bar()?.hasAttribute('data-over')).toBe(true);
+    a.state.value = acted(a.state.value, { type: 'setIntention', habit: 'h1', minutes: null, at: 41 * MIN });
+    a.redraw();
+    expect(bar()).toBeNull();
   });
 
   it('draws the last 30 days as a small bar strip, the last 7 marked, today’s bar the one with time', () => {
@@ -114,6 +130,20 @@ describe('the Almanac’s history (spec 03, Almanac)', () => {
     expect(rows[1]).toMatch(/ \| Writing \| 40 min$/);
     expect(rows[2]).toMatch(/ \| Breather \| 8 min$/);
   });
+
+  it('writes a day once over its rows, marks a session by its planet with a bar of its time, and a breather by a cup', () => {
+    const s = acted(advanceTo(acted(writing(), { type: 'takeBreather', at: 41 * MIN }), 49 * MIN), { type: 'dismiss', at: 49 * MIN });
+    const trs = [...almanacOf(s).root.querySelectorAll('table.history tbody tr')];
+    expect(trs.map((tr) => [tr.classList.contains('day-start'), tr.querySelector('td')!.classList.contains('again')])).toEqual([
+      [true, false],
+      [false, true],
+      [false, true],
+    ]);
+    // No habit's words write its ☉ already: its mark's place is kept, empty.
+    expect(trs.map((tr) => (tr.querySelector('.cup') ? 'cup' : tr.querySelector('.row-mark')?.getAttribute('data-symbol')))).toEqual([null, '☽', 'cup']);
+    // Each session's bar is its share of the longest's 3rem (the first credited none); a breather has none.
+    expect(trs.map((tr) => tr.querySelector<HTMLElement>('.time-bar')?.style.width ?? null)).toEqual(['0rem', '3rem', null]);
+  });
 });
 
 describe('an imported save of the game as built (ADR 0017)', () => {
@@ -124,9 +154,9 @@ describe('an imported save of the game as built (ADR 0017)', () => {
     const { root } = almanacOf(imported());
     const heads = [...root.querySelectorAll('li.habit')].map((li) => [li.querySelector('.habit-head')?.textContent, li.querySelector('.span')?.textContent]);
     expect(heads).toEqual([
-      ['Reading · 75 / 60 min today', '☽ Moon · 2h 30m in all'],
-      ['Writing · 75 min today', '☉ Sun · 2h 30m in all'],
-      ['Study · 75 min today', '♄ Saturn · 2h 30m in all'],
+      ['Reading · 75 / 60 min today', 'Moon · 2h 30m in all'],
+      ['Writing · 75 min today', 'Sun · 2h 30m in all'],
+      ['Study · 75 min today', 'Saturn · 2h 30m in all'],
     ]);
     expect(root.querySelector('.stat-grid')?.textContent).toContain('All time10h');
   });
@@ -147,6 +177,7 @@ describe('nothing in the Almanac or Settings changes the hive', () => {
     const before = hive();
     a.click(button(a.root, 'Overrun'));
     a.click(button(a.root, 'Chime'));
+    a.click(button(a.root.querySelector('.settings [role="group"]')!, 'dark'));
     const name = a.root.querySelector<HTMLInputElement>('input[aria-label="New habit name"]')!;
     name.value = 'Reading';
     name.dispatchEvent(new Event('input', { bubbles: true }));
@@ -182,6 +213,39 @@ describe('Settings (spec 03, Settings and saves)', () => {
     expect(button(a.root, 'Chime')?.textContent).toBe('Chime · off');
     a.click(button(a.root, 'Chime'));
     expect(a.state.value.mute).toBe(false);
+  });
+
+  it('holds the sheet beside them: the system’s by default, light or dark as picked, the one chosen pressed', () => {
+    const a = almanacOf(played());
+    const sheet = () => a.root.querySelector('.settings [role="group"]')!;
+    expect(a.root.querySelector(`#${sheet().getAttribute('aria-labelledby')}`)?.textContent?.trim()).toBe('Sheet');
+    const pressed = () => [...sheet().querySelectorAll('button')].map((b) => [b.textContent?.trim(), b.getAttribute('aria-pressed')]);
+    expect(pressed()).toEqual([['system', 'true'], ['light', 'false'], ['dark', 'false']]);
+    a.click(button(sheet(), 'dark'));
+    expect(a.state.value.sheet).toBe('dark');
+    expect(pressed()).toEqual([['system', 'false'], ['light', 'false'], ['dark', 'true']]);
+    a.click(button(sheet(), 'light'));
+    expect(a.state.value.sheet).toBe('light');
+    a.click(button(sheet(), 'system'));
+    expect(a.state.value.sheet).toBe('system');
+  });
+
+  it('draws the page on the sheet picked, and leaves the system’s setting to decide when none is', async () => {
+    const root = document.documentElement;
+    const a = almanacOf(played());
+    const sheet = () => a.root.querySelector('.settings [role="group"]')!;
+    expect(root.dataset.sheet).toBeUndefined();
+    a.click(button(sheet(), 'dark'));
+    await vi.waitFor(() => expect(root.dataset.sheet).toBe('dark'));
+    a.click(button(sheet(), 'light'));
+    await vi.waitFor(() => expect(root.dataset.sheet).toBe('light'));
+    a.click(button(sheet(), 'system'));
+    await vi.waitFor(() => expect(root.dataset.sheet).toBeUndefined());
+  });
+
+  it('draws a loaded game on the sheet its save holds, from the first screen', async () => {
+    almanacOf({ ...played(), sheet: 'dark' });
+    await vi.waitFor(() => expect(document.documentElement.dataset.sheet).toBe('dark'));
   });
 
   it('ends a planned session at its length with Overrun off, and runs it on with Overrun on', () => {

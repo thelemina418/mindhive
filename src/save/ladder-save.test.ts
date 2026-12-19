@@ -2,11 +2,11 @@ import { describe, expect, it } from 'vitest';
 import { createSaveStore } from './store';
 import { encode } from './codec';
 import { importBuilt } from './built-import';
-import { advance, advanceTo, heartOf, initialState, mapCells, returnReport, shellById, type Cell, type GameState } from '../engine/engine';
-import { D } from '../engine/num';
-import { crafted } from '../engine/ground.test-helper';
+import { advance, advanceTo, initialState, type GameState } from '../engine/engine';
+import { lastCell as lastCellOf } from '../engine/ground.test-helper';
 import { acted, habited } from '../engine/cadence.test-helper';
-import { BUILT_V30, fakeStorage, KEY } from './store.test-helper';
+import { begunAgain, BUILT_V30, fakeStorage, KEY } from './store.test-helper';
+import { SAVE_VERSION } from './migrations';
 
 const MIN = 60_000;
 
@@ -42,12 +42,8 @@ const playedOn = (shell: GameState['ladder']['shell']): GameState => {
   return acted(advanceTo(start, 20 * MIN), { type: 'endFocus', at: 20 * MIN });
 };
 
-/** Lilith (seed 5) with 600 credited seconds and the hive holding every cell but her heart, struck down to a hold of 1: she falls in the first second played. */
-const lastCell = (): GameState => {
-  const lilith = shellById('lilith');
-  const cells: Record<string, Partial<Cell>> = Object.fromEntries(mapCells(lilith).map(({ key }) => [key, key === heartOf(lilith) ? { hold: D(1) } : { side: 'hive', yield: 1 }]));
-  return { ...crafted(cells, 400), credited: 600 };
-};
+/** Lilith's last cell (`lastCell`) with 600 credited seconds: she falls in the first second played. */
+const lastCell = (): GameState => ({ ...lastCellOf('lilith'), credited: 600 });
 
 describe('version 9 of the save: the ladder', () => {
   it('migrates a version 8 save to attempting Lilith, the rest as it was', () => {
@@ -58,7 +54,8 @@ describe('version 9 of the save: the ladder', () => {
     expect(loaded.queen).toEqual({ fecund: 0, viaticum: 0, quickening: 0, temenos: 0 });
     expect(loaded.vows).toEqual([]);
     expect(loaded.bivouac).toBeNull();
-    expect(loaded).toEqual(ended);
+    // Version 19 begins the attempt again (#350).
+    expect(loaded).toEqual(begunAgain(ended));
   });
 
   it('records on each session in a version 8 history its habit’s planet, ☉ for none: no habit had been re-attuned', () => {
@@ -71,7 +68,7 @@ describe('version 9 of the save: the ladder', () => {
     const state = playedOn('ghagsheblah');
     expect(Object.keys(state.map.cells)).toHaveLength(101);
     const text = createSaveStore(fakeStorage()).exportText(state);
-    expect(JSON.parse(text).version).toBe(14);
+    expect(JSON.parse(text).version).toBe(SAVE_VERSION);
     expect(createSaveStore(fakeStorage()).importText(text)).toEqual({ ok: true, state });
   });
 
@@ -96,7 +93,7 @@ describe('version 9 of the save: the ladder', () => {
         { ...fresh, ladder: { shell: 'lilith', defeats: [{ shell: bad as never, vows: [], credited: 0 }] } },
       ];
       for (const state of wrong) {
-        const text = JSON.stringify({ format: 'hive', version: 9, revision: 1, savedAt: 0, state: encode(state) });
+        const text = JSON.stringify({ format: 'hive', version: SAVE_VERSION, revision: 1, savedAt: 0, state: encode(state) });
         expect(createSaveStore(fakeStorage()).importText(text), bad).toEqual({ ok: false, refusal: 'unreadable' });
       }
     }
@@ -117,7 +114,7 @@ describe('version 9 of the save: the ladder', () => {
       { ...fresh, vows: [3 as never] },
     ];
     for (const state of wrong) {
-      const text = JSON.stringify({ format: 'hive', version: 9, revision: 1, savedAt: 0, state: encode(state) });
+      const text = JSON.stringify({ format: 'hive', version: SAVE_VERSION, revision: 1, savedAt: 0, state: encode(state) });
       expect(createSaveStore(fakeStorage()).importText(text)).toEqual({ ok: false, refusal: 'unreadable' });
     }
   });
@@ -135,17 +132,8 @@ describe('version 9 of the save: the ladder', () => {
     const loaded = createSaveStore(fakeStorage({ [KEY]: v8(fell) })).load()!;
     expect(loaded.ladder).toEqual({ shell: 'lilith', defeats: [{ shell: 'lilith', vows: [], credited: 600 }] });
     expect(loaded.jelly.toNumber()).toBe(10);
-    expect(loaded).toEqual(fell);
-  });
-
-  it('keeps a version 8 report of Lilith’s fall showing her bounty and no tribute', () => {
-    const start = acted(advanceTo(lastCell(), 0), { type: 'beginFocus', habit: null, minutes: 25, at: 0 });
-    const ended = acted(advanceTo(start, 20 * MIN), { type: 'endFocus', at: 20 * MIN });
-    const loaded = createSaveStore(fakeStorage({ [KEY]: v8(ended) })).load()!;
-    expect(loaded.report?.from?.jelly.toNumber()).toBe(0);
-    const kinds = returnReport(loaded).map((l) => l.kind);
-    expect(kinds).toContain('bounty');
-    expect(kinds).not.toContain('tribute');
+    // Version 19 begins the attempt again on Lilith, her defeat and bounty kept (#350).
+    expect(loaded).toEqual(begunAgain(fell));
   });
 
   it('round-trips a session’s start with its royal jelly', () => {
