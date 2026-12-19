@@ -1,4 +1,11 @@
-/* The Grimoire (spec 03): the appeared entries in a list and the opened one to read. Tokens are on :root in style.css. */
+/*
+ * The Grimoire (spec 03; ADR 0024, #371): the appeared entries in an index,
+ * in groups under a rule and a caption, and the opened one to read: its
+ * title at a heading's size, its words at a reading measure, and under a
+ * rule and a caption the marks the map draws for its thing, each a drawing
+ * with one line beside it. Nothing is boxed. Tokens are on :root in
+ * style.css; the marks' own drawing is map.css's (`.map-key`).
+ */
 
 /* The unseen dot: one point of ink before a label (the pencil ring is the button's `::after`). */
 button[data-unseen]::before {
@@ -6,7 +13,7 @@ button[data-unseen]::before {
   margin-right: 0.4em;
 }
 
-/* On a phone, the list or the entry, with a way back; from 48rem, two panes, the list at the left and the entry at the right. */
+/* On a phone, the index or the entry, with a way back; from 48rem, two columns, each scrolling by itself, so an entry opened from the index's foot is on screen. */
 .grimoire {
   flex: 1;
   display: grid;
@@ -15,12 +22,34 @@ button[data-unseen]::before {
 
 .grimoire-index,
 .grimoire-page {
-  padding: 1.5rem 1rem 2rem;
+  padding: 1.25rem 1rem 2rem;
 }
 
 .grimoire[data-open] .grimoire-index,
 .grimoire:not([data-open]) .grimoire-page {
   display: none;
+}
+
+/* A group of the index: a rule, then its caption. The first, the Opening's and the map's, has neither. */
+.grimoire-group + .grimoire-group {
+  margin-top: 0.75rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--rule);
+}
+
+.grimoire-group h3,
+.entry-marks h4 {
+  margin: 0 0 0.25rem;
+  font: inherit;
+  font-size: var(--caption);
+  font-weight: 500;
+  letter-spacing: var(--caption-track);
+  text-transform: uppercase;
+  color: var(--soft);
+}
+
+.grimoire-group h3 {
+  padding-left: 0.5rem;
 }
 
 .grimoire-list {
@@ -30,40 +59,40 @@ button[data-unseen]::before {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 0.1rem;
 }
 
-/* An entry's name, in the State Rule's grammar: no outline, in soft ink until it is pointed at or the one opened. */
+/* An entry's name: words on the sheet with no outline, ink; the one opened takes the ink fill, as every choice that is on. */
 .grimoire-list button {
-  min-height: 2.25rem;
+  min-height: 2.5rem;
   padding: 0.2rem 0.5rem;
   border-color: transparent;
   text-align: left;
   font-weight: 400;
-  color: var(--soft);
 }
 
-.grimoire-list button:hover {
-  color: var(--ink);
-}
-
-/* The entry opened: the ink fill, as every choice that is on. */
 .grimoire-list button[aria-pressed='true'] {
-  color: var(--ground);
   font-weight: 600;
 }
 
-.grimoire-entry {
-  max-width: 36rem;
-}
-
+/* The entry: its title large, its words at a measure a line is read at. */
 .grimoire-entry h3 {
-  margin: 0 0 0.75rem;
+  margin: 0 0 0.875rem;
+  font-size: 1.75rem;
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
 }
 
-.grimoire-entry p {
-  margin: 0 0 1rem;
-  line-height: 1.5;
+.entry-words {
+  max-width: 34rem;
+}
+
+.entry-words p {
+  margin: 0 0 0.875rem;
+  font-size: 1rem;
+  line-height: 1.55;
+  text-wrap: pretty;
 }
 
 .grimoire-empty {
@@ -72,12 +101,88 @@ button[data-unseen]::before {
 }
 
 .grimoire .back {
-  margin: 0 0 1rem;
+  margin: 0 0 1rem -0.5rem;
+}
+
+/* The marks: under a rule and their caption, each a drawing at the map's own scale with its line beside it. */
+.entry-marks {
+  max-width: 34rem;
+  margin-top: 1.25rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--rule);
+}
+
+.entry-marks ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.entry-mark {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.25rem 0;
+}
+
+/* A cell is 5.5rem across its box, so a mark is read at a size the map reaches zoomed in; a drawing of several cells is as many wide. */
+.entry-mark svg {
+  flex: none;
+  display: block;
+  height: 5.5rem;
+  width: calc(5.5rem * var(--cells, 1));
+  /* A drawing of one cell stands in the column the widest shares, so the lines beside them start together. */
+  margin-right: calc(5.5rem * (var(--widest, 1) - var(--cells, 1)));
+  overflow: visible;
+}
+
+.entry-mark .readout {
+  margin: 0;
+  min-width: 0;
+  line-height: 1.4;
+  color: var(--soft);
+}
+
+.entry-mark .name {
+  font-weight: 500;
+  color: var(--ink);
+}
+
+@media (max-width: 29.99rem) {
+  /* On a phone a wide drawing takes its own line, its words under it. */
+  .entry-mark {
+    flex-wrap: wrap;
+    gap: 0.25rem 1rem;
+  }
+
+  .entry-mark svg {
+    margin-right: 0;
+  }
 }
 
 @media (min-width: 48rem) {
+  .screen:has(> .grimoire) {
+    height: 100dvh;
+  }
+
   .grimoire {
-    grid-template-columns: 14rem minmax(0, 1fr);
+    grid-template-columns: 15rem minmax(0, 1fr);
+    min-height: 0;
+  }
+
+  .grimoire-index,
+  .grimoire-page {
+    min-height: 0;
+    overflow-y: auto;
+  }
+
+  .grimoire-index {
+    padding: 1.25rem 0.875rem 2rem;
+    border-right: 1px solid var(--rule);
+  }
+
+  .grimoire-page {
+    padding: 1.75rem 2rem 3rem 2.5rem;
   }
 
   .grimoire[data-open] .grimoire-index,
@@ -85,8 +190,38 @@ button[data-unseen]::before {
     display: block;
   }
 
+  .grimoire-list button {
+    min-height: 1.875rem;
+  }
+
   .grimoire .back {
     display: none;
+  }
+}
+
+/* From 80rem the marks stand beside the words, each column under its own head, so a page with both is read across and none leaves half the sheet blank. */
+@media (min-width: 80rem) {
+  .grimoire-entry:has(.entry-marks) {
+    display: grid;
+    grid-template-columns: minmax(0, 30rem) minmax(0, 30rem);
+    column-gap: 3.5rem;
+    align-items: start;
+  }
+
+  .grimoire-entry:has(.entry-marks) h3 {
+    grid-column: 1 / -1;
+  }
+
+  .entry-marks {
+    margin-top: 0.25rem;
+    padding-top: 0;
+    border-top: 0;
+  }
+
+  .entry-marks h4 {
+    margin-bottom: 0.5rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid var(--rule);
   }
 }
 
@@ -94,54 +229,4 @@ button[data-unseen]::before {
   .grimoire-list button {
     transition: none;
   }
-}
-
-/* The plate "The map" (#307): each row of figures under its caption, each figure a cell of the map with its words beneath. */
-.map-key {
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-  margin-top: 0.5rem;
-}
-
-.plate-row h4 {
-  margin: 0 0 0.35rem;
-  font: inherit;
-  font-size: var(--caption);
-  font-weight: 500;
-  letter-spacing: var(--caption-track);
-  text-transform: uppercase;
-}
-
-.plate-figures {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem 1rem;
-}
-
-.plate-figures figure {
-  margin: 0;
-  width: 4.5rem;
-  text-align: center;
-}
-
-.plate-figures figure:has(svg.wide) {
-  width: 7.5rem;
-}
-
-.plate-figures svg {
-  display: block;
-  width: 3.5rem;
-  height: 3.5rem;
-  margin: 0 auto 0.2rem;
-}
-
-.plate-figures svg.wide {
-  width: 6.5rem;
-}
-
-.plate-figures figcaption {
-  font-size: 0.8rem;
-  line-height: 1.2;
-  color: var(--soft);
 }

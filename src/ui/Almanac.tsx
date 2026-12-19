@@ -172,24 +172,50 @@ function Strip({ name, last7, last30 }: { name: string; last7: readonly number[]
   );
 }
 
-/** The focus time as a whole: the totals in labelled pairs, then the 30-day chart and the day view beneath it. */
+/** A planet's symbol, drawn in ink at a size it is read at, before whatever names it. */
+const Symbol = ({ planet }: { planet: Planet }) => <span class="planet-symbol">{PLANET_SYMBOL[planet]}</span>;
+
+/**
+ * The focus time as a whole (composed for the sheet in #371): the three
+ * totals as large ledger figures under their captions; under a ruled line
+ * the session count, the longest session and each planet's time, a caption
+ * and its number to a row, a planet's symbol in ink; then the 30-day chart
+ * and the day view beneath it.
+ */
 function Stats({ stats, state, localDay }: { stats: AlmanacStats; state: GameState; localDay: LocalDay }) {
-  const rows: [string, string][] = [
+  const totals: [string, string][] = [
     ['All time', span(stats.total)],
     ['7 days', span(stats.week)],
     ['Today', span(stats.today)],
+  ];
+  const counts: [string, string][] = [
     ['Sessions', String(stats.sessions)],
     ['Longest', span(stats.longest)],
-    ...stats.planets.map(({ planet, seconds }): [string, string] => [`${PLANET_SYMBOL[planet]} ${planet}`, span(seconds)]),
   ];
   return (
     <section class="stats" aria-labelledby="almanac-stats">
       <h3 id="almanac-stats">Focus</h3>
       <div class="stat-grid">
-        {rows.map(([label, value]) => (
+        {totals.map(([label, value]) => (
+          <div key={label} class="stat total">
+            <span class="label">{label}</span>
+            <span class="value">{value}</span>
+          </div>
+        ))}
+      </div>
+      <div class="stat-rows">
+        {counts.map(([label, value]) => (
           <div key={label} class="stat">
             <span class="label">{label}</span>
             <span class="value">{value}</span>
+          </div>
+        ))}
+        {stats.planets.map(({ planet, seconds }) => (
+          <div key={planet} class="stat planet">
+            <span class="label">
+              <Symbol planet={planet} /> {planet}
+            </span>
+            <span class="value">{span(seconds)}</span>
           </div>
         ))}
       </div>
@@ -248,7 +274,10 @@ export function AlmanacView({ state, dispatch, now, localDay }: AlmanacViewProps
                     </div>
                   </details>
                 </div>
-                <p class="readout span">{`${PLANET_SYMBOL[h.planet]} ${h.planet} · ${span(h.total)} in all`}</p>
+                <p class="readout span">
+                  <Symbol planet={h.planet} />
+                  {` ${h.planet} · ${span(h.total)} in all`}
+                </p>
                 <Strip name={h.name} last7={h.last7} last30={h.last30} />
                 {bivouac && <Reattune habit={h} state={state} dispatch={dispatch} now={now} />}
                 <label class="label" for={`intention-${h.id}`}>

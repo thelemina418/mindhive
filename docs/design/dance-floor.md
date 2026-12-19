@@ -121,6 +121,17 @@ Every other reading is a mark. `marks.html` draws each.
 
 The Almanac, the Grimoire, the Bivouac, the opening, Hekate's lines and the reports take the sheet: its ground, ink, face and controls. Their arrangement changes only where the old one depended on the engraved look. The Grimoire explains each of the map's marks once, on the page for the thing it marks.
 
+#371 composed them. Where the paragraph left room:
+
+- **The Grimoire's index is a column of its own**, scrolling by itself, its entries in groups under a rule and a caption: The hive, Buildings, Strength, Push back, Shells, The ladder, Focus. A group with no entry yet is not drawn.
+- **An entry is its title, its words and its marks**: the marks under the caption `On the map`, each a drawing through the map's own function with one line, `name · what is drawn`. From 80rem the marks stand beside the words.
+- **Each mark of the table above is on one page**: the Heart on Heart; a cell's level on Cell; warmth on Warmth; the count of one, ten and a hundred on Bee; the worker, builder and soldier on Caste, the nurse on Nurse, the champion on Champion; soldiers that harry on Harry; the rally marker on its own; a struck cell, the time left and an edge's count on Front; a deposit on Deposit; each building on its kind's page, at every level it has; a site on Site; walls, a wall a cell could hold and a scaffold on Wax; a husk, her bite, her alarm and the time to her next husk on Husk; her ground, her heart and her heart taken on Shell; the elites on Elite; each named shell's sigil on her own page. The plate "The map" keeps the two grounds, pointed at and selected, and says which numbers are written.
+- **A page is listed once its thing is disclosed**, so its marks are explained no sooner. Cell, Warmth, Elite and Harry are entries #371 added for the marks that had no page.
+- **The Almanac** leads with its three totals as ledger figures; the counts and each planet's time follow under a rule, a planet's symbol in ink at the body's size. The day's strip fits the column.
+- **The Bivouac's panel** leads with the royal jelly as a ledger figure, then each group under a rule and a caption. A row is its name and number over its effect, its button at the right. An unopened shell's sigil is soft ink in a dashed outline of her hue.
+- **The Opening** reads down one edge: the Heart as the map draws it, the name, the words, `Begin`.
+- **Hekate's lines and the reports** keep their arrangement: the lines in the Inspector's block, the reports as #370 has them.
+
 ## Bounds
 
 - Desktop from 1280×800. On a phone nothing may break.

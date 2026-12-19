@@ -1,27 +1,94 @@
 /* The bivouac (spec 06, UI): its panel, the Tree of shells and the groups beneath it, in the column. */
 
-/* The panel, in the column: each group under its caption, its rows in the ledger's form with one button each at the right, as the strength panel. */
-.bivouac {
+/*
+ * The panel, in the column (ADR 0024; #371): the royal jelly it spends
+ * leads it as a ledger figure; then each group under a rule and a caption,
+ * never in a box. A row reads down two edges, as the tending panel's: its
+ * name and number at the left in ink with its effect under them in soft
+ * ink, its one button at the right.
+ */
+.swarm-row.bivouac-jelly {
+  border-top: 0;
+  justify-content: flex-start;
+  padding: 0.75rem 0 0.625rem;
+}
+
+.bivouac-jelly .ledger {
   display: flex;
-  flex-direction: column;
-  gap: 1.25rem;
+  align-items: baseline;
+  gap: 0.625rem;
+}
+
+.bivouac-jelly .ledger .name {
+  font-size: var(--caption);
+  font-weight: 500;
+  letter-spacing: var(--caption-track);
+  text-transform: uppercase;
+  color: var(--soft);
+}
+
+.bivouac-jelly .ledger .value {
+  font-size: 1.75rem;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.01em;
+}
+
+.bivouac-group {
+  padding: 0.625rem 0 0.75rem;
+  border-top: 1px solid var(--rule);
 }
 
 .bivouac-group h2 {
-  margin: 0 0 0.5rem;
+  margin: 0 0 0.375rem;
+  line-height: 1rem;
 }
 
 .bivouac-group ul {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
+.bivouac-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.25rem 0;
+}
+
+.bivouac-row .readout {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.bivouac-row .name {
+  font-weight: 500;
+}
+
+.bivouac-row .value {
+  font-weight: 600;
+}
+
+/* The effect takes the line under the name: the separator before it is kept for a reader of the text, and not drawn. */
+.bivouac-row .effect {
+  display: block;
+  font-size: 0.8125rem;
+  color: var(--soft);
+}
+
+.bivouac-row .value + .dot,
+.bivouac-jelly .dot {
+  display: none;
+}
+
+.bivouac-row .dot {
+  color: var(--soft);
+}
+
 .bivouac-row button {
-  margin-left: auto;
+  flex: none;
+  min-width: 4.5rem;
   white-space: nowrap;
 }
 
@@ -29,7 +96,7 @@
  * The ladder drawn as the Tree of Life (#327): the ladder on the Tree of Life's cells, the paths
  * plain ink line. Each cell is her ground in small: filled with her hue, her
  * sigil on it in the mark colour of her ground (hue means side). An unopened
- * shell is unavailable: no fill, a dashed outline and her sigil in her hue.
+ * shell is unavailable: no fill, a dashed outline in her hue and her sigil in soft ink.
  * The shell chosen is on: filled with ink, her sigil in the sheet's ground.
  * The cell selected for the readout takes a full ink outline round it; the
  * one pointed at, the pencil's thin line.
@@ -44,7 +111,7 @@
 .tree {
   display: block;
   width: 100%;
-  height: 17rem;
+  height: 19.5rem;
   overflow: visible;
 }
 
@@ -83,8 +150,9 @@
   stroke-dasharray: 2.2 1.6;
 }
 
+/* Her sigil on the bare sheet is drawn in the sheet's ink, soft as whatever is unavailable: her hue on the dark sheet would not carry so fine a line. The dashed outline keeps her hue. */
 .tree-cell[data-open='false'] .sigil path {
-  stroke: var(--hue);
+  stroke: var(--soft);
 }
 
 .tree-cell[data-chosen='true'] .hex {
@@ -131,10 +199,7 @@
 }
 
 .tree-readout .name {
-  font-size: var(--caption);
-  font-weight: 500;
-  letter-spacing: var(--caption-track);
-  text-transform: uppercase;
+  font-weight: 600;
 }
 
 .tree-readout .step {

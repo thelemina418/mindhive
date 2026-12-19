@@ -446,7 +446,7 @@ Redrawn by #307 to the direction the author chose on #306 (the living hive, `phi
 
   A hive cell on the front draws her teeth, in her darker hue, only where her push beats its recovery: two falling slowly, three falling, by the same table. A hive cell that holds shows its wall alone, so a shared edge carries the teeth of the side that is winning there, never two sets crossed.
 - **Flourishes.** One short mark for each change on the map, under 600 ms and never looping: a cell changing side, its old ground receding from the edge it was taken across; a building raised, rising on its cell; a building lost, swelling and fading; her heart falling, a ring widening as her sigil sinks. With reduced motion each is an instant swap, and the marks don't drift.
-- **The key.** There is no legend on the map. The Grimoire's plate "The map" draws every mark with its words.
+- **The key.** There is no legend on the map. The Grimoire draws each mark once, with its line, on the page of the thing it marks, once that thing is disclosed (#371); its plate "The map" says how the map is read and draws the two grounds, a cell pointed at and a cell selected.
 - **The front's word.** The ledger reads the front as one word: `Advancing` (ground gained in the last 10 minutes), `Pushed back` (ground lost in the last 2 minutes and none gained), `Holding`, or `Stalled` (nothing changed hands for 10 minutes).
 
 ## Ledger and Inspector

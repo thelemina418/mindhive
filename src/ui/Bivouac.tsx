@@ -1,5 +1,7 @@
 /**
- * The bivouac's panel (spec 06, UI): the shells first, drawn as the Tree of
+ * The bivouac's panel (spec 06, UI; composed for the sheet in #371, each
+ * group under a rule and a caption, a row its name and number over its
+ * effect with its one button at the right): the shells first, drawn as the Tree of
  * Life with a readout under it (`ShellTree`, #327); then its groups, each a
  * list of rows in the ledger's `name · number · effect` form with one button
  * each: the vows (once shown), then the Queen powers (`GROUPS`), then the
@@ -82,7 +84,11 @@ export function BivouacPanel({ state: s, dispatch, now }: BivouacProps) {
               {rows.map((row) => (
                 <li key={row.key} class="bivouac-row">
                   <span class="readout">
-                    <span class="name">{row.name}</span> · <span class="value">{row.number}</span> · <span class="effect">{row.effect}</span>
+                    <span class="name">{row.name}</span>
+                    <span class="dot"> · </span>
+                    <span class="value">{row.number}</span>
+                    <span class="dot"> · </span>
+                    <span class="effect">{row.effect}</span>
                   </span>
                   <button type="button" aria-label={row.button.name} disabled={permits(s, row.intent) !== true} onClick={() => send(row.intent)}>
                     {row.button.label}
@@ -108,7 +114,9 @@ function AchievementsHeld({ state }: { state: GameState }) {
         {held.map((a) => (
           <li key={a.id} class="bivouac-row">
             <span class="readout">
-              <span class="name">{a.name}</span> · <span class="effect">{a.effect}</span>
+              <span class="name">{a.name}</span>
+              <span class="dot"> · </span>
+              <span class="effect">{a.effect}</span>
             </span>
           </li>
         ))}

@@ -16,16 +16,17 @@ import { showsPlanets } from './options';
 import { showsNurses } from './caste-mix';
 import { showsChampions } from './champions';
 import { showsWalls } from './walls';
+import { elitesOf } from './elites';
 import { SHELLS, shellAt, LAST_NAMED, type Shell } from './shells';
 import { inBivouac, type GameState } from './state';
 
 /** The concepts the Grimoire holds, in its order; the Opening is its first entry. */
-export const CONCEPTS = ['Opening', 'Heart', 'Bee', 'Caste', 'Order', 'Push', 'Rally marker', 'Front', 'Stall', 'Deposit', 'Honey', 'Building', 'Nursery', 'Lodge', 'Armoury', 'Chandlery', 'Comb', 'Nectary', 'Nurse', 'Champion', 'Placement', 'Site', 'Deployment', 'Allowance', 'Strength', 'Foragers', 'Craft', 'Brood', 'Stingers', 'Wax processing', 'Wax', 'Husk', 'Shell', 'Propylaia', 'Lilith', 'Gamaliel', 'Samael', "A'arab Zaraq", 'Thagirion', 'Golachab', "Gha'agsheblah", 'Choronzon', 'Satariel', 'Ghagiel', 'Thaumiel', 'Numbered shells', 'Ladder', 'Royal jelly', 'Bounty', 'Tribute', 'Swarm', 'Bivouac', 'Queen power', 'Vow', 'Achievement', 'Focus session', 'Breather', 'Habit', 'Planet level', 'Blessing'] as const;
+export const CONCEPTS = ['Opening', 'Heart', 'Cell', 'Warmth', 'Bee', 'Caste', 'Order', 'Push', 'Rally marker', 'Front', 'Harry', 'Stall', 'Deposit', 'Honey', 'Building', 'Nursery', 'Lodge', 'Armoury', 'Chandlery', 'Comb', 'Nectary', 'Nurse', 'Champion', 'Placement', 'Site', 'Deployment', 'Allowance', 'Strength', 'Foragers', 'Craft', 'Brood', 'Stingers', 'Wax processing', 'Wax', 'Husk', 'Shell', 'Elite', 'Propylaia', 'Lilith', 'Gamaliel', 'Samael', "A'arab Zaraq", 'Thagirion', 'Golachab', "Gha'agsheblah", 'Choronzon', 'Satariel', 'Ghagiel', 'Thaumiel', 'Numbered shells', 'Ladder', 'Royal jelly', 'Bounty', 'Tribute', 'Swarm', 'Bivouac', 'Queen power', 'Vow', 'Achievement', 'Focus session', 'Breather', 'Habit', 'Planet level', 'Blessing'] as const;
 
 export type Concept = (typeof CONCEPTS)[number];
 
 /** The concepts a flag marks: those whose first appearance the state does not keep. */
-export const FLAGGED = ['Stall', 'Deposit', 'Rally marker', 'Tribute', 'Swarm', 'Vow'] as const satisfies readonly Concept[];
+export const FLAGGED = ['Stall', 'Deposit', 'Rally marker', 'Tribute', 'Swarm', 'Vow', 'Harry'] as const satisfies readonly Concept[];
 
 export type Flagged = (typeof FLAGGED)[number];
 
@@ -58,7 +59,12 @@ const FLAGS: Readonly<Record<Flagged, (state: GameState) => boolean>> = {
   Swarm: (s) => inBivouac(s),
   // The vows are shown only in the bivouac, which is left again, so the first that shows them is flagged; `swarm` notes it too.
   Vow: (s) => inBivouac(s) && showsVows(s),
+  // Soldiers harry only while the front has no room for them, so the first second they do is flagged, from the hive's own tally of it.
+  Harry: (s) => s.hive.tally.harried > 0,
 };
+
+/** Whether `shell`'s formation places an elite. */
+const hasElites = (shell: Shell): boolean => Object.keys(elitesOf(shell)).length > 0;
 
 /** The concepts that appear with the buildings panel (`showsBuildings`). */
 const WITH_BUILDINGS = ['Building', 'Nursery', 'Lodge', 'Armoury', 'Comb', 'Placement', 'Site', 'Deployment', 'Allowance'] as const satisfies readonly Concept[];
@@ -93,7 +99,13 @@ const APPEARS: Readonly<Record<Exclude<Concept, WithBuildings | WithStrength>, (
   Order: () => true,
   Push: () => true,
   Front: () => true,
+  // A cell's level and the warmth written on the hive's cells of the front are on the first map.
+  Cell: () => true,
+  Warmth: () => true,
   Shell: () => true,
+  // Her elites are seen from the first tending on a shell whose formation places any: such a shell attempted, or opened, which never closes.
+  Elite: (s) => SHELLS.some((shell) => hasElites(shell) && (s.ladder.shell === shell.id || opens(s.ladder.defeats, shell.id))),
+  Harry: flagged('Harry'),
   Propylaia: () => true,
   // Each later shell's entry, as the shell opens, or while it is attempted: a save on Lilith from before Propylaia has not opened her by a fall (#305).
   ...byLaterShell((shell) => (s: GameState) => opens(s.ladder.defeats, shell.id) || s.ladder.shell === shell.id),

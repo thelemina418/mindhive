@@ -2,7 +2,7 @@
 version: 1
 slug: "src-ui-app-tsx"
 primary_target: "src/ui/App.tsx"
-related_targets: ["src/ui/MapPlate.tsx","src/ui/SessionBar.tsx","src/ui/Inspector.tsx"]
+related_targets: ["src/ui/GrimoireMarks.tsx","src/ui/SessionBar.tsx","src/ui/Inspector.tsx"]
 ---
 
 ## Direction contract

@@ -23,10 +23,10 @@
   overflow-x: auto;
 }
 
-/* Below 40rem the strip keeps its hours legible and scrolls sideways within its own box. */
+/* The strip fits the Almanac's column, so the whole day is read at once; below 28rem it keeps its hours legible and scrolls sideways within its own box. */
 .almanac .day-strip {
   display: block;
-  min-width: 40rem;
+  min-width: 28rem;
   overflow: visible;
 }
 
