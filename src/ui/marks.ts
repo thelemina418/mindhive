@@ -17,7 +17,7 @@ import { CASTES, NO_BEES, stack, type Aims, type Caste, type Line, type Point, t
 
 export { CASTES, FLOOR, NO_BEES, PITCH, stack, TIERS, type Aims, type Caste, type Line, type Tier } from './stacks';
 
-/** One mark: its identity, caste and tier, its post, the cell it last stood on, the cells still to cross and how far it is toward the next (0–1), its place in its post's stack, where it stands now from its cell's centre, easing toward that place, the way a dart faces, in degrees clockwise from east, the size its post's stack is drawn at (1, or less in a crowded cell), and her cell it strikes at from a line (null anywhere else). */
+/** One mark: its identity, caste and tier, its post, the cell it last stood on, the cells still to cross and how far it is toward the next (0–1), its place in its post's stack, where it stands now from its cell's centre, easing toward that place, the way a dart faces, in degrees clockwise from east, the size its post's stack is drawn at (1, or less in a crowded cell), her cell it strikes at from a line (null anywhere else), and the number written beside it (the champions' star, #418). */
 export interface Mark {
   readonly id: number;
   readonly caste: Caste;
@@ -31,6 +31,7 @@ export interface Mark {
   readonly turn: number;
   readonly size: number;
   readonly edge: string | null;
+  readonly count: number;
 }
 
 /** The marks at time `at` (seconds), the next identity to hand out, and the counts they were laid out for. */
@@ -161,7 +162,7 @@ function relay(prev: readonly Mark[], state: GameState, c: Map<string, Record<Ca
     const list = pool.get(`${w.caste}|${w.tier}`) ?? [];
     const i = list.findIndex((m) => m.post === w.post);
     if (i < 0) open.push(w);
-    else kept.push({ ...list.splice(i, 1)[0]!, slot: w.slot, turn: w.turn, size: w.size, edge: w.edge });
+    else kept.push({ ...list.splice(i, 1)[0]!, slot: w.slot, turn: w.turn, size: w.size, edge: w.edge, count: w.count });
   }
   // The rest walk to the nearest post that wants their kind.
   const left: Want[] = [];
@@ -170,7 +171,7 @@ function relay(prev: readonly Mark[], state: GameState, c: Map<string, Record<Ca
     let best = -1;
     for (let i = 0; i < list.length; i++) if (best < 0 || distance(list[i]!.cell, w.post) < distance(list[best]!.cell, w.post)) best = i;
     if (best < 0) left.push(w);
-    else kept.push({ ...list.splice(best, 1)[0]!, post: w.post, slot: w.slot, turn: w.turn, size: w.size, edge: w.edge });
+    else kept.push({ ...list.splice(best, 1)[0]!, post: w.post, slot: w.slot, turn: w.turn, size: w.size, edge: w.edge, count: w.count });
   }
   // Coins changed: a new mark takes the place of the nearest removed one of its caste, else appears at the Heart.
   const gone = [...pool.values()].flat();
@@ -178,8 +179,8 @@ function relay(prev: readonly Mark[], state: GameState, c: Map<string, Record<Ca
     const from = gone.filter((g) => g.caste === w.caste).sort((a, b) => distance(a.cell, w.post) - distance(b.cell, w.post))[0];
     kept.push(
       from
-        ? { ...from, id: next++, tier: w.tier, post: w.post, slot: w.slot, turn: w.turn, size: w.size, edge: w.edge }
-        : { id: next++, caste: w.caste, tier: w.tier, post: w.post, cell: HEART, path: [], progress: 0, slot: w.slot, off: { x: 0, y: 0 }, turn: w.turn, size: w.size, edge: w.edge },
+        ? { ...from, id: next++, tier: w.tier, post: w.post, slot: w.slot, turn: w.turn, size: w.size, edge: w.edge, count: w.count }
+        : { id: next++, caste: w.caste, tier: w.tier, post: w.post, cell: HEART, path: [], progress: 0, slot: w.slot, off: { x: 0, y: 0 }, turn: w.turn, size: w.size, edge: w.edge, count: w.count },
     );
   }
   return { marks: kept, next };

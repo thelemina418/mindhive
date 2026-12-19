@@ -94,6 +94,8 @@ describe('nothing but the four numbers is text on the map (#367)', () => {
     expect(new Set(drawn)).toEqual(new Set(['warmth', 'falls', 'due', 'edge']));
     expect(drawn.filter((t) => t === 'due')).toHaveLength(1);
     expect(root.querySelector('svg.map .number.due')!.textContent).toBe('0:42');
+    // Her next husk's time is told from her heart's time to fall: her hue, and a husk's dart before it (#418).
+    expect(root.querySelector('svg.map .due .due-dart')).not.toBeNull();
     // Every mark of the state is there, wordless.
     for (const mark of ['.walls', '.bite', '[data-husk] .dart', '[data-building="chandlery"]', '[data-site="armoury"]', '[data-rally]', '.bee.champion', '[data-alarm]', '.pip', '.drop']) expect(root.querySelector(`svg.map ${mark}`), mark).not.toBeNull();
     expect(root.querySelectorAll('svg.map title, svg.map [title]')).toHaveLength(0);

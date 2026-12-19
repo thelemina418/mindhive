@@ -7142,3 +7142,31 @@ The nectary is used, from Samael's attempt on. 173 sessions.
 **Pins** (`run.pace.test.ts`): the first two attempts' milestones, every fall, 173 sessions, the Queen powers, the early prices and honey, the first tendings' buying, and each miss above by name.
 
 **Scan method**: one variant per process, since TUNING is read when the shells are built: `--override ladder.holds=… --override ladder.growth=…`, seed 0, run from the first shell to the one being tuned. Each shell's hold at depth 1 was fixed within the Ladder rule. Her growth was then searched for her band, or, from Gha'agsheblah on, for the longest own time with a flat stretch under 3h.
+
+### #418 1. Swarm with a cell selected
+
+**Built**: `App` (`src/ui/App.tsx`) keeps the map's seed it last drew; when the map is another (a swarm, a save imported) it lets go of everything that names a cell before anything reads it: the selection, a tick's pinned cell, a move armed, and what the mouse or the keyboard points at. Before, a swarm with a cell selected that the next shell's map lacks threw in `inspection` (`holdLead`) on the redraw; the swarm was saved, and the screen kept its last frame, the return report still on it with dead buttons, until a reload. The tending panel's Swarm failed the same way. A test in `swarm.test.tsx` swarms from the report with such a cell selected.
+
+**Improvised**:
+- **Everything cell-keyed is let go, not only the selection.** Only the selection was seen to throw; the others name cells of the old map all the same.
+- **The seed tells one map from another.** An imported save of the same attempt keeps its selection, as its cells are the same.
+
+Pace: nothing moved (no engine change).
+
+### #418 items 2 to 4: soldiers keep their size; the champions one star and a number; her next husk told from her heart's time
+
+**Built**:
+- `src/ui/stacks.ts`: tiers 1, 5, 10, 50 and 100 (`TIERS`). `FLOOR` is 0.85, where it was 0.5. A line or a stack drops its small change a tier at a time before it is drawn under `FLOOR`. A row of the middle's stack may hold several tiers (`marksOf`, `rowsOf`), so 67 workers are `50 10 5 1 1`, all of them, at 0.89. A line may stand two ranks of tens deep (`DEEP` 5.8, was 4.4). The champions are one mark with a `count`, in their line or in the middle; `Want` and `Mark` carry `count`.
+- `src/ui/mapArt.tsx`'s `BeeFigure`: a five is a one in a small ring, a fifty a ten in a broken ring (`map-bees.css`), and a hundred is unchanged. The champions' star stands left, with their number at its right in the mark colour, haloed in the ground. Nothing is written for one champion.
+- `src/ui/FrontMarks.tsx`'s `Due`: her next husk's time now has a husk's dart before it, in her hue (`.due-dart`), at the foot of her heart. The time her heart has left to fall keeps its place and ink.
+- The Grimoire's Bee page draws all five tiers, and its Champion page draws one star with 3 beside it.
+- `DESIGN.md` and `.impeccable/design-full.md` have the Tier Rule and the Four Numbers Rule rewritten to match.
+
+**Improvised**:
+- **The middle's stack took the floor too, not only the lines.** The author's note was soldiers in a crowded cell, and the middle has soldiers with nothing to strike. Mixed-tier rows keep it from losing more than it did at the old floor.
+- **The largest marks may still shrink.** A line of about 200 or more at one edge is drawn under 0.85 (260 soldiers: 0.8). These counts are rare by Lilith. A 500 tier would be the next step if they come up.
+- **The champions' count is a count of bees, not a fifth reading.** The Four Numbers Rule says so in both design files.
+
+Checks: `npm run measure -- --record` passed. Not looked at by eye in a browser.
+
+Pace: nothing moved (no engine change).

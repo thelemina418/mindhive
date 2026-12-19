@@ -51,7 +51,7 @@ export function BeeMarks({ swarm, work, under }: { swarm: Swarm; work: Work | nu
             transform={`translate(${x.toFixed(2)} ${y.toFixed(2)})${m.size < 1 ? ` scale(${m.size.toFixed(3)})` : ''}`}
             style={style}
           >
-            <BeeFigure caste={m.caste} tier={m.tier} turn={m.turn} />
+            <BeeFigure caste={m.caste} tier={m.tier} turn={m.turn} count={m.count} />
           </g>
         );
       })}

@@ -182,11 +182,15 @@ export function Pips({ level, next = null }: { level: number; next?: number | nu
   );
 }
 
-/* ---------- Bee marks: caste by shape; small for one, large for ten, ringed for a hundred. ---------- */
+/* ---------- Bee marks: caste by shape; small for one, large for ten; a ring round a small one for five, a broken ring round a large one for fifty, a whole ring for a hundred (#418). The champions are one star, their number beside it. ---------- */
 
-const SIZE: Readonly<Record<Tier, number>> = { 1: 0.72, 10: 1.25, 100: 1.25 };
-/** The ring round a hundred. */
+const SIZE: Readonly<Record<Tier, number>> = { 1: 0.72, 5: 0.72, 10: 1.25, 50: 1.25, 100: 1.25 };
+/** The ring round a fifty and a hundred, and round a five. */
 const RING = 2.3;
+const RING_FIVE = 1.3;
+/** Where a counted star stands left of its mark's middle, and where its number starts. */
+const STAR_AT = -1.4;
+const COUNT_AT = 0.4;
 
 const star = (r: number): string =>
   Array.from({ length: 10 }, (_, i) => {
@@ -205,14 +209,25 @@ function shape(caste: Caste, s: number): string | null {
   return null;
 }
 
-/** One mark's figure round the origin; a dart is turned `turn` degrees, to face where it strikes. */
-export function BeeFigure({ caste, tier, turn = 0 }: { caste: Caste; tier: Tier; turn?: number }) {
+/** One mark's figure round the origin; a dart is turned `turn` degrees, to face where it strikes. The champions' star with `count` over one stands left, its number at its right. */
+export function BeeFigure({ caste, tier, turn = 0, count = 1 }: { caste: Caste; tier: Tier; turn?: number; count?: number }) {
   const s = SIZE[tier];
   const pts = shape(caste, s);
   const dart = caste === 'soldier' || caste === 'harrier';
+  if (caste === 'champion' && count > 1)
+    return (
+      <>
+        <polygon class="paint" points={pts!} transform={`translate(${STAR_AT} 0)`} />
+        <text class="count" x={COUNT_AT} y={0} dominant-baseline="central">
+          {count}
+        </text>
+      </>
+    );
   return (
     <>
       {pts ? <polygon class="paint" points={pts} transform={!dart || turn === 0 ? undefined : `rotate(${turn.toFixed(1)})`} /> : <circle class="paint" r={s} />}
+      {tier === 5 && <circle class="hundred five" r={RING_FIVE} />}
+      {tier === 50 && <circle class="hundred fifty" r={RING} />}
       {tier === 100 && <circle class="hundred" r={RING} />}
     </>
   );

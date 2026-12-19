@@ -6,7 +6,7 @@ import { App, type View } from './App';
 import { browser } from './tab.test-helper';
 import { acted } from '../engine/cadence.test-helper';
 import { lastCell } from '../engine/ground.test-helper';
-import { advanceTo, initialState, type Action, type GameState } from '../engine/engine';
+import { advanceTo, apply, initialState, type Action, type GameState } from '../engine/engine';
 
 const MIN = 60_000;
 
@@ -22,7 +22,7 @@ function draw(state: ReadonlySignal<GameState>, dispatch: (a: Action) => void, n
       root,
     );
   redraw();
-  return { root, redraw, view };
+  return { root, redraw, view, selected };
 }
 
 /** A game in a fake browser, the Opening seen and a Writing habit (h1), drawn; `reload` opens the same save in a new tab. */
@@ -121,6 +121,25 @@ describe('the fall, announced (#400)', () => {
     app.redraw();
     expect(app.root.querySelector('.report-modal')).toBeNull();
     expect(app.tab.state.value.session.mode).toBe('tending');
+    expect(text(app.root.querySelector('.session-bar'))).toContain('Bivouac');
+  });
+
+  it('swarms from the report with a cell selected that the next shell’s map has not: the selection is let go and the report closes', async () => {
+    const app = inBrowser(lastCell()).open();
+    app.begin();
+    app.pass(2 * MIN);
+    await app.click('End');
+    const before = app.tab.state.value;
+    const next = apply(apply(before, { type: 'dismiss', at: 0 }), { type: 'swarm', at: 0 });
+    const gone = Object.keys(before.map.cells).find((k) => !(k in next.map.cells))!;
+    expect(gone).toBeDefined();
+    app.selected.value = gone;
+    app.redraw();
+    app.root.querySelector<HTMLButtonElement>('.report-actions button')!.click();
+    await Promise.resolve();
+    app.redraw();
+    expect(app.root.querySelector('.report-modal')).toBeNull();
+    expect(app.selected.value).toBeNull();
     expect(text(app.root.querySelector('.session-bar'))).toContain('Bivouac');
   });
 

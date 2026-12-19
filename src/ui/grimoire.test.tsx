@@ -270,7 +270,7 @@ describe('the map’s marks in the Grimoire (ADR 0024; #371)', () => {
     ['the strike of the cell pointed at', '.arrows .arrow', 'Front'],
     ['a level being built', '.pip-next', 'Cell'],
     ['a nurse', '.bee.nurse', 'Nurse'],
-    ['one, ten, a hundred', '.bee.t100', 'Bee'],
+    ['one, five, ten, fifty, a hundred', '.bee.t100', 'Bee'],
     ['a champion', '.bee.champion', 'Champion'],
     ['soldiers that harry', '.bee.harrier', 'Harry'],
     ['the rally marker', '.rally', 'Rally marker'],
@@ -286,7 +286,7 @@ describe('the map’s marks in the Grimoire (ADR 0024; #371)', () => {
     const on = (page: string) => pages.find((p) => p.page === page)!.el;
     // The castes by shape on Caste's page; the Bee page counts in the worker's dot.
     expect([...on('Caste').querySelectorAll('.entry-mark .name')].map((n) => n.textContent)).toEqual(['Worker', 'Builder', 'Soldier']);
-    expect([...on('Bee').querySelectorAll('.bee')].map((b) => b.getAttribute('class'))).toEqual(['bee worker t1', 'bee worker t10', 'bee worker t100']);
+    expect([...on('Bee').querySelectorAll('.bee')].map((b) => b.getAttribute('class'))).toEqual(['bee worker t1', 'bee worker t5', 'bee worker t10', 'bee worker t50', 'bee worker t100']);
     // A building's level is bars: each kind at every level it has.
     expect([...on('Lodge').querySelectorAll('.bars')].map((b) => b.getAttribute('data-bars'))).toEqual(['1', '2', '3']);
     expect([...on('Comb').querySelectorAll('.bars')].map((b) => b.getAttribute('data-bars'))).toEqual(['1', '1', '1']);
@@ -302,9 +302,9 @@ describe('the map’s marks in the Grimoire (ADR 0024; #371)', () => {
     expect(on('Propylaia').innerHTML).toContain('#5063ca');
     // Every mark has its line, in the readout's form.
     for (const { page, el } of pages) for (const li of el.querySelectorAll('.entry-mark')) expect(li.querySelector('.readout')?.textContent, page).toMatch(/^.+ · .+$/);
-    // A figure names nothing for the map's tests or the measure script, and the only words drawn in one are the map's four numbers.
+    // A figure names nothing for the map's tests or the measure script, and the only words drawn in one are the map's four numbers and the champions' count beside their star (#418).
     for (const { el } of pages) expect(el.querySelectorAll('[data-building], [data-site], [data-elite], [data-rally], [data-husk], [data-edge], [data-due]')).toHaveLength(0);
-    expect(pages.flatMap((p) => [...p.el.querySelectorAll('svg text')].map((t) => t.textContent?.trim())).sort()).toEqual(['0.35', '0.90', '0:42', '2/4', '2:40']);
+    expect(pages.flatMap((p) => [...p.el.querySelectorAll('svg text')].map((t) => t.textContent?.trim())).sort()).toEqual(['0.35', '0.90', '0:42', '2/4', '2:40', '3']);
   });
 
   it('explains a mark only once its thing is disclosed', () => {
