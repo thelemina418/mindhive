@@ -87,7 +87,7 @@ describe('the nurses before a nursery stands (spec 02, The tended hive; spec 07,
     session(10);
     app.selected.value = 'Jupiter';
     app.pass(16);
-    expect(inspectorText(app.root) ?? []).toContain('Allowance · +1 · from level 3');
+    expect(inspectorText(app.root) ?? []).toContain('Granted · allowance +1 from level 3');
     expect(allowanceLine(app.root)).toMatch(/^Allowance · 0 of 2/);
     // No nursery stands (#342): the hive has room for no nurse, so none hatch and their rows stay hidden.
     expect(room(app.host.state.value).nurses).toBe(0);

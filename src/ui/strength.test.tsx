@@ -148,15 +148,15 @@ describe('the Strength group (spec 05, Made exact #343; #368)', () => {
     expect(inspectorText(app.root)?.join(' | ')).toContain(`Strike · ${perSecond(strike * 1.05)}`);
   });
 
-  it('builds faster with craft in the Inspector’s level line', () => {
+  it('builds faster with craft in the Inspector’s lead', () => {
     const app = play();
     const [built] = buildersNow(app.host.state.value);
     app.selected.value = built!.key;
     app.pass(16);
-    expect(inspectorText(app.root)?.join(' | ')).toMatch(/Level · 0 · 0 \/ 150 · 2 builders · 2\/s/);
+    expect(inspectorText(app.root)?.join(' | ')).toContain('To level 1 · 0 / 150 · 2 builders · 2/s');
     button(app.root, 'Craft').click();
     app.pass(16);
-    expect(inspectorText(app.root)?.join(' | ')).toMatch(/Level · 0 · 0 \/ 150 · 2 builders · 2.1\/s/);
+    expect(inspectorText(app.root)?.join(' | ')).toContain('To level 1 · 0 / 150 · 2 builders · 2.1/s');
   });
 
   it('hatches faster with brood in the Heart’s hatching line', () => {

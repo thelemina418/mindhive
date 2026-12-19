@@ -14,8 +14,8 @@
   --strip: 4.25rem;
   /* The ledger's figures: large, and a step larger on a wide window. */
   --figure: clamp(1.75rem, 2.5vw, 2.375rem);
-  /* The Inspector's block: a heading and four lines of rows, or three and the line of kinds to place. */
-  --inspector: 8rem;
+  /* The Inspector's card (inspector.css): its heading and the line under it, the lead and its bar, a line of facts, the second line and the line of kinds to place. */
+  --inspector: 10rem;
   min-height: 100vh;
   display: flex;
   flex-direction: column;
@@ -92,164 +92,6 @@
   border-top: 1px solid var(--rule);
 }
 
-/*
- * The Inspector (#323, #368): the one boxed region on the sheet, always on
- * the hive screen at one fixed size whatever it holds (The No-Shift Rule).
- * A band of the cell's side down its left edge; the heading with the actions
- * at its right; then the rows, the short ones two to a line. With nothing
- * selected it is blank at the same size.
- */
-.inspector {
-  position: relative;
-  box-sizing: border-box;
-  height: var(--inspector);
-  padding: 0.375rem 0.875rem 0.375rem 1.375rem;
-  border: 1.5px solid var(--ink);
-  border-radius: 3px;
-  background: var(--ground);
-  font-size: 0.875rem;
-  line-height: 1.25rem;
-  font-variant-numeric: tabular-nums lining-nums;
-}
-
-/* The side's band: honey for the hive's cell, paint for the Heart, her hue for hers; the heading names the side in words. */
-.inspector[data-side]::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 0;
-  width: 0.5rem;
-  border-right: 1.5px solid var(--ink);
-  background: var(--honey);
-}
-
-.inspector[data-side='heart']::before {
-  background: var(--paint);
-}
-
-.inspector[data-side='shell']::before {
-  background: var(--her);
-}
-
-/* Blank: its outline thinned, so an empty block does not call the eye. */
-.inspector[data-empty] {
-  border-color: var(--rule);
-}
-
-.inspector-read {
-  height: 100%;
-  min-width: 0;
-  overflow-y: auto;
-}
-
-.inspector p,
-.inspector dl,
-.inspector dd {
-  margin: 0;
-}
-
-.inspector .part {
-  white-space: nowrap;
-}
-
-/* The heading's line: what the cell is, whose, and its depth, and what may be done there. One height with the actions or without. */
-.inspector-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
-  height: 1.625rem;
-  margin-bottom: 0.125rem;
-}
-
-.inspector-head {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: 0.9375rem;
-  font-weight: 600;
-}
-
-/* The rows: a label in soft ink, its value beside it; two short rows share a line, the second at the block's right. */
-.inspector-rows {
-  display: grid;
-  grid-template-columns: auto auto;
-  justify-content: space-between;
-  column-gap: 1rem;
-}
-
-.inspector-rows .row {
-  grid-column: 1 / -1;
-  min-width: 0;
-  display: flex;
-  gap: 0.5rem;
-}
-
-.inspector-rows .row[data-half='left'] {
-  grid-column: 1;
-}
-
-.inspector-rows .row[data-half='right'] {
-  grid-column: 2;
-  justify-self: end;
-}
-
-.inspector-rows dt {
-  flex: none;
-  color: var(--soft);
-}
-
-.inspector-rows dd {
-  min-width: 0;
-  font-weight: 500;
-}
-
-/* What may be done on the cell, in tending. */
-.inspector-actions {
-  flex: none;
-  display: flex;
-  gap: 0.375rem;
-}
-
-.inspector-actions button {
-  height: 1.5rem;
-  padding: 0 0.5rem;
-  font-size: 0.8125rem;
-  white-space: nowrap;
-}
-
-/* The cell first, then the kind (#369): under the rows, each kind the cell would take. */
-.inspector-place {
-  display: flex;
-  align-items: center;
-  gap: 0.375rem;
-  margin-top: 0.1875rem;
-}
-
-.inspector-place .label {
-  margin-right: 0.125rem;
-  font-weight: 400;
-  color: var(--soft);
-}
-
-.inspector-place button {
-  height: 1.5rem;
-  padding: 0 0.5rem;
-  font-size: 0.8125rem;
-  white-space: nowrap;
-}
-
-/* Hekate's lines, in the Inspector's block while it is blank. */
-.inspector.hekate {
-  padding-left: 0.875rem;
-}
-
-.inspector.hekate p + p {
-  margin-top: 0.25rem;
-}
-
 /* The tending panel's box, the column's whole height. */
 .deck {
   position: relative;
@@ -303,12 +145,6 @@
     border-top: none;
     border-left: 2px solid var(--ink);
   }
-
-  .inspector-rows dd {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
 }
 
 /*
@@ -328,10 +164,6 @@
 
   .map-foot > * {
     pointer-events: auto;
-  }
-
-  .inspector {
-    width: min(32rem, 100% - 5rem);
   }
 
   .map-foot .planet-row {
@@ -358,25 +190,6 @@
     aspect-ratio: var(--aspect, 2 / 1);
     min-height: 11rem;
     max-height: min(32rem, 70svh);
-  }
-
-  /* Under the map at one height selected or not; a long readout scrolls its rows. Its actions wrap under the heading. */
-  .inspector {
-    height: 11rem;
-  }
-
-  .inspector-top {
-    height: auto;
-    min-height: 1.625rem;
-    flex-wrap: wrap;
-  }
-
-  .inspector-head {
-    white-space: normal;
-  }
-
-  .inspector-actions button {
-    height: 2rem;
   }
 
   .map-foot .planet-row {

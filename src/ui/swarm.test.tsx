@@ -151,7 +151,8 @@ describe('the Swarm control (spec 06, UI)', () => {
     await Promise.resolve();
     app.redraw();
     const inspector = app.root.querySelector('.inspector')!;
-    expect(text(inspector.querySelector('p'))).toBe('Ground · Gamaliel’s · depth 14');
+    expect(text(inspector.querySelector('.inspector-head'))).toBe('Cell');
+    expect(text(inspector.querySelector('.inspector-under'))).toBe('Gamaliel’s · depth 14');
     expect(inspector.querySelectorAll('button')).toHaveLength(0);
   });
 

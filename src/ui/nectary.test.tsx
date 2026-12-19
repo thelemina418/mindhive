@@ -77,7 +77,7 @@ describe('the nectary in the app (spec 07, The kinds)', () => {
     // ♀'s Inspector names the grant.
     app.selected.value = 'Venus';
     app.pass(16);
-    expect((inspectorText(app.root) ?? [])).toContain('Nectary · from level 2');
+    expect((inspectorText(app.root) ?? [])).toContain('Granted · nectary from level 2');
     // A deposit won't take it, and disarms it; held plain ground stands it at once, on the allowance's point.
     const cells = app.host.state.value.map.cells;
     const deposit = Object.keys(cells).find((k) => cells[k]!.side === 'hive' && cells[k]!.yield > 1)!;
@@ -101,6 +101,7 @@ describe('the nectary in the app (spec 07, The kinds)', () => {
     expect(mark.querySelector('[data-bars]')!.getAttribute('data-bars')).toBe('1');
     app.selected.value = site;
     app.pass(16);
-    expect((inspectorText(app.root) ?? [])).toContain('Building · Nectary · ×1.5 honey on deposits beside');
+    expect((inspectorText(app.root) ?? [])[0]).toMatch(/^Nectary · the hive’s · depth \d+/);
+    expect((inspectorText(app.root) ?? [])).toContain('Gives · ×1.5 honey on deposits beside');
   });
 });
