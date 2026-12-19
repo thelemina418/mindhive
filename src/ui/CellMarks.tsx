@@ -10,6 +10,7 @@ import { fallTimer } from './format';
 import { Bite, Elite, Picked, Rally, Traces, Walls } from './frontArt';
 import { Building, Drops, fullOn, HiveHeart, NUMBER_Y, Pips, ShellHeart, type Alarm } from './mapArt';
 import type { CellReading } from './mapReading';
+import { HeartHatching, type Hatching } from './NextBee';
 import type { Yield } from '../engine/engine';
 
 export interface CellMarksProps {
@@ -19,14 +20,19 @@ export interface CellMarksProps {
   heart: 'hive' | { readonly sigil: readonly string[]; readonly alarm: Alarm | null } | null;
   rising: boolean;
   picked: boolean;
+  /** At the Heart, the next bee growing and the last to hatch (`NextBee.tsx`); null elsewhere, or while none hatches. */
+  hatching?: Hatching | null;
+  /** Whether the session is paused: a bee rising holds where it is. */
+  paused?: boolean;
 }
 
-export function CellMarks({ cell: c, yield: y, heart, rising, picked }: CellMarksProps) {
+export function CellMarks({ cell: c, yield: y, heart, rising, picked, hatching = null, paused = false }: CellMarksProps) {
   // A comb on a deposit holds the deposit's honey in its own cells, and the cell draws no drops.
   const comb = c.building?.kind === 'comb' || c.site === 'comb';
   return (
     <>
       {!comb && <Drops yield={y} />}
+      {hatching && <HeartHatching {...hatching} paused={paused} />}
       {heart === 'hive' && <HiveHeart />}
       {heart !== null && heart !== 'hive' && <ShellHeart strokes={heart.sigil} fallen={c.side === 'hive'} alarm={heart.alarm} />}
       {c.struck && <Traces {...c.struck} />}
