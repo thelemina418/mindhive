@@ -56,7 +56,7 @@ import { FrontMarks } from './FrontMarks';
 import { readMap, spoken } from './mapReading';
 import { settle, type Swarm } from './marks';
 import { keyOnCell, type Walk } from './mapKeys';
-import { glideTo, navigationFor, navigationRef } from './mapNavigation';
+import { glideTo, navigationFor, navigationRef, still } from './mapNavigation';
 import { byKeyboard, cellsOf, pointedCell, pointedRow, type Pointing } from './pointing';
 import { heartFill, lookOf, shellDark, shellFill } from './sigils';
 import { FIT, reveal, viewBox, type Frame, type Viewport } from './viewport';
@@ -128,7 +128,8 @@ export function ShellMap({ state, selected, wall, onCell = (key) => (selected.va
   }, [shell.id, viewport]);
   const places = mapCells(shell);
   const cells = state.map.cells;
-  const reading = readMap(state, faint);
+  // Read every frame: a husk in flight is drawn between its steps, still under reduced motion.
+  const reading = readMap(state, faint, still());
   const deepest = Math.max(...places.map((p) => depthOf(shell, p.key)));
   // Her heart is her darkest; the rest of her ground darkens with depth.
   const fill = (key: string) => (key === heart ? heartFill(look.hue) : shellFill(look.hue, (depthOf(shell, key) - 2) / Math.max(1, deepest - 2)));

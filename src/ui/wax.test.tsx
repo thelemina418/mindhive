@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { render } from 'preact';
 import { signal } from '@preact/signals';
 import { App, type View } from './App';
@@ -118,8 +118,8 @@ describe('push back on the map (spec 02, The tended hive, Push back)', () => {
     const app = play();
     const walls = mapMark(app.root, '[data-cell="1,0"] .walls');
     expect([walls?.getAttribute('data-full'), walls?.getAttribute('data-holds')]).toEqual(['3', '3']);
-    // Three full walls: three sides inked thick, none dotted, no scaffold.
-    expect(walls!.querySelectorAll('.wall')).toHaveLength(3);
+    // Three full walls: three sides inked thick in one path round the corners, none dotted, no scaffold.
+    expect(walls!.querySelector('.wall')!.getAttribute('data-walls')).toBe('3');
     expect(walls!.querySelectorAll('.room, .scaffold')).toHaveLength(0);
     expect(text(walls)).toBe('');
     // The Heart is never struck: it has no walls.
@@ -152,5 +152,51 @@ describe('push back on the map (spec 02, The tended hive, Push back)', () => {
     expect(text(mapMark(app.root, '.number.due'))).toMatch(/^\d:\d\d$/);
     expect([...app.root.querySelectorAll('.session-line .changes .change')].map((l) => text(l))).toEqual(['0 gained', '0 lost']);
     expect(app.root.querySelector('.column .panel .alarm-row')).not.toBeNull();
+  });
+
+  it('flies each husk in one even motion, from her heart as it leaves to its cell as it lands, held by a pause (#400)', () => {
+    const app = play();
+    app.host.dispatch({ type: 'beginFocus', habit: 'h1', minutes: 25, at: 0 });
+    const husk = () => app.root.querySelector('svg.map [data-husk]');
+    const along = () => Number(husk()?.getAttribute('data-along'));
+    const dart = () => husk()!.querySelector('.dart')!;
+    // Sent in the step that ends at 240 s: it leaves from her heart.
+    app.pass(240_000);
+    expect(along()).toBe(0);
+    const sent = dart();
+    // A quarter and three quarters into the next step it has moved on, by as much again: one even glide, not a step a second.
+    app.pass(250);
+    const quarter = along();
+    app.pass(500);
+    expect(quarter).toBeGreaterThan(0);
+    expect(along()).toBeCloseTo(quarter * 3, 3);
+    // The same dart, moved and not drawn anew.
+    expect(dart()).toBe(sent);
+    // Paused, it holds where it is.
+    app.host.dispatch({ type: 'pause', at: 240_750 });
+    app.pass(5_000);
+    expect(along()).toBeCloseTo(quarter * 3, 3);
+    app.host.dispatch({ type: 'resume', at: 245_750 });
+    // It is drawn all the way to its cell in the step it lands, then gone.
+    let last = along();
+    while (husk()) {
+      expect(along()).toBeGreaterThanOrEqual(last);
+      last = along();
+      app.pass(100);
+    }
+    expect(last).toBeGreaterThan(0.95);
+  });
+
+  it('places a husk where it stands at its step under reduced motion', () => {
+    vi.stubGlobal('matchMedia', (q: string) => ({ matches: q.includes('reduce') }));
+    try {
+      const app = play();
+      app.host.dispatch({ type: 'beginFocus', habit: 'h1', minutes: 25, at: 0 });
+      app.pass(240_000);
+      app.pass(750);
+      expect(app.root.querySelector('svg.map [data-husk]')?.getAttribute('data-along')).toBe('0.000');
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 });

@@ -52,7 +52,7 @@ function jump(nav: Navigator, next: Viewport): void {
 }
 
 /** Whether the player asks for reduced motion: a glide then jumps. */
-const still = (): boolean => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+export const still = (): boolean => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /** Glides to `to` over 200ms; under reduced motion, jumps. */
 export function glideTo(nav: Navigator, to: Viewport): void {

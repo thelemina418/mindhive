@@ -43,6 +43,9 @@ import { shellCells, writeBack, type ShellCell } from './shell-cells';
 
 const STEP_MS = 1000;
 
+/** How far the hive is into its next step, 0 to just under 1: the play carried toward it. It follows the breather's rate and holds while nothing plays. */
+export const stepShare = (state: GameState): number => Math.max(0, Math.min(1, state.hive.carry / STEP_MS));
+
 /** A site the hive may raise: its cell and its kind. */
 interface Site {
   readonly key: string;
