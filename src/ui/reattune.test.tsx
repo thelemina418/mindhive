@@ -93,7 +93,8 @@ describe('re-attuning in the Almanac (spec 06, UI)', () => {
     app.redraw();
     expect(app.tab.state.value.habits[0]!.planet).toBe('Venus');
     expect(app.tab.state.value.planetTime).toEqual(time);
-    expect(text(app.root.querySelector('li.habit .span'))).toMatch(/^♀ Venus · /);
+    expect(text(app.root.querySelector('li.habit .span'))).toMatch(/^Venus · /);
+    expect(text(app.root.querySelector('li.habit .habit-mark'))).toBe('♀');
   });
 
   it('is gone once the bivouac is left', async () => {

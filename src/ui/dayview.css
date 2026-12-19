@@ -1,10 +1,11 @@
 /* The Almanac's day view, imported after almanac.css. Tokens are on :root in style.css. */
 
 /*
- * The day view: a 24-hour strip of one day. Each session a block drawn
- * in its planet's own hatching in ink, its planet's symbol above.
+ * The day view: a 24-hour strip of one day. Each session a block of honey,
+ * the time the hive was fed (#407), in an ink outline with its planet's own
+ * hatching laid over it in the ink drawn on honey, its planet's symbol above.
  * A breather is a thin tick; away time held for the honesty report a dashed,
- * hollow outline until answered. Line work and opacity only: no hue.
+ * hollow outline until answered, honey only once it is credited.
  */
 .almanac .day-view {
   margin: 1.25rem 0 0;
@@ -66,6 +67,10 @@
 
 .almanac .day-block {
   stroke-width: 0.9;
+}
+
+.almanac .day-ground {
+  fill: var(--honey);
 }
 
 .almanac .day-held {

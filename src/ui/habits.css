@@ -1,8 +1,74 @@
-/* The Almanac's habits, history, Save and Settings. Tokens are on :root in style.css; the shared label and rule classes are in views.css, imported before this. */
+/* The Almanac's habits, history, Save and Settings. Tokens are on :root in style.css; the shared caption and rule classes are in almanac.css, imported before this. */
+
+/*
+ * The habits (#407, item 7): each a row of marks under a ruled line, its
+ * planet's symbol at the left as its mark, as a row of the panel leads with
+ * its mark; to its right its line, today against its intention as a bar, its
+ * planet and total beside its 30 days, then its fields.
+ */
+.almanac .habits-head {
+  margin: 0.5rem 0 -0.75rem;
+}
+
+.almanac .habits {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.almanac .habit {
+  position: relative;
+  display: grid;
+  grid-template-columns: 2rem minmax(0, 1fr);
+  align-items: center;
+  column-gap: 0.75rem;
+  row-gap: 0.5rem;
+  padding-top: 0.75rem;
+}
+
+.almanac .habit > :not(.habit-mark) {
+  grid-column: 2;
+}
+
+.almanac .habit p {
+  margin: 0;
+}
+
+/* The habit's mark: its planet's symbol, large, in ink, standing beside its line. */
+.almanac .habit-mark {
+  grid-column: 1;
+  grid-row: 1 / span 2;
+  align-self: start;
+  display: flex;
+  justify-content: center;
+  padding-top: 0.25rem;
+}
+
+.almanac .habit-mark .planet-symbol {
+  font-size: 1.5rem;
+}
+
+/* Its planet and total, then its 30 days at the right. */
+.almanac .habit-meta {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+/* Its fields: a caption and its control to a line, the captions in one column. */
+.almanac .habit-fields {
+  display: grid;
+  grid-template-columns: 5rem minmax(0, 1fr);
+  align-items: center;
+  gap: 0.5rem 1rem;
+}
 
 /* The habit's one line, its row menu at the right end. */
 .almanac .habit-line {
-  grid-column: 1 / -1;
   display: flex;
   align-items: baseline;
   justify-content: space-between;
@@ -50,38 +116,46 @@
   width: 12rem;
 }
 
-/* A habit's last 30 days as a small bar strip: an ink line per day on a hairline baseline, the last 7 at full strength. */
+/* A habit's last 30 days as a small bar strip: a honey column a day on an ink baseline, the last 7 in full honey, the older paler. */
 .almanac .strip {
   box-sizing: border-box;
-  height: 1.5rem;
-  max-width: 12rem;
-  margin: 0 0 0.25rem;
+  flex: 0 1 12rem;
+  min-width: 0;
+  height: 1.75rem;
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
-  border-bottom: 1px solid var(--ink);
+  gap: 1px;
+  border-bottom: 1.5px solid var(--ink);
 }
 
 .almanac .strip i {
-  width: 0;
+  flex: 1 1 0;
   min-height: 0.15rem;
-  border-left: 2px solid var(--ink);
-  opacity: 0.45;
+  background: color-mix(in srgb, var(--honey) 48%, var(--ground));
 }
 
 .almanac .strip i.week {
-  opacity: 1;
+  background: var(--honey);
 }
 
 .almanac .strip i.empty {
-  border-left-width: 1px;
-  opacity: 0.3;
+  display: flex;
+  justify-content: center;
+  min-height: 0.25rem;
+  background: none;
+}
+
+.almanac .strip i.empty::after {
+  content: '';
+  width: 1px;
+  background: var(--faint);
 }
 
 .almanac .habit .span {
+  white-space: nowrap;
   color: var(--soft);
   font-variant-numeric: tabular-nums;
-  margin-bottom: 0.25rem;
 }
 
 /* The archived habits, folded: one line each, Restore at the right. */
@@ -120,40 +194,6 @@
 
 .almanac h3 {
   margin: 0 0 0.5rem;
-}
-
-/* The history: day and habit at the left, time and yield in right-aligned tabular columns, under one head rule. */
-.almanac .history {
-  width: 100%;
-  max-width: 36rem;
-  border-collapse: collapse;
-  font-variant-numeric: tabular-nums;
-}
-
-.almanac .history th {
-  text-align: left;
-  padding: 0 1rem 0.35rem 0;
-  border-bottom: 1px solid var(--ink);
-}
-
-.almanac .history td {
-  padding: 0.3rem 1rem 0.3rem 0;
-  white-space: nowrap;
-}
-
-.almanac .history th:nth-child(n + 3),
-.almanac .history td:nth-child(n + 3) {
-  text-align: right;
-}
-
-.almanac .history th:last-child,
-.almanac .history td:last-child {
-  padding-right: 0;
-}
-
-/* The habit's name may be long: it alone wraps. */
-.almanac .history td:nth-child(2) {
-  white-space: normal;
 }
 
 /* The Save disclosure: a label with a drawn chevron, under a faint rule; its field and buttons beneath. */
@@ -230,13 +270,6 @@
 
 .almanac .clear-save p {
   margin: 0 0 0.5rem;
-}
-
-@media (max-width: 29.99rem) {
-  .almanac .history th,
-  .almanac .history td {
-    padding-right: 0.6rem;
-  }
 }
 
 @media (min-width: 64rem) {
