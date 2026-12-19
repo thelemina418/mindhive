@@ -129,7 +129,7 @@ Each still `1 + blessings[planet] × level`, stronger in its own habit's session
 | ☉ | **warmth** (was harvest) | the warmth lost across each held cell ÷: warmth carries further |
 | ☽ | **breathers** (was the breather's rate) | her husks' rate during a breather ÷: the hive plays at `TUNING.breather`, her husks at `TUNING.breather` ÷ ☽'s factor |
 | ☿ | **alarm** (was her recovery) | the cells a step of her alarm needs ×: her husks quicken, and her scaffolds dear, later |
-| ♀ | deposits, **open** | left to #406 (the comb as a deposit's own build-up), which settles ♀'s blessing and the nectary grant |
+| ♀ | deposits | honey from deposits ×, unchanged (#406 settled it; spec 04, **Combs and propolis**) |
 | ♂ | strike | unchanged |
 | ♃ | hatching | unchanged |
 | ♄ | wax | unchanged |
@@ -155,7 +155,7 @@ Each still `1 + blessings[planet] × level`, stronger in its own habit's session
 | ♂ | each soldier there strikes harder |
 | ♃ | a nursery's nurses there hatch faster |
 | ♄ | workers there lay more wax |
-| ♀ | open, with #406 |
+| ♀ | raising a comb there asks fewer workers (spec 04, **Combs and propolis**) |
 
 - **Seen on the map** with its planet's symbol on the cell, its area outlined while it is selected or being placed. Placed by tapping a talisman in the planet row and then a cell, as a building is armed and placed (spec 04); dragged on a pointer that can drag. The look is `DESIGN.md`'s.
 - **The plain player** places one talisman per planet, with all its points as 1-point talismans on one cell, re-placed each tending: ☉ on the Heart; ♂ on the cell the champions stand on; ♄ and ☽ on the front cell with the least wax; ☿ on the front cell beside the most of her cells; ♃ on its warmest nursery. The exact cells are settled with the build.
@@ -163,5 +163,4 @@ Each still `1 + blessings[planet] × level`, stronger in its own habit's session
 ### Not settled
 
 - **The dearer talismans**, each planet's 2- and 3-point ones with their distinct effects: a follow-up issue, with the spheres' virtues.
-- **♀**, with #406.
 - **What a breather does to the session's stronger blessing** (ADR 0022's open question) applies to talismans too.

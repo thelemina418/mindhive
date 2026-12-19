@@ -67,12 +67,12 @@ The one cell the player marks in tending. While the aim is rally, soldiers, and 
 _Avoid_: Waypoint, target, pin
 
 **Building**:
-Something the hive raises on one held cell, which then holds no workers unless the building is a comb. It strengthens what happens on its cell or makes room for a caste. It is not an actor: bees act, buildings strengthen. A building costs points of the allowance and no honey. It has a level, 1 to 5, which builders build up for honey; a level past 3 also asks something of the map around it.
+Something the hive raises on one held cell, which then holds no workers. It strengthens what happens on its cell or makes room for a caste. It is not an actor: bees act, buildings strengthen. A building costs propolis and no honey. It has a level, 1 to 5, which builders build up for honey; a level past 3 also asks something of the map around it.
 _Avoid_: Tower, structure, module, glyph
 
 **Comb**:
-A building whose cell holds more workers, and whose workers make more honey there. It is worth most where honey is: the richest ground.
-_Avoid_: Farm, mine, extractor, harvester
+A held deposit's own build-up, not a building: a level from 0, without end, raised in tending by giving up workers to it, more for each level. Each level makes the deposit's workers make more honey and gives its cell room for more of them. It keeps its level when the cell is lost, and works again when the cell is retaken.
+_Avoid_: Farm, mine, extractor, harvester, comb building
 
 **Nursery**:
 A building that makes room for nurses, three for each of its levels. Its nurses work at its cell's warmth, so it is worth most near the Heart.
@@ -99,20 +99,20 @@ A building that stands between deposits, never on one, and makes each held depos
 _Avoid_: Gilding (its working name), refinery, mine, bonus
 
 **Placement**:
-The player putting a building on a cell, in tending and nowhere else. It needs its points of the allowance free. On held ground the building stands at once; on the shell's ground it is a site. Standing buildings move only by placement.
+The player putting a building on a cell, in tending and nowhere else. It needs its propolis free. On held ground the building stands at once; on the shell's ground it is a site. Standing buildings move only by placement.
 _Avoid_: Build, deploy (that is the hive's act), drag
 
 **Site**:
-A building placed where it can't stand yet, on the shell's ground. It holds its points of the allowance from the moment it is placed. The map shows it faint. The hive raises it during a session, without the player, once the ground is held. A building on a cell the shell takes back stands down to a site, keeping its level and its points, and rises again at that level when the hive retakes the cell. The map itself is the hive's plan; there is no list.
+A building placed where it can't stand yet, on the shell's ground. It holds its propolis from the moment it is placed. The map shows it faint. The hive raises it during a session, without the player, once the ground is held. A building on a cell the shell takes back stands down to a site, keeping its level and its points, and rises again at that level when the hive retakes the cell. The map itself is the hive's plan; there is no list.
 _Avoid_: Build plan, queue, blueprint, ghost, order (that is the bees')
 
 **Deployment**:
 The hive raising a site during a session or breather, without the player.
 _Avoid_: Placement (the player's act in tending), spawn, build
 
-**Allowance**:
-The budget of points that the hive's standing buildings may cost in all. Points are all a building costs; a rarer building costs more of them, and each further copy of a kind costs more than the one before. One budget, made of three parts: a fixed base; points bought with honey within an attempt, one at a time, each costing more than the last; and points granted by planets' levels. A swarm clears the points bought and keeps the planets'.
-_Avoid_: Slots, cap, supply, inventory
+**Propolis**:
+The budget that the hive's standing buildings may cost in all, counted in whole measures. Propolis is all a building costs; a rarer building costs more of it, and each further copy of a kind costs more than the one before. A budget, not a store: a building taken down frees its propolis. Made of three parts: a fixed base; propolis bought with honey within an attempt, a measure at a time, each dearer than the last; and propolis granted by planets' levels. A swarm clears what was bought and keeps the planets'.
+_Avoid_: Allowance (its name before #406), slots, cap, supply, inventory, points (in copy)
 
 **Strength**:
 What honey buys the hive within an attempt, in tending: repeatable levels of a kind, each strengthening one effect the map shows by the same step, each costing more than the last. Several levels of one kind may be bought at once, never several kinds. Never sold back; cleared by a swarm.
@@ -155,7 +155,7 @@ How much more honey a deposit makes than ordinary ground: ×1, ×4 or ×8, rolle
 _Avoid_: Richness, multiplier (in copy), bonus, rate
 
 **Honey**:
-The one in-run currency, harvested by bees and spent during an attempt on the hive's strength, its allowance points and its buildings' levels. Cleared by a swarm.
+The one in-run currency, harvested by bees and spent during an attempt on the hive's strength, its propolis and its buildings' levels. Cleared by a swarm.
 _Avoid_: Gold, points, money
 
 ### Shells
@@ -221,7 +221,7 @@ The state of a hive whose front holds still: its soldiers can beat no cell's rec
 _Avoid_: Defeat, loss, stuck, wall
 
 **Swarm**:
-The hive leaving one shell, defeated or abandoned, for the scouted shell. It happens by itself the moment a heart falls with a shell scouted, even mid-session; by hand it is offered in tending once any shell has fallen, and confirmed once when the shell still stands, since abandoning it pays no bounty. Honey, strength, buildings, ground and the allowance points bought are cleared; everything permanent stays, the planets' allowance points among it, and the hive arrives with its kit.
+The hive leaving one shell, defeated or abandoned, for the scouted shell. It happens by itself the moment a heart falls with a shell scouted, even mid-session; by hand it is offered in tending once any shell has fallen, and confirmed once when the shell still stands, since abandoning it pays no bounty. Honey, strength, buildings, ground, combs and the propolis bought are cleared; everything permanent stays, the planets' propolis among it, and the hive arrives with its kit.
 _Avoid_: Prestige, reset, rebirth, retreat, fly on (say swarm)
 
 **Attempt**:
@@ -293,7 +293,7 @@ The player's choice, in tending, of the shell the next swarm goes to: the scoute
 _Avoid_: Queue, next hive, target, choose (in copy)
 
 **Kit**:
-The buildings the hive brings to a new attempt, chosen in tending for the next one and paid from that attempt's starting allowance points. On arrival each stands at once on a free held cell beside the Heart, nearest first in the kit's order.
+The buildings the hive brings to a new attempt, chosen in tending for the next one and paid from that attempt's starting propolis. On arrival each stands at once on a free held cell beside the Heart, nearest first in the kit's order.
 _Avoid_: Loadout, starting kit (a ring of cells in the game as built), starter buildings
 
 **Vow**:
@@ -340,7 +340,7 @@ _Avoid_: Fertility, starting bees, brood bonus
 
 **Viaticum**:
 The Queen power that gives an attempt honey to start with, a fixed amount for each level.
-_Avoid_: Starting honey, head start, allowance (that is the buildings' points)
+_Avoid_: Starting honey, head start, allowance (the old name of propolis)
 
 **Quickening**:
 The Queen power that multiplies the hatching, level by level, for good: multiplied with the brood's strength in every attempt.
@@ -355,7 +355,7 @@ A real-world practice the player works on during focus sessions, attuned to one 
 _Avoid_: Task, activity, skill
 
 **Planet level**:
-A planet's lifelong standing, earned by credited focus time on its habit (☉'s by all credited focus), on the game as built's thresholds. At set levels it grants an option in that planet's domain (a building kind, room for a champion, allowance points or talisman points), never bought with honey or jelly and never lost. Levels, options and blessings are derived from planet time, never stored.
+A planet's lifelong standing, earned by credited focus time on its habit (☉'s by all credited focus), on the game as built's thresholds. At set levels it grants an option in that planet's domain (a building kind, room for a champion, propolis or talisman points), never bought with honey or jelly and never lost. Levels, options and blessings are derived from planet time, never stored.
 _Avoid_: Planet XP, rank, tier
 
 **Blessing**:
@@ -367,7 +367,7 @@ A planet's mark the player places on a held cell in tending, acting in its plane
 _Avoid_: Glyph (a system the rewrite cut), sigil (a shell's mark), charm, rune, totem
 
 **Option**:
-What a planet level grants at a set level, in that planet's domain: a building kind (the nectary), room for a champion (♂'s), allowance points or its talisman points. Derived from planet time, never stored, chosen, bought or lost; the planets' allowance points survive the swarm, unlike bought ones. In the code, a row of `TUNING.options` and its `Grant`; `optionsHeld` gives the castes, kinds and points held now.
+What a planet level grants at a set level, in that planet's domain: a building kind (the nectary), room for a champion (♂'s), propolis or its talisman points. Derived from planet time, never stored, chosen, bought or lost; the planets' propolis survives the swarm, unlike what is bought. In the code, a row of `TUNING.options` and its `Grant`; `optionsHeld` gives the castes, kinds and points held now.
 _Avoid_: Unlock, perk, reward, talent
 
 **Achievement**:
@@ -459,7 +459,7 @@ A tending where the right move changes what the hive does: bees moved to other w
 _Avoid_: Decision point, choice point, turning point, milestone
 
 **Flat stretch**:
-Credited time within one attempt in which nothing new becomes reachable. Something new is a ground event: a deployment, a deposit taken, a new depth reached (the first cell the hive holds at a deeper depth) or a shell falling. A strength level or an allowance point bought is not. The pacing law allows no flat stretch longer than 3 hours. A stall may last longer, if a ground event comes within it.
+Credited time within one attempt in which nothing new becomes reachable. Something new is a ground event: a deployment, a deposit taken, a new depth reached (the first cell the hive holds at a deeper depth) or a shell falling. A strength level, a measure of propolis or a comb level bought is not. The pacing law allows no flat stretch longer than 3 hours. A stall may last longer, if a ground event comes within it.
 _Avoid_: Gap, dead zone, grind
 
 ### Interface
