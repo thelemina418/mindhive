@@ -5,7 +5,7 @@ import { SAVE_VERSION } from './migrations';
 import { front, type GameState } from '../engine/engine';
 import { acted } from '../engine/cadence.test-helper';
 import { saved } from '../engine/saved.test-helper';
-import { fakeStorage, KEY } from './store.test-helper';
+import { beforeChanges, fakeStorage, KEY } from './store.test-helper';
 
 /** `state` as version 22 saved it: the order named `push`, one of three, the marker beside it, and the Grimoire's entry under its old name. */
 const v22 = (state: GameState, push: string): string => {
@@ -18,7 +18,7 @@ const load = (text: string): GameState => createSaveStore(fakeStorage({ [KEY]: t
 
 describe('version 23 of the save: the aim (ADR 0025)', () => {
   it('names an older save’s push the aim, and moves nothing else', () => {
-    const state = saved(50);
+    const state = beforeChanges(saved(50));
     for (const push of ['wide', 'deposits', 'heart'] as const) {
       const aimed = acted(state, ...(push === 'wide' ? [] : [{ type: 'setAim', aim: push, at: state.clock! } as const]));
       expect(load(v22(aimed, push)), push).toEqual(aimed);
@@ -26,7 +26,7 @@ describe('version 23 of the save: the aim (ADR 0025)', () => {
   });
 
   it('migrates a save with a rally marker set to an aim of rally, whatever its push was', () => {
-    const state = saved(50);
+    const state = beforeChanges(saved(50));
     const marked = acted(state, { type: 'setRally', rally: front(state)[0]!, at: state.clock! });
     expect(marked.orders.aim).toBe('rally');
     for (const push of ['wide', 'deposits', 'heart']) expect(load(v22(marked, push)), push).toEqual(marked);
@@ -50,10 +50,5 @@ describe('version 23 of the save: the aim (ADR 0025)', () => {
     const { aim: _, ...rest } = state.orders;
     expect(createSaveStore(fakeStorage()).importText(now({ ...rest, aim: 'north' })).ok).toBe(false);
     expect(createSaveStore(fakeStorage()).importText(now({ ...rest, push: 'wide' })).ok).toBe(false);
-  });
-
-  it('writes at the version now', () => {
-    expect(SAVE_VERSION).toBe(23);
-    expect(JSON.parse(createSaveStore(fakeStorage()).exportText(saved(50))).version).toBe(23);
   });
 });

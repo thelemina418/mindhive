@@ -84,6 +84,20 @@
   max-width: 100%;
 }
 
+/*
+ * In focus the clock and the plan stand against End, and a long plan runs
+ * left into the strip's empty middle (the cells gained and lost are on the
+ * session's line now), up to 44% of the window and never less than its block, before the habit's
+ * name is clipped. It overflows its block's start, so nothing else moves.
+ */
+.session-bar:is([data-mode='in-focus'], [data-mode='paused']) .bar-side {
+  align-items: flex-end;
+}
+
+.session-bar:is([data-mode='in-focus'], [data-mode='paused']) .bar-side > .plan {
+  max-width: max(100%, min(32rem, 44vw));
+}
+
 /* The main action, at the block's right. */
 .bar-main {
   flex: none;

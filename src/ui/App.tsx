@@ -89,7 +89,7 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves, h
   const pointing = usePointing();
   // What the page has disclosed while it is open, and Hekate's lines met and heard (#346): a section or control appears once and stays in its place. UI state, never saved.
   const page = useRef(pageDisclosure(s));
-  // The cells that changed hands this session, for the ticks on its line, and the last one worth naming (ADR 0025): UI state, never saved.
+  // The last cell worth naming that changed hands (ADR 0025): UI state, never saved. The line's ticks are read from the save.
   const happened = useRef<Happenings | null>(null);
   const happenings = (happened.current = happen(happened.current, s, wall()));
   const pickArmed = moving.value !== null;
@@ -204,7 +204,7 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves, h
               />
             )}
             {/* The session's line, along the map's foot in every mode (#370); CSS sets it over the map's own line. The bivouac keeps its room, empty, so the map's box is one size there too. */}
-            {bivouac ? <div class="session-line" aria-hidden="true" /> : <SessionLine state={s} ticks={happenings.ticks} />}
+            {bivouac ? <div class="session-line" aria-hidden="true" /> : <SessionLine state={s} />}
           </main>
           {/* The map's foot (#368): a band under the map, which the map's box stops short of, so no cell is ever under the Inspector. */}
           <div class="map-foot">

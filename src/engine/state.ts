@@ -184,7 +184,7 @@ export const attempt = (seed: number, id: ShellId, brood: number = TUNING.brood.
   levels: {},
   temenos: 'none',
   strength: NO_STRENGTH,
-  hive: { brood, builders: Math.round((brood * TUNING.brood.builders) / TUNING.brood.start), nurses: 0, champions: 0, raising: false, carry: 0, played: 0, gained: null, lost: null, cellsTaken: 0, cellsLost: 0, fellAt: null, deployed: NO_KINDS, buildingsLost: NO_KINDS, tally: NO_TALLY },
+  hive: { brood, builders: Math.round((brood * TUNING.brood.builders) / TUNING.brood.start), nurses: 0, champions: 0, raising: false, carry: 0, played: 0, gained: null, lost: null, cellsTaken: 0, cellsLost: 0, fellAt: null, changes: [], deployed: NO_KINDS, buildingsLost: NO_KINDS, tally: NO_TALLY },
   };
 };
 

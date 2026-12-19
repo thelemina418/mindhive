@@ -79,3 +79,6 @@ export function begunAgain(state: GameState): GameState {
     beganAgain: 'owed',
   };
 }
+
+/** `state` as a save before version 24 held it: no cells kept that changed hands (the migration to 24 keeps none). */
+export const beforeChanges = (state: GameState): GameState => ({ ...state, hive: { ...state.hive, changes: [] } });

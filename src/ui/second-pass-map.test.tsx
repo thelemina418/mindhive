@@ -172,7 +172,11 @@ describe('won and lost (ADR 0025)', () => {
 
   it('drops a tick on the session’s line for each, above it for won and below for lost, a different shape each, and counts them aloud', () => {
     const root = document.createElement('div');
-    render(<SessionLine state={{ ...focusing, session: { ...focusing.session, trusted: 750 } }} ticks={[{ id: 0, won: true, at: 300 }, { id: 1, won: true, at: 600 }, { id: 2, won: false, at: 750 }]} />, root);
+    // A session 750 s in, from a start kept at the step it began: two cells won at 300 s and 600 s, one lost at 750 s, as the save keeps them.
+    const from = focusing.session.from!;
+    const p = from.played;
+    const hive = { ...focusing.hive, played: p + 750, cellsTaken: from.cellsTaken + 2, cellsLost: from.cellsLost + 1, changes: [{ step: p + 300, won: true }, { step: p + 600, won: true }, { step: p + 750, won: false }] };
+    render(<SessionLine state={{ ...focusing, hive, session: { ...focusing.session, trusted: 750 } }} />, root);
     const ticks = [...root.querySelectorAll<HTMLElement>('.session-line .rule .tick')];
     expect(ticks.map((t) => [t.getAttribute('data-tick'), t.style.left])).toEqual([
       ['won', '20.00%'],
@@ -182,6 +186,12 @@ describe('won and lost (ADR 0025)', () => {
     expect(ticks[0]!.querySelector('rect')).not.toBeNull();
     expect(ticks[2]!.querySelector('path')).not.toBeNull();
     expect(root.querySelector('.session-line')!.getAttribute('aria-valuetext')).toBe('50% · 25 min · 2 cells won · 1 cell lost');
+    // The line's end counts them beside the marks the ticks are drawn with: the ticks' legend.
+    const changes = [...root.querySelectorAll('.session-line .changes .change')];
+    expect(changes.map((c) => [c.getAttribute('data-change'), c.textContent])).toEqual([
+      ['won', '2 gained'],
+      ['lost', '1 lost'],
+    ]);
     const sheet = css('session-view.css');
     expect(sheet).toMatch(/\.tick\[data-tick='won'\] \{\s*bottom: 50%/);
     expect(sheet).toMatch(/\.tick\[data-tick='lost'\] \{\s*top: 50%/);
@@ -195,7 +205,9 @@ describe('won and lost (ADR 0025)', () => {
     expect(named().textContent).toBe('');
     expect(screen.root.querySelector('.session-line .tick')).toBeNull();
     // 1,1 made a deposit by hand, then taken.
-    const taken = withCells(advanceTo(focusing, 1000), { [hers]: { side: 'hive', hold: D(100), yield: 8 } });
+    const played = advanceTo(focusing, 1000);
+    // As play would record it: the cell won at the step just played.
+    const taken = withCells({ ...played, hive: { ...played.hive, changes: [...played.hive.changes, { step: played.hive.played, won: true }] } }, { [hers]: { side: 'hive', hold: D(100), yield: 8 } });
     await show(screen, taken, 1000);
     await vi.waitFor(() => expect(named().textContent).toBe('Took a deposit ×8'));
     expect(screen.root.querySelectorAll('.session-line .tick[data-tick="won"]')).toHaveLength(1);

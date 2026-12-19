@@ -202,7 +202,9 @@ describe('the map’s marks in the Grimoire (ADR 0024; #371)', () => {
     expect([...on('Bee').querySelectorAll('.bee')].map((b) => b.getAttribute('class'))).toEqual(['bee worker t1', 'bee worker t10', 'bee worker t100']);
     // A building's level is bars: each kind at every level it has.
     expect([...on('Lodge').querySelectorAll('.bars')].map((b) => b.getAttribute('data-bars'))).toEqual(['1', '2', '3']);
-    expect([...on('Comb').querySelectorAll('.bars')].map((b) => b.getAttribute('data-bars'))).toEqual(['1']);
+    expect([...on('Comb').querySelectorAll('.bars')].map((b) => b.getAttribute('data-bars'))).toEqual(['1', '1', '1']);
+    // A comb on a deposit: its cells filled, two on ×4 and three on ×8, and no drops of the deposit's own.
+    expect([...on('Comb').querySelectorAll('.building[data-full]')].map((b) => b.querySelectorAll('.full').length)).toEqual([2, 3]);
     expect(on('Cell').querySelectorAll('.pip')).toHaveLength(1 + 2 + 3 + 1);
     expect(on('Deposit').querySelectorAll('.drop')).toHaveLength(2 + 3);
     expect(on('Husk').querySelectorAll('.alarm .tick.reached').length).toBeGreaterThan(0);

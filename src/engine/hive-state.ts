@@ -142,7 +142,9 @@ export type BuildingLevels = Readonly<Record<string, CellLevel>>;
  * changed hands each way (null if never), for the front's word. `cellsTaken`
  * and `cellsLost` count every cell that ever changed hands each way, and
  * `fellAt` is the step the shell fell at (null while it stands), for the return
- * report. `deployed` counts every building ever deployed, and `buildingsLost` every
+ * report. `changes` keeps the latest cells that changed hands, each the step
+ * it happened at and which way (`CHANGES_KEPT` of them), for the ticks on the
+ * session's line: saved, so a reload keeps them. `deployed` counts every building ever deployed, and `buildingsLost` every
  * one lost with its ground, by kind, for the return report. `champions` are
  * whole bees trained from soldiers, out of the pool (spec 04, The tended
  * hive, Building kinds); `raising`, whether the builders were at the build-up
@@ -162,10 +164,20 @@ export interface HiveLife {
   readonly cellsTaken: number;
   readonly cellsLost: number;
   readonly fellAt: number | null;
+  readonly changes: readonly HandChange[];
   readonly deployed: ByKind;
   readonly buildingsLost: ByKind;
   readonly tally: Tally;
 }
+
+/** A cell that changed hands: the step it happened at, and whether the hive won it or lost it. */
+export interface HandChange {
+  readonly step: number;
+  readonly won: boolean;
+}
+
+/** The most changes the hive keeps: more than a session's line has room for. */
+export const CHANGES_KEPT = 240;
 
 /**
  * The hive as it stood when a focus session began or a breather was taken:

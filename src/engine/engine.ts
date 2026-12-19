@@ -62,7 +62,7 @@ export { bankedFor, elapsedSeconds, pastPlanSeconds, plannedBegin, plannedBreath
 export { isFocusLength, isNewHabit, planDraft, settlePlan, type NewHabit, type PlanChange, type PlanDraft, type PlanRefusal, type SettledPlan } from './plan';
 export { breatherLength } from './breather';
 export { heldGround, returnReport, reportStart, toHeart, type ReportLine, type ReportLineKind } from './report';
-export { sessionCells, sessionRun } from './session-view';
+export { sessionCells, sessionRun, sessionTicks } from './session-view';
 export { NO_TALLY, type Tally } from './tally';
 export { goal } from './goal';
 export { bounty, bountyNow, defeatsOf, opens, paid, showsJelly } from './ladder';

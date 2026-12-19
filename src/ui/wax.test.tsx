@@ -148,9 +148,9 @@ describe('push back on the map (spec 02, The tended hive, Push back)', () => {
     expect(husk!.querySelector('.target')).not.toBeNull();
     // No word is written for it.
     expect(text(husk)).toBe('');
-    // The time to the one after it is the map's to show in focus too, in her heart; the strip counts the cells lost, and her alarm stays in the panel.
+    // The time to the one after it is the map's to show in focus too, in her heart; the session's line counts the cells lost, and her alarm stays in the panel.
     expect(text(mapMark(app.root, '.number.due'))).toMatch(/^\d:\d\d$/);
-    expect([...app.root.querySelectorAll('.session-bar .cells p')].map((l) => text(l))).toEqual(['Gained · 0 cells', 'Lost · 0 cells']);
+    expect([...app.root.querySelectorAll('.session-line .changes .change')].map((l) => text(l))).toEqual(['0 gained', '0 lost']);
     expect(app.root.querySelector('.column .panel .alarm-row')).not.toBeNull();
   });
 });

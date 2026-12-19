@@ -23,6 +23,23 @@ export function sessionCells(state: GameState): { readonly gained: number; reado
 }
 
 /**
+ * The cells that changed hands since the session began, each with how far
+ * into its run it happened, in seconds (a focus session's running time, a
+ * breather's elapsed): the ticks on the session's line (ADR 0025, Won and
+ * lost). Read from the hive's saved changes, so a reload keeps them. A
+ * change's place is its step's share of the steps played since the session
+ * began, of the time run so far, so a breather's faster play lands right.
+ * None in tending, and in a session from a save that kept no start.
+ */
+export function sessionTicks(state: GameState): readonly { readonly step: number; readonly won: boolean; readonly at: number }[] {
+  const from = state.session.from;
+  if (state.session.mode === 'tending' || !from) return [];
+  const steps = state.hive.played - from.played;
+  const ran = state.session.mode === 'breather' ? (state.breather?.elapsed ?? 0) : elapsedSeconds(state);
+  return state.hive.changes.filter((c) => c.step > from.played).map((c) => ({ step: c.step, won: c.won, at: steps > 0 ? (ran * (c.step - from.played)) / steps : 0 }));
+}
+
+/**
  * How far the session has run of its length, from 0 to 1: a planned focus
  * session's running time over its plan, full from the plan on (overrun); a
  * breather's time over its length. Null where there is no length to run: an
