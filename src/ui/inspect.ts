@@ -10,7 +10,7 @@
  * card is `inspectPlanet.ts`; the table of what each kind of cell shows is in
  * `docs/build-log.md` (#382).
  */
-import { alarmReadout, bees, buildingLevel, buildersNow, cellHoneyRate, cellRoom, depthOf, eliteAt, fallsIn, frontWalls, frontWord, fullShellHold, hatchingNow, HEART, heartOf, hiveFront, honeyRate, inBivouac, levelIn, mendingOf, MOST_LEVELS, points, posts, POWER_NAMES, QUEEN_POWERS, scattered, shellOf, shellRecoveryOn, showsJelly, siteWaits, strikePlanOf, strikes, TOP_LEVEL, TUNING, warmth, warmthAt, type BuildingKind, type EliteKind, type GameState } from '../engine/engine';
+import { alarmReadout, bees, buildingLevel, buildersNow, cellHoneyRate, cellRoom, depthOf, eliteAt, fallsIn, frontWalls, frontWord, fullShellHold, hatchingNow, HEART, heartOf, hiveFront, honeyRate, inBivouac, levelIn, mendingOf, MOST_LEVELS, nextBee, points, posts, POWER_NAMES, QUEEN_POWERS, scattered, shellOf, shellRecoveryOn, showsJelly, siteWaits, strikePlanOf, strikes, TOP_LEVEL, TUNING, warmth, warmthAt, type BuildingKind, type EliteKind, type GameState } from '../engine/engine';
 import { fmt, fmtRate, perSecond } from '../engine/num';
 
 /** A label and its value: one fact (`Strike` · `21/s`), or the card's second line. A fact that is all words has no value (`won’t fall`). */
@@ -240,7 +240,7 @@ const GIVES: Readonly<Record<BuildingKind, (level: number) => string>> = {
  * (`Gives` · `room for 3 nurses`); on the Heart the Queen powers held (spec
  * 06, The Inspector: `Queen powers` · `Fecund 2 · Temenos`, a power of one
  * level by its name alone); on her heart her alarm, on a shell that sends
- * husks (`Her alarm` · `0 · a husk every 240 s · takes 100 wax`); on a struck
+ * husks (`Alarm` · `0 · a husk every 240 s · takes 100 wax`); on a struck
  * cell of hers each edge into it, warmest first, as soldiers striking across
  * it of those that may (`Edges` · `4 of 4 · 2 of 4`). Null elsewhere, and in
  * the bivouac.
@@ -255,7 +255,7 @@ function second(state: GameState, key: string): Row | null {
     return powers.length === 0 ? null : { label: 'Queen powers', value: powers.map((p) => (MOST_LEVELS[p] === 1 ? POWER_NAMES[p] : `${POWER_NAMES[p]} ${queen[p]}`)).join(' · ') };
   }
   const a = key === heartOf(shellOf(state)) ? alarmReadout(state) : null;
-  if (a !== null) return { label: 'Her alarm', value: `${a.alarm} · a husk every ${Math.ceil(a.every)} s · takes ${a.takes} wax` };
+  if (a !== null) return { label: 'Alarm', value: `${a.alarm} · a husk every ${Math.ceil(a.every)} s · takes ${a.takes} wax` };
   if (strikes(state)[key] === undefined) return null;
   const struck = strikePlanOf(state).front.find((c) => c.key === key);
   return struck ? { label: 'Edges', value: struck.edges.map((e) => `${e.soldiers} of ${e.may}`).join(' · ') } : null;
@@ -283,12 +283,22 @@ export function inspection(state: GameState, key: string): Readout {
 /** The Inspector's card for a cell as lines (`readoutLines`): everything it shows, in words. */
 export const inspectorLines = (state: GameState, key: string): string[] => readoutLines(inspection(state, key));
 
-/** The top strip's ledger and what left it for the panel (#368): the honey and its rate, the bee count, royal jelly once shown (null before), and the front's word. */
-export function ledgerLines(state: GameState): { honey: string; rate: string; bees: string; jelly: string | null; front: string } {
+/** A rate per second written per minute, as `perSecond` writes it (`0.2/min`, `12/min`, `0.07/min`). */
+export const perMinute = (n: number): string => `${perSecond(n * 60).slice(0, -2)}/min`;
+
+/**
+ * The top strip's ledger and what left it for the panel (#368): the honey and
+ * its rate, the bee count and its hatching rate (#407: per minute, null while
+ * none hatches or the shell has fallen, `nextBee`), royal jelly once shown
+ * (null before), and the front's word.
+ */
+export function ledgerLines(state: GameState): { honey: string; rate: string; bees: string; hatching: string | null; jelly: string | null; front: string } {
+  const next = nextBee(state);
   return {
     honey: fmt(state.honey),
     rate: `+${fmtRate(honeyRate(state))}/s`,
     bees: String(bees(state).total),
+    hatching: next === null ? null : `+${perMinute(1 / next.each)}`,
     jelly: showsJelly(state) ? fmt(state.jelly) : null,
     front: frontWord(state),
   };

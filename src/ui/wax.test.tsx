@@ -66,11 +66,11 @@ describe('the wax rows of the Front group (spec 04, Orders, Walls to keep; #368)
   it('follows the aim on Lilith: every wall kept, a bar of kept against what a cell can hold, and her alarm with her next husk small beside it; a cell’s walls are its reading in the Inspector', () => {
     const app = play();
     expect(sectionHeads(app.root).slice(0, 2)).toEqual(['Bees', 'Front · Holding']);
-    expect(rowReads(app.root.querySelector('[aria-label="Front"]')).map((l) => l?.split(' · ')[0])).toEqual(['Aim', 'Walls kept', 'Her alarm']);
+    expect(rowReads(app.root.querySelector('[aria-label="Front"]')).map((l) => l?.split(' · ')[0])).toEqual(['Aim', 'Walls kept', 'Alarm']);
     // A new game: alarm 0, her next husk in 240 s taking 100 wax. Every wall a cell can hold is kept: 3.
-    expect(lines(app.root)).toEqual(['Walls kept · every wall · 3', 'Her alarm · 0 · next husk 240 s · 100 wax']);
+    expect(lines(app.root)).toEqual(['Walls kept · every wall · 3', 'Alarm · 0 · next husk 240 s · 100 wax']);
     expect([text(section(app.root)?.querySelector('.count')), section(app.root)?.querySelector<HTMLElement>('.bar .fill')?.style.width]).toEqual(['3 / 3', '100.00%']);
-    expect([...app.root.querySelectorAll('[aria-label="Front"] .alarm-row > :not(.mark)')].map((e) => text(e))).toEqual(['Her alarm', 'next husk 240 s · 100 wax', '0']);
+    expect([...app.root.querySelectorAll('[aria-label="Front"] .alarm-row > :not(.mark)')].map((e) => text(e))).toEqual(['Alarm', 'next husk 240 s · 100 wax', '0']);
     expect(every(app.root).getAttribute('aria-pressed')).toBe('true');
     // No cell's walls are listed in the panel: her starting ground's, full at 3 walls of 100 each, are each cell's
     // reading, in the Inspector (`heldFacts`, inspect-tended.test.ts) and on the map.

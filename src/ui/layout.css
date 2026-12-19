@@ -55,7 +55,8 @@
 /*
  * The ledger's fixed slots (The No-Shift Rule): each reserves the width of
  * its number's realistic run, so a digit gained moves no other slot. Honey to
- * `999 999 · +999.9/s` and its `1.23e45` form; bees to four digits.
+ * `999 999 · +999.9/s` and its `1.23e45` form; bees to four digits and
+ * their hatching rate.
  */
 .ledgers {
   flex: none;
@@ -87,17 +88,18 @@
   min-width: calc(3.9 * var(--figure) + 8.75rem);
 }
 
-.top .ledger[data-slot='honey'] .value {
+.top .ledger .value {
   color: var(--soft);
 }
 
-.top .ledger[data-slot='honey'] .figure {
+.top .ledger .figure {
   margin-right: 0.3rem;
   color: var(--ink);
 }
 
+/* Bees to four digits and the hatching rate to `+99.9/min` (#407). */
 .top .ledger[data-slot='bees'] {
-  min-width: calc(2.4 * var(--figure) + 2.9rem);
+  min-width: calc(2.4 * var(--figure) + 8.4rem);
 }
 
 /*

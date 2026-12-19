@@ -4,7 +4,8 @@
  * renders `strengthReadout`, one row per kind (ADR 0025, The panel is rows of
  * marks and bars, #384): the mark of what it strengthens, its name, its level as a number (a level has no
  * top, so no bar or pips), the rate a level raises, small (`honey`; the share a level adds, the same
- * for every kind, stands once beside the group's caption, `+5% a level`), then the
+ * for every kind, stands once beside the group's caption, `+5% a level`), what the levels held
+ * multiply it by and what the next level makes it (`×1.10 → ×1.15`, #407), then the
  * next level's price in honey beside three buttons: the next level, the next
  * `SEVERAL`, and all the honey covers. Each button's name says what it buys and for how much (`Foragers,
  * next 5 levels, 276 honey`). Every button buys one kind only, and asks
@@ -44,6 +45,9 @@ const bare = (n: number): string => (n > 0 && n < 10 ? String(Math.floor(n * 100
 /** One kind's effect, the share of its base a level adds and its rate per its readout's unit: `honey +5% · 0.6 → 0.63/s`, `hatching +5% · 12 → 12.6/h`. */
 export const effectLine = (r: LevelReadout): string => `${r.effect} +${Math.round(r.adds * 100)}% · ${bare(r.before)} → ${bare(r.after)}/${r.unit}`;
 
+/** What the levels held multiply the kind's rate by, and what the next level makes it: `×1.10 → ×1.15`. */
+export const factorLine = (r: Pick<LevelReadout, 'factor' | 'nextFactor'>): string => `×${r.factor.toFixed(2)} → ×${r.nextFactor.toFixed(2)}`;
+
 /** A row's three buys: the button's text, its aria-label and the levels it asks for. */
 function buys(r: LevelReadout): readonly { text: string; label: string; levels: Levels }[] {
   const allLabel = `${r.name}, all the honey covers${r.all.levels === 0 ? '' : `, ${r.all.levels} ${r.all.levels === 1 ? 'level' : 'levels'}, ${honey(r.all.price)}`}`;
@@ -82,9 +86,12 @@ export function Strength({ state: s, dispatch, now }: StrengthProps) {
               <span class="value">{r.level}</span>
               <span class="visually-hidden"> · </span>
               <span class="effect">
-                {r.effect}
+                <span class="effect-word">{r.effect}</span>
                 {/* What a level adds stands once, beside the group's caption, when every kind adds the same; a row still says its own to a screen reader. */}
                 <span class={same === null ? undefined : 'visually-hidden'}>{` +${Math.round(r.adds * 100)}%`}</span>
+                <span class="visually-hidden"> ·</span>
+                {/* What the levels held do, and what the next makes it (#407). */}
+                <span class="factor">{` ${factorLine(r)}`}</span>
               </span>
             </span>
             <span class="strength-price">

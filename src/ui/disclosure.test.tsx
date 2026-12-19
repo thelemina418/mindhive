@@ -148,7 +148,7 @@ describe('the first screen (spec 03, Disclosure)', () => {
     for (const g of orders) g.remove();
     expect(lines(root)).toEqual([
       'Honey · 160 · +0.6/s',
-      'Bees · 12',
+      'Bees · 12 · +0.2/min',
       "Goal · Take Propylaia's heart",
       'Begin focus',
       // The allowance's count beside the caption, then its row: its name and its point's priced button (#384).
@@ -161,16 +161,16 @@ describe('the first screen (spec 03, Disclosure)', () => {
       // What a level adds, the same for every kind, beside the caption (#388).
       'Strength · +5% a level',
       // Each kind's readout, the next level's price, then one, five and all the honey covers.
-      'Foragers · 0 · honey +5%50 honey1',
+      'Foragers · 0 · honey +5% · ×1.00 → ×1.0550 honey1',
       '5',
       'All',
-      'Craft · 0 · building +5%50 honey1',
+      'Craft · 0 · building +5% · ×1.00 → ×1.0550 honey1',
       '5',
       'All',
-      'Stingers · 0 · strike +5%50 honey1',
+      'Stingers · 0 · strike +5% · ×1.00 → ×1.0550 honey1',
       '5',
       'All',
-      'Brood · 0 · hatching +5%50 honey1',
+      'Brood · 0 · hatching +5% · ×1.00 → ×1.0550 honey1',
       '5',
       'All',
     ]);

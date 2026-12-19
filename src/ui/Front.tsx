@@ -17,7 +17,7 @@
  *              steps' place and the bar gives the room.
  *   Walls      on a shell that sends husks (`wax`): a bar of the walls kept
  *              against what a cell can hold, its −/+ steps, and `every`.
- *   Her alarm  its number, with her next husk and the wax it takes small
+ *   Alarm      its number, with her next husk and the wax it takes small
  *              beside it.
  *
  * A cell's own walls and wax are that cell's reading, in the Inspector
@@ -176,9 +176,9 @@ function Walls({ state: s, send }: { state: GameState; send: (intent: Intent) =>
         of={`/ ${cap}`}
         steps={<Steps s={s} send={send} fewer={['Keep fewer walls', { type: 'setKeep', keep: kept - 1 }]} more={['Keep more walls', { type: 'setKeep', keep: kept + 1 }]} />}
       />
-      <div class="mark-row alarm-row" role="group" aria-label={`Her alarm · ${a.alarm} · ${husk}`} data-alarm={a.alarm}>
+      <div class="mark-row alarm-row" role="group" aria-label={`Alarm · ${a.alarm} · ${husk}`} data-alarm={a.alarm}>
         <span class="mark">{BELL}</span>
-        <span class="name">Her alarm</span>
+        <span class="name">Alarm</span>
         <span class="husk">{husk}</span>
         <span class="count">
           <b>{a.alarm}</b>

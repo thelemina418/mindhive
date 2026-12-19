@@ -4,7 +4,7 @@
  * `play` and the pace runner share one rule. Pure.
  */
 import { gte, sub } from './num';
-import { levelPrice, levelsCovered, levelsPrice, pointPrice, waxPerWorker } from './strength';
+import { factorAt, levelPrice, levelsCovered, levelsPrice, pointPrice, waxPerWorker } from './strength';
 import { buildersNow, hatchingNow, honeyRate, layingNow, strikePlanOf, warmth } from './hive';
 import { layRate } from './husks';
 import { struckIn } from './strike';
@@ -93,6 +93,9 @@ export interface LevelReadout {
   readonly level: number;
   readonly effect: string;
   readonly adds: number;
+  /** What the levels held multiply the rate by, and what the next level makes it (`factorAt`): `×1.10 → ×1.15`. */
+  readonly factor: number;
+  readonly nextFactor: number;
   readonly unit: Per;
   readonly before: number;
   readonly after: number;
@@ -128,6 +131,8 @@ export function strengthReadout(state: GameState): StrengthReadout {
       level: strength.levels[kind],
       effect,
       adds: TUNING.strength.adds,
+      factor: factorAt(strength.levels[kind]),
+      nextFactor: factorAt(strength.levels[kind] + 1),
       unit,
       before: measure(state, strength),
       after: measure(state, raised(strength, kind)),

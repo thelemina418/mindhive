@@ -11,7 +11,7 @@ import { gte } from './num';
 import { buildingLevel, topLevel } from './buildings';
 import { TUNING } from './tuning';
 import type { Num } from './num';
-import type { BuildingLevels, Buildings, GameState } from './state';
+import type { BuildingKind, BuildingLevels, Buildings, GameState } from './state';
 
 /** The entries the build-up order holds for the building on `cell`. */
 const entries = (state: GameState, cell: string): number => state.orders.buildUp.filter((k) => k === cell).length;
@@ -69,7 +69,7 @@ export function worked(levels: BuildingLevels, stint: Stint): { levels: Building
   return { levels: { ...levels, [stint.cell]: { level: was.level, work } }, rose: false };
 }
 
-/** A standing building's row in the buildings panel: `nursery · level 1 of 3 · 2 ordered · work 120/300`. */
+/** A standing building's row in the buildings panel: `nursery · level 1 of 3 · 2 ordered · work 120/300 · 600 honey`, or `nursery · level 3 of 3 · top`. */
 export interface LevelRow {
   readonly cell: string;
   readonly kind: string;
@@ -77,15 +77,28 @@ export interface LevelRow {
   readonly effect: string | null;
 }
 
-/** One row for each standing building that has levels to build up, in the order they stand (spec 04, The tended hive, Levels). */
+/** What the level after `level` costs: the builders' work and the honey it takes (`TUNING.raising`), or null at the top. */
+export function nextLevelCost(kind: BuildingKind, level: number): { work: number; honey: number } | null {
+  if (level >= topLevel(kind)) return null;
+  return { work: TUNING.raising.work[level - 1]!, honey: TUNING.raising.honey[level - 1]! };
+}
+
+/**
+ * One row for each standing building that has levels to build up, in the
+ * order they stand (spec 04, The tended hive, Levels): the next level's
+ * price, its work and honey, before any is ordered (#407), and a building at
+ * its top level keeps its row, read as at its top.
+ */
 export function levelRows(state: GameState): readonly LevelRow[] {
   return Object.entries(state.buildings).flatMap(([cell, kind]) => {
     const top = topLevel(kind);
     if (top <= 1) return [];
     const at = state.buildingLevels[cell] ?? { level: 1, work: 0 };
+    const value = `level ${at.level} of ${top}`;
+    const next = nextLevelCost(kind, at.level);
+    if (next === null) return [{ cell, kind, value, effect: 'top' }];
     const ordered = entries(state, cell);
-    const work = at.level < top && (ordered > 0 || at.work > 0) ? `work ${Math.floor(at.work)}/${TUNING.raising.work[at.level - 1]}` : null;
-    const effect = [ordered > 0 ? `${ordered} ordered` : null, work].filter((x) => x !== null).join(' · ');
-    return [{ cell, kind, value: `level ${at.level} of ${top}`, effect: effect === '' ? null : effect }];
+    const effect = [ordered > 0 ? `${ordered} ordered` : null, `work ${Math.floor(at.work)}/${next.work}`, `${next.honey} honey`].filter((x) => x !== null).join(' · ');
+    return [{ cell, kind, value, effect }];
   });
 }
