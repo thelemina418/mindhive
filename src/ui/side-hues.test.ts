@@ -19,6 +19,8 @@ const design = readFileSync(join(import.meta.dirname, '../../DESIGN.md'), 'utf8'
 const tokens = sheetTokens(css);
 const SHEETS: readonly DrawnOn[] = ['light', 'dark'];
 const token = (name: string, sheet: DrawnOn): string => tokens.get(name)![sheet];
+/** The castes' fills off the map (#412): soldiers paint, workers honey, nurses salmon, builders umber. */
+const CASTE_FILLS = ['paint', 'honey', 'nurse', 'builder'] as const;
 
 /** A colour's hue angle in CIELAB, in degrees: 0 red, 90 yellow, 180 green, 270 blue. */
 const hueAngle = (hex: string): number => {
@@ -33,6 +35,22 @@ describe('the side hues (ADR 0024; #366)', () => {
         expect(hueAngle(token(warm, sheet)), warm).toBeGreaterThan(20);
         expect(hueAngle(token(warm, sheet)), warm).toBeLessThan(100);
       }
+  });
+
+  it('the castes’ fills off the map are the hive’s warm family (#412): salmon and umber beside honey and paint, between red and yellow', () => {
+    for (const sheet of SHEETS)
+      for (const warm of CASTE_FILLS) {
+        expect(hueAngle(token(warm, sheet)), warm).toBeGreaterThan(20);
+        expect(hueAngle(token(warm, sheet)), warm).toBeLessThan(100);
+      }
+  });
+
+  it.each(SHEETS)('the four castes’ fills are told apart on the %s sheet (ΔE00 ≥ 20), and from every shell’s hue (ΔE00 ≥ 25)', (sheet) => {
+    for (const a of CASTE_FILLS) {
+      for (const b of CASTE_FILLS) if (a < b) expect(deltaE(token(a, sheet), token(b, sheet)), `${a} ${b}`).toBeGreaterThanOrEqual(20);
+      for (const [id, look] of LOOKS) expect(deltaE(look.hue, token(a, sheet)), `${a} ${id}`).toBeGreaterThanOrEqual(25);
+      for (const other of ['ground', 'ink']) expect(deltaE(token(a, sheet), token(other, sheet)), `${a} ${other}`).toBeGreaterThanOrEqual(20);
+    }
   });
 
   it('every shell’s hue is cold: from green round through blue to violet, never between red and yellow', () => {
