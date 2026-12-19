@@ -95,7 +95,7 @@ describe('the bees at work move in a slow wave (ADR 0026)', () => {
   it('plays each wave continuously and eased both ways, only on a mark at work, holds it in a pause, and none under reduced motion', () => {
     const motion = css('map-motion.css');
     const welcome = motion.slice(motion.indexOf('@media (prefers-reduced-motion: no-preference) {'), motion.indexOf('@keyframes lean'));
-    for (const name of ['lean', 'rock', 'swell']) expect(welcome).toMatch(new RegExp(`\\[data-motion='${name}'\\][^{]*\\{\\s*animation: ${name} [^;]*infinite alternate`));
+    for (const name of ['lean', 'bob', 'swell']) expect(welcome).toMatch(new RegExp(`\\[data-motion='${name}'\\][^{]*\\{\\s*animation: ${name} [^;]*infinite alternate`));
     expect(welcome).toContain('animation-play-state: paused');
     // Every loop on the map is a bee at work, given only where motion is welcome.
     expect(motion.replace(welcome, '').replace(/\/\*[\s\S]*?\*\//g, '')).not.toMatch(/data-motion|infinite/);

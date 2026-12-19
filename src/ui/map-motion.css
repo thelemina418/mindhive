@@ -45,10 +45,11 @@
 /*
  * A mark at work (`work.ts`; ADR 0026): one continuous, slow wave while the
  * hive plays, eased both ways so it reads as a sine and never as a tick. Each
- * mark starts at its own place in the wave (`--ph`), so a line of soldiers
- * ripples along its edge and the workers roll across the hive. A soldier,
- * a champion or a harrier leans across its edge and back; a builder rocks
- * on its cell; a worker or a nurse swells and settles. A paused session
+ * mark starts at its own place in the wave (`--ph`): each soldier in a line
+ * a beat after the one beside it, so the line ripples along its edge, and
+ * the workers by where they stand, so they roll across the hive. A soldier
+ * or a harrier leans across its edge and back; a builder bobs on its cell;
+ * a worker or a nurse swells and settles. Champions keep still. A paused session
  * holds each where it is. Only where motion is welcome: under reduced
  * motion no mark is given a motion at all.
  */
@@ -57,8 +58,8 @@
     animation: lean var(--period) cubic-bezier(0.37, 0, 0.63, 1) var(--ph) infinite alternate both;
   }
 
-  .map .bee[data-motion='rock'] > * {
-    animation: rock var(--period) cubic-bezier(0.37, 0, 0.63, 1) var(--ph) infinite alternate both;
+  .map .bee[data-motion='bob'] > * {
+    animation: bob var(--period) cubic-bezier(0.37, 0, 0.63, 1) var(--ph) infinite alternate both;
   }
 
   .map .bee[data-motion='swell'] > * {
@@ -81,13 +82,13 @@
   }
 }
 
-@keyframes rock {
+@keyframes bob {
   from {
-    rotate: -9deg;
+    translate: 0 0.35px;
   }
 
   to {
-    rotate: 9deg;
+    translate: 0 -0.55px;
   }
 }
 

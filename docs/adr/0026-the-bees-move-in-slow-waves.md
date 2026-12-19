@@ -10,11 +10,13 @@ ADR 0025 tied each bee's motion to its work landing: a soldier jabbed each step 
 
 While the hive plays (a focus session or a breather), every bee at its post that is doing something moves in one continuous, slow, eased wave:
 
-- A soldier or a champion in a line, and a harrier, leans across its edge and back (a full wave in 3.6 s).
-- A builder rocks on the cell where work lands (3 s).
+- A soldier in a line, and a harrier, leans across its edge and back (a full wave in 6 s), each 0.45 s after the one beside it, so the line ripples one soldier after another. Champions stand over the line and keep still: they are not soldiers.
+- A builder bobs up and down on the cell where work lands (3.2 s).
 - A worker on a cell making honey, and a nurse while bees hatch, swells and settles (6 s).
 
-Each mark starts at its own place in the wave, set by where it stands: a line's marks by their place along the line, so the line ripples; everyone else by their place along one diagonal of the map, so the workers roll across the hive in one long wave. Nothing restarts on a step.
+The workers and nurses start by their place along one diagonal of the map, so they roll across the hive in one long wave.
+
+Tuned the same day after the author's second look: the soldiers' wave slowed from 3.6 s and staggered by rank along the line instead of by spacing, champions made still, and the builders' rock (which did not read) made a bob. Nothing restarts on a step.
 
 What stays from ADR 0025: a motion still means something is happening. A soldier with nothing to strike, a builder with no work, a mark travelling between posts, the whole map in tending and in the bivouac, all stand still. A pause holds every wave where it is. Under reduced motion nothing moves. Changes (a cell won or lost, a building rising) keep their one short mark.
 
