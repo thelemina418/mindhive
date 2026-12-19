@@ -6388,6 +6388,39 @@ The redraw of ADR 0024 (#365), on `t3/tended-hive`.
 
 **Checks**: `npm run check`, `npm test`, `npm run build`, `npm run measure -- --layout`. Looked at in Chromium at 1440×900 and 1280×800, on Propylaia and Lilith, on both sheets, in tending with a cell selected and without, in focus and a breather, with the Begin focus sheet open, in the bivouac, and at 390×844.
 
+### #370 The focus view on the new screen
+
+**Built**
+
+- **The session view** (`src/ui/SessionView.tsx`, `session-view.css`): while a focus session or a breather runs, `Column` puts it in the panel's own box (`.column .panel`), in place of the four groups. The session's clock, large, under the group's caption and a word for what it counts (`clockWord`: `Time left`, `Elapsed` for an untimed session, `Overrun`, `Paused`); `Habit · Writing ☽` and `Plan · 25 min · banks a 5 min breather` (a breather: `Length · 6 min · the hive plays ×2`); then three groups, **Taken**, **Built** and **Lost**; then the orders as one line of words under `Orders · set in tending` (`Soldiers 40% · Push wide · Rally none`, and `Walls kept every wall` once she sends husks); the royal jelly at its foot once any is held. It holds no button, tick box or field.
+- **What the session has taken, built and lost** (`src/engine/session-view.ts`, `sessionTally`): counted from `state.session.from` as the return report will count it (`reportStart`, the hive's tally; `report.ts` now exports `since` and `levelsByKind`). Taken: `Cells · 2 · ground 4 → 6`, `Honey · 2 055 · made`, `Bees · 5 · hatched`. Built: `Cell levels · 9`, and once the Build group is disclosed `Buildings · 1 · comb` and `Building levels · 1 · nursery +1`, and once the wax is `Wax · 715 · laid`. Lost: `Cells · 1` (with the wax, `· 1 to her husks`), `Buildings · 1 · lodge`, `Walls · 7 · emptied by her husks`. Every row is drawn from the first second at 0.
+- **The session's line** (`src/ui/SessionLine.tsx`; `sessionRun` in the engine): one row, 1.75rem high, in the map's room between the map and the band at its foot, in every mode. Its name (`Session`, `Breather`), a thin ruled line with a tick at each end and at each step of its length (1, 5, 10, 15, 30 or 60 minutes, the first that leaves at most 24 gaps), the run so far inked thick over it, and its length (`25 min`). Empty in tending, ruled for the plan; full from the plan on, where its length reads `overrun` and its far tick is inked thick; an untimed session has no length to fill and reads `untimed`. It is a `progressbar` for a reader and takes no press. The bivouac keeps its room, empty.
+- **The reports** (`ReturnReport.tsx`, `report.css`): a readout is set as the panel sets a row, the name at the left in ink and the numbers at the right, the effect after them in soft ink. The header is in the ledger's large figures over the sheet's heavy rule, the habit a caption at its right; a shell's fall leads at the same size; the breather banked closes under a ruled line. The text of each line is unchanged.
+- **`npm run measure -- --layout`** (`scripts/measure-layout.ts`): a new region, the session's line; the front's word is marked `tending`, so it may be missing from a frame and keeps its box in every frame that has it. The panel's region is unchanged, and is now the session view's box in focus and a breather.
+- **Tests**: `src/ui/session-view.test.tsx` (tending to focus to a breather to tending moves nothing on the map: its frame, each cell's place and everything drawn in it, each bee, and what stands round the map in its room; the view's clock, words and rows; overrun, paused, untimed, a breather; the line in tending), `src/engine/session-view.test.ts` (the tally against the return report's lines; the run), `scripts/measure-layout.test.ts` (a region of tending alone). Rewritten, since the panel is no longer drawn disabled in focus: `column.test.tsx`, `orders.test.tsx`, `wax.test.tsx`, `buildings-panel.test.tsx`, `strength.test.tsx`, `swarm.test.tsx`, `disclosure.test.tsx`.
+
+**Improvised**
+
+- **The line is a row above the band, not under the Inspector.** The drawing has it under the Inspector's block. #368 made that block a band with the planet row and `Fit` in it, down to the frame's foot. A row between the map and the band touches neither, and spans the map's width. It takes 28 px of the map's height at 1280×800, once, in every mode.
+- **Two clocks.** The strip's is the control (it pauses) and the one a reader is told of (`role="timer"`); the panel's is the same reading at 4.5rem, with no role.
+- **Honey and bees are under Taken.** The ticket names three things, taken, built and lost; the honey made and the bees hatched are what the hive gained, and stand with the cells.
+- **Every row from the first second, at 0.** The return report shows only what changed. Here a row arriving mid-session would move the ones under it. The rows of buildings and wax follow the page's disclosure, as the groups they replace do.
+- **The orders are four at most**: the soldiers' share, the push, the rally marker, the walls kept. What a caste is hatched to, the build-up order and the training are read in tending.
+- **The front's word is not in the session view.** The map shows the front; the word was the Front group's.
+- **Swarm is not drawn in focus**, with the rest of the panel. The royal jelly stays, as a readout.
+- **The line's ticks are minutes of the session**, so a 25-minute line has five gaps and a 90-minute one eighteen. The drawing has ticks at a fixed pitch.
+- **The Begin focus sheet is unchanged.** After #366 and #368 it is the sheet's: captions, the segmented lengths, the ink outline, `Begin` in honey. Nothing in it was the old look.
+- **On a phone** the session's control leads the page, with the clock at 1.875rem; the line is under the map and the session view under the Inspector, each at the page's width. A report's long reading wraps under its name.
+- **No glossary entry.** "Session view" and "the session's line" are names in the source and these notes; no copy on screen uses them.
+
+**Not done**
+
+- **The panel is not one height on a phone** between tending and focus: there the page scrolls and the panel is as tall as what it holds. The map is above it and does not move.
+
+**Pace**: not run (the ticket says so). Nothing in `TUNING` or `play` moved.
+
+**Checks**: `npm run check`, `npm test`, `npm run measure -- --layout`. Looked at in Chromium on both sheets at 1440×900, 1280×800 and 390×844, on Propylaia and on Lilith: tending, the Begin focus sheet, focus with a cell inspected, paused, overrun, the return report, a breather and its report.
+
 ### #369 The panel and the map point at each other
 
 **Built**

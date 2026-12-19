@@ -110,6 +110,13 @@ Every other reading is a mark. `marks.html` draws each.
 - **The Inspector's corner is a band under the map**, which the map's box stops short of, since a formation may fill its box and the map pans. `Fit` and the planet row share the band's right.
 - **Royal jelly stands beside Swarm** at the panel's foot, and the front's word beside the Front group's caption.
 
+#370 built the focus view. Where the drawing left room:
+
+- **The session view takes the panel's box** in focus and a breather: the clock, large, under a word for what it counts (`Time left`, `Elapsed`, `Overrun`, `Paused`); the habit and the plan; then three groups of readouts, **Taken**, **Built** and **Lost**, every row there from the first second; then the orders as one line of words. It holds no control.
+- **The session's line is a row between the map and the band at its foot**, in every mode: its name, the ruled line with a tick each step of its length, and its length. It is empty in tending, fills in focus and a breather, stays full in overrun with `overrun` for its length, and has nothing to fill in an untimed session.
+- **The clock that pauses and `End` stay on the strip.**
+- **The reports are set as the panel sets a row**: the name at the left, the numbers at the right, under a header in the ledger's large figures.
+
 #369 made the panel and the map point at each other. Where the points above left room:
 
 - **A row's cells take the full pencil ring with no tail**, as the row takes a loop with none: the two ends of one mark. The cell the mouse is on keeps its ring with the tail, and the cells the Inspector's cell acts on their lighter one.

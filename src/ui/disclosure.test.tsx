@@ -121,8 +121,12 @@ describe('the first screen (spec 03, Disclosure)', () => {
     // the next on sale for 700 honey on Propylaia, and Strength: the 160 honey a new game starts with affords a level,
     // 50 on Propylaia (#343). Nothing else.
     // 12 bees: 2 builders, and of the 10 left round(40% × 10) = 4 soldiers striking 4 × 1/s, 6 workers; four held cells of room 4 = 16.
+    // Along the map's foot, the session's line (#370): empty, and with no plan yet, ruled for no length.
+    const line = root.querySelector('.session-line')!;
+    expect([line.getAttribute('data-mode'), line.textContent]).toEqual(['tending', 'Session']);
     map.remove();
     root.querySelector('.map-tools')?.remove();
+    line.remove();
     expect(lines(root)).toEqual([
       'Honey · 160 · +0.6/s',
       'Bees · 12',

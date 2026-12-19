@@ -32,10 +32,9 @@
   white-space: nowrap;
 }
 
-/* DESIGN.md's label style, shared by the control's plan, the sheet's labels and the report's readout names: small caps at the label size, quiet. */
+/* A caption, shared by the control's plan and the sheet's labels: small spaced capitals in soft ink. */
 .session-bar .plan,
-.begin-focus .label,
-.report .report-line .name {
+.begin-focus .label {
   font-size: var(--caption);
   font-weight: 500;
   letter-spacing: var(--caption-track);
