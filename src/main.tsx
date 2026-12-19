@@ -14,6 +14,7 @@ import './ui/controls.css';
 import './ui/layout.css';
 import './ui/frame.css';
 import './ui/map.css';
+import './ui/map-bees.css';
 import './ui/map-motion.css';
 import './ui/panels.css';
 import './ui/session-view.css';

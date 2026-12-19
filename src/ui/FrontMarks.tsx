@@ -1,7 +1,7 @@
 /**
  * What the map draws across cells (`DESIGN.md`, the map):
  * on an edge of the front struck across and not full, the soldiers striking
- * against how many may, on a disc of the sheet between the two cells; her
+ * against how many may, on a disc of the sheet just inside her cell; her
  * husks in flight, each a dart in her hue on a dotted path from her heart,
  * and a ring in her hue round the cell it flies at; and in her heart the
  * time to her next husk. Two of the map's four numbers are written here.
@@ -13,10 +13,26 @@ import { centreOf, R } from './geometry';
 import { f2, hexAt } from './mapArt';
 import { counted, type HuskReading, type MapReading } from './mapReading';
 
-/** Where an edge's count is written: on the edge between its two cells. */
+/** How far past the edge, into her cell, an edge's count stands: behind the middle of an edge at her cell's side; on a slanted edge, less far in and this far along it, toward her cell's side. */
+const COUNT_IN = 2.9;
+const COUNT_SLANT = { in: 2, along: 3.2 };
+
+/**
+ * Where an edge's count is written: just inside her cell, since the edge
+ * itself is the soldiers', who line it (ADR 0025). Her cell keeps its drops
+ * at its head and its number below its middle, so across a slanted edge,
+ * which enters by one or the other, the count stands toward her cell's
+ * side, clear of both.
+ */
 function edgePoint(from: string, to: string): { x: number; y: number } {
   const [a, b] = [centreOf(from), centreOf(to)];
-  return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+  const d = Math.hypot(b.x - a.x, b.y - a.y) || 1;
+  const [ux, uy] = [(b.x - a.x) / d, (b.y - a.y) / d];
+  const [mx, my] = [(a.x + b.x) / 2, (a.y + b.y) / 2];
+  if (Math.abs(uy) < 0.1) return { x: mx + ux * COUNT_IN, y: my + uy * COUNT_IN };
+  // Along the edge, the way that leads to her cell's side: toward her middle's height.
+  const side = Math.sign(ux) * Math.sign(uy);
+  return { x: mx + ux * COUNT_SLANT.in - side * uy * COUNT_SLANT.along, y: my + uy * COUNT_SLANT.in + side * ux * COUNT_SLANT.along };
 }
 
 /** A husk's flight from `from` to its cell: a shallow curve, the point on it at `along`, and the way it heads there. */
@@ -76,15 +92,15 @@ export function Due({ x, y, due, named = true }: { x: number; y: number; due: nu
   );
 }
 
-/** The marks across cells of `map`'s reading, on `shell`'s ground. */
-export function FrontMarks({ map, shell }: { map: MapReading; shell: Shell }) {
+/** The marks across cells of `map`'s reading, on `shell`'s ground. An edge of `arrowed` (`from>to`) has an arrow drawn across it, which takes its count's place: the count is the Inspector's while it reads that cell. */
+export function FrontMarks({ map, shell, arrowed = [] }: { map: MapReading; shell: Shell; arrowed?: readonly string[] }) {
   const heart = centreOf(heartOf(shell));
   return (
     <g class="front-marks" aria-hidden="true">
       {map.husks.map((h, i) => (
         <Husk key={i} husk={h} from={heart} />
       ))}
-      {map.edges.filter(counted).map((e) => {
+      {map.edges.filter((e) => counted(e) && !arrowed.includes(`${e.from}>${e.to}`)).map((e) => {
         const p = edgePoint(e.from, e.to);
         return <EdgeCount key={`${e.from}>${e.to}`} x={p.x} y={p.y} soldiers={e.soldiers} may={e.may} edge={`${e.from}>${e.to}`} />;
       })}

@@ -1,0 +1,214 @@
+// @vitest-environment happy-dom
+/**
+ * The map shows what is happening (ADR 0025; #385): soldiers stand at the
+ * edge, a mark moves as its bees' work lands, a level is seen building, a
+ * cell that changes side turns to its new ground, and each drops a tick on
+ * the session's line. Each cell's accessible name still says what its marks
+ * show.
+ */
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { render } from 'preact';
+import { signal, type Signal } from '@preact/signals';
+import { App, type View } from './App';
+import { advanceTo, heartOf, shellOf, strikes, TUNING, type Cell, type GameState } from '../engine/engine';
+import { D } from '../engine/num';
+import { acted } from '../engine/cadence.test-helper';
+import { crafted } from '../engine/ground.test-helper';
+import { BEAT_MS } from './beats';
+import { edgeTo, flourish } from './flourish';
+import { NAMED_MS } from './happenings';
+import { Pips } from './mapArt';
+import { FlourishMark } from './MapFlourish';
+import { Named, SessionLine } from './SessionLine';
+
+// Propylaia with 60 bees: soldiers strike 1,1 across both its edges, from 0,1 and 1,0 (#341).
+const striking = acted(crafted({}, 60, 'propylaia'), { type: 'seeOpening', at: 0 });
+const focusing = advanceTo(acted({ ...striking, hive: { ...striking.hive, builders: 2 } }, { type: 'beginFocus', habit: null, minutes: 25, at: 0 }), 0);
+const hers = Object.keys(strikes(striking))[0]!;
+
+function draw(initial: GameState) {
+  const root = document.createElement('div');
+  document.body.append(root);
+  const state = signal(initial);
+  const clock = { at: 0 };
+  render(<App state={state} dispatch={() => {}} now={() => clock.at} view={signal<View>('hive')} selected={signal<string | null>(null)} saves={{ exportText: () => '', importText: () => true, clearSave: () => {} }} />, root);
+  return { root, state, clock };
+}
+
+/** Sets the hive screen's state at wall time `at` (ms), and waits for the frame. */
+async function show({ state, clock }: { state: Signal<GameState>; clock: { at: number } }, next: GameState, at: number) {
+  clock.at = at;
+  state.value = next;
+  await Promise.resolve();
+}
+
+/** `s` with the cells given set by hand: ground changing hands, which no test's time plays. */
+function withCells(s: GameState, cells: Record<string, Partial<Cell>>): GameState {
+  const all = { ...s.map.cells };
+  for (const [k, c] of Object.entries(cells)) all[k] = { ...all[k]!, ...c };
+  return { ...s, map: { ...s.map, cells: all } };
+}
+
+const label = (root: Element, key: string) => root.querySelector(`svg.map [data-cell="${key}"]`)!.getAttribute('aria-label')!;
+const css = (name: string) => readFileSync(join(__dirname, name), 'utf8');
+
+afterEach(() => {
+  document.body.innerHTML = '';
+});
+
+describe('soldiers at the edge, on the map', () => {
+  it('draws each line’s marks with the cell they strike at, and says in the cell’s name how many strike across how many edges', () => {
+    const { root } = draw(striking);
+    const lined = [...root.querySelectorAll('svg.map .bee.soldier[data-strikes]')];
+    expect(lined.length).toBeGreaterThan(0);
+    expect(new Set(lined.map((b) => b.getAttribute('data-strikes')))).toContain(hers);
+    expect(label(root, '1,0')).toMatch(/\d+ soldiers striking across \d edges?/);
+    expect(label(root, hers)).toContain('soldiers striking');
+  });
+});
+
+describe('every motion is something happening (ADR 0025, Motion)', () => {
+  it('is still in tending, and turns a line’s marks over once each step its strike lands', async () => {
+    const screen = draw(striking);
+    expect(screen.root.querySelector('svg.map .bee[data-beat]')).toBeNull();
+    // Tending: the hive is frozen, and nothing beats however long the screen is open.
+    await show(screen, advanceTo(advanceTo(striking, 0), 5000), 5000);
+    expect(screen.root.querySelector('svg.map .bee[data-beat]')).toBeNull();
+    const playing = draw(focusing);
+    await show(playing, advanceTo(focusing, 1000), 1000);
+    const jabbing = () => [...playing.root.querySelectorAll(`svg.map .bee.soldier[data-strikes="${hers}"]`)];
+    await vi.waitFor(() => expect(jabbing().every((b) => b.getAttribute('data-beat') === '1')).toBe(true));
+    // The way it jabs is the way it faces: across its edge.
+    for (const b of jabbing()) expect((b as SVGElement).style.getPropertyValue('--jx')).not.toBe('');
+    await show(playing, advanceTo(focusing, 2000), 1000 + BEAT_MS + 100);
+    await vi.waitFor(() => expect(jabbing().every((b) => b.getAttribute('data-beat') === '0')).toBe(true));
+  });
+
+  it('plays each motion once from a turn of `data-beat`, never from a loop, and none under reduced motion', () => {
+    const motion = css('map-motion.css');
+    // No motion of the map repeats.
+    expect(motion).not.toMatch(/infinite|animation-iteration-count/);
+    // The marks' motions are given only where motion is welcome: every rule that plays one is inside that query.
+    const welcome = motion.slice(motion.indexOf('@media (prefers-reduced-motion: no-preference) {'), motion.indexOf('@keyframes jab-a'));
+    for (const name of ['jab', 'tap', 'swell']) expect(welcome).toMatch(new RegExp(`\\[data-beat='0'\\][^{]*\\{\\s*animation: ${name}-a`));
+    expect(motion.replace(welcome, '').replace(/\/\*[\s\S]*?\*\//g, '')).not.toMatch(/data-beat/);
+    // And a cell's change of side is an instant swap under reduced motion.
+    expect(motion.slice(motion.indexOf('@media (prefers-reduced-motion: reduce)'))).toContain('.map .fl');
+  });
+});
+
+describe('a level is seen building (ADR 0025)', () => {
+  it('draws the pip of the level being built as a ring filled as far as its work has landed', () => {
+    const root = document.createElement('div');
+    render(
+      <svg>
+        <Pips level={2} next={0.25} />
+      </svg>,
+      root,
+    );
+    expect(root.querySelectorAll('circle.pip')).toHaveLength(2);
+    const next = root.querySelector('.pip-next')!;
+    expect(next.getAttribute('data-next')).toBe('0.25');
+    expect(next.querySelector('circle')).not.toBeNull();
+    // A quarter filled: the wedge ends a quarter of the way round, at the ring's right.
+    expect(next.querySelector('path')!.getAttribute('d')).toMatch(/A0\.62 0\.62 0 0 1 0\.62 -?0\.00Z$/);
+    render(
+      <svg>
+        <Pips level={1} next={0} />
+      </svg>,
+      root,
+    );
+    expect(root.querySelector('.pip-next path')).toBeNull();
+  });
+
+  it('shows it on a cell with work done toward its next level, larger pips beside it, and says so in the cell’s name', () => {
+    const need = TUNING.levels.work[1]!;
+    const s: GameState = { ...striking, levels: { '1,0': { level: 1, work: need * 0.4 } } };
+    const { root } = draw(s);
+    const cell = root.querySelector('svg.map [data-cell="1,0"]')!;
+    expect(cell.querySelectorAll('circle.pip')).toHaveLength(1);
+    expect(Number(cell.querySelector('circle.pip')!.getAttribute('r'))).toBeGreaterThan(0.45);
+    expect(cell.querySelector('.pip-next')!.getAttribute('data-next')).toBe('0.40');
+    expect(label(root, '1,0')).toContain('level 1 · next level 40% built');
+    // A cell no one builds draws none.
+    expect(root.querySelector('svg.map [data-cell="0,1"] .pip-next')).toBeNull();
+  });
+});
+
+describe('won and lost (ADR 0025)', () => {
+  it('turns a taken cell honey from the striking edge across with one ring out, and drains a lost cell from the side her husk came with none', () => {
+    const first = flourish(null, focusing, 0);
+    const took = flourish(first, withCells(focusing, { [hers]: { side: 'hive', hold: D(100) } }), 10);
+    const taken = took.running[0]!;
+    expect(taken.kind).toBe('taken');
+    // 0,1 and 1,0 are as warm as each other: the strike fills 0,1's edge first, by key.
+    expect(taken.edge).toBe(edgeTo(hers, '0,1'));
+    const lost = flourish(took, focusing, 20).running.find((f) => f.kind === 'retaken')!;
+    const heart = heartOf(shellOf(focusing));
+    expect(lost.edge).toBeGreaterThanOrEqual(0);
+    expect(heart).not.toBe(hers);
+    const root = document.createElement('div');
+    render(
+      <svg>
+        <FlourishMark f={taken} at="translate(0 0)" sigil={[]} was="rgb(1, 2, 3)" />
+        <FlourishMark f={lost} at="translate(0 0)" sigil={[]} was="rgb(4, 5, 6)" />
+      </svg>,
+      root,
+    );
+    const [won, drained] = [root.querySelector('[data-flourish="taken"]')!, root.querySelector('[data-flourish="retaken"]')!];
+    expect(won.querySelector('.fl-wipe')).not.toBeNull();
+    expect(won.querySelectorAll('.fl-out')).toHaveLength(1);
+    expect(won.querySelector('.fl-wipe')!.parentElement!.getAttribute('transform')).toBe(`rotate(${taken.edge * 60})`);
+    expect(drained.querySelector('.fl-wipe')).not.toBeNull();
+    expect(drained.querySelector('.fl-out')).toBeNull();
+  });
+
+  it('drops a tick on the session’s line for each, above it for won and below for lost, a different shape each, and counts them aloud', () => {
+    const root = document.createElement('div');
+    render(<SessionLine state={{ ...focusing, session: { ...focusing.session, trusted: 750 } }} ticks={[{ id: 0, won: true, at: 300 }, { id: 1, won: true, at: 600 }, { id: 2, won: false, at: 750 }]} />, root);
+    const ticks = [...root.querySelectorAll<HTMLElement>('.session-line .rule .tick')];
+    expect(ticks.map((t) => [t.getAttribute('data-tick'), t.style.left])).toEqual([
+      ['won', '20.00%'],
+      ['won', '40.00%'],
+      ['lost', '50.00%'],
+    ]);
+    expect(ticks[0]!.querySelector('rect')).not.toBeNull();
+    expect(ticks[2]!.querySelector('path')).not.toBeNull();
+    expect(root.querySelector('.session-line')!.getAttribute('aria-valuetext')).toBe('50% · 25 min · 2 cells won · 1 cell lost');
+    const sheet = css('session-view.css');
+    expect(sheet).toMatch(/\.tick\[data-tick='won'\] \{\s*bottom: 50%/);
+    expect(sheet).toMatch(/\.tick\[data-tick='lost'\] \{\s*top: 50%/);
+  });
+
+  it('ticks the line on the hive screen as a cell changes hands, and names a deposit taken beside the Inspector for about four seconds, politely', async () => {
+    const screen = draw(focusing);
+    const named = () => screen.root.querySelector('.map-foot .named')!;
+    expect(named().getAttribute('role')).toBe('status');
+    expect(named().getAttribute('aria-live')).toBe('polite');
+    expect(named().textContent).toBe('');
+    expect(screen.root.querySelector('.session-line .tick')).toBeNull();
+    // 1,1 made a deposit by hand, then taken.
+    const taken = withCells(advanceTo(focusing, 1000), { [hers]: { side: 'hive', hold: D(100), yield: 8 } });
+    await show(screen, taken, 1000);
+    await vi.waitFor(() => expect(named().textContent).toBe('Took a deposit ×8'));
+    expect(screen.root.querySelectorAll('.session-line .tick[data-tick="won"]')).toHaveLength(1);
+    // Never in the Inspector, nor a dialog.
+    expect(named().closest('.inspector')).toBeNull();
+    expect(screen.root.querySelector('[role="dialog"], [role="alertdialog"], dialog[open]')).toBeNull();
+    await show(screen, { ...taken, clock: taken.clock! + 1 }, 1000 + NAMED_MS);
+    await vi.waitFor(() => expect(named().textContent).toBe(''));
+    expect(screen.root.querySelectorAll('.session-line .tick[data-tick="won"]')).toHaveLength(1);
+  });
+
+  it('names a change with its side’s mark, and nothing when there is none', () => {
+    const root = document.createElement('div');
+    render(<Named state={focusing} named={{ id: 1, won: false, text: 'Lost a stout elite', since: 0 }} />, root);
+    expect(root.querySelector('.named')!.getAttribute('data-named')).toBe('lost');
+    expect(root.querySelector('.named .change-mark')!.getAttribute('data-change')).toBe('lost');
+    expect(root.querySelector('.named')!.textContent).toBe('Lost a stout elite');
+    render(<Named state={focusing} named={null} />, root);
+    expect(root.querySelector('.named')!.childNodes).toHaveLength(0);
+  });
+});

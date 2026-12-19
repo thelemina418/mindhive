@@ -1,0 +1,43 @@
+/*
+ * The bees on the map and the strike they make (ADR 0024, ADR 0025;
+ * DESIGN.md, the map): the bee marks, and the arrows pointing draws across
+ * the edges struck over. Imported after map.css; motion is map-motion.css's.
+ */
+
+/* The bees: paint with an ink outline, caste by shape; a hundred ringed. Soldiers that harry are hollow, in the mark colour of her ground. */
+:is(.map, .map-key) .bee .paint {
+  fill: var(--paint);
+  stroke: var(--on-honey);
+  stroke-width: 0.24;
+  stroke-linejoin: round;
+}
+
+/* Over the Heart, the one painted cell, a bee is honey: paint on paint would read hollow, which is how a soldier that harries is drawn. */
+:is(.map, .map-key) .bee[data-over='heart'] .paint {
+  fill: var(--honey);
+}
+
+:is(.map, .map-key) .bee .hundred {
+  fill: none;
+  stroke: var(--on-honey);
+  stroke-width: 0.28;
+}
+
+:is(.map, .map-key) .bee.harrier .paint {
+  fill: inherit;
+  stroke: var(--on-her);
+  stroke-width: 0.32;
+}
+
+:is(.map, .map-key) .bee.harrier .hundred {
+  stroke: var(--on-her);
+}
+
+/* The strike of the Inspector's cell: an arrow across each edge struck over, heavier for more soldiers. Ink, cased in the sheet's ground, so it reads over honey and over her hue on both sheets. */
+.map .arrow {
+  fill: var(--ink);
+  stroke: var(--ground);
+  stroke-width: 0.55;
+  stroke-linejoin: round;
+  paint-order: stroke;
+}

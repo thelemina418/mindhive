@@ -7,9 +7,48 @@
  * session has no length to fill, so it stays empty and says `untimed`; in a
  * breather it fills over the breather's length. It reads, and takes no
  * press: the clock is the session's control.
+ * Each cell that changes hands while the session runs drops a tick on it
+ * where the run then stood (ADR 0025, Won and lost; `happenings.ts`): a cell
+ * won an upright bar in honey above the line, a cell lost a wedge in her hue
+ * hanging below it, so side is read from place and shape as well as colour.
+ * The line's spoken value counts them. `Named` is the line under the map
+ * that names a deposit, an elite or a heart taken or lost, for about four
+ * seconds, with the same mark; it is announced politely.
  */
-import { pastPlanSeconds, plannedBegin, sessionRun, type GameState } from '../engine/engine';
+import { pastPlanSeconds, plannedBegin, sessionRun, shellOf, type GameState } from '../engine/engine';
 import { wholeMinutes } from './format';
+import { ruledSeconds, type Named as NamedChange, type Tick } from './happenings';
+import { lookOf } from './sigils';
+
+const count = (n: number, word: string): string => `${n} ${n === 1 ? 'cell' : 'cells'} ${word}`;
+
+/** The mark of a cell won (an upright bar) or lost (a wedge, point down), 8 by 10: the session's line and the line that names one draw the same. */
+export function ChangeMark({ won }: { won: boolean }) {
+  return (
+    <svg class="change-mark" data-change={won ? 'won' : 'lost'} viewBox="0 0 8 10" width="8" height="10" aria-hidden="true">
+      {won ? <rect x="2" y="1" width="4" height="8.5" /> : <path d="M0.8 0.5H7.2L4 9.2Z" />}
+    </svg>
+  );
+}
+
+/**
+ * The line that names a change worth naming (`Took a deposit ×8`): in the
+ * band under the map, beside the Inspector, never over it. Always there, so
+ * a screen reader hears what it comes to hold; empty, it draws nothing and
+ * takes no room.
+ */
+export function Named({ state, named }: { state: GameState; named: NamedChange | null }) {
+  return (
+    <p class="named" role="status" aria-live="polite" data-named={named ? (named.won ? 'won' : 'lost') : undefined} style={{ '--her': lookOf(shellOf(state)).hue }}>
+      {named && (
+        <span key={named.id} class="named-line">
+          <ChangeMark won={named.won} />
+          {named.text}
+        </span>
+      )}
+    </p>
+  );
+}
 
 /** The minutes between two ticks, for a length of `minutes`: the first of these steps that leaves at most 24 gaps. */
 const STEPS = [1, 5, 10, 15, 30, 60];
@@ -22,7 +61,7 @@ function ruledFor(s: GameState): number | null {
   return plannedBegin(s)?.minutes ?? null;
 }
 
-export function SessionLine({ state: s }: { state: GameState }) {
+export function SessionLine({ state: s, ticks = [] }: { state: GameState; ticks?: readonly Tick[] }) {
   const mode = s.session.mode;
   const run = sessionRun(s);
   const minutes = ruledFor(s);
@@ -31,6 +70,8 @@ export function SessionLine({ state: s }: { state: GameState }) {
   const length = overrun ? 'overrun' : minutes !== null ? `${wholeMinutes(minutes * 60)} min` : untimed ? 'untimed' : '';
   const name = mode === 'breather' ? 'Breather' : 'Session';
   const percent = Math.round((run ?? 0) * 100);
+  const [won, lost] = [ticks.filter((t) => t.won).length, ticks.length - ticks.filter((t) => t.won).length];
+  const over = ruledSeconds(s);
   return (
     <div
       class="session-line"
@@ -41,11 +82,17 @@ export function SessionLine({ state: s }: { state: GameState }) {
       aria-valuemin={0}
       aria-valuemax={100}
       aria-valuenow={run === null && mode !== 'tending' ? undefined : percent}
-      aria-valuetext={[run === null ? null : `${percent}%`, length || null].filter(Boolean).join(' · ') || undefined}
+      aria-valuetext={[run === null ? null : `${percent}%`, length || null, won > 0 ? count(won, 'won') : null, lost > 0 ? count(lost, 'lost') : null].filter(Boolean).join(' · ') || undefined}
+      style={{ '--her': lookOf(shellOf(s)).hue }}
     >
       <span class="name">{name}</span>
       <span class="rule" style={{ '--run': String(run ?? 0), '--gaps': minutes === null ? undefined : String(Math.max(1, gaps(minutes))) }}>
         <span class="run" />
+        {ticks.map((t) => (
+          <span key={t.id} class="tick" data-tick={t.won ? 'won' : 'lost'} style={{ left: `${(Math.min(1, t.at / over) * 100).toFixed(2)}%` }}>
+            <ChangeMark won={t.won} />
+          </span>
+        ))}
       </span>
       <span class="length">{length}</span>
     </div>

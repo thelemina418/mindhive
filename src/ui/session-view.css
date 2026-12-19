@@ -133,3 +133,110 @@
 .session-line[data-overrun] .rule {
   border-right-width: 0.3125rem;
 }
+
+/*
+ * A cell that changed hands while the session ran (ADR 0025, Won and lost):
+ * a tick where the run then stood. Won, an upright bar in honey standing on
+ * the line; lost, a wedge in her hue hanging under it. Side is read from
+ * place and shape, and from colour last.
+ */
+.session-line .tick {
+  position: absolute;
+  width: 0.5rem;
+  height: 0.625rem;
+  margin-left: -0.25rem;
+  line-height: 0;
+}
+
+.session-line .tick[data-tick='won'] {
+  bottom: 50%;
+}
+
+.session-line .tick[data-tick='lost'] {
+  top: 50%;
+}
+
+.change-mark {
+  display: block;
+  flex: none;
+  overflow: visible;
+  stroke: var(--ink);
+  stroke-width: 1;
+  stroke-linejoin: round;
+}
+
+.change-mark[data-change='won'] {
+  fill: var(--honey);
+}
+
+.change-mark[data-change='lost'] {
+  fill: var(--her, var(--ink));
+}
+
+/*
+ * The line that names a deposit, an elite or a heart taken or lost, for
+ * about four seconds: in the map's own line, at `Fit`'s left, which the band
+ * under the map never reaches here. On a wide window, where the band is
+ * drawn up over that line, it stands beside the Inspector (below). It is
+ * laid over room that is always there, so it moves nothing; empty, it draws
+ * nothing.
+ */
+.map-foot {
+  position: relative;
+}
+
+.named {
+  position: absolute;
+  top: -2rem;
+  left: 1rem;
+  right: 5rem;
+  height: 2rem;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.25rem;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.named:empty {
+  display: none;
+}
+
+.named-line {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+  animation: named 220ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.named .change-mark {
+  width: 0.625rem;
+  height: 0.78125rem;
+}
+
+@keyframes named {
+  from {
+    opacity: 0;
+    transform: translateY(0.25rem);
+  }
+}
+
+@media (min-width: 68rem) and (min-height: 37.5rem) {
+  /* Beside the Inspector, under `Fit` and over the planet row. */
+  .map-foot .named {
+    top: 2.5rem;
+    left: calc(min(32rem, 100% - 5rem) + 2.25rem);
+    right: 1rem;
+    font-size: 1.0625rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .named-line {
+    animation: none;
+  }
+}

@@ -22,6 +22,7 @@ import {
   rallyInEffect,
   shellOf,
   startToHer,
+  TOP_LEVEL,
   strikePlanOf,
   TUNING,
   warmth,
@@ -45,6 +46,8 @@ export interface CellReading {
   readonly side: Side;
   /** A held cell's level, 0 to 3; null on hers and on the Heart. */
   readonly level: number | null;
+  /** The share of a held cell's next level built (0–1), while it is being built: work done toward it, or builders on it; null otherwise, on hers and on the Heart. */
+  readonly next: number | null;
   /** A held cell's warmth, 0 to 1; null on hers. */
   readonly warmth: number | null;
   /** Whether the warmth is written: on the hive's cells of the front but the Heart. */
@@ -121,6 +124,7 @@ export function readMap(state: GameState, faint = false): MapReading {
   const flying = faint || shell.husks === null ? [] : state.husks.flying;
   const champions = faint ? 0 : bees(state).champions;
   const championPost = champions > 0 ? (championPostNow(state) ?? HEART) : null;
+  const posted: ReadonlyMap<string, Readonly<Record<Caste, number>>> = faint ? new Map() : counts(state);
   const out = new Map<string, CellReading>();
   for (const [key, cell] of Object.entries(cells)) {
     const held = cell.side === 'hive';
@@ -132,10 +136,13 @@ export function readMap(state: GameState, faint = false): MapReading {
     const most = Math.max(c?.full ?? 0, strike, 1e-9);
     const steps = c && strike > c.recovery ? fallsIn(cell.hold.toNumber(), strike, c.recovery) : null;
     const facing = neighbours(shell, key).find((n) => cells[n]?.side === 'shell');
+    const level = held && key !== HEART && !faint ? levelIn(state.levels, key) : null;
+    const work = state.levels[key]?.work ?? 0;
     out.set(key, {
       key,
       side: cell.side,
-      level: held && key !== HEART && !faint ? levelIn(state.levels, key) : null,
+      level,
+      next: level !== null && level < TOP_LEVEL && (work > 0 || ((posted.get(key)?.builder ?? 0) > 0 && state.buildings[key] === undefined)) ? Math.min(1, work / TUNING.levels.work[level]!) : null,
       warmth: held ? warmthAt(heat, key) : null,
       warmthShown: held && key !== HEART && front.has(key),
       walls: w ? { full: w.full, filling: w.scaffolds > w.full ? (w.wax - w.full * TUNING.wax.wall) / TUNING.wax.wall : null, holds: w.holds, wax: w.wax, stands: w.stands } : null,
@@ -162,7 +169,7 @@ export function readMap(state: GameState, faint = false): MapReading {
     }),
     alarm: sends && cells[herHeart]?.side === 'shell' ? { steps: alarm(state), of: Math.max(0, startToHer(shell) - 1), due: Math.max(0, state.husks.next) } : null,
     plan,
-    posts: faint ? new Map() : counts(state),
+    posts: posted,
   };
 }
 
@@ -171,14 +178,16 @@ const plural = (n: number, noun: string): string => `${n} ${noun}${n === 1 ? '' 
 /**
  * A cell's accessible name: its Inspector heading (`cellLine`), then every
  * mark the map draws on it in words, in the order of `name · number ·
- * effect`: `Ground · the hive’s · depth 1 · level 2 · warmth 0.85 · 2 of 3
- * walls, a scaffold filling · falls to the next husk`.
+ * effect`: `Ground · the hive’s · depth 1 · level 2 · next level 40% built ·
+ * warmth 0.85 · 2 of 3 walls, a scaffold filling · 4 soldiers striking
+ * across 1 edge`.
  */
 export function spoken(state: GameState, map: MapReading, key: string): string {
   const c = map.cells.get(key);
   if (!c) return cellLine(state, key);
   const out = [cellLine(state, key)];
   if (c.level !== null) out.push(`level ${c.level}`);
+  if (c.next !== null) out.push(`next level ${Math.round(c.next * 100)}% built`);
   if (c.warmth !== null && c.level !== null) out.push(`warmth ${c.warmth.toFixed(2)}`);
   if (c.walls) {
     out.push(`${c.walls.full} of ${plural(c.walls.holds, 'wall')}${c.walls.filling === null ? '' : ', a scaffold filling'}`);
@@ -197,7 +206,14 @@ export function spoken(state: GameState, map: MapReading, key: string): string {
   if (edges.length > 0) out.push(`soldiers striking ${edges.map((e) => `${e.soldiers} of ${e.may}`).join(', ')}`);
   if (c.harriers > 0) out.push(`harried by ${plural(c.harriers, 'soldier')}`);
   const post = map.posts.get(key);
-  for (const caste of ['worker', 'builder', 'soldier', 'nurse', 'champion'] as const) if (post && post[caste] > 0) out.push(plural(post[caste], caste));
+  // Its soldiers, and how many of them stand in a line at an edge they strike across.
+  const lines = map.edges.filter((e) => e.from === key && e.soldiers > 0 && (map.cells.get(e.to)?.strike ?? 0) > 0);
+  const striking = lines.reduce((n, e) => n + e.soldiers, 0);
+  for (const caste of ['worker', 'builder', 'soldier', 'nurse', 'champion'] as const) {
+    if (!post || post[caste] === 0) continue;
+    if (caste !== 'soldier' || striking === 0) out.push(plural(post[caste], caste));
+    else out.push(striking >= post.soldier ? `${plural(post.soldier, 'soldier')} striking across ${plural(lines.length, 'edge')}` : `${plural(post.soldier, 'soldier')}, ${striking} striking across ${plural(lines.length, 'edge')}`);
+  }
   if (map.alarm && key === heartOf(shellOf(state))) out.push(`alarm ${map.alarm.steps} of ${map.alarm.of}`, `next husk in ${timer(map.alarm.due)}`);
   return out.join(' · ');
 }
