@@ -83,12 +83,20 @@ describe("the hive screen's column (#301, #322, #368)", () => {
     expect(shown(app.root)).toEqual(['Bees', 'Front', 'Build', 'Strength']);
   });
 
-  it('keeps every group in view in focus, its controls drawn disabled', () => {
+  it('holds the session view in the panel’s box in focus and in a breather, with no control in it, and the groups again in tending (#370)', () => {
     const s = after(50);
     const app = draw(s);
-    app.redraw(acted(s, { type: 'beginFocus', habit: null, minutes: null, at: 50 * MIN }));
+    const focus = acted(s, { type: 'beginFocus', habit: null, minutes: null, at: 50 * MIN });
+    app.redraw(focus);
+    expect(shown(app.root)).toEqual(['Session', 'Taken', 'Built', 'Lost', 'Orders']);
+    expect(app.root.querySelectorAll('.column .panel :is(button, input, select)')).toHaveLength(0);
+    // The breather the first session banked, taken: the same box, named for it.
+    app.redraw(acted(s, { type: 'takeBreather', at: 50 * MIN }));
+    expect(shown(app.root)).toEqual(['Breather', 'Taken', 'Built', 'Lost', 'Orders']);
+    expect(app.root.querySelectorAll('.column .panel :is(button, input, select)')).toHaveLength(0);
+    expect(app.root.querySelectorAll('.column .panel')).toHaveLength(1);
+    app.redraw(s);
     expect(shown(app.root)).toEqual(['Bees', 'Front', 'Build', 'Strength']);
-    expect([...app.root.querySelectorAll<HTMLButtonElement>('.column .panel button')].every((b) => b.disabled)).toBe(true);
   });
 
   it('leaves the return report out of the column and the frame: it is a modal over the screen (#324)', () => {

@@ -210,7 +210,7 @@ function tendedLines(now: ReportStart, from: ReportStart, made: Num, inReportTim
 }
 
 /** The building levels finished by kind, in the panel's order: `nursery +1 · armoury +2`. */
-const levelsByKind = (counts: ByKind): string | null =>
+export const levelsByKind = (counts: ByKind): string | null =>
   BUILDING_KINDS.filter((k) => counts[k] > 0)
     .map((k) => `${k} +${counts[k]}`)
     .join(' · ') || null;
@@ -248,7 +248,7 @@ function earnedLines(state: GameState): ReportLine[] {
 }
 
 /** Each kind's count now less its count at the start. */
-const since = (now: ByKind, from: ByKind): ByKind => Object.fromEntries(BUILDING_KINDS.map((k) => [k, now[k] - from[k]])) as Record<keyof ByKind, number>;
+export const since = (now: ByKind, from: ByKind): ByKind => Object.fromEntries(BUILDING_KINDS.map((k) => [k, now[k] - from[k]])) as Record<keyof ByKind, number>;
 
 /** Each kind's plural. */
 const PLURAL: Readonly<Record<BuildingKind, string>> = { nursery: 'nurseries', lodge: 'lodges', armoury: 'armouries', comb: 'combs', chandlery: 'chandleries', nectary: 'nectaries' };

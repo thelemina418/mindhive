@@ -102,15 +102,16 @@ describe('the Swarm control (spec 06, UI)', () => {
     expect(buttonNamed(app.root, 'Swarm')).toBeUndefined();
   });
 
-  it('appears after the first fall, drawn disabled in focus', async () => {
+  it('appears after the first fall, and is not drawn in focus', async () => {
     const app = inBrowser(lastCell()).open();
     await afterTheFall(app);
     expect(buttonNamed(app.root, 'Swarm')?.disabled).toBe(false);
     // At the foot of the tending panel, under its sections, never in the session bar (#322).
     expect(app.root.querySelector('.column .panel > :last-child .swarm')).not.toBeNull();
     expect(app.root.querySelector('.session-bar .swarm')).toBeNull();
+    // In focus the panel's box holds the session view (#370): no Swarm to press.
     app.begin();
-    expect(buttonNamed(app.root, 'Swarm')?.disabled).toBe(true);
+    expect(buttonNamed(app.root, 'Swarm')).toBeUndefined();
   });
 
   it('from a fallen shell leads straight to the bivouac: its mode, its action, the faint map and the shells, and no Begin focus', async () => {

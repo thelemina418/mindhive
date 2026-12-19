@@ -12,6 +12,7 @@ import { localDayKey } from './host';
 import { SaveControls } from './SaveControls';
 import { Settings } from './Settings';
 import { SessionBar } from './SessionBar';
+import { SessionLine } from './SessionLine';
 import { Reports } from './ReturnReport';
 import { Opening } from './Opening';
 import { Carried } from './Carried';
@@ -60,9 +61,10 @@ export const showsAlmanac = (s: GameState): boolean => s.history.length > 0;
  * screen (#324). The Almanac holds the save controls and the Settings, and
  * the Grimoire comes with it. Between attempts the bivouac keeps the frame:
  * the chosen shell's map drawn faint, and the bivouac's panel in the column
- * (spec 06). In focus the hive is on screen, and every tending control is
- * drawn disabled: the map, ledger, Inspector and tending panel stay live. A
- * breather is a mode of the session's control, not a screen.
+ * (spec 06). In focus and a breather the hive is on screen, the map where it
+ * was: the panel's box holds the session view (#370), and the session's line
+ * along the map's foot fills. A breather is a mode of the session's control,
+ * not a screen.
  */
 export function App({ state, dispatch, now, wall = now, view, selected, saves, hekate }: AppProps) {
   const s = state.value;
@@ -190,6 +192,8 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves, h
                 }}
               />
             )}
+            {/* The session's line, along the map's foot in every mode (#370); CSS sets it over the map's own line. The bivouac keeps its room, empty, so the map's box is one size there too. */}
+            {bivouac ? <div class="session-line" aria-hidden="true" /> : <SessionLine state={s} />}
           </main>
           {/* The map's foot (#368): a band under the map, which the map's box stops short of, so no cell is ever under the Inspector. */}
           <div class="map-foot">

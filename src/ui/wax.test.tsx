@@ -101,8 +101,9 @@ describe('the wax rows of the Front group (spec 04, Orders, Walls to keep; #368)
     expect(app.host.state.value.orders.keep).toBe(2);
     app.host.dispatch({ type: 'beginFocus', habit: 'h1', minutes: 25, at: 16 });
     app.pass(16);
-    expect(every(app.root).disabled).toBe(true);
-    expect(step(app.root, 'Keep more walls').disabled).toBe(true);
+    // In focus the order is read, not set (#370): no −/+ pair and no `every`, the number kept in the session view's line of orders.
+    expect(section(app.root)).toBeNull();
+    expect(app.root.querySelector('.column .panel .standing-orders')?.textContent).toBe('Soldiers 40% · Push wide · Rally none · Walls kept 2');
   });
 });
 
@@ -141,7 +142,8 @@ describe('push back on the map (spec 02, The tended hive, Push back)', () => {
     expect(husk!.querySelector('.target')).not.toBeNull();
     // No word is written for it.
     expect(text(husk)).toBe('');
-    // The panel reads the seconds to the one after it; the husk in flight is the map's to show.
-    expect(lines(app.root)[0]).toMatch(/^Her alarm · 0 · next husk \d+ s · takes 100 wax$/);
+    // The time to the one after it is the map's to show in focus too, in her heart; the session view counts what her husks cost.
+    expect(text(mapMark(app.root, '.number.due'))).toMatch(/^\d:\d\d$/);
+    expect([...app.root.querySelectorAll('.column .panel [data-tally="lost"] .order')].map((l) => text(l))).toEqual(['Cells · 0 · 0 to her husks', 'Buildings · 0', 'Walls · 0 · emptied by her husks']);
   });
 });

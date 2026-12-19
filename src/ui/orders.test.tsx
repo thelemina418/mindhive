@@ -95,31 +95,19 @@ describe('the orders, the Bees and Front groups (spec 04, Orders; #368)', () => 
     expect(control(game.root, 'heart')?.getAttribute('aria-pressed')).toBe('true');
   });
 
-  it('draws every control disabled in focus, the readouts still live', async () => {
+  it('draws no control of an order in focus: the orders are read in one line of the session view, and wait for tending (#370)', () => {
     const game = play();
     game.host.dispatch({ type: 'beginFocus', habit: 'h1', minutes: 25, at: 0 });
     game.pass(1000);
     expect(game.host.state.value.session.mode).toBe('focus');
-    const buttons = buttonsIn(game.root);
-    expect(buttons.map((b) => b.getAttribute('aria-label') ?? b.textContent?.trim())).toEqual([
-      'Fewer soldiers',
-      'More soldiers',
-      'Fewer builders',
-      'More builders',
-      'Hatch fewer builders',
-      'Hatch more builders',
-      'all its room',
-      'wide',
-      'deposits',
-      'heart',
-    ]);
-    expect(tick(game.root).disabled).toBe(true);
-    for (const b of buttons) expect(b.disabled, b.getAttribute('aria-label') ?? b.textContent?.trim()).toBe(true);
-    await click(control(game.root, 'heart'));
-    await click(control(game.root, 'More builders'));
+    expect(buttonsIn(game.root)).toEqual([]);
+    expect(game.root.querySelectorAll('.column .panel :is(button, input, select)')).toHaveLength(0);
+    const orders = game.root.querySelector('.column .panel [aria-label="Orders"]')!;
+    expect(orders.querySelector('.section-head')?.textContent).toBe('Orders · set in tending');
+    expect(orders.querySelector('.standing-orders')?.textContent).toBe('Soldiers 40% · Push wide · Rally none');
+    // The engine refuses an order sent in focus all the same.
+    game.host.dispatch({ type: 'setPush', push: 'heart', at: 1000 });
     expect(game.host.state.value.orders.push).toBe('wide');
-    expect(game.host.state.value.hive.builders).toBe(2);
-    expect(readouts(game.root)).toHaveLength(6);
   });
 
   it('refuses a share past 100%: More soldiers is drawn disabled there', async () => {
