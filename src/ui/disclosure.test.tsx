@@ -160,17 +160,17 @@ describe('the first screen (spec 03, Disclosure)', () => {
       'comb · 1 point',
       // What a level adds, the same for every kind, beside the caption (#388).
       'Strength · +5% a level',
-      // Each kind's readout, the next level's price, then one, five and all the honey covers.
-      'Foragers · 0 · honey +5% · ×1.00 → ×1.0550 honey1',
+      // Each kind's readout and what one bee does now and with the next level (#412), the next level's price, then one, five and all the honey covers.
+      'Foragers · 0 · +5% · a worker makes 0.1 honey/s → 0.10550 honey1',
       '5',
       'All',
-      'Craft · 0 · building +5% · ×1.00 → ×1.0550 honey1',
+      'Craft · 0 · +5% · a builder builds 1 work/s → 1.0550 honey1',
       '5',
       'All',
-      'Stingers · 0 · strike +5% · ×1.00 → ×1.0550 honey1',
+      'Stingers · 0 · +5% · a soldier strikes 1 hold/s → 1.0550 honey1',
       '5',
       'All',
-      'Brood · 0 · hatching +5% · ×1.00 → ×1.0550 honey1',
+      'Brood · 0 · +5% · a nurse adds 12 bees/h → 12.650 honey1',
       '5',
       'All',
     ]);

@@ -176,26 +176,26 @@ export const ENTRIES: Readonly<Record<Concept, Entry>> = {
   },
   Foragers: {
     title: 'Foragers',
-    body: [`A kind of strength. Each level adds ${PER_LEVEL} to the honey every worker makes, so the ledger’s honey a second rises.`],
+    body: [`A kind of strength. Each level adds ${PER_LEVEL} to the honey every worker makes, so the ledger’s honey a second rises. Its row reads one worker’s, on plain ground.`],
   },
   Craft: {
     title: 'Craft',
-    body: [`A kind of strength. Each level adds ${PER_LEVEL} to every builder’s work, so the cells the builders build up reach their next level sooner.`],
+    body: [`A kind of strength. Each level adds ${PER_LEVEL} to every builder’s work, so the cells the builders build up reach their next level sooner. Its row reads one builder’s, at full warmth.`],
   },
   Brood: {
     title: 'Brood',
     body: [
       'The hive’s bees as a count that grows by itself, a fraction at a time, faster the more ground the hive holds. Each bee hatches to the caste mix. The hatching a minute stands beside the bee count at the top.',
-      `Brood is also a kind of strength. Each level adds ${PER_LEVEL} to the hatching, the nurses’ part with it, so more bees come out on the map.`,
+      `Brood is also a kind of strength. Each level adds ${PER_LEVEL} to the hatching, the nurses’ part with it, so more bees come out on the map. Its row reads one nurse’s part, at full warmth.`,
     ],
   },
   Stingers: {
     title: 'Stingers',
-    body: [`A kind of strength. Each level adds ${PER_LEVEL} to every soldier’s strike, so the cells the soldiers strike fall sooner.`],
+    body: [`A kind of strength. Each level adds ${PER_LEVEL} to every soldier’s strike, so the cells the soldiers strike fall sooner. Its row reads one soldier’s, at full warmth.`],
   },
   'Wax processing': {
     title: 'Wax processing',
-    body: [`A kind of strength, on a shell that sends husks. Each level adds ${PER_LEVEL} to the wax every worker lays, so the walls fill sooner after a husk.`],
+    body: [`A kind of strength, on a shell that sends husks. Each level adds ${PER_LEVEL} to the wax every worker lays, so the walls fill sooner after a husk. Its row reads one worker’s, at full warmth.`],
   },
   Wax: {
     title: 'Wax',

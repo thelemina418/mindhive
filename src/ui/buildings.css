@@ -284,8 +284,8 @@ button:disabled .honey-mark polygon {
   line-height: 1;
 }
 
-/* What the levels held do and what the next makes it (#407): figures, so they stand in line from row to row. */
-.strength-readout .factor {
+/* What one bee does now and with the next level (#412): figures, so they stand in line from row to row. */
+.strength-readout .per-bee {
   font-variant-numeric: tabular-nums lining-nums;
 }
 

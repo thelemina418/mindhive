@@ -7,6 +7,7 @@ import { ENTRIES, MAP_PLATE, type Page } from './Grimoire';
 import { Marks } from './GrimoireMarks';
 import { OPENING } from './Opening';
 import { browser } from './tab.test-helper';
+import { fakeIntersections } from './intersection.test-helper';
 import { acted } from '../engine/cadence.test-helper';
 import { advanceTo, CONCEPTS, grimoireEntries, initialState, type Action, type GameState } from '../engine/engine';
 
@@ -43,6 +44,8 @@ const titles = (root: Element) => [...root.querySelectorAll('.grimoire-list butt
 /** The index's sections, by name, and those dotted. */
 const sectionNames = (root: Element) => [...root.querySelectorAll('.grimoire-section-name')].map((b) => b.textContent?.trim());
 const dottedSections = (root: Element) => [...root.querySelectorAll('.grimoire-section-name[data-unseen]')].map((b) => b.textContent?.trim());
+/** The entries on the page opened still dotted unread, by title. */
+const unseenOnPage = (root: Element) => [...root.querySelectorAll('.grimoire-entry[data-unseen]')].map((a) => a.getAttribute('aria-label'));
 /** The entries laid out on the page opened, by their headings. */
 const onPage = (root: Element) => [...root.querySelectorAll('.grimoire-page .grimoire-entry h4')].map((h) => h.textContent);
 
@@ -61,6 +64,7 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.useRealTimers();
+  vi.unstubAllGlobals();
   document.body.innerHTML = '';
 });
 
@@ -123,7 +127,9 @@ describe('the Grimoire (spec 03, Grimoire)', () => {
     spy.mockRestore();
   });
 
-  it('reads a section’s entries as it is opened, dotting them on its page while the view is open, and the view until every one is read, across a reload', async () => {
+  it('reads an entry the moment it is in view, its dot gone at once; the section’s with the last, and the view’s when none is left, across a reload (#412)', async () => {
+    const seen = fakeIntersections();
+    const hive = ['Heart', 'Cell', 'Warmth', 'Bee', 'Caste', 'Order', 'Aim', 'Front', 'Honey'];
     const b = browser(afterFirstSession());
     const tab = b.open();
     const first = draw(tab.state, tab.dispatch, b.now);
@@ -132,14 +138,31 @@ describe('the Grimoire (spec 03, Grimoire)', () => {
     first.redraw();
     // The Opening was read before the first screen, and the map's plate is a key, never marked: every other section is dotted.
     expect(dottedSections(first.root)).toEqual(['The hive', 'Buildings', 'Strength', 'Shells', 'Focus']);
-    expect(first.root.querySelectorAll('.grimoire-entry[data-unseen]')).toHaveLength(0);
     await click(buttonNamed(first.root, 'The hive'));
     first.redraw();
+    // Opening the section reads nothing: every entry is dotted on the page and in the index, and watched.
+    expect(unseenOnPage(first.root)).toEqual(hive);
+    expect(seen.watched()).toEqual(hive);
+    // Half of the Heart in view reads it: its dot goes from the page and the index at once, the section keeps its own.
+    seen.show('Heart', 0.5);
     first.redraw();
-    // Read: the section's dot is gone, its entries keep theirs on the page and in the index while the view is open.
+    expect(unseenOnPage(first.root)).toEqual(hive.slice(1));
+    expect(buttonNamed(first.root, 'Heart')?.hasAttribute('data-unseen')).toBe(false);
+    expect(buttonNamed(first.root, 'Cell')?.hasAttribute('data-unseen')).toBe(true);
+    expect(dottedSections(first.root)).toEqual(['The hive', 'Buildings', 'Strength', 'Shells', 'Focus']);
+    // A glimpse is not a reading; an entry taller than twice the view is read once it fills half of it.
+    seen.show('Cell', 0.3);
+    first.redraw();
+    expect(unseenOnPage(first.root)).toEqual(hive.slice(1));
+    seen.show('Cell', 0.3, 400);
+    first.redraw();
+    expect(unseenOnPage(first.root)).toEqual(hive.slice(2));
+    expect(seen.watched()).toEqual(hive.slice(2));
+    // The last one read takes the section's dot; the view's stays for the sections not yet read.
+    for (const title of hive.slice(2)) seen.show(title, 1);
+    first.redraw();
+    expect(unseenOnPage(first.root)).toEqual([]);
     expect(dottedSections(first.root)).toEqual(['Buildings', 'Strength', 'Shells', 'Focus']);
-    expect([...first.root.querySelectorAll('.grimoire-entry[data-unseen]')].map((a) => a.getAttribute('aria-label'))).toEqual(['Heart', 'Cell', 'Warmth', 'Bee', 'Caste', 'Order', 'Aim', 'Front', 'Honey']);
-    expect(buttonNamed(first.root, 'Heart')?.hasAttribute('data-unseen')).toBe(true);
     expect(dotted(first.root)).toBe(true);
 
     // A reload keeps what was read, and the dot for what was not.
@@ -151,12 +174,25 @@ describe('the Grimoire (spec 03, Grimoire)', () => {
     for (const name of ['Buildings', 'Strength', 'Shells', 'Focus']) {
       await click(buttonNamed(second.root, name));
       second.redraw();
+      for (const title of seen.watched()) seen.show(title, 1);
+      second.redraw();
     }
-    second.redraw();
     expect(dotted(second.root)).toBe(false);
     expect(dottedSections(second.root)).toEqual([]);
     again.page.pagehide();
     expect(dotted(draw(b.open().state, () => {}).root)).toBe(false);
+  });
+
+  it('reads a section’s entries as it is opened where the browser cannot tell what is in view', async () => {
+    vi.stubGlobal('IntersectionObserver', undefined);
+    const b = browser(afterFirstSession());
+    const tab = b.open();
+    const { root, redraw } = draw(tab.state, tab.dispatch, b.now, signal<View>('grimoire'));
+    await click(buttonNamed(root, 'The hive'));
+    redraw();
+    expect(unseenOnPage(root)).toEqual([]);
+    expect(buttonNamed(root, 'Heart')?.hasAttribute('data-unseen')).toBe(false);
+    expect(dottedSections(root)).toEqual(['Buildings', 'Strength', 'Shells', 'Focus']);
   });
 });
 
