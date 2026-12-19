@@ -85,8 +85,9 @@ describe('laying (spec 02, Push back, Laying)', () => {
 
 describe('scaffolds (spec 02, Push back, Scaffolds)', () => {
   it('cost 8, 10 and 14 for a cell’s first three walls at alarm 0; 1,685 for the first and 6,257 for the sixth at alarm 15', () => {
-    expect([1, 2, 3].map((n) => scaffoldPrice(n, 0))).toEqual([8, 10, 14]);
-    expect([scaffoldPrice(1, 15), scaffoldPrice(6, 15)]).toEqual([1685, 6257]);
+    const husks = shellById('lilith').husks!;
+    expect([1, 2, 3].map((n) => scaffoldPrice(husks, n, 0))).toEqual([8, 10, 14]);
+    expect([scaffoldPrice(husks, 1, 15), scaffoldPrice(husks, 6, 15)]).toEqual([1685, 6257]);
   });
 
   /** A new Lilith attempt, with the 160 honey it starts with, and the first cell holding two full walls. */

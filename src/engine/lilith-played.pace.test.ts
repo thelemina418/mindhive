@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { advanceTo, alarm, allowance, attempt, fallen, HEART, honeyRate, initialState, permits, points, pointsUsed, scaffoldPrice, vowBrood, type BuildingKind, type GameState, type VowId } from './engine';
+import { advanceTo, alarm, allowance, attempt, fallen, HEART, honeyRate, initialState, permits, points, pointsUsed, scaffoldPrice, shellById, vowBrood, type BuildingKind, type GameState, type VowId } from './engine';
 import { acted } from './cadence.test-helper';
 import { act, affordable, backToTending, orderEvery } from '../pace/cycle';
 import { siteFor } from '../pace/sites';
+import { budget } from '../test-budget';
 
 /**
  * Lilith as played (spec 02, The tended hive, Lilith as played; spec 06,
@@ -76,7 +77,7 @@ function tally(prev: GameState, next: GameState, lostBy: Record<string, number>)
   for (const [key, w] of Object.entries(next.walls)) {
     const before = prev.walls[key];
     if (before === undefined) continue;
-    for (let n = before.scaffolds + 1; n <= w.scaffolds; n++) spent += scaffoldPrice(n, a);
+    for (let n = before.scaffolds + 1; n <= w.scaffolds; n++) spent += scaffoldPrice(shellById('lilith').husks!, n, a);
   }
   for (const [key, cell] of Object.entries(next.map.cells)) if (cell.side === 'shell' && prev.map.cells[key]!.side === 'hive') lostBy[key] = (lostBy[key] ?? 0) + 1;
   return spent;
@@ -164,5 +165,6 @@ describe('Lilith as played (spec 06, Lilith, as played)', () => {
     expect(unwalled!.fellAt).toBeGreaterThan(2 * adamant!.fellAt!);
     expect(unwalled!.lost).toBeGreaterThanOrEqual(50);
     for (const p of [adamant!, unwalled!, ascesis!]) expect(p.heartLost).toBe(false);
-  });
+    // Three runs, Unwalled's 9 hours among them: some 33 s on an idle machine, past the default 30 s.
+  }, budget(120_000));
 });

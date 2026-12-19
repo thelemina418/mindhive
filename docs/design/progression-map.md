@@ -23,27 +23,27 @@ Credited hours from the start, for the pace runner's plain player. A shell's tim
 
 | # | Shell | Sphere it is averse to | Time for it | Falls at (cumulative) |
 |---|---|---|---|---|
-| — | **Propylaia**, the threshold (Naamah before ADR 0020) | none | about 1:20 (1:10 to 1:45, the first few sessions), set by play | 1h *(until re-derived)* |
-| 1 | Lilith | Malkuth | about 3:10 (2:45 to 3:30), set by play | 4h *(until re-derived)* |
-| 2 | Gamaliel | Yesod | 4h | 8h |
-| 3 | Samael | Hod | 5.5h | 13.5h |
-| 4 | A'arab Zaraq | Netzach | 7.5h | 21h |
-| 5 | Thagirion | Tiphareth | 10h | 31h |
-| 6 | Golachab | Geburah | 13.5h | 44.5h |
-| 7 | Gha'agsheblah | Chesed | 18h | 62.5h |
-| — | **Choronzon** | Da'ath, the Abyss | **50h** | **112.5h** |
-| 8 | Satariel | Binah | 30h | 142.5h |
-| 9 | Ghagiel | Chokmah | 38h | 180.5h |
-| 10 | Thaumiel | Kether | 45h | 225.5h |
+| — | **Propylaia**, the threshold (Naamah before ADR 0020) | none | about 1:20 (1:10 to 1:45, the first few sessions), set by play | 1:26, pinned as played (#352) |
+| 1 | Lilith | Malkuth | about 3:10 (2:45 to 3:30), set by play | 4:16, pinned as played (#352) |
+| 2 | Gamaliel | Yesod | 4h | 8.3h |
+| 3 | Samael | Hod | 5.5h | 13.8h |
+| 4 | A'arab Zaraq | Netzach | 7.5h | 21.3h |
+| 5 | Thagirion | Tiphareth | 10h | 31.3h |
+| 6 | Golachab | Geburah | 13.5h | 44.8h |
+| 7 | Gha'agsheblah | Chesed | 18h | 62.8h |
+| — | **Choronzon** | Da'ath, the Abyss | **50h** | **112.8h** |
+| 8 | Satariel | Binah | 30h | 142.8h |
+| 9 | Ghagiel | Chokmah | 38h | 180.8h |
+| 10 | Thaumiel | Kether | 45h | 225.8h |
 | 11+ | Numbered shells | — | Shell 11 1.15 to 1.55× Thaumiel's, then each harder than the last | endless |
 
 - **Propylaia is the threshold**, the gate Hekate keeps (ADR 0020): small, open from the start, falling within the first few sessions so the whole loop (fall, bounty, swarm, bivouac) is seen early. She is outside the 1.35× trend and takes no number.
-- **Propylaia's target is set by play** (ADR 0019; spec 06, Propylaia, As played), on 2026-12-16: the author took her at 77 to 90 played minutes in the last three rounds of her prototype, played under the name Naamah. Those were 25-minute sessions, where this map assumes 50: the prototype's scripted players took 5 to 22 minutes longer in 50-minute sessions, since tending is where the hive is aimed again (`parked.md`, A long session worth its length). The cumulative column, and the built game's pins, still count her as 1 hour until the tended hive is built and the tables re-derived.
-- **Lilith's target is set by play** (ADR 0019; spec 06, Lilith, as played), on 2026-12-18: about 3:10, within 2:45 to 3:30. The author took her at 209:24 played in the last round of her prototype, having left room for champions unfilled for 133 minutes; the same log with the hive training them falls at about 185. Those were 25-minute sessions; the scripted player took about 25 minutes longer in 50-minute ones. Her push back is her husks against the hive's wax (ADR 0023). The cumulative column still counts her as 3 hours until the tended hive is built and the tables re-derived.
+- **Propylaia's target is set by play** (ADR 0019; spec 06, Propylaia, As played), on 2026-12-16: the author took her at 77 to 90 played minutes in the last three rounds of her prototype, played under the name Naamah. Those were 25-minute sessions, where this map assumes 50: the prototype's scripted players took 5 to 22 minutes longer in 50-minute sessions, since tending is where the hive is aimed again (`parked.md`, A long session worth its length). The cumulative column counts her as the plain player's pin, 1:26:11 (#352).
+- **Lilith's target is set by play** (ADR 0019; spec 06, Lilith, as played), on 2026-12-18: about 3:10, within 2:45 to 3:30. The author took her at 209:24 played in the last round of her prototype, having left room for champions unfilled for 133 minutes; the same log with the hive training them falls at about 185. Those were 25-minute sessions; the scripted player took about 25 minutes longer in 50-minute ones. Her push back is her husks against the hive's wax (ADR 0023). The cumulative column counts her as the plain player's pin, 4:16:15 (her own 2:50:04), and the targets past her run from it (#352).
 - The seven lower shells grow by about 1.35× each.
 - **Choronzon is the biggest single wall**: the longest time for any shell, and the longest stall. It scatters the rally marker, so it falls to the build alone.
 - **Crossing the Abyss pays a burst** (spec 08, Settled): Choronzon's first bounty is × `abyss.bounty` (starting ×3) over what her place pays, and the three supernal shells' tables are tuned below the trend, so they fall faster than the climb before the wall would predict (30h, 38h, 45h against about 33h, 44h, 60h). Her achievement, Transitus, is no larger than any other.
-- **As re-derived** (#321, the plain player on six seeds, with the early stingers level in every attempt): Propylaia, as she is built, falls at 0:58 on every seed and Lilith at 4:07 to 4:22, and the seven lower shells each within their band (Gha'agsheblah at 60:50 to 63:20). Choronzon falls at 97:30 to 100:50, her own 36 to 38h, the longest of any shell (the author accepted about 40h against the table's 50h; #308 had her at 38 to 42h), on her two-turn spiral, the deepest named heart (54), with holds ×1.3 over her place; Satariel at 126:40 to 130:00 (her own 29 to 32h), Ghagiel at 158:02 to 161:40 (her own 30 to 32h), Thaumiel at 193:12 to 195:15 (her own 33 to 36h), each under the trend; Shell 11 at 1.16 to 1.21× Thaumiel's own time (234:10 to 236:15). No flat stretch over 3h and no flicker on any seed. `docs/build-log.md` (#321, and #308 before it) has the grid.
+- **As re-derived** (#352, the plain player for the tended hive, seed 0; Propylaia and Lilith pinned as the tables stood, the same on every seed): Propylaia falls at 1:26:11 and Lilith at 4:16:15; Lilith loses 11,2 back twice, in the breather after it is taken (a flicker, pinned as a miss). Gamaliel to Golachab each fall within their band: Gamaliel 8:20 (her own 4:05), Samael 13:44 (5:24), A'arab Zaraq 19:59 (6:15), Thagirion 27:35 (7:36), Golachab 39:10 (11:35). From Gha'agsheblah on no single attempt runs as long as her band without a flat stretch over 3h, since within an attempt the hive's strike saturates; each is derived to fall as late as a flat stretch under 3h allows, and misses her band: Gha'agsheblah 47:05 (her own 7:55), Choronzon 70:00 (22:55), Satariel 85:12 (15:12), Ghagiel 106:28 (21:16), Thaumiel 129:12 (22:44), Shell 11 144:20 (0.67× Thaumiel's own). The targets stand; the misses are pinned by name in the pace test, for #399. No flat stretch over 3h on any attempt on seeds 0, 1 and 4. `docs/build-log.md` (#352) has the numbers. Before it, #321 had the ladder within its bands on the game before the tended hive.
 - **Numbered shells** are named by place (`Shell 11`), each on her own generated formation (spec 02, Numbered shells), her heart about 69 deep, the deepest on the ladder; past Shell 11 each grows only in how hard she holds (×`ladder.numbered.step` a place) and in her prices.
 - Thaumiel falls at about 225h, inside the 200–250h horizon the game as built tuned for.
 
@@ -71,7 +71,7 @@ The plain player takes no vow and climbs on every first fall, so it should hold 
 | First ground taken | under 10 minutes |
 | First deposit taken | within the first session |
 | First deployment | within the first session (a building placed standing counts) |
-| A strength level affordable | at the end of the first ~30-minute session, on every shell (spec 05, Pace targets; not a ground event) |
+| A strength level affordable | at the attempt's first tending, before anything is bought, on every shell (spec 05, Pace targets, as moved by #352; not a ground event) |
 | Every 3 hours | something new reachable (the pacing law) |
 
 ## Swarm

@@ -119,13 +119,13 @@ describe('the shells (spec 06, Shells)', () => {
     expect(heartOf(SHELLS.at(-1)!)).toBe('-12,11');
   });
 
-  it('prices strength and buildings at Lilith’s × `ladder.prices` a place, rounded to whole honey', () => {
+  it('prices strength and buildings at Lilith’s × `ladder.prices` a place past her (Propylaia’s as played), rounded to whole honey', () => {
     // Strength's levels are 50 on Propylaia and 88 on Lilith, each ×1.5 (#343; strength.test.ts), and past her Lilith's × the shell's prices; so is the allowance point, 1 225 on Lilith. A building costs no honey (spec 04, The tended hive).
     for (const s of SHELLS) {
-      const factor = TUNING.ladder.prices ** s.place;
+      const factor = TUNING.played[s.id]?.prices ?? TUNING.ladder.prices ** s.place;
       expect(pointPrice(s, NO_STRENGTH)).toBe(Math.round(1225 * factor));
     }
-    // ×1.75 a place past Lilith: Gha'agsheblah's first brood level costs 88 × 1.75^6.
-    expect(levelPrice(shellById('ghagsheblah'), NO_STRENGTH, 'brood')).toBe(2_528);
+    // ×1.35 a place past Lilith (#352): Gha'agsheblah's first brood level costs 88 × 1.35^6.
+    expect(levelPrice(shellById('ghagsheblah'), NO_STRENGTH, 'brood')).toBe(533);
   });
 });

@@ -36,7 +36,8 @@ describe('Propylaia on the ladder', () => {
 
   it('costs one rung less than Lilith; her first bounty buys Fecund’s first level', () => {
     const [propylaia, lilith] = [shellById('propylaia'), shellById('lilith')];
-    expect(propylaia.prices).toBeCloseTo(1 / TUNING.ladder.prices);
+    // Her prices are as played (#352): one rung at the old 1.75 under Lilith's, not `ladder.prices`.
+    expect(propylaia.prices).toBeCloseTo(1 / 1.75);
     // Both as played (#344): 1,000 at depth 0, Propylaia's flat, Lilith's growing ×1.055 a depth.
     expect(propylaia.holds.growth).toBeLessThan(lilith.holds.growth);
     expect(bounty(propylaia, 0, [])).toBe(6);

@@ -64,10 +64,10 @@ export const huskEvery = (husks: Husks, alarm: number): number => husks.every * 
 /** The wax a husk takes at `alarm`: `takes × harder^alarm`, rounded. */
 export const huskTakes = (husks: Husks, alarm: number): number => Math.round(husks.takes * husks.harder ** alarm);
 
-/** The honey a cell's `n`th wall's scaffold costs at `alarm`: `scaffold × growth^(n−1) × (1 + alarm ÷ 2)^alarmPower`, rounded. */
-export const scaffoldPrice = (n: number, alarm: number): number => {
+/** The honey a cell's `n`th wall's scaffold costs at `alarm` against `husks`: `scaffold × wax.growth^(n−1) × (1 + alarm × dearer)^wax.alarmPower`, rounded. */
+export const scaffoldPrice = (husks: Husks, n: number, alarm: number): number => {
   const w = TUNING.wax;
-  return Math.round(w.scaffold * w.growth ** (n - 1) * (1 + alarm / 2) ** w.alarmPower);
+  return Math.round(husks.scaffold * w.growth ** (n - 1) * (1 + alarm * husks.dearer) ** w.alarmPower);
 };
 
 /** The chandleries' levels standing among `buildings`, added up, wherever they stand. */
@@ -147,14 +147,14 @@ export const waxGained = (before: CellWalls, after: CellWalls, laying: readonly 
  * cheaper one after it may still be raised. With the honey `spent` and the
  * scaffolds `raised`.
  */
-export function scaffolded(front: readonly string[], walls: CellWalls, kept: number, honey: Num, alarm: number): { walls: CellWalls; honey: Num; spent: number; raised: number } {
+export function scaffolded(husks: Husks, front: readonly string[], walls: CellWalls, kept: number, honey: Num, alarm: number): { walls: CellWalls; honey: Num; spent: number; raised: number } {
   let out = walls;
   let spent = 0;
   let raised = 0;
   for (const key of front) {
     const w = wallsOn(out, key);
     if (w.scaffolds >= kept || !full(w)) continue;
-    const price = scaffoldPrice(w.scaffolds + 1, alarm);
+    const price = scaffoldPrice(husks, w.scaffolds + 1, alarm);
     if (!gte(honey, price)) continue;
     honey = sub(honey, price);
     spent += price;

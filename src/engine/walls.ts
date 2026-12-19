@@ -76,5 +76,8 @@ export function keepReadout(state: GameState): OrderReadout {
   return { name: 'Walls kept', value: state.orders.keep === 'all' ? 'every wall' : String(state.orders.keep), effect: state.orders.keep === 'all' ? String(cap) : `${kept} of ${cap}` };
 }
 
-/** The honey the `n`th wall's scaffold costs now. */
-export const scaffoldNow = (state: GameState, n: number): number => scaffoldPrice(n, alarm(state));
+/** The honey the `n`th wall's scaffold costs now: 0 on a shell that sends no husks, where none is raised. */
+export const scaffoldNow = (state: GameState, n: number): number => {
+  const husks = shellOf(state).husks;
+  return husks === null ? 0 : scaffoldPrice(husks, n, alarm(state));
+};

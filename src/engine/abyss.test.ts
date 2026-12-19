@@ -93,10 +93,10 @@ describe('Choronzon and the supernal shells (spec 08)', () => {
     expect(base('ghagiel')).toBeGreaterThan(base('satariel'));
     expect(base('thaumiel')).toBeGreaterThan(base('ghagiel'));
     expect(base('choronzon')).toBeGreaterThan(base('thaumiel'));
-    // Prices × 1.75 a place: a kind's first level Lilith's 88 × 1.75^10 (#343).
+    // Prices × 1.35 a place (#352): a kind's first level Lilith's 88 × 1.35^10.
     const thaumiel = shellById('thaumiel');
-    expect(levelPrice(thaumiel, NO_STRENGTH, 'brood')).toBe(23_706);
-    expect(levelPrice(thaumiel, NO_STRENGTH, 'stingers')).toBe(23_706);
+    expect(levelPrice(thaumiel, NO_STRENGTH, 'brood')).toBe(1_769);
+    expect(levelPrice(thaumiel, NO_STRENGTH, 'stingers')).toBe(1_769);
     expect(heartOf(thaumiel)).toBe('-12,11');
   });
 
