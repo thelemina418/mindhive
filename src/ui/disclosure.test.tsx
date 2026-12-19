@@ -158,7 +158,8 @@ describe('the first screen (spec 03, Disclosure)', () => {
       'lodge · 1 point',
       'armoury · 1 point',
       'comb · 1 point',
-      'Strength',
+      // What a level adds, the same for every kind, beside the caption (#388).
+      'Strength · +5% a level',
       // Each kind's readout, the next level's price, then one, five and all the honey covers.
       'Foragers · 0 · honey +5%50 honey1',
       '5',

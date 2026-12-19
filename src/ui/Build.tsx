@@ -115,15 +115,16 @@ function Allowance({ state, send, planets }: { state: GameState; send: (intent: 
   const price = fmt(D(strengthReadout(state).point.price));
   return (
     <div class="mark-row allowance">
+      <span class="mark" />
       <span class="name">Allowance</span>
       <Points used={used} total={total} planets={planets} />
       {inSession(state) ? (
-        <StandIn class="buy-point">
+        <StandIn class="buy-point buy">
           <HoneyMark />
           {price}
         </StandIn>
       ) : (
-        <button type="button" class="buy-point" aria-label={`Allowance point, ${price} honey`} disabled={permits(state, { type: 'buyPoint' }) !== true} onClick={() => send({ type: 'buyPoint' })}>
+        <button type="button" class="buy-point buy" aria-label={`Allowance point, ${price} honey`} disabled={permits(state, { type: 'buyPoint' }) !== true} onClick={() => send({ type: 'buyPoint' })}>
           <HoneyMark />
           {price}
           <span class="visually-hidden"> honey</span>

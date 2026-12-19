@@ -1,8 +1,8 @@
 /**
  * The small drawings of the Build and Strength groups (ADR 0025, The panel is
  * rows of marks and bars; #384): a kind's map mark at a row's size, the
- * allowance as a row of points, a building's level as the map's bars, a bar
- * of work, and the honey a price is paid in. Each is drawn, never read out:
+ * allowance as a row of points, a building's level and work as a bar of
+ * segments, and the honey a price is paid in. Each is drawn, never read out:
  * the row or button it stands in says it in words to a screen reader.
  */
 import type { BuildingKind } from '../engine/engine';
@@ -62,24 +62,20 @@ export function Cost({ points }: { points: number }) {
 }
 
 /**
- * A building's level as the map's bars: one bar a level it can reach, those
- * built in ink, those in the build-up order in outline, the rest faint.
+ * A building's level and the work toward its next, as one bar in the row's
+ * bar place: a segment a level it can reach, as the map draws a bar a
+ * level. Those built are filled with ink, the one being built is filled as
+ * far as its work has come (`part`, 0 to 1), those in the build-up order
+ * are outlined, the rest a faint track.
  */
-export function LevelBars({ level, ordered, top }: { level: number; ordered: number; top: number }) {
+export function LevelBars({ level, ordered, top, part }: { level: number; ordered: number; top: number; part: number }) {
   return (
     <span class="level-bars" data-level={level} data-ordered={ordered} aria-hidden="true">
       {Array.from({ length: top }, (_, i) => (
-        <i key={i} data-bar={i < level ? 'built' : i < level + ordered ? 'ordered' : 'none'} />
+        <i key={i} data-bar={i < level ? 'built' : i < level + ordered ? 'ordered' : 'none'}>
+          {i === level && part > 0 && <b style={{ width: `${(Math.max(0, Math.min(1, part)) * 100).toFixed(1)}%` }} />}
+        </i>
       ))}
-    </span>
-  );
-}
-
-/** A bar filled to `part` of its length (0 to 1). */
-export function Bar({ part }: { part: number }) {
-  return (
-    <span class="bar" aria-hidden="true">
-      <i style={{ width: `${(Math.max(0, Math.min(1, part)) * 100).toFixed(1)}%` }} />
     </span>
   );
 }

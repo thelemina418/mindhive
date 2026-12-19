@@ -10,10 +10,11 @@
  *              the marker itself is set from the map, through the Inspector.
  *              Pointing at a choice rings the cells it would rank first.
  *   Champions  once an armoury has room (`champions`): the star, a bar of
- *              those held against their room, `Train` with its cost on the
- *              button, and after the name the toggle that trains them in a
- *              session. A price too long for the steps' place widens it
- *              and the bar gives the room, so the row holds at any price.
+ *              those held against their room, the button that trains one
+ *              (a plus, honey's mark and its price, as the allowance's next
+ *              point is bought), and after the name the toggle that trains
+ *              them in a session. A price past four figures widens the
+ *              steps' place and the bar gives the room.
  *   Walls      on a shell that sends husks (`wax`): a bar of the walls kept
  *              against what a cell can hold, its −/+ steps, and `every`.
  *   Her alarm  its number, with her next husk and the wax it takes small
@@ -28,7 +29,9 @@
  */
 import { aimInEffect, AIMS, alarmReadout, bees, championsReadout, frontWord, keepReadout, ordersReadout, permits, room, showsChampions, waitsFor, wallsCapNow, type Action, type GameState, type Intent } from '../engine/engine';
 import { D, fmt } from '../engine/num';
+import { HoneyMark } from './buildArt';
 import { CasteMark } from './CasteMark';
+import { BELL, TURNS, WALL } from './lineMarks';
 import { Bar, inSession, MarkRow, share, StandIn, Steps, Tag } from './MarkRow';
 import { useRows } from './PanelRows';
 import { Pennant } from './Pennant';
@@ -46,20 +49,6 @@ export interface FrontProps {
 
 /** Whole seconds, as the group writes them. */
 const seconds = (s: number) => `${Math.ceil(s)} s`;
-
-/** A small line mark in a 14-unit box, in ink. */
-const lineMark = (d: string) => (
-  <svg class="line-mark" viewBox="0 0 14 14" aria-hidden="true">
-    <path d={d} />
-  </svg>
-);
-
-/** A wall: two courses of blocks. */
-const WALL = lineMark('M1.5 3.5H12.5V10.5H1.5ZM1.5 7H12.5M7 3.5V7M4.2 7V10.5M9.8 7V10.5');
-/** Her alarm: a bell. */
-const BELL = lineMark('M3 10.5C4 9.5 3.8 7.5 4.2 5.6A2.9 2.9 0 0 1 9.8 5.6C10.2 7.5 10 9.5 11 10.5ZM6 12.4H8M7 1.5V2.7');
-/** The training that goes on by itself: a turning line. */
-const TURNS = lineMark('M11.5 7A4.5 4.5 0 1 1 9.6 3.3M9.9 1.2V3.6H7.5');
 
 export function Front({ state: s, dispatch, now, champions = showsChampions(s), wax = alarmReadout(s) !== null }: FrontProps) {
   const send = sender(s, dispatch, now);
@@ -117,7 +106,7 @@ function AimRow({ state: s, send }: { state: GameState; send: (intent: Intent) =
   );
 }
 
-/** The champions: those held against their room, `Train` with its cost, and the toggle that trains them in a session (spec 04, The tended hive, Orders). */
+/** The champions: those held against their room, the button that trains one for its price, and the toggle that trains them in a session (spec 04, The tended hive, Orders). */
 function Champions({ state: s, send }: { state: GameState; send: (intent: Intent) => void }) {
   const r = championsReadout(s);
   const held = bees(s).champions;
@@ -143,12 +132,14 @@ function Champions({ state: s, send }: { state: GameState; send: (intent: Intent
       steps={
         // The price sets the place's width past four figures, so the place is the same with the button gone (#387).
         inSession(s) ? (
-          <StandIn class="train">
-            Train <span class="price">{price}</span>
+          <StandIn class="train buy">
+            <HoneyMark />
+            <span class="price">{price}</span>
           </StandIn>
         ) : (
-          <button type="button" class="train" aria-label={`Train a champion for ${r.price} honey`} disabled={permits(s, { type: 'train' }) !== true} onClick={() => send({ type: 'train' })}>
-            Train <span class="price">{price}</span>
+          <button type="button" class="train buy" aria-label={`Train a champion for ${r.price} honey`} disabled={permits(s, { type: 'train' }) !== true} onClick={() => send({ type: 'train' })}>
+            <HoneyMark />
+            <span class="price">{price}</span>
           </button>
         )
       }

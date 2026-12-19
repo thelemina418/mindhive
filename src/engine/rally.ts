@@ -5,7 +5,7 @@
  * strike's order, `strike.ts`); under any other aim it has no effect.
  * Marking a cell sets the aim to `rally`. It steers soldiers only (ADR
  * 0018); the plain player's sites break their ties toward it
- * (`src/pace/sites.ts`). Pure.
+ * while the aim is `rally` (`src/pace/sites.ts`). Pure.
  */
 import { byKey } from './front';
 import { distance } from './map';

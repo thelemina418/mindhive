@@ -66,12 +66,6 @@ typography:
     fontWeight: 500
     lineHeight: 1
     fontFeature: "tnum, lnum"
-  clock-large:
-    fontFamily: "'Jost', 'Century Gothic', sans-serif"
-    fontSize: "4.5rem"
-    fontWeight: 500
-    lineHeight: 1
-    fontFeature: "tnum, lnum"
   symbol:
     fontFamily: "'Noto Sans Symbols', 'Noto Sans Symbols 2', 'Jost', sans-serif"
   save-text:
@@ -93,7 +87,7 @@ components:
     typography: "{typography.readout}"
     rounded: "{rounded.control}"
     padding: "0.375rem 0.875rem 0.375rem 1.375rem"
-    height: "8rem"
+    height: "10rem"
     width: "32rem"
   button:
     backgroundColor: "transparent"
@@ -174,7 +168,7 @@ components:
 
 # Design System: Mindhive
 
-Written from the game as built at the end of the redraw (#365, tickets #366 to #372), on [ADR 0024](../docs/adr/0024-the-look-is-the-dance-floor.md). `GLOSSARY.md` binds every name here; `docs/design/philosophy.md` binds the words and the disclosure.
+Written from the game as built at the end of the redraw (#365, tickets #366 to #372) on [ADR 0024](../docs/adr/0024-the-look-is-the-dance-floor.md), and again at the end of its second pass (#381, tickets #382 to #388) on [ADR 0025](../docs/adr/0025-the-dance-floors-second-pass.md). `GLOSSARY.md` binds every name here; `docs/design/philosophy.md` binds the words and the disclosure.
 
 ## Overview
 
@@ -184,7 +178,7 @@ The game is drawn the way bee researchers drew a hive: a plain matte sheet, dark
 
 Colour names a side and nothing else. Honey and paint are the hive's. Each shell has her own cold hue and her own sigil, an original drawing for the game. Nothing else on screen takes a hue, except that honey fills the one control that is on for the session. One sans serif sets every word. Planets are known by symbol.
 
-The map is read at a glance during a focus session, so it writes almost nothing: four numbers, and every other reading a mark with its own shape. Nothing on it idles. The play is in the paint, the pencil rings and one short waggle when a cell is taken. Playful stops short of characters: no faces, no mascots, no scenery.
+The map is read at a glance during a focus session, so it writes almost nothing: four numbers, and every other reading a mark with its own shape. Every motion on it is something happening: a soldier jabs at its edge as its strike lands, a builder taps as work lands, a worker swells as honey is made, a cell won turns honey from the edge it was struck across. Nothing moves for decoration. Playful stops short of characters: no faces, no mascots, no scenery.
 
 Copy is dry readout, `name · number · effect`. The mystical voice lives in names and symbols (☉ ☽ ☿ ♀, Lilith) and never in sentences. Nothing is explained on hover: pointing previews in the fixed Inspector, and the Grimoire explains each mark once, on the page of the thing it marks.
 
@@ -192,9 +186,9 @@ Copy is dry readout, `name · number · effect`. The mystical voice lives in nam
 - One sheet, light by default, dark by choice; the same drawing on both.
 - Hue means side: honey and paint for the hive, one cold hue for the shell on the map.
 - Every reading on the map is a mark with its own shape; four numbers are written and no others.
-- Rules divide and captions name; the one boxed region is the Inspector.
+- Rules divide and captions name; the panel is rows of marks and bars; the one boxed region is the Inspector's card.
 - A control's state differs by more than colour: outline, fill, ring.
-- Nothing shifts, nothing idles, and nothing floats over the map.
+- Nothing shifts, nothing moves without a cause, and nothing floats over the map.
 
 ### The sheet
 
@@ -208,12 +202,12 @@ Two neutrals, two warm colours for the hive, one cold hue for whichever shell is
 
 ### Primary
 
-- **Honey** (`honey`): the hive's cells, paler as warmth falls; the bar under the screen that is open; the fill of the session's control (`Begin focus`, `End`, `Return early`, `Take flight`, `Begin`); text selection. The same on both sheets.
-- **Paint** (`paint`, `paint-dark`): the bees, the Heart (the one painted cell), a caste's mark beside its row in the panel, a slider's dot. A step lighter on the dark sheet.
+- **Honey** (`honey`): the hive's cells, paler as warmth falls; the bar under the screen that is open; the fill of the session's control (`Begin focus`, `End`, `Return early`, `Take flight`, `Begin`, a report's `Take breather`); the workers' fill in the caste mix and on their bar; honey's mark before a price; the plate of the Inspector's card on a cell of the hive's; a cell won, as it turns and as its tick on the session's line; text selection. The same on both sheets.
+- **Paint** (`paint`, `paint-dark`): the bees, the Heart (the one painted cell) and the plate of its card, a caste's mark beside its row in the panel, the soldiers' fill in the caste mix and on their bar. A step lighter on the dark sheet.
 
 ### Secondary
 
-- **Her hue** (`shell-<id>`): the ground of the shell on the map, her sigil, her husks, her bite, the band down the Inspector's edge when it reads a cell of hers, her cell in the bivouac's Tree. One colour a shell, the same on both sheets (`src/ui/sigils.ts`). Only one shell is ever on the map, so a hue a shell still means side.
+- **Her hue** (`shell-<id>`): the ground of the shell on the map, her sigil, her husks, her bite, the plate of the Inspector's card and the symbol behind it when it reads a cell of hers, a cell lost as it drains and as its wedge on the session's line, her cell in the bivouac's Tree. One colour a shell, the same on both sheets (`src/ui/sigils.ts`). Only one shell is ever on the map, so a hue a shell still means side.
 
 ### Neutral
 
@@ -225,7 +219,7 @@ Two neutrals, two warm colours for the hive, one cold hue for whichever shell is
 
 ### Named Rules
 
-**The Side Rule.** Hue means side and nothing else. Warm is the hive's: honey and paint. A cold hue is the shell's, hers alone. Hue is never used for state, emphasis or warning, and the only warm thing off the map and the panel's caste marks is the honey on the session's control and under the open screen. Hue is never the only signal: every hued thing also differs in shape or mark, and the Inspector names the side in words (`Ground · Lilith’s · depth 5`).
+**The Side Rule.** Hue means side and nothing else. Warm is the hive's: honey and paint. A cold hue is the shell's, hers alone. Hue is never used for state, emphasis or warning. Off the map a hue is still a side's: honey on the session's control, under the open screen, in honey's mark and on a cell won on the session's line; paint and honey as the castes' marks and fills; the side's colour on the Inspector's plate; her hue on a cell lost. Hue is never the only signal: every hued thing also differs in shape or mark (a caste's fill is also plain, hatched or dotted; a cell won is a bar over the line and one lost a wedge under it), and the Inspector names the side in words (`Lilith’s · depth 5`).
 
 **The Both Sheets Rule.** Every mark reads on the light sheet and on the dark. Text on the sheet, on honey and on her ground at every depth meets WCAG AA (4.5:1); paint stands 3:1 off the sheet, and ink 3:1 off paint and off honey; every shell's hue stands 3:1 off both sheets (`src/ui/sheet.test.ts`). By CIEDE2000 every shell's hue is at least 30 from honey and from paint and at least 20 from the sheet and the ink, on both sheets (`src/ui/side-hues.test.ts`). What lies across both sides (the selected cell's outline, a pencil ring, an edge's count, a husk's ring, the focus ring) is cased in the sheet's ground so it reads over either.
 
@@ -242,10 +236,10 @@ Two neutrals, two warm colours for the hive, one cold hue for whichever shell is
 ### Hierarchy
 
 - **Ledger figure** (500, `clamp(1.75rem, 2.5vw, 2.375rem)`, line-height 1, tracking −0.01em): honey and bees on the top strip; the Almanac's three totals; the royal jelly leading the bivouac's panel; a report's header.
-- **Clock** (500, 1.875rem on the strip; `clamp(3.25rem, 5.4vw, 4.5rem)` in the session view).
+- **Clock** (500, `clamp(1.625rem, 1.2vw + 0.875rem, 1.875rem)`): the session's one clock, on the strip.
 - **Title** (500, 1.5rem, line-height 1.2, balanced): a Grimoire page's title, a dialog's. The Opening's name is `clamp(2.25rem, 5vw, 3rem)`.
 - **Body** (400, 0.9375rem, line-height 1.35): instructions, the Grimoire's words (measure held to about 34rem), control labels at 500.
-- **Readout** (400, 0.875rem; its number 600, its effect 0.8125rem in soft ink): every `name · number · effect` row in the panel, the Inspector and the reports.
+- **Readout** (400, 0.875rem; its number 600, its effect 0.8125rem in soft ink): every `name · number · effect` line in the reports and the bivouac. In the panel a row is 0.8125rem, its name 500, its count 600 with what it is of at 0.6875rem in soft ink; in the Inspector's card a fact is its label in soft ink and its value at 600.
 - **Caption** (500, 0.6875rem, tracking 0.14em, capitals, soft ink): a group's name, a ledger slot's name, a table's column heads.
 - **On the map** (600, 2.75 map units; an edge's count 2.5, the time to her next husk 2.3): the four numbers.
 
@@ -259,25 +253,25 @@ Two neutrals, two warm colours for the hive, one cold hue for whichever shell is
 
 The hive screen is one frame (`src/ui/frame.css`, `layout.css`). From 768×600 it never scrolls; from 1280×800 an ordinary tending needs no scrolling inside the panel either.
 
-- **The top strip** (4.25rem, over the sheet's heavy 2px ink rule) holds four things and the screens: honey with its rate and the bee count as ledger figures, each in a slot as wide as its number's longest run; the Goal, on two lines at most; the screens (`Hive`, `Almanac`, `Grimoire`), which close the strip's left part so their arrival after the first session moves no slot; and at the right, over the panel's column, the session's control. Under 1152px the Goal and the screens take a second line inside the strip.
+- **The top strip** (4.25rem, over the sheet's heavy 2px ink rule) holds four things and the screens: honey with its rate and the bee count as ledger figures, each in a slot as wide as its number's longest run; under the bee count, as wide as its slot, the caste mix as a bar 0.5625rem tall, a segment a caste, at all times of an attempt; the Goal, on two lines at most; the screens (`Hive`, `Almanac`, `Grimoire`), which close the strip's left part so their arrival after the first session moves no slot; and at the right, over the panel's column and never narrower than 23rem, the session's control. Under 1152px the figures are a step smaller (1.5rem) and the Goal and the screens take a second line inside the strip.
 - **The map** takes everything at the left. It opens fitted to the shell's whole ground, her heart in view; the wheel or a pinch zooms, a drag pans, `Fit` glides back over 200 ms. It does not move or change size between tending, focus and a breather.
-- **The session's line** is a row between the map and its foot in every mode: its name, a ruled line with a tick each step of its length, and its length. Empty in tending, it fills through focus and a breather, stays full in overrun, and has nothing to fill in an untimed session.
-- **The map's foot** is a band the map's box stops short of: the Inspector's block at its left (32rem by 8rem), `Fit` and the planet row at its right. The Inspector covers no cell.
-- **The column** at the right (`clamp(20rem, 30vw, 25rem)`), set off by a 2px ink rule, holds the tending panel in four groups in this order: **Bees**, **Front**, **Build**, **Strength**, then royal jelly beside `Swarm`. Each group sits under a ruled line and a caption. A row is one line: name at the left, numbers at the right, control last. The row's height follows the window's (`clamp(1.3125rem, (100dvh − 11rem) / 30, 1.875rem)`), so a full panel on Lilith with five buildings in the build-up order fits 1280×800; a sixth scrolls the panel.
-- **In focus and a breather** the session view takes the panel's box: the clock, large, under a word for what it counts (`Time left`, `Elapsed`, `Overrun`, `Paused`); the habit and the plan; three groups of readouts, **Gained** (cells taken, honey made, bees hatched), **Built** and **Lost**, every row there from the first second; then the orders as one line of words. It holds no control. The clock that pauses and `End` stay on the strip.
+- **The session's line** is a row between the map and its foot in every mode: its name, a ruled line with a tick each step of its length, and its length. Empty in tending, it fills through focus and a breather, stays full in overrun, and has nothing to fill in an untimed session. A cell that changes hands in the session drops a tick on it where the session stood: a bar in honey standing on the line for a cell won, a wedge in her hue hanging under it for one lost. A new session or a breather starts the ticks again.
+- **The map's foot** is a band the map's box stops short of: the Inspector's card at its left (32rem by 10rem), `Fit` and the planet row at its right. The Inspector covers no cell. A deposit, an elite or a heart won or lost names itself there for four seconds (`Took a deposit ×8`), beside the Inspector on a wide window and in the map's own line at `Fit`'s left on a narrower one, over room that is always there.
+- **The column** at the right (`clamp(20rem, 30vw, 25rem)`), set off by a 2px ink rule, holds the tending panel in four groups in this order: **Bees**, **Front**, **Build**, **Strength**, then royal jelly beside `Swarm`. Each group sits under a ruled line and a caption, its one fact beside the caption in ink. A row is one line of five places (The Row Rule). The row's height follows the window's (`clamp(1.3125rem, (100dvh − 11rem) / 30, 1.875rem)`), so a full panel on Lilith with six buildings in the build-up order fits 1280×800. Under 1152px the count's and the steps' places close up, and a strength kind's rate is left to its mark and name.
+- **In focus and a breather** the panel is the tending panel: the same groups and rows in the same places, their controls gone and their bars and counts live. A tick stays on its bar, `1st`, `2nd`, `every` and a toggle that is on stay as plain marks, the aim in effect is one word, the kinds held stand in soft ink in their buttons' room, and a control no column holds leaves a stand-in of its own size. The clock that pauses, the habit, its planet and the plan appear once, on the strip, with `Gained` and `Lost` in cells beside them and `End`. The full tally is the report's.
 - **The bivouac** keeps the frame: the chosen shell's ground drawn faint at the left, its panel in the column.
 - **The Almanac and the Grimoire** take the whole sheet under the strip. The Grimoire's index is a column of its own (15rem), scrolling by itself; from 80rem a page's marks stand beside its words.
-- **A phone** (under 768px wide, or under 600px tall): one column, the page scrolling. The session's control first, then the ledger, the Goal and the screens; the map in the formation's own aspect; the Inspector under it at 11rem; then the panel at a finger's row height (2.5rem). Nothing overflows. A dedicated phone pass is not done.
+- **A phone** (under 768px wide, or under 600px tall): one column, the page scrolling. The session's control first, then the ledger at a smaller figure (1.5rem) with the caste mix under the bee count, the Goal and the screens; the map in the formation's own aspect; the Inspector under it at 11.5rem; then the panel at a finger's row height (2.5rem), a strength kind's price and buys on a line under its name. Nothing overflows at 390px. A dedicated phone pass is not done; the build log's entry for #388 lists what one would need.
 
 ### Named Rules
 
-**The No-Shift Rule.** Nothing on the hive screen changes size or position when a number, a mode or a selection changes, or a group is disclosed: fixed slots, never rows that come and go. The strip is one height in every mode; each ledger slot keeps its width (empty in the bivouac); the session's control is one box whatever it holds; the Inspector is always there at one size, blank with nothing selected; a group disclosed takes its place at its turn in the order and never above one already shown; a report owed is a modal over the whole screen and pushes nothing. `npm run measure -- --layout` guards it.
+**The No-Shift Rule.** Nothing on the hive screen changes size or position when a number, a mode or a selection changes, or a group is disclosed: fixed slots, never rows that come and go. The strip is one height in every mode; each ledger slot keeps its width (empty in the bivouac); the session's control is one box whatever it holds; the Inspector is always there at one size, blank with nothing selected; the panel keeps every row in its place through tending, focus and a breather, a control that is gone leaving its room; a group disclosed takes its place at its turn in the order and never above one already shown; a report owed is a modal over the whole screen and pushes nothing. `npm run measure -- --layout` guards it.
 
-**The Ruled Line Rule.** Rules divide; boxes don't. Groups are separated by a ruled line and a caption. The one boxed region on the sheet is the Inspector, and a dialog is the sheet again in the ink outline.
+**The Ruled Line Rule.** Rules divide; boxes don't. Groups are separated by a ruled line and a caption. The one boxed region on the sheet is the Inspector's card, and a report or the sheet that begins a session is the sheet again in the ink outline.
 
 ## Elevation & Depth
 
-There is none. The sheet is flat: no shadow, no gradient, no glow, no blur, no surface behind a group. What stands in front of the sheet (the Begin focus dialog, a report) is the sheet's ground again inside the 1.5px ink outline; a report's scrim is the ground at 78%. Order is given by rules, captions, weight and size.
+There is none. The sheet is flat: no shadow, no gradient, no glow, no blur, no surface behind a group. What stands in front of the sheet (the sheet that begins a session, a report) is the sheet's ground again inside the 1.5px ink outline, centred on a scrim of the ground at 78%. Order is given by rules, captions, weight and size. The one thing drawn behind anything is the side's symbol, large and faint, behind the Inspector's card. The hatching and the dots that tell the builders' and the champions' fills from the nurses' ink are flat pattern, not shading.
 
 ## Shapes
 
@@ -297,6 +291,7 @@ The key is the Grimoire: each mark is drawn once, through the map's own function
 | The hive's cell | Flat honey, paler as warmth falls |
 | The Heart | The one painted cell: a ring and a dot |
 | A cell's level | One to three pips at the foot of the cell |
+| A level being built | The next pip an empty ring, filled clockwise as far as its work has come, while work is done toward it or builders stand on the cell |
 | A wall | One side of the hexagon inked thick, inside the honey, counted clockwise from the top. Six walls ink every side |
 | A wall the cell could hold | That side dotted |
 | A scaffold being filled | That side thin, with the wax laid so far inked along it |
@@ -312,25 +307,29 @@ The key is the Grimoire: each mark is drawn once, through the map's own function
 | A site | The building's mark in dashed outline |
 | A struck cell | Two lines that follow the hexagon. Inner: the strike, with a tick where her recovery stands; past the tick the cell is falling. Outer: the hold left |
 | A bee | Paint with an ink outline. Worker a dot, builder a diamond, soldier a dart pointing where it strikes, nurse a square. Small for one, large for ten, ringed for a hundred |
+| Soldiers striking | A line of darts along the edge they strike across, on the hive's side of it, pointing in; one line an edge |
 | A champion | A star, each drawn singly |
 | Soldiers that harry | Hollow darts across the edge, on her side of it |
-| The rally marker | The waggle dance: a dotted figure of eight with a zigzag through it |
+| The rally marker | A pennant on its staff; in thinner dashed line while the aim is not rally |
+| The strike of the cell the Inspector reads | An arrow across each edge struck over, into a cell of hers or out of a cell of the hive's: ink cased in the sheet, heavier for more soldiers |
+| A cell won | It turns honey from the edge it was struck across, and one ring in honey goes out |
+| A cell lost | It drains to her hue from the edge nearest her heart |
 | A building | One ink mark a kind (nursery a cradle, lodge a peaked house, armoury a barred sting, comb three cells, chandlery a candle, nectary a drop), with one to three bars under it for its level |
 | Pointed at | A loose pencil ring |
 | Selected | A full ink outline, cased in the sheet's ground |
 | Focused by keyboard | A heavy straight outline set off from the cell, outside the selected one |
 
-**The Four Numbers Rule.** Nothing is written over a cell but a number, and four numbers are drawn and no others: warmth, on the hive's cells of the front; the time left, in a struck cell, only while it is falling; soldiers striking against how many may, on a disc of the sheet across an edge, only where soldiers strike across it and fewer than may; the time to her next husk, at the foot of her heart, when she sends husks. `src/ui/map-numbers.test.tsx` guards it.
+**The Four Numbers Rule.** Nothing is written over a cell but a number, and four numbers are drawn and no others: warmth, on the hive's cells of the front; the time left, in a struck cell, only while it is falling, as `M:SS` under 100 minutes and in whole hours from there (`12h`; the Inspector gives it to the second); soldiers striking against how many may, on a disc of the sheet just inside her cell behind an edge, only where soldiers strike across it and fewer than may; the time to her next husk, at the foot of her heart, when she sends husks. `src/ui/map-numbers.test.tsx` guards it.
 
-**The Channel Rule.** One reading, one mark, one place. Every cell keeps the same places: drops at its head, its own mark in the middle (a building, a site, an elite, a heart, the rally marker), its number below the middle, pips at its foot, walls on its sides. Bees stand in the middle, or to the right of a mark that is there. A cell's level is pips and a building's level is bars, so neither is taken for the walls on a cell's sides. A mark keeps one size and one place through tending, focus and a breather.
+**The Channel Rule.** One reading, one mark, one place. Every cell keeps the same places: drops at its head, its own mark in the middle (a building, a site, an elite, a heart, the rally marker's pennant), its number below the middle, pips at its foot, walls on its sides. Soldiers stand at the edge they strike across, on the hive's side of it and facing in, a line an edge: a cell striking two cells has two lines, and the champions stand in the line of the edge from their post into the cell the aim leads to. Soldiers with nothing to strike, workers, builders and nurses keep the middle, in the room the lines leave, or stand beside a mark that is there. An edge's count stands just inside her cell: behind the middle of an edge at her cell's side, and in her cell's corner across a slanted edge, its rim on the seam, so it is clear of her drops and of the widest time written in her cell. A cell's level is pips and a building's level is bars, so neither is taken for the walls on a cell's sides. A mark keeps one size and one place through tending, focus and a breather.
 
 **The Contest Rule.** A wall is wax, and the hive's: on each of its cells of the front, one side inked thick for each full wall, a scaffold thin with its wax inked along it, a wall it could hold dotted. A cell that would not stand her next husk carries her bite. A cell of hers the hive strikes carries two lines along its hexagon, each starting at the top corner and running clockwise: the outer is the hold left, the inner the strike measured against the most the cell's edges can carry, with a tick at her recovery's share of that. Past the tick the cell is falling, and only then is the time left written in it. A cell short of its hold that nothing strikes draws the outer line alone. Nothing strikes the hive's ground across an edge: her husks do. The mark for a cell struck short of the tick (`Struck, holding`) is drawn and explained, though no play reached it in the review (#372); whether it can occur is a rule of play, left as it is.
 
-**The Tier Rule.** Bees are counted like change: a mark for each hundred, ten and one of a caste at a post, three to a row like dice pips where the cell has room; a champion each singly. In the middle of a cell the castes' blocks stand side by side in one order (soldiers, champions, workers, builders, nurses), or in two bands when that fits larger: the castes that fight above, the rest below. Beside a mark in the middle, one block under another. A stack too large for its room is drawn smaller, every mark of it by the same amount, so no mark covers another; one that would fall under half size leaves out its small change, each caste's ones and then its tens (`stack` in `src/ui/marks.ts`). The Inspector and the panel give the exact counts. Over the Heart a bee is honey, since paint on paint would read hollow, which is how a soldier that harries is drawn. A mark keeps its identity: it travels to a new post along held ground at about a cell a second and never jumps.
+**The Tier Rule.** Bees are counted like change: a mark for each hundred, ten and one of a caste at a post, three to a row like dice pips where the cell has room; a champion each singly. In the middle of a cell the castes' blocks stand side by side in one order, or in two bands when that fits larger, and beside a mark in the middle one block under another. A line at an edge is one rank, or two when one would be drawn too small. A stack or a line too large for its room is drawn smaller, every mark of it by the same amount, so no mark covers another; one that would fall under half size leaves out its small change, each caste's ones and then its tens (`src/ui/stacks.ts`). The Inspector and the panel give the exact counts. Over the Heart a bee is honey, since paint on paint would read hollow, which is how a soldier that harries is drawn. A mark keeps its identity (`src/ui/marks.ts`): it travels to a new post along held ground at about a cell a second and never jumps.
 
-**The Pointing Rule.** Pointing at a cell with a mouse draws a pencil ring round it, previews it in the Inspector, and draws a lighter ring with no tail round each cell it acts on. A click selects it: a full ink outline, held until another is chosen. A touch selects and never points. The panel and the map point at each other: pointing at or focusing a row rings its cells on the map with the full ring and no tail, and selecting a cell rings the rows that act on it. By keyboard the map is one stop in the tab order; the arrows walk its cells, Enter or Space does what a click does, focus previews as pointing does and draws the focus ring, never the pencil's, and a cell focused off the edge of a zoomed-in map is panned into view. A building is placed from either side: the kind and then the cell, or the cell and then the kind (`here` on the kind's button, `Place` in the Inspector). No tooltip, no floating card, no legend.
+**The Pointing Rule.** Pointing at a cell with a mouse draws a pencil ring round it and previews it in the Inspector. For the cell the Inspector reads (pointed at, focused by keyboard, or selected) the map draws the strike: an arrow across each edge struck over, into a cell of hers or out of a cell of the hive's, 0.75 map units wide for one soldier and 2 for six or more. An arrow writes no number and takes the place of its edge's count while it is drawn; the counts are then the Inspector's (`Edges · 4 of 4 · 2 of 4`). A building draws a lighter ring with no tail round each cell it acts on. A click selects a cell: a full ink outline, held until another is chosen. A touch selects and never points. The panel and the map point at each other: pointing at or focusing a row rings its cells on the map with the full ring and no tail, pointing at a choice of the aim rings the cells it would rank first, and selecting a cell rings the rows that act on it. By keyboard the map is one stop in the tab order; the arrows walk its cells, Enter or Space does what a click does, focus previews as pointing does and draws the focus ring, never the pencil's, and a cell focused off the edge of a zoomed-in map is panned into view. A building is placed from either side: the kind and then the cell, or the cell and then the kind (`here` on the kind's button, `Place` in the Inspector). No tooltip, no floating card, no legend.
 
-**The Motion Rule.** Three layers and nothing else, and nothing idles. *Simulation*: bee marks travel between posts and stand still at them. *Flourish*: one short mark for a change on the map, under 600 ms and never looping: a cell taken, by either side, waggles once (520 ms); a building rises (480 ms) or is lost (540 ms); her heart falls, a ring widening (560 ms) as her sigil sinks (540 ms). *Response*: a struck cell's line grows or shrinks along the hexagon (400 ms); a pencil ring is drawn on (180 ms on the map, 160 ms round a control or a row); `Fit` glides (200 ms). Things arrive easing out; only what sinks or is lost eases in. No shimmer, breathing, glow or flash. Under reduced motion each is an instant swap.
+**The Motion Rule.** Every motion is something happening; nothing moves for decoration, and nothing loops without a cause in the simulation. *Simulation*: bee marks travel between posts at about a cell a second. At its post a mark moves only on a beat (`src/ui/beats.ts`), once each time: a soldier or a champion in a line jabs across its edge in a step in which the cell across it lost hold (300 ms); a builder taps in a step in which work rose on its cell (280 ms); a worker swells each time its cell has made another coin of honey, and a nurse each coin of bees hatched (420 ms), a coin being 1 or the least power of ten the cell takes two seconds or longer to make. A step beats no sooner than 900 ms after the last, so play faster than the clock skips beats and never queues them. Soldiers that harry strike nothing and stand still. *Change*: one short mark for a change on the map, under 600 ms and never looping: a cell won turns honey from the edge it was struck across (520 ms) and one ring in honey goes out (560 ms); a cell lost drains to her hue from the edge nearest her heart (520 ms); a building rises (480 ms) or is lost (540 ms); her heart falls, a ring widening (560 ms) as her sigil sinks (540 ms). *Response*: a struck cell's line grows or shrinks along the hexagon (400 ms); a pencil ring is drawn on (180 ms on the map, 160 ms round a control or a row); `Fit` glides (200 ms). Things arrive easing out; only what sinks or is lost eases in. No shimmer, breathing, glow or flash. Under reduced motion each is still, or an instant swap.
 
 ### Controls
 
@@ -343,33 +342,49 @@ The key is the Grimoire: each mark is drawn once, through the map's own function
 | Pointed at | A pencil ring drawn round it, loose and a little off level; it takes no room |
 | Pressed | The outline a step heavier, inside the control |
 | On | Filled with ink, its words in the sheet's ground and a step heavier (600) |
-| On and waiting | Filled with soft ink inside the dashed outline (the chosen push during focus) |
+| A control gone in a session | What it had chosen in its place, in soft ink with no outline (`1st`, `every`, the aim's word); a toggle that was off leaves nothing |
 | The session's control | Filled with honey, its words in ink: the one honey fill |
 | Focus by keyboard | A heavy straight ink ring (2.5px, 2px off the control), never the pencil ring |
 
 - **Buttons**: transparent, ink outline, 3px corner, padding 0.2rem 0.75rem; in the panel a row's controls are one small size (`--control`, 2px under the row).
-- **A segmented choice** (push, length, sheet): buttons sharing their rules, the one on filled.
-- **The tick box**: a 1rem outlined square; on, it is filled with ink and the tick is cut out of it.
+- **A segmented choice** (aim, sheet): buttons sharing their rules, the one on filled. The aim's `rally` carries the pennant, and stands unavailable in its place with no marker in effect.
+- **A tag**: the small control after a row's name in the panel, a step under the row's control in height: a turn (`1st`, `2nd`) or a toggle with a line mark or a word (`every`). On, it is filled. Where it is no control (a building's turn in the build-up order, every tag in a session) it is soft ink with no outline.
+- **A chip** (the sheet that begins a session): a habit with its planet's symbol, in the button's outline; the chosen one filled; `New habit` in a dashed outline with a drawn plus.
+- **A large choice** (a session's length): a figure over its word (`25` over `min`), the chosen one filled.
+- **The tick box**
 - **Fields**: the sheet behind, the ink outline, 3px corner, 2rem tall; a select's arrow is drawn, a number has no spinner; pointed at, the pencil's line set 4px off. The caret is ink and the selection honey.
-- **The slider**: a ruled ink line with one dot of paint in an ink outline, as a bee is drawn.
+- **The slider**: a ruled ink line with one dot of paint in an ink outline, as a bee is drawn (the Almanac's). In the panel a slider is a tick stepped along its row's bar: an ink line through the bar, the row's height its target.
 - **The screens**: words on the strip in soft ink; the one open in ink, a step heavier, over a 6px bar of honey along the strip's foot. Pointed at, the pencil ring keeps to the word, inside its own tab.
 - **A disclosure's summary**: its label with a drawn line chevron, turning down when open.
 
 ### The Inspector
 
-One block, 32rem by 8rem, in the ink outline with a 3px corner: the only box on the sheet. A band down its left edge is the cell's side (honey for the hive's, paint for the Heart, her hue for hers), and the heading names the side in words. The heading leads with what the cell is and holds what may be done there at its right (`Rally here`, `Move`, `Take down`); under it, label and value rows, two short rows to a line; then, on a cell that would take a building, `Place` and a button a kind. It holds a heading and four lines, or three and the line of kinds. Blank with nothing selected, its outline thinned. Hekate's lines are shown in it while it is blank.
+One card, 32rem by 10rem, in the ink outline with a 3px corner: the only box on the sheet (`src/ui/InspectorCard.tsx`, `inspector.css`). At its left a plate 3rem wide in the side's colour holds the side's one symbol: her sigil in her hue; the Heart's ring and dot on honey for a cell of the hive's and on paint for the Heart; a planet's symbol in ink on the sheet, since a planet is no side. The same symbol stands large and faint behind the card. The heading is what is particular about the cell (`Stout elite`, `Deposit ×8`, `Armoury`, `Heart`, `Lilith’s heart`, or `Cell`) with a short note beside it (`level 2 of 3`), and what may be done there at its right (`Rally` with the pennant, `Move`, `Take down`). A small line under it says whose the cell is, its depth and a few words where there is something to say. One lead follows, its label a caption with its numbers at the right over a bar, the panel's bar (`Hold`, `To level 3`, `Hatching`); then at most four facts on one line, a label in soft ink and its value heavier; a second line only where it is the point of the cell (`Gives`, `Edges`, `Her alarm`); and `Place` with a button a kind as the foot. `Ground`, and a shell's name as a kind of cell, are never written. Blank with nothing selected, its outline thinned. Hekate's lines are shown in it while it is blank. `docs/spec/02-shell.md` has what each kind of cell shows.
 
 ### The tending panel
 
-Rows of `name · number · effect` under four captions. A caste's row carries its map mark in paint. A line that belongs to the row over it (what a caste is hatched to, a tick box) is set in under that row's name in soft ink. Building kinds are buttons two to a line, name at the left and points at the right, filled while armed. A row ringed is drawn with the pencil's loop.
+Rows of marks and bars under four captions (`src/ui/MarkRow.tsx`, `mark-rows.css`; what only Build and Strength draw is in `buildings.css`).
+
+**The Row Rule.** One grammar for the four groups. A row is five places on one line: its mark (1.125rem), its name with a small tag after it (5.5rem), a bar, its count (4.5rem) and its steps (4.75rem), in columns every row shares, so the names, the bars and the counts each read down the panel and an absent control leaves its place empty. A row says in its accessible name what its marks show, as a readout (`Soldiers · 40% · 46 · strike 2.8/s · the front can use 46`). A row with no bar keeps the mark's and the name's places and lays the rest out its own way.
+
+- **A bar** is a count against its room: a faint track (ink at 13%) 0.4375rem tall, filled from the left in ink or in its caste's own fill. The Inspector's lead has the same bar.
+- **The caste mix** leads Bees: one bar in the ink outline, a segment a caste as wide as its share, its mark and count on a slip of the sheet where they fit. A caste's fill is its own in the mix, on its row's bar and on the strip: soldiers paint, workers honey, nurses ink, builders ink hatched, champions ink dotted.
+- **Bees**: a row a caste, its mark the map's. The soldiers' bar is the workers and soldiers together: filled to the soldiers there are, faint on to the share asked for, notched at what the front can use, with the toggle after the name that stops the share there. A kept caste's bar carries the tick of what it is hatched to, and `1st` or `2nd` after its name: which is offered a new bee first.
+- **Front**: its word beside the caption. The aim is one row of four choices. The champions' row is the star, a bar of those held against their room, the toggle that trains them in a session, and the button that trains one. The walls' row is a bar of those kept against what a cell can hold, with `every`. Her alarm is its number, her next husk and its wax small beside the name.
+- **Build**: the allowance's count beside the caption. The allowance is a row of points, a dot a point and a diamond a planet's, filled once spent, and the next point's button. The kinds held are buttons two or three to a line: mark, name, the points it costs. The build-up order is a row a building: its kind's mark, its name with its turn after it (`1st`), a bar of segments, one a level (built filled, the one being built filled as far as its work has come, ordered outlined), the work's numbers, and −/+.
+- **Strength**: what a level adds beside the caption (`+5% a level`). A row a kind: the mark of what it strengthens (foragers the workers' dot, craft the builders' diamond, stingers the soldiers' dart, brood the Heart's ring and dot, wax processing the wall), its name, its level as a number (a level has no top, so no bar), the rate it raises in soft ink, the next level's price, then `1`, `5` and `All`.
+- **Honey's mark** is a hexagon filled with honey in an ink outline, before every price in the panel; a button that cannot buy draws it empty. A button that buys one more (the allowance's next point, a champion) is a plus, honey's mark and the price.
+- **A row ringed** is drawn with the pencil's loop.
 
 ### The session's control
 
-One box at the strip's right in every mode. In tending: a banked breather at its left (`Take breather`), `Begin focus` in honey with the plan under its name, and a button that opens the plan. In focus: the clock, which is the pause control, over the habit and plan, and `End`. In a breather: the clock and `Return early`. In the bivouac: `Take flight`. The Begin focus dialog drops from it: habit, length as a segmented choice, `Close` and `Begin`.
+One box at the strip's right in every mode. In tending: a banked breather at its left, a cup and its minutes in a place 5.5rem wide that is kept while none is banked; `Begin focus` in honey with the plan under its name; and a button that opens the sheet that begins a session. In focus: the one clock, which is the pause control, over the habit, its planet and the plan; `Gained` and `Lost`, each a count of cells, in a place of one width; and `End`. In a breather: the clock, the same two readouts and `Return early`. In the bivouac: `Take flight`.
+
+**The sheet that begins a session** is a modal centred on a scrim, under its name: habits as chips, each with its planet's symbol, `No habit` first and `New habit` last; five lengths as large choices in one row (`25`, `50`, `90`, `custom`, `untimed`); one line for what the session will do (`Banks · 10 min breather` with the cup, `Feeds · ☽ Moon`), which is also where it says why `Begin` waits; then `Begin` in honey with `Close` quiet beside it.
 
 ### Reports
 
-The honesty report and the return report are a modal card (at most 29rem) centred on a scrim of the sheet. The return report is set as the panel sets a row, name at the left and numbers at the right, under a header in the ledger's figure.
+The honesty report and the return report are a modal card (at most 29rem) centred on a scrim of the sheet, the same dialog as the sheet that begins a session (`src/ui/Modal.tsx`). The return report is set name at the left and numbers at the right, under a header in the ledger's figure. One that banks a breather offers `Take breather · 10 min` first, in honey, and `Keep tending` second.
 
 ### The other screens
 
@@ -387,7 +402,8 @@ The honesty report and the return report are a modal card (at most 29rem) centre
 - **Do** check every mark on both sheets, at 1280×800, at the size the map draws it.
 - **Do** express a control's state with The State Rule.
 - **Do** say the side in words wherever it is named.
-- **Do** set every changing number in the `name · number · effect` shape, in a slot as wide as its longest run.
+- **Do** set every changing number in the `name · number · effect` shape, in a slot as wide as its longest run; in the panel the row's marks and bars show it and the row's accessible name says it.
+- **Do** give a new row of the panel the five places (The Row Rule), and put honey's mark before a new price.
 - **Do** keep every action reachable by keyboard, and every motion an instant swap under reduced motion.
 
 ### Don't:
@@ -395,9 +411,9 @@ The honesty report and the return report are a modal card (at most 29rem) centre
 - **Don't** use hue for state, emphasis, warning or decoration, or give anything but the hive and the shell a hue.
 - **Don't** write a word on the map, or a fifth number.
 - **Don't** add a shadow, a gradient, a glow, a blur or a surface behind a group.
-- **Don't** box a group. The Inspector is the one box.
+- **Don't** box a group. The Inspector's card is the one box.
 - **Don't** add a tooltip, a floating card, explanatory text on hover or a legend over the map. Pointing at a cell previews it in the fixed Inspector and a click selects it (The Pointing Rule); the Grimoire is the key.
-- **Don't** animate what isn't changing, loop anything, or run a flourish of 600 ms or more.
+- **Don't** move anything for decoration, loop anything without a cause in the simulation, or run a change's mark for 600 ms or more.
 - **Don't** draw a face, a mascot or scenery.
 - **Don't** copy a sigil from an occult source or another game.
 - **Don't** add a second text face, an italic, or a colour outside the tokens.

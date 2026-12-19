@@ -6,7 +6,7 @@
  * hive's cells of the front, and the time left in a struck cell that is
  * falling (`DESIGN.md`, the map).
  */
-import { timer } from './format';
+import { fallTimer } from './format';
 import { Bite, Elite, Picked, Rally, Traces, Walls } from './frontArt';
 import { Building, Drops, HiveHeart, NUMBER_Y, Pips, ShellHeart, type Alarm } from './mapArt';
 import type { CellReading } from './mapReading';
@@ -42,7 +42,7 @@ export function CellMarks({ cell: c, yield: y, heart, rising, picked }: CellMark
       )}
       {c.falls !== null && (
         <text class="number falls" y={NUMBER_Y} aria-hidden="true">
-          {timer(c.falls)}
+          {fallTimer(c.falls)}
         </text>
       )}
       {picked && <Picked />}

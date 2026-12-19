@@ -102,27 +102,24 @@
 
 /*
  * The caste mix under the bee count (ADR 0025, Focus keeps the panel; #386):
- * a small bar, a segment a caste as wide as its share, in the fills the
- * Bees group's mix bar gives them (mark-rows.css). It hangs under the
- * figure, as wide as the figure's four digits, and takes no room.
+ * a bar, a segment a caste as wide as its share, in the fills the Bees
+ * group's mix bar gives them (mark-rows.css). It hangs under the slot, as
+ * wide as the whole of it, caption and figure (#388: under the figure alone
+ * it was too small to read), and takes no room.
  */
-.top .ledger[data-slot='bees'] .value {
+.top .ledger[data-slot='bees'] {
   position: relative;
 }
 
 .mix-strip {
   position: absolute;
   left: 0;
-  top: calc(100% + 0.125rem);
+  right: 0;
+  top: calc(100% + 0.1875rem);
   box-sizing: border-box;
-  width: calc(2.4 * var(--figure));
-  height: 0.4375rem;
+  height: 0.5625rem;
   display: flex;
-  border: 1px solid var(--ink);
-}
-
-.mix-strip .mix-seg + .mix-seg {
-  border-left-width: 1px;
+  border: 1.5px solid var(--ink);
 }
 
 /* The Goal (spec 03, The Goal): its caption, then its words on two lines at most, taking what the slots leave. */
@@ -184,7 +181,8 @@
 
 /* A narrow window, under 1152 px: the Goal and the screens take a line of their own under the ledger, so the slots never squeeze them out. */
 @media (min-width: 48rem) and (max-width: 71.99rem) {
-  .screen {
+  /* Set on the strip itself: frame.css sets it on the screen, later in the cascade. */
+  .top {
     --figure: 1.5rem;
   }
 
@@ -225,6 +223,27 @@
   .top .ledger[data-slot] {
     min-width: 0;
   }
+
+  /* The figures a step smaller, so six figures of honey, its rate and the bee count hold one line at 390 px (#388); a longer run sends the bees to the next line, never off the screen. */
+  .top {
+    --figure: 1.5rem;
+  }
+
+  .ledgers {
+    flex: 0 1 auto;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.875rem;
+    max-width: 100%;
+  }
+
+  .ledger {
+    gap: 0.4375rem;
+  }
+
+  /* Room under the bee count for the caste mix that hangs there, so it never lies over the Goal. */
+  .top .ledger[data-slot='bees'] {
+    margin-bottom: 0.625rem;
+  }
 }
 
 /* A phone: the session's control first, then the ledger, the Goal and the screens, one under another. */
@@ -247,6 +266,27 @@
 
   .top .ledger[data-slot] {
     min-width: 0;
+  }
+
+  /* The figures a step smaller, so six figures of honey, its rate and the bee count hold one line at 390 px (#388); a longer run sends the bees to the next line, never off the screen. */
+  .top {
+    --figure: 1.5rem;
+  }
+
+  .ledgers {
+    flex: 0 1 auto;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.875rem;
+    max-width: 100%;
+  }
+
+  .ledger {
+    gap: 0.4375rem;
+  }
+
+  /* Room under the bee count for the caste mix that hangs there, so it never lies over the Goal. */
+  .top .ledger[data-slot='bees'] {
+    margin-bottom: 0.625rem;
   }
 
   .goal {

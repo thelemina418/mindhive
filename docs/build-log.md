@@ -6783,3 +6783,64 @@ At 1024 px the column is 20rem, so the session's control had 280 px. `Begin focu
 - **A habit cannot be renamed or archived from the sheet**: that stays the Almanac's.
 
 **Pace**: not run. Nothing in `TUNING` or `play` moved.
+
+### #388 The second pass reviewed and written into the design files
+
+**Looked at**: tending early and late, focus, a breather, the sheet that begins a session, the return report, a struck cell, a held cell, a cell won and lost and the bivouac, each on both sheets at 1280×800 and 1440×900; a zoomed-in map on both sheets; 1024×768; and 390×844.
+
+**Built**
+
+- **One row grammar** (`src/ui/MarkRow.tsx`, `mark-rows.css`, `mark-ticks.css`; `DESIGN.md`'s new Row Rule). The rules #383 scoped to `.bees` and `.front` are the panel's, and `buildings.css` keeps only what Build and Strength alone draw. A row is five places (mark, name and tag, bar, count, steps) whose widths are the panel's own (`--mark-place` and the rest), so the names, bars and counts read down all four groups. The build-up order is drawn on `MarkRow` (`BuildUp.tsx`): the kind's mark, its name with its turn as a tag (`1st`), a bar of segments one a level with the level being built filled as far as its work has come, the work's numbers, and −/+. The allowance and the strength kinds keep the mark's and the name's places. A strength kind has a mark: the caste's it strengthens, the Heart's for brood, the wall's for wax processing (`src/ui/lineMarks.tsx` holds the line marks Front and Strength share).
+- **A button that buys one more is one shape**: a plus, honey's mark and the price, for the allowance's next point and for a champion. The champions' button no longer writes `Train`; its name for a reader is as it was.
+- **`+5% a level`** is said once beside Strength's caption while every kind adds the same, and is kept for a reader on each row.
+- **The count disc clear of the fall time** (`FrontMarks.tsx`): on a slanted edge the disc stands further into her cell's corner (1.6 in, 3.65 along, radius 2.4), which clears a five-figure time; before, `2/4` touched `36:33` on the lower slanted edges.
+- **A fall time of 100 minutes or more is whole hours** (`fallTimer` in `src/ui/format.ts`: `12h`), on the map and in what the map says of the cell. `731:34` was real: a strike a little over her recovery gives such a time in ordinary play (`70:42` in the shots), and six figures ran over the cell's sides. The Inspector's `falls in` keeps the second.
+- **`7 OF 1` was the fixture.** The allowance is the base, the points bought and the planets', none of which falls within an attempt, and `place` refuses a kind that does not fit, so spent never passes the allowance in play; the fixture set `buildingPoints` by hand. Nothing changed.
+- **The caste mix on the strip** is as wide as the bee count's slot and 0.5625rem tall (was 2.4 figures wide, 72px): 122px at 1280, and the strip holds at 1024.
+- **The kinds held, in a session**, keep their room and are drawn in soft ink at weight 400. The row stays because the build-up order under it must not move when a session begins or ends (No-Shift), and because it says which kinds the hive holds; it does not earn ink there, since nothing can be placed.
+- **`src/pace/sites.ts`**: a site's tie is broken toward the rally marker only while the aim in effect is `rally` (ADR 0025), with a test. The pace set was not run.
+- **`panels.css`**: the phone rule for a Strength row's `.order` was already gone with #384's rows; nothing was left to delete but a stray line.
+- **1024 px**: the panel's rows overflowed its column (since #383). Under 1152px the count's and steps' places close up and a strength kind's rate word is hidden; the strip's smaller figure at that width was a dead rule (`frame.css` set `--figure` after it) and now applies.
+- **390 px**: the ledger ran off the screen with a six-figure honey; it wraps, at the smaller figure, the caste mix under the bee count. The Strength rows' marks and readouts hold on two lines.
+- **The Grimoire's marks**: the soldiers' line at an edge, the count's new place, the arrow of the cell pointed at (`StrikeArrow`, exported from `Arrows.tsx`), a level being built; `The map`'s words say that motion is something happening and what pointing draws. `grimoire.test.tsx` holds the new marks to one page each.
+- **`DESIGN.md`**, `.impeccable/design-full.md` and `.impeccable/design.json`: the Motion, Channel, Tier, Pointing, Four Numbers, Side, Ruled Line and No-Shift Rules, the new Row Rule, the map's marks (pennant, pip ring, soldiers' line, arrows, won and lost), the Inspector's card, the panel, the strip, the session's control, the sheet that begins a session, focus and the phone. The dead `clock-large` token is gone and the Inspector's height is the built 10rem. Honey's mark and the turn tags are named.
+- **Specs**: 02's `Drawing it`, `Seen on the map` and `Design files`; 04's build-up order and champions' training.
+- **`docs/design/second-pass.html`** is deleted.
+
+**Improvised**
+
+- **The row's places are narrower than #383's** (name 5.5rem, count 4.5rem), so the bars of all four groups share one column at 1280 with `Wax processing` the one name that runs over its place.
+- **A segment a level** in the build-up order, not one bar under small level bars: one bar style in the panel, and the level and the work in one mark.
+- **`12h` carries a letter** on the map. The Four Numbers Rule now says so; the other course was a time that overflows its cell.
+
+**Where the build differs from ADR 0025**
+
+- A strength kind's level is a number, not a bar: a level has no top.
+- The plan stands under the clock on the strip, not over it.
+- The caste mix on the strip is not drawn in the bivouac (the bee slot is empty there).
+- On a window narrower than the foot's two parts, a named change is written in the map's line at `Fit`'s left, not beside the Inspector.
+- Workers swell by the coin of honey and nurses swell too; soldiers that harry do not jab.
+- A build-up row leaves when its building reaches its top level in a session, and the rows under it move up: a shift, from #384, not fixed here.
+
+**For the author to decide**
+
+- The champions' button as `+ ⬢ 450` without the word `Train`.
+- The strength kinds' marks reusing the castes', the Heart's and the wall's.
+- `12h` on the map.
+- Whether the kinds held should stay in a session at all, were the build-up order to move above them.
+- The count discs of a cell's W or E edge and of a slanted edge beside it can still touch when both are short of full.
+- Whether a build-up row that finishes in a session should keep its place till the session ends.
+
+**A phone pass would need**
+
+- The Inspector's empty box (11.5rem) under the map while nothing is selected: a height that follows what it holds, or a sheet from the bottom.
+- Targets: a tag is shorter than its row's control and a tick's handle is 0.75rem wide; a finger needs more than either.
+- The map: a whole formation at 390px draws its marks too small to read; a starting zoom on the front, and pinch.
+- The strip: the Goal and the screens take three lines above the map.
+- Strength's rows in a session, whose second line is only stand-ins.
+- The sheet that begins a session and the reports at a phone's height with the keyboard up.
+- Pointing has no touch form: the strike's arrows show only for a selected cell.
+
+**Pace**: not run. `src/pace/sites.ts`'s tie-break changed; nothing in `TUNING` or `play` moved.
+
+**Checks**: `npm run check`, `npm test` (147 files, 1355 tests), `npm run build`, `npm run measure -- --layout` and `-- --record` pass.

@@ -145,7 +145,6 @@
   .panel :is(.steps, .choice) :is(button, .stand-in) {
     min-width: 2.25rem;
   }
-
 }
 
 /*

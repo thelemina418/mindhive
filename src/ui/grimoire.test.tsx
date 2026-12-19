@@ -178,7 +178,10 @@ describe('the map’s marks in the Grimoire (ADR 0024; #371)', () => {
     ['the time left', '.number.falls', 'Front'],
     ['soldiers striking against how many may', '.edge .number', 'Front'],
     ['a builder', '.bee.builder', 'Caste'],
-    ['a soldier', '.bee.soldier', 'Caste'],
+    ['a soldier', ':not(.line) > .bee.soldier', 'Caste'],
+    ['soldiers in a line at an edge', '.line > .bee.soldier', 'Front'],
+    ['the strike of the cell pointed at', '.arrows .arrow', 'Front'],
+    ['a level being built', '.pip-next', 'Cell'],
     ['a nurse', '.bee.nurse', 'Nurse'],
     ['one, ten, a hundred', '.bee.t100', 'Bee'],
     ['a champion', '.bee.champion', 'Champion'],
@@ -200,7 +203,7 @@ describe('the map’s marks in the Grimoire (ADR 0024; #371)', () => {
     // A building's level is bars: each kind at every level it has.
     expect([...on('Lodge').querySelectorAll('.bars')].map((b) => b.getAttribute('data-bars'))).toEqual(['1', '2', '3']);
     expect([...on('Comb').querySelectorAll('.bars')].map((b) => b.getAttribute('data-bars'))).toEqual(['1']);
-    expect(on('Cell').querySelectorAll('.pip')).toHaveLength(1 + 2 + 3);
+    expect(on('Cell').querySelectorAll('.pip')).toHaveLength(1 + 2 + 3 + 1);
     expect(on('Deposit').querySelectorAll('.drop')).toHaveLength(2 + 3);
     expect(on('Husk').querySelectorAll('.alarm .tick.reached').length).toBeGreaterThan(0);
     // Her ground by depth, and each named shell's own sigil in her own hue, on her page.

@@ -23,6 +23,8 @@ export type Page = Concept | typeof MAP_PLATE;
 export const mapWords = (wax: boolean): readonly string[] => [
   'The map draws the hive and the shell it attempts, cell by cell. Hue means side: warm colours are the hive’s, the shell’s own cold hue is hers.',
   `Nothing is written over a cell except a number, and only ${wax ? 'four' : 'three'} are: warmth on the hive’s cells of the front, the time left in a cell that is falling, ${wax ? '' : 'and '}the soldiers striking across an edge against how many may${wax ? ', and the time to her next husk' : ''}. Every other reading is a mark, drawn once in this book, on the page of the thing it marks.`,
+  'Nothing on the map moves unless something is happening. Soldiers stand in a line at the edge they strike across and jab as a strike lands; a builder taps as its work lands; a worker swells as honey is made. A cell taken turns honey from the edge it was struck across, and a cell lost drains to her hue the same way.',
+  'Pointing at a cell of hers draws an arrow across each edge striking it, heavier for more soldiers; pointing at a cell of the hive’s draws its arrows out.',
 ];
 
 const SOLDIERS = Math.round(TUNING.castes.soldiers * 100);
@@ -143,7 +145,7 @@ export const ENTRIES: Readonly<Record<Concept, Entry>> = {
     title: 'Champion',
     body: [
       `A soldier trained for honey while an armoury, or ♂ from its level 1, has room: the first costs ${TUNING.champions.price} honey, each next ×${TUNING.champions.growth}. Champions stand beside the first cell the aim points at, where the soldiers gain room for them.`,
-      'In a session the hive trains one by itself whenever it can, unless you untick it under Front; in tending only `Train` does. An armoury taken down returns the champions past its room to the soldiers.',
+      'In a session the hive trains one by itself whenever it can, unless you untick it under Front; in tending the Champions row’s button trains one. An armoury taken down returns the champions past its room to the soldiers.',
     ],
   },
   Placement: {
@@ -280,7 +282,7 @@ export const ENTRIES: Readonly<Record<Concept, Entry>> = {
   Achievement: {
     title: 'Achievement',
     body: [
-      'A deed done once on the ladder, such as a shell taken under a vow. Each multiplies one rate the hive already has by a little, for good. The bivouac lists those held, the Heart names them during an attempt, and the return report names one as it is won.',
+      'A deed done once on the ladder, such as a shell taken under a vow. Each multiplies one rate the hive already has by a little, for good. The bivouac lists those held, and the return report names one as it is won.',
       'Nothing waits on one, and no swarm takes one away.',
     ],
   },

@@ -336,11 +336,7 @@
       },
       "clock": {
         "displayName": "Clock",
-        "purpose": "The session's clock on the strip, which is the pause control."
-      },
-      "clock-large": {
-        "displayName": "Session view clock",
-        "purpose": "The clock in the session view, the largest text on the sheet."
+        "purpose": "The session's one clock, on the strip, which is the pause control."
       },
       "title": {
         "displayName": "Title",
@@ -376,27 +372,52 @@
       {
         "name": "travel",
         "value": "about a cell a second, linear",
-        "purpose": "Simulation: a bee mark travelling to a new post over held ground. It stands still at its post."
+        "purpose": "Simulation: a bee mark travelling to a new post over held ground."
       },
       {
-        "name": "waggle",
-        "value": "520ms cubic-bezier(0.3, 0, 0.3, 1), once",
-        "purpose": "Flourish: a cell taken, by either side."
+        "name": "jab",
+        "value": "300ms, once a beat",
+        "purpose": "Simulation: a soldier or a champion in a line jabs across its edge in a step in which the cell across it lost hold."
+      },
+      {
+        "name": "tap",
+        "value": "280ms, once a beat",
+        "purpose": "Simulation: a builder taps in a step in which work rose on its cell."
+      },
+      {
+        "name": "swell",
+        "value": "420ms, once a beat",
+        "purpose": "Simulation: a worker swells each coin of honey its cell makes, a nurse each coin of bees hatched."
+      },
+      {
+        "name": "beat-gap",
+        "value": "900ms at least between a step's beats",
+        "purpose": "Play faster than the clock skips beats and never queues them."
+      },
+      {
+        "name": "won",
+        "value": "wipe 520ms, ring 560ms, once",
+        "purpose": "Change: a cell won turns honey from the edge it was struck across, and one ring in honey goes out."
+      },
+      {
+        "name": "drained",
+        "value": "520ms, once",
+        "purpose": "Change: a cell lost drains to her hue from the edge nearest her heart."
       },
       {
         "name": "rise",
         "value": "480ms cubic-bezier(0.2, 0.7, 0.2, 1), once",
-        "purpose": "Flourish: a building finished."
+        "purpose": "Change: a building finished."
       },
       {
         "name": "lost",
         "value": "540ms ease-out, once",
-        "purpose": "Flourish: a building lost."
+        "purpose": "Change: a building lost."
       },
       {
         "name": "heart-falls",
         "value": "ring 560ms ease-out, sink 540ms ease-in, once",
-        "purpose": "Flourish: her heart taken."
+        "purpose": "Change: her heart taken."
       },
       {
         "name": "struck-line",
@@ -416,7 +437,7 @@
       {
         "name": "reduced",
         "value": "none",
-        "purpose": "Under prefers-reduced-motion every flourish and response is an instant swap."
+        "purpose": "Under prefers-reduced-motion every beat, change and response is an instant swap."
       }
     ],
     "breakpoints": [
@@ -428,7 +449,7 @@
       {
         "name": "strip-two-lines",
         "value": "under 1152px wide",
-        "purpose": "The Goal and the screens take a second line inside the top strip."
+        "purpose": "The Goal and the screens take a second line inside the top strip; the figures are a step smaller, and the panel's count and steps places close up."
       },
       {
         "name": "reference",
@@ -473,7 +494,7 @@
       "name": "Segmented choice",
       "kind": "input",
       "refersTo": "button-on",
-      "description": "Buttons sharing their rules; the one on is filled with ink (push, length, sheet).",
+      "description": "Buttons sharing their rules; the one on is filled with ink (aim, sheet).",
       "html": "<div class=\"ds-seg\"><button>25</button><button class=\"ds-on\">50</button><button>90</button></div>",
       "css": ".ds-seg { --g:#f4efe2;--i:#22201c;--s:#5e584c;--h:#e8a316;--p:#d9542b; font-family: 'Noto Sans Symbols', 'Noto Sans Symbols 2', 'Jost', 'Century Gothic', sans-serif; font-variant-numeric: tabular-nums lining-nums; color: var(--i); background: var(--g); } .ds-seg { display: inline-flex; margin: 1rem; border: 1.5px solid var(--i); border-radius: 3px; } .ds-seg button { font: inherit; font-weight: 500; padding: 0.2rem 0.75rem; color: var(--i); background: transparent; border: 0; border-left: 1.5px solid var(--i); } .ds-seg button:first-child { border-left: 0; } .ds-seg .ds-on { background: var(--i); color: var(--g); font-weight: 600; }"
     },
@@ -481,15 +502,15 @@
       "name": "Inspector",
       "kind": "card",
       "refersTo": "inspector",
-      "description": "The one box on the sheet: a side band down its left edge, a heading that leads with what the cell is, then label and value rows.",
-      "html": "<section class=\"ds-insp\"><h3>Deposit ×8 · Lilith’s · depth 4 <button>Rally here</button></h3><dl><dt>Hold</dt><dd>320 of 400</dd><dt>Struck by</dt><dd>30 soldiers</dd><dt>Falls in</dt><dd>1:12</dd></dl></section>",
+      "description": "The one box on the sheet: a card with a plate in the side's colour holding the side's symbol, a heading that leads with what the cell is, one lead over a bar, then at most four facts on a line.",
+      "html": "<section class=\"ds-insp\"><h3>Deposit ×8 · Lilith’s · depth 4 <button>Rally</button></h3><dl><dt>Hold</dt><dd>320 of 400</dd><dt>Struck by</dt><dd>30 soldiers</dd><dt>Falls in</dt><dd>1:12</dd></dl></section>",
       "css": ".ds-insp { --g:#f4efe2;--i:#22201c;--s:#5e584c;--h:#e8a316;--p:#d9542b; font-family: 'Noto Sans Symbols', 'Noto Sans Symbols 2', 'Jost', 'Century Gothic', sans-serif; font-variant-numeric: tabular-nums lining-nums; color: var(--i); background: var(--g); } .ds-insp { width: 32rem; max-width: 100%; height: 8rem; box-sizing: border-box; padding: 0.375rem 0.875rem 0.375rem 1.375rem; border: 1.5px solid var(--i); border-radius: 3px; box-shadow: inset 0.5rem 0 0 #a74696; font-size: 0.875rem; line-height: 1.25rem; } .ds-insp h3 { display: flex; justify-content: space-between; margin: 0; font-size: 0.9375rem; font-weight: 500; } .ds-insp button { font: inherit; font-size: 0.8125rem; padding: 0 0.5rem; background: transparent; color: var(--i); border: 1.5px solid var(--i); border-radius: 3px; } .ds-insp dl { display: grid; grid-template-columns: auto 1fr auto 1fr; gap: 0 0.75rem; margin: 0.25rem 0 0; } .ds-insp dt { color: var(--s); } .ds-insp dd { margin: 0; font-weight: 600; }"
     },
     {
       "name": "Panel group",
       "kind": "list",
       "refersTo": "building-kind",
-      "description": "A group under a ruled line and a caption; each row one line of name, number, effect, control last.",
+      "description": "A group under a ruled line and a caption; each row one line of five places: mark, name, bar, count, steps (The Row Rule).",
       "html": "<section class=\"ds-group\"><h4>Bees</h4><p><span>Workers</span><b>120</b><i>+2.4 honey/s</i></p><p><span>Soldiers</span><b>80</b><i>strike 160</i></p><p><span>Nurses</span><b>48</b><i>+0.8 bees/s</i></p></section>",
       "css": ".ds-group { --g:#f4efe2;--i:#22201c;--s:#5e584c;--h:#e8a316;--p:#d9542b; font-family: 'Noto Sans Symbols', 'Noto Sans Symbols 2', 'Jost', 'Century Gothic', sans-serif; font-variant-numeric: tabular-nums lining-nums; color: var(--i); background: var(--g); } .ds-group { width: 22rem; padding: 0.5rem 1rem; border-top: 1px solid color-mix(in srgb, var(--i) 22%, transparent); } .ds-group h4 { margin: 0 0 0.25rem; font-size: 0.6875rem; font-weight: 500; letter-spacing: 0.14em; text-transform: uppercase; color: var(--s); } .ds-group p { display: flex; gap: 0.75rem; align-items: baseline; margin: 0; height: 1.875rem; font-size: 0.875rem; } .ds-group span { flex: 1; font-weight: 500; } .ds-group b { font-weight: 600; } .ds-group i { font-style: normal; font-size: 0.8125rem; color: var(--s); min-width: 6rem; text-align: right; }"
     },
@@ -497,7 +518,7 @@
       "name": "Session clock",
       "kind": "custom",
       "refersTo": "session-clock",
-      "description": "The session view's clock, the largest text on the sheet, under a word for what it counts.",
+      "description": "The session's one clock, on the strip, over the habit, its planet and the plan; it is the pause control.",
       "html": "<div class=\"ds-clock\"><small>Time left</small><b>18:42</b><span>Writing ☉ · 50 min</span></div>",
       "css": ".ds-clock { --g:#f4efe2;--i:#22201c;--s:#5e584c;--h:#e8a316;--p:#d9542b; font-family: 'Noto Sans Symbols', 'Noto Sans Symbols 2', 'Jost', 'Century Gothic', sans-serif; font-variant-numeric: tabular-nums lining-nums; color: var(--i); background: var(--g); } .ds-clock { display: grid; gap: 0.25rem; padding: 1rem; } .ds-clock small { font-size: 0.6875rem; font-weight: 500; letter-spacing: 0.14em; text-transform: uppercase; color: var(--s); } .ds-clock b { font-size: 4.5rem; font-weight: 500; line-height: 1; } .ds-clock span { font-size: 0.9375rem; }"
     },
@@ -512,19 +533,19 @@
   ],
   "narrative": {
     "northStar": "The Dance Floor",
-    "overview": "The game is drawn the way bee researchers drew a hive: a plain matte sheet, dark ink rules, every bee a dot of paint, every reading a ruled line or a ring, a dotted path for whatever travels, a loose pencil ring for whatever is pointed at. It is a diagram of a hive at work, and it is read as one. The sheet is pale paper with dark ink; the player may turn it to a dark sheet, and every mark is drawn to read on both.\n\nColour names a side and nothing else. Honey and paint are the hive's. Each shell has her own cold hue and her own sigil, an original drawing for the game. Nothing else on screen takes a hue, except that honey fills the one control that is on for the session. One sans serif sets every word. Planets are known by symbol.\n\nThe map is read at a glance during a focus session, so it writes almost nothing: four numbers, and every other reading a mark with its own shape. Nothing on it idles. The play is in the paint, the pencil rings and one short waggle when a cell is taken. Playful stops short of characters: no faces, no mascots, no scenery.\n\nCopy is dry readout, `name · number · effect`. The mystical voice lives in names and symbols (☉ ☽ ☿ ♀, Lilith) and never in sentences. Nothing is explained on hover: pointing previews in the fixed Inspector, and the Grimoire explains each mark once, on the page of the thing it marks.",
+    "overview": "The game is drawn the way bee researchers drew a hive: a plain matte sheet, dark ink rules, every bee a dot of paint, every reading a ruled line or a ring, a dotted path for whatever travels, a loose pencil ring for whatever is pointed at. It is a diagram of a hive at work, and it is read as one. The sheet is pale paper with dark ink; the player may turn it to a dark sheet, and every mark is drawn to read on both.\n\nColour names a side and nothing else. Honey and paint are the hive's. Each shell has her own cold hue and her own sigil, an original drawing for the game. Nothing else on screen takes a hue, except that honey fills the one control that is on for the session. One sans serif sets every word. Planets are known by symbol.\n\nThe map is read at a glance during a focus session, so it writes almost nothing: four numbers, and every other reading a mark with its own shape. Every motion on it is something happening: a soldier jabs at its edge as its strike lands, a builder taps as work lands, a worker swells as honey is made, a cell won turns honey from the edge it was struck across. Nothing moves for decoration. Playful stops short of characters: no faces, no mascots, no scenery.\n\nCopy is dry readout, `name · number · effect`. The mystical voice lives in names and symbols (☉ ☽ ☿ ♀, Lilith) and never in sentences. Nothing is explained on hover: pointing previews in the fixed Inspector, and the Grimoire explains each mark once, on the page of the thing it marks.",
     "keyCharacteristics": [
       "One sheet, light by default, dark by choice; the same drawing on both.",
       "Hue means side: honey and paint for the hive, one cold hue for the shell on the map.",
       "Every reading on the map is a mark with its own shape; four numbers are written and no others.",
-      "Rules divide and captions name; the one boxed region is the Inspector.",
+      "Rules divide and captions name; the panel is rows of marks and bars; the one boxed region is the Inspector's card.",
       "A control's state differs by more than colour: outline, fill, ring.",
-      "Nothing shifts, nothing idles, and nothing floats over the map."
+      "Nothing shifts, nothing moves without a cause, and nothing floats over the map."
     ],
     "rules": [
       {
         "name": "The Side Rule",
-        "body": "Hue means side and nothing else. Warm is the hive's: honey and paint. A cold hue is the shell's, hers alone. Hue is never used for state, emphasis or warning, and the only warm thing off the map and the panel's caste marks is the honey on the session's control and under the open screen. Hue is never the only signal: every hued thing also differs in shape or mark, and the Inspector names the side in words (`Ground · Lilith’s · depth 5`).",
+        "body": "Hue means side and nothing else. Warm is the hive's: honey and paint. A cold hue is the shell's, hers alone. Hue is never used for state, emphasis or warning. Off the map a hue is still a side's: honey on the session's control, under the open screen, in honey's mark and on a cell won on the session's line; paint and honey as the castes' marks and fills; the side's colour on the Inspector's plate; her hue on a cell lost. Hue is never the only signal: every hued thing also differs in shape or mark (a caste's fill is also plain, hatched or dotted; a cell won is a bar over the line and one lost a wedge under it), and the Inspector names the side in words (`Lilith’s · depth 5`).",
         "section": "colors"
       },
       {
@@ -544,22 +565,22 @@
       },
       {
         "name": "The No-Shift Rule",
-        "body": "Nothing on the hive screen changes size or position when a number, a mode or a selection changes, or a group is disclosed: fixed slots, never rows that come and go. The strip is one height in every mode; each ledger slot keeps its width (empty in the bivouac); the session's control is one box whatever it holds; the Inspector is always there at one size, blank with nothing selected; a group disclosed takes its place at its turn in the order and never above one already shown; a report owed is a modal over the whole screen and pushes nothing. `npm run measure -- --layout` guards it.",
+        "body": "Nothing on the hive screen changes size or position when a number, a mode or a selection changes, or a group is disclosed: fixed slots, never rows that come and go. The strip is one height in every mode; each ledger slot keeps its width (empty in the bivouac); the session's control is one box whatever it holds; the Inspector is always there at one size, blank with nothing selected; the panel keeps every row in its place through tending, focus and a breather, a control that is gone leaving its room; a group disclosed takes its place at its turn in the order and never above one already shown; a report owed is a modal over the whole screen and pushes nothing. `npm run measure -- --layout` guards it.",
         "section": "layout"
       },
       {
         "name": "The Ruled Line Rule",
-        "body": "Rules divide; boxes don't. Groups are separated by a ruled line and a caption. The one boxed region on the sheet is the Inspector, and a dialog is the sheet again in the ink outline.",
+        "body": "Rules divide; boxes don't. Groups are separated by a ruled line and a caption. The one boxed region on the sheet is the Inspector's card, and a report or the sheet that begins a session is the sheet again in the ink outline.",
         "section": "layout"
       },
       {
         "name": "The Four Numbers Rule",
-        "body": "Nothing is written over a cell but a number, and four numbers are drawn and no others: warmth, on the hive's cells of the front; the time left, in a struck cell, only while it is falling; soldiers striking against how many may, on a disc of the sheet across an edge, only where soldiers strike across it and fewer than may; the time to her next husk, at the foot of her heart, when she sends husks. `src/ui/map-numbers.test.tsx` guards it.",
+        "body": "Nothing is written over a cell but a number, and four numbers are drawn and no others: warmth, on the hive's cells of the front; the time left, in a struck cell, only while it is falling, as `M:SS` under 100 minutes and in whole hours from there (`12h`; the Inspector gives it to the second); soldiers striking against how many may, on a disc of the sheet just inside her cell behind an edge, only where soldiers strike across it and fewer than may; the time to her next husk, at the foot of her heart, when she sends husks. `src/ui/map-numbers.test.tsx` guards it.",
         "section": "components"
       },
       {
         "name": "The Channel Rule",
-        "body": "One reading, one mark, one place. Every cell keeps the same places: drops at its head, its own mark in the middle (a building, a site, an elite, a heart, the rally marker), its number below the middle, pips at its foot, walls on its sides. Bees stand in the middle, or to the right of a mark that is there. A cell's level is pips and a building's level is bars, so neither is taken for the walls on a cell's sides. A mark keeps one size and one place through tending, focus and a breather.",
+        "body": "One reading, one mark, one place. Every cell keeps the same places: drops at its head, its own mark in the middle (a building, a site, an elite, a heart, the rally marker's pennant), its number below the middle, pips at its foot, walls on its sides. Soldiers stand at the edge they strike across, on the hive's side of it and facing in, a line an edge: a cell striking two cells has two lines, and the champions stand in the line of the edge from their post into the cell the aim leads to. Soldiers with nothing to strike, workers, builders and nurses keep the middle, in the room the lines leave, or stand beside a mark that is there. An edge's count stands just inside her cell: behind the middle of an edge at her cell's side, and in her cell's corner across a slanted edge, its rim on the seam, so it is clear of her drops and of the widest time written in her cell. A cell's level is pips and a building's level is bars, so neither is taken for the walls on a cell's sides. A mark keeps one size and one place through tending, focus and a breather.",
         "section": "components"
       },
       {
@@ -569,17 +590,22 @@
       },
       {
         "name": "The Tier Rule",
-        "body": "Bees are counted like change: a mark for each hundred, ten and one of a caste at a post, three to a row like dice pips where the cell has room; a champion each singly. In the middle of a cell the castes' blocks stand side by side in one order (soldiers, champions, workers, builders, nurses), or in two bands when that fits larger: the castes that fight above, the rest below. Beside a mark in the middle, one block under another. A stack too large for its room is drawn smaller, every mark of it by the same amount, so no mark covers another; one that would fall under half size leaves out its small change, each caste's ones and then its tens (`stack` in `src/ui/marks.ts`). The Inspector and the panel give the exact counts. Over the Heart a bee is honey, since paint on paint would read hollow, which is how a soldier that harries is drawn. A mark keeps its identity: it travels to a new post along held ground at about a cell a second and never jumps.",
+        "body": "Bees are counted like change: a mark for each hundred, ten and one of a caste at a post, three to a row like dice pips where the cell has room; a champion each singly. In the middle of a cell the castes' blocks stand side by side in one order, or in two bands when that fits larger, and beside a mark in the middle one block under another. A line at an edge is one rank, or two when one would be drawn too small. A stack or a line too large for its room is drawn smaller, every mark of it by the same amount, so no mark covers another; one that would fall under half size leaves out its small change, each caste's ones and then its tens (`src/ui/stacks.ts`). The Inspector and the panel give the exact counts. Over the Heart a bee is honey, since paint on paint would read hollow, which is how a soldier that harries is drawn. A mark keeps its identity (`src/ui/marks.ts`): it travels to a new post along held ground at about a cell a second and never jumps.",
         "section": "components"
       },
       {
         "name": "The Pointing Rule",
-        "body": "Pointing at a cell with a mouse draws a pencil ring round it, previews it in the Inspector, and draws a lighter ring with no tail round each cell it acts on. A click selects it: a full ink outline, held until another is chosen. A touch selects and never points. The panel and the map point at each other: pointing at or focusing a row rings its cells on the map with the full ring and no tail, and selecting a cell rings the rows that act on it. By keyboard the map is one stop in the tab order; the arrows walk its cells, Enter or Space does what a click does, focus previews as pointing does and draws the focus ring, never the pencil's, and a cell focused off the edge of a zoomed-in map is panned into view. A building is placed from either side: the kind and then the cell, or the cell and then the kind (`here` on the kind's button, `Place` in the Inspector). No tooltip, no floating card, no legend.",
+        "body": "Pointing at a cell with a mouse draws a pencil ring round it and previews it in the Inspector. For the cell the Inspector reads (pointed at, focused by keyboard, or selected) the map draws the strike: an arrow across each edge struck over, into a cell of hers or out of a cell of the hive's, 0.75 map units wide for one soldier and 2 for six or more. An arrow writes no number and takes the place of its edge's count while it is drawn; the counts are then the Inspector's (`Edges · 4 of 4 · 2 of 4`). A building draws a lighter ring with no tail round each cell it acts on. A click selects a cell: a full ink outline, held until another is chosen. A touch selects and never points. The panel and the map point at each other: pointing at or focusing a row rings its cells on the map with the full ring and no tail, pointing at a choice of the aim rings the cells it would rank first, and selecting a cell rings the rows that act on it. By keyboard the map is one stop in the tab order; the arrows walk its cells, Enter or Space does what a click does, focus previews as pointing does and draws the focus ring, never the pencil's, and a cell focused off the edge of a zoomed-in map is panned into view. A building is placed from either side: the kind and then the cell, or the cell and then the kind (`here` on the kind's button, `Place` in the Inspector). No tooltip, no floating card, no legend.",
         "section": "components"
       },
       {
         "name": "The Motion Rule",
-        "body": "Three layers and nothing else, and nothing idles. *Simulation*: bee marks travel between posts and stand still at them. *Flourish*: one short mark for a change on the map, under 600 ms and never looping: a cell taken, by either side, waggles once (520 ms); a building rises (480 ms) or is lost (540 ms); her heart falls, a ring widening (560 ms) as her sigil sinks (540 ms). *Response*: a struck cell's line grows or shrinks along the hexagon (400 ms); a pencil ring is drawn on (180 ms on the map, 160 ms round a control or a row); `Fit` glides (200 ms). Things arrive easing out; only what sinks or is lost eases in. No shimmer, breathing, glow or flash. Under reduced motion each is an instant swap.",
+        "body": "Every motion is something happening; nothing moves for decoration, and nothing loops without a cause in the simulation. *Simulation*: bee marks travel between posts at about a cell a second. At its post a mark moves only on a beat (`src/ui/beats.ts`), once each time: a soldier or a champion in a line jabs across its edge in a step in which the cell across it lost hold (300 ms); a builder taps in a step in which work rose on its cell (280 ms); a worker swells each time its cell has made another coin of honey, and a nurse each coin of bees hatched (420 ms), a coin being 1 or the least power of ten the cell takes two seconds or longer to make. A step beats no sooner than 900 ms after the last, so play faster than the clock skips beats and never queues them. Soldiers that harry strike nothing and stand still. *Change*: one short mark for a change on the map, under 600 ms and never looping: a cell won turns honey from the edge it was struck across (520 ms) and one ring in honey goes out (560 ms); a cell lost drains to her hue from the edge nearest her heart (520 ms); a building rises (480 ms) or is lost (540 ms); her heart falls, a ring widening (560 ms) as her sigil sinks (540 ms). *Response*: a struck cell's line grows or shrinks along the hexagon (400 ms); a pencil ring is drawn on (180 ms on the map, 160 ms round a control or a row); `Fit` glides (200 ms). Things arrive easing out; only what sinks or is lost eases in. No shimmer, breathing, glow or flash. Under reduced motion each is still, or an instant swap.",
+        "section": "components"
+      },
+      {
+        "name": "The Row Rule",
+        "body": "One grammar for the four groups. A row is five places on one line: its mark (1.125rem), its name with a small tag after it (5.5rem), a bar, its count (4.5rem) and its steps (4.75rem), in columns every row shares, so the names, the bars and the counts each read down the panel and an absent control leaves its place empty. A row says in its accessible name what its marks show, as a readout (`Soldiers · 40% · 46 · strike 2.8/s · the front can use 46`). A row with no bar keeps the mark's and the name's places and lays the rest out its own way.",
         "section": "components"
       },
       {
@@ -594,16 +620,17 @@
       "Do check every mark on both sheets, at 1280×800, at the size the map draws it.",
       "Do express a control's state with The State Rule.",
       "Do say the side in words wherever it is named.",
-      "Do set every changing number in the `name · number · effect` shape, in a slot as wide as its longest run.",
+      "Do set every changing number in the `name · number · effect` shape, in a slot as wide as its longest run; in the panel the row's marks and bars show it and the row's accessible name says it.",
+      "Do give a new row of the panel the five places (The Row Rule), and put honey's mark before a new price.",
       "Do keep every action reachable by keyboard, and every motion an instant swap under reduced motion."
     ],
     "donts": [
       "Don't use hue for state, emphasis, warning or decoration, or give anything but the hive and the shell a hue.",
       "Don't write a word on the map, or a fifth number.",
       "Don't add a shadow, a gradient, a glow, a blur or a surface behind a group.",
-      "Don't box a group. The Inspector is the one box.",
+      "Don't box a group. The Inspector's card is the one box.",
       "Don't add a tooltip, a floating card, explanatory text on hover or a legend over the map. Pointing at a cell previews it in the fixed Inspector and a click selects it (The Pointing Rule); the Grimoire is the key.",
-      "Don't animate what isn't changing, loop anything, or run a flourish of 600 ms or more.",
+      "Don't move anything for decoration, loop anything without a cause in the simulation, or run a change's mark for 600 ms or more.",
       "Don't draw a face, a mascot or scenery.",
       "Don't copy a sigil from an occult source or another game.",
       "Don't add a second text face, an italic, or a colour outside the tokens.",

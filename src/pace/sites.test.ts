@@ -20,11 +20,14 @@ describe('where the plain player places a comb', () => {
     expect(siteFor({ ...s, sites: { '0,1': 'comb' } }, 'comb')).toBe('1,-1');
   });
 
-  it('breaks ties toward the rally marker, then by key', () => {
+  it('breaks ties toward the rally marker while the aim is rally, then by key', () => {
     const s = crafted({ '1,0': { yield: 4 }, '1,-1': { yield: 4 } });
     expect(siteFor(s, 'comb')).toBe('1,-1');
     // From 2,1 along the ground: 1,0 is 2 cells, 1,-1 is 3.
-    expect(siteFor(acted(s, { type: 'setRally', rally: '2,1', at: 0 }), 'comb')).toBe('1,0');
+    const marked = acted(s, { type: 'setRally', rally: '2,1', at: 0 });
+    expect(siteFor(marked, 'comb')).toBe('1,0');
+    // Under any other aim the marker has no effect (ADR 0025): by key again.
+    expect(siteFor(acted(marked, { type: 'setAim', aim: 'heart', at: 0 }), 'comb')).toBe('1,-1');
     // Plain ground when no deposit is free.
     expect(siteFor({ ...s, buildings: { '1,0': 'comb', '1,-1': 'comb' } }, 'comb')).toBe('0,1');
   });

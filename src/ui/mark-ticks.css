@@ -6,7 +6,7 @@
  * thumb's width wider than the bar, so the tick stands on the bar's scale
  * from end to end; the row's height is its target.
  */
-:is(.bees, .front) .mark-row .bar .tick-range {
+.mark-row .bar .tick-range {
   --thumb: 0.875rem;
   position: absolute;
   top: 50%;
@@ -22,17 +22,17 @@
   cursor: ew-resize;
 }
 
-:is(.bees, .front) .mark-row .bar .tick-range::-webkit-slider-runnable-track {
+.mark-row .bar .tick-range::-webkit-slider-runnable-track {
   height: 100%;
   background: none;
 }
 
-:is(.bees, .front) .mark-row .bar .tick-range::-moz-range-track {
+.mark-row .bar .tick-range::-moz-range-track {
   height: 100%;
   background: none;
 }
 
-:is(.bees, .front) .mark-row .bar .tick-range::-webkit-slider-thumb {
+.mark-row .bar .tick-range::-webkit-slider-thumb {
   -webkit-appearance: none;
   box-sizing: border-box;
   width: var(--thumb);
@@ -43,7 +43,7 @@
   background: linear-gradient(var(--ink), var(--ink)) center / 2.5px 100% no-repeat;
 }
 
-:is(.bees, .front) .mark-row .bar .tick-range::-moz-range-thumb {
+.mark-row .bar .tick-range::-moz-range-thumb {
   box-sizing: border-box;
   width: var(--thumb);
   height: 0.9375rem;
@@ -53,27 +53,27 @@
 }
 
 /* Unavailable: the tick stays where it is, thinner and in soft ink. */
-:is(.bees, .front) .mark-row .bar .tick-range:disabled {
+.mark-row .bar .tick-range:disabled {
   border: 0;
   background: none;
   cursor: default;
 }
 
-:is(.bees, .front) .mark-row .bar .tick-range:disabled::-webkit-slider-thumb {
+.mark-row .bar .tick-range:disabled::-webkit-slider-thumb {
   border: 0;
   background: linear-gradient(var(--soft), var(--soft)) center / 1.5px 100% no-repeat;
 }
 
-:is(.bees, .front) .mark-row .bar .tick-range:disabled::-moz-range-thumb {
+.mark-row .bar .tick-range:disabled::-moz-range-thumb {
   border: 0;
   background: linear-gradient(var(--soft), var(--soft)) center / 1.5px 100% no-repeat;
 }
 
 /* Pointed at: the pencil's line round the tick's bar, in place of a field's outline. */
-:is(.bees, .front) .mark-row .bar .tick-range:not(:disabled, :focus-visible):hover {
+.mark-row .bar .tick-range:not(:disabled, :focus-visible):hover {
   outline: 0;
 }
 
-:is(.bees, .front) .mark-row .bar .tick-range:focus-visible {
+.mark-row .bar .tick-range:focus-visible {
   outline-offset: -0.25rem;
 }
