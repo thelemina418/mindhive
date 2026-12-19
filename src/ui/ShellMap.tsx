@@ -28,7 +28,7 @@
  * ring, which is never the pencil's, and pans it into view when the map is
  * zoomed in past it (`reveal`).
  * Every motion is something happening (ADR 0025): a mark moves as its bees
- * do their work (`beats.ts`, `BeeMarks`), and a cell that changes side turns
+ * do their work (`work.ts`, `BeeMarks`), and a cell that changes side turns
  * to its new ground from the edge the change came across (`flourish.ts`,
  * `MapFlourish`). Nothing else moves, and under reduced motion nothing does.
  * Cells and marks carry data attributes (`data-cell`, `data-struck` on a
@@ -44,7 +44,7 @@ import type { Signal } from '@preact/signals';
 import { useEffect, useRef } from 'preact/hooks';
 import { affects, depthOf, HEART, heartOf, mapCells, shellOf, type BuildingKind, type GameState, type Shell } from '../engine/engine';
 import { Arrows, strikesAt } from './Arrows';
-import { beat, type Beats } from './beats';
+import { workOf, type Work } from './work';
 import { BeeMarks } from './BeeMarks';
 import { CellMarks } from './CellMarks';
 import { flourish, type Flourishes } from './flourish';
@@ -106,9 +106,12 @@ export function ShellMap({ state, selected, wall, onCell = (key) => (selected.va
   const swarmRef = useRef<Swarm | null>(null);
   // No hive has landed in the bivouac: no marks are settled, and none are kept for the attempt.
   const swarm = (swarmRef.current = faint ? null : settle(swarmRef.current, state, now / 1000));
-  // What the bees were last seen doing: a mark moves only as its bees' work lands.
-  const beatsRef = useRef<Beats | null>(null);
-  const beats = (beatsRef.current = faint ? null : beat(beatsRef.current, state, now));
+  // What the bees are doing while the hive plays: those at work move in a slow wave.
+  // Read once a step of the simulation, never once a frame.
+  const workRef = useRef<{ key: string; work: Work | null } | null>(null);
+  const workKey = faint ? '' : `${shellOf(state).id}:${state.hive.played}:${state.session.mode}:${state.session.paused}`;
+  if (workRef.current?.key !== workKey) workRef.current = { key: workKey, work: faint ? null : workOf(state) };
+  const work = workRef.current.work;
   const flourishRef = useRef<Flourishes | null>(null);
   const flourishes = (flourishRef.current = faint ? null : flourish(flourishRef.current, state, now));
   const shell = shellOf(state);
@@ -266,7 +269,7 @@ export function ShellMap({ state, selected, wall, onCell = (key) => (selected.va
             ))}
           </g>
         )}
-        {swarm && <BeeMarks swarm={swarm} beats={beats} under={reading.plan?.lead ? fill(reading.plan.lead) : undefined} />}
+        {swarm && <BeeMarks swarm={swarm} work={work} under={reading.plan?.lead ? fill(reading.plan.lead) : undefined} />}
       </svg>
       <div class="map-tools">
         <button type="button" class="fit" onClick={() => glideTo(nav, FIT)}>

@@ -9,7 +9,7 @@
  * between them over held ground, at about a cell a second. A new mark appears
  * where coins were changed (a mark of its caste just removed) or at the Heart,
  * never anywhere it couldn't have walked to. At its post a mark stands still
- * but for what its bees do (`beats.ts`). Pure: the UI hands in the time.
+ * but for what its bees do (`work.ts`). Pure: the UI hands in the time.
  */
 import { axialOf, bees, championPostNow, hexDistance as distance, HEART, heartOf, neighbours, posts, shellOf, strikePlanOf, type Cell, type GameState, type Shell } from '../engine/engine';
 import { centre } from './geometry';

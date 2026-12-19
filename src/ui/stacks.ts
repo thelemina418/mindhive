@@ -44,7 +44,7 @@ export interface Aims {
 
 export const NO_AIMS: Aims = { lines: new Map(), harry: new Map() };
 
-/** A mark a post wants: its caste and tier, its place from the cell's centre, the way it faces (degrees clockwise from east: a dart is turned to it, and a line's marks jab that way), the size it is drawn at, and her cell it strikes at (null in the middle and across the edge). */
+/** A mark a post wants: its caste and tier, its place from the cell's centre, the way it faces (degrees clockwise from east: a dart is turned to it, and a line's marks lean that way), the size it is drawn at, and her cell it strikes at (null in the middle and across the edge). */
 export interface Want {
   readonly post: string;
   readonly caste: Caste;
