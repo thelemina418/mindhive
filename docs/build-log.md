@@ -6855,3 +6855,11 @@ The author's playtest of the second pass found the bees' beats, a jab, a tap or 
 - **A pause holds the waves** (`data-paused` on the marks' group, `animation-play-state: paused`) instead of snapping them to rest.
 - **Frame cost** (headless Chromium, software rendering, 1440×900, 600 frames): Propylaia in focus, 17 marks moving: median 16.7 ms, 95th centile 16.8 ms. Marks cloned to 320 moving: 16.7 / 16.8 ms, 12 frames over 33 ms. To 600: 16.7 / 33.4 ms, 103 over 33 ms. To 1 200: 33.3 / 50 ms. Late Lilith draws about 320 marks and not all move; past about 500 moving marks a cap would be wanted.
 - **Words.** `DESIGN.md`'s Motion Rule and its copies, `.impeccable/design.json`'s motion tokens (`lean`, `rock`, `swell`, `pause` in place of `jab`, `tap`, `swell`, `beat-gap`), and the Grimoire's line on the map's motion say the same.
+
+### The soldiers slowed, the champions still, the builders bob
+
+The author's second look at the waves: the soldiers' ripple was right in kind but too quick; champions are not soldiers and should not move with them; the builders' rock did not read.
+
+- **Soldiers**: a full wave in 6 s (was 3.6 s). Each line's marks are ranked along the line (`lineRanks`, across the way they face), and each leans in `STAGGER` (0.45 s) after the one beside it, so the gap is the same however tightly a crowded line is packed. Harriers get the same lean; they never moved before, because the fill that draws them hollow replaced the style that carried their motion.
+- **Champions** keep still.
+- **Builders** bob up and down (0.35 down to 0.55 up, map units, 3.2 s a wave) in place of the ±9° rock. The author expects to iterate on this one.
