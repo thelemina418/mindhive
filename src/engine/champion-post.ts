@@ -1,7 +1,7 @@
 /**
  * Where the champions stand and what they add (spec 04, The tended hive,
- * Building kinds): they go together to where the push points, the held cell
- * beside the push's first cell whose warmth reaches the most of that cell's
+ * Building kinds): they go together to where the aim points, the held cell
+ * beside the aim's first cell whose warmth reaches the most of that cell's
  * edges, and each edge of the cell they stand on and of the held cells
  * beside it takes one more soldier for each champion, an edge into a close
  * elite none (`championEdges`). The strike across the edges adds it to each
@@ -33,7 +33,7 @@ export const closedIn =
     edgeCap(shell, cells, key) < TUNING.castes.perEdge;
 
 /**
- * The held cell the champions stand on, beside `lead`, the push's first cell:
+ * The held cell the champions stand on, beside `lead`, the aim's first cell:
  * the one whose warmth reaches most of `lead`'s edges (the warmths of the
  * held cells beside `lead` that are it or beside it, added up), then the
  * warmest, then by key. Null with no held cell beside it.
@@ -58,7 +58,7 @@ export const championEdges =
 export const championsAtWork = (state: Pick<GameState, 'hive' | 'buildings' | 'buildingLevels' | 'planetTime'>): number =>
   Math.min(state.hive.champions, TUNING.armoury.room * levelsOf(state.buildings, state.buildingLevels, 'armoury') + optionsHeld(state).champions);
 
-/** The strike's hook (`StrikeInput.extra`): for the push's first cell `lead`, the soldiers `champions` add across each edge of the front, standing beside it (`championPost`), close elites taking none. */
+/** The strike's hook (`StrikeInput.extra`): for the aim's first cell `lead`, the soldiers `champions` add across each edge of the front, standing beside it (`championPost`), close elites taking none. */
 export const championsAt =
   (shell: Shell, cells: Cells, warmth: Warmth, champions: number) =>
   (lead: string | null): EdgeExtra =>
@@ -72,11 +72,11 @@ export function championsRoomIn(shell: Shell, cells: Cells, post: string | null,
   return n;
 }
 
-/** Where the champions stand now: beside the first cell of the strike's order, by the push and the rally marker. Null with no front. */
+/** Where the champions stand now: beside the first cell of the strike's order, by the aim and the rally marker. Null with no front. */
 export function championPostNow(state: GameState): string | null {
   const shell = shellOf(state);
   const cells = state.map.cells;
-  const lead = strikeOrder(shell, cells, { push: state.orders.push, rally: rallyInEffect(state), levels: state.levels })[0];
+  const lead = strikeOrder(shell, cells, { aim: state.orders.aim, rally: rallyInEffect(state), levels: state.levels })[0];
   return lead === undefined ? null : championPost(shell, cells, warmthOf(shell, cells, state.levels), lead);
 }
 

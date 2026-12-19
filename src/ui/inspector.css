@@ -1,0 +1,348 @@
+/*
+ * The Inspector's card (#323, #368; ADR 0025, #382): the one boxed region on
+ * the sheet, always on the hive screen at one fixed size whatever it holds
+ * (The No-Shift Rule; `--inspector`, frame.css). At its left a plate in the
+ * side's colour with the side's symbol, honey for the hive's cell, paint for
+ * the Heart, her hue for hers, the sheet itself for a planet; the same symbol
+ * large and faint behind the card. The line under the heading names the side
+ * in words. With nothing selected it is blank at the same size. Imported
+ * after frame.css.
+ */
+.inspector {
+  --plate: 3.75rem;
+  position: relative;
+  isolation: isolate;
+  box-sizing: border-box;
+  height: var(--inspector);
+  padding: 0.375rem 0.75rem 0.375rem calc(var(--plate) + 0.75rem);
+  border: 1.5px solid var(--ink);
+  border-radius: 3px;
+  background: var(--ground);
+  font-size: 0.8125rem;
+  line-height: 1.125rem;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.inspector .plate {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--plate);
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  border-right: 1.5px solid var(--ink);
+  border-radius: 1.5px 0 0 1.5px;
+  background: var(--honey);
+  color: var(--on-honey);
+}
+
+.inspector .plate svg {
+  width: 3rem;
+  height: 3rem;
+}
+
+.inspector[data-side='heart'] .plate {
+  background: var(--paint);
+}
+
+.inspector[data-side='shell'] .plate {
+  background: var(--her);
+  color: var(--on-her);
+}
+
+/* A planet is no side: its symbol in ink on the sheet, as the planet row draws it. */
+.inspector[data-side='planet'] .plate {
+  background: none;
+  color: var(--ink);
+  font-size: 2.125rem;
+  line-height: 1;
+}
+
+/* The symbol again, behind the card: in the side's colour, faint, cut by the card's edge. It takes no press. */
+.inspector .ghost {
+  position: absolute;
+  inset: 0 0 0 var(--plate);
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  color: var(--honey);
+  opacity: 0.2;
+}
+
+.inspector[data-side='heart'] .ghost {
+  color: var(--paint);
+  opacity: 0.14;
+}
+
+.inspector[data-side='shell'] .ghost {
+  color: var(--her);
+  opacity: 0.14;
+}
+
+.inspector[data-side='planet'] .ghost {
+  color: var(--ink);
+  opacity: 0.07;
+  font-size: 11rem;
+  line-height: 1;
+  text-align: right;
+}
+
+.inspector .ghost svg {
+  position: absolute;
+  top: -1rem;
+  right: -0.75rem;
+  width: 11rem;
+  height: 11rem;
+}
+
+/* Blank: its outline thinned, so an empty block does not call the eye. */
+.inspector[data-empty] {
+  border-color: var(--rule);
+}
+
+.inspector-read {
+  height: 100%;
+  min-width: 0;
+}
+
+.inspector p,
+.inspector dl,
+.inspector dd {
+  margin: 0;
+}
+
+.inspector .part {
+  white-space: nowrap;
+}
+
+/* The heading, and what may be done there at its right. One height with the actions or without. */
+.inspector-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  height: 1.5rem;
+}
+
+.inspector-head,
+.inspector-under,
+.inspector-facts,
+.inspector-more {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* What is particular about the cell, the one large line of the card; its note beside it, lighter. */
+.inspector-head {
+  min-width: 0;
+  font-size: 1.1875rem;
+  font-weight: 600;
+  line-height: 1.5rem;
+}
+
+.inspector-head .note {
+  margin-left: 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 400;
+  color: var(--soft);
+}
+
+.inspector-under {
+  font-size: 0.75rem;
+  line-height: 1rem;
+  letter-spacing: 0.02em;
+  color: var(--soft);
+}
+
+/* It begins a line: its first word takes a capital (`The hive’s`), which the words themselves do not carry. */
+.inspector-under::first-letter {
+  text-transform: uppercase;
+}
+
+/* The lead: its label, a caption, with what stands beside it; its numbers at the right; its bar under them. */
+.inspector-lead {
+  margin-top: 0.4375rem;
+}
+
+.inspector-lead .lab {
+  display: flex;
+  align-items: baseline;
+  gap: 0.625rem;
+  line-height: 1rem;
+  white-space: nowrap;
+}
+
+.inspector-lead .label {
+  font-size: var(--caption);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--soft);
+}
+
+.inspector-lead .beside {
+  font-size: 0.75rem;
+  color: var(--soft);
+}
+
+.inspector-lead .value {
+  margin-left: auto;
+  font-weight: 600;
+}
+
+.inspector-lead .meter {
+  position: relative;
+  height: 0.4375rem;
+  margin-top: 0.1875rem;
+  background: color-mix(in srgb, var(--ink) 13%, transparent);
+}
+
+.inspector-lead .meter i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: var(--ink);
+}
+
+/* The facts, on one line: a label in soft ink, its value heavier beside it. */
+.inspector-facts,
+.inspector-more {
+  display: flex;
+  gap: 0.875rem;
+  margin-top: 0.4375rem;
+}
+
+.inspector-more {
+  margin-top: 0;
+}
+
+/* With no lead (a held cell at its top level), the facts stand off the heading as the lead would. */
+.inspector-under + .inspector-facts {
+  margin-top: 0.5rem;
+}
+
+.inspector .fact {
+  flex: none;
+  display: flex;
+  gap: 0.3125rem;
+}
+
+.inspector-more .fact {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+.inspector .fact dt {
+  flex: none;
+  color: var(--soft);
+}
+
+.inspector .fact dd {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: 600;
+}
+
+/* What may be done on the cell, in tending. */
+.inspector-actions {
+  flex: none;
+  display: flex;
+  gap: 0.375rem;
+}
+
+.inspector-actions button,
+.inspector-place button {
+  height: 1.5rem;
+  padding: 0 0.5rem;
+  font-size: 0.8125rem;
+  white-space: nowrap;
+}
+
+/* On the sheet's ground, so the symbol behind the card never runs through a control's words. */
+.inspector-actions button,
+.inspector-place button {
+  background: var(--ground);
+}
+
+.inspector-actions button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3125rem;
+}
+
+.inspector .pennant {
+  flex: none;
+}
+
+/* The cell first, then the kind (#369): the card's foot, each kind the cell would take. */
+.inspector-place {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  margin-top: 0.25rem;
+}
+
+.inspector-place .label {
+  margin-right: 0.125rem;
+  color: var(--soft);
+}
+
+/* Hekate's lines, in the Inspector's block while it is blank. */
+.inspector.hekate {
+  padding-left: 0.875rem;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
+
+.inspector.hekate .inspector-read {
+  overflow-y: auto;
+}
+
+.inspector.hekate p + p {
+  margin-top: 0.25rem;
+}
+
+/* A wide window, from 1088 px (frame.css): the card at the band's left, at its one width. */
+@media (min-width: 68rem) and (min-height: 37.5rem) {
+  .inspector {
+    width: min(32rem, 100% - 5rem);
+  }
+}
+
+/* A phone, or a short window: under the map at one height selected or not; a card longer than it scrolls. Its actions wrap under the heading. */
+@media not ((min-width: 48rem) and (min-height: 37.5rem)) {
+  .inspector {
+    --plate: 2.75rem;
+    height: 11.5rem;
+  }
+
+  .inspector .plate svg {
+    width: 2rem;
+    height: 2rem;
+  }
+
+  .inspector-read {
+    overflow-y: auto;
+  }
+
+  .inspector-top {
+    height: auto;
+    min-height: 1.5rem;
+    flex-wrap: wrap;
+  }
+
+  .inspector-head,
+  .inspector-under {
+    white-space: normal;
+  }
+
+  .inspector-facts {
+    flex-wrap: wrap;
+    row-gap: 0;
+  }
+
+  .inspector-actions button,
+  .inspector-place button {
+    height: 2rem;
+  }
+}

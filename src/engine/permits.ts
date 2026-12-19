@@ -11,7 +11,7 @@ import { showsOpening } from './opening';
 import { showsCarried } from './carried';
 import { showsBeganAgain } from './began-again';
 import { mayRead } from './grimoire';
-import { mayPush } from './orders';
+import { mayAim } from './orders';
 import { mayOnlyUsable, mayCastes, mayFirst, mayMoveBees, mayWant } from './caste-mix';
 import { mayRally } from './rally';
 import { mayMove, mayPlace, mayTakeDown } from './placement';
@@ -95,7 +95,7 @@ const RULES: { readonly [T in Action['type']]: Rule<T> } = {
   setWant: { waits: TENDING, legal: (s, a) => mayWant(s, a.caste, a.want) },
   setFirst: { waits: TENDING, legal: (s, a) => mayFirst(s, a.caste) },
   moveBees: { waits: TENDING, legal: (s, a) => mayMoveBees(s, a.caste, a.bees) },
-  setPush: { waits: TENDING, legal: (s, a) => mayPush(s, a.push) },
+  setAim: { waits: TENDING, legal: (s, a) => mayAim(s, a.aim) },
   setRally: { waits: TENDING, legal: (s, a) => mayRally(s, a.rally) },
   place: { waits: TENDING, legal: (s, a) => mayPlace(s, a.kind, a.cell) },
   moveBuilding: { waits: TENDING, legal: (s, a) => mayMove(s, a.from, a.to) },

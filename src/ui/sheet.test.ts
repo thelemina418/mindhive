@@ -96,7 +96,7 @@ describe('the sheet’s colours (ADR 0024; #366)', () => {
 });
 
 describe('no colour or face of the old look is left (ADR 0024; #366)', () => {
-  const sheets = ['style.css', 'controls.css', 'fonts.css', 'layout.css', 'frame.css', 'map.css', 'map-bees.css', 'map-motion.css', 'panels.css', 'session-view.css', 'buildings.css', 'bivouac.css', 'session.css', 'report.css', 'almanac.css', 'habits.css', 'dayview.css', 'grimoire.css'];
+  const sheets = ['style.css', 'controls.css', 'fonts.css', 'layout.css', 'frame.css', 'inspector.css', 'map.css', 'map-bees.css', 'map-motion.css', 'panels.css', 'mark-rows.css', 'session-view.css', 'buildings.css', 'bivouac.css', 'session.css', 'report.css', 'almanac.css', 'habits.css', 'dayview.css', 'grimoire.css'];
 
   it('every stylesheet the page loads is one of these', () => {
     const loaded = [...readFileSync(join(import.meta.dirname, '../main.tsx'), 'utf8').matchAll(/^import '\.\/ui\/([\w-]+\.css)';$/gm)].map((m) => m[1]!);

@@ -31,7 +31,7 @@ function standing(): GameState {
     { type: 'train', at },
     { type: 'buyLevel', kind: 'stingers', at },
     { type: 'setCastes', soldiers: 50, at },
-    { type: 'setPush', push: 'heart', at },
+    { type: 'setAim', aim: 'heart', at },
     { type: 'setRally', rally: '9,0', at },
   );
   const more = savedMore(tended, 10);

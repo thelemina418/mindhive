@@ -84,6 +84,8 @@ describe('the Strength group (spec 05, Made exact #343; #368)', () => {
     expect(rows(app.root)).toEqual(['Foragers · 0 · honey +5%', 'Craft · 0 · building +5%', 'Stingers · 0 · strike +5%', 'Brood · 0 · hatching +5%', 'Wax processing · 0 · wax +5%']);
     // On Lilith: 88 a level, written beside each row; 88 + 132 + 198 + 297 + 446 for five; 160 honey covers one.
     expect([...panel(app.root)!.querySelectorAll('.strength-price')].map((p) => text(p))).toEqual(['88 honey', '88 honey', '88 honey', '88 honey', '88 honey']);
+    // Honey is drawn before each price (#384), a cell of comb, and said in words.
+    expect(panel(app.root)!.querySelectorAll('.strength-price .honey-mark[aria-hidden="true"]')).toHaveLength(5);
     // One, five, and all the honey covers (#368): each button's name says its price.
     const each = [
       ['1', false],
@@ -148,15 +150,15 @@ describe('the Strength group (spec 05, Made exact #343; #368)', () => {
     expect(inspectorText(app.root)?.join(' | ')).toContain(`Strike · ${perSecond(strike * 1.05)}`);
   });
 
-  it('builds faster with craft in the Inspector’s level line', () => {
+  it('builds faster with craft in the Inspector’s lead', () => {
     const app = play();
     const [built] = buildersNow(app.host.state.value);
     app.selected.value = built!.key;
     app.pass(16);
-    expect(inspectorText(app.root)?.join(' | ')).toMatch(/Level · 0 · 0 \/ 150 · 2 builders · 2\/s/);
+    expect(inspectorText(app.root)?.join(' | ')).toContain('To level 1 · 0 / 150 · 2 builders · 2/s');
     button(app.root, 'Craft').click();
     app.pass(16);
-    expect(inspectorText(app.root)?.join(' | ')).toMatch(/Level · 0 · 0 \/ 150 · 2 builders · 2.1\/s/);
+    expect(inspectorText(app.root)?.join(' | ')).toContain('To level 1 · 0 / 150 · 2 builders · 2.1/s');
   });
 
   it('hatches faster with brood in the Heart’s hatching line', () => {
@@ -183,7 +185,7 @@ describe('the Strength group (spec 05, Made exact #343; #368)', () => {
 const levelPriceNext = (state: GameState) => Math.min(...strengthReadout(state).kinds.map((k) => k.price));
 
 const plan = (root: Element) => root.querySelector('[aria-label="Build"]');
-const allowanceLine = (root: Element) => text(plan(root)?.querySelector('.allowance .order'));
+const allowanceLine = (root: Element) => text(plan(root)?.querySelector('.allowance-count'));
 const pointButton = (root: Element) => plan(root)?.querySelector<HTMLButtonElement>('button[aria-label^="Allowance point,"]') ?? null;
 
 describe('the allowance point (spec 05, UI)', () => {
@@ -202,11 +204,11 @@ describe('the allowance point (spec 05, UI)', () => {
   it('raises the allowance from 1 to 2 when clicked, and is not drawn in focus', () => {
     const app = play();
     app.session(50);
-    expect(allowanceLine(app.root)).toBe('Allowance · 0 of 1');
+    expect(allowanceLine(app.root)).toBe('0 of 1');
     pointButton(app.root)!.click();
     app.pass(16);
     expect(app.host.state.value.strength.points).toBe(1);
-    expect(allowanceLine(app.root)).toBe('Allowance · 0 of 2');
+    expect(allowanceLine(app.root)).toBe('0 of 2');
     expect(text(pointButton(app.root))).toBe('2 695 honey');
     app.host.dispatch({ type: 'beginFocus', habit: 'h1', minutes: 25, at: app.host.state.value.clock! });
     app.pass(16);

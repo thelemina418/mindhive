@@ -7,7 +7,7 @@
  * return report's start, the Grimoire and strength, which a type alone does
  * not check.
  */
-import { BUILDING_KINDS, CONCEPTS, TUNING, FLAGGED, groundOf, HEART, initialState, isPlanet, KEPT, layOut, shellById, isShare, isSheet, isShellId, isVowId, MOST_LEVELS, NO_TALLY, PUSHES, QUEEN_POWERS, STRENGTH_KINDS, TOP_LEVEL, topLevel, type BuildingKind, type GameState } from '../engine/engine';
+import { BUILDING_KINDS, CONCEPTS, TUNING, FLAGGED, groundOf, HEART, initialState, isPlanet, KEPT, layOut, shellById, isShare, isSheet, isShellId, isVowId, MOST_LEVELS, NO_TALLY, AIMS, QUEEN_POWERS, STRENGTH_KINDS, TOP_LEVEL, topLevel, type BuildingKind, type GameState } from '../engine/engine';
 import { isNum } from '../engine/num';
 
 export type Plain = Record<string, unknown>;
@@ -155,7 +155,7 @@ const grimoireFits = (grimoire: unknown): boolean =>
 /** Whether `x` is what a kept caste wants: all its room, or a whole number. */
 const isWant = (x: unknown): boolean => x === 'all' || isCount(x);
 
-/** Whether `orders` are the orders: the soldiers' share in its steps, no more soldiers than the front can use or not, what each kept caste wants and which is first, a push, a rally marker on a cell of `cells` or none, the build-up order's entries each a cell `buildings` stand on, and the training on or off. */
+/** Whether `orders` are the orders: the soldiers' share in its steps, no more soldiers than the front can use or not, what each kept caste wants and which is first, an aim, a rally marker on a cell of `cells` or none, the build-up order's entries each a cell `buildings` stand on, and the training on or off. */
 const ordersFit = (orders: unknown, cells: Readonly<Record<string, unknown>>, buildings: unknown): boolean =>
   isPlain(orders) &&
   isPlain(buildings) &&
@@ -167,7 +167,7 @@ const ordersFit = (orders: unknown, cells: Readonly<Record<string, unknown>>, bu
   typeof orders.onlyUsable === 'boolean' &&
   KEPT.every((c) => isWant(orders[c])) &&
   (KEPT as readonly unknown[]).includes(orders.first) &&
-  (PUSHES as readonly unknown[]).includes(orders.push) &&
+  (AIMS as readonly unknown[]).includes(orders.aim) &&
   (orders.rally === null || (typeof orders.rally === 'string' && Object.hasOwn(cells, orders.rally))) &&
   isWant(orders.keep);
 

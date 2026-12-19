@@ -174,7 +174,7 @@ export function marksOf(page: Page, state: GameState): readonly Mark[] {
         },
       ];
     case 'Rally marker':
-      return [{ name: 'Rally marker', reads: 'the waggle dance · a dotted figure of eight with a zigzag through it', draw: <Cell hue={hue}><Rally ghost /></Cell> }];
+      return [{ name: 'Rally marker', reads: 'a pennant · in dashed line while the aim is not rally', draw: <Cell hue={hue}><Rally ghost /></Cell> }];
     case 'Front':
       return [
         {

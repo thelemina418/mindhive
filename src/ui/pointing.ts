@@ -12,9 +12,8 @@
  *   nurses       the nurseries
  *   builders     the cells being built up
  *   champions    where the champions stand
- *   push         the cells the chosen push ranks first (`FIRST`)
- *   push:<word>  the cells that word would rank first
- *   rally        the rally marker's cell
+ *   aim          the cells the aim in effect ranks first (`FIRST`)
+ *   aim:<word>   the cells that word would rank first
  *   keep         the hive's cells of the front, whose walls are kept
  *   kind:<kind>  where that kind stands, and its sites
  *   level:<cell> the building on that cell, in the build-up order
@@ -24,11 +23,11 @@
  * `rowsOn` are pure.
  */
 import { useSignal, type Signal } from '@preact/signals';
-import { bees, buildersNow, championPostNow, HEART, hiveFront, kindsHeld, PUSHES, rallyInEffect, shellOf, strikeOrder, strikePlanOf, type BuildingKind, type GameState, type Push } from '../engine/engine';
+import { bees, buildersNow, championPostNow, HEART, hiveFront, kindsHeld, AIMS, rallyInEffect, shellOf, strikeOrder, strikePlanOf, type BuildingKind, type GameState, type Aim } from '../engine/engine';
 import { counts } from './marks';
 
 /** A row of the tending panel that acts on cells. */
-export type Row = 'soldiers' | 'workers' | 'nurses' | 'builders' | 'champions' | 'push' | `push:${Push}` | 'rally' | 'keep' | `kind:${BuildingKind}` | `level:${string}`;
+export type Row = 'soldiers' | 'workers' | 'nurses' | 'builders' | 'champions' | 'aim' | `aim:${Aim}` | 'keep' | `kind:${BuildingKind}` | `level:${string}`;
 
 /** What is pointed at: a cell of the map, a row of the panel, or nothing. */
 export type Pointed = { readonly cell: string } | { readonly row: Row } | null;
@@ -68,14 +67,14 @@ export function byKeyboard(el: Element): boolean {
   }
 }
 
-/** How many of the front's cells a push is said to rank first. */
+/** How many of the front's cells an aim is said to rank first. */
 export const FIRST = 3;
 
-/** The cells `push` ranks first on the front now, the rally marker's pull in it. */
-const ranksFirst = (state: GameState, push: Push): string[] =>
-  strikeOrder(shellOf(state), state.map.cells, { push, rally: rallyInEffect(state), levels: state.levels }).slice(0, FIRST);
+/** The cells `aim` ranks first on the front now: under `rally`, those nearest the marker in effect. */
+const ranksFirst = (state: GameState, aim: Aim): string[] =>
+  strikeOrder(shellOf(state), state.map.cells, { aim, rally: rallyInEffect(state), levels: state.levels }).slice(0, FIRST);
 
-const isPush = (word: string): word is Push => (PUSHES as readonly string[]).includes(word);
+const isAim = (word: string): word is Aim => (AIMS as readonly string[]).includes(word);
 
 /** The cells of `state` whose building or site is of `kind`. */
 const standing = (state: GameState, kind: string): string[] => [...Object.entries(state.buildings), ...Object.entries(state.sites)].filter(([, k]) => k === kind).map(([key]) => key);
@@ -86,7 +85,7 @@ export function cellsOf(state: GameState, row: Row): string[] {
   const found = ((): string[] => {
     if (row.startsWith('kind:')) return standing(state, row.slice(5));
     if (row.startsWith('level:')) return state.buildings[row.slice(6)] === undefined ? [] : [row.slice(6)];
-    if (row.startsWith('push:')) return isPush(row.slice(5)) ? ranksFirst(state, row.slice(5) as Push) : [];
+    if (row.startsWith('aim:')) return isAim(row.slice(4)) ? ranksFirst(state, row.slice(4) as Aim) : [];
     switch (row) {
       case 'soldiers':
         return strikePlanOf(state)
@@ -100,12 +99,8 @@ export function cellsOf(state: GameState, row: Row): string[] {
         return buildersNow(state).map((b) => b.key);
       case 'champions':
         return bees(state).champions > 0 ? [championPostNow(state) ?? HEART] : [];
-      case 'push':
-        return ranksFirst(state, state.orders.push);
-      case 'rally': {
-        const rally = rallyInEffect(state);
-        return rally === null ? [] : [rally];
-      }
+      case 'aim':
+        return ranksFirst(state, state.orders.aim);
       case 'keep':
         return shellOf(state).husks === null ? [] : hiveFront(state);
       default:
@@ -115,14 +110,13 @@ export function cellsOf(state: GameState, row: Row): string[] {
   return [...new Set(found)].filter((key) => cells[key] !== undefined).sort();
 }
 
-/** The rows that may act on a cell, a push's words apart: those are pointed at, and say what each would do. */
+/** The rows that may act on a cell, an aim's words apart: those are pointed at, and say what each would do. */
 const rows = (state: GameState): Row[] => [
   'soldiers',
   'workers',
   'nurses',
   'builders',
-  'push',
-  'rally',
+  'aim',
   'champions',
   'keep',
   ...kindsHeld(state).map((kind): Row => `kind:${kind}`),

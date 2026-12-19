@@ -22,7 +22,7 @@ describe('the Grimoire’s entries (spec 03, Grimoire)', () => {
       { concept: 'Bee', seen: false },
       { concept: 'Caste', seen: false },
       { concept: 'Order', seen: false },
-      { concept: 'Push', seen: false },
+      { concept: 'Aim', seen: false },
       { concept: 'Front', seen: false },
       // A new game's 160 honey and its point to place show the honey and the buildings panel.
       { concept: 'Honey', seen: false },
@@ -54,7 +54,7 @@ describe('the Grimoire’s entries (spec 03, Grimoire)', () => {
     const read = acted(fresh, { type: 'readEntry', concept: 'Heart', at: 0 });
     expect(grimoireEntries(read).find((e) => e.concept === 'Heart')!.seen).toBe(true);
     expect(hasUnseen(read)).toBe(true);
-    const all = acted(read, ...(['Cell', 'Warmth', 'Bee', 'Caste', 'Order', 'Push', 'Front', 'Honey', 'Building', 'Nursery', 'Lodge', 'Armoury', 'Comb', 'Placement', 'Site', 'Deployment', 'Allowance', 'Strength', 'Foragers', 'Craft', 'Brood', 'Stingers', 'Shell', 'Elite', 'Propylaia'] as const).map((concept) => ({ type: 'readEntry' as const, concept, at: 0 })));
+    const all = acted(read, ...(['Cell', 'Warmth', 'Bee', 'Caste', 'Order', 'Aim', 'Front', 'Honey', 'Building', 'Nursery', 'Lodge', 'Armoury', 'Comb', 'Placement', 'Site', 'Deployment', 'Allowance', 'Strength', 'Foragers', 'Craft', 'Brood', 'Stingers', 'Shell', 'Elite', 'Propylaia'] as const).map((concept) => ({ type: 'readEntry' as const, concept, at: 0 })));
     expect(hasUnseen(all)).toBe(false);
   });
 
@@ -126,7 +126,7 @@ describe('the Grimoire’s entries (spec 03, Grimoire)', () => {
     const { shows, listedAt } = firstShown('Stall', 0, 12);
     expect(shows).toBe(10);
     expect(listedAt).toBe(shows);
-    // The cell the push points at brought down to a hold of 0.01 by hand: the soldiers take it outright in the next second, the front reads Advancing, and Stall stays listed.
+    // The cell the aim points at brought down to a hold of 0.01 by hand: the soldiers take it outright in the next second, the front reads Advancing, and Stall stays listed.
     const stalled = advanceTo(acted(advanceTo(initialState(0, 'lilith'), 0), { type: 'beginFocus', habit: null, minutes: null, at: 0 }), 12 * MIN);
     const key = strikePlanOf(stalled).lead;
     const weak = { ...stalled, map: { ...stalled.map, cells: { ...stalled.map.cells, [key!]: { ...stalled.map.cells[key!]!, hold: D(0.01) } } } };
@@ -184,6 +184,6 @@ describe('the Grimoire’s entries (spec 03, Grimoire)', () => {
       s = acted(advanceTo(acted(s, { type: 'beginFocus', habit: 'h1', minutes: 180, at: session * 180 * MIN }), at), { type: 'dismiss', at });
     }
     const ended = acted(s, { type: 'takeBreather', at: 540 * MIN });
-    expect(listed(ended)).toEqual(['Opening', 'Heart', 'Cell', 'Warmth', 'Bee', 'Caste', 'Order', 'Push', 'Front', 'Harry', 'Deposit', 'Honey', 'Building', 'Nursery', 'Lodge', 'Armoury', 'Chandlery', 'Comb', 'Placement', 'Site', 'Deployment', 'Allowance', 'Strength', 'Foragers', 'Craft', 'Brood', 'Stingers', 'Wax processing', 'Wax', 'Husk', 'Shell', 'Elite', 'Propylaia', 'Lilith', 'Focus session', 'Breather', 'Habit', 'Planet level', 'Blessing']);
+    expect(listed(ended)).toEqual(['Opening', 'Heart', 'Cell', 'Warmth', 'Bee', 'Caste', 'Order', 'Aim', 'Front', 'Harry', 'Deposit', 'Honey', 'Building', 'Nursery', 'Lodge', 'Armoury', 'Chandlery', 'Comb', 'Placement', 'Site', 'Deployment', 'Allowance', 'Strength', 'Foragers', 'Craft', 'Brood', 'Stingers', 'Wax processing', 'Wax', 'Husk', 'Shell', 'Elite', 'Propylaia', 'Lilith', 'Focus session', 'Breather', 'Habit', 'Planet level', 'Blessing']);
   });
 });

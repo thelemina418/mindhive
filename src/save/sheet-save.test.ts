@@ -35,9 +35,4 @@ describe('version 22 of the save: the sheet (ADR 0024)', () => {
     const text = JSON.stringify({ format: 'hive', version: SAVE_VERSION, revision: 1, savedAt: 0, state: encode({ ...saved(50), sheet: 'sepia' } as unknown as GameState) });
     expect(createSaveStore(fakeStorage()).importText(text).ok).toBe(false);
   });
-
-  it('writes at the version now', () => {
-    expect(SAVE_VERSION).toBe(22);
-    expect(JSON.parse(createSaveStore(fakeStorage()).exportText(saved(50))).version).toBe(22);
-  });
 });

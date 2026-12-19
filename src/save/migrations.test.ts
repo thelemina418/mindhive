@@ -160,7 +160,7 @@ describe('version 7 of the save: the orders', () => {
       { type: 'endFocus', at: 50 * MIN },
       { type: 'dismiss', at: 50 * MIN },
       { type: 'setCastes', soldiers: 70, at: 50 * MIN },
-      { type: 'setPush', push: 'heart', at: 50 * MIN },
+      { type: 'setAim', aim: 'heart', at: 50 * MIN },
       { type: 'setRally', rally: '5,-2', at: 50 * MIN },
     );
     const text = createSaveStore(fakeStorage()).exportText(state);
@@ -174,7 +174,7 @@ describe('version 7 of the save: the orders', () => {
     const wrong: GameState[] = [
       { ...fresh, orders: { ...fresh.orders, soldiers: 33 } },
       { ...fresh, orders: { ...fresh.orders, soldiers: 105 } },
-      { ...fresh, orders: { ...fresh.orders, push: 'north' as never } },
+      { ...fresh, orders: { ...fresh.orders, aim: 'north' as never } },
       { ...fresh, orders: { ...fresh.orders, rally: '99,99' } },
       { ...fresh, orders: { ...fresh.orders, rally: 7 as never } },
       { ...fresh, orders: pastUse as never },

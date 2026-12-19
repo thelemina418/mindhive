@@ -1,27 +1,33 @@
 /**
- * The Build group (spec 04, The tended hive; ADR 0024, #368), third in the
- * tending panel, shown once a point is free or any building stands or is
- * marked (`showsBuildings`): the allowance readout with the next allowance
- * point's price on its button (spec 05); one button per kind held, `nursery ·
- * 1 point`, which arms its kind for placement (drawn filled while armed).
- * While a kind is armed, each click on a cell places it (`clickCell`); Esc, a
- * second click on the kind, or a click on a cell that won't take it disarms
- * it. Then the order builders build up in: a row for each standing building
- * with a level still to build, `nursery · level 1 of 3 · 1 ordered`, its −/+
- * taking an entry out of the build-up order or putting one in. A building at
- * its top level has no row: its level is its cell's reading, in the
- * Inspector. Arming is UI state, never saved; every button waits for tending
- * like the action it leads to.
+ * The Build group (spec 04, The tended hive; ADR 0024, #368; ADR 0025, The
+ * panel is rows of marks and bars, #384), third in the tending panel, shown
+ * once a point is free or any building stands or is marked
+ * (`showsBuildings`). The allowance's count stands beside its caption, with
+ * what the planets give of it (`8 of 10 · 4 from planets`). Then:
+ *
+ * - The allowance, one row: a row of points, the spent ones filled and the
+ *   planets' drawn as diamonds, and the next point's button with its price
+ *   on it (spec 05).
+ * - One button a kind held: its map mark, its name and the points it costs.
+ *   It arms its kind for placement (drawn filled while armed): each click on
+ *   a cell then places it (`clickCell`); Esc, a second click on the kind, or
+ *   a click on a cell that won't take it disarms it. Arming is UI state,
+ *   never saved.
+ * - The build-up order (`BuildUp.tsx`).
+ *
  * A building is placed from either side (#369): the kind and then the cell,
  * as above, or the cell and then the kind. With a cell selected that would
- * take a kind, and none armed, that kind's button reads `here` before its
- * points and places it there at once. A kind and a building's row each name themselves
- * to the pointing (`useRows`): a kind rings where it stands and its sites.
+ * take a kind, and none armed, that kind's button reads `here` and places it
+ * there at once. A kind names itself to the pointing (`useRows`): it rings
+ * where it stands and its sites. Every button waits for tending like the
+ * action it leads to. What is drawn is for the eye: a kind's button says its
+ * points in words to a screen reader.
  */
 import type { Signal } from '@preact/signals';
-import { buildingLevel, buildingsReadout, levelRows, permits, strengthReadout, topLevel, waitsFor, type Action, type BuildingKind, type GameState, type Intent } from '../engine/engine';
+import { allowance, buildingsReadout, optionsHeld, permits, points, strengthReadout, waitsFor, type Action, type BuildingKind, type GameState, type Intent } from '../engine/engine';
 import { D, fmt } from '../engine/num';
-import { Readout, StepRow } from './Bees';
+import { Cost, HoneyMark, KindMark, Points } from './buildArt';
+import { BuildUp } from './BuildUp';
 import { useRows } from './PanelRows';
 import { sender } from './send';
 
@@ -40,6 +46,7 @@ export function Build({ state: s, dispatch, now, armed, selected = null }: Build
   const tending = waitsFor(s, 'place') === null;
   const send = sender(s, dispatch, now);
   const ring = useRows();
+  const planets = optionsHeld(s).allowance;
   // The cell first: with none armed, a kind the selected cell would take is placed there.
   const here = (kind: BuildingKind): Intent | null => {
     if (armed.value !== null || selected === null) return null;
@@ -48,13 +55,15 @@ export function Build({ state: s, dispatch, now, armed, selected = null }: Build
   };
   return (
     <section class="group build" aria-label="Build">
-      <h2 class="section-head">Build</h2>
-      <div class="order-row allowance">
-        <Readout r={{ name: 'Allowance', value: readout.allowance, effect: null }} />
-        <Point state={s} send={send} />
-      </div>
-      <ul class="building-kinds" role="group" aria-label="Place a building">
-        {readout.kinds.map(({ kind, points }) => {
+      <h2 class="section-head">
+        Build
+        <span class="sep"> · </span>
+        <span class="allowance-count">{readout.allowance}</span>
+      </h2>
+      <Allowance state={s} send={send} planets={planets} />
+      {/* Four kinds stand two to a line, more than four three to a line. */}
+      <ul class="building-kinds" role="group" aria-label="Place a building" data-across={readout.kinds.length > 4 ? 3 : 2}>
+        {readout.kinds.map(({ kind, points: cost }) => {
           const place = here(kind);
           return (
             <li key={kind}>
@@ -64,52 +73,39 @@ export function Build({ state: s, dispatch, now, armed, selected = null }: Build
                 aria-pressed={armed.value === kind}
                 disabled={!tending}
                 data-here={place !== null || undefined}
-                aria-label={place !== null ? `Place a ${kind} here, ${points}` : undefined}
+                aria-label={place !== null ? `Place a ${kind} here, ${cost}` : undefined}
                 onClick={() => (place !== null ? send(place) : (armed.value = armed.value === kind ? null : kind))}
                 {...ring(`kind:${kind}`)}
               >
+                <KindMark kind={kind} />
                 <span class="name">{kind}</span>
-                <span class="sep"> · </span>
-                <span class="effect">{place !== null ? `here · ${points}` : points}</span>
+                <span class="visually-hidden"> · </span>
+                {place !== null && <span class="here">here</span>}
+                <span class="visually-hidden">{place !== null ? ` · ${cost}` : cost}</span>
+                <Cost points={points(kind)} />
               </button>
             </li>
           );
         })}
       </ul>
-      <Levels state={s} send={send} />
+      <BuildUp state={s} send={send} />
     </section>
   );
 }
 
-/** The next allowance point's button, its price on it (spec 05, UI). */
-function Point({ state, send }: { state: GameState; send: (intent: Intent) => void }) {
-  const price = `${fmt(D(strengthReadout(state).point.price))} honey`;
+/** The allowance's row: its points, and the next point's button with its price on it (spec 05, UI). Its count is beside the group's caption. */
+function Allowance({ state, send, planets }: { state: GameState; send: (intent: Intent) => void; planets: number }) {
+  const { used, total } = allowance(state);
+  const price = fmt(D(strengthReadout(state).point.price));
   return (
-    <span class="steps">
-      <button type="button" aria-label={`Allowance point, ${price}`} disabled={permits(state, { type: 'buyPoint' }) !== true} onClick={() => send({ type: 'buyPoint' })}>
+    <div class="mark-row allowance">
+      <span class="name">Allowance</span>
+      <Points used={used} total={total} planets={planets} />
+      <button type="button" class="buy-point" aria-label={`Allowance point, ${price} honey`} disabled={permits(state, { type: 'buyPoint' }) !== true} onClick={() => send({ type: 'buyPoint' })}>
+        <HoneyMark />
         {price}
+        <span class="visually-hidden"> honey</span>
       </button>
-    </span>
-  );
-}
-
-/** Each standing building with a level still to build, with the build-up order's entries for it (spec 04, The tended hive, Levels). */
-function Levels({ state, send }: { state: GameState; send: (intent: Intent) => void }) {
-  const rows = levelRows(state).filter((r) => buildingLevel(state.buildingLevels, r.cell) < topLevel(state.buildings[r.cell]!));
-  if (rows.length === 0) return null;
-  return (
-    <div class="building-levels" role="group" aria-label="Build-up order">
-      {rows.map((r) => (
-        <StepRow
-          key={r.cell}
-          row={`level:${r.cell}`}
-          r={{ name: r.kind, value: r.value, effect: r.effect }}
-          s={state}
-          send={send}
-          fewer={[`Order one level fewer for the ${r.kind} at ${r.cell}`, { type: 'unorderLevel', cell: r.cell }]}
-          more={[`Order a level for the ${r.kind} at ${r.cell}`, { type: 'orderLevel', cell: r.cell }]}
-        />
-      ))}
     </div>
   );
 }

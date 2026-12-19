@@ -67,18 +67,18 @@ export const ENTRIES: Readonly<Record<Concept, Entry>> = {
       `The caste mix sets the share of soldiers, in steps of ${SHARE_STEP}%. The hive hatches toward it; bees already hatched keep their caste, so the mix moves as the brood grows.`,
     ],
   },
-  Push: {
-    title: 'Push',
+  Aim: {
+    title: 'Aim',
     body: [
-      'The order that ranks which cells of the front the soldiers strike first. Wide strikes the shallowest ground. Deposits strikes toward the nearest rich deposit. Heart strikes toward the shell’s heart.',
+      'The order that ranks which cells of the front the soldiers strike first. Wide strikes the shallowest ground. Deposits strikes toward the nearest rich deposit. Heart strikes toward the shell’s heart. Rally strikes the front nearest the rally marker.',
       'It changes nothing else: the strike is shared as before, and the shell’s heart is always worth striking.',
     ],
   },
   'Rally marker': {
     title: 'Rally marker',
     body: [
-      'One cell of the map you mark in tending, from the Inspector, or none. Soldiers favour the cells of the front near it, the nearer the more, on top of the push. It steers soldiers only; where buildings go is yours to place.',
-      'Move it or clear it in tending; it stays where you left it through every session.',
+      'One cell of hers you mark in tending, from the Inspector, or none, drawn as a pennant. Marking a cell sets the aim to rally: soldiers, and the champions with them, take the front nearest it first. Under any other aim it has no effect.',
+      'Move it or clear it in tending; it stays where you left it until its cell is taken. With no marker the aim cannot be rally.',
     ],
   },
   Front: {
@@ -90,7 +90,7 @@ export const ENTRIES: Readonly<Record<Concept, Entry>> = {
   },
   Harry: {
     title: 'Harry',
-    body: [`What soldiers do when the front has no room for them: together they slow the recovery of the cell the push points at, each by ${percent(TUNING.strike.harry)}% and never by more than ${percent(TUNING.strike.harried)}%.`],
+    body: [`What soldiers do when the front has no room for them: together they slow the recovery of the cell the aim points at, each by ${percent(TUNING.strike.harry)}% and never by more than ${percent(TUNING.strike.harried)}%.`],
   },
   Stall: {
     title: 'Stall',
@@ -142,7 +142,7 @@ export const ENTRIES: Readonly<Record<Concept, Entry>> = {
   Champion: {
     title: 'Champion',
     body: [
-      `A soldier trained for honey while an armoury, or ♂ from its level 1, has room: the first costs ${TUNING.champions.price} honey, each next ×${TUNING.champions.growth}. Champions stand beside the first cell the push points at, where the soldiers gain room for them.`,
+      `A soldier trained for honey while an armoury, or ♂ from its level 1, has room: the first costs ${TUNING.champions.price} honey, each next ×${TUNING.champions.growth}. Champions stand beside the first cell the aim points at, where the soldiers gain room for them.`,
       'In a session the hive trains one by itself whenever it can, unless you untick it under Front; in tending only `Train` does. An armoury taken down returns the champions past its room to the soldiers.',
     ],
   },

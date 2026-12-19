@@ -74,7 +74,7 @@ describe('the strike on the map (#341, #367)', () => {
     expect(drawn('mending')).toBe('path.cross circle.dotted');
   });
 
-  it('stands the soldiers that harry across the edge of the cell the push points at, hollow', () => {
+  it('stands the soldiers that harry across the edge of the cell the aim points at, hollow', () => {
     // 100 bees: 4 builders, round(40% × 96) = 38 soldiers; the front's room is 28, so 10 harry 1,1, the lead.
     const s = initialState(3);
     const root = draw({ ...s, hive: { ...s.hive, brood: 100, builders: 4, nurses: 0 } });

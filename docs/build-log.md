@@ -6544,6 +6544,131 @@ The redraw of ADR 0024 (#365), on `t3/tended-hive`.
 
 ## The second pass
 
+### #382 The Inspector is a card
+
+**Built**
+
+- **The card's model**, `src/ui/inspect.ts`: `inspection` now gives a `Readout` of `title`, `note`, `under`, `lead` (`Lead`: label, what stands beside it, numbers, and its bar's `fill`), `facts` (at most four `Row`s) and `more` (the second line). The row functions (`levelRow`, `holdRow`, `eliteRow` and the rest) are gone; `titled`, `under`, `levelLead`, `hatchingLead`, `holdLead`, `heldFacts`, `herFacts` and `second` replace them. `readoutLines`, `headLine`, `leadLine` and `inspectorLines` say the card in words. `cellLine`, which the map's names lead with, says `Cell` where it said `Ground` and `Heart` where it said `The Heart`.
+- **A planet's card**, `src/ui/inspectPlanet.ts` (`planetInspection`, `planetLines`, moved out of `inspect.ts`), in the same grammar.
+- **The card drawn**, `src/ui/InspectorCard.tsx` (`Card`, `Mark`): the plate, the symbol behind, the heading and its note, the line under it, the lead and its bar, the facts, the second line, the foot. `src/ui/Inspector.tsx` keeps the picks and the actions and hands them to it.
+- **`src/ui/Pennant.tsx`**: the rally marker's drawn flag, before `Rally` and `Clear rally`. `Rally here` is now `Rally`.
+- **`src/ui/inspector.css`**: the Inspector's styles, moved out of `frame.css` (which was at the line limit) and rewritten. `--inspector`, the card's one height, is 10rem (was 8rem), so the fullest card (a struck cell with its edges and kinds to place) fits without scrolling.
+- **`docs/spec/02-shell.md`** has the card made exact; spec 08 notes the achievements leaving the Heart's Inspector.
+
+**What each kind of cell shows**
+
+| Kind of cell | Heading, and its note | Under it | Lead and its bar | Facts (at most four) | Second line |
+| --- | --- | --- | --- | --- | --- |
+| A held cell | `Cell`, or `Deposit ×8` · `level 2` | `the hive’s · depth 3`, and on the front `on the front`, and `falls to the next husk` where its wax is short | `To level 3` · `120 / 600`, with `2 builders · 2/s` beside the label; none at the top level | `Warmth 0.61` `Workers 7/7` `Honey 0.48/s`, and on the front of a shell that sends husks `Walls 3/3` | none |
+| A building | its name (`Armoury`) · `level 1 of 3` (no note for a kind of one level) | as a held cell's, with `deposit ×8` and, at the cell's top level, `cell level 3` | `Cell level 2 → 3` · `120 / 600`; none at the top level | as a held cell's | `Gives` · `room for 1 champion` |
+| The Heart | `Heart` | `the hive’s · depth 0` | `Hatching` · `12/h`, the bar the part of the next bee hatched | `Workers 4/4` `Honey 0.40/s` `Waiting 46` `Nurses 2` | `Queen powers` · `Fecund 2 · Temenos`, once any is held |
+| Her plain cell | `Cell` | `Lilith’s · depth 5`, and `mending beside it` | `Hold` · `2 211 / 3 417` | `recovers 6.8/s` | none |
+| A deposit of hers | `Deposit ×4` | as her plain cell's | `Hold` | `recovers` | none |
+| An elite | `Stout elite`, `Close elite`, `Mending elite` | `Lilith’s · depth 10 · holds ×1.5` (`2 soldiers an edge`, `her cells beside it recover ×2`), with `deposit ×4` on one | `Hold` | `recovers` | none |
+| A struck cell | what the cell is, as above | as above | `Hold` | `Strike 21/s` `falls in 4:10` (or `won’t fall`) `recovers 6.8/s` `harried by 10` | `Edges` · `4 of 4 · 2 of 4` |
+| A site | `Armoury site` · `1 point` | `Lilith’s · depth 4 · waits for its ground` | `Hold` | as her cell's, struck or not | `Edges`, struck |
+| Her heart | her name (`Lilith’s heart`) | `depth 17` | `Hold` | as her cell's, struck or not | `Her alarm` · `0 · a husk every 240 s · takes 100 wax`, on a shell that sends husks; else `Edges`, struck |
+| A planet | its name (`Sun`) · `level 3` | `habit Writing`, or `no habit` | `To level 4` · `6 / 9 h`, its credited hours against the next level's | `Blessing harvest ×1.03` `Next level 6 · allowance +1` | `Granted` · `allowance +1 from level 3 · nectary from level 2` |
+| The bivouac's preview | as above, a held cell with no level | as above, no front | hers: `Hold`; the hive's: none | hers: `recovers`; the hive's: none | none |
+
+**Improvised**
+
+- **A held cell's fourth fact is its honey.** The ticket's example has three; the cell's honey a second was in the old workers row and is what a deposit is for.
+- **The builders on a cell stand beside the lead's label** (`To level 3 · 2 builders · 2/s`), since their work is what fills the bar; they are not a fifth fact.
+- **The lead's label is `To level 3` on a plain cell and `Cell level 2 → 3` under a building**, whose heading carries the building's own level. At the cell's top level a building says `cell level 3` under its heading; a plain cell's heading already has it.
+- **The Heart's bar is the part of the next bee hatched** (the brood's fraction), so it fills at the rate beside it.
+- **The Heart's warmth is unsaid**: it is always full.
+- **A cell's wax, and whether its walls stand**: the fact is `Walls 3/3`; `falls to the next husk` is written under the heading only when they will not stand; the wax itself is on the map, as its walls and the scaffold filling.
+- **Her alarm stays on her heart** as its second line; only what the next step brings left. Her heart's edges give way to it on a shell that sends husks.
+- **Edges are a struck cell's only.** A front cell nobody strikes showed `0 of 4 · 0 of 4`; the map's arrows are the reading of that now.
+- **What a building gives is its second line** (`Gives · room for 3 nurses`): it is the point of that cell.
+- **Achievements left the Heart's card** for the bivouac and the Grimoire, as the ticket says; spec 08 is noted.
+- **Choronzon's rule** is `rally marker scattered` under the heading, where it was a row. It still stands on every cell during her attempt, since `Rally` is drawn unavailable there and the card should say why.
+- **A site's heading is its kind and `site`** (`Armoury site`), its points the note, what it waits for under the heading.
+- **The symbol behind the card is in the side's colour** (honey, paint, her hue), as the ticket words it; the sketch drew the hive's in ink.
+- **A planet's plate is the sheet itself with the symbol in ink**: a planet is no side. Its lead is its credited hours against the next level's threshold (`6 / 9 h`), where the heading said `3 h to 4`.
+- **The actions stay at the heading's right**, as the ticket says; the sketch drew them at the card's foot, which is `Place`'s.
+- **`Clear rally` has the pennant too**: it also sets the marker.
+- **The line under the heading takes its capital from the stylesheet** (`::first-letter`), so the words in `inspectorLines` stay as they are mid-line.
+- **On a phone** the card keeps one height (11.5rem) and scrolls when a card is longer, as before.
+
+**Not done**
+
+- **The map's names** (`mapReading.ts`, `spoken`) were left to the ticket on the map's marks; they change here only through `cellLine`.
+- **A dedicated phone pass**, as before.
+
+**Pace**: not run (the ticket says so). Nothing in `TUNING` or `play` moved.
+
+**Checks**: `npm run check`, `npm test`, `npm run build`, `npm run measure -- --layout`.
+
+### #384 Build and Strength in marks and bars
+
+**Built**
+
+- **`src/ui/Build.tsx`** is the Build group in the grammar ADR 0025 gives the panel. The allowance's count stands beside the group's caption, as the engine's readout has it (`8 of 10 · 4 from planets`). Under it, one row: `Allowance`, a row of points (`Points`), the spent ones filled, the planets' the last of them and drawn as diamonds, and the next point's button, a plus, honey's mark and the price (`+ ⬢ 700`; its name still `Allowance point, 700 honey`). Then one button a kind held: its map mark, its name, the points it costs as filled dots. Up to four kinds stand two to a line, five or six three to a line.
+- **`src/ui/BuildUp.tsx`** is the build-up order, one row a building with a level still to build: its kind's map mark, its name, its level as bars (one a level it can reach: built in ink, ordered in outline, the rest a faint line), a bar of the work toward the next level, the work's numbers (`120 / 300`) once any is ordered or done, and the −/+ that take an entry out of the order or put one in. A building in the order carries its turn after its name (`1st`, `2nd`). `2 ordered` and `work 0/300` are no longer written: the outlined bars and the bar with its numbers say them. Each row keeps a line for a screen reader (`.reading`), the engine's `levelRows` line with the turn after it.
+- **`src/ui/Strength.tsx`**: one row a kind, in columns the kinds share (`subgrid`, the names' column as wide as the longest name on the shell): name, level, what a level gives small (`honey +5%`), honey's mark and the next level's price, then `1`, `5`, `All`. The dots between them are written for a screen reader alone.
+- **`src/ui/buildArt.tsx`** holds the drawings: `KindMark` (`mapArt.tsx`'s `Building` with no bars, in the ink of what it stands on), `HoneyMark`, `Points`, `Cost`, `LevelBars`, `Bar`. **`src/ui/buildings.css`** holds both groups' styles and the row (`.mark-row`: mark, name, bar, count, steps).
+- **`src/ui/Swarm.tsx`** is unchanged: royal jelly and `Swarm` keep the panel's foot.
+- Six buildings in the build-up order, five kinds, five strength kinds, the champions and the walls fit the panel at 1280×800 on Lilith with no scrolling (17 px to spare with the Bees and Front groups as #368 left them), where #372 recorded that a sixth scrolled.
+
+**Improvised**
+
+- **Strength's level is a number.** A level has no top (its price grows by half each time, without end), so a bar would have nothing to be a part of, and pips past a handful stop being countable: at level 23 the number is read at a glance and 23 pips are not. The number stands in a column of its own, right-aligned, so the kinds' levels read down.
+- **Strength's price stands beside the three buys, not on them.** Three prices on three buttons do not fit a row of the panel at 1280 px (the five and the all reach six digits). The next level's price is the row's, and each button's name says its own (`Foragers, next 5 levels, 1 161 honey`), as before.
+- **Honey has a mark**: a cell of comb filled with honey, in an ink outline, before a price (`HoneyMark`). It replaces the word `honey` after every price in the two groups. A button that cannot buy draws it empty. It is new to the look, so the last ticket's `DESIGN.md` should name it.
+- **The allowance's count is beside the caption**, where Bees has its count and Front its word, so the row's width goes to the points. A point is a dot and a planet's a diamond: shape, not colour, tells them apart, and filled or outlined tells spent from free. Many points draw closer on the one line, never onto a second.
+- **The allowance row has no mark of its own.** A dot before the name read as one more spent point. Its name stands under the buildings' names.
+- **`here` takes the place of a kind's points** on its button while the selected cell would take the kind, where it stood before them: three to a line there is no room for both, and a kind that can be placed has its point free. The button's name still says both (`Place a lodge here, 1 point`).
+- **A building's turn in the order (`1st`, `2nd`)** is not in the ticket. The rows stand in the order the buildings were placed, not the order they are built up in, and with six of them which is next was not readable. It is the tag ADR 0025 gives the caste offered a new bee first.
+- **The steps are still −/+ on the entries.** The ticket calls them "the steps that reorder it"; the engine has `orderLevel` and `unorderLevel` and no action that moves an entry, and a new one is a rule of play.
+- **The engine is untouched.** `buildingsReadout` and `levelRows` still write their lines; the panel shows the first beside the caption and keeps the second for a screen reader, and draws from the state's own numbers (`allowance`, `buildingLevels`, `orders.buildUp`, `TUNING.raising.work`).
+- **Tests** that read `Allowance · 0 of 1` in the allowance's row read the count beside the caption (`.allowance-count`) in `buildings-panel`, `strength`, `nurse`, `planets`, `column` and `disclosure`; those that read a level's line read `.reading`.
+
+**Not done**
+
+- **`panels.css` still holds the phone rule for a Strength row's `.order`**, which nothing matches now; the phone layout is in `buildings.css`. Left for the ticket that owns `panels.css` in this pass.
+- **The Bees and Front groups** are a sibling ticket's (#383). The row here follows sketch B's columns (mark, name, bar, count, steps); the two stylesheets are apart until that ticket lands.
+
+**Pace**: not run (the brief says so). Nothing in `TUNING` or `play` moved.
+
+**Checks**: `npm run check`, `npm test`, `npm run measure -- --layout`. Looked at in Chromium on both sheets at 1280×800 and 1440×900, early (Propylaia, nothing built) and late (Lilith, six buildings in the order), and at 390×844.
+
+### #383 Bees and Front in marks and bars; Push becomes Aim
+
+**Built**
+
+- **Aim, a rule of play** (`src/engine/hive-state.ts`, `orders.ts`, `rally.ts`, `strike.ts`; ADR 0025). The order is `Aim`, one of `wide`, `deposits`, `heart`, `rally` (`AIMS`); the action is `setAim`, the orders' field `aim`. The strike's order (`ranked`) pulls toward the rally marker only under `rally`, then ranks as `wide`; under the other three the marker is not read. `setRally` on a cell sets the aim to `rally`; clearing it, its cell being taken (`play`) or a new ground lacking it (`rallyOn`) takes an aim of `rally` back to `wide` (`unmarked`). `mayAim` refuses `rally` with no marker in effect, so with none set and on Choronzon; `aimInEffect` reads an aim of `rally` left there as `wide`, and the orders keep it as written, so the marker steers again past her. `ordersReadout` gives `Aim · rally · striking depth 4`, the aim in effect; `rallyReadout` and the orders' `rally` readout are gone. `strike.ts`'s `Aim` interface, a site's view of the strike, is now `Sights`.
+- **Save version 23** (`src/save/migrations.ts`, `withAim`): `orders.push` becomes `orders.aim`, `rally` where a marker is set; the Grimoire's entry read as `Push` is kept as `Aim`. The 14-to-19 migration, which writes orders through the engine, passes the push on as the aim.
+- **The Grimoire** (`grimoire.ts`, `grimoireEntries.ts`, `GrimoireMarks.tsx`): the concept `Push` is `Aim`, with rally as its fourth choice; `Rally marker` says what marking does and that it is a pennant.
+- **The pennant** (`src/ui/Pennant.tsx`): one figure, `PENNANT`, as the map's rally marker in place of the figure of eight (`frontArt.tsx`, `Rally`; `data-rally="aimed"`), drawn `quiet`, a thinner dashed line, while the aim is not rally (`mapReading.ts`, `rallyQuiet`), and as the mark on Aim's `rally` choice.
+- **The row grammar** (`src/ui/MarkRow.tsx`, `mark-rows.css`): a row is five places on one line, its mark, its name with a small tag after it, a bar, its count, its steps, the same on every row, so the bars stand in one column and an absent control leaves its place. Each row's accessible name is its readout (`Soldiers · 40% · 46 · strike 2.8/s · the front can use 46`).
+- **Bees** (`Bees.tsx`, `MixBar.tsx`, `CasteMark.tsx`): one mix bar, a segment a caste as wide as its share with its mark and count where they fit (a container query takes them out of a narrow segment); then a row a caste. The soldiers' bar is the workers and soldiers together: filled to the soldiers there are, faint on to the share asked for, notched at what the front can use, with the toggle after the name that stops the share there. A kept caste's bar carries the tick of what it is hatched to, a native slider over the bar (arrows, Home and End, a drag), its last place `all its room`; the `1st` and `2nd` tags after the two names are which is offered a new bee first, moved by choosing `2nd`.
+- **Front** (`Front.tsx`): Aim as one row of four choices, the one in effect filled, `rally` unavailable in its place with no marker in effect; pointing at a choice rings the cells it would rank first (`aim:<word>` in `pointing.ts`; the `rally` row is gone with its readout). Champions: the star, a bar of held against room, `Train 450` with the cost on the button, and the training's toggle after the name. Walls: a bar of kept against what a cell can hold, its steps, and `every` after the name. Her alarm: its number at the right, `next husk 59 s · 235 wax` small beside the name.
+- **The specs** (`docs/spec/02`, `04` to `08`) name the aim, and spec 04's tended-hive orders state the rule; `src/words.test.ts` fails on the old name in any copy, readout or identifier outside the migration.
+- **Tests**: `rally.test.ts` (the four choices, the marker without effect under the other three, an aim of rally with no marker, the marker's cell taken), `scattered.test.ts` (Choronzon), `save/aim-save.test.ts` (version 23), `orders.test.tsx`, `rally.test.tsx`, `wax.test.tsx`, `buildings-panel.test.tsx` and the disclosure tests rewritten against the rows (`mark-rows.test-helper.ts`).
+
+**Improvised**
+
+- **Clearing the marker leaves an aim that is not rally.** The ticket says clearing sets the aim to wide. Read to the letter, clearing a quiet marker under `heart` would turn the soldiers wide; here only an aim of `rally` goes back to `wide`.
+- **A caste's fill is its own**: soldiers paint, workers honey, nurses ink, builders ink hatched, champions ink dotted, the same in the mix bar and in its row, so a segment is tied to its row by fill, mark, order and number. The sketch drew every row's bar in paint.
+- **The mix bar's counts stand on a slip of the sheet**, so they read the same over every fill on both sheets.
+- **The third control of a row is a tag after its name** (the soldiers' stop, `1st`, `every`, the champions' training), which leaves the steps' place at a −/+ pair's width and the bars as long as the column allows.
+- **The tick's last place is `all its room`**, so a number equal to the room is no longer set from the panel; all the room is what that place means.
+- **`strike 2.8/s`, `striking depth 4` and `room 16` are in the rows' accessible names**, not drawn: the bar and the count carry them, and Strength's stingers row still writes the strike.
+- **The Bees caption carries no count**: the strip's is one line above it.
+- **The focus view's line of orders** reads `Soldiers 40% · Aim wide`, the rally part gone with its readout; the rest of that view is another ticket's.
+
+**Not done**
+
+- **`DESIGN.md` and `.impeccable/design-full.md`** still say "the chosen push" in two places of prose: the last ticket of the pass rewrites them.
+- **The plain player's sites** (`src/pace/sites.ts`) still break ties toward the marker in effect whatever the aim: the plain player sets no marker, and the tie-break is not the soldiers'.
+- **A phone pass** beyond checking that the rows hold at 390 px.
+
+**Pace**: not run. The plain player sets no rally marker, so its strike order is as it was.
+
+**Checks**: `npm run check`, `npm test`, `npm run build`, `npm run measure -- --layout`.
+
 ### #385 The map shows what is happening
 
 **Built**

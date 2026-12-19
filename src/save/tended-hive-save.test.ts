@@ -48,12 +48,12 @@ describe('version 19 of the save: the tended hive (#350)', () => {
     expect(loaded.hive.deployed).toEqual({ nursery: 0, lodge: 0, armoury: 0, comb: 0, chandlery: 0, nectary: 0 });
   });
 
-  it('begins it again as leaving the bivouac would: the Queen’s brood and honey, the attempt’s vows, a new caste mix with the push kept', () => {
+  it('begins it again as leaving the bivouac would: the Queen’s brood and honey, the attempt’s vows, a new caste mix with the push kept, as the aim', () => {
     const loaded = load(MID);
     // Fecund 1: 12 starting bees ×1.5 is 18, Adamant leaves the brood alone; 160 honey and no starting honey bought.
     expect(loaded.hive.brood).toBe(18);
     expect(loaded.honey).toEqual(D(160));
-    expect(loaded.orders).toEqual({ ...initialState().orders, push: 'heart' });
+    expect(loaded.orders).toEqual({ ...initialState().orders, aim: 'heart' });
     expect(loaded.temenos).toBe('none');
     // Lilith sends husks: the Heart's ring walled full, her first husk due.
     expect(loaded.walls['1,0']).toEqual({ wax: 300, scaffolds: 3 });

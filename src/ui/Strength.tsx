@@ -1,16 +1,18 @@
 /**
  * The Strength group (spec 05, Made exact #343; ADR 0024, #368), last in the
  * tending panel, shown once a level can be afforded (`showsStrength`): it
- * renders `strengthReadout`, one row per kind in the ledger's `name · number
- * · effect` form (`Foragers · 0 · honey +5%`), then the next level's price
- * and three buttons: the next level, the next `SEVERAL`, and all the honey
- * covers. Each button's name says what it buys and for how much (`Foragers,
+ * renders `strengthReadout`, one row per kind (ADR 0025, The panel is rows of
+ * marks and bars, #384): its name, its level as a number (a level has no
+ * top, so no bar or pips), what a level gives, small (`honey +5%`), then the
+ * next level's price in honey beside three buttons: the next level, the next
+ * `SEVERAL`, and all the honey covers. Each button's name says what it buys and for how much (`Foragers,
  * next 5 levels, 276 honey`). Every button buys one kind only, and asks
  * `permits`, so it is drawn disabled when the honey doesn't cover it and in
  * focus and breathers.
  */
 import { permits, SEVERAL, strengthReadout, type Action, type GameState, type LevelReadout, type Levels } from '../engine/engine';
 import { D, fmt, perSecond } from '../engine/num';
+import { HoneyMark } from './buildArt';
 import { sender } from './send';
 
 export interface StrengthProps {
@@ -44,11 +46,19 @@ export function Strength({ state: s, dispatch, now }: StrengthProps) {
       <h2 class="section-head">Strength</h2>
       <ul class="strength-kinds">
         {strengthReadout(s).kinds.map((r) => (
-          <li key={r.kind} class="strength-kind order-row">
-            <span class="strength-readout order">
-              <span class="name">{r.name}</span> · <span class="value">{r.level}</span> · <span class="effect">{`${r.effect} +${Math.round(r.adds * 100)}%`}</span>
+          <li key={r.kind} class="strength-kind">
+            <span class="strength-readout">
+              <span class="name">{r.name}</span>
+              <span class="visually-hidden"> · </span>
+              <span class="value">{r.level}</span>
+              <span class="visually-hidden"> · </span>
+              <span class="effect">{`${r.effect} +${Math.round(r.adds * 100)}%`}</span>
             </span>
-            <span class="strength-price">{honey(r.price)}</span>
+            <span class="strength-price">
+              <HoneyMark />
+              {fmt(D(r.price))}
+              <span class="visually-hidden"> honey</span>
+            </span>
             <span class="strength-buys steps">
               {buys(r).map((b) => (
                 <button key={String(b.levels)} type="button" aria-label={b.label} disabled={permits(s, { type: 'buyLevel', kind: r.kind, levels: b.levels }) !== true} onClick={() => send({ type: 'buyLevel', kind: r.kind, levels: b.levels })}>

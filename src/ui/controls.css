@@ -88,7 +88,7 @@ button:disabled {
   cursor: default;
 }
 
-/* On and waiting (the chosen push in focus): still filled, in soft ink, set inside the dashed outline. */
+/* On and waiting (the chosen aim in focus): still filled, in soft ink, set inside the dashed outline. */
 button[aria-pressed='true']:disabled {
   background-color: var(--soft);
   color: var(--ground);

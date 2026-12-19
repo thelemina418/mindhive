@@ -53,19 +53,19 @@ export function leaveBivouac(state: GameState): GameState {
  * What an attempt on `shell` under `vows` begins with, laid out from
  * `state`'s seed (spec 06, Leaving): a new attempt (`attempt`) of Fecund's
  * brood, Ascesis's smaller; Viaticum's honey beside its own; a new
- * attempt's caste mix, the push and the rally marker kept (a marker off the
+ * attempt's caste mix, the aim and the rally marker kept (a marker off the
  * new ground cleared); and Temenos's mark, unspent, if she holds it.
  * Leaving the bivouac begins one, and so does a save whose attempt was in
  * progress when the tended hive arrived (#350).
  */
-export function begin(state: { readonly map: Pick<GameState['map'], 'seed'>; readonly queen: Queen; readonly orders: Pick<Orders, 'push' | 'rally'> }, shell: ShellId, vows: readonly VowId[]): Pick<GameState, AttemptField | 'orders'> {
+export function begin(state: { readonly map: Pick<GameState['map'], 'seed'>; readonly queen: Queen; readonly orders: Pick<Orders, 'aim' | 'rally'> }, shell: ShellId, vows: readonly VowId[]): Pick<GameState, AttemptField | 'orders'> {
   const { queen } = state;
   const begun = attempt(state.map.seed, shell, startingBrood(queen) * vowBrood(vows));
   return {
     ...begun,
     honey: add(begun.honey, D(startingHoney(queen))),
-    // The caste mix starts as a new attempt's (spec 04, The tended hive, Orders); the push and the rally marker are kept.
-    orders: rallyOn({ ...DEFAULT_ORDERS, push: state.orders.push, rally: state.orders.rally }, begun.map.cells),
+    // The caste mix starts as a new attempt's (spec 04, The tended hive, Orders); the aim and the rally marker are kept.
+    orders: rallyOn({ ...DEFAULT_ORDERS, aim: state.orders.aim, rally: state.orders.rally }, begun.map.cells),
     temenos: queen.temenos > 0 ? 'unspent' : 'none',
   };
 }

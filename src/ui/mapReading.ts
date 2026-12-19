@@ -60,6 +60,8 @@ export interface CellReading {
   readonly building: { readonly kind: BuildingKind; readonly level: number } | null;
   readonly site: BuildingKind | null;
   readonly rally: boolean;
+  /** Whether the rally marker here is quiet: the aim is not rally, so it steers nothing (ADR 0025). */
+  readonly rallyQuiet: boolean;
   /** A cell of hers struck, or short of its hold: its traces. */
   readonly struck: Struck | null;
   /** The strike on it in hold a second: 0 on a cell not struck. */
@@ -151,6 +153,7 @@ export function readMap(state: GameState, faint = false): MapReading {
       building: state.buildings[key] ? { kind: state.buildings[key], level: buildingLevel(state.buildingLevels, key) } : null,
       site: state.sites[key] ?? null,
       rally: rally === key,
+      rallyQuiet: rally === key && state.orders.aim !== 'rally',
       struck: !held && !faint && (strike > 0 || hold < WHOLE) ? { strike: strike / most, recovery: (c?.recovery ?? 0) / most, hold } : null,
       strike,
       falls: steps,
@@ -197,7 +200,7 @@ export function spoken(state: GameState, map: MapReading, key: string): string {
   if (c.elite) out.push(`elite, ${c.elite}`);
   if (c.building) out.push(`${c.building.kind}, level ${c.building.level}`);
   if (c.site) out.push(`site, ${c.site}`);
-  if (c.rally) out.push('the rally marker');
+  if (c.rally) out.push(c.rallyQuiet ? 'the rally marker, not aimed at' : 'the rally marker');
   if (c.struck) {
     if (c.struck.hold < WHOLE) out.push(`hold ${Math.round(c.struck.hold * 100)}%`);
     if (c.strike > 0) out.push(c.falls === null ? 'struck, holding' : `struck, falls in ${timer(c.falls)}`);

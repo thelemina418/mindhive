@@ -1,14 +1,16 @@
 /**
- * The rally marker (spec 04, Orders): one cell of the map, or none, set in
- * tending. Soldiers favour front cells near it (its pull is in `pushKey`).
- * It steers soldiers only (ADR 0018); the plain player's sites break their
- * ties toward it (`src/pace/sites.ts`). Pure.
+ * The rally marker (spec 04, Orders; ADR 0025): one cell of the map, or
+ * none, set in tending. It is one of the aim's four choices: while the aim
+ * is `rally`, soldiers and champions take the front nearest it first (the
+ * strike's order, `strike.ts`); under any other aim it has no effect.
+ * Marking a cell sets the aim to `rally`. It steers soldiers only (ADR
+ * 0018); the plain player's sites break their ties toward it
+ * (`src/pace/sites.ts`). Pure.
  */
-import { byKey, front } from './front';
-import { depthOf, distance } from './map';
-import { CHORONZON, shellOf, type Shell } from './shells';
-import { TUNING } from './tuning';
-import type { GameState, OrderReadout } from './state';
+import { byKey } from './front';
+import { distance } from './map';
+import { CHORONZON, type Shell } from './shells';
+import { unmarked, type Aim, type GameState } from './state';
 
 /** Whether the shell is Choronzon, who scatters the rally marker (spec 08): the only shell rule in the game. */
 export const scattered = (state: GameState): boolean => state.ladder.shell === CHORONZON;
@@ -31,18 +33,11 @@ export const byRally =
     (rally === null ? 0 : distance(shell, a, rally) - distance(shell, b, rally)) || byKey(a, b);
 
 /**
- * The rally readout (spec 04, Orders): the marker's depth and how many front
- * cells lie within `rally.near` of it (`Rally · depth 5 · 2 front cells
- * near`), or `Rally · none`; on Choronzon `Rally · scattered by Choronzon`.
+ * The aim in effect (ADR 0025): the orders' aim, but `wide` for an aim of
+ * `rally` with no marker in effect (none set, or on Choronzon). The orders
+ * keep the aim as written, so the marker steers again when she is left.
  */
-export function rallyReadout(state: GameState): OrderReadout {
-  if (scattered(state)) return { name: 'Rally', value: 'scattered by Choronzon', effect: null };
-  const rally = rallyInEffect(state);
-  if (rally === null) return { name: 'Rally', value: 'none', effect: null };
-  const shell = shellOf(state);
-  const near = front(state).filter((key) => distance(shell, key, rally) <= TUNING.rally.near).length;
-  return { name: 'Rally', value: `depth ${depthOf(shell, rally)}`, effect: `${near} front ${near === 1 ? 'cell' : 'cells'} near` };
-}
+export const aimInEffect = (state: GameState): Aim => (state.orders.aim === 'rally' && rallyInEffect(state) === null ? 'wide' : state.orders.aim);
 
 /** The first of `keys`, equally ranked candidate cells, by `byRally`; null with none. */
 export const nearestRally = (shell: Shell, keys: readonly string[], rally: string | null): string | null => [...keys].sort(byRally(shell, rally))[0] ?? null;
@@ -51,9 +46,14 @@ export const nearestRally = (shell: Shell, keys: readonly string[], rally: strin
 export const mayRally = (state: GameState, rally: string | null): boolean =>
   !scattered(state) && rally !== state.orders.rally && (rally === null || state.map.cells[rally]?.side === 'shell');
 
-/** `state` with the rally marker set at `rally`, or cleared. A marker first set flags its Grimoire entry. */
+/**
+ * `state` with the rally marker set at `rally`, and the aim set to `rally`
+ * with it; or the marker cleared, an aim of `rally` going back to `wide`
+ * (`unmarked`). A marker first set flags its Grimoire entry.
+ */
 export function setRally(state: GameState, rally: string | null): GameState {
+  if (rally === null) return { ...state, orders: unmarked(state.orders) };
   const { flagged } = state.grimoire;
-  const grimoire = rally === null || flagged.includes('Rally marker') ? state.grimoire : { ...state.grimoire, flagged: [...flagged, 'Rally marker' as const] };
-  return { ...state, orders: { ...state.orders, rally }, grimoire };
+  const grimoire = flagged.includes('Rally marker') ? state.grimoire : { ...state.grimoire, flagged: [...flagged, 'Rally marker' as const] };
+  return { ...state, orders: { ...state.orders, rally, aim: 'rally' }, grimoire };
 }

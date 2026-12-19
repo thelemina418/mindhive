@@ -86,11 +86,11 @@ describe('a row rings its cells (#369)', () => {
     expect(linked(root)).toEqual([]);
   });
 
-  it('a push word pointed at rings the cells that word would rank first', async () => {
+  it('an aim’s word pointed at rings the cells that word would rank first', async () => {
     const { root, host } = draw(busy());
-    for (const push of ['wide', 'deposits', 'heart'] as const) {
-      await over(row(root, `push:${push}`));
-      expect(linked(root), push).toEqual(cellsOf(host.state.value, `push:${push}`));
+    for (const aim of ['wide', 'deposits', 'heart', 'rally'] as const) {
+      await over(row(root, `aim:${aim}`));
+      expect(linked(root), aim).toEqual(cellsOf(host.state.value, `aim:${aim}`));
     }
   });
 
@@ -117,8 +117,10 @@ describe('a row rings its cells (#369)', () => {
   });
 
   it('a row with no cells rings nothing, itself included', async () => {
-    const { root } = draw(busy());
-    await over(row(root, 'rally'));
+    // An armoury's room and no champion: the champions' row is there, and stands on no cell.
+    const { root, host } = draw({ ...busy(), hive: { ...busy().hive, champions: 0 } });
+    expect(cellsOf(host.state.value, 'champions')).toEqual([]);
+    await over(row(root, 'champions'));
     expect(linked(root)).toEqual([]);
     expect(ringed(root)).toEqual([]);
   });
@@ -140,7 +142,7 @@ describe('a selected cell rings its rows (#369)', () => {
   it('rings the rows that act on it, and none once it is cleared', async () => {
     const { root, selected, host } = draw();
     expect(ringed(root)).toEqual([]);
-    for (const key of ['1,0', '9,0', '0,1', cellsOf(host.state.value, 'rally')[0]!]) {
+    for (const key of ['1,0', '9,0', '0,1', host.state.value.orders.rally!]) {
       selected.value = key;
       await settle();
       expect(ringed(root).sort(), key).toEqual([...rowsOn(host.state.value, key)].sort());

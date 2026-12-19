@@ -211,7 +211,7 @@ export const TUNING = {
   /**
    * The strike (spec 02, The tended hive, Each step 4): each soldier strikes
    * `perSoldier` hold/s × the warmth of the held cell it stands on; each
-   * harrier slows the recovery of the cell the push points at by `harry`, at
+   * harrier slows the recovery of the cell the aim points at by `harry`, at
    * most by `harried` (`castes.harriers` of them).
    */
   strike: { perSoldier: 1, harry: 0.05, harried: 0.5 },
