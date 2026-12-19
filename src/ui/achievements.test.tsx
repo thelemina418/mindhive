@@ -72,7 +72,7 @@ describe('achievements on screen (spec 08, Where achievements are shown)', () =>
   it('shows none anywhere in a fresh game, nor after a plain first fall', async () => {
     const app = await fallFrom(lastCell());
     expect(app.root.textContent).not.toMatch(/Achievement/);
-    await app.click('Tend');
+    await app.click('Keep tending');
     await app.click('Swarm');
     expect(group(app.root, 'Achievements')).toBeNull();
     await app.click('Grimoire');
@@ -84,33 +84,32 @@ describe('achievements on screen (spec 08, Where achievements are shown)', () =>
     const app = await fallFrom(underAVow());
     const lines = reportLines(app.root);
     expect(lines[0]).toMatch(/^Samael falls/);
-    expect(lines).toContain('Achievement · Votum · holding ×1.05');
+    expect(lines).toContain('Achievement · Votum · wax ×1.05');
   });
 
   it('lists those held in the bivouac under the Queen powers, with no button', async () => {
     const app = await fallFrom(underAVow());
-    await app.click('Tend');
+    await app.click('Keep tending');
     await app.click('Swarm');
     const groups = [...app.root.querySelectorAll('.bivouac-group')].map((g) => g.getAttribute('aria-label'));
     expect(groups.at(-1)).toBe('Achievements');
     expect(groups.indexOf('Achievements')).toBe(groups.indexOf('Queen powers') + 1);
     const achievements = group(app.root, 'Achievements')!;
-    expect([...achievements.querySelectorAll('li')].map((l) => text(l))).toEqual(['Votum · holding ×1.05']);
+    expect([...achievements.querySelectorAll('li')].map((l) => text(l))).toEqual(['Votum · wax ×1.05']);
     expect(achievements.querySelector('button')).toBeNull();
   });
 
-  it('names those held on the Heart’s Inspector during the attempt after', async () => {
+  it('leaves those held off the Heart’s card: they are the bivouac’s and the Grimoire’s (#382)', async () => {
     const app = await fallFrom(underAVow());
-    await app.click('Tend');
+    await app.click('Keep tending');
     await app.click('Swarm');
-    expect(inspectorLines(app.tab.state.value, HEART).join(' ')).not.toMatch(/Achievements/);
     await app.click('Take flight');
-    expect(inspectorLines(app.tab.state.value, HEART)).toContain('Achievements · Votum');
+    expect(inspectorLines(app.tab.state.value, HEART).join(' ')).not.toMatch(/Achievement|Votum/);
   });
 
   it('opens the Grimoire’s Achievement entry from the first held', async () => {
     const app = await fallFrom(underAVow());
-    await app.click('Tend');
+    await app.click('Keep tending');
     await app.click('Grimoire');
     expect(titles(app.root)).toContain('Achievement');
   });

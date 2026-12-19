@@ -12,17 +12,21 @@ import { showsStrength } from './buying';
 import { opens, showsJelly, tributeSince } from './ladder';
 import { showsVows } from './vows';
 import { achievementsHeld } from './achievements';
-import { holdsNurses, showsPlanets } from './options';
+import { showsPlanets } from './options';
+import { showsNurses } from './caste-mix';
+import { showsChampions } from './champions';
+import { showsWalls } from './walls';
+import { elitesOf } from './elites';
 import { SHELLS, shellAt, LAST_NAMED, type Shell } from './shells';
 import { inBivouac, type GameState } from './state';
 
 /** The concepts the Grimoire holds, in its order; the Opening is its first entry. */
-export const CONCEPTS = ['Opening', 'Heart', 'Bee', 'Caste', 'Order', 'Push', 'Rally marker', 'Front', 'Stall', 'Deposit', 'Honey', 'Building', 'Comb', 'Fort', 'Spur', 'Nectary', 'Nurse', 'Placement', 'Site', 'Deployment', 'Allowance', 'Strength', 'Brood', 'Stingers', 'Wax', 'Shell', 'Propylaia', 'Lilith', 'Gamaliel', 'Samael', "A'arab Zaraq", 'Thagirion', 'Golachab', "Gha'agsheblah", 'Choronzon', 'Satariel', 'Ghagiel', 'Thaumiel', 'Numbered shells', 'Ladder', 'Royal jelly', 'Bounty', 'Tribute', 'Swarm', 'Bivouac', 'Queen power', 'Vow', 'Achievement', 'Focus session', 'Breather', 'Habit', 'Planet level', 'Blessing'] as const;
+export const CONCEPTS = ['Opening', 'Heart', 'Cell', 'Warmth', 'Bee', 'Caste', 'Order', 'Aim', 'Rally marker', 'Front', 'Harry', 'Stall', 'Deposit', 'Honey', 'Building', 'Nursery', 'Lodge', 'Armoury', 'Chandlery', 'Comb', 'Nectary', 'Nurse', 'Champion', 'Placement', 'Site', 'Deployment', 'Allowance', 'Strength', 'Foragers', 'Craft', 'Brood', 'Stingers', 'Wax processing', 'Wax', 'Husk', 'Shell', 'Elite', 'Propylaia', 'Lilith', 'Gamaliel', 'Samael', "A'arab Zaraq", 'Thagirion', 'Golachab', "Gha'agsheblah", 'Choronzon', 'Satariel', 'Ghagiel', 'Thaumiel', 'Numbered shells', 'Ladder', 'Royal jelly', 'Bounty', 'Tribute', 'Swarm', 'Bivouac', 'Queen power', 'Vow', 'Achievement', 'Focus session', 'Breather', 'Habit', 'Planet level', 'Blessing'] as const;
 
 export type Concept = (typeof CONCEPTS)[number];
 
 /** The concepts a flag marks: those whose first appearance the state does not keep. */
-export const FLAGGED = ['Stall', 'Deposit', 'Rally marker', 'Tribute', 'Swarm', 'Vow'] as const satisfies readonly Concept[];
+export const FLAGGED = ['Stall', 'Deposit', 'Rally marker', 'Tribute', 'Swarm', 'Vow', 'Harry'] as const satisfies readonly Concept[];
 
 export type Flagged = (typeof FLAGGED)[number];
 
@@ -55,15 +59,20 @@ const FLAGS: Readonly<Record<Flagged, (state: GameState) => boolean>> = {
   Swarm: (s) => inBivouac(s),
   // The vows are shown only in the bivouac, which is left again, so the first that shows them is flagged; `swarm` notes it too.
   Vow: (s) => inBivouac(s) && showsVows(s),
+  // Soldiers harry only while the front has no room for them, so the first second they do is flagged, from the hive's own tally of it.
+  Harry: (s) => s.hive.tally.harried > 0,
 };
 
+/** Whether `shell`'s formation places an elite. */
+const hasElites = (shell: Shell): boolean => Object.keys(elitesOf(shell)).length > 0;
+
 /** The concepts that appear with the buildings panel (`showsBuildings`). */
-const WITH_BUILDINGS = ['Building', 'Comb', 'Fort', 'Placement', 'Site', 'Deployment', 'Allowance'] as const satisfies readonly Concept[];
+const WITH_BUILDINGS = ['Building', 'Nursery', 'Lodge', 'Armoury', 'Comb', 'Placement', 'Site', 'Deployment', 'Allowance'] as const satisfies readonly Concept[];
 type WithBuildings = (typeof WITH_BUILDINGS)[number];
 const withBuildings = (concept: Concept): concept is WithBuildings => (WITH_BUILDINGS as readonly Concept[]).includes(concept);
 
 /** The concepts that appear with the strength panel (`showsStrength`). */
-const WITH_STRENGTH = ['Strength', 'Brood', 'Stingers', 'Wax'] as const satisfies readonly Concept[];
+const WITH_STRENGTH = ['Strength', 'Foragers', 'Craft', 'Brood', 'Stingers'] as const satisfies readonly Concept[];
 type WithStrength = (typeof WITH_STRENGTH)[number];
 const withStrength = (concept: Concept): concept is WithStrength => (WITH_STRENGTH as readonly Concept[]).includes(concept);
 
@@ -88,9 +97,15 @@ const APPEARS: Readonly<Record<Exclude<Concept, WithBuildings | WithStrength>, (
   Bee: () => true,
   Caste: () => true,
   Order: () => true,
-  Push: () => true,
+  Aim: () => true,
   Front: () => true,
+  // A cell's level and the warmth written on the hive's cells of the front are on the first map.
+  Cell: () => true,
+  Warmth: () => true,
   Shell: () => true,
+  // Her elites are seen from the first tending on a shell whose formation places any: such a shell attempted, or opened, which never closes.
+  Elite: (s) => SHELLS.some((shell) => hasElites(shell) && (s.ladder.shell === shell.id || opens(s.ladder.defeats, shell.id))),
+  Harry: flagged('Harry'),
   Propylaia: () => true,
   // Each later shell's entry, as the shell opens, or while it is attempted: a save on Lilith from before Propylaia has not opened her by a fall (#305).
   ...byLaterShell((shell) => (s: GameState) => opens(s.ladder.defeats, shell.id) || s.ladder.shell === shell.id),
@@ -111,7 +126,7 @@ const APPEARS: Readonly<Record<Exclude<Concept, WithBuildings | WithStrength>, (
   Deposit: flagged('Deposit'),
   'Rally marker': flagged('Rally marker'),
   Tribute: flagged('Tribute'),
-  // Honey is first spent on a building, placed or deployed: once one stands or has deployed, honey has been made.
+  // Honey has been made once there is any, or a building stands or has deployed.
   Honey: (s) => gt(s.honey, ZERO) || total(s.hive.deployed) > 0 || Object.keys(s.buildings).length > 0,
   'Focus session': (s) => s.session.mode === 'focus' || s.history.some((e) => e.kind === 'session'),
   Breather: (s) => s.session.mode === 'breather' || s.history.some((e) => e.kind === 'breather'),
@@ -121,12 +136,17 @@ const APPEARS: Readonly<Record<Exclude<Concept, WithBuildings | WithStrength>, (
   'Planet level': showsPlanets,
   // A blessing acts from a planet's first level, but is named with the planet row, whose Inspector shows it.
   Blessing: showsPlanets,
-  // From ♂'s level that grants it: derived from planet time, which never falls, so no flag.
-  Spur: (s) => kindsHeld(s).includes('spur'),
-  // From ♀'s level that grants it, as the spur.
+  // From ♀'s level that grants it: derived from planet time, which never falls, so no flag.
   Nectary: (s) => kindsHeld(s).includes('nectary'),
-  // From ♃'s level that grants it, as the spur.
-  Nurse: holdsNurses,
+  // With the nurses' rows: once the hive has room for one, in a nursery (#342).
+  Nurse: showsNurses,
+  // With the champions' line: once an armoury gives room for one, or one is trained.
+  Champion: showsChampions,
+  // Her push back (#344): wax, her husks and the chandlery from the first tending on a shell that sends husks, derived from the shell attempted.
+  Wax: showsWalls,
+  Husk: showsWalls,
+  Chandlery: (s) => showsBuildings(s) && kindsHeld(s).includes('chandlery'),
+  'Wax processing': (s) => showsStrength(s) && showsWalls(s),
 };
 
 /**

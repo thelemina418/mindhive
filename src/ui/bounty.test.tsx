@@ -4,19 +4,13 @@ import { render } from 'preact';
 import { signal } from '@preact/signals';
 import { App, type View } from './App';
 import { createHost } from './host';
-import { advanceTo, apply, heartOf, initialState, mapCells, shellById, type Action, type Cell, type GameState } from '../engine/engine';
-import { D } from '../engine/num';
-import { crafted } from '../engine/ground.test-helper';
+import { advanceTo, apply, initialState, type Action, type GameState } from '../engine/engine';
+import { lastCell as lastCellOf } from '../engine/ground.test-helper';
+
+const lastCell = (): GameState => lastCellOf('lilith');
 
 const MIN = 60_000;
-const LILITH = shellById('lilith');
 
-/** Lilith (seed 5) with the hive holding every cell but her heart, struck down to a hold of 1: she falls in the first second of play. */
-const lastCell = (): GameState => {
-  const heart = heartOf(LILITH);
-  const cells: Record<string, Partial<Cell>> = Object.fromEntries(mapCells(LILITH).map(({ key }) => [key, key === heart ? { hold: D(1) } : { side: 'hive', yield: 1 }]));
-  return crafted(cells, 400);
-};
 
 /** The App drawn through a host on a fake clock, from `state` with the Opening seen and a Writing habit (h1). */
 function play(state: GameState) {
@@ -74,14 +68,14 @@ describe('a fall on screen (spec 06, Defeat and bounty)', () => {
     expect(ledger(app.root).some((l) => l?.startsWith('Royal jelly'))).toBe(false);
   });
 
-  it('reports the fall and its bounty, then shows royal jelly on the ledger, and the Goal reads Swarm', () => {
+  it('reports the fall and its bounty, then shows royal jelly beside Swarm, and the Goal reads Swarm', () => {
     const app = play(lastCell());
     expect(ledger(app.root).some((l) => l?.startsWith('Royal jelly'))).toBe(false);
     app.session(10);
     expect(report(app.root)).toContain('Lilith falls · 1 min in');
     expect(report(app.root)).toContain('Royal jelly · +10 · bounty');
     expect(ledger(app.root)).toContain('Royal jelly · 10');
-    expect(text(app.root.querySelector('.goal'))).toBe('Swarm');
+    expect(text(app.root.querySelector('.goal .value'))).toBe('Swarm');
   });
 });
 
@@ -90,7 +84,7 @@ describe('tribute on screen (spec 06, Tribute)', () => {
     const app = play(lastCell());
     app.session(10);
     app.pass(MIN);
-    const tend = [...app.root.querySelectorAll('.report-actions button')].find((b) => text(b) === 'Tend') as HTMLButtonElement | undefined;
+    const tend = [...app.root.querySelectorAll('.report-actions button')].find((b) => text(b) === 'Keep tending') as HTMLButtonElement | undefined;
     tend!.click();
     app.pass(16);
     app.session(60);

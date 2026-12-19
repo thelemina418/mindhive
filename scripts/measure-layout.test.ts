@@ -39,6 +39,17 @@ describe('the layout check (#299)', () => {
     expect(text).toContain('Inspector, in focus (0.10 s, 2 frames): was 100.0×20.0 at (0.0, 210.0), now missing');
   });
 
+  it('holds the panel’s groups and the front’s word through focus: the panel is the tending panel there, and none may leave (#386)', () => {
+    const away = checkLayout([sample('tending', 0, '9 · +1.0/s'), sample('focus', 100, '10 · +1.0/s', { 'front slot': null, 'Bees group': null }), sample('tending after focus', 200, '10 · +1.0/s')]);
+    expect(away.shifts.map((s) => [s.region, s.step, s.now])).toEqual([
+      ['front slot', 'focus', null],
+      ['Bees group', 'focus', null],
+    ]);
+    const moved = checkLayout([sample('tending', 0, '9 · +1.0/s'), sample('focus', 100, '10 · +1.0/s', { 'Front group': box(0, 400, 100, 26) })]);
+    expect(moved.shifts.map((s) => s.region)).toEqual(['Front group']);
+    expect(checkLayout([sample('tending', 0, '9 · +1.0/s'), sample('focus', 100, '10 · +1.0/s', { panel: null })]).shifts.map((s) => s.region)).toEqual(['panel']);
+  });
+
   it('fails a run that proves nothing: no frames, a region missing from the first, or the honey never gaining a digit', () => {
     expect(checkLayout([]).empty).toBe('no frames were sampled');
     expect(checkLayout([sample('tending', 0, '9 · +1.0/s', { map: null })]).empty).toBe('the first frame (tending) has no map');

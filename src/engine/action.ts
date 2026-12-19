@@ -4,7 +4,8 @@
  */
 import type { Planet } from './planets';
 import type { NewHabit } from './plan';
-import type { BuildingKind, Length, Push, QueenPower, StrengthKind, VowId } from './state';
+import type { BuildingKind, Kept, Length, Aim, QueenPower, Sheet, StrengthKind, VowId, Want } from './state';
+import type { Levels } from './buying';
 import type { ShellId } from './shells';
 import type { Concept } from './grimoire';
 
@@ -33,27 +34,47 @@ export type Action =
   | { readonly type: 'endBreather'; readonly at: number }
   | { readonly type: 'setOverrun'; readonly on: boolean; readonly at: number }
   | { readonly type: 'setMute'; readonly on: boolean; readonly at: number }
+  /** The sheet the game is drawn on: light, dark, or the system's setting (ADR 0024). */
+  | { readonly type: 'setSheet'; readonly sheet: Sheet; readonly at: number }
   /** The Opening's `Begin`: it never shows again. */
   | { readonly type: 'seeOpening'; readonly at: number }
   /** The carried plate's dismiss control: it never shows again. */
   | { readonly type: 'seeCarried'; readonly at: number }
+  /** The plate of an attempt begun again: dismissed, it never shows again. */
+  | { readonly type: 'seeBeganAgain'; readonly at: number }
   /** A Grimoire entry read: its unseen dot clears. */
   | { readonly type: 'readEntry'; readonly concept: Concept; readonly at: number }
-  /** The caste mix: the soldiers' share of the hatching, in whole percent. */
+  /** The caste mix: the soldiers' share of the workers and soldiers, in whole percent, kept every second. */
   | { readonly type: 'setCastes'; readonly soldiers: number; readonly at: number }
-  /** The caste mix's nurse share (spec 07): the nurses' share of the hatching, in whole percent. */
-  | { readonly type: 'setNurses'; readonly nurses: number; readonly at: number }
-  | { readonly type: 'setPush'; readonly push: Push; readonly at: number }
+  /** The caste mix's tick box: no more soldiers than the front can use. */
+  | { readonly type: 'setOnlyUsable'; readonly onlyUsable: boolean; readonly at: number }
+  /** The caste mix: what the nurses or the builders want of the new bees, a number or all their room. */
+  | { readonly type: 'setWant'; readonly caste: Kept; readonly want: Want; readonly at: number }
+  /** The caste mix: which of the nurses and the builders is offered a new bee first. */
+  | { readonly type: 'setFirst'; readonly caste: Kept; readonly at: number }
+  /** Bees moved by hand to the nurses or the builders from the workers and soldiers, or (negative) back. */
+  | { readonly type: 'moveBees'; readonly caste: Kept; readonly bees: number; readonly at: number }
+  | { readonly type: 'setAim'; readonly aim: Aim; readonly at: number }
   /** The rally marker: a cell's key, or null to clear it. */
   | { readonly type: 'setRally'; readonly rally: string | null; readonly at: number }
-  /** A building of `kind` placed on `cell`: standing at once on held ground the hive can pay for, else a site (spec 04, Placement and sites). */
+  /** A building of `kind` placed on `cell`, its points free: standing at once on held ground, else a site (spec 04, The tended hive). */
   | { readonly type: 'place'; readonly kind: BuildingKind; readonly cell: string; readonly at: number }
   /** A standing building or a site moved from its cell to another, at no cost (spec 04, Placement and sites). */
   | { readonly type: 'moveBuilding'; readonly from: string; readonly to: string; readonly at: number }
-  /** The building or site on `cell` taken down: a building's points freed, no honey back. */
+  /** The building or site on `cell` taken down: its points freed, its levels lost. */
   | { readonly type: 'takeDown'; readonly cell: string; readonly at: number }
-  /** One level of a strength kind bought with honey: its price paid, the kind raised by one (spec 05). */
-  | { readonly type: 'buyLevel'; readonly kind: StrengthKind; readonly at: number }
+  /** One entry for the building on `cell` added to the end of the build-up order: one level more (spec 04, The tended hive, Orders). */
+  | { readonly type: 'orderLevel'; readonly cell: string; readonly at: number }
+  /** The last entry for the building on `cell` taken out of the build-up order, at no cost. */
+  | { readonly type: 'unorderLevel'; readonly cell: string; readonly at: number }
+  /** The champions' training tick box: whether the hive trains champions by itself in a session. */
+  | { readonly type: 'setTraining'; readonly on: boolean; readonly at: number }
+  /** Walls to keep (spec 04, The tended hive, Orders): on each of the hive's cells of the front, every wall a cell can hold (`'all'`, the tick box) or a number. */
+  | { readonly type: 'setKeep'; readonly keep: Want; readonly at: number }
+  /** One champion trained by hand from a soldier, its honey paid. */
+  | { readonly type: 'train'; readonly at: number }
+  /** Levels of one strength kind bought with honey (spec 05, Made exact #343): `levels` of them (one when left out), or `'all'` the honey covers, each level's price paid. */
+  | { readonly type: 'buyLevel'; readonly kind: StrengthKind; readonly levels?: Levels; readonly at: number }
   /** One allowance point bought with honey: its price paid, the allowance raised by one (spec 05). */
   | { readonly type: 'buyPoint'; readonly at: number }
   /** The swarm (spec 06): the attempt left, fallen or standing, for the bivouac. */

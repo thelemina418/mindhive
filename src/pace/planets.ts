@@ -55,7 +55,7 @@ export const fellAt = (state: GameState, shell: ShellId): Fell => ({
   nurses: bees(state).nurses,
 });
 
-/** `♂ spur`. */
+/** `♀ nectary`. */
 export const optionLabel = (o: Pick<Granted, 'planet' | 'grant'>): string => `${PLANET_SYMBOL[o.planet]} ${grantName(o.grant)}`;
 
 /** Where the options' gaps end: Gha'agsheblah's fall, or the run's end before it. */
@@ -87,7 +87,6 @@ export function neverUsed(report: PaceReport): string[] {
   const out: string[] = [];
   for (const { grant } of report.options) {
     if (grant.type === 'kind' && report.attempts.every((a) => a.deployed[grant.kind] === 0)) out.push(grant.kind);
-    if (grant.type === 'caste' && report.fell.every((f) => f.nurses === 0)) out.push(grant.caste);
   }
   return out;
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { burst, busiestHourAfterFirst, fallBand, fallMissed, fallTarget, missed } from './targets';
+import { bare, burst, busiestHourAfterFirst, fallBand, fallMissed, fallTarget, missed, someLevels } from './targets';
 import { at, attempt, report } from './report.test-helper';
 
 describe('the chunk 02 targets', () => {
@@ -10,11 +10,11 @@ describe('the chunk 02 targets', () => {
   it('name each target missed, each per-attempt one with its shell', () => {
     const late = report().reached.map((m) => (m.id === 'first-ground' ? at('first-ground', 10 / 60) : m));
     expect(missed(report({ reached: late, honeyZero: true, tendingChanged: true }))).toEqual([
-      'Lilith: first ground at 0:10:00 into it, not under 10 minutes',
+      'Gamaliel: first ground at 0:10:00 into it, not under 10 minutes',
       'honey per second fell to 0',
       'tending changed the game',
     ]);
-    expect(missed(report({ reached: [at('propylaia-falls', 1)] }))).toEqual(['Lilith: no ground taken', 'Lilith: no deployment', 'Lilith: no deposit taken']);
+    expect(missed(report({ reached: [at('propylaia-falls', 1)] }))).toEqual(['Gamaliel: no ground taken', 'Gamaliel: no deployment', 'Gamaliel: no deposit taken']);
     expect(missed(report({ reached: report().reached.slice(1) }))).toEqual(['Propylaia never fell']);
   });
 });
@@ -29,97 +29,100 @@ describe('changes of hands (spec 06, Settled: the cap retired)', () => {
 
 describe('flicker (spec 06, Settled)', () => {
   it('is judged per attempt: none is the target, and each cell lost back is named with its shell', () => {
-    expect(missed(report({ attempts: [attempt({ flicker: [{ cell: '3,0', taken: 1, lost: 1.1 }] })] }))).toEqual(['Lilith: 1 cell taken and lost back within 10 credited minutes']);
+    expect(missed(report({ attempts: [attempt({ flicker: [{ cell: '3,0', taken: 1, lost: 1.1 }] })] }))).toEqual(['Gamaliel: 1 cell taken and lost back within 10 credited minutes']);
     const two = [
       { cell: '3,0', taken: 1, lost: 1.1 },
       { cell: '3,-1', taken: 2, lost: 2.05 },
     ];
-    expect(missed(report({ attempts: [attempt(), attempt({ shell: 'gamaliel', from: 3, to: 3, flicker: two })] }))).toEqual(['Gamaliel: 2 cells taken and lost back within 10 credited minutes']);
+    expect(missed(report({ attempts: [attempt(), attempt({ shell: 'samael', from: 3, to: 3, flicker: two })] }))).toEqual(['Samael: 2 cells taken and lost back within 10 credited minutes']);
   });
 });
 
 describe('the chunk 04 targets, per attempt (spec 06, Pace runner)', () => {
   it('name a first deployment or first deposit outside the attempt’s first session', () => {
     const late = [at('propylaia-falls', 1), at('first-ground', 0.05), at('first-deployment', 50 / 60), at('first-deposit', 1.5)];
-    expect(missed(report({ reached: late }))).toEqual(['Lilith: first deployment at 0:50:00 into it, not within the first session', 'Lilith: first deposit taken at 1:30:00 into it, not within the first session']);
+    expect(missed(report({ reached: late }))).toEqual(['Gamaliel: first deployment at 0:50:00 into it, not within the first session', 'Gamaliel: first deposit taken at 1:30:00 into it, not within the first session']);
   });
 
   it('time a later attempt’s milestones from its own start', () => {
-    const gamaliel = attempt({ shell: 'gamaliel', from: 4, to: 5 });
-    const reached = [...report().reached, at('lilith-falls', 3.75), at('first-ground', 4 + 5 / 60, 1), at('first-deployment', 4 + 55 / 60, 1), at('first-deposit', 4 + 49 / 60, 1)];
-    expect(missed(report({ credited: 5, reached, attempts: [attempt({ to: 4 }), gamaliel], fortMoves: [0, 1, 0, 0, 0] }))).toEqual([
-      'Gamaliel: first deployment at 0:55:00 into it, not within the first session',
+    const samael = attempt({ shell: 'samael', from: 4, to: 5 });
+    const reached = [...report().reached, at('first-ground', 4 + 5 / 60, 1), at('first-deployment', 4 + 55 / 60, 1), at('first-deposit', 4 + 49 / 60, 1)];
+    expect(missed(report({ credited: 5, reached, attempts: [attempt({ to: 4 }), samael] }))).toEqual([
+      'Samael: first deployment at 0:55:00 into it, not within the first session',
     ]);
   });
 
   it('wait on an attempt the run ended before its window closed', () => {
-    const begun = attempt({ shell: 'gamaliel', from: 3, to: 3 + 5 / 60 });
+    const begun = attempt({ shell: 'samael', from: 3, to: 3 + 5 / 60 });
     expect(missed(report({ attempts: [attempt(), begun] }))).toEqual([]);
-  });
-
-  it('name a run in which no fort move changed anything after the first credited hour (spec 04, Guardrails)', () => {
-    expect(missed(report({ fortMoves: [3, 0, 0] }))).toEqual(['no fort move changed the fort’s cell after the first hour']);
-    // A run of an hour or less has no hour after the first to judge.
-    expect(missed(report({ credited: 1, fortMoves: [0], attempts: [attempt({ to: 1 })] }))).toEqual([]);
   });
 });
 
 describe('the falls (spec 05 and spec 06, Pace runner)', () => {
   const fell = (...falls: ReturnType<typeof at>[]) => report({ reached: [...report().reached, ...falls], credited: Math.max(...falls.map((f) => f.hours)) });
 
-  it('give Propylaia 0:40 to 1:40 and Lilith 3:30 to 4:30, and each later shell its cumulative time ±15% (#305: an hour later)', () => {
-    expect(fallBand('propylaia').from).toBeCloseTo(40 / 60);
-    expect(fallBand('propylaia').to).toBeCloseTo(100 / 60);
-    expect(fallBand('lilith')).toEqual({ from: 3.5, to: 4.5 });
-    expect(fallBand('gamaliel').from).toBeCloseTo(6.8);
-    expect(fallBand('gamaliel').to).toBeCloseTo(9.2);
-    expect(fallBand('ghagsheblah').from).toBeCloseTo(53.125);
-    expect(fallBand('ghagsheblah').to).toBeCloseTo(71.875);
+  it('pin Propylaia and Lilith, set by play, judging only that each falls within twice her pin, and give each later shell its cumulative time ±15% from Lilith’s pin (#352)', () => {
+    expect(fallBand('propylaia')).toEqual({ from: 0, to: (2 * 5171) / 3600 });
+    expect(fallBand('lilith')).toEqual({ from: 0, to: (2 * 15375) / 3600 });
+    expect(fallTarget('lilith')).toBe('set by play, pinned at 4:16:15');
+    expect(fallBand('gamaliel').from).toBeCloseTo(8.2708 * 0.85);
+    expect(fallBand('gamaliel').to).toBeCloseTo(8.2708 * 1.15);
+    expect(fallTarget('gamaliel')).toBe('7:01 to 9:31');
+    expect(fallBand('ghagsheblah').from).toBeCloseTo(62.7708 * 0.85);
+    expect(fallBand('ghagsheblah').to).toBeCloseTo(62.7708 * 1.15);
   });
 
-  it('meet a fall within its band', () => {
+  it('meet a fall within its band, and any fall of a shell set by play', () => {
     expect(missed(fell(at('lilith-falls', 3.5)))).toEqual([]);
-    expect(missed(fell(at('lilith-falls', 4), at('gamaliel-falls', 9, 1)))).toEqual([]);
+    expect(missed(fell(at('lilith-falls', 8), at('gamaliel-falls', 9, 1)))).toEqual([]);
   });
 
   it('name a fall outside its band', () => {
-    expect(missed(fell(at('lilith-falls', 3.4)))).toEqual(['Lilith fell at 3:24:00, not within 3:30 to 4:30']);
-    expect(missed(fell(at('lilith-falls', 4), at('gamaliel-falls', 9.5, 1)))).toEqual(['Gamaliel fell at 9:30:00, not within 6:48 to 9:12']);
-    expect(missed(report({ reached: report().reached.map((m) => (m.id === 'propylaia-falls' ? at('propylaia-falls', 1.75) : m)) }))).toEqual(['Propylaia fell at 1:45:00, not within 0:40 to 1:40']);
+    expect(missed(fell(at('lilith-falls', 4), at('gamaliel-falls', 9.6, 1)))).toEqual(['Gamaliel fell at 9:36:00, not within 7:01 to 9:31']);
   });
 
   it('name a shell that never fell in a run past its band, and wait on a shorter one', () => {
     expect(missed(report({ credited: 10, changes: [0, 0, 0] }))).toEqual(['Lilith never fell', 'Gamaliel never fell']);
-    expect(missed(report({ credited: 3.5 }))).toEqual([]);
+    expect(missed(report({ credited: 8.5 }))).toEqual([]);
   });
 });
 
-describe('the guardrail against a shop (spec 05, Guardrails), per attempt', () => {
-  it('is met when at least 3 in 4 of an attempt’s tendings could afford at most two levels', () => {
-    expect(missed(report({ attempts: [attempt({ afford: [0, 1, 2, 5] })] }))).toEqual([]);
-    expect(missed(report({ attempts: [attempt({ afford: [] })] }))).toEqual([]);
-  });
-
-  it('names an attempt in which more tendings could afford more', () => {
-    expect(missed(report({ attempts: [attempt({ afford: [0, 1, 3, 5] })] }))).toEqual(['Lilith: 2 of 4 tendings could afford at most 2 levels, under 3 in 4']);
+describe('a shell set by play (ADR 0019; #352), per attempt', () => {
+  it('is held to the hard checks alone: no flat stretch over 3 hours and no flicker', () => {
+    const played = attempt({ shell: 'lilith', afford: [0, 0, 0, 0], early: { honey: 10, price: 88 } });
+    const late = report().reached.map((m) => (m.id === 'first-ground' ? at('first-ground', 0.5) : m));
+    expect(missed(report({ reached: late, attempts: [played] }))).toEqual([]);
+    expect(missed(report({ attempts: [attempt({ shell: 'lilith', longest: 3.4, flicker: [{ cell: '11,2', taken: 1, lost: 1.1 }] })] }))).toEqual([
+      'Lilith: a flat stretch of 3.4h, over 3h',
+      'Lilith: 1 cell taken and lost back within 10 credited minutes',
+    ]);
   });
 });
 
-describe('the early level (spec 05, Pace targets; #321), per attempt', () => {
-  it('is met when the honey 30 minutes into an attempt covers the cheapest level, or the attempt ended first', () => {
+describe('the guardrail against a bare tending (spec 05, Guardrails), per attempt', () => {
+  it('counts the tendings that could afford a level, and reports a short attempt without judging it (#352)', () => {
+    expect(someLevels(attempt({ afford: [0, 1, 2, 25] }))).toEqual({ some: 3, of: 4 });
+    expect(bare(attempt({ afford: [0, 1, 2, 25] }))).toBe(false);
+    expect(bare(attempt({ afford: [0, 0, 3, 5] }))).toBe(true);
+    expect(missed(report({ attempts: [attempt({ afford: [0, 0, 3, 5] })] }))).toEqual([]);
+  });
+});
+
+describe('the early level (spec 05, Pace targets; #352), per attempt', () => {
+  it('is met when the honey at an attempt’s first tending covers the cheapest level, or was not read', () => {
     expect(missed(report({ attempts: [attempt({ early: { honey: 3000, price: 3000 } })] }))).toEqual([]);
     expect(missed(report({ attempts: [attempt({ early: undefined })] }))).toEqual([]);
   });
 
   it('names an attempt whose honey falls short', () => {
-    expect(missed(report({ attempts: [attempt({ early: { honey: 1500, price: 3000 } })] }))).toEqual(['Lilith: 1500 honey 30 minutes into it, short of the cheapest level’s 3000']);
+    expect(missed(report({ attempts: [attempt({ early: { honey: 1500, price: 3000 } })] }))).toEqual(['Gamaliel: 1500 honey at its first tending, short of the cheapest level’s 3000']);
   });
 });
 
 describe('the pacing law, per attempt (progression-map.md)', () => {
   it('names an attempt whose longest flat stretch is over 3 hours', () => {
     expect(missed(report({ attempts: [attempt({ longest: 3 })] }))).toEqual([]);
-    expect(missed(report({ attempts: [attempt({ longest: 3.4 })] }))).toEqual(['Lilith: a flat stretch of 3.4h, over 3h']);
+    expect(missed(report({ attempts: [attempt({ longest: 3.4 })] }))).toEqual(['Gamaliel: a flat stretch of 3.4h, over 3h']);
   });
 });
 
@@ -146,10 +149,10 @@ describe('past Gha’agsheblah (spec 08, Pace runner)', () => {
   const named = (lines: string[], ...names: string[]) => lines.filter((l) => names.some((n) => l.includes(n)));
 
   it('give Choronzon and the supernal shells their cumulative times ±15%', () => {
-    expect(fallTarget('choronzon')).toBe('95:37 to 129:23');
-    expect(fallTarget('thaumiel')).toBe('191:40 to 259:20');
+    expect(fallTarget('choronzon')).toBe('95:51 to 129:42');
+    expect(fallTarget('thaumiel')).toBe('191:54 to 259:39');
     expect(missed(ladder()).filter((l) => l.includes('fell') || l.includes('Shell 11') || l.includes('trend'))).toEqual([]);
-    expect(named(missed(ladder({ choronzon: 76.4 })), 'Choronzon')).toEqual(['Choronzon fell at 76:24:00, not within 95:37 to 129:23']);
+    expect(named(missed(ladder({ choronzon: 76.4 })), 'Choronzon')).toEqual(['Choronzon fell at 76:24:00, not within 95:51 to 129:42']);
   });
 
   it('judge Shell 11 by its own time against Thaumiel’s: 1.35× ±15%', () => {

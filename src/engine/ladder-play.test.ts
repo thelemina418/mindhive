@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { advance, advanceTo, fallen, front, fullShellHold, goal, heartOf, initialState, mapCells, returnReport, shellById, strikes, TUNING, type Cell, type GameState } from './engine';
+import { advance, advanceTo, fallen, front, fullShellHold, goal, returnReport, shellById, shellRecoveryOn, strikePlanOf, strikes, type GameState } from './engine';
 import { acted } from './cadence.test-helper';
-import { crafted, LILITH_HEART } from './ground.test-helper';
+import { crafted, lastCell as lastCellOf, LILITH_HEART } from './ground.test-helper';
 import { D } from './num';
 
 const MIN = 60_000;
@@ -10,31 +10,22 @@ const GHA = shellById('ghagsheblah');
 /** `state` with its clock started, in a 25-minute focus session on no habit, begun at 0. */
 const focused = (state: GameState): GameState => acted(advanceTo(state, 0), { type: 'beginFocus', habit: null, minutes: 25, at: 0 });
 
-/** Gha'agsheblah (seed 5) with the hive holding every cell but her heart, struck down to a hold of 1: she falls in the first second struck. */
-const lastCell = (): GameState => {
-  const heart = heartOf(GHA);
-  const cells: Record<string, Partial<Cell>> = Object.fromEntries(mapCells(GHA).map(({ key }) => [key, key === heart ? { hold: D(1) } : { side: 'hive', yield: 1 }]));
-  return crafted(cells, 400, 'ghagsheblah');
-};
+/** `state` with soldiers let past what the front can use, in tending at 0: every soldier the share gives strikes. */
+const pastUse = (state: GameState): GameState => acted(advanceTo(state, 0), { type: 'setOnlyUsable', onlyUsable: false, at: 0 });
+
+/** Gha'agsheblah's last cell (`lastCell`): she falls in the first second struck. */
+const lastCell = (): GameState => lastCellOf('ghagsheblah');
 
 describe('a later shell in play (spec 06, Shells)', () => {
-  it('is struck by the soldiers on its own front, at its own holds', () => {
-    const s = initialState(5, 'ghagsheblah');
-    const struck = Object.keys(strikes(s));
-    expect(struck.length).toBeGreaterThan(0);
-    for (const key of struck) expect(front(s)).toContain(key);
-    const later = advance(s, 60, 'focus');
-    expect(struck.some((key) => later.map.cells[key]!.hold.toNumber() < fullShellHold(GHA, key).toNumber())).toBe(true);
-  });
-
-  it('pushes back on the hive, and ground it retakes is its own at its full hold', () => {
-    // A lone held cell at depth 6, no soldiers to guard it: Gha'agsheblah's push back takes it back.
-    const s = crafted({ '6,0': { side: 'hive', hold: D(100) } }, 0, 'ghagsheblah');
-    const later = advance(s, 600, 'focus');
-    expect(later.map.cells['6,0']!.side).toBe('shell');
-    // Her full hold at depth 6: `holds.shell` × her entries in the ladder's holds and growth tables (place 6, the
-    // tables' eighth, Propylaia's first): 17 000 × 1.2519 × 1.2022^6.
-    expect(later.map.cells['6,0']!.hold.toNumber()).toBeCloseTo(TUNING.holds.shell * TUNING.ladder.holds[7]! * TUNING.ladder.growth[7]! ** 6, 6);
+  it('recovers at her own holds, and is taken on her own front', () => {
+    // Her cells hold far past what 4 soldiers to an edge beat (#341): one struck down by hand to 0.01 is taken outright.
+    const s = pastUse(crafted({}, 400, 'ghagsheblah'));
+    const key = strikePlanOf(s).lead!;
+    // Every cell of her front recovers 0.25% of her own full hold; the one the aim points at is harried to half that.
+    for (const k of front(s)) expect(shellRecoveryOn(s, k)).toBeCloseTo((k === key ? 0.5 : 1) * 0.0025 * fullShellHold(GHA, k).toNumber(), 9);
+    const weak = { ...s, map: { ...s.map, cells: { ...s.map.cells, [key]: { ...s.map.cells[key]!, hold: D(0.01) } } } };
+    expect(Object.keys(strikes(weak))).toEqual([key]);
+    expect(advance(weak, 1, 'focus').map.cells[key]!.side).toBe('hive');
   });
 
   it('falls when its own heart is taken, and not at Lilith’s', () => {
@@ -53,9 +44,8 @@ describe('a later shell in play (spec 06, Shells)', () => {
 
   it('is named by the Goal', () => {
     const s = crafted({ '2,0': { side: 'hive', yield: 4 } }, 20, 'samael');
-    // No honey: the comb's line waits for the buildings panel (#305).
-    expect(goal(s)).toBe("Take Samael's heart");
-    expect(goal({ ...s, honey: D(1e6) })).toBe('Place a comb on a deposit');
+    // A deposit held, 2,0, and a point to place: the comb's line comes first.
+    expect(goal(s)).toBe('Place a comb on a deposit');
     expect(goal({ ...s, buildings: { '2,0': 'comb' } })).toBe("Take Samael's heart");
     expect(goal(advance(lastCell(), 1, 'focus'))).toBe('Swarm');
   });
@@ -63,8 +53,11 @@ describe('a later shell in play (spec 06, Shells)', () => {
   it('is named by the return report: its fall, and the cells to its heart', () => {
     const fell = acted(advanceTo(focused(lastCell()), 2 * MIN), { type: 'endFocus', at: 2 * MIN });
     expect(returnReport(fell)[0]).toEqual({ kind: 'falls', name: "Gha'agsheblah falls", value: '1 min in', detail: null });
-    // Samael's heart is 20 cells from the Heart along the ground; the hive holds ground within 1 of the Heart, and takes more in 50 minutes.
-    const ended = acted(advanceTo(focused(initialState(5, 'samael')), 50 * MIN), { type: 'endFocus', at: 50 * MIN });
+    // Samael's heart is 20 cells from the Heart along the ground; the hive holds ground within 1 of the Heart. Her front
+    // struck down by hand to 0.01 is taken in the first second.
+    const samael = crafted({}, 400, 'samael');
+    const weak = Object.fromEntries(front(samael).map((k) => [k, { ...samael.map.cells[k]!, hold: D(0.01) }]));
+    const ended = acted(advanceTo(focused({ ...samael, map: { ...samael.map, cells: { ...samael.map.cells, ...weak } } }), 50 * MIN), { type: 'endFocus', at: 50 * MIN });
     const line = returnReport(ended).find((l) => l.kind === 'heart');
     expect(line).toMatchObject({ name: 'Samael', detail: 'was 19' });
     expect(line?.value).toMatch(/^\d+ cells? to her heart$/);

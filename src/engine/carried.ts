@@ -35,20 +35,24 @@ export const seeCarried = (state: GameState): GameState => ({ ...state, carried:
 /** The achievements `deeds` alone award, as their lines read: `Examen · breathers ×1.05`. */
 const awardedLines = (deeds: Deeds | null): string[] => deedsReadout(deeds).map((a) => `${a.name} · ${a.effect}`);
 
-/** Grants as one line names them: a planet's allowance points summed into one, then each kind and caste by name. */
+/** Grants as one line names them: a planet's allowance points summed into one, then each kind by name, then the champions' room. */
 const grantsNamed = (grants: readonly Grant[]): string[] => {
-  const { allowance, kinds, castes } = gather(grants);
-  return [...(allowance > 0 ? [grantName({ type: 'allowance', points: allowance })] : []), ...kinds, ...castes];
+  const { allowance, kinds, champions } = gather(grants);
+  return [
+    ...(allowance > 0 ? [grantName({ type: 'allowance', points: allowance })] : []),
+    ...kinds,
+    ...(champions > 0 ? [grantName({ type: 'champions', champions })] : []),
+  ];
 };
 
 /** Each planet holding an option, in Tree order: `☉ Sun · level 8 · allowance +3`. */
-export const carriedReadout = (state: Pick<GameState, 'planetTime' | 'habits'>): string[] =>
+export const carriedReadout = (state: Pick<GameState, 'planetTime' | 'habits' | 'ladder' | 'map'>): string[] =>
   planetReadout(state)
     .filter((p) => p.granted.length > 0)
     .map((p) => [`${PLANET_SYMBOL[p.planet]} ${p.planet}`, `level ${p.level}`, ...grantsNamed(p.granted)].join(' · '));
 
 /** The plate's lines: each planet holding an option when `carried` is owed, then each achievement the built deeds award when `carriedDeeds` is. */
-export const carriedLines = (state: Pick<GameState, 'planetTime' | 'habits' | 'carried' | 'carriedDeeds' | 'deeds'>): string[] => [
+export const carriedLines = (state: Pick<GameState, 'planetTime' | 'habits' | 'ladder' | 'map' | 'carried' | 'carriedDeeds' | 'deeds'>): string[] => [
   ...(state.carried === 'owed' ? carriedReadout(state) : []),
   ...(state.carriedDeeds === 'owed' ? awardedLines(state.deeds) : []),
 ];

@@ -12,7 +12,7 @@ import { farm, type Rung } from './farming';
 import { flickered, type Flicker } from './flicker';
 import { findGaps, stretches, type Gap, type Point } from './gaps';
 import { deepestHeld, deployments, groundEvents } from './ground-events';
-import { FIRST_LEVEL_MINUTES, readEarly, type Early } from './early';
+import { readEarly, type Early } from './early';
 import { fellAt, grantedBetween, type Fell, type Granted } from './planets';
 import { fallTarget } from './targets';
 
@@ -70,9 +70,9 @@ export interface Attempt {
   readonly to: number;
   /** The Queen powers bought in the bivouac before it, in order. */
   readonly powers: readonly QueenPower[];
-  /** For each of its tendings, the purchases its honey could afford (`couldAfford`), after the plain player's fort move and before it buys. */
+  /** For each of its tendings, the purchases its honey could afford (`couldAfford`), after the plain player's points and build-up order and before it buys strength. */
   readonly afford: readonly number[];
-  /** Its honey and the cheapest level's price `FIRST_LEVEL_MINUTES` credited minutes into it (`readEarly`); undefined if it ended first. */
+  /** Its honey and the cheapest level's price at its first tending, before the plain player buys (`readEarly`). */
   readonly early: Early | undefined;
   /** Each cell the hive took and lost back within the window (`flickered`). */
   readonly flicker: readonly Flicker[];
@@ -82,7 +82,7 @@ export interface Attempt {
   readonly tribute: number;
   /** Its longest flat stretch (`stretches`), in credited hours. */
   readonly longest: number;
-  /** The buildings it deployed, by kind: the planets' kinds among them (spec 07, Pace runner: options used). */
+  /** The buildings it deployed, by kind, raised or standing at its end (`used`): the planets' kinds among them (spec 07, Pace runner: options used). */
   readonly deployed: ByKind;
 }
 
@@ -107,8 +107,6 @@ export interface PaceReport {
   readonly gaps: readonly Gap[];
   /** For each tending, what the plain player bought in it, in order (`buyStrength`). */
   readonly buys: readonly (readonly Bought[])[];
-  /** How many buys were the fallback: the cheapest purchase, bought because no copy took ground within the horizon. */
-  readonly fallbacks: number;
   /** Whether tending ever changed the game: the plain player's 5 minutes of it, or `advance(s, 3600, 'tending')` (it must not: the hive is frozen in tending). */
   readonly tendingChanged: boolean;
   /** How many times a cell changed hands in each credited hour, by hour from 0 (a breather's count goes to the hour it follows). Counted, not judged (spec 06, Settled). */
@@ -117,8 +115,6 @@ export interface PaceReport {
   readonly honeyZero: boolean;
   /** The cells the hive held at each whole credited hour, by hour from 0. */
   readonly ground: readonly number[];
-  /** In each credited hour, by hour from 0, the tendings in which the plain player's move changed a fort's cell (spec 04, Guardrails). */
-  readonly fortMoves: readonly number[];
   /** Each attempt, in order. */
   readonly attempts: readonly Attempt[];
   /** The farming check's rungs, from Gamaliel's on (`farm`). */
@@ -198,12 +194,19 @@ const begin = (state: GameState, powers: readonly QueenPower[]): Ongoing => ({
   jelly: state.jelly,
 });
 
+/** The buildings deployed by kind at `state`: those raised from sites, and those standing, since a building placed on held ground stands at once (progression-map.md, First deployment; #352). */
+const used = (state: GameState): ByKind => {
+  const out = { ...state.hive.deployed };
+  for (const kind of Object.values(state.buildings)) out[kind] += 1;
+  return out;
+};
+
 /** `ongoing` ended at `state`: its bounty, if its shell fell in it, and the rest of the royal jelly it gained as tribute. */
 function ended(ongoing: Ongoing, state: GameState): Omit<Attempt, 'longest'> {
   const { defeats } = state.ladder;
   const bounty = defeats.length > ongoing.defeats ? paid(defeats, defeats.length - 1) : 0;
   const { defeats: _, jelly, ...kept } = ongoing;
-  return { ...kept, to: state.credited / 3600, bounty, tribute: toNumber(sub(state.jelly, jelly)) - bounty, deployed: state.hive.deployed };
+  return { ...kept, to: state.credited / 3600, bounty, tribute: toNumber(sub(state.jelly, jelly)) - bounty, deployed: used(state) };
 }
 
 /** How a run plays: to `hours` credited at most, until `until` holds, with the farming check or not. */
@@ -218,8 +221,8 @@ interface Rules {
  * runner): it makes its habits (`HABITS`), then plays a 50-minute session,
  * ended at its plan, on its habits in rotation, goes back to tending
  * (`backToTending`), takes the banked breather in full and goes back again
- * (`sessionAndBreather`), then tends: it moves its fort (`tend`) and buys
- * strength (`buyStrength`). When a shell falls it plays out that session and
+ * (`sessionAndBreather`), then tends: it buys its points and orders every level (`tend`), and spends
+ * the rest on the cheapest strength levels (`buyStrength`). When a shell falls it plays out that session and
  * its breather, and in the next tending swarms and climbs to the next shell
  * (`climb`), first playing a copy that retakes the one just beaten (`farm`,
  * from Gamaliel on). It times each milestone as it is first reached in each
@@ -253,9 +256,7 @@ function playLadder(start: GameState, { hours, until, farming }: Rules): PaceRep
   const events: Point[] = [];
   let deepest = deepestHeld(state);
   let taken = new Map<string, number>();
-  const fortMoves: number[] = [];
   const buys: (readonly Bought[])[] = [];
-  let fallbacks = 0;
   const attempts: Omit<Attempt, 'longest'>[] = [];
   let ongoing = begin(state, []);
   const rungs: { rung: Omit<Rung, 'taken'>; attempt: number }[] = [];
@@ -265,11 +266,8 @@ function playLadder(start: GameState, { hours, until, farming }: Rules): PaceRep
     nextHour++;
   };
   readGround();
-  const earlyAt = () => (ongoing.early === undefined ? ongoing.from * 3600 + FIRST_LEVEL_MINUTES * 60 : Infinity);
   const note = () => {
     const attempt = attempts.length;
-    // `from` is in hours, so its mark may sit a rounding error past the credited seconds.
-    if (state.credited >= earlyAt() - 1e-6) ongoing.early = readEarly(state);
     for (const m of MILESTONES) {
       if (!reached.some((r) => r.id === m.id && r.attempt === attempt) && m.reached(state)) reached.push({ id: m.id, label: m.label, target: m.target, hours: state.credited / 3600, attempt });
     }
@@ -284,11 +282,10 @@ function playLadder(start: GameState, { hours, until, farming }: Rules): PaceRep
   const walk = (from: GameState, to: number): GameState => {
     state = from;
     for (let t = state.clock!; t < to && !until(state); ) {
-      // In focus credited time runs with the clock, so a step stops at the next whole credited hour to read the ground there, and on the whole ms at or past the early reading.
+      // In focus credited time runs with the clock, so a step stops at the next whole credited hour to read the ground there.
       const focus = state.session.mode === 'focus';
       const toHour = focus && state.credited < nextHour * 3600 ? (nextHour * 3600 - state.credited) * 1000 : Infinity;
-      const toEarly = focus && earlyAt() < Infinity ? Math.max(1, Math.ceil((earlyAt() - state.credited) * 1000)) : Infinity;
-      const next = Math.min(to, t + LOOK_MS, t + toHour, t + toEarly);
+      const next = Math.min(to, t + LOOK_MS, t + toHour);
       const after = advanceTo(state, next);
       if (after.hive.gained === state.hive.gained && after.hive.lost === state.hive.lost && deployments(after) === deployments(state)) state = after;
       else {
@@ -318,7 +315,22 @@ function playLadder(start: GameState, { hours, until, farming }: Rules): PaceRep
   };
   // The farming check's copy: the same player from the swarm, until its retake falls or the run's cap.
   const copy = (from: GameState, retaken: (s: GameState) => boolean): GameState => playLadder(from, { hours, until: retaken, farming: false }).state;
+  /** The plain player's tending: its points and build-up order (`tend`), what the honey could buy then (`couldAfford`), and its strength (`buyStrength`). */
+  const tending = () => {
+    state = tend(state, at);
+    // What the honey could buy is counted as the player arrives at its purchases, before it buys.
+    ongoing.afford.push(couldAfford(state));
+    const buying = buyStrength(state);
+    state = buying.state;
+    buys.push(buying.bought);
+  };
+  /** An attempt's first tending, before its first session: the early level is read as it begins (`readEarly`), then the player tends. */
+  const first = () => {
+    ongoing.early = readEarly(state);
+    tending();
+  };
   note();
+  first();
   while (state.credited < hours * 3600) {
     // `walk` moves `state` as it goes, so the options are read against the state the cycle began from.
     const began = state;
@@ -348,20 +360,10 @@ function playLadder(start: GameState, { hours, until, farming }: Rules): PaceRep
       deepest = deepestHeld(state);
       taken = new Map();
       note();
+      first();
       continue;
     }
-    const tended = tend(state, at);
-    state = tended.state;
-    if (tended.moved) {
-      const hour = Math.floor(state.credited / 3600);
-      fortMoves[hour] = (fortMoves[hour] ?? 0) + 1;
-    }
-    // What the honey could buy is counted as the player arrives at its purchases, before it buys.
-    ongoing.afford.push(couldAfford(state));
-    const buying = buyStrength(state, at);
-    state = buying.state;
-    buys.push(buying.bought);
-    fallbacks += buying.fallbacks;
+    tending();
   }
   attempts.push(ended(ongoing, state));
   const credited = state.credited / 3600;
@@ -380,12 +382,10 @@ function playLadder(start: GameState, { hours, until, farming }: Rules): PaceRep
     events,
     gaps: findGaps(timeline, credited, swarms),
     buys,
-    fallbacks,
     tendingChanged,
     changes: byHour(changes),
     honeyZero,
     ground,
-    fortMoves: byHour(fortMoves),
     attempts: attempts.map((a) => ({ ...a, longest: longest(a) })),
     options,
     fell,

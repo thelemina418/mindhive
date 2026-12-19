@@ -1,52 +1,88 @@
 ---
 # The source of truth for the design: DESIGN.md wins. .impeccable/design-full.md holds the long form and a copy of this frontmatter; change a token in both (src/ui/design-files.test.ts checks they agree).
 name: Mindhive
-description: The living hive: a filled, textured map where a warm beeswax hive meets one cold shell in her own hue, framed by chrome kept as gold line on near-black.
+description: The dance floor, a research diagram of a hive on a plain matte sheet, light or dark. Dark ink, honey and paint for the hive, each shell her own cold hue, and one sans serif for every word.
 colors:
-  ground: "#0b0a08"
-  gold: "#c9a45c"
-  hive: "#f1e3b4"
-  wax: "#a0742f"
-  brood: "#2a1806"
-  shell-propylaia: "#d4808c"
-  shell-lilith: "#b9a6d4"
-  shell-gamaliel: "#8fa8d8"
-  shell-samael: "#7fc4b0"
-  shell-aarab-zaraq: "#8cc490"
-  shell-thagirion: "#b4b8c4"
-  shell-golachab: "#d085a8"
-  shell-ghagsheblah: "#7f8ee0"
-  shell-choronzon: "#6fbcc0"
-  shell-satariel: "#9aa6b8"
-  shell-ghagiel: "#c09ae0"
-  shell-thaumiel: "#d4dcec"
-  shell-numbered: "#a29ab0"
+  ground: "#f4efe2"
+  ground-dark: "#1c1a16"
+  ink: "#22201c"
+  ink-dark: "#efe8d6"
+  soft: "#5e584c"
+  soft-dark: "#a69e8c"
+  honey: "#e8a316"
+  paint: "#d9542b"
+  paint-dark: "#e0603a"
+  nurse: "#f2a7a0"
+  builder: "#8c6c3c"
+  builder-dark: "#957546"
+  on-honey: "#22201c"
+  on-her: "#f4efe2"
+  shell-propylaia: "#5063ca"
+  shell-lilith: "#a74696"
+  shell-gamaliel: "#1a6fb2"
+  shell-samael: "#047970"
+  shell-aarab-zaraq: "#257a4b"
+  shell-thagirion: "#616c80"
+  shell-golachab: "#8954b2"
+  shell-ghagsheblah: "#6e56d7"
+  shell-choronzon: "#037687"
+  shell-satariel: "#437186"
+  shell-ghagiel: "#864bd3"
+  shell-thaumiel: "#4a7274"
+  shell-numbered: "#706783"
+  planet-saturn: "#5b59a6"
+  planet-jupiter: "#2f6fd0"
+  planet-mars: "#c2343a"
+  planet-sun: "#f2c230"
+  planet-venus: "#2f9a5c"
+  planet-mercury: "#e2752b"
+  planet-moon: "#a3a6cc"
 typography:
   body:
-    fontFamily: "'EB Garamond', Georgia, serif"
-    fontSize: "1rem"
+    fontFamily: "'Jost', 'Century Gothic', sans-serif"
+    fontSize: "0.9375rem"
     fontWeight: 400
+    lineHeight: 1.35
+    fontFeature: "tnum, lnum"
   readout:
-    fontFamily: "'EB Garamond', Georgia, serif"
-    fontSize: "1rem"
+    fontFamily: "'Jost', 'Century Gothic', sans-serif"
+    fontSize: "0.875rem"
     fontWeight: 400
-    fontFeature: "tnum"
+    fontFeature: "tnum, lnum"
   label:
-    fontFamily: "'EB Garamond', Georgia, serif"
-    fontSize: "0.8rem"
-    fontWeight: 400
-    fontFeature: "smcp"
+    fontFamily: "'Jost', 'Century Gothic', sans-serif"
+    fontSize: "0.6875rem"
+    fontWeight: 500
+    letterSpacing: "0.14em"
+  control:
+    fontFamily: "'Jost', 'Century Gothic', sans-serif"
+    fontSize: "0.9375rem"
+    fontWeight: 500
+  title:
+    fontFamily: "'Jost', 'Century Gothic', sans-serif"
+    fontSize: "1.5rem"
+    fontWeight: 500
+    lineHeight: 1.2
+  figure:
+    fontFamily: "'Jost', 'Century Gothic', sans-serif"
+    fontSize: "2.375rem"
+    fontWeight: 500
+    lineHeight: 1
+    letterSpacing: "-0.01em"
+    fontFeature: "tnum, lnum"
   clock:
-    fontFamily: "'EB Garamond', Georgia, serif"
-    fontSize: "2.25rem"
-    fontWeight: 400
-    fontFeature: "tnum"
+    fontFamily: "'Jost', 'Century Gothic', sans-serif"
+    fontSize: "1.875rem"
+    fontWeight: 500
+    lineHeight: 1
+    fontFeature: "tnum, lnum"
   symbol:
-    fontFamily: "'Noto Sans Symbols', 'Noto Sans Symbols 2', 'EB Garamond', serif"
+    fontFamily: "'Noto Sans Symbols', 'Noto Sans Symbols 2', 'Jost', sans-serif"
   save-text:
     fontFamily: "monospace"
 rounded:
   none: "0"
+  control: "3px"
 spacing:
   hairline: "0.15rem"
   xs: "0.2rem"
@@ -57,47 +93,86 @@ spacing:
 components:
   inspector:
     backgroundColor: "{colors.ground}"
-    textColor: "{colors.gold}"
+    textColor: "{colors.ink}"
     typography: "{typography.readout}"
-    rounded: "{rounded.none}"
-    padding: "0.25rem 1rem"
-    height: "5rem"
+    rounded: "{rounded.control}"
+    padding: "0.375rem 0.875rem 0.375rem 1.375rem"
+    height: "10rem"
+    width: "32rem"
   button:
     backgroundColor: "transparent"
-    textColor: "{colors.gold}"
-    typography: "{typography.body}"
-    rounded: "{rounded.none}"
+    textColor: "{colors.ink}"
+    typography: "{typography.control}"
+    rounded: "{rounded.control}"
     padding: "0.2rem 0.75rem"
-  allowance-readout:
+  button-on:
+    backgroundColor: "{colors.ink}"
+    textColor: "{colors.ground}"
+    typography: "{typography.control}"
+    rounded: "{rounded.control}"
+    padding: "0.2rem 0.75rem"
+  button-unavailable:
     backgroundColor: "transparent"
-    textColor: "{colors.gold}"
+    textColor: "{colors.soft}"
+    typography: "{typography.control}"
+    rounded: "{rounded.control}"
+    padding: "0.2rem 0.75rem"
+  session-control:
+    backgroundColor: "{colors.honey}"
+    textColor: "{colors.on-honey}"
+    typography: "{typography.control}"
+    rounded: "{rounded.control}"
+    padding: "0.2rem 0.75rem"
+  screen-tab:
+    backgroundColor: "transparent"
+    textColor: "{colors.soft}"
+    typography: "{typography.control}"
+    rounded: "{rounded.none}"
+    padding: "0 0.625rem"
+    height: "4.25rem"
+  screen-tab-on:
+    backgroundColor: "transparent"
+    textColor: "{colors.ink}"
+    typography: "{typography.control}"
+    rounded: "{rounded.none}"
+    padding: "0 0.625rem"
+    height: "4.25rem"
+  building-kind:
+    backgroundColor: "transparent"
+    textColor: "{colors.ink}"
     typography: "{typography.readout}"
-    rounded: "{rounded.none}"
-    padding: "0.2rem 0.5rem"
-  allowance-readout-picked:
-    backgroundColor: "transparent"
-    textColor: "{colors.gold}"
-    rounded: "{rounded.none}"
-    padding: "0.2rem 0.5rem"
+    rounded: "{rounded.control}"
+    padding: "0 0.5rem"
+  building-kind-armed:
+    backgroundColor: "{colors.ink}"
+    textColor: "{colors.ground}"
+    typography: "{typography.readout}"
+    rounded: "{rounded.control}"
+    padding: "0 0.5rem"
   session-clock:
     backgroundColor: "transparent"
-    textColor: "{colors.gold}"
+    textColor: "{colors.ink}"
     typography: "{typography.clock}"
     rounded: "{rounded.none}"
     padding: "0 0.25rem"
     height: "2.75rem"
   form-field:
     backgroundColor: "{colors.ground}"
-    textColor: "{colors.gold}"
+    textColor: "{colors.ink}"
     typography: "{typography.body}"
-    rounded: "{rounded.none}"
+    rounded: "{rounded.control}"
     padding: "0.2rem 0.5rem"
     height: "2rem"
+  dialog:
+    backgroundColor: "{colors.ground}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.control}"
+    padding: "1rem"
   save-field:
     backgroundColor: "transparent"
-    textColor: "{colors.gold}"
+    textColor: "{colors.ink}"
     typography: "{typography.save-text}"
-    rounded: "{rounded.none}"
+    rounded: "{rounded.control}"
     width: "40rem"
 ---
 
@@ -105,58 +180,69 @@ components:
 
 <!-- impeccable:design-map -->
 Name: Mindhive
-Colors: primary: gold #c9a45c; neutral: ground #0b0a08; the hive: hive #f1e3b4 (honey), wax #a0742f, brood #2a1806; each shell its own hue: shell-propylaia #d4808c, shell-lilith #b9a6d4, shell-gamaliel #8fa8d8, shell-samael #7fc4b0, shell-aarab-zaraq #8cc490, shell-thagirion #b4b8c4, shell-golachab #d085a8, shell-ghagsheblah #7f8ee0, shell-choronzon #6fbcc0, shell-satariel #9aa6b8, shell-ghagiel #c09ae0, shell-thaumiel #d4dcec, shell-numbered #a29ab0
-Fonts: EB Garamond (body, readout, label, clock); Noto Sans Symbols with Noto Sans Symbols 2 (symbol); monospace (save-text)
+Colors: neutral: ground #f4efe2 (dark sheet #1c1a16), ink #22201c (dark #efe8d6), soft #5e584c (dark #a69e8c); the hive: honey #e8a316, paint #d9542b (dark #e0603a); on a side's ground: on-honey #22201c, on-her #f4efe2; each shell her own hue: shell-propylaia #5063ca, shell-lilith #a74696, shell-gamaliel #1a6fb2, shell-samael #047970, shell-aarab-zaraq #257a4b, shell-thagirion #616c80, shell-golachab #8954b2, shell-ghagsheblah #6e56d7, shell-choronzon #037687, shell-satariel #437186, shell-ghagiel #864bd3, shell-thaumiel #4a7274, shell-numbered #706783
+Fonts: Jost 400 to 600 (body, readout, label, control, title, figure, clock); Noto Sans Symbols with Noto Sans Symbols 2 (symbol); monospace (save-text)
 Spacing: hairline 0.15rem, xs 0.2rem, sm 0.5rem, md 0.75rem, lg 1rem, xl 2rem
-Radius: none 0
-North Star: "The Living Hive"
-Split: the map is the centrepiece and the only living thing on screen, filled and textured; everything around it (the session bar, ledger, Inspector, tending panel, Grimoire, Almanac) is chrome, gold line on near-black, one serif, no shadows, no rounded corners.
+Radius: none 0, control 3px
+North Star: "The Dance Floor"
+Split: one plain matte sheet, light by default and dark by choice, drawn the way bee researchers drew a hive. The map is a diagram read at a glance: flat honey, paint for the bees, her hue for the shell, every reading a mark with its own shape, four numbers, and nothing moving but what is happening. Everything round it is ink on the sheet under ruled lines and captions, one sans serif, no shadows, no gradients; the panel is rows of marks and bars; the one box is the Inspector's card.
+Browsers: the tokens are `light-dark()` and `color-mix()`, so Chrome and Edge 123, Firefox 120, Safari 17.5 or later (all from 2024 or earlier). There is no older-browser path.
 Rules:
-- The Side Rule. Hue means side and nothing else. Warm is the hive's: honey (`hive`) for its walls and teeth on the front, beeswax (`wax`) for its comb, brood-dark (`brood`) for its buildings, Heart and bees. Each shell is drawn in her own cold hue (`shell-<id>`, set on the map from `src/ui/sigils.ts`): her ground, her walls, her teeth, her sigil. Only one shell is ever on the map, so a hue per shell still means side. Hue is never the only signal: the hive is comb and the shell one mass, every hued thing also differs in shape or mark, and the Inspector names the side in words. The chrome takes no hue.
-- The Channel Rule. On the map one channel carries one meaning: hue is side; fill is held ground (the hive's cells wax, the shell's fill darkening with depth, where she holds harder); inner texture is a deposit's yield (pits: three for ×4, six for ×8); walls and teeth along the edges where the sides meet are the contest; a centre silhouette is a building, one shape per kind; the same silhouette in outline only is a site; tiered marks are bees, caste by shape.
-- The Contest Rule. Every front cell shows its hold from the first second: on each edge where it meets the other side, a wall in its side's colour as long as its hold (a whole edge at full hold). Teeth go only on the side being struck (#319): the hive's teeth bite in across a struck shell cell's walls from the first second it is struck, one to three by strike ÷ recovery (one holds, two falls slowly, three falls); her teeth bite in across a hive cell's walls only where her push back beats its recovery (two falls slowly, three falls). A wall with no teeth is ground not being felled.
-- The Tier Rule. Bees are counted like change: a mark for each one, ten and hundred of a caste at a post, three to a row like dice pips. A worker is a dot, a soldier a triangle pointing on, a nurse a diamond; a ten is larger, a hundred hollow round a core. Workers are drawn quieter than soldiers and nurses. A mark keeps its identity and travels over held ground; it never jumps.
-- The Motion Rule. Three layers and nothing else. Simulation: marks travel at about a cell a second and drift slightly at their posts. Flourish: one short mark, under 600 ms and never looping, for each change on the map (a cell changing side recedes from the edge it was taken across, a building rises or is lost, her heart falls). Response: the map answering the pointer. No shimmer, breathing, glow, flash or idle animation. Under reduced motion every flourish and response is an instant swap and the marks don't drift.
-- The Pointing Rule. On desktop, pointing at a cell lifts it slightly (about 4–5%, over about 100 ms, its outline one step brighter and thicker, above its neighbours; never a shadow), previews it in the Inspector, and lightly marks the cells it affects. A click pins it. On touch the tapped cell keeps the brighter outline without the lift. No tooltips, and no legend on the map: the Grimoire's plate "The map" is its key.
-- The State Rule (the chrome: buttons, the views, every choice). A muted outline is unavailable, a clear outline available, a faint gold wash pointed at, a **solid gold fill with near-black text selected or on** (the chosen push, the chosen view, the chosen length, the shell chosen, a pressed toggle, the building armed to move), an engraved double line owned. The fill means only "this one is on". One gold, no shadows, no rounded corners. The map keeps its own grammar (the Channel Rule); the cell selected for the Inspector takes one bright line round it in its own side's light colour (the honey on the comb, her hue on her ground).
-- The One Gold Rule. There is one gold.
-- The Single Face Rule. One serif family, one weight, three sizes (clock, label, body).
-- The Tabular Rule. Every element that shows a changing number sets `font-variant-numeric: tabular-nums`, so counts tick without the line jittering.
-- The Burin Rule. In the chrome, depth is a stroke, not a shadow.
-- The No-Shift Rule. Nothing on the hive screen changes size or position when a number, mode or selection changes, or a section is disclosed: fixed slots, not rows that come and go. The session bar is one row at one height in every mode (breather included), the ledger's strip one height, each ledger slot keeps its width (empty in the bivouac, so Royal jelly keeps its place), the Inspector is always there at one size (blank with nothing selected, keeping its height, so the map never jumps; its actions never scroll out of it), the tending panel one box whatever it holds (a section disclosed takes its place at its turn in the order, never above one already shown), and a report owed is a modal over the whole screen (#324), so it pushes nothing; `npm run measure -- --layout` guards it.
-- The Mote Check. The side colours stay apart as motes, by CIEDE2000: the honey and every shell's hue each ≥ 40 off the ground and ≥ 15 off gold, every shell's hue ≥ 15 off the honey (nearest: A'arab Zaraq 20.7), and the brood ≥ 25 off the wax it is drawn on (35.6); `src/ui/side-hues.test.ts` guards it.
+- The Side Rule. On the map and the hive screen, hue means side and nothing else; the Almanac alone adds the planets' hues (below). Warm is the hive's: `honey` for its cells, `paint` for its bees and its Heart. Each shell is drawn in her own cold hue (`shell-<id>`, set on the map from `src/ui/sigils.ts`): her ground, her sigil, her husks, her bite. Only one shell is ever on the map, so a hue a shell still means side. Off the map a hue is still a side's: honey on the session's control, under the open screen, in honey's mark before a price, on a cell won on the session's line and on the Almanac's 30 days (the time the hive is fed); the castes' four warm hues as their marks and fills in the panel and in the caste mix on the strip (soldiers and champions `paint`, workers `honey`, nurses `nurse`, a salmon light as honey, builders `builder`, an umber; #412), so the castes are told apart by hue there as well as by mark, where on the map every bee is paint and shape alone tells caste; the side's colour on the Inspector's plate and in the symbol behind its card; her hue on a cell lost on the session's line. The Almanac draws each planet's focus time in that planet's own hue (`planet-<id>`: Saturn indigo, Jupiter blue, Mars crimson, the Sun gold, Venus green, Mercury orange, the Moon silver), flat (#412), its symbol in ink beside it naming the planet: its bars, a session's block in the day view, a session's bar in the history; a planet's hue is never drawn on the map or the hive screen, where the Inspector keeps a planet's symbol in ink. Hue is never the only signal: every hued thing also differs in shape or mark, and the Inspector names the side in words.
+- The Both Sheets Rule. Every colour is a token on `:root` in `src/ui/style.css`, written once as `light-dark(light, dark)`; the sheet follows the system unless the Almanac's setting picks one (`data-sheet`). Every mark reads on both: text meets WCAG AA on the sheet, on honey and on her ground at every depth; paint and every shell's hue stand 3:1 off both sheets (`src/ui/sheet.test.ts`); by CIEDE2000 every shell's hue is ≥ 30 from honey and from paint and ≥ 20 from the sheet and the ink (`src/ui/side-hues.test.ts`). What lies across both sides is cased in the sheet's ground. Her ground darkens with depth by sinking toward black (34% at her deepest on the light sheet, 14% on the dark); the hive's honey pales as warmth falls.
+- The Four Numbers Rule. Nothing is written over a cell but a number, and four are drawn and no others: warmth, on the hive's cells of the front; the time left, in a struck cell, only while it is falling (`M:SS` under 100 minutes, whole hours from there, `12h`); soldiers striking against how many may, on a disc of the sheet just inside her cell behind an edge, only where fewer strike than may; the time to her next husk, at the foot of her heart. `src/ui/map-numbers.test.tsx` guards it.
+- The Channel Rule. One reading, one mark, one place. Every cell keeps the same places: drops at its head, its own mark in the middle (a building, a site, an elite, a heart, the rally marker's pennant), its number below the middle, pips at its foot, walls on its sides. Soldiers stand at the edge they strike across, on the hive's side of it and facing in, a line an edge, so a cell striking two cells splits them between two edges; the champions stand in the line of the edge the aim leads across. Every other bee keeps the middle, or stands beside a mark that is there. An edge's count stands just inside her cell: behind the middle of an edge at her cell's side, in her cell's corner across a slanted one, clear of her drops and her number. A cell's level is pips, the level being built a ring that fills; a building's level is bars. A mark keeps one size and one place through tending, focus and a breather.
+- The Contest Rule. A wall is the hive's: a side of its cell inked thick for each full wall, the walls one line mitred round the corners where they meet, a scaffold thin with its wax inked along it, a wall it could hold dotted. A cell that would not stand her next husk carries her bite, a notch in her hue. A cell of hers the hive strikes carries two lines along its hexagon, from the top corner clockwise: the outer the hold left, the inner the strike, with a tick where her recovery stands. Past the tick it is falling, and only then is its time written. A husk is a dart in her hue on a dotted path, with a ring in her hue round the cell it flies at.
+- The Tier Rule. Bees are counted like change: a mark for each hundred, ten and one of a caste at a post, three to a row where there is room; a champion a star, each singly. A worker is a dot, a builder a diamond, a soldier a dart pointing where it strikes, a nurse a square, every one paint, so on the map shape alone tells caste (off the map the same marks take their caste's hue, the Side Rule); small for one, large for ten, ringed for a hundred; soldiers that harry are hollow, across the edge. A line at an edge is one rank, or two when one would be drawn too small. A stack or a line too large for its room is drawn smaller, every mark by the same amount, so none covers another; under half size it leaves out its small change (`src/ui/stacks.ts`), and the Inspector gives the exact counts. Over the Heart a bee is honey. A mark keeps its identity and travels over held ground; it never jumps.
+- The Motion Rule. Every motion is something happening, and none pulls the eye. Simulation: a mark travels to a new post at about a cell a second; a husk flies from her heart to its cell in one even glide, drawn between the simulation's steps (`huskAlong` in `src/ui/mapReading.ts`), at a breather's rate in a breather and held by a pause; at its post, while the hive plays, a mark whose bees are at work moves in one continuous, slow, eased wave (ADR 0026; `src/ui/work.ts`): a soldier or a champion in a line, or a harrier, leans across its edge and back (3.6 s a wave), a builder bobs where work lands (3 s), a worker on a cell making honey or a nurse while bees hatch swells and settles (6 s). The workers start by where they stand, so they roll across the hive; nothing restarts on a step. Idle bees, travelling bees, tending, the bivouac and a shell fallen (#400) are still; a pause holds each wave where it is. The next bee grows at the Heart as a faint fill rising inside its ring, with the clock and not the step; as one hatches a bee rises out of the ring and fades (2.8 s, once; none where bees hatch quicker than one in 4 s). Change: one short mark, under 600 ms and never looping: a cell won turns honey from the edge it was struck across and one ring goes out, a cell lost drains to her hue the same way, a building rises or is lost, her heart falls. Response: a struck cell's line grows along the hexagon, a pencil ring is drawn on (under 200 ms), `Fit` glides. Nothing moves for decoration: no shimmer, glow or flash. Under reduced motion each is still.
+- The Pointing Rule. Pointing at a cell draws a loose pencil ring round it and previews it in the Inspector. Pointing at a cell of hers also draws an arrow across each edge striking it, heavier for more soldiers; at a cell of the hive's, its arrows out. An arrow writes no number, and takes the place of its edge's count while it is drawn: the counts are then the Inspector's. A building pointed at draws a lighter ring round each cell it acts on. A click selects the cell: a full ink outline. A touch selects and never points. Pointing at or focusing a row of the panel rings its cells on the map; selecting a cell rings the rows that act on it. Pointing at, focusing or tapping a tick on the session's line rings the cell that changed hands in ink, a circle marked like a sight, and writes over the tick what it was and when (`Gained · 4:12`, from the session's start); a click pins it until a click elsewhere or Escape. The ticks are one stop, and the arrows walk them; a tick from a save before they kept their cells points to none. By keyboard the map is one stop, the arrows walk its cells, focus previews and draws the heavy straight focus ring, and a cell focused out of view is panned into it. No tooltips, and no legend on the map: the Grimoire draws each mark on the page of the thing it marks.
+- The State Rule (buttons, the screens, every choice). Unavailable is soft ink in a dashed outline; available, ink in the solid 1.5px outline; pointed at, the pencil ring round it; pressed, the outline a step heavier; **on, filled with ink, its words in the sheet's ground and a step heavier**; the session's control, filled with honey; keyboard focus, a heavy straight ink ring. A state differs from every other by more than colour. Where a control is gone (the panel in focus and a breather) what it had chosen stays in its place as a plain mark in soft ink, with no outline.
+- The One Face Rule. One text family at three weights: 400 for words, 500 for names and controls, 600 for the number that matters and for what is on. No second text face, no italic.
+- The Tabular Rule. Every figure is lining and tabular (`font-variant-numeric: tabular-nums lining-nums` on the body), so counts tick without the line moving.
+- The Ruled Line Rule. Rules divide; boxes don't. A group sits under a ruled line and a caption (0.6875rem capitals, tracked, soft ink), and a group's one fact stands beside its caption in ink (`Advancing`, `7 of 10 · 5 from planets`, `+5% a level`). The sheet is flat: no shadow, no gradient, no surface behind a group. The one box is the Inspector's card; a report or the sheet that begins a session is the sheet again in the ink outline, centred on a scrim of the sheet.
+- The Row Rule. The panel is rows of marks and bars, one grammar for its four groups (`src/ui/MarkRow.tsx`, `mark-rows.css`): a row is its mark, its name with a small tag after it, a bar, its count, its steps, each in a column every row shares, so the names, the bars and the counts read down the panel. A bar is a count against its room: a faint track 0.4375rem tall filled from the left, in ink or in its caste's own fill (soldiers paint, workers honey, nurses salmon, builders umber, champions ink dotted; the caste mix wears the same, and a caste's mark before its row is filled in its hue). On a bar a tick is what a caste is hatched to, a notch what the front can use, and a building's bar is a segment a level: built filled, the one being built filled as far as its work has come, ordered outlined. A tag after a name is a turn (`1st`, `2nd`: which caste is offered a new bee first, a building's place in the build-up order) or a toggle. Honey's mark, a hexagon filled with honey in an ink outline, stands before every price, and empty on a button that cannot buy; a button that buys one more is a plus, honey's mark and the price. A strength kind's mark is the mark of what it strengthens. A row with no bar (the aim's four choices, the allowance's points, the alarm, a strength kind) keeps the mark's and the name's places; a strength kind says on a small line under its name what one bee of the caste it serves does now and with the next level (`a worker makes 0.1 honey/s → 0.105`). A building's row gives its next level's price, the honey small under its bar and the work in the count's place, before any is ordered; at its top level it keeps its row, every segment filled and `top` in the count's place.
+- The No-Shift Rule. Nothing on the hive screen changes size or position when a number, a mode or a selection changes, or a group is disclosed: fixed slots, never rows that come and go. The top strip is one height in every mode, each ledger slot keeps its width (empty in the bivouac), the session's control is one box whatever it holds, the session's line keeps its row, the Inspector is always there at one size (blank with nothing selected), the map does not move or resize between modes, the panel keeps every row in its place through tending, focus and a breather (a control that is gone leaves its room), a group disclosed takes its place at its turn in the order and never above one already shown, and a report owed is a modal over the whole screen; `npm run measure -- --layout` guards it.
 Map:
-- The hive's ground is beeswax comb: each cell a soft wall of wax (`wax`, drawn at 88% with a round 1.5 stroke), the ground showing between cells. A deposit is pitted, the pits a darker wax.
-- The shell's ground is one unbroken mass: her hue sunk toward the ground (62% shallow, 90% at her deepest), its cells told apart only by a faint seam. Her sigil, an original drawing (never copied from an occult source or another game), is cut large and faint through her ground, so the hive erases it as it takes the ground, and drawn on her heart in her hue; once her heart is taken it lies brood-dark on the wax.
-- The Heart is two brood-dark hex lines inside its comb. Buildings are solid brood-dark silhouettes, their cut (a gate, a hub, a fleck) in the wax; a site is the same silhouette in outline only, brood-dark on the comb, honey on her ground. One function draws both (`Building` in `src/ui/mapArt.tsx`).
-- The rally marker is a small pennant, brood-dark on the comb, honey on her ground.
-- The map fills its space and opens fitted to the ground in play, her heart in view; zoom and pan are never locked by the mode of play. Under it one fixed line holds `Fit`.
+- The hive's cells are flat honey, the sheet showing as a seam between them; the Heart is the one painted cell, a ring and a dot. Inside the ring a faint fill rises as the next bee grows, and a bee rises out of it as one hatches. In the Bees group's head, at its right, a small hex fills from the bottom the same way beside the time to that bee (`next in 0:42`); its place is kept, empty, once the shell has fallen. A cell's level is one to three pips at its foot, and the level being built an empty ring that fills as work lands.
+- The shell's ground is her hue, darker with depth; her heart her darkest with her sigil on it, an original drawing (never copied from an occult source or another game); taken, her sigil lies in ink on the hive's honey. Her alarm is ticks round her sigil, the steps reached inked heavy.
+- A deposit is two small hexagons at the head of the cell for ×4, three for ×8. Stout is a solid block, close two brackets, mending a cross in a dotted ring.
+- A building is one ink mark a kind (nursery, lodge, armoury, comb, chandlery, nectary) with one to three bars under it for its level; a site is the same mark in dashed outline. One function draws both (`Building` in `src/ui/mapArt.tsx`). A comb on a deposit holds the deposit in its own cells: two of its three filled for ×4, all three for ×8, each fill inside its cell's wall, and the cell draws no drops of its own. The rally marker is a pennant (`src/ui/Pennant.tsx`), in dashed line while the aim is not rally; the same pennant stands on every control that sets it.
+- The map takes everything at the left and opens fitted to the shell's whole ground, her heart in view; zoom and pan are never locked by the mode of play. The session's line runs between it and its foot, and takes a tick for each cell that changes hands in the session: a bar in honey standing on the line for one won, a wedge in her hue hanging under it for one lost. The line takes the width between its name and its length; the cells gained and lost are counted in a row under it, from its left end. The foot holds the Inspector at its left, `Fit` and the planet row at its right; a deposit, an elite or a heart won or lost is named beside the Inspector for four seconds, with no sound and no dialog. Once her heart is taken the hive stops, and that is said and seen until the swarm: the line beside the Inspector holds `<Shell>’s heart is taken` beside the heart's mark (a ring round a dot, in ink on honey); the session that saw it carries the same mark on its line where the run then stood; the bees rest; while a session runs on, the strip says `<Shell> has fallen · swarm when you’re done` under the plan, in ink; and the report leads with the fall and offers `Swarm` first, `Keep tending` beside it.
+- The Inspector is a card, 32rem by 10rem. At its left a plate in the side's colour holds the side's one symbol (her sigil in her hue; the Heart's ring and dot on honey for the hive, on paint for the Heart), and the same symbol stands large and faint behind the card. Its heading is what is particular about the cell (`Stout elite`, `Deposit ×8`, `Armoury`, `Heart`, or `Cell` and its level); whose it is and its depth are a small line under it; one bar leads, for the cell's main number; at most four short facts follow. `Ground`, and `shell` as a kind of cell, are never written there.
 Don't:
-- Don't use hue for state, emphasis, warnings or decoration, and don't give the chrome a hue.
-- Don't add tints or shades of gold as tokens; vary opacity and stroke width instead.
-- Don't fill panels or buttons with colour, and don't add drop shadows, gradients or glows anywhere. The one fill in the chrome is the State Rule's solid gold: selected or on. Fills belong to the map.
-- Don't round corners on any HTML element.
-- Don't add a tooltip, a floating card, explanatory text on hover or a legend over the map. Pointing at a cell previews it in the fixed Inspector and a click pins it (The Pointing Rule); the Grimoire's plate "The map" is the key.
-- Don't animate what isn't changing: no shimmer, breathing or idle motion, and no flourish of 600 ms or more.
+- Don't use hue for state, emphasis, warning or decoration, or give anything but the hive and the shell a hue.
+- Don't write a word on the map, or a fifth number.
+- Don't add a shadow, a gradient, a glow, a blur or a surface behind a group, and don't box a group.
+- Don't add a tooltip, a floating card, explanatory text on hover or a legend over the map. Pointing at a cell previews it in the fixed Inspector and a click selects it (The Pointing Rule); the Grimoire is the key.
+- Don't move anything for decoration, loop anything without a cause in the simulation, or run a change's mark for 600 ms or more.
+- Don't draw a face, a mascot or scenery.
 - Don't copy a sigil from an occult source or another game.
-- Don't add a second text typeface, bold weights, or sizes beyond clock, label and body.
-- Don't leave controls in the browser's default grey button style.
+- Don't add a second text face, an italic, or a colour outside the tokens.
+- Don't let a number, a mode, a selection or a disclosure move anything.
 Do:
-- Do draw every new element of the chrome as gold line on the ground first, and ask whether it needs anything more.
-- Do give every new mark on the map one channel of the Channel Rule, and a figure on the Grimoire's plate "The map".
-- Do express a control's state with The State Rule (muted, clear, wash, fill, engraved).
+- Do draw a new element in ink on the sheet first, under a rule and a caption, and ask whether it needs anything more.
+- Do give every new reading on the map its own mark with its own shape, one place in the cell, and a figure on its Grimoire page.
+- Do check every mark on both sheets, at 1280×800, at the size the map draws it.
 - Do say the side in words wherever it is named, so hue is never the only signal.
-- Do set every changing number with tabular numerals, in the `name · number · effect` shape.
-- Do let the focus clock be the pause control: a boxless button named Pause or Resume, with an engraved two-bar or outline-triangle mark beside the digits. There is no separate Pause button.
-- Do let Begin focus start a session at once from the plan (habit and length kept between sessions), with `▾` beside it to change the plan; in tending the clock shows the plan's length with its habit beside it at the label size, and in focus the status word carries the habit (`In focus · Writing ☉`). On phones the habit yields first.
-- Do lay the hive screen out as one frame (#301): the session bar and the ledger's strip fixed at the top; beneath them the map takes everything at the left, with one fixed line under it (`Fit`); between the ledger and the map, across the frame, the Inspector (#323): an unboxed strip at one fixed height, a heading that leads with what the cell is (`Deposit ×8 · Lilith’s · depth 4`) and two lines of aligned label/value rows flowing across in columns, its actions at its right end in tending only; one fixed column at the right (`clamp(20rem, 27vw, 25rem)`) holds the tending panel (#322): one box, scrolling inside itself, of three headed sections, `Orders`, `Buildings`, `Strength`, in that order, and `Swarm` under them once a shell has fallen. No section collapses. The session bar keeps only the cadence. The bivouac keeps the frame, its panel in the panel's place; the panel opens with the ladder drawn as the Tree of Life (#327): each shell a small cell of her ground in her hue on her sphere's place, the paths plain gold line, an unopened shell faint, the chosen one gold-filled, the selected one ringed in her hue, a readout under it. From 768×600 the page never scrolls; on phones the Inspector falls under the map, unboxed, its rows stacked, 11rem tall, and the column under it; the map's box takes the formation's own aspect (bounded, so its height changes only between shells, #319).
-- Do disclose the sections as philosophy's Disclosure says: the panel opens with the orders; Buildings appears under them when buildings would (spec 04, Placement and sites), Strength under Buildings when strength would, each never moving after. Outside tending every section stays viewable and draws its controls disabled.
-- Do keep the phone bar to one row: in a session the clock leads and only End and what may be done now stay; in tending the plan yields first. The two-column, no-scroll layout holds from 768×600.
-- Do style form fields once, globally: ground behind, a 1px gold rule, square corners, the serif, a drawn line chevron on a select, no number spinner. Lay a form on a grid, labels (small caps) in one column and controls aligned in the next, actions right under a faint rule.
-- Do give a browsing view two panes from 768px (an index at the left in the State Rule's grammar, the item at the right, each scrolling inside itself); on a phone, the index or the item, with a way back.
-Map: src/ui/side-hues.test.ts
+- Do set every changing number in the `name · number · effect` shape, in a slot as wide as its longest run; in the panel the row's marks and bars show it and the row's accessible name says it.
+- Do let the focus clock be the pause control, and `Begin focus` start a session at once from the plan (habit and length kept between sessions), with a button beside it that opens the sheet that begins a session: a centred sheet, habits as chips with their planet, lengths as large choices, one line for what the session banks and feeds. A banked breather is a cup and its minutes beside `Begin focus`, and is taken only from there: the report reads it and does not offer it, as that would skip the tending the report opens onto.
+- Do lay the hive screen out as one frame: the top strip (honey and bees as ledger figures, honey's rate a second and the bees' hatching a minute beside them, the caste mix a bar under the bee count at all times, the Goal, the screens, and the session's control over the panel's column); the map at the left over the session's line and its foot; one column at the right (`clamp(20rem, 30vw, 25rem)`) holding the tending panel in four groups, **Bees**, **Front**, **Build**, **Strength**, then royal jelly beside `Swarm`. In focus and a breather the panel is the tending panel with its controls gone and its bars and counts live; the clock, the habit and the plan appear once, on the strip, a long plan running left into the strip's middle; the cells gained and lost are counted under the session's line, from its left end, beside the marks its ticks are drawn with (the row kept, empty, in tending), and the full tally is the report's. The ticks are kept in the save, so a reload keeps them. From 768×600 the page never scrolls; from 1280×800 an ordinary tending needs no scrolling inside the panel. On a phone, one scrolling column: the session's control, the ledger, the map, the Inspector, the panel.
+- Do disclose the groups as philosophy's Disclosure says, each taking its place at its turn and never moving after. Outside tending every group stays in view with its controls gone.
+- Do draw the Almanac in the hive's idiom (#407): each planet's focus time flat in its own hue (`planet-<id>`, no pattern over it, #412), its symbol in ink beside it, so the hue is never the only sign; the totals as ledger figures with the sessions and the longest beside the caption; each planet's time and each habit's day as rows of marks and bars (a habit's planet symbol its mark, today against its intention a bar with its end marked once met); the 30 days as honey columns, the last 7 full and the older paler, today in honey's ink outline, beginning on the player's first day and filling rightwards, the days not yet come a faint tick on the baseline, until they span the last 30 (a habit's 30 days likewise from its first session; #412); the history a ruled ledger, a day's date written once over its rows, a session its planet's mark and a bar of its time in the planet's hue, a breather a cup in soft ink, and `Breathers` beside its caption to show or hide the breathers' rows (the browser's choice, not the save's).
+- Do style fields once, globally: the sheet behind, the ink outline, a 3px corner, a drawn chevron on a select, no number spinner.
+- Do keep every action reachable by keyboard, and every motion an instant swap under reduced motion.
+Map: src/ui/style.css
 Map: src/ui/sigils.ts
 Map: src/ui/mapArt.tsx
+Map: src/ui/marks.ts
+Map: src/ui/stacks.ts
+Map: src/ui/work.ts
+Map: src/ui/MarkRow.tsx
+Map: src/ui/mark-rows.css
+Map: src/ui/InspectorCard.tsx
+Map: src/ui/GrimoireMarks.tsx
+Map: src/ui/side-hues.test.ts
+Map: src/ui/sheet.test.ts
 Map: docs/design/philosophy.md
 Map: docs/spec/02-shell.md
 Map: assets/icon.svg

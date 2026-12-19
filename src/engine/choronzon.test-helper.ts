@@ -1,5 +1,5 @@
 /** Test helper: an attempt on Choronzon, reached through play with a rally marker carried into it (spec 08). */
-import { depthOf, mapCells, shellById, type GameState } from './engine';
+import { depthOf, initialState, mapCells, shellById, type GameState } from './engine';
 import { acted } from './cadence.test-helper';
 import { climbedTo, fallAndSwarm } from './climb.test-helper';
 
@@ -11,9 +11,11 @@ export const MARK = mapCells(shellById('ghagsheblah')).find(({ key }) => depthOf
 /** `state`'s last cell taken in a minute's untimed session from `at`, the hive swarmed, and the next shell left for: its attempt, fresh, at `at` + 1 minute. */
 export const fallInto = (state: GameState, at: number): GameState => acted(fallAndSwarm(state, at, at + MIN), { type: 'leaveBivouac', at: at + MIN });
 
-/** Gha'agsheblah's last cell, every shell below her fallen once, with the rally marker set at `MARK`. */
+/** Gha'agsheblah's last cell, every shell below her fallen once, with the rally marker set at `MARK` while it was hers (a marker goes only on her ground), and the ground then held by hand. */
 export function lastOfGhagsheblah(): GameState {
-  return acted(climbedTo('ghagsheblah'), { type: 'setRally', rally: MARK, at: 0 });
+  const climbed = climbedTo('ghagsheblah');
+  const marked = acted({ ...climbed, map: initialState(5, 'ghagsheblah').map }, { type: 'setRally', rally: MARK, at: 0 });
+  return { ...marked, map: climbed.map };
 }
 
 /** Choronzon's attempt, fresh at 1 minute, with the rally marker set on Gha'agsheblah at `MARK` and carried into it. */

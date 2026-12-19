@@ -1,5 +1,30 @@
+/**
+ * The sheet that begins a session (ADR 0025, Beginning a session; #387): a
+ * centred sheet over the whole screen, a modal dialog (`Modal`). `Begin
+ * focus` with no complete plan opens it, and so does the plan's change
+ * control (`SessionBar.tsx`). On it, from the top:
+ *
+ *   Habit    chips, each with its planet's symbol, the chosen one filled;
+ *            `No habit` first, and `New habit` last, which opens the name
+ *            and the planets free to take one in its own place. They wrap.
+ *   Length   five large choices: 25, 50, 90, custom, with its number
+ *            written in place, and untimed.
+ *   One line what the session will do: the breather it banks, and the
+ *            planet it feeds; or, in the same place, why Begin waits.
+ *   Close, quiet, and Begin, large, in honey.
+ *
+ * Every change is written to the plan at once, so a habit is changed in two
+ * presses and the control's plan label follows. Enter in a field begins,
+ * and focus opens on Begin when the plan is complete, so Enter begins from
+ * there too. Esc, Close or a press on the scrim closes it and keeps the
+ * draft; focus goes back to the control that opened it.
+ */
 import type { Signal } from '@preact/signals';
-import { activeHabits, attunablePlanets, isNewHabit, planDraft, PLANET_SYMBOL, settlePlan, TUNING, type Action, type GameState, type Planet, type PlanDraft } from '../engine/engine';
+import { useLayoutEffect, useRef } from 'preact/hooks';
+import { activeHabits, attunablePlanets, habitById, inBivouac, isNewHabit, permits, planDraft, PLANET_SYMBOL, plannedBreather, settlePlan, TUNING, type Action, type GameState, type NewHabit, type PlanDraft } from '../engine/engine';
+import { wholeMinutes } from './format';
+import { Modal } from './Modal';
+import { Cup, LengthMark } from './sessionArt';
 
 const LENGTHS = TUNING.focusLengths;
 
@@ -15,7 +40,7 @@ export interface BeginDraft extends Omit<PlanDraft, 'length'> {
   readonly custom: string | null;
   /** Whether untimed is chosen: the session counts up instead of down. */
   readonly untimed: boolean;
-  /** Set once the sheet is dismissed (an outside press, Esc or Close): the draft is kept for its next opening. */
+  /** Set once the sheet is dismissed (a press on the scrim, Esc or Close): the draft is kept for its next opening. */
   readonly closed?: boolean;
 }
 
@@ -24,30 +49,6 @@ export const isOpen = (draft: BeginDraft | null): draft is BeginDraft => draft !
 
 /** The draft the sheet opens on: the one kept from a dismissal, else a fresh one from the plan. */
 export const reopenDraft = (state: GameState, kept: BeginDraft | null): BeginDraft => (kept?.closed ? { ...kept, closed: false } : openDraft(state));
-
-/**
- * Listens on `doc` for the sheet's dismissal: a press outside the sheet and
- * the Begin focus pair that opens it, or Esc, closes it and keeps its draft.
- * Returns a function that stops listening.
- */
-export function listenForSheetDismissal(doc: Document, draft: Signal<BeginDraft | null>): () => void {
-  const close = () => {
-    if (isOpen(draft.value)) draft.value = { ...draft.value, closed: true };
-  };
-  const onPress = (e: Event) => {
-    const target = e.target as Element | null;
-    if (!target?.closest?.('.sheet, .session-bar .begin')) close();
-  };
-  const onKey = (e: KeyboardEvent) => {
-    if (e.key === 'Escape') close();
-  };
-  doc.addEventListener('pointerdown', onPress);
-  doc.addEventListener('keydown', onKey);
-  return () => {
-    doc.removeEventListener('pointerdown', onPress);
-    doc.removeEventListener('keydown', onKey);
-  };
-}
 
 /** The Plan draft the sheet holds: its length from the fields, NaN for custom text that does not read. */
 const planOf = (d: BeginDraft): PlanDraft => ({
@@ -103,107 +104,173 @@ export interface BeginFocusDialogProps {
 /** The value of the form control an input event came from. */
 const valueOf = (e: Event): string => (e.currentTarget as HTMLInputElement).value;
 
-/** The Begin focus sheet: a habit (a new one, or none) and a length, then Begin. */
+/** Whether a session may begin now on some plan: tending, out of the bivouac, with no report owed or shown. The sheet is open only then. */
+export const mayOpen = (state: GameState): boolean => !inBivouac(state) && permits(state, { type: 'beginFocus', habit: null, minutes: null }) === true;
+
+/** Moves focus to the field `selector` names in the sheet when `on` turns true: a choice that opens a field puts the caret in it, before the next paint, so no key typed after the press is lost. */
+function useFieldFocus(on: boolean, selector: string) {
+  const was = useRef(on);
+  useLayoutEffect(() => {
+    if (on && !was.current) document.querySelector<HTMLElement>(`.begin-focus ${selector}`)?.focus();
+    was.current = on;
+  }, [on]);
+}
+
+/** The Begin focus sheet, while it is open. */
 export function BeginFocusDialog({ state, draft, dispatch, now }: BeginFocusDialogProps) {
   const d = draft.value;
-  if (!isOpen(d)) return null;
-  // Each change is kept in the draft and written to the plan, so the bar's plan follows at once.
+  return isOpen(d) && mayOpen(state) ? <Sheet state={state} d={d} draft={draft} dispatch={dispatch} now={now} /> : null;
+}
+
+function Sheet({ state, d, draft, dispatch, now }: BeginFocusDialogProps & { d: BeginDraft }) {
+  // Each change is kept in the draft and written to the plan, so the control's plan follows at once.
   const set = (change: Partial<BeginDraft>) => {
     const next = { ...d, ...change };
     draft.value = next;
     writePlan(state, next, dispatch, now());
   };
-
   // The habit being made, if one is; else the one chosen, if any.
   const creating = isNewHabit(d.habit) ? d.habit : null;
-  const chosen = isNewHabit(d.habit) ? null : d.habit;
+  const custom = !d.untimed && d.custom !== null;
   const settled = settlePlan(state, planOf(d));
   const begin = () => {
     if (beginFromDraft(state, d, dispatch, now())) draft.value = null;
   };
+  // The plan is already saved; closing keeps the draft too, for the sheet's next opening.
+  const close = () => (draft.value = { ...d, closed: true });
+  useFieldFocus(creating !== null, 'input[name="name"]');
+  useFieldFocus(custom, 'input[name="minutes"]');
+  // Focus opens on Begin when the plan is complete, else on what it lacks.
+  const opensOn = settled.refusal === null ? '.go' : creating ? 'input[name="name"]' : custom ? 'input[name="minutes"]' : '.chips [aria-pressed="true"]';
+  const free = attunablePlanets(state);
 
   return (
-    <section class="begin-focus" role="dialog" aria-label="Begin focus">
-      {/* A form on a grid: the labels in one column, their controls aligned in the next. */}
-      <div class="field">
-        <label class="label" for="begin-habit">
-          Habit
-        </label>
+    <Modal
+      class="begin-modal"
+      card="begin-focus"
+      label="Begin focus"
+      kind="begin"
+      onDismiss={close}
+      opensOn={opensOn}
+      // Enter in a field begins, as Begin would.
+      onKeyDown={(e) => {
+        if (e.key !== 'Enter' || !(e.target instanceof HTMLInputElement)) return;
+        e.preventDefault();
+        begin();
+      }}
+    >
+      <h2 class="title">Begin focus</h2>
+      <span class="label" id="begin-habit">
+        Habit
+      </span>
+      <div class="chips" role="group" aria-labelledby="begin-habit">
+        <button type="button" class="chip" aria-pressed={d.habit === null} onClick={() => set({ habit: null })}>
+          No habit
+        </button>
+        {activeHabits(state).map((h) => (
+          <button key={h.id} type="button" class="chip" aria-label={`${h.name} · ${h.planet}`} aria-pressed={h.id === d.habit} onClick={() => set({ habit: h.id })}>
+            <span class="planet" aria-hidden="true">
+              {PLANET_SYMBOL[h.planet]}
+            </span>
+            <span class="name">{h.name}</span>
+          </button>
+        ))}
         {creating ? (
-          <div class="control new-habit">
-            <input id="begin-habit" name="name" type="text" placeholder="Name" value={creating.name} onInput={(e) => set({ habit: { ...creating, name: valueOf(e) } })} />
-            <select name="planet" aria-label="Planet" value={creating.planet} onInput={(e) => set({ habit: { ...creating, planet: valueOf(e) as Planet } })}>
-              {attunablePlanets(state).map((p) => (
-                <option key={p} value={p} selected={p === creating.planet}>{`${PLANET_SYMBOL[p]} ${p}`}</option>
+          // The chip, opened in its place: the name, and the planets free to take a habit.
+          <span class="new-habit" role="group" aria-label="New habit">
+            <input name="name" type="text" placeholder="Name" aria-label="Name" maxLength={40} value={creating.name} onInput={(e) => set({ habit: { ...creating, name: valueOf(e) } })} />
+            <span class="choice" role="group" aria-label="Planet">
+              {free.map((p) => (
+                <button key={p} type="button" aria-label={p} aria-pressed={p === creating.planet} onClick={() => set({ habit: { ...creating, planet: p } })}>
+                  {PLANET_SYMBOL[p]}
+                </button>
               ))}
-            </select>
-            {/* A taken name is kept, and says why Begin waits, as the engine would refuse it. */}
-            {settled.refusal === 'nameTaken' && <span class="refusal">A habit already has that name</span>}
-          </div>
+            </span>
+          </span>
         ) : (
-          <div class="control habit">
-            <select id="begin-habit" name="habit" value={chosen ?? ''} onInput={(e) => set({ habit: valueOf(e) || null })}>
-              <option value="" selected={d.habit === null}>
-                No habit
-              </option>
-              {activeHabits(state).map((h) => (
-                <option key={h.id} value={h.id} selected={h.id === d.habit}>{`${h.name} · ${PLANET_SYMBOL[h.planet]}`}</option>
-              ))}
-            </select>
-            {attunablePlanets(state).length > 0 && (
-              <button type="button" class="quiet" onClick={() => set({ habit: newHabit(state) })}>
-                + New habit
-              </button>
-            )}
-          </div>
+          free.length > 0 && (
+            <button type="button" class="chip new" onClick={() => set({ habit: newHabit(state) })}>
+              New habit
+            </button>
+          )
         )}
       </div>
-      <div class="field">
-        <span class="label" id="begin-length">
-          Length
-        </span>
-        <div class="control lengths">
-          {/* One segmented row: the presets, custom and untimed, of equal width. */}
-          <div class="segments" role="group" aria-labelledby="begin-length">
-            {LENGTHS.presets.map((m) => (
-              <button key={m} type="button" aria-pressed={!d.untimed && d.custom === null && d.minutes === m} onClick={() => set({ minutes: m, custom: null, untimed: false })}>
-                {String(m)}
-              </button>
-            ))}
-            <button type="button" aria-pressed={!d.untimed && d.custom !== null} onClick={() => set({ custom: d.custom ?? '', untimed: false })}>
-              custom
-            </button>
-            <button type="button" aria-pressed={d.untimed} onClick={() => set({ untimed: true })}>
-              untimed
-            </button>
-          </div>
-          {!d.untimed && d.custom !== null && (
-            <span class="custom">
-              <input
-                name="minutes"
-                type="number"
-                inputMode="numeric"
-                min={LENGTHS.min}
-                max={LENGTHS.max}
-                step={1}
-                value={d.custom}
-                aria-label="Minutes"
-                onInput={(e) => set({ custom: valueOf(e) })}
-              />
-              <span aria-hidden="true">min</span>
+      <span class="label" id="begin-length">
+        Length
+      </span>
+      <div class="lengths" role="group" aria-labelledby="begin-length">
+        {LENGTHS.presets.map((m) => (
+          <button key={m} type="button" class="length" aria-pressed={!d.untimed && d.custom === null && d.minutes === m} onClick={() => set({ minutes: m, custom: null, untimed: false })}>
+            <b class="figure">{m}</b> <span class="unit">min</span>
+          </button>
+        ))}
+        {custom ? (
+          // Custom, chosen: its number is written in place.
+          <span class="length" data-on="">
+            <input class="figure" name="minutes" type="number" inputMode="numeric" min={LENGTHS.min} max={LENGTHS.max} step={1} value={d.custom ?? ''} aria-label="Minutes" onInput={(e) => set({ custom: valueOf(e) })} />
+            <span class="unit">custom</span>
+          </span>
+        ) : (
+          <button type="button" class="length" aria-pressed={false} onClick={() => set({ custom: d.custom ?? '', untimed: false })}>
+            <span class="figure">
+              <LengthMark mark="blank" />
             </span>
-          )}
-        </div>
+            <span class="unit">custom</span>
+          </button>
+        )}
+        <button type="button" class="length" aria-pressed={d.untimed} onClick={() => set({ untimed: true })}>
+          <span class="figure">
+            <LengthMark mark="on" />
+          </span>
+          <span class="unit">untimed</span>
+        </button>
       </div>
+      <Will state={state} d={d} creating={creating} />
       <div class="begin-actions">
-        {/* The plan is already saved; Close keeps the draft too, for the sheet's next opening. */}
-        <button type="button" class="quiet" onClick={() => (draft.value = { ...d, closed: true })}>
+        <button type="button" class="quiet" onClick={close}>
           Close
         </button>
-        <button type="button" class="primary" disabled={settled.refusal !== null} onClick={begin}>
+        <button type="button" class="primary go" disabled={settled.refusal !== null} onClick={begin}>
           Begin
         </button>
       </div>
-    </section>
+    </Modal>
+  );
+}
+
+/**
+ * The one line for what the session will do: the breather it banks (by the
+ * banking rule, `plannedBreather`) and the planet it feeds, its habit's, or
+ * ☉ with no habit. While Begin waits on a name another habit has, or on a
+ * length that is none, the line says so in the same place.
+ */
+function Will({ state, d, creating }: { state: GameState; d: BeginDraft; creating: NewHabit | null }) {
+  const settled = settlePlan(state, planOf(d));
+  const why = settled.refusal === 'nameTaken' ? 'A habit already has that name' : settled.refusals.includes('length') ? `A length is ${LENGTHS.min} to ${LENGTHS.max} minutes` : null;
+  if (why !== null) {
+    return (
+      <p class="will" aria-live="polite">
+        <span class="refusal">{why}</span>
+      </p>
+    );
+  }
+  const breather = plannedBreather(settled.minutes);
+  const banks = breather === null ? 'no breather' : 'banks' in breather ? `${wholeMinutes(breather.banks)} min breather` : `a breather after ${wholeMinutes(breather.after)} min`;
+  const planet = creating?.planet ?? (typeof d.habit === 'string' ? habitById(state, d.habit)?.planet : undefined) ?? 'Sun';
+  return (
+    <p class="will" aria-live="polite">
+      <span class="readout">
+        <Cup />
+        <span class="name">Banks</span>
+        <span class="sep"> · </span>
+        <b>{banks}</b>
+      </span>
+      <span class="sep"> · </span>
+      <span class="readout">
+        <span class="name">Feeds</span>
+        <span class="sep"> · </span>
+        <b>{`${PLANET_SYMBOL[planet]} ${planet}`}</b>
+      </span>
+    </p>
   );
 }

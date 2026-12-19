@@ -101,6 +101,19 @@ export function clamp(viewport: Viewport, frame: Frame): Viewport {
   return { zoom: clampZoom(viewport.zoom), centre };
 }
 
+/**
+ * The viewport panned the least that brings map point `at`, with `margin`
+ * round it, into view: for a cell focused by keyboard off the edge of a
+ * zoomed-in map (#369). `viewport` itself when the point already is.
+ */
+export function reveal(viewport: Viewport, at: Point, margin: number, frame: Frame): Viewport {
+  const view = viewRect(viewport.centre ? clamp(viewport, frame) : viewport, frame);
+  const past = (lo: number, hi: number, start: number, span: number): number => Math.min(0, lo - start) + Math.max(0, hi - (start + span));
+  const dx = past(at.x - margin, at.x + margin, view.x, view.width);
+  const dy = past(at.y - margin, at.y + margin, view.y, view.height);
+  return dx === 0 && dy === 0 ? viewport : panBy(viewport, dx, dy, frame);
+}
+
 /** Where the map's svg sits on screen, in CSS pixels. */
 export interface Screen {
   left: number;

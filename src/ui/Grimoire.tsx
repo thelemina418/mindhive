@@ -1,326 +1,172 @@
 /**
  * The Grimoire (spec 03, Grimoire; recovered from the game as built's): the
- * entries that have appeared in play, by title, and the one opened, read in
- * place. Voluntary: no popups, no tours, one quiet dot on each unread entry
- * and on the view's button. The words name things; none teaches the Tree.
+ * entries that have appeared in play, in sections, and the section opened
+ * laid out as one page to scroll through, every entry of it at once (#407).
+ * Voluntary: no popups, no tours, one quiet dot on each unread entry, on its
+ * section and on the view's button; an entry is read the moment it is in
+ * view on its section's page (`useReadOnSight`, #412). The words name things; none teaches the
+ * Tree. On the sheet (ADR 0024; #371) the index is a column of its own, each
+ * section's name over its entries, each a link to it on its section's page,
+ * and on a phone a row of the sections' names; an entry on the page is its
+ * title, its words and the marks the map draws for its thing (`GrimoireMarks`).
  */
 import type { Signal } from '@preact/signals';
-import { byLaterShell, grantName, grimoireEntries, isAllowance, PLANET_SYMBOL, PLANETS, SHARE_STEP, shellOf, TUNING, type Action, type Concept, type GameState } from '../engine/engine';
-import { MapPlate } from './MapPlate';
-import { OPENING } from './Opening';
-import { levelList } from './format';
+import { useLayoutEffect, useRef } from 'preact/hooks';
+import { CONCEPTS, grimoireEntries, showsWalls, type Action, type Concept, type GameState } from '../engine/engine';
+import { ENTRIES, entryOn, MAP_PLATE, mapWords, type Page } from './grimoireEntries';
+import { Marks } from './GrimoireMarks';
+import { useReadOnSight } from './readOnSight';
 
-/** One entry's words: a title and its paragraphs, at most about 80 words in all. */
-export interface Entry {
-  readonly title: string;
-  readonly body: readonly string[];
+export { ENTRIES, MAP_PLATE, type Entry, type Page } from './grimoireEntries';
+
+/** The Opening's section: the Opening and the map's plate, before every caption. */
+export const OPENING_SECTION = 'The Opening';
+
+/** The sections, in the Grimoire's order: each name and the concept it begins at. */
+const SECTIONS: readonly { readonly name: string; readonly from: Concept }[] = [
+  { name: OPENING_SECTION, from: 'Opening' },
+  { name: 'The hive', from: 'Heart' },
+  { name: 'Buildings', from: 'Building' },
+  { name: 'Strength', from: 'Strength' },
+  { name: 'Push back', from: 'Wax' },
+  { name: 'Shells', from: 'Shell' },
+  { name: 'The ladder', from: 'Ladder' },
+  { name: 'Focus', from: 'Focus session' },
+];
+
+interface Listed {
+  readonly page: Page;
+  readonly seen: boolean;
 }
 
-/** The plate "The map" (#307): the key to the map's marks, listed after the Opening and always there, like it. It is the UI's alone, so it carries no unseen dot. */
-export const MAP_PLATE = 'The map';
-
-/** A page the Grimoire opens: an entry, or the map's plate. */
-export type Page = Concept | typeof MAP_PLATE;
-
-/** The map plate's words, above its figures. */
-const MAP_WORDS = ['Every mark the map draws. Warm colours are the hive’s; the shell’s own hue is hers. On the front, the line along each edge where the sides meet is as long as its cell’s hold, and the marks biting across it show how hard the other side strikes or pushes back. Among the bees, a mark stands for one, ten or a hundred of its caste.'];
-
-const SOLDIERS = Math.round(TUNING.castes.soldiers * 100);
-
-/** Choronzon's rule, the only shell rule (spec 08): in her Grimoire entry. */
-const CHORONZON_RULE = 'She scatters the rally marker: during her attempt it can’t be set and has no effect, so she falls to the build alone. The marker stays in the orders as you left it, and acts again on the next shell whose ground it is on.';
-
-const STALLED = TUNING.frontWord.stalled / 60;
-
-/** Every concept's entry, in plain, dry sentences in the glossary's terms. */
-export const ENTRIES: Readonly<Record<Concept, Entry>> = {
-  Opening: { title: 'The Opening', body: OPENING.map((lines) => lines.join(' ')) },
-  Heart: {
-    title: 'Heart',
-    body: ['The hive’s fixed starting cell, where its bees hatch. The hive grows outward from it into the shell’s ground, one cell at a time. Deeper ground, further from the Heart, holds harder and pushes back harder.'],
-  },
-  Bee: {
-    title: 'Bee',
-    body: ['Bees act on their own during focus sessions and breathers: they take ground, fight and harvest. None is bought or placed. The brood grows by itself, a fraction at a time, faster the more ground the hive holds. On the map they are counted like change: a mark for each one, ten and hundred of a caste at a post.'],
-  },
-  Caste: {
-    title: 'Caste',
-    body: [`A kind of bee. Workers harvest honey on held ground. Soldiers strike the shell’s cells along the front, and guard the hive’s own there. The hive hatches toward the share of soldiers the orders set, ${SOLDIERS}% at first, and the rest workers.`],
-  },
-  Order: {
-    title: 'Order',
-    body: [
-      'A standing instruction you give the bees in tending, which they carry out through the next focus session or breather without asking you again.',
-      `The caste mix sets the share of soldiers, in steps of ${SHARE_STEP}%. The hive hatches toward it; bees already hatched keep their caste, so the mix moves as the brood grows.`,
-    ],
-  },
-  Push: {
-    title: 'Push',
-    body: [
-      'The order that ranks which cells of the front the soldiers strike first. Wide strikes the shallowest ground. Deposits strikes toward the nearest rich deposit. Heart strikes toward the shell’s heart.',
-      'It changes nothing else: the strike is shared as before, and the shell’s heart is always worth striking.',
-    ],
-  },
-  'Rally marker': {
-    title: 'Rally marker',
-    body: [
-      'One cell of the map you mark in tending, from the Inspector, or none. Soldiers favour the cells of the front near it, the nearer the more, on top of the push. It steers soldiers only; where buildings go is yours to place.',
-      'Move it or clear it in tending; it stays where you left it through every session.',
-    ],
-  },
-  Front: {
-    title: 'Front',
-    body: [
-      'The line where the hive’s ground meets the shell’s. Soldiers strike the shell’s cells along it, wearing down their hold; a cell whose hold reaches 0 changes side. The shell pushes back on the hive’s cells beside it in the same way.',
-      'One word reads the front: Advancing, Pushed back, Holding or Stalled.',
-    ],
-  },
-  Stall: {
-    title: 'Stall',
-    body: [`The front reads Stalled once no ground has changed hands for ${STALLED} minutes. A stall is never a loss: the ground the hive holds still makes honey, and the brood keeps growing, so the front moves again in time.`],
-  },
-  Deposit: {
-    title: 'Deposit',
-    body: ['A cell richer than others: workers harvesting it make more honey. Its yield is ×4 or ×8, against ×1 for ordinary ground, rolled once when the shell is laid out and never changed. A deposit held can be lost back to the shell.'],
-  },
-  Honey: {
-    title: 'Honey',
-    body: ['The hive’s one currency. Workers make it on the ground the hive holds, each cell’s honey multiplied by its yield. It is made only during focus sessions and breathers, and spent on buildings and strength.'],
-  },
-  Building: {
-    title: 'Building',
-    body: ['Something you place on one cell that strengthens what happens there. It never acts: bees act, buildings strengthen. Each kind costs honey to stand and points of the allowance while it stands. Ground lost to the shell loses its building, which becomes a site again.'],
-  },
-  Comb: {
-    title: 'Comb',
-    body: [`A building for honey. Its cell takes ${TUNING.comb.workers} more workers, and each makes ×${TUNING.comb.yield} the honey there. It is worth most where honey is: on a deposit, the richest best. ${TUNING.comb.price} honey, ${TUNING.comb.points} point.`],
-  },
-  Fort: {
-    title: 'Fort',
-    body: [`A building for holding ground. Its cell and the held cells beside it recover ×${TUNING.fort.recovery} against the push back, so the soldiers strike ground beside it they would otherwise leave. It is worth most on the front where the push back is hardest, and the front moves. ${TUNING.fort.price} honey, ${TUNING.fort.points} points.`],
-  },
-  Spur: {
-    title: 'Spur',
-    body: [`A building for the strike, granted by ♂’s level 1. The soldiers strike the shell’s cells beside it ×${TUNING.spur.strike}. It changes no hold, so the soldiers strike the same ground. It is worth most on the front beside the cells the push points at. ${TUNING.spur.price} honey, ${TUNING.spur.points} points.`],
-  },
-  Nectary: {
-    title: 'Nectary',
-    body: [`A building for honey, granted by ♀’s level 2. Each held deposit beside it gives ×${TUNING.nectary.honey} honey, on top of a comb’s ×${TUNING.comb.yield} there. A cell’s yield never changes. It stands between deposits, never on one, and is worth most beside the most. ${TUNING.nectary.price} honey, ${TUNING.nectary.points} point.`],
-  },
-  Nurse: {
-    title: 'Nurse',
-    body: [`A caste, granted by ♃’s level 3. Nurses stay at the Heart and tend the brood: each adds ${+(TUNING.nurse.hatch * 3600).toFixed(3)} bees an hour to the hatching, before brood, Quickening and ♃’s blessing multiply it. Nurses neither harvest, strike nor guard. Set their share beside the soldiers’ in the orders; workers are the rest.`],
-  },
-  Placement: {
-    title: 'Placement',
-    body: ['Putting a building on a cell, in tending and nowhere else: choose a kind under Buildings, then click cells. On held ground the hive can pay for, it stands at once and its honey is paid. Anywhere else it is a site. The Heart and the shell’s heart never take one. Moving a building or site is placement too, and free.'],
-  },
-  Site: {
-    title: 'Site',
-    body: ['A building placed where it can’t stand yet: on the shell’s ground, or where the honey or the allowance’s points aren’t free. The map draws it in outline only. It costs nothing until the hive raises it. The map is the hive’s plan; there is no list.'],
-  },
-  Deployment: {
-    title: 'Deployment',
-    body: ['The hive raising a site during a session or breather, without you, once its ground is held and its honey and points are free: one at a time, the one nearest the Heart first. A site it can’t pay for yet never holds the others back. The building rises on its cell.'],
-  },
-  Allowance: {
-    title: 'Allowance',
-    body: [
-      `The points standing buildings may cost in all: ${TUNING.allowance}, and one more for each point bought with honey beside it. Each point bought costs more than the last, and lasts until the swarm. A rarer kind costs more. A site waits while its points aren’t free.`,
-      'A planet’s level grants points too, at set levels. They join the same budget, and the swarm keeps them: a planet’s level is never lost.',
-    ],
-  },
-  Strength: {
-    title: 'Strength',
-    body: [
-      `What honey buys the hive in tending, one level at a time. Each level of a kind multiplies its effect by a fixed factor, and each costs more than the last. A level acts from the next second played.`,
-      'Nothing is sold back. A swarm clears it.',
-    ],
-  },
-  Brood: {
-    title: 'Brood',
-    body: [
-      'The hive’s bees as a count that grows by itself, a fraction at a time, faster the more ground the hive holds. Each bee hatches to the caste mix.',
-      `Brood is also a kind of strength. Each level quickens the hatching ×${TUNING.strength.brood.factor}, so more bees come out on the map. The first costs ${TUNING.strength.brood.price} honey, each next ×${TUNING.strength.brood.growth} the one before.`,
-    ],
-  },
-  Stingers: {
-    title: 'Stingers',
-    body: [`A kind of strength. Each level multiplies every soldier’s strike by ×${TUNING.strength.stingers.factor}, so the cells the soldiers strike fall sooner. The first costs ${TUNING.strength.stingers.first} honey on every shell, the next ${TUNING.strength.stingers.price}, each after ×${TUNING.strength.stingers.growth} the one before.`],
-  },
-  Wax: {
-    title: 'Wax',
-    body: [
-      `A kind of strength. Each level quickens the recovery of all the hive’s ground ×${TUNING.strength.wax.factor}, so the front holds where the shell pushes back. It multiplies with a fort’s. The first costs ${TUNING.strength.wax.price} honey, each next ×${TUNING.strength.wax.growth} the one before.`,
-      'The soldiers strike only ground the hive could hold, so wax can open ground they left alone.',
-    ],
-  },
-  Shell: {
-    title: 'Shell',
-    body: ['A rival hive the hive attacks, each named for a qliphah. Its cells hold harder the deeper they lie, and its heart hardest of all. Taking its heart defeats it.'],
-  },
-  // Propylaia's, from the first screen (spec 06, Propylaia, the threshold).
-  Propylaia: { title: 'Propylaia', body: ['Averse to no sphere'] },
-  // Each later shell's entry, as it opens (Lilith's too, and hers while attempted in a save from before Propylaia): its name and the sphere it is averse to; Choronzon's names her rule (spec 08).
-  ...byLaterShell((s) => ({ title: s.name, body: [`Averse to ${s.averse}`, ...(s.name === 'Choronzon' ? [CHORONZON_RULE] : [])] })),
-  // One entry for every shell past Thaumiel, from Shell 11's opening (spec 08, Numbered shells).
-  'Numbered shells': {
-    title: 'Numbered shells',
-    body: [
-      'Past Thaumiel the ladder goes on without end. Each shell beyond her is named by its place on the ladder, Shell 11 first, and is averse to no sphere.',
-      'Each holds harder and prices higher than the one before. Every second one is larger, until the ground reaches a size it keeps.',
-    ],
-  },
-  'Royal jelly': {
-    title: 'Royal jelly',
-    body: ['What a shell pays when its heart is taken, as its bounty. Honey serves one attempt; royal jelly is kept from one shell to the next.'],
-  },
-  Bounty: {
-    title: 'Bounty',
-    body: [
-      `The royal jelly a shell pays the moment its heart is taken: ${Math.round(TUNING.bounty.base / TUNING.bounty.growth)} for Propylaia, ${TUNING.bounty.base} for Lilith, and ×${TUNING.bounty.growth} for each shell after her on the ladder. Each later defeat of the same shell pays ×${TUNING.bounty.repeat} the one before.`,
-    ],
-  },
-  Tribute: {
-    title: 'Tribute',
-    body: [
-      `The royal jelly a shell pays after its fall, until the hive swarms: ${TUNING.tribute.share * 100}% of its last bounty for each hour the hive plays. Only a focus session or a breather plays it, so a breather pays ×${TUNING.breather} as fast, and tending pays nothing.`,
-    ],
-  },
-  Swarm: {
-    title: 'Swarm',
-    body: [
-      'The hive leaving the shell it attempts, for the bivouac. Once any shell has fallen you may swarm in tending at any time, from a fallen shell or one still standing, which pays no bounty.',
-      'Honey, strength, buildings and ground are left behind. Sites are cleared too: each shell has its own formation. Royal jelly, habits, planet time and the orders go with the hive.',
-    ],
-  },
-  Bivouac: {
-    title: 'Bivouac',
-    body: ['The pause between shells, entered by swarming. Here you choose the next shell from the ladder drawn as the Tree of Life, each shell on the sphere she is averse to, and see its ground as the hive will find it. No focus session or breather begins here; leaving begins the attempt in tending.'],
-  },
-  Ladder: {
-    title: 'Ladder',
-    body: ['The order in which shells open. Each holds harder than the last. Propylaia, the first, is open from the start; every other shell opens on the first fall of the one before it, never on royal jelly; any shell already defeated may be attempted again.'],
-  },
-  'Queen power': {
-    title: 'Queen power',
-    body: [
-      'A permanent hive-wide upgrade, bought with royal jelly in the bivouac and nowhere else. Each level costs more than the last, and every attempt after begins with it in place; the swarm never clears it.',
-      'Fecund starts the brood larger. Viaticum starts the attempt with honey. Quickening speeds the hatching, with the brood’s strength. Temenos, one level only, stands the first building you place on held ground in each attempt, its honey paid.',
-    ],
-  },
-  Vow: {
-    title: 'Vow',
-    body: [
-      `A hardship you bind the next attempt to, for a larger bounty. Once two shells have fallen, the bivouac offers vows to take or set aside; leaving it binds them until the swarm. Each multiplies the bounty ×${TUNING.vows.bounty}, and vows taken together multiply theirs.`,
-      `Adamant makes the shell’s ground recover ×${TUNING.vows.recovery}. Unwalled: no fort can be placed or raised. Ascesis starts and hatches the brood ×${TUNING.vows.brood}.`,
-    ],
-  },
-  Achievement: {
-    title: 'Achievement',
-    body: [
-      'A deed done once on the ladder, such as a shell taken under a vow. Each multiplies one rate the hive already has by a little, for good. The bivouac lists those held, the Heart names them during an attempt, and the return report names one as it is won.',
-      'Nothing waits on one, and no swarm takes one away.',
-    ],
-  },
-  'Focus session': {
-    title: 'Focus session',
-    body: [
-      'A stretch of real work on one habit, or on none, planned or untimed. While it runs the hive plays itself out; between sessions it is frozen, and you decide what it does next.',
-      'Time while the game’s tab is hidden may be held until you say whether you were working.',
-    ],
-  },
-  Breather: {
-    title: 'Breather',
-    body: [`A session of at least ${TUNING.banking.minCredited / 60} credited minutes banks one breather. Take it and step away from the screen: the hive plays ×${TUNING.breather} as fast while it runs, faster with ☽’s blessing. It ends by itself. One is banked at a time; a newer one replaces it.`],
-  },
-  Habit: {
-    title: 'Habit',
-    body: ['A real-world practice: a name and one planet. Each planet holds at most one habit. Its sessions’ minutes count toward that planet’s time, and every session’s toward ☉’s. Archive a habit to set it aside; its history stays.'],
-  },
-  'Planet level': {
-    title: 'Planet level',
-    body: [
-      'A planet’s lifelong standing, earned by credited focus on its habit; ☉’s by every session. Levels never fall: no swarm, re-attunement or archive takes one away.',
-      `At set levels a planet grants the hive something for good: ${optionLevels()}; ${allowanceLevels()}. Click a planet for its hours and grants.`,
-    ],
-  },
-  Blessing: {
-    title: 'Blessing',
-    body: [
-      `Each planet also blesses the hive, always, in its domain: one rate, raised by ${percent(TUNING.blessings.Sun)}% of itself for each of ☉’s levels and ${percent(TUNING.blessings.Moon)}% for each level of every other planet. It acts from the first level. Nothing is chosen and nothing is spent.`,
-      'Harvest (☉): the honey each worker makes. Breathers (☽): how fast the hive plays in one. Expansion (☿): the shell’s recovery, divided. Deposits (♀): the honey made on them. Strike (♂): each soldier’s. Hatching (♃): the brood’s growth. Holding (♄): the hive’s recovery.',
-    ],
-  },
-};
-
-/** A step as whole percent: 0.05 is 5. */
-function percent(step: number): number {
-  return Math.round(step * 100);
+interface Section {
+  readonly name: string;
+  readonly pages: readonly Listed[];
 }
 
-/** The kinds and the caste granted, each with its planet and level, in the table's order: `the spur at ♂ level 1, …, the nurse at ♃ level 3`. */
-function optionLevels(): string {
-  return TUNING.options.flatMap((o) => (isAllowance(o.grant) ? [] : [`the ${grantName(o.grant)} at ${PLANET_SYMBOL[o.planet]} level ${o.level}`])).join(', ');
+/** The section `concept` is in: the last whose first concept is at or before it in the Grimoire's order. */
+const sectionOf = (concept: Concept): string => SECTIONS.filter((g) => CONCEPTS.indexOf(g.from) <= CONCEPTS.indexOf(concept)).at(-1)!.name;
+
+/** The section a page is in: the map's plate is the Opening's. */
+export const sectionOfPage = (page: Page): string => (page === MAP_PLATE ? OPENING_SECTION : sectionOf(page));
+
+/** The appeared pages in their sections, in order: a section with no entry yet is not drawn, and leaves no gap. */
+function sectioned(state: GameState): readonly Section[] {
+  const sections: { name: string; pages: Listed[] }[] = [];
+  for (const e of grimoireEntries(state)) {
+    const name = sectionOf(e.concept);
+    if (sections.at(-1)?.name !== name) sections.push({ name, pages: [] });
+    sections.at(-1)!.pages.push({ page: e.concept, seen: e.seen });
+    // The map's plate, after the Opening: the UI's alone, so it carries no unseen dot.
+    if (e.concept === 'Opening') sections.at(-1)!.pages.push({ page: MAP_PLATE, seen: true });
+  }
+  return sections;
 }
 
-/** The levels that grant allowance points, planet by planet in Tree order: `allowance points, ♄ at level 5, ☉ at levels 3, 6 and 8`. */
-function allowanceLevels(): string {
-  const planets = PLANETS.map((p) => ({ p, levels: TUNING.options.filter((o) => o.planet === p && isAllowance(o.grant)).map((o) => o.level) })).filter((x) => x.levels.length > 0);
-  return ['allowance points', ...planets.map(({ p, levels }) => `${PLANET_SYMBOL[p]} at ${levelList(levels)}`)].join(', ');
+/** A page's element id, for the index's links and the page's headings. */
+const idOf = (page: Page) => `grimoire-${page.replace(/[^A-Za-z0-9]+/g, '-').toLowerCase()}`;
+/** Scrolls `page`'s entry into view and takes focus to it, so a screen reader reads on from its title. */
+function reach(root: HTMLElement, page: Page) {
+  const el = root.querySelector<HTMLElement>(`#${idOf(page)}`);
+  el?.scrollIntoView?.({ block: 'start' });
+  el?.focus({ preventScroll: true });
 }
+const titleOf = (page: Page) => (page === MAP_PLATE ? MAP_PLATE : ENTRIES[page].title);
 
 export interface GrimoireProps {
   state: GameState;
-  /** The page opened: UI state, never saved. */
+  /** The section opened, by name; none for the first: UI state, never saved. */
+  section: Signal<string | null>;
+  /** The entry linked to, scrolled into view and marked on its section's page; none when a section was opened by its name. UI state, never saved. Set it, with the view, to open the Grimoire at an entry. */
   entry: Signal<Page | null>;
   dispatch: (action: Action) => void;
   now: () => number;
 }
 
 /**
- * The Grimoire view: the appeared entries by title, and the opened one beside
- * them. Opening an unread entry reads it, and its dot clears.
+ * The Grimoire view: its sections, and the opened one's page beside them,
+ * every entry of it laid out to scroll through. An entry is read when it
+ * comes into view: its dot goes from the page and the index at once, and
+ * the section's and the view's button's go with the last unread entry.
  */
-export function Grimoire({ state, entry, dispatch, now }: GrimoireProps) {
-  const entries = grimoireEntries(state);
-  // The map's plate, after the Opening.
-  const pages: readonly { page: Page; seen: boolean }[] = [...entries.slice(0, 1).map((e) => ({ page: e.concept, seen: e.seen })), { page: MAP_PLATE, seen: true }, ...entries.slice(1).map((e) => ({ page: e.concept, seen: e.seen }))];
-  const opened = pages.some((p) => p.page === entry.value) ? entry.value : null;
-  const open = (page: Page, seen: boolean) => {
-    entry.value = page;
-    if (!seen && page !== MAP_PLATE) dispatch({ type: 'readEntry', concept: page, at: now() });
+export function Grimoire({ state, section, entry, dispatch, now }: GrimoireProps) {
+  const sections = sectioned(state);
+  const linked = entry.value !== null && sections.some((g) => g.pages.some((p) => p.page === entry.value)) ? entry.value : null;
+  const wanted = linked === null ? section.value : sectionOfPage(linked);
+  const open = sections.find((g) => g.name === wanted) ?? sections[0];
+  const unread = (open?.pages ?? []).filter((p) => !p.seen && p.page !== MAP_PLATE).map((p) => p.page as Concept);
+  const pageRef = useRef<HTMLDivElement>(null);
+  useReadOnSight(pageRef, unread, (concept) => dispatch({ type: 'readEntry', concept, at: now() }), `${open?.name}:${unread.join('|')}`);
+  const shownBefore = useRef<string | null>(null);
+  // A link to an entry scrolls it into view and takes focus to it; a section opened by its name starts at its head. The view's first drawing scrolls nowhere.
+  useLayoutEffect(() => {
+    const root = pageRef.current;
+    if (!root || !open) return;
+    const before = shownBefore.current;
+    shownBefore.current = open.name;
+    if (linked !== null) reach(root, linked);
+    else if (before !== null && before !== open.name) {
+      root.scrollTop = 0;
+      if (root.getBoundingClientRect().top < 0) root.scrollIntoView?.({ block: 'start' });
+    }
+  }, [linked, open?.name]);
+  if (!open) return null;
+  const toSection = (name: string) => {
+    entry.value = null;
+    section.value = name;
   };
-  const shown = opened === MAP_PLATE ? { title: MAP_PLATE, body: MAP_WORDS } : opened ? ENTRIES[opened] : null;
+  const toEntry = (page: Page) => {
+    // Linking the entry already marked scrolls to it again.
+    if (entry.value === page && pageRef.current) reach(pageRef.current, page);
+    entry.value = page;
+  };
+  const headingId = `grimoire-section-${idOf(open.pages[0]!.page)}`;
   return (
-    <section class="grimoire" aria-label="Grimoire" data-open={opened ? true : undefined}>
+    <section class="grimoire" aria-label="Grimoire">
       <h2 class="visually-hidden">Grimoire</h2>
-      <nav class="grimoire-index" aria-label="Entries">
-        <ul class="grimoire-list">
-          {pages.map(({ page, seen }) => (
-            <li key={page}>
-              <button type="button" aria-pressed={page === opened} data-unseen={!seen || undefined} onClick={() => open(page, seen)}>
-                {page === MAP_PLATE ? MAP_PLATE : ENTRIES[page].title}
-              </button>
-            </li>
-          ))}
+      <nav class="grimoire-index" aria-label="Sections">
+        <ul class="grimoire-sections">
+          {sections.map((g) => {
+            const isOpen = g === open;
+            return (
+              <li key={g.name}>
+                <button type="button" class="grimoire-section-name" aria-current={isOpen ? 'page' : undefined} data-unseen={g.pages.some((p) => !p.seen) || undefined} onClick={() => toSection(g.name)}>
+                  {g.name}
+                </button>
+                <ul class="grimoire-list" aria-label={`In ${g.name}`} data-open={isOpen || undefined}>
+                  {g.pages.map(({ page, seen }) => (
+                    <li key={page}>
+                      <button type="button" aria-current={page === linked ? 'location' : undefined} data-unseen={!seen || undefined} onClick={() => toEntry(page)}>
+                        {titleOf(page)}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </li>
+            );
+          })}
         </ul>
       </nav>
-      <div class="grimoire-page">
-        {shown ? (
-          <article class="grimoire-entry" aria-label={shown.title}>
-            <button type="button" class="quiet back" onClick={() => (entry.value = null)}>
-              All entries
-            </button>
-            <h3>{shown.title}</h3>
-            {shown.body.map((paragraph) => (
-              <p key={paragraph}>{paragraph}</p>
-            ))}
-            {opened === MAP_PLATE && <MapPlate shell={shellOf(state)} />}
-          </article>
-        ) : (
-          <p class="grimoire-empty">Open an entry to read it.</p>
-        )}
+      <div class="grimoire-page" ref={pageRef}>
+        <section class="grimoire-section" aria-labelledby={headingId} data-section={open.name}>
+          <h3 id={headingId} class="grimoire-section-title">
+            {open.name}
+          </h3>
+          {open.pages.map(({ page, seen }) => {
+            const shown = page === MAP_PLATE ? { title: MAP_PLATE, body: mapWords(showsWalls(state)) } : entryOn(state, page);
+            return (
+              <article key={page} id={idOf(page)} class="grimoire-entry" tabIndex={-1} aria-label={shown.title} data-page={page} data-marked={page === linked || undefined} data-unseen={!seen || undefined}>
+                <h4>{shown.title}</h4>
+                <div class="entry-words">
+                  {shown.body.map((paragraph) => (
+                    <p key={paragraph}>{paragraph}</p>
+                  ))}
+                </div>
+                <Marks page={page} state={state} />
+              </article>
+            );
+          })}
+        </section>
       </div>
     </section>
   );

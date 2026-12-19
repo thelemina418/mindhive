@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { depthOf, distance, groundOf, HEART, heartOf, hexDistance, initialState, layOut, mapCells, neighbours, shellOf, TUNING } from './engine';
+import { depthOf, distance, groundOf, HEART, heartOf, hexDistance, initialState, layOut, mapCells, neighbours, shellById, shellOf, TUNING } from './engine';
 import { rectangle } from './formation';
 import { FORMATIONS } from './formations';
 import { LILITH, LILITH_HEART } from './ground.test-helper';
@@ -42,26 +42,11 @@ describe("Lilith's map (spec 02, The map and Formations)", () => {
     expect(distance(LILITH, LILITH_HEART, LILITH_HEART)).toBe(0);
   });
 
-  it('gives the same map and deposits for the same seed, and others for another', () => {
+  it('gives the same map for the same seed, her deposits fixed as played on every seed (#344)', () => {
     expect(initialState(42, 'lilith').map).toEqual(initialState(42, 'lilith').map);
-    const yields = (seed: number) => Object.values(initialState(seed).map.cells).map((c) => c.yield);
-    expect(yields(42)).not.toEqual(yields(43));
+    const yields = (seed: number) => Object.values(initialState(seed, 'lilith').map.cells).map((c) => c.yield);
+    expect(yields(42)).toEqual(yields(43));
     expect(initialState(42, 'lilith').map.seed).toBe(42);
-  });
-
-  it('rolls deposits near 5% ×8 and 13% ×4, never on the hearts or the cells beside the Heart', () => {
-    const counts = { 1: 0, 4: 0, 8: 0 };
-    const seeds = 1000;
-    for (let seed = 0; seed < seeds; seed++) {
-      const { cells } = initialState(seed, 'lilith').map;
-      for (const k of [HEART, LILITH_HEART, ...NEAR_HEART]) expect(cells[k]!.yield).toBe(1);
-      for (const [k, c] of Object.entries(cells)) if (![HEART, LILITH_HEART, ...NEAR_HEART].includes(k)) counts[c.yield] += 1;
-    }
-    const rolled = seeds * 53;
-    expect(counts[8] / rolled).toBeGreaterThan(0.045);
-    expect(counts[8] / rolled).toBeLessThan(0.055);
-    expect(counts[4] / rolled).toBeGreaterThan(0.124);
-    expect(counts[4] / rolled).toBeLessThan(0.136);
   });
 
   it('starts a new game holding exactly the Heart and the cells beside it, every other cell the shell’s at full hold', () => {
@@ -69,13 +54,44 @@ describe("Lilith's map (spec 02, The map and Formations)", () => {
     const held = Object.entries(cells).filter(([, c]) => c.side === 'hive').map(([k]) => k);
     expect(held.sort()).toEqual([HEART, ...NEAR_HEART].sort());
     for (const k of held) expect(eq(cells[k]!.hold, 100)).toBe(true);
-    // 17 000 × 0.4489 × 1.2253^depth (Lilith's entries in the holds table): depth 3 is 14 038.67; round the
-    // slit, depth 7, not 5; Lilith's heart, depth 17, no harder (`shellHeart` 1, #308).
-    expect(cells['2,1']!.hold.toNumber()).toBeCloseTo(14_038.666);
-    expect(cells['5,0']!.hold.toNumber()).toBeCloseTo(17_000 * 0.4489 * 1.2253 ** 7);
-    expect(cells[LILITH_HEART]!.hold.toNumber() / (17_000 * 0.4489 * 1.2253 ** 17)).toBeCloseTo(1, 12);
+    // Lilith as played (#344): 1,000 × 1.055^depth; round the slit, depth 7, not 5; her heart, depth 17, ×1.5.
+    expect(cells['2,1']!.hold.toNumber()).toBeCloseTo(1000 * 1.055 ** 3);
+    expect(cells['5,0']!.hold.toNumber()).toBeCloseTo(1000 * 1.055 ** 7);
+    expect(cells[LILITH_HEART]!.hold.toNumber()).toBeCloseTo(1000 * 1.055 ** 17 * 1.5, 6);
+  });
+});
+
+describe('a shell that rolls her deposits (spec 02, The map; Gamaliel)', () => {
+  const GAMALIEL = shellById('gamaliel');
+  const heart = heartOf(GAMALIEL);
+  /** Her cells that roll: every cell but her heart and the Heart's and those beside it. */
+  const rolling = mapCells(GAMALIEL).filter((p) => p.key !== heart && depthOf(GAMALIEL, p.key) >= 2).map((p) => p.key);
+
+  it('gives the same deposits for the same seed, and others for another', () => {
+    const yields = (seed: number) => Object.values(layOut(seed, GAMALIEL).cells).map((c) => c.yield);
+    expect(yields(42)).toEqual(yields(42));
+    expect(yields(42)).not.toEqual(yields(43));
   });
 
+  it('rolls deposits near 5% ×8 and 13% ×4, never on the hearts or the cells beside the Heart', () => {
+    const counts = { 1: 0, 4: 0, 8: 0 };
+    const seeds = 1000;
+    for (let seed = 0; seed < seeds; seed++) {
+      const { cells } = layOut(seed, GAMALIEL);
+      for (const [k, c] of Object.entries(cells)) {
+        if (rolling.includes(k)) counts[c.yield] += 1;
+        else expect(c.yield).toBe(1);
+      }
+    }
+    const rolled = seeds * rolling.length;
+    expect(counts[8] / rolled).toBeGreaterThan(0.045);
+    expect(counts[8] / rolled).toBeLessThan(0.055);
+    expect(counts[4] / rolled).toBeGreaterThan(0.124);
+    expect(counts[4] / rolled).toBeLessThan(0.136);
+  });
+});
+
+describe('the deposit odds', () => {
   it('reads its deposit odds and starting holds from TUNING', () => {
     expect(TUNING.deposits).toEqual({ x8: 0.05, x4: 0.13 });
     expect(TUNING.holds).toEqual({ shell: 17000, shellHeart: 1, hive: 100 });

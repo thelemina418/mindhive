@@ -32,6 +32,8 @@ The rewrite's spec 07 (#271) changed the plain player's habits, by the author's 
 
 [ADR 0019](0019-the-first-hours-are-set-by-play.md) (2026-12-14) amends this for the first four credited hours, Naamah and Lilith: their numbers are set by the author playing them, and the runner pins what was chosen and keeps its hard checks. Every hour past Lilith is derived as above.
 
+The tended hive (#352) gave the plain player new rules and re-derived the ladder past Lilith against them, with Propylaia and Lilith pinned as played (ADR 0019). Its buying is now a rule a person follows: in each tending it buys a point whenever the honey covers one and spends the rest on the cheapest strength level, again and again. #321's buying, which played a copy of the game forward for each purchase and bought at most two a tending, went with it, since no person searches that way. The tended hive's strength adds 5% a level, so a hive's strike within an attempt grows slowly and stops at what the front can use: a hold much past it stalls the front for good. Each shell past Lilith is therefore set by two numbers, her hold beside the Heart, just above the shell's before her (the Ladder rule), and her growth a depth, which the derivation reads for her own time. Her husks are Lilith's, her alarm counted against her own reach so that at her heart they come as soon and her scaffolds are as much dearer as Lilith's at hers, sent further apart a place: husks that take more than a new cell's starting walls flicker near every heart (`docs/build-log.md`, #352).
+
 ## How to re-derive
 
 When a spec has several pace-moving tickets, only one re-derives: see **Pace-moving tickets** in `docs/agents/workflow.md`.

@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { render } from 'preact';
 import { signal } from '@preact/signals';
 import { App, type View } from './App';
@@ -75,7 +75,7 @@ describe('the return report as a dismissable modal (#324)', () => {
     const fit = buttonNamed(app.root, 'Fit')!;
     fit.focus();
     await app.end();
-    expect(document.activeElement).not.toBe(fit);
+    await vi.waitFor(() => expect(document.activeElement).not.toBe(fit));
     await press('Escape');
     app.redraw();
     await settle();
@@ -101,13 +101,15 @@ describe('the return report as a dismissable modal (#324)', () => {
     app.pass(MIN);
     await app.end();
     const tend = buttonNamed(app.root, 'Tend');
+    // The card takes focus, and listens for Tab, once its effects have run.
+    await vi.waitFor(() => expect(document.activeElement).toBe(tend));
     expect((await press('Tab')).defaultPrevented).toBe(true);
     expect(document.activeElement).toBe(tend);
     expect((await press('Tab', true)).defaultPrevented).toBe(true);
     expect(document.activeElement).toBe(tend);
   });
 
-  it('holds the honesty report against Esc and the scrim until it is answered, then moves focus to Tend', async () => {
+  it('holds the honesty report against Esc and the scrim until it is answered, then moves focus to the return report’s first button', async () => {
     const app = inSession();
     app.pass(MIN);
     app.host.dispatch({ type: 'hide', at: MIN });
@@ -116,7 +118,7 @@ describe('the return report as a dismissable modal (#324)', () => {
     await app.end();
     const honesty = dialog(app.root, 'Honesty report')!;
     expect(honesty.getAttribute('aria-modal')).toBe('true');
-    expect(document.activeElement).toBe(buttonNamed(honesty, 'Working'));
+    await vi.waitFor(() => expect(document.activeElement).toBe(buttonNamed(honesty, 'Working')));
     await press('Escape');
     modal(app.root)!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
     app.redraw();
@@ -124,9 +126,24 @@ describe('the return report as a dismissable modal (#324)', () => {
     expect(app.host.state.value.honesty).not.toBeNull();
     buttonNamed(app.root, 'Working')!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
     app.redraw();
-    await settle();
-    expect(dialog(app.root, 'Honesty report')).toBeNull();
-    expect(document.activeElement).toBe(buttonNamed(dialog(app.root, 'Return report')!, 'Tend'));
+    await vi.waitFor(() => {
+      expect(dialog(app.root, 'Honesty report')).toBeNull();
+      // Forty minutes bank a breather, which the report reads and does not offer (#400): its one button is Tend.
+      expect(document.activeElement).toBe(buttonNamed(dialog(app.root, 'Return report')!, 'Tend'));
+    });
+  });
+
+  it('reads the breather it banks and offers only `Tend`: the breather is taken from the strip (#400)', async () => {
+    const app = inSession();
+    app.pass(25 * MIN);
+    await app.end();
+    expect([...app.root.querySelectorAll('.report-line')].map((l) => l.textContent)).toContain('Breather banked · 5 min');
+    expect([...app.root.querySelectorAll('.report-actions button')].map((b) => b.textContent?.trim())).toEqual(['Tend']);
+    buttonNamed(app.root, 'Tend')!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    app.redraw();
+    expect(modal(app.root)).toBeNull();
+    expect(app.host.state.value.session.mode).toBe('tending');
+    expect(app.root.querySelector<HTMLButtonElement>('.session-bar .take-breather')?.getAttribute('aria-label')).toBe('Take breather · 5 min');
   });
 
   it('is the same modal on the Almanac and the Grimoire, not a card on the page', async () => {

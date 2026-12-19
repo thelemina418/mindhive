@@ -3,13 +3,13 @@ import { initialState, NO_KINDS, shellById, type ShellId } from '../engine/engin
 import type { Attempt, PaceReport, ReachedMilestone } from './run';
 import { fallTarget } from './targets';
 
-/** Lilith's attempt over the whole of a 3-hour run, every per-attempt target met: no flicker, no bounty, four tendings. */
+/** An attempt on Gamaliel, a derived shell held to every per-attempt target (#352), over the whole of a 3-hour run, every one met: no flicker, no bounty, four tendings. */
 export const attempt = (over: Partial<Attempt> = {}): Attempt => ({
-  shell: 'lilith',
+  shell: 'gamaliel',
   from: 0,
   to: 3,
   powers: [],
-  afford: [0, 1, 2, 2],
+  afford: [1, 3, 12, 20],
   early: { honey: 3500, price: 3000 },
   flicker: [],
   bounty: 0,
@@ -32,7 +32,7 @@ export const at = (id: string, hours: number, attempt = 0): ReachedMilestone => 
   return { id, label, target, hours, attempt };
 };
 
-/** A 3-hour run of one attempt on Lilith, every target met; Propylaia's fall, before it, is reached within her band (#305). */
+/** A 3-hour run of one attempt on Gamaliel, every target met; Propylaia's fall, before it, is reached (she is set by play, #352). */
 export const report = (over: Partial<PaceReport> = {}): PaceReport => ({
   hours: 3,
   credited: 3,
@@ -42,12 +42,10 @@ export const report = (over: Partial<PaceReport> = {}): PaceReport => ({
   events: [],
   gaps: [],
   buys: [[], [], [], []],
-  fallbacks: 0,
   tendingChanged: false,
   changes: [22, 4, 1],
   honeyZero: false,
   ground: [4, 9, 11, 12],
-  fortMoves: [0, 1, 2],
   attempts: [attempt()],
   farming: [],
   options: [],

@@ -4,16 +4,14 @@ import { render } from 'preact';
 import { signal } from '@preact/signals';
 import { App, type View } from './App';
 import { createHost } from './host';
-import { settle } from './marks';
-import { advanceTo, apply, bees, HEART, initialState, type Action } from '../engine/engine';
+import { advanceTo, apply, bees, HEART, initialState, room, type Action } from '../engine/engine';
 import { inspectorText } from './inspector.test-helper';
 
 const MIN = 60_000;
 
 /**
  * The App drawn through a host on a fake clock, on the first screen with a
- * Study habit on ♃ (h1), on Lilith: Propylaia falls in the first session's
- * first hour and a half (#308), and a fallen shell's hive hatches no more.
+ * Study habit on ♃ (h1), on Lilith.
  */
 function play() {
   let t = 0;
@@ -42,16 +40,32 @@ function play() {
 }
 
 const text = (el: Element | null | undefined) => el?.textContent?.replace(/\s+/g, ' ').trim();
-const orders = (root: Element) => root.querySelector('[aria-label="Orders"]')!;
+const orders = (root: Element) => root.querySelector('[aria-label="Bees"]')!;
 const readouts = (root: Element) => [...orders(root).querySelectorAll('.order')].map((p) => text(p));
 const control = (root: Element, name: string) => orders(root).querySelector<HTMLButtonElement>(`button[aria-label="${name}"]`);
+const allowanceLine = (root: Element) => text(root.querySelector('[aria-label="Build"] .allowance-count'));
+
+/** Every trace of the nurses on screen: their rows and controls in the orders, the ledger's count, the Heart's, and their marks. */
+function nurseTraces(app: ReturnType<typeof play>): string[] {
+  const root = app.root;
+  app.selected.value = HEART;
+  app.pass(16);
+  return [
+    ...readouts(root).filter((r): r is string => /nurse/i.test(r ?? '')),
+    ...['Fewer nurses', 'More nurses', 'Hatch fewer nurses', 'Hatch more nurses'].filter((name) => control(root, name) !== null),
+    ...(orders(root).querySelector('[aria-label="New bees"]') ? ['New bees'] : []),
+    ...(/nurse/.test(text(root.querySelector('.ledgers')) ?? '') ? ['ledger'] : []),
+    ...(inspectorText(root) ?? []).filter((line) => /nurse/i.test(line)),
+    ...(root.querySelector('.bee.nurse') ? ['marks'] : []),
+  ];
+}
 
 afterEach(() => {
   document.body.innerHTML = '';
 });
 
-describe('the nurse in the app (spec 07, The kinds and the caste)', () => {
-  it('shows the nurse dial once ♃ grants it, hatches nurses, draws them at the Heart and names them there', () => {
+describe('the nurses before a nursery stands (spec 02, The tended hive; spec 07, The kinds)', () => {
+  it('grants allowance +1 at ♃’s level 3, and shows no nurses while the hive has no room for one', () => {
     const app = play();
     const send = (action: Action) => {
       app.host.dispatch(action);
@@ -65,32 +79,19 @@ describe('the nurse in the app (spec 07, The kinds and the caste)', () => {
     };
     // ♃ reaches level 3 at three hours.
     session(170);
-    expect(control(app.root, 'More nurses')).toBeNull();
-    expect(readouts(app.root).some((r) => r?.startsWith('Nurses'))).toBe(false);
-    session(10);
-    expect(readouts(app.root)).toContain('Nurses · 0% · hatching +0.0/min');
-    // ♃'s Inspector names the grant.
+    expect(allowanceLine(app.root)).toMatch(/^0 of 1/);
     app.selected.value = 'Jupiter';
     app.pass(16);
-    expect((inspectorText(app.root) ?? [])).toContain('Nurse · from level 3');
-    for (let i = 0; i < 6; i++) {
-      control(app.root, 'More nurses')!.click();
-      app.pass(16);
-    }
-    expect(app.host.state.value.orders.nurses).toBe(30);
-    session(60);
-    const nurses = bees(app.host.state.value).nurses;
-    expect(nurses).toBeGreaterThan(0);
-    expect(readouts(app.root).find((r) => r?.startsWith('Nurses'))).toMatch(/^Nurses · 30% · hatching \+\d+\.\d\/min$/);
-    expect(text(app.root.querySelector('.ledgers'))).toContain(`${nurses} nurses`);
-    // The Heart's Inspector counts them.
-    app.selected.value = HEART;
+    expect(inspectorText(app.root) ?? []).toContain('Next · level 3 · allowance +1');
+    expect(nurseTraces(app)).toEqual([]);
+    session(10);
+    app.selected.value = 'Jupiter';
     app.pass(16);
-    expect((inspectorText(app.root) ?? []).join(' | ')).toContain(`${nurses} nurses`);
-    // Drawn at the Heart, as diamonds counted out in their own tiers.
-    const s = app.host.state.value;
-    const atHeart = settle(null, s, 0).marks.filter((m) => m.post === HEART && m.caste === 'nurse');
-    expect(atHeart.reduce((n, m) => n + m.tier, 0)).toBe(nurses);
-    expect(app.root.querySelectorAll(`.bee.nurse[data-post="${HEART}"]`).length).toBe(atHeart.length);
+    expect(inspectorText(app.root) ?? []).toContain('Granted · allowance +1 from level 3');
+    expect(allowanceLine(app.root)).toMatch(/^0 of 2/);
+    // No nursery stands (#342): the hive has room for no nurse, so none hatch and their rows stay hidden.
+    expect(room(app.host.state.value).nurses).toBe(0);
+    expect(bees(app.host.state.value).nurses).toBe(0);
+    expect(nurseTraces(app)).toEqual([]);
   });
 });

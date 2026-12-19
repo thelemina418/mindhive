@@ -1,0 +1,154 @@
+/* The honesty and return reports' modal (spec 03, End of a session; #324), split from session.css for its length (#368). Imported after session.css; tokens are on :root in style.css. */
+
+/*
+ * The honesty report and the return report (spec 03, End of a session; #324):
+ * a modal over the whole screen. The scrim dims everything behind it, the map
+ * included, which already shows the hive as it now stands; the card sits
+ * centred on it, in the dialog's ink outline. Readouts only, set as the
+ * panel's rows are (#370). Over the session bar and its sheet, under the Elsewhere cover.
+ */
+.report-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  display: grid;
+  /* One track at most 29rem wide, narrower on a phone, so the card never overflows the screen. */
+  grid-template-columns: minmax(0, 29rem);
+  place-content: center;
+  padding: 1rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: color-mix(in srgb, var(--ground) 78%, transparent);
+}
+
+.report {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 1.125rem 1.25rem 1.25rem;
+}
+
+/* The card takes focus only when it holds no control; it draws no ring for it. */
+.report:focus {
+  outline: none;
+}
+
+.report p {
+  margin: 0;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+/* A readout, as the panel sets a row (#370): the name at the left in ink, the numbers at the right, the effect after them in soft ink. The separator between the two is kept for a reader of the text, and not drawn. */
+.report .report-line {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1.25rem;
+  min-height: 1.75rem;
+  font-size: 0.9375rem;
+  line-height: 1.375rem;
+}
+
+.report .report-line .sep {
+  display: none;
+}
+
+.report .report-line .name {
+  flex: none;
+  font-weight: 500;
+}
+
+.report .report-line .reading {
+  min-width: 0;
+  text-align: right;
+  text-wrap: balance;
+  color: var(--soft);
+}
+
+.report .report-line .value {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+/* The header names the session in the ledger's large figures, over the sheet's heavy rule; the habit stands at its right as a caption. */
+.report .report-line[data-kind='header'] {
+  margin-bottom: 0.625rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 2px solid var(--ink);
+}
+
+.report .report-line[data-kind='header'] .name {
+  flex: 0 1 auto;
+  font-size: 1.75rem;
+  line-height: 1;
+  letter-spacing: -0.01em;
+}
+
+.report .report-line[data-kind='header'] .value {
+  font-size: var(--caption);
+  font-weight: 500;
+  letter-spacing: var(--caption-track);
+  text-transform: uppercase;
+  color: var(--soft);
+}
+
+/* A shell's fall leads the card, over the header, as large as it. */
+.report .report-line[data-kind='falls'] {
+  margin-bottom: 0.5rem;
+}
+
+.report .report-line[data-kind='falls'] .name {
+  flex: 0 1 auto;
+  font-size: 1.75rem;
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+}
+
+/* The breather banked closes the readouts, under a ruled line. */
+.report .report-line[data-kind='banked'] {
+  margin-top: 0.625rem;
+  padding-top: 0.625rem;
+  border-top: 1px solid var(--rule);
+}
+
+/* The cells her husks took back (#348): the one line that asks the player to tend, its cells in ink with its number. */
+.report .report-line[data-kind='lostToHusks'] .effect {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+/* The honesty report: the one question, its two answers beside it. */
+.report .honesty {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 1.0625rem;
+  font-weight: 500;
+}
+
+.report .honesty button {
+  min-height: 2.25rem;
+  min-width: 6rem;
+}
+
+.report-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin-top: 1.125rem;
+}
+
+.report-actions button {
+  min-height: 2.25rem;
+  min-width: 7rem;
+}
+
+/* A phone: a long reading goes under its name. */
+@media (max-width: 30rem) {
+  .report .report-line:not([data-kind='header']) {
+    flex-wrap: wrap;
+    gap: 0 1rem;
+  }
+}

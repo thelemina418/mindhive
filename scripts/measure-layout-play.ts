@@ -14,8 +14,8 @@ import { HEART } from '../src/engine/map';
 import { REGIONS, type Sample } from './measure-layout';
 import { sampleLayout } from './measure-page';
 
-/** Minutes of play the focus session runs: past the 10 credited minutes that bank a breather. */
-const FOCUS_MINUTES = 11;
+/** Minutes of play the focus session runs: past the 10 credited minutes that bank a breather, and long enough for the honey to gain a digit with a margin (at 11 it ended within a few honey of 1,000 either way, #367 and #368). */
+const FOCUS_MINUTES = 13;
 
 /** Plays the run on `page`, the first screen showing, the clock at ×`speed`, and returns every frame sampled. */
 export async function playLayout(page: Page, speed: number): Promise<Sample[]> {
@@ -32,20 +32,20 @@ export async function playLayout(page: Page, speed: number): Promise<Sample[]> {
    */
   const point = async (mode: string) => {
     const cells = [
-      ['the hive’s front', 'svg.map .cell.held:has(.contest)'],
+      ['the hive’s front', 'svg.map .cell.held:has(.number.warmth)'],
       ['a struck cell', 'svg.map [data-struck]'],
-      ['her ground', 'svg.map .cell.shell:not(:has(.contest))'],
+      ['her ground', 'svg.map .cell.shell:not(:has(.traces))'],
     ] as const;
     for (const [name, selector] of cells) {
       const cell = page.locator(selector).last();
       if ((await cell.count()) === 0) continue;
       const box = (await cell.boundingBox())!;
       await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: 4 });
-      await page.locator('svg.map .lifted').waitFor();
+      await page.locator('svg.map .pointed').waitFor();
       await watch(`${mode}, pointing at ${name}`, 150);
     }
     await page.mouse.move(1, 1);
-    await page.locator('svg.map .lifted').waitFor({ state: 'detached' });
+    await page.locator('svg.map .pointed').waitFor({ state: 'detached' });
     await watch(`${mode}, the pointer off the map`, 150);
   };
   /**
@@ -66,7 +66,8 @@ export async function playLayout(page: Page, speed: number): Promise<Sample[]> {
   const tend = async (after: string) => {
     await page.locator('[aria-label="Return report"]').waitFor();
     await watch(`the return report after ${after}`);
-    await button('Tend').click();
+    // A report that banks a breather offers it first, and `Keep tending` in `Tend`'s place (#386).
+    await button(/^(Keep tending|Tend)$/).click();
     await page.locator('[aria-label="Return report"]').waitFor({ state: 'detached' });
   };
 
@@ -87,9 +88,9 @@ export async function playLayout(page: Page, speed: number): Promise<Sample[]> {
   await button('End').click();
   await tend('focus');
   await watch('tending after focus');
-  // The tending panel (#322): by now the honey has disclosed Buildings under Orders. The panel is scrolled to its foot and back, and moves for neither.
+  // The tending panel (#322, #368): its groups stand, Bees and Front and at least one of Build and Strength. The panel is scrolled to its foot and back, and moves for neither.
   const sections = await page.locator('.column .panel > section').count();
-  if (sections < 2) throw new Error(`the tending panel shows ${sections} sections after the session: Buildings never appeared`);
+  if (sections < 3) throw new Error(`the tending panel shows ${sections} groups after the session: neither Build nor Strength appeared`);
   const panel = page.locator('.column .panel');
   await panel.evaluate((el) => el.scrollTo(0, el.scrollHeight));
   await watch('the panel scrolled');

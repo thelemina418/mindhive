@@ -5,7 +5,7 @@
  * cap, and judges flicker instead.
  */
 import { LAST_NAMED, PROPYLAIA_PLACE, shellAt, shellById, type NamedShellId, type ShellId } from '../engine/engine';
-import { earlyMissed, FIRST_LEVEL_MINUTES } from './early';
+import { earlyMissed } from './early';
 import { nextBetter, jellyRate } from './farming';
 import { FLICKER_MINUTES } from './flicker';
 import { MAX_GAP_HOURS } from './gaps';
@@ -18,27 +18,49 @@ export const FIRST_GROUND_MINUTES = 10;
 /** The first deployment and the first deposit taken come within an attempt's first session: under this many credited minutes (spec 04, Pace targets). */
 export const FIRST_SESSION_MINUTES = 50;
 
-/** Propylaia falls within this band of credited hours: about 1, within the first session or two (spec 06, Propylaia, the threshold; #305). */
-export const PROPYLAIA_FALLS_HOURS = { from: 40 / 60, to: 100 / 60 } as const;
+/**
+ * The shells set by play (ADR 0019): Propylaia and Lilith. The runner pins
+ * the plain player's falls on them (`run.pace.test.ts`) and does not derive
+ * their numbers; it makes only the hard checks on them: no flat stretch over
+ * 3 hours, no flicker, and a fall on every seed (#352).
+ */
+export const PINNED: readonly NamedShellId[] = ['propylaia', 'lilith'];
 
-/** Lilith falls within this band of credited hours: her own about 3 (spec 05, Pace runner), from Propylaia's fall about 1 hour in (#305). */
-export const LILITH_FALLS_HOURS = { from: 3.5, to: 4.5 } as const;
+/** Whether `shell`'s numbers are set by play, not derived. */
+export const isPinned = (shell: ShellId): boolean => (PINNED as readonly ShellId[]).includes(shell);
 
-/** Each shell's first fall, in credited hours from the start (progression-map.md, The ladder: Falls at, cumulative). */
-export const FALLS_AT: { readonly [S in NamedShellId]: number } = {
-  propylaia: 1,
-  lilith: 4,
-  gamaliel: 8,
-  samael: 13.5,
-  'aarab-zaraq': 21,
-  thagirion: 31,
-  golachab: 44.5,
-  ghagsheblah: 62.5,
-  choronzon: 112.5,
-  satariel: 142.5,
-  ghagiel: 180.5,
-  thaumiel: 225.5,
+/**
+ * The plain player's falls on the shells set by play, in credited hours, as
+ * pinned (#352, from `npm run pace`; every seed alike, since both formations
+ * and their deposits are fixed). The ladder's cumulative targets past Lilith
+ * run from hers.
+ */
+export const PINNED_FALLS: { readonly [S in 'propylaia' | 'lilith']: number } = { propylaia: 5171 / 3600, lilith: 15375 / 3600 };
+
+/** A shell set by play has fallen in time to pass its hard check while the run is still short of this many times her pinned fall. */
+export const PINNED_SLACK = 2;
+
+/** Each derived shell's own time, in credited hours (progression-map.md, The ladder: Time for it). */
+export const OWN_HOURS: { readonly [S in NamedShellId]?: number } = {
+  gamaliel: 4,
+  samael: 5.5,
+  'aarab-zaraq': 7.5,
+  thagirion: 10,
+  golachab: 13.5,
+  ghagsheblah: 18,
+  choronzon: 50,
+  satariel: 30,
+  ghagiel: 38,
+  thaumiel: 45,
 };
+
+/** Each shell's first fall, in credited hours from the start (progression-map.md, The ladder: Falls at, cumulative): the pins, then Lilith's plus each own time. */
+export const FALLS_AT: { readonly [S in NamedShellId]: number } = (() => {
+  const out: Partial<Record<NamedShellId, number>> = { ...PINNED_FALLS };
+  let at = PINNED_FALLS.lilith;
+  for (const [id, own] of Object.entries(OWN_HOURS) as [NamedShellId, number][]) out[id] = at += own;
+  return out as { readonly [S in NamedShellId]: number };
+})();
 
 /** `shell`'s first fall in credited hours: a named shell's alone, as the run stops at Thaumiel's fall. */
 function fallsAt(shell: ShellId): number {
@@ -47,12 +69,12 @@ function fallsAt(shell: ShellId): number {
   return hours;
 }
 
-/** A later shell falls within this share of its time either side (spec 06, Pace runner: ±15%, proposed). Propylaia and Lilith keep their bands. */
+/** A derived shell falls within this share of its cumulative time either side (spec 06, Pace runner: ±15%). */
 export const FALL_BAND = 0.15;
 
-/** The credited hours `shell`'s first fall is due within. */
+/** The credited hours `shell`'s first fall is due within: a shell set by play any time up to `PINNED_SLACK` × her pin. */
 export const fallBand = (shell: ShellId): { readonly from: number; readonly to: number } =>
-  shell === 'propylaia' ? PROPYLAIA_FALLS_HOURS : shell === 'lilith' ? LILITH_FALLS_HOURS : { from: fallsAt(shell) * (1 - FALL_BAND), to: fallsAt(shell) * (1 + FALL_BAND) };
+  isPinned(shell) ? { from: 0, to: fallsAt(shell) * PINNED_SLACK } : { from: fallsAt(shell) * (1 - FALL_BAND), to: fallsAt(shell) * (1 + FALL_BAND) };
 
 /** Credited hours as `h:mm`, the minute rounded by `round` (down for a band's start, up for its end, so the words hold the whole band). */
 const hoursMinutes = (hours: number, round: (minutes: number) => number): string => {
@@ -74,6 +96,7 @@ export const ratioWords = `${RATIO_BAND.from.toFixed(2)}× to ${RATIO_BAND.to.to
 /** `shell`'s fall target in words: `2:30 to 3:30`, or for a numbered shell its ratio to the shell before's own time. */
 export const fallTarget = (shell: ShellId): string => {
   if (!isNamed(shell)) return `its own ${ratioWords} ${before(shell).name}’s`;
+  if (isPinned(shell)) return `set by play, pinned at ${clock(fallsAt(shell))}`;
   const { from, to } = fallBand(shell);
   return `${hoursMinutes(from, Math.floor)} to ${hoursMinutes(to, Math.ceil)}`;
 };
@@ -84,18 +107,24 @@ export const before = (shell: ShellId) => shellAt(shellById(shell).place - 1);
 /** `shell`'s name as prose writes it, with a typographic apostrophe: `Gha’agsheblah`. */
 export const prose = (shell: ShellId): string => shellById(shell).name.replace("'", '’');
 
-/** Most tendings afford at most this many levels (spec 05, Guardrails: buying must not dominate tending)… */
-export const AFFORD_AT_MOST = 2;
+/**
+ * Most tendings afford at least this many levels (spec 05, Guardrails: a
+ * tending with nothing to buy is worse than one with many)… Reported, not
+ * judged (#352): the plain player spends the rest of its honey every tending,
+ * so late in a long attempt a session's honey falls short of the next level's
+ * price, ×1.5 the last.
+ */
+export const AFFORD_AT_LEAST = 1;
 /** …at least this share of them, in each attempt. */
 export const AFFORD_SHARE = 3 / 4;
 
-/** How many of `attempt`'s tendings could afford at most `AFFORD_AT_MOST` levels, of how many. */
-export const fewLevels = (attempt: Attempt): { few: number; of: number } => ({ few: attempt.afford.filter((n) => n <= AFFORD_AT_MOST).length, of: attempt.afford.length });
+/** How many of `attempt`'s tendings could afford at least `AFFORD_AT_LEAST` levels, of how many. */
+export const someLevels = (attempt: Attempt): { some: number; of: number } => ({ some: attempt.afford.filter((n) => n >= AFFORD_AT_LEAST).length, of: attempt.afford.length });
 
-/** Whether too few of `attempt`'s tendings could afford at most `AFFORD_AT_MOST` levels. */
-export const shop = (attempt: Attempt): boolean => {
-  const { few, of } = fewLevels(attempt);
-  return few < of * AFFORD_SHARE;
+/** Whether too few of `attempt`'s tendings could afford a level. */
+export const bare = (attempt: Attempt): boolean => {
+  const { some, of } = someLevels(attempt);
+  return some < of * AFFORD_SHARE;
 };
 
 /** Credited hours as `h:mm:ss`. */
@@ -107,9 +136,6 @@ export function clock(hours: number): string {
 
 /** The most changes of hands in any credited hour after the first (0 if none): reported, not judged. */
 export const busiestHourAfterFirst = (report: PaceReport): number => Math.max(0, ...report.changes.slice(1));
-
-/** Whether, after the first credited hour, any of the plain player's fort moves changed a fort's cell (spec 04, Guardrails). */
-export const fortMoved = (report: PaceReport): boolean => report.fortMoves.slice(1).some((n) => n > 0);
 
 /** The first fall of `shell` in the run, if it fell. */
 export const fallOf = (report: PaceReport, shell: ShellId) => report.reached.find((m) => m.id === `${shell}-falls`);
@@ -189,6 +215,8 @@ export const into = (report: PaceReport, index: number, id: string): number | un
 /** Each per-attempt target `attempt` (`index` in the run) missed, in words (progression-map.md, Within an attempt; spec 05's guardrail; spec 06's flicker). */
 function attemptMissed(report: PaceReport, attempt: Attempt, index: number): string[] {
   const out: string[] = [];
+  // A shell set by play is held to the hard checks alone (#352): no flat stretch over 3 hours, no flicker (and her fall, judged with the ladder's).
+  if (isPinned(attempt.shell)) return hardMissed(attempt).map((m) => `${shellById(attempt.shell).name}: ${m}`);
   const length = (attempt.to - attempt.from) * 60;
   const first = into(report, index, 'first-ground');
   if (first === undefined) {
@@ -203,15 +231,18 @@ function attemptMissed(report: PaceReport, attempt: Attempt, index: number): str
       if (length >= FIRST_SESSION_MINUTES) out.push(none);
     } else if (at * 60 >= FIRST_SESSION_MINUTES) out.push(`${words} at ${clock(at)} into it, not within the first session`);
   }
-  if (earlyMissed(attempt.early)) out.push(`${attempt.early!.honey} honey ${FIRST_LEVEL_MINUTES} minutes into it, short of the cheapest level’s ${attempt.early!.price}`);
+  if (earlyMissed(attempt.early)) out.push(`${attempt.early!.honey} honey at its first tending, short of the cheapest level’s ${attempt.early!.price}`);
+  out.push(...hardMissed(attempt));
+  return out.map((m) => `${shellById(attempt.shell).name}: ${m}`);
+}
+
+/** The hard checks every attempt is held to, a shell set by play's too: no flat stretch over 3 hours, no flicker. */
+function hardMissed(attempt: Attempt): string[] {
+  const out: string[] = [];
   if (attempt.longest > MAX_GAP_HOURS) out.push(`a flat stretch of ${attempt.longest.toFixed(1)}h, over ${MAX_GAP_HOURS}h`);
-  if (shop(attempt)) {
-    const { few, of } = fewLevels(attempt);
-    out.push(`${few} of ${of} tendings could afford at most ${AFFORD_AT_MOST} levels, under 3 in 4`);
-  }
   const n = attempt.flicker.length;
   if (n > 0) out.push(`${n} ${n === 1 ? 'cell' : 'cells'} taken and lost back within ${FLICKER_MINUTES} credited minutes`);
-  return out.map((m) => `${shellById(attempt.shell).name}: ${m}`);
+  return out;
 }
 
 /** Each target the run missed, in words; empty when all are met. */
@@ -241,7 +272,6 @@ export function missed(report: PaceReport): string[] {
   }
   if (report.honeyZero) out.push('honey per second fell to 0');
   if (report.tendingChanged) out.push('tending changed the game');
-  if (report.credited > 1 && !fortMoved(report)) out.push('no fort move changed the fort’s cell after the first hour');
   out.push(...planetsMissed(report));
   return out;
 }

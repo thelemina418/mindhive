@@ -1,0 +1,55 @@
+/**
+ * The mix bar (ADR 0025, The panel is rows of marks and bars; #383): every
+ * bee by caste in one segmented bar, each caste a segment as wide as its
+ * share, in the order of the Bees group's rows. A segment carries its
+ * caste's mark and count where they fit (mark-rows.css takes them out of a
+ * narrow one), and its own fill, the same as that caste's bar in its row, so a
+ * caste is told by place, fill, mark and number, never by hue alone. A
+ * caste with no bee has no segment. Its accessible name reads the whole mix.
+ */
+import { bees, type GameState } from '../engine/engine';
+import { CasteMark, type Mark } from './CasteMark';
+
+/** The castes in the mix bar's order, each with the name it is read by and its mark. */
+export const MIX: readonly { caste: 'soldiers' | 'workers' | 'nurses' | 'builders' | 'champions'; mark: Mark }[] = [
+  { caste: 'soldiers', mark: 'soldier' },
+  { caste: 'workers', mark: 'worker' },
+  { caste: 'nurses', mark: 'nurse' },
+  { caste: 'builders', mark: 'builder' },
+  { caste: 'champions', mark: 'champion' },
+];
+
+export function MixBar({ state }: { state: GameState }) {
+  const b = bees(state);
+  const present = MIX.filter(({ caste }) => b[caste] > 0);
+  return (
+    <div class="mix" role="img" aria-label={`Bees · ${b.total} · ${present.map(({ caste }) => `${caste} ${b[caste]}`).join(', ') || 'none'}`}>
+      {present.map(({ caste, mark }) => (
+        <span key={caste} class="mix-seg" data-caste={caste} style={{ flexGrow: b[caste] }}>
+          <span class="mix-count">
+            <CasteMark mark={mark} />
+            {b[caste]}
+          </span>
+        </span>
+      ))}
+    </div>
+  );
+}
+
+/**
+ * The caste mix on the top strip, under the bee count, at all times (ADR
+ * 0025, Focus keeps the panel; #386): the mix bar small, a segment a caste
+ * in the same fill and order, with no marks or counts on it. Its accessible
+ * name reads the mix (`soldiers 830, workers 554`).
+ */
+export function MixStrip({ state }: { state: GameState }) {
+  const b = bees(state);
+  const present = MIX.filter(({ caste }) => b[caste] > 0);
+  return (
+    <span class="mix-strip" role="img" aria-label={present.map(({ caste }) => `${caste} ${b[caste]}`).join(', ') || 'no bees'}>
+      {present.map(({ caste }) => (
+        <i key={caste} class="mix-seg" data-caste={caste} style={{ flexGrow: b[caste] }} />
+      ))}
+    </span>
+  );
+}

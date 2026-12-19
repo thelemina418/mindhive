@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { advance, advanceTo, goal, returnReport, grimoireEntries, heartOf, initialState, layOut, ladderReadout, levelPrice, mapCells, depthOf, NO_STRENGTH, price, shellById, TUNING, type GameState, type ShellId } from './engine';
+import { advance, advanceTo, goal, returnReport, grimoireEntries, heartOf, initialState, layOut, ladderReadout, levelPrice, mapCells, depthOf, NO_STRENGTH, shellById, TUNING, type GameState, type ShellId } from './engine';
 import { acted } from './cadence.test-helper';
 import { climbedTo, fallAndSwarm } from './climb.test-helper';
-import { crafted } from './ground.test-helper';
+import { builtUp, crafted } from './ground.test-helper';
 import { D } from './num';
 import { fullShellHold } from './map';
 
@@ -35,10 +35,11 @@ describe('Choronzon and the supernal shells (spec 08)', () => {
     const s = acted(advanceTo(climbedTo('choronzon'), 0), { type: 'beginFocus', habit: null, minutes: null, at: 0 });
     const fell = acted(advanceTo(s, 2 * MIN), { type: 'endFocus', at: 2 * MIN });
     expect(returnReport(fell)[0]).toEqual({ kind: 'falls', name: 'Choronzon falls', value: '1 min in', detail: null });
-    // Thaumiel with the hive holding to depth 49 and depth 50 struck down to a hold of 1: the front reaches toward her heart (depth 53) within the session.
+    // Thaumiel with the hive holding to depth 49, built up, and depth 50 struck down to a hold of 0.01: the front reaches toward her heart (depth 53) within the session.
     const thaumiel = shellById('thaumiel');
-    const near = crafted(Object.fromEntries(mapCells(thaumiel).filter(({ key }) => depthOf(thaumiel, key) <= 50).map(({ key }) => [key, depthOf(thaumiel, key) < 50 ? { side: 'hive' as const, yield: 1 } : { hold: D(1) }])), 400, 'thaumiel');
-    const start = acted(advanceTo(near, 0), { type: 'beginFocus', habit: null, minutes: null, at: 0 });
+    const near = crafted(Object.fromEntries(mapCells(thaumiel).filter(({ key }) => depthOf(thaumiel, key) <= 50).map(({ key }) => [key, depthOf(thaumiel, key) < 50 ? { side: 'hive' as const, yield: 1 } : { hold: D(0.01) }])), 400, 'thaumiel');
+    // Her husks held off for the session (#344): the crafted cells stand bare, and a husk would take back the cell nearest her heart.
+    const start = acted(advanceTo({ ...builtUp(near), husks: { next: 3600, flying: [] } }, 0), { type: 'beginFocus', habit: null, minutes: null, at: 0 });
     const played = acted(advanceTo(start, 20 * MIN), { type: 'endFocus', at: 20 * MIN });
     expect(returnReport(played).find((l) => l.kind === 'heart')?.name).toBe('Thaumiel');
   });
@@ -92,11 +93,10 @@ describe('Choronzon and the supernal shells (spec 08)', () => {
     expect(base('ghagiel')).toBeGreaterThan(base('satariel'));
     expect(base('thaumiel')).toBeGreaterThan(base('ghagiel'));
     expect(base('choronzon')).toBeGreaterThan(base('thaumiel'));
-    // Prices × 1.75 a place: a comb 150 × 1.75^10, the first brood level 15 000 × 1.75^10; the first stingers level is 1 500 on every shell (#321).
+    // Prices × 1.35 a place (#352): a kind's first level Lilith's 88 × 1.35^10.
     const thaumiel = shellById('thaumiel');
-    expect(price(thaumiel, 'comb')).toBe(Math.round(150 * 1.75 ** 10));
-    expect(levelPrice(thaumiel, NO_STRENGTH, 'brood')).toBe(Math.round(15_000 * 1.75 ** 10));
-    expect(levelPrice(thaumiel, NO_STRENGTH, 'stingers')).toBe(1500);
+    expect(levelPrice(thaumiel, NO_STRENGTH, 'brood')).toBe(1_769);
+    expect(levelPrice(thaumiel, NO_STRENGTH, 'stingers')).toBe(1_769);
     expect(heartOf(thaumiel)).toBe('-12,11');
   });
 

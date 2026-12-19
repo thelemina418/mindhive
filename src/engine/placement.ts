@@ -1,17 +1,18 @@
 /**
- * Placement (spec 04, Placement and sites; ADR 0018): the player putting a
- * building on a cell in tending. On held ground the hive can pay for, it
- * stands at once and its honey is paid; anywhere else it is a site, which
- * costs nothing until the hive raises it (`play`). Temenos's first building
- * placed on held ground stands with its honey paid. Standing buildings and
- * sites move, free, and are taken down: a building's points are freed and no
- * honey returns. Each action is legal only when it changes something. Pure.
+ * Placement (spec 04, The tended hive, The allowance, placement and sites;
+ * ADR 0018): the player putting a building on a cell in tending. It costs
+ * points of the allowance and no honey, and needs its points free: on held
+ * ground it stands at once at level 1, anywhere else it is a site, holding
+ * its points until the hive raises it (`play`). Standing buildings and sites
+ * move, free, keeping their levels and their place in the build-up order,
+ * and are taken down: its points freed, its levels lost, and the bees past
+ * the room it gave back to the workers and soldiers. Each action is legal
+ * only when it changes something. Pure.
  */
-import { gte, sub } from './num';
 import { HEART, heartOf } from './map';
 import { shellOf } from './shells';
-import { kindsHeld, pointsFree, price } from './buildings';
-import { forbids } from './vows';
+import { kindsHeld, pointsFree } from './buildings';
+import { roomsAfter } from './caste-mix';
 import { inBivouac, type BuildingKind, type GameState } from './state';
 
 /** Whether `cell` is open to a building of `kind`: on the map, neither heart, nothing standing or marked there, and for a nectary not a deposit. */
@@ -22,25 +23,18 @@ function open(state: GameState, kind: BuildingKind, cell: string): boolean {
   return kind !== 'nectary' || target.yield <= 1;
 }
 
-/** Whether `kind` may be placed on `cell` now: a kind held and no vow forbids (Unwalled's fort), out of the bivouac, on an open cell. */
+/** Whether `kind` may be placed on `cell` now: a kind held, its points free, out of the bivouac, on an open cell. */
 export const mayPlace = (state: GameState, kind: BuildingKind, cell: string): boolean =>
-  !inBivouac(state) && kindsHeld(state).includes(kind) && !forbids(state.vows, kind) && open(state, kind, cell);
+  !inBivouac(state) && kindsHeld(state).includes(kind) && pointsFree(state, kind) && open(state, kind, cell);
 
-/** How a building of `kind` placed on `cell` would stand: at once and paid by Temenos, at once paying its honey, or as a site. */
-export function placedAs(state: GameState, kind: BuildingKind, cell: string): 'temenos' | 'paid' | 'site' {
-  if (state.map.cells[cell]?.side !== 'hive' || !pointsFree(state, kind)) return 'site';
-  if (state.temenos === 'unspent') return 'temenos';
-  return gte(state.honey, price(shellOf(state), kind)) ? 'paid' : 'site';
-}
+/** How a building of `kind` placed on `cell` would stand: at once on held ground, else as a site. */
+export const placedAs = (state: GameState, cell: string): 'standing' | 'site' => (state.map.cells[cell]?.side === 'hive' ? 'standing' : 'site');
 
 /** `state` with `kind` placed on `cell` (`placedAs`); the very same state for a placement that may not be made. */
 export function place(state: GameState, kind: BuildingKind, cell: string): GameState {
   if (!mayPlace(state, kind, cell)) return state;
-  const as = placedAs(state, kind, cell);
-  if (as === 'site') return { ...state, sites: { ...state.sites, [cell]: kind } };
-  const buildings = { ...state.buildings, [cell]: kind };
-  if (as === 'temenos') return { ...state, buildings, temenos: 'spent' };
-  return { ...state, buildings, honey: sub(state.honey, price(shellOf(state), kind)) };
+  if (placedAs(state, cell) === 'site') return { ...state, sites: { ...state.sites, [cell]: kind } };
+  return { ...state, buildings: { ...state.buildings, [cell]: kind } };
 }
 
 /**
@@ -55,21 +49,34 @@ export function mayMove(state: GameState, from: string, to: string): boolean {
   return site !== undefined && open(state, site, to);
 }
 
-/** `state` with the building or site on `from` moved to `to`; the very same state for a move that may not be made. */
+/** `record` with what is kept on `from` kept on `to` instead. */
+function moved<T>(record: Readonly<Record<string, T>>, from: string, to: string): Record<string, T> {
+  const { [from]: kept, ...rest } = record;
+  return kept === undefined ? rest : { ...rest, [to]: kept };
+}
+
+/** `state` with the building or site on `from` moved to `to`, its level and its entries in the build-up order with it; the very same state for a move that may not be made. */
 export function moveBuilding(state: GameState, from: string, to: string): GameState {
   if (!mayMove(state, from, to)) return state;
   const field = state.buildings[from] !== undefined ? 'buildings' : 'sites';
-  const { [from]: kind, ...rest } = state[field];
-  return { ...state, [field]: { ...rest, [to]: kind! } };
+  const buildUp = state.orders.buildUp.map((k) => (k === from ? to : k));
+  return { ...state, [field]: moved(state[field], from, to), buildingLevels: moved(state.buildingLevels, from, to), orders: { ...state.orders, buildUp } };
 }
 
 /** Whether a building stands or a site is marked on `cell` to be taken down. */
 export const mayTakeDown = (state: GameState, cell: string): boolean => state.buildings[cell] !== undefined || state.sites[cell] !== undefined;
 
-/** `state` with the building or site on `cell` taken down: a building's points freed, no honey back. The very same state with neither there. */
+/**
+ * `state` with the building or site on `cell` taken down: its points freed,
+ * its levels lost, its entries out of the build-up order, and the nurses,
+ * builders and champions past the room left back among the workers and
+ * soldiers. The very same state with neither there.
+ */
 export function takeDown(state: GameState, cell: string): GameState {
   if (!mayTakeDown(state, cell)) return state;
   const field = state.buildings[cell] !== undefined ? 'buildings' : 'sites';
   const { [cell]: _gone, ...rest } = state[field];
-  return { ...state, [field]: rest };
+  const { [cell]: _level, ...buildingLevels } = state.buildingLevels;
+  const down = { ...state, [field]: rest, buildingLevels, orders: { ...state.orders, buildUp: state.orders.buildUp.filter((k) => k !== cell) } };
+  return roomsAfter(down);
 }

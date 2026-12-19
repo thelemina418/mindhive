@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { advance, advanceTo, allowance, apply, carriedReadout, cellHoneyRate, CONCEPTS, grantName, grimoireEntries, honeyRate, kindsHeld, permits, planetReadout, TUNING, type BuildingKind, type GameState } from './engine';
+import { advance, advanceTo, allowance, apply, carriedReadout, cellHoneyRate, CONCEPTS, grantName, grimoireEntries, honeyRate, initialState, kindsHeld, permits, planetReadout, TUNING, type BuildingKind, type GameState } from './engine';
 import { acted, habited } from './cadence.test-helper';
 import { crafted } from './ground.test-helper';
 import { placed } from './saved.test-helper';
@@ -21,25 +21,27 @@ describe('the nectary granted (spec 07, The options)', () => {
     expect(carriedReadout(venus(VENUS_2))).toEqual(['♀ Venus · level 2 · nectary']);
   });
 
-  it('is held from ♀’s level 2, after the spur in the plan panel’s order', () => {
-    expect(kindsHeld(venus(VENUS_2 - 1))).toEqual(['comb', 'fort']);
-    expect(kindsHeld(venus(VENUS_2))).toEqual(['comb', 'fort', 'nectary']);
-    expect(kindsHeld({ ...venus(VENUS_2), planetTime: { Venus: VENUS_2, Mars: 1800 } })).toEqual(['comb', 'fort', 'spur', 'nectary']);
+  it('is held from ♀’s level 2, after the comb and Lilith’s chandlery in the buildings panel’s order', () => {
+    expect(kindsHeld(venus(VENUS_2 - 1))).toEqual(['nursery', 'lodge', 'armoury', 'comb', 'chandlery']);
+    expect(kindsHeld(venus(VENUS_2))).toEqual(['nursery', 'lodge', 'armoury', 'comb', 'chandlery', 'nectary']);
+    // Propylaia sends no husks, so holds no chandlery (spec 04, Not settled: Disclosure).
+    expect(kindsHeld(venus(VENUS_2, initialState(0)))).toEqual(['nursery', 'lodge', 'armoury', 'comb', 'nectary']);
   });
 
-  it('the Grimoire lists its entry, after Spur, from the level that grants it', () => {
+  it('the Grimoire lists its entry, after Comb, from the level that grants it', () => {
     const listed = (s: GameState) => grimoireEntries(s).map((e) => e.concept);
     expect(listed(venus(VENUS_2 - 1))).not.toContain('Nectary');
     expect(listed(venus(VENUS_2))).toContain('Nectary');
-    expect(CONCEPTS.indexOf('Nectary')).toBe(CONCEPTS.indexOf('Spur') + 1);
+    expect(CONCEPTS.indexOf('Nectary')).toBe(CONCEPTS.indexOf('Comb') + 1);
   });
 
   it('placement refuses it before the level and takes it in tending after, never on a deposit', () => {
     const before = venus(VENUS_2 - 1);
     expect(permits(before, { type: 'place', kind: 'nectary', cell: '1,0' })).toEqual({ refused: true });
     expect(apply(before, { type: 'place', kind: 'nectary', cell: '1,0', at: 0 })).toBe(before);
+    // On a new game's first point it stands at once.
     const after = acted(venus(VENUS_2), { type: 'place', kind: 'nectary', cell: '1,0', at: 0 });
-    expect(after.sites).toEqual({ '1,0': 'nectary' });
+    expect(after.buildings).toEqual({ '1,0': 'nectary' });
     expect(permits(venus(VENUS_2, crafted({ '1,0': { yield: 4 } })), { type: 'place', kind: 'nectary', cell: '1,0' })).toEqual({ refused: true });
   });
 });
@@ -51,30 +53,21 @@ describe('the nectary granted (spec 07, The options)', () => {
  */
 const more = { '2,-1': { side: 'hive' as const }, '1,1': { side: 'hive' as const } };
 
-/**
- * `ground` with ♀ past level 2, `places` marked as sites and played in focus
- * until its `n`th building stands: the state a tenth of a second before it
- * deployed and the state it deployed in, the hive otherwise alike.
- */
-function deploying(ground: GameState, places: readonly (readonly [BuildingKind, string])[], n = 1): { before: GameState; after: GameState } {
-  let s = acted(placed(venus(VENUS_2, advanceTo(ground, 0)), places), { type: 'beginFocus', habit: null, minutes: 120, at: 0 });
-  const standing = (g: GameState) => Object.keys(g.buildings).length >= n;
-  let t = 0;
-  while (!standing(advanceTo(s, t + 5000))) s = advanceTo(s, (t += 5000));
-  for (;;) {
-    const next = advanceTo(s, (t += 100));
-    if (standing(next)) return { before: s, after: next };
-    s = next;
-  }
+/** ☉'s level 3, where it grants a point of the allowance: five and a half hours. */
+const SUN_3 = 5.5 * 3600;
+
+/** `ground` with ♀ past level 2 and ☉ at level 3 (two points), before and after `places` are placed, standing at once. */
+function standing(ground: GameState, places: readonly (readonly [BuildingKind, string])[]): { before: GameState; after: GameState } {
+  const before = advanceTo({ ...ground, planetTime: { Venus: VENUS_2, Sun: SUN_3 } }, 0);
+  return { before, after: placed(before, places) };
 }
 
-/** Deposits ×4 at 1,-1 and ×8 at 0,1, a brood of 100: the nectary's site is 1,0, beside both. */
+/** Deposits ×4 at 1,-1 and ×8 at 0,1, a brood of 100: the nectary's cell is 1,0, beside both. */
 const ground = (): GameState => crafted({ '1,-1': { yield: 4 }, '0,1': { yield: 8 } }, 100);
 
 describe('a nectary at work (spec 07, The kinds)', () => {
   it('makes each held deposit beside it give ×1.5 honey, and no other cell', () => {
-    const { before, after } = deploying(ground(), [['nectary', '1,0']]);
-    expect(after.buildings).toEqual({ '1,0': 'nectary' });
+    const { before, after } = standing(ground(), [['nectary', '1,0']]);
     expect(cellHoneyRate(after, '1,-1').toNumber()).toBeCloseTo(cellHoneyRate(before, '1,-1').toNumber() * 1.5);
     expect(cellHoneyRate(after, '0,1').toNumber()).toBeCloseTo(cellHoneyRate(before, '0,1').toNumber() * 1.5);
     expect(cellHoneyRate(after, '0,0').toNumber()).toBeCloseTo(cellHoneyRate(before, '0,0').toNumber());
@@ -82,32 +75,29 @@ describe('a nectary at work (spec 07, The kinds)', () => {
   });
 
   it('multiplies with a comb’s on the deposit', () => {
-    const { before, after } = deploying(ground(), [['comb', '0,1'], ['nectary', '1,0']], 2);
-    expect(after.buildings).toEqual({ '0,1': 'comb', '1,0': 'nectary' });
-    expect(cellHoneyRate(after, '0,1').toNumber()).toBeCloseTo(cellHoneyRate(before, '0,1').toNumber() * 1.5);
+    const { before, after } = standing(ground(), [['comb', '0,1']]);
+    const both = placed(after, [['nectary', '1,0']]);
+    expect(cellHoneyRate(both, '0,1').toNumber()).toBeCloseTo(cellHoneyRate(after, '0,1').toNumber() * 1.5);
+    expect(cellHoneyRate(before, '0,1').toNumber()).toBeGreaterThan(0);
   });
 
   it('nectaries beside one deposit don’t stack', () => {
-    // 0,1 is the one deposit: 1,0 and 1,1 are beside it, and no other free held cell is.
-    const { before, after } = deploying(crafted({ ...more, '0,1': { yield: 8 } }, 100), [['nectary', '1,0'], ['nectary', '1,1']], 2);
-    expect(Object.keys(after.buildings).sort()).toEqual(['1,0', '1,1']);
-    expect(cellHoneyRate(after, '0,1').toNumber()).toBeCloseTo(cellHoneyRate(before, '0,1').toNumber());
+    // 0,1 is the one deposit: 1,0 and 1,1 are beside it.
+    const { before, after } = standing(crafted({ ...more, '0,1': { yield: 8 } }, 100), [['nectary', '1,0']]);
+    const two = placed(after, [['nectary', '1,1']]);
+    expect(cellHoneyRate(two, '0,1').toNumber()).toBeCloseTo(cellHoneyRate(after, '0,1').toNumber());
+    expect(cellHoneyRate(after, '0,1').toNumber()).toBeCloseTo(cellHoneyRate(before, '0,1').toNumber() * 1.5);
   });
 
   it('honey rises faster in play with one standing', () => {
-    const { before, after } = deploying(ground(), [['nectary', '1,0']]);
+    const { before, after } = standing(ground(), [['nectary', '1,0']]);
     const gained = (g: GameState) => advance(g, 60, 'focus').honey.toNumber() - g.honey.toNumber();
     expect(gained(after)).toBeGreaterThan(gained(before));
   });
-});
 
-describe('a nectary deployed (spec 07, The kinds)', () => {
-  it('costs its honey and 1 point of the allowance', () => {
-    const { before, after } = deploying(ground(), [['nectary', '1,0']]);
-    expect(after.buildings).toEqual({ '1,0': 'nectary' });
-    // A tenth of a second's harvest is under 2 honey.
-    expect(after.honey.toNumber()).toBeLessThan(before.honey.toNumber() - TUNING.nectary.price + 2);
-    expect(allowance(after)).toEqual({ used: 1, total: 3 });
-    expect(after.hive.deployed).toEqual({ comb: 0, fort: 0, spur: 0, nectary: 1 });
+  it('costs 1 point of the allowance and no honey', () => {
+    const { before, after } = standing(ground(), [['nectary', '1,0']]);
+    expect(after.honey.eq(before.honey)).toBe(true);
+    expect(allowance(after)).toEqual({ used: 1, total: 2 });
   });
 });

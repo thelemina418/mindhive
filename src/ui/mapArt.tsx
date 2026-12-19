@@ -1,8 +1,11 @@
 /**
- * The drawing of one cell's marks (spec 02, Drawing it), each round the
- * cell's centre: a deposit's pits, the contest's walls and teeth, a building's
- * silhouette or a site's outline, a shell's sigil; and the bee marks. The
- * Grimoire's plate "The map" draws them through the same functions.
+ * The drawing of what stands on one cell (ADR 0024; `DESIGN.md`,
+ * the map), each round the cell's centre: a deposit's drops, a level's pips (the one being built a ring that fills),
+ * a building's mark with its bars or a site's outline, the hearts, and the
+ * bee marks. The contest's marks are `frontArt.tsx`'s. The Grimoire's plate
+ * "The map" draws them through the same functions.
+ * Every cell keeps the same places: drops at its head, its own mark in the
+ * middle, its number below that, pips at its foot.
  */
 import type { BuildingKind, Yield } from '../engine/engine';
 import { R } from './geometry';
@@ -18,13 +21,19 @@ export const hexAt = (x: number, y: number, r: number, start = -30): string =>
 /** A pointy-top hex round the cell's centre at `k` × its radius. */
 export const hex = (k: number): string => hexAt(0, 0, R * k);
 
-/** Corner `i` of the cell (0 at the upper right, clockwise), at `k` × its radius. */
-const corner = (i: number, k: number) => {
+/** Corner `i` of the cell (0 at the upper right, clockwise; 5 at the top), at `k` × its radius. */
+export const corner = (i: number, k: number) => {
   const a = (Math.PI / 180) * (60 * i - 30);
   return { x: Math.cos(a) * R * k, y: Math.sin(a) * R * k };
 };
 
-const f2 = (n: number) => n.toFixed(2);
+export const f2 = (n: number) => n.toFixed(2);
+
+/** Where a cell's number is written, the same on every cell: below its middle. */
+export const NUMBER_Y = 3.7;
+
+/** The hive's honey at `warmth` (0–1): paler as it falls (toward the pale of the marks on her ground), the same on both sheets, so a cool cell never sinks into the dark one. */
+export const honeyAt = (warmth: number): string => `color-mix(in srgb, var(--honey) ${Math.round(40 + 60 * Math.max(0, Math.min(1, warmth)))}%, var(--on-her))`;
 
 /* ---------- A sigil: strokes in a 100-unit box, drawn `size` map units across. ---------- */
 
@@ -39,153 +48,219 @@ export function Sigil({ strokes, size, width, cls }: { strokes: readonly string[
   );
 }
 
-/* ---------- Buildings: one silhouette a kind; a site the same silhouette, outline only. ---------- */
+/* ---------- Buildings: one ink mark a kind, one to three bars under it for its level; a site the mark in dashed outline. ---------- */
 
-/** A rowel: a spiked wheel of `n` points, outer radius `o`, inner `i`. */
-function rowel(o: number, i: number, n: number): string {
-  return Array.from({ length: n * 2 }, (_, j) => {
-    const a = (Math.PI / n) * j - Math.PI / 2;
-    const r = j % 2 ? i : o;
-    return `${f2(Math.cos(a) * r)},${f2(Math.sin(a) * r)}`;
-  }).join(' ');
-}
-
-/** Each kind's body, and the cut through it (the fort's gate, the spur's hub, the nectary's fleck of light). */
-const SHAPES: Readonly<Record<BuildingKind, { body: readonly string[]; cut: string }>> = {
-  // A piece of honeycomb: three cells.
-  comb: { body: [hexAt(-1.6, 1.2, 1.75), hexAt(1.6, 1.2, 1.75), hexAt(0, -1.6, 1.75)], cut: '' },
-  // A crenellated keep with a gate.
-  fort: { body: ['-3.6,4 -3.6,-2.6 -2.2,-2.6 -2.2,-1.1 -0.7,-1.1 -0.7,-2.6 0.7,-2.6 0.7,-1.1 2.2,-1.1 2.2,-2.6 3.6,-2.6 3.6,4'], cut: '-1,4 -1,1.6 1,1.6 1,4' },
-  // A rowel, spiked all round, its hub cut out.
-  spur: { body: [rowel(4.6, 2.3, 8)], cut: hexAt(0, 0, 1) },
-  // A drop of nectar, a fleck of light in it.
-  nectary: { body: ['0,-4.6 1.5,-2.4 2.9,-0.2 3.3,1.6 2.6,3.4 1.2,4.3 -1.2,4.3 -2.6,3.4 -3.3,1.6 -2.9,-0.2 -1.5,-2.4'], cut: '-1.6,1 -1.2,2.6 -0.4,3.2' },
+/** Each kind's mark as lines round (0, 0), and what of it is filled. */
+const MARKS: Readonly<Record<BuildingKind, { lines: string; dot?: { x: number; y: number; r: number } }>> = {
+  // A cradle, an egg over it.
+  nursery: { lines: 'M-2.4 -0.7A2.4 2.4 0 0 0 2.4 -0.7', dot: { x: 0, y: -1.3, r: 0.8 } },
+  // A peaked lodge.
+  lodge: { lines: 'M-2.3 2.3V-0.5L0 -2.8L2.3 -0.5V2.3Z' },
+  // A sting, barred.
+  armoury: { lines: 'M0 -3.2L1.1 2.3H-1.1ZM-2.2 0.2H2.2' },
+  // A piece of honeycomb: three cells (`COMB_CELLS`).
+  comb: { lines: '' },
+  // A candle and its flame.
+  chandlery: { lines: 'M-1.1 -0.5H1.1V2.4H-1.1ZM0 -3.3C0.9 -2.3 0.6 -1.6 0 -1.4C-0.6 -1.6 -0.9 -2.3 0 -3.3Z' },
+  // A drop of nectar.
+  nectary: { lines: 'M0 -3.2C1.4 -1.1 2 0 2 0.6A2 2 0 0 1 -2 0.6C-2 0 -1.4 -1.1 0 -3.2Z' },
 };
 
+/** The comb's three cells' centres: the bottom two first, so a ×4 deposit fills those and a ×8 all three (`fullOn`). */
+const COMB_CELLS: readonly (readonly [number, number])[] = [
+  [-1.4, 0.85],
+  [1.4, 0.85],
+  [0, -1.55],
+];
+/** A comb cell's outline path. */
+const combCell = ([x, y]: readonly [number, number]): string => `M${hexAt(x, y, 1.5).split(' ').join('L')}Z`;
+
 /**
- * A building on its cell: its kind's silhouette, solid brood-dark. A site is
- * the same silhouette in outline only (ADR 0018). `data-building` (or
- * `data-site`) names the kind; while it rises, `data-rising` names it too.
- * A `ghost` (a flourish's, the Grimoire's) carries no data attributes.
+ * How many of a comb's cells a deposit under it fills: as many as its drops,
+ * two for ×4 and three for ×8. A comb on a deposit draws its yield in its
+ * own cells, and the cell draws no drops of its own: the two marks are one.
  */
-export function Building({ kind, site = false, rising = false, ghost = false }: { kind: BuildingKind; site?: boolean; rising?: boolean; ghost?: boolean }) {
-  const s = SHAPES[kind];
-  const named = !ghost;
+export const fullOn = (y: Yield): number => DROPS[y];
+
+/** Where a building's mark stands in its cell, and its bars under it. */
+const MARK_Y = -1.9;
+const BARS_Y = 1.75;
+
+/** One to three short bars, side by side: a building's level. Never pips, which are the cell's. */
+function Bars({ level }: { level: number }) {
   return (
-    <g transform="translate(0 -1.4)">
-      <g
-        class={site ? `building site ${kind}` : `building ${kind}`}
-        data-building={named && !site ? kind : undefined}
-        data-site={named && site ? kind : undefined}
-        data-rising={named && rising ? kind : undefined}
-      >
-        {s.body.map((p) => (
-          <polygon key={p} points={p} />
-        ))}
-        {!site && s.cut !== '' && (kind === 'spur' ? <polygon class="cut hub" points={s.cut} /> : <polyline class="cut" points={s.cut} />)}
-      </g>
+    <g class="bars" data-bars={level}>
+      {Array.from({ length: level }, (_, i) => {
+        const x = (i - (level - 1) / 2) * 1.9;
+        return <line key={i} x1={f2(x - 0.65)} y1={BARS_Y} x2={f2(x + 0.65)} y2={BARS_Y} />;
+      })}
     </g>
   );
 }
 
-/* ---------- A deposit's yield: pits pressed into the cell, three for ×4, six for ×8. ---------- */
+/**
+ * A building on its cell: its kind's mark in ink line, its level in bars
+ * under it. A site is the same mark in dashed outline, with no bars
+ * (ADR 0018). `data-building` (or `data-site`) names the kind; while it
+ * rises, `data-rising` names it too. A `ghost` (a flourish's, the
+ * Grimoire's) carries no data attributes. A comb on a deposit fills `full`
+ * of its cells (`fullOn`), in place of the deposit's drops.
+ */
+export function Building({ kind, level = 1, site = false, rising = false, ghost = false, full = 0 }: { kind: BuildingKind; level?: number; site?: boolean; rising?: boolean; ghost?: boolean; full?: number }) {
+  const m = MARKS[kind];
+  const named = !ghost;
+  return (
+    <g
+      class={site ? `building site ${kind}` : `building ${kind}`}
+      data-building={named && !site ? kind : undefined}
+      data-site={named && site ? kind : undefined}
+      data-rising={named && rising ? kind : undefined}
+      data-full={full > 0 ? full : undefined}
+    >
+      <g transform={`translate(0 ${MARK_Y})`}>
+        {kind === 'comb' ? (
+          COMB_CELLS.map((at, i) => (
+            <g key={i}>
+              <path d={combCell(at)} />
+              {/* Full: honey in the cell, inside its wall, so the comb keeps its shape. */}
+              {i < full && <polygon class="full" points={hexAt(at[0], at[1], 0.82)} />}
+            </g>
+          ))
+        ) : (
+          <path d={m.lines} />
+        )}
+        {m.dot && <circle class={site ? undefined : 'dot'} cx={m.dot.x} cy={m.dot.y} r={m.dot.r} />}
+      </g>
+      {!site && <Bars level={level} />}
+    </g>
+  );
+}
 
-const PIT_CORNERS: Readonly<Record<Yield, readonly number[]>> = { 1: [], 4: [0, 2, 4], 8: [0, 1, 2, 3, 4, 5] };
+/* ---------- A deposit's yield: drops at the head of the cell, two for ×4 and three for ×8 (one for ×1, in the key alone: plain ground carries none). ---------- */
 
-export function Pits({ yield: y }: { yield: Yield }) {
+const DROPS: Readonly<Record<Yield, number>> = { 1: 0, 4: 2, 8: 3 };
+const DROPS_Y = -4.7;
+
+export function Drops({ yield: y, n = DROPS[y] }: { yield: Yield; n?: number }) {
   return (
     <>
-      {PIT_CORNERS[y].map((i) => {
-        const c = corner(i, 0.62);
-        return <polygon key={i} class="pit" points={hexAt(c.x, c.y, 1.25)} />;
-      })}
+      {Array.from({ length: n }, (_, i) => (
+        <polygon key={i} class="drop" points={hexAt((i - (n - 1) / 2) * 1.9, DROPS_Y, 0.78)} />
+      ))}
     </>
   );
 }
 
-/* ---------- The contest: walls along the edges where the sides meet, bitten by the other side's teeth. ---------- */
+/* ---------- A held cell's level: one to three pips at its foot, and the pip of the level being built an empty ring that fills as its work lands. ---------- */
 
-/** A front cell's contest: its hold left (0–1), how hard it is pressed against its recovery (0–3 teeth), and the edges facing the other side. */
-export interface Contest {
-  readonly share: number;
-  readonly count: number;
-  readonly faces: readonly number[];
-}
+const PIP = 0.62;
+const PIP_GAP = 1.95;
+const PIP_Y = 6.25;
 
-/**
- * On each edge facing the other side, a wall as long as the cell's hold (a
- * whole edge at full hold), and the other side's teeth, one to three, biting
- * in across it from the attacker's side. The hues come from the cell's class.
- */
-export function Walls({ share: raw, count, faces }: Contest) {
-  const share = Math.max(0, Math.min(1, raw));
+/** A pip's ring filled as far as `share` (0–1), clockwise from its top. */
+const filled = (share: number): string => {
+  const a = Math.min(0.9999, Math.max(0, share)) * 2 * Math.PI;
+  return `M0 0V${f2(-PIP)}A${PIP} ${PIP} 0 ${a > Math.PI ? 1 : 0} 1 ${f2(Math.sin(a) * PIP)} ${f2(-Math.cos(a) * PIP)}Z`;
+};
+
+/** `level` pips; with `next` (the share of the next level's work done, 0–1), one more as a ring filled that far. */
+export function Pips({ level, next = null }: { level: number; next?: number | null }) {
+  const n = level + (next === null ? 0 : 1);
+  const x = (i: number) => f2((i - (n - 1) / 2) * PIP_GAP);
   return (
-    <g class="contest" data-hold={Math.round(share * 1000) / 1000}>
-      {faces.map((e) => {
-        const a = corner(e, 0.84);
-        const b = corner(e + 1, 0.84);
-        const m = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
-        const span = Math.hypot(b.x - a.x, b.y - a.y);
-        const along = { x: (b.x - a.x) / span, y: (b.y - a.y) / span };
-        const inward = { x: -m.x / Math.hypot(m.x, m.y), y: -m.y / Math.hypot(m.x, m.y) };
-        const h = (share * span) / 2;
-        return (
-          <g key={e}>
-            <line class="wall" x1={f2(m.x - along.x * h)} y1={f2(m.y - along.y * h)} x2={f2(m.x + along.x * h)} y2={f2(m.y + along.y * h)} />
-            {Array.from({ length: count }, (_, i) => {
-              const t = (i - (count - 1) / 2) * span * 0.26;
-              const o = { x: m.x + along.x * t - inward.x * 0.9, y: m.y + along.y * t - inward.y * 0.9 };
-              const tip = { x: o.x + inward.x * 3.1, y: o.y + inward.y * 3.1 };
-              return <polygon key={i} class="tooth" points={`${f2(o.x - along.x)},${f2(o.y - along.y)} ${f2(tip.x)},${f2(tip.y)} ${f2(o.x + along.x)},${f2(o.y + along.y)}`} />;
-            })}
-          </g>
-        );
-      })}
-    </g>
+    <>
+      {Array.from({ length: level }, (_, i) => (
+        <circle key={i} class="pip" cx={x(i)} cy={PIP_Y} r={PIP} />
+      ))}
+      {next !== null && (
+        <g class="pip-next" data-next={next.toFixed(2)} transform={`translate(${x(level)} ${PIP_Y})`}>
+          <circle r={PIP - 0.11} />
+          {next > 0 && <path d={filled(next)} />}
+        </g>
+      )}
+    </>
   );
 }
 
-/* ---------- Bee marks: caste by shape, tier by size; a hundred hollow with a core. ---------- */
+/* ---------- Bee marks: caste by shape; small for one, large for ten, ringed for a hundred. ---------- */
 
-const SIZE: Readonly<Record<Tier, number>> = { 1: 0.56, 10: 1.05, 100: 1.6 };
+const SIZE: Readonly<Record<Tier, number>> = { 1: 0.72, 10: 1.25, 100: 1.25 };
+/** The ring round a hundred. */
+const RING = 2.3;
 
-/** A soldier's triangle, pointing on; a nurse's diamond; a worker's is a dot (null). */
+const star = (r: number): string =>
+  Array.from({ length: 10 }, (_, i) => {
+    const a = -Math.PI / 2 + (i * Math.PI) / 5;
+    const k = i % 2 ? r * 0.45 : r;
+    return `${f2(k * Math.cos(a))},${f2(k * Math.sin(a))}`;
+  }).join(' ');
+
+/** A caste's figure at size `s`: a worker's is a dot (null). */
 function shape(caste: Caste, s: number): string | null {
-  if (caste === 'soldier') return `${f2(s * 1.2)},0 ${f2(-s * 0.8)},${f2(-s)} ${f2(-s * 0.8)},${f2(s)}`;
-  if (caste === 'nurse') return `0,${f2(-s * 1.15)} ${f2(s * 1.15)},0 0,${f2(s * 1.15)} ${f2(-s * 1.15)},0`;
+  // A dart, pointing where it strikes (the mark is turned to face it).
+  if (caste === 'soldier' || caste === 'harrier') return `${f2(-s)},${f2(-s * 1.1)} ${f2(s * 1.3)},0 ${f2(-s)},${f2(s * 1.1)}`;
+  if (caste === 'builder') return `0,${f2(-s * 1.25)} ${f2(s * 1.25)},0 0,${f2(s * 1.25)} ${f2(-s * 1.25)},0`;
+  if (caste === 'nurse') return `${f2(-s)},${f2(-s)} ${f2(s)},${f2(-s)} ${f2(s)},${f2(s)} ${f2(-s)},${f2(s)}`;
+  if (caste === 'champion') return star(1.5);
   return null;
 }
 
-/** One mark's figure round the origin. */
-export function BeeFigure({ caste, tier }: { caste: Caste; tier: Tier }) {
+/** One mark's figure round the origin; a dart is turned `turn` degrees, to face where it strikes. */
+export function BeeFigure({ caste, tier, turn = 0 }: { caste: Caste; tier: Tier; turn?: number }) {
   const s = SIZE[tier];
   const pts = shape(caste, s);
-  const fill = tier === 100 ? 'hollow' : 'solid';
+  const dart = caste === 'soldier' || caste === 'harrier';
   return (
     <>
-      {pts ? <polygon class={fill} points={pts} /> : <circle class={fill} r={s} />}
-      {tier === 100 && <circle class="core" r={0.55} />}
+      {pts ? <polygon class="paint" points={pts} transform={!dart || turn === 0 ? undefined : `rotate(${turn.toFixed(1)})`} /> : <circle class="paint" r={s} />}
+      {tier === 100 && <circle class="hundred" r={RING} />}
     </>
   );
 }
 
 /* ---------- The hearts. ---------- */
 
-/** The hive's Heart: two hex lines inside its cell, brood-dark on the wax. */
+/** The hive's Heart, the one painted cell: a ring and a dot. */
 export function HiveHeart() {
   return (
     <g class="heart">
-      <polygon points={hex(0.74)} />
-      <polygon points={hex(0.62)} />
+      <circle class="ring" r={2.7} />
+      <circle class="dot" r={0.8} />
     </g>
   );
 }
 
-/** A shell's heart: her sigil on it in her hue; once taken, the sigil brood-dark on the hive's wax. */
-export function ShellHeart({ strokes, fallen }: { strokes: readonly string[]; fallen: boolean }) {
+/** Where her sigil stands in her heart, and how large. */
+const SIGIL_Y = -1.5;
+const SIGIL = R * 0.62;
+
+/** Her alarm (spec 02, Push back) as her heart draws it: the steps reached of those it can reach. */
+export interface Alarm {
+  readonly steps: number;
+  readonly of: number;
+}
+
+/**
+ * A shell's heart: her sigil on it; once taken, the sigil in ink on the
+ * hive's honey. Round the sigil, her alarm in ticks, one a step it can
+ * reach, those reached inked heavy (`data-alarm`); none on a shell that
+ * sends no husks.
+ */
+export function ShellHeart({ strokes, fallen, alarm = null }: { strokes: readonly string[]; fallen: boolean; alarm?: Alarm | null }) {
   return (
     <g class={fallen ? 'shell-heart fallen' : 'shell-heart'}>
-      <Sigil strokes={strokes} size={R * 1.5} width={1.05} />
+      <g transform={`translate(0 ${SIGIL_Y})`}>
+        <Sigil strokes={strokes} size={SIGIL} width={0.42} />
+        {alarm && !fallen && alarm.of > 0 && (
+          <g class="alarm" data-alarm={alarm.steps} data-of={alarm.of}>
+            {Array.from({ length: alarm.of }, (_, i) => {
+              const a = -Math.PI / 2 + ((i + 0.5) * 2 * Math.PI) / alarm.of;
+              const [c, s] = [Math.cos(a), Math.sin(a)];
+              return <line key={i} class={i < alarm.steps ? 'tick reached' : 'tick'} x1={f2(4.35 * c)} y1={f2(4.35 * s)} x2={f2(5.6 * c)} y2={f2(5.6 * s)} />;
+            })}
+          </g>
+        )}
+      </g>
     </g>
   );
 }

@@ -82,8 +82,10 @@ describe('a later shell on screen (spec 06, The map)', () => {
   it('names the shell in the Inspector', async () => {
     const root = draw(initialState(11, 'ghagsheblah'));
     await click(cellAt(root, '5,3'));
-    expect(root.querySelector('[aria-label="Inspector"] p')!.textContent).toBe("Gha'agsheblah’s heart · depth 29");
+    const card = () => [root.querySelector('[aria-label="Inspector"] .inspector-head')!.textContent, root.querySelector('[aria-label="Inspector"] .inspector-under')!.textContent];
+    // Her heart by her name; a cell of hers with her name under its heading.
+    expect(card()).toEqual(["Gha'agsheblah’s heart", 'depth 29']);
     await click(cellAt(root, '5,0'));
-    expect(root.querySelector('[aria-label="Inspector"] p')!.textContent).toMatch(/^Ground · Gha'agsheblah’s · depth 5/);
+    expect(card()).toEqual(['Cell', "Gha'agsheblah’s · depth 5"]);
   });
 });

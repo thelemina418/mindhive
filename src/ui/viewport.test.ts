@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { clamp, dragged, FIT, GLIDE_MS, glide, mergeWheel, PAN_THRESHOLD_PX, panBy, toWorld, unitsPerPixel, viewBox, viewRect, wheelInput, zoomAt, ZOOM_MAX, ZOOM_MIN, type Frame, type Rect, type WheelInput } from './viewport';
+import { clamp, dragged, FIT, GLIDE_MS, glide, mergeWheel, PAN_THRESHOLD_PX, panBy, reveal, toWorld, unitsPerPixel, viewBox, viewRect, wheelInput, zoomAt, ZOOM_MAX, ZOOM_MIN, type Frame, type Rect, type WheelInput } from './viewport';
 
 /** A 200×100 frame around the origin. */
 const frame: Frame = { bounds: { x: -100, y: -50, width: 200, height: 100 } };
@@ -121,5 +121,20 @@ describe('a click or a drag (#298)', () => {
     expect(dragged(5, 0)).toBe(false);
     expect(dragged(4, 4)).toBe(true);
     expect(dragged(0, -6)).toBe(true);
+  });
+});
+
+describe('a cell focused by keyboard is panned into view (#369, #372)', () => {
+  it('leaves the view alone when the cell is in it, fitted or zoomed', () => {
+    expect(reveal(FIT, { x: 90, y: 40 }, 5, frame)).toBe(FIT);
+    const zoomed = zoomAt(FIT, 2, null, frame);
+    expect(reveal(zoomed, { x: 10, y: 10 }, 5, frame)).toBe(zoomed);
+  });
+
+  it('pans the least that brings the cell and its margin inside, on each axis', () => {
+    // Zoomed ×2 on the middle: the view is x −50…50, y −25…25.
+    const zoomed = zoomAt(FIT, 2, null, frame);
+    expect(viewRect(reveal(zoomed, { x: 70, y: 0 }, 5, frame), frame)).toEqual({ x: -25, y: -25, width: 100, height: 50 });
+    expect(viewRect(reveal(zoomed, { x: -60, y: -30 }, 5, frame), frame)).toEqual({ x: -65, y: -35, width: 100, height: 50 });
   });
 });

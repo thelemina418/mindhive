@@ -6029,3 +6029,1116 @@ No pace change: UI only.
 **Pace**: nothing moved. No `TUNING` value, formation, hold, price, bounty, hue or sigil changed; the pace runner reads the milestone by its new name only. The pace set was not run locally; it runs on the PR.
 
 **Checks**: `npm run check`, `npm test`.
+
+### #340 Warmth, cell levels, builders and the caste mix
+
+**Built**: spec 02's **Made exact: castes, levels, warmth and builders (#340)** sets the numbers and choices; `TUNING` carries them (`brood`, `honey`, `castes`, `harvest`, `levels`, `builders`).
+
+- **Castes** (`src/engine/caste-mix.ts`): four, as whole bees. Nurses and builders are counts (`hive.nurses`, `hive.builders`) that new bees join while either is short of its want (a number or `'all'` of its room, `orders.first` breaking the tie). The rest split every second by the soldiers' share, capped at what the front can use (`castes.perEdge` per edge plus `castes.harriers`) when `orders.capped`. Tending moves bees by hand (`moveBees`); `setWant`, `setCapped`, `setFirst` replace `setNurses`.
+- **Levels and warmth** (`src/engine/warmth.ts`): builders build held cells up from level 0 to 3 (`levels.work`), at most `builders.perCell` to a cell, warmest-short first. Warmth is 1 at the Heart, × `levels.carry[level]` for each step, the best held path. A level gives its cell `levels.room` more worker room and ×(1 + `levels.honey` × level) honey. `GameState.levels` holds them; a taken cell keeps its level.
+- **Start**: 12 bees (6 workers, 2 builders, 4 soldiers, 0 nurses), 160 honey, a hatch of 1 in 300 s, 0.1 honey a worker.
+- **Removed**: the old push back (`pushBack`), the guard, hive recovery and its judgement (`front.ts`), the wax strength kind (and `strength-wax.test.ts`), fort recovery (`forts.test.ts`); ♃3 now grants the allowance +1.
+- **Panel** (`src/ui/Orders.tsx`): the Workers readout, builders' moves and wants, the cap's checkbox, and the nurses' rows only when nurses have room or are kept (`showsNurses`). The map labels each held cell's level and warmth; the Inspector has level and warmth rows; the Grimoire's Caste, Front, Fort and Nurse entries say the new rules.
+- **Saves**: version 15, `MIGRATIONS[14]` (`withTendedCastes`), a stop-gap for #350: it drops the caste broods and the wax level, fills the new orders and adds empty `levels`. `src/save/tended-castes-save.test.ts` covers it.
+
+**Improvised** (spec 02, **Chosen where the text was open**)
+
+- Ties in warmth and building go by key; work past a level is lost.
+- Workers rank by worth, then nearest the Heart, then key; building cells still hold workers until #342.
+- Builders and idle soldiers post at the Heart.
+- The bivouac resets the caste mix to the defaults.
+- Brood growth and Quickening read per hour (`/h`), since a second's is thousandths.
+- The strike stays the old 60/25/15 until #341, so Propylaia stalls without push back; the hive's front has no attackers in `affects` until her husks come (#344).
+- The fort and `holding` (♄, Votum) act on nothing until #342 and #349.
+
+**Pace**: not run (the ticket says so). Times move: with no push back and the old strike, Propylaia stalls until #341.
+
+**Checks**: `npm run check`, `npm test`.
+
+### #343 Strength in four kinds, 5% a level, several levels at once
+
+**Built**: spec 05's **Made exact: four kinds, 5% a level, several at once (#343)** sets the numbers and choices; `TUNING.strength` carries them (`adds`, `first`, `growth`).
+
+- **Kinds** (`StrengthKind`, `STRENGTH_KINDS`): foragers, craft, stingers, brood, in the panel's order. Wax processing, the fifth, comes with #344; the old wax kind went with #340.
+- **A level adds 5%** (`strengthFactor` = `1 + adds × level`), each multiplier applied at one point in `src/engine/strength.ts`: foragers in `honeyPerWorker` (read by `harvestRate`, `honeyRate`, `cellHoneyRate`), craft in `builderWork` (passed to `builderPosts`), stingers in `strikePerSoldier`, brood in `hatchRate` as before.
+- **Prices**: 50 honey on Propylaia, 88 on Lilith, ×1.5 a level, rounded a level at a time (`levelPrice`, `levelsPrice`, `levelsCovered`); past Lilith, Lilith's × `ladder.prices^place`. #321's `first: 1500` on stingers is gone.
+- **Several at once**: `buyLevel {kind, levels?}`, `levels` a whole number from 1 or `'all'`. The panel (`src/ui/Strength.tsx`) gives each row three buttons: the next level, the next five (`SEVERAL`), all the honey covers.
+- **Readouts**: `name · level · effect +5% · now → next` with craft as the builders' work a second; the Inspector's `Level` line adds the builders' work (`· 2/s`), the Heart gains `Hatching · 12/h`; the Grimoire has `Foragers` and `Craft` entries with the strength panel.
+- **Saves**: version 16, `MIGRATIONS[15]` (`withFourKinds`) adds foragers and craft at 0. `src/save/strength-kinds-save.test.ts` covers it.
+- **Shows**: a new game's 160 honey covers a level, so the strength section and the allowance point's button are on the first screen (`disclosure.test.tsx` counts them; #346 settles the nine).
+
+**Improvised** (spec 05, **Chosen where the text was open**)
+
+- "Several" is five; the "all" button reads `All` and is disabled while the honey covers none.
+- The panel writes a rate under 10 to the hundredth, so a level's 5% of 0.6 honey/s shows (`0.6 → 0.63/s`).
+- Brood is read on the Heart, where new bees come out.
+- The plain player still buys one level at a time; ties go to the panel's order.
+- `src/pace/run.test.ts`'s grown hive has the soldiers' cap off: at 5% a level, stingers alone no longer carried it to a deposit in 2.5 hours.
+
+**Pace**: not run (the ticket says so). The levels are far cheaper and far weaker than #321's; the pins move.
+
+**Checks**: `npm run check`, `npm test`.
+
+### #341 Strike across edges, harrying and elites
+
+**Built**: spec 02's **Made exact: strike across edges, harrying and elites (#341)** sets the numbers and choices; `TUNING` carries them (`strike.harry`, `strike.harried`, `elites`, `played`, `recovery.shell` 0.0025). `strike.shares` and `rally.pull` are gone.
+
+- **The strike** (`src/engine/strike.ts`): `strikePlan` gives each front cell its edges (warmest first, `may` 4, or 2 into a close elite), ranks the front by the push (rally marker first, then `wide`, `heart` or `deposits`), hands soldiers out edge by edge to cells they beat, harries the lead with the rest (5% each, at most half) and leaves the others waiting. `struckIn`, `strikeOrder` and `hive.ts`'s `strikePlanOf` and `strikes` read it; `play` caches the plan for the second and recomputes it as the soldiers change. `front.ts` loses `strikableFront`, `strikesBy`, the shares and `Aim`.
+- **Elites** (`src/engine/elites.ts`): `Formation.elites`; stout holds ×1.5 (`fullShellHold`), close caps its edges at 2 (`edgeCap`, also in the soldiers' room), mending doubles its neighbours' recovery (`mendingOf` in `shellRecovery`). They act while their cell is hers.
+- **Propylaia as played**: 1,000 at every depth, her heart ×2, 0.25% recovery, two fixed ×4 deposits (`3,-2`, `4,2`) and nothing rolled (`TUNING.played`, read by `shellOn`); stout `4,0`, close `5,1`, mending `6,-1`.
+- **The rally marker** stands only on her cells (`mayRally`), and `play` clears it when its cell is taken.
+- **Readouts**: the orders' strike reads the lead's (`strike 2.8/s`); the stingers row reads the strike that lands now (Σ `struckIn`), not soldiers × stingers. The map's `FrontMarks.tsx` writes each edge's `n/m`, each elite's kind and `harried · N`; the Inspector gains `Elite` and `Edges` rows, and its hold row says `mending beside it` or `harried by N`. Soldiers post on the cell they strike from, harriers behind the lead, the rest at the Heart.
+- **Tests**: `strike.test.ts` (edges, beating recovery, harrying, the pushes, rally, close, mending, the stout door stalling a cold hive and falling sooner to harriers), `propylaia-played.test.ts` (the scripted player), `front-marks.test.tsx`. The tests of the shares are rewritten on Propylaia, where a new hive can strike; `ground.test-helper.ts`'s `lastCell` now builds the hive up and leaves her heart at 0.01, and `builtUp` warms a map for tests that need a struck front on Lilith.
+
+**Improvised** (spec 02, **Chosen where the text was open**)
+
+- A cell struck as hard as its hold falls though the strike doesn't beat its recovery.
+- An elite acts while its cell is hers, so one lost back would act again (#344 decides).
+- The rally marker only on her cells, cleared when taken, ranked by ground distance with no weight.
+- The fixed deposits at ×4; spec 06 leaves ×2 open.
+- Lilith's as-played numbers are not built (`TUNING.played` is where they go): her derived holds and 0.7-a-step cold front stall a new hive, so Lilith tests that need a strike use `builtUp` and small holds.
+- The spur still multiplies the strike until #342.
+- The Inspector stays within five lines: mending and harrying are said on the hold row, not rows of their own.
+
+**Pace**: not run (the ticket says so). The scripted player (a new game's orders, sessions of 25 minutes, nothing bought) takes Propylaia at 4:20:42 played, in its 11th session: her door `3,0` at about 58 minutes, the stout `4,0` struck at about 70 with harriers, the court-to-heart run after. The target, about 1:20 within 1:10 to 1:45, waits on #342's buildings and a player who buys strength. The pace runner's plain player, which buys, takes her past 2:00 credited with #343 merged. `npm run measure -- --record` passes on Propylaia (`--shell propylaia`); on its default, Lilith, nothing is struck in 10 minutes now, so it fails with "no cell was struck".
+
+**Checks**: `npm run check`, `npm test`.
+
+### #342 Buildings on points: nursery, lodge, armoury and comb, their levels, and champions
+
+**Built**: spec 04's **Made exact: buildings on points, levels and champions (#342)** sets the numbers and choices; `TUNING` carries them (`allowance` 1, `strength.point` 1,225 ×2.2, `nursery`, `lodge`, `armoury`, `comb`, `nectary`, `raising`, `champions`).
+
+- **Points, no honey** (`src/engine/buildings.ts`, `placement.ts`): each kind costs 1 point; placing needs the point free and stands at once on held ground, or marks a site on hers. A site is raised one a second, nearest the Heart first, waiting for no honey. The allowance's base is 1; a point costs 1,225 honey on Lilith (700 on Propylaia), ×2.2 a point. Temenos pays for nothing.
+- **Kinds**: the nursery (3 nurses a level), the lodge (4 builders a level beyond the hive's own 4), the armoury (1 champion a level), the comb, and ♀'s nectary. A building's cell holds no workers, a comb's apart (`cellRoom`). Nurses and lodge builders work at their building's cell's warmth, the warmest places first (`src/engine/workplaces.ts`); craft (#343) quickens every builder.
+- **Levels** (`src/engine/build-up.ts`): `buildingLevels` by cell; `orderLevel` and `unorderLevel` keep the build-up order (`orders.buildUp`). The fastest 1–2 builders work its first entry in whole stretches (`hive.raising`), paid as they go; the rest build up cells.
+- **Champions** (`champions.ts`, `champion-post.ts`): `train` by hand in tending, or by itself in a session while `orders.train` is ticked; each from a soldier, 250 honey ×1.8. They stand beside the push's lead (`championPost`), and each adds a soldier's room to the edges there (`championEdges`), passed to #341's strike as `StrikeInput.extra` (`championsAt`) and counted in the soldiers' room; close elites take none.
+- **Retired**: the fort and the spur, with their rows, rules (`fortCovers`, `spurStrike`, the strike's `spurred`), Grimoire entries, map shapes and tests; `forbids` (Unwalled now binds the bounty alone); ♂1's grant. `src/words.test.ts` fails on either word outside the old saves' readers (`READS_RETIRED_KINDS`).
+- **UI**: the buildings section lists the kinds by points, the allowance with its point's button always, a row a standing building with levels (`nursery · level 1 of 3 · 1 ordered · work 120 of 300`, −/+), and the champions with `Train` and the tick box. The Inspector reads each kind with its level and room. New map silhouettes: the nursery a brood cell with an egg, the lodge a peaked roof, the armoury a shield. `?standing=armoury` (`npm run measure -- --armoury`) replaces the spur's.
+- **Pace runner**: the plain player buys a point whenever the honey covers one, places an armoury, a nursery and a lodge in turn on the poorest, warmest free held cell, orders every level, and buys strength as before (never the point). The fort moves and their target are gone.
+- **Saves**: version 17, `MIGRATIONS[16]` (`withBuildingPoints`), after #343's 16, a stop-gap until #350: forts and spurs, standing or marked, are dropped, the counts by kind recast, Fort and Spur unread; no levels, an empty build-up order, training on, no champions. `src/save/building-points-save.test.ts` covers it.
+
+**Improvised** (spec 04, **Chosen where the text was open**)
+
+- Room from the buildings' levels; the warmest places first, the hive's own builders before a lodge's.
+- The build-up order's builders are the fastest one or two, the honey checked after the second's harvest; an entry follows its building when moved and goes when it is taken down.
+- A building's cell takes no workers, the nectary's included; builders still build up its cell.
+- The champions' post, and the strike's push order read before their room is added, so the lead stays the cell the push points at.
+- Auto-training comes after recovery and before raising; champions are trained only from a soldier.
+- The plain player places on held ground only, so it raises no site: the pace runner's first deployment comes only from ground lost and retaken. Its build list leaves out the nectary.
+- A stand-down (#344) must call `roomsAfter` and keep the building's level entry; the armoury's champions past its room are tested through `takeDown`.
+
+**Pace**: not run (the ticket says so). Points replace the honey a building cost, and the plain player's buildings and champions take Propylaia sooner: the grown hive of `run.test.ts` now takes her heart within two credited hours.
+
+**Checks**: `npm run check`, `npm test`.
+
+### #344 Push back on Lilith: her husks against the hive's wax
+
+**Built**: spec 02's **Made exact: push back (#344)** sets the numbers and choices, with notes in spec 04 (the chandlery, walls to keep, standing down) and spec 05 (wax processing). `TUNING` carries them (`played.lilith`, `husks`, `wax`, `chandlery`; `played.propylaia.husks` null).
+
+- **Lilith as played**: holds 1,000 ×1.055 a depth, her heart ×1.5; her seven fixed deposits and four elites (`formations.ts`). `Shell.husks` is her table, null on Propylaia.
+- **Her husks and the hive's wax** (`src/engine/husks.ts`, pure; stepped by `play`): the alarm read from the ground; husks sent, flown and struck at the cell with the least wax; walls of 100, 3 to a cell and 1 more a chandlery level; workers laying before any harvest (`Post.layers`, left out of `honeyRate`); scaffolds raised for honey; a cell just taken walled for one husk; a cell lost hers at half hold, its level kept, its building standing down to a site at its level, the castes clamped to room.
+- **The chandlery** (held only where husks come), **wax processing** (the fifth strength kind, offered only there, its multiplier in `waxPerWorker`), and **walls to keep** (`orders.keep`, `setKeep`).
+- **UI**, plain until the redraw (#345): the Wax section after the orders (`Wax.tsx`); walls and husks in flight on the map (`FrontMarks.tsx`); the bee marks count the layers; the Grimoire's Wax, Husk, Chandlery and Wax processing; a candle silhouette for the chandlery.
+- **Saves**: version 18, `MIGRATIONS[17]` (`withPushBack`): on a shell that sends husks every held cell but the Heart gets 3 full walls; her husks start afresh; every wall kept; wax processing 0; no chandlery counted. `src/save/push-back-save.test.ts` covers it; `pushedBack` (`store.test-helper.ts`) is what older saves' round-trips now load to.
+- **Scripted players** (`src/engine/lilith-played.pace.test.ts`, about 25 s, run alone): the reference player takes her at **2:56:40**, losing 1 cell (`11,2`), scaffolds 12.2% of the honey made; with no chandlery 5:05:20 and 34 lost; a player that never tends loses `7,0` 13 times of 15 and she stands, the Heart never struck.
+
+**Improvised** (spec 02, **Chosen where the text was open**)
+
+- Her alarm tops out at 15, not 16: spec 02's table and spec 06 corrected (a husk every 2:32 taking 250; scaffolds 1,685 and 6,257).
+- Her deposits fixed; an elite acts again when its cell is retaken.
+- A stood-down building keeps its work in progress (the prototype lost it).
+- Scaffolds skip a cell the honey doesn't cover and go on to a cheaper one; a cell just taken counts the alarm after the take.
+- The hive's starting ground on Lilith has 3 full walls, as the prototype's.
+- The v18 migration is a stop-gap: every held cell gets 3 full walls rather than walls by the alarm.
+- Tests that relied on a cold Lilith now stall on Propylaia or Gamaliel, or hold her husks off (`return-report`, `abyss`, `shell-param`); `saved(m)` honey is lower, so tests needing more honey take more minutes.
+
+**Pace**: the pace set not run (the ticket says so). The scripted players ran once locally, alone. `npm run measure -- --record` passes on Lilith, its default shell: her front is now struck from the first frame.
+
+**Checks**: `npm run check`, `npm test`, `npm run measure -- --record`.
+
+### #346 Disclosure in the tended hive: a control appears when its thing exists
+
+**Built**: decided by the author on 2026-12-18 (`philosophy.md`, Disclosure; spec 04, The tended hive, Not settled by the prototype); spec 06's **Propylaia and Hekate** is made exact for where a line sits.
+
+- **The nine** (`src/ui/disclosure.test.tsx`): a new game's first screen holds philosophy's seven, the Buildings section and Strength, and nothing else: the panel's sections are Orders, Buildings, Strength; no wax, champions, build-up order, nurses' choice, planets, views, Swarm or Hekate line; the Inspector blank. #343's Strength and point button and #340's Goal `Place a comb on a deposit` stand.
+- **What exists** (`src/engine/disclosure.ts`, pure): `disclosedNow` lists the things of the tended hive that exist, in the panel's order: `wax` (`showsWalls`), `buildings`, `strength`, `nurses` (`showsNurses`), `champions` (`showsChampions`), `buildUp` (a building stands).
+- **Kept by the page** (`src/ui/disclosure.ts`, `pageDisclosure`, `disclose`): App keeps what it has disclosed while open, replacing Column's set of sections. Orders takes `nursing` and Buildings `champions` from it, so the nurses' rows and the champions' line stay in place when their thing goes (a nursery or armoury taken down).
+- **Nothing of wax on Propylaia**: already so by #344 (`Shell.husks` null); `src/ui/disclosure-controls.test.tsx` pins it on a grown hive, the Inspector on several cells included, against Lilith where all four show.
+- **Hekate's line**: `HEKATE_LINES`, one table by topic (`threshold` and each thing), shipped empty; `hekateLines` picks those met and not heard. `Hekate.tsx` draws them in the Inspector's strip while it is blank (`class="inspector"`, same height), so nothing moves and the map is never covered. App takes an optional `hekate` table for tests.
+
+**Improvised**
+
+- **Page lifetime, not the save**: met and heard lines, and controls kept after their thing goes, live in the open page, as Column's sections already did. A saved field would need a save version while #350 rebuilds the save; the lines ticket or #350 can move `heard` into the save. Meanwhile a thing first met while the tab was closed has its line missed, and a reload re-derives the controls.
+- **When a line goes**: at the next focus session's start (the lines shown before it are heard), so it is seen through a whole tending and never stops play.
+- **Several due at once** (the threshold, Buildings, Strength on the first screen) are shown together, one paragraph each, in the table's order.
+- **Where**: the Inspector's blank strip. A cell pointed at or selected takes it; the lines wait under it.
+- The build-up order needs no keeping: its rows are its buildings', and a building that goes leaves the order (spec 04).
+
+**Pace**: not run (the ticket says so). Nothing in the engine's play moved.
+
+**Layout**: the frame is unchanged (the table is empty, and a line would take the Inspector's place at its size), so `npm run measure -- --layout` was not run.
+
+### #350 The save for the tended hive: a new version, and an attempt in progress begins again
+
+**Built**: spec 04's **An attempt in progress when the tended hive arrives begins again** (The tended hive, Not settled by the prototype).
+
+- **Version 19** (`src/save/migrations.ts`, `tendedHive`) replaces #340–#344's stop-gaps (versions 15 to 18: `withTendedCastes`, `withFourKinds`, `withBuildingPoints`, `withPushBack`, and `pushedBack` in the test helper). A version 14 save mid-attempt begins its attempt again on the same shell, from the same seed, as leaving the bivouac begins one (`begin` in `bivouac.ts`, now shared with `leaveBivouac`): the Queen's brood and honey, the attempt's own vows, a new caste mix with the push and the rally marker kept, the Temenos mark if she holds it. Planet time, habits, history, royal jelly, Queen powers, deeds and plates, defeats and vows are passed on untouched. Everything the tended hive adds (cell levels and work, walls and scaffolds, her husks, the caste mix, the build-up order, building levels, champions and their training, walls to keep) is written fresh by the engine.
+- **One plate** (`engine/began-again.ts`, `ui/BegunAgain.tsx`, the `seeBeganAgain` action): `beganAgain` is a `CarriedPlate` (`owed`, `seen`, `never`), owed only by a save begun again, shown after the Opening and the carried plate, with the carried plate's look: `Lilith · the attempt begins again under the hive’s new rules` and `Nothing lasting was lost · planet time, habits, royal jelly, Queen powers, achievements, shells defeated, vows`.
+- **In the bivouac** the choice is kept and the attempt cleared as the swarm clears it, with no plate. **The built game's import** lays its hive out with `attempt` from the envelope's seed, so its walls and husks are the new rules' (it laid out only the map before).
+- **Fixtures** `src/save/fixtures/v14-mid-attempt.save.json` and `v14-bivouac.save.json`, written by master's code at version 14 (a fort, a spur site, wax at 2, Fort, Spur and Wax read, Adamant, Propylaia fallen), then marked past the Opening. `src/save/tended-hive-save.test.ts` and `src/ui/began-again.test.tsx` cover them.
+
+**Improvised**
+
+- Versions 15 to 18 were written only by this branch; each now begins again the same way as 14 (`MIGRATIONS[14..18]` all go straight to 19), so no save is refused as from an unknown version.
+- The restart is written by the engine (`begin`, `attempt`, `DEFAULT_ORDERS`), not as literals: it is a new attempt as the engine begins one. **Adding a field later**: a field the attempt or the orders hold reaches every save older than 19 with no migration code; the next version's migration writes it under what is there (`{ field: default, ...holder }`) so it is harmless on a state version 19 wrote. A permanent field (a report counter in `ReportStart`, say) needs only the next version's migration, since version 19 drops every start.
+- A session's start is set to null and a report's start removed, as on older saves: a report owed shows its header and its breather banked.
+- The Grimoire's entries read and flags keep only concepts that still are: Fort and Spur go, Wax stays (it names the walls now).
+- The soldiers' share resets to the default with the caste mix, as leaving the bivouac does.
+- Tests of the older migrations whose effects were on the attempt (the map's hive, the front's word, the report's counts, the orders and buildings of version 7, strength at 8, kinds at 11, sites at 13, and the stop-gaps) are removed; those of permanent fields now expect the attempt begun again (`begunAgain` in `store.test-helper.ts`); refusal tests write at the version now.
+
+**Pace**: not run (the ticket says so).
+
+**Checks**: `npm run check`, `npm test`.
+
+### #349 What rested on the fort and the spur: the threshold's powers, Mars, Saturn, Votum and Unwalled
+
+**Built**: spec 06's **Made exact: the threshold's powers, ♂, ♄, Votum and Unwalled (#349)** sets the numbers and choices; `TUNING` carries them (`queen.first`, ♂'s row in `options`, Votum's rate).
+
+- **The threshold's powers** (`OFFERED`, `src/engine/queen.ts`): Fecund, Viaticum and Quickening on offer in every bivouac, each first level 5 jelly (`queen.first`), the later ones at their own prices (Fecund 10, Viaticum 16, Quickening 24). Propylaia's bounty of 6 buys one. **Temenos** is off offer and out of the readout; a save holding it keeps it, and it does nothing.
+- **♂'s level 1** grants room for one champion with no armoury (`Grant` `{ type: 'champions' }`, `OptionsHeld.champions`), counted in `room`, `play`'s room and `championsAtWork`. It reads `room for a champion` on the carried plate, the return report, the planet's Inspector and the Grimoire.
+- **♄ and Votum** multiply the wax a worker lays: the rate `holding` is now `wax` (`Rate`, `BLESSING_EFFECT`, `TUNING.achievements`), read by `waxPerWorker`, which play and the wax processing readout share.
+- **Unwalled**: a cell just taken starts with no walls (`unwalled`, `src/engine/vows.ts`, read where `play` walls a taken cell). The Grimoire's Vow, Queen power, Champion and Blessing entries say the new rules.
+- **Tests**: `queen.test.ts` (the first bivouac's three at 5, the bounty buying one, later prices, Temenos refused and kept), `champions.test.ts` and `options.test.ts` (♂'s room), `planets.test.tsx` (its readouts), `blessings.test.ts` and `achievements.test.ts` (the wax laid, read and played, and nothing else, through `laying.test-helper.ts`), `walls.test.ts` (Unwalled), and the pace runner's tests where the plain player now buys three firsts at 5.
+
+**Improvised** (spec 06, **Chosen where the text was open**)
+
+- Later levels keep `price × growth^level`; only the first moved.
+- `TUNING.queen.temenos` and the attempt's `temenos` mark stay, read by nothing. No save field changed, so no save version: **for #350**, Temenos is kept in `QueenPower` and `queenFits` on purpose, and the inert `temenos` mark may go with its migration.
+- Under Unwalled the chandlery's extra wall goes too.
+- The rate is named `wax`, as the wax processing row names its effect.
+
+**Unwalled, scripted** (`lilith-played.pace.test.ts`, run once locally, alone): the reference player takes Lilith at 9:25:33 in 23 sessions, losing 192 cells, under Unwalled; at 3:49:07 (3 lost) under Adamant; at 3:14:02 (1 lost) under Ascesis; at 2:56:40 (1 lost) under none. **Unwalled costs far more than the other two vows**, and more than the "no chandlery" set aside as too harsh (5:05:20 here). The rule is built as decided and left for the author.
+
+**Pace**: the pace set not run (the ticket says so). The plain player's first bivouac now buys Fecund and Viaticum where it bought Fecund, and ♂ 1 gives its hive a champion's room around Lilith's fall.
+
+**Checks**: `npm run check`, `npm test`; `lilith-played.pace.test.ts` locally.
+
+### #348 The return report and the Inspector for the tended hive
+
+**Built**: spec 03's **Made exact: the return report of the tended hive (#348)** lists every line with its wording and order; spec 02's **Made exact: the Inspector of the tended hive (#348)** lists the rows.
+
+- **The tally** (`src/engine/tally.ts`): `Tally`, `NO_TALLY`, `counting`, `countTrained`. `hive.tally` counts, as `play` steps, the honey made, the bees hatched and the castes they joined, the cell levels and building levels built up (by kind) with the honey the stints took, the seconds building up waited for honey, the wax laid, the scaffolds raised and their honey, the walls her husks emptied, her husks that came and that died on the wax, the cells they took back by key, the champions trained (by the hive, and by hand through `train`) with their honey, and the seconds soldiers harried. `reportStart` keeps a copy (`ReportStart.tally`); the report reads the change. `builtUp` (`warmth.ts`) now also gives the levels `risen`, `scaffolded` (`husks.ts`) the scaffolds `raised`, and `waxGained` the wax a second's laying laid.
+- **The report** (`src/engine/report.ts`): new `ReportLineKind`s `lostToHusks`, `levels`, `builtUp`, `waited`, `wax`, `scaffolds`, `husks`, `wallsEmptied`, `champions`, `harried`, in `tendedLines`; `Honey` reads the honey made (`· made`), not the net; `Bees` names the castes the new bees joined; `kinds` writes plurals (`2 nurseries`). The drawn report sets the cells lost to her husks heavier (`session.css`).
+- **The Inspector** (`src/ui/inspect.ts`): `wallsRow` on a held cell of the front (`Walls · 3 of 3 · 300 wax · stands the next husk`), `alarmRows` on her heart (`Her alarm`, `Next step`), both read from `walls.ts` as the wax section is.
+- **The Goal** is unchanged: `goal.ts` already reads spec 06's list (bivouac, `Place a comb on a deposit`, `Take <shell>'s heart`, `Swarm`), and the comb's line stays until its own decision.
+- **Saves**: version 20, `MIGRATIONS[19]` (`withTally`), after #350's 19 and by its rule: an empty tally written under what is there, in the hive and in a kept start. A save older than 19 gets its tally from `attempt`, as #350 begins its attempt again. `MIGRATIONS[2]` no longer copies a new game's tally into a version 3 hive. `shape.ts` `tallyFits` checks the hive's and each start's tally. `src/save/tally-save.test.ts` covers it; `tended-hive-save.test.ts`'s write test expects 20.
+- **Tests**: `engine/tended-report.test.ts` (the done-when session on Lilith: a husk dies on the wax and scaffolds are raised, with their honey and share; readouts equal play: honey made less the scaffolds' honey is the honey gained, the cells lost by cell, her husks, the champions, the levels and the bees against the state; harrying; plurals), `ui/inspect-tended.test.ts`, `ui/tended-report-modal.test.tsx`. Rewritten for the replaced rules: the hour-long report and the one-minute report in `return-report.test.ts` (the new lines, honey made), and in `build-report.test.ts` the honey-as-a-fall test (now the champion's line and the honey made) and the deployments' place (after the honey).
+
+**Improvised**
+
+- **Honey made, not the net**: the report gives what the workers made; what the hive spent by itself is on its own lines, and the ledger has the total.
+- **A husk came** when it struck a cell of the front; one with nothing to strike is not counted. So `came` is always `died` plus the cells lost to her husks.
+- **Walls emptied** counts every scaffolded wall a husk left empty, a cell it took included.
+- **Built up** names the levels finished by kind (`armoury +2`), not each building's level reached, which a moved or stood-down building would make ambiguous.
+- **Waited for honey** counts a second when the build-up order's first building has builders but the honey doesn't cover their stint; **Harried** a second when the strike has harriers.
+- **Champions by hand** are counted too, though tending never falls inside a report; the line says how many the hive trained.
+- **Lost to her husks** names cells by key, as the prototype did, the most often first, and is drawn heavier.
+- **The Inspector's walls and alarm** read the wax section's words, so the two never differ. Her heart's rows can pass five lines.
+- **A save version for the tally**: #350 landed first with version 19, so the tally is version 20, one migration on top, as #350's notes say a later field should be.
+
+**Pace**: not run (the ticket says so). No rule or `TUNING` value moved; `play` only counts what it already did.
+
+**Checks**: `npm run check`, `npm test`, `npm run measure -- --layout`.
+
+### Review fixes
+
+Review fixes for the tended hive (#338), on `t3/tended-hive-review`.
+
+- **"Cap" renamed** (`GLOSSARY.md`, Room avoids it): the tick box No more soldiers than the front can use is `orders.onlyUsable` and `setOnlyUsable` (`mayOnlyUsable`), and the map's walls count `data-holds` (`FrontWalls.holds`), what a cell can hold. Comments and test names say "kept to what the front can use". This corrects #340's entry, which named `orders.capped`, `setCapped` and "the cap's checkbox", and #343's, which wrote "the soldiers' cap off". Version 21 of the save renames `capped` to `onlyUsable`, its value kept (`src/save/migrations.ts`).
+- **Test states through `acted`**: `affects.test.ts` places its nectary and comb, `buildings.test.ts` marks one comb on the allowance's first point, `walls.test.ts` buys a level of wax processing (× 1.05, not two levels at × 1.1) and keeps the 160 honey a new attempt starts with, and `run.test.ts`'s grown hive buys its two points with `buyPoint`. Still set by hand, with a comment: `walls.test.ts`'s 5 honey (no action spends a new attempt's 160 below 72) and the honey `grown` buys its points with (no play earns 2,240 without taking ground first).
+- **Philosophy's pointing marks** name the kinds that exist: a nectary's held deposits and a struck cell's attackers; every other kind marks none.
+- **One `centreOf`**, in `src/ui/geometry.ts` on `axialOf`, for `ShellMap.tsx` and `FrontMarks.tsx`; **`HekateTable`** names Hekate's lines' type.
+- **The first Goal** is `Take Propylaia's heart` again (spec 06, The first Goal): the free point discloses the buildings section from a new game, so `Place a comb on a deposit` now also waits for a deposit held (`goal.ts`). It shows when the hive takes her court's deposit and goes once a comb stands on one. Spec 06 says so.
+- **Nothing of ♄'s wax on Propylaia**: `planetReadout`'s blessing is null for ♄ on a shell whose heart sends no husks, so ♄'s Inspector drops its Blessing row there, and the Grimoire's Blessing entry drops `Wax (♄)` (`disclosure-controls.test.tsx`).
+- **Propylaia against a player that tends** (`src/engine/propylaia-tended.test.ts`, a fast test): the caste mix a new game starts with, builders building up, soldiers at 40% kept to what the front can use, every point the honey covers bought and the next of an armoury, a nursery, a lodge and a comb placed (`siteFor`), the rest on the cheapest strength level, 25-minute sessions. Seed 5: **she falls at 1:35:21, in the 4th session**, within the target's 1:10 to 1:45 and past its 1:20 (the untended player: 4:20:42). Nothing was tuned.
+- **Spec text**: spec 02's elites name Lilith's as placed; spec 05's `point` row reads 1,225, ×2.2 × the shell's prices (700 on Propylaia), as `pointPrice` has it, not 60,000, ×3; wax processing adds 5% a level, `1 + 0.05 × level`, not ×1.05 a level.
+
+**Pace**: not run (the pins past Lilith wait for #352). No `TUNING` value or rule `play` follows moved; the Goal, the readouts and the save's field name are not pace.
+
+## The dance floor
+
+The redraw of ADR 0024 (#365), on `t3/tended-hive`.
+
+### #366 The sheet: colours, type and controls, light and dark
+
+**Built**
+
+- **The sheet's colours as tokens** (`src/ui/style.css`, `:root`): `--ground`, `--ink`, `--soft`, `--paint`, each `light-dark(light, dark)`, and `--honey`, `--on-honey`, `--on-her`, the same on both sheets. `--rule`, `--faint` and `--pencil` are the ink thinned, never a second ink. The root's `color-scheme: light dark` follows `prefers-color-scheme`; `data-sheet='light'` or `'dark'` on the root sets it over the system's. The old tokens (`--gold`, `--hive`, `--wax`, `--brood`) are gone.
+- **Each shell her own cold hue** (`src/ui/sigils.ts`): one colour a shell, the same on both sheets. `groundOn(hue, depth, sheet)` sinks it toward black with depth and `heartOn` gives her heart, each sheet by its own amount (`SINK`); `shellFill` and `heartFill` give the map both sheets' colours in one `light-dark()` value, so the map follows the sheet with no script. `shellDark` is her hue at its darkest, for her words on the honey.
+- **The sheet as a setting**: `GameState.sheet` (`'system' | 'light' | 'dark'`, `SHEETS`, `isSheet`), the action `setSheet` (permitted in every mode), and the Almanac's Settings beside Overrun and Chime, one segmented choice of three (`src/ui/Settings.tsx`). `drawSheet` (`src/ui/sheet.ts`) marks the root; `App` calls it before the paint, on every screen, the Opening included. Save version 22 (`MIGRATIONS[21]`): an older save gets `'system'`; the game as built's import too. `isGameState` refuses any other value.
+- **Jost, self-hosted** (`src/ui/fonts/Jost-subset.woff2`, `OFL-Jost.txt`; `fonts.css` has the commands): the weight axis kept from 400 to 600, Latin and the signs a readout uses, tabular figures on everywhere (`font-variant-numeric: tabular-nums lining-nums` on the body). EB Garamond and its licence are removed. Jost has no arrows, so the Noto Sans Symbols subset now also holds `→` (U+2190–2193), and Noto Sans Symbols 2 `▾`.
+- **Controls in the sheet's grammar** (`src/ui/controls.css`): buttons, the segmented choice (`.choice`, `.segments`, `.views`), the tick box, the slider, the select, text fields and the dialog, each with a 1.5 px ink outline and a 3 px corner. The states are in its header comment.
+- **The parts the browser draws**: selection is honey with ink, the caret ink, scrollbars soft ink and thin (`scrollbar-color`), the focus ring a heavy ink line; `color-scheme` turns the rest.
+- **Every screen repainted by the tokens**: `layout.css`, `frame.css`, `session.css`, `panels.css`, `almanac.css`, `habits.css`, `dayview.css`, `grimoire.css`, `bivouac.css`, `map.css` (its flourishes moved to `map-motion.css` for the line limit). Captions are small spaced capitals in soft ink (`--caption`, `--caption-track`); what was dimmed by opacity is soft ink. On the map the hive's cells are honey, the Heart paint (`.ground.comb.painted`), bees paint with an ink outline, her ground her hue with a seam of the sheet between cells, marks on honey `--on-honey` and on her ground `--on-her`.
+- **`DESIGN.md`'s frontmatter** holds the new tokens, each dark value as `<name>-dark`, and `.impeccable/design-full.md` mirrors it. Its prose is untouched.
+- **Tests**: `src/ui/sheet.test.ts` (the contrast floors on both sheets, the tokens, no colour or face of the old look in any stylesheet, the bundled face), `src/ui/side-hues.test.ts` rewritten (warm against cold, each hue off the honey, the paint, the ground and the ink by ΔE00), `src/save/sheet-save.test.ts` (version 22), `almanac.test.tsx` (the choice, and the root following it). `colour.test-helper.ts` gained `luminance`, `contrast` and `sheetTokens`.
+
+**Improvised**
+
+- **Her hue is one colour on both sheets.** `dance-floor.md`'s table gave her a lighter ground on the dark sheet, but the marks on her ground are `#f4efe2` on both, and need 4.5:1: her ground can be no lighter than about `#5063ca`. That colour still stands 3.3:1 off the dark sheet, so it serves both. `dance-floor.md` now says so.
+- **Depth sinks less on the dark sheet** (34% and 62% for her heart on light, 14% and 26% on dark), so her deepest ground stands 2.6:1 off the dark sheet and her heart 2.1:1. Text never sits on that pair; a darker heart would have met no floor on the dark sheet at all.
+- **The hues**: Propylaia `#5063ca` (the drawings' blue), Lilith `#a74696`, Gamaliel `#1a6fb2`, Samael `#047970`, A'arab Zaraq `#257a4b`, Thagirion `#616c80`, Golachab `#8954b2`, Gha'agsheblah `#6e56d7`, Choronzon `#037687`, Satariel `#437186`, Ghagiel `#864bd3`, Thaumiel `#4a7274`, the numbered shells `#706783`. Each was found at one luminance (4.6:1 under the marks), so they differ by hue and chroma only. Lilith moved from violet to orchid to stand ΔE00 23.6 off Propylaia's blue; Golachab took the violet.
+- **Unavailable is dashed.** The reference says "soft ink with a faint outline"; a dashed outline of the same width makes it differ from available by shape too, and moves nothing. On and waiting (the chosen push in focus) is a soft-ink fill set inside the dashed outline.
+- **The pencil ring** is the button's `::after` (and a tick box's label's): a thin loop a little off level, drawn on in 160 ms, an instant swap under reduced motion. A field cannot hold one, so a select or text field pointed at takes the pencil's thin line set well off it. The Grimoire's unseen dot moved to `::before` to leave `::after` free.
+- **The focus ring** is 2.5 px of ink, straight, 2 px off the control: heavier and squarer than the pencil ring, and never drawn by the pointer.
+- **The session's control** is filled with honey: Begin focus in tending, End in focus, Begin in the Begin focus sheet (the bar's Begin focus is then plain, holding the sheet open). So one control is honey at a time.
+- **Selection is honey**, the one fill a player turns on themselves.
+- **The slider is drawn though nothing uses one yet**: a ruled ink line and a dot of paint with an ink outline, as the drawing has the soldiers' share. #367 can place it.
+- **The map's plain marks moved inside their own cells** (`FrontMarks.tsx`, the level and warmth in `ShellMap.tsx`), smaller: an elite's word, a wall count and a husk's time each sat across a cell's edge, where the ground under it changes with the sheet. An edge's count lies across both sides by nature, so it is light figures in a dark halo. The marks themselves are #368's.
+- **`scripts/formations-sheet.ts`** draws on the light sheet's colours.
+- **`.impeccable/design.json`** still describes the old look: it is generated from `DESIGN.md`'s prose, which the last ticket rewrites.
+- **`light-dark()`** needs a browser from 2024 on (Chrome 123, Firefox 120, Safari 17.5). The build rewrites the stylesheet's uses for older ones, but not the map's inline fills.
+
+**Pace**: not run (the ticket says so). Nothing in `TUNING` or `play` moved; the sheet is a setting.
+
+**Checks**: `npm run check`, `npm test`, `npm run build`, `npm run measure -- --layout`, `npm run measure -- --record`. Looked at in Chromium at 1440×900 on both sheets: the Opening, the hive screen in tending and focus on Propylaia and Lilith, the Begin focus sheet, a return report, the Almanac, the Grimoire and the Bivouac.
+
+### #367 The map redrawn: every mark of the dance floor
+
+**Built**
+
+- **What the map reads, worked out once a frame** (`src/ui/mapReading.ts`): `readMap(state, faint)` gives each cell's `CellReading` (level, warmth and whether it is written, walls, her bite, elite, building and level, site, rally marker, the struck cell's reading, the seconds it falls in, husks flying at it, harriers, champions), the front's edges, the husks in flight and her alarm. The drawing and each cell's accessible name (`spoken`) both read it, so they say the same.
+- **What stands on a cell** (`src/ui/mapArt.tsx`): a deposit's drops (`Drops`), a level's pips (`Pips`), the six building marks in ink line with one to three bars for the level (`Building`; a site the mark dashed), the Heart's ring and dot, her sigil in her heart with her alarm in ticks (`ShellHeart`), and the bee marks (`BeeFigure`): worker a dot, builder a diamond, soldier a dart, nurse a square, champion a star; small for one, large for ten, ringed for a hundred.
+- **The contest on a cell** (`src/ui/frontArt.tsx`): the hive's walls on the hexagon's sides counted clockwise from the top (`Walls`: full thick, a scaffold thin with its wax along it, room for one dotted), her bite (`Bite`), a struck cell's two readings along the hexagon (`Traces`: the hold outside, the strike inside with a tick at her recovery), her three elite marks (`Elite`), the rally marker as the waggle dance (`Rally`), the selected cell's outline (`Picked`) and the pencil ring (`PencilRing`).
+- **`CellMarks.tsx`** draws one cell from its reading and writes two of the four numbers (warmth, the time left). **`FrontMarks.tsx`** draws what lies across cells and writes the other two: an edge's count on a disc of the sheet, her husks (a dart on a dotted path from her heart, a ring round the cell it flies at), and the time to her next husk.
+- **`ShellMap.tsx`** is the layers: grounds, cells, front marks, the pencil, flourishes, bees. The hive's cells and hers are both flat hexagons with a seam of the sheet; the honey pales with warmth. Her sigil cut large through her ground, the lifted copy of the pointed cell, the teeth, the walls as long as a cell's hold and every word over a cell are gone.
+- **Bees** (`src/ui/marks.ts`): `Caste` gains `builder`, `champion` and `harrier`. `counts` posts builders where they build and champions where the push points; `aims` turns each post's soldiers toward the cells they strike; harriers stand in a row across the edge they harry over, hollow. A stack stands in the middle of its cell, or to the right of a building's mark or the Heart's, two to a row. The drift at a post is gone: `markPoint(m)` takes no time.
+- **Motion** (`src/ui/map-motion.css`): a reading along the hexagon changes over 400 ms; the pencil ring is drawn on in 180 ms; a cell taken waggles once over 520 ms, its ground and marks together (`data-waggle`); a building rising or lost and her heart falling keep their one short mark. Reduced motion turns each into an instant swap.
+- **The Grimoire's plate "The map"** (`src/ui/MapPlate.tsx`) is the key to the new marks, drawn through the same functions.
+- **The measure scripts**: `--record` checks each struck cell draws the strike's reading (`.trace.strike`) where it checked the teeth; `--layout` points at the hive's front by its warmth and waits for the pencil ring, and its session runs 12 minutes.
+- **Tests**: `src/ui/map-numbers.test.tsx` (nothing but the four numbers is text on the map, on Propylaia, on Lilith mid-attempt and through twenty minutes of play; each cell's accessible name), `map.test.tsx`, `front-marks.test.tsx`, `marks.test.ts`, `bee-marks.test.tsx`, `pointing.test.tsx`, `wax.test.tsx`, `grimoire.test.tsx`, `buildings-panel.test.tsx` and `nectary.test.tsx` rewritten for the marks they read.
+
+**Improvised**
+
+- **Fixed places in every cell.** Drops at the head, the cell's own mark in the middle, its number below the middle, pips at the foot, walls on the sides, so nothing moves when a cell gains a reading. The drawing has the time in the middle of a struck cell; it stands lower so an elite, a site or the rally marker can share the cell.
+- **Plain ground carries no drop.** The table gives one, two and three for ×1, ×4 and ×8, and the drawing of the hive screen leaves ×1 ground bare; one drop on every plain cell would be the map's loudest mark.
+- **Warmth pales the honey toward `--on-her`**, from all honey at warmth 1 to 40% at none, the same on both sheets. The drawing thins it over the sheet, which on the dark sheet sinks a cool cell into the ground and drops the number under AA.
+- **Walls stand at 0.83 of the cell's radius**, a band of honey outside them. At the drawing's 0.86 the seam ate the band, and a wall on the dark sheet sank into the ground beside the cell.
+- **Her bite faces her**: the first of the cell's sides that meets her ground.
+- **An edge's count shows only where soldiers strike across it and fewer than may.** The table says "when the edge is not full"; an edge nothing strikes across is not full either, and a `0/4` on each would cover the front. The drawing of the hive screen writes none there.
+- **The strike's reading is measured against the most the cell's edges can carry** (`FrontStrike.full`), so the tick is her recovery's share of that and moves when soldiers harry. The soldiers pass over a cell they cannot beat, so a struck cell is falling in every state play reaches; the drawing still has "struck, holding".
+- **A cell short of its hold that nothing strikes draws the hold's reading alone**, so ground she is mending shows it.
+- **Her heart's ticks number the steps her alarm can reach**: the cells from the hive's first ground to her heart, less one.
+- **A husk's path runs from her heart to its cell**, its dots light with a dark rim so they read over her ground, the honey and the sheet; the dart is her hue with a light outline.
+- **Harriers are drawn in the bee tiers**, at most a row along the edge, filled with her ground under them so the cell's readings do not run through them.
+- **Soldiers face the sum of the cells they strike**, by soldiers; those waiting at the Heart face east.
+- **The selected outline and the pencil ring are cased in the sheet's ground**, since each lies over both sides' ground. The cells the Inspector's cell acts on take a lighter pencil ring with no tail, where they had a broken line that would now read as a site.
+- **A cell taken by either side waggles**; the old side's ground no longer recedes.
+- **Her sigil is no longer cut through her ground.** The reference has flat ground, and the faint lines crossed the marks.
+- **The Heart's bees stand beside its ring and dot**, as beside a building's mark.
+- **The source says "trace" where the docs say "arc"**: `src/words.test.ts` bans the word.
+- **`DESIGN.md`'s prose is untouched**; the PR says what its Contest Rule should read.
+
+**Pace**: not run (the ticket says so). Nothing in `TUNING` or `play` moved.
+
+**Checks**: `npm run check`, `npm test`, `npm run measure -- --record`, `npm run measure -- --layout`. Looked at in Chromium at 1440×900 on both sheets: Propylaia in tending (levels, a lodge and a nursery, a site ahead, the rally marker, a cell selected and one pointed at) and Lilith mid-attempt (a chandlery at level 3, cells with none to six walls, a scaffold filling, her bite, a husk in flight, champions, harriers), and the Grimoire's plate.
+
+### #368 The hive screen: top strip, Inspector and tending panel
+
+**Built**
+
+- **The top strip** (`App.tsx`, `layout.css`): one row at one height over the sheet's heavy rule. At its left the honey with its rate and the bee count as large ledger figures beside small captions, then the Goal under its caption, then the screens (`Hive`, `Almanac`, `Grimoire`: words on the strip, the one on screen over a bar of honey). At its right, over the panel's column, the session's control. `ledgerLines` (`inspect.ts`) now gives `honey`, `rate`, `bees` (the count alone), `jelly` and `front`.
+- **The session's control** (`SessionBar.tsx`, `session.css`): one block, the same box in every mode. In tending `Begin focus`, filled with honey, the plan written on it under its words (`Writing ☉ · 50 min`), a mark beside it that drops the Begin focus sheet to change the plan, and at its left `Take breather · 10 min` once one is banked. In a session the clock (which pauses), the plan under it, and `End`. In a breather the clock, `Breather` and `Return early`; in the bivouac `Bivouac` and `Take flight`. The session bar's own row above the ledger is gone.
+- **The Inspector with the map** (`Inspector.tsx`, `frame.css`): one boxed block, 32rem by 7.5rem, in a band under the map (`.map-foot`). A band of the cell's side runs down its left edge (honey for the hive's cell, paint for the Heart, her hue for hers). The heading has the cell's actions at its right; the rows follow, the short ones two to a line (`HALF`, chosen by label, so a line's split never turns on a number). Hekate's lines take the block while it is blank, as before.
+- **The tending panel in four groups** (`Column.tsx`, `GROUPS`): `Bees.tsx` (was `Orders.tsx`), `Front.tsx` (was `Wax.tsx`, with push, the rally marker and the champions moved in), `Build.tsx` (was `Buildings.tsx`), `Strength.tsx`, each under a rule and a caption (`panels.css`, `buildings.css`). A row is one line: the name at the left in ink, the numbers at the right, the control last. Each caste's row carries its map mark (`CasteMark`: a dart, a dot, a square, a diamond, and a star for the champions), drawn in paint with an ink outline.
+- **What left the top**, and where it is now: the caste breakdown is the Bees group's rows; the front's word stands beside the Front group's caption (`.front-word`, at its longest word's width); Royal jelly stands beside `Swarm` at the panel's foot (`Jelly`, `Swarm.tsx`) and over the bivouac's panel; the planet row is in the map's foot beside the Inspector that reads it; the Inspector is with the map; the session bar's plan is on `Begin focus`.
+- **The panel fits**: a row's height follows the window's (`--row`, `--air` in `panels.css`), 23 px at 800 px of height and up to 30 px on a taller one. Looked at in Chromium on Lilith with nurses, champions, her alarm, the walls-kept order, five kinds, three buildings in the build-up order, five strength kinds and Swarm: the panel's content is 732 px in its 732 px at 1280×800, 832 in 832 at 1440×900, 1012 in 1012 at 1920×1080.
+- **`report.css`**: the reports' modal, split from `session.css` for the line limit.
+- **Tests**: `hive-screen.test.tsx` (what the strip holds, the screens after the fixed slots, the session's control by mode, the Inspector's place and side, the planet row's place, the panel walked by keyboard in its order, no row for a building at its top level). Rewritten to the new arrangement: `column.test.tsx`, `disclosure.test.tsx`, `orders.test.tsx`, `wax.test.tsx`, `strength.test.tsx`, `buildings-panel.test.tsx`, and the selectors of `map`, `bounty`, `queen`, `rally`, `nurse`, `nectary`, `planets`, `swarm`, `session-bar` and `disclosure-controls`.
+- **`npm run measure -- --layout`** keeps its regions' names; `front slot` now points at the Front group's word. Its focus session runs 13 minutes: with this layout's steps the honey ended at 993 after 11, short of the digit the check asks for, and #367's 12 is one more than that.
+
+**Improvised**
+
+- **The screens stand after the Goal, not first.** The drawing has them at the strip's left end. They are disclosed after the first session, and a fixed slot may not move when they arrive (the ticket's point 6), nor may a gap be left for them. So the honey and the bees lead, and the screens close the strip's left part.
+- **The Inspector's corner is a band the map never enters.** The ticket asks for a corner the formation leaves empty. Lilith's formation fills its box, and the map pans and zooms, so no corner of the map's own box is sure to be empty. The map's box stops above the band instead. At 1280×800 the map is 588 px high, against 560 before.
+- **`Fit` and the planet row share the band's right.** `Fit` keeps its own line under the map, which the band is drawn up over; the planet row is at the band's foot.
+- **In a session the control holds the clock and `End` alone.** `Begin focus`, the plan's mark and `Take breather` were drawn disabled beside them. In one block there is no room, and nothing is lost: none could be pressed.
+- **`Take breather` stands at the control's left**, so `Begin focus` keeps its place whether one is banked or not, and the room it takes is the strip's own blank while none is.
+- **The soldiers' share keeps its −/+ pair.** The drawing has a slider, which takes a line of its own. #366 drew the slider's parts; nothing uses them yet.
+- **The panel's wax rows are two**: `Her alarm · 13 · next husk 39 s · takes 221 wax` and `Walls kept · every wall · 6` with its −/+ and `every`. The alarm's next step, a husk's seconds apart and each cell's walls and wax are readings of her heart and of a cell: they are in the Inspector (`alarmRows`, `wallsRow`), where they already were. The count of husks in flight is the map's.
+- **`every` is a button that is on or off**, like `all` beside what a caste is hatched to; it was a tick box on a line of its own. From every wall, `−` keeps one fewer than a cell holds now.
+- **`all its room` reads `all`** on its button; the readout beside it says the rest, and the button's name is still `all its room`.
+- **A strength row reads `Foragers · 0 · honey +5%`, the next level's price, then `1`, `5`, `All`**, as the drawing has it. The rate before and after (`0.6 → 0.63/s`) and the prices of five and of all are no longer written on the row; each button's name still says what it buys and for how much.
+- **A building at its top level has no row in the build-up order.** It had one with both buttons disabled. Its level is in the Inspector.
+- **The allowance is the Build group's first row**, as the drawing has it; it was under the kinds.
+- **The champions are in the Front group** (the ticket's list), with a star for their mark, as the map draws them.
+- **Names in the panel are plain ink, not small capitals.** Small spaced capitals are the captions' alone now: a group's, the ledger's, the Goal's.
+- **The first separator of a readout is kept in the text and not drawn** where the name and the numbers stand at the row's two ends (`.sep`): a reader of the text still gets `Soldiers · 40% · 4`.
+- **Under 1152 px wide** the Goal and the screens take a second line of the strip; **on a phone** the control leads, the rows are 40 px high, and the page scrolls, where the panel was a box that scrolled inside it.
+- **`aria-label="Screens"`** names the strip's `nav`; it was `Views`.
+
+**Not done**
+
+- **More than three buildings in the build-up order at once, on Lilith at 1280×800, scroll the panel.** Each has a row; the panel keeps its scroll for that.
+- **Rows ringing their cells (#369) and the focus view (#370)** are theirs. In focus the panel stays as it is, its controls drawn disabled.
+- **The bivouac's panel** keeps its arrangement; only the royal jelly over it is new.
+- **`DESIGN.md`'s prose** still describes the old layout; the redraw's last ticket rewrites it.
+
+**Pace**: not run (the ticket says so). Nothing in `TUNING` or `play` moved.
+
+**Checks**: `npm run check`, `npm test`, `npm run build`, `npm run measure -- --layout`. Looked at in Chromium at 1440×900 and 1280×800, on Propylaia and Lilith, on both sheets, in tending with a cell selected and without, in focus and a breather, with the Begin focus sheet open, in the bivouac, and at 390×844.
+
+### #370 The focus view on the new screen
+
+**Built**
+
+- **The session view** (`src/ui/SessionView.tsx`, `session-view.css`): while a focus session or a breather runs, `Column` puts it in the panel's own box (`.column .panel`), in place of the four groups. The session's clock, large, under the group's caption and a word for what it counts (`clockWord`: `Time left`, `Elapsed` for an untimed session, `Overrun`, `Paused`); `Habit · Writing ☽` and `Plan · 25 min · banks a 5 min breather` (a breather: `Length · 6 min · the hive plays ×2`); then three groups, **Taken**, **Built** and **Lost**; then the orders as one line of words under `Orders · set in tending` (`Soldiers 40% · Push wide · Rally none`, and `Walls kept every wall` once she sends husks); the royal jelly at its foot once any is held. It holds no button, tick box or field.
+- **What the session has taken, built and lost** (`src/engine/session-view.ts`, `sessionTally`): counted from `state.session.from` as the return report will count it (`reportStart`, the hive's tally; `report.ts` now exports `since` and `levelsByKind`). Taken: `Cells · 2 · ground 4 → 6`, `Honey · 2 055 · made`, `Bees · 5 · hatched`. Built: `Cell levels · 9`, and once the Build group is disclosed `Buildings · 1 · comb` and `Building levels · 1 · nursery +1`, and once the wax is `Wax · 715 · laid`. Lost: `Cells · 1` (with the wax, `· 1 to her husks`), `Buildings · 1 · lodge`, `Walls · 7 · emptied by her husks`. Every row is drawn from the first second at 0.
+- **The session's line** (`src/ui/SessionLine.tsx`; `sessionRun` in the engine): one row, 1.75rem high, in the map's room between the map and the band at its foot, in every mode. Its name (`Session`, `Breather`), a thin ruled line with a tick at each end and at each step of its length (1, 5, 10, 15, 30 or 60 minutes, the first that leaves at most 24 gaps), the run so far inked thick over it, and its length (`25 min`). Empty in tending, ruled for the plan; full from the plan on, where its length reads `overrun` and its far tick is inked thick; an untimed session has no length to fill and reads `untimed`. It is a `progressbar` for a reader and takes no press. The bivouac keeps its room, empty.
+- **The reports** (`ReturnReport.tsx`, `report.css`): a readout is set as the panel sets a row, the name at the left in ink and the numbers at the right, the effect after them in soft ink. The header is in the ledger's large figures over the sheet's heavy rule, the habit a caption at its right; a shell's fall leads at the same size; the breather banked closes under a ruled line. The text of each line is unchanged.
+- **`npm run measure -- --layout`** (`scripts/measure-layout.ts`): a new region, the session's line; the front's word is marked `tending`, so it may be missing from a frame and keeps its box in every frame that has it. The panel's region is unchanged, and is now the session view's box in focus and a breather.
+- **Tests**: `src/ui/session-view.test.tsx` (tending to focus to a breather to tending moves nothing on the map: its frame, each cell's place and everything drawn in it, each bee, and what stands round the map in its room; the view's clock, words and rows; overrun, paused, untimed, a breather; the line in tending), `src/engine/session-view.test.ts` (the tally against the return report's lines; the run), `scripts/measure-layout.test.ts` (a region of tending alone). Rewritten, since the panel is no longer drawn disabled in focus: `column.test.tsx`, `orders.test.tsx`, `wax.test.tsx`, `buildings-panel.test.tsx`, `strength.test.tsx`, `swarm.test.tsx`, `disclosure.test.tsx`.
+
+**Improvised**
+
+- **The line is a row above the band, not under the Inspector.** The drawing has it under the Inspector's block. #368 made that block a band with the planet row and `Fit` in it, down to the frame's foot. A row between the map and the band touches neither, and spans the map's width. It takes 28 px of the map's height at 1280×800, once, in every mode.
+- **Two clocks.** The strip's is the control (it pauses) and the one a reader is told of (`role="timer"`); the panel's is the same reading at 4.5rem, with no role.
+- **Honey and bees are under Taken.** The ticket names three things, taken, built and lost; the honey made and the bees hatched are what the hive gained, and stand with the cells.
+- **Every row from the first second, at 0.** The return report shows only what changed. Here a row arriving mid-session would move the ones under it. The rows of buildings and wax follow the page's disclosure, as the groups they replace do.
+- **The orders are four at most**: the soldiers' share, the push, the rally marker, the walls kept. What a caste is hatched to, the build-up order and the training are read in tending.
+- **The front's word is not in the session view.** The map shows the front; the word was the Front group's.
+- **Swarm is not drawn in focus**, with the rest of the panel. The royal jelly stays, as a readout.
+- **The line's ticks are minutes of the session**, so a 25-minute line has five gaps and a 90-minute one eighteen. The drawing has ticks at a fixed pitch.
+- **The Begin focus sheet is unchanged.** After #366 and #368 it is the sheet's: captions, the segmented lengths, the ink outline, `Begin` in honey. Nothing in it was the old look.
+- **On a phone** the session's control leads the page, with the clock at 1.875rem; the line is under the map and the session view under the Inspector, each at the page's width. A report's long reading wraps under its name.
+- **No glossary entry.** "Session view" and "the session's line" are names in the source and these notes; no copy on screen uses them.
+
+**Not done**
+
+- **The panel is not one height on a phone** between tending and focus: there the page scrolls and the panel is as tall as what it holds. The map is above it and does not move.
+
+**Pace**: not run (the ticket says so). Nothing in `TUNING` or `play` moved.
+
+**Checks**: `npm run check`, `npm test`, `npm run measure -- --layout`. Looked at in Chromium on both sheets at 1440×900, 1280×800 and 390×844, on Propylaia and on Lilith: tending, the Begin focus sheet, focus with a cell inspected, paused, overrun, the return report, a breather and its report.
+
+### #369 The panel and the map point at each other
+
+**Built**
+
+- **What is pointed at, as one signal** (`src/ui/pointing.ts`): `Pointing` holds what the mouse points at and what keyboard focus is on, each a cell of the map, a row of the panel or nothing (`Pointed`); `pointedAt` reads the mouse's first. `usePointing` makes it in `App`, which hands the same one to `ShellMap` and to `Column`. It replaces the map's own `pointed` signal.
+- **Which cells a row acts on** (`cellsOf(state, row)`, pure): `soldiers` the cells of hers struck now (`strikePlanOf`); `workers` where the map stands a worker (`counts`); `nurses` the nurseries; `builders` the cells being built up (`buildersNow`); `champions` their post (`championPostNow`); `push` the first `FIRST` (3) cells of the push's order (`strikeOrder`), and `push:<word>` the same for a word not chosen; `rally` the marker in effect; `keep` the hive's cells of the front (`hiveFront`) on a shell that sends husks; `kind:<kind>` where that kind stands and its sites; `level:<cell>` a building in the build-up order. `rowsOn(state, cell)` is the other way, a push's words left out.
+- **A row names itself once** (`src/ui/PanelRows.tsx`): `{...ring('builders')}` from `useRows` puts `data-row` on its element, and `StepRow` takes it as `row`. `Column` listens in one place (`rowPointing`: the mouse over the panel, focus inside it) and finds the row by that name; `RingedRows` hands the rows the set drawn ringed (`ringedRows`: the rows that act on the selected cell, and the row pointed at when it acts on some cell). No row is wired by hand, and none is in the tab order for it.
+- **The ring** on the map is `PencilRing` with no tail round each cell of the pointed row (`.linked`, `data-linked`), drawn on in 180 ms like the pointed cell's; in the panel it is the pencil's line as a loop round the row (`[data-ringed]::after`, panels.css), drawn on in 160 ms, and a ringed kind's button takes the ring a control pointed at takes. Reduced motion draws each at once.
+- **The map by keyboard** (`src/ui/mapKeys.ts`): one cell is in the tab order (the last focused, else the selected, else the Heart); `step` finds the cell an arrow goes to, along the row or to the row above or below nearest the column the walk began in; Enter or Space calls what a click does (`keyOnCell`). Focus on a cell sets `pointing.keys`, so the Inspector previews it and its related cells are marked, and the map draws `Focused` (`frontArt.tsx`): a heavy ink hexagon set off from the cell.
+- **The cell first**: `Build` takes the selected cell, and with none armed a kind that cell would take (`permits`) reads `here · 1 point`, is named `Place a nursery here, 1 point`, and places at once. The `Inspector` has `Place` and a button for each kind its cell would take (`.inspector-place`); pressed by keyboard, focus goes back to the cell on the map. The kind first (`clickCell`) is as it was.
+- **Tests**: `row-cells.test.ts` (each row's cells against the engine's own rule, and `rowsOn`), `panel-map.test.tsx` (each row rings its cells by mouse and by focus, a touch does not, a selected cell rings its rows, the ring is the pencil's and never the selected outline or the focus ring, the map's one tab stop, its arrows, Enter and Space), `place-either-way.test.tsx` (both orders, by pointer and by keyboard, from the Build group and the Inspector), `map-keys.test.ts` (`step`). `pointing.test-helper.ts` builds a hive every row acts on. `rally.test.tsx` and `building-moves.test.tsx` now read the Inspector's actions from `.inspector-actions`.
+
+**Improvised**
+
+- **Push rings three cells.** The ticket says "the cells it ranks first"; the order ranks the whole front. Three reads as a direction and is never the Soldiers' row over again, which rings what is struck now.
+- **Each push word is pointed at by itself.** Pointing at `heart` rings what `heart` would rank first, so a word can be weighed before it is chosen. The row rings the chosen word's.
+- **The Workers' row rings where the map draws a worker**, the Heart included while workers wait there, so the ring and the dots agree.
+- **Nurses ring the nurseries**, as the ticket says, though the map stands the nurses at the Heart.
+- **Two rows the ticket does not name ring too**: the Champions on their post, and a building's row in the build-up order on its building.
+- **A row's cells take the ring with no tail.** The drawing has a plain loop round the row and a plain ring round its cell; the tail stays the mouse's own cell's.
+- **A row is ringed only with a cell at the other end.** A row pointed at that acts on nothing (Rally with no marker) draws no ring.
+- **A selected cell rings its rows; a cell only pointed at does not.** The mouse crossing the map would flash rows all down the panel.
+- **A cell focused by keyboard takes the focus ring and no pencil ring.** It is previewed as a pointed cell is; two rings round one cell said the same thing twice.
+- **The mouse's pointing is read before the keyboard's**, and when the mouse leaves, what focus is on shows again.
+- **Focus that a click leaves on a control points at nothing** (`byKeyboard`, `:focus-visible`), or the last row clicked would stay ringed.
+- **The cell first places at once, with no confirmation.** With a kind armed the kinds keep to the kind first, so the two ways never cross: a kind's button there arms or disarms.
+- **`here`, not `place here`**: the kinds stand two to a line, and the longer words did not fit beside `chandlery` at 1280 px.
+- **The Inspector's `Place` row is under its rows**, where the heading's line has no room for six kinds.
+- **The map had no keyboard at all.** The ticket asks for both ways of placing by keyboard, so the cells are now reachable: one tab stop, not one a cell.
+- **The panel's box reaches 0.75rem into the column's margins**, its rows where they were: it scrolls, so it clipped a ring at its edge, a control's own included.
+- **`@keyframes pencil` was declared twice**, in controls.css and map-motion.css, and the later won, so a control's ring was never drawn on. The control's is now `pencil-loop`.
+
+**Not done**
+
+- **In focus the panel is as #368 left it**; what it shows there is #370's. The rows that show ring their cells.
+- **The map does not pan to a cell focused off its edge** when zoomed in. `Fit` brings it back.
+- **The Grimoire's key does not draw the focus ring or the tail-less ring.** The key is #371's.
+- **`DESIGN.md`'s prose** is untouched.
+
+**Pace**: not run (the ticket says so). Nothing in `TUNING` or `play` moved.
+
+**Checks**: `npm run check`, `npm test`, `npm run build`, `npm run measure -- --layout`, `npm run measure -- --record`. Looked at in Chromium at 1440×900 and 1280×800 on both sheets, on Lilith mid-attempt: each row pointed at, a cell selected, a cell offered a building, the map walked by keyboard, and a building placed from the Inspector by keyboard.
+
+### #371 The Almanac, the Grimoire and the other screens on the sheet
+
+**Built**
+
+- **The Grimoire's marks, page by page** (`src/ui/GrimoireMarks.tsx`): `marksOf(page, state)` gives the marks a page explains, each a drawing through the map's own functions (`mapArt.tsx`, `frontArt.tsx`, `FrontMarks.tsx`) with one line, `name · what is drawn`; `Marks` draws them under the caption `On the map`, in the hue of the shell attempted. Each mark of `dance-floor.md`'s table is on one page: the Heart; a cell's level (Cell); warmth (Warmth); one, ten and a hundred (Bee); worker, builder and soldier (Caste); the nurse; the champion; soldiers that harry (Harry); the rally marker; a struck cell, the time left and an edge's count (Front); a deposit; each building on its kind's page at every level it has; a site; a wall, a wall a cell could hold and a scaffold (Wax); a husk, her bite, her alarm and the time to her next husk (Husk); her ground, her heart and her heart taken (Shell); stout, close and mending (Elite); each named shell's sigil in her hue on her own page. The plate "The map" keeps the two grounds, pointed at and selected, and its words say which numbers are written (three on a shell that sends no husks). `src/ui/MapPlate.tsx` is gone.
+- **Four entries for marks that had no page** (`src/engine/grimoire.ts`, `CONCEPTS`): `Cell` and `Warmth`, from the first screen; `Elite`, once a shell whose formation places any is attempted or open; `Harry`, flagged (`FLAGGED`) the first second soldiers harry, read from the hive's tally (`hive.tally.harried`). Their words are the glossary's. A save from before lists them unread; no migration.
+- **The map's functions the Grimoire shares**: `FrontMarks.tsx` now exports `HuskFlight`, `EdgeCount` and `Due`, which the map draws its own husks, counts and time through; `honeyAt` moved from `ShellMap.tsx` to `mapArt.tsx`.
+- **The Grimoire's page** (`Grimoire.tsx`, `grimoire.css`): the index a column of its own, scrolling by itself from 48rem, its entries in groups under a rule and a caption (The hive, Buildings, Strength, Push back, Shells, The ladder, Focus; a group with no entry is not drawn); an entry its title large, its words at a reading measure, its marks beside them from 80rem and under them below. The words moved to `src/ui/grimoireEntries.ts` for the line limit.
+- **The Almanac** (`Almanac.tsx`, `almanac.css`, `habits.css`, `dayview.css`): All time, 7 days and Today as large ledger figures; under a rule the session count, the longest session and each planet's time, a caption and its number to a row; a planet's symbol in ink at the body's size (`.planet-symbol`), there and on each habit; a habit's line a step heavier; the day's strip fits the column (28rem at least, was 40rem in a 30rem column).
+- **The Bivouac's panel** (`Bivouac.tsx`, `bivouac.css`): the royal jelly a ledger figure over it; each group under a rule and its caption; a row its name and number in ink over its effect in soft ink, its button at the right at one width. The Tree is taller (19.5rem), an unopened shell's sigil soft ink in a dashed outline of her hue, and the readout's name plain ink.
+- **The Opening** (`Opening.tsx`, `layout.css`): the Heart as the map draws it, the name large, the first line over a rule, the words, `Begin` under them at the left. On a narrow sheet the plate's line breaks go.
+- **Tests**: `grimoire.test.tsx` rewritten (each mark on one page, by the class the map's function draws; nothing explained before it is disclosed; the index's groups; no data attribute and no word but the map's numbers in a figure), `grimoire.test.ts` (the four entries, Harry's flag, Elite's rule).
+
+**Improvised**
+
+- **Four new entries rather than marks on borrowed pages.** The ticket asks for each mark on the page of the thing it marks; pips, warmth, the elites and harrying had no page. `GLOSSARY.md` already defines Cell, Warmth, Elite and Harry, so each took an entry.
+- **Her alarm and the time to her next husk are on Husk's page.** Its words already say what her alarm does; a page of its own would repeat them.
+- **Walls are on Wax's page**, which is where the entry explains walls and scaffolds.
+- **The two grounds are every figure's backdrop**, so they are named once, on the plate "The map", with pointed at and selected, which mark no thing of the game's.
+- **A figure shows a level's bars at every level a kind has**, on each kind's page; the Building page draws none, so no mark is explained twice.
+- **Her heart taken is drawn once a shell has fallen.** Every other mark waits on its page being listed.
+- **Each named shell's page draws her heart with her sigil in her own hue**, whatever shell is attempted: the sigil is hers, and ticket point 3 wants sigils read on both sheets.
+- **The index is grouped.** A flat column of fifty-odd names in one voice was the old look's; the groups follow `CONCEPTS`' order and move no entry.
+- **Hekate's lines keep the Inspector's block as they were**: on the sheet's ground, ink and face already, at a measure that reads. Looked at with two lines of sample text; `HEKATE_LINES` is still empty.
+- **The reports are untouched**: their styling is #370's.
+- **The day view keeps each planet's hatching.** It is ink line work, and what tells the planets apart where hue may not.
+
+**Not done**
+
+- **Screenshots are not in the PR**: they cannot be attached from the command line. The implementing agent's report lists them.
+- **`DESIGN.md`'s prose** still names the plate "The map" as the key to every mark; #372 rewrites it.
+
+**Pace**: not run (the ticket says so). Nothing in `TUNING` or `play` moved: `Harry`'s flag reads the tally play already keeps.
+
+**Checks**: `npm run check`, `npm test`, `npm run build`. Looked at in Chromium at 1440×900 and 1280×800 on both sheets: the Opening, Hekate's lines, the Almanac, the Grimoire's index and twenty of its pages, the Bivouac after the first fall and deeper, the return and honesty reports; and at 390×844 the Opening, the Almanac, the Bivouac and two Grimoire pages.
+
+### #372 The redraw reviewed and written into the design files
+
+**Built**
+
+- **The review.** Every screen looked at in Chromium on both sheets at 1440×900 and 1280×800, and at 390×844: the hive screen on Propylaia and on Lilith in tending, with a cell selected, in focus and in a breather, and on Lilith late in an attempt (1,400 bees, 5 champions, 60% soldiers); both reports; the Begin focus dialog; the Almanac; the Grimoire's index and all 54 of its pages; the Bivouac; the Opening. The findings, in the order they hurt, are in the PR.
+- **Crowded cells** (`src/ui/marks.ts`, `stack`; #374). A post's marks are laid out to fit their room: the castes' blocks side by side, or in two bands (those that fight above, the rest below) when that fits larger, and beside a mark in the middle one block under another; then every mark of the stack is drawn smaller by the same amount (`size` on each `Mark`) until none covers another. A stack that would fall under half size (`FLOOR`) leaves out its small change, each caste's ones and then its tens, so what is drawn stays readable; the Inspector and the panel give the exact counts. Soldiers that harry scale along their edge the same way. Champions take a ten's pitch, so their stars no longer touch.
+- **Bees stand beside whatever is in the middle of the cell** (`beside`): the Heart, her taken heart, a building, a site and the rally marker, where they stood on her taken heart's sigil and on a site's mark. Over the painted Heart a bee is honey (`map.css`), since paint on paint read hollow, which is how a soldier that harries is drawn.
+- **A cell focused by keyboard is panned into view** (`reveal` in `src/ui/viewport.ts`, from `ShellMap.tsx`'s `onFocus`; #376): the least pan that brings it and a margin inside the frame.
+- **The Inspector is 8rem tall** (was 7.5rem), its lines 1.25rem, so its fourth line and the `Place` row are no longer clipped.
+- **The panel's row** (`panels.css`, `--row`) follows the window's height more closely, so a full panel on Lilith with five buildings in the build-up order fits 1280×800 (#375). The build-up row reads `work 0/300`, where `work 0 of 300` was cut off.
+- **The pencil ring on a screen's name** keeps to the word, inside its own tab (`layout.css`).
+- **The session view's first group is `Gained`**, where `Taken` held honey made and bees hatched.
+- **Elite and rally marks are a little smaller** (`frontArt.tsx`), so the time left in a falling cell never touches them.
+- **On a phone** a Strength row's order sits on a line of its own under the name, where the price read as the row above's.
+- **The Grimoire's words** name the panel's groups as they are now (`under Build`, `under Front`).
+- **`DESIGN.md` rewritten in full** from what is built: the frontmatter's type and components as they are in `src/ui/` (the colours already were), and the design map: the North Star now "The Dance Floor", the rules Side, Both Sheets, Four Numbers, Channel, Contest, Tier, Motion, Pointing, State, One Face, Tabular, Ruled Line and No-Shift. **`.impeccable/design-full.md`** is the long form in the same sections as before, with the table of every mark and each screen's arrangement. **`.impeccable/design.json`** is rewritten to match (it described the qi-era game).
+- **`docs/design/philosophy.md`'s Look** rewritten as the dance floor; its note pointing at ADR 0024 is gone. Words and Disclosure are untouched.
+- **`docs/design/dance-floor.md` and its two drawings are deleted**, folded into the two above. ADR 0024's link is repointed at `DESIGN.md`; every comment in `src/` that cited it cites `DESIGN.md`.
+- **`docs/spec/02-shell.md`**: "Seen on the map", "Drawing it" and "Design files" rewritten to the marks as drawn; the acceptance line on the recorded run names the strike's line.
+- **`PRODUCT.md`**: the accessibility line named the old outline grammar; the brand line no longer says philosophy's look is amended; the browsers the sheet needs are stated.
+
+**Improvised**
+
+- **Retired rules.** One Gold (there is no gold), Burin (now Ruled Line: the sheet is flat, rules divide), Single Face (now One Face: three weights), the Mote Check (now Both Sheets, which holds the contrast and colour-difference floors).
+- **`DESIGN.md` keeps the repo's arrangement**: a compact design map in `DESIGN.md`, the long form in `.impeccable/design-full.md`, one frontmatter. The ticket says "rewrite in full"; both are.
+- **`light-dark()` is kept and its browsers stated** (Chrome and Edge 123, Firefox 120, Safari 17.5) in `DESIGN.md` and `PRODUCT.md`, since nowhere stated supported browsers before. Rewriting every token and the map's inline fills for older browsers would add a second path for nobody known to need it.
+- **The drawings are not kept**: no design file points at them, and the Grimoire draws every mark through the map's own functions.
+- **Small change left out of a crowded stack.** The ticket asked for a way for bee marks to stay legible; a mark under half size is not. The count drawn is then lower than the count held, which the Tier Rule now says.
+- **Reviewed and left**: the Inspector's side band (in the approved drawing); the honesty report's dots; the page scrolling on the Almanac and the Bivouac; the empty Inspector's box on a phone.
+
+**Not done**
+
+- **`Struck, holding`** (a struck cell short of the tick) was reached by no play in the review. Its mark and its Grimoire line stay: whether it can occur is a rule of play, which this ticket may not change. `DESIGN.md`'s Contest Rule says so.
+- **A sixth building in the build-up order** scrolls the panel at 1280×800.
+- **Harriers past about three tens on one edge** are drawn small; the edge is the room they have.
+- **A dedicated phone pass**, as before.
+- **Screenshots are not in the PR**: they cannot be attached from the command line. The implementing agent's report lists them.
+
+**Pace**: not run (the ticket says so). Nothing in `TUNING` or `play` moved.
+
+**Checks**: `npm run check`, `npm test`, `npm run build`, `npm run measure -- --layout`, `npm run measure -- --record`.
+
+## The second pass
+
+### #382 The Inspector is a card
+
+**Built**
+
+- **The card's model**, `src/ui/inspect.ts`: `inspection` now gives a `Readout` of `title`, `note`, `under`, `lead` (`Lead`: label, what stands beside it, numbers, and its bar's `fill`), `facts` (at most four `Row`s) and `more` (the second line). The row functions (`levelRow`, `holdRow`, `eliteRow` and the rest) are gone; `titled`, `under`, `levelLead`, `hatchingLead`, `holdLead`, `heldFacts`, `herFacts` and `second` replace them. `readoutLines`, `headLine`, `leadLine` and `inspectorLines` say the card in words. `cellLine`, which the map's names lead with, says `Cell` where it said `Ground` and `Heart` where it said `The Heart`.
+- **A planet's card**, `src/ui/inspectPlanet.ts` (`planetInspection`, `planetLines`, moved out of `inspect.ts`), in the same grammar.
+- **The card drawn**, `src/ui/InspectorCard.tsx` (`Card`, `Mark`): the plate, the symbol behind, the heading and its note, the line under it, the lead and its bar, the facts, the second line, the foot. `src/ui/Inspector.tsx` keeps the picks and the actions and hands them to it.
+- **`src/ui/Pennant.tsx`**: the rally marker's drawn flag, before `Rally` and `Clear rally`. `Rally here` is now `Rally`.
+- **`src/ui/inspector.css`**: the Inspector's styles, moved out of `frame.css` (which was at the line limit) and rewritten. `--inspector`, the card's one height, is 10rem (was 8rem), so the fullest card (a struck cell with its edges and kinds to place) fits without scrolling.
+- **`docs/spec/02-shell.md`** has the card made exact; spec 08 notes the achievements leaving the Heart's Inspector.
+
+**What each kind of cell shows**
+
+| Kind of cell | Heading, and its note | Under it | Lead and its bar | Facts (at most four) | Second line |
+| --- | --- | --- | --- | --- | --- |
+| A held cell | `Cell`, or `Deposit ×8` · `level 2` | `the hive’s · depth 3`, and on the front `on the front`, and `falls to the next husk` where its wax is short | `To level 3` · `120 / 600`, with `2 builders · 2/s` beside the label; none at the top level | `Warmth 0.61` `Workers 7/7` `Honey 0.48/s`, and on the front of a shell that sends husks `Walls 3/3` | none |
+| A building | its name (`Armoury`) · `level 1 of 3` (no note for a kind of one level) | as a held cell's, with `deposit ×8` and, at the cell's top level, `cell level 3` | `Cell level 2 → 3` · `120 / 600`; none at the top level | as a held cell's | `Gives` · `room for 1 champion` |
+| The Heart | `Heart` | `the hive’s · depth 0` | `Hatching` · `12/h`, the bar the part of the next bee hatched | `Workers 4/4` `Honey 0.40/s` `Waiting 46` `Nurses 2` | `Queen powers` · `Fecund 2 · Temenos`, once any is held |
+| Her plain cell | `Cell` | `Lilith’s · depth 5`, and `mending beside it` | `Hold` · `2 211 / 3 417` | `recovers 6.8/s` | none |
+| A deposit of hers | `Deposit ×4` | as her plain cell's | `Hold` | `recovers` | none |
+| An elite | `Stout elite`, `Close elite`, `Mending elite` | `Lilith’s · depth 10 · holds ×1.5` (`2 soldiers an edge`, `her cells beside it recover ×2`), with `deposit ×4` on one | `Hold` | `recovers` | none |
+| A struck cell | what the cell is, as above | as above | `Hold` | `Strike 21/s` `falls in 4:10` (or `won’t fall`) `recovers 6.8/s` `harried by 10` | `Edges` · `4 of 4 · 2 of 4` |
+| A site | `Armoury site` · `1 point` | `Lilith’s · depth 4 · waits for its ground` | `Hold` | as her cell's, struck or not | `Edges`, struck |
+| Her heart | her name (`Lilith’s heart`) | `depth 17` | `Hold` | as her cell's, struck or not | `Her alarm` · `0 · a husk every 240 s · takes 100 wax`, on a shell that sends husks; else `Edges`, struck |
+| A planet | its name (`Sun`) · `level 3` | `habit Writing`, or `no habit` | `To level 4` · `6 / 9 h`, its credited hours against the next level's | `Blessing harvest ×1.03` `Next level 6 · allowance +1` | `Granted` · `allowance +1 from level 3 · nectary from level 2` |
+| The bivouac's preview | as above, a held cell with no level | as above, no front | hers: `Hold`; the hive's: none | hers: `recovers`; the hive's: none | none |
+
+**Improvised**
+
+- **A held cell's fourth fact is its honey.** The ticket's example has three; the cell's honey a second was in the old workers row and is what a deposit is for.
+- **The builders on a cell stand beside the lead's label** (`To level 3 · 2 builders · 2/s`), since their work is what fills the bar; they are not a fifth fact.
+- **The lead's label is `To level 3` on a plain cell and `Cell level 2 → 3` under a building**, whose heading carries the building's own level. At the cell's top level a building says `cell level 3` under its heading; a plain cell's heading already has it.
+- **The Heart's bar is the part of the next bee hatched** (the brood's fraction), so it fills at the rate beside it.
+- **The Heart's warmth is unsaid**: it is always full.
+- **A cell's wax, and whether its walls stand**: the fact is `Walls 3/3`; `falls to the next husk` is written under the heading only when they will not stand; the wax itself is on the map, as its walls and the scaffold filling.
+- **Her alarm stays on her heart** as its second line; only what the next step brings left. Her heart's edges give way to it on a shell that sends husks.
+- **Edges are a struck cell's only.** A front cell nobody strikes showed `0 of 4 · 0 of 4`; the map's arrows are the reading of that now.
+- **What a building gives is its second line** (`Gives · room for 3 nurses`): it is the point of that cell.
+- **Achievements left the Heart's card** for the bivouac and the Grimoire, as the ticket says; spec 08 is noted.
+- **Choronzon's rule** is `rally marker scattered` under the heading, where it was a row. It still stands on every cell during her attempt, since `Rally` is drawn unavailable there and the card should say why.
+- **A site's heading is its kind and `site`** (`Armoury site`), its points the note, what it waits for under the heading.
+- **The symbol behind the card is in the side's colour** (honey, paint, her hue), as the ticket words it; the sketch drew the hive's in ink.
+- **A planet's plate is the sheet itself with the symbol in ink**: a planet is no side. Its lead is its credited hours against the next level's threshold (`6 / 9 h`), where the heading said `3 h to 4`.
+- **The actions stay at the heading's right**, as the ticket says; the sketch drew them at the card's foot, which is `Place`'s.
+- **`Clear rally` has the pennant too**: it also sets the marker.
+- **The line under the heading takes its capital from the stylesheet** (`::first-letter`), so the words in `inspectorLines` stay as they are mid-line.
+- **On a phone** the card keeps one height (11.5rem) and scrolls when a card is longer, as before.
+
+**Not done**
+
+- **The map's names** (`mapReading.ts`, `spoken`) were left to the ticket on the map's marks; they change here only through `cellLine`.
+- **A dedicated phone pass**, as before.
+
+**Pace**: not run (the ticket says so). Nothing in `TUNING` or `play` moved.
+
+**Checks**: `npm run check`, `npm test`, `npm run build`, `npm run measure -- --layout`.
+
+### #384 Build and Strength in marks and bars
+
+**Built**
+
+- **`src/ui/Build.tsx`** is the Build group in the grammar ADR 0025 gives the panel. The allowance's count stands beside the group's caption, as the engine's readout has it (`8 of 10 · 4 from planets`). Under it, one row: `Allowance`, a row of points (`Points`), the spent ones filled, the planets' the last of them and drawn as diamonds, and the next point's button, a plus, honey's mark and the price (`+ ⬢ 700`; its name still `Allowance point, 700 honey`). Then one button a kind held: its map mark, its name, the points it costs as filled dots. Up to four kinds stand two to a line, five or six three to a line.
+- **`src/ui/BuildUp.tsx`** is the build-up order, one row a building with a level still to build: its kind's map mark, its name, its level as bars (one a level it can reach: built in ink, ordered in outline, the rest a faint line), a bar of the work toward the next level, the work's numbers (`120 / 300`) once any is ordered or done, and the −/+ that take an entry out of the order or put one in. A building in the order carries its turn after its name (`1st`, `2nd`). `2 ordered` and `work 0/300` are no longer written: the outlined bars and the bar with its numbers say them. Each row keeps a line for a screen reader (`.reading`), the engine's `levelRows` line with the turn after it.
+- **`src/ui/Strength.tsx`**: one row a kind, in columns the kinds share (`subgrid`, the names' column as wide as the longest name on the shell): name, level, what a level gives small (`honey +5%`), honey's mark and the next level's price, then `1`, `5`, `All`. The dots between them are written for a screen reader alone.
+- **`src/ui/buildArt.tsx`** holds the drawings: `KindMark` (`mapArt.tsx`'s `Building` with no bars, in the ink of what it stands on), `HoneyMark`, `Points`, `Cost`, `LevelBars`, `Bar`. **`src/ui/buildings.css`** holds both groups' styles and the row (`.mark-row`: mark, name, bar, count, steps).
+- **`src/ui/Swarm.tsx`** is unchanged: royal jelly and `Swarm` keep the panel's foot.
+- Six buildings in the build-up order, five kinds, five strength kinds, the champions and the walls fit the panel at 1280×800 on Lilith with no scrolling (17 px to spare with the Bees and Front groups as #368 left them), where #372 recorded that a sixth scrolled.
+
+**Improvised**
+
+- **Strength's level is a number.** A level has no top (its price grows by half each time, without end), so a bar would have nothing to be a part of, and pips past a handful stop being countable: at level 23 the number is read at a glance and 23 pips are not. The number stands in a column of its own, right-aligned, so the kinds' levels read down.
+- **Strength's price stands beside the three buys, not on them.** Three prices on three buttons do not fit a row of the panel at 1280 px (the five and the all reach six digits). The next level's price is the row's, and each button's name says its own (`Foragers, next 5 levels, 1 161 honey`), as before.
+- **Honey has a mark**: a cell of comb filled with honey, in an ink outline, before a price (`HoneyMark`). It replaces the word `honey` after every price in the two groups. A button that cannot buy draws it empty. It is new to the look, so the last ticket's `DESIGN.md` should name it.
+- **The allowance's count is beside the caption**, where Bees has its count and Front its word, so the row's width goes to the points. A point is a dot and a planet's a diamond: shape, not colour, tells them apart, and filled or outlined tells spent from free. Many points draw closer on the one line, never onto a second.
+- **The allowance row has no mark of its own.** A dot before the name read as one more spent point. Its name stands under the buildings' names.
+- **`here` takes the place of a kind's points** on its button while the selected cell would take the kind, where it stood before them: three to a line there is no room for both, and a kind that can be placed has its point free. The button's name still says both (`Place a lodge here, 1 point`).
+- **A building's turn in the order (`1st`, `2nd`)** is not in the ticket. The rows stand in the order the buildings were placed, not the order they are built up in, and with six of them which is next was not readable. It is the tag ADR 0025 gives the caste offered a new bee first.
+- **The steps are still −/+ on the entries.** The ticket calls them "the steps that reorder it"; the engine has `orderLevel` and `unorderLevel` and no action that moves an entry, and a new one is a rule of play.
+- **The engine is untouched.** `buildingsReadout` and `levelRows` still write their lines; the panel shows the first beside the caption and keeps the second for a screen reader, and draws from the state's own numbers (`allowance`, `buildingLevels`, `orders.buildUp`, `TUNING.raising.work`).
+- **Tests** that read `Allowance · 0 of 1` in the allowance's row read the count beside the caption (`.allowance-count`) in `buildings-panel`, `strength`, `nurse`, `planets`, `column` and `disclosure`; those that read a level's line read `.reading`.
+
+**Not done**
+
+- **`panels.css` still holds the phone rule for a Strength row's `.order`**, which nothing matches now; the phone layout is in `buildings.css`. Left for the ticket that owns `panels.css` in this pass.
+- **The Bees and Front groups** are a sibling ticket's (#383). The row here follows sketch B's columns (mark, name, bar, count, steps); the two stylesheets are apart until that ticket lands.
+
+**Pace**: not run (the brief says so). Nothing in `TUNING` or `play` moved.
+
+**Checks**: `npm run check`, `npm test`, `npm run measure -- --layout`. Looked at in Chromium on both sheets at 1280×800 and 1440×900, early (Propylaia, nothing built) and late (Lilith, six buildings in the order), and at 390×844.
+
+### #383 Bees and Front in marks and bars; Push becomes Aim
+
+**Built**
+
+- **Aim, a rule of play** (`src/engine/hive-state.ts`, `orders.ts`, `rally.ts`, `strike.ts`; ADR 0025). The order is `Aim`, one of `wide`, `deposits`, `heart`, `rally` (`AIMS`); the action is `setAim`, the orders' field `aim`. The strike's order (`ranked`) pulls toward the rally marker only under `rally`, then ranks as `wide`; under the other three the marker is not read. `setRally` on a cell sets the aim to `rally`; clearing it, its cell being taken (`play`) or a new ground lacking it (`rallyOn`) takes an aim of `rally` back to `wide` (`unmarked`). `mayAim` refuses `rally` with no marker in effect, so with none set and on Choronzon; `aimInEffect` reads an aim of `rally` left there as `wide`, and the orders keep it as written, so the marker steers again past her. `ordersReadout` gives `Aim · rally · striking depth 4`, the aim in effect; `rallyReadout` and the orders' `rally` readout are gone. `strike.ts`'s `Aim` interface, a site's view of the strike, is now `Sights`.
+- **Save version 23** (`src/save/migrations.ts`, `withAim`): `orders.push` becomes `orders.aim`, `rally` where a marker is set; the Grimoire's entry read as `Push` is kept as `Aim`. The 14-to-19 migration, which writes orders through the engine, passes the push on as the aim.
+- **The Grimoire** (`grimoire.ts`, `grimoireEntries.ts`, `GrimoireMarks.tsx`): the concept `Push` is `Aim`, with rally as its fourth choice; `Rally marker` says what marking does and that it is a pennant.
+- **The pennant** (`src/ui/Pennant.tsx`): one figure, `PENNANT`, as the map's rally marker in place of the figure of eight (`frontArt.tsx`, `Rally`; `data-rally="aimed"`), drawn `quiet`, a thinner dashed line, while the aim is not rally (`mapReading.ts`, `rallyQuiet`), and as the mark on Aim's `rally` choice.
+- **The row grammar** (`src/ui/MarkRow.tsx`, `mark-rows.css`): a row is five places on one line, its mark, its name with a small tag after it, a bar, its count, its steps, the same on every row, so the bars stand in one column and an absent control leaves its place. Each row's accessible name is its readout (`Soldiers · 40% · 46 · strike 2.8/s · the front can use 46`).
+- **Bees** (`Bees.tsx`, `MixBar.tsx`, `CasteMark.tsx`): one mix bar, a segment a caste as wide as its share with its mark and count where they fit (a container query takes them out of a narrow segment); then a row a caste. The soldiers' bar is the workers and soldiers together: filled to the soldiers there are, faint on to the share asked for, notched at what the front can use, with the toggle after the name that stops the share there. A kept caste's bar carries the tick of what it is hatched to, a native slider over the bar (arrows, Home and End, a drag), its last place `all its room`; the `1st` and `2nd` tags after the two names are which is offered a new bee first, moved by choosing `2nd`.
+- **Front** (`Front.tsx`): Aim as one row of four choices, the one in effect filled, `rally` unavailable in its place with no marker in effect; pointing at a choice rings the cells it would rank first (`aim:<word>` in `pointing.ts`; the `rally` row is gone with its readout). Champions: the star, a bar of held against room, `Train 450` with the cost on the button, and the training's toggle after the name. Walls: a bar of kept against what a cell can hold, its steps, and `every` after the name. Her alarm: its number at the right, `next husk 59 s · 235 wax` small beside the name.
+- **The specs** (`docs/spec/02`, `04` to `08`) name the aim, and spec 04's tended-hive orders state the rule; `src/words.test.ts` fails on the old name in any copy, readout or identifier outside the migration.
+- **Tests**: `rally.test.ts` (the four choices, the marker without effect under the other three, an aim of rally with no marker, the marker's cell taken), `scattered.test.ts` (Choronzon), `save/aim-save.test.ts` (version 23), `orders.test.tsx`, `rally.test.tsx`, `wax.test.tsx`, `buildings-panel.test.tsx` and the disclosure tests rewritten against the rows (`mark-rows.test-helper.ts`).
+
+**Improvised**
+
+- **Clearing the marker leaves an aim that is not rally.** The ticket says clearing sets the aim to wide. Read to the letter, clearing a quiet marker under `heart` would turn the soldiers wide; here only an aim of `rally` goes back to `wide`.
+- **A caste's fill is its own**: soldiers paint, workers honey, nurses ink, builders ink hatched, champions ink dotted, the same in the mix bar and in its row, so a segment is tied to its row by fill, mark, order and number. The sketch drew every row's bar in paint.
+- **The mix bar's counts stand on a slip of the sheet**, so they read the same over every fill on both sheets.
+- **The third control of a row is a tag after its name** (the soldiers' stop, `1st`, `every`, the champions' training), which leaves the steps' place at a −/+ pair's width and the bars as long as the column allows.
+- **The tick's last place is `all its room`**, so a number equal to the room is no longer set from the panel; all the room is what that place means.
+- **`strike 2.8/s`, `striking depth 4` and `room 16` are in the rows' accessible names**, not drawn: the bar and the count carry them, and Strength's stingers row still writes the strike.
+- **The Bees caption carries no count**: the strip's is one line above it.
+- **The focus view's line of orders** reads `Soldiers 40% · Aim wide`, the rally part gone with its readout; the rest of that view is another ticket's.
+
+**Not done**
+
+- **`DESIGN.md` and `.impeccable/design-full.md`** still say "the chosen push" in two places of prose: the last ticket of the pass rewrites them.
+- **The plain player's sites** (`src/pace/sites.ts`) still break ties toward the marker in effect whatever the aim: the plain player sets no marker, and the tie-break is not the soldiers'.
+- **A phone pass** beyond checking that the rows hold at 390 px.
+
+**Pace**: not run. The plain player sets no rally marker, so its strike order is as it was.
+
+**Checks**: `npm run check`, `npm test`, `npm run build`, `npm run measure -- --layout`.
+
+### #385 The map shows what is happening
+
+**Built**
+
+- **Soldiers stand at the edge.** `src/ui/stacks.ts` (new; the layout that was in `marks.ts`, which keeps the marks' identity and travel) lays a post's soldiers in a line along each edge they strike across, on the hive's side of it and facing in: `aims` (`marks.ts`) gives each post its `Line`s from `strikePlanOf`, one an edge, with that edge's soldiers. A cell striking two cells has two lines. The champions stand in the line of the edge from their post into the cell the aim points at. A line is one rank, or two when one would be drawn too small, and is drawn smaller and then without its small change, as a stack is. Soldiers with nothing to strike, workers, builders and nurses keep the middle, in the room the lines leave (`behind`); beside a mark in the middle the stack moves to the mark's left when the lines leave more room there. Harriers are unchanged. A mark carries `edge`, her cell it strikes at (`data-strikes`).
+- **Every motion is something happening.** `src/ui/beats.ts` (new, pure) compares the state with the last step seen (`hive.played`) and counts, per cell, strikes landed (her cell's hold fell), work landed (a cell's or a building's work rose), coins of honey made and coins of bees hatched. `BeeMarks.tsx` (new) gives a mark `data-beat`, which turns over each time its count goes up, and `map-motion.css` plays one motion on the turn: a soldier or champion in a line jabs across its edge, a builder taps, a worker or a nurse swells. No motion of the map loops. The waggle of a taken cell is gone.
+- **Arrows on pointing.** `Arrows.tsx` (new): for the cell the Inspector reads (pointed at, focused by keyboard, or selected), one arrow across each edge struck over, into a cell of hers or out of a cell of the hive's; 0.75 map units wide for one soldier, 2 for six or more (`weightOf`). The lighter pencil rings round the cells striking a cell are gone; a building's (`affects`) stay, and so do the panel rows' (`pointing.ts`, untouched).
+- **A level is seen building.** `Pips` (`mapArt.tsx`): pips of radius 0.62 (0.45 before), and the next level's pip a ring filled clockwise as far as `work ÷ TUNING.levels.work[level]` (`CellReading.next`), while work is done toward it or builders stand on the cell.
+- **Won and lost.** `flourish.ts` gives a cell that changes side the edge the change came across; `MapFlourish.tsx` draws the ground it had back over it and draws it off from that edge (520 ms), and a cell taken sends one ring in honey out. `src/ui/happenings.ts` (new, pure; kept by `App`, never saved) keeps a tick for each cell that changes hands in the session, and names the last deposit, elite or heart taken or lost for `NAMED_MS` (4 000 ms). `SessionLine.tsx` draws the ticks (won: an upright bar in honey standing on the line; lost: a wedge in her hue hanging under it) and counts them in the line's spoken value; `Named` writes `Took a deposit ×8` in a `role="status"` line beside the Inspector.
+- **Accessible names** (`spoken`, `mapReading.ts`): `next level 40% built`, and a held cell's soldiers as `4 soldiers striking across 1 edge` (or `10 soldiers, 8 striking across 2 edges`).
+- `map-bees.css` (new) holds the bee marks' and the arrows' styles, moved out of `map.css` for the line limit. `harvestOrderOf` is exported from `engine.ts`. `docs/agents/workflow.md` lists the new files for `npm run measure -- --record`.
+
+**Improvised**
+
+- **What a strike, a tap and a pulse are.** The simulation plays in whole one-second steps, so a step is the beat: a line jabs in each step in which the cell across its edge lost hold; a builder taps in each step in which work rose on its cell. Honey and bees are made every step by every worker, which would be one pulse a second across the whole map, so they are counted in coins: a worker's cell pulses each time it has made another coin of honey, a coin being 1, or the least power of ten the cell takes two seconds or longer to make (`coinOf`, `COIN_SECONDS`); the nurses pulse on each coin of bees hatched, counted the same way from `hatchingNow`. A cell then pulses every 2 to 20 seconds of play, a richer cell on a larger coin.
+- **Slowed to a readable beat.** A step beats no sooner than `BEAT_MS` (900 ms) of wall time after the last. At the hive's own pace every step beats; played faster than the clock (`?speed`, or a long step after a hidden tab) the steps between are skipped, never queued.
+- **Harriers do not jab.** They strike nothing; they stand as they did.
+- **Which edge a change came across.** A cell taken: the warmest held cell beside it (ties by key), which is the edge the strike fills first. A cell lost: the edge nearest her heart, where her husk flew from.
+- **An arrow takes the place of its edge's count** while it is drawn: the two would stand on each other, and the count is then in the Inspector. Otherwise the count moved off the edge, which the soldiers now line: just inside her cell, behind the middle of an edge at her cell's side, and toward her cell's side across a slanted edge, clear of her drops and her number.
+- **Where a tick stands.** At the session's running time over its plan; past the plan the line is ruled over the running time, so earlier ticks draw together; an untimed session is ruled to the next half hour of its running time; a breather over its length. A new session or a breather starts the ticks again. In tending the hive is still, so the line carries none.
+- **What is named.** `Took` or `Lost`, then `a deposit ×8`, `a stout elite`, `a stout elite · deposit ×8`, `Lilith’s heart`, `the Heart`. The latest replaces one still showing.
+- **Where it is named.** On a wide window, beside the Inspector in the band, under `Fit` and over the planet row. Narrower, in the map's own line at `Fit`'s left, which is always there. It is laid over room that exists, so nothing moves.
+- **The ring out is honey, the ticks' shapes a bar and a wedge**: the ticket fixed neither.
+- **A mark that arrives at a line already beating** plays its motion once as it takes its place.
+
+**Frame cost** (headless Chromium, software rendering, 1440×900, 12 s of rAF intervals each): Lilith with 46 of her 58 cells held by hand and 4 200 bees draws 319 marks, since a cell's room caps its workers; with motion and with reduced motion alike, median 16.7 ms, 95th centile 16.8 ms, and nine or ten frames of 83 to 150 ms, one a second, which are the simulation's step at that brood and are there with `beats.ts` switched off too. To reach a thousand, the marks were cloned in the page to 1 276 and every one made to beat at once each second, the worst a step could ask: median 16.7 ms, 95th centile 33.4 ms (a doubled frame while the motions run), 18 frames over 33 ms against 11 with reduced motion. `beats.ts` does its work once a step, not once a frame.
+
+**Not done**
+
+- **A real thousand marks** was not reached by play or by hand: the count was made up in the page as above.
+- **The Grimoire's plate** still draws the edge's count on the edge and says nothing of the lines or the arrows; `DESIGN.md`'s Motion, Pointing and Channel rules still describe the first pass. The pass's last ticket rewrites them.
+- **A count that stands toward her cell's side** can touch the point of a dart in the line at the next edge round; it is drawn under the bees.
+
+**Pace**: not run. Nothing in `TUNING` or `play` moved.
+
+**Checks**: `npm run check`, `npm test`, `npm run build`, `npm run measure -- --record`, `npm run measure -- --layout`.
+
+### #386 Focus keeps the panel; one clock; the breather's cup
+
+**Built**
+
+- **The panel in a session** (`src/ui/Column.tsx`): in focus and a breather the column draws the tending panel, the same groups and rows, where it drew the session view. `SessionView.tsx` and its styles are gone, with the engine's `sessionTally`; the panel carries `data-mode`.
+- **Controls gone, their room kept** (`src/ui/MarkRow.tsx`): `inSession(state)` is true in focus and a breather. `Steps` then draws nothing, in a place the row's columns hold. `Tag` draws what it had chosen as a plain mark (`1st`, `2nd`, `every`, the soldiers' stop, the champions' training while on) and nothing for a toggle that is off. `Bar` takes a `tick`, drawn where the slider's thumb stood. `StandIn` is the room of a control no column holds: a box set as its button, hidden from the eye and from a reader. It stands in for the next point's button (`Build.tsx`), the build-up order's −/+ (`BuildUp.tsx`), Strength's three buys (`Strength.tsx`) and `Swarm` (`Swarm.tsx`).
+- **What a control had chosen**: the aim in effect is one word where the four choices were (`Front.tsx`); a kind held is its mark, name and points in its button's room, with no outline (`Build.tsx`).
+- **One clock** (`src/ui/SessionBar.tsx`): the strip's is the only `role="timer"`. Under it the habit, its planet and the plan, once (`Plan`: the habit's name clips, the planet and the length after it never do). Between the clock and `End`, `Cells`: `Gained · 2 cells` and `Lost · 0 cells`, from `sessionCells` (`src/engine/session-view.ts`), in a place of one width, there from the first second. A breather's strip has the same two readouts, counted from when it was taken.
+- **The caste mix on the strip** (`MixStrip` in `src/ui/MixBar.tsx`, drawn in `App.tsx`): a bar under the bee count, a segment a caste in the mix bar's fill and order, named `soldiers 830, workers 554`. It hangs under the figure and takes no room. Not drawn in the bivouac.
+- **The banked breather** is a cup and its minutes in a place 5.5rem wide at the left of `Begin focus`, kept while none is banked; the button is named `Take breather · 10 min`. `Begin focus` takes what that place leaves, to 14.5rem.
+- **The report** (`src/ui/ReturnReport.tsx`): one that banks a breather offers `Take breather · 10 min` first, filled with honey, which dismisses the report and takes the breather, and `Keep tending` second. A report that banks none keeps `Tend`.
+- **The layout check** (`scripts/measure-layout.ts`): the caste mix, the Bees group and the Front group are regions, and the front's word is watched in every mode. `Region.tending` is gone: no region leaves in focus now.
+- **Spec 03** says the report's two buttons and the cup.
+
+**How the old button overflowed**
+
+At 1024 px the column is 20rem, so the session's control had 280 px. `Begin focus` was a fixed 14.5rem (232 px), which left the side 40 px; `Take breather` was set `width: 100%` in that side with `white-space: nowrap`, so its 85 px of words ran out of its own 40 px box and over `Begin focus`. In focus the plan under the clock had no width of its own either, and a long habit name ran out of the strip at every width. Now every place in the row has a width or clips what it holds, and the control is `max(column, 23rem)` wide, so it has 328 px at 1024. Checked at 1024, 1280 and 1440 with a 66-letter habit name, a three-digit honey rate, and a clock of `+160:01`.
+
+**Improvised**
+
+- **`Gained` and `Lost` are in the breather's strip too.** The ticket says the breather's strip is as now; ADR 0025 puts the two readouts beside the clock in focus and breathers, and the place would otherwise be empty there.
+- **The plan stays under the clock**, where it was. The sketch has it over the clock; the strip's other captions stand beside their figures, not over them.
+- **The cup's button has a solid outline.** The sketch drew it dashed, which on this sheet means unavailable.
+- **The aim's word stands under the counts' column**, so it reads as a value with them; at the row's far right it stood alone over the empty steps.
+- **A kind held stays drawn in a session**, as a plain label. Empty room the size of six buttons read as something missing.
+- **A toggle that is off leaves nothing in a session.** Only what is chosen is drawn: `every` while on, the stop while on.
+- **The session's control is wider than the column under 1227 px** (23rem against 20rem at 1024). Three places do not fit 280 px with a clock in overrun.
+- **In tending with a report owed** the controls are drawn unavailable, as before: the session has ended, and the report is over them.
+- **`sessionTally` is removed**, not left unused. The full tally is `returnReport`'s.
+- **The clock's figures are a step smaller on a narrow window** (1.625rem at 1024, 1.875rem from 1334).
+
+**Not done**
+
+- **The session's line** has no clock and is unchanged: its ticks are #385's.
+- **The begin-focus box** is #387's.
+- **`Train 89262` runs past its place** in the champions' row when the price has five digits (#383's row); seen in tending while checking this, and left.
+- **A phone pass** beyond the strip holding at 390 px.
+
+**Pace**: not run. Nothing in `TUNING` or `play` moved.
+
+**Checks**: `npm run check`, `npm test`, `npm run build`, `npm run measure -- --layout`. Every box of the panel compared between tending, focus and a breather in Chromium at 1024×768, 1280×800, 1440×900 and 1920×1080: none moved. Looked at on both sheets at 1440×900 and 1280×800.
+
+### #387 The sheet that begins a session
+
+**Built**
+
+- **The sheet is a modal** (`src/ui/BeginFocusDialog.tsx`, drawn by `App.tsx` beside the reports): centred over the whole screen on a scrim, `role="dialog"` and `aria-modal`. `Begin focus` with no complete plan opens it, and so does the plan's change control. `Close`, Esc or a press on the scrim closes it and keeps the draft; focus goes back to the control that opened it. `mayOpen(state)` says when it may be open: tending, out of the bivouac, no report owed.
+- **`Modal`** (`src/ui/Modal.tsx`): the scrim, the card, the Tab trap, Esc and the focus given back, taken out of `ReturnReport.tsx` so the reports and the sheet are one dialog. It takes `opensOn`, the control focus opens on. `listenForSheetDismissal` is gone with the dropped box it closed.
+- **Habits are chips**: `No habit` first, then each active habit with its planet's symbol (named `Writing · Moon`), the chosen one filled. `New habit` is the last chip, in a dashed outline with a drawn plus; pressed, its place holds the name's field and the planets free to take a habit, one segment each by symbol, each named. The caret goes to the name before the next paint. The chips wrap.
+- **Lengths are five large choices** in one row: `25`, `50`, `90` over `min`, `custom` and `untimed`, each a figure over its word. Custom chosen has its number's field where its figure stood, the caret in it; `LengthMark` (`src/ui/sessionArt.tsx`) draws the rule a custom number is written on and the line that runs on for untimed.
+- **The one line** (`Will`): `Banks · 10 min breather` with the cup, from `plannedBreather`, and `Feeds · ☽ Moon`, the habit's planet, ☉ with no habit. An untimed session reads `a breather after 10 min`. While Begin waits on a name another habit has, or on a length that is none, the line says so in the same place: `A habit already has that name`, `A length is 10 to 180 minutes`.
+- **`Begin`** is 3.25rem tall in honey, `Close` quiet beside it. Focus opens on `Begin` when the plan is complete, so Enter begins; Enter in the name's or the number's field begins too. With the plan not complete, focus opens on what it lacks.
+- **Presses**: from a fresh save, `Begin focus`, a length, `Begin` (two with the length it opens on). A habit changed: the change control, then its chip; every change on the sheet is written to the plan at once, as before.
+- **The control under the scrim** keeps its honey: nothing behind the sheet changes while it is open. The plan label on it is as it was.
+- **Styles** in `src/ui/begin.css`; the old sheet's rules left `session.css`. At a phone's width the presets are one line and `custom` and `untimed` the next, and `Begin` is the sheet's width with `Close` under it.
+- **The champions' row holds at any price** (`src/ui/Front.tsx`, `mark-rows.css`): the row's last place is `minmax(var(--steps-place), max-content)`, so `Train` and a price past four figures widen it and the bar gives the room. The price is written as the panel's other prices are (`fmt`: `89 262`, short from a million). In a session `Train` leaves a `StandIn` with its price in it, so the place is as wide there as in tending.
+- **`mark-ticks.css`**: the stepped tick's rules, split from `mark-rows.css`, which the champions' rule took past 400 lines.
+- **Spec 03** says what the sheet is and what opens it.
+- **Tests**: `src/ui/begin-sheet.test.tsx` (the dialog, the chips, the lengths, the line, the presses, Enter); the old sheet's tests in `session-bar.test.tsx` are replaced by it. `report-modal.test.tsx`'s wait for the card's focus is a `vi.waitFor`: it failed under load on a fixed 20 ms.
+
+**Improvised**
+
+- **The planets of a new habit are symbols alone**, seven segments beside the name. The one chosen is named in the line under the lengths (`Feeds · ♄ Saturn`), and each segment has its name for a reader.
+- **`No habit` is a chip.** A session on no habit is a choice the old select offered, and it is what a fresh save opens on.
+- **The line is two readouts, `Banks` and `Feeds`**, the ticket's two verbs. With no habit it feeds ☉, which every session's time levels.
+- **Why Begin waits is said in the line's place**, not under the field: nothing in the sheet moves when it is said. An empty name says nothing; the field with the caret in it is what is lacking.
+- **The sheet hangs from one height**, a little above the middle, not centred on its own height: opening a new habit's fields with many chips adds a line, and what is above it stays. On a fresh save the fields fit beside `No habit` and nothing moves.
+- **The sheet has its name at its head**, `Begin focus`, set as a report's header is.
+- **Custom chosen is not a button**: it is the choice's box filled with ink and a field in it. Pressing another length brings the button back.
+- **The champions' bar gives the room**, a shift when a price gains its fifth figure, at a press of `Train`. A price that kept its place would have had to be cut short.
+
+**Not done**
+
+- **`DESIGN.md`** is not changed; the pass's last ticket rewrites it.
+- **A habit cannot be renamed or archived from the sheet**: that stays the Almanac's.
+
+**Pace**: not run. Nothing in `TUNING` or `play` moved.
+
+### #388 The second pass reviewed and written into the design files
+
+**Looked at**: tending early and late, focus, a breather, the sheet that begins a session, the return report, a struck cell, a held cell, a cell won and lost and the bivouac, each on both sheets at 1280×800 and 1440×900; a zoomed-in map on both sheets; 1024×768; and 390×844.
+
+**Built**
+
+- **One row grammar** (`src/ui/MarkRow.tsx`, `mark-rows.css`, `mark-ticks.css`; `DESIGN.md`'s new Row Rule). The rules #383 scoped to `.bees` and `.front` are the panel's, and `buildings.css` keeps only what Build and Strength alone draw. A row is five places (mark, name and tag, bar, count, steps) whose widths are the panel's own (`--mark-place` and the rest), so the names, bars and counts read down all four groups. The build-up order is drawn on `MarkRow` (`BuildUp.tsx`): the kind's mark, its name with its turn as a tag (`1st`), a bar of segments one a level with the level being built filled as far as its work has come, the work's numbers, and −/+. The allowance and the strength kinds keep the mark's and the name's places. A strength kind has a mark: the caste's it strengthens, the Heart's for brood, the wall's for wax processing (`src/ui/lineMarks.tsx` holds the line marks Front and Strength share).
+- **A button that buys one more is one shape**: a plus, honey's mark and the price, for the allowance's next point and for a champion. The champions' button no longer writes `Train`; its name for a reader is as it was.
+- **`+5% a level`** is said once beside Strength's caption while every kind adds the same, and is kept for a reader on each row.
+- **The count disc clear of the fall time** (`FrontMarks.tsx`): on a slanted edge the disc stands further into her cell's corner (1.6 in, 3.65 along, radius 2.4), which clears a five-figure time; before, `2/4` touched `36:33` on the lower slanted edges.
+- **A fall time of 100 minutes or more is whole hours** (`fallTimer` in `src/ui/format.ts`: `12h`), on the map and in what the map says of the cell. `731:34` was real: a strike a little over her recovery gives such a time in ordinary play (`70:42` in the shots), and six figures ran over the cell's sides. The Inspector's `falls in` keeps the second.
+- **`7 OF 1` was the fixture.** The allowance is the base, the points bought and the planets', none of which falls within an attempt, and `place` refuses a kind that does not fit, so spent never passes the allowance in play; the fixture set `buildingPoints` by hand. Nothing changed.
+- **The caste mix on the strip** is as wide as the bee count's slot and 0.5625rem tall (was 2.4 figures wide, 72px): 122px at 1280, and the strip holds at 1024.
+- **The kinds held, in a session**, keep their room and are drawn in soft ink at weight 400. The row stays because the build-up order under it must not move when a session begins or ends (No-Shift), and because it says which kinds the hive holds; it does not earn ink there, since nothing can be placed.
+- **`src/pace/sites.ts`**: a site's tie is broken toward the rally marker only while the aim in effect is `rally` (ADR 0025), with a test. The pace set was not run.
+- **`panels.css`**: the phone rule for a Strength row's `.order` was already gone with #384's rows; nothing was left to delete but a stray line.
+- **1024 px**: the panel's rows overflowed its column (since #383). Under 1152px the count's and steps' places close up and a strength kind's rate word is hidden; the strip's smaller figure at that width was a dead rule (`frame.css` set `--figure` after it) and now applies.
+- **390 px**: the ledger ran off the screen with a six-figure honey; it wraps, at the smaller figure, the caste mix under the bee count. The Strength rows' marks and readouts hold on two lines.
+- **The Grimoire's marks**: the soldiers' line at an edge, the count's new place, the arrow of the cell pointed at (`StrikeArrow`, exported from `Arrows.tsx`), a level being built; `The map`'s words say that motion is something happening and what pointing draws. `grimoire.test.tsx` holds the new marks to one page each.
+- **`DESIGN.md`**, `.impeccable/design-full.md` and `.impeccable/design.json`: the Motion, Channel, Tier, Pointing, Four Numbers, Side, Ruled Line and No-Shift Rules, the new Row Rule, the map's marks (pennant, pip ring, soldiers' line, arrows, won and lost), the Inspector's card, the panel, the strip, the session's control, the sheet that begins a session, focus and the phone. The dead `clock-large` token is gone and the Inspector's height is the built 10rem. Honey's mark and the turn tags are named.
+- **Specs**: 02's `Drawing it`, `Seen on the map` and `Design files`; 04's build-up order and champions' training.
+- **`docs/design/second-pass.html`** is deleted.
+
+**Improvised**
+
+- **The row's places are narrower than #383's** (name 5.5rem, count 4.5rem), so the bars of all four groups share one column at 1280 with `Wax processing` the one name that runs over its place.
+- **A segment a level** in the build-up order, not one bar under small level bars: one bar style in the panel, and the level and the work in one mark.
+- **`12h` carries a letter** on the map. The Four Numbers Rule now says so; the other course was a time that overflows its cell.
+
+**Where the build differs from ADR 0025**
+
+- A strength kind's level is a number, not a bar: a level has no top.
+- The plan stands under the clock on the strip, not over it.
+- The caste mix on the strip is not drawn in the bivouac (the bee slot is empty there).
+- On a window narrower than the foot's two parts, a named change is written in the map's line at `Fit`'s left, not beside the Inspector.
+- Workers swell by the coin of honey and nurses swell too; soldiers that harry do not jab.
+- A build-up row leaves when its building reaches its top level in a session, and the rows under it move up: a shift, from #384, not fixed here.
+
+**For the author to decide**
+
+- The champions' button as `+ ⬢ 450` without the word `Train`.
+- The strength kinds' marks reusing the castes', the Heart's and the wall's.
+- `12h` on the map.
+- Whether the kinds held should stay in a session at all, were the build-up order to move above them.
+- The count discs of a cell's W or E edge and of a slanted edge beside it can still touch when both are short of full.
+- Whether a build-up row that finishes in a session should keep its place till the session ends.
+
+**A phone pass would need**
+
+- The Inspector's empty box (11.5rem) under the map while nothing is selected: a height that follows what it holds, or a sheet from the bottom.
+- Targets: a tag is shorter than its row's control and a tick's handle is 0.75rem wide; a finger needs more than either.
+- The map: a whole formation at 390px draws its marks too small to read; a starting zoom on the front, and pinch.
+- The strip: the Goal and the screens take three lines above the map.
+- Strength's rows in a session, whose second line is only stand-ins.
+- The sheet that begins a session and the reports at a phone's height with the keyboard up.
+- Pointing has no touch form: the strike's arrows show only for a selected cell.
+
+**Pace**: not run. `src/pace/sites.ts`'s tie-break changed; nothing in `TUNING` or `play` moved.
+
+**Checks**: `npm run check`, `npm test` (147 files, 1355 tests), `npm run build`, `npm run measure -- --layout` and `-- --record` pass.
+
+### The bees move in slow waves (ADR 0026)
+
+The author's playtest of the second pass found the bees' beats, a jab, a tap or a swell on each one-second step, quick and choppy enough to pull the eye during a focus session. They asked for continuous, slower, sine-like motion.
+
+- **`src/ui/work.ts` replaces `src/ui/beats.ts`.** It reads who is at work once a simulation step (cached in `ShellMap` by shell, step, mode and pause), never once a frame: soldiers and champions in a line, harriers, builders on a cell where work lands (`buildersNow`), workers on a cell making honey (the harvest order), nurses while bees hatch. Tending and the bivouac: no work, so no motion.
+- **Three waves, eased both ways** (`cubic-bezier(0.37, 0, 0.63, 1)`, `alternate`, the closest CSS comes to a sine): `lean` 3.6 s a wave, ±0.6 map units the way the dart faces; `rock` 3 s, ±9°; `swell` 6 s, 0.94 to 1.1.
+- **The phase is where a mark stands** (`phaseOf`, a negative `animation-delay`): a line's marks by their place along the line, a wave 14 map units long, so four darts on one edge stand at four places in it and the line ripples; everyone else by their place along one diagonal, 40 units for builders and 90 for workers, so the hive's workers roll in one long wave. A phase never changes from step to step, so nothing restarts on the tick.
+- **A pause holds the waves** (`data-paused` on the marks' group, `animation-play-state: paused`) instead of snapping them to rest.
+- **Frame cost** (headless Chromium, software rendering, 1440×900, 600 frames): Propylaia in focus, 17 marks moving: median 16.7 ms, 95th centile 16.8 ms. Marks cloned to 320 moving: 16.7 / 16.8 ms, 12 frames over 33 ms. To 600: 16.7 / 33.4 ms, 103 over 33 ms. To 1 200: 33.3 / 50 ms. Late Lilith draws about 320 marks and not all move; past about 500 moving marks a cap would be wanted.
+- **Words.** `DESIGN.md`'s Motion Rule and its copies, `.impeccable/design.json`'s motion tokens (`lean`, `rock`, `swell`, `pause` in place of `jab`, `tap`, `swell`, `beat-gap`), and the Grimoire's line on the map's motion say the same.
+
+### The soldiers slowed, the champions still, the builders bob
+
+The author's second look at the waves: the soldiers' ripple was right in kind but too quick; champions are not soldiers and should not move with them; the builders' rock did not read.
+
+- **Soldiers**: a full wave in 6 s (was 3.6 s). Each line's marks are ranked along the line (`lineRanks`, across the way they face), and each leans in `STAGGER` (0.45 s) after the one beside it, so the gap is the same however tightly a crowded line is packed. Harriers get the same lean; they never moved before, because the fill that draws them hollow replaced the style that carried their motion.
+- **Champions** keep still.
+- **Builders** bob up and down (0.35 down to 0.55 up, map units, 3.2 s a wave) in place of the ±9° rock. The author expects to iterate on this one.
+
+### The comb holds its deposit; the session line keeps its ticks and counts them
+
+From the author's playtest: a comb on a deposit drew its three cells through the deposit's drops at the cell's head, both small hexagons, and they clashed; a reload lost every tick on the session's line; and `Gained` and `Lost` on the strip crowded it, so the habit's name was clipped on smaller screens.
+
+- **A comb on a deposit** fills as many of its cells as the deposit has drops (`fullOn`: two of three for ×4, three for ×8), the bottom two first, each fill a smaller hexagon inside its cell's wall so the comb keeps its shape at ×8, and the cell draws no drops (`CellMarks`). A comb site does the same in dashed line. The Comb's Grimoire page shows both yields.
+- **The ticks are the engine's now.** The hive keeps the latest cells that changed hands (`hive.changes`, each the step and which way; at most `CHANGES_KEPT`, 240), recorded in `play` as a cell is taken or lost, and saved (version 24; an older save keeps none). `sessionTicks` places each by its step's share of the steps played since the session began, of the time run so far, so a breather's faster play lands on its own clock. A reload, and time played while the tab was hidden, keep every tick. `happenings.ts` keeps only the change named under the map, which is UI state.
+- **Gained and lost moved to the session's line**, at its right end, each count beside the mark its ticks are drawn with, so it is the ticks' legend too (`▮ 2 gained  ▾ 0 lost`), in a place of one width kept empty in tending. The strip keeps the clock, the plan and `End`; in focus the clock and plan stand against `End` and a long plan runs left into the strip's empty middle, up to 44% of the window and never less than its block. A 39-letter habit reads whole at 1024 and 1280.
+- **`play.ts`** passed 400 lines with the changes kept; her cells as a play works on them (`ShellCell`, `shellCells`, `writeBack`) moved to `shell-cells.ts`.
+
+### #400 items 6 and 7: wax walls meet at the corners; husks fly smoothly
+
+From the author's third playtest of the tended hive.
+
+- **Built: the walls are one line.** A cell's full walls were one `<line>` a side with butt caps, so where two met at a hexagon corner each stopped square at the corner and left a wedge out of its outside. `Walls` (`src/ui/frontArt.tsx`) now draws the full walls, and the wax laid so far along the scaffold after them, as one path round the corners (`run`), mitred (`stroke-linejoin: miter` in `map.css`); six walls close it, so the last meets the first at the top. The thin scaffold frame and the dotted room stay one line a side, drawn under the ink. The path carries its count (`data-walls`); the scaffold its share laid (`data-laid`).
+- **Built: husks glide.** A husk's place along its flight was read from its whole steps left, so the dart jumped once a step. The engine already keeps the play carried toward the next step (`hive.carry`); `stepShare` (`play.ts`, through `engine.ts`) reads it as a share, and `huskAlong` (`mapReading.ts`) places each husk between steps from it, every frame the map is drawn. A husk leaves her heart (0) in the step it is sent and reaches its cell (1) in the step it lands, then is gone, so it neither pops in nor stops short. The share follows a breather's rate and holds while paused or tending, since it is the play itself; under reduced motion it is 0, so a husk stands where its step puts it. Each husk is keyed by its cell and the step it lands (`id`), so its marks persist across steps.
+- **Improvised: computed, not a CSS transition.** The map is already drawn every frame (the bees settle by the wall clock), so the dart's place is computed from the step's share instead of transitioned: no transition to restart on each step, nothing to match to a breather's rate, and a reload or a hidden tab lands it where it is.
+- **Improvised: a cell's walls stay its own.** Walls are inked inside each cell's honey (`WALL_K`), so two cells' walls never touch; "one continuous line" is read as one line round each cell's walled sides, not across cells. Joining them across cells would put walls on the seam, where the Channel Rule keeps the ground's.
+- **Pace**: nothing moved (UI only; `stepShare` reads the state and plays nothing).
+### #400 1. A bee's hatching is seen (Panel and Heart)
+
+From the author's playtest after #398: the brood is fractional, and its fraction is the next bee grown, but nothing showed it.
+
+**Built**
+
+- **`nextBee(state)`** (`src/engine/next-bee.ts`, exported from `engine.ts`): `{ grown, seconds, each }`, the share of the next whole bee grown (0 to 1), the seconds of play to it, and the seconds a bee takes at `hatchingNow`. The seconds are the whole steps the brood still needs (`wholeBees`' slack counted) less the part of a step carried in `hive.carry`, and `grown` is `1 − seconds × rate`, so it moves with the clock between steps and reaches 1 the moment the bee hatches. Null once the shell has fallen, or with no hatching. `wholeBees` is exported too.
+- **The panel** (`NextBeeLine`, `src/ui/NextBee.tsx`): in the Bees group's head, at its right, a small pointy-top hex in ink filling with honey from the bottom, and `next in 0:42` (`timer`) in the caption's soft colour. In tending, focus and a breather alike. Fallen, it keeps its place, hidden (`data-none`), so nothing shifts; `npm run measure -- --layout` passes.
+- **The Heart** (`HeartHatching`, drawn by `CellMarks` under the Heart's ring): a faint fill (`--on-honey` at 20%) rising inside the ring as a disc's segment. As the whole bees grow while the hive plays, one honey bee rises 5 map units out of the ring and fades (2.8 s, eased both ways, once, keyed by the count; `map-motion.css`). `hatchingOf` keeps what the map last saw between frames, so a count that changes in tending or on the map's first frame raises none. A pause holds it (`data-paused`); under reduced motion none rises.
+- **The Grimoire**: the Heart's page draws `A bee hatching` beside the Heart. `DESIGN.md` (the Heart's line and the Motion Rule), `.impeccable/design-full.md` (its marks table and Motion Rule) and `.impeccable/design.json` (a `hatched` motion token) say the same.
+
+**Improvised**
+
+- **No room never stops it.** The glossary says room never limits the hatching, so `nextBee` is null only for a fallen shell or a rate of 0, not for a hive with no room.
+- **Following the clock, not a transition.** The host advances the state every frame and the engine carries the part of a step played, so the fill is computed each frame and needs no CSS transition: it cannot step on the tick or run backwards when a bee hatches.
+- **Quick hatching stands still.** Where a bee takes under 4 s (`QUICK`), the hex and the ring stand full and no bee rises, so neither changes on every tick.
+- **The time is read in tending too**, at the hatching rate now, though nothing plays there: it shows what the nurses would make of the next session.
+- **The rising bee is a worker's dot in honey**, as a bee over the Heart is drawn; which caste it joins is not shown.
+- **The session strip's one-clock test** now leaves the next bee's time out: it is a time to a bee, not a second clock.
+
+**Pace**: not run; nothing in `TUNING` or `play` moved.
+
+### #400 items 2 and 4: the fall announced; no breather in the report
+
+From the author's playtest: a heart taken mid-focus stopped everything with nothing said; and the report's `Take breather` skipped the tending it opens onto. The engine is unchanged: the hive still stops at the fall (the progression is #399).
+
+- **Built**: `sessionFall` (`session-view.ts`) places the fall on the session's line as `sessionTicks` places a change. While the shell stands it is null. `Named` (`SessionLine.tsx`) holds `<Shell>’s heart is taken` once `fallen` until the swarm. `FallMark` is the Heart's ring round a dot, in ink on honey, drawn beside that line and on the session's line at the fall. `workOf` (`work.ts`) is null once fallen, so the bees rest. `Fell` (`SessionBar.tsx`) writes `<Shell> has fallen · swarm when you’re done` under the plan in focus and in a breather. `Reports` (`ReturnReport.tsx`) offers `Swarm` and `Keep tending` when the report leads with `falls` and the engine would swarm once it is closed (`permits` on the state with the report dismissed). Swarm dismisses, then dispatches `swarm`, as the panel's Swarm does. The `Take breather · N min` offer is gone: a report has `Tend` alone otherwise, and its `Breather banked` line stays. DESIGN.md, `.impeccable/design-full.md`, `.impeccable/design.json` and a dated amendment to ADR 0025 say so.
+- **Improvised**:
+  - **Ticks no longer slide after a fall.** `play` stops advancing `hive.played` at the fall, so `sessionTicks`' share of steps over the time run let every tick drift right as the session ran on. Once the shell fell during the session, the time run is taken at the fall: the steps to it at the session's own rate, one a second in focus and the breather's rate in a breather.
+  - **The held line is `Named`'s place.** Under the map beside the Inspector, where a heart taken was already named for four seconds, so it moves nothing. The heart's own taken drawing and its flourish (#392) are kept, not duplicated.
+  - **The fall's mark is the Heart's**: a ring round a dot. It differs in shape from a won bar and a lost wedge, and it sits on the line rather than above or below it.
+  - **The strip's line is a third caption under the clock and the plan**, in ink, clipped and never wrapped. On a wide window it runs left into the strip's empty middle as a long plan does. The habit's name keeps its own line. The side's column grows by a caption's height, so the clock rises a little once, at the fall.
+  - **The report's lead stays `<Shell> falls · N min in`.** The spec asked that the report lead with the fall, and it already did.
+  - **The session's line says it too**: its spoken value adds `heart taken N min in`.
+- Pace: nothing moved (no engine rule changed; the pace set was not run).
+
+### #400 A tick points to its cell; gained and lost under the line (items 3 and 5)
+
+**Built**
+
+- **Each change keeps its cell.** `HandChange` gains `cell` (the cell's key), recorded in `play` where a cell is taken and where a husk takes one back; `sessionTicks` passes it on. Save version 25; its migration keeps a version-24 save's changes as they are, with no cell (`cell` is optional), and the shape check refuses a cell that is not text. Nothing about play moved: `play` records one more field.
+- **A tick points to its cell** (`SessionTicks.tsx`). A tick that keeps its cell is a button whose hit area is the line's row, 1.25rem by 1.375rem round a mark 8 by 10 px. Pointed at by a mouse or focused by keyboard (`:focus-visible`), it rings its cell on the map and writes `Gained · 4:12` over itself, the time from the session's start as the line is ruled; a click or tap pins it (`aria-pressed`, its mark a step heavier) until a click elsewhere, a second click on it, or Escape. A tick from an older save is drawn and takes no pointer. The ticks are one stop in the tab order (the one last focused, else the latest); the arrows walk them, Home and End go to the ends. The cell is told to the map through a signal held by `App` (`tickCell`), UI state, never saved; the selection reads only the ticks, so it works in focus, a breather and paused alike, and goes when the session ends.
+- **The ring** (`ChangeRing`, `frontArt.tsx`; `.tick-ring` on the map): a true circle in ink set off the cell, with four short marks out from it like a sight, cased in the sheet's ground, drawn on as the pencil's ring is and still under reduced motion. It differs by shape from the pencil's loose ring, the heavy straight focus ring, the selected cell's outline and her husk's ring in her hue. The Grimoire's map plate draws it, `Its tick pointed at`.
+- **Gained and lost under the line.** The session's line is two rows (2.5rem, was 1.75rem): its name, the line taking all the width between, and its length; under the line, from its left end, the counts, each beside its tick's mark. The row is kept, empty, in tending, where the line shows too. `npm run measure -- --layout` passed: nothing moved or resized across tending, focus, paused, the reports and a breather.
+- **The progress bar is the rule's `.meter`** now, not the whole row, so the tick buttons are not inside a progress bar (whose children are presentational to a screen reader); the name and length are hidden from it, being its label and value already.
+
+**Improvised**
+
+- **`cell` optional, not old changes dropped**: an older save's ticks stay on its line, unpointable, so a reload into a running session loses nothing it showed.
+- **The caption stands over the tick**, on the sheet's ground over the map's foot, kept inside the line at its ends; under the line the counts row would have collided with it.
+- **The counts start at the line's left end**, under where the run begins, rather than its right, where the length already stands.
+- **A second click on a pinned tick unpins it**; Escape also clears a tick shown by keyboard focus while focus stays on it.
+
+No pace moved: `play` only records the cell; nothing it plays changed.
+
+### #407 6. The Grimoire scrolls
+
+From the author's playtest: the Grimoire, one entry at a time, was still too granular.
+
+**Built**
+
+- **A section is one page** (`Grimoire.tsx`). The index's groups are now its sections (`SECTIONS`; the Opening and the map's plate are `The Opening`, `OPENING_SECTION`), and the section open is laid out as one page to scroll through: its name as an `h3` over a heavy ink rule, then every entry of it as an `article` (labelled by its title) under a rule, each its `h4` title, its words and its marks (`Marks`, whose `On the map` caption is now an `h5`). The view's `h2` and its landmark are kept. The single-entry view, its `All entries` back button and `Open an entry to read it.` are gone.
+- **The index** (`nav`, `Sections`): each section's name is a button (`aria-current="page"` on the one open) over its entries, each a button that links to it. A link opens its section's page, scrolls the entry into view, takes focus to it (`tabIndex=-1`, so a screen reader reads on from its title) and marks it (`data-marked`, a heavy ink rule in the gutter at its left, taking no room); the index's entry carries `aria-current="location"`. Linking the marked entry again reaches it again. Opening a section by its name marks none and starts its page at its head.
+- **Linking from elsewhere**: `App` holds two UI signals, `grimoireSection` and `entry`; setting `entry` (and the view) opens the Grimoire at that entry. Nothing outside the Grimoire links to one yet.
+- **Disclosure is unchanged**: only appeared entries are listed or laid out (`grimoireEntries`), a section with none is not drawn, and each mark still waits on its thing (`GrimoireMarks`).
+- **Layout** (`grimoire.css`): from 48rem the index (15rem) and the page each scroll by themselves; under it the index is a row of the sections' names, held at the top as the page scrolls under it, the entry lists hidden. The page's rules hold the reading measure (34rem), and from 80rem the width of words and marks side by side (63.5rem). A link glides to its entry, instantly under reduced motion. `.impeccable/design-full.md` (the Grimoire's screen, the layout, the Title role) and `.impeccable/design.json` say so.
+- Tests: `grimoire.test.tsx` drives the App: the sections and every entry of the one opened, its headings, words and marks; a link scrolled to, marked and focused; reading by section across a reload.
+
+**Improvised**
+
+- **Opening a section reads its entries.** Read on scroll would need an observer per entry and could leave an entry glanced past unread; the section opened is what was put in front of the player. Their dots stay on the page and in the index while the view is open (`fresh`), so what is new can still be found, and clear from the section's name and the view's button at once.
+- **The index lists every entry, not only the open section's**, so it stays a table of the whole Grimoire and any entry is one click away; the open section's entries are in ink and the others soft.
+- **The open section is marked in ink, not honey**: the strip's open screen has a honey rule, but honey off the map is the session's (The Side Rule); a heavy ink rule at its side (under it on a phone) marks it.
+- **The Opening's section is named `The Opening`**, the name of its first entry, since a section's name must be a button.
+- Screenshots were taken at 390, 1024 and 1280 px from a save made by a first session on Propylaia and on Lilith.
+
+No pace moved: the UI only.
+
+### #407 7. The Almanac in the hive's idiom
+
+From the author's playtest: the Almanac was left in the older, plainer look. It is redrawn in the Dance Floor's idiom (ADR 0024), every reading kept.
+
+**Built**
+
+- **Focus time is honey.** `AlmanacStats.tsx` (new; `Stats`, `DaysChart`, `Strip`, `FocusBar`, `Symbol` moved out of `Almanac.tsx`): the 30-day chart's columns, a habit's 30 days, its bar for today and a planet's bar fill with honey, the hive's hue, as the time the hive is fed. The last 7 days are full honey and the older paler (`color-mix` with the sheet), today in honey's ink outline; the day shown is a heavy ink tick under the baseline (it was an outline round a thin ink line).
+- **A planet is its symbol and its own line pattern.** The day view's seven patterns are laid over the honey in `--on-honey` (CSS masks keyed by `data-planet`, `almanac.css`; `DayView.tsx` draws a session's block and its key's swatch as honey under the pattern, in an ink outline). A planet gets no hue.
+- **Focus** puts the session count and the longest session beside its caption as the group's fact; the three totals are ledger figures, today's the heaviest. **Planets** is a row a planet in the panel's grammar: symbol and name, a bar against the fullest planet, its time.
+- **Habits** sits under its caption. A habit is a row of marks: its planet's symbol large at the left as the row's mark, its line and menu, today against its intention as a `FocusBar` (its end marked once met; none without an intention), its planet and total (`Moon · 7h 55m in all`, the symbol now the mark) beside its 30 days, then its fields.
+- **History** (`AlmanacHistory.tsx`, new) is a ruled ledger: a day's rows under one rule, its date written on the first row and kept, unseen, for a screen reader on the rest; a session's planet as a mark before its habit (from the stylesheet, so the cell's words are unchanged) and a honey bar against the longest session (3rem at most) before its minutes; a breather a cup, in soft ink.
+- `almanac-marks.css` (new) holds the chart and the history's ledger, so `habits.css` stays under 400 lines. DESIGN.md's Side Rule names the Almanac's focus time among honey's places off the map, and a Do describes the Almanac; `.impeccable/design-full.md` and `design.json` follow.
+
+**Improvised**
+
+- **Honey, not "the planets' colours".** The brief asked for the planets' own colours, but DESIGN.md gives a planet no hue: a planet is no side (the Inspector draws it in ink on the sheet), and hue means side. The colour comes from honey, a side's hue that has a reason to be there: focus is what feeds the hive. The planets keep their symbols and patterns.
+- **No habit's row keeps its mark's place empty**, since its words already write `☉`.
+- **A day's date once**: the repeated dates are transparent text rather than removed, so the table reads the same to a screen reader and to the tests.
+- **The type stays on the ramp**: totals at the clock's size (1.875rem at most), a habit's mark at the title's (1.5rem).
+- The page scrolled at 1280×800 before (a month's history) and still does.
+
+No pace moved (UI only; the pace set was not run).
+
+### #407 items 1 to 5: Alarm, the hatching a minute, a level's price, the top level kept, what strength does
+
+From the author's playtest (round four of the tended hive).
+
+- **Built**:
+  - **`Alarm`** is the alarm's label in the Front group, the Inspector's line on her heart and the Grimoire's mark key (was `Her alarm`). Prose about her alarm keeps its pronoun.
+  - **The hatching a minute in the top strip.** `ledgerLines` (`inspect.ts`) gains `hatching`, `+0.2/min`, from `nextBee`'s `each` (`perMinute`, `perSecond`'s rounding); null while none hatches or once the shell has fallen, and nothing is then written. `App.tsx` writes it beside the bee count as the honey's rate stands beside its figure, both slots' values in soft ink with the figure in ink. The bees' slot reserves `+99.9/min` (`layout.css`), so the rate gaining a digit moves nothing.
+  - **A level's price before it is ordered.** `nextLevelCost(kind, level)` (`build-up.ts`) gives the next level's work and honey (`TUNING.raising`), null at the top. `levelRows` reads every row with them (`nursery · level 1 of 3 · work 0/300 · 600 honey`). `BuildUp.tsx` writes the honey small under the level bars (`.level-lead`, `.level-price`, `buildings.css`) and the work in the count's place (`0 / 300`) from the start, not only once ordered.
+  - **A building at its top level keeps its row** (`nursery · level 3 of 3 · top`): every segment filled, `top` in the count's place, no price and no −/+; the price's line and the steps' place are kept, empty, so its bar stands with the others. This replaces #384's "a building at its top level has no row".
+  - **What strength does.** `factorAt(level)` (`strength.ts`) is `1 + adds × level`, which `strengthFactor` now reads; `LevelReadout` gains `factor` and `nextFactor`. `Strength.tsx` writes them on a small line under each kind's name with the rate's word (`honey ×1.60 → ×1.65`), `factorLine`.
+- **Improvised**:
+  - **Per minute, not a bee every M:SS.** `+0.2/min` reads as the honey's `+0.6/s` beside it and scales from a bee in five minutes to many a minute without changing form; under a tenth it goes to the hundredth, as `perSecond` does.
+  - **The strength factors on a line of their own.** No one-line arrangement fit them: the effect's column was 67 px at 1280 and 3 px at 1024, where `×1.60 → ×1.65` takes 82. Each kind is now its row and a 0.6875rem line under it (some 14 px a kind); the panel at 1280×800 with three buildings ends some 150 px short of its foot. On a phone the line stays beside the name, as before. The word (`honey`) now shows at every width.
+  - **The level's honey under its bar, not beside it.** Beside it the bars had 19 px at 1280 and none at 1024; under them, inside the row's height, the bars keep the whole place. Each row's price line is kept, empty at the top, so the bars stand at one height.
+  - **`top` in the count's place**, soft, where the work's numbers stand on the other rows.
+  - **The Grimoire says only the hatching's new place** (Brood). Its Building and Strength entries are at the 80-word cap, and their prices and `+5%` already say what the rows now show.
+  - **The bees' slot now runs past its caption and figure.** It reserves the rate's run, and the caste mix under it is as wide as the slot (#388). At 390 px a six-figure honey with its rate now sends the bees to the next line, the strip's designed fallback; the habit's name under the clock is clipped no more than it was.
+- **Checks**: `npm run measure -- --layout` passed (nothing moved or resized). The strip and panel were looked at by eye at 390, 1024 and 1280 px.
+- Pace: nothing moved (`factorAt` gives the same factor as before; the pace set was not run).
+
+### The Almanac in the planets' hues; breathers hidden from its history
+
+From the author, after #409: the Almanac should carry the planets' colours, the Side Rule changed to let it; and an option to hide breathers from the history.
+
+- **The Side Rule** now reads: on the map and the hive screen, hue means side and nothing else; the Almanac alone adds the planets' hues. Seven tokens, `planet-<id>` (Saturn indigo `#5b59a6`, Jupiter blue `#2f6fd0`, Mars crimson `#c2343a`, the Sun gold `#f2c230`, Venus green `#2f9a5c`, Mercury orange `#e2752b`, the Moon silver `#a3a6cc`), the same on both sheets, in DESIGN.md, `.impeccable/design-full.md`, `.impeccable/design.json` and `style.css`. The Inspector keeps a planet's symbol in ink.
+- **Where they are drawn**: each planet's bar under `Planets`, a habit's today bar and its 30-day strip, a session's block in the day view and its key, and a session's bar in the history (the Sun's for no habit, whose words already write ☉). The 30 days over all stay honey, the time the hive is fed. Each pattern is still laid over its hue, in the light mark (`on-her`) on the dark hues and the dark mark (`on-honey`) on the light ones, at 60%; `sheet.test.ts` checks each mark stands 3:1 from its hue and that the hues are the same on both sheets.
+- **`Breathers`** at the history caption's right (a cup and the word, pressed while shown) hides or shows the breathers' rows, remembered by this browser in `localStorage` (`mindhive:history-breathers`), not the save, so no save version moves. It is offered only where the history has a breather; a day's date is written over its first row still shown.
+- **Pace**: nothing moved (UI only; the pace set was not run).
+
+### #412 1. The castes in colour
+
+- **Built**: two warm tokens, `--nurse` (salmon `#f2a7a0`, the same on both sheets) and `--builder` (umber `light-dark(#8c6c3c, #957546)`), in `style.css`, DESIGN.md's frontmatter, `.impeccable/design-full.md` and `.impeccable/design.json`. They fill the nurses' and the builders' bars and mix-bar segments (`mark-rows.css`), on the strip too, where the builders were ink hatched and the nurses plain ink before. A caste's mark (`CasteMark`, `panels.css`) now takes its caste's hue: workers honey, nurses salmon, builders umber, soldiers and champions still paint. The tick on a kept caste's bar is cased in the sheet's ground. DESIGN.md's Side Rule, Row Rule and Tier Rule, and the full file's Colors, Side Rule, caste mix and Tier Rule, say so.
+- **Improvised**:
+  - **Two kinds of fill.** A rose was the first try, but it stood ΔE00 13 from Lilith's magenta, which would break the Side Rule. So the fills differ in lightness as well as hue: salmon is a light fill, as honey is, with the dark mark (`on-honey`) on it at AA; umber is a middle fill that stands 3:1 off both sheets and takes either sheet's ink at 3:1. `sheet.test.ts` checks these, and that every caste fill takes the dark mark at 3:1. `side-hues.test.ts` checks the four caste fills are warm (CIELAB hue 20–100°), at least ΔE00 20 apart and from the ground and the ink, and at least 25 from every shell's hue.
+  - **Names.** The tokens are named for the castes (`nurse`, `builder`); `wax` is a banned token name, and the colours are only the castes'.
+  - **Champions keep ink dotted.** The spec names nurses and builders only. Champions' fill is now the only ink one, and their dots stay.
+  - **The tick is cased** in the ground (`box-shadow`), so it reads over the salmon on the dark sheet, where ink on salmon is 1.6:1.
+  - **The map is unchanged.** Every bee there is paint, its caste told by shape; no texture on the map existed to tell builders from nurses. The Grimoire's caste pictures draw the map's bees, so they stay too.
+- **Pace**: nothing moved (UI only; the pace set was not run). `npm run measure -- --layout` passed.
+### #412 2. The Almanac in flat colours; time charts fill from the left
+
+- **Built**: the planets' line patterns are gone from the Almanac. A planet's bar under `Planets`, a habit's today bar (`.focus-bar .fill`, was `.hatched`), its strip, a session's block in the day view and its key are flat in `planet-<id>`; `almanac.css`'s `--hatch` masks and `--on-planet`, and `DayView.tsx`'s SVG patterns, `HATCH` names and `ON_PLANET`, are removed. The planet's symbol still names every row, block (above it) and key entry, so hue is never the only sign; the key reads swatch, symbol and name (`☽ Moon`, no longer `☽ Moon · level lines`). DESIGN.md's Side Rule and Almanac lines, and the `.impeccable` mirrors, say so.
+- **Built**: `chartDays(now, localDay, first)` in `src/engine/almanac.ts` (with `CHART_DAYS = 30`): the local days from `first`'s day to today while fewer than 30 have passed, with `toCome` (30 less them), else the last 30 ending today. `AlmanacStats.days` and `toCome` now come from it, from the player's first day; each `AlmanacHabit` has `days` and `toCome` from its own first session in place of `last30` (`last7` stays the last 7 ending today). The 30-day chart and each habit's strip draw the days come from the left, then each day to come as a fainter, shorter tick (`--rule`) after today, not a button.
+- **Improvised**:
+  - **The player's first day is the day their first focus session began** (its `start`, else its end less its credited time), so the day view can open the day a session crossing midnight is drawn on. The save holds no start time of its own, and a breather or the Opening credits no focus. Before any session the chart is today alone.
+  - **A habit's strip begins on its first session's day**: a habit holds no creation time. With none, the strip is today alone and its label reads `<name>, no time yet`.
+  - **The axis while it fills**: `first day` at the left and `today` centred under today's column from the eighth day; before that the two would collide, so one label reads `first day · today` (day one) or `first day → today`. Once full it reads `30 days ago` / `today` as before. The caption reads `First day`, `First N days`, then `Last 30 days`; the chart's and the strip's screen-reader labels name the span the same way (`the first 3 days, 2026-12-01 to today`; `Reading, 3 days from its first session: …`).
+  - **The 7-day emphasis** stays on the last 7 days come: while fewer than 7 have passed, every day come stands in full honey.
+  - **`sheet.test.ts`'s pattern-contrast check** is replaced by one the flat hues need: each planet's hue is told from the sheet's ground (ΔE00 ≥ 25) on both sheets, and its paler shade for older days (48% over the ground, as the strip mixes it) too (≥ 12). A 3:1 contrast against the ground can't hold for every hue on both sheets (the Sun on the light sheet is 1.5:1, Saturn on the dark 2.8:1); the bar's ink edge and the symbol carry it there.
+- **Checks**: `npm run check` and `npm test` passed. New tests: `chartDays` and the stats' and habits' days in `almanac.test.ts`; `almanac-chart.test.tsx` draws the App at day one, at three days (the game-as-built import), at twelve and past thirty, and the day view's flat blocks and key. Looked at on the light and dark sheets at 1280 and 390 px, rendered statically from the App.
+- **Pace**: nothing moved (the Almanac reads only; the pace set was not run).
+
+### #412 items 3 and 4: strength in one bee's rates; a Grimoire entry is read when it is seen
+
+- **Built**:
+  - **`perBee(state, kind, level)`** (`src/engine/per-bee.ts`): one bee's rate a second with `level` levels of `kind`, through the rules `play` uses: a worker's honey (`honeyPerWorker` × ☉'s blessing, `harvesting`), a builder's work (`builderWork`), a soldier's strike (`strikePerSoldier`, ♂ included), one nurse's share of the hatching (`hatchRate` of one nurse less none: `nurse.hatch` × the brood factor, Quickening, Ascesis and ♃), and a worker's wax (`waxPerWorker`, ♄ included). `per-bee.test.ts` checks each against a played second: the honey of six workers on plain ground, two builders' work, the strike over the soldiers' warmths, three nurses' brood at warmth 0.7, and the wax three layers lay, each with and without a level bought.
+  - **Each strength row's line** (`Strength.tsx`, `beeLine`) now says what one bee does now and with the next level: `a worker makes 0.1 honey/s → 0.105`, `a builder builds 1 work/s → 1.05`, `a soldier strikes 1 hold/s → 1.05`, `a nurse adds 12 bees/h → 12.6`, `a worker lays 0.3 wax/s → 0.315`. It replaces #407's `honey ×1.60 → ×1.65` (`factorLine` and `effectLine` are gone; `LevelReadout.factor` stays for the engine's tests). Each kind's Grimoire entry gains a sentence saying whose rate its row reads, and where. DESIGN.md's Row Rule and `.impeccable/design-full.md`'s Strength say the new line.
+  - **A Grimoire entry is read when it is seen** (`useReadOnSight`, `src/ui/readOnSight.ts`). On the section's page each unread entry (`article[data-page]`) is watched by an IntersectionObserver and read (`readEntry`) the moment half of it is in view; its dot goes from the page and the index at once, the section's with the last unread entry and the view's button's when none is left. Opening a section no longer reads it, and nothing is held until the Grimoire is left (the `fresh` set is gone). Reads are saved as before. Without IntersectionObserver, opening a section reads its entries, as before. `grimoire.test.tsx` drives it with a fake observer (`intersection.test-helper.ts`; happy-dom's never reports).
+- **Improvised**:
+  - **The reference for one bee.** The engine's own: a worker on ground worth 1 (yield 1, level 0, no deposit), every other bee at warmth 1, where the hive's own builders always work. Not the hive's average: that moves with the ground and the posts while the row is read, and would hide what a level does behind where the bees stand. The Grimoire entries say it ("on plain ground", "at full warmth"); the row has no room, and the screen has no tooltips.
+  - **The blessings, Quickening and vows are counted**, since the hive has them now and the map's rates include them; deposits, nectaries, combs, cell levels and warmth are not, since they are where a bee stands, not what a bee is.
+  - **Units chosen per kind**: honey a second, as the ledger writes it; work and strike a second (1 → 1.05); hatching an hour, as the Heart's line writes it (12/h), where a minute's would be 0.2 → 0.21; wax a second (0.3 → 0.315). Three significant figures, more where three would write the level and the next alike; past a thousand, as `fmt` writes it.
+  - **Per nurse, though the brood hatches without them.** The base hatching the brood strength also raises (`brood.hatch`) is the Heart's line's; the row tethers the level to a bee, as the issue asks.
+  - **Half in view.** An entry is read when half of it is in view, or (taller than twice the view) when it fills half the view: a glimpse at the page's foot does not read it. The view is the viewport, through the page's own scroll box. An entry scrolled past in one jump (a link to an entry further down) is not read on the way.
+- **Checks**: `npm run check`, `npm test` and `npm run measure -- --layout` (nothing moved or resized) passed. Looked at by eye at 1024 and 1280: the rows' line fits whole at both widths beside a three-figure price.
+- Pace: nothing moved (UI and a pure read; the pace set was not run).
+
+### #352 The plain player for the tended hive, and the ladder past Lilith re-derived
+
+**Built**
+- **The plain player's rules** (spec 04, **Made exact: the plain player (#352)**). Each tending it puts every level its buildings lack into the build-up order, then spends the rest of its honey on strength: the cheapest level each time, a tie going to the panel's order, until the honey covers none (`buy.ts`, `buyStrength`). It plays no copy forward. As a session begins it places an armoury, a nursery, a lodge in turn; a chandlery fourth where she sends husks; and once ♀ grants it, a nectary last, with a point kept free for the nectary until it stands (`cycle.ts`, `buildList`, `markSites`). A kind with no cell is passed over for the next in the list. Each building goes on held ground, so it stands at once (`sites.ts`, unchanged).
+- **Propylaia and Lilith pinned as played** (`targets.ts`: `PINNED`, `PINNED_FALLS` 1:26:11 and 4:16:15). The runner judges them by the hard checks only: flat stretches, flicker, a fall. Their soft targets are printed `reported: set by play`. Her prices stay as played: `Played.prices`, Propylaia's 1 ÷ 1.75, since `ladder.prices` moved.
+- **The targets past Lilith run from her pin**: `OWN_HOURS`, the map's times for each shell. `FALLS_AT` is Lilith's pin plus their running sum, so Thaumiel's target is 225:48 and every band past her stands.
+- **The early level read at the attempt's first tending**, before anything is bought (`early.ts`). The could-afford guardrail ("at least one level in 3 tendings of 4") is reported, not judged: with prices ×1.5 a level, a long attempt's late tendings cannot keep up.
+- **Her husks past Lilith derived from hers** (`shells.ts`, `derivedHusks`; `tuning.ts`, `ladder.husks`; husks.test.ts):
+  - The alarm's quickening, hardening and the scaffold's dearness are scaled by Lilith's reach over the shell's, so at her heart they stand as Lilith's at hers.
+  - A husk comes `ladder.husks.every` (1.2) slower a place, takes `ladder.husks.takes` (1) more wax a place, and a scaffold costs `ladder.husks.scaffold` (1.35) more a place.
+  - The scaffold's price moved from `wax` to the husks (`scaffold` 8, `dearer` 0.5) so it can be derived a shell at a time.
+- **Prices** ×1.35 a place past Lilith (was ×1.75).
+- **A building placed standing counts as deployed** for "every option used" (`run.ts`, `used`), as it already did for the first deployment. The plain player places every building on held ground, so before this nothing was ever counted as deployed.
+- **Elites**: none past Lilith. The ladder is derived with none, and placing them is the author's.
+- **Docs**: specs 04, 05 and 06 (Pace targets), the progression map (the cumulative column from the pins, "As re-derived"), ADR 0005 (a paragraph for #352).
+
+**Improvised**
+- **The structural miss: from Gha'agsheblah on, no single attempt runs as long as her band without a flat stretch over 3h.** Within an attempt the hive's strike saturates:
+  - soldiers are capped at the front's room;
+  - strength adds 5% a level while prices rise ×1.5;
+  - her husks retake new ground.
+  So a hold above roughly strike ÷ recovery never falls. The closer a shell's hold sits to that line, the longer it takes and the longer it stalls first. What I tried for Gha'agsheblah (seed 0):
+  - H1 4 000 at growth 1.03: own 10h, flat 2.7h.
+  - Growth 1.05: own 47h, flat 32h.
+  - H1 2 500 at growth 1.065 to 1.075: no fall in 40h.
+  - Recovery ×0.1 past Lilith (tried, reverted): own 14h still had a 4h flat.
+  - Swarming on a stall gains nothing, since tribute stops at the swarm.
+
+  So each shell from Gha'agsheblah on is derived to fall as late as a flat stretch under 3h allows, with margin for other seeds (longest flat 1.3 to 2.4h on seed 0). The targets stand. Their misses are pinned by name in `run.pace.test.ts`, for #399 (progression between shells).
+- **Lilith flickers twice on 11,2** (taken 3:59:47, lost 4:07:52; taken and lost at 4:10:00, in the breather). Things tried:
+  - the chandlery earlier in the list;
+  - honey kept back for scaffolds;
+  - aiming at her heart.
+  None stopped it, and the scripted reference player loses 11,2 too. She is pinned as played (#351 may move her), so the flicker is pinned as a miss, not retuned.
+- **Shell 11 holds softer than Thaumiel beside the Heart** (`numbered.holds` 0.5). Her heart winds 69 deep, and at Thaumiel's hold or above she never fell in 40h. Even at 0.6 she took 31h, with a 13h flat. `numbered.test.ts` pins the soft hold as a miss.
+- **Thagirion's corridor from the Heart is one cell wide**, so her first ground is slow (9:02). Her hold beside the Heart stays near 1 100, so the ladder from Lilith's 1 055 to her climbs in 1% steps.
+
+**Final numbers** (`TUNING.ladder`)
+
+| Shell | `holds` | `growth` | Hold at depth 1 | Was |
+| --- | --- | --- | --- | --- |
+| Gamaliel | 0.05572 | 1.125 | 1 066 | 0.5073, 1.1827 |
+| Samael | 0.05768 | 1.09766 | 1 076 | 0.637, 1.204 |
+| A'arab Zaraq | 0.05559 | 1.15039 | 1 087 | 0.6987, 1.2037 |
+| Thagirion | 0.05798 | 1.114 | 1 098 | 0.8651, 1.2034 |
+| Golachab | 0.10637 | 1.106 | 2 000 | 1.1537, 1.2135 |
+| Gha'agsheblah | 0.14141 | 1.04 | 2 500 | 1.2519, 1.2022 |
+| Choronzon | 0.13295 (×1.3) | 1.021 | 3 000 | 4.8, 1.1 |
+| Satariel | 0.14706 | 1.04 | 2 600 | 3.0221, 1.1581 |
+| Ghagiel | 0.15736 | 1.028 | 2 750 | 4.3, 1.134 |
+| Thaumiel | 0.16708 | 1.021 | 2 900 | 4.4, 1.1269 |
+| Shell 11 (`numbered`) | holds 0.5, step 1.1 | 1.01 | 1 434 | 5.6, 1.1, 1.084 |
+
+Besides these: `ladder.prices` 1.35 (was 1.75); `ladder.husks` { every 1.2, takes 1, scaffold 1.35 } (new); `husks` gains `scaffold` 8 and `dearer` 0.5 (from `wax.scaffold`).
+
+**Pace** (`npm run pace -- --seed 0`)
+
+| Shell | Falls at | Her own | Band | Longest flat |
+| --- | --- | --- | --- | --- |
+| Propylaia | 1:26:11 | 1:26:11 | set by play | 0.5h |
+| Lilith | 4:16:15 | 2:50:04 | set by play | 0.7h (flickers twice) |
+| Gamaliel | 8:20:48 | 4:04:33 | 7:01 to 9:31 | 0.8h |
+| Samael | 13:44:28 | 5:23:40 | 11:42 to 15:51 | 0.8h |
+| A'arab Zaraq | 19:59:23 | 6:14:55 | 18:04 to 24:28 | 1.4h |
+| Thagirion | 27:34:56 | 7:35:33 | 26:34 to 35:58 | 2.3h |
+| Golachab | 39:10:00 | 11:35:04 | 38:03 to 51:30 | 1.6h |
+| Gha'agsheblah | 47:05:25 ✗ | 7:55:25 | 53:21 to 72:12 | 2.1h |
+| Choronzon | 70:00:00 ✗ | 22:54:35 | 95:51 to 129:42 | 1.7h |
+| Satariel | 85:11:51 ✗ | 15:11:51 | 121:21 to 164:12 | 1.3h |
+| Ghagiel | 106:27:33 ✗ | 21:15:42 | 153:39 to 207:54 | 2.1h |
+| Thaumiel | 129:11:58 ✗ | 22:44:25 | 191:54 to 259:39 | 2.2h |
+| Shell 11 | 144:20:25 ✗ | 15:08:27, 0.67× Thaumiel's | 1.15 to 1.55× | 2.4h |
+
+Misses, each pinned by name: Lilith's flicker; Choronzon's first deposit, at the first session's end (50:00); the six late falls; the burst on Satariel and Ghagiel, over the 1.35× trend from Gha'agsheblah's short own time. Every other per-attempt target past Lilith is met:
+- first ground under 10 minutes;
+- deployment and deposit in the first session;
+- the early level, honey 660 to 4 160 against prices 119 to 2 389.
+
+The nectary is used, from Samael's attempt on. 173 sessions.
+
+**Other seeds** (`npm run pace -- --seed 1` and `--seed 4`, run here; the pace grid's committed variants are another scan's, and widening its matrix was out of this ticket's bounds):
+- No flat stretch over 3h on either seed, and the same pinned falls short.
+- Satariel and Gha'agsheblah were first set nearer the cliff (growth 1.047 and 1.042). Seeds 1 and 4 then stalled Satariel 8.8 to 11.2h and Gha'agsheblah 3.1 to 3.2h, so both moved to 1.04.
+- Seed-dependent misses left for the author:
+  - Thagirion falls a second under her band on seed 1 (26:33:07).
+  - Gamaliel flickers once on seed 4.
+  - Thaumiel's first deposit comes at 1:21 on seed 1.
+  - Choronzon's comes at 50:00 on seeds 0 and 4.
+
+**Pins** (`run.pace.test.ts`): the first two attempts' milestones, every fall, 173 sessions, the Queen powers, the early prices and honey, the first tendings' buying, and each miss above by name.
+
+**Scan method**: one variant per process, since TUNING is read when the shells are built: `--override ladder.holds=… --override ladder.growth=…`, seed 0, run from the first shell to the one being tuned. Each shell's hold at depth 1 was fixed within the Ladder rule. Her growth was then searched for her band, or, from Gha'agsheblah on, for the longest own time with a flat stretch under 3h.

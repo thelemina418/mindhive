@@ -3,7 +3,7 @@
  * breather, and tending. The pace run plays it, and so does each copy the
  * plain player plays forward before it buys (`buy.ts`).
  */
-import { allowance, apply, grantableKinds, holdsNurses, isSession, kindsHeld, points, pointsUsed, strengthReadout, type Action, type BuildingKind, type GameState, type StrengthKind } from '../engine/engine';
+import { allowance, apply, isSession, kindsHeld, mayOrderLevel, permits, points, pointsUsed, shellOf, strengthReadout, type Action, type BuildingKind, type GameState, type StrengthKind } from '../engine/engine';
 import { siteFor } from './sites';
 
 /** One focus session of the plain player: 50 minutes, fully visible (all trusted). */
@@ -36,69 +36,63 @@ export function backToTending(state: GameState, at: number): GameState {
 }
 
 /**
- * The plain player's tending (spec 04, Pace targets): it keeps default orders
- * until ♃ grants the nurse (`NURSE_SHARE`), and moves each fort to the cell
- * `siteFor` gives a fort once that fort is taken away (the free hive front
- * cell where push back is hardest), when that isn't the fort's own. Its
- * sites are marked as each session begins (`markSites`), after its buying.
- * Returns the state and whether a fort moved.
+ * The plain player's tending (spec 04, The tended hive, The plain player):
+ * it keeps the caste mix an attempt starts with, buys an allowance point
+ * whenever the honey covers one, and puts every building into the build-up
+ * order (`orderEvery`). Its sites are marked as each session begins
+ * (`markSites`), after its buying of strength.
  */
-export function tend(state: GameState, at: number): { state: GameState; moved: boolean } {
-  // The nurse (spec 07, The kinds and the caste): a share of 10% once ♃ grants it.
-  if (holdsNurses(state) && state.orders.nurses === 0) state = act(state, { type: 'setNurses', nurses: NURSE_SHARE, at });
-  let moved = false;
-  for (const [from, kind] of Object.entries(state.buildings)) {
-    if (kind !== 'fort') continue;
-    const away = Object.fromEntries(Object.entries(state.buildings).filter(([key]) => key !== from));
-    const to = siteFor({ ...state, buildings: away }, 'fort');
-    if (to === null || to === from) continue;
-    state = act(state, { type: 'moveBuilding', from, to, at });
-    moved = true;
+export function tend(state: GameState, at: number): GameState {
+  while (permits(state, { type: 'buyPoint' }) === true) state = act(state, { type: 'buyPoint', at });
+  return orderEvery(state, at);
+}
+
+/** `state` with every level each standing building still lacks put into the build-up order, in the order they stand. */
+export function orderEvery(state: GameState, at: number): GameState {
+  for (const cell of Object.keys(state.buildings)) {
+    while (mayOrderLevel(state, cell)) state = act(state, { type: 'orderLevel', cell, at });
   }
-  return { state, moved };
+  return state;
 }
 
-/**
- * The plain player's own list of kinds (spec 04, Placement and sites, The
- * plain player; spec 07, The kinds): the build plan's old default `comb ·
- * fort · comb`, with the spur after the first comb once ♂ grants it, and the
- * nectary before the spur once ♀ does (`comb · nectary · spur · fort ·
- * comb`); a kind a vow forbids (Unwalled's fort) passed over.
- */
-export function buildList(state: GameState): BuildingKind[] {
-  const held = kindsHeld(state);
-  const granted = grantableKinds().filter((kind) => held.includes(kind)).reverse();
-  return (['comb', ...granted, 'fort', 'comb'] as BuildingKind[]).filter((kind) => permitsKind(state, kind));
-}
+/** The plain player's own list of kinds (spec 04, The tended hive, The plain player): an armoury, a nursery, a lodge, in turn. */
+export const BUILD_LIST: readonly BuildingKind[] = ['armoury', 'nursery', 'lodge'];
 
-/** Whether a vow leaves `kind` placeable at all. */
-const permitsKind = (state: GameState, kind: BuildingKind): boolean => kind !== 'fort' || !state.vows.includes('unwalled');
+/** The list on a shell that sends husks: a chandlery fourth (spec 04, The plain player: "On Lilith it also places a chandlery, fourth"). */
+export const WALLED_LIST: readonly BuildingKind[] = [...BUILD_LIST, 'chandlery'];
+
+/** The plain player's list on the shell `state` attempts: a chandlery fourth where she sends husks, and the nectary last once ♀ grants it (#352). */
+export const buildList = (state: GameState): readonly BuildingKind[] => {
+  const list = shellOf(state).husks === null ? BUILD_LIST : WALLED_LIST;
+  return kindsHeld(state).includes('nectary') ? [...list, 'nectary'] : list;
+};
 
 /**
- * The plain player's sites (spec 04, Placement and sites, The plain player),
+ * The plain player's sites (spec 04, The tended hive, The plain player),
  * marked in tending as a session begins: the list's next kinds in turn (the
  * buildings standing and sites marked so far say where in it the player is),
  * each at the cell its rule chooses on held ground (`siteFor`), as far as
- * the allowance's free points go. Each stands at once where the honey
- * covers it, and the hive raises the rest during the session.
+ * the allowance's free points go. A kind its rule finds no cell for (a
+ * nectary with no held deposit beside free ground) is passed over for the
+ * next in the list that has one, and a point is kept back for the nectary
+ * until it stands (#352). Each stands at once on held ground,
+ * and goes into the build-up order (`orderEvery`).
  */
 export function markSites(state: GameState, at: number): GameState {
-  const list = buildList(state);
-  if (list.length === 0) return state;
   const marked = (s: GameState): number => Object.keys(s.buildings).length + Object.keys(s.sites).length;
   let free = allowance(state).total - pointsUsed({ ...state.buildings, ...state.sites });
   for (;;) {
-    const kind = list[marked(state) % list.length]!;
-    if (points(kind) > free) return state;
-    const cell = siteFor(state, kind);
-    if (cell === null) return state;
-    state = act(state, { type: 'place', kind, cell, at });
-    free -= points(kind);
+    const list = buildList(state);
+    const turn = marked(state);
+    // A point kept back for the nectary until it stands: at an attempt's start no deposit is held to set it beside (#352).
+    const owed = list.includes('nectary') && !Object.values({ ...state.buildings, ...state.sites }).includes('nectary') ? points('nectary') : 0;
+    const room = (kind: BuildingKind): number => (kind === 'nectary' ? free : free - owed);
+    const next = list.map((_k, i) => list[(turn + i) % list.length]!).find((kind) => points(kind) <= room(kind) && siteFor(state, kind) !== null);
+    if (next === undefined) return orderEvery(state, at);
+    state = act(state, { type: 'place', kind: next, cell: siteFor(state, next)!, at });
+    free -= points(next);
   }
 }
-
-/** The plain player's nurse share once ♃ grants the caste (spec 07), in whole percent. */
-export const NURSE_SHARE = 10;
 
 /** What a purchase buys: a kind's next level, or the next allowance point. */
 export type Bought = StrengthKind | 'point';

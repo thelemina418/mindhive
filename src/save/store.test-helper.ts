@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { SaveStorage } from './store';
-import { initialState, type GameState } from '../engine/engine';
+import { begin, initialState, type GameState } from '../engine/engine';
 import { D } from '../engine/num';
 
 export const KEY = 'mindhive.hive';
@@ -63,3 +63,22 @@ export const UNREADABLE: Record<string, string> = {
   'a corrupt number': JSON.stringify({ format: 'hive', version: 1, revision: 1, savedAt: 0, state: { honey: { $num: [1, 'x', 2] } } }),
   'a built save from a version the game as built never had': JSON.stringify({ version: 31, revision: 1, savedAt: 0, state: {} }),
 };
+
+/**
+ * `state` as version 19 of the save loads it from an older save made
+ * mid-attempt (#350): its attempt begun again on the same shell as the
+ * engine begins one (`begin`), a session's and a report's start dropped, and
+ * the plate owed.
+ */
+export function begunAgain(state: GameState): GameState {
+  return {
+    ...state,
+    ...begin(state, state.ladder.shell, state.vows),
+    session: { ...state.session, from: null },
+    report: state.report && (({ from: _, ...rest }) => rest)(state.report),
+    beganAgain: 'owed',
+  };
+}
+
+/** `state` as a save before version 24 held it: no cells kept that changed hands (the migration to 24 keeps none). */
+export const beforeChanges = (state: GameState): GameState => ({ ...state, hive: { ...state.hive, changes: [] } });

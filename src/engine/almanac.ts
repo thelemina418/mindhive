@@ -25,8 +25,14 @@ export interface AlmanacHabit {
   readonly today: number;
   /** Credited time per local day over the last 7 days, oldest first, ending today. */
   readonly last7: readonly number[];
-  /** Credited time per local day over the last 30 days, oldest first, ending today. */
-  readonly last30: readonly number[];
+  /**
+   * Credited time per local day for its 30-day strip, oldest first, ending
+   * today: from the day of its first session (today before any), or the last
+   * 30 days once 30 have passed (`chartDays`).
+   */
+  readonly days: readonly number[];
+  /** The strip's days not yet come, drawn empty after today: 30 less `days`. */
+  readonly toCome: number;
   /** The daily target in minutes, or null when none is set. */
   readonly intention: number | null;
 }
@@ -66,8 +72,14 @@ export interface AlmanacStats {
   readonly longest: number;
   /** Planet time per planet, in Tree order, leaving out a planet with none. */
   readonly planets: readonly { readonly planet: Planet; readonly seconds: number }[];
-  /** The last 30 local days, oldest first, ending today. */
+  /**
+   * The 30-day chart's days, oldest first, ending today: from the player's
+   * first day (the day their first focus session began; today before any),
+   * or the last 30 once 30 have passed (`chartDays`).
+   */
   readonly days: readonly AlmanacDay[];
+  /** The chart's days not yet come, drawn empty after today: 30 less `days`. */
+  readonly toCome: number;
 }
 
 export interface Almanac {
@@ -98,13 +110,33 @@ function lastDayTimes(now: number, localDay: LocalDay, count: number): number[] 
   return times;
 }
 
+/** How many days a time chart spans once it is full. */
+export const CHART_DAYS = 30;
+
+/**
+ * A time chart's days (#412): from the local day of `first` to the day of
+ * `now`, oldest first, while fewer than 30 days have passed, so the chart fills
+ * from the left, `toCome` days not yet come after today; once 30 have passed
+ * (or with `first` after `now`'s day, or null: today alone), the last 30 ending
+ * today, none to come.
+ */
+export function chartDays(now: number, localDay: LocalDay, first: number | null): { readonly days: readonly string[]; readonly toCome: number } {
+  const month = lastDays(now, localDay, CHART_DAYS);
+  const from = first === null || first > now ? month.length - 1 : month.indexOf(localDay(first));
+  const days = from < 0 ? month : month.slice(from);
+  return { days, toCome: CHART_DAYS - days.length };
+}
+
+/** When a session began: its start, else its end less its credited time. */
+const beganAt = (e: SessionEntry): number => e.start ?? e.at - e.credited * 1000;
+
 /** The Almanac's now: the state's clock, the last time the host brought it up to, else the last entry's time. */
 export const almanacNow = (state: Pick<GameState, 'clock' | 'history'>): number => state.clock ?? state.history[state.history.length - 1]?.at ?? 0;
 
 /** "Today" is the day of the state's clock: the last time the host brought it up to. */
 export function almanac(state: GameState, localDay: LocalDay): Almanac {
   const now = almanacNow(state);
-  const month = lastDays(now, localDay, 30);
+  const month = lastDays(now, localDay, 7);
 
   const sessions = state.history.filter(isSession);
   const perDay = (from: readonly typeof sessions[number][]): Map<string, number> => {
@@ -116,31 +148,34 @@ export function almanac(state: GameState, localDay: LocalDay): Almanac {
 
   const ofHabit = (h: Habit): AlmanacHabit => {
     const own = sessions.filter((e) => e.habit === h.id);
-    const days = perDay(own);
-    const last30 = month.map((d) => days.get(d) ?? 0);
+    const perOwn = perDay(own);
+    const chart = chartDays(now, localDay, own[0] ? beganAt(own[0]) : null);
     return {
       id: h.id,
       name: h.name,
       planet: h.planet,
       total: sum(own.map((e) => e.credited)),
-      today: last30[last30.length - 1]!,
-      last7: last30.slice(-7),
-      last30,
+      today: perOwn.get(localDay(now)) ?? 0,
+      last7: month.map((d) => perOwn.get(d) ?? 0),
+      days: chart.days.map((d) => perOwn.get(d) ?? 0),
+      toCome: chart.toCome,
       intention: state.intentions[h.id] ?? null,
     };
   };
 
   const all = perDay(sessions);
-  const days = month.map((day) => ({ day, seconds: all.get(day) ?? 0 }));
+  const chart = chartDays(now, localDay, sessions[0] ? beganAt(sessions[0]) : null);
+  const days = chart.days.map((day) => ({ day, seconds: all.get(day) ?? 0 }));
   const planets = PLANETS.filter((p) => (state.planetTime[p] ?? 0) > 0).map((planet) => ({ planet, seconds: state.planetTime[planet]! }));
   const stats: AlmanacStats = {
     total: sum(sessions.map((e) => e.credited)),
-    week: sum(days.slice(-7).map((d) => d.seconds)),
-    today: days[days.length - 1]!.seconds,
+    week: sum(month.map((d) => all.get(d) ?? 0)),
+    today: all.get(localDay(now)) ?? 0,
     sessions: sessions.length,
     longest: Math.max(0, ...sessions.map((e) => e.credited)),
     planets,
     days,
+    toCome: chart.toCome,
   };
 
   const row = (e: HistoryEntry): AlmanacRow => {

@@ -14,7 +14,7 @@ import { useState } from 'preact/hooks';
 import { highestNumberedOpen, LAST_NAMED, ladderReadout, permits, shellById, shellReadout, type GameState, type NamedShellId, type ShellId, type ShellReadout } from '../engine/engine';
 import { centre, R } from './geometry';
 import { Sigil } from './mapArt';
-import { lookOf, shellFill } from './sigils';
+import { lookOf } from './sigils';
 import type { Intent } from '../engine/engine';
 
 /** Dispatches an intent when `permits` allows it (`sender`). */
@@ -107,7 +107,7 @@ export function ShellTree({ state: s, send }: { state: GameState; send: Send }) 
               data-open={r.open}
               data-chosen={r.chosen}
               transform={`translate(${x.toFixed(2)} ${y.toFixed(2)})`}
-              style={{ '--hue': hue, '--fill': shellFill(hue, 0) }}
+              style={{ '--hue': hue }}
               role="button"
               tabIndex={0}
               aria-label={r.name}

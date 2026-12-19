@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { render } from 'preact';
 import { signal } from '@preact/signals';
 import { App, type View } from './App';
-import { HEART, initialState, strikes, type GameState } from '../engine/engine';
+import { fallsIn, HEART, initialState, strikePlanOf, strikes, type GameState } from '../engine/engine';
 import { acted } from '../engine/cadence.test-helper';
 import { broodOf } from '../engine/ground.test-helper';
 
@@ -64,15 +64,17 @@ describe('bees on the map (spec 02, Bees)', () => {
       expect(Number.isFinite(Number(m.dataset.x)) && Number.isFinite(Number(m.dataset.y))).toBe(true);
     }
     expect(new Set(all.map((m) => m.dataset.mark)).size).toBe(all.length);
-    // A worker is a dot, a soldier a triangle.
+    // A worker is a dot, a soldier a dart.
     expect(root.querySelector('.bee.worker circle')).not.toBeNull();
-    expect(root.querySelector('.bee.soldier polygon')).not.toBeNull();
+    expect(root.querySelector('.bee.soldier polygon')!.getAttribute('points')!.split(' ')).toHaveLength(3);
   });
 
   it('counts a thousand bees in a few marks, with nothing on the map saying what a dot stands for', () => {
     const { root } = draw(withBees(1000));
     expect(marks(root).length).toBeLessThan(80);
-    expect(root.querySelector('.bee.t100')).not.toBeNull();
+    // A hundred is ringed.
+    expect(root.querySelector('.bee.t100 .hundred')).not.toBeNull();
+    expect(root.querySelector('.bee.t10 .hundred')).toBeNull();
     expect(root.querySelector('.dot-scale')).toBeNull();
   });
 
@@ -86,12 +88,34 @@ describe('bees on the map (spec 02, Bees)', () => {
     expect(born.some((m) => m.dataset.at === HEART)).toBe(true);
   });
 
-  it('marks each cell with its notch count', () => {
-    // 500 bees on a new game's ground (by hand: the hive takes ground as its brood grows). 175 soldiers strike 0,2 105/s against 12.5/s recovery (three notches) and leave 2,0 unstruck.
-    const { root } = draw({ ...initialState(11), hive: { ...initialState(11).hive, ...broodOf(500) } });
-    expect(root.querySelector('[data-cell="0,2"]')!.getAttribute('data-notches')).toBe('3');
-    expect(root.querySelector('[data-cell="2,0"]')!.getAttribute('data-notches')).toBe('0');
-    expect(root.querySelector(`[data-cell="${HEART}"]`)!.getAttribute('data-notches')).toBe('0');
+  it('draws a builder as a diamond, a nurse as a square, a champion as a star, each a shape of its own', () => {
+    // A new game keeps 2 builders; nurses and champions by hand, which no first second of play has.
+    const s = initialState(11);
+    const { root } = draw({ ...s, hive: { ...s.hive, nurses: 2, champions: 1 } });
+    const corners = (caste: string) => root.querySelector(`.bee.${caste} polygon`)!.getAttribute('points')!.split(' ').length;
+    expect([corners('soldier'), corners('builder'), corners('nurse'), corners('champion')]).toEqual([3, 4, 4, 10]);
+    // A diamond stands on a corner, a square on a side.
+    const first = (caste: string) => root.querySelector(`.bee.${caste} polygon`)!.getAttribute('points')!.split(' ')[0]!.split(',').map(Number);
+    expect(first('builder')[0]).toBe(0);
+    expect(first('nurse')[0]).toBeLessThan(0);
+  });
+
+  it('marks each cell that is falling with the seconds it has left', () => {
+    // 500 bees on a new game's ground (by hand: the brood no play reaches), soldiers past what the front can use: round(40% × 500) = 200 soldiers,
+    // past the front's room. Each of her front cells recovers 0.0025 × 1 000 = 2.5/s; every edge gets its 4 at warmth 0.7
+    // (#341). 1,1, the lead, is struck across two edges, 5.6/s, against a recovery harried to half, 1.25/s; the rest
+    // across one or two, 2.8 or 5.6/s: each past her recovery, so each is falling.
+    const s = acted({ ...initialState(11), hive: { ...initialState(11).hive, ...broodOf(500) } }, { type: 'setOnlyUsable', onlyUsable: false, at: 0 });
+    const { root } = draw(s);
+    const falling = (key: string) => root.querySelector(`[data-cell="${key}"]`)!.getAttribute('data-falling');
+    const plan = strikePlanOf(opened(s));
+    for (const key of ['0,2', '1,1', '2,-1', '2,-2', '2,0']) {
+      const c = plan.front.find((f) => f.key === key)!;
+      expect(falling(key), key).toBe(String(fallsIn(1000, c.strike, c.recovery)));
+    }
+    // 1,1: (1 000 − 1.25) ÷ (5.6 − 1.25) = 229.6, so 230 s.
+    expect(falling('1,1')).toBe('230');
+    expect(falling(HEART)).toBeNull();
   });
 
   it('marks each cell the hive strikes now, and no other', () => {
@@ -100,7 +124,7 @@ describe('bees on the map (spec 02, Bees)', () => {
     const struck = [...root.querySelectorAll<SVGElement>('[data-struck]')].map((g) => g.dataset.cell).sort();
     expect(struck).toEqual(Object.keys(strikes(state)).filter((k) => strikes(state)[k]! > 0).sort());
     expect(struck.length).toBeGreaterThan(0);
-    // A hive cell notched for the push back on it is not struck.
+    // The Heart, a hive cell, is never struck.
     expect(root.querySelector(`[data-cell="${HEART}"]`)!.hasAttribute('data-struck')).toBe(false);
   });
 });

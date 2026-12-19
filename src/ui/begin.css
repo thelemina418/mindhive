@@ -1,0 +1,294 @@
+/* The sheet that begins a session (ADR 0025, Beginning a session; #387). Imported after session.css, which sets its captions; tokens are on :root in style.css. */
+
+/*
+ * A modal over the whole screen, as the reports are (report.css): the scrim
+ * dims everything behind it and the sheet stands centred on it, in the
+ * dialog's ink outline (controls.css). It hangs from one height, so opening
+ * a new habit's fields grows it downward and nothing above them moves.
+ */
+.begin-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  display: grid;
+  /* One track at most 35rem wide, narrower on a phone, so the sheet never overflows the screen. */
+  grid-template-columns: minmax(0, 35rem);
+  place-content: start center;
+  padding: clamp(1rem, 13vh, 8rem) 1rem 1rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: color-mix(in srgb, var(--ground) 78%, transparent);
+}
+
+.begin-focus {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 1.25rem 1.5rem 1.5rem;
+}
+
+/* The sheet takes focus only when it holds no control; it draws no ring for it. */
+.begin-focus:focus {
+  outline: none;
+}
+
+/* Its name, in the ledger's large figures over the sheet's heavy rule, as a report's header is. */
+.begin-focus .title {
+  margin: 0 0 1.125rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 2px solid var(--ink);
+  font-size: 1.75rem;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  text-transform: none;
+  color: var(--ink);
+}
+
+.begin-focus .label {
+  display: block;
+  margin-bottom: 0.5rem;
+}
+
+/* ---------- Habits: chips, each with its planet's symbol. They wrap, and never scroll sideways. ---------- */
+
+.begin-focus .chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1.375rem;
+}
+
+.begin-focus .chip {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4375rem;
+  max-width: 100%;
+  height: 2.375rem;
+  padding: 0 0.875rem;
+  font-size: 0.9375rem;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+/* A long name is clipped; its planet never is. */
+.begin-focus .chip .name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1.375;
+}
+
+.begin-focus .chip .planet {
+  flex: none;
+  font-size: 1.125rem;
+  font-weight: 400;
+}
+
+/* New habit: the plus is drawn, not said, and its outline is the pencil's dashes, a place not yet filled. */
+.begin-focus .chip.new {
+  border-style: dashed;
+}
+
+.begin-focus .chip.new::before {
+  content: '';
+  flex: none;
+  width: 0.6875rem;
+  height: 0.6875rem;
+  background:
+    linear-gradient(currentColor, currentColor) center / 100% 1.5px no-repeat,
+    linear-gradient(currentColor, currentColor) center / 1.5px 100% no-repeat;
+}
+
+/* The chip opened in its place: the name, then the planets free to take a habit, one segment each. Beside the chips where there is room, else on the next line. */
+.begin-focus .new-habit {
+  flex: 1 1 19rem;
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.begin-focus .new-habit input {
+  flex: 1 1 7rem;
+  min-width: 0;
+  height: 2.375rem;
+  font-size: 0.9375rem;
+}
+
+.begin-focus .new-habit .choice button {
+  box-sizing: border-box;
+  width: 2.125rem;
+  height: 2.375rem;
+  padding: 0;
+  font-size: 1.125rem;
+  font-weight: 400;
+  line-height: 1;
+}
+
+/* ---------- Lengths: five large choices, one row, each its figure over its word. ---------- */
+
+.begin-focus .lengths {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.begin-focus .length {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  min-width: 0;
+  height: 5rem;
+  padding: 0;
+  border: 1.5px solid var(--ink);
+  border-radius: 3px;
+}
+
+/* Custom, chosen, is no button: filled with ink as one that is on, its number a field cut out of it. */
+.begin-focus .length[data-on] {
+  background-color: var(--ink);
+  color: var(--ground);
+}
+
+.begin-focus .length .figure {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 2.25rem;
+  font-size: 2rem;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.begin-focus .length input.figure {
+  width: 4.25rem;
+  max-width: calc(100% - 0.75rem);
+  min-height: 0;
+  padding: 0;
+  border-color: var(--ground);
+  text-align: center;
+}
+
+.begin-focus .length input.figure:focus-visible {
+  outline-color: var(--ground);
+  outline-offset: -5px;
+  outline-width: 1.5px;
+}
+
+.begin-focus .length .unit {
+  font-size: var(--caption);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: var(--caption-track);
+  text-transform: uppercase;
+}
+
+.begin-focus .length-mark {
+  width: 2.625rem;
+  height: 1.5rem;
+}
+
+/* ---------- The one line: what the session will do, or why Begin waits, in one place of one height. ---------- */
+
+.begin-focus .will {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.125rem 1.75rem;
+  min-height: 1.5rem;
+  margin: 1rem 0 0;
+  font-size: 0.9375rem;
+  line-height: 1.5rem;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.begin-focus .will .readout {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4375rem;
+  white-space: nowrap;
+}
+
+/* The separators are kept for a reader of the text, and not drawn. */
+.begin-focus .will .sep {
+  display: none;
+}
+
+.begin-focus .will .name {
+  color: var(--soft);
+}
+
+.begin-focus .will b {
+  font-weight: 600;
+}
+
+.begin-focus .will .cup {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+}
+
+.begin-focus .will .refusal {
+  font-size: inherit;
+  font-weight: 500;
+  color: var(--ink);
+}
+
+/* ---------- Close, quiet, and Begin, large, in honey (controls.css). ---------- */
+
+.begin-focus .begin-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 1rem;
+  margin-top: 1.125rem;
+  padding-top: 1.125rem;
+  border-top: 1px solid var(--rule);
+}
+
+.begin-focus .begin-actions .quiet {
+  min-height: 2.25rem;
+}
+
+.begin-focus .begin-actions .go {
+  min-width: 11rem;
+  height: 3.25rem;
+  font-size: 1.1875rem;
+  letter-spacing: 0.01em;
+}
+
+/* A phone: the presets on one line and custom and untimed on the next; Begin the sheet's width, Close over it. */
+@media (max-width: 30rem) {
+  .begin-focus {
+    padding: 1rem 1rem 1.125rem;
+  }
+
+  .begin-focus .lengths {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+
+  .begin-focus .length {
+    grid-column: span 2;
+    height: 4.5rem;
+  }
+
+  .begin-focus .length:nth-child(n + 4) {
+    grid-column: span 3;
+  }
+
+  .begin-focus .begin-actions {
+    flex-direction: column-reverse;
+    align-items: stretch;
+    gap: 0.5rem;
+  }
+
+  .begin-focus .will {
+    min-height: 3rem;
+  }
+}

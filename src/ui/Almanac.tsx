@@ -1,7 +1,8 @@
 import { span, wholeMinutes as minutes } from './format';
 import { signal } from '@preact/signals';
-import { DayView, showDay, shownDay } from './DayView';
-import { almanac, attunablePlanets, inBivouac, isIntention, mayReattune, mayRestore, nameTaken, PLANET_SYMBOL, PLANETS, type Action, type AlmanacDay, type AlmanacStats, type GameState, type LocalDay, type Planet } from '../engine/engine';
+import { FocusBar, Stats, Strip, Symbol } from './AlmanacStats';
+import { History } from './AlmanacHistory';
+import { almanac, attunablePlanets, inBivouac, isIntention, mayReattune, mayRestore, nameTaken, PLANET_SYMBOL, PLANETS, type Action, type GameState, type LocalDay, type Planet } from '../engine/engine';
 
 /** The value of the form control an event came from. */
 const valueOf = (e: Event): string => (e.currentTarget as HTMLInputElement).value;
@@ -103,102 +104,6 @@ function Reattune({ habit, state, dispatch, now }: Pick<AlmanacViewProps, 'state
   );
 }
 
-/** Sums seconds. */
-const sum = (xs: readonly number[]): number => xs.reduce((a, b) => a + b, 0);
-
-/**
- * The last 30 days as one series of columns (the dataviz skill): a gold line
- * per day on a visible baseline, scaled to the fullest day, whose minutes label
- * the top; today drawn at full strength and named beneath. No element hue:
- * this is time, not the hive. Each day is a button that opens it in the day view,
- * the day shown outlined. The history below is its table.
- */
-function DaysChart({ days }: { days: readonly AlmanacDay[] }) {
-  const most = Math.max(0, ...days.map((d) => d.seconds));
-  const today = days.at(-1)?.seconds ?? 0;
-  const last = days.length - 1;
-  const shown = shownDay.value ?? days.at(-1)?.day;
-  const label = `Focus per day, last 30 days. Most in a day: ${minutes(most)} min. Today: ${minutes(today)} min.`;
-  return (
-    <figure class="chart">
-      <figcaption class="label">Last 30 days</figcaption>
-      <div class="chart-plot">
-        <span class="chart-max" aria-hidden="true">{`${minutes(most)} min`}</span>
-        <div class="chart-bars" role="group" aria-label={label}>
-          {/* A day with no time is a short faint tick on the baseline, so the chart reads as days, not as stray rules. */}
-          {days.map((d, i) => (
-            <button
-              key={d.day}
-              type="button"
-              class={d.day === shown ? 'chart-day shown' : 'chart-day'}
-              aria-label={`${d.day}, ${minutes(d.seconds)} min`}
-              aria-pressed={d.day === shown}
-              onClick={() => showDay(i === last ? null : d.day)}
-            >
-              <i
-                class={[i === last ? 'today' : '', d.seconds > 0 ? '' : 'empty'].filter(Boolean).join(' ') || undefined}
-                style={d.seconds > 0 ? { height: `${Math.round((d.seconds / most) * 1000) / 10}%` } : undefined}
-              />
-            </button>
-          ))}
-        </div>
-      </div>
-      <div class="chart-axis" aria-hidden="true">
-        <span>30 days ago</span>
-        <span>today</span>
-      </div>
-    </figure>
-  );
-}
-
-/**
- * A habit's last 30 days as a small bar strip (spec 03, Almanac): one bar per
- * day, oldest first, scaled to its fullest day; the last 7 drawn stronger, a
- * day with no time a faint tick. Its label reads the 7- and 30-day totals.
- */
-function Strip({ name, last7, last30 }: { name: string; last7: readonly number[]; last30: readonly number[] }) {
-  const most = Math.max(0, ...last30);
-  const week = last30.length - last7.length;
-  return (
-    <p class="strip" role="img" aria-label={`${name}, last 30 days: 7 days · ${span(sum(last7))} · 30 days · ${span(sum(last30))}`}>
-      {last30.map((seconds, i) => (
-        <i
-          key={i}
-          class={[i >= week ? 'week' : '', seconds > 0 ? '' : 'empty'].filter(Boolean).join(' ') || undefined}
-          style={seconds > 0 ? { height: `${Math.round((seconds / most) * 1000) / 10}%` } : undefined}
-        />
-      ))}
-    </p>
-  );
-}
-
-/** The focus time as a whole: the totals in labelled pairs, then the 30-day chart and the day view beneath it. */
-function Stats({ stats, state, localDay }: { stats: AlmanacStats; state: GameState; localDay: LocalDay }) {
-  const rows: [string, string][] = [
-    ['All time', span(stats.total)],
-    ['7 days', span(stats.week)],
-    ['Today', span(stats.today)],
-    ['Sessions', String(stats.sessions)],
-    ['Longest', span(stats.longest)],
-    ...stats.planets.map(({ planet, seconds }): [string, string] => [`${PLANET_SYMBOL[planet]} ${planet}`, span(seconds)]),
-  ];
-  return (
-    <section class="stats" aria-labelledby="almanac-stats">
-      <h3 id="almanac-stats">Focus</h3>
-      <div class="stat-grid">
-        {rows.map(([label, value]) => (
-          <div key={label} class="stat">
-            <span class="label">{label}</span>
-            <span class="value">{value}</span>
-          </div>
-        ))}
-      </div>
-      <DaysChart days={stats.days} />
-      <DayView state={state} localDay={localDay} />
-    </section>
-  );
-}
-
 /**
  * The Almanac (spec 03): the focus time as a whole, then per habit its head
  * (`Writing · 40 / 60 min today`), its planet and total, its last 7 and 30
@@ -213,11 +118,15 @@ export function AlmanacView({ state, dispatch, now, localDay }: AlmanacViewProps
     <div class="almanac-body">
       <div class="almanac-main">
         <Stats stats={a.stats} state={state} localDay={localDay} />
+        <h3 class="habits-head">Habits</h3>
         <ul class="habits">
           {a.habits.map((h) => {
             return (
-              // A habit on a grid: its two readout lines across, then labelled rows with the values aligned in one column.
+              // A habit as a row of marks: its planet's symbol at the left as its mark; its line, today's time against its intention as a bar, its planet and total beside its 30 days, then its fields.
               <li key={h.id} class="habit">
+                <span class="habit-mark" aria-hidden="true">
+                  <Symbol planet={h.planet} />
+                </span>
                 <div class="habit-line">
                   {/* The head reads as spec 03 writes it: `Writing · 40 / 60 min today`, or today's time alone with no intention. */}
                   <p class="habit-head">
@@ -248,29 +157,35 @@ export function AlmanacView({ state, dispatch, now, localDay }: AlmanacViewProps
                     </div>
                   </details>
                 </div>
-                <p class="readout span">{`${PLANET_SYMBOL[h.planet]} ${h.planet} · ${span(h.total)} in all`}</p>
-                <Strip name={h.name} last7={h.last7} last30={h.last30} />
-                {bivouac && <Reattune habit={h} state={state} dispatch={dispatch} now={now} />}
-                <label class="label" for={`intention-${h.id}`}>
-                  Intention
-                </label>
-                <span class="control">
-                  <input
-                    id={`intention-${h.id}`}
-                    type="number"
-                    inputMode="numeric"
-                    min={1}
-                    step={1}
-                    aria-label={`${h.name} intention, minutes a day`}
-                    value={editing(`intention-${h.id}`) ? undefined : (h.intention ?? '')}
-                    // Commits as typed, each whole number from 1 to 1440; an empty field clears the intention.
-                    onInput={(e) => {
-                      const typed = typedIntention(valueOf(e));
-                      if (typed !== undefined) dispatch({ type: 'setIntention', habit: h.id, minutes: typed, at: now() });
-                    }}
-                  />
-                  <span>min a day</span>
-                </span>
+                {/* Today against the intention, the head's numbers drawn: only where there is an intention to fill. */}
+                {h.intention !== null && <FocusBar share={h.today / (h.intention * 60)} planet={h.planet} over={h.today >= h.intention * 60} />}
+                <div class="habit-meta">
+                  <p class="readout span">{`${h.planet} · ${span(h.total)} in all`}</p>
+                  <Strip name={h.name} planet={h.planet} last7={h.last7} days={h.days} toCome={h.toCome} />
+                </div>
+                <div class="habit-fields">
+                  {bivouac && <Reattune habit={h} state={state} dispatch={dispatch} now={now} />}
+                  <label class="label" for={`intention-${h.id}`}>
+                    Intention
+                  </label>
+                  <span class="control">
+                    <input
+                      id={`intention-${h.id}`}
+                      type="number"
+                      inputMode="numeric"
+                      min={1}
+                      step={1}
+                      aria-label={`${h.name} intention, minutes a day`}
+                      value={editing(`intention-${h.id}`) ? undefined : (h.intention ?? '')}
+                      // Commits as typed, each whole number from 1 to 1440; an empty field clears the intention.
+                      onInput={(e) => {
+                        const typed = typedIntention(valueOf(e));
+                        if (typed !== undefined) dispatch({ type: 'setIntention', habit: h.id, minutes: typed, at: now() });
+                      }}
+                    />
+                    <span>min a day</span>
+                  </span>
+                </div>
               </li>
             );
           })}
@@ -300,30 +215,7 @@ export function AlmanacView({ state, dispatch, now, localDay }: AlmanacViewProps
           </details>
         )}
       </div>
-      {a.history.length > 0 && (
-        <section class="log" aria-labelledby="almanac-history">
-          <h3 id="almanac-history">History</h3>
-          {/* The log as a table: day and habit at the left, time in a right-aligned tabular column. */}
-          <table class="history" aria-label="History">
-            <thead>
-              <tr>
-                <th scope="col">Day</th>
-                <th scope="col">Habit</th>
-                <th scope="col">Time</th>
-              </tr>
-            </thead>
-            <tbody>
-              {a.history.map((r, i) => (
-                <tr key={`${r.at}-${i}`}>
-                  <td>{r.day}</td>
-                  <td>{r.kind === 'session' ? (r.habit ?? `No habit · ${PLANET_SYMBOL.Sun}`) : 'Breather'}</td>
-                  <td>{`${minutes(r.seconds)} min`}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </section>
-      )}
+      {a.history.length > 0 && <History rows={a.history} habits={[...a.habits, ...a.archived]} />}
     </div>
   );
 }

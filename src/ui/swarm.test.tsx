@@ -79,7 +79,7 @@ async function afterTheFall(app: ReturnType<ReturnType<typeof inBrowser>['open']
   app.begin();
   app.pass(10 * MIN);
   await app.click('End');
-  await app.click('Tend');
+  await app.click('Keep tending');
 }
 
 beforeEach(() => {
@@ -89,6 +89,52 @@ beforeEach(() => {
 afterEach(() => {
   vi.useRealTimers();
   document.body.innerHTML = '';
+});
+
+describe('the fall, announced (#400)', () => {
+  it('is said on the map, the strip and the session’s line, the bees settle, and the report leads with it and offers Swarm', async () => {
+    const app = inBrowser(lastCell()).open();
+    app.begin();
+    // Lilith falls in the first second; the session runs on.
+    app.pass(2 * MIN);
+    expect(app.tab.state.value.session.mode).toBe('focus');
+    // The map's line holds the fall, the heart's mark beside it.
+    expect(app.root.querySelector('.named')?.getAttribute('data-named')).toBe('fallen');
+    expect(text(app.root.querySelector('.named'))).toBe('Lilith’s heart is taken');
+    expect(app.root.querySelector('.named .fall-mark')).not.toBeNull();
+    // The strip says so under the plan, the plan kept.
+    expect(text(app.root.querySelector('.session-bar .fell'))).toBe('Lilith has fallen · swarm when you’re done');
+    expect(text(app.root.querySelector('.session-bar .plan'))).toBe('Writing ☽ · 25 min');
+    // The session's line marks the moment, near its start, and says it.
+    const fall = app.root.querySelector<HTMLElement>('.session-line .fall');
+    expect(parseFloat(fall!.style.left)).toBeLessThan(1);
+    expect(app.root.querySelector('.session-line .meter')?.getAttribute('aria-valuetext')).toContain('heart taken 1 min in');
+    // The bees rest: no work motion.
+    expect(app.root.querySelector('.bees [data-motion]')).toBeNull();
+    // The report leads with the fall, and offers Swarm first and Keep tending beside it.
+    await app.click('End');
+    expect(text(app.root.querySelector('.report-line'))).toBe('Lilith falls · 1 min in');
+    expect([...app.root.querySelectorAll('.report-actions button')].map(text)).toEqual(['Swarm', 'Keep tending']);
+    // The report's own Swarm, not the panel's, drawn disabled under it while the report is owed.
+    app.root.querySelector<HTMLButtonElement>('.report-actions button')!.click();
+    await Promise.resolve();
+    app.redraw();
+    expect(app.root.querySelector('.report-modal')).toBeNull();
+    expect(app.tab.state.value.session.mode).toBe('tending');
+    expect(text(app.root.querySelector('.session-bar'))).toContain('Bivouac');
+  });
+
+  it('keeps the strip’s line in a later session, with no fall on its line, and its report offers no Swarm', async () => {
+    const app = inBrowser(lastCell()).open();
+    await afterTheFall(app);
+    expect(text(app.root.querySelector('.named'))).toBe('Lilith’s heart is taken');
+    app.begin();
+    app.pass(MIN);
+    expect(text(app.root.querySelector('.session-bar .fell'))).toBe('Lilith has fallen · swarm when you’re done');
+    expect(app.root.querySelector('.session-line .fall')).toBeNull();
+    await app.click('End');
+    expect([...app.root.querySelectorAll('.report-actions button')].map(text)).toEqual(['Tend']);
+  });
 });
 
 describe('the Swarm control (spec 06, UI)', () => {
@@ -102,15 +148,16 @@ describe('the Swarm control (spec 06, UI)', () => {
     expect(buttonNamed(app.root, 'Swarm')).toBeUndefined();
   });
 
-  it('appears after the first fall, drawn disabled in focus', async () => {
+  it('appears after the first fall, and is not drawn in focus', async () => {
     const app = inBrowser(lastCell()).open();
     await afterTheFall(app);
     expect(buttonNamed(app.root, 'Swarm')?.disabled).toBe(false);
     // At the foot of the tending panel, under its sections, never in the session bar (#322).
     expect(app.root.querySelector('.column .panel > :last-child .swarm')).not.toBeNull();
     expect(app.root.querySelector('.session-bar .swarm')).toBeNull();
+    // In focus the panel's box holds the session view (#370): no Swarm to press.
     app.begin();
-    expect(buttonNamed(app.root, 'Swarm')?.disabled).toBe(true);
+    expect(buttonNamed(app.root, 'Swarm')).toBeUndefined();
   });
 
   it('from a fallen shell leads straight to the bivouac: its mode, its action, the faint map and the shells, and no Begin focus', async () => {
@@ -139,7 +186,7 @@ describe('the Swarm control (spec 06, UI)', () => {
     await app.tap('Thaumiel');
     expect(reading(app.root)).toEqual(['Thaumiel · averse to Kether', 'not yet open · bounty 3570', 'Choose']);
     expect(buttonNamed(app.root, 'Choose Thaumiel')?.disabled).toBe(true);
-    expect(text(app.root.querySelector('.goal'))).toBe("Take Gamaliel's heart");
+    expect(text(app.root.querySelector('.goal .value'))).toBe("Take Gamaliel's heart");
   });
 
   it('reads the faint map’s cells in the Inspector, with nothing to do there', async () => {
@@ -150,7 +197,8 @@ describe('the Swarm control (spec 06, UI)', () => {
     await Promise.resolve();
     app.redraw();
     const inspector = app.root.querySelector('.inspector')!;
-    expect(text(inspector.querySelector('p'))).toBe('Ground · Gamaliel’s · depth 14');
+    expect(text(inspector.querySelector('.inspector-head'))).toBe('Cell');
+    expect(text(inspector.querySelector('.inspector-under'))).toBe('Gamaliel’s · depth 14');
     expect(inspector.querySelectorAll('button')).toHaveLength(0);
   });
 
@@ -173,7 +221,7 @@ describe('the Swarm control (spec 06, UI)', () => {
     expect(map.querySelectorAll('.bee').length).toBeGreaterThan(0);
     expect(buttonNamed(app.root, 'Begin focus')).toBeDefined();
     // No honey yet, so no buildings panel: the comb's line waits for it, and the Goal names her heart (#305).
-    expect(text(app.root.querySelector('.goal'))).toBe("Take Gamaliel's heart");
+    expect(text(app.root.querySelector('.goal .value'))).toBe("Take Gamaliel's heart");
   });
 
   it('asks once, in one line, from a shell that still stands', async () => {
@@ -236,7 +284,7 @@ describe('past Gha’agsheblah (spec 08, Choronzon and the supernal shells)', ()
     await app.click('Swarm');
     expect(app.root.querySelector('svg.map')!.getAttribute('data-shell')).toBe('choronzon');
     expect(reading(app.root)).toEqual(["Choronzon · averse to Da'ath", 'not yet defeated · bounty 1837', 'Chosen']);
-    expect(text(app.root.querySelector('.goal'))).toBe("Take Choronzon's heart");
+    expect(text(app.root.querySelector('.goal .value'))).toBe("Take Choronzon's heart");
     await app.click('Grimoire');
     const titles = [...app.root.querySelectorAll('.grimoire-list button')].map((b) => text(b));
     expect(titles).toContain('Choronzon');
@@ -273,7 +321,7 @@ describe('past Thaumiel (spec 08, Numbered shells)', () => {
     expect(app.root.querySelector('.tree-cell[data-tree-cell="numbered"]')?.getAttribute('aria-label')).toBe('Shell 11');
     expect(buttonNamed(app.root, 'Down a numbered shell')?.disabled).toBe(true);
     expect(buttonNamed(app.root, 'Up a numbered shell')?.disabled).toBe(true);
-    expect(text(app.root.querySelector('.goal'))).toBe("Take Shell 11's heart");
+    expect(text(app.root.querySelector('.goal .value'))).toBe("Take Shell 11's heart");
     await app.click('Grimoire');
     const entry = [...app.root.querySelectorAll('.grimoire-list button')].find((b) => text(b) === 'Numbered shells') as HTMLButtonElement;
     entry.click();

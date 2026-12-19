@@ -15,7 +15,7 @@ Tending gets its first decisions: what the bees are told to pursue, and what the
 Three dials, set only in tending, acting from the next played second:
 
 - **Caste mix**: the share of soldiers among the hive's bees, in 5% steps. The hive hatches toward it. Bees already hatched don't change caste.
-- **Push**: `wide` (shallowest ground first), `deposits` (toward the nearest richest deposit), `heart` (toward the shell's heart). It ranks the cells soldiers strike, nothing else.
+- **Aim**: `wide` (shallowest ground first), `deposits` (toward the nearest richest deposit), `heart` (toward the shell's heart). It ranks the cells soldiers strike, nothing else.
 - **Rally marker**: one cell on the map, or none. Soldiers favour front cells near it. It steers soldiers only (ADR 0018).
 
 The orders section is on the first screen (the seventh thing), the first of the tending panel's sections (#322; was a panel under a tab). Each dial shows its effect as a readout, e.g. `Soldiers · 35% · strike 21/s`.
@@ -33,7 +33,7 @@ The orders section is on the first screen (the seventh thing), the first of the 
 
 - **The build carries itself out.** Nothing about buildings needs the player during a session. A hive with an empty plan still plays itself out on bees alone.
 - **Each tending has a building decision worth revisiting.** As the front moves, the best cell for a fort moves with it, and a comb's best deposit changes as deposits are taken. If the pace runner's plain player never moves a building after the first hour, the kinds or the deployment rule are wrong.
-- **Orders are small agency, not the pace lever.** Keep the push even where its numbers matter little (the prototype's lesson).
+- **Orders are small agency, not the pace lever.** Keep the aim even where its numbers matter little (the prototype's lesson).
 - **No building kind is only a number.** Each must change where the player wants it to stand.
 - The first screen gains exactly one thing (the orders). The buildings section appears, under the orders, when the first building can be afforded.
 
@@ -45,13 +45,13 @@ Made exact by #244, then revised by #303 (ADR 0018): the bullets struck through 
 - **Moving a standing building is free**: no honey and no delay. It is a tending action, not a deployment.
 - **The Goal** gains `Place a comb on a deposit` (#303; was `Deploy …`), ahead of `Take Lilith's heart`. It holds while no comb stands on a cell of yield above 1 and Lilith stands, derived from the map with no flag, so losing that comb's ground brings it back. *(#305, approved by the author on 2026-12-09: it holds only once the buildings section is disclosed, so a new game's first Goal is `Take Propylaia's heart`; spec 06, Propylaia, the threshold. #325, decided on 2026-12-10: and only until the first shell ever falls, since each swarm clears the buildings and the line would come back on every attempt; spec 06, Goal lines.)*
 - **Two kinds until planets** (chunk 07). No third kind in this chunk.
-- **Exact numbers** start at the prototype's: comb ×3 honey and +2 workers, 1 point; fort ×4 recovery, 2 points; allowance 3, one budget (categories and planet grants are chunk 07's); rally pull 2.5 per cell (the push's key only, since #303). The pace-owning ticket re-derives them.
+- **Exact numbers** start at the prototype's: comb ×3 honey and +2 workers, 1 point; fort ×4 recovery, 2 points; allowance 3, one budget (categories and planet grants are chunk 07's); rally pull 2.5 per cell (the aim's key only, since #303). The pace-owning ticket re-derives them.
 - **The caste mix** is a whole percent from 0 to 100 in steps of 5, 35 by default (`TUNING.castes.soldiers`). Each step's hatched bees go to the caste short of the share until it is reached, then split at it. Soldiers are the floor of the soldier brood, workers the floor of the rest.
-- **The push** ranks the strikable front by one key, then by depth, hold and key: `wide` depth; `deposits` the least, over the shell's deposits, of the distance to one less its yield ÷ 4; `heart` the distance to Lilith's heart. With a rally marker, `TUNING.rally.pull` × the cell's distance to it is added to the key. The shares (60/25/15) and Lilith's heart always being strikable are unchanged.
+- **The aim** ranks the strikable front by one key, then by depth, hold and key: `wide` depth; `deposits` the least, over the shell's deposits, of the distance to one less its yield ÷ 4; `heart` the distance to Lilith's heart. With a rally marker, `TUNING.rally.pull` × the cell's distance to it is added to the key. The shares (60/25/15) and Lilith's heart always being strikable are unchanged.
 - **Buildings in play**: a comb cell's worth is its yield × `comb.yield` and it takes `perCell + comb.workers` workers; recovery is per cell, × `fort.recovery` on a fort's cell and the held cells beside it, and `judge` uses it; ground lost to the shell loses its building, counted as lost.
 - ~~**Deployment** is checked each step, after taking and losing ground: the plan's next kind deploys when its honey and points are free and `deploySite(state, kind)` gives a cell, at most one a step. Otherwise the plan waits on that kind; it never skips, and it cycles. A comb goes to the richest free held cell, a fort to the free hive front cell with the most push back, cells no fort covers first; ties toward the rally marker, then by key; never the Heart.~~ Replaced by #303.
 - **Every order and building action** (`setCastes`, `setPush`, `setRally`, `place`, `moveBuilding`, `takeDown`) waits for the end of focus and breathers, and is legal only when it changes something.
-- **The readouts**: `Soldiers · 35% · strike 21/s` (the strike per second now), `Push · heart · striking depth 4` (the depth of the cell taking the strike's largest share, or `nothing to strike`), `Rally · depth 5 · 2 front cells near` or `Rally · none`, and `Allowance · 3 of 3` (the points standing buildings cost; sites cost none until raised).
+- **The readouts**: `Soldiers · 35% · strike 21/s` (the strike per second now), `Aim · heart · striking depth 4` (the depth of the cell taking the strike's largest share, or `nothing to strike`), `Rally · depth 5 · 2 front cells near` or `Rally · none`, and `Allowance · 3 of 3` (the points standing buildings cost; sites cost none until raised).
 - **The buildings section** (was the build plan's) appears when honey reaches the cheapest kind's price, or once any building or site stands. The return report gains `Deployed · <n> · <kinds>` and `Buildings lost · <n> · <kinds>` after `Deposits`, each left out at zero.
 - **Save v7** filled default orders, the default plan at its first kind, no buildings, zero totals, and a soldier brood that casts the bees as they were.
 
@@ -133,11 +133,12 @@ Six, set only in tending, acting from the next played second:
   - A new attempt starts as played: nurses first, at all their room; then builders, at all their room; the share at 40%, with the box ticked.
   - **Moving bees.** In tending the player may also move bees to and from the nurses and the builders, any number at a time. A move past a caste's room is refused. A caste's number that stood at its count follows the move.
   - The author kept the numbers and the hand moves after Propylaia's round 4, since taking them away "restricts agency in a way that hurts gameplay", and asked for the share after Lilith's round 5: "A strategic split of bees during a session that's not manual has some appeal to me". In round 6 the share was never moved from 40%; until 100 minutes it set the soldiers, and from 125 the tick box did. Both stay, to be judged again in the app.
-- **Push.** It ranks the front's cells for the soldiers: `wide` takes first the cell they could strike hardest with every edge full, then the shallowest; `heart` the cell nearest her heart along the ground, then the hardest struck. `deposits` stays as written above and was not played.
-- **Rally marker.** One cell of hers, or none. The front nearest it comes first, and the push ranks the rest. Soldiers and champions follow it; nothing else does. It clears when its cell is taken. The author never set it in rounds 5 and 6; it stays as small agency (Guardrails).
-- **The build-up order.** The buildings the builders are to build up, in sequence, one level an entry. A building may stand in it for every level it lacks. An entry may be given without the honey to finish it, and taken out again at no cost. It is shown as a number on each building's row, never on the map (ADR 0018).
+- **Aim.** It ranks the front's cells for the soldiers: `wide` takes first the cell they could strike hardest with every edge full, then the shallowest; `heart` the cell nearest her heart along the ground, then the hardest struck. `deposits` stays as written above and was not played.
+- **Rally marker.** One cell of hers, or none. It clears when its cell is taken. The author never set it in rounds 5 and 6; it stays as small agency (Guardrails). *(Changed by ADR 0025, #383: it no longer layers over the aim. It is the aim's fourth choice, below.)*
+- **Aim takes the rally marker in** *(ADR 0025, #383; the order was called the push)*. The aim has four choices: `wide`, `deposits`, `heart`, `rally`. Under `rally`, soldiers, and the champions with them, take the front nearest the marker first, along the ground, and `wide` ranks the rest; under the other three the marker has no effect. Setting the marker sets the aim to `rally`; clearing it, or its cell being taken, sets an aim of `rally` back to `wide` and leaves any other aim. With no marker in effect (none set, or on Choronzon, spec 08) `rally` cannot be chosen (`mayAim`), and an aim of `rally` acts as `wide` (`aimInEffect`): the orders keep it as written, so past Choronzon the marker steers again. A save with a marker set migrates to an aim of `rally` (save version 23). The readout is `Aim · rally · striking depth 4`, the aim in effect; the separate `Rally ·` readout is gone. The Front group shows the aim as one row of four choices, `rally` with the pennant, and the map draws the marker as a pennant, in dashed line while the aim is not `rally`.
+- **The build-up order.** The buildings the builders are to build up, in sequence, one level an entry. A building may stand in it for every level it lacks. An entry may be given without the honey to finish it, and taken out again at no cost. It is shown on each building's row, never on the map (ADR 0018): its turn as a tag after its name (`1st`), and its levels as a bar of segments, one a level (#386, #388).
 - **Walls to keep.** *(Lilith's prototype.)* How many walls the hive keeps on each of its cells of the front (spec 02, Push back): every wall a cell can hold, by a tick box that is on to begin with, or a number the player names when it is off. The number is one for the whole hive. *(Played as the number alone, which the author kept forgetting to raise when a chandlery level stood; the tick box is the author's decision on round 6 and is not played.)*
-- **Champions' training.** *(Lilith's prototype.)* A tick box, on to begin with: in a session the hive trains a champion whenever an armoury has room, the honey in hand covers the price and there is a soldier, after the scaffolds are paid. In tending the hive trains none by itself, so the honey there is the player's to plan with, and `Train` trains one by hand. *(Played by hand alone: room for a champion stood unfilled for 133 of 209 minutes. The tick box is the author's decision on round 6 and is not played. Round 6's log run again with it falls about 24 minutes sooner.)*
+- **Champions' training.** *(Lilith's prototype.)* A tick box, on to begin with: in a session the hive trains a champion whenever an armoury has room, the honey in hand covers the price and there is a soldier, after the scaffolds are paid. In tending the hive trains none by itself, so the honey there is the player's to plan with, and the Champions row's button trains one by hand (drawn since #388 as a plus, honey's mark and the price; it is named `Train a champion for 450 honey`). *(Played by hand alone: room for a champion stood unfilled for 133 of 209 minutes. The tick box is the author's decision on round 6 and is not played. Round 6's log run again with it falls about 24 minutes sooner.)*
 
 ### Building kinds
 
@@ -154,7 +155,7 @@ Five from the first tending. The nectary stays ♀'s grant (spec 07). The fort a
 - **A building costs points of the allowance and no honey.** *(Author's decision, 2026-12-15.)* The honey prices above, and Settled's "Prices are flat", are struck.
 - **A building takes its cell from the workers**: a held cell with a building holds none, a comb's apart. Never the Heart. *(Author's decision: "displacing workers is an interesting tradeoff".)*
 - **Moving** a standing building stays free, and it keeps its level and the work done on its next.
-- **The champions.** *(Changed by Lilith's prototype, round 6.)* A champion is trained from a soldier for honey: 250, and ×1.8 for each champion the hive has. The armouries have room for one a level in all, wherever they stand. They go together, by themselves, to where the push points: of the held cells beside the push's first cell, the one whose warmth reaches the most of that cell's edges. Each edge of the cell they stand on, and of the held cells beside it, takes one more soldier for each champion. An edge into a close elite takes none of them. When an armoury stands down or is taken down, the champions past the room left are soldiers again, and the honey is not returned. The champion replaced Propylaia's round 3 armoury that had to stand at the front, which the author found "a bit clunky" to move.
+- **The champions.** *(Changed by Lilith's prototype, round 6.)* A champion is trained from a soldier for honey: 250, and ×1.8 for each champion the hive has. The armouries have room for one a level in all, wherever they stand. They go together, by themselves, to where the aim points: of the held cells beside the aim's first cell, the one whose warmth reaches the most of that cell's edges. Each edge of the cell they stand on, and of the held cells beside it, takes one more soldier for each champion. An edge into a close elite takes none of them. When an armoury stands down or is taken down, the champions past the room left are soldiers again, and the honey is not returned. The champion replaced Propylaia's round 3 armoury that had to stand at the front, which the author found "a bit clunky" to move.
 - **The chandlery.** *(Lilith's prototype, rounds 5 and 6.)* It raises what every cell can hold, so its place never matters to the front. The author, on a building that would raise it only for cells near by: "a max for a cell dependent on placement feels weird to me".
 - **No building's place matters to the front.** *(Author's decision, Lilith's rounds 4 and 5.)* "Having these required things needing to be on the front seems like an anti-pattern", since buildings can't be moved while a session runs. The author does not want adjacency for the front.
 - **The fort is retired.** *(Author's decision, 2026-12-18, after the prototypes; not played.)* It quickened a recovery the hive's cells no longer have, and it had to stand at the front (ADR 0023). The chandlery is the building that helps the hive hold. The Unwalled vow no longer names it (spec 06).
@@ -174,6 +175,51 @@ Five from the first tending. The nectary stays ♀'s grant (spec 07). The fort a
 - **A building on a cell she takes back stands down to a site.** It keeps its level and its points, leaves the build-up order, and rises again at its level when the hive retakes the cell. Nurses or builders past the room left become workers. *(Played in Lilith's rounds 3 to 6; in rounds 5 and 6 no cell was lost, so it was seen only in the scripts. Round 2's rule, that a building keeps its ground, was dropped: it "encourages ending a session early to move a building".)*
 - **Temenos is left with nothing to pay** once a building costs no honey. What it gives instead is open (spec 06).
 
+### Made exact: buildings on points, levels and champions (#342)
+
+What #342 built, exactly. The rules above bind; this pins the numbers, names and choices the text left open.
+
+**`TUNING`** (`src/engine/tuning.ts`):
+
+| Row | Value | What |
+|---|---|---|
+| `allowance` | 1 | The allowance's base |
+| `strength.point` | 1,225, ×2.2 | A point's honey on Lilith, × the shell's prices (Propylaia 700) |
+| `nursery` | 1 point, 3 levels, room 3 | Nurses' room a level |
+| `lodge` | 1 point, 3 levels, room 4 | Builders' room a level, beyond the hive's own `builders.room` |
+| `armoury` | 1 point, 3 levels, room 1 | Champions' room a level |
+| `comb` | 1 point, 1 level, ×3, +2 workers | As before, with no honey price |
+| `nectary` | 1 point, 1 level, ×1.5 | ♀'s grant, as before, with no honey price |
+| `raising` | work 300, 900; honey 600, 2,400; stretch 30 s; 2 builders | A building's levels 2 and 3 |
+| `champions` | 250, ×1.8 | A champion's honey, for each the hive has; the same on every shell until the pace ticket |
+
+The fort and the spur are gone, with their rows, their Grimoire entries and the old Unwalled rule (`forbids`): until #349 the vow binds the bounty alone, since no cell has walls before #344. ♂'s level 1 grants nothing until #349 gives it a champion's room.
+
+**Actions** (each waits for tending): `place {kind, cell}` (refused without its points free); `moveBuilding` and `takeDown` as before; `orderLevel {cell}` (one entry for the building on `cell`, refused past its top level counting the entries it has); `unorderLevel {cell}` (its last entry out, free); `setTraining {on}` (the tick box); `train` (one champion by hand, refused without room, honey or a soldier). `buyPoint` stays.
+
+**The state**: `buildingLevels` beside `buildings`, by cell: a building or site not listed stands at level 1 with no work toward the next. It moves with its building and is dropped when it is taken down. `orders.buildUp` is the build-up order, a list of cell keys, one an entry; `orders.train` the tick box. `hive.champions` counts the champions, whole bees out of the pool of workers and soldiers; `hive.raising` whether the builders are at the head building in a stretch.
+
+**Chosen where the text was open:**
+
+- **Room** comes from the buildings' levels wherever they stand: nurses 3 a nursery level, builders 4 and 4 a lodge level, champions 1 an armoury level. A nurse or a lodge builder works at its building's cell's warmth; the warmest places are filled first, and the hive's own four builders, at 1, before any lodge's. Craft (#343) quickens every builder alike (`builderWork`).
+- **The build-up order's builders** are the fastest one or two; the honey they need is checked after the second's harvest. The order loses its head entry when the level is done, and an entry whose building was taken down or moved is moved with it or dropped.
+- **A building's cell holds no workers** (a comb's apart, nectary's included); builders still build up its cell's level, since its warmth carries on.
+- **A site** is raised at most one a second, the nearest the Heart first, at the level it holds (1 unless it stood down, #344).
+- **Champions stand** beside the aim's first cell (the strike's order), the held cell whose warmth reaches most of that cell's edges, by the sum of their warmths, then warmth, then key. Each edge from that cell or a held cell beside it takes one more soldier for each champion, an edge into a close elite none (`championEdges`). The strike across the edges adds it to each edge's cap once its lead is read (`StrikeInput.extra`, `championsAt`), and the soldiers' room and the cap on soldiers count it.
+- **Auto-training** comes last in a second but for raising a site, with `castes` read after the strike; a champion is trained only from a soldier, by hand or by itself.
+- **Temenos** pays for nothing: a save that holds it keeps its mark, and placement never reads it.
+- **Saves**: version 17 (`withBuildingPoints`, after #343's version 16), a stop-gap until #350: forts and spurs, standing or marked, are dropped and the counts by kind recast; no levels, an empty build-up order, training on, no champions.
+
+
+### Made exact: the chandlery, the walls to keep and standing down (#344)
+
+What #344 built here (the rules are spec 02's **Made exact: push back**):
+
+- **The chandlery** is a kind of 1 point and 3 levels, held only on a shell that sends husks (`kindsHeld`), between the comb and the nectary in the buildings section. Each of its levels, wherever it stands, raises the walls every cell can hold by 1 and the walls a cell just taken starts with by 1. Its cell holds no workers, as every building's. The plain player places it fourth on such a shell (`src/pace/cycle.ts`, `WALLED_LIST`), on the warmest held cell its rule finds (`src/pace/sites.ts`).
+- **Walls to keep** is `orders.keep`, every wall to begin with; `setKeep` waits for tending. In the Wax section a tick box keeps every wall; unticked, the number starts at what a cell can hold now and steps by −/+ from 0. A number above what a cell can hold keeps all it can.
+- **Standing down**: a building on a cell she takes back becomes a site at its level, its work in progress kept, and leaves the build-up order; nurses, builders and champions past the room left are workers and soldiers again, the champions' honey not returned. It rises at its level when the hive retakes the cell.
+- **Saves**: version 18 (`withPushBack`) counts no chandlery deployed or lost in an older save.
+
 ### Guardrails, as revised
 
 - ~~**Each tending has a building decision worth revisiting.** As the front moves, the best cell for a fort moves with it …~~ **Each tending has a building decision worth making**: a point to buy, a kind to choose, a cell to give up, a level to order. **No building has to be moved to stay useful**, and none has to stand on the front (Building kinds). *(In round 3 the armoury had to stand at the front, and the author found it "a bit clunky" to move. From round 4 no building was moved, and the author did not remark on it.)*
@@ -182,7 +228,7 @@ Five from the first tending. The nectary stays ♀'s grant (spec 07). The fort a
 
 ### Not settled by the prototype
 
-- ~~**Disclosure.**~~ Settled on 2026-12-18 (`philosophy.md`, Disclosure): a control appears when the thing it acts on exists. The first screen holds philosophy's seven things and two more, the Buildings section (there is a point to place) and Strength (160 honey covers a level). The nurses' row appears when a nursery stands, the champions' line when the hive has room for one, the build-up order when a building stands. The wax section, her alarm, wax processing and the chandlery are not shown on Propylaia: they first appear on a shell whose heart sends husks. Hekate's line names each as it appears (ADR 0020).
+- ~~**Disclosure.**~~ Settled on 2026-12-18 (`philosophy.md`, Disclosure): a control appears when the thing it acts on exists. The first screen holds philosophy's seven things and two more, the Buildings section (there is a point to place) and Strength (160 honey covers a level). The nurses' row appears when a nursery stands, the champions' line when the hive has room for one, the build-up order when a building stands. The wax section, her alarm, wax processing and the chandlery are not shown on Propylaia: they first appear on a shell whose heart sends husks. Hekate's line names each as it appears (ADR 0020). Built by #346 (`src/engine/disclosure.ts`, `src/ui/disclosure.ts`): what the page has disclosed is kept while it is open, so a control whose thing goes (a nursery taken down, an armoury lost) stays in its place, empty, as a section does; reopened, the page discloses what exists then.
 - **The readouts, the actions' names and the save's version** are made exact with the build's tickets.
 - **An attempt in progress when the tended hive arrives begins again** on the same shell, with everything permanent untouched (planet time, habits and history, royal jelly, Queen powers, achievements, shells defeated, vows fulfilled), and one plate says so, once. *(Author's decision, 2026-12-18.)* A half-played hive is not migrated onto warmth and walls: that would invent state nobody played.
 - **The Goal's** `Place a comb on a deposit` stands until then.
@@ -191,13 +237,29 @@ Five from the first tending. The nectary stays ♀'s grant (spec 07). The fort a
 
 - **Late in an attempt there is less and less to buy.** Round 6 ended with 143,787 honey unspent, every building at its top level and a point at 305,559. The level caps stay; the author wants them looked at again for the game (`parked.md`).
 - **Housing.** No limit on the bees *(author's decision, 2026-12-18)*: the ground's room already limits what workers can do, and round 6 ended with 432 bees, 20 of them workers with no ground. Food is not adopted.
-- **Sites paid in points alone, the allowance as a budget, and `deposits` as a push** were in the prototype and never used by the author.
+- **Sites paid in points alone, the allowance as a budget, and `deposits` as an aim** were in the prototype and never used by the author.
 - **Buildings on Lilith**: the author placed a nursery, a chandlery, three armouries, two lodges and a comb, with seven points bought.
 
 ### The plain player
 
 Proposed, and made exact with the build (ADR 0019: each a rule a person follows without searching). It keeps the caste mix it starts with. In each tending it buys a point whenever the honey covers one and places the next of armoury, nursery, lodge, in turn; puts every building into the build-up order; and spends the rest on the cheapest strength level. Which cell it places on is settled with the build. A scripted player much like it took Propylaia at 93 played minutes in 25-minute sessions and at 101 in 50-minute ones, and without the build-up order at 86 and 105. On Lilith it also places a chandlery, fourth, leaves the share at 40% with both tick boxes on, and keeps every wall: a scripted player like it took her at 184 played minutes in 25-minute sessions with one cell lost, and at 210 in 50-minute ones; one that placed no chandlery took 304 and lost 34 cells, and one that trained no champion never took her.
 
+### Made exact: the plain player (#352)
+
+The pace runner's player for the tended hive (`src/pace/cycle.ts`, `buy.ts`, `sites.ts`), each rule one a person follows without searching (ADR 0005, ADR 0019). It plays 50-minute sessions on its seven habits in turn, each followed by its banked breather in full.
+
+- **The caste mix it starts with**, never changed: nurses first, at all their room, then builders, at all their room; the soldiers' share at 40%, no more soldiers than the front can use. The aim stays `wide`; it sets no rally marker.
+- **Every wall kept and champions trained by the hive**: both tick boxes stay on, as a new attempt starts.
+- **Each tending, the first of an attempt among them**, before its first session: it buys an allowance point whenever the honey covers one, again and again; then puts every level each standing building lacks into the build-up order, in the order they stand; then spends the rest of the honey on strength, one level at a time, the cheapest level each time, a tie going to the panel's order (foragers, craft, stingers, brood, wax processing), until the honey covers none. It plays nothing forward and compares no purchases. *(#352. It replaces #321's buying, which played a copy forward for each purchase and bought at most two a tending: no person does that, and the tended hive's strength is small levels that spend the rest.)*
+- **The kinds it places in turn**, as a session begins and as far as the free points go: an armoury, a nursery, a lodge; a chandlery fourth on a shell that sends husks (Lilith on); and once ♀ grants it, a nectary last. Where it stands in the list is the buildings standing and sites marked so far. A kind its rule finds no cell for (a nectary with no held deposit beside free ground) is passed over for the next in the list that has one. Until the nectary stands, it keeps a point free for it: at an attempt's start no deposit is held to set it beside. It places no comb.
+- **Which cell it places on** (`siteFor`), always on held ground, so each stands at once: a nursery, lodge, armoury or chandlery on the poorest free held cell, then the warmest (plain ground near the Heart: their bees work at its warmth, and a building takes its cell from the workers); a nectary on the free plain cell beside the most held deposits, then the richest; never the Heart or her heart, nor a cell a building stands or a site is marked on; ties by key.
+- **Between attempts** it swarms in the tending after a shell falls, climbs to the next shell up, takes no vow, and buys Queen powers cheapest first until none is affordable (spec 06).
+
 ## Pace targets
 
-The plain player sets default orders, marks sites from its list `comb · fort · comb` (**Placement and sites**, The plain player), and moves a fort to the front's hardest cell in each tending. First deployment within the first session (`progression-map.md`); a building placed standing (Temenos's) counts as a deployment (#308, the author's decision). Lilith may still not fall without chunk 05.
+*Rewritten by #352 for the tended hive's plain player (**Made exact: the plain player (#352)** above). It replaces the targets written for the build plan, the fort and its move.*
+
+- **First deployment within the first session** (`progression-map.md`): the plain player places its first building standing at its first tending, so it comes in the first minute of every attempt.
+- **Every building it places is used**: the nectary, once granted, is deployed in some attempt (spec 07, Pace runner). A building placed standing counts as deployed, as it does for the first deployment.
+- **Propylaia and Lilith are set by play** (ADR 0019): the runner pins the plain player's falls on them and judges them only by the hard checks, no flat stretch over 3 hours, no flicker, a fall on every seed. Their soft targets (first ground, deployment and deposit in the first session, the early level, a level in most tendings) are reported, not judged.
+- Past Lilith every shell falls within its band (`progression-map.md`, The ladder) with the plain player, derived by ADR 0005's method (#352).
