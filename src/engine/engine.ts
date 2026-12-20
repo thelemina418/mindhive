@@ -21,7 +21,7 @@ import { orderLevel, unorderLevel } from './build-up';
 import { setTraining, train } from './champions';
 import { setKeep } from './walls';
 import { raiseComb } from './combs';
-export { alarm, alarmReadout, frontWalls, keepReadout, mayKeep, scaffoldNow, showsWalls, wallsCapNow, type AlarmReadout, type FrontWalls } from './walls';
+export { alarm, alarmTop, alarmReadout, frontWalls, keepReadout, mayKeep, scaffoldNow, showsWalls, wallsCapNow, type AlarmReadout, type FrontWalls } from './walls';
 export { DISCLOSED, disclosedNow, HEKATE_LINES, HEKATE_TOPICS, hekateLines, type Disclosed, type HekateLine, type HekateTable, type HekateTopic } from './disclosure';
 import { scout, swarm } from './swarm';
 import { setKit } from './kit';
@@ -59,7 +59,7 @@ export { permits, waitsFor, type Intent, type Permit, type Wait } from './permit
 export { almanac, almanacNow, dayView, type Almanac, type AlmanacDay, type AlmanacHabit, type AlmanacRow, type AlmanacStats, type DayBlock, type DayView, type LocalDay } from './almanac';
 export { levelOf, levelProgress, levelThreshold, planetLevel, type LevelProgress } from './levels';
 export { gather, grantableKinds, grantName, isPropolis, optionsHeld, planetReadout, showsPlanets, type Grant, type OptionsHeld, type Option, type PlanetReadout } from './options';
-export { blessing, BLESSING_EFFECT, breatherRate } from './blessings';
+export { blessing, BLESSING_EFFECT, breatherRate, huskPace, ownPlanet } from './blessings';
 export { ACHIEVEMENT_NAME, achievementFactor, achievementReadout, achievementsHeld, type AchievementId, type AchievementReadout, type AchievementRow, type Rate } from './achievements';
 export { attunablePlanets, attuningTo, isIntention, mayReattune, mayRestore, nameTaken, nextHabitId } from './habits';
 export { bankedFor, elapsedSeconds, pastPlanSeconds, plannedBegin, plannedBreather, plannedEndReached, remainingSeconds, secondsToAnnouncedEnd, sessionBreather } from './focus';

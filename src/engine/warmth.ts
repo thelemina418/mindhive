@@ -24,13 +24,24 @@ export interface Warmth {
   readonly from: ReadonlyMap<string, string>;
 }
 
+/** What carries the warmth further or adds to it (spec 07, as revised): the loss across each held cell ÷ `kept` (☉'s blessing), and each cell's warmth × `at` (☉'s talismans there). */
+export interface Glow {
+  readonly kept: number;
+  readonly at: (key: string) => number;
+}
+
+/** No blessing and no talisman on the warmth. */
+export const NO_GLOW: Glow = { kept: 1, at: () => 1 };
+
 /**
  * The Heart's warmth over the held ground of `cells`: 1 at the Heart, and
  * on each held cell the most any way through held ground gives it, each
- * cell on the way, itself included, passing on `levels.carry` at its level.
- * Every carry is below 1, so the warmest cells are settled first; ties by key.
+ * cell on the way, itself included, passing on `levels.carry` at its level,
+ * its loss ÷ `glow.kept`. Every carry is below 1, so the warmest cells are
+ * settled first; ties by key. Each cell's warmth is then × `glow.at`, which
+ * adds to that cell's own and is not passed on.
  */
-export function warmthOf(shell: Shell, cells: Cells, levels: CellLevels): Warmth {
+export function warmthOf(shell: Shell, cells: Cells, levels: CellLevels, glow: Glow = NO_GLOW): Warmth {
   const of = new Map<string, number>([[HEART, 1]]);
   const from = new Map<string, string>();
   const done = new Set<string>();
@@ -42,7 +53,7 @@ export function warmthOf(shell: Shell, cells: Cells, levels: CellLevels): Warmth
     done.add(k);
     for (const n of neighbours(shell, k)) {
       if (n === HEART || done.has(n) || cells[n]?.side !== 'hive') continue;
-      const w = of.get(k)! * TUNING.levels.carry[levelIn(levels, n)]!;
+      const w = of.get(k)! * (1 - (1 - TUNING.levels.carry[levelIn(levels, n)]!) / glow.kept);
       if (w > (of.get(n) ?? 0) + 1e-12) {
         of.set(n, w);
         from.set(n, k);
@@ -50,7 +61,8 @@ export function warmthOf(shell: Shell, cells: Cells, levels: CellLevels): Warmth
       }
     }
   }
-  return { of, from };
+  if (glow.at === NO_GLOW.at) return { of, from };
+  return { of: new Map([...of].map(([k, w]) => [k, w * glow.at(k)])), from };
 }
 
 /** A held cell's warmth in `warmth`: 0 where the Heart's doesn't reach. */

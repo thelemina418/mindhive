@@ -296,6 +296,8 @@ export const TUNING = {
     { planet: 'Sun', level: 8, grant: { type: 'propolis', propolis: 1 } },
     { planet: 'Saturn', level: 5, grant: { type: 'propolis', propolis: 1 } },
   ] as readonly Option[],
+  /** A blessing's step, and its talismans', × this during a focus session of its planet's habit (ADR 0022, *provisional*). */
+  own: 1.5,
   /**
    * The blessings (spec 07, Settled): each planet's factor is
    * `1 + step × level` on the one rate it acts on (`blessings.ts`).

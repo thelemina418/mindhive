@@ -23,12 +23,12 @@ import {
   neighbours,
   rallyInEffect,
   shellOf,
-  startToHer,
   stepShare,
   TOP_LEVEL,
   strikePlanOf,
   TUNING,
-  vowAlarm,
+  huskPace,
+  alarmTop,
   warmth,
   warmthAt,
   type BuildingKind,
@@ -145,6 +145,7 @@ export function readMap(state: GameState, still = false): MapReading {
   const struck = new Map(plan.front.map((c) => [c.key, c]));
   const rally = rallyInEffect(state);
   const flying = shell.husks === null ? [] : state.husks.flying;
+  const pace = huskPace(state);
   const champions = bees(state).champions;
   const championPost = champions > 0 ? (championPostNow(state) ?? HEART) : null;
   const posted: ReadonlyMap<string, Readonly<Record<Caste, number>>> = counts(state);
@@ -196,10 +197,10 @@ export function readMap(state: GameState, still = false): MapReading {
     edges: plan.front.flatMap((c) => c.edges.map((e) => ({ from: e.from, to: c.key, soldiers: e.soldiers, may: e.may }))),
     husks: flying.map((h) => {
       const whole = Math.max(1, Math.round(shell.husks!.fly * distance(shell, herHeart, h.target)));
-      return { id: `${h.target}@${state.hive.played + h.left}`, target: h.target, left: h.left, along: huskAlong(h.left, whole, share) };
+      return { id: `${h.target}@${Math.round(state.hive.played + h.left / pace)}`, target: h.target, left: h.left, along: huskAlong(h.left, whole, share) };
     }),
-    // The steps her alarm can reach: one a cell nearer her heart, past Vigil's start (spec 06, Vows in levels).
-    alarm: sends && cells[herHeart]?.side === 'shell' ? { steps: alarm(state), of: Math.max(0, startToHer(shell) - 1) + vowAlarm(state.vows), due: Math.max(0, state.husks.next) } : null,
+    // The steps her alarm can reach: a step for each cell (× ☿'s blessing) nearer her heart, past Vigil's start (spec 06, Vows in levels).
+    alarm: sends && cells[herHeart]?.side === 'shell' ? { steps: alarm(state), of: alarmTop(state), due: Math.max(0, state.husks.next) / huskPace(state) } : null,
     plan,
     posts: posted,
   };

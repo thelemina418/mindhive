@@ -48,7 +48,7 @@ describe('the return report (spec 03, The return report)', () => {
       { kind: 'header', name: '60 min of focus', value: 'Writing', detail: null },
       { kind: 'ground', name: 'Ground', value: '4 → 10', detail: '+6 taken' },
       { kind: 'deposits', name: 'Deposits', value: '+1', detail: '×4' },
-      { kind: 'honey', name: 'Honey', value: '+5\u2009101', detail: 'made' },
+      { kind: 'honey', name: 'Honey', value: '+5\u2009072', detail: 'made' },
       // 3,600 s at 1/300 bees/s: 12 more, 12 → 24; the builders want all their room, 4, and had 2.
       { kind: 'bees', name: 'Bees', value: '+12', detail: '24 · 2 builders · 10 workers and soldiers' },
       { kind: 'levels', name: 'Levels', value: '+18', detail: 'cells built up' },

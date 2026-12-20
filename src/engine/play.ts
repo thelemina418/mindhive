@@ -32,7 +32,8 @@ import { scattered } from './rally';
 import { complete, defeat } from './ladder';
 import { reliquariesOf, takeReliquaries } from './reliquaries';
 import { afterFall } from './after-fall';
-import { harvesting, rateFactor } from './blessings';
+import { harvesting, rateFactor, recoveryDivided } from './blessings';
+import { swayOf } from './sway';
 import { optionsHeld } from './options';
 import { builderWork, honeyPerWorker, strikePerSoldier, waxPerWorker } from './strength';
 import { alarmOf, byWaxIn, chandleryLevels, flown, huskTakes, laid, layersIn, layersOn, scaffolded, struckable, struckWalls, takenWalls, wallsCap, wallsKept, wallsOn, waxGained, type Laying } from './husks';
@@ -101,7 +102,8 @@ function playMs(state: GameState, ms: number): GameState {
   let ladder = state.ladder;
   let jelly: Num = state.jelly;
   const honeyBlessed = harvesting(state);
-  const expansion = rateFactor(state, 'Mercury');
+  const expansion = recoveryDivided(state);
+  const sway = swayOf(state);
   const hatching = rateFactor(state, 'Jupiter');
   let { brood, builders, nurses, champions, raising, played, gained, lost, cellsTaken, cellsLost, fellAt } = state.hive;
   // The cells that changed hands, each with the step it happened at: kept for the session's line.
@@ -133,7 +135,7 @@ function playMs(state: GameState, ms: number): GameState {
   // The planets' champions' room (♂'s level 1) holds for the play, as the blessings do.
   const granted = optionsHeld(state).champions;
   let room: Room = roomIn(shell, cells, levels, buildings, buildingLevels, state.combs, 0, granted);
-  let warm: Warmth = warmthOf(shell, cells, levels);
+  let warm: Warmth = warmthOf(shell, cells, levels, sway.glow);
   let lead: string | null = null;
   let rates: number[] = [];
   // The builders' posts on cells: all of them, or those the build-up order's stint leaves.
@@ -170,16 +172,16 @@ function playMs(state: GameState, ms: number): GameState {
     front = frontOf(shell, cells);
     worked = shellCells(shell, cells, front, state.vows, expansion);
     room = roomIn(shell, cells, levels, buildings, buildingLevels, state.combs, 0, granted);
-    warm = warmthOf(shell, cells, levels);
+    warm = warmthOf(shell, cells, levels, sway.glow);
     way = wayToFront(shell, cells, warm, front);
-    lead = strikeOrder(shell, cells, { aim: orders.aim, rally: scattered(state) ? null : rally, levels })[0] ?? null;
+    lead = strikeOrder(shell, cells, { aim: orders.aim, rally: scattered(state) ? null : rally, levels, glow: sway.glow })[0] ?? null;
     posted();
     nursed();
     onKey = new Map(worked.map((c) => [c.key, c]));
     plan = null;
     workers = -1;
     if (table === null) return;
-    alarm = alarmOf(shell, cells, state.vows);
+    alarm = alarmOf(shell, cells, state.vows, sway.alarmStep);
     cap = wallsCap(buildings, buildingLevels);
     kept = wallsKept(orders.keep, cap);
     chandleries = chandleryLevels(buildings, buildingLevels);
@@ -270,7 +272,7 @@ function playMs(state: GameState, ms: number): GameState {
       for (const key of taken) changes.push({ step: played, won: true, cell: key });
       // Each starts with walls for one husk as her alarm now stands, and one more a chandlery level, full (spec 02, Push back).
       if (table !== null) {
-        const start = takenWalls(table, alarmOf(shell, cells, state.vows), cap, chandleries);
+        const start = takenWalls(table, alarmOf(shell, cells, state.vows, sway.alarmStep), cap, chandleries);
         for (const key of taken) walls = { ...walls, [key]: start };
       }
       // The rally marker clears when its cell is taken (spec 04, The tended hive, Orders).
@@ -325,7 +327,7 @@ function playMs(state: GameState, ms: number): GameState {
     }
     // Her husks: one sent when due, toward the cell with the least wax; each that arrives strikes once.
     if (table !== null) {
-      const flight = flown(shell, husks, table, alarm, byWax()[0]);
+      const flight = flown(shell, husks, table, alarm, byWax()[0], sway.huskPace);
       husks = flight.husks;
       for (const target of flight.arriving) {
         const now = byWax();

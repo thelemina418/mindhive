@@ -18,7 +18,8 @@ import { builderRates, nursing } from './workplaces';
 import { stintOn } from './build-up';
 import { championsAt, championsAtWork } from './champion-post';
 import { quickening } from './queen';
-import { harvesting, rateFactor, type Harvesting } from './blessings';
+import { harvesting, rateFactor, recoveryDivided, type Harvesting } from './blessings';
+import { glowOf } from './sway';
 import { TUNING } from './tuning';
 import { vowBrood } from './vows';
 import type { Buildings, CellLevels, Combs, GameState, Queen, Strength, Vows } from './state';
@@ -38,12 +39,12 @@ export interface Post {
 
 export { bees };
 
-/** The strike now (`strikePlan`): the hive's soldiers on the front, at the warmth over its ground, with the stingers of `strength` (the hive's own unless given), ♂'s blessing, the champions' room beside the lead (`championsAt`), and her recovery as the vows and ☿ leave it. */
+/** The strike now (`strikePlan`): the hive's soldiers on the front, at the warmth over its ground, with the stingers of `strength` (the hive's own unless given), ♂'s blessing, the champions' room beside the lead (`championsAt`), and her recovery as the vows and Apertum leave it. */
 export function strikePlanOf(state: GameState, strength: Strength = state.strength): StrikePlan {
   const shell = shellOf(state);
   const cells = state.map.cells;
   const vows = state.vows;
-  const expansion = rateFactor(state, 'Mercury');
+  const expansion = recoveryDivided(state);
   const w = warmth(state);
   return strikePlan(shell, cells, bees(state).soldiers, {
     warmth: w,
@@ -61,12 +62,12 @@ export const strikes = (state: GameState): Record<string, number> => struckIn(st
 
 /**
  * A shell cell's recovery per second now: a share of its full hold, × a
- * mending elite's beside it, under the vows the attempt is bound to, ÷ ☿'s
- * blessing, and less where it is harried.
+ * mending elite's beside it, under the vows the attempt is bound to, ÷
+ * Apertum's, and less where it is harried.
  */
 export function shellRecoveryOn(state: GameState, key: string): number {
   const harried = strikePlanOf(state).front.find((c) => c.key === key);
-  return harried?.recovery ?? shellRecovery(shellOf(state), state.map.cells, key, state.vows, rateFactor(state, 'Mercury'));
+  return harried?.recovery ?? shellRecovery(shellOf(state), state.map.cells, key, state.vows, recoveryDivided(state));
 }
 
 /** A held cell as workers take posts on it: its worth, what a worker makes there in `honeyPerWorker`s, and how many workers it takes (its room). */
@@ -79,8 +80,8 @@ export interface Worked {
 /**
  * The held cells in the order workers take posts (spec 02, The tended hive,
  * Each step 2): worth most first, then the nearest the Heart, then by key. A
- * cell is worth its yield × `1 + levels.honey × level`, × ☉'s blessing
- * (`honey.harvest`), and a deposit × ♀'s too (`honey.deposits`); the yield
+ * cell is worth its yield × `1 + levels.honey × level`, × the achievements on
+ * the harvest (`honey.harvest`, Iterum's), and a deposit × ♀'s too (`honey.deposits`); the yield
  * itself never changes. It takes workers up to its room (`workersRoom`). A
  * deposit is worth × its comb's `combHoney` more (spec 04, Combs and
  * propolis), and × `nectary.honey` more beside a nectary (`nectaryHoney`, spec 07).
@@ -176,7 +177,7 @@ export function posts(state: GameState): Readonly<Record<string, Post>> {
 }
 
 /** The warmth over the hive's held ground now. */
-export const warmth = (state: GameState): Warmth => warmthOf(shellOf(state), state.map.cells, state.levels);
+export const warmth = (state: GameState): Warmth => warmthOf(shellOf(state), state.map.cells, state.levels, glowOf(state));
 
 /** Where the hive's builders work now: at the build-up order's first building while the honey keeps them there (`stintOn`), and the rest building up cells (`builderPosts`), on the way to the front first. */
 export function buildersNow(state: GameState): BuilderPost[] {

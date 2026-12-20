@@ -13,7 +13,7 @@ import { depthOf, distance, heartOf, neighbours, type Cell } from './map';
 import { edgeCap } from './elites';
 import { byKey, frontOf } from './front';
 import { TUNING } from './tuning';
-import { warmthAt, warmthOf, type Warmth } from './warmth';
+import { warmthAt, warmthOf, type Glow, type Warmth } from './warmth';
 import type { Shell } from './shells';
 import type { Aim, CellLevels } from './state';
 
@@ -151,8 +151,10 @@ export interface Sights {
   readonly aim: Aim;
   readonly rally: string | null;
   readonly levels?: CellLevels;
+  /** What carries the warmth further (`Glow`): none when absent. */
+  readonly glow?: Glow;
 }
 
 /** The front cells of `cells` in the aim's order (`strikePlan`'s, every edge full): the first is the cell the aim points at. */
-export const strikeOrder = (shell: Shell, cells: Cells, { aim, rally, levels = {} }: Sights): string[] =>
-  ranked(shell, cells, edgesOf(shell, cells, warmthOf(shell, cells, levels), frontOf(shell, cells), 1), aim, rally).map((c) => c.key);
+export const strikeOrder = (shell: Shell, cells: Cells, { aim, rally, levels = {}, glow }: Sights): string[] =>
+  ranked(shell, cells, edgesOf(shell, cells, warmthOf(shell, cells, levels, glow), frontOf(shell, cells), 1), aim, rally).map((c) => c.key);

@@ -84,7 +84,7 @@ describe('the planet row (spec 07, UI)', () => {
     const app = play({ Sun: 6 * 3600, Moon: 4.5 * 3600 });
     row(app.root)!.querySelectorAll('button')[3]!.click();
     app.draw();
-    expect(inspector(app.root)).toEqual(['Sun · level 3 · no habit', 'To level 4 · 6 / 9 h', 'Blessing · harvest ×1.03', 'Next · level 6 · propolis +1', 'Granted · propolis +1 from level 3']);
+    expect(inspector(app.root)).toEqual(['Sun · level 3 · no habit', 'To level 4 · 6 / 9 h', 'Blessing · warmth ×1.03', 'Next · level 6 · propolis +1', 'Granted · propolis +1 from level 3']);
     // The planet's symbol on the plate, and behind the card: drawing only, the heading names it.
     expect([...app.root.querySelectorAll('.inspector[data-side="planet"] :is(.plate, .ghost)[aria-hidden="true"]')].map((e) => e.textContent)).toEqual(['☉', '☉']);
     expect(app.root.querySelector<HTMLElement>('.inspector .meter i')!.style.width).toBe('66.7%');

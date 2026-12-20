@@ -18,7 +18,7 @@ export interface ShellCell {
   hold: number;
 }
 
-/** The shell cells a play works on: the front, and every shell cell recovering, at the recovery a mending elite, `vows` and ☿'s blessing (`expansion`) leave it. */
+/** The shell cells a play works on: the front, and every shell cell recovering, at the recovery a mending elite, `vows` and Apertum (`expansion`) leave it. */
 export function shellCells(shell: Shell, cells: Readonly<Record<string, Cell>>, front: readonly string[], vows: Vows, expansion: number): ShellCell[] {
   const onFront = new Set(front);
   const out: ShellCell[] = [];
