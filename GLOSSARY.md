@@ -435,7 +435,7 @@ A planet's hive-wide effect in its domain, always on and never chosen: one rate 
 _Avoid_: Buff, aura, bonus, talisman (that is placed)
 
 **Talisman**:
-A planet's mark the player places on a held cell in tending, acting in its planet's domain on that cell and the cells beside it, on top of its blessing. Paid for with the planet's own points, which its level grants. Each planet has a few, each different: one that costs more points does something its cheaper ones together can't (a 2-point talisman is one rule on its area), and cheaper ones stack where they overlap.
+A planet's mark the player places on a held cell in tending, acting in its planet's domain on that cell and the cells beside it, on top of its blessing. Paid for with the planet's own points, which its level grants. Each planet has a few, each different: one that costs more points does something its cheaper ones together can't (a 2-point talisman is one rule on its area; a 3-point one, one a planet, makes its cell a place the rest of the hive or the shell answers to), and cheaper ones stack where they overlap.
 _Avoid_: Glyph (a system the rewrite cut), sigil (a shell's mark), charm, rune, totem
 
 **Option**:
