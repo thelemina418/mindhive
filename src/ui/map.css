@@ -276,7 +276,7 @@
   stroke-linecap: butt;
 }
 
-:is(.map, .map-key) .building.site :is(path, circle) {
+:is(.map, .map-key) :is(.building.site, .building.comb.lost) :is(path, circle) {
   stroke-width: 0.42;
   stroke-linecap: butt;
   stroke-dasharray: 0.85 0.7;

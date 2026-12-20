@@ -23,7 +23,7 @@ describe('training a champion (spec 04, The tended hive, Building kinds)', () =>
   });
 
   it('prices each next one ×1.8 for each the hive has', () => {
-    const two = acted(armed(), { type: 'buyPoint', at: AT }, { type: 'place', kind: 'armoury', cell: '1,0', at: AT }, { type: 'train', at: AT });
+    const two = acted(armed(), { type: 'buyPropolis', at: AT }, { type: 'place', kind: 'armoury', cell: '1,0', at: AT }, { type: 'train', at: AT });
     const before = two.honey;
     const after = acted(two, { type: 'train', at: AT });
     expect(before.sub(after.honey).toNumber()).toBe(450);

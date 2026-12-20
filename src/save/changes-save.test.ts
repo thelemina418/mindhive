@@ -79,8 +79,8 @@ describe('version 25 of the save: each change keeps its cell, for a tick to poin
     expect(createSaveStore(fakeStorage()).importText(at([{ step: 1, won: true, cell: 7 }])).ok).toBe(false);
   });
 
-  it('writes at the version now', () => {
-    expect(SAVE_VERSION).toBe(25);
-    expect(JSON.parse(createSaveStore(fakeStorage()).exportText(saved(50))).version).toBe(25);
+  it('writes at version 25 or later', () => {
+    expect(SAVE_VERSION).toBeGreaterThanOrEqual(25);
+    expect(JSON.parse(createSaveStore(fakeStorage()).exportText(saved(50))).version).toBe(SAVE_VERSION);
   });
 });

@@ -3,9 +3,9 @@
  * cells' grammar (`inspect.ts`): its name and level as the heading, its habit
  * under it, its credited hours against the next level's as the lead, then its
  * blessing and its next grant, and as the second line what its levels have
- * granted: allowance, kinds and caste.
+ * granted: propolis, kinds and caste.
  */
-import { gather, grantName, habitById, isAllowance, planetReadout, TUNING, type GameState, type Planet } from '../engine/engine';
+import { gather, grantName, habitById, isPropolis, planetReadout, TUNING, type GameState, type Planet } from '../engine/engine';
 import { levelList } from './format';
 import { readoutLines, type Readout, type Row } from './inspect';
 
@@ -17,16 +17,16 @@ const hours = (h: number): string => String(Math.round(h * 10) / 10);
 
 /**
  * `Sun` · `level 3`, under it `habit Writing`; `To level 4` · `7 / 10 h`;
- * `Blessing harvest ×1.09`, `Next level 6 · allowance +1`; `Granted` ·
- * `allowance +1 from level 3`, and a kind as `nectary from level 2`.
+ * `Blessing harvest ×1.09`, `Next level 6 · propolis +1`; `Granted` ·
+ * `propolis +1 from level 3`, and a kind as `nectary from level 2`.
  */
 export function planetInspection(state: GameState, planet: Planet): Readout {
   const p = planetReadout(state).find((r) => r.planet === planet)!;
   const habit = habitById(state, p.habit)?.name;
-  const { allowance } = gather(p.granted);
+  const { propolis } = gather(p.granted);
   const held = TUNING.options.filter((o) => o.planet === planet && o.level <= p.level);
-  const from = levelList(held.filter((o) => isAllowance(o.grant)).map((o) => o.level));
-  const granted = [...(allowance > 0 ? [`allowance +${allowance} from ${from}`] : []), ...held.flatMap((o) => (isAllowance(o.grant) ? [] : [`${grantName(o.grant)} from level ${o.level}`]))];
+  const from = levelList(held.filter((o) => isPropolis(o.grant)).map((o) => o.level));
+  const granted = [...(propolis > 0 ? [`propolis +${propolis} from ${from}`] : []), ...held.flatMap((o) => (isPropolis(o.grant) ? [] : [`${grantName(o.grant)} from level ${o.level}`]))];
   const need = p.hours + p.toNext;
   const facts: Row[] = [
     ...(p.blessing === null ? [] : [{ label: 'Blessing', value: `${p.blessing.effect} ×${times(p.blessing.factor)}` }]),

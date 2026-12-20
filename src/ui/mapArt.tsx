@@ -58,13 +58,13 @@ const MARKS: Readonly<Record<BuildingKind, { lines: string; dot?: { x: number; y
   lodge: { lines: 'M-2.3 2.3V-0.5L0 -2.8L2.3 -0.5V2.3Z' },
   // A sting, barred.
   armoury: { lines: 'M0 -3.2L1.1 2.3H-1.1ZM-2.2 0.2H2.2' },
-  // A piece of honeycomb: three cells (`COMB_CELLS`).
-  comb: { lines: '' },
   // A candle and its flame.
   chandlery: { lines: 'M-1.1 -0.5H1.1V2.4H-1.1ZM0 -3.3C0.9 -2.3 0.6 -1.6 0 -1.4C-0.6 -1.6 -0.9 -2.3 0 -3.3Z' },
   // A drop of nectar.
   nectary: { lines: 'M0 -3.2C1.4 -1.1 2 0 2 0.6A2 2 0 0 1 -2 0.6C-2 0 -1.4 -1.1 0 -3.2Z' },
 };
+
+/* ---------- A deposit's comb (spec 04, Combs and propolis): a piece of honeycomb, three cells holding the deposit's honey, its level in bars under it as a building's. ---------- */
 
 /** The comb's three cells' centres: the bottom two first, so a ×4 deposit fills those and a ×8 all three (`fullOn`). */
 const COMB_CELLS: readonly (readonly [number, number])[] = [
@@ -103,10 +103,9 @@ function Bars({ level }: { level: number }) {
  * under it. A site is the same mark in dashed outline, with no bars
  * (ADR 0018). `data-building` (or `data-site`) names the kind; while it
  * rises, `data-rising` names it too. A `ghost` (a flourish's, the
- * Grimoire's) carries no data attributes. A comb on a deposit fills `full`
- * of its cells (`fullOn`), in place of the deposit's drops.
+ * Grimoire's) carries no data attributes.
  */
-export function Building({ kind, level = 1, site = false, rising = false, ghost = false, full = 0 }: { kind: BuildingKind; level?: number; site?: boolean; rising?: boolean; ghost?: boolean; full?: number }) {
+export function Building({ kind, level = 1, site = false, rising = false, ghost = false }: { kind: BuildingKind; level?: number; site?: boolean; rising?: boolean; ghost?: boolean }) {
   const m = MARKS[kind];
   const named = !ghost;
   return (
@@ -115,23 +114,38 @@ export function Building({ kind, level = 1, site = false, rising = false, ghost 
       data-building={named && !site ? kind : undefined}
       data-site={named && site ? kind : undefined}
       data-rising={named && rising ? kind : undefined}
-      data-full={full > 0 ? full : undefined}
     >
       <g transform={`translate(0 ${MARK_Y})`}>
-        {kind === 'comb' ? (
-          COMB_CELLS.map((at, i) => (
-            <g key={i}>
-              <path d={combCell(at)} />
-              {/* Full: honey in the cell, inside its wall, so the comb keeps its shape. */}
-              {i < full && <polygon class="full" points={hexAt(at[0], at[1], 0.82)} />}
-            </g>
-          ))
-        ) : (
-          <path d={m.lines} />
-        )}
+        <path d={m.lines} />
         {m.dot && <circle class={site ? undefined : 'dot'} cx={m.dot.x} cy={m.dot.y} r={m.dot.r} />}
       </g>
       {!site && <Bars level={level} />}
+    </g>
+  );
+}
+
+/**
+ * A deposit's comb on its cell (spec 04, Combs and propolis): three cells of
+ * honeycomb in ink line, `full` of them holding the deposit's honey
+ * (`fullOn`) in place of its drops, and its level in bars under it, as a
+ * building's. On ground she has taken back it is drawn in dashed outline,
+ * as a site is (`.lost`), with no bars: it keeps its level for the hive's return.
+ * `data-comb` is its level; a `ghost` (the Grimoire's, a flourish's) carries
+ * no data attributes.
+ */
+export function Comb({ level, full, lost = false, ghost = false }: { level: number; full: number; lost?: boolean; ghost?: boolean }) {
+  return (
+    <g class={lost ? 'building comb lost' : 'building comb'} data-comb={ghost ? undefined : level} data-full={full > 0 ? full : undefined}>
+      <g transform={`translate(0 ${MARK_Y})`}>
+        {COMB_CELLS.map((at, i) => (
+          <g key={i}>
+            <path d={combCell(at)} />
+            {/* Full: honey in the cell, inside its wall, so the comb keeps its shape. */}
+            {i < full && <polygon class="full" points={hexAt(at[0], at[1], 0.82)} />}
+          </g>
+        ))}
+      </g>
+      {!lost && <Bars level={level} />}
     </g>
   );
 }

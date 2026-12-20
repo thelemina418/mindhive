@@ -215,9 +215,13 @@ const buildingsFit = (buildings: unknown, cells: Readonly<Record<string, unknown
 const sitesFit = (sites: unknown, buildings: unknown, cells: Readonly<Record<string, unknown>>): boolean =>
   isPlain(sites) && isPlain(buildings) && Object.entries(sites).every(([key, kind]) => key !== HEART && isPlain(cells[key]) && isKind(kind) && buildings[key] === undefined);
 
-/** Whether `strength` is a whole level of each kind and a whole count of points bought. */
+/** Whether `combs` are each a deposit of `cells` (on either side's ground: a cell lost keeps its comb) at a whole level (spec 04, Combs and propolis). */
+const combsFit = (combs: unknown, cells: Readonly<Record<string, unknown>>): boolean =>
+  isPlain(combs) && Object.entries(combs).every(([key, level]) => { const cell = cells[key]; return isPlain(cell) && (cell.yield as number) > 1 && isCount(level); });
+
+/** Whether `strength` is a whole level of each kind and a whole count of propolis bought. */
 const strengthFits = (strength: unknown): boolean =>
-  isPlain(strength) && isPlain(strength.levels) && STRENGTH_KINDS.every((k) => isCount((strength.levels as Plain)[k])) && isCount(strength.points);
+  isPlain(strength) && isPlain(strength.levels) && STRENGTH_KINDS.every((k) => isCount((strength.levels as Plain)[k])) && isCount(strength.propolis);
 
 /** Whether `defeat` is a shell of the ladder, the vows it fell under and the credited seconds by then. */
 const defeatFits = (defeat: unknown): boolean => isPlain(defeat) && isShellId(defeat.shell) && isVows(defeat.vows) && typeof defeat.credited === 'number' && defeat.credited >= 0;
@@ -267,6 +271,7 @@ export function isGameState(state: unknown): state is GameState {
     wallsFit(s.walls, s.map.cells) &&
     husksFit(s.husks, s.map.cells) &&
     sitesFit(s.sites, s.buildings, s.map.cells) &&
+    combsFit(s.combs, s.map.cells) &&
     buildingLevelsFit(s.buildingLevels, { ...(s.sites as object), ...(s.buildings as object) }) &&
     (['unspent', 'spent', 'none'] as unknown[]).includes(s.temenos) &&
     isSheet(s.sheet) &&

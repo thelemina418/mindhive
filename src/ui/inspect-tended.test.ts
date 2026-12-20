@@ -84,7 +84,7 @@ describe('the Inspector of the tended hive (#348, #382)', () => {
 
   it('makes a site its cell’s heading with its points, and says what it waits for', () => {
     const s = acted(lilith(), { type: 'place', kind: 'armoury', cell: '3,2', at: 0 });
-    expect(inspectorLines(s, '3,2')[0]).toMatch(/^Armoury site · 1 point · Lilith’s · depth \d+ · waits for its ground$/);
+    expect(inspectorLines(s, '3,2')[0]).toMatch(/^Armoury site · 1 propolis · Lilith’s · depth \d+ · waits for its ground$/);
   });
 
   it('shows at most four facts on any cell of a new game, struck or not', () => {

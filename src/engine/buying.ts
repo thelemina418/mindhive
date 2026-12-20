@@ -4,7 +4,7 @@
  * `play` and the pace runner share one rule. Pure.
  */
 import { gte, sub } from './num';
-import { factorAt, levelPrice, levelsCovered, levelsPrice, pointPrice, waxPerWorker } from './strength';
+import { factorAt, levelPrice, levelsCovered, levelsPrice, propolisPrice, waxPerWorker } from './strength';
 import { buildersNow, hatchingNow, honeyRate, layingNow, strikePlanOf, warmth } from './hive';
 import { layRate } from './husks';
 import { struckIn } from './strike';
@@ -70,14 +70,14 @@ export function buyLevel(state: GameState, kind: StrengthKind, levels: Levels = 
   return { ...state, honey: sub(state.honey, buy.price), strength: raised(state.strength, kind, buy.levels) };
 }
 
-/** Whether an allowance point may be bought: the honey covers its price. */
-export const mayBuyPoint = (state: GameState): boolean => gte(state.honey, pointPrice(shellOf(state), state.strength));
+/** Whether an measure of propolis may be bought: the honey covers its price. */
+export const mayBuyPropolis = (state: GameState): boolean => gte(state.honey, propolisPrice(shellOf(state), state.strength));
 
-/** `state` with the next allowance point paid for and added to the allowance. */
-export const buyPoint = (state: GameState): GameState => ({
+/** `state` with the next measure of propolis paid for and added to the propolis. */
+export const buyPropolis = (state: GameState): GameState => ({
   ...state,
-  honey: sub(state.honey, pointPrice(shellOf(state), state.strength)),
-  strength: { ...state.strength, points: state.strength.points + 1 },
+  honey: sub(state.honey, propolisPrice(shellOf(state), state.strength)),
+  strength: { ...state.strength, propolis: state.strength.propolis + 1 },
 });
 
 /**
@@ -105,17 +105,17 @@ export interface LevelReadout {
   readonly all: { readonly levels: number; readonly price: number };
 }
 
-/** The next allowance point as the buildings panel reads it: the points bought, its price in honey, and whether the honey covers it. */
-export interface PointReadout {
+/** The next measure of propolis as the buildings panel reads it: the points bought, its price in honey, and whether the honey covers it. */
+export interface PropolisReadout {
   readonly bought: number;
   readonly price: number;
   readonly affordable: boolean;
 }
 
-/** The strength panel's readout: each kind offered (`kindsOffered`), in `STRENGTH_KINDS`' order, and the allowance point. */
+/** The strength panel's readout: each kind offered (`kindsOffered`), in `STRENGTH_KINDS`' order, and the measure of propolis. */
 export interface StrengthReadout {
   readonly kinds: readonly LevelReadout[];
-  readonly point: PointReadout;
+  readonly propolis: PropolisReadout;
 }
 
 /** Every number the strength panel shows (spec 05, Engine). */
@@ -142,13 +142,13 @@ export function strengthReadout(state: GameState): StrengthReadout {
       all: levelsCovered(shell, strength, kind, state.honey),
     };
   });
-  const price = pointPrice(shell, strength);
-  return { kinds, point: { bought: strength.points, price, affordable: gte(state.honey, price) } };
+  const price = propolisPrice(shell, strength);
+  return { kinds, propolis: { bought: strength.propolis, price, affordable: gte(state.honey, price) } };
 }
 
 /** Whether any level has been bought. */
 const bought = (strength: Strength): boolean => Object.values(strength.levels).some((n) => n > 0);
 
-/** Whether the strength panel is disclosed (spec 05, Settled): the honey covers the cheapest level, or one has been bought. The allowance point is the buildings panel's (spec 04, The tended hive). Derived: no flag. */
+/** Whether the strength panel is disclosed (spec 05, Settled): the honey covers the cheapest level, or one has been bought. The measure of propolis is the buildings panel's (spec 04, The tended hive). Derived: no flag. */
 export const showsStrength = (state: GameState): boolean =>
   bought(state.strength) || gte(state.honey, Math.min(...kindsOffered(state).map((kind) => levelPrice(shellOf(state), state.strength, kind))));

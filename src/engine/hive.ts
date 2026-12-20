@@ -11,7 +11,8 @@ import { byKey, front, shellRecovery } from './front';
 import { strikePlan, struckIn, type StrikePlan } from './strike';
 import { builderWork, honeyPerWorker, strengthFactor, strikePerSoldier } from './strength';
 import { byWax, layersIn, layersOn, type Laying } from './husks';
-import { bees, cellRoom } from './caste-mix';
+import { bees, workersRoom } from './caste-mix';
+import { combHoney, combIn } from './comb-levels';
 import { builderPosts, levelIn, warmthOf, wayToFront, type BuilderPost, type Warmth } from './warmth';
 import { builderRates, nursing } from './workplaces';
 import { stintOn } from './build-up';
@@ -20,7 +21,7 @@ import { quickening } from './queen';
 import { harvesting, rateFactor, type Harvesting } from './blessings';
 import { TUNING } from './tuning';
 import { vowBrood, vowsNow } from './vows';
-import type { Buildings, CellLevels, GameState, Queen, Strength, VowId } from './state';
+import type { Buildings, CellLevels, Combs, GameState, Queen, Strength, VowId } from './state';
 
 export type { Bees } from './caste-mix';
 
@@ -80,27 +81,27 @@ export interface Worked {
  * Each step 2): worth most first, then the nearest the Heart, then by key. A
  * cell is worth its yield × `1 + levels.honey × level`, × ☉'s blessing
  * (`honey.harvest`), and a deposit × ♀'s too (`honey.deposits`); the yield
- * itself never changes. It takes workers up to its room (`cellRoom`). A
- * comb's cell is worth × `comb.yield` more (spec 04, Buildings), and a
- * deposit beside a nectary × `nectary.honey` more (`nectaryHoney`, spec 07).
+ * itself never changes. It takes workers up to its room (`workersRoom`). A
+ * deposit is worth × its comb's `combHoney` more (spec 04, Combs and
+ * propolis), and × `nectary.honey` more beside a nectary (`nectaryHoney`, spec 07).
  * The blessings scale every cell, or every deposit, alike, so they never
  * change the order.
  */
-export function harvestOrder(shell: Shell, cells: Readonly<Record<string, Cell>>, buildings: Buildings, honey: Harvesting, levels: CellLevels): readonly Worked[] {
+export function harvestOrder(shell: Shell, cells: Readonly<Record<string, Cell>>, buildings: Buildings, honey: Harvesting, levels: CellLevels, combs: Combs): readonly Worked[] {
   const held: (Worked & { depth: number })[] = [];
   for (const [key, cell] of Object.entries(cells)) {
-    // A building takes its cell from the workers, a comb's apart.
-    if (cell.side !== 'hive' || cellRoom(levels, buildings, key) === 0) continue;
-    const comb = buildings[key] === 'comb';
-    const blessed = cell.yield > 1 ? honey.harvest * honey.deposits * nectaryHoney(shell, buildings, key) : honey.harvest;
+    // A building takes its cell from the workers.
+    const cap = workersRoom(levels, buildings, combs, key);
+    if (cell.side !== 'hive' || cap === 0) continue;
+    const blessed = cell.yield > 1 ? honey.harvest * honey.deposits * nectaryHoney(shell, buildings, key) * combHoney(combIn(combs, key)) : honey.harvest;
     const level = 1 + TUNING.levels.honey * levelIn(levels, key);
-    held.push({ key, worth: cell.yield * level * blessed * (comb ? TUNING.comb.yield : 1), cap: cellRoom(levels, buildings, key), depth: depthOf(shell, key) });
+    held.push({ key, worth: cell.yield * level * blessed, cap, depth: depthOf(shell, key) });
   }
   return held.sort((a, b) => b.worth - a.worth || a.depth - b.depth || byKey(a.key, b.key)).map(({ key, worth, cap }) => ({ key, worth, cap }));
 }
 
 /** The held cells in the order workers take posts now. */
-export const harvestOrderOf = (state: GameState): readonly Worked[] => harvestOrder(shellOf(state), state.map.cells, state.buildings, harvesting(state), state.levels);
+export const harvestOrderOf = (state: GameState): readonly Worked[] => harvestOrder(shellOf(state), state.map.cells, state.buildings, harvesting(state), state.levels, state.combs);
 
 /** What a nectary among `buildings` makes of the honey on the held deposit `key`: × `nectary.honey` where one stands beside it, else × 1. Nectaries don't stack. */
 export const nectaryHoney = (shell: Shell, buildings: Buildings, key: string): number => (neighbours(shell, key).some((n) => buildings[n] === 'nectary') ? TUNING.nectary.honey : 1);

@@ -13,20 +13,20 @@ export type StrengthKind = 'foragers' | 'craft' | 'stingers' | 'brood' | 'waxPro
 /** The kinds, in the order the strength panel lists them: wax processing last, shown only on a shell that sends husks. */
 export const STRENGTH_KINDS: readonly StrengthKind[] = ['foragers', 'craft', 'stingers', 'brood', 'waxProcessing'];
 
-/** The strength held: a whole level of each kind, and the allowance points bought, all from 0. */
+/** The strength held: a whole level of each kind, and the propolis bought, all from 0. */
 export interface Strength {
   readonly levels: Readonly<Record<StrengthKind, number>>;
-  readonly points: number;
+  readonly propolis: number;
 }
 
 /** A new attempt's strength: no levels, no points. */
-export const NO_STRENGTH: Strength = { levels: { foragers: 0, craft: 0, stingers: 0, brood: 0, waxProcessing: 0 }, points: 0 };
+export const NO_STRENGTH: Strength = { levels: { foragers: 0, craft: 0, stingers: 0, brood: 0, waxProcessing: 0 }, propolis: 0 };
 
 /** A building's kind (spec 04, The tended hive, Building kinds). */
-export type BuildingKind = 'nursery' | 'lodge' | 'armoury' | 'comb' | 'chandlery' | 'nectary';
+export type BuildingKind = 'nursery' | 'lodge' | 'armoury' | 'chandlery' | 'nectary';
 
 /** The kinds, in the order the buildings panel and the report list them. */
-export const BUILDING_KINDS: readonly BuildingKind[] = ['nursery', 'lodge', 'armoury', 'comb', 'chandlery', 'nectary'];
+export const BUILDING_KINDS: readonly BuildingKind[] = ['nursery', 'lodge', 'armoury', 'chandlery', 'nectary'];
 
 /** The buildings standing, or the sites marked: each cell key with its kind. */
 export type Buildings = Readonly<Record<string, BuildingKind>>;
@@ -39,11 +39,14 @@ export type Buildings = Readonly<Record<string, BuildingKind>>;
  */
 export type TemenosMark = 'unspent' | 'spent' | 'none';
 
+/** Each held deposit's comb level (spec 04, Combs and propolis), by key: a deposit not listed is at level 0. Kept beside the map, so a cell she takes back keeps its comb for when the hive retakes it. */
+export type Combs = Readonly<Record<string, number>>;
+
 /** A count for each kind: deployments, or buildings lost. */
 export type ByKind = Readonly<Record<BuildingKind, number>>;
 
 /** None of any kind. */
-export const NO_KINDS: ByKind = { nursery: 0, lodge: 0, armoury: 0, comb: 0, chandlery: 0, nectary: 0 };
+export const NO_KINDS: ByKind = { nursery: 0, lodge: 0, armoury: 0, chandlery: 0, nectary: 0 };
 
 /** The aim (GLOSSARY.md, Aim; ADR 0025): which front cells the soldiers strike first. `rally` is the front nearest the rally marker. */
 export type Aim = 'wide' | 'deposits' | 'heart' | 'rally';

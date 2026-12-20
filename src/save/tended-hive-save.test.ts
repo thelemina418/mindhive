@@ -42,10 +42,11 @@ describe('version 19 of the save: the tended hive (#350)', () => {
     expect(loaded.sites).toEqual({});
     expect(loaded.buildingLevels).toEqual({});
     expect(loaded.levels).toEqual({});
-    expect(loaded.strength).toEqual({ levels: { foragers: 0, craft: 0, stingers: 0, brood: 0, waxProcessing: 0 }, points: 0 });
+    expect(loaded.strength).toEqual({ levels: { foragers: 0, craft: 0, stingers: 0, brood: 0, waxProcessing: 0 }, propolis: 0 });
     expect(loaded.hive.played).toBe(0);
     expect(loaded.hive.cellsTaken).toBe(0);
-    expect(loaded.hive.deployed).toEqual({ nursery: 0, lodge: 0, armoury: 0, comb: 0, chandlery: 0, nectary: 0 });
+    expect(loaded.hive.deployed).toEqual({ nursery: 0, lodge: 0, armoury: 0, chandlery: 0, nectary: 0 });
+    expect(loaded.combs).toEqual({});
   });
 
   it('begins it again as leaving the bivouac would: the Queen’s brood and honey, the attempt’s vows, a new caste mix with the push kept, as the aim', () => {

@@ -8,6 +8,7 @@ import {
   alarm,
   bees,
   buildingLevel,
+  combOf,
   championPostNow,
   distance,
   eliteAt,
@@ -60,6 +61,8 @@ export interface CellReading {
   readonly elite: EliteKind | null;
   readonly building: { readonly kind: BuildingKind; readonly level: number } | null;
   readonly site: BuildingKind | null;
+  /** A deposit's comb level, from 1, kept on either side's ground (spec 04, Combs and propolis); null at level 0 and in the bivouac. */
+  readonly comb: number | null;
   readonly rally: boolean;
   /** Whether the rally marker here is quiet: the aim is not rally, so it steers nothing (ADR 0025). */
   readonly rallyQuiet: boolean;
@@ -168,6 +171,7 @@ export function readMap(state: GameState, faint = false, still = false): MapRead
       elite: eliteAt(shell, cells, key),
       building: state.buildings[key] ? { kind: state.buildings[key], level: buildingLevel(state.buildingLevels, key) } : null,
       site: state.sites[key] ?? null,
+      comb: !faint && combOf(state, key) > 0 ? combOf(state, key) : null,
       rally: rally === key,
       rallyQuiet: rally === key && state.orders.aim !== 'rally',
       struck: !held && !faint && (strike > 0 || hold < WHOLE) ? { strike: strike / most, recovery: (c?.recovery ?? 0) / most, hold } : null,
@@ -217,6 +221,7 @@ export function spoken(state: GameState, map: MapReading, key: string): string {
   if (c.elite) out.push(`elite, ${c.elite}`);
   if (c.building) out.push(`${c.building.kind}, level ${c.building.level}`);
   if (c.site) out.push(`site, ${c.site}`);
+  if (c.comb !== null) out.push(`comb, level ${c.comb}`);
   if (c.rally) out.push(c.rallyQuiet ? 'the rally marker, not aimed at' : 'the rally marker');
   if (c.struck) {
     if (c.struck.hold < WHOLE) out.push(`hold ${Math.round(c.struck.hold * 100)}%`);

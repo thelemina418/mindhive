@@ -113,7 +113,7 @@ describe('what each vow does to the glance (spec 06, Vows)', () => {
   });
 
   it('Unwalled: forbids no building kind; its rule is the walls of a cell just taken (walls.test.ts)', () => {
-    for (const kind of ['nursery', 'lodge', 'armoury', 'comb'] as const) expect(permits(leftUnder('unwalled'), { type: 'place', kind, cell: '1,0' })).toBe(true);
+    for (const kind of ['nursery', 'lodge', 'armoury', 'chandlery'] as const) expect(permits(leftUnder('unwalled'), { type: 'place', kind, cell: '1,0' })).toBe(true);
   });
 
   it('Ascesis: the brood starts and hatches ×0.75', () => {

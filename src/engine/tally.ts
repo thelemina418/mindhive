@@ -47,7 +47,7 @@ export const NO_TALLY: Tally = {
   nursesHatched: 0,
   buildersHatched: 0,
   levels: 0,
-  builtUp: { nursery: 0, lodge: 0, armoury: 0, comb: 0, chandlery: 0, nectary: 0 },
+  builtUp: { nursery: 0, lodge: 0, armoury: 0, chandlery: 0, nectary: 0 },
   builtUpHoney: ZERO,
   waited: 0,
   waxLaid: 0,

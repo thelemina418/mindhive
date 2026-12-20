@@ -14,7 +14,7 @@ import { StrikeArrow } from './Arrows';
 import { COUNT_IN, Due, EdgeCount, HuskFlight } from './FrontMarks';
 import { Bite, ChangeRing, Elite, PencilRing, Picked, Rally, Traces, Walls } from './frontArt';
 import { MAP_PLATE, type Page } from './grimoireEntries';
-import { BeeFigure, Building, Drops, fullOn, hex, HiveHeart, honeyAt, NUMBER_Y, Pips, ShellHeart } from './mapArt';
+import { BeeFigure, Building, Comb, Drops, fullOn, hex, HiveHeart, honeyAt, NUMBER_Y, Pips, ShellHeart } from './mapArt';
 import { TIERS, type Caste, type Tier } from './marks';
 import { HeartHatching } from './NextBee';
 import { heartFill, lookOf, shellDark, shellFill } from './sigils';
@@ -63,8 +63,8 @@ function Cell({ held = false, depth = 0, yield: y = 1, heart = false, warmth, at
   );
 }
 
-const KIND_NAME: Readonly<Record<BuildingKind, string>> = { nursery: 'Nursery', lodge: 'Lodge', armoury: 'Armoury', comb: 'Comb', chandlery: 'Chandlery', nectary: 'Nectary' };
-const KIND_OF: Readonly<Partial<Record<Page, BuildingKind>>> = { Nursery: 'nursery', Lodge: 'lodge', Armoury: 'armoury', Comb: 'comb', Chandlery: 'chandlery', Nectary: 'nectary' };
+const KIND_NAME: Readonly<Record<BuildingKind, string>> = { nursery: 'Nursery', lodge: 'Lodge', armoury: 'Armoury', chandlery: 'Chandlery', nectary: 'Nectary' };
+const KIND_OF: Readonly<Partial<Record<Page, BuildingKind>>> = { Nursery: 'nursery', Lodge: 'lodge', Armoury: 'armoury', Chandlery: 'chandlery', Nectary: 'nectary' };
 const ELITES: readonly { kind: EliteKind; name: string; reads: string }[] = [
   { kind: 'stout', name: 'Stout', reads: 'a solid block' },
   { kind: 'close', name: 'Close', reads: 'two brackets, a narrow gate' },
@@ -104,18 +104,36 @@ export function marksOf(page: Page, state: GameState): readonly Mark[] {
   const look = lookOf(shell);
   const hue = look.hue;
   const kind = KIND_OF[page];
-  if (kind === 'comb')
+  if (page === 'Comb')
     return [
-      kindMark(kind, hue),
       {
-        name: 'On a deposit',
-        reads: 'its cells filled with the deposit’s honey · two on ×4, three on ×8, in place of the drops',
+        name: 'Comb',
+        reads: 'three cells of honeycomb in ink, on a deposit · a bar under it for each level, with no top',
+        cells: 3,
+        draw: [1, 2, 3].map((level, i) => (
+          <Cell key={level} held at={i} hue={hue}>
+            <Comb level={level} full={fullOn(4)} ghost />
+          </Cell>
+        )),
+      },
+      {
+        name: 'Its cells',
+        reads: 'filled with the deposit’s honey · two on ×4, three on ×8, in place of the drops',
         cells: 2,
         draw: ([4, 8] as const).map((y, i) => (
           <Cell key={y} held at={i} hue={hue}>
-            <Building kind="comb" level={1} full={fullOn(y)} ghost />
+            <Comb level={1} full={fullOn(y)} ghost />
           </Cell>
         )),
+      },
+      {
+        name: 'On her ground',
+        reads: 'dashed, with no bars · it keeps its level for the hive’s return',
+        draw: (
+          <Cell hue={hue}>
+            <Comb level={1} full={fullOn(4)} lost ghost />
+          </Cell>
+        ),
       },
     ];
   if (kind) return [kindMark(kind, hue)];

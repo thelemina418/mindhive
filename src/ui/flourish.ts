@@ -3,15 +3,16 @@
  * change on the map, under 600 ms and never looping. A cell changing side
  * (`taken` by the hive: it turns honey from the striking edge across;
  * `retaken` by the shell: it drains to her hue from the side her husk
- * came), a building raised or lost, and a shell's heart falling. Each is
+ * came), a building raised or lost, a comb raised a level (its workers
+ * going into it, spec 04, Combs and propolis), and a shell's heart falling. Each is
  * found by comparing the map with the last frame's, and lasts `FLOURISH_MS`
  * of wall time. What stood at the first frame, or on another shell's ground,
  * stands already. Pure: the map keeps the last answer. Under reduced motion
  * the CSS draws none of them, so each change is an instant swap.
  */
-import { byKey, distance, heartOf, neighbours, shellOf, warmth, warmthAt, type BuildingKind, type Buildings, type GameState, type Side } from '../engine/engine';
+import { byKey, distance, heartOf, neighbours, shellOf, warmth, warmthAt, type BuildingKind, type Buildings, type Combs, type GameState, type Side } from '../engine/engine';
 
-export type FlourishKind = 'taken' | 'retaken' | 'raised' | 'lost' | 'heart';
+export type FlourishKind = 'taken' | 'retaken' | 'raised' | 'lost' | 'comb' | 'heart';
 
 export interface Flourish {
   readonly id: number;
@@ -51,6 +52,7 @@ export interface Flourishes {
   readonly shell: string;
   readonly sides: Readonly<Record<string, Side>>;
   readonly buildings: Buildings;
+  readonly combs: Combs;
   readonly running: readonly Flourish[];
   readonly next: number;
 }
@@ -63,6 +65,7 @@ export function flourish(last: Flourishes | null, state: GameState, now: number)
     shell: shell.id,
     sides: Object.fromEntries(Object.entries(cells).map(([k, c]) => [k, c.side])),
     buildings: state.buildings,
+    combs: state.combs,
     running,
     next,
   });
@@ -70,7 +73,7 @@ export function flourish(last: Flourishes | null, state: GameState, now: number)
   const running = last.running.filter((f) => now - f.at < FLOURISH_MS);
   let next = last.next;
   const add = (key: string, kind: FlourishKind, edge = -1, building?: BuildingKind) => running.push({ id: next++, key, kind, at: now, edge, ...(building ? { building } : {}) });
-  let changed = last.buildings !== state.buildings;
+  let changed = last.buildings !== state.buildings || last.combs !== state.combs;
   for (const [key, cell] of Object.entries(cells)) {
     const was = last.sides[key];
     if (was === undefined || was === cell.side) continue;
@@ -84,6 +87,7 @@ export function flourish(last: Flourishes | null, state: GameState, now: number)
   }
   for (const [key, kind] of Object.entries(last.buildings)) if (state.buildings[key] !== kind) add(key, 'lost', -1, kind);
   for (const [key, kind] of Object.entries(state.buildings)) if (last.buildings[key] !== kind) add(key, 'raised', -1, kind);
+  for (const [key, level] of Object.entries(state.combs)) if (level > (last.combs[key] ?? 0)) add(key, 'comb');
   if (!changed && running.length === last.running.length) return last;
   return changed ? fresh(running, next) : { ...last, running };
 }

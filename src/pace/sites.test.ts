@@ -11,28 +11,6 @@ import { siteFor } from './sites';
  * moved out of the engine by ADR 0018 (#303).
  */
 
-describe('where the plain player places a comb', () => {
-  it('takes the richest free held cell', () => {
-    const s = crafted({ '1,0': { yield: 4 }, '0,1': { yield: 8 }, '1,-1': { yield: 4 } });
-    expect(siteFor(s, 'comb')).toBe('0,1');
-    // Once a comb stands there, or is marked there, the next richest; ties by key.
-    expect(siteFor({ ...s, buildings: { '0,1': 'comb' } }, 'comb')).toBe('1,-1');
-    expect(siteFor({ ...s, sites: { '0,1': 'comb' } }, 'comb')).toBe('1,-1');
-  });
-
-  it('breaks ties toward the rally marker while the aim is rally, then by key', () => {
-    const s = crafted({ '1,0': { yield: 4 }, '1,-1': { yield: 4 } });
-    expect(siteFor(s, 'comb')).toBe('1,-1');
-    // From 2,1 along the ground: 1,0 is 2 cells, 1,-1 is 3.
-    const marked = acted(s, { type: 'setRally', rally: '2,1', at: 0 });
-    expect(siteFor(marked, 'comb')).toBe('1,0');
-    // Under any other aim the marker has no effect (ADR 0025): by key again.
-    expect(siteFor(acted(marked, { type: 'setAim', aim: 'heart', at: 0 }), 'comb')).toBe('1,-1');
-    // Plain ground when no deposit is free.
-    expect(siteFor({ ...s, buildings: { '1,0': 'comb', '1,-1': 'comb' } }, 'comb')).toBe('0,1');
-  });
-});
-
 describe('where the plain player places a nursery, a lodge or an armoury', () => {
   // The hive holds the Heart's three cells on the map and 2,0, further out; 1,0 is a ×4 deposit.
   const ground = (): GameState => crafted({ '2,0': { side: 'hive', hold: D(100), yield: 1 }, '1,0': { yield: 4 } });
@@ -53,7 +31,7 @@ describe('where the plain player places a nursery, a lodge or an armoury', () =>
   });
 
   it('never takes the shell’s ground, or a cell a building stands or a site is marked on', () => {
-    const full = { ...ground(), buildings: { '0,1': 'nursery' as const, '1,-1': 'lodge' as const, '2,0': 'armoury' as const }, sites: { '1,0': 'comb' as const } };
+    const full = { ...ground(), buildings: { '0,1': 'nursery' as const, '1,-1': 'lodge' as const, '2,0': 'armoury' as const }, sites: { '1,0': 'chandlery' as const } };
     expect(siteFor(full, 'nursery')).toBeNull();
   });
 });
@@ -80,9 +58,8 @@ describe('where the plain player places a nectary', () => {
     expect(siteFor(s, 'nectary')).toBe('1,1');
   });
 
-  it('a deposit taken by the comb’s rule is never its site, and a cell beside no held deposit never is', () => {
+  it('a deposit is never its site, and a cell beside no held deposit never is', () => {
     const s = crafted({ ...more, '0,1': { yield: 8 } });
-    expect(siteFor(s, 'comb')).toBe('0,1');
     expect(['1,0', '1,1']).toContain(siteFor(s, 'nectary'));
     expect(siteFor(crafted(more), 'nectary')).toBeNull();
   });

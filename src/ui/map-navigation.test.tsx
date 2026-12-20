@@ -28,8 +28,8 @@ function draw(state: GameState) {
 
 const seen = (s: GameState) => acted(s, { type: 'seeOpening', at: 0 });
 const tending = () => seen(initialState(5, 'lilith'));
-/** `s` with a point bought by hand: room in the allowance for two buildings. */
-const pointed = (s: GameState): GameState => ({ ...s, strength: { ...s.strength, points: 1 } });
+/** `s` with a point bought by hand: room in the propolis for two buildings. */
+const pointed = (s: GameState): GameState => ({ ...s, strength: { ...s.strength, propolis: 1 } });
 const focus = () => acted(tending(), { type: 'beginFocus', habit: null, minutes: 50, at: 0 });
 const paused = () => acted(focus(), { type: 'pause', at: 60_000 });
 
@@ -99,7 +99,7 @@ describe('a drag that carries a building or site (spec 04, Placement and sites)'
     press(from, 40);
     hit.mockRestore();
   }
-  const sited = () => acted(pointed(tending()), { type: 'place', kind: 'lodge', cell: '9,0', at: 0 }, { type: 'place', kind: 'comb', cell: '1,0', at: 0 });
+  const sited = () => acted(pointed(tending()), { type: 'place', kind: 'lodge', cell: '9,0', at: 0 }, { type: 'place', kind: 'nursery', cell: '1,0', at: 0 });
 
   it('moves a site, or a building, in tending to the cell it is let go on, and pans nothing', async () => {
     const { root, dispatched } = draw(sited());

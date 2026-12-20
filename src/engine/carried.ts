@@ -35,17 +35,17 @@ export const seeCarried = (state: GameState): GameState => ({ ...state, carried:
 /** The achievements `deeds` alone award, as their lines read: `Examen · breathers ×1.05`. */
 const awardedLines = (deeds: Deeds | null): string[] => deedsReadout(deeds).map((a) => `${a.name} · ${a.effect}`);
 
-/** Grants as one line names them: a planet's allowance points summed into one, then each kind by name, then the champions' room. */
+/** Grants as one line names them: a planet's propolis summed into one, then each kind by name, then the champions' room. */
 const grantsNamed = (grants: readonly Grant[]): string[] => {
-  const { allowance, kinds, champions } = gather(grants);
+  const { propolis, kinds, champions } = gather(grants);
   return [
-    ...(allowance > 0 ? [grantName({ type: 'allowance', points: allowance })] : []),
+    ...(propolis > 0 ? [grantName({ type: 'propolis', propolis: propolis })] : []),
     ...kinds,
     ...(champions > 0 ? [grantName({ type: 'champions', champions })] : []),
   ];
 };
 
-/** Each planet holding an option, in Tree order: `☉ Sun · level 8 · allowance +3`. */
+/** Each planet holding an option, in Tree order: `☉ Sun · level 8 · propolis +3`. */
 export const carriedReadout = (state: Pick<GameState, 'planetTime' | 'habits' | 'ladder' | 'map'>): string[] =>
   planetReadout(state)
     .filter((p) => p.granted.length > 0)

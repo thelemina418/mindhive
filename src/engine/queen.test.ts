@@ -94,7 +94,7 @@ describe('the threshold’s powers (spec 06, Redeemed spheres, The threshold’s
     const plain = acted(withJelly(1000), { type: 'leaveBivouac', at: AT });
     expect(left.queen.temenos).toBe(1);
     const [a] = neighbours(shellOf(left), HEART);
-    expect(placed(left, [['comb', a!]], AT).honey.eq(placed(plain, [['comb', a!]], AT).honey)).toBe(true);
+    expect(placed(left, [['lodge', a!]], AT).honey.eq(placed(plain, [['lodge', a!]], AT).honey)).toBe(true);
     expect(acted(left, { type: 'swarm', at: AT }).queen.temenos).toBe(1);
     expect(queenReadout(held).map((r) => r.power)).toEqual(['fecund', 'viaticum', 'quickening']);
   });

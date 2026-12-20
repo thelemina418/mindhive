@@ -6,7 +6,8 @@
  * from it. A cell lost: the honey it had is drawn off from the side her husk
  * came, so it drains to her hue, with no ring. A building lost: its mark
  * swells and fades. Her heart falling: a ring widens from it as her sigil
- * sinks. A building raised rises on its cell (`Building`'s `rising`), so it
+ * sinks. A comb raised a level: its workers, five dots from round the
+ * cell, go into it and are gone. A building raised rises on its cell (`Building`'s `rising`), so it
  * draws no overlay. Under reduced motion map-motion.css draws none of them.
  */
 import { R } from './geometry';
@@ -26,6 +27,9 @@ export function CellClip() {
 }
 
 const OUT = hex(1.02);
+
+/** Where a comb's workers start from as they go into it: five points round the cell, inside its wall. */
+const INTO: readonly (readonly [number, number])[] = [0, 72, 144, 216, 288].map((deg) => [+(Math.sin((deg * Math.PI) / 180) * R * 0.7).toFixed(2), +(-Math.cos((deg * Math.PI) / 180) * R * 0.7).toFixed(2)] as const);
 
 /** `was` is the ground a cell that changed side had: its fill. */
 export function FlourishMark({ f, at, sigil, was }: { f: Flourish; at: string; sigil: readonly string[]; was?: string }) {
@@ -48,6 +52,15 @@ export function FlourishMark({ f, at, sigil, was }: { f: Flourish; at: string; s
         <g class="fl-lost">
           <Building kind={f.building} ghost />
         </g>
+      </g>
+    );
+  }
+  if (f.kind === 'comb') {
+    return (
+      <g transform={at} class="fl" data-flourish="comb">
+        {INTO.map(([dx, dy], i) => (
+          <circle key={i} class="fl-into" r={0.55} style={{ '--dx': `${dx}px`, '--dy': `${dy}px` }} />
+        ))}
       </g>
     );
   }

@@ -16,9 +16,9 @@ const kinds = (f: ReturnType<typeof flourish>) => f.running.map((x) => [x.key, x
 
 describe('flourishes (#307)', () => {
   it('draws none for what stood at the first frame, and none while nothing changes', () => {
-    const first = flourish(null, game({}, { '1,0': 'comb' }), 0);
+    const first = flourish(null, game({}, { '1,0': 'lodge' }), 0);
     expect(first.running).toEqual([]);
-    expect(flourish(first, game({}, { '1,0': 'comb' }), 100).running).toEqual([]);
+    expect(flourish(first, game({}, { '1,0': 'lodge' }), 100).running).toEqual([]);
   });
 
   it('marks a cell taken by the hive across the edge it was taken from, and one the shell retakes', () => {
@@ -33,6 +33,14 @@ describe('flourishes (#307)', () => {
       ['2,0', 'taken'],
       ['2,0', 'retaken'],
     ]);
+  });
+
+  it('marks a comb raised a level, and none for one kept or cleared (spec 04, Combs and propolis)', () => {
+    const first = flourish(null, { ...game(), combs: { '1,0': 1 } }, 0);
+    expect(first.running).toEqual([]);
+    const raised = flourish(first, { ...game(), combs: { '1,0': 2 } }, 10);
+    expect(kinds(raised)).toEqual([['1,0', 'comb']]);
+    expect(flourish(raised, { ...game(), combs: {} }, 20).running).toHaveLength(1);
   });
 
   it('marks a building raised and one lost', () => {

@@ -13,9 +13,9 @@ import type { PaceReport } from './run';
 const granted = (planet: Granted['planet'], level: number, grant: Granted['grant'], hours: number, shell: Granted['shell'] = 'gamaliel'): Granted => ({ planet, level, grant, hours, shell });
 /** ♀'s level 2 grants the nectary, here early, at 3.5h. */
 const early = granted('Venus', 2, { type: 'kind', kind: 'nectary' }, 3.5);
-const sun3 = granted('Sun', 3, { type: 'allowance', points: 1 }, 5.5);
-/** ♃'s level 3 grants an allowance point (#340: no longer the nurse). */
-const jupiter3 = granted('Jupiter', 3, { type: 'allowance', points: 1 }, 21, 'aarab-zaraq');
+const sun3 = granted('Sun', 3, { type: 'propolis', propolis: 1 }, 5.5);
+/** ♃'s level 3 grants an measure of propolis (#340: no longer the nurse). */
+const jupiter3 = granted('Jupiter', 3, { type: 'propolis', propolis: 1 }, 21, 'aarab-zaraq');
 
 /** A shell's fall at `hours`, every planet's blessing ×1 but ☉'s ×1.06 and ♄'s ×1.05. */
 const fell = (shell: Fell['shell'], hours: number, nurses = 0): Fell => ({
@@ -31,13 +31,13 @@ const ladder = (over: Partial<PaceReport> = {}): PaceReport =>
 
 describe('the longest gap between options (spec 07, Pace targets)', () => {
   it('runs from the start, through each option, to Gha’agsheblah’s fall, or the run’s end before it', () => {
-    expect(longestOptionGap(report({ credited: 30, options: [early, sun3, jupiter3] }))).toEqual({ from: { label: '☉ allowance +1', hours: 5.5 }, to: { label: '♃ allowance +1', hours: 21 } });
-    expect(longestOptionGap(ladder({ options: [early, jupiter3] }))).toEqual({ from: { label: '♃ allowance +1', hours: 21 }, to: { label: "Gha'agsheblah falls", hours: 60 } });
+    expect(longestOptionGap(report({ credited: 30, options: [early, sun3, jupiter3] }))).toEqual({ from: { label: '☉ propolis +1', hours: 5.5 }, to: { label: '♃ propolis +1', hours: 21 } });
+    expect(longestOptionGap(ladder({ options: [early, jupiter3] }))).toEqual({ from: { label: '♃ propolis +1', hours: 21 }, to: { label: "Gha'agsheblah falls", hours: 60 } });
     expect(longestOptionGap(report({ credited: 3 }))).toEqual({ from: { label: 'start', hours: 0 }, to: { label: 'end of run', hours: 3 } });
   });
 
   it('leaves out an option granted after Gha’agsheblah’s fall', () => {
-    const late = granted('Saturn', 5, { type: 'allowance', points: 1 }, 62);
+    const late = granted('Saturn', 5, { type: 'propolis', propolis: 1 }, 62);
     expect(longestOptionGap(ladder({ options: [early, jupiter3, late] })).to).toEqual({ label: "Gha'agsheblah falls", hours: 60 });
   });
 
@@ -78,9 +78,9 @@ describe('the report’s planet lines', () => {
       expect.arrayContaining([
         'Options granted, credited time and the shell attempted',
         '  3:30:00  ♀ Venus level 2 · nectary · Gamaliel',
-        '  5:30:00  ☉ Sun level 3 · allowance +1 · Gamaliel',
-        "  21:00:00  ♃ Jupiter level 3 · allowance +1 · A'arab Zaraq",
-        "Longest gap between options, through Gha'agsheblah's fall · 39.0h · ♃ allowance +1 (21.0h) → Gha'agsheblah falls (60.0h) (target at most 15h) ✗",
+        '  5:30:00  ☉ Sun level 3 · propolis +1 · Gamaliel',
+        "  21:00:00  ♃ Jupiter level 3 · propolis +1 · A'arab Zaraq",
+        "Longest gap between options, through Gha'agsheblah's fall · 39.0h · ♃ propolis +1 (21.0h) → Gha'agsheblah falls (60.0h) (target at most 15h) ✗",
       ]),
     );
   });
@@ -141,7 +141,7 @@ describe('the grid’s planet columns', () => {
       'Options used: nectaries deployed · nurses at the last fall (each kind granted, used)',
       'Imported start, falls (reported) |',
     ]);
-    expect(cells(row!)).toEqual(['♀ nectary 3.5h · ☉ allowance +1 5.5h', '54.5h ✗', '♄ ×1.05 · ♃ ×1.00 · ♂ ×1.00 · ☉ ×1.06 · ♀ ×1.00 · ☿ ×1.00 · ☽ ×1.00', '1 · 9', 'Propylaia 1:00:00 · Lilith 4:00:00 |']);
+    expect(cells(row!)).toEqual(['♀ nectary 3.5h · ☉ propolis +1 5.5h', '54.5h ✗', '♄ ×1.05 · ♃ ×1.00 · ♂ ×1.00 · ☉ ×1.06 · ♀ ×1.00 · ☿ ×1.00 · ☽ ×1.00', '1 · 9', 'Propylaia 1:00:00 · Lilith 4:00:00 |']);
   });
 });
 

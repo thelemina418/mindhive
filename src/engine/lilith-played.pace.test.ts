@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { advanceTo, alarm, allowance, attempt, fallen, HEART, honeyRate, initialState, permits, points, pointsUsed, scaffoldPrice, shellById, vowBrood, type BuildingKind, type GameState, type VowId } from './engine';
+import { advanceTo, alarm, propolis, attempt, fallen, HEART, honeyRate, initialState, permits, propolisOf, propolisUsed, scaffoldPrice, shellById, vowBrood, type BuildingKind, type GameState, type VowId } from './engine';
 import { acted } from './cadence.test-helper';
 import { act, affordable, backToTending, orderEvery } from '../pace/cycle';
 import { siteFor } from '../pace/sites';
@@ -12,20 +12,20 @@ import { budget } from '../test-budget';
  *
  * The reference player starts with Fecund (18 bees), sets the soldiers'
  * share to 40% kept to what the front can use, keeps every wall and trains champions (the
- * defaults), and each tending buys every allowance point the honey covers,
+ * defaults), and each tending buys every measure of propolis the honey covers,
  * places the next kind of its list where the plain player would
  * (`siteFor`), orders every level its buildings lack, and spends the rest on
  * the cheapest strength level, again and again. Its list: a nursery, an
- * armoury, a lodge, a chandlery and a comb, then more of the nursery,
- * armoury, lodge and comb in turn.
+ * armoury, a lodge and a chandlery, then more of the nursery, armoury and
+ * lodge in turn. (#442: its comb, once a building, is a deposit's own now.)
  */
 
 const SESSION_MS = 25 * 60_000;
 const MAX_SESSIONS = 24;
 
-const REFERENCE: readonly BuildingKind[] = ['nursery', 'armoury', 'lodge', 'chandlery', 'comb'];
-const AFTER: readonly BuildingKind[] = ['nursery', 'armoury', 'lodge', 'comb'];
-const NO_CHANDLERY: readonly BuildingKind[] = ['nursery', 'armoury', 'lodge', 'comb'];
+const REFERENCE: readonly BuildingKind[] = ['nursery', 'armoury', 'lodge', 'chandlery'];
+const AFTER: readonly BuildingKind[] = ['nursery', 'armoury', 'lodge'];
+const NO_CHANDLERY: readonly BuildingKind[] = ['nursery', 'armoury', 'lodge'];
 
 /** A new attempt on Lilith with Fecund 1: 18 bees (× Ascesis's brood), bound to `vows`. Its Opening seen and a Writing habit (h1) made, in tending at clock 0. */
 function fecund(vows: readonly VowId[] = []): GameState {
@@ -41,18 +41,18 @@ const nextKind = (state: GameState, first: readonly BuildingKind[], then: readon
 
 /** The reference player's tending at `at`, placing from `first` and then `then`. */
 function tendAll(state: GameState, at: number, first: readonly BuildingKind[], then: readonly BuildingKind[]): GameState {
-  while (permits(state, { type: 'buyPoint' }) === true) state = act(state, { type: 'buyPoint', at });
+  while (permits(state, { type: 'buyPropolis' }) === true) state = act(state, { type: 'buyPropolis', at });
   for (;;) {
     const kind = nextKind(state, first, then);
-    const free = allowance(state).total - pointsUsed({ ...state.buildings, ...state.sites });
-    if (points(kind) > free) break;
+    const free = propolis(state).total - propolisUsed({ ...state.buildings, ...state.sites });
+    if (propolisOf(kind) > free) break;
     const cell = siteFor(state, kind);
     if (cell === null) break;
     state = act(state, { type: 'place', kind, cell, at });
   }
   state = orderEvery(state, at);
   for (;;) {
-    const level = affordable(state).find((p) => p.what !== 'point');
+    const level = affordable(state).find((p) => p.what !== 'propolis');
     if (level === undefined) break;
     state = act(state, level.action);
   }

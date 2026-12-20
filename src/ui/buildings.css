@@ -1,7 +1,7 @@
 /*
  * What only the Build and Strength groups draw (spec 04, Placement and
  * sites; spec 05, UI; #368, #384): a kind's mark, honey's mark before a
- * price, the allowance's points, the kinds' buttons, a building's level
+ * price, the propolis' points, the kinds' buttons, a building's level
  * bars, and a strength kind's row. The row itself (mark, name, bar, count,
  * steps), its bar and its tags are the panel's one grammar, in
  * mark-rows.css (#388). Imported after it and panels.css, whose `--row` and
@@ -48,7 +48,7 @@ button:disabled .honey-mark polygon {
   fill: none;
 }
 
-/* A point of the allowance: a dot, a planet's a diamond; outlined while free, filled once spent. */
+/* A measure of propolis: a dot, a planet's a diamond; outlined while free, filled once spent. */
 .point {
   flex: 0 1 0.5625rem;
   min-width: 0.25rem;
@@ -67,7 +67,7 @@ button:disabled .honey-mark polygon {
   fill: currentColor;
 }
 
-/* The allowance's points, in one line however many: past the row's width they draw closer. */
+/* The propolis' points, in one line however many: past the row's width they draw closer. */
 .points {
   display: flex;
   align-items: center;
@@ -75,17 +75,17 @@ button:disabled .honey-mark polygon {
   min-width: 0;
 }
 
-/* The allowance row has no mark (its points are its mark) and no count of its own (it is beside the caption): its name stands in the names' column, its points take the bar's and the count's places, and the next point's button the steps', widening it when its price is long. */
-.panel .mark-row.allowance {
+/* The propolis row has no mark (its points are its mark) and no count of its own (it is beside the caption): its name stands in the names' column, its points take the bar's and the count's places, and the next point's button the steps', widening it when its price is long. */
+.panel .mark-row.propolis {
   grid-template-columns: var(--mark-place) var(--name-place) minmax(0, 1fr) minmax(var(--steps-place), max-content);
 }
 
-.panel .mark-row.allowance .buy-point {
+.panel .mark-row.propolis .buy-point {
   justify-self: end;
 }
 
-/* The allowance's count, beside the Build group's caption: ink, where the caption is soft. */
-.allowance-count {
+/* The propolis' count, beside the Build group's caption: ink, where the caption is soft. */
+.propolis-count {
   color: var(--ink);
   white-space: nowrap;
 }

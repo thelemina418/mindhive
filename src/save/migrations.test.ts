@@ -206,7 +206,7 @@ describe('buildings on points in the save (spec 04, The tended hive)', () => {
     const fresh = initialState();
     const wrong: GameState[] = [
       // A building's level runs from 1 to its kind's top, on a building or site.
-      { ...fresh, buildings: { '1,0': 'comb' }, buildingLevels: { '1,0': { level: 2, work: 0 } } },
+      { ...fresh, buildings: { '1,0': 'nectary' }, buildingLevels: { '1,0': { level: 2, work: 0 } } },
       { ...fresh, buildings: { '1,0': 'lodge' }, buildingLevels: { '1,0': { level: 0, work: 0 } } },
       { ...fresh, buildings: { '1,0': 'lodge' }, buildingLevels: { '1,0': { level: 2, work: -1 } } },
       { ...fresh, buildingLevels: { '1,0': { level: 1, work: 0 } } },
@@ -234,13 +234,13 @@ describe('version 7 of the save: the buildings', () => {
   it('refuses buildings or deployments of the wrong shape', () => {
     const fresh = initialState();
     const wrong: GameState[] = [
-      { ...fresh, buildings: { '99,99': 'comb' } },
+      { ...fresh, buildings: { '99,99': 'lodge' } },
       { ...fresh, buildings: { '1,0': 'tower' as never } },
       // A building stands on held ground, never the Heart.
-      { ...fresh, buildings: { '5,0': 'comb' } },
-      { ...fresh, buildings: { '0,0': 'comb' } },
-      { ...fresh, hive: { ...fresh.hive, deployed: { ...fresh.hive.deployed, comb: -1 } } },
-      { ...fresh, hive: { ...fresh.hive, deployed: { comb: 0 } as never } },
+      { ...fresh, buildings: { '5,0': 'lodge' } },
+      { ...fresh, buildings: { '0,0': 'lodge' } },
+      { ...fresh, hive: { ...fresh.hive, deployed: { ...fresh.hive.deployed, lodge: -1 } } },
+      { ...fresh, hive: { ...fresh.hive, deployed: { lodge: 0 } as never } },
       { ...fresh, hive: { ...fresh.hive, buildingsLost: { ...fresh.hive.buildingsLost, lodge: 0.5 } } },
       { ...fresh, hive: { ...fresh.hive, buildingsLost: undefined as never } },
     ];
@@ -261,11 +261,11 @@ describe('version 8 of the save: strength', () => {
     expect(createSaveStore(fakeStorage()).importText(text)).toEqual({ ok: true, state });
   });
 
-  it('round-trips the allowance points bought exactly', () => {
+  it('round-trips the propolis bought exactly', () => {
     // 150 minutes saved and 90 more, 68 887 honey, cover the first point (60 000).
     const at = 240 * MIN;
-    const state = acted(savedMore(saved(150), 90), { type: 'buyPoint', at });
-    expect(state.strength.points).toBe(1);
+    const state = acted(savedMore(saved(150), 90), { type: 'buyPropolis', at });
+    expect(state.strength.propolis).toBe(1);
     const text = createSaveStore(fakeStorage()).exportText(state);
     expect(createSaveStore(fakeStorage()).importText(text)).toEqual({ ok: true, state });
   });
@@ -277,8 +277,8 @@ describe('version 8 of the save: strength', () => {
       { ...fresh, strength: { ...fresh.strength, levels: { ...levels, stingers: -1 } } },
       { ...fresh, strength: { ...fresh.strength, levels: { ...levels, brood: 0.5 } } },
       { ...fresh, strength: { ...fresh.strength, levels: { brood: 0 } as never } },
-      { ...fresh, strength: { ...fresh.strength, points: -1 } },
-      { ...fresh, strength: { ...fresh.strength, points: 1.5 } },
+      { ...fresh, strength: { ...fresh.strength, propolis: -1 } },
+      { ...fresh, strength: { ...fresh.strength, propolis: 1.5 } },
       { ...fresh, strength: undefined as never },
     ];
     for (const state of wrong) {

@@ -1,17 +1,17 @@
 /**
- * Placement (spec 04, The tended hive, The allowance, placement and sites;
+ * Placement (spec 04, The tended hive, The propolis, placement and sites;
  * ADR 0018): the player putting a building on a cell in tending. It costs
- * points of the allowance and no honey, and needs its points free: on held
+ * propolis and no honey, and needs its propolis free: on held
  * ground it stands at once at level 1, anywhere else it is a site, holding
  * its points until the hive raises it (`play`). Standing buildings and sites
  * move, free, keeping their levels and their place in the build-up order,
- * and are taken down: its points freed, its levels lost, and the bees past
+ * and are taken down: its propolis freed, its levels lost, and the bees past
  * the room it gave back to the workers and soldiers. Each action is legal
  * only when it changes something. Pure.
  */
 import { HEART, heartOf } from './map';
 import { shellOf } from './shells';
-import { kindsHeld, pointsFree } from './buildings';
+import { kindsHeld, propolisFree } from './buildings';
 import { roomsAfter } from './caste-mix';
 import { inBivouac, type BuildingKind, type GameState } from './state';
 
@@ -23,9 +23,9 @@ function open(state: GameState, kind: BuildingKind, cell: string): boolean {
   return kind !== 'nectary' || target.yield <= 1;
 }
 
-/** Whether `kind` may be placed on `cell` now: a kind held, its points free, out of the bivouac, on an open cell. */
+/** Whether `kind` may be placed on `cell` now: a kind held, its propolis free, out of the bivouac, on an open cell. */
 export const mayPlace = (state: GameState, kind: BuildingKind, cell: string): boolean =>
-  !inBivouac(state) && kindsHeld(state).includes(kind) && pointsFree(state, kind) && open(state, kind, cell);
+  !inBivouac(state) && kindsHeld(state).includes(kind) && propolisFree(state, kind) && open(state, kind, cell);
 
 /** How a building of `kind` placed on `cell` would stand: at once on held ground, else as a site. */
 export const placedAs = (state: GameState, cell: string): 'standing' | 'site' => (state.map.cells[cell]?.side === 'hive' ? 'standing' : 'site');
@@ -67,7 +67,7 @@ export function moveBuilding(state: GameState, from: string, to: string): GameSt
 export const mayTakeDown = (state: GameState, cell: string): boolean => state.buildings[cell] !== undefined || state.sites[cell] !== undefined;
 
 /**
- * `state` with the building or site on `cell` taken down: its points freed,
+ * `state` with the building or site on `cell` taken down: its propolis freed,
  * its levels lost, its entries out of the build-up order, and the nurses,
  * builders and champions past the room left back among the workers and
  * soldiers. The very same state with neither there.

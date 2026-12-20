@@ -22,8 +22,8 @@ describe('Choronzon scatters the rally marker (spec 08, Choronzon and the supern
   });
 
   it('plays a session with the carried marker exactly as without it: the strike and the sites raised unchanged', () => {
-    // A comb standing on 1,0 on her first point: it changes nothing with the marker.
-    const marked = acted(onChoronzon(), { type: 'place', kind: 'comb', cell: '1,0', at: MIN });
+    // A lodge standing on 1,0 on her first point: it changes nothing with the marker.
+    const marked = acted(onChoronzon(), { type: 'place', kind: 'lodge', cell: '1,0', at: MIN });
     const unmarked: GameState = { ...marked, orders: { ...marked.orders, rally: null } };
     expect(strikes(marked)).toEqual(strikes(unmarked));
     const hours = (s: GameState): GameState => [0, 1, 2, 3, 4].reduce((t, h) => untimedSession(t, (1 + 61 * h) * MIN, (61 + 61 * h) * MIN), s);

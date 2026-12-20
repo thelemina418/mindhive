@@ -2,7 +2,7 @@
  * Strength's rules (spec 05, Engine): what a level of each kind multiplies
  * and what the next costs. Imports only `TUNING`, `num`, the shells, the options, the blessings and the state's types, so
  * `play`, the hive's readouts and the buying rules all read strength through
- * the one rule; the allowance also reads the planets' options. Pure.
+ * the one rule; the propolis also reads the planets' options. Pure.
  */
 import { TUNING } from './tuning';
 import { PROPYLAIA_PLACE, type Shell } from './shells';
@@ -63,8 +63,8 @@ export const waxPerWorker = (state: Pick<GameState, 'strength'> & Blessed, stren
 export const strikePerSoldier = (state: Pick<GameState, 'strength'> & Blessed, strength: Strength = state.strength): number =>
   TUNING.strike.perSoldier * strengthFactor(strength, 'stingers') * rateFactor(state, 'Mars');
 
-/** The honey the next allowance point costs on `shell`: `price × growth^bought` × the shell's prices, rounded to whole honey. */
-export const pointPrice = (shell: Shell, strength: Strength): number => Math.round(TUNING.strength.point.price * TUNING.strength.point.growth ** strength.points * shell.prices);
+/** The honey the next measure of propolis costs on `shell`: `price × growth^bought` × the shell's prices, rounded to whole honey. */
+export const propolisPrice = (shell: Shell, strength: Strength): number => Math.round(TUNING.strength.propolis.price * TUNING.strength.propolis.growth ** strength.propolis * shell.prices);
 
-/** The allowance (spec 07, Settled): one budget, its base (`TUNING.allowance`) plus each point bought plus the points the planets grant. */
-export const allowanceTotal = (state: Pick<GameState, 'strength' | 'planetTime'>): number => TUNING.allowance + state.strength.points + optionsHeld(state).allowance;
+/** The propolis (spec 07, Settled): one budget, its base (`TUNING.propolis`) plus each point bought plus the points the planets grant. */
+export const propolisTotal = (state: Pick<GameState, 'strength' | 'planetTime'>): number => TUNING.propolis + state.strength.propolis + optionsHeld(state).propolis;

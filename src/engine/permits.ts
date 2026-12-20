@@ -15,10 +15,11 @@ import { mayAim } from './orders';
 import { mayOnlyUsable, mayCastes, mayFirst, mayMoveBees, mayWant } from './caste-mix';
 import { mayRally } from './rally';
 import { mayMove, mayPlace, mayTakeDown } from './placement';
-import { mayBuyLevel, mayBuyPoint } from './buying';
+import { mayBuyLevel, mayBuyPropolis } from './buying';
 import { mayOrderLevel, mayUnorderLevel } from './build-up';
 import { mayTrain, mayTraining } from './champions';
 import { mayKeep } from './walls';
+import { mayRaiseComb } from './combs';
 import { showsSwarm } from './swarm';
 import { mayChoose } from './bivouac';
 import { mayBuyPower } from './queen';
@@ -102,12 +103,13 @@ const RULES: { readonly [T in Action['type']]: Rule<T> } = {
   takeDown: { waits: TENDING, legal: (s, a) => mayTakeDown(s, a.cell) },
   orderLevel: { waits: TENDING, legal: (s, a) => mayOrderLevel(s, a.cell) },
   unorderLevel: { waits: TENDING, legal: (s, a) => mayUnorderLevel(s, a.cell) },
+  raiseComb: { waits: TENDING, legal: (s, a) => mayRaiseComb(s, a.cell) },
   setTraining: { waits: TENDING, legal: (s, a) => mayTraining(s, a.on) },
   setKeep: { waits: TENDING, legal: (s, a) => mayKeep(s, a.keep) },
   // By hand in tending only: in a session the tick box trains.
   train: { waits: TENDING, legal: (s) => mayTrain(s) },
   buyLevel: { waits: TENDING, legal: (s, a) => mayBuyLevel(s, a.kind, a.levels) },
-  buyPoint: { waits: TENDING, legal: (s) => mayBuyPoint(s) },
+  buyPropolis: { waits: TENDING, legal: (s) => mayBuyPropolis(s) },
   // As Begin focus: tending, with the reports answered and closed.
   swarm: { waits: SETTLED, legal: (s) => showsSwarm(s) },
   chooseShell: { waits: TENDING, legal: (s, a) => mayChoose(s, a.shell) },

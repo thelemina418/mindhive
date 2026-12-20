@@ -176,7 +176,7 @@ function frontCellNearest(s: GameState): string {
 /** A held cell other than the Heart and not beside `key`. */
 const farFrom = (s: GameState, key: string): string => Object.keys(s.map.cells).find((k) => k !== HEART && s.map.cells[k]!.side === 'hive' && distance(LILITH, k, key) > 1)!;
 
-describe('a building on a cell she takes back (spec 04, The allowance, placement and sites)', () => {
+describe('a building on a cell she takes back (spec 04, The propolis, placement and sites)', () => {
   /** A new Lilith attempt with a nursery at level 2 on the cell her first husk strikes, its walls bare and none kept, 3 nurses in it and its next level ordered. */
   const exposed = (): { s: GameState; key: string } => {
     const s0 = initialState(5, 'lilith');

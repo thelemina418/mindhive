@@ -10,7 +10,7 @@
  * card is `inspectPlanet.ts`; the table of what each kind of cell shows is in
  * `docs/build-log.md` (#382).
  */
-import { alarmReadout, bees, buildingLevel, buildersNow, cellHoneyRate, cellRoom, depthOf, eliteAt, fallsIn, frontWalls, frontWord, fullShellHold, hatchingNow, HEART, heartOf, hiveFront, honeyRate, inBivouac, levelIn, mendingOf, MOST_LEVELS, nextBee, points, posts, POWER_NAMES, QUEEN_POWERS, scattered, shellOf, shellRecoveryOn, showsJelly, siteWaits, strikePlanOf, strikes, TOP_LEVEL, TUNING, warmth, warmthAt, type BuildingKind, type EliteKind, type GameState } from '../engine/engine';
+import { alarmReadout, bees, combLine, combOf, heldDeposit, buildingLevel, buildersNow, cellHoneyRate, cellRoom, depthOf, eliteAt, fallsIn, frontWalls, frontWord, fullShellHold, hatchingNow, HEART, heartOf, hiveFront, honeyRate, inBivouac, levelIn, mendingOf, MOST_LEVELS, nextBee, propolisOf, propolisWord, posts, POWER_NAMES, QUEEN_POWERS, scattered, shellOf, shellRecoveryOn, showsJelly, siteWaits, strikePlanOf, strikes, TOP_LEVEL, TUNING, warmth, warmthAt, type BuildingKind, type EliteKind, type GameState } from '../engine/engine';
 import { fmt, fmtRate, perSecond } from '../engine/num';
 
 /** A label and its value: one fact (`Strike` · `21/s`), or the card's second line. A fact that is all words has no value (`won’t fall`). */
@@ -75,7 +75,7 @@ const ELITE_LINES: Readonly<Record<EliteKind, string>> = {
 /**
  * What is particular about a cell, and its note: one of the two hearts
  * (`Heart`, `Lilith’s heart`), a building with its level (`Armoury`, `level 1
- * of 3`), a site with its points (`Armoury site`, `1 point`), an elite
+ * of 3`), a site with its propolis (`Armoury site`, `1 propolis`), an elite
  * (`Stout elite`), a deposit (`Deposit ×8`), or `Cell`; a held cell that is
  * no building has its level as its note. Never `Ground`, nor her name for a
  * kind of cell.
@@ -88,7 +88,7 @@ function titled(state: GameState, key: string): { title: string; note: string | 
   const kind = state.buildings[key];
   if (kind !== undefined) return { title: capitalise(kind), note: TUNING[kind].levels > 1 ? `level ${buildingLevel(state.buildingLevels, key)} of ${TUNING[kind].levels}` : null };
   const site = state.sites[key];
-  if (site !== undefined) return { title: `${capitalise(site)} site`, note: count(points(site), 'point') };
+  if (site !== undefined) return { title: `${capitalise(site)} site`, note: propolisWord(propolisOf(site)) };
   const elite = eliteAt(shell, state.map.cells, key);
   const note = cell?.side === 'hive' && !inBivouac(state) ? `level ${levelIn(state.levels, key)}` : null;
   if (elite !== null) return { title: `${capitalise(elite)} elite`, note };
@@ -132,6 +132,8 @@ function under(state: GameState, key: string, title: string): string[] {
   if (cell?.side === 'shell' && mendingOf(shell, state.map.cells, key) > 1) out.push('mending beside it');
   const waits = siteWaits(state, key);
   if (waits !== null) out.push(waits.replace(/^Waits/, 'waits'));
+  // A comb the second line doesn't read: on her ground, kept for the hive's return, or under a building.
+  if (!bivouac && combOf(state, key) > 0 && (cell?.side !== 'hive' || state.buildings[key] !== undefined)) out.push(`comb level ${combOf(state, key)}`);
   if (!bivouac && key !== HEART && cell?.side === 'hive' && hiveFront(state).includes(key)) {
     out.push('on the front');
     if (frontWalls(state).some((w) => w.key === key && !w.stands)) out.push('falls to the next husk');
@@ -188,7 +190,7 @@ function heldFacts(state: GameState, key: string): Row[] {
   const post = posts(state)[key];
   const out: Row[] = [];
   if (key !== HEART) out.push({ label: 'Warmth', value: warmthAt(warmth(state), key).toFixed(2) });
-  out.push({ label: 'Workers', value: `${post?.workers ?? 0}/${cellRoom(state.levels, state.buildings, key)}` }, { label: 'Honey', value: `${cellRate(cellHoneyRate(state, key).toNumber())}/s` });
+  out.push({ label: 'Workers', value: `${post?.workers ?? 0}/${cellRoom(state, key)}` }, { label: 'Honey', value: `${cellRate(cellHoneyRate(state, key).toNumber())}/s` });
   if (post?.waiting) out.push({ label: 'Waiting', value: String(post.waiting) });
   if (post?.nurses) out.push({ label: 'Nurses', value: String(post.nurses) });
   const w = frontWalls(state).find((f) => f.key === key);
@@ -230,14 +232,14 @@ const GIVES: Readonly<Record<BuildingKind, (level: number) => string>> = {
   nursery: (l) => `room for ${count(TUNING.nursery.room * l, 'nurse')}`,
   lodge: (l) => `room for ${count(TUNING.lodge.room * l, 'builder')}`,
   armoury: (l) => `room for ${count(TUNING.armoury.room * l, 'champion')}`,
-  comb: () => `×${TUNING.comb.yield} honey · +${TUNING.comb.workers} workers`,
   chandlery: (l) => `+${count(TUNING.chandlery.walls * l, 'wall')} on every cell`,
   nectary: () => `×${TUNING.nectary.honey} honey on deposits beside`,
 };
 
 /**
  * The second line, where it is the point of the cell: what a building gives
- * (`Gives` · `room for 3 nurses`); on the Heart the Queen powers held (spec
+ * (`Gives` · `room for 3 nurses`); on a held deposit its comb (spec 04,
+ * Combs and propolis: `Comb` · `level 2 · honey ×5 · next: 20 workers`); on the Heart the Queen powers held (spec
  * 06, The Inspector: `Queen powers` · `Fecund 2 · Temenos`, a power of one
  * level by its name alone); on her heart her alarm, on a shell that sends
  * husks (`Alarm` · `0 · a husk every 240 s · takes 100 wax`); on a struck
@@ -249,6 +251,7 @@ function second(state: GameState, key: string): Row | null {
   if (inBivouac(state)) return null;
   const kind = state.buildings[key];
   if (kind !== undefined) return { label: 'Gives', value: GIVES[kind](buildingLevel(state.buildingLevels, key)) };
+  if (heldDeposit(state, key)) return { label: 'Comb', value: combLine(state, key).replace(/^Comb · /, '') };
   if (key === HEART) {
     const { queen } = state;
     const powers = QUEEN_POWERS.filter((p) => queen[p] > 0);

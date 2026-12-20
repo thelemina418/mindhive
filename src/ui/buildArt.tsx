@@ -1,7 +1,7 @@
 /**
  * The small drawings of the Build and Strength groups (ADR 0025, The panel is
  * rows of marks and bars; #384): a kind's map mark at a row's size, the
- * allowance as a row of points, a building's level and work as a bar of
+ * propolis as a row of points, a building's level and work as a bar of
  * segments, and the honey a price is paid in. Each is drawn, never read out:
  * the row or button it stands in says it in words to a screen reader.
  */
@@ -26,7 +26,7 @@ export function HoneyMark() {
   );
 }
 
-/** One point of the allowance: a dot, filled once spent; a planet's point is a diamond. */
+/** One measure of propolis: a dot, filled once spent; a planet's point is a diamond. */
 function Point({ spent, planet }: { spent: boolean; planet: boolean }) {
   return (
     <svg class="point" data-spent={spent || undefined} data-planet={planet || undefined} viewBox="-5 -5 10 10">
@@ -36,7 +36,7 @@ function Point({ spent, planet }: { spent: boolean; planet: boolean }) {
 }
 
 /**
- * The allowance as a row of points: `total` in all, the first `used` filled,
+ * The propolis as a row of points: `total` in all, the first `used` filled,
  * the last `planets` of them the planets' (diamonds, where a point bought or
  * the hive's own is a dot). Many points draw closer, never on a second line.
  */
@@ -50,7 +50,7 @@ export function Points({ used, total, planets }: { used: number; total: number; 
   );
 }
 
-/** One point a kind costs, on its button: the allowance's dot, filled. */
+/** One point a kind costs, on its button: the propolis' dot, filled. */
 export function Cost({ points }: { points: number }) {
   return (
     <span class="cost" aria-hidden="true">

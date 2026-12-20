@@ -7,14 +7,6 @@ import type { Action, BuildingKind, GameState } from './engine';
 export const placed = (state: GameState, places: readonly (readonly [BuildingKind, string])[], at = 0): GameState =>
   acted(state, ...places.map(([kind, cell]): Action => ({ type: 'place', kind, cell, at })));
 
-/** Four combs marked: the three of the Heart's ring on Lilith's map, then 2,0 beyond it, which the hive takes in its first minutes. */
-export const FOUR_COMBS: readonly (readonly [BuildingKind, string])[] = [
-  ['comb', '1,0'],
-  ['comb', '0,1'],
-  ['comb', '1,-1'],
-  ['comb', '2,0'],
-];
-
 /** `state`, with `places` placed, in a focus session on h1 for `minutes` begun at 0. */
 export const focusingPlaced = (state: GameState, places: readonly (readonly [BuildingKind, string])[], minutes: number): GameState =>
   acted(placed(state, places), { type: 'beginFocus', habit: 'h1', minutes, at: 0 });

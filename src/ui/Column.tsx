@@ -3,7 +3,7 @@
  * the right of the map (under it on a phone), holding the tending panel in
  * four groups, in this order: `Bees` (the caste mix), `Front` (the aim, with the
  * rally marker in it, champions, and her alarm and the walls to keep once she
- * sends husks), `Build` (the allowance, the kinds, the order builders build
+ * sends husks), `Build` (the propolis, the kinds, the order builders build
  * up in) and `Strength`, each under a rule and a caption; at its foot Swarm,
  * with the royal jelly beside it once any is held. Bees and Front open the
  * panel; Build and Strength, and the controls within a group (the nurses'

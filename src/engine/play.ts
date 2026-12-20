@@ -53,7 +53,7 @@ interface Site {
 }
 
 /**
- * The sites the hive may raise (spec 04, The tended hive, The allowance,
+ * The sites the hive may raise (spec 04, The tended hive, The propolis,
  * placement and sites): each on held ground, nearest the Heart first (lowest
  * depth, then key). A site already holds its points and waits for no honey.
  */
@@ -117,12 +117,12 @@ export function play(state: GameState, seconds: number): GameState {
   let edge: string[] = [];
   // What holds until ground changes hands, a level rises or a building stands: the sites that may be raised, the harvest order, the front, the cells worked, each caste's room, the warmth, the aim's first cell, and where the builders and nurses work.
   let ready: Site[] = [];
-  let order = harvestOrder(shell, cells, buildings, honeyBlessed, levels);
+  let order = harvestOrder(shell, cells, buildings, honeyBlessed, levels, state.combs);
   let front: string[] = [];
   let worked: ShellCell[] = [];
   // The planets' champions' room (♂'s level 1) holds for the play, as the blessings do.
   const granted = optionsHeld(state).champions;
-  let room: Room = roomIn(shell, cells, levels, buildings, buildingLevels, 0, granted);
+  let room: Room = roomIn(shell, cells, levels, buildings, buildingLevels, state.combs, 0, granted);
   let warm: Warmth = warmthOf(shell, cells, levels);
   let lead: string | null = null;
   let rates: number[] = [];
@@ -156,10 +156,10 @@ export function play(state: GameState, seconds: number): GameState {
   };
   const survey = (): void => {
     ready = raisable(shell, cells, sites);
-    order = harvestOrder(shell, cells, buildings, honeyBlessed, levels);
+    order = harvestOrder(shell, cells, buildings, honeyBlessed, levels, state.combs);
     front = frontOf(shell, cells);
     worked = shellCells(shell, cells, front, state.vows, expansion);
-    room = roomIn(shell, cells, levels, buildings, buildingLevels, 0, granted);
+    room = roomIn(shell, cells, levels, buildings, buildingLevels, state.combs, 0, granted);
     warm = warmthOf(shell, cells, levels);
     way = wayToFront(shell, cells, warm, front);
     lead = strikeOrder(shell, cells, { aim: orders.aim, rally: scattered(state) ? null : rally, levels })[0] ?? null;

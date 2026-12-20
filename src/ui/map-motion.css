@@ -190,6 +190,23 @@
   animation: sink 540ms ease-in both;
 }
 
+/* A comb raised: its workers go in from round the cell to the comb's mark, and are gone. */
+.fl-into {
+  fill: var(--mark);
+  animation: into 520ms cubic-bezier(0.4, 0, 0.6, 1) both;
+}
+
+@keyframes into {
+  from {
+    transform: translate(var(--dx), var(--dy));
+  }
+
+  to {
+    transform: translate(0, -1.9px) scale(0.4);
+    opacity: 0;
+  }
+}
+
 @keyframes lost {
   to {
     transform: scale(1.5);
