@@ -13,7 +13,7 @@ export const attempt = (over: Partial<Attempt> = {}): Attempt => ({
   early: { honey: 3500, price: 3000 },
   flicker: [],
   bounty: 0,
-  tribute: 0,
+  reliquaries: 0,
   longest: 0.75,
   deployed: NO_KINDS,
   ...over,

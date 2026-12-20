@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { acted, focusing, hiddenAt } from '../engine/cadence.test-helper';
-import { advanceTo, initialState, mayOrderLevel, DEFAULT_ORDERS, depthOf, fallen, isSession, shellOf, type GameState } from '../engine/engine';
+import { advanceTo, initialState, mayOrderLevel, DEFAULT_ORDERS, depthOf, isSession, shellOf, type GameState } from '../engine/engine';
 import { lastCell } from '../engine/ground.test-helper';
 import { saved } from '../engine/saved.test-helper';
 import { D } from '../engine/num';
@@ -49,7 +49,7 @@ describe('the plain player plays the cadence (spec 03, Pace runner)', () => {
     expect(report.ground).toEqual([4, 14, 44]);
     // A hive that takes ground reports it growing, and never shrinking: no held cell is lost.
     const { ground, state } = runPace(2.5, grown(), 'propylaia');
-    expect(fallen(state)).toBe(true);
+    expect(state.ladder.defeats.map((d) => d.shell)).toEqual(['propylaia']);
     expect(ground).toHaveLength(Math.ceil(state.credited / 3600));
     expect(ground[0]).toBe(4);
     expect(ground[1]).toBeGreaterThan(4);
@@ -118,7 +118,7 @@ describe('the pace runner times each shell’s fall (spec 05 and spec 06, Pace r
 
   it('ends the run at Shell 11’s fall (spec 08, Pace runner)', () => {
     const report = runPace(10, lastCell('shell-11'));
-    expect(fallen(report.state)).toBe(true);
+    expect(report.state.ladder.defeats.map((d) => d.shell)).toContain('shell-11');
     const fall = report.reached.find((m) => m.id === 'shell-11-falls')!;
     expect(fall.hours * 3600).toBeLessThan(5);
     expect(report.credited).toBe(fall.hours);
@@ -149,40 +149,49 @@ describe('the achievements (spec 08, Pace runner)', () => {
 });
 
 describe('the plain player climbs the ladder (spec 06, Pace runner)', () => {
-  // Lilith falls in the first second; the plain player plays out that session and its breather, swarms, and plays a session on Gamaliel.
+  // Lilith falls in the first second; the hive swarms by itself to Gamaliel, the highest open, and plays out the session and its breather there.
   const report = runPace(1, lastCell());
   const [lilith, gamaliel] = report.attempts;
 
-  it('plays out the session Lilith fell in, then swarms in the next tending and attempts the next shell up, with no vows', () => {
-    expect(report.reached.find((m) => m.id === 'lilith-falls')!.hours * 3600).toBeLessThan(5);
+  it('swarms by itself the moment Lilith falls and attempts the next shell up, with no vows and nothing scouted by hand', () => {
+    const fell = report.reached.find((m) => m.id === 'lilith-falls')!.hours;
+    expect(fell * 3600).toBeLessThan(5);
     expect(report.attempts.map((a) => a.shell)).toEqual(['lilith', 'gamaliel']);
-    expect(lilith!.to).toBeCloseTo(50 / 60);
+    expect(lilith!.to * 3600).toBeLessThan(5);
     expect(gamaliel!.from).toBe(lilith!.to);
-    expect(report.sessions).toBe(2);
     expect(report.state.ladder.shell).toBe('gamaliel');
+    expect(report.state.scout).toBe('highest');
     expect(report.state.vows).toEqual([]);
     expect(report.state.ladder.defeats.map((d) => d.shell)).toEqual(['lilith']);
+    expect(report.state.ladder.completions).toEqual([]);
   });
 
-  it('reports the royal jelly of each attempt: Lilith’s bounty, and the tribute she paid over the rest of the session and its breather', () => {
+  it('reads Lilith’s fall in her own attempt and of her own shell, though the hive swarmed on in the same step', () => {
+    expect(report.reached.find((m) => m.id === 'lilith-falls')!.attempt).toBe(0);
+    expect(report.fell.map((f) => f.shell)).toEqual(['lilith']);
+  });
+
+  it('reports the royal jelly of each attempt: Lilith’s bounty, and nothing over time after it', () => {
     expect(lilith!.bounty).toBe(10);
-    // 2% of 10 an hour, over about 50 minutes of session and a 10-minute breather played at twice the rate.
-    expect(lilith!.tribute).toBeGreaterThan(0.2);
-    expect(lilith!.tribute).toBeLessThan(0.25);
+    expect(lilith!.reliquaries).toBe(0);
     expect(gamaliel!.bounty).toBe(0);
   });
 
-  it('spends the jelly on the cheapest Queen power it can afford before leaving the bivouac', () => {
-    // 10.2 jelly: Fecund and Viaticum at 5 each (in the panel's order), then nothing (Quickening 5 more than the 0.2 left).
+  it('spends the jelly on the cheapest Queen power it can afford in the first tending after, on Gamaliel', () => {
+    // 10 jelly: Fecund and Viaticum at 5 each (in the panel's order), then nothing.
     expect(gamaliel!.powers).toEqual(['fecund', 'viaticum']);
     expect(report.state.queen).toEqual({ fecund: 1, viaticum: 1, quickening: 0, temenos: 0 });
+  });
+
+  it('packs its kit for the next attempt: the first kind of its list, as far as the starting propolis go', () => {
+    expect(report.state.kit).toEqual(['armoury']);
   });
 
   it('times each attempt’s milestones from the attempt’s own start', () => {
     // Gamaliel's own first deployment, after Lilith's.
     const deployed = report.reached.filter((m) => m.id === 'first-deployment');
-    expect(deployed.map((m) => m.attempt)).toEqual([0, 1]);
-    expect(deployed[1]!.hours).toBeGreaterThan(gamaliel!.from);
+    expect(deployed.at(-1)!.attempt).toBe(1);
+    expect(deployed.at(-1)!.hours).toBeGreaterThan(gamaliel!.from);
   });
 
   it('makes no farming check after Lilith: it starts at Gamaliel', () => {
@@ -191,11 +200,12 @@ describe('the plain player climbs the ladder (spec 06, Pace runner)', () => {
 });
 
 describe('the pace runner counts ground events toward flat stretches (spec 05, Pace runner)', () => {
-  const report = runPace(2.5, grown(), 'propylaia');
+  // Nothing scouted: the hive stays on Propylaia at her fall, so the run ends on the ground it counted.
+  const report = runPace(2.5, { ...grown(), scout: 'none' }, 'propylaia');
   const named = (label: string) => report.events.filter((e) => e.label === label);
 
   it('counts every deployment, not only the first', () => {
-    const report = runPace(2.5, marked(), 'propylaia');
+    const report = runPace(2.5, { ...marked(), scout: 'none' }, 'propylaia');
     const named = (label: string) => report.events.filter((e) => e.label === label);
     const deployed = Object.values(report.state.hive.deployed).reduce((n, d) => n + d, 0);
     expect(deployed).toBeGreaterThan(1);

@@ -11,7 +11,7 @@ describe('the farming check (spec 06, Pace runner)', () => {
     expect(jellyRate(null)).toBe(0);
   });
 
-  it('compares retaking the shell just beaten (repeat bounty plus tribute ÷ its time) with taking the next (first bounty ÷ its time)', () => {
+  it('compares retaking the shell just beaten (repeat bounty plus any reliquary’s first jelly ÷ its time) with taking the next (first bounty ÷ its time)', () => {
     // Retaking Gamaliel: 5 jelly over 2 hours, 2.5 an hour. Taking Samael: 32 over 10 hours, 3.2 an hour.
     expect(nextBetter(rung({ jelly: 5, hours: 2 }, { jelly: 32, hours: 10 }))).toBe(true);
     // Over 16 hours Samael pays 2 an hour, so retaking is better.
@@ -26,7 +26,7 @@ describe('the farming check (spec 06, Pace runner)', () => {
   });
 
   it('is played at the swarm after Gamaliel’s fall: a copy retakes Gamaliel, the run takes Samael', () => {
-    // Gamaliel falls in the first second; the run's half hour is spent before the swarm, so neither the copy nor Samael plays.
+    // Gamaliel falls in the first second and the hive swarms by itself to Samael; the copy's retake and Samael's attempt run out of the half hour, so neither falls.
     const crafted = lastCell('gamaliel');
     const report = runPace(0.5, { ...crafted, ladder: { ...crafted.ladder, defeats: [{ shell: 'lilith', vows: [], credited: 0 }] } });
     expect(report.attempts.map((a) => a.shell)).toEqual(['gamaliel', 'samael']);

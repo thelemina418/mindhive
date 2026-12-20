@@ -41,7 +41,7 @@ const flickerWords = (a: Attempt): string => (a.flicker.length === 0 ? 'none' : 
 /** `3 over 2.5h`: a yield's jelly and time, or that it didn't fall. */
 const earnedWords = (y: Earned | null): string => (y === null ? 'didn’t fall' : `${y.jelly.toFixed(2)} over ${h(y.hours)}`);
 
-/** A Queen power's name, as the bivouac's panel reads it. */
+/** A Queen power's name, as the Tree's panel reads it. */
 const NAMES: { readonly [P in QueenPower]: string } = { fecund: 'Fecund', viaticum: 'Viaticum', quickening: 'Quickening', temenos: 'Temenos' };
 const powerName = (power: QueenPower): string => NAMES[power];
 
@@ -52,7 +52,7 @@ const rungWords = (r: Rung): string =>
 /** The attempt's lines: its shell and bounds, each milestone into it, its per-attempt targets, its royal jelly and the powers it began with. */
 function attemptLines(report: PaceReport, a: Attempt, i: number): string[] {
   const lines = [`Attempt ${i + 1} · ${shellById(a.shell).name} · ${clock(a.from)} to ${clock(a.to)} credited`];
-  if (a.powers.length > 0) lines.push(`  Queen powers bought before it · ${a.powers.map((p) => powerName(p)).join(', ')}`);
+  if (a.powers.length > 0) lines.push(`  Queen powers bought in it · ${a.powers.map((p) => powerName(p)).join(', ')}`);
   for (const m of report.reached) {
     if (m.attempt === i && MILESTONES.some((t) => t.id === m.id)) lines.push(`  ${clock(m.hours - a.from)} into it  ${m.label}  (target ${isPinned(a.shell) ? 'reported: set by play' : m.target})`);
   }
@@ -63,7 +63,7 @@ function attemptLines(report: PaceReport, a: Attempt, i: number): string[] {
   lines.push(`  ${some} of ${of} tendings could afford a level (reported; the guardrail’s at least 3 in 4)${bare(a) ? ', short of it' : '.'}`);
   lines.push(`  Flicker, cells lost back within ${FLICKER_MINUTES} credited minutes · ${flickerWords(a)} (target none)${ends(a.flicker.length > 0)}`);
   for (const f of a.flicker) lines.push(`    ${f.cell} taken ${clock(f.taken)}, lost ${clock(f.lost)}`);
-  lines.push(`  Royal jelly · bounty ${a.bounty} · tribute ${a.tribute.toFixed(2)}`);
+  lines.push(`  Royal jelly · bounty ${a.bounty} · reliquaries ${a.reliquaries}`);
   return lines;
 }
 
