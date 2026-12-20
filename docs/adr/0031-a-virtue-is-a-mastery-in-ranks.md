@@ -23,3 +23,5 @@ Settled in the triage grilling of #428 on 2026-12-19. A first set followed 0030 
 - **A different upgrade at every rank**, a tech tree inside each sphere. Not taken: about five designs a sphere, each to teach. The branching is left to the paths.
 - **Ranks on an hours table of their own**, as Regnum's. Not taken for the planets' spheres: the planet level already measures the hours, has no top, and is what the player reads in the planet row.
 - **Somnium's blessings in a fixed order.** Rejected by the author: the choice is where its strength is.
+
+*The paths are designed by #432 (spec 06, **The paths' virtues**): a path's virtue is one rule with no ranks, the kind this ADR turned down for a sphere.*

@@ -363,8 +363,12 @@ A hive-wide upgrade bought with royal jelly, in any tending, level by level, eac
 _Avoid_: Perk, prestige upgrade, talent, virtue (that is a sphere's)
 
 **Virtue**:
-What a redeemed sphere grants the hive, for good and for nothing: a mastery in its sphere's domain, held in ranks. The shell's first defeat grants the first rank; further ranks come with time on the sphere's planet (Regnum's with all focus time, Sapientia's with every planet's). Each rank is one more of something counted (a cell, a soldier, a comb level), never a percentage. Derived from the shells defeated and planet time, never bought, stored or lost: no swarm takes it away, nor a new Aeon. Shown on its sphere on the Tree. Kether grants none.
+What a redeemed sphere grants the hive, for good and for nothing: a mastery in its sphere's domain, held in ranks. The shell's first defeat grants the first rank; further ranks come with time on the sphere's planet (Regnum's with all focus time, Sapientia's with every planet's). Each rank is one more of something counted (a cell, a soldier, a comb level), never a percentage. Derived from the shells defeated and planet time, never bought, stored or lost: no swarm takes it away, nor a new Aeon. Shown on its sphere on the Tree. Kether grants none. A path of the Tree has a virtue too (Path).
 _Avoid_: Queen power (that is bought with jelly), sphere power, qabalistic power, perk, tech, unlock
+
+**Path**:
+One of the twenty-two lines between two spheres on the Tree, named by its Hebrew letter. Each carries a virtue of its own: one rule, with no ranks, that joins its two spheres' virtues, opened for good when both spheres are redeemed and always on. It may read its spheres' ranks, so it grows as they do. The three paths into Kether (Aleph, Beth, Gimel) open when Thaumiel first falls, and raise their one sphere's virtue a rank for each Aeon completed.
+_Avoid_: Route (a cut word), link, synergy, combo, chord, numbering paths
 
 **Regnum**:
 Malkuth's virtue, granted by Lilith's first defeat: every attempt starts holding more of the shell's shallowest ground, one cell more for each milestone of all the player's credited focus time.
