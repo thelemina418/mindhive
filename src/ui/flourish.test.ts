@@ -16,9 +16,9 @@ const kinds = (f: ReturnType<typeof flourish>) => f.running.map((x) => [x.key, x
 
 describe('flourishes (#307)', () => {
   it('draws none for what stood at the first frame, and none while nothing changes', () => {
-    const first = flourish(null, game({}, { '1,0': 'comb' }), 0);
+    const first = flourish(null, game({}, { '1,0': 'lodge' }), 0);
     expect(first.running).toEqual([]);
-    expect(flourish(first, game({}, { '1,0': 'comb' }), 100).running).toEqual([]);
+    expect(flourish(first, game({}, { '1,0': 'lodge' }), 100).running).toEqual([]);
   });
 
   it('marks a cell taken by the hive across the edge it was taken from, and one the shell retakes', () => {

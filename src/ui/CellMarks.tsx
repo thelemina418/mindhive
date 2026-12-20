@@ -8,7 +8,7 @@
  */
 import { fallTimer } from './format';
 import { Bite, Elite, Picked, Rally, Traces, Walls } from './frontArt';
-import { Building, Drops, fullOn, HiveHeart, NUMBER_Y, Pips, ShellHeart, type Alarm } from './mapArt';
+import { Building, Comb, Drops, fullOn, HiveHeart, NUMBER_Y, Pips, ShellHeart, type Alarm } from './mapArt';
 import type { CellReading } from './mapReading';
 import { HeartHatching, type Hatching } from './NextBee';
 import type { Yield } from '../engine/engine';
@@ -27,11 +27,11 @@ export interface CellMarksProps {
 }
 
 export function CellMarks({ cell: c, yield: y, heart, rising, picked, hatching = null, paused = false }: CellMarksProps) {
-  // A comb on a deposit holds the deposit's honey in its own cells, and the cell draws no drops.
-  const comb = c.building?.kind === 'comb' || c.site === 'comb';
+  // A deposit's comb holds the deposit's honey in its own cells, and the cell draws no drops; a building or site on the cell stands in its place.
+  const comb = c.comb !== null && !c.building && !c.site ? c.comb : null;
   return (
     <>
-      {!comb && <Drops yield={y} />}
+      {comb === null && <Drops yield={y} />}
       {hatching && <HeartHatching {...hatching} paused={paused} />}
       {heart === 'hive' && <HiveHeart />}
       {heart !== null && heart !== 'hive' && <ShellHeart strokes={heart.sigil} fallen={c.side === 'hive'} alarm={heart.alarm} />}
@@ -40,8 +40,9 @@ export function CellMarks({ cell: c, yield: y, heart, rising, picked, hatching =
       {c.bite !== null && <Bite edge={c.bite} />}
       {c.level !== null && (c.level > 0 || c.next !== null) && <Pips level={c.level} next={c.next} />}
       {c.elite && <Elite kind={c.elite} />}
-      {c.building && <Building kind={c.building.kind} level={c.building.level} rising={rising} full={comb ? fullOn(y) : 0} />}
-      {c.site && <Building kind={c.site} site full={comb ? fullOn(y) : 0} />}
+      {c.building && <Building kind={c.building.kind} level={c.building.level} rising={rising} />}
+      {c.site && <Building kind={c.site} site />}
+      {comb !== null && <Comb level={comb} full={fullOn(y)} lost={c.side !== 'hive'} />}
       {c.rally && <Rally quiet={c.rallyQuiet} />}
       {c.warmthShown && c.warmth !== null && (
         <text class="number warmth" y={NUMBER_Y} aria-hidden="true">

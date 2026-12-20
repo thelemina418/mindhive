@@ -67,6 +67,8 @@ export type Action =
   | { readonly type: 'orderLevel'; readonly cell: string; readonly at: number }
   /** The last entry for the building on `cell` taken out of the build-up order, at no cost. */
   | { readonly type: 'unorderLevel'; readonly cell: string; readonly at: number }
+  /** The comb on the held deposit `cell` raised a level, its workers given up on the spot (spec 04, Combs and propolis). */
+  | { readonly type: 'raiseComb'; readonly cell: string; readonly at: number }
   /** The champions' training tick box: whether the hive trains champions by itself in a session. */
   | { readonly type: 'setTraining'; readonly on: boolean; readonly at: number }
   /** Walls to keep (spec 04, The tended hive, Orders): on each of the hive's cells of the front, every wall a cell can hold (`'all'`, the tick box) or a number. */

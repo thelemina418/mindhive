@@ -21,11 +21,11 @@ describe('the nectary granted (spec 07, The options)', () => {
     expect(carriedReadout(venus(VENUS_2))).toEqual(['♀ Venus · level 2 · nectary']);
   });
 
-  it('is held from ♀’s level 2, after the comb and Lilith’s chandlery in the buildings panel’s order', () => {
-    expect(kindsHeld(venus(VENUS_2 - 1))).toEqual(['nursery', 'lodge', 'armoury', 'comb', 'chandlery']);
-    expect(kindsHeld(venus(VENUS_2))).toEqual(['nursery', 'lodge', 'armoury', 'comb', 'chandlery', 'nectary']);
+  it('is held from ♀’s level 2, after Lilith’s chandlery in the buildings panel’s order', () => {
+    expect(kindsHeld(venus(VENUS_2 - 1))).toEqual(['nursery', 'lodge', 'armoury', 'chandlery']);
+    expect(kindsHeld(venus(VENUS_2))).toEqual(['nursery', 'lodge', 'armoury', 'chandlery', 'nectary']);
     // Propylaia sends no husks, so holds no chandlery (spec 04, Not settled: Disclosure).
-    expect(kindsHeld(venus(VENUS_2, initialState(0)))).toEqual(['nursery', 'lodge', 'armoury', 'comb', 'nectary']);
+    expect(kindsHeld(venus(VENUS_2, initialState(0)))).toEqual(['nursery', 'lodge', 'armoury', 'nectary']);
   });
 
   it('the Grimoire lists its entry, after Comb, from the level that grants it', () => {
@@ -74,11 +74,12 @@ describe('a nectary at work (spec 07, The kinds)', () => {
     expect(honeyRate(after).toNumber()).toBeGreaterThan(honeyRate(before).toNumber());
   });
 
-  it('multiplies with a comb’s on the deposit', () => {
-    const { before, after } = standing(ground(), [['comb', '0,1']]);
-    const both = placed(after, [['nectary', '1,0']]);
-    expect(cellHoneyRate(both, '0,1').toNumber()).toBeCloseTo(cellHoneyRate(after, '0,1').toNumber() * 1.5);
-    expect(cellHoneyRate(before, '0,1').toNumber()).toBeGreaterThan(0);
+  it('multiplies with the deposit’s comb (spec 04, Combs and propolis)', () => {
+    const { before } = standing(ground(), []);
+    const comb = acted(before, { type: 'raiseComb', cell: '0,1', at: 0 });
+    const both = placed(comb, [['nectary', '1,0']]);
+    expect(cellHoneyRate(both, '0,1').toNumber()).toBeCloseTo(cellHoneyRate(comb, '0,1').toNumber() * 1.5);
+    expect(cellHoneyRate(comb, '0,1').toNumber()).toBeGreaterThan(cellHoneyRate(before, '0,1').toNumber());
   });
 
   it('nectaries beside one deposit don’t stack', () => {

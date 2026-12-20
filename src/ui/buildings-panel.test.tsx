@@ -79,7 +79,7 @@ describe('the Build group (spec 04, The tended hive; #368)', () => {
   it('appears from the first screen, the allowance’s point free: one row a kind held, by its points, and the allowance with its point’s price', () => {
     const app = play();
     expect(panel(app.root)).not.toBeNull();
-    expect(kinds(app.root)).toEqual(['nursery · 1 point', 'lodge · 1 point', 'armoury · 1 point', 'comb · 1 point', 'chandlery · 1 point']);
+    expect(kinds(app.root)).toEqual(['nursery · 1 point', 'lodge · 1 point', 'armoury · 1 point', 'chandlery · 1 point']);
     expect(allowanceLine(app.root)).toBe('0 of 1');
     // The point's price on its button, which the 160 honey a new game starts with doesn't cover.
     expect(text(pointButton(app.root))).toBe('1 225 honey');
@@ -89,7 +89,7 @@ describe('the Build group (spec 04, The tended hive; #368)', () => {
     app.host.dispatch({ type: 'beginFocus', habit: 'h1', minutes: 50, at: 0 });
     app.pass(16);
     expect(panel(app.root)!.querySelectorAll('button')).toHaveLength(0);
-    expect(kinds(app.root)).toEqual(['nursery · 1 point', 'lodge · 1 point', 'armoury · 1 point', 'comb · 1 point', 'chandlery · 1 point']);
+    expect(kinds(app.root)).toEqual(['nursery · 1 point', 'lodge · 1 point', 'armoury · 1 point', 'chandlery · 1 point']);
     expect(allowanceLine(app.root)).toBe('0 of 1');
     expect(panel(app.root)!.querySelector('.allowance .stand-in.buy-point')?.getAttribute('aria-hidden')).toBe('true');
   });
@@ -168,7 +168,7 @@ describe('the Build group (spec 04, The tended hive; #368)', () => {
   it('shows each kind’s mark on its cell, a shape of its own, and its line in the Inspector with its level', () => {
     // 1,1 held by hand: a fourth free cell beside the Heart's three.
     const app = play((s) => ({ ...pointed(3)(s), map: { ...s.map, cells: { ...s.map.cells, '1,1': { ...s.map.cells['1,1']!, side: 'hive' } } } }));
-    const placed = { '1,-1': 'nursery', '1,0': 'lodge', '0,1': 'armoury', '1,1': 'comb' } as const;
+    const placed = { '1,-1': 'nursery', '1,0': 'lodge', '0,1': 'armoury', '1,1': 'chandlery' } as const;
     for (const [cellKey, kind] of Object.entries(placed)) app.host.dispatch({ type: 'place', kind, cell: cellKey, at: 0 });
     app.pass(16);
     expect(marks(app.root).sort()).toEqual(Object.keys(placed).sort());
@@ -189,7 +189,7 @@ describe('the Build group (spec 04, The tended hive; #368)', () => {
     expect(line('1,-1')).toEqual(['Nursery · level 1 of 3', 'Gives · room for 3 nurses']);
     expect(line('1,0')).toEqual(['Lodge · level 1 of 3', 'Gives · room for 4 builders']);
     expect(line('0,1')).toEqual(['Armoury · level 1 of 3', 'Gives · room for 1 champion']);
-    expect(line('1,1')).toEqual(['Comb', 'Gives · ×3 honey · +2 workers']);
+    expect(line('1,1')).toEqual(['Chandlery · level 1 of 3', 'Gives · +1 wall on every cell']);
   });
 
   it('shows a site raised as it rises on its cell', () => {
@@ -213,8 +213,8 @@ describe('the build-up order in the Build group (spec 04, The tended hive, Level
   const step = (root: Element, label: string) => panel(root)!.querySelector<HTMLButtonElement>(`[aria-label="${label}"]`)!;
 
   it('gives each standing building with levels its row, and puts a level into the order or takes one out with its + and −', () => {
-    const app = play((s) => ({ ...s, buildings: { '1,0': 'nursery', '0,1': 'comb' }, strength: { ...s.strength, points: 1 } }));
-    // The comb has one level: no row. The nursery's next level's price is read before any is ordered (#407).
+    const app = play((s) => ({ ...s, buildings: { '1,0': 'nursery', '0,1': 'nectary' }, strength: { ...s.strength, points: 1 } }));
+    // The nectary has one level: no row. The nursery's next level's price is read before any is ordered (#407).
     expect(levels(app.root)).toEqual(['nursery · level 1 of 3 · work 0/300 · 600 honey']);
     expect(step(app.root, 'Order one level fewer for the nursery at 1,0').disabled).toBe(true);
     step(app.root, 'Order a level for the nursery at 1,0').click();

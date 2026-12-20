@@ -240,14 +240,12 @@ export const TUNING = {
    * The building kinds (spec 04, The tended hive, Building kinds): each costs
    * `points` of the allowance and no honey, and is built up to `levels`.
    * A nursery has room for `room` nurses a level, a lodge `room` builders
-   * beyond the hive's own, an armoury `room` champions. A comb's cell is worth
-   * its yield × `yield` and holds `workers` more than `harvest.perCell`; a
-   * nectary (♀'s level 2) makes each held deposit beside it × `honey`.
+   * beyond the hive's own, an armoury `room` champions. A nectary (♀'s
+   * level 2) makes each held deposit beside it × `honey`.
    */
   nursery: { points: 1, levels: 3, room: 3 },
   lodge: { points: 1, levels: 3, room: 4 },
   armoury: { points: 1, levels: 3, room: 1 },
-  comb: { points: 1, levels: 1, yield: 3, workers: 2 },
   nectary: { points: 1, levels: 1, honey: 1.5 },
   /** The chandlery (spec 04, The tended hive): every cell of the hive holds `walls` more walls a level, wherever it stands, and a cell just taken starts with as many more. */
   chandlery: { points: 1, levels: 3, walls: 1 },
@@ -260,6 +258,14 @@ export const TUNING = {
   raising: { work: [300, 900] as readonly number[], honey: [600, 2400] as readonly number[], builders: 2, stretch: 30 },
   /** A champion (spec 04, The tended hive): trained from a soldier for `price` × `growth` for each champion the hive has, on every shell until the pace ticket. */
   champions: { price: 250, growth: 1.8 },
+  /**
+   * A comb (spec 04, Combs and propolis; *proposed*): a held deposit's own
+   * build-up, from level 0 with no top. Its level 1 asks `asks` workers and
+   * each level after `dearer` × the last; level n makes the deposit's
+   * workers make honey × `1 + honey × n` and gives its cell `room × n` more
+   * workers' room. The same on every shell.
+   */
+  comb: { asks: 5, dearer: 2, honey: 2, room: 2 },
   /** The nurse (spec 02, The tended hive, Each step 1): each adds `hatch` bees/s to the hatching, at its nursery's warmth, before the brood's strength, Quickening, Ascesis and ♃'s blessing multiply it. */
   nurse: { hatch: 1 / 300 },
   /** The allowance (spec 04, The tended hive; spec 07): the base of the one budget of points buildings and sites may cost in all, beside the points bought and the planets' points. */

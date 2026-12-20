@@ -122,6 +122,6 @@ describe('harrying in the report (#348)', () => {
 
 describe('the kinds a line names (#348)', () => {
   it('writes a kind counted more than once in its plural', () => {
-    expect(kinds({ nursery: 2, lodge: 1, armoury: 3, comb: 2, chandlery: 2, nectary: 0 })).toBe('2 nurseries · lodge · 3 armouries · 2 combs · 2 chandleries');
+    expect(kinds({ nursery: 2, lodge: 1, armoury: 3, chandlery: 2, nectary: 0 })).toBe('2 nurseries · lodge · 3 armouries · 2 chandleries');
   });
 });

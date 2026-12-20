@@ -2,8 +2,7 @@
  * The plain player's judgment of where each kind goes (spec 04, The tended
  * hive, The plain player): a nursery, a lodge, an armoury or a chandlery on the warmest
  * free held cell that is no deposit when one is free (its bees work at its
- * cell's warmth, and it takes its cell from the workers); a comb on the
- * richest free held cell; a nectary beside the most held deposits; ties
+ * cell's warmth, and it takes its cell from the workers); a nectary beside the most held deposits; ties
  * toward the rally marker while the aim is rally (ADR 0025: under any other
  * aim the marker has no effect), then by key; never the Heart or the shell's
  * heart, nor a cell a building stands or a site is marked on.
@@ -27,8 +26,6 @@ export const RULES: Readonly<Record<BuildingKind, (shell: Shell, cells: Cells, w
   lodge: warm,
   armoury: warm,
   chandlery: warm,
-  // The richest free cell by yield: a deposit when one is free, else plain ground.
-  comb: (_shell, cells) => ({ by: (a, b) => cells[b]!.yield - cells[a]!.yield }),
   // Ground between deposits, never one: the cell beside the most held deposits, ties by the richest; beside none, never.
   nectary: (shell, cells) => {
     const beside = (key: string): Cell[] => neighbours(shell, key).flatMap((n) => (cells[n]?.side === 'hive' && cells[n]!.yield > 1 ? [cells[n]!] : []));

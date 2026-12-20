@@ -22,17 +22,12 @@ describe('what a building acts on (spec 04 and 07, the kinds)', () => {
     expect(affects(s, 'nectary', '1,0')).toEqual(['2,0']);
   });
 
-  it('a comb: only its own cell', () => {
-    expect(affects(s, 'comb', '1,0')).toEqual(['1,0']);
-  });
-
   it('agrees with the engine’s own rules on every cell, for every kind, from every held cell', () => {
     const rule: Record<BuildingKind, (b: Buildings, k: string) => boolean> = {
       nursery: (b, k) => b[k] === 'nursery',
       lodge: (b, k) => b[k] === 'lodge',
       armoury: (b, k) => b[k] === 'armoury',
       nectary: (b, k) => s.map.cells[k]!.side === 'hive' && s.map.cells[k]!.yield > 1 && nectaryHoney(shellOf(s), b, k) > 1,
-      comb: (b, k) => b[k] === 'comb',
       chandlery: (b, k) => b[k] === 'chandlery',
     };
     for (const at of keys(s).filter((k) => s.map.cells[k]!.side === 'hive')) {
@@ -85,8 +80,8 @@ describe('the cells the map marks for a pointed cell', () => {
     // A struck cell of hers: the post the soldiers strike it from.
     const struck = Object.keys(strikes(s))[0]!;
     expect(related(s, struck)).toEqual(attackers(s, struck));
-    // A comb acts only on its own cell, so on 1,0 the map marks the cell's attackers alone.
-    expect(related(acted(s, { type: 'place', kind: 'comb', cell: '1,0', at: 0 }), '1,0')).toEqual(attackers(s, '1,0'));
+    // A lodge acts only on its own cell, so on 1,0 the map marks the cell's attackers alone.
+    expect(related(acted(s, { type: 'place', kind: 'lodge', cell: '1,0', at: 0 }), '1,0')).toEqual(attackers(s, '1,0'));
   });
 
   it('a held cell off the front with no building: none', () => {

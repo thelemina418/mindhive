@@ -24,8 +24,8 @@ describe('the build-up order (spec 04, The tended hive, Orders and Levels)', () 
     expect(permits(s, { type: 'unorderLevel', cell: '1,0' })).toEqual({ refused: true });
   });
 
-  it('refuses a comb, which has one level, and a cell with no building', () => {
-    const s = placed(habited(), [['comb', '1,0']]);
+  it('refuses a nectary, which has one level, and a cell with no building', () => {
+    const s = placed({ ...habited(), planetTime: { Venus: 1.5 * 3600 } }, [['nectary', '1,0']]);
     expect(permits(s, { type: 'orderLevel', cell: '1,0' })).toEqual({ refused: true });
     expect(permits(s, { type: 'orderLevel', cell: '0,1' })).toEqual({ refused: true });
   });

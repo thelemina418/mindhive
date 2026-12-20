@@ -131,8 +131,8 @@ describe('the return report (spec 07, UI)', () => {
 describe('the buildings panel’s allowance readout (spec 07, UI)', () => {
   it('gives the planets’ points apart, as one figure', () => {
     const app = play({ Sun: SUN_3 });
-    // The comb stands at once on held ground.
-    app.host.dispatch({ type: 'place', kind: 'comb', cell: '1,0', at: 0 });
+    // The lodge stands at once on held ground.
+    app.host.dispatch({ type: 'place', kind: 'lodge', cell: '1,0', at: 0 });
     app.pass(16);
     expect(text(app.root.querySelector('[aria-label="Build"] .allowance-count'))).toBe('1 of 2 · 1 from planets');
   });

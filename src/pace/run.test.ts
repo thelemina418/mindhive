@@ -25,8 +25,8 @@ const grown = (): GameState => {
   return bought;
 };
 
-/** `grown()` with two combs marked on the shell's ground beside the hive's (the plain player marks none there): sites the run raises. */
-const marked = (): GameState => ({ ...grown(), sites: { '1,1': 'comb', '2,-1': 'comb' } });
+/** `grown()` with two lodges marked on the shell's ground beside the hive's (the plain player marks none there): sites the run raises. */
+const marked = (): GameState => ({ ...grown(), sites: { '1,1': 'lodge', '2,-1': 'lodge' } });
 
 describe('the plain player plays the cadence (spec 03, Pace runner)', () => {
   const report = runPace(2.5, initialState(0, 'lilith'));
@@ -88,7 +88,7 @@ describe('the plain player builds (spec 04, Pace runner)', () => {
       ['first-deployment', 'First deployment', 'within the first session'],
       ['first-deposit', 'First deposit taken', 'within the first session'],
     ]);
-    // Its first comb site costs 150 honey, paid within minutes.
+    // Its first building stands at its first tending.
     expect(report.reached.find((m) => m.id === 'first-deployment')!.hours * 60).toBeLessThan(50);
   });
 

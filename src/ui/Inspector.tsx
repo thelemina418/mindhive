@@ -8,7 +8,8 @@
  * heading's right, in tending only, what may be done there: `Rally` on any
  * cell, with the pennant before it, `Clear rally` on the rally marker's own,
  * and on a building's or a site's cell `Move` and `Take down` (spec 04,
- * Placement and sites). `Move` arms a pick: the next click on a cell that
+ * Placement and sites), and on a held deposit `Raise comb` (spec 04, Combs
+ * and propolis), drawn disabled while the hive has too few workers. `Move` arms a pick: the next click on a cell that
  * would take it moves the building or site there (`clickCell`), and a click
  * anywhere else cancels it (`cancelPick`); Esc cancels it too, and disarms a
  * kind armed in the Build group (`disarmOnEscape`). Every action asks
@@ -26,7 +27,7 @@
  * tooltip: it does not move to the pointer.
  */
 import type { Signal } from '@preact/signals';
-import { inBivouac, isPlanet, kindsHeld, permits, rallyInEffect, shellOf, waitsFor, type Action, type BuildingKind, type GameState, type Intent } from '../engine/engine';
+import { heldDeposit, inBivouac, isPlanet, kindsHeld, permits, rallyInEffect, shellOf, waitsFor, type Action, type BuildingKind, type GameState, type Intent } from '../engine/engine';
 import { focusCell } from './mapKeys';
 import { sender } from './send';
 import { inspection, sideOf } from './inspect';
@@ -118,6 +119,7 @@ export function Inspector({ state: s, cell, dispatch, now, moving }: InspectorPr
   const marked = rallyInEffect(s) === cell;
   const rally: Intent = { type: 'setRally', rally: marked ? null : cell };
   const down: Intent = { type: 'takeDown', cell };
+  const comb: Intent = { type: 'raiseComb', cell };
   const send = sender(s, dispatch, now);
   const standing = s.buildings[cell] !== undefined || s.sites[cell] !== undefined;
   // Move arms a pick, so it asks whether any cell would take the building or site: none in a full hive.
@@ -148,6 +150,11 @@ export function Inspector({ state: s, cell, dispatch, now, moving }: InspectorPr
         <Pennant />
         {marked ? 'Clear rally' : 'Rally'}
       </button>
+      {heldDeposit(s, cell) && (
+        <button type="button" disabled={permits(s, comb) !== true} onClick={() => send(comb)}>
+          Raise comb
+        </button>
+      )}
       {standing && (
         <button type="button" aria-pressed={moving.value === cell} disabled={!mayMove} onClick={() => (moving.value = cell)}>
           Move

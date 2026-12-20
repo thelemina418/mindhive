@@ -99,7 +99,7 @@ describe('a drag that carries a building or site (spec 04, Placement and sites)'
     press(from, 40);
     hit.mockRestore();
   }
-  const sited = () => acted(pointed(tending()), { type: 'place', kind: 'lodge', cell: '9,0', at: 0 }, { type: 'place', kind: 'comb', cell: '1,0', at: 0 });
+  const sited = () => acted(pointed(tending()), { type: 'place', kind: 'lodge', cell: '9,0', at: 0 }, { type: 'place', kind: 'nursery', cell: '1,0', at: 0 });
 
   it('moves a site, or a building, in tending to the cell it is let go on, and pans nothing', async () => {
     const { root, dispatched } = draw(sited());

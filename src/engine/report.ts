@@ -251,9 +251,9 @@ function earnedLines(state: GameState): ReportLine[] {
 export const since = (now: ByKind, from: ByKind): ByKind => Object.fromEntries(BUILDING_KINDS.map((k) => [k, now[k] - from[k]])) as Record<keyof ByKind, number>;
 
 /** Each kind's plural. */
-const PLURAL: Readonly<Record<BuildingKind, string>> = { nursery: 'nurseries', lodge: 'lodges', armoury: 'armouries', comb: 'combs', chandlery: 'chandleries', nectary: 'nectaries' };
+const PLURAL: Readonly<Record<BuildingKind, string>> = { nursery: 'nurseries', lodge: 'lodges', armoury: 'armouries', chandlery: 'chandleries', nectary: 'nectaries' };
 
-/** The kinds counted, in the plan panel's order, a count before a kind counted more than once: `nursery · 2 combs`. */
+/** The kinds counted, in the plan panel's order, a count before a kind counted more than once: `nursery · 2 armouries`. */
 export const kinds = (counts: ByKind): string =>
   BUILDING_KINDS.filter((k) => counts[k] > 0)
     .map((k) => (counts[k] === 1 ? k : `${counts[k]} ${PLURAL[k]}`))

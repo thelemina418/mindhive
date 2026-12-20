@@ -3,7 +3,7 @@
  * a scripted player keeps the caste mix a new game starts with, its builders
  * building up and its soldiers at 40% kept to what the front can use; each
  * tending it buys every allowance point the honey covers and places the next
- * kind of its list (an armoury, a nursery, a lodge and a comb, in turn) where
+ * kind of its list (an armoury, a nursery and a lodge, in turn) where
  * the plain player would (`siteFor`), then spends the rest of the honey on
  * the cheapest strength level, again and again. It plays sessions of 25
  * minutes until her heart falls. The author's target is about 1:20 played,
@@ -17,7 +17,7 @@ import { siteFor } from '../pace/sites';
 
 const SESSION_MS = 25 * 60_000;
 const MAX_SESSIONS = 12;
-const LIST: readonly BuildingKind[] = ['armoury', 'nursery', 'lodge', 'comb'];
+const LIST: readonly BuildingKind[] = ['armoury', 'nursery', 'lodge'];
 
 /** The tending at `at`: every point the honey covers bought, the list's next kinds placed on the points free, the rest on strength. */
 function tendAll(state: GameState, at: number): GameState {

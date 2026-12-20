@@ -19,6 +19,7 @@ import { mayBuyLevel, mayBuyPoint } from './buying';
 import { mayOrderLevel, mayUnorderLevel } from './build-up';
 import { mayTrain, mayTraining } from './champions';
 import { mayKeep } from './walls';
+import { mayRaiseComb } from './combs';
 import { showsSwarm } from './swarm';
 import { mayChoose } from './bivouac';
 import { mayBuyPower } from './queen';
@@ -102,6 +103,7 @@ const RULES: { readonly [T in Action['type']]: Rule<T> } = {
   takeDown: { waits: TENDING, legal: (s, a) => mayTakeDown(s, a.cell) },
   orderLevel: { waits: TENDING, legal: (s, a) => mayOrderLevel(s, a.cell) },
   unorderLevel: { waits: TENDING, legal: (s, a) => mayUnorderLevel(s, a.cell) },
+  raiseComb: { waits: TENDING, legal: (s, a) => mayRaiseComb(s, a.cell) },
   setTraining: { waits: TENDING, legal: (s, a) => mayTraining(s, a.on) },
   setKeep: { waits: TENDING, legal: (s, a) => mayKeep(s, a.keep) },
   // By hand in tending only: in a session the tick box trains.

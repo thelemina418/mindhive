@@ -20,6 +20,7 @@ import { buyLevel, buyPoint } from './buying';
 import { orderLevel, unorderLevel } from './build-up';
 import { setTraining, train } from './champions';
 import { setKeep } from './walls';
+import { raiseComb } from './combs';
 export { alarm, alarmReadout, frontWalls, keepReadout, mayKeep, scaffoldNow, showsWalls, wallsCapNow, type AlarmReadout, type FrontWalls } from './walls';
 export { DISCLOSED, disclosedNow, HEKATE_LINES, HEKATE_TOPICS, hekateLines, type Disclosed, type HekateLine, type HekateTable, type HekateTopic } from './disclosure';
 import { swarm } from './swarm';
@@ -47,6 +48,8 @@ export { mayMove, mayPlace, placedAs } from './placement';
 export { bees, buildersNow, cellHoneyRate, harvestOrderOf, hatchingNow, honeyRate, layingNow, nursedNow, nursesHatching, posts, shellRecoveryOn, strikePlanOf, strikes, warmth, type Bees, type Post } from './hive';
 export { casteReadout, cellRoom, edgesOf, mayMoveBees, mayWant, room, showsNurses, wantOf, wholeBees, type CasteReadout, type Room } from './caste-mix';
 export { nextBee, type NextBee } from './next-bee';
+export { combLine, combOf, heldDeposit, mayRaiseComb } from './combs';
+export { combAsks, combHoney, combRoom } from './comb-levels';
 export { levelIn, TOP_LEVEL, warmthAt, warmthOf, type Warmth } from './warmth';
 export { byKey, fallen, fallsIn, front, frontWord, hiveFront, hiveFrontOf, notches, shellRecovery, type FrontWord } from './front';
 export { strikeOrder, strikePlan, struckIn, type Sights, type Edge, type FrontStrike, type StrikePlan } from './strike';
@@ -68,7 +71,7 @@ export { sessionCells, sessionFall, sessionRun, sessionTicks } from './session-v
 export { NO_TALLY, type Tally } from './tally';
 export { goal } from './goal';
 export { bounty, bountyNow, defeatsOf, opens, paid, showsJelly } from './ladder';
-export { nextUp, showsSwarm, swarmAsks } from './swarm';
+export { nextUp, showsSwarm, swarm, swarmAsks } from './swarm';
 export { begin, highestNumberedOpen, ladderReadout, shellReadout, type ShellReadout } from './bivouac';
 export { queenReadout, type PowerReadout } from './queen-readout';
 export { MOST_LEVELS, POWER_NAMES } from './queen';
@@ -165,6 +168,8 @@ export function apply(state: GameState, action: Action): GameState {
       return orderLevel(state, action.cell);
     case 'unorderLevel':
       return unorderLevel(state, action.cell);
+    case 'raiseComb':
+      return raiseComb(state, action.cell);
     case 'setTraining':
       return setTraining(state, action.on);
     case 'setKeep':

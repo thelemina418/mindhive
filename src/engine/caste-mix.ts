@@ -9,10 +9,11 @@ import { isShare } from './orders';
 import { TUNING } from './tuning';
 import { levelIn } from './warmth';
 import { levelsOf } from './buildings';
+import { combIn, combRoom } from './comb-levels';
 import { championsRoom } from './champion-post';
 import { optionsHeld } from './options';
 import { edgeCap } from './elites';
-import { KEPT, type BuildingLevels, type Buildings, type CellLevels, type GameState, type HiveLife, type Kept, type OrderReadout, type Orders, type Want } from './state';
+import { KEPT, type BuildingLevels, type Buildings, type CellLevels, type Combs, type GameState, type HiveLife, type Kept, type OrderReadout, type Orders, type Want } from './state';
 
 type Cells = Readonly<Record<string, Cell>>;
 
@@ -63,17 +64,19 @@ function soldiersRoom(shell: Shell, cells: Cells): number {
   return n;
 }
 
-/** The workers' room on one held cell: `harvest.perCell`, `levels.room` more a level, and a comb's `comb.workers`; none on a cell another building takes (spec 04, The tended hive, Building kinds). */
-export function cellRoom(levels: CellLevels, buildings: Buildings, key: string): number {
-  const kind = buildings[key];
-  if (kind !== undefined && kind !== 'comb') return 0;
-  return TUNING.harvest.perCell + TUNING.levels.room * levelIn(levels, key) + (kind === 'comb' ? TUNING.comb.workers : 0);
+/** The workers' room on one held cell: `harvest.perCell`, `levels.room` more a level, and its comb's room (spec 04, Combs and propolis); none on a cell a building takes (spec 04, The tended hive, Building kinds). */
+export function workersRoom(levels: CellLevels, buildings: Buildings, combs: Combs, key: string): number {
+  if (buildings[key] !== undefined) return 0;
+  return TUNING.harvest.perCell + TUNING.levels.room * levelIn(levels, key) + combRoom(combIn(combs, key));
 }
+
+/** The workers' room on the held cell `key` now. */
+export const cellRoom = (state: Pick<GameState, 'levels' | 'buildings' | 'combs'>, key: string): number => workersRoom(state.levels, state.buildings, state.combs, key);
 
 /**
  * Each caste's room (spec 02, Castes and room; spec 04, The tended hive,
- * Building kinds): workers on every held cell by its level, none on a
- * building's but a comb's; builders the hive's own `builders.room` and
+ * Building kinds): workers on every held cell by its level and its comb,
+ * none on a building's; builders the hive's own `builders.room` and
  * `lodge.room` a lodge level; nurses `nursery.room` a nursery level;
  * champions `armoury.room` an armoury level and the planets' `granted`
  * room (♂'s level 1, spec 07); soldiers `castes.perEdge`
@@ -82,9 +85,9 @@ export function cellRoom(levels: CellLevels, buildings: Buildings, key: string):
  * what the front can use, its room and `castes.harriers` more while there
  * is a front.
  */
-export function roomIn(shell: Shell, cells: Cells, levels: CellLevels, buildings: Buildings, buildingLevels: BuildingLevels, champions = 0, granted = 0): Room {
+export function roomIn(shell: Shell, cells: Cells, levels: CellLevels, buildings: Buildings, buildingLevels: BuildingLevels, combs: Combs, champions = 0, granted = 0): Room {
   let workers = 0;
-  for (const [key, cell] of Object.entries(cells)) if (cell.side === 'hive') workers += cellRoom(levels, buildings, key);
+  for (const [key, cell] of Object.entries(cells)) if (cell.side === 'hive') workers += workersRoom(levels, buildings, combs, key);
   const front = soldiersRoom(shell, cells);
   const soldiers = front + champions;
   const of = (kind: 'nursery' | 'lodge' | 'armoury'): number => TUNING[kind].room * levelsOf(buildings, buildingLevels, kind);
@@ -93,7 +96,7 @@ export function roomIn(shell: Shell, cells: Cells, levels: CellLevels, buildings
 
 /** Each caste's room now, the champions' edges and the planets' champions' room counted. */
 export const room = (state: GameState): Room =>
-  roomIn(shellOf(state), state.map.cells, state.levels, state.buildings, state.buildingLevels, championsRoom(state), optionsHeld(state).champions);
+  roomIn(shellOf(state), state.map.cells, state.levels, state.buildings, state.buildingLevels, state.combs, championsRoom(state), optionsHeld(state).champions);
 
 /** `state` with its nurses, builders and champions no more than their room: those past it are workers and soldiers again (spec 04, The tended hive: a building taken down or standing down). */
 export function roomsAfter(state: GameState): GameState {

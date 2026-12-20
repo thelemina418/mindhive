@@ -16,10 +16,10 @@ const AT = 50 * MIN;
 const pointed = (): GameState => ({ ...habited(), strength: { ...habited().strength, points: 1 } });
 
 /**
- * A fresh game's first 50-minute session ended, with a comb placed on 1,-1 and a nursery on 0,1, held from the
+ * A fresh game's first 50-minute session ended, with a lodge placed on 1,-1 and a nursery on 0,1, held from the
  * start: both stand from the first.
  */
-const tended = (): GameState => acted(advanceTo(focusingPlaced(pointed(), [['comb', '1,-1'], ['nursery', '0,1']], 50), AT), { type: 'endFocus', at: AT });
+const tended = (): GameState => acted(advanceTo(focusingPlaced(pointed(), [['lodge', '1,-1'], ['nursery', '0,1']], 50), AT), { type: 'endFocus', at: AT });
 
 /** The App drawn through a host on a fake clock from `start` ms: `pass` moves the clock on and renders a frame. */
 function play(initial: GameState, start: number) {
@@ -79,13 +79,13 @@ describe('moving and taking down from the Inspector (spec 04, UI)', () => {
     await click(app, action(app, 'Move'));
     expect(action(app, 'Move')?.getAttribute('aria-pressed')).toBe('true');
     await click(app, cell(app, '1,0'));
-    expect(app.host.state.value.buildings).toEqual({ '1,0': 'comb', '0,1': 'nursery' });
-    expect(marks(app)).toEqual({ '1,0': 'comb', '0,1': 'nursery' });
+    expect(app.host.state.value.buildings).toEqual({ '1,0': 'lodge', '0,1': 'nursery' });
+    expect(marks(app)).toEqual({ '1,0': 'lodge', '0,1': 'nursery' });
     // The Inspector follows the building to its new cell, the pick spent.
     expect(app.selected.value).toBe('1,0');
     expect(action(app, 'Move')?.getAttribute('aria-pressed')).toBe('false');
     await click(app, cell(app, '1,1'));
-    expect(app.host.state.value.buildings).toEqual({ '1,0': 'comb', '0,1': 'nursery' });
+    expect(app.host.state.value.buildings).toEqual({ '1,0': 'lodge', '0,1': 'nursery' });
   });
 
   it('cancels the pick on a click anywhere else', async () => {
@@ -94,25 +94,25 @@ describe('moving and taking down from the Inspector (spec 04, UI)', () => {
     await click(app, action(app, 'Move'));
     // A cell with a building: no move, the pick cancelled, that cell inspected.
     await click(app, cell(app, '0,1'));
-    expect(app.host.state.value.buildings).toEqual({ '1,-1': 'comb', '0,1': 'nursery' });
+    expect(app.host.state.value.buildings).toEqual({ '1,-1': 'lodge', '0,1': 'nursery' });
     expect(app.selected.value).toBe('0,1');
     await click(app, cell(app, '1,0'));
-    expect(app.host.state.value.buildings).toEqual({ '1,-1': 'comb', '0,1': 'nursery' });
+    expect(app.host.state.value.buildings).toEqual({ '1,-1': 'lodge', '0,1': 'nursery' });
     // Off the map: the pick cancelled too.
     await click(app, cell(app, '1,-1'));
     await click(app, action(app, 'Move'));
     await click(app, inspector(app));
     await click(app, cell(app, '1,0'));
-    expect(app.host.state.value.buildings).toEqual({ '1,-1': 'comb', '0,1': 'nursery' });
+    expect(app.host.state.value.buildings).toEqual({ '1,-1': 'lodge', '0,1': 'nursery' });
   });
 
   it('takes the building down with Take down', async () => {
     const app = play(tended(), AT);
     await click(app, cell(app, '0,1'));
     await click(app, action(app, 'Take down'));
-    expect(app.host.state.value.buildings).toEqual({ '1,-1': 'comb' });
+    expect(app.host.state.value.buildings).toEqual({ '1,-1': 'lodge' });
     expect(allowance(app.host.state.value)).toEqual({ used: 1, total: 2 });
-    expect(marks(app)).toEqual({ '1,-1': 'comb' });
+    expect(marks(app)).toEqual({ '1,-1': 'lodge' });
     expect(actions(app)).toEqual(['Rally']);
   });
 
@@ -120,7 +120,7 @@ describe('moving and taking down from the Inspector (spec 04, UI)', () => {
     // Past the allowance, a shape play can't reach: a building on every held cell but the Heart.
     const s = tended();
     const held = Object.keys(s.map.cells).filter((key) => key !== HEART && s.map.cells[key]!.side === 'hive');
-    const full = { ...s, buildings: Object.fromEntries(held.map((key) => [key, 'comb' as const])) };
+    const full = { ...s, buildings: Object.fromEntries(held.map((key) => [key, 'lodge' as const])) };
     const app = play(full, AT);
     await click(app, cell(app, '0,1'));
     expect(action(app, 'Move')?.hasAttribute('disabled')).toBe(true);
@@ -129,7 +129,7 @@ describe('moving and taking down from the Inspector (spec 04, UI)', () => {
   });
 
   it('offers neither in focus', async () => {
-    const app = play(focusingPlaced(pointed(), [['comb', '1,-1'], ['nursery', '0,1']], 50), 0);
+    const app = play(focusingPlaced(pointed(), [['lodge', '1,-1'], ['nursery', '0,1']], 50), 0);
     app.pass(AT - 1000);
     expect(app.host.state.value.session.mode).toBe('focus');
     expect(app.host.state.value.buildings['0,1']).toBe('nursery');

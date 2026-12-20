@@ -16,16 +16,16 @@ import { budget } from '../test-budget';
  * places the next kind of its list where the plain player would
  * (`siteFor`), orders every level its buildings lack, and spends the rest on
  * the cheapest strength level, again and again. Its list: a nursery, an
- * armoury, a lodge, a chandlery and a comb, then more of the nursery,
- * armoury, lodge and comb in turn.
+ * armoury, a lodge and a chandlery, then more of the nursery, armoury and
+ * lodge in turn. (#442: its comb, once a building, is a deposit's own now.)
  */
 
 const SESSION_MS = 25 * 60_000;
 const MAX_SESSIONS = 24;
 
-const REFERENCE: readonly BuildingKind[] = ['nursery', 'armoury', 'lodge', 'chandlery', 'comb'];
-const AFTER: readonly BuildingKind[] = ['nursery', 'armoury', 'lodge', 'comb'];
-const NO_CHANDLERY: readonly BuildingKind[] = ['nursery', 'armoury', 'lodge', 'comb'];
+const REFERENCE: readonly BuildingKind[] = ['nursery', 'armoury', 'lodge', 'chandlery'];
+const AFTER: readonly BuildingKind[] = ['nursery', 'armoury', 'lodge'];
+const NO_CHANDLERY: readonly BuildingKind[] = ['nursery', 'armoury', 'lodge'];
 
 /** A new attempt on Lilith with Fecund 1: 18 bees (× Ascesis's brood), bound to `vows`. Its Opening seen and a Writing habit (h1) made, in tending at clock 0. */
 function fecund(vows: readonly VowId[] = []): GameState {

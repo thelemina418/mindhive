@@ -53,27 +53,27 @@ describe('placing (spec 04, The tended hive, The allowance, placement and sites)
     const s = placed(habited(), [['armoury', '9,0']]);
     expect(s.sites).toEqual({ '9,0': 'armoury' });
     expect(allowance(s)).toEqual({ used: 1, total: 1 });
-    expect(permits(s, { type: 'place', kind: 'comb', cell: '1,0' })).toEqual({ refused: true });
+    expect(permits(s, { type: 'place', kind: 'lodge', cell: '1,0' })).toEqual({ refused: true });
   });
 
   it('needs its points free', () => {
-    const s = placed(habited(), [['comb', '1,0']]);
+    const s = placed(habited(), [['lodge', '1,0']]);
     expect(permits(s, { type: 'place', kind: 'lodge', cell: '0,1' })).toEqual({ refused: true });
     expect(permits(bought(saved(), 1), { type: 'place', kind: 'lodge', cell: '0,1' })).toBe(true);
   });
 
   it('refuses the Heart, the shell’s heart, a cell taken, a nectary on a deposit and a kind not held', () => {
-    const s = bought(placed(saved(), [['comb', '1,0']]), 1);
-    for (const [kind, cell] of [['comb', HEART], ['comb', '14,0'], ['lodge', '1,0'], ['nectary', '0,1'], ['comb', '99,99']] as const) expect(permits(s, { type: 'place', kind, cell })).toEqual({ refused: true });
+    const s = bought(placed(saved(), [['lodge', '1,0']]), 1);
+    for (const [kind, cell] of [['lodge', HEART], ['lodge', '14,0'], ['lodge', '1,0'], ['nectary', '0,1'], ['lodge', '99,99']] as const) expect(permits(s, { type: 'place', kind, cell })).toEqual({ refused: true });
     const venus = { ...crafted({ '1,0': { yield: 4 } }), planetTime: { Venus: 5400 } };
     expect(permits(venus, { type: 'place', kind: 'nectary', cell: '1,0' })).toEqual({ refused: true });
     expect(permits(venus, { type: 'place', kind: 'nectary', cell: '0,1' })).toBe(true);
   });
 
   it('waits for the end of focus and breathers, as moving and taking down do', () => {
-    const s = placed(habited(), [['comb', '1,0']]);
+    const s = placed(habited(), [['lodge', '1,0']]);
     const focused = acted(s, { type: 'beginFocus', habit: 'h1', minutes: 50, at: 0 });
-    expect(permits(acted(habited(), { type: 'beginFocus', habit: 'h1', minutes: 50, at: 0 }), { type: 'place', kind: 'comb', cell: '0,1' })).toEqual({ waits: 'focus' });
+    expect(permits(acted(habited(), { type: 'beginFocus', habit: 'h1', minutes: 50, at: 0 }), { type: 'place', kind: 'lodge', cell: '0,1' })).toEqual({ waits: 'focus' });
     expect(permits(focused, { type: 'moveBuilding', from: '1,0', to: '0,1' })).toEqual({ waits: 'focus' });
     expect(permits(focused, { type: 'takeDown', cell: '1,0' })).toEqual({ waits: 'focus' });
   });
@@ -85,21 +85,21 @@ describe('moving and taking down (spec 04, The tended hive, The allowance, place
     const s = bought(alsoHeld(saved(), '2,0'), 1);
     const [shell] = shellFront(s);
     const [a, b] = heldAt(s, 1);
-    const after = placed(s, [['comb', a!], ['lodge', shell!]], 50 * MIN);
+    const after = placed(s, [['lodge', a!], ['lodge', shell!]], 50 * MIN);
     expect(permits(after, { type: 'moveBuilding', from: a!, to: shell! })).toEqual({ refused: true });
     const site = acted(after, { type: 'moveBuilding', from: shell!, to: b!, at: 50 * MIN });
     expect(site.sites).toEqual({ [b!]: 'lodge' });
     const moved = acted(site, { type: 'moveBuilding', from: a!, to: heldAt(site, 2)[0]!, at: 50 * MIN });
-    expect(moved.buildings).toEqual({ [heldAt(site, 2)[0]!]: 'comb' });
+    expect(moved.buildings).toEqual({ [heldAt(site, 2)[0]!]: 'lodge' });
     expect(moved.honey.eq(s.honey)).toBe(true);
   });
 
   it('takes down a site or a building, its points freed and no honey back', () => {
-    const s = bought(placed(habited(), [['comb', '1,0']]), 0);
+    const s = bought(placed(habited(), [['lodge', '1,0']]), 0);
     const down = acted(s, { type: 'takeDown', cell: '1,0', at: 0 });
     expect(down.buildings).toEqual({});
     expect(allowance(down).used).toBe(0);
-    const site = acted(placed(down, [['comb', '9,0']]), { type: 'takeDown', cell: '9,0', at: 0 });
+    const site = acted(placed(down, [['lodge', '9,0']]), { type: 'takeDown', cell: '9,0', at: 0 });
     expect(site.sites).toEqual({});
     expect(site.honey.toNumber()).toBe(160);
   });
@@ -122,52 +122,52 @@ describe('raising (spec 04, The tended hive, The allowance, placement and sites)
     const hers = Object.keys(s.map.cells).filter((k) => s.map.cells[k]!.side === 'shell').sort((a, b) => depthOf(LILITH, a) - depthOf(LILITH, b) || (a < b ? -1 : 1));
     const near = hers[0]!;
     const far = hers.find((k) => depthOf(LILITH, k) > depthOf(LILITH, near))!;
-    const marked = alsoHeld(placed(s, [['comb', far], ['comb', near]], 50 * MIN), near, far);
+    const marked = alsoHeld(placed(s, [['lodge', far], ['lodge', near]], 50 * MIN), near, far);
     const ready = acted(marked, { type: 'beginFocus', habit: 'h1', minutes: 50, at: 50 * MIN });
     const one = advance(ready, 1, 'focus');
-    expect(one.buildings).toEqual({ [near]: 'comb' });
-    expect(advance(one, 1, 'focus').buildings).toEqual({ [near]: 'comb', [far]: 'comb' });
+    expect(one.buildings).toEqual({ [near]: 'lodge' });
+    expect(advance(one, 1, 'focus').buildings).toEqual({ [near]: 'lodge', [far]: 'lodge' });
   });
 
   it('never raises on the Heart', () => {
     const shell = Object.fromEntries(neighbours(LILITH, HEART).map((k) => [k, { side: 'shell' as const, hold: fullShellHold(LILITH, k) }]));
     const s = crafted(shell);
-    expect(permits(s, { type: 'place', kind: 'comb', cell: HEART })).toEqual({ refused: true });
+    expect(permits(s, { type: 'place', kind: 'lodge', cell: HEART })).toEqual({ refused: true });
     expect(advance(s, 5, 'focus').buildings).toEqual({});
   });
 
   it('plays a hive with nothing placed on bees alone', () => {
     const s = advance(focusing(180), 3 * HOUR, 'focus');
     expect(s.buildings).toEqual({});
-    expect(s.hive.deployed).toEqual({ nursery: 0, lodge: 0, armoury: 0, comb: 0, chandlery: 0, nectary: 0 });
+    expect(s.hive.deployed).toEqual({ nursery: 0, lodge: 0, armoury: 0, chandlery: 0, nectary: 0 });
     expect(s.honey.toNumber()).toBeGreaterThan(1000);
   });
 
   it('gives the same state for many small advances as for one large one across a deployment', () => {
-    // 400 bees on Propylaia with soldiers past what the front can use fill every edge of her front and take her first cells in minutes (#341); a comb
+    // 400 bees on Propylaia with soldiers past what the front can use fill every edge of her front and take her first cells in minutes (#341); a lodge
     // marked on a cell of her front with the allowance's first point is raised as its cell is taken.
     const s = crafted({}, 400, 'propylaia');
-    const begun = acted(placed(s, [['comb', shellFront(s)[0]!]]), { type: 'setOnlyUsable', onlyUsable: false, at: 0 }, { type: 'beginFocus', habit: null, minutes: 50, at: 0 });
+    const begun = acted(placed(s, [['lodge', shellFront(s)[0]!]]), { type: 'setOnlyUsable', onlyUsable: false, at: 0 }, { type: 'beginFocus', habit: null, minutes: 50, at: 0 });
     const one = advance(begun, 600, 'focus');
     let many = begun;
     for (let t = 0; t < 600; t += 0.7) many = advance(many, Math.min(0.7, 600 - t), 'focus');
-    expect(one.hive.deployed.comb).toBeGreaterThan(0);
+    expect(one.hive.deployed.lodge).toBeGreaterThan(0);
     expect(many.buildings).toEqual(one.buildings);
     expect(many.hive).toEqual(one.hive);
     expect(many.honey.eq(one.honey)).toBe(true);
   });
 
   it('leaves buildings and sites as they were in tending', () => {
-    const s = placed(habited(), [['comb', '9,0']]);
+    const s = placed(habited(), [['lodge', '9,0']]);
     expect(advance(s, HOUR, 'tending')).toBe(s);
   });
 });
 
 describe('a building’s cell (spec 04, The tended hive, Building kinds)', () => {
-  it('holds no workers, a comb’s apart, which takes 6 at ×3 its yield', () => {
+  it('holds no workers, where a deposit’s raised comb takes 6 at ×3 its yield', () => {
     const plain = crafted({ '1,0': { yield: 4 } }, 400);
     expect(posts(plain)['1,0']?.workers).toBe(4);
-    const comb = { ...plain, buildings: { '1,0': 'comb' as const } };
+    const comb = acted(plain, { type: 'raiseComb', cell: '1,0', at: 0 });
     expect(posts(comb)['1,0']?.workers).toBe(6);
     // 6 workers × ×4 × 3 × 0.1 honey/s.
     expect(cellHoneyRate(comb, '1,0').toNumber()).toBeCloseTo(7.2, 6);
@@ -180,6 +180,6 @@ describe('a building’s cell (spec 04, The tended hive, Building kinds)', () =>
 describe('the buildings panel’s disclosure (spec 04, The tended hive, Not settled: Disclosure)', () => {
   it('shows from the first tending, with a point to place, and stays once it is placed', () => {
     expect(showsBuildings(habited())).toBe(true);
-    expect(showsBuildings(placed(habited(), [['comb', '1,0']]))).toBe(true);
+    expect(showsBuildings(placed(habited(), [['lodge', '1,0']]))).toBe(true);
   });
 });

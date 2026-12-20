@@ -109,7 +109,7 @@ export const ENTRIES: Readonly<Record<Concept, Entry>> = {
   Building: {
     title: 'Building',
     body: [
-      'A building on one cell gives the hive room or honey. Each kind costs points of the allowance, never honey, and takes its cell from the workers, a comb’s apart. Ground lost to the shell turns its building back into a site.',
+      'A building on one cell gives the hive room or honey. Each kind costs points of the allowance, never honey, and takes its cell from the workers. Ground lost to the shell turns its building back into a site.',
       `A nursery, a lodge or an armoury has ${TUNING.nursery.levels} levels. Builders build one up only when you order it under Build, first entry first: level 2 takes ${TUNING.raising.work[0]} work and ${TUNING.raising.honey[0]} honey, level 3 ${TUNING.raising.work[1]} and ${TUNING.raising.honey[1]}.`,
     ],
   },
@@ -127,7 +127,10 @@ export const ENTRIES: Readonly<Record<Concept, Entry>> = {
   },
   Comb: {
     title: 'Comb',
-    body: [`A building for honey. Its cell takes ${TUNING.comb.workers} more workers, and each makes ×${TUNING.comb.yield} the honey there. It is worth most where honey is: on a deposit, the richest best. ${TUNING.comb.points} point.`],
+    body: [
+      `A held deposit’s own build-up, not a building: every deposit has one, from level 0, with no top. Raise it a level from the deposit’s card in tending by giving up workers to it: ${TUNING.comb.asks} for level 1, each level after ×${TUNING.comb.dearer} the last. They leave the hive, and the hatching makes up for them. No honey.`,
+      `Each level makes the deposit’s workers make more honey and gives its cell room for more of them: level n, ×(1 + ${TUNING.comb.honey}n) the honey and ${TUNING.comb.room}n more workers. A comb keeps its level when its cell is lost, and works again when it is retaken. A swarm clears every comb.`,
+    ],
   },
   Chandlery: {
     title: 'Chandlery',
@@ -135,7 +138,7 @@ export const ENTRIES: Readonly<Record<Concept, Entry>> = {
   },
   Nectary: {
     title: 'Nectary',
-    body: [`A building for honey, granted by ♀’s level 2. Each held deposit beside it gives ×${TUNING.nectary.honey} honey, on top of a comb’s ×${TUNING.comb.yield} there. A cell’s yield never changes. It stands between deposits, never on one, and is worth most beside the most. ${TUNING.nectary.points} point.`],
+    body: [`A building for honey, granted by ♀’s level 2. Each held deposit beside it gives ×${TUNING.nectary.honey} honey, on top of its comb’s. A cell’s yield never changes. It stands between deposits, never on one, and is worth most beside the most. ${TUNING.nectary.points} point.`],
   },
   Nurse: {
     title: 'Nurse',

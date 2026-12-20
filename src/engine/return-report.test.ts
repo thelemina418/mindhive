@@ -42,8 +42,8 @@ describe('the return report (spec 03, The return report)', () => {
 
   it('names what changed in an hour-long session, and what the tended hive did by itself (#348)', () => {
     // From a new game on Lilith (seed 0) her holds are as played (#344): 4 soldiers take 6 cells in an hour, one of them a ×4 deposit, and the front comes 2 cells nearer her heart.
-    // A comb on 0,1 stands at once on her first point: placed, not a deployment.
-    const s = acted(advanceTo(focusingPlaced(habited(), [['comb', '0,1']], 60), 60 * MIN), { type: 'endFocus', at: 60 * MIN });
+    // A lodge on 0,1 stands at once on her first point: placed, not a deployment.
+    const s = acted(advanceTo(focusingPlaced(habited(), [['lodge', '0,1']], 60), 60 * MIN), { type: 'endFocus', at: 60 * MIN });
     expect(returnReport(s)).toEqual([
       { kind: 'header', name: '60 min of focus', value: 'Writing', detail: null },
       { kind: 'ground', name: 'Ground', value: '4 → 10', detail: '+6 taken' },
