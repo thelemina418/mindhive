@@ -47,11 +47,11 @@ describe('an attempt saved on a rectangle before #304 (spec 02, Formations)', ()
   it('falls at the rectangle’s heart, and the next attempt lays out her formation', () => {
     const heart = heartOf(RECTANGLE);
     const last = builtUp(onRectangle(Object.fromEntries(mapCells(RECTANGLE).map(({ key }) => [key, key === heart ? { hold: D(0.01) } : { side: 'hive' as const, yield: 1 as const }]))));
-    const bivouac = fallAndSwarm(last);
-    expect(bivouac.ladder.defeats.map((d) => d.shell)).toContain('gamaliel');
-    const next = shellOf(bivouac);
+    const arrived = fallAndSwarm(last);
+    expect(arrived.ladder.defeats.map((d) => d.shell)).toContain('gamaliel');
+    const next = shellOf(arrived);
     expect(next.formation).toBe(shellById(next.id).formation);
-    expect(Object.keys(bivouac.map.cells).sort()).toEqual([...next.formation.cells].sort());
-    expect(bivouac.map.cells[HEART]!.side).toBe('hive');
+    expect(Object.keys(arrived.map.cells).sort()).toEqual([...next.formation.cells].sort());
+    expect(arrived.map.cells[HEART]!.side).toBe('hive');
   });
 });

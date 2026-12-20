@@ -10,10 +10,10 @@ import { BUILT_V30, fakeStorage } from './store.test-helper';
 const MIN = 60_000;
 const AT = 15 * MIN;
 
-/** Lilith fallen in a 15-minute session, its report dismissed, the hive swarmed, Fecund bought, and Temenos held as a save from before #349 holds it (it is off offer now): in the bivouac. */
+/** Lilith fallen in a 15-minute session, the hive swarmed by itself to Gamaliel, its report dismissed, Fecund bought, and Temenos held: in tending. */
 const crowned = (): GameState => {
   const s = acted(advanceTo(lastCell(), 0), { type: 'beginFocus', habit: null, minutes: null, at: 0 });
-  const b = acted(advanceTo(s, AT), { type: 'endFocus', at: AT }, { type: 'dismiss', at: AT }, { type: 'swarm', at: AT });
+  const b = acted(advanceTo(s, AT), { type: 'endFocus', at: AT }, { type: 'dismiss', at: AT });
   const bought = acted(b, { type: 'buyPower', power: 'fecund', at: AT });
   return { ...bought, queen: { ...bought.queen, temenos: 1 } };
 };
@@ -21,12 +21,12 @@ const crowned = (): GameState => {
 const saved = (state: GameState) => JSON.stringify({ format: 'hive', version: 9, revision: 1, savedAt: 0, state: encode(state) });
 
 describe('version 9 of the save: the Queen powers', () => {
-  it('keeps the powers across a reload, in the bivouac and in the attempt after', () => {
+  it('keeps the powers across a reload, and in the attempt after', () => {
     const b = crowned();
     expect(b.queen).toEqual({ fecund: 1, viaticum: 0, quickening: 0, temenos: 1 });
     const store = createSaveStore(fakeStorage());
     expect(store.importText(store.exportText(b))).toEqual({ ok: true, state: b });
-    const left = acted(b, { type: 'leaveBivouac', at: AT });
+    const left = acted(b, { type: 'swarm', at: AT });
     expect(store.importText(store.exportText(left))).toEqual({ ok: true, state: left });
   });
 

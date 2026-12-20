@@ -117,13 +117,15 @@ const hiveFits = (hive: unknown): boolean =>
   hive.changes.every((c: unknown) => isPlain(c) && isCount(c.step) && (c.step as number) <= (hive.played as number) && typeof c.won === 'boolean' && (c.cell === undefined || typeof c.cell === 'string')) &&
   byKindFits(hive.deployed) &&
   byKindFits(hive.buildingsLost) &&
-  tallyFits(hive.tally);
+  tallyFits(hive.tally) &&
+  Array.isArray(hive.reliquaries) &&
+  hive.reliquaries.every(isCount);
 
 /** Whether `tally` is the hive's tally (#348): honey `Num`s, whole counts, wax laid a finite amount, building levels by kind and the cells lost by key, each a count. */
 const tallyFits = (tally: unknown): boolean =>
   isPlain(tally) &&
   fits(tally, NO_TALLY) &&
-  ['hatched', 'nursesHatched', 'buildersHatched', 'levels', 'waited', 'scaffolds', 'wallsEmptied', 'husksCame', 'husksDied', 'trained', 'trainedByHive', 'harried'].every((k) => isCount(tally[k])) &&
+  ['hatched', 'nursesHatched', 'buildersHatched', 'levels', 'waited', 'scaffolds', 'wallsEmptied', 'husksCame', 'husksDied', 'trained', 'trainedByHive', 'harried', 'reliquaries', 'reliquaryJelly', 'completionJelly'].every((k) => isCount(tally[k])) &&
   Number.isFinite(tally.waxLaid) &&
   (tally.waxLaid as number) >= 0 &&
   byKindFits(tally.builtUp) &&
@@ -226,15 +228,31 @@ const strengthFits = (strength: unknown): boolean =>
 /** Whether `defeat` is a shell of the ladder, the vows it fell under and the credited seconds by then. */
 const defeatFits = (defeat: unknown): boolean => isPlain(defeat) && isShellId(defeat.shell) && isVows(defeat.vows) && typeof defeat.credited === 'number' && defeat.credited >= 0;
 
-/** Whether `bivouac` is null, or the choice in progress: the shell `shell` (the one the state attempts and the map is laid out as) and the vows taken. */
-const bivouacFits = (bivouac: unknown, shell: unknown): boolean => bivouac === null || (isPlain(bivouac) && bivouac.shell === shell && isShellId(bivouac.shell) && isVows(bivouac.vows));
+/** Whether `scout` follows the highest open shell, is none, or names a shell of the ladder (spec 06, Scouting). */
+const scoutFits = (scout: unknown): boolean => scout === 'highest' || scout === 'none' || isShellId(scout);
+
+/** Whether `kit` is a list of building kinds (spec 06, The kit). */
+const kitFits = (kit: unknown): boolean => Array.isArray(kit) && kit.every(isKind);
+
+/** Whether `attuning` is each a habit of `habits` waiting for the swarm to move it to a planet (ADR 0028). */
+const attuningFits = (attuning: unknown, habits: unknown): boolean =>
+  isPlain(attuning) && Array.isArray(habits) && Object.entries(attuning).every(([id, p]) => isPlanet(p) && habits.some((h) => isPlain(h) && h.id === id));
+
+/** Whether `half` is absent, or a session's first half on a shell that fell with another scouted: her id, her defeat's place among `defeats`, and the hive at its start and at the fall. */
+const halfFits = (half: unknown, defeats: number): boolean =>
+  half === undefined || (isPlain(half) && isShellId(half.shell) && isCount(half.defeat) && (half.defeat as number) < defeats && startFits(half.from) && startFits(half.to));
+
+/** Whether `reliquaries` are each a shell's reliquaries taken, by place, none twice. */
+const reliquariesFit = (reliquaries: unknown): boolean =>
+  isPlain(reliquaries) && Object.entries(reliquaries).every(([id, taken]) => isShellId(id) && Array.isArray(taken) && taken.every(isCount) && new Set(taken).size === taken.length);
 
 /** Whether `queen` holds each Queen power at a whole level, none past its last (`held`). */
 const queenFits = (queen: unknown): boolean =>
   isPlain(queen) && QUEEN_POWERS.every((p) => isCount(queen[p]) && (queen[p] as number) <= (MOST_LEVELS[p] ?? Infinity));
 
-/** Whether `ladder` names a shell of the ladder and lists its defeats. */
-const ladderFits = (ladder: unknown): boolean => isPlain(ladder) && isShellId(ladder.shell) && Array.isArray(ladder.defeats) && ladder.defeats.every(defeatFits);
+/** Whether `ladder` names a shell of the ladder and lists its defeats, its completions and the reliquaries ever taken. */
+const ladderFits = (ladder: unknown): boolean =>
+  isPlain(ladder) && isShellId(ladder.shell) && Array.isArray(ladder.defeats) && ladder.defeats.every(defeatFits) && Array.isArray(ladder.completions) && ladder.completions.every(defeatFits) && reliquariesFit(ladder.reliquaries);
 
 /** A fresh state on the shell `s` attempts, its map laid out on the ground `s`'s map was: her formation, or her rectangle for an attempt saved before #304 (`groundOf`). */
 function templateOf(s: GameState): GameState {
@@ -253,12 +271,14 @@ export function isGameState(state: unknown): state is GameState {
     isPlain(state) &&
     ladderFits(state.ladder) &&
     fits(state, templateOf(s)) &&
-    bivouacFits(s.bivouac, s.ladder.shell) &&
+    scoutFits(s.scout) &&
+    kitFits(s.kit) &&
     historyFits(s.history) &&
     habitsFit(s.habits) &&
+    attuningFits(s.attuning, s.habits) &&
     isCount(s.habitCount) &&
-    Array.isArray(s.heldSinceBivouac) &&
-    s.heldSinceBivouac.every(isPlanet) &&
+    Array.isArray(s.heldSinceSwarm) &&
+    s.heldSinceSwarm.every(isPlanet) &&
     planFits(s.plan) &&
     deedsFit(s.deeds) &&
     mapFits(s.map) &&
@@ -278,9 +298,12 @@ export function isGameState(state: unknown): state is GameState {
     strengthFits(s.strength) &&
     queenFits(s.queen) &&
     isVows(s.vows) &&
+    isVows(s.nextVows) &&
     (['owed', 'seen', 'never'] as unknown[]).includes(s.carried) &&
     (['owed', 'seen', 'never'] as unknown[]).includes(s.carriedDeeds) &&
     (['owed', 'seen', 'never'] as unknown[]).includes(s.beganAgain) &&
-    (s.session.from === null || startFits(s.session.from))
+    (s.session.from === null || startFits(s.session.from)) &&
+    halfFits(s.session.half, s.ladder.defeats.length) &&
+    (s.report === null || halfFits(s.report.half, s.ladder.defeats.length))
   );
 }

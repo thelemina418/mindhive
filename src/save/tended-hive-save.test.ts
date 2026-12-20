@@ -27,13 +27,18 @@ const saved = (text: string): Record<string, unknown> => decode(JSON.parse(text)
 const load = (text: string): GameState => createSaveStore(fakeStorage({ [KEY]: text })).load()!;
 
 /** What nothing that begins again may touch (spec 04, The tended hive, Not settled by the prototype). */
-const PERMANENT = ['planetTime', 'credited', 'habits', 'habitCount', 'history', 'intentions', 'plan', 'heldSinceBivouac', 'jelly', 'queen', 'ladder', 'deeds', 'carried', 'carriedDeeds', 'openingSeen', 'mute', 'overrun', 'vows', 'bivouac'] as const;
+const PERMANENT = ['planetTime', 'credited', 'habits', 'habitCount', 'history', 'intentions', 'plan', 'jelly', 'queen', 'deeds', 'carried', 'carriedDeeds', 'openingSeen', 'mute', 'overrun', 'vows'] as const;
+
+/** The ladder as version 27 holds it: no completion or reliquary recorded before it. */
+const laddered = (ladder: unknown) => ({ ...(ladder as object), completions: [], reliquaries: {} });
 
 describe('version 19 of the save: the tended hive (#350)', () => {
   it('opens a save made mid-attempt on the same shell at its first tending, every permanent field kept', () => {
     const before = saved(MID);
     const loaded = load(MID);
     for (const field of PERMANENT) expect(loaded[field], field).toEqual(before[field]);
+    expect(loaded.ladder).toEqual(laddered(before.ladder));
+    expect(loaded.heldSinceSwarm).toEqual(before.heldSinceBivouac);
     expect(loaded.ladder.shell).toBe('lilith');
     expect(loaded.vows).toEqual(['adamant']);
     expect(loaded.session.mode).toBe('tending');
@@ -49,7 +54,7 @@ describe('version 19 of the save: the tended hive (#350)', () => {
     expect(loaded.combs).toEqual({});
   });
 
-  it('begins it again as leaving the bivouac would: the Queen’s brood and honey, the attempt’s vows, a new caste mix with the push kept, as the aim', () => {
+  it('begins it again as the swarm would: the Queen’s brood and honey, the attempt’s vows, a new caste mix with the push kept, as the aim', () => {
     const loaded = load(MID);
     // Fecund 1: 12 starting bees ×1.5 is 18, Adamant leaves the brood alone; 160 honey and no starting honey bought.
     expect(loaded.hive.brood).toBe(18);
@@ -89,11 +94,14 @@ describe('version 19 of the save: the tended hive (#350)', () => {
     expect(reloaded).toEqual({ ok: true, state: seen });
   });
 
-  it('migrates a save in the bivouac with no plate, the choice and everything kept', () => {
+  it('migrates a save in the bivouac with no plate, swarming on load to the shell it had chosen (version 27), everything else kept', () => {
     const before = saved(BIVOUAC);
     const loaded = load(BIVOUAC);
     for (const field of PERMANENT) expect(loaded[field], field).toEqual(before[field]);
-    expect(loaded.bivouac).toEqual({ shell: 'gamaliel', vows: [] });
+    expect(loaded.ladder).toEqual(laddered({ ...(before.ladder as object), shell: 'gamaliel' }));
+    expect(loaded.map.seed).toBe((before.map as { seed: number }).seed);
+    expect(loaded.kit).toEqual([]);
+    expect(loaded.scout).toBe('highest');
     expect(loaded.beganAgain).toBe('never');
     expect(showsBeganAgain(loaded)).toBe(false);
     expect(loaded.grimoire.seen).toEqual(['Wax', 'Comb', 'Propylaia']);

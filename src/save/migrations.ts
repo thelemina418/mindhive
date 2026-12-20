@@ -2,6 +2,7 @@ import { begin, bounty, carriedDeedsOn, carriedOn, CONCEPTS, FLAGGED, groundOf, 
 import { D } from '../engine/num';
 import { encode } from './codec';
 import { withCombs } from './combs-migration';
+import { withScout } from './scout-migration';
 import { deedsFit, isPlain } from './shape';
 
 /**
@@ -29,7 +30,7 @@ export interface SaveBlob {
 export const FORMAT = 'hive';
 
 /** The version a save is written at. Bump it, and add a migration, whenever the saved state's shape changes in a way old saves cannot load. */
-export const SAVE_VERSION = 26;
+export const SAVE_VERSION = 27;
 
 /**
  * Migrations, keyed by the version they upgrade from: `MIGRATIONS[n]` turns a
@@ -100,6 +101,8 @@ export const MIGRATIONS: Readonly<Record<number, (blob: SaveBlob) => SaveBlob>> 
   24: (blob) => ({ ...blob, version: 25 }),
   // 26 makes the comb a deposit's own build-up and names the allowance propolis (spec 04, Combs and propolis; #442).
   25: (blob) => ({ ...blob, version: 26, state: withCombs(blob.state) }),
+  // 27 retires the pause between attempts and plans the next in tending (spec 06, Between shells; #443): a save in it swarms on load to the shell it had chosen.
+  26: (blob) => ({ ...blob, version: 27, state: withScout(blob.state) }),
 };
 
 /** The order's choices before version 23, when it was the push. */
@@ -212,7 +215,7 @@ function begunAgain(state: unknown): unknown {
   if (!isShellId(shell) || typeof seed !== 'number' || !isPlain(queen) || !QUEEN_POWERS.every((p) => typeof queen[p] === 'number')) return state;
   if (!Array.isArray(vows) || !vows.every(isVowId) || ![...OLD_PUSHES, 'rally'].includes(push) || !(rally === null || typeof rally === 'string')) return state;
   const held = { map: { seed }, queen: queen as unknown as Queen, orders: { aim: push, rally } as Pick<Orders, 'aim' | 'rally'> };
-  const inBivouac = state.bivouac !== null;
+  const inBivouac = isPlain(state.bivouac);
   // In the bivouac the attempt is cleared as the swarm clears it: no Queen's brood or honey, no vows, no Temenos mark, until leaving.
   const begun = begin(inBivouac ? { ...held, queen: NO_QUEEN } : held, shell, inBivouac ? [] : vows);
   const known = (list: unknown, among: readonly string[]): unknown => (Array.isArray(list) ? list.filter((c) => among.includes(c)) : list);
