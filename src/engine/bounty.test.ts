@@ -22,7 +22,7 @@ describe('defeat and its bounty (spec 06, Bounty)', () => {
     expect(s.jelly).toEqual(ZERO);
     const fell = advance(s, 1, 'breather');
     expect(fell.hive.fellAt).toBeNull();
-    expect(fell.ladder.defeats).toEqual([{ shell: 'lilith', vows: [], credited: 600 }]);
+    expect(fell.ladder.defeats).toEqual([{ shell: 'lilith', vows: {}, credited: 600 }]);
     // Lilith's first bounty: bounty.base, 10.
     expect(jelly(fell)).toBe(10);
     // The hive swarms on to Gamaliel; no bounty is paid again, and nothing over time.
@@ -34,7 +34,7 @@ describe('defeat and its bounty (spec 06, Bounty)', () => {
 
   it('pays a second defeat of the same shell the first × bounty.repeat, rounded to whole jelly', () => {
     const s = lastCell();
-    const again = { ...s, ladder: { ...s.ladder, defeats: [{ shell: 'lilith' as const, vows: [], credited: 0 }] }, jelly: D(10) };
+    const again = { ...s, ladder: { ...s.ladder, defeats: [{ shell: 'lilith' as const, vows: {}, credited: 0 }] }, jelly: D(10) };
     const fell = advance(again, 1, 'breather');
     expect(fell.ladder.defeats).toHaveLength(2);
     // 10 × 0.25 = 2.5, rounded to 3.
@@ -50,7 +50,7 @@ describe('defeat and its bounty (spec 06, Bounty)', () => {
 
   it('pays only a defeat of that shell less: another shell’s defeats leave its first bounty whole', () => {
     const s = lastCell('gamaliel');
-    const before = { ...s, ladder: { ...s.ladder, defeats: [{ shell: 'lilith' as const, vows: [], credited: 0 }] } };
+    const before = { ...s, ladder: { ...s.ladder, defeats: [{ shell: 'lilith' as const, vows: {}, credited: 0 }] } };
     expect(jelly(advance(before, 1, 'breather'))).toBe(18);
   });
 });

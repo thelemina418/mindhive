@@ -228,7 +228,7 @@ describe('the map’s marks in the Grimoire (ADR 0024; #371)', () => {
     const s = advanceTo(initialState(5, 'lilith'), 0);
     const met: GameState = {
       ...s,
-      ladder: { ...s.ladder, defeats: [{ shell: 'propylaia', vows: [], credited: 0 }] },
+      ladder: { ...s.ladder, defeats: [{ shell: 'propylaia', vows: {}, credited: 0 }] },
       planetTime: { Venus: 5400 },
       buildings: { ...s.buildings, '0,1': 'nursery', '1,0': 'armoury' },
       grimoire: { seen: [], flagged: ['Deposit', 'Rally marker', 'Harry'] },

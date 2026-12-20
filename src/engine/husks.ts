@@ -12,7 +12,8 @@ import { levelsOf } from './buildings';
 import { TUNING, type Husks } from './tuning';
 import { warmthAt, type Warmth } from './warmth';
 import type { Shell } from './shells';
-import type { BuildingLevels, Buildings, CellWalls, HerHusks, Walls, Want } from './state';
+import { vowAlarm } from './vows';
+import type { BuildingLevels, Buildings, CellWalls, HerHusks, Vows, Walls, Want } from './state';
 
 type Cells = Readonly<Record<string, Cell>>;
 
@@ -46,16 +47,17 @@ export function startToHer(shell: Shell): number {
 
 /**
  * Her alarm (spec 02, Push back): a step for each cell the hive has come
- * nearer her heart, along the ground, than it began; it falls only when
+ * nearer her heart, along the ground, than it began, starting `vowAlarm`
+ * steps higher under Vigil (spec 06, Vows in levels); it falls only when
  * she takes that ground back, since it is read from the ground held. A
  * shell that sends no husks has none.
  */
-export function alarmOf(shell: Shell, cells: Cells): number {
+export function alarmOf(shell: Shell, cells: Cells, vows: Vows): number {
   if (shell.husks === null) return 0;
   const heart = heartOf(shell);
   let nearest = Infinity;
   for (const [key, cell] of Object.entries(cells)) if (cell.side === 'hive' && key !== heart) nearest = Math.min(nearest, distance(shell, key, heart));
-  return Math.max(0, startToHer(shell) - nearest);
+  return Math.max(0, startToHer(shell) - nearest) + vowAlarm(vows);
 }
 
 /** The seconds between her husks at `alarm`: `every × quicken^alarm`. */

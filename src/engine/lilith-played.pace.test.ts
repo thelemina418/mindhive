@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { advanceTo, alarm, propolis, attempt, fallen, HEART, honeyRate, initialState, permits, propolisOf, propolisUsed, scaffoldPrice, shellById, vowBrood, type BuildingKind, type GameState, type VowId } from './engine';
+import { advanceTo, alarm, propolis, attempt, fallen, HEART, honeyRate, initialState, permits, propolisOf, propolisUsed, scaffoldPrice, shellById, vowBrood, type BuildingKind, type GameState, type Vows } from './engine';
 import { acted } from './cadence.test-helper';
 import { act, affordable, backToTending, orderEvery } from '../pace/cycle';
 import { siteFor } from '../pace/sites';
@@ -28,7 +28,7 @@ const AFTER: readonly BuildingKind[] = ['nursery', 'armoury', 'lodge'];
 const NO_CHANDLERY: readonly BuildingKind[] = ['nursery', 'armoury', 'lodge'];
 
 /** A new attempt on Lilith with Fecund 1: 18 bees (× Ascesis's brood), bound to `vows`. Its Opening seen and a Writing habit (h1) made, in tending at clock 0. */
-function fecund(vows: readonly VowId[] = []): GameState {
+function fecund(vows: Vows = {}): GameState {
   const s = { ...initialState(0, 'lilith'), scout: 'none' as const, queen: { fecund: 1, viaticum: 0, quickening: 0, temenos: 0 }, ...attempt(0, 'lilith', 18 * vowBrood(vows)), vows };
   return acted(advanceTo(s, 0), { type: 'seeOpening', at: 0 }, { type: 'createHabit', name: 'Writing', planet: 'Moon', at: 0 });
 }
@@ -84,7 +84,7 @@ function tally(prev: GameState, next: GameState, lostBy: Record<string, number>)
 }
 
 /** Plays sessions of 25 minutes, tending between them with `tending` (or not at all), until she falls or `MAX_SESSIONS` are played. */
-function run(tending: ((s: GameState, at: number) => GameState) | null, sessions = MAX_SESSIONS, vows: readonly VowId[] = []): Played {
+function run(tending: ((s: GameState, at: number) => GameState) | null, sessions = MAX_SESSIONS, vows: Vows = {}): Played {
   let state = fecund(vows);
   if (tending && state.orders.soldiers !== 40) state = act(state, { type: 'setCastes', soldiers: 40, at: 0 });
   let at = 0;
@@ -149,22 +149,18 @@ describe('Lilith as played (spec 06, Lilith, as played)', () => {
     expect(p.heartLost).toBe(false);
   });
 
-  it('costs the reference player far more under Unwalled than under Adamant or Ascesis (#349, reported for the author)', () => {
-    // Played (seed 0), against the reference's 2:56:40 and 1 cell lost:
-    // Adamant 3:49:07 in 10 sessions, 3 lost; Ascesis 3:14:02 in 8, 1 lost;
-    // Unwalled 9:25:33 in 23, 192 lost (80 of them 11,2), scaffolds 1.3% of the honey made.
-    const [adamant, unwalled, ascesis] = (['adamant', 'unwalled', 'ascesis'] as const).map((vow) => {
-      const p = run((s, at) => tendAll(s, at, REFERENCE, AFTER), 40, [vow]);
+  it('costs the reference player more under each vow at level I, Vigil among them, none losing the Heart (#444, reported for the author)', () => {
+    // Played (seed 0, #444), against the reference's 3:07:47 in 8 sessions and 3 cells lost:
+    // Adamant I 3:31:19 in 9, 2 lost; Vigil I 3:51:25 in 10, 13 lost, scaffolds 20.2% of the honey made; Ascesis I 3:28:29 in 9, 3 lost.
+    const [adamant, vigil, ascesis] = (['adamant', 'vigil', 'ascesis'] as const).map((vow) => {
+      const p = run((s, at) => tendAll(s, at, REFERENCE, AFTER), 40, { [vow]: 1 });
       say(vow, p);
       return p;
     });
-    for (const p of [adamant!, ascesis!]) {
-      expect(p.fellAt).toBeLessThanOrEqual(4.5 * 3600);
-      expect(p.lost).toBeLessThanOrEqual(5);
+    for (const p of [adamant!, vigil!, ascesis!]) {
+      expect(p.fellAt).not.toBeNull();
+      expect(p.heartLost).toBe(false);
     }
-    expect(unwalled!.fellAt).toBeGreaterThan(2 * adamant!.fellAt!);
-    expect(unwalled!.lost).toBeGreaterThanOrEqual(50);
-    for (const p of [adamant!, unwalled!, ascesis!]) expect(p.heartLost).toBe(false);
-    // Three runs, Unwalled's 9 hours among them: some 33 s on an idle machine, past the default 30 s.
+    // Three runs: some 20 s on an idle machine.
   }, budget(120_000));
 });

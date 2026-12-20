@@ -5,13 +5,13 @@
  * (`ShellTree`, #327), where the next shell is scouted; then its groups, each
  * under a rule and a caption, a row its name and number over its effect with
  * its one control at the right (#371): the vows for the next attempt (once
- * shown), the Queen powers, the kit, the habits to re-attune at the swarm
+ * shown), each at a level its control chooses, the Queen powers, the kit, the habits to re-attune at the swarm
  * (ADR 0028), and the achievements held, read-only, once any is held. Every
  * number is a pure engine readout, and every control asks `permits`, so it
  * is drawn disabled where the engine would refuse it. No control acts on
  * more than one row.
  */
-import { achievementReadout, activeHabits, attuningTo, kitKinds, kitReadout, mayReattune, permits, PLANET_SYMBOL, PLANETS, queenReadout, showsVows, vowReadout, waitsFor, type Action, type BuildingKind, type GameState, type Intent, type Planet, type PowerReadout, type VowReadout } from '../engine/engine';
+import { achievementReadout, activeHabits, attuningTo, kitKinds, kitReadout, mayReattune, permits, PLANET_SYMBOL, PLANETS, queenReadout, roman, showsVows, vowReadout, waitsFor, type Action, type BuildingKind, type GameState, type Intent, type Planet, type PowerReadout, type VowReadout } from '../engine/engine';
 import { D, fmt, perSecond } from '../engine/num';
 import { sender } from './send';
 import { ShellTree } from './ShellTree';
@@ -34,15 +34,16 @@ export interface TreeGroup {
   readonly rows: (state: GameState) => readonly TreeRow[];
 }
 
-/** A vow's row: `Adamant · bounty ×1.5 · shell recovery ×1.5`, its button taking it for the next attempt (`Take`), or setting it aside once taken (`Set aside`); `bound now` while the attempt now is bound to it. */
-export const vowRow = (r: VowReadout): TreeRow => ({
-  key: r.vow,
-  name: r.name,
-  number: `bounty ×${r.bountyFactor}`,
-  effect: r.bound ? `${r.effect} · bound now` : r.effect,
-  button: r.taken ? { label: 'Set aside', name: `Set aside ${r.name}` } : { label: 'Take', name: `Take ${r.name}` },
-  intent: r.taken ? { type: 'setAsideVow', vow: r.vow } : { type: 'takeVow', vow: r.vow },
-});
+/**
+ * A vow's readout (spec 06, Vows in levels): `Adamant · II · bounty ×2.25 ·
+ * shell recovery ×2.25 · III opens when fulfilled at II`, level I's bounty
+ * and hardship before one is taken (`not taken`); `bound now` while the
+ * attempt now is bound to it at that level, `bound now at I` at another.
+ */
+export const vowLine = (r: VowReadout): { readonly number: string; readonly effect: string } => {
+  const bound = r.bound === 0 ? [] : [r.bound === r.level ? 'bound now' : `bound now at ${roman(r.bound)}`];
+  return { number: r.level === 0 ? 'not taken' : roman(r.level), effect: [`bounty ×${r.bountyFactor}`, r.effect, ...(r.next ? [r.next] : []), ...bound].join(' · ') };
+};
 
 /** A power's measure: a rate a minute as `perSecond` writes it (`0.7`), else whole (`600`). */
 const measure = (r: PowerReadout, n: number): string => (r.unit === '/h' ? perSecond(n).replace(/\/s$/, '') : fmt(D(Math.floor(n))));
@@ -57,11 +58,8 @@ export const powerRow = (r: PowerReadout): TreeRow => ({
   intent: { type: 'buyPower', power: r.power },
 });
 
-/** The page's groups of rows under the Tree, in order. The vows are drawn once shown (`showsVows`). */
-export const GROUPS: readonly TreeGroup[] = [
-  { name: 'Vows', rows: (s) => (showsVows(s) ? vowReadout(s).map(vowRow) : []) },
-  { name: 'Queen powers', rows: (s) => queenReadout(s).map(powerRow) },
-];
+/** The page's groups of rows under the Tree and its vows, in order. */
+export const GROUPS: readonly TreeGroup[] = [{ name: 'Queen powers', rows: (s) => queenReadout(s).map(powerRow) }];
 
 export interface TreeProps {
   state: GameState;
@@ -81,6 +79,7 @@ export function TreePage({ state: s, dispatch, now }: TreeProps) {
         <h2 class="label">Shells</h2>
         <ShellTree state={s} send={send} />
       </section>
+      <VowsTaken state={s} send={send} />
       {GROUPS.map((group) => {
         const rows = group.rows(s);
         return rows.length === 0 ? null : (
@@ -108,6 +107,53 @@ export function TreePage({ state: s, dispatch, now }: TreeProps) {
       <Kit state={s} send={send} />
       <Habits state={s} send={send} />
       <AchievementsHeld state={s} />
+    </section>
+  );
+}
+
+/**
+ * The vows for the next attempt (spec 06, Vows in levels), once shown
+ * (`showsVows`): each vow's line with its level chosen at the right, from
+ * `not taken` and each level it has opened. Choosing a level takes it at
+ * that level (`takeVow`); `not taken` sets it aside.
+ */
+function VowsTaken({ state: s, send }: { state: GameState; send: (intent: Intent) => void }) {
+  if (!showsVows(s)) return null;
+  return (
+    <section class="tree-group" aria-label="Vows">
+      <h2 class="label">Vows</h2>
+      <ul>
+        {vowReadout(s).map((r) => {
+          const { number, effect } = vowLine(r);
+          const levels = Array.from({ length: r.open }, (_, i) => i + 1);
+          return (
+            <li key={r.vow} class="tree-row">
+              <span class="readout">
+                <span class="name">{r.name}</span>
+                <span class="dot"> · </span>
+                <span class="value">{number}</span>
+                <span class="dot"> · </span>
+                <span class="effect">{effect}</span>
+              </span>
+              <select
+                aria-label={`${r.name} level`}
+                value={r.level === 0 ? '' : String(r.level)}
+                disabled={waitsFor(s, 'takeVow') !== null}
+                onChange={(e) => {
+                  const level = Number((e.currentTarget as HTMLSelectElement).value);
+                  send(level === 0 ? { type: 'setAsideVow', vow: r.vow } : { type: 'takeVow', vow: r.vow, level });
+                }}>
+                <option value="" selected={r.level === 0}>not taken</option>
+                {levels.map((n) => (
+                  <option key={n} value={String(n)} selected={n === r.level}>
+                    {roman(n)}
+                  </option>
+                ))}
+              </select>
+            </li>
+          );
+        })}
+      </ul>
     </section>
   );
 }

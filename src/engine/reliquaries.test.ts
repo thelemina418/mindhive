@@ -53,8 +53,8 @@ describe('reliquaries (spec 06, Between shells)', () => {
   });
 
   it('pays royal jelly the first time any attempt takes one: 0.1 × her first bounty, at least 1, × the vows bound', () => {
-    expect(reliquaryJelly(LILITH, [])).toBe(1);
-    expect(reliquaryJelly(LILITH, ['adamant', 'ascesis'])).toBe(2);
+    expect(reliquaryJelly(LILITH, {})).toBe(1);
+    expect(reliquaryJelly(LILITH, { adamant: 1, ascesis: 1 })).toBe(2);
     const s = besideRelic();
     const [relic] = reliquariesOf(LILITH, s.map);
     expect(reliquaryLine(s, relic!)).toBe('Reliquary · 1 royal jelly');

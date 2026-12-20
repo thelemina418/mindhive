@@ -12,7 +12,7 @@
 
 *Revised on 2026-12-19, the author's decisions in the triage grilling of #399, #421 and #423 (ADRs 0027 and 0028): **Between shells** below retires the bivouac and tribute, spends royal jelly in any tending, swarms by itself to a scouted shell when a heart falls, brings a kit to each attempt, pays for a shell's completion and for reliquaries, and gives the plain player its new rules. It wins over anything else in this file, and over any other spec's mention of the bivouac or tribute, where the two differ. Built by #443 (save v27); what the build settled is under **Made exact by #443** at the end of that section.*
 
-*Revised on 2026-12-19, the author's decisions in the triage grilling of #419, #420, #422 and #425 (ADRs 0029 and 0030): **Vows in levels, Queen powers and virtues** below replaces Unwalled with Vigil, gives vows levels, splits the spheres' virtues from the Queen powers, and makes Regnum Malkuth's virtue. It wins over anything else in this file, **Redeemed spheres** included, where the two differ. Its **Queen powers** part is built by #443, the steps and prices kept as they stood for the re-derivation (#435) to set; the rest is not built.*
+*Revised on 2026-12-19, the author's decisions in the triage grilling of #419, #420, #422 and #425 (ADRs 0029 and 0030): **Vows in levels, Queen powers and virtues** below replaces Unwalled with Vigil, gives vows levels, splits the spheres' virtues from the Queen powers, and makes Regnum Malkuth's virtue. It wins over anything else in this file, **Redeemed spheres** included, where the two differ. Its **Queen powers** part is built by #443, the steps and prices kept as they stood for the re-derivation (#435) to set, and its **Vows** part by #444, to level III; the rest is not built.*
 
 What happens when a shell falls, and how the hive moves on. Royal jelly, tribute, the swarm, the bivouac, Queen powers and vows, and the ladder up to Gha'agsheblah.
 
@@ -184,6 +184,8 @@ Open, for the ticket that builds it:
 
 ### Made exact: the threshold's powers, ♂, ♄, Votum and Unwalled (#349)
 
+*Unwalled was retired for Vigil by #444 (**Vows in levels, Queen powers and virtues**, below); what follows about it is history.*
+
 What #349 built, exactly (`TUNING`, `src/engine/tuning.ts`):
 
 - **The threshold's powers** (`OFFERED` in `src/engine/queen.ts`): Fecund, Viaticum and Quickening, in that order, on offer in every bivouac. Each first level costs `queen.first`, **5** jelly; each later level its own `price × growth^level` as before: Fecund 10, 20…, Viaticum 16, 32…, Quickening 24, 48…. Propylaia's first bounty (6) buys exactly one, and the 1 left buys nothing.
@@ -303,12 +305,35 @@ Decided by the author on 2026-12-19, in the triage grilling of #419, #420, #422 
 
 ### Vows
 
+*Built by #444: **Made exact by #444**, below. Levels past III (**Aeons**) are not.*
+
 - **Unwalled is retired; Vigil replaces it.** Under Vigil her alarm starts higher (*proposed*: 3 steps a level), so her husks come sooner and take more wax, and scaffolds cost more, from the first cell. A save that holds Unwalled taken reads it as Vigil I; a shell defeated under Unwalled counts as fulfilled under Vigil I.
 - **Every vow has levels, I to III**, each one more step of its hardship: Adamant's recovery (*proposed* ×1.5 a level, compounding), Ascesis's brood (×0.75 a level), Vigil's starting alarm. **A vow's level II opens once its level I has been fulfilled on any shell**, and III once II has.
 - **The bounty**, a reliquary's jelly and a completion's are multiplied by `vows.bounty` (*proposed* ×1.5) for each level taken, across every vow taken: Adamant II with Vigil I is ×1.5³.
 - **Achievements**: Votum is a shell defeated under at least one vow at any level; Triplex under all three at once, at any levels.
 - **The Tree** shows each vow with its level and what the next level opens on: `Adamant · II · bounty ×2.25 · III opens when fulfilled at II`.
 - **The plain player** takes no vow, as before.
+
+#### Made exact by #444
+
+What the build settled where this part left it open, or read it one way of several.
+
+- **Vows at their levels.** The state keeps each vow by its level (`vows` and `nextVows`, `{ adamant: 2, vigil: 1 }`, a vow not taken absent), and so does each defeat and completion. `TUNING.vows`: `bounty` 1.5, `recovery` 1.5, `brood` 0.75, `alarm` 3, `levels` 3. Adamant's recovery and Ascesis's brood compound (`recovery^level`, `brood^level`); Vigil adds `alarm × level` steps to her alarm, which raises the husks' pace and bite, the scaffolds' price and the walls a cell just taken starts with, everywhere the alarm is read. The map's alarm ticks reach as far further.
+- **Fulfilled** is a defeat under the vow at that level or higher, on any shell, so a defeat under Vigil III fulfils I and II too. Completions do not fulfil. A level's opening is derived from the defeats, never stored.
+- **Taking a level**: `takeVow {vow, level}` takes any open level, or moves one taken to another; `setAsideVow` sets it aside. On the Tree each vow's row has a level to choose at its right (`not taken`, then each level open), and reads `Adamant · II · bounty ×2.25 · shell recovery ×2.25 · III opens when fulfilled at II`. Before one is taken the row reads `not taken` with level I's bounty and hardship. At its top it reads `fulfilled at III` once that is, and nothing more until then. `bound now` follows while the attempt is bound to that level, `bound now at I` at another.
+- **Vigil's line** reads `alarm starts at 3` (at 6, at 9).
+- **Votum** is a defeat under any vow at any level; **Triplex** under three vows at once, at any levels (all three until Legion is built).
+- **Vigil I, scripted** (`src/engine/lilith-played.pace.test.ts`, seed 0, the reference player, 25-minute sessions), where #349 scripted Unwalled at 9:25:33 with 192 cells lost:
+
+  | Under | Lilith falls | Sessions | Cells lost |
+  |---|---|---|---|
+  | no vow | 3:07:47 | 8 | 3 |
+  | Adamant I | 3:31:19 | 9 | 2 |
+  | Ascesis I | 3:28:29 | 9 | 3 |
+  | **Vigil I** | **3:51:25** | 10 | **13** |
+
+  Vigil I costs the reference player about 0:44 more than no vow, where Adamant I costs about 0:24 and Ascesis I about 0:21, and its scaffolds take 20% of the honey made (12% with no vow). Levels II and III are not scripted.
+- **Save v28** (`src/save/vigil-migration.ts`): each list of vows (bound, for the next attempt, each defeat's and completion's) becomes the vows at level I, Unwalled as Vigil I. `unwalled` joins the cut words.
 
 ### Queen powers
 

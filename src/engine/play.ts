@@ -34,7 +34,6 @@ import { reliquariesOf, takeReliquaries } from './reliquaries';
 import { afterFall } from './after-fall';
 import { harvesting, rateFactor } from './blessings';
 import { optionsHeld } from './options';
-import { unwalled } from './vows';
 import { builderWork, honeyPerWorker, strikePerSoldier, waxPerWorker } from './strength';
 import { alarmOf, byWaxIn, chandleryLevels, flown, huskTakes, laid, layersIn, layersOn, scaffolded, struckable, struckWalls, takenWalls, wallsCap, wallsKept, wallsOn, waxGained, type Laying } from './husks';
 import { TUNING } from './tuning';
@@ -180,7 +179,7 @@ function playMs(state: GameState, ms: number): GameState {
     plan = null;
     workers = -1;
     if (table === null) return;
-    alarm = alarmOf(shell, cells);
+    alarm = alarmOf(shell, cells, state.vows);
     cap = wallsCap(buildings, buildingLevels);
     kept = wallsKept(orders.keep, cap);
     chandleries = chandleryLevels(buildings, buildingLevels);
@@ -269,10 +268,9 @@ function playMs(state: GameState, ms: number): GameState {
       // A cell taken keeps the level it had, if the hive held it before (`levels` is kept beside the map).
       for (const key of taken) cells[key] = { ...cells[key]!, side: 'hive', hold: D(TUNING.holds.hive) };
       for (const key of taken) changes.push({ step: played, won: true, cell: key });
-      // Each starts with walls for one husk as her alarm now stands, and one more a chandlery level, full (spec 02, Push back); none under Unwalled (spec 06, Vows).
+      // Each starts with walls for one husk as her alarm now stands, and one more a chandlery level, full (spec 02, Push back).
       if (table !== null) {
-        const now = alarmOf(shell, cells);
-        const start = unwalled(state.vows) ? { wax: 0, scaffolds: 0 } : takenWalls(table, now, cap, chandleries);
+        const start = takenWalls(table, alarmOf(shell, cells, state.vows), cap, chandleries);
         for (const key of taken) walls = { ...walls, [key]: start };
       }
       // The rally marker clears when its cell is taken (spec 04, The tended hive, Orders).

@@ -9,7 +9,7 @@ import type { Planet } from './planets';
 import { depthOf, HEART, layOut, type ShellMap } from './map';
 import { shellById, type Shell, type ShellId } from './shells';
 import { TUNING } from './tuning';
-import { NO_QUEEN, type Ladder, type Queen, type Scout, type VowId } from './ladder-state';
+import { NO_QUEEN, NO_VOWS, type Ladder, type Queen, type Scout, type Vows } from './ladder-state';
 import { DEFAULT_ORDERS, NO_KINDS, NO_STRENGTH, type BuildingKind, type BuildingLevels, type Buildings, type CellLevels, type Combs, type CellWalls, type HerHusks, type HiveLife, type Orders, type Strength, type TemenosMark } from './hive-state';
 import { session, type Away, type Habit, type Plan, type Session } from './session-state';
 import type { Breather, BreatherReport, HistoryEntry, SessionReport } from './history';
@@ -88,10 +88,10 @@ export interface GameState {
   readonly jelly: Num;
   /** Each Queen power's level (spec 06, Queen powers): bought in any tending, kept forever. */
   readonly queen: Queen;
-  /** The vows the attempt now is bound to (spec 06, Vows), from the swarm that began it until the next. */
-  readonly vows: readonly VowId[];
-  /** The vows taken on the Tree for the next attempt (spec 06, Between shells): bound at the swarm, and kept for the attempts after until set aside. */
-  readonly nextVows: readonly VowId[];
+  /** The vows the attempt now is bound to, at their levels (spec 06, Vows in levels), from the swarm that began it until the next. */
+  readonly vows: Vows;
+  /** The vows taken on the Tree for the next attempt, at their levels (spec 06, Between shells): bound at the swarm, and kept for the attempts after until set aside. */
+  readonly nextVows: Vows;
   /** The shell the next swarm goes to (spec 06, Between shells: Scouting). */
   readonly scout: Scout;
   /** The kit (spec 06, Between shells: The kit): the kinds the next attempt brings, in order, kept until changed. */
@@ -228,8 +228,8 @@ export const initialState = (seed = 0, shell: ShellId = 'propylaia'): GameState 
   ladder: { shell, defeats: [], completions: [], reliquaries: {} },
   jelly: ZERO,
   queen: NO_QUEEN,
-  vows: [],
-  nextVows: [],
+  vows: NO_VOWS,
+  nextVows: NO_VOWS,
   scout: 'highest',
   kit: [],
   orders: DEFAULT_ORDERS,

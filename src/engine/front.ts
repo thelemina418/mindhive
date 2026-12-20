@@ -8,7 +8,7 @@ import { mendingOf } from './elites';
 import { shellOf, type Shell } from './shells';
 import { TUNING } from './tuning';
 import { vowRecovery } from './vows';
-import type { GameState, VowId } from './state';
+import type { GameState, Vows } from './state';
 
 type Cells = Readonly<Record<string, Cell>>;
 
@@ -41,7 +41,7 @@ export function hiveFrontOf(shell: Shell, cells: Cells): string[] {
 export const hiveFront = (state: GameState): string[] => hiveFrontOf(shellOf(state), state.map.cells);
 
 /** A cell of `shell`'s recovery per second in `cells` under `vows`, before any harrying: `recovery.shell` of its full hold, × a mending elite's beside it, × Adamant's factor, ÷ ☿'s blessing (`expansion`). */
-export const shellRecovery = (shell: Shell, cells: Cells, key: string, vows: readonly VowId[], expansion: number): number =>
+export const shellRecovery = (shell: Shell, cells: Cells, key: string, vows: Vows, expansion: number): number =>
   (TUNING.recovery.shell * fullShellHold(shell, key).toNumber() * mendingOf(shell, cells, key) * vowRecovery(vows)) / expansion;
 
 /** Notches cut into a struck cell's hold: 1 if it won't fall, 2 falling slowly, 3 falling; 0 if not struck. */

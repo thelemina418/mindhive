@@ -8,7 +8,7 @@ import { D } from './num';
 import { shellRecovery } from './front';
 import { fullShellHold, type Cell } from './map';
 import type { Shell } from './shells';
-import type { VowId } from './state';
+import type { Vows } from './state';
 
 /** A shell cell the steps work on: on the front, or short of its full hold, with its recovery before harrying. Holds are plain numbers within a play. */
 export interface ShellCell {
@@ -19,7 +19,7 @@ export interface ShellCell {
 }
 
 /** The shell cells a play works on: the front, and every shell cell recovering, at the recovery a mending elite, `vows` and ☿'s blessing (`expansion`) leave it. */
-export function shellCells(shell: Shell, cells: Readonly<Record<string, Cell>>, front: readonly string[], vows: readonly VowId[], expansion: number): ShellCell[] {
+export function shellCells(shell: Shell, cells: Readonly<Record<string, Cell>>, front: readonly string[], vows: Vows, expansion: number): ShellCell[] {
   const onFront = new Set(front);
   const out: ShellCell[] = [];
   for (const [key, cell] of Object.entries(cells)) {

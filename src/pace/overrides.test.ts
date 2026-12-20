@@ -103,7 +103,7 @@ describe('the ladder’s TUNING keys (spec 06, Pace runner: `--override` works f
     const { bounty, initialState, queenReadout, shellById } = await import('../engine/engine');
     expect(shellById('gamaliel').holds.base).toBe(34_000);
     expect(shellById('golachab').holds.growth).toBe(1.25);
-    expect(bounty(shellById('lilith'), 0, [])).toBe(20);
+    expect(bounty(shellById('lilith'), 0, {})).toBe(20);
     expect(queenReadout(initialState()).find((p) => p.power === 'fecund')!.price).toBe(7);
   });
 });

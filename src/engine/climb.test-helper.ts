@@ -6,7 +6,7 @@ import { lastCell } from './ground.test-helper';
 const MIN = 60_000;
 
 /** Each shell below `place` fallen once. */
-export const defeatsBelow = (place: number): Defeat[] => Array.from({ length: place }, (_, p) => ({ shell: shellAt(p).id, vows: [], credited: 0 }));
+export const defeatsBelow = (place: number): Defeat[] => Array.from({ length: place }, (_, p) => ({ shell: shellAt(p).id, vows: {}, credited: 0 }));
 
 /** The last cell of `shell` (by id, or by its place on the ladder), every shell below it fallen once. */
 export const climbedTo = (shell: ShellId | number): GameState => {

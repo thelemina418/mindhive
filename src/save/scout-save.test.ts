@@ -50,7 +50,7 @@ describe('version 27 of the save: the next attempt planned in tending (spec 06, 
     const loaded = load(v26(state, null));
     expect(loaded).toEqual({ ...state, scout: 'highest' });
     expect(loaded.kit).toEqual([]);
-    expect(loaded.nextVows).toEqual([]);
+    expect(loaded.nextVows).toEqual({});
     expect(loaded.heldSinceSwarm).toEqual(state.heldSinceSwarm);
   });
 
@@ -61,8 +61,8 @@ describe('version 27 of the save: the next attempt planned in tending (spec 06, 
     expect(loaded.map.seed).toBe(state.map.seed);
     expect(loaded.map).toEqual(layOut(state.map.seed, shellById('gamaliel')));
     expect(Object.keys(loaded.map.cells)).toHaveLength(mapCells(shellById('gamaliel')).length);
-    expect(loaded.vows).toEqual(['adamant']);
-    expect(loaded.nextVows).toEqual(['adamant']);
+    expect(loaded.vows).toEqual({ adamant: 1 });
+    expect(loaded.nextVows).toEqual({ adamant: 1 });
     // Fecund 1 and Viaticum 1: 18 bees, and 160 + 500 honey.
     expect(loaded.hive.brood).toBe(18);
     expect(loaded.honey).toEqual(D(660));
@@ -88,7 +88,7 @@ describe('version 27 of the save: the next attempt planned in tending (spec 06, 
     expect(halves.report?.half).toBeDefined();
     const acting = acted(fell(), { type: 'scout', shell: 'lilith', at: AT }, { type: 'setKit', kinds: ['lodge'], at: AT }, { type: 'reattuneHabit', habit: 'h1', planet: 'Venus', at: AT });
     // A completion and a reliquary recorded by hand: no short play reaches both.
-    const planned = { ...acting, ladder: { ...acting.ladder, completions: [{ shell: 'lilith' as const, vows: [], credited: 600 }], reliquaries: { lilith: [1] } }, hive: { ...acting.hive, reliquaries: [1] } };
+    const planned = { ...acting, ladder: { ...acting.ladder, completions: [{ shell: 'lilith' as const, vows: {}, credited: 600 }], reliquaries: { lilith: [1] } }, hive: { ...acting.hive, reliquaries: [1] } };
     const store = createSaveStore(fakeStorage());
     for (const state of [halves, planned]) {
       const text = store.exportText(state);

@@ -289,8 +289,8 @@ export const ENTRIES: Readonly<Record<Concept, Entry>> = {
   Vow: {
     title: 'Vow',
     body: [
-      `A hardship you bind the next attempt to, for a larger bounty. Once two shells have fallen, the Tree offers vows to take for the next attempt; the swarm binds them, and they stay taken until set aside. Each multiplies the bounty, a reliquary's royal jelly and a completion's ×${TUNING.vows.bounty}, and vows together multiply theirs.`,
-      `Adamant makes the shell’s ground recover ×${TUNING.vows.recovery}. Unwalled starts every cell the hive takes with no walls. Ascesis starts and hatches the brood ×${TUNING.vows.brood}.`,
+      `A hardship you bind the next attempt to, taken on the Tree once two shells have fallen, at a level from I to III. Each level multiplies the bounty, a reliquary's jelly and a completion's ×${TUNING.vows.bounty}, across every vow. A level opens once a shell falls under the one below.`,
+      `Each level is one more step: Adamant, the shell’s ground recovers ×${TUNING.vows.recovery}; Vigil, her alarm starts ${TUNING.vows.alarm} steps higher; Ascesis, the brood ×${TUNING.vows.brood}.`,
     ],
   },
   Achievement: {

@@ -77,7 +77,7 @@ export { KIT_MOST, kitCost, kitKinds, kitLanding, kitReadout, maySetKit, startin
 export { reliquariesNow, reliquariesOf, reliquaryAt, reliquaryCount, reliquaryHoney, reliquaryJelly, reliquaryLine } from './reliquaries';
 export { queenReadout, type PowerReadout } from './queen-readout';
 export { fromNext, MOST_LEVELS, OFFERED, POWER_NAMES } from './queen';
-export { isVowId, showsVows, unwalled, vowBrood, vowReadout, type VowReadout } from './vows';
+export { isVowId, roman, showsVows, vowAlarm, vowBrood, vowFulfilled, vowLevel, vowLevels, vowOpen, vowReadout, vowsTaken, type VowReadout } from './vows';
 export { builderWork, factorAt, honeyPerWorker, levelPrice, levelsCovered, levelsPrice, strengthFactor, strikePerSoldier, waxPerWorker } from './strength';
 export { alarmOf, byWax, chandleryLevels, huskEvery, huskTakes, layRate, scaffoldPrice, startToHer, struckWalls, takenWalls, wallsCap, wallsFull, wallsKept, wallsOn, type Laying } from './husks';
 export { perBee } from './per-bee';
@@ -191,7 +191,7 @@ export function apply(state: GameState, action: Action): GameState {
     case 'buyPower':
       return buyPower(state, action.power);
     case 'takeVow':
-      return takeVow(state, action.vow);
+      return takeVow(state, action.vow, action.level);
     case 'setAsideVow':
       return setAsideVow(state, action.vow);
   }

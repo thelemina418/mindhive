@@ -37,16 +37,22 @@ export type Queen = Readonly<Record<QueenPower, number>>;
 /** A new game's Queen: no power held. */
 export const NO_QUEEN: Queen = { fecund: 0, viaticum: 0, quickening: 0, temenos: 0 };
 
-/** A vow (GLOSSARY.md): Adamant, Unwalled and Ascesis. */
-export type VowId = 'adamant' | 'unwalled' | 'ascesis';
+/** A vow (GLOSSARY.md): Adamant, Vigil and Ascesis. */
+export type VowId = 'adamant' | 'vigil' | 'ascesis';
 
 /** The vows, in the order the Tree's panel lists them. */
-export const VOWS: readonly VowId[] = ['adamant', 'unwalled', 'ascesis'];
+export const VOWS: readonly VowId[] = ['adamant', 'vigil', 'ascesis'];
 
-/** One defeat, or one completion: the shell, the vows the attempt was bound to, and the credited seconds by then. */
+/** Vows by the level each is taken at (spec 06, Vows in levels): a whole number from 1; a vow not taken is absent. */
+export type Vows = Readonly<Partial<Record<VowId, number>>>;
+
+/** No vow taken. */
+export const NO_VOWS: Vows = {};
+
+/** One defeat, or one completion: the shell, the vows the attempt was bound to at their levels, and the credited seconds by then. */
 export interface Defeat {
   readonly shell: ShellId;
-  readonly vows: readonly VowId[];
+  readonly vows: Vows;
   /** Credited seconds as handed to the `play` call it happened in: focus credits a call's seconds before playing them, so up to that call's length after the step. */
   readonly credited: number;
 }

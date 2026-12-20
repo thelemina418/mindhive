@@ -4,10 +4,11 @@
  * Apart from `migrations.ts` for its length. Each step passes on what it
  * does not recognise, for the shape check to reject.
  */
-import { begin, isPlanet, isShellId, isVowId, PLANETS, QUEEN_POWERS, type GameState, type Orders, type Queen } from '../engine/engine';
+import { begin, isPlanet, isShellId, PLANETS, QUEEN_POWERS, type GameState, type Orders, type Queen } from '../engine/engine';
 import { D } from '../engine/num';
 import { encode } from './codec';
 import { isPlain, type Plain } from './shape';
+import { isOldVows, vowsOfOld } from './vigil-migration';
 
 /** The field that held the pause between attempts before version 27: the shell chosen there and the vows taken. */
 const OLD_PAUSE = 'bivouac';
@@ -67,9 +68,9 @@ export function withScout(state: unknown): unknown {
 function swarmed(state: Plain, pause: Plain): unknown {
   const { shell, vows } = pause;
   const { queen, map, orders, habits } = state;
-  if (!isShellId(shell) || !Array.isArray(vows) || !vows.every(isVowId) || !isPlain(queen) || !QUEEN_POWERS.every((p) => typeof queen[p] === 'number')) return state;
+  if (!isShellId(shell) || !isOldVows(vows) || !isPlain(queen) || !QUEEN_POWERS.every((p) => typeof queen[p] === 'number')) return state;
   if (!isPlain(map) || typeof map.seed !== 'number' || !isPlain(orders) || !Array.isArray(habits)) return state;
-  const begun = begin({ map: { seed: map.seed }, queen: queen as unknown as Queen, orders: orders as unknown as Pick<Orders, 'aim' | 'rally'> }, shell, vows);
+  const begun = begin({ map: { seed: map.seed }, queen: queen as unknown as Queen, orders: orders as unknown as Pick<Orders, 'aim' | 'rally'> }, shell, vowsOfOld(vows));
   const holding = PLANETS.filter((p) => habits.some((h: unknown) => isPlain(h) && h.archived === false && isPlanet(h.planet) && h.planet === p));
   return { ...state, ...(encode(begun as unknown as GameState) as object), ladder: { ...(state.ladder as Plain), shell }, vows, nextVows: vows, heldSinceSwarm: holding };
 }
