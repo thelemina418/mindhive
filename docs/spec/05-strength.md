@@ -20,6 +20,7 @@ Honey buys the hive's strength within an attempt. A swarm clears it. This is the
 - **One weighty choice, then small levels.** A level is in reach at an attempt's first tending, as the hook. After it, a tending's weighty choice is what to open (a point of the allowance and the building it places: spec 04, The tended hive), and strength levels are the small purchases that spend the rest of its honey. Most tendings should afford a handful of levels. A tending with nothing to buy is worse than one with many; a run of twenty is welcome now and then and is not the norm. One click may buy several levels of one kind, or as many as the honey covers; no control buys across kinds. *(Revised on 2026-12-15, the author's decision after playing the Naamah tending prototype, ADR 0019: its verdicts are in `prototypes/naamah-tending/README.md` on that prototype's branch. It read "The first purchase comes early; after it, fewer and meatier purchases ... most tendings should afford one or two levels, not a run of them. Never a 'buy all' control", #321's revision of "Buying must not dominate tending". **The tended hive** below folds the prototype's rules in.)*
 - **No strength level is invisible.** If a level changes nothing the glance can see, it is merged into another or cut.
 - **Strength is cleared by a swarm.** Anything lasting is a Queen power (chunk 06), never a honey purchase.
+- *(#436: once the first Aeon is completed, the instinct Industria lets the hive buy strength levels by itself in a session; spec 06, **Arcana and instincts**.)*
 
 ## Settled
 

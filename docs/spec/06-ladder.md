@@ -385,9 +385,9 @@ Decided by the author on 2026-12-20, in the triage grilling of #434 ([ADR 0032](
 - **A third currency with one job**: it buys what survives an Aeon (GLOSSARY, Ambrosia). This amends **Redeemed spheres** above, where it says no new currency is added.
 - **Only Thaumiel's fall pays it, once an Aeon.** The amount rises with the Aeon, and each vow level fulfilled on a shell of that Aeon adds to it. An Aeon left unfinished pays none, since no new one can begin before Thaumiel falls.
 - **Spent in any tending**, as jelly is (ADR 0027), on a short list of four to six large powers with levels, each something jelly can't buy. A list, not a second tree: the Tree is the game's tech tree, with the virtues on it and the paths to come. Illustrations only: keeping some Queen power levels through an Aeon, beginning an Aeon with its first shells fallen, a larger kit.
-- **Conveniences come free, one for each Aeon completed**, in a fixed order, never bought: automation and ease of play. Power and convenience never compete for ambrosia. The author's illustration: the hive buying strength by itself during a focus session.
+- *(Revised by #436, **Arcana and instincts**, below: the first Aeon grants one instinct, Industria, and none is promised after.)* **Conveniences come free, one for each Aeon completed**, in a fixed order, never bought: automation and ease of play. Power and convenience never compete for ambrosia. The author's illustration: the hive buying strength by itself during a focus session.
 - **An automation acts in a session only on what the hive already does by itself** there, as it trains champions and raises scaffolds when the honey covers it. None places a building, moves a talisman or changes an order: those stay tending's.
-- **The powers, their prices and the conveniences' order are not designed**: a follow-up issue.
+- ~~**The powers, their prices and the conveniences' order are not designed.**~~ Designed by #436: **Arcana and instincts**, below.
 
 ### The Tree
 
@@ -399,4 +399,53 @@ A save that has defeated numbered shells is in its first Aeon with Thaumiel fall
 
 ### The plain player
 
-It begins the next Aeon in the first tending after Thaumiel falls, takes no vow, and buys ambrosia powers by a fixed rule settled with them.
+It begins the next Aeon in the first tending after Thaumiel falls, takes no vow, and buys arcana by the rule in **Arcana and instincts**, below.
+
+## Arcana and instincts (#436)
+
+Decided by the author on 2026-12-20, in the triage grilling of #436, on **Aeons** above (ADR 0032). Not built, and not played. Values marked *proposed* are moved by the re-derivation.
+
+### Ambrosia paid
+
+- **A plain Aeon pays** `ambrosia.base` × the Aeon's number, *proposed* 20: 20 for the first, 40 for the second.
+- **Each vow level a shell fell under adds 1**, counted on the shell's first defeat in that Aeon: a shell taken under Adamant II and Vigil I adds 3. Every shell of the first Aeon under all three vows at level I adds 33; at level III, 99.
+- **Paid when Thaumiel's heart falls**, with her bounty.
+
+### Arcana
+
+- **An arcanum is bought with ambrosia in any tending**, level by level, and nothing clears it (GLOSSARY, Arcanum). It is read and bought at Kether's cell on the Tree.
+- **An arcanum acts on the Aeon itself**, never on a rate: strength, Queen powers, blessings and achievements already multiply every rate the hive has.
+- **Each arcanum's first level costs one plain first Aeon's pay**, *proposed* 20, and each level after twice the last. The first Aeon buys exactly one first level, so the first spend is a choice among the four, as Propylaia's bounty makes the first jelly one (**Her hold and bounty**).
+
+| Arcanum | At level N |
+| --- | --- |
+| **Memoria** | a new Aeon keeps N levels of every Queen power |
+| **Fastigium** | every building may be built N levels past its top |
+| **Unitas** | every virtue counts N ranks higher |
+| **Praecursio** | the player may begin an Aeon with up to its first N shells fallen and paid |
+
+- **Memoria.** A power held below N levels keeps what it has. Temenos, of one level, is kept from Memoria's first. It acts from the next Aeon begun.
+- **Fastigium.** The top is level 5 (spec 04, **Late buildings**); each level past it does what the kind's levels do, by the same step, and costs and asks of the map as that section's levels continue, set by the re-derivation. ♃'s 2-point talisman still counts a building one level higher than it stands (spec 07). It acts at once.
+- **Unitas.** Every virtue held, Regnum among them, reads one rank higher for each level; a virtue not yet granted is not granted by it. Somnium stops at 7. It acts at once, or from the next attempt for a virtue read at an attempt's start.
+- **Praecursio.** Offered in the confirmation that begins an Aeon: the player picks how many shells, from none to N, counted from Lilith in ladder order. Each is fallen as a first defeat under no vow, its bounty paid, the next shell opened; its reliquaries and its completion are not paid, and it adds nothing to the Aeon's ambrosia. A shell skipped is a shell no vow was fulfilled on, so it trades ambrosia for hours.
+
+Rejected in the grilling: a jelly multiplier (Memoria does its job more directly) and a measure of propolis no swarm clears (small for this currency).
+
+### Instincts
+
+- **An instinct is an order the hive follows by itself** (GLOSSARY, Instinct), set up in tending and switched on or off there, as the order to train champions is. It is granted, never bought.
+- **The first Aeon completed grants Industria. No instinct is promised after.** This revises **Aeons** above, where it says one for each Aeon completed: there are not enough good ones to space out. A later Aeon may grant one when a good one is found.
+- **Industria, strength.** The player switches strength kinds on in tending. In a session or a breather the hive buys the cheapest next level among them, last in line for honey: only with honey that no scaffold, champion or build-up is waiting on. No reserve and no priority list. This amends spec 05, where strength changes only in tending and `play` reads it once at its start.
+- **Industria, combs.** The hive raises a comb level on the held deposit with the highest yield, then the warmest, ties by key, when its workers are at least a set multiple of what that level asks. The player sets the multiple in tending, *proposed* 4 by default, the plain player's own rule (spec 04, **Combs and propolis**). This amends that section's "raised in tending".
+- **Each half has its own switch.** Both off, the hive plays as it does without the instinct.
+- **Seen in play**: a level bought or a comb raised by Industria is reported as the player's own would be, in the return report's lines.
+
+Dropped in the grilling: the hive arriving with the orders it last held on a shell (an ordinary feature for every player, if wanted, in an issue of its own), and a talisman following the front when its cell is lost.
+
+### The plain player
+
+In each tending it buys the cheapest arcanum level its ambrosia covers, in the table's order on a tie. It takes all of Praecursio's shells whenever it begins an Aeon. It switches Industria fully on, every strength kind and the default multiple, and makes no strength purchase by hand that Industria would make.
+
+### Pace
+
+The arcana and Industria enter the derivation of the factor an Aeon hardens by (**Aeons**, the pace target). Memoria and Praecursio shorten an Aeon's early shells; Fastigium and Unitas act on its late ones.
