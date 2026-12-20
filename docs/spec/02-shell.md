@@ -271,8 +271,43 @@ Decided by the author on 2026-12-20, in the triage grilling of #424, from the pl
 - **Demon sites.** Each formation carries an ordered list of sites, each a cell and a kind, drawn once (GLOSSARY, Demon site), with more sites than the first Aeon fills: the first fill and twelve, room allowing (spec 06, **Legion**). The first Aeon fills the first few. Propylaia's and Lilith's demons, as played, are the first sites of their lists.
 - **The sites from Gamaliel to Gha'agsheblah are drafted on the formation sheet for the author to approve or move**, in the ticket that builds this. Spec 06 said placing them past Lilith is the author's; it still is, from a draft and not a blank sheet. The supernal shells' and Choronzon's lists come with their own build.
 - **On the map**: a mark for each kind on her ground from the first tending, as the three have now; a Halphas's husk flies from its own cell; a chilled cell reads its warmth as any cell does. The marks are `DESIGN.md`'s.
+- **Ten kinds, not five**: **The shells' demons**, below, adds five and gives the rule for any after them.
 - **More demons later.** A later Aeon fills more of each list, and may bring a kind not met before; the vow Legion fills further still (spec 06, **Demons in the Aeons**).
 - **The plain player** draws a beeline to a waking Halphas, and treats a Focalor as any other cell.
+
+### The shells' demons
+
+Decided by the author on 2026-12-20, in a grilling that followed #424's. Not built, and not played. It adds to **Demons (#424)** above.
+
+- **Every planet's shell has a demon of her own, pressing on her planet's domain**, first met on her and free to stand on any shell after. With Focalor and Halphas that is seven; Malphas, Bael and Buer are plain, and any shell may hold them. Ten kinds in the first Aeon.
+
+| Shell | Planet | Demon | What it does |
+|---|---|---|---|
+| Gamaliel | ☽ | **Vepar** | during a breather it sends husks of its own at the hive's cell of the front nearest to it, however far it stands |
+| Samael | ☿ | **Amdusias** | taking a cell of hers within two of it raises her alarm one step more |
+| A'arab Zaraq | ♀ | **Valefor** | the held deposit nearest to it gives half its honey |
+| Thagirion | ☉ | **Focalor** | as above |
+| Golachab | ♂ | **Halphas** | as above |
+| Gha'agsheblah | ♃ | **Raum** | the hive's building nearest to it counts one level lower |
+| Satariel | ♄ | **Vinea** | the hive's cells within two of it hold one wall fewer |
+
+- **Three shapes**, the rule for these and for any demon after them:
+  - **On her own ground**: it changes its own cell or her cells near it, and is met by attacking there. Malphas, Bael, Buer, Amdusias.
+  - **On the hive's ground near it**: it acts on the hive's cells within two of it, which the front can't avoid as it closes in. Focalor, Vinea.
+  - **Reaching**: it picks the nearest of something the hive has, wherever that is. Halphas, Valefor, Raum, Vepar.
+- **The test** (the author's): a demon that only punishes what the player chose to place near it fits none of the three, since "talismans are freely placed but the demons are pre-placed", and with ground to spare the player places nothing there. Valefor, Raum and Vepar were first drawn as areas and redone as reaching for it.
+- **Reaching demons wake as Halphas does**: Valefor and Raum sleep, and are shown asleep, until the hive's front comes within three cells; then each acts on the nearest of its thing anywhere in the hive, by cells, ties by key, chosen again whenever ground or buildings change. **Vepar has no waking range**: it is awake in every breather and asleep outside one.
+- **Vepar** sends as her heart does during a breather (*proposed*: at her heart's cadence, by ☽'s blessing as hers are); its husks take what hers take. A breather is a bounded window, and ☽'s blessing and talismans are aimed at it.
+- **Valefor** halves the honey the deposit's workers make, after its comb, yield, nectary and blessing. A poor deposit held nearer to it than a good one takes the theft in the good one's place.
+- **Raum.** A building at level 1 stands idle while it is the nearest. ♃'s 2-point talisman and Fastigium raise it as they raise any building, so they answer Raum. A cheap building placed forward takes its blow, and costs its propolis.
+- **Vinea.** A wall already standing past the new room is lost as a husk empties one, scaffold and all; a cell never holds fewer than one.
+- **Amdusias** counts with ☿'s blessing as any step does; ☿'s 2-point talisman, under which taking her cells beside it raises no alarm, silences it there.
+- **Each mirrors something its planet gives the hive**, so that planet's talismans are a direct answer, and taking the demon is always an answer.
+- **Limits.** No demon hides a number or a mark (readouts equal play). Every demon is ended by taking its cell and nothing else. None of these ten costs the hive a bee; a later one might, designed with care, though the hive loses none today.
+- **Stacking.** Two demons of one kind don't stack where they overlap or pick the same thing; different kinds do.
+- **Choronzon, Ghagiel and Thaumiel have no demon of their own for now.** Choronzon has the one rule a shell has; Ghagiel and Thaumiel hold every kind met before them. Not ruled out for later.
+- **Kinds past these ten** are not designed: a later Aeon may bring one, drawn after the ten have been played.
+- **The plain player** draws a beeline to a waking Halphas, as above, and to a waking Raum or Valefor when no Halphas is awake; it places no decoy, and does nothing about a Vepar, an Amdusias or a Vinea.
 
 ### Elites
 

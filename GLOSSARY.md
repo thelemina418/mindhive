@@ -165,7 +165,7 @@ A rival hive the hive attacks, each named for a qliphah and averse to a sphere, 
 _Avoid_: Enemy hive, rival hive, boss, level, stage
 
 **Demon**:
-A cell of a shell's with something of its own, standing on a site of her formation and seen from the first tending. It changes its own cell or the cells near it, never the whole shell. Each kind is named for a spirit of the Goetia whose office is what it does. Five kinds: Malphas, Bael, Buer, Halphas and Focalor. A later Aeon, and the vow Legion, stand more of them on a shell. It was called an elite.
+A cell of a shell's with something of its own, standing on a site of her formation and seen from the first tending. It changes its own cell or the cells near it, never the whole shell. Each kind is named for a spirit of the Goetia whose office is what it does. Ten kinds: Malphas, Bael and Buer, which any shell may hold, and seven that each belong to a planet's shell and press on that planet's domain: Vepar, Amdusias, Valefor, Focalor, Halphas, Raum and Vinea. A demon is of one of three shapes: on her own ground (its cell or her cells near it), on the hive's ground near it, or reaching (it picks the nearest of something the hive has). A later Aeon, and the vow Legion, stand more of them on a shell. It was called an elite.
 _Avoid_: Elite (its old name), boss, miniboss, guardian, special cell, spirit, champion (that is the hive's)
 
 **Demon site**:
@@ -191,6 +191,26 @@ _Avoid_: Sending, spawner, turret, tower, nest
 **Focalor**:
 The demon that chills: the hive's cells within two of it lose warmth twice as fast, for as long as it stands. First met on Thagirion.
 _Avoid_: Chilling, dampening, dampener, frost, drain
+
+**Vepar**:
+The demon that sends husks of its own only during a breather, at the hive's cell of the front nearest to it, however far away it stands. First met on Gamaliel.
+_Avoid_: Night spawner, tide, moon demon
+
+**Amdusias**:
+The demon near which she is roused faster: taking a cell of hers within two of it raises her alarm one step more. First met on Samael.
+_Avoid_: Alarm bell, trumpet, siren
+
+**Valefor**:
+The demon that steals: the held deposit nearest to it gives half its honey, for as long as it stands awake. It sleeps until the hive's front comes within three cells. First met on A'arab Zaraq.
+_Avoid_: Thief, leech, tax
+
+**Raum**:
+The demon that throws down: the hive's building nearest to it counts one level lower, for as long as it stands awake. It sleeps until the hive's front comes within three cells. First met on Gha'agsheblah.
+_Avoid_: Wrecker, saboteur, siege
+
+**Vinea**:
+The demon near which walls fail: the hive's cells within two of it hold one wall fewer. First met on Satariel. The spirit is also spelled Vine.
+_Avoid_: Vine (it reads as the plant), wall breaker, sapper
 
 **Reliquary**:
 A cell of a shell's, away from the road to her heart, that pays the hive when it is taken: royal jelly the first time any attempt takes it, a large cache of honey on every attempt after. Placed by her layout and seen from the first tending.
@@ -221,7 +241,7 @@ What a shell does against the hive's front: her heart sends husks. A shell that 
 _Avoid_: Counterattack, damage, aggression, press (the rate it was before ADR 0023), guard (no soldier stands back)
 
 **Husk**:
-A bee of the shell's. Her heart sends one at a cadence; it flies to the hive's cell of the front with the least wax and strikes it once. A waking Halphas sends its own, at the front cell nearest to it. A cell with at least the wax a husk takes loses that wax, and the husk dies. A cell with less is hers again. The Heart is never struck.
+A bee of the shell's. Her heart sends one at a cadence; it flies to the hive's cell of the front with the least wax and strikes it once. A waking Halphas sends its own, at the front cell nearest to it, and so does a Vepar during a breather. A cell with at least the wax a husk takes loses that wax, and the husk dies. A cell with less is hers again. The Heart is never struck.
 _Avoid_: Enemy, enemy bee, drone, raider, wasp
 
 **Alarm**:
