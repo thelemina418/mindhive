@@ -18,8 +18,8 @@ import { builderRates, nursing } from './workplaces';
 import { stintOn } from './build-up';
 import { championsAt, championsAtWork } from './champion-post';
 import { quickening } from './queen';
-import { harvesting, rateFactor, recoveryDivided, type Harvesting } from './blessings';
-import { glowOf } from './sway';
+import { harvesting, rateFactor, type Harvesting } from './blessings';
+import { glowOf, swayOf } from './sway';
 import { TUNING } from './tuning';
 import { vowBrood } from './vows';
 import type { Buildings, CellLevels, Combs, GameState, Queen, Strength, Vows } from './state';
@@ -44,14 +44,15 @@ export function strikePlanOf(state: GameState, strength: Strength = state.streng
   const shell = shellOf(state);
   const cells = state.map.cells;
   const vows = state.vows;
-  const expansion = recoveryDivided(state);
-  const w = warmth(state);
+  const sway = swayOf(state);
+  const w = warmthOf(shell, cells, state.levels, sway.glow);
   return strikePlan(shell, cells, bees(state).soldiers, {
     warmth: w,
     aim: state.orders.aim,
     rally: rallyInEffect(state),
     each: strikePerSoldier(state, strength),
-    recovery: (key) => shellRecovery(shell, cells, key, vows, expansion),
+    harder: sway.harder,
+    recovery: (key) => shellRecovery(shell, cells, key, vows, sway.slower(key)),
     hold: (key) => cells[key]!.hold.toNumber(),
     extra: championsAt(shell, cells, w, championsAtWork(state)),
   });
@@ -67,7 +68,7 @@ export const strikes = (state: GameState): Record<string, number> => struckIn(st
  */
 export function shellRecoveryOn(state: GameState, key: string): number {
   const harried = strikePlanOf(state).front.find((c) => c.key === key);
-  return harried?.recovery ?? shellRecovery(shellOf(state), state.map.cells, key, state.vows, recoveryDivided(state));
+  return harried?.recovery ?? shellRecovery(shellOf(state), state.map.cells, key, state.vows, swayOf(state).slower(key));
 }
 
 /** A held cell as workers take posts on it: its worth, what a worker makes there in `honeyPerWorker`s, and how many workers it takes (its room). */
@@ -112,7 +113,7 @@ export const hatchRate = (nursed: number, strength: Strength, queen: Queen, vows
   (TUNING.brood.hatch + TUNING.nurse.hatch * nursed) * strengthFactor(strength, 'brood') * quickening(queen) * vowBrood(vows) * hatching;
 
 /** The warmths the hive's nurses work at now, added up (`nursing`). */
-export const nursedNow = (state: GameState): number => nursing(state.buildings, state.buildingLevels, warmth(state), state.hive.nurses);
+export const nursedNow = (state: GameState): number => nursing(state.buildings, state.buildingLevels, warmth(state), state.hive.nurses, swayOf(state).nursing);
 
 /** What the nurses add to the hatching now, per second: their `nurse.hatch` each, under the same multipliers as the rest of it. */
 export const nursesHatching = (state: GameState): number => hatchingNow(state) - hatchRate(0, state.strength, state.queen, state.vows, rateFactor(state, 'Jupiter'));

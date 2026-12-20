@@ -9,11 +9,12 @@
  * the room it gave back to the workers and soldiers. Each action is legal
  * only when it changes something. Pure.
  */
-import { HEART, heartOf } from './map';
-import { shellOf } from './shells';
+import { depthOf, HEART, heartOf, type Cell } from './map';
+import { shellOf, type Shell } from './shells';
+import { byKey } from './front';
 import { kindsHeld, propolisFree } from './buildings';
 import { roomsAfter } from './caste-mix';
-import type { BuildingKind, GameState } from './state';
+import type { BuildingKind, Buildings, GameState } from './state';
 
 /** Whether `cell` is open to a building of `kind`: on the map, neither heart, nothing standing or marked there, and for a nectary not a deposit. */
 export function open(state: Pick<GameState, 'map' | 'ladder' | 'buildings' | 'sites'>, kind: BuildingKind, cell: string): boolean {
@@ -79,4 +80,21 @@ export function takeDown(state: GameState, cell: string): GameState {
   const { [cell]: _level, ...buildingLevels } = state.buildingLevels;
   const down = { ...state, [field]: rest, buildingLevels, orders: { ...state.orders, buildUp: state.orders.buildUp.filter((k) => k !== cell) } };
   return roomsAfter(down);
+}
+
+/** A site the hive may raise: its cell and its kind. */
+export interface Site {
+  readonly key: string;
+  readonly kind: BuildingKind;
+}
+
+/**
+ * The sites the hive may raise (spec 04, The tended hive, The propolis,
+ * placement and sites): each on held ground, nearest the Heart first (lowest
+ * depth, then key). A site already holds its points and waits for no honey.
+ */
+export function raisable(shell: Shell, cells: Readonly<Record<string, Cell>>, sites: Buildings): Site[] {
+  const out: Site[] = [];
+  for (const [key, kind] of Object.entries(sites)) if (cells[key]?.side === 'hive') out.push({ key, kind });
+  return out.sort((a, b) => depthOf(shell, a.key) - depthOf(shell, b.key) || byKey(a.key, b.key));
 }

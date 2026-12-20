@@ -6,6 +6,7 @@
 import type { Num } from './num';
 import { TUNING } from './tuning';
 import type { Tally } from './tally';
+import type { Planet } from './planets';
 
 /** A kind of strength (GLOSSARY.md, Strength). */
 export type StrengthKind = 'foragers' | 'craft' | 'stingers' | 'brood' | 'waxProcessing';
@@ -41,6 +42,13 @@ export type TemenosMark = 'unspent' | 'spent' | 'none';
 
 /** Each held deposit's comb level (spec 04, Combs and propolis), by key: a deposit not listed is at level 0. Kept beside the map, so a cell she takes back keeps its comb for when the hive retakes it. */
 export type Combs = Readonly<Record<string, number>>;
+
+/** A talisman placed (spec 07, Talismans; ADR 0029): its planet, the held cell it stands on and the points it cost (only the 1-point talismans are built, #445). */
+export interface Talisman {
+  readonly planet: Planet;
+  readonly cell: string;
+  readonly points: 1;
+}
 
 /** A count for each kind: deployments, or buildings lost. */
 export type ByKind = Readonly<Record<BuildingKind, number>>;

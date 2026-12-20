@@ -10,7 +10,7 @@ import { depthOf, HEART, layOut, type ShellMap } from './map';
 import { shellById, type Shell, type ShellId } from './shells';
 import { TUNING } from './tuning';
 import { NO_QUEEN, NO_VOWS, type Ladder, type Queen, type Scout, type Vows } from './ladder-state';
-import { DEFAULT_ORDERS, NO_KINDS, NO_STRENGTH, type BuildingKind, type BuildingLevels, type Buildings, type CellLevels, type Combs, type CellWalls, type HerHusks, type HiveLife, type Orders, type Strength, type TemenosMark } from './hive-state';
+import { DEFAULT_ORDERS, NO_KINDS, NO_STRENGTH, type BuildingKind, type BuildingLevels, type Buildings, type CellLevels, type Combs, type CellWalls, type Talisman, type HerHusks, type HiveLife, type Orders, type Strength, type TemenosMark } from './hive-state';
 import { session, type Away, type Habit, type Plan, type Session } from './session-state';
 import type { Breather, BreatherReport, HistoryEntry, SessionReport } from './history';
 import { NO_GRIMOIRE, type Grimoire } from './grimoire';
@@ -123,6 +123,8 @@ export interface GameState {
   readonly buildingLevels: BuildingLevels;
   /** Each held deposit's comb level (spec 04, Combs and propolis): kept beside the map, so a cell she takes back keeps it; the swarm clears it. */
   readonly combs: Combs;
+  /** The talismans placed (spec 07, Talismans): each on a held cell, moved in tending, back to its planet when a husk takes its cell and at the swarm. */
+  readonly talismans: readonly Talisman[];
   /** The attempt's Temenos mark: held or not; it pays for nothing now a building costs no honey. */
   readonly temenos: TemenosMark;
   /**
@@ -163,11 +165,11 @@ export function startingWalls(shell: Shell, map: ShellMap): CellWalls {
 export const startingHusks = (shell: Shell): HerHusks => ({ next: shell.husks?.every ?? 0, flying: [] });
 
 /** The fields an attempt holds, which the swarm clears and a new attempt begins with. */
-export type AttemptField = 'honey' | 'map' | 'buildings' | 'sites' | 'buildingLevels' | 'combs' | 'levels' | 'walls' | 'husks' | 'temenos' | 'strength' | 'hive';
+export type AttemptField = 'honey' | 'map' | 'buildings' | 'sites' | 'buildingLevels' | 'combs' | 'talismans' | 'levels' | 'walls' | 'husks' | 'temenos' | 'strength' | 'hive';
 
 /**
  * What an attempt begins with (spec 06, Swarm): `shell` laid out from `seed`,
- * `honey.start` honey, its ground's starting walls and her first husk due, no buildings, sites, building or cell levels or combs, no champions, no Temenos mark
+ * `honey.start` honey, its ground's starting walls and her first husk due, no buildings, sites, building or cell levels, combs or talismans, no champions, no Temenos mark
  * (the arrival sets it), no strength, and a new hive of `brood` cast
  * as every hive's first brood is: `brood.builders` of every `brood.start`
  * builders, rounded, no nurses, and the rest workers and soldiers by the
@@ -187,6 +189,7 @@ export const attempt = (seed: number, id: ShellId, brood: number = TUNING.brood.
   sites: {},
   buildingLevels: {},
   combs: {},
+  talismans: [],
   levels: {},
   temenos: 'none',
   strength: NO_STRENGTH,

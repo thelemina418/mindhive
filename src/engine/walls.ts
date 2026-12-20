@@ -9,6 +9,7 @@ import { alarmOf, alarmSteps, byWax, startToHer, huskEvery, huskTakes, scaffoldP
 import { shellOf } from './shells';
 import { alarmStep, huskPace } from './blessings';
 import { vowAlarm } from './vows';
+import { swayOf } from './sway';
 import type { GameState, OrderReadout, Want } from './state';
 
 /** Whether the wax section, her alarm and her husks show: the shell attempted sends husks (spec 04, The tended hive, Not settled: Disclosure). */
@@ -62,15 +63,22 @@ export function alarmReadout(state: GameState): AlarmReadout | null {
   };
 }
 
+/** The wax a husk striking `key` now takes: `huskTakes` at her alarm, ÷ ☽'s talismans there during a breather; 0 on a shell that sends no husks. */
+export const huskTakesOn = (state: GameState, key: string): number => {
+  const husks = shellOf(state).husks;
+  return husks === null ? 0 : huskTakes(husks, alarm(state)) / swayOf(state).takes(key);
+};
+
 /** Each of the hive's cells of the front a husk may strike, in the order her husks take them (the least wax first), with its walls; none on a shell that sends no husks. */
 export function frontWalls(state: GameState): FrontWalls[] {
   const shell = shellOf(state);
   if (shell.husks === null) return [];
   const takes = huskTakes(shell.husks, alarm(state));
+  const { takes: less } = swayOf(state);
   const holds = wallsCapNow(state);
   return byWax(shell, state.map.cells, state.walls).map((key) => {
     const w = wallsOn(state.walls, key);
-    return { key, full: wallsFull(w), scaffolds: w.scaffolds, holds, wax: w.wax, stands: w.wax >= takes };
+    return { key, full: wallsFull(w), scaffolds: w.scaffolds, holds, wax: w.wax, stands: w.wax >= takes / less(key) };
   });
 }
 

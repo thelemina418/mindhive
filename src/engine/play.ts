@@ -24,21 +24,23 @@ import { stintOn, worked as stintWorked } from './build-up';
 import { championPrice, trains } from './champions';
 import { counting, countTrained } from './tally';
 import { championPost, championsAt, championsRoomIn, closedIn } from './champion-post';
-import { byKey, fallen, frontOf } from './front';
+import { fallen, frontOf } from './front';
 import { strikeOrder, strikePlan, type StrikePlan } from './strike';
-import { depthOf, fullShellHold, heartOf, type Cell } from './map';
-import { shellOf, type Shell } from './shells';
+import { fullShellHold, heartOf, type Cell } from './map';
+import { shellOf } from './shells';
 import { scattered } from './rally';
 import { complete, defeat } from './ladder';
 import { reliquariesOf, takeReliquaries } from './reliquaries';
 import { afterFall } from './after-fall';
-import { harvesting, rateFactor, recoveryDivided } from './blessings';
-import { swayOf } from './sway';
+import { harvesting, rateFactor } from './blessings';
+import { swayOf, type Sway } from './sway';
+import { lostWith } from './talismans';
 import { optionsHeld } from './options';
 import { builderWork, honeyPerWorker, strikePerSoldier, waxPerWorker } from './strength';
 import { alarmOf, byWaxIn, chandleryLevels, flown, huskTakes, laid, layersIn, layersOn, scaffolded, struckable, struckWalls, takenWalls, wallsCap, wallsKept, wallsOn, waxGained, type Laying } from './husks';
 import { TUNING } from './tuning';
-import { unmarked, type BuildingKind, type BuildingLevels, type Buildings, type CellLevels, type CellWalls, type GameState } from './state';
+import { unmarked, type BuildingLevels, type CellLevels, type CellWalls, type GameState } from './state';
+import { raisable, type Site } from './placement';
 import { CHANGES_KEPT, type HandChange } from './hive-state';
 import { shellCells, writeBack, type ShellCell } from './shell-cells';
 
@@ -46,23 +48,6 @@ const STEP_MS = 1000;
 
 /** How far the hive is into its next step, 0 to just under 1: the play carried toward it. It follows the breather's rate and holds while nothing plays. */
 export const stepShare = (state: GameState): number => Math.max(0, Math.min(1, state.hive.carry / STEP_MS));
-
-/** A site the hive may raise: its cell and its kind. */
-interface Site {
-  readonly key: string;
-  readonly kind: BuildingKind;
-}
-
-/**
- * The sites the hive may raise (spec 04, The tended hive, The propolis,
- * placement and sites): each on held ground, nearest the Heart first (lowest
- * depth, then key). A site already holds its points and waits for no honey.
- */
-function raisable(shell: Shell, cells: Readonly<Record<string, Cell>>, sites: Buildings): Site[] {
-  const out: Site[] = [];
-  for (const [key, kind] of Object.entries(sites)) if (cells[key]?.side === 'hive') out.push({ key, kind });
-  return out.sort((a, b) => depthOf(shell, a.key) - depthOf(shell, b.key) || byKey(a.key, b.key));
-}
 
 /**
  * The hive played for `seconds` of simulated time: as many whole one-second
@@ -102,8 +87,9 @@ function playMs(state: GameState, ms: number): GameState {
   let ladder = state.ladder;
   let jelly: Num = state.jelly;
   const honeyBlessed = harvesting(state);
-  const expansion = recoveryDivided(state);
-  const sway = swayOf(state);
+  // The talismans, and what they and the blessings sway: they change only when a husk takes a talisman's cell.
+  let talismans = state.talismans;
+  let sway: Sway = swayOf(state);
   const hatching = rateFactor(state, 'Jupiter');
   let { brood, builders, nurses, champions, raising, played, gained, lost, cellsTaken, cellsLost, fellAt } = state.hive;
   // The cells that changed hands, each with the step it happened at: kept for the session's line.
@@ -154,12 +140,13 @@ function playMs(state: GameState, ms: number): GameState {
       aim: orders.aim,
       rally: scattered(state) ? null : rally,
       each,
+      harder: sway.harder,
       recovery: (k) => onKey.get(k)!.recovery,
       hold: (k) => onKey.get(k)!.hold,
       extra: championsAt(shell, cells, warm, atWork()),
     });
   const nursed = (): void => {
-    hatch = hatchRate(nursing(buildings, buildingLevels, warm, nurses), state.strength, state.queen, state.vows, hatching);
+    hatch = hatchRate(nursing(buildings, buildingLevels, warm, nurses, sway.nursing), state.strength, state.queen, state.vows, hatching);
   };
   const posted = (): void => {
     rates = builderRates(buildings, buildingLevels, warm, builders, work);
@@ -170,7 +157,7 @@ function playMs(state: GameState, ms: number): GameState {
     ready = raisable(shell, cells, sites);
     order = harvestOrder(shell, cells, buildings, honeyBlessed, levels, state.combs);
     front = frontOf(shell, cells);
-    worked = shellCells(shell, cells, front, state.vows, expansion);
+    worked = shellCells(shell, cells, front, state.vows, sway.slower);
     room = roomIn(shell, cells, levels, buildings, buildingLevels, state.combs, 0, granted);
     warm = warmthOf(shell, cells, levels, sway.glow);
     way = wayToFront(shell, cells, warm, front);
@@ -306,7 +293,7 @@ function playMs(state: GameState, ms: number): GameState {
     // 7. Wax: the layers lay it, then the hive raises the scaffolds the honey covers.
     if (table !== null) {
       const before = walls;
-      walls = laid(walls, laying, cells, warm, perLayer);
+      walls = laid(walls, laying, cells, warm, perLayer, sway.laying);
       t.waxLaid += waxGained(before, walls, laying);
       const raised = scaffolded(table, byWax(), walls, kept, honey, alarm);
       walls = raised.walls;
@@ -336,7 +323,7 @@ function playMs(state: GameState, ms: number): GameState {
         if (key === undefined) continue;
         t.husksCame++;
         const struckOn = wallsOn(walls, key);
-        const left = struckWalls(struckOn, huskTakes(table, alarm));
+        const left = struckWalls(struckOn, huskTakes(table, alarm) / sway.takes(key));
         t.wallsEmptied += struckOn.scaffolds - (left?.scaffolds ?? 0);
         if (left !== null) {
           walls = { ...walls, [key]: left };
@@ -346,6 +333,8 @@ function playMs(state: GameState, ms: number): GameState {
         t.lostTo = { ...t.lostTo, [key]: (t.lostTo[key] ?? 0) + 1 };
         // Too little wax: hers again at part of its full hold, its walls gone; it keeps its level, and a building on it stands down to a site.
         writeBack(cells, worked);
+        // Its talismans go back to their planets (spec 07, Talismans).
+        if (lostWith(talismans, key) !== talismans) sway = swayOf(state, (talismans = lostWith(talismans, key)));
         cells[key] = { ...cells[key]!, side: 'shell', hold: D(fullShellHold(shell, key).toNumber() * table.back) };
         walls = Object.fromEntries(Object.entries(walls).filter(([k]) => k !== key));
         lost = played;
@@ -388,6 +377,7 @@ function playMs(state: GameState, ms: number): GameState {
     orders: newOrders,
     buildings,
     sites,
+    talismans,
     buildingLevels,
     levels,
     map: { ...state.map, cells },

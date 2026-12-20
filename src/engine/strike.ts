@@ -19,7 +19,7 @@ import type { Aim, CellLevels } from './state';
 
 type Cells = Readonly<Record<string, Cell>>;
 
-/** One edge into a cell of hers: the held cell the soldiers stand on, its warmth, how many may strike across it and how many do. */
+/** One edge into a cell of hers: the held cell the soldiers stand on, its warmth (× ♂'s talismans there, as each soldier strikes by it), how many may strike across it and how many do. */
 export interface Edge {
   readonly from: string;
   readonly warmth: number;
@@ -61,18 +61,20 @@ export interface StrikeInput {
   readonly aim: Aim;
   readonly rally: string | null;
   readonly each: number;
+  /** What each soldier's strike from a held cell is × (♂'s talismans there, spec 07): 1 everywhere when absent. */
+  readonly harder?: (from: string) => number;
   readonly recovery: (key: string) => number;
   readonly hold: (key: string) => number;
   readonly extra?: (lead: string | null) => EdgeExtra;
 }
 
 /** Each front cell's edges, warmest first (ties by key), none struck yet, and its strike with every edge full. */
-function edgesOf(shell: Shell, cells: Cells, warmth: Warmth, front: readonly string[], each: number): { key: string; edges: Edge[]; full: number }[] {
+function edgesOf(shell: Shell, cells: Cells, warmth: Warmth, front: readonly string[], each: number, harder: (from: string) => number = () => 1): { key: string; edges: Edge[]; full: number }[] {
   return front.map((key) => {
     const may = edgeCap(shell, cells, key);
     const edges = neighbours(shell, key)
       .filter((n) => cells[n]?.side === 'hive')
-      .map((from) => ({ from, warmth: warmthAt(warmth, from), may, soldiers: 0 }))
+      .map((from) => ({ from, warmth: warmthAt(warmth, from) * harder(from), may, soldiers: 0 }))
       .sort((a, b) => b.warmth - a.warmth || byKey(a.from, b.from));
     return { key, edges, full: edges.reduce((n, e) => n + e.may * e.warmth, 0) * each };
   });
@@ -116,7 +118,7 @@ function ranked<C extends { key: string; full: number }>(shell: Shell, cells: Ce
  * hangs on stays the cell the aim points at.
  */
 export function strikePlan(shell: Shell, cells: Cells, soldiers: number, input: StrikeInput): StrikePlan {
-  const base = ranked(shell, cells, edgesOf(shell, cells, input.warmth, frontOf(shell, cells), input.each), input.aim, input.rally);
+  const base = ranked(shell, cells, edgesOf(shell, cells, input.warmth, frontOf(shell, cells), input.each, input.harder), input.aim, input.rally);
   const lead = base[0]?.key ?? null;
   const extra = input.extra?.(lead);
   const order = extra === undefined ? base : base.map((c) => widened(c, extra, input.each));

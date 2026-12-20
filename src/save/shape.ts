@@ -7,7 +7,7 @@
  * return report's start, the Grimoire and strength, which a type alone does
  * not check.
  */
-import { BUILDING_KINDS, CONCEPTS, TUNING, FLAGGED, groundOf, HEART, initialState, isPlanet, KEPT, layOut, shellById, isShare, isSheet, isShellId, isVowId, MOST_LEVELS, NO_TALLY, AIMS, QUEEN_POWERS, STRENGTH_KINDS, TOP_LEVEL, topLevel, type BuildingKind, type GameState } from '../engine/engine';
+import { BUILDING_KINDS, CONCEPTS, TUNING, FLAGGED, groundOf, HEART, initialState, isPlanet, KEPT, PLANETS, talismansInHand, layOut, shellById, isShare, isSheet, isShellId, isVowId, MOST_LEVELS, NO_TALLY, AIMS, QUEEN_POWERS, STRENGTH_KINDS, TOP_LEVEL, topLevel, type BuildingKind, type GameState } from '../engine/engine';
 import { isNum } from '../engine/num';
 
 export type Plain = Record<string, unknown>;
@@ -222,6 +222,13 @@ const sitesFit = (sites: unknown, buildings: unknown, cells: Readonly<Record<str
 const combsFit = (combs: unknown, cells: Readonly<Record<string, unknown>>): boolean =>
   isPlain(combs) && Object.entries(combs).every(([key, level]) => { const cell = cells[key]; return isPlain(cell) && (cell.yield as number) > 1 && isCount(level); });
 
+/** Whether `talismans` are each a 1-point talisman of a planet on a held cell of `cells`, no planet's past the points its level grants (spec 07, Talismans). */
+const talismansFit = (talismans: unknown, cells: Readonly<Record<string, unknown>>, planetTime: unknown): boolean =>
+  Array.isArray(talismans) &&
+  talismans.every((t) => isPlain(t) && isPlanet(t.planet) && t.points === 1 && typeof t.cell === 'string' && isPlain(cells[t.cell]) && (cells[t.cell] as Plain).side === 'hive') &&
+  isPlain(planetTime) &&
+  PLANETS.every((p) => talismansInHand({ planetTime: planetTime as GameState['planetTime'], talismans: talismans as GameState['talismans'] }, p) >= 0);
+
 /** Whether `strength` is a whole level of each kind and a whole count of propolis bought. */
 const strengthFits = (strength: unknown): boolean =>
   isPlain(strength) && isPlain(strength.levels) && STRENGTH_KINDS.every((k) => isCount((strength.levels as Plain)[k])) && isCount(strength.propolis);
@@ -293,6 +300,7 @@ export function isGameState(state: unknown): state is GameState {
     husksFit(s.husks, s.map.cells) &&
     sitesFit(s.sites, s.buildings, s.map.cells) &&
     combsFit(s.combs, s.map.cells) &&
+    talismansFit(s.talismans, s.map.cells, s.planetTime) &&
     buildingLevelsFit(s.buildingLevels, { ...(s.sites as object), ...(s.buildings as object) }) &&
     (['unspent', 'spent', 'none'] as unknown[]).includes(s.temenos) &&
     isSheet(s.sheet) &&

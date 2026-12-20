@@ -80,13 +80,15 @@ describe('propolis from planets (spec 07, Settled)', () => {
 });
 
 describe('the planet row’s disclosure (spec 07, Disclosure)', () => {
-  it('is false for a new game and stays false through ☉’s first level', () => {
+  it('is false for a new game and stays false through every planet’s first level', () => {
     expect(showsPlanets(initialState())).toBe(false);
-    expect(showsPlanets(withTime({ Sun: 2 * 3600, Moon: 3 * 3600 }))).toBe(false);
+    expect(showsPlanets(withTime({ Sun: 2 * 3600 - 1, Moon: 1.5 * 3600 - 1 }))).toBe(false);
   });
 
-  it('is true from the first option granted', () => {
+  it('is true from the first option granted, talisman points among them (☉ and ☽ at level 2)', () => {
     expect(showsPlanets(withTime({ Sun: SUN_3 }))).toBe(true);
+    expect(showsPlanets(withTime({ Sun: 2 * 3600 }))).toBe(true);
+    expect(showsPlanets(withTime({ Moon: 1.5 * 3600 }))).toBe(true);
   });
 });
 

@@ -125,17 +125,17 @@ export function layersOn(front: readonly string[], walls: CellWalls, workers: nu
 /** The workers laying in `laying`. */
 export const layersIn = (laying: readonly Laying[]): number => laying.reduce((n, l) => n + l.layers, 0);
 
-/** The wax one cell's layers lay a second: each `perWorker` (`waxPerWorker`) × its cell's warmth. */
-export const layRate = (l: Laying, warmth: Warmth, perWorker: number): number => l.layers * perWorker * warmthAt(warmth, l.key);
+/** The wax one cell's layers lay a second: each `perWorker` (`waxPerWorker`) × its cell's warmth, × `more` there (♄'s talismans, spec 07). */
+export const layRate = (l: Laying, warmth: Warmth, perWorker: number, more: (key: string) => number = () => 1): number => l.layers * perWorker * warmthAt(warmth, l.key) * more(l.key);
 
 /** `walls` with a second's wax laid by `laying` on the cells still held, each up to its scaffolded walls. */
-export function laid(walls: CellWalls, laying: readonly Laying[], cells: Cells, warmth: Warmth, perWorker: number): CellWalls {
+export function laid(walls: CellWalls, laying: readonly Laying[], cells: Cells, warmth: Warmth, perWorker: number, more?: (key: string) => number): CellWalls {
   if (laying.length === 0) return walls;
   const out: Record<string, Walls> = { ...walls };
   for (const l of laying) {
     if (cells[l.key]?.side !== 'hive') continue;
     const w = wallsOn(out, l.key);
-    out[l.key] = { ...w, wax: Math.min(w.scaffolds * TUNING.wax.wall, w.wax + layRate(l, warmth, perWorker)) };
+    out[l.key] = { ...w, wax: Math.min(w.scaffolds * TUNING.wax.wall, w.wax + layRate(l, warmth, perWorker, more)) };
   }
   return out;
 }

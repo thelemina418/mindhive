@@ -70,13 +70,13 @@ describe('the planet row (spec 07, UI)', () => {
     expect(row(app.root)).toBeNull();
   });
 
-  it('appears when a session grants the first option, seven planets in Tree order, the next session’s habit planet marked', () => {
-    const app = play({ Sun: SUN_3 - 2 * 60, Moon: 600 });
+  it('appears when a session grants the first option (☉’s first talisman point, at level 2), seven planets in Tree order, the next session’s habit planet marked', () => {
+    const app = play({ Sun: 2 * 3600 - 2 * 60, Moon: 600 });
     app.host.dispatch({ type: 'beginFocus', habit: 'h1', minutes: 25, at: 0 });
     app.pass(MIN);
     expect(row(app.root)).toBeNull();
     app.pass(2 * MIN);
-    expect(planets(app.root)).toEqual(['♄ 0', '♃ 0', '♂ 0', '☉ 3', '♀ 0', '☿ 0', '☽ 0']);
+    expect(planets(app.root)).toEqual(['♄ 0', '♃ 0', '♂ 0', '☉ 2', '♀ 0', '☿ 0', '☽ 0']);
     expect(marked(app.root)).toEqual(['☽ 0']);
   });
 
