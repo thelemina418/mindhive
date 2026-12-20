@@ -229,8 +229,16 @@ A hive's time against one shell, from the swarm that brings it there to the next
 _Avoid_: Run (in copy), round, game, life
 
 **Ladder**:
-The order in which shells open: Propylaia, the threshold; then ten named for the qliphoth, from Lilith to Thaumiel, with Choronzon between the seventh and the eighth of those ten; then numbered shells without end. A shell's place on the ladder decides how hard it holds: each holds harder, and costs more, than the last, but for Choronzon, the biggest wall, who holds harder than the three supernal shells after her. A shell's size and formation are its own, not its place's. Defeating a shell for the first time opens the next, and redeems the sphere she is averse to.
-_Avoid_: Levels, tiers, progression track, map list
+The order in which shells open: Propylaia, the threshold; then ten named for the qliphoth, from Lilith to Thaumiel, with Choronzon between the seventh and the eighth of those ten. Thaumiel is the last: past her the ladder begins again in a new Aeon. A shell's place on the ladder decides how hard it holds: each holds harder, and costs more, than the last, but for Choronzon, the biggest wall, who holds harder than the three supernal shells after her. A shell's size and formation are its own, not its place's. Defeating a shell for the first time opens the next, and redeems the sphere she is averse to.
+_Avoid_: Levels, tiers, progression track, map list, numbered shell (retired)
+
+**Aeon**:
+One passage of the ladder, from Lilith to Thaumiel. When Thaumiel has fallen the player may begin the next: the ladder closes back to Lilith, every shell holds harder than in the Aeon before, and royal jelly and the Queen powers are cleared. Virtues, redeemed spheres, everything a planet gives, achievements, the vow levels opened, ambrosia and what it bought are kept. Begun by the player on the Tree, never by itself. Thaumiel's fall pays ambrosia, once an Aeon.
+_Avoid_: Circuit (its working name), prestige, reset, rebirth, ascension, New Game+, cycle, loop
+
+**Ambrosia**:
+What lasts from one Aeon to the next: paid by Thaumiel's fall, once an Aeon, more for each vow level fulfilled in that Aeon. It buys the few large powers that nothing clears. Honey is cleared by a swarm, royal jelly by a new Aeon, ambrosia by nothing.
+_Avoid_: Stone (a cut word), omega honey, mead, prestige points, essence
 
 **Formation**:
 The shape of a shell's ground: where it runs, where it breaks off into gaps, narrows into passes or stands nearly apart as an island, joined to the rest by a single pass. Every cell of a formation is reached from the Heart along the ground. Shells differ most by their formation.
@@ -273,7 +281,7 @@ The second supernal shell, averse to Chokmah, opened by Satariel's first defeat.
 _Avoid_: Shell 9, Gha'agsheblah (a different shell)
 
 **Thaumiel**:
-The last named shell, averse to Kether, opened by Ghagiel's first defeat. Its first defeat opens the first numbered shell.
+The last named shell, averse to Kether, opened by Ghagiel's first defeat. Its fall ends the Aeon and pays ambrosia; the next Aeon may then be begun.
 _Avoid_: Shell 10, final shell, last boss
 
 **Numbered shell**:
@@ -297,7 +305,7 @@ The buildings the hive brings to a new attempt, chosen in tending for the next o
 _Avoid_: Loadout, starting kit (a ring of cells in the game as built), starter buildings
 
 **Vow**:
-A hardship the player binds an attempt to, in return for a larger bounty. Taken or set aside on the Tree with the scouted shell once two shells have fallen, bound to the attempt from the swarm that begins it until the next, and seen on the map. Each is taken at a level, I to III, each level one more step of its hardship and one more multiple of the bounty; vows taken together multiply theirs. A vow's next level opens once its level below has been fulfilled. A vow fulfilled is a shell defeated under it. Three so far: Adamant, Vigil and Ascesis.
+A hardship the player binds an attempt to, in return for a larger bounty. Taken or set aside on the Tree with the scouted shell once two shells have fallen, bound to the attempt from the swarm that begins it until the next, and seen on the map. Each is taken at a level, I to III and one level more for each Aeon begun after the first, each level one more step of its hardship and one more multiple of the bounty; vows taken together multiply theirs. A vow's next level opens once its level below has been fulfilled. A vow fulfilled is a shell defeated under it. Three so far: Adamant, Vigil and Ascesis.
 _Avoid_: Challenge, modifier, difficulty, heat
 
 **Adamant**:
@@ -315,7 +323,7 @@ _Avoid_: Thin brood, starvation, fewer bees
 ### Permanence
 
 **Royal jelly**:
-What lasts from one attempt to the next: paid by a shell's bounty when its heart is taken, by its first completion, and by a reliquary's first taking. Kept by the swarm, spent on Queen powers in any tending.
+What lasts from one attempt to the next: paid by a shell's bounty when its heart is taken, by its first completion, and by a reliquary's first taking. Kept by the swarm, spent on Queen powers in any tending, and cleared when a new Aeon begins.
 _Avoid_: Prestige points, reward, loot
 
 **Bounty**:
@@ -323,11 +331,11 @@ The royal jelly a shell pays the moment its heart is taken: in full the first ti
 _Avoid_: Reward, loot, prize
 
 **Queen power**:
-A permanent hive-wide upgrade bought with royal jelly, in any tending, level by level, each level a step the hive feels and dearer than the last: the swarm's scaling. A power that acts on the hive's rates acts at once; one read at an attempt's start acts from the next attempt. Queen powers belong to no sphere: Hekate gives Fecund, Viaticum and Quickening when Propylaia first falls. Four so far: those three and Temenos.
+A hive-wide upgrade bought with royal jelly, in any tending, level by level, each level a step the hive feels and dearer than the last: the swarm's scaling. It lasts through its Aeon, and is cleared when the next begins. A power that acts on the hive's rates acts at once; one read at an attempt's start acts from the next attempt. Queen powers belong to no sphere: Hekate gives Fecund, Viaticum and Quickening when Propylaia first falls. Four so far: those three and Temenos.
 _Avoid_: Perk, prestige upgrade, talent, virtue (that is a sphere's)
 
 **Virtue**:
-What a redeemed sphere grants the hive, for good and for nothing: a mastery in its sphere's domain, held in ranks. The shell's first defeat grants the first rank; further ranks come with time on the sphere's planet (Regnum's with all focus time, Sapientia's with every planet's). Each rank is one more of something counted (a cell, a soldier, a comb level), never a percentage. Derived from the shells defeated and planet time, never bought, stored or lost: no swarm takes it away, nor the ladder beginning again. Shown on its sphere on the Tree. Kether grants none.
+What a redeemed sphere grants the hive, for good and for nothing: a mastery in its sphere's domain, held in ranks. The shell's first defeat grants the first rank; further ranks come with time on the sphere's planet (Regnum's with all focus time, Sapientia's with every planet's). Each rank is one more of something counted (a cell, a soldier, a comb level), never a percentage. Derived from the shells defeated and planet time, never bought, stored or lost: no swarm takes it away, nor a new Aeon. Shown on its sphere on the Tree. Kether grants none.
 _Avoid_: Queen power (that is bought with jelly), sphere power, qabalistic power, perk, tech, unlock
 
 **Regnum**:
