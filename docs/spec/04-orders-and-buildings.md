@@ -8,7 +8,7 @@
 
 *Revised on 2026-12-19, the author's decisions in the triage grilling of #399, #421 and #423 (ADR 0027): **Late buildings (#423)** below takes buildings past level 3 and prices each further copy of a kind, and spec 06's **Between shells** brings a kit to each attempt. Both win over anything else in this file where they differ. Not built.*
 
-*Revised on 2026-12-19, the author's decisions in the triage grilling of #406: **Combs and propolis (#406)** below makes the comb a deposit's own build-up, raised with workers, and renames the allowance **propolis**. It wins over anything else in this file where the two differ; read "allowance" as propolis throughout. Not built.*
+*Revised on 2026-12-19, the author's decisions in the triage grilling of #406: **Combs and propolis (#406)** below makes the comb a deposit's own build-up, raised with workers, and renames the allowance **propolis**. It wins over anything else in this file where the two differ; read "allowance" as propolis throughout. Built by #442 (save v26).*
 
 Tending gets its first decisions: what the bees are told to pursue, and what the hive builds and where. After this chunk, tending is a balance of rewriting orders and moving buildings, with buying strength joining in chunk 05 (`docs/design/vision.md`, "Balance tending").
 
@@ -263,6 +263,8 @@ The pace runner's player for the tended hive (`src/pace/cycle.ts`, `buy.ts`, `si
 
 Decided by the author on 2026-12-19. Late in an attempt the honey outruns what is left to buy, and the answer was another armoury. Within an attempt the hive's strike saturates (spec 06, **Pace targets**): the front caps soldiers at 4 an edge, and a strength level adds 5% while its price rises ×1.5. A late sink has to raise the strike per soldier or per edge in large steps, so the late honey goes into fewer, stronger buildings, not more of them. Values marked *proposed* are moved by the re-derivation.
 
+*Built by #442. What the build settled is under **Made exact by #442** at the end of this section.*
+
 - *(#436: the arcanum Fastigium lets a building pass level 5; spec 06, **Arcana and instincts**.)* **Levels 4 and 5.** Every kind with levels (nursery, lodge, armoury, chandlery, and the comb and nectary once their levels are played) may be built up to level 5. Each level past 3 does what the kind's levels do, by the same step (an armoury's level 4 is one more champion's room). Builders build them up for honey, as levels 2 and 3. *Proposed*: level 4 takes 2,700 builder-seconds and 9,600 honey, level 5 8,100 and 38,400, × the shell's prices (`raising`).
 - **A level past 3 asks something of the map.** *Proposed*: level 4 needs the building's cell built up to the top level; level 5 needs a building of another kind, at level 3 or more, beside it. The build-up order refuses an entry whose need is not met, and the Inspector shows what is missing (`Level 4 · needs its cell at level 3`). Whether a planet's level also counts, for some kinds, is settled with spec 07.
 - **Each further copy of a kind costs more points.** No limit on copies, but a price. *Proposed*: the first two copies of a kind cost its points; each copy after costs one point more than the one before (a fifth armoury costs 4). Taking a building down frees its points, and the copies left keep the points they were placed for.
@@ -305,6 +307,18 @@ A comb building on a deposit becomes that deposit's comb at level 1, and frees i
 ### ♀ (from #425)
 
 ♀ keeps deposits: its blessing (honey from deposits ×) and the nectary grant at level 2 stand. **Its 1-point talisman** (spec 07, **Talismans**): raising a comb in its area asks fewer workers, *proposed* a fifth fewer for each point, stacking, never below 1.
+
+### Made exact by #442
+
+- **The state**: `combs`, a record from a deposit's key to its level, cleared by the swarm (an attempt field). A cell with no entry is at level 0. `TUNING.comb`: `asks` 5, `dearer` 2, `honey` 2, `room` 2 (*proposed*). Level n asks `asks × dearer^n` workers for the next, gives honey ×(1 + `honey` × n) and +`room` × n workers' room.
+- **`raiseComb {cell}`** waits for the end of focus and breathers; it is legal on a held deposit (yield above 1, not the Heart, not a side hive) while the hive's workers are at least the next level's. The workers are taken from the brood at once.
+- **A comb under a building**: a building's cell takes no workers, as before, so a comb under one works only once the building moves. The map draws the building there, and the Inspector's line under it names the comb's level.
+- **On the map** a comb is drawn as before (its cells holding the deposit), with one bar a level and no top; on a lost cell it is drawn dashed. Raising a level sends five bees into it (the `comb` flourish, `MapFlourish.tsx`).
+- **The Inspector** of a held deposit reads `Comb · level 2 · honey ×5 · next: 20 workers` and offers `Raise comb` in tending, unavailable when it is refused.
+- **The Goal** holds only while a deposit is held, no comb on a held cell is raised, and no shell has ever fallen; it no longer waits on the buildings section being disclosed, since the comb is not in it.
+- **The plain player** picks among every held deposit (highest yield, then the warmest, then by key) and raises it if its workers are 4× that level's; if that one is too dear it raises none that tending.
+- **Propolis**: `TUNING.propolis` (was `allowance`), `TUNING.strength.propolis` (was `point`), `buyPropolis` (was `buyPoint`), a kind's `propolis` (was `points`), a planet's grant `{ type: 'propolis' }`. The Build tab's row reads `Propolis`; a site's line `Site · armoury · 1 propolis`.
+- **Save v26** turns a comb building on a deposit into its comb at level 1, removes any other comb building and every comb site with their levels and build-up, drops the comb from the totals, renames `strength.points` to `propolis` and the Grimoire's `Allowance` to `Propolis`.
 
 ## The beeline (#452)
 

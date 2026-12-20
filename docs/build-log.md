@@ -7170,3 +7170,49 @@ Pace: nothing moved (no engine change).
 Checks: `npm run measure -- --record` passed. Not looked at by eye in a browser.
 
 Pace: nothing moved (no engine change).
+
+## The progression (#459)
+
+Built on the long-lived branch `t3/progression` (`docs/agents/workflow.md`, A build sequence's branch). Each entry leaves the shells' tables alone and reports which of the plain player's times moved; the re-derivation (#435) re-records the pins.
+
+### #442 Combs as a deposit's build-up, and the allowance renamed propolis
+
+**Built**
+- **The comb** (spec 04, **Combs and propolis (#406)**, and its **Made exact by #442**): `combs` on the state, an attempt field the swarm clears; `comb-levels.ts` (`combAsks`, `combHoney`, `combRoom`) and `combs.ts` (`combOf`, `heldDeposit`, `mayRaiseComb`, `raiseComb`, `combLine`). `TUNING.comb` `asks` 5, `dearer` 2, `honey` 2, `room` 2, *proposed*. The comb kind left `TUNING`'s kinds, the buildings section, the report's plurals and the plain player's site list.
+- **`raiseComb {cell}`**, a tending action through `apply`: the level's workers leave the brood at once, no honey. A level's honey multiplies the deposit's worth in `harvestOrder`; its room adds to the cell's in `roomIn` (none under a building).
+- **The Inspector**: `Comb · level 2 · honey ×5 · next: 20 workers` on a held deposit, a `Raise comb` button in tending; `comb level N` under a building on a comb. **The map**: `Comb` in `mapArt.tsx`, a bar a level, dashed on a lost cell; spoken `comb, level N`; the comb flourish. **The Grimoire**: a Comb entry with its marks.
+- **The Goal**: `Raise a comb on a deposit`.
+- **Propolis everywhere**: `TUNING.propolis`, `TUNING.strength.propolis`, `buyPropolis`, `propolis(state)`, `propolisOf`, `propolisWord`, a kind's `propolis`, the planets' `propolis` grant, the Build tab's row, the Grimoire's Propolis entry. `allowance` joined the cut words (`src/words.test.ts`), with the save code that reads the old field exempt.
+- **The plain player's comb** (`src/pace/cycle.ts`, `combFor`, `COMB_SPARE` 4): each tending, before its purchases, one level on the held deposit with the highest yield, then the warmest, then by key, if its workers are 4× that level's.
+- **Save v26** (`src/save/combs-migration.ts`): a comb building on a deposit becomes its comb at level 1 with no workers charged; any other comb building and every comb site is removed with its levels and build-up; the comb leaves the totals; `strength.points` becomes `propolis`, the Grimoire's `Allowance` `Propolis`. The shape check refuses a comb off a deposit.
+- **Docs**: spec 04 marked built with **Made exact by #442**; `DESIGN.md`'s map (and the building row in `.impeccable/design-full.md`); `docs/agents/workflow.md`, A build sequence's branch.
+
+**Improvised**
+- **The Goal no longer waits on the buildings section** being disclosed: the comb is raised from the Inspector, not the section. It holds while a deposit is held, no comb is raised on a held cell, and no shell has fallen.
+- **A comb under a building**: the building's cell still takes no workers, so the comb's honey and room wait until it moves. The map draws the building, the Inspector names the comb under it.
+- **A lost cell's comb is drawn dashed**, like a site, so its kept level reads without seeming to work.
+- **The flourish**: five bees fly into the comb as a level is raised (`MapFlourish.tsx`, `.fl-into`), the spec's "the bees go into the comb".
+- **The level's bars have no top**: one a level, as many as it has.
+- **The plain player picks one deposit** among all held ones and raises nothing that tending if that one's level is too dear; it doesn't fall back to a cheaper comb.
+- **Copy**: a kind's price reads `1 propolis`; the Build tab's button is labelled `A measure of propolis, <price> honey`.
+
+**Pace** (`npm run test:pace`, seed 0; the pins fail and are left for #435). Propylaia unchanged at 1:26:11; Gamaliel 4 minutes later; every other fall earlier, the more so up the ladder:
+
+| Shell | Pinned | Now |
+| --- | --- | --- |
+| Lilith | 4:16:15 | 4:15:58 |
+| Gamaliel | 8:20:48 | 8:24:40 |
+| Samael | 13:44:28 | 13:02:32 |
+| A'arab Zaraq | 19:59:23 | 18:03:27 (under its band) |
+| Thagirion | 27:34:56 | 23:20:00 (under its band) |
+| Golachab | 39:10:00 | 32:05:11 (under its band) |
+| Gha'agsheblah | 47:05:25 | 39:38:59 |
+| Choronzon | 70:00:00 | 54:58:06 |
+| Satariel | 85:11:51 | 65:12:41 |
+| Ghagiel | 106:27:33 | 79:10:00 |
+| Thaumiel | 129:11:58 | 93:20:00 |
+| Shell 11 | 144:20:25 | 103:20:00 |
+
+Lilith's first-tending affordable levels moved from `[1, 22, 26, 24]` to `[1, 22, 26, 18]`; the burst no longer misses on Satariel and Ghagiel. `lilith-played.pace.test.ts`: with no chandlery she now falls at 3:02:27 (the test wants 4.5h or more), since combs feed the hive more honey.
+
+Checks: `npm run measure -- --record` and `-- --layout` passed. Not looked at by eye in a browser.

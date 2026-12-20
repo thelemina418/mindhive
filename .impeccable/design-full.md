@@ -326,7 +326,7 @@ The key is the Grimoire: each mark is drawn once, through the map's own function
 | The strike of the cell the Inspector reads | An arrow across each edge struck over, into a cell of hers or out of a cell of the hive's: ink cased in the sheet, heavier for more soldiers |
 | A cell won | It turns honey from the edge it was struck across, and one ring in honey goes out |
 | A cell lost | It drains to her hue from the edge nearest her heart |
-| A building | One ink mark a kind (nursery a cradle, lodge a peaked house, armoury a barred sting, comb three cells, chandlery a candle, nectary a drop), with one to three bars under it for its level |
+| A building | One ink mark a kind (nursery a cradle, lodge a peaked house, armoury a barred sting, chandlery a candle, nectary a drop), with one to three bars under it for its level; a deposit's comb is three cells holding the deposit, a bar a level |
 | Pointed at | A loose pencil ring |
 | Selected | A full ink outline, cased in the sheet's ground |
 | Focused by keyboard | A heavy straight outline set off from the cell, outside the selected one |
