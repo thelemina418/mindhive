@@ -54,6 +54,10 @@ describe('talismans on the screen (spec 07, Talismans)', () => {
     expect(app.host.state.value.talismans).toEqual([{ planet: 'Mars', cell: HEART, points: 1 }]);
     expect(drawn(app.root, HEART)).toEqual(['Mars']);
     expect(text(talismanButton(app.root, 'Mars'))).toBe('◇ 1');
+    // With none left in hand the button goes, so the row keeps its one line at 1280×800.
+    app.host.dispatch({ type: 'placeTalisman', planet: 'Mars', cell: HEART, at: 0 });
+    app.draw();
+    expect(talismanButton(app.root, 'Mars')).toBeNull();
   });
 
   it('are read in the Inspector, with what each does, and moved or lifted from it', () => {

@@ -7,7 +7,8 @@
  * with talisman points, a talisman button (`◇ 2`, the points in hand) arms
  * one of its talismans to place, as the buildings section arms a kind: the
  * next click on a held cell places it (`clickCell`; spec 07, Talismans). It
- * is drawn unavailable with none in hand or outside tending.
+ * shows only in tending with one in hand, so once they are placed, and in a
+ * session, the row is the planets alone and keeps its one line at 1280×800.
  */
 import type { Signal } from '@preact/signals';
 import { habitById, planDraft, planetReadout, PLANET_SYMBOL, showsPlanets, talismanReadout, waitsFor, type GameState, type Planet } from '../engine/engine';
@@ -42,14 +43,13 @@ export function PlanetRow({ state: s, selected, charm }: PlanetRowProps) {
             <button type="button" class="planet" aria-label={`${planet}, level ${level}`} aria-pressed={selected.value === planet} data-habit={planet === next || undefined} onClick={() => (selected.value = planet)}>
               {PLANET_SYMBOL[planet]} {level}
             </button>
-            {charm && hand.points > 0 && (
+            {charm && tending && hand.inHand > 0 && (
               <button
                 type="button"
                 class="talisman"
                 data-planet={planet}
                 aria-label={`Place a ${planet} talisman, ${hand.inHand} in hand`}
                 aria-pressed={armed}
-                disabled={!tending || hand.inHand < 1}
                 onClick={() => (charm.value = armed ? null : { planet, from: null })}
               >
                 ◇ {hand.inHand}

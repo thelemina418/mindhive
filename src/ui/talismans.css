@@ -10,13 +10,13 @@
   pointer-events: none;
 }
 
-/* A planet's talisman button: a lozenge and the points in hand, after its planet; pressed while one is armed to place. */
+/* A planet's talisman button: a lozenge and the points in hand, after its planet, only while some are in hand in tending; pressed while one is armed to place. Tight, so a few fit on the row's one line. */
 .planet-row .planet-slot {
   display: inline-flex;
   gap: 0.1rem;
 }
 
 .planet-row .talisman {
-  padding: 0.2rem 0.3rem;
+  padding: 0.2rem 0.15rem;
   white-space: nowrap;
 }
