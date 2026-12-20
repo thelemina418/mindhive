@@ -10,9 +10,9 @@
 
 *Revised on 2026-12-18, after six played rounds of Lilith's tending prototype (ADRs 0019 and 0023): **Lilith, as played** below sets her time, her elites and her deposits by play. Not built.*
 
-*Revised on 2026-12-19, the author's decisions in the triage grilling of #399, #421 and #423 (ADRs 0027 and 0028): **Between shells** below retires the bivouac and tribute, spends royal jelly in any tending, swarms by itself to a scouted shell when a heart falls, brings a kit to each attempt, pays for a shell's completion and for reliquaries, and gives the plain player its new rules. It wins over anything else in this file, and over any other spec's mention of the bivouac or tribute, where the two differ. Not built.*
+*Revised on 2026-12-19, the author's decisions in the triage grilling of #399, #421 and #423 (ADRs 0027 and 0028): **Between shells** below retires the bivouac and tribute, spends royal jelly in any tending, swarms by itself to a scouted shell when a heart falls, brings a kit to each attempt, pays for a shell's completion and for reliquaries, and gives the plain player its new rules. It wins over anything else in this file, and over any other spec's mention of the bivouac or tribute, where the two differ. Built by #443 (save v27); what the build settled is under **Made exact by #443** at the end of that section.*
 
-*Revised on 2026-12-19, the author's decisions in the triage grilling of #419, #420, #422 and #425 (ADRs 0029 and 0030): **Vows in levels, Queen powers and virtues** below replaces Unwalled with Vigil, gives vows levels, splits the spheres' virtues from the Queen powers, and makes Regnum Malkuth's virtue. It wins over anything else in this file, **Redeemed spheres** included, where the two differ. Not built.*
+*Revised on 2026-12-19, the author's decisions in the triage grilling of #419, #420, #422 and #425 (ADRs 0029 and 0030): **Vows in levels, Queen powers and virtues** below replaces Unwalled with Vigil, gives vows levels, splits the spheres' virtues from the Queen powers, and makes Regnum Malkuth's virtue. It wins over anything else in this file, **Redeemed spheres** included, where the two differ. Its **Queen powers** part is built by #443, the steps and prices kept as they stood for the re-derivation (#435) to set; the rest is not built.*
 
 What happens when a shell falls, and how the hive moves on. Royal jelly, tribute, the swarm, the bivouac, Queen powers and vows, and the ladder up to Gha'agsheblah.
 
@@ -277,9 +277,25 @@ A save in the bivouac swarms at once, on load, to the shell it had chosen, with 
 
 ### Not settled
 
-- **Which cells a reliquary favours** beyond "off the straight road": the far side of a pass, an island, the ground beyond an elite. Settled with spec 02's layout when built.
-- **Its mark** on the map and the Tree (`DESIGN.md`).
-- **Hekate's lines** for the first scout, the first swarm by itself, and the first reliquary.
+- ~~**Which cells a reliquary favours** beyond "off the straight road": the far side of a pass, an island, the ground beyond an elite. Settled with spec 02's layout when built.~~ Settled by #443: **Made exact by #443**, below.
+- ~~**Its mark** on the map and the Tree (`DESIGN.md`).~~ Settled by #443 on the map (`DESIGN.md`); the Tree draws none.
+- **Hekate's lines** for the first scout, the first swarm by itself, and the first reliquary. Not built: Hekate is not built.
+
+### Made exact by #443
+
+What the build settled where this section left it open, or read it one way of several.
+
+- **Scouting.** `scout` is `highest`, `none` or a shell. While her heart stands, `highest` reads as the highest open shell as her fall will leave it (the shell above her, at the least): that is the shell the Tree marks, the Swarm line names and the kit is packed for, and scouting it sets `highest` again. Any other open shell scouted by hand, the current one included, is kept from attempt to attempt. A swarm by hand from a shell that stands, with `highest`, goes to the highest open shell then, which may be a fresh start on her.
+- **The Swarm line** (`swarmLine`) shows at the foot of the tending panel from the first defeat: `Swarms to Samael when Gamaliel falls`, `Swarms to a fresh Gamaliel when Gamaliel falls`, `Stays when Gamaliel falls`; once she has fallen and the hive stayed, `Scout a shell to swarm`.
+- **The Tree** is a screen of its own beside the Hive, the Almanac and the Grimoire, from the first defeat: the jelly, the shells (`Scout`, or `Scouted` to set it aside), the vows, the Queen powers, the kit, the habits to re-attune and the achievements held. Re-attuning left the Almanac for it.
+- **Vows** are taken for the next attempt (`nextVows`) and bound at the swarm; those taken stay taken for the attempts after until set aside, so a player under a vow keeps it without retaking it. The Tree's row says `bound now` while the attempt is bound to one.
+- **Re-attuning** waits in `attuning` until the swarm moves the habit, which the Tree's row says (`moves to ♂ Mars at the swarm`). A planet another habit is waiting for takes no other; the habit's own planet sets the wait aside; archiving the habit drops it. The planets held since the swarm start again at the arrival from those holding a habit then.
+- **The kit** is set whole (`setKit {kinds}`), at most 12 kinds, the chandlery and (once ♀ grants it) the nectary among them, its cost at most the starting propolis. A chandlery lands only on a shell that sends husks. On arrival each kind stands on a held cell beside the Heart that would take it, nearest first then by key; the rest are sites on the next ring. Under Temenos each arrives at level 2, at most its kind's top.
+- **Temenos** is offered at its own price, `queen.temenos.price` (20 jelly), for its one level; the threshold's three keep `queen.first` for their first levels. Fecund, Viaticum and Temenos say `from the next attempt`; Quickening acts at once.
+- **Reliquaries.** Laid out per attempt from the map's seed in a roll of their own (the deposits' roll is untouched): her ×1 cells past the ring beside the Heart, off every shortest way to her heart, two cells off it where she has room for them all, else one; never an elite's cell or her heart; at least three cells apart; nearest the Heart first. Identity is the place in that list, so a reliquary taken once is taken on every later layout of hers. Each pays once an attempt: `reliquary.jelly` × her first bounty (at least 1), × the vows, on its first take ever; after that her level-3 raising honey × her prices. The map draws a lozenge where an elite's mark would stand on a reliquary cell with no building or site on it, filled while its first take pays royal jelly, in outline once it pays honey, and none once this attempt has taken it; the Inspector reads `Reliquary · 1 royal jelly`, `Reliquary · 2.4K honey` or `Reliquary · taken`.
+- **Completion** comes the step her last cell is taken, her heart among them, only with nothing scouted at the fall: a shell scouted at the fall swarms on with her heart, so the plain player never completes one. `completion.jelly` × her first bounty, × the vows bound. The Goal reads `Take every cell of Gamaliel` until then.
+- **The return report** keeps only the latest swarm's first half (`session.half`): a session that swarmed twice tells the second fall and the shell after it.
+- **The plain player** buys before its other purchases in every tending, packs its kit for the shell the next swarm goes to, and never scouts but for the farming check, which scouts the shell just beaten by hand and swarms to it from the first tending after the swarm by itself.
 
 ## Vows in levels, Queen powers and virtues (#419, #420)
 
