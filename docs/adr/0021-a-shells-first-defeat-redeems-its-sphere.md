@@ -29,3 +29,5 @@ Settled in a design grilling on 2026-12-17, after the author played round 5 of L
 - **A fifth layer**: a gift of each sphere's own, kept apart from Queen powers, with its own screen. More to build and to teach, and the swarm's layer is where the author already wanted more to buy.
 - **Every Queen power offered from the first bivouac**, as built. Nothing on the ladder then changes what the bivouac holds.
 - **A rule per shell while she stands**, lifted when she falls. Parked on 2026-12-08: it breaks "shells differ by layout only", which is what makes Choronzon special.
+
+*Amended by [ADR 0032](0032-the-ladder-begins-again-in-a-new-aeon.md): ambrosia is a new currency, where this says none is added.*

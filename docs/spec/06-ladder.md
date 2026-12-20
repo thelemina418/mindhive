@@ -215,7 +215,7 @@ Decided by the author on 2026-12-10. The ladder already maps one to one onto the
 
 - **A hex grid in the Tree's shape.** At the top of the bivouac's panel, each named shell stands on the cell of the sphere she is averse to (Lilith on Malkuth up to Thaumiel on Kether), Choronzon on Da'ath. The cells sit on the map's own pointy-top lattice, the middle pillar on even rows and the two side pillars on odd rows either side, no two spheres touching. The paths between the spheres are plain lines, not cells: the Tree's twenty-two (Kether to Tiphareth passing under Da'ath), with the ladder's way in from Propylaia and on to the numbered shells. The map beside it still shows the chosen shell's layout, faint.
 - **Propylaia**, averse to no sphere, takes a cell below Malkuth, as the threshold.
-- **The numbered shells share one cell** above Kether, showing the highest open numbered shell (`Shell 11`, unopened, until Thaumiel falls). Its readout has ‹ › to step down to the numbered shells already defeated and back up, so any open one can be retaken.
+- *(Retired by #434, **Aeons**, below: the numbered shells and their cell go.)* **The numbered shells share one cell** above Kether, showing the highest open numbered shell (`Shell 11`, unopened, until Thaumiel falls). Its readout has ‹ › to step down to the numbered shells already defeated and back up, so any open one can be retaken.
 - **An unopened shell is drawn faint** and can't be chosen. It can still be tapped and read, its readout saying `not yet open`, its Choose disabled.
 - **Tapping a cell selects it**; the bivouac opens with the chosen shell selected. A readout under the Tree gives the name and the sphere (`Lilith · averse to Malkuth`; Propylaia `the threshold`; a numbered shell `averse to no sphere`), then `defeated N`, `not yet defeated` or `not yet open` with the bounty under the vows taken (`defeated 1 · bounty 3`), then `Choose` (`Chosen` once chosen).
 - **The look** (`DESIGN.md`): each cell her ground in small, her hue sunk toward the ground with her outline and sigil in her hue; the shell chosen takes the solid gold fill (The State Rule); the cell selected one bright line round it in her hue, as the map's selected cell.
@@ -318,7 +318,7 @@ Decided by the author on 2026-12-19, in the triage grilling of #428 ([ADR 0031](
 - **A planet's sphere deepens at its planet's levels.** *Proposed*: one more rank at planet levels 3, 6, 9 and every third after. Talisman points arrive at 2, 5, 8 (spec 07), so the two never come together. Planet levels have no top, so neither have the ranks, but for Somnium's.
 - **Planet time from before the defeat counts.** A virtue is derived from the shells defeated and planet time, so it opens at the rank the hours already support.
 - **Rank 1 shows in play within its first session.**
-- **Nothing takes a virtue away**: no swarm, and not the ladder beginning again.
+- **Nothing takes a virtue away**: no swarm, and no new Aeon.
 - **The Tree's readout** names the virtue, what it does now and what deepens it: `Geburah · Fortitudo · 6 soldiers an edge · the next at ♂ 6`.
 
 ### The virtues
@@ -346,7 +346,7 @@ N is the virtue's rank.
 - **Largitas.** The bees hatch on the cell taken, *proposed* by the caste mix, and need no room in the brood.
 - **Constantia.** As far as the cell has room for walls. Regnum's cells start as a cell just taken does, so with these walls too.
 - **Sapientia.** Rank 1 at Ghagiel's defeat, then one more each time the lowest of the seven planet levels reaches 3, 6, 9 and so on: the one virtue that asks for every habit. Its points are spent and placed as a planet's own are.
-- **Kether grants no virtue.** Thaumiel's defeat ends the ladder. What follows it is being reworked away from the numbered shells, in its own issue; whatever it is, the virtues are kept through it.
+- **Kether grants no virtue.** Thaumiel's defeat ends the Aeon (**Aeons**, below), and the virtues are kept through every Aeon.
 
 ### The paths
 
@@ -359,3 +359,44 @@ It holds every virtue its defeats grant, at the rank its own hours give. Only So
 ### Pace
 
 Every virtue enters the re-derivation, which sets the levels the ranks come at and Silentium's and Somnium's numbers. Ubertas, Fortitudo and Largitas each act on something that compounds within an attempt, so they are derived together with combs (#406) and the late buildings (#423).
+
+## Aeons (#434)
+
+Decided by the author on 2026-12-20, in the triage grilling of #434 ([ADR 0032](../adr/0032-the-ladder-begins-again-in-a-new-aeon.md)). From the author: "we're pivoting away from numbered shells"; a harder ladder each time is "almost like Slay the Spire's Ascensions, which actually is starting to sound like a better fit for mindhive". Not built, and not played. Values marked *proposed* are moved by the re-derivation.
+
+### The Aeon
+
+- **An Aeon is one passage of the ladder**, every shell from Lilith to Thaumiel with Choronzon in her place (GLOSSARY, Aeon). The game begins in the first.
+- **The numbered shells are retired**: `Shell 11` onward, their generated formations (spec 02), their cell above Kether on the Tree, and spec 08's guardrail that they play out forever. Thaumiel is the last shell of the ladder.
+- **A new Aeon is begun by the player, never by itself.** When Thaumiel falls the hive stays, and may play on to her completion. The Tree then offers the next Aeon, confirmed once with what it clears and keeps. It is never begun mid-session.
+- **It closes the ladder back to Lilith.** Every shell from Lilith up is closed again and opens in order, as in the first Aeon. Propylaia is not played again.
+- **It clears** royal jelly and every Queen power's levels, and what a swarm clears. Hekate's three powers and Temenos are on offer again from the first tending, at their first prices.
+- **It keeps** virtues and the spheres redeemed, planet levels with their options, blessings, talisman points and propolis, achievements, the vow levels opened, ambrosia and everything it bought, and the conveniences. Talismans go back to their planets, as at a swarm.
+- **What pays on a first time pays again in each Aeon**: every shell's first-defeat bounty, every reliquary's jelly and every first completion. Achievements are never earned twice.
+
+### Harder each Aeon
+
+- **Every shell holds harder than in the Aeon before**, by one factor an Aeon on her holds, her push back and her prices, and the same on her bounty. Formations are unchanged, and no shell gains a rule: Choronzon's stays the only one.
+- **An Aeon adds no hardship of its own. Vows are the ascension.** Each Aeon begun after the first opens one more level of every vow (IV in the second, V in the third), each still opened by fulfilling the level below. Which shells a vow was fulfilled on is counted afresh each Aeon.
+- **The pace target**: a later Aeon takes about half the first's credited hours, *proposed* about 110 against the first's 225, and stays there for every Aeon after. Its early shells fall fast, and its supernal shells hold about as long as they did in the first. The factor is derived to meet that, with the virtues' ranks and the ambrosia powers in it, not picked.
+
+### Ambrosia
+
+- **A third currency with one job**: it buys what survives an Aeon (GLOSSARY, Ambrosia). This amends **Redeemed spheres** above, where it says no new currency is added.
+- **Only Thaumiel's fall pays it, once an Aeon.** The amount rises with the Aeon, and each vow level fulfilled on a shell of that Aeon adds to it. An Aeon left unfinished pays none, since no new one can begin before Thaumiel falls.
+- **Spent in any tending**, as jelly is (ADR 0027), on a short list of four to six large powers with levels, each something jelly can't buy. A list, not a second tree: the Tree is the game's tech tree, with the virtues on it and the paths to come. Illustrations only: keeping some Queen power levels through an Aeon, beginning an Aeon with its first shells fallen, a larger kit.
+- **Conveniences come free, one for each Aeon completed**, in a fixed order, never bought: automation and ease of play. Power and convenience never compete for ambrosia. The author's illustration: the hive buying strength by itself during a focus session.
+- **An automation acts in a session only on what the hive already does by itself** there, as it trains champions and raises scaffolds when the honey covers it. None places a building, moves a talisman or changes an order: those stay tending's.
+- **The powers, their prices and the conveniences' order are not designed**: a follow-up issue.
+
+### The Tree
+
+Kether's cell reads the Aeon the hive is in and what Thaumiel's fall pays: `Kether · second Aeon · Thaumiel's fall pays ambrosia`. It shows none of this before Thaumiel first falls. The ambrosia powers and the conveniences held are read there.
+
+### Saves
+
+A save that has defeated numbered shells is in its first Aeon with Thaumiel fallen. An attempt in progress on a numbered shell ends, and the hive stands in tending with the second Aeon on offer. The jelly those shells paid, and the Queen powers it bought, stay until the player begins the Aeon. The achievements they gave are kept. Such a save is paid ambrosia for the first Aeon when it loads, as if Thaumiel had just fallen.
+
+### The plain player
+
+It begins the next Aeon in the first tending after Thaumiel falls, takes no vow, and buys ambrosia powers by a fixed rule settled with them.
