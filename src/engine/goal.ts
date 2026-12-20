@@ -5,7 +5,7 @@
  */
 import { fallen } from './front';
 import { shellOf } from './shells';
-import { inBivouac, type GameState } from './state';
+import type { GameState } from './state';
 
 /** Whether a shell has ever fallen: the comb's line teaches only the first attempts, before any swarm clears the combs (#325). */
 const anyFallen = (s: GameState): boolean => s.ladder.defeats.length > 0;
@@ -16,7 +16,7 @@ const depositHeld = (s: GameState): boolean => Object.values(s.map.cells).some((
 /** Whether a held deposit has a comb raised (spec 04, Combs and propolis): read with the map, so losing that ground brings the goal back. */
 const combRaised = (s: GameState): boolean => Object.entries(s.combs).some(([key, level]) => level > 0 && s.map.cells[key]?.side === 'hive');
 
-/** The line naming the heart of the shell attempted, or in the bivouac the one chosen. */
+/** The line naming the heart of the shell attempted. */
 const takeHeart = (s: GameState): string => `Take ${shellOf(s).name}'s heart`;
 
 /**
@@ -27,11 +27,11 @@ const takeHeart = (s: GameState): string => `Take ${shellOf(s).name}'s heart`;
  * court's. It shows only until the first shell ever falls (#325).
  */
 const GOALS: readonly (readonly [(state: GameState) => string, (state: GameState) => boolean])[] = [
-  // In the bivouac: the chosen shell, which `ladder.shell` names there.
-  [takeHeart, inBivouac],
   [() => 'Raise a comb on a deposit', (s) => !anyFallen(s) && depositHeld(s) && !combRaised(s) && !fallen(s)],
   [takeHeart, (s) => !fallen(s)],
-  // Once the shell has fallen: the swarm leads on to the next (spec 06, Goal lines).
+  // Fallen with no shell scouted, the hive plays on to her completion (spec 06, Between shells): her every cell, until none of hers is left.
+  [(s) => `Take every cell of ${shellOf(s).name}`, (s) => Object.values(s.map.cells).some((c) => c.side === 'shell')],
+  // Once the shell has fallen, or been completed: the swarm leads on to the next (spec 06, Goal lines).
   [() => 'Swarm', () => true],
 ];
 

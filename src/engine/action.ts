@@ -22,7 +22,7 @@ export type Action =
   | { readonly type: 'setIntention'; readonly habit: string; readonly minutes: number | null; readonly at: number }
   | { readonly type: 'archiveHabit'; readonly habit: string; readonly at: number }
   | { readonly type: 'restoreHabit'; readonly habit: string; readonly at: number }
-  /** Moves a habit to another planet: in the bivouac only (ADR 0011). */
+  /** Re-attunes a habit to another planet on the Tree: it moves at the next swarm (ADR 0028); its own planet sets a waiting one aside. */
   | { readonly type: 'reattuneHabit'; readonly habit: string; readonly planet: Planet; readonly at: number }
   /** The tab hidden or shown: hidden focus time may be held. */
   | { readonly type: 'hide'; readonly at: number }
@@ -79,14 +79,14 @@ export type Action =
   | { readonly type: 'buyLevel'; readonly kind: StrengthKind; readonly levels?: Levels; readonly at: number }
   /** One measure of propolis bought with honey: its price paid, the propolis raised by one (spec 05). */
   | { readonly type: 'buyPropolis'; readonly at: number }
-  /** The swarm (spec 06): the attempt left, fallen or standing, for the bivouac. */
+  /** The swarm by hand (spec 06, Between shells): the attempt left, fallen or standing, for the scouted shell. */
   | { readonly type: 'swarm'; readonly at: number }
-  /** In the bivouac: the next attempt's shell, any defeated or the next one up. */
-  | { readonly type: 'chooseShell'; readonly shell: ShellId; readonly at: number }
-  /** In the bivouac: one level of a Queen power bought with royal jelly (spec 06, Queen powers). */
+  /** On the Tree: the shell the next swarm goes to, any open, or null for none (spec 06, Scouting). */
+  | { readonly type: 'scout'; readonly shell: ShellId | null; readonly at: number }
+  /** On the Tree: the kit, the kinds the next attempt brings, in order (spec 06, The kit). */
+  | { readonly type: 'setKit'; readonly kinds: readonly BuildingKind[]; readonly at: number }
+  /** One level of a Queen power bought with royal jelly, in any tending (spec 06, Queen powers). */
   | { readonly type: 'buyPower'; readonly power: QueenPower; readonly at: number }
-  /** In the bivouac, once vows are shown: a vow taken for the next attempt, or set aside (spec 06, Vows). */
+  /** On the Tree, once vows are shown: a vow taken for the next attempt, or set aside (spec 06, Vows). */
   | { readonly type: 'takeVow'; readonly vow: VowId; readonly at: number }
-  | { readonly type: 'setAsideVow'; readonly vow: VowId; readonly at: number }
-  /** The bivouac left: the attempt on the chosen shell begins, in tending. */
-  | { readonly type: 'leaveBivouac'; readonly at: number };
+  | { readonly type: 'setAsideVow'; readonly vow: VowId; readonly at: number };

@@ -19,5 +19,5 @@ export const climbedTo = (shell: ShellId | number): GameState => {
 export const untimedSession = (state: GameState, at: number, to: number): GameState =>
   acted(advanceTo(acted(advanceTo(state, at), { type: 'beginFocus', habit: null, minutes: null, at }), to), { type: 'endFocus', at: to }, { type: 'dismiss', at: to });
 
-/** `state`'s shell taken in an untimed session from `at` to `to` (a quarter hour from the start unless given), its report dismissed, and the hive swarmed at `to`: the bivouac. */
-export const fallAndSwarm = (state: GameState, at = 0, to = at + 15 * MIN): GameState => acted(untimedSession(state, at, to), { type: 'swarm', at: to });
+/** `state`'s shell taken in an untimed session from `at` to `to` (a quarter hour from the start unless given), the hive swarming by itself to the shell scouted, and the report dismissed. */
+export const fallAndSwarm = (state: GameState, at = 0, to = at + 15 * MIN): GameState => untimedSession(state, at, to);

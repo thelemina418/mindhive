@@ -13,19 +13,19 @@ import { HEART, heartOf } from './map';
 import { shellOf } from './shells';
 import { kindsHeld, propolisFree } from './buildings';
 import { roomsAfter } from './caste-mix';
-import { inBivouac, type BuildingKind, type GameState } from './state';
+import type { BuildingKind, GameState } from './state';
 
 /** Whether `cell` is open to a building of `kind`: on the map, neither heart, nothing standing or marked there, and for a nectary not a deposit. */
-function open(state: GameState, kind: BuildingKind, cell: string): boolean {
+export function open(state: Pick<GameState, 'map' | 'ladder' | 'buildings' | 'sites'>, kind: BuildingKind, cell: string): boolean {
   const target = state.map.cells[cell];
   if (target === undefined || cell === HEART || cell === heartOf(shellOf(state))) return false;
   if (state.buildings[cell] !== undefined || state.sites[cell] !== undefined) return false;
   return kind !== 'nectary' || target.yield <= 1;
 }
 
-/** Whether `kind` may be placed on `cell` now: a kind held, its propolis free, out of the bivouac, on an open cell. */
+/** Whether `kind` may be placed on `cell` now: a kind held, its propolis free, on an open cell. */
 export const mayPlace = (state: GameState, kind: BuildingKind, cell: string): boolean =>
-  !inBivouac(state) && kindsHeld(state).includes(kind) && propolisFree(state, kind) && open(state, kind, cell);
+  kindsHeld(state).includes(kind) && propolisFree(state, kind) && open(state, kind, cell);
 
 /** How a building of `kind` placed on `cell` would stand: at once on held ground, else as a site. */
 export const placedAs = (state: GameState, cell: string): 'standing' | 'site' => (state.map.cells[cell]?.side === 'hive' ? 'standing' : 'site');

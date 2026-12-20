@@ -19,9 +19,9 @@ describe('importing a save of the game as built (ADR 0017, spec 01)', () => {
     expect(game.planetTime).toEqual(built.state.planetTime);
   });
 
-  it('keeps the intentions and the planets held since the bivouac', () => {
+  it('keeps the intentions and the planets held since the bivouac, as held since the swarm', () => {
     expect(game.intentions).toEqual({ h1: 60 });
-    expect(game.heldSinceBivouac).toEqual(built.state.heldSinceBivouac);
+    expect(game.heldSinceSwarm).toEqual(built.state.heldSinceBivouac);
   });
 
   it('keeps every session’s credited minutes and every breather, dropping the Hour and the honey', () => {

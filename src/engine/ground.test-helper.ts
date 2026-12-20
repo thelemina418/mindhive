@@ -1,6 +1,6 @@
 /** Test helper: games whose ground is set by hand, for layouts and broods no play reaches. */
 import { HEART, heartOf, initialState, TOP_LEVEL, mapCells, shellById, type Cell, type GameState, type HiveLife, type ShellId } from './engine';
-import { D } from './num';
+import { D, type Num } from './num';
 
 /** Lilith, the shell most tests play on (a new game attempts Propylaia, #305). */
 export const LILITH = shellById('lilith');
@@ -49,3 +49,10 @@ export const alsoHeld = (state: GameState, ...keys: string[]): GameState => ({
   ...state,
   map: { ...state.map, cells: { ...state.map.cells, ...Object.fromEntries(keys.map((k) => [k, { ...state.map.cells[k]!, side: 'hive' as const }])) } },
 });
+
+/** `state` with one more cell hers, its last held in key order (at `hold`, where given): her heart falls before her every cell is taken, so the fall is not her completion. */
+export const oneMoreHers = (state: GameState, hold?: Num): GameState => {
+  const key = Object.keys(state.map.cells).filter((k) => k !== HEART && state.map.cells[k]!.side === 'hive').at(-1)!;
+  const cell = state.map.cells[key]!;
+  return { ...state, map: { ...state.map, cells: { ...state.map.cells, [key]: { ...cell, side: 'shell', hold: hold ?? cell.hold } } } };
+};

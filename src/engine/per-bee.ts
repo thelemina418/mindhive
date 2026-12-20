@@ -10,7 +10,6 @@
 import { hatchRate } from './hive';
 import { builderWork, honeyPerWorker, strikePerSoldier, waxPerWorker } from './strength';
 import { harvesting, rateFactor } from './blessings';
-import { vowsNow } from './vows';
 import type { GameState, Strength, StrengthKind } from './state';
 
 /** `state`'s strength with `kind` at `level`. */
@@ -33,7 +32,7 @@ export function perBee(state: GameState, kind: StrengthKind, level: number): num
     case 'stingers':
       return strikePerSoldier(state, strength);
     case 'brood': {
-      const hatching = (nursed: number) => hatchRate(nursed, strength, state.queen, vowsNow(state), rateFactor(state, 'Jupiter'));
+      const hatching = (nursed: number) => hatchRate(nursed, strength, state.queen, state.vows, rateFactor(state, 'Jupiter'));
       return hatching(1) - hatching(0);
     }
     case 'waxProcessing':

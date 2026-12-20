@@ -4,7 +4,7 @@
  * and saves from before her neither sent back nor credited with her fall.
  */
 import { describe, expect, it } from 'vitest';
-import { achievementsHeld, elitesOf, fullShellHold, shellRecoveryOn, advance, advanceTo, bounty, goal, grimoireEntries, initialState, inBivouac, ladderReadout, nextUp, opens, permits, shellById, shellOf, showsSwarm, TUNING, type GameState } from './engine';
+import { achievementsHeld, elitesOf, fullShellHold, shellRecoveryOn, advance, advanceTo, bounty, goal, grimoireEntries, initialState, ladderReadout, nextUp, opens, permits, shellById, shellOf, showsSwarm, TUNING, type GameState } from './engine';
 import { acted } from './cadence.test-helper';
 import { lastCell } from './ground.test-helper';
 import { createSaveStore } from '../save/store';
@@ -12,19 +12,19 @@ import { fakeStorage } from '../save/store.test-helper';
 
 const AT = 15 * 60_000;
 
-/** `s` with its shell fallen in a 15-minute untimed session, the report dismissed: tending, Swarm offered. */
+/** `s` with its shell fallen in a 15-minute untimed session, the hive swarming by itself to the shell scouted, the report dismissed. */
 const fell = (s: GameState): GameState => {
   const begun = acted(advanceTo(s, 0), { type: 'beginFocus', habit: null, minutes: null, at: 0 });
   return acted(advanceTo(begun, AT), { type: 'endFocus', at: AT }, { type: 'dismiss', at: AT });
 };
 
-/** `s` fallen and swarmed: the bivouac. */
-const swarmed = (s: GameState): GameState => acted(fell(s), { type: 'swarm', at: AT });
+/** `s` fallen with the highest open shell scouted, as a new game has it: the first tending on the shell above. */
+const swarmed = fell;
 
 /** `state` exported and imported again through the save. */
 const reloaded = (state: GameState) => createSaveStore(fakeStorage()).importText(createSaveStore(fakeStorage()).exportText(state));
 
-const shells = (s: GameState) => ladderReadout(s).filter((r) => r.open).map((r) => `${r.name} · ${r.defeats} · ${r.bounty}${r.chosen ? ' · chosen' : ''}`);
+const shells = (s: GameState) => ladderReadout(s).filter((r) => r.open).map((r) => `${r.name} · ${r.defeats} · ${r.bounty}${r.scouted ? ' · scouted' : ''}`);
 
 describe('Propylaia on the ladder', () => {
   it('stands first at place −1, averse to no sphere, with no number', () => {
@@ -93,16 +93,16 @@ describe('a new game (#305)', () => {
     for (const seed of [0, 1, 2, 3, 4, 5]) expect(initialState(seed).map.cells['3,-2']!.yield).toBe(4);
   });
 
-  it('pays her bounty when she falls, opens Lilith, and swarms to the bivouac with Lilith chosen', () => {
-    const down = fell(lastCell('propylaia'));
+  it('pays her bounty when she falls, opens Lilith, and swarms by itself to Lilith, the highest open', () => {
+    const down = fell({ ...lastCell('propylaia'), scout: 'none' });
     expect(down.ladder.defeats.map((d) => d.shell)).toEqual(['propylaia']);
     expect(down.jelly.toNumber()).toBeGreaterThanOrEqual(6);
     expect(goal(down)).toBe('Swarm');
     expect(opens(down.ladder.defeats, 'lilith')).toBe(true);
     expect(opens(down.ladder.defeats, 'gamaliel')).toBe(false);
-    const b = acted(down, { type: 'swarm', at: AT });
-    expect(inBivouac(b)).toBe(true);
-    expect(shells(b)).toEqual(['Propylaia · 1 · 1', 'Lilith · 0 · 10 · chosen']);
+    const b = fell(lastCell('propylaia'));
+    expect(b.ladder.shell).toBe('lilith');
+    expect(shells(b)).toEqual(['Propylaia · 1 · 1', 'Lilith · 0 · 10']);
     expect(goal(b)).toBe("Take Lilith's heart");
     // The whole loop in the first session or two: her bounty buys the first Queen power.
     expect(permits(b, { type: 'buyPower', power: 'fecund' })).toBe(true);
@@ -116,25 +116,25 @@ describe('a save from before Propylaia (#305: opened, not defeated)', () => {
     expect(defeats.map((d) => d.shell)).toEqual(['lilith']);
     expect(['propylaia', 'lilith', 'gamaliel', 'samael'].map((id) => opens(defeats, id as 'propylaia'))).toEqual([true, true, true, false]);
     expect(nextUp(defeats)).toBe('gamaliel');
-    expect(shells(b)).toEqual(['Propylaia · 0 · 6', 'Lilith · 1 · 3', 'Gamaliel · 0 · 18 · chosen']);
+    expect(shells(b)).toEqual(['Propylaia · 0 · 6', 'Lilith · 1 · 3', 'Gamaliel · 0 · 18']);
     expect(reloaded(b)).toEqual({ ok: true, state: b });
     // Her first defeat, taken later, is her first: her full bounty, and no Iterum for one fall.
-    const later = fell({ ...lastCell('propylaia'), ladder: { shell: 'propylaia', defeats }, jelly: b.jelly });
+    const later = fell({ ...lastCell('propylaia'), ladder: { shell: 'propylaia', defeats, completions: [], reliquaries: {} }, jelly: b.jelly });
     expect(later.ladder.defeats.map((d) => d.shell)).toEqual(['lilith', 'propylaia']);
     expect(later.jelly.toNumber() - b.jelly.toNumber()).toBeGreaterThanOrEqual(6);
     expect(achievementsHeld(later)).not.toContain('iterum');
   });
 
-  it('mid-attempt on Lilith, not yet beaten: plays on to her fall, then lists Propylaia open beside Lilith and Gamaliel, Gamaliel chosen', () => {
+  it('mid-attempt on Lilith, not yet beaten: plays on to her fall, then lists Propylaia open beside Lilith and Gamaliel, the hive on Gamaliel', () => {
     const mid = advance(initialState(5, 'lilith'), 60, 'focus');
-    expect(mid.ladder).toEqual({ shell: 'lilith', defeats: [] });
+    expect(mid.ladder).toEqual({ shell: 'lilith', defeats: [], completions: [], reliquaries: {} });
     expect(showsSwarm(mid)).toBe(false);
     // No deposit held on a new attempt on Lilith either: her heart leads.
     expect(goal(initialState(5, 'lilith'))).toBe("Take Lilith's heart");
     expect(grimoireEntries(mid).map((e) => e.concept)).toEqual(expect.arrayContaining(['Propylaia', 'Lilith']));
     expect(reloaded(mid)).toEqual({ ok: true, state: mid });
     const b = swarmed(lastCell('lilith'));
-    expect(shells(b)).toEqual(['Propylaia · 0 · 6', 'Lilith · 1 · 3', 'Gamaliel · 0 · 18 · chosen']);
+    expect(shells(b)).toEqual(['Propylaia · 0 · 6', 'Lilith · 1 · 3', 'Gamaliel · 0 · 18']);
     expect(opens(b.ladder.defeats, 'gamaliel')).toBe(true);
   });
 });

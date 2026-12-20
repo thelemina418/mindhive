@@ -11,7 +11,7 @@ import { initialState } from '../engine/engine';
 
 /** A version 14 save made on Lilith mid-attempt (`src/save/tended-hive-save.test.ts` describes it). */
 const MID = readFileSync(join(import.meta.dirname, '../save/fixtures/v14-mid-attempt.save.json'), 'utf8');
-/** A version 14 save in the bivouac. */
+/** A version 14 save made in the bivouac, which a later save version retired. */
 const BIVOUAC = readFileSync(join(import.meta.dirname, '../save/fixtures/v14-bivouac.save.json'), 'utf8');
 
 /** A fake browser whose storage holds `text`; `open` again is a reload. */

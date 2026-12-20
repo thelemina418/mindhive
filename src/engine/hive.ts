@@ -20,7 +20,7 @@ import { championsAt, championsAtWork } from './champion-post';
 import { quickening } from './queen';
 import { harvesting, rateFactor, type Harvesting } from './blessings';
 import { TUNING } from './tuning';
-import { vowBrood, vowsNow } from './vows';
+import { vowBrood } from './vows';
 import type { Buildings, CellLevels, Combs, GameState, Queen, Strength, VowId } from './state';
 
 export type { Bees } from './caste-mix';
@@ -42,7 +42,7 @@ export { bees };
 export function strikePlanOf(state: GameState, strength: Strength = state.strength): StrikePlan {
   const shell = shellOf(state);
   const cells = state.map.cells;
-  const vows = vowsNow(state);
+  const vows = state.vows;
   const expansion = rateFactor(state, 'Mercury');
   const w = warmth(state);
   return strikePlan(shell, cells, bees(state).soldiers, {
@@ -61,12 +61,12 @@ export const strikes = (state: GameState): Record<string, number> => struckIn(st
 
 /**
  * A shell cell's recovery per second now: a share of its full hold, × a
- * mending elite's beside it, under the vows the attempt is bound to (or, in
- * the bivouac, those taken), ÷ ☿'s blessing, and less where it is harried.
+ * mending elite's beside it, under the vows the attempt is bound to, ÷ ☿'s
+ * blessing, and less where it is harried.
  */
 export function shellRecoveryOn(state: GameState, key: string): number {
   const harried = strikePlanOf(state).front.find((c) => c.key === key);
-  return harried?.recovery ?? shellRecovery(shellOf(state), state.map.cells, key, vowsNow(state), rateFactor(state, 'Mercury'));
+  return harried?.recovery ?? shellRecovery(shellOf(state), state.map.cells, key, state.vows, rateFactor(state, 'Mercury'));
 }
 
 /** A held cell as workers take posts on it: its worth, what a worker makes there in `honeyPerWorker`s, and how many workers it takes (its room). */
@@ -114,10 +114,10 @@ export const hatchRate = (nursed: number, strength: Strength, queen: Queen, vows
 export const nursedNow = (state: GameState): number => nursing(state.buildings, state.buildingLevels, warmth(state), state.hive.nurses);
 
 /** What the nurses add to the hatching now, per second: their `nurse.hatch` each, under the same multipliers as the rest of it. */
-export const nursesHatching = (state: GameState): number => hatchingNow(state) - hatchRate(0, state.strength, state.queen, vowsNow(state), rateFactor(state, 'Jupiter'));
+export const nursesHatching = (state: GameState): number => hatchingNow(state) - hatchRate(0, state.strength, state.queen, state.vows, rateFactor(state, 'Jupiter'));
 
 /** The brood's growth per second now, with `strength` (the hive's own unless given): `hatchRate` of the nurses, under the vows the attempt is bound to. */
-export const hatchingNow = (state: GameState, strength: Strength = state.strength): number => hatchRate(nursedNow(state), strength, state.queen, vowsNow(state), rateFactor(state, 'Jupiter'));
+export const hatchingNow = (state: GameState, strength: Strength = state.strength): number => hatchRate(nursedNow(state), strength, state.queen, state.vows, rateFactor(state, 'Jupiter'));
 
 /** The honey per second `workers` make posted in `order`: each cell taking at most its cap, each worker `each` (`honeyPerWorker`) × the cell's worth. */
 export function harvestRate(order: readonly Worked[], workers: number, each: number): number {

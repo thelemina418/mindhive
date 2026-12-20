@@ -68,28 +68,22 @@ describe('a fall on screen (spec 06, Defeat and bounty)', () => {
     expect(ledger(app.root).some((l) => l?.startsWith('Royal jelly'))).toBe(false);
   });
 
-  it('reports the fall and its bounty, then shows royal jelly beside Swarm, and the Goal reads Swarm', () => {
+  it('reports the fall and its bounty, then shows royal jelly beside Swarm, and the Goal names the heart of the shell swarmed to', () => {
     const app = play(lastCell());
     expect(ledger(app.root).some((l) => l?.startsWith('Royal jelly'))).toBe(false);
     app.session(10);
     expect(report(app.root)).toContain('Lilith falls · 1 min in');
     expect(report(app.root)).toContain('Royal jelly · +10 · bounty');
     expect(ledger(app.root)).toContain('Royal jelly · 10');
-    expect(text(app.root.querySelector('.goal .value'))).toBe('Swarm');
+    expect(text(app.root.querySelector('.goal .value'))).toBe("Take Gamaliel's heart");
   });
-});
 
-describe('tribute on screen (spec 06, Tribute)', () => {
-  it('reports the tribute a session after the fall paid, with no bounty', () => {
-    const app = play(lastCell());
+  it('with nothing scouted, reports her completion’s royal jelly and the Goal reads Swarm', () => {
+    const app = play({ ...lastCell(), scout: 'none' });
     app.session(10);
-    app.pass(MIN);
-    const tend = [...app.root.querySelectorAll('.report-actions button')].find((b) => text(b) === 'Keep tending') as HTMLButtonElement | undefined;
-    tend!.click();
-    app.pass(16);
-    app.session(60);
-    // Lilith's bounty, 10, × 0.02 for the hour.
-    expect(report(app.root)).toContain('Royal jelly · +0.2 · tribute');
-    expect(report(app.root).some((l) => l?.endsWith('· bounty'))).toBe(false);
+    expect(report(app.root)).toContain('Royal jelly · +10 · bounty');
+    expect(report(app.root)).toContain('Royal jelly · +5 · completion');
+    expect(ledger(app.root)).toContain('Royal jelly · 15');
+    expect(text(app.root.querySelector('.goal .value'))).toBe('Swarm');
   });
 });

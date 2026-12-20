@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { advance, advanceTo, fallen, grimoireEntries, returnReport, type GameState, type ShellId } from './engine';
+import { advance, advanceTo, grimoireEntries, returnReport, type GameState, type ShellId } from './engine';
 import { acted } from './cadence.test-helper';
 import { crafted, lastCell } from './ground.test-helper';
 import { D, ZERO } from './num';
@@ -16,20 +16,20 @@ const sessionOf = (state: GameState, minutes: number): GameState => {
 };
 
 describe('defeat and its bounty (spec 06, Bounty)', () => {
-  it('records the defeat when the heart is taken, pays the full bounty once, and stops play', () => {
+  it('records the defeat when the heart is taken, and pays the full bounty once', () => {
     const s = { ...lastCell(), credited: 600 };
     expect(s.ladder.defeats).toEqual([]);
     expect(s.jelly).toEqual(ZERO);
     const fell = advance(s, 1, 'breather');
-    expect(fallen(fell)).toBe(true);
+    expect(fell.hive.fellAt).toBeNull();
     expect(fell.ladder.defeats).toEqual([{ shell: 'lilith', vows: [], credited: 600 }]);
     // Lilith's first bounty: bounty.base, 10.
     expect(jelly(fell)).toBe(10);
-    // Nothing more plays, and no bounty is paid again: only tribute (tribute.test.ts), 0.2 an hour.
-    const later = advance(fell, 3600, 'breather');
-    expect(later.ladder).toBe(fell.ladder);
-    expect(jelly(later)).toBeCloseTo(10.2, 9);
-    expect(later.map).toBe(fell.map);
+    // The hive swarms on to Gamaliel; no bounty is paid again, and nothing over time.
+    expect(fell.ladder.shell).toBe('gamaliel');
+    const later = advance(fell, 600, 'breather');
+    expect(later.ladder.defeats).toEqual(fell.ladder.defeats);
+    expect(jelly(later)).toBe(10);
   });
 
   it('pays a second defeat of the same shell the first × bounty.repeat, rounded to whole jelly', () => {

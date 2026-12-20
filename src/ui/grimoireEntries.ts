@@ -247,45 +247,56 @@ export const ENTRIES: Readonly<Record<Concept, Entry>> = {
       `The royal jelly a shell pays the moment its heart is taken: ${Math.round(TUNING.bounty.base / TUNING.bounty.growth)} for Propylaia, ${TUNING.bounty.base} for Lilith, and ×${TUNING.bounty.growth} for each shell after her on the ladder. Each later defeat of the same shell pays ×${TUNING.bounty.repeat} the one before.`,
     ],
   },
-  Tribute: {
-    title: 'Tribute',
+  Reliquary: {
+    title: 'Reliquary',
     body: [
-      `The royal jelly a shell pays after its fall, until the hive swarms: ${TUNING.tribute.share * 100}% of its last bounty for each hour the hive plays. Only a focus session or a breather plays it, so a breather pays ×${TUNING.breather} as fast, and tending pays nothing.`,
+      `A cell of a shell's, away from the road to her heart, marked from the first tending: ${TUNING.reliquary.count[0]} on Lilith, ${TUNING.reliquary.count[1]} on each shell after. Taking one pays royal jelly the first time any attempt takes it, and a large cache of honey on every attempt after. Each pays once an attempt.`,
+    ],
+  },
+  Completion: {
+    title: 'Completion',
+    body: [
+      'With no shell scouted when her heart falls, the hive stays and plays on: her husks stop, and the hive goes on taking her cells. Taking every one is her completion.',
+      `A shell's first completion pays ×${TUNING.completion.jelly} her first bounty in royal jelly; a later one pays nothing.`,
     ],
   },
   Swarm: {
     title: 'Swarm',
     body: [
-      'The hive leaving the shell it attempts, for the bivouac. Once any shell has fallen you may swarm in tending at any time, from a fallen shell or one still standing, which pays no bounty.',
-      'Honey, strength, buildings and ground are left behind. Sites are cleared too: each shell has its own formation. Royal jelly, habits, planet time and the orders go with the hive.',
+      'The hive leaving its shell for the scouted shell. When a heart falls with a shell scouted, it swarms by itself at that moment, mid-session if need be. Once any shell has fallen you may swarm by hand in tending, even from one still standing, which pays no bounty.',
+      'Honey, strength, buildings, combs, sites and ground are left behind. Royal jelly, habits and planet time go with the hive, and its kit stands beside the Heart on arrival.',
     ],
   },
-  Bivouac: {
-    title: 'Bivouac',
-    body: ['The pause between shells, entered by swarming. Here you choose the next shell from the ladder drawn as the Tree of Life, each shell on the sphere she is averse to, and see its ground as the hive will find it. No focus session or breather begins here; leaving begins the attempt in tending.'],
+  Scout: {
+    title: 'Scout',
+    body: ['The shell the next swarm goes to, set on the Tree in any tending. Unless you scout another or none, it is the highest open shell, so a first defeat leads on to the shell it opens. With none scouted the hive stays when a heart falls. The Swarm line at the foot of the panel always says where it goes.'],
+  },
+  Kit: {
+    title: 'Kit',
+    body: ['The buildings the next attempt brings, set on the Tree in order and paid from the propolis an attempt starts with, the base and the planets’. On arrival each stands at once on a free held cell beside the Heart, nearest first; any those cells can’t take are marked as sites on the next ring. It carries from one attempt to the next until changed.'],
   },
   Ladder: {
     title: 'Ladder',
-    body: ['The order in which shells open. Each holds harder than the last. Propylaia, the first, is open from the start; every other shell opens on the first fall of the one before it, never on royal jelly; any shell already defeated may be attempted again.'],
+    body: ['The order in which shells open, drawn on the Tree as the Tree of Life, each shell on the sphere she is averse to. Each holds harder than the last. Propylaia, the first, is open from the start; every other shell opens on the first fall of the one before it, never on royal jelly; any shell already defeated may be scouted again.'],
   },
   'Queen power': {
     title: 'Queen power',
     body: [
-      'A permanent hive-wide upgrade, bought with royal jelly in the bivouac and nowhere else. Each level costs more than the last, and every attempt after begins with it in place; the swarm never clears it.',
-      'Fecund starts the brood larger. Viaticum starts the attempt with honey. Quickening speeds the hatching, with the brood’s strength. Each first level costs the same. Temenos is offered no more; a hive that holds it keeps it, doing nothing.',
+      'Permanent hive-wide strength, bought with royal jelly in any tending on the Tree. Each level costs more than the last; the swarm never clears it.',
+      'Quickening speeds the hatching, with the brood’s strength, at once. Fecund starts the brood larger and Viaticum starts the attempt with honey, from the next attempt. Temenos, one level, brings the kit at level 2. The first level of each of the first three costs the same.',
     ],
   },
   Vow: {
     title: 'Vow',
     body: [
-      `A hardship you bind the next attempt to, for a larger bounty. Once two shells have fallen, the bivouac offers vows to take or set aside; leaving it binds them until the swarm. Each multiplies the bounty ×${TUNING.vows.bounty}, and vows taken together multiply theirs.`,
+      `A hardship you bind the next attempt to, for a larger bounty. Once two shells have fallen, the Tree offers vows to take for the next attempt; the swarm binds them, and they stay taken until set aside. Each multiplies the bounty, a reliquary's royal jelly and a completion's ×${TUNING.vows.bounty}, and vows together multiply theirs.`,
       `Adamant makes the shell’s ground recover ×${TUNING.vows.recovery}. Unwalled starts every cell the hive takes with no walls. Ascesis starts and hatches the brood ×${TUNING.vows.brood}.`,
     ],
   },
   Achievement: {
     title: 'Achievement',
     body: [
-      'A deed done once on the ladder, such as a shell taken under a vow. Each multiplies one rate the hive already has by a little, for good. The bivouac lists those held, and the return report names one as it is won.',
+      'A deed done once on the ladder, such as a shell taken under a vow. Each multiplies one rate the hive already has by a little, for good. The Tree lists those held, and the return report names one as it is won.',
       'Nothing waits on one, and no swarm takes one away.',
     ],
   },

@@ -7216,3 +7216,52 @@ Built on the long-lived branch `t3/progression` (`docs/agents/workflow.md`, A bu
 Lilith's first-tending affordable levels moved from `[1, 22, 26, 24]` to `[1, 22, 26, 18]`; the burst no longer misses on Satariel and Ghagiel. `lilith-played.pace.test.ts`: with no chandlery she now falls at 3:02:27 (the test wants 4.5h or more), since combs feed the hive more honey.
 
 Checks: `npm run measure -- --record` and `-- --layout` passed. Not looked at by eye in a browser.
+
+### #443 Between shells: the scout, the kit, reliquaries, completion, and Queen powers in any tending
+
+**Built**
+- **The bivouac and tribute retired** (spec 06, **Between shells (#399, #421, #423)**, and its **Made exact by #443**): `bivouac.ts`, `inBivouac`, `chooseShell`, `leaveBivouac`, the faint map, `TUNING.tribute` and the report's tribute line are gone. `bivouac` and `tribute` joined the cut words (`src/words.test.ts`), the save code that reads them exempt.
+- **The scout and the swarm by itself**: `scout` on the state (`highest`, `none` or a shell), the `scout {shell}` action, `scouted`, `swarmsTo`, `mayScout`, `swarmLine` (`swarm.ts`). The step a heart falls with a shell scouted, `play` arrives there (`arrive`) and plays the rest of the time on it (`after-fall.ts`); `swarm` by hand flies to the scouted shell, refused with none.
+- **Completion**: with nothing scouted the hive stays on her, her husks stopped, and taking her last cell completes her (`complete`, `ladder.completions`); `completion.jelly` 0.5, the first only. The Goal `Take every cell of …`, then `Swarm`.
+- **Reliquaries** (`reliquaries.ts`): `reliquariesOf` (laid out by the seed in a roll of their own, memoised), `takeReliquaries` in `play`, `ladder.reliquaries` (first takes ever) and `hive.reliquaries` (this attempt's). `TUNING.reliquary` `count [2, 3]`, `jelly` 0.1, `level` 3, *proposed*. The map's lozenge (`Reliquary` in `frontArt.tsx`), its spoken words, the Inspector's line, the Grimoire's entry and marks.
+- **The kit** (`kit.ts`): `kit` on the state, `setKit {kinds}`, `startingPropolis`, `kitLanding`, `landKit` at the arrival, `kitReadout`. **Temenos** offered at 20 jelly: the kit at level 2.
+- **Queen powers in any tending** (spec 06, **Vows in levels, Queen powers and virtues**, its Queen powers part): `fromNext`, the readout's `when` (`· from the next attempt`); Quickening acts at once. Steps and prices unchanged, for #435.
+- **Vows for the next attempt** (`nextVows`), bound at the swarm; **re-attuning at the swarm** (`attuning`, `attuningTo`; ADR 0028); `heldSinceSwarm` (was `heldSinceBivouac`).
+- **The return report's two halves**: `session.half` (`FirstHalf`), copied to the report; the `arrived` line; `reliquaries` and `completion` lines.
+- **The Tree** as a screen (`Tree.tsx`, `tree.css`, was the bivouac's): shells with `Scout`/`Scouted` and `here now`, vows, Queen powers, kit, habits to re-attune, achievements. The tending panel's Swarm line.
+- **The plain player** (`src/pace/between.ts`): `buyPowers` cheapest first in every tending, `kitFor` (armoury, nursery, lodge, a chandlery where she sends husks, to the starting propolis), `retake` for the farming check. The runner reads a swarm by itself as a new seed, walks it a second at a time, and splits the attempt at the fall (`src/pace/attempts.ts`).
+- **Save v27** (`src/save/scout-migration.ts`): a save in the bivouac swarms on load to the shell it had chosen, with its vows (bound and kept for the next) and powers, on the layout it showed, an empty kit; a save mid-attempt keeps it, scout `highest`, empty kit; the Grimoire's Bivouac and Tribute go. Each new field is written under what is there.
+- **Docs**: spec 06 marked built, with **Made exact by #443**; `DESIGN.md`'s reliquary mark.
+
+**Improvised**
+- **`highest` before the fall** reads the shell above her (her fall will open it): the Tree's mark, the Swarm line and the kit all name where the hive goes when she falls, and scouting that shell, though not yet open, sets `highest` again. A fresh start on the current shell is a scout by hand.
+- **Vows taken stay taken** across swarms until set aside; the Tree's row says `bound now` for the attempt's own.
+- **The Tree is a screen**, shown from the first defeat; re-attuning moved there from the Almanac. The Swarm row, line included, shows from the first defeat (the first screen's disclosure stays nine things).
+- **The kit is set whole** (`setKit`), at most 12 kinds; a chandlery in it lands only where she sends husks.
+- **Reliquary layout**: off every shortest road, two cells off where she has room, three apart, ×1 cells past the Heart's ring; drawn as a lozenge where an elite's mark stands. Not on the Tree.
+- **Completion needs nothing scouted at the fall**, so the moment her heart falls with her last cell it pays only when the hive stays.
+- **A session that swarms twice** keeps only the latest first half in its report.
+- **A mid-session swarm** restarts the session line's ticks from the arrival; the fall's ring shows only when the hive stays.
+- **The farming check** retakes from the first tending after the swarm by itself, scouting the beaten shell by hand.
+- **The report offers no Swarm** after a fall any more: the hive has swarmed, or stays with nothing scouted.
+
+**Pace** (`npm run test:pace`, seed 0; the pins fail and are left for #435). Against #442's times: Propylaia unchanged at 1:26:11; every fall from Lilith to Satariel earlier, Ghagiel, Thaumiel and Shell 11 later:
+
+| Shell | Pinned | #442 | Now |
+| --- | --- | --- | --- |
+| Lilith | 4:16:15 | 4:15:58 | 4:04:18 |
+| Gamaliel | 8:20:48 | 8:24:40 | 7:30:00 |
+| Samael | 13:44:28 | 13:02:32 | 11:24:20 (under its band) |
+| A'arab Zaraq | 19:59:23 | 18:03:27 | 15:48:35 (under its band) |
+| Thagirion | 27:34:56 | 23:20:00 | 21:21:25 (under its band) |
+| Golachab | 39:10:00 | 32:05:11 | 30:00:00 (under its band) |
+| Gha'agsheblah | 47:05:25 | 39:38:59 | 37:18:03 |
+| Choronzon | 70:00:00 | 54:58:06 | 49:33:49 |
+| Satariel | 85:11:51 | 65:12:41 | 61:03:13 |
+| Ghagiel | 106:27:33 | 79:10:00 | 83:55:10 |
+| Thaumiel | 129:11:58 | 93:20:00 | 98:20:00 |
+| Shell 11 | 144:20:25 | 103:20:00 | 105:50:00 (0.52× Thaumiel's own) |
+
+The swarm by itself saves the wait for a tending after each fall, and the kit landing at arrival puts Lilith's first deployment 1 second into her attempt (it was 14:49 after Propylaia's fall). The burst misses on Ghagiel again (22:51:57 own, over the 17:57:46 trend). The farming check holds on every rung. 12 pace tests fail, each a pin: the run.pace pins and `lilith-played`'s no-chandlery (3:02:27, unchanged from #442).
+
+Checks: `npm run measure -- --record` and `-- --layout` passed. Not looked at by eye in a browser.

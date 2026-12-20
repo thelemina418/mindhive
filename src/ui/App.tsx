@@ -1,6 +1,6 @@
 import { useSignal, type ReadonlySignal, type Signal } from '@preact/signals';
 import { useEffect, useLayoutEffect, useRef } from 'preact/hooks';
-import { goal, hasUnseen, inBivouac, permits, waitsFor, showsBeganAgain, showsCarried, showsOpening, type Action, type BuildingKind, type GameState, type HekateTable } from '../engine/engine';
+import { goal, hasUnseen, permits, showsSwarm, waitsFor, showsBeganAgain, showsCarried, showsOpening, type Action, type BuildingKind, type GameState, type HekateTable } from '../engine/engine';
 import type { Refusal } from '../save/store';
 import { AlmanacView } from './Almanac';
 import { ledgerLines } from './inspect';
@@ -21,6 +21,7 @@ import { Carried } from './Carried';
 import { BegunAgain } from './BegunAgain';
 import { Grimoire, type Page } from './Grimoire';
 import { Column } from './Column';
+import { TreePage } from './Tree';
 import { disclose, pageDisclosure } from './disclosure';
 import { Hekate } from './Hekate';
 import { MixStrip } from './MixBar';
@@ -28,8 +29,8 @@ import { PlanetRow } from './PlanetRow';
 import { BeginFocusDialog, type BeginDraft } from './BeginFocusDialog';
 import { drawSheet } from './sheet';
 
-/** The screen shown: the hive, or the Almanac or the Grimoire once disclosed. */
-export type View = 'hive' | 'almanac' | 'grimoire';
+/** The screen shown: the hive, or the Tree, the Almanac or the Grimoire once disclosed. */
+export type View = 'hive' | 'tree' | 'almanac' | 'grimoire';
 
 export interface AppProps {
   state: ReadonlySignal<GameState>;
@@ -62,9 +63,8 @@ export const showsAlmanac = (s: GameState): boolean => s.history.length > 0;
  * group, and Royal jelly stands with Swarm at its foot. The honesty and
  * return reports, while owed, are a modal over the whole screen on every
  * screen (#324). The Almanac holds the save controls and the Settings, and
- * the Grimoire comes with it. Between attempts the bivouac keeps the frame:
- * the chosen shell's map drawn faint, and the bivouac's panel in the column
- * (spec 06). In focus and a breather the hive is on screen, the map where it
+ * the Grimoire comes with it, and from the first defeat the Tree, where the next attempt is
+ * planned in any tending (spec 06, Between shells; ADR 0027). In focus and a breather the hive is on screen, the map where it
  * was: the panel is the tending panel with its controls gone (ADR 0025;
  * #386), the screen's one clock is the session's control's, and the
  * session's line along the map's foot fills. The caste mix is a small bar
@@ -114,10 +114,10 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves, h
   const send = sender(s, dispatch, now);
   // Viewing is never locked by the mode of play: once disclosed, each view opens in tending, focus and a breather alike. Only the hive's decisions wait, each control drawn disabled in its own view.
   const almanac = showsAlmanac(s);
-  const screen = almanac ? view.value : 'hive';
+  // The Tree from the first defeat, where the next attempt is planned (spec 06, Between shells).
+  const tree = showsSwarm(s);
+  const screen = !almanac || (view.value === 'tree' && !tree) ? 'hive' : view.value;
   const ledger = ledgerLines(s);
-  // The bivouac is between attempts: no honey, no bees and no front, only what is kept.
-  const bivouac = inBivouac(s);
   if (showsOpening(s)) return <Opening dispatch={dispatch} now={now} />;
   if (showsCarried(s)) return <Carried state={s} dispatch={dispatch} now={now} />;
   if (showsBeganAgain(s)) return <BegunAgain state={s} dispatch={dispatch} now={now} />;
@@ -131,37 +131,28 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves, h
         <div class="standing">
           {/* Fixed slots (The No-Shift Rule): each keeps its width as its number grows. They lead the strip, so the screens, disclosed after the first session, arrive at its end and move neither. */}
           <div class="ledgers">
-            {/* In the bivouac the slots stay, empty. */}
-            <p class="ledger" data-slot="honey" aria-hidden={bivouac || undefined}>
-              {!bivouac && (
-                <>
-                  <span class="name">Honey</span>
-                  <span class="sep"> · </span>
-                  <span class="value">
-                    <span class="figure">{ledger.honey}</span> · <span class="rate">{ledger.rate}</span>
-                  </span>
-                </>
-              )}
+            <p class="ledger" data-slot="honey">
+              <span class="name">Honey</span>
+              <span class="sep"> · </span>
+              <span class="value">
+                <span class="figure">{ledger.honey}</span> · <span class="rate">{ledger.rate}</span>
+              </span>
             </p>
-            <p class="ledger" data-slot="bees" aria-hidden={bivouac || undefined}>
-              {!bivouac && (
-                <>
-                  <span class="name">Bees</span>
-                  <span class="sep"> · </span>
-                  <span class="value">
-                    <span class="figure">{ledger.bees}</span>
-                    {/* The hatching rate, as the honey's rate beside its figure (#407); its place kept while none hatches. */}
-                    {ledger.hatching !== null && (
-                      <>
-                        {' · '}
-                        <span class="rate">{ledger.hatching}</span>
-                      </>
-                    )}
-                    {/* The caste mix, under the count. */}
-                    <MixStrip state={s} />
-                  </span>
-                </>
-              )}
+            <p class="ledger" data-slot="bees">
+              <span class="name">Bees</span>
+              <span class="sep"> · </span>
+              <span class="value">
+                <span class="figure">{ledger.bees}</span>
+                {/* The hatching rate, as the honey's rate beside its figure (#407); its place kept while none hatches. */}
+                {ledger.hatching !== null && (
+                  <>
+                    {' · '}
+                    <span class="rate">{ledger.hatching}</span>
+                  </>
+                )}
+                {/* The caste mix, under the count. */}
+                <MixStrip state={s} />
+              </span>
             </p>
           </div>
           <p class="goal">
@@ -174,6 +165,11 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves, h
               <button type="button" aria-pressed={screen === 'hive'} onClick={() => (view.value = 'hive')}>
                 Hive
               </button>
+              {tree && (
+                <button type="button" aria-pressed={screen === 'tree'} onClick={() => (view.value = 'tree')}>
+                  Tree
+                </button>
+              )}
               <button type="button" aria-pressed={screen === 'almanac'} onClick={() => (view.value = 'almanac')}>
                 Almanac
               </button>
@@ -190,6 +186,8 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves, h
         <>
           <Grimoire state={s} section={grimoireSection} entry={entry} dispatch={dispatch} now={now} />
         </>
+      ) : screen === 'tree' ? (
+        <TreePage state={s} dispatch={dispatch} now={now} />
       ) : screen === 'almanac' ? (
         <section class="almanac" aria-label="Almanac">
           <h2 class="visually-hidden">Almanac</h2>
@@ -198,38 +196,34 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves, h
           <Settings state={s} dispatch={dispatch} now={now} />
         </section>
       ) : (
-        // The hive screen's frame (#301, #368): the map at the left with the Inspector's block in the band under it, the column its fixed width at the right; the bivouac keeps the same frame.
-        <div class="frame" data-bivouac={bivouac || undefined}>
+        // The hive screen's frame (#301, #368): the map at the left with the Inspector's block in the band under it, the column its fixed width at the right.
+        <div class="frame">
           <main class="hive">
             {/* In tending a drag carries a building or site to any cell that would take it (spec 04, Placement and sites); a drag elsewhere pans. */}
-            {bivouac ? (
-              <ShellMap state={s} selected={selected} wall={wall} viewport={viewport} pointing={pointing} faint />
-            ) : (
-              <ShellMap
-                state={s}
-                selected={selected}
-                wall={wall}
-                viewport={viewport}
-                pointing={pointing}
-                tickCell={tickCell}
-                armed={armed.value}
-                onCell={(key) => clickCell(s, key, picks, selected, dispatch, now)}
-                carries={(key) => Object.keys(s.map.cells).some((to) => permits(s, { type: 'moveBuilding', from: key, to }) === true)}
-                onCarry={(from, to) => {
-                  send({ type: 'moveBuilding', from, to });
-                  selected.value = to;
-                }}
-              />
-            )}
-            {/* The session's line, along the map's foot in every mode (#370); CSS sets it over the map's own line. The bivouac keeps its room, empty, so the map's box is one size there too. */}
-            {bivouac ? <div class="session-line" aria-hidden="true" /> : <SessionLine state={s} tickCell={tickCell} />}
+            <ShellMap
+              state={s}
+              selected={selected}
+              wall={wall}
+              viewport={viewport}
+              pointing={pointing}
+              tickCell={tickCell}
+              armed={armed.value}
+              onCell={(key) => clickCell(s, key, picks, selected, dispatch, now)}
+              carries={(key) => Object.keys(s.map.cells).some((to) => permits(s, { type: 'moveBuilding', from: key, to }) === true)}
+              onCarry={(from, to) => {
+                send({ type: 'moveBuilding', from, to });
+                selected.value = to;
+              }}
+            />
+            {/* The session's line, along the map's foot in every mode (#370); CSS sets it over the map's own line. */}
+            <SessionLine state={s} tickCell={tickCell} />
           </main>
           {/* The map's foot (#368): a band under the map, which the map's box stops short of, so no cell is ever under the Inspector. */}
           <div class="map-foot">
-            {inspected === null && lines.length > 0 && !bivouac ? <Hekate lines={lines} /> : <Inspector state={s} cell={inspected} dispatch={dispatch} now={now} moving={moving} />}
+            {inspected === null && lines.length > 0 ? <Hekate lines={lines} /> : <Inspector state={s} cell={inspected} dispatch={dispatch} now={now} moving={moving} />}
             <PlanetRow state={s} selected={selected} />
             {/* A deposit, an elite or a heart taken or lost names itself here for a few seconds, beside the Inspector. */}
-            {!bivouac && <Named state={s} named={happenings.named} />}
+            <Named state={s} named={happenings.named} />
           </div>
           <Column state={s} dispatch={dispatch} now={now} armed={armed} disclosed={page.current.disclosed} pointing={pointing} selected={selected} />
         </div>

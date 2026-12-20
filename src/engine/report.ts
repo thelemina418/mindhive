@@ -14,23 +14,26 @@ import { breatherRate } from './blessings';
 import { achievementReadout } from './achievements';
 import { wholeMinutes as minutes } from './minutes';
 import { total } from './buildings';
-import { paid, tributeSince } from './ladder';
+import { paid } from './ladder';
 import { planetLevel } from './levels';
 import { grantName, grantsBetween } from './options';
 import { PLANET_SYMBOL, type Planet } from './planets';
-import { BUILDING_KINDS, type BuildingKind, type ByKind, type GameState, type ReportStart } from './state';
+import { shellById } from './shells';
+import { BUILDING_KINDS, type BuildingKind, type ByKind, type Defeat, type GameState, type ReportStart } from './state';
 
 /** Which line of the report: each appears at most once, in this order, but `level`, once for ☉ and once for the session's planet, and `achievement`, once for each first held (spec 03, Made exact: the return report). */
 export type ReportLineKind =
   | 'falls'
   | 'header'
+  | 'arrived'
   | 'ground'
   | 'lostToHusks'
   | 'deposits'
   | 'honey'
   | 'bounty'
   | 'achievement'
-  | 'tribute'
+  | 'reliquaries'
+  | 'completion'
   | 'bees'
   | 'levels'
   | 'builtUp'
@@ -101,12 +104,14 @@ const parts = (...xs: (string | null)[]): string | null => xs.filter((x) => x !=
  * then each readout that changed (ground, deposits, buildings deployed and lost,
  * honey, the royal jelly its bounty paid (`Royal jelly · +18 · bounty`) and its
  * achievements its fall first held (`Achievement · Votum · wax ×1.05`), the
- * tribute paid (`Royal jelly · +0.2 · tribute`), bees, cells to the shell's
- * heart (`Samael · 9 cells to her heart`), where the front stalled, and the
- * planets whose level rose (`☉ Sun · level 3 · propolis +1`), and the
- * breather banked. A
- * report from an older save, with no start kept, shows its header and the
- * breather banked only.
+ * reliquaries taken and what they paid, her completion's royal jelly, bees,
+ * cells to the shell's heart (`Samael · 9 cells to her heart`), where the
+ * front stalled, and the planets whose level rose (`☉ Sun · level 3 ·
+ * propolis +1`), and the breather banked. When the hive swarmed by itself
+ * during it (`FirstHalf`), the fallen shell's half comes first, under her
+ * fall, then the new shell's under `Samael · arrived 30 min ago` (spec 06,
+ * Between shells: The return report). A report from an older save, with no
+ * start kept, shows its header and the breather banked only.
  */
 export function returnReport(state: GameState): ReportLine[] {
   const r = state.report;
@@ -119,38 +124,28 @@ export function returnReport(state: GameState): ReportLine[] {
   const from = r.from;
   if (!from) return [header, ...banked];
   const out: ReportLine[] = [];
-  const { fellAt, played, cellsTaken, cellsLost } = state.hive;
+  const { fellAt, played } = state.hive;
   const { name } = shellOf(state);
-  // The shell fell during it: its defeat is the last recorded, its bounty paid then.
-  const fell = fellAt !== null && fellAt > from.played;
   const { defeats } = state.ladder;
-  if (fell) out.push(line('falls', `${name} falls`, `${Math.ceil(inReportTime(fellAt - from.played) / 60)} min in`));
-  out.push(header);
   const now = reportStart(state);
-  const t = now.tally;
-  const was = from.tally;
-  const taken = cellsTaken - from.cellsTaken;
-  const lost = cellsLost - from.cellsLost;
-  if (taken || lost || now.ground !== from.ground) out.push(line('ground', 'Ground', `${from.ground} → ${now.ground}`, parts(taken ? `+${taken} taken` : null, lost ? `${lost} lost` : null)));
-  const lostTo = Object.entries(t.lostTo)
-    .map(([key, n]) => [key, n - (was.lostTo[key] ?? 0)] as const)
-    .filter(([, n]) => n > 0)
-    .sort(([a, m], [b, n]) => n - m || (a < b ? -1 : 1));
-  const lostCount = lostTo.reduce((sum, [, n]) => sum + n, 0);
-  if (lostCount > 0) out.push(line('lostToHusks', 'Lost to her husks', `${lostCount}`, lostTo.map(([key, n]) => (n > 1 ? `${key} ×${n}` : key)).join(' · ')));
-  // Deposits by yield, gained and lost: the line shows whenever either moved, its net left out at 0.
-  const change = (y: '4' | '8') => now.deposits[y] - from.deposits[y];
-  const gained = (['4', '8'] as const).flatMap((y) => Array<string>(Math.max(0, change(y))).fill(`×${y}`));
-  const dropped = (['4', '8'] as const).flatMap((y) => Array<string>(Math.max(0, -change(y))).fill(`×${y}`));
-  const deposits = change('4') + change('8');
-  if (gained.length || dropped.length) out.push(line('deposits', 'Deposits', deposits ? signed(deposits) : null, parts(gained.join(' ') || null, dropped.length ? `${dropped.join(' ')} lost` : null)));
-  const made = sub(t.made, was.made);
-  if (fmt(made) !== '0') out.push(line('honey', 'Honey', `+${fmt(made)}`, 'made'));
+  const half = r.half;
+  if (half) {
+    // The fallen shell's half: her fall, the header, what changed on her, her bounty and the achievements it first held.
+    const fell = half.to.played - half.from.played;
+    out.push(line('falls', `${shellById(half.shell).name} falls`, `${Math.ceil(inReportTime(fell) / 60)} min in`), header);
+    out.push(...changeLines(half.from, half.to));
+    out.push(line('bounty', 'Royal jelly', `+${paid(defeats, half.defeat)}`, 'bounty'), ...earnedLines(state, defeats.slice(0, half.defeat + 1)));
+    out.push(...tendedLines(half.to, half.from, sub(half.to.tally.made, half.from.tally.made), inReportTime));
+    out.push(line('arrived', name, `arrived ${minutes(inReportTime(played - from.played))} min ago`));
+  }
+  // The shell fell during it (or, after a swarm, during its second half): its defeat is the last recorded, its bounty paid then.
+  const fell = fellAt !== null && fellAt > from.played;
+  const falls = fell ? [line('falls', `${name} falls`, `${Math.ceil(inReportTime(fellAt - from.played) / 60)} min in`)] : [];
+  out.push(...(half ? falls : [...falls, header]));
+  out.push(...changeLines(from, now));
   if (fell && defeats.length > 0) out.push(line('bounty', 'Royal jelly', `+${paid(defeats, defeats.length - 1)}`, 'bounty'));
-  if (fell) out.push(...earnedLines(state));
-  const tribute = jellyFraction(tributeSince(state, from));
-  if (tribute !== '0') out.push(line('tribute', 'Royal jelly', `+${tribute}`, 'tribute'));
-  out.push(...tendedLines(now, from, made, inReportTime));
+  if (fell) out.push(...earnedLines(state, defeats));
+  out.push(...tendedLines(now, from, sub(now.tally.made, from.tally.made), inReportTime));
   if (!fallen(state) && now.toHeart !== from.toHeart) out.push(line('heart', name, `${now.toHeart} ${now.toHeart === 1 ? 'cell' : 'cells'} to her heart`, `was ${from.toHeart}`));
   if (frontWord(state) === 'Stalled') {
     const still = Math.min(played - Math.max(state.hive.gained ?? 0, state.hive.lost ?? 0), played - from.played);
@@ -160,6 +155,42 @@ export function returnReport(state: GameState): ReportLine[] {
   }
   if (focus) out.push(...levelLines(state, r.planet, r.credited));
   return [...out, ...banked];
+}
+
+/**
+ * What changed on one shell from `from` to `to`, each line left out at
+ * nothing: the ground, the cells her husks took back, the deposits, the
+ * honey made, the reliquaries taken (`Reliquaries · 1 taken · +2 royal
+ * jelly`) and her first completion's royal jelly.
+ */
+function changeLines(from: ReportStart, to: ReportStart): ReportLine[] {
+  const out: ReportLine[] = [];
+  const t = to.tally;
+  const was = from.tally;
+  const taken = to.cellsTaken - from.cellsTaken;
+  const lost = to.cellsLost - from.cellsLost;
+  if (taken || lost || to.ground !== from.ground) out.push(line('ground', 'Ground', `${from.ground} → ${to.ground}`, parts(taken ? `+${taken} taken` : null, lost ? `${lost} lost` : null)));
+  const lostTo = Object.entries(t.lostTo)
+    .map(([key, n]) => [key, n - (was.lostTo[key] ?? 0)] as const)
+    .filter(([, n]) => n > 0)
+    .sort(([a, m], [b, n]) => n - m || (a < b ? -1 : 1));
+  const lostCount = lostTo.reduce((sum, [, n]) => sum + n, 0);
+  if (lostCount > 0) out.push(line('lostToHusks', 'Lost to her husks', `${lostCount}`, lostTo.map(([key, n]) => (n > 1 ? `${key} ×${n}` : key)).join(' · ')));
+  // Deposits by yield, gained and lost: the line shows whenever either moved, its net left out at 0.
+  const change = (y: '4' | '8') => to.deposits[y] - from.deposits[y];
+  const gained = (['4', '8'] as const).flatMap((y) => Array<string>(Math.max(0, change(y))).fill(`×${y}`));
+  const dropped = (['4', '8'] as const).flatMap((y) => Array<string>(Math.max(0, -change(y))).fill(`×${y}`));
+  const deposits = change('4') + change('8');
+  if (gained.length || dropped.length) out.push(line('deposits', 'Deposits', deposits ? signed(deposits) : null, parts(gained.join(' ') || null, dropped.length ? `${dropped.join(' ')} lost` : null)));
+  const made = sub(t.made, was.made);
+  if (fmt(made) !== '0') out.push(line('honey', 'Honey', `+${fmt(made)}`, 'made'));
+  const relics = t.reliquaries - was.reliquaries;
+  const relicJelly = t.reliquaryJelly - was.reliquaryJelly;
+  const relicHoney = sub(t.reliquaryHoney, was.reliquaryHoney);
+  if (relics > 0) out.push(line('reliquaries', 'Reliquaries', `${relics} taken`, parts(relicJelly > 0 ? `+${relicJelly} royal jelly` : null, fmt(relicHoney) !== '0' ? `+${fmt(relicHoney)} honey` : null)));
+  const completion = t.completionJelly - was.completionJelly;
+  if (completion > 0) out.push(line('completion', 'Royal jelly', `+${completion}`, 'completion'));
+  return out;
 }
 
 /**
@@ -236,13 +267,13 @@ function levelLines(state: GameState, planet: Planet, credited: number): ReportL
 }
 
 /**
- * The achievements the last defeat first held (spec 08), each
- * `Achievement · Votum · wax ×1.05`: those held now and not without it.
- * A report holds at most one defeat, its fall's.
+ * The achievements the last of `defeats` first held (spec 08), each
+ * `Achievement · Votum · wax ×1.05`: those held with it and not without it.
  */
-function earnedLines(state: GameState): ReportLine[] {
-  const before = new Set(achievementReadout({ ...state, ladder: { ...state.ladder, defeats: state.ladder.defeats.slice(0, -1) } }).map((a) => a.id));
-  return achievementReadout(state)
+function earnedLines(state: GameState, defeats: readonly Defeat[]): ReportLine[] {
+  const held = (ds: readonly Defeat[]) => achievementReadout({ ...state, ladder: { ...state.ladder, defeats: ds } });
+  const before = new Set(held(defeats.slice(0, -1)).map((a) => a.id));
+  return held(defeats)
     .filter((a) => !before.has(a.id))
     .map((a) => line('achievement', 'Achievement', a.name, a.effect));
 }
@@ -258,12 +289,6 @@ export const kinds = (counts: ByKind): string =>
   BUILDING_KINDS.filter((k) => counts[k] > 0)
     .map((k) => (counts[k] === 1 ? k : `${counts[k]} ${PLURAL[k]}`))
     .join(' · ');
-
-/**
- * Royal jelly to the hundredth, truncated, trailing zeros trimmed (`0.03`,
- * `0.2`, `1.25`), so a session's small tribute shows; from 10, as `fmt` writes it.
- */
-const jellyFraction = (n: Num): string => (n.lt(10) ? String(Math.max(0, Math.floor(n.toNumber() * 100 + 1e-6)) / 100) : fmt(n));
 
 /** A whole change with its sign: `+9`, `-2`. */
 const signed = (n: number): string => (n > 0 ? `+${n}` : `${n}`);

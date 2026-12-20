@@ -16,7 +16,7 @@ const SESSION = 25 * MIN;
 
 /** A new game on Propylaia played in 25-minute sessions, tending between them changing nothing, until she falls or `most` sessions are played. */
 function played(most: number): { state: GameState; sessions: number } {
-  let state = initialState(5);
+  let state: GameState = { ...initialState(5), scout: 'none' };
   let sessions = 0;
   while (!fallen(state) && sessions < most) {
     state = untimedSession(state, sessions * SESSION, (sessions + 1) * SESSION);

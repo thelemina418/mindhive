@@ -40,8 +40,6 @@
  * `npm run measure -- --record` and the tests.
  * On a phone the map's box takes the formation's own aspect (`--aspect`,
  * frame.css; #319), so its height changes only between shells.
- * In the bivouac the map is drawn faint (`faint`): the chosen shell's ground as
- * the attempt will find it, with no bees and no front.
  */
 import type { Signal } from '@preact/signals';
 import { useEffect, useRef } from 'preact/hooks';
@@ -91,8 +89,6 @@ export interface ShellMapProps {
   wall: () => number;
   /** A cell clicked: selects it for the Inspector when not given. */
   onCell?: (key: string) => void;
-  /** The bivouac's map (spec 06): the chosen shell's ground drawn faint, with no bees and no front. */
-  faint?: boolean;
   /** The pan and zoom: view state, kept by the screen across views, never saved. */
   viewport: Signal<Viewport>;
   /** What is pointed at, by the mouse or by keyboard focus: UI state, never saved. Never set by a touch. */
@@ -107,29 +103,28 @@ export interface ShellMapProps {
   armed?: BuildingKind | null;
 }
 
-export function ShellMap({ state, selected, wall, onCell = (key) => (selected.value = key), faint = false, viewport, pointing, carries, onCarry, armed = null, tickCell }: ShellMapProps) {
+export function ShellMap({ state, selected, wall, onCell = (key) => (selected.value = key), viewport, pointing, carries, onCarry, armed = null, tickCell }: ShellMapProps) {
   const now = wall();
   const swarmRef = useRef<Swarm | null>(null);
-  // No hive has landed in the bivouac: no marks are settled, and none are kept for the attempt.
-  const swarm = (swarmRef.current = faint ? null : settle(swarmRef.current, state, now / 1000));
+  const swarm = (swarmRef.current = settle(swarmRef.current, state, now / 1000));
   // What the bees are doing while the hive plays: those at work move in a slow wave.
   // Read once a step of the simulation, never once a frame.
   const workRef = useRef<{ key: string; work: Work | null } | null>(null);
-  const workKey = faint ? '' : `${shellOf(state).id}:${state.hive.played}:${state.session.mode}:${state.session.paused}`;
-  if (workRef.current?.key !== workKey) workRef.current = { key: workKey, work: faint ? null : workOf(state) };
+  const workKey = `${shellOf(state).id}:${state.hive.played}:${state.session.mode}:${state.session.paused}`;
+  if (workRef.current?.key !== workKey) workRef.current = { key: workKey, work: workOf(state) };
   const work = workRef.current.work;
   // The next bee at the Heart: its fill, and the bee that rises as one hatches (`NextBee.tsx`).
   const hatchRef = useRef<HatchMemo | null>(null);
-  const hatchNow = faint ? null : hatchingOf(hatchRef.current, state);
+  const hatchNow = hatchingOf(hatchRef.current, state);
   if (hatchNow) hatchRef.current = hatchNow.memo;
   const flourishRef = useRef<Flourishes | null>(null);
-  const flourishes = (flourishRef.current = faint ? null : flourish(flourishRef.current, state, now));
+  const flourishes = (flourishRef.current = flourish(flourishRef.current, state, now));
   const shell = shellOf(state);
   const look = lookOf(shell);
   const heart = heartOf(shell);
   const frame = frameOf(shell);
   const nav = navigationFor(viewport, frame, carries && onCarry ? { carries, onCarry } : null);
-  // Another shell's ground (the bivouac's choice, a new attempt) opens fitted.
+  // Another shell's ground (a new attempt) opens fitted.
   const fittedFor = useRef(shell.id);
   useEffect(() => {
     if (fittedFor.current === shell.id) return;
@@ -139,19 +134,19 @@ export function ShellMap({ state, selected, wall, onCell = (key) => (selected.va
   const places = mapCells(shell);
   const cells = state.map.cells;
   // Read every frame: a husk in flight is drawn between its steps, still under reduced motion.
-  const reading = readMap(state, faint, still());
+  const reading = readMap(state, still());
   const deepest = Math.max(...places.map((p) => depthOf(shell, p.key)));
   // Her heart is her darkest; the rest of her ground darkens with depth.
   const fill = (key: string) => (key === heart ? heartFill(look.hue) : shellFill(look.hue, (depthOf(shell, key) - 2) / Math.max(1, deepest - 2)));
   const rising = new Set(flourishes?.running.filter((f) => f.kind === 'raised').map((f) => f.key));
   // The cell previewed: the mouse's, else the one keyboard focus is on. Only the mouse's takes the pencil ring: focus draws its own.
   const at = pointedCell(pointing);
-  const changed = faint || !tickCell?.value || !cells[tickCell.value] ? null : tickCell.value;
+  const changed = !tickCell?.value || !cells[tickCell.value] ? null : tickCell.value;
   const previewed = at !== null && cells[at] ? at : null;
   const moused = pointing.mouse.value;
   const ring = moused !== null && 'cell' in moused && cells[moused.cell] ? moused.cell : null;
   // A row of the panel pointed at: the cells it acts on.
-  const row = faint ? null : pointedRow(pointing);
+  const row = pointedRow(pointing);
   const linked = row === null ? [] : cellsOf(state, row);
   // By keyboard: the cell focus is on, and the one stop the map has in the tab order.
   const keyed = pointing.keys.value;
@@ -160,16 +155,16 @@ export function ShellMap({ state, selected, wall, onCell = (key) => (selected.va
   const walk = useRef<Walk>(null);
   const live = places.filter((p) => cells[p.key]);
   const stop = [last.current, selected.value, HEART].find((key) => key !== null && cells[key]) ?? live[0]?.key;
-  // The Inspector's cell: the pointed one, else the selected one. The bivouac's map has no front and no buildings at work.
+  // The Inspector's cell: the pointed one, else the selected one.
   const inspected = previewed ?? (selected.value !== null && cells[selected.value] ? selected.value : null);
   // With a kind armed to place, the pointed cell marks what that kind would act on from it (#302, #303); else the Inspector's cell marks what its building acts on. Its strike is the arrows'.
   const standing = inspected === null ? undefined : state.buildings[inspected];
-  const marked = faint ? [] : armed && previewed ? affects(state, armed, previewed) : inspected === null || standing === undefined ? [] : affects(state, standing, inspected).filter((key) => key !== inspected);
+  const marked = armed && previewed ? affects(state, armed, previewed) : inspected === null || standing === undefined ? [] : affects(state, standing, inspected).filter((key) => key !== inspected);
   return (
     <>
       <svg
         ref={navigationRef(nav)}
-        class={faint ? 'map faint' : 'map'}
+        class="map"
         viewBox={viewBox(viewport.value, frame)}
         role="group"
         aria-label="The map"
@@ -244,7 +239,7 @@ export function ShellMap({ state, selected, wall, onCell = (key) => (selected.va
             </g>
           );
         })}
-        <FrontMarks map={reading} shell={shell} arrowed={inspected === null || faint ? [] : strikesAt(reading, inspected).map((e) => `${e.from}>${e.to}`)} />
+        <FrontMarks map={reading} shell={shell} arrowed={inspected === null ? [] : strikesAt(reading, inspected).map((e) => `${e.from}>${e.to}`)} />
         {/* The pencil: a ring round the pointed cell, one round each cell the pointed row acts on, and a lighter one round each cell the Inspector's cell's building acts on. None takes the pointer. */}
         {marked.length > 0 && (
           <g class="related" aria-hidden="true">
@@ -275,7 +270,7 @@ export function ShellMap({ state, selected, wall, onCell = (key) => (selected.va
           </g>
         )}
         {/* The strike of the Inspector's cell: an arrow across each edge struck over. */}
-        {inspected !== null && !faint && <Arrows map={reading} at={inspected} />}
+        {inspected !== null && <Arrows map={reading} at={inspected} />}
         {focused && (
           <g class="focused" data-focused={focused} transform={place(focused)} aria-hidden="true">
             <Focused />

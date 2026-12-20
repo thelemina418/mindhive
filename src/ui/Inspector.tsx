@@ -27,7 +27,7 @@
  * tooltip: it does not move to the pointer.
  */
 import type { Signal } from '@preact/signals';
-import { heldDeposit, inBivouac, isPlanet, kindsHeld, permits, rallyInEffect, shellOf, waitsFor, type Action, type BuildingKind, type GameState, type Intent } from '../engine/engine';
+import { heldDeposit, isPlanet, kindsHeld, permits, rallyInEffect, shellOf, waitsFor, type Action, type BuildingKind, type GameState, type Intent } from '../engine/engine';
 import { focusCell } from './mapKeys';
 import { sender } from './send';
 import { inspection, sideOf } from './inspect';
@@ -113,8 +113,7 @@ export function Inspector({ state: s, cell, dispatch, now, moving }: InspectorPr
       </aside>
     );
   }
-  // In the bivouac the map is a preview: its cells are read, and nothing is done there.
-  const tending = waitsFor(s, 'setRally') === null && !inBivouac(s);
+  const tending = waitsFor(s, 'setRally') === null;
   // On Choronzon the marker is scattered: none is in effect, and `permits` refuses every setting.
   const marked = rallyInEffect(s) === cell;
   const rally: Intent = { type: 'setRally', rally: marked ? null : cell };

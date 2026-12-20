@@ -152,7 +152,7 @@ export const TUNING = {
    * it the first × `repeat^k` after k before, rounded to whole jelly.
    * Propylaia's, at place −1, is 10 ÷ 1.8 → 6 (#305). Provisional for #308,
    * which keeps it at least `queen.fecund.price`, so her first bounty buys a
-   * Queen power in the first bivouac.
+   * Queen power in the first tending after.
    */
   bounty: { base: 10, growth: 1.8, repeat: 0.25 },
   /**
@@ -162,18 +162,25 @@ export const TUNING = {
    */
   abyss: { bounty: 3, holds: 1.3 },
   /**
-   * Tribute (spec 06, Settled): a defeated shell pays `share` of the bounty
-   * its last defeat paid per played hour, accruing per second, until the swarm.
+   * Reliquaries (spec 06, Between shells; *proposed*): `count` a shell, the
+   * first entry Lilith's and the second every shell's after (Propylaia has
+   * none); a reliquary's first take ever pays `jelly` × the shell's first
+   * bounty, at least 1, and every later take the honey raising a building to
+   * level `level` takes (`raising.honey`), × her prices.
    */
-  tribute: { share: 0.02 },
+  reliquary: { count: [2, 3] as readonly number[], jelly: 0.1, level: 3 },
+  /** A shell's first completion (spec 06, Between shells; *proposed*): `jelly` × her first bounty. */
+  completion: { jelly: 0.5 },
   /**
    * The Queen powers (spec 06, Settled; Redeemed spheres, The threshold's
    * powers): each power's first level costs `first` royal jelly, the same for
    * all, so Propylaia's first bounty (6) buys exactly one; each later level
    * `price × growth^level`. Fecund multiplies an attempt's starting brood by
    * `factor^level`, Viaticum starts it with `amount × level` honey, and
-   * Quickening multiplies the hatching by `factor^level`. Temenos (one level)
-   * is off offer and does nothing: its row stays for the saves that hold it.
+   * Quickening multiplies the hatching by `factor^level`. Temenos (one level,
+   * `temenos.price`) brings the kit's buildings at level 2 (spec 06, Between
+   * shells). Fewer, larger levels are the re-derivation's (#435): these are
+   * the starting values.
    */
   queen: {
     first: 5,

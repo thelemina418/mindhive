@@ -35,13 +35,20 @@ const READS_OLD_THRESHOLD = new Set(['src/save/migrations.ts', 'src/save/propyla
 const READS_OLD_ALLOWANCE = new Set(['src/save/migrations.ts', 'src/save/combs-migration.ts', 'src/save/combs-save.test.ts']);
 
 /**
+ * Files that read a save from before #443 retired the bivouac and tribute,
+ * so name them: the migrations, the tests of those saves, and this test.
+ */
+const READS_OLD_PAUSE = new Set(['src/save/migrations.ts', 'src/save/scout-migration.ts', 'src/save/scout-save.test.ts', 'src/save/propylaia-save.test.ts', 'src/save/tended-hive-save.test.ts', 'src/ui/began-again.test.tsx', 'src/words.test.ts']);
+
+/**
  * Words of the built glossary the rewrite's does not define, whole words in
  * any case, each with its plurals and derived forms. `Sigil` is the
  * rewrite's again (GLOSSARY.md: a shell's own mark), so it is no longer cut.
- * `Naamah` is the threshold shell's old name (ADR 0020: Propylaia), and
- * `allowance` propolis's (#406, built by #442).
+ * `Naamah` is the threshold shell's old name (ADR 0020: Propylaia),
+ * `allowance` propolis's (#406, built by #442), and the bivouac and tribute
+ * the pause between attempts and its jelly over time (ADR 0027, built by #443).
  */
-const CUT = /^(glyphs?|qi|routes?|routing|tints?|tinted|zodiacs?|zodiacal|decans?|dignity|dignities|arcs?|sanctums?|stones?|naamah|allowances?)$/i;
+const CUT = /^(glyphs?|qi|routes?|routing|tints?|tinted|zodiacs?|zodiacal|decans?|dignity|dignities|arcs?|sanctums?|stones?|naamah|allowances?|bivouacs?|tributes?)$/i;
 
 /**
  * The deed spec 01 names: what the built save had made, kept for chunk 08's
@@ -87,7 +94,7 @@ describe('no retired building kind (#342: the fort and the spur)', () => {
 });
 
 describe('no word of a cut system', () => {
-  const files = [...sources('src'), ...sources('scripts'), 'index.html'].filter((f) => !READS_BUILT.has(f) && !READS_OLD_THRESHOLD.has(f) && !READS_OLD_ALLOWANCE.has(f));
+  const files = [...sources('src'), ...sources('scripts'), 'index.html'].filter((f) => !READS_BUILT.has(f) && !READS_OLD_THRESHOLD.has(f) && !READS_OLD_ALLOWANCE.has(f) && !READS_OLD_PAUSE.has(f));
 
   it('in any file name', () => {
     expect(files.filter((f) => cutWords(f).length)).toEqual([]);
@@ -102,6 +109,7 @@ describe('no word of a cut system', () => {
     expect(cutWords('const glyphTint = routeOf(planetaryHour); hour: "Moon"')).toEqual(['glyph', 'Tint', 'route', 'planetaryHour', 'hour:']);
     expect(cutWords("NAAMAH_PLACE; naamahFalls; 'Take Naamah’s heart'")).toEqual(['NAAMAH', 'naamah', 'Naamah']);
     expect(cutWords("TUNING.allowance; allowanceTotal(state); 'Allowance point'")).toEqual(['allowance', 'allowance', 'Allowance']);
+    expect(cutWords("inBivouac(state); TUNING.tribute; 'attribute' distributed")).toEqual(['Bivouac', 'tribute']);
     expect(cutWords('one hour longer; 24-hour strip; endHours; MILESTONES; milestone; stonesMade; searching; arcane')).toEqual([]);
   });
 });

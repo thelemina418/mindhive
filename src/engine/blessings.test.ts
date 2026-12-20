@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { advance, advanceTo, inBivouac, PLANETS, breatherRate, blessing, cellHoneyRate, HEART, honeyRate, initialState, shellRecoveryOn, strengthReadout, strikes, type GameState } from './engine';
+import { advance, advanceTo, PLANETS, breatherRate, blessing, cellHoneyRate, HEART, honeyRate, initialState, shellRecoveryOn, strengthReadout, strikes, type GameState } from './engine';
 import { broodOf, crafted, lastCell } from './ground.test-helper';
 import { D } from './num';
 import { acted, habited } from './cadence.test-helper';
@@ -147,15 +147,14 @@ describe('when a blessing changes', () => {
     expect(all(advance(s, 3600, 'tending'))).toEqual(all(s));
   });
 
-  it('time in the bivouac changes none', () => {
-    // Lilith fallen in a 15-minute untimed session on ♂'s habit, then the swarm; ☉ and ♂ an hour in, spread over it.
-    const begun = acted({ ...advanceTo(lastCell(), 0), habits: habited().habits, planetTime: { Sun: 3600, Mars: 3600 } }, { type: 'beginFocus', habit: 'h2', minutes: null, at: 0 });
+  it('the swarm changes none', () => {
+    // Lilith fallen in a 15-minute untimed session on ♂'s habit, and with nothing scouted, swarmed by hand after; ☉ and ♂ an hour in, spread over it.
+    const begun = acted({ ...advanceTo(lastCell(), 0), scout: 'none', habits: habited().habits, planetTime: { Sun: 3600, Mars: 3600 } }, { type: 'beginFocus', habit: 'h2', minutes: null, at: 0 });
     const fell = acted(advanceTo(begun, 15 * 60_000), { type: 'endFocus', at: 15 * 60_000 }, { type: 'dismiss', at: 15 * 60_000 });
-    const swarmed = acted(fell, { type: 'swarm', at: 15 * 60_000 });
-    expect(inBivouac(swarmed)).toBe(true);
+    const swarmed = acted(fell, { type: 'scout', shell: 'gamaliel', at: 15 * 60_000 }, { type: 'swarm', at: 15 * 60_000 });
+    expect(swarmed.ladder.shell).toBe('gamaliel');
     expect(blessing(swarmed, 'Mars')).toBeCloseTo(1.02);
     expect(all(swarmed)).toEqual(all(fell));
-    expect(all(advance(swarmed, 3600, 'focus'))).toEqual(all(swarmed));
     expect(all(advanceTo(swarmed, 15 * 60_000 + 3_600_000))).toEqual(all(swarmed));
   });
 });

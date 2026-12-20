@@ -239,6 +239,18 @@
   stroke-dasharray: 0 0.98;
 }
 
+/* A reliquary: a lozenge in the mark colour of its ground, filled while it pays royal jelly, in outline once it pays honey. */
+:is(.map, .map-key) .reliquary path {
+  fill: none;
+  stroke: var(--on-her);
+  stroke-width: 0.55;
+  stroke-linejoin: round;
+}
+
+:is(.map, .map-key) .reliquary.jelly path {
+  fill: var(--on-her);
+}
+
 /* The rally marker: a pennant, in the mark colour of its ground (its box is drawn at half size, so its line is twice this in its own units). Quiet, while the aim is not rally: a thinner, dashed line, so it differs by more than weight. */
 :is(.map, .map-key) .rally path {
   fill: none;
@@ -380,12 +392,3 @@
   stroke-width: 0.62;
 }
 
-/* The bivouac: her ground as the attempt will find it, drawn faint. */
-.map.faint .grounds,
-.map.faint .cell {
-  opacity: 0.45;
-}
-
-.map.faint .cell[aria-pressed='true'] {
-  opacity: 0.8;
-}

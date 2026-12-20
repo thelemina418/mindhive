@@ -171,6 +171,8 @@ export interface HiveLife {
   readonly deployed: ByKind;
   readonly buildingsLost: ByKind;
   readonly tally: Tally;
+  /** The reliquaries this attempt has taken, by their place in her list (`reliquariesOf`): each pays once an attempt. */
+  readonly reliquaries: readonly number[];
 }
 
 /** A cell that changed hands: the step it happened at, whether the hive won it or lost it, and the cell's key (none from a save before version 25). */

@@ -64,12 +64,12 @@ describe('a bee’s hatching is seen (spec #400, item 1)', () => {
     expect(heart(app.root)!.getAttribute('data-paused')).toBe('true');
   });
 
-  it('keeps the line’s place, empty, once the shell has fallen, and draws nothing at the Heart', () => {
-    const app = play(lastCell());
+  it('goes on once the shell has fallen with nothing scouted: the hive stays on her and plays on, hatching', () => {
+    const app = play({ ...lastCell(), scout: 'none' });
     app.host.dispatch({ type: 'beginFocus', habit: null, minutes: 10, at: 0 });
     app.pass(10 * 60_000);
     expect(fallen(app.host.state.value)).toBe(true);
-    expect(line(app.root).getAttribute('data-none')).toBe('true');
-    expect(heart(app.root)).toBeNull();
+    expect(line(app.root).getAttribute('data-none')).toBeNull();
+    expect(heart(app.root)).not.toBeNull();
   });
 });

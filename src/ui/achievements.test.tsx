@@ -29,7 +29,7 @@ function draw(state: ReadonlySignal<GameState>, dispatch: (a: Action) => void, n
 const text = (el: Element | null | undefined) => el?.textContent?.replace(/\s+/g, ' ').trim();
 const buttonNamed = (root: Element, name: string) =>
   [...root.querySelectorAll('button')].find((b) => text(b) === name || b.getAttribute('aria-label') === name) as HTMLButtonElement | undefined;
-const group = (root: Element, name: string) => root.querySelector(`.bivouac-group[aria-label="${name}"]`);
+const group = (root: Element, name: string) => root.querySelector(`.tree-group[aria-label="${name}"]`);
 const reportLines = (root: Element) => [...root.querySelectorAll('.report-line')].map((p) => text(p));
 const titles = (root: Element) => [...root.querySelectorAll('.grimoire-list button')].map((b) => b.textContent?.trim());
 
@@ -56,7 +56,7 @@ async function fallFrom(start: GameState) {
 /** Samael on her last cell, Lilith and Gamaliel fallen, the attempt bound to Adamant: her fall holds Votum. */
 const underAVow = (): GameState => {
   const s = lastCell('samael');
-  return { ...s, vows: ['adamant'], ladder: { shell: 'samael', defeats: [{ shell: 'lilith', vows: [], credited: 0 }, { shell: 'gamaliel', vows: [], credited: 0 }] } };
+  return { ...s, vows: ['adamant'], ladder: { shell: 'samael', defeats: [{ shell: 'lilith', vows: [], credited: 0 }, { shell: 'gamaliel', vows: [], credited: 0 }], completions: [], reliquaries: {} } };
 };
 
 beforeEach(() => {
@@ -72,8 +72,9 @@ describe('achievements on screen (spec 08, Where achievements are shown)', () =>
   it('shows none anywhere in a fresh game, nor after a plain first fall', async () => {
     const app = await fallFrom(lastCell());
     expect(app.root.textContent).not.toMatch(/Achievement/);
-    await app.click('Keep tending');
-    await app.click('Swarm');
+    await app.click('Tend');
+    await app.click('Tree');
+    expect(group(app.root, 'Shells')).not.toBeNull();
     expect(group(app.root, 'Achievements')).toBeNull();
     await app.click('Grimoire');
     expect(titles(app.root)).not.toContain('Achievement');
@@ -87,29 +88,26 @@ describe('achievements on screen (spec 08, Where achievements are shown)', () =>
     expect(lines).toContain('Achievement · Votum · wax ×1.05');
   });
 
-  it('lists those held in the bivouac under the Queen powers, with no button', async () => {
+  it('lists those held on the Tree, last, with no button', async () => {
     const app = await fallFrom(underAVow());
-    await app.click('Keep tending');
-    await app.click('Swarm');
-    const groups = [...app.root.querySelectorAll('.bivouac-group')].map((g) => g.getAttribute('aria-label'));
+    await app.click('Tend');
+    await app.click('Tree');
+    const groups = [...app.root.querySelectorAll('.tree-group')].map((g) => g.getAttribute('aria-label'));
     expect(groups.at(-1)).toBe('Achievements');
-    expect(groups.indexOf('Achievements')).toBe(groups.indexOf('Queen powers') + 1);
     const achievements = group(app.root, 'Achievements')!;
     expect([...achievements.querySelectorAll('li')].map((l) => text(l))).toEqual(['Votum · wax ×1.05']);
     expect(achievements.querySelector('button')).toBeNull();
   });
 
-  it('leaves those held off the Heart’s card: they are the bivouac’s and the Grimoire’s (#382)', async () => {
+  it('leaves those held off the Heart’s card: they are the Tree’s and the Grimoire’s (#382)', async () => {
     const app = await fallFrom(underAVow());
-    await app.click('Keep tending');
-    await app.click('Swarm');
-    await app.click('Take flight');
+    await app.click('Tend');
     expect(inspectorLines(app.tab.state.value, HEART).join(' ')).not.toMatch(/Achievement|Votum/);
   });
 
   it('opens the Grimoire’s Achievement entry from the first held', async () => {
     const app = await fallFrom(underAVow());
-    await app.click('Keep tending');
+    await app.click('Tend');
     await app.click('Grimoire');
     expect(titles(app.root)).toContain('Achievement');
   });

@@ -12,7 +12,7 @@ import type { ComponentChildren } from 'preact';
 import { shellOf, SHELLS, TUNING, topLevel, type BuildingKind, type EliteKind, type GameState, type Shell, type Yield } from '../engine/engine';
 import { StrikeArrow } from './Arrows';
 import { COUNT_IN, Due, EdgeCount, HuskFlight } from './FrontMarks';
-import { Bite, ChangeRing, Elite, PencilRing, Picked, Rally, Traces, Walls } from './frontArt';
+import { Bite, ChangeRing, Elite, PencilRing, Picked, Rally, Reliquary, Traces, Walls } from './frontArt';
 import { MAP_PLATE, type Page } from './grimoireEntries';
 import { BeeFigure, Building, Comb, Drops, fullOn, hex, HiveHeart, honeyAt, NUMBER_Y, Pips, ShellHeart } from './mapArt';
 import { TIERS, type Caste, type Tier } from './marks';
@@ -305,6 +305,11 @@ export function marksOf(page: Page, state: GameState): readonly Mark[] {
       ];
     case 'Elite':
       return ELITES.map(({ kind: elite, name, reads }) => ({ name, reads, draw: <Cell depth={0.5} hue={hue}><Elite kind={elite} ghost /></Cell> }));
+    case 'Reliquary':
+      return [
+        { name: 'Reliquary', reads: 'a filled lozenge · pays royal jelly', draw: <Cell depth={0.5} hue={hue}><Reliquary pays="jelly" ghost /></Cell> },
+        { name: 'Reliquary, taken before', reads: 'a lozenge in outline · pays honey', draw: <Cell depth={0.5} hue={hue}><Reliquary pays="honey" ghost /></Cell> },
+      ];
     default:
       return [];
   }

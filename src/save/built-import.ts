@@ -114,7 +114,7 @@ export function importBuilt(blob: Plain): GameState {
     carried: carriedOn({ planetTime }),
     habits: s.habits as GameState['habits'],
     habitCount: s.habitCount,
-    heldSinceBivouac: Array.isArray(s.heldSinceBivouac) ? s.heldSinceBivouac.filter(isPlanet) : [],
+    heldSinceSwarm: Array.isArray(s.heldSinceBivouac) ? s.heldSinceBivouac.filter(isPlanet) : [],
     intentions: intentionsOf(s.intentions),
     history: historyOf(s.history, s.habits as GameState['habits']),
     plan: planOf(s.plan),

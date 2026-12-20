@@ -13,7 +13,7 @@ describe('habits', () => {
   it('get ids that are never reused, and record each planet as held', () => {
     const s = acted(habited(), { type: 'archiveHabit', habit: 'h2', at: 0 }, { type: 'createHabit', name: 'Study', planet: 'Sun', at: 0 });
     expect(s.habits.map((h) => h.id)).toEqual(['h1', 'h2', 'h3']);
-    expect(s.heldSinceBivouac).toEqual(['Moon', 'Mars', 'Sun']);
+    expect(s.heldSinceSwarm).toEqual(['Moon', 'Mars', 'Sun']);
   });
 
   it('refuse an empty name, and a name taken, ignoring case and spaces', () => {
@@ -24,15 +24,15 @@ describe('habits', () => {
     expect(apply(s, { type: 'renameHabit', habit: 'h1', name: 'running', at: 0 })).toBe(s);
   });
 
-  it('keep their planet held after archiving: restored only in the bivouac (spec 06)', () => {
+  it('keep their planet held after archiving: restored only after the swarm (spec 06)', () => {
     const s = acted(habited(), { type: 'archiveHabit', habit: 'h1', at: 0 });
     expect(attunablePlanets(s)).not.toContain('Moon');
     expect(mayRestore(s, 'h1')).toBe(false);
     expect(apply(s, { type: 'restoreHabit', habit: 'h1', at: 0 })).toBe(s);
   });
 
-  it('restore as they were onto a planet free since the bivouac, as an imported save may hold', () => {
-    const archived = { ...acted(habited(), { type: 'archiveHabit', habit: 'h1', at: 0 }), heldSinceBivouac: ['Mars' as const] };
+  it('restore as they were onto a planet free since the swarm, as an imported save may hold', () => {
+    const archived = { ...acted(habited(), { type: 'archiveHabit', habit: 'h1', at: 0 }), heldSinceSwarm: ['Mars' as const] };
     expect(acted(archived, { type: 'restoreHabit', habit: 'h1', at: 0 }).habits[0]).toEqual({ id: 'h1', name: 'Writing', planet: 'Moon', archived: false });
     const taken = acted(archived, { type: 'createHabit', name: 'Reading', planet: 'Moon', at: 0 });
     expect(mayRestore(taken, 'h1')).toBe(false);
@@ -57,6 +57,6 @@ describe('habits', () => {
 
   it('change nothing of the hive', () => {
     const s = acted(habited(), { type: 'setIntention', habit: 'h1', minutes: 30, at: 0 }, { type: 'renameHabit', habit: 'h2', name: 'Run', at: 0 });
-    expect({ ...s, habits: [], habitCount: 0, heldSinceBivouac: [], intentions: {} }).toEqual({ ...initialState(0, 'lilith'), clock: 0 });
+    expect({ ...s, habits: [], habitCount: 0, heldSinceSwarm: [], intentions: {} }).toEqual({ ...initialState(0, 'lilith'), clock: 0 });
   });
 });

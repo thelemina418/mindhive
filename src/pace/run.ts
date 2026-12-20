@@ -3,9 +3,9 @@
  * player whose milestones are timed in credited hours against the
  * progression map's targets. It is consulted, never a gate on commits.
  */
-import { achievementsHeld, advance, advanceTo, defeatsOf, fallen, frontWord, heldGround, honeyRate, initialState, LAST_NAMED, ladderTo, paid, shellAt, shellById, type AchievementId, type ByKind, type GameState, type QueenPower, type ShellId } from '../engine/engine';
-import { sub, toNumber } from '../engine/num';
-import { climb } from './bivouac';
+import { achievementsHeld, advance, advanceTo, defeatsOf, frontWord, heldGround, honeyRate, initialState, LAST_NAMED, ladderTo, shellAt, shellById, type AchievementId, type ByKind, type GameState, type QueenPower, type ShellId } from '../engine/engine';
+import { begin, ended } from './attempts';
+import { betweenShells } from './between';
 import { buyStrength } from './buy';
 import { act, affordable, LOOK_MS, sessionAndBreather, tend, TENDING_SECONDS, type Bought } from './cycle';
 import { farm, type Rung } from './farming';
@@ -61,14 +61,14 @@ export interface ReachedMilestone {
   readonly attempt: number;
 }
 
-/** One attempt (spec 06, Pace runner: per attempt), from the bivouac (or the run's start) to the next swarm (or the run's end). */
+/** One attempt (spec 06, Pace runner: per attempt), from the swarm before it (or the run's start) to the next swarm (or the run's end). */
 export interface Attempt {
   readonly shell: ShellId;
   /** The credited hours it began at: 0, or the swarm before it. */
   readonly from: number;
   /** The credited hours it ended at: the swarm after it, or the end of the run. */
   readonly to: number;
-  /** The Queen powers bought in the bivouac before it, in order. */
+  /** The Queen powers bought in its tendings, in order. */
   readonly powers: readonly QueenPower[];
   /** For each of its tendings, the purchases its honey could afford (`couldAfford`), after the plain player's points and build-up order and before it buys strength. */
   readonly afford: readonly number[];
@@ -78,8 +78,8 @@ export interface Attempt {
   readonly flicker: readonly Flicker[];
   /** The royal jelly its shell's defeat paid: 0 when it didn't fall. */
   readonly bounty: number;
-  /** The royal jelly its fallen shell paid as tribute until the swarm. */
-  readonly tribute: number;
+  /** The royal jelly its reliquaries paid (spec 06, Between shells). */
+  readonly reliquaries: number;
   /** Its longest flat stretch (`stretches`), in credited hours. */
   readonly longest: number;
   /** The buildings it deployed, by kind, raised or standing at its end (`used`): the planets' kinds among them (spec 07, Pace runner: options used). */
@@ -170,45 +170,6 @@ function sidesChanged(a: GameState, b: GameState): number {
   return n;
 }
 
-/** An attempt as the run keeps it while it lasts. */
-interface Ongoing {
-  readonly shell: ShellId;
-  readonly from: number;
-  readonly powers: readonly QueenPower[];
-  readonly afford: number[];
-  early: Early | undefined;
-  readonly flicker: Flicker[];
-  /** Its defeats and royal jelly as it began. */
-  readonly defeats: number;
-  readonly jelly: GameState['jelly'];
-}
-
-const begin = (state: GameState, powers: readonly QueenPower[]): Ongoing => ({
-  shell: state.ladder.shell,
-  from: state.credited / 3600,
-  powers,
-  afford: [],
-  early: undefined,
-  flicker: [],
-  defeats: state.ladder.defeats.length,
-  jelly: state.jelly,
-});
-
-/** The buildings deployed by kind at `state`: those raised from sites, and those standing, since a building placed on held ground stands at once (progression-map.md, First deployment; #352). */
-const used = (state: GameState): ByKind => {
-  const out = { ...state.hive.deployed };
-  for (const kind of Object.values(state.buildings)) out[kind] += 1;
-  return out;
-};
-
-/** `ongoing` ended at `state`: its bounty, if its shell fell in it, and the rest of the royal jelly it gained as tribute. */
-function ended(ongoing: Ongoing, state: GameState): Omit<Attempt, 'longest'> {
-  const { defeats } = state.ladder;
-  const bounty = defeats.length > ongoing.defeats ? paid(defeats, defeats.length - 1) : 0;
-  const { defeats: _, jelly, ...kept } = ongoing;
-  return { ...kept, to: state.credited / 3600, bounty, tribute: toNumber(sub(state.jelly, jelly)) - bounty, deployed: used(state) };
-}
-
 /** How a run plays: to `hours` credited at most, until `until` holds, with the farming check or not. */
 interface Rules {
   readonly hours: number;
@@ -222,10 +183,11 @@ interface Rules {
  * ended at its plan, on its habits in rotation, goes back to tending
  * (`backToTending`), takes the banked breather in full and goes back again
  * (`sessionAndBreather`), then tends: it buys its points and orders every level (`tend`), and spends
- * the rest on the cheapest strength levels (`buyStrength`). When a shell falls it plays out that session and
- * its breather, and in the next tending swarms and climbs to the next shell
- * (`climb`), first playing a copy that retakes the one just beaten (`farm`,
- * from Gamaliel on). It times each milestone as it is first reached in each
+ * the rest on the cheapest strength levels (`buyStrength`), after its Queen
+ * powers and kit (`betweenShells`). When a shell falls the hive swarms by
+ * itself to the next shell up, mid-session, and in the next tending the
+ * player plays a copy that retakes the one just beaten (`farm`, from
+ * Gamaliel on). It times each milestone as it is first reached in each
  * attempt, each shell's fall, and each ground event (`groundEvents`), counts
  * each change of hands and each flicker (`flickered`), reads the ground held
  * at each whole credited hour, and counts what each tending could afford
@@ -234,7 +196,7 @@ interface Rules {
  * shell (spec 08).
  */
 export const runPace = (hours: number, start: GameState = initialState(), last: ShellId = LAST): PaceReport =>
-  playLadder(start, { hours, until: (s) => s.ladder.shell === last && fallen(s), farming: true });
+  playLadder(start, { hours, until: (s) => defeatsOf(s.ladder.defeats, last) > 0, farming: true });
 
 function playLadder(start: GameState, { hours, until, farming }: Rules): PaceReport {
   let at = start.clock ?? 0;
@@ -258,7 +220,10 @@ function playLadder(start: GameState, { hours, until, farming }: Rules): PaceRep
   let taken = new Map<string, number>();
   const buys: (readonly Bought[])[] = [];
   const attempts: Omit<Attempt, 'longest'>[] = [];
-  let ongoing = begin(state, []);
+  let ongoing = begin(state);
+  // The state last read, and the shell beaten by the swarm just made, waiting for the next tending's farming check.
+  let last = state;
+  let beaten = null as { shell: ShellId; attempt: number } | null;
   const rungs: { rung: Omit<Rung, 'taken'>; attempt: number }[] = [];
   const readGround = () => {
     if (state.credited < nextHour * 3600) return;
@@ -267,14 +232,26 @@ function playLadder(start: GameState, { hours, until, farming }: Rules): PaceRep
   };
   readGround();
   const note = () => {
+    // A fall is read in the attempt it ended, and of its own shell, though the hive has swarmed on in the same step.
+    CLIMBED.forEach((shell, i) => {
+      const m = FALLS[i]!;
+      if (reached.some((r) => r.id === m.id) || !m.reached(state)) return;
+      reached.push({ id: m.id, label: m.label, target: m.target, hours: state.credited / 3600, attempt: attempts.length });
+      fell.push(fellAt(state, shell.id));
+    });
+    // A swarm by itself: the attempt ended at the fall, and the next began there. The fall that ends the run begins none.
+    if (state.map.seed !== ongoing.seed && !until(state)) {
+      const done = ended(ongoing, last, state);
+      attempts.push(done);
+      beaten = { shell: ongoing.shell, attempt: attempts.length };
+      ongoing = begin(state, done.to);
+      deepest = deepestHeld(state);
+      taken = new Map();
+    }
+    last = state;
     const attempt = attempts.length;
     for (const m of MILESTONES) {
       if (!reached.some((r) => r.id === m.id && r.attempt === attempt) && m.reached(state)) reached.push({ id: m.id, label: m.label, target: m.target, hours: state.credited / 3600, attempt });
-    }
-    for (const m of FALLS) {
-      if (reached.some((r) => r.id === m.id) || !m.reached(state)) continue;
-      reached.push({ id: m.id, label: m.label, target: m.target, hours: state.credited / 3600, attempt });
-      fell.push(fellAt(state, state.ladder.shell));
     }
     for (const id of achievementsHeld(state)) if (!achievements.some((a) => a.id === id)) achievements.push({ id, hours: state.credited / 3600 });
   };
@@ -287,7 +264,8 @@ function playLadder(start: GameState, { hours, until, farming }: Rules): PaceRep
       const toHour = focus && state.credited < nextHour * 3600 ? (nextHour * 3600 - state.credited) * 1000 : Infinity;
       const next = Math.min(to, t + LOOK_MS, t + toHour);
       const after = advanceTo(state, next);
-      if (after.hive.gained === state.hive.gained && after.hive.lost === state.hive.lost && deployments(after) === deployments(state)) state = after;
+      // A swarm by itself is walked a second at a time too, so the fall is read where it came.
+      if (after.map.seed === state.map.seed && after.hive.gained === state.hive.gained && after.hive.lost === state.hive.lost && deployments(after) === deployments(state)) state = after;
       else {
         for (let s = t; s < next && !until(state); ) {
           s = Math.min(next, s + 1000);
@@ -315,9 +293,11 @@ function playLadder(start: GameState, { hours, until, farming }: Rules): PaceRep
   };
   // The farming check's copy: the same player from the swarm, until its retake falls or the run's cap.
   const copy = (from: GameState, retaken: (s: GameState) => boolean): GameState => playLadder(from, { hours, until: retaken, farming: false }).state;
-  /** The plain player's tending: its points and build-up order (`tend`), what the honey could buy then (`couldAfford`), and its strength (`buyStrength`). */
+  /** The plain player's tending: its Queen powers and kit (`betweenShells`), its points and build-up order (`tend`), what the honey could buy then (`couldAfford`), and its strength (`buyStrength`). */
   const tending = () => {
-    state = tend(state, at);
+    const between = betweenShells(state, at);
+    ongoing.powers.push(...between.bought);
+    state = tend(between.state, at);
     // What the honey could buy is counted as the player arrives at its purchases, before it buys.
     ongoing.afford.push(couldAfford(state));
     const buying = buyStrength(state);
@@ -349,23 +329,16 @@ function playLadder(start: GameState, { hours, until, farming }: Rules): PaceRep
     state = advanceTo(state, at);
     // The 5 minutes of tending are judged before the plain player's own move, which is a decision, not the hive playing.
     if (JSON.stringify({ ...state, clock: null }) !== JSON.stringify({ ...before, clock: null })) tendingChanged = true;
-    if (fallen(state)) {
-      // The shell fell in the session just played out: the plain player swarms in this tending and climbs.
-      const up = climb(state, at);
-      // From Gamaliel's swarm on, as before Propylaia (#305): neither the threshold's nor Lilith's retake is checked.
-      if (farming && shellById(ongoing.shell).place > 0) rungs.push({ rung: { retaken: ongoing.shell, retake: farm(state, at, copy), next: up.state.ladder.shell }, attempt: attempts.length + 1 });
-      attempts.push(ended(ongoing, state));
-      state = up.state;
-      ongoing = begin(state, up.bought);
-      deepest = deepestHeld(state);
-      taken = new Map();
-      note();
+    if (beaten !== null) {
+      // The hive swarmed by itself in the session just played out. From Gamaliel's swarm on, as before Propylaia (#305): neither the threshold's nor Lilith's retake is checked.
+      if (farming && shellById(beaten.shell).place > 0) rungs.push({ rung: { retaken: beaten.shell, retake: farm(state, at, copy, beaten.shell), next: state.ladder.shell }, attempt: beaten.attempt });
+      beaten = null;
       first();
       continue;
     }
     tending();
   }
-  attempts.push(ended(ongoing, state));
+  attempts.push(ended(ongoing, last, state));
   const credited = state.credited / 3600;
   const byHour = (counts: readonly number[]) => Array.from({ length: Math.ceil(credited) }, (_, i) => counts[i] ?? 0);
   const timeline = [...reached, ...events].sort((a, b) => a.hours - b.hours);

@@ -21,7 +21,7 @@
  */
 import type { Signal } from '@preact/signals';
 import { useLayoutEffect, useRef } from 'preact/hooks';
-import { activeHabits, attunablePlanets, habitById, inBivouac, isNewHabit, permits, planDraft, PLANET_SYMBOL, plannedBreather, settlePlan, TUNING, type Action, type GameState, type NewHabit, type PlanDraft } from '../engine/engine';
+import { activeHabits, attunablePlanets, habitById, isNewHabit, permits, planDraft, PLANET_SYMBOL, plannedBreather, settlePlan, TUNING, type Action, type GameState, type NewHabit, type PlanDraft } from '../engine/engine';
 import { wholeMinutes } from './format';
 import { Modal } from './Modal';
 import { Cup, LengthMark } from './sessionArt';
@@ -104,8 +104,8 @@ export interface BeginFocusDialogProps {
 /** The value of the form control an input event came from. */
 const valueOf = (e: Event): string => (e.currentTarget as HTMLInputElement).value;
 
-/** Whether a session may begin now on some plan: tending, out of the bivouac, with no report owed or shown. The sheet is open only then. */
-export const mayOpen = (state: GameState): boolean => !inBivouac(state) && permits(state, { type: 'beginFocus', habit: null, minutes: null }) === true;
+/** Whether a session may begin now on some plan: tending, with no report owed or shown. The sheet is open only then. */
+export const mayOpen = (state: GameState): boolean => permits(state, { type: 'beginFocus', habit: null, minutes: null }) === true;
 
 /** Moves focus to the field `selector` names in the sheet when `on` turns true: a choice that opens a field puts the caret in it, before the next paint, so no key typed after the press is lost. */
 function useFieldFocus(on: boolean, selector: string) {

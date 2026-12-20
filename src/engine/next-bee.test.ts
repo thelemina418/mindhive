@@ -25,10 +25,10 @@ describe('nextBee (spec #400, A bee hatching is seen)', () => {
     expect(nextBee(s)!.seconds).toBeCloseTo(each, 6);
   });
 
-  it('reads nothing once the shell has fallen: nothing more plays', () => {
+  it('reads on once the shell has fallen: a hive that stays on her plays on and hatches (spec 06, Between shells)', () => {
     const s = initialState(5);
     const heart = heartOf(shellOf(s));
     const taken = { ...s, map: { ...s.map, cells: { ...s.map.cells, [heart]: { ...s.map.cells[heart]!, side: 'hive' as const } } } };
-    expect(nextBee(taken)).toBeNull();
+    expect(nextBee(taken)).toEqual(nextBee(s));
   });
 });

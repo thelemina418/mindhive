@@ -7,7 +7,6 @@
  * carried. `grown` runs 0 to 1 as continuously as the clock, reaching 1 the
  * moment the bee hatches. Pure.
  */
-import { fallen } from './front';
 import { hatchingNow } from './hive';
 import { wholeBees } from './caste-mix';
 import type { GameState } from './state';
@@ -22,9 +21,8 @@ export interface NextBee {
   readonly each: number;
 }
 
-/** The next bee, or null while none hatches: the hatching rate is 0, or the shell has fallen and nothing more plays. */
+/** The next bee, or null while none hatches: the hatching rate is 0. A fallen shell the hive stays on plays on (spec 06, Between shells), and hatches. */
 export function nextBee(state: GameState): NextBee | null {
-  if (fallen(state)) return null;
   const rate = hatchingNow(state);
   if (!(rate > 0) || !Number.isFinite(rate)) return null;
   const { brood, carry } = state.hive;

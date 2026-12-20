@@ -10,33 +10,33 @@ import { BUILT_V30, fakeStorage } from './store.test-helper';
 const MIN = 60_000;
 const AT = 15 * MIN;
 
-/** Gamaliel on her last cell after a defeat of Lilith, fallen in a 15-minute session, the report dismissed and the hive swarmed, Adamant and Ascesis taken: in the bivouac. */
+/** Gamaliel on her last cell after a defeat of Lilith, fallen in a 15-minute session, the hive swarmed by itself to Samael, the report dismissed, Adamant and Ascesis taken for the next attempt: in tending. */
 const vowed = (): GameState => {
-  const gamaliel = { ...lastCell('gamaliel'), ladder: { shell: 'gamaliel' as const, defeats: [{ shell: 'lilith' as const, vows: [], credited: 0 }] } };
+  const gamaliel = { ...lastCell('gamaliel'), ladder: { shell: 'gamaliel' as const, defeats: [{ shell: 'lilith' as const, vows: [], credited: 0 }], completions: [], reliquaries: {} } };
   const s = acted(advanceTo(gamaliel, 0), { type: 'beginFocus', habit: null, minutes: null, at: 0 });
-  const b = acted(advanceTo(s, AT), { type: 'endFocus', at: AT }, { type: 'dismiss', at: AT }, { type: 'swarm', at: AT });
+  const b = acted(advanceTo(s, AT), { type: 'endFocus', at: AT }, { type: 'dismiss', at: AT });
   return acted(b, { type: 'takeVow', vow: 'adamant', at: AT }, { type: 'takeVow', vow: 'ascesis', at: AT });
 };
 
 const saved = (state: GameState) => JSON.stringify({ format: 'hive', version: 9, revision: 1, savedAt: 0, state: encode(state) });
 
 describe('version 9 of the save: the vows', () => {
-  it('keeps the vows taken in the bivouac, and those bound to the attempt after', () => {
+  it('keeps the vows taken for the next attempt, and those bound to it after the swarm', () => {
     const b = vowed();
-    expect(b.bivouac?.vows).toEqual(['adamant', 'ascesis']);
+    expect(b.nextVows).toEqual(['adamant', 'ascesis']);
     const store = createSaveStore(fakeStorage());
     expect(store.importText(store.exportText(b))).toEqual({ ok: true, state: b });
-    const left = acted(b, { type: 'leaveBivouac', at: AT });
+    const left = acted(b, { type: 'swarm', at: AT });
     expect(left.vows).toEqual(['adamant', 'ascesis']);
     expect(store.importText(store.exportText(left))).toEqual({ ok: true, state: left });
   });
 
   it('refuses a vow that is not one, or one taken twice', () => {
     const b = vowed();
-    const left = acted(b, { type: 'leaveBivouac', at: AT });
+    const left = acted(b, { type: 'swarm', at: AT });
     const wrong: GameState[] = [
-      { ...b, bivouac: { ...b.bivouac!, vows: ['heat'] as never } },
-      { ...b, bivouac: { ...b.bivouac!, vows: ['adamant', 'adamant'] } },
+      { ...b, nextVows: ['heat'] as never },
+      { ...b, nextVows: ['adamant', 'adamant'] },
       { ...left, vows: ['thin brood'] as never },
       { ...left, ladder: { ...left.ladder, defeats: [...left.ladder.defeats, { shell: 'samael', vows: ['no forts'] as never, credited: 0 }] } },
     ];

@@ -9,8 +9,8 @@ import type { Planet } from './planets';
 import { depthOf, HEART, layOut, type ShellMap } from './map';
 import { shellById, type Shell, type ShellId } from './shells';
 import { TUNING } from './tuning';
-import { NO_QUEEN, type Bivouac, type Ladder, type Queen, type VowId } from './ladder-state';
-import { DEFAULT_ORDERS, NO_KINDS, NO_STRENGTH, type BuildingLevels, type Buildings, type CellLevels, type Combs, type CellWalls, type HerHusks, type HiveLife, type Orders, type Strength, type TemenosMark } from './hive-state';
+import { NO_QUEEN, type Ladder, type Queen, type Scout, type VowId } from './ladder-state';
+import { DEFAULT_ORDERS, NO_KINDS, NO_STRENGTH, type BuildingKind, type BuildingLevels, type Buildings, type CellLevels, type Combs, type CellWalls, type HerHusks, type HiveLife, type Orders, type Strength, type TemenosMark } from './hive-state';
 import { session, type Away, type Habit, type Plan, type Session } from './session-state';
 import type { Breather, BreatherReport, HistoryEntry, SessionReport } from './history';
 import { NO_GRIMOIRE, type Grimoire } from './grimoire';
@@ -46,10 +46,12 @@ export interface GameState {
   /** How many habits have ever been made: the next one's id. */
   readonly habitCount: number;
   /**
-   * The planets that have held a habit since the last bivouac (ADR 0011): a
-   * planet freed by archiving takes a new habit only at the bivouac.
+   * The planets that have held a habit since the last swarm (ADR 0011, 0028):
+   * a planet freed by archiving takes a new habit only at the swarm.
    */
-  readonly heldSinceBivouac: readonly Planet[];
+  readonly heldSinceSwarm: readonly Planet[];
+  /** The habits re-attuned on the Tree, each to its planet, waiting for the swarm to move them (ADR 0028). */
+  readonly attuning: Readonly<Record<string, Planet>>;
   readonly plan: Plan;
   /** The end of the last session or breather, until it is dismissed. */
   readonly report: SessionReport | BreatherReport | null;
@@ -84,16 +86,16 @@ export interface GameState {
   readonly ladder: Ladder;
   /** Royal jelly (GLOSSARY.md): paid by a shell's bounty, kept by the swarm. */
   readonly jelly: Num;
-  /** Each Queen power's level (spec 06, Queen powers): bought in the bivouac, kept forever. */
+  /** Each Queen power's level (spec 06, Queen powers): bought in any tending, kept forever. */
   readonly queen: Queen;
-  /** The vows the attempt now is bound to (spec 06, Vows), from leaving the bivouac until the swarm. */
+  /** The vows the attempt now is bound to (spec 06, Vows), from the swarm that began it until the next. */
   readonly vows: readonly VowId[];
-  /**
-   * The bivouac (spec 06, The bivouac): the choice in progress between two
-   * attempts, or null during an attempt. While it is open, `ladder.shell` is
-   * the shell chosen and the map its layout as leaving will lay it out.
-   */
-  readonly bivouac: Bivouac | null;
+  /** The vows taken on the Tree for the next attempt (spec 06, Between shells): bound at the swarm, and kept for the attempts after until set aside. */
+  readonly nextVows: readonly VowId[];
+  /** The shell the next swarm goes to (spec 06, Between shells: Scouting). */
+  readonly scout: Scout;
+  /** The kit (spec 06, Between shells: The kit): the kinds the next attempt brings, in order, kept until changed. */
+  readonly kit: readonly BuildingKind[];
   /** The map: the hive's ground and the shell's, each cell's side, hold and yield, and the seed its deposits were rolled from. */
   readonly map: ShellMap;
   /** The hive's life: its brood and the time played but not yet stepped. */
@@ -166,11 +168,12 @@ export type AttemptField = 'honey' | 'map' | 'buildings' | 'sites' | 'buildingLe
 /**
  * What an attempt begins with (spec 06, Swarm): `shell` laid out from `seed`,
  * `honey.start` honey, its ground's starting walls and her first husk due, no buildings, sites, building or cell levels or combs, no champions, no Temenos mark
- * (leaving the bivouac sets it), no strength, and a new hive of `brood` cast
+ * (the arrival sets it), no strength, and a new hive of `brood` cast
  * as every hive's first brood is: `brood.builders` of every `brood.start`
  * builders, rounded, no nurses, and the rest workers and soldiers by the
- * share. The swarm clears exactly these, and a new game starts with them;
- * leaving the bivouac passes the Queen's brood and honey.
+ * share, and no reliquary taken. The swarm clears exactly these, and a new
+ * game starts with them; the swarm's arrival passes the Queen's brood and
+ * honey (`begin`).
  */
 export const attempt = (seed: number, id: ShellId, brood: number = TUNING.brood.start): Pick<GameState, AttemptField> => {
   const shell = shellById(id);
@@ -187,7 +190,7 @@ export const attempt = (seed: number, id: ShellId, brood: number = TUNING.brood.
   levels: {},
   temenos: 'none',
   strength: NO_STRENGTH,
-  hive: { brood, builders: Math.round((brood * TUNING.brood.builders) / TUNING.brood.start), nurses: 0, champions: 0, raising: false, carry: 0, played: 0, gained: null, lost: null, cellsTaken: 0, cellsLost: 0, fellAt: null, changes: [], deployed: NO_KINDS, buildingsLost: NO_KINDS, tally: NO_TALLY },
+  hive: { brood, builders: Math.round((brood * TUNING.brood.builders) / TUNING.brood.start), nurses: 0, champions: 0, raising: false, carry: 0, played: 0, gained: null, lost: null, cellsTaken: 0, cellsLost: 0, fellAt: null, changes: [], deployed: NO_KINDS, buildingsLost: NO_KINDS, tally: NO_TALLY, reliquaries: [] },
   };
 };
 
@@ -205,7 +208,8 @@ export const initialState = (seed = 0, shell: ShellId = 'propylaia'): GameState 
   clock: null,
   habits: [],
   habitCount: 0,
-  heldSinceBivouac: [],
+  heldSinceSwarm: [],
+  attuning: {},
   plan: { habit: null, length: null },
   report: null,
   history: [],
@@ -221,11 +225,13 @@ export const initialState = (seed = 0, shell: ShellId = 'propylaia'): GameState 
   beganAgain: 'never',
   grimoire: NO_GRIMOIRE,
   deeds: null,
-  ladder: { shell, defeats: [] },
+  ladder: { shell, defeats: [], completions: [], reliquaries: {} },
   jelly: ZERO,
   queen: NO_QUEEN,
   vows: [],
-  bivouac: null,
+  nextVows: [],
+  scout: 'highest',
+  kit: [],
   orders: DEFAULT_ORDERS,
   ...attempt(seed, shell),
 });

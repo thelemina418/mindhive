@@ -1,7 +1,7 @@
 /**
  * Blessings (spec 07, The blessings): each planet's hive-wide effect, always
  * on, `1 + blessings[planet] × level`. Derived from planet time through
- * `planetLevel`, never stored, so tending, the bivouac and an open tab change
+ * `planetLevel`, never stored, so tending, the swarm and an open tab change
  * none. Each rate also carries the achievements held on it (spec 08,
  * `rateFactor`). Every rate `play` reads and every readout showing it reads
  * these, so readouts equal play. Pure.

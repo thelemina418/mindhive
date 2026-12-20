@@ -33,8 +33,8 @@ import { TUNING } from './tuning';
 
 /**
  * The numbered shell at `place`'s own seed, fixed (spec 02, Formations:
- * decided 2026-12-09): the same ground on every attempt and in the
- * bivouac, as a named shell's. Deposits still roll from the attempt's seed.
+ * decided 2026-12-09): the same ground on every attempt, as a named
+ * shell's. Deposits still roll from the attempt's seed.
  */
 export const placeSeed = (place: number): number => Math.imul(place, 0x9e3779b1) >>> 0;
 

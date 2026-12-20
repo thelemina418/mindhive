@@ -114,7 +114,8 @@ describe('her husks (spec 02, Push back, Husks)', () => {
   });
 
   it('on Propylaia, none: no walls, no husk in ten hours, and every worker makes honey', () => {
-    const s = initialState(5);
+    // Nothing scouted, so the hive stays on her after her fall.
+    const s = { ...initialState(5), scout: 'none' as const };
     expect(s.walls).toEqual({});
     const later = played(s, 10 * 3600);
     expect(later.husks.flying).toEqual([]);

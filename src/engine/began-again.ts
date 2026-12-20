@@ -4,7 +4,7 @@
  * tended hive arrived begins that attempt again on the same shell, and is
  * shown once, in the manner of the carried plate, what began again and that
  * nothing lasting was lost. `beganAgain` is set when the save arrives and
- * never again; a new game, a save in the bivouac and the built game's
+ * never again; a new game, a save from between attempts and the built game's
  * import never owe it. Pure.
  */
 import { showsOpening } from './opening';

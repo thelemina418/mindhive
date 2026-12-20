@@ -34,7 +34,7 @@ export const played: GameState = {
     { id: 'h3', name: 'Reading', planet: 'Moon', archived: true },
   ],
   habitCount: 3,
-  heldSinceBivouac: ['Mercury', 'Moon'],
+  heldSinceSwarm: ['Mercury', 'Moon'],
   planetTime: { Sun: 5400, Mercury: 600 },
   credited: 5400,
   visible: false,

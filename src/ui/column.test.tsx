@@ -119,16 +119,15 @@ describe("the hive screen's column (#301, #322, #368)", () => {
     expect(root.querySelector('main.hive')?.previousElementSibling).toBeNull();
   });
 
-  it('keeps the frame in the bivouac: the faint map, the Inspector, the bivouac’s panel under the royal jelly it spends, and the top strip’s slots empty', () => {
+  it('after the first fall, closes the panel with the Swarm row: the royal jelly, the line saying where the next swarm goes, and Swarm', () => {
     const fell = acted(advanceTo(acted(advanceTo(lastCell(), 0), { type: 'seeOpening', at: 0 }, { type: 'beginFocus', habit: null, minutes: 10, at: 0 }), 10 * MIN), { type: 'endFocus', at: 10 * MIN });
-    const { root } = draw(acted(fell, { type: 'dismiss', at: 10 * MIN }, { type: 'swarm', at: 10 * MIN }));
-    expect(root.querySelector('.frame[data-bivouac] main.hive svg.map.faint')).not.toBeNull();
-    expect(root.querySelector('.frame[data-bivouac] > .map-foot > .inspector')).not.toBeNull();
-    expect(shown(root)).toEqual(['Bivouac']);
-    expect([...root.querySelectorAll('.top .ledger')].map((l) => [l.getAttribute('data-slot'), text(l)])).toEqual([
-      ['honey', ''],
-      ['bees', ''],
-    ]);
-    expect(text(root.querySelector('.column .panel > .bivouac-jelly'))).toBe('Royal jelly · 10');
+    const { root } = draw(acted(fell, { type: 'dismiss', at: 10 * MIN }));
+    // The hive swarmed by itself to Gamaliel at the fall: the frame is the hive's, its panel the tending panel.
+    expect(root.querySelector('.frame main.hive svg.map')?.getAttribute('data-shell')).toBe('gamaliel');
+    expect(shown(root)).toEqual(['Bees', 'Front', 'Build', 'Strength']);
+    const row = root.querySelector('.column .panel > .swarm-row');
+    expect(text(row?.querySelector('.ledger'))).toBe('Royal jelly · 10');
+    expect(text(row?.querySelector('.swarm-line'))).toBe('Swarms to Samael when Gamaliel falls');
+    expect(row?.querySelector('button.swarm')).not.toBeNull();
   });
 });

@@ -9,14 +9,13 @@
  * back, `husks.ts`, on a shell that sends them), then raise a site (`raisable`). The hive's strength (spec 05) quickens the hatching (brood,
  * with the Queen's Quickening, spec 06) and each soldier's strike
  * (stingers); each planet's blessing (spec 07) one rate, read at the call's
- * planet levels. It stops once the shell attempted has fallen: the step its
- * heart is taken records the defeat and pays its bounty (`defeat`), and from
- * then on the time played pays the shell's tribute and changes nothing else
- * (spec 06, Tribute). Every rule reads that shell's table entry (`SHELLS`):
- * its grid and holds.
+ * planet levels. The step the shell's heart is taken records the defeat and pays its bounty
+ * (`defeat`); the rest of the time plays on (`afterFall`), her husks stopped. Taking a reliquary pays
+ * (`takeReliquaries`), and taking a fallen shell's last cell completes her (`complete`). Every rule
+ * reads that shell's table entry (`SHELLS`): its grid and holds.
  * Pure.
  */
-import { add, D, sub } from './num';
+import { add, D, sub, type Num } from './num';
 import { harvestOrder, harvestRate, hatchRate } from './hive';
 import { castesOf, hatchInto, roomIn, wholeBees, type Room } from './caste-mix';
 import { builderPosts, builtUp, warmthOf, wayToFront, type BuilderPost, type Warmth } from './warmth';
@@ -30,7 +29,9 @@ import { strikeOrder, strikePlan, type StrikePlan } from './strike';
 import { depthOf, fullShellHold, heartOf, type Cell } from './map';
 import { shellOf, type Shell } from './shells';
 import { scattered } from './rally';
-import { defeat, tribute } from './ladder';
+import { complete, defeat } from './ladder';
+import { reliquariesOf, takeReliquaries } from './reliquaries';
+import { afterFall } from './after-fall';
 import { harvesting, rateFactor } from './blessings';
 import { optionsHeld } from './options';
 import { unwalled } from './vows';
@@ -67,14 +68,19 @@ function raisable(shell: Shell, cells: Readonly<Record<string, Cell>>, sites: Bu
  * The hive played for `seconds` of simulated time: as many whole one-second
  * steps as it and the carried remainder make, the rest carried. Time is
  * counted in whole milliseconds, so many small advances equal one large one.
- * Once the shell's heart is taken nothing more plays and nothing is carried:
- * that step records the defeat and pays the bounty, and the time after it,
- * in this play and every later one, pays only tribute (`tribute`).
+ * The step the shell's heart is taken records the defeat and pays the
+ * bounty; the time after it plays on (`afterFall`), on the scouted shell or
+ * on hers.
  */
 export function play(state: GameState, seconds: number): GameState {
   if (!(seconds > 0) || !Number.isFinite(seconds)) return state;
-  if (fallen(state)) return paysTribute(state, Math.round(seconds * STEP_MS));
-  const total = state.hive.carry + Math.round(seconds * STEP_MS);
+  return playMs(state, Math.round(seconds * STEP_MS));
+}
+
+/** `play` in whole milliseconds. */
+function playMs(state: GameState, ms: number): GameState {
+  if (!(ms > 0)) return state;
+  const total = state.hive.carry + ms;
   const steps = Math.floor(total / STEP_MS);
   let carry = total - steps * STEP_MS;
   if (steps === 0) return { ...state, hive: { ...state.hive, carry } };
@@ -88,8 +94,13 @@ export function play(state: GameState, seconds: number): GameState {
   const perWorker = honeyPerWorker(state.strength);
   const work = builderWork(state.strength);
   const perLayer = waxPerWorker(state);
-  // Her husks (spec 02, The tended hive, Push back): none on a shell that sends none, and with them no wax.
-  const table = shell.husks;
+  // Her husks (spec 02, The tended hive, Push back): none on a shell that sends none, and with them no wax; none once her heart is gone (spec 06, Between shells: Completion).
+  const table = fallen(state) ? null : shell.husks;
+  // Her reliquaries (spec 06, Between shells), and the royal jelly and ladder a reliquary or her completion changes as the play goes.
+  const relics = reliquariesOf(shell, state.map);
+  let taking = state.hive.reliquaries;
+  let ladder = state.ladder;
+  let jelly: Num = state.jelly;
   const honeyBlessed = harvesting(state);
   const expansion = rateFactor(state, 'Mercury');
   const hatching = rateFactor(state, 'Jupiter');
@@ -100,8 +111,8 @@ export function play(state: GameState, seconds: number): GameState {
   let levels: CellLevels = state.levels;
   let buildingLevels: BuildingLevels = state.buildingLevels;
   let buildUp = orders.buildUp;
-  // The state with the defeat, once the heart is taken: recorded and its bounty paid at that step, its tribute after.
-  let won: GameState | null = null;
+  // The milliseconds left to play after the step her heart is taken in, or null while it stands.
+  let rest: number | null = null;
   let { deployed, buildingsLost } = state.hive;
   // What the hive does by itself, counted for the return report (`tally.ts`).
   const t = counting(state.hive.tally);
@@ -268,12 +279,25 @@ export function play(state: GameState, seconds: number): GameState {
       if (rally !== null && taken.has(rally)) rally = null;
       gained = played;
       cellsTaken += taken.size;
+      // A reliquary pays once an attempt: royal jelly on its first take ever, a cache of honey after.
+      const relic = takeReliquaries(shell, relics, taken, taking, ladder, state.vows);
+      if (relic !== null) {
+        ({ taking, ladder } = relic);
+        jelly = add(jelly, D(relic.jelly));
+        honey = add(honey, D(relic.honey));
+        Object.assign(t, { reliquaries: t.reliquaries + relic.count, reliquaryJelly: t.reliquaryJelly + relic.jelly, reliquaryHoney: add(t.reliquaryHoney, D(relic.honey)) });
+      }
       if (taken.has(heart)) {
         fellAt = played;
         carry = 0;
-        // The rest of this play, after the fall's step, pays tribute as a later play would.
-        won = paysTribute({ ...state, ...defeat(state) }, total - (i + 1) * STEP_MS);
+        rest = total - (i + 1) * STEP_MS;
         break;
+      }
+      // Her last cell taken, her heart gone: her completion (spec 06, Between shells).
+      if (cells[heart]!.side === 'hive' && !Object.values(cells).some((c) => c.side === 'shell')) {
+        const done = complete({ ...state, ladder, jelly });
+        ({ ladder, jelly } = done);
+        t.completionJelly += done.paid;
       }
       survey();
     }
@@ -356,9 +380,10 @@ export function play(state: GameState, seconds: number): GameState {
   writeBack(cells, worked);
   // A marker cleared takes an aim of `rally` back to `wide` (`unmarked`): the aim acted as `wide` from the second its cell was taken.
   const newOrders = rally === orders.rally && buildUp === orders.buildUp ? orders : { ...(rally === orders.rally ? orders : unmarked(orders)), buildUp };
-  return {
+  const out: GameState = {
     ...state,
-    ...(won && { ladder: won.ladder, jelly: won.jelly }),
+    ladder,
+    jelly,
     honey,
     orders: newOrders,
     buildings,
@@ -368,12 +393,7 @@ export function play(state: GameState, seconds: number): GameState {
     map: { ...state.map, cells },
     walls,
     husks,
-    hive: { brood, builders, nurses, champions, raising, carry, played, gained, lost, cellsTaken, cellsLost, fellAt, changes: changes.length === state.hive.changes.length ? state.hive.changes : changes.slice(-CHANGES_KEPT), deployed, buildingsLost, tally: { ...t } },
+    hive: { brood, builders, nurses, champions, raising, carry, played, gained, lost, cellsTaken, cellsLost, fellAt, changes: changes.length === state.hive.changes.length ? state.hive.changes : changes.slice(-CHANGES_KEPT), deployed, buildingsLost, tally: { ...t }, reliquaries: taking },
   };
-}
-
-/** A fallen shell's `state` after `ms` more milliseconds played: its tribute paid, and nothing else changed. */
-function paysTribute(state: GameState, ms: number): GameState {
-  const paid = tribute(state.ladder.defeats, ms);
-  return paid.eq(0) ? state : { ...state, jelly: add(state.jelly, paid) };
+  return rest === null ? out : afterFall({ ...out, ...defeat(out) }, rest, playMs);
 }

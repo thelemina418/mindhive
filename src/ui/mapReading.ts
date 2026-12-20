@@ -9,6 +9,7 @@ import {
   bees,
   buildingLevel,
   combOf,
+  reliquaryAt,
   championPostNow,
   distance,
   eliteAt,
@@ -61,8 +62,10 @@ export interface CellReading {
   readonly elite: EliteKind | null;
   readonly building: { readonly kind: BuildingKind; readonly level: number } | null;
   readonly site: BuildingKind | null;
-  /** A deposit's comb level, from 1, kept on either side's ground (spec 04, Combs and propolis); null at level 0 and in the bivouac. */
+  /** A deposit's comb level, from 1, kept on either side's ground (spec 04, Combs and propolis); null at level 0. */
   readonly comb: number | null;
+  /** A reliquary not yet taken this attempt (spec 06, Between shells): what taking it pays, royal jelly on its first take ever, else honey; null elsewhere. */
+  readonly reliquary: 'jelly' | 'honey' | null;
   readonly rally: boolean;
   /** Whether the rally marker here is quiet: the aim is not rally, so it steers nothing (ADR 0025). */
   readonly rallyQuiet: boolean;
@@ -126,26 +129,28 @@ export function huskAlong(left: number, whole: number, share: number): number {
 }
 
 /**
- * The map's reading of `state`. `faint` is the bivouac's map (spec 06): the
- * chosen shell's ground as the attempt will find it, with no bees, no front
- * and no walls. A husk is drawn between its steps by how far into the next
+ * The map's reading of `state`. A husk is drawn between its steps by how far into the next
  * the hive is (`stepShare`), unless `still` (reduced motion): then where it
  * stands at its step.
  */
-export function readMap(state: GameState, faint = false, still = false): MapReading {
+export function readMap(state: GameState, still = false): MapReading {
   const shell = shellOf(state);
   const cells = state.map.cells;
   const herHeart = heartOf(shell);
-  const plan = faint ? null : strikePlanOf(state);
+  const plan = strikePlanOf(state);
   const heat = warmth(state);
-  const front = new Set(faint ? [] : hiveFront(state));
-  const walls = new Map((faint ? [] : frontWalls(state)).map((w) => [w.key, w]));
-  const struck = new Map((plan?.front ?? []).map((c) => [c.key, c]));
-  const rally = faint ? null : rallyInEffect(state);
-  const flying = faint || shell.husks === null ? [] : state.husks.flying;
-  const champions = faint ? 0 : bees(state).champions;
+  const front = new Set(hiveFront(state));
+  const walls = new Map(frontWalls(state).map((w) => [w.key, w]));
+  const struck = new Map(plan.front.map((c) => [c.key, c]));
+  const rally = rallyInEffect(state);
+  const flying = shell.husks === null ? [] : state.husks.flying;
+  const champions = bees(state).champions;
   const championPost = champions > 0 ? (championPostNow(state) ?? HEART) : null;
-  const posted: ReadonlyMap<string, Readonly<Record<Caste, number>>> = faint ? new Map() : counts(state);
+  const posted: ReadonlyMap<string, Readonly<Record<Caste, number>>> = counts(state);
+  const relicOf = (key: string): CellReading['reliquary'] => {
+    const at = reliquaryAt(state, key);
+    return at === null || at.now ? null : at.ever ? 'honey' : 'jelly';
+  };
   const out = new Map<string, CellReading>();
   for (const [key, cell] of Object.entries(cells)) {
     const held = cell.side === 'hive';
@@ -157,7 +162,7 @@ export function readMap(state: GameState, faint = false, still = false): MapRead
     const most = Math.max(c?.full ?? 0, strike, 1e-9);
     const steps = c && strike > c.recovery ? fallsIn(cell.hold.toNumber(), strike, c.recovery) : null;
     const facing = neighbours(shell, key).find((n) => cells[n]?.side === 'shell');
-    const level = held && key !== HEART && !faint ? levelIn(state.levels, key) : null;
+    const level = held && key !== HEART ? levelIn(state.levels, key) : null;
     const work = state.levels[key]?.work ?? 0;
     out.set(key, {
       key,
@@ -171,22 +176,23 @@ export function readMap(state: GameState, faint = false, still = false): MapRead
       elite: eliteAt(shell, cells, key),
       building: state.buildings[key] ? { kind: state.buildings[key], level: buildingLevel(state.buildingLevels, key) } : null,
       site: state.sites[key] ?? null,
-      comb: !faint && combOf(state, key) > 0 ? combOf(state, key) : null,
+      comb: combOf(state, key) > 0 ? combOf(state, key) : null,
+      reliquary: relicOf(key),
       rally: rally === key,
       rallyQuiet: rally === key && state.orders.aim !== 'rally',
-      struck: !held && !faint && (strike > 0 || hold < WHOLE) ? { strike: strike / most, recovery: (c?.recovery ?? 0) / most, hold } : null,
+      struck: !held && (strike > 0 || hold < WHOLE) ? { strike: strike / most, recovery: (c?.recovery ?? 0) / most, hold } : null,
       strike,
       falls: steps,
       husks: flying.filter((h) => h.target === key).length,
-      harriers: plan && plan.lead === key ? plan.harriers : 0,
+      harriers: plan.lead === key ? plan.harriers : 0,
       champions: championPost === key ? champions : 0,
     });
   }
-  const sends = !faint && shell.husks !== null;
+  const sends = shell.husks !== null;
   const share = still ? 0 : stepShare(state);
   return {
     cells: out,
-    edges: (plan?.front ?? []).flatMap((c) => c.edges.map((e) => ({ from: e.from, to: c.key, soldiers: e.soldiers, may: e.may }))),
+    edges: plan.front.flatMap((c) => c.edges.map((e) => ({ from: e.from, to: c.key, soldiers: e.soldiers, may: e.may }))),
     husks: flying.map((h) => {
       const whole = Math.max(1, Math.round(shell.husks!.fly * distance(shell, herHeart, h.target)));
       return { id: `${h.target}@${state.hive.played + h.left}`, target: h.target, left: h.left, along: huskAlong(h.left, whole, share) };
@@ -222,6 +228,7 @@ export function spoken(state: GameState, map: MapReading, key: string): string {
   if (c.building) out.push(`${c.building.kind}, level ${c.building.level}`);
   if (c.site) out.push(`site, ${c.site}`);
   if (c.comb !== null) out.push(`comb, level ${c.comb}`);
+  if (c.reliquary !== null) out.push(c.reliquary === 'jelly' ? 'reliquary, royal jelly' : 'reliquary, honey');
   if (c.rally) out.push(c.rallyQuiet ? 'the rally marker, not aimed at' : 'the rally marker');
   if (c.struck) {
     if (c.struck.hold < WHOLE) out.push(`hold ${Math.round(c.struck.hold * 100)}%`);

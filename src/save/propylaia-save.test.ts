@@ -6,8 +6,9 @@ import { initialState, type GameState } from '../engine/engine';
 import { fakeStorage, KEY } from './store.test-helper';
 
 /**
- * A game on Propylaia that has taken her heart twice and chosen her again in
- * the bivouac, her Grimoire entry read: every field of a save that names her.
+ * A game on Propylaia that has taken her heart twice and is attempting her
+ * again, her Grimoire entry read: every field of a save that names her, the
+ * bivouac's choice added as version 13 saved it (`v13`).
  * Spread over a fresh state, as no short play reaches it.
  */
 const hers: GameState = (() => {
@@ -20,15 +21,16 @@ const hers: GameState = (() => {
         { shell: 'propylaia', vows: [], credited: 3600 },
         { shell: 'propylaia', vows: [], credited: 7200 },
       ],
+      completions: [],
+      reliquaries: {},
     },
-    bivouac: { shell: 'propylaia', vows: [] },
     grimoire: { ...fresh.grimoire, seen: ['Heart', 'Propylaia', 'Shell'] },
   };
 })();
 
-/** `state` as version 13 saved it: the threshold shell by her old id, and her Grimoire entry by her old name. */
+/** `state` as version 13 saved it, in the bivouac with her chosen again: the threshold shell by her old id, and her Grimoire entry by her old name. Version 27 swarms it to her on load. */
 const v13 = (state: GameState): string =>
-  JSON.stringify({ format: 'hive', version: 13, revision: 1, savedAt: 0, state: encode(state) })
+  JSON.stringify({ format: 'hive', version: 13, revision: 1, savedAt: 0, state: { ...(encode(state) as object), bivouac: { shell: 'propylaia', vows: [] } } })
     .replaceAll('"propylaia"', '"naamah"')
     .replaceAll('"Propylaia"', '"Naamah"');
 

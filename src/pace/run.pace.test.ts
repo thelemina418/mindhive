@@ -25,7 +25,7 @@ describe('the plain player on the ladder', () => {
     expect(report.attempts.map((a) => a.shell).slice(0, 3)).toEqual(['propylaia', 'lilith', 'gamaliel']);
     // 10 ÷ 1.8, rounded: enough for Fecund's first level (spec 06, Propylaia, the threshold).
     expect(propylaia.bounty).toBe(6);
-    expect(propylaia.tribute).toBeGreaterThan(0);
+    expect(propylaia.reliquaries).toBe(0);
     expect(lilith.powers).toEqual(['fecund']);
   });
 
@@ -88,7 +88,7 @@ describe('the plain player on the ladder', () => {
     expect(report.sessions).toBe(173);
   });
 
-  it('buys its Queen powers cheapest first in each bivouac', () => {
+  it('buys its Queen powers cheapest first, in its tendings', () => {
     expect(report.attempts.map((a) => a.powers)).toEqual([
       [],
       ['fecund'],
@@ -140,7 +140,7 @@ describe('the plain player on the ladder', () => {
     expect(report.farming.filter((r) => !nextBetter(r))).toEqual([]);
   });
 
-  it('buys every Queen power the bivouac offers at least once (Temenos is no longer offered)', () => {
+  it('buys each of the threshold’s three Queen powers at least once', () => {
     expect(Object.entries(report.state.queen).filter(([power, level]) => power !== 'temenos' && level === 0)).toEqual([]);
   });
 

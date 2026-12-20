@@ -29,17 +29,17 @@ describe('a later shell in play (spec 06, Shells)', () => {
   });
 
   it('falls when its own heart is taken, and not at Lilith’s', () => {
-    const s = lastCell();
+    const s = { ...lastCell(), scout: 'none' as const };
     // Lilith's heart's cell is a gap on Gha'agsheblah's formation: her fall reads her own heart alone.
     expect(s.map.cells[LILITH_HEART]).toBeUndefined();
     expect(fallen(s)).toBe(false);
     const after = advance(s, 1, 'focus');
     expect(fallen(after)).toBe(true);
     expect(after.hive.fellAt).toBe(1);
-    // The simulation stops there.
+    // Nothing scouted: the hive stays on her, fallen.
     const still = advance(after, 600, 'focus');
-    expect(still.map).toBe(after.map);
-    expect(still.hive).toBe(after.hive);
+    expect(fallen(still)).toBe(true);
+    expect(still.ladder.defeats).toEqual(after.ladder.defeats);
   });
 
   it('is named by the Goal', () => {
@@ -47,7 +47,8 @@ describe('a later shell in play (spec 06, Shells)', () => {
     // A deposit held, 2,0: the comb's line comes first.
     expect(goal(s)).toBe('Raise a comb on a deposit');
     expect(goal({ ...s, combs: { '2,0': 1 } })).toBe("Take Samael's heart");
-    expect(goal(advance(lastCell(), 1, 'focus'))).toBe('Swarm');
+    expect(goal(advance({ ...lastCell(), scout: 'none' }, 1, 'focus'))).toBe('Swarm');
+    expect(goal(advance(lastCell(), 1, 'focus'))).toBe("Take Choronzon's heart");
   });
 
   it('is named by the return report: its fall, and the cells to its heart', () => {
