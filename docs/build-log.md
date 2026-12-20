@@ -7265,3 +7265,24 @@ Checks: `npm run measure -- --record` and `-- --layout` passed. Not looked at by
 The swarm by itself saves the wait for a tending after each fall, and the kit landing at arrival puts Lilith's first deployment 1 second into her attempt (it was 14:49 after Propylaia's fall). The burst misses on Ghagiel again (22:51:57 own, over the 17:57:46 trend). The farming check holds on every rung. 12 pace tests fail, each a pin: the run.pace pins and `lilith-played`'s no-chandlery (3:02:27, unchanged from #442).
 
 Checks: `npm run measure -- --record` and `-- --layout` passed. Not looked at by eye in a browser.
+
+### #444 Vows in levels I to III, and Vigil in place of Unwalled
+
+**Built**
+- **Vows at their levels** (spec 06, **Vows in levels, Queen powers and virtues**, its **Vows** part, and its **Made exact by #444**): `Vows` (`ladder-state.ts`), a vow's level by its id, on `vows`, `nextVows` and each `Defeat`. `vows.ts`: `vowLevel`, `vowLevels`, `vowsTaken`, `vowFulfilled`, `vowOpen`, `mayTakeVow(state, vow, level)`, `vowBounty` (`vows.bounty` a level), `vowRecovery` and `vowBrood` compounding a level, `vowAlarm`, `roman`, and `vowReadout` (level, bound, open, fulfilled, effect, bounty factor, next). `TUNING.vows` gains `alarm` 3 (*proposed*) and `levels` 3.
+- **Vigil** replaces Unwalled: `alarmOf(shell, cells, vows)` starts her alarm `vows.alarm` steps higher a level, read by `play`, `alarm`, `alarmReadout`, the walls' and scaffolds' prices and the map's alarm ticks (`mapReading.ts`, whose reach grows by as many). The no-walls rule and `unwalled` are gone.
+- **The action** `takeVow {vow, level}`: any open level, or another level of one taken. `setAsideVow` unchanged.
+- **Votum and Triplex** read vows at any level (`achievements.ts`).
+- **The Tree** (`Tree.tsx`): the Vows group is its own component, each row a level select (`not taken`, then each open level) beside `Adamant · II · bounty ×2.25 · shell recovery ×2.25 · III opens when fulfilled at II`. The Grimoire's Vow entry rewritten.
+- **Save v28** (`src/save/vigil-migration.ts`, `withVigil`): every list of vows (bound, next, each defeat's and completion's) to vows at level I, Unwalled as Vigil I. The migrations before it read old lists through `isOldVows`/`vowsOfOld`. `unwalled` joined the cut words (`READS_OLD_VIGIL` exempts the save code that reads it).
+- **Docs**: spec 06's Vows part marked built, with **Made exact by #444** and Vigil I scripted; the #349 section marked history.
+
+**Improvised**
+- **Fulfilled at a level** counts a defeat under that level or higher, so a defeat under III fulfils I and II. Completions don't fulfil (the glossary: "a shell defeated under it").
+- **The level is chosen with a select**, like the habits' planets, so one control still acts on one row. Before a vow is taken its row reads `not taken` with level I's bounty and hardship.
+- **Vigil's line** is `alarm starts at 3` (6, 9), and its steps add to the alarm everywhere it is read, so the walls a cell just taken starts with grow with it (no change on Lilith until alarm 13).
+- **Triplex** is three vows at once (`vowsTaken(...).length >= 3`), which is all three until Legion.
+- **Levels past III** are capped by `TUNING.vows.levels`; the Aeons ticket raises it.
+- **The scripted vows test** (`lilith-played.pace.test.ts`) now asserts only that each level-I vow lets Lilith fall without the Heart lost, and reports the figures. Unwalled's "far more" assertion went with it.
+
+**Pace** (`npm run test:pace`, seed 0, 3 files, 27 tests, 2:29 wall clock). The plain player takes no vow, so **no plain-player time moved**: Propylaia 1:26:11 through Shell 11 105:50:00 are #443's to the second. The same 12 tests fail, all pins left for #435 (the run.pace pins and `lilith-played`'s no-chandlery, 3:02:27). The new Vigil row of the scripted vows: no vow 3:07:47 (3 lost), Adamant I 3:31:19 (2), Ascesis I 3:28:29 (3), Vigil I 3:51:25 (13, scaffolds 20.2% of the honey made).

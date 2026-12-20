@@ -150,8 +150,8 @@ describe('Lilith as played (spec 06, Lilith, as played)', () => {
   });
 
   it('costs the reference player more under each vow at level I, Vigil among them, none losing the Heart (#444, reported for the author)', () => {
-    // Played (seed 0), against the reference's 2:56:40 and 1 cell lost:
-    // PLAYED
+    // Played (seed 0, #444), against the reference's 3:07:47 in 8 sessions and 3 cells lost:
+    // Adamant I 3:31:19 in 9, 2 lost; Vigil I 3:51:25 in 10, 13 lost, scaffolds 20.2% of the honey made; Ascesis I 3:28:29 in 9, 3 lost.
     const [adamant, vigil, ascesis] = (['adamant', 'vigil', 'ascesis'] as const).map((vow) => {
       const p = run((s, at) => tendAll(s, at, REFERENCE, AFTER), 40, { [vow]: 1 });
       say(vow, p);
