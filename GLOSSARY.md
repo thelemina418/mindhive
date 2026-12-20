@@ -233,12 +233,40 @@ The order in which shells open: Propylaia, the threshold; then ten named for the
 _Avoid_: Levels, tiers, progression track, map list, numbered shell (retired)
 
 **Aeon**:
-One passage of the ladder, from Lilith to Thaumiel. When Thaumiel has fallen the player may begin the next: the ladder closes back to Lilith, every shell holds harder than in the Aeon before, and royal jelly and the Queen powers are cleared. Virtues, redeemed spheres, everything a planet gives, achievements, the vow levels opened, ambrosia and what it bought are kept. Begun by the player on the Tree, never by itself. Thaumiel's fall pays ambrosia, once an Aeon.
+One passage of the ladder, from Lilith to Thaumiel. When Thaumiel has fallen the player may begin the next: the ladder closes back to Lilith, every shell holds harder than in the Aeon before, and royal jelly and the Queen powers are cleared. Virtues, redeemed spheres, everything a planet gives, achievements, the vow levels opened, ambrosia, the arcana and the instincts are kept. Begun by the player on the Tree, never by itself. Thaumiel's fall pays ambrosia, once an Aeon.
 _Avoid_: Circuit (its working name), prestige, reset, rebirth, ascension, New Game+, cycle, loop
 
 **Ambrosia**:
-What lasts from one Aeon to the next: paid by Thaumiel's fall, once an Aeon, more for each vow level fulfilled in that Aeon. It buys the few large powers that nothing clears. Honey is cleared by a swarm, royal jelly by a new Aeon, ambrosia by nothing.
+What lasts from one Aeon to the next: paid by Thaumiel's fall, once an Aeon, more for each vow level fulfilled in that Aeon. It buys arcana, which nothing clears. Honey is cleared by a swarm, royal jelly by a new Aeon, ambrosia by nothing.
 _Avoid_: Stone (a cut word), omega honey, mead, prestige points, essence
+
+**Arcanum**:
+A power bought with ambrosia, in any tending, level by level, each level dearer than the last, and kept through every Aeon. An arcanum acts on the Aeon itself (what a new one clears, where it starts, how high a thing may go), never on a rate of the hive's. Four: Memoria, Fastigium, Unitas and Praecursio. Plural arcana.
+_Avoid_: Queen power (that is bought with jelly and cleared by an Aeon), ambrosia power, perk, relic, upgrade tree
+
+**Memoria**:
+The arcanum under which a new Aeon keeps levels of every Queen power, one more for each of its levels.
+_Avoid_: Keepsake, legacy, carry-over
+
+**Fastigium**:
+The arcanum under which every building may be built higher than its top level, one level more for each of its levels.
+_Avoid_: Level cap, max level
+
+**Unitas**:
+The arcanum under which every virtue counts one rank higher, for each of its levels. Somnium still stops at seven.
+_Avoid_: Kether's virtue (Kether grants none), crown
+
+**Praecursio**:
+The arcanum under which the player may begin an Aeon with its first shells already fallen and their bounties paid, one more shell for each of its levels. Taken or left each time an Aeon begins.
+_Avoid_: Skip, head start, fast travel
+
+**Instinct**:
+An order the hive follows by itself once an Aeon's completion has granted it, set up in tending and switched on or off there. It acts in a session only on what the hive already does by itself. Granted, never bought. One so far: Industria.
+_Avoid_: Convenience (its working name), automation, auto-buy, QoL
+
+**Industria**:
+The instinct granted by the first Aeon completed: the hive spends for itself. It buys strength levels of the kinds the player has switched on, and raises comb levels when its workers are a set multiple of what the level asks. Each half has its own switch.
+_Avoid_: Auto-buy, autobuyer, auto-comb
 
 **Formation**:
 The shape of a shell's ground: where it runs, where it breaks off into gaps, narrows into passes or stands nearly apart as an island, joined to the rest by a single pass. Every cell of a formation is reached from the Heart along the ground. Shells differ most by their formation.
