@@ -9,7 +9,7 @@ import { frontWord } from './front';
 import { gt, ZERO } from './num';
 import { kindsHeld, showsBuildings, total } from './buildings';
 import { showsStrength } from './buying';
-import { opens, showsJelly, tributeSince } from './ladder';
+import { opens, showsJelly } from './ladder';
 import { showsVows } from './vows';
 import { achievementsHeld } from './achievements';
 import { showsPlanets } from './options';
@@ -17,16 +17,17 @@ import { showsNurses } from './caste-mix';
 import { showsChampions } from './champions';
 import { showsWalls } from './walls';
 import { elitesOf } from './elites';
+import { reliquariesNow } from './reliquaries';
 import { SHELLS, shellAt, LAST_NAMED, type Shell } from './shells';
-import { inBivouac, type GameState } from './state';
+import type { GameState } from './state';
 
 /** The concepts the Grimoire holds, in its order; the Opening is its first entry. */
-export const CONCEPTS = ['Opening', 'Heart', 'Cell', 'Warmth', 'Bee', 'Caste', 'Order', 'Aim', 'Rally marker', 'Front', 'Harry', 'Stall', 'Deposit', 'Honey', 'Building', 'Nursery', 'Lodge', 'Armoury', 'Chandlery', 'Comb', 'Nectary', 'Nurse', 'Champion', 'Placement', 'Site', 'Deployment', 'Propolis', 'Strength', 'Foragers', 'Craft', 'Brood', 'Stingers', 'Wax processing', 'Wax', 'Husk', 'Shell', 'Elite', 'Propylaia', 'Lilith', 'Gamaliel', 'Samael', "A'arab Zaraq", 'Thagirion', 'Golachab', "Gha'agsheblah", 'Choronzon', 'Satariel', 'Ghagiel', 'Thaumiel', 'Numbered shells', 'Ladder', 'Royal jelly', 'Bounty', 'Tribute', 'Swarm', 'Bivouac', 'Queen power', 'Vow', 'Achievement', 'Focus session', 'Breather', 'Habit', 'Planet level', 'Blessing'] as const;
+export const CONCEPTS = ['Opening', 'Heart', 'Cell', 'Warmth', 'Bee', 'Caste', 'Order', 'Aim', 'Rally marker', 'Front', 'Harry', 'Stall', 'Deposit', 'Honey', 'Building', 'Nursery', 'Lodge', 'Armoury', 'Chandlery', 'Comb', 'Nectary', 'Nurse', 'Champion', 'Placement', 'Site', 'Deployment', 'Propolis', 'Strength', 'Foragers', 'Craft', 'Brood', 'Stingers', 'Wax processing', 'Wax', 'Husk', 'Shell', 'Elite', 'Propylaia', 'Lilith', 'Gamaliel', 'Samael', "A'arab Zaraq", 'Thagirion', 'Golachab', "Gha'agsheblah", 'Choronzon', 'Satariel', 'Ghagiel', 'Thaumiel', 'Numbered shells', 'Ladder', 'Royal jelly', 'Bounty', 'Reliquary', 'Completion', 'Swarm', 'Scout', 'Kit', 'Queen power', 'Vow', 'Achievement', 'Focus session', 'Breather', 'Habit', 'Planet level', 'Blessing'] as const;
 
 export type Concept = (typeof CONCEPTS)[number];
 
 /** The concepts a flag marks: those whose first appearance the state does not keep. */
-export const FLAGGED = ['Stall', 'Deposit', 'Rally marker', 'Tribute', 'Swarm', 'Vow', 'Harry'] as const satisfies readonly Concept[];
+export const FLAGGED = ['Stall', 'Deposit', 'Rally marker', 'Swarm', 'Harry'] as const satisfies readonly Concept[];
 
 export type Flagged = (typeof FLAGGED)[number];
 
@@ -53,12 +54,8 @@ const FLAGS: Readonly<Record<Flagged, (state: GameState) => boolean>> = {
   Deposit: holdsDeposit,
   // Set in tending and clearable before time passes, so `setRally` flags it too.
   'Rally marker': (s) => s.orders.rally !== null,
-  // Tribute is paid only while a session or breather plays, and the jelly it paid can be spent, so its first is flagged.
-  Tribute: (s) => s.session.from !== null && gt(tributeSince(s, s.session.from), ZERO),
-  // The bivouac is left again, so the first swarm is flagged; `swarm` notes it as it opens the bivouac. Called late: state.ts imports this module.
-  Swarm: (s) => inBivouac(s),
-  // The vows are shown only in the bivouac, which is left again, so the first that shows them is flagged; `swarm` notes it too.
-  Vow: (s) => inBivouac(s) && showsVows(s),
+  // A swarm leaves nothing of itself in the state, so the first is flagged by the swarm alone (`arrive`, through `flagNow`); time passing never flags it.
+  Swarm: () => false,
   // Soldiers harry only while the front has no room for them, so the first second they do is flagged, from the hive's own tally of it.
   Harry: (s) => s.hive.tally.harried > 0,
 };
@@ -113,10 +110,16 @@ const APPEARS: Readonly<Record<Exclude<Concept, WithBuildings | WithStrength>, (
   'Numbered shells': (s) => opens(s.ladder.defeats, shellAt(LAST_NAMED + 1).id),
   // From the first swarm.
   Swarm: flagged('Swarm'),
-  Bivouac: flagged('Swarm'),
   Ladder: flagged('Swarm'),
   'Queen power': flagged('Swarm'),
-  Vow: flagged('Vow'),
+  // From the first defeat: the scout, the kit and her completion are planned on the Tree, which the defeats open.
+  Scout: (s) => s.ladder.defeats.length > 0,
+  Kit: (s) => s.ladder.defeats.length > 0,
+  Completion: (s) => s.ladder.defeats.length > 0,
+  // From the first tending on a shell that has them, as elites are, or once one has ever been taken.
+  Reliquary: (s) => reliquariesNow(s).length > 0 || Object.keys(s.ladder.reliquaries).length > 0,
+  // With the Tree's vows: derived from the defeats, which never shrink.
+  Vow: (s) => showsVows(s),
   // From the first held: derived from the defeats (and the built deeds), which never shrink, so no flag.
   Achievement: (s) => achievementsHeld(s).length > 0,
   // From the first defeat, as the ledger's royal jelly: derived from the defeats, with no flag.
@@ -125,7 +128,6 @@ const APPEARS: Readonly<Record<Exclude<Concept, WithBuildings | WithStrength>, (
   Stall: flagged('Stall'),
   Deposit: flagged('Deposit'),
   'Rally marker': flagged('Rally marker'),
-  Tribute: flagged('Tribute'),
   // Honey has been made once there is any, or a building stands or has deployed.
   Honey: (s) => gt(s.honey, ZERO) || total(s.hive.deployed) > 0 || Object.keys(s.buildings).length > 0,
   'Focus session': (s) => s.session.mode === 'focus' || s.history.some((e) => e.kind === 'session'),
@@ -188,6 +190,10 @@ export function noteFlags(state: GameState, concepts: readonly Flagged[]): GameS
   const fresh = FLAGGED.filter((c) => concepts.includes(c) && !state.grimoire.flagged.includes(c) && FLAGS[c](state));
   return fresh.length === 0 ? state : { ...state, grimoire: { ...state.grimoire, flagged: [...state.grimoire.flagged, ...fresh] } };
 }
+
+/** `state` with `concept` flagged now, whatever the state shows: for a concept only an action shows (the swarm). */
+export const flagNow = (state: GameState, concept: Flagged): GameState =>
+  state.grimoire.flagged.includes(concept) ? state : { ...state, grimoire: { ...state.grimoire, flagged: [...state.grimoire.flagged, concept] } };
 
 /** `state` with every flagged concept that has appeared in it recorded (`noteFlags`). Asked after time passes. */
 export const noteConcepts = (state: GameState): GameState => noteFlags(state, FLAGGED);

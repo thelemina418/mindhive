@@ -56,9 +56,8 @@ describe('achievements held (spec 08, The achievements)', () => {
     expect(achievementsHeld(won)).toEqual(['votum']);
     const swarmed = acted(won, { type: 'swarm', at: MIN });
     expect(achievementsHeld(swarmed)).toEqual(['votum']);
-    const left = acted(swarmed, { type: 'leaveBivouac', at: MIN });
-    // The next attempt, abandoned for the bivouac again before it falls.
-    const abandoned = acted(left, { type: 'swarm', at: MIN });
+    // The next attempt, abandoned for another before it falls.
+    const abandoned = acted(swarmed, { type: 'swarm', at: MIN });
     expect(achievementsHeld(abandoned)).toEqual(['votum']);
     expect(advance(won, 3600, 'tending')).toBe(won);
   });

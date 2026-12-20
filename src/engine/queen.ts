@@ -1,13 +1,14 @@
 /**
- * The Queen powers (spec 06, Queen powers): permanent hive-wide upgrades bought with
- * royal jelly in the bivouac and nowhere else, and applied to every attempt
- * that begins after. What a power costs, whether it may be bought, and what
- * it does are read here, so buying, leaving the bivouac, `play` and the
- * readouts share one rule. Pure.
+ * The Queen powers (spec 06, Queen powers; Between shells): permanent
+ * hive-wide strength bought with royal jelly in any tending (ADR 0027). A
+ * power on the hive's rates (Quickening) acts at once; one read at an
+ * attempt's start (Fecund, Viaticum, Temenos) acts from the next attempt.
+ * What a power costs, whether it may be bought, and what it does are read
+ * here, so buying, the swarm, `play` and the readouts share one rule. Pure.
  */
 import { gte, sub } from './num';
 import { TUNING } from './tuning';
-import { inBivouac, type GameState, type Queen, type QueenPower } from './state';
+import type { GameState, Queen, QueenPower } from './state';
 
 /** Each power's name, as the panel and the Inspector show it. */
 export const POWER_NAMES: Readonly<Record<QueenPower, string>> = { fecund: 'Fecund', viaticum: 'Viaticum', quickening: 'Quickening', temenos: 'Temenos' };
@@ -15,27 +16,26 @@ export const POWER_NAMES: Readonly<Record<QueenPower, string>> = { fecund: 'Fecu
 /** The levels a power may reach: Temenos one, the rest without end. */
 export const MOST_LEVELS: Readonly<Partial<Record<QueenPower, number>>> = { temenos: 1 };
 
-/** The threshold's powers (spec 06, Redeemed spheres): those on offer in every bivouac, in the panel's order. Temenos, which has nothing to pay now a building costs no honey, is not: a save that holds it keeps it, and it does nothing. */
-export type OfferedPower = Exclude<QueenPower, 'temenos'>;
-export const OFFERED: readonly OfferedPower[] = ['fecund', 'viaticum', 'quickening'];
+/** The powers on offer in any tending, in the panel's order (spec 06, Queen powers): the threshold's three, then Temenos, the kit at level 2. */
+export const OFFERED: readonly QueenPower[] = ['fecund', 'viaticum', 'quickening', 'temenos'];
 
-/** Whether `power` is on offer (`OFFERED`). */
-const offered = (power: QueenPower): power is OfferedPower => (OFFERED as readonly QueenPower[]).includes(power);
+/** Whether `power` acts from the next attempt (read at an attempt's start), or at once (on the hive's rates). */
+export const fromNext = (power: QueenPower): boolean => power !== 'quickening';
 
 /** Whether `queen` holds every level `power` has: none is left to buy. */
 export const fullyHeld = (queen: Queen, power: QueenPower): boolean => queen[power] >= (MOST_LEVELS[power] ?? Infinity);
 
-/** The royal jelly `power`'s next level costs: the first `queen.first`, the same for every power; each later `price × growth^level`. */
+/** The royal jelly `power`'s next level costs: the threshold's first levels `queen.first`, the same for each; Temenos's one level and every later level `price × growth^level`. */
 export const powerPrice = (queen: Queen, power: QueenPower): number => {
   const level = queen[power];
-  if (level === 0) return TUNING.queen.first;
+  if (level === 0 && power !== 'temenos') return TUNING.queen.first;
   const { price, growth } = TUNING.queen[power];
   return price * growth ** level;
 };
 
-/** Whether `power`'s next level may be bought now: in the bivouac, on offer, a level left to hold, and the jelly covers its price. */
+/** Whether `power`'s next level may be bought now: on offer, a level left to hold, and the jelly covers its price. `permits` waits for tending. */
 export const mayBuyPower = (state: GameState, power: QueenPower): boolean =>
-  inBivouac(state) && offered(power) && !fullyHeld(state.queen, power) && gte(state.jelly, powerPrice(state.queen, power));
+  OFFERED.includes(power) && !fullyHeld(state.queen, power) && gte(state.jelly, powerPrice(state.queen, power));
 
 /** `state` with `power`'s next level paid for in jelly and held. */
 export function buyPower(state: GameState, power: QueenPower): GameState {

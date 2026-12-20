@@ -1,8 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { advanceTo, goal, returnReport, grimoireEntries, heartOf, HEART, highestNumberedOpen, initialState, isShellId, layOut, ladderReadout, levelPrice, neighbours, NO_STRENGTH, nextUp, shellAt, shellById, shellReadout, TUNING, type GameState, type ShellId } from './engine';
+import { advanceTo, goal, returnReport, grimoireEntries, heartOf, HEART, highestNumberedOpen, initialState, isShellId, layOut, ladderReadout, levelPrice, mayScout, neighbours, NO_STRENGTH, nextUp, shellAt, shellById, shellReadout, TUNING, type GameState, type ShellId } from './engine';
 import { depthOf, fullShellHold } from './map';
 import { formationAt, placeSeed } from './numbered-formation';
-import { mayChoose } from './bivouac';
 import { acted } from './cadence.test-helper';
 import { climbedTo, defeatsBelow, fallAndSwarm } from './climb.test-helper';
 
@@ -77,10 +76,10 @@ describe('the numbered shells (spec 08, Numbered shells)', () => {
 
   it('opens Shell 11 on Thaumiel’s fall, and each numbered shell the next: nextUp never clamps', () => {
     const b = fallAndSwarm(climbedTo(10));
-    expect(b.bivouac?.shell).toBe('shell-11');
+    expect(b.ladder.shell).toBe('shell-11');
     expect(goal(b)).toBe("Take Shell 11's heart");
     expect(ladderReadout(b).map((l) => l.name).at(-1)).toBe('Shell 11');
-    expect(fallAndSwarm(climbedTo(11)).bivouac?.shell).toBe('shell-12');
+    expect(fallAndSwarm(climbedTo(11)).ladder.shell).toBe('shell-12');
     for (const p of [12, 99, 2000]) expect(nextUp(defeatsBelow(p + 1))).toBe(`shell-${p + 1}`);
   });
 
@@ -96,20 +95,22 @@ describe('the numbered shells (spec 08, Numbered shells)', () => {
     expect(concepts(fallAndSwarm(climbedTo(10)))).toContain('Numbered shells');
   });
 
-  it('draws every named shell and one numbered cell showing the highest open far up the ladder, stepping down to any defeated, while any open shell may be chosen', () => {
+  it('draws every named shell and one numbered cell showing the highest open far up the ladder, stepping down to any defeated, while any open shell may be scouted', () => {
     const b = fallAndSwarm(climbedTo(500));
     const cells = ladderReadout(b);
     expect(cells).toHaveLength(13);
     expect(cells[0]!.name).toBe('Propylaia');
     expect(cells[11]!.name).toBe('Thaumiel');
-    expect(cells[12]).toMatchObject({ name: 'Shell 501', open: true, defeats: 0, chosen: true });
+    expect(cells[12]).toMatchObject({ name: 'Shell 501', open: true, defeats: 0, scouted: false, here: true });
     expect(highestNumberedOpen(b)).toBe(501);
     expect(highestNumberedOpen(climbedTo(10))).toBeNull();
-    expect(shellReadout(b, 'shell-500')).toMatchObject({ name: 'Shell 500', open: true, defeats: 1, chosen: false });
-    expect(shellReadout(b, 'shell-502').open).toBe(false);
-    expect(mayChoose(b, 'shell-11')).toBe(true);
-    expect(mayChoose(b, 'lilith')).toBe(true);
-    expect(mayChoose(b, 'shell-502')).toBe(false);
+    expect(shellReadout(b, 'shell-500')).toMatchObject({ name: 'Shell 500', open: true, defeats: 1, scouted: false });
+    expect(shellReadout(b, 'shell-502')).toMatchObject({ open: false, scouted: true });
+    expect(mayScout(b, 'shell-11')).toBe(true);
+    expect(mayScout(b, 'lilith')).toBe(true);
+    // Shell 502 is where the scout already follows, opened by Shell 501's fall; Shell 503 is beyond.
+    expect(mayScout(b, 'shell-502')).toBe(false);
+    expect(mayScout(b, 'shell-503')).toBe(false);
   });
 
   it('knows a well-formed numbered id from a malformed one', () => {

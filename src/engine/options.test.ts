@@ -51,7 +51,7 @@ describe('propolis from planets (spec 07, Settled)', () => {
     expect(propolis(after)).toEqual({ used: 0, total: 2 });
   });
 
-  it('tending, the bivouac’s time and an hour of tending change no level', () => {
+  it('tending, a swarm and an hour of tending change no level', () => {
     const s = withTime({ Sun: SUN_3 - 1 }, habited());
     const tended = advance(s, 3600, 'tending');
     expect(tended.planetTime).toEqual(s.planetTime);

@@ -82,7 +82,7 @@ export interface AchievementReadout {
 /** A held row as every readout reads it. */
 const readout = ({ id, rate, factor }: AchievementRow): AchievementReadout => ({ id, name: ACHIEVEMENT_NAME[id], rate, factor, effect: `${rate} ×${factor}` });
 
-/** The achievements `state` holds, as the bivouac, the Inspector and the return report read them. */
+/** The achievements `state` holds, as the Tree, the Inspector and the return report read them. */
 export const achievementReadout = (state: DeedsOf): readonly AchievementReadout[] => heldRows(state).map(readout);
 
 /** The achievements the built save's `deeds` alone award, defeats aside, as the carried plate reads them. */

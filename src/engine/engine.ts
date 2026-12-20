@@ -23,12 +23,12 @@ import { setKeep } from './walls';
 import { raiseComb } from './combs';
 export { alarm, alarmReadout, frontWalls, keepReadout, mayKeep, scaffoldNow, showsWalls, wallsCapNow, type AlarmReadout, type FrontWalls } from './walls';
 export { DISCLOSED, disclosedNow, HEKATE_LINES, HEKATE_TOPICS, hekateLines, type Disclosed, type HekateLine, type HekateTable, type HekateTopic } from './disclosure';
-import { swarm } from './swarm';
-import { chooseShell, leaveBivouac } from './bivouac';
+import { scout, swarm } from './swarm';
+import { setKit } from './kit';
 import { buyPower } from './queen';
 import { setAsideVow, takeVow } from './vows';
 import type { Action } from './action';
-import { inBivouac, type GameState, type Mode } from './state';
+import type { GameState, Mode } from './state';
 
 export * from './planets';
 export * from './state';
@@ -61,7 +61,7 @@ export { levelOf, levelProgress, levelThreshold, planetLevel, type LevelProgress
 export { gather, grantableKinds, grantName, isPropolis, optionsHeld, planetReadout, showsPlanets, type Grant, type OptionsHeld, type Option, type PlanetReadout } from './options';
 export { blessing, BLESSING_EFFECT, breatherRate } from './blessings';
 export { ACHIEVEMENT_NAME, achievementFactor, achievementReadout, achievementsHeld, type AchievementId, type AchievementReadout, type AchievementRow, type Rate } from './achievements';
-export { attunablePlanets, isIntention, mayReattune, mayRestore, nameTaken, nextHabitId } from './habits';
+export { attunablePlanets, attuningTo, isIntention, mayReattune, mayRestore, nameTaken, nextHabitId } from './habits';
 export { bankedFor, elapsedSeconds, pastPlanSeconds, plannedBegin, plannedBreather, plannedEndReached, remainingSeconds, secondsToAnnouncedEnd, sessionBreather } from './focus';
 export { isFocusLength, isNewHabit, planDraft, settlePlan, type NewHabit, type PlanChange, type PlanDraft, type PlanRefusal, type SettledPlan } from './plan';
 export { breatherLength } from './breather';
@@ -70,12 +70,14 @@ export { heldGround, returnReport, reportStart, toHeart, type ReportLine, type R
 export { sessionCells, sessionFall, sessionRun, sessionTicks } from './session-view';
 export { NO_TALLY, type Tally } from './tally';
 export { goal } from './goal';
-export { bounty, bountyNow, defeatsOf, opens, paid, showsJelly } from './ladder';
-export { nextUp, showsSwarm, swarm, swarmAsks } from './swarm';
-export { begin, highestNumberedOpen, ladderReadout, shellReadout, type ShellReadout } from './bivouac';
+export { bounty, bountyNow, completed, completionPays, defeatsOf, opens, paid, showsJelly } from './ladder';
+export { arrive, begin, maySwarm, mayScout, nextSeed, nextUp, scouted, showsSwarm, swarm, swarmAsks, swarmLine, swarmsTo } from './swarm';
+export { highestNumberedOpen, ladderReadout, shellReadout, type ShellReadout } from './tree';
+export { KIT_MOST, kitCost, kitKinds, kitLanding, kitReadout, maySetKit, startingPropolis } from './kit';
+export { reliquariesNow, reliquariesOf, reliquaryAt, reliquaryCount, reliquaryHoney, reliquaryJelly, reliquaryLine } from './reliquaries';
 export { queenReadout, type PowerReadout } from './queen-readout';
-export { MOST_LEVELS, POWER_NAMES } from './queen';
-export { isVowId, showsVows, unwalled, vowBrood, vowReadout, vowsNow, type VowReadout } from './vows';
+export { fromNext, MOST_LEVELS, OFFERED, POWER_NAMES } from './queen';
+export { isVowId, showsVows, unwalled, vowBrood, vowReadout, type VowReadout } from './vows';
 export { builderWork, factorAt, honeyPerWorker, levelPrice, levelsCovered, levelsPrice, strengthFactor, strikePerSoldier, waxPerWorker } from './strength';
 export { alarmOf, byWax, chandleryLevels, huskEvery, huskTakes, layRate, scaffoldPrice, startToHer, struckWalls, takenWalls, wallsCap, wallsFull, wallsKept, wallsOn, type Laying } from './husks';
 export { perBee } from './per-bee';
@@ -182,16 +184,16 @@ export function apply(state: GameState, action: Action): GameState {
       return buyPropolis(state);
     case 'swarm':
       return swarm(state);
-    case 'chooseShell':
-      return chooseShell(state, action.shell);
+    case 'scout':
+      return scout(state, action.shell);
+    case 'setKit':
+      return setKit(state, action.kinds);
     case 'buyPower':
       return buyPower(state, action.power);
     case 'takeVow':
       return takeVow(state, action.vow);
     case 'setAsideVow':
       return setAsideVow(state, action.vow);
-    case 'leaveBivouac':
-      return leaveBivouac(state);
   }
 }
 
@@ -200,14 +202,13 @@ export function apply(state: GameState, action: Action): GameState {
  * frozen. Visible focus is trusted: credited (to the habit's planet too) and
  * played at once. Hidden focus past the plan is held for the honesty report,
  * neither credited nor played. A breather plays the hive faster and credits
- * no time, and the bivouac nothing at all. Zero, negative or non-finite `seconds` change nothing, so credited
+ * no time. Zero, negative or non-finite `seconds` change nothing, so credited
  * time can never fall. The Grimoire's flags are recorded as in `advanceTo`.
  */
 export const advance = (state: GameState, seconds: number, mode: Mode): GameState => noteConcepts(pass(state, seconds, mode));
 
 function pass(state: GameState, seconds: number, mode: Mode): GameState {
-  // The bivouac is outside every attempt: time there plays nothing and credits nothing.
-  if (inBivouac(state) || mode === 'tending' || !(seconds > 0) || !Number.isFinite(seconds)) return state;
+  if (mode === 'tending' || !(seconds > 0) || !Number.isFinite(seconds)) return state;
   // Hidden time before a planned session's plan is trusted and after it held, so a step across the plan is split there.
   const toPlan = state.session.minutes === null ? 0 : state.session.minutes * 60 - elapsedSeconds(state);
   if (mode === 'focus' && state.session.mode === 'focus' && !state.visible && toPlan > 0 && seconds > toPlan) {

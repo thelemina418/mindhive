@@ -37,8 +37,8 @@ export function endBreather(state: GameState, at: number): GameState {
   const b = state.breather;
   if (state.session.mode !== 'breather' || !b) return state;
   const result: BreatherEntry = { kind: 'breather', at, seconds: b.elapsed };
-  const from = state.session.from;
-  return { ...state, session: session('tending', at), breather: null, report: from ? { ...result, from } : result, history: [...state.history, result] };
+  const { from, half } = state.session;
+  return { ...state, session: session('tending', at), breather: null, report: from ? { ...result, from, ...(half ? { half } : {}) } : result, history: [...state.history, result] };
 }
 
 /** Runs the breather for `seconds`: the hive plays at the breather's rate (`breatherRate`, with ☽'s blessing). */

@@ -5,6 +5,7 @@
  */
 import type { Planet } from './planets';
 import type { ReportStart } from './hive-state';
+import type { ShellId } from './shells';
 
 /** The phase of play: the hive plays in focus and breathers, and is frozen in tending. */
 export type Mode = 'focus' | 'breather' | 'tending';
@@ -65,8 +66,22 @@ export interface Session {
    */
   readonly stretch: Away;
   readonly paused: boolean;
-  /** The hive as it stood when the focus session began or the breather was taken; null in tending, and in a session from an older save. */
+  /** The hive as it stood when the focus session began or the breather was taken, or as it arrived on a shell it swarmed to since; null in tending, and in a session from an older save. */
   readonly from: ReportStart | null;
+  /** The half played on a shell that fell with another scouted, when the hive swarmed by itself during it (spec 06, Between shells: The return report). */
+  readonly half?: FirstHalf;
+}
+
+/**
+ * The first half of a session or breather in which the hive swarmed by
+ * itself: the shell that fell, its defeat's place in `ladder.defeats`, and
+ * the hive as it stood at the half's start and at the fall.
+ */
+export interface FirstHalf {
+  readonly shell: ShellId;
+  readonly defeat: number;
+  readonly from: ReportStart;
+  readonly to: ReportStart;
 }
 
 export const session = (mode: Mode, since: number | null, habit: string | null = null, minutes: number | null = null, from: ReportStart | null = null): Session => ({

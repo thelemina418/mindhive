@@ -93,8 +93,8 @@ describe('the ticks on the session’s line (ADR 0025, Won and lost)', () => {
 });
 
 describe('the fall on the session’s line (#400, The fall is announced)', () => {
-  /** One cell from Gamaliel's heart, focused from 0 and `minutes` in. */
-  const falling = (minutes: number): GameState => advanceTo(acted(advanceTo(lastCell('gamaliel'), 0), { type: 'beginFocus', habit: null, minutes: 25, at: 0 }), minutes * MIN);
+  /** One cell from Gamaliel's heart, nothing scouted, focused from 0 and `minutes` in. */
+  const falling = (minutes: number): GameState => advanceTo(acted(advanceTo({ ...lastCell('gamaliel'), scout: 'none' }, 0), { type: 'beginFocus', habit: null, minutes: 25, at: 0 }), minutes * MIN);
 
   it('stands where her heart was taken, and stays there, with the ticks, as the session runs on', () => {
     const fell = falling(2);

@@ -233,6 +233,7 @@ export function endFocus(ending: GameState, at: number): GameState {
     credited: s.trusted,
     breather: null,
     ...(s.from ? { from: s.from } : {}),
+    ...(s.half ? { half: s.half } : {}),
   };
   return honesty ? { ...ended, report } : settle(ended, report);
 }

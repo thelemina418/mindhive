@@ -16,7 +16,9 @@ import type { ByKind } from './hive-state';
  * walls her husks emptied; her husks that came and those that died on the
  * wax; the cells her husks took back, each with how many times (`lostTo`);
  * the champions trained, those the hive trained by itself, and their honey;
- * and the seconds soldiers harried a cell.
+ * the seconds soldiers harried a cell; and the reliquaries taken, the royal
+ * jelly their first takes paid and the honey their caches paid, and the
+ * royal jelly a first completion paid (spec 06, Between shells).
  */
 export interface Tally {
   readonly made: Num;
@@ -38,6 +40,10 @@ export interface Tally {
   readonly trainedByHive: number;
   readonly trainingHoney: Num;
   readonly harried: number;
+  readonly reliquaries: number;
+  readonly reliquaryJelly: number;
+  readonly reliquaryHoney: Num;
+  readonly completionJelly: number;
 }
 
 /** Nothing counted: a new attempt's tally. */
@@ -61,6 +67,10 @@ export const NO_TALLY: Tally = {
   trainedByHive: 0,
   trainingHoney: ZERO,
   harried: 0,
+  reliquaries: 0,
+  reliquaryJelly: 0,
+  reliquaryHoney: ZERO,
+  completionJelly: 0,
 };
 
 /** A tally `play` counts into over its steps, and freezes back. */

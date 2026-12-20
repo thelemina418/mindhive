@@ -41,13 +41,13 @@ describe('strike, take and recover (spec 02, The tended hive, Each step 4–6)',
     expect(held(s).length).toBeGreaterThan(held(start).length);
   });
 
-  it('stops when her heart is taken: later time changes nothing but the clock and credited time', () => {
-    const s = advance(lastCell('propylaia'), 1, 'focus');
+  it('with nothing scouted, stays fallen when her heart is taken, and later time gives her back no cell', () => {
+    const s = advance({ ...lastCell('propylaia'), scout: 'none' }, 1, 'focus');
     expect(fallen(s)).toBe(true);
     const later = advance(s, 3600, 'focus');
-    expect(later.map).toEqual(s.map);
-    expect(later.hive).toEqual(s.hive);
-    expect(later.honey.eq(s.honey)).toBe(true);
+    expect(fallen(later)).toBe(true);
+    expect(later.ladder.defeats).toEqual(s.ladder.defeats);
+    expect(Object.values(later.map.cells).filter((c) => c.side === 'shell')).toEqual([]);
     expect(later.credited).not.toEqual(s.credited);
   });
 

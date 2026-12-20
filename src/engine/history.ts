@@ -4,7 +4,7 @@
  * (ADR 0002).
  */
 import type { Planet } from './planets';
-import type { ReportStart } from './state';
+import type { FirstHalf, ReportStart } from './state';
 
 /** A breather in progress. Its length is fixed when it is taken. */
 export interface Breather {
@@ -60,9 +60,11 @@ export interface SessionReport extends SessionEntry {
   readonly planet: Planet;
   readonly breather: number | null;
   readonly from?: ReportStart;
+  readonly half?: FirstHalf;
 }
 
 /** A breather's end as shown: its entry, and the hive as it stood when it was taken (absent on a report from an older save). */
 export interface BreatherReport extends BreatherEntry {
   readonly from?: ReportStart;
+  readonly half?: FirstHalf;
 }

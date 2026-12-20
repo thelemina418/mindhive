@@ -5,28 +5,30 @@
  */
 import { PLANETS, type Planet } from './planets';
 import { activeHabits, habitById } from './habit-lookups';
-import { inBivouac, type GameState, type Habit } from './state';
+import type { GameState, Habit } from './state';
 
 /** Whether an active habit other than `except` is attuned to `planet`. */
 const holdsHabit = (state: GameState, planet: Planet, except?: string): boolean =>
   activeHabits(state).some((h) => h.planet === planet && h.id !== except);
 
+/** Whether a habit other than `except` is re-attuned on the Tree to `planet`, waiting for the swarm (ADR 0028). */
+const awaited = (state: GameState, planet: Planet, except?: string): boolean => Object.entries(state.attuning).some(([id, p]) => p === planet && id !== except);
+
 /**
- * Whether `planet` may take a habit now (ADR 0011, 0013): holding no other
- * habit (`except` is the habit taking it), and, outside the bivouac, having
- * held none since the bivouac was last left. In the bivouac, where a planet's
- * practice may change, any planet holding no other habit may (spec 06).
+ * Whether `planet` may take a habit now (ADR 0011, 0013, 0028): holding no
+ * other habit (`except` is the habit taking it), awaited by none re-attuned
+ * to it, and having held none since the last swarm.
  */
 const mayTake = (state: GameState, planet: Planet, except?: string): boolean =>
-  !holdsHabit(state, planet, except) && (inBivouac(state) || !state.heldSinceBivouac.includes(planet));
+  !holdsHabit(state, planet, except) && !awaited(state, planet, except) && !state.heldSinceSwarm.includes(planet);
 
-/** The planets holding an active habit, in Tree order: what `heldSinceBivouac` is as the bivouac is left. */
+/** The planets holding an active habit, in Tree order: what `heldSinceSwarm` is as the swarm arrives. */
 export const heldNow = (state: GameState): readonly Planet[] => PLANETS.filter((p) => holdsHabit(state, p));
 
 /**
  * The planets a new habit may be attuned to now (ADR 0011, 0013), in Tree
- * order, ☉ among them: a planet holding a habit never; and outside the
- * bivouac, only a planet that has held none since it.
+ * order, ☉ among them: a planet holding a habit never, nor one a habit is
+ * re-attuned to; only a planet that has held none since the last swarm.
  */
 export const attunablePlanets = (state: GameState): readonly Planet[] => PLANETS.filter((p) => mayTake(state, p));
 
@@ -36,27 +38,37 @@ export function mayRestore(state: GameState, id: string): boolean {
   return !!habit?.archived && mayTake(state, habit.planet, id);
 }
 
-/** `next` with `planet` recorded as having held a habit since the bivouac. In the bivouac the record waits for leaving it (`heldNow`). */
+/** `next` with `planet` recorded as having held a habit since the last swarm. */
 function attuned(next: GameState, planet: Planet | null): GameState {
-  if (inBivouac(next)) return next;
-  const held = planet && !next.heldSinceBivouac.includes(planet) ? [...next.heldSinceBivouac, planet] : next.heldSinceBivouac;
-  return { ...next, heldSinceBivouac: held };
+  const held = planet && !next.heldSinceSwarm.includes(planet) ? [...next.heldSinceSwarm, planet] : next.heldSinceSwarm;
+  return { ...next, heldSinceSwarm: held };
 }
 
-/** Whether habit `id` may move to `planet` now (ADR 0011): in the bivouac only, an active habit, and a planet holding no other. */
+/** The planet habit `id` is re-attuned to on the Tree, waiting for the swarm, or null. */
+export const attuningTo = (state: GameState, id: string): Planet | null => state.attuning[id] ?? null;
+
+/**
+ * Whether habit `id` may be re-attuned to `planet` now (ADR 0011, 0028): an
+ * active habit, and a planet holding no other habit and awaited by none;
+ * its own planet sets a waiting re-attunement aside. It moves at the swarm.
+ */
 export function mayReattune(state: GameState, id: string, planet: Planet): boolean {
   const habit = habitById(state, id);
-  return inBivouac(state) && habit?.archived === false && habit.planet !== planet && mayTake(state, planet, id);
+  if (habit?.archived !== false) return false;
+  if (habit.planet === planet) return state.attuning[id] !== undefined;
+  return state.attuning[id] !== planet && !holdsHabit(state, planet, id) && !awaited(state, planet, id);
 }
 
 /**
- * Moves habit `id` to `planet` (ADR 0011). Its history, intention and every
- * planet's time stay where they are (ADR 0002): only the sessions to come
- * level the new planet. Refused outside the bivouac (`mayReattune`).
+ * Re-attunes habit `id` to `planet` on the Tree (ADR 0028): it moves at the
+ * next swarm (`arrive`), and until then its sessions level the planet it is
+ * on. Its history, intention and every planet's time stay where they are
+ * (ADR 0002). Its own planet sets the waiting re-attunement aside.
  */
 export function reattuneHabit(state: GameState, id: string, planet: Planet): GameState {
   if (!mayReattune(state, id, planet)) return state;
-  return attuned({ ...state, habits: state.habits.map((h) => (h.id === id ? { ...h, planet } : h)) }, planet);
+  const { [id]: _was, ...rest } = state.attuning;
+  return { ...state, attuning: habitById(state, id)!.planet === planet ? rest : { ...rest, [id]: planet } };
 }
 
 /** The id `createHabit` will give the next habit made. */
@@ -120,7 +132,9 @@ export const mayArchive = (state: GameState, id: string): boolean => habitById(s
 export function archiveHabit(state: GameState, id: string): GameState {
   if (!mayArchive(state, id)) return state;
   const plan = state.plan.habit === id ? { ...state.plan, habit: null } : state.plan;
-  return attuned({ ...state, plan, habits: state.habits.map((h) => (h.id === id ? { ...h, archived: true } : h)) }, null);
+  // A re-attunement waiting for the swarm is set aside with the habit.
+  const { [id]: _waiting, ...attuning } = state.attuning;
+  return attuned({ ...state, plan, attuning, habits: state.habits.map((h) => (h.id === id ? { ...h, archived: true } : h)) }, null);
 }
 
 /**
