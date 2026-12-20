@@ -7286,3 +7286,26 @@ Checks: `npm run measure -- --record` and `-- --layout` passed. Not looked at by
 - **The scripted vows test** (`lilith-played.pace.test.ts`) now asserts only that each level-I vow lets Lilith fall without the Heart lost, and reports the figures. Unwalled's "far more" assertion went with it.
 
 **Pace** (`npm run test:pace`, seed 0, 3 files, 27 tests, 2:29 wall clock). The plain player takes no vow, so **no plain-player time moved**: Propylaia 1:26:11 through Shell 11 105:50:00 are #443's to the second. The same 12 tests fail, all pins left for #435 (the run.pace pins and `lilith-played`'s no-chandlery, 3:02:27). The new Vigil row of the scripted vows: no vow 3:07:47 (3 lost), Adamant I 3:31:19 (2), Ascesis I 3:28:29 (3), Vigil I 3:51:25 (13, scaffolds 20.2% of the honey made).
+
+### #445 The blessings as revised, and the 1-point talismans
+
+**Built**
+- **The blessings as revised** (spec 07, its revision and **Made exact by #445**): ☉ divides the warmth a held cell loses (`warmthKept`, `Glow` in `warmth.ts`), ☽ slows her husks' clock in a breather (`huskPace`, read by `flown`, the husk readout and the map), ☿ multiplies the cells an alarm step needs (`alarmStep`, `alarmSteps`, `alarmTop`). Iterum stays on harvest and Apertum on recovery; Corona and Examen now act on ☽'s husk pace. ADR 0022's **own** is built: a blessing's step counts ×1.5 (`TUNING.own`) in a focus session of its planet's habit (`ownPlanet`, `ownFactor`).
+- **Talismans** (ADR 0029, `talismans.ts`): a point at level 2 and every 3 levels (`TUNING.talismans`), `placeTalisman`, `moveTalisman`, `liftTalisman` (tending only), the area of a cell and its neighbours, stacking, own ×1.5, back to the hand when a husk takes the cell and at the swarm (an attempt field). Each planet's 1-point effect is read through one `Sway` (`sway.ts`) by play and by every readout: ☉ warmth, ♂ strike, ☽ her husks' take in a breather, ♄ her recovery, ☿ alarm cells, ♃ nursing, ♀ a comb asks a fifth fewer workers (`combAsksOn`, spec 04).
+- **On the screen**: the planet row's `◇ n` button arms a talisman; the map draws each one as its planet's glyph in the cell's corner, with the area in the light pencil; the Inspector reads `Talismans · ♂♂ strike ×1.2` and moves or lifts them; the planet card tells points, placed and the next level; the Grimoire's Talisman entry. The planet row is disclosed at the first talisman point.
+- **The plain player** places each planet's talismans at each tending (`src/pace/talismans.ts`): ☉ the Heart, ♂ the champion's post, ♄ and ☽ the first front wall, ☿ the front cell beside most of her cells, ♃ the warmest nursery, ♀ the held cell beside most deposits.
+- **Save v29**: `talismans: []`, checked by `talismansFit`.
+
+**Improvised**
+- **Own** was built with the talismans, for the blessings too.
+- **Talisman points disclose the planet row**, so it appears at ☉ level 2 (about 2h).
+- **☉'s talisman** multiplies its cells' warmth without passing it on; **♂'s** multiplies the warmth of an edge for the strike.
+- **☽'s talisman** acts only in a breather, so it gets no own (no session runs in one).
+- **♀'s fifth fewer** is linear in the talismans on the cell, rounded up and never below 1 worker.
+- **♃ with no nursery, ♀ with no deposit beside a held cell** keep their points in hand for the plain player.
+- **The talisman glyph** is a mark, not a number: DESIGN.md's Four Numbers Rule notes it, and the numbers tests leave `text.talisman` out.
+- **No drag**: a talisman is moved by the Inspector's Move button, then a cell. A talisman from the hand stays armed after placing, until Escape or none is left.
+- **On a cell** the talisman line is the second line when nothing else is, otherwise a fact after the warmth.
+- **The planet card's talisman line** is hidden for ♄ and ☽ on a shell without husks.
+
+**Pace** (`npm run test:pace`, seed 0, 3 files, 27 tests). The plain player now has blessings that bite and places talismans, so almost every time fell: Propylaia 1:26:11 → 1:26:00, Lilith 4:04:18 → 3:54:05, Gamaliel 7:30:00 → 7:10:37, Samael 11:24:20 → 10:48:48, A'arab 15:48:35 → 15:12:19, Thagirion 21:21:25 → 20:25:52, Golachab 30:00:00 → 28:39:55, Gha'agsheblah 37:18:03 → 35:33:26, Choronzon 49:33:49 → 46:37:21, Ghagiel 83:55:10 → 80:38:55, Thaumiel 98:20:00 → 93:20:00, Shell 11 105:50:00 → 100:57:04 (0.60× Thaumiel). Satariel rose, 61:03:13 → 64:53:57; the burst now misses Satariel only. 13 tests fail, all pins left for #435: #444's 12 and run.pace's flicker pin, now flickering on Propylaia (4 cells taken around 1:16–1:19 and read lost at 1:26:00, her fall, so likely the swarm's artefact), Lilith, Thagirion and Shell 11. The scripted Lilith: reference 3:02:42, no chandlery 3:03:56, Adamant I 3:33:20, Vigil I 3:41:11, Ascesis I 3:17:46.

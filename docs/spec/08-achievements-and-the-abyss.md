@@ -1,6 +1,6 @@
 # 08: Achievements and the Abyss (framework)
 
-*Revised on 2026-12-19 (#425, spec 07 **Blessings and talismans**): Corona and Examen act on ☽'s revised rate, her husks' rate during a breather ÷, where they acted on the breather's rate. Not built.*
+*Revised on 2026-12-19 (#425, spec 07 **Blessings and talismans**): Corona and Examen act on ☽'s revised rate, her husks' rate during a breather ÷, where they acted on the breather's rate. Built by #445 (`huskPace`).*
 
 *A framework: the structure and guardrails are fixed, the numbers and concrete kinds open. Made exact just before it is built (`00-overview.md`).*
 
