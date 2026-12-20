@@ -46,8 +46,8 @@ function play(planetTime: GameState['planetTime'] = {}) {
 
 const text = (el: Element | null | undefined) => el?.textContent?.replace(/\s+/g, ' ').trim();
 const row = (root: Element) => root.querySelector('[aria-label="Planets"]');
-const planets = (root: Element) => [...(row(root)?.querySelectorAll('button') ?? [])].map((b) => text(b));
-const marked = (root: Element) => [...(row(root)?.querySelectorAll('button') ?? [])].filter((b) => b.hasAttribute('data-habit')).map((b) => text(b));
+const planets = (root: Element) => [...(row(root)?.querySelectorAll('button.planet') ?? [])].map((b) => text(b));
+const marked = (root: Element) => [...(row(root)?.querySelectorAll('button.planet') ?? [])].filter((b) => b.hasAttribute('data-habit')).map((b) => text(b));
 const reportLines = (root: Element) => [...(root.querySelector('[aria-label="Return report"]')?.querySelectorAll('.report-line') ?? [])].map((p) => text(p));
 const inspector = (root: Element) => inspectorText(root) ?? [];
 
@@ -70,25 +70,25 @@ describe('the planet row (spec 07, UI)', () => {
     expect(row(app.root)).toBeNull();
   });
 
-  it('appears when a session grants the first option, seven planets in Tree order, the next session’s habit planet marked', () => {
-    const app = play({ Sun: SUN_3 - 2 * 60, Moon: 600 });
+  it('appears when a session grants the first option (☉’s first talisman point, at level 2), seven planets in Tree order, the next session’s habit planet marked', () => {
+    const app = play({ Sun: 2 * 3600 - 2 * 60, Moon: 600 });
     app.host.dispatch({ type: 'beginFocus', habit: 'h1', minutes: 25, at: 0 });
     app.pass(MIN);
     expect(row(app.root)).toBeNull();
     app.pass(2 * MIN);
-    expect(planets(app.root)).toEqual(['♄ 0', '♃ 0', '♂ 0', '☉ 3', '♀ 0', '☿ 0', '☽ 0']);
+    expect(planets(app.root)).toEqual(['♄ 0', '♃ 0', '♂ 0', '☉ 2', '♀ 0', '☿ 0', '☽ 0']);
     expect(marked(app.root)).toEqual(['☽ 0']);
   });
 
   it('a click on a planet fills the Inspector with its card: its level, its hours against the next level’s, what it has granted and its next', () => {
     const app = play({ Sun: 6 * 3600, Moon: 4.5 * 3600 });
-    row(app.root)!.querySelectorAll('button')[3]!.click();
+    row(app.root)!.querySelectorAll<HTMLButtonElement>('button.planet')[3]!.click();
     app.draw();
-    expect(inspector(app.root)).toEqual(['Sun · level 3 · no habit', 'To level 4 · 6 / 9 h', 'Blessing · harvest ×1.03', 'Next · level 6 · propolis +1', 'Granted · propolis +1 from level 3']);
+    expect(inspector(app.root)).toEqual(['Sun · level 3 · no habit', 'To level 4 · 6 / 9 h', 'Blessing · warmth ×1.03', 'Next · level 6 · propolis +1', 'Talismans · 0 of 1 placed · next at level 5 · each warmth ×1.05 on its cell and beside it', 'Granted · propolis +1 from level 3']);
     // The planet's symbol on the plate, and behind the card: drawing only, the heading names it.
     expect([...app.root.querySelectorAll('.inspector[data-side="planet"] :is(.plate, .ghost)[aria-hidden="true"]')].map((e) => e.textContent)).toEqual(['☉', '☉']);
     expect(app.root.querySelector<HTMLElement>('.inspector .meter i')!.style.width).toBe('66.7%');
-    row(app.root)!.querySelectorAll('button')[6]!.click();
+    row(app.root)!.querySelectorAll<HTMLButtonElement>('button.planet')[6]!.click();
     app.draw();
     expect(inspector(app.root)).toEqual(['Moon · level 3 · habit Writing', 'To level 4 · 4.5 / 5 h', 'Blessing · breathers ×1.06', 'Next · level 4 · propolis +1']);
     // A planet offers nothing to do: the Inspector's cell actions stay off it.
@@ -97,7 +97,7 @@ describe('the planet row (spec 07, UI)', () => {
 
   it('reads ♂’s level 1 as room for a champion, from the planet’s Inspector to the buildings panel’s champions', () => {
     const app = play({ Mars: 0.5 * 3600 });
-    row(app.root)!.querySelectorAll('button')[2]!.click();
+    row(app.root)!.querySelectorAll<HTMLButtonElement>('button.planet')[2]!.click();
     app.draw();
     expect(inspector(app.root)).toContain('Granted · room for a champion from level 1');
     expect(app.root.querySelector('[aria-label="Front"] .mark-row.champions')?.getAttribute('aria-label')).toContain('Champions · 0 of 1');

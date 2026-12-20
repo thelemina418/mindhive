@@ -85,16 +85,16 @@ describe('the build-up order (spec 04, The tended hive, Orders and Levels)', () 
 
 describe('a nursery at work (spec 04, The tended hive, Building kinds)', () => {
   it('has room for 3 nurses a level, who quicken the hatching by its cell’s warmth', () => {
-    // 50 minutes saved: 1,-1 is at level 3 (warmth 0.97), 1,0 at level 2 (0.93).
+    // 50 minutes saved: 1,-1 is at level 3 (it loses 0.03), 1,0 at level 2 (0.07), each loss ÷ 1.01 under ☉'s level 1 (#425): warmth 0.9703 and 0.9307.
     const s = saved();
     const warm = acted(placed(s, [['nursery', '1,-1']], 50 * MIN), { type: 'moveBees', caste: 'nurses', bees: 3, at: 50 * MIN });
     expect(room(warm).nurses).toBe(3);
     expect(permits(warm, { type: 'moveBees', caste: 'nurses', bees: 1 })).toEqual({ refused: true });
-    // (1 + 3 × 0.97) ÷ 300 a second: 46.92 an hour.
-    expect(hatchingNow(warm) * 3600).toBeCloseTo(46.92, 6);
+    // (1 + 3 × 0.9703) ÷ 300 a second: 46.93 an hour.
+    expect(hatchingNow(warm) * 3600).toBeCloseTo(46.930693069, 6);
     const cooler = acted(placed(s, [['nursery', '1,0']], 50 * MIN), { type: 'moveBees', caste: 'nurses', bees: 3, at: 50 * MIN });
-    // (1 + 3 × 0.93) ÷ 300: 45.48 an hour.
-    expect(hatchingNow(cooler) * 3600).toBeCloseTo(45.48, 6);
+    // (1 + 3 × 0.9307) ÷ 300: 45.50 an hour.
+    expect(hatchingNow(cooler) * 3600).toBeCloseTo(45.504950495, 6);
   });
 
   it('fills with new bees, nurses first, as it gives room', () => {
@@ -116,7 +116,8 @@ describe('a lodge at work (spec 04, The tended hive, Building kinds)', () => {
     const s = acted(placed(alsoHeld(saved(), '2,0', '2,-1', '1,1', '2,-2'), [['lodge', '1,-1']], 50 * MIN), { type: 'moveBees', caste: 'builders', bees: 4, at: 50 * MIN });
     expect(room(s).builders).toBe(8);
     expect(bees(s).builders).toBe(8);
-    // The hive's own four at 1 a second, the lodge's four at its warmth, 0.97.
-    expect(buildersNow(s).map((p) => p.rate)).toEqual([1, 1, 1, 1, 0.97, 0.97, 0.97, 0.97]);
+    // The hive's own four at 1 a second, the lodge's four at its warmth, 1 − 0.03 ÷ 1.01 under ☉'s level 1.
+    const w = 1 - 0.03 / 1.01;
+    expect(buildersNow(s).map((p) => p.rate)).toEqual([1, 1, 1, 1, w, w, w, w]);
   });
 });

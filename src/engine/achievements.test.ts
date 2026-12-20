@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { achievementReadout, achievementsHeld, advance, returnReport, advanceTo, breatherRate, cellHoneyRate, HEART, honeyRate, initialState, shellRecoveryOn, strengthReadout, strikes, type Deeds, type Defeat, type GameState, type ShellId, type Vows, TUNING } from './engine';
+import { achievementReadout, achievementsHeld, advance, returnReport, advanceTo, breatherRate, huskPace, cellHoneyRate, HEART, honeyRate, initialState, shellRecoveryOn, strengthReadout, strikes, type Deeds, type Defeat, type GameState, type ShellId, type Vows, TUNING } from './engine';
 import { acted, habited } from './cadence.test-helper';
 import { broodOf, crafted, lastCell } from './ground.test-helper';
 import { D } from './num';
@@ -133,15 +133,16 @@ describe('each achievement multiplies its one rate ×1.05, and the readout agree
     expect(held.played).toBeCloseTo(held.read);
   });
 
-  it('Corona: the breather’s rate', () => {
+  it('Corona: her husks’ rate during a breather ÷ (#425; it was the breather’s rate)', () => {
     const breathing = (state: GameState): GameState => {
       const ended = acted(advanceTo(focused(state), 50 * MIN), { type: 'endFocus', at: 50 * MIN }, { type: 'dismiss', at: 50 * MIN });
       return acted(ended, { type: 'takeBreather', at: 50 * MIN });
     };
     const held = breathing(withDefeats(CORONA));
-    expect(breatherRate(breathing(habited()))).toBe(2);
-    expect(breatherRate(held)).toBeCloseTo(2.1);
-    expect(advance(held, 100, 'breather').hive.played - held.hive.played).toBe(210);
+    expect(breatherRate(held)).toBe(2);
+    expect(huskPace(breathing(habited()))).toBe(1);
+    expect(huskPace(held)).toBeCloseTo(1 / 1.05);
+    expect(advance(held, 100, 'breather').hive.played - held.hive.played).toBe(200);
     expect(honeyRate(withDefeats(CORONA)).toNumber()).toBe(honeyRate(habited()).toNumber());
   });
 });
@@ -202,9 +203,10 @@ describe('the built save’s deeds award their achievements (spec 08, The achiev
     expect(achievementsHeld(carrying({ abyssCrossed: true, vowsFulfilled: ['Wards'] }, withDefeats([...VOTUM, ...TRANSITUS])))).toEqual(['votum', 'transitus']);
   });
 
-  it('Examen: the breather’s rate; Opus: honey from deposits; Apertum: the shell’s recovery ÷', () => {
+  it('Examen: her husks’ rate during a breather ÷; Opus: honey from deposits; Apertum: the shell’s recovery ÷', () => {
     const plain = habited();
-    expect(breatherRate(carrying({ swarms: 1 }))).toBeCloseTo(2.1);
+    const examen = carrying({ swarms: 1 });
+    expect(huskPace({ ...examen, session: { ...examen.session, mode: 'breather' } })).toBeCloseTo(1 / 1.05);
     // A held ×4 deposit beside the Heart's ring, with bees for every post.
     const ground = crafted({ '2,0': { side: 'hive', yield: 4, hold: D(100) } }, 400);
     const opus = carrying({ stonesMade: 1 }, ground);

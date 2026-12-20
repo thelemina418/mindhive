@@ -30,10 +30,10 @@ describe('what one bee does with a kind’s levels (#412, item 3)', () => {
     expect([perBee(s, 'foragers', 0), perBee(s, 'foragers', 1)]).toEqual([0.1, 0.1 * 1.05]);
   });
 
-  it('foragers: counts ☉’s blessing, which every cell’s worth takes', () => {
+  it('foragers: no longer counts ☉’s blessing, which acts on warmth (#425)', () => {
     const s = { ...firstTending(), planetTime: { Sun: 3 * 3600 } };
     expect(rateFactor(s, 'Sun')).toBeGreaterThan(1);
-    expect(perBee(s, 'foragers', 0)).toBeCloseTo(0.1 * rateFactor(s, 'Sun'), 12);
+    expect(perBee(s, 'foragers', 0)).toBeCloseTo(0.1, 12);
     const { before, after } = aSecond(s, null);
     expect(after.honey.sub(before.honey).toNumber() / 6).toBeCloseTo(perBee(s, 'foragers', 0), 12);
   });

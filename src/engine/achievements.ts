@@ -16,7 +16,7 @@ import type { Deeds, GameState } from './state';
 export type AchievementId = 'votum' | 'triplex' | 'iterum' | 'transitus' | 'corona' | 'examen' | 'opus' | 'apertum';
 
 /** A rate a blessing or an achievement multiplies, as its readouts name it (`BLESSING_EFFECT`). */
-export type Rate = 'harvest' | 'breathers' | 'expansion' | 'deposits' | 'strike' | 'hatching' | 'wax';
+export type Rate = 'harvest' | 'warmth' | 'breathers' | 'alarm' | 'expansion' | 'deposits' | 'strike' | 'hatching' | 'wax';
 
 /** A row of `TUNING.achievements`: the achievement, the one rate it multiplies and by how much. */
 export interface AchievementRow {

@@ -45,19 +45,22 @@ export function startToHer(shell: Shell): number {
   return start;
 }
 
+/** Her alarm's steps for `cells` nearer her heart than the hive began, each step needing `step` cells (☿'s blessing, spec 07 as revised), whole steps only. */
+export const alarmSteps = (cells: number, step: number): number => Math.floor(Math.max(0, cells) / step + SLACK);
+
 /**
- * Her alarm (spec 02, Push back): a step for each cell the hive has come
- * nearer her heart, along the ground, than it began, starting `vowAlarm`
- * steps higher under Vigil (spec 06, Vows in levels); it falls only when
- * she takes that ground back, since it is read from the ground held. A
- * shell that sends no husks has none.
+ * Her alarm (spec 02, Push back): a step for each `step` cells the hive has
+ * come nearer her heart, along the ground, than it began (one cell without
+ * ☿'s blessing), starting `vowAlarm` steps higher under Vigil (spec 06, Vows
+ * in levels); it falls only when she takes that ground back, since it is
+ * read from the ground held. A shell that sends no husks has none.
  */
-export function alarmOf(shell: Shell, cells: Cells, vows: Vows): number {
+export function alarmOf(shell: Shell, cells: Cells, vows: Vows, step = 1): number {
   if (shell.husks === null) return 0;
   const heart = heartOf(shell);
   let nearest = Infinity;
   for (const [key, cell] of Object.entries(cells)) if (cell.side === 'hive' && key !== heart) nearest = Math.min(nearest, distance(shell, key, heart));
-  return Math.max(0, startToHer(shell) - nearest) + vowAlarm(vows);
+  return alarmSteps(startToHer(shell) - nearest, step) + vowAlarm(vows);
 }
 
 /** The seconds between her husks at `alarm`: `every × quicken^alarm`. */
@@ -122,17 +125,17 @@ export function layersOn(front: readonly string[], walls: CellWalls, workers: nu
 /** The workers laying in `laying`. */
 export const layersIn = (laying: readonly Laying[]): number => laying.reduce((n, l) => n + l.layers, 0);
 
-/** The wax one cell's layers lay a second: each `perWorker` (`waxPerWorker`) × its cell's warmth. */
-export const layRate = (l: Laying, warmth: Warmth, perWorker: number): number => l.layers * perWorker * warmthAt(warmth, l.key);
+/** The wax one cell's layers lay a second: each `perWorker` (`waxPerWorker`) × its cell's warmth, × `more` there (♄'s talismans, spec 07). */
+export const layRate = (l: Laying, warmth: Warmth, perWorker: number, more: (key: string) => number = () => 1): number => l.layers * perWorker * warmthAt(warmth, l.key) * more(l.key);
 
 /** `walls` with a second's wax laid by `laying` on the cells still held, each up to its scaffolded walls. */
-export function laid(walls: CellWalls, laying: readonly Laying[], cells: Cells, warmth: Warmth, perWorker: number): CellWalls {
+export function laid(walls: CellWalls, laying: readonly Laying[], cells: Cells, warmth: Warmth, perWorker: number, more?: (key: string) => number): CellWalls {
   if (laying.length === 0) return walls;
   const out: Record<string, Walls> = { ...walls };
   for (const l of laying) {
     if (cells[l.key]?.side !== 'hive') continue;
     const w = wallsOn(out, l.key);
-    out[l.key] = { ...w, wax: Math.min(w.scaffolds * TUNING.wax.wall, w.wax + layRate(l, warmth, perWorker)) };
+    out[l.key] = { ...w, wax: Math.min(w.scaffolds * TUNING.wax.wall, w.wax + layRate(l, warmth, perWorker, more)) };
   }
   return out;
 }
@@ -166,15 +169,15 @@ export function scaffolded(husks: Husks, front: readonly string[], walls: CellWa
   return { walls: out, honey, spent, raised };
 }
 
-/** Her husks after one second (spec 02, Push back, Husks): the next counted down, one sent at `alarm` toward `target` (the front's first by wax, if any) when due, and the husks that arrive this second, each with the cell it flew to. */
-export function flown(shell: Shell, husks: HerHusks, table: Husks, alarm: number, target: string | undefined): { husks: HerHusks; arriving: string[] } {
-  let next = husks.next - 1;
+/** Her husks after one second (spec 02, Push back, Husks): the next counted down by `pace` (her clock, ÷ ☽'s factor in a breather), one sent at `alarm` toward `target` (the front's first by wax, if any) when due, and the husks that arrive this second, each with the cell it flew to. */
+export function flown(shell: Shell, husks: HerHusks, table: Husks, alarm: number, target: string | undefined, pace = 1): { husks: HerHusks; arriving: string[] } {
+  let next = husks.next - pace;
   const flying = [...husks.flying];
   if (next <= 0) {
     next += huskEvery(table, alarm);
     if (target !== undefined) flying.push({ target, left: Math.max(1, Math.round(table.fly * distance(shell, heartOf(shell), target))) });
   }
-  const moved = flying.map((h) => ({ ...h, left: h.left - 1 }));
+  const moved = flying.map((h) => ({ ...h, left: h.left - pace }));
   return { husks: { next, flying: moved.filter((h) => h.left > 0) }, arriving: moved.filter((h) => h.left <= 0).map((h) => h.target) };
 }
 

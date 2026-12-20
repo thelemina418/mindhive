@@ -56,7 +56,7 @@ describe('version 28 of the save: vows in levels, Vigil for Unwalled (spec 06, V
   it('round-trips vows at their levels', () => {
     const state = { ...onSamael(), vows: { adamant: 2 }, nextVows: { adamant: 3, vigil: 2 } };
     const store = createSaveStore(fakeStorage());
-    expect(SAVE_VERSION).toBe(28);
+    expect(SAVE_VERSION).toBeGreaterThanOrEqual(28);
     expect(store.importText(store.exportText(state))).toEqual({ ok: true, state });
   });
 

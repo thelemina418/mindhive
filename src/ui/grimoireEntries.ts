@@ -309,7 +309,7 @@ export const ENTRIES: Readonly<Record<Concept, Entry>> = {
   },
   Breather: {
     title: 'Breather',
-    body: [`A session of at least ${TUNING.banking.minCredited / 60} credited minutes banks one breather. Take it and step away from the screen: the hive plays ×${TUNING.breather} as fast while it runs, faster with ☽’s blessing. It ends by itself. One is banked at a time; a newer one replaces it.`],
+    body: [`A session of at least ${TUNING.banking.minCredited / 60} credited minutes banks one breather. Take it and step away from the screen: the hive plays ×${TUNING.breather} as fast while it runs, every breather alike, and ☽’s blessing slows her husks in it. It ends by itself. One is banked at a time; a newer one replaces it.`],
   },
   Habit: {
     title: 'Habit',
@@ -325,15 +325,21 @@ export const ENTRIES: Readonly<Record<Concept, Entry>> = {
   Blessing: {
     title: 'Blessing',
     body: [
-      `Each planet also blesses the hive, always, in its domain: one rate, raised by ${percent(TUNING.blessings.Sun)}% of itself for each of ☉’s levels and ${percent(TUNING.blessings.Moon)}% for each level of every other planet. It acts from the first level. Nothing is chosen and nothing is spent.`,
+      `Each planet blesses the hive, always: one rate, ${percent(TUNING.blessings.Sun)}% a level of ☉’s and ${percent(TUNING.blessings.Moon)}% a level of any other planet’s, half again in its own habit’s session. Nothing is chosen or spent.`,
       blessingRates(true),
+    ],
+  },
+  Talisman: {
+    title: 'Talisman',
+    body: [
+      `A planet’s mark, placed on a held cell in tending: its first point at level ${TUNING.talismans.first}, one more every ${TUNING.talismans.every} levels. It acts on its cell and the cells beside it, ${TUNING.talismans.step}× its planet’s step, more in its habit’s session, and talismans stack. Arm one in the planet row, then click a cell; move or lift it from the cell. It goes back to its planet when a husk takes the cell, and at the swarm.`,
     ],
   },
 };
 
 /** The Blessing entry's rates, ♄'s wax among them only where `wax` is shown (#346: nothing of wax on a shell whose heart sends no husks). */
 function blessingRates(wax: boolean): string {
-  return `Harvest (☉): the honey each worker makes. Breathers (☽): how fast the hive plays in one. Expansion (☿): the shell’s recovery, divided. Deposits (♀): the honey made on them. Strike (♂): each soldier’s. Hatching (♃): the brood’s growth.${wax ? ' Wax (♄): each worker’s laying.' : ''}`;
+  return `Warmth (☉): less lost a cell. ${wax ? 'Breathers (☽): her husks slower in one. Alarm (☿): more cells a step. ' : ''}Deposits (♀): the honey made on them. Strike (♂): each soldier’s. Hatching (♃): the brood’s growth.${wax ? ' Wax (♄): each worker’s laying.' : ''}`;
 }
 
 /** `concept`'s entry as `state` shows it: the Blessing's without ♄'s wax where nothing of wax is shown. */

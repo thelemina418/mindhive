@@ -276,6 +276,14 @@ export const TUNING = {
    * workers' room. The same on every shell.
    */
   comb: { asks: 5, dearer: 2, honey: 2, room: 2 },
+  /**
+   * Talismans (spec 07, Talismans, *proposed*): a planet's first point at
+   * level `first`, one more every `every` levels after (2, 5, 8, 11…). A
+   * 1-point talisman is `step` × its planet's blessing step on its cell and
+   * the cells beside it, stacking; ♀'s instead asks `venus` fewer of a comb
+   * level's workers for each (spec 04, ♀), never below 1.
+   */
+  talismans: { first: 2, every: 3, step: 5, venus: 0.2 },
   /** The nurse (spec 02, The tended hive, Each step 1): each adds `hatch` bees/s to the hatching, at its nursery's warmth, before the brood's strength, Quickening, Ascesis and ♃'s blessing multiply it. */
   nurse: { hatch: 1 / 300 },
   /** The propolis (spec 04, The tended hive; spec 07): the base of the one budget of points buildings and sites may cost in all, beside the points bought and the planets' points. */
@@ -296,6 +304,8 @@ export const TUNING = {
     { planet: 'Sun', level: 8, grant: { type: 'propolis', propolis: 1 } },
     { planet: 'Saturn', level: 5, grant: { type: 'propolis', propolis: 1 } },
   ] as readonly Option[],
+  /** A blessing's step, and its talismans', × this during a focus session of its planet's habit (ADR 0022, *provisional*). */
+  own: 1.5,
   /**
    * The blessings (spec 07, Settled): each planet's factor is
    * `1 + step × level` on the one rate it acts on (`blessings.ts`).

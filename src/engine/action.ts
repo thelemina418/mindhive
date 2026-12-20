@@ -69,6 +69,12 @@ export type Action =
   | { readonly type: 'unorderLevel'; readonly cell: string; readonly at: number }
   /** The comb on the held deposit `cell` raised a level, its workers given up on the spot (spec 04, Combs and propolis). */
   | { readonly type: 'raiseComb'; readonly cell: string; readonly at: number }
+  /** A 1-point talisman of `planet` placed on the held cell `cell`, from its planet's points in hand (spec 07, Talismans). */
+  | { readonly type: 'placeTalisman'; readonly planet: Planet; readonly cell: string; readonly at: number }
+  /** One of `planet`'s talismans moved from `from` to the held cell `to`, at no cost. */
+  | { readonly type: 'moveTalisman'; readonly planet: Planet; readonly from: string; readonly to: string; readonly at: number }
+  /** One of `planet`'s talismans on `cell` taken back to its planet's hand. */
+  | { readonly type: 'liftTalisman'; readonly planet: Planet; readonly cell: string; readonly at: number }
   /** The champions' training tick box: whether the hive trains champions by itself in a session. */
   | { readonly type: 'setTraining'; readonly on: boolean; readonly at: number }
   /** Walls to keep (spec 04, The tended hive, Orders): on each of the hive's cells of the front, every wall a cell can hold (`'all'`, the tick box) or a number. */

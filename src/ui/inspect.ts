@@ -10,7 +10,7 @@
  * card is `inspectPlanet.ts`; the table of what each kind of cell shows is in
  * `docs/build-log.md` (#382).
  */
-import { alarmReadout, bees, combLine, combOf, heldDeposit, buildingLevel, buildersNow, cellHoneyRate, cellRoom, depthOf, eliteAt, fallsIn, frontWalls, frontWord, fullShellHold, hatchingNow, HEART, heartOf, hiveFront, honeyRate, levelIn, mendingOf, MOST_LEVELS, nextBee, propolisOf, propolisWord, posts, reliquaryLine, POWER_NAMES, QUEEN_POWERS, scattered, shellOf, shellRecoveryOn, showsJelly, siteWaits, strikePlanOf, strikes, TOP_LEVEL, TUNING, warmth, warmthAt, type BuildingKind, type EliteKind, type GameState } from '../engine/engine';
+import { PLANETS, PLANET_SYMBOL, talismanEffect, talismansOn, alarmReadout, bees, combLine, combOf, heldDeposit, buildingLevel, buildersNow, cellHoneyRate, cellRoom, depthOf, eliteAt, fallsIn, frontWalls, frontWord, fullShellHold, hatchingNow, HEART, heartOf, hiveFront, honeyRate, levelIn, mendingOf, MOST_LEVELS, nextBee, propolisOf, propolisWord, posts, reliquaryLine, POWER_NAMES, QUEEN_POWERS, scattered, shellOf, shellRecoveryOn, showsJelly, siteWaits, strikePlanOf, strikes, TOP_LEVEL, TUNING, warmth, warmthAt, type BuildingKind, type EliteKind, type GameState } from '../engine/engine';
 import { fmt, fmtRate, perSecond } from '../engine/num';
 
 /** A label and its value: one fact (`Strike` · `21/s`), or the card's second line. A fact that is all words has no value (`won’t fall`). */
@@ -199,6 +199,16 @@ function heldFacts(state: GameState, key: string): Row[] {
   return out;
 }
 
+/** The talismans on a held cell (spec 07, Talismans): each planet's, a symbol for each, with what they do on its area together (`Talismans` · `♂♂ strike ×1.2`); null with none. */
+function talismanRow(state: GameState, key: string): Row | null {
+  const on = talismansOn(state.talismans, key);
+  const charms = PLANETS.flatMap((p) => {
+    const n = on.filter((t) => t.planet === p).length;
+    return n === 0 ? [] : [`${PLANET_SYMBOL[p].repeat(n)} ${talismanEffect(state, p, n)}`];
+  });
+  return charms.length === 0 ? null : { label: 'Talismans', value: charms.join(' · ') };
+}
+
 /** A count of seconds as `m:ss`, or `h:mm:ss` from an hour. */
 function clock(seconds: number): string {
   const h = Math.floor(seconds / 3600);
@@ -274,7 +284,12 @@ export function inspection(state: GameState, key: string): Readout {
   const head = { title, note, under: under(state, key, title) };
   const side = sideOf(state, key);
   if (side === 'shell') return { ...head, lead: holdLead(state, key), facts: herFacts(state, key).slice(0, 4), more: second(state, key) };
-  return { ...head, lead: side === 'heart' ? hatchingLead(state) : levelLead(state, key), facts: heldFacts(state, key).slice(0, 4), more: second(state, key) };
+  // Its talismans are the second line where nothing else is; else a fact after its warmth.
+  const more = second(state, key);
+  const charms = talismanRow(state, key);
+  const facts = heldFacts(state, key);
+  if (charms !== null && more !== null) facts.splice(key === HEART ? 0 : 1, 0, charms);
+  return { ...head, lead: side === 'heart' ? hatchingLead(state) : levelLead(state, key), facts: facts.slice(0, 4), more: more ?? charms };
 }
 
 /** The Inspector's card for a cell as lines (`readoutLines`): everything it shows, in words. */

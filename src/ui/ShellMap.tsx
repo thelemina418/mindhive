@@ -21,7 +21,8 @@
  * Inspector reads (pointed at, focused, or selected) shows its strike: an
  * arrow across each edge striking it, or striking out of it (`Arrows`; ADR
  * 0025); a building there, a lighter ring round each cell it acts on
- * (`affects`). A touch never points. A row of the panel pointed at rings
+ * (`affects`), and round each cell beside its talismans, their area (spec
+ * 07, Talismans); a talisman armed, round the pointed cell's area. A touch never points. A row of the panel pointed at rings
  * the cells it acts on (`cellsOf`, #369): the same ring, with no tail.
  * A tick on the session's line pointed at, focused or pinned rings the cell
  * that changed hands in ink (`tickCell`, `ChangeRing`; #400).
@@ -43,7 +44,7 @@
  */
 import type { Signal } from '@preact/signals';
 import { useEffect, useRef } from 'preact/hooks';
-import { affects, depthOf, HEART, heartOf, mapCells, shellOf, type BuildingKind, type GameState, type Shell } from '../engine/engine';
+import { affects, areaOf, depthOf, HEART, heartOf, mapCells, shellOf, type BuildingKind, type GameState, type Shell } from '../engine/engine';
 import { Arrows, strikesAt } from './Arrows';
 import { workOf, type Work } from './work';
 import { BeeMarks } from './BeeMarks';
@@ -101,9 +102,11 @@ export interface ShellMapProps {
   tickCell?: Signal<string | null>;
   /** The kind the buildings panel has armed to place, or null: the pointed cell previews what it would act on. */
   armed?: BuildingKind | null;
+  /** Whether a talisman is armed to place or move: the pointed cell previews the area it would act on (spec 07, Talismans). */
+  charmed?: boolean;
 }
 
-export function ShellMap({ state, selected, wall, onCell = (key) => (selected.value = key), viewport, pointing, carries, onCarry, armed = null, tickCell }: ShellMapProps) {
+export function ShellMap({ state, selected, wall, onCell = (key) => (selected.value = key), viewport, pointing, carries, onCarry, armed = null, charmed = false, tickCell }: ShellMapProps) {
   const now = wall();
   const swarmRef = useRef<Swarm | null>(null);
   const swarm = (swarmRef.current = settle(swarmRef.current, state, now / 1000));
@@ -159,7 +162,11 @@ export function ShellMap({ state, selected, wall, onCell = (key) => (selected.va
   const inspected = previewed ?? (selected.value !== null && cells[selected.value] ? selected.value : null);
   // With a kind armed to place, the pointed cell marks what that kind would act on from it (#302, #303); else the Inspector's cell marks what its building acts on. Its strike is the arrows'.
   const standing = inspected === null ? undefined : state.buildings[inspected];
-  const marked = armed && previewed ? affects(state, armed, previewed) : inspected === null || standing === undefined ? [] : affects(state, standing, inspected).filter((key) => key !== inspected);
+  // A talisman armed, the pointed cell's area; else the Inspector's cell's talismans' area, beside its building's.
+  const area = (key: string): string[] => areaOf(shell, key).filter((k) => k !== key && cells[k]);
+  const charms = inspected !== null && state.talismans.some((t) => t.cell === inspected) ? area(inspected) : [];
+  const marked =
+    armed && previewed ? affects(state, armed, previewed) : charmed && previewed ? area(previewed) : inspected === null || standing === undefined ? charms : [...new Set([...affects(state, standing, inspected).filter((key) => key !== inspected), ...charms])];
   return (
     <>
       <svg

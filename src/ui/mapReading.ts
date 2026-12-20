@@ -23,12 +23,15 @@ import {
   neighbours,
   rallyInEffect,
   shellOf,
-  startToHer,
   stepShare,
   TOP_LEVEL,
   strikePlanOf,
   TUNING,
-  vowAlarm,
+  huskPace,
+  PLANETS,
+  PLANET_SYMBOL,
+  type Planet,
+  alarmTop,
   warmth,
   warmthAt,
   type BuildingKind,
@@ -67,6 +70,8 @@ export interface CellReading {
   readonly comb: number | null;
   /** A reliquary not yet taken this attempt (spec 06, Between shells): what taking it pays, royal jelly on its first take ever, else honey; null elsewhere. */
   readonly reliquary: 'jelly' | 'honey' | null;
+  /** The planet of each talisman on it, in Tree order (spec 07, Talismans); none on hers. */
+  readonly talismans: readonly Planet[];
   readonly rally: boolean;
   /** Whether the rally marker here is quiet: the aim is not rally, so it steers nothing (ADR 0025). */
   readonly rallyQuiet: boolean;
@@ -145,6 +150,7 @@ export function readMap(state: GameState, still = false): MapReading {
   const struck = new Map(plan.front.map((c) => [c.key, c]));
   const rally = rallyInEffect(state);
   const flying = shell.husks === null ? [] : state.husks.flying;
+  const pace = huskPace(state);
   const champions = bees(state).champions;
   const championPost = champions > 0 ? (championPostNow(state) ?? HEART) : null;
   const posted: ReadonlyMap<string, Readonly<Record<Caste, number>>> = counts(state);
@@ -179,6 +185,7 @@ export function readMap(state: GameState, still = false): MapReading {
       site: state.sites[key] ?? null,
       comb: combOf(state, key) > 0 ? combOf(state, key) : null,
       reliquary: relicOf(key),
+      talismans: PLANETS.flatMap((p) => state.talismans.filter((t) => t.cell === key && t.planet === p).map(() => p)),
       rally: rally === key,
       rallyQuiet: rally === key && state.orders.aim !== 'rally',
       struck: !held && (strike > 0 || hold < WHOLE) ? { strike: strike / most, recovery: (c?.recovery ?? 0) / most, hold } : null,
@@ -196,10 +203,10 @@ export function readMap(state: GameState, still = false): MapReading {
     edges: plan.front.flatMap((c) => c.edges.map((e) => ({ from: e.from, to: c.key, soldiers: e.soldiers, may: e.may }))),
     husks: flying.map((h) => {
       const whole = Math.max(1, Math.round(shell.husks!.fly * distance(shell, herHeart, h.target)));
-      return { id: `${h.target}@${state.hive.played + h.left}`, target: h.target, left: h.left, along: huskAlong(h.left, whole, share) };
+      return { id: `${h.target}@${Math.round(state.hive.played + h.left / pace)}`, target: h.target, left: h.left, along: huskAlong(h.left, whole, share) };
     }),
-    // The steps her alarm can reach: one a cell nearer her heart, past Vigil's start (spec 06, Vows in levels).
-    alarm: sends && cells[herHeart]?.side === 'shell' ? { steps: alarm(state), of: Math.max(0, startToHer(shell) - 1) + vowAlarm(state.vows), due: Math.max(0, state.husks.next) } : null,
+    // The steps her alarm can reach: a step for each cell (× ☿'s blessing) nearer her heart, past Vigil's start (spec 06, Vows in levels).
+    alarm: sends && cells[herHeart]?.side === 'shell' ? { steps: alarm(state), of: alarmTop(state), due: Math.max(0, state.husks.next) / huskPace(state) } : null,
     plan,
     posts: posted,
   };
@@ -231,6 +238,7 @@ export function spoken(state: GameState, map: MapReading, key: string): string {
   if (c.site) out.push(`site, ${c.site}`);
   if (c.comb !== null) out.push(`comb, level ${c.comb}`);
   if (c.reliquary !== null) out.push(c.reliquary === 'jelly' ? 'reliquary, royal jelly' : 'reliquary, honey');
+  if (c.talismans.length > 0) out.push(`${plural(c.talismans.length, 'talisman')}, ${c.talismans.map((p) => PLANET_SYMBOL[p]).join(' ')}`);
   if (c.rally) out.push(c.rallyQuiet ? 'the rally marker, not aimed at' : 'the rally marker');
   if (c.struck) {
     if (c.struck.hold < WHOLE) out.push(`hold ${Math.round(c.struck.hold * 100)}%`);

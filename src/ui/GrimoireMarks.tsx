@@ -14,7 +14,7 @@ import { StrikeArrow } from './Arrows';
 import { COUNT_IN, Due, EdgeCount, HuskFlight } from './FrontMarks';
 import { Bite, ChangeRing, Elite, PencilRing, Picked, Rally, Reliquary, Traces, Walls } from './frontArt';
 import { MAP_PLATE, type Page } from './grimoireEntries';
-import { BeeFigure, Building, Comb, Drops, fullOn, hex, HiveHeart, honeyAt, NUMBER_Y, Pips, ShellHeart } from './mapArt';
+import { BeeFigure, Building, Comb, Drops, fullOn, hex, HiveHeart, honeyAt, NUMBER_Y, Pips, ShellHeart, Talismans } from './mapArt';
 import { TIERS, type Caste, type Tier } from './marks';
 import { HeartHatching } from './NextBee';
 import { heartFill, lookOf, shellDark, shellFill } from './sigils';
@@ -309,6 +309,11 @@ export function marksOf(page: Page, state: GameState): readonly Mark[] {
       return [
         { name: 'Reliquary', reads: 'a filled lozenge · pays royal jelly', draw: <Cell depth={0.5} hue={hue}><Reliquary pays="jelly" ghost /></Cell> },
         { name: 'Reliquary, taken before', reads: 'a lozenge in outline · pays honey', draw: <Cell depth={0.5} hue={hue}><Reliquary pays="honey" ghost /></Cell> },
+      ];
+    case 'Talisman':
+      return [
+        { name: 'Talisman', reads: 'its planet’s symbol · at the cell’s left', draw: <Cell held hue={hue}><Talismans planets={['Mars']} /></Cell> },
+        { name: 'Talismans stacked', reads: 'a symbol each', draw: <Cell held hue={hue}><Talismans planets={['Mars', 'Mars', 'Sun']} /></Cell> },
       ];
     default:
       return [];

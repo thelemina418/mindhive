@@ -17,7 +17,7 @@ const holding = (state: GameState, kind: StrengthKind, level: number): Strength 
 
 /**
  * One bee's rate a second with `level` levels of `kind` (the module's
- * reference): honey for foragers (× ☉'s blessing), work for craft, hold
+ * reference): honey for foragers (× Iterum's), work for craft, hold
  * struck for stingers (× ♂'s), bees hatched for brood (one nurse's share
  * of the hatching, × Quickening, Ascesis and ♃'s) and wax laid for wax
  * processing (× ♄'s).

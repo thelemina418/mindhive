@@ -43,7 +43,8 @@ const NUMBERS: readonly (readonly [string, RegExp])[] = [
 
 /** Every text drawn on the map, as the number it is (by class), or `other` with its words. */
 function texts(root: Element): string[] {
-  return [...root.querySelectorAll('svg.map text')].map((t) => {
+  // A talisman is its planet's symbol, a mark in the symbol face, not writing (spec 07, Talismans).
+  return [...root.querySelectorAll('svg.map text:not(.talisman)')].map((t) => {
     const words = t.textContent ?? '';
     const found = NUMBERS.find(([name, form]) => (name === 'edge' ? t.closest('.edge') !== null : t.classList.contains(name)) && form.test(words));
     return found ? found[0] : `other: ${words}`;

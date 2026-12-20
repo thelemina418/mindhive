@@ -306,7 +306,7 @@ A comb building on a deposit becomes that deposit's comb at level 1, and frees i
 
 ### ♀ (from #425)
 
-♀ keeps deposits: its blessing (honey from deposits ×) and the nectary grant at level 2 stand. **Its 1-point talisman** (spec 07, **Talismans**): raising a comb in its area asks fewer workers, *proposed* a fifth fewer for each point, stacking, never below 1.
+♀ keeps deposits: its blessing (honey from deposits ×) and the nectary grant at level 2 stand. **Its 1-point talisman** (spec 07, **Talismans**): raising a comb in its area asks fewer workers, *proposed* a fifth fewer for each point, stacking, never below 1. Built by #445 (`combAsksOn`; spec 07, **Made exact by #445**).
 
 ### Made exact by #442
 

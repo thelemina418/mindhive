@@ -21,7 +21,8 @@ import { orderLevel, unorderLevel } from './build-up';
 import { setTraining, train } from './champions';
 import { setKeep } from './walls';
 import { raiseComb } from './combs';
-export { alarm, alarmReadout, frontWalls, keepReadout, mayKeep, scaffoldNow, showsWalls, wallsCapNow, type AlarmReadout, type FrontWalls } from './walls';
+import { liftTalisman, moveTalisman, placeTalisman } from './talismans';
+export { alarm, alarmTop, alarmReadout, huskTakesOn, frontWalls, keepReadout, mayKeep, scaffoldNow, showsWalls, wallsCapNow, type AlarmReadout, type FrontWalls } from './walls';
 export { DISCLOSED, disclosedNow, HEKATE_LINES, HEKATE_TOPICS, hekateLines, type Disclosed, type HekateLine, type HekateTable, type HekateTopic } from './disclosure';
 import { scout, swarm } from './swarm';
 import { setKit } from './kit';
@@ -48,7 +49,8 @@ export { mayMove, mayPlace, placedAs } from './placement';
 export { bees, buildersNow, cellHoneyRate, harvestOrderOf, hatchingNow, honeyRate, layingNow, nursedNow, nursesHatching, posts, shellRecoveryOn, strikePlanOf, strikes, warmth, type Bees, type Post } from './hive';
 export { casteReadout, cellRoom, edgesOf, mayMoveBees, mayWant, room, showsNurses, wantOf, wholeBees, type CasteReadout, type Room } from './caste-mix';
 export { nextBee, type NextBee } from './next-bee';
-export { combLine, combOf, heldDeposit, mayRaiseComb } from './combs';
+export { combAsksOn, combLine, combOf, heldDeposit, mayRaiseComb } from './combs';
+export { areaOf, liftTalisman, talismanEffect, mayLiftTalisman, mayMoveTalisman, mayPlaceTalisman, talismanPoints, talismanReadout, talismansInHand, talismansOn, type TalismanReadout } from './talismans';
 export { combAsks, combHoney, combRoom } from './comb-levels';
 export { levelIn, TOP_LEVEL, warmthAt, warmthOf, type Warmth } from './warmth';
 export { byKey, fallen, fallsIn, front, frontWord, hiveFront, hiveFrontOf, notches, shellRecovery, type FrontWord } from './front';
@@ -59,7 +61,7 @@ export { permits, waitsFor, type Intent, type Permit, type Wait } from './permit
 export { almanac, almanacNow, dayView, type Almanac, type AlmanacDay, type AlmanacHabit, type AlmanacRow, type AlmanacStats, type DayBlock, type DayView, type LocalDay } from './almanac';
 export { levelOf, levelProgress, levelThreshold, planetLevel, type LevelProgress } from './levels';
 export { gather, grantableKinds, grantName, isPropolis, optionsHeld, planetReadout, showsPlanets, type Grant, type OptionsHeld, type Option, type PlanetReadout } from './options';
-export { blessing, BLESSING_EFFECT, breatherRate } from './blessings';
+export { blessing, BLESSING_EFFECT, breatherRate, huskPace, ownPlanet } from './blessings';
 export { ACHIEVEMENT_NAME, achievementFactor, achievementReadout, achievementsHeld, type AchievementId, type AchievementReadout, type AchievementRow, type Rate } from './achievements';
 export { attunablePlanets, attuningTo, isIntention, mayReattune, mayRestore, nameTaken, nextHabitId } from './habits';
 export { bankedFor, elapsedSeconds, pastPlanSeconds, plannedBegin, plannedBreather, plannedEndReached, remainingSeconds, secondsToAnnouncedEnd, sessionBreather } from './focus';
@@ -172,6 +174,12 @@ export function apply(state: GameState, action: Action): GameState {
       return unorderLevel(state, action.cell);
     case 'raiseComb':
       return raiseComb(state, action.cell);
+    case 'placeTalisman':
+      return placeTalisman(state, action.planet, action.cell);
+    case 'moveTalisman':
+      return moveTalisman(state, action.planet, action.from, action.to);
+    case 'liftTalisman':
+      return liftTalisman(state, action.planet, action.cell);
     case 'setTraining':
       return setTraining(state, action.on);
     case 'setKeep':

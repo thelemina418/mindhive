@@ -8,6 +8,7 @@ import { activeHabits } from './habit-lookups';
 import { blessing, BLESSING_EFFECT } from './blessings';
 import { PLANETS, type Planet } from './planets';
 import { shellOf } from './shells';
+import { talismanPoints } from './talismans';
 import { TUNING } from './tuning';
 import type { BuildingKind, GameState } from './state';
 
@@ -61,8 +62,8 @@ export const optionsReached = (state: Pick<GameState, 'planetTime'>): Option[] =
 /** What the planets grant now (spec 07, Engine): the building kinds held, the propolis granted, and the champions' room. */
 export const optionsHeld = (state: Pick<GameState, 'planetTime'>): OptionsHeld => gather(optionsReached(state).map((o) => o.grant));
 
-/** Whether the planet row is disclosed (spec 07, Disclosure): any planet has granted an option. Derived: no flag. */
-export const showsPlanets = (state: Pick<GameState, 'planetTime'>): boolean => optionsReached(state).length > 0;
+/** Whether the planet row is disclosed (spec 07, Disclosure): any planet has granted an option, talisman points among them (ADR 0029). Derived: no flag. */
+export const showsPlanets = (state: Pick<GameState, 'planetTime'>): boolean => optionsReached(state).length > 0 || PLANETS.some((p) => talismanPoints(state, p) > 0);
 
 /** One planet as the planet row and its Inspector read it (spec 07, Engine). */
 export interface PlanetReadout {

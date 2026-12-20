@@ -2,10 +2,10 @@
  * A planet's card in the Inspector (spec 07, The Inspector; #382), in the
  * cells' grammar (`inspect.ts`): its name and level as the heading, its habit
  * under it, its credited hours against the next level's as the lead, then its
- * blessing and its next grant, and as the second line what its levels have
- * granted: propolis, kinds and caste.
+ * blessing, its next grant and its talismans, and as the second line what
+ * its levels have granted: propolis, kinds and caste.
  */
-import { gather, grantName, habitById, isPropolis, planetReadout, TUNING, type GameState, type Planet } from '../engine/engine';
+import { gather, grantName, habitById, isPropolis, planetReadout, showsWalls, talismanEffect, talismanReadout, TUNING, type GameState, type Planet } from '../engine/engine';
 import { levelList } from './format';
 import { readoutLines, type Readout, type Row } from './inspect';
 
@@ -32,12 +32,16 @@ export function planetInspection(state: GameState, planet: Planet): Readout {
     ...(p.blessing === null ? [] : [{ label: 'Blessing', value: `${p.blessing.effect} ×${times(p.blessing.factor)}` }]),
     ...(p.next ? [{ label: 'Next', value: `level ${p.next.level} · ${grantName(p.next.grant)}` }] : []),
   ];
+  // Its talismans (spec 07, Talismans): those placed of its points, the level of its next point, and what one does.
+  const t = talismanReadout(state).find((r) => r.planet === planet)!;
+  const charms: Row = { label: 'Talismans', value: `${t.placed} of ${t.points} placed · next at level ${t.nextAt} · each ${talismanEffect(state, planet)} on its cell and beside it` };
   return {
     title: planet,
     note: `level ${p.level}`,
     under: [habit === undefined ? 'no habit' : `habit ${habit}`],
     lead: { label: `To level ${p.level + 1}`, beside: null, value: `${hours(p.hours)} / ${hours(need)} h`, fill: need > 0 ? Math.max(0, Math.min(1, p.hours / need)) : 0 },
-    facts,
+    // Not where they would do nothing: ♄'s and ☽'s on a shell that sends no husks (#346).
+    facts: t.points > 0 && p.blessing !== null && (planet !== 'Moon' || showsWalls(state)) ? [...facts, charms] : facts,
     more: granted.length > 0 ? { label: 'Granted', value: granted.join(' · ') } : null,
   };
 }

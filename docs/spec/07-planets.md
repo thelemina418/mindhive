@@ -8,7 +8,7 @@
 
 *Revised on 2026-12-18, the author's decisions after Lilith's tending prototype (ADR 0023): in **The tended hive**, ♄'s blessing multiplies the wax each worker lays, and ♂'s grant is room for a champion where it was the spur. Built by #349 (spec 06, **Made exact: the threshold's powers, ♂, ♄, Votum and Unwalled**).*
 
-*Revised on 2026-12-19, the author's decisions in the triage grilling of #419, #420, #422 and #425 (ADR 0029): **Blessings and talismans (#422, #425)** below moves ☉'s, ☽'s and ☿'s blessings, leaves ♀'s open for #406, and adds talismans. It wins over anything else in this file where the two differ. Not built.*
+*Revised on 2026-12-19, the author's decisions in the triage grilling of #419, #420, #422 and #425 (ADR 0029): **Blessings and talismans (#422, #425)** below moves ☉'s, ☽'s and ☿'s blessings, leaves ♀'s open for #406, and adds talismans. It wins over anything else in this file where the two differ. **The blessings, as revised** and the 1-point talismans of **Talismans** are built by #445 (save v29), with a blessing's `own` (**A blessing in its own session**); what the build settled is under **Made exact by #445** at the end of **Talismans**. The 2-point and 3-point talismans are not built.*
 
 Real hours buy options. Each planet's level, earned by credited focus on its habit, grants options in its domain and a blessing that grows with it. The planets are the rewrite's one symbolic set that is also a mechanic, because they tie the game to the player's real practices.
 
@@ -94,7 +94,7 @@ A level crossed mid-session changes play from the next played second. Tending, t
 
 ### A blessing in its own session
 
-*Decided by the author on 2026-12-17 ([ADR 0022](../adr/0022-a-blessing-is-stronger-in-its-own-habits-session.md)). Not built, and not yet played in a prototype.*
+*Decided by the author on 2026-12-17 ([ADR 0022](../adr/0022-a-blessing-is-stronger-in-its-own-habits-session.md)). Built by #445 with the talismans, `own` 1.5 (`TUNING.own`); not yet played in a prototype.*
 
 - **During a focus session of the habit attuned to a planet, that planet's factor is `1 + blessings[planet] × own × level`**, with `own` 1.5 as a starting value (`TUNING`, provisional). At level 10 and a step of 0.02: ×1.20 outside its own sessions, ×1.30 inside them.
 - **Every other planet's blessing acts as before**, in that session and every other. Nothing is switched off: the blessing is stronger, never only.
@@ -159,6 +159,17 @@ Each still `1 + blessings[planet] × level`, stronger in its own habit's session
 
 - **Seen on the map** with its planet's symbol on the cell, its area outlined while it is selected or being placed. Placed by tapping a talisman in the planet row and then a cell, as a building is armed and placed (spec 04); dragged on a pointer that can drag. The look is `DESIGN.md`'s.
 - **The plain player** places one talisman per planet, with all its points as 1-point talismans on one cell, re-placed each tending: ☉ on the Heart; ♂ on the cell the champions stand on; ♄ and ☽ on the front cell with the least wax; ☿ on the front cell beside the most of her cells; ♃ on its warmest nursery. The exact cells are settled with the build.
+
+#### Made exact by #445
+
+- **The blessings' rates.** ☉'s factor divides the warmth each held cell loses: a cell at a level passing on `carry` passes on `1 − (1 − carry) ÷ ☉` (`warmthOf`'s `Glow.kept`). ☽'s and Corona's and Examen's factors slow her husks' clock in a breather: her countdown and her husks' flight run at `1 ÷ ☽` of the hive's played seconds (`huskPace`, `flown`'s `pace`), while the hive plays at `TUNING.breather` (`breatherRate`, fixed). ☿'s factor is the cells a step of her alarm needs: `floor(cells nearer ÷ ☿)`, plus Vigil's steps (`alarmOf`'s `step`, `alarmTop` for the map's reach). The honey each worker makes keeps Iterum's factor alone; her recovery keeps Apertum's alone (`recoveryDivided`).
+- **Own session.** During a focus session on a habit, that habit's planet's blessing step and its talismans' step count × `TUNING.own` (1.5) (`ownPlanet`, `ownFactor`). Tending, a breather and a session on no habit strengthen none. The planet's Inspector shows the factor outside its session.
+- **The state**: `talismans`, a list of `{ planet, cell, points: 1 }`, an attempt field the swarm clears. `TUNING.talismans`: `first` 2, `every` 3, `step` 5, `venus` 0.2 (*proposed*). Points: `talismanPoints`, derived from the planet's level; a planet's points are spent only on its own.
+- **The actions**: `placeTalisman {planet, cell}`, `moveTalisman {planet, from, to}`, `liftTalisman {planet, cell}`, each waiting for tending. A talisman goes on any held cell, the Heart and a building's cell included. A husk taking its cell sends every talisman on it back (`play`); the swarm sends them all back.
+- **Strength.** `n` of a planet's 1-point talismans reaching a cell (on it or beside it) give `1 + n × step × 5 × own` there: ☉ the cell's warmth × (not passed on further), ♂ each soldier's strike from it ×, ☿ her recovery on her cell ÷, ♃ a nursery's nurses ×, ♄ its layers' wax ×, ☽ a husk's take on it ÷ (in a breather only). ♀'s asks `1 − 0.2 × n` of a comb level's workers on a deposit it reaches, rounded up, never below 1 (`combAsksOn`). Every readout reads the same `Sway` (`sway.ts`) as `play`.
+- **Talisman points are an option**: the planet row is disclosed from the first point (☉'s level 2, about 2h), before ♂'s level 1 grant. The Grimoire's **Talisman** entry appears with it.
+- **On the screen.** In tending, a planet with talismans in hand has a talisman button after it in the planet row, `◇ 2` (points in hand; gone with none in hand and in a session, so the row keeps its one line from 1280×800), which arms one to place: the next click on a held cell places it, and the talisman stays armed while points are in hand. A talisman is its planet's symbol at the cell's left, one for each, a mark in the symbol face (`Talismans` in `mapArt.tsx`). Its area is ringed while its cell is inspected, and round the pointed cell while one is armed. The cell's Inspector reads `Talismans · ♂♂ strike ×1.2` and offers `Move ♂` (arming a move) and `Lift ♂`; the planet's card reads `Talismans · 1 of 2 placed · next at level 8 · each strike ×1.1 on its cell and beside it`. No drag.
+- **The plain player**, first thing each tending, lifts every talisman and puts all of each planet's points on one cell: ☉ the Heart; ♂ the champions' cell (`championPostNow`); ♄ and ☽ the front cell her husks strike first (least wax, then nearest her heart, then key); ☿ the held front cell beside the most of her cells; ♃ its warmest standing nursery; ♀ the held cell beside the most held deposits (the 2-point rule's cell). Ties by key; a planet with no such cell keeps its points.
 
 ### The 2-point talismans (#428)
 

@@ -31,7 +31,7 @@ export interface SaveBlob {
 export const FORMAT = 'hive';
 
 /** The version a save is written at. Bump it, and add a migration, whenever the saved state's shape changes in a way old saves cannot load. */
-export const SAVE_VERSION = 28;
+export const SAVE_VERSION = 29;
 
 /**
  * Migrations, keyed by the version they upgrade from: `MIGRATIONS[n]` turns a
@@ -106,6 +106,8 @@ export const MIGRATIONS: Readonly<Record<number, (blob: SaveBlob) => SaveBlob>> 
   26: (blob) => ({ ...blob, version: 27, state: withScout(blob.state) }),
   // 28 takes every vow at a level and reads Unwalled as Vigil I (spec 06, Vows in levels; #444).
   27: (blob) => ({ ...blob, version: 28, state: withVigil(blob.state) }),
+  // 29 brings the talismans (spec 07, Talismans; #445): none placed before it, every planet's points in hand.
+  28: (blob) => ({ ...blob, version: 29, state: isPlain(blob.state) ? { ...blob.state, talismans: [] } : blob.state }),
 };
 
 /** The order's choices before version 23, when it was the push. */

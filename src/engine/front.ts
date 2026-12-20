@@ -40,7 +40,7 @@ export function hiveFrontOf(shell: Shell, cells: Cells): string[] {
 /** The hive's cells on the front now. */
 export const hiveFront = (state: GameState): string[] => hiveFrontOf(shellOf(state), state.map.cells);
 
-/** A cell of `shell`'s recovery per second in `cells` under `vows`, before any harrying: `recovery.shell` of its full hold, × a mending elite's beside it, × Adamant's factor, ÷ ☿'s blessing (`expansion`). */
+/** A cell of `shell`'s recovery per second in `cells` under `vows`, before any harrying: `recovery.shell` of its full hold, × a mending elite's beside it, × Adamant's factor, ÷ Apertum's (`expansion`). */
 export const shellRecovery = (shell: Shell, cells: Cells, key: string, vows: Vows, expansion: number): number =>
   (TUNING.recovery.shell * fullShellHold(shell, key).toNumber() * mendingOf(shell, cells, key) * vowRecovery(vows)) / expansion;
 
