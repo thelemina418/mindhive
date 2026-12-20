@@ -11,7 +11,7 @@ Settled in a triage grilling on 2026-12-19 (#422, with #419, #420 and #425), fro
 
 - **"Glyph" stays cut.** The game as built had glyphs, and `src/words.test.ts` keeps the word out of the source. A talisman is a new thing, under a new name.
 - **Talisman points are an option**, derived from planet time like every other: never stored, bought or lost.
-- **Only each planet's 1-point talisman is designed now** (spec 07, **Talismans**). The dearer ones, each with its distinct effect, come later.
+- **Only each planet's 1-point talisman is designed now** (spec 07, **Talismans**). The dearer ones, each with its distinct effect, come later. *(Designed since: the 2-point by #428, a rule on its area; the 3-point by #433, one a planet, a landmark the rest of the game answers to.)*
 - **The plain player** places one talisman per planet, all of its points, on a cell given by a fixed rule per planet.
 
 ## Considered options

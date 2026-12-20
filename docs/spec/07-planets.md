@@ -182,7 +182,36 @@ Decided by the author on 2026-12-19, in the triage grilling of #428. Not built, 
 - **☽'s**: if every cell of the front is in its area, her husks strike as if it were not there.
 - **The plain player** buys a planet's 2-point talisman as soon as the planet has two points, and puts every further point into 1-point talismans on the same cell, placed by the rule above for that planet. ♀'s goes on the held cell beside the most deposits, ties by key.
 
+### The 3-point talismans (#433)
+
+Decided by the author on 2026-12-20, in the triage grilling of #433. Not built, and not played.
+
+- **A 3-point talisman changes how the rest of the game treats its place.** The 1-point and 2-point talismans change what happens inside their own area. A 3-point one makes its cell a landmark that her husks, the hive's soldiers, its buildings, its warmth or its other talismans answer to from outside: a reach neither cheaper kind has.
+- **One a planet, at most.** A planet with six points can't place two. The 2-point and 1-point talismans stay without a limit.
+- **Every planet has one.** A planet's third point comes at its level 8 (23h on its habit).
+- **Placed, moved and lost as any talisman**: it goes back to its planet when a husk takes its cell, so its place has to be held.
+
+| Planet | 3-point talisman |
+| --- | --- |
+| ☉ | no warmth is lost along the shortest way of held cells between its cell and the Heart |
+| ☽ | during a breather, every other planet's talisman on its cell or beside it acts as strongly as a blessing Somnium has picked |
+| ☿ | her husks strike its cell before any other, wherever on the front it stands |
+| ♀ | no held deposit's comb counts lower than one level below the comb on its cell |
+| ♂ | there is no cap on the soldiers that may strike across its cell's edges |
+| ♃ | the building on its cell costs no propolis, whatever its kind or however many copies stand |
+| ♄ | a husk that strikes a cell beside it takes its wax from the talisman's own cell first |
+
+- **☉'s way** is the shortest by held cells, ties by key, found again when ground changes hands. Claritas's cells (spec 06) lie along it or beside it and lose nothing either way.
+- **☽'s** acts by Somnium's factor (spec 06, **The spheres' virtues**) whether or not the hive holds Somnium, and never twice on a talisman whose planet Somnium has picked.
+- **☿'s is a lure**, the idea turned down as a virtue in #428 and kept here because it is placed and moved. Off the front it does nothing. A husk that finds its cell with too little wax takes the cell, as any husk does, and the talisman goes back.
+- **☿'s lure and ♄'s shield are meant to be used together**: a lure on a cell stacked with ♄'s wax and walls is a strongpoint built with two habits. Neither makes a cell one a husk can't take.
+- **♀'s** needs a deposit under it, or ♀'s 2-point talisman's cell. Every other held deposit gives honey and worker room as if its comb were at least one level below that comb; a comb already higher is unchanged, and no level is raised or paid for. Ubertas still sets where every comb starts, and the floor falls away when the talisman leaves.
+- **♂'s** removes on one cell the cap that stalls the strike late (spec 04, **Made exact: the plain player**, #352), where Fortitudo lifts it by one a rank everywhere. The re-derivation may give it a high cap in place of none.
+- **♃'s** frees the propolis its building cost while it stands there. If the talisman leaves and the propolis no longer covers the building, the building stands down as spec 04 has a building do, and is not lost.
+- **♄'s**: once the talisman's own cell has no wax left for a husk, a husk strikes the cell beside it as it would have.
+- **The plain player** buys a planet's 3-point talisman as soon as the planet has three points, then its 2-point with the next two, then 1-point ones. Placed each tending: ☉ on the held cell furthest from the Heart that has a building; ☽ on the cell holding the most other talismans; ☿ on the front cell with the most wax, ♄ on the front cell beside it with the most wax; ♀ on the held deposit with the highest comb; ♂ on the front cell nearest the rally marker; ♃ under its dearest building. Ties by key.
+
 ### Not settled
 
-- **The 3-point talismans**, each with its distinct effect: a follow-up issue.
+- **Whether a planet has a talisman dearer than three points**: none is planned.
 - **A breather strengthens a talisman only when Somnium picks its planet's blessing** (spec 06, **The spheres' virtues**).
