@@ -50,7 +50,7 @@ export { bees, buildersNow, cellHoneyRate, harvestOrderOf, hatchingNow, honeyRat
 export { casteReadout, cellRoom, edgesOf, mayMoveBees, mayWant, room, showsNurses, wantOf, wholeBees, type CasteReadout, type Room } from './caste-mix';
 export { nextBee, type NextBee } from './next-bee';
 export { combAsksOn, combLine, combOf, heldDeposit, mayRaiseComb } from './combs';
-export { areaOf, liftTalisman, mayLiftTalisman, mayMoveTalisman, mayPlaceTalisman, talismanPoints, talismanReadout, talismansInHand, talismansOn, type TalismanReadout } from './talismans';
+export { areaOf, liftTalisman, talismanEffect, mayLiftTalisman, mayMoveTalisman, mayPlaceTalisman, talismanPoints, talismanReadout, talismansInHand, talismansOn, type TalismanReadout } from './talismans';
 export { combAsks, combHoney, combRoom } from './comb-levels';
 export { levelIn, TOP_LEVEL, warmthAt, warmthOf, type Warmth } from './warmth';
 export { byKey, fallen, fallsIn, front, frontWord, hiveFront, hiveFrontOf, notches, shellRecovery, type FrontWord } from './front';

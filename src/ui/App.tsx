@@ -4,7 +4,7 @@ import { goal, hasUnseen, permits, showsSwarm, waitsFor, showsBeganAgain, showsC
 import type { Refusal } from '../save/store';
 import { AlmanacView } from './Almanac';
 import { ledgerLines } from './inspect';
-import { cancelPick, clickCell, disarmOnEscape, Inspector, type Picks } from './Inspector';
+import { cancelPick, clickCell, disarmOnEscape, Inspector, type Charm, type Picks } from './Inspector';
 import { sender } from './send';
 import { ShellMap } from './ShellMap';
 import { FIT, type Viewport } from './viewport';
@@ -83,7 +83,9 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves, h
   // The building or site a `Move` has armed to move, while the next click on the map waits, and the kind the buildings section has armed to place: UI state, never saved.
   const moving = useSignal<string | null>(null);
   const armed = useSignal<BuildingKind | null>(null);
-  const picks: Picks = { armed, moving };
+  // The talisman armed to place (the planet row) or to move (the Inspector's `Move`): UI state, never saved.
+  const charm = useSignal<Charm | null>(null);
+  const picks: Picks = { armed, moving, charm };
   // The map's pan and zoom, kept across views and modes: view state, never saved, never a tending action.
   const viewport = useSignal<Viewport>(FIT);
   // The cell a tick on the session's line points to, while it is pointed at, focused or pinned (#400): UI state, never saved.
@@ -94,7 +96,7 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves, h
   const ground = useRef(s.map.seed);
   if (ground.current !== s.map.seed) {
     ground.current = s.map.seed;
-    selected.value = tickCell.value = moving.value = null;
+    selected.value = tickCell.value = moving.value = charm.value = null;
     pointing.mouse.value = pointing.keys.value = null;
   }
   // What the page has disclosed while it is open, and Hekate's lines met and heard (#346): a section or control appears once and stays in its place. UI state, never saved.
@@ -104,13 +106,13 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves, h
   const happenings = (happened.current = happen(happened.current, s, wall()));
   const pickArmed = moving.value !== null;
   useEffect(() => (pickArmed ? cancelPick(document, moving) : undefined), [pickArmed, moving]);
-  const anyArmed = pickArmed || armed.value !== null;
-  useEffect(() => (anyArmed ? disarmOnEscape(document, { armed, moving }) : undefined), [anyArmed, armed, moving]);
+  const anyArmed = pickArmed || armed.value !== null || charm.value !== null;
+  useEffect(() => (anyArmed ? disarmOnEscape(document, { armed, moving, charm }) : undefined), [anyArmed, armed, moving, charm]);
   // Placement waits for tending: a kind armed is disarmed as focus or a breather begins.
   const placing = waitsFor(s, 'place') === null;
   useEffect(() => {
-    if (!placing) armed.value = null;
-  }, [placing, armed]);
+    if (!placing) armed.value = charm.value = null;
+  }, [placing, armed, charm]);
   const send = sender(s, dispatch, now);
   // Viewing is never locked by the mode of play: once disclosed, each view opens in tending, focus and a breather alike. Only the hive's decisions wait, each control drawn disabled in its own view.
   const almanac = showsAlmanac(s);
@@ -208,6 +210,7 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves, h
               pointing={pointing}
               tickCell={tickCell}
               armed={armed.value}
+              charmed={charm.value !== null}
               onCell={(key) => clickCell(s, key, picks, selected, dispatch, now)}
               carries={(key) => Object.keys(s.map.cells).some((to) => permits(s, { type: 'moveBuilding', from: key, to }) === true)}
               onCarry={(from, to) => {
@@ -220,8 +223,8 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves, h
           </main>
           {/* The map's foot (#368): a band under the map, which the map's box stops short of, so no cell is ever under the Inspector. */}
           <div class="map-foot">
-            {inspected === null && lines.length > 0 ? <Hekate lines={lines} /> : <Inspector state={s} cell={inspected} dispatch={dispatch} now={now} moving={moving} />}
-            <PlanetRow state={s} selected={selected} />
+            {inspected === null && lines.length > 0 ? <Hekate lines={lines} /> : <Inspector state={s} cell={inspected} dispatch={dispatch} now={now} moving={moving} charm={charm} />}
+            <PlanetRow state={s} selected={selected} charm={charm} />
             {/* A deposit, an elite or a heart taken or lost names itself here for a few seconds, beside the Inspector. */}
             <Named state={s} named={happenings.named} />
           </div>

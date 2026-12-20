@@ -13,6 +13,8 @@ import { opens, showsJelly } from './ladder';
 import { showsVows } from './vows';
 import { achievementsHeld } from './achievements';
 import { showsPlanets } from './options';
+import { talismanPoints } from './talismans';
+import { PLANETS } from './planets';
 import { showsNurses } from './caste-mix';
 import { showsChampions } from './champions';
 import { showsWalls } from './walls';
@@ -22,7 +24,7 @@ import { SHELLS, shellAt, LAST_NAMED, type Shell } from './shells';
 import type { GameState } from './state';
 
 /** The concepts the Grimoire holds, in its order; the Opening is its first entry. */
-export const CONCEPTS = ['Opening', 'Heart', 'Cell', 'Warmth', 'Bee', 'Caste', 'Order', 'Aim', 'Rally marker', 'Front', 'Harry', 'Stall', 'Deposit', 'Honey', 'Building', 'Nursery', 'Lodge', 'Armoury', 'Chandlery', 'Comb', 'Nectary', 'Nurse', 'Champion', 'Placement', 'Site', 'Deployment', 'Propolis', 'Strength', 'Foragers', 'Craft', 'Brood', 'Stingers', 'Wax processing', 'Wax', 'Husk', 'Shell', 'Elite', 'Propylaia', 'Lilith', 'Gamaliel', 'Samael', "A'arab Zaraq", 'Thagirion', 'Golachab', "Gha'agsheblah", 'Choronzon', 'Satariel', 'Ghagiel', 'Thaumiel', 'Numbered shells', 'Ladder', 'Royal jelly', 'Bounty', 'Reliquary', 'Completion', 'Swarm', 'Scout', 'Kit', 'Queen power', 'Vow', 'Achievement', 'Focus session', 'Breather', 'Habit', 'Planet level', 'Blessing'] as const;
+export const CONCEPTS = ['Opening', 'Heart', 'Cell', 'Warmth', 'Bee', 'Caste', 'Order', 'Aim', 'Rally marker', 'Front', 'Harry', 'Stall', 'Deposit', 'Honey', 'Building', 'Nursery', 'Lodge', 'Armoury', 'Chandlery', 'Comb', 'Nectary', 'Nurse', 'Champion', 'Placement', 'Site', 'Deployment', 'Propolis', 'Strength', 'Foragers', 'Craft', 'Brood', 'Stingers', 'Wax processing', 'Wax', 'Husk', 'Shell', 'Elite', 'Propylaia', 'Lilith', 'Gamaliel', 'Samael', "A'arab Zaraq", 'Thagirion', 'Golachab', "Gha'agsheblah", 'Choronzon', 'Satariel', 'Ghagiel', 'Thaumiel', 'Numbered shells', 'Ladder', 'Royal jelly', 'Bounty', 'Reliquary', 'Completion', 'Swarm', 'Scout', 'Kit', 'Queen power', 'Vow', 'Achievement', 'Focus session', 'Breather', 'Habit', 'Planet level', 'Blessing', 'Talisman'] as const;
 
 export type Concept = (typeof CONCEPTS)[number];
 
@@ -138,6 +140,8 @@ const APPEARS: Readonly<Record<Exclude<Concept, WithBuildings | WithStrength>, (
   'Planet level': showsPlanets,
   // A blessing acts from a planet's first level, but is named with the planet row, whose Inspector shows it.
   Blessing: showsPlanets,
+  // From the first talisman point: derived from planet time, which never falls (spec 07, Talismans).
+  Talisman: (s) => PLANETS.some((p) => talismanPoints(s, p) > 0),
   // From ♀'s level that grants it: derived from planet time, which never falls, so no flag.
   Nectary: (s) => kindsHeld(s).includes('nectary'),
   // With the nurses' rows: once the hive has room for one, in a nursery (#342).

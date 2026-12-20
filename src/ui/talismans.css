@@ -1,0 +1,22 @@
+/* Talismans (spec 07, Talismans; DESIGN.md, the map): on the map, and armed in the planet row. */
+
+/* A talisman: its planet's symbol, a mark in the mark colour of the hive's ground, in a column at the cell's left. A mark, not writing: the Four Numbers Rule's numbers are the only words. */
+:is(.map, .map-key) .talisman {
+  fill: var(--mark);
+  font-family: 'Noto Sans Symbols', 'Noto Sans Symbols 2', sans-serif;
+  font-size: 2.6px;
+  text-anchor: middle;
+  dominant-baseline: central;
+  pointer-events: none;
+}
+
+/* A planet's talisman button: a lozenge and the points in hand, after its planet; pressed while one is armed to place. */
+.planet-row .planet-slot {
+  display: inline-flex;
+  gap: 0.1rem;
+}
+
+.planet-row .talisman {
+  padding: 0.2rem 0.3rem;
+  white-space: nowrap;
+}

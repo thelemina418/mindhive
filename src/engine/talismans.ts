@@ -101,3 +101,27 @@ export const talismanReadout = (state: Pick<GameState, 'planetTime' | 'talismans
     const placed = pointsPlaced(state.talismans, planet);
     return { planet, points, placed, inHand: points - placed, nextAt: nextPointAt(levelOf(state, planet)) };
   });
+
+/** A factor to two decimal places at most: `1.1`, `1.05`. */
+const times = (x: number): string => String(Math.round(x * 100) / 100);
+
+/** What `n` of `planet`'s 1-point talismans together do on their area now, as the Inspector reads it, every number shown: `strike ×1.1`. */
+export function talismanEffect(state: Partial<Pick<GameState, 'session' | 'habits'>>, planet: Planet, n = 1): string {
+  const f = times(1 + n * talismanStep(state, planet));
+  switch (planet) {
+    case 'Sun':
+      return `warmth ×${f}`;
+    case 'Moon':
+      return `her husks take ÷${f} in a breather`;
+    case 'Mercury':
+      return `her recovery ÷${f}`;
+    case 'Venus':
+      return `a comb asks ${Math.min(100, Math.round(n * TUNING.talismans.venus * ownFactor(state, 'Venus') * 100))}% fewer workers`;
+    case 'Mars':
+      return `strike ×${f}`;
+    case 'Jupiter':
+      return `nurses hatch ×${f}`;
+    case 'Saturn':
+      return `wax laid ×${f}`;
+  }
+}

@@ -7,7 +7,7 @@
  * Every cell keeps the same places: drops at its head, its own mark in the
  * middle, its number below that, pips at its foot.
  */
-import type { BuildingKind, Yield } from '../engine/engine';
+import { PLANET_SYMBOL, type BuildingKind, type Planet, type Yield } from '../engine/engine';
 import { R } from './geometry';
 import type { Caste, Tier } from './marks';
 
@@ -290,6 +290,25 @@ export function ShellHeart({ strokes, fallen, alarm = null }: { strokes: readonl
           </g>
         )}
       </g>
+    </g>
+  );
+}
+
+/* ---------- Talismans (spec 07, Talismans): each its planet's symbol, a mark in the symbol face and not writing, in a column at the cell's left, clear of its middle mark and its number. ---------- */
+
+const TALISMAN_X = -5.6;
+const TALISMAN_TOP = -2.2;
+const TALISMAN_STEP = 2.6;
+
+/** The talismans on a cell, a symbol each, top down; past three, the column runs on into the cell's foot. */
+export function Talismans({ planets }: { planets: readonly Planet[] }) {
+  return (
+    <g class="talismans" aria-hidden="true">
+      {planets.map((p, i) => (
+        <text key={i} class="talisman" data-planet={p} x={TALISMAN_X} y={f2(TALISMAN_TOP + i * TALISMAN_STEP)}>
+          {PLANET_SYMBOL[p]}
+        </text>
+      ))}
     </g>
   );
 }

@@ -329,6 +329,12 @@ export const ENTRIES: Readonly<Record<Concept, Entry>> = {
       blessingRates(true),
     ],
   },
+  Talisman: {
+    title: 'Talisman',
+    body: [
+      `A planet’s mark, placed on a held cell in tending: its first point at level ${TUNING.talismans.first}, one more every ${TUNING.talismans.every} levels. It acts on its cell and the cells beside it, ${TUNING.talismans.step}× its planet’s step, more in its habit’s session, and talismans stack. Arm one in the planet row, then click a cell; move or lift it from the cell. It goes back to its planet when a husk takes the cell, and at the swarm.`,
+    ],
+  },
 };
 
 /** The Blessing entry's rates, ♄'s wax among them only where `wax` is shown (#346: nothing of wax on a shell whose heart sends no husks). */

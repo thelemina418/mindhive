@@ -28,6 +28,9 @@ import {
   strikePlanOf,
   TUNING,
   huskPace,
+  PLANETS,
+  PLANET_SYMBOL,
+  type Planet,
   alarmTop,
   warmth,
   warmthAt,
@@ -67,6 +70,8 @@ export interface CellReading {
   readonly comb: number | null;
   /** A reliquary not yet taken this attempt (spec 06, Between shells): what taking it pays, royal jelly on its first take ever, else honey; null elsewhere. */
   readonly reliquary: 'jelly' | 'honey' | null;
+  /** The planet of each talisman on it, in Tree order (spec 07, Talismans); none on hers. */
+  readonly talismans: readonly Planet[];
   readonly rally: boolean;
   /** Whether the rally marker here is quiet: the aim is not rally, so it steers nothing (ADR 0025). */
   readonly rallyQuiet: boolean;
@@ -180,6 +185,7 @@ export function readMap(state: GameState, still = false): MapReading {
       site: state.sites[key] ?? null,
       comb: combOf(state, key) > 0 ? combOf(state, key) : null,
       reliquary: relicOf(key),
+      talismans: PLANETS.flatMap((p) => state.talismans.filter((t) => t.cell === key && t.planet === p).map(() => p)),
       rally: rally === key,
       rallyQuiet: rally === key && state.orders.aim !== 'rally',
       struck: !held && (strike > 0 || hold < WHOLE) ? { strike: strike / most, recovery: (c?.recovery ?? 0) / most, hold } : null,
@@ -232,6 +238,7 @@ export function spoken(state: GameState, map: MapReading, key: string): string {
   if (c.site) out.push(`site, ${c.site}`);
   if (c.comb !== null) out.push(`comb, level ${c.comb}`);
   if (c.reliquary !== null) out.push(c.reliquary === 'jelly' ? 'reliquary, royal jelly' : 'reliquary, honey');
+  if (c.talismans.length > 0) out.push(`${plural(c.talismans.length, 'talisman')}, ${c.talismans.map((p) => PLANET_SYMBOL[p]).join(' ')}`);
   if (c.rally) out.push(c.rallyQuiet ? 'the rally marker, not aimed at' : 'the rally marker');
   if (c.struck) {
     if (c.struck.hold < WHOLE) out.push(`hold ${Math.round(c.struck.hold * 100)}%`);
