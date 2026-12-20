@@ -54,14 +54,14 @@ describe("the hive screen's column (#301, #322, #368)", () => {
     expect(root.querySelector('.inspector[data-empty]')?.childElementCount).toBe(0);
     expect(column.querySelector('[role="tablist"], [role="tab"]')).toBeNull();
     expect(column.querySelectorAll('.panel')).toHaveLength(1);
-    // The allowance's point is free from the start, and the 160 honey a new game starts with covers a strength level (50, #343): both show from the first screen (spec 04, Settled).
+    // The propolis's point is free from the start, and the 160 honey a new game starts with covers a strength level (50, #343): both show from the first screen (spec 04, Settled).
     expect(shown(root)).toEqual(['Bees', 'Front', 'Build', 'Strength']);
     expect(heads(root)).toEqual(['Bees', 'Front · Holding', 'Build · 0 of 1', 'Strength · +5% a level']);
   });
 
   it('adds Strength under Bees, Front and Build only when it would show', () => {
     // Honey set by hand on a new game (every new game starts with 160): 60 covers a strength level (50); none covers none.
-    // The buildings show whatever the honey, while the allowance's point is free.
+    // The buildings show whatever the honey, while the propolis's point is free.
     const some: GameState = { ...seen(), honey: D(60) };
     expect([showsBuildings(some), showsStrength(some)]).toEqual([true, true]);
     expect(shown(draw(some).root)).toEqual(['Bees', 'Front', 'Build', 'Strength']);
@@ -76,7 +76,7 @@ describe("the hive screen's column (#301, #322, #368)", () => {
     expect(shown(app.root)).toEqual(['Bees', 'Front', 'Build', 'Strength']);
     expect(heads(app.root).map((h) => h?.split(' · ')[0])).toEqual(['Bees', 'Front', 'Build', 'Strength']);
     // A new game with no honey, set by hand (every new game starts with 160): under every price. The buildings show
-    // whatever the honey, while the allowance's point is free.
+    // whatever the honey, while the propolis's point is free.
     const poor: GameState = { ...seen(), honey: D(0) };
     app.redraw(poor);
     expect([showsBuildings(poor), showsStrength(poor)]).toEqual([true, false]);

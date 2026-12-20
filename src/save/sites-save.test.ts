@@ -16,9 +16,9 @@ const v12 = (state: GameState, next = 1): string => {
   return JSON.stringify({ format: 'hive', version: 12, revision: 1, savedAt: 0, state: encode({ ...rest, buildPlan: { kinds: ['comb', 'fort', 'comb'], next }, grimoire }) });
 };
 
-/** A first session played out with a comb standing on the Heart's ring, ended and dismissed, and a point bought. */
+/** A first session played out with a nursery standing on the Heart's ring, ended and dismissed, and a point bought. */
 const tended = (): GameState =>
-  acted(advanceTo(focusingPlaced(habited(), [['comb', '0,1']], 50), 50 * MIN), { type: 'endFocus', at: 50 * MIN }, { type: 'dismiss', at: 50 * MIN }, { type: 'buyPoint', at: 50 * MIN });
+  acted(advanceTo(focusingPlaced(habited(), [['nursery', '0,1']], 50), 50 * MIN), { type: 'endFocus', at: 50 * MIN }, { type: 'dismiss', at: 50 * MIN }, { type: 'buyPropolis', at: 50 * MIN });
 
 describe('version 13 of the save: placement and sites (spec 04, Placement and sites)', () => {
   it('migrates a version 12 save with the plan and its Grimoire entry dropped, its attempt begun again by version 19', () => {
@@ -30,8 +30,8 @@ describe('version 13 of the save: placement and sites (spec 04, Placement and si
   });
 
   it('round-trips sites and the Temenos mark exactly, and writes the version now', () => {
-    const state = { ...placed(tended(), [['comb', '9,0']], 50 * MIN), temenos: 'unspent' as const };
-    expect(state.sites).toEqual({ '9,0': 'comb' });
+    const state = { ...placed(tended(), [['lodge', '9,0']], 50 * MIN), temenos: 'unspent' as const };
+    expect(state.sites).toEqual({ '9,0': 'lodge' });
     const text = createSaveStore(fakeStorage()).exportText(state);
     expect(JSON.parse(text).version).toBe(SAVE_VERSION);
     expect(createSaveStore(fakeStorage()).importText(text)).toEqual({ ok: true, state });
@@ -40,11 +40,11 @@ describe('version 13 of the save: placement and sites (spec 04, Placement and si
   it('refuses sites or a Temenos mark of the wrong shape', () => {
     const fresh = initialState(0, 'lilith');
     const wrong: GameState[] = [
-      { ...fresh, sites: { '99,99': 'comb' } },
+      { ...fresh, sites: { '99,99': 'lodge' } },
       { ...fresh, sites: { '1,0': 'tower' as never } },
       // Never on the Heart, nor where a building stands.
-      { ...fresh, sites: { '0,0': 'comb' } },
-      { ...fresh, buildings: { '1,0': 'comb' }, sites: { '1,0': 'comb' } },
+      { ...fresh, sites: { '0,0': 'lodge' } },
+      { ...fresh, buildings: { '1,0': 'lodge' }, sites: { '1,0': 'lodge' } },
       { ...fresh, sites: undefined as never },
       { ...fresh, temenos: 'maybe' as never },
     ];
@@ -53,7 +53,7 @@ describe('version 13 of the save: placement and sites (spec 04, Placement and si
       expect(createSaveStore(fakeStorage()).importText(text)).toEqual({ ok: false, refusal: 'unreadable' });
     }
     // A site on the shell's ground is a site's own.
-    const text = JSON.stringify({ format: 'hive', version: SAVE_VERSION, revision: 1, savedAt: 0, state: encode({ ...fresh, sites: { '9,0': 'comb' } }) });
+    const text = JSON.stringify({ format: 'hive', version: SAVE_VERSION, revision: 1, savedAt: 0, state: encode({ ...fresh, sites: { '9,0': 'lodge' } }) });
     expect(createSaveStore(fakeStorage()).importText(text)).toMatchObject({ ok: true });
   });
 });

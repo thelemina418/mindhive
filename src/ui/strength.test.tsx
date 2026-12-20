@@ -204,34 +204,34 @@ describe('the Strength group (spec 05, Made exact #343; #368)', () => {
 const levelPriceNext = (state: GameState) => Math.min(...strengthReadout(state).kinds.map((k) => k.price));
 
 const plan = (root: Element) => root.querySelector('[aria-label="Build"]');
-const allowanceLine = (root: Element) => text(plan(root)?.querySelector('.allowance-count'));
-const pointButton = (root: Element) => plan(root)?.querySelector<HTMLButtonElement>('button[aria-label^="Allowance point,"]') ?? null;
+const propolisLine = (root: Element) => text(plan(root)?.querySelector('.propolis-count'));
+const propolisButton = (root: Element) => plan(root)?.querySelector<HTMLButtonElement>('button[aria-label^="A measure of propolis,"]') ?? null;
 
-describe('the allowance point (spec 05, UI)', () => {
-  it('sits beside the allowance readout from the first screen, its price on its button, waiting for the honey', () => {
+describe('the measure of propolis (spec 05, UI)', () => {
+  it('sits beside the propolis readout from the first screen, its price on its button, waiting for the honey', () => {
     const app = play();
     // A new game's 160 honey: the point is shown, its 1 225 not covered.
-    const button = pointButton(app.root)!;
+    const button = propolisButton(app.root)!;
     expect(text(button)).toBe('1 225 honey');
-    expect(button.getAttribute('aria-label')).toBe('Allowance point, 1\u2009225 honey');
+    expect(button.getAttribute('aria-label')).toBe('A measure of propolis, 1\u2009225 honey');
     expect(button.disabled).toBe(true);
     app.session(50);
     expect(app.host.state.value.honey.toNumber()).toBeGreaterThanOrEqual(1225);
-    expect(pointButton(app.root)!.disabled).toBe(false);
+    expect(propolisButton(app.root)!.disabled).toBe(false);
   });
 
-  it('raises the allowance from 1 to 2 when clicked, and is not drawn in focus', () => {
+  it('raises the propolis from 1 to 2 when clicked, and is not drawn in focus', () => {
     const app = play();
     app.session(50);
-    expect(allowanceLine(app.root)).toBe('0 of 1');
-    pointButton(app.root)!.click();
+    expect(propolisLine(app.root)).toBe('0 of 1');
+    propolisButton(app.root)!.click();
     app.pass(16);
-    expect(app.host.state.value.strength.points).toBe(1);
-    expect(allowanceLine(app.root)).toBe('0 of 2');
-    expect(text(pointButton(app.root))).toBe('2 695 honey');
+    expect(app.host.state.value.strength.propolis).toBe(1);
+    expect(propolisLine(app.root)).toBe('0 of 2');
+    expect(text(propolisButton(app.root))).toBe('2 695 honey');
     app.host.dispatch({ type: 'beginFocus', habit: 'h1', minutes: 25, at: app.host.state.value.clock! });
     app.pass(16);
     // In focus the Build group gives its place to the session view (#370): no point to buy.
-    expect(pointButton(app.root)).toBeNull();
+    expect(propolisButton(app.root)).toBeNull();
   });
 });

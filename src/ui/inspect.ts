@@ -10,7 +10,7 @@
  * card is `inspectPlanet.ts`; the table of what each kind of cell shows is in
  * `docs/build-log.md` (#382).
  */
-import { alarmReadout, bees, combLine, combOf, heldDeposit, buildingLevel, buildersNow, cellHoneyRate, cellRoom, depthOf, eliteAt, fallsIn, frontWalls, frontWord, fullShellHold, hatchingNow, HEART, heartOf, hiveFront, honeyRate, inBivouac, levelIn, mendingOf, MOST_LEVELS, nextBee, points, posts, POWER_NAMES, QUEEN_POWERS, scattered, shellOf, shellRecoveryOn, showsJelly, siteWaits, strikePlanOf, strikes, TOP_LEVEL, TUNING, warmth, warmthAt, type BuildingKind, type EliteKind, type GameState } from '../engine/engine';
+import { alarmReadout, bees, combLine, combOf, heldDeposit, buildingLevel, buildersNow, cellHoneyRate, cellRoom, depthOf, eliteAt, fallsIn, frontWalls, frontWord, fullShellHold, hatchingNow, HEART, heartOf, hiveFront, honeyRate, inBivouac, levelIn, mendingOf, MOST_LEVELS, nextBee, propolisOf, propolisWord, posts, POWER_NAMES, QUEEN_POWERS, scattered, shellOf, shellRecoveryOn, showsJelly, siteWaits, strikePlanOf, strikes, TOP_LEVEL, TUNING, warmth, warmthAt, type BuildingKind, type EliteKind, type GameState } from '../engine/engine';
 import { fmt, fmtRate, perSecond } from '../engine/num';
 
 /** A label and its value: one fact (`Strike` · `21/s`), or the card's second line. A fact that is all words has no value (`won’t fall`). */
@@ -75,7 +75,7 @@ const ELITE_LINES: Readonly<Record<EliteKind, string>> = {
 /**
  * What is particular about a cell, and its note: one of the two hearts
  * (`Heart`, `Lilith’s heart`), a building with its level (`Armoury`, `level 1
- * of 3`), a site with its points (`Armoury site`, `1 point`), an elite
+ * of 3`), a site with its propolis (`Armoury site`, `1 propolis`), an elite
  * (`Stout elite`), a deposit (`Deposit ×8`), or `Cell`; a held cell that is
  * no building has its level as its note. Never `Ground`, nor her name for a
  * kind of cell.
@@ -88,7 +88,7 @@ function titled(state: GameState, key: string): { title: string; note: string | 
   const kind = state.buildings[key];
   if (kind !== undefined) return { title: capitalise(kind), note: TUNING[kind].levels > 1 ? `level ${buildingLevel(state.buildingLevels, key)} of ${TUNING[kind].levels}` : null };
   const site = state.sites[key];
-  if (site !== undefined) return { title: `${capitalise(site)} site`, note: count(points(site), 'point') };
+  if (site !== undefined) return { title: `${capitalise(site)} site`, note: propolisWord(propolisOf(site)) };
   const elite = eliteAt(shell, state.map.cells, key);
   const note = cell?.side === 'hive' && !inBivouac(state) ? `level ${levelIn(state.levels, key)}` : null;
   if (elite !== null) return { title: `${capitalise(elite)} elite`, note };

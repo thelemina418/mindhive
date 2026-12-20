@@ -10,7 +10,7 @@
 import { strengthReadout, type GameState } from '../engine/engine';
 import { toNumber } from '../engine/num';
 
-/** The honey at an attempt's first tending, and the cheapest strength level's price then (an allowance point is not a level). */
+/** The honey at an attempt's first tending, and the cheapest strength level's price then (an measure of propolis is not a level). */
 export interface Early {
   readonly honey: number;
   readonly price: number;

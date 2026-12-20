@@ -6,7 +6,7 @@
  * group, so the names, the bars and the counts each stand in one column
  * down the panel, and a control that is absent leaves its place empty
  * (DESIGN.md, The No-Shift Rule). A row that has no bar (the aim, the
- * allowance, her alarm, a strength kind) keeps the mark's and the name's
+ * propolis, her alarm, a strength kind) keeps the mark's and the name's
  * places and lays the rest out its own way.
  * A caste's fill is its own warm hue (#412): soldiers paint, workers honey,
  * nurses salmon, builders umber, champions ink dotted, and the mix bar's
@@ -133,7 +133,7 @@
   justify-content: flex-end;
 }
 
-/* A button that buys one more for honey (a champion trained, the allowance's next point): a plus, honey's mark, the price. The plus is drawn, not said: the button's name says what it buys. */
+/* A button that buys one more for honey (a champion trained, the propolis' next point): a plus, honey's mark, the price. The plus is drawn, not said: the button's name says what it buys. */
 .panel .buy {
   display: inline-flex;
   align-items: center;

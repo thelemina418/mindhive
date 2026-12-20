@@ -27,7 +27,7 @@ function standing(): GameState {
   const ladder = { shell: 'lilith' as const, defeats: [{ shell: 'lilith' as const, vows: [], credited: 0 }] };
   const at = s.clock!;
   const tended = acted(
-    placed(acted({ ...s, ladder }, { type: 'buyPoint', at }, { type: 'buyPoint', at }), [['nursery', '1,0'], ['armoury', '0,1'], ['lodge', '9,0']], at),
+    placed(acted({ ...s, ladder }, { type: 'buyPropolis', at }, { type: 'buyPropolis', at }), [['nursery', '1,0'], ['armoury', '0,1'], ['lodge', '9,0']], at),
     { type: 'train', at },
     { type: 'buyLevel', kind: 'stingers', at },
     { type: 'setCastes', soldiers: 50, at },

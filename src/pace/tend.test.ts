@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { advanceTo, buildingLevel, type GameState } from '../engine/engine';
+import { advanceTo, bees, buildingLevel, combOf, type GameState } from '../engine/engine';
 import { acted, habited } from '../engine/cadence.test-helper';
+import { crafted } from '../engine/ground.test-helper';
 import { D } from '../engine/num';
 import { saved } from '../engine/saved.test-helper';
-import { BUILD_LIST, markSites, tend } from './cycle';
+import { BUILD_LIST, combFor, markSites, tend } from './cycle';
 import { siteFor } from './sites';
 
 describe('the plain player’s sites (spec 04, The tended hive, The plain player)', () => {
@@ -11,15 +12,15 @@ describe('the plain player’s sites (spec 04, The tended hive, The plain player
     expect(BUILD_LIST).toEqual(['armoury', 'nursery', 'lodge']);
   });
 
-  it('marks its list’s next kinds at the cells their rules choose on held ground, as far as the allowance’s free points go', () => {
+  it('marks its list’s next kinds at the cells their rules choose on held ground, as far as the propolis’s free points go', () => {
     const s = advanceTo(habited(), 0);
     const marked = markSites(s, 0);
-    // The allowance's one point: an armoury, standing at once on held ground, and no honey spent.
+    // The propolis's one point: an armoury, standing at once on held ground, and no honey spent.
     expect(Object.entries(marked.buildings)).toEqual([[siteFor(s, 'armoury'), 'armoury']]);
     expect(marked.sites).toEqual({});
     expect(marked.honey).toEqual(s.honey);
     // A point bought frees one for the next kind, a nursery, where its rule chooses with the armoury standing.
-    const more = markSites({ ...marked, strength: { ...marked.strength, points: 1 } }, 0);
+    const more = markSites({ ...marked, strength: { ...marked.strength, propolis: 1 } }, 0);
     expect(Object.values(more.buildings)).toEqual(['armoury', 'nursery']);
     expect(markSites(more, 0)).toBe(more);
   });
@@ -33,11 +34,11 @@ describe('the plain player’s sites (spec 04, The tended hive, The plain player
 });
 
 describe('the plain player’s tending (spec 04, The tended hive, The plain player)', () => {
-  it('buys an allowance point whenever the honey covers one, each dearer than the last', () => {
+  it('buys an measure of propolis whenever the honey covers one, each dearer than the last', () => {
     // 60 minutes saved on Lilith, about 4 482 honey: it covers the first point (1 225) and the second (2 695), not the third (5 929).
     const s = saved(60);
     const t = tend(s, s.clock!);
-    expect(t.strength.points).toBe(2);
+    expect(t.strength.propolis).toBe(2);
     expect(t.honey.toNumber()).toBeCloseTo(s.honey.toNumber() - 1225 - 2695, 6);
   });
 
@@ -54,5 +55,36 @@ describe('the plain player’s tending (spec 04, The tended hive, The plain play
     expect(tend(s, 0)).toBe(s);
     const set = acted(s, { type: 'setCastes', soldiers: 60, at: 0 });
     expect(tend(set, 0)).toBe(set);
+  });
+});
+
+describe('the plain player’s combs (spec 04, Combs and propolis)', () => {
+  /** Lilith (seed 5) in tending with ×4 deposits at 1,-1 and 0,1, a ×8 at 1,0, and `brood` bees: no honey, so nothing else is bought. */
+  const deposits = (brood: number, cells: Parameters<typeof crafted>[0] = { '1,-1': { yield: 4 }, '0,1': { yield: 4 }, '1,0': { yield: 8 } }): GameState => ({ ...advanceTo(crafted(cells, brood), 0), honey: D(0) });
+
+  it('picks the held deposit with the highest yield, then the warmest, ties by key', () => {
+    expect(combFor(deposits(100))).toBe('1,0');
+    // Two ×4 deposits beside the Heart are as warm: by key.
+    expect(combFor(deposits(100, { '1,-1': { yield: 4 }, '0,1': { yield: 4 } }))).toBe('0,1');
+    // None held: none.
+    expect(combFor(deposits(100, {}))).toBeNull();
+  });
+
+  it('raises one comb level a tending, before its purchases, when the hive’s workers are at least 4× what the level asks', () => {
+    const s = deposits(200);
+    const workers = bees(s).workers;
+    expect(workers).toBeGreaterThanOrEqual(20);
+    const t = tend(s, 0);
+    expect(combOf(t, '1,0')).toBe(1);
+    expect(bees(t).total).toBe(bees(s).total - 5);
+    // One level a tending: the next asks 10, and a second tending raises it.
+    expect(combOf(tend(t, 0), '1,0')).toBe(2);
+  });
+
+  it('raises none while its workers are fewer than 4× what the level asks', () => {
+    // 20 bees, some of them soldiers: fewer than 20 workers, 4× level 1's 5.
+    const s = deposits(20);
+    expect(bees(s).workers).toBeLessThan(20);
+    expect(tend(s, 0)).toBe(s);
   });
 });

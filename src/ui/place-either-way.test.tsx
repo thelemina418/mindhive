@@ -48,7 +48,7 @@ afterEach(() => {
   document.body.innerHTML = '';
 });
 
-// `busy()` has one allowance point free; 2,0 is held and open, 9,0 is hers under a site, 3,-1 is hers and open.
+// `busy()` has one measure of propolis free; 2,0 is held and open, 9,0 is hers under a site, 3,-1 is hers and open.
 describe('the kind and then the cell (#369)', () => {
   it('by pointer, as before: the kind is armed, and the cell clicked takes it', async () => {
     const { root, host } = draw();
@@ -72,22 +72,22 @@ describe('the kind and then the cell (#369)', () => {
 describe('the cell and then the kind (#369)', () => {
   it('from the Build group: with a cell selected that would take it, a kind says so and places it there at once', async () => {
     const { root, host } = draw();
-    expect(text(kind(root, 'lodge'))).toBe('lodge · 1 point');
+    expect(text(kind(root, 'lodge'))).toBe('lodge · 1 propolis');
     await click(cell(root, '2,0'));
-    expect(text(kind(root, 'lodge'))).toBe('lodge · here · 1 point');
-    expect(kind(root, 'lodge').getAttribute('aria-label')).toBe('Place a lodge here, 1 point');
+    expect(text(kind(root, 'lodge'))).toBe('lodge · here · 1 propolis');
+    expect(kind(root, 'lodge').getAttribute('aria-label')).toBe('Place a lodge here, 1 propolis');
     await click(kind(root, 'lodge'));
     expect(host.state.value.buildings['2,0']).toBe('lodge');
     // Placed, not armed; and the cell is taken, so the kinds read as they did.
     expect(armed(root)).toEqual([]);
-    expect(text(kind(root, 'nursery'))).toBe('nursery · 1 point');
+    expect(text(kind(root, 'nursery'))).toBe('nursery · 1 propolis');
   });
 
   it('from the Build group, on her ground: the kind is marked as a site', async () => {
     const { root, host } = draw();
     await click(cell(root, '3,-1'));
-    await click(kind(root, 'comb'));
-    expect(host.state.value.sites['3,-1']).toBe('comb');
+    await click(kind(root, 'nursery'));
+    expect(host.state.value.sites['3,-1']).toBe('nursery');
   });
 
   it('from the Inspector: `Place` and a button for each kind the cell would take', async () => {
@@ -95,7 +95,7 @@ describe('the cell and then the kind (#369)', () => {
     expect(root.querySelector('.inspector-place')).toBeNull();
     await click(cell(root, '2,0'));
     expect(root.querySelector('.inspector-place')!.getAttribute('aria-label')).toBe('Place a building here');
-    expect(offered(root)).toEqual(['nursery', 'lodge', 'armoury', 'comb', 'chandlery']);
+    expect(offered(root)).toEqual(['nursery', 'lodge', 'armoury', 'chandlery']);
     await click(offer(root, 'chandlery'));
     expect(host.state.value.buildings['2,0']).toBe('chandlery');
     // The cell is taken and the last point spent: nothing more is offered there.
@@ -132,8 +132,8 @@ describe('the cell and then the kind (#369)', () => {
     expect(armed(root)).toEqual(['kind:lodge']);
     await click(kind(root, 'lodge'));
     await click(cell(root, '2,0'));
-    await click(offer(root, 'comb'));
-    expect(host.state.value.buildings['2,0']).toBe('comb');
+    await click(offer(root, 'nursery'));
+    expect(host.state.value.buildings['2,0']).toBe('nursery');
     await click(cell(root, '2,-1'));
     expect(root.querySelector('.inspector-place')).toBeNull();
   });
@@ -144,8 +144,8 @@ describe('the cell and then the kind (#369)', () => {
     selected.value = '2,0';
     await settle();
     expect(root.querySelector('.building-kind[data-here]')).toBeNull();
-    await click(kind(root, 'comb'));
-    expect(armed(root)).toEqual(['kind:comb']);
+    await click(kind(root, 'nursery'));
+    expect(armed(root)).toEqual(['kind:nursery']);
     expect(host.state.value.buildings['2,0']).toBeUndefined();
   });
 

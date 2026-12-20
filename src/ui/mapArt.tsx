@@ -129,13 +129,13 @@ export function Building({ kind, level = 1, site = false, rising = false, ghost 
  * honeycomb in ink line, `full` of them holding the deposit's honey
  * (`fullOn`) in place of its drops, and its level in bars under it, as a
  * building's. On ground she has taken back it is drawn in dashed outline,
- * as a site is, with no bars: it keeps its level for the hive's return.
+ * as a site is (`.lost`), with no bars: it keeps its level for the hive's return.
  * `data-comb` is its level; a `ghost` (the Grimoire's, a flourish's) carries
  * no data attributes.
  */
 export function Comb({ level, full, lost = false, ghost = false }: { level: number; full: number; lost?: boolean; ghost?: boolean }) {
   return (
-    <g class={lost ? 'building site comb' : 'building comb'} data-comb={ghost ? undefined : level} data-full={full > 0 ? full : undefined}>
+    <g class={lost ? 'building comb lost' : 'building comb'} data-comb={ghost ? undefined : level} data-full={full > 0 ? full : undefined}>
       <g transform={`translate(0 ${MARK_Y})`}>
         {COMB_CELLS.map((at, i) => (
           <g key={i}>

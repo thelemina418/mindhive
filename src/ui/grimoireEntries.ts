@@ -3,7 +3,7 @@
  * dry sentences in the glossary's terms, and the words of the plate "The
  * map". The marks each page draws are `GrimoireMarks.tsx`'s.
  */
-import { byLaterShell, grantName, isAllowance, PLANET_SYMBOL, PLANETS, SHARE_STEP, showsWalls, TOP_LEVEL, TUNING, type Concept, type GameState } from '../engine/engine';
+import { byLaterShell, grantName, isPropolis, PLANET_SYMBOL, PLANETS, SHARE_STEP, showsWalls, TOP_LEVEL, TUNING, type Concept, type GameState } from '../engine/engine';
 import { OPENING } from './Opening';
 import { levelList } from './format';
 
@@ -109,36 +109,36 @@ export const ENTRIES: Readonly<Record<Concept, Entry>> = {
   Building: {
     title: 'Building',
     body: [
-      'A building on one cell gives the hive room or honey. Each kind costs points of the allowance, never honey, and takes its cell from the workers. Ground lost to the shell turns its building back into a site.',
+      'A building on one cell gives the hive room or honey. Each kind costs propolis, never honey, and takes its cell from the workers. Ground lost to the shell turns its building back into a site.',
       `A nursery, a lodge or an armoury has ${TUNING.nursery.levels} levels. Builders build one up only when you order it under Build, first entry first: level 2 takes ${TUNING.raising.work[0]} work and ${TUNING.raising.honey[0]} honey, level 3 ${TUNING.raising.work[1]} and ${TUNING.raising.honey[1]}.`,
     ],
   },
   Nursery: {
     title: 'Nursery',
-    body: [`A building with room for ${TUNING.nursery.room} nurses a level. They nurse at its cell’s warmth, so it is worth most near the Heart. ${TUNING.nursery.points} point.`],
+    body: [`A building with room for ${TUNING.nursery.room} nurses a level. They nurse at its cell’s warmth, so it is worth most near the Heart. ${TUNING.nursery.propolis} propolis.`],
   },
   Lodge: {
     title: 'Lodge',
-    body: [`A building with room for ${TUNING.lodge.room} more builders a level, beyond the hive’s own ${TUNING.builders.room}. They build at its cell’s warmth, the warmest places filled first. ${TUNING.lodge.points} point.`],
+    body: [`A building with room for ${TUNING.lodge.room} more builders a level, beyond the hive’s own ${TUNING.builders.room}. They build at its cell’s warmth, the warmest places filled first. ${TUNING.lodge.propolis} propolis.`],
   },
   Armoury: {
     title: 'Armoury',
-    body: [`A building with room for ${TUNING.armoury.room} champion a level. ${TUNING.armoury.points} point.`],
+    body: [`A building with room for ${TUNING.armoury.room} champion a level. ${TUNING.armoury.propolis} propolis.`],
   },
   Comb: {
     title: 'Comb',
     body: [
-      `A held deposit’s own build-up, not a building: every deposit has one, from level 0, with no top. Raise it a level from the deposit’s card in tending by giving up workers to it: ${TUNING.comb.asks} for level 1, each level after ×${TUNING.comb.dearer} the last. They leave the hive, and the hatching makes up for them. No honey.`,
-      `Each level makes the deposit’s workers make more honey and gives its cell room for more of them: level n, ×(1 + ${TUNING.comb.honey}n) the honey and ${TUNING.comb.room}n more workers. A comb keeps its level when its cell is lost, and works again when it is retaken. A swarm clears every comb.`,
+      `A held deposit’s own build-up, not a building, from level 0 with no top. Raise it from the deposit’s card in tending by giving up workers: ${TUNING.comb.asks} for level 1, each level after ×${TUNING.comb.dearer} the last. No honey.`,
+      `Level n makes the deposit’s workers make ×(1 + ${TUNING.comb.honey}n) the honey and gives its cell ${TUNING.comb.room}n more workers. A lost cell keeps its comb; a swarm clears them all.`,
     ],
   },
   Chandlery: {
     title: 'Chandlery',
-    body: [`A building for wax, on a shell that sends husks. Every cell of the hive holds ${TUNING.chandlery.walls} more wall a level, wherever it stands, and a cell just taken starts with as many more. Its place never matters. ${TUNING.chandlery.points} point.`],
+    body: [`A building for wax, on a shell that sends husks. Every cell of the hive holds ${TUNING.chandlery.walls} more wall a level, wherever it stands, and a cell just taken starts with as many more. Its place never matters. ${TUNING.chandlery.propolis} propolis.`],
   },
   Nectary: {
     title: 'Nectary',
-    body: [`A building for honey, granted by ♀’s level 2. Each held deposit beside it gives ×${TUNING.nectary.honey} honey, on top of its comb’s. A cell’s yield never changes. It stands between deposits, never on one, and is worth most beside the most. ${TUNING.nectary.points} point.`],
+    body: [`A building for honey, granted by ♀’s level 2. Each held deposit beside it gives ×${TUNING.nectary.honey} honey, on top of its comb’s. A cell’s yield never changes. It stands between deposits, never on one, and is worth most beside the most. ${TUNING.nectary.propolis} propolis.`],
   },
   Nurse: {
     title: 'Nurse',
@@ -153,21 +153,21 @@ export const ENTRIES: Readonly<Record<Concept, Entry>> = {
   },
   Placement: {
     title: 'Placement',
-    body: ['Putting a building on a cell, in tending and nowhere else: choose a kind under Build, then click cells, or select a cell, then choose its kind. It needs its points free. On held ground it stands at once; on the shell’s ground it is a site. The Heart and the shell’s heart never take one. Moving a building or site is placement too, and free.'],
+    body: ['Putting a building on a cell, in tending and nowhere else: choose a kind under Build, then click cells, or select a cell, then choose its kind. It needs its propolis free. On held ground it stands at once; on the shell’s ground it is a site. The Heart and the shell’s heart never take one. Moving a building or site is placement too, and free.'],
   },
   Site: {
     title: 'Site',
-    body: ['A building placed on the shell’s ground. The map draws it in outline only. It holds its points and waits for its ground. The map is the hive’s plan; there is no list.'],
+    body: ['A building placed on the shell’s ground. The map draws it in outline only. It holds its propolis and waits for its ground. The map is the hive’s plan; there is no list.'],
   },
   Deployment: {
     title: 'Deployment',
     body: ['The hive raising a site during a session or breather, without you, once its ground is held: one a second, the one nearest the Heart first. The building rises on its cell.'],
   },
-  Allowance: {
-    title: 'Allowance',
+  Propolis: {
+    title: 'Propolis',
     body: [
-      `The points buildings and sites may hold in all: ${TUNING.allowance}, and one more for each point bought with honey beside it. Each point bought costs more than the last, and lasts until the swarm.`,
-      'A planet’s level grants points too, at set levels. They join the same budget, and the swarm keeps them: a planet’s level is never lost.',
+      `What the hive’s buildings and sites may cost in all, counted in measures: ${TUNING.propolis}, and one more for each measure bought with honey beside it. Each measure bought costs more than the last, and lasts until the swarm. A building taken down frees its propolis.`,
+      'A planet’s level grants propolis too, at set levels. It joins the same budget, and the swarm keeps it: a planet’s level is never lost.',
     ],
   },
   Strength: {
@@ -308,7 +308,7 @@ export const ENTRIES: Readonly<Record<Concept, Entry>> = {
     title: 'Planet level',
     body: [
       'A planet’s lifelong standing, earned by credited focus on its habit; ☉’s by every session. Levels never fall: no swarm, re-attunement or archive takes one away.',
-      `At set levels a planet grants the hive something for good: ${optionLevels()}; ${allowanceLevels()}. Click a planet for its hours and grants.`,
+      `At set levels a planet grants the hive something for good: ${optionLevels()}; ${propolisLevels()}. Click a planet for its hours and grants.`,
     ],
   },
   Blessing: {
@@ -336,11 +336,11 @@ function percent(step: number): number {
 
 /** The kinds and the champions' room granted, each with its planet and level, in the table's order: `room for a champion at ♂ level 1, the nectary at ♀ level 2`. */
 function optionLevels(): string {
-  return TUNING.options.flatMap((o) => (isAllowance(o.grant) ? [] : [`${o.grant.type === 'kind' ? 'the ' : ''}${grantName(o.grant)} at ${PLANET_SYMBOL[o.planet]} level ${o.level}`])).join(', ');
+  return TUNING.options.flatMap((o) => (isPropolis(o.grant) ? [] : [`${o.grant.type === 'kind' ? 'the ' : ''}${grantName(o.grant)} at ${PLANET_SYMBOL[o.planet]} level ${o.level}`])).join(', ');
 }
 
-/** The levels that grant allowance points, planet by planet in Tree order: `allowance points, ♄ at level 5, ☉ at levels 3, 6 and 8`. */
-function allowanceLevels(): string {
-  const planets = PLANETS.map((p) => ({ p, levels: TUNING.options.filter((o) => o.planet === p && isAllowance(o.grant)).map((o) => o.level) })).filter((x) => x.levels.length > 0);
-  return ['allowance points', ...planets.map(({ p, levels }) => `${PLANET_SYMBOL[p]} at ${levelList(levels)}`)].join(', ');
+/** The levels that grant propolis, planet by planet in Tree order: `propolis, ♄ at level 5, ☉ at levels 3, 6 and 8`. */
+function propolisLevels(): string {
+  const planets = PLANETS.map((p) => ({ p, levels: TUNING.options.filter((o) => o.planet === p && isPropolis(o.grant)).map((o) => o.level) })).filter((x) => x.levels.length > 0);
+  return ['propolis', ...planets.map(({ p, levels }) => `${PLANET_SYMBOL[p]} at ${levelList(levels)}`)].join(', ');
 }

@@ -71,14 +71,14 @@ describe('the nectary in the app (spec 07, The kinds)', () => {
     // Sessions on ♀ with nothing placed: the honey is saved, and ♀ reaches level 2 at an hour and a half.
     session(45);
     session(40);
-    expect(kinds(app.root)).toEqual(['nursery', 'lodge', 'armoury', 'comb']);
+    expect(kinds(app.root)).toEqual(['nursery', 'lodge', 'armoury']);
     session(10);
-    expect(kinds(app.root)).toEqual(['nursery', 'lodge', 'armoury', 'comb', 'nectary']);
+    expect(kinds(app.root)).toEqual(['nursery', 'lodge', 'armoury', 'nectary']);
     // ♀'s Inspector names the grant.
     app.selected.value = 'Venus';
     app.pass(16);
     expect((inspectorText(app.root) ?? [])).toContain('Granted · nectary from level 2');
-    // A deposit won't take it, and disarms it; held plain ground stands it at once, on the allowance's point.
+    // A deposit won't take it, and disarms it; held plain ground stands it at once, on the propolis's point.
     const cells = app.host.state.value.map.cells;
     const deposit = Object.keys(cells).find((k) => cells[k]!.side === 'hive' && cells[k]!.yield > 1)!;
     const site = Object.keys(cells).find((k) => k !== '0,0' && cells[k]!.side === 'hive' && cells[k]!.yield === 1)!;

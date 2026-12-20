@@ -81,8 +81,8 @@ describe('the Grimoire (spec 03, Grimoire)', () => {
     const { root, redraw } = draw(signal(afterFirstSession()), () => {});
     await click(buttonNamed(root, 'Grimoire'));
     redraw();
-    // The allowance's point is free from the start, and the 160 honey a new game starts with covers a strength level (88, #343), so the buildings' and strength's entries have appeared too.
-    expect(titles(root)).toEqual(['The Opening', 'The map', 'Heart', 'Cell', 'Warmth', 'Bee', 'Caste', 'Order', 'Aim', 'Front', 'Honey', 'Building', 'Nursery', 'Lodge', 'Armoury', 'Comb', 'Placement', 'Site', 'Deployment', 'Allowance', 'Strength', 'Foragers', 'Craft', 'Brood', 'Stingers', 'Shell', 'Elite', 'Propylaia', 'Focus session']);
+    // The propolis's point is free from the start, and the 160 honey a new game starts with covers a strength level (88, #343), so the buildings' and strength's entries have appeared too.
+    expect(titles(root)).toEqual(['The Opening', 'The map', 'Heart', 'Cell', 'Warmth', 'Bee', 'Caste', 'Order', 'Aim', 'Front', 'Honey', 'Building', 'Nursery', 'Lodge', 'Armoury', 'Comb', 'Placement', 'Site', 'Deployment', 'Propolis', 'Strength', 'Foragers', 'Craft', 'Brood', 'Stingers', 'Shell', 'Elite', 'Propylaia', 'Focus session']);
     // Only sections with an entry, so none leaves a gap.
     expect(sectionNames(root)).toEqual(['The Opening', 'The hive', 'Buildings', 'Strength', 'Shells', 'Focus']);
     // It opens on the first section: its page heads the Grimoire's landmark under its name, each entry a heading and its words.
@@ -94,7 +94,7 @@ describe('the Grimoire (spec 03, Grimoire)', () => {
     await click(buttonNamed(root, 'Buildings'));
     redraw();
     expect(root.querySelector('.grimoire-page h3')?.textContent).toBe('Buildings');
-    expect(onPage(root)).toEqual(['Building', 'Nursery', 'Lodge', 'Armoury', 'Comb', 'Placement', 'Site', 'Deployment', 'Allowance']);
+    expect(onPage(root)).toEqual(['Building', 'Nursery', 'Lodge', 'Armoury', 'Comb', 'Placement', 'Site', 'Deployment', 'Propolis']);
     for (const article of root.querySelectorAll('.grimoire-entry')) expect(article.querySelector('.entry-words p')?.textContent?.length, article.getAttribute('aria-label')!).toBeGreaterThan(0);
     // The marks of each entry that has them, under their caption: the lodge's bars and the site's own.
     expect(root.querySelector('[aria-label="Lodge"] .entry-marks h5')?.textContent).toBe('On the map');
@@ -277,7 +277,9 @@ describe('the map’s marks in the Grimoire (ADR 0024; #371)', () => {
     ['pointed at', '.pencil', 'The map'],
     ['selected', '.picked', 'The map'],
     ['her heart taken', '.shell-heart.fallen', 'Shell'],
-    ...(['nursery', 'lodge', 'armoury', 'comb', 'chandlery', 'nectary'] as const).map((kind) => [`the ${kind}`, `.building.${kind}:not(.site)`, kind[0]!.toUpperCase() + kind.slice(1)] as const),
+    ...(['nursery', 'lodge', 'armoury', 'chandlery', 'nectary'] as const).map((kind) => [`the ${kind}`, `.building.${kind}:not(.site)`, kind[0]!.toUpperCase() + kind.slice(1)] as const),
+    ['a deposit’s comb', '.building.comb:not(.lost)', 'Comb'],
+    ['a comb on her ground', '.building.comb.lost', 'Comb'],
   ];
 
   it('explains each of the map’s marks once, on the page of the thing it marks, drawn through the map’s own functions', () => {
@@ -289,9 +291,10 @@ describe('the map’s marks in the Grimoire (ADR 0024; #371)', () => {
     expect([...on('Bee').querySelectorAll('.bee')].map((b) => b.getAttribute('class'))).toEqual(['bee worker t1', 'bee worker t5', 'bee worker t10', 'bee worker t50', 'bee worker t100']);
     // A building's level is bars: each kind at every level it has.
     expect([...on('Lodge').querySelectorAll('.bars')].map((b) => b.getAttribute('data-bars'))).toEqual(['1', '2', '3']);
-    expect([...on('Comb').querySelectorAll('.bars')].map((b) => b.getAttribute('data-bars'))).toEqual(['1', '1', '1']);
-    // A comb on a deposit: its cells filled, two on ×4 and three on ×8, and no drops of the deposit's own.
-    expect([...on('Comb').querySelectorAll('.building[data-full]')].map((b) => b.querySelectorAll('.full').length)).toEqual([2, 3]);
+    // A comb's level is bars too, with no top: levels 1 to 3 drawn, then level 1 on each deposit.
+    expect([...on('Comb').querySelectorAll('.bars')].map((b) => b.getAttribute('data-bars'))).toEqual(['1', '2', '3', '1', '1']);
+    // Its cells filled with the deposit's honey, two on ×4 and three on ×8, and no drops of the deposit's own.
+    expect([...on('Comb').querySelectorAll('.building[data-full]')].map((b) => b.querySelectorAll('.full').length)).toEqual([2, 2, 2, 2, 3, 2]);
     expect(on('Cell').querySelectorAll('.pip')).toHaveLength(1 + 2 + 3 + 1);
     expect(on('Deposit').querySelectorAll('.drop')).toHaveLength(2 + 3);
     expect(on('Husk').querySelectorAll('.alarm .tick.reached').length).toBeGreaterThan(0);

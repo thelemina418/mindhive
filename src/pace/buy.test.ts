@@ -20,8 +20,8 @@ describe('the plain player buys strength (spec 04 and spec 05, The plain player;
     // The honey left covers no level: every kind's next is dearer than it.
     expect(bought.length).toBeGreaterThan(10);
     expect(strengthReadout(state).kinds.filter((k) => k.affordable)).toEqual([]);
-    expect(bought.every((b) => b !== 'point')).toBe(true);
-    expect(state.strength.points).toBe(rich.strength.points);
+    expect(bought.every((b) => b !== 'propolis')).toBe(true);
+    expect(state.strength.propolis).toBe(rich.strength.propolis);
   });
 
   it('breaks a tie by the panel’s order: foragers, craft, stingers, brood, then wax processing', () => {

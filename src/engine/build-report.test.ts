@@ -16,7 +16,7 @@ const SAVED = 60;
 const rich = (kinds: readonly BuildingKind[] = ['lodge', 'lodge', 'lodge']): GameState => {
   const at = SAVED * MIN;
   const cells3 = ['3,2', '4,1', '4,2'];
-  const s = placed(acted(saved(SAVED), { type: 'buyPoint', at }, { type: 'buyPoint', at }), kinds.map((kind, i) => [kind, cells3[i]!] as const), at);
+  const s = placed(acted(saved(SAVED), { type: 'buyPropolis', at }, { type: 'buyPropolis', at }), kinds.map((kind, i) => [kind, cells3[i]!] as const), at);
   // A hand-made hold of the cells, so all are ready at once: no play reaches it.
   const cells = { ...s.map.cells };
   for (const key of cells3) cells[key] = { ...cells[key]!, side: 'hive', hold: D(100) };
@@ -28,7 +28,7 @@ const rich = (kinds: readonly BuildingKind[] = ['lodge', 'lodge', 'lodge']): Gam
 describe('the return report’s deployments (spec 04, Settled)', () => {
   it('counts the session’s deployments by kind, among what the hive built after the honey (spec 03, Made exact #348)', () => {
     const lines = returnReport(ended(rich(['lodge', 'armoury', 'lodge']), SAVED + 1));
-    expect(lines.find((l) => l.kind === 'deployed')).toEqual({ kind: 'deployed', name: 'Deployed', value: '3', detail: 'armoury · 2 lodges' });
+    expect(lines.find((l) => l.kind === 'deployed')).toEqual({ kind: 'deployed', name: 'Deployed', value: '3', detail: '2 lodges · armoury' });
     expect(lines.findIndex((l) => l.kind === 'deployed')).toBeGreaterThan(lines.findIndex((l) => l.kind === 'honey'));
   });
 
@@ -54,10 +54,10 @@ describe('the return report’s deployments (spec 04, Settled)', () => {
 });
 
 describe('the Grimoire’s buildings (spec 04, Settled)', () => {
-  const BUILDING = ['Building', 'Nursery', 'Lodge', 'Armoury', 'Comb', 'Placement', 'Site', 'Deployment', 'Allowance'];
+  const BUILDING = ['Building', 'Nursery', 'Lodge', 'Armoury', 'Comb', 'Placement', 'Site', 'Deployment', 'Propolis'];
   const listed = (s: GameState) => grimoireEntries(s).map((e) => e.concept as string);
 
-  it('lists Building, the four kinds, Placement, Site, Deployment and Allowance once the buildings panel shows', () => {
+  it('lists Building, the four kinds, Placement, Site, Deployment and Propolis once the buildings panel shows', () => {
     // A new game has a point to place: the panel, and the entries, show from the first screen.
     for (const c of BUILDING) expect(listed(plainFocusing(50))).toContain(c);
   });

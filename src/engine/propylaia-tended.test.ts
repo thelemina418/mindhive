@@ -2,7 +2,7 @@
  * Propylaia against a player that tends (review of #338; spec 06, As played):
  * a scripted player keeps the caste mix a new game starts with, its builders
  * building up and its soldiers at 40% kept to what the front can use; each
- * tending it buys every allowance point the honey covers and places the next
+ * tending it buys every measure of propolis the honey covers and places the next
  * kind of its list (an armoury, a nursery and a lodge, in turn) where
  * the plain player would (`siteFor`), then spends the rest of the honey on
  * the cheapest strength level, again and again. It plays sessions of 25
@@ -10,7 +10,7 @@
  * within 1:10 to 1:45; this test reports the time and does not tune to it.
  */
 import { describe, expect, it } from 'vitest';
-import { advanceTo, allowance, fallen, initialState, permits, points, pointsUsed, type BuildingKind, type GameState } from './engine';
+import { advanceTo, propolis, fallen, initialState, permits, propolisOf, propolisUsed, type BuildingKind, type GameState } from './engine';
 import { acted } from './cadence.test-helper';
 import { act, affordable, backToTending } from '../pace/cycle';
 import { siteFor } from '../pace/sites';
@@ -22,17 +22,17 @@ const LIST: readonly BuildingKind[] = ['armoury', 'nursery', 'lodge'];
 /** The tending at `at`: every point the honey covers bought, the list's next kinds placed on the points free, the rest on strength. */
 function tendAll(state: GameState, at: number): GameState {
   for (;;) {
-    while (permits(state, { type: 'buyPoint' }) === true) state = act(state, { type: 'buyPoint', at });
+    while (permits(state, { type: 'buyPropolis' }) === true) state = act(state, { type: 'buyPropolis', at });
     const placed = Object.keys(state.buildings).length + Object.keys(state.sites).length;
     const kind = LIST[placed % LIST.length]!;
-    const free = allowance(state).total - pointsUsed({ ...state.buildings, ...state.sites });
-    if (points(kind) > free) break;
+    const free = propolis(state).total - propolisUsed({ ...state.buildings, ...state.sites });
+    if (propolisOf(kind) > free) break;
     const cell = siteFor(state, kind);
     if (cell === null) break;
     state = act(state, { type: 'place', kind, cell, at });
   }
   for (;;) {
-    const level = affordable(state).find((p) => p.what !== 'point');
+    const level = affordable(state).find((p) => p.what !== 'propolis');
     if (level === undefined) return state;
     state = act(state, level.action);
   }

@@ -28,8 +28,8 @@ function draw(state: GameState) {
 
 const seen = (s: GameState) => acted(s, { type: 'seeOpening', at: 0 });
 const tending = () => seen(initialState(5, 'lilith'));
-/** `s` with a point bought by hand: room in the allowance for two buildings. */
-const pointed = (s: GameState): GameState => ({ ...s, strength: { ...s.strength, points: 1 } });
+/** `s` with a point bought by hand: room in the propolis for two buildings. */
+const pointed = (s: GameState): GameState => ({ ...s, strength: { ...s.strength, propolis: 1 } });
 const focus = () => acted(tending(), { type: 'beginFocus', habit: null, minutes: 50, at: 0 });
 const paused = () => acted(focus(), { type: 'pause', at: 60_000 });
 

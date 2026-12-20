@@ -125,7 +125,7 @@ export interface GameState {
   readonly temenos: TemenosMark;
   /**
    * The hive's strength (spec 05): the levels held of each kind and the
-   * allowance points bought, all bought with honey in tending. Kept apart from
+   * propolis bought, all bought with honey in tending. Kept apart from
    * everything a swarm keeps, so the swarm clears it alone.
    */
   readonly strength: Strength;

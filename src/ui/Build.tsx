@@ -2,10 +2,10 @@
  * The Build group (spec 04, The tended hive; ADR 0024, #368; ADR 0025, The
  * panel is rows of marks and bars, #384), third in the tending panel, shown
  * once a point is free or any building stands or is marked
- * (`showsBuildings`). The allowance's count stands beside its caption, with
+ * (`showsBuildings`). The propolis' count stands beside its caption, with
  * what the planets give of it (`8 of 10 · 4 from planets`). Then:
  *
- * - The allowance, one row: a row of points, the spent ones filled and the
+ * - The propolis, one row: a row of points, the spent ones filled and the
  *   planets' drawn as diamonds, and the next point's button with its price
  *   on it (spec 05).
  * - One button a kind held: its map mark, its name and the points it costs.
@@ -29,7 +29,7 @@
  * and the next point's button leaves its room empty.
  */
 import type { Signal } from '@preact/signals';
-import { allowance, buildingsReadout, optionsHeld, permits, points, strengthReadout, waitsFor, type Action, type BuildingKind, type GameState, type Intent } from '../engine/engine';
+import { propolis, buildingsReadout, optionsHeld, permits, propolisOf, strengthReadout, waitsFor, type Action, type BuildingKind, type GameState, type Intent } from '../engine/engine';
 import { D, fmt } from '../engine/num';
 import { Cost, HoneyMark, KindMark, Points } from './buildArt';
 import { BuildUp } from './BuildUp';
@@ -52,7 +52,7 @@ export function Build({ state: s, dispatch, now, armed, selected = null }: Build
   const tending = waitsFor(s, 'place') === null;
   const send = sender(s, dispatch, now);
   const ring = useRows();
-  const planets = optionsHeld(s).allowance;
+  const planets = optionsHeld(s).propolis;
   // The cell first: with none armed, a kind the selected cell would take is placed there.
   const here = (kind: BuildingKind): Intent | null => {
     if (armed.value !== null || selected === null) return null;
@@ -64,12 +64,12 @@ export function Build({ state: s, dispatch, now, armed, selected = null }: Build
       <h2 class="section-head">
         Build
         <span class="sep"> · </span>
-        <span class="allowance-count">{readout.allowance}</span>
+        <span class="propolis-count">{readout.propolis}</span>
       </h2>
-      <Allowance state={s} send={send} planets={planets} />
+      <Propolis state={s} send={send} planets={planets} />
       {/* Four kinds stand two to a line, more than four three to a line. */}
       <ul class="building-kinds" role="group" aria-label="Place a building" data-across={readout.kinds.length > 4 ? 3 : 2}>
-        {readout.kinds.map(({ kind, points: cost }) => {
+        {readout.kinds.map(({ kind, propolis: cost }) => {
           const place = here(kind);
           return (
             <li key={kind}>
@@ -79,7 +79,7 @@ export function Build({ state: s, dispatch, now, armed, selected = null }: Build
                   <KindMark kind={kind} />
                   <span class="name">{kind}</span>
                   <span class="visually-hidden">{` · ${cost}`}</span>
-                  <Cost points={points(kind)} />
+                  <Cost points={propolisOf(kind)} />
                 </span>
               ) : (
                 <button
@@ -97,7 +97,7 @@ export function Build({ state: s, dispatch, now, armed, selected = null }: Build
                   <span class="visually-hidden"> · </span>
                   {place !== null && <span class="here">here</span>}
                   <span class="visually-hidden">{place !== null ? ` · ${cost}` : cost}</span>
-                  <Cost points={points(kind)} />
+                  <Cost points={propolisOf(kind)} />
                 </button>
               )}
             </li>
@@ -109,14 +109,14 @@ export function Build({ state: s, dispatch, now, armed, selected = null }: Build
   );
 }
 
-/** The allowance's row: its points, and the next point's button with its price on it (spec 05, UI). Its count is beside the group's caption. */
-function Allowance({ state, send, planets }: { state: GameState; send: (intent: Intent) => void; planets: number }) {
-  const { used, total } = allowance(state);
-  const price = fmt(D(strengthReadout(state).point.price));
+/** The propolis' row: its points, and the next point's button with its price on it (spec 05, UI). Its count is beside the group's caption. */
+function Propolis({ state, send, planets }: { state: GameState; send: (intent: Intent) => void; planets: number }) {
+  const { used, total } = propolis(state);
+  const price = fmt(D(strengthReadout(state).propolis.price));
   return (
-    <div class="mark-row allowance">
+    <div class="mark-row propolis">
       <span class="mark" />
-      <span class="name">Allowance</span>
+      <span class="name">Propolis</span>
       <Points used={used} total={total} planets={planets} />
       {inSession(state) ? (
         <StandIn class="buy-point buy">
@@ -124,7 +124,7 @@ function Allowance({ state, send, planets }: { state: GameState; send: (intent: 
           {price}
         </StandIn>
       ) : (
-        <button type="button" class="buy-point buy" aria-label={`Allowance point, ${price} honey`} disabled={permits(state, { type: 'buyPoint' }) !== true} onClick={() => send({ type: 'buyPoint' })}>
+        <button type="button" class="buy-point buy" aria-label={`A measure of propolis, ${price} honey`} disabled={permits(state, { type: 'buyPropolis' }) !== true} onClick={() => send({ type: 'buyPropolis' })}>
           <HoneyMark />
           {price}
           <span class="visually-hidden"> honey</span>

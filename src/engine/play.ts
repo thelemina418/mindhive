@@ -53,7 +53,7 @@ interface Site {
 }
 
 /**
- * The sites the hive may raise (spec 04, The tended hive, The allowance,
+ * The sites the hive may raise (spec 04, The tended hive, The propolis,
  * placement and sites): each on held ground, nearest the Heart first (lowest
  * depth, then key). A site already holds its points and waits for no honey.
  */

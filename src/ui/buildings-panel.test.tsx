@@ -50,15 +50,15 @@ const panel = (root: Element) => root.querySelector('[aria-label="Build"]');
 const kinds = (root: Element) => [...(panel(root)?.querySelectorAll('.building-kind') ?? [])].map((b) => text(b));
 const kindButton = (root: Element, kind: string) => [...(panel(root)?.querySelectorAll<HTMLButtonElement>('.building-kind') ?? [])].find((b) => text(b)?.startsWith(`${kind} ·`))!;
 const armed = (root: Element) => [...(panel(root)?.querySelectorAll('.building-kind[aria-pressed="true"]') ?? [])].map((b) => text(b)?.split(' · ')[0]);
-const allowanceLine = (root: Element) => text(panel(root)?.querySelector('.allowance-count'));
-const pointButton = (root: Element) => panel(root)?.querySelector<HTMLButtonElement>('.allowance button');
+const propolisLine = (root: Element) => text(panel(root)?.querySelector('.propolis-count'));
+const propolisButton = (root: Element) => panel(root)?.querySelector<HTMLButtonElement>('.propolis button');
 const cell = (root: Element, key: string) => root.querySelector<SVGGElement>(`svg.map [data-cell="${key}"]`)!;
 const marks = (root: Element) => [...root.querySelectorAll('svg.map [data-cell]')].filter((g) => g.querySelector('[data-building]')).map((g) => g.getAttribute('data-cell'));
 const siteMarks = (root: Element) => [...root.querySelectorAll('svg.map [data-cell]')].filter((g) => g.querySelector('[data-site]')).map((g) => [g.getAttribute('data-cell'), g.querySelector('[data-site]')!.getAttribute('data-site')]);
 const inspector = (root: Element) => inspectorText(root) ?? [];
 
-/** `s` with `points` allowance points bought. */
-const pointed = (points: number) => (s: GameState): GameState => ({ ...s, strength: { ...s.strength, points } });
+/** `s` with `points` propolis bought. */
+const pointed = (points: number) => (s: GameState): GameState => ({ ...s, strength: { ...s.strength, propolis: points } });
 
 /** The App in tending after a first focus session of `minutes` with nothing placed, its honey saved, its start `over` changed. */
 function saved(minutes: number, over?: (s: GameState) => GameState) {
@@ -76,22 +76,22 @@ afterEach(() => {
 });
 
 describe('the Build group (spec 04, The tended hive; #368)', () => {
-  it('appears from the first screen, the allowance’s point free: one row a kind held, by its points, and the allowance with its point’s price', () => {
+  it('appears from the first screen, the propolis’s point free: one row a kind held, by its points, and the propolis with its point’s price', () => {
     const app = play();
     expect(panel(app.root)).not.toBeNull();
-    expect(kinds(app.root)).toEqual(['nursery · 1 point', 'lodge · 1 point', 'armoury · 1 point', 'chandlery · 1 point']);
-    expect(allowanceLine(app.root)).toBe('0 of 1');
+    expect(kinds(app.root)).toEqual(['nursery · 1 propolis', 'lodge · 1 propolis', 'armoury · 1 propolis', 'chandlery · 1 propolis']);
+    expect(propolisLine(app.root)).toBe('0 of 1');
     // The point's price on its button, which the 160 honey a new game starts with doesn't cover.
-    expect(text(pointButton(app.root))).toBe('1 225 honey');
-    expect(pointButton(app.root)?.disabled).toBe(true);
+    expect(text(propolisButton(app.root))).toBe('1 225 honey');
+    expect(propolisButton(app.root)?.disabled).toBe(true);
     expect(kindButton(app.root, 'nursery').disabled).toBe(false);
     // In focus the group keeps its place with no control in it (ADR 0025, #386): each kind is read in its button's room, and the point's button leaves its room.
     app.host.dispatch({ type: 'beginFocus', habit: 'h1', minutes: 50, at: 0 });
     app.pass(16);
     expect(panel(app.root)!.querySelectorAll('button')).toHaveLength(0);
-    expect(kinds(app.root)).toEqual(['nursery · 1 point', 'lodge · 1 point', 'armoury · 1 point', 'chandlery · 1 point']);
-    expect(allowanceLine(app.root)).toBe('0 of 1');
-    expect(panel(app.root)!.querySelector('.allowance .stand-in.buy-point')?.getAttribute('aria-hidden')).toBe('true');
+    expect(kinds(app.root)).toEqual(['nursery · 1 propolis', 'lodge · 1 propolis', 'armoury · 1 propolis', 'chandlery · 1 propolis']);
+    expect(propolisLine(app.root)).toBe('0 of 1');
+    expect(panel(app.root)!.querySelector('.propolis .stand-in.buy-point')?.getAttribute('aria-hidden')).toBe('true');
   });
 
   it('arms a kind with a click, places it on each cell clicked while armed, and disarms on a second click', () => {
@@ -109,7 +109,7 @@ describe('the Build group (spec 04, The tended hive; #368)', () => {
     app.pass(16);
     expect(app.host.state.value.sites).toEqual({ '9,0': 'nursery' });
     expect(siteMarks(app.root)).toEqual([['9,0', 'nursery']]);
-    expect(allowanceLine(app.root)).toBe('2 of 2');
+    expect(propolisLine(app.root)).toBe('2 of 2');
     kindButton(app.root, 'nursery').click();
     app.pass(16);
     expect(armed(app.root)).toEqual([]);
@@ -160,7 +160,7 @@ describe('the Build group (spec 04, The tended hive; #368)', () => {
     app.pass(16);
     expect(siteMarks(app.root)).toEqual([['9,0', 'armoury']]);
     expect(marks(app.root)).toEqual([]);
-    expect(inspector(app.root)[0]).toMatch(/^Armoury site · 1 point · \S+ · depth \d+ · waits for its ground$/);
+    expect(inspector(app.root)[0]).toMatch(/^Armoury site · 1 propolis · \S+ · depth \d+ · waits for its ground$/);
     const actions = [...app.root.querySelectorAll('[aria-label="Inspector"] button')].map((b) => text(b));
     expect(actions).toEqual(['Rally', 'Move', 'Take down']);
   });
@@ -213,7 +213,7 @@ describe('the build-up order in the Build group (spec 04, The tended hive, Level
   const step = (root: Element, label: string) => panel(root)!.querySelector<HTMLButtonElement>(`[aria-label="${label}"]`)!;
 
   it('gives each standing building with levels its row, and puts a level into the order or takes one out with its + and −', () => {
-    const app = play((s) => ({ ...s, buildings: { '1,0': 'nursery', '0,1': 'nectary' }, strength: { ...s.strength, points: 1 } }));
+    const app = play((s) => ({ ...s, buildings: { '1,0': 'nursery', '0,1': 'nectary' }, strength: { ...s.strength, propolis: 1 } }));
     // The nectary has one level: no row. The nursery's next level's price is read before any is ordered (#407).
     expect(levels(app.root)).toEqual(['nursery · level 1 of 3 · work 0/300 · 600 honey']);
     expect(step(app.root, 'Order one level fewer for the nursery at 1,0').disabled).toBe(true);
@@ -231,7 +231,7 @@ describe('the build-up order in the Build group (spec 04, The tended hive, Level
   });
 
   it('reads the builders’ work on the head entry as a session goes, and the level once it rises', () => {
-    const app = play((s) => ({ ...s, honey: D(100_000), buildings: { '1,0': 'lodge' }, strength: { ...s.strength, points: 1 }, orders: { ...s.orders, buildUp: ['1,0'] } }));
+    const app = play((s) => ({ ...s, honey: D(100_000), buildings: { '1,0': 'lodge' }, strength: { ...s.strength, propolis: 1 }, orders: { ...s.orders, buildUp: ['1,0'] } }));
     /** The session ended and its report dismissed: tending, the group in the panel again. */
     const tend = () => {
       const at = app.host.state.value.clock!;
@@ -259,17 +259,17 @@ describe('the build-up order in the Build group (spec 04, The tended hive, Level
 });
 
 describe('the Build group in marks and bars (ADR 0025; #384)', () => {
-  const points = (root: Element) => [...panel(root)!.querySelectorAll('.allowance .points .point')].map((p) => `${p.hasAttribute('data-planet') ? 'planet' : 'point'}${p.hasAttribute('data-spent') ? ' spent' : ''}`);
+  const points = (root: Element) => [...panel(root)!.querySelectorAll('.propolis .points .point')].map((p) => `${p.hasAttribute('data-planet') ? 'planet' : 'point'}${p.hasAttribute('data-spent') ? ' spent' : ''}`);
   const row = (root: Element, key: string) => panel(root)!.querySelector(`[data-row="level:${key}"]`)!;
   const bars = (root: Element, key: string) => [...row(root, key).querySelectorAll('.level-bars [data-bar]')].map((b) => b.getAttribute('data-bar'));
 
-  it('draws the allowance as a row of points, the spent ones filled and the planets’ last, as diamonds', () => {
+  it('draws the propolis as a row of points, the spent ones filled and the planets’ last, as diamonds', () => {
     // One of the hive's own, one bought, one from ☉'s level 3 (five and a half hours); a nursery stands on one of them.
     const app = play((s) => ({ ...pointed(1)(s), planetTime: { Sun: 5.5 * 3600 }, buildings: { '1,0': 'nursery' } }));
-    expect(allowanceLine(app.root)).toBe('1 of 3 · 1 from planets');
+    expect(propolisLine(app.root)).toBe('1 of 3 · 1 from planets');
     expect(points(app.root)).toEqual(['point spent', 'point', 'planet']);
-    expect(panel(app.root)!.querySelector('.allowance .points [data-planet] path')).not.toBeNull();
-    expect(panel(app.root)!.querySelector('.allowance .points :not([data-planet]) circle')).not.toBeNull();
+    expect(panel(app.root)!.querySelector('.propolis .points [data-planet] path')).not.toBeNull();
+    expect(panel(app.root)!.querySelector('.propolis .points :not([data-planet]) circle')).not.toBeNull();
   });
 
   it('gives each kind’s button its map mark, its name and the points it costs, and says them in words', () => {
@@ -280,7 +280,7 @@ describe('the Build group in marks and bars (ADR 0025; #384)', () => {
     expect(button.querySelectorAll('.kind-mark .bars line')).toHaveLength(0);
     expect(button.querySelectorAll('.cost .point[data-spent]')).toHaveLength(1);
     expect(button.querySelector('.kind-mark')?.getAttribute('aria-hidden')).toBe('true');
-    expect(text(button)).toBe('lodge · 1 point');
+    expect(text(button)).toBe('lodge · 1 propolis');
   });
 
   it('draws a building’s level as a bar of segments, built, ordered and still to order, the next filled as far as its work has come, and its turn in the order', () => {
@@ -315,7 +315,7 @@ describe('the Build group in marks and bars (ADR 0025; #384)', () => {
 
   it('keeps a building at its top level its row, read as at its top: every segment built, `top`, no price and no −/+ (#407)', () => {
     // Set by hand: play takes a session's building to reach a top level.
-    const app = play((s) => ({ ...s, buildings: { '1,0': 'nursery', '0,1': 'lodge' }, buildingLevels: { '0,1': { level: 3, work: 0 } }, strength: { ...s.strength, points: 1 } }));
+    const app = play((s) => ({ ...s, buildings: { '1,0': 'nursery', '0,1': 'lodge' }, buildingLevels: { '0,1': { level: 3, work: 0 } }, strength: { ...s.strength, propolis: 1 } }));
     expect([row(app.root, '1,0'), row(app.root, '0,1')].map((r) => r.getAttribute('aria-label'))).toEqual(['nursery · level 1 of 3 · work 0/300 · 600 honey', 'lodge · level 3 of 3 · top']);
     expect(bars(app.root, '0,1')).toEqual(['built', 'built', 'built']);
     expect(text(row(app.root, '0,1').querySelector('.count'))).toBe('top');
@@ -343,7 +343,7 @@ describe('the champions in the Front group (spec 04, The tended hive, Orders; #3
     app.host.replace({ ...app.host.state.value, honey: D(1000) });
     app.pass(16);
     expect(champions(app.root)?.getAttribute('aria-label')).toBe('Champions · 0 of 1 · next 250 honey');
-    // The cost is on the button after honey's mark, as the allowance's next point's is, and the bar is those held against their room.
+    // The cost is on the button after honey's mark, as the propolis's next point's is, and the bar is those held against their room.
     expect([text(train(app.root)), train(app.root).getAttribute('aria-label'), text(champions(app.root)?.querySelector('.count'))]).toEqual(['250', 'Train a champion for 250 honey', '0 / 1']);
     expect(train(app.root).querySelector('.honey-mark[aria-hidden="true"]')).not.toBeNull();
     expect(training(app.root).getAttribute('aria-pressed')).toBe('false');

@@ -4,7 +4,7 @@ import { render } from 'preact';
 import { signal } from '@preact/signals';
 import { App, type View } from './App';
 import { createHost } from './host';
-import { advanceTo, allowance, apply, HEART, type GameState } from '../engine/engine';
+import { advanceTo, propolis, apply, HEART, type GameState } from '../engine/engine';
 import { acted, habited } from '../engine/cadence.test-helper';
 import { focusingPlaced } from '../engine/saved.test-helper';
 import { inspectorLines } from './inspect';
@@ -12,8 +12,8 @@ import { inspectorLines } from './inspect';
 const MIN = 60_000;
 const AT = 50 * MIN;
 
-/** A fresh game with a point bought by hand: room in the allowance for two buildings. */
-const pointed = (): GameState => ({ ...habited(), strength: { ...habited().strength, points: 1 } });
+/** A fresh game with a point bought by hand: room in the propolis for two buildings. */
+const pointed = (): GameState => ({ ...habited(), strength: { ...habited().strength, propolis: 1 } });
 
 /**
  * A fresh game's first 50-minute session ended, with a lodge placed on 1,-1 and a nursery on 0,1, held from the
@@ -111,13 +111,13 @@ describe('moving and taking down from the Inspector (spec 04, UI)', () => {
     await click(app, cell(app, '0,1'));
     await click(app, action(app, 'Take down'));
     expect(app.host.state.value.buildings).toEqual({ '1,-1': 'lodge' });
-    expect(allowance(app.host.state.value)).toEqual({ used: 1, total: 2 });
+    expect(propolis(app.host.state.value)).toEqual({ used: 1, total: 2 });
     expect(marks(app)).toEqual({ '1,-1': 'lodge' });
     expect(actions(app)).toEqual(['Rally']);
   });
 
   it('draws Move disabled when no move is permitted: every held cell but the Heart built on', async () => {
-    // Past the allowance, a shape play can't reach: a building on every held cell but the Heart.
+    // Past the propolis, a shape play can't reach: a building on every held cell but the Heart.
     const s = tended();
     const held = Object.keys(s.map.cells).filter((key) => key !== HEART && s.map.cells[key]!.side === 'hive');
     const full = { ...s, buildings: Object.fromEntries(held.map((key) => [key, 'lodge' as const])) };

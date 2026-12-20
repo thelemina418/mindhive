@@ -35,6 +35,14 @@ describe('flourishes (#307)', () => {
     ]);
   });
 
+  it('marks a comb raised a level, and none for one kept or cleared (spec 04, Combs and propolis)', () => {
+    const first = flourish(null, { ...game(), combs: { '1,0': 1 } }, 0);
+    expect(first.running).toEqual([]);
+    const raised = flourish(first, { ...game(), combs: { '1,0': 2 } }, 10);
+    expect(kinds(raised)).toEqual([['1,0', 'comb']]);
+    expect(flourish(raised, { ...game(), combs: {} }, 20).running).toHaveLength(1);
+  });
+
   it('marks a building raised and one lost', () => {
     const first = flourish(null, game(), 0);
     const raised = flourish(first, game({}, { '1,0': 'nursery' }), 10);

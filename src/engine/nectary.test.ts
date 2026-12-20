@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { advance, advanceTo, allowance, apply, carriedReadout, cellHoneyRate, CONCEPTS, grantName, grimoireEntries, honeyRate, initialState, kindsHeld, permits, planetReadout, TUNING, type BuildingKind, type GameState } from './engine';
+import { advance, advanceTo, propolis, apply, carriedReadout, cellHoneyRate, CONCEPTS, grantName, grimoireEntries, honeyRate, initialState, kindsHeld, permits, planetReadout, TUNING, type BuildingKind, type GameState } from './engine';
 import { acted, habited } from './cadence.test-helper';
 import { crafted } from './ground.test-helper';
 import { placed } from './saved.test-helper';
@@ -53,7 +53,7 @@ describe('the nectary granted (spec 07, The options)', () => {
  */
 const more = { '2,-1': { side: 'hive' as const }, '1,1': { side: 'hive' as const } };
 
-/** ☉'s level 3, where it grants a point of the allowance: five and a half hours. */
+/** ☉'s level 3, where it grants a point of the propolis: five and a half hours. */
 const SUN_3 = 5.5 * 3600;
 
 /** `ground` with ♀ past level 2 and ☉ at level 3 (two points), before and after `places` are placed, standing at once. */
@@ -96,9 +96,9 @@ describe('a nectary at work (spec 07, The kinds)', () => {
     expect(gained(after)).toBeGreaterThan(gained(before));
   });
 
-  it('costs 1 point of the allowance and no honey', () => {
+  it('costs 1 propolis of the propolis and no honey', () => {
     const { before, after } = standing(ground(), [['nectary', '1,0']]);
     expect(after.honey.eq(before.honey)).toBe(true);
-    expect(allowance(after)).toEqual({ used: 1, total: 2 });
+    expect(propolis(after)).toEqual({ used: 1, total: 2 });
   });
 });

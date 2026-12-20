@@ -57,11 +57,11 @@ export type Action =
   | { readonly type: 'setAim'; readonly aim: Aim; readonly at: number }
   /** The rally marker: a cell's key, or null to clear it. */
   | { readonly type: 'setRally'; readonly rally: string | null; readonly at: number }
-  /** A building of `kind` placed on `cell`, its points free: standing at once on held ground, else a site (spec 04, The tended hive). */
+  /** A building of `kind` placed on `cell`, its propolis free: standing at once on held ground, else a site (spec 04, The tended hive). */
   | { readonly type: 'place'; readonly kind: BuildingKind; readonly cell: string; readonly at: number }
   /** A standing building or a site moved from its cell to another, at no cost (spec 04, Placement and sites). */
   | { readonly type: 'moveBuilding'; readonly from: string; readonly to: string; readonly at: number }
-  /** The building or site on `cell` taken down: its points freed, its levels lost. */
+  /** The building or site on `cell` taken down: its propolis freed, its levels lost. */
   | { readonly type: 'takeDown'; readonly cell: string; readonly at: number }
   /** One entry for the building on `cell` added to the end of the build-up order: one level more (spec 04, The tended hive, Orders). */
   | { readonly type: 'orderLevel'; readonly cell: string; readonly at: number }
@@ -77,8 +77,8 @@ export type Action =
   | { readonly type: 'train'; readonly at: number }
   /** Levels of one strength kind bought with honey (spec 05, Made exact #343): `levels` of them (one when left out), or `'all'` the honey covers, each level's price paid. */
   | { readonly type: 'buyLevel'; readonly kind: StrengthKind; readonly levels?: Levels; readonly at: number }
-  /** One allowance point bought with honey: its price paid, the allowance raised by one (spec 05). */
-  | { readonly type: 'buyPoint'; readonly at: number }
+  /** One measure of propolis bought with honey: its price paid, the propolis raised by one (spec 05). */
+  | { readonly type: 'buyPropolis'; readonly at: number }
   /** The swarm (spec 06): the attempt left, fallen or standing, for the bivouac. */
   | { readonly type: 'swarm'; readonly at: number }
   /** In the bivouac: the next attempt's shell, any defeated or the next one up. */

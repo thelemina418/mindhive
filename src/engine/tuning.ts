@@ -238,17 +238,17 @@ export const TUNING = {
   rally: { near: 2 },
   /**
    * The building kinds (spec 04, The tended hive, Building kinds): each costs
-   * `points` of the allowance and no honey, and is built up to `levels`.
+   * `points` of the propolis and no honey, and is built up to `levels`.
    * A nursery has room for `room` nurses a level, a lodge `room` builders
    * beyond the hive's own, an armoury `room` champions. A nectary (♀'s
    * level 2) makes each held deposit beside it × `honey`.
    */
-  nursery: { points: 1, levels: 3, room: 3 },
-  lodge: { points: 1, levels: 3, room: 4 },
-  armoury: { points: 1, levels: 3, room: 1 },
-  nectary: { points: 1, levels: 1, honey: 1.5 },
+  nursery: { propolis: 1, levels: 3, room: 3 },
+  lodge: { propolis: 1, levels: 3, room: 4 },
+  armoury: { propolis: 1, levels: 3, room: 1 },
+  nectary: { propolis: 1, levels: 1, honey: 1.5 },
   /** The chandlery (spec 04, The tended hive): every cell of the hive holds `walls` more walls a level, wherever it stands, and a cell just taken starts with as many more. */
-  chandlery: { points: 1, levels: 3, walls: 1 },
+  chandlery: { propolis: 1, levels: 3, walls: 1 },
   /**
    * A building's levels (spec 04, The tended hive, Levels): level 2 and 3
    * take `work` builder-seconds and `honey`, spent evenly as the work is
@@ -268,8 +268,8 @@ export const TUNING = {
   comb: { asks: 5, dearer: 2, honey: 2, room: 2 },
   /** The nurse (spec 02, The tended hive, Each step 1): each adds `hatch` bees/s to the hatching, at its nursery's warmth, before the brood's strength, Quickening, Ascesis and ♃'s blessing multiply it. */
   nurse: { hatch: 1 / 300 },
-  /** The allowance (spec 04, The tended hive; spec 07): the base of the one budget of points buildings and sites may cost in all, beside the points bought and the planets' points. */
-  allowance: 1,
+  /** The propolis (spec 04, The tended hive; spec 07): the base of the one budget of points buildings and sites may cost in all, beside the points bought and the planets' points. */
+  propolis: 1,
   /**
    * The options (spec 07, Settled; The tended hive): at each row's `level`
    * its `planet` grants `grant`, derived from planet time and never lost. ♂'s
@@ -277,14 +277,14 @@ export const TUNING = {
    */
   options: [
     { planet: 'Mars', level: 1, grant: { type: 'champions', champions: 1 } },
-    { planet: 'Sun', level: 3, grant: { type: 'allowance', points: 1 } },
+    { planet: 'Sun', level: 3, grant: { type: 'propolis', propolis: 1 } },
     { planet: 'Venus', level: 2, grant: { type: 'kind', kind: 'nectary' } },
-    { planet: 'Jupiter', level: 3, grant: { type: 'allowance', points: 1 } },
-    { planet: 'Sun', level: 6, grant: { type: 'allowance', points: 1 } },
-    { planet: 'Mercury', level: 4, grant: { type: 'allowance', points: 1 } },
-    { planet: 'Moon', level: 4, grant: { type: 'allowance', points: 1 } },
-    { planet: 'Sun', level: 8, grant: { type: 'allowance', points: 1 } },
-    { planet: 'Saturn', level: 5, grant: { type: 'allowance', points: 1 } },
+    { planet: 'Jupiter', level: 3, grant: { type: 'propolis', propolis: 1 } },
+    { planet: 'Sun', level: 6, grant: { type: 'propolis', propolis: 1 } },
+    { planet: 'Mercury', level: 4, grant: { type: 'propolis', propolis: 1 } },
+    { planet: 'Moon', level: 4, grant: { type: 'propolis', propolis: 1 } },
+    { planet: 'Sun', level: 8, grant: { type: 'propolis', propolis: 1 } },
+    { planet: 'Saturn', level: 5, grant: { type: 'propolis', propolis: 1 } },
   ] as readonly Option[],
   /**
    * The blessings (spec 07, Settled): each planet's factor is
@@ -311,13 +311,13 @@ export const TUNING = {
    * its base, × `1 + adds × level`. A kind's next level costs
    * `first × growth^level` honey, rounded, where `first` is Propylaia's, then
    * Lilith's, and past her Lilith's × `ladder.prices^place` (ADR 0005). An
-   * allowance point costs `price × growth^bought` × the shell's prices.
+   * measure of propolis costs `price × growth^bought` × the shell's prices.
    */
   strength: {
     adds: 0.05,
     first: [50, 88] as readonly number[],
     growth: 1.5,
-    point: { price: 1225, growth: 2.2 },
+    propolis: { price: 1225, growth: 2.2 },
   },
   /**
    * The front's word (spec 02), in simulated seconds: `Advancing` while ground

@@ -103,7 +103,7 @@ const parts = (...xs: (string | null)[]): string | null => xs.filter((x) => x !=
  * achievements its fall first held (`Achievement · Votum · wax ×1.05`), the
  * tribute paid (`Royal jelly · +0.2 · tribute`), bees, cells to the shell's
  * heart (`Samael · 9 cells to her heart`), where the front stalled, and the
- * planets whose level rose (`☉ Sun · level 3 · allowance +1`), and the
+ * planets whose level rose (`☉ Sun · level 3 · propolis +1`), and the
  * breather banked. A
  * report from an older save, with no start kept, shows its header and the
  * breather banked only.
@@ -220,7 +220,7 @@ const count = (n: number, noun: string): string => `${n} ${noun}${n === 1 ? '' :
 
 /**
  * The planets whose level a session's `credited` seconds raised, ☉ first,
- * then `planet` (its habit's), each `☉ Sun · level 3 · allowance +1`, the
+ * then `planet` (its habit's), each `☉ Sun · level 3 · propolis +1`, the
  * grant left out of a level that grants none (spec 07). Read from planet time
  * now less the session's: nothing is kept for it.
  */

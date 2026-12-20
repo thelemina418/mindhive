@@ -43,7 +43,7 @@ const text = (el: Element | null | undefined) => el?.textContent?.replace(/\s+/g
 const orders = (root: Element) => root.querySelector('[aria-label="Bees"]')!;
 const readouts = (root: Element) => [...orders(root).querySelectorAll('.order')].map((p) => text(p));
 const control = (root: Element, name: string) => orders(root).querySelector<HTMLButtonElement>(`button[aria-label="${name}"]`);
-const allowanceLine = (root: Element) => text(root.querySelector('[aria-label="Build"] .allowance-count'));
+const propolisLine = (root: Element) => text(root.querySelector('[aria-label="Build"] .propolis-count'));
 
 /** Every trace of the nurses on screen: their rows and controls in the orders, the ledger's count, the Heart's, and their marks. */
 function nurseTraces(app: ReturnType<typeof play>): string[] {
@@ -65,7 +65,7 @@ afterEach(() => {
 });
 
 describe('the nurses before a nursery stands (spec 02, The tended hive; spec 07, The kinds)', () => {
-  it('grants allowance +1 at ♃’s level 3, and shows no nurses while the hive has no room for one', () => {
+  it('grants propolis +1 at ♃’s level 3, and shows no nurses while the hive has no room for one', () => {
     const app = play();
     const send = (action: Action) => {
       app.host.dispatch(action);
@@ -79,16 +79,16 @@ describe('the nurses before a nursery stands (spec 02, The tended hive; spec 07,
     };
     // ♃ reaches level 3 at three hours.
     session(170);
-    expect(allowanceLine(app.root)).toMatch(/^0 of 1/);
+    expect(propolisLine(app.root)).toMatch(/^0 of 1/);
     app.selected.value = 'Jupiter';
     app.pass(16);
-    expect(inspectorText(app.root) ?? []).toContain('Next · level 3 · allowance +1');
+    expect(inspectorText(app.root) ?? []).toContain('Next · level 3 · propolis +1');
     expect(nurseTraces(app)).toEqual([]);
     session(10);
     app.selected.value = 'Jupiter';
     app.pass(16);
-    expect(inspectorText(app.root) ?? []).toContain('Granted · allowance +1 from level 3');
-    expect(allowanceLine(app.root)).toMatch(/^0 of 2/);
+    expect(inspectorText(app.root) ?? []).toContain('Granted · propolis +1 from level 3');
+    expect(propolisLine(app.root)).toMatch(/^0 of 2/);
     // No nursery stands (#342): the hive has room for no nurse, so none hatch and their rows stay hidden.
     expect(room(app.host.state.value).nurses).toBe(0);
     expect(bees(app.host.state.value).nurses).toBe(0);

@@ -13,14 +13,14 @@ export type StrengthKind = 'foragers' | 'craft' | 'stingers' | 'brood' | 'waxPro
 /** The kinds, in the order the strength panel lists them: wax processing last, shown only on a shell that sends husks. */
 export const STRENGTH_KINDS: readonly StrengthKind[] = ['foragers', 'craft', 'stingers', 'brood', 'waxProcessing'];
 
-/** The strength held: a whole level of each kind, and the allowance points bought, all from 0. */
+/** The strength held: a whole level of each kind, and the propolis bought, all from 0. */
 export interface Strength {
   readonly levels: Readonly<Record<StrengthKind, number>>;
-  readonly points: number;
+  readonly propolis: number;
 }
 
 /** A new attempt's strength: no levels, no points. */
-export const NO_STRENGTH: Strength = { levels: { foragers: 0, craft: 0, stingers: 0, brood: 0, waxProcessing: 0 }, points: 0 };
+export const NO_STRENGTH: Strength = { levels: { foragers: 0, craft: 0, stingers: 0, brood: 0, waxProcessing: 0 }, propolis: 0 };
 
 /** A building's kind (spec 04, The tended hive, Building kinds). */
 export type BuildingKind = 'nursery' | 'lodge' | 'armoury' | 'chandlery' | 'nectary';

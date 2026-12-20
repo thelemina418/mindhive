@@ -19,13 +19,13 @@ export interface Buying {
  * The plain player's buying in a tending: the cheapest strength level the
  * honey covers, again and again until it covers none; a tie goes to the
  * panel's order (foragers, craft, stingers, brood, wax processing). Its
- * allowance points are bought before, whenever the honey covers one
+ * propolis are bought before, whenever the honey covers one
  * (`tend`), so a point is never bought here. Every buy goes through `apply`.
  */
 export function buyStrength(state: GameState): Buying {
   const bought: Bought[] = [];
   for (;;) {
-    const [cheapest] = affordable(state).filter((p) => p.what !== 'point');
+    const [cheapest] = affordable(state).filter((p) => p.what !== 'propolis');
     if (!cheapest) return { state, bought };
     state = act(state, cheapest.action);
     bought.push(cheapest.what);

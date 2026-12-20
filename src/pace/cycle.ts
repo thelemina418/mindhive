@@ -3,7 +3,7 @@
  * breather, and tending. The pace run plays it, and so does each copy the
  * plain player plays forward before it buys (`buy.ts`).
  */
-import { allowance, apply, isSession, kindsHeld, mayOrderLevel, permits, points, pointsUsed, shellOf, strengthReadout, type Action, type BuildingKind, type GameState, type StrengthKind } from '../engine/engine';
+import { bees, byKey, combAsks, combOf, heldDeposit, propolis, apply, isSession, warmth, warmthAt, kindsHeld, mayOrderLevel, permits, propolisOf, propolisUsed, shellOf, strengthReadout, type Action, type BuildingKind, type GameState, type StrengthKind } from '../engine/engine';
 import { siteFor } from './sites';
 
 /** One focus session of the plain player: 50 minutes, fully visible (all trusted). */
@@ -35,15 +35,33 @@ export function backToTending(state: GameState, at: number): GameState {
   return answered.report ? act(answered, { type: 'dismiss', at }) : answered;
 }
 
+/** How many times a comb level's workers the plain player's hive must have before it raises the level (spec 04, Combs and propolis). */
+export const COMB_SPARE = 4;
+
 /**
- * The plain player's tending (spec 04, The tended hive, The plain player):
- * it keeps the caste mix an attempt starts with, buys an allowance point
- * whenever the honey covers one, and puts every building into the build-up
+ * The held deposit whose comb the plain player raises (spec 04, Combs and
+ * propolis): the highest yield, then the warmest, ties by key; null with
+ * none held.
+ */
+export function combFor(state: GameState): string | null {
+  const heat = warmth(state);
+  const cells = state.map.cells;
+  return Object.keys(cells).filter((key) => heldDeposit(state, key)).sort((a, b) => cells[b]!.yield - cells[a]!.yield || warmthAt(heat, b) - warmthAt(heat, a) || byKey(a, b))[0] ?? null;
+}
+
+/**
+ * The plain player's tending (spec 04, The tended hive, The plain player;
+ * Combs and propolis): it keeps the caste mix an attempt starts with; raises
+ * one comb level on its deposit (`combFor`) when the hive's workers are at
+ * least `COMB_SPARE` × what the level asks; buys a measure of propolis
+ * whenever the honey covers one; and puts every building into the build-up
  * order (`orderEvery`). Its sites are marked as each session begins
  * (`markSites`), after its buying of strength.
  */
 export function tend(state: GameState, at: number): GameState {
-  while (permits(state, { type: 'buyPoint' }) === true) state = act(state, { type: 'buyPoint', at });
+  const comb = combFor(state);
+  if (comb !== null && bees(state).workers >= COMB_SPARE * combAsks(combOf(state, comb))) state = act(state, { type: 'raiseComb', cell: comb, at });
+  while (permits(state, { type: 'buyPropolis' }) === true) state = act(state, { type: 'buyPropolis', at });
   return orderEvery(state, at);
 }
 
@@ -72,7 +90,7 @@ export const buildList = (state: GameState): readonly BuildingKind[] => {
  * marked in tending as a session begins: the list's next kinds in turn (the
  * buildings standing and sites marked so far say where in it the player is),
  * each at the cell its rule chooses on held ground (`siteFor`), as far as
- * the allowance's free points go. A kind its rule finds no cell for (a
+ * the free propolis go. A kind its rule finds no cell for (a
  * nectary with no held deposit beside free ground) is passed over for the
  * next in the list that has one, and a point is kept back for the nectary
  * until it stands (#352). Each stands at once on held ground,
@@ -80,22 +98,22 @@ export const buildList = (state: GameState): readonly BuildingKind[] => {
  */
 export function markSites(state: GameState, at: number): GameState {
   const marked = (s: GameState): number => Object.keys(s.buildings).length + Object.keys(s.sites).length;
-  let free = allowance(state).total - pointsUsed({ ...state.buildings, ...state.sites });
+  let free = propolis(state).total - propolisUsed({ ...state.buildings, ...state.sites });
   for (;;) {
     const list = buildList(state);
     const turn = marked(state);
     // A point kept back for the nectary until it stands: at an attempt's start no deposit is held to set it beside (#352).
-    const owed = list.includes('nectary') && !Object.values({ ...state.buildings, ...state.sites }).includes('nectary') ? points('nectary') : 0;
+    const owed = list.includes('nectary') && !Object.values({ ...state.buildings, ...state.sites }).includes('nectary') ? propolisOf('nectary') : 0;
     const room = (kind: BuildingKind): number => (kind === 'nectary' ? free : free - owed);
-    const next = list.map((_k, i) => list[(turn + i) % list.length]!).find((kind) => points(kind) <= room(kind) && siteFor(state, kind) !== null);
+    const next = list.map((_k, i) => list[(turn + i) % list.length]!).find((kind) => propolisOf(kind) <= room(kind) && siteFor(state, kind) !== null);
     if (next === undefined) return orderEvery(state, at);
     state = act(state, { type: 'place', kind: next, cell: siteFor(state, next)!, at });
-    free -= points(next);
+    free -= propolisOf(next);
   }
 }
 
-/** What a purchase buys: a kind's next level, or the next allowance point. */
-export type Bought = StrengthKind | 'point';
+/** What a purchase buys: a kind's next level, or the next measure of propolis. */
+export type Bought = StrengthKind | 'propolis';
 
 /** A purchase on sale: what it buys, its price in honey, whether the honey covers it, and the action that buys it. */
 export interface Purchase {
@@ -107,16 +125,16 @@ export interface Purchase {
 
 /**
  * What tending may buy now, from `strengthReadout` (spec 05, Engine): each
- * kind's next level, then the next allowance point. Every purchase the
+ * kind's next level, then the next measure of propolis. Every purchase the
  * readout offers belongs here, so the could-afford count and the plain
  * player's buying see them all.
  */
 export function purchases(state: GameState): Purchase[] {
   const at = state.clock!;
-  const { kinds, point } = strengthReadout(state);
+  const { kinds, propolis } = strengthReadout(state);
   return [
     ...kinds.map(({ kind, price, affordable }): Purchase => ({ what: kind, price, affordable, action: { type: 'buyLevel', kind, at } })),
-    { what: 'point', price: point.price, affordable: point.affordable, action: { type: 'buyPoint', at } },
+    { what: 'propolis', price: propolis.price, affordable: propolis.affordable, action: { type: 'buyPropolis', at } },
   ];
 }
 

@@ -15,7 +15,7 @@ import { mayAim } from './orders';
 import { mayOnlyUsable, mayCastes, mayFirst, mayMoveBees, mayWant } from './caste-mix';
 import { mayRally } from './rally';
 import { mayMove, mayPlace, mayTakeDown } from './placement';
-import { mayBuyLevel, mayBuyPoint } from './buying';
+import { mayBuyLevel, mayBuyPropolis } from './buying';
 import { mayOrderLevel, mayUnorderLevel } from './build-up';
 import { mayTrain, mayTraining } from './champions';
 import { mayKeep } from './walls';
@@ -109,7 +109,7 @@ const RULES: { readonly [T in Action['type']]: Rule<T> } = {
   // By hand in tending only: in a session the tick box trains.
   train: { waits: TENDING, legal: (s) => mayTrain(s) },
   buyLevel: { waits: TENDING, legal: (s, a) => mayBuyLevel(s, a.kind, a.levels) },
-  buyPoint: { waits: TENDING, legal: (s) => mayBuyPoint(s) },
+  buyPropolis: { waits: TENDING, legal: (s) => mayBuyPropolis(s) },
   // As Begin focus: tending, with the reports answered and closed.
   swarm: { waits: SETTLED, legal: (s) => showsSwarm(s) },
   chooseShell: { waits: TENDING, legal: (s, a) => mayChoose(s, a.shell) },

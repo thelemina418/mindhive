@@ -12,7 +12,7 @@ import { couldAfford, FALLS, MILESTONES, runPace } from './run';
 const MIN = 60 * 1000;
 
 /**
- * A new game on Propylaia with two allowance points bought: a hive that takes
+ * A new game on Propylaia with two propolis bought: a hive that takes
  * ground within the run (#341: on Lilith a new game's 12 bees stall), and
  * whose list's third kind, a lodge, finds a point free. Its runs stop at
  * her fall, before the swarm lays out Lilith afresh.
@@ -20,7 +20,7 @@ const MIN = 60 * 1000;
 const grown = (): GameState => {
   // The two points' honey, 700 and 700 × 2.2, given by hand over the 160 a new game starts with (no play earns it without taking ground first), then bought.
   const s = initialState(0);
-  const bought = acted({ ...s, honey: s.honey.add(700 + 1540) }, { type: 'buyPoint', at: 0 }, { type: 'buyPoint', at: 0 });
+  const bought = acted({ ...s, honey: s.honey.add(700 + 1540) }, { type: 'buyPropolis', at: 0 }, { type: 'buyPropolis', at: 0 });
   if (!bought.honey.eq(s.honey)) throw new Error('two points no longer cost 700 and 1,540');
   return bought;
 };
@@ -264,12 +264,12 @@ describe('the plain player buys strength in each tending (spec 04 and spec 05, T
 
   it('records what each tending bought, the first before any session among them, and every level held was bought so (#352: the rest on the cheapest level)', () => {
     expect(report.buys).toHaveLength(report.sessions + 1);
-    const { levels, points } = report.state.strength;
+    const { levels, propolis } = report.state.strength;
     const count = (what: string) => report.buys.flat().filter((b) => b === what).length;
     expect([levels.foragers, levels.craft, levels.stingers, levels.brood]).toEqual([count('foragers'), count('craft'), count('stingers'), count('brood')]);
     // Its tending buys the points the honey covers before it buys strength (`tend`): none is left for the buying to pick.
-    expect(count('point')).toBe(0);
-    expect(points).toBeGreaterThan(0);
+    expect(count('propolis')).toBe(0);
+    expect(propolis).toBeGreaterThan(0);
     expect(report.buys.flat().length).toBeGreaterThan(0);
   });
 });

@@ -17,16 +17,16 @@ const ends = (bad: boolean): string => (bad ? ' ✗' : '.');
 const judgedEnds = (a: Attempt, bad: boolean): string => (isPinned(a.shell) ? (bad ? ' (reported: set by play)' : '.') : ends(bad));
 const judgedMiss = (a: Attempt, bad: boolean): string => (isPinned(a.shell) ? '' : miss(bad));
 
-/** The strength levels the plain player bought in all its tendings, by kind, then the allowance points. */
+/** The strength levels the plain player bought in all its tendings, by kind, then the propolis. */
 const bought = (report: PaceReport): { kinds: { name: string; level: number }[]; points: number } => {
   const count = (what: string) => report.buys.flat().filter((b) => b === what).length;
-  return { kinds: strengthReadout(report.state).kinds.map(({ kind, name }) => ({ name, level: count(kind) })), points: count('point') };
+  return { kinds: strengthReadout(report.state).kinds.map(({ kind, name }) => ({ name, level: count(kind) })), points: count('propolis') };
 };
 
-/** `Stingers 2 · allowance points 1`. */
+/** `Stingers 2 · propolis 1`. */
 const boughtWords = (report: PaceReport): string => {
   const { kinds, points } = bought(report);
-  return [...kinds.map((k) => `${k.name} ${k.level}`), `allowance points ${points}`].join(' · ');
+  return [...kinds.map((k) => `${k.name} ${k.level}`), `propolis ${points}`].join(' · ');
 };
 
 /** The Queen powers held at the run's end, each with its name: every level held was bought by the plain player. */

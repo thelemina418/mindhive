@@ -11,33 +11,33 @@ import { shellOf } from './shells';
 import { TUNING } from './tuning';
 import type { BuildingKind, GameState } from './state';
 
-/** What an option grants: allowance points, a building kind, or room for champions with no armoury. No caste is a planet's grant (spec 07, The tended hive). */
+/** What an option grants: propolis, a building kind, or room for champions with no armoury. No caste is a planet's grant (spec 07, The tended hive). */
 export type Grant =
-  | { readonly type: 'allowance'; readonly points: number }
+  | { readonly type: 'propolis'; readonly propolis: number }
   | { readonly type: 'kind'; readonly kind: BuildingKind }
   | { readonly type: 'champions'; readonly champions: number };
 
-/** A grant as the readouts name it: `allowance +1`, the kind, `nectary`, or `room for a champion`. */
+/** A grant as the readouts name it: `propolis +1`, the kind, `nectary`, or `room for a champion`. */
 export function grantName(grant: Grant): string {
-  if (grant.type === 'allowance') return `allowance +${grant.points}`;
+  if (grant.type === 'propolis') return `propolis +${grant.propolis}`;
   if (grant.type === 'kind') return grant.kind;
   return grant.champions === 1 ? 'room for a champion' : `room for ${grant.champions} champions`;
 }
 
-/** Whether `grant` is allowance points, not a named kind. */
-export const isAllowance = (grant: Grant): grant is Extract<Grant, { type: 'allowance' }> => grant.type === 'allowance';
+/** Whether `grant` is propolis, not a named kind. */
+export const isPropolis = (grant: Grant): grant is Extract<Grant, { type: 'propolis' }> => grant.type === 'propolis';
 
-/** What a set of grants comes to: the building kinds, the allowance points summed, and the champions' room summed. */
+/** What a set of grants comes to: the building kinds, the propolis summed, and the champions' room summed. */
 export interface OptionsHeld {
   readonly kinds: readonly BuildingKind[];
-  readonly allowance: number;
+  readonly propolis: number;
   readonly champions: number;
 }
 
-/** `grants` sorted by type, kinds in their order, the allowance points and the champions' room summed: the one place a grant's type is split out. */
+/** `grants` sorted by type, kinds in their order, the propolis and the champions' room summed: the one place a grant's type is split out. */
 export const gather = (grants: readonly Grant[]): OptionsHeld => ({
   kinds: grants.flatMap((g) => (g.type === 'kind' ? [g.kind] : [])),
-  allowance: grants.reduce((n, g) => n + (isAllowance(g) ? g.points : 0), 0),
+  propolis: grants.reduce((n, g) => n + (isPropolis(g) ? g.propolis : 0), 0),
   champions: grants.reduce((n, g) => n + (g.type === 'champions' ? g.champions : 0), 0),
 });
 
@@ -58,7 +58,7 @@ export interface Option {
 /** The option rows `state`'s planet levels have reached, in the table's order. */
 export const optionsReached = (state: Pick<GameState, 'planetTime'>): Option[] => TUNING.options.filter((o) => levelOf(state, o.planet) >= o.level);
 
-/** What the planets grant now (spec 07, Engine): the building kinds held, the allowance points granted, and the champions' room. */
+/** What the planets grant now (spec 07, Engine): the building kinds held, the propolis granted, and the champions' room. */
 export const optionsHeld = (state: Pick<GameState, 'planetTime'>): OptionsHeld => gather(optionsReached(state).map((o) => o.grant));
 
 /** Whether the planet row is disclosed (spec 07, Disclosure): any planet has granted an option. Derived: no flag. */

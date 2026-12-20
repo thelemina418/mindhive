@@ -1,6 +1,7 @@
 import { begin, bounty, carriedDeedsOn, carriedOn, CONCEPTS, FLAGGED, groundOf, heartOf, initialState, isPlanet, isShellId, isVowId, layOut, NO_QUEEN, QUEEN_POWERS, shellById, type Deeds, type GameState, type Orders, type Queen } from '../engine/engine';
 import { D } from '../engine/num';
 import { encode } from './codec';
+import { withCombs } from './combs-migration';
 import { deedsFit, isPlain } from './shape';
 
 /**
@@ -28,7 +29,7 @@ export interface SaveBlob {
 export const FORMAT = 'hive';
 
 /** The version a save is written at. Bump it, and add a migration, whenever the saved state's shape changes in a way old saves cannot load. */
-export const SAVE_VERSION = 25;
+export const SAVE_VERSION = 26;
 
 /**
  * Migrations, keyed by the version they upgrade from: `MIGRATIONS[n]` turns a
@@ -97,6 +98,8 @@ export const MIGRATIONS: Readonly<Record<number, (blob: SaveBlob) => SaveBlob>> 
   23: (blob) => ({ ...blob, version: 24, state: isPlain(blob.state) && isPlain(blob.state.hive) ? { ...blob.state, hive: { ...blob.state.hive, changes: [] } } : blob.state }),
   // 25 keeps each change's cell, for a pip on the session's line to point to it (#400): the changes kept before it keep no cell, drawn but not pointed to.
   24: (blob) => ({ ...blob, version: 25 }),
+  // 26 makes the comb a deposit's own build-up and names the allowance propolis (spec 04, Combs and propolis; #442).
+  25: (blob) => ({ ...blob, version: 26, state: withCombs(blob.state) }),
 };
 
 /** The order's choices before version 23, when it was the push. */
@@ -104,6 +107,9 @@ const OLD_PUSHES: readonly unknown[] = ['wide', 'deposits', 'heart'];
 
 /** The Grimoire's entry for the order before version 23. */
 const OLD_AIM_ENTRY = 'Push';
+
+/** The Grimoire's entry for propolis before version 26 (`withCombs` renames it). */
+const OLD_PROPOLIS_ENTRY = 'Allowance';
 
 /**
  * A version 22 state with its orders' `push` renamed `aim` (ADR 0025): a
@@ -210,7 +216,7 @@ function begunAgain(state: unknown): unknown {
   // In the bivouac the attempt is cleared as the swarm clears it: no Queen's brood or honey, no vows, no Temenos mark, until leaving.
   const begun = begin(inBivouac ? { ...held, queen: NO_QUEEN } : held, shell, inBivouac ? [] : vows);
   const known = (list: unknown, among: readonly string[]): unknown => (Array.isArray(list) ? list.filter((c) => among.includes(c)) : list);
-  const grimoire = isPlain(state.grimoire) ? { ...state.grimoire, seen: known(state.grimoire.seen, [...CONCEPTS, OLD_AIM_ENTRY]), flagged: known(state.grimoire.flagged, FLAGGED) } : state.grimoire;
+  const grimoire = isPlain(state.grimoire) ? { ...state.grimoire, seen: known(state.grimoire.seen, [...CONCEPTS, OLD_AIM_ENTRY, OLD_PROPOLIS_ENTRY]), flagged: known(state.grimoire.flagged, FLAGGED) } : state.grimoire;
   // A session's start is null with none kept; a report's is absent, as on a report from an older save.
   const session = isPlain(state.session) ? { ...state.session, from: null } : state.session;
   const report = isPlain(state.report) ? (({ from: _, ...rest }) => rest)(state.report) : state.report;

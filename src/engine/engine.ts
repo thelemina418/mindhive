@@ -16,7 +16,7 @@ import { setAim } from './orders';
 import { moveBees, setOnlyUsable, setCastes, setFirst, setWant } from './caste-mix';
 import { setRally } from './rally';
 import { moveBuilding, place, takeDown } from './placement';
-import { buyLevel, buyPoint } from './buying';
+import { buyLevel, buyPropolis } from './buying';
 import { orderLevel, unorderLevel } from './build-up';
 import { setTraining, train } from './champions';
 import { setKeep } from './walls';
@@ -40,7 +40,7 @@ export { groundOf, isShellId, LAST_NAMED, ladderTo, PROPYLAIA_ID, PROPYLAIA_PLAC
 export { toSeed } from './rng';
 export { isShare, ordersReadout, SHARE_STEP } from './orders';
 export { aimInEffect, byRally, nearestRally, rallyInEffect, scattered } from './rally';
-export { allowance, buildingLevel, buildingsReadout, kindsHeld, levelsOf, points, pointsUsed, showsBuildings, siteLine, siteWaits, topLevel, type KindItem } from './buildings';
+export { propolis, buildingLevel, buildingsReadout, kindsHeld, levelsOf, propolisOf, propolisUsed, propolisWord, showsBuildings, siteLine, siteWaits, topLevel, type KindItem } from './buildings';
 export { championPrice, championsReadout, mayTrain, showsChampions } from './champions';
 export { championEdges, championPost, championPostNow, championsAtWork, type Closed } from './champion-post';
 export { levelRows, mayOrderLevel, nextLevelCost, mayUnorderLevel, type LevelRow } from './build-up';
@@ -58,7 +58,7 @@ export { affects, attackers, related } from './affects';
 export { permits, waitsFor, type Intent, type Permit, type Wait } from './permits';
 export { almanac, almanacNow, dayView, type Almanac, type AlmanacDay, type AlmanacHabit, type AlmanacRow, type AlmanacStats, type DayBlock, type DayView, type LocalDay } from './almanac';
 export { levelOf, levelProgress, levelThreshold, planetLevel, type LevelProgress } from './levels';
-export { gather, grantableKinds, grantName, isAllowance, optionsHeld, planetReadout, showsPlanets, type Grant, type OptionsHeld, type Option, type PlanetReadout } from './options';
+export { gather, grantableKinds, grantName, isPropolis, optionsHeld, planetReadout, showsPlanets, type Grant, type OptionsHeld, type Option, type PlanetReadout } from './options';
 export { blessing, BLESSING_EFFECT, breatherRate } from './blessings';
 export { ACHIEVEMENT_NAME, achievementFactor, achievementReadout, achievementsHeld, type AchievementId, type AchievementReadout, type AchievementRow, type Rate } from './achievements';
 export { attunablePlanets, isIntention, mayReattune, mayRestore, nameTaken, nextHabitId } from './habits';
@@ -178,8 +178,8 @@ export function apply(state: GameState, action: Action): GameState {
       return train(state);
     case 'buyLevel':
       return buyLevel(state, action.kind, action.levels);
-    case 'buyPoint':
-      return buyPoint(state);
+    case 'buyPropolis':
+      return buyPropolis(state);
     case 'swarm':
       return swarm(state);
     case 'chooseShell':

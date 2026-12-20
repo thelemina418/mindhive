@@ -11,7 +11,7 @@
  *              Pointing at a choice rings the cells it would rank first.
  *   Champions  once an armoury has room (`champions`): the star, a bar of
  *              those held against their room, the button that trains one
- *              (a plus, honey's mark and its price, as the allowance's next
+ *              (a plus, honey's mark and its price, as the propolis' next
  *              point is bought), and after the name the toggle that trains
  *              them in a session. A price past four figures widens the
  *              steps' place and the bar gives the room.

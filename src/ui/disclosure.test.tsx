@@ -118,7 +118,7 @@ describe('the first screen (spec 03, Disclosure)', () => {
     // The map's own line under it: Fit (#298).
     expect([...root.querySelectorAll('.map-tools > *')].map((e) => e.textContent?.trim())).toEqual(['Fit']);
     // Outside the map: the honey and the bee count (the top strip's), the Goal, Begin focus, then the panel's groups under
-    // their captions with their controls (#368): Bees, Front with the front's word, Build: the allowance's point is free,
+    // their captions with their controls (#368): Bees, Front with the front's word, Build: the propolis's point is free,
     // the next on sale for 700 honey on Propylaia, and Strength: the 160 honey a new game starts with affords a level,
     // 50 on Propylaia (#343). Nothing else.
     // 12 bees: 2 builders, and of the 10 left round(40% × 10) = 4 soldiers striking 4 × 1/s, 6 workers; four held cells of room 4 = 16.
@@ -151,13 +151,12 @@ describe('the first screen (spec 03, Disclosure)', () => {
       'Bees · 12 · +0.2/min',
       "Goal · Take Propylaia's heart",
       'Begin focus',
-      // The allowance's count beside the caption, then its row: its name and its point's priced button (#384).
+      // The propolis's count beside the caption, then its row: its name and its point's priced button (#384).
       'Build · 0 of 1',
-      'Allowance700 honey',
-      'nursery · 1 point',
-      'lodge · 1 point',
-      'armoury · 1 point',
-      'comb · 1 point',
+      'Propolis700 honey',
+      'nursery · 1 propolis',
+      'lodge · 1 propolis',
+      'armoury · 1 propolis',
       // What a level adds, the same for every kind, beside the caption (#388).
       'Strength · +5% a level',
       // Each kind's readout and what one bee does now and with the next level (#412), the next level's price, then one, five and all the honey covers.
@@ -176,11 +175,10 @@ describe('the first screen (spec 03, Disclosure)', () => {
     ]);
     expect(buttons(root)).toEqual([
       'Begin focus',
-      'Allowance point, 700 honey',
-      'nursery · 1 point',
-      'lodge · 1 point',
-      'armoury · 1 point',
-      'comb · 1 point',
+      'A measure of propolis, 700 honey',
+      'nursery · 1 propolis',
+      'lodge · 1 propolis',
+      'armoury · 1 propolis',
       'Foragers, next level, 50 honey',
       'Foragers, next 5 levels, 660 honey',
       'Foragers, all the honey covers, 2 levels, 125 honey',

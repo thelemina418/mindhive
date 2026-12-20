@@ -22,7 +22,7 @@ describe('version 10 of the save: the carried plate (spec 07)', () => {
   });
 
   it('migrates a version 9 save whose planet time grants an option to the plate owed, the rest as it was, its attempt begun again by version 19', () => {
-    // ☉ 5.5h is level 3, its first allowance point.
+    // ☉ 5.5h is level 3, its first measure of propolis.
     const state: GameState = { ...played, planetTime: { Sun: 5.5 * H }, credited: 5.5 * H };
     expect(load(v9(state))).toEqual(begunAgain({ ...state, carried: 'owed' }));
   });

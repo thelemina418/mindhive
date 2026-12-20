@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { advance, allowance, cellHoneyRate, depthOf, fullShellHold, HEART, initialState, neighbours, permits, posts, room, shellOf, showsBuildings, strengthReadout, type GameState } from './engine';
+import { advance, propolis, cellHoneyRate, depthOf, fullShellHold, HEART, initialState, neighbours, permits, posts, room, shellOf, showsBuildings, strengthReadout, type GameState } from './engine';
 import { D } from './num';
 import { acted, focusing, habited } from './cadence.test-helper';
 import { alsoHeld, crafted, LILITH } from './ground.test-helper';
@@ -20,39 +20,39 @@ const shellFront = (s: GameState): string[] =>
     .filter((k) => k !== '14,0' && s.map.cells[k]!.side === 'shell' && neighbours(LILITH, k).some((n) => s.map.cells[n]?.side === 'hive'))
     .sort();
 
-/** `state`, in tending, with `n` allowance points bought in turn. */
-const bought = (state: GameState, n: number, at = 50 * MIN): GameState => acted(state, ...Array.from({ length: n }, () => ({ type: 'buyPoint' as const, at })));
+/** `state`, in tending, with `n` propolis bought in turn. */
+const bought = (state: GameState, n: number, at = 50 * MIN): GameState => acted(state, ...Array.from({ length: n }, () => ({ type: 'buyPropolis' as const, at })));
 
-describe('the allowance (spec 04, The tended hive, The allowance, placement and sites)', () => {
+describe('the propolis (spec 04, The tended hive, The propolis, placement and sites)', () => {
   it('starts at one point, each bought costing 1,225 honey on Lilith and ×2.2 the last', () => {
-    expect(allowance(habited())).toEqual({ used: 0, total: 1 });
+    expect(propolis(habited())).toEqual({ used: 0, total: 1 });
     // 80 minutes saved: 10,369 honey (her husks' scaffolds spent from it, #344), enough for 1,225 and then 2,695.
     const s = saved(80);
-    expect(strengthReadout(s).point.price).toBe(1225);
+    expect(strengthReadout(s).propolis.price).toBe(1225);
     const one = bought(s, 1, 80 * MIN);
     expect(s.honey.sub(one.honey).toNumber()).toBe(1225);
-    expect(strengthReadout(one).point.price).toBe(2695);
-    expect(allowance(bought(s, 2, 80 * MIN))).toEqual({ used: 0, total: 3 });
+    expect(strengthReadout(one).propolis.price).toBe(2695);
+    expect(propolis(bought(s, 2, 80 * MIN))).toEqual({ used: 0, total: 3 });
   });
 
   it('prices a point at 700 on Propylaia', () => {
-    expect(strengthReadout(initialState(5)).point.price).toBe(700);
+    expect(strengthReadout(initialState(5)).propolis.price).toBe(700);
   });
 });
 
-describe('placing (spec 04, The tended hive, The allowance, placement and sites)', () => {
+describe('placing (spec 04, The tended hive, The propolis, placement and sites)', () => {
   it('costs a point and no honey, standing at once at level 1 on held ground', () => {
     const s = placed(habited(), [['nursery', '1,0']]);
     expect(s.buildings).toEqual({ '1,0': 'nursery' });
     expect(s.honey.toNumber()).toBe(160);
-    expect(allowance(s)).toEqual({ used: 1, total: 1 });
+    expect(propolis(s)).toEqual({ used: 1, total: 1 });
     expect(s.hive.deployed.nursery).toBe(0);
   });
 
   it('makes a site on her ground, holding its point from the moment it is placed', () => {
     const s = placed(habited(), [['armoury', '9,0']]);
     expect(s.sites).toEqual({ '9,0': 'armoury' });
-    expect(allowance(s)).toEqual({ used: 1, total: 1 });
+    expect(propolis(s)).toEqual({ used: 1, total: 1 });
     expect(permits(s, { type: 'place', kind: 'lodge', cell: '1,0' })).toEqual({ refused: true });
   });
 
@@ -79,7 +79,7 @@ describe('placing (spec 04, The tended hive, The allowance, placement and sites)
   });
 });
 
-describe('moving and taking down (spec 04, The tended hive, The allowance, placement and sites)', () => {
+describe('moving and taking down (spec 04, The tended hive, The propolis, placement and sites)', () => {
   it('moves a site to any cell place would take, staying a site, and a standing building only to held ground', () => {
     // 2,0, at depth 2, held by hand: the hive stalls on Lilith until #341.
     const s = bought(alsoHeld(saved(), '2,0'), 1);
@@ -98,14 +98,14 @@ describe('moving and taking down (spec 04, The tended hive, The allowance, place
     const s = bought(placed(habited(), [['lodge', '1,0']]), 0);
     const down = acted(s, { type: 'takeDown', cell: '1,0', at: 0 });
     expect(down.buildings).toEqual({});
-    expect(allowance(down).used).toBe(0);
+    expect(propolis(down).used).toBe(0);
     const site = acted(placed(down, [['lodge', '9,0']]), { type: 'takeDown', cell: '9,0', at: 0 });
     expect(site.sites).toEqual({});
     expect(site.honey.toNumber()).toBe(160);
   });
 });
 
-describe('raising (spec 04, The tended hive, The allowance, placement and sites)', () => {
+describe('raising (spec 04, The tended hive, The propolis, placement and sites)', () => {
   it('raises a site on her ground in the step its ground is taken, waiting for no honey', () => {
     // 2,0 held at a hold of 1, set by hand, the rally marker on it: the hive's first soldiers take it in its first second.
     const s = { ...acted(placed(crafted({ '2,0': { hold: D(1) } }, 20), [['armoury', '2,0']]), { type: 'setRally', rally: '2,0', at: 0 }), honey: D(0) };
@@ -145,7 +145,7 @@ describe('raising (spec 04, The tended hive, The allowance, placement and sites)
 
   it('gives the same state for many small advances as for one large one across a deployment', () => {
     // 400 bees on Propylaia with soldiers past what the front can use fill every edge of her front and take her first cells in minutes (#341); a lodge
-    // marked on a cell of her front with the allowance's first point is raised as its cell is taken.
+    // marked on a cell of her front with the propolis's first point is raised as its cell is taken.
     const s = crafted({}, 400, 'propylaia');
     const begun = acted(placed(s, [['lodge', shellFront(s)[0]!]]), { type: 'setOnlyUsable', onlyUsable: false, at: 0 }, { type: 'beginFocus', habit: null, minutes: 50, at: 0 });
     const one = advance(begun, 600, 'focus');

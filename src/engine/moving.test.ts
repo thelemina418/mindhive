@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { advanceTo, allowance, apply, HEART, permits, returnReport, type GameState } from './engine';
+import { advanceTo, propolis, apply, HEART, permits, returnReport, type GameState } from './engine';
 import { acted, habited } from './cadence.test-helper';
 import { focusingPlaced } from './saved.test-helper';
 
@@ -13,18 +13,18 @@ const AT = 50 * MIN;
 /**
  * That game ended at 50:00 and back in tending with the report still open, a
  * point bought and a lodge placed on 1,0: the nursery and the lodge spend both
- * points of the allowance. It holds the Heart's ring alone: a new game stalls on Lilith (#340).
+ * points of the propolis. It holds the Heart's ring alone: a new game stalls on Lilith (#340).
  */
-const tended = (): GameState => acted(advanceTo(focusing(), AT), { type: 'endFocus', at: AT }, { type: 'buyPoint', at: AT }, { type: 'place', kind: 'lodge', cell: '1,0', at: AT });
+const tended = (): GameState => acted(advanceTo(focusing(), AT), { type: 'endFocus', at: AT }, { type: 'buyPropolis', at: AT }, { type: 'place', kind: 'lodge', cell: '1,0', at: AT });
 
-describe('moving a building (spec 04, The tended hive, The allowance, placement and sites)', () => {
+describe('moving a building (spec 04, The tended hive, The propolis, placement and sites)', () => {
   it('moves a standing building to a free held cell at no cost', () => {
     const s = tended();
     expect(s.buildings).toEqual({ '0,1': 'nursery', '1,0': 'lodge' });
     const moved = acted(s, { type: 'moveBuilding', from: '0,1', to: '1,-1', at: AT });
     expect(moved.buildings).toEqual({ '1,-1': 'nursery', '1,0': 'lodge' });
     expect(moved.honey.eq(s.honey)).toBe(true);
-    expect(allowance(moved)).toEqual({ used: 2, total: 2 });
+    expect(propolis(moved)).toEqual({ used: 2, total: 2 });
     expect(moved.hive).toEqual(s.hive);
     expect(moved.sites).toEqual({});
   });
@@ -50,12 +50,12 @@ describe('moving a building (spec 04, The tended hive, The allowance, placement 
 
 });
 
-describe('taking a building down (spec 04, The tended hive, The allowance, placement and sites)', () => {
+describe('taking a building down (spec 04, The tended hive, The propolis, placement and sites)', () => {
   it('frees its points and returns no honey', () => {
     const s = tended();
     const down = acted(s, { type: 'takeDown', cell: '1,0', at: AT });
     expect(down.buildings).toEqual({ '0,1': 'nursery' });
-    expect(allowance(down)).toEqual({ used: 1, total: 2 });
+    expect(propolis(down)).toEqual({ used: 1, total: 2 });
     expect(down.honey.eq(s.honey)).toBe(true);
     expect(down.hive).toEqual(s.hive);
   });
