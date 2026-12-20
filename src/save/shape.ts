@@ -35,8 +35,9 @@ const isCount = (x: unknown): boolean => typeof x === 'number' && Number.isInteg
 /** Whether `x` is a list of strings. */
 const isStrings = (x: unknown): boolean => Array.isArray(x) && x.every((s) => typeof s === 'string');
 
-/** Whether `x` is a list of vows, each one of them and none twice. */
-const isVows = (x: unknown): boolean => Array.isArray(x) && x.every(isVowId) && new Set(x).size === x.length;
+/** Whether `x` is vows at their levels: each key a vow, each level whole, from 1 to `vows.levels` (spec 06, Vows in levels). */
+const isVows = (x: unknown): boolean =>
+  isPlain(x) && Object.entries(x).every(([v, n]) => isVowId(v) && typeof n === 'number' && Number.isInteger(n) && n >= 1 && n <= TUNING.vows.levels);
 
 /** Whether `history` is a list of entries: a focus session's (`at`, `habit`, `credited`, and `start` and `planet` when kept) or a breather's (`at`, `seconds`). */
 export const historyFits = (history: unknown): boolean =>

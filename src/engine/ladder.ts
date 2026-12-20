@@ -9,7 +9,7 @@ import { add, D, gt, ZERO } from './num';
 import { CHORONZON, PROPYLAIA_PLACE, shellById, shellOf, type Shell, type ShellId } from './shells';
 import { TUNING } from './tuning';
 import { vowBounty } from './vows';
-import type { Defeat, GameState, VowId } from './state';
+import { NO_VOWS, type Defeat, type GameState, type Vows } from './state';
 
 /** How many times `shell` has fallen among `defeats`. */
 export const defeatsOf = (defeats: readonly Defeat[], shell: ShellId): number => defeats.filter((d) => d.shell === shell).length;
@@ -35,7 +35,7 @@ export const highestFallen = (defeats: readonly Defeat[]): number => Math.max(PR
  * the burst past the Abyss), × `repeat^before`, × each vow's factor, rounded
  * to whole jelly.
  */
-export const bounty = (shell: Shell, before: number, vows: readonly VowId[]): number =>
+export const bounty = (shell: Shell, before: number, vows: Vows): number =>
   Math.round(TUNING.bounty.base * TUNING.bounty.growth ** shell.place * (shell.id === CHORONZON ? TUNING.abyss.bounty : 1) * TUNING.bounty.repeat ** before * vowBounty(vows));
 
 /** What the shell attempted now pays when its heart is taken, under the attempt's vows. */
@@ -57,7 +57,7 @@ export function defeat(state: GameState): Pick<GameState, 'ladder' | 'jelly'> {
 export const showsJelly = (state: GameState): boolean => gt(state.jelly, ZERO) || state.ladder.defeats.length > 0;
 
 /** The royal jelly `shell`'s first completion pays under `vows`: `completion.jelly` × her first bounty, × each vow's factor, rounded to whole jelly (spec 06, Between shells). */
-export const completionPays = (shell: Shell, vows: readonly VowId[]): number => Math.round(TUNING.completion.jelly * bounty(shell, 0, []) * vowBounty(vows));
+export const completionPays = (shell: Shell, vows: Vows): number => Math.round(TUNING.completion.jelly * bounty(shell, 0, NO_VOWS) * vowBounty(vows));
 
 /** Whether `shell` has been completed before. */
 export const completed = (state: GameState, shell: ShellId): boolean => state.ladder.completions.some((c) => c.shell === shell);

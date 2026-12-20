@@ -17,7 +17,7 @@ import { heldNow } from './habits';
 import { landKit } from './kit';
 import { add, D } from './num';
 import { flagNow } from './grimoire';
-import { attempt, DEFAULT_ORDERS, unmarked, type AttemptField, type Defeat, type GameState, type Orders, type Queen, type Scout, type VowId } from './state';
+import { attempt, DEFAULT_ORDERS, unmarked, type AttemptField, type Defeat, type GameState, type Orders, type Queen, type Scout, type Vows } from './state';
 
 /**
  * Whether Swarm is offered by hand, its cadence aside: any defeat recorded.
@@ -91,7 +91,7 @@ export const rallyOn = (orders: Orders, cells: GameState['map']['cells']): Order
  * swarm begins one, and so does a save whose attempt was in progress when
  * the tended hive arrived (#350).
  */
-export function begin(state: { readonly map: Pick<GameState['map'], 'seed'>; readonly queen: Queen; readonly orders: Pick<Orders, 'aim' | 'rally'> }, shell: ShellId, vows: readonly VowId[]): Pick<GameState, AttemptField | 'orders'> {
+export function begin(state: { readonly map: Pick<GameState['map'], 'seed'>; readonly queen: Queen; readonly orders: Pick<Orders, 'aim' | 'rally'> }, shell: ShellId, vows: Vows): Pick<GameState, AttemptField | 'orders'> {
   const { queen } = state;
   const begun = attempt(state.map.seed, shell, startingBrood(queen) * vowBrood(vows));
   return {

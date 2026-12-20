@@ -88,5 +88,5 @@ export type Action =
   /** One level of a Queen power bought with royal jelly, in any tending (spec 06, Queen powers). */
   | { readonly type: 'buyPower'; readonly power: QueenPower; readonly at: number }
   /** On the Tree, once vows are shown: a vow taken for the next attempt, or set aside (spec 06, Vows). */
-  | { readonly type: 'takeVow'; readonly vow: VowId; readonly at: number }
+  | { readonly type: 'takeVow'; readonly vow: VowId; readonly level: number; readonly at: number }
   | { readonly type: 'setAsideVow'; readonly vow: VowId; readonly at: number };

@@ -114,7 +114,7 @@ const RULES: { readonly [T in Action['type']]: Rule<T> } = {
   scout: { waits: TENDING, legal: (s, a) => mayScout(s, a.shell) },
   setKit: { waits: TENDING, legal: (s, a) => maySetKit(s, a.kinds) },
   buyPower: { waits: TENDING, legal: (s, a) => mayBuyPower(s, a.power) },
-  takeVow: { waits: TENDING, legal: (s, a) => mayTakeVow(s, a.vow) },
+  takeVow: { waits: TENDING, legal: (s, a) => mayTakeVow(s, a.vow, a.level) },
   setAsideVow: { waits: TENDING, legal: (s, a) => maySetAsideVow(s, a.vow) },
 };
 

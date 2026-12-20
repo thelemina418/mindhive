@@ -12,8 +12,8 @@ import type { GameState, OrderReadout, Want } from './state';
 /** Whether the wax section, her alarm and her husks show: the shell attempted sends husks (spec 04, The tended hive, Not settled: Disclosure). */
 export const showsWalls = (state: GameState): boolean => shellOf(state).husks !== null;
 
-/** Her alarm now (`alarmOf`): 0 on a shell that sends no husks. */
-export const alarm = (state: GameState): number => alarmOf(shellOf(state), state.map.cells);
+/** Her alarm now (`alarmOf`), Vigil's steps among it: 0 on a shell that sends no husks. */
+export const alarm = (state: GameState): number => alarmOf(shellOf(state), state.map.cells, state.vows);
 
 /** The walls every cell of the hive can hold now. */
 export const wallsCapNow = (state: GameState): number => wallsCap(state.buildings, state.buildingLevels);

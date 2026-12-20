@@ -52,7 +52,7 @@ describe('version 9 of the save: the ladder', () => {
     expect(loaded.ladder).toEqual({ shell: 'lilith', defeats: [], completions: [], reliquaries: {} });
     expect(loaded.jelly.toNumber()).toBe(0);
     expect(loaded.queen).toEqual({ fecund: 0, viaticum: 0, quickening: 0, temenos: 0 });
-    expect(loaded.vows).toEqual([]);
+    expect(loaded.vows).toEqual({});
     // Version 19 begins the attempt again (#350).
     expect(loaded).toEqual(begunAgain(ended));
   });
@@ -81,7 +81,7 @@ describe('version 9 of the save: the ladder', () => {
 
   it('round-trips a game on a numbered shell exactly, and refuses a malformed numbered id (spec 08)', () => {
     for (const shell of ['shell-11', 'shell-40'] as const) {
-      const state = { ...playedOn(shell), ladder: { shell, defeats: [{ shell: 'thaumiel' as const, vows: [], credited: 0 }, { shell: 'shell-11' as const, vows: [], credited: 0 }], completions: [], reliquaries: {} } };
+      const state = { ...playedOn(shell), ladder: { shell, defeats: [{ shell: 'thaumiel' as const, vows: {}, credited: 0 }, { shell: 'shell-11' as const, vows: {}, credited: 0 }], completions: [], reliquaries: {} } };
       const text = createSaveStore(fakeStorage()).exportText(state);
       expect(createSaveStore(fakeStorage()).importText(text), shell).toEqual({ ok: true, state });
     }
@@ -89,7 +89,7 @@ describe('version 9 of the save: the ladder', () => {
     for (const bad of ['shell-10', 'shell-011', 'shell-11.5', 'shell-1e3', 'Shell 11']) {
       const wrong: GameState[] = [
         { ...fresh, ladder: { shell: bad as never, defeats: [], completions: [], reliquaries: {} } },
-        { ...fresh, ladder: { shell: 'lilith', defeats: [{ shell: bad as never, vows: [], credited: 0 }], completions: [], reliquaries: {} } },
+        { ...fresh, ladder: { shell: 'lilith', defeats: [{ shell: bad as never, vows: {}, credited: 0 }], completions: [], reliquaries: {} } },
       ];
       for (const state of wrong) {
         const text = JSON.stringify({ format: 'hive', version: SAVE_VERSION, revision: 1, savedAt: 0, state: encode(state) });
@@ -106,11 +106,11 @@ describe('version 9 of the save: the ladder', () => {
       // Lilith's ground is too small for Gha'agsheblah's.
       { ...fresh, ladder: { shell: 'ghagsheblah', defeats: [], completions: [], reliquaries: {} } },
       { ...fresh, ladder: { shell: 'lilith', defeats: undefined as never, completions: [], reliquaries: {} } },
-      { ...fresh, ladder: { shell: 'lilith', defeats: [{ shell: 'kether' as never, vows: [], credited: 0 }], completions: [], reliquaries: {} } },
-      { ...fresh, ladder: { shell: 'lilith', defeats: [{ shell: 'lilith', vows: [3 as never], credited: 0 }], completions: [], reliquaries: {} } },
-      { ...fresh, ladder: { shell: 'lilith', defeats: [{ shell: 'lilith', vows: [], credited: -1 }], completions: [], reliquaries: {} } },
+      { ...fresh, ladder: { shell: 'lilith', defeats: [{ shell: 'kether' as never, vows: {}, credited: 0 }], completions: [], reliquaries: {} } },
+      { ...fresh, ladder: { shell: 'lilith', defeats: [{ shell: 'lilith', vows: { adamant: 'x' } as never, credited: 0 }], completions: [], reliquaries: {} } },
+      { ...fresh, ladder: { shell: 'lilith', defeats: [{ shell: 'lilith', vows: {}, credited: -1 }], completions: [], reliquaries: {} } },
       { ...fresh, jelly: undefined as never },
-      { ...fresh, vows: [3 as never] },
+      { ...fresh, vows: { adamant: 'x' } as never },
     ];
     for (const state of wrong) {
       const text = JSON.stringify({ format: 'hive', version: SAVE_VERSION, revision: 1, savedAt: 0, state: encode(state) });
@@ -122,7 +122,7 @@ describe('version 9 of the save: the ladder', () => {
     const imported = importBuilt(JSON.parse(BUILT_V30));
     expect(imported.ladder).toEqual({ shell: 'propylaia', defeats: [], completions: [], reliquaries: {} });
     expect(imported.jelly.toNumber()).toBe(0);
-    expect(imported.vows).toEqual([]);
+    expect(imported.vows).toEqual({});
   });
 
   it('records a version 8 save’s fallen Lilith as her defeat, with no vows, and pays her first bounty', () => {
@@ -130,7 +130,7 @@ describe('version 9 of the save: the ladder', () => {
     const fell = advance(oneMoreHers({ ...lastCell(), scout: 'none' }), 1, 'breather');
     expect(fell.ladder.defeats).toHaveLength(1);
     const loaded = createSaveStore(fakeStorage({ [KEY]: v8(fell) })).load()!;
-    expect(loaded.ladder).toEqual({ shell: 'lilith', defeats: [{ shell: 'lilith', vows: [], credited: 600 }], completions: [], reliquaries: {} });
+    expect(loaded.ladder).toEqual({ shell: 'lilith', defeats: [{ shell: 'lilith', vows: {}, credited: 600 }], completions: [], reliquaries: {} });
     expect(loaded.jelly.toNumber()).toBe(10);
     // Version 19 begins the attempt again on Lilith, her defeat and bounty kept (#350).
     expect(loaded).toEqual(begunAgain(fell));

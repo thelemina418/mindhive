@@ -28,6 +28,7 @@ import {
   TOP_LEVEL,
   strikePlanOf,
   TUNING,
+  vowAlarm,
   warmth,
   warmthAt,
   type BuildingKind,
@@ -197,7 +198,8 @@ export function readMap(state: GameState, still = false): MapReading {
       const whole = Math.max(1, Math.round(shell.husks!.fly * distance(shell, herHeart, h.target)));
       return { id: `${h.target}@${state.hive.played + h.left}`, target: h.target, left: h.left, along: huskAlong(h.left, whole, share) };
     }),
-    alarm: sends && cells[herHeart]?.side === 'shell' ? { steps: alarm(state), of: Math.max(0, startToHer(shell) - 1), due: Math.max(0, state.husks.next) } : null,
+    // The steps her alarm can reach: one a cell nearer her heart, past Vigil's start (spec 06, Vows in levels).
+    alarm: sends && cells[herHeart]?.side === 'shell' ? { steps: alarm(state), of: Math.max(0, startToHer(shell) - 1) + vowAlarm(state.vows), due: Math.max(0, state.husks.next) } : null,
     plan,
     posts: posted,
   };

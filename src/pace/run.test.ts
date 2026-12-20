@@ -161,7 +161,7 @@ describe('the plain player climbs the ladder (spec 06, Pace runner)', () => {
     expect(gamaliel!.from).toBe(lilith!.to);
     expect(report.state.ladder.shell).toBe('gamaliel');
     expect(report.state.scout).toBe('highest');
-    expect(report.state.vows).toEqual([]);
+    expect(report.state.vows).toEqual({});
     expect(report.state.ladder.defeats.map((d) => d.shell)).toEqual(['lilith']);
     expect(report.state.ladder.completions).toEqual([]);
   });

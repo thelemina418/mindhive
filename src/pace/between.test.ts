@@ -36,7 +36,7 @@ describe('the plain player between shells (spec 06, Between shells: The plain pl
     expect(bought).toEqual([]);
     expect(toNumber(state.jelly)).toBe(4);
     expect(state.scout).toBe('highest');
-    expect(state.nextVows).toEqual([]);
+    expect(state.nextVows).toEqual({});
   });
 
   it('packs the kinds it would place first, armoury, nursery, lodge, as far as the starting propolis go', () => {

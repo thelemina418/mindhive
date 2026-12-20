@@ -40,8 +40,8 @@ describe('Propylaia on the ladder', () => {
     expect(propylaia.prices).toBeCloseTo(1 / 1.75);
     // Both as played (#344): 1,000 at depth 0, Propylaia's flat, Lilith's growing ×1.055 a depth.
     expect(propylaia.holds.growth).toBeLessThan(lilith.holds.growth);
-    expect(bounty(propylaia, 0, [])).toBe(6);
-    expect(bounty(propylaia, 0, [])).toBeGreaterThanOrEqual(TUNING.queen.fecund.price);
+    expect(bounty(propylaia, 0, {})).toBe(6);
+    expect(bounty(propylaia, 0, {})).toBeGreaterThanOrEqual(TUNING.queen.fecund.price);
   });
 });
 

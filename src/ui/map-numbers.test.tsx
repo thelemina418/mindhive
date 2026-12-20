@@ -127,6 +127,8 @@ describe('the map’s accessible text says what its marks say (#367)', () => {
     expect(named(root, '2,0')).toContain('site, armoury');
     expect(named(root, '2,-1')).toContain('the rally marker');
     expect(named(root, LILITH_HEART)).toBe('Lilith’s heart · depth 17 · alarm 0 of 15 · next husk in 0:42');
+    // Under Vigil II her alarm starts 6 higher, and reaches 6 further.
+    expect(named(draw({ ...lilithMidAttempt(), vows: { vigil: 2 } }), LILITH_HEART)).toMatch(/^Lilith’s heart · depth 17 · alarm 6 of 21 · /);
     const struck = [...root.querySelectorAll('svg.map [data-cell][data-struck]')];
     expect(struck.length).toBeGreaterThan(0);
     for (const cell of struck) expect(cell.getAttribute('aria-label')).toMatch(/struck, falls in \d+:\d\d · soldiers striking \d of \d/);

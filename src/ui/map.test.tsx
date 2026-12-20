@@ -237,7 +237,7 @@ describe('the contest (DESIGN.md, the map)', () => {
   it('passes over a cell the soldiers cannot beat under Adamant, the ground recovering ×1.5 (spec 06, Vows)', () => {
     // As above, each cell recovering 2.5 × 1.5 = 3.75/s: 1,1 5.6 against 1.875, 2,-1 5.6 against 3.75; 0,2's 2.8
     // no longer beats 3.75, and it is passed over: no trace, no time.
-    const root = draw({ ...pastUse(withBrood(initialState(11), 400)), vows: ['adamant'] });
+    const root = draw({ ...pastUse(withBrood(initialState(11), 400)), vows: { adamant: 1 } });
     expect(Number(traces(root, '1,1')!.getAttribute('data-recovery'))).toBeCloseTo(1.875 / 5.6, 3);
     expect(Number(traces(root, '2,-1')!.getAttribute('data-recovery'))).toBeCloseTo(3.75 / 5.6, 3);
     expect(traces(root, '0,2')).toBeNull();

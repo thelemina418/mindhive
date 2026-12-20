@@ -18,8 +18,8 @@ const hers: GameState = (() => {
     ladder: {
       shell: 'propylaia',
       defeats: [
-        { shell: 'propylaia', vows: [], credited: 3600 },
-        { shell: 'propylaia', vows: [], credited: 7200 },
+        { shell: 'propylaia', vows: {}, credited: 3600 },
+        { shell: 'propylaia', vows: {}, credited: 7200 },
       ],
       completions: [],
       reliquaries: {},
@@ -30,7 +30,7 @@ const hers: GameState = (() => {
 
 /** `state` as version 13 saved it, in the bivouac with her chosen again: the threshold shell by her old id, and her Grimoire entry by her old name. Version 27 swarms it to her on load. */
 const v13 = (state: GameState): string =>
-  JSON.stringify({ format: 'hive', version: 13, revision: 1, savedAt: 0, state: { ...(encode(state) as object), bivouac: { shell: 'propylaia', vows: [] } } })
+  JSON.stringify({ format: 'hive', version: 13, revision: 1, savedAt: 0, state: { ...(encode(state) as object), bivouac: { shell: 'propylaia', vows: {} } } })
     .replaceAll('"propylaia"', '"naamah"')
     .replaceAll('"Propylaia"', '"Naamah"');
 

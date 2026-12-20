@@ -44,7 +44,7 @@ describe('her completion (spec 06, Between shells)', () => {
 
   it('is multiplied by the vows bound, as the bounty is', () => {
     const s = climbedTo('samael');
-    const under = sessionFrom({ ...s, scout: 'none', vows: ['adamant'] }, 0, 15);
+    const under = sessionFrom({ ...s, scout: 'none', vows: { adamant: 1 } }, 0, 15);
     // Samael's first bounty, 32.4, × 0.5 × 1.5: 24.3, rounded.
     expect(under.hive.tally.completionJelly).toBe(24);
   });

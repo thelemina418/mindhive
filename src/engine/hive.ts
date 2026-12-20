@@ -21,7 +21,7 @@ import { quickening } from './queen';
 import { harvesting, rateFactor, type Harvesting } from './blessings';
 import { TUNING } from './tuning';
 import { vowBrood } from './vows';
-import type { Buildings, CellLevels, Combs, GameState, Queen, Strength, VowId } from './state';
+import type { Buildings, CellLevels, Combs, GameState, Queen, Strength, Vows } from './state';
 
 export type { Bees } from './caste-mix';
 
@@ -107,7 +107,7 @@ export const harvestOrderOf = (state: GameState): readonly Worked[] => harvestOr
 export const nectaryHoney = (shell: Shell, buildings: Buildings, key: string): number => (neighbours(shell, key).some((n) => buildings[n] === 'nectary') ? TUNING.nectary.honey : 1);
 
 /** The brood's growth per second (spec 02, The tended hive, Each step 1): `brood.hatch` plus `nurse.hatch` × the warmth each nurse works at (`nursing`, their warmths added up), × the brood factor of `strength`, × `queen`'s Quickening, × Ascesis's factor among `vows` and × ♃'s blessing (`hatching`). */
-export const hatchRate = (nursed: number, strength: Strength, queen: Queen, vows: readonly VowId[], hatching: number): number =>
+export const hatchRate = (nursed: number, strength: Strength, queen: Queen, vows: Vows, hatching: number): number =>
   (TUNING.brood.hatch + TUNING.nurse.hatch * nursed) * strengthFactor(strength, 'brood') * quickening(queen) * vowBrood(vows) * hatching;
 
 /** The warmths the hive's nurses work at now, added up (`nursing`). */

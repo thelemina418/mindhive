@@ -27,7 +27,7 @@ const fallenLilith = (): GameState => fellFrom({ ...lastCell(), scout: 'none' })
  */
 function standing(): GameState {
   const s = alsoHeld(saved(80), '2,0');
-  const ladder = { shell: 'lilith' as const, defeats: [{ shell: 'lilith' as const, vows: [], credited: 0 }], completions: [], reliquaries: {} };
+  const ladder = { shell: 'lilith' as const, defeats: [{ shell: 'lilith' as const, vows: {}, credited: 0 }], completions: [], reliquaries: {} };
   const at = s.clock!;
   const tended = acted(
     placed(acted({ ...s, ladder }, { type: 'buyPropolis', at }, { type: 'buyPropolis', at }), [['nursery', '1,0'], ['armoury', '0,1'], ['lodge', '9,0']], at),

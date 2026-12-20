@@ -27,10 +27,16 @@ const saved = (text: string): Record<string, unknown> => decode(JSON.parse(text)
 const load = (text: string): GameState => createSaveStore(fakeStorage({ [KEY]: text })).load()!;
 
 /** What nothing that begins again may touch (spec 04, The tended hive, Not settled by the prototype). */
-const PERMANENT = ['planetTime', 'credited', 'habits', 'habitCount', 'history', 'intentions', 'plan', 'jelly', 'queen', 'deeds', 'carried', 'carriedDeeds', 'openingSeen', 'mute', 'overrun', 'vows'] as const;
+const PERMANENT = ['planetTime', 'credited', 'habits', 'habitCount', 'history', 'intentions', 'plan', 'jelly', 'queen', 'deeds', 'carried', 'carriedDeeds', 'openingSeen', 'mute', 'overrun'] as const;
 
-/** The ladder as version 27 holds it: no completion or reliquary recorded before it. */
-const laddered = (ladder: unknown) => ({ ...(ladder as object), completions: [], reliquaries: {} });
+/** A list of vows as version 28 holds it: each at level I (none here is Vigil's old name). */
+const leveled = (vows: readonly string[]) => Object.fromEntries(vows.map((v) => [v, 1]));
+
+/** The ladder as version 28 holds it: no completion or reliquary recorded before version 27, each defeat's vows at level I. */
+const laddered = (ladder: unknown) => {
+  const { defeats, ...rest } = ladder as { defeats: { vows: string[] }[] };
+  return { ...rest, defeats: defeats.map((d) => ({ ...d, vows: leveled(d.vows) })), completions: [], reliquaries: {} };
+};
 
 describe('version 19 of the save: the tended hive (#350)', () => {
   it('opens a save made mid-attempt on the same shell at its first tending, every permanent field kept', () => {
@@ -40,7 +46,7 @@ describe('version 19 of the save: the tended hive (#350)', () => {
     expect(loaded.ladder).toEqual(laddered(before.ladder));
     expect(loaded.heldSinceSwarm).toEqual(before.heldSinceBivouac);
     expect(loaded.ladder.shell).toBe('lilith');
-    expect(loaded.vows).toEqual(['adamant']);
+    expect(loaded.vows).toEqual({ adamant: 1 });
     expect(loaded.session.mode).toBe('tending');
     // Nothing standing, marked, levelled or bought: the attempt has played no second.
     expect(loaded.buildings).toEqual({});
@@ -99,6 +105,7 @@ describe('version 19 of the save: the tended hive (#350)', () => {
     const loaded = load(BIVOUAC);
     for (const field of PERMANENT) expect(loaded[field], field).toEqual(before[field]);
     expect(loaded.ladder).toEqual(laddered({ ...(before.ladder as object), shell: 'gamaliel' }));
+    expect(loaded.vows).toEqual(leveled(before.vows as string[]));
     expect(loaded.map.seed).toBe((before.map as { seed: number }).seed);
     expect(loaded.kit).toEqual([]);
     expect(loaded.scout).toBe('highest');

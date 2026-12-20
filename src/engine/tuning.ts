@@ -190,11 +190,14 @@ export const TUNING = {
     temenos: { price: 20, growth: 2 },
   },
   /**
-   * Vows (spec 06, Settled): each vow the attempt is bound to multiplies its
-   * bounty by `bounty`. Adamant multiplies the shell's recovery by `recovery`;
-   * Ascesis the starting brood and the hatching by `brood`.
+   * Vows (spec 06, Vows in levels): each is taken at a level from 1 to
+   * `levels`, and each level the attempt is bound to, across every vow,
+   * multiplies its bounty by `bounty`. Each level of Adamant multiplies the
+   * shell's recovery by `recovery`, of Ascesis the starting brood and the
+   * hatching by `brood`, compounding; each of Vigil starts her alarm `alarm`
+   * steps higher.
    */
-  vows: { bounty: 1.5, recovery: 1.5, brood: 0.75 },
+  vows: { bounty: 1.5, recovery: 1.5, brood: 0.75, alarm: 3, levels: 3 },
   /**
    * The brood (spec 02, The tended hive; Propylaia as played): an attempt
    * starts with `start` bees, `builders` of them builders (in proportion, for

@@ -16,7 +16,7 @@ import { bounty } from './ladder';
 import { shellOf, type Shell } from './shells';
 import { vowBounty } from './vows';
 import { TUNING } from './tuning';
-import type { GameState, Ladder, VowId } from './state';
+import { NO_VOWS, type GameState, type Ladder, type Vows } from './state';
 
 /** The fewest cells apart two reliquaries stand: never side by side, nor one cell between. */
 const APART = 3;
@@ -100,7 +100,7 @@ function lay(shell: Shell, map: Pick<ShellMap, 'seed' | 'cells'>, count: number)
 export const reliquariesNow = (state: Pick<GameState, 'ladder' | 'map'>): readonly string[] => reliquariesOf(shellOf(state), state.map);
 
 /** The royal jelly a reliquary of `shell` pays on its first take ever, under `vows`: `reliquary.jelly` × her first bounty, at least 1, × each vow's factor, rounded. */
-export const reliquaryJelly = (shell: Shell, vows: readonly VowId[]): number => Math.round(Math.max(1, TUNING.reliquary.jelly * bounty(shell, 0, [])) * vowBounty(vows));
+export const reliquaryJelly = (shell: Shell, vows: Vows): number => Math.round(Math.max(1, TUNING.reliquary.jelly * bounty(shell, 0, NO_VOWS)) * vowBounty(vows));
 
 /** The honey a reliquary of `shell` pays on every take after its first: raising a building to level `reliquary.level`, × her prices, rounded. */
 export const reliquaryHoney = (shell: Shell): number => Math.round((TUNING.raising.honey[TUNING.reliquary.level - 2] ?? 0) * shell.prices);
@@ -127,7 +127,7 @@ export function reliquaryLine(state: GameState, key: string): string | null {
  * reliquary's first take ever, recorded on `ladder`, under `vows`; a cache
  * of honey on a take after. Null when none of `taken` is one not yet taken.
  */
-export function takeReliquaries(shell: Shell, relics: readonly string[], taken: ReadonlySet<string>, taking: readonly number[], ladder: Ladder, vows: readonly VowId[]): { readonly taking: readonly number[]; readonly ladder: Ladder; readonly count: number; readonly jelly: number; readonly honey: number } | null {
+export function takeReliquaries(shell: Shell, relics: readonly string[], taken: ReadonlySet<string>, taking: readonly number[], ladder: Ladder, vows: Vows): { readonly taking: readonly number[]; readonly ladder: Ladder; readonly count: number; readonly jelly: number; readonly honey: number } | null {
   const fresh = [...taken].map((key) => relics.indexOf(key)).filter((index) => index >= 0 && !taking.includes(index));
   if (fresh.length === 0) return null;
   const ever = ladder.reliquaries[ladder.shell] ?? [];

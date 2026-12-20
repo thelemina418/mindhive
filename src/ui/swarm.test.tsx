@@ -282,7 +282,7 @@ describe('past Gha’agsheblah (spec 08, Choronzon and the supernal shells)', ()
   const onGhagsheblah = (): GameState => {
     const s = lastCell('ghagsheblah');
     const below = ['lilith', 'gamaliel', 'samael', 'aarab-zaraq', 'thagirion', 'golachab'] as const;
-    return { ...s, ladder: { ...s.ladder, defeats: below.map((shell) => ({ shell, vows: [], credited: 0 })) } };
+    return { ...s, ladder: { ...s.ladder, defeats: below.map((shell) => ({ shell, vows: {}, credited: 0 })) } };
   };
 
   it('swarms to Choronzon at Gha’agsheblah’s fall, the Goal naming her heart, the Tree her and the Grimoire her entry', async () => {
@@ -316,7 +316,7 @@ describe('past Thaumiel (spec 08, Numbered shells)', () => {
   const onThaumiel = (): GameState => {
     const s = lastCell('thaumiel');
     const below = ['lilith', 'gamaliel', 'samael', 'aarab-zaraq', 'thagirion', 'golachab', 'ghagsheblah', 'choronzon', 'satariel', 'ghagiel'] as const;
-    return { ...s, ladder: { ...s.ladder, defeats: below.map((shell) => ({ shell, vows: [], credited: 0 })) } };
+    return { ...s, ladder: { ...s.ladder, defeats: below.map((shell) => ({ shell, vows: {}, credited: 0 })) } };
   };
 
   it('swarms to Shell 11 at Thaumiel’s fall, the Goal naming its heart, the Tree it and the Grimoire the Numbered shells entry', async () => {
@@ -346,7 +346,7 @@ describe('past Thaumiel (spec 08, Numbered shells)', () => {
   it('steps the numbered cell down through the numbered shells defeated, any of them scouted again', async () => {
     const s = lastCell('shell-12');
     const below = ['lilith', 'gamaliel', 'samael', 'aarab-zaraq', 'thagirion', 'golachab', 'ghagsheblah', 'choronzon', 'satariel', 'ghagiel', 'thaumiel', 'shell-11'] as const;
-    const app = inBrowser({ ...s, ladder: { ...s.ladder, defeats: below.map((shell) => ({ shell, vows: [], credited: 0 })) } }).open();
+    const app = inBrowser({ ...s, ladder: { ...s.ladder, defeats: below.map((shell) => ({ shell, vows: {}, credited: 0 })) } }).open();
     await afterTheFall(app);
     await app.click('Tree');
     expect(app.root.querySelector('.tree-cell[data-tree-cell="numbered"]')?.getAttribute('aria-label')).toBe('Shell 13');
