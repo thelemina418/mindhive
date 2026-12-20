@@ -18,3 +18,5 @@ Settled in a triage grilling on 2026-12-19 (#420), after the author played throu
 
 - **A choice of two virtues a sphere**, swapped between attempts. Possible later; one fixed virtue a sphere is enough to start.
 - **Virtues bought with jelly once redeemed.** Rejected: it blurs the two classes again.
+
+*Amended by [ADR 0031](0031-a-virtue-is-a-mastery-in-ranks.md): a virtue is a mastery in ranks, deepened by its planet's time, where this says "a rule of its own".*

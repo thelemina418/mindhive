@@ -304,5 +304,58 @@ Decided by the author on 2026-12-19, in the triage grilling of #419, #420, #422 
 - **A redeemed sphere grants its virtue**, for good and for nothing (ADR 0030): a rule of its own in the sphere's domain, never another small multiplier, derived from the shells defeated. **Redeemed spheres** above stands except where it says a redeemed sphere opens a Queen power.
 - **Shown on its sphere on the Tree**: the redeemed sphere's readout names its virtue and what it does now (`Malkuth · Regnum · 2 starting cells · the next at 50h`).
 - **Regnum, Malkuth's virtue**, granted by Lilith's first defeat: every attempt starts holding one more cell for each milestone of all credited focus time (any habit or none, as ☉ counts it). *Proposed* milestones: 10, 25, 50, 100 and 200 hours, then each double the last. The cells are her shallowest ground nearest the Heart, never a deposit, an elite, a reliquary or her heart, ties by key; each starts with walls for one husk, as a cell just taken. They raise no alarm, since the hive begins there. The kit stands on free held cells beside the Heart, these among them.
-- **The other spheres' virtues are not designed.** The direction (ADR 0030): virtues on the Tree's paths too, each opened when both its spheres are redeemed. A follow-up issue.
+- ~~**The other spheres' virtues are not designed.**~~ Designed by #428: **The spheres' virtues**, below, which also amends "a rule of its own, never another small multiplier" above.
 - **The plain player** holds every virtue its defeats grant; Regnum's cells are counted at its own credited focus time.
+
+## The spheres' virtues (#428)
+
+Decided by the author on 2026-12-19, in the triage grilling of #428 ([ADR 0031](../adr/0031-a-virtue-is-a-mastery-in-ranks.md), amending ADR 0030). Regnum is the pattern: in the author's words a virtue "opens a new mastery tied to whatever that area is", "closer to a tech tree or string of upgrades that build permanent momentum", each "unlocking when defeating that sphere but requiring time investment in the various planet areas to deepen". A first set of one-rule virtues, each lifting a ceiling, was rejected as a set. Not built, and not played. Values marked *proposed* are moved by the re-derivation.
+
+### What a virtue is
+
+- **A virtue is a mastery in ranks.** The shell's first defeat grants rank 1. This replaces **Virtues** above where it says "a rule of its own".
+- **Each rank is one more of something counted** (a cell, a soldier, a comb level, a blessing), never a percentage. That keeps a virtue apart from its planet's blessing, which is a rate for each level, and its talismans, which are placed.
+- **A planet's sphere deepens at its planet's levels.** *Proposed*: one more rank at planet levels 3, 6, 9 and every third after. Talisman points arrive at 2, 5, 8 (spec 07), so the two never come together. Planet levels have no top, so neither have the ranks, but for Somnium's.
+- **Planet time from before the defeat counts.** A virtue is derived from the shells defeated and planet time, so it opens at the rank the hours already support.
+- **Rank 1 shows in play within its first session.**
+- **Nothing takes a virtue away**: no swarm, and not the ladder beginning again.
+- **The Tree's readout** names the virtue, what it does now and what deepens it: `Geburah · Fortitudo · 6 soldiers an edge · the next at ♂ 6`.
+
+### The virtues
+
+N is the virtue's rank.
+
+| Sphere | Shell | Virtue | At rank N | Deepens with |
+| --- | --- | --- | --- | --- |
+| Malkuth | Lilith | **Regnum** | N starting cells (**Virtues**, above; unchanged) | all credited focus time, on its own milestones |
+| Yesod ☽ | Gamaliel | **Somnium** | in a breather, N blessings the player has picked act stronger | ☽'s level; 7 ranks |
+| Hod ☿ | Samael | **Silentium** | her alarm stands lower all attempt, *proposed* 3 steps a rank | ☿'s level |
+| Netzach ♀ | A'arab Zaraq | **Ubertas** | every deposit's comb starts each attempt at level N | ♀'s level |
+| Tiphareth ☉ | Thagirion | **Claritas** | warmth loses nothing across the first N cells out from the Heart | time on ☉'s own habit |
+| Geburah ♂ | Golachab | **Fortitudo** | 4 + N soldiers may strike across an edge | ♂'s level |
+| Chesed ♃ | Gha'agsheblah | **Largitas** | every cell the hive takes hatches N bees on the spot | ♃'s level |
+| Binah ♄ | Satariel | **Constantia** | a cell just taken starts with walls for 1 + N husks | ♄'s level |
+| Chokmah | Ghagiel | **Sapientia** | N talisman points for any planet's talismans | the lowest of the seven planet levels |
+| Kether | Thaumiel | none | | |
+
+- **Somnium.** Without it a breather strengthens no blessing, which settles ADR 0022's open question. With it, the N blessings picked act for the whole breather at `1 + blessings[planet] × somnium × level`, *proposed* `somnium` 3 where a session's `own` is 1.5 (a level-10 planet at a step of 0.02 reads ×1.60), and those planets' talismans by the same factor. The player picks the blessings in the planet row, in any tending, at no cost, and the pick holds until changed. This is a choice where spec 07 says blessings are not one: the author decided it, since the choice "is part of why it's strong", and at fewer than seven ranks its best answer is not "all of them". It tops out at rank 7.
+- **Silentium.** The steps come off her alarm as counted from cells taken and Vigil, never below none. ☿'s blessing still sets how many cells a step needs.
+- **Ubertas.** Every deposit's comb is at level N where it was at 0 (spec 04, **Combs and propolis**): on the attempt's first frame, after a swarm, and on a deposit not yet held. Levels above N ask the workers their level asks, as now.
+- **Claritas.** ☉'s level counts all credited focus, so Claritas does not read it: its ranks come from the hours on the habit attuned to ☉, read on `planetLevels`, the table the other six planets use. Its readout names the hours: `Tiphareth · Claritas · 2 cells · the next at 12h on ☉'s habit`. It is the Heart's alone, not a second source's (spec 07, ☉'s 2-point talisman).
+- **Fortitudo.** It acts on the cap that stalls the strike late (spec 04, **Made exact: the plain player**, #352). Champions add theirs on top, as now.
+- **Largitas.** The bees hatch on the cell taken, *proposed* by the caste mix, and need no room in the brood.
+- **Constantia.** As far as the cell has room for walls. Regnum's cells start as a cell just taken does, so with these walls too.
+- **Sapientia.** Rank 1 at Ghagiel's defeat, then one more each time the lowest of the seven planet levels reaches 3, 6, 9 and so on: the one virtue that asks for every habit. Its points are spent and placed as a planet's own are.
+- **Kether grants no virtue.** Thaumiel's defeat ends the ladder. What follows it is being reworked away from the numbered shells, in its own issue; whatever it is, the virtues are kept through it.
+
+### The paths
+
+Recorded now, designed in an issue of their own: **a path's virtue opens when both of its spheres are redeemed, and joins those two spheres' virtues or domains.** How many of the 22 paths carry one, and what a path's virtue is beside a sphere's, is that issue's.
+
+### The plain player
+
+It holds every virtue its defeats grant, at the rank its own hours give. Only Somnium asks a choice: it picks the planet of the habit it runs next, then the planets with the highest levels, ties in the planets' order. With seven habits worked in turn each planet has about a seventh of its hours, so ♂'s level 3 comes at about 21h of play and its level 6 at about 84h.
+
+### Pace
+
+Every virtue enters the re-derivation, which sets the levels the ranks come at and Silentium's and Somnium's numbers. Ubertas, Fortitudo and Largitas each act on something that compounds within an attempt, so they are derived together with combs (#406) and the late buildings (#423).
