@@ -28,3 +28,5 @@ Settled in the triage grilling of #434 on 2026-12-20. The numbered shells gave a
 - **A second upgrade tree for ambrosia.** Not taken: it would stand beside the Tree and compete with it. A short list, read at Kether.
 
 *Revised by #436 (spec 06, **Arcana and instincts**): the powers are the four arcana; the first Aeon grants one instinct, Industria, and no instinct is promised for each Aeon after.*
+
+*Amended by #424 (spec 06, **Demons in the Aeons**): each Aeon also fills more of a formation's demon sites, where this says formations are unchanged.*

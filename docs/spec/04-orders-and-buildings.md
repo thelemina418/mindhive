@@ -305,3 +305,17 @@ A comb building on a deposit becomes that deposit's comb at level 1, and frees i
 ### ♀ (from #425)
 
 ♀ keeps deposits: its blessing (honey from deposits ×) and the nectary grant at level 2 stand. **Its 1-point talisman** (spec 07, **Talismans**): raising a comb in its area asks fewer workers, *proposed* a fifth fewer for each point, stacking, never below 1.
+
+## The beeline (#452)
+
+Decided by the author on 2026-12-20, in the triage grilling of #424: "Rally seems a bit inadequate for what will be needed - I'm thinking of enhancing or replacing it with a Direction where you can draw a path from the front, connecting cells you want the bees to take in order up to and including the destination." In the prototype's rounds 5 and 6 the author never set the rally marker. Not built, and not played. It replaces every **Rally marker** above.
+
+- **The beeline replaces the rally marker** (GLOSSARY, Beeline). A beeline of one cell is what the marker was.
+- **A chain of her cells**, each beside the one before, the first beside the hive's ground. Soldiers, and the champions with them, take them in order, up to and including the last. The target is always the first cell of the chain the hive doesn't hold.
+- **Drawn in tending.** Tapping one cell of hers draws the shortest beeline to it: fewest cells from the hive's ground, then the least hold in all, ties by key. Dragging from the hive's ground across her cells draws an exact one. Drawing one replaces the last; one at a time.
+- **It is the aim's fourth choice**, where rally was (ADR 0025). Drawing one sets the aim to it. Soldiers who can't reach its next cell strike wide. When its last cell falls the beeline is done, and the aim goes back to what it was before.
+- **It keeps its shape** when she retakes ground behind it: the hive works back along it. It is cleared by the player, by its last cell falling, or by the swarm.
+- **Choronzon scatters it** (spec 08): on her no beeline can be drawn, and the control is shown unavailable, as the marker's was.
+- **On the map** it is drawn as one line through its cells from the hive's ground to a pennant on the last, the cells already taken drawn as done. The look is `DESIGN.md`'s. The readout: `Beeline · 6 cells · 2 taken · ends at depth 9`, or `Beeline · none`.
+- **Elsewhere**: ♂'s 3-point talisman (spec 07) is placed by the plain player on the front cell beside the beeline's next cell; where a spec says the rally marker, read the beeline.
+- **The plain player** draws none, but a tapped beeline to a waking Halphas (spec 02, **Demons**).

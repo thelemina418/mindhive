@@ -69,7 +69,7 @@ Propylaia (`GLOSSARY.md`) is the threshold shell: first on the ladder, open from
 - **Her prices**: strength from 50 honey a kind, ×1.5 a level; an allowance point 700 honey, ×2.2 (specs 04 and 05, The tended hive). Buildings cost no honey. The hive begins with 160 honey and one point, so her first tending has a level to buy and a building to place.
 - **Her bounty, her place, her look and her formation's shape stand.**
 - **Temenos**, which pays a first building's honey, has nothing to pay once a building costs none. What it gives instead is open, with the rest of the swarm's layer.
-- **Elites as a lever for vows** seemed "promising" to the author and are not designed.
+- **Elites as a lever for vows** seemed "promising" to the author and are not designed. *(#424: taken up as the vow Legion; **Demons in the Aeons**, below.)*
 
 ### Her place
 
@@ -492,7 +492,7 @@ Decided by the author on 2026-12-20, in the triage grilling of #432, on **The sp
 | **Samekh** | Tiphareth, Yesod | Claritas, Somnium | during a breather warmth loses nothing across any held cell |
 | **Nun** | Tiphareth, Netzach | Claritas, Ubertas | a deposit inside Claritas's reach starts one comb level higher |
 | **Lamed** | Geburah, Tiphareth | Fortitudo, Claritas | a cell just taken is as warm as the Heart for the rest of that session |
-| **Mem** | Geburah, Hod | Fortitudo, Silentium | an elite's fall takes one step off her alarm |
+| **Mem** | Geburah, Hod | Fortitudo, Silentium | a demon's fall takes one step off her alarm |
 | **Teth** | Chesed, Geburah | Largitas, Fortitudo | the bees Largitas hatches are soldiers, and strike from the cell taken at once |
 | **Yod** | Chesed, Tiphareth | Largitas, Claritas | a nursery inside Claritas's reach hatches as if one level higher |
 | **Kaph** | Chesed, Netzach | Largitas, Ubertas | raising a comb level hatches Largitas's bees too |
@@ -521,3 +521,12 @@ Decided by the author on 2026-12-20, in the triage grilling of #432, on **The sp
 ### Pace
 
 Every path enters the re-derivation with the virtues (#435). The fourteen open by Gha'agsheblah's fall are within its reach today; the rest wait for the supernal shells' tables.
+
+## Demons in the Aeons (#424)
+
+Decided by the author on 2026-12-20, in the triage grilling of #424: demons "seem like an interesting level for increasing difficulty in later aeons or with new vows by adding more variety and/or density". It amends **Aeons** above, where it says formations are unchanged.
+
+- **Each Aeon fills more of every formation's demon sites** (spec 02, **Demons**), and a later Aeon may bring a kind not met before. A formation's ground is still unchanged, and no shell gains a rule: a demon is layout.
+- **The factor an Aeon hardens by stays**, beside the denser demons; #451 derives the two together.
+- **A fourth vow, working name Legion**: each level stands more demons on the shell attempted, from the same list past what the Aeon has filled. How many a level, and which kinds, is designed with the kinds past the first five.
+- **Mem** (**The paths' virtues**) reads a demon's fall, of any kind. With demons placed past Lilith it is no longer inert.
