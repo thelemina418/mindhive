@@ -350,7 +350,7 @@ N is the virtue's rank.
 
 ### The paths
 
-Recorded now, designed in an issue of their own: **a path's virtue opens when both of its spheres are redeemed, and joins those two spheres' virtues or domains.** How many of the 22 paths carry one, and what a path's virtue is beside a sphere's, is that issue's.
+**A path's virtue opens when both of its spheres are redeemed, and joins those two spheres' virtues or domains.** Designed by #432: **The paths' virtues**, below.
 
 ### The plain player
 
@@ -449,3 +449,75 @@ In each tending it buys the cheapest arcanum level its ambrosia covers, in the t
 ### Pace
 
 The arcana and Industria enter the derivation of the factor an Aeon hardens by (**Aeons**, the pace target). Memoria and Praecursio shorten an Aeon's early shells; Fastigium and Unitas act on its late ones.
+
+## The paths' virtues (#432)
+
+Decided by the author on 2026-12-20, in the triage grilling of #432, on **The spheres' virtues** and **Aeons** above (ADRs 0031 and 0032). Not built, and not played.
+
+### What a path's virtue is
+
+- **One rule, with no ranks of its own.** A sphere's virtue is a mastery that deepens; a path's is a single join, opened once. It may read its two spheres' ranks, so it grows as they do.
+- **It joins the two virtues and adds nothing to place or do**: no building, order or currency comes from a path.
+- **Named by its Hebrew letter**, on the attributions the game as built used, where the spheres' virtues have Latin names. The class word is still virtue.
+- **All twenty-two paths carry one.** Nineteen join two spheres' virtues. The three into Kether, which grants none, join their one sphere to the Aeons.
+- **A path opens on its two shells' first defeats alone**: no planet level or rank is asked. Derived from the shells defeated, as a sphere's is, and kept through every Aeon.
+- **Always on.** No path asks a choice, so **the plain player** holds every open path with no rule of its own.
+- **On the Tree** an open path's line is drawn in full and may be tapped for its readout (`Teth · Chesed to Geburah · Largitas's bees are soldiers`); an unopened one is faint and reads what opens it (`Teth · Chesed to Geburah · opens when Gha'agsheblah falls`). The look is `DESIGN.md`'s.
+
+### When they open
+
+| Shell's first defeat | Paths opened | In all |
+| --- | --- | --- |
+| Gamaliel | Tav | 1 |
+| Samael | Shin, Resh | 3 |
+| A'arab Zaraq | Qoph, Tzaddi, Peh | 6 |
+| Thagirion | Ayin, Samekh, Nun | 9 |
+| Golachab | Lamed, Mem | 11 |
+| Gha'agsheblah | Teth, Yod, Kaph | 14 |
+| Satariel | Cheth, Zain | 16 |
+| Ghagiel | Daleth, Heh, Vav | 19 |
+| Thaumiel | Aleph, Beth, Gimel | 22 |
+
+### The paths
+
+| Path | Between | Joins | Rule |
+| --- | --- | --- | --- |
+| **Tav** | Yesod, Malkuth | Somnium, Regnum | Somnium's picked blessings are also stronger through the first session of every attempt |
+| **Shin** | Hod, Malkuth | Silentium, Regnum | her alarm stands one step lower for each of Regnum's cells |
+| **Resh** | Hod, Yesod | Silentium, Somnium | her alarm rises no step during a breather; the steps come when it ends |
+| **Qoph** | Netzach, Malkuth | Ubertas, Regnum | Regnum's cells reach first for the deposit nearest the Heart, and hold it once they get there |
+| **Tzaddi** | Netzach, Yesod | Ubertas, Somnium | during a breather every comb gives honey as if one level higher |
+| **Peh** | Netzach, Hod | Ubertas, Silentium | taking a deposit never raises her alarm |
+| **Ayin** | Tiphareth, Hod | Claritas, Silentium | Claritas reaches one cell further for each rank of Silentium |
+| **Samekh** | Tiphareth, Yesod | Claritas, Somnium | during a breather warmth loses nothing across any held cell |
+| **Nun** | Tiphareth, Netzach | Claritas, Ubertas | a deposit inside Claritas's reach starts one comb level higher |
+| **Lamed** | Geburah, Tiphareth | Fortitudo, Claritas | a cell just taken is as warm as the Heart for the rest of that session |
+| **Mem** | Geburah, Hod | Fortitudo, Silentium | an elite's fall takes one step off her alarm |
+| **Teth** | Chesed, Geburah | Largitas, Fortitudo | the bees Largitas hatches are soldiers, and strike from the cell taken at once |
+| **Yod** | Chesed, Tiphareth | Largitas, Claritas | a nursery inside Claritas's reach hatches as if one level higher |
+| **Kaph** | Chesed, Netzach | Largitas, Ubertas | raising a comb level hatches Largitas's bees too |
+| **Cheth** | Binah, Geburah | Constantia, Fortitudo | one more soldier may strike across the edges of a front cell whose walls are all full |
+| **Zain** | Binah, Tiphareth | Constantia, Claritas | warmth loses nothing across a cell whose walls are all full |
+| **Daleth** | Chokmah, Binah | Sapientia, Constantia | a talisman's own cell holds one wall more for each rank of Constantia |
+| **Heh** | Chokmah, Tiphareth | Sapientia, Claritas | a talisman bought with Sapientia's points is always as strong as in its own habit's session |
+| **Vav** | Chokmah, Chesed | Sapientia, Largitas | a cell taken inside a talisman's area hatches Largitas's bees twice over |
+| **Aleph** | Kether, Chokmah | Sapientia, the Aeons | Sapientia counts one rank higher for each Aeon completed |
+| **Beth** | Kether, Binah | Constantia, the Aeons | Constantia counts one rank higher for each Aeon completed |
+| **Gimel** | Kether, Tiphareth | Claritas, the Aeons | Claritas counts one rank higher for each Aeon completed |
+
+- **Qoph changes Regnum.** Regnum's cells are never a deposit (**Virtues**, above); with Qoph open that one deposit is the exception. The cells run from the Heart toward it by her shallowest ground, ties by key, and take it when Regnum has cells enough to arrive; any left over are placed as Regnum places them. With Ubertas the hive then begins an attempt holding a deposit with a comb on it.
+- **Claritas's reach** (Ayin, Nun, Yod, Gimel) is the cells warmth crosses without loss: its rank with Ayin's and Gimel's cells added, and Unitas's. Zain's and Samekh's cells lose nothing either, but are not its reach.
+- **Shin** reads Regnum's cells as Unitas and Qoph leave them. Its steps, Mem's and Silentium's come off her alarm together, never below none.
+- **Resh.** Her alarm is counted as always, and shown with the steps held back; they arrive together when the breather ends.
+- **Peh.** A deposit taken is not counted as coming nearer her heart; a cell taken past it is counted from where the hive stood before.
+- **Teth.** The soldiers strike across the taken cell's edges at once, within the edge's cap as Fortitudo sets it, and are soldiers of the hive from then on, whatever the caste mix.
+- **Kaph and Vav** hatch as Largitas does, on the cell (Kaph: the deposit's).
+- **Cheth and Zain** both reward a front kept at full walls: the order for how many walls to keep (spec 04) gains a reason late on. Cheth's soldier is one an edge, beside Fortitudo's and a champion's.
+- **Heh.** Only the talismans Sapientia's points paid for, by `own` (spec 07); in a breather Somnium's factor still wins where it picks that planet.
+- **Aleph, Beth and Gimel** add to Unitas, which is bought and lifts every virtue; these are free and lift one each. The alternative, three rules each reading an arcanum's level, was held back.
+- **The weight on breathers.** Resh, Tzaddi and Samekh act only in a breather, and Tav on an attempt's first session: Yesod touches four paths. Accepted; Tzaddi is the one to redo if play shows breathers carrying too much.
+- **Mem** is the loosest join. The alternative held back: for each step Silentium takes off her alarm, one more soldier an edge on cells beside her heart.
+
+### Pace
+
+Every path enters the re-derivation with the virtues (#435). The fourteen open by Gha'agsheblah's fall are within its reach today; the rest wait for the supernal shells' tables.
