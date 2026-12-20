@@ -12,7 +12,7 @@ Achievements, the built save's deeds turned into them, Choronzon, the three supe
 
 - **Achievements.** One-time deeds, each granting a small lasting bonus. They gate nothing. They are collected in tending and kept forever.
 - **The built save's deeds.** The `deeds` record kept since chunk 01 awards its achievements the first time this chunk runs: swarms made, the Abyss crossed, Stones made, planets unsealed, vows fulfilled. They are shown once, in the same quiet plate as chunk 07's (or with it, if both arrive together).
-- **Choronzon.** The shell of Da'ath, opened by the first defeat of Gha'agsheblah, and the only shell with a rule of its own: it scatters the hive's rally marker. During a Choronzon attempt the marker can't be set and has no effect, so Choronzon falls to the build alone. It is the biggest single wall (`progression-map.md`). Its first defeat opens Satariel.
+- *(#452: the rally marker is replaced by the beeline, which Choronzon scatters as she scattered the marker; spec 04, **The beeline**.)* **Choronzon.** The shell of Da'ath, opened by the first defeat of Gha'agsheblah, and the only shell with a rule of its own: it scatters the hive's rally marker. During a Choronzon attempt the marker can't be set and has no effect, so Choronzon falls to the build alone. It is the biggest single wall (`progression-map.md`). Its first defeat opens Satariel.
 - **The supernal shells.** Satariel, Ghagiel and Thaumiel, each opened by the one before.
 - **Numbered shells.** *(Retired by #434: past Thaumiel the ladder begins again in a new Aeon; spec 06, **Aeons**.)* Beyond Thaumiel, shells without end, each larger than the last, each taking about 1.35× the time of the one before.
 

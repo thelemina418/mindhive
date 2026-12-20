@@ -35,3 +35,5 @@ The author played the redraw of ADR 0024 and kept its direction: the grid, the s
 ## Consequences
 
 `GLOSSARY.md` takes Aim for Push and lets the marker be drawn as a flag. `DESIGN.md`'s Motion Rule and Channel Rule are rewritten by the last ticket of the pass. Everything else in ADR 0024 stands: hue means side, colour is never the only signal, no tooltips, nothing shifts, disclosure, the four numbers.
+
+*Extended by #452 (spec 04, **The beeline**): the rally marker is replaced by the beeline, a drawn chain of cells, still the aim's fourth choice.*

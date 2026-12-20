@@ -151,7 +151,7 @@ Each still `1 + blessings[planet] × level`, stronger in its own habit's session
 | --- | --- |
 | ☉ | more warmth there |
 | ☽ | her husks take less wax there during a breather |
-| ☿ | her cells beside it recover more slowly (a mending elite's opposite) |
+| ☿ | her cells beside it recover more slowly (a Buer's opposite) |
 | ♂ | each soldier there strikes harder |
 | ♃ | a nursery's nurses there hatch faster |
 | ♄ | workers there lay more wax |
@@ -209,7 +209,7 @@ Decided by the author on 2026-12-20, in the triage grilling of #433. Not built, 
 - **♂'s** removes on one cell the cap that stalls the strike late (spec 04, **Made exact: the plain player**, #352), where Fortitudo lifts it by one a rank everywhere. The re-derivation may give it a high cap in place of none.
 - **♃'s** frees the propolis its building cost while it stands there. If the talisman leaves and the propolis no longer covers the building, the building stands down as spec 04 has a building do, and is not lost.
 - **♄'s**: once the talisman's own cell has no wax left for a husk, a husk strikes the cell beside it as it would have.
-- **The plain player** buys a planet's 3-point talisman as soon as the planet has three points, then its 2-point with the next two, then 1-point ones. Placed each tending: ☉ on the held cell furthest from the Heart that has a building; ☽ on the cell holding the most other talismans; ☿ on the front cell with the most wax, ♄ on the front cell beside it with the most wax; ♀ on the held deposit with the highest comb; ♂ on the front cell nearest the rally marker; ♃ under its dearest building. Ties by key.
+- **The plain player** buys a planet's 3-point talisman as soon as the planet has three points, then its 2-point with the next two, then 1-point ones. Placed each tending: ☉ on the held cell furthest from the Heart that has a building; ☽ on the cell holding the most other talismans; ☿ on the front cell with the most wax, ♄ on the front cell beside it with the most wax; ♀ on the held deposit with the highest comb; ♂ on the front cell beside the beeline's next cell, or the front cell nearest her heart when none is drawn; ♃ under its dearest building. Ties by key.
 
 ### Not settled
 

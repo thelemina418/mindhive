@@ -31,3 +31,5 @@ Settled over six played rounds of Lilith's tending prototype, 2026-12-16 to 18 (
 - **How many cells a well-tended attempt should lose.** The aim was three to eight. The author lost none in the last round, "playing trying not to be", with one husk landing on 1.23 husks' worth of wax. A number to tune when it is built.
 - **Walls past the third** bought little in the scripts.
 - **Every number**, past Lilith: the cadence, what a husk takes, how alarm scales both, a scaffold's price.
+
+*Amended by #424 (spec 02, **Demons**): a waking Halphas, a demon, sends husks of its own. Elites are renamed demons.*

@@ -55,16 +55,16 @@ The cell a bee works at: a worker's where it harvests, a builder's where it buil
 _Avoid_: Assignment, job, slot, target
 
 **Order**:
-A standing instruction the player gives the bees in tending, which they carry out during sessions without further input: the caste mix, where to aim, one rally marker on the map, which buildings the builders build up and in what order, how many walls to keep, and whether the hive trains its champions.
+A standing instruction the player gives the bees in tending, which they carry out during sessions without further input: the caste mix, where to aim, one beeline on the map, which buildings the builders build up and in what order, how many walls to keep, and whether the hive trains its champions.
 _Avoid_: Command, script, behaviour, AI, gambit
 
 **Aim**:
-The order that ranks which cells of the front soldiers strike: wide, toward deposits, toward the shell's heart, or toward the rally marker (ADR 0025). It was called the push.
+The order that ranks which cells of the front soldiers strike: wide, toward deposits, toward the shell's heart, or along the beeline (ADR 0025). It was called the push.
 _Avoid_: Push, strategy, direction, focus, target
 
-**Rally marker**:
-The one cell the player marks in tending. While the aim is rally, soldiers, and the champions with them, take the front nearest it first; under any other aim it has no effect. Marking a cell sets the aim to rally. It steers soldiers and champions only; where buildings go is the player's placement. It is drawn as a pennant.
-_Avoid_: Waypoint, target, pin
+**Beeline**:
+A chain of the shell's cells the player draws in tending, each beside the one before, the first beside the hive's ground. While the aim is the beeline, soldiers, and the champions with them, take its cells in order, up to and including the last; those who can't reach its next cell strike wide. Tapping one cell of hers draws the shortest beeline to it, and dragging draws an exact one. It keeps its shape if she retakes ground behind it, and is cleared by the player, by its last cell falling (the aim then goes back to what it was) or by the swarm. One at a time. It replaced the rally marker, and a beeline of one cell is what the marker was.
+_Avoid_: Rally marker (what it replaced), direction (an avoided word for aim), path (that is the Tree's), route (a cut word), waypoint, target, pin
 
 **Building**:
 Something the hive raises on one held cell, which then holds no workers. It strengthens what happens on its cell or makes room for a caste. It is not an actor: bees act, buildings strengthen. A building costs propolis and no honey. It has a level, 1 to 5, which builders build up for honey; a level past 3 also asks something of the map around it.
@@ -87,8 +87,8 @@ A building with room for one champion for each of its levels. Where it stands ch
 _Avoid_: Barracks, arsenal, garrison, war camp
 
 **Champion**:
-A bee trained from a soldier for honey, each dearer than the last, as far as the hive has room for them: one for each armoury level, and one more by ♂'s grant. The hive trains one by itself during a session when there is room and honey, unless the player has told it not to; in tending the player trains by hand. Champions go together, by themselves, to where the aim points, and follow the rally marker as soldiers do. One more soldier for each champion may strike across every edge of the cell they stand on and of the held cells beside it.
-_Avoid_: Commander, hero, general, captain, elite (that is a cell of a shell's), spur (a building the rewrite retired)
+A bee trained from a soldier for honey, each dearer than the last, as far as the hive has room for them: one for each armoury level, and one more by ♂'s grant. The hive trains one by itself during a session when there is room and honey, unless the player has told it not to; in tending the player trains by hand. Champions go together, by themselves, to where the aim points, and follow the beeline as soldiers do. One more soldier for each champion may strike across every edge of the cell they stand on and of the held cells beside it.
+_Avoid_: Commander, hero, general, captain, demon (that is a cell of a shell's), spur (a building the rewrite retired)
 
 **Chandlery**:
 A building that lets every cell of the hive's hold one more wall for each of its levels, wherever it stands. A cell just taken starts with one more wall for each level too.
@@ -161,24 +161,36 @@ _Avoid_: Gold, points, money
 ### Shells
 
 **Shell**:
-A rival hive the hive attacks, each named for a qliphah and averse to a sphere, and each drawn in its own hue with its own sigil. Taking its heart defeats it. Shells differ by layout only (their size, deposits, elites and how hard they hold), never by a rule that covers the whole shell; only Choronzon has one.
+A rival hive the hive attacks, each named for a qliphah and averse to a sphere, and each drawn in its own hue with its own sigil. Taking its heart defeats it. Shells differ by layout only (their size, deposits, demons and how hard they hold), never by a rule that covers the whole shell; only Choronzon has one.
 _Avoid_: Enemy hive, rival hive, boss, level, stage
 
-**Elite**:
-A cell of a shell's with something of its own, placed by her formation and seen from the first tending. It changes its own cell or the cells beside it, never the whole shell. Three kinds so far: stout, close and mending.
-_Avoid_: Boss, miniboss, guardian, special cell, champion (that is the hive's)
+**Demon**:
+A cell of a shell's with something of its own, standing on a site of her formation and seen from the first tending. It changes its own cell or the cells near it, never the whole shell. Each kind is named for a spirit of the Goetia whose office is what it does. Five kinds: Malphas, Bael, Buer, Halphas and Focalor. A later Aeon, and the vow Legion, stand more of them on a shell. It was called an elite.
+_Avoid_: Elite (its old name), boss, miniboss, guardian, special cell, spirit, champion (that is the hive's)
 
-**Stout**:
-The elite that holds half as much again as her other cells.
-_Avoid_: Tough, armoured, heavy
+**Demon site**:
+A cell of a formation where a demon may stand, each with its kind, in an order drawn once for the formation. The first Aeon fills the first few; a later Aeon and the vow Legion fill further down the same list.
+_Avoid_: Spawn point, slot, elite cell
 
-**Close**:
-The elite that few soldiers can reach: two may strike across each edge into it, and a champion adds none.
-_Avoid_: Narrow, tight, shielded
+**Malphas**:
+The demon that holds half as much again as her other cells. It was called stout.
+_Avoid_: Stout, tough, armoured, heavy
 
-**Mending**:
-The elite beside which her cells recover twice as fast, for as long as it stands. It does not mend itself.
-_Avoid_: Healer, regenerating, medic
+**Bael**:
+The demon that few soldiers can reach: two may strike across each edge into it, and a champion adds none. It was called close.
+_Avoid_: Close, narrow, tight, shielded
+
+**Buer**:
+The demon beside which her cells recover twice as fast, for as long as it stands. It does not mend itself. It was called mending.
+_Avoid_: Mending, healer, regenerating, medic
+
+**Halphas**:
+The demon that sends husks of its own, at the hive's cell of the front nearest to it. It sleeps until the hive's front comes within three cells, stops when taken, and sends again if she retakes its cell. First met on Golachab.
+_Avoid_: Sending, spawner, turret, tower, nest
+
+**Focalor**:
+The demon that chills: the hive's cells within two of it lose warmth twice as fast, for as long as it stands. First met on Thagirion.
+_Avoid_: Chilling, dampening, dampener, frost, drain
 
 **Reliquary**:
 A cell of a shell's, away from the road to her heart, that pays the hive when it is taken: royal jelly the first time any attempt takes it, a large cache of honey on every attempt after. Placed by her layout and seen from the first tending.
@@ -209,7 +221,7 @@ What a shell does against the hive's front: her heart sends husks. A shell that 
 _Avoid_: Counterattack, damage, aggression, press (the rate it was before ADR 0023), guard (no soldier stands back)
 
 **Husk**:
-A bee of the shell's. Her heart sends one at a cadence; it flies to the hive's cell of the front with the least wax and strikes it once. A cell with at least the wax a husk takes loses that wax, and the husk dies. A cell with less is hers again. The Heart is never struck.
+A bee of the shell's. Her heart sends one at a cadence; it flies to the hive's cell of the front with the least wax and strikes it once. A waking Halphas sends its own, at the front cell nearest to it. A cell with at least the wax a husk takes loses that wax, and the husk dies. A cell with less is hers again. The Heart is never struck.
 _Avoid_: Enemy, enemy bee, drone, raider, wasp
 
 **Alarm**:
@@ -270,7 +282,7 @@ _Avoid_: Auto-buy, autobuyer, auto-comb
 
 **Formation**:
 The shape of a shell's ground: where it runs, where it breaks off into gaps, narrows into passes or stands nearly apart as an island, joined to the rest by a single pass. Every cell of a formation is reached from the Heart along the ground. Shells differ most by their formation.
-_Avoid_: Layout (that is the formation with its deposits, elites and holds), terrain, map shape, pattern
+_Avoid_: Layout (that is the formation with its deposits, demons and holds), terrain, map shape, pattern
 
 **Gap**:
 A place inside a shell's formation that is not ground: no one holds it, nothing is struck, pressed or placed there, and bees never cross it. Two cells with a gap between them are not beside each other.
@@ -297,7 +309,7 @@ What a shell's first defeat does to the sphere she is averse to. A redeemed sphe
 _Avoid_: Unlock, restore, cleanse, purify, awaken
 
 **Choronzon**:
-The shell of Da'ath, in the Abyss between the seven lower shells and the three supernal ones: the hardest stall in the game, and the only shell with a rule of its own. It scatters the hive's rally marker: during her attempt the marker can't be set and has no effect, so she falls to the build alone. The marker stays in the orders as written, and counts again on the next shell whose ground it is on. Her first defeat pays a larger bounty than her place would, and opens Satariel.
+The shell of Da'ath, in the Abyss between the seven lower shells and the three supernal ones: the hardest stall in the game, and the only shell with a rule of its own. It scatters the hive's beeline: during her attempt none can be drawn, so she falls to the build alone. Her first defeat pays a larger bounty than her place would, and opens Satariel.
 _Avoid_: Abyss boss, gatekeeper, final boss
 
 **Satariel**:
@@ -333,7 +345,7 @@ The buildings the hive brings to a new attempt, chosen in tending for the next o
 _Avoid_: Loadout, starting kit (a ring of cells in the game as built), starter buildings
 
 **Vow**:
-A hardship the player binds an attempt to, in return for a larger bounty. Taken or set aside on the Tree with the scouted shell once two shells have fallen, bound to the attempt from the swarm that begins it until the next, and seen on the map. Each is taken at a level, I to III and one level more for each Aeon begun after the first, each level one more step of its hardship and one more multiple of the bounty; vows taken together multiply theirs. A vow's next level opens once its level below has been fulfilled. A vow fulfilled is a shell defeated under it. Three so far: Adamant, Vigil and Ascesis.
+A hardship the player binds an attempt to, in return for a larger bounty. Taken or set aside on the Tree with the scouted shell once two shells have fallen, bound to the attempt from the swarm that begins it until the next, and seen on the map. Each is taken at a level, I to III and one level more for each Aeon begun after the first, each level one more step of its hardship and one more multiple of the bounty; vows taken together multiply theirs. A vow's next level opens once its level below has been fulfilled. A vow fulfilled is a shell defeated under it. Three so far: Adamant, Vigil and Ascesis; a fourth, Legion, which stands more demons on the shell, is not yet designed.
 _Avoid_: Challenge, modifier, difficulty, heat
 
 **Adamant**:

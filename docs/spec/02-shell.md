@@ -252,6 +252,28 @@ Not played: the hive keeping every wall by itself (played as a number raised by 
 - ~~**The contest's mark on the hive's side of the front**~~ Settled on 2026-12-18: it shows the cell's wax walls, where it showed a hive cell's hold; her side shows hold as before; her bite marks a hive cell that would not stand the next husk. `DESIGN.md`'s Contest Rule was rewritten by the redraw (#372): a wall is a side of the hexagon inked thick, so six walls ink every side.
 - **What the soldiers judge worth striking**, where **The simulation** had them strike only cells they could hold: in the prototype they strike any cell they can beat.
 
+### Demons (#424)
+
+Decided by the author on 2026-12-20, in the triage grilling of #424, from the playtest through Lilith: "In some post-Lilith hives, the queen isn't the only one that shoots husks", and "Dampening - elite or type of enemy or qliphah effect that drains warmth from some of your cells". Not built, and not played. It revises **Elites**, below, which stands for what is built.
+
+- **An elite is renamed a demon** (GLOSSARY, Demon), and each kind takes the name of a spirit of the Goetia whose office is what it does: stout is **Malphas**, close is **Bael**, mending is **Buer**. The names carry no rule: the Inspector's line does (`Buer · demon · her cells beside it recover twice as fast`). When built, `elite`, `stout`, `close` (as a kind) and `mending` leave the copy and the code's names.
+- **Two new kinds**, both layout, neither a rule of a shell's:
+
+| Kind | What it does |
+|---|---|
+| **Halphas** | sends husks of its own at the hive's cell of the front nearest to it, by cells, ties by key |
+| **Focalor** | the hive's cells within two of it lose warmth twice as fast |
+
+- **Halphas sleeps until the hive's front comes within three cells of it**, and is shown asleep or waking. Waking, it sends half as often as her heart does (*proposed*); its husks take what hers take, strike as hers do, and her alarm quickens both. It stops for good when taken, and sends again if she retakes its cell. This amends ADR 0023, under which her husks fly from her heart alone.
+- **Focalor** acts for as long as it stands, on the warmth lost across each of those cells (the rate ☉'s blessing divides). ☉'s talismans, built-up cells, Claritas, and the paths Samekh, Zain and Lamed push back against it; taking it ends it.
+- **No fifth aim.** The beeline is the answer to a demon (spec 04, **The beeline**).
+- **First met**: Focalor on Thagirion, averse to the Sun's sphere; Halphas on Golachab, averse to Mars's. Either may stand on any shell after. **None on Choronzon** is a Halphas, since no beeline can be drawn on her.
+- **Demon sites.** Each formation carries an ordered list of sites, each a cell and a kind, drawn once (GLOSSARY, Demon site), with more sites than the first Aeon fills. The first Aeon fills the first few. Propylaia's and Lilith's demons, as played, are the first sites of their lists.
+- **The sites from Gamaliel to Gha'agsheblah are drafted on the formation sheet for the author to approve or move**, in the ticket that builds this. Spec 06 said placing them past Lilith is the author's; it still is, from a draft and not a blank sheet. The supernal shells' and Choronzon's lists come with their own build.
+- **On the map**: a mark for each kind on her ground from the first tending, as the three have now; a Halphas's husk flies from its own cell; a chilled cell reads its warmth as any cell does. The marks are `DESIGN.md`'s.
+- **More demons later.** A later Aeon fills more of each list, and may bring a kind not met before; the vow Legion fills further still (spec 06, **Demons in the Aeons**).
+- **The plain player** draws a beeline to a waking Halphas, and treats a Focalor as any other cell.
+
 ### Elites
 
 A formation may place **elites** (`GLOSSARY.md`): cells of hers with something of their own, fixed on the formation as a fixed deposit is and seen from the first tending. An elite is layout, not a rule: it changes its own cell or the cells beside it.
