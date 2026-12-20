@@ -147,6 +147,16 @@ export function Elite({ kind, ghost = false }: { kind: EliteKind; ghost?: boolea
   );
 }
 
+/* ---------- A reliquary (spec 06, Between shells): a lozenge, filled while its first take pays royal jelly, in outline once it pays honey. ---------- */
+
+export function Reliquary({ pays, ghost = false }: { pays: 'jelly' | 'honey'; ghost?: boolean }) {
+  return (
+    <g class={`reliquary ${pays}`} data-reliquary={ghost ? undefined : pays} transform={`translate(0 ${ELITE_Y})`}>
+      <path d="M0 -3.2L2.4 0L0 3.2L-2.4 0Z" />
+    </g>
+  );
+}
+
 /* ---------- The rally marker: a pennant (ADR 0025), heavy while the aim is rally and quiet, in dashed line, under any other aim. ---------- */
 
 /** The pennant's 14-unit box drawn 7 map units across, its staff's foot at the cell's middle line. */

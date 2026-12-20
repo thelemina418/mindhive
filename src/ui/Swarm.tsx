@@ -1,16 +1,19 @@
 /**
- * Swarm (spec 06, UI): a tending control at the foot of the tending panel,
- * under its groups (#322), shown once any shell has fallen (`showsSwarm`) and
- * drawn disabled while a report is owed; while a focus session or a breather
- * runs it is gone, its room kept (ADR 0025, Focus keeps the panel; #386).
- * The royal jelly held stands at its left (`Royal jelly · 12`; it left the
- * top strip, #368), once any has been (`showsJelly`). From a fallen shell it swarms at once. From one
+ * Swarm (spec 06, Between shells): the foot of the tending panel, under its
+ * groups (#322). Its line says where the next swarm goes and when
+ * (`Swarms to Samael when Gamaliel falls`, `swarmLine`), so a swarm by itself
+ * never surprises the player once the ladder is shown. The row, and Swarm
+ * by hand, come once any shell has fallen (`showsSwarm`), Swarm drawn
+ * disabled while a report is owed or no shell is scouted; while a focus session or a breather runs it is gone, its room
+ * kept (ADR 0025, Focus keeps the panel; #386). The royal jelly held stands
+ * at its left (`Royal jelly · 12`; it left the top strip, #368), once any
+ * has been (`showsJelly`). From a fallen shell it swarms at once. From one
  * still standing it asks once, in one line in its place (`Swarm · Gamaliel
  * stands · no bounty`), with `Swarm` and `Stay`: the asking is UI state,
  * never saved.
  */
 import { useSignal } from '@preact/signals';
-import { permits, showsJelly, swarmAsks, type Action, type GameState } from '../engine/engine';
+import { permits, showsJelly, showsSwarm, swarmAsks, swarmLine, type Action, type GameState } from '../engine/engine';
 import { fmt } from '../engine/num';
 import { inSession, StandIn } from './MarkRow';
 import { sender } from './send';
@@ -21,7 +24,7 @@ export interface SwarmProps {
   now: () => number;
 }
 
-/** The royal jelly held, `Royal jelly · 12`, once any has been (`showsJelly`): beside Swarm in an attempt, and over the bivouac's panel, where it is spent. */
+/** The royal jelly held, `Royal jelly · 12`, once any has been (`showsJelly`): beside Swarm, and over the Tree, where it is spent. */
 export function Jelly({ state }: { state: GameState }) {
   if (!showsJelly(state)) return null;
   return (
@@ -38,6 +41,8 @@ export function Swarm({ state: s, dispatch, now }: SwarmProps) {
   const send = sender(s, dispatch, now);
   const may = permits(s, { type: 'swarm' }) === true;
   const ask = swarmAsks(s);
+  // The whole row from the first defeat, as the first screen holds nothing of the ladder (spec 03, Disclosure).
+  if (!showsSwarm(s)) return null;
   if (asking.value && may && ask !== null) {
     return (
       <p class="swarm-row swarm-ask">
@@ -54,6 +59,7 @@ export function Swarm({ state: s, dispatch, now }: SwarmProps) {
   return (
     <p class="swarm-row">
       <Jelly state={s} />
+      <span class="readout swarm-line">{swarmLine(s)}</span>
       {inSession(s) ? (
         <StandIn class="swarm">Swarm</StandIn>
       ) : (

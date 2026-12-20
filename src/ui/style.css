@@ -124,7 +124,7 @@ textarea {
   font-variant-numeric: tabular-nums lining-nums;
 }
 
-/* Why a control waits (a taken name, a planet fixed until the bivouac): inline, in soft ink, never a tooltip. */
+/* Why a control waits (a taken name, a planet fixed until the swarm): inline, in soft ink, never a tooltip. */
 .refusal {
   font-size: 0.8rem;
   color: var(--soft);

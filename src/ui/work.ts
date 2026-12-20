@@ -7,11 +7,11 @@
  * bobs on its cell; a worker making honey and a nurse while bees hatch swell
  * and settle, phased by where they stand, so the hive's workers roll in one
  * long wave across the map. Champions stand over the line and keep still. Bees that are doing nothing, bees travelling between
- * posts, the whole map in tending and in the bivouac, and the whole map once
+ * posts, the whole map in tending, and the whole map once
  * the shell's heart is taken (the hive settles, #400), are still; a pause
  * holds every motion where it is. Pure.
  */
-import { buildersNow, fallen, harvestOrderOf, hatchingNow, honeyPerWorker, posts, type GameState } from '../engine/engine';
+import { buildersNow, harvestOrderOf, hatchingNow, honeyPerWorker, posts, type GameState } from '../engine/engine';
 
 /** What the hive is doing while it plays: the cells where work lands and honey is made, and whether bees hatch. Null while it does not play. */
 export interface Work {
@@ -21,10 +21,10 @@ export interface Work {
   readonly hatching: boolean;
 }
 
-/** The hive's work now, or null in tending, and once the shell attempted has fallen, where the hive is still: nothing more plays (#400). */
+/** The hive's work now, or null in tending, where the hive is still. A fallen shell's hive plays on toward her completion (spec 06, Between shells), so it works on. */
 export function workOf(state: GameState): Work | null {
   const { mode, paused } = state.session;
-  if ((mode !== 'focus' && mode !== 'breather') || fallen(state)) return null;
+  if (mode !== 'focus' && mode !== 'breather') return null;
   const at = posts(state);
   const each = honeyPerWorker(state.strength);
   const made = new Set<string>();

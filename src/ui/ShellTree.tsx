@@ -1,14 +1,16 @@
 /**
- * The ladder drawn as the Tree of Life (spec 06, The bivouac; #327): each
+ * The ladder drawn as the Tree of Life (spec 06, The Tree, Between shells; #327): each
  * named shell on the cell of the sphere she is averse to, Choronzon on
  * Da'ath, Propylaia on a cell below Malkuth as the threshold, and one cell above
  * Kether that the numbered shells share. The cells sit on the map's own
  * pointy-top lattice (`centre`); the paths between the spheres are plain
  * lines, not cells. An unopened shell is drawn faint. Tapping a cell selects
  * it, and the readout under the Tree names it, the sphere, its defeats and
- * bounty, with `Choose`; the numbered cell's readout steps with ‹ › down
- * through the numbered shells already defeated. Every number is a pure engine
- * readout (`ladderReadout`, `shellReadout`), and Choose asks `permits`.
+ * bounty, with `Scout`, or `Scouted` on the shell scouted, which one tap sets
+ * aside (none scouted); the numbered cell's readout steps with ‹ › down
+ * through the numbered shells already defeated. The shell attempted now is
+ * marked (`data-here`). Every number is a pure engine readout
+ * (`ladderReadout`, `shellReadout`), and Scout asks `permits`.
  */
 import { useState } from 'preact/hooks';
 import { highestNumberedOpen, LAST_NAMED, ladderReadout, permits, shellById, shellReadout, type GameState, type NamedShellId, type ShellId, type ShellReadout } from '../engine/engine';
@@ -75,10 +77,10 @@ export const defeatsLine = (r: ShellReadout): string => `${!r.open ? 'not yet op
 
 export function ShellTree({ state: s, send }: { state: GameState; send: Send }) {
   const cells = ladderReadout(s);
-  const chosen = cells.find((c) => c.chosen)?.shell ?? s.ladder.shell;
+  const chosen = cells.find((c) => c.scouted)?.shell ?? s.ladder.shell;
   const top = highestNumberedOpen(s) ?? LAST_NAMED + 1;
   const [selected, select] = useState<ShellId>(chosen);
-  // The numbered cell's shell: the chosen one when it is numbered, else the highest open, stepped with ‹ ›.
+  // The numbered cell's shell: the scouted one when it is numbered, else the highest open, stepped with ‹ ›.
   const [place, step] = useState(() => (cellOf(chosen) === NUMBERED ? shellById(chosen).place : top));
   const numbered = `shell-${Math.min(place, top)}` as ShellId;
   const shown = (r: ShellReadout): ShellReadout => (cellOf(r.shell) === NUMBERED ? shellReadout(s, numbered) : r);
@@ -105,7 +107,8 @@ export function ShellTree({ state: s, send }: { state: GameState; send: Send }) 
               class="tree-cell"
               data-tree-cell={cell}
               data-open={r.open}
-              data-chosen={r.chosen}
+              data-scouted={r.scouted}
+              data-here={r.here || undefined}
               transform={`translate(${x.toFixed(2)} ${y.toFixed(2)})`}
               style={{ '--hue': hue }}
               role="button"
@@ -122,6 +125,7 @@ export function ShellTree({ state: s, send }: { state: GameState; send: Send }) 
               <polygon class="ring" points={hex(1.22)} visibility={isSelected ? 'visible' : 'hidden'} />
               <polygon class="hex" points={hex(0.96)} />
               <Sigil strokes={sigil} size={R * 1.15} width={1.1} />
+              {r.here && <circle class="here" cy={R * 1.08} r={R * 0.14} />}
             </g>
           );
         })}
@@ -131,9 +135,9 @@ export function ShellTree({ state: s, send }: { state: GameState; send: Send }) 
   );
 }
 
-/** The readout under the Tree: the selected shell's name (with ‹ › on the numbered cell) and sphere, its defeats and bounty, and Choose. Always three lines, so choosing moves nothing. */
+/** The readout under the Tree: the selected shell's name (with ‹ › on the numbered cell) and sphere, its defeats and bounty, and Scout (`Scouted`, which sets the scout aside). Always three lines, so scouting moves nothing. */
 function Readout({ state, reading: r, send, step }: { state: GameState; reading: ShellReadout; send: Send; step: { place: number; top: number; to: (place: number) => void } | null }) {
-  const intent = { type: 'chooseShell', shell: r.shell } as const;
+  const intent = { type: 'scout', shell: r.scouted ? null : r.shell } as const;
   return (
     <div class="tree-readout" aria-live="polite">
       <p class="readout tree-name">
@@ -150,9 +154,12 @@ function Readout({ state, reading: r, send, step }: { state: GameState; reading:
         )}
         <span> · {sphereLine(r)}</span>
       </p>
-      <p class="readout tree-defeats">{defeatsLine(r)}</p>
-      <button type="button" class="choose" aria-label={`Choose ${r.name}`} aria-pressed={r.chosen} disabled={permits(state, intent) !== true} onClick={() => send(intent)}>
-        {r.chosen ? 'Chosen' : 'Choose'}
+      <p class="readout tree-defeats">
+        {defeatsLine(r)}
+        {r.here && ' · here now'}
+      </p>
+      <button type="button" class="choose" aria-label={r.scouted ? `Scouted ${r.name}, set aside` : `Scout ${r.name}`} aria-pressed={r.scouted} disabled={permits(state, intent) !== true} onClick={() => send(intent)}>
+        {r.scouted ? 'Scouted' : 'Scout'}
       </button>
     </div>
   );

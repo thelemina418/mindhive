@@ -4,7 +4,7 @@
  *
  * In the Bees group's head, a small hex fills from the bottom as the next
  * bee grows, with the time to it (`next in 0:42`). Its place is kept while
- * no bee hatches (the shell fallen), so nothing in the panel shifts.
+ * no bee hatches (the hatching at nothing), so nothing in the panel shifts.
  *
  * At the Heart on the map, a faint fill rises inside its ring the same way,
  * and as a bee hatches a small bee rises out of the ring and fades

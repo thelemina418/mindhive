@@ -104,6 +104,17 @@
   letter-spacing: -0.01em;
 }
 
+/* After a swarm by itself, the new shell's half opens under her name and when the hive arrived, over a ruled line (spec 06, Between shells). */
+.report .report-line[data-kind='arrived'] {
+  margin-top: 0.625rem;
+  padding-top: 0.625rem;
+  border-top: 1px solid var(--rule);
+}
+
+.report .report-line[data-kind='arrived'] .name {
+  font-weight: 600;
+}
+
 /* The breather banked closes the readouts, under a ruled line. */
 .report .report-line[data-kind='banked'] {
   margin-top: 0.625rem;

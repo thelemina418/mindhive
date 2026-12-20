@@ -10,7 +10,7 @@
  * card is `inspectPlanet.ts`; the table of what each kind of cell shows is in
  * `docs/build-log.md` (#382).
  */
-import { alarmReadout, bees, combLine, combOf, heldDeposit, buildingLevel, buildersNow, cellHoneyRate, cellRoom, depthOf, eliteAt, fallsIn, frontWalls, frontWord, fullShellHold, hatchingNow, HEART, heartOf, hiveFront, honeyRate, inBivouac, levelIn, mendingOf, MOST_LEVELS, nextBee, propolisOf, propolisWord, posts, POWER_NAMES, QUEEN_POWERS, scattered, shellOf, shellRecoveryOn, showsJelly, siteWaits, strikePlanOf, strikes, TOP_LEVEL, TUNING, warmth, warmthAt, type BuildingKind, type EliteKind, type GameState } from '../engine/engine';
+import { alarmReadout, bees, combLine, combOf, heldDeposit, buildingLevel, buildersNow, cellHoneyRate, cellRoom, depthOf, eliteAt, fallsIn, frontWalls, frontWord, fullShellHold, hatchingNow, HEART, heartOf, hiveFront, honeyRate, levelIn, mendingOf, MOST_LEVELS, nextBee, propolisOf, propolisWord, posts, reliquaryLine, POWER_NAMES, QUEEN_POWERS, scattered, shellOf, shellRecoveryOn, showsJelly, siteWaits, strikePlanOf, strikes, TOP_LEVEL, TUNING, warmth, warmthAt, type BuildingKind, type EliteKind, type GameState } from '../engine/engine';
 import { fmt, fmtRate, perSecond } from '../engine/num';
 
 /** A label and its value: one fact (`Strike` · `21/s`), or the card's second line. A fact that is all words has no value (`won’t fall`). */
@@ -90,7 +90,7 @@ function titled(state: GameState, key: string): { title: string; note: string | 
   const site = state.sites[key];
   if (site !== undefined) return { title: `${capitalise(site)} site`, note: propolisWord(propolisOf(site)) };
   const elite = eliteAt(shell, state.map.cells, key);
-  const note = cell?.side === 'hive' && !inBivouac(state) ? `level ${levelIn(state.levels, key)}` : null;
+  const note = cell?.side === 'hive' ? `level ${levelIn(state.levels, key)}` : null;
   if (elite !== null) return { title: `${capitalise(elite)} elite`, note };
   const y = cell?.yield ?? 1;
   return { title: y > 1 ? `Deposit ×${y}` : 'Cell', note };
@@ -115,8 +115,8 @@ export function cellLine(state: GameState, key: string): string {
  * left unsaid, each a few words: a deposit under a building, a site or an
  * elite, a building's cell at its top level, what an elite does, a mending
  * elite beside it, what a site waits for, `on the front` on a held cell of
- * it and `falls to the next husk` where its wax is short, and Choronzon's
- * rule (on every cell during her attempt, on her heart in the bivouac).
+ * it and `falls to the next husk` where its wax is short, a reliquary and
+ * what taking it pays (`reliquary · 2 royal jelly`), and Choronzon's rule.
  */
 function under(state: GameState, key: string, title: string): string[] {
   const shell = shellOf(state);
@@ -125,20 +125,21 @@ function under(state: GameState, key: string, title: string): string[] {
   const out = [...(herHeart ? [] : [whose(state, key)]), `depth ${depthOf(shell, key)}`];
   const y = cell?.yield ?? 1;
   if (y > 1 && !title.startsWith('Deposit')) out.push(`deposit ×${y}`);
-  const bivouac = inBivouac(state);
-  if (!bivouac && state.buildings[key] !== undefined && levelIn(state.levels, key) >= TOP_LEVEL) out.push(`cell level ${TOP_LEVEL}`);
+  if (state.buildings[key] !== undefined && levelIn(state.levels, key) >= TOP_LEVEL) out.push(`cell level ${TOP_LEVEL}`);
   const elite = eliteAt(shell, state.map.cells, key);
   if (elite !== null) out.push(ELITE_LINES[elite]);
   if (cell?.side === 'shell' && mendingOf(shell, state.map.cells, key) > 1) out.push('mending beside it');
   const waits = siteWaits(state, key);
   if (waits !== null) out.push(waits.replace(/^Waits/, 'waits'));
   // A comb the second line doesn't read: on her ground, kept for the hive's return, or under a building.
-  if (!bivouac && combOf(state, key) > 0 && (cell?.side !== 'hive' || state.buildings[key] !== undefined)) out.push(`comb level ${combOf(state, key)}`);
-  if (!bivouac && key !== HEART && cell?.side === 'hive' && hiveFront(state).includes(key)) {
+  if (combOf(state, key) > 0 && (cell?.side !== 'hive' || state.buildings[key] !== undefined)) out.push(`comb level ${combOf(state, key)}`);
+  const relic = reliquaryLine(state, key);
+  if (relic !== null) out.push(relic.replace(/^Reliquary/, 'reliquary'));
+  if (key !== HEART && cell?.side === 'hive' && hiveFront(state).includes(key)) {
     out.push('on the front');
     if (frontWalls(state).some((w) => w.key === key && !w.stands)) out.push('falls to the next husk');
   }
-  if (scattered(state) && (!bivouac || herHeart)) out.push('rally marker scattered');
+  if (scattered(state)) out.push('rally marker scattered');
   return out;
 }
 
@@ -209,12 +210,10 @@ function clock(seconds: number): string {
 /**
  * A cell of hers' facts: the strike on it and when it falls, what it
  * recovers now, and the soldiers harrying it (#341): `Strike 21/s`, `falls in
- * 4:10` or `won’t fall`, `recovers 6.8/s`, `harried by 10`. In the bivouac,
- * where nothing strikes, what it recovers.
+ * 4:10` or `won’t fall`, `recovers 6.8/s`, `harried by 10`.
  */
 function herFacts(state: GameState, key: string): Row[] {
   const recovers: Row = { label: 'recovers', value: perSecond(shellRecoveryOn(state, key)) };
-  if (inBivouac(state)) return [recovers];
   const out: Row[] = [];
   const strike = strikes(state)[key];
   if (strike !== undefined) {
@@ -244,11 +243,9 @@ const GIVES: Readonly<Record<BuildingKind, (level: number) => string>> = {
  * level by its name alone); on her heart her alarm, on a shell that sends
  * husks (`Alarm` · `0 · a husk every 240 s · takes 100 wax`); on a struck
  * cell of hers each edge into it, warmest first, as soldiers striking across
- * it of those that may (`Edges` · `4 of 4 · 2 of 4`). Null elsewhere, and in
- * the bivouac.
+ * it of those that may (`Edges` · `4 of 4 · 2 of 4`). Null elsewhere.
  */
 function second(state: GameState, key: string): Row | null {
-  if (inBivouac(state)) return null;
   const kind = state.buildings[key];
   if (kind !== undefined) return { label: 'Gives', value: GIVES[kind](buildingLevel(state.buildingLevels, key)) };
   if (heldDeposit(state, key)) return { label: 'Comb', value: combLine(state, key).replace(/^Comb · /, '') };
@@ -270,16 +267,13 @@ export const sideOf = (state: GameState, key: string): 'heart' | 'hive' | 'shell
 /**
  * The Inspector's card for a cell (#382). A held cell leads with the work
  * toward its next level, the Heart with its hatching, a cell of hers with
- * its hold; in the bivouac, where the map is the chosen shell's ground with
- * no bees on it, a cell of hers has its hold and what it recovers, and a
- * cell of the hive's its heading alone.
+ * its hold.
  */
 export function inspection(state: GameState, key: string): Readout {
   const { title, note } = titled(state, key);
   const head = { title, note, under: under(state, key, title) };
   const side = sideOf(state, key);
   if (side === 'shell') return { ...head, lead: holdLead(state, key), facts: herFacts(state, key).slice(0, 4), more: second(state, key) };
-  if (inBivouac(state)) return { ...head, lead: null, facts: [], more: null };
   return { ...head, lead: side === 'heart' ? hatchingLead(state) : levelLead(state, key), facts: heldFacts(state, key).slice(0, 4), more: second(state, key) };
 }
 

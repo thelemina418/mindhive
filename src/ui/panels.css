@@ -150,7 +150,7 @@
   white-space: nowrap;
 }
 
-/* Swarm at the foot of the panel, the royal jelly at its left; its ask from a standing shell takes its line in place: the words, then Swarm and Stay. */
+/* Swarm at the foot of the panel, the royal jelly at its left and the Swarm line before it; its ask from a standing shell takes its line in place: the words, then Swarm and Stay. */
 .swarm-row {
   display: flex;
   align-items: center;
@@ -186,6 +186,16 @@
 .swarm-row .readout {
   margin-right: auto;
   font-size: 0.8125rem;
+}
+
+/* Where the next swarm goes, in soft ink beside Swarm: one line, cut short rather than wrapped, so the row keeps its height. */
+.swarm-row .readout.swarm-line {
+  margin: 0 0 0 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--soft);
 }
 
 /* A phone: the rows at a finger's height. */

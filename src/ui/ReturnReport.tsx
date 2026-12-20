@@ -1,4 +1,4 @@
-import { apply, fallen, permits, returnReport, type Action, type GameState } from '../engine/engine';
+import { permits, returnReport, type Action, type GameState } from '../engine/engine';
 import { wholeMinutes } from './format';
 import { Modal } from './Modal';
 
@@ -16,9 +16,10 @@ export interface ReportsProps {
  * readouts (`name · number · effect`), set as the panel sets a row: the name
  * at the left, the numbers at the right (#370). `Tend`, Esc or a click on the
  * scrim dismisses it. A report whose session saw the shell fall leads with
- * the fall and offers `Swarm` first, which closes it and swarms, as the
- * tending panel's Swarm does, and `Keep tending` second, in `Tend`'s place
- * (#400). A breather banked is read in its line and taken from the strip:
+ * the fall (#400); it offers no Swarm, since the hive swarms by itself at the
+ * fall to the shell scouted (spec 06, Between shells). When it did, the fallen shell's
+ * half comes first and the new shell's under `Samael · arrived 30 min ago`
+ * (spec 06, Between shells). A breather banked is read in its line and taken from the strip:
  * the report no longer offers it, as that would skip the tending the report
  * opens onto (#400, replacing #386's offer). The same modal on every view. Focus moves into the card as
  * each opens and goes back where it was once both are closed. The map
@@ -32,14 +33,6 @@ export function Reports({ state: s, dispatch, now }: ReportsProps) {
   if (kind === null) return null;
   const dismiss = () => {
     if (permits(s, { type: 'dismiss' }) === true) dispatch({ type: 'dismiss', at: now() });
-  };
-  // The session saw the shell fall (its report leads with it): Swarm is offered, while the engine would swarm once the report is closed.
-  const swarms = !honesty && lines[0]?.kind === 'falls' && fallen(s) && permits(apply(s, { type: 'dismiss', at: now() }), { type: 'swarm' }) === true;
-  /** Closes the report and swarms, as the tending panel's Swarm does: from a fallen shell, at once. */
-  const swarm = () => {
-    if (permits(s, { type: 'dismiss' }) !== true) return;
-    dispatch({ type: 'dismiss', at: now() });
-    dispatch({ type: 'swarm', at: now() });
   };
   const answer = (working: boolean) => () => dispatch({ type: 'answerHonesty', working, at: now() });
   return (
@@ -57,8 +50,9 @@ export function Reports({ state: s, dispatch, now }: ReportsProps) {
         </p>
       ) : (
         <>
-          {lines.map((l) => (
-            <p key={`${l.kind} ${l.name}`} class="report-line" data-kind={l.kind}>
+          {lines.map((l, i) => (
+            // A swarm by itself gives a report two halves, so a kind may appear twice: keyed by its place.
+            <p key={i} class="report-line" data-kind={l.kind}>
               <span class="name">{l.name}</span>
               {(l.value !== null || l.detail !== null) && (
                 <>
@@ -73,21 +67,9 @@ export function Reports({ state: s, dispatch, now }: ReportsProps) {
             </p>
           ))}
           <div class="report-actions">
-            {swarms ? (
-              <>
-                {/* The fall leads the report, and Swarm is offered first (#400). */}
-                <button type="button" class="primary" disabled={permits(s, { type: 'dismiss' }) !== true} onClick={swarm}>
-                  Swarm
-                </button>
-                <button type="button" disabled={permits(s, { type: 'dismiss' }) !== true} onClick={dismiss}>
-                  Keep tending
-                </button>
-              </>
-            ) : (
-              <button type="button" disabled={permits(s, { type: 'dismiss' }) !== true} onClick={dismiss}>
-                Tend
-              </button>
-            )}
+            <button type="button" disabled={permits(s, { type: 'dismiss' }) !== true} onClick={dismiss}>
+              Tend
+            </button>
           </div>
         </>
       )}

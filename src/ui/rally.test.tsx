@@ -140,10 +140,12 @@ describe('Choronzon scatters the rally marker (spec 08, Choronzon and the supern
     expect(action(app.root, 'Rally')?.disabled).toBe(true);
   });
 
-  it('names her rule on her heart in the bivouac, and on no other cell there', () => {
-    const b = fallAndSwarm(lastOfGhagsheblah(), 0, 60_000);
-    expect(b.bivouac?.shell).toBe('choronzon');
+  it('names her rule on no cell before the swarm to her, and on every cell once there, her heart included', () => {
+    const before = lastOfGhagsheblah();
+    expect(inspectorLines(before, '3,1').join(' ')).not.toMatch(/scattered/);
+    const b = fallAndSwarm(before, 0, 60_000);
+    expect(b.ladder.shell).toBe('choronzon');
     expect(inspectorLines(b, heartOf(shellById('choronzon')))[0]).toMatch(/^Choronzon’s heart · depth \d+ · rally marker scattered$/);
-    expect(inspectorLines(b, '3,1').join(' ')).not.toMatch(/scattered/);
+    expect(inspectorLines(b, '3,1')[0]).toMatch(/ · rally marker scattered$/);
   });
 });

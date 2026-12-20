@@ -83,14 +83,6 @@ describe('the map through tending, focus and a breather (#370)', () => {
     expect(panelMode(app.root)).toBe('tending');
     expect(mapPlaces(app.root)).toEqual(tending);
   });
-
-  it('keeps the line’s room in the bivouac, empty, so the map’s box is the same there', () => {
-    const fell = acted(advanceTo(acted(advanceTo(lastCell(), 0), { type: 'seeOpening', at: 0 }, { type: 'beginFocus', habit: null, minutes: 10, at: 0 }), 10 * MIN), { type: 'endFocus', at: 10 * MIN });
-    const app = draw(acted(fell, { type: 'dismiss', at: 10 * MIN }, { type: 'swarm', at: 10 * MIN }));
-    expect(app.root.querySelector('.frame[data-bivouac]')).not.toBeNull();
-    expect(mapPlaces(app.root).room).toEqual(['svg.map', 'div.map-tools', 'div.session-line']);
-    expect(text(line(app.root))).toBe('');
-  });
 });
 
 describe('a session on the strip (ADR 0025, Focus keeps the panel; #386)', () => {
@@ -186,7 +178,7 @@ describe('the caste mix on the strip (ADR 0025, Focus keeps the panel; #386)', (
     expect(text(app.root.querySelector('.top .ledger[data-slot="bees"] .figure'))).toBe(String(b.total));
   });
 
-  it('is there in tending, in focus and in a breather alike, and not in the bivouac', () => {
+  it('is there in tending, in focus and in a breather alike, and on the first tending after a swarm', () => {
     const s = tended();
     const app = draw(s);
     app.redraw(acted(s, { type: 'beginFocus', habit: null, minutes: 25, at: 30 * MIN }));
@@ -194,7 +186,7 @@ describe('the caste mix on the strip (ADR 0025, Focus keeps the panel; #386)', (
     app.redraw(acted(s, { type: 'takeBreather', at: 30 * MIN }));
     expect(strip(app.root)).not.toBeNull();
     const fell = acted(advanceTo(acted(advanceTo(lastCell(), 0), { type: 'seeOpening', at: 0 }, { type: 'beginFocus', habit: null, minutes: 10, at: 0 }), 10 * MIN), { type: 'endFocus', at: 10 * MIN });
-    expect(strip(draw(acted(fell, { type: 'dismiss', at: 10 * MIN }, { type: 'swarm', at: 10 * MIN })).root)).toBeNull();
+    expect(strip(draw(acted(fell, { type: 'dismiss', at: 10 * MIN })).root)).not.toBeNull();
   });
 });
 

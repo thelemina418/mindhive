@@ -1,6 +1,5 @@
 import type { Signal } from '@preact/signals';
-import { breatherLength, elapsedSeconds, fallen, habitById, inBivouac, pastPlanSeconds, permits, PLANET_SYMBOL, plannedBegin, remainingSeconds, shellOf, type Action, type GameState } from '../engine/engine';
-import { sender } from './send';
+import { breatherLength, elapsedSeconds, fallen, habitById, pastPlanSeconds, scouted, permits, PLANET_SYMBOL, plannedBegin, remainingSeconds, shellOf, type Action, type GameState } from '../engine/engine';
 import { isOpen, mayOpen, reopenDraft, type BeginDraft } from './BeginFocusDialog';
 import { Cup } from './sessionArt';
 import { timer, wholeMinutes } from './format';
@@ -45,9 +44,10 @@ function Plan({ state }: { state: GameState }) {
 
 /**
  * While a session runs after the shell's heart is taken, one short line
- * under the plan says so (#400): nothing more plays until the swarm, which
- * waits for tending. On a phone its second part takes a line of its own.
- * Null while she stands.
+ * under the plan says so (#400). With no shell scouted she fell with, the
+ * hive plays on toward her completion (spec 06, Between shells): `plays on
+ * to her every cell`, or once a shell is scouted, `swarm when you’re done`.
+ * On a phone its second part takes a line of its own. Null while she stands.
  */
 function Fell({ state }: { state: GameState }) {
   if (!fallen(state)) return null;
@@ -55,7 +55,7 @@ function Fell({ state }: { state: GameState }) {
     <p class="fell">
       <span class="who">{`${shellOf(state).name} has fallen`}</span>
       <span class="dot"> · </span>
-      <span class="then">swarm when you’re done</span>
+      <span class="then">{scouted(state) === null ? 'plays on to her every cell' : 'swarm when you’re done'}</span>
     </p>
   );
 }
@@ -101,7 +101,6 @@ export interface SessionBarProps {
  * whole screen (`Reports`); Begin focus waits for them.
  */
 export function SessionBar({ state: s, dispatch, now, begin }: SessionBarProps) {
-  if (inBivouac(s)) return <BivouacBar state={s} dispatch={dispatch} now={now} />;
   if (s.session.mode === 'breather') return <BreatherBar state={s} dispatch={dispatch} now={now} />;
   const focus = s.session.mode === 'focus';
   const plan = planLabel(s);
@@ -204,29 +203,6 @@ function BreatherBar({ state: s, dispatch, now }: ControlProps) {
         <div class="bar-main">
           <button type="button" class="return-early" onClick={() => dispatch({ type: 'endBreather', at: now() })}>
             Return early
-          </button>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-/**
- * The session's control in the bivouac (spec 06, UI): the mode named, `Bivouac`,
- * and its one action, `Take flight`, which leaves it for the attempt on the
- * chosen shell, in tending. No focus session or breather begins here.
- */
-function BivouacBar({ state: s, dispatch, now }: ControlProps) {
-  const send = sender(s, dispatch, now);
-  return (
-    <section class="session-bar" aria-label="Session" data-mode="bivouac">
-      <div class="bar-row">
-        <div class="bar-side">
-          <p class="plan mode">Bivouac</p>
-        </div>
-        <div class="bar-main">
-          <button type="button" class="take-flight" disabled={permits(s, { type: 'leaveBivouac' }) !== true} onClick={() => send({ type: 'leaveBivouac' })}>
-            Take flight
           </button>
         </div>
       </div>

@@ -4,34 +4,33 @@
  * four groups, in this order: `Bees` (the caste mix), `Front` (the aim, with the
  * rally marker in it, champions, and her alarm and the walls to keep once she
  * sends husks), `Build` (the propolis, the kinds, the order builders build
- * up in) and `Strength`, each under a rule and a caption; at its foot Swarm,
- * with the royal jelly beside it once any is held. Bees and Front open the
+ * up in) and `Strength`, each under a rule and a caption; at its foot the
+ * Swarm line, where the next swarm goes, with Swarm once any shell has
+ * fallen and the royal jelly beside it once any is held. Bees and Front open the
  * panel; Build and Strength, and the controls within a group (the nurses'
  * rows, the champions' line, the wax rows), show once the page has disclosed
  * them (`disclose`, #346), each in its place in the order, so nothing appears
  * twice or moves after (philosophy, Disclosure). No group collapses, and at
- * 1280×800 an ordinary tending needs no scrolling. Swarm comes once any
- * shell has fallen (`showsSwarm`). While a focus session or a breather runs
+ * 1280×800 an ordinary tending needs no scrolling. While a focus session or a breather runs
  * the panel is the same panel (ADR 0025, Focus keeps the panel; #386): the
  * same groups in the same places, their controls gone and their room kept,
  * their bars, counts and chosen values live, so nothing in it moves when a
- * session begins or ends. In the bivouac the panel is the bivouac's, the royal jelly it spends
- * over it.
+ * session begins or ends. The next attempt is planned on the Tree, a page of
+ * its own (`TreePage`).
  * The panel and the map point at each other (#369; `pointing.ts`,
  * `PanelRows.tsx`): a row pointed at or focused rings its cells on the map,
  * and the rows that act on the selected cell are ringed here.
  */
 import { Fragment } from 'preact';
 import type { Signal } from '@preact/signals';
-import { inBivouac, showsSwarm, type Action, type BuildingKind, type Disclosed, type GameState } from '../engine/engine';
+import type { Action, BuildingKind, Disclosed, GameState } from '../engine/engine';
 import { Bees } from './Bees';
 import { ringedRows, RingedRows, rowPointing } from './PanelRows';
 import { usePointing, type Pointing } from './pointing';
-import { BivouacPanel } from './Bivouac';
 import { Build } from './Build';
 import { Front } from './Front';
 import { Strength } from './Strength';
-import { Jelly, Swarm } from './Swarm';
+import { Swarm } from './Swarm';
 
 /** One of the tending panel's groups. */
 export type Group = 'bees' | 'front' | 'build' | 'strength';
@@ -67,24 +66,14 @@ export function Column({ state: s, dispatch, now, armed, disclosed, pointing, se
   return (
     <div class="column">
       <div class="deck">
-        {inBivouac(s) ? (
-          <div class="panel">
-            {/* What the bivouac spends, over its panel. */}
-            <p class="swarm-row bivouac-jelly">
-              <Jelly state={s} />
-            </p>
-            <BivouacPanel {...props} />
-          </div>
-        ) : (
-          <div class="panel" data-mode={s.session.mode} {...rowPointing(at)}>
-            <RingedRows value={ringedRows(s, at, cell)}>
-              {GROUPS.map((group) => (
-                <Fragment key={group}>{groups[group]()}</Fragment>
-              ))}
-            </RingedRows>
-            {showsSwarm(s) && <Swarm {...props} />}
-          </div>
-        )}
+        <div class="panel" data-mode={s.session.mode} {...rowPointing(at)}>
+          <RingedRows value={ringedRows(s, at, cell)}>
+            {GROUPS.map((group) => (
+              <Fragment key={group}>{groups[group]()}</Fragment>
+            ))}
+          </RingedRows>
+          <Swarm {...props} />
+        </div>
       </div>
     </div>
   );
