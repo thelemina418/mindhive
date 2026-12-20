@@ -528,5 +528,18 @@ Decided by the author on 2026-12-20, in the triage grilling of #424: demons "see
 
 - **Each Aeon fills more of every formation's demon sites** (spec 02, **Demons**), and a later Aeon may bring a kind not met before. A formation's ground is still unchanged, and no shell gains a rule: a demon is layout.
 - **The factor an Aeon hardens by stays**, beside the denser demons; #451 derives the two together.
-- **A fourth vow, working name Legion**: each level stands more demons on the shell attempted, from the same list past what the Aeon has filled. How many a level, and which kinds, is designed with the kinds past the first five.
+- **A fourth vow, Legion**: each level stands more demons on the shell attempted, from the same list past what the Aeon has filled. Designed in **Legion**, below.
 - **Mem** (**The paths' virtues**) reads a demon's fall, of any kind. With demons placed past Lilith it is no longer inert.
+
+## Legion
+
+Decided by the author on 2026-12-20, in a grilling that followed #424's. Not built, and not played. It adds a fourth vow to **Vows** above.
+
+- **Legion stands more demons on the shell attempted**: *proposed* two for each level (I 2, II 4, III 6), on her formation's demon sites after those the Aeon has filled (spec 02, **Demons**). The kinds are whatever those sites hold, so the order of each list is the design, and Legion has no table of its own. On Lilith in the first Aeon, Legion III is 10 demons on 58 cells.
+- **One hardship only.** Its demons hold, wake and act exactly as the Aeon's own.
+- **Offered, opened and paid as every vow**: on the Tree once two shells have fallen; a level opened by fulfilling the one below on any shell; `vows.bounty` for each level; 1 ambrosia a level for the shell (**Arcana and instincts**); one more level for each Aeon begun (**Aeons**).
+- **A level is offered on a shell only while her sites last.** Where a list can't fill a level, the Tree offers the highest she can take and says why (`Legion · II · her ground holds no more`). Demons are never made stronger in a missing site's place.
+- **How long a list is**: long enough for the third Aeon at Legion IV. With the first Aeon filling about one cell in fifteen (Lilith's 4 on 58), each later Aeon two more (*proposed*) and Legion two a level, that is the first fill and twelve. A shell too small to hold so many gets a shorter list.
+- **Triplex** is a shell defeated under any three vows at once, where it read all three. No achievement is added for all four.
+- **Legion and Mem.** Mem takes a step off her alarm for each demon that falls, and every hive holds Mem for good once Golachab and Samael have first fallen, so in any later Aeon Legion is also a way to calm her: more demons to fell, each one quieting her. The author: it "makes sense and gives an upside to a vow". Allowed.
+- **The plain player** takes no vow, so Legion moves no table. It is built after #435.

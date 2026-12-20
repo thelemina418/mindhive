@@ -345,7 +345,7 @@ The buildings the hive brings to a new attempt, chosen in tending for the next o
 _Avoid_: Loadout, starting kit (a ring of cells in the game as built), starter buildings
 
 **Vow**:
-A hardship the player binds an attempt to, in return for a larger bounty. Taken or set aside on the Tree with the scouted shell once two shells have fallen, bound to the attempt from the swarm that begins it until the next, and seen on the map. Each is taken at a level, I to III and one level more for each Aeon begun after the first, each level one more step of its hardship and one more multiple of the bounty; vows taken together multiply theirs. A vow's next level opens once its level below has been fulfilled. A vow fulfilled is a shell defeated under it. Three so far: Adamant, Vigil and Ascesis; a fourth, Legion, which stands more demons on the shell, is not yet designed.
+A hardship the player binds an attempt to, in return for a larger bounty. Taken or set aside on the Tree with the scouted shell once two shells have fallen, bound to the attempt from the swarm that begins it until the next, and seen on the map. Each is taken at a level, I to III and one level more for each Aeon begun after the first, each level one more step of its hardship and one more multiple of the bounty; vows taken together multiply theirs. A vow's next level opens once its level below has been fulfilled. A vow fulfilled is a shell defeated under it. Four: Adamant, Vigil, Ascesis and Legion.
 _Avoid_: Challenge, modifier, difficulty, heat
 
 **Adamant**:
@@ -355,6 +355,10 @@ _Avoid_: Hard ground, hard mode, tough shell
 **Vigil**:
 The vow under which the shell's alarm starts steps higher, more for each level: her husks come sooner and take more wax, and scaffolds cost more, from the first cell.
 _Avoid_: Unwalled (the vow it replaced), alert, heat, hard mode
+
+**Legion**:
+The vow under which more demons stand on the shell, two more for each level, on her formation's demon sites after those the Aeon has filled. A level is offered on a shell only while her sites last.
+_Avoid_: Horde, swarm (that is the hive's), elite vow, hard mode
 
 **Ascesis**:
 The vow under which the brood starts and hatches smaller: fewer bees all attempt.
@@ -463,7 +467,7 @@ The achievement for a shell defeated under at least one vow, or a vow fulfilled 
 _Avoid_: Vow kept (its working name), vow badge
 
 **Triplex**:
-The achievement for a shell defeated under all three vows at once. It multiplies each soldier's strike.
+The achievement for a shell defeated under any three vows at once. It multiplies each soldier's strike.
 _Avoid_: Three vows kept (its working name), triple vow, hard mode
 
 **Iterum**:
