@@ -23,3 +23,5 @@ Settled in a design grilling on 2026-12-17, after the author played round 5 of L
 - **A separate effect per planet for its own session**, apart from the blessing. A second thing to teach for each planet, where one rate already says what the planet is for.
 
 *Extended by [ADR 0029](0029-a-planets-talismans-are-placed.md): a planet's talismans are stronger in its own habit's session too, by the same `own`.*
+
+*The breather is settled by [ADR 0031](0031-a-virtue-is-a-mastery-in-ranks.md): it strengthens no blessing but those Somnium picks.*

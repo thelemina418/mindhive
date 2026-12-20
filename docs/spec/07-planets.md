@@ -98,11 +98,11 @@ A level crossed mid-session changes play from the next played second. Tending, t
 
 - **During a focus session of the habit attuned to a planet, that planet's factor is `1 + blessings[planet] × own × level`**, with `own` 1.5 as a starting value (`TUNING`, provisional). At level 10 and a step of 0.02: ×1.20 outside its own sessions, ×1.30 inside them.
 - **Every other planet's blessing acts as before**, in that session and every other. Nothing is switched off: the blessing is stronger, never only.
-- **It holds for the session**, from its first played second to its last. Tending, the bivouac and a breather have no habit running, so no blessing is stronger in them. *(Whether the breather after a session keeps that session's stronger blessing is open.)*
+- **It holds for the session**, from its first played second to its last. Tending, the bivouac and a breather have no habit running, so no blessing is stronger in them. *(Settled by #428: a breather strengthens no blessing but those Somnium picks; spec 06, **The spheres' virtues**.)*
 - **Shown in tending**: the next session's habit planet is already marked in the planet row (**Disclosure and the Goal**), and the readout of its blessed rate shows the rate the session will have.
 - **It stays small.** It is a reason to notice which habit is running, never a reason to choose a habit for the hive (ADR 0011). If play shows otherwise, `own` comes down.
 
-Open: ☉, whose level comes from all credited focus; a session on no habit; the breather; the value of `own`, until a prototype has run sessions on more than one habit.
+Open: ☉, whose level comes from all credited focus; a session on no habit; the value of `own`, until a prototype has run sessions on more than one habit.
 
 ### Disclosure and the Goal
 
@@ -160,7 +160,29 @@ Each still `1 + blessings[planet] × level`, stronger in its own habit's session
 - **Seen on the map** with its planet's symbol on the cell, its area outlined while it is selected or being placed. Placed by tapping a talisman in the planet row and then a cell, as a building is armed and placed (spec 04); dragged on a pointer that can drag. The look is `DESIGN.md`'s.
 - **The plain player** places one talisman per planet, with all its points as 1-point talismans on one cell, re-placed each tending: ☉ on the Heart; ♂ on the cell the champions stand on; ♄ and ☽ on the front cell with the least wax; ☿ on the front cell beside the most of her cells; ♃ on its warmest nursery. The exact cells are settled with the build.
 
+### The 2-point talismans (#428)
+
+Decided by the author on 2026-12-19, in the triage grilling of #428. Not built, and not played.
+
+- **A 2-point talisman is one rule**, on the same area as any talisman: its cell and the cells beside it. It replaces nothing: 1-point talismans stack beside it and on it. A planet's first two points come at its level 5 (8h on its habit), where the player first weighs one rule against two steps.
+
+| Planet | 2-point talisman |
+| --- | --- |
+| ☉ | its cell gives warmth as the Heart does: a second source |
+| ☽ | during a breather her husks pass over its area, and strike the cell of the front with the least wax outside it |
+| ☿ | taking her cells beside it raises no alarm |
+| ♂ | soldiers in its area strike her cells two away as well as those beside them |
+| ♃ | every building in its area counts one level higher |
+| ♄ | a wall emptied in its area keeps its scaffold |
+| ♀ | its cell is worked as a deposit, and a comb can be raised on it |
+
+- **☉'s second source** is not the Heart: bees hatch at the Heart alone, and Claritas (spec 06) acts from the Heart alone.
+- **♃'s may pass the top level**: a level-5 building in its area acts as level 6 (spec 04, **Late buildings**). Its build-up, its needs and its price are those of the level it stands at.
+- **♀'s comb sleeps when the talisman leaves its cell**, keeping its level as a lost cell's does (spec 04, **Combs and propolis**), and works again when the talisman returns. A swarm clears it as any comb, down to Ubertas's rank.
+- **☽'s**: if every cell of the front is in its area, her husks strike as if it were not there.
+- **The plain player** buys a planet's 2-point talisman as soon as the planet has two points, and puts every further point into 1-point talismans on the same cell, placed by the rule above for that planet. ♀'s goes on the held cell beside the most deposits, ties by key.
+
 ### Not settled
 
-- **The dearer talismans**, each planet's 2- and 3-point ones with their distinct effects: a follow-up issue, with the spheres' virtues.
-- **What a breather does to the session's stronger blessing** (ADR 0022's open question) applies to talismans too.
+- **The 3-point talismans**, each with its distinct effect: a follow-up issue.
+- **A breather strengthens a talisman only when Somnium picks its planet's blessing** (spec 06, **The spheres' virtues**).

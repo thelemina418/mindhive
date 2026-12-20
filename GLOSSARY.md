@@ -327,12 +327,44 @@ A permanent hive-wide upgrade bought with royal jelly, in any tending, level by 
 _Avoid_: Perk, prestige upgrade, talent, virtue (that is a sphere's)
 
 **Virtue**:
-What a redeemed sphere grants the hive, for good and for nothing: a rule of its own in its sphere's domain, never another small multiplier. Derived from the shells defeated, never bought, stored or lost, and shown on its sphere on the Tree. It may grow with something besides, as Regnum grows with focus time. One so far: Malkuth's Regnum.
+What a redeemed sphere grants the hive, for good and for nothing: a mastery in its sphere's domain, held in ranks. The shell's first defeat grants the first rank; further ranks come with time on the sphere's planet (Regnum's with all focus time, Sapientia's with every planet's). Each rank is one more of something counted (a cell, a soldier, a comb level), never a percentage. Derived from the shells defeated and planet time, never bought, stored or lost: no swarm takes it away, nor the ladder beginning again. Shown on its sphere on the Tree. Kether grants none.
 _Avoid_: Queen power (that is bought with jelly), sphere power, qabalistic power, perk, tech, unlock
 
 **Regnum**:
 Malkuth's virtue, granted by Lilith's first defeat: every attempt starts holding more of the shell's shallowest ground, one cell more for each milestone of all the player's credited focus time.
 _Avoid_: Starting kit (a Queen upgrade of the game as built), head start, free cells
+
+**Somnium**:
+Yesod's virtue, granted by Gamaliel's first defeat: during a breather, one blessing for each rank acts at a strength above even its own session's, and its planet's talismans with it. The player picks which blessings in tending. It has seven ranks, one a planet.
+_Avoid_: Dream bonus, rested bonus, breather buff
+
+**Silentium**:
+Hod's virtue, granted by Samael's first defeat: the shell's alarm stands lower for the whole attempt, a fixed number of steps for each rank, never below none.
+_Avoid_: Stealth, quiet, alarm reduction
+
+**Ubertas**:
+Netzach's virtue, granted by A'arab Zaraq's first defeat: every deposit's comb starts each attempt at the virtue's rank, where it started at 0.
+_Avoid_: Starting comb, comb floor, Primitiae (a rejected working name)
+
+**Claritas**:
+Tiphareth's virtue, granted by Thagirion's first defeat: warmth loses nothing across the first cells out from the Heart, one cell more for each rank. It deepens with time on ☉'s own habit, not with ☉'s level.
+_Avoid_: Warm radius, hearth, Focus (a rejected working name)
+
+**Fortitudo**:
+Geburah's virtue, granted by Golachab's first defeat: one more soldier for each rank may strike across every edge.
+_Avoid_: Edge cap, Impetus (a rejected working name), veterans
+
+**Largitas**:
+Chesed's virtue, granted by Gha'agsheblah's first defeat: every cell the hive takes hatches bees on the spot, one more for each rank.
+_Avoid_: Spoils, conquest brood, Largitio (a rejected working name)
+
+**Constantia**:
+Binah's virtue, granted by Satariel's first defeat: every cell the hive takes starts with walls for more husks, one more for each rank.
+_Avoid_: Starting walls, fortify, garrison
+
+**Sapientia**:
+Chokmah's virtue, granted by Ghagiel's first defeat: talisman points that may be spent on any planet's talismans, one for each rank. It deepens as the lowest of the seven planet levels rises.
+_Avoid_: Wild points, free points, universal talisman
 
 **Fecund**:
 The Queen power that multiplies the brood an attempt starts with, level by level: more bees on its first frame.
@@ -363,7 +395,7 @@ A planet's hive-wide effect in its domain, always on and never chosen: one rate 
 _Avoid_: Buff, aura, bonus, talisman (that is placed)
 
 **Talisman**:
-A planet's mark the player places on a held cell in tending, acting in its planet's domain on that cell and the cells beside it, on top of its blessing. Paid for with the planet's own points, which its level grants. Each planet has a few, each different: one that costs more points does something its cheaper ones together can't, and cheaper ones stack where they overlap.
+A planet's mark the player places on a held cell in tending, acting in its planet's domain on that cell and the cells beside it, on top of its blessing. Paid for with the planet's own points, which its level grants. Each planet has a few, each different: one that costs more points does something its cheaper ones together can't (a 2-point talisman is one rule on its area), and cheaper ones stack where they overlap.
 _Avoid_: Glyph (a system the rewrite cut), sigil (a shell's mark), charm, rune, totem
 
 **Option**:
