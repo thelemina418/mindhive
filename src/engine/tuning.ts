@@ -254,19 +254,23 @@ export const TUNING = {
    * beyond the hive's own, an armoury `room` champions. A nectary (♀'s
    * level 2) makes each held deposit beside it × `honey`.
    */
-  nursery: { propolis: 1, levels: 3, room: 3 },
-  lodge: { propolis: 1, levels: 3, room: 4 },
-  armoury: { propolis: 1, levels: 3, room: 1 },
+  nursery: { propolis: 1, levels: 5, room: 3 },
+  lodge: { propolis: 1, levels: 5, room: 4 },
+  armoury: { propolis: 1, levels: 5, room: 1 },
   nectary: { propolis: 1, levels: 1, honey: 1.5 },
   /** The chandlery (spec 04, The tended hive): every cell of the hive holds `walls` more walls a level, wherever it stands, and a cell just taken starts with as many more. */
-  chandlery: { propolis: 1, levels: 3, walls: 1 },
+  chandlery: { propolis: 1, levels: 5, walls: 1 },
   /**
-   * A building's levels (spec 04, The tended hive, Levels): level 2 and 3
-   * take `work` builder-seconds and `honey`, spent evenly as the work is
-   * done, by up to `builders` builders, who go to it in whole stretches when
-   * the honey in hand covers `stretch` seconds of the work.
+   * A building's levels (spec 04, The tended hive, Levels; Late buildings,
+   * *proposed* for 4 and 5): levels 2 to 5 take `work` builder-seconds and
+   * `honey`, spent evenly as the work is done, by up to `builders` builders,
+   * who go to it in whole stretches when the honey in hand covers `stretch`
+   * seconds of the work. Level 4 needs the building's cell at its top level;
+   * level 5 a building of another kind beside it at level `beside` or more.
    */
-  raising: { work: [300, 900] as readonly number[], honey: [600, 2400] as readonly number[], builders: 2, stretch: 30 },
+  raising: { work: [300, 900, 2700, 8100] as readonly number[], honey: [600, 2400, 9600, 38400] as readonly number[], builders: 2, stretch: 30, beside: 3 },
+  /** Further copies of a kind (spec 04, Late buildings; *proposed*): the first `free` cost the kind's propolis, each after `step` more than the one before. */
+  copies: { free: 2, step: 1 },
   /** A champion (spec 04, The tended hive): trained from a soldier for `price` × `growth` for each champion the hive has, on every shell until the pace ticket. */
   champions: { price: 250, growth: 1.8 },
   /**

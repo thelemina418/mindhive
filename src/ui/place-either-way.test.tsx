@@ -80,14 +80,16 @@ describe('the cell and then the kind (#369)', () => {
     expect(host.state.value.buildings['2,0']).toBe('lodge');
     // Placed, not armed; and the cell is taken, so the kinds read as they did.
     expect(armed(root)).toEqual([]);
-    expect(text(kind(root, 'nursery'))).toBe('nursery · 1 propolis');
+    expect(text(kind(root, 'armoury'))).toBe('armoury · 1 propolis');
+    // A third nursery is a further copy, dearer (spec 04, Late buildings).
+    expect(text(kind(root, 'nursery'))).toBe('nursery · 2 propolis');
   });
 
   it('from the Build group, on her ground: the kind is marked as a site', async () => {
     const { root, host } = draw();
     await click(cell(root, '3,-1'));
-    await click(kind(root, 'nursery'));
-    expect(host.state.value.sites['3,-1']).toBe('nursery');
+    await click(kind(root, 'lodge'));
+    expect(host.state.value.sites['3,-1']).toBe('lodge');
   });
 
   it('from the Inspector: `Place` and a button for each kind the cell would take', async () => {
@@ -95,7 +97,8 @@ describe('the cell and then the kind (#369)', () => {
     expect(root.querySelector('.inspector-place')).toBeNull();
     await click(cell(root, '2,0'));
     expect(root.querySelector('.inspector-place')!.getAttribute('aria-label')).toBe('Place a building here');
-    expect(offered(root)).toEqual(['nursery', 'lodge', 'armoury', 'chandlery']);
+    // Not a third nursery: its copy costs 2, and one measure is free (spec 04, Late buildings).
+    expect(offered(root)).toEqual(['lodge', 'armoury', 'chandlery']);
     await click(offer(root, 'chandlery'));
     expect(host.state.value.buildings['2,0']).toBe('chandlery');
     // The cell is taken and the last point spent: nothing more is offered there.
@@ -107,8 +110,8 @@ describe('the cell and then the kind (#369)', () => {
     cell(root, '2,0').focus();
     await enter(cell(root, '2,0'));
     expect(selected.value).toBe('2,0');
-    await keyed(offer(root, 'nursery'));
-    expect(host.state.value.buildings['2,0']).toBe('nursery');
+    await keyed(offer(root, 'lodge'));
+    expect(host.state.value.buildings['2,0']).toBe('lodge');
     expect(document.activeElement).toBe(cell(root, '2,0'));
   });
 
@@ -132,8 +135,8 @@ describe('the cell and then the kind (#369)', () => {
     expect(armed(root)).toEqual(['kind:lodge']);
     await click(kind(root, 'lodge'));
     await click(cell(root, '2,0'));
-    await click(offer(root, 'nursery'));
-    expect(host.state.value.buildings['2,0']).toBe('nursery');
+    await click(offer(root, 'armoury'));
+    expect(host.state.value.buildings['2,0']).toBe('armoury');
     await click(cell(root, '2,-1'));
     expect(root.querySelector('.inspector-place')).toBeNull();
   });

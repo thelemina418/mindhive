@@ -11,10 +11,20 @@ import { optionsHeld } from './options';
 import { TUNING } from './tuning';
 import { shellOf } from './shells';
 import { rulesNow } from './talisman-rules';
-import { BUILDING_KINDS, type BuildingKind, type BuildingLevels, type Buildings, type ByKind, type GameState } from './state';
+import { BUILDING_KINDS, type BuildingKind, type BuildingLevels, type Buildings, type ByKind, type GameState, type PropolisHeld } from './state';
 
-/** The propolis a building or site of `kind` holds. */
+/** The propolis a kind costs: what its first copies cost. */
 export const propolisOf = (kind: BuildingKind): number => TUNING[kind].propolis;
+
+/** The propolis a copy of `kind` costs with `copies` of it already (spec 04, Late buildings): its kind's for the first `copies.free`, then `copies.step` more for each copy after. */
+export const priceOfCopy = (kind: BuildingKind, copies: number): number => propolisOf(kind) + TUNING.copies.step * Math.max(0, copies + 1 - TUNING.copies.free);
+
+/** The propolis the next copy of `kind` costs, counting those standing and marked (`priceOfCopy`). */
+export const copyPrice = (state: Pick<GameState, 'buildings' | 'sites'>, kind: BuildingKind): number =>
+  priceOfCopy(kind, [...Object.values(state.buildings), ...Object.values(state.sites)].filter((k) => k === kind).length);
+
+/** The propolis the building or site of `kind` on `key` holds: what it was placed for. */
+export const heldBy = (held: PropolisHeld, key: string, kind: BuildingKind): number => held[key] ?? propolisOf(kind);
 
 /** The highest level a building of `kind` is built up to. */
 export const topLevel = (kind: BuildingKind): number => TUNING[kind].levels;
@@ -29,20 +39,20 @@ export const kindsHeld = (state: Pick<GameState, 'planetTime' | 'ladder' | 'map'
   return BUILDING_KINDS.filter((kind) => (BASE_KINDS.includes(kind) && (walled || kind !== 'chandlery')) || granted.includes(kind));
 };
 
-/** The points the `buildings` standing and the `sites` marked hold in all: a site holds its points from the moment it is placed. One on a cell of `free` (♃'s 3-point talisman, spec 07, #433) holds none. */
-export const propolisUsed = (buildings: Buildings, sites: Buildings = {}, free: ReadonlySet<string> = NONE): number =>
-  [...Object.entries(buildings), ...Object.entries(sites)].reduce((n, [key, kind]) => n + (free.has(key) ? 0 : propolisOf(kind)), 0);
+/** The points the `buildings` standing and the `sites` marked hold in all, each what it was placed for (`held`): a site holds its points from the moment it is placed. One on a cell of `free` (♃'s 3-point talisman, spec 07, #433) holds none. */
+export const propolisUsed = (buildings: Buildings, sites: Buildings = {}, free: ReadonlySet<string> = NONE, held: PropolisHeld = {}): number =>
+  [...Object.entries(buildings), ...Object.entries(sites)].reduce((n, [key, kind]) => n + (free.has(key) ? 0 : heldBy(held, key, kind)), 0);
 
 /** No cell. */
 const NONE: ReadonlySet<string> = new Set();
 
 /** The propolis (spec 04, The tended hive; spec 05; spec 07): the points buildings and sites hold, and the budget, its base plus the points bought and the planets' points. */
-export const propolis = (state: GameState): { used: number; total: number } => ({ used: propolisUsed(state.buildings, state.sites, rulesNow(state).free), total: propolisTotal(state) });
+export const propolis = (state: GameState): { used: number; total: number } => ({ used: propolisUsed(state.buildings, state.sites, rulesNow(state).free, state.propolisHeld), total: propolisTotal(state) });
 
-/** Whether a building of `kind` would fit the free propolis now. */
+/** Whether the next copy of `kind` would fit the free propolis now. */
 export const propolisFree = (state: GameState, kind: BuildingKind): boolean => {
   const { used, total: budget } = propolis(state);
-  return used + propolisOf(kind) <= budget;
+  return used + copyPrice(state, kind) <= budget;
 };
 
 /** The level of the building or site on `key` in `levels`: 1 where none is kept. */
@@ -65,7 +75,7 @@ export const showsBuildings = (state: GameState): boolean => {
   return used < budget || total(state.hive.deployed) > 0 || Object.keys(state.buildings).length > 0 || Object.keys(state.sites).length > 0;
 };
 
-/** One kind as the buildings panel reads it: `nursery · 1 propolis`. */
+/** One kind as the buildings panel reads it, at the next copy's price: `nursery · 1 propolis`. */
 export interface KindItem {
   readonly kind: BuildingKind;
   readonly propolis: string;
@@ -82,7 +92,7 @@ export const propolisWord = (n: number): string => `${n} propolis`;
  */
 export function buildingsReadout(state: GameState): { kinds: readonly KindItem[]; propolis: string } {
   const { used, total: budget } = propolis(state);
-  const kinds = kindsHeld(state).map((kind) => ({ kind, propolis: propolisWord(propolisOf(kind)) }));
+  const kinds = kindsHeld(state).map((kind) => ({ kind, propolis: propolisWord(copyPrice(state, kind)) }));
   const planets = optionsHeld(state).propolis;
   return { kinds, propolis: planets > 0 ? `${used} of ${budget} · ${planets} from planets` : `${used} of ${budget}` };
 }
@@ -103,7 +113,7 @@ export function siteWaits(state: GameState, cell: string): string | null {
 export const fitsNow =
   (state: GameState) =>
   (key: string, kind: BuildingKind): boolean =>
-    propolisUsed({ ...state.buildings, [key]: kind }, {}, rulesNow(state).free) <= propolis(state).total;
+    propolisUsed({ ...state.buildings, [key]: kind }, {}, rulesNow(state).free, state.propolisHeld) <= propolis(state).total;
 
 /** A site's first line in the Inspector: `Site · armoury · 1 propolis`. */
 export const siteLine = (kind: BuildingKind): string => `Site · ${kind} · ${propolisWord(propolisOf(kind))}`;

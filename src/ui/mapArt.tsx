@@ -48,7 +48,7 @@ export function Sigil({ strokes, size, width, cls }: { strokes: readonly string[
   );
 }
 
-/* ---------- Buildings: one ink mark a kind, one to three bars under it for its level; a site the mark in dashed outline. ---------- */
+/* ---------- Buildings: one ink mark a kind, one to five bars under it for its level; a site the mark in dashed outline. ---------- */
 
 /** Each kind's mark as lines round (0, 0), and what of it is filled. */
 const MARKS: Readonly<Record<BuildingKind, { lines: string; dot?: { x: number; y: number; r: number } }>> = {
@@ -86,7 +86,7 @@ export const fullOn = (y: Yield): number => DROPS[y];
 const MARK_Y = -1.9;
 const BARS_Y = 1.75;
 
-/** One to three short bars, side by side: a building's level. Never pips, which are the cell's. */
+/** Short bars, side by side, one a level: a building's (one to five) or a comb's (no top). Never pips, which are the cell's. */
 function Bars({ level }: { level: number }) {
   return (
     <g class="bars" data-bars={level}>

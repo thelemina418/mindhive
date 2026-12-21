@@ -42,10 +42,11 @@ describe('the plain player’s tending (spec 04, The tended hive, The plain play
     expect(t.honey.toNumber()).toBeCloseTo(s.honey.toNumber() - 1225 - 2695, 6);
   });
 
-  it('orders every level its buildings still lack, and leaves an order it gave as it is', () => {
+  it('orders every level its buildings still lack whose need is met, and leaves an order it gave as it is', () => {
     const s = acted(saved(), { type: 'place', kind: 'nursery', cell: '0,1', at: saved().clock! });
     const t = tend({ ...s, honey: D(0) }, s.clock!);
-    expect(t.orders.buildUp).toEqual(['0,1', '0,1']);
+    // Levels 2 and 3, and 4 since its cell is at level 3; not 5, with no other kind beside it (spec 04, Late buildings).
+    expect(t.orders.buildUp).toEqual(['0,1', '0,1', '0,1']);
     expect(buildingLevel(t.buildingLevels, '0,1')).toBe(1);
     expect(tend(t, s.clock!)).toBe(t);
   });

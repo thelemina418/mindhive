@@ -3,7 +3,7 @@
  * breather, and tending. The pace run plays it, and so does each copy the
  * plain player plays forward before it buys (`buy.ts`).
  */
-import { bees, byKey, combAsksOn, heldDeposit, propolis, apply, isSession, warmth, warmthAt, kindsHeld, mayOrderLevel, permits, propolisOf, shellOf, strengthReadout, type Action, type BuildingKind, type GameState, type StrengthKind } from '../engine/engine';
+import { bees, byKey, combAsksOn, heldDeposit, propolis, apply, isSession, warmth, warmthAt, kindsHeld, mayOrderLevel, permits, propolisOf, copyPrice, shellOf, strengthReadout, type Action, type BuildingKind, type GameState, type StrengthKind } from '../engine/engine';
 import { siteFor } from './sites';
 import { placeTalismans } from './talismans';
 
@@ -68,7 +68,7 @@ export function tend(state: GameState, at: number): GameState {
   return orderEvery(state, at);
 }
 
-/** `state` with every level each standing building still lacks put into the build-up order, in the order they stand. */
+/** `state` with every level each standing building still lacks put into the build-up order, in the order they stand, as far as the map has what each level asks (spec 04, Late buildings): it moves no building to meet a need. */
 export function orderEvery(state: GameState, at: number): GameState {
   for (const cell of Object.keys(state.buildings)) {
     while (mayOrderLevel(state, cell)) state = act(state, { type: 'orderLevel', cell, at });
@@ -93,7 +93,8 @@ export const buildList = (state: GameState): readonly BuildingKind[] => {
  * marked in tending as a session begins: the list's next kinds in turn (the
  * buildings standing and sites marked so far say where in it the player is),
  * each at the cell its rule chooses on held ground (`siteFor`), as far as
- * the free propolis go. A kind its rule finds no cell for (a
+ * the free propolis go, each copy at its price (`copyPrice`): a kind whose
+ * next copy the free propolis won't cover is passed over. A kind its rule finds no cell for (a
  * nectary with no held deposit beside free ground) is passed over for the
  * next in the list that has one, and a point is kept back for the nectary
  * until it stands (#352). Each stands at once on held ground,
@@ -108,10 +109,10 @@ export function markSites(state: GameState, at: number): GameState {
     // A point kept back for the nectary until it stands: at an attempt's start no deposit is held to set it beside (#352).
     const owed = list.includes('nectary') && !Object.values({ ...state.buildings, ...state.sites }).includes('nectary') ? propolisOf('nectary') : 0;
     const room = (kind: BuildingKind): number => (kind === 'nectary' ? free : free - owed);
-    const next = list.map((_k, i) => list[(turn + i) % list.length]!).find((kind) => propolisOf(kind) <= room(kind) && siteFor(state, kind) !== null);
+    const next = list.map((_k, i) => list[(turn + i) % list.length]!).find((kind) => copyPrice(state, kind) <= room(kind) && siteFor(state, kind) !== null);
     if (next === undefined) return orderEvery(state, at);
+    free -= copyPrice(state, next);
     state = act(state, { type: 'place', kind: next, cell: siteFor(state, next)!, at });
-    free -= propolisOf(next);
   }
 }
 

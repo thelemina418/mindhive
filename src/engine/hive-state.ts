@@ -146,6 +146,9 @@ export type CellLevels = Readonly<Record<string, CellLevel>>;
 /** Each building's or site's level and the builder-seconds done toward its next, by its cell (spec 04, The tended hive, Levels): one not listed stands at level 1 with no work done. */
 export type BuildingLevels = Readonly<Record<string, CellLevel>>;
 
+/** The propolis a building or site holds, by cell, where it was placed for its price as a further copy (spec 04, Late buildings). */
+export type PropolisHeld = Readonly<Record<string, number>>;
+
 /**
  * The hive's life (spec 02, The simulation): the brood, a fractional count of
  * bees, of which `builders` and `nurses` are whole bees of their castes and

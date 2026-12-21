@@ -190,7 +190,7 @@ export function buildersNow(state: GameState): BuilderPost[] {
   const shell = shellOf(state);
   const w = warmth(state);
   const rates = builderRates(state.buildings, levelsNow(state), w, bees(state).builders, builderWork(state.strength));
-  const stint = stintOn(state.orders.buildUp, state.buildings, state.buildingLevels, rates, state.honey, state.hive.raising);
+  const stint = stintOn(state.orders.buildUp, { shell, cells: state.levels, buildings: state.buildings, levels: state.buildingLevels }, rates, state.honey, state.hive.raising);
   const at = stint?.paid ? rates.slice(0, stint.builders).map((rate) => ({ key: stint.cell, rate })) : [];
   return [...at, ...builderPosts(shell, state.map.cells, state.levels, wayToFront(shell, state.map.cells, w, front(state)), rates.slice(at.length))];
 }
