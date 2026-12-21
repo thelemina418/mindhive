@@ -7431,3 +7431,26 @@ Checks: `npm run measure -- --record` and `-- --layout` passed. Not looked at by
 - **The marks' designs** (spec 02 gives the kinds, not their look) are mine; see `DESIGN.md`.
 
 **Pace** (`npm run test:pace`, seed 0, 3 files, 27 tests, 5:03 wall clock), against #449. Unchanged: Propylaia 1:25:59, Lilith 4:23:16, and the scripted Lilith (reference 3:19:10, 4 lost). Every time after rose as the demons stand: Gamaliel 7:59:14 → 8:56:37, Samael 11:40:00 → 12:47:00, A'arab Zaraq 15:50:00 → 21:35:08, Thagirion 20:00:00 → 26:40:00, Golachab 25:00:00 → 32:07:15, Gha'agsheblah 27:28:37 → 34:30:27, Choronzon 31:04:43 → 37:42:14, Satariel 35:00:00 → 41:40:00, Ghagiel 39:35:35 → 45:22:10, Thaumiel 42:57:05 → 48:35:15, Shell 11 45:00:00 → 50:50:00 (0.70× Thaumiel's). The same 14 tests fail, all pins left for #435. `npm run measure -- --record` and `-- --layout` pass.
+
+### #455 The beeline, in place of the rally marker
+
+**Built**
+- **The beeline** (spec 04, **The beeline**, made exact under **Made exact by #455**; `src/engine/beeline.ts`, was `rally.ts`): the orders' `beeline` (`{ cells, was }`, was `rally`), the aim `beeline` (was `rally`), `setBeeline { beeline }` (was `setRally`), legal for a chain of her cells from the hive's ground (`isChain`, `mayBeeline`). `shortestBeeline` draws the tapped one; `nextOf`/`beelineNext` read its next cell; `beelineInEffect`, `aimInEffect`, `byBeeline`, `beelineReadout`. `unlined` (was `unmarked`) takes an aim of `beeline` back to the aim it was drawn over. `TUNING.rally` is gone.
+- **In play**: the strike puts the next cell first when it is on the front and ranks the rest `wide` (`ranked` in `strike.ts`; `StrikeInput.beeline`, `Sights.beeline`); the beeline is done the second its last cell is taken (`play.ts`), and the swarm clears it (`begin` in `swarm.ts`, `rallyOn` gone).
+- **Choronzon scatters it** (spec 08): none can be drawn on her, and the swarm into her has cleared any.
+- **On the screen**: `Beeline` / `Clear beeline` in the Inspector (with the pennant); a drag from the hive's ground across her cells draws an exact one (`src/ui/tracing.ts`; `Trace` in `mapNavigation.ts`; `ShellMap`'s `trace`/`tracing`), drawn as it goes; the line and pennant on the map (`BeelineLine`, `BeelineEnd` in `frontArt.tsx`, `beeline.css`, `MapReading.beeline`, `CellReading.pennant`/`onBeeline`); the readout in the aim row's name and on its cells' cards; the Grimoire's Beeline entry and figure. `DESIGN.md` describes the line.
+- **Save v34** (`src/save/beeline-migration.ts`, `beelineFits` in `shape.ts`): a rally marker is a one-cell beeline drawn over `wide`, an aim of `rally` is `beeline` (or `wide` with no marker), the Grimoire's Rally marker entry is its Beeline entry. Old migrations that begin an attempt again clear the marker, as the swarm clears the beeline.
+- **`rally`, `rallies`, `rallied`** join the cut words (`src/words.test.ts`, `READS_OLD_RALLY`).
+- **The plain player** (`src/pace/beeline.ts`, first in `tend`): a tapped beeline to an awake Halphas, or with none to an awake Raum or Valefor (#454's item 5 too); ♂'s 3-point talisman then stands beside its next cell.
+
+**Improvised**
+- **"Can't reach its next cell"** is read as the next cell not being on the strike's front (`struckFront`, ♂'s 2-point reach included): then the order is `wide`'s, with no pull toward it.
+- **A beeline done goes back to `was`** whether it is done by its last cell, the player clearing it or the swarm; a beeline drawn over another keeps the first one's `was`.
+- **A migrated marker keeps its one cell wherever it stood**, though a cell not beside the hive's ground could not be drawn now; it acts once the hive stands beside it.
+- **The readout's place**: the aim row's accessible name while one is drawn, and the small line of each of its cells' cards; the panel gains no row (the No-Shift Rule and the panel's height).
+- **The tap's tie by key** is the step from the predecessor with the lower key, layer by layer.
+- **The drag starts only on a held cell beside her ground**; from there it no longer pans. Passing back over the cell before the last takes the last off; cells skipped by a fast drag are not filled in.
+- **The line's look** (ink, cased, under the cells' marks; done steps thin and faint; dashed while not aimed along) is mine; see `DESIGN.md`.
+- **The plain player's nearest demon** is the one whose tapped beeline has the fewest cells, ties by key; it draws again only when the demon it wants changes.
+
+**Pace** (`npm run test:pace`, seed 0, 3 files, 27 tests, 2:42 wall clock), against #454. Unchanged: Propylaia 1:25:59, Lilith 4:23:16, the scripted Lilith (reference 3:19:10, 4 lost), Gamaliel 8:56:37, Samael 12:47:00, Satariel 41:40:00, Shell 11 50:50:00. Moved, as the plain player beelines to Valefors, Halphases and Raums: A'arab Zaraq 21:35:08 → 21:38:34, Thagirion 26:40:00 → 26:26:29, Golachab 32:07:15 → 31:54:39, Gha'agsheblah 34:30:27 → 34:22:55, Choronzon 37:42:14 → 37:55:20, Ghagiel 45:22:10 → 45:12:59, Thaumiel 48:35:15 → 49:06:35 (Shell 11's own time 0.44× Thaumiel's). The same 14 tests fail, all pins left for #435. `npm run measure -- --record` and `-- --layout` pass.
