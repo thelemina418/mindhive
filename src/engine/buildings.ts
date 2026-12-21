@@ -26,6 +26,9 @@ export const copyPrice = (state: Pick<GameState, 'buildings' | 'sites'>, kind: B
 /** The propolis the building or site of `kind` on `key` holds: what it was placed for. */
 export const heldBy = (held: PropolisHeld, key: string, kind: BuildingKind): number => held[key] ?? propolisOf(kind);
 
+/** The propolis the building or site of `kind` on `key` holds in `state` (`heldBy`). */
+export const propolisOn = (state: Pick<GameState, 'propolisHeld'>, key: string, kind: BuildingKind): number => heldBy(state.propolisHeld, key, kind);
+
 /** The highest level a building of `kind` is built up to. */
 export const topLevel = (kind: BuildingKind): number => TUNING[kind].levels;
 

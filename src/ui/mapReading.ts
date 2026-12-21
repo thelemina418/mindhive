@@ -5,6 +5,7 @@
  * (`spoken`), so the two say the same. Pure.
  */
 import {
+  aimInEffect,
   alarm,
   bees,
   buildingLevel,
@@ -29,8 +30,8 @@ import {
   strikePlanOf,
   TUNING,
   huskPace,
-  PLANETS,
   PLANET_SYMBOL,
+  talismansAt,
   type Talisman,
   alarmTop,
   warmth,
@@ -206,9 +207,9 @@ export function readMap(state: GameState, still = false): MapReading {
       site: state.sites[key] ?? null,
       comb: combOf(state, key) > 0 ? combOf(state, key) : null,
       reliquary: relicOf(key),
-      talismans: PLANETS.flatMap((p) => state.talismans.filter((t) => t.cell === key && t.planet === p).sort((a, b) => a.points - b.points).map(({ planet, points }) => ({ planet, points }))),
+      talismans: talismansAt(state, key).map(({ planet, points }) => ({ planet, points })),
       pennant: end === key,
-      pennantQuiet: end === key && state.orders.aim !== 'beeline',
+      pennantQuiet: end === key && aimInEffect(state) !== 'beeline',
       onBeeline: line === null || !line.includes(key) ? null : line.indexOf(key) + 1,
       struck: !held && (strike > 0 || hold < WHOLE) ? { strike: strike / most, recovery: (c?.recovery ?? 0) / most, hold } : null,
       strike,
@@ -239,7 +240,7 @@ export function readMap(state: GameState, still = false): MapReading {
             from: [...neighbours(shell, line[0]!)].sort().find((k) => cells[k]?.side === 'hive') ?? null,
             cells: line,
             taken: line.map((k) => cells[k]?.side === 'hive'),
-            quiet: state.orders.aim !== 'beeline',
+            quiet: aimInEffect(state) !== 'beeline',
           },
   };
 }

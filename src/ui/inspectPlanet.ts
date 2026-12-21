@@ -6,7 +6,7 @@
  * blessing once Somnium is held (spec 06), and as the second line what
  * its levels have granted: propolis, kinds and caste.
  */
-import { virtueRank, gather, grantName, habitById, isPropolis, planetReadout, showsWalls, talismanEffect, talismanReadout, talismanRule, TUNING, type GameState, type Planet } from '../engine/engine';
+import { virtueRank, gather, grantName, habitById, isPropolis, planetReadout, showsWalls, somniumBlessing, talismanEffect, talismanReadout, talismanRule, TUNING, type GameState, type Planet } from '../engine/engine';
 import { levelList } from './format';
 import { readoutLines, type Readout, type Row } from './inspect';
 
@@ -43,7 +43,7 @@ export function planetInspection(state: GameState, planet: Planet): Readout {
   const dreams: Row[] =
     virtueRank(state, 'somnium') === 0
       ? []
-      : [{ label: 'Somnium', value: state.somnium.includes(planet) ? `picked · in a breather ×${times(1 + TUNING.blessings[planet] * TUNING.somnium * p.level)}, its talismans with it` : 'not picked' }];
+      : [{ label: 'Somnium', value: state.somnium.includes(planet) ? `picked · in a breather ×${times(somniumBlessing(state, planet))}, its talismans with it` : 'not picked' }];
   return {
     title: planet,
     note: `level ${p.level}`,

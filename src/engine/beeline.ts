@@ -58,6 +58,18 @@ export function isChain(shell: Shell, cells: Cells, chain: readonly string[]): b
   return neighbours(shell, chain[0]!).some((k) => cells[k]?.side === 'hive') && chain.every((k, i) => i === 0 || beside(chain[i - 1]!, k));
 }
 
+/** Whether a drag starting on `key` draws the beeline, its waits aside (spec 04, The beeline): off Choronzon, from a held cell beside her ground. */
+export function beelineStart(state: GameState, key: string): boolean {
+  const { cells } = state.map;
+  return !scattered(state) && cells[key]?.side === 'hive' && neighbours(shellOf(state), key).some((n) => cells[n]?.side === 'shell');
+}
+
+/** Whether a beeline drawn by a drag from the held cell `from` along `chain` may go on to `key`: still a chain (`isChain`), its first cell beside `from`. */
+export function beelineGoesOn(state: GameState, from: string, chain: readonly string[], key: string): boolean {
+  const shell = shellOf(state);
+  return isChain(shell, state.map.cells, [...chain, key]) && (chain.length > 0 || neighbours(shell, from).includes(key));
+}
+
 /**
  * The beeline a tap on `to` draws (spec 04, The beeline): the shortest chain
  * of her cells from the hive's ground to it, fewest cells first, then the
