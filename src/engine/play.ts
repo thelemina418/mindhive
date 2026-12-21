@@ -26,7 +26,7 @@ import { counting, countTrained } from './tally';
 import { championPost, championsAt, championsRoomIn, closedIn } from './champion-post';
 import { fallen } from './front';
 import { strikeOrder, strikePlan, struckFront, type StrikePlan } from './strike';
-import { fullShellHold, heartOf, type Cell } from './map';
+import { heartOf, type Cell } from './map';
 import { shellOf } from './shells';
 import { scattered } from './rally';
 import { complete, defeat } from './ladder';
@@ -36,13 +36,16 @@ import { harvesting, rateFactor } from './blessings';
 import { swayOf, type Sway } from './sway';
 import { lostWith } from './talismans';
 import { optionsHeld } from './options';
-import { builderWork, honeyPerWorker, strikePerSoldier, waxPerWorker } from './strength';
+import { builderWork, honeyPerWorker, propolisTotal, strikePerSoldier, waxPerWorker } from './strength';
+import { propolisUsed } from './buildings';
 import { alarmOf, chandleryLevels, flown, huskOrder, huskStrike, huskTakes, laid, layersIn, layersOn, scaffolded, struckable, takenWalls, wallsCap, wallsKept, wallsOn, waxGained, type Laying } from './husks';
 import { TUNING } from './tuning';
 import { unmarked, type BuildingLevels, type CellLevels, type CellWalls, type GameState } from './state';
 import { raisable, type Site } from './placement';
 import { CHANGES_KEPT, type HandChange } from './hive-state';
 import { shellCells, writeBack, type ShellCell } from './shell-cells';
+import { takenBack } from './her-again';
+import { levelsActing } from './talisman-rules';
 
 const STEP_MS = 1000;
 
@@ -105,6 +108,8 @@ function playMs(state: GameState, ms: number): GameState {
   const t = counting(state.hive.tally);
   let buildings = state.buildings;
   let sites = state.sites;
+  // The levels the buildings act at: ♃'s 2-point talismans lift those in their areas (spec 07, #428).
+  let acting = levelsActing(buildings, buildingLevels, sway.rules.lifted);
   let walls: CellWalls = state.walls;
   let husks = state.husks;
   // Her push back, kept with the ground: her alarm, what a cell can hold and keeps, the chandleries' levels, and the hive's cells a husk may strike.
@@ -120,7 +125,8 @@ function playMs(state: GameState, ms: number): GameState {
   let worked: ShellCell[] = [];
   // The planets' champions' room (♂'s level 1) holds for the play, as the blessings do.
   const granted = optionsHeld(state).champions;
-  let room: Room = roomIn(shell, cells, levels, buildings, buildingLevels, state.combs, 0, granted, sway.rules);
+  const budget = propolisTotal(state);
+  let room: Room = roomIn(shell, cells, levels, buildings, acting, state.combs, 0, granted, sway.rules);
   let warm: Warmth = warmthOf(shell, cells, levels, sway.glow);
   let lead: string | null = null;
   let rates: number[] = [];
@@ -147,19 +153,20 @@ function playMs(state: GameState, ms: number): GameState {
       reach: sway.rules,
     });
   const nursed = (): void => {
-    hatch = hatchRate(nursing(buildings, buildingLevels, warm, nurses, sway.nursing), state.strength, state.queen, state.vows, hatching);
+    hatch = hatchRate(nursing(buildings, acting, warm, nurses, sway.nursing), state.strength, state.queen, state.vows, hatching);
   };
   const posted = (): void => {
-    rates = builderRates(buildings, buildingLevels, warm, builders, work);
+    rates = builderRates(buildings, acting, warm, builders, work);
     allOnCells = builderPosts(shell, cells, levels, way, rates);
     restOnCells = builderPosts(shell, cells, levels, way, rates.slice(Math.min(TUNING.raising.builders, rates.length)));
   };
   const survey = (): void => {
-    ready = raisable(shell, cells, sites);
+    acting = levelsActing(buildings, buildingLevels, sway.rules.lifted);
+    ready = raisable(shell, cells, sites, (key, kind) => propolisUsed({ ...buildings, [key]: kind }, {}, sway.rules.free) <= budget);
     order = harvestOrder(shell, cells, buildings, honeyBlessed, levels, state.combs);
     front = struckFront(shell, cells, sway.rules.far);
     worked = shellCells(shell, cells, front, state.vows, sway.slower);
-    room = roomIn(shell, cells, levels, buildings, buildingLevels, state.combs, 0, granted, sway.rules);
+    room = roomIn(shell, cells, levels, buildings, acting, state.combs, 0, granted, sway.rules);
     warm = warmthOf(shell, cells, levels, sway.glow);
     way = wayToFront(shell, cells, warm, front);
     lead = strikeOrder(shell, cells, { aim: orders.aim, rally: scattered(state) ? null : rally, levels, glow: sway.glow, far: sway.rules.far })[0] ?? null;
@@ -170,9 +177,9 @@ function playMs(state: GameState, ms: number): GameState {
     workers = -1;
     if (table === null) return;
     alarm = alarmOf(shell, cells, state.vows, sway.alarmStep, sway.rules.quiet);
-    cap = wallsCap(buildings, buildingLevels);
+    cap = wallsCap(buildings, acting);
     kept = wallsKept(orders.keep, cap);
-    chandleries = chandleryLevels(buildings, buildingLevels);
+    chandleries = chandleryLevels(buildings, acting);
     edge = struckable(shell, cells);
   };
   // The hive's cells a husk may strike, the one it strikes first first: read afresh, since the wax moves every second.
@@ -335,18 +342,10 @@ function playMs(state: GameState, ms: number): GameState {
         writeBack(cells, worked);
         // Its talismans go back to their planets (spec 07, Talismans).
         if (lostWith(talismans, key) !== talismans) sway = swayOf(state, (talismans = lostWith(talismans, key)));
-        cells[key] = { ...cells[key]!, side: 'shell', hold: D(fullShellHold(shell, key).toNumber() * table.back) };
-        walls = Object.fromEntries(Object.entries(walls).filter(([k]) => k !== key));
+        ({ walls, buildings, sites, buildUp, buildingsLost } = takenBack(shell, cells, key, table.back, { walls, buildings, sites, buildUp, buildingsLost }));
         lost = played;
         cellsLost++;
         changes.push({ step: played, won: false, cell: key });
-        const kind = buildings[key];
-        if (kind !== undefined) {
-          buildings = Object.fromEntries(Object.entries(buildings).filter(([k]) => k !== key));
-          sites = { ...sites, [key]: kind };
-          buildUp = buildUp.filter((k) => k !== key);
-          buildingsLost = { ...buildingsLost, [kind]: buildingsLost[kind] + 1 };
-        }
         survey();
         // The nurses, builders and champions past the room left are workers and soldiers again (spec 04, The tended hive).
         nurses = Math.min(nurses, room.nurses);

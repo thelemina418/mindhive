@@ -10,6 +10,7 @@ import { propolisTotal } from './strength';
 import { optionsHeld } from './options';
 import { TUNING } from './tuning';
 import { shellOf } from './shells';
+import { rulesNow } from './talisman-rules';
 import { BUILDING_KINDS, type BuildingKind, type BuildingLevels, type Buildings, type ByKind, type GameState } from './state';
 
 /** The propolis a building or site of `kind` holds. */
@@ -28,12 +29,15 @@ export const kindsHeld = (state: Pick<GameState, 'planetTime' | 'ladder' | 'map'
   return BUILDING_KINDS.filter((kind) => (BASE_KINDS.includes(kind) && (walled || kind !== 'chandlery')) || granted.includes(kind));
 };
 
-/** The points the `buildings` standing and the `sites` marked hold in all: a site holds its points from the moment it is placed. */
-export const propolisUsed = (buildings: Buildings, sites: Buildings = {}): number =>
-  [...Object.values(buildings), ...Object.values(sites)].reduce((n, kind) => n + propolisOf(kind), 0);
+/** The points the `buildings` standing and the `sites` marked hold in all: a site holds its points from the moment it is placed. One on a cell of `free` (♃'s 3-point talisman, spec 07, #433) holds none. */
+export const propolisUsed = (buildings: Buildings, sites: Buildings = {}, free: ReadonlySet<string> = NONE): number =>
+  [...Object.entries(buildings), ...Object.entries(sites)].reduce((n, [key, kind]) => n + (free.has(key) ? 0 : propolisOf(kind)), 0);
+
+/** No cell. */
+const NONE: ReadonlySet<string> = new Set();
 
 /** The propolis (spec 04, The tended hive; spec 05; spec 07): the points buildings and sites hold, and the budget, its base plus the points bought and the planets' points. */
-export const propolis = (state: GameState): { used: number; total: number } => ({ used: propolisUsed(state.buildings, state.sites), total: propolisTotal(state) });
+export const propolis = (state: GameState): { used: number; total: number } => ({ used: propolisUsed(state.buildings, state.sites, rulesNow(state).free), total: propolisTotal(state) });
 
 /** Whether a building of `kind` would fit the free propolis now. */
 export const propolisFree = (state: GameState, kind: BuildingKind): boolean => {
@@ -85,13 +89,21 @@ export function buildingsReadout(state: GameState): { kinds: readonly KindItem[]
 
 /**
  * Why the site on `cell` waits (spec 04, Seen on the map and in the
- * Inspector): for its ground; null when it would be raised at the next step,
+ * Inspector): for its ground, or for propolis (stood down, `fitsNow`); null when it would be raised at the next step,
  * or no site is there. A site already holds its points and waits for no honey.
  */
 export function siteWaits(state: GameState, cell: string): string | null {
-  if (state.sites[cell] === undefined) return null;
-  return state.map.cells[cell]?.side === 'hive' ? null : 'Waits for its ground';
+  const kind = state.sites[cell];
+  if (kind === undefined) return null;
+  if (state.map.cells[cell]?.side !== 'hive') return 'Waits for its ground';
+  return fitsNow(state)(cell, kind) ? null : 'Waits for propolis';
 }
+
+/** Whether a site of `kind` on `key` fits the propolis now beside the buildings standing (`raisable`'s `fits`): one stood down for propolis waits for it (spec 07, #433). */
+export const fitsNow =
+  (state: GameState) =>
+  (key: string, kind: BuildingKind): boolean =>
+    propolisUsed({ ...state.buildings, [key]: kind }, {}, rulesNow(state).free) <= propolis(state).total;
 
 /** A site's first line in the Inspector: `Site · armoury · 1 propolis`. */
 export const siteLine = (kind: BuildingKind): string => `Site · ${kind} · ${propolisWord(propolisOf(kind))}`;

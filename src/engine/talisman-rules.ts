@@ -10,8 +10,9 @@
 import { HEART, neighbours } from './map';
 import { areaOf } from './talismans';
 import type { Planet } from './planets';
-import type { Shell } from './shells';
-import type { Talisman, TalismanPoints } from './hive-state';
+import { shellOf, type Shell } from './shells';
+import type { BuildingLevels, Buildings, Talisman, TalismanPoints } from './hive-state';
+import type { GameState } from './state';
 
 /** Where the talismans' rules hold now. */
 export interface Rules {
@@ -85,3 +86,18 @@ export function rulesOf(shell: Shell, talismans: readonly Talisman[], breather: 
     floors: at('Venus', 3),
   };
 }
+
+/** The rules the state's talismans lay now, ☽'s 2-point one only in a breather. */
+export const rulesNow = (state: Pick<GameState, 'talismans' | 'ladder' | 'map' | 'session'>): Rules => rulesOf(shellOf(state), state.talismans, state.session.mode === 'breather');
+
+/** The levels `buildings` act at (spec 07, ♃'s 2-point talisman, #428): each one level higher on a cell of `lifted`, past its top level too; its build-up, needs and price stay those of the level it stands at, which `levels` keeps. */
+export function levelsActing(buildings: Buildings, levels: BuildingLevels, lifted: ReadonlySet<string>): BuildingLevels {
+  if (lifted.size === 0) return levels;
+  const out: Record<string, BuildingLevels[string]> = { ...levels };
+  for (const key of Object.keys(buildings)) if (lifted.has(key)) out[key] = { level: (levels[key]?.level ?? 1) + 1, work: levels[key]?.work ?? 0 };
+  return out;
+}
+
+/** The levels the state's buildings act at now (`levelsActing`). */
+export const levelsNow = (state: Pick<GameState, 'talismans' | 'ladder' | 'map' | 'session' | 'buildings' | 'buildingLevels'>): BuildingLevels =>
+  levelsActing(state.buildings, state.buildingLevels, rulesNow(state).lifted);

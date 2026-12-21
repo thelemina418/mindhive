@@ -15,7 +15,7 @@ import { play } from './play';
 import { setAim } from './orders';
 import { moveBees, setOnlyUsable, setCastes, setFirst, setWant } from './caste-mix';
 import { setRally } from './rally';
-import { moveBuilding, place, takeDown } from './placement';
+import { moveBuilding, place, takeDown, unpaidStandsDown } from './placement';
 import { buyLevel, buyPropolis } from './buying';
 import { orderLevel, unorderLevel } from './build-up';
 import { setTraining, train } from './champions';
@@ -177,9 +177,9 @@ export function apply(state: GameState, action: Action): GameState {
     case 'placeTalisman':
       return placeTalisman(state, action.planet, action.cell, action.points);
     case 'moveTalisman':
-      return moveTalisman(state, action.planet, action.from, action.to, action.points);
+      return unpaidStandsDown(moveTalisman(state, action.planet, action.from, action.to, action.points), action.from);
     case 'liftTalisman':
-      return liftTalisman(state, action.planet, action.cell, action.points);
+      return unpaidStandsDown(liftTalisman(state, action.planet, action.cell, action.points), action.cell);
     case 'setTraining':
       return setTraining(state, action.on);
     case 'setKeep':

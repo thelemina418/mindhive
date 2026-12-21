@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { advance, alarmReadout, room, frontWalls, HEART, initialState, permits, strikePlanOf, talismanReadout, talismansOn, TUNING, warmth, warmthAt, type GameState, type Planet } from './engine';
+import { advance, alarmReadout, propolis, room, wallsCapNow, frontWalls, HEART, initialState, permits, strikePlanOf, talismanReadout, talismansOn, TUNING, warmth, warmthAt, type GameState, type Planet } from './engine';
 import { acted, habited } from './cadence.test-helper';
+import { placed } from './saved.test-helper';
 import { alsoHeld, broodOf } from './ground.test-helper';
 
 /** `state` with `planetTime` credited: hours play could reach, spread to keep the test fast. */
@@ -203,5 +204,41 @@ describe('♂’s talismans on the strike (spec 07, #428, #433)', () => {
     const edges = plan.front.flatMap((c) => c.edges.filter((e) => e.from === '1,0'));
     expect(edges.length).toBeGreaterThan(0);
     expect(Math.max(...edges.map((e) => e.soldiers))).toBeGreaterThan(Math.max(...strikePlanOf(s).front.flatMap((c) => c.edges.map((e) => e.may))));
+  });
+});
+
+describe('♃’s talismans on the buildings (spec 07, #428, #433)', () => {
+  it('2-point: every building in its area counts one level higher, past the top level too', () => {
+    // ♃ level 5 at 8h: two points; ☉ level 3 for the second propolis.
+    const s = placed(withTime({ Jupiter: 8 * 3600, Sun: 5.5 * 3600 }, initialState(5, 'lilith')), [['nursery', '1,0'], ['chandlery', '0,1']]);
+    const lifted = acted(s, { type: 'placeTalisman', planet: 'Jupiter', cell: '1,0', points: 2, at: 0 });
+    expect(room(lifted).nurses).toBe(2 * room(s).nurses);
+    // 0,1 is beside 1,0: a chandlery's level more holds one wall more.
+    expect(wallsCapNow(lifted)).toBe(wallsCapNow(s) + 1);
+    // A level-3 nursery (its top) acts as level 4; its own level is unchanged.
+    const top = { ...lifted, buildingLevels: { '1,0': { level: 3, work: 0 } } };
+    expect(room(top).nurses).toBe(4 * TUNING.nursery.room);
+    expect(top.buildingLevels['1,0']!.level).toBe(3);
+  });
+
+  it('3-point: the building on its cell costs no propolis; once it leaves, a building the propolis no longer covers stands down to a site', () => {
+    // ♃ level 8 at 23h: three points, and its level-3 propolis: 2 in all.
+    const s = placed(withTime({ Jupiter: 23 * 3600 }, initialState(5, 'lilith')), [['nursery', '1,0']]);
+    expect(propolis(s)).toEqual({ used: 1, total: 2 });
+    const free = acted(s, { type: 'placeTalisman', planet: 'Jupiter', cell: '1,0', points: 3, at: 0 });
+    expect(propolis(free).used).toBe(0);
+    const full = placed(free, [['lodge', '0,1'], ['armoury', '1,-1']]);
+    expect(propolis(full)).toEqual({ used: 2, total: 2 });
+    const left = acted(full, { type: 'moveTalisman', planet: 'Jupiter', from: '1,0', to: '0,1', at: 0 });
+    // The lodge on 0,1 is free now; the nursery is covered again.
+    expect(left.buildings['1,0']).toBe('nursery');
+    const lifted = acted(full, { type: 'liftTalisman', planet: 'Jupiter', cell: '1,0', at: 0 });
+    expect(lifted.buildings['1,0']).toBeUndefined();
+    expect(lifted.sites['1,0']).toBe('nursery');
+    // The site waits for propolis: played, it does not rise.
+    expect(advance(lifted, 5, 'focus').sites['1,0']).toBe('nursery');
+    // Back under the talisman, it rises.
+    const back = acted(lifted, { type: 'placeTalisman', planet: 'Jupiter', cell: '1,0', points: 3, at: 0 });
+    expect(advance(back, 5, 'focus').buildings['1,0']).toBe('nursery');
   });
 });

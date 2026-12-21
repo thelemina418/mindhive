@@ -10,6 +10,7 @@ import { shellOf } from './shells';
 import { alarmStep, huskPace } from './blessings';
 import { vowAlarm } from './vows';
 import { swayOf } from './sway';
+import { levelsNow } from './talisman-rules';
 import type { GameState, OrderReadout, Want } from './state';
 
 /** Whether the wax section, her alarm and her husks show: the shell attempted sends husks (spec 04, The tended hive, Not settled: Disclosure). */
@@ -22,7 +23,7 @@ export const alarm = (state: GameState): number => alarmOf(shellOf(state), state
 export const alarmTop = (state: GameState): number => alarmSteps(startToHer(shellOf(state)) - 1, alarmStep(state)) + vowAlarm(state.vows);
 
 /** The walls every cell of the hive can hold now. */
-export const wallsCapNow = (state: GameState): number => wallsCap(state.buildings, state.buildingLevels);
+export const wallsCapNow = (state: GameState): number => wallsCap(state.buildings, levelsNow(state));
 
 /** Whether `setKeep` would change something: every wall a cell holds, or a whole number from 0, and not the one set, on a shell that sends husks. */
 export const mayKeep = (state: GameState, keep: Want): boolean => showsWalls(state) && keep !== state.orders.keep && (keep === 'all' || (Number.isInteger(keep) && keep >= 0));
