@@ -13,6 +13,8 @@ import { combIn, combRoom } from './comb-levels';
 import { championsRoom } from './champion-post';
 import { optionsHeld } from './options';
 import { edgeCap } from './elites';
+import { NO_REACH, strikersOf, struckFront, type Reach } from './strike';
+import { swayOf } from './sway';
 import { KEPT, type BuildingLevels, type Buildings, type CellLevels, type Combs, type GameState, type HiveLife, type Kept, type OrderReadout, type Orders, type Want } from './state';
 
 type Cells = Readonly<Record<string, Cell>>;
@@ -53,13 +55,13 @@ export function edgesOf(shell: Shell, cells: Cells): number {
   return n;
 }
 
-/** The soldiers' room across the front's edges in `cells`: `castes.perEdge` across each, and an elite's close cap across each into a close cell (`edgeCap`). */
-function soldiersRoom(shell: Shell, cells: Cells): number {
+/** The soldiers' room across the front's edges in `cells`: `castes.perEdge` across each, and an elite's close cap across each into a close cell (`edgeCap`); the edges ♂'s 2-point talismans reach two away counted, and no end to it across an edge of ♂'s 3-point one's cell (`reach`, spec 07). */
+function soldiersRoom(shell: Shell, cells: Cells, reach: Reach = NO_REACH): number {
   let n = 0;
-  for (const [key, cell] of Object.entries(cells)) {
-    if (cell.side !== 'shell') continue;
-    const beside = neighbours(shell, key).filter((b) => cells[b]?.side === 'hive').length;
-    if (beside > 0) n += beside * edgeCap(shell, cells, key);
+  for (const key of struckFront(shell, cells, reach.far)) {
+    const from = strikersOf(shell, cells, key, reach.far);
+    if (from.some((k) => reach.open.has(k))) return Infinity;
+    n += from.length * edgeCap(shell, cells, key);
   }
   return n;
 }
@@ -85,10 +87,10 @@ export const cellRoom = (state: Pick<GameState, 'levels' | 'buildings' | 'combs'
  * what the front can use, its room and `castes.harriers` more while there
  * is a front.
  */
-export function roomIn(shell: Shell, cells: Cells, levels: CellLevels, buildings: Buildings, buildingLevels: BuildingLevels, combs: Combs, champions = 0, granted = 0): Room {
+export function roomIn(shell: Shell, cells: Cells, levels: CellLevels, buildings: Buildings, buildingLevels: BuildingLevels, combs: Combs, champions = 0, granted = 0, reach?: Reach): Room {
   let workers = 0;
   for (const [key, cell] of Object.entries(cells)) if (cell.side === 'hive') workers += workersRoom(levels, buildings, combs, key);
-  const front = soldiersRoom(shell, cells);
+  const front = soldiersRoom(shell, cells, reach);
   const soldiers = front + champions;
   const of = (kind: 'nursery' | 'lodge' | 'armoury'): number => TUNING[kind].room * levelsOf(buildings, buildingLevels, kind);
   return { workers, builders: TUNING.builders.room + of('lodge'), nurses: of('nursery'), soldiers, champions: of('armoury') + granted, use: soldiers + (front > 0 ? TUNING.castes.harriers : 0) };
@@ -96,7 +98,7 @@ export function roomIn(shell: Shell, cells: Cells, levels: CellLevels, buildings
 
 /** Each caste's room now, the champions' edges and the planets' champions' room counted. */
 export const room = (state: GameState): Room =>
-  roomIn(shellOf(state), state.map.cells, state.levels, state.buildings, state.buildingLevels, state.combs, championsRoom(state), optionsHeld(state).champions);
+  roomIn(shellOf(state), state.map.cells, state.levels, state.buildings, state.buildingLevels, state.combs, championsRoom(state), optionsHeld(state).champions, swayOf(state).rules);
 
 /** `state` with its nurses, builders and champions no more than their room: those past it are workers and soldiers again (spec 04, The tended hive: a building taken down or standing down). */
 export function roomsAfter(state: GameState): GameState {

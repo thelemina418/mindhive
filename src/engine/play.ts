@@ -24,8 +24,8 @@ import { stintOn, worked as stintWorked } from './build-up';
 import { championPrice, trains } from './champions';
 import { counting, countTrained } from './tally';
 import { championPost, championsAt, championsRoomIn, closedIn } from './champion-post';
-import { fallen, frontOf } from './front';
-import { strikeOrder, strikePlan, type StrikePlan } from './strike';
+import { fallen } from './front';
+import { strikeOrder, strikePlan, struckFront, type StrikePlan } from './strike';
 import { fullShellHold, heartOf, type Cell } from './map';
 import { shellOf } from './shells';
 import { scattered } from './rally';
@@ -120,7 +120,7 @@ function playMs(state: GameState, ms: number): GameState {
   let worked: ShellCell[] = [];
   // The planets' champions' room (♂'s level 1) holds for the play, as the blessings do.
   const granted = optionsHeld(state).champions;
-  let room: Room = roomIn(shell, cells, levels, buildings, buildingLevels, state.combs, 0, granted);
+  let room: Room = roomIn(shell, cells, levels, buildings, buildingLevels, state.combs, 0, granted, sway.rules);
   let warm: Warmth = warmthOf(shell, cells, levels, sway.glow);
   let lead: string | null = null;
   let rates: number[] = [];
@@ -144,6 +144,7 @@ function playMs(state: GameState, ms: number): GameState {
       recovery: (k) => onKey.get(k)!.recovery,
       hold: (k) => onKey.get(k)!.hold,
       extra: championsAt(shell, cells, warm, atWork()),
+      reach: sway.rules,
     });
   const nursed = (): void => {
     hatch = hatchRate(nursing(buildings, buildingLevels, warm, nurses, sway.nursing), state.strength, state.queen, state.vows, hatching);
@@ -156,12 +157,12 @@ function playMs(state: GameState, ms: number): GameState {
   const survey = (): void => {
     ready = raisable(shell, cells, sites);
     order = harvestOrder(shell, cells, buildings, honeyBlessed, levels, state.combs);
-    front = frontOf(shell, cells);
+    front = struckFront(shell, cells, sway.rules.far);
     worked = shellCells(shell, cells, front, state.vows, sway.slower);
-    room = roomIn(shell, cells, levels, buildings, buildingLevels, state.combs, 0, granted);
+    room = roomIn(shell, cells, levels, buildings, buildingLevels, state.combs, 0, granted, sway.rules);
     warm = warmthOf(shell, cells, levels, sway.glow);
     way = wayToFront(shell, cells, warm, front);
-    lead = strikeOrder(shell, cells, { aim: orders.aim, rally: scattered(state) ? null : rally, levels, glow: sway.glow })[0] ?? null;
+    lead = strikeOrder(shell, cells, { aim: orders.aim, rally: scattered(state) ? null : rally, levels, glow: sway.glow, far: sway.rules.far })[0] ?? null;
     posted();
     nursed();
     onKey = new Map(worked.map((c) => [c.key, c]));

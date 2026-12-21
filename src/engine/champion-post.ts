@@ -16,7 +16,7 @@ import { rallyInEffect } from './rally';
 import { warmthAt, warmthOf, type Warmth } from './warmth';
 import { levelsOf } from './buildings';
 import { optionsHeld } from './options';
-import { glowOf } from './sway';
+import { glowOf, swayOf } from './sway';
 import { TUNING } from './tuning';
 import type { GameState } from './state';
 
@@ -77,7 +77,7 @@ export function championsRoomIn(shell: Shell, cells: Cells, post: string | null,
 export function championPostNow(state: GameState): string | null {
   const shell = shellOf(state);
   const cells = state.map.cells;
-  const lead = strikeOrder(shell, cells, { aim: state.orders.aim, rally: rallyInEffect(state), levels: state.levels, glow: glowOf(state) })[0];
+  const lead = strikeOrder(shell, cells, { aim: state.orders.aim, rally: rallyInEffect(state), levels: state.levels, glow: glowOf(state), far: swayOf(state).rules.far })[0];
   return lead === undefined ? null : championPost(shell, cells, warmthOf(shell, cells, state.levels, glowOf(state)), lead);
 }
 

@@ -125,7 +125,7 @@ export function Bees({ state: s, dispatch, now, nursing = showsNurses(s) }: Bees
       <MixBar state={s} />
       <MarkRow
         row="soldiers"
-        reads={`${r.castes.name} · ${r.castes.value} · ${r.castes.effect} · the front can use ${rooms.use}`}
+        reads={`${r.castes.name} · ${r.castes.value} · ${r.castes.effect} · the front can use ${Number.isFinite(rooms.use) ? rooms.use : 'any number'}`}
         mark={<CasteMark mark="soldier" />}
         name="Soldiers"
         tag={

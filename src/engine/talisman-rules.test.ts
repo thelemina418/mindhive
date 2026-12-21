@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { advance, alarmReadout, frontWalls, HEART, initialState, permits, strikePlanOf, talismanReadout, talismansOn, TUNING, warmth, warmthAt, type GameState, type Planet } from './engine';
+import { advance, alarmReadout, room, frontWalls, HEART, initialState, permits, strikePlanOf, talismanReadout, talismansOn, TUNING, warmth, warmthAt, type GameState, type Planet } from './engine';
 import { acted, habited } from './cadence.test-helper';
-import { alsoHeld } from './ground.test-helper';
+import { alsoHeld, broodOf } from './ground.test-helper';
 
 /** `state` with `planetTime` credited: hours play could reach, spread to keep the test fast. */
 const withTime = (planetTime: GameState['planetTime'], state: GameState = habited()): GameState => ({ ...state, planetTime });
@@ -45,11 +45,12 @@ describe('placing a 2-point or 3-point talisman (spec 07, #428, #433)', () => {
 describe('a 2-point or 3-point talisman is a rule, not a step', () => {
   it('a 2-point ♂ makes no soldier strike harder; a 1-point beside it still does', () => {
     const s = withTime({ Mars: 23 * 3600 });
-    const warmths = (g: GameState) => strikePlanOf(g).front.flatMap((c) => c.edges.map((e) => e.warmth));
+    const warmths = (g: GameState) => new Map(strikePlanOf(g).front.flatMap((c) => c.edges.map((e) => [`${e.from}>${c.key}`, e.warmth] as const)));
+    const ratios = (g: GameState) => [...warmths(s)].map(([k, w]) => warmths(g).get(k)! / w);
     const two = acted(s, { type: 'placeTalisman', planet: 'Mars', cell: HEART, points: 2, at: 0 });
-    expect(warmths(two).filter((w, i) => w !== warmths(s)[i])).toEqual([]);
+    expect(new Set(ratios(two))).toEqual(new Set([1]));
     const both = acted(two, { type: 'placeTalisman', planet: 'Mars', cell: HEART, at: 0 });
-    expect(Math.max(...warmths(both).map((w, i) => w / warmths(s)[i]!))).toBeCloseTo(1.1);
+    expect(Math.max(...ratios(both))).toBeCloseTo(1.1);
   });
 });
 
@@ -162,5 +163,45 @@ describe('the talismans her husks answer to (spec 07, #428, #433)', () => {
     const lost = firstHusk(thin);
     expect(lost.map.cells['0,1']!.side).toBe('shell');
     expect(lost.walls['1,0']!.wax).toBe(50);
+  });
+});
+
+/** `state` past what the front can use, with 400 bees: every edge of her front full. */
+const striking = (state: GameState): GameState => {
+  const pastUse = acted(state, { type: 'setOnlyUsable', onlyUsable: false, at: 0 });
+  return { ...pastUse, hive: { ...pastUse.hive, ...broodOf(400) } };
+};
+
+describe('♂’s talismans on the strike (spec 07, #428, #433)', () => {
+  it('2-point: soldiers in its area strike her cells two away as well as those beside them', () => {
+    // ♂ level 5 at 8h: two points.
+    const s = striking(withTime({ Mars: 8 * 3600 }));
+    expect(strikePlanOf(s).front.map((c) => c.key)).not.toContain('3,-1');
+    const far = acted(s, { type: 'placeTalisman', planet: 'Mars', cell: '1,0', points: 2, at: 0 });
+    const plan = strikePlanOf(far);
+    const two = plan.front.find((c) => c.key === '3,-1')!;
+    expect(two.edges.map((e) => e.from)).toEqual(expect.arrayContaining(['1,0', '1,-1']));
+    expect(plan.room).toBeGreaterThan(strikePlanOf(s).room);
+    // Readout equals play.
+    const struck = plan.front.find((c) => c.strike > 0 && c.key === '3,-1');
+    if (struck !== undefined) expect(advance(far, 1, 'focus').map.cells['3,-1']!.hold.toNumber()).toBeLessThan(far.map.cells['3,-1']!.hold.toNumber());
+  });
+
+  it('the front can use the soldiers the 2-point’s far edges take, and any number beside the 3-point', () => {
+    const s = withTime({ Mars: 23 * 3600 });
+    const far = acted(s, { type: 'placeTalisman', planet: 'Mars', cell: '1,0', points: 2, at: 0 });
+    expect(room(far).use).toBe(room(s).use + strikePlanOf(striking(far)).room - strikePlanOf(striking(s)).room);
+    expect(room(acted(s, { type: 'placeTalisman', planet: 'Mars', cell: '1,0', points: 3, at: 0 })).use).toBe(Infinity);
+  });
+
+  it('3-point: no cap on the soldiers that may strike across its cell’s edges', () => {
+    const s = striking(withTime({ Mars: 23 * 3600 }));
+    expect(strikePlanOf(s).harriers).toBeGreaterThan(0);
+    const open = acted(s, { type: 'placeTalisman', planet: 'Mars', cell: '1,0', points: 3, at: 0 });
+    const plan = strikePlanOf(open);
+    expect(plan.harriers).toBe(0);
+    const edges = plan.front.flatMap((c) => c.edges.filter((e) => e.from === '1,0'));
+    expect(edges.length).toBeGreaterThan(0);
+    expect(Math.max(...edges.map((e) => e.soldiers))).toBeGreaterThan(Math.max(...strikePlanOf(s).front.flatMap((c) => c.edges.map((e) => e.may))));
   });
 });

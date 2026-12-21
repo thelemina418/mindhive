@@ -55,6 +55,7 @@ export function strikePlanOf(state: GameState, strength: Strength = state.streng
     recovery: (key) => shellRecovery(shell, cells, key, vows, sway.slower(key)),
     hold: (key) => cells[key]!.hold.toNumber(),
     extra: championsAt(shell, cells, w, championsAtWork(state)),
+    reach: sway.rules,
   });
 }
 
