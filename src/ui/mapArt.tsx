@@ -7,7 +7,7 @@
  * Every cell keeps the same places: drops at its head, its own mark in the
  * middle, its number below that, pips at its foot.
  */
-import { PLANET_SYMBOL, type BuildingKind, type Planet, type Yield } from '../engine/engine';
+import { PLANET_SYMBOL, type BuildingKind, type Talisman, type Yield } from '../engine/engine';
 import { R } from './geometry';
 import type { Caste, Tier } from './marks';
 
@@ -300,15 +300,26 @@ const TALISMAN_X = -5.6;
 const TALISMAN_TOP = -2.2;
 const TALISMAN_STEP = 2.6;
 
-/** The talismans on a cell, a symbol each, top down; past three, the column runs on into the cell's foot. */
-export function Talismans({ planets }: { planets: readonly Planet[] }) {
+/** A 2-point talisman's bar under its symbol, and the ring round a 3-point one (#428, #433): marks, not writing. */
+const BAR = 1.1;
+const TALISMAN_RING = 1.45;
+
+/** The talismans on a cell, a symbol each, top down; a 2-point one barred under its symbol, a 3-point one ringed; past three, the column runs on into the cell's foot. */
+export function Talismans({ talismans }: { talismans: readonly Pick<Talisman, 'planet' | 'points'>[] }) {
   return (
     <g class="talismans" aria-hidden="true">
-      {planets.map((p, i) => (
-        <text key={i} class="talisman" data-planet={p} x={TALISMAN_X} y={f2(TALISMAN_TOP + i * TALISMAN_STEP)}>
-          {PLANET_SYMBOL[p]}
-        </text>
-      ))}
+      {talismans.map(({ planet, points }, i) => {
+        const y = TALISMAN_TOP + i * TALISMAN_STEP;
+        return (
+          <g key={i}>
+            <text class="talisman" data-planet={planet} data-points={points} x={TALISMAN_X} y={f2(y)}>
+              {PLANET_SYMBOL[planet]}
+            </text>
+            {points === 2 && <line class="talisman-rule" x1={f2(TALISMAN_X - BAR / 2)} x2={f2(TALISMAN_X + BAR / 2)} y1={f2(y + BAR)} y2={f2(y + BAR)} />}
+            {points === 3 && <circle class="talisman-rule" cx={TALISMAN_X} cy={f2(y)} r={TALISMAN_RING} />}
+          </g>
+        );
+      })}
     </g>
   );
 }

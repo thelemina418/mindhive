@@ -9,7 +9,7 @@
  */
 import { ownFactor } from './blessings';
 import { levelOf } from './levels';
-import { neighbours } from './map';
+import { HEART, neighbours } from './map';
 import { PLANETS, type Planet } from './planets';
 import { shellOf, type Shell } from './shells';
 import { TUNING } from './tuning';
@@ -143,3 +143,20 @@ export function talismanEffect(state: Partial<Pick<GameState, 'session' | 'habit
       return `wax laid ×${f}`;
   }
 }
+
+/** What each planet's 2-point and 3-point talisman does (spec 07, #428, #433), as the Inspector reads it. */
+const RULES: Readonly<Record<Planet, readonly [string, string]>> = {
+  Sun: ['a second source of warmth', 'no warmth lost on its way to the Heart'],
+  Moon: ['her husks pass over it in a breather', 'talismans beside it act by Somnium in a breather'],
+  Mercury: ['taking her cells beside it raises no alarm', 'her husks strike it first'],
+  Venus: ['worked as a deposit', 'no comb lower than one below its own'],
+  Mars: ['soldiers strike two away', 'no cap across its edges'],
+  Jupiter: ['buildings a level higher', 'its building costs no propolis'],
+  Saturn: ['emptied walls keep their scaffolds', 'gives its wax first for the cells beside it'],
+};
+
+/** What `planet`'s talisman of `points` (2 or 3) does: `soldiers strike two away`. */
+export const talismanRule = (planet: Planet, points: 2 | 3): string => RULES[planet][points - 2]!;
+
+/** Whether one of `planet`'s talismans of `points` could be placed now (on the Heart, always held): its points in hand, and for a 3-point one none placed. */
+export const mayArmTalisman = (state: GameState, planet: Planet, points: TalismanPoints): boolean => mayPlaceTalisman(state, planet, HEART, points);

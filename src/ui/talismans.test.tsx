@@ -87,4 +87,29 @@ describe('talismans on the screen (spec 07, Talismans)', () => {
     app.draw();
     expect(inspectorText(app.root)).toContain('Talismans · 1 of 2 placed · next at level 8 · each strike ×1.1 on its cell and beside it');
   });
+
+  it('a 2-point or 3-point talisman is armed from its planet’s card, drawn with its mark, read and moved by its points', () => {
+    // ♂ at level 8 (23h): three points.
+    const app = play({ Mars: 23 * 3600 });
+    app.root.querySelector<HTMLButtonElement>('[aria-label="Planets"] button.planet[aria-label^="Mars"]')!.click();
+    app.draw();
+    expect(inspectorText(app.root)).toContain('Rules · 2 points: soldiers strike two away · 3 points: no cap across its edges');
+    button(app.root, 'Place ♂²')!.click();
+    app.draw();
+    expect(button(app.root, 'Place ♂²')!.getAttribute('aria-pressed')).toBe('true');
+    cell(app.root, '1,0').dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    app.draw();
+    expect(app.host.state.value.talismans).toEqual([{ planet: 'Mars', cell: '1,0', points: 2 }]);
+    expect(cell(app.root, '1,0').querySelector('.talisman')!.getAttribute('data-points')).toBe('2');
+    expect(inspectorText(app.root)).toContain('Talismans · ♂² soldiers strike two away');
+    button(app.root, 'Move ♂²')!.click();
+    app.draw();
+    cell(app.root, HEART).dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    app.draw();
+    expect(app.host.state.value.talismans).toEqual([{ planet: 'Mars', cell: HEART, points: 2 }]);
+    // One point left: no 3-point to arm.
+    app.root.querySelector<HTMLButtonElement>('[aria-label="Planets"] button.planet[aria-label^="Mars"]')!.click();
+    app.draw();
+    expect(button(app.root, 'Place ♂³')!.disabled).toBe(true);
+  });
 });

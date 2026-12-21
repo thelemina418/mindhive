@@ -27,7 +27,7 @@
  * tooltip: it does not move to the pointer.
  */
 import type { Signal } from '@preact/signals';
-import { heldDeposit, isPlanet, kindsHeld, permits, PLANETS, PLANET_SYMBOL, rallyInEffect, shellOf, talismansOn, waitsFor, type Action, type BuildingKind, type GameState, type Intent, type Planet } from '../engine/engine';
+import { heldDeposit, isPlanet, kindsHeld, mayArmTalisman, permits, PLANETS, PLANET_SYMBOL, rallyInEffect, shellOf, talismanReadout, talismansOn, waitsFor, type Action, type BuildingKind, type GameState, type Intent, type Planet, type TalismanPoints } from '../engine/engine';
 import { focusCell } from './mapKeys';
 import { sender } from './send';
 import { inspection, sideOf } from './inspect';
@@ -48,11 +48,15 @@ export interface InspectorProps {
   charm: Signal<Charm | null>;
 }
 
-/** A talisman armed: one of `planet`'s, from its hand (`from` null, armed in the planet row) or from the cell `from` (`Move` in the Inspector). UI state, never saved. */
+/** A talisman armed: one of `planet`'s, from its hand (`from` null, armed in the planet row or its card) or from the cell `from` (`Move` in the Inspector), of `points` (1 when absent). UI state, never saved. */
 export interface Charm {
   readonly planet: Planet;
   readonly from: string | null;
+  readonly points?: TalismanPoints;
 }
+
+/** A talisman as written beside its planet's symbol: nothing for a 1-point one, `²` or `³` for a dearer one. */
+export const POINTS_MARK: Readonly<Record<TalismanPoints, string>> = { 1: '', 2: '²', 3: '³' };
 
 /** What a click on the map may be armed to do: place a kind (the buildings panel), or move what is on a cell (`Move`). UI state, never saved. */
 export interface Picks {
@@ -76,10 +80,12 @@ export function clickCell(state: GameState, key: string, { armed, moving, charm 
   // A talisman armed: placed or moved there when it may be, a talisman from the hand staying armed; a cell that won't take it disarms it and is inspected.
   const held = charm.value;
   if (held !== null) {
-    const intent: Intent = held.from === null ? { type: 'placeTalisman', planet: held.planet, cell: key } : { type: 'moveTalisman', planet: held.planet, from: held.from, to: key };
+    const points = held.points ?? 1;
+    const intent: Intent = held.from === null ? { type: 'placeTalisman', planet: held.planet, cell: key, points } : { type: 'moveTalisman', planet: held.planet, from: held.from, to: key, points };
     const may = permits(state, intent) === true;
     if (may) sender(state, dispatch, now)(intent);
-    if (!may || held.from !== null) charm.value = null;
+    // A dearer one is placed once: armed again from its planet's card.
+    if (!may || held.from !== null || points > 1) charm.value = null;
     selected.value = key;
     return;
   }
@@ -123,20 +129,40 @@ export function cancelPick(doc: Document, moving: Signal<string | null>): () => 
   return () => doc.removeEventListener('click', off, true);
 }
 
-/** The planets with a talisman on `cell`, in Tree order. */
-const charmsOn = (state: GameState, cell: string): Planet[] => {
+/** Each planet's talismans on `cell` by their points, in Tree order, the 1-point ones first. */
+const charmsOn = (state: GameState, cell: string): { planet: Planet; points: TalismanPoints }[] => {
   const on = talismansOn(state.talismans, cell);
-  return PLANETS.filter((p) => on.some((t) => t.planet === p));
+  return PLANETS.flatMap((planet) => ([1, 2, 3] as const).filter((points) => on.some((t) => t.planet === planet && t.points === points)).map((points) => ({ planet, points })));
 };
+
+/** A planet's card's actions (spec 07, #428, #433): in tending, a button arming each dearer talisman its points reach, disabled while it can't be placed. */
+function PlanetActions({ state: s, planet, charm }: { state: GameState; planet: Planet; charm: Signal<Charm | null> }) {
+  const points = talismanReadout(s).find((t) => t.planet === planet)!.points;
+  const dearer = ([2, 3] as const).filter((p) => points >= p);
+  if (dearer.length === 0 || waitsFor(s, 'placeTalisman') !== null) return null;
+  return (
+    <div class="inspector-actions">
+      {dearer.map((p) => {
+        const armed = charm.value?.planet === planet && charm.value.from === null && charm.value.points === p;
+        const label = `Place ${PLANET_SYMBOL[planet]}${POINTS_MARK[p]}`;
+        return (
+          <button key={p} type="button" aria-pressed={armed} disabled={!mayArmTalisman(s, planet, p)} onClick={() => (charm.value = armed ? null : { planet, from: null, points: p })}>
+            {label}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
 
 export function Inspector({ state: s, cell, dispatch, now, moving, charm }: InspectorProps) {
   // Nothing selected: blank, at the same size.
   if (cell === null) return <aside class="inspector" aria-label="Inspector" data-empty="true" />;
-  // A planet clicked in the planet row (spec 07): its readout, and nothing to do there.
+  // A planet clicked in the planet row (spec 07): its readout, and its dearer talismans to arm.
   if (isPlanet(cell)) {
     return (
       <aside class="inspector" aria-label="Inspector" data-side="planet">
-        <Card readout={planetInspection(s, cell)} mark={{ side: 'planet', planet: cell }} />
+        <Card readout={planetInspection(s, cell)} mark={{ side: 'planet', planet: cell }} actions={<PlanetActions state={s} planet={cell} charm={charm} />} />
       </aside>
     );
   }
@@ -192,13 +218,15 @@ export function Inspector({ state: s, cell, dispatch, now, moving, charm }: Insp
         </button>
       )}
       {/* Each planet's talismans here: moved by arming a pick, or lifted back to its planet (spec 07, Talismans). */}
-      {charmsOn(s, cell).map((planet) => (
-        <span key={planet} class="talisman-actions">
-          <button type="button" aria-pressed={charm.value?.planet === planet && charm.value.from === cell} onClick={() => (charm.value = { planet, from: cell })}>
+      {charmsOn(s, cell).map(({ planet, points }) => (
+        <span key={`${planet}${points}`} class="talisman-actions">
+          <button type="button" aria-pressed={charm.value?.planet === planet && charm.value.from === cell && (charm.value.points ?? 1) === points} onClick={() => (charm.value = { planet, from: cell, points })}>
             Move {PLANET_SYMBOL[planet]}
+            {POINTS_MARK[points]}
           </button>
-          <button type="button" disabled={permits(s, { type: 'liftTalisman', planet, cell }) !== true} onClick={() => send({ type: 'liftTalisman', planet, cell })}>
+          <button type="button" disabled={permits(s, { type: 'liftTalisman', planet, cell, points }) !== true} onClick={() => send({ type: 'liftTalisman', planet, cell, points })}>
             Lift {PLANET_SYMBOL[planet]}
+            {POINTS_MARK[points]}
           </button>
         </span>
       ))}

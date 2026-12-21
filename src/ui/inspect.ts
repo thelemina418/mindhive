@@ -10,7 +10,7 @@
  * card is `inspectPlanet.ts`; the table of what each kind of cell shows is in
  * `docs/build-log.md` (#382).
  */
-import { PLANETS, PLANET_SYMBOL, talismanEffect, talismansOn, alarmReadout, bees, combLine, combOf, heldDeposit, buildingLevel, buildersNow, cellHoneyRate, cellRoom, depthOf, eliteAt, fallsIn, frontWalls, frontWord, fullShellHold, hatchingNow, HEART, heartOf, hiveFront, honeyRate, levelIn, mendingOf, MOST_LEVELS, nextBee, propolisOf, propolisWord, posts, reliquaryLine, POWER_NAMES, QUEEN_POWERS, scattered, shellOf, shellRecoveryOn, showsJelly, siteWaits, strikePlanOf, strikes, TOP_LEVEL, TUNING, warmth, warmthAt, type BuildingKind, type EliteKind, type GameState } from '../engine/engine';
+import { PLANETS, PLANET_SYMBOL, talismanEffect, talismanRule, talismansOn, alarmReadout, bees, combLine, combOf, heldDeposit, buildingLevel, buildersNow, cellHoneyRate, cellRoom, depthOf, eliteAt, fallsIn, frontWalls, frontWord, fullShellHold, hatchingNow, HEART, heartOf, hiveFront, honeyRate, levelIn, mendingOf, MOST_LEVELS, nextBee, propolisOf, propolisWord, posts, reliquaryLine, POWER_NAMES, QUEEN_POWERS, scattered, shellOf, shellRecoveryOn, showsJelly, siteWaits, strikePlanOf, strikes, TOP_LEVEL, TUNING, warmth, warmthAt, type BuildingKind, type EliteKind, type GameState } from '../engine/engine';
 import { fmt, fmtRate, perSecond } from '../engine/num';
 
 /** A label and its value: one fact (`Strike` · `21/s`), or the card's second line. A fact that is all words has no value (`won’t fall`). */
@@ -199,12 +199,14 @@ function heldFacts(state: GameState, key: string): Row[] {
   return out;
 }
 
-/** The talismans on a held cell (spec 07, Talismans): each planet's, a symbol for each, with what they do on its area together (`Talismans` · `♂♂ strike ×1.2`); null with none. */
+/** The talismans on a held cell (spec 07, Talismans; #428, #433): each planet's 1-point ones, a symbol for each, with what they do on its area together, then each dearer one, its symbol marked `²` or `³`, with its rule (`Talismans` · `♂♂ strike ×1.2 · ♂² soldiers strike two away`); null with none. */
 function talismanRow(state: GameState, key: string): Row | null {
   const on = talismansOn(state.talismans, key);
   const charms = PLANETS.flatMap((p) => {
-    const n = on.filter((t) => t.planet === p).length;
-    return n === 0 ? [] : [`${PLANET_SYMBOL[p].repeat(n)} ${talismanEffect(state, p, n)}`];
+    const n = on.filter((t) => t.planet === p && t.points === 1).length;
+    const ones = n === 0 ? [] : [`${PLANET_SYMBOL[p].repeat(n)} ${talismanEffect(state, p, n)}`];
+    const dearer = ([2, 3] as const).filter((points) => on.some((t) => t.planet === p && t.points === points)).map((points) => `${PLANET_SYMBOL[p]}${points === 2 ? '²' : '³'} ${talismanRule(p, points)}`);
+    return [...ones, ...dearer];
   });
   return charms.length === 0 ? null : { label: 'Talismans', value: charms.join(' · ') };
 }
