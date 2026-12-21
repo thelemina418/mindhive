@@ -6,6 +6,7 @@
 import { bees, byKey, combAsksOn, heldDeposit, propolis, apply, isSession, warmth, warmthAt, kindsHeld, mayOrderLevel, permits, propolisOf, copyPrice, shellOf, strengthReadout, type Action, type BuildingKind, type GameState, type StrengthKind } from '../engine/engine';
 import { siteFor } from './sites';
 import { placeTalismans } from './talismans';
+import { pickDreams } from './dreams';
 
 /** One focus session of the plain player: 50 minutes, fully visible (all trusted). */
 export const FOCUS_MINUTES = 50;
@@ -52,8 +53,9 @@ export function combFor(state: GameState): string | null {
 
 /**
  * The plain player's tending (spec 04, The tended hive, The plain player;
- * Combs and propolis; spec 07, Talismans): it re-places its talismans
- * (`placeTalismans`); keeps the caste mix an attempt starts with; raises
+ * Combs and propolis; spec 07, Talismans; spec 06, The spheres' virtues):
+ * it re-places its talismans (`placeTalismans`) and makes Somnium's pick
+ * (`pickDreams`); keeps the caste mix an attempt starts with; raises
  * one comb level on its deposit (`combFor`) when the hive's workers are at
  * least `COMB_SPARE` × what the level asks; buys a measure of propolis
  * whenever the honey covers one; and puts every building into the build-up
@@ -61,7 +63,7 @@ export function combFor(state: GameState): string | null {
  * (`markSites`), after its buying of strength.
  */
 export function tend(state: GameState, at: number): GameState {
-  state = placeTalismans(state, at);
+  state = pickDreams(placeTalismans(state, at), nextHabit(state), at);
   const comb = combFor(state);
   if (comb !== null && bees(state).workers >= COMB_SPARE * combAsksOn(state, comb)) state = act(state, { type: 'raiseComb', cell: comb, at });
   while (permits(state, { type: 'buyPropolis' }) === true) state = act(state, { type: 'buyPropolis', at });
