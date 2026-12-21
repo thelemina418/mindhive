@@ -6,7 +6,7 @@
 
 *Revised again on 2026-12-18, the author's decisions after six played rounds of Lilith's tending prototype (ADRs 0019 and 0023): **The tended hive** below is changed in place. The caste mix splits workers and soldiers by a share; two orders are added, the walls to keep and the champions' training; champions are trained for honey; the chandlery is a building kind and the fort is left out; placing needs its points free. Each changed rule says so.*
 
-*Revised on 2026-12-19, the author's decisions in the triage grilling of #399, #421 and #423 (ADR 0027): **Late buildings (#423)** below takes buildings past level 3 and prices each further copy of a kind, and spec 06's **Between shells** brings a kit to each attempt. Both win over anything else in this file where they differ. Not built.*
+*Revised on 2026-12-19, the author's decisions in the triage grilling of #399, #421 and #423 (ADR 0027): **Late buildings (#423)** below takes buildings past level 3 and prices each further copy of a kind, and spec 06's **Between shells** brings a kit to each attempt. Both win over anything else in this file where they differ. Late buildings built by #447 (save v30); what the build settled is under **Made exact by #447** at the end of that section.*
 
 *Revised on 2026-12-19, the author's decisions in the triage grilling of #406: **Combs and propolis (#406)** below makes the comb a deposit's own build-up, raised with workers, and renames the allowance **propolis**. It wins over anything else in this file where the two differ; read "allowance" as propolis throughout. Built by #442 (save v26).*
 
@@ -263,13 +263,24 @@ The pace runner's player for the tended hive (`src/pace/cycle.ts`, `buy.ts`, `si
 
 Decided by the author on 2026-12-19. Late in an attempt the honey outruns what is left to buy, and the answer was another armoury. Within an attempt the hive's strike saturates (spec 06, **Pace targets**): the front caps soldiers at 4 an edge, and a strength level adds 5% while its price rises ×1.5. A late sink has to raise the strike per soldier or per edge in large steps, so the late honey goes into fewer, stronger buildings, not more of them. Values marked *proposed* are moved by the re-derivation.
 
-*Built by #442. What the build settled is under **Made exact by #442** at the end of this section.*
+*Built by #447. What the build settled is under **Made exact by #447** at the end of this section.*
 
 - *(#436: the arcanum Fastigium lets a building pass level 5; spec 06, **Arcana and instincts**.)* **Levels 4 and 5.** Every kind with levels (nursery, lodge, armoury, chandlery, and the comb and nectary once their levels are played) may be built up to level 5. Each level past 3 does what the kind's levels do, by the same step (an armoury's level 4 is one more champion's room). Builders build them up for honey, as levels 2 and 3. *Proposed*: level 4 takes 2,700 builder-seconds and 9,600 honey, level 5 8,100 and 38,400, × the shell's prices (`raising`).
 - **A level past 3 asks something of the map.** *Proposed*: level 4 needs the building's cell built up to the top level; level 5 needs a building of another kind, at level 3 or more, beside it. The build-up order refuses an entry whose need is not met, and the Inspector shows what is missing (`Level 4 · needs its cell at level 3`). Whether a planet's level also counts, for some kinds, is settled with spec 07.
 - **Each further copy of a kind costs more points.** No limit on copies, but a price. *Proposed*: the first two copies of a kind cost its points; each copy after costs one point more than the one before (a fifth armoury costs 4). Taking a building down frees its points, and the copies left keep the points they were placed for.
 - **No new kind** comes with this. #406 (the comb as a deposit's own build-up) is its own grilling.
 - **The plain player** builds every level each standing building can take, as now, whenever its need is met; it never moves a building to meet one.
+
+### Made exact by #447
+
+- **`TUNING`**: the nursery, lodge, armoury and chandlery have `levels` 5; the nectary keeps 1, and the comb has its own levels (**Combs and propolis**). `raising.work` is 300, 900, 2,700, 8,100 and `raising.honey` 600, 2,400, 9,600, 38,400 for levels 2 to 5, the same on every shell as levels 2 and 3 were (the re-derivation decides whether they take the shell's prices); `raising.beside` 3; `copies` `{ free: 2, step: 1 }` (all *proposed*).
+- **The needs** (`unmetNeed`, `levelNeed` in `src/engine/build-up.ts`): level 4 needs the building's cell at the cells' top level (3); level 5 a standing building of another kind, at level 3 or more, on a cell beside it (`neighbours`). Both read the levels things stand at, never ♃'s acting ones. No planet's level counts.
+- **`orderLevel`** is refused when the level its entry would build (the building's level, plus its entries, plus one) lacks its need. **An entry whose need has gone since it was ordered** (the building beside it moved, taken down or stood down) stays in the order and waits: the builders work the first entry whose next level has its need (`stintOn`), and that entry leaves the order when its level rises.
+- **The Inspector** of a building whose next level, or the next to order, lacks its need leads its facts with it: `Level 4 · needs its cell at level 3`, `Level 5 · needs a building of another kind at level 3 beside it`.
+- **On the map** a building's level is one to five bars (`DESIGN.md`); the Build group's bar is a segment a level, five of them.
+- **Dearer copies** (`copyPrice`, `priceOfCopy` in `src/engine/buildings.ts`): the next copy of a kind costs its propolis for the first two standing or marked, and one more for each copy after. `propolisHeld`, by cell beside `buildings` and `sites`, keeps what each was placed for (none listed: its kind's); it moves with its building, stays when the building stands down to a site, and goes when it is taken down; the swarm clears it. The Build group's kinds, their aria names and the Inspector's site heading read the price; the kit's cost counts its own copies (`kitCost`), and each building the kit lands holds its copy's price.
+- **Save v30** adds `propolisHeld`, empty: every building and site in an older save holds its kind's propolis, as it was placed for.
+- **The plain player** orders every level whose need is met (`orderEvery`, through `mayOrderLevel`) and moves no building. Placing, it passes over a kind whose next copy the free propolis won't cover for the next in its list that it covers; ♃'s 3-point talisman goes under the building holding the most propolis.
 
 ## Pace targets
 
