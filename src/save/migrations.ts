@@ -31,7 +31,7 @@ export interface SaveBlob {
 export const FORMAT = 'hive';
 
 /** The version a save is written at. Bump it, and add a migration, whenever the saved state's shape changes in a way old saves cannot load. */
-export const SAVE_VERSION = 31;
+export const SAVE_VERSION = 32;
 
 /**
  * Migrations, keyed by the version they upgrade from: `MIGRATIONS[n]` turns a
@@ -112,6 +112,8 @@ export const MIGRATIONS: Readonly<Record<number, (blob: SaveBlob) => SaveBlob>> 
   29: (blob) => ({ ...blob, version: 30, state: isPlain(blob.state) ? { ...blob.state, propolisHeld: isPlain(blob.state.propolisHeld) ? blob.state.propolisHeld : {} } : blob.state }),
   // 31 brings Somnium's pick and Regnum's cells (spec 06, The spheres' virtues; #448): no blessing picked before it, and the attempt under way begun on none. The virtues themselves are derived, never saved.
   30: (blob) => ({ ...blob, version: 31, state: isPlain(blob.state) ? { ...blob.state, somnium: Array.isArray(blob.state.somnium) ? blob.state.somnium : [], regnum: Array.isArray(blob.state.regnum) ? blob.state.regnum : [] } : blob.state }),
+  // 32 brings Teth's soldiers (spec 06, The paths' virtues; #449): none hatched before it. Whether a path is open is derived, never saved.
+  31: (blob) => ({ ...blob, version: 32, state: isPlain(blob.state) && isPlain(blob.state.hive) ? { ...blob.state, hive: { ...blob.state.hive, sworn: typeof blob.state.hive.sworn === 'number' ? blob.state.hive.sworn : 0 } } : blob.state }),
 };
 
 /** The order's choices before version 23, when it was the push. */

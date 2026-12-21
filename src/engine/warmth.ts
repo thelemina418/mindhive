@@ -32,6 +32,8 @@ export interface Glow {
   readonly ways?: readonly string[];
   /** Claritas's rank (spec 06, The spheres' virtues): the held cells within this many of the Heart lose no warmth. None when absent. */
   readonly clear?: number;
+  /** The cells as warm as the Heart (Lamed's, spec 06, The paths' virtues), passing it on as a source does. None when absent. */
+  readonly hot?: readonly string[];
 }
 
 /** No blessing and no talisman on the warmth. */
@@ -51,7 +53,7 @@ export function warmthOf(shell: Shell, cells: Cells, levels: CellLevels, glow: G
   const done = new Set<string>();
   const open = [HEART];
   // A second source starts as the Heart does; a cell on a lossless way passes on all it has.
-  for (const k of glow.sources ?? []) {
+  for (const k of [...(glow.sources ?? []), ...(glow.hot ?? [])]) {
     if (k === HEART || cells[k]?.side !== 'hive') continue;
     of.set(k, 1);
     open.push(k);

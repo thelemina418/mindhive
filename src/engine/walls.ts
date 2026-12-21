@@ -5,7 +5,7 @@
  * of the hive's cells of the front with its walls. Shown only on a shell
  * that sends husks. The rules are `husks.ts`'s. Pure.
  */
-import { alarmOf, alarmSteps, alarmZero, huskOrder, huskStrike, struckable, huskEvery, huskTakes, scaffoldPrice, wallsCap, wallsFull, wallsKept, wallsOn } from './husks';
+import { alarmHeld, alarmOf, alarmSteps, alarmZero, huskOrder, huskStrike, struckable, huskEvery, huskTakes, scaffoldPrice, wallsCap, wallsFull, wallsKept, wallsOn } from './husks';
 import { shellOf } from './shells';
 import { huskPace } from './blessings';
 import { vowAlarm } from './vows';
@@ -51,6 +51,8 @@ export interface AlarmReadout {
   readonly takes: number;
   readonly next: { readonly every: number; readonly takes: number };
   readonly due: number;
+  /** The steps held back through a breather under Resh, to come when it ends (spec 06, The paths' virtues): 0 otherwise. */
+  readonly held: number;
 }
 
 /** Her alarm now, with what its next step brings; null on a shell that sends no husks. */
@@ -64,6 +66,7 @@ export function alarmReadout(state: GameState): AlarmReadout | null {
     takes: huskTakes(husks, a),
     next: { every: huskEvery(husks, a + 1), takes: huskTakes(husks, a + 1) },
     due: Math.max(0, state.husks.next) / huskPace(state),
+    held: alarmHeld(shellOf(state), state.map.cells, state.vows, swayOf(state).alarm),
   };
 }
 

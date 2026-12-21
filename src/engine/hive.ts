@@ -97,7 +97,7 @@ export function harvestOrder(shell: Shell, cells: Readonly<Record<string, Cell>>
     // A building takes its cell from the workers.
     const cap = workersRoom(levels, buildings, combs, key);
     if (cell.side !== 'hive' || cap === 0) continue;
-    const blessed = cell.yield > 1 ? honey.harvest * honey.deposits * nectaryHoney(shell, buildings, key) * combHoney(combIn(combs, key)) : honey.harvest;
+    const blessed = cell.yield > 1 ? honey.harvest * honey.deposits * nectaryHoney(shell, buildings, key) * combHoney(combIn(combs, key) + (honey.richer ?? 0)) : honey.harvest;
     const level = 1 + TUNING.levels.honey * levelIn(levels, key);
     held.push({ key, worth: cell.yield * level * blessed, cap, depth: depthOf(shell, key) });
   }
@@ -107,7 +107,7 @@ export function harvestOrder(shell: Shell, cells: Readonly<Record<string, Cell>>
 /** The held cells in the order workers take posts now. */
 export const harvestOrderOf = (state: GameState): readonly Worked[] => {
   const rules = rulesNow(state);
-  return harvestOrder(shellOf(state), asDeposits(state.map.cells, rules.deposits), state.buildings, harvesting(state), state.levels, combsActing(state.map.cells, state.combs, rules));
+  return harvestOrder(shellOf(state), asDeposits(state.map.cells, rules.deposits), state.buildings, { ...harvesting(state), richer: swayOf(state).richer }, state.levels, combsActing(state.map.cells, state.combs, rules));
 };
 
 /** What a nectary among `buildings` makes of the honey on the held deposit `key`: × `nectary.honey` where one stands beside it, else × 1. Nectaries don't stack. */

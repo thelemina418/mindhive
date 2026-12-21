@@ -54,6 +54,14 @@ function inBrowser(state: GameState) {
         await Promise.resolve();
         drawn.redraw();
       },
+      /** Taps the Tree's path `path` (by letter), and redraws. */
+      async tapPath(path: string) {
+        const line = drawn.root.querySelector(`.tree-path[data-path="${path}"]`);
+        if (!line) throw new Error(`no path ${path}`);
+        line.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+        await Promise.resolve();
+        drawn.redraw();
+      },
       /** Clicks the button named `name` (its text or label), and redraws. */
       async click(name: string) {
         const button = buttonNamed(drawn.root, name);
@@ -230,6 +238,17 @@ describe('the Tree (spec 06, Between shells)', () => {
     expect(reading(app.root)).toEqual(['Lilith · averse to Malkuth', 'defeated 1 · bounty 3', 'Malkuth · Regnum · 1 starting cell · the next at 25h', 'Scout']);
     await app.tap('Propylaia');
     expect(reading(app.root)).toEqual(['Propylaia · the threshold', 'not yet defeated · bounty 6', 'redeems no sphere', 'Scout']);
+    // The paths (spec 06, The paths' virtues): none open before Gamaliel falls, every one faint and read for what opens it.
+    expect([...app.root.querySelectorAll('.tree-path')]).toHaveLength(22);
+    expect(app.root.querySelectorAll('.tree-path[data-open="true"]')).toHaveLength(0);
+    await app.tapPath('tav');
+    expect(reading(app.root)).toEqual(['Tav · Yesod to Malkuth', 'opens when Gamaliel falls', "Somnium's picked blessings are also stronger through an attempt's first session", 'Scout']);
+    await app.tapPath('teth');
+    expect(reading(app.root)).toEqual(['Teth · Chesed to Geburah', "opens when Golachab and Gha'agsheblah fall", "Largitas's bees are soldiers, and strike from the cell taken at once", 'Scout']);
+    await app.tapPath('cheth');
+    expect(reading(app.root)[1]).toBe('waits for the supernal shells');
+    await app.tap('Propylaia');
+    expect(reading(app.root)[0]).toBe('Propylaia · the threshold');
     // An unopened shell reads as one, faint, and can't be scouted.
     await app.tap('Thaumiel');
     expect(reading(app.root)).toEqual(['Thaumiel · averse to Kether', 'not yet open · bounty 3570', 'Kether grants no virtue', 'Scout']);

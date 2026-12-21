@@ -13,6 +13,7 @@ import { TUNING, type Husks } from './tuning';
 import { warmthAt, type Warmth } from './warmth';
 import type { Shell } from './shells';
 import { vowAlarm } from './vows';
+import { elitesOf } from './elites';
 import type { Rules } from './talisman-rules';
 import type { BuildingLevels, Buildings, CellWalls, HerHusks, Vows, Walls, Want } from './state';
 
@@ -52,12 +53,15 @@ export function startToHer(shell: Shell): number {
 /** Her alarm's steps for `cells` nearer her heart than the hive began, each step needing `step` cells (☿'s blessing, spec 07 as revised), whole steps only. */
 export const alarmSteps = (cells: number, step: number): number => Math.floor(Math.max(0, cells) / step + SLACK);
 
-/** What the blessings, talismans and virtues do to her alarm (`Sway.alarm`): the cells a step needs (☿'s blessing), the cells whose taking counts for none (☿'s 2-point talismans), the steps Silentium takes off, and how near her heart Regnum's cells began (null: none). */
+/** What the blessings, talismans, virtues and paths do to her alarm (`Sway.alarm`): the cells a step needs (☿'s blessing), the cells whose taking counts for none (☿'s 2-point talismans), the steps Silentium and Shin take off, how near her heart Regnum's cells began (null: none), whether a deposit taken counts for none (Peh), whether each elite's cell held takes a step off (Mem), and the ground a breather began on, past which it rises no step (Resh; null: none held). */
 export interface AlarmSway {
   readonly step?: number;
   readonly quiet?: ReadonlySet<string>;
   readonly lower?: number;
   readonly began?: number | null;
+  readonly deposits?: boolean;
+  readonly fallen?: boolean;
+  readonly before?: Cells | null;
 }
 
 /** Her alarm's zero: how near her heart the hive began, its first ground or Regnum's cells, whichever is nearer. */
@@ -75,12 +79,25 @@ export const alarmZero = (shell: Shell, began: number | null = null): number => 
  */
 export function alarmOf(shell: Shell, cells: Cells, vows: Vows, sway: AlarmSway = {}): number {
   if (shell.husks === null) return 0;
+  const now = stepsOf(shell, cells, sway);
+  const steps = sway.before ? Math.min(now, stepsOf(shell, sway.before, sway)) : now;
+  return Math.max(0, steps + vowAlarm(vows) - (sway.lower ?? 0) - (sway.fallen ? elitesFallen(shell, cells) : 0));
+}
+
+/** The steps the ground of `cells` raises her alarm by, before Vigil and what lowers it: the nearest held cell her heart, the quiet cells and (under Peh) the deposits left out (`alarmOf`). */
+function stepsOf(shell: Shell, cells: Cells, sway: AlarmSway): number {
   const heart = heartOf(shell);
   const quiet = sway.quiet ?? NONE;
   let nearest = Infinity;
-  for (const [key, cell] of Object.entries(cells)) if (cell.side === 'hive' && key !== heart && !quiet.has(key)) nearest = Math.min(nearest, distance(shell, key, heart));
-  return Math.max(0, alarmSteps(alarmZero(shell, sway.began) - nearest, sway.step ?? 1) + vowAlarm(vows) - (sway.lower ?? 0));
+  for (const [key, cell] of Object.entries(cells)) if (cell.side === 'hive' && key !== heart && !quiet.has(key) && !(sway.deposits && cell.yield > 1)) nearest = Math.min(nearest, distance(shell, key, heart));
+  return alarmSteps(alarmZero(shell, sway.began) - nearest, sway.step ?? 1);
 }
+
+/** How many of her elites' cells the hive holds: each a fall Mem counts (spec 06, The paths' virtues). */
+export const elitesFallen = (shell: Shell, cells: Cells): number => Object.keys(elitesOf(shell)).filter((k) => cells[k]?.side === 'hive').length;
+
+/** The steps her alarm holds back in a breather under Resh: what it would stand at less what it stands at (`alarmOf`). */
+export const alarmHeld = (shell: Shell, cells: Cells, vows: Vows, sway: AlarmSway): number => (sway.before ? alarmOf(shell, cells, vows, { ...sway, before: null }) - alarmOf(shell, cells, vows, sway) : 0);
 
 /** The seconds between her husks at `alarm`: `every × quicken^alarm`. */
 export const huskEvery = (husks: Husks, alarm: number): number => husks.every * husks.quicken ** alarm;

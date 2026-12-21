@@ -511,7 +511,7 @@ The arcana and Industria enter the derivation of the factor an Aeon hardens by (
 
 ## The paths' virtues (#432)
 
-Decided by the author on 2026-12-20, in the triage grilling of #432, on **The spheres' virtues** and **Aeons** above (ADRs 0031 and 0032). Not built, and not played.
+Decided by the author on 2026-12-20, in the triage grilling of #432, on **The spheres' virtues** and **Aeons** above (ADRs 0031 and 0032). Built from Tav to Kaph by #449 (**Made exact by #449**, at the end of this section); Cheth to Gimel wait for the supernal shells. Not played.
 
 ### What a path's virtue is
 
@@ -580,6 +580,27 @@ Decided by the author on 2026-12-20, in the triage grilling of #432, on **The sp
 ### Pace
 
 Every path enters the re-derivation with the virtues (#435). The fourteen open by Gha'agsheblah's fall are within its reach today; the rest wait for the supernal shells' tables.
+
+### Made exact by #449
+
+What the build settled where this section left it open, or read it one way of several. Tav to Kaph are built; Cheth to Gimel are drawn and read but never open.
+
+- **Opening** (`paths.ts`: `PATHS`, `pathOpen`, `pathsOf`): read from the defeats on every read, never saved; `Sway.paths` carries the open ones to `play` and every readout, as `Sway.virtues` does the ranks.
+- **Tav.** An attempt's first session is a focus session begun on the attempt's step 0 (`session.from.played`), which includes the half played on a shell the hive swarmed to by itself. A picked planet's step is × `somnium` there, which wins over its own session's `own` (`ownFactor`).
+- **Shin** counts the cells Regnum began the attempt on (`regnum`), as Qoph leaves them. Its steps, Mem's and Silentium's come off after Vigil's, never below none (`AlarmSway.lower`, `AlarmSway.fallen`).
+- **Resh.** The ground the breather began on is the ground now with every change since its first step undone (`groundAt`, from `hive.changes`); her alarm is the lesser of what that ground and the ground now give. The steps held back are read as `alarmReadout(state).held` and shown beside the alarm's number (`+2`).
+- **Qoph's way** (`qophWay`): from the deposit nearest the Heart (by depth, then key, never an elite, a reliquary or her heart) back to the hive's ground, each cell one shallower, ties by key, over no other deposit; the next deposit where one has no such way. With fewer of Regnum's cells than the way is long they run as far along it as they reach, from the hive's side, and the deposit waits.
+- **Tzaddi** acts on every deposit, one at comb level 0 too, and on the honey only, not the workers' room (`Harvesting.richer`, `Sway.richer`).
+- **Peh** leaves every deposit the hive holds (a cell of yield above 1) out of the nearest cell her alarm counts from (`AlarmSway.deposits`); a ♀ 2-point talisman's cell, worked as a deposit, still counts.
+- **Claritas's reach** (`claritasReach`): its rank, and Silentium's rank more under Ayin. Unitas is not built. Samekh sets `Glow.clear` to every held cell in a breather, but is not the reach Nun and Yod read.
+- **Nun** reads the reach as the swarm arrives: every deposit within it of the Heart, along the ground, held or not, starts at Ubertas's rank + 1.
+- **Lamed's cells** are those taken since the session running began (`session.from.played`) and held still (`takenThisSession`); a focus session and a breather are each a session. They are as warm as the Heart and pass it on as a second source does (`Glow.hot`).
+- **Mem** counts each elite whose cell the hive holds: a cell she takes back stands its elite again, and its step returns. It is **inert on the ladder as it stands**: only Propylaia and Lilith place elites, and Mem opens at Golachab's fall; #454 places demons past Lilith.
+- **Teth's soldiers** are `hive.sworn` (save v32): among the brood's pool, soldiers whatever the share (`castesOf`). The step a cell is taken they strike at once (`tethStrike`): from each cell taken, its rank of soldiers across its edges into her cells, by key, an edge's cap across each (Fortitudo's added), each at the taken cell's warmth × ♂'s talismans there; the hold struck carries into the next second.
+- **Yod** lifts a nursery inside the reach one level in what it acts at (`nurseLevels`, in `levelsNow` and `play`): its nurses' room and its nursing. Build-up and needs read the real levels.
+- **Kaph.** Raising a comb adds Largitas's rank in bees to the brood on the spot, Teth's soldiers under Teth. Raising is done in tending, so they make no strike.
+- **The Tree** draws all twenty-two between their spheres' cells: open in full ink, unopened faint, the one tapped thick. A tap reads it in the readout's four lines: `Teth · Chesed to Geburah`, `open` or `opens when Gha'agsheblah falls`, then its rule; the eight not built read `waits for the supernal shells`.
+- **The plain player** holds every open path; none asks it a choice.
 
 ## Demons in the Aeons (#424)
 

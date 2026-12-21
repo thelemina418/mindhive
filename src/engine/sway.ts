@@ -12,26 +12,35 @@ import { cellsOf, rulesOf, type Rules } from './talisman-rules';
 import { shellOf } from './shells';
 import { silenceAt, virtuesOf, type Virtues } from './virtues';
 import { regnumReach } from './regnum';
+import { pathsOf, type Paths } from './paths';
+import { breatherGround, claritasReach, takenThisSession } from './path-rules';
 import type { AlarmSway } from './husks';
 import type { Glow } from './warmth';
 import type { GameState, Talisman } from './state';
 
 /** What the state the sway is read from holds: Somnium's pick, the history and the habits (Claritas's hours) where it has them. */
-export type Swayed = Blessed & Pick<GameState, 'session' | 'talismans' | 'map' | 'ladder'> & Partial<Pick<GameState, 'somnium' | 'history' | 'habits' | 'regnum'>>;
+export type Swayed = Blessed & Pick<GameState, 'session' | 'talismans' | 'map' | 'ladder'> & Partial<Pick<GameState, 'somnium' | 'history' | 'habits' | 'regnum' | 'hive'>>;
 
-/** The warmth's glow now: its loss ÷ ☉'s factor, more on the cells ☉'s 1-point talismans reach, a source at each 2-point one, a lossless way to each 3-point one, and none lost across Claritas's cells. */
-export const glowOf = (state: Swayed, talismans: readonly Talisman[] = state.talismans, virtues: Virtues = virtuesOf(state)): Glow => ({
+/** The warmth's glow now: its loss ÷ ☉'s factor, more on the cells ☉'s 1-point talismans reach, a source at each 2-point one, a lossless way to each 3-point one, none lost across Claritas's reach (across every held cell in a breather under Samekh), and the cells taken this session as warm as the Heart under Lamed. */
+export const glowOf = (state: Swayed, talismans: readonly Talisman[] = state.talismans, virtues: Virtues = virtuesOf(state), paths: Paths = pathsOf(state)): Glow => ({
   kept: warmthKept(state),
   at: talismanFactors(state, 'Sun', talismans),
   sources: cellsOf(talismans, 'Sun', 2),
   ways: cellsOf(talismans, 'Sun', 3),
-  clear: virtues.claritas,
+  clear: paths.has('samekh') && state.session.mode === 'breather' ? Infinity : claritasReach(virtues, paths),
+  hot: takenThisSession(paths, state.session, state.map.cells, state.hive?.changes ?? []),
 });
 
 /** What the blessings and talismans do to the rules underneath them now. */
 export interface Sway {
   /** The virtues' ranks (spec 06, The spheres' virtues), read once. */
   readonly virtues: Virtues;
+  /** The paths open (spec 06, The paths' virtues), read once. */
+  readonly paths: Paths;
+  /** Claritas's reach (`claritasReach`): Nun's and Yod's cells are within it of the Heart. */
+  readonly reach: number;
+  /** The comb levels more every comb gives honey at: 1 in a breather under Tzaddi, else 0. */
+  readonly richer: number;
   readonly glow: Glow;
   /** The cells a step of her alarm needs. */
   readonly alarmStep: number;
@@ -59,14 +68,29 @@ export function swayOf(state: Swayed, talismans: readonly Talisman[] = state.tal
   const mercury = talismanFactors(state, 'Mercury', talismans);
   const one = (): number => 1;
   const virtues = virtuesOf(state);
+  const paths = pathsOf(state);
   const shell = shellOf(state);
-  const rules = rulesOf(shell, talismans, state.session.mode === 'breather');
+  const breather = state.session.mode === 'breather';
+  const rules = rulesOf(shell, talismans, breather);
   const step = alarmStep(state);
+  const regnum = state.regnum ?? [];
+  const lower = silenceAt(virtues.silentium) + (paths.has('shin') ? regnum.length : 0);
   return {
     virtues,
-    glow: glowOf(state, talismans, virtues),
+    paths,
+    reach: claritasReach(virtues, paths),
+    richer: breather && paths.has('tzaddi') ? 1 : 0,
+    glow: glowOf(state, talismans, virtues, paths),
     alarmStep: step,
-    alarm: { step, quiet: rules.quiet, lower: silenceAt(virtues.silentium), began: regnumReach(shell, state.regnum ?? []) },
+    alarm: {
+      step,
+      quiet: rules.quiet,
+      lower,
+      began: regnumReach(shell, regnum),
+      deposits: paths.has('peh'),
+      fallen: paths.has('mem'),
+      before: breatherGround(paths, state.session, state.map.cells, state.hive?.changes ?? []),
+    },
     huskPace: huskPace(state),
     slower: (key) => apertum * mercury(key),
     harder: talismanFactors(state, 'Mars', talismans),

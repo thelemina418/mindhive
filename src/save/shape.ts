@@ -120,7 +120,9 @@ const hiveFits = (hive: unknown): boolean =>
   byKindFits(hive.buildingsLost) &&
   tallyFits(hive.tally) &&
   Array.isArray(hive.reliquaries) &&
-  hive.reliquaries.every(isCount);
+  hive.reliquaries.every(isCount) &&
+  isCount(hive.sworn) &&
+  (hive.sworn as number) <= hive.brood + 1e-6;
 
 /** Whether `tally` is the hive's tally (#348): honey `Num`s, whole counts, wax laid a finite amount, building levels by kind and the cells lost by key, each a count. */
 const tallyFits = (tally: unknown): boolean =>

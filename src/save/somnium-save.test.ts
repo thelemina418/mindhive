@@ -33,7 +33,7 @@ describe('version 31 of the save: Somnium\'s pick and Regnum\'s cells (spec 06, 
     const state = dreamer();
     expect(state.somnium).toEqual(['Mars', 'Venus']);
     const store = createSaveStore(fakeStorage());
-    expect(SAVE_VERSION).toBe(31);
+    expect(SAVE_VERSION).toBeGreaterThanOrEqual(31);
     expect(store.importText(store.exportText(state))).toEqual({ ok: true, state });
   });
 

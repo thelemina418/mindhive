@@ -349,6 +349,12 @@
   color: var(--soft);
 }
 
+/* Resh's steps held back through a breather, soft beside the alarm they will join. */
+.alarm-row .held {
+  font-size: 0.75rem;
+  color: var(--soft);
+}
+
 /* A phone: the rows at a finger's height, the bar kept between the name and the count. */
 @media not ((min-width: 48rem) and (min-height: 37.5rem)) {
   .panel .mark-row {

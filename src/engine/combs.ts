@@ -11,6 +11,8 @@ import { reachOf } from './talismans';
 import { ownFactor } from './blessings';
 import { shellOf } from './shells';
 import { TUNING } from './tuning';
+import { pathsOf } from './paths';
+import { virtueRank } from './virtues';
 import type { GameState } from './state';
 
 /** The comb level of the deposit on `key` now. */
@@ -30,10 +32,13 @@ export function combAsksOn(state: Pick<GameState, 'combs' | 'talismans' | 'ladde
 /** Whether the comb on `cell` may be raised a level: a held deposit, and the hive's workers at least what the level asks there. */
 export const mayRaiseComb = (state: GameState, cell: string): boolean => heldDeposit(state, cell) && bees(state).workers >= combAsksOn(state, cell);
 
-/** `state` with the comb on `cell` a level higher, its workers given up on the spot: they leave the hive, and no honey is spent. */
+/** `state` with the comb on `cell` a level higher, its workers given up on the spot: they leave the hive, and no honey is spent. Under Kaph the raising hatches Largitas's bees on the deposit, soldiers under Teth (spec 06, The paths' virtues). */
 export function raiseComb(state: GameState, cell: string): GameState {
   const level = combOf(state, cell);
-  return { ...state, combs: { ...state.combs, [cell]: level + 1 }, hive: { ...state.hive, brood: state.hive.brood - combAsksOn(state, cell) } };
+  const paths = pathsOf(state);
+  const born = paths.has('kaph') ? virtueRank(state, 'largitas') : 0;
+  const sworn = state.hive.sworn + (paths.has('teth') ? born : 0);
+  return { ...state, combs: { ...state.combs, [cell]: level + 1 }, hive: { ...state.hive, brood: state.hive.brood - combAsksOn(state, cell) + born, sworn } };
 }
 
 /** A deposit's comb as the Inspector reads it: `Comb · level 2 · honey ×5 · next: 20 workers`. */

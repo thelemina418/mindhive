@@ -33,9 +33,9 @@ export type Leveled = Pick<GameState, 'planetTime'> & Partial<Pick<GameState, 's
 export const ownPlanet = (state: Partial<Pick<GameState, 'session' | 'habits'>>): Planet | null =>
   state.session?.mode === 'focus' && state.habits ? (habitById({ habits: state.habits }, state.session.habit)?.planet ?? null) : null;
 
-/** What a step on `planet` counts for now: `own` during a focus session of its habit (ADR 0022), `somnium` during a breather where Somnium picks it (spec 06, The spheres' virtues), else 1. */
+/** What a step on `planet` counts for now: `somnium` where Somnium picks it (spec 06, The spheres' virtues: in a breather, and under Tav in an attempt's first session), else `own` during a focus session of its habit (ADR 0022), else 1. */
 export const ownFactor = (state: Partial<Pick<GameState, 'session' | 'habits'>> & Dreamer, planet: Planet): number =>
-  ownPlanet(state) === planet ? TUNING.own : dreaming(state).includes(planet) ? TUNING.somnium : 1;
+  dreaming(state).includes(planet) ? TUNING.somnium : ownPlanet(state) === planet ? TUNING.own : 1;
 
 /** `planet`'s blessing now: `1 + blessings[planet] × level`, the step × `own` in its own habit's session, × `somnium` in a breather where Somnium picks it. */
 export const blessing = (state: Leveled, planet: Planet): number => 1 + TUNING.blessings[planet] * ownFactor(state, planet) * levelOf(state, planet);
@@ -65,6 +65,8 @@ export const recoveryDivided = (state: DeedsOf): number => achievementFactor(sta
 export interface Harvesting {
   readonly harvest: number;
   readonly deposits: number;
+  /** The comb levels more every comb gives honey at (Tzaddi's in a breather, spec 06, The paths' virtues): none when absent. */
+  readonly richer?: number;
 }
 
 /** The harvest's factors now: the achievements held on honey each worker makes (Iterum's; ☉'s blessing left it for warmth, #425), and ♀'s on deposits. */

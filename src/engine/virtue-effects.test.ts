@@ -44,7 +44,9 @@ describe('Claritas (spec 06, The spheres\' virtues)', () => {
     const s = alsoHeld(habited(), '2,0');
     const carry = TUNING.levels.carry[0]!;
     expect(warmthAt(warmth(s), '1,0')).toBeCloseTo(carry);
-    const one = climbed(s, 5);
+    // Thagirion fallen without Samael, so Ayin is closed (spec 06, The paths' virtues).
+    const all = climbed(s, 5);
+    const one = { ...all, ladder: { ...all.ladder, defeats: all.ladder.defeats.filter((d) => d.shell !== 'samael') } };
     expect(warmthAt(warmth(one), HEART)).toBe(1);
     expect(warmthAt(warmth(one), '1,0')).toBeCloseTo(1);
     expect(warmthAt(warmth(one), '2,0')).toBeCloseTo(carry);

@@ -34,7 +34,7 @@ describe('version 30 of the save: the propolis each building was placed for (spe
     const state = armouries();
     expect(state.propolisHeld['3,2']).toBe(2);
     const store = createSaveStore(fakeStorage());
-    expect(SAVE_VERSION).toBe(31);
+    expect(SAVE_VERSION).toBeGreaterThanOrEqual(31);
     expect(store.importText(store.exportText(state))).toEqual({ ok: true, state });
   });
 
