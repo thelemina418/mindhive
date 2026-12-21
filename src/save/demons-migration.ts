@@ -17,3 +17,6 @@ export function withDemons(state: unknown): unknown {
   const husks = isPlain(state.husks) ? { ...state.husks, demons: isPlain(state.husks.demons) ? state.husks.demons : {} } : state.husks;
   return { ...state, husks, grimoire: renamedEntry(state.grimoire, OLD_DEMON_ENTRY, 'Demon') };
 }
+
+/** Version 35 (the review of #459): `state` keeping the demons its attempt has woken, none before; a demon near the front wakes again from the ground as it is played. */
+export const withWoken = (state: unknown): unknown => (isPlain(state) ? { ...state, woken: Array.isArray(state.woken) ? state.woken : [] } : state);

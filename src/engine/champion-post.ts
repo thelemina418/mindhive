@@ -57,7 +57,7 @@ export const championEdges =
     post !== null && champions > 0 && !closed(into) && (from === post || neighbours(shell, post).includes(from)) ? champions : 0;
 
 /** The champions the armouries and the planets have room for that the hive has: those past the room are soldiers again. */
-export const championsAtWork = (state: Pick<GameState, 'hive' | 'buildings' | 'buildingLevels' | 'planetTime' | 'talismans' | 'ladder' | 'map' | 'session'>): number =>
+export const championsAtWork = (state: Pick<GameState, 'hive' | 'buildings' | 'buildingLevels' | 'planetTime' | 'talismans' | 'ladder' | 'map' | 'session' | 'woken'>): number =>
   Math.min(state.hive.champions, TUNING.armoury.room * levelsOf(state.buildings, levelsNow(state), 'armoury') + optionsHeld(state).champions);
 
 /** The strike's hook (`StrikeInput.extra`): for the aim's first cell `lead`, the soldiers `champions` add across each edge of the front, standing beside it (`championPost`), Baels taking none. */

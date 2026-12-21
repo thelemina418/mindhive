@@ -3,7 +3,7 @@ import { D } from '../engine/num';
 import { encode } from './codec';
 import { OLD_BEELINE_ENTRY, withBeeline } from './beeline-migration';
 import { withCombs } from './combs-migration';
-import { OLD_DEMON_ENTRY, withDemons } from './demons-migration';
+import { OLD_DEMON_ENTRY, withDemons, withWoken } from './demons-migration';
 import { withScout } from './scout-migration';
 import { isOldVows, vowsOfOld, withVigil } from './vigil-migration';
 import { deedsFit, isPlain, renamedEntry } from './shape';
@@ -29,7 +29,7 @@ export interface SaveBlob {
 export const FORMAT = 'hive';
 
 /** The version a save is written at. Bump it, and add a migration, whenever the saved state's shape changes in a way old saves cannot load. */
-export const SAVE_VERSION = 34;
+export const SAVE_VERSION = 35;
 
 /**
  * Migrations, keyed by the version they upgrade from: `MIGRATIONS[n]` turns a
@@ -116,6 +116,8 @@ export const MIGRATIONS: Readonly<Record<number, (blob: SaveBlob) => SaveBlob>> 
   32: (blob) => ({ ...blob, version: 33, state: withDemons(blob.state) }),
   // 34 replaces the rally marker with the beeline (spec 04, The beeline; #455): a marker set is a beeline of that one cell (`withBeeline`).
   33: (blob) => ({ ...blob, version: 34, state: withBeeline(blob.state) }),
+  // 35 keeps the demons an attempt has woken (spec 02, Demons): none before (`withWoken`).
+  34: (blob) => ({ ...blob, version: 35, state: withWoken(blob.state) }),
 };
 
 /** The order's choices before version 23, when it was the push. */

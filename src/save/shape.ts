@@ -261,8 +261,8 @@ const strengthFits = (strength: unknown): boolean =>
 /** Somnium's pick: planets, each once (spec 06, The spheres' virtues). */
 const somniumFits = (pick: unknown): boolean => Array.isArray(pick) && pick.every(isPlanet) && new Set(pick).size === pick.length;
 
-/** Regnum's cells: cells of the map, each once (spec 06, Virtues); held or lost since. */
-const regnumFits = (cells: unknown, map: Readonly<Record<string, unknown>>): boolean => Array.isArray(cells) && cells.every((k) => typeof k === 'string' && Object.hasOwn(map, k)) && new Set(cells).size === cells.length;
+/** Cells of the map, each once: Regnum's (spec 06, Virtues; held or lost since), and the demons woken (spec 02, Demons). */
+const cellsFit = (cells: unknown, map: Readonly<Record<string, unknown>>): boolean => Array.isArray(cells) && cells.every((k) => typeof k === 'string' && Object.hasOwn(map, k)) && new Set(cells).size === cells.length;
 
 const defeatFits = (defeat: unknown): boolean => isPlain(defeat) && isShellId(defeat.shell) && isVows(defeat.vows) && typeof defeat.credited === 'number' && defeat.credited >= 0;
 
@@ -318,7 +318,8 @@ export function isGameState(state: unknown): state is GameState {
     Array.isArray(s.heldSinceSwarm) &&
     s.heldSinceSwarm.every(isPlanet) &&
     somniumFits(s.somnium) &&
-    regnumFits(s.regnum, s.map.cells) &&
+    cellsFit(s.regnum, s.map.cells) &&
+    cellsFit(s.woken, s.map.cells) &&
     planFits(s.plan) &&
     deedsFit(s.deeds) &&
     mapFits(s.map) &&

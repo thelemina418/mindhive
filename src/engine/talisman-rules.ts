@@ -107,10 +107,10 @@ export function levelsActing(buildings: Buildings, levels: BuildingLevels, lifte
 }
 
 /** The levels the state's buildings act at now (`levelsActing`), a nursery inside Claritas's reach one higher under Yod (`nurseLevels`, spec 06, The paths' virtues), and the building an awake Raum picks one lower (`raumLevels`, spec 02, The shells' demons). */
-export const levelsNow = (state: Pick<GameState, 'talismans' | 'ladder' | 'map' | 'session' | 'buildings' | 'buildingLevels'> & Virtuous): BuildingLevels => {
+export const levelsNow = (state: Pick<GameState, 'talismans' | 'ladder' | 'map' | 'session' | 'buildings' | 'buildingLevels' | 'woken'> & Virtuous): BuildingLevels => {
   const paths = pathsOf(state);
   const shell = shellOf(state);
-  return raumLevels(shell, state.map.cells, state.buildings, nurseLevels(shell, state.buildings, levelsActing(state.buildings, state.buildingLevels, rulesNow(state).lifted), paths, claritasReach(virtuesOf(state), paths)));
+  return raumLevels(shell, state.map.cells, state.buildings, nurseLevels(shell, state.buildings, levelsActing(state.buildings, state.buildingLevels, rulesNow(state).lifted), paths, claritasReach(virtuesOf(state), paths)), state.woken);
 };
 
 type Cells = Readonly<Record<string, Cell>>;

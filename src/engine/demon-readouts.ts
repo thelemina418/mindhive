@@ -24,12 +24,12 @@ export function demonReadings(state: GameState): DemonReading[] {
   const shell = shellOf(state);
   const cells = state.map.cells;
   const breather = state.session.mode === 'breather';
-  const robbed = [...robbedBy(shell, cells)];
-  const thrown = [...thrownBy(shell, cells, state.buildings)];
-  const senders = sendersOf(shell, cells, breather);
+  const robbed = [...robbedBy(shell, cells, state.woken)];
+  const thrown = [...thrownBy(shell, cells, state.buildings, state.woken)];
+  const senders = sendersOf(shell, cells, breather, state.woken);
   const out: DemonReading[] = [];
   for (const [key, kind] of Object.entries(demonsOf(shell)).sort(([a], [b]) => (a < b ? -1 : 1))) {
-    const awake = isAwake(shell, cells, key, breather);
+    const awake = isAwake(shell, cells, key, breather, state.woken);
     if (awake === null) continue;
     const picked = (among: readonly string[]): string | null => (awake ? (nearestTo(shell, key, among.filter((k) => k !== HEART)) ?? null) : null);
     const picks = kind === 'valefor' ? picked(robbed) : kind === 'raum' ? picked(thrown) : (senders.find((s) => s.from === key)?.target ?? null);
