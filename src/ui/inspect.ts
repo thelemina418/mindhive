@@ -70,6 +70,13 @@ const DEMON_LINES: Readonly<Record<DemonKind, string>> = {
   malphas: `holds ×${TUNING.demons.malphas}`,
   bael: `${TUNING.demons.bael} soldiers an edge`,
   buer: `her cells beside it recover ×${TUNING.demons.buer}`,
+  vepar: 'in a breather, husks at the front’s cell nearest it',
+  amdusias: `a cell of hers taken within ${TUNING.demons.near} of it: alarm +${TUNING.demons.amdusias}`,
+  valefor: `the held deposit nearest it gives ×${TUNING.demons.valefor} honey`,
+  focalor: `the hive’s cells within ${TUNING.demons.near} lose warmth ×${TUNING.demons.focalor}`,
+  halphas: `husks at the front’s cell nearest it, every ${TUNING.demons.halphas}× her heart’s`,
+  raum: `the hive’s building nearest it ${TUNING.demons.raum} level lower`,
+  vinea: `the hive’s cells within ${TUNING.demons.near} hold ${TUNING.demons.vinea} wall fewer`,
 };
 
 /**

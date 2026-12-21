@@ -7,6 +7,7 @@
  * there: her alarm counts from the nearest of them to her heart, as from the
  * hive's first ground. Ubertas's combs are laid at the same start. Pure.
  */
+import { thinnedBy, wallsCapOn } from './demon-rules';
 import { byKey } from './front';
 import { demonsOf } from './demons';
 import { depthOf, distance, heartOf, HEART, mapCells, neighbours, type ShellMap } from './map';
@@ -89,8 +90,8 @@ export function begunWithVirtues(state: GameState): GameState {
   if (shell.husks !== null && regnum.length > 0) {
     const lower = silenceAt(virtues.silentium) + (paths.has('shin') ? regnum.length : 0);
     const alarm = alarmOf(shell, cells, state.vows, { lower, began: regnumReach(shell, regnum), deposits: paths.has('peh'), fallen: paths.has('mem') });
-    const start = takenWalls(shell.husks, alarm, wallsCap(state.buildings, state.buildingLevels), 0);
-    walls = { ...walls, ...Object.fromEntries(regnum.map((k) => [k, start])) };
+    const [cap, thinned, husks] = [wallsCap(state.buildings, state.buildingLevels), thinnedBy(shell, cells), shell.husks];
+    walls = { ...walls, ...Object.fromEntries(regnum.map((k) => [k, takenWalls(husks, alarm, wallsCapOn(cap, thinned, k), 0)])) };
   }
   // Under Nun a deposit inside Claritas's reach starts one level higher (spec 06, The paths' virtues).
   const reach = paths.has('nun') ? claritasReach(virtues, paths) : 0;

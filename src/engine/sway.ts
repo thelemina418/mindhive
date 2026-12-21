@@ -15,13 +15,14 @@ import { regnumReach } from './regnum';
 import { pathsOf, type Paths } from './paths';
 import { breatherGround, claritasReach, takenThisSession } from './path-rules';
 import type { AlarmSway } from './husks';
+import { chilledBy } from './demon-rules';
 import type { Glow } from './warmth';
 import type { GameState, Talisman } from './state';
 
 /** What the state the sway is read from holds: Somnium's pick, the history and the habits (Claritas's hours) where it has them. */
 export type Swayed = Blessed & Pick<GameState, 'session' | 'talismans' | 'map' | 'ladder'> & Partial<Pick<GameState, 'somnium' | 'history' | 'habits' | 'regnum' | 'hive'>>;
 
-/** The warmth's glow now: its loss ÷ ☉'s factor, more on the cells ☉'s 1-point talismans reach, a source at each 2-point one, a lossless way to each 3-point one, none lost across Claritas's reach (across every held cell in a breather under Samekh), and the cells taken this session as warm as the Heart under Lamed. */
+/** The warmth's glow now: its loss ÷ ☉'s factor, more on the cells ☉'s 1-point talismans reach, a source at each 2-point one, a lossless way to each 3-point one, none lost across Claritas's reach (across every held cell in a breather under Samekh), the cells taken this session as warm as the Heart under Lamed, and the cells a Focalor chills. */
 export const glowOf = (state: Swayed, talismans: readonly Talisman[] = state.talismans, virtues: Virtues = virtuesOf(state), paths: Paths = pathsOf(state)): Glow => ({
   kept: warmthKept(state),
   at: talismanFactors(state, 'Sun', talismans),
@@ -29,6 +30,7 @@ export const glowOf = (state: Swayed, talismans: readonly Talisman[] = state.tal
   ways: cellsOf(talismans, 'Sun', 3),
   clear: paths.has('samekh') && state.session.mode === 'breather' ? Infinity : claritasReach(virtues, paths),
   hot: takenThisSession(paths, state.session, state.map.cells, state.hive?.changes ?? []),
+  chill: chilledBy(shellOf(state), state.map.cells),
 });
 
 /** What the blessings and talismans do to the rules underneath them now. */

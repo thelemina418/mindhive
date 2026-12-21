@@ -34,6 +34,8 @@ export interface Glow {
   readonly clear?: number;
   /** The cells as warm as the Heart (Lamed's, spec 06, The paths' virtues), passing it on as a source does. None when absent. */
   readonly hot?: readonly string[];
+  /** The cells a Focalor chills (spec 02, The shells' demons): the warmth lost across each × `demons.focalor`. None when absent. */
+  readonly chill?: ReadonlySet<string>;
 }
 
 /** No blessing and no talisman on the warmth. */
@@ -43,7 +45,7 @@ export const NO_GLOW: Glow = { kept: 1, at: () => 1 };
  * The Heart's warmth over the held ground of `cells`: 1 at the Heart, and
  * on each held cell the most any way through held ground gives it, each
  * cell on the way, itself included, passing on `levels.carry` at its level,
- * its loss ÷ `glow.kept`. Every carry is below 1, so the warmest cells are
+ * its loss ÷ `glow.kept` (× `demons.focalor` where a Focalor chills it). Every carry is below 1, so the warmest cells are
  * settled first; ties by key. Each cell's warmth is then × `glow.at`, which
  * adds to that cell's own and is not passed on.
  */
@@ -67,7 +69,8 @@ export function warmthOf(shell: Shell, cells: Cells, levels: CellLevels, glow: G
     done.add(k);
     for (const n of neighbours(shell, k)) {
       if (n === HEART || done.has(n) || cells[n]?.side !== 'hive') continue;
-      const w = of.get(k)! * (lossless.has(n) || depthOf(shell, n) <= clear ? 1 : 1 - (1 - TUNING.levels.carry[levelIn(levels, n)]!) / glow.kept);
+      const chilled = glow.chill?.has(n) ? TUNING.demons.focalor : 1;
+      const w = of.get(k)! * (lossless.has(n) || depthOf(shell, n) <= clear ? 1 : Math.max(0, 1 - (chilled * (1 - TUNING.levels.carry[levelIn(levels, n)]!)) / glow.kept));
       if (w > (of.get(n) ?? 0) + 1e-12) {
         of.set(n, w);
         from.set(n, k);

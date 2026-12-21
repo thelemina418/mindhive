@@ -64,7 +64,7 @@ function lilithMidAttempt(): GameState {
     buildingLevels: { '1,-1': { level: 3, work: 0 } },
     sites: { '2,0': 'armoury' },
     walls: { '1,0': { wax: 600, scaffolds: 6 }, '0,1': { wax: 255, scaffolds: 3 }, '1,-1': { wax: 60, scaffolds: 1 } },
-    husks: { next: 42, flying: [{ target: '1,-1', left: 9 }] },
+    husks: { next: 42, flying: [{ target: '1,-1', left: 9 }], demons: {} },
     orders: { ...s.orders, rally: '2,-1' },
   };
 }

@@ -5,6 +5,7 @@
  * of the hive's cells of the front with its walls. Shown only on a shell
  * that sends husks. The rules are `husks.ts`'s. Pure.
  */
+import { thinnedBy, wallsCapOn } from './demon-rules';
 import { alarmHeld, alarmOf, alarmSteps, alarmZero, huskOrder, huskStrike, struckable, huskEvery, huskTakes, scaffoldPrice, wallsCap, wallsFull, wallsKept, wallsOn } from './husks';
 import { shellOf } from './shells';
 import { huskPace } from './blessings';
@@ -82,10 +83,12 @@ export function frontWalls(state: GameState): FrontWalls[] {
   if (shell.husks === null) return [];
   const takes = huskTakes(shell.husks, alarm(state));
   const { takes: less, rules } = swayOf(state);
-  const holds = wallsCapNow(state);
+  const cap = wallsCapNow(state);
+  const thinned = thinnedBy(shell, state.map.cells);
+  const room = (k: string): number => wallsCapOn(cap, thinned, k);
   return huskOrder(shell, struckable(shell, state.map.cells), state.walls, rules).map((key) => {
     const w = wallsOn(state.walls, key);
-    return { key, full: wallsFull(w), scaffolds: w.scaffolds, holds, wax: w.wax, stands: huskStrike(shell, state.walls, key, takes / less(key), rules).left !== null };
+    return { key, full: wallsFull(w), scaffolds: w.scaffolds, holds: room(key), wax: w.wax, stands: huskStrike(shell, state.walls, key, takes / less(key), rules, room).left !== null };
   });
 }
 

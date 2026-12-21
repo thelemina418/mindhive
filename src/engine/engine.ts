@@ -58,7 +58,10 @@ export { NO_PATHS, PATHS, pathLine, pathOpen, pathReadout, pathsOf, type PathId,
 export { levelIn, TOP_LEVEL, warmthAt, warmthOf, type Warmth } from './warmth';
 export { byKey, fallen, fallsIn, front, frontWord, hiveFront, hiveFrontOf, notches, shellRecovery, type FrontWord } from './front';
 export { strikeOrder, strikePlan, struckIn, type Sights, type Edge, type FrontStrike, type StrikePlan } from './strike';
-export { edgeCap, demonAt, demonsOf, buerOf, type DemonKind } from './demons';
+export { edgeCap, demonAt, demonsOf, demonSites, demonsFilled, buerOf, type DemonKind, type DemonSite } from './demons';
+export { REACHING, chilledBy, thinnedBy, robbedBy, thrownBy, sendersOf, wallsCapOn, type Sender } from './demon-rules';
+export { demonReading, demonReadings, type DemonReading } from './demon-readouts';
+export { levelsNow } from './talisman-rules';
 export { affects, attackers, related } from './affects';
 export { permits, waitsFor, type Intent, type Permit, type Wait } from './permits';
 export { almanac, almanacNow, dayView, type Almanac, type AlmanacDay, type AlmanacHabit, type AlmanacRow, type AlmanacStats, type DayBlock, type DayView, type LocalDay } from './almanac';

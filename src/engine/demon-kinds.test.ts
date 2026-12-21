@@ -1,0 +1,186 @@
+/**
+ * The shells' demons (spec 02, The shells' demons; #454): each kind's rule
+ * met as a player meets it, on the shell that first stands it, through the
+ * engine's readouts. The sites are a draft the author may move, so each test
+ * finds its demon on her list rather than naming its cell.
+ */
+import { describe, expect, it } from 'vitest';
+import { advance, alarm, alarmReadout, demonReading, demonsOf, demonSites, depthOf, distance, frontWalls, harvestOrderOf, HEART, heartOf, hiveFront, initialState, levelsNow, neighbours, reportStart, shellById, thinnedBy, TUNING, wallsCapOn, warmth, warmthAt, type DemonKind, type GameState } from './engine';
+import { alsoHeld } from './ground.test-helper';
+import { harvestOrder } from './hive';
+import type { ShellId } from './shells';
+
+/** Her first demon of `kind` standing in the first Aeon's fill. */
+const first = (id: ShellId, kind: DemonKind): string => Object.entries(demonsOf(shellById(id))).find(([, k]) => k === kind)![0];
+
+/** The cells along the ground from the hive's first ground to `key`, each one shallower than the next (ties by key), `key` left out. */
+function pathTo(id: ShellId, key: string): string[] {
+  const shell = shellById(id);
+  const out: string[] = [];
+  for (let k = key; depthOf(shell, k) > 2; ) {
+    k = neighbours(shell, k)
+      .filter((n) => depthOf(shell, n) === depthOf(shell, k) - 1)
+      .sort()[0]!;
+    out.unshift(k);
+  }
+  return out;
+}
+
+/** A fresh attempt on `id` with the way to `key` held as far as `away` cells from it. */
+const near = (id: ShellId, key: string, away: number): GameState => {
+  const way = pathTo(id, key);
+  return alsoHeld(initialState(5, id), ...way.slice(0, way.length + 1 - away));
+};
+
+/** `state` with every held cell's yield 1 but `key`'s, a ×4 deposit, spread by hand: deposits are rolled. */
+const onlyDeposit = (state: GameState, key: string): GameState => ({
+  ...state,
+  map: { ...state.map, cells: Object.fromEntries(Object.entries(state.map.cells).map(([k, c]) => [k, c.side === 'hive' || k === key ? { ...c, yield: k === key ? 4 : 1 } : c])) as GameState['map']['cells'] },
+});
+
+/** `state` in a breather that began now. */
+const breathing = (state: GameState): GameState => ({ ...state, session: { ...state.session, mode: 'breather', from: reportStart(state) }, breather: { length: 900, elapsed: 0 } });
+
+describe('each planet\'s shell stands her own demon in the first Aeon\'s fill (spec 02, The shells\' demons)', () => {
+  it('Vepar on Gamaliel, Amdusias on Samael, Valefor on A\'arab Zaraq, Focalor on Thagirion, Halphas on Golachab, Raum on Gha\'agsheblah', () => {
+    const own: [ShellId, DemonKind][] = [['gamaliel', 'vepar'], ['samael', 'amdusias'], ['aarab-zaraq', 'valefor'], ['thagirion', 'focalor'], ['golachab', 'halphas'], ['ghagsheblah', 'raum']];
+    for (const [id, kind] of own) expect(Object.values(demonsOf(shellById(id))), id).toContain(kind);
+  });
+
+  it('meets no kind before her own shell, Vinea none in a first fill, and draws each list as the first fill and twelve more', () => {
+    const order: DemonKind[] = ['vepar', 'amdusias', 'valefor', 'focalor', 'halphas', 'raum'];
+    const ids: ShellId[] = ['gamaliel', 'samael', 'aarab-zaraq', 'thagirion', 'golachab', 'ghagsheblah'];
+    ids.forEach((id, place) => {
+      const shell = shellById(id);
+      const met = new Set<DemonKind>(['malphas', 'bael', 'buer', ...order.slice(0, place + 1)]);
+      expect(Object.values(demonsOf(shell)).filter((k) => !met.has(k)), id).toEqual([]);
+      expect(demonSites(shell).length - Object.keys(demonsOf(shell)).length, id).toBe(12);
+      expect(demonSites(shell).filter((d) => !met.has(d.kind) && d.kind !== 'vinea'), id).toEqual([]);
+    });
+    // Propylaia's and Lilith's lists are their demons as played.
+    expect(demonSites(shellById('lilith')).map((d) => d.cell)).toEqual(['6,0', '8,0', '10,0', '11,-1']);
+  });
+});
+
+describe('Focalor (on the hive\'s ground near it)', () => {
+  const focalor = first('thagirion', 'focalor');
+  const carry = TUNING.levels.carry[0]!;
+
+  it('the hive\'s cells within two of it lose warmth twice as fast while it stands, and taking it ends it', () => {
+    const s = near('thagirion', focalor, 1);
+    const way = pathTo('thagirion', focalor);
+    const step = (state: GameState, key: string): number => warmthAt(warmth(state), key) / warmthAt(warmth(state), warmth(state).from.get(key)!);
+    expect(step(s, way.at(-1)!)).toBeCloseTo(1 - 2 * (1 - carry), 6);
+    expect(step(s, way[0]!)).toBeCloseTo(carry, 6);
+    expect(step(alsoHeld(s, focalor), way.at(-1)!)).toBeCloseTo(carry, 6);
+  });
+});
+
+describe('Valefor (reaching)', () => {
+  const valefor = first('aarab-zaraq', 'valefor');
+  const deposit = pathTo('aarab-zaraq', valefor)[2]!;
+  const worth = (s: GameState): number => harvestOrderOf(s).find((w) => w.key === deposit)!.worth;
+
+  it('sleeps until the hive\'s front comes within three cells, then the held deposit nearest it gives half its honey', () => {
+    const asleep = onlyDeposit(near('aarab-zaraq', valefor, 4), deposit);
+    const awake = onlyDeposit(near('aarab-zaraq', valefor, 3), deposit);
+    expect(demonReading(asleep, valefor)).toMatchObject({ kind: 'valefor', sleeps: true, awake: false, picks: null });
+    expect(demonReading(awake, valefor)).toMatchObject({ awake: true, picks: deposit });
+    expect(worth(awake) / worth(asleep)).toBeCloseTo(TUNING.demons.valefor, 6);
+    expect(worth(onlyDeposit(alsoHeld(awake, valefor), deposit))).toBeCloseTo(worth(asleep), 6);
+  });
+
+  it('two Valefors picking one deposit take half of it once (stacking)', () => {
+    const golachab = shellById('golachab');
+    const twice = { ...golachab, formation: { ...golachab.formation, demons: [{ cell: '5,4', kind: 'valefor' as const }, { cell: '5,3', kind: 'valefor' as const }], filled: 2 } };
+    const s = initialState(5, 'golachab');
+    const cells = { ...s.map.cells, '4,2': { ...s.map.cells['4,2']!, side: 'hive' as const, yield: 4 as const }, '4,3': { ...s.map.cells['4,3']!, side: 'hive' as const, yield: 1 as const } };
+    const once = { ...golachab, formation: { ...twice.formation, filled: 1 } };
+    const at = (shell: typeof golachab): number => harvestOrder(shell, cells, {}, { harvest: 1, deposits: 1 }, {}, {}).find((w) => w.key === '4,2')!.worth;
+    expect(at(twice)).toBeCloseTo(at(once), 6);
+    expect(at(once)).toBeCloseTo(4 * TUNING.demons.valefor, 6);
+  });
+});
+
+describe('Raum (reaching)', () => {
+  const raum = first('ghagsheblah', 'raum');
+  const built = (s: GameState): GameState => ({ ...s, buildings: { '1,0': 'nursery', '0,1': 'lodge' }, buildingLevels: { '1,0': { level: 2, work: 0 }, '0,1': { level: 1, work: 0 } } });
+
+  it('once awake, the hive\'s building nearest it counts one level lower, one at level 1 standing idle', () => {
+    const asleep = built(near('ghagsheblah', raum, 4));
+    const awake = built(near('ghagsheblah', raum, 3));
+    expect(levelsNow(asleep)['1,0']!.level).toBe(2);
+    expect(levelsNow(awake)['1,0']!.level).toBe(1);
+    expect(levelsNow(awake)['0,1']!.level).toBe(1);
+    expect(demonReading(awake, raum)?.picks).toBe('1,0');
+    const lodgeNearer: GameState = { ...awake, buildings: { '1,0': 'lodge', '1,-1': 'nursery' }, buildingLevels: { '1,0': { level: 1, work: 0 }, '1,-1': { level: 2, work: 0 } } };
+    expect(levelsNow(lodgeNearer)[demonReading(lodgeNearer, raum)!.picks!]!.level).toBe(0);
+  });
+});
+
+describe('Amdusias (on her own ground)', () => {
+  const amdusias = first('samael', 'amdusias');
+  const shell = shellById('samael');
+
+  it('taking a cell of hers within two of it raises her alarm one step more, ended by taking it', () => {
+    const way = pathTo('samael', amdusias);
+    const s = near('samael', amdusias, 1);
+    const p = way.at(-1)!;
+    const heart = heartOf(shell);
+    // A cell beside the last held one, within two of Amdusias, no nearer her heart: only Amdusias moves her alarm.
+    const side = neighbours(shell, p).find((n) => s.map.cells[n]!.side === 'shell' && n !== amdusias && distance(shell, n, amdusias) <= 2 && distance(shell, n, heart) >= distance(shell, p, heart))!;
+    expect(alarm(alsoHeld(s, side)) - alarm(s)).toBe(1);
+    const taken = alsoHeld(s, amdusias);
+    expect(alarm(alsoHeld(taken, side)) - alarm(taken)).toBe(0);
+  });
+});
+
+describe('Halphas and Vepar (reaching): husks of their own', () => {
+  const halphas = first('golachab', 'halphas');
+  const vepar = first('gamaliel', 'vepar');
+  /** `state` with the demon on `key` due to send at once, spread by hand. */
+  const due = (s: GameState, key: string): GameState => ({ ...s, husks: { ...s.husks, demons: { [key]: 1 } } });
+  const nearestFront = (s: GameState, key: string): string => {
+    const shell = shellById(s.ladder.shell);
+    return hiveFront(s).filter((k) => k !== HEART).sort((a, b) => distance(shell, a, key) - distance(shell, b, key) || (a < b ? -1 : 1))[0]!;
+  };
+
+  it('a Halphas sleeps until the front comes within three cells; awake, it sends at the front\'s cell nearest it, from its own cell, half as often as her heart', () => {
+    const asleep = near('golachab', halphas, 4);
+    const awake = near('golachab', halphas, 3);
+    expect(demonReading(asleep, halphas)?.awake).toBe(false);
+    expect(advance(due(asleep, halphas), 1, 'focus').husks.flying.filter((h) => h.from !== undefined)).toEqual([]);
+    const sent = advance(due(awake, halphas), 1, 'focus');
+    expect(sent.husks.flying.filter((h) => h.from === halphas).map((h) => h.target)).toEqual([nearestFront(awake, halphas)]);
+    expect(sent.husks.demons[halphas]).toBeCloseTo(2 * alarmReadout(awake)!.every, 6);
+    // Taken, it sends no more.
+    const taken = alsoHeld(awake, halphas);
+    expect(advance(due(taken, halphas), 1, 'focus').husks.flying.filter((h) => h.from !== undefined)).toEqual([]);
+  });
+
+  it('a Vepar sends at the front\'s cell nearest it in a breather, however far it stands, and never outside one', () => {
+    const s = initialState(5, 'gamaliel');
+    expect(demonReading(s, vepar)?.awake).toBe(false);
+    expect(advance(due(s, vepar), 1, 'focus').husks.flying.filter((h) => h.from !== undefined)).toEqual([]);
+    const sent = advance(due(breathing(s), vepar), 1, 'breather');
+    expect(sent.husks.flying.filter((h) => h.from === vepar).map((h) => h.target)).toEqual([nearestFront(s, vepar)]);
+  });
+});
+
+describe('Vinea (on the hive\'s ground near it)', () => {
+  it('the hive\'s cells within two of it hold one wall fewer, never fewer than one', () => {
+    // Golachab's list stands Vinea past the first fill: stood here as a later Aeon would.
+    const golachab = shellById('golachab');
+    const vinea = demonSites(golachab).find((d) => d.kind === 'vinea')!.cell;
+    const all = { ...golachab, formation: { ...golachab.formation, filled: demonSites(golachab).length } };
+    const s = initialState(5, 'golachab');
+    const beside = neighbours(golachab, vinea)[0]!;
+    const cells = { ...s.map.cells, [beside]: { ...s.map.cells[beside]!, side: 'hive' as const } };
+    const thinned = thinnedBy(all, cells);
+    expect(thinned.has(beside)).toBe(true);
+    expect(thinned.has('1,0')).toBe(false);
+    expect([wallsCapOn(4, thinned, beside), wallsCapOn(1, thinned, beside), wallsCapOn(4, thinned, '1,0')]).toEqual([3, 1, 4]);
+    // Where none stands, every cell of the front holds what a cell holds.
+    expect(new Set(frontWalls(s).map((w) => w.holds)).size).toBe(1);
+  });
+});

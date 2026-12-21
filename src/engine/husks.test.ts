@@ -68,7 +68,7 @@ describe('her husks (spec 02, Push back, Husks)', () => {
     expect(beside.length).toBeGreaterThan(0);
     for (const k of beside) expect(s.walls[k]).toEqual({ wax: 300, scaffolds: 3 });
     expect(s.walls[HEART]).toBeUndefined();
-    expect(s.husks).toEqual({ next: 240, flying: [] });
+    expect(s.husks).toEqual({ next: 240, flying: [], demons: {} });
   });
 
   it('sends the first after 240 s toward the cell nearest her heart (all hold as much wax), which it strikes 2 s a cell of the way later, emptying its outermost wall', () => {

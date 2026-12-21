@@ -23,8 +23,8 @@ export interface Formation {
   readonly filled?: number;
 }
 
-/** A demon's kind (GLOSSARY.md, Demon): Malphas holds harder, Bael lets fewer soldiers strike into it, Buer quickens the recovery of her cells beside it. */
-export type DemonKind = 'malphas' | 'bael' | 'buer';
+/** A demon's kind (GLOSSARY.md, Demon; spec 02, The shells' demons): Malphas, Bael and Buer, which any shell may hold, and the seven planets' shells' own, Vepar, Amdusias, Valefor, Focalor, Halphas, Raum and Vinea. */
+export type DemonKind = 'malphas' | 'bael' | 'buer' | 'vepar' | 'amdusias' | 'valefor' | 'focalor' | 'halphas' | 'raum' | 'vinea';
 
 /** A demon site: a cell of her formation and the kind of demon that stands there once its place in the list is filled. */
 export interface DemonSite {
