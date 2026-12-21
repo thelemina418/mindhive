@@ -15,7 +15,8 @@
  * against how many may, and the time to her next husk.
  * Clicking a cell selects it for the Inspector (or ends a building's move,
  * `onCell`): a full ink outline. In tending a drag that starts on a building
- * or site carries it to the cell it is let go on (`carries`, `onCarry`); one
+ * or site, or else a talisman, carries it to the cell it is let go on
+ * (`carries`, `onCarry`); one
  * that starts on the hive's ground beside hers draws the beeline through
  * her cells it passes over, drawn as it goes (`trace`, `tracing`); a drag
  * anywhere else pans. Pointing at a cell with a mouse previews it

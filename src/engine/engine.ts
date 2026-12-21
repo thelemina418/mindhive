@@ -51,7 +51,7 @@ export { bees, buildersNow, cellHoneyRate, harvestOrderOf, hatchingNow, honeyRat
 export { casteReadout, cellRoom, edgesOf, mayMoveBees, mayWant, room, showsNurses, wantOf, wholeBees, type CasteReadout, type Room } from './caste-mix';
 export { nextBee, type NextBee } from './next-bee';
 export { combAsksOn, combLine, combOf, combsHeld, heldDeposit, mayRaiseComb } from './combs';
-export { areaOf, liftTalisman, mayArmTalisman, talismanEffect, talismanRule, mayLiftTalisman, mayMoveTalisman, mayPlaceTalisman, talismanPoints, talismanReadout, talismansInHand, talismansAt, talismansOn, type TalismanReadout } from './talismans';
+export { areaOf, liftTalisman, mayArmTalisman, talismanEffect, talismanRule, mayLiftTalisman, mayMoveTalisman, mayPlaceTalisman, talismanPoints, talismanReadout, talismansInHand, talismansAt, talismansOn, talismanOnTop, type TalismanReadout } from './talismans';
 export { combAsks, combHoney, combRoom } from './comb-levels';
 export { dreaming, picked, regnumMilestone, sunHabitSeconds, VIRTUES, virtueLine, virtueOfShell, virtueRank, virtueReadout, virtuesOf, type VirtueId, type VirtueReadout, type Virtues } from './virtues';
 export { NO_PATHS, PATHS, pathLine, pathOpen, pathReadout, pathsOf, type PathId, type PathReadout, type Paths } from './paths';

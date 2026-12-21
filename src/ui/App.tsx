@@ -8,6 +8,7 @@ import { cancelPick, clickCell, disarmOnEscape, Inspector, type Charm, type Pick
 import { sender } from './send';
 import { ShellMap } from './ShellMap';
 import { traceOver, tracesFrom, type Tracing } from './tracing';
+import { carryFrom } from './carrying';
 import { FIT, type Viewport } from './viewport';
 import { pointedCell, usePointing } from './pointing';
 import { localDayKey } from './host';
@@ -204,7 +205,7 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves, h
         // The hive screen's frame (#301, #368): the map at the left with the Inspector's block in the band under it, the column its fixed width at the right.
         <div class="frame">
           <main class="hive">
-            {/* In tending a drag carries a building or site to any cell that would take it (spec 04, Placement and sites), or draws the beeline from the hive's ground across hers (spec 04, The beeline); a drag elsewhere pans. */}
+            {/* In tending a drag carries a building or site to any cell that would take it (spec 04, Placement and sites), else a talisman to another held cell (spec 07, Talismans), or draws the beeline from the hive's ground across hers (spec 04, The beeline); a drag elsewhere pans. */}
             <ShellMap
               state={s}
               selected={selected}
@@ -215,9 +216,11 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves, h
               armed={armed.value}
               charmed={charm.value !== null}
               onCell={(key) => clickCell(s, key, picks, selected, dispatch, now)}
-              carries={(key) => Object.keys(s.map.cells).some((to) => permits(s, { type: 'moveBuilding', from: key, to }) === true)}
+              carries={(key) => carryFrom(s, key) !== null}
               onCarry={(from, to) => {
-                send({ type: 'moveBuilding', from, to });
+                const move = carryFrom(s, from)?.(to);
+                if (move === undefined || permits(s, move) !== true) return;
+                send(move);
                 selected.value = to;
               }}
               tracing={tracing.value}
