@@ -42,3 +42,23 @@ describe('version 29 of the save: talismans placed (spec 07, Talismans; #445)', 
     }
   });
 });
+
+describe('the 2-point and 3-point talismans in the save (spec 07, #428, #433; #446)', () => {
+  /** ♂ at level 8 (23h): three points. */
+  const marsAt8 = (): GameState => ({ ...habited(), planetTime: { Mars: 23 * 3600 } });
+
+  it('round-trips a 2-point and a 3-point talisman, with no new version', () => {
+    const store = createSaveStore(fakeStorage());
+    const two = acted(marsAt8(), { type: 'placeTalisman', planet: 'Mars', cell: HEART, points: 2, at: 0 });
+    const three = acted(marsAt8(), { type: 'placeTalisman', planet: 'Mars', cell: HEART, points: 3, at: 0 });
+    for (const state of [two, three]) expect(store.importText(store.exportText(state))).toEqual({ ok: true, state });
+  });
+
+  it('refuses a talisman of 4 points, or two 3-point ones of a planet', () => {
+    const store = createSaveStore(fakeStorage());
+    const sun = { ...habited(), planetTime: { Sun: 2000 * 3600 } };
+    for (const talismans of [[{ planet: 'Sun', cell: HEART, points: 4 }], [{ planet: 'Sun', cell: HEART, points: 3 }, { planet: 'Sun', cell: '1,0', points: 3 }]]) {
+      expect(store.importText(store.exportText({ ...sun, talismans } as unknown as GameState)).ok).toBe(false);
+    }
+  });
+});

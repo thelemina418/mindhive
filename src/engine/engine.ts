@@ -175,11 +175,11 @@ export function apply(state: GameState, action: Action): GameState {
     case 'raiseComb':
       return raiseComb(state, action.cell);
     case 'placeTalisman':
-      return placeTalisman(state, action.planet, action.cell);
+      return placeTalisman(state, action.planet, action.cell, action.points);
     case 'moveTalisman':
-      return moveTalisman(state, action.planet, action.from, action.to);
+      return moveTalisman(state, action.planet, action.from, action.to, action.points);
     case 'liftTalisman':
-      return liftTalisman(state, action.planet, action.cell);
+      return liftTalisman(state, action.planet, action.cell, action.points);
     case 'setTraining':
       return setTraining(state, action.on);
     case 'setKeep':

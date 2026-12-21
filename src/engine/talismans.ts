@@ -14,6 +14,7 @@ import { PLANETS, type Planet } from './planets';
 import { shellOf, type Shell } from './shells';
 import { TUNING } from './tuning';
 import type { GameState, Talisman } from './state';
+import type { TalismanPoints } from './hive-state';
 
 /** The talisman points a planet at `level` grants: `talismans.first` gives the first, then one each `talismans.every` levels (2, 5, 8, 11…). */
 export const pointsAt = (level: number): number => (level < TUNING.talismans.first ? 0 : 1 + Math.floor((level - TUNING.talismans.first) / TUNING.talismans.every));
@@ -37,29 +38,38 @@ export const talismansOn = (talismans: readonly Talisman[], cell: string): Talis
 /** Whether a talisman may stand on `cell`: a cell the hive holds, with a building or without, never hers. */
 const holdable = (state: Pick<GameState, 'map'>, cell: string): boolean => state.map.cells[cell]?.side === 'hive';
 
-/** Whether a 1-point talisman of `planet` may be placed on `cell`: a point in hand, and a held cell. */
-export const mayPlaceTalisman = (state: GameState, planet: Planet, cell: string): boolean => talismansInHand(state, planet) >= 1 && holdable(state, cell);
+/** Whether a talisman of `planet` costing `points` may be placed on `cell`: the points in hand, a held cell, and for a 3-point one none of the planet's placed yet (one a planet, #433). */
+export const mayPlaceTalisman = (state: GameState, planet: Planet, cell: string, points: TalismanPoints = 1): boolean =>
+  talismansInHand(state, planet) >= points && holdable(state, cell) && (points < 3 || !state.talismans.some((t) => t.planet === planet && t.points === 3));
 
-/** `state` with a 1-point talisman of `planet` placed on `cell`. */
-export const placeTalisman = (state: GameState, planet: Planet, cell: string): GameState => ({ ...state, talismans: [...state.talismans, { planet, cell, points: 1 }] });
+/** `state` with a talisman of `planet` costing `points` placed on `cell`. */
+export const placeTalisman = (state: GameState, planet: Planet, cell: string, points: TalismanPoints = 1): GameState => ({ ...state, talismans: [...state.talismans, { planet, cell, points }] });
 
-/** Whether a talisman of `planet` stands on `cell`, to lift or move. */
-export const mayLiftTalisman = (state: Pick<GameState, 'talismans'>, planet: Planet, cell: string): boolean => state.talismans.some((t) => t.planet === planet && t.cell === cell);
+/** The first of `planet`'s talismans on `cell` in `talismans`, of `points` where named: -1 with none. */
+const indexOf = (talismans: readonly Talisman[], planet: Planet, cell: string, points?: TalismanPoints): number =>
+  talismans.findIndex((t) => t.planet === planet && t.cell === cell && (points === undefined || t.points === points));
 
-/** `talismans` with one of `planet`'s on `cell` taken off. */
-const without = (talismans: readonly Talisman[], planet: Planet, cell: string): Talisman[] => {
-  const i = talismans.findIndex((t) => t.planet === planet && t.cell === cell);
-  return i < 0 ? [...talismans] : [...talismans.slice(0, i), ...talismans.slice(i + 1)];
+/** Whether a talisman of `planet` (of `points`, where named) stands on `cell`, to lift or move. */
+export const mayLiftTalisman = (state: Pick<GameState, 'talismans'>, planet: Planet, cell: string, points?: TalismanPoints): boolean => indexOf(state.talismans, planet, cell, points) >= 0;
+
+/** `talismans` with one of `planet`'s on `cell` (of `points`, where named) taken off, and the one taken. */
+const without = (talismans: readonly Talisman[], planet: Planet, cell: string, points?: TalismanPoints): { rest: Talisman[]; gone: Talisman | null } => {
+  const i = indexOf(talismans, planet, cell, points);
+  return i < 0 ? { rest: [...talismans], gone: null } : { rest: [...talismans.slice(0, i), ...talismans.slice(i + 1)], gone: talismans[i]! };
 };
 
-/** `state` with one of `planet`'s talismans on `cell` back in its planet's hand. */
-export const liftTalisman = (state: GameState, planet: Planet, cell: string): GameState => ({ ...state, talismans: without(state.talismans, planet, cell) });
+/** `state` with one of `planet`'s talismans on `cell` (of `points`, where named) back in its planet's hand. */
+export const liftTalisman = (state: GameState, planet: Planet, cell: string, points?: TalismanPoints): GameState => ({ ...state, talismans: without(state.talismans, planet, cell, points).rest });
 
-/** Whether one of `planet`'s talismans on `from` may move to `to`: one stands there, and `to` is another held cell. */
-export const mayMoveTalisman = (state: GameState, planet: Planet, from: string, to: string): boolean => from !== to && mayLiftTalisman(state, planet, from) && holdable(state, to);
+/** Whether one of `planet`'s talismans (of `points`, where named) on `from` may move to `to`: one stands there, and `to` is another held cell. */
+export const mayMoveTalisman = (state: GameState, planet: Planet, from: string, to: string, points?: TalismanPoints): boolean =>
+  from !== to && mayLiftTalisman(state, planet, from, points) && holdable(state, to);
 
-/** `state` with one of `planet`'s talismans moved from `from` to `to`, at no cost. */
-export const moveTalisman = (state: GameState, planet: Planet, from: string, to: string): GameState => ({ ...state, talismans: [...without(state.talismans, planet, from), { planet, cell: to, points: 1 }] });
+/** `state` with one of `planet`'s talismans (of `points`, where named) moved from `from` to `to`, at no cost, keeping its points. */
+export const moveTalisman = (state: GameState, planet: Planet, from: string, to: string, points?: TalismanPoints): GameState => {
+  const { rest, gone } = without(state.talismans, planet, from, points);
+  return gone === null ? state : { ...state, talismans: [...rest, { ...gone, cell: to }] };
+};
 
 /** `talismans` with every one on `cell` gone back to its planet: her husk took the cell. */
 export const lostWith = (talismans: readonly Talisman[], cell: string): readonly Talisman[] => (talismans.some((t) => t.cell === cell) ? talismans.filter((t) => t.cell !== cell) : talismans);
@@ -67,19 +77,27 @@ export const lostWith = (talismans: readonly Talisman[], cell: string): readonly
 /** The area a talisman on `cell` acts on: its cell and the cells beside it. */
 export const areaOf = (shell: Shell, cell: string): string[] => [cell, ...neighbours(shell, cell)];
 
-/** How many of `planet`'s 1-point talismans reach each cell: one for each whose area holds it, stacking. */
-export function reachOf(shell: Shell, talismans: readonly Talisman[], planet: Planet): ReadonlyMap<string, number> {
+/** How many of `planet`'s 1-point talismans reach each cell, each counted × `weight` (1 when absent): one for each whose area holds it, stacking. A 2-point or 3-point talisman is a rule, not a step, and counts none (#428, #433). */
+export function reachOf(shell: Shell, talismans: readonly Talisman[], planet: Planet, weight: (t: Talisman) => number = () => 1): ReadonlyMap<string, number> {
   const out = new Map<string, number>();
-  for (const t of talismans) if (t.planet === planet) for (const k of areaOf(shell, t.cell)) out.set(k, (out.get(k) ?? 0) + t.points);
+  for (const t of talismans) if (t.planet === planet && t.points === 1) for (const k of areaOf(shell, t.cell)) out.set(k, (out.get(k) ?? 0) + weight(t));
   return out;
 }
 
 /** One talisman's step for `planet`: `talismans.step` × its blessing's step, × `own` in its habit's session (ADR 0022, 0029). */
 export const talismanStep = (state: Partial<Pick<GameState, 'session' | 'habits'>>, planet: Planet): number => TUNING.blessings[planet] * TUNING.talismans.step * ownFactor(state, planet);
 
-/** For each cell, the factor `planet`'s talismans give its rate there: `1 + step × talismans reaching it` (1 where none reach). */
+/** What each of `talismans` counts for as a step now: in a breather, one of another planet standing on or beside ☽'s 3-point talisman acts by `TUNING.somnium` (spec 07, #433, whether or not the hive holds Somnium); else 1. */
+export function dreamWeight(shell: Shell, talismans: readonly Talisman[], session?: Pick<GameState, 'session'>['session']): (t: Talisman) => number {
+  if (session?.mode !== 'breather') return () => 1;
+  const dream = new Set(talismans.filter((t) => t.planet === 'Moon' && t.points === 3).flatMap((t) => areaOf(shell, t.cell)));
+  return (t) => (t.planet !== 'Moon' && dream.has(t.cell) ? TUNING.somnium : 1);
+}
+
+/** For each cell, the factor `planet`'s talismans give its rate there: `1 + step × talismans reaching it` (1 where none reach), those beside ☽'s 3-point one counted by Somnium's factor in a breather. */
 export function talismanFactors(state: Pick<GameState, 'talismans' | 'ladder' | 'map'> & Partial<Pick<GameState, 'session' | 'habits'>>, planet: Planet, talismans = state.talismans): (key: string) => number {
-  const reach = reachOf(shellOf(state), talismans, planet);
+  const shell = shellOf(state);
+  const reach = reachOf(shell, talismans, planet, dreamWeight(shell, talismans, state.session));
   if (reach.size === 0) return () => 1;
   const step = talismanStep(state, planet);
   return (key) => 1 + step * (reach.get(key) ?? 0);

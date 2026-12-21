@@ -6,19 +6,23 @@
  * steps them; the readouts read them. Pure.
  */
 import { gte, sub, type Num } from './num';
-import { depthOf, distance, heartOf, HEART, type Cell } from './map';
+import { depthOf, distance, heartOf, HEART, neighbours, type Cell } from './map';
 import { byKey, hiveFrontOf } from './front';
 import { levelsOf } from './buildings';
 import { TUNING, type Husks } from './tuning';
 import { warmthAt, type Warmth } from './warmth';
 import type { Shell } from './shells';
 import { vowAlarm } from './vows';
+import type { Rules } from './talisman-rules';
 import type { BuildingLevels, Buildings, CellWalls, HerHusks, Vows, Walls, Want } from './state';
 
 type Cells = Readonly<Record<string, Cell>>;
 
 /** Float error a wall forgives: wax a hair short of a wall's worth, by sums of laying, counts as full. */
 const SLACK = 1e-9;
+
+/** No cell. */
+const NONE: ReadonlySet<string> = new Set();
 
 /** A cell with no walls. */
 export const NO_WALLS: Walls = { wax: 0, scaffolds: 0 };
@@ -53,13 +57,14 @@ export const alarmSteps = (cells: number, step: number): number => Math.floor(Ma
  * come nearer her heart, along the ground, than it began (one cell without
  * ☿'s blessing), starting `vowAlarm` steps higher under Vigil (spec 06, Vows
  * in levels); it falls only when she takes that ground back, since it is
- * read from the ground held. A shell that sends no husks has none.
+ * read from the ground held. The cells beside ☿'s 2-point talismans
+ * (`quiet`, spec 07, #428) count for none. A shell that sends no husks has none.
  */
-export function alarmOf(shell: Shell, cells: Cells, vows: Vows, step = 1): number {
+export function alarmOf(shell: Shell, cells: Cells, vows: Vows, step = 1, quiet: ReadonlySet<string> = NONE): number {
   if (shell.husks === null) return 0;
   const heart = heartOf(shell);
   let nearest = Infinity;
-  for (const [key, cell] of Object.entries(cells)) if (cell.side === 'hive' && key !== heart) nearest = Math.min(nearest, distance(shell, key, heart));
+  for (const [key, cell] of Object.entries(cells)) if (cell.side === 'hive' && key !== heart && !quiet.has(key)) nearest = Math.min(nearest, distance(shell, key, heart));
   return alarmSteps(startToHer(shell) - nearest, step) + vowAlarm(vows);
 }
 
@@ -95,6 +100,29 @@ export const byWax = (shell: Shell, cells: Cells, walls: CellWalls): string[] =>
 
 /** The hive's cells of the front a husk may strike, in no order: every held cell beside hers but the Heart. */
 export const struckable = (shell: Shell, cells: Cells): string[] => hiveFrontOf(shell, cells).filter((k) => k !== HEART);
+
+/** What her husks answer to among the talismans' rules (`talisman-rules.ts`). */
+export type HuskRules = Pick<Rules, 'passed' | 'lures' | 'kept' | 'shields'>;
+
+/**
+ * `keys` in the order her husks strike them under `rules` (spec 07, #428,
+ * #433): in a breather they pass over ☽'s 2-point talismans' areas, unless
+ * every cell is in one; ☿'s 3-point talisman's cell first, wherever it
+ * stands; then by wax (`byWaxIn`).
+ */
+export function huskOrder(shell: Shell, keys: readonly string[], walls: CellWalls, rules: HuskRules): string[] {
+  const outside = keys.filter((k) => !rules.passed.has(k));
+  const order = byWaxIn(shell, outside.length > 0 ? outside : keys, walls);
+  const lures = rules.lures.filter((k) => order.includes(k));
+  return lures.length === 0 ? order : [...lures, ...order.filter((k) => !lures.includes(k))];
+}
+
+/** Where a husk taking `hit` that arrives at `key` strikes and the walls it leaves there (`struckWalls`): ♄'s 3-point talisman's cell beside `key` first while its wax covers `hit` (ties by key), and a wall emptied in ♄'s 2-point area keeping its scaffold (spec 07, #428, #433). */
+export function huskStrike(shell: Shell, walls: CellWalls, key: string, hit: number, rules: HuskRules): { on: string; left: Walls | null } {
+  const beside = neighbours(shell, key);
+  const on = rules.shields.find((s) => s !== key && beside.includes(s) && wallsOn(walls, s).wax >= hit) ?? key;
+  return { on, left: struckWalls(wallsOn(walls, on), hit, rules.kept.has(on)) };
+}
 
 /** `keys` in the order a husk strikes them (`byWax`). */
 export function byWaxIn(shell: Shell, keys: readonly string[], walls: CellWalls): string[] {
@@ -181,9 +209,9 @@ export function flown(shell: Shell, husks: HerHusks, table: Husks, alarm: number
   return { husks: { next, flying: moved.filter((h) => h.left > 0) }, arriving: moved.filter((h) => h.left <= 0).map((h) => h.target) };
 }
 
-/** A cell's walls once a husk taking `hit` strikes it: the wax lost from its outermost wall inward, each wall left empty losing its scaffold; null when it had less than `hit`, and is hers again. */
-export function struckWalls(w: Walls, hit: number): Walls | null {
+/** A cell's walls once a husk taking `hit` strikes it: the wax lost from its outermost wall inward, each wall left empty losing its scaffold unless `keep` (♄'s 2-point talisman); null when it had less than `hit`, and is hers again. */
+export function struckWalls(w: Walls, hit: number, keep = false): Walls | null {
   if (w.wax < hit) return null;
   const wax = w.wax - hit;
-  return { wax, scaffolds: Math.min(w.scaffolds, Math.ceil(wax / TUNING.wax.wall - SLACK)) };
+  return { wax, scaffolds: keep ? w.scaffolds : Math.min(w.scaffolds, Math.ceil(wax / TUNING.wax.wall - SLACK)) };
 }

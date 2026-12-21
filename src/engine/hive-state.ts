@@ -43,11 +43,14 @@ export type TemenosMark = 'unspent' | 'spent' | 'none';
 /** Each held deposit's comb level (spec 04, Combs and propolis), by key: a deposit not listed is at level 0. Kept beside the map, so a cell she takes back keeps its comb for when the hive retakes it. */
 export type Combs = Readonly<Record<string, number>>;
 
-/** A talisman placed (spec 07, Talismans; ADR 0029): its planet, the held cell it stands on and the points it cost (only the 1-point talismans are built, #445). */
+/** What a talisman costs (spec 07): 1 point a step on its area, 2 a rule on its area (#428), 3 a landmark the rest of the game answers to (#433). */
+export type TalismanPoints = 1 | 2 | 3;
+
+/** A talisman placed (spec 07, Talismans; ADR 0029): its planet, the held cell it stands on and the points it cost. */
 export interface Talisman {
   readonly planet: Planet;
   readonly cell: string;
-  readonly points: 1;
+  readonly points: TalismanPoints;
 }
 
 /** A count for each kind: deployments, or buildings lost. */

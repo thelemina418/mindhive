@@ -306,6 +306,8 @@ export const TUNING = {
   ] as readonly Option[],
   /** A blessing's step, and its talismans', × this during a focus session of its planet's habit (ADR 0022, *provisional*). */
   own: 1.5,
+  /** Somnium's factor (spec 06, The spheres' virtues, *proposed*): a blessing it picks, and that planet's talismans, act at `1 + step × somnium × level` through a breather. Not yet a virtue; ☽'s 3-point talisman reads it (spec 07, #433). */
+  somnium: 3,
   /**
    * The blessings (spec 07, Settled): each planet's factor is
    * `1 + step × level` on the one rate it acts on (`blessings.ts`).

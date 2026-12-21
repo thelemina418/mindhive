@@ -37,7 +37,7 @@ import { swayOf, type Sway } from './sway';
 import { lostWith } from './talismans';
 import { optionsHeld } from './options';
 import { builderWork, honeyPerWorker, strikePerSoldier, waxPerWorker } from './strength';
-import { alarmOf, byWaxIn, chandleryLevels, flown, huskTakes, laid, layersIn, layersOn, scaffolded, struckable, struckWalls, takenWalls, wallsCap, wallsKept, wallsOn, waxGained, type Laying } from './husks';
+import { alarmOf, chandleryLevels, flown, huskOrder, huskStrike, huskTakes, laid, layersIn, layersOn, scaffolded, struckable, takenWalls, wallsCap, wallsKept, wallsOn, waxGained, type Laying } from './husks';
 import { TUNING } from './tuning';
 import { unmarked, type BuildingLevels, type CellLevels, type CellWalls, type GameState } from './state';
 import { raisable, type Site } from './placement';
@@ -168,14 +168,14 @@ function playMs(state: GameState, ms: number): GameState {
     plan = null;
     workers = -1;
     if (table === null) return;
-    alarm = alarmOf(shell, cells, state.vows, sway.alarmStep);
+    alarm = alarmOf(shell, cells, state.vows, sway.alarmStep, sway.rules.quiet);
     cap = wallsCap(buildings, buildingLevels);
     kept = wallsKept(orders.keep, cap);
     chandleries = chandleryLevels(buildings, buildingLevels);
     edge = struckable(shell, cells);
   };
   // The hive's cells a husk may strike, the one it strikes first first: read afresh, since the wax moves every second.
-  const byWax = (): string[] => byWaxIn(shell, edge, walls);
+  const byWax = (): string[] => huskOrder(shell, edge, walls, sway.rules);
   // What the front can use this second: its room, and the champions' edges beside the aim's first cell (`championEdges`).
   const use = (): number => {
     const at = atWork();
@@ -259,7 +259,7 @@ function playMs(state: GameState, ms: number): GameState {
       for (const key of taken) changes.push({ step: played, won: true, cell: key });
       // Each starts with walls for one husk as her alarm now stands, and one more a chandlery level, full (spec 02, Push back).
       if (table !== null) {
-        const start = takenWalls(table, alarmOf(shell, cells, state.vows, sway.alarmStep), cap, chandleries);
+        const start = takenWalls(table, alarmOf(shell, cells, state.vows, sway.alarmStep, sway.rules.quiet), cap, chandleries);
         for (const key of taken) walls = { ...walls, [key]: start };
       }
       // The rally marker clears when its cell is taken (spec 04, The tended hive, Orders).
@@ -322,11 +322,10 @@ function playMs(state: GameState, ms: number): GameState {
         // A husk with no cell of the front to strike dies.
         if (key === undefined) continue;
         t.husksCame++;
-        const struckOn = wallsOn(walls, key);
-        const left = struckWalls(struckOn, huskTakes(table, alarm) / sway.takes(key));
-        t.wallsEmptied += struckOn.scaffolds - (left?.scaffolds ?? 0);
+        const { on, left } = huskStrike(shell, walls, key, huskTakes(table, alarm) / sway.takes(key), sway.rules);
+        t.wallsEmptied += wallsOn(walls, on).scaffolds - (left?.scaffolds ?? 0);
         if (left !== null) {
-          walls = { ...walls, [key]: left };
+          walls = { ...walls, [on]: left };
           t.husksDied++;
           continue;
         }

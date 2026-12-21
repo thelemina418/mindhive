@@ -222,12 +222,12 @@ const sitesFit = (sites: unknown, buildings: unknown, cells: Readonly<Record<str
 const combsFit = (combs: unknown, cells: Readonly<Record<string, unknown>>): boolean =>
   isPlain(combs) && Object.entries(combs).every(([key, level]) => { const cell = cells[key]; return isPlain(cell) && (cell.yield as number) > 1 && isCount(level); });
 
-/** Whether `talismans` are each a 1-point talisman of a planet on a held cell of `cells`, no planet's past the points its level grants (spec 07, Talismans). */
+/** Whether `talismans` are each a talisman of 1, 2 or 3 points of a planet on a held cell of `cells`, no planet's past the points its level grants and none with two of 3 points (spec 07, Talismans, #428, #433). */
 const talismansFit = (talismans: unknown, cells: Readonly<Record<string, unknown>>, planetTime: unknown): boolean =>
   Array.isArray(talismans) &&
-  talismans.every((t) => isPlain(t) && isPlanet(t.planet) && t.points === 1 && typeof t.cell === 'string' && isPlain(cells[t.cell]) && (cells[t.cell] as Plain).side === 'hive') &&
+  talismans.every((t) => isPlain(t) && isPlanet(t.planet) && [1, 2, 3].includes(t.points as number) && typeof t.cell === 'string' && isPlain(cells[t.cell]) && (cells[t.cell] as Plain).side === 'hive') &&
   isPlain(planetTime) &&
-  PLANETS.every((p) => talismansInHand({ planetTime: planetTime as GameState['planetTime'], talismans: talismans as GameState['talismans'] }, p) >= 0);
+  PLANETS.every((p) => talismansInHand({ planetTime: planetTime as GameState['planetTime'], talismans: talismans as GameState['talismans'] }, p) >= 0 && talismans.filter((t) => t.planet === p && t.points === 3).length <= 1);
 
 /** Whether `strength` is a whole level of each kind and a whole count of propolis bought. */
 const strengthFits = (strength: unknown): boolean =>
