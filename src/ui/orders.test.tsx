@@ -112,7 +112,7 @@ describe('the orders, the Bees and Front groups (spec 04, Orders; ADR 0025, #383
     await click(control(game.root, 'Fewer soldiers'));
     await click(control(game.root, 'heart'));
     game.redraw();
-    expect(game.host.state.value.orders).toEqual({ soldiers: 50, onlyUsable: true, nurses: 'all', builders: 'all', first: 'nurses', aim: 'heart', rally: null, buildUp: [], train: true, keep: 'all' });
+    expect(game.host.state.value.orders).toEqual({ soldiers: 50, onlyUsable: true, nurses: 'all', builders: 'all', first: 'nurses', aim: 'heart', beeline: null, buildUp: [], train: true, keep: 'all' });
     // 50% of the 10 bees not kept: 5 soldiers, 5 workers, at once. The strike line reads the lead's: 4 across its edge at
     // warmth 0.7, 2.8/s; the fifth can't beat the next cell's recovery alone (#341).
     expect(readouts(game.root)).toEqual(['Soldiers · 50% · 5 · strike 2.8/s · the front can use 38', 'Workers · 5 · room 16', 'Builders · 2 · room 4 · hatched to all its room', 'Aim · heart · striking depth 2']);

@@ -255,20 +255,6 @@
   fill: var(--on-her);
 }
 
-/* The rally marker: a pennant, in the mark colour of its ground (its box is drawn at half size, so its line is twice this in its own units). Quiet, while the aim is not rally: a thinner, dashed line, so it differs by more than weight. */
-:is(.map, .map-key) .rally path {
-  fill: none;
-  stroke: var(--mark);
-  stroke-width: 1.1;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-:is(.map, .map-key) .rally.quiet path {
-  stroke-width: 0.7;
-  stroke-dasharray: 1.3 1.5;
-}
-
 /* A building: its mark in ink line, its level in bars under it. A site: the mark in dashed outline, in the mark colour of its ground. */
 :is(.map, .map-key) .building :is(path, circle, line) {
   fill: none;

@@ -3,7 +3,7 @@ import { createSaveStore } from './store';
 import { encode } from './codec';
 import { envelopeSeed, SAVE_VERSION } from './migrations';
 import { importBuilt } from './built-import';
-import { advanceTo, initialState, layOut, NO_TALLY, returnReport, shellById, type GameState } from '../engine/engine';
+import { advanceTo, initialState, layOut, NO_TALLY, returnReport, shellById, shortestBeeline, type GameState } from '../engine/engine';
 import { acted, focusing, habited } from '../engine/cadence.test-helper';
 import { focusingPlaced, saved, savedMore } from '../engine/saved.test-helper';
 
@@ -154,18 +154,18 @@ describe('version 6 of the save: the Grimoire', () => {
 });
 
 describe('version 7 of the save: the orders', () => {
-  it('round-trips the orders, the rally marker and the soldier brood exactly', () => {
+  it('round-trips the orders, the beeline and the soldier brood exactly', () => {
     const state = acted(
       advanceTo(focusing(50), 50 * MIN),
       { type: 'endFocus', at: 50 * MIN },
       { type: 'dismiss', at: 50 * MIN },
       { type: 'setCastes', soldiers: 70, at: 50 * MIN },
       { type: 'setAim', aim: 'heart', at: 50 * MIN },
-      { type: 'setRally', rally: '5,-2', at: 50 * MIN },
     );
-    const text = createSaveStore(fakeStorage()).exportText(state);
-    expect(createSaveStore(fakeStorage()).importText(text)).toEqual({ ok: true, state });
-    expect(state.orders.rally).toBe('5,-2');
+    const lined = acted(state, { type: 'setBeeline', beeline: shortestBeeline(state, '9,0'), at: 50 * MIN });
+    const text = createSaveStore(fakeStorage()).exportText(lined);
+    expect(createSaveStore(fakeStorage()).importText(text)).toEqual({ ok: true, state: lined });
+    expect(lined.orders.beeline?.cells.at(-1)).toBe('9,0');
   });
 
   it('refuses orders or kept castes of the wrong shape, saved at the version now', () => {
@@ -175,8 +175,11 @@ describe('version 7 of the save: the orders', () => {
       { ...fresh, orders: { ...fresh.orders, soldiers: 33 } },
       { ...fresh, orders: { ...fresh.orders, soldiers: 105 } },
       { ...fresh, orders: { ...fresh.orders, aim: 'north' as never } },
-      { ...fresh, orders: { ...fresh.orders, rally: '99,99' } },
-      { ...fresh, orders: { ...fresh.orders, rally: 7 as never } },
+      { ...fresh, orders: { ...fresh.orders, beeline: { cells: ['99,99'], was: 'wide' } } },
+      { ...fresh, orders: { ...fresh.orders, beeline: { cells: [], was: 'wide' } } },
+      { ...fresh, orders: { ...fresh.orders, beeline: { cells: ['2,0', '2,0'], was: 'wide' } } },
+      { ...fresh, orders: { ...fresh.orders, beeline: { cells: ['2,0'], was: 'beeline' as never } } },
+      { ...fresh, orders: { ...fresh.orders, beeline: 7 as never } },
       { ...fresh, orders: pastUse as never },
       { ...fresh, orders: { ...fresh.orders, onlyUsable: 'yes' as never } },
       { ...fresh, orders: { ...fresh.orders, builders: 'some' as never } },

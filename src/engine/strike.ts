@@ -1,15 +1,16 @@
 /**
  * The strike across edges (spec 02, The tended hive, Each step 4; spec 04,
- * The tended hive, Orders: Aim and Rally marker; ADR 0025): soldiers strike from a
+ * The beeline; ADR 0025): soldiers strike from a
  * held cell into a cell of hers beside it, at most `castes.perEdge` across
  * each edge (a Bael's cap less), each at the warmth of the held cell
  * it stands on, and the champions' soldiers more beside where they stand
- * (#342). The aim ranks the front's cells, the rally marker's nearest
- * first while it is `rally`; a cell is struck only if the soldiers given it beat its recovery.
+ * (#342). The aim ranks the front's cells, the beeline's next cell
+ * first while it is `beeline` and they can reach it; a cell is struck only if the soldiers given it beat its recovery.
  * Soldiers the front has no room for harry the cell the aim points at.
  * Pure.
  */
 import { depthOf, distance, heartOf, neighbours, type Cell } from './map';
+import { nextOf } from './beeline';
 import { edgeCap } from './demons';
 import { byKey, frontOf } from './front';
 import { TUNING } from './tuning';
@@ -55,11 +56,11 @@ export interface StrikePlan {
 /** The soldiers more than its cap that may strike across the edge from the held cell `from` into her cell `into`. */
 export type EdgeExtra = (into: string, from: string) => number;
 
-/** What the strike reads besides the ground: the warmth over it, the orders' aim and rally marker, each soldier's strike, each cell's recovery before harrying and its hold now, and the extra soldiers' room on the edges once the lead is known (the champions', `championsAt`; none when absent). */
+/** What the strike reads besides the ground: the warmth over it, the orders' aim and the beeline's cells, each soldier's strike, each cell's recovery before harrying and its hold now, and the extra soldiers' room on the edges once the lead is known (the champions', `championsAt`; none when absent). */
 export interface StrikeInput {
   readonly warmth: Warmth;
   readonly aim: Aim;
-  readonly rally: string | null;
+  readonly beeline: readonly string[] | null;
   readonly each: number;
   /** What each soldier's strike from a held cell is × (♂'s talismans there, spec 07): 1 everywhere when absent. */
   readonly harder?: (from: string) => number;
@@ -125,19 +126,21 @@ function widened<C extends { key: string; edges: Edge[]; full: number }>(cell: C
  * 0025): `wide` the cell struck hardest with every edge full, then the
  * shallowest; `heart` the nearest her heart, then the hardest struck;
  * `deposits` (as written, not played) the nearest a deposit of hers less
- * its yield ÷ 4, then as `wide`; `rally` the nearest the rally marker, on a
- * cell of hers, then as `wide`, and with no such marker `wide` alone. Under
- * the other three the marker has no effect. Every distance is along the
- * ground; ties by key.
+ * its yield ÷ 4, then as `wide`; `beeline` the beeline's next cell (the
+ * first of its cells the hive doesn't hold) first when it is on the front,
+ * then as `wide`, and `wide` alone when the soldiers can't reach it or there
+ * is none (spec 04, The beeline). Under the other three the beeline has no
+ * effect. Every distance is along the ground; ties by key.
  */
-function ranked<C extends { key: string; full: number }>(shell: Shell, cells: Cells, front: readonly C[], aim: Aim, rally: string | null): C[] {
+function ranked<C extends { key: string; full: number }>(shell: Shell, cells: Cells, front: readonly C[], aim: Aim, beeline: readonly string[] | null): C[] {
   const wide = (a: C, b: C): number => b.full - a.full || depthOf(shell, a.key) - depthOf(shell, b.key);
   const heart = heartOf(shell);
   const deposits = Object.entries(cells).filter(([, c]) => c.side === 'shell' && c.yield > 1);
   const toDeposit = (key: string): number => (deposits.length === 0 ? depthOf(shell, key) : Math.min(...deposits.map(([at, c]) => distance(shell, key, at) - c.yield / 4)));
   const by: (a: C, b: C) => number =
     aim === 'heart' ? (a, b) => distance(shell, a.key, heart) - distance(shell, b.key, heart) || b.full - a.full : aim === 'deposits' ? (a, b) => toDeposit(a.key) - toDeposit(b.key) || wide(a, b) : wide;
-  const pull = aim === 'rally' && rally !== null && cells[rally]?.side === 'shell' ? (key: string) => distance(shell, key, rally) : () => 0;
+  const next = aim === 'beeline' ? nextOf(cells, beeline) : null;
+  const pull = (key: string): number => (key === next ? 0 : 1);
   return [...front].sort((a, b) => pull(a.key) - pull(b.key) || by(a, b) || byKey(a.key, b.key));
 }
 
@@ -153,7 +156,7 @@ function ranked<C extends { key: string; full: number }>(shell: Shell, cells: Ce
  */
 export function strikePlan(shell: Shell, cells: Cells, soldiers: number, input: StrikeInput): StrikePlan {
   const { far, open, edge = 0 } = input.reach ?? NO_REACH;
-  const base = ranked(shell, cells, edgesOf(shell, cells, input.warmth, struckFront(shell, cells, far), input.each, input.harder, far, edge), input.aim, input.rally);
+  const base = ranked(shell, cells, edgesOf(shell, cells, input.warmth, struckFront(shell, cells, far), input.each, input.harder, far, edge), input.aim, input.beeline);
   const lead = base[0]?.key ?? null;
   const champions = input.extra?.(lead);
   // ♂'s 3-point talisman: every soldier may strike across its cell's edges.
@@ -186,10 +189,10 @@ export function strikePlan(shell: Shell, cells: Cells, soldiers: number, input: 
 /** The strike per second on each cell struck in `plan`, in the aim's order. */
 export const struckIn = (plan: StrikePlan): Record<string, number> => Object.fromEntries(plan.front.filter((c) => c.strike > 0).map((c) => [c.key, c.strike]));
 
-/** Where the soldiers would strike, as a building's site reads it: the orders' `aim` and `rally`, and the cells' levels the warmth is read at (none built up when absent). */
+/** Where the soldiers would strike, as a building's site reads it: the orders' `aim` and the `beeline`'s cells, and the cells' levels the warmth is read at (none built up when absent). */
 export interface Sights {
   readonly aim: Aim;
-  readonly rally: string | null;
+  readonly beeline: readonly string[] | null;
   readonly levels?: CellLevels;
   /** What carries the warmth further (`Glow`): none when absent. */
   readonly glow?: Glow;
@@ -198,5 +201,5 @@ export interface Sights {
 }
 
 /** The front cells of `cells` in the aim's order (`strikePlan`'s, every edge full): the first is the cell the aim points at. */
-export const strikeOrder = (shell: Shell, cells: Cells, { aim, rally, levels = {}, glow, far }: Sights): string[] =>
-  ranked(shell, cells, edgesOf(shell, cells, warmthOf(shell, cells, levels, glow), struckFront(shell, cells, far), 1, undefined, far), aim, rally).map((c) => c.key);
+export const strikeOrder = (shell: Shell, cells: Cells, { aim, beeline, levels = {}, glow, far }: Sights): string[] =>
+  ranked(shell, cells, edgesOf(shell, cells, warmthOf(shell, cells, levels, glow), struckFront(shell, cells, far), 1, undefined, far), aim, beeline).map((c) => c.key);

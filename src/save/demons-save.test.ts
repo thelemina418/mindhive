@@ -27,7 +27,7 @@ describe('version 33 of the save: the demons named, and their husks (spec 02, De
     const [from, target] = Object.keys(h.map.cells);
     const state: GameState = { ...h, grimoire: { ...h.grimoire, seen: ['Demon'] }, husks: { next: 30, flying: [{ target: target!, left: 4, from: from! }], demons: { [from!]: 120 } } };
     const store = createSaveStore(fakeStorage());
-    expect(SAVE_VERSION).toBe(33);
+    expect(SAVE_VERSION).toBeGreaterThanOrEqual(33);
     expect(store.importText(store.exportText(state))).toEqual({ ok: true, state });
   });
 });

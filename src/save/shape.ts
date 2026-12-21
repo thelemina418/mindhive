@@ -159,10 +159,20 @@ const grimoireFits = (grimoire: unknown): boolean =>
   Array.isArray(grimoire.flagged) &&
   grimoire.flagged.every((c) => (FLAGGED as readonly unknown[]).includes(c));
 
+/** Whether `beeline` is a beeline: cells of `cells`, at least one and none twice, and the aim it was drawn over, never itself. Whose cells they are now is play's: a cell taken behind it stays on it. */
+const beelineFits = (beeline: unknown, cells: Readonly<Record<string, unknown>>): boolean =>
+  isPlain(beeline) &&
+  Array.isArray(beeline.cells) &&
+  beeline.cells.length > 0 &&
+  new Set(beeline.cells).size === beeline.cells.length &&
+  beeline.cells.every((k) => typeof k === 'string' && Object.hasOwn(cells, k)) &&
+  beeline.was !== 'beeline' &&
+  (AIMS as readonly unknown[]).includes(beeline.was);
+
 /** Whether `x` is what a kept caste wants: all its room, or a whole number. */
 const isWant = (x: unknown): boolean => x === 'all' || isCount(x);
 
-/** Whether `orders` are the orders: the soldiers' share in its steps, no more soldiers than the front can use or not, what each kept caste wants and which is first, an aim, a rally marker on a cell of `cells` or none, the build-up order's entries each a cell `buildings` stand on, and the training on or off. */
+/** Whether `orders` are the orders: the soldiers' share in its steps, no more soldiers than the front can use or not, what each kept caste wants and which is first, an aim, a beeline (`beelineFits`) or none, the build-up order's entries each a cell `buildings` stand on, and the training on or off. */
 const ordersFit = (orders: unknown, cells: Readonly<Record<string, unknown>>, buildings: unknown): boolean =>
   isPlain(orders) &&
   isPlain(buildings) &&
@@ -175,7 +185,7 @@ const ordersFit = (orders: unknown, cells: Readonly<Record<string, unknown>>, bu
   KEPT.every((c) => isWant(orders[c])) &&
   (KEPT as readonly unknown[]).includes(orders.first) &&
   (AIMS as readonly unknown[]).includes(orders.aim) &&
-  (orders.rally === null || (typeof orders.rally === 'string' && Object.hasOwn(cells, orders.rally))) &&
+  (orders.beeline === null || beelineFits(orders.beeline, cells)) &&
   isWant(orders.keep);
 
 /** Whether `walls` are each a held cell of `cells` with wax from 0 to what its scaffolds hold and a whole count of scaffolds. */

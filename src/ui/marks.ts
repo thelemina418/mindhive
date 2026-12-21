@@ -136,8 +136,8 @@ function headFor(m: Mark, shell: Shell, cells: Readonly<Record<string, Cell>>): 
   return { ...m, path: way(shell, cells, going, m.post) ?? [going] };
 }
 
-/** Whether a post's bees stand beside the mark in the middle of its cell: a building's, a site's, the Heart's, her taken heart's sigil, or the rally marker's. */
-const beside = (state: GameState, key: string): boolean => key === HEART || key === heartOf(shellOf(state)) || state.buildings[key] !== undefined || state.sites[key] !== undefined || state.orders.rally === key;
+/** Whether a post's bees stand beside the mark in the middle of its cell: a building's, a site's, the Heart's, her taken heart's sigil, or the beeline's pennant. */
+const beside = (state: GameState, key: string): boolean => key === HEART || key === heartOf(shellOf(state)) || state.buildings[key] !== undefined || state.sites[key] !== undefined || state.orders.beeline?.cells.at(-1) === key;
 
 /** The signature of a layout: each post's counts, whether it stacks beside a building, its lines and where its harriers face. */
 const signature = (c: Map<string, Record<Caste, number>>, state: GameState, aim: Aims): string =>

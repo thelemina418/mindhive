@@ -14,7 +14,7 @@ import { noteConcepts, readEntry } from './grimoire';
 import { play } from './play';
 import { setAim } from './orders';
 import { moveBees, setOnlyUsable, setCastes, setFirst, setWant } from './caste-mix';
-import { setRally } from './rally';
+import { setBeeline } from './beeline';
 import { moveBuilding, place, takeDown, unpaidStandsDown } from './placement';
 import { buyLevel, buyPropolis } from './buying';
 import { orderLevel, unorderLevel } from './build-up';
@@ -41,7 +41,7 @@ export { axialOf, neighbours, depthOf, distance, fullShellHold, HEART, heartOf, 
 export { groundOf, isShellId, LAST_NAMED, ladderTo, PROPYLAIA_ID, PROPYLAIA_PLACE, SHELLS, shellAt, shellById, shellOf, type NamedShellId, type NumberedShellId, type Shell, type ShellId } from './shells';
 export { toSeed } from './rng';
 export { isShare, ordersReadout, SHARE_STEP } from './orders';
-export { aimInEffect, byRally, nearestRally, rallyInEffect, scattered } from './rally';
+export { aimInEffect, beelineInEffect, beelineNext, beelineReadout, byBeeline, isChain, mayBeeline, nextOf, scattered, shortestBeeline } from './beeline';
 export { propolis, buildingLevel, buildingsReadout, copyPrice, heldBy, kindsHeld, levelsOf, propolisOf, propolisUsed, propolisWord, showsBuildings, siteLine, siteWaits, topLevel, type KindItem } from './buildings';
 export { championPrice, championsReadout, mayTrain, showsChampions } from './champions';
 export { championEdges, championPost, championPostNow, championsAtWork, type Closed } from './champion-post';
@@ -166,8 +166,8 @@ export function apply(state: GameState, action: Action): GameState {
       return moveBees(state, action.caste, action.bees);
     case 'setAim':
       return setAim(state, action.aim);
-    case 'setRally':
-      return setRally(state, action.rally);
+    case 'setBeeline':
+      return setBeeline(state, action.beeline);
     case 'place':
       return place(state, action.kind, action.cell);
     case 'moveBuilding':

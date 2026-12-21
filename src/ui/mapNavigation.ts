@@ -5,7 +5,10 @@
  * or dispatched: pan and zoom are never tending actions. A drag that starts
  * on a cell the map says carries (a building or site, in tending; spec 04,
  * Placement and sites) carries it instead of panning, and hands the cell it
- * is let go on to `onCarry`, which dispatches the move.
+ * is let go on to `onCarry`, which dispatches the move. A drag that starts
+ * on a cell the map says traces (the hive's ground beside hers, in tending;
+ * spec 04, The beeline) hands each cell it passes over to `trace.over`, and
+ * its end to `trace.end`, instead of panning.
  */
 import type { Signal } from '@preact/signals';
 import { dragged, glide, mergeWheel, panBy, toWorld, unitsPerPixel, wheelInput, zoomAt, type Frame, type Point, type Viewport, type WheelInput } from './viewport';
@@ -14,6 +17,16 @@ import { dragged, glide, mergeWheel, panBy, toWorld, unitsPerPixel, wheelInput, 
 export interface Carry {
   readonly carries: (key: string) => boolean;
   readonly onCarry: (from: string, to: string) => void;
+  /** A drag that draws the beeline: whether one starting on `key` does, each cell passed over, and its end, let go (`true`) or cancelled. None when absent. */
+  readonly trace?: Trace;
+}
+
+/** A drag that draws through the cells it passes over. */
+export interface Trace {
+  readonly starts: (key: string) => boolean;
+  readonly start: (key: string) => void;
+  readonly over: (key: string) => void;
+  readonly end: (letGo: boolean) => void;
 }
 
 /** One map's navigation: the viewport, the frame it is read against, and the glide toward a chosen view. */
@@ -159,8 +172,8 @@ function bind(svg: SVGSVGElement, nav: Navigator): () => void {
   // Touch fingers down on the map, for the two-finger pinch.
   const fingers = new Map<number, Point>();
   let pinching = false;
-  // A press, and the cell whose building or site it carries (null when a drag from it pans).
-  let press: { id: number; x: number; y: number; moved: boolean; carrying: string | null } | null = null;
+  // A press, the cell whose building or site it carries (null when a drag from it pans), and whether it draws the beeline.
+  let press: { id: number; x: number; y: number; moved: boolean; carrying: string | null; tracing: boolean } | null = null;
   const spread = () => {
     const [a, b] = [...fingers.values()];
     return { x: (a!.x + b!.x) / 2, y: (a!.y + b!.y) / 2, distance: Math.hypot(a!.x - b!.x, a!.y - b!.y) };
@@ -178,7 +191,10 @@ function bind(svg: SVGSVGElement, nav: Navigator): () => void {
     }
     if (e.button !== 0) return;
     const at = cellAt(e.target);
-    press = { id: e.pointerId, x: e.clientX, y: e.clientY, moved: false, carrying: at !== null && nav.carry?.carries(at) ? at : null };
+    const carrying = at !== null && nav.carry?.carries(at) ? at : null;
+    const tracing = carrying === null && at !== null && nav.carry?.trace?.starts(at) === true;
+    press = { id: e.pointerId, x: e.clientX, y: e.clientY, moved: false, carrying, tracing };
+    if (tracing) nav.carry!.trace!.start(at);
   });
 
   listen(
@@ -202,6 +218,11 @@ function bind(svg: SVGSVGElement, nav: Navigator): () => void {
       press.moved = true;
       e.preventDefault();
       if (press.carrying !== null) return svg.classList.add('carrying');
+      if (press.tracing) {
+        const over = cellAt(document.elementFromPoint?.(e.clientX, e.clientY) ?? null);
+        if (over !== null) nav.carry?.trace?.over(over);
+        return svg.classList.add('tracing');
+      }
       svg.classList.add('panning');
       panPixels(-dx, -dy);
       press.x = e.clientX;
@@ -218,8 +239,9 @@ function bind(svg: SVGSVGElement, nav: Navigator): () => void {
       // A carry let go on another cell moves what it carried there.
       const to = press.moved && press.carrying !== null && e.type === 'pointerup' ? cellAt(document.elementFromPoint?.(e.clientX, e.clientY) ?? null) : null;
       if (to !== null && to !== press.carrying) nav.carry?.onCarry(press.carrying!, to);
+      if (press.tracing) nav.carry?.trace?.end(press.moved && e.type === 'pointerup');
       press = null;
-      svg.classList.remove('panning', 'carrying');
+      svg.classList.remove('panning', 'carrying', 'tracing');
     }
   };
   listen(document, 'pointerup', finish);
@@ -227,6 +249,6 @@ function bind(svg: SVGSVGElement, nav: Navigator): () => void {
 
   return () => {
     for (const cleanup of cleanups) cleanup();
-    svg.classList.remove('panning', 'carrying');
+    svg.classList.remove('panning', 'carrying', 'tracing');
   };
 }

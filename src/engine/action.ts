@@ -56,8 +56,8 @@ export type Action =
   /** Bees moved by hand to the nurses or the builders from the workers and soldiers, or (negative) back. */
   | { readonly type: 'moveBees'; readonly caste: Kept; readonly bees: number; readonly at: number }
   | { readonly type: 'setAim'; readonly aim: Aim; readonly at: number }
-  /** The rally marker: a cell's key, or null to clear it. */
-  | { readonly type: 'setRally'; readonly rally: string | null; readonly at: number }
+  /** The beeline (spec 04, The beeline): a chain of her cells, each beside the one before, the first beside the hive's ground, or null to clear it. */
+  | { readonly type: 'setBeeline'; readonly beeline: readonly string[] | null; readonly at: number }
   /** A building of `kind` placed on `cell`, its propolis free: standing at once on held ground, else a site (spec 04, The tended hive). */
   | { readonly type: 'place'; readonly kind: BuildingKind; readonly cell: string; readonly at: number }
   /** A standing building or a site moved from its cell to another, at no cost (spec 04, Placement and sites). */

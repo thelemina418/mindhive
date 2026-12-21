@@ -5,8 +5,9 @@
  * It is a card for the clicked cell (`InspectorCard.tsx`, `inspect.ts`): a
  * plate of the cell's side at its left, a heading that is what is particular
  * about the cell, one lead with a bar, a line of short facts. At the
- * heading's right, in tending only, what may be done there: `Rally` on any
- * cell, with the pennant before it, `Clear rally` on the rally marker's own,
+ * heading's right, in tending only, what may be done there: `Beeline` on
+ * any cell of hers, with the pennant before it, which draws the shortest
+ * beeline to it (spec 04, The beeline), `Clear beeline` on the beeline's last,
  * and on a building's or a site's cell `Move` and `Take down` (spec 04,
  * Placement and sites), and on a held deposit `Raise comb` (spec 04, Combs
  * and propolis), drawn disabled while the hive has too few workers. `Move` arms a pick: the next click on a cell that
@@ -27,7 +28,7 @@
  * tooltip: it does not move to the pointer.
  */
 import type { Signal } from '@preact/signals';
-import { virtueRank, heldDeposit, isPlanet, kindsHeld, mayArmTalisman, permits, PLANETS, PLANET_SYMBOL, rallyInEffect, shellOf, talismanReadout, talismansOn, waitsFor, type Action, type BuildingKind, type GameState, type Intent, type Planet, type TalismanPoints } from '../engine/engine';
+import { virtueRank, heldDeposit, isPlanet, kindsHeld, mayArmTalisman, permits, PLANETS, PLANET_SYMBOL, beelineInEffect, shellOf, shortestBeeline, talismanReadout, talismansOn, waitsFor, type Action, type BuildingKind, type GameState, type Intent, type Planet, type TalismanPoints } from '../engine/engine';
 import { focusCell } from './mapKeys';
 import { sender } from './send';
 import { inspection, sideOf } from './inspect';
@@ -179,10 +180,10 @@ export function Inspector({ state: s, cell, dispatch, now, moving, charm }: Insp
       </aside>
     );
   }
-  const tending = waitsFor(s, 'setRally') === null;
-  // On Choronzon the marker is scattered: none is in effect, and `permits` refuses every setting.
-  const marked = rallyInEffect(s) === cell;
-  const rally: Intent = { type: 'setRally', rally: marked ? null : cell };
+  const tending = waitsFor(s, 'setBeeline') === null;
+  // On Choronzon the beeline is scattered: none is in effect, and `permits` refuses every drawing.
+  const end = beelineInEffect(s)?.cells.at(-1) === cell;
+  const beeline: Intent = { type: 'setBeeline', beeline: end ? null : shortestBeeline(s, cell) };
   const down: Intent = { type: 'takeDown', cell };
   const comb: Intent = { type: 'raiseComb', cell };
   const send = sender(s, dispatch, now);
@@ -211,9 +212,9 @@ export function Inspector({ state: s, cell, dispatch, now, moving, charm }: Insp
   const mark: Mark = side === 'shell' ? { side, sigil: look.sigil } : { side };
   const actions = tending && (
     <div class="inspector-actions">
-      <button type="button" disabled={permits(s, rally) !== true} onClick={() => send(rally)}>
+      <button type="button" disabled={(!end && beeline.beeline === null) || permits(s, beeline) !== true} onClick={() => send(beeline)}>
         <Pennant />
-        {marked ? 'Clear rally' : 'Rally'}
+        {end ? 'Clear beeline' : 'Beeline'}
       </button>
       {heldDeposit(s, cell) && (
         <button type="button" disabled={permits(s, comb) !== true} onClick={() => send(comb)}>

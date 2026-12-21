@@ -11,8 +11,8 @@
  * building; ☽ on the cell holding the most other talismans (placed last);
  * ☿ on the front cell with the most wax, ♄ on the front cell beside it with
  * the most wax; ♀ on the held deposit with the highest comb; ♂ on the front
- * cell beside the rally marker's cell (the beeline's next cell, as built),
- * or the front cell nearest her heart without one; ♃ under its dearest
+ * cell beside the beeline's next cell, or the front cell nearest her heart
+ * when none is drawn; ♃ under its dearest
  * building. Ties by key. A talisman whose rule finds no cell stays in hand.
  * A talisman already where its rule puts it stays, so ♃'s 3-point one is
  * never lifted from under a building it keeps standing.
@@ -32,7 +32,7 @@ import {
   neighbours,
   PLANETS,
   heldBy,
-  rallyInEffect,
+  beelineNext,
   shellOf,
   talismanPoints,
   warmth,
@@ -109,8 +109,8 @@ export function landmarkCell(state: GameState, planet: Planet, placed: readonly 
         (k) => combOf(state, k),
       );
     case 'Mars': {
-      const rally = rallyInEffect(state);
-      if (rally !== null) return [...front].sort(byKey).find((k) => neighbours(shell, rally).includes(k)) ?? null;
+      const next = beelineNext(state);
+      if (next !== null) return [...front].sort(byKey).find((k) => neighbours(shell, next).includes(k)) ?? null;
       const heart = heartOf(shell);
       return best(front, (k) => -distance(shell, k, heart));
     }

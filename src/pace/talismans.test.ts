@@ -59,7 +59,7 @@ describe('the plain player’s talismans (spec 07, Talismans, The plain player; 
     // ☿: the front cell with the most wax; ♄ the front cell beside it with the most.
     expect(on(t, 'Mercury')).toEqual(['1,-1:3']);
     expect(on(t, 'Saturn')).toEqual([`${[...front].filter((k) => neighbours(shell, '1,-1').includes(k)).sort((a, b) => (t.walls[b]?.wax ?? 0) - (t.walls[a]?.wax ?? 0) || byKey(a, b))[0]}:3`]);
-    // ♂: no rally marker, so the front cell nearest her heart.
+    // ♂: no beeline, so the front cell nearest her heart.
     expect(on(t, 'Mars')).toEqual([`${nearestHer}:3`]);
     // ☽: last, where the most others stand.
     const others = (k: string) => t.talismans.filter((x) => x.cell === k && x.planet !== 'Moon').length;

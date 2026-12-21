@@ -32,7 +32,7 @@ const SOLDIERS = Math.round(TUNING.castes.soldiers * 100);
 const PER_LEVEL = `${Math.round(TUNING.strength.adds * 100)}%`;
 
 /** Choronzon's rule, the only shell rule (spec 08): in her Grimoire entry. */
-const CHORONZON_RULE = 'She scatters the rally marker: during her attempt it can’t be set and has no effect, so she falls to the build alone. The marker stays in the orders as you left it, and acts again on the next shell whose ground it is on.';
+const CHORONZON_RULE = 'She scatters the beeline: during her attempt none can be drawn, so she falls to the build alone.';
 
 const STALLED = TUNING.frontWord.stalled / 60;
 
@@ -72,15 +72,15 @@ export const ENTRIES: Readonly<Record<Concept, Entry>> = {
   Aim: {
     title: 'Aim',
     body: [
-      'The order that ranks which cells of the front the soldiers strike first. Wide strikes the shallowest ground. Deposits strikes toward the nearest rich deposit. Heart strikes toward the shell’s heart. Rally strikes the front nearest the rally marker.',
+      'The order that ranks which cells of the front the soldiers strike first. Wide strikes the shallowest ground. Deposits strikes toward the nearest rich deposit. Heart strikes toward the shell’s heart. Beeline strikes the beeline’s cells in order.',
       'It changes nothing else: the strike is shared as before, and the shell’s heart is always worth striking.',
     ],
   },
-  'Rally marker': {
-    title: 'Rally marker',
+  Beeline: {
+    title: 'Beeline',
     body: [
-      'One cell of hers you mark in tending, from the Inspector, or none, drawn as a pennant. Marking a cell sets the aim to rally: soldiers, and the champions with them, take the front nearest it first. Under any other aim it has no effect.',
-      'Move it or clear it in tending; it stays where you left it until its cell is taken. With no marker the aim cannot be rally.',
+      'A chain of her cells drawn in tending, from the hive’s ground to a pennant. Beeline in the Inspector draws the shortest to a cell; a drag across her cells draws an exact one. Soldiers, and champions, take its cells in order; those who can’t reach the next strike wide.',
+      'Drawing one sets the aim to it. When its last cell falls the aim goes back to what it was. A swarm clears it.',
     ],
   },
   Front: {

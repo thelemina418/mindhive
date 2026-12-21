@@ -88,7 +88,7 @@ describe('a row rings its cells (#369)', () => {
 
   it('an aim’s word pointed at rings the cells that word would rank first', async () => {
     const { root, host } = draw(busy());
-    for (const aim of ['wide', 'deposits', 'heart', 'rally'] as const) {
+    for (const aim of ['wide', 'deposits', 'heart', 'beeline'] as const) {
       await over(row(root, `aim:${aim}`));
       expect(linked(root), aim).toEqual(cellsOf(host.state.value, `aim:${aim}`));
     }
@@ -142,7 +142,7 @@ describe('a selected cell rings its rows (#369)', () => {
   it('rings the rows that act on it, and none once it is cleared', async () => {
     const { root, selected, host } = draw();
     expect(ringed(root)).toEqual([]);
-    for (const key of ['1,0', '9,0', '0,1', host.state.value.orders.rally!]) {
+    for (const key of ['1,0', '9,0', '0,1', host.state.value.orders.beeline!.cells[0]!]) {
       selected.value = key;
       await settle();
       expect(ringed(root).sort(), key).toEqual([...rowsOn(host.state.value, key)].sort());

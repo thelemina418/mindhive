@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildersNow, championPostNow, front, hiveFront, posts, AIMS, rallyInEffect, shellOf, strikeOrder, strikes, type GameState } from '../engine/engine';
+import { buildersNow, championPostNow, front, hiveFront, posts, AIMS, beelineInEffect, shellOf, strikeOrder, strikes, type GameState } from '../engine/engine';
 import { acted } from '../engine/cadence.test-helper';
 import { crafted } from '../engine/ground.test-helper';
 import { cellsOf, FIRST, rowsOn } from './pointing';
@@ -11,7 +11,7 @@ import { busy, ROWS } from './pointing.test-helper';
  */
 describe('the cells a row of the panel acts on (#369)', () => {
   const s = busy(true);
-  const order = (state: GameState, aim = state.orders.aim) => strikeOrder(shellOf(state), state.map.cells, { aim, rally: rallyInEffect(state), levels: state.levels });
+  const order = (state: GameState, aim = state.orders.aim) => strikeOrder(shellOf(state), state.map.cells, { aim, beeline: beelineInEffect(state)?.cells ?? null, levels: state.levels });
 
   it('Soldiers: the cells of hers struck now', () => {
     expect(cellsOf(s, 'soldiers')).toEqual(Object.keys(strikes(s)).sort());
@@ -55,7 +55,7 @@ describe('the cells a row of the panel acts on (#369)', () => {
     for (const aim of AIMS) expect(cellsOf(plain, `aim:${aim}`)).toEqual(order(plain, aim).slice(0, FIRST).sort());
     // The words differ: the one nearest her heart is not the widest strike's first.
     expect(cellsOf(plain, 'aim:heart')).not.toEqual(cellsOf(plain, 'aim:wide'));
-    // The rally marker's pull is in it.
+    // The beeline's next cell is in it.
     expect(cellsOf(s, 'aim')).toEqual(order(s).slice(0, FIRST).sort());
     expect(cellsOf(s, 'aim')).toContain(front(s)[1]);
   });

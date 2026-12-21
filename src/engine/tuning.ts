@@ -249,12 +249,6 @@ export const TUNING = {
   /** Recovery (spec 02, The tended hive, Each step 6): the shell's cells recover `shell` of their full hold per second, up to it. The hive's cells recover nothing (spec 02, The tended hive, Push back). */
   recovery: { shell: 0.0025 },
   /**
-   * The rally marker (spec 04, The tended hive, Orders): the front nearest it
-   * is struck first, and the readout counts the front cells within `near` of
-   * it.
-   */
-  rally: { near: 2 },
-  /**
    * The building kinds (spec 04, The tended hive, Building kinds): each costs
    * `points` of the propolis and no honey, and is built up to `levels`.
    * A nursery has room for `room` nurses a level, a lodge `room` builders

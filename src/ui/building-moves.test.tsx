@@ -66,11 +66,11 @@ describe('moving and taking down from the Inspector (spec 04, UI)', () => {
   it('offers Move and Take down on a building’s cell in tending, and neither elsewhere', async () => {
     const app = play(tended(), AT);
     await click(app, cell(app, '0,1'));
-    expect(actions(app)).toEqual(['Rally', 'Move', 'Take down']);
+    expect(actions(app)).toEqual(['Beeline', 'Move', 'Take down']);
     // A card: its heading, its lead, at most four facts, its second line.
     expect(inspectorLines(app.host.state.value, '0,1').length).toBeLessThanOrEqual(7);
     await click(app, cell(app, '1,0'));
-    expect(actions(app)).toEqual(['Rally']);
+    expect(actions(app)).toEqual(['Beeline']);
   });
 
   it('moves the building with Move, then a click on a free held cell', async () => {
@@ -113,7 +113,7 @@ describe('moving and taking down from the Inspector (spec 04, UI)', () => {
     expect(app.host.state.value.buildings).toEqual({ '1,-1': 'lodge' });
     expect(propolis(app.host.state.value)).toEqual({ used: 1, total: 2 });
     expect(marks(app)).toEqual({ '1,-1': 'lodge' });
-    expect(actions(app)).toEqual(['Rally']);
+    expect(actions(app)).toEqual(['Beeline']);
   });
 
   it('draws Move disabled when no move is permitted: every held cell but the Heart built on', async () => {

@@ -2,12 +2,12 @@
  * The drawing of the contest on one cell (ADR 0024; `DESIGN.md`,
  * the map), each round the cell's centre: the hive's walls of wax inked on
  * the hexagon's sides, her bite, a struck cell's two traces along the
- * hexagon, her demons' marks, the rally marker, and the two ways a cell
+ * hexagon, her demons' marks, the beeline's pennant and line, and the two ways a cell
  * is singled out (pointed at, selected). `mapArt.tsx` draws what stands on a
  * cell; the Grimoire's plate draws through both.
  */
 import type { DemonKind } from '../engine/engine';
-import { R } from './geometry';
+import { centreOf, R } from './geometry';
 import { corner, f2, hexAt } from './mapArt';
 import { PENNANT } from './Pennant';
 
@@ -182,15 +182,43 @@ export function Reliquary({ pays, ghost = false }: { pays: 'jelly' | 'honey'; gh
   );
 }
 
-/* ---------- The rally marker: a pennant (ADR 0025), heavy while the aim is rally and quiet, in dashed line, under any other aim. ---------- */
+/* ---------- The beeline (spec 04, The beeline): a pennant on its last cell (ADR 0025), heavy while the aim is the beeline and quiet, in dashed line, under any other aim; and one line through its cells. ---------- */
 
 /** The pennant's 14-unit box drawn 7 map units across, its staff's foot at the cell's middle line. */
 const PENNANT_AT = `translate(-3 ${f2(DEMON_Y - 3.6)}) scale(0.5)`;
 
-export function Rally({ ghost = false, quiet = false }: { ghost?: boolean; quiet?: boolean }) {
+export function BeelineEnd({ ghost = false, quiet = false }: { ghost?: boolean; quiet?: boolean }) {
   return (
-    <g class={quiet ? 'rally quiet' : 'rally'} data-rally={ghost ? undefined : quiet ? 'quiet' : 'aimed'} transform={PENNANT_AT}>
+    <g class={quiet ? 'beeline-end quiet' : 'beeline-end'} data-beeline-end={ghost ? undefined : quiet ? 'quiet' : 'aimed'} transform={PENNANT_AT}>
       <path d={PENNANT} />
+    </g>
+  );
+}
+
+/**
+ * The beeline's line (spec 04, The beeline): from the middle of the held
+ * cell `from` it starts beside (none: from its first cell) through the
+ * middle of each of `cells` in turn, cased in the sheet's ground, drawn
+ * under the cells' marks. A step into a cell already taken is done: thin and
+ * faint. Quiet, while the aim is not the beeline, it is dashed, as the
+ * pennant is. Map units, so the Grimoire draws its figure through it too
+ * (a `ghost`, with no data attributes).
+ */
+export function BeelineLine({ from, cells, taken, quiet = false, ghost = false, at = centreOf }: { from: string | null; cells: readonly string[]; taken: readonly boolean[]; quiet?: boolean; ghost?: boolean; at?: (key: string) => { x: number; y: number } }) {
+  const keys = from === null ? cells : [from, ...cells];
+  const done = from === null ? taken.slice(1) : taken;
+  const steps = keys.slice(1).map((k, i) => {
+    const [a, b] = [at(keys[i]!), at(k)];
+    return { d: `M${f2(a.x)} ${f2(a.y)}L${f2(b.x)} ${f2(b.y)}`, done: done[i] ?? false, key: `${keys[i]}>${k}` };
+  });
+  return (
+    <g class={quiet ? 'beeline quiet' : 'beeline'} data-beeline={ghost ? undefined : cells.length} aria-hidden="true">
+      {steps.map((s) => (
+        <path key={`c${s.key}`} class="case" d={s.d} />
+      ))}
+      {steps.map((s) => (
+        <path key={s.key} class={s.done ? 'line done' : 'line'} d={s.d} data-done={s.done && !ghost ? 'true' : undefined} />
+      ))}
     </g>
   );
 }

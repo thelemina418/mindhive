@@ -28,7 +28,7 @@ import { fallen } from './front';
 import { strikeOrder, strikePlan, struckFront, type StrikePlan } from './strike';
 import { heartOf, type Cell } from './map';
 import { shellOf } from './shells';
-import { scattered } from './rally';
+import { scattered } from './beeline';
 import { complete, defeat } from './ladder';
 import { reliquariesOf, takeReliquaries } from './reliquaries';
 import { afterFall } from './after-fall';
@@ -40,7 +40,7 @@ import { builderWork, honeyPerWorker, propolisTotal, strikePerSoldier, waxPerWor
 import { propolisUsed } from './buildings';
 import { alarmOf, chandleryLevels, flown, huskOrder, huskStrike, huskTakes, laid, layersIn, layersOn, scaffolded, struckable, takenWalls, wallsCap, wallsKept, wallsOn, waxGained, type Laying } from './husks';
 import { TUNING } from './tuning';
-import { unmarked, type BuildingLevels, type CellLevels, type CellWalls, type GameState } from './state';
+import { unlined, type BuildingLevels, type CellLevels, type CellWalls, type GameState } from './state';
 import { raisable, type Site } from './placement';
 import { CHANGES_KEPT, type HandChange } from './hive-state';
 import { shellCells, writeBack, type ShellCell } from './shell-cells';
@@ -78,7 +78,7 @@ function playMs(state: GameState, ms: number): GameState {
   const heart = heartOf(shell);
   const cells: Record<string, Cell> = { ...state.map.cells };
   const { orders } = state;
-  let rally = orders.rally;
+  let beeline = orders.beeline;
   // Strength changes only in tending, so between calls: read once here, it holds for the whole play. So do the blessings: focus splits a call where a planet reaches a level and plays each part at the levels it starts at (`creditAndPlay`), so a level counts from the next played second.
   const each = strikePerSoldier(state);
   const perWorker = honeyPerWorker(state.strength);
@@ -147,7 +147,7 @@ function playMs(state: GameState, ms: number): GameState {
     strikePlan(shell, cells, soldiers, {
       warmth: warm,
       aim: orders.aim,
-      rally: scattered(state) ? null : rally,
+      beeline: scattered(state) ? null : (beeline?.cells ?? null),
       each,
       harder: sway.harder,
       recovery: (k) => onKey.get(k)!.recovery,
@@ -175,7 +175,7 @@ function playMs(state: GameState, ms: number): GameState {
     const glow = { ...sway.glow, chill: chilledBy(shell, cells), ...(sway.paths.has('lamed') ? { hot: takenThisSession(sway.paths, state.session, cells, changes) } : {}) };
     warm = warmthOf(shell, cells, levels, glow);
     way = wayToFront(shell, cells, warm, front);
-    lead = strikeOrder(shell, cells, { aim: orders.aim, rally: scattered(state) ? null : rally, levels, glow, far: sway.rules.far })[0] ?? null;
+    lead = strikeOrder(shell, cells, { aim: orders.aim, beeline: scattered(state) ? null : (beeline?.cells ?? null), levels, glow, far: sway.rules.far })[0] ?? null;
     posted();
     nursed();
     onKey = new Map(worked.map((c) => [c.key, c]));
@@ -280,8 +280,8 @@ function playMs(state: GameState, ms: number): GameState {
         const now = alarmOf(shell, cells, state.vows, sway.alarm);
         for (const key of taken) walls = { ...walls, [key]: takenWalls(table, now, wallsCapOn(cap, thinned, key), chandleries) };
       }
-      // The rally marker clears when its cell is taken (spec 04, The tended hive, Orders).
-      if (rally !== null && taken.has(rally)) rally = null;
+      // The beeline is done when its last cell is taken (spec 04, The beeline).
+      if (beeline !== null && taken.has(beeline.cells.at(-1)!)) beeline = null;
       gained = played;
       cellsTaken += taken.size;
       // A reliquary pays once an attempt: royal jelly on its first take ever, a cache of honey after.
@@ -374,8 +374,8 @@ function playMs(state: GameState, ms: number): GameState {
     survey();
   }
   writeBack(cells, worked);
-  // A marker cleared takes an aim of `rally` back to `wide` (`unmarked`): the aim acted as `wide` from the second its cell was taken.
-  const newOrders = rally === orders.rally && buildUp === orders.buildUp ? orders : { ...(rally === orders.rally ? orders : unmarked(orders)), buildUp };
+  // A beeline done takes an aim of `beeline` back to the aim it was drawn over (`unlined`), which acted from the second its last cell was taken.
+  const newOrders = beeline === orders.beeline && buildUp === orders.buildUp ? orders : { ...(beeline === orders.beeline ? orders : unlined(orders)), buildUp };
   const out: GameState = {
     ...state,
     ladder,

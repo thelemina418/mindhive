@@ -1,12 +1,13 @@
 import { useSignal, type ReadonlySignal, type Signal } from '@preact/signals';
 import { useEffect, useLayoutEffect, useRef } from 'preact/hooks';
-import { goal, hasUnseen, permits, showsSwarm, waitsFor, showsBeganAgain, showsCarried, showsOpening, type Action, type BuildingKind, type GameState, type HekateTable } from '../engine/engine';
+import { goal, hasUnseen, permits, showsSwarm, waitsFor, showsBeganAgain, showsCarried, showsOpening, type Action, type BuildingKind, type GameState, type HekateTable, type Intent } from '../engine/engine';
 import type { Refusal } from '../save/store';
 import { AlmanacView } from './Almanac';
 import { ledgerLines } from './inspect';
 import { cancelPick, clickCell, disarmOnEscape, Inspector, type Charm, type Picks } from './Inspector';
 import { sender } from './send';
 import { ShellMap } from './ShellMap';
+import { traceOver, tracesFrom, type Tracing } from './tracing';
 import { FIT, type Viewport } from './viewport';
 import { pointedCell, usePointing } from './pointing';
 import { localDayKey } from './host';
@@ -90,6 +91,8 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves, h
   const viewport = useSignal<Viewport>(FIT);
   // The cell a tick on the session's line points to, while it is pointed at, focused or pinned (#400): UI state, never saved.
   const tickCell = useSignal<string | null>(null);
+  // A drag drawing the beeline, while it is drawn: UI state, never saved.
+  const tracing = useSignal<Tracing | null>(null);
   // What is pointed at, on the map or in the panel, by the mouse or by keyboard focus (#369): a cell is previewed in the Inspector over the one selected (#302). UI state, never saved.
   const pointing = usePointing();
   // A new map (a swarm, a save imported) has none of the old one's cells: whatever named one is let go before anything reads it, or the Inspector would be handed a cell that isn't there.
@@ -201,7 +204,7 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves, h
         // The hive screen's frame (#301, #368): the map at the left with the Inspector's block in the band under it, the column its fixed width at the right.
         <div class="frame">
           <main class="hive">
-            {/* In tending a drag carries a building or site to any cell that would take it (spec 04, Placement and sites); a drag elsewhere pans. */}
+            {/* In tending a drag carries a building or site to any cell that would take it (spec 04, Placement and sites), or draws the beeline from the hive's ground across hers (spec 04, The beeline); a drag elsewhere pans. */}
             <ShellMap
               state={s}
               selected={selected}
@@ -216,6 +219,17 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves, h
               onCarry={(from, to) => {
                 send({ type: 'moveBuilding', from, to });
                 selected.value = to;
+              }}
+              tracing={tracing.value}
+              trace={{
+                starts: (key) => tracesFrom(s, key),
+                start: (key) => (tracing.value = { from: key, cells: [] }),
+                over: (key) => tracing.value && (tracing.value = traceOver(s, tracing.value, key)),
+                end: (letGo) => {
+                  const drawn: Intent = { type: 'setBeeline', beeline: tracing.value?.cells ?? [] };
+                  tracing.value = null;
+                  if (letGo && permits(s, drawn) === true) send(drawn);
+                },
               }}
             />
             {/* The session's line, along the map's foot in every mode (#370); CSS sets it over the map's own line. */}

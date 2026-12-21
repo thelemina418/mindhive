@@ -97,7 +97,7 @@ describe('the Inspector with the map (#368)', () => {
 
   it('writes what may be done on the cell beside its heading, in tending', () => {
     const root = draw(seen(), '1,0');
-    expect([...root.querySelectorAll('.inspector .inspector-top .inspector-actions button')].map((b) => text(b))).toEqual(['Rally']);
+    expect([...root.querySelectorAll('.inspector .inspector-top .inspector-actions button')].map((b) => text(b))).toEqual(['Beeline']);
   });
 
   it('seats the planet row beside it once a planet grants an option', () => {

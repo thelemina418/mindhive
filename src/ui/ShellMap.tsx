@@ -15,8 +15,10 @@
  * against how many may, and the time to her next husk.
  * Clicking a cell selects it for the Inspector (or ends a building's move,
  * `onCell`): a full ink outline. In tending a drag that starts on a building
- * or site carries it to the cell it is let go on (`carries`, `onCarry`); a
- * drag anywhere else pans. Pointing at a cell with a mouse previews it
+ * or site carries it to the cell it is let go on (`carries`, `onCarry`); one
+ * that starts on the hive's ground beside hers draws the beeline through
+ * her cells it passes over, drawn as it goes (`trace`, `tracing`); a drag
+ * anywhere else pans. Pointing at a cell with a mouse previews it
  * (`pointing`, #302): a loose pencil ring is drawn round it. The cell the
  * Inspector reads (pointed at, focused, or selected) shows its strike: an
  * arrow across each edge striking it, or striking out of it (`Arrows`; ADR
@@ -50,7 +52,7 @@ import { workOf, type Work } from './work';
 import { BeeMarks } from './BeeMarks';
 import { CellMarks } from './CellMarks';
 import { flourish, type Flourishes } from './flourish';
-import { ChangeRing, Focused, PencilRing } from './frontArt';
+import { BeelineLine, ChangeRing, Focused, PencilRing } from './frontArt';
 import { centre, centreOf, R } from './geometry';
 import { hex, honeyAt } from './mapArt';
 import { CellClip, FlourishMark } from './MapFlourish';
@@ -59,7 +61,8 @@ import { hatchingOf, type HatchMemo } from './NextBee';
 import { readMap, spoken } from './mapReading';
 import { settle, type Swarm } from './marks';
 import { keyOnCell, type Walk } from './mapKeys';
-import { glideTo, navigationFor, navigationRef, still } from './mapNavigation';
+import { glideTo, navigationFor, navigationRef, still, type Trace } from './mapNavigation';
+import type { Tracing } from './tracing';
 import { byKeyboard, cellsOf, pointedCell, pointedRow, type Pointing } from './pointing';
 import { heartFill, lookOf, shellDark, shellFill } from './sigils';
 import { FIT, reveal, viewBox, type Frame, type Viewport } from './viewport';
@@ -98,6 +101,9 @@ export interface ShellMapProps {
   carries?: (key: string) => boolean;
   /** What a carry does once let go on another cell. */
   onCarry?: (from: string, to: string) => void;
+  /** A drag that draws the beeline (`Trace`), and the beeline it is drawing, drawn as it goes. Neither when not given. */
+  trace?: Trace;
+  tracing?: Tracing | null;
   /** The cell a tick on the session's line points to (#400): ringed in ink. None when not given. */
   tickCell?: Signal<string | null>;
   /** The kind the buildings panel has armed to place, or null: the pointed cell previews what it would act on. */
@@ -106,7 +112,7 @@ export interface ShellMapProps {
   charmed?: boolean;
 }
 
-export function ShellMap({ state, selected, wall, onCell = (key) => (selected.value = key), viewport, pointing, carries, onCarry, armed = null, charmed = false, tickCell }: ShellMapProps) {
+export function ShellMap({ state, selected, wall, onCell = (key) => (selected.value = key), viewport, pointing, carries, onCarry, trace, tracing = null, armed = null, charmed = false, tickCell }: ShellMapProps) {
   const now = wall();
   const swarmRef = useRef<Swarm | null>(null);
   const swarm = (swarmRef.current = settle(swarmRef.current, state, now / 1000));
@@ -126,7 +132,7 @@ export function ShellMap({ state, selected, wall, onCell = (key) => (selected.va
   const look = lookOf(shell);
   const heart = heartOf(shell);
   const frame = frameOf(shell);
-  const nav = navigationFor(viewport, frame, carries && onCarry ? { carries, onCarry } : null);
+  const nav = navigationFor(viewport, frame, carries && onCarry ? { carries, onCarry, ...(trace ? { trace } : {}) } : null);
   // Another shell's ground (a new attempt) opens fitted.
   const fittedFor = useRef(shell.id);
   useEffect(() => {
@@ -199,6 +205,9 @@ export function ShellMap({ state, selected, wall, onCell = (key) => (selected.va
             );
           })}
         </g>
+        {/* The beeline's line, under the cells' marks (spec 04, The beeline). */}
+        {reading.beeline && tracing === null && <BeelineLine {...reading.beeline} />}
+        {tracing && tracing.cells.length > 0 && <BeelineLine from={tracing.from} cells={tracing.cells} taken={tracing.cells.map(() => false)} />}
         {places.map((p) => {
           const cell = cells[p.key];
           const c = reading.cells.get(p.key);

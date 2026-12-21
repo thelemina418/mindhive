@@ -53,7 +53,7 @@ function texts(root: Element): string[] {
 
 const withBrood = (state: GameState, bees: number): GameState => ({ ...state, hive: { ...state.hive, ...broodOf(bees) } });
 
-/** Lilith mid-attempt, by hand: a chandlery at level 3, walls full, filling and short, champions, a site ahead, the rally marker, and a husk in flight. */
+/** Lilith mid-attempt, by hand: a chandlery at level 3, walls full, filling and short, champions, a site ahead, a beeline, and a husk in flight. */
 function lilithMidAttempt(): GameState {
   const s = initialState(5, 'lilith');
   return {
@@ -65,7 +65,7 @@ function lilithMidAttempt(): GameState {
     sites: { '2,0': 'armoury' },
     walls: { '1,0': { wax: 600, scaffolds: 6 }, '0,1': { wax: 255, scaffolds: 3 }, '1,-1': { wax: 60, scaffolds: 1 } },
     husks: { next: 42, flying: [{ target: '1,-1', left: 9 }], demons: {} },
-    orders: { ...s.orders, rally: '2,-1' },
+    orders: { ...s.orders, aim: 'beeline', beeline: { cells: ['2,-1'], was: 'wide' } },
   };
 }
 
@@ -88,7 +88,7 @@ describe('nothing but the four numbers is text on the map (#367)', () => {
     expect(new Set(pressed)).toEqual(new Set(['falls', 'warmth']));
   });
 
-  it('on Lilith mid-attempt, with walls, a husk in flight, a chandlery, a site, champions and the rally marker', () => {
+  it('on Lilith mid-attempt, with walls, a husk in flight, a chandlery, a site, champions and a beeline', () => {
     const root = draw(lilithMidAttempt());
     const drawn = texts(root);
     expect(drawn.filter((t) => t.startsWith('other'))).toEqual([]);
@@ -98,7 +98,7 @@ describe('nothing but the four numbers is text on the map (#367)', () => {
     // Her next husk's time is told from her heart's time to fall: her hue, and a husk's dart before it (#418).
     expect(root.querySelector('svg.map .due .due-dart')).not.toBeNull();
     // Every mark of the state is there, wordless.
-    for (const mark of ['.walls', '.bite', '[data-husk] .dart', '[data-building="chandlery"]', '[data-site="armoury"]', '[data-rally]', '.bee.champion', '[data-alarm]', '.pip', '.drop']) expect(root.querySelector(`svg.map ${mark}`), mark).not.toBeNull();
+    for (const mark of ['.walls', '.bite', '[data-husk] .dart', '[data-building="chandlery"]', '[data-site="armoury"]', '[data-beeline-end]', '[data-beeline]', '.bee.champion', '[data-alarm]', '.pip', '.drop']) expect(root.querySelector(`svg.map ${mark}`), mark).not.toBeNull();
     expect(root.querySelectorAll('svg.map title, svg.map [title]')).toHaveLength(0);
   });
 
@@ -123,10 +123,10 @@ describe('the map’s accessible text says what its marks say (#367)', () => {
     expect(named(root, '0,0')).toMatch(/^Heart · depth 0/);
   });
 
-  it('names her cell’s demon, site, rally marker, strike and time left, and her heart’s alarm and next husk', () => {
+  it('names her cell’s demon, site, beeline, strike and time left, and her heart’s alarm and next husk', () => {
     const root = draw(lilithMidAttempt());
     expect(named(root, '2,0')).toContain('site, armoury');
-    expect(named(root, '2,-1')).toContain('the rally marker');
+    expect(named(root, '2,-1')).toContain('beeline, cell 1, its end');
     expect(named(root, LILITH_HEART)).toBe('Lilith’s heart · depth 17 · alarm 0 of 15 · next husk in 0:42');
     // Under Vigil II her alarm starts 6 higher, and reaches 6 further.
     expect(named(draw({ ...lilithMidAttempt(), vows: { vigil: 2 } }), LILITH_HEART)).toMatch(/^Lilith’s heart · depth 17 · alarm 6 of 21 · /);

@@ -277,7 +277,7 @@ Decided by the author on 2026-12-20, in the triage grilling of #424, from the pl
 
 ### The shells' demons
 
-Decided by the author on 2026-12-20, in a grilling that followed #424's. Not played. *Built by #454* (**Made exact by #454**, below), all but the plain player's beeline, which waits for the beeline (#455). It adds to **Demons (#424)** above.
+Decided by the author on 2026-12-20, in a grilling that followed #424's. Not played. *Built by #454* (**Made exact by #454**, below); the plain player's beeline by #455 (spec 04, **Made exact by #455**). It adds to **Demons (#424)** above.
 
 - **Every planet's shell has a demon of her own, pressing on her planet's domain**, first met on her and free to stand on any shell after. With Focalor and Halphas that is seven; Malphas, Bael and Buer are plain, and any shell may hold them. Ten kinds in the first Aeon.
 
@@ -338,7 +338,7 @@ What #454 built, exactly (`src/engine/demons.ts`, `demon-rules.ts`, `demon-reado
 - **The Inspector** heads a demon's cell with its name and writes `demon`, its rule (`Halphas · demon · Golachab’s · depth 16 · husks at the front’s cell nearest it, every 2× her heart’s`) and, for a reaching one, `awake` or `asleep · wakes within 3` (`asleep outside a breather` for Vepar); a cell beside a Buer says `a Buer beside it`.
 - **The Grimoire** keeps one Demon entry (the plain three, their marks, and that two of a kind never stack) and an entry each for the seven, seen once a shell standing that kind is attempted or opened.
 - **Readouts**: `demonReadings(state)` (each standing demon, whether it sleeps and is awake, and the cell it picks), `chilledBy`, `thinnedBy`, `robbedBy`, `thrownBy`, `sendersOf`.
-- **The plain player** does nothing about a demon until the beeline (#455).
+- **The plain player** did nothing about a demon until the beeline. *(#455 built its beeline: spec 04, **Made exact by #455**.)*
 
 ### Elites
 
