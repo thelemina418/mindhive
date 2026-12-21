@@ -10,7 +10,7 @@
  * card is `inspectPlanet.ts`; the table of what each kind of cell shows is in
  * `docs/build-log.md` (#382).
  */
-import { PLANETS, PLANET_SYMBOL, talismanEffect, talismanRule, talismansOn, alarmReadout, bees, combLine, combOf, heldDeposit, buildingLevel, buildersNow, cellHoneyRate, cellRoom, depthOf, demonAt, fallsIn, frontWalls, frontWord, fullShellHold, hatchingNow, HEART, heartOf, hiveFront, honeyRate, levelIn, buerOf, MOST_LEVELS, nextBee, heldBy, levelNeed, propolisWord, posts, reliquaryLine, POWER_NAMES, QUEEN_POWERS, scattered, shellOf, shellRecoveryOn, showsJelly, siteWaits, strikePlanOf, strikes, TOP_LEVEL, TUNING, warmth, warmthAt, type BuildingKind, type DemonKind, type GameState } from '../engine/engine';
+import { PLANETS, PLANET_SYMBOL, talismanEffect, talismanRule, talismansOn, alarmReadout, bees, combLine, combOf, heldDeposit, buildingLevel, buildersNow, cellHoneyRate, cellRoom, depthOf, demonAt, demonReading, fallsIn, frontWalls, frontWord, fullShellHold, hatchingNow, HEART, heartOf, hiveFront, honeyRate, levelIn, buerOf, MOST_LEVELS, nextBee, heldBy, levelNeed, propolisWord, posts, reliquaryLine, POWER_NAMES, QUEEN_POWERS, scattered, shellOf, shellRecoveryOn, showsJelly, siteWaits, strikePlanOf, strikes, TOP_LEVEL, TUNING, warmth, warmthAt, type BuildingKind, type DemonKind, type GameState } from '../engine/engine';
 import { fmt, fmtRate, perSecond } from '../engine/num';
 
 /** A label and its value: one fact (`Strike` · `21/s`), or the card's second line. A fact that is all words has no value (`won’t fall`). */
@@ -136,6 +136,8 @@ function under(state: GameState, key: string, title: string): string[] {
   const demon = demonAt(shell, state.map.cells, key);
   if (demon !== null) out.unshift('demon');
   if (demon !== null) out.push(DEMON_LINES[demon]);
+  const reading = demon === null ? null : demonReading(state, key);
+  if (reading?.sleeps) out.push(reading.awake ? 'awake' : demon === 'vepar' ? 'asleep outside a breather' : `asleep · wakes within ${TUNING.demons.wakes}`);
   if (cell?.side === 'shell' && buerOf(shell, state.map.cells, key) > 1) out.push('a Buer beside it');
   const waits = siteWaits(state, key);
   if (waits !== null) out.push(waits.replace(/^Waits/, 'waits'));

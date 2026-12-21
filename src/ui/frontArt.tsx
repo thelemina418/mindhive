@@ -131,10 +131,18 @@ export function Traces({ strike, recovery, hold }: Struck) {
 
 const DEMON_Y = -0.9;
 
-/** Malphas a solid block; Bael two brackets, a narrow gate; Buer a cross in a dotted ring. Each ends above the cell's number, which a struck cell that is falling writes under it. */
-export function Demon({ kind, ghost = false }: { kind: DemonKind; ghost?: boolean }) {
+/**
+ * Malphas a solid block; Bael two brackets, a narrow gate; Buer a cross in
+ * a dotted ring; Vepar a crescent; Amdusias two chevrons rising; Valefor a
+ * deposit's hexagon struck through; Focalor a six-armed star; Halphas a
+ * husk's dart in a ring; Raum a wedge pressed down on a building's bar;
+ * Vinea three walls, the middle one broken (spec 02, The shells' demons). A
+ * reaching demon asleep is drawn faint (`asleep`). Each ends above the
+ * cell's number, which a struck cell that is falling writes under it.
+ */
+export function Demon({ kind, asleep = false, ghost = false }: { kind: DemonKind; asleep?: boolean; ghost?: boolean }) {
   return (
-    <g class={`demon ${kind}`} data-demon={ghost ? undefined : kind} transform={`translate(0 ${DEMON_Y})`}>
+    <g class={`demon ${kind}${asleep ? ' asleep' : ''}`} data-demon={ghost ? undefined : kind} data-asleep={ghost || !asleep ? undefined : ''} transform={`translate(0 ${DEMON_Y})`}>
       {kind === 'malphas' && <polygon class="block" points={hexAt(0, 0, 2.9)} />}
       {kind === 'bael' && <path d="M-1.3 -3H-2.9V3H-1.3M1.3 -3H2.9V3H1.3" />}
       {kind === 'buer' && (
@@ -143,6 +151,23 @@ export function Demon({ kind, ghost = false }: { kind: DemonKind; ghost?: boolea
           <circle class="dotted" r={3.1} />
         </>
       )}
+      {kind === 'vepar' && <path class="block" d="M0.8 -3A3 3 0 1 0 0.8 3A2.3 2.3 0 1 1 0.8 -3Z" />}
+      {kind === 'amdusias' && <path d="M-2.6 0.2L0 -2.4L2.6 0.2M-2.6 2.8L0 0.2L2.6 2.8" />}
+      {kind === 'valefor' && <path d={`M${hexAt(0, 0, 2.5).replaceAll(' ', 'L')}ZM-3 2.6L3 -2.6`} />}
+      {kind === 'focalor' && <path d="M0 -3V3M-2.6 -1.5L2.6 1.5M-2.6 1.5L2.6 -1.5" />}
+      {kind === 'halphas' && (
+        <>
+          <polygon class="block" points="-1.4,-1.6 2.1,0 -1.4,1.6" />
+          <circle r={3.1} />
+        </>
+      )}
+      {kind === 'raum' && (
+        <>
+          <polygon class="block" points="-2.4,-2.8 2.4,-2.8 0,0.6" />
+          <path d="M-2.9 2.5H2.9" />
+        </>
+      )}
+      {kind === 'vinea' && <path d="M-2.8 -1.8H2.8M-2.8 0H-0.8M0.8 0H2.8M-2.8 1.8H2.8" />}
     </g>
   );
 }

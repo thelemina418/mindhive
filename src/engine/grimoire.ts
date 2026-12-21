@@ -19,13 +19,13 @@ import { PLANETS } from './planets';
 import { showsNurses } from './caste-mix';
 import { showsChampions } from './champions';
 import { showsWalls } from './walls';
-import { demonsOf } from './demons';
+import { demonsOf, type DemonKind } from './demons';
 import { reliquariesNow } from './reliquaries';
 import { SHELLS, shellAt, LAST_NAMED, type Shell } from './shells';
 import type { GameState } from './state';
 
 /** The concepts the Grimoire holds, in its order; the Opening is its first entry. */
-export const CONCEPTS = ['Opening', 'Heart', 'Cell', 'Warmth', 'Bee', 'Caste', 'Order', 'Aim', 'Rally marker', 'Front', 'Harry', 'Stall', 'Deposit', 'Honey', 'Building', 'Nursery', 'Lodge', 'Armoury', 'Chandlery', 'Comb', 'Nectary', 'Nurse', 'Champion', 'Placement', 'Site', 'Deployment', 'Propolis', 'Strength', 'Foragers', 'Craft', 'Brood', 'Stingers', 'Wax processing', 'Wax', 'Husk', 'Shell', 'Demon', 'Propylaia', 'Lilith', 'Gamaliel', 'Samael', "A'arab Zaraq", 'Thagirion', 'Golachab', "Gha'agsheblah", 'Choronzon', 'Satariel', 'Ghagiel', 'Thaumiel', 'Numbered shells', 'Ladder', 'Royal jelly', 'Bounty', 'Reliquary', 'Completion', 'Swarm', 'Scout', 'Kit', 'Queen power', 'Vow', 'Virtue', 'Achievement', 'Focus session', 'Breather', 'Habit', 'Planet level', 'Blessing', 'Talisman'] as const;
+export const CONCEPTS = ['Opening', 'Heart', 'Cell', 'Warmth', 'Bee', 'Caste', 'Order', 'Aim', 'Rally marker', 'Front', 'Harry', 'Stall', 'Deposit', 'Honey', 'Building', 'Nursery', 'Lodge', 'Armoury', 'Chandlery', 'Comb', 'Nectary', 'Nurse', 'Champion', 'Placement', 'Site', 'Deployment', 'Propolis', 'Strength', 'Foragers', 'Craft', 'Brood', 'Stingers', 'Wax processing', 'Wax', 'Husk', 'Shell', 'Demon', 'Vepar', 'Amdusias', 'Valefor', 'Focalor', 'Halphas', 'Raum', 'Vinea', 'Propylaia', 'Lilith', 'Gamaliel', 'Samael', "A'arab Zaraq", 'Thagirion', 'Golachab', "Gha'agsheblah", 'Choronzon', 'Satariel', 'Ghagiel', 'Thaumiel', 'Numbered shells', 'Ladder', 'Royal jelly', 'Bounty', 'Reliquary', 'Completion', 'Swarm', 'Scout', 'Kit', 'Queen power', 'Vow', 'Virtue', 'Achievement', 'Focus session', 'Breather', 'Habit', 'Planet level', 'Blessing', 'Talisman'] as const;
 
 export type Concept = (typeof CONCEPTS)[number];
 
@@ -63,8 +63,11 @@ const FLAGS: Readonly<Record<Flagged, (state: GameState) => boolean>> = {
   Harry: (s) => s.hive.tally.harried > 0,
 };
 
-/** Whether `shell`'s formation stands a demon. */
-const hasDemons = (shell: Shell): boolean => Object.keys(demonsOf(shell)).length > 0;
+/** Whether `shell`'s formation stands a demon, of `kind` if given. */
+const hasDemons = (shell: Shell, kind?: DemonKind): boolean => Object.values(demonsOf(shell)).some((k) => kind === undefined || k === kind);
+
+/** Whether `state` has met a shell standing a demon (of `kind`, if given): such a shell attempted, or opened, which never closes. */
+const metDemons = (s: GameState, kind?: DemonKind): boolean => SHELLS.some((shell) => hasDemons(shell, kind) && (s.ladder.shell === shell.id || opens(s.ladder.defeats, shell.id)));
 
 /** The concepts that appear with the buildings panel (`showsBuildings`). */
 const WITH_BUILDINGS = ['Building', 'Nursery', 'Lodge', 'Armoury', 'Comb', 'Placement', 'Site', 'Deployment', 'Propolis'] as const satisfies readonly Concept[];
@@ -104,7 +107,15 @@ const APPEARS: Readonly<Record<Exclude<Concept, WithBuildings | WithStrength>, (
   Warmth: () => true,
   Shell: () => true,
   // Her demons are seen from the first tending on a shell whose formation stands any: such a shell attempted, or opened, which never closes.
-  Demon: (s) => SHELLS.some((shell) => hasDemons(shell) && (s.ladder.shell === shell.id || opens(s.ladder.defeats, shell.id))),
+  Demon: (s) => metDemons(s),
+  // Each of the shells' own demons as Demon is, once a shell standing one is met (spec 02, The shells' demons).
+  Vepar: (s) => metDemons(s, 'vepar'),
+  Amdusias: (s) => metDemons(s, 'amdusias'),
+  Valefor: (s) => metDemons(s, 'valefor'),
+  Focalor: (s) => metDemons(s, 'focalor'),
+  Halphas: (s) => metDemons(s, 'halphas'),
+  Raum: (s) => metDemons(s, 'raum'),
+  Vinea: (s) => metDemons(s, 'vinea'),
   Harry: flagged('Harry'),
   Propylaia: () => true,
   // Each later shell's entry, as the shell opens, or while it is attempted: a save on Lilith from before Propylaia has not opened her by a fall (#305).

@@ -39,7 +39,7 @@ export function CellMarks({ cell: c, yield: y, heart, rising, picked, hatching =
       {c.walls && <Walls full={c.walls.full} filling={c.walls.filling} holds={c.walls.holds} />}
       {c.bite !== null && <Bite edge={c.bite} />}
       {c.level !== null && (c.level > 0 || c.next !== null) && <Pips level={c.level} next={c.next} />}
-      {c.demon && <Demon kind={c.demon} />}
+      {c.demon && <Demon kind={c.demon} asleep={c.demonAsleep} />}
       {c.reliquary !== null && !c.building && !c.site && <Reliquary pays={c.reliquary} />}
       {c.building && <Building kind={c.building.kind} level={c.building.level} rising={rising} />}
       {c.site && <Building kind={c.site} site />}

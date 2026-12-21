@@ -5,7 +5,9 @@
  * Heart and her heart marked, each cell's depth written small. One PNG a
  * formation, for the author to review a formation by eye. Propylaia's comes
  * first (#305), and her sigil closer, beside Lilith's (`sigil-propylaia.png`).
- * A deposit the formation fixes is marked with its yield.
+ * A deposit the formation fixes is marked with its yield. Each demon site
+ * (#454) is ringed and named with its place in the list and its kind: the
+ * first Aeon's fill in a solid ring, the sites after it in a dashed one.
  *
  *   npx tsx scripts/formations-sheet.ts <out-dir> [--places 11] [--seeds 1,2,3,4]
  *
@@ -37,6 +39,8 @@ const hex = (x: number, y: number, s: number): string =>
 /** One formation as an SVG page: the map's box at 1280 × 800, fitted as the map fits it, under a line naming it. */
 function page(title: string, formation: Formation, hue: string, sigil: readonly string[]): string {
   const depths = depthsOn(formation);
+  const sites = formation.demons ?? [];
+  const filled = Math.min(formation.filled ?? sites.length, sites.length);
   const deepest = Math.max(...depths.values());
   const at = formation.cells.map((key) => ({ key, ...axialOf(key) }));
   const xs = at.map(({ q, r }) => SQRT3 * (q + r / 2));
@@ -51,6 +55,14 @@ function page(title: string, formation: Formation, hue: string, sigil: readonly 
       const [x, y] = [ox + xs[i]! * s, oy + ys[i]! * s];
       const d = depths.get(key)!;
       const fill = d <= 1 ? HONEY : groundOn(hue, (d - 2) / Math.max(1, deepest - 2), 'light');
+      const site = sites.findIndex((t) => t.cell === key);
+      if (site >= 0) {
+        const kind = sites[site]!.kind;
+        const dash = site < filled ? '' : ` stroke-dasharray="${(s * 0.16).toFixed(1)} ${(s * 0.12).toFixed(1)}"`;
+        const name = kind[0]!.toUpperCase() + kind.slice(1);
+        const label = `<text x="${x}" y="${y - s * 0.08}" font-size="${s * 0.36}" text-anchor="middle" fill="${ON_HER}" font-weight="600">${site + 1}</text><text x="${x}" y="${y + s * 0.34}" font-size="${s * 0.27}" text-anchor="middle" fill="${ON_HER}">${name}</text>`;
+        return `<polygon points="${hex(x, y, s * 0.97)}" fill="${fill}" stroke="${GROUND}" stroke-width="${s * 0.06}"/><polygon points="${hex(x, y, s * 0.8)}" fill="none" stroke="${ON_HER}" stroke-width="${s * 0.08}"${dash}/>${label}`;
+      }
       let mark = '';
       if (key === formation.hiveHeart) mark = `<polygon points="${hex(x, y, s * 0.62)}" fill="none" stroke="${INK}" stroke-width="${s * 0.09}"/><polygon points="${hex(x, y, s * 0.42)}" fill="none" stroke="${INK}" stroke-width="${s * 0.09}"/>`;
       else if (key === formation.shellHeart)
@@ -62,8 +74,9 @@ function page(title: string, formation: Formation, hue: string, sigil: readonly 
     .join('');
   const sigilMark = `<g transform="translate(${W - 30},${HEADER / 2}) scale(0.4)" fill="none" stroke="${hue}" stroke-width="5" stroke-linecap="round">${sigil.map((d) => `<path d="${d}"/>`).join('')}</g>`;
   const line = `${title} · ${formation.cells.length} cells · her heart at depth ${depths.get(formation.shellHeart)} · ${cellPxAtFit(formation).toFixed(0)} px a cell at fit`;
+  const demons = sites.length === 0 ? '' : `<text x="16" y="50" font-size="13" fill="${INK}">${sites.length} demon sites in order: the first Aeon fills the ${filled} in solid rings${sites.length > filled ? `, the ${sites.length - filled} after them dashed` : ''}</text>`;
   return `<!doctype html><html><body style="margin:0;background:${GROUND}"><svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H + HEADER}" style="display:block;font-family:Jost,'Century Gothic',sans-serif">
-<rect width="${W}" height="${H + HEADER}" fill="${GROUND}"/><text x="16" y="34" font-size="20" fill="${INK}">${line}</text>${sigilMark}
+<rect width="${W}" height="${H + HEADER}" fill="${GROUND}"/><text x="16" y="${sites.length === 0 ? 34 : 28}" font-size="20" fill="${INK}">${line}</text>${demons}${sigilMark}
 <rect x="0.5" y="${HEADER + 0.5}" width="${W - 1}" height="${H - 1}" fill="none" stroke="${INK}"/>${cells}</svg></body></html>`;
 }
 

@@ -70,6 +70,16 @@ const DEMONS: readonly { kind: DemonKind; name: string; reads: string }[] = [
   { kind: 'bael', name: 'Bael', reads: 'two brackets, a narrow gate' },
   { kind: 'buer', name: 'Buer', reads: 'a cross in a dotted ring' },
 ];
+/** The shells' own demons, each its mark on its own page (spec 02, The shells' demons); a reaching one also asleep, faint. */
+const OWN_DEMONS: Readonly<Partial<Record<Page, { kind: DemonKind; reads: string; sleeps: boolean }>>> = {
+  Vepar: { kind: 'vepar', reads: 'a crescent', sleeps: true },
+  Amdusias: { kind: 'amdusias', reads: 'two chevrons rising', sleeps: false },
+  Valefor: { kind: 'valefor', reads: 'a deposit’s hexagon struck through', sleeps: true },
+  Focalor: { kind: 'focalor', reads: 'a six-armed star', sleeps: false },
+  Halphas: { kind: 'halphas', reads: 'a husk’s dart in a ring', sleeps: true },
+  Raum: { kind: 'raum', reads: 'a wedge pressed on a bar', sleeps: true },
+  Vinea: { kind: 'vinea', reads: 'three walls, the middle broken', sleeps: false },
+};
 const CASTES: readonly { caste: Caste; name: string; reads: string }[] = [
   { caste: 'worker', name: 'Worker', reads: 'a dot' },
   { caste: 'builder', name: 'Builder', reads: 'a diamond' },
@@ -305,6 +315,17 @@ export function marksOf(page: Page, state: GameState): readonly Mark[] {
       ];
     case 'Demon':
       return DEMONS.map(({ kind, name, reads }) => ({ name, reads, draw: <Cell depth={0.5} hue={hue}><Demon kind={kind} ghost /></Cell> }));
+    case 'Vepar':
+    case 'Amdusias':
+    case 'Valefor':
+    case 'Focalor':
+    case 'Halphas':
+    case 'Raum':
+    case 'Vinea': {
+      const { kind, reads, sleeps } = OWN_DEMONS[page]!;
+      const own = [{ name: page, reads, draw: <Cell depth={0.5} hue={hue}><Demon kind={kind} ghost /></Cell> }];
+      return sleeps ? [...own, { name: `${page}, asleep`, reads: 'its mark, faint', draw: <Cell depth={0.5} hue={hue}><Demon kind={kind} asleep ghost /></Cell> }] : own;
+    }
     case 'Reliquary':
       return [
         { name: 'Reliquary', reads: 'a filled lozenge · pays royal jelly', draw: <Cell depth={0.5} hue={hue}><Reliquary pays="jelly" ghost /></Cell> },

@@ -217,7 +217,7 @@
   stroke-width: 2.1;
 }
 
-/* Her demons: a solid block, two brackets, a cross in a dotted ring. */
+/* Her demons: a mark a kind (`Demon` in frontArt.tsx); a reaching one asleep is faint. */
 :is(.map, .map-key) .demon :is(path, circle) {
   fill: none;
   stroke: var(--on-her);
@@ -237,6 +237,10 @@
 :is(.map, .map-key) .demon .dotted {
   stroke-width: 0.34;
   stroke-dasharray: 0 0.98;
+}
+
+:is(.map, .map-key) .demon.asleep {
+  opacity: 0.45;
 }
 
 /* A reliquary: a lozenge in the mark colour of its ground, filled while it pays royal jelly, in outline once it pays honey. */
