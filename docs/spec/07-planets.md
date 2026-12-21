@@ -8,7 +8,7 @@
 
 *Revised on 2026-12-18, the author's decisions after Lilith's tending prototype (ADR 0023): in **The tended hive**, ♄'s blessing multiplies the wax each worker lays, and ♂'s grant is room for a champion where it was the spur. Built by #349 (spec 06, **Made exact: the threshold's powers, ♂, ♄, Votum and Unwalled**).*
 
-*Revised on 2026-12-19, the author's decisions in the triage grilling of #419, #420, #422 and #425 (ADR 0029): **Blessings and talismans (#422, #425)** below moves ☉'s, ☽'s and ☿'s blessings, leaves ♀'s open for #406, and adds talismans. It wins over anything else in this file where the two differ. **The blessings, as revised** and the 1-point talismans of **Talismans** are built by #445 (save v29), with a blessing's `own` (**A blessing in its own session**); what the build settled is under **Made exact by #445** at the end of **Talismans**. The 2-point and 3-point talismans are not built.*
+*Revised on 2026-12-19, the author's decisions in the triage grilling of #419, #420, #422 and #425 (ADR 0029): **Blessings and talismans (#422, #425)** below moves ☉'s, ☽'s and ☿'s blessings, leaves ♀'s open for #406, and adds talismans. It wins over anything else in this file where the two differ. **The blessings, as revised** and the 1-point talismans of **Talismans** are built by #445 (save v29), with a blessing's `own` (**A blessing in its own session**); what the build settled is under **Made exact by #445** at the end of **Talismans**. The 2-point and 3-point talismans are built by #446, with no new save version; what that build settled is under **Made exact by #446** after **The 3-point talismans**.*
 
 Real hours buy options. Each planet's level, earned by credited focus on its habit, grants options in its domain and a blessing that grows with it. The planets are the rewrite's one symbolic set that is also a mechanic, because they tie the game to the player's real practices.
 
@@ -173,7 +173,7 @@ Each still `1 + blessings[planet] × level`, stronger in its own habit's session
 
 ### The 2-point talismans (#428)
 
-Decided by the author on 2026-12-19, in the triage grilling of #428. Not built, and not played.
+Decided by the author on 2026-12-19, in the triage grilling of #428. Built by #446 (**Made exact by #446** below); not played.
 
 - **A 2-point talisman is one rule**, on the same area as any talisman: its cell and the cells beside it. It replaces nothing: 1-point talismans stack beside it and on it. A planet's first two points come at its level 5 (8h on its habit), where the player first weighs one rule against two steps.
 
@@ -195,7 +195,7 @@ Decided by the author on 2026-12-19, in the triage grilling of #428. Not built, 
 
 ### The 3-point talismans (#433)
 
-Decided by the author on 2026-12-20, in the triage grilling of #433. Not built, and not played.
+Decided by the author on 2026-12-20, in the triage grilling of #433. Built by #446 (**Made exact by #446** below); not played.
 
 - **A 3-point talisman changes how the rest of the game treats its place.** The 1-point and 2-point talismans change what happens inside their own area. A 3-point one makes its cell a landmark that her husks, the hive's soldiers, its buildings, its warmth or its other talismans answer to from outside: a reach neither cheaper kind has.
 - **One a planet, at most.** A planet with six points can't place two. The 2-point and 1-point talismans stay without a limit.
@@ -221,6 +221,21 @@ Decided by the author on 2026-12-20, in the triage grilling of #433. Not built, 
 - **♃'s** frees the propolis its building cost while it stands there. If the talisman leaves and the propolis no longer covers the building, the building stands down as spec 04 has a building do, and is not lost.
 - **♄'s**: once the talisman's own cell has no wax left for a husk, a husk strikes the cell beside it as it would have.
 - **The plain player** buys a planet's 3-point talisman as soon as the planet has three points, then its 2-point with the next two, then 1-point ones. Placed each tending: ☉ on the held cell furthest from the Heart that has a building; ☽ on the cell holding the most other talismans; ☿ on the front cell with the most wax, ♄ on the front cell beside it with the most wax; ♀ on the held deposit with the highest comb; ♂ on the front cell beside the beeline's next cell, or the front cell nearest her heart when none is drawn; ♃ under its dearest building. Ties by key.
+
+#### Made exact by #446
+
+- **The state**: a talisman's `points` is 1, 2 or 3 (`TalismanPoints`); a save may hold no two 3-point talismans of a planet. No save version: v29's list holds them, and a comb may now be kept on a cell that is no deposit (♀'s 2-point one gone from it).
+- **The actions** take `points`: `placeTalisman {planet, cell, points}` (1 when absent), and `moveTalisman` and `liftTalisman` pick the talisman of those points on the cell (any when absent). A 3-point talisman is refused while one of the planet's stands.
+- **A rule, not a step.** Only 1-point talismans step (`reachOf`). Two of the same 2-point rule reaching a cell count once, and ♃'s 2-point talismans never lift a building two levels. Every rule is read once from the talismans placed into `Sway`'s `rules` (`talisman-rules.ts`), so `play` and every readout read the same.
+- **☉.** Its 2-point cell starts the warmth at 1, as the Heart (`Glow.sources`); its 3-point one's way is found by a search of held cells from the Heart, its neighbours in key order, every cell on it passing all its warmth on (`losslessWays`). Claritas is not built.
+- **☽.** Its 2-point area is struck by no husk in a breather while any cell of the front is outside it (`huskOrder`). Its 3-point one counts, in a breather, every 1-point talisman of another planet on its area by `TUNING.somnium` (3, spec 06's *proposed* value) where `own` would be 1.5 (`dreamWeight`), whether or not the hive holds Somnium, which is not built.
+- **☿.** Its 2-point one leaves the cells beside it out of the nearest-cell reading of her alarm (`alarmOf`'s `quiet`), so the alarm reads as if they were not held; its own cell still counts. Its 3-point cell goes first in `huskOrder` while it is on the front.
+- **♂.** Its 2-point area's held cells strike her cells two away (beside a cell beside them, not beside them): those cells join the front the strike reads (`struckFront`), each such edge taking the cap of an edge into it, and the soldiers' room counts them. Across an edge of its 3-point cell the cap is the soldiers on the strike, so no soldier harries while one more could strike there, and the front can use any number of soldiers (`room.use` is unbounded; the caste mix reads `the front can use any number`).
+- **♃.** A building in its 2-point area acts at its level + 1 (`levelsActing`): room, nursing, building, walls and champions, the build-up order and its price at the level it stands at. Its 3-point cell's building or site holds no propolis (`propolisUsed`'s `free`). When the talisman is lifted or moved off and the propolis no longer covers what stands and is marked, the building stands down to a site (`unpaidStandsDown`), keeping its level; a site rises only when the propolis covers it beside the buildings standing, and reads `Waits for propolis`.
+- **♄.** In its 2-point area a husk's strike leaves every scaffold (`struckWalls`'s `keep`). A husk arriving at a cell beside its 3-point cell strikes that cell instead while its wax is at least the husk's take (`huskStrike`); the front's `stands` reading counts it.
+- **♀.** Its 2-point cell, but the Heart, is a deposit of yield `TUNING.talismans.deposit` (4, *proposed*), its own where higher (`asDeposits`, `isDeposit`), for the harvest, the blessing on deposits and raising a comb. A comb on a cell that is no deposit sleeps: no honey and no room (`combsActing`). Its 3-point one, on a deposit, lifts every other held deposit's comb to at least the comb under it less one, for honey and room only.
+- **The plain player** buys by points: 3, then 2, then 1s (`bought`). Its 2-point and 1-point talismans go on the 1-point rule's cell; its 3-point ones by the rules above (`landmarkCell`), ♄'s after ☿'s and ☽'s last; ♂ with no rally marker (the beeline is not built) on the front cell nearest her heart; ♃'s dearest building by propolis, then key; ☽'s needs a cell holding another talisman. A talisman whose rule finds no cell stays in hand. It lifts only the talismans not where its rules now put them, so ♃'s 3-point talisman is not lifted from under a building it still keeps standing.
+- **On the screen.** The planet's card offers `Place ♂²` and `Place ♂³` in tending once its points reach them (disabled while one can't be placed), arming one for the next click on a held cell, and reads `Rules · 2 points: soldiers strike two away · 3 points: no cap across its edges`. A cell's Inspector reads a dearer one as `♂² soldiers strike two away` and offers `Move ♂²` and `Lift ♂²`. On the map a 2-point talisman's symbol has a hairline bar under it and a 3-point one's a hairline ring (`DESIGN.md`).
 
 ### Not settled
 
