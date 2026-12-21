@@ -5,7 +5,7 @@ import { SAVE_VERSION } from './migrations';
 import { importBuilt } from './built-import';
 import { advanceTo, layOut, mapCells, shellById, type GameState } from '../engine/engine';
 import { acted } from '../engine/cadence.test-helper';
-import { lastCell, oneMoreHers } from '../engine/ground.test-helper';
+import { lastCell, oneMoreHers, unscouted } from '../engine/ground.test-helper';
 import { D } from '../engine/num';
 import { BUILT_V30, fakeStorage, KEY } from './store.test-helper';
 
@@ -14,7 +14,7 @@ const AT = 15 * MIN;
 
 /** Lilith fallen in a 15-minute session on Writing (☽), nothing scouted and a cell of hers left, the report dismissed: fallen, in tending, as version 26 would have left her before the swarm. */
 const fell = (): GameState => {
-  const habited = acted(advanceTo(oneMoreHers({ ...lastCell(), scout: 'none' }, D(1e12)), 0), { type: 'createHabit', name: 'Writing', planet: 'Moon', at: 0 }, { type: 'createHabit', name: 'Running', planet: 'Mars', at: 0 });
+  const habited = acted(advanceTo(oneMoreHers(unscouted(lastCell()), D(1e12)), 0), { type: 'createHabit', name: 'Writing', planet: 'Moon', at: 0 }, { type: 'createHabit', name: 'Running', planet: 'Mars', at: 0 });
   const s = acted(habited, { type: 'beginFocus', habit: 'h1', minutes: null, at: 0 });
   return acted(advanceTo(s, AT), { type: 'endFocus', at: AT }, { type: 'dismiss', at: AT });
 };

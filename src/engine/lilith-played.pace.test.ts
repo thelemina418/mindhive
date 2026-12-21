@@ -4,6 +4,7 @@ import { acted } from './cadence.test-helper';
 import { act, affordable, backToTending, orderEvery } from '../pace/cycle';
 import { siteFor } from '../pace/sites';
 import { budget } from '../test-budget';
+import { unscouted } from './ground.test-helper';
 
 /**
  * Lilith as played (spec 02, The tended hive, Lilith as played; spec 06,
@@ -29,7 +30,7 @@ const NO_CHANDLERY: readonly BuildingKind[] = ['nursery', 'armoury', 'lodge'];
 
 /** A new attempt on Lilith with Fecund 1: 18 bees (× Ascesis's brood), bound to `vows`. Its Opening seen and a Writing habit (h1) made, in tending at clock 0. */
 function fecund(vows: Vows = {}): GameState {
-  const s = { ...initialState(0, 'lilith'), scout: 'none' as const, queen: { fecund: 1, viaticum: 0, quickening: 0, temenos: 0 }, ...attempt(0, 'lilith', 18 * vowBrood(vows)), vows };
+  const s = { ...unscouted(initialState(0, 'lilith')), queen: { fecund: 1, viaticum: 0, quickening: 0, temenos: 0 }, ...attempt(0, 'lilith', 18 * vowBrood(vows)), vows };
   return acted(advanceTo(s, 0), { type: 'seeOpening', at: 0 }, { type: 'createHabit', name: 'Writing', planet: 'Moon', at: 0 });
 }
 

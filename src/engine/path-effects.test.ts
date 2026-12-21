@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { alarm, alarmReadout, blessing, cellHoneyRate, distance, initialState, reportStart, room, TUNING, warmth, warmthAt, type GameState } from './engine';
+import { advanceTo, alarm, alarmReadout, blessing, cellHoneyRate, distance, initialState, reportStart, room, TUNING, warmth, warmthAt, type GameState } from './engine';
 import { acted, habited } from './cadence.test-helper';
 import { climbed } from './virtue.test-helper';
 import { climbedTo, fallAndSwarm } from './climb.test-helper';
@@ -18,6 +18,7 @@ describe('the paths on her alarm (spec 06, The paths\' virtues)', () => {
     // Samael fallen: Silentium's 3 steps off five; Lilith with it, Shin's one a cell.
     const s = climbed(near, 3);
     expect(alarm(s)).toBe(2);
+    // Regnum's cells set by hand: they are laid only at a swarm, which would lay this hand-held row afresh.
     expect(alarm({ ...s, regnum: ['1,0', '1,-1'] })).toBe(0);
     expect(alarm({ ...climbed(near, 2), regnum: ['1,0', '1,-1'] })).toBe(5);
   });
@@ -81,12 +82,13 @@ describe('the paths on the warmth (spec 06, The paths\' virtues)', () => {
   });
 
   it('Lamed: a cell taken this session is as warm as the Heart until it ends', () => {
-    const begun = { ...row, session: { ...row.session, mode: 'focus' as const, from: reportStart(row) } };
+    const begun = acted(advanceTo(row, 0), { type: 'beginFocus', habit: null, minutes: null, at: 0 });
+    // The cell's taking written into the session's log by hand: play takes 4,-2 only after a long session on this crafted row.
     const taken: GameState = { ...begun, hive: { ...begun.hive, played: begun.hive.played + 1, changes: [{ step: begun.hive.played + 1, won: true, cell: '4,-2' }] } };
     // Golachab fallen with Thagirion; the cell beyond it as warm as from the Heart one out.
     expect(warmthAt(warmth(climbed(taken, 6)), '4,-2')).toBeCloseTo(1);
     expect(warmthAt(warmth(climbed(taken, 5)), '4,-2')).toBeLessThan(1);
-    expect(warmthAt(warmth(climbed({ ...taken, session: { ...taken.session, mode: 'tending', from: null } }, 6)), '4,-2')).toBeLessThan(1);
+    expect(warmthAt(warmth(climbed(acted(taken, { type: 'endFocus', at: 0 }), 6)), '4,-2')).toBeLessThan(1);
   });
 });
 

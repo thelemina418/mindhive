@@ -3,7 +3,7 @@ import { pathLine, pathOpen, pathReadout, PATHS, type GameState } from './engine
 import { habited } from './cadence.test-helper';
 import { defeatsBelow } from './climb.test-helper';
 
-/** `habited()` with every shell below `place` fallen once. */
+/** `habited()` with every shell below `place` fallen once, spread by hand: climbs play reaches only over days. */
 const climbed = (place: number): GameState => {
   const s = habited();
   return { ...s, ladder: { ...s.ladder, defeats: defeatsBelow(place) } };

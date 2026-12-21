@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { advance, advanceTo, apply, bees, grimoireEntries, initialState, permits, queenReadout, type GameState, type QueenPower } from './engine';
 import { acted } from './cadence.test-helper';
-import { lastCell } from './ground.test-helper';
+import { lastCell, unscouted } from './ground.test-helper';
 import { D } from './num';
 
 const MIN = 60_000;
@@ -176,7 +176,7 @@ describe('the Viaticum readout (spec 06, Pure readouts)', () => {
 describe('the Grimoire’s Queen power (spec 06, Grimoire)', () => {
   it('appears at the first swarm, and stays', () => {
     const names = (s: GameState) => grimoireEntries(s).map((e) => e.concept);
-    expect(names(fellFrom({ ...lastCell(), scout: 'none' }))).not.toContain('Queen power');
+    expect(names(fellFrom(unscouted(lastCell())))).not.toContain('Queen power');
     expect(names(tended())).toContain('Queen power');
     expect(names(swarmed(tended()))).toContain('Queen power');
   });

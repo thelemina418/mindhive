@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { advance, advanceTo, fallen, front, fullShellHold, goal, returnReport, shellById, shellRecoveryOn, strikePlanOf, strikes, type GameState } from './engine';
 import { acted } from './cadence.test-helper';
-import { crafted, lastCell as lastCellOf, LILITH_HEART } from './ground.test-helper';
+import { crafted, lastCell as lastCellOf, LILITH_HEART, unscouted } from './ground.test-helper';
 import { D } from './num';
 
 const MIN = 60_000;
@@ -29,7 +29,7 @@ describe('a later shell in play (spec 06, Shells)', () => {
   });
 
   it('falls when its own heart is taken, and not at Lilith’s', () => {
-    const s = { ...lastCell(), scout: 'none' as const };
+    const s = unscouted(lastCell());
     // Lilith's heart's cell is a gap on Gha'agsheblah's formation: her fall reads her own heart alone.
     expect(s.map.cells[LILITH_HEART]).toBeUndefined();
     expect(fallen(s)).toBe(false);
@@ -46,8 +46,8 @@ describe('a later shell in play (spec 06, Shells)', () => {
     const s = crafted({ '2,0': { side: 'hive', yield: 4 } }, 20, 'samael');
     // A deposit held, 2,0: the comb's line comes first.
     expect(goal(s)).toBe('Raise a comb on a deposit');
-    expect(goal({ ...s, combs: { '2,0': 1 } })).toBe("Take Samael's heart");
-    expect(goal(advance({ ...lastCell(), scout: 'none' }, 1, 'focus'))).toBe('Swarm');
+    expect(goal(acted(s, { type: 'raiseComb', cell: '2,0', at: 0 }))).toBe("Take Samael's heart");
+    expect(goal(advance(unscouted(lastCell()), 1, 'focus'))).toBe('Swarm');
     expect(goal(advance(lastCell(), 1, 'focus'))).toBe("Take Choronzon's heart");
   });
 

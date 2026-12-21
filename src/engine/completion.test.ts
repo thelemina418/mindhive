@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { advance, advanceTo, completed, fallen, goal, returnReport, shellOf, swarmLine, type GameState } from './engine';
 import { acted } from './cadence.test-helper';
-import { lastCell, oneMoreHers } from './ground.test-helper';
+import { lastCell, oneMoreHers, unscouted } from './ground.test-helper';
 import { climbedTo } from './climb.test-helper';
 
 const MIN = 60_000;
@@ -16,7 +16,7 @@ const sessionFrom = (state: GameState, at: number, minutes: number): GameState =
 };
 
 /** Lilith's last cell, her heart, with nothing scouted. */
-const staying = (): GameState => ({ ...lastCell(), scout: 'none' });
+const staying = (): GameState => (unscouted(lastCell()));
 
 /** `staying()` with one more cell left hers: her heart falls first. */
 const oneLeft = (): GameState => oneMoreHers(staying());
@@ -44,7 +44,7 @@ describe('her completion (spec 06, Between shells)', () => {
 
   it('is multiplied by the vows bound, as the bounty is', () => {
     const s = climbedTo('samael');
-    const under = sessionFrom({ ...s, scout: 'none', vows: { adamant: 1 } }, 0, 15);
+    const under = sessionFrom({ ...unscouted(s), vows: { adamant: 1 } }, 0, 15);
     // Samael's first bounty, 32.4, × 0.5 × 1.5: 24.3, rounded.
     expect(under.hive.tally.completionJelly).toBe(24);
   });

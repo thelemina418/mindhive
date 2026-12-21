@@ -1,6 +1,7 @@
 /** Test helper: games whose ground is set by hand, for layouts and broods no play reaches. */
 import { HEART, heartOf, initialState, TOP_LEVEL, mapCells, shellById, type Cell, type GameState, type HiveLife, type ShellId } from './engine';
 import { D, type Num } from './num';
+import { acted } from './cadence.test-helper';
 
 /** Lilith, the shell most tests play on (a new game attempts Propylaia, #305). */
 export const LILITH = shellById('lilith');
@@ -56,3 +57,6 @@ export const oneMoreHers = (state: GameState, hold?: Num): GameState => {
   const cell = state.map.cells[key]!;
   return { ...state, map: { ...state.map, cells: { ...state.map.cells, [key]: { ...cell, side: 'shell', hold: hold ?? cell.hold } } } };
 };
+
+/** `state` with no shell scouted, through the Tree's action: it stays on her when her heart falls, and completes her (spec 06, Completion). */
+export const unscouted = (state: GameState): GameState => acted(state, { type: 'scout', shell: null, at: state.clock ?? 0 });

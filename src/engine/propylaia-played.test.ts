@@ -10,13 +10,14 @@
 import { describe, expect, it } from 'vitest';
 import { fallen, initialState, type GameState } from './engine';
 import { untimedSession } from './climb.test-helper';
+import { unscouted } from './ground.test-helper';
 
 const MIN = 60_000;
 const SESSION = 25 * MIN;
 
 /** A new game on Propylaia played in 25-minute sessions, tending between them changing nothing, until she falls or `most` sessions are played. */
 function played(most: number): { state: GameState; sessions: number } {
-  let state: GameState = { ...initialState(5), scout: 'none' };
+  let state: GameState = unscouted(initialState(5));
   let sessions = 0;
   while (!fallen(state) && sessions < most) {
     state = untimedSession(state, sessions * SESSION, (sessions + 1) * SESSION);

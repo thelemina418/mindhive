@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { advance, advanceTo, alarm, distance, PLANETS, breatherRate, blessing, cellHoneyRate, HEART, honeyRate, huskPace, initialState, shellRecoveryOn, startToHer, strengthReadout, strikes, warmth, warmthAt, type GameState } from './engine';
-import { alsoHeld, broodOf, crafted, lastCell, LILITH, LILITH_HEART } from './ground.test-helper';
+import { alsoHeld, broodOf, crafted, lastCell, LILITH, LILITH_HEART, unscouted } from './ground.test-helper';
 import { D } from './num';
 import { acted, habited } from './cadence.test-helper';
 import { laying, shortOfWax } from './laying.test-helper';
@@ -181,7 +181,7 @@ describe('when a blessing changes', () => {
 
   it('the swarm changes none', () => {
     // Lilith fallen in a 15-minute untimed session on ♂'s habit, and with nothing scouted, swarmed by hand after; ☉ and ♂ an hour in, spread over it.
-    const begun = acted({ ...advanceTo(lastCell(), 0), scout: 'none', habits: habited().habits, planetTime: { Sun: 3600, Mars: 3600 } }, { type: 'beginFocus', habit: 'h2', minutes: null, at: 0 });
+    const begun = acted({ ...unscouted(advanceTo(lastCell(), 0)), habits: habited().habits, planetTime: { Sun: 3600, Mars: 3600 } }, { type: 'beginFocus', habit: 'h2', minutes: null, at: 0 });
     const fell = acted(advanceTo(begun, 15 * 60_000), { type: 'endFocus', at: 15 * 60_000 }, { type: 'dismiss', at: 15 * 60_000 });
     const swarmed = acted(fell, { type: 'scout', shell: 'gamaliel', at: 15 * 60_000 }, { type: 'swarm', at: 15 * 60_000 });
     expect(swarmed.ladder.shell).toBe('gamaliel');
