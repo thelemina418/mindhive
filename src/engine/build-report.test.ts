@@ -10,13 +10,15 @@ const MIN = 60_000;
 /** `state`'s focus session played to `minutes` and ended there. */
 const ended = (state: GameState, minutes: number): GameState => acted(advanceTo(state, minutes * MIN), { type: 'endFocus', at: minutes * MIN });
 
-/** `saved()`'s 5,127 honey with two points bought (3 in all) and `kinds` marked as sites on the shell's ground under Lilith's slit, taken back by hand, in a second focus session begun at 50 minutes. */
+/** `saved()`'s 5,127 honey with two points bought and one more by hand (4 in all) and `kinds` marked as sites on the shell's ground under Lilith's slit, taken back by hand, in a second focus session begun at 50 minutes. */
 // An hour saved: 4,482 honey (her husks' scaffolds spent from it, #344), enough for two points.
 const SAVED = 60;
 const rich = (kinds: readonly BuildingKind[] = ['lodge', 'lodge', 'lodge']): GameState => {
   const at = SAVED * MIN;
   const cells3 = ['3,2', '4,1', '4,2'];
-  const s = placed(acted(saved(SAVED), { type: 'buyPropolis', at }, { type: 'buyPropolis', at }), kinds.map((kind, i) => [kind, cells3[i]!] as const), at);
+  const bought = acted(saved(SAVED), { type: 'buyPropolis', at }, { type: 'buyPropolis', at });
+  // One measure more by hand, for a third copy of a kind's price (spec 04, Late buildings).
+  const s = placed({ ...bought, strength: { ...bought.strength, propolis: bought.strength.propolis + 1 } }, kinds.map((kind, i) => [kind, cells3[i]!] as const), at);
   // A hand-made hold of the cells, so all are ready at once: no play reaches it.
   const cells = { ...s.map.cells };
   for (const key of cells3) cells[key] = { ...cells[key]!, side: 'hive', hold: D(100) };

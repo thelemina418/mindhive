@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { advanceTo, alarm, propolis, attempt, fallen, HEART, honeyRate, initialState, permits, propolisOf, propolisUsed, scaffoldPrice, shellById, vowBrood, type BuildingKind, type GameState, type Vows } from './engine';
+import { advanceTo, alarm, propolis, attempt, fallen, HEART, honeyRate, initialState, permits, copyPrice, scaffoldPrice, shellById, vowBrood, type BuildingKind, type GameState, type Vows } from './engine';
 import { acted } from './cadence.test-helper';
 import { act, affordable, backToTending, orderEvery } from '../pace/cycle';
 import { siteFor } from '../pace/sites';
@@ -44,8 +44,8 @@ function tendAll(state: GameState, at: number, first: readonly BuildingKind[], t
   while (permits(state, { type: 'buyPropolis' }) === true) state = act(state, { type: 'buyPropolis', at });
   for (;;) {
     const kind = nextKind(state, first, then);
-    const free = propolis(state).total - propolisUsed({ ...state.buildings, ...state.sites });
-    if (propolisOf(kind) > free) break;
+    const free = propolis(state).total - propolis(state).used;
+    if (copyPrice(state, kind) > free) break;
     const cell = siteFor(state, kind);
     if (cell === null) break;
     state = act(state, { type: 'place', kind, cell, at });

@@ -77,9 +77,24 @@ describe('the Inspector of the tended hive (#348, #382)', () => {
   it('makes a building its cell’s heading with its level, and says what it gives', () => {
     const s = acted(lilith(), { type: 'place', kind: 'chandlery', cell: '0,1', at: 0 });
     const lines = inspectorLines(s, '0,1');
-    expect(lines[0]).toBe('Chandlery · level 1 of 3 · the hive’s · depth 1 · on the front');
+    expect(lines[0]).toBe('Chandlery · level 1 of 5 · the hive’s · depth 1 · on the front');
     expect(lines[1]).toMatch(/^Cell level 0 → 1 · \d+ \/ 150/);
     expect(rowOf(lines, 'Gives')).toBe('Gives · +1 wall on every cell');
+  });
+
+  it('says which need of the map a building’s next level lacks (spec 04, Late buildings)', () => {
+    const s = acted(lilith(), { type: 'place', kind: 'chandlery', cell: '0,1', at: 0 });
+    const three = { ...s, buildingLevels: { '0,1': { level: 3, work: 0 } } };
+    expect(rowOf(inspectorLines(three, '0,1'), 'Level 4')).toBe('Level 4 · needs its cell at level 3');
+    const four = { ...three, levels: { '0,1': { level: 3, work: 0 } }, buildingLevels: { '0,1': { level: 4, work: 0 } } };
+    expect(rowOf(inspectorLines(four, '0,1'), 'Level 4')).toBeUndefined();
+    expect(rowOf(inspectorLines(four, '0,1'), 'Level 5')).toBe('Level 5 · needs a building of another kind at level 3 beside it');
+    expect(rowOf(inspectorLines(s, '0,1'), 'Level 2')).toBeUndefined();
+  });
+
+  it('makes a site its cell’s heading with the propolis it holds: a further copy’s, dearer', () => {
+    const s = acted({ ...lilith(), strength: { ...lilith().strength, propolis: 3 } }, ...['1,0', '0,1', '3,2'].map((cell) => ({ type: 'place' as const, kind: 'armoury' as const, cell, at: 0 })));
+    expect(inspectorLines(s, '3,2')[0]).toMatch(/^Armoury site · 2 propolis · /);
   });
 
   it('makes a site its cell’s heading with its points, and says what it waits for', () => {

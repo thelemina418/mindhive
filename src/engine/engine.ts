@@ -41,10 +41,10 @@ export { groundOf, isShellId, LAST_NAMED, ladderTo, PROPYLAIA_ID, PROPYLAIA_PLAC
 export { toSeed } from './rng';
 export { isShare, ordersReadout, SHARE_STEP } from './orders';
 export { aimInEffect, byRally, nearestRally, rallyInEffect, scattered } from './rally';
-export { propolis, buildingLevel, buildingsReadout, kindsHeld, levelsOf, propolisOf, propolisUsed, propolisWord, showsBuildings, siteLine, siteWaits, topLevel, type KindItem } from './buildings';
+export { propolis, buildingLevel, buildingsReadout, copyPrice, heldBy, kindsHeld, levelsOf, propolisOf, propolisUsed, propolisWord, showsBuildings, siteLine, siteWaits, topLevel, type KindItem } from './buildings';
 export { championPrice, championsReadout, mayTrain, showsChampions } from './champions';
 export { championEdges, championPost, championPostNow, championsAtWork, type Closed } from './champion-post';
-export { levelRows, mayOrderLevel, nextLevelCost, mayUnorderLevel, type LevelRow } from './build-up';
+export { levelNeed, levelRows, mayOrderLevel, nextLevelCost, mayUnorderLevel, type LevelRow } from './build-up';
 export { mayMove, mayPlace, placedAs } from './placement';
 export { bees, buildersNow, cellHoneyRate, harvestOrderOf, hatchingNow, honeyRate, layingNow, nursedNow, nursesHatching, posts, shellRecoveryOn, strikePlanOf, strikes, warmth, type Bees, type Post } from './hive';
 export { casteReadout, cellRoom, edgesOf, mayMoveBees, mayWant, room, showsNurses, wantOf, wholeBees, type CasteReadout, type Room } from './caste-mix';

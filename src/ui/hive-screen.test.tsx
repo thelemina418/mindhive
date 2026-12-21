@@ -133,11 +133,11 @@ describe('the Build group’s build-up order (#368)', () => {
   it('keeps a building at its top level its row, read as at its top, and its cell’s reading in the Inspector (#407)', () => {
     // Two nurseries set by hand, one built to its top: play takes a session's building to reach it.
     const s = seen();
-    const built: GameState = { ...s, buildings: { '1,0': 'nursery', '0,1': 'nursery' }, buildingLevels: { '1,0': { level: 3, work: 0 } }, strength: { ...s.strength, propolis: 1 } };
+    const built: GameState = { ...s, buildings: { '1,0': 'nursery', '0,1': 'nursery' }, buildingLevels: { '1,0': { level: 5, work: 0 } }, strength: { ...s.strength, propolis: 1 } };
     const root = draw(built, '1,0');
-    expect([...root.querySelectorAll('.building-levels .building-level')].map((p) => p.getAttribute('aria-label'))).toEqual(['nursery · level 3 of 3 · top', 'nursery · level 1 of 3 · work 0/300 · 600 honey']);
+    expect([...root.querySelectorAll('.building-levels .building-level')].map((p) => p.getAttribute('aria-label'))).toEqual(['nursery · level 5 of 5 · top', 'nursery · level 1 of 5 · work 0/300 · 600 honey']);
     expect(root.querySelector('[aria-label="Order a level for the nursery at 1,0"]')).toBeNull();
-    expect(text(root.querySelector('.inspector .inspector-head'))).toBe('Nurserylevel 3 of 3');
-    expect(text(root.querySelector('.inspector .inspector-more'))).toBe('Givesroom for 9 nurses');
+    expect(text(root.querySelector('.inspector .inspector-head'))).toBe('Nurserylevel 5 of 5');
+    expect(text(root.querySelector('.inspector .inspector-more'))).toBe('Givesroom for 15 nurses');
   });
 });

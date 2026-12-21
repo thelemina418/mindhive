@@ -109,8 +109,8 @@ export const ENTRIES: Readonly<Record<Concept, Entry>> = {
   Building: {
     title: 'Building',
     body: [
-      'A building on one cell gives the hive room or honey. Each kind costs propolis, never honey, and takes its cell from the workers. Ground lost to the shell turns its building back into a site.',
-      `A nursery, a lodge or an armoury has ${TUNING.nursery.levels} levels. Builders build one up only when you order it under Build, first entry first: level 2 takes ${TUNING.raising.work[0]} work and ${TUNING.raising.honey[0]} honey, level 3 ${TUNING.raising.work[1]} and ${TUNING.raising.honey[1]}.`,
+      `A building on one cell gives the hive room or honey. It costs propolis, never honey, and takes its cell from the workers; past ${TUNING.copies.free} of a kind, each copy costs ${TUNING.copies.step} more. Ground lost to the shell turns it back into a site.`,
+      `Most kinds have ${TUNING.nursery.levels} levels, built up when ordered under Build: level 2 takes ${TUNING.raising.work[0]} work and ${TUNING.raising.honey[0]} honey. Level 4 needs its cell at level ${TOP_LEVEL}; level 5, another kind at level ${TUNING.raising.beside} beside it.`,
     ],
   },
   Nursery: {

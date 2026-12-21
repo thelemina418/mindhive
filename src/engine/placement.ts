@@ -12,7 +12,7 @@
 import { depthOf, HEART, heartOf, type Cell } from './map';
 import { shellOf, type Shell } from './shells';
 import { byKey } from './front';
-import { kindsHeld, propolis, propolisFree } from './buildings';
+import { copyPrice, kindsHeld, propolis, propolisFree } from './buildings';
 import { roomsAfter } from './caste-mix';
 import type { BuildingKind, Buildings, GameState } from './state';
 
@@ -31,11 +31,12 @@ export const mayPlace = (state: GameState, kind: BuildingKind, cell: string): bo
 /** How a building of `kind` placed on `cell` would stand: at once on held ground, else as a site. */
 export const placedAs = (state: GameState, cell: string): 'standing' | 'site' => (state.map.cells[cell]?.side === 'hive' ? 'standing' : 'site');
 
-/** `state` with `kind` placed on `cell` (`placedAs`); the very same state for a placement that may not be made. */
+/** `state` with `kind` placed on `cell` (`placedAs`), holding the propolis its copy costs (`copyPrice`); the very same state for a placement that may not be made. */
 export function place(state: GameState, kind: BuildingKind, cell: string): GameState {
   if (!mayPlace(state, kind, cell)) return state;
-  if (placedAs(state, cell) === 'site') return { ...state, sites: { ...state.sites, [cell]: kind } };
-  return { ...state, buildings: { ...state.buildings, [cell]: kind } };
+  const propolisHeld = { ...state.propolisHeld, [cell]: copyPrice(state, kind) };
+  if (placedAs(state, cell) === 'site') return { ...state, sites: { ...state.sites, [cell]: kind }, propolisHeld };
+  return { ...state, buildings: { ...state.buildings, [cell]: kind }, propolisHeld };
 }
 
 /**
@@ -56,12 +57,12 @@ function moved<T>(record: Readonly<Record<string, T>>, from: string, to: string)
   return kept === undefined ? rest : { ...rest, [to]: kept };
 }
 
-/** `state` with the building or site on `from` moved to `to`, its level and its entries in the build-up order with it; the very same state for a move that may not be made. */
+/** `state` with the building or site on `from` moved to `to`, its level, the propolis it holds and its entries in the build-up order with it; the very same state for a move that may not be made. */
 export function moveBuilding(state: GameState, from: string, to: string): GameState {
   if (!mayMove(state, from, to)) return state;
   const field = state.buildings[from] !== undefined ? 'buildings' : 'sites';
   const buildUp = state.orders.buildUp.map((k) => (k === from ? to : k));
-  return { ...state, [field]: moved(state[field], from, to), buildingLevels: moved(state.buildingLevels, from, to), orders: { ...state.orders, buildUp } };
+  return { ...state, [field]: moved(state[field], from, to), buildingLevels: moved(state.buildingLevels, from, to), propolisHeld: moved(state.propolisHeld, from, to), orders: { ...state.orders, buildUp } };
 }
 
 /** Whether a building stands or a site is marked on `cell` to be taken down. */
@@ -78,7 +79,8 @@ export function takeDown(state: GameState, cell: string): GameState {
   const field = state.buildings[cell] !== undefined ? 'buildings' : 'sites';
   const { [cell]: _gone, ...rest } = state[field];
   const { [cell]: _level, ...buildingLevels } = state.buildingLevels;
-  const down = { ...state, [field]: rest, buildingLevels, orders: { ...state.orders, buildUp: state.orders.buildUp.filter((k) => k !== cell) } };
+  const { [cell]: _held, ...propolisHeld } = state.propolisHeld;
+  const down = { ...state, [field]: rest, buildingLevels, propolisHeld, orders: { ...state.orders, buildUp: state.orders.buildUp.filter((k) => k !== cell) } };
   return roomsAfter(down);
 }
 

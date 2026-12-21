@@ -29,7 +29,7 @@
  * and the next point's button leaves its room empty.
  */
 import type { Signal } from '@preact/signals';
-import { propolis, buildingsReadout, optionsHeld, permits, propolisOf, strengthReadout, waitsFor, type Action, type BuildingKind, type GameState, type Intent } from '../engine/engine';
+import { propolis, buildingsReadout, copyPrice, optionsHeld, permits, strengthReadout, waitsFor, type Action, type BuildingKind, type GameState, type Intent } from '../engine/engine';
 import { D, fmt } from '../engine/num';
 import { Cost, HoneyMark, KindMark, Points } from './buildArt';
 import { BuildUp } from './BuildUp';
@@ -79,7 +79,7 @@ export function Build({ state: s, dispatch, now, armed, selected = null }: Build
                   <KindMark kind={kind} />
                   <span class="name">{kind}</span>
                   <span class="visually-hidden">{` · ${cost}`}</span>
-                  <Cost points={propolisOf(kind)} />
+                  <Cost points={copyPrice(s, kind)} />
                 </span>
               ) : (
                 <button
@@ -97,7 +97,7 @@ export function Build({ state: s, dispatch, now, armed, selected = null }: Build
                   <span class="visually-hidden"> · </span>
                   {place !== null && <span class="here">here</span>}
                   <span class="visually-hidden">{place !== null ? ` · ${cost}` : cost}</span>
-                  <Cost points={propolisOf(kind)} />
+                  <Cost points={copyPrice(s, kind)} />
                 </button>
               )}
             </li>

@@ -164,7 +164,7 @@ function playMs(state: GameState, ms: number): GameState {
   const survey = (): void => {
     acting = levelsActing(buildings, buildingLevels, sway.rules.lifted);
     combs = combsActing(cells, state.combs, sway.rules);
-    ready = raisable(shell, cells, sites, (key, kind) => propolisUsed({ ...buildings, [key]: kind }, {}, sway.rules.free) <= budget);
+    ready = raisable(shell, cells, sites, (key, kind) => propolisUsed({ ...buildings, [key]: kind }, {}, sway.rules.free, state.propolisHeld) <= budget);
     order = harvestOrder(shell, asDeposits(cells, sway.rules.deposits), buildings, honeyBlessed, levels, combs);
     front = struckFront(shell, cells, sway.rules.far);
     worked = shellCells(shell, cells, front, state.vows, sway.slower);
@@ -225,7 +225,7 @@ function playMs(state: GameState, ms: number): GameState {
     honey = add(honey, rate);
     t.made = add(t.made, rate);
     // 3. Build up: the build-up order's first building, while the honey keeps its builders there, then the cells.
-    const stint = stintOn(buildUp, buildings, buildingLevels, rates, honey, raising);
+    const stint = stintOn(buildUp, { shell, cells: levels, buildings, levels: buildingLevels }, rates, honey, raising);
     raising = stint?.paid ?? false;
     if (stint !== null && !stint.paid) t.waited++;
     let rose = false;
@@ -237,7 +237,7 @@ function playMs(state: GameState, ms: number): GameState {
       if (done.rose) {
         const kind = buildings[stint.cell]!;
         t.builtUp = { ...t.builtUp, [kind]: t.builtUp[kind] + 1 };
-        buildUp = buildUp.slice(1);
+        buildUp = buildUp.filter((_, j) => j !== stint.index);
         rose = true;
       }
     }

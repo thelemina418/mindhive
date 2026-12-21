@@ -10,7 +10,7 @@ import { depthOf, HEART, layOut, type ShellMap } from './map';
 import { shellById, type Shell, type ShellId } from './shells';
 import { TUNING } from './tuning';
 import { NO_QUEEN, NO_VOWS, type Ladder, type Queen, type Scout, type Vows } from './ladder-state';
-import { DEFAULT_ORDERS, NO_KINDS, NO_STRENGTH, type BuildingKind, type BuildingLevels, type Buildings, type CellLevels, type Combs, type CellWalls, type Talisman, type HerHusks, type HiveLife, type Orders, type Strength, type TemenosMark } from './hive-state';
+import { DEFAULT_ORDERS, NO_KINDS, NO_STRENGTH, type BuildingKind, type BuildingLevels, type Buildings, type CellLevels, type PropolisHeld, type Combs, type CellWalls, type Talisman, type HerHusks, type HiveLife, type Orders, type Strength, type TemenosMark } from './hive-state';
 import { session, type Away, type Habit, type Plan, type Session } from './session-state';
 import type { Breather, BreatherReport, HistoryEntry, SessionReport } from './history';
 import { NO_GRIMOIRE, type Grimoire } from './grimoire';
@@ -121,6 +121,8 @@ export interface GameState {
   readonly sites: Buildings;
   /** Each building's or site's level and the work toward its next, by cell (spec 04, The tended hive, Levels): kept beside `buildings` and `sites`, so it moves with them. */
   readonly buildingLevels: BuildingLevels;
+  /** The propolis each building or site was placed for, by cell (spec 04, Late buildings: a further copy of a kind costs more, and keeps what it was placed for): one not listed holds its kind's. Kept beside `buildings` and `sites`, so it moves with them. */
+  readonly propolisHeld: PropolisHeld;
   /** Each held deposit's comb level (spec 04, Combs and propolis): kept beside the map, so a cell she takes back keeps it; the swarm clears it. */
   readonly combs: Combs;
   /** The talismans placed (spec 07, Talismans): each on a held cell, moved in tending, back to its planet when a husk takes its cell and at the swarm. */
@@ -165,7 +167,7 @@ export function startingWalls(shell: Shell, map: ShellMap): CellWalls {
 export const startingHusks = (shell: Shell): HerHusks => ({ next: shell.husks?.every ?? 0, flying: [] });
 
 /** The fields an attempt holds, which the swarm clears and a new attempt begins with. */
-export type AttemptField = 'honey' | 'map' | 'buildings' | 'sites' | 'buildingLevels' | 'combs' | 'talismans' | 'levels' | 'walls' | 'husks' | 'temenos' | 'strength' | 'hive';
+export type AttemptField = 'honey' | 'map' | 'buildings' | 'sites' | 'buildingLevels' | 'propolisHeld' | 'combs' | 'talismans' | 'levels' | 'walls' | 'husks' | 'temenos' | 'strength' | 'hive';
 
 /**
  * What an attempt begins with (spec 06, Swarm): `shell` laid out from `seed`,
@@ -188,6 +190,7 @@ export const attempt = (seed: number, id: ShellId, brood: number = TUNING.brood.
   buildings: {},
   sites: {},
   buildingLevels: {},
+  propolisHeld: {},
   combs: {},
   talismans: [],
   levels: {},

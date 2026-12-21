@@ -12,7 +12,7 @@
  */
 import { depthOf, HEART } from './map';
 import { shellOf } from './shells';
-import { kindsHeld, propolisOf, topLevel } from './buildings';
+import { copyPrice, kindsHeld, priceOfCopy, topLevel } from './buildings';
 import { optionsHeld } from './options';
 import { open } from './placement';
 import { byKey } from './front';
@@ -31,8 +31,8 @@ export const kitKinds = (state: Pick<GameState, 'planetTime'>): BuildingKind[] =
   return BUILDING_KINDS.filter((k) => k !== 'nectary' || granted.includes(k));
 };
 
-/** The propolis `kinds` cost. */
-export const kitCost = (kinds: readonly BuildingKind[]): number => kinds.reduce((n, k) => n + propolisOf(k), 0);
+/** The propolis `kinds` cost, each a further copy of the kinds before it (spec 04, Late buildings). */
+export const kitCost = (kinds: readonly BuildingKind[]): number => kinds.reduce((n, k, i) => n + priceOfCopy(k, kinds.slice(0, i).filter((x) => x === k).length), 0);
 
 /** Whether `kinds` may be the kit now: kinds a kit may hold, no more than `KIT_MOST`, costing no more than an attempt starts with, and not the kit already. */
 export const maySetKit = (state: GameState, kinds: readonly BuildingKind[]): boolean =>
@@ -58,9 +58,9 @@ export function kitLanding(state: Pick<GameState, 'planetTime' | 'ladder' | 'map
  * `kitLanding` on a free held cell beside the Heart, nearest first (then by
  * key), standing; the rest sites on the next ring's free cells, nearest
  * first; each at level 1, or 2 (its top at most) when the Queen holds
- * Temenos.
+ * Temenos, and holding what its copy costs.
  */
-export function landKit(state: GameState, kit: readonly BuildingKind[]): Pick<GameState, 'buildings' | 'sites' | 'buildingLevels'> {
+export function landKit(state: GameState, kit: readonly BuildingKind[]): Pick<GameState, 'buildings' | 'sites' | 'buildingLevels' | 'propolisHeld'> {
   const shell = shellOf(state);
   const ring = (depth: number) =>
     Object.keys(state.map.cells)
@@ -69,6 +69,7 @@ export function landKit(state: GameState, kit: readonly BuildingKind[]): Pick<Ga
   const buildings: Record<string, BuildingKind> = { ...state.buildings };
   const sites: Record<string, BuildingKind> = { ...state.sites };
   const buildingLevels: Record<string, BuildingLevels[string]> = { ...state.buildingLevels };
+  const propolisHeld: Record<string, number> = { ...state.propolisHeld };
   const beside = ring(1);
   const next = ring(2);
   for (const kind of kitLanding(state, kit)) {
@@ -76,12 +77,13 @@ export function landKit(state: GameState, kit: readonly BuildingKind[]): Pick<Ga
     const standing = beside.find((k) => state.map.cells[k]!.side === 'hive' && open(here, kind, k));
     const key = standing ?? next.find((k) => open(here, kind, k));
     if (key === undefined) continue;
+    propolisHeld[key] = copyPrice(here, kind);
     if (standing !== undefined) buildings[key] = kind;
     else sites[key] = kind;
     const level = Math.min(topLevel(kind), state.queen.temenos > 0 ? 2 : 1);
     if (level > 1) buildingLevels[key] = { level, work: 0 };
   }
-  return { buildings, sites, buildingLevels };
+  return { buildings, sites, buildingLevels, propolisHeld };
 }
 
 /** The kit as the Tree reads it: each kind in order and whether it lands on the next attempt (`kitLanding`, on the scouted shell where one is), and its propolis of what an attempt starts with (`2 of 3`). */

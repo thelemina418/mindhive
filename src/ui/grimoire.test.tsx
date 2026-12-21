@@ -290,7 +290,7 @@ describe('the map’s marks in the Grimoire (ADR 0024; #371)', () => {
     expect([...on('Caste').querySelectorAll('.entry-mark .name')].map((n) => n.textContent)).toEqual(['Worker', 'Builder', 'Soldier']);
     expect([...on('Bee').querySelectorAll('.bee')].map((b) => b.getAttribute('class'))).toEqual(['bee worker t1', 'bee worker t5', 'bee worker t10', 'bee worker t50', 'bee worker t100']);
     // A building's level is bars: each kind at every level it has.
-    expect([...on('Lodge').querySelectorAll('.bars')].map((b) => b.getAttribute('data-bars'))).toEqual(['1', '2', '3']);
+    expect([...on('Lodge').querySelectorAll('.bars')].map((b) => b.getAttribute('data-bars'))).toEqual(['1', '2', '3', '4', '5']);
     // A comb's level is bars too, with no top: levels 1 to 3 drawn, then level 1 on each deposit.
     expect([...on('Comb').querySelectorAll('.bars')].map((b) => b.getAttribute('data-bars'))).toEqual(['1', '2', '3', '1', '1']);
     // Its cells filled with the deposit's honey, two on ×4 and three on ×8, and no drops of the deposit's own.

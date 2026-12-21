@@ -45,7 +45,7 @@ describe('the kit (spec 06, Between shells)', () => {
 
   it('lands on arrival: each standing at once at level 1 on a free held cell beside the Heart, in order, the rest sites on the next ring', () => {
     // Swarmed by hand, to see the first frame on a fresh Gamaliel.
-    const kit = acted(swarmed(before()), { type: 'setKit', kinds: ['armoury', 'nursery', 'lodge', 'lodge', 'lodge', 'lodge'], at: AT });
+    const kit = acted(swarmed(before()), { type: 'setKit', kinds: ['armoury', 'nursery', 'lodge', 'lodge', 'chandlery', 'armoury'], at: AT });
     const s = acted(kit, { type: 'swarm', at: AT });
     expect(s.ladder.shell).toBe('gamaliel');
     const standing = landed(s);

@@ -7,7 +7,7 @@
  * return report's start, the Grimoire and strength, which a type alone does
  * not check.
  */
-import { BUILDING_KINDS, CONCEPTS, TUNING, FLAGGED, groundOf, HEART, initialState, isPlanet, KEPT, PLANETS, talismansInHand, layOut, shellById, isShare, isSheet, isShellId, isVowId, MOST_LEVELS, NO_TALLY, AIMS, QUEEN_POWERS, STRENGTH_KINDS, TOP_LEVEL, topLevel, type BuildingKind, type GameState } from '../engine/engine';
+import { BUILDING_KINDS, CONCEPTS, TUNING, FLAGGED, groundOf, HEART, initialState, isPlanet, KEPT, PLANETS, talismansInHand, layOut, shellById, isShare, isSheet, isShellId, isVowId, MOST_LEVELS, NO_TALLY, AIMS, QUEEN_POWERS, STRENGTH_KINDS, TOP_LEVEL, topLevel, propolisOf, type BuildingKind, type GameState } from '../engine/engine';
 import { isNum } from '../engine/num';
 
 export type Plain = Record<string, unknown>;
@@ -204,6 +204,10 @@ const buildingLevelsFit = (levels: unknown, taken: Readonly<Record<string, unkno
     ([key, l]) => isKind(taken[key]) && isPlain(l) && isCount(l.level) && (l.level as number) >= 1 && (l.level as number) <= topLevel(taken[key] as BuildingKind) && typeof l.work === 'number' && l.work >= 0,
   );
 
+/** Whether `held` is the propolis each of `taken`'s buildings and sites was placed for: a whole count, at least its kind's (spec 04, Late buildings). */
+const propolisHeldFit = (held: unknown, taken: Readonly<Record<string, unknown>>): boolean =>
+  isPlain(held) && Object.entries(held).every(([key, n]) => isKind(taken[key]) && isCount(n) && (n as number) >= propolisOf(taken[key] as BuildingKind));
+
 /** Whether `x` is a building's kind. */
 const isKind = (x: unknown): boolean => (BUILDING_KINDS as readonly unknown[]).includes(x);
 
@@ -301,6 +305,7 @@ export function isGameState(state: unknown): state is GameState {
     combsFit(s.combs, s.map.cells) &&
     talismansFit(s.talismans, s.map.cells, s.planetTime) &&
     buildingLevelsFit(s.buildingLevels, { ...(s.sites as object), ...(s.buildings as object) }) &&
+    propolisHeldFit(s.propolisHeld, { ...(s.sites as object), ...(s.buildings as object) }) &&
     (['unspent', 'spent', 'none'] as unknown[]).includes(s.temenos) &&
     isSheet(s.sheet) &&
     strengthFits(s.strength) &&

@@ -9,17 +9,43 @@
  */
 import { gte } from './num';
 import { buildingLevel, topLevel } from './buildings';
+import { neighbours } from './map';
+import { shellOf, type Shell } from './shells';
+import { levelIn, TOP_LEVEL } from './warmth';
 import { TUNING } from './tuning';
 import type { Num } from './num';
-import type { BuildingKind, BuildingLevels, Buildings, GameState } from './state';
+import type { BuildingKind, BuildingLevels, Buildings, CellLevels, GameState } from './state';
 
 /** The entries the build-up order holds for the building on `cell`. */
 const entries = (state: GameState, cell: string): number => state.orders.buildUp.filter((k) => k === cell).length;
 
-/** Whether `orderLevel` may add an entry for `cell`: a building stands there short of its top level, counting the entries it has. */
+/** What the map lacks that level `level` of the building on `cell` asks (spec 04, Late buildings): level 4 its cell at the top level, level 5 a building of another kind beside it at level `raising.beside` or more, each read at the levels they stand at. Null when met or asking nothing. */
+export function unmetNeed(shell: Shell, buildings: Buildings, levels: BuildingLevels, cells: CellLevels, cell: string, level: number): string | null {
+  const kind = buildings[cell];
+  if (level === 4 && levelIn(cells, cell) < TOP_LEVEL) return `needs its cell at level ${TOP_LEVEL}`;
+  const other = (k: string): boolean => buildings[k] !== undefined && buildings[k] !== kind && buildingLevel(levels, k) >= TUNING.raising.beside;
+  if (level === 5 && !neighbours(shell, cell).some(other)) return `needs a building of another kind at level ${TUNING.raising.beside} beside it`;
+  return null;
+}
+
+/** The level of the building on `cell` that will not rise for want of the map, and what it lacks (`Level 4 · needs its cell at level 3`): the next level, else the next to order; null when neither lacks anything, or no building stands there. */
+export function levelNeed(state: GameState, cell: string): { level: number; need: string } | null {
+  const kind = state.buildings[cell];
+  if (kind === undefined) return null;
+  const at = buildingLevel(state.buildingLevels, cell);
+  for (const level of [at + 1, at + entries(state, cell) + 1]) {
+    const need = level > topLevel(kind) ? null : unmetNeed(shellOf(state), state.buildings, state.buildingLevels, state.levels, cell, level);
+    if (need !== null) return { level, need };
+  }
+  return null;
+}
+
+/** Whether `orderLevel` may add an entry for `cell`: a building stands there short of its top level, counting the entries it has, and the map has what that level asks. */
 export function mayOrderLevel(state: GameState, cell: string): boolean {
   const kind = state.buildings[cell];
-  return kind !== undefined && buildingLevel(state.buildingLevels, cell) + entries(state, cell) < topLevel(kind);
+  if (kind === undefined) return false;
+  const level = buildingLevel(state.buildingLevels, cell) + entries(state, cell) + 1;
+  return level <= topLevel(kind) && unmetNeed(shellOf(state), state.buildings, state.buildingLevels, state.levels, cell, level) === null;
 }
 
 /** `state` with one more entry for `cell` at the end of the build-up order: the honey for it is not needed yet. */
@@ -34,8 +60,9 @@ export function unorderLevel(state: GameState, cell: string): GameState {
   return { ...state, orders: { ...state.orders, buildUp: state.orders.buildUp.filter((_, i) => i !== at) } };
 }
 
-/** The building the order's first entry builds up this second: its cell, the builders on it, their work and the honey it takes; `paid` whether they work on it. */
+/** The building the order's first entry it can work builds up this second: the entry's place in the order, its cell, the builders on it, their work and the honey it takes; `paid` whether they work on it. */
 export interface Stint {
+  readonly index: number;
   readonly cell: string;
   readonly builders: number;
   readonly rate: number;
@@ -43,22 +70,38 @@ export interface Stint {
   readonly paid: boolean;
 }
 
+/** The ground a stint reads: the shell, the cells' levels, and the buildings standing with their levels. */
+export interface BuildGround {
+  readonly shell: Shell;
+  readonly cells: CellLevels;
+  readonly buildings: Buildings;
+  readonly levels: BuildingLevels;
+}
+
 /**
- * This second's stint on the first entry of `order`, by the fastest of the
- * builders' `rates` (fastest first), with `honey` in hand, `raising` whether
- * they were at it the last second: null with no entry, no builder, or its
- * building at the top.
+ * This second's stint on the first entry of `order` whose building is short
+ * of its top and whose next level the map has what it asks (spec 04, Late
+ * buildings: an entry whose need has gone since is passed over, and waits),
+ * by the fastest of the builders' `rates` (fastest first), with `honey` in
+ * hand, `raising` whether they were at it the last second: null with no such
+ * entry or no builder.
  */
-export function stintOn(order: readonly string[], buildings: Buildings, levels: BuildingLevels, rates: readonly number[], honey: Num, raising: boolean): Stint | null {
-  const cell = order[0];
-  const kind = cell === undefined ? undefined : buildings[cell];
-  if (cell === undefined || kind === undefined || rates.length === 0) return null;
+export function stintOn(order: readonly string[], ground: BuildGround, rates: readonly number[], honey: Num, raising: boolean): Stint | null {
+  const { buildings, levels } = ground;
+  if (rates.length === 0) return null;
+  const workable = (cell: string): boolean => {
+    const kind = buildings[cell];
+    const level = buildingLevel(levels, cell);
+    return kind !== undefined && level < topLevel(kind) && unmetNeed(ground.shell, buildings, levels, ground.cells, cell, level + 1) === null;
+  };
+  const index = order.findIndex(workable);
+  if (index < 0) return null;
+  const cell = order[index]!;
   const level = buildingLevel(levels, cell);
-  if (level >= topLevel(kind)) return null;
   const builders = Math.min(TUNING.raising.builders, rates.length);
   const rate = rates.slice(0, builders).reduce((n, r) => n + r, 0);
   const need = (rate * TUNING.raising.honey[level - 1]!) / TUNING.raising.work[level - 1]!;
-  return { cell, builders, rate, need, paid: gte(honey, need * (raising ? 1 : TUNING.raising.stretch)) };
+  return { index, cell, builders, rate, need, paid: gte(honey, need * (raising ? 1 : TUNING.raising.stretch)) };
 }
 
 /** `levels` once `stint` is worked a second, and whether its building rose a level (its entry then done). */

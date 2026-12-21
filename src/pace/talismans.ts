@@ -31,7 +31,7 @@ import {
   hiveFront,
   neighbours,
   PLANETS,
-  propolisOf,
+  heldBy,
   rallyInEffect,
   shellOf,
   talismanPoints,
@@ -115,7 +115,7 @@ export function landmarkCell(state: GameState, planet: Planet, placed: readonly 
       return best(front, (k) => -distance(shell, k, heart));
     }
     case 'Jupiter':
-      return best(Object.keys(state.buildings), (k) => propolisOf(state.buildings[k]!));
+      return best(Object.keys(state.buildings), (k) => heldBy(state.propolisHeld, k, state.buildings[k]!));
   }
 }
 

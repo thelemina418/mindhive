@@ -10,7 +10,7 @@
  * card is `inspectPlanet.ts`; the table of what each kind of cell shows is in
  * `docs/build-log.md` (#382).
  */
-import { PLANETS, PLANET_SYMBOL, talismanEffect, talismanRule, talismansOn, alarmReadout, bees, combLine, combOf, heldDeposit, buildingLevel, buildersNow, cellHoneyRate, cellRoom, depthOf, eliteAt, fallsIn, frontWalls, frontWord, fullShellHold, hatchingNow, HEART, heartOf, hiveFront, honeyRate, levelIn, mendingOf, MOST_LEVELS, nextBee, propolisOf, propolisWord, posts, reliquaryLine, POWER_NAMES, QUEEN_POWERS, scattered, shellOf, shellRecoveryOn, showsJelly, siteWaits, strikePlanOf, strikes, TOP_LEVEL, TUNING, warmth, warmthAt, type BuildingKind, type EliteKind, type GameState } from '../engine/engine';
+import { PLANETS, PLANET_SYMBOL, talismanEffect, talismanRule, talismansOn, alarmReadout, bees, combLine, combOf, heldDeposit, buildingLevel, buildersNow, cellHoneyRate, cellRoom, depthOf, eliteAt, fallsIn, frontWalls, frontWord, fullShellHold, hatchingNow, HEART, heartOf, hiveFront, honeyRate, levelIn, mendingOf, MOST_LEVELS, nextBee, heldBy, levelNeed, propolisWord, posts, reliquaryLine, POWER_NAMES, QUEEN_POWERS, scattered, shellOf, shellRecoveryOn, showsJelly, siteWaits, strikePlanOf, strikes, TOP_LEVEL, TUNING, warmth, warmthAt, type BuildingKind, type EliteKind, type GameState } from '../engine/engine';
 import { fmt, fmtRate, perSecond } from '../engine/num';
 
 /** A label and its value: one fact (`Strike` · `21/s`), or the card's second line. A fact that is all words has no value (`won’t fall`). */
@@ -88,7 +88,7 @@ function titled(state: GameState, key: string): { title: string; note: string | 
   const kind = state.buildings[key];
   if (kind !== undefined) return { title: capitalise(kind), note: TUNING[kind].levels > 1 ? `level ${buildingLevel(state.buildingLevels, key)} of ${TUNING[kind].levels}` : null };
   const site = state.sites[key];
-  if (site !== undefined) return { title: `${capitalise(site)} site`, note: propolisWord(propolisOf(site)) };
+  if (site !== undefined) return { title: `${capitalise(site)} site`, note: propolisWord(heldBy(state.propolisHeld, key, site)) };
   const elite = eliteAt(shell, state.map.cells, key);
   const note = cell?.side === 'hive' ? `level ${levelIn(state.levels, key)}` : null;
   if (elite !== null) return { title: `${capitalise(elite)} elite`, note };
@@ -185,11 +185,15 @@ const cellRate = (perSecond: number): string => (Math.floor(perSecond * 100 + 1e
  * shell that sends husks its walls, those standing full of what a cell holds
  * (#344; its wax is the map's to draw): `Warmth 0.61`, `Workers 7/7`, `Honey
  * 0.48/s`, `Walls 3/3`. At the Heart, the workers waiting for a post and the
- * nurses.
+ * nurses. A building whose next level the map does not have what it asks
+ * leads with it (spec 04, Late buildings): `Level 4 · needs its cell at
+ * level 3`.
  */
 function heldFacts(state: GameState, key: string): Row[] {
   const post = posts(state)[key];
   const out: Row[] = [];
+  const lacks = levelNeed(state, key);
+  if (lacks !== null) out.push({ label: `Level ${lacks.level}`, value: lacks.need });
   if (key !== HEART) out.push({ label: 'Warmth', value: warmthAt(warmth(state), key).toFixed(2) });
   out.push({ label: 'Workers', value: `${post?.workers ?? 0}/${cellRoom(state, key)}` }, { label: 'Honey', value: `${cellRate(cellHoneyRate(state, key).toNumber())}/s` });
   if (post?.waiting) out.push({ label: 'Waiting', value: String(post.waiting) });
