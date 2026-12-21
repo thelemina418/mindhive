@@ -7,7 +7,7 @@
  * falling (`DESIGN.md`, the map).
  */
 import { fallTimer } from './format';
-import { Bite, Elite, Picked, Rally, Reliquary, Traces, Walls } from './frontArt';
+import { Bite, Demon, Picked, Rally, Reliquary, Traces, Walls } from './frontArt';
 import { Building, Comb, Drops, fullOn, HiveHeart, NUMBER_Y, Pips, ShellHeart, Talismans, type Alarm } from './mapArt';
 import type { CellReading } from './mapReading';
 import { HeartHatching, type Hatching } from './NextBee';
@@ -39,7 +39,7 @@ export function CellMarks({ cell: c, yield: y, heart, rising, picked, hatching =
       {c.walls && <Walls full={c.walls.full} filling={c.walls.filling} holds={c.walls.holds} />}
       {c.bite !== null && <Bite edge={c.bite} />}
       {c.level !== null && (c.level > 0 || c.next !== null) && <Pips level={c.level} next={c.next} />}
-      {c.elite && <Elite kind={c.elite} />}
+      {c.demon && <Demon kind={c.demon} />}
       {c.reliquary !== null && !c.building && !c.site && <Reliquary pays={c.reliquary} />}
       {c.building && <Building kind={c.building.kind} level={c.building.level} rising={rising} />}
       {c.site && <Building kind={c.site} site />}

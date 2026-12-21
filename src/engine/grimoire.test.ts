@@ -42,8 +42,8 @@ describe('the Grimoire’s entries (spec 03, Grimoire)', () => {
       { concept: 'Brood', seen: false },
       { concept: 'Stingers', seen: false },
       { concept: 'Shell', seen: false },
-      // Propylaia's formation places elites, seen from the first tending.
-      { concept: 'Elite', seen: false },
+      // Propylaia's formation stands demons, seen from the first tending.
+      { concept: 'Demon', seen: false },
       { concept: 'Propylaia', seen: false },
     ]);
     expect(hasUnseen(fresh)).toBe(true);
@@ -54,7 +54,7 @@ describe('the Grimoire’s entries (spec 03, Grimoire)', () => {
     const read = acted(fresh, { type: 'readEntry', concept: 'Heart', at: 0 });
     expect(grimoireEntries(read).find((e) => e.concept === 'Heart')!.seen).toBe(true);
     expect(hasUnseen(read)).toBe(true);
-    const all = acted(read, ...(['Cell', 'Warmth', 'Bee', 'Caste', 'Order', 'Aim', 'Front', 'Honey', 'Building', 'Nursery', 'Lodge', 'Armoury', 'Comb', 'Placement', 'Site', 'Deployment', 'Propolis', 'Strength', 'Foragers', 'Craft', 'Brood', 'Stingers', 'Shell', 'Elite', 'Propylaia'] as const).map((concept) => ({ type: 'readEntry' as const, concept, at: 0 })));
+    const all = acted(read, ...(['Cell', 'Warmth', 'Bee', 'Caste', 'Order', 'Aim', 'Front', 'Honey', 'Building', 'Nursery', 'Lodge', 'Armoury', 'Comb', 'Placement', 'Site', 'Deployment', 'Propolis', 'Strength', 'Foragers', 'Craft', 'Brood', 'Stingers', 'Shell', 'Demon', 'Propylaia'] as const).map((concept) => ({ type: 'readEntry' as const, concept, at: 0 })));
     expect(hasUnseen(all)).toBe(false);
   });
 
@@ -152,11 +152,11 @@ describe('the Grimoire’s entries (spec 03, Grimoire)', () => {
     expect(listed(s)).toContain('Harry');
   });
 
-  it('lists Elite on a shell whose formation places elites, and keeps it on one that places none once such a shell has opened (#371)', () => {
-    expect(listed(advanceTo(initialState(5), 0))).toContain('Elite');
-    expect(listed(advanceTo(initialState(5, 'lilith'), 0))).toContain('Elite');
+  it('lists Demon on a shell whose formation stands demons, and keeps it on one that stands none once such a shell has opened (#371)', () => {
+    expect(listed(advanceTo(initialState(5), 0))).toContain('Demon');
+    expect(listed(advanceTo(initialState(5, 'lilith'), 0))).toContain('Demon');
     // Gamaliel places none; Propylaia, open from the start, does.
-    expect(listed(advanceTo(initialState(5, 'gamaliel'), 0))).toContain('Elite');
+    expect(listed(advanceTo(initialState(5, 'gamaliel'), 0))).toContain('Demon');
   });
 
   it('lists Breather once one is taken', () => {
@@ -184,6 +184,6 @@ describe('the Grimoire’s entries (spec 03, Grimoire)', () => {
       s = acted(advanceTo(acted(s, { type: 'beginFocus', habit: 'h1', minutes: 180, at: session * 180 * MIN }), at), { type: 'dismiss', at });
     }
     const ended = acted(s, { type: 'takeBreather', at: 540 * MIN });
-    expect(listed(ended)).toEqual(['Opening', 'Heart', 'Cell', 'Warmth', 'Bee', 'Caste', 'Order', 'Aim', 'Front', 'Harry', 'Deposit', 'Honey', 'Building', 'Nursery', 'Lodge', 'Armoury', 'Chandlery', 'Comb', 'Placement', 'Site', 'Deployment', 'Propolis', 'Strength', 'Foragers', 'Craft', 'Brood', 'Stingers', 'Wax processing', 'Wax', 'Husk', 'Shell', 'Elite', 'Propylaia', 'Lilith', 'Royal jelly', 'Reliquary', 'Focus session', 'Breather', 'Habit', 'Planet level', 'Blessing', 'Talisman']);
+    expect(listed(ended)).toEqual(['Opening', 'Heart', 'Cell', 'Warmth', 'Bee', 'Caste', 'Order', 'Aim', 'Front', 'Harry', 'Deposit', 'Honey', 'Building', 'Nursery', 'Lodge', 'Armoury', 'Chandlery', 'Comb', 'Placement', 'Site', 'Deployment', 'Propolis', 'Strength', 'Foragers', 'Craft', 'Brood', 'Stingers', 'Wax processing', 'Wax', 'Husk', 'Shell', 'Demon', 'Propylaia', 'Lilith', 'Royal jelly', 'Reliquary', 'Focus session', 'Breather', 'Habit', 'Planet level', 'Blessing', 'Talisman']);
   });
 });

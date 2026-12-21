@@ -65,7 +65,7 @@ export const strikes = (state: GameState): Record<string, number> => struckIn(st
 
 /**
  * A shell cell's recovery per second now: a share of its full hold, × a
- * mending elite's beside it, under the vows the attempt is bound to, ÷
+ * Buer's beside it, under the vows the attempt is bound to, ÷
  * Apertum's, and less where it is harried.
  */
 export function shellRecoveryOn(state: GameState, key: string): number {

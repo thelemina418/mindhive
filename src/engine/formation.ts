@@ -17,12 +17,23 @@ export interface Formation {
   readonly shellHeart: string;
   /** Deposits fixed by the formation, by cell (#305): laid out at this yield on every seed; every other cell rolls. Absent when none. */
   readonly deposits?: Readonly<Record<string, 4 | 8>>;
-  /** Her elites, by cell (spec 02, The tended hive, Elites; #341): cells of hers with something of their own, fixed as a fixed deposit is. Absent when none. */
-  readonly elites?: Readonly<Record<string, EliteKind>>;
+  /** Her demon sites, in order (spec 02, Demons; GLOSSARY.md, Demon site): each a cell of hers and the kind that stands there, drawn once. The first Aeon fills the first `filled`. Absent when none. */
+  readonly demons?: readonly DemonSite[];
+  /** How many of `demons` the first Aeon fills, from the first: every one when absent. */
+  readonly filled?: number;
 }
 
-/** An elite's kind (GLOSSARY.md, Elite): stout holds harder, close lets fewer soldiers strike into it, mending quickens the recovery of her cells beside it. */
-export type EliteKind = 'stout' | 'close' | 'mending';
+/** A demon's kind (GLOSSARY.md, Demon): Malphas holds harder, Bael lets fewer soldiers strike into it, Buer quickens the recovery of her cells beside it. */
+export type DemonKind = 'malphas' | 'bael' | 'buer';
+
+/** A demon site: a cell of her formation and the kind of demon that stands there once its place in the list is filled. */
+export interface DemonSite {
+  readonly cell: string;
+  readonly kind: DemonKind;
+}
+
+/** `kinds` by cell as a formation's demon sites, in the order written: a short way to write a list. */
+export const sites = (kinds: Readonly<Record<string, DemonKind>>): DemonSite[] => Object.entries(kinds).map(([cell, kind]) => ({ cell, kind }));
 
 export { around };
 
@@ -157,8 +168,9 @@ export function flaw(formation: Formation): string | null {
   if (depths.get(formation.shellHeart)! < 2) return "the shell's heart is beside the Heart";
   const misplaced = Object.keys(formation.deposits ?? {}).find((key) => !ground.has(key) || key === formation.shellHeart || depths.get(key)! < 2);
   if (misplaced !== undefined) return `a fixed deposit at ${misplaced} is off the ground, on a heart or beside the Heart`;
-  const elite = Object.keys(formation.elites ?? {}).find((key) => !ground.has(key) || key === formation.shellHeart || depths.get(key)! < 2);
-  if (elite !== undefined) return `an elite at ${elite} is off the ground, on her heart or beside the Heart`;
+  const listed = (formation.demons ?? []).map((d) => d.cell);
+  const demon = listed.find((key, i) => !ground.has(key) || key === formation.shellHeart || depths.get(key)! < 2 || listed.indexOf(key) !== i);
+  if (demon !== undefined) return `a demon site at ${demon} is off the ground, on her heart, beside the Heart or listed twice`;
   if (cellPxAtFit(formation) < GLANCE.cellPx) return `cells are ${cellPxAtFit(formation).toFixed(1)} px at fit, under ${GLANCE.cellPx}`;
   return null;
 }

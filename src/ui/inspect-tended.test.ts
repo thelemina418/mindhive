@@ -27,7 +27,7 @@ describe('the Inspector of the tended hive (#348, #382)', () => {
 
   it('never writes ground or her name as a kind of cell, on any cell of a new game', () => {
     const s = lilith();
-    for (const key of Object.keys(s.map.cells)) expect(inspection(s, key).title, key).toMatch(/^(Cell|Heart|Lilith’s heart|Deposit ×\d+|(Stout|Close|Mending) elite)$/);
+    for (const key of Object.keys(s.map.cells)) expect(inspection(s, key).title, key).toMatch(/^(Cell|Heart|Lilith’s heart|Deposit ×\d+|Malphas|Bael|Buer)$/);
   });
 
   it('says under its heading that a cell of the front whose wax is short of a husk falls to the next', () => {

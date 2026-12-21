@@ -9,10 +9,10 @@
  * The map carries no legend: these are the key to it.
  */
 import type { ComponentChildren } from 'preact';
-import { shellOf, SHELLS, TUNING, topLevel, type BuildingKind, type EliteKind, type GameState, type Shell, type Yield } from '../engine/engine';
+import { shellOf, SHELLS, TUNING, topLevel, type BuildingKind, type DemonKind, type GameState, type Shell, type Yield } from '../engine/engine';
 import { StrikeArrow } from './Arrows';
 import { COUNT_IN, Due, EdgeCount, HuskFlight } from './FrontMarks';
-import { Bite, ChangeRing, Elite, PencilRing, Picked, Rally, Reliquary, Traces, Walls } from './frontArt';
+import { Bite, ChangeRing, Demon, PencilRing, Picked, Rally, Reliquary, Traces, Walls } from './frontArt';
 import { MAP_PLATE, type Page } from './grimoireEntries';
 import { BeeFigure, Building, Comb, Drops, fullOn, hex, HiveHeart, honeyAt, NUMBER_Y, Pips, ShellHeart, Talismans } from './mapArt';
 import { TIERS, type Caste, type Tier } from './marks';
@@ -65,10 +65,10 @@ function Cell({ held = false, depth = 0, yield: y = 1, heart = false, warmth, at
 
 const KIND_NAME: Readonly<Record<BuildingKind, string>> = { nursery: 'Nursery', lodge: 'Lodge', armoury: 'Armoury', chandlery: 'Chandlery', nectary: 'Nectary' };
 const KIND_OF: Readonly<Partial<Record<Page, BuildingKind>>> = { Nursery: 'nursery', Lodge: 'lodge', Armoury: 'armoury', Chandlery: 'chandlery', Nectary: 'nectary' };
-const ELITES: readonly { kind: EliteKind; name: string; reads: string }[] = [
-  { kind: 'stout', name: 'Stout', reads: 'a solid block' },
-  { kind: 'close', name: 'Close', reads: 'two brackets, a narrow gate' },
-  { kind: 'mending', name: 'Mending', reads: 'a cross in a dotted ring' },
+const DEMONS: readonly { kind: DemonKind; name: string; reads: string }[] = [
+  { kind: 'malphas', name: 'Malphas', reads: 'a solid block' },
+  { kind: 'bael', name: 'Bael', reads: 'two brackets, a narrow gate' },
+  { kind: 'buer', name: 'Buer', reads: 'a cross in a dotted ring' },
 ];
 const CASTES: readonly { caste: Caste; name: string; reads: string }[] = [
   { caste: 'worker', name: 'Worker', reads: 'a dot' },
@@ -303,8 +303,8 @@ export function marksOf(page: Page, state: GameState): readonly Mark[] {
         // A heart taken is drawn once one has been.
         ...(state.ladder.defeats.length > 0 ? [{ name: 'Her heart, taken', reads: 'her sigil in ink on the hive’s honey', draw: <Cell held hue={hue}><ShellHeart strokes={look.sigil} fallen /></Cell> }] : []),
       ];
-    case 'Elite':
-      return ELITES.map(({ kind: elite, name, reads }) => ({ name, reads, draw: <Cell depth={0.5} hue={hue}><Elite kind={elite} ghost /></Cell> }));
+    case 'Demon':
+      return DEMONS.map(({ kind, name, reads }) => ({ name, reads, draw: <Cell depth={0.5} hue={hue}><Demon kind={kind} ghost /></Cell> }));
     case 'Reliquary':
       return [
         { name: 'Reliquary', reads: 'a filled lozenge · pays royal jelly', draw: <Cell depth={0.5} hue={hue}><Reliquary pays="jelly" ghost /></Cell> },

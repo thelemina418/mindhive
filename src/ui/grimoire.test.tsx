@@ -82,7 +82,7 @@ describe('the Grimoire (spec 03, Grimoire)', () => {
     await click(buttonNamed(root, 'Grimoire'));
     redraw();
     // The propolis's point is free from the start, and the 160 honey a new game starts with covers a strength level (88, #343), so the buildings' and strength's entries have appeared too.
-    expect(titles(root)).toEqual(['The Opening', 'The map', 'Heart', 'Cell', 'Warmth', 'Bee', 'Caste', 'Order', 'Aim', 'Front', 'Honey', 'Building', 'Nursery', 'Lodge', 'Armoury', 'Comb', 'Placement', 'Site', 'Deployment', 'Propolis', 'Strength', 'Foragers', 'Craft', 'Brood', 'Stingers', 'Shell', 'Elite', 'Propylaia', 'Focus session']);
+    expect(titles(root)).toEqual(['The Opening', 'The map', 'Heart', 'Cell', 'Warmth', 'Bee', 'Caste', 'Order', 'Aim', 'Front', 'Honey', 'Building', 'Nursery', 'Lodge', 'Armoury', 'Comb', 'Placement', 'Site', 'Deployment', 'Propolis', 'Strength', 'Foragers', 'Craft', 'Brood', 'Stingers', 'Shell', 'Demon', 'Propylaia', 'Focus session']);
     // Only sections with an entry, so none leaves a gap.
     expect(sectionNames(root)).toEqual(['The Opening', 'The hive', 'Buildings', 'Strength', 'Shells', 'Focus']);
     // It opens on the first section: its page heads the Grimoire's landmark under its name, each entry a heading and its words.
@@ -109,18 +109,18 @@ describe('the Grimoire (spec 03, Grimoire)', () => {
       scrolled.push(this.getAttribute('aria-label') ?? this.className);
     });
     const { root, redraw } = draw(signal(afterFirstSession()), () => {}, () => 0, signal<View>('grimoire'));
-    await click(buttonNamed(root, 'Elite'));
+    await click(buttonNamed(root, 'Demon'));
     redraw();
     expect(root.querySelector('.grimoire-page h3')?.textContent).toBe('Shells');
-    expect(onPage(root)).toEqual(['Shell', 'Elite', 'Propylaia']);
-    expect([...root.querySelectorAll('.grimoire-entry[data-marked]')].map((a) => a.getAttribute('aria-label'))).toEqual(['Elite']);
-    expect(scrolled).toEqual(['Elite']);
-    expect(document.activeElement?.getAttribute('aria-label')).toBe('Elite');
-    expect(buttonNamed(root, 'Elite')?.getAttribute('aria-current')).toBe('location');
+    expect(onPage(root)).toEqual(['Shell', 'Demon', 'Propylaia']);
+    expect([...root.querySelectorAll('.grimoire-entry[data-marked]')].map((a) => a.getAttribute('aria-label'))).toEqual(['Demon']);
+    expect(scrolled).toEqual(['Demon']);
+    expect(document.activeElement?.getAttribute('aria-label')).toBe('Demon');
+    expect(buttonNamed(root, 'Demon')?.getAttribute('aria-current')).toBe('location');
     // Linked again, it is reached again; a section opened by its name marks none.
-    await click(buttonNamed(root, 'Elite'));
+    await click(buttonNamed(root, 'Demon'));
     redraw();
-    expect(scrolled).toEqual(['Elite', 'Elite']);
+    expect(scrolled).toEqual(['Demon', 'Demon']);
     await click(buttonNamed(root, 'Focus'));
     redraw();
     expect(root.querySelectorAll('.grimoire-entry[data-marked]')).toHaveLength(0);
@@ -257,9 +257,9 @@ describe('the map’s marks in the Grimoire (ADR 0024; #371)', () => {
     ['her alarm', '.alarm', 'Husk'],
     ['the time to her next husk', '.number.due', 'Husk'],
     ['a deposit', '.drop', 'Deposit'],
-    ['stout', '.elite.stout', 'Elite'],
-    ['close', '.elite.close', 'Elite'],
-    ['mending', '.elite.mending', 'Elite'],
+    ['malphas', '.demon.malphas', 'Demon'],
+    ['bael', '.demon.bael', 'Demon'],
+    ['buer', '.demon.buer', 'Demon'],
     ['a site', '.building.site', 'Site'],
     ['a struck cell', '.traces .trace.strike', 'Front'],
     ['the time left', '.number.falls', 'Front'],
@@ -306,7 +306,7 @@ describe('the map’s marks in the Grimoire (ADR 0024; #371)', () => {
     // Every mark has its line, in the readout's form.
     for (const { page, el } of pages) for (const li of el.querySelectorAll('.entry-mark')) expect(li.querySelector('.readout')?.textContent, page).toMatch(/^.+ · .+$/);
     // A figure names nothing for the map's tests or the measure script, and the only words drawn in one are the map's four numbers and the champions' count beside their star (#418).
-    for (const { el } of pages) expect(el.querySelectorAll('[data-building], [data-site], [data-elite], [data-rally], [data-husk], [data-edge], [data-due]')).toHaveLength(0);
+    for (const { el } of pages) expect(el.querySelectorAll('[data-building], [data-site], [data-demon], [data-rally], [data-husk], [data-edge], [data-due]')).toHaveLength(0);
     // A talisman is its planet's symbol, a mark, not writing.
     expect(pages.flatMap((p) => [...p.el.querySelectorAll('svg text:not(.talisman)')].map((t) => t.textContent?.trim())).sort()).toEqual(['0.35', '0.90', '0:42', '2/4', '2:40', '3']);
   });
@@ -318,7 +318,7 @@ describe('the map’s marks in the Grimoire (ADR 0024; #371)', () => {
     for (const selector of ['.walls', '.bite', '.husk', '.alarm', '.number.due', '.bee.nurse', '.bee.champion', '.bee.harrier', '.drop', '.rally', '.shell-heart.fallen', '.building.chandlery', '.building.nectary'])
       expect(pages.filter((p) => p.el.querySelector(selector)).map((p) => p.page), selector).toEqual([]);
     // What the first screen shows is explained from the start.
-    for (const [selector, page] of [['.heart', 'Heart'], ['.pip', 'Cell'], ['.number.warmth', 'Warmth'], ['.elite.stout', 'Elite'], ['.traces', 'Front'], ['.building.site', 'Site']] as const)
+    for (const [selector, page] of [['.heart', 'Heart'], ['.pip', 'Cell'], ['.number.warmth', 'Warmth'], ['.demon.malphas', 'Demon'], ['.traces', 'Front'], ['.building.site', 'Site']] as const)
       expect(pages.filter((p) => p.el.querySelector(selector)).map((p) => p.page), selector).toEqual([page]);
     // A page of something the map does not draw has no marks, and no caption for them.
     expect(pages.find((p) => p.page === 'Honey')!.el.innerHTML).toBe('');
@@ -326,12 +326,12 @@ describe('the map’s marks in the Grimoire (ADR 0024; #371)', () => {
 
   it('draws an opened page’s marks beside its words, in the hue of the shell attempted', async () => {
     const { root, redraw } = draw(signal(afterFirstSession()), () => {}, () => 0, signal<View>('grimoire'));
-    await click(buttonNamed(root, 'Elite'));
+    await click(buttonNamed(root, 'Demon'));
     redraw();
-    const marks = root.querySelector<HTMLElement>('[aria-label="Elite"] .entry-marks')!;
+    const marks = root.querySelector<HTMLElement>('[aria-label="Demon"] .entry-marks')!;
     expect(marks.getAttribute('aria-label')).toBe('On the map');
     expect(marks.getAttribute('style')).toContain('--shell: #5063ca');
-    expect([...marks.querySelectorAll('.entry-mark .name')].map((n) => n.textContent)).toEqual(['Stout', 'Close', 'Mending']);
+    expect([...marks.querySelectorAll('.entry-mark .name')].map((n) => n.textContent)).toEqual(['Malphas', 'Bael', 'Buer']);
     // The map's plate says how the map is read: three numbers on a shell that sends no husks.
     await click(buttonNamed(root, 'The map'));
     redraw();

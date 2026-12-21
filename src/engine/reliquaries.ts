@@ -1,16 +1,16 @@
 /**
  * Reliquaries (spec 06, Between shells; GLOSSARY.md, Reliquary): a few
  * cells of each shell from Lilith on, laid out by the attempt's seed off the
- * straight road to her heart, seen from the first tending as elites are.
+ * straight road to her heart, seen from the first tending as demons are.
  * Taking one pays royal jelly the first time any attempt takes it, and a
  * cache of honey on every attempt after; each pays once an attempt. A
- * reliquary is never an elite's cell, a deposit or her heart. Derived, never
+ * reliquary is never a demon's cell, a deposit or her heart. Derived, never
  * stored: what the state keeps is which were taken (`ladder.reliquaries`,
  * `hive.reliquaries`), by their place in the list. Pure.
  */
 import { D, fmt } from './num';
 import { depthOf, distance, heartOf, mapCells, neighbours, type ShellMap } from './map';
-import { elitesOf } from './elites';
+import { demonsOf } from './demons';
 import { rolls, toSeed } from './rng';
 import { bounty } from './ladder';
 import { shellOf, type Shell } from './shells';
@@ -55,7 +55,7 @@ const LAID = new WeakMap<Shell, Map<number, readonly string[]>>();
 /**
  * `shell`'s reliquaries on `map`, nearest the Heart first (then by key):
  * `reliquaryCount` of her cells past the cells beside the Heart, each ×1 and
- * no elite's or her heart, off the straight road (`OFF` cells where she has
+ * no demon's or her heart, off the straight road (`OFF` cells where she has
  * room, else one), drawn by the map's seed in a roll of their own (the
  * deposits' roll is untouched), each `APART` cells or more from the others.
  * Fewer where her ground has no room for them.
@@ -73,12 +73,12 @@ export function reliquariesOf(shell: Shell, map: Pick<ShellMap, 'seed' | 'cells'
 
 function lay(shell: Shell, map: Pick<ShellMap, 'seed' | 'cells'>, count: number): string[] {
   const heart = heartOf(shell);
-  const elites = elitesOf(shell);
+  const demons = demonsOf(shell);
   const road = roadOf(shell);
   const off = fieldFrom(shell, road);
   const open = mapCells(shell)
     .map((p) => p.key)
-    .filter((k) => depthOf(shell, k) > 1 && k !== heart && !road.has(k) && map.cells[k]?.yield === 1 && elites[k] === undefined);
+    .filter((k) => depthOf(shell, k) > 1 && k !== heart && !road.has(k) && map.cells[k]?.yield === 1 && demons[k] === undefined);
   const far = open.filter((k) => (off.get(k) ?? 0) >= OFF);
   const pool = far.length >= count ? far : open;
   // A roll of the reliquaries' own, so the deposits' roll from the same seed is untouched.

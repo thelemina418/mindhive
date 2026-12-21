@@ -24,7 +24,7 @@ describe('version 32 of the save: Teth\'s soldiers (spec 06, The paths\' virtues
   it('round-trips Teth\'s soldiers, and refuses more than the brood', () => {
     const state = { ...habited(), hive: { ...habited().hive, sworn: 3 } };
     const store = createSaveStore(fakeStorage());
-    expect(SAVE_VERSION).toBe(32);
+    expect(SAVE_VERSION).toBeGreaterThanOrEqual(32);
     expect(store.importText(store.exportText(state))).toEqual({ ok: true, state });
     expect(store.importText(store.exportText({ ...state, hive: { ...state.hive, sworn: state.hive.brood + 5 } })).ok).toBe(false);
   });

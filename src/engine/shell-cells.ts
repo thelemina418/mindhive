@@ -18,7 +18,7 @@ export interface ShellCell {
   hold: number;
 }
 
-/** The shell cells a play works on: the front, and every shell cell recovering, at the recovery a mending elite and `vows` leave it, ÷ `slower` there (Apertum's and ☿'s talismans, `Sway`). */
+/** The shell cells a play works on: the front, and every shell cell recovering, at the recovery a Buer beside it and `vows` leave it, ÷ `slower` there (Apertum's and ☿'s talismans, `Sway`). */
 export function shellCells(shell: Shell, cells: Readonly<Record<string, Cell>>, front: readonly string[], vows: Vows, slower: (key: string) => number): ShellCell[] {
   const onFront = new Set(front);
   const out: ShellCell[] = [];

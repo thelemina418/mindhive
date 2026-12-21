@@ -12,7 +12,7 @@ import { levelsOf } from './buildings';
 import { combIn, combRoom } from './comb-levels';
 import { championsRoom } from './champion-post';
 import { optionsHeld } from './options';
-import { edgeCap } from './elites';
+import { edgeCap } from './demons';
 import { NO_REACH, strikersOf, struckFront, type Reach } from './strike';
 import { swayOf } from './sway';
 import { combsNow, levelsNow } from './talisman-rules';
@@ -56,7 +56,7 @@ export function edgesOf(shell: Shell, cells: Cells): number {
   return n;
 }
 
-/** The soldiers' room across the front's edges in `cells`: `castes.perEdge` across each, and an elite's close cap across each into a close cell (`edgeCap`); the edges ♂'s 2-point talismans reach two away counted, and no end to it across an edge of ♂'s 3-point one's cell (`reach`, spec 07). */
+/** The soldiers' room across the front's edges in `cells`: `castes.perEdge` across each, and a Bael's cap across each into a Bael (`edgeCap`); the edges ♂'s 2-point talismans reach two away counted, and no end to it across an edge of ♂'s 3-point one's cell (`reach`, spec 07). */
 function soldiersRoom(shell: Shell, cells: Cells, reach: Reach = NO_REACH): number {
   let n = 0;
   for (const key of struckFront(shell, cells, reach.far)) {
@@ -83,7 +83,7 @@ export const cellRoom = (state: Pick<GameState, 'levels' | 'buildings' | 'combs'
  * `lodge.room` a lodge level; nurses `nursery.room` a nursery level;
  * champions `armoury.room` an armoury level and the planets' `granted`
  * room (♂'s level 1, spec 07); soldiers `castes.perEdge`
- * across each edge of the front (an elite's close cap into a close cell),
+ * across each edge of the front (a Bael's cap into a Bael),
  * and `champions` more where the champions stand (`championEdges`); and
  * what the front can use, its room and `castes.harriers` more while there
  * is a front.

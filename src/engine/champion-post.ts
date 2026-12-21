@@ -4,11 +4,11 @@
  * beside the aim's first cell whose warmth reaches the most of that cell's
  * edges, and each edge of the cell they stand on and of the held cells
  * beside it takes one more soldier for each champion, an edge into a close
- * elite none (`championEdges`). The strike across the edges adds it to each
+ * Bael none (`championEdges`). The strike across the edges adds it to each
  * edge's cap (`championsAt`), and the soldiers' room counts it. Pure.
  */
 import { byKey, frontOf } from './front';
-import { edgeCap } from './elites';
+import { edgeCap } from './demons';
 import { strikeOrder, type EdgeExtra } from './strike';
 import { neighbours, type Cell } from './map';
 import { shellOf, type Shell } from './shells';
@@ -23,12 +23,12 @@ import type { GameState } from './state';
 
 type Cells = Readonly<Record<string, Cell>>;
 
-/** Whether a cell of hers is a close elite, which takes no champion's soldier. */
+/** Whether a cell of hers is a Bael, which takes no champion's soldier. */
 export type Closed = (key: string) => boolean;
 
 const NONE_CLOSED: Closed = () => false;
 
-/** The close elites of `cells`: each cell whose edges take fewer than `castes.perEdge` (`edgeCap`). */
+/** The Baels of `cells`: each cell whose edges take fewer than `castes.perEdge` (`edgeCap`). */
 export const closedIn =
   (shell: Shell, cells: Cells): Closed =>
   (key) =>
@@ -49,7 +49,7 @@ export function championPost(shell: Shell, cells: Cells, warmth: Warmth, lead: s
 /**
  * The soldiers `champions` standing on `post` add across the edge from the
  * held cell `from` into her cell `into`: one each where `from` is `post` or
- * beside it, none into a close elite.
+ * beside it, none into a Bael.
  */
 export const championEdges =
   (shell: Shell, post: string | null, champions: number, closed: Closed = NONE_CLOSED) =>
@@ -60,7 +60,7 @@ export const championEdges =
 export const championsAtWork = (state: Pick<GameState, 'hive' | 'buildings' | 'buildingLevels' | 'planetTime' | 'talismans' | 'ladder' | 'map' | 'session'>): number =>
   Math.min(state.hive.champions, TUNING.armoury.room * levelsOf(state.buildings, levelsNow(state), 'armoury') + optionsHeld(state).champions);
 
-/** The strike's hook (`StrikeInput.extra`): for the aim's first cell `lead`, the soldiers `champions` add across each edge of the front, standing beside it (`championPost`), close elites taking none. */
+/** The strike's hook (`StrikeInput.extra`): for the aim's first cell `lead`, the soldiers `champions` add across each edge of the front, standing beside it (`championPost`), Baels taking none. */
 export const championsAt =
   (shell: Shell, cells: Cells, warmth: Warmth, champions: number) =>
   (lead: string | null): EdgeExtra =>

@@ -9,7 +9,7 @@
  * Data only: each shell carries hers (`shells.ts`). The rebalance (#308)
  * re-derives the holds against them.
  */
-import { drawn, type Formation } from './formation';
+import { drawn, sites, type Formation } from './formation';
 import type { NamedShellId } from './shells';
 
 /**
@@ -20,8 +20,9 @@ import type { NamedShellId } from './shells';
  * 27 cells, her heart 7 deep along the ground; the size is #308's to settle.
  * Two ×4 deposits are fixed, one in her court (`4`, at `3,-2`), so the first
  * session always sees one, and one in her chamber at `4,2` (spec 06, As
- * played). Her elites (#341): stout at her door's far side `4,0`, close at
- * `5,1` and mending at `6,-1`, both beside her heart. Small enough to read at
+ * played). Her demons (#341; named by #424): Malphas at her door's far side
+ * `4,0`, Bael at `5,1` and Buer at `6,-1`, both beside her heart, the
+ * whole of her list. Small enough to read at
  * once: every word of a formation (ground, gap, pass, going round) shows in it.
  */
 export const PROPYLAIA: Formation = {
@@ -32,7 +33,7 @@ export const PROPYLAIA: Formation = {
     ' o o . . o o o',
     '  o o . o 4 o',
   ]),
-  elites: { '4,0': 'stout', '5,1': 'close', '6,-1': 'mending' },
+  demons: sites({ '4,0': 'malphas', '5,1': 'bael', '6,-1': 'buer' }),
 };
 
 /** The cell of Propylaia's door: the one pass from her court into her chamber. */
@@ -52,9 +53,9 @@ export const FORMATIONS: Readonly<Record<NamedShellId, Formation>> = {
       '. o o o o o o . . . . @ o',
       ' . o o o o o',
     ]),
-    // As played (spec 06, Lilith, as played; #344): her deposits fixed, as Propylaia's are, so every attempt meets the ground every played round met, and her elites.
+    // As played (spec 06, Lilith, as played; #344): her deposits fixed, as Propylaia's are, so every attempt meets the ground every played round met, and her demons, the whole of her list.
     deposits: { '3,-3': 4, '1,2': 4, '6,-1': 8, '4,3': 4, '10,-2': 4, '9,1': 8, '12,-1': 4 },
-    elites: { '6,0': 'mending', '8,0': 'stout', '10,0': 'close', '11,-1': 'mending' },
+    demons: sites({ '6,0': 'buer', '8,0': 'malphas', '10,0': 'bael', '11,-1': 'buer' }),
   },
   /** The bowl turned over, spilling: two arches nested over a rim two cells wide, a gap between them and the bowl's hollow under the inner one; three drips fall from the rim, her heart in the drop at the end of the long middle one, two cells wide. */
   gamaliel: drawn([

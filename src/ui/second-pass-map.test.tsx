@@ -221,10 +221,10 @@ describe('won and lost (ADR 0025)', () => {
 
   it('names a change with its side’s mark, and nothing when there is none', () => {
     const root = document.createElement('div');
-    render(<Named state={focusing} named={{ id: 1, won: false, text: 'Lost a stout elite', since: 0 }} />, root);
+    render(<Named state={focusing} named={{ id: 1, won: false, text: 'Lost a Malphas', since: 0 }} />, root);
     expect(root.querySelector('.named')!.getAttribute('data-named')).toBe('lost');
     expect(root.querySelector('.named .change-mark')!.getAttribute('data-change')).toBe('lost');
-    expect(root.querySelector('.named')!.textContent).toBe('Lost a stout elite');
+    expect(root.querySelector('.named')!.textContent).toBe('Lost a Malphas');
     render(<Named state={focusing} named={null} />, root);
     expect(root.querySelector('.named')!.childNodes).toHaveLength(0);
   });

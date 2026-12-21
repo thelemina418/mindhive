@@ -2,14 +2,12 @@ import { begin, bounty, carriedDeedsOn, carriedOn, CONCEPTS, FLAGGED, groundOf, 
 import { D } from '../engine/num';
 import { encode } from './codec';
 import { withCombs } from './combs-migration';
+import { OLD_DEMON_ENTRY, withDemons } from './demons-migration';
 import { withScout } from './scout-migration';
 import { isOldVows, vowsOfOld, withVigil } from './vigil-migration';
 import { deedsFit, isPlain } from './shape';
 
-/**
- * The save's envelope and how an older one is brought up to the current
- * version: the migrations, one per version.
- */
+/** The save's envelope and how an older one is brought up to the current version: the migrations, one per version. */
 
 /**
  * What is written to storage and exported, as JSON. `format` tells the
@@ -31,7 +29,7 @@ export interface SaveBlob {
 export const FORMAT = 'hive';
 
 /** The version a save is written at. Bump it, and add a migration, whenever the saved state's shape changes in a way old saves cannot load. */
-export const SAVE_VERSION = 32;
+export const SAVE_VERSION = 33;
 
 /**
  * Migrations, keyed by the version they upgrade from: `MIGRATIONS[n]` turns a
@@ -114,6 +112,8 @@ export const MIGRATIONS: Readonly<Record<number, (blob: SaveBlob) => SaveBlob>> 
   30: (blob) => ({ ...blob, version: 31, state: isPlain(blob.state) ? { ...blob.state, somnium: Array.isArray(blob.state.somnium) ? blob.state.somnium : [], regnum: Array.isArray(blob.state.regnum) ? blob.state.regnum : [] } : blob.state }),
   // 32 brings Teth's soldiers (spec 06, The paths' virtues; #449): none hatched before it. Whether a path is open is derived, never saved.
   31: (blob) => ({ ...blob, version: 32, state: isPlain(blob.state) && isPlain(blob.state.hive) ? { ...blob.state, hive: { ...blob.state.hive, sworn: typeof blob.state.hive.sworn === 'number' ? blob.state.hive.sworn : 0 } } : blob.state }),
+  // 33 brings the demons' names (#454): the Grimoire's entry for them read under its old name is its Demon entry (`withDemons`).
+  32: (blob) => ({ ...blob, version: 33, state: withDemons(blob.state) }),
 };
 
 /** The order's choices before version 23, when it was the push. */
@@ -230,7 +230,7 @@ function begunAgain(state: unknown): unknown {
   // In the bivouac the attempt is cleared as the swarm clears it: no Queen's brood or honey, no vows, no Temenos mark, until leaving.
   const begun = begin(inBivouac ? { ...held, queen: NO_QUEEN } : held, shell, inBivouac ? {} : vowsOfOld(vows));
   const known = (list: unknown, among: readonly string[]): unknown => (Array.isArray(list) ? list.filter((c) => among.includes(c)) : list);
-  const grimoire = isPlain(state.grimoire) ? { ...state.grimoire, seen: known(state.grimoire.seen, [...CONCEPTS, OLD_AIM_ENTRY, OLD_PROPOLIS_ENTRY]), flagged: known(state.grimoire.flagged, FLAGGED) } : state.grimoire;
+  const grimoire = isPlain(state.grimoire) ? { ...state.grimoire, seen: known(state.grimoire.seen, [...CONCEPTS, OLD_AIM_ENTRY, OLD_PROPOLIS_ENTRY, OLD_DEMON_ENTRY]), flagged: known(state.grimoire.flagged, FLAGGED) } : state.grimoire;
   // A session's start is null with none kept; a report's is absent, as on a report from an older save.
   const session = isPlain(state.session) ? { ...state.session, from: null } : state.session;
   const report = isPlain(state.report) ? (({ from: _, ...rest }) => rest)(state.report) : state.report;

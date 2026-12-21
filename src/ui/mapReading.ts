@@ -12,7 +12,7 @@ import {
   reliquaryAt,
   championPostNow,
   distance,
-  eliteAt,
+  demonAt,
   fallsIn,
   frontWalls,
   fullShellHold,
@@ -35,7 +35,7 @@ import {
   warmth,
   warmthAt,
   type BuildingKind,
-  type EliteKind,
+  type DemonKind,
   type GameState,
   type Side,
   type StrikePlan,
@@ -63,7 +63,7 @@ export interface CellReading {
   readonly walls: (WaxWalls & { readonly wax: number; readonly stands: boolean }) | null;
   /** The edge (0–5: E SE SW W NW NE) her bite is cut into, on a cell that would not stand the next husk. */
   readonly bite: number | null;
-  readonly elite: EliteKind | null;
+  readonly demon: DemonKind | null;
   readonly building: { readonly kind: BuildingKind; readonly level: number } | null;
   readonly site: BuildingKind | null;
   /** A deposit's comb level, from 1, kept on either side's ground (spec 04, Combs and propolis); null at level 0. */
@@ -180,7 +180,7 @@ export function readMap(state: GameState, still = false): MapReading {
       warmthShown: held && key !== HEART && front.has(key),
       walls: w ? { full: w.full, filling: w.scaffolds > w.full ? (w.wax - w.full * TUNING.wax.wall) / TUNING.wax.wall : null, holds: w.holds, wax: w.wax, stands: w.stands } : null,
       bite: w && !w.stands && facing !== undefined ? edgeTo(key, facing) : null,
-      elite: eliteAt(shell, cells, key),
+      demon: demonAt(shell, cells, key),
       building: state.buildings[key] ? { kind: state.buildings[key], level: buildingLevel(state.buildingLevels, key) } : null,
       site: state.sites[key] ?? null,
       comb: combOf(state, key) > 0 ? combOf(state, key) : null,
@@ -233,7 +233,7 @@ export function spoken(state: GameState, map: MapReading, key: string): string {
     if (!c.walls.stands) out.push('falls to the next husk');
   }
   if (c.husks > 0) out.push(c.husks === 1 ? 'a husk flying at it' : `${c.husks} husks flying at it`);
-  if (c.elite) out.push(`elite, ${c.elite}`);
+  if (c.demon) out.push(`demon, ${c.demon}`);
   if (c.building) out.push(`${c.building.kind}, level ${c.building.level}`);
   if (c.site) out.push(`site, ${c.site}`);
   if (c.comb !== null) out.push(`comb, level ${c.comb}`);

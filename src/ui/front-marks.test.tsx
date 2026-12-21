@@ -10,7 +10,7 @@ import { broodOf } from '../engine/ground.test-helper';
 /**
  * The strike across edges as the map marks it (`DESIGN.md`,
  * the map; #341, #367): soldiers striking against how many may on an edge
- * that is not full, her elites each by a mark of its own, the soldiers that
+ * that is not full, her demons each by a mark of its own, the soldiers that
  * harry as hollow darts across the edge, and no word over any cell.
  */
 
@@ -59,19 +59,19 @@ describe('the strike on the map (#341, #367)', () => {
     expect(root.querySelectorAll('svg.map [data-edge]')).toHaveLength(0);
   });
 
-  it('marks each of her elites by a mark of its own from the first tending, and writes no word for it', () => {
+  it('marks each of her demons by a mark of its own from the first tending, and writes no word for it', () => {
     const root = draw(initialState(3));
-    const elites = [...root.querySelectorAll('svg.map [data-elite]')].map((e) => [e.closest('[data-cell]')!.getAttribute('data-cell'), e.getAttribute('data-elite'), e.textContent]).sort();
-    expect(elites).toEqual([
-      ['4,0', 'stout', ''],
-      ['5,1', 'close', ''],
-      ['6,-1', 'mending', ''],
+    const demons = [...root.querySelectorAll('svg.map [data-demon]')].map((e) => [e.closest('[data-cell]')!.getAttribute('data-cell'), e.getAttribute('data-demon'), e.textContent]).sort();
+    expect(demons).toEqual([
+      ['4,0', 'malphas', ''],
+      ['5,1', 'bael', ''],
+      ['6,-1', 'buer', ''],
     ]);
     // A solid block, two brackets, a cross in a dotted ring: no two drawn alike.
-    const drawn = (kind: string) => [...root.querySelectorAll(`svg.map [data-elite="${kind}"] > *`)].map((e) => `${e.tagName}.${e.getAttribute('class') ?? ''}`).join(' ');
-    expect(new Set(['stout', 'close', 'mending'].map(drawn)).size).toBe(3);
-    expect(drawn('stout')).toBe('polygon.block');
-    expect(drawn('mending')).toBe('path.cross circle.dotted');
+    const drawn = (kind: string) => [...root.querySelectorAll(`svg.map [data-demon="${kind}"] > *`)].map((e) => `${e.tagName}.${e.getAttribute('class') ?? ''}`).join(' ');
+    expect(new Set(['malphas', 'bael', 'buer'].map(drawn)).size).toBe(3);
+    expect(drawn('malphas')).toBe('polygon.block');
+    expect(drawn('buer')).toBe('path.cross circle.dotted');
   });
 
   it('stands the soldiers that harry across the edge of the cell the aim points at, hollow', () => {

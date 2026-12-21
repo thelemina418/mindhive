@@ -217,8 +217,8 @@
   stroke-width: 2.1;
 }
 
-/* Her elites: a solid block, two brackets, a cross in a dotted ring. */
-:is(.map, .map-key) .elite :is(path, circle) {
+/* Her demons: a solid block, two brackets, a cross in a dotted ring. */
+:is(.map, .map-key) .demon :is(path, circle) {
   fill: none;
   stroke: var(--on-her);
   stroke-width: 0.55;
@@ -226,15 +226,15 @@
   stroke-linejoin: round;
 }
 
-:is(.map, .map-key) .elite .block {
+:is(.map, .map-key) .demon .block {
   fill: var(--on-her);
 }
 
-:is(.map, .map-key) .elite .cross {
+:is(.map, .map-key) .demon .cross {
   stroke-width: 0.66;
 }
 
-:is(.map, .map-key) .elite .dotted {
+:is(.map, .map-key) .demon .dotted {
   stroke-width: 0.34;
   stroke-dasharray: 0 0.98;
 }

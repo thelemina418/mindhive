@@ -46,7 +46,7 @@ export const PATHS: readonly PathRow[] = [
   row('samekh', 'Samekh', 'Tiphareth', 'Yesod', 'during a breather warmth loses nothing across any held cell'),
   row('nun', 'Nun', 'Tiphareth', 'Netzach', "a deposit inside Claritas's reach starts one comb level higher"),
   row('lamed', 'Lamed', 'Geburah', 'Tiphareth', 'a cell just taken is as warm as the Heart for the rest of that session'),
-  row('mem', 'Mem', 'Geburah', 'Hod', "each elite's fall takes one step off her alarm"),
+  row('mem', 'Mem', 'Geburah', 'Hod', "each demon's fall takes one step off her alarm"),
   row('teth', 'Teth', 'Chesed', 'Geburah', "Largitas's bees are soldiers, and strike from the cell taken at once"),
   row('yod', 'Yod', 'Chesed', 'Tiphareth', "a nursery inside Claritas's reach hatches as if one level higher"),
   row('kaph', 'Kaph', 'Chesed', 'Netzach', "raising a comb level hatches Largitas's bees too"),

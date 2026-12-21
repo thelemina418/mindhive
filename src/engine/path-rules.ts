@@ -6,7 +6,7 @@
  * just taken. `sway.ts` and `play.ts` call them. Pure.
  */
 import { depthOf, HEART, neighbours, type Cell } from './map';
-import { edgeCap } from './elites';
+import { edgeCap } from './demons';
 import { byKey } from './front';
 import { warmthAt, type Warmth } from './warmth';
 import type { Paths } from './paths';

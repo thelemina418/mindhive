@@ -4,19 +4,19 @@
  * the walls the workers lay and the scaffolds the hive raises for honey.
  */
 import { describe, expect, it } from 'vitest';
-import { advance, depthOf, distance, fullShellHold, HEART, heartOf, hiveFront, huskEvery, huskTakes, initialState, layingNow, layOut, scaffoldPrice, shellById, startToHer, TUNING, type GameState } from './engine';
+import { advance, depthOf, distance, fullShellHold, demonsOf, HEART, heartOf, hiveFront, huskEvery, huskTakes, initialState, layingNow, layOut, scaffoldPrice, shellById, startToHer, TUNING, type GameState } from './engine';
 
 const LILITH = shellById('lilith');
 
 describe('Lilith as played (spec 02, Lilith as played)', () => {
-  it('holds 1,000 × 1.055 a cell of depth, her heart ×1.5, a stout cell ×1.5', () => {
+  it('holds 1,000 × 1.055 a cell of depth, her heart ×1.5, a Malphas ×1.5', () => {
     expect(fullShellHold(LILITH, '2,0').toNumber()).toBeCloseTo(1000 * 1.055 ** 2, 6);
     expect(fullShellHold(LILITH, heartOf(LILITH)).toNumber()).toBeCloseTo(1000 * 1.055 ** depthOf(LILITH, heartOf(LILITH)) * 1.5, 6);
     expect(fullShellHold(LILITH, '8,0').toNumber()).toBeCloseTo(1000 * 1.055 ** depthOf(LILITH, '8,0') * 1.5, 6);
   });
 
-  it('places her elites and fixes her deposits, as every played attempt met them', () => {
-    expect(LILITH.formation.elites).toEqual({ '6,0': 'mending', '8,0': 'stout', '10,0': 'close', '11,-1': 'mending' });
+  it('stands her demons and fixes her deposits, as every played attempt met them', () => {
+    expect(demonsOf(LILITH)).toEqual({ '6,0': 'buer', '8,0': 'malphas', '10,0': 'bael', '11,-1': 'buer' });
     for (const seed of [1, 5, 99]) {
       const cells = layOut(seed, LILITH).cells;
       const deposits = Object.fromEntries(Object.entries(cells).filter(([, c]) => c.yield > 1).map(([k, c]) => [k, c.yield]));

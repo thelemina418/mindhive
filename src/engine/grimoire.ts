@@ -19,13 +19,13 @@ import { PLANETS } from './planets';
 import { showsNurses } from './caste-mix';
 import { showsChampions } from './champions';
 import { showsWalls } from './walls';
-import { elitesOf } from './elites';
+import { demonsOf } from './demons';
 import { reliquariesNow } from './reliquaries';
 import { SHELLS, shellAt, LAST_NAMED, type Shell } from './shells';
 import type { GameState } from './state';
 
 /** The concepts the Grimoire holds, in its order; the Opening is its first entry. */
-export const CONCEPTS = ['Opening', 'Heart', 'Cell', 'Warmth', 'Bee', 'Caste', 'Order', 'Aim', 'Rally marker', 'Front', 'Harry', 'Stall', 'Deposit', 'Honey', 'Building', 'Nursery', 'Lodge', 'Armoury', 'Chandlery', 'Comb', 'Nectary', 'Nurse', 'Champion', 'Placement', 'Site', 'Deployment', 'Propolis', 'Strength', 'Foragers', 'Craft', 'Brood', 'Stingers', 'Wax processing', 'Wax', 'Husk', 'Shell', 'Elite', 'Propylaia', 'Lilith', 'Gamaliel', 'Samael', "A'arab Zaraq", 'Thagirion', 'Golachab', "Gha'agsheblah", 'Choronzon', 'Satariel', 'Ghagiel', 'Thaumiel', 'Numbered shells', 'Ladder', 'Royal jelly', 'Bounty', 'Reliquary', 'Completion', 'Swarm', 'Scout', 'Kit', 'Queen power', 'Vow', 'Virtue', 'Achievement', 'Focus session', 'Breather', 'Habit', 'Planet level', 'Blessing', 'Talisman'] as const;
+export const CONCEPTS = ['Opening', 'Heart', 'Cell', 'Warmth', 'Bee', 'Caste', 'Order', 'Aim', 'Rally marker', 'Front', 'Harry', 'Stall', 'Deposit', 'Honey', 'Building', 'Nursery', 'Lodge', 'Armoury', 'Chandlery', 'Comb', 'Nectary', 'Nurse', 'Champion', 'Placement', 'Site', 'Deployment', 'Propolis', 'Strength', 'Foragers', 'Craft', 'Brood', 'Stingers', 'Wax processing', 'Wax', 'Husk', 'Shell', 'Demon', 'Propylaia', 'Lilith', 'Gamaliel', 'Samael', "A'arab Zaraq", 'Thagirion', 'Golachab', "Gha'agsheblah", 'Choronzon', 'Satariel', 'Ghagiel', 'Thaumiel', 'Numbered shells', 'Ladder', 'Royal jelly', 'Bounty', 'Reliquary', 'Completion', 'Swarm', 'Scout', 'Kit', 'Queen power', 'Vow', 'Virtue', 'Achievement', 'Focus session', 'Breather', 'Habit', 'Planet level', 'Blessing', 'Talisman'] as const;
 
 export type Concept = (typeof CONCEPTS)[number];
 
@@ -63,8 +63,8 @@ const FLAGS: Readonly<Record<Flagged, (state: GameState) => boolean>> = {
   Harry: (s) => s.hive.tally.harried > 0,
 };
 
-/** Whether `shell`'s formation places an elite. */
-const hasElites = (shell: Shell): boolean => Object.keys(elitesOf(shell)).length > 0;
+/** Whether `shell`'s formation stands a demon. */
+const hasDemons = (shell: Shell): boolean => Object.keys(demonsOf(shell)).length > 0;
 
 /** The concepts that appear with the buildings panel (`showsBuildings`). */
 const WITH_BUILDINGS = ['Building', 'Nursery', 'Lodge', 'Armoury', 'Comb', 'Placement', 'Site', 'Deployment', 'Propolis'] as const satisfies readonly Concept[];
@@ -103,8 +103,8 @@ const APPEARS: Readonly<Record<Exclude<Concept, WithBuildings | WithStrength>, (
   Cell: () => true,
   Warmth: () => true,
   Shell: () => true,
-  // Her elites are seen from the first tending on a shell whose formation places any: such a shell attempted, or opened, which never closes.
-  Elite: (s) => SHELLS.some((shell) => hasElites(shell) && (s.ladder.shell === shell.id || opens(s.ladder.defeats, shell.id))),
+  // Her demons are seen from the first tending on a shell whose formation stands any: such a shell attempted, or opened, which never closes.
+  Demon: (s) => SHELLS.some((shell) => hasDemons(shell) && (s.ladder.shell === shell.id || opens(s.ladder.defeats, shell.id))),
   Harry: flagged('Harry'),
   Propylaia: () => true,
   // Each later shell's entry, as the shell opens, or while it is attempted: a save on Lilith from before Propylaia has not opened her by a fall (#305).
@@ -119,7 +119,7 @@ const APPEARS: Readonly<Record<Exclude<Concept, WithBuildings | WithStrength>, (
   Scout: (s) => s.ladder.defeats.length > 0,
   Kit: (s) => s.ladder.defeats.length > 0,
   Completion: (s) => s.ladder.defeats.length > 0,
-  // From the first tending on a shell that has them, as elites are, or once one has ever been taken.
+  // From the first tending on a shell that has them, as demons are, or once one has ever been taken.
   Reliquary: (s) => reliquariesNow(s).length > 0 || Object.keys(s.ladder.reliquaries).length > 0,
   // With the Tree's vows: derived from the defeats, which never shrink.
   Vow: (s) => showsVows(s),

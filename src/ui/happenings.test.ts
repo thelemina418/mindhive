@@ -1,6 +1,6 @@
 /** What changed hands (ADR 0025, Won and lost): the change named under the map, and where the session's line places a tick. The ticks themselves are the engine's (`sessionTicks`). */
 import { describe, expect, it } from 'vitest';
-import { elitesOf, HEART, heartOf, initialState, shellOf, type Cell, type GameState } from '../engine/engine';
+import { demonsOf, HEART, heartOf, initialState, shellOf, type Cell, type GameState } from '../engine/engine';
 import { D } from '../engine/num';
 import { acted } from '../engine/cadence.test-helper';
 import { happen, NAMED_MS, nameOf, ruledSeconds } from './happenings';
@@ -15,9 +15,9 @@ function withCells(s: GameState, cells: Record<string, Partial<Cell>>): GameStat
 }
 
 const shell = shellOf(base);
-const plain = Object.keys(base.map.cells).find((k) => base.map.cells[k]!.side === 'shell' && base.map.cells[k]!.yield === 1 && !elitesOf(shell)[k] && k !== heartOf(shell))!;
-const deposit = Object.keys(base.map.cells).find((k) => base.map.cells[k]!.side === 'shell' && base.map.cells[k]!.yield > 1 && !elitesOf(shell)[k])!;
-const elite = Object.keys(elitesOf(shell))[0]!;
+const plain = Object.keys(base.map.cells).find((k) => base.map.cells[k]!.side === 'shell' && base.map.cells[k]!.yield === 1 && !demonsOf(shell)[k] && k !== heartOf(shell))!;
+const deposit = Object.keys(base.map.cells).find((k) => base.map.cells[k]!.side === 'shell' && base.map.cells[k]!.yield > 1 && !demonsOf(shell)[k])!;
+const demon = Object.keys(demonsOf(shell))[0]!;
 const taken = (k: string): Record<string, Partial<Cell>> => ({ [k]: { side: 'hive', hold: D(100) } });
 
 describe('happenings (ADR 0025, Won and lost)', () => {
@@ -32,10 +32,10 @@ describe('happenings (ADR 0025, Won and lost)', () => {
     expect(happen(first, withCells(base, taken(plain)), 1000).named).toBeNull();
   });
 
-  it('names a deposit, an elite or a heart taken or lost, for about four seconds', () => {
+  it('names a deposit, a demon or a heart taken or lost, for about four seconds', () => {
     const y = base.map.cells[deposit]!.yield;
     expect(nameOf(base, deposit)).toBe(`a deposit ×${y}`);
-    expect(nameOf(base, elite)).toContain(`a ${elitesOf(shell)[elite]} elite`);
+    expect(nameOf(base, demon)).toBe('a Buer');
     expect(nameOf(base, heartOf(shell))).toBe('Lilith’s heart');
     expect(nameOf(base, HEART)).toBe('the Heart');
     expect(nameOf(base, plain)).toBeNull();

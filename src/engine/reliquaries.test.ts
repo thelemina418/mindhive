@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { advance, depthOf, distance, elitesOf, heartOf, initialState, layOut, reliquariesOf, reliquaryAt, reliquaryCount, reliquaryHoney, reliquaryJelly, reliquaryLine, returnReport, shellById, type GameState, type ShellId } from './engine';
+import { advance, depthOf, distance, demonsOf, heartOf, initialState, layOut, reliquariesOf, reliquaryAt, reliquaryCount, reliquaryHoney, reliquaryJelly, reliquaryLine, returnReport, shellById, type GameState, type ShellId } from './engine';
 import { acted } from './cadence.test-helper';
 import { lastCell } from './ground.test-helper';
 import { D } from './num';
@@ -30,7 +30,7 @@ describe('reliquaries (spec 06, Between shells)', () => {
     expect(reliquariesOf(shellById('propylaia'), initialState(5).map)).toEqual([]);
   });
 
-  it('are laid out by her seed off the straight road, never on a deposit, an elite’s cell, her heart or beside the Heart, three cells apart', () => {
+  it('are laid out by her seed off the straight road, never on a deposit, a demon’s cell, her heart or beside the Heart, three cells apart', () => {
     for (const id of ['lilith', 'gamaliel', 'samael', 'choronzon'] as const) {
       const shell = shellById(id);
       for (const seed of [0, 1, 2, 3, 4, 5]) {
@@ -40,7 +40,7 @@ describe('reliquaries (spec 06, Between shells)', () => {
         for (const k of relics) {
           expect(road(id).has(k)).toBe(false);
           expect(map.cells[k]!.yield).toBe(1);
-          expect(elitesOf(shell)[k]).toBeUndefined();
+          expect(demonsOf(shell)[k]).toBeUndefined();
           expect(k).not.toBe(heartOf(shell));
           expect(depthOf(shell, k)).toBeGreaterThan(1);
         }

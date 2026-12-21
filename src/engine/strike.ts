@@ -2,7 +2,7 @@
  * The strike across edges (spec 02, The tended hive, Each step 4; spec 04,
  * The tended hive, Orders: Aim and Rally marker; ADR 0025): soldiers strike from a
  * held cell into a cell of hers beside it, at most `castes.perEdge` across
- * each edge (an elite's close cap less), each at the warmth of the held cell
+ * each edge (a Bael's cap less), each at the warmth of the held cell
  * it stands on, and the champions' soldiers more beside where they stand
  * (#342). The aim ranks the front's cells, the rally marker's nearest
  * first while it is `rally`; a cell is struck only if the soldiers given it beat its recovery.
@@ -10,7 +10,7 @@
  * Pure.
  */
 import { depthOf, distance, heartOf, neighbours, type Cell } from './map';
-import { edgeCap } from './elites';
+import { edgeCap } from './demons';
 import { byKey, frontOf } from './front';
 import { TUNING } from './tuning';
 import { warmthAt, warmthOf, type Glow, type Warmth } from './warmth';

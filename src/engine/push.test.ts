@@ -30,7 +30,7 @@ describe('the strike on the front (spec 02, The tended hive, Each step 4)', () =
   });
 
   it('strikes the front however deep, since nothing is pushed back', () => {
-    // Propylaia's court held to her door, 3,0, by hand, built up on the way: her stout door cell 4,0 (depth 4) is the
+    // Propylaia's court held to her door, 3,0, by hand, built up on the way: her Malphas door cell 4,0 (depth 4) is the
     // whole front, and 14 soldiers, 10 of them harrying, strike it.
     const court = alsoHeld(crafted({}, 35, 'propylaia'), '2,-2', '3,-2', '2,-1', '2,0', '1,1', '0,2', '1,2', '3,0');
     const s = { ...court, levels: Object.fromEntries(['1,0', '2,0', '3,0'].map((k) => [k, { level: 3, work: 0 }])) };

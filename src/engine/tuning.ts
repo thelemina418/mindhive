@@ -108,11 +108,11 @@ export const TUNING = {
    */
   wax: { wall: 100, walls: 3, lay: 0.3, layers: 3, growth: 1.3, alarmPower: 2.5 },
   /**
-   * Elites (spec 02, The tended hive, Elites): a stout cell holds ×`stout`;
-   * at most `close` soldiers strike across each edge into a close cell; her
-   * cells beside a mending one recover ×`mending`.
+   * Demons (spec 02, Demons): a Malphas holds ×`malphas`; at most `bael`
+   * soldiers strike across each edge into a Bael; her cells beside a Buer
+   * recover ×`buer`.
    */
-  elites: { stout: 1.5, close: 2, mending: 2 },
+  demons: { malphas: 1.5, bael: 2, buer: 2 },
   /**
    * The ladder (spec 06, Shells; #308): each named shell's holds over
    * `holds.shell` and her growth of hold a depth along the ground, one entry

@@ -105,7 +105,7 @@ describe('the champions at the front (spec 04, The tended hive, Building kinds)'
     expect(may(after, '1,2', '1,1')).toBe(may(before, '1,2', '1,1') + 1);
   });
 
-  it('give an edge into a close elite none (the strike’s hook, for the elites)', () => {
+  it('give an edge into a Bael none (the strike’s hook, for the demons)', () => {
     const edge = championEdges(shellOf(armed()), '0,1', 2, (key) => key === '1,1');
     expect(edge('0,2', '0,1')).toBe(2);
     expect(edge('1,1', '0,1')).toBe(0);

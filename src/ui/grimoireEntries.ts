@@ -218,11 +218,11 @@ export const ENTRIES: Readonly<Record<Concept, Entry>> = {
     title: 'Shell',
     body: ['A rival hive the hive attacks, each named for a qliphah. Its cells hold harder the deeper they lie, and its heart hardest of all. Taking its heart defeats it.'],
   },
-  Elite: {
-    title: 'Elite',
+  Demon: {
+    title: 'Demon',
     body: [
-      'A cell of a shell’s with something of its own, placed by her formation and seen from the first tending. It changes its own cell or the cells beside it, never the whole shell, and only while the cell is hers.',
-      `Stout holds ×${TUNING.elites.stout} what her other cells hold. Close lets ${TUNING.elites.close} soldiers strike across each edge into it, and a champion adds none. Mending makes her cells beside it recover ×${TUNING.elites.mending} as fast; it does not mend itself.`,
+      'A cell of a shell’s with something of its own, standing on a site of her formation, seen from the first tending. It changes its own cell or cells near it while the cell is hers: taking it ends it.',
+      `Malphas holds ×${TUNING.demons.malphas} what her other cells hold. Bael lets ${TUNING.demons.bael} soldiers strike across each edge into it, and a champion adds none. Buer makes her cells beside it recover ×${TUNING.demons.buer} as fast; it does not mend itself.`,
     ],
   },
   // Propylaia's, from the first screen (spec 06, Propylaia, the threshold).
