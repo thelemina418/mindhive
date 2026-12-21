@@ -6,7 +6,7 @@
  */
 import { bees } from './caste-mix';
 import { combAsks, combHoney, combIn } from './comb-levels';
-import { HEART } from './map';
+import { isDeposit, rulesNow } from './talisman-rules';
 import { reachOf } from './talismans';
 import { ownFactor } from './blessings';
 import { shellOf } from './shells';
@@ -16,11 +16,9 @@ import type { GameState } from './state';
 /** The comb level of the deposit on `key` now. */
 export const combOf = (state: Pick<GameState, 'combs'>, key: string): number => combIn(state.combs, key);
 
-/** Whether `key` is a deposit the hive holds: a held cell of yield above 1, never the Heart. */
-export const heldDeposit = (state: Pick<GameState, 'map'>, key: string): boolean => {
-  const cell = state.map.cells[key];
-  return key !== HEART && cell?.side === 'hive' && cell.yield > 1;
-};
+/** Whether `key` is a deposit the hive holds: a held cell of yield above 1, or one ♀'s 2-point talisman works as a deposit (spec 07, #428), never the Heart. */
+export const heldDeposit = (state: Pick<GameState, 'map' | 'talismans' | 'ladder' | 'session'>, key: string): boolean =>
+  state.map.cells[key]?.side === 'hive' && isDeposit(state.map.cells, rulesNow(state).deposits, key);
 
 /** The workers the comb on `key` asks for its next level now: `combAsks`, a fifth fewer for each of ♀'s talismans reaching it (spec 04, ♀; ×`own` in its habit's session), rounded up, never below 1. */
 export function combAsksOn(state: Pick<GameState, 'combs' | 'talismans' | 'ladder' | 'map'> & Partial<Pick<GameState, 'session' | 'habits'>>, key: string): number {

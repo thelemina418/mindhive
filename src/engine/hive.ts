@@ -20,7 +20,7 @@ import { championsAt, championsAtWork } from './champion-post';
 import { quickening } from './queen';
 import { harvesting, rateFactor, type Harvesting } from './blessings';
 import { glowOf, swayOf } from './sway';
-import { levelsNow } from './talisman-rules';
+import { asDeposits, combsActing, levelsNow, rulesNow } from './talisman-rules';
 import { TUNING } from './tuning';
 import { vowBrood } from './vows';
 import type { Buildings, CellLevels, Combs, GameState, Queen, Strength, Vows } from './state';
@@ -105,7 +105,10 @@ export function harvestOrder(shell: Shell, cells: Readonly<Record<string, Cell>>
 }
 
 /** The held cells in the order workers take posts now. */
-export const harvestOrderOf = (state: GameState): readonly Worked[] => harvestOrder(shellOf(state), state.map.cells, state.buildings, harvesting(state), state.levels, state.combs);
+export const harvestOrderOf = (state: GameState): readonly Worked[] => {
+  const rules = rulesNow(state);
+  return harvestOrder(shellOf(state), asDeposits(state.map.cells, rules.deposits), state.buildings, harvesting(state), state.levels, combsActing(state.map.cells, state.combs, rules));
+};
 
 /** What a nectary among `buildings` makes of the honey on the held deposit `key`: × `nectary.honey` where one stands beside it, else × 1. Nectaries don't stack. */
 export const nectaryHoney = (shell: Shell, buildings: Buildings, key: string): number => (neighbours(shell, key).some((n) => buildings[n] === 'nectary') ? TUNING.nectary.honey : 1);

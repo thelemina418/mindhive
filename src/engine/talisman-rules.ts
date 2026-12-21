@@ -7,11 +7,13 @@
  * to. Two of the same rule reaching a cell count once: a rule, not a step.
  * ☽'s 3-point one acts through the steps instead (`dreamWeight`). Pure.
  */
-import { HEART, neighbours } from './map';
+import { HEART, neighbours, type Cell } from './map';
+import { combIn } from './comb-levels';
+import { TUNING } from './tuning';
 import { areaOf } from './talismans';
 import type { Planet } from './planets';
 import { shellOf, type Shell } from './shells';
-import type { BuildingLevels, Buildings, Talisman, TalismanPoints } from './hive-state';
+import type { BuildingLevels, Buildings, Combs, Talisman, TalismanPoints } from './hive-state';
 import type { GameState } from './state';
 
 /** Where the talismans' rules hold now. */
@@ -101,3 +103,37 @@ export function levelsActing(buildings: Buildings, levels: BuildingLevels, lifte
 /** The levels the state's buildings act at now (`levelsActing`). */
 export const levelsNow = (state: Pick<GameState, 'talismans' | 'ladder' | 'map' | 'session' | 'buildings' | 'buildingLevels'>): BuildingLevels =>
   levelsActing(state.buildings, state.buildingLevels, rulesNow(state).lifted);
+
+type Cells = Readonly<Record<string, Cell>>;
+
+/** Whether `key` is a deposit under `deposits` (♀'s 2-point talismans): a cell of yield above 1 or one worked as a deposit, never the Heart. */
+export const isDeposit = (cells: Cells, deposits: ReadonlySet<string>, key: string): boolean => key !== HEART && ((cells[key]?.yield ?? 0) > 1 || deposits.has(key));
+
+/** `cells` with each of ♀'s 2-point talismans' cells worked as a deposit of yield `talismans.deposit` (#428), its own yield where higher; the very same cells with none. */
+export function asDeposits(cells: Cells, deposits: ReadonlySet<string>): Cells {
+  if (deposits.size === 0) return cells;
+  const out: Record<string, Cell> = { ...cells };
+  for (const k of deposits) if (out[k] !== undefined && out[k]!.yield < TUNING.talismans.deposit) out[k] = { ...out[k]!, yield: TUNING.talismans.deposit };
+  return out;
+}
+
+/**
+ * The comb levels that act (spec 04, Combs and propolis; spec 07, #428,
+ * #433): a comb on a cell that is no deposit now sleeps, keeping its level
+ * (♀'s 2-point talisman gone from it), and with ♀'s 3-point talisman on a
+ * deposit no held deposit's comb counts lower than one level below the comb
+ * under it. `combs` keeps the levels raised; none is raised or paid for here.
+ */
+export function combsActing(cells: Cells, combs: Combs, rules: Pick<Rules, 'deposits' | 'floors'>): Combs {
+  const deposit = (k: string): boolean => isDeposit(cells, rules.deposits, k);
+  const out: Record<string, number> = {};
+  for (const [k, level] of Object.entries(combs)) if (deposit(k)) out[k] = level;
+  for (const f of rules.floors) {
+    const floor = deposit(f) ? combIn(combs, f) - 1 : 0;
+    if (floor > 0) for (const k of Object.keys(cells)) if (k !== f && cells[k]!.side === 'hive' && deposit(k)) out[k] = Math.max(out[k] ?? 0, floor);
+  }
+  return out;
+}
+
+/** The comb levels that act now (`combsActing`). */
+export const combsNow = (state: Pick<GameState, 'talismans' | 'ladder' | 'map' | 'session' | 'combs'>): Combs => combsActing(state.map.cells, state.combs, rulesNow(state));

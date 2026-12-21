@@ -218,9 +218,8 @@ const buildingsFit = (buildings: unknown, cells: Readonly<Record<string, unknown
 const sitesFit = (sites: unknown, buildings: unknown, cells: Readonly<Record<string, unknown>>): boolean =>
   isPlain(sites) && isPlain(buildings) && Object.entries(sites).every(([key, kind]) => key !== HEART && isPlain(cells[key]) && isKind(kind) && buildings[key] === undefined);
 
-/** Whether `combs` are each a deposit of `cells` (on either side's ground: a cell lost keeps its comb) at a whole level (spec 04, Combs and propolis). */
-const combsFit = (combs: unknown, cells: Readonly<Record<string, unknown>>): boolean =>
-  isPlain(combs) && Object.entries(combs).every(([key, level]) => { const cell = cells[key]; return isPlain(cell) && (cell.yield as number) > 1 && isCount(level); });
+/** Whether `combs` are each on a cell of `cells` (on either side's ground: a cell lost keeps its comb; a cell no deposit since ♀'s 2-point talisman left it keeps one asleep, spec 07, #428) at a whole level (spec 04, Combs and propolis). */
+const combsFit = (combs: unknown, cells: Readonly<Record<string, unknown>>): boolean => isPlain(combs) && Object.entries(combs).every(([key, level]) => isPlain(cells[key]) && isCount(level));
 
 /** Whether `talismans` are each a talisman of 1, 2 or 3 points of a planet on a held cell of `cells`, no planet's past the points its level grants and none with two of 3 points (spec 07, Talismans, #428, #433). */
 const talismansFit = (talismans: unknown, cells: Readonly<Record<string, unknown>>, planetTime: unknown): boolean =>

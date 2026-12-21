@@ -45,7 +45,7 @@ import { raisable, type Site } from './placement';
 import { CHANGES_KEPT, type HandChange } from './hive-state';
 import { shellCells, writeBack, type ShellCell } from './shell-cells';
 import { takenBack } from './her-again';
-import { levelsActing } from './talisman-rules';
+import { asDeposits, combsActing, levelsActing } from './talisman-rules';
 
 const STEP_MS = 1000;
 
@@ -108,8 +108,9 @@ function playMs(state: GameState, ms: number): GameState {
   const t = counting(state.hive.tally);
   let buildings = state.buildings;
   let sites = state.sites;
-  // The levels the buildings act at: ♃'s 2-point talismans lift those in their areas (spec 07, #428).
+  // The levels the buildings and combs act at: ♃'s 2-point talismans lift the buildings in their areas, ♀'s set the combs (spec 07, #428, #433).
   let acting = levelsActing(buildings, buildingLevels, sway.rules.lifted);
+  let combs = combsActing(cells, state.combs, sway.rules);
   let walls: CellWalls = state.walls;
   let husks = state.husks;
   // Her push back, kept with the ground: her alarm, what a cell can hold and keeps, the chandleries' levels, and the hive's cells a husk may strike.
@@ -120,13 +121,13 @@ function playMs(state: GameState, ms: number): GameState {
   let edge: string[] = [];
   // What holds until ground changes hands, a level rises or a building stands: the sites that may be raised, the harvest order, the front, the cells worked, each caste's room, the warmth, the aim's first cell, and where the builders and nurses work.
   let ready: Site[] = [];
-  let order = harvestOrder(shell, cells, buildings, honeyBlessed, levels, state.combs);
+  let order = harvestOrder(shell, asDeposits(cells, sway.rules.deposits), buildings, honeyBlessed, levels, combs);
   let front: string[] = [];
   let worked: ShellCell[] = [];
   // The planets' champions' room (♂'s level 1) holds for the play, as the blessings do.
   const granted = optionsHeld(state).champions;
   const budget = propolisTotal(state);
-  let room: Room = roomIn(shell, cells, levels, buildings, acting, state.combs, 0, granted, sway.rules);
+  let room: Room = roomIn(shell, cells, levels, buildings, acting, combs, 0, granted, sway.rules);
   let warm: Warmth = warmthOf(shell, cells, levels, sway.glow);
   let lead: string | null = null;
   let rates: number[] = [];
@@ -162,11 +163,12 @@ function playMs(state: GameState, ms: number): GameState {
   };
   const survey = (): void => {
     acting = levelsActing(buildings, buildingLevels, sway.rules.lifted);
+    combs = combsActing(cells, state.combs, sway.rules);
     ready = raisable(shell, cells, sites, (key, kind) => propolisUsed({ ...buildings, [key]: kind }, {}, sway.rules.free) <= budget);
-    order = harvestOrder(shell, cells, buildings, honeyBlessed, levels, state.combs);
+    order = harvestOrder(shell, asDeposits(cells, sway.rules.deposits), buildings, honeyBlessed, levels, combs);
     front = struckFront(shell, cells, sway.rules.far);
     worked = shellCells(shell, cells, front, state.vows, sway.slower);
-    room = roomIn(shell, cells, levels, buildings, acting, state.combs, 0, granted, sway.rules);
+    room = roomIn(shell, cells, levels, buildings, acting, combs, 0, granted, sway.rules);
     warm = warmthOf(shell, cells, levels, sway.glow);
     way = wayToFront(shell, cells, warm, front);
     lead = strikeOrder(shell, cells, { aim: orders.aim, rally: scattered(state) ? null : rally, levels, glow: sway.glow, far: sway.rules.far })[0] ?? null;

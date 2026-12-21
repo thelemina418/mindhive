@@ -15,7 +15,7 @@ import { optionsHeld } from './options';
 import { edgeCap } from './elites';
 import { NO_REACH, strikersOf, struckFront, type Reach } from './strike';
 import { swayOf } from './sway';
-import { levelsNow } from './talisman-rules';
+import { combsNow, levelsNow } from './talisman-rules';
 import { KEPT, type BuildingLevels, type Buildings, type CellLevels, type Combs, type GameState, type HiveLife, type Kept, type OrderReadout, type Orders, type Want } from './state';
 
 type Cells = Readonly<Record<string, Cell>>;
@@ -74,7 +74,7 @@ export function workersRoom(levels: CellLevels, buildings: Buildings, combs: Com
 }
 
 /** The workers' room on the held cell `key` now. */
-export const cellRoom = (state: Pick<GameState, 'levels' | 'buildings' | 'combs'>, key: string): number => workersRoom(state.levels, state.buildings, state.combs, key);
+export const cellRoom = (state: Pick<GameState, 'levels' | 'buildings' | 'combs' | 'talismans' | 'ladder' | 'map' | 'session'>, key: string): number => workersRoom(state.levels, state.buildings, combsNow(state), key);
 
 /**
  * Each caste's room (spec 02, Castes and room; spec 04, The tended hive,
@@ -99,7 +99,7 @@ export function roomIn(shell: Shell, cells: Cells, levels: CellLevels, buildings
 
 /** Each caste's room now, the champions' edges and the planets' champions' room counted. */
 export const room = (state: GameState): Room =>
-  roomIn(shellOf(state), state.map.cells, state.levels, state.buildings, levelsNow(state), state.combs, championsRoom(state), optionsHeld(state).champions, swayOf(state).rules);
+  roomIn(shellOf(state), state.map.cells, state.levels, state.buildings, levelsNow(state), combsNow(state), championsRoom(state), optionsHeld(state).champions, swayOf(state).rules);
 
 /** `state` with its nurses, builders and champions no more than their room: those past it are workers and soldiers again (spec 04, The tended hive: a building taken down or standing down). */
 export function roomsAfter(state: GameState): GameState {

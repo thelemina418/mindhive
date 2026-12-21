@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { advance, alarmReadout, propolis, room, wallsCapNow, frontWalls, HEART, initialState, permits, strikePlanOf, talismanReadout, talismansOn, TUNING, warmth, warmthAt, type GameState, type Planet } from './engine';
+import { advance, alarmReadout, cellRoom, harvestOrderOf, propolis, room, wallsCapNow, frontWalls, HEART, initialState, permits, strikePlanOf, talismanReadout, talismansOn, TUNING, warmth, warmthAt, type GameState, type Planet } from './engine';
 import { acted, habited } from './cadence.test-helper';
 import { placed } from './saved.test-helper';
-import { alsoHeld, broodOf } from './ground.test-helper';
+import { alsoHeld, broodOf, crafted } from './ground.test-helper';
 
 /** `state` with `planetTime` credited: hours play could reach, spread to keep the test fast. */
 const withTime = (planetTime: GameState['planetTime'], state: GameState = habited()): GameState => ({ ...state, planetTime });
@@ -240,5 +240,39 @@ describe('♃’s talismans on the buildings (spec 07, #428, #433)', () => {
     // Back under the talisman, it rises.
     const back = acted(lifted, { type: 'placeTalisman', planet: 'Jupiter', cell: '1,0', points: 3, at: 0 });
     expect(advance(back, 5, 'focus').buildings['1,0']).toBe('nursery');
+  });
+});
+
+describe('♀’s talismans on the deposits (spec 07, #428, #433)', () => {
+  const worth = (g: GameState, key: string) => harvestOrderOf(g).find((w) => w.key === key)!.worth;
+
+  it('2-point: its cell is worked as a deposit, and a comb can be raised on it; the comb sleeps while the talisman is away', () => {
+    // ♀ level 5 at 8h: two points.
+    const s = { ...crafted({}, 200), planetTime: { Venus: 8 * 3600 } };
+    expect(permits(s, { type: 'raiseComb', cell: '1,0' })).toEqual({ refused: true });
+    const worked = acted(s, { type: 'placeTalisman', planet: 'Venus', cell: '1,0', points: 2, at: 0 });
+    expect(worth(worked, '1,0') / worth(s, '1,0')).toBeCloseTo(TUNING.talismans.deposit * (1 + 0.02 * 5));
+    const comb = acted(worked, { type: 'raiseComb', cell: '1,0', at: 0 });
+    expect(cellRoom(comb, '1,0')).toBe(cellRoom(s, '1,0') + TUNING.comb.room);
+    const away = acted(comb, { type: 'liftTalisman', planet: 'Venus', cell: '1,0', at: 0 });
+    expect(away.combs['1,0']).toBe(1);
+    expect(cellRoom(away, '1,0')).toBe(cellRoom(s, '1,0'));
+    expect(worth(away, '1,0')).toBeCloseTo(worth(s, '1,0'));
+    const back = acted(away, { type: 'placeTalisman', planet: 'Venus', cell: '1,0', points: 2, at: 0 });
+    expect(cellRoom(back, '1,0')).toBe(cellRoom(comb, '1,0'));
+  });
+
+  it('3-point: no held deposit’s comb counts lower than one level below the comb on its cell', () => {
+    // ♀ level 8 at 23h: three points.
+    const s = { ...crafted({ '1,0': { yield: 4 }, '0,1': { yield: 4 }, '1,-1': { yield: 4 } }, 200), planetTime: { Venus: 23 * 3600 }, combs: { '1,0': 3, '1,-1': 4 } };
+    const floor = acted(s, { type: 'placeTalisman', planet: 'Venus', cell: '1,0', points: 3, at: 0 });
+    expect(cellRoom(floor, '0,1')).toBe(cellRoom(s, '0,1') + 2 * TUNING.comb.room);
+    expect(worth(floor, '0,1') / worth(s, '0,1')).toBeCloseTo(1 + 2 * TUNING.comb.honey);
+    // A comb already higher is unchanged, and no level is raised.
+    expect(cellRoom(floor, '1,-1')).toBe(cellRoom(s, '1,-1'));
+    expect(floor.combs).toEqual(s.combs);
+    // Off a deposit it does nothing.
+    const off = acted(s, { type: 'placeTalisman', planet: 'Venus', cell: HEART, points: 3, at: 0 });
+    expect(cellRoom(off, '0,1')).toBe(cellRoom(s, '0,1'));
   });
 });

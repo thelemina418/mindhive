@@ -54,6 +54,14 @@ describe('the 2-point and 3-point talismans in the save (spec 07, #428, #433; #4
     for (const state of [two, three]) expect(store.importText(store.exportText(state))).toEqual({ ok: true, state });
   });
 
+  it('round-trips a comb asleep on a cell ♀’s 2-point talisman has left', () => {
+    const store = createSaveStore(fakeStorage());
+    const venus = { ...habited(), planetTime: { Venus: 8 * 3600 } };
+    const state = acted(venus, { type: 'placeTalisman', planet: 'Venus', cell: '1,0', points: 2, at: 0 }, { type: 'raiseComb', cell: '1,0', at: 0 }, { type: 'liftTalisman', planet: 'Venus', cell: '1,0', at: 0 });
+    expect(state.combs).toEqual({ '1,0': 1 });
+    expect(store.importText(store.exportText(state))).toEqual({ ok: true, state });
+  });
+
   it('refuses a talisman of 4 points, or two 3-point ones of a planet', () => {
     const store = createSaveStore(fakeStorage());
     const sun = { ...habited(), planetTime: { Sun: 2000 * 3600 } };
