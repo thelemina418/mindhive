@@ -1,6 +1,7 @@
 import type { AchievementRow } from './achievements';
 import type { Option } from './options';
 import type { Planet } from './planets';
+import type { Yield } from './map';
 
 /**
  * The one table of tunable numbers. Every number the pace runner may tune
@@ -281,9 +282,10 @@ export const TUNING = {
    * level `first`, one more every `every` levels after (2, 5, 8, 11…). A
    * 1-point talisman is `step` × its planet's blessing step on its cell and
    * the cells beside it, stacking; ♀'s instead asks `venus` fewer of a comb
-   * level's workers for each (spec 04, ♀), never below 1.
+   * level's workers for each (spec 04, ♀), never below 1. ♀'s 2-point
+   * talisman works its cell as a deposit of yield `deposit` (#428).
    */
-  talismans: { first: 2, every: 3, step: 5, venus: 0.2 },
+  talismans: { first: 2, every: 3, step: 5, venus: 0.2, deposit: 4 as Yield },
   /** The nurse (spec 02, The tended hive, Each step 1): each adds `hatch` bees/s to the hatching, at its nursery's warmth, before the brood's strength, Quickening, Ascesis and ♃'s blessing multiply it. */
   nurse: { hatch: 1 / 300 },
   /** The propolis (spec 04, The tended hive; spec 07): the base of the one budget of points buildings and sites may cost in all, beside the points bought and the planets' points. */
@@ -306,6 +308,8 @@ export const TUNING = {
   ] as readonly Option[],
   /** A blessing's step, and its talismans', × this during a focus session of its planet's habit (ADR 0022, *provisional*). */
   own: 1.5,
+  /** Somnium's factor (spec 06, The spheres' virtues, *proposed*): a blessing it picks, and that planet's talismans, act at `1 + step × somnium × level` through a breather. Not yet a virtue; ☽'s 3-point talisman reads it (spec 07, #433). */
+  somnium: 3,
   /**
    * The blessings (spec 07, Settled): each planet's factor is
    * `1 + step × level` on the one rate it acts on (`blessings.ts`).

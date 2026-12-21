@@ -5,6 +5,7 @@
 import type { Planet } from './planets';
 import type { NewHabit } from './plan';
 import type { BuildingKind, Kept, Length, Aim, QueenPower, Sheet, StrengthKind, VowId, Want } from './state';
+import type { TalismanPoints } from './hive-state';
 import type { Levels } from './buying';
 import type { ShellId } from './shells';
 import type { Concept } from './grimoire';
@@ -69,12 +70,12 @@ export type Action =
   | { readonly type: 'unorderLevel'; readonly cell: string; readonly at: number }
   /** The comb on the held deposit `cell` raised a level, its workers given up on the spot (spec 04, Combs and propolis). */
   | { readonly type: 'raiseComb'; readonly cell: string; readonly at: number }
-  /** A 1-point talisman of `planet` placed on the held cell `cell`, from its planet's points in hand (spec 07, Talismans). */
-  | { readonly type: 'placeTalisman'; readonly planet: Planet; readonly cell: string; readonly at: number }
-  /** One of `planet`'s talismans moved from `from` to the held cell `to`, at no cost. */
-  | { readonly type: 'moveTalisman'; readonly planet: Planet; readonly from: string; readonly to: string; readonly at: number }
-  /** One of `planet`'s talismans on `cell` taken back to its planet's hand. */
-  | { readonly type: 'liftTalisman'; readonly planet: Planet; readonly cell: string; readonly at: number }
+  /** A talisman of `planet` costing `points` (1 when absent) placed on the held cell `cell`, from its planet's points in hand (spec 07, Talismans). */
+  | { readonly type: 'placeTalisman'; readonly planet: Planet; readonly cell: string; readonly points?: TalismanPoints; readonly at: number }
+  /** One of `planet`'s talismans (of `points`, any when absent) moved from `from` to the held cell `to`, at no cost. */
+  | { readonly type: 'moveTalisman'; readonly planet: Planet; readonly from: string; readonly to: string; readonly points?: TalismanPoints; readonly at: number }
+  /** One of `planet`'s talismans (of `points`, any when absent) on `cell` taken back to its planet's hand. */
+  | { readonly type: 'liftTalisman'; readonly planet: Planet; readonly cell: string; readonly points?: TalismanPoints; readonly at: number }
   /** The champions' training tick box: whether the hive trains champions by itself in a session. */
   | { readonly type: 'setTraining'; readonly on: boolean; readonly at: number }
   /** Walls to keep (spec 04, The tended hive, Orders): on each of the hive's cells of the front, every wall a cell can hold (`'all'`, the tick box) or a number. */

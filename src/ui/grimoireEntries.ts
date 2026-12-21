@@ -332,7 +332,7 @@ export const ENTRIES: Readonly<Record<Concept, Entry>> = {
   Talisman: {
     title: 'Talisman',
     body: [
-      `A planet’s mark, placed on a held cell in tending: its first point at level ${TUNING.talismans.first}, one more every ${TUNING.talismans.every} levels. It acts on its cell and the cells beside it, ${TUNING.talismans.step}× its planet’s step, more in its habit’s session, and talismans stack. Arm one in the planet row, then click a cell; move or lift it from the cell. It goes back to its planet when a husk takes the cell, and at the swarm.`,
+      `A planet’s mark on a held cell, placed in tending: its first point at level ${TUNING.talismans.first}, one more every ${TUNING.talismans.every} levels. A 1-point one acts on its cell and those beside it, ${TUNING.talismans.step}× its planet’s step, and they stack. Two points buy a rule there; three, one a planet, a landmark. Arm one in the planet row or its card, then click a cell. A husk taking the cell, or the swarm, sends it back.`,
     ],
   },
 };

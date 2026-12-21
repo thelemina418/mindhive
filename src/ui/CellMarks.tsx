@@ -45,7 +45,7 @@ export function CellMarks({ cell: c, yield: y, heart, rising, picked, hatching =
       {c.site && <Building kind={c.site} site />}
       {comb !== null && <Comb level={comb} full={fullOn(y)} lost={c.side !== 'hive'} />}
       {c.rally && <Rally quiet={c.rallyQuiet} />}
-      {c.talismans.length > 0 && <Talismans planets={c.talismans} />}
+      {c.talismans.length > 0 && <Talismans talismans={c.talismans} />}
       {c.warmthShown && c.warmth !== null && (
         <text class="number warmth" y={NUMBER_Y} aria-hidden="true">
           {c.warmth.toFixed(2)}

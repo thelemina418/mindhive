@@ -16,7 +16,8 @@ import { rallyInEffect } from './rally';
 import { warmthAt, warmthOf, type Warmth } from './warmth';
 import { levelsOf } from './buildings';
 import { optionsHeld } from './options';
-import { glowOf } from './sway';
+import { glowOf, swayOf } from './sway';
+import { levelsNow } from './talisman-rules';
 import { TUNING } from './tuning';
 import type { GameState } from './state';
 
@@ -56,8 +57,8 @@ export const championEdges =
     post !== null && champions > 0 && !closed(into) && (from === post || neighbours(shell, post).includes(from)) ? champions : 0;
 
 /** The champions the armouries and the planets have room for that the hive has: those past the room are soldiers again. */
-export const championsAtWork = (state: Pick<GameState, 'hive' | 'buildings' | 'buildingLevels' | 'planetTime'>): number =>
-  Math.min(state.hive.champions, TUNING.armoury.room * levelsOf(state.buildings, state.buildingLevels, 'armoury') + optionsHeld(state).champions);
+export const championsAtWork = (state: Pick<GameState, 'hive' | 'buildings' | 'buildingLevels' | 'planetTime' | 'talismans' | 'ladder' | 'map' | 'session'>): number =>
+  Math.min(state.hive.champions, TUNING.armoury.room * levelsOf(state.buildings, levelsNow(state), 'armoury') + optionsHeld(state).champions);
 
 /** The strike's hook (`StrikeInput.extra`): for the aim's first cell `lead`, the soldiers `champions` add across each edge of the front, standing beside it (`championPost`), close elites taking none. */
 export const championsAt =
@@ -77,7 +78,7 @@ export function championsRoomIn(shell: Shell, cells: Cells, post: string | null,
 export function championPostNow(state: GameState): string | null {
   const shell = shellOf(state);
   const cells = state.map.cells;
-  const lead = strikeOrder(shell, cells, { aim: state.orders.aim, rally: rallyInEffect(state), levels: state.levels, glow: glowOf(state) })[0];
+  const lead = strikeOrder(shell, cells, { aim: state.orders.aim, rally: rallyInEffect(state), levels: state.levels, glow: glowOf(state), far: swayOf(state).rules.far })[0];
   return lead === undefined ? null : championPost(shell, cells, warmthOf(shell, cells, state.levels, glowOf(state)), lead);
 }
 

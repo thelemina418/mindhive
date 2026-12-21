@@ -312,8 +312,10 @@ export function marksOf(page: Page, state: GameState): readonly Mark[] {
       ];
     case 'Talisman':
       return [
-        { name: 'Talisman', reads: 'its planet’s symbol · at the cell’s left', draw: <Cell held hue={hue}><Talismans planets={['Mars']} /></Cell> },
-        { name: 'Talismans stacked', reads: 'a symbol each', draw: <Cell held hue={hue}><Talismans planets={['Mars', 'Mars', 'Sun']} /></Cell> },
+        { name: 'Talisman', reads: 'its planet’s symbol · at the cell’s left', draw: <Cell held hue={hue}><Talismans talismans={[{ planet: 'Mars', points: 1 }]} /></Cell> },
+        { name: 'Talismans stacked', reads: 'a symbol each', draw: <Cell held hue={hue}><Talismans talismans={[{ planet: 'Mars', points: 1 }, { planet: 'Mars', points: 1 }, { planet: 'Sun', points: 1 }]} /></Cell> },
+        { name: 'A 2-point talisman', reads: 'its symbol · a bar under it', draw: <Cell held hue={hue}><Talismans talismans={[{ planet: 'Mars', points: 2 }]} /></Cell> },
+        { name: 'A 3-point talisman', reads: 'its symbol · ringed', draw: <Cell held hue={hue}><Talismans talismans={[{ planet: 'Mars', points: 3 }]} /></Cell> },
       ];
     default:
       return [];

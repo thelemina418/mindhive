@@ -66,14 +66,46 @@ export interface StrikeInput {
   readonly recovery: (key: string) => number;
   readonly hold: (key: string) => number;
   readonly extra?: (lead: string | null) => EdgeExtra;
+  /** Where ♂'s 2-point and 3-point talismans reach (spec 07, #428, #433): none when absent. */
+  readonly reach?: Reach;
 }
 
-/** Each front cell's edges, warmest first (ties by key), none struck yet, and its strike with every edge full. */
-function edgesOf(shell: Shell, cells: Cells, warmth: Warmth, front: readonly string[], each: number, harder: (from: string) => number = () => 1): { key: string; edges: Edge[]; full: number }[] {
+/** Where ♂'s rules reach: the held cells whose soldiers strike her cells two away (`far`, its 2-point talismans' areas), and the held cells across whose edges no cap holds (`open`, its 3-point one's cell). */
+export interface Reach {
+  readonly far: ReadonlySet<string>;
+  readonly open: ReadonlySet<string>;
+}
+
+/** No reach past the edges. */
+export const NO_REACH: Reach = { far: new Set(), open: new Set() };
+
+/** The cells two away from `key`: beside a cell beside it, and neither it nor beside it. */
+function twoAway(shell: Shell, key: string): string[] {
+  const near = new Set([key, ...neighbours(shell, key)]);
+  return [...new Set(neighbours(shell, key).flatMap((n) => neighbours(shell, n)))].filter((k) => !near.has(k));
+}
+
+/** The held cells soldiers strike her cell `key` from: those beside it, and the cells of `far` two away. */
+export function strikersOf(shell: Shell, cells: Cells, key: string, far: ReadonlySet<string> = NO_REACH.far): string[] {
+  const beside = neighbours(shell, key).filter((n) => cells[n]?.side === 'hive');
+  return far.size === 0 ? beside : [...beside, ...twoAway(shell, key).filter((n) => far.has(n) && cells[n]?.side === 'hive')];
+}
+
+/** The front as soldiers strike it: her cells beside held ground (`frontOf`), then by key those two away from a held cell of `far` (♂'s 2-point talismans, spec 07, #428). */
+export function struckFront(shell: Shell, cells: Cells, far: ReadonlySet<string> = NO_REACH.far): string[] {
+  const front = frontOf(shell, cells);
+  if (far.size === 0) return front;
+  const near = new Set(front);
+  const out = new Set<string>();
+  for (const k of far) if (cells[k]?.side === 'hive') for (const n of twoAway(shell, k)) if (cells[n]?.side === 'shell' && !near.has(n)) out.add(n);
+  return [...front, ...[...out].sort(byKey)];
+}
+
+/** Each front cell's edges (from each cell `strikersOf` gives), warmest first (ties by key), none struck yet, and its strike with every edge full. */
+function edgesOf(shell: Shell, cells: Cells, warmth: Warmth, front: readonly string[], each: number, harder: (from: string) => number = () => 1, far?: ReadonlySet<string>): { key: string; edges: Edge[]; full: number }[] {
   return front.map((key) => {
     const may = edgeCap(shell, cells, key);
-    const edges = neighbours(shell, key)
-      .filter((n) => cells[n]?.side === 'hive')
+    const edges = strikersOf(shell, cells, key, far)
       .map((from) => ({ from, warmth: warmthAt(warmth, from) * harder(from), may, soldiers: 0 }))
       .sort((a, b) => b.warmth - a.warmth || byKey(a.from, b.from));
     return { key, edges, full: edges.reduce((n, e) => n + e.may * e.warmth, 0) * each };
@@ -118,9 +150,13 @@ function ranked<C extends { key: string; full: number }>(shell: Shell, cells: Ce
  * hangs on stays the cell the aim points at.
  */
 export function strikePlan(shell: Shell, cells: Cells, soldiers: number, input: StrikeInput): StrikePlan {
-  const base = ranked(shell, cells, edgesOf(shell, cells, input.warmth, frontOf(shell, cells), input.each, input.harder), input.aim, input.rally);
+  const { far, open } = input.reach ?? NO_REACH;
+  const base = ranked(shell, cells, edgesOf(shell, cells, input.warmth, struckFront(shell, cells, far), input.each, input.harder, far), input.aim, input.rally);
   const lead = base[0]?.key ?? null;
-  const extra = input.extra?.(lead);
+  const champions = input.extra?.(lead);
+  // ♂'s 3-point talisman: every soldier may strike across its cell's edges.
+  const extra: EdgeExtra | undefined =
+    open.size === 0 ? champions : (into, from) => (open.has(from) ? Math.max(0, soldiers - edgeCap(shell, cells, into)) : 0) + (champions?.(into, from) ?? 0);
   const order = extra === undefined ? base : base.map((c) => widened(c, extra, input.each));
   const room = order.reduce((n, c) => n + c.edges.reduce((m, e) => m + e.may, 0), 0);
   const harriers = Math.max(0, soldiers - room);
@@ -155,8 +191,10 @@ export interface Sights {
   readonly levels?: CellLevels;
   /** What carries the warmth further (`Glow`): none when absent. */
   readonly glow?: Glow;
+  /** The held cells whose soldiers strike her cells two away (♂'s 2-point talismans): none when absent. */
+  readonly far?: ReadonlySet<string>;
 }
 
 /** The front cells of `cells` in the aim's order (`strikePlan`'s, every edge full): the first is the cell the aim points at. */
-export const strikeOrder = (shell: Shell, cells: Cells, { aim, rally, levels = {}, glow }: Sights): string[] =>
-  ranked(shell, cells, edgesOf(shell, cells, warmthOf(shell, cells, levels, glow), frontOf(shell, cells), 1), aim, rally).map((c) => c.key);
+export const strikeOrder = (shell: Shell, cells: Cells, { aim, rally, levels = {}, glow, far }: Sights): string[] =>
+  ranked(shell, cells, edgesOf(shell, cells, warmthOf(shell, cells, levels, glow), struckFront(shell, cells, far), 1, undefined, far), aim, rally).map((c) => c.key);

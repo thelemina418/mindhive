@@ -104,9 +104,9 @@ const RULES: { readonly [T in Action['type']]: Rule<T> } = {
   orderLevel: { waits: TENDING, legal: (s, a) => mayOrderLevel(s, a.cell) },
   unorderLevel: { waits: TENDING, legal: (s, a) => mayUnorderLevel(s, a.cell) },
   raiseComb: { waits: TENDING, legal: (s, a) => mayRaiseComb(s, a.cell) },
-  placeTalisman: { waits: TENDING, legal: (s, a) => mayPlaceTalisman(s, a.planet, a.cell) },
-  moveTalisman: { waits: TENDING, legal: (s, a) => mayMoveTalisman(s, a.planet, a.from, a.to) },
-  liftTalisman: { waits: TENDING, legal: (s, a) => mayLiftTalisman(s, a.planet, a.cell) },
+  placeTalisman: { waits: TENDING, legal: (s, a) => mayPlaceTalisman(s, a.planet, a.cell, a.points) },
+  moveTalisman: { waits: TENDING, legal: (s, a) => mayMoveTalisman(s, a.planet, a.from, a.to, a.points) },
+  liftTalisman: { waits: TENDING, legal: (s, a) => mayLiftTalisman(s, a.planet, a.cell, a.points) },
   setTraining: { waits: TENDING, legal: (s, a) => mayTraining(s, a.on) },
   setKeep: { waits: TENDING, legal: (s, a) => mayKeep(s, a.keep) },
   // By hand in tending only: in a session the tick box trains.

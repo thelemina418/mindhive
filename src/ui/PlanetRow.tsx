@@ -37,7 +37,7 @@ export function PlanetRow({ state: s, selected, charm }: PlanetRowProps) {
     <nav class="planet-row" aria-label="Planets">
       {planetReadout(s).map(({ planet, level }) => {
         const hand = hands.find((h) => h.planet === planet)!;
-        const armed = charm?.value?.planet === planet && charm.value.from === null;
+        const armed = charm?.value?.planet === planet && charm.value.from === null && (charm.value.points ?? 1) === 1;
         return (
           <span key={planet} class="planet-slot">
             <button type="button" class="planet" aria-label={`${planet}, level ${level}`} aria-pressed={selected.value === planet} data-habit={planet === next || undefined} onClick={() => (selected.value = planet)}>

@@ -3,7 +3,7 @@
  * breather, and tending. The pace run plays it, and so does each copy the
  * plain player plays forward before it buys (`buy.ts`).
  */
-import { bees, byKey, combAsksOn, heldDeposit, propolis, apply, isSession, warmth, warmthAt, kindsHeld, mayOrderLevel, permits, propolisOf, propolisUsed, shellOf, strengthReadout, type Action, type BuildingKind, type GameState, type StrengthKind } from '../engine/engine';
+import { bees, byKey, combAsksOn, heldDeposit, propolis, apply, isSession, warmth, warmthAt, kindsHeld, mayOrderLevel, permits, propolisOf, shellOf, strengthReadout, type Action, type BuildingKind, type GameState, type StrengthKind } from '../engine/engine';
 import { siteFor } from './sites';
 import { placeTalismans } from './talismans';
 
@@ -101,7 +101,7 @@ export const buildList = (state: GameState): readonly BuildingKind[] => {
  */
 export function markSites(state: GameState, at: number): GameState {
   const marked = (s: GameState): number => Object.keys(s.buildings).length + Object.keys(s.sites).length;
-  let free = propolis(state).total - propolisUsed({ ...state.buildings, ...state.sites });
+  let free = propolis(state).total - propolis(state).used;
   for (;;) {
     const list = buildList(state);
     const turn = marked(state);

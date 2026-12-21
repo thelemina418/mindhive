@@ -20,3 +20,11 @@
   padding: 0.2rem 0.15rem;
   white-space: nowrap;
 }
+
+/* A 2-point talisman's bar under its symbol, and the ring round a 3-point one (#428, #433): in the mark colour, hairline, never filled. */
+:is(.map, .map-key) .talisman-rule {
+  fill: none;
+  stroke: var(--mark);
+  stroke-width: 0.22;
+  pointer-events: none;
+}

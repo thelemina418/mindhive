@@ -15,7 +15,7 @@ import { play } from './play';
 import { setAim } from './orders';
 import { moveBees, setOnlyUsable, setCastes, setFirst, setWant } from './caste-mix';
 import { setRally } from './rally';
-import { moveBuilding, place, takeDown } from './placement';
+import { moveBuilding, place, takeDown, unpaidStandsDown } from './placement';
 import { buyLevel, buyPropolis } from './buying';
 import { orderLevel, unorderLevel } from './build-up';
 import { setTraining, train } from './champions';
@@ -50,7 +50,7 @@ export { bees, buildersNow, cellHoneyRate, harvestOrderOf, hatchingNow, honeyRat
 export { casteReadout, cellRoom, edgesOf, mayMoveBees, mayWant, room, showsNurses, wantOf, wholeBees, type CasteReadout, type Room } from './caste-mix';
 export { nextBee, type NextBee } from './next-bee';
 export { combAsksOn, combLine, combOf, heldDeposit, mayRaiseComb } from './combs';
-export { areaOf, liftTalisman, talismanEffect, mayLiftTalisman, mayMoveTalisman, mayPlaceTalisman, talismanPoints, talismanReadout, talismansInHand, talismansOn, type TalismanReadout } from './talismans';
+export { areaOf, liftTalisman, mayArmTalisman, talismanEffect, talismanRule, mayLiftTalisman, mayMoveTalisman, mayPlaceTalisman, talismanPoints, talismanReadout, talismansInHand, talismansOn, type TalismanReadout } from './talismans';
 export { combAsks, combHoney, combRoom } from './comb-levels';
 export { levelIn, TOP_LEVEL, warmthAt, warmthOf, type Warmth } from './warmth';
 export { byKey, fallen, fallsIn, front, frontWord, hiveFront, hiveFrontOf, notches, shellRecovery, type FrontWord } from './front';
@@ -175,11 +175,11 @@ export function apply(state: GameState, action: Action): GameState {
     case 'raiseComb':
       return raiseComb(state, action.cell);
     case 'placeTalisman':
-      return placeTalisman(state, action.planet, action.cell);
+      return placeTalisman(state, action.planet, action.cell, action.points);
     case 'moveTalisman':
-      return moveTalisman(state, action.planet, action.from, action.to);
+      return unpaidStandsDown(moveTalisman(state, action.planet, action.from, action.to, action.points), action.from);
     case 'liftTalisman':
-      return liftTalisman(state, action.planet, action.cell);
+      return unpaidStandsDown(liftTalisman(state, action.planet, action.cell, action.points), action.cell);
     case 'setTraining':
       return setTraining(state, action.on);
     case 'setKeep':

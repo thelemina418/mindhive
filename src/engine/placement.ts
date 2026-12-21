@@ -12,7 +12,7 @@
 import { depthOf, HEART, heartOf, type Cell } from './map';
 import { shellOf, type Shell } from './shells';
 import { byKey } from './front';
-import { kindsHeld, propolisFree } from './buildings';
+import { kindsHeld, propolis, propolisFree } from './buildings';
 import { roomsAfter } from './caste-mix';
 import type { BuildingKind, Buildings, GameState } from './state';
 
@@ -82,6 +82,21 @@ export function takeDown(state: GameState, cell: string): GameState {
   return roomsAfter(down);
 }
 
+/**
+ * `state` with the building on `cell` stood down to a site if the propolis
+ * no longer covers what stands and is marked (spec 07, ♃'s 3-point
+ * talisman, #433, once it leaves `cell`): it keeps its level, leaves the
+ * build-up order, and rises again when the propolis covers it beside the
+ * buildings standing. The very same state otherwise.
+ */
+export function unpaidStandsDown(state: GameState, cell: string): GameState {
+  const kind = state.buildings[cell];
+  const { used, total } = propolis(state);
+  if (kind === undefined || used <= total) return state;
+  const { [cell]: _gone, ...buildings } = state.buildings;
+  return roomsAfter({ ...state, buildings, sites: { ...state.sites, [cell]: kind }, orders: { ...state.orders, buildUp: state.orders.buildUp.filter((k) => k !== cell) } });
+}
+
 /** A site the hive may raise: its cell and its kind. */
 export interface Site {
   readonly key: string;
@@ -90,11 +105,13 @@ export interface Site {
 
 /**
  * The sites the hive may raise (spec 04, The tended hive, The propolis,
- * placement and sites): each on held ground, nearest the Heart first (lowest
- * depth, then key). A site already holds its points and waits for no honey.
+ * placement and sites): each on held ground whose building `fits` the
+ * propolis beside those standing, nearest the Heart first (lowest depth,
+ * then key). A site already holds its points and waits for no honey; only
+ * one stood down for propolis (`unpaidStandsDown`) waits for it.
  */
-export function raisable(shell: Shell, cells: Readonly<Record<string, Cell>>, sites: Buildings): Site[] {
+export function raisable(shell: Shell, cells: Readonly<Record<string, Cell>>, sites: Buildings, fits: (key: string, kind: BuildingKind) => boolean = () => true): Site[] {
   const out: Site[] = [];
-  for (const [key, kind] of Object.entries(sites)) if (cells[key]?.side === 'hive') out.push({ key, kind });
+  for (const [key, kind] of Object.entries(sites)) if (cells[key]?.side === 'hive' && fits(key, kind)) out.push({ key, kind });
   return out.sort((a, b) => depthOf(shell, a.key) - depthOf(shell, b.key) || byKey(a.key, b.key));
 }
