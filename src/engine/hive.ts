@@ -22,6 +22,7 @@ import { harvesting, rateFactor, type Harvesting } from './blessings';
 import { glowOf, swayOf } from './sway';
 import { asDeposits, combsActing, levelsNow, rulesNow } from './talisman-rules';
 import { TUNING } from './tuning';
+import { robbedBy, thrownBy } from './demon-rules';
 import { vowBrood } from './vows';
 import type { Buildings, CellLevels, Combs, GameState, Queen, Strength, Vows } from './state';
 
@@ -65,7 +66,7 @@ export const strikes = (state: GameState): Record<string, number> => struckIn(st
 
 /**
  * A shell cell's recovery per second now: a share of its full hold, × a
- * mending elite's beside it, under the vows the attempt is bound to, ÷
+ * Buer's beside it, under the vows the attempt is bound to, ÷
  * Apertum's, and less where it is harried.
  */
 export function shellRecoveryOn(state: GameState, key: string): number {
@@ -89,15 +90,20 @@ export interface Worked {
  * deposit is worth × its comb's `combHoney` more (spec 04, Combs and
  * propolis), and × `nectary.honey` more beside a nectary (`nectaryHoney`, spec 07).
  * The blessings scale every cell, or every deposit, alike, so they never
- * change the order.
+ * change the order. The deposit an awake Valefor robs is worth ×
+ * `demons.valefor`, and a nectary Raum throws down to level 0 stands idle
+ * (spec 02, The shells' demons).
  */
 export function harvestOrder(shell: Shell, cells: Readonly<Record<string, Cell>>, buildings: Buildings, honey: Harvesting, levels: CellLevels, combs: Combs): readonly Worked[] {
   const held: (Worked & { depth: number })[] = [];
+  const robbed = robbedBy(shell, cells);
+  const thrown = thrownBy(shell, cells, buildings);
+  const working = thrown.size === 0 ? buildings : Object.fromEntries(Object.entries(buildings).filter(([k, kind]) => !(kind === 'nectary' && thrown.has(k))));
   for (const [key, cell] of Object.entries(cells)) {
     // A building takes its cell from the workers.
     const cap = workersRoom(levels, buildings, combs, key);
     if (cell.side !== 'hive' || cap === 0) continue;
-    const blessed = cell.yield > 1 ? honey.harvest * honey.deposits * nectaryHoney(shell, buildings, key) * combHoney(combIn(combs, key) + (honey.richer ?? 0)) : honey.harvest;
+    const blessed = cell.yield > 1 ? honey.harvest * honey.deposits * nectaryHoney(shell, working, key) * combHoney(combIn(combs, key) + (honey.richer ?? 0)) * (robbed.has(key) ? TUNING.demons.valefor : 1) : honey.harvest;
     const level = 1 + TUNING.levels.honey * levelIn(levels, key);
     held.push({ key, worth: cell.yield * level * blessed, cap, depth: depthOf(shell, key) });
   }

@@ -58,7 +58,7 @@ describe('the orders’ readouts (spec 04, Orders)', () => {
   });
 
   it('names the depth of the first cell struck in the aim’s order, and the strike per second now', () => {
-    // Propylaia held to her door, 3,0, by hand, with 100 bees: 14 soldiers, what the front can use, 4 across the one edge into her stout door
+    // Propylaia held to her door, 3,0, by hand, with 100 bees: 14 soldiers, what the front can use, 4 across the one edge into her Malphas door
     // cell 4,0 (depth 4), the rest harrying. Cold, 4 × 0.343 can't beat its 1.875 harried: nothing is struck.
     const door = alsoHeld(crafted({}, 100, 'propylaia'), '2,-2', '3,-2', '2,-1', '2,0', '1,1', '0,2', '1,2', '3,0');
     expect(readouts(door)).toEqual(['Soldiers · 40% · 14 · strike 0/s', 'Aim · wide · nothing to strike']);

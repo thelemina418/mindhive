@@ -2,11 +2,11 @@
  * The drawing of the contest on one cell (ADR 0024; `DESIGN.md`,
  * the map), each round the cell's centre: the hive's walls of wax inked on
  * the hexagon's sides, her bite, a struck cell's two traces along the
- * hexagon, her three elite marks, the rally marker, and the two ways a cell
+ * hexagon, her demons' marks, the rally marker, and the two ways a cell
  * is singled out (pointed at, selected). `mapArt.tsx` draws what stands on a
  * cell; the Grimoire's plate draws through both.
  */
-import type { EliteKind } from '../engine/engine';
+import type { DemonKind } from '../engine/engine';
 import { R } from './geometry';
 import { corner, f2, hexAt } from './mapArt';
 import { PENNANT } from './Pennant';
@@ -127,22 +127,47 @@ export function Traces({ strike, recovery, hold }: Struck) {
   );
 }
 
-/* ---------- Her elites: one mark a kind, in the middle of the cell. ---------- */
+/* ---------- Her demons: one mark a kind, in the middle of the cell. ---------- */
 
-const ELITE_Y = -0.9;
+const DEMON_Y = -0.9;
 
-/** Stout a solid block; close two brackets, a narrow gate; mending a cross in a dotted ring. Each ends above the cell's number, which a struck cell that is falling writes under it. */
-export function Elite({ kind, ghost = false }: { kind: EliteKind; ghost?: boolean }) {
+/**
+ * Malphas a solid block; Bael two brackets, a narrow gate; Buer a cross in
+ * a dotted ring; Vepar a crescent; Amdusias two chevrons rising; Valefor a
+ * deposit's hexagon struck through; Focalor a six-armed star; Halphas a
+ * husk's dart in a ring; Raum a wedge pressed down on a building's bar;
+ * Vinea three walls, the middle one broken (spec 02, The shells' demons). A
+ * reaching demon asleep is drawn faint (`asleep`). Each ends above the
+ * cell's number, which a struck cell that is falling writes under it.
+ */
+export function Demon({ kind, asleep = false, ghost = false }: { kind: DemonKind; asleep?: boolean; ghost?: boolean }) {
   return (
-    <g class={`elite ${kind}`} data-elite={ghost ? undefined : kind} transform={`translate(0 ${ELITE_Y})`}>
-      {kind === 'stout' && <polygon class="block" points={hexAt(0, 0, 2.9)} />}
-      {kind === 'close' && <path d="M-1.3 -3H-2.9V3H-1.3M1.3 -3H2.9V3H1.3" />}
-      {kind === 'mending' && (
+    <g class={`demon ${kind}${asleep ? ' asleep' : ''}`} data-demon={ghost ? undefined : kind} data-asleep={ghost || !asleep ? undefined : ''} transform={`translate(0 ${DEMON_Y})`}>
+      {kind === 'malphas' && <polygon class="block" points={hexAt(0, 0, 2.9)} />}
+      {kind === 'bael' && <path d="M-1.3 -3H-2.9V3H-1.3M1.3 -3H2.9V3H1.3" />}
+      {kind === 'buer' && (
         <>
           <path class="cross" d="M0 -2.1V2.1M-2.1 0H2.1" />
           <circle class="dotted" r={3.1} />
         </>
       )}
+      {kind === 'vepar' && <path class="block" d="M0.8 -3A3 3 0 1 0 0.8 3A2.3 2.3 0 1 1 0.8 -3Z" />}
+      {kind === 'amdusias' && <path d="M-2.6 0.2L0 -2.4L2.6 0.2M-2.6 2.8L0 0.2L2.6 2.8" />}
+      {kind === 'valefor' && <path d={`M${hexAt(0, 0, 2.5).replaceAll(' ', 'L')}ZM-3 2.6L3 -2.6`} />}
+      {kind === 'focalor' && <path d="M0 -3V3M-2.6 -1.5L2.6 1.5M-2.6 1.5L2.6 -1.5" />}
+      {kind === 'halphas' && (
+        <>
+          <polygon class="block" points="-1.4,-1.6 2.1,0 -1.4,1.6" />
+          <circle r={3.1} />
+        </>
+      )}
+      {kind === 'raum' && (
+        <>
+          <polygon class="block" points="-2.4,-2.8 2.4,-2.8 0,0.6" />
+          <path d="M-2.9 2.5H2.9" />
+        </>
+      )}
+      {kind === 'vinea' && <path d="M-2.8 -1.8H2.8M-2.8 0H-0.8M0.8 0H2.8M-2.8 1.8H2.8" />}
     </g>
   );
 }
@@ -151,7 +176,7 @@ export function Elite({ kind, ghost = false }: { kind: EliteKind; ghost?: boolea
 
 export function Reliquary({ pays, ghost = false }: { pays: 'jelly' | 'honey'; ghost?: boolean }) {
   return (
-    <g class={`reliquary ${pays}`} data-reliquary={ghost ? undefined : pays} transform={`translate(0 ${ELITE_Y})`}>
+    <g class={`reliquary ${pays}`} data-reliquary={ghost ? undefined : pays} transform={`translate(0 ${DEMON_Y})`}>
       <path d="M0 -3.2L2.4 0L0 3.2L-2.4 0Z" />
     </g>
   );
@@ -160,7 +185,7 @@ export function Reliquary({ pays, ghost = false }: { pays: 'jelly' | 'honey'; gh
 /* ---------- The rally marker: a pennant (ADR 0025), heavy while the aim is rally and quiet, in dashed line, under any other aim. ---------- */
 
 /** The pennant's 14-unit box drawn 7 map units across, its staff's foot at the cell's middle line. */
-const PENNANT_AT = `translate(-3 ${f2(ELITE_Y - 3.6)}) scale(0.5)`;
+const PENNANT_AT = `translate(-3 ${f2(DEMON_Y - 3.6)}) scale(0.5)`;
 
 export function Rally({ ghost = false, quiet = false }: { ghost?: boolean; quiet?: boolean }) {
   return (

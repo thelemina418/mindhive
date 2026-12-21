@@ -12,7 +12,8 @@ import {
   reliquaryAt,
   championPostNow,
   distance,
-  eliteAt,
+  demonAt,
+  demonReadings,
   fallsIn,
   frontWalls,
   fullShellHold,
@@ -35,7 +36,7 @@ import {
   warmth,
   warmthAt,
   type BuildingKind,
-  type EliteKind,
+  type DemonKind,
   type GameState,
   type Side,
   type StrikePlan,
@@ -63,7 +64,9 @@ export interface CellReading {
   readonly walls: (WaxWalls & { readonly wax: number; readonly stands: boolean }) | null;
   /** The edge (0–5: E SE SW W NW NE) her bite is cut into, on a cell that would not stand the next husk. */
   readonly bite: number | null;
-  readonly elite: EliteKind | null;
+  readonly demon: DemonKind | null;
+  /** Whether the demon here is a reaching one asleep (spec 02, The shells' demons): drawn faint. */
+  readonly demonAsleep: boolean;
   readonly building: { readonly kind: BuildingKind; readonly level: number } | null;
   readonly site: BuildingKind | null;
   /** A deposit's comb level, from 1, kept on either side's ground (spec 04, Combs and propolis); null at level 0. */
@@ -103,6 +106,8 @@ export interface HuskReading {
   readonly target: string;
   readonly left: number;
   readonly along: number;
+  /** The demon's cell it flew from (a Halphas's or a Vepar's); absent for one from her heart. */
+  readonly from?: string;
 }
 
 export interface MapReading {
@@ -152,6 +157,7 @@ export function readMap(state: GameState, still = false): MapReading {
   const flying = shell.husks === null ? [] : state.husks.flying;
   const pace = huskPace(state);
   const champions = bees(state).champions;
+  const asleep = new Set(demonReadings(state).filter((d) => !d.awake).map((d) => d.key));
   const championPost = champions > 0 ? (championPostNow(state) ?? HEART) : null;
   const posted: ReadonlyMap<string, Readonly<Record<Caste, number>>> = counts(state);
   const relicOf = (key: string): CellReading['reliquary'] => {
@@ -180,7 +186,8 @@ export function readMap(state: GameState, still = false): MapReading {
       warmthShown: held && key !== HEART && front.has(key),
       walls: w ? { full: w.full, filling: w.scaffolds > w.full ? (w.wax - w.full * TUNING.wax.wall) / TUNING.wax.wall : null, holds: w.holds, wax: w.wax, stands: w.stands } : null,
       bite: w && !w.stands && facing !== undefined ? edgeTo(key, facing) : null,
-      elite: eliteAt(shell, cells, key),
+      demon: demonAt(shell, cells, key),
+      demonAsleep: asleep.has(key),
       building: state.buildings[key] ? { kind: state.buildings[key], level: buildingLevel(state.buildingLevels, key) } : null,
       site: state.sites[key] ?? null,
       comb: combOf(state, key) > 0 ? combOf(state, key) : null,
@@ -202,8 +209,9 @@ export function readMap(state: GameState, still = false): MapReading {
     cells: out,
     edges: plan.front.flatMap((c) => c.edges.map((e) => ({ from: e.from, to: c.key, soldiers: e.soldiers, may: e.may }))),
     husks: flying.map((h) => {
-      const whole = Math.max(1, Math.round(shell.husks!.fly * distance(shell, herHeart, h.target)));
-      return { id: `${h.target}@${Math.round(state.hive.played + h.left / pace)}`, target: h.target, left: h.left, along: huskAlong(h.left, whole, share) };
+      const whole = Math.max(1, Math.round(shell.husks!.fly * distance(shell, h.from ?? herHeart, h.target)));
+      const id = `${h.from ?? ''}${h.target}@${Math.round(state.hive.played + h.left / pace)}`;
+      return { id, target: h.target, left: h.left, along: huskAlong(h.left, whole, share), ...(h.from === undefined ? {} : { from: h.from }) };
     }),
     // The steps her alarm can reach: a step for each cell (× ☿'s blessing) nearer her heart, past Vigil's start (spec 06, Vows in levels).
     alarm: sends && cells[herHeart]?.side === 'shell' ? { steps: alarm(state), of: alarmTop(state), due: Math.max(0, state.husks.next) / huskPace(state) } : null,
@@ -233,7 +241,7 @@ export function spoken(state: GameState, map: MapReading, key: string): string {
     if (!c.walls.stands) out.push('falls to the next husk');
   }
   if (c.husks > 0) out.push(c.husks === 1 ? 'a husk flying at it' : `${c.husks} husks flying at it`);
-  if (c.elite) out.push(`elite, ${c.elite}`);
+  if (c.demon) out.push(`demon, ${c.demon}${c.demonAsleep ? ', asleep' : ''}`);
   if (c.building) out.push(`${c.building.kind}, level ${c.building.level}`);
   if (c.site) out.push(`site, ${c.site}`);
   if (c.comb !== null) out.push(`comb, level ${c.comb}`);

@@ -346,18 +346,18 @@ describe('a shell cell in the Inspector (spec 02, Ledger and Inspector)', () => 
     expect(root.querySelector('.inspector')?.getAttribute('data-side')).toBe('shell');
   });
 
-  it('gives a front cell it doesn’t strike no strike and no edges; a cell harried, mended or elite says so', async () => {
+  it('gives a front cell it doesn’t strike no strike and no edges; a cell harried, mended or a demon says so', async () => {
     // 25 bees: 10 soldiers. 8 strike 1,1; 2,-1 and 2,0 have none. Deep in her ground, 7,0: no strike, no edges.
     const root = draw(withBrood(initialState(3), 25));
     await click(cellAt(root, '2,-1'));
     expect(inspector(root)!.slice(1)).toEqual(['Hold · 1\u2009000 / 1\u2009000', 'recovers · 2.5/s']);
     await click(cellAt(root, '7,0'));
     expect(inspector(root)).toHaveLength(3);
-    // Her stout door is its card's heading, never a row; the mending cell's neighbour says so under its heading.
+    // Her Malphas door is its card's heading, never a row; the Buer's neighbour says so under its heading.
     await click(cellAt(root, '4,0'));
-    expect(inspector(root)).toEqual(['Stout elite · Propylaia’s · depth 4 · holds ×1.5', 'Hold · 1\u2009500 / 1\u2009500', 'recovers · 3.7/s']);
+    expect(inspector(root)).toEqual(['Malphas · demon · Propylaia’s · depth 4 · holds ×1.5', 'Hold · 1\u2009500 / 1\u2009500', 'recovers · 3.7/s']);
     await click(cellAt(root, '5,-1'));
-    expect(inspector(root)).toEqual(['Cell · Propylaia’s · depth 5 · mending beside it', 'Hold · 1\u2009000 / 1\u2009000', 'recovers · 5/s']);
+    expect(inspector(root)).toEqual(['Cell · Propylaia’s · depth 5 · a Buer beside it', 'Hold · 1\u2009000 / 1\u2009000', 'recovers · 5/s']);
     // 100 bees: 38 soldiers, 10 harrying 1,1.
     document.body.innerHTML = '';
     const harried = draw(withBrood(initialState(3), 100));

@@ -18,7 +18,7 @@
  * each beside the mark its ticks are drawn with, so the count is the ticks'
  * legend too; in tending the row is kept, empty (#400). The line itself is
  * the progress bar (`.meter`), and its spoken value counts them. `Named` is the line under the map
- * that names a deposit, an elite or a heart taken or lost, for about four
+ * that names a deposit, a demon or a heart taken or lost, for about four
  * seconds, with the same mark; it is announced politely. Once the shell's
  * heart is taken it holds `<Shell>’s heart is taken` until the swarm, and
  * the session's line marks the moment of the fall with the heart's own mark,

@@ -217,8 +217,8 @@
   stroke-width: 2.1;
 }
 
-/* Her elites: a solid block, two brackets, a cross in a dotted ring. */
-:is(.map, .map-key) .elite :is(path, circle) {
+/* Her demons: a mark a kind (`Demon` in frontArt.tsx); a reaching one asleep is faint. */
+:is(.map, .map-key) .demon :is(path, circle) {
   fill: none;
   stroke: var(--on-her);
   stroke-width: 0.55;
@@ -226,17 +226,21 @@
   stroke-linejoin: round;
 }
 
-:is(.map, .map-key) .elite .block {
+:is(.map, .map-key) .demon .block {
   fill: var(--on-her);
 }
 
-:is(.map, .map-key) .elite .cross {
+:is(.map, .map-key) .demon .cross {
   stroke-width: 0.66;
 }
 
-:is(.map, .map-key) .elite .dotted {
+:is(.map, .map-key) .demon .dotted {
   stroke-width: 0.34;
   stroke-dasharray: 0 0.98;
+}
+
+:is(.map, .map-key) .demon.asleep {
+  opacity: 0.45;
 }
 
 /* A reliquary: a lozenge in the mark colour of its ground, filled while it pays royal jelly, in outline once it pays honey. */

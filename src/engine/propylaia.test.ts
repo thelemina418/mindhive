@@ -4,7 +4,7 @@
  * and saves from before her neither sent back nor credited with her fall.
  */
 import { describe, expect, it } from 'vitest';
-import { achievementsHeld, elitesOf, fullShellHold, shellRecoveryOn, advance, advanceTo, bounty, goal, grimoireEntries, initialState, ladderReadout, nextUp, opens, permits, shellById, shellOf, showsSwarm, TUNING, type GameState } from './engine';
+import { achievementsHeld, demonsOf, fullShellHold, shellRecoveryOn, advance, advanceTo, bounty, goal, grimoireEntries, initialState, ladderReadout, nextUp, opens, permits, shellById, shellOf, showsSwarm, TUNING, type GameState } from './engine';
 import { acted } from './cadence.test-helper';
 import { lastCell } from './ground.test-helper';
 import { createSaveStore } from '../save/store';
@@ -49,7 +49,7 @@ describe('Propylaia as played (spec 02, The tended hive; spec 06, As played)', (
   const propylaia = shellById('propylaia');
   const fresh = initialState(5);
 
-  it('holds 1,000 at every depth, her heart 2,000 and her stout door 1,500', () => {
+  it('holds 1,000 at every depth, her heart 2,000 and her Malphas door 1,500', () => {
     const hold = (key: string) => fullShellHold(propylaia, key).toNumber();
     expect([hold('2,0'), hold('3,0'), hold('5,1'), hold('7,0'), hold('6,-1')]).toEqual([1000, 1000, 1000, 1000, 1000]);
     expect(hold('6,0')).toBe(2000);
@@ -69,10 +69,10 @@ describe('Propylaia as played (spec 02, The tended hive; spec 06, As played)', (
     }
   });
 
-  it('places her three elites: stout at her door, close and mending beside her heart', () => {
-    expect(elitesOf(propylaia)).toEqual({ '4,0': 'stout', '5,1': 'close', '6,-1': 'mending' });
+  it('stands her three demons: Malphas at her door, Bael and Buer beside her heart', () => {
+    expect(demonsOf(propylaia)).toEqual({ '4,0': 'malphas', '5,1': 'bael', '6,-1': 'buer' });
     // Lilith's are hers as played (#344; spec 06, Lilith, as played).
-    expect(elitesOf(shellById('lilith'))).toEqual({ '6,0': 'mending', '8,0': 'stout', '10,0': 'close', '11,-1': 'mending' });
+    expect(demonsOf(shellById('lilith'))).toEqual({ '6,0': 'buer', '8,0': 'malphas', '10,0': 'bael', '11,-1': 'buer' });
   });
 });
 

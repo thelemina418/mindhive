@@ -1,7 +1,7 @@
 /**
  * The Inspector's card for a cell (spec 02, Ledger and Inspector; ADR 0025,
  * The Inspector is a card; #382). Its heading is what is particular about the
- * cell (`Stout elite`, `Deposit ×8`, `Armoury`, `Heart`, or `Cell`), with a
+ * cell (`Malphas`, `Deposit ×8`, `Armoury`, `Heart`, or `Cell`), with a
  * short note beside it (`level 2`); under it, small, whose it is, its depth
  * and a short fact where there is one; one lead line with a bar (her cell's
  * hold, a held cell's work toward its next level, the Heart's hatching); at
@@ -10,7 +10,7 @@
  * card is `inspectPlanet.ts`; the table of what each kind of cell shows is in
  * `docs/build-log.md` (#382).
  */
-import { PLANETS, PLANET_SYMBOL, talismanEffect, talismanRule, talismansOn, alarmReadout, bees, combLine, combOf, heldDeposit, buildingLevel, buildersNow, cellHoneyRate, cellRoom, depthOf, eliteAt, fallsIn, frontWalls, frontWord, fullShellHold, hatchingNow, HEART, heartOf, hiveFront, honeyRate, levelIn, mendingOf, MOST_LEVELS, nextBee, heldBy, levelNeed, propolisWord, posts, reliquaryLine, POWER_NAMES, QUEEN_POWERS, scattered, shellOf, shellRecoveryOn, showsJelly, siteWaits, strikePlanOf, strikes, TOP_LEVEL, TUNING, warmth, warmthAt, type BuildingKind, type EliteKind, type GameState } from '../engine/engine';
+import { PLANETS, PLANET_SYMBOL, talismanEffect, talismanRule, talismansOn, alarmReadout, bees, combLine, combOf, heldDeposit, buildingLevel, buildersNow, cellHoneyRate, cellRoom, depthOf, demonAt, demonReading, fallsIn, frontWalls, frontWord, fullShellHold, hatchingNow, HEART, heartOf, hiveFront, honeyRate, levelIn, buerOf, MOST_LEVELS, nextBee, heldBy, levelNeed, propolisWord, posts, reliquaryLine, POWER_NAMES, QUEEN_POWERS, scattered, shellOf, shellRecoveryOn, showsJelly, siteWaits, strikePlanOf, strikes, TOP_LEVEL, TUNING, warmth, warmthAt, type BuildingKind, type DemonKind, type GameState } from '../engine/engine';
 import { fmt, fmtRate, perSecond } from '../engine/num';
 
 /** A label and its value: one fact (`Strike` · `21/s`), or the card's second line. A fact that is all words has no value (`won’t fall`). */
@@ -29,7 +29,7 @@ export interface Lead {
 
 /** The Inspector's card. */
 export interface Readout {
-  /** What is particular about it: `Stout elite`. */
+  /** What is particular about it: `Malphas`. */
   readonly title: string;
   /** Beside the heading, lighter: `level 1 of 3`. */
   readonly note: string | null;
@@ -45,7 +45,7 @@ export interface Readout {
 /** A row as one line, `label · value`: how tests and a screen reader read it. */
 export const rowLine = ({ label, value }: Row): string => (value === '' ? label : `${label} · ${value}`);
 
-/** The card's heading and what is under it as one line: `Stout elite · Lilith’s · depth 16 · holds ×1.5`. */
+/** The card's heading and what is under it as one line: `Malphas · demon · Lilith’s · depth 16 · holds ×1.5`. */
 export const headLine = (r: Readout): string => [r.title, ...(r.note === null ? [] : [r.note]), ...r.under].join(' · ');
 
 /** The lead as one line: `To level 3 · 120 / 600 · 2 builders · 2/s`. */
@@ -65,18 +65,25 @@ export const capitalise = (word: string): string => word[0]!.toUpperCase() + wor
 /** `n` and a noun, plural unless `n` is 1. */
 const count = (n: number, noun: string): string => `${n} ${noun}${n === 1 ? '' : 's'}`;
 
-/** What each elite kind does (spec 02, The tended hive, Elites). */
-const ELITE_LINES: Readonly<Record<EliteKind, string>> = {
-  stout: `holds ×${TUNING.elites.stout}`,
-  close: `${TUNING.elites.close} soldiers an edge`,
-  mending: `her cells beside it recover ×${TUNING.elites.mending}`,
+/** What each demon does (spec 02, Demons), written whole: no number hidden. */
+const DEMON_LINES: Readonly<Record<DemonKind, string>> = {
+  malphas: `holds ×${TUNING.demons.malphas}`,
+  bael: `${TUNING.demons.bael} soldiers an edge`,
+  buer: `her cells beside it recover ×${TUNING.demons.buer}`,
+  vepar: 'in a breather, husks at the front’s cell nearest it',
+  amdusias: `a cell of hers taken within ${TUNING.demons.near} of it: alarm +${TUNING.demons.amdusias}`,
+  valefor: `the held deposit nearest it gives ×${TUNING.demons.valefor} honey`,
+  focalor: `the hive’s cells within ${TUNING.demons.near} lose warmth ×${TUNING.demons.focalor}`,
+  halphas: `husks at the front’s cell nearest it, every ${TUNING.demons.halphas}× her heart’s`,
+  raum: `the hive’s building nearest it ${TUNING.demons.raum} level lower`,
+  vinea: `the hive’s cells within ${TUNING.demons.near} hold ${TUNING.demons.vinea} wall fewer`,
 };
 
 /**
  * What is particular about a cell, and its note: one of the two hearts
  * (`Heart`, `Lilith’s heart`), a building with its level (`Armoury`, `level 1
- * of 3`), a site with its propolis (`Armoury site`, `1 propolis`), an elite
- * (`Stout elite`), a deposit (`Deposit ×8`), or `Cell`; a held cell that is
+ * of 3`), a site with its propolis (`Armoury site`, `1 propolis`), a demon
+ * by its name (`Malphas`), a deposit (`Deposit ×8`), or `Cell`; a held cell that is
  * no building has its level as its note. Never `Ground`, nor her name for a
  * kind of cell.
  */
@@ -89,9 +96,9 @@ function titled(state: GameState, key: string): { title: string; note: string | 
   if (kind !== undefined) return { title: capitalise(kind), note: TUNING[kind].levels > 1 ? `level ${buildingLevel(state.buildingLevels, key)} of ${TUNING[kind].levels}` : null };
   const site = state.sites[key];
   if (site !== undefined) return { title: `${capitalise(site)} site`, note: propolisWord(heldBy(state.propolisHeld, key, site)) };
-  const elite = eliteAt(shell, state.map.cells, key);
+  const demon = demonAt(shell, state.map.cells, key);
   const note = cell?.side === 'hive' ? `level ${levelIn(state.levels, key)}` : null;
-  if (elite !== null) return { title: `${capitalise(elite)} elite`, note };
+  if (demon !== null) return { title: capitalise(demon), note };
   const y = cell?.yield ?? 1;
   return { title: y > 1 ? `Deposit ×${y}` : 'Cell', note };
 }
@@ -113,8 +120,8 @@ export function cellLine(state: GameState, key: string): string {
 /**
  * Under the heading: whose the cell is and its depth, then what the heading
  * left unsaid, each a few words: a deposit under a building, a site or an
- * elite, a building's cell at its top level, what an elite does, a mending
- * elite beside it, what a site waits for, `on the front` on a held cell of
+ * demon, a building's cell at its top level, `demon` and what a demon does,
+ * a Buer beside it, what a site waits for, `on the front` on a held cell of
  * it and `falls to the next husk` where its wax is short, a reliquary and
  * what taking it pays (`reliquary · 2 royal jelly`), and Choronzon's rule.
  */
@@ -126,9 +133,12 @@ function under(state: GameState, key: string, title: string): string[] {
   const y = cell?.yield ?? 1;
   if (y > 1 && !title.startsWith('Deposit')) out.push(`deposit ×${y}`);
   if (state.buildings[key] !== undefined && levelIn(state.levels, key) >= TOP_LEVEL) out.push(`cell level ${TOP_LEVEL}`);
-  const elite = eliteAt(shell, state.map.cells, key);
-  if (elite !== null) out.push(ELITE_LINES[elite]);
-  if (cell?.side === 'shell' && mendingOf(shell, state.map.cells, key) > 1) out.push('mending beside it');
+  const demon = demonAt(shell, state.map.cells, key);
+  if (demon !== null) out.unshift('demon');
+  if (demon !== null) out.push(DEMON_LINES[demon]);
+  const reading = demon === null ? null : demonReading(state, key);
+  if (reading?.sleeps) out.push(reading.awake ? 'awake' : demon === 'vepar' ? 'asleep outside a breather' : `asleep · wakes within ${TUNING.demons.wakes}`);
+  if (cell?.side === 'shell' && buerOf(shell, state.map.cells, key) > 1) out.push('a Buer beside it');
   const waits = siteWaits(state, key);
   if (waits !== null) out.push(waits.replace(/^Waits/, 'waits'));
   // A comb the second line doesn't read: on her ground, kept for the hive's return, or under a building.

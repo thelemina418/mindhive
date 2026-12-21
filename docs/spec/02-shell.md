@@ -220,7 +220,7 @@ In this order, replacing **The simulation**'s five steps where they differ:
    - **Harrying.** Soldiers the front has no room for harry the cell the aim points at: it recovers 5% slower for each of them, and at most half as fast. Soldiers with room and no cell they can beat wait. Ten harriers bring the most harrying gives, so **what the front can use** is its room and ten more.
    - This replaces the shares of 60%, 25% and 15% over the three best cells.
 5. **Take.** A struck cell whose hold reaches 0 becomes the hive's, at level 0, or at the level it had if the hive held it before. It starts with walls (**Push back**).
-6. **Recover.** Her cells recover a share of their full hold each second; beside a mending elite that still stands, twice that; a harried cell, less.
+6. **Recover.** Her cells recover a share of their full hold each second; beside a Buer that still stands, twice that; a harried cell, less.
 7. **Wax, scaffolds, champions, husks**, in that order (**Push back**; spec 04 for the champions).
 
 ### Push back
@@ -254,7 +254,7 @@ Not played: the hive keeping every wall by itself (played as a number raised by 
 
 ### Demons (#424)
 
-Decided by the author on 2026-12-20, in the triage grilling of #424, from the playtest through Lilith: "In some post-Lilith hives, the queen isn't the only one that shoots husks", and "Dampening - elite or type of enemy or qliphah effect that drains warmth from some of your cells". Not built, and not played. It revises **Elites**, below, which stands for what is built.
+Decided by the author on 2026-12-20, in the triage grilling of #424, from the playtest through Lilith: "In some post-Lilith hives, the queen isn't the only one that shoots husks", and "Dampening - elite or type of enemy or qliphah effect that drains warmth from some of your cells". Not played. *Built by #454*, with what it settled in **Made exact by #454**, below; it replaces **Elites**, below, which stands as history.
 
 - **An elite is renamed a demon** (GLOSSARY, Demon), and each kind takes the name of a spirit of the Goetia whose office is what it does: stout is **Malphas**, close is **Bael**, mending is **Buer**. The names carry no rule: the Inspector's line does (`Buer · demon · her cells beside it recover twice as fast`). When built, `elite`, `stout`, `close` (as a kind) and `mending` leave the copy and the code's names.
 - **Two new kinds**, both layout, neither a rule of a shell's:
@@ -277,7 +277,7 @@ Decided by the author on 2026-12-20, in the triage grilling of #424, from the pl
 
 ### The shells' demons
 
-Decided by the author on 2026-12-20, in a grilling that followed #424's. Not built, and not played. It adds to **Demons (#424)** above.
+Decided by the author on 2026-12-20, in a grilling that followed #424's. Not played. *Built by #454* (**Made exact by #454**, below), all but the plain player's beeline, which waits for the beeline (#455). It adds to **Demons (#424)** above.
 
 - **Every planet's shell has a demon of her own, pressing on her planet's domain**, first met on her and free to stand on any shell after. With Focalor and Halphas that is seven; Malphas, Bael and Buer are plain, and any shell may hold them. Ten kinds in the first Aeon.
 
@@ -309,9 +309,40 @@ Decided by the author on 2026-12-20, in a grilling that followed #424's. Not bui
 - **Kinds past these ten** are not designed: a later Aeon may bring one, drawn after the ten have been played.
 - **The plain player** draws a beeline to a waking Halphas, as above, and to a waking Raum or Valefor when no Halphas is awake; it places no decoy, and does nothing about a Vepar, an Amdusias or a Vinea.
 
+### Made exact by #454
+
+What #454 built, exactly (`src/engine/demons.ts`, `demon-rules.ts`, `demon-readouts.ts`; `TUNING.demons`).
+
+- **Renamed all the way down.** `elite`, `stout` and `mending` are cut words (`src/words.test.ts`); `TUNING.elites` is `TUNING.demons` (`malphas` 1.5, `bael` 2, `buer` 2), `elitesOf` `demonsOf`, `mendingOf` `buerOf`, and the Grimoire's Elite entry is its Demon entry, renamed in a save by version 33 (`src/save/demons-migration.ts`).
+- **Demon sites.** A formation carries `demons`, an ordered list of `{ cell, kind }`, and `filled`, how many of them the first Aeon fills (all of them when absent). `demonsOf(shell)` is the first fill; nothing else of the list stands until Legion or a later Aeon (#457, #451) reads further down it. `flaw` refuses a site off her ground, on her heart, beside the Heart or listed twice. Propylaia's and Lilith's lists are their demons as played, and nothing more: their longer lists wait, with Choronzon's and the supernal shells'.
+- **The draft from Gamaliel to Gha'agsheblah**, awaiting the author's approval on #454. The first Aeon fills one cell in fifteen, rounded (Lilith's 4 on 58): 6 on Gamaliel, 5 on Samael and A'arab Zaraq, 6 on Thagirion, 8 on Golachab, 7 on Gha'agsheblah. Each list is the first fill and twelve more. A first fill holds only kinds met by then (her own and those of the shells before her); past it, Vinea too. Drawn by `npx tsx scripts/formations-sheet.ts <dir>`: each site ringed and numbered, the first fill solid, the rest dashed.
+
+| Shell | Filled | The first Aeon's fill | The twelve after it |
+| --- | --- | --- | --- |
+| Gamaliel | 6 of 18 | Malphas `7,-5`, Buer `3,5`, Bael `9,0`, Vepar `11,-1`, Buer `12,0`, Vepar `9,4` | Malphas `6,3`, Bael `9,-3`, Buer `4,-1`, Buer `10,-6`, Malphas `11,-4`, Bael `4,6`, Vepar `13,-4`, Buer `6,5`, Malphas `3,-3`, Bael `1,3`, Vepar `4,1`, Malphas `8,-1` |
+| Samael | 5 of 17 | Amdusias `12,-1`, Vepar `12,5`, Buer `7,-1`, Bael `14,-3`, Malphas `17,-6` | Malphas `11,-5`, Buer `1,5`, Bael `4,1`, Amdusias `9,1`, Vepar `11,2`, Malphas `6,-2`, Buer `2,2`, Buer `3,3`, Bael `13,6`, Malphas `9,-1`, Bael `9,-3`, Amdusias `5,2` |
+| A'arab Zaraq | 5 of 17 | Valefor `9,1`, Malphas `8,-2`, Vepar `2,3`, Amdusias `14,-4`, Bael `17,-5` | Valefor `15,-1`, Buer `5,-1`, Bael `10,-3`, Amdusias `11,0`, Malphas `3,4`, Buer `12,-4`, Vepar `7,2`, Bael `3,0`, Malphas `13,0`, Amdusias `5,2`, Valefor `17,-3`, Buer `11,-2` |
+| Thagirion | 6 of 18 | Focalor `7,5`, Malphas `3,3`, Valefor `4,6`, Bael `10,4`, Amdusias `12,0`, Buer `10,0` | Focalor `16,0`, Vepar `9,-6`, Malphas `6,-4`, Buer `5,1`, Bael `6,-1`, Malphas `14,-1`, Valefor `11,-2`, Bael `2,5`, Buer `8,6`, Vepar `12,2`, Amdusias `2,1`, Buer `10,-5` |
+| Golachab | 8 of 20 | Halphas `12,-4`, Malphas `5,-3`, Focalor `6,2`, Bael `9,-1`, Amdusias `13,1`, Valefor `5,4`, Buer `13,3`, Vepar `10,6` | Halphas `8,-6`, Malphas `12,0`, Buer `16,-7`, Bael `4,-1`, Amdusias `8,1`, Halphas `15,2`, Valefor `12,-6`, Buer `4,6`, Focalor `11,-2`, Bael `18,-6`, Buer `5,0`, Vinea `7,7` |
+| Gha'agsheblah | 7 of 19 | Raum `15,0`, Malphas `6,0`, Focalor `10,1`, Halphas `12,5`, Valefor `6,7`, Bael `12,3`, Buer `8,4` | Raum `3,6`, Vepar `0,4`, Amdusias `9,-1`, Buer `3,1`, Bael `13,-1`, Raum `9,8`, Amdusias `11,7`, Vinea `1,8`, Halphas `7,8`, Buer `-1,7`, Vepar `12,1`, Bael `4,-1` |
+
+- **Distances** are along the ground (`distance`), as every rule's are: Amdusias's, Focalor's and Vinea's two cells, a reaching demon's three, and which cell is nearest it, ties by key.
+- **Waking is read from the ground, never kept.** A Halphas, Valefor or Raum is awake while one of the hive's cells is within `demons.wakes` (3) of it, and sleeps again if the front falls back. A Vepar is awake in a breather and asleep outside one.
+- **Halphas and Vepar** each keep their own spell (`HerHusks.demons`, by cell, save v33): a Halphas `demons.halphas` (2) × her heart's spell at her alarm, a Vepar `demons.vepar` (1) ×, both on her clock (☽'s blessing in a breather), each starting a full spell when it wakes and dropped while asleep. A husk flies from the demon's cell (`Husk.from`), 2 s a cell along the ground, takes what hers take, and strikes as hers do; if its cell has left the front it strikes the front's cell nearest the demon. Two of a kind picking one cell send as one, the first by key. Her husks stop with her heart, and theirs with them.
+- **Amdusias** counts the hive's cells within two of it (never its first ground, nor ☿'s 2-point talismans' quiet cells) as cells nearer her heart, so ☿'s blessing divides them as any (`rousedBy`, in her alarm's steps); they go when it is taken.
+- **Valefor** halves the worth of the held deposit (a held cell of yield above 1, ♀'s 2-point talisman's included) nearest it (`robbedBy`, in `harvestOrder`).
+- **Focalor** multiplies the warmth lost across each of the hive's cells within two of it by `demons.focalor` (2), before ☉'s blessing divides it (`Glow.chill`); a cell Claritas, Samekh or ☉'s 3-point talisman makes lossless loses nothing still.
+- **Raum** lowers the acting level of the building on a held cell nearest it by `demons.raum` (1) (`raumLevels`, in `levelsNow` and `play`); at 0 it is idle, a nectary too. Build-up and needs read the real level.
+- **Vinea** lowers what a cell within two of it can hold by `demons.vinea` (1), never below one (`wallsCapOn`): its walls kept, a cell just taken there and Regnum's cells start with fewer, and a wall emptied there under ♄'s 2-point talisman keeps its scaffold only within that room. No first fill stands one yet.
+- **On the map**: a mark a kind in the cell's middle (`Demon` in `src/ui/frontArt.tsx`, `DESIGN.md`), a reaching one drawn faint while it sleeps (`data-asleep`); a Halphas's or Vepar's husk drawn from its cell.
+- **The Inspector** heads a demon's cell with its name and writes `demon`, its rule (`Halphas · demon · Golachab’s · depth 16 · husks at the front’s cell nearest it, every 2× her heart’s`) and, for a reaching one, `awake` or `asleep · wakes within 3` (`asleep outside a breather` for Vepar); a cell beside a Buer says `a Buer beside it`.
+- **The Grimoire** keeps one Demon entry (the plain three, their marks, and that two of a kind never stack) and an entry each for the seven, seen once a shell standing that kind is attempted or opened.
+- **Readouts**: `demonReadings(state)` (each standing demon, whether it sleeps and is awake, and the cell it picks), `chilledBy`, `thinnedBy`, `robbedBy`, `thrownBy`, `sendersOf`.
+- **The plain player** does nothing about a demon until the beeline (#455).
+
 ### Elites
 
-A formation may place **elites** (`GLOSSARY.md`): cells of hers with something of their own, fixed on the formation as a fixed deposit is and seen from the first tending. An elite is layout, not a rule: it changes its own cell or the cells beside it.
+*History: replaced by **Demons (#424)** and **Made exact by #454**, above.* A formation may place **elites** (`GLOSSARY.md`): cells of hers with something of their own, fixed on the formation as a fixed deposit is and seen from the first tending. An elite is layout, not a rule: it changes its own cell or the cells beside it.
 
 | Kind | What it does |
 |---|---|
@@ -361,7 +392,7 @@ Drawn by the redraw (#365); `DESIGN.md` holds each mark. What the glance gives (
 
 - A held cell's level, as pips at its foot, and the warmth reaching the front, as a number on each of the hive's cells there and in how pale the honey is.
 - Soldiers that strike, in a line at the edge they strike across (#384). On each edge where fewer soldiers strike than may, the two counts; on each struck cell, two lines along its hexagon: the hold left, and the strike against the most its edges can carry, with a tick where her recovery stands. Past the tick the cell is falling, and its time left is written in it.
-- An elite's kind, on her ground, from the first tending: a block for stout, brackets for close, a cross in a dotted ring for mending.
+- A demon's kind, on her ground, from the first tending: a mark a kind (`DESIGN.md`), a reaching one faint while it sleeps.
 - The champions, where they stand, each a star; soldiers that harry, hollow, across the edge they harry over; builders at the cell or building they build up; nurses at their nursery.
 - On each of the hive's cells of the front, its walls: a side inked thick for each that stands full, thin with its wax inked along it for a scaffold being filled, dotted for each more it could hold, and her bite cut into a cell that would not stand a husk. A husk in flight on its dotted path, and a ring round the cell it is going to. Her alarm as ticks round her sigil, with the time to her next husk under it; the count of the hive's bees and honey is the panel's.
 - The Inspector gives, for a held cell, its level, warmth, room and workers; for a cell of hers, its hold, what it recovers now and why (mending beside it, harried), and each edge into it.
@@ -493,7 +524,7 @@ Redrawn by #365 to the dance floor ([ADR 0024](../adr/0024-the-look-is-the-dance
 - **The shell's ground** is her hue, darker the deeper it lies, where she holds harder.
 - **A deposit** carries small hexagons at the head of its cell: two for ×4, three for ×8, on either side's ground.
 - **The Heart** is the one painted cell, a ring and a dot. **Her heart** is her darkest cell and carries her sigil, visible from the first second; her alarm is ticks round it, and the time to her next husk is written at its foot. Once taken, her sigil lies in ink on the hive's honey.
-- **An elite** carries its kind in the middle of its cell: a solid block for stout, two brackets for close, a cross in a dotted ring for mending.
+- **A demon** carries its kind in the middle of its cell, a mark a kind (`DESIGN.md`; #454); a reaching one asleep is drawn faint.
 - **A building** is one ink mark in the middle of its cell, one shape a kind (nursery a cradle, lodge a peaked house, armoury a barred sting, comb three cells, chandlery a candle, nectary a drop), with one to three bars under it for its level. **A site** (ADR 0018) is the same mark in dashed outline. One function draws both (`Building` in `src/ui/mapArt.tsx`, taking the kind and whether it is a site). **The rally marker** is a pennant on its staff (#383), in thinner dashed line while the aim is not `rally`.
 - **Bees.** Each post's bees are counted like change: for each caste, a mark for each hundred, ten and one, three to a row like dice pips where the cell has room, in the middle of the cell or to the right of a mark that stands there. A worker is a dot, a builder a diamond, a soldier a dart pointing where it strikes, a nurse a square; a ten is larger than a one, and a hundred ringed; a champion is a star, each drawn singly; soldiers that harry are hollow darts across the edge. **Soldiers that strike stand at the edge they strike across** (#384), on the hive's side of it and pointing in, one line an edge, the champions in the line of the edge the aim leads over; every other bee keeps the middle. All are paint in an ink outline (honey over the painted Heart). A stack too large for its room is drawn smaller, every mark by the same amount, so none covers another; one that would fall under half size leaves out its small change, and the Inspector gives the exact counts (`stack` in `src/ui/marks.ts`). Every mark has a post from `posts(state)` and keeps its identity: when its post changes, it travels there along held ground at about one cell a second, by the shortest path through the hive. When coins change (ten ones become a ten), the new mark appears where a removed mark of its caste stood; a mark with no such place appears at the Heart and travels out. A mark never re-appears elsewhere, never jumps, and never travels over the shell's ground. At its post it moves only on a beat (Motion, below).
 - **The contest.** A wall is wax and the hive's (ADR 0023): each of its cells of the front inks one side thick for each full wall, counted clockwise from the top, a scaffold thin with the wax laid so far inked along it, and a wall it could hold dotted; a cell that would not stand her next husk carries her bite, a notch in her hue. A husk is a dart in her hue on a dotted path, with a ring in her hue round the cell it flies at. A cell of hers the hive strikes carries two lines along its hexagon, each from the top corner clockwise, from the first second it is struck:
@@ -553,7 +584,7 @@ Next step   5 · every 207 s · takes 136 wax
 ```
 
 - **A held cell**: its level and the work toward the next, its warmth, its workers against its room and their honey (at the Heart, the workers waiting, the nurses and the hatching); on the front, its walls standing full of what a cell can hold, its wax, and whether it `stands` or `falls to` the next husk, as the wax section writes them. None on the Heart, which no husk strikes, and none on a shell that sends no husks.
-- **A cell of hers**: its hold, what it recovers now and why (`mending beside it`, `harried by 10`), an elite's kind, the strike on it, and on the front each edge into it.
+- **A cell of hers**: its hold, what it recovers now and why (`a Buer beside it`, `harried by 10`), a demon's rule, the strike on it, and on the front each edge into it.
 - **A building** reads what it does at its level (`Nursery · level 2 of 3 · room for 6 nurses`); a site, its kind and points.
 - **Her heart**, on a shell that sends husks: her alarm with a husk's seconds apart and its wax, and what the next step brings.
 
@@ -566,16 +597,16 @@ Next step   5 · every 207 s · takes 136 wax
 | A held cell | `Cell`, or `Deposit ×8` · `level 2` | `the hive’s · depth 3`, and on the front `on the front`, and `falls to the next husk` where its wax is short | `To level 3` · `120 / 600`, with `2 builders · 2/s` beside the label; none at the top level | `Warmth 0.61` `Workers 7/7` `Honey 0.48/s`, and on the front of a shell that sends husks `Walls 3/3` | none |
 | A building | its name (`Armoury`) · `level 1 of 3` (no note for a kind of one level) | as a held cell's, with `deposit ×8` and, at the cell's top level, `cell level 3` | `Cell level 2 → 3` · `120 / 600`; none at the top level | as a held cell's | `Gives` · `room for 1 champion` |
 | The Heart | `Heart` | `the hive’s · depth 0` | `Hatching` · `12/h`, the bar the part of the next bee hatched | `Workers 4/4` `Honey 0.40/s` `Waiting 46` `Nurses 2` | `Queen powers` · `Fecund 2 · Temenos`, once any is held |
-| Her plain cell | `Cell` | `Lilith’s · depth 5`, and `mending beside it` | `Hold` · `2 211 / 3 417` | `recovers 6.8/s` | none |
+| Her plain cell | `Cell` | `Lilith’s · depth 5`, and `a Buer beside it` | `Hold` · `2 211 / 3 417` | `recovers 6.8/s` | none |
 | A deposit of hers | `Deposit ×4` | as her plain cell's | `Hold` | `recovers` | none |
-| An elite | `Stout elite`, `Close elite`, `Mending elite` | `Lilith’s · depth 10 · holds ×1.5` (`2 soldiers an edge`, `her cells beside it recover ×2`), with `deposit ×4` on one | `Hold` | `recovers` | none |
+| A demon (#454) | its name: `Malphas`, `Bael`, `Buer`, `Halphas` | `demon · Lilith’s · depth 10 · holds ×1.5` (its rule, and a reaching one's `awake` or `asleep · wakes within 3`), with `deposit ×4` on one | `Hold` | `recovers` | none |
 | A struck cell | what the cell is, as above | as above | `Hold` | `Strike 21/s` `falls in 4:10` (or `won’t fall`) `recovers 6.8/s` `harried by 10` | `Edges` · `4 of 4 · 2 of 4` |
 | A site | `Armoury site` · `1 point` | `Lilith’s · depth 4 · waits for its ground` | `Hold` | as her cell's, struck or not | `Edges`, struck |
 | Her heart | her name (`Lilith’s heart`) | `depth 17` | `Hold` | as her cell's, struck or not | `Alarm` · `0 · a husk every 240 s · takes 100 wax`, on a shell that sends husks; else `Edges`, struck |
 | A planet | its name (`Sun`) · `level 3` | `habit Writing`, or `no habit` | `To level 4` · `6 / 9 h`, its credited hours against the next level's | `Blessing harvest ×1.03` `Next level 6 · allowance +1` | `Granted` · `allowance +1 from level 3 · nectary from level 2` |
 | The bivouac's preview | as above, a held cell with no level | as above, no front | hers: `Hold`; the hive's: none | hers: `recovers`; the hive's: none | none |
 
-On Choronzon the line under the heading ends `rally marker scattered`: on every cell during her attempt, on her heart in the bivouac. What left the Inspector is read elsewhere: a cell's wax on the map, as its walls and the scaffold filling; what her alarm's next step brings in the Front group; the achievements held in the bivouac and the Grimoire; an unstruck front cell's edges on the map. `inspectorLines` gives the card as lines, the heading's first (`Stout elite · Lilith’s · depth 10 · holds ×1.5`), for tests and for a screen reader's reading; the map's own name for a cell leads with `cellLine` (`Cell · the hive’s · depth 1`, `Heart · depth 0`).
+On Choronzon the line under the heading ends `rally marker scattered`: on every cell during her attempt, on her heart in the bivouac. What left the Inspector is read elsewhere: a cell's wax on the map, as its walls and the scaffold filling; what her alarm's next step brings in the Front group; the achievements held in the bivouac and the Grimoire; an unstruck front cell's edges on the map. `inspectorLines` gives the card as lines, the heading's first (`Malphas · demon · Lilith’s · depth 10 · holds ×1.5`), for tests and for a screen reader's reading; the map's own name for a cell leads with `cellLine` (`Cell · the hive’s · depth 1`, `Heart · depth 0`).
 
 ## Design files
 

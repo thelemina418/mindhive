@@ -64,7 +64,7 @@ function lilithMidAttempt(): GameState {
     buildingLevels: { '1,-1': { level: 3, work: 0 } },
     sites: { '2,0': 'armoury' },
     walls: { '1,0': { wax: 600, scaffolds: 6 }, '0,1': { wax: 255, scaffolds: 3 }, '1,-1': { wax: 60, scaffolds: 1 } },
-    husks: { next: 42, flying: [{ target: '1,-1', left: 9 }] },
+    husks: { next: 42, flying: [{ target: '1,-1', left: 9 }], demons: {} },
     orders: { ...s.orders, rally: '2,-1' },
   };
 }
@@ -123,7 +123,7 @@ describe('the map’s accessible text says what its marks say (#367)', () => {
     expect(named(root, '0,0')).toMatch(/^Heart · depth 0/);
   });
 
-  it('names her cell’s elite, site, rally marker, strike and time left, and her heart’s alarm and next husk', () => {
+  it('names her cell’s demon, site, rally marker, strike and time left, and her heart’s alarm and next husk', () => {
     const root = draw(lilithMidAttempt());
     expect(named(root, '2,0')).toContain('site, armoury');
     expect(named(root, '2,-1')).toContain('the rally marker');
@@ -134,6 +134,6 @@ describe('the map’s accessible text says what its marks say (#367)', () => {
     expect(struck.length).toBeGreaterThan(0);
     for (const cell of struck) expect(cell.getAttribute('aria-label')).toMatch(/struck, falls in \d+:\d\d · soldiers striking \d of \d/);
     const p = draw(initialState(3));
-    expect(named(p, '4,0')).toBe('Cell · Propylaia’s · depth 4 · elite, stout');
+    expect(named(p, '4,0')).toBe('Cell · Propylaia’s · depth 4 · demon, malphas');
   });
 });

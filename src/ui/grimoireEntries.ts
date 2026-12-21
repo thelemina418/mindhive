@@ -218,13 +218,22 @@ export const ENTRIES: Readonly<Record<Concept, Entry>> = {
     title: 'Shell',
     body: ['A rival hive the hive attacks, each named for a qliphah. Its cells hold harder the deeper they lie, and its heart hardest of all. Taking its heart defeats it.'],
   },
-  Elite: {
-    title: 'Elite',
+  Demon: {
+    title: 'Demon',
     body: [
-      'A cell of a shell’s with something of its own, placed by her formation and seen from the first tending. It changes its own cell or the cells beside it, never the whole shell, and only while the cell is hers.',
-      `Stout holds ×${TUNING.elites.stout} what her other cells hold. Close lets ${TUNING.elites.close} soldiers strike across each edge into it, and a champion adds none. Mending makes her cells beside it recover ×${TUNING.elites.mending} as fast; it does not mend itself.`,
+      'A cell of a shell’s with something of its own, on a site of her formation, seen from the first tending. It acts while the cell is hers: taking it ends it.',
+      `Malphas holds ×${TUNING.demons.malphas} what her other cells hold. Bael lets ${TUNING.demons.bael} soldiers strike across each edge into it, and a champion adds none. Buer makes her cells beside it recover ×${TUNING.demons.buer} as fast; it does not mend itself.`,
+      'Two of one kind never stack.',
     ],
   },
+  // The shells' own demons, each on its page (spec 02, The shells' demons).
+  Vepar: { title: 'Vepar', body: ['Gamaliel’s demon. In a breather it sends husks of its own, as her heart does, at the hive’s cell of the front nearest it, however far it stands. Asleep outside one.'] },
+  Amdusias: { title: 'Amdusias', body: [`Samael’s demon. Each cell of hers the hive takes within ${TUNING.demons.near} of it raises her alarm ${TUNING.demons.amdusias} step more, for as long as it stands.`] },
+  Valefor: { title: 'Valefor', body: [`A’arab Zaraq’s demon. Asleep until the hive’s front comes within ${TUNING.demons.wakes} cells; awake, the held deposit nearest it gives ×${TUNING.demons.valefor} its honey.`] },
+  Focalor: { title: 'Focalor', body: [`Thagirion’s demon. The hive’s cells within ${TUNING.demons.near} of it lose warmth ×${TUNING.demons.focalor} as fast.`] },
+  Halphas: { title: 'Halphas', body: [`Golachab’s demon. Asleep until the hive’s front comes within ${TUNING.demons.wakes} cells; awake, it sends husks of its own at the hive’s cell of the front nearest it, every ${TUNING.demons.halphas}× her heart’s spell. They take what hers take.`] },
+  Raum: { title: 'Raum', body: [`Gha’agsheblah’s demon. Asleep until the hive’s front comes within ${TUNING.demons.wakes} cells; awake, the hive’s building nearest it counts ${TUNING.demons.raum} level lower, idle at level 0.`] },
+  Vinea: { title: 'Vinea', body: [`Satariel’s demon. The hive’s cells within ${TUNING.demons.near} of it hold ${TUNING.demons.vinea} wall fewer, never fewer than one.`] },
   // Propylaia's, from the first screen (spec 06, Propylaia, the threshold).
   Propylaia: { title: 'Propylaia', body: ['Averse to no sphere'] },
   // Each later shell's entry, as it opens (Lilith's too, and hers while attempted in a save from before Propylaia): its name and the sphere it is averse to; Choronzon's names her rule (spec 08).

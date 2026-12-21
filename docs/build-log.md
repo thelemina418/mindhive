@@ -7405,3 +7405,29 @@ Checks: `npm run measure -- --record` and `-- --layout` passed. Not looked at by
 - **An unopened path reads its rule as well as what opens it** (the readout's third line), and Cheth to Gimel read `waits for the supernal shells` until they are built.
 
 **Pace** (`npm run test:pace`, seed 0, 3 files, 27 tests, 2:16 wall clock), against #448. Unchanged through Samael: Propylaia 1:25:59, Lilith 4:23:16, Gamaliel 7:59:14, Samael 11:40:00, and the scripted Lilith (reference 3:19:10, 4 lost). Every time after fell as the paths open: A'arab Zaraq 15:54:04 → 15:50:00, Thagirion 20:44:12 → 20:00:00, Golachab 26:13:22 → 25:00:00, Gha'agsheblah 30:50:00 → 27:28:37, Choronzon 39:25:48 → 31:04:43, Satariel 46:40:00 → 35:00:00, Ghagiel 52:39:12 → 39:35:35, Thaumiel 59:10:00 → 42:57:05, Shell 11 62:30:00 → 45:00:00 (0.61× Thaumiel's; the burst misses Shell 11 and meets its trend on all three supernal shells). The same 14 tests fail, all pins left for #435. `npm run measure -- --record` and `-- --layout` pass.
+
+### #454 The ten demons, and their sites past Lilith
+
+**Built**
+- **Elites renamed demons** (spec 02, **Demons (#432)**, made exact under **Made exact by #454**): `elites.ts` is `demons.ts`; stout, close and mending are **Malphas**, **Bael** and **Buer** everywhere, in the engine, the screen, the Grimoire and the docs. `elites?`, `stout` and `mending` join the words cut list; Mem's rule now reads `each demon's fall` and acts from Gamaliel on.
+- **Ordered demon sites** (`formation.ts`: `Formation.demons`, `filled`, `sites`; `demons.ts`: `demonSites`, `demonsFilled`, `demonsOf`, `demonAt`): a shell lists its sites in order and the first Aeon fills the first `filled`. A formation is flawed with a site off the ground, on or beside the Heart, or listed twice.
+- **The seven new kinds** (`demon-rules.ts`, `TUNING.demons`): Vepar, Amdusias, Valefor, Focalor, Halphas, Raum, Vinea, each read from the ground as `play` steps it. Focalor's chill is `Glow.chill`; Valefor robs and Raum idles a nectary in `harvestOrder`; Raum lowers levels in `levelsNow`; Amdusias thins the walls (`wallsCapOn`, per-cell holds in `frontWalls`); Halphas and Vepar send her husks (`sendersOf`, `flown`), each from its own cell (`Husk.from`); Vinea rouses (`rousedBy`). Reaching demons sleep until her hold comes within 3 (`isAwake`), Vepar in a breather.
+- **Sites past Lilith, a draft awaiting the author**: Gamaliel 6 of 18, Samael 5 of 17, A'arab Zaraq 5 of 17, Thagirion 6 of 18, Golachab 8 of 20, Gha'agsheblah 7 of 19. Listed in spec 02 and drawn by `scripts/formations-sheet.ts`, which now rings and numbers each site with its kind, the first fill solid and the rest dashed.
+- **Readouts** (`demon-readouts.ts`: `demonReadings`, `demonReading`): kind, asleep or awake, and what it picks; the Inspector reads `asleep · wakes within 3` or `asleep outside a breather`, and a line of rule for each kind (`DEMON_LINES`).
+- **On the screen**: a mark for each kind on its cell, a reaching demon drawn faint while asleep (`.demon.asleep`), a demon's husk drawn from its own cell, a Grimoire page for each kind met. `DESIGN.md` gains the marks.
+- **Save v33** (`migrations.ts`, `demons-migration.ts`; `husksFit` in `shape.ts`): the Grimoire's `Elite` entry becomes `Demon`, and `husks.demons: {}`. Which demons stand, and which are awake, is derived.
+- **The plain player** fights demons as it fights any cell; its beeline rule waits for #455.
+
+**Improvised**
+- **The first fill is `round(cells / 15)`** of a shell's ground; twelve more sites follow it on each list for later Aeons.
+- **Propylaia's and Lilith's lists are not extended**: they keep their three kinds as placed.
+- **The tails use only kinds met by that shell**, and Vinea, which first stands in Golachab's tail.
+- **Waking is derived, and a demon sleeps again** when her hold falls back past 3; nothing about it is saved.
+- **Halphas's and Vepar's spells run per demon** and start full when it wakes; a demon's husk retargets the nearest held cell (`nearestTo`) if its own is gone.
+- **Amdusias counts held cells within 2** of it, the breather's first ground left out.
+- **Raum's nectary stands idle** rather than giving less; Vinea's rousing stacks with ♄2's.
+- **Two of one kind never stack**: kinds are counted as sets.
+- **Each kind has its own Grimoire entry**, and the Demon entry names the rule they share.
+- **The marks' designs** (spec 02 gives the kinds, not their look) are mine; see `DESIGN.md`.
+
+**Pace** (`npm run test:pace`, seed 0, 3 files, 27 tests, 5:03 wall clock), against #449. Unchanged: Propylaia 1:25:59, Lilith 4:23:16, and the scripted Lilith (reference 3:19:10, 4 lost). Every time after rose as the demons stand: Gamaliel 7:59:14 → 8:56:37, Samael 11:40:00 → 12:47:00, A'arab Zaraq 15:50:00 → 21:35:08, Thagirion 20:00:00 → 26:40:00, Golachab 25:00:00 → 32:07:15, Gha'agsheblah 27:28:37 → 34:30:27, Choronzon 31:04:43 → 37:42:14, Satariel 35:00:00 → 41:40:00, Ghagiel 39:35:35 → 45:22:10, Thaumiel 42:57:05 → 48:35:15, Shell 11 45:00:00 → 50:50:00 (0.70× Thaumiel's). The same 14 tests fail, all pins left for #435. `npm run measure -- --record` and `-- --layout` pass.

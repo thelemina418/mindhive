@@ -94,7 +94,7 @@ describe('the aim and the rally marker (spec 04, The tended hive, Orders)', () =
   });
 });
 
-describe('elites (spec 02, The tended hive, Elites)', () => {
+describe('demons (spec 02, Demons)', () => {
   it('lets only 2 soldiers strike across each edge into a close cell, and counts that in the soldiers’ room', () => {
     // Held by hand: 4,1 and 4,2, beside the close cell 5,1 and the plain 5,2.
     const s = alsoHeld(propylaia(12), '4,1', '4,2');
@@ -105,7 +105,7 @@ describe('elites (spec 02, The tended hive, Elites)', () => {
     expect(room(s).soldiers).toBe(4 * 7 + 2 * 2 + 4 * 4);
   });
 
-  it('doubles the recovery of her cells beside a mending cell while it stands, never its own', () => {
+  it('doubles the recovery of her cells beside a Buer while it stands, never its own', () => {
     const s = initialState(5);
     expect(shellRecoveryOn(s, '5,-1')).toBeCloseTo(5, 9);
     expect(shellRecoveryOn(s, '6,0')).toBeCloseTo(10, 9);
@@ -114,7 +114,7 @@ describe('elites (spec 02, The tended hive, Elites)', () => {
   });
 });
 
-/** Propylaia's court held to her door, `3,0`, the way to it (`1,0`, `2,0`, `3,0`) built up to `level`, with `brood` bees: her stout door cell `4,0` the whole front. */
+/** Propylaia's court held to her door, `3,0`, the way to it (`1,0`, `2,0`, `3,0`) built up to `level`, with `brood` bees: her Malphas door cell `4,0` the whole front. */
 function atTheDoor(level: number, brood: number): GameState {
   const court = ['2,-2', '3,-2', '2,-1', '2,0', '1,1', '0,2', '1,2', '3,0'];
   const s = alsoHeld(propylaia(brood), ...court);
@@ -122,7 +122,7 @@ function atTheDoor(level: number, brood: number): GameState {
   return { ...s, levels };
 }
 
-describe('the stout door (spec 06, As played: Her elites)', () => {
+describe('the Malphas door (spec 06, As played: Her demons)', () => {
   // 4,0 holds 1,500 and recovers 3.75 a second. One edge into it, from the door: 4 soldiers at the door's warmth,
   // 0.97³ ≈ 0.9127 built up to level 3, strike 3.65; 0.7³ ≈ 0.343 cold, 1.37.
 

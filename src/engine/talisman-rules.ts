@@ -16,6 +16,7 @@ import { shellOf, type Shell } from './shells';
 import { virtuesOf, type Virtuous } from './virtues';
 import { pathsOf } from './paths';
 import { claritasReach, nurseLevels } from './path-rules';
+import { raumLevels } from './demon-rules';
 import type { BuildingLevels, Buildings, Combs, Talisman, TalismanPoints } from './hive-state';
 import type { GameState } from './state';
 
@@ -105,10 +106,11 @@ export function levelsActing(buildings: Buildings, levels: BuildingLevels, lifte
   return out;
 }
 
-/** The levels the state's buildings act at now (`levelsActing`), a nursery inside Claritas's reach one higher under Yod (`nurseLevels`, spec 06, The paths' virtues). */
+/** The levels the state's buildings act at now (`levelsActing`), a nursery inside Claritas's reach one higher under Yod (`nurseLevels`, spec 06, The paths' virtues), and the building an awake Raum picks one lower (`raumLevels`, spec 02, The shells' demons). */
 export const levelsNow = (state: Pick<GameState, 'talismans' | 'ladder' | 'map' | 'session' | 'buildings' | 'buildingLevels'> & Virtuous): BuildingLevels => {
   const paths = pathsOf(state);
-  return nurseLevels(shellOf(state), state.buildings, levelsActing(state.buildings, state.buildingLevels, rulesNow(state).lifted), paths, claritasReach(virtuesOf(state), paths));
+  const shell = shellOf(state);
+  return raumLevels(shell, state.map.cells, state.buildings, nurseLevels(shell, state.buildings, levelsActing(state.buildings, state.buildingLevels, rulesNow(state).lifted), paths, claritasReach(virtuesOf(state), paths)));
 };
 
 type Cells = Readonly<Record<string, Cell>>;

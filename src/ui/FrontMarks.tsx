@@ -73,8 +73,9 @@ export function HuskFlight({ from, to, along, target, left }: { from: { x: numbe
   );
 }
 
+/** A husk in flight, from her heart (`from`) or from the demon that sent it (spec 02, The shells' demons). */
 function Husk({ husk, from }: { husk: HuskReading; from: { x: number; y: number } }) {
-  return <HuskFlight from={from} to={centreOf(husk.target)} along={husk.along} target={husk.target} left={husk.left} />;
+  return <HuskFlight from={husk.from === undefined ? from : centreOf(husk.from)} to={centreOf(husk.target)} along={husk.along} target={husk.target} left={husk.left} />;
 }
 
 /** An edge's count at (`x`, `y`): the soldiers striking across it against how many may, on a disc of the sheet. `edge` names it on the map. */

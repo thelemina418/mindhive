@@ -225,7 +225,7 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves, h
           <div class="map-foot">
             {inspected === null && lines.length > 0 ? <Hekate lines={lines} /> : <Inspector state={s} cell={inspected} dispatch={dispatch} now={now} moving={moving} charm={charm} />}
             <PlanetRow state={s} selected={selected} charm={charm} />
-            {/* A deposit, an elite or a heart taken or lost names itself here for a few seconds, beside the Inspector. */}
+            {/* A deposit, a demon or a heart taken or lost names itself here for a few seconds, beside the Inspector. */}
             <Named state={s} named={happenings.named} />
           </div>
           <Column state={s} dispatch={dispatch} now={now} armed={armed} disclosed={page.current.disclosed} pointing={pointing} selected={selected} />

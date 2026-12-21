@@ -14,7 +14,7 @@ describe('push back in the save (#344)', () => {
   it('writes at the version now, and round-trips walls, husks in flight and the walls kept exactly', () => {
     const s = tended();
     const state = acted(s, { type: 'setKeep', keep: 2, at: s.clock! });
-    const inFlight: GameState = { ...state, husks: { next: 17, flying: [{ target: Object.keys(state.walls)[0]!, left: 5 }] } };
+    const inFlight: GameState = { ...state, husks: { next: 17, flying: [{ target: Object.keys(state.walls)[0]!, left: 5 }], demons: {} } };
     const text = createSaveStore(fakeStorage()).exportText(inFlight);
     expect(JSON.parse(text).version).toBe(SAVE_VERSION);
     expect(createSaveStore(fakeStorage()).importText(text)).toEqual({ ok: true, state: inFlight });
@@ -30,9 +30,12 @@ describe('push back in the save (#344)', () => {
       { ...fresh, walls: { [held]: { wax: -1, scaffolds: 3 } } },
       { ...fresh, walls: { [held]: { wax: 0, scaffolds: 1.5 } } },
       { ...fresh, walls: { [theirs]: { wax: 0, scaffolds: 1 } } },
-      { ...fresh, husks: { next: Number.NaN, flying: [] } },
-      { ...fresh, husks: { next: 10, flying: [{ target: 'nowhere', left: 1 }] } },
-      { ...fresh, husks: { next: 10, flying: [{ target: held, left: -1 }] } },
+      { ...fresh, husks: { next: Number.NaN, flying: [], demons: {} } },
+      { ...fresh, husks: { next: 10, flying: [{ target: 'nowhere', left: 1 }], demons: {} } },
+      { ...fresh, husks: { next: 10, flying: [{ target: held, left: -1 }], demons: {} } },
+      // A husk from no cell, a demon's spell on no cell.
+      { ...fresh, husks: { next: 10, flying: [{ target: held, left: 1, from: 'nowhere' }], demons: {} } },
+      { ...fresh, husks: { next: 10, flying: [], demons: { nowhere: 5 } } },
       { ...fresh, orders: { ...fresh.orders, keep: -1 as never } },
     ];
     for (const state of wrong) {

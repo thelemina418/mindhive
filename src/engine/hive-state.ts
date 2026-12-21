@@ -122,16 +122,18 @@ export interface Walls {
 /** Each held cell's walls, by key: a cell not listed has none. */
 export type CellWalls = Readonly<Record<string, Walls>>;
 
-/** A husk in flight: the cell it flies to and the seconds before it strikes. */
+/** A husk in flight: the cell it flies to, the seconds before it strikes, and the demon's cell it flew from (a Halphas's or a Vepar's, spec 02, The shells' demons); absent for one from her heart. */
 export interface Husk {
   readonly target: string;
   readonly left: number;
+  readonly from?: string;
 }
 
-/** Her husks (spec 02, The tended hive, Push back): the seconds before her heart sends the next, and those in flight. A shell that sends none keeps none. */
+/** Her husks (spec 02, The tended hive, Push back): the seconds before her heart sends the next, those in flight, and the seconds before each demon sending husks of its own sends its next, by its cell (spec 02, The shells' demons). A shell that sends none keeps none. */
 export interface HerHusks {
   readonly next: number;
   readonly flying: readonly Husk[];
+  readonly demons: Readonly<Record<string, number>>;
 }
 
 /** A held cell's level, 0 to 3, and the builder-seconds of work done toward its next (spec 02, The tended hive, Levels and warmth). */

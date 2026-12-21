@@ -35,8 +35,8 @@ describe('a formation drawn as hex art (spec 02, Formations)', () => {
 
   it('draws back to the same formation', () => {
     expect(drawn(art(u))).toEqual(u);
-    // The art draws the ground, the hearts and the fixed deposits; elites are placed beside it (Propylaia's, #341).
-    for (const { elites: _, ...f } of Object.values(FORMATIONS)) expect(drawn(art(f))).toEqual(f);
+    // The art draws the ground, the hearts and the fixed deposits; demon sites are listed beside it (Propylaia's, #341).
+    for (const { demons: _, filled: __, ...f } of Object.values(FORMATIONS)) expect(drawn(art(f))).toEqual(f);
   });
 
   it('refuses a slip in the drawing', () => {
@@ -96,12 +96,13 @@ describe('the named formations (`FORMATIONS`)', () => {
 describe("Propylaia's formation (`PROPYLAIA`; #305)", () => {
   it('keeps every rule, draws back to itself, her two deposits with it, and is first on the ladder', () => {
     expect(flaw(PROPYLAIA)).toBeNull();
-    const { elites, ...ground } = PROPYLAIA;
+    const { demons, ...ground } = PROPYLAIA;
     expect(drawn(art(PROPYLAIA))).toEqual(ground);
     expect(PROPYLAIA.deposits).toEqual({ '3,-2': 4, '4,2': 4 });
-    expect(elites).toEqual({ '4,0': 'stout', '5,1': 'close', '6,-1': 'mending' });
-    expect(flaw({ ...PROPYLAIA, elites: { '1,0': 'stout' } })).toMatch(/elite at 1,0/);
-    expect(flaw({ ...PROPYLAIA, elites: { '6,0': 'close' } })).toMatch(/elite at 6,0/);
+    expect(demons).toEqual([{ cell: '4,0', kind: 'malphas' }, { cell: '5,1', kind: 'bael' }, { cell: '6,-1', kind: 'buer' }]);
+    expect(flaw({ ...PROPYLAIA, demons: [{ cell: '1,0', kind: 'malphas' }] })).toMatch(/demon site at 1,0/);
+    expect(flaw({ ...PROPYLAIA, demons: [{ cell: '6,0', kind: 'bael' }] })).toMatch(/demon site at 6,0/);
+    expect(flaw({ ...PROPYLAIA, demons: [{ cell: '4,0', kind: 'bael' }, { cell: '4,0', kind: 'buer' }] })).toMatch(/demon site at 4,0/);
     expect(FORMATIONS.propylaia).toBe(PROPYLAIA);
   });
 

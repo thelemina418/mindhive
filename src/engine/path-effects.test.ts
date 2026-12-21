@@ -35,8 +35,8 @@ describe('the paths on her alarm (spec 06, The paths\' virtues)', () => {
     expect(alarm(climbed(s, 4))).toBe(0);
   });
 
-  it('Mem: each elite\'s fall takes a step off', () => {
-    // The elite 6,0 held, 9 from her heart: seven steps, Silentium's 3 off them; Golachab fallen, Mem's one more.
+  it('Mem: each demon\'s fall takes a step off', () => {
+    // The demon 6,0 held, 9 from her heart: seven steps, Silentium's 3 off them; Golachab fallen, Mem's one more.
     const s = alsoHeld(near, '6,0');
     expect(alarm(climbed(s, 5))).toBe(4);
     expect(alarm(climbed(s, 6))).toBe(3);

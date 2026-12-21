@@ -7,7 +7,7 @@
 import { gte, sub, type Num } from './num';
 import { bees, room } from './caste-mix';
 import { TUNING } from './tuning';
-import { countTrained } from './tally';
+import { countTrained, type Counting } from './tally';
 import type { GameState, OrderReadout } from './state';
 
 /** The honey the next champion costs with `champions` held: `champions.price` × `champions.growth` for each, rounded to whole honey. */
@@ -15,6 +15,16 @@ export const championPrice = (champions: number): number => Math.round(TUNING.ch
 
 /** Whether one more champion may be trained with `champions` held, `roomFor` of them, `honey` in hand and `soldiers` to train from. */
 export const trains = (champions: number, roomFor: number, honey: Num, soldiers: number): boolean => champions < roomFor && soldiers >= 1 && gte(honey, championPrice(champions));
+
+/** The champions and honey once the hive trains every champion it can by itself (the tick box, spec 04): one from a soldier while the armouries have room (`roomFor`), the honey covers it and `soldiersWith(champions)` leaves a soldier, each counted into `t`. */
+export function trainedAll(champions: number, roomFor: number, honey: Num, t: Counting, soldiersWith: (champions: number) => number): { champions: number; honey: Num } {
+  while (trains(champions, roomFor, honey, soldiersWith(champions))) {
+    honey = sub(honey, championPrice(champions));
+    Object.assign(t, countTrained(t, championPrice(champions), true));
+    champions++;
+  }
+  return { champions, honey };
+}
 
 /** Whether `train` may train a champion now: the armouries have room, the honey covers its price and there is a soldier. */
 export const mayTrain = (state: GameState): boolean => trains(state.hive.champions, room(state).champions, state.honey, bees(state).soldiers);

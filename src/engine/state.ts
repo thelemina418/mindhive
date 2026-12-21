@@ -168,7 +168,7 @@ export function startingWalls(shell: Shell, map: ShellMap): CellWalls {
 }
 
 /** Her husks at an attempt's start: the first due after her `every` seconds, none in flight. */
-export const startingHusks = (shell: Shell): HerHusks => ({ next: shell.husks?.every ?? 0, flying: [] });
+export const startingHusks = (shell: Shell): HerHusks => ({ next: shell.husks?.every ?? 0, flying: [], demons: {} });
 
 /** The fields an attempt holds, which the swarm clears and a new attempt begins with. */
 export type AttemptField = 'honey' | 'map' | 'buildings' | 'sites' | 'buildingLevels' | 'propolisHeld' | 'combs' | 'talismans' | 'regnum' | 'levels' | 'walls' | 'husks' | 'temenos' | 'strength' | 'hive';

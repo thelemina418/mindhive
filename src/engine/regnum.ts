@@ -2,13 +2,14 @@
  * Regnum's cells (spec 06, Vows in levels, Queen powers and virtues:
  * Virtues): every attempt starts holding one more of her shallowest ground
  * for each of Regnum's ranks, nearest the Heart first, never a deposit, an
- * elite, a reliquary or her heart, ties by key; each starts with walls for
+ * demon, a reliquary or her heart, ties by key; each starts with walls for
  * one husk, as a cell just taken. They raise no alarm, since the hive begins
  * there: her alarm counts from the nearest of them to her heart, as from the
  * hive's first ground. Ubertas's combs are laid at the same start. Pure.
  */
+import { thinnedBy, wallsCapOn } from './demon-rules';
 import { byKey } from './front';
-import { elitesOf } from './elites';
+import { demonsOf } from './demons';
 import { depthOf, distance, heartOf, HEART, mapCells, neighbours, type ShellMap } from './map';
 import { pathsOf } from './paths';
 import { claritasReach, inReach } from './path-rules';
@@ -23,7 +24,7 @@ import type { GameState } from './state';
 /**
  * The cells Regnum at `rank` begins an attempt on `shell` holding, laid out
  * as `map`: her shallowest ground nearest the Heart, never a deposit, an
- * elite, a reliquary or her heart, ties by key. With Qoph open (`qoph`,
+ * demon, a reliquary or her heart, ties by key. With Qoph open (`qoph`,
  * spec 06, The paths' virtues) they run first from the hive's ground toward
  * the deposit nearest the Heart (`qophWay`), taking it once they have cells
  * enough to arrive, and the rest are laid as before.
@@ -39,12 +40,12 @@ export function regnumCells(shell: Shell, map: Pick<ShellMap, 'seed' | 'cells'>,
   return [...way, ...rest].slice(0, rank);
 }
 
-/** Whether Regnum may begin on `key`: a cell of hers, never the Heart, her heart, an elite or a reliquary. */
+/** Whether Regnum may begin on `key`: a cell of hers, never the Heart, her heart, a demon or a reliquary. */
 function freeOf(shell: Shell, map: Pick<ShellMap, 'seed' | 'cells'>): (key: string) => boolean {
   const heart = heartOf(shell);
-  const elites = elitesOf(shell);
+  const demons = demonsOf(shell);
   const relics = new Set(reliquariesOf(shell, map));
-  return (k) => k !== HEART && k !== heart && map.cells[k]?.side === 'shell' && elites[k] === undefined && !relics.has(k);
+  return (k) => k !== HEART && k !== heart && map.cells[k]?.side === 'shell' && demons[k] === undefined && !relics.has(k);
 }
 
 /**
@@ -89,8 +90,8 @@ export function begunWithVirtues(state: GameState): GameState {
   if (shell.husks !== null && regnum.length > 0) {
     const lower = silenceAt(virtues.silentium) + (paths.has('shin') ? regnum.length : 0);
     const alarm = alarmOf(shell, cells, state.vows, { lower, began: regnumReach(shell, regnum), deposits: paths.has('peh'), fallen: paths.has('mem') });
-    const start = takenWalls(shell.husks, alarm, wallsCap(state.buildings, state.buildingLevels), 0);
-    walls = { ...walls, ...Object.fromEntries(regnum.map((k) => [k, start])) };
+    const [cap, thinned, husks] = [wallsCap(state.buildings, state.buildingLevels), thinnedBy(shell, cells), shell.husks];
+    walls = { ...walls, ...Object.fromEntries(regnum.map((k) => [k, takenWalls(husks, alarm, wallsCapOn(cap, thinned, k), 0)])) };
   }
   // Under Nun a deposit inside Claritas's reach starts one level higher (spec 06, The paths' virtues).
   const reach = paths.has('nun') ? claritasReach(virtues, paths) : 0;

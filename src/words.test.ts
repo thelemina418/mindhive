@@ -47,15 +47,23 @@ const READS_OLD_PAUSE = new Set(['src/save/migrations.ts', 'src/save/scout-migra
 const READS_OLD_VIGIL = new Set(['src/save/migrations.ts', 'src/save/vigil-migration.ts', 'src/save/vigil-save.test.ts', 'src/words.test.ts']);
 
 /**
+ * Files that read a save from before #454 renamed elites demons, so name the
+ * Grimoire's old entry: the migration, the test of that save, and this test.
+ */
+const READS_OLD_ELITE = new Set(['src/save/demons-migration.ts', 'src/save/demons-save.test.ts', 'src/words.test.ts']);
+
+/**
  * Words of the built glossary the rewrite's does not define, whole words in
  * any case, each with its plurals and derived forms. `Sigil` is the
  * rewrite's again (GLOSSARY.md: a shell's own mark), so it is no longer cut.
  * `Naamah` is the threshold shell's old name (ADR 0020: Propylaia),
  * `allowance` propolis's (#406, built by #442), and the bivouac and tribute
  * the pause between attempts and its jelly over time (ADR 0027, built by #443),
- * and Unwalled the vow Vigil replaced (#419, built by #444).
+ * Unwalled the vow Vigil replaced (#419, built by #444), and the elite and
+ * its kinds stout and mending, now demons, Malphas and Buer (#424, built by
+ * #454).
  */
-const CUT = /^(glyphs?|qi|routes?|routing|tints?|tinted|zodiacs?|zodiacal|decans?|dignity|dignities|arcs?|sanctums?|stones?|naamah|allowances?|bivouacs?|tributes?|unwalled)$/i;
+const CUT = /^(glyphs?|qi|routes?|routing|tints?|tinted|zodiacs?|zodiacal|decans?|dignity|dignities|arcs?|sanctums?|stones?|naamah|allowances?|bivouacs?|tributes?|unwalled|elites?|stout|mending)$/i;
 
 /**
  * The deed spec 01 names: what the built save had made, kept for chunk 08's
@@ -101,7 +109,7 @@ describe('no retired building kind (#342: the fort and the spur)', () => {
 });
 
 describe('no word of a cut system', () => {
-  const files = [...sources('src'), ...sources('scripts'), 'index.html'].filter((f) => !READS_BUILT.has(f) && !READS_OLD_THRESHOLD.has(f) && !READS_OLD_ALLOWANCE.has(f) && !READS_OLD_PAUSE.has(f) && !READS_OLD_VIGIL.has(f));
+  const files = [...sources('src'), ...sources('scripts'), 'index.html'].filter((f) => !READS_BUILT.has(f) && !READS_OLD_THRESHOLD.has(f) && !READS_OLD_ALLOWANCE.has(f) && !READS_OLD_PAUSE.has(f) && !READS_OLD_VIGIL.has(f) && !READS_OLD_ELITE.has(f));
 
   it('in any file name', () => {
     expect(files.filter((f) => cutWords(f).length)).toEqual([]);
@@ -118,6 +126,7 @@ describe('no word of a cut system', () => {
     expect(cutWords("TUNING.allowance; allowanceTotal(state); 'Allowance point'")).toEqual(['allowance', 'allowance', 'Allowance']);
     expect(cutWords("inBivouac(state); TUNING.tribute; 'attribute' distributed")).toEqual(['Bivouac', 'tribute']);
     expect(cutWords("isUnwalled(vows); 'Take Unwalled'; walled")).toEqual(['Unwalled', 'Unwalled']);
+    expect(cutWords("elitesOf(shell); 'Stout elite'; mendingOf; stoutly")).toEqual(['elites', 'Stout', 'elite', 'mending']);
     expect(cutWords('one hour longer; 24-hour strip; endHours; MILESTONES; milestone; stonesMade; searching; arcane')).toEqual([]);
   });
 });

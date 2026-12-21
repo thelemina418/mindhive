@@ -108,11 +108,18 @@ export const TUNING = {
    */
   wax: { wall: 100, walls: 3, lay: 0.3, layers: 3, growth: 1.3, alarmPower: 2.5 },
   /**
-   * Elites (spec 02, The tended hive, Elites): a stout cell holds ×`stout`;
-   * at most `close` soldiers strike across each edge into a close cell; her
-   * cells beside a mending one recover ×`mending`.
+   * Demons (spec 02, Demons; The shells' demons): a Malphas holds
+   * ×`malphas`; at most `bael` soldiers strike across each edge into a Bael;
+   * her cells beside a Buer recover ×`buer`. A Halphas sends a husk every
+   * `halphas` × her heart's seconds, a Vepar every `vepar` × (in a breather);
+   * Amdusias raises her alarm `amdusias` steps a cell; Valefor's deposit
+   * gives × `valefor` its honey; Focalor's cells lose warmth × `focalor` as
+   * fast; Raum's building counts `raum` levels lower; Vinea's cells hold
+   * `vinea` walls fewer. `near` is how many cells a demon on the hive's
+   * ground or Amdusias reaches; a reaching demon wakes once the hive's front
+   * comes within `wakes`.
    */
-  elites: { stout: 1.5, close: 2, mending: 2 },
+  demons: { malphas: 1.5, bael: 2, buer: 2, halphas: 2, vepar: 1, amdusias: 1, valefor: 0.5, focalor: 2, raum: 1, vinea: 1, near: 2, wakes: 3 },
   /**
    * The ladder (spec 06, Shells; #308): each named shell's holds over
    * `holds.shell` and her growth of hold a depth along the ground, one entry

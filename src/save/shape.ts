@@ -186,13 +186,15 @@ const wallsFit = (walls: unknown, cells: Readonly<Record<string, unknown>>): boo
     return isPlain(cell) && cell.side === 'hive' && isPlain(w) && isCount(w.scaffolds) && typeof w.wax === 'number' && w.wax >= 0 && w.wax <= (w.scaffolds as number) * TUNING.wax.wall + 1e-6;
   });
 
-/** Whether `husks` are her husks: the seconds to the next, and each in flight a cell of `cells` with whole seconds left. */
+/** Whether `husks` are her husks: the seconds to the next, each in flight a cell of `cells` with whole seconds left (from a cell of `cells`, a demon's, if from any), and each demon's seconds to its next, by a cell of `cells`. */
 const husksFit = (husks: unknown, cells: Readonly<Record<string, unknown>>): boolean =>
   isPlain(husks) &&
   typeof husks.next === 'number' &&
   Number.isFinite(husks.next) &&
   Array.isArray(husks.flying) &&
-  husks.flying.every((h) => isPlain(h) && typeof h.target === 'string' && Object.hasOwn(cells, h.target) && isCount(h.left));
+  husks.flying.every((h) => isPlain(h) && typeof h.target === 'string' && Object.hasOwn(cells, h.target) && isCount(h.left) && (h.from === undefined || (typeof h.from === 'string' && Object.hasOwn(cells, h.from)))) &&
+  isPlain(husks.demons) &&
+  Object.entries(husks.demons).every(([k, n]) => Object.hasOwn(cells, k) && typeof n === 'number' && Number.isFinite(n));
 
 /** Whether `levels` are each a cell of `cells` at a whole level up to the top, with the work done toward its next. */
 const levelsFit = (levels: unknown, cells: Readonly<Record<string, unknown>>): boolean =>
