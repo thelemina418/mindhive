@@ -5,7 +5,7 @@ import { signal } from '@preact/signals';
 import { App, type View } from './App';
 import { createHost } from './host';
 import { advanceTo, apply, initialState, type Action, type GameState } from '../engine/engine';
-import { lastCell as lastCellOf } from '../engine/ground.test-helper';
+import { lastCell as lastCellOf, unscouted } from '../engine/ground.test-helper';
 
 const lastCell = (): GameState => lastCellOf('lilith');
 
@@ -79,7 +79,7 @@ describe('a fall on screen (spec 06, Defeat and bounty)', () => {
   });
 
   it('with nothing scouted, reports her completion’s royal jelly and the Goal reads Swarm', () => {
-    const app = play({ ...lastCell(), scout: 'none' });
+    const app = play(unscouted(lastCell()));
     app.session(10);
     expect(report(app.root)).toContain('Royal jelly · +10 · bounty');
     expect(report(app.root)).toContain('Royal jelly · +5 · completion');

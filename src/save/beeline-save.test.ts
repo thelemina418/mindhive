@@ -41,7 +41,7 @@ describe('version 34 of the save: the beeline in place of the rally marker (spec
     const h = habited();
     const state = acted(h, { type: 'setAim', aim: 'heart', at: 0 }, { type: 'setBeeline', beeline: shortestBeeline(h, '9,0'), at: 0 });
     const store = createSaveStore(fakeStorage());
-    expect(SAVE_VERSION).toBe(34);
+    expect(SAVE_VERSION).toBeGreaterThanOrEqual(34);
     expect(store.importText(store.exportText(state))).toEqual({ ok: true, state });
   });
 });

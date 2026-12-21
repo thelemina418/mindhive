@@ -1,7 +1,7 @@
 /**
  * Regnum's cells (spec 06, Vows in levels, Queen powers and virtues:
  * Virtues): every attempt starts holding one more of her shallowest ground
- * for each of Regnum's ranks, nearest the Heart first, never a deposit, an
+ * for each of Regnum's ranks, nearest the Heart first, never a deposit, a
  * demon, a reliquary or her heart, ties by key; each starts with walls for
  * one husk, as a cell just taken. They raise no alarm, since the hive begins
  * there: her alarm counts from the nearest of them to her heart, as from the
@@ -23,7 +23,7 @@ import type { GameState } from './state';
 
 /**
  * The cells Regnum at `rank` begins an attempt on `shell` holding, laid out
- * as `map`: her shallowest ground nearest the Heart, never a deposit, an
+ * as `map`: her shallowest ground nearest the Heart, never a deposit, a
  * demon, a reliquary or her heart, ties by key. With Qoph open (`qoph`,
  * spec 06, The paths' virtues) they run first from the hive's ground toward
  * the deposit nearest the Heart (`qophWay`), taking it once they have cells

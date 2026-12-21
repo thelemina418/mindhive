@@ -16,7 +16,7 @@
  * so pointing at it rings its cell. While a focus session or a breather runs
  * the −/+ are gone, their place kept (#386).
  */
-import { levelRows, nextLevelCost, topLevel, type GameState, type Intent } from '../engine/engine';
+import { levelRows, nextLevelCost, shellOf, topLevel, type GameState, type Intent } from '../engine/engine';
 import { D, fmt } from '../engine/num';
 import { HoneyMark, KindMark, LevelBars } from './buildArt';
 import { MarkRow, share, Steps } from './MarkRow';
@@ -38,7 +38,7 @@ export function BuildUp({ state: s, send }: { state: GameState; send: (intent: I
         const kind = s.buildings[r.cell]!;
         const at = s.buildingLevels[r.cell] ?? { level: 1, work: 0 };
         const ordered = s.orders.buildUp.filter((k) => k === r.cell).length;
-        const next = nextLevelCost(kind, at.level);
+        const next = nextLevelCost(kind, at.level, shellOf(s));
         const nth = turns.indexOf(r.cell) + 1;
         return (
           <MarkRow

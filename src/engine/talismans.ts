@@ -36,6 +36,13 @@ export const talismansInHand = (state: Pick<GameState, 'planetTime' | 'talismans
 /** The talismans on `cell`. */
 export const talismansOn = (talismans: readonly Talisman[], cell: string): Talisman[] => talismans.filter((t) => t.cell === cell);
 
+/** The talisman on top of `cell`: the last placed or moved there, which a drag carries (spec 07, Talismans); null with none. */
+export const talismanOnTop = (state: Pick<GameState, 'talismans'>, cell: string): Talisman | null => talismansOn(state.talismans, cell).at(-1) ?? null;
+
+/** The talismans on `cell` now, as the map and the Inspector read them: by planet in the planets' order, the cheapest first. */
+export const talismansAt = (state: Pick<GameState, 'talismans'>, cell: string): Talisman[] =>
+  PLANETS.flatMap((p) => talismansOn(state.talismans, cell).filter((t) => t.planet === p).sort((a, b) => a.points - b.points));
+
 /** Whether a talisman may stand on `cell`: a cell the hive holds, with a building or without, never hers. */
 const holdable = (state: Pick<GameState, 'map'>, cell: string): boolean => state.map.cells[cell]?.side === 'hive';
 

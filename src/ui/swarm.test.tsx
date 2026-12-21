@@ -5,7 +5,7 @@ import { signal, type ReadonlySignal } from '@preact/signals';
 import { App, type View } from './App';
 import { browser } from './tab.test-helper';
 import { acted } from '../engine/cadence.test-helper';
-import { lastCell, oneMoreHers } from '../engine/ground.test-helper';
+import { lastCell, oneMoreHers, unscouted } from '../engine/ground.test-helper';
 import { D } from '../engine/num';
 import { advanceTo, initialState, type Action, type GameState } from '../engine/engine';
 
@@ -92,7 +92,7 @@ async function afterTheFall(app: ReturnType<ReturnType<typeof inBrowser>['open']
 }
 
 /** Lilith a cell from falling with nothing scouted and one more cell of hers held fast: the hive stays on her after the fall, which is not her completion. */
-const staying = (): GameState => oneMoreHers({ ...lastCell(), scout: 'none' }, D(1e12));
+const staying = (): GameState => oneMoreHers(unscouted(lastCell()), D(1e12));
 
 const swarmLine = (root: Element) => text(root.querySelector('.column .swarm-line'));
 
@@ -186,13 +186,13 @@ describe('the Swarm control (spec 06, Between shells)', () => {
     expect(buttonNamed(app.root, 'Swarm')).toBeUndefined();
   });
 
-  it('asks once, in one line, from a shell that still stands, and flies to the highest open', async () => {
+  it('asks once, in one line naming where it flies, from a shell that still stands, and flies to the highest open: a fresh Gamaliel while she is it', async () => {
     const app = inBrowser(lastCell()).open();
     await afterTheFall(app);
     const seed = app.tab.state.value.map.seed;
     await app.click('Swarm');
     const ask = app.root.querySelector('.column .panel > .swarm-ask')!;
-    expect(text(ask.querySelector('.readout'))).toBe('Swarm · Gamaliel stands · no bounty');
+    expect(text(ask.querySelector('.readout'))).toBe('Swarm to a fresh Gamaliel · Gamaliel stands · no bounty');
     expect([...ask.querySelectorAll('button')].map((b) => text(b))).toEqual(['Swarm', 'Stay']);
     await app.click('Stay');
     expect(app.root.querySelector('.swarm-ask')).toBeNull();

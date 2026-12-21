@@ -3,7 +3,7 @@ import { createSaveStore } from './store';
 import { encode } from './codec';
 import { importBuilt } from './built-import';
 import { advance, advanceTo, initialState, type GameState } from '../engine/engine';
-import { lastCell as lastCellOf, oneMoreHers } from '../engine/ground.test-helper';
+import { lastCell as lastCellOf, oneMoreHers, unscouted } from '../engine/ground.test-helper';
 import { acted, habited } from '../engine/cadence.test-helper';
 import { begunAgain, BUILT_V30, fakeStorage, KEY } from './store.test-helper';
 import { SAVE_VERSION } from './migrations';
@@ -127,7 +127,7 @@ describe('version 9 of the save: the ladder', () => {
 
   it('records a version 8 save’s fallen Lilith as her defeat, with no vows, and pays her first bounty', () => {
     // Nothing scouted and a cell of hers left, so the hive stays on her and her fall is not her completion.
-    const fell = advance(oneMoreHers({ ...lastCell(), scout: 'none' }), 1, 'breather');
+    const fell = advance(oneMoreHers(unscouted(lastCell())), 1, 'breather');
     expect(fell.ladder.defeats).toHaveLength(1);
     const loaded = createSaveStore(fakeStorage({ [KEY]: v8(fell) })).load()!;
     expect(loaded.ladder).toEqual({ shell: 'lilith', defeats: [{ shell: 'lilith', vows: {}, credited: 600 }], completions: [], reliquaries: {} });

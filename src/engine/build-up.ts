@@ -100,7 +100,8 @@ export function stintOn(order: readonly string[], ground: BuildGround, rates: re
   const level = buildingLevel(levels, cell);
   const builders = Math.min(TUNING.raising.builders, rates.length);
   const rate = rates.slice(0, builders).reduce((n, r) => n + r, 0);
-  const need = (rate * TUNING.raising.honey[level - 1]!) / TUNING.raising.work[level - 1]!;
+  const cost = raisingCost(ground.shell, level);
+  const need = (rate * cost.honey) / cost.work;
   return { index, cell, builders, rate, need, paid: gte(honey, need * (raising ? 1 : TUNING.raising.stretch)) };
 }
 
@@ -120,10 +121,19 @@ export interface LevelRow {
   readonly effect: string | null;
 }
 
-/** What the level after `level` costs: the builders' work and the honey it takes (`TUNING.raising`), or null at the top. */
-export function nextLevelCost(kind: BuildingKind, level: number): { work: number; honey: number } | null {
+/** The levels past 3, whose honey takes the shell's prices (spec 04, Late buildings); levels 2 and 3 cost the same on every shell. */
+const PRICED_FROM = 4;
+
+/** What raising a building from `level` to the next costs on `shell`: the builders' work and the honey (`TUNING.raising`), the honey × her prices from level 4. */
+const raisingCost = (shell: Shell, level: number): { work: number; honey: number } => {
+  const honey = TUNING.raising.honey[level - 1]!;
+  return { work: TUNING.raising.work[level - 1]!, honey: level + 1 >= PRICED_FROM ? Math.round(honey * shell.prices) : honey };
+};
+
+/** What the level after `level` costs on `shell`: the builders' work and the honey it takes (`raisingCost`), or null at the top. */
+export function nextLevelCost(kind: BuildingKind, level: number, shell: Shell): { work: number; honey: number } | null {
   if (level >= topLevel(kind)) return null;
-  return { work: TUNING.raising.work[level - 1]!, honey: TUNING.raising.honey[level - 1]! };
+  return raisingCost(shell, level);
 }
 
 /**
@@ -138,7 +148,7 @@ export function levelRows(state: GameState): readonly LevelRow[] {
     if (top <= 1) return [];
     const at = state.buildingLevels[cell] ?? { level: 1, work: 0 };
     const value = `level ${at.level} of ${top}`;
-    const next = nextLevelCost(kind, at.level);
+    const next = nextLevelCost(kind, at.level, shellOf(state));
     if (next === null) return [{ cell, kind, value, effect: 'top' }];
     const ordered = entries(state, cell);
     const effect = [ordered > 0 ? `${ordered} ordered` : null, `work ${Math.floor(at.work)}/${next.work}`, `${next.honey} honey`].filter((x) => x !== null).join(' · ');

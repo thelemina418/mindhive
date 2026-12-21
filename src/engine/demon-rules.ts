@@ -6,7 +6,8 @@
  * walls; reaching, Halphas and Vepar that send husks of their own, Valefor
  * that steals a deposit's honey and Raum that throws a building down. A
  * reaching demon sleeps until the hive's front comes within
- * `demons.wakes` (Vepar wakes in a breather instead), and picks the nearest
+ * `demons.wakes`, and once woken stays awake for the rest of the attempt
+ * (`woken`, kept by `play`; Vepar wakes in a breather instead), and picks the nearest
  * of its thing, by cells along the ground, ties by key, afresh whenever the
  * ground or the buildings change. Two of one kind never stack: what each
  * reads is a set. Every one is ended by taking its cell. Pure.
@@ -37,20 +38,36 @@ export function nearestHive(shell: Shell, cells: Cells, key: string): number {
   return near;
 }
 
+/** The cells of the demons the attempt has woken: a Halphas, Valefor or Raum, once the hive's front came within `demons.wakes` of it. */
+export type Woken = readonly string[];
+
+/** Whether a Halphas, Valefor or Raum on `key` wakes now: the hive's front within `demons.wakes` of it. */
+const wakes = (shell: Shell, cells: Cells, key: string): boolean => nearestHive(shell, cells, key) <= TUNING.demons.wakes;
+
 /**
  * Whether the demon on `key` acts now: any standing demon but a reaching
- * one, a Halphas, Valefor or Raum once the hive's front is within
- * `demons.wakes` of it, a Vepar in a breather. Null where none stands.
+ * one, a Halphas, Valefor or Raum once the hive's front has come within
+ * `demons.wakes` of it this attempt (`woken`, or now), a Vepar in a breather.
+ * Null where none stands.
  */
-export function isAwake(shell: Shell, cells: Cells, key: string, breather: boolean): boolean | null {
+export function isAwake(shell: Shell, cells: Cells, key: string, breather: boolean, woken: Woken): boolean | null {
   const kind = demonAt(shell, cells, key);
   if (kind === null) return null;
   if (kind === 'vepar') return breather;
-  return !REACHING.includes(kind) || nearestHive(shell, cells, key) <= TUNING.demons.wakes;
+  return !REACHING.includes(kind) || woken.includes(key) || wakes(shell, cells, key);
 }
 
 /** Her demons of `kind` awake now, by key. */
-export const awake = (shell: Shell, cells: Cells, kind: DemonKind, breather = false): string[] => standing(shell, cells, kind).filter((k) => isAwake(shell, cells, k, breather));
+export const awake = (shell: Shell, cells: Cells, kind: DemonKind, breather: boolean, woken: Woken): string[] =>
+  standing(shell, cells, kind).filter((k) => isAwake(shell, cells, k, breather, woken));
+
+/** `woken` with every Halphas, Valefor and Raum the front is within `demons.wakes` of on `cells` added, by key: `woken` itself when none is new. Once woken a demon stays so for the attempt (spec 02, Demons). */
+export function wokenOn(shell: Shell, cells: Cells, woken: Woken): Woken {
+  const now = Object.entries(demonsOf(shell))
+    .filter(([k, d]) => d !== 'vepar' && REACHING.includes(d) && !woken.includes(k) && cells[k]?.side === 'shell' && wakes(shell, cells, k))
+    .map(([k]) => k);
+  return now.length === 0 ? woken : [...woken, ...now].sort(byKey);
+}
 
 /** The nearest of `keys` to `from`, along the ground, ties by key; undefined with none. */
 export const nearestTo = (shell: Shell, from: string, keys: readonly string[]): string | undefined =>
@@ -75,16 +92,16 @@ export const thinnedBy = (shell: Shell, cells: Cells): ReadonlySet<string> => ne
 export const wallsCapOn = (cap: number, thinned: ReadonlySet<string>, key: string): number => (thinned.has(key) ? Math.max(1, cap - TUNING.demons.vinea) : cap);
 
 /** The held deposits awake Valefors rob (`harvestOrder`): each the deposit (a held cell of yield above 1) nearest to one, giving × `demons.valefor` its honey. */
-export function robbedBy(shell: Shell, cells: Cells): ReadonlySet<string> {
-  const valefors = awake(shell, cells, 'valefor');
+export function robbedBy(shell: Shell, cells: Cells, woken: Woken): ReadonlySet<string> {
+  const valefors = awake(shell, cells, 'valefor', false, woken);
   if (valefors.length === 0) return new Set();
   const deposits = Object.keys(cells).filter((k) => k !== HEART && cells[k]!.side === 'hive' && cells[k]!.yield > 1);
   return new Set(valefors.map((v) => nearestTo(shell, v, deposits)).filter((k) => k !== undefined));
 }
 
 /** The buildings awake Raums throw down: each the building on a held cell nearest to one, counting `demons.raum` levels lower. */
-export function thrownBy(shell: Shell, cells: Cells, buildings: Buildings): ReadonlySet<string> {
-  const raums = awake(shell, cells, 'raum');
+export function thrownBy(shell: Shell, cells: Cells, buildings: Buildings, woken: Woken): ReadonlySet<string> {
+  const raums = awake(shell, cells, 'raum', false, woken);
   if (raums.length === 0) return new Set();
   const standingOn = Object.keys(buildings).filter((k) => cells[k]?.side === 'hive');
   return new Set(raums.map((r) => nearestTo(shell, r, standingOn)).filter((k) => k !== undefined));
@@ -99,7 +116,7 @@ export function thrownDown(levels: BuildingLevels, thrown: ReadonlySet<string>):
 }
 
 /** The levels buildings act at, Raum's throw counted: `levels` (as the talismans and paths leave them) with the buildings awake Raums pick thrown down. */
-export const raumLevels = (shell: Shell, cells: Cells, buildings: Buildings, levels: BuildingLevels): BuildingLevels => thrownDown(levels, thrownBy(shell, cells, buildings));
+export const raumLevels = (shell: Shell, cells: Cells, buildings: Buildings, levels: BuildingLevels, woken: Woken): BuildingLevels => thrownDown(levels, thrownBy(shell, cells, buildings, woken));
 
 /** The steps standing Amdusiases add to her alarm in `cells`: `demons.amdusias` for each cell the hive took within `demons.near` of one (never its first ground, nor one `quiet` leaves out, ☿'s 2-point talismans'). */
 export function rousedBy(shell: Shell, cells: Cells, quiet: ReadonlySet<string>): number {
@@ -122,11 +139,11 @@ export interface Sender {
  * the Heart), ties by key. Two of a kind picking the same cell send as one,
  * the first by key.
  */
-export function sendersOf(shell: Shell, cells: Cells, breather: boolean): Sender[] {
+export function sendersOf(shell: Shell, cells: Cells, breather: boolean, woken: Woken): Sender[] {
   const front = hiveFrontOf(shell, cells).filter((k) => k !== HEART);
   const out: Sender[] = [];
   for (const kind of ['halphas', 'vepar'] as const)
-    for (const from of awake(shell, cells, kind, breather)) {
+    for (const from of awake(shell, cells, kind, breather, woken)) {
       const target = nearestTo(shell, from, front);
       if (target !== undefined && !out.some((s) => s.kind === kind && s.target === target)) out.push({ from, kind, target });
     }

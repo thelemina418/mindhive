@@ -10,7 +10,7 @@
  * stands already. Pure: the map keeps the last answer. Under reduced motion
  * the CSS draws none of them, so each change is an instant swap.
  */
-import { byKey, distance, heartOf, neighbours, shellOf, warmth, warmthAt, type BuildingKind, type Buildings, type Combs, type GameState, type Side } from '../engine/engine';
+import { byKey, combsHeld, distance, heartOf, neighbours, shellOf, warmth, warmthAt, type BuildingKind, type Buildings, type Combs, type GameState, type Side } from '../engine/engine';
 
 export type FlourishKind = 'taken' | 'retaken' | 'raised' | 'lost' | 'comb' | 'heart';
 
@@ -65,7 +65,7 @@ export function flourish(last: Flourishes | null, state: GameState, now: number)
     shell: shell.id,
     sides: Object.fromEntries(Object.entries(cells).map(([k, c]) => [k, c.side])),
     buildings: state.buildings,
-    combs: state.combs,
+    combs: combsHeld(state),
     running,
     next,
   });
@@ -73,7 +73,7 @@ export function flourish(last: Flourishes | null, state: GameState, now: number)
   const running = last.running.filter((f) => now - f.at < FLOURISH_MS);
   let next = last.next;
   const add = (key: string, kind: FlourishKind, edge = -1, building?: BuildingKind) => running.push({ id: next++, key, kind, at: now, edge, ...(building ? { building } : {}) });
-  let changed = last.buildings !== state.buildings || last.combs !== state.combs;
+  let changed = last.buildings !== state.buildings || last.combs !== combsHeld(state);
   for (const [key, cell] of Object.entries(cells)) {
     const was = last.sides[key];
     if (was === undefined || was === cell.side) continue;
@@ -87,7 +87,7 @@ export function flourish(last: Flourishes | null, state: GameState, now: number)
   }
   for (const [key, kind] of Object.entries(last.buildings)) if (state.buildings[key] !== kind) add(key, 'lost', -1, kind);
   for (const [key, kind] of Object.entries(state.buildings)) if (last.buildings[key] !== kind) add(key, 'raised', -1, kind);
-  for (const [key, level] of Object.entries(state.combs)) if (level > (last.combs[key] ?? 0)) add(key, 'comb');
+  for (const [key, level] of Object.entries(combsHeld(state))) if (level > (last.combs[key] ?? 0)) add(key, 'comb');
   if (!changed && running.length === last.running.length) return last;
   return changed ? fresh(running, next) : { ...last, running };
 }

@@ -22,7 +22,7 @@ import { harvesting, rateFactor, type Harvesting } from './blessings';
 import { glowOf, swayOf } from './sway';
 import { asDeposits, combsActing, levelsNow, rulesNow } from './talisman-rules';
 import { TUNING } from './tuning';
-import { robbedBy, thrownBy } from './demon-rules';
+import { robbedBy, thrownBy, type Woken } from './demon-rules';
 import { vowBrood } from './vows';
 import type { Buildings, CellLevels, Combs, GameState, Queen, Strength, Vows } from './state';
 
@@ -94,10 +94,10 @@ export interface Worked {
  * `demons.valefor`, and a nectary Raum throws down to level 0 stands idle
  * (spec 02, The shells' demons).
  */
-export function harvestOrder(shell: Shell, cells: Readonly<Record<string, Cell>>, buildings: Buildings, honey: Harvesting, levels: CellLevels, combs: Combs): readonly Worked[] {
+export function harvestOrder(shell: Shell, cells: Readonly<Record<string, Cell>>, buildings: Buildings, honey: Harvesting, levels: CellLevels, combs: Combs, woken: Woken): readonly Worked[] {
   const held: (Worked & { depth: number })[] = [];
-  const robbed = robbedBy(shell, cells);
-  const thrown = thrownBy(shell, cells, buildings);
+  const robbed = robbedBy(shell, cells, woken);
+  const thrown = thrownBy(shell, cells, buildings, woken);
   const working = thrown.size === 0 ? buildings : Object.fromEntries(Object.entries(buildings).filter(([k, kind]) => !(kind === 'nectary' && thrown.has(k))));
   for (const [key, cell] of Object.entries(cells)) {
     // A building takes its cell from the workers.
@@ -113,7 +113,7 @@ export function harvestOrder(shell: Shell, cells: Readonly<Record<string, Cell>>
 /** The held cells in the order workers take posts now. */
 export const harvestOrderOf = (state: GameState): readonly Worked[] => {
   const rules = rulesNow(state);
-  return harvestOrder(shellOf(state), asDeposits(state.map.cells, rules.deposits), state.buildings, { ...harvesting(state), richer: swayOf(state).richer }, state.levels, combsActing(state.map.cells, state.combs, rules));
+  return harvestOrder(shellOf(state), asDeposits(state.map.cells, rules.deposits), state.buildings, { ...harvesting(state), richer: swayOf(state).richer }, state.levels, combsActing(state.map.cells, state.combs, rules), state.woken);
 };
 
 /** What a nectary among `buildings` makes of the honey on the held deposit `key`: × `nectary.honey` where one stands beside it, else × 1. Nectaries don't stack. */

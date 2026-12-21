@@ -13,6 +13,13 @@ import { isNum } from '../engine/num';
 export type Plain = Record<string, unknown>;
 export const isPlain = (x: unknown): x is Plain => x !== null && typeof x === 'object' && !Array.isArray(x);
 
+/** `grimoire` with its entry `from` renamed `to` in the lists it read and flagged (those it has), each kept in its place: how a save migration renames a Grimoire entry. Anything else is passed on for the shape check. */
+export function renamedEntry(grimoire: unknown, from: string, to: string): unknown {
+  if (!isPlain(grimoire)) return grimoire;
+  const renamed = (list: unknown): unknown => (Array.isArray(list) ? list.map((c: unknown) => (c === from ? to : c)) : list);
+  return { ...grimoire, ...('seen' in grimoire ? { seen: renamed(grimoire.seen) } : {}), ...('flagged' in grimoire ? { flagged: renamed(grimoire.flagged) } : {}) };
+}
+
 /**
  * Whether `value` has the shape of `template`: every field the template has is
  * present, a `Num` where the template holds a `Num`, an object where it holds
@@ -254,8 +261,8 @@ const strengthFits = (strength: unknown): boolean =>
 /** Somnium's pick: planets, each once (spec 06, The spheres' virtues). */
 const somniumFits = (pick: unknown): boolean => Array.isArray(pick) && pick.every(isPlanet) && new Set(pick).size === pick.length;
 
-/** Regnum's cells: cells of the map, each once (spec 06, Virtues); held or lost since. */
-const regnumFits = (cells: unknown, map: Readonly<Record<string, unknown>>): boolean => Array.isArray(cells) && cells.every((k) => typeof k === 'string' && Object.hasOwn(map, k)) && new Set(cells).size === cells.length;
+/** Cells of the map, each once: Regnum's (spec 06, Virtues; held or lost since), and the demons woken (spec 02, Demons). */
+const cellsFit = (cells: unknown, map: Readonly<Record<string, unknown>>): boolean => Array.isArray(cells) && cells.every((k) => typeof k === 'string' && Object.hasOwn(map, k)) && new Set(cells).size === cells.length;
 
 const defeatFits = (defeat: unknown): boolean => isPlain(defeat) && isShellId(defeat.shell) && isVows(defeat.vows) && typeof defeat.credited === 'number' && defeat.credited >= 0;
 
@@ -311,7 +318,8 @@ export function isGameState(state: unknown): state is GameState {
     Array.isArray(s.heldSinceSwarm) &&
     s.heldSinceSwarm.every(isPlanet) &&
     somniumFits(s.somnium) &&
-    regnumFits(s.regnum, s.map.cells) &&
+    cellsFit(s.regnum, s.map.cells) &&
+    cellsFit(s.woken, s.map.cells) &&
     planFits(s.plan) &&
     deedsFit(s.deeds) &&
     mapFits(s.map) &&

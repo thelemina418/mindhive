@@ -9,7 +9,8 @@
  *              be chosen with none in effect (none drawn, or on Choronzon);
  *              the beeline itself is drawn on the map, through the Inspector
  *              or by a drag. A beeline drawn reads in the row's name
- *              (`… · Beeline · 6 cells · 2 taken · ends at depth 9`).
+ *              (`… · Beeline · 6 cells · 2 taken · ends at depth 9`), and
+ *              its readout stands in the map's line (`ShellMap`).
  *              Pointing at a choice rings the cells it would rank first.
  *   Champions  once an armoury has room (`champions`): the star, a bar of
  *              those held against their room, the button that trains one

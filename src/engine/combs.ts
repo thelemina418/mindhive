@@ -18,6 +18,9 @@ import type { GameState } from './state';
 /** The comb level of the deposit on `key` now. */
 export const combOf = (state: Pick<GameState, 'combs'>, key: string): number => combIn(state.combs, key);
 
+/** Every held deposit's comb level, by cell: the same object until a comb changes. */
+export const combsHeld = (state: Pick<GameState, 'combs'>): GameState['combs'] => state.combs;
+
 /** Whether `key` is a deposit the hive holds: a held cell of yield above 1, or one ♀'s 2-point talisman works as a deposit (spec 07, #428), never the Heart. */
 export const heldDeposit = (state: Pick<GameState, 'map' | 'talismans' | 'ladder' | 'session'>, key: string): boolean =>
   state.map.cells[key]?.side === 'hive' && isDeposit(state.map.cells, rulesNow(state).deposits, key);

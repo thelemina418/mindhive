@@ -129,8 +129,10 @@ export interface GameState {
   readonly combs: Combs;
   /** The talismans placed (spec 07, Talismans): each on a held cell, moved in tending, back to its planet when a husk takes its cell and at the swarm. */
   readonly talismans: readonly Talisman[];
-  /** The cells Regnum began the attempt holding (spec 06, Virtues): ground the hive began on, so her alarm counts from them. None until Lilith has fallen. */
+  /** The cells Regnum began the attempt holding (spec 06, Virtues): ground the hive began on, so her alarm counts from them. None until Lilith has fallen. Stored, not derived: Regnum's rank can rise mid-attempt, and the attempt keeps the cells it began on. */
   readonly regnum: readonly string[];
+  /** The demons the attempt has woken (spec 02, Demons): each Halphas, Valefor or Raum the hive's front has come within `demons.wakes` of, by key. Stored, not derived: once woken a demon stays awake for the attempt though the front fall back. */
+  readonly woken: readonly string[];
   /** The attempt's Temenos mark: held or not; it pays for nothing now a building costs no honey. */
   readonly temenos: TemenosMark;
   /**
@@ -171,7 +173,7 @@ export function startingWalls(shell: Shell, map: ShellMap): CellWalls {
 export const startingHusks = (shell: Shell): HerHusks => ({ next: shell.husks?.every ?? 0, flying: [], demons: {} });
 
 /** The fields an attempt holds, which the swarm clears and a new attempt begins with. */
-export type AttemptField = 'honey' | 'map' | 'buildings' | 'sites' | 'buildingLevels' | 'propolisHeld' | 'combs' | 'talismans' | 'regnum' | 'levels' | 'walls' | 'husks' | 'temenos' | 'strength' | 'hive';
+export type AttemptField = 'honey' | 'map' | 'buildings' | 'sites' | 'buildingLevels' | 'propolisHeld' | 'combs' | 'talismans' | 'regnum' | 'woken' | 'levels' | 'walls' | 'husks' | 'temenos' | 'strength' | 'hive';
 
 /**
  * What an attempt begins with (spec 06, Swarm): `shell` laid out from `seed`,
@@ -198,6 +200,7 @@ export const attempt = (seed: number, id: ShellId, brood: number = TUNING.brood.
   combs: {},
   talismans: [],
   regnum: [],
+  woken: [],
   levels: {},
   temenos: 'none',
   strength: NO_STRENGTH,

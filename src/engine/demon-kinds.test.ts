@@ -90,13 +90,24 @@ describe('Valefor (reaching)', () => {
     expect(worth(onlyDeposit(alsoHeld(awake, valefor), deposit))).toBeCloseTo(worth(asleep), 6);
   });
 
+  it('once woken stays awake for the rest of the attempt, though the front fall back, and a new attempt wakes it afresh', () => {
+    const woke = advance(onlyDeposit(near('aarab-zaraq', valefor, 3), deposit), 1, 'focus');
+    expect(woke.woken).toEqual([valefor]);
+    // The front fallen back to four cells away: a husk reaches that only slowly, so the farther ground is laid by hand, keeping what the attempt woke.
+    const fellBack = { ...onlyDeposit(near('aarab-zaraq', valefor, 4), deposit), woken: woke.woken };
+    expect(demonReading(fellBack, valefor)).toMatchObject({ awake: true, picks: deposit });
+    expect(worth(fellBack) / worth(onlyDeposit(near('aarab-zaraq', valefor, 4), deposit))).toBeCloseTo(TUNING.demons.valefor, 6);
+    expect(advance(fellBack, 1, 'focus').woken).toEqual([valefor]);
+    expect(initialState(5, 'aarab-zaraq').woken).toEqual([]);
+  });
+
   it('two Valefors picking one deposit take half of it once (stacking)', () => {
     const golachab = shellById('golachab');
     const twice = { ...golachab, formation: { ...golachab.formation, demons: [{ cell: '5,4', kind: 'valefor' as const }, { cell: '5,3', kind: 'valefor' as const }], filled: 2 } };
     const s = initialState(5, 'golachab');
     const cells = { ...s.map.cells, '4,2': { ...s.map.cells['4,2']!, side: 'hive' as const, yield: 4 as const }, '4,3': { ...s.map.cells['4,3']!, side: 'hive' as const, yield: 1 as const } };
     const once = { ...golachab, formation: { ...twice.formation, filled: 1 } };
-    const at = (shell: typeof golachab): number => harvestOrder(shell, cells, {}, { harvest: 1, deposits: 1 }, {}, {}).find((w) => w.key === '4,2')!.worth;
+    const at = (shell: typeof golachab): number => harvestOrder(shell, cells, {}, { harvest: 1, deposits: 1 }, {}, {}, []).find((w) => w.key === '4,2')!.worth;
     expect(at(twice)).toBeCloseTo(at(once), 6);
     expect(at(once)).toBeCloseTo(4 * TUNING.demons.valefor, 6);
   });

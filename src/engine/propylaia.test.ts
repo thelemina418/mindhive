@@ -6,7 +6,7 @@
 import { describe, expect, it } from 'vitest';
 import { achievementsHeld, demonsOf, fullShellHold, shellRecoveryOn, advance, advanceTo, bounty, goal, grimoireEntries, initialState, ladderReadout, nextUp, opens, permits, shellById, shellOf, showsSwarm, TUNING, type GameState } from './engine';
 import { acted } from './cadence.test-helper';
-import { lastCell } from './ground.test-helper';
+import { lastCell, unscouted } from './ground.test-helper';
 import { createSaveStore } from '../save/store';
 import { fakeStorage } from '../save/store.test-helper';
 
@@ -94,7 +94,7 @@ describe('a new game (#305)', () => {
   });
 
   it('pays her bounty when she falls, opens Lilith, and swarms by itself to Lilith, the highest open', () => {
-    const down = fell({ ...lastCell('propylaia'), scout: 'none' });
+    const down = fell(unscouted(lastCell('propylaia')));
     expect(down.ladder.defeats.map((d) => d.shell)).toEqual(['propylaia']);
     expect(down.jelly.toNumber()).toBeGreaterThanOrEqual(6);
     expect(goal(down)).toBe('Swarm');

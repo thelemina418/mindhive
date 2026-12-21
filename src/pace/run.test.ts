@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { acted, focusing, hiddenAt } from '../engine/cadence.test-helper';
 import { advanceTo, initialState, mayOrderLevel, DEFAULT_ORDERS, depthOf, isSession, shellOf, type GameState } from '../engine/engine';
-import { lastCell } from '../engine/ground.test-helper';
+import { lastCell, unscouted } from '../engine/ground.test-helper';
 import { saved } from '../engine/saved.test-helper';
 import { D } from '../engine/num';
 import { findGaps, stretches, type Point } from './gaps';
@@ -201,11 +201,11 @@ describe('the plain player climbs the ladder (spec 06, Pace runner)', () => {
 
 describe('the pace runner counts ground events toward flat stretches (spec 05, Pace runner)', () => {
   // Nothing scouted: the hive stays on Propylaia at her fall, so the run ends on the ground it counted.
-  const report = runPace(2.5, { ...grown(), scout: 'none' }, 'propylaia');
+  const report = runPace(2.5, unscouted(grown()), 'propylaia');
   const named = (label: string) => report.events.filter((e) => e.label === label);
 
   it('counts every deployment, not only the first', () => {
-    const report = runPace(2.5, { ...marked(), scout: 'none' }, 'propylaia');
+    const report = runPace(2.5, unscouted(marked()), 'propylaia');
     const named = (label: string) => report.events.filter((e) => e.label === label);
     const deployed = Object.values(report.state.hive.deployed).reduce((n, d) => n + d, 0);
     expect(deployed).toBeGreaterThan(1);

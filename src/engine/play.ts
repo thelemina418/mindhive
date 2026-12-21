@@ -47,7 +47,7 @@ import { shellCells, writeBack, type ShellCell } from './shell-cells';
 import { takenBack } from './her-again';
 import { asDeposits, combsActing, levelsActing } from './talisman-rules';
 import { nurseLevels, takenThisSession, tethStrike } from './path-rules';
-import { chilledBy, nearestTo, raumLevels, sendersOf, thinnedBy, wallsCapOn, type Sender } from './demon-rules';
+import { chilledBy, nearestTo, raumLevels, sendersOf, thinnedBy, wallsCapOn, wokenOn, type Sender } from './demon-rules';
 
 const STEP_MS = 1000;
 
@@ -111,7 +111,9 @@ function playMs(state: GameState, ms: number): GameState {
   let buildings = state.buildings;
   let sites = state.sites;
   // The levels the buildings and combs act at: ♃'s 2-point talismans lift the buildings in their areas, ♀'s set the combs (spec 07, #428, #433).
-  let acting = raumLevels(shell, cells, buildings, nurseLevels(shell, buildings, levelsActing(buildings, buildingLevels, sway.rules.lifted), sway.paths, sway.reach));
+  // The demons the attempt has woken: once woken, awake for the rest of it (spec 02, Demons).
+  let woken = wokenOn(shell, cells, state.woken);
+  let acting = raumLevels(shell, cells, buildings, nurseLevels(shell, buildings, levelsActing(buildings, buildingLevels, sway.rules.lifted), sway.paths, sway.reach), woken);
   let combs = combsActing(cells, state.combs, sway.rules);
   let walls: CellWalls = state.walls;
   let husks = state.husks;
@@ -123,7 +125,7 @@ function playMs(state: GameState, ms: number): GameState {
   const keptOn = (key: string): number => wallsKept(orders.keep, wallsCapOn(cap, thinned, key));
   // What holds until ground changes hands, a level rises or a building stands: the sites that may be raised, the harvest order, the front, the cells worked, each caste's room, the warmth, the aim's first cell, and where the builders and nurses work.
   let ready: Site[] = [];
-  let order = harvestOrder(shell, asDeposits(cells, sway.rules.deposits), buildings, honeyBlessed, levels, combs);
+  let order = harvestOrder(shell, asDeposits(cells, sway.rules.deposits), buildings, honeyBlessed, levels, combs, woken);
   let front: string[] = [];
   let worked: ShellCell[] = [];
   // The planets' champions' room (♂'s level 1) holds for the play, as the blessings do.
@@ -164,10 +166,11 @@ function playMs(state: GameState, ms: number): GameState {
     restOnCells = builderPosts(shell, cells, levels, way, rates.slice(Math.min(TUNING.raising.builders, rates.length)));
   };
   const survey = (): void => {
-    acting = raumLevels(shell, cells, buildings, nurseLevels(shell, buildings, levelsActing(buildings, buildingLevels, sway.rules.lifted), sway.paths, sway.reach));
+    woken = wokenOn(shell, cells, woken);
+    acting = raumLevels(shell, cells, buildings, nurseLevels(shell, buildings, levelsActing(buildings, buildingLevels, sway.rules.lifted), sway.paths, sway.reach), woken);
     combs = combsActing(cells, state.combs, sway.rules);
     ready = raisable(shell, cells, sites, (key, kind) => propolisUsed({ ...buildings, [key]: kind }, {}, sway.rules.free, state.propolisHeld) <= budget);
-    order = harvestOrder(shell, asDeposits(cells, sway.rules.deposits), buildings, honeyBlessed, levels, combs);
+    order = harvestOrder(shell, asDeposits(cells, sway.rules.deposits), buildings, honeyBlessed, levels, combs, woken);
     front = struckFront(shell, cells, sway.rules.far);
     worked = shellCells(shell, cells, front, state.vows, sway.slower);
     room = roomIn(shell, cells, levels, buildings, acting, combs, 0, granted, sway.rules);
@@ -187,7 +190,7 @@ function playMs(state: GameState, ms: number): GameState {
     chandleries = chandleryLevels(buildings, acting);
     edge = struckable(shell, cells);
     thinned = thinnedBy(shell, cells);
-    senders = sendersOf(shell, cells, state.session.mode === 'breather');
+    senders = sendersOf(shell, cells, state.session.mode === 'breather', woken);
   };
   // The hive's cells a husk may strike, the one it strikes first first: read afresh, since the wax moves every second.
   const byWax = (): string[] => huskOrder(shell, edge, walls, sway.rules);
@@ -388,6 +391,7 @@ function playMs(state: GameState, ms: number): GameState {
     buildingLevels,
     levels,
     map: { ...state.map, cells },
+    woken,
     walls,
     husks,
     hive: { brood, builders, nurses, champions, sworn, raising, carry, played, gained, lost, cellsTaken, cellsLost, fellAt, changes: changes.length === state.hive.changes.length ? state.hive.changes : changes.slice(-CHANGES_KEPT), deployed, buildingsLost, tally: { ...t }, reliquaries: taking },

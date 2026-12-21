@@ -4,7 +4,7 @@
  * `viewport.ts`. It works in every mode of play, and nothing here is saved
  * or dispatched: pan and zoom are never tending actions. A drag that starts
  * on a cell the map says carries (a building or site, in tending; spec 04,
- * Placement and sites) carries it instead of panning, and hands the cell it
+ * Placement and sites; else a talisman, spec 07) carries it instead of panning, and hands the cell it
  * is let go on to `onCarry`, which dispatches the move. A drag that starts
  * on a cell the map says traces (the hive's ground beside hers, in tending;
  * spec 04, The beeline) hands each cell it passes over to `trace.over`, and

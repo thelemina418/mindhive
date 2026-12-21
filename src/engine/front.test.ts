@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { advance, fallen, fallsIn, front, notches, initialState } from './engine';
 import { D } from './num';
-import { crafted, held, lastCell } from './ground.test-helper';
+import { crafted, held, lastCell, unscouted } from './ground.test-helper';
 
 describe('the front (spec 02, The simulation, step 3)', () => {
   it('finds the front: the shell’s cells beside the hive’s', () => {
@@ -42,7 +42,7 @@ describe('strike, take and recover (spec 02, The tended hive, Each step 4–6)',
   });
 
   it('with nothing scouted, stays fallen when her heart is taken, and later time gives her back no cell', () => {
-    const s = advance({ ...lastCell('propylaia'), scout: 'none' }, 1, 'focus');
+    const s = advance(unscouted(lastCell('propylaia')), 1, 'focus');
     expect(fallen(s)).toBe(true);
     const later = advance(s, 3600, 'focus');
     expect(fallen(later)).toBe(true);

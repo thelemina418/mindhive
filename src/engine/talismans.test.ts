@@ -25,7 +25,7 @@ import {
   type Planet,
 } from './engine';
 import { acted, habited } from './cadence.test-helper';
-import { broodOf, crafted, lastCell, LILITH } from './ground.test-helper';
+import { broodOf, crafted, lastCell, LILITH, unscouted } from './ground.test-helper';
 import { laying, shortOfWax } from './laying.test-helper';
 import { placed } from './saved.test-helper';
 
@@ -101,7 +101,7 @@ describe('a talisman goes back to its planet', () => {
   });
 
   it('every one at the swarm', () => {
-    const begun = acted({ ...advanceTo(lastCell(), 0), scout: 'none', habits: habited().habits, planetTime: { Sun: 2 * 3600 } }, { type: 'placeTalisman', planet: 'Sun', cell: HEART, at: 0 }, { type: 'beginFocus', habit: 'h2', minutes: null, at: 0 });
+    const begun = acted({ ...unscouted(advanceTo(lastCell(), 0)), habits: habited().habits, planetTime: { Sun: 2 * 3600 } }, { type: 'placeTalisman', planet: 'Sun', cell: HEART, at: 0 }, { type: 'beginFocus', habit: 'h2', minutes: null, at: 0 });
     const fell = acted(advanceTo(begun, 60_000), { type: 'endFocus', at: 60_000 }, { type: 'dismiss', at: 60_000 });
     expect(fell.talismans.length).toBe(1);
     const swarmed = acted(fell, { type: 'scout', shell: 'gamaliel', at: 60_000 }, { type: 'swarm', at: 60_000 });

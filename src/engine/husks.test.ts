@@ -5,6 +5,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { advance, depthOf, distance, fullShellHold, demonsOf, HEART, heartOf, hiveFront, huskEvery, huskTakes, initialState, layingNow, layOut, scaffoldPrice, shellById, startToHer, TUNING, type GameState } from './engine';
+import { unscouted } from './ground.test-helper';
 
 const LILITH = shellById('lilith');
 
@@ -115,7 +116,7 @@ describe('her husks (spec 02, Push back, Husks)', () => {
 
   it('on Propylaia, none: no walls, no husk in ten hours, and every worker makes honey', () => {
     // Nothing scouted, so the hive stays on her after her fall.
-    const s = { ...initialState(5), scout: 'none' as const };
+    const s = unscouted(initialState(5));
     expect(s.walls).toEqual({});
     const later = played(s, 10 * 3600);
     expect(later.husks.flying).toEqual([]);

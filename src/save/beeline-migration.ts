@@ -6,7 +6,7 @@
  * flagged, is its Beeline entry. A state of the wrong shape is passed on
  * for the shape check.
  */
-import { isPlain } from './shape';
+import { isPlain, renamedEntry } from './shape';
 
 /** The Grimoire's entry for the beeline before version 34. */
 export const OLD_BEELINE_ENTRY = 'Rally marker';
@@ -17,7 +17,5 @@ export function withBeeline(state: unknown): unknown {
   const { rally, ...orders } = state.orders;
   const beeline = typeof rally === 'string' ? { cells: [rally], was: 'wide' } : (orders.beeline ?? null);
   const aim = orders.aim === 'rally' ? (beeline === null ? 'wide' : 'beeline') : orders.aim;
-  const renamed = (list: unknown): unknown => (Array.isArray(list) ? list.map((c: unknown) => (c === OLD_BEELINE_ENTRY ? 'Beeline' : c)) : list);
-  const grimoire = isPlain(state.grimoire) ? { ...state.grimoire, seen: renamed(state.grimoire.seen), flagged: renamed(state.grimoire.flagged) } : state.grimoire;
-  return { ...state, orders: { ...orders, aim, beeline }, grimoire };
+  return { ...state, orders: { ...orders, aim, beeline }, grimoire: renamedEntry(state.grimoire, OLD_BEELINE_ENTRY, 'Beeline') };
 }

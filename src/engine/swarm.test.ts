@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { advanceTo, apply, fallen, goal, grimoireEntries, returnReport, initialState, layOut, maySwarm, permits, shellById, showsSwarm, swarmLine, swarmsTo, DEFAULT_ORDERS, shortestBeeline, type GameState } from './engine';
+import { advanceTo, apply, fallen, goal, grimoireEntries, returnReport, initialState, layOut, maySwarm, permits, shellById, showsSwarm, swarmAsks, swarmLine, swarmsTo, DEFAULT_ORDERS, shortestBeeline, type GameState } from './engine';
 import { acted } from './cadence.test-helper';
-import { alsoHeld, held, lastCell } from './ground.test-helper';
+import { alsoHeld, held, lastCell, unscouted } from './ground.test-helper';
 import { placed, saved, savedMore } from './saved.test-helper';
 import { D } from './num';
 
@@ -14,7 +14,7 @@ const fellFrom = (s: GameState): GameState => {
 };
 const swarmedOn = (): GameState => fellFrom(lastCell());
 /** The same fall with no shell scouted: the hive stays on fallen Lilith. */
-const fallenLilith = (): GameState => fellFrom({ ...lastCell(), scout: 'none' });
+const fallenLilith = (): GameState => fellFrom(unscouted(lastCell()));
 
 /**
  * Gamaliel standing, mid-attempt, after a defeat of Lilith: 80 minutes of
@@ -96,6 +96,18 @@ describe('swarm by hand (spec 06, Swarm)', () => {
     expect(apply(focus, { type: 'swarm', at: 15 * MIN })).toBe(focus);
     const breather = acted(scouting, { type: 'takeBreather', at: 15 * MIN });
     expect(permits(breather, { type: 'swarm' })).toEqual({ waits: 'breather' });
+  });
+
+  it('asks once from a shell that stands, naming where it flies: the highest open shell then, a fresh start on her while she is it (spec 06, Made exact by #443)', () => {
+    const s = standing();
+    expect(swarmAsks(s)).toBe('Swarm to Gamaliel · Lilith stands · no bounty');
+    expect(swarmAsks(acted(s, { type: 'scout', shell: 'lilith', at: s.clock! }))).toBe('Swarm to a fresh Lilith · Lilith stands · no bounty');
+    // On Gamaliel, the highest open shell: her fall would swarm on to Samael, a swarm by hand now starts her afresh, and says so.
+    const on = swarmedOn();
+    expect(swarmLine(on)).toBe('Swarms to Samael when Gamaliel falls');
+    expect(swarmAsks(on)).toBe('Swarm to a fresh Gamaliel · Gamaliel stands · no bounty');
+    expect(swarmAt(on).ladder.shell).toBe('gamaliel');
+    expect(swarmAsks(fallenLilith())).toBeNull();
   });
 
   it('flies to the shell scouted, Lilith again included', () => {
@@ -181,6 +193,7 @@ describe('scouting (spec 06, Between shells)', () => {
   });
 
   it('kept by hand, flies there at the fall', () => {
+    // Scouted by hand, spread: the crafted Lilith follows no defeat of Propylaia, so play can't scout her afresh.
     const s = fellFrom({ ...lastCell(), scout: 'lilith' });
     expect(s.ladder.shell).toBe('lilith');
     expect(fallen(s)).toBe(false);
@@ -192,10 +205,11 @@ describe('the Swarm line (spec 06, Guardrails)', () => {
   it('says where the hive goes and when', () => {
     const s = lastCell();
     expect(swarmLine(s)).toBe('Swarms to Gamaliel when Lilith falls');
-    expect(swarmLine({ ...s, scout: 'none' })).toBe('Stays when Lilith falls');
+    expect(swarmLine(unscouted(s))).toBe('Stays when Lilith falls');
+    // Scouted by hand, spread: the crafted Lilith follows no defeat of Propylaia, so play can't scout her afresh.
     expect(swarmLine({ ...s, scout: 'lilith' })).toBe('Swarms to a fresh Lilith when Lilith falls');
     const fell = fallenLilith();
     expect(swarmLine(fell)).toBe('Scout a shell to swarm');
-    expect(swarmLine({ ...fell, scout: 'highest' })).toBe('Swarm to Gamaliel');
+    expect(swarmLine(acted(fell, { type: 'scout', shell: 'gamaliel', at: 15 * MIN }))).toBe('Swarm to Gamaliel');
   });
 });
