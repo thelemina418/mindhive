@@ -3,15 +3,15 @@
  * hive, The plain player): a nursery, a lodge, an armoury or a chandlery on the warmest
  * free held cell that is no deposit when one is free (its bees work at its
  * cell's warmth, and it takes its cell from the workers); a nectary beside the most held deposits; ties
- * toward the rally marker while the aim is rally (ADR 0025: under any other
- * aim the marker has no effect), then by key; never the Heart or the shell's
+ * toward the beeline's next cell while the aim is the beeline (ADR 0025:
+ * under any other aim it has no effect), then by key; never the Heart or the shell's
  * heart, nor a cell a building stands or a site is marked on.
  */
-import { aimInEffect, byRally, HEART, heartOf, neighbours, rallyInEffect, shellOf, warmthAt, warmthOf, type BuildingKind, type Buildings, type Cell, type CellLevels, type GameState, type Shell, type Warmth } from '../engine/engine';
+import { aimInEffect, beelineNext, byBeeline, HEART, heartOf, neighbours, shellOf, warmthAt, warmthOf, type BuildingKind, type Buildings, type Cell, type CellLevels, type GameState, type Shell, type Warmth } from '../engine/engine';
 
 type Cells = Readonly<Record<string, Cell>>;
 
-/** A kind's rule for its site: which free held cells it may take (all when absent), ranked best first before the rally tie-break. */
+/** A kind's rule for its site: which free held cells it may take (all when absent), ranked best first before the beeline's tie-break. */
 interface Rule {
   readonly may?: (key: string) => boolean;
   readonly by: (a: string, b: string) => number;
@@ -36,12 +36,12 @@ export const RULES: Readonly<Record<BuildingKind, (shell: Shell, cells: Cells, w
 
 /**
  * Where `kind` goes by its rule on `cells` of `shell` at cell `levels`, with
- * `taken` standing or marked: the best free held cell, ties toward `rally`,
+ * `taken` standing or marked: the best free held cell, ties toward `next` (the beeline's next cell),
  * then by key; null with none.
  */
-export function siteOn(shell: Shell, cells: Cells, levels: CellLevels, taken: Buildings, kind: BuildingKind, rally: string | null): string | null {
+export function siteOn(shell: Shell, cells: Cells, levels: CellLevels, taken: Buildings, kind: BuildingKind, next: string | null): string | null {
   const { may = () => true, by } = RULES[kind](shell, cells, warmthOf(shell, cells, levels));
-  const tie = byRally(shell, rally);
+  const tie = byBeeline(shell, next);
   const heart = heartOf(shell);
   return (
     Object.keys(cells)
@@ -54,6 +54,6 @@ export function siteOn(shell: Shell, cells: Cells, levels: CellLevels, taken: Bu
 /** The buildings standing and the sites marked in `state`, as one map of cells taken. */
 export const taken = (state: GameState): Buildings => ({ ...state.sites, ...state.buildings });
 
-/** Where the plain player would place `kind` now, or null with no cell for it. Its ties go toward the rally marker only while the aim in effect is `rally`. */
+/** Where the plain player would place `kind` now, or null with no cell for it. Its ties go toward the beeline's next cell only while the aim in effect is `beeline`. */
 export const siteFor = (state: GameState, kind: BuildingKind): string | null =>
-  siteOn(shellOf(state), state.map.cells, state.levels, taken(state), kind, aimInEffect(state) === 'rally' ? rallyInEffect(state) : null);
+  siteOn(shellOf(state), state.map.cells, state.levels, taken(state), kind, aimInEffect(state) === 'beeline' ? beelineNext(state) : null);

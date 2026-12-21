@@ -23,7 +23,7 @@
  * `rowsOn` are pure.
  */
 import { useSignal, type Signal } from '@preact/signals';
-import { bees, buildersNow, championPostNow, HEART, hiveFront, kindsHeld, AIMS, rallyInEffect, shellOf, strikeOrder, strikePlanOf, type BuildingKind, type GameState, type Aim } from '../engine/engine';
+import { bees, buildersNow, championPostNow, HEART, hiveFront, kindsHeld, AIMS, beelineInEffect, shellOf, strikeOrder, strikePlanOf, type BuildingKind, type GameState, type Aim } from '../engine/engine';
 import { counts } from './marks';
 
 /** A row of the tending panel that acts on cells. */
@@ -70,9 +70,9 @@ export function byKeyboard(el: Element): boolean {
 /** How many of the front's cells an aim is said to rank first. */
 export const FIRST = 3;
 
-/** The cells `aim` ranks first on the front now: under `rally`, those nearest the marker in effect. */
+/** The cells `aim` ranks first on the front now: under `beeline`, its next cell first when the soldiers can reach it. */
 const ranksFirst = (state: GameState, aim: Aim): string[] =>
-  strikeOrder(shellOf(state), state.map.cells, { aim, rally: rallyInEffect(state), levels: state.levels }).slice(0, FIRST);
+  strikeOrder(shellOf(state), state.map.cells, { aim, beeline: beelineInEffect(state)?.cells ?? null, levels: state.levels }).slice(0, FIRST);
 
 const isAim = (word: string): word is Aim => (AIMS as readonly string[]).includes(word);
 

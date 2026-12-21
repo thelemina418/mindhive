@@ -12,7 +12,7 @@ import type { ComponentChildren } from 'preact';
 import { shellOf, SHELLS, TUNING, topLevel, type BuildingKind, type DemonKind, type GameState, type Shell, type Yield } from '../engine/engine';
 import { StrikeArrow } from './Arrows';
 import { COUNT_IN, Due, EdgeCount, HuskFlight } from './FrontMarks';
-import { Bite, ChangeRing, Demon, PencilRing, Picked, Rally, Reliquary, Traces, Walls } from './frontArt';
+import { Bite, ChangeRing, Demon, PencilRing, Picked, BeelineEnd, BeelineLine, Reliquary, Traces, Walls } from './frontArt';
 import { MAP_PLATE, type Page } from './grimoireEntries';
 import { BeeFigure, Building, Comb, Drops, fullOn, hex, HiveHeart, honeyAt, NUMBER_Y, Pips, ShellHeart, Talismans } from './mapArt';
 import { TIERS, type Caste, type Tier } from './marks';
@@ -231,8 +231,12 @@ export function marksOf(page: Page, state: GameState): readonly Mark[] {
           ),
         },
       ];
-    case 'Rally marker':
-      return [{ name: 'Rally marker', reads: 'a pennant · in dashed line while the aim is not rally', draw: <Cell hue={hue}><Rally ghost /></Cell> }];
+    case 'Beeline': {
+      const at = (k: string) => ({ x: k === 'h' ? 0 : k === 'a' ? EDGE : 2 * EDGE, y: 0 });
+      const her = (key: string, mark?: ComponentChildren) => <g key={key} transform={`translate(${at(key).x} 0)`}><Cell hue={hue}>{mark}</Cell></g>;
+      const reads = 'one line from the hive’s ground through its cells to a pennant on the last · thin and faint through a cell taken · dashed, with the pennant, while the aim is not the beeline';
+      return [{ name: 'Beeline', reads, cells: (2 * EDGE) / BOX + 1, draw: [<Cell key="h" held hue={hue} />, her('a'), her('b', <BeelineEnd ghost />), <BeelineLine key="l" ghost from="h" cells={['a', 'b']} taken={[false, false]} at={at} />] }];
+    }
     case 'Front':
       return [
         {

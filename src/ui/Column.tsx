@@ -2,7 +2,7 @@
  * The hive screen's column (#301, #322; ADR 0024, #368): one fixed column at
  * the right of the map (under it on a phone), holding the tending panel in
  * four groups, in this order: `Bees` (the caste mix), `Front` (the aim, with the
- * rally marker in it, champions, and her alarm and the walls to keep once she
+ * beeline in it, champions, and her alarm and the walls to keep once she
  * sends husks), `Build` (the propolis, the kinds, the order builders build
  * up in) and `Strength`, each under a rule and a caption; at its foot the
  * Swarm line, where the next swarm goes, with Swarm once any shell has

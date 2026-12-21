@@ -70,7 +70,7 @@ function swarmed(state: Plain, pause: Plain): unknown {
   const { queen, map, orders, habits } = state;
   if (!isShellId(shell) || !isOldVows(vows) || !isPlain(queen) || !QUEEN_POWERS.every((p) => typeof queen[p] === 'number')) return state;
   if (!isPlain(map) || typeof map.seed !== 'number' || !isPlain(orders) || !Array.isArray(habits)) return state;
-  const begun = begin({ map: { seed: map.seed }, queen: queen as unknown as Queen, orders: orders as unknown as Pick<Orders, 'aim' | 'rally'> }, shell, vowsOfOld(vows));
+  const begun = begin({ map: { seed: map.seed }, queen: queen as unknown as Queen, orders: { aim: orders.aim, beeline: null } as Pick<Orders, 'aim' | 'beeline'> }, shell, vowsOfOld(vows));
   const holding = PLANETS.filter((p) => habits.some((h: unknown) => isPlain(h) && h.archived === false && isPlanet(h.planet) && h.planet === p));
   return { ...state, ...(encode(begun as unknown as GameState) as object), ladder: { ...(state.ladder as Plain), shell }, vows, nextVows: vows, heldSinceSwarm: holding };
 }

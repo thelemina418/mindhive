@@ -326,7 +326,7 @@ describe('past Gha’agsheblah (spec 08, Choronzon and the supernal shells)', ()
     await Promise.resolve();
     app.redraw();
     expect(text(app.root.querySelector('.grimoire'))).toContain("Averse to Da'ath");
-    expect(text(app.root.querySelector('.grimoire'))).toContain('She scatters the rally marker');
+    expect(text(app.root.querySelector('.grimoire'))).toContain('She scatters the beeline');
   });
 });
 

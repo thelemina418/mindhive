@@ -128,8 +128,8 @@ describe('walls to keep (spec 04, Orders, Walls to keep)', () => {
 describe('a cell just taken (spec 02, Push back)', () => {
   /** `s` with her cell `key`, on the front, struck down by hand to a hold the soldiers take in the next second. */
   const nearly = (s: GameState, key: string): GameState => {
-    // The rally marker on it, so the soldiers strike it first.
-    const r = acted(s, { type: 'setRally', rally: key, at: 0 });
+    // A beeline of that one cell, so the soldiers strike it first.
+    const r = acted(s, { type: 'setBeeline', beeline: [key], at: 0 });
     return { ...r, map: { ...r.map, cells: { ...r.map.cells, [key]: { ...r.map.cells[key]!, hold: D(0.01) } } } };
   };
 
@@ -204,8 +204,8 @@ describe('a building on a cell she takes back (spec 04, The propolis, placement 
   it('rises again at its level when the hive retakes the cell', () => {
     const { s, key } = exposed();
     const lost = played(s, arrives(key));
-    const rallied = acted(lost, { type: 'setRally', rally: key, at: 0 });
-    const nearly = { ...rallied, map: { ...rallied.map, cells: { ...rallied.map.cells, [key]: { ...rallied.map.cells[key]!, hold: D(0.01) } } } };
+    const lined = acted(lost, { type: 'setBeeline', beeline: [key], at: 0 });
+    const nearly = { ...lined, map: { ...lined.map, cells: { ...lined.map.cells, [key]: { ...lined.map.cells[key]!, hold: D(0.01) } } } };
     const back = played(nearly, 1);
     expect(back.map.cells[key]!.side).toBe('hive');
     expect(back.buildings[key]).toBe('nursery');

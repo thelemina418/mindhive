@@ -22,7 +22,7 @@ import {
   hiveFront,
   levelIn,
   neighbours,
-  rallyInEffect,
+  beelineInEffect,
   shellOf,
   stepShare,
   TOP_LEVEL,
@@ -75,9 +75,12 @@ export interface CellReading {
   readonly reliquary: 'jelly' | 'honey' | null;
   /** Each talisman on it, its planet and points, in Tree order, the 1-point ones first (spec 07, Talismans); none on hers. */
   readonly talismans: readonly Pick<Talisman, 'planet' | 'points'>[];
-  readonly rally: boolean;
-  /** Whether the rally marker here is quiet: the aim is not rally, so it steers nothing (ADR 0025). */
-  readonly rallyQuiet: boolean;
+  /** The beeline's pennant: its last cell (spec 04, The beeline). */
+  readonly pennant: boolean;
+  /** Whether the pennant here is quiet: the aim is not the beeline, so it steers nothing (ADR 0025). */
+  readonly pennantQuiet: boolean;
+  /** Its place on the beeline, from 1, or null off it. */
+  readonly onBeeline: number | null;
   /** A cell of hers struck, or short of its hold: its traces. */
   readonly struck: Struck | null;
   /** The strike on it in hold a second: 0 on a cell not struck. */
@@ -120,6 +123,16 @@ export interface MapReading {
   readonly plan: StrikePlan | null;
   /** Each post's whole bees by caste, as the bee marks count them. */
   readonly posts: ReadonlyMap<string, Readonly<Record<Caste, number>>>;
+  /** The beeline in effect (spec 04, The beeline), or null. */
+  readonly beeline: BeelineReading | null;
+}
+
+/** The beeline as the map draws it: one line from a held cell beside its first cell (none once she holds every cell beside it) through its cells, each taken or not, and whether it is quiet (the aim is not the beeline). */
+export interface BeelineReading {
+  readonly from: string | null;
+  readonly cells: readonly string[];
+  readonly taken: readonly boolean[];
+  readonly quiet: boolean;
 }
 
 /** Whether an edge's count is written: soldiers strike across it, and fewer than may. */
@@ -153,7 +166,8 @@ export function readMap(state: GameState, still = false): MapReading {
   const front = new Set(hiveFront(state));
   const walls = new Map(frontWalls(state).map((w) => [w.key, w]));
   const struck = new Map(plan.front.map((c) => [c.key, c]));
-  const rally = rallyInEffect(state);
+  const line = beelineInEffect(state)?.cells ?? null;
+  const end = line?.at(-1) ?? null;
   const flying = shell.husks === null ? [] : state.husks.flying;
   const pace = huskPace(state);
   const champions = bees(state).champions;
@@ -193,8 +207,9 @@ export function readMap(state: GameState, still = false): MapReading {
       comb: combOf(state, key) > 0 ? combOf(state, key) : null,
       reliquary: relicOf(key),
       talismans: PLANETS.flatMap((p) => state.talismans.filter((t) => t.cell === key && t.planet === p).sort((a, b) => a.points - b.points).map(({ planet, points }) => ({ planet, points }))),
-      rally: rally === key,
-      rallyQuiet: rally === key && state.orders.aim !== 'rally',
+      pennant: end === key,
+      pennantQuiet: end === key && state.orders.aim !== 'beeline',
+      onBeeline: line === null || !line.includes(key) ? null : line.indexOf(key) + 1,
       struck: !held && (strike > 0 || hold < WHOLE) ? { strike: strike / most, recovery: (c?.recovery ?? 0) / most, hold } : null,
       strike,
       falls: steps,
@@ -217,6 +232,15 @@ export function readMap(state: GameState, still = false): MapReading {
     alarm: sends && cells[herHeart]?.side === 'shell' ? { steps: alarm(state), of: alarmTop(state), due: Math.max(0, state.husks.next) / huskPace(state) } : null,
     plan,
     posts: posted,
+    beeline:
+      line === null
+        ? null
+        : {
+            from: [...neighbours(shell, line[0]!)].sort().find((k) => cells[k]?.side === 'hive') ?? null,
+            cells: line,
+            taken: line.map((k) => cells[k]?.side === 'hive'),
+            quiet: state.orders.aim !== 'beeline',
+          },
   };
 }
 
@@ -247,7 +271,7 @@ export function spoken(state: GameState, map: MapReading, key: string): string {
   if (c.comb !== null) out.push(`comb, level ${c.comb}`);
   if (c.reliquary !== null) out.push(c.reliquary === 'jelly' ? 'reliquary, royal jelly' : 'reliquary, honey');
   if (c.talismans.length > 0) out.push(`${plural(c.talismans.length, 'talisman')}, ${c.talismans.map((t) => `${PLANET_SYMBOL[t.planet]}${t.points === 1 ? '' : ` of ${t.points} points`}`).join(' ')}`);
-  if (c.rally) out.push(c.rallyQuiet ? 'the rally marker, not aimed at' : 'the rally marker');
+  if (c.onBeeline !== null) out.push(`beeline, cell ${c.onBeeline}${c.pennant ? ', its end' : ''}${c.pennantQuiet ? ', not aimed at' : ''}`);
   if (c.struck) {
     if (c.struck.hold < WHOLE) out.push(`hold ${Math.round(c.struck.hold * 100)}%`);
     if (c.strike > 0) out.push(c.falls === null ? 'struck, holding' : `struck, falls in ${fallTimer(c.falls)}`);

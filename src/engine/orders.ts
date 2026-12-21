@@ -2,13 +2,13 @@
  * The orders (spec 04, Orders; ADR 0025): the soldiers' share's step and the
  * aim, set in tending and acting from the next played second, and the
  * readouts of the share and the aim (the caste mix's own rules are in
- * caste-mix.ts, the rally marker's in rally.ts). Pure.
+ * caste-mix.ts, the beeline's in beeline.ts). Pure.
  */
 import { depthOf } from './map';
 import { shellOf } from './shells';
 import { bees, strikes } from './hive';
 import { perSecond } from './num';
-import { aimInEffect, rallyInEffect } from './rally';
+import { aimInEffect, beelineInEffect } from './beeline';
 import { AIMS, type Aim, type GameState, type OrderReadout } from './state';
 
 /** The soldiers' share's step, in whole percent. */
@@ -19,12 +19,12 @@ export const isShare = (soldiers: number): boolean => Number.isInteger(soldiers)
 
 /**
  * Whether `setAim` would change something: an aim, and not the one set;
- * `rally` only with a marker in effect, so never with none set and never on
- * Choronzon (ADR 0025).
+ * `beeline` only with a beeline in effect, so never with none drawn and never
+ * on Choronzon (ADR 0025; spec 04, The beeline).
  */
-export const mayAim = (state: GameState, aim: Aim): boolean => AIMS.includes(aim) && aim !== state.orders.aim && (aim !== 'rally' || rallyInEffect(state) !== null);
+export const mayAim = (state: GameState, aim: Aim): boolean => AIMS.includes(aim) && aim !== state.orders.aim && (aim !== 'beeline' || beelineInEffect(state) !== null);
 
-/** `state` with the aim set. The rally marker stays where it is: under any aim but `rally` it has no effect. */
+/** `state` with the aim set. The beeline stays as drawn: under any aim but `beeline` it has no effect. */
 export const setAim = (state: GameState, aim: Aim): GameState => ({ ...state, orders: { ...state.orders, aim } });
 
 /**

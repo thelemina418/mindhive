@@ -15,13 +15,13 @@ describe('where the plain player places a nursery, a lodge or an armoury', () =>
   // The hive holds the Heart's three cells on the map and 2,0, further out; 1,0 is a ×4 deposit.
   const ground = (): GameState => crafted({ '2,0': { side: 'hive', hold: D(100), yield: 1 }, '1,0': { yield: 4 } });
 
-  it('takes the warmest free plain cell, ties toward the rally marker, then by key', () => {
+  it('takes the warmest free plain cell, ties toward the beeline’s next cell, then by key', () => {
     for (const kind of ['nursery', 'lodge', 'armoury'] as const) {
       // 0,1 and 1,-1 lie beside the Heart and tie by warmth; 2,0 is a cell further out.
       expect(siteFor(ground(), kind), kind).toBe('0,1');
       expect(siteFor({ ...ground(), buildings: { '0,1': 'nursery' } }, kind), kind).toBe('1,-1');
       // From 2,-2 along the ground, 1,-1 is the nearer of the two.
-      expect(siteFor(acted(ground(), { type: 'setRally', rally: '2,-2', at: 0 }), kind), kind).toBe('1,-1');
+      expect(siteFor(acted(ground(), { type: 'setBeeline', beeline: ['2,-2'], at: 0 }), kind), kind).toBe('1,-1');
     }
   });
 

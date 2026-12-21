@@ -107,8 +107,8 @@ describe('moving and taking down (spec 04, The tended hive, The propolis, placem
 
 describe('raising (spec 04, The tended hive, The propolis, placement and sites)', () => {
   it('raises a site on her ground in the step its ground is taken, waiting for no honey', () => {
-    // 2,0 held at a hold of 1, set by hand, the rally marker on it: the hive's first soldiers take it in its first second.
-    const s = { ...acted(placed(crafted({ '2,0': { hold: D(1) } }, 20), [['armoury', '2,0']]), { type: 'setRally', rally: '2,0', at: 0 }), honey: D(0) };
+    // 2,0 held at a hold of 1, set by hand, a beeline of that one cell: the hive's first soldiers take it in its first second.
+    const s = { ...acted(placed(crafted({ '2,0': { hold: D(1) } }, 20), [['armoury', '2,0']]), { type: 'setBeeline', beeline: ['2,0'], at: 0 }), honey: D(0) };
     const one = advance(s, 1, 'focus');
     expect(one.map.cells['2,0']!.side).toBe('hive');
     expect(one.buildings).toEqual({ '2,0': 'armoury' });

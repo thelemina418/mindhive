@@ -59,11 +59,22 @@ export type ByKind = Readonly<Record<BuildingKind, number>>;
 /** None of any kind. */
 export const NO_KINDS: ByKind = { nursery: 0, lodge: 0, armoury: 0, chandlery: 0, nectary: 0 };
 
-/** The aim (GLOSSARY.md, Aim; ADR 0025): which front cells the soldiers strike first. `rally` is the front nearest the rally marker. */
-export type Aim = 'wide' | 'deposits' | 'heart' | 'rally';
+/** The aim (GLOSSARY.md, Aim; ADR 0025): which front cells the soldiers strike first. `beeline` is the beeline's next cell (spec 04, The beeline). */
+export type Aim = 'wide' | 'deposits' | 'heart' | 'beeline';
 
 /** The aims, in the order the Front group offers them. */
-export const AIMS: readonly Aim[] = ['wide', 'deposits', 'heart', 'rally'];
+export const AIMS: readonly Aim[] = ['wide', 'deposits', 'heart', 'beeline'];
+
+/**
+ * The beeline (GLOSSARY.md, Beeline; spec 04, The beeline): a chain of her
+ * cells, each beside the one before, the first beside the hive's ground as
+ * drawn, taken in order up to and including the last; and the aim it was
+ * drawn over, which the aim goes back to when it is done.
+ */
+export interface Beeline {
+  readonly cells: readonly string[];
+  readonly was: Exclude<Aim, 'beeline'>;
+}
 
 /** The two castes the player sets a number for (spec 04, The tended hive, Orders): every other bee is a worker or a soldier. */
 export type Kept = 'nurses' | 'builders';
@@ -76,8 +87,7 @@ export type Want = number | 'all';
 
 /**
  * The orders (spec 04, The tended hive, Orders): the caste mix, the aim and
- * the rally marker (a cell's key or null; it steers only while the aim is
- * `rally`). The caste mix is the soldiers'
+ * the beeline (or null; it steers only while the aim is `beeline`). The caste mix is the soldiers'
  * share of the workers and soldiers together in whole percent (0 to 100 in
  * steps of 5), kept to every second; `onlyUsable`, never more soldiers than the
  * front can use; what the nurses and the builders want of the new bees; and
@@ -94,7 +104,7 @@ export interface Orders {
   readonly builders: Want;
   readonly first: Kept;
   readonly aim: Aim;
-  readonly rally: string | null;
+  readonly beeline: Beeline | null;
   readonly buildUp: readonly string[];
   readonly train: boolean;
   readonly keep: Want;
@@ -107,11 +117,11 @@ export interface OrderReadout {
   readonly effect: string | null;
 }
 
-/** A new attempt's orders, as played: the soldiers' share `TUNING.castes.soldiers` kept to what the front can use, nurses first, both kept castes at all their room, the aim `wide`, no rally marker, nothing in the build-up order, the champions' training on, and every wall a cell can hold kept. */
-export const DEFAULT_ORDERS: Orders = { soldiers: Math.round(TUNING.castes.soldiers * 100), onlyUsable: true, nurses: 'all', builders: 'all', first: 'nurses', aim: 'wide', rally: null, buildUp: [], train: true, keep: 'all' };
+/** A new attempt's orders, as played: the soldiers' share `TUNING.castes.soldiers` kept to what the front can use, nurses first, both kept castes at all their room, the aim `wide`, no beeline, nothing in the build-up order, the champions' training on, and every wall a cell can hold kept. */
+export const DEFAULT_ORDERS: Orders = { soldiers: Math.round(TUNING.castes.soldiers * 100), onlyUsable: true, nurses: 'all', builders: 'all', first: 'nurses', aim: 'wide', beeline: null, buildUp: [], train: true, keep: 'all' };
 
-/** `orders` with no rally marker: an aim of `rally` goes back to `wide` with it (ADR 0025), any other aim stays. */
-export const unmarked = (orders: Orders): Orders => ({ ...orders, rally: null, aim: orders.aim === 'rally' ? 'wide' : orders.aim });
+/** `orders` with no beeline: an aim of `beeline` goes back to the aim it was drawn over (spec 04, The beeline), any other aim stays. */
+export const unlined = (orders: Orders): Orders => ({ ...orders, beeline: null, aim: orders.aim === 'beeline' ? (orders.beeline?.was ?? 'wide') : orders.aim });
 
 /** A held cell's wax (spec 02, The tended hive, Push back): the wax in its walls, filled from the innermost out, and how many of its walls have a scaffold. */
 export interface Walls {

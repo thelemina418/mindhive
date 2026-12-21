@@ -83,7 +83,7 @@ describe('pointing at a cell with a mouse (#302)', () => {
     expect(cells[cells.length - 1]!.compareDocumentPosition(ring) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(ring.getAttribute('aria-hidden')).toBe('true');
     // The ring carries none of the cells' data, and the cell stays where it was: nothing is drawn twice or lifted.
-    expect(ring.querySelector('[data-cell], [data-building], [data-rally], [data-struck]')).toBeNull();
+    expect(ring.querySelector('[data-cell], [data-building], [data-beeline-end], [data-struck]')).toBeNull();
     expect(cell(root, '1,0').getAttribute('transform')).toBe(before);
     // It is not the selected cell's full outline.
     expect(root.querySelector('svg.map .picked')).toBeNull();

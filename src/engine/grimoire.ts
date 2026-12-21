@@ -25,12 +25,12 @@ import { SHELLS, shellAt, LAST_NAMED, type Shell } from './shells';
 import type { GameState } from './state';
 
 /** The concepts the Grimoire holds, in its order; the Opening is its first entry. */
-export const CONCEPTS = ['Opening', 'Heart', 'Cell', 'Warmth', 'Bee', 'Caste', 'Order', 'Aim', 'Rally marker', 'Front', 'Harry', 'Stall', 'Deposit', 'Honey', 'Building', 'Nursery', 'Lodge', 'Armoury', 'Chandlery', 'Comb', 'Nectary', 'Nurse', 'Champion', 'Placement', 'Site', 'Deployment', 'Propolis', 'Strength', 'Foragers', 'Craft', 'Brood', 'Stingers', 'Wax processing', 'Wax', 'Husk', 'Shell', 'Demon', 'Vepar', 'Amdusias', 'Valefor', 'Focalor', 'Halphas', 'Raum', 'Vinea', 'Propylaia', 'Lilith', 'Gamaliel', 'Samael', "A'arab Zaraq", 'Thagirion', 'Golachab', "Gha'agsheblah", 'Choronzon', 'Satariel', 'Ghagiel', 'Thaumiel', 'Numbered shells', 'Ladder', 'Royal jelly', 'Bounty', 'Reliquary', 'Completion', 'Swarm', 'Scout', 'Kit', 'Queen power', 'Vow', 'Virtue', 'Achievement', 'Focus session', 'Breather', 'Habit', 'Planet level', 'Blessing', 'Talisman'] as const;
+export const CONCEPTS = ['Opening', 'Heart', 'Cell', 'Warmth', 'Bee', 'Caste', 'Order', 'Aim', 'Beeline', 'Front', 'Harry', 'Stall', 'Deposit', 'Honey', 'Building', 'Nursery', 'Lodge', 'Armoury', 'Chandlery', 'Comb', 'Nectary', 'Nurse', 'Champion', 'Placement', 'Site', 'Deployment', 'Propolis', 'Strength', 'Foragers', 'Craft', 'Brood', 'Stingers', 'Wax processing', 'Wax', 'Husk', 'Shell', 'Demon', 'Vepar', 'Amdusias', 'Valefor', 'Focalor', 'Halphas', 'Raum', 'Vinea', 'Propylaia', 'Lilith', 'Gamaliel', 'Samael', "A'arab Zaraq", 'Thagirion', 'Golachab', "Gha'agsheblah", 'Choronzon', 'Satariel', 'Ghagiel', 'Thaumiel', 'Numbered shells', 'Ladder', 'Royal jelly', 'Bounty', 'Reliquary', 'Completion', 'Swarm', 'Scout', 'Kit', 'Queen power', 'Vow', 'Virtue', 'Achievement', 'Focus session', 'Breather', 'Habit', 'Planet level', 'Blessing', 'Talisman'] as const;
 
 export type Concept = (typeof CONCEPTS)[number];
 
 /** The concepts a flag marks: those whose first appearance the state does not keep. */
-export const FLAGGED = ['Stall', 'Deposit', 'Rally marker', 'Swarm', 'Harry'] as const satisfies readonly Concept[];
+export const FLAGGED = ['Stall', 'Deposit', 'Beeline', 'Swarm', 'Harry'] as const satisfies readonly Concept[];
 
 export type Flagged = (typeof FLAGGED)[number];
 
@@ -55,8 +55,8 @@ const FLAGS: Readonly<Record<Flagged, (state: GameState) => boolean>> = {
   Stall: (s) => frontWord(s) === 'Stalled',
   // A held deposit can be lost back to the shell, so its first hold is flagged.
   Deposit: holdsDeposit,
-  // Set in tending and clearable before time passes, so `setRally` flags it too.
-  'Rally marker': (s) => s.orders.rally !== null,
+  // Drawn in tending and clearable before time passes, so `setBeeline` flags it too.
+  Beeline: (s) => s.orders.beeline !== null,
   // A swarm leaves nothing of itself in the state, so the first is flagged by the swarm alone (`arrive`, through `flagNow`); time passing never flags it.
   Swarm: () => false,
   // Soldiers harry only while the front has no room for them, so the first second they do is flagged, from the hive's own tally of it.
@@ -143,7 +143,7 @@ const APPEARS: Readonly<Record<Exclude<Concept, WithBuildings | WithStrength>, (
   Bounty: (s) => s.ladder.defeats.length > 0,
   Stall: flagged('Stall'),
   Deposit: flagged('Deposit'),
-  'Rally marker': flagged('Rally marker'),
+  Beeline: flagged('Beeline'),
   // Honey has been made once there is any, or a building stands or has deployed.
   Honey: (s) => gt(s.honey, ZERO) || total(s.hive.deployed) > 0 || Object.keys(s.buildings).length > 0,
   'Focus session': (s) => s.session.mode === 'focus' || s.history.some((e) => e.kind === 'session'),

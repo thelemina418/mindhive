@@ -87,14 +87,14 @@ describe('bees counted like change (spec 02, Bees)', () => {
     expect(stack('1,0', { ...NO_BEES, worker: 3 }, false)[0]!.size).toBe(1);
   });
 
-  it('stands a cell’s bees beside a site or the rally marker as beside a building', () => {
+  it('stands a cell’s bees beside a site or the beeline’s pennant as beside a building', () => {
     const s = initialState(3, 'lilith');
     const post = [...counts(s)].find(([k, c]) => k !== HEART && c.worker + c.builder + c.soldier > 0)![0];
     const plain = settle(null, s, 0).marks.filter((m) => m.post === post);
     const sited = settle(null, { ...s, sites: { [post]: 'armoury' } }, 0).marks.filter((m) => m.post === post);
     expect(Math.min(...plain.map((m) => m.slot.x))).toBeLessThan(2.6);
     for (const m of sited) expect(m.slot.x).toBeGreaterThan(2.6);
-    for (const m of settle(null, { ...s, orders: { ...s.orders, rally: post } }, 0).marks.filter((m) => m.post === post)) expect(m.slot.x).toBeGreaterThan(2.6);
+    for (const m of settle(null, { ...s, orders: { ...s.orders, beeline: { cells: [post], was: 'wide' } } }, 0).marks.filter((m) => m.post === post)) expect(m.slot.x).toBeGreaterThan(2.6);
   });
 
   it('stacks three to a row, like dice pips, inside its cell', () => {

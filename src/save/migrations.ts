@@ -1,6 +1,7 @@
 import { begin, bounty, carriedDeedsOn, carriedOn, CONCEPTS, FLAGGED, groundOf, heartOf, initialState, isPlanet, isShellId, layOut, NO_QUEEN, QUEEN_POWERS, shellById, type Deeds, type GameState, type Orders, type Queen } from '../engine/engine';
 import { D } from '../engine/num';
 import { encode } from './codec';
+import { OLD_BEELINE_ENTRY, withBeeline } from './beeline-migration';
 import { withCombs } from './combs-migration';
 import { OLD_DEMON_ENTRY, withDemons } from './demons-migration';
 import { withScout } from './scout-migration';
@@ -8,7 +9,6 @@ import { isOldVows, vowsOfOld, withVigil } from './vigil-migration';
 import { deedsFit, isPlain } from './shape';
 
 /** The save's envelope and how an older one is brought up to the current version: the migrations, one per version. */
-
 /**
  * What is written to storage and exported, as JSON. `format` tells the
  * rewrite's saves from the game as built's, whose envelopes had none (ADR
@@ -29,7 +29,7 @@ export interface SaveBlob {
 export const FORMAT = 'hive';
 
 /** The version a save is written at. Bump it, and add a migration, whenever the saved state's shape changes in a way old saves cannot load. */
-export const SAVE_VERSION = 33;
+export const SAVE_VERSION = 34;
 
 /**
  * Migrations, keyed by the version they upgrade from: `MIGRATIONS[n]` turns a
@@ -114,14 +114,14 @@ export const MIGRATIONS: Readonly<Record<number, (blob: SaveBlob) => SaveBlob>> 
   31: (blob) => ({ ...blob, version: 32, state: isPlain(blob.state) && isPlain(blob.state.hive) ? { ...blob.state, hive: { ...blob.state.hive, sworn: typeof blob.state.hive.sworn === 'number' ? blob.state.hive.sworn : 0 } } : blob.state }),
   // 33 brings the demons' names (#454): the Grimoire's entry for them read under its old name is its Demon entry (`withDemons`).
   32: (blob) => ({ ...blob, version: 33, state: withDemons(blob.state) }),
+  // 34 replaces the rally marker with the beeline (spec 04, The beeline; #455): a marker set is a beeline of that one cell (`withBeeline`).
+  33: (blob) => ({ ...blob, version: 34, state: withBeeline(blob.state) }),
 };
 
 /** The order's choices before version 23, when it was the push. */
 const OLD_PUSHES: readonly unknown[] = ['wide', 'deposits', 'heart'];
-
 /** The Grimoire's entry for the order before version 23. */
 const OLD_AIM_ENTRY = 'Push';
-
 /** The Grimoire's entry for propolis before version 26 (`withCombs` renames it). */
 const OLD_PROPOLIS_ENTRY = 'Allowance';
 
@@ -193,8 +193,8 @@ function withTally(state: unknown): unknown {
  *
  * Mid-attempt, the attempt on the shell attempted begins again as leaving
  * the bivouac begins one: the same seed, the Queen's brood and honey, the
- * attempt's own vows, a new caste mix with the push (the aim, from version 23) and the rally
- * marker kept; and the plate is owed. In the bivouac the choice is kept and the
+ * attempt's own vows, a new caste mix with the push (the aim, from version 23) kept
+ * and the rally marker cleared, as the swarm clears the beeline (#455); and the plate is owed. In the bivouac the choice is kept and the
  * attempt cleared as the swarm clears it, with no plate.
  *
  * Either way a session's or report's start is dropped (it counted an
@@ -218,19 +218,18 @@ function begunAgain(state: unknown): unknown {
   if (!isPlain(state) || !isPlain(state.ladder) || !isPlain(state.map) || !isPlain(state.orders)) return state;
   const { shell } = state.ladder;
   const { seed } = state.map;
-  // The push, or the aim on a state written with the engine's orders of version 23 on.
-  const { rally } = state.orders;
+  // The push, or the aim on a state written with the engine's orders of version 23 on. The swarm clears a rally marker, as it clears the beeline (#455).
   const push = state.orders.push ?? state.orders.aim;
   const queen = state.queen;
   const vows: unknown = state.vows;
   if (!isShellId(shell) || typeof seed !== 'number' || !isPlain(queen) || !QUEEN_POWERS.every((p) => typeof queen[p] === 'number')) return state;
-  if (!isOldVows(vows) || ![...OLD_PUSHES, 'rally'].includes(push) || !(rally === null || typeof rally === 'string')) return state;
-  const held = { map: { seed }, queen: queen as unknown as Queen, orders: { aim: push, rally } as Pick<Orders, 'aim' | 'rally'> };
+  if (!isOldVows(vows) || ![...OLD_PUSHES, 'rally', 'beeline'].includes(push)) return state;
+  const held = { map: { seed }, queen: queen as unknown as Queen, orders: { aim: push, beeline: null } as Pick<Orders, 'aim' | 'beeline'> };
   const inBivouac = isPlain(state.bivouac);
   // In the bivouac the attempt is cleared as the swarm clears it: no Queen's brood or honey, no vows, no Temenos mark, until leaving.
   const begun = begin(inBivouac ? { ...held, queen: NO_QUEEN } : held, shell, inBivouac ? {} : vowsOfOld(vows));
   const known = (list: unknown, among: readonly string[]): unknown => (Array.isArray(list) ? list.filter((c) => among.includes(c)) : list);
-  const grimoire = isPlain(state.grimoire) ? { ...state.grimoire, seen: known(state.grimoire.seen, [...CONCEPTS, OLD_AIM_ENTRY, OLD_PROPOLIS_ENTRY, OLD_DEMON_ENTRY]), flagged: known(state.grimoire.flagged, FLAGGED) } : state.grimoire;
+  const grimoire = isPlain(state.grimoire) ? { ...state.grimoire, seen: known(state.grimoire.seen, [...CONCEPTS, OLD_AIM_ENTRY, OLD_PROPOLIS_ENTRY, OLD_DEMON_ENTRY, OLD_BEELINE_ENTRY]), flagged: known(state.grimoire.flagged, [...FLAGGED, OLD_BEELINE_ENTRY]) } : state.grimoire;
   // A session's start is null with none kept; a report's is absent, as on a report from an older save.
   const session = isPlain(state.session) ? { ...state.session, from: null } : state.session;
   const report = isPlain(state.report) ? (({ from: _, ...rest }) => rest)(state.report) : state.report;

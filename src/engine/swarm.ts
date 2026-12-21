@@ -18,7 +18,7 @@ import { landKit } from './kit';
 import { begunWithVirtues } from './regnum';
 import { add, D } from './num';
 import { flagNow } from './grimoire';
-import { attempt, DEFAULT_ORDERS, unmarked, type AttemptField, type Defeat, type GameState, type Orders, type Queen, type Scout, type Vows } from './state';
+import { attempt, DEFAULT_ORDERS, unlined, type AttemptField, type Defeat, type GameState, type Orders, type Queen, type Scout, type Vows } from './state';
 
 /**
  * Whether Swarm is offered by hand, its cadence aside: any defeat recorded.
@@ -80,26 +80,23 @@ export function swarmLine(state: GameState): string {
 /** The seed of the next attempt's layout, derived purely from the last: the first roll of its generator. */
 export const nextSeed = (seed: number): number => toSeed(rolls(seed)() * 2 ** 32);
 
-/** `orders` with the rally marker cleared when its cell is not on `cells`, and an aim of `rally` with it (`unmarked`). */
-export const rallyOn = (orders: Orders, cells: GameState['map']['cells']): Orders => (orders.rally !== null && !Object.hasOwn(cells, orders.rally) ? unmarked(orders) : orders);
-
 /**
  * What an attempt on `shell` under `vows` begins with, laid out from
  * `state`'s seed (spec 06, Swarm): a new attempt (`attempt`) of Fecund's
  * brood, Ascesis's smaller; Viaticum's honey beside its own; a new
- * attempt's caste mix, the aim and the rally marker kept (a marker off the
- * new ground cleared); and Temenos's mark, unspent, if she holds it. The
+ * attempt's caste mix, the aim kept, and the beeline cleared (spec 04, The
+ * beeline), an aim of `beeline` going back to the aim it was drawn over; and Temenos's mark, unspent, if she holds it. The
  * swarm begins one, and so does a save whose attempt was in progress when
  * the tended hive arrived (#350).
  */
-export function begin(state: { readonly map: Pick<GameState['map'], 'seed'>; readonly queen: Queen; readonly orders: Pick<Orders, 'aim' | 'rally'> }, shell: ShellId, vows: Vows): Pick<GameState, AttemptField | 'orders'> {
+export function begin(state: { readonly map: Pick<GameState['map'], 'seed'>; readonly queen: Queen; readonly orders: Pick<Orders, 'aim' | 'beeline'> }, shell: ShellId, vows: Vows): Pick<GameState, AttemptField | 'orders'> {
   const { queen } = state;
   const begun = attempt(state.map.seed, shell, startingBrood(queen) * vowBrood(vows));
   return {
     ...begun,
     honey: add(begun.honey, D(startingHoney(queen))),
-    // The caste mix starts as a new attempt's (spec 04, The tended hive, Orders); the aim and the rally marker are kept.
-    orders: rallyOn({ ...DEFAULT_ORDERS, aim: state.orders.aim, rally: state.orders.rally }, begun.map.cells),
+    // The caste mix starts as a new attempt's (spec 04, The tended hive, Orders); the aim is kept, the beeline cleared.
+    orders: unlined({ ...DEFAULT_ORDERS, aim: state.orders.aim, beeline: state.orders.beeline }),
     temenos: queen.temenos > 0 ? 'unspent' : 'none',
   };
 }

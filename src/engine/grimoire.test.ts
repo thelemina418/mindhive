@@ -113,8 +113,8 @@ describe('the Grimoire’s entries (spec 03, Grimoire)', () => {
   });
 
   it('lists Deposit from the second one is first held', () => {
-    // The ground set by hand: 1,1 held, and beside it her ×4 deposit 1,2 brought down to a hold of 1 under the rally marker, which the soldiers take in the first second.
-    const s = acted(advanceTo(crafted({ '1,1': { side: 'hive' }, '1,2': { hold: D(1) } }), 0), { type: 'setRally', rally: '1,2', at: 0 }, { type: 'beginFocus', habit: null, minutes: null, at: 0 });
+    // The ground set by hand: 1,1 held, and beside it her ×4 deposit 1,2 brought down to a hold of 1 at the end of a beeline of that one cell, which the soldiers take in the first second.
+    const s = acted(advanceTo(crafted({ '1,1': { side: 'hive' }, '1,2': { hold: D(1) } }), 0), { type: 'setBeeline', beeline: ['1,2'], at: 0 }, { type: 'beginFocus', habit: null, minutes: null, at: 0 });
     expect(listed(s)).not.toContain('Deposit');
     const taken = advanceTo(s, 1000);
     expect(taken.map.cells['1,2']!.side).toBe('hive');

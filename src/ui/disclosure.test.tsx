@@ -143,7 +143,7 @@ describe('the first screen (spec 03, Disclosure)', () => {
       'wide',
       'deposits',
       'heart',
-      'rally',
+      'beeline',
     ]);
     for (const g of orders) g.remove();
     expect(lines(root)).toEqual([

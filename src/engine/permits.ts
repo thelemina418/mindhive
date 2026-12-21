@@ -13,7 +13,7 @@ import { showsBeganAgain } from './began-again';
 import { mayRead } from './grimoire';
 import { mayAim } from './orders';
 import { mayOnlyUsable, mayCastes, mayFirst, mayMoveBees, mayWant } from './caste-mix';
-import { mayRally } from './rally';
+import { mayBeeline } from './beeline';
 import { mayMove, mayPlace, mayTakeDown } from './placement';
 import { mayBuyLevel, mayBuyPropolis } from './buying';
 import { mayOrderLevel, mayUnorderLevel } from './build-up';
@@ -98,7 +98,7 @@ const RULES: { readonly [T in Action['type']]: Rule<T> } = {
   setFirst: { waits: TENDING, legal: (s, a) => mayFirst(s, a.caste) },
   moveBees: { waits: TENDING, legal: (s, a) => mayMoveBees(s, a.caste, a.bees) },
   setAim: { waits: TENDING, legal: (s, a) => mayAim(s, a.aim) },
-  setRally: { waits: TENDING, legal: (s, a) => mayRally(s, a.rally) },
+  setBeeline: { waits: TENDING, legal: (s, a) => mayBeeline(s, a.beeline) },
   place: { waits: TENDING, legal: (s, a) => mayPlace(s, a.kind, a.cell) },
   moveBuilding: { waits: TENDING, legal: (s, a) => mayMove(s, a.from, a.to) },
   takeDown: { waits: TENDING, legal: (s, a) => mayTakeDown(s, a.cell) },

@@ -13,9 +13,9 @@ const old = ({ nursery }: GameState['hive']['deployed']) => ({ comb: nursery, fo
 const v10 = (state: GameState) => {
   const from = state.session.from && { ...state.session.from, deployed: old(state.session.from.deployed), buildingsLost: old(state.session.from.buildingsLost) };
   const { builders: _, nurses: __, ...hive } = state.hive;
-  const { soldiers, aim: push, rally } = state.orders;
+  const { soldiers, aim: push, beeline } = state.orders;
   const { levels: ___, ...rest } = state;
-  const kept = { ...rest, orders: { soldiers, push, rally }, hive: { ...hive, soldierBrood: 0, deployed: old(state.hive.deployed), buildingsLost: old(state.hive.buildingsLost) }, session: { ...state.session, from } };
+  const kept = { ...rest, orders: { soldiers, push, rally: beeline?.cells[0] ?? null }, hive: { ...hive, soldierBrood: 0, deployed: old(state.hive.deployed), buildingsLost: old(state.hive.buildingsLost) }, session: { ...state.session, from } };
   return JSON.stringify({ format: 'hive', version: 10, revision: 1, savedAt: 0, state: encode(kept) });
 };
 

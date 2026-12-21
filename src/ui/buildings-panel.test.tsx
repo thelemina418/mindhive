@@ -162,7 +162,7 @@ describe('the Build group (spec 04, The tended hive; #368)', () => {
     expect(marks(app.root)).toEqual([]);
     expect(inspector(app.root)[0]).toMatch(/^Armoury site · 1 propolis · \S+ · depth \d+ · waits for its ground$/);
     const actions = [...app.root.querySelectorAll('[aria-label="Inspector"] button')].map((b) => text(b));
-    expect(actions).toEqual(['Rally', 'Move', 'Take down']);
+    expect(actions).toEqual(['Beeline', 'Move', 'Take down']);
   });
 
   it('shows each kind’s mark on its cell, a shape of its own, and its line in the Inspector with its level', () => {

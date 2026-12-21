@@ -5,9 +5,11 @@
  * are the Bees group's grammar (`MarkRow`):
  *
  *   Aim        one row of four choices, the one in effect filled: wide,
- *              deposits, heart, and rally with the pennant. Rally cannot be
- *              chosen with no marker in effect (none set, or on Choronzon);
- *              the marker itself is set from the map, through the Inspector.
+ *              deposits, heart, and beeline with the pennant. Beeline cannot
+ *              be chosen with none in effect (none drawn, or on Choronzon);
+ *              the beeline itself is drawn on the map, through the Inspector
+ *              or by a drag. A beeline drawn reads in the row's name
+ *              (`… · Beeline · 6 cells · 2 taken · ends at depth 9`).
  *              Pointing at a choice rings the cells it would rank first.
  *   Champions  once an armoury has room (`champions`): the star, a bar of
  *              those held against their room, the button that trains one
@@ -27,7 +29,7 @@
  * is one word where its choices were, and `every` and the training stay as
  * plain marks while they are on.
  */
-import { aimInEffect, AIMS, alarmReadout, bees, championsReadout, frontWord, keepReadout, ordersReadout, permits, room, showsChampions, waitsFor, wallsCapNow, type Action, type GameState, type Intent } from '../engine/engine';
+import { aimInEffect, AIMS, alarmReadout, beelineReadout, bees, championsReadout, frontWord, keepReadout, ordersReadout, permits, room, showsChampions, waitsFor, wallsCapNow, type Action, type GameState, type Intent } from '../engine/engine';
 import { D, fmt } from '../engine/num';
 import { HoneyMark } from './buildArt';
 import { CasteMark } from './CasteMark';
@@ -75,17 +77,20 @@ function AimRow({ state: s, send }: { state: GameState; send: (intent: Intent) =
   // The choices wait, as every order does, for the end of focus or a breather.
   const waits = waitsFor(s, 'setAim') !== null;
   const inEffect = aimInEffect(s);
+  // A beeline drawn reads beside the aim, in the row's name (spec 04, The beeline).
+  const b = beelineReadout(s);
+  const beeline = b.effect === null ? '' : ` · ${b.name} · ${b.value} · ${b.effect}`;
   return (
     <div class="mark-row aim-row" {...ring('aim')}>
       <span class="mark">
         <CasteMark mark="soldier" />
       </span>
       <span class="name">{r.name}</span>
-      <span class="choice" role="group" aria-label={`${r.name} · ${r.value} · ${r.effect}`}>
+      <span class="choice" role="group" aria-label={`${r.name} · ${r.value} · ${r.effect}${beeline}`}>
         {inSession(s) && (
           // In a session the aim is read, not chosen: the one in effect, in its words.
           <b class="set" aria-hidden="true">
-            {inEffect === 'rally' && <Pennant />}
+            {inEffect === 'beeline' && <Pennant />}
             {inEffect}
           </b>
         )}
@@ -94,9 +99,9 @@ function AimRow({ state: s, send }: { state: GameState; send: (intent: Intent) =
             const intent: Intent = { type: 'setAim', aim };
             const chosen = inEffect === aim;
             return (
-              // Each word names itself too: pointing at one rings the cells it would rank first. Rally with no marker in effect is unavailable, in its place.
+              // Each word names itself too: pointing at one rings the cells it would rank first. Beeline with none in effect is unavailable, in its place.
               <button key={aim} type="button" aria-pressed={chosen} disabled={waits || (!chosen && permits(s, intent) !== true)} onClick={() => permits(s, intent) === true && send(intent)} {...ring(`aim:${aim}`)}>
-                {aim === 'rally' && <Pennant />}
+                {aim === 'beeline' && <Pennant />}
                 {aim}
               </button>
             );

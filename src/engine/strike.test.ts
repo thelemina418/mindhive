@@ -60,7 +60,7 @@ describe('the strike across edges (spec 02, The tended hive, Each step 4)', () =
   });
 });
 
-describe('the aim and the rally marker (spec 04, The tended hive, Orders)', () => {
+describe('the aim and the beeline (spec 04, The tended hive, Orders; The beeline)', () => {
   const lead = (s: GameState): string | null => strikePlanOf(s).lead;
   const aimed = (aim: 'heart' | 'deposits'): GameState => acted(propylaia(100), { type: 'setAim', aim, at: 0 });
 
@@ -78,19 +78,19 @@ describe('the aim and the rally marker (spec 04, The tended hive, Orders)', () =
     expect(lead(aimed('deposits'))).toBe('2,-1');
   });
 
-  it('with a rally marker on her ground, points first at the front nearest it', () => {
-    const s = acted(propylaia(100), { type: 'setRally', rally: '0,2', at: 0 });
+  it('with a beeline drawn, points first at its next cell', () => {
+    const s = acted(propylaia(100), { type: 'setBeeline', beeline: ['0,2'], at: 0 });
     expect(lead(s)).toBe('0,2');
     expect(Object.keys(strikes(s))[0]).toBe('0,2');
   });
 
-  it('takes a rally marker only on her ground, and clears it when its cell is taken', () => {
+  it('takes a beeline only on her ground, and clears it when its last cell is taken', () => {
     const s = initialState(5);
-    expect(() => acted(s, { type: 'setRally', rally: '1,0', at: 0 })).toThrow();
-    const marked = acted(s, { type: 'setRally', rally: '1,1', at: 0 });
+    expect(() => acted(s, { type: 'setBeeline', beeline: ['1,0'], at: 0 })).toThrow();
+    const marked = acted(s, { type: 'setBeeline', beeline: ['1,1'], at: 0 });
     const taken = advance({ ...marked, map: { ...marked.map, cells: { ...marked.map.cells, '1,1': { ...marked.map.cells['1,1']!, hold: marked.map.cells['1,1']!.hold.mul(0).add(1) } } } }, 1, 'focus');
     expect(taken.map.cells['1,1']!.side).toBe('hive');
-    expect(taken.orders.rally).toBeNull();
+    expect(taken.orders.beeline).toBeNull();
   });
 });
 

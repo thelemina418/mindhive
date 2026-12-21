@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { advanceTo, apply, fallen, goal, grimoireEntries, returnReport, initialState, layOut, maySwarm, permits, shellById, showsSwarm, swarmLine, swarmsTo, DEFAULT_ORDERS, type GameState } from './engine';
+import { advanceTo, apply, fallen, goal, grimoireEntries, returnReport, initialState, layOut, maySwarm, permits, shellById, showsSwarm, swarmLine, swarmsTo, DEFAULT_ORDERS, shortestBeeline, type GameState } from './engine';
 import { acted } from './cadence.test-helper';
 import { alsoHeld, held, lastCell } from './ground.test-helper';
 import { placed, saved, savedMore } from './saved.test-helper';
@@ -21,7 +21,7 @@ const fallenLilith = (): GameState => fellFrom({ ...lastCell(), scout: 'none' })
  * Lilith's play (her map serves; only the shell named changes nothing here
  * but what the swarm reads), honey saved, a level of stingers and two points
  * bought, a nursery standing, an armoury standing with a level ordered and a
- * champion trained, a lodge site marked, the orders changed and a rally marker set, its held cells built
+ * champion trained, a lodge site marked, the orders changed and a beeline drawn to 9,0 over the aim heart, its held cells built
  * up. The defeat is spread over the state: no play reaches a second shell cheaply; so is 2,0, held
  * by hand, since the hive takes no ground in that time now (#340).
  */
@@ -35,9 +35,9 @@ function standing(): GameState {
     { type: 'buyLevel', kind: 'stingers', at },
     { type: 'setCastes', soldiers: 50, at },
     { type: 'setAim', aim: 'heart', at },
-    { type: 'setRally', rally: '9,0', at },
   );
-  const more = savedMore(tended, 10);
+  const lined = acted(tended, { type: 'setBeeline', beeline: shortestBeeline(tended, '9,0'), at });
+  const more = savedMore(lined, 10);
   return acted(more, { type: 'orderLevel', cell: '0,1', at: more.clock! });
 }
 
@@ -130,7 +130,7 @@ describe('swarm by hand (spec 06, Swarm)', () => {
     expect(b.buildingLevels).toEqual({});
   });
 
-  it('keeps jelly, defeats, planet time, habits, history, intentions, deeds, the aim and the rally marker; a standing shell pays nothing', () => {
+  it('keeps jelly, defeats, planet time, habits, history, intentions, deeds, and the aim; clears the beeline; a standing shell pays nothing', () => {
     const s = acted(standing(), { type: 'setIntention', habit: 'h1', minutes: 30, at: 0 });
     const b = swarmAt(s);
     expect(b.jelly).toEqual(s.jelly);
@@ -141,9 +141,10 @@ describe('swarm by hand (spec 06, Swarm)', () => {
     expect(b.history).toEqual(s.history);
     expect(b.intentions).toEqual(s.intentions);
     expect(b.deeds).toEqual(s.deeds);
-    // The caste mix and the build-up order start afresh; the aim and the rally marker are kept.
+    // The caste mix and the build-up order start afresh; the beeline is cleared, and the aim goes back to the one it was drawn over.
     expect(s.orders.buildUp).not.toEqual([]);
-    expect(b.orders).toEqual({ ...DEFAULT_ORDERS, aim: s.orders.aim, rally: '9,0' });
+    expect(s.orders).toMatchObject({ aim: 'beeline', beeline: { was: 'heart' } });
+    expect(b.orders).toEqual({ ...DEFAULT_ORDERS, aim: 'heart', beeline: null });
   });
 });
 

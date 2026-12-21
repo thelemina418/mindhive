@@ -10,7 +10,7 @@
  * card is `inspectPlanet.ts`; the table of what each kind of cell shows is in
  * `docs/build-log.md` (#382).
  */
-import { PLANETS, PLANET_SYMBOL, talismanEffect, talismanRule, talismansOn, alarmReadout, bees, combLine, combOf, heldDeposit, buildingLevel, buildersNow, cellHoneyRate, cellRoom, depthOf, demonAt, demonReading, fallsIn, frontWalls, frontWord, fullShellHold, hatchingNow, HEART, heartOf, hiveFront, honeyRate, levelIn, buerOf, MOST_LEVELS, nextBee, heldBy, levelNeed, propolisWord, posts, reliquaryLine, POWER_NAMES, QUEEN_POWERS, scattered, shellOf, shellRecoveryOn, showsJelly, siteWaits, strikePlanOf, strikes, TOP_LEVEL, TUNING, warmth, warmthAt, type BuildingKind, type DemonKind, type GameState } from '../engine/engine';
+import { PLANETS, PLANET_SYMBOL, talismanEffect, talismanRule, talismansOn, alarmReadout, bees, beelineInEffect, beelineReadout, combLine, combOf, heldDeposit, buildingLevel, buildersNow, cellHoneyRate, cellRoom, depthOf, demonAt, demonReading, fallsIn, frontWalls, frontWord, fullShellHold, hatchingNow, HEART, heartOf, hiveFront, honeyRate, levelIn, buerOf, MOST_LEVELS, nextBee, heldBy, levelNeed, propolisWord, posts, reliquaryLine, POWER_NAMES, QUEEN_POWERS, scattered, shellOf, shellRecoveryOn, showsJelly, siteWaits, strikePlanOf, strikes, TOP_LEVEL, TUNING, warmth, warmthAt, type BuildingKind, type DemonKind, type GameState } from '../engine/engine';
 import { fmt, fmtRate, perSecond } from '../engine/num';
 
 /** A label and its value: one fact (`Strike` · `21/s`), or the card's second line. A fact that is all words has no value (`won’t fall`). */
@@ -149,7 +149,12 @@ function under(state: GameState, key: string, title: string): string[] {
     out.push('on the front');
     if (frontWalls(state).some((w) => w.key === key && !w.stands)) out.push('falls to the next husk');
   }
-  if (scattered(state)) out.push('rally marker scattered');
+  if (scattered(state)) out.push('beeline scattered');
+  // A cell of the beeline reads it (spec 04, The beeline): `beeline · 6 cells · 2 taken · ends at depth 9`.
+  if (beelineInEffect(state)?.cells.includes(key)) {
+    const b = beelineReadout(state);
+    out.push(`beeline · ${b.value} · ${b.effect}`);
+  }
   return out;
 }
 

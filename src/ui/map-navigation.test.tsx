@@ -84,7 +84,8 @@ describe('a click or a drag on the map (#298)', () => {
     const { root, dispatched } = draw(tending());
     await wheel(root, -100);
     const before = view(root);
-    press(root.querySelector('[data-cell="1,0"] .hit')!, 40);
+    // The Heart: no cell of hers beside it, so a drag from it draws no beeline.
+    press(root.querySelector('[data-cell="0,0"] .hit')!, 40);
     await settle();
     expect(inspector(root)).toBeNull();
     expect(view(root)[0]).toBeLessThan(before[0]!);
@@ -121,6 +122,47 @@ describe('a drag that carries a building or site (spec 04, Placement and sites)'
       expect(view(root)[0]).toBeLessThan(before[0]!);
       document.body.innerHTML = '';
     }
+  });
+});
+
+describe('a drag that draws the beeline (spec 04, The beeline)', () => {
+  /** A press on `from`, dragged over each of `over` in turn and let go: the browser's hit test is stubbed, as happy-dom lays nothing out. */
+  function trace(root: Element, from: string, over: string[]) {
+    const start = root.querySelector(`[data-cell="${from}"] .hit`)!;
+    pointer(start, 'pointerdown', 100, 100);
+    over.forEach((key, i) => {
+      const hit = vi.spyOn(document, 'elementFromPoint').mockReturnValue(root.querySelector(`[data-cell="${key}"] .hit`));
+      pointer(start, 'pointermove', 110 + 10 * i, 100);
+      hit.mockRestore();
+    });
+    pointer(start, 'pointerup', 110 + 10 * over.length, 100);
+    start.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+  }
+
+  it('from the hive’s ground beside hers across her cells, in tending, draws that exact one and pans nothing', async () => {
+    const { root, dispatched } = draw(tending());
+    await wheel(root, -100);
+    const before = view(root);
+    trace(root, '1,0', ['2,0', '2,1']);
+    await settle();
+    expect(dispatched).toEqual([{ type: 'setBeeline', beeline: ['2,0', '2,1'], at: 0 }]);
+    expect(view(root)).toEqual(before);
+    expect(inspector(root)).toBeNull();
+  });
+
+  it('draws none when it crosses none of her cells, and pans in focus instead', async () => {
+    const { root, dispatched } = draw(tending());
+    trace(root, '1,0', ['0,1']);
+    await settle();
+    expect(dispatched).toEqual([]);
+    document.body.innerHTML = '';
+    const inFocus = draw(focus());
+    await wheel(inFocus.root, -100);
+    const before = view(inFocus.root);
+    trace(inFocus.root, '1,0', ['2,0']);
+    await settle();
+    expect(inFocus.dispatched).toEqual([]);
+    expect(view(inFocus.root)[0]).toBeLessThan(before[0]!);
   });
 });
 

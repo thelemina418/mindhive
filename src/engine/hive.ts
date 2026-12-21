@@ -6,7 +6,7 @@
 import { D, mul, type Num } from './num';
 import { depthOf, HEART, neighbours, type Cell } from './map';
 import { shellOf, type Shell } from './shells';
-import { rallyInEffect } from './rally';
+import { beelineInEffect } from './beeline';
 import { byKey, front, shellRecovery } from './front';
 import { strikePlan, struckIn, type StrikePlan } from './strike';
 import { builderWork, honeyPerWorker, strengthFactor, strikePerSoldier } from './strength';
@@ -51,7 +51,7 @@ export function strikePlanOf(state: GameState, strength: Strength = state.streng
   return strikePlan(shell, cells, bees(state).soldiers, {
     warmth: w,
     aim: state.orders.aim,
-    rally: rallyInEffect(state),
+    beeline: beelineInEffect(state)?.cells ?? null,
     each: strikePerSoldier(state, strength),
     harder: sway.harder,
     recovery: (key) => shellRecovery(shell, cells, key, vows, sway.slower(key)),

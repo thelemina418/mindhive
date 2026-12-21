@@ -12,7 +12,7 @@ import { edgeCap } from './demons';
 import { strikeOrder, type EdgeExtra } from './strike';
 import { neighbours, type Cell } from './map';
 import { shellOf, type Shell } from './shells';
-import { rallyInEffect } from './rally';
+import { beelineInEffect } from './beeline';
 import { warmthAt, warmthOf, type Warmth } from './warmth';
 import { levelsOf } from './buildings';
 import { optionsHeld } from './options';
@@ -74,11 +74,11 @@ export function championsRoomIn(shell: Shell, cells: Cells, post: string | null,
   return n;
 }
 
-/** Where the champions stand now: beside the first cell of the strike's order, by the aim and the rally marker. Null with no front. */
+/** Where the champions stand now: beside the first cell of the strike's order, by the aim and the beeline. Null with no front. */
 export function championPostNow(state: GameState): string | null {
   const shell = shellOf(state);
   const cells = state.map.cells;
-  const lead = strikeOrder(shell, cells, { aim: state.orders.aim, rally: rallyInEffect(state), levels: state.levels, glow: glowOf(state), far: swayOf(state).rules.far })[0];
+  const lead = strikeOrder(shell, cells, { aim: state.orders.aim, beeline: beelineInEffect(state)?.cells ?? null, levels: state.levels, glow: glowOf(state), far: swayOf(state).rules.far })[0];
   return lead === undefined ? null : championPost(shell, cells, warmthOf(shell, cells, state.levels, glowOf(state)), lead);
 }
 
