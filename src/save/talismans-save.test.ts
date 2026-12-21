@@ -29,7 +29,7 @@ describe('version 29 of the save: talismans placed (spec 07, Talismans; #445)', 
   it('round-trips talismans placed', () => {
     const state = acted(marsAt5(), { type: 'placeTalisman', planet: 'Mars', cell: HEART, at: 0 }, { type: 'placeTalisman', planet: 'Mars', cell: '1,0', at: 0 });
     const store = createSaveStore(fakeStorage());
-    expect(SAVE_VERSION).toBe(30);
+    expect(SAVE_VERSION).toBe(31);
     expect(store.importText(store.exportText(state))).toEqual({ ok: true, state });
   });
 

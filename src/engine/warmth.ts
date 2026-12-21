@@ -30,6 +30,8 @@ export interface Glow {
   readonly at: (key: string) => number;
   readonly sources?: readonly string[];
   readonly ways?: readonly string[];
+  /** Claritas's rank (spec 06, The spheres' virtues): the held cells within this many of the Heart lose no warmth. None when absent. */
+  readonly clear?: number;
 }
 
 /** No blessing and no talisman on the warmth. */
@@ -55,6 +57,7 @@ export function warmthOf(shell: Shell, cells: Cells, levels: CellLevels, glow: G
     open.push(k);
   }
   const lossless = losslessWays(shell, cells, glow.ways ?? []);
+  const clear = glow.clear ?? 0;
   while (open.length > 0) {
     open.sort((a, b) => of.get(b)! - of.get(a)! || byKey(a, b));
     const k = open.shift()!;
@@ -62,7 +65,7 @@ export function warmthOf(shell: Shell, cells: Cells, levels: CellLevels, glow: G
     done.add(k);
     for (const n of neighbours(shell, k)) {
       if (n === HEART || done.has(n) || cells[n]?.side !== 'hive') continue;
-      const w = of.get(k)! * (lossless.has(n) ? 1 : 1 - (1 - TUNING.levels.carry[levelIn(levels, n)]!) / glow.kept);
+      const w = of.get(k)! * (lossless.has(n) || depthOf(shell, n) <= clear ? 1 : 1 - (1 - TUNING.levels.carry[levelIn(levels, n)]!) / glow.kept);
       if (w > (of.get(n) ?? 0) + 1e-12) {
         of.set(n, w);
         from.set(n, k);

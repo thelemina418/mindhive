@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { aimInEffect, ordersReadout, permits, rallyInEffect, shellById, strikeOrder, strikes, type GameState } from './engine';
+import { aimInEffect, distance, ordersReadout, permits, rallyInEffect, shellById, strikeOrder, strikes, type GameState } from './engine';
 import { acted } from './cadence.test-helper';
 import { fallInto, MARK, onChoronzon } from './choronzon.test-helper';
 import { untimedSession } from './climb.test-helper';
@@ -52,7 +52,8 @@ describe('Choronzon scatters the rally marker (spec 08, Choronzon and the supern
     expect(rallyInEffect(satariel)).toBe(MARK);
     expect(permits(satariel, { type: 'setRally', rally: null })).toBe(true);
     const shell = shellById('satariel');
-    expect(strikeOrder(shell, satariel.map.cells, { aim: 'rally', rally: rallyInEffect(satariel) })).not.toEqual(strikeOrder(shell, satariel.map.cells, { aim: 'rally', rally: null }));
+    const order = strikeOrder(shell, satariel.map.cells, { aim: 'rally', rally: rallyInEffect(satariel) });
+    expect(distance(shell, order[0]!, MARK)).toBe(Math.min(...order.map((k) => distance(shell, k, MARK))));
     expect(aimInEffect(satariel)).toBe('rally');
   });
 });

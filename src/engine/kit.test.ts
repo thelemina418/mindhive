@@ -50,12 +50,14 @@ describe('the kit (spec 06, Between shells)', () => {
     expect(s.ladder.shell).toBe('gamaliel');
     const standing = landed(s);
     const held = Object.keys(s.map.cells).filter((k) => k !== HEART && depthOf(shellOf(s), k) === 1 && s.map.cells[k]!.side === 'hive');
-    // As many stand as cells beside the Heart were held as she arrived, every one there; the rest are sites a ring out.
-    expect(standing.every(([, depth]) => depth === 1)).toBe(true);
+    // As many stand as cells beside the Heart and Regnum's were held as she arrived, every one there; the rest are sites a ring out.
+    expect(s.regnum.length).toBeGreaterThan(0);
+    expect(Object.keys(s.buildings).every((k) => depthOf(shellOf(s), k) === 1 || s.regnum.includes(k))).toBe(true);
+    expect(standing.some(([, depth]) => depth === 2)).toBe(true);
     expect(standing.map(([kind]) => kind).slice(0, 2)).toEqual(['armoury', 'nursery']);
     expect(landed(s, 'sites').every(([, depth]) => depth === 2)).toBe(true);
     expect(standing.length + landed(s, 'sites').length).toBe(6);
-    expect(held.length).toBeGreaterThanOrEqual(standing.length);
+    expect(held.length + s.regnum.length).toBeGreaterThanOrEqual(standing.length);
     expect(Object.values(s.buildingLevels).every((l) => l.level === 1)).toBe(true);
   });
 

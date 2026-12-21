@@ -55,9 +55,9 @@ export function kitLanding(state: Pick<GameState, 'planetTime' | 'ladder' | 'map
 
 /**
  * The kit landed on `state`, an attempt just begun: each kind of
- * `kitLanding` on a free held cell beside the Heart, nearest first (then by
- * key), standing; the rest sites on the next ring's free cells, nearest
- * first; each at level 1, or 2 (its top at most) when the Queen holds
+ * `kitLanding` on a free held cell beside the Heart, then on Regnum's held
+ * cells of the next ring (spec 06, Virtues), nearest first (then by key),
+ * standing; the rest sites on the next ring's free cells, nearest first; each at level 1, or 2 (its top at most) when the Queen holds
  * Temenos, and holding what its copy costs.
  */
 export function landKit(state: GameState, kit: readonly BuildingKind[]): Pick<GameState, 'buildings' | 'sites' | 'buildingLevels' | 'propolisHeld'> {
@@ -74,7 +74,7 @@ export function landKit(state: GameState, kit: readonly BuildingKind[]): Pick<Ga
   const next = ring(2);
   for (const kind of kitLanding(state, kit)) {
     const here = { ...state, buildings: buildings as Buildings, sites: sites as Buildings };
-    const standing = beside.find((k) => state.map.cells[k]!.side === 'hive' && open(here, kind, k));
+    const standing = [...beside, ...next].find((k) => state.map.cells[k]!.side === 'hive' && open(here, kind, k));
     const key = standing ?? next.find((k) => open(here, kind, k));
     if (key === undefined) continue;
     propolisHeld[key] = copyPrice(here, kind);

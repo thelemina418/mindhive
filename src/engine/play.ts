@@ -178,7 +178,7 @@ function playMs(state: GameState, ms: number): GameState {
     plan = null;
     workers = -1;
     if (table === null) return;
-    alarm = alarmOf(shell, cells, state.vows, sway.alarmStep, sway.rules.quiet);
+    alarm = alarmOf(shell, cells, state.vows, sway.alarm);
     cap = wallsCap(buildings, acting);
     kept = wallsKept(orders.keep, cap);
     chandleries = chandleryLevels(buildings, acting);
@@ -267,9 +267,11 @@ function playMs(state: GameState, ms: number): GameState {
       // A cell taken keeps the level it had, if the hive held it before (`levels` is kept beside the map).
       for (const key of taken) cells[key] = { ...cells[key]!, side: 'hive', hold: D(TUNING.holds.hive) };
       for (const key of taken) changes.push({ step: played, won: true, cell: key });
+      // Largitas hatches its bees on each cell taken, into the workers and soldiers by the mix, needing no room (spec 06, The spheres' virtues).
+      brood += sway.virtues.largitas * taken.size;
       // Each starts with walls for one husk as her alarm now stands, and one more a chandlery level, full (spec 02, Push back).
       if (table !== null) {
-        const start = takenWalls(table, alarmOf(shell, cells, state.vows, sway.alarmStep, sway.rules.quiet), cap, chandleries);
+        const start = takenWalls(table, alarmOf(shell, cells, state.vows, sway.alarm), cap, chandleries);
         for (const key of taken) walls = { ...walls, [key]: start };
       }
       // The rally marker clears when its cell is taken (spec 04, The tended hive, Orders).

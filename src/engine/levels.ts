@@ -12,8 +12,10 @@ import type { GameState } from './state';
  * `planet`: the tuning table (☉'s own, `sunLevels`), then each gap one hour
  * longer than the last.
  */
-export function levelThreshold(level: number, planet: Planet): number {
-  const table = planet === 'Sun' ? TUNING.sunLevels : TUNING.planetLevels;
+export const levelThreshold = (level: number, planet: Planet): number => onTable(level, planet === 'Sun' ? TUNING.sunLevels : TUNING.planetLevels);
+
+/** The hours level `level` needs on `table`, then each gap one hour longer than the last. */
+function onTable(level: number, table: readonly number[]): number {
   if (level <= table.length) return table[level - 1]!;
   let hours = table[table.length - 1]!;
   let gap = hours - table[table.length - 2]!;
@@ -25,6 +27,16 @@ export function levelThreshold(level: number, planet: Planet): number {
 export function planetLevel(seconds: number, planet: Planet): number {
   let level = 0;
   while (seconds >= levelThreshold(level + 1, planet) * 3600) level++;
+  return level;
+}
+
+/** The hours level `level` needs on one habit's own time, on `planetLevels`, the table the six planets besides ☉ use: what Claritas reads ☉'s habit by (spec 06, The spheres' virtues). */
+export const habitThreshold = (level: number): number => onTable(level, TUNING.planetLevels);
+
+/** The level `seconds` on one habit's own time reaches on `planetLevels`. */
+export function habitLevel(seconds: number): number {
+  let level = 0;
+  while (seconds >= habitThreshold(level + 1) * 3600) level++;
   return level;
 }
 

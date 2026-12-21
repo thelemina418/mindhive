@@ -15,6 +15,7 @@ import { startingBrood, startingHoney } from './queen';
 import { vowBrood } from './vows';
 import { heldNow } from './habits';
 import { landKit } from './kit';
+import { begunWithVirtues } from './regnum';
 import { add, D } from './num';
 import { flagNow } from './grimoire';
 import { attempt, DEFAULT_ORDERS, unmarked, type AttemptField, type Defeat, type GameState, type Orders, type Queen, type Scout, type Vows } from './state';
@@ -115,7 +116,7 @@ export function begin(state: { readonly map: Pick<GameState['map'], 'seed'>; rea
 export function arrive(state: GameState, shell: ShellId): GameState {
   const begun = begin({ ...state, map: { seed: nextSeed(state.map.seed) } }, shell, state.nextVows);
   const habits = state.habits.map((h) => (state.attuning[h.id] !== undefined && !h.archived ? { ...h, planet: state.attuning[h.id]! } : h));
-  const moved: GameState = { ...state, ...begun, ladder: { ...state.ladder, shell }, vows: state.nextVows, habits, attuning: {} };
+  const moved: GameState = begunWithVirtues({ ...state, ...begun, ladder: { ...state.ladder, shell }, vows: state.nextVows, habits, attuning: {} });
   return flagNow({ ...moved, ...landKit(moved, state.kit), heldSinceSwarm: heldNow(moved) }, 'Swarm');
 }
 

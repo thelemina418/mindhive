@@ -76,6 +76,8 @@ export type Action =
   | { readonly type: 'moveTalisman'; readonly planet: Planet; readonly from: string; readonly to: string; readonly points?: TalismanPoints; readonly at: number }
   /** One of `planet`'s talismans (of `points`, any when absent) on `cell` taken back to its planet's hand. */
   | { readonly type: 'liftTalisman'; readonly planet: Planet; readonly cell: string; readonly points?: TalismanPoints; readonly at: number }
+  /** In the planet row, once Somnium is held: `planet`'s blessing picked for Somnium to strengthen in a breather (`picked` true), or set aside (spec 06, The spheres' virtues). */
+  | { readonly type: 'pickBlessing'; readonly planet: Planet; readonly picked: boolean; readonly at: number }
   /** The champions' training tick box: whether the hive trains champions by itself in a session. */
   | { readonly type: 'setTraining'; readonly on: boolean; readonly at: number }
   /** Walls to keep (spec 04, The tended hive, Orders): on each of the hive's cells of the front, every wall a cell can hold (`'all'`, the tick box) or a number. */

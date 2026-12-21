@@ -74,6 +74,8 @@ export interface StrikeInput {
 export interface Reach {
   readonly far: ReadonlySet<string>;
   readonly open: ReadonlySet<string>;
+  /** The soldiers Fortitudo adds across every edge (spec 06, The spheres' virtues): none when absent. */
+  readonly edge?: number;
 }
 
 /** No reach past the edges. */
@@ -102,9 +104,9 @@ export function struckFront(shell: Shell, cells: Cells, far: ReadonlySet<string>
 }
 
 /** Each front cell's edges (from each cell `strikersOf` gives), warmest first (ties by key), none struck yet, and its strike with every edge full. */
-function edgesOf(shell: Shell, cells: Cells, warmth: Warmth, front: readonly string[], each: number, harder: (from: string) => number = () => 1, far?: ReadonlySet<string>): { key: string; edges: Edge[]; full: number }[] {
+function edgesOf(shell: Shell, cells: Cells, warmth: Warmth, front: readonly string[], each: number, harder: (from: string) => number = () => 1, far?: ReadonlySet<string>, more = 0): { key: string; edges: Edge[]; full: number }[] {
   return front.map((key) => {
-    const may = edgeCap(shell, cells, key);
+    const may = edgeCap(shell, cells, key, more);
     const edges = strikersOf(shell, cells, key, far)
       .map((from) => ({ from, warmth: warmthAt(warmth, from) * harder(from), may, soldiers: 0 }))
       .sort((a, b) => b.warmth - a.warmth || byKey(a.from, b.from));
@@ -150,13 +152,13 @@ function ranked<C extends { key: string; full: number }>(shell: Shell, cells: Ce
  * hangs on stays the cell the aim points at.
  */
 export function strikePlan(shell: Shell, cells: Cells, soldiers: number, input: StrikeInput): StrikePlan {
-  const { far, open } = input.reach ?? NO_REACH;
-  const base = ranked(shell, cells, edgesOf(shell, cells, input.warmth, struckFront(shell, cells, far), input.each, input.harder, far), input.aim, input.rally);
+  const { far, open, edge = 0 } = input.reach ?? NO_REACH;
+  const base = ranked(shell, cells, edgesOf(shell, cells, input.warmth, struckFront(shell, cells, far), input.each, input.harder, far, edge), input.aim, input.rally);
   const lead = base[0]?.key ?? null;
   const champions = input.extra?.(lead);
   // ♂'s 3-point talisman: every soldier may strike across its cell's edges.
   const extra: EdgeExtra | undefined =
-    open.size === 0 ? champions : (into, from) => (open.has(from) ? Math.max(0, soldiers - edgeCap(shell, cells, into)) : 0) + (champions?.(into, from) ?? 0);
+    open.size === 0 ? champions : (into, from) => (open.has(from) ? Math.max(0, soldiers - edgeCap(shell, cells, into, edge)) : 0) + (champions?.(into, from) ?? 0);
   const order = extra === undefined ? base : base.map((c) => widened(c, extra, input.each));
   const room = order.reduce((n, c) => n + c.edges.reduce((m, e) => m + e.may, 0), 0);
   const harriers = Math.max(0, soldiers - room);

@@ -52,20 +52,34 @@ export function startToHer(shell: Shell): number {
 /** Her alarm's steps for `cells` nearer her heart than the hive began, each step needing `step` cells (☿'s blessing, spec 07 as revised), whole steps only. */
 export const alarmSteps = (cells: number, step: number): number => Math.floor(Math.max(0, cells) / step + SLACK);
 
+/** What the blessings, talismans and virtues do to her alarm (`Sway.alarm`): the cells a step needs (☿'s blessing), the cells whose taking counts for none (☿'s 2-point talismans), the steps Silentium takes off, and how near her heart Regnum's cells began (null: none). */
+export interface AlarmSway {
+  readonly step?: number;
+  readonly quiet?: ReadonlySet<string>;
+  readonly lower?: number;
+  readonly began?: number | null;
+}
+
+/** Her alarm's zero: how near her heart the hive began, its first ground or Regnum's cells, whichever is nearer. */
+export const alarmZero = (shell: Shell, began: number | null = null): number => Math.min(startToHer(shell), began ?? Infinity);
+
 /**
  * Her alarm (spec 02, Push back): a step for each `step` cells the hive has
  * come nearer her heart, along the ground, than it began (one cell without
- * ☿'s blessing), starting `vowAlarm` steps higher under Vigil (spec 06, Vows
- * in levels); it falls only when she takes that ground back, since it is
- * read from the ground held. The cells beside ☿'s 2-point talismans
- * (`quiet`, spec 07, #428) count for none. A shell that sends no husks has none.
+ * ☿'s blessing; Regnum's cells are ground it began on), starting `vowAlarm`
+ * steps higher under Vigil (spec 06, Vows in levels), and `lower` steps
+ * lower under Silentium, never below none (spec 06, The spheres' virtues);
+ * it falls only when she takes that ground back, since it is read from the
+ * ground held. The cells beside ☿'s 2-point talismans (`quiet`, spec 07,
+ * #428) count for none. A shell that sends no husks has none.
  */
-export function alarmOf(shell: Shell, cells: Cells, vows: Vows, step = 1, quiet: ReadonlySet<string> = NONE): number {
+export function alarmOf(shell: Shell, cells: Cells, vows: Vows, sway: AlarmSway = {}): number {
   if (shell.husks === null) return 0;
   const heart = heartOf(shell);
+  const quiet = sway.quiet ?? NONE;
   let nearest = Infinity;
   for (const [key, cell] of Object.entries(cells)) if (cell.side === 'hive' && key !== heart && !quiet.has(key)) nearest = Math.min(nearest, distance(shell, key, heart));
-  return alarmSteps(startToHer(shell) - nearest, step) + vowAlarm(vows);
+  return Math.max(0, alarmSteps(alarmZero(shell, sway.began) - nearest, sway.step ?? 1) + vowAlarm(vows) - (sway.lower ?? 0));
 }
 
 /** The seconds between her husks at `alarm`: `every × quicken^alarm`. */

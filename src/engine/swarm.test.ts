@@ -118,7 +118,9 @@ describe('swarm by hand (spec 06, Swarm)', () => {
     expect(b.honey).toEqual(D(160));
     expect(b.strength).toEqual(initialState().strength);
     expect(b.buildings).toEqual({});
-    expect(held(b)).toHaveLength(4);
+    // The four cells every attempt begins on, and Regnum's one since Lilith has fallen (spec 06, Virtues).
+    expect(b.regnum).toHaveLength(1);
+    expect(held(b)).toHaveLength(4 + 1);
     expect(s.sites).not.toEqual({});
     expect(b.sites).toEqual({});
     expect(b.temenos).toBe('none');

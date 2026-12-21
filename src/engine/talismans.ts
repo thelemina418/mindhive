@@ -8,6 +8,7 @@
  * 1-point talismans are built (#445). Pure.
  */
 import { ownFactor } from './blessings';
+import { dreaming, type Dreamer } from './virtues';
 import { levelOf } from './levels';
 import { HEART, neighbours } from './map';
 import { PLANETS, type Planet } from './planets';
@@ -85,19 +86,19 @@ export function reachOf(shell: Shell, talismans: readonly Talisman[], planet: Pl
 }
 
 /** One talisman's step for `planet`: `talismans.step` × its blessing's step, × `own` in its habit's session (ADR 0022, 0029). */
-export const talismanStep = (state: Partial<Pick<GameState, 'session' | 'habits'>>, planet: Planet): number => TUNING.blessings[planet] * TUNING.talismans.step * ownFactor(state, planet);
+export const talismanStep = (state: Partial<Pick<GameState, 'session' | 'habits'>> & Dreamer, planet: Planet): number => TUNING.blessings[planet] * TUNING.talismans.step * ownFactor(state, planet);
 
-/** What each of `talismans` counts for as a step now: in a breather, one of another planet standing on or beside ☽'s 3-point talisman acts by `TUNING.somnium` (spec 07, #433, whether or not the hive holds Somnium); else 1. */
-export function dreamWeight(shell: Shell, talismans: readonly Talisman[], session?: Pick<GameState, 'session'>['session']): (t: Talisman) => number {
+/** What each of `talismans` counts for as a step now: in a breather, one of another planet standing on or beside ☽'s 3-point talisman acts by `TUNING.somnium` (spec 07, #433, whether or not the hive holds Somnium), but never twice on one whose planet Somnium picks, already that strong (`ownFactor`); else 1. */
+export function dreamWeight(shell: Shell, talismans: readonly Talisman[], session?: Pick<GameState, 'session'>['session'], picks: readonly Planet[] = []): (t: Talisman) => number {
   if (session?.mode !== 'breather') return () => 1;
   const dream = new Set(talismans.filter((t) => t.planet === 'Moon' && t.points === 3).flatMap((t) => areaOf(shell, t.cell)));
-  return (t) => (t.planet !== 'Moon' && dream.has(t.cell) ? TUNING.somnium : 1);
+  return (t) => (t.planet !== 'Moon' && dream.has(t.cell) && !picks.includes(t.planet) ? TUNING.somnium : 1);
 }
 
 /** For each cell, the factor `planet`'s talismans give its rate there: `1 + step × talismans reaching it` (1 where none reach), those beside ☽'s 3-point one counted by Somnium's factor in a breather. */
-export function talismanFactors(state: Pick<GameState, 'talismans' | 'ladder' | 'map'> & Partial<Pick<GameState, 'session' | 'habits'>>, planet: Planet, talismans = state.talismans): (key: string) => number {
+export function talismanFactors(state: Pick<GameState, 'talismans' | 'ladder' | 'map'> & Partial<Pick<GameState, 'session' | 'habits' | 'somnium' | 'planetTime'>>, planet: Planet, talismans = state.talismans): (key: string) => number {
   const shell = shellOf(state);
-  const reach = reachOf(shell, talismans, planet, dreamWeight(shell, talismans, state.session));
+  const reach = reachOf(shell, talismans, planet, dreamWeight(shell, talismans, state.session, dreaming(state)));
   if (reach.size === 0) return () => 1;
   const step = talismanStep(state, planet);
   return (key) => 1 + step * (reach.get(key) ?? 0);
@@ -124,7 +125,7 @@ export const talismanReadout = (state: Pick<GameState, 'planetTime' | 'talismans
 const times = (x: number): string => String(Math.round(x * 100) / 100);
 
 /** What `n` of `planet`'s 1-point talismans together do on their area now, as the Inspector reads it, every number shown: `strike ×1.1`. */
-export function talismanEffect(state: Partial<Pick<GameState, 'session' | 'habits'>>, planet: Planet, n = 1): string {
+export function talismanEffect(state: Partial<Pick<GameState, 'session' | 'habits'>> & Dreamer, planet: Planet, n = 1): string {
   const f = times(1 + n * talismanStep(state, planet));
   switch (planet) {
     case 'Sun':

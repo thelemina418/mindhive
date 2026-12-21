@@ -44,6 +44,8 @@ export interface Rules {
   readonly deposits: ReadonlySet<string>;
   /** ♀'s 3-point: cells whose comb sets a floor for every other held deposit's. */
   readonly floors: readonly string[];
+  /** Not a talisman's: the soldiers Fortitudo adds across every edge (spec 06, The spheres' virtues), none when absent. */
+  readonly edge?: number;
 }
 
 /** No rule anywhere. */

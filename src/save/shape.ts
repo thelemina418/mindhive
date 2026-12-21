@@ -237,6 +237,12 @@ const strengthFits = (strength: unknown): boolean =>
   isPlain(strength) && isPlain(strength.levels) && STRENGTH_KINDS.every((k) => isCount((strength.levels as Plain)[k])) && isCount(strength.propolis);
 
 /** Whether `defeat` is a shell of the ladder, the vows it fell under and the credited seconds by then. */
+/** Somnium's pick: planets, each once (spec 06, The spheres' virtues). */
+const somniumFits = (pick: unknown): boolean => Array.isArray(pick) && pick.every(isPlanet) && new Set(pick).size === pick.length;
+
+/** Regnum's cells: cells of the map, each once (spec 06, Virtues); held or lost since. */
+const regnumFits = (cells: unknown, map: Readonly<Record<string, unknown>>): boolean => Array.isArray(cells) && cells.every((k) => typeof k === 'string' && Object.hasOwn(map, k)) && new Set(cells).size === cells.length;
+
 const defeatFits = (defeat: unknown): boolean => isPlain(defeat) && isShellId(defeat.shell) && isVows(defeat.vows) && typeof defeat.credited === 'number' && defeat.credited >= 0;
 
 /** Whether `scout` follows the highest open shell, is none, or names a shell of the ladder (spec 06, Scouting). */
@@ -290,6 +296,8 @@ export function isGameState(state: unknown): state is GameState {
     isCount(s.habitCount) &&
     Array.isArray(s.heldSinceSwarm) &&
     s.heldSinceSwarm.every(isPlanet) &&
+    somniumFits(s.somnium) &&
+    regnumFits(s.regnum, s.map.cells) &&
     planFits(s.plan) &&
     deedsFit(s.deeds) &&
     mapFits(s.map) &&
