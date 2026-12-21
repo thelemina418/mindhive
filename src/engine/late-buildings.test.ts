@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { advance, buildingsReadout, copyPrice, kitCost, levelNeed, nextLevelCost, propolis, permits, room, TOP_LEVEL, type GameState } from './engine';
+import { advance, buildingsReadout, copyPrice, kitCost, levelNeed, nextLevelCost, propolis, permits, room, shellById, TOP_LEVEL, type GameState } from './engine';
 import { acted, habited } from './cadence.test-helper';
 import { placed } from './saved.test-helper';
 
@@ -22,10 +22,20 @@ const order = (cell: string) => ({ type: 'orderLevel' as const, cell });
 
 describe('levels 4 and 5 (spec 04, Late buildings)', () => {
   it('lets every kind with levels be built up to level 5, by 2,700 and 8,100 builder-seconds and 9,600 and 38,400 honey', () => {
-    expect(nextLevelCost('nursery', 3)).toEqual({ work: 2700, honey: 9600 });
-    expect(nextLevelCost('chandlery', 4)).toEqual({ work: 8100, honey: 38400 });
-    expect(nextLevelCost('armoury', 5)).toBeNull();
-    expect(nextLevelCost('nectary', 1)).toBeNull();
+    const lilith = shellById('lilith');
+    expect(nextLevelCost('nursery', 3, lilith)).toEqual({ work: 2700, honey: 9600 });
+    expect(nextLevelCost('chandlery', 4, lilith)).toEqual({ work: 8100, honey: 38400 });
+    expect(nextLevelCost('armoury', 5, lilith)).toBeNull();
+    expect(nextLevelCost('nectary', 1, lilith)).toBeNull();
+  });
+
+  it('takes the shell’s prices at levels 4 and 5, and levels 2 and 3 the same on every shell (spec 04, × the shell’s prices)', () => {
+    // Samael's prices are 1.35² = 1.8225 Lilith's: 9,600 × 1.8225 = 17,496, 38,400 × 1.8225 = 69,984. The work is no price.
+    const samael = shellById('samael');
+    expect(nextLevelCost('nursery', 3, samael)).toEqual({ work: 2700, honey: 17496 });
+    expect(nextLevelCost('lodge', 4, samael)).toEqual({ work: 8100, honey: 69984 });
+    expect(nextLevelCost('nursery', 1, samael)).toEqual({ work: 300, honey: 600 });
+    expect(nextLevelCost('nursery', 2, samael)).toEqual({ work: 900, honey: 2400 });
   });
 
   it('gives at level 4 and 5 what the kind’s levels give, by the same step', () => {
