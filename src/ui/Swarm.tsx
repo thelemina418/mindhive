@@ -8,8 +8,8 @@
  * kept (ADR 0025, Focus keeps the panel; #386). The royal jelly held stands
  * at its left (`Royal jelly · 12`; it left the top strip, #368), once any
  * has been (`showsJelly`). From a fallen shell it swarms at once. From one
- * still standing it asks once, in one line in its place (`Swarm · Gamaliel
- * stands · no bounty`), with `Swarm` and `Stay`: the asking is UI state,
+ * still standing it asks once, in one line in its place naming where it
+ * flies (`Swarm to Samael · Gamaliel stands · no bounty`), with `Swarm` and `Stay`: the asking is UI state,
  * never saved.
  */
 import { useSignal } from '@preact/signals';

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { advanceTo, apply, fallen, goal, grimoireEntries, returnReport, initialState, layOut, maySwarm, permits, shellById, showsSwarm, swarmLine, swarmsTo, DEFAULT_ORDERS, shortestBeeline, type GameState } from './engine';
+import { advanceTo, apply, fallen, goal, grimoireEntries, returnReport, initialState, layOut, maySwarm, permits, shellById, showsSwarm, swarmAsks, swarmLine, swarmsTo, DEFAULT_ORDERS, shortestBeeline, type GameState } from './engine';
 import { acted } from './cadence.test-helper';
 import { alsoHeld, held, lastCell } from './ground.test-helper';
 import { placed, saved, savedMore } from './saved.test-helper';
@@ -96,6 +96,18 @@ describe('swarm by hand (spec 06, Swarm)', () => {
     expect(apply(focus, { type: 'swarm', at: 15 * MIN })).toBe(focus);
     const breather = acted(scouting, { type: 'takeBreather', at: 15 * MIN });
     expect(permits(breather, { type: 'swarm' })).toEqual({ waits: 'breather' });
+  });
+
+  it('asks once from a shell that stands, naming where it flies: the highest open shell then, a fresh start on her while she is it (spec 06, Made exact by #443)', () => {
+    const s = standing();
+    expect(swarmAsks(s)).toBe('Swarm to Gamaliel · Lilith stands · no bounty');
+    expect(swarmAsks(acted(s, { type: 'scout', shell: 'lilith', at: s.clock! }))).toBe('Swarm to a fresh Lilith · Lilith stands · no bounty');
+    // On Gamaliel, the highest open shell: her fall would swarm on to Samael, a swarm by hand now starts her afresh, and says so.
+    const on = swarmedOn();
+    expect(swarmLine(on)).toBe('Swarms to Samael when Gamaliel falls');
+    expect(swarmAsks(on)).toBe('Swarm to a fresh Gamaliel · Gamaliel stands · no bounty');
+    expect(swarmAt(on).ladder.shell).toBe('gamaliel');
+    expect(swarmAsks(fallenLilith())).toBeNull();
   });
 
   it('flies to the shell scouted, Lilith again included', () => {

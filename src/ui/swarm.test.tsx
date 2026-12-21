@@ -186,13 +186,13 @@ describe('the Swarm control (spec 06, Between shells)', () => {
     expect(buttonNamed(app.root, 'Swarm')).toBeUndefined();
   });
 
-  it('asks once, in one line, from a shell that still stands, and flies to the highest open', async () => {
+  it('asks once, in one line naming where it flies, from a shell that still stands, and flies to the highest open: a fresh Gamaliel while she is it', async () => {
     const app = inBrowser(lastCell()).open();
     await afterTheFall(app);
     const seed = app.tab.state.value.map.seed;
     await app.click('Swarm');
     const ask = app.root.querySelector('.column .panel > .swarm-ask')!;
-    expect(text(ask.querySelector('.readout'))).toBe('Swarm · Gamaliel stands · no bounty');
+    expect(text(ask.querySelector('.readout'))).toBe('Swarm to a fresh Gamaliel · Gamaliel stands · no bounty');
     expect([...ask.querySelectorAll('button')].map((b) => text(b))).toEqual(['Swarm', 'Stay']);
     await app.click('Stay');
     expect(app.root.querySelector('.swarm-ask')).toBeNull();

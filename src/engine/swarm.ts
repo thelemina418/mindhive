@@ -32,7 +32,13 @@ export function nextUp(defeats: readonly Defeat[]): ShellId {
   return shellAt(highestFallen(defeats) + 1).id;
 }
 
-/** The shell the next swarm goes to now (spec 06, Scouting): the one scouted by hand, none, or the highest open. Read at the swarm, by itself or by hand. */
+/**
+ * The shell the next swarm goes to now (spec 06, Scouting): the one scouted
+ * by hand, none, or the highest open. Read at the swarm, by itself or by
+ * hand: from a shell that stands, with the scout following, a swarm by hand
+ * goes to the highest open shell then, a fresh start on her while she is it
+ * (Made exact by #443), and Swarm's asking names it (`swarmAsks`).
+ */
 export const scouted = (state: Pick<GameState, 'scout' | 'ladder'>): ShellId | null => (state.scout === 'highest' ? nextUp(state.ladder.defeats) : state.scout === 'none' ? null : state.scout);
 
 /** The highest open shell as it will be once the shell attempted falls: the one above her, at the least. What the scout follows, read before the fall. */
@@ -58,8 +64,14 @@ export const scout = (state: GameState, shell: ShellId | null): GameState => (ma
 /** Whether Swarm may be taken by hand, its cadence aside: offered, and a shell scouted to fly to. With none it asks for one. */
 export const maySwarm = (state: GameState): boolean => showsSwarm(state) && scouted(state) !== null;
 
-/** The one line Swarm asks before leaving a shell that still stands (`Swarm · Gamaliel stands · no bounty`), or null from a fallen one, which it leaves at once. */
-export const swarmAsks = (state: GameState): string | null => (fallen(state) ? null : `Swarm · ${shellOf(state).name} stands · no bounty`);
+/** The shell `to` as a swarm from the shell attempted names it: `a fresh Gamaliel` for her own, else its name. */
+const named = (state: GameState, to: ShellId): string => (to === state.ladder.shell ? `a fresh ${shellOf(state).name}` : shellById(to).name);
+
+/** The one line Swarm asks before leaving a shell that still stands, naming where it flies (`Swarm to Samael · Gamaliel stands · no bounty`), or null from a fallen one, which it leaves at once, and with none scouted. */
+export function swarmAsks(state: GameState): string | null {
+  const to = scouted(state);
+  return fallen(state) || to === null ? null : `Swarm to ${named(state, to)} · ${shellOf(state).name} stands · no bounty`;
+}
 
 /**
  * The tending panel's Swarm line (spec 06, Guardrails, as revised: a swarm
@@ -72,9 +84,9 @@ export const swarmAsks = (state: GameState): string | null => (fallen(state) ? n
 export function swarmLine(state: GameState): string {
   const to = swarmsTo(state);
   const here = shellOf(state).name;
-  const named = to === null ? null : to === state.ladder.shell ? `a fresh ${here}` : shellById(to).name;
-  if (fallen(state)) return named === null ? 'Scout a shell to swarm' : `Swarm to ${named}`;
-  return named === null ? `Stays when ${here} falls` : `Swarms to ${named} when ${here} falls`;
+  const where = to === null ? null : named(state, to);
+  if (fallen(state)) return where === null ? 'Scout a shell to swarm' : `Swarm to ${where}`;
+  return where === null ? `Stays when ${here} falls` : `Swarms to ${where} when ${here} falls`;
 }
 
 /** The seed of the next attempt's layout, derived purely from the last: the first roll of its generator. */
