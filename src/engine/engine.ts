@@ -54,6 +54,7 @@ export { combAsksOn, combLine, combOf, heldDeposit, mayRaiseComb } from './combs
 export { areaOf, liftTalisman, mayArmTalisman, talismanEffect, talismanRule, mayLiftTalisman, mayMoveTalisman, mayPlaceTalisman, talismanPoints, talismanReadout, talismansInHand, talismansOn, type TalismanReadout } from './talismans';
 export { combAsks, combHoney, combRoom } from './comb-levels';
 export { dreaming, picked, regnumMilestone, sunHabitSeconds, VIRTUES, virtueLine, virtueOfShell, virtueRank, virtueReadout, virtuesOf, type VirtueId, type VirtueReadout, type Virtues } from './virtues';
+export { NO_PATHS, PATHS, pathLine, pathOpen, pathReadout, pathsOf, type PathId, type PathReadout, type Paths } from './paths';
 export { levelIn, TOP_LEVEL, warmthAt, warmthOf, type Warmth } from './warmth';
 export { byKey, fallen, fallsIn, front, frontWord, hiveFront, hiveFrontOf, notches, shellRecovery, type FrontWord } from './front';
 export { strikeOrder, strikePlan, struckIn, type Sights, type Edge, type FrontStrike, type StrikePlan } from './strike';

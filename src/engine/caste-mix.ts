@@ -115,11 +115,12 @@ export function soldiersOf(pool: number, orders: Pick<Orders, 'soldiers' | 'only
   return Math.max(0, Math.min(pool, orders.onlyUsable ? Math.min(share, use) : share));
 }
 
-/** The castes of `hive` under `orders`, the front able to `use` so many soldiers: builders and nurses as kept, champions apart, the rest split by the soldiers' share every second. */
-export function castesOf(hive: Pick<HiveLife, 'brood' | 'builders' | 'nurses' | 'champions'>, orders: Pick<Orders, 'soldiers' | 'onlyUsable'>, use: number): Bees {
+/** The castes of `hive` under `orders`, the front able to `use` so many soldiers: builders and nurses as kept, champions apart, Teth's soldiers (`sworn`) soldiers whatever the share, the rest split by the soldiers' share every second. */
+export function castesOf(hive: Pick<HiveLife, 'brood' | 'builders' | 'nurses' | 'champions'> & Partial<Pick<HiveLife, 'sworn'>>, orders: Pick<Orders, 'soldiers' | 'onlyUsable'>, use: number): Bees {
   const total = wholeBees(hive.brood);
   const pool = Math.max(0, total - hive.builders - hive.nurses - hive.champions);
-  const soldiers = soldiersOf(pool, orders, use);
+  const sworn = Math.min(pool, hive.sworn ?? 0);
+  const soldiers = sworn + soldiersOf(pool - sworn, orders, Math.max(0, use - sworn));
   return { total, workers: pool - soldiers, builders: hive.builders, soldiers, nurses: hive.nurses, champions: hive.champions };
 }
 

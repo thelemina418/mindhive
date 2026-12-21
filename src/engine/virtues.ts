@@ -13,6 +13,7 @@ import { habitLevel, habitThreshold, levelOf } from './levels';
 import { PLANET_SYMBOL, PLANETS, type Planet } from './planets';
 import { shellById, type NamedShellId, type ShellId } from './shells';
 import { TUNING } from './tuning';
+import { pathOpen } from './paths';
 import type { GameState } from './state';
 
 /** A sphere's virtue built so far. */
@@ -157,8 +158,12 @@ export function picked(state: Dreamer): readonly Planet[] {
   return state.somnium.slice(0, rank);
 }
 
-/** The planets whose blessing, and talismans, act by Somnium's factor now: those picked, during a breather only. */
-export const dreaming = (state: Dreamer): readonly Planet[] => (state.session?.mode === 'breather' ? picked(state) : []);
+/** Whether the session running is the attempt's first (Tav, spec 06, The paths' virtues): a focus session begun as the attempt began, on its step 0, or on the shell it swarmed to since. */
+const firstSession = (state: Dreamer): boolean => state.session?.mode === 'focus' && state.session.from?.played === 0;
+
+/** The planets whose blessing, and talismans, act by Somnium's factor now: those picked, during a breather, and with Tav open through the attempt's first session too. */
+export const dreaming = (state: Dreamer): readonly Planet[] =>
+  state.session?.mode === 'breather' || (firstSession(state) && state.ladder !== undefined && pathOpen({ ladder: state.ladder }, 'tav')) ? picked(state) : [];
 
 /** Whether `planet`'s blessing may be picked for Somnium (`picked` true) or set aside: Somnium held, and a pick within its rank, or a planet picked to set aside. */
 export function mayPickBlessing(state: GameState, planet: Planet, pick: boolean): boolean {

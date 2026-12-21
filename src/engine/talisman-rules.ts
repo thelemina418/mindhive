@@ -13,6 +13,9 @@ import { TUNING } from './tuning';
 import { areaOf } from './talismans';
 import type { Planet } from './planets';
 import { shellOf, type Shell } from './shells';
+import { virtuesOf, type Virtuous } from './virtues';
+import { pathsOf } from './paths';
+import { claritasReach, nurseLevels } from './path-rules';
 import type { BuildingLevels, Buildings, Combs, Talisman, TalismanPoints } from './hive-state';
 import type { GameState } from './state';
 
@@ -102,9 +105,11 @@ export function levelsActing(buildings: Buildings, levels: BuildingLevels, lifte
   return out;
 }
 
-/** The levels the state's buildings act at now (`levelsActing`). */
-export const levelsNow = (state: Pick<GameState, 'talismans' | 'ladder' | 'map' | 'session' | 'buildings' | 'buildingLevels'>): BuildingLevels =>
-  levelsActing(state.buildings, state.buildingLevels, rulesNow(state).lifted);
+/** The levels the state's buildings act at now (`levelsActing`), a nursery inside Claritas's reach one higher under Yod (`nurseLevels`, spec 06, The paths' virtues). */
+export const levelsNow = (state: Pick<GameState, 'talismans' | 'ladder' | 'map' | 'session' | 'buildings' | 'buildingLevels'> & Virtuous): BuildingLevels => {
+  const paths = pathsOf(state);
+  return nurseLevels(shellOf(state), state.buildings, levelsActing(state.buildings, state.buildingLevels, rulesNow(state).lifted), paths, claritasReach(virtuesOf(state), paths));
+};
 
 type Cells = Readonly<Record<string, Cell>>;
 
