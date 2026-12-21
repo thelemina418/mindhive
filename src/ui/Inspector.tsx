@@ -27,7 +27,7 @@
  * tooltip: it does not move to the pointer.
  */
 import type { Signal } from '@preact/signals';
-import { heldDeposit, isPlanet, kindsHeld, mayArmTalisman, permits, PLANETS, PLANET_SYMBOL, rallyInEffect, shellOf, talismanReadout, talismansOn, waitsFor, type Action, type BuildingKind, type GameState, type Intent, type Planet, type TalismanPoints } from '../engine/engine';
+import { virtueRank, heldDeposit, isPlanet, kindsHeld, mayArmTalisman, permits, PLANETS, PLANET_SYMBOL, rallyInEffect, shellOf, talismanReadout, talismansOn, waitsFor, type Action, type BuildingKind, type GameState, type Intent, type Planet, type TalismanPoints } from '../engine/engine';
 import { focusCell } from './mapKeys';
 import { sender } from './send';
 import { inspection, sideOf } from './inspect';
@@ -135,13 +135,26 @@ const charmsOn = (state: GameState, cell: string): { planet: Planet; points: Tal
   return PLANETS.flatMap((planet) => ([1, 2, 3] as const).filter((points) => on.some((t) => t.planet === planet && t.points === points)).map((points) => ({ planet, points })));
 };
 
-/** A planet's card's actions (spec 07, #428, #433): in tending, a button arming each dearer talisman its points reach, disabled while it can't be placed. */
-function PlanetActions({ state: s, planet, charm }: { state: GameState; planet: Planet; charm: Signal<Charm | null> }) {
+/**
+ * A planet's card's actions (spec 07, #428, #433): in tending, a button
+ * arming each dearer talisman its points reach, disabled while it can't be
+ * placed; and once Somnium is held, `Somnium`, pressed while its blessing is
+ * picked, which picks it or sets it aside (spec 06, The spheres' virtues),
+ * disabled where the picks are full.
+ */
+function PlanetActions({ state: s, planet, charm, send }: { state: GameState; planet: Planet; charm: Signal<Charm | null>; send: (intent: Intent) => void }) {
   const points = talismanReadout(s).find((t) => t.planet === planet)!.points;
   const dearer = ([2, 3] as const).filter((p) => points >= p);
-  if (dearer.length === 0 || waitsFor(s, 'placeTalisman') !== null) return null;
+  const dreams = virtueRank(s, 'somnium') > 0;
+  if ((dearer.length === 0 && !dreams) || waitsFor(s, 'placeTalisman') !== null) return null;
+  const pick: Intent = { type: 'pickBlessing', planet, picked: !s.somnium.includes(planet) };
   return (
     <div class="inspector-actions">
+      {dreams && (
+        <button type="button" aria-pressed={!pick.picked} disabled={permits(s, pick) !== true} onClick={() => send(pick)}>
+          Somnium
+        </button>
+      )}
       {dearer.map((p) => {
         const armed = charm.value?.planet === planet && charm.value.from === null && charm.value.points === p;
         const label = `Place ${PLANET_SYMBOL[planet]}${POINTS_MARK[p]}`;
@@ -162,7 +175,7 @@ export function Inspector({ state: s, cell, dispatch, now, moving, charm }: Insp
   if (isPlanet(cell)) {
     return (
       <aside class="inspector" aria-label="Inspector" data-side="planet">
-        <Card readout={planetInspection(s, cell)} mark={{ side: 'planet', planet: cell }} actions={<PlanetActions state={s} planet={cell} charm={charm} />} />
+        <Card readout={planetInspection(s, cell)} mark={{ side: 'planet', planet: cell }} actions={<PlanetActions state={s} planet={cell} charm={charm} send={sender(s, dispatch, now)} />} />
       </aside>
     );
   }

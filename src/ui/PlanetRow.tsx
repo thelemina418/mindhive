@@ -1,7 +1,9 @@
 /**
  * The planet row (spec 07, UI; DESIGN.md): the seven planets in Tree order,
  * each `symbol · level` (`♂ 3`) in ink line only, the planet the next
- * session's habit is attuned to marked with a lozenge. Nothing until the
+ * session's habit is attuned to marked with a lozenge, and each whose
+ * blessing Somnium picks with a line over it (spec 06, The spheres'
+ * virtues; picked on the planet's card in the Inspector). Nothing until the
  * first planet grants an option (`showsPlanets`); from then on it stays in
  * every mode. A click opens the planet in the Inspector. Beside each planet
  * with talisman points, a talisman button (`◇ 2`, the points in hand) arms
@@ -11,7 +13,7 @@
  * session, the row is the planets alone and keeps its one line at 1280×800.
  */
 import type { Signal } from '@preact/signals';
-import { habitById, planDraft, planetReadout, PLANET_SYMBOL, showsPlanets, talismanReadout, waitsFor, type GameState, type Planet } from '../engine/engine';
+import { picked, habitById, planDraft, planetReadout, PLANET_SYMBOL, showsPlanets, talismanReadout, waitsFor, type GameState, type Planet } from '../engine/engine';
 import type { Charm } from './Inspector';
 
 export interface PlanetRowProps {
@@ -33,6 +35,7 @@ export function PlanetRow({ state: s, selected, charm }: PlanetRowProps) {
   const next = nextPlanet(s);
   const hands = talismanReadout(s);
   const tending = waitsFor(s, 'placeTalisman') === null;
+  const dreams = picked(s);
   return (
     <nav class="planet-row" aria-label="Planets">
       {planetReadout(s).map(({ planet, level }) => {
@@ -40,7 +43,7 @@ export function PlanetRow({ state: s, selected, charm }: PlanetRowProps) {
         const armed = charm?.value?.planet === planet && charm.value.from === null && (charm.value.points ?? 1) === 1;
         return (
           <span key={planet} class="planet-slot">
-            <button type="button" class="planet" aria-label={`${planet}, level ${level}`} aria-pressed={selected.value === planet} data-habit={planet === next || undefined} onClick={() => (selected.value = planet)}>
+            <button type="button" class="planet" aria-label={`${planet}, level ${level}${dreams.includes(planet) ? ', picked for Somnium' : ''}`} aria-pressed={selected.value === planet} data-habit={planet === next || undefined} data-dream={dreams.includes(planet) || undefined} onClick={() => (selected.value = planet)}>
               {PLANET_SYMBOL[planet]} {level}
             </button>
             {charm && tending && hand.inHand > 0 && (

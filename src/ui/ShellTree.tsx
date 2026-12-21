@@ -6,7 +6,7 @@
  * pointy-top lattice (`centre`); the paths between the spheres are plain
  * lines, not cells. An unopened shell is drawn faint. Tapping a cell selects
  * it, and the readout under the Tree names it, the sphere, its defeats and
- * bounty, with `Scout`, or `Scouted` on the shell scouted, which one tap sets
+ * bounty, the sphere's virtue and its rank, with `Scout`, or `Scouted` on the shell scouted, which one tap sets
  * aside (none scouted); the numbered cell's readout steps with ‹ › down
  * through the numbered shells already defeated. The shell attempted now is
  * marked (`data-here`). Every number is a pure engine readout
@@ -135,7 +135,7 @@ export function ShellTree({ state: s, send }: { state: GameState; send: Send }) 
   );
 }
 
-/** The readout under the Tree: the selected shell's name (with ‹ › on the numbered cell) and sphere, its defeats and bounty, and Scout (`Scouted`, which sets the scout aside). Always three lines, so scouting moves nothing. */
+/** The readout under the Tree: the selected shell's name (with ‹ › on the numbered cell) and sphere, its defeats and bounty, her sphere's virtue (spec 06, The spheres' virtues), and Scout (`Scouted`, which sets the scout aside). Always four lines, so selecting or scouting moves nothing. */
 function Readout({ state, reading: r, send, step }: { state: GameState; reading: ShellReadout; send: Send; step: { place: number; top: number; to: (place: number) => void } | null }) {
   const intent = { type: 'scout', shell: r.scouted ? null : r.shell } as const;
   return (
@@ -158,6 +158,7 @@ function Readout({ state, reading: r, send, step }: { state: GameState; reading:
         {defeatsLine(r)}
         {r.here && ' · here now'}
       </p>
+      <p class="readout tree-virtue">{r.virtue ?? ''}</p>
       <button type="button" class="choose" aria-label={r.scouted ? `Scouted ${r.name}, set aside` : `Scout ${r.name}`} aria-pressed={r.scouted} disabled={permits(state, intent) !== true} onClick={() => send(intent)}>
         {r.scouted ? 'Scouted' : 'Scout'}
       </button>

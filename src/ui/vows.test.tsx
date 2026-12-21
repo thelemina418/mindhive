@@ -112,7 +112,7 @@ describe('the vows on the Tree (spec 06, Between shells)', () => {
     const app = await afterGamaliel();
     // On Samael now, A'arab Zaraq (opened by her fall) scouted; Samael's readout is selected.
     await app.tap('Samael');
-    const samael = () => [...(group(app.root, 'Shells')?.querySelectorAll('.tree-readout p') ?? [])].map((p) => text(p)).join(' · ');
+    const samael = () => [...(group(app.root, 'Shells')?.querySelectorAll('.tree-readout p:not(.tree-virtue)') ?? [])].map((p) => text(p)).join(' · ');
     expect(samael()).toBe('Samael · averse to Hod · not yet defeated · bounty 32 · here now');
     await app.choose('Adamant level', '1');
     expect(samael()).toBe('Samael · averse to Hod · not yet defeated · bounty 49 · here now');

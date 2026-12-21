@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { advance, permits, virtueLine, virtueRank, virtueReadout, type GameState } from './engine';
+import { advance, grimoireEntries, permits, virtueLine, virtueRank, virtueReadout, type GameState } from './engine';
 import { acted, habited } from './cadence.test-helper';
 import { climbedTo, defeatsBelow, fallAndSwarm } from './climb.test-helper';
 
@@ -32,6 +32,12 @@ describe('a virtue (spec 06, The spheres\' virtues)', () => {
     expect(virtueRank(climbed(6, { Mars: 3 * H }), 'fortitudo')).toBe(2);
     expect(virtueRank(climbed(6, { Mars: 12 * H }), 'fortitudo')).toBe(3);
     expect(virtueLine(virtueReadout(climbed(6, { Mars: 3 * H }), 'fortitudo'))).toBe('Geburah · Fortitudo · 6 soldiers an edge · the next at ♂ 6');
+  });
+
+  it('appears in the Grimoire with the first, Regnum at Lilith\'s fall', () => {
+    const has = (s: GameState) => grimoireEntries(s).some((e) => e.concept === 'Virtue');
+    expect(has(climbed(0))).toBe(false);
+    expect(has(climbed(1))).toBe(true);
   });
 
   it('comes with the fall in play, and the swarm after keeps it', () => {
