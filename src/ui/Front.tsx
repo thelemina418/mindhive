@@ -158,6 +158,8 @@ function Walls({ state: s, send }: { state: GameState; send: (intent: Intent) =>
   const every: Intent = { type: 'setKeep', keep: keep === 'all' ? cap : 'all' };
   const kept = keep === 'all' ? cap : keep;
   const husk = `next husk ${seconds(a.due)} · ${a.takes} wax`;
+  // Resh's steps held back through a breather, to come when it ends (spec 06, The paths' virtues).
+  const held = a.held > 0 ? ` · ${a.held} held back` : '';
   return (
     <>
       <MarkRow
@@ -176,12 +178,13 @@ function Walls({ state: s, send }: { state: GameState; send: (intent: Intent) =>
         of={`/ ${cap}`}
         steps={<Steps s={s} send={send} fewer={['Keep fewer walls', { type: 'setKeep', keep: kept - 1 }]} more={['Keep more walls', { type: 'setKeep', keep: kept + 1 }]} />}
       />
-      <div class="mark-row alarm-row" role="group" aria-label={`Alarm · ${a.alarm} · ${husk}`} data-alarm={a.alarm}>
+      <div class="mark-row alarm-row" role="group" aria-label={`Alarm · ${a.alarm}${held} · ${husk}`} data-alarm={a.alarm}>
         <span class="mark">{BELL}</span>
         <span class="name">Alarm</span>
         <span class="husk">{husk}</span>
         <span class="count">
           <b>{a.alarm}</b>
+          {a.held > 0 && <span class="held"> +{a.held}</span>}
         </span>
       </div>
     </>
