@@ -2,10 +2,11 @@
  * A planet's card in the Inspector (spec 07, The Inspector; #382), in the
  * cells' grammar (`inspect.ts`): its name and level as the heading, its habit
  * under it, its credited hours against the next level's as the lead, then its
- * blessing, its next grant and its talismans, and as the second line what
+ * blessing, its next grant and its talismans, whether Somnium picks its
+ * blessing once Somnium is held (spec 06), and as the second line what
  * its levels have granted: propolis, kinds and caste.
  */
-import { gather, grantName, habitById, isPropolis, planetReadout, showsWalls, talismanEffect, talismanReadout, talismanRule, TUNING, type GameState, type Planet } from '../engine/engine';
+import { virtueRank, gather, grantName, habitById, isPropolis, planetReadout, showsWalls, talismanEffect, talismanReadout, talismanRule, TUNING, type GameState, type Planet } from '../engine/engine';
 import { levelList } from './format';
 import { readoutLines, type Readout, type Row } from './inspect';
 
@@ -38,13 +39,18 @@ export function planetInspection(state: GameState, planet: Planet): Readout {
   // The dearer talismans its points reach (#428, #433): each a rule on its area, or a landmark.
   const dearer = ([2, 3] as const).filter((n) => t.points >= n).map((n) => `${n} points: ${talismanRule(planet, n)}`);
   const rules: Row[] = dearer.length === 0 ? [] : [{ label: 'Rules', value: dearer.join(' · ') }];
+  // Somnium's pick (spec 06, The spheres' virtues), once it is held: whether this planet's blessing is picked, and what it is in a breather if so.
+  const dreams: Row[] =
+    virtueRank(state, 'somnium') === 0
+      ? []
+      : [{ label: 'Somnium', value: state.somnium.includes(planet) ? `picked · in a breather ×${times(1 + TUNING.blessings[planet] * TUNING.somnium * p.level)}, its talismans with it` : 'not picked' }];
   return {
     title: planet,
     note: `level ${p.level}`,
     under: [habit === undefined ? 'no habit' : `habit ${habit}`],
     lead: { label: `To level ${p.level + 1}`, beside: null, value: `${hours(p.hours)} / ${hours(need)} h`, fill: need > 0 ? Math.max(0, Math.min(1, p.hours / need)) : 0 },
     // Not where they would do nothing: ♄'s and ☽'s on a shell that sends no husks (#346).
-    facts: t.points > 0 && p.blessing !== null && (planet !== 'Moon' || showsWalls(state)) ? [...facts, charms, ...rules] : facts,
+    facts: [...(t.points > 0 && p.blessing !== null && (planet !== 'Moon' || showsWalls(state)) ? [...facts, charms, ...rules] : facts), ...dreams],
     more: granted.length > 0 ? { label: 'Granted', value: granted.join(' · ') } : null,
   };
 }

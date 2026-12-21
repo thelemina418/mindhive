@@ -62,7 +62,7 @@ function soldiersRoom(shell: Shell, cells: Cells, reach: Reach = NO_REACH): numb
   for (const key of struckFront(shell, cells, reach.far)) {
     const from = strikersOf(shell, cells, key, reach.far);
     if (from.some((k) => reach.open.has(k))) return Infinity;
-    n += from.length * edgeCap(shell, cells, key);
+    n += from.length * edgeCap(shell, cells, key, reach.edge);
   }
   return n;
 }

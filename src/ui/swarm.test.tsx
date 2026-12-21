@@ -223,16 +223,16 @@ describe('the Tree (spec 06, Between shells)', () => {
     expect(app.root.querySelector('.tree-cell[data-here="true"]')?.getAttribute('aria-label')).toBe('Gamaliel');
     // Samael opens with Gamaliel's fall: the scout follows the highest open there.
     expect(app.root.querySelector('.tree-cell[data-scouted="true"]')?.getAttribute('aria-label')).toBe('Samael');
-    expect(reading(app.root)).toEqual(['Samael · averse to Hod', 'not yet open · bounty 32', 'Scouted']);
+    expect(reading(app.root)).toEqual(['Samael · averse to Hod', 'not yet open · bounty 32', 'Hod · Silentium · opens when Samael falls', 'Scouted']);
     await app.tap('Gamaliel');
-    expect(reading(app.root)).toEqual(['Gamaliel · averse to Yesod', 'not yet defeated · bounty 18 · here now', 'Scout']);
+    expect(reading(app.root)).toEqual(['Gamaliel · averse to Yesod', 'not yet defeated · bounty 18 · here now', 'Yesod · Somnium · opens when Gamaliel falls', 'Scout']);
     await app.tap('Lilith');
-    expect(reading(app.root)).toEqual(['Lilith · averse to Malkuth', 'defeated 1 · bounty 3', 'Scout']);
+    expect(reading(app.root)).toEqual(['Lilith · averse to Malkuth', 'defeated 1 · bounty 3', 'Malkuth · Regnum · 1 starting cell · the next at 25h', 'Scout']);
     await app.tap('Propylaia');
-    expect(reading(app.root)).toEqual(['Propylaia · the threshold', 'not yet defeated · bounty 6', 'Scout']);
+    expect(reading(app.root)).toEqual(['Propylaia · the threshold', 'not yet defeated · bounty 6', 'redeems no sphere', 'Scout']);
     // An unopened shell reads as one, faint, and can't be scouted.
     await app.tap('Thaumiel');
-    expect(reading(app.root)).toEqual(['Thaumiel · averse to Kether', 'not yet open · bounty 3570', 'Scout']);
+    expect(reading(app.root)).toEqual(['Thaumiel · averse to Kether', 'not yet open · bounty 3570', 'Kether grants no virtue', 'Scout']);
     expect(buttonNamed(app.root, 'Scout Thaumiel')?.disabled).toBe(true);
   });
 
@@ -245,7 +245,7 @@ describe('the Tree (spec 06, Between shells)', () => {
     await app.click('Scout Lilith');
     expect(app.tab.state.value.scout).toBe('lilith');
     expect(app.root.querySelector('.tree-cell[data-scouted="true"]')?.getAttribute('aria-label')).toBe('Lilith');
-    expect(reading(app.root)[2]).toBe('Scouted');
+    expect(reading(app.root)[3]).toBe('Scouted');
     app.tab.page.pagehide();
     b.pass(1_000);
     const again = open();
@@ -297,7 +297,7 @@ describe('past Gha’agsheblah (spec 08, Choronzon and the supernal shells)', ()
     expect(text(app.root.querySelector('.goal .value'))).toBe("Take Choronzon's heart");
     await app.click('Tree');
     await app.tap('Choronzon');
-    expect(reading(app.root)).toEqual(["Choronzon · averse to Da'ath", 'not yet defeated · bounty 1837 · here now', 'Scout']);
+    expect(reading(app.root)).toEqual(["Choronzon · averse to Da'ath", 'not yet defeated · bounty 1837 · here now', "Da'ath grants no virtue", 'Scout']);
     await app.click('Grimoire');
     const titles = [...app.root.querySelectorAll('.grimoire-list button')].map((b) => text(b));
     expect(titles).toContain('Choronzon');
@@ -331,7 +331,7 @@ describe('past Thaumiel (spec 08, Numbered shells)', () => {
     expect(text(app.root.querySelector('.goal .value'))).toBe("Take Shell 11's heart");
     await app.click('Tree');
     // 10 × 1.8^11 = 6426.8, rounded.
-    expect(reading(app.root)).toEqual(['‹Shell 11› · averse to no sphere', 'not yet defeated · bounty 6427 · here now', 'Scout']);
+    expect(reading(app.root)).toEqual(['‹Shell 11› · averse to no sphere', 'not yet defeated · bounty 6427 · here now', 'no virtue', 'Scout']);
     expect(app.root.querySelector('.tree-cell[data-tree-cell="numbered"]')?.getAttribute('aria-label')).toBe('Shell 11');
     expect(buttonNamed(app.root, 'Down a numbered shell')?.disabled).toBe(true);
     expect(buttonNamed(app.root, 'Up a numbered shell')?.disabled).toBe(true);
@@ -363,6 +363,6 @@ describe('past Thaumiel (spec 08, Numbered shells)', () => {
     // Another cell tapped and the numbered cell tapped again: it still shows the shell it was stepped to.
     await app.tap('Thaumiel');
     await app.tap('Shell 11');
-    expect(reading(app.root)[2]).toBe('Scouted');
+    expect(reading(app.root)[3]).toBe('Scouted');
   });
 });

@@ -31,7 +31,7 @@ export interface SaveBlob {
 export const FORMAT = 'hive';
 
 /** The version a save is written at. Bump it, and add a migration, whenever the saved state's shape changes in a way old saves cannot load. */
-export const SAVE_VERSION = 30;
+export const SAVE_VERSION = 31;
 
 /**
  * Migrations, keyed by the version they upgrade from: `MIGRATIONS[n]` turns a
@@ -110,6 +110,8 @@ export const MIGRATIONS: Readonly<Record<number, (blob: SaveBlob) => SaveBlob>> 
   28: (blob) => ({ ...blob, version: 29, state: isPlain(blob.state) ? { ...blob.state, talismans: [] } : blob.state }),
   // 30 keeps the propolis each building or site was placed for, a further copy of a kind costing more (spec 04, Late buildings; #447): every one before it holds its kind's, as it was placed for.
   29: (blob) => ({ ...blob, version: 30, state: isPlain(blob.state) ? { ...blob.state, propolisHeld: isPlain(blob.state.propolisHeld) ? blob.state.propolisHeld : {} } : blob.state }),
+  // 31 brings Somnium's pick and Regnum's cells (spec 06, The spheres' virtues; #448): no blessing picked before it, and the attempt under way begun on none. The virtues themselves are derived, never saved.
+  30: (blob) => ({ ...blob, version: 31, state: isPlain(blob.state) ? { ...blob.state, somnium: Array.isArray(blob.state.somnium) ? blob.state.somnium : [], regnum: Array.isArray(blob.state.regnum) ? blob.state.regnum : [] } : blob.state }),
 };
 
 /** The order's choices before version 23, when it was the push. */

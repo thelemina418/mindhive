@@ -329,6 +329,12 @@ export const ENTRIES: Readonly<Record<Concept, Entry>> = {
       blessingRates(true),
     ],
   },
+  Virtue: {
+    title: 'Virtue',
+    body: [
+      `A shell’s first defeat redeems her sphere, and the sphere grants its virtue for good: Regnum for Lilith, Somnium for Gamaliel and on up the Tree. Its first rank comes with the defeat; time on the sphere’s planet deepens it a rank every ${TUNING.virtues.every} levels, hours from before the defeat counted. Each rank is one more of something. Nothing takes one away. The Tree reads each on its sphere; Somnium’s blessings are picked on a planet’s card.`,
+    ],
+  },
   Talisman: {
     title: 'Talisman',
     body: [

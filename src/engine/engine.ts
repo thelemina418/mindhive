@@ -22,6 +22,7 @@ import { setTraining, train } from './champions';
 import { setKeep } from './walls';
 import { raiseComb } from './combs';
 import { liftTalisman, moveTalisman, placeTalisman } from './talismans';
+import { pickBlessing } from './virtues';
 export { alarm, alarmTop, alarmReadout, huskTakesOn, frontWalls, keepReadout, mayKeep, scaffoldNow, showsWalls, wallsCapNow, type AlarmReadout, type FrontWalls } from './walls';
 export { DISCLOSED, disclosedNow, HEKATE_LINES, HEKATE_TOPICS, hekateLines, type Disclosed, type HekateLine, type HekateTable, type HekateTopic } from './disclosure';
 import { scout, swarm } from './swarm';
@@ -52,6 +53,7 @@ export { nextBee, type NextBee } from './next-bee';
 export { combAsksOn, combLine, combOf, heldDeposit, mayRaiseComb } from './combs';
 export { areaOf, liftTalisman, mayArmTalisman, talismanEffect, talismanRule, mayLiftTalisman, mayMoveTalisman, mayPlaceTalisman, talismanPoints, talismanReadout, talismansInHand, talismansOn, type TalismanReadout } from './talismans';
 export { combAsks, combHoney, combRoom } from './comb-levels';
+export { dreaming, picked, regnumMilestone, sunHabitSeconds, VIRTUES, virtueLine, virtueOfShell, virtueRank, virtueReadout, virtuesOf, type VirtueId, type VirtueReadout, type Virtues } from './virtues';
 export { levelIn, TOP_LEVEL, warmthAt, warmthOf, type Warmth } from './warmth';
 export { byKey, fallen, fallsIn, front, frontWord, hiveFront, hiveFrontOf, notches, shellRecovery, type FrontWord } from './front';
 export { strikeOrder, strikePlan, struckIn, type Sights, type Edge, type FrontStrike, type StrikePlan } from './strike';
@@ -180,6 +182,8 @@ export function apply(state: GameState, action: Action): GameState {
       return unpaidStandsDown(moveTalisman(state, action.planet, action.from, action.to, action.points), action.from);
     case 'liftTalisman':
       return unpaidStandsDown(liftTalisman(state, action.planet, action.cell, action.points), action.cell);
+    case 'pickBlessing':
+      return pickBlessing(state, action.planet, action.picked);
     case 'setTraining':
       return setTraining(state, action.on);
     case 'setKeep':

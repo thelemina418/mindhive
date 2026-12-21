@@ -5,9 +5,9 @@
  * of the hive's cells of the front with its walls. Shown only on a shell
  * that sends husks. The rules are `husks.ts`'s. Pure.
  */
-import { alarmOf, alarmSteps, huskOrder, huskStrike, startToHer, struckable, huskEvery, huskTakes, scaffoldPrice, wallsCap, wallsFull, wallsKept, wallsOn } from './husks';
+import { alarmOf, alarmSteps, alarmZero, huskOrder, huskStrike, struckable, huskEvery, huskTakes, scaffoldPrice, wallsCap, wallsFull, wallsKept, wallsOn } from './husks';
 import { shellOf } from './shells';
-import { alarmStep, huskPace } from './blessings';
+import { huskPace } from './blessings';
 import { vowAlarm } from './vows';
 import { swayOf } from './sway';
 import { levelsNow } from './talisman-rules';
@@ -17,10 +17,13 @@ import type { GameState, OrderReadout, Want } from './state';
 export const showsWalls = (state: GameState): boolean => shellOf(state).husks !== null;
 
 /** Her alarm now (`alarmOf`), Vigil's steps among it: 0 on a shell that sends no husks. */
-export const alarm = (state: GameState): number => alarmOf(shellOf(state), state.map.cells, state.vows, alarmStep(state), swayOf(state).rules.quiet);
+export const alarm = (state: GameState): number => alarmOf(shellOf(state), state.map.cells, state.vows, swayOf(state).alarm);
 
-/** The most her alarm can reach on this shell now: every step from the hive's start to the cell beside her heart, Vigil's among them. */
-export const alarmTop = (state: GameState): number => alarmSteps(startToHer(shellOf(state)) - 1, alarmStep(state)) + vowAlarm(state.vows);
+/** The most her alarm can reach on this shell now: every step from the hive's start (Regnum's cells among it) to the cell beside her heart, Vigil's among them, less Silentium's. */
+export const alarmTop = (state: GameState): number => {
+  const { step = 1, lower = 0, began = null } = swayOf(state).alarm;
+  return Math.max(0, alarmSteps(alarmZero(shellOf(state), began) - 1, step) + vowAlarm(state.vows) - lower);
+};
 
 /** The walls every cell of the hive can hold now. */
 export const wallsCapNow = (state: GameState): number => wallsCap(state.buildings, levelsNow(state));

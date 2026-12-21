@@ -10,6 +10,7 @@
 import { achievementFactor, type DeedsOf, type Rate } from './achievements';
 import { levelOf } from './levels';
 import { habitById } from './habit-lookups';
+import { dreaming, type Dreamer } from './virtues';
 import type { Planet } from './planets';
 import { TUNING } from './tuning';
 import type { GameState } from './state';
@@ -25,17 +26,18 @@ export const BLESSING_EFFECT: Readonly<Record<Planet, Rate>> = {
   Saturn: 'wax',
 };
 
-/** What a blessing is read from: planet time, and the session running with the habits (absent: none running). */
-export type Leveled = Pick<GameState, 'planetTime'> & Partial<Pick<GameState, 'session' | 'habits'>>;
+/** What a blessing is read from: planet time, and the session running with the habits (absent: none running), and Somnium's pick with the defeats (absent: none picked). */
+export type Leveled = Pick<GameState, 'planetTime'> & Partial<Pick<GameState, 'session' | 'habits'>> & Dreamer;
 
 /** The planet whose habit the focus session running is on (ADR 0022), or null: in tending, a breather, or a session on no habit. */
 export const ownPlanet = (state: Partial<Pick<GameState, 'session' | 'habits'>>): Planet | null =>
   state.session?.mode === 'focus' && state.habits ? (habitById({ habits: state.habits }, state.session.habit)?.planet ?? null) : null;
 
-/** What a step on `planet` counts for now: `own` during a focus session of its habit, else 1 (ADR 0022). */
-export const ownFactor = (state: Partial<Pick<GameState, 'session' | 'habits'>>, planet: Planet): number => (ownPlanet(state) === planet ? TUNING.own : 1);
+/** What a step on `planet` counts for now: `own` during a focus session of its habit (ADR 0022), `somnium` during a breather where Somnium picks it (spec 06, The spheres' virtues), else 1. */
+export const ownFactor = (state: Partial<Pick<GameState, 'session' | 'habits'>> & Dreamer, planet: Planet): number =>
+  ownPlanet(state) === planet ? TUNING.own : dreaming(state).includes(planet) ? TUNING.somnium : 1;
 
-/** `planet`'s blessing now: `1 + blessings[planet] × level`, the step × `own` in its own habit's session. */
+/** `planet`'s blessing now: `1 + blessings[planet] × level`, the step × `own` in its own habit's session, × `somnium` in a breather where Somnium picks it. */
 export const blessing = (state: Leveled, planet: Planet): number => 1 + TUNING.blessings[planet] * ownFactor(state, planet) * levelOf(state, planet);
 
 /** What the state the rates are read from holds: planet time, the session running, the defeats and the built save's deeds. */

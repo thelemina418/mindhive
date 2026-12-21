@@ -12,7 +12,7 @@
 
 *Revised on 2026-12-19, the author's decisions in the triage grilling of #399, #421 and #423 (ADRs 0027 and 0028): **Between shells** below retires the bivouac and tribute, spends royal jelly in any tending, swarms by itself to a scouted shell when a heart falls, brings a kit to each attempt, pays for a shell's completion and for reliquaries, and gives the plain player its new rules. It wins over anything else in this file, and over any other spec's mention of the bivouac or tribute, where the two differ. Built by #443 (save v27); what the build settled is under **Made exact by #443** at the end of that section.*
 
-*Revised on 2026-12-19, the author's decisions in the triage grilling of #419, #420, #422 and #425 (ADRs 0029 and 0030): **Vows in levels, Queen powers and virtues** below replaces Unwalled with Vigil, gives vows levels, splits the spheres' virtues from the Queen powers, and makes Regnum Malkuth's virtue. It wins over anything else in this file, **Redeemed spheres** included, where the two differ. Its **Queen powers** part is built by #443, the steps and prices kept as they stood for the re-derivation (#435) to set, and its **Vows** part by #444, to level III; the rest is not built.*
+*Revised on 2026-12-19, the author's decisions in the triage grilling of #419, #420, #422 and #425 (ADRs 0029 and 0030): **Vows in levels, Queen powers and virtues** below replaces Unwalled with Vigil, gives vows levels, splits the spheres' virtues from the Queen powers, and makes Regnum Malkuth's virtue. It wins over anything else in this file, **Redeemed spheres** included, where the two differ. Its **Queen powers** part is built by #443, the steps and prices kept as they stood for the re-derivation (#435) to set, and its **Vows** part by #444, to level III; its **Virtues** part (Regnum) by #448, with **The spheres' virtues** from Somnium to Largitas (**Made exact by #448**); Constantia and Sapientia are not built.*
 
 What happens when a shell falls, and how the hive moves on. Royal jelly, tribute, the swarm, the bivouac, Queen powers and vows, and the ladder up to Gha'agsheblah.
 
@@ -342,6 +342,8 @@ What the build settled where this part left it open, or read it one way of sever
 
 ### Virtues
 
+*Built by #448: **Made exact by #448**, under **The spheres' virtues** below.*
+
 - **A redeemed sphere grants its virtue**, for good and for nothing (ADR 0030): a rule of its own in the sphere's domain, never another small multiplier, derived from the shells defeated. **Redeemed spheres** above stands except where it says a redeemed sphere opens a Queen power.
 - **Shown on its sphere on the Tree**: the redeemed sphere's readout names its virtue and what it does now (`Malkuth · Regnum · 2 starting cells · the next at 50h`).
 - **Regnum, Malkuth's virtue**, granted by Lilith's first defeat: every attempt starts holding one more cell for each milestone of all credited focus time (any habit or none, as ☉ counts it). *Proposed* milestones: 10, 25, 50, 100 and 200 hours, then each double the last. The cells are her shallowest ground nearest the Heart, never a deposit, an elite, a reliquary or her heart, ties by key; each starts with walls for one husk, as a cell just taken. They raise no alarm, since the hive begins there. The kit stands on free held cells beside the Heart, these among them.
@@ -350,7 +352,7 @@ What the build settled where this part left it open, or read it one way of sever
 
 ## The spheres' virtues (#428)
 
-Decided by the author on 2026-12-19, in the triage grilling of #428 ([ADR 0031](../adr/0031-a-virtue-is-a-mastery-in-ranks.md), amending ADR 0030). Regnum is the pattern: in the author's words a virtue "opens a new mastery tied to whatever that area is", "closer to a tech tree or string of upgrades that build permanent momentum", each "unlocking when defeating that sphere but requiring time investment in the various planet areas to deepen". A first set of one-rule virtues, each lifting a ceiling, was rejected as a set. Not built, and not played. Values marked *proposed* are moved by the re-derivation.
+Decided by the author on 2026-12-19, in the triage grilling of #428 ([ADR 0031](../adr/0031-a-virtue-is-a-mastery-in-ranks.md), amending ADR 0030). Regnum is the pattern: in the author's words a virtue "opens a new mastery tied to whatever that area is", "closer to a tech tree or string of upgrades that build permanent momentum", each "unlocking when defeating that sphere but requiring time investment in the various planet areas to deepen". A first set of one-rule virtues, each lifting a ceiling, was rejected as a set. Built from Regnum to Largitas by #448 (**Made exact by #448**, at the end of this section); Constantia and Sapientia wait for the supernal shells (#451). Not played. Values marked *proposed* are moved by the re-derivation.
 
 ### What a virtue is
 
@@ -400,6 +402,22 @@ It holds every virtue its defeats grant, at the rank its own hours give. Only So
 ### Pace
 
 Every virtue enters the re-derivation, which sets the levels the ranks come at and Silentium's and Somnium's numbers. Ubertas, Fortitudo and Largitas each act on something that compounds within an attempt, so they are derived together with combs (#406) and the late buildings (#423).
+
+### Made exact by #448
+
+What the build settled where this section and **Virtues** above left it open, or read it one way of several. Regnum to Largitas are built; Constantia and Sapientia are not.
+
+- **Ranks** (`virtues.ts`; `TUNING.virtues` `{ every: 3, top: 7, regnum: [10, 25, 50, 100, 200], silentium: 3 }`, `TUNING.somnium` 3): 0 until the shell's first defeat, then `1 + floor(level ÷ 3)` of the planet's level, Somnium's at most 7. Read from the defeats and planet time every time (`virtueRank`, `virtuesOf`); nothing is saved, so nothing is lost. Every rule `play` reads takes its ranks from `Sway.virtues`, read once, as the readouts do.
+- **Regnum's ranks** are the milestones of all credited hours reached (☉'s time), at least 1: rank 1 at Lilith's defeat, 2 at 25h, 3 at 50h, then 100h, 200h, 400h…, which is the reading the Tree's example (`2 starting cells · the next at 50h`) gives. The 10h milestone adds no cell over the defeat's.
+- **Regnum's cells** (`regnum.ts`, `begunWithVirtues`, called by the swarm's `arrive`): her cells nearest the Heart by depth along the ground, then by key, never a deposit, an elite, a reliquary or her heart, held with the hive's hold; on a shell that sends husks each starts with walls for one husk at her alarm as the attempt begins. The attempt keeps them (`regnum`, an attempt field, save v31): her alarm counts from the nearest of them to her heart where that is nearer than the hive's first ground (`alarmZero`), so they raise none, and the ones beyond still do. The kit stands on them too, after the cells beside the Heart, where they are held. A save begun before keeps none, and Regnum acts from its next attempt.
+- **Somnium's pick** is `somnium` in the state (save v31), the planets in the order picked; `pickBlessing {planet, picked}` in any tending picks one while fewer than the rank are picked, or sets one aside. Only the first rank's worth act (`picked`). In a breather a picked planet's step is × `somnium` where its own session's is × `own` (`ownFactor`), its blessing and its talismans alike; ☽'s 3-point talisman then adds nothing to that planet's talismans (`dreamWeight`). The pick is made on the planet's card in the Inspector, opened from the planet row (a `Somnium` button, pressed while picked); the row draws a picked planet with a line over it, which takes no room.
+- **Silentium** takes `silentium × rank` steps off her alarm after Vigil's are added, never below none, everywhere the alarm is read (`AlarmSway.lower`).
+- **Ubertas** writes every deposit's comb at its rank, held or not, when the swarm arrives; a comb is raised from there as before. A ♀ 2-point cell, no deposit, starts at none.
+- **Claritas's cells** are the held cells within its rank of the Heart, along the ground (`Glow.clear`): warmth crosses them without loss, whichever way it comes. Its hours are the credited seconds of every session the history keeps on a habit whose planet was ☉ as it ended (`sunHabitSeconds`), on `planetLevels`; a session with no habit counts for ☉'s level but not here.
+- **Fortitudo** adds its rank to every edge's cap (`edgeCap`'s `more`, `Rules.edge`), a close elite's included, so to the soldiers' room and to what the front can use; champions add theirs on top.
+- **Largitas**'s bees join the brood the step the cell is taken, among the workers and soldiers by the mix, with no room needed; they hatch only on cells taken, not on Regnum's.
+- **The Tree** reads each named shell's virtue on her sphere as a fourth line of the readout: `Malkuth · Regnum · 2 starting cells · the next at 50h`, `Geburah · Fortitudo · 6 soldiers an edge · the next at ♂ 6`, `Tiphareth · Claritas · no warmth lost across 2 cells from the Heart · the next at 12h on ☉'s habit`; before the defeat `Yesod · Somnium · opens when Gamaliel falls`. Propylaia reads `redeems no sphere`, Choronzon `Da'ath grants no virtue`, Thaumiel `Kether grants no virtue`, a numbered shell `no virtue`; Satariel's and Ghagiel's line is empty until theirs are built. The Grimoire gains **Virtue**, from Lilith's first defeat.
+- **The plain player** holds every virtue at its own hours, and in each tending picks Somnium's blessings by its rule (`pace/dreams.ts`): the planet of its next session's habit, then the highest levels, ties in the planets' order, setting aside what it no longer wants first.
 
 ## Aeons (#434)
 

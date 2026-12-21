@@ -312,8 +312,17 @@ export const TUNING = {
   ] as readonly Option[],
   /** A blessing's step, and its talismans', × this during a focus session of its planet's habit (ADR 0022, *provisional*). */
   own: 1.5,
-  /** Somnium's factor (spec 06, The spheres' virtues, *proposed*): a blessing it picks, and that planet's talismans, act at `1 + step × somnium × level` through a breather. Not yet a virtue; ☽'s 3-point talisman reads it (spec 07, #433). */
+  /** Somnium's factor (spec 06, The spheres' virtues, *proposed*): a blessing it picks, and that planet's talismans, act at `1 + step × somnium × level` through a breather. ☽'s 3-point talisman reads it too, whether or not the hive holds Somnium (spec 07, #433). */
   somnium: 3,
+  /**
+   * The spheres' virtues (spec 06, The spheres' virtues, *proposed*): a
+   * virtue's rank is 1 at its shell's first defeat and one more at each
+   * `every` levels of its planet (3, 6, 9…), Somnium's at most `top`.
+   * Regnum's cells are one for each milestone of all credited hours
+   * reached, at least 1, the milestones `regnum`, then each double the last.
+   * Silentium takes `silentium` steps off her alarm a rank.
+   */
+  virtues: { every: 3, top: 7, regnum: [10, 25, 50, 100, 200] as readonly number[], silentium: 3 },
   /**
    * The blessings (spec 07, Settled): each planet's factor is
    * `1 + step × level` on the one rate it acts on (`blessings.ts`).

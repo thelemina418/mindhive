@@ -94,6 +94,8 @@ export interface GameState {
   readonly nextVows: Vows;
   /** The shell the next swarm goes to (spec 06, Between shells: Scouting). */
   readonly scout: Scout;
+  /** The planets whose blessings Somnium's picks strengthen in a breather (spec 06, The spheres' virtues), in the order picked: chosen in the planet row in any tending, kept until changed, the first its rank allows acting. */
+  readonly somnium: readonly Planet[];
   /** The kit (spec 06, Between shells: The kit): the kinds the next attempt brings, in order, kept until changed. */
   readonly kit: readonly BuildingKind[];
   /** The map: the hive's ground and the shell's, each cell's side, hold and yield, and the seed its deposits were rolled from. */
@@ -127,6 +129,8 @@ export interface GameState {
   readonly combs: Combs;
   /** The talismans placed (spec 07, Talismans): each on a held cell, moved in tending, back to its planet when a husk takes its cell and at the swarm. */
   readonly talismans: readonly Talisman[];
+  /** The cells Regnum began the attempt holding (spec 06, Virtues): ground the hive began on, so her alarm counts from them. None until Lilith has fallen. */
+  readonly regnum: readonly string[];
   /** The attempt's Temenos mark: held or not; it pays for nothing now a building costs no honey. */
   readonly temenos: TemenosMark;
   /**
@@ -167,7 +171,7 @@ export function startingWalls(shell: Shell, map: ShellMap): CellWalls {
 export const startingHusks = (shell: Shell): HerHusks => ({ next: shell.husks?.every ?? 0, flying: [] });
 
 /** The fields an attempt holds, which the swarm clears and a new attempt begins with. */
-export type AttemptField = 'honey' | 'map' | 'buildings' | 'sites' | 'buildingLevels' | 'propolisHeld' | 'combs' | 'talismans' | 'levels' | 'walls' | 'husks' | 'temenos' | 'strength' | 'hive';
+export type AttemptField = 'honey' | 'map' | 'buildings' | 'sites' | 'buildingLevels' | 'propolisHeld' | 'combs' | 'talismans' | 'regnum' | 'levels' | 'walls' | 'husks' | 'temenos' | 'strength' | 'hive';
 
 /**
  * What an attempt begins with (spec 06, Swarm): `shell` laid out from `seed`,
@@ -193,6 +197,7 @@ export const attempt = (seed: number, id: ShellId, brood: number = TUNING.brood.
   propolisHeld: {},
   combs: {},
   talismans: [],
+  regnum: [],
   levels: {},
   temenos: 'none',
   strength: NO_STRENGTH,
@@ -237,6 +242,7 @@ export const initialState = (seed = 0, shell: ShellId = 'propylaia'): GameState 
   vows: NO_VOWS,
   nextVows: NO_VOWS,
   scout: 'highest',
+  somnium: [],
   kit: [],
   orders: DEFAULT_ORDERS,
   ...attempt(seed, shell),
