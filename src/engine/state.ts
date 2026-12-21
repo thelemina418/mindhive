@@ -129,7 +129,7 @@ export interface GameState {
   readonly combs: Combs;
   /** The talismans placed (spec 07, Talismans): each on a held cell, moved in tending, back to its planet when a husk takes its cell and at the swarm. */
   readonly talismans: readonly Talisman[];
-  /** The cells Regnum began the attempt holding (spec 06, Virtues): ground the hive began on, so her alarm counts from them. None until Lilith has fallen. */
+  /** The cells Regnum began the attempt holding (spec 06, Virtues): ground the hive began on, so her alarm counts from them. None until Lilith has fallen. Stored, not derived: Regnum's rank can rise mid-attempt, and the attempt keeps the cells it began on. */
   readonly regnum: readonly string[];
   /** The attempt's Temenos mark: held or not; it pays for nothing now a building costs no honey. */
   readonly temenos: TemenosMark;

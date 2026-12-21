@@ -387,7 +387,7 @@
     "typographyMeta": {
       "figure": {
         "displayName": "Ledger figure",
-        "purpose": "Honey and bees on the top strip, the Almanac's totals, the bivouac's royal jelly, a report's header."
+        "purpose": "Honey and bees on the top strip, the Almanac's totals, the Tree's royal jelly, a report's header."
       },
       "clock": {
         "displayName": "Clock",
@@ -447,7 +447,7 @@
       {
         "name": "pause",
         "value": "holds every wave where it is",
-        "purpose": "A paused session freezes the bees' waves; tending and the bivouac are still."
+        "purpose": "A paused session freezes the bees' waves; tending and the Tree are still."
       },
       {
         "name": "hatched",
@@ -563,7 +563,7 @@
       "kind": "card",
       "refersTo": "inspector",
       "description": "The one box on the sheet: a card with a plate in the side's colour holding the side's symbol, a heading that leads with what the cell is, one lead over a bar, then at most four facts on a line.",
-      "html": "<section class=\"ds-insp\"><h3>Deposit ×8 · Lilith’s · depth 4 <button>Rally</button></h3><dl><dt>Hold</dt><dd>320 of 400</dd><dt>Struck by</dt><dd>30 soldiers</dd><dt>Falls in</dt><dd>1:12</dd></dl></section>",
+      "html": "<section class=\"ds-insp\"><h3>Deposit ×8 · Lilith’s · depth 4 <button>Beeline</button></h3><dl><dt>Hold</dt><dd>320 of 400</dd><dt>Struck by</dt><dd>30 soldiers</dd><dt>Falls in</dt><dd>1:12</dd></dl></section>",
       "css": ".ds-insp { --g:#f4efe2;--i:#22201c;--s:#5e584c;--h:#e8a316;--p:#d9542b; font-family: 'Noto Sans Symbols', 'Noto Sans Symbols 2', 'Jost', 'Century Gothic', sans-serif; font-variant-numeric: tabular-nums lining-nums; color: var(--i); background: var(--g); } .ds-insp { width: 32rem; max-width: 100%; height: 8rem; box-sizing: border-box; padding: 0.375rem 0.875rem 0.375rem 1.375rem; border: 1.5px solid var(--i); border-radius: 3px; box-shadow: inset 0.5rem 0 0 #a74696; font-size: 0.875rem; line-height: 1.25rem; } .ds-insp h3 { display: flex; justify-content: space-between; margin: 0; font-size: 0.9375rem; font-weight: 500; } .ds-insp button { font: inherit; font-size: 0.8125rem; padding: 0 0.5rem; background: transparent; color: var(--i); border: 1.5px solid var(--i); border-radius: 3px; } .ds-insp dl { display: grid; grid-template-columns: auto 1fr auto 1fr; gap: 0 0.75rem; margin: 0.25rem 0 0; } .ds-insp dt { color: var(--s); } .ds-insp dd { margin: 0; font-weight: 600; }"
     },
     {
@@ -625,7 +625,7 @@
       },
       {
         "name": "The No-Shift Rule",
-        "body": "Nothing on the hive screen changes size or position when a number, a mode or a selection changes, or a group is disclosed: fixed slots, never rows that come and go. The strip is one height in every mode; each ledger slot keeps its width (empty in the bivouac); the session's control is one box whatever it holds; the Inspector is always there at one size, blank with nothing selected; the panel keeps every row in its place through tending, focus and a breather, a control that is gone leaving its room; a group disclosed takes its place at its turn in the order and never above one already shown; a report owed is a modal over the whole screen and pushes nothing. `npm run measure -- --layout` guards it.",
+        "body": "Nothing on the hive screen changes size or position when a number, a mode or a selection changes, or a group is disclosed: fixed slots, never rows that come and go. The strip is one height in every mode; each ledger slot keeps its width; the session's control is one box whatever it holds; the Inspector is always there at one size, blank with nothing selected; the panel keeps every row in its place through tending, focus and a breather, a control that is gone leaving its room; a group disclosed takes its place at its turn in the order and never above one already shown; a report owed is a modal over the whole screen and pushes nothing. `npm run measure -- --layout` guards it.",
         "section": "layout"
       },
       {
@@ -640,7 +640,7 @@
       },
       {
         "name": "The Channel Rule",
-        "body": "One reading, one mark, one place. Every cell keeps the same places: drops at its head, its own mark in the middle (a building, a site, an elite, a heart, the rally marker's pennant), its number below the middle, pips at its foot, walls on its sides. Soldiers stand at the edge they strike across, on the hive's side of it and facing in, a line an edge: a cell striking two cells has two lines, and the champions stand in the line of the edge from their post into the cell the aim leads to. Soldiers with nothing to strike, workers, builders and nurses keep the middle, in the room the lines leave, or stand beside a mark that is there. An edge's count stands just inside her cell: behind the middle of an edge at her cell's side, and in her cell's corner across a slanted edge, its rim on the seam, so it is clear of her drops and of the widest time written in her cell. A cell's level is pips and a building's level is bars, so neither is taken for the walls on a cell's sides. A mark keeps one size and one place through tending, focus and a breather.",
+        "body": "One reading, one mark, one place. Every cell keeps the same places: drops at its head, its own mark in the middle (a building, a site, a demon, a heart, the beeline's pennant), its number below the middle, pips at its foot, walls on its sides. Soldiers stand at the edge they strike across, on the hive's side of it and facing in, a line an edge: a cell striking two cells has two lines, and the champions stand in the line of the edge from their post into the cell the aim leads to. Soldiers with nothing to strike, workers, builders and nurses keep the middle, in the room the lines leave, or stand beside a mark that is there. An edge's count stands just inside her cell: behind the middle of an edge at her cell's side, and in her cell's corner across a slanted edge, its rim on the seam, so it is clear of her drops and of the widest time written in her cell. A cell's level is pips and a building's level is bars, so neither is taken for the walls on a cell's sides. A mark keeps one size and one place through tending, focus and a breather.",
         "section": "components"
       },
       {
@@ -660,7 +660,7 @@
       },
       {
         "name": "The Motion Rule",
-        "body": "Every motion is something happening, and none pulls the eye; nothing moves for decoration. *Simulation*: bee marks travel between posts at about a cell a second. At its post, while the hive plays (a focus session or a breather), a mark whose bees are at work moves in one continuous, slow wave, eased both ways (ADR 0026; `src/ui/work.ts`): a soldier in a line, or a harrier, leans across its edge and back (6 s a wave), champions standing still over the line; a builder bobs on the cell where work lands (3.2 s); a worker on a cell making honey, and a nurse while bees hatch, swells and settles (6 s). Each soldier in a line leans in a beat (0.45 s) after the one beside it, so the line ripples; the rest start by their place along one diagonal of the map, so the workers roll across the hive. Nothing restarts on a step. Champions, idle soldiers and builders, travelling marks, tending, the bivouac and a shell fallen (#400) are still, and a pause holds each wave where it is. The next bee grows at the Heart as a faint fill rising inside its ring, following the clock and not the step, and as one hatches a bee rises out of the ring and fades (2.8 s, once; none where bees hatch quicker than one in 4 s), held by a pause (`src/ui/NextBee.tsx`). *Change*: one short mark for a change on the map, under 600 ms and never looping: a cell won turns honey from the edge it was struck across (520 ms) and one ring in honey goes out (560 ms); a cell lost drains to her hue from the edge nearest her heart (520 ms); a building rises (480 ms) or is lost (540 ms); her heart falls, a ring widening (560 ms) as her sigil sinks (540 ms). *Response*: a struck cell's line grows or shrinks along the hexagon (400 ms); a pencil ring is drawn on (180 ms on the map, 160 ms round a control or a row); `Fit` glides (200 ms). Things arrive easing out; only what sinks or is lost eases in. No shimmer, glow or flash. Under reduced motion each is still, or an instant swap.",
+        "body": "Every motion is something happening, and none pulls the eye; nothing moves for decoration. *Simulation*: bee marks travel between posts at about a cell a second. At its post, while the hive plays (a focus session or a breather), a mark whose bees are at work moves in one continuous, slow wave, eased both ways (ADR 0026; `src/ui/work.ts`): a soldier in a line, or a harrier, leans across its edge and back (6 s a wave), champions standing still over the line; a builder bobs on the cell where work lands (3.2 s); a worker on a cell making honey, and a nurse while bees hatch, swells and settles (6 s). Each soldier in a line leans in a beat (0.45 s) after the one beside it, so the line ripples; the rest start by their place along one diagonal of the map, so the workers roll across the hive. Nothing restarts on a step. Champions, idle soldiers and builders, travelling marks, tending, the Tree and a shell fallen (#400) are still, and a pause holds each wave where it is. The next bee grows at the Heart as a faint fill rising inside its ring, following the clock and not the step, and as one hatches a bee rises out of the ring and fades (2.8 s, once; none where bees hatch quicker than one in 4 s), held by a pause (`src/ui/NextBee.tsx`). *Change*: one short mark for a change on the map, under 600 ms and never looping: a cell won turns honey from the edge it was struck across (520 ms) and one ring in honey goes out (560 ms); a cell lost drains to her hue from the edge nearest her heart (520 ms); a building rises (480 ms) or is lost (540 ms); her heart falls, a ring widening (560 ms) as her sigil sinks (540 ms). *Response*: a struck cell's line grows or shrinks along the hexagon (400 ms); a pencil ring is drawn on (180 ms on the map, 160 ms round a control or a row); `Fit` glides (200 ms). Things arrive easing out; only what sinks or is lost eases in. No shimmer, glow or flash. Under reduced motion each is still, or an instant swap.",
         "section": "components"
       },
       {

@@ -119,7 +119,7 @@ export function cellLine(state: GameState, key: string): string {
 
 /**
  * Under the heading: whose the cell is and its depth, then what the heading
- * left unsaid, each a few words: a deposit under a building, a site or an
+ * left unsaid, each a few words: a deposit under a building, a site or a
  * demon, a building's cell at its top level, `demon` and what a demon does,
  * a Buer beside it, what a site waits for, `on the front` on a held cell of
  * it and `falls to the next husk` where its wax is short, a reliquary and
