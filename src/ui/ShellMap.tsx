@@ -46,7 +46,7 @@
  */
 import type { Signal } from '@preact/signals';
 import { useEffect, useRef } from 'preact/hooks';
-import { affects, areaOf, depthOf, HEART, heartOf, mapCells, shellOf, type BuildingKind, type GameState, type Shell } from '../engine/engine';
+import { affects, areaOf, beelineReadout, depthOf, HEART, heartOf, mapCells, shellOf, showsBeeline, type BuildingKind, type GameState, type Shell } from '../engine/engine';
 import { Arrows, strikesAt } from './Arrows';
 import { workOf, type Work } from './work';
 import { BeeMarks } from './BeeMarks';
@@ -302,10 +302,17 @@ export function ShellMap({ state, selected, wall, onCell = (key) => (selected.va
         {swarm && <BeeMarks swarm={swarm} work={work} under={reading.plan?.lead ? fill(reading.plan.lead) : undefined} />}
       </svg>
       <div class="map-tools">
+        {showsBeeline(state) && <BeelineReadout state={state} />}
         <button type="button" class="fit" onClick={() => glideTo(nav, FIT)}>
           Fit
         </button>
       </div>
     </>
   );
+}
+
+/** The beeline's readout at the left of the map's line (spec 04, The beeline: `Beeline · 6 cells · 2 taken · ends at depth 9`, or `Beeline · none`), in the line's one height. */
+function BeelineReadout({ state }: { state: GameState }) {
+  const r = beelineReadout(state);
+  return <span class="beeline-readout">{[r.name, r.value, r.effect].filter((x) => x !== null).join(' · ')}</span>;
 }

@@ -126,6 +126,9 @@ export function setBeeline(state: GameState, beeline: readonly string[] | null):
   return { ...state, orders: { ...orders, beeline: { cells: [...beeline], was }, aim: 'beeline' }, grimoire };
 }
 
+/** Whether the beeline's readout shows, in the map's line: from the first beeline drawn, which flags its Grimoire entry (spec 03, Disclosure). */
+export const showsBeeline = (state: GameState): boolean => state.grimoire.flagged.includes('Beeline');
+
 /** The beeline's readout (spec 04, The beeline): `Beeline · 6 cells · 2 taken · ends at depth 9`, or `Beeline · none`. */
 export function beelineReadout(state: GameState): OrderReadout {
   const beeline = beelineInEffect(state);

@@ -41,7 +41,7 @@ export { axialOf, neighbours, depthOf, distance, fullShellHold, HEART, heartOf, 
 export { groundOf, isShellId, LAST_NAMED, ladderTo, PROPYLAIA_ID, PROPYLAIA_PLACE, SHELLS, shellAt, shellById, shellOf, type NamedShellId, type NumberedShellId, type Shell, type ShellId } from './shells';
 export { toSeed } from './rng';
 export { isShare, ordersReadout, SHARE_STEP } from './orders';
-export { aimInEffect, beelineGoesOn, beelineInEffect, beelineNext, beelineReadout, beelineStart, byBeeline, isChain, mayBeeline, nextOf, scattered, shortestBeeline } from './beeline';
+export { aimInEffect, beelineGoesOn, beelineInEffect, beelineNext, beelineReadout, beelineStart, byBeeline, isChain, mayBeeline, nextOf, scattered, shortestBeeline, showsBeeline } from './beeline';
 export { propolis, buildingLevel, buildingsReadout, copyPrice, heldBy, kindsHeld, levelsOf, propolisOf, propolisOn, propolisUsed, propolisWord, showsBuildings, siteLine, siteWaits, topLevel, type KindItem } from './buildings';
 export { championPrice, championsReadout, mayTrain, showsChampions } from './champions';
 export { championEdges, championPost, championPostNow, championsAtWork, type Closed } from './champion-post';

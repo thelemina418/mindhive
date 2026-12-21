@@ -106,6 +106,22 @@ describe('the beeline on the map and in the Inspector (spec 04, The beeline)', (
     expect(aims(app.root)).toEqual(['wide on', 'deposits', 'heart', 'beeline unavailable']);
   });
 
+  it('reads its readout in the map’s line, at its left, from the first beeline drawn: none before, `Beeline · none` once cleared', async () => {
+    const app = play(habited());
+    const readout = () => app.root.querySelector('.map-tools .beeline-readout')?.textContent ?? null;
+    expect(readout()).toBeNull();
+    const tapped = shortestBeeline(habited(), '2,2')!;
+    await click(app.root.querySelector('[data-cell="2,2"]'));
+    app.pass(16);
+    await click(action(app.root, 'Beeline'));
+    app.pass(16);
+    expect(readout()).toMatch(new RegExp(`^Beeline · ${tapped.length} cells · 0 taken · ends at depth \\d+$`));
+    expect(app.root.querySelector('.map-tools')?.firstElementChild?.classList.contains('beeline-readout')).toBe(true);
+    await click(action(app.root, 'Clear beeline'));
+    app.pass(16);
+    expect(readout()).toBe('Beeline · none');
+  });
+
   it('draws a step into a cell already taken as done', () => {
     const h = habited();
     const drawnOn = acted(h, { type: 'setBeeline', beeline: ['2,0', '2,1'], at: 0 });
