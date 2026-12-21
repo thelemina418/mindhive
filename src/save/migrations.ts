@@ -6,7 +6,7 @@ import { withCombs } from './combs-migration';
 import { OLD_DEMON_ENTRY, withDemons } from './demons-migration';
 import { withScout } from './scout-migration';
 import { isOldVows, vowsOfOld, withVigil } from './vigil-migration';
-import { deedsFit, isPlain } from './shape';
+import { deedsFit, isPlain, renamedEntry } from './shape';
 
 /** The save's envelope and how an older one is brought up to the current version: the migrations, one per version. */
 /**
@@ -136,8 +136,7 @@ function withAim(state: unknown): unknown {
   if (!isPlain(state) || !isPlain(state.orders)) return state;
   const { push, ...orders } = state.orders;
   const aim = typeof orders.rally === 'string' ? 'rally' : (orders.aim ?? push);
-  const grimoire = isPlain(state.grimoire) && Array.isArray(state.grimoire.seen) ? { ...state.grimoire, seen: state.grimoire.seen.map((c: unknown) => (c === OLD_AIM_ENTRY ? 'Aim' : c)) } : state.grimoire;
-  return { ...state, orders: { ...orders, aim }, grimoire };
+  return { ...state, orders: { ...orders, aim }, grimoire: renamedEntry(state.grimoire, OLD_AIM_ENTRY, 'Aim') };
 }
 
 /** A version 20 state with its orders' `capped` renamed `onlyUsable`, the value kept; orders without it (as `tendedHive` writes them) are untouched. */

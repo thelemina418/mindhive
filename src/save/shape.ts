@@ -13,6 +13,13 @@ import { isNum } from '../engine/num';
 export type Plain = Record<string, unknown>;
 export const isPlain = (x: unknown): x is Plain => x !== null && typeof x === 'object' && !Array.isArray(x);
 
+/** `grimoire` with its entry `from` renamed `to` in the lists it read and flagged (those it has), each kept in its place: how a save migration renames a Grimoire entry. Anything else is passed on for the shape check. */
+export function renamedEntry(grimoire: unknown, from: string, to: string): unknown {
+  if (!isPlain(grimoire)) return grimoire;
+  const renamed = (list: unknown): unknown => (Array.isArray(list) ? list.map((c: unknown) => (c === from ? to : c)) : list);
+  return { ...grimoire, ...('seen' in grimoire ? { seen: renamed(grimoire.seen) } : {}), ...('flagged' in grimoire ? { flagged: renamed(grimoire.flagged) } : {}) };
+}
+
 /**
  * Whether `value` has the shape of `template`: every field the template has is
  * present, a `Num` where the template holds a `Num`, an object where it holds
