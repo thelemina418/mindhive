@@ -7217,6 +7217,11 @@ Lilith's first-tending affordable levels moved from `[1, 22, 26, 24]` to `[1, 22
 
 Checks: `npm run measure -- --record` and `-- --layout` passed. Not looked at by eye in a browser.
 
+**Review fixes** (the review of #459)
+- **The flourish reads `combsHeld`** for the combs it compares, not `state.combs` (`src/ui/flourish.ts`).
+- **`renamedEntry`** (`src/save/shape.ts`) renames a Grimoire entry for `withCombs`, as for the later migrations (one helper for four copies).
+- **`DESIGN.md` and `.impeccable/design-full.md` say propolis**, not allowance, for the Build group's points.
+
 ### #443 Between shells: the scout, the kit, reliquaries, completion, and Queen powers in any tending
 
 **Built**
@@ -7266,6 +7271,11 @@ The swarm by itself saves the wait for a tending after each fall, and the kit la
 
 Checks: `npm run measure -- --record` and `-- --layout` passed. Not looked at by eye in a browser.
 
+**Review fixes** (the review of #459)
+- **Swarm's asking names where it flies** (`swarmAsks`: `Swarm to a fresh Gamaliel · Gamaliel stands · no bounty`, `Swarm to Samael · …`). The destination is unchanged: spec 06's **Made exact by #443** says a swarm by hand from a shell that stands, with `highest`, goes to the highest open shell then, a fresh start on her while she is it. So the screen now says so before it goes, and the Swarm line still names where her fall would take the hive.
+- **The design docs' bivouac is the Tree** (`DESIGN.md`, `.impeccable/design-full.md`, `.impeccable/design.json`): still in tending and when a shell has fallen, its ledger figure, its panel and the frame line; `Take flight` and the empty ledger slots are gone.
+- **Tests unscout through the Tree's action** (`unscouted` in `ground.test-helper.ts`, `scout` with `shell: null`) instead of spreading `scout: 'none'`, in 20 files. A fresh scout of Lilith on the crafted Lilith stays a spread, with a comment: no defeat of Propylaia opens her.
+
 ### #444 Vows in levels I to III, and Vigil in place of Unwalled
 
 **Built**
@@ -7310,6 +7320,10 @@ Checks: `npm run measure -- --record` and `-- --layout` passed. Not looked at by
 - **A planet's talisman button shows only in tending with one in hand**, not drawn unavailable, so the planet row keeps its one line from 1280×800 once they are placed and in every session (`npm run measure -- --layout` passes). With most planets' talismans in hand, after a swarm, it wraps upward over the map's corner until they are placed; no frame region moves.
 
 **Pace** (`npm run test:pace`, seed 0, 3 files, 27 tests). The plain player now has blessings that bite and places talismans, so almost every time fell: Propylaia 1:26:11 → 1:26:00, Lilith 4:04:18 → 3:54:05, Gamaliel 7:30:00 → 7:10:37, Samael 11:24:20 → 10:48:48, A'arab 15:48:35 → 15:12:19, Thagirion 21:21:25 → 20:25:52, Golachab 30:00:00 → 28:39:55, Gha'agsheblah 37:18:03 → 35:33:26, Choronzon 49:33:49 → 46:37:21, Ghagiel 83:55:10 → 80:38:55, Thaumiel 98:20:00 → 93:20:00, Shell 11 105:50:00 → 100:57:04 (0.60× Thaumiel). Satariel rose, 61:03:13 → 64:53:57; the burst now misses Satariel only. 13 tests fail, all pins left for #435: #444's 12 and run.pace's flicker pin. The first run also read flicker at three falls (Propylaia's 4 cells, Thagirion's 8,1, Shell 11's 15,4, each lost at its fall's second): the swarm's step onto the next shell's map was read as losing the cells taken in the last 10 minutes. `flickered` now forgets every cell on a new map (`src/pace/flicker.ts`, a test in `flicker.test.ts`), and they are gone. What is left is real: Lilith loses 9,0 (taken 3:14:02) in the breather after it, at 3:20:00 credited, the same kind of loss the pin names for 11,2 twice; with the blessings and talismans she reaches it on another cell, once. The pin is left for #435, not re-recorded. The scripted Lilith: reference 3:02:42, no chandlery 3:03:56, Adamant I 3:33:20, Vigil I 3:41:11, Ascesis I 3:17:46.
+
+**Review fixes** (the review of #459)
+- **A talisman is dragged** to another held cell in tending (spec 07: "dragged on a pointer that can drag"). A drag from a cell with no building or site to carry takes the talisman on top of it (`talismanOnTop`, the last placed or moved there) and sends `moveTalisman` (`src/ui/carrying.ts`, `carryFrom`). It takes the drag before the beeline would. `Move ♂` stays.
+- **The map reads `talismansAt`** for a cell's talismans, by planet and the cheapest first (`src/ui/mapReading.ts`), and so does the Inspector's talisman row (`src/ui/inspect.ts`), not `state.talismans`.
 
 ### #446 The 2-point and 3-point talismans
 
@@ -7356,6 +7370,10 @@ Checks: `npm run measure -- --record` and `-- --layout` passed. Not looked at by
 
 **Pace** (`npm run test:pace`, seed 0, 3 files, 27 tests, 2:43 wall clock), against #446. Propylaia 1:26:00 → 1:25:59. The plain player now sinks honey into level 4s and pays more for each further copy, so the early shells rose: Lilith 3:54:05 → 4:23:16, Gamaliel 7:10:37 → 7:59:34, Samael 10:48:48 → 11:47:37, A'arab 15:12:19 → 16:28:20, Thagirion 20:50:00 → 21:40:00. From Golachab on, as the late levels' rooms and walls pay back, every time fell: Golachab 28:20:00 → 28:10:42, Gha'agsheblah 35:10:58 → 34:56:29, Choronzon 45:58:11 → 45:34:57, Satariel 55:47:14 → 52:57:32, Ghagiel 65:35:53 → 61:32:32, Thaumiel 75:46:33 → 69:10:00, Shell 11 80:59:24 → 75:19:32 (0.81× Thaumiel; the burst misses Shell 11's 1.15× to 1.55×). The scripted Lilith places by the copy's price now: reference 3:02:42 → 3:19:10 with 4 cells lost (its pin wants at most 3), no chandlery 3:03:56 → 3:55:28 (its pin wants 4.5h or more, failing as before), Adamant I 3:33:20 → 4:11:20, Vigil I 3:41:11 → 3:53:18, Ascesis I 3:17:46 → 3:41:11. 14 tests fail, all pins left for #435: #446's 13 and the scripted reference's cells lost. `npm run measure -- --record` and `-- --layout` pass.
 
+**Review fixes** (the review of #459)
+- **Levels 4 and 5 take the shell's prices in honey** (`raisingCost` in `build-up.ts`, `nextLevelCost(kind, level, shell)`): 9,600 and 38,400 × her prices, rounded, Samael's 17,496 and 69,984. Levels 2 and 3 cost the same on every shell, and the work is no price.
+- **A site's propolis is read with `propolisOn`** in the Inspector, not `state.propolisHeld`.
+
 ### #448 The virtues from Regnum to Largitas, in ranks
 
 **Built**
@@ -7377,6 +7395,10 @@ Checks: `npm run measure -- --record` and `-- --layout` passed. Not looked at by
 - **The Tree's fourth line** reads `redeems no sphere` on Propylaia, `Da'ath grants no virtue` and `Kether grants no virtue`, `no virtue` on a numbered shell, and nothing on Satariel and Ghagiel until Constantia and Sapientia are built.
 
 **Pace** (`npm run test:pace`, seed 0, 3 files, 27 tests, 2:39 wall clock), against #447. Unchanged until Lilith's fall: Propylaia 1:25:59, Lilith 4:23:16, and the scripted Lilith (no virtue before her first defeat). Every time after fell, Regnum's cell from Gamaliel on and the others as their shells fall: Gamaliel 7:59:34 → 7:59:14, Samael 11:47:37 → 11:40:00, A'arab 16:28:20 → 15:54:04, Thagirion 21:40:00 → 20:44:12, Golachab 28:10:42 → 26:13:22, Gha'agsheblah 34:56:29 → 30:50:00, Choronzon 45:34:57 → 39:25:48, Satariel 52:57:32 → 46:40:00, Ghagiel 61:32:32 → 52:39:12, Thaumiel 69:10:00 → 59:10:00, Shell 11 75:19:32 → 62:30:00 (0.51× Thaumiel's; the burst misses Shell 11 and meets its trend on all three supernal shells). The same 14 tests fail, all pins left for #435. `npm run measure -- --record` and `-- --layout` pass.
+
+**Review fixes** (the review of #459)
+- **Somnium's picked blessing is `somniumBlessing`** (`blessings.ts`), which the planet's card reads instead of working it out again (`src/ui/inspectPlanet.ts`).
+- **Why `state.regnum` is stored** is said in `state.ts` and spec 06: Regnum's rank can rise mid-attempt, and the attempt keeps the cells it began on.
 
 ### #449 The fourteen paths open by Gha'agsheblah's fall
 
@@ -7406,6 +7428,10 @@ Checks: `npm run measure -- --record` and `-- --layout` passed. Not looked at by
 
 **Pace** (`npm run test:pace`, seed 0, 3 files, 27 tests, 2:16 wall clock), against #448. Unchanged through Samael: Propylaia 1:25:59, Lilith 4:23:16, Gamaliel 7:59:14, Samael 11:40:00, and the scripted Lilith (reference 3:19:10, 4 lost). Every time after fell as the paths open: A'arab Zaraq 15:54:04 → 15:50:00, Thagirion 20:44:12 → 20:00:00, Golachab 26:13:22 → 25:00:00, Gha'agsheblah 30:50:00 → 27:28:37, Choronzon 39:25:48 → 31:04:43, Satariel 46:40:00 → 35:00:00, Ghagiel 52:39:12 → 39:35:35, Thaumiel 59:10:00 → 42:57:05, Shell 11 62:30:00 → 45:00:00 (0.61× Thaumiel's; the burst misses Shell 11 and meets its trend on all three supernal shells). The same 14 tests fail, all pins left for #435. `npm run measure -- --record` and `-- --layout` pass.
 
+**Review fixes** (the review of #459)
+- **The paths' tests use actions where play reaches the shape**: the Lamed session begun and ended with `beginFocus`/`endFocus`. Regnum's cells, the Lamed cell's taking and the defeats in `paths.test.ts` stay spreads, each with a comment saying why play doesn't reach them.
+- **`ladder-play.test.ts` raises its comb** with `raiseComb` instead of spreading `combs`.
+
 ### #454 The ten demons, and their sites past Lilith
 
 **Built**
@@ -7432,6 +7458,11 @@ Checks: `npm run measure -- --record` and `-- --layout` passed. Not looked at by
 
 **Pace** (`npm run test:pace`, seed 0, 3 files, 27 tests, 5:03 wall clock), against #449. Unchanged: Propylaia 1:25:59, Lilith 4:23:16, and the scripted Lilith (reference 3:19:10, 4 lost). Every time after rose as the demons stand: Gamaliel 7:59:14 → 8:56:37, Samael 11:40:00 → 12:47:00, A'arab Zaraq 15:50:00 → 21:35:08, Thagirion 20:00:00 → 26:40:00, Golachab 25:00:00 → 32:07:15, Gha'agsheblah 27:28:37 → 34:30:27, Choronzon 31:04:43 → 37:42:14, Satariel 35:00:00 → 41:40:00, Ghagiel 39:35:35 → 45:22:10, Thaumiel 42:57:05 → 48:35:15, Shell 11 45:00:00 → 50:50:00 (0.70× Thaumiel's). The same 14 tests fail, all pins left for #435. `npm run measure -- --record` and `-- --layout` pass.
 
+**Review fixes** (the review of #459)
+- **A demon once woken stays awake for the rest of the attempt** (spec 02: "sleeps until the hive's front comes within three cells"). `woken` is a new attempt field: `play` adds each Halphas, Valefor and Raum the front comes within `demons.wakes` of (`wokenOn`), and `isAwake`, `robbedBy`, `thrownBy`, `raumLevels`, `sendersOf` and `harvestOrder` read it. Save v35 (`withWoken`): a save from before keeps none woken. `cellsFit` checks it. This replaces #454's reading that a demon sleeps again when the front falls back.
+- **"a demon"** for "an demon" in `regnum.ts` and `inspect.ts`.
+- **The design docs say demon**, not elite, in `.impeccable/design.json`.
+
 ### #455 The beeline, in place of the rally marker
 
 **Built**
@@ -7454,3 +7485,10 @@ Checks: `npm run measure -- --record` and `-- --layout` passed. Not looked at by
 - **The plain player's nearest demon** is the one whose tapped beeline has the fewest cells, ties by key; it draws again only when the demon it wants changes.
 
 **Pace** (`npm run test:pace`, seed 0, 3 files, 27 tests, 2:42 wall clock), against #454. Unchanged: Propylaia 1:25:59, Lilith 4:23:16, the scripted Lilith (reference 3:19:10, 4 lost), Gamaliel 8:56:37, Samael 12:47:00, Satariel 41:40:00, Shell 11 50:50:00. Moved, as the plain player beelines to Valefors, Halphases and Raums: A'arab Zaraq 21:35:08 → 21:38:34, Thagirion 26:40:00 → 26:26:29, Golachab 32:07:15 → 31:54:39, Gha'agsheblah 34:30:27 → 34:22:55, Choronzon 37:42:14 → 37:55:20, Ghagiel 45:22:10 → 45:12:59, Thaumiel 48:35:15 → 49:06:35 (Shell 11's own time 0.44× Thaumiel's). The same 14 tests fail, all pins left for #435. `npm run measure -- --record` and `-- --layout` pass.
+
+**Review fixes** (the review of #459)
+- **The beeline's readout is shown**: at the left of the map's line, from the first beeline drawn (`showsBeeline`: its Grimoire entry flagged), `Beeline · none` once cleared. It is cut short rather than wrapped, so the line keeps its height (`ShellMap`'s `BeelineReadout`, `beeline.css`). The aim row's name and the cells' cards still read it.
+- **The drag's rules are the engine's** (`beelineStart`, `beelineGoesOn` in `beeline.ts`, the latter through `isChain`), which `tracing.ts` calls instead of repeating them. The map reads the quiet pennant and line from `aimInEffect`.
+- **The design docs say beeline**, not rally, in `.impeccable/design.json`.
+
+**Pace after the review fixes** (`npm run test:pace`, seed 0, 3 files, 27 tests, 3:55 wall clock), against #455. The scripted Lilith is unchanged (reference 3:19:10, 4 lost). Every plain-player time moved, since level 4 and 5 honey now follows her prices (cheaper on Propylaia, dearer past Lilith) and demons stay awake: Propylaia 1:25:59 → 1:26:04, Lilith 4:23:16 → 4:10:00, Gamaliel 8:56:37 → 8:40:21, Samael 12:47:00 → 11:55:52, A'arab Zaraq 21:38:34 → 21:05:34, Thagirion 26:26:29 → 25:50:00, Golachab 31:54:39 → 31:40:00, Gha'agsheblah 34:22:55 → 34:20:57, Choronzon 37:55:20 → 37:44:35, Satariel 41:40:00 → 40:44:53, Ghagiel 45:12:59 → 44:32:31, Thaumiel 49:06:35 → 47:49:55, Shell 11 50:50:00 → 50:00:00 (0.66× Thaumiel's). The same 14 tests fail, and every pin is left for #435. `npm run measure -- --record` and `-- --layout` pass.
