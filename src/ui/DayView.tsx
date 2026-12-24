@@ -2,11 +2,14 @@ import { signal } from '@preact/signals';
 import { almanacNow, dayView, PLANET_SYMBOL, PLANETS, type DayBlock, type DayView as Day, type GameState, type LocalDay, type Planet } from '../engine/engine';
 
 /**
- * The Almanac's day view: a 24-hour strip of one local day, opened by
- * clicking a day in the 30-day chart. Each session is a block at the time it
+ * The Almanac's day view: a strip of one local day, opened by
+ * clicking a day in the 30-day chart: its 24 hours, or today's from the hour
+ * of its first mark to the hour it has come to (`hoursOf`, #471). Each session is a block at the time it
  * ran, flat in its habit's planet's hue in an ink outline, under that planet's
- * symbol, so the hue is never the only sign of the planet (#412). Breathers are thin ticks; away time held for
- * the honesty report is hollow until answered. A planning view only: nothing
+ * symbol, so the hue is never the only sign of the planet (#412). A breather is a
+ * lower block at its real length, with no hue; away time held for
+ * the honesty report is hollow until answered. The session or breather
+ * running now is paler, and ends in a heavy ink edge that moves with the clock. A planning view only: nothing
  * here touches the hive.
  */
 
@@ -33,39 +36,61 @@ const clockOf = (ms: number): string => {
 
 /** A mark's line: when it ran, what it was, and how long. */
 function describe(b: DayBlock, day: Day): string {
-  const time = `${clockOf(b.start - day.start)}–${clockOf(b.end - day.start)}`;
+  const time = `${clockOf(b.start - day.start)}–${b.kind === 'running' ? 'now' : clockOf(b.end - day.start)}`;
   const mins = `${Math.round((b.end - b.start) / 60_000)} min`;
   if (b.kind === 'breather') return `${time} · Breather · ${mins}`;
   if (b.kind === 'held') return `${time} · Away, not yet answered · ${mins}`;
-  const who = b.habit ? `${b.habit} ${PLANET_SYMBOL[b.planet]}` : `No habit · ${PLANET_SYMBOL.Sun}`;
-  return `${time} · ${who} · ${mins}`;
+  if (b.kind === 'running' && b.planet === null) return `${time} · Breather · ${mins} so far`;
+  const who = b.habit ? `${b.habit} ${PLANET_SYMBOL[b.planet ?? 'Sun']}` : `No habit · ${PLANET_SYMBOL.Sun}`;
+  return `${time} · ${who} · ${mins}${b.kind === 'running' ? ' so far' : ''}`;
 }
 
-/* The strip's rows, in px: the symbols above the lane, the lane, then the hours. */
-const LANE_TOP = 26;
+const HOUR = 3_600_000;
+
+/**
+ * The hours the strip runs over, counted from the day's start: all of a past
+ * day; today, from the hour its first mark begins in (now's, with none) to
+ * the end of the hour now, so the day fills the width (#471).
+ */
+export function hoursOf(day: Day): { from: number; to: number } {
+  const all = Math.round((day.end - day.start) / HOUR);
+  if (day.now === null) return { from: 0, to: all };
+  const first = Math.min(day.now, ...day.blocks.map((b) => b.start));
+  const last = Math.max(day.now, ...day.blocks.map((b) => b.end));
+  const from = Math.min(all - 1, Math.max(0, Math.floor((first - day.start) / HOUR)));
+  return { from, to: Math.min(all, Math.max(from + 1, Math.ceil((last - day.start) / HOUR))) };
+}
+
+/* The strip's rows, in px: `now`, the symbols above the lane, the lane, then the hours. */
+const LANE_TOP = 38;
 const LANE_H = 40;
+/** How far under the lane's top a breather's block begins: lower than a session's. */
+const BREATHER_TOP = 14;
 const HEIGHT = LANE_TOP + LANE_H + 20;
 
-/** The 24-hour strip, every position a share of the day's width, so it fills its column without measuring. */
+/** The strip, every position a share of its hours' width, so it fills its column without measuring. */
 function Strip({ day }: { day: Day }) {
-  const span = day.end - day.start;
-  const pct = (ms: number) => `${(Math.min(span, Math.max(0, ms - day.start)) / span) * 100}%`;
-  const hours = Math.round(span / 3_600_000);
+  const { from, to } = hoursOf(day);
+  const [start, end] = [day.start + from * HOUR, day.start + to * HOUR];
+  const span = end - start;
+  const pct = (ms: number) => `${(Math.min(span, Math.max(0, ms - start)) / span) * 100}%`;
+  // An hour named every one, two or three, by how many the strip holds.
+  const every = to - from <= 8 ? 1 : to - from <= 16 ? 2 : 3;
   const picked = pickedMark.value?.day === day.day ? pickedMark.value.index : null;
-  // Breathers drawn last, so a tick at a block's edge stays on top.
+  // Breathers drawn last, so a short one at a block's edge stays on top.
   const order = day.blocks.map((b, i) => [b, i] as const).sort(([a], [b]) => Number(a.kind === 'breather') - Number(b.kind === 'breather'));
   return (
-    <svg class="day-strip" width="100%" height={HEIGHT} role="group" aria-label={`The hours of ${day.day}`}>
+    <svg class="day-strip" data-short={to - from <= 16 || undefined} width="100%" height={HEIGHT} role="group" aria-label={`The hours of ${day.day}`}>
       <line class="day-lane-top" x1="0" x2="100%" y1={LANE_TOP} y2={LANE_TOP} />
       <line class="day-baseline" x1="0" x2="100%" y1={LANE_TOP + LANE_H} y2={LANE_TOP + LANE_H} />
-      {Array.from({ length: hours + 1 }, (_, h) => {
-        const x = pct(day.start + h * 3_600_000);
-        const major = h % 3 === 0;
+      {Array.from({ length: to - from + 1 }, (_, i) => from + i).map((h) => {
+        const x = pct(day.start + h * HOUR);
+        const major = h % every === 0;
         return (
           <g key={h} aria-hidden="true">
             <line class={major ? 'day-tick major' : 'day-tick'} x1={x} x2={x} y1={LANE_TOP + LANE_H} y2={LANE_TOP + LANE_H + (major ? 6 : 3)} />
             {major && (
-              <text class="day-axis" x={x} y={HEIGHT - 4} text-anchor={h === 0 ? 'start' : h === hours ? 'end' : 'middle'}>
+              <text class="day-axis" x={x} y={HEIGHT - 4} text-anchor={h === from ? 'start' : h === to ? 'end' : 'middle'}>
                 {String(h).padStart(2, '0')}
               </text>
             )}
@@ -74,16 +99,17 @@ function Strip({ day }: { day: Day }) {
       })}
       {day.now !== null && (
         <g aria-hidden="true">
-          <line class="day-now" x1={pct(day.now)} x2={pct(day.now)} y1={LANE_TOP - 4} y2={LANE_TOP + LANE_H + 4} />
-          <text class="day-axis" x={pct(day.now)} dx="3" y={LANE_TOP - 6}>
+          <line class="day-now" x1={pct(day.now)} x2={pct(day.now)} y1={4} y2={LANE_TOP + LANE_H + 4} />
+          {/* On a line of its own over the symbols, and on the side of its rule that has room. */}
+          <text class="day-axis" x={pct(day.now)} dx={(day.now - start) / span > 0.9 ? -4 : 4} y={12} text-anchor={(day.now - start) / span > 0.9 ? 'end' : 'start'}>
             now
           </text>
         </g>
       )}
       {order.map(([b, i]) => {
         const x0 = pct(b.start);
-        // At least a twentieth of an hour wide, so the shortest session is still drawn.
-        const width = `${Math.max(1 / 480, (Math.min(b.end, day.end) - Math.max(b.start, day.start)) / span) * 100}%`;
+        // At least a five-hundredth of the strip wide, so the shortest session is still drawn.
+        const width = `${Math.max(1 / 480, (Math.min(b.end, end) - Math.max(b.start, start)) / span) * 100}%`;
         const mid = pct(b.start + (b.end - b.start) / 2);
         const on = picked === i;
         const pick = () => {
@@ -105,11 +131,14 @@ function Strip({ day }: { day: Day }) {
             }
           },
         };
-        if (b.kind === 'breather') {
+        // Now's edge: where what runs has come to, moving with the clock.
+        const edge = b.kind === 'running' && <line class="day-edge" x1={pct(b.end)} x2={pct(b.end)} y1={LANE_TOP + (b.planet === null ? BREATHER_TOP : 0)} y2={LANE_TOP + LANE_H} />;
+        if (b.kind === 'breather' || (b.kind === 'running' && b.planet === null)) {
           return (
             <g {...mark}>
               <rect class="day-hit" x={x0} y={LANE_TOP} width="6" height={LANE_H} transform="translate(-3 0)" />
-              <line class="day-breather" x1={x0} x2={x0} y1={LANE_TOP + 8} y2={LANE_TOP + LANE_H} />
+              <rect class="day-breather" x={x0} y={LANE_TOP + BREATHER_TOP} width={width} height={LANE_H - BREATHER_TOP - 0.5} />
+              {edge}
             </g>
           );
         }
@@ -121,10 +150,11 @@ function Strip({ day }: { day: Day }) {
           );
         }
         return (
-          <g {...mark} data-planet={b.planet}>
+          <g {...mark} data-planet={b.planet ?? undefined}>
             <rect class="day-block" x={x0} y={LANE_TOP + 0.5} width={width} height={LANE_H - 1} />
+            {edge}
             <text class={b.habit ? 'day-symbol' : 'day-symbol no-habit'} x={mid} y={LANE_TOP - 6} text-anchor="middle">
-              {PLANET_SYMBOL[b.planet]}
+              {PLANET_SYMBOL[b.planet ?? 'Sun']}
             </text>
           </g>
         );
@@ -137,6 +167,7 @@ function Strip({ day }: { day: Day }) {
 function Legend({ day }: { day: Day }) {
   const sessions = day.blocks.filter((b): b is Extract<DayBlock, { kind: 'session' }> => b.kind === 'session');
   const planets = PLANETS.filter((p) => sessions.some((b) => b.planet === p));
+  const running = day.blocks.find((b) => b.kind === 'running');
   const swatch = (children: preact.ComponentChildren, planet?: Planet) => (
     <svg width="44" height="22" aria-hidden="true" data-planet={planet}>
       {children}
@@ -158,8 +189,20 @@ function Legend({ day }: { day: Day }) {
       )}
       {day.blocks.some((b) => b.kind === 'breather') && (
         <li>
-          {swatch(<line class="day-breather" x1="22" x2="22" y1="5" y2="22" />)}
+          {swatch(<rect class="day-breather" x="0.5" y="7.5" width="43" height="14" />)}
           <span>Breather</span>
+        </li>
+      )}
+      {running?.kind === 'running' && (
+        <li data-kind="running">
+          {swatch(
+            <>
+              {running.planet === null ? <rect class="day-breather" x="0.5" y="7.5" width="42" height="14" /> : <rect class="day-block" x="0.5" y="0.5" width="42" height="21" />}
+              <line class="day-edge" x1="42.5" x2="42.5" y1={running.planet === null ? 7 : 0} y2="22" />
+            </>,
+            running.planet ?? undefined,
+          )}
+          <span>{running.planet === null ? 'Breather now' : `${PLANET_SYMBOL[running.planet]} now`}</span>
         </li>
       )}
     </ul>

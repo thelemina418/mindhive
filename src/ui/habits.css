@@ -211,7 +211,6 @@
 /* The Save disclosure: a label with a drawn chevron, under a faint rule; its field and buttons beneath. */
 .almanac .save {
   position: relative;
-  max-width: 30rem;
   padding: 0.5rem 0 0;
 }
 
@@ -224,7 +223,6 @@
 .almanac .settings {
   order: 2;
   position: relative;
-  max-width: 30rem;
   padding: 0.5rem 0 0;
 }
 

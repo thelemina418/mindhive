@@ -5,7 +5,8 @@ import { render } from 'preact';
 import { signal } from '@preact/signals';
 import { App, type View } from './App';
 import { acted } from '../engine/cadence.test-helper';
-import { advanceTo, apply, initialState, type Action, type GameState } from '../engine/engine';
+import { hoursOf } from './DayView';
+import { advanceTo, apply, dayView, initialState, type Action, type GameState } from '../engine/engine';
 import { importBuilt } from '../save/built-import';
 import { BUILT_V30 } from '../save/store.test-helper';
 
@@ -78,6 +79,46 @@ describe('the 30-day chart fills from the left (#412)', () => {
     expect(slots(root)).toEqual(Array(30).fill('day'));
     expect([caption(root), axis(root)]).toEqual(['Last 30 days', ['30 days ago', 'today']]);
     expect(root.querySelector('li.habit .strip')?.getAttribute('aria-label')).toBe('Reading, last 30 days: 7 days · 0 min · 30 days · 0 min');
+  });
+});
+
+describe('today’s strip (#471)', () => {
+  const HOUR = 60 * MIN;
+  /** Writing on the Moon from 9:20 to 9:45 on the first day, the breather it banked taken from 9:50, `ms` into the day. */
+  const rested = (ms: number): GameState => {
+    const at = 9 * HOUR + 20 * MIN;
+    const s = acted(advanceTo(initialState(5), at), { type: 'seeOpening', at }, { type: 'createHabit', name: 'Writing', planet: 'Moon', at }, { type: 'beginFocus', habit: 'h1', minutes: 25, at });
+    const ended = acted(advanceTo(s, at + 25 * MIN), { type: 'endFocus', at: at + 25 * MIN }, { type: 'dismiss', at: at + 25 * MIN });
+    return advanceTo(acted(advanceTo(ended, at + 30 * MIN), { type: 'takeBreather', at: at + 30 * MIN }), ms);
+  };
+  const strip = (s: GameState) => {
+    const day = dayView(s, (ms) => new Date(ms).toISOString().slice(0, 10), '1970-01-01');
+    return { day, hours: hoursOf(day) };
+  };
+
+  it('runs from the hour of its first mark to the hour it has come to', () => {
+    expect(strip(rested(9 * HOUR + 52 * MIN)).hours).toEqual({ from: 9, to: 10 });
+    expect(strip(rested(13 * HOUR + MIN)).hours).toEqual({ from: 9, to: 14 });
+    // Nothing yet: the hour now. The day's last hour ends with it.
+    expect(strip(advanceTo(initialState(5), 7 * HOUR)).hours).toEqual({ from: 7, to: 8 });
+    expect(strip(rested(23 * HOUR + 59 * MIN)).hours).toEqual({ from: 9, to: 24 });
+    // A past day keeps its 24.
+    expect(hoursOf({ ...strip(rested(13 * HOUR)).day, now: null })).toEqual({ from: 0, to: 24 });
+  });
+
+  it('draws a breather at its real length, and what runs now apart from what has ended', () => {
+    const root = almanacOf(rested(9 * HOUR + 52 * MIN));
+    const running = root.querySelector('.day-mark[data-kind="running"]')!;
+    expect(running.getAttribute('aria-label')).toMatch(/–now · Breather · 2 min so far$/);
+    expect(running.querySelector('.day-edge')).not.toBeNull();
+    expect(root.querySelector('.day-mark[data-kind="session"] .day-edge')).toBeNull();
+    const width = (r: Element) => parseFloat(r.querySelector('.day-mark:is([data-kind="running"], [data-kind="breather"]) .day-breather')!.getAttribute('width')!);
+    // Two minutes of its one hour, then the whole breather in a strip of the same length.
+    expect(width(root)).toBeCloseTo((2 / 60) * 100, 5);
+    const ended = rested(9 * HOUR + 59 * MIN);
+    const ran = ended.history.at(-1)!;
+    expect(ran.kind).toBe('breather');
+    expect(width(almanacOf(ended))).toBeCloseTo((ran.kind === 'breather' ? ran.seconds / 3600 : 0) * 100, 5);
   });
 });
 

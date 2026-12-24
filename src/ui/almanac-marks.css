@@ -142,7 +142,6 @@
 /* The history: day and habit at the left, time and yield in right-aligned tabular columns, under one head rule. */
 .almanac .history {
   width: 100%;
-  max-width: 36rem;
   border-collapse: collapse;
   font-variant-numeric: tabular-nums;
 }
