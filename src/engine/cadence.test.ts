@@ -167,7 +167,7 @@ describe('away time', () => {
 
 describe('a breather', () => {
   /** A 50-minute session ended and its report closed, its 10-minute breather banked. */
-  // On no habit: ☽ stays at level 0, so the breather plays at its base rate (☽'s blessing is blessings.test.ts').
+  // On no habit: ☽ stays at level 0, and the breather plays at its one rate.
   const banked = (): GameState => acted(advanceTo(focusing(50, null), 50 * MIN), { type: 'endFocus', at: 50 * MIN }, { type: 'dismiss', at: 50 * MIN });
 
   it('takes the banked length, and credits no focus time', () => {

@@ -12,21 +12,17 @@
 import { depthOf, HEART, heartOf, type Cell } from './map';
 import { shellOf, type Shell } from './shells';
 import { byKey } from './front';
-import { copyPrice, kindsHeld, propolis, propolisFree } from './buildings';
+import { copyPrice, kindsHeld, propolisFree } from './buildings';
 import { roomsAfter } from './caste-mix';
 import type { BuildingKind, Buildings, GameState } from './state';
 
-/** Whether `cell` is open to a building of `kind`: on the map, neither heart, nothing standing or marked there, and for a nectary not a deposit. */
-export function open(state: Pick<GameState, 'map' | 'ladder' | 'buildings' | 'sites'>, kind: BuildingKind, cell: string): boolean {
-  const target = state.map.cells[cell];
-  if (target === undefined || cell === HEART || cell === heartOf(shellOf(state))) return false;
-  if (state.buildings[cell] !== undefined || state.sites[cell] !== undefined) return false;
-  return kind !== 'nectary' || target.yield <= 1;
-}
+/** Whether `cell` is open to a building: on the map, neither heart, and nothing standing or marked there. */
+export const open = (state: Pick<GameState, 'map' | 'ladder' | 'buildings' | 'sites'>, cell: string): boolean =>
+  state.map.cells[cell] !== undefined && cell !== HEART && cell !== heartOf(shellOf(state)) && state.buildings[cell] === undefined && state.sites[cell] === undefined;
 
 /** Whether `kind` may be placed on `cell` now: a kind held, its propolis free, on an open cell. */
 export const mayPlace = (state: GameState, kind: BuildingKind, cell: string): boolean =>
-  kindsHeld(state).includes(kind) && propolisFree(state, kind) && open(state, kind, cell);
+  kindsHeld(state).includes(kind) && propolisFree(state, kind) && open(state, cell);
 
 /** How a building of `kind` placed on `cell` would stand: at once on held ground, else as a site. */
 export const placedAs = (state: GameState, cell: string): 'standing' | 'site' => (state.map.cells[cell]?.side === 'hive' ? 'standing' : 'site');
@@ -45,10 +41,8 @@ export function place(state: GameState, kind: BuildingKind, cell: string): GameS
  * `place` would accept for its kind, staying a site.
  */
 export function mayMove(state: GameState, from: string, to: string): boolean {
-  const standing = state.buildings[from];
-  if (standing !== undefined) return open(state, standing, to) && state.map.cells[to]!.side === 'hive';
-  const site = state.sites[from];
-  return site !== undefined && open(state, site, to);
+  if (state.buildings[from] !== undefined) return open(state, to) && state.map.cells[to]!.side === 'hive';
+  return state.sites[from] !== undefined && open(state, to);
 }
 
 /** `record` with what is kept on `from` kept on `to` instead. */
@@ -70,9 +64,8 @@ export const mayTakeDown = (state: GameState, cell: string): boolean => state.bu
 
 /**
  * `state` with the building or site on `cell` taken down: its propolis freed,
- * its levels lost, its entries out of the build-up order, and the nurses,
- * builders and champions past the room left back among the workers and
- * soldiers. The very same state with neither there.
+ * its levels lost, its entries out of the build-up order, and the nurses
+ * and builders past the room left back among the workers and soldiers. The very same state with neither there.
  */
 export function takeDown(state: GameState, cell: string): GameState {
   if (!mayTakeDown(state, cell)) return state;
@@ -84,21 +77,6 @@ export function takeDown(state: GameState, cell: string): GameState {
   return roomsAfter(down);
 }
 
-/**
- * `state` with the building on `cell` stood down to a site if the propolis
- * no longer covers what stands and is marked (spec 07, ♃'s 3-point
- * talisman, #433, once it leaves `cell`): it keeps its level, leaves the
- * build-up order, and rises again when the propolis covers it beside the
- * buildings standing. The very same state otherwise.
- */
-export function unpaidStandsDown(state: GameState, cell: string): GameState {
-  const kind = state.buildings[cell];
-  const { used, total } = propolis(state);
-  if (kind === undefined || used <= total) return state;
-  const { [cell]: _gone, ...buildings } = state.buildings;
-  return roomsAfter({ ...state, buildings, sites: { ...state.sites, [cell]: kind }, orders: { ...state.orders, buildUp: state.orders.buildUp.filter((k) => k !== cell) } });
-}
-
 /** A site the hive may raise: its cell and its kind. */
 export interface Site {
   readonly key: string;
@@ -107,13 +85,11 @@ export interface Site {
 
 /**
  * The sites the hive may raise (spec 04, The tended hive, The propolis,
- * placement and sites): each on held ground whose building `fits` the
- * propolis beside those standing, nearest the Heart first (lowest depth,
- * then key). A site already holds its points and waits for no honey; only
- * one stood down for propolis (`unpaidStandsDown`) waits for it.
+ * placement and sites): each on held ground, nearest the Heart first (lowest
+ * depth, then key). A site already holds its points and waits for no honey.
  */
-export function raisable(shell: Shell, cells: Readonly<Record<string, Cell>>, sites: Buildings, fits: (key: string, kind: BuildingKind) => boolean = () => true): Site[] {
-  const out: Site[] = [];
-  for (const [key, kind] of Object.entries(sites)) if (cells[key]?.side === 'hive' && fits(key, kind)) out.push({ key, kind });
-  return out.sort((a, b) => depthOf(shell, a.key) - depthOf(shell, b.key) || byKey(a.key, b.key));
-}
+export const raisable = (shell: Shell, cells: Readonly<Record<string, Cell>>, sites: Buildings): Site[] =>
+  Object.entries(sites)
+    .filter(([key]) => cells[key]?.side === 'hive')
+    .map(([key, kind]) => ({ key, kind }))
+    .sort((a, b) => depthOf(shell, a.key) - depthOf(shell, b.key) || byKey(a.key, b.key));

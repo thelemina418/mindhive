@@ -15,18 +15,14 @@ import { play } from './play';
 import { setAim } from './orders';
 import { moveBees, setOnlyUsable, setCastes, setFirst, setWant } from './caste-mix';
 import { setBeeline } from './beeline';
-import { moveBuilding, place, takeDown, unpaidStandsDown } from './placement';
+import { moveBuilding, place, takeDown } from './placement';
 import { buyLevel, buyPropolis } from './buying';
 import { orderLevel, unorderLevel } from './build-up';
-import { setTraining, train } from './champions';
 import { setKeep } from './walls';
 import { raiseComb } from './combs';
-import { liftTalisman, moveTalisman, placeTalisman } from './talismans';
-import { pickBlessing } from './virtues';
-export { alarm, alarmTop, alarmReadout, huskTakesOn, frontWalls, keepReadout, mayKeep, scaffoldNow, showsWalls, wallsCapNow, type AlarmReadout, type FrontWalls } from './walls';
+export { alarm, alarmTop, alarmReadout, frontWalls, keepReadout, mayKeep, scaffoldNow, showsWalls, wallsCapNow, type AlarmReadout, type FrontWalls } from './walls';
 export { DISCLOSED, disclosedNow, HEKATE_LINES, HEKATE_TOPICS, hekateLines, type Disclosed, type HekateLine, type HekateTable, type HekateTopic } from './disclosure';
 import { scout, swarm } from './swarm';
-import { setKit } from './kit';
 import { buyPower } from './queen';
 import { setAsideVow, takeVow } from './vows';
 import type { Action } from './action';
@@ -43,31 +39,24 @@ export { toSeed } from './rng';
 export { isShare, ordersReadout, SHARE_STEP } from './orders';
 export { aimInEffect, beelineGoesOn, beelineInEffect, beelineNext, beelineReadout, beelineStart, byBeeline, isChain, mayBeeline, nextOf, scattered, shortestBeeline, showsBeeline } from './beeline';
 export { propolis, buildingLevel, buildingsReadout, copyPrice, heldBy, kindsHeld, levelsOf, propolisOf, propolisOn, propolisUsed, propolisWord, showsBuildings, siteLine, siteWaits, topLevel, type KindItem } from './buildings';
-export { championPrice, championsReadout, mayTrain, showsChampions } from './champions';
-export { championEdges, championPost, championPostNow, championsAtWork, type Closed } from './champion-post';
 export { levelNeed, levelRows, mayOrderLevel, nextLevelCost, mayUnorderLevel, type LevelRow } from './build-up';
 export { mayMove, mayPlace, placedAs } from './placement';
-export { bees, buildersNow, cellHoneyRate, harvestOrderOf, hatchingNow, honeyRate, layingNow, nursedNow, nursesHatching, posts, shellRecoveryOn, strikePlanOf, strikes, warmth, type Bees, type Post } from './hive';
+export { bees, buildersNow, cellHoneyRate, harvestOrderOf, hatchingNow, honeyRate, layingNow, nursedNow, posts, shellRecoveryOn, strikePlanOf, strikes, warmth, type Bees, type Post } from './hive';
 export { casteReadout, cellRoom, edgesOf, mayMoveBees, mayWant, room, showsNurses, wantOf, wholeBees, type CasteReadout, type Room } from './caste-mix';
 export { nextBee, type NextBee } from './next-bee';
 export { combAsksOn, combLine, combOf, combsHeld, heldDeposit, mayRaiseComb } from './combs';
-export { areaOf, liftTalisman, mayArmTalisman, talismanEffect, talismanRule, mayLiftTalisman, mayMoveTalisman, mayPlaceTalisman, talismanPoints, talismanReadout, talismansInHand, talismansAt, talismansOn, talismanOnTop, type TalismanReadout } from './talismans';
 export { combAsks, combHoney, combRoom } from './comb-levels';
-export { dreaming, picked, regnumMilestone, sunHabitSeconds, VIRTUES, virtueLine, virtueOfShell, virtueRank, virtueReadout, virtuesOf, type VirtueId, type VirtueReadout, type Virtues } from './virtues';
-export { NO_PATHS, PATHS, pathLine, pathOpen, pathReadout, pathsOf, type PathId, type PathReadout, type Paths } from './paths';
 export { levelIn, TOP_LEVEL, warmthAt, warmthOf, type Warmth } from './warmth';
 export { byKey, fallen, fallsIn, front, frontWord, hiveFront, hiveFrontOf, notches, shellRecovery, type FrontWord } from './front';
 export { strikeOrder, strikePlan, struckIn, type Sights, type Edge, type FrontStrike, type StrikePlan } from './strike';
 export { edgeCap, demonAt, demonsOf, demonSites, demonsFilled, buerOf, type DemonKind, type DemonSite } from './demons';
-export { REACHING, chilledBy, thinnedBy, robbedBy, thrownBy, sendersOf, wallsCapOn, type Sender } from './demon-rules';
+export { REACHING, chilledBy, levelsNow, thinnedBy, robbedBy, thrownBy, sendersOf, wallsCapOn, type Sender } from './demon-rules';
 export { demonReading, demonReadings, type DemonReading } from './demon-readouts';
-export { levelsNow } from './talisman-rules';
-export { affects, attackers, related } from './affects';
 export { permits, waitsFor, type Intent, type Permit, type Wait } from './permits';
 export { almanac, almanacNow, dayView, type Almanac, type AlmanacDay, type AlmanacHabit, type AlmanacRow, type AlmanacStats, type DayBlock, type DayView, type LocalDay } from './almanac';
-export { levelOf, levelProgress, levelThreshold, planetLevel, type LevelProgress } from './levels';
-export { gather, grantableKinds, grantName, isPropolis, optionsHeld, planetReadout, showsPlanets, type Grant, type OptionsHeld, type Option, type PlanetReadout } from './options';
-export { blessing, somniumBlessing, BLESSING_EFFECT, breatherRate, huskPace, ownPlanet } from './blessings';
+export { levelOf, levelProgress, levelThreshold, planetLevel, planetReadout, showsPlanets, type LevelProgress, type PlanetReadout } from './levels';
+export { breatherRate, huskPace } from './rates';
+export { regnumLine, regnumMilestone, regnumRank } from './regnum';
 export { ACHIEVEMENT_NAME, achievementFactor, achievementReadout, achievementsHeld, type AchievementId, type AchievementReadout, type AchievementRow, type Rate } from './achievements';
 export { attunablePlanets, attuningTo, isIntention, mayReattune, mayRestore, nameTaken, nextHabitId } from './habits';
 export { bankedFor, elapsedSeconds, pastPlanSeconds, plannedBegin, plannedBreather, plannedEndReached, remainingSeconds, secondsToAnnouncedEnd, sessionBreather } from './focus';
@@ -81,10 +70,9 @@ export { goal } from './goal';
 export { bounty, bountyNow, completed, completionPays, defeatsOf, opens, paid, showsJelly } from './ladder';
 export { arrive, begin, maySwarm, mayScout, nextSeed, nextUp, scouted, showsSwarm, swarm, swarmAsks, swarmLine, swarmsTo } from './swarm';
 export { highestNumberedOpen, ladderReadout, shellReadout, type ShellReadout } from './tree';
-export { KIT_MOST, kitCost, kitKinds, kitLanding, kitReadout, maySetKit, startingPropolis } from './kit';
 export { reliquariesNow, reliquariesOf, reliquaryAt, reliquaryCount, reliquaryHoney, reliquaryJelly, reliquaryLine } from './reliquaries';
 export { queenReadout, type PowerReadout } from './queen-readout';
-export { fromNext, MOST_LEVELS, OFFERED, POWER_NAMES } from './queen';
+export { fromNext, OFFERED, POWER_NAMES } from './queen';
 export { isVowId, roman, showsVows, vowAlarm, vowBrood, vowFulfilled, vowLevel, vowLevels, vowOpen, vowReadout, vowsTaken, type VowReadout } from './vows';
 export { builderWork, factorAt, honeyPerWorker, levelPrice, levelsCovered, levelsPrice, strengthFactor, strikePerSoldier, waxPerWorker } from './strength';
 export { alarmOf, byWax, chandleryLevels, huskEvery, huskTakes, layRate, scaffoldPrice, startToHer, struckWalls, takenWalls, wallsCap, wallsFull, wallsKept, wallsOn, type Laying } from './husks';
@@ -180,20 +168,8 @@ export function apply(state: GameState, action: Action): GameState {
       return unorderLevel(state, action.cell);
     case 'raiseComb':
       return raiseComb(state, action.cell);
-    case 'placeTalisman':
-      return placeTalisman(state, action.planet, action.cell, action.points);
-    case 'moveTalisman':
-      return unpaidStandsDown(moveTalisman(state, action.planet, action.from, action.to, action.points), action.from);
-    case 'liftTalisman':
-      return unpaidStandsDown(liftTalisman(state, action.planet, action.cell, action.points), action.cell);
-    case 'pickBlessing':
-      return pickBlessing(state, action.planet, action.picked);
-    case 'setTraining':
-      return setTraining(state, action.on);
     case 'setKeep':
       return setKeep(state, action.keep);
-    case 'train':
-      return train(state);
     case 'buyLevel':
       return buyLevel(state, action.kind, action.levels);
     case 'buyPropolis':
@@ -202,8 +178,6 @@ export function apply(state: GameState, action: Action): GameState {
       return swarm(state);
     case 'scout':
       return scout(state, action.shell);
-    case 'setKit':
-      return setKit(state, action.kinds);
     case 'buyPower':
       return buyPower(state, action.power);
     case 'takeVow':

@@ -4,8 +4,8 @@
  * good. Derived from the defeats and the built save's deeds (`deeds`, a
  * count awarding one achievement at 1 or more, `shellsFallen` none), never
  * stored, so no swarm, abandoned attempt or tending loses one; they
- * gate nothing. The rates they multiply are the blessings' (`rateFactor` in
- * `blessings.ts`), so readouts equal play. Pure.
+ * gate nothing. `play` and every readout read them through
+ * `achievementFactor`, so readouts equal play. Pure.
  */
 import { type Defeat } from './ladder-state';
 import { vowsTaken } from './vows';
@@ -15,8 +15,8 @@ import type { Deeds, GameState } from './state';
 /** An achievement (GLOSSARY.md). Examen, Opus and Apertum are import-only: only the built save's `deeds` award them. */
 export type AchievementId = 'votum' | 'triplex' | 'iterum' | 'transitus' | 'corona' | 'examen' | 'opus' | 'apertum';
 
-/** A rate a blessing or an achievement multiplies, as its readouts name it (`BLESSING_EFFECT`). */
-export type Rate = 'harvest' | 'warmth' | 'breathers' | 'alarm' | 'expansion' | 'deposits' | 'strike' | 'hatching' | 'wax';
+/** A rate an achievement multiplies, as its readouts name it. */
+export type Rate = 'harvest' | 'breathers' | 'expansion' | 'deposits' | 'strike' | 'hatching' | 'wax';
 
 /** A row of `TUNING.achievements`: the achievement, the one rate it multiplies and by how much. */
 export interface AchievementRow {

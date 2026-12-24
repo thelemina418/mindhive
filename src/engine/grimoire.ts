@@ -5,7 +5,7 @@
  * can be, else from a flag set when it first appears (`noteConcepts`). The
  * entries' words live in the UI. Pure.
  */
-import { VIRTUES, virtueRank } from './virtues';
+import { regnumRank } from './regnum';
 import { frontWord } from './front';
 import { gt, ZERO } from './num';
 import { kindsHeld, showsBuildings, total } from './buildings';
@@ -13,11 +13,8 @@ import { showsStrength } from './buying';
 import { opens, showsJelly } from './ladder';
 import { showsVows } from './vows';
 import { achievementsHeld } from './achievements';
-import { showsPlanets } from './options';
-import { talismanPoints } from './talismans';
-import { PLANETS } from './planets';
+import { showsPlanets } from './levels';
 import { showsNurses } from './caste-mix';
-import { showsChampions } from './champions';
 import { showsWalls } from './walls';
 import { demonsOf, type DemonKind } from './demons';
 import { reliquariesNow } from './reliquaries';
@@ -25,12 +22,12 @@ import { SHELLS, shellAt, LAST_NAMED, type Shell } from './shells';
 import type { GameState } from './state';
 
 /** The concepts the Grimoire holds, in its order; the Opening is its first entry. */
-export const CONCEPTS = ['Opening', 'Heart', 'Cell', 'Warmth', 'Bee', 'Caste', 'Order', 'Aim', 'Beeline', 'Front', 'Harry', 'Stall', 'Deposit', 'Honey', 'Building', 'Nursery', 'Lodge', 'Armoury', 'Chandlery', 'Comb', 'Nectary', 'Nurse', 'Champion', 'Placement', 'Site', 'Deployment', 'Propolis', 'Strength', 'Foragers', 'Craft', 'Brood', 'Stingers', 'Wax processing', 'Wax', 'Husk', 'Shell', 'Demon', 'Vepar', 'Amdusias', 'Valefor', 'Focalor', 'Halphas', 'Raum', 'Vinea', 'Propylaia', 'Lilith', 'Gamaliel', 'Samael', "A'arab Zaraq", 'Thagirion', 'Golachab', "Gha'agsheblah", 'Choronzon', 'Satariel', 'Ghagiel', 'Thaumiel', 'Numbered shells', 'Ladder', 'Royal jelly', 'Bounty', 'Reliquary', 'Completion', 'Swarm', 'Scout', 'Kit', 'Queen power', 'Vow', 'Virtue', 'Achievement', 'Focus session', 'Breather', 'Habit', 'Planet level', 'Blessing', 'Talisman'] as const;
+export const CONCEPTS = ['Opening', 'Heart', 'Cell', 'Warmth', 'Bee', 'Caste', 'Order', 'Aim', 'Beeline', 'Front', 'Stall', 'Deposit', 'Honey', 'Building', 'Nursery', 'Lodge', 'Armoury', 'Chandlery', 'Comb', 'Nurse', 'Placement', 'Site', 'Deployment', 'Propolis', 'Strength', 'Foragers', 'Craft', 'Brood', 'Stingers', 'Wax processing', 'Wax', 'Husk', 'Shell', 'Demon', 'Vepar', 'Amdusias', 'Valefor', 'Focalor', 'Halphas', 'Raum', 'Vinea', 'Propylaia', 'Lilith', 'Gamaliel', 'Samael', "A'arab Zaraq", 'Thagirion', 'Golachab', "Gha'agsheblah", 'Choronzon', 'Satariel', 'Ghagiel', 'Thaumiel', 'Numbered shells', 'Ladder', 'Royal jelly', 'Bounty', 'Reliquary', 'Completion', 'Swarm', 'Scout', 'Queen power', 'Vow', 'Virtue', 'Achievement', 'Focus session', 'Breather', 'Habit', 'Planet level'] as const;
 
 export type Concept = (typeof CONCEPTS)[number];
 
 /** The concepts a flag marks: those whose first appearance the state does not keep. */
-export const FLAGGED = ['Stall', 'Deposit', 'Beeline', 'Swarm', 'Harry'] as const satisfies readonly Concept[];
+export const FLAGGED = ['Stall', 'Deposit', 'Beeline', 'Swarm'] as const satisfies readonly Concept[];
 
 export type Flagged = (typeof FLAGGED)[number];
 
@@ -59,8 +56,6 @@ const FLAGS: Readonly<Record<Flagged, (state: GameState) => boolean>> = {
   Beeline: (s) => s.orders.beeline !== null,
   // A swarm leaves nothing of itself in the state, so the first is flagged by the swarm alone (`arrive`, through `flagNow`); time passing never flags it.
   Swarm: () => false,
-  // Soldiers harry only while the front has no room for them, so the first second they do is flagged, from the hive's own tally of it.
-  Harry: (s) => s.hive.tally.harried > 0,
 };
 
 /** Whether `shell`'s formation stands a demon, of `kind` if given. */
@@ -116,7 +111,6 @@ const APPEARS: Readonly<Record<Exclude<Concept, WithBuildings | WithStrength>, (
   Halphas: (s) => metDemons(s, 'halphas'),
   Raum: (s) => metDemons(s, 'raum'),
   Vinea: (s) => metDemons(s, 'vinea'),
-  Harry: flagged('Harry'),
   Propylaia: () => true,
   // Each later shell's entry, as the shell opens, or while it is attempted: a save on Lilith from before Propylaia has not opened her by a fall (#305).
   ...byLaterShell((shell) => (s: GameState) => opens(s.ladder.defeats, shell.id) || s.ladder.shell === shell.id),
@@ -126,16 +120,15 @@ const APPEARS: Readonly<Record<Exclude<Concept, WithBuildings | WithStrength>, (
   Swarm: flagged('Swarm'),
   Ladder: flagged('Swarm'),
   'Queen power': flagged('Swarm'),
-  // From the first defeat: the scout, the kit and her completion are planned on the Tree, which the defeats open.
+  // From the first defeat: the scout and her completion are planned on the Tree, which the defeats open.
   Scout: (s) => s.ladder.defeats.length > 0,
-  Kit: (s) => s.ladder.defeats.length > 0,
   Completion: (s) => s.ladder.defeats.length > 0,
   // From the first tending on a shell that has them, as demons are, or once one has ever been taken.
   Reliquary: (s) => reliquariesNow(s).length > 0 || Object.keys(s.ladder.reliquaries).length > 0,
   // With the Tree's vows: derived from the defeats, which never shrink.
   Vow: (s) => showsVows(s),
   // From Lilith's first defeat, which grants Regnum: derived from the defeats, which never shrink, so no flag (spec 06, The spheres' virtues).
-  Virtue: (s) => VIRTUES.some((v) => virtueRank(s, v.id) > 0),
+  Virtue: (s) => regnumRank(s) > 0,
   // From the first held: derived from the defeats (and the built deeds), which never shrink, so no flag.
   Achievement: (s) => achievementsHeld(s).length > 0,
   // From the first defeat, as the ledger's royal jelly: derived from the defeats, with no flag.
@@ -150,18 +143,10 @@ const APPEARS: Readonly<Record<Exclude<Concept, WithBuildings | WithStrength>, (
   Breather: (s) => s.session.mode === 'breather' || s.history.some((e) => e.kind === 'breather'),
   // Habits are archived, never removed.
   Habit: (s) => s.habits.length > 0,
-  // With the planet row: from the first option granted, derived from planet time, which never falls.
+  // With the planet row: from the first level reached, derived from planet time, which never falls.
   'Planet level': showsPlanets,
-  // A blessing acts from a planet's first level, but is named with the planet row, whose Inspector shows it.
-  Blessing: showsPlanets,
-  // From the first talisman point: derived from planet time, which never falls (spec 07, Talismans).
-  Talisman: (s) => PLANETS.some((p) => talismanPoints(s, p) > 0),
-  // From ♀'s level that grants it: derived from planet time, which never falls, so no flag.
-  Nectary: (s) => kindsHeld(s).includes('nectary'),
   // With the nurses' rows: once the hive has room for one, in a nursery (#342).
   Nurse: showsNurses,
-  // With the champions' line: once an armoury gives room for one, or one is trained.
-  Champion: showsChampions,
   // Her push back (#344): wax, her husks and the chandlery from the first tending on a shell that sends husks, derived from the shell attempted.
   Wax: showsWalls,
   Husk: showsWalls,

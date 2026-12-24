@@ -12,25 +12,25 @@ import { unscouted } from './ground.test-helper';
  * round, played against the engine second by second in 25-minute sessions.
  *
  * The reference player starts with Fecund (18 bees), sets the soldiers'
- * share to 40% kept to what the front can use, keeps every wall and trains champions (the
+ * share to 40% kept to what the front can use, keeps every wall (the
  * defaults), and each tending buys every measure of propolis the honey covers,
  * places the next kind of its list where the plain player would
  * (`siteFor`), orders every level its buildings lack, and spends the rest on
- * the cheapest strength level, again and again. Its list: a nursery, an
- * armoury, a lodge and a chandlery, then more of the nursery, armoury and
- * lodge in turn. (#442: its comb, once a building, is a deposit's own now.)
+ * the cheapest strength level, again and again. Its list: a nursery, a
+ * lodge and a chandlery, then more of the nursery and the lodge in turn.
+ * (#442: its comb, once a building, is a deposit's own now; #474: no armoury,
+ * which gives nothing. The figures given as played are from before #474.)
  */
 
 const SESSION_MS = 25 * 60_000;
 const MAX_SESSIONS = 24;
 
-const REFERENCE: readonly BuildingKind[] = ['nursery', 'armoury', 'lodge', 'chandlery'];
-const AFTER: readonly BuildingKind[] = ['nursery', 'armoury', 'lodge'];
-const NO_CHANDLERY: readonly BuildingKind[] = ['nursery', 'armoury', 'lodge'];
+const REFERENCE: readonly BuildingKind[] = ['nursery', 'lodge', 'chandlery'];
+const AFTER: readonly BuildingKind[] = ['nursery', 'lodge'];
 
 /** A new attempt on Lilith with Fecund 1: 18 bees (× Ascesis's brood), bound to `vows`. Its Opening seen and a Writing habit (h1) made, in tending at clock 0. */
 function fecund(vows: Vows = {}): GameState {
-  const s = { ...unscouted(initialState(0, 'lilith')), queen: { fecund: 1, viaticum: 0, quickening: 0, temenos: 0 }, ...attempt(0, 'lilith', 18 * vowBrood(vows)), vows };
+  const s = { ...unscouted(initialState(0, 'lilith')), queen: { fecund: 1, viaticum: 0, quickening: 0 }, ...attempt(0, 'lilith', 18 * vowBrood(vows)), vows };
   return acted(advanceTo(s, 0), { type: 'seeOpening', at: 0 }, { type: 'createHabit', name: 'Writing', planet: 'Moon', at: 0 });
 }
 
@@ -47,7 +47,7 @@ function tendAll(state: GameState, at: number, first: readonly BuildingKind[], t
     const kind = nextKind(state, first, then);
     const free = propolis(state).total - propolis(state).used;
     if (copyPrice(state, kind) > free) break;
-    const cell = siteFor(state, kind);
+    const cell = siteFor(state);
     if (cell === null) break;
     state = act(state, { type: 'place', kind, cell, at });
   }
@@ -132,7 +132,7 @@ describe('Lilith as played (spec 06, Lilith, as played)', () => {
 
   it('holds far longer against the same player with no chandlery', () => {
     // Played: 5:05:20 in 13 sessions, 34 cells lost, 29 of them 11,2. The prototype: 304 minutes, 34 lost.
-    const p = run((s, at) => tendAll(s, at, NO_CHANDLERY, NO_CHANDLERY), 40);
+    const p = run((s, at) => tendAll(s, at, AFTER, AFTER), 40);
     say('no chandlery', p);
     expect(p.fellAt === null || p.fellAt >= 4.5 * 3600).toBe(true);
     expect(p.lost).toBeGreaterThanOrEqual(20);

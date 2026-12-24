@@ -1,14 +1,13 @@
 /**
  * Strength's rules (spec 05, Engine): what a level of each kind multiplies
- * and what the next costs. Imports only `TUNING`, `num`, the shells, the options, the blessings and the state's types, so
+ * and what the next costs. Imports only `TUNING`, `num`, the shells, the achievements and the state's types, so
  * `play`, the hive's readouts and the buying rules all read strength through
- * the one rule; the propolis also reads the planets' options. Pure.
+ * the one rule. Pure.
  */
 import { TUNING } from './tuning';
 import { PROPYLAIA_PLACE, type Shell } from './shells';
 import { gte, type Num } from './num';
-import { optionsHeld } from './options';
-import { rateFactor, type Blessed } from './blessings';
+import { achievementFactor, type DeedsOf } from './achievements';
 import type { GameState, Strength, StrengthKind } from './state';
 
 /** What `level` levels of a kind multiply the one rate it names by: `1 + adds × level`, a level adding the same share of the base each time. */
@@ -55,16 +54,16 @@ export const honeyPerWorker = (strength: Strength): number => TUNING.harvest.hon
 /** A builder's work a second with `strength`'s craft: `builders.work × (1 + adds × level)`. Every builder's work is taken from here. */
 export const builderWork = (strength: Strength): number => TUNING.builders.work * strengthFactor(strength, 'craft');
 
-/** The wax a worker lays a second at warmth 1, with `strength`'s wax processing (the hive's own unless given): `wax.lay × (1 + adds × level)`, × ♄'s blessing and Votum's (spec 07, The tended hive; spec 08). Every reader of the wax laid takes it from here. */
-export const waxPerWorker = (state: Pick<GameState, 'strength'> & Blessed, strength: Strength = state.strength): number =>
-  TUNING.wax.lay * strengthFactor(strength, 'waxProcessing') * rateFactor(state, 'Saturn');
+/** The wax a worker lays a second at warmth 1, with `strength`'s wax processing (the hive's own unless given): `wax.lay × (1 + adds × level)`, × Votum's (spec 08). Every reader of the wax laid takes it from here. */
+export const waxPerWorker = (state: Pick<GameState, 'strength'> & DeedsOf, strength: Strength = state.strength): number =>
+  TUNING.wax.lay * strengthFactor(strength, 'waxProcessing') * achievementFactor(state, 'wax');
 
-/** Each soldier's strike per second with `strength`'s stingers (the hive's own unless given): `strike.perSoldier × (1 + adds × level)`, × ♂'s blessing and Triplex's. */
-export const strikePerSoldier = (state: Pick<GameState, 'strength'> & Blessed, strength: Strength = state.strength): number =>
-  TUNING.strike.perSoldier * strengthFactor(strength, 'stingers') * rateFactor(state, 'Mars');
+/** Each soldier's strike per second with `strength`'s stingers (the hive's own unless given): `strike.perSoldier × (1 + adds × level)`, × Triplex's. */
+export const strikePerSoldier = (state: Pick<GameState, 'strength'> & DeedsOf, strength: Strength = state.strength): number =>
+  TUNING.strike.perSoldier * strengthFactor(strength, 'stingers') * achievementFactor(state, 'strike');
 
 /** The honey the next measure of propolis costs on `shell`: `price × growth^bought` × the shell's prices, rounded to whole honey. */
 export const propolisPrice = (shell: Shell, strength: Strength): number => Math.round(TUNING.strength.propolis.price * TUNING.strength.propolis.growth ** strength.propolis * shell.prices);
 
-/** The propolis (spec 07, Settled): one budget, its base (`TUNING.propolis`) plus each point bought plus the points the planets grant. */
-export const propolisTotal = (state: Pick<GameState, 'strength' | 'planetTime'>): number => TUNING.propolis + state.strength.propolis + optionsHeld(state).propolis;
+/** The propolis: one budget, its base (`TUNING.propolis`) plus each point bought. */
+export const propolisTotal = (state: Pick<GameState, 'strength'>): number => TUNING.propolis + state.strength.propolis;

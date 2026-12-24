@@ -30,10 +30,10 @@ function holding(held: Record<string, 1 | 4 | 8>, brood: number): GameState {
 
 describe('posts (spec 02, Posts)', () => {
   it('fills the richest held cells first, then the nearest the Heart, then by key, at most 4 to a cell', () => {
-    // 40 bees, no builders kept: 16 soldiers (40%, under the 38 the front can use: 7 edges × 4 + 10), 24 workers.
+    // 40 bees, no builders kept: 16 soldiers (40%, under the 28 the front can use: 7 edges × 4), 24 workers.
     // Held: 0,0 1,0 1,-1 0,1 (×1, level 0) and 2,0 (×8), 2,-1 (×4), 1,1 (×4).
     const s = holding({ '2,0': 8, '2,-1': 4, '1,1': 4 }, 40.5);
-    expect(bees(s)).toEqual({ total: 40, workers: 24, builders: 0, soldiers: 16, nurses: 0, champions: 0 });
+    expect(bees(s)).toEqual({ total: 40, workers: 24, builders: 0, soldiers: 16, nurses: 0 });
     const p = posts(s);
     expect(p['2,0']).toMatchObject({ workers: 4, waiting: 0 });
     // The two ×4 cells, both at depth 2, by key: "1,1" before "2,-1".
@@ -54,16 +54,15 @@ describe('posts (spec 02, Posts)', () => {
     expect(cellHoneyRate(s, '2,-1').toNumber()).toBeCloseTo(1.6, 10);
   });
 
-  it('posts strikers on the held cells they strike from, across each edge, and harriers behind the cell they harry', () => {
-    // 400 bees on Propylaia: 160 soldiers by the share, kept to the 38 the front can use: its 7 edges × 4 and 10 to
-    // harry. Every edge takes its 4: from 1,-1 into 2,-2 and 2,-1 (8), from 1,0 into 2,-1, 2,0 and 1,1 (12), from 0,1
-    // into 1,1 and 0,2 (8). The 10 harriers stand behind 1,1, the cell wide points at, on 0,1, its warmest held cell
-    // beside it (before 1,0 by key). 362 workers: 4 on each of the four held cells, 346 waiting at the Heart.
+  it('posts strikers on the held cells they strike from, across each edge', () => {
+    // 400 bees on Propylaia: 160 soldiers by the share, kept to the 28 the front can use, its 7 edges × 4. Every edge
+    // takes its 4: from 1,-1 into 2,-2 and 2,-1 (8), from 1,0 into 2,-1, 2,0 and 1,1 (12), from 0,1 into 1,1 and 0,2 (8).
+    // 372 workers: 4 on each of the four held cells, 356 waiting at the Heart.
     const p = posts(holding({}, 400));
-    expect(p['1,-1']).toEqual({ workers: 4, layers: 0, builders: 0, soldiers: 8, harriers: 0, waiting: 0, nurses: 0 });
-    expect(p['1,0']).toEqual({ workers: 4, layers: 0, builders: 0, soldiers: 12, harriers: 0, waiting: 0, nurses: 0 });
-    expect(p['0,1']).toEqual({ workers: 4, layers: 0, builders: 0, soldiers: 8, harriers: 10, waiting: 0, nurses: 0 });
-    expect(p['0,0']).toEqual({ workers: 4, layers: 0, builders: 0, soldiers: 0, harriers: 0, waiting: 346, nurses: 0 });
+    expect(p['1,-1']).toEqual({ workers: 4, layers: 0, builders: 0, soldiers: 8, waiting: 0, nurses: 0 });
+    expect(p['1,0']).toEqual({ workers: 4, layers: 0, builders: 0, soldiers: 12, waiting: 0, nurses: 0 });
+    expect(p['0,1']).toEqual({ workers: 4, layers: 0, builders: 0, soldiers: 8, waiting: 0, nurses: 0 });
+    expect(p['0,0']).toEqual({ workers: 4, layers: 0, builders: 0, soldiers: 0, waiting: 356, nurses: 0 });
   });
 
   it('posts soldiers with room and no cell they can beat at the Heart', () => {
@@ -73,9 +72,9 @@ describe('posts (spec 02, Posts)', () => {
   });
 
   it('sends workers past every cell’s room to wait at the Heart', () => {
-    // 100 bees: 40 soldiers by the share, kept to the 38 the front can use; 62 workers, of whom four ×1 cells take 16.
+    // 100 bees: 40 soldiers by the share, kept to the 28 the front can use; 72 workers, of whom four ×1 cells take 16.
     const p = posts(holding({}, 100));
-    expect(p['0,0']).toMatchObject({ workers: 4, waiting: 46 });
+    expect(p['0,0']).toMatchObject({ workers: 4, waiting: 56 });
   });
 
   it('is the same for the same state, and no cell’s workers fall between steps with no ground changing hands or level gained', () => {

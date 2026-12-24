@@ -48,7 +48,7 @@ describe('the return report (spec 03, The return report)', () => {
       { kind: 'header', name: '60 min of focus', value: 'Writing', detail: null },
       { kind: 'ground', name: 'Ground', value: '4 → 10', detail: '+6 taken' },
       { kind: 'deposits', name: 'Deposits', value: '+1', detail: '×4' },
-      { kind: 'honey', name: 'Honey', value: '+5\u2009072', detail: 'made' },
+      { kind: 'honey', name: 'Honey', value: '+5\u2009066', detail: 'made' },
       // 3,600 s at 1/300 bees/s: 12 more, 12 → 24; the builders want all their room, 4, and had 2.
       { kind: 'bees', name: 'Bees', value: '+12', detail: '24 · 2 builders · 10 workers and soldiers' },
       { kind: 'levels', name: 'Levels', value: '+18', detail: 'cells built up' },
@@ -201,13 +201,6 @@ describe('planet levels in the report (spec 07, Engine)', () => {
       { kind: 'level', name: '☉ Sun', value: 'level 1', detail: null },
       { kind: 'level', name: '☽ Moon', value: 'level 1', detail: null },
     ]);
-  });
-
-  it('names the option a level grants', () => {
-    // ☉ ten minutes short of level 3 (5.5 hours) before a 25-minute session: spread, as hours of play are slow to reach.
-    const start = { ...habited(), planetTime: { Sun: 5.5 * 3600 - 10 * 60, Moon: 3 * 3600 } };
-    const s = acted(advanceTo(acted(start, { type: 'beginFocus', habit: 'h1', minutes: 25, at: 0 }), 25 * MIN), { type: 'endFocus', at: 25 * MIN });
-    expect(returnReport(s).filter((l) => l.kind === 'level')).toEqual([{ kind: 'level', name: '☉ Sun', value: 'level 3', detail: 'propolis +1' }]);
   });
 
   it('never shows one for a breather', () => {

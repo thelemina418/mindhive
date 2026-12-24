@@ -7,7 +7,7 @@
  * return report's start, the Grimoire and strength, which a type alone does
  * not check.
  */
-import { BUILDING_KINDS, CONCEPTS, TUNING, FLAGGED, groundOf, HEART, initialState, isPlanet, KEPT, PLANETS, talismansInHand, layOut, shellById, isShare, isSheet, isShellId, isVowId, MOST_LEVELS, NO_TALLY, AIMS, QUEEN_POWERS, STRENGTH_KINDS, TOP_LEVEL, topLevel, propolisOf, type BuildingKind, type GameState } from '../engine/engine';
+import { BUILDING_KINDS, CONCEPTS, TUNING, FLAGGED, groundOf, HEART, initialState, isPlanet, KEPT, layOut, shellById, isShare, isSheet, isShellId, isVowId, NO_TALLY, AIMS, QUEEN_POWERS, STRENGTH_KINDS, TOP_LEVEL, topLevel, propolisOf, type BuildingKind, type GameState } from '../engine/engine';
 import { isNum } from '../engine/num';
 
 export type Plain = Record<string, unknown>;
@@ -109,10 +109,9 @@ const hiveFits = (hive: unknown): boolean =>
   hive.brood >= 0 &&
   isCount(hive.builders) &&
   isCount(hive.nurses) &&
-  isCount(hive.champions) &&
   typeof hive.raising === 'boolean' &&
   // The brood grows by sums of hatches, so its whole bees may fall short of the kept castes' by float error.
-  (hive.builders as number) + (hive.nurses as number) + (hive.champions as number) <= hive.brood + 1e-6 &&
+  (hive.builders as number) + (hive.nurses as number) <= hive.brood + 1e-6 &&
   isCount(hive.carry) &&
   (hive.carry as number) < 1000 &&
   isCount(hive.played) &&
@@ -127,15 +126,13 @@ const hiveFits = (hive: unknown): boolean =>
   byKindFits(hive.buildingsLost) &&
   tallyFits(hive.tally) &&
   Array.isArray(hive.reliquaries) &&
-  hive.reliquaries.every(isCount) &&
-  isCount(hive.sworn) &&
-  (hive.sworn as number) <= hive.brood + 1e-6;
+  hive.reliquaries.every(isCount);
 
 /** Whether `tally` is the hive's tally (#348): honey `Num`s, whole counts, wax laid a finite amount, building levels by kind and the cells lost by key, each a count. */
 const tallyFits = (tally: unknown): boolean =>
   isPlain(tally) &&
   fits(tally, NO_TALLY) &&
-  ['hatched', 'nursesHatched', 'buildersHatched', 'levels', 'waited', 'scaffolds', 'wallsEmptied', 'husksCame', 'husksDied', 'trained', 'trainedByHive', 'harried', 'reliquaries', 'reliquaryJelly', 'completionJelly'].every((k) => isCount(tally[k])) &&
+  ['hatched', 'nursesHatched', 'buildersHatched', 'levels', 'waited', 'scaffolds', 'wallsEmptied', 'husksCame', 'husksDied', 'reliquaries', 'reliquaryJelly', 'completionJelly'].every((k) => isCount(tally[k])) &&
   Number.isFinite(tally.waxLaid) &&
   (tally.waxLaid as number) >= 0 &&
   byKindFits(tally.builtUp) &&
@@ -179,13 +176,12 @@ const beelineFits = (beeline: unknown, cells: Readonly<Record<string, unknown>>)
 /** Whether `x` is what a kept caste wants: all its room, or a whole number. */
 const isWant = (x: unknown): boolean => x === 'all' || isCount(x);
 
-/** Whether `orders` are the orders: the soldiers' share in its steps, no more soldiers than the front can use or not, what each kept caste wants and which is first, an aim, a beeline (`beelineFits`) or none, the build-up order's entries each a cell `buildings` stand on, and the training on or off. */
+/** Whether `orders` are the orders: the soldiers' share in its steps, no more soldiers than the front can use or not, what each kept caste wants and which is first, an aim, a beeline (`beelineFits`) or none, the build-up order's entries each a cell `buildings` stand on. */
 const ordersFit = (orders: unknown, cells: Readonly<Record<string, unknown>>, buildings: unknown): boolean =>
   isPlain(orders) &&
   isPlain(buildings) &&
   Array.isArray(orders.buildUp) &&
   orders.buildUp.every((k) => typeof k === 'string' && buildings[k] !== undefined) &&
-  typeof orders.train === 'boolean' &&
   typeof orders.soldiers === 'number' &&
   isShare(orders.soldiers) &&
   typeof orders.onlyUsable === 'boolean' &&
@@ -243,34 +239,21 @@ const buildingsFit = (buildings: unknown, cells: Readonly<Record<string, unknown
 const sitesFit = (sites: unknown, buildings: unknown, cells: Readonly<Record<string, unknown>>): boolean =>
   isPlain(sites) && isPlain(buildings) && Object.entries(sites).every(([key, kind]) => key !== HEART && isPlain(cells[key]) && isKind(kind) && buildings[key] === undefined);
 
-/** Whether `combs` are each on a cell of `cells` (on either side's ground: a cell lost keeps its comb; a cell no deposit since ♀'s 2-point talisman left it keeps one asleep, spec 07, #428) at a whole level (spec 04, Combs and propolis). */
+/** Whether `combs` are each on a cell of `cells` (on either side's ground: a cell lost keeps its comb) at a whole level (spec 04, Combs and propolis). */
 const combsFit = (combs: unknown, cells: Readonly<Record<string, unknown>>): boolean => isPlain(combs) && Object.entries(combs).every(([key, level]) => isPlain(cells[key]) && isCount(level));
-
-/** Whether `talismans` are each a talisman of 1, 2 or 3 points of a planet on a held cell of `cells`, no planet's past the points its level grants and none with two of 3 points (spec 07, Talismans, #428, #433). */
-const talismansFit = (talismans: unknown, cells: Readonly<Record<string, unknown>>, planetTime: unknown): boolean =>
-  Array.isArray(talismans) &&
-  talismans.every((t) => isPlain(t) && isPlanet(t.planet) && [1, 2, 3].includes(t.points as number) && typeof t.cell === 'string' && isPlain(cells[t.cell]) && (cells[t.cell] as Plain).side === 'hive') &&
-  isPlain(planetTime) &&
-  PLANETS.every((p) => talismansInHand({ planetTime: planetTime as GameState['planetTime'], talismans: talismans as GameState['talismans'] }, p) >= 0 && talismans.filter((t) => t.planet === p && t.points === 3).length <= 1);
 
 /** Whether `strength` is a whole level of each kind and a whole count of propolis bought. */
 const strengthFits = (strength: unknown): boolean =>
   isPlain(strength) && isPlain(strength.levels) && STRENGTH_KINDS.every((k) => isCount((strength.levels as Plain)[k])) && isCount(strength.propolis);
 
-/** Whether `defeat` is a shell of the ladder, the vows it fell under and the credited seconds by then. */
-/** Somnium's pick: planets, each once (spec 06, The spheres' virtues). */
-const somniumFits = (pick: unknown): boolean => Array.isArray(pick) && pick.every(isPlanet) && new Set(pick).size === pick.length;
-
 /** Cells of the map, each once: Regnum's (spec 06, Virtues; held or lost since), and the demons woken (spec 02, Demons). */
 const cellsFit = (cells: unknown, map: Readonly<Record<string, unknown>>): boolean => Array.isArray(cells) && cells.every((k) => typeof k === 'string' && Object.hasOwn(map, k)) && new Set(cells).size === cells.length;
 
+/** Whether `defeat` is a shell of the ladder, the vows it fell under and the credited seconds by then. */
 const defeatFits = (defeat: unknown): boolean => isPlain(defeat) && isShellId(defeat.shell) && isVows(defeat.vows) && typeof defeat.credited === 'number' && defeat.credited >= 0;
 
 /** Whether `scout` follows the highest open shell, is none, or names a shell of the ladder (spec 06, Scouting). */
 const scoutFits = (scout: unknown): boolean => scout === 'highest' || scout === 'none' || isShellId(scout);
-
-/** Whether `kit` is a list of building kinds (spec 06, The kit). */
-const kitFits = (kit: unknown): boolean => Array.isArray(kit) && kit.every(isKind);
 
 /** Whether `attuning` is each a habit of `habits` waiting for the swarm to move it to a planet (ADR 0028). */
 const attuningFits = (attuning: unknown, habits: unknown): boolean =>
@@ -284,9 +267,8 @@ const halfFits = (half: unknown, defeats: number): boolean =>
 const reliquariesFit = (reliquaries: unknown): boolean =>
   isPlain(reliquaries) && Object.entries(reliquaries).every(([id, taken]) => isShellId(id) && Array.isArray(taken) && taken.every(isCount) && new Set(taken).size === taken.length);
 
-/** Whether `queen` holds each Queen power at a whole level, none past its last (`held`). */
-const queenFits = (queen: unknown): boolean =>
-  isPlain(queen) && QUEEN_POWERS.every((p) => isCount(queen[p]) && (queen[p] as number) <= (MOST_LEVELS[p] ?? Infinity));
+/** Whether `queen` holds each Queen power at a whole level. */
+const queenFits = (queen: unknown): boolean => isPlain(queen) && QUEEN_POWERS.every((p) => isCount(queen[p]));
 
 /** Whether `ladder` names a shell of the ladder and lists its defeats, its completions and the reliquaries ever taken. */
 const ladderFits = (ladder: unknown): boolean =>
@@ -310,14 +292,12 @@ export function isGameState(state: unknown): state is GameState {
     ladderFits(state.ladder) &&
     fits(state, templateOf(s)) &&
     scoutFits(s.scout) &&
-    kitFits(s.kit) &&
     historyFits(s.history) &&
     habitsFit(s.habits) &&
     attuningFits(s.attuning, s.habits) &&
     isCount(s.habitCount) &&
     Array.isArray(s.heldSinceSwarm) &&
     s.heldSinceSwarm.every(isPlanet) &&
-    somniumFits(s.somnium) &&
     cellsFit(s.regnum, s.map.cells) &&
     cellsFit(s.woken, s.map.cells) &&
     planFits(s.plan) &&
@@ -333,10 +313,8 @@ export function isGameState(state: unknown): state is GameState {
     husksFit(s.husks, s.map.cells) &&
     sitesFit(s.sites, s.buildings, s.map.cells) &&
     combsFit(s.combs, s.map.cells) &&
-    talismansFit(s.talismans, s.map.cells, s.planetTime) &&
     buildingLevelsFit(s.buildingLevels, { ...(s.sites as object), ...(s.buildings as object) }) &&
     propolisHeldFit(s.propolisHeld, { ...(s.sites as object), ...(s.buildings as object) }) &&
-    (['unspent', 'spent', 'none'] as unknown[]).includes(s.temenos) &&
     isSheet(s.sheet) &&
     strengthFits(s.strength) &&
     queenFits(s.queen) &&

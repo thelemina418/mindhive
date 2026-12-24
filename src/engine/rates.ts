@@ -1,0 +1,23 @@
+/**
+ * The rates the breather and the achievements (spec 08) set underneath the
+ * hive's rules, read by `play` and every readout alike, so readouts equal
+ * play. Pure.
+ */
+import { achievementFactor, type DeedsOf } from './achievements';
+import { TUNING } from './tuning';
+import type { GameState } from './state';
+
+/** The breather's rate: the hive plays × `TUNING.breather`, the same every breather. */
+export const breatherRate = (): number => TUNING.breather;
+
+/** Her husks' pace against the hive's played seconds: ÷ Corona's and Examen's factor during a breather; 1 otherwise. */
+export const huskPace = (state: DeedsOf & Pick<GameState, 'session'>): number => (state.session.mode === 'breather' ? 1 / achievementFactor(state, 'breathers') : 1);
+
+/** What the achievements make of the honey workers make: Iterum's on every cell, Opus's on a deposit's (yield ×4 and ×8). */
+export interface Harvesting {
+  readonly harvest: number;
+  readonly deposits: number;
+}
+
+/** The harvest's factors now. */
+export const harvesting = (state: DeedsOf): Harvesting => ({ harvest: achievementFactor(state, 'harvest'), deposits: achievementFactor(state, 'deposits') });

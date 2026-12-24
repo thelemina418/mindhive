@@ -4,8 +4,8 @@
  * moment a heart falls with a shell scouted (`play`), even mid-session; by
  * hand it is a tending action, offered once any shell has fallen, flying
  * straight to the scouted shell. It clears the attempt (`attempt`), binds the
- * vows taken for the next, moves the habits re-attuned (ADR 0028), lands the
- * kit, and keeps everything else. Pure.
+ * vows taken for the next, moves the habits re-attuned (ADR 0028), and keeps
+ * everything else. Pure.
  */
 import { fallen } from './front';
 import { rolls, toSeed } from './rng';
@@ -14,8 +14,7 @@ import { shellAt, shellById, shellOf, type ShellId } from './shells';
 import { startingBrood, startingHoney } from './queen';
 import { vowBrood } from './vows';
 import { heldNow } from './habits';
-import { landKit } from './kit';
-import { begunWithVirtues } from './regnum';
+import { begunWithRegnum } from './regnum';
 import { add, D } from './num';
 import { flagNow } from './grimoire';
 import { attempt, DEFAULT_ORDERS, unlined, type AttemptField, type Defeat, type GameState, type Orders, type Queen, type Scout, type Vows } from './state';
@@ -48,7 +47,7 @@ const followed = (state: GameState): ShellId => shellAt(Math.max(highestFallen(s
  * The shell the hive swarms to when the shell attempted falls (spec 06,
  * Guardrails): the one scouted by hand, none, or the highest open as her
  * fall leaves it, so a shell's first defeat scouts the shell it opens. What
- * the Tree marks, the Swarm line names and the kit is packed for.
+ * the Tree marks and the Swarm line names.
  */
 export const swarmsTo = (state: GameState): ShellId | null => (state.scout === 'highest' ? followed(state) : scouted(state));
 
@@ -97,7 +96,7 @@ export const nextSeed = (seed: number): number => toSeed(rolls(seed)() * 2 ** 32
  * `state`'s seed (spec 06, Swarm): a new attempt (`attempt`) of Fecund's
  * brood, Ascesis's smaller; Viaticum's honey beside its own; a new
  * attempt's caste mix, the aim kept, and the beeline cleared (spec 04, The
- * beeline), an aim of `beeline` going back to the aim it was drawn over; and Temenos's mark, unspent, if she holds it. The
+ * beeline), an aim of `beeline` going back to the aim it was drawn over. The
  * swarm begins one, and so does a save whose attempt was in progress when
  * the tended hive arrived (#350).
  */
@@ -109,14 +108,13 @@ export function begin(state: { readonly map: Pick<GameState['map'], 'seed'>; rea
     honey: add(begun.honey, D(startingHoney(queen))),
     // The caste mix starts as a new attempt's (spec 04, The tended hive, Orders); the aim is kept, the beeline cleared.
     orders: unlined({ ...DEFAULT_ORDERS, aim: state.orders.aim, beeline: state.orders.beeline }),
-    temenos: queen.temenos > 0 ? 'unspent' : 'none',
   };
 }
 
 /**
  * `state` arrived on `shell`: the attempt begun (`begin`) from a seed
  * derived from the last, under the vows taken for it, which are bound now
- * and kept for the next; the kit landed (`landKit`); the habits re-attuned
+ * and kept for the next; Regnum's cells held (`begunWithRegnum`); the habits re-attuned
  * on the Tree moved to their planets, and the planets held since the swarm
  * starting again from those holding a habit now. Jelly, the ladder, the
  * scout, habits, history and planet time are kept. The Grimoire's Swarm
@@ -125,8 +123,8 @@ export function begin(state: { readonly map: Pick<GameState['map'], 'seed'>; rea
 export function arrive(state: GameState, shell: ShellId): GameState {
   const begun = begin({ ...state, map: { seed: nextSeed(state.map.seed) } }, shell, state.nextVows);
   const habits = state.habits.map((h) => (state.attuning[h.id] !== undefined && !h.archived ? { ...h, planet: state.attuning[h.id]! } : h));
-  const moved: GameState = begunWithVirtues({ ...state, ...begun, ladder: { ...state.ladder, shell }, vows: state.nextVows, habits, attuning: {} });
-  return flagNow({ ...moved, ...landKit(moved, state.kit), heldSinceSwarm: heldNow(moved) }, 'Swarm');
+  const moved: GameState = begunWithRegnum({ ...state, ...begun, ladder: { ...state.ladder, shell }, vows: state.nextVows, habits, attuning: {} });
+  return flagNow({ ...moved, heldSinceSwarm: heldNow(moved) }, 'Swarm');
 }
 
 /** `state` swarmed by hand (spec 06, The swarm): to the scouted shell, fallen or standing. The very same state with none scouted. */

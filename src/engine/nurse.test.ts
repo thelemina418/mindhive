@@ -1,18 +1,17 @@
 import { describe, expect, it } from 'vitest';
-import { advance, bees, CONCEPTS, grimoireEntries, hatchingNow, HEART, posts, TUNING, warmth, warmthAt, type GameState } from './engine';
+import { advance, bees, grimoireEntries, hatchingNow, HEART, posts, TUNING, warmth, warmthAt, type GameState } from './engine';
 import { acted, habited } from './cadence.test-helper';
 
 /** A new game with a nursery on 1,0 (warmth 0.7, level 0) and `nurses` bees moved to it by hand. */
 const nursed = (nurses: number): GameState => acted(habited(), { type: 'place', kind: 'nursery', cell: '1,0', at: 0 }, { type: 'moveBees', caste: 'nurses', bees: nurses, at: 0 });
 
 describe('the Grimoire’s Nurse (spec 03, Grimoire; spec 02, The tended hive)', () => {
-  it('lists it, after Nectary, only once the hive keeps a nurse or has room for one, in a nursery', () => {
+  it('lists it only once the hive keeps a nurse or has room for one, in a nursery', () => {
     const listed = (s: GameState) => grimoireEntries(s).map((e) => e.concept);
     // ♃'s level 3 no longer grants the nurse: three hours of it change nothing.
     expect(listed(habited())).not.toContain('Nurse');
     expect(listed({ ...habited(), planetTime: { Jupiter: 3 * 3600 } })).not.toContain('Nurse');
     expect(listed(acted(habited(), { type: 'place', kind: 'nursery', cell: '1,0', at: 0 }))).toContain('Nurse');
-    expect(CONCEPTS.indexOf('Nurse')).toBe(CONCEPTS.indexOf('Nectary') + 1);
   });
 });
 

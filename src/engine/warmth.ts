@@ -24,44 +24,22 @@ export interface Warmth {
   readonly from: ReadonlyMap<string, string>;
 }
 
-/** What carries the warmth further or adds to it (spec 07, as revised): the loss across each held cell ÷ `kept` (☉'s blessing), each cell's warmth × `at` (☉'s 1-point talismans there), the cells that give warmth as the Heart does (`sources`, ☉'s 2-point talismans, #428), and the cells whose shortest way to the Heart loses nothing (`ways`, ☉'s 3-point one, #433). */
-export interface Glow {
-  readonly kept: number;
-  readonly at: (key: string) => number;
-  readonly sources?: readonly string[];
-  readonly ways?: readonly string[];
-  /** Claritas's rank (spec 06, The spheres' virtues): the held cells within this many of the Heart lose no warmth. None when absent. */
-  readonly clear?: number;
-  /** The cells as warm as the Heart (Lamed's, spec 06, The paths' virtues), passing it on as a source does. None when absent. */
-  readonly hot?: readonly string[];
-  /** The cells a Focalor chills (spec 02, The shells' demons): the warmth lost across each × `demons.focalor`. None when absent. */
-  readonly chill?: ReadonlySet<string>;
-}
-
-/** No blessing and no talisman on the warmth. */
-export const NO_GLOW: Glow = { kept: 1, at: () => 1 };
+/** No cell chilled. */
+const NONE: ReadonlySet<string> = new Set();
 
 /**
  * The Heart's warmth over the held ground of `cells`: 1 at the Heart, and
  * on each held cell the most any way through held ground gives it, each
  * cell on the way, itself included, passing on `levels.carry` at its level,
- * its loss ÷ `glow.kept` (× `demons.focalor` where a Focalor chills it). Every carry is below 1, so the warmest cells are
- * settled first; ties by key. Each cell's warmth is then × `glow.at`, which
- * adds to that cell's own and is not passed on.
+ * its loss × `demons.focalor` where a Focalor chills it (`chill`, spec 02,
+ * The shells' demons). Every carry is below 1, so the warmest cells are
+ * settled first; ties by key.
  */
-export function warmthOf(shell: Shell, cells: Cells, levels: CellLevels, glow: Glow = NO_GLOW): Warmth {
+export function warmthOf(shell: Shell, cells: Cells, levels: CellLevels, chill: ReadonlySet<string> = NONE): Warmth {
   const of = new Map<string, number>([[HEART, 1]]);
   const from = new Map<string, string>();
   const done = new Set<string>();
   const open = [HEART];
-  // A second source starts as the Heart does; a cell on a lossless way passes on all it has.
-  for (const k of [...(glow.sources ?? []), ...(glow.hot ?? [])]) {
-    if (k === HEART || cells[k]?.side !== 'hive') continue;
-    of.set(k, 1);
-    open.push(k);
-  }
-  const lossless = losslessWays(shell, cells, glow.ways ?? []);
-  const clear = glow.clear ?? 0;
   while (open.length > 0) {
     open.sort((a, b) => of.get(b)! - of.get(a)! || byKey(a, b));
     const k = open.shift()!;
@@ -69,8 +47,8 @@ export function warmthOf(shell: Shell, cells: Cells, levels: CellLevels, glow: G
     done.add(k);
     for (const n of neighbours(shell, k)) {
       if (n === HEART || done.has(n) || cells[n]?.side !== 'hive') continue;
-      const chilled = glow.chill?.has(n) ? TUNING.demons.focalor : 1;
-      const w = of.get(k)! * (lossless.has(n) || depthOf(shell, n) <= clear ? 1 : Math.max(0, 1 - (chilled * (1 - TUNING.levels.carry[levelIn(levels, n)]!)) / glow.kept));
+      const chilled = chill.has(n) ? TUNING.demons.focalor : 1;
+      const w = of.get(k)! * Math.max(0, 1 - chilled * (1 - TUNING.levels.carry[levelIn(levels, n)]!));
       if (w > (of.get(n) ?? 0) + 1e-12) {
         of.set(n, w);
         from.set(n, k);
@@ -78,26 +56,7 @@ export function warmthOf(shell: Shell, cells: Cells, levels: CellLevels, glow: G
       }
     }
   }
-  if (glow.at === NO_GLOW.at) return { of, from };
-  return { of: new Map([...of].map(([k, w]) => [k, w * glow.at(k)])), from };
-}
-
-/** The held cells along the shortest way of held cells from the Heart to each of `ways` (ties by key, found afresh from `cells`), the Heart left out: where ☉'s 3-point talisman loses no warmth (spec 07, #433). */
-export function losslessWays(shell: Shell, cells: Cells, ways: readonly string[]): ReadonlySet<string> {
-  const out = new Set<string>();
-  if (ways.length === 0) return out;
-  const back = new Map<string, string>([[HEART, HEART]]);
-  for (let ring = [HEART]; ring.length > 0; ) {
-    const next: string[] = [];
-    for (const k of ring) for (const n of [...neighbours(shell, k)].sort(byKey)) {
-      if (back.has(n) || cells[n]?.side !== 'hive') continue;
-      back.set(n, k);
-      next.push(n);
-    }
-    ring = next.sort(byKey);
-  }
-  for (const w of ways) for (let k = w; back.has(k) && k !== HEART; k = back.get(k)!) out.add(k);
-  return out;
+  return { of, from };
 }
 
 /** A held cell's warmth in `warmth`: 0 where the Heart's doesn't reach. */

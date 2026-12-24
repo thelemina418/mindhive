@@ -95,7 +95,7 @@ function planOf(plan: unknown): GameState['plan'] {
  * The rewrite's game from a built save's envelope: real time's progress kept
  * exactly, the deeds recorded, everything else dropped. It starts in tending
  * with its own Opening unseen, the carried plate owed if its planet time
- * grants an option or its deeds award an achievement, and a fresh Lilith seeded from the envelope
+ * reaches a level or its deeds award an achievement, and a fresh Lilith seeded from the envelope
  * (`envelopeSeed`), so the import stays pure. Throws `BuiltTooOld` for a version before
  * `BUILT_VERSION`, and `Unreadable` for anything else it cannot read.
  */

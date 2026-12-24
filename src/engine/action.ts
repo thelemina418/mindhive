@@ -5,7 +5,6 @@
 import type { Planet } from './planets';
 import type { NewHabit } from './plan';
 import type { BuildingKind, Kept, Length, Aim, QueenPower, Sheet, StrengthKind, VowId, Want } from './state';
-import type { TalismanPoints } from './hive-state';
 import type { Levels } from './buying';
 import type { ShellId } from './shells';
 import type { Concept } from './grimoire';
@@ -70,20 +69,8 @@ export type Action =
   | { readonly type: 'unorderLevel'; readonly cell: string; readonly at: number }
   /** The comb on the held deposit `cell` raised a level, its workers given up on the spot (spec 04, Combs and propolis). */
   | { readonly type: 'raiseComb'; readonly cell: string; readonly at: number }
-  /** A talisman of `planet` costing `points` (1 when absent) placed on the held cell `cell`, from its planet's points in hand (spec 07, Talismans). */
-  | { readonly type: 'placeTalisman'; readonly planet: Planet; readonly cell: string; readonly points?: TalismanPoints; readonly at: number }
-  /** One of `planet`'s talismans (of `points`, any when absent) moved from `from` to the held cell `to`, at no cost. */
-  | { readonly type: 'moveTalisman'; readonly planet: Planet; readonly from: string; readonly to: string; readonly points?: TalismanPoints; readonly at: number }
-  /** One of `planet`'s talismans (of `points`, any when absent) on `cell` taken back to its planet's hand. */
-  | { readonly type: 'liftTalisman'; readonly planet: Planet; readonly cell: string; readonly points?: TalismanPoints; readonly at: number }
-  /** In the planet row, once Somnium is held: `planet`'s blessing picked for Somnium to strengthen in a breather (`picked` true), or set aside (spec 06, The spheres' virtues). */
-  | { readonly type: 'pickBlessing'; readonly planet: Planet; readonly picked: boolean; readonly at: number }
-  /** The champions' training tick box: whether the hive trains champions by itself in a session. */
-  | { readonly type: 'setTraining'; readonly on: boolean; readonly at: number }
   /** Walls to keep (spec 04, The tended hive, Orders): on each of the hive's cells of the front, every wall a cell can hold (`'all'`, the tick box) or a number. */
   | { readonly type: 'setKeep'; readonly keep: Want; readonly at: number }
-  /** One champion trained by hand from a soldier, its honey paid. */
-  | { readonly type: 'train'; readonly at: number }
   /** Levels of one strength kind bought with honey (spec 05, Made exact #343): `levels` of them (one when left out), or `'all'` the honey covers, each level's price paid. */
   | { readonly type: 'buyLevel'; readonly kind: StrengthKind; readonly levels?: Levels; readonly at: number }
   /** One measure of propolis bought with honey: its price paid, the propolis raised by one (spec 05). */
@@ -92,8 +79,6 @@ export type Action =
   | { readonly type: 'swarm'; readonly at: number }
   /** On the Tree: the shell the next swarm goes to, any open, or null for none (spec 06, Scouting). */
   | { readonly type: 'scout'; readonly shell: ShellId | null; readonly at: number }
-  /** On the Tree: the kit, the kinds the next attempt brings, in order (spec 06, The kit). */
-  | { readonly type: 'setKit'; readonly kinds: readonly BuildingKind[]; readonly at: number }
   /** One level of a Queen power bought with royal jelly, in any tending (spec 06, Queen powers). */
   | { readonly type: 'buyPower'; readonly power: QueenPower; readonly at: number }
   /** On the Tree, once vows are shown: a vow taken for the next attempt, or set aside (spec 06, Vows). */

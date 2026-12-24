@@ -31,10 +31,10 @@ describe('the strike on the front (spec 02, The tended hive, Each step 4)', () =
 
   it('strikes the front however deep, since nothing is pushed back', () => {
     // Propylaia's court held to her door, 3,0, by hand, built up on the way: her Malphas door cell 4,0 (depth 4) is the
-    // whole front, and 14 soldiers, 10 of them harrying, strike it.
+    // whole front, and 4 soldiers with 10 levels of stingers strike it.
     const court = alsoHeld(crafted({}, 35, 'propylaia'), '2,-2', '3,-2', '2,-1', '2,0', '1,1', '0,2', '1,2', '3,0');
-    const s = { ...court, levels: Object.fromEntries(['1,0', '2,0', '3,0'].map((k) => [k, { level: 3, work: 0 }])) };
-    expect(bees(s).soldiers).toBe(14);
+    const s = { ...court, strength: { ...court.strength, levels: { ...court.strength.levels, stingers: 10 } }, levels: Object.fromEntries(['1,0', '2,0', '3,0'].map((k) => [k, { level: 3, work: 0 }])) };
+    expect(bees(s).soldiers).toBe(4);
     expect(Object.keys(strikes(s))).toEqual(['4,0']);
     expect(depthOf(shellOf(s), '4,0')).toBe(4);
   });

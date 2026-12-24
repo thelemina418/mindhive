@@ -1,10 +1,11 @@
 /**
  * Planet levels: real-life progress earned by credited focus time, ☉ from
  * all of it and every other planet from its habit's sessions. Levels never
- * reset (ADR 0002). What a level grants comes with the planets (spec 07). Pure.
+ * reset (ADR 0002). A level gives nothing yet (spec 09). Pure.
  */
 import { TUNING } from './tuning';
-import type { Planet } from './planets';
+import { activeHabits } from './habit-lookups';
+import { PLANETS, type Planet } from './planets';
 import type { GameState } from './state';
 
 /**
@@ -30,17 +31,7 @@ export function planetLevel(seconds: number, planet: Planet): number {
   return level;
 }
 
-/** The hours level `level` needs on one habit's own time, on `planetLevels`, the table the six planets besides ☉ use: what Claritas reads ☉'s habit by (spec 06, The spheres' virtues). */
-export const habitThreshold = (level: number): number => onTable(level, TUNING.planetLevels);
-
-/** The level `seconds` on one habit's own time reaches on `planetLevels`. */
-export function habitLevel(seconds: number): number {
-  let level = 0;
-  while (seconds >= habitThreshold(level + 1) * 3600) level++;
-  return level;
-}
-
-/** `planet`'s level now, from its credited time: the one lookup the options, the blessings and the pace report share. */
+/** `planet`'s level now, from its credited time: the one lookup the readouts and the pace report share. */
 export const levelOf = (state: Pick<GameState, 'planetTime'>, planet: Planet): number => planetLevel(state.planetTime[planet] ?? 0, planet);
 
 /** Where a planet stands: its level, its credited hours, the hours its next level needs, and the share of the way there. */
@@ -60,3 +51,25 @@ export function levelProgress(state: Pick<GameState, 'planetTime'>, planet: Plan
   const next = levelThreshold(level + 1, planet);
   return { planet, level, hours, next, share: (hours - from) / (next - from) };
 }
+
+/** Whether the planet row is disclosed (spec 07, Disclosure): any planet has reached a level. Derived: no flag. */
+export const showsPlanets = (state: Pick<GameState, 'planetTime'>): boolean => PLANETS.some((p) => levelOf(state, p) > 0);
+
+/** One planet as the planet row and its Inspector read it. */
+export interface PlanetReadout {
+  readonly planet: Planet;
+  readonly level: number;
+  /** Its credited hours. */
+  readonly hours: number;
+  /** The credited hours its next level still needs. */
+  readonly toNext: number;
+  /** The id of the active habit attuned to it, or null with none. */
+  readonly habit: string | null;
+}
+
+/** Each planet in Tree order, as `PlanetReadout` reads it. */
+export const planetReadout = (state: Pick<GameState, 'planetTime' | 'habits'>): PlanetReadout[] =>
+  PLANETS.map((planet) => {
+    const { level, hours, next } = levelProgress(state, planet);
+    return { planet, level, hours, toNext: next - hours, habit: activeHabits(state).find((h) => h.planet === planet)?.id ?? null };
+  });

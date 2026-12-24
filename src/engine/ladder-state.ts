@@ -25,17 +25,17 @@ export interface Ladder {
  */
 export type Scout = 'highest' | 'none' | ShellId;
 
-/** A Queen power (GLOSSARY.md): Fecund, Viaticum, Quickening and Temenos. */
-export type QueenPower = 'fecund' | 'viaticum' | 'quickening' | 'temenos';
+/** A Queen power (GLOSSARY.md): Fecund, Viaticum and Quickening. */
+export type QueenPower = 'fecund' | 'viaticum' | 'quickening';
 
 /** The powers, in the order the Tree's panel lists them. */
-export const QUEEN_POWERS: readonly QueenPower[] = ['fecund', 'viaticum', 'quickening', 'temenos'];
+export const QUEEN_POWERS: readonly QueenPower[] = ['fecund', 'viaticum', 'quickening'];
 
 /** Each Queen power's level, a whole number from 0. */
 export type Queen = Readonly<Record<QueenPower, number>>;
 
 /** A new game's Queen: no power held. */
-export const NO_QUEEN: Queen = { fecund: 0, viaticum: 0, quickening: 0, temenos: 0 };
+export const NO_QUEEN: Queen = { fecund: 0, viaticum: 0, quickening: 0 };
 
 /** A vow (GLOSSARY.md): Adamant, Vigil and Ascesis. */
 export type VowId = 'adamant' | 'vigil' | 'ascesis';

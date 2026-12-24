@@ -16,8 +16,8 @@ import { depthOf, distance, HEART, type Cell } from './map';
 import { byKey, hiveFrontOf } from './front';
 import { demonAt, demonsOf, type DemonKind } from './demons';
 import { TUNING } from './tuning';
-import type { Shell } from './shells';
-import type { BuildingLevels, Buildings } from './state';
+import { shellOf, type Shell } from './shells';
+import type { BuildingLevels, Buildings, GameState } from './state';
 
 type Cells = Readonly<Record<string, Cell>>;
 
@@ -82,7 +82,7 @@ export function nearHive(shell: Shell, cells: Cells, kind: DemonKind): ReadonlyS
   return out;
 }
 
-/** The hive's cells a Focalor chills (`Glow.chill`): within `demons.near` of one, losing warmth × `demons.focalor` as fast. */
+/** The hive's cells a Focalor chills (`warmthOf`): within `demons.near` of one, losing warmth × `demons.focalor` as fast. */
 export const chilledBy = (shell: Shell, cells: Cells): ReadonlySet<string> => nearHive(shell, cells, 'focalor');
 
 /** The hive's cells a Vinea thins: within `demons.near` of one, holding `demons.vinea` walls fewer. */
@@ -115,14 +115,18 @@ export function thrownDown(levels: BuildingLevels, thrown: ReadonlySet<string>):
   return out;
 }
 
-/** The levels buildings act at, Raum's throw counted: `levels` (as the talismans and paths leave them) with the buildings awake Raums pick thrown down. */
+/** The levels buildings act at, Raum's throw counted: `levels` with the buildings awake Raums pick thrown down. */
 export const raumLevels = (shell: Shell, cells: Cells, buildings: Buildings, levels: BuildingLevels, woken: Woken): BuildingLevels => thrownDown(levels, thrownBy(shell, cells, buildings, woken));
 
-/** The steps standing Amdusiases add to her alarm in `cells`: `demons.amdusias` for each cell the hive took within `demons.near` of one (never its first ground, nor one `quiet` leaves out, ☿'s 2-point talismans'). */
-export function rousedBy(shell: Shell, cells: Cells, quiet: ReadonlySet<string>): number {
+/** The levels the state's buildings act at now (`raumLevels`). */
+export const levelsNow = (state: Pick<GameState, 'ladder' | 'map' | 'buildings' | 'buildingLevels' | 'woken'>): BuildingLevels =>
+  raumLevels(shellOf(state), state.map.cells, state.buildings, state.buildingLevels, state.woken);
+
+/** The steps standing Amdusiases add to her alarm in `cells`: `demons.amdusias` for each cell the hive took within `demons.near` of one (never its first ground). */
+export function rousedBy(shell: Shell, cells: Cells): number {
   const near = nearHive(shell, cells, 'amdusias');
   let n = 0;
-  for (const k of near) if (depthOf(shell, k) > 1 && !quiet.has(k)) n++;
+  for (const k of near) if (depthOf(shell, k) > 1) n++;
   return n * TUNING.demons.amdusias;
 }
 

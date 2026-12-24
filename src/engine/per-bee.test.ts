@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 import { acted, habited } from './cadence.test-helper';
 import { shortOfWax } from './laying.test-helper';
 import { advance, advanceTo, bees, buildersNow, harvestOrderOf, hatchingNow, initialState, layingNow, perBee, strikePlanOf, TUNING, warmth, warmthAt, type GameState } from './engine';
-import { rateFactor } from './blessings';
 
 const MIN = 60_000;
 
@@ -28,14 +27,6 @@ describe('what one bee does with a kind’s levels (#412, item 3)', () => {
       expect(after.honey.sub(before.honey).toNumber() / 6).toBeCloseTo(perBee(s, 'foragers', buy === null ? 0 : 1), 12);
     }
     expect([perBee(s, 'foragers', 0), perBee(s, 'foragers', 1)]).toEqual([0.1, 0.1 * 1.05]);
-  });
-
-  it('foragers: no longer counts ☉’s blessing, which acts on warmth (#425)', () => {
-    const s = { ...firstTending(), planetTime: { Sun: 3 * 3600 } };
-    expect(rateFactor(s, 'Sun')).toBeGreaterThan(1);
-    expect(perBee(s, 'foragers', 0)).toBeCloseTo(0.1, 12);
-    const { before, after } = aSecond(s, null);
-    expect(after.honey.sub(before.honey).toNumber() / 6).toBeCloseTo(perBee(s, 'foragers', 0), 12);
   });
 
   it('craft: a builder does 1 work/s, 1.05 with a level, as a played second’s building shows', () => {

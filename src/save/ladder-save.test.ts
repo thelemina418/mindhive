@@ -51,7 +51,7 @@ describe('version 9 of the save: the ladder', () => {
     const loaded = createSaveStore(fakeStorage({ [KEY]: v8(ended) })).load()!;
     expect(loaded.ladder).toEqual({ shell: 'lilith', defeats: [], completions: [], reliquaries: {} });
     expect(loaded.jelly.toNumber()).toBe(0);
-    expect(loaded.queen).toEqual({ fecund: 0, viaticum: 0, quickening: 0, temenos: 0 });
+    expect(loaded.queen).toEqual({ fecund: 0, viaticum: 0, quickening: 0 });
     expect(loaded.vows).toEqual({});
     // Version 19 begins the attempt again (#350).
     expect(loaded).toEqual(begunAgain(ended));

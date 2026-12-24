@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { advance, initialState, room, shellRecoveryOn, strikePlanOf, strikes, TUNING, type CellLevels, type GameState } from './engine';
+import { advance, initialState, perBee, room, shellRecoveryOn, strikePlanOf, strikes, type CellLevels, type GameState } from './engine';
 import { acted } from './cadence.test-helper';
 import { alsoHeld, broodOf } from './ground.test-helper';
 
@@ -29,34 +29,30 @@ describe('the strike across edges (spec 02, The tended hive, Each step 4)', () =
 
   it('strikes a cell only if the soldiers given it beat its recovery: the rest wait', () => {
     // 25 bees: 10 soldiers. 1,1 takes 8; the 2 left would strike 2,-1 at 1.4, under its 2.5, and every other cell
-    // likewise: they wait, and none harries, since the front has room for 28.
+    // likewise: they wait.
     const plan = strikePlanOf(propylaia(25));
     expect(Object.keys(strikes(propylaia(25)))).toEqual(['1,1']);
-    expect([plan.room, plan.waiting, plan.harriers]).toEqual([28, 2, 0]);
+    expect([plan.room, plan.waiting]).toEqual([28, 2]);
   });
 
   it('strikes a new game’s first ground with its 4 soldiers: 2.8 a second against a recovery of 2.5', () => {
     expect(strikes(initialState(5))).toEqual({ '1,1': expect.closeTo(2.8, 9) });
   });
 
-  it('fills the front in the aim’s order, every edge its 4, and harries with the soldiers past its room', () => {
-    // 100 bees: 40 soldiers, kept to the front's room of 28 and 10 to harry: 38. Every edge full; 10 harry 1,1,
-    // whose recovery is half its 2.5.
+  it('fills the front in the aim’s order, every edge its 4', () => {
+    // 100 bees: 40 soldiers by the share, kept to the front's room of 28.
     const s = propylaia(100);
     const plan = strikePlanOf(s);
     expect(Object.keys(strikes(s))).toEqual(['1,1', '2,-1', '0,2', '2,-2', '2,0']);
     expect(Object.values(strikes(s)).map((x) => Math.round(x * 10) / 10)).toEqual([5.6, 5.6, 2.8, 2.8, 2.8]);
-    expect([plan.lead, plan.harriers, plan.cut, plan.waiting]).toEqual(['1,1', 10, 0.5, 0]);
-    expect(shellRecoveryOn(s, '1,1')).toBeCloseTo(1.25, 9);
-    expect(shellRecoveryOn(s, '2,-1')).toBeCloseTo(2.5, 9);
+    expect([plan.lead, plan.waiting]).toEqual(['1,1', 0]);
   });
 
-  it('harries 5% for each soldier past the front’s room, ten bringing the most: half', () => {
-    // Soldiers past what the front can use and the share at 100%: 33 soldiers are 5 past the room, 25%; 60 are 32 past it, still half.
-    const pastUse = (brood: number) => acted(propylaia(brood), { type: 'setOnlyUsable', onlyUsable: false, at: 0 }, { type: 'setCastes', soldiers: 100, at: 0 });
-    expect(strikePlanOf(pastUse(33)).cut).toBeCloseTo(0.25, 9);
-    expect(strikePlanOf(pastUse(60)).cut).toBe(0.5);
-    expect(TUNING.castes.harriers * TUNING.strike.harry).toBe(TUNING.strike.harried);
+  it('leaves the soldiers past the front’s room waiting, her recovery as it is', () => {
+    // The soldiers let past what the front can use and the share at 100%: 60 soldiers, 32 past the room of 28.
+    const s = acted(propylaia(60), { type: 'setOnlyUsable', onlyUsable: false, at: 0 }, { type: 'setCastes', soldiers: 100, at: 0 });
+    expect(strikePlanOf(s).waiting).toBe(32);
+    expect(shellRecoveryOn(s, '1,1')).toBeCloseTo(2.5, 9);
   });
 });
 
@@ -126,16 +122,15 @@ describe('the Malphas door (spec 06, As played: Her demons)', () => {
   // 4,0 holds 1,500 and recovers 3.75 a second. One edge into it, from the door: 4 soldiers at the door's warmth,
   // 0.97³ ≈ 0.9127 built up to level 3, strike 3.65; 0.7³ ≈ 0.343 cold, 1.37.
 
-  it('stalls a hive that arrives cold: even fully harried it recovers faster than it is struck', () => {
-    // 35 bees: 14 soldiers, the room's 4 and 10 harrying; its recovery halved is 1.875.
+  it('stalls a hive that arrives cold', () => {
+    // 35 bees: 14 soldiers by the share, kept to the room's 4.
     const s = atTheDoor(0, 35);
     expect(strikes(s)).toEqual({});
-    expect(strikePlanOf(s).harriers).toBe(10);
     // Until its first bee hatches (300 s), none builds the way up.
     expect(advance(s, 299, 'focus').map.cells['4,0']!.hold.toNumber()).toBe(1500);
   });
 
-  it('stalls a warm hive with no soldier to harry: 3.65 against 3.75', () => {
+  it('stalls a warm hive with no stingers bought: 3.65 against 3.75', () => {
     // 10 bees: 4 soldiers; the bees hatched in 20 minutes join the builders.
     const s = atTheDoor(3, 10);
     expect(strikes(s)).toEqual({});
@@ -144,11 +139,13 @@ describe('the Malphas door (spec 06, As played: Her demons)', () => {
     expect(later.map.cells['4,0']!.hold.toNumber()).toBe(1500);
   });
 
-  it('falls to the same hive harrying it: struck 3.65 against 1.875, in 844 seconds', () => {
-    // (1,500 − 1.875) ÷ (3.6507 − 1.875), rounded up: 844.
+  it('falls to the same hive with stingers bought: struck past what it recovers', () => {
     const s = atTheDoor(3, 35);
-    expect(strikes(s)['4,0']).toBeCloseTo(4 * 0.97 ** 3, 9);
-    expect(advance(s, 843, 'focus').map.cells['4,0']!.side).toBe('shell');
-    expect(advance(s, 844, 'focus').map.cells['4,0']!.side).toBe('hive');
+    const strong = { ...s, strength: { ...s.strength, levels: { ...s.strength.levels, stingers: 10 } } };
+    const struck = 4 * 0.97 ** 3 * perBee(s, 'stingers', 10);
+    expect(strikes(strong)['4,0']).toBeCloseTo(struck, 9);
+    const seconds = Math.ceil((1500 - 3.75) / (struck - 3.75));
+    expect(advance(strong, seconds - 1, 'focus').map.cells['4,0']!.side).toBe('shell');
+    expect(advance(strong, seconds, 'focus').map.cells['4,0']!.side).toBe('hive');
   });
 });

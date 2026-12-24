@@ -1,7 +1,4 @@
 import type { AchievementRow } from './achievements';
-import type { Option } from './options';
-import type { Planet } from './planets';
-import type { Yield } from './map';
 
 /**
  * The one table of tunable numbers. Every number the pace runner may tune
@@ -185,9 +182,7 @@ export const TUNING = {
    * all, so Propylaia's first bounty (6) buys exactly one; each later level
    * `price × growth^level`. Fecund multiplies an attempt's starting brood by
    * `factor^level`, Viaticum starts it with `amount × level` honey, and
-   * Quickening multiplies the hatching by `factor^level`. Temenos (one level,
-   * `temenos.price`) brings the kit's buildings at level 2 (spec 06, Between
-   * shells). Fewer, larger levels are the re-derivation's (#435): these are
+   * Quickening multiplies the hatching by `factor^level`. Fewer, larger levels are the re-derivation's (#435): these are
    * the starting values.
    */
   queen: {
@@ -195,7 +190,6 @@ export const TUNING = {
     fecund: { price: 5, growth: 2, factor: 1.5 },
     viaticum: { price: 8, growth: 2, amount: 500 },
     quickening: { price: 12, growth: 2, factor: 1.25 },
-    temenos: { price: 20, growth: 2 },
   },
   /**
    * Vows (spec 06, Vows in levels): each is taken at a level from 1 to
@@ -219,10 +213,9 @@ export const TUNING = {
    * The caste mix (spec 04, The tended hive, Orders): a new attempt's
    * soldiers' share of the workers and soldiers. With its tick box on, the
    * soldiers stop at what the front can use: `perEdge` across each edge of
-   * the front and `harriers` more (spec 02, Each step 4: ten harriers bring
-   * the most harrying gives).
+   * the front (spec 02, Each step 4).
    */
-  castes: { soldiers: 0.4, perEdge: 4, harriers: 10 },
+  castes: { soldiers: 0.4, perEdge: 4 },
   /**
    * Harvest (spec 02, The tended hive): `perCell` workers to a held cell and
    * `levels.room` more for each of its levels, each making `honey`/s × the
@@ -241,24 +234,20 @@ export const TUNING = {
   builders: { room: 4, work: 1, perCell: 2 },
   /**
    * The strike (spec 02, The tended hive, Each step 4): each soldier strikes
-   * `perSoldier` hold/s × the warmth of the held cell it stands on; each
-   * harrier slows the recovery of the cell the aim points at by `harry`, at
-   * most by `harried` (`castes.harriers` of them).
+   * `perSoldier` hold/s × the warmth of the held cell it stands on.
    */
-  strike: { perSoldier: 1, harry: 0.05, harried: 0.5 },
+  strike: { perSoldier: 1 },
   /** Recovery (spec 02, The tended hive, Each step 6): the shell's cells recover `shell` of their full hold per second, up to it. The hive's cells recover nothing (spec 02, The tended hive, Push back). */
   recovery: { shell: 0.0025 },
   /**
    * The building kinds (spec 04, The tended hive, Building kinds): each costs
    * `points` of the propolis and no honey, and is built up to `levels`.
    * A nursery has room for `room` nurses a level, a lodge `room` builders
-   * beyond the hive's own, an armoury `room` champions. A nectary (♀'s
-   * level 2) makes each held deposit beside it × `honey`.
+   * beyond the hive's own. An armoury gives nothing (spec 09, What is built).
    */
   nursery: { propolis: 1, levels: 5, room: 3 },
   lodge: { propolis: 1, levels: 5, room: 4 },
-  armoury: { propolis: 1, levels: 5, room: 1 },
-  nectary: { propolis: 1, levels: 1, honey: 1.5 },
+  armoury: { propolis: 1, levels: 5 },
   /** The chandlery (spec 04, The tended hive): every cell of the hive holds `walls` more walls a level, wherever it stands, and a cell just taken starts with as many more. */
   chandlery: { propolis: 1, levels: 5, walls: 1 },
   /**
@@ -272,8 +261,6 @@ export const TUNING = {
   raising: { work: [300, 900, 2700, 8100] as readonly number[], honey: [600, 2400, 9600, 38400] as readonly number[], builders: 2, stretch: 30, beside: 3 },
   /** Further copies of a kind (spec 04, Late buildings; *proposed*): the first `free` cost the kind's propolis, each after `step` more than the one before. */
   copies: { free: 2, step: 1 },
-  /** A champion (spec 04, The tended hive): trained from a soldier for `price` × `growth` for each champion the hive has, on every shell until the pace ticket. */
-  champions: { price: 250, growth: 1.8 },
   /**
    * A comb (spec 04, Combs and propolis; *proposed*): a held deposit's own
    * build-up, from level 0 with no top. Its level 1 asks `asks` workers and
@@ -282,56 +269,15 @@ export const TUNING = {
    * workers' room. The same on every shell.
    */
   comb: { asks: 5, dearer: 2, honey: 2, room: 2 },
-  /**
-   * Talismans (spec 07, Talismans, *proposed*): a planet's first point at
-   * level `first`, one more every `every` levels after (2, 5, 8, 11…). A
-   * 1-point talisman is `step` × its planet's blessing step on its cell and
-   * the cells beside it, stacking; ♀'s instead asks `venus` fewer of a comb
-   * level's workers for each (spec 04, ♀), never below 1. ♀'s 2-point
-   * talisman works its cell as a deposit of yield `deposit` (#428).
-   */
-  talismans: { first: 2, every: 3, step: 5, venus: 0.2, deposit: 4 as Yield },
-  /** The nurse (spec 02, The tended hive, Each step 1): each adds `hatch` bees/s to the hatching, at its nursery's warmth, before the brood's strength, Quickening, Ascesis and ♃'s blessing multiply it. */
+  /** The nurse (spec 02, The tended hive, Each step 1): each adds `hatch` bees/s to the hatching, at its nursery's warmth, before the brood's strength, Quickening, Ascesis and Transitus multiply it. */
   nurse: { hatch: 1 / 300 },
-  /** The propolis (spec 04, The tended hive; spec 07): the base of the one budget of points buildings and sites may cost in all, beside the points bought and the planets' points. */
+  /** The propolis (spec 04, The tended hive): the base of the one budget of points buildings and sites may cost in all, beside the points bought. */
   propolis: 1,
-  /**
-   * The options (spec 07, Settled; The tended hive): at each row's `level`
-   * its `planet` grants `grant`, derived from planet time and never lost. ♂'s
-   * level 1 grants room for one champion, with no armoury needed.
-   */
-  options: [
-    { planet: 'Mars', level: 1, grant: { type: 'champions', champions: 1 } },
-    { planet: 'Sun', level: 3, grant: { type: 'propolis', propolis: 1 } },
-    { planet: 'Venus', level: 2, grant: { type: 'kind', kind: 'nectary' } },
-    { planet: 'Jupiter', level: 3, grant: { type: 'propolis', propolis: 1 } },
-    { planet: 'Sun', level: 6, grant: { type: 'propolis', propolis: 1 } },
-    { planet: 'Mercury', level: 4, grant: { type: 'propolis', propolis: 1 } },
-    { planet: 'Moon', level: 4, grant: { type: 'propolis', propolis: 1 } },
-    { planet: 'Sun', level: 8, grant: { type: 'propolis', propolis: 1 } },
-    { planet: 'Saturn', level: 5, grant: { type: 'propolis', propolis: 1 } },
-  ] as readonly Option[],
-  /** A blessing's step, and its talismans', × this during a focus session of its planet's habit (ADR 0022, *provisional*). */
-  own: 1.5,
-  /** Somnium's factor (spec 06, The spheres' virtues, *proposed*): a blessing it picks, and that planet's talismans, act at `1 + step × somnium × level` through a breather. ☽'s 3-point talisman reads it too, whether or not the hive holds Somnium (spec 07, #433). */
-  somnium: 3,
-  /**
-   * The spheres' virtues (spec 06, The spheres' virtues, *proposed*): a
-   * virtue's rank is 1 at its shell's first defeat and one more at each
-   * `every` levels of its planet (3, 6, 9…), Somnium's at most `top`.
-   * Regnum's cells are one for each milestone of all credited hours
-   * reached, at least 1, the milestones `regnum`, then each double the last.
-   * Silentium takes `silentium` steps off her alarm a rank.
-   */
-  virtues: { every: 3, top: 7, regnum: [10, 25, 50, 100, 200] as readonly number[], silentium: 3 },
-  /**
-   * The blessings (spec 07, Settled): each planet's factor is
-   * `1 + step × level` on the one rate it acts on (`blessings.ts`).
-   */
-  blessings: { Sun: 0.01, Moon: 0.02, Mercury: 0.02, Venus: 0.02, Mars: 0.02, Jupiter: 0.02, Saturn: 0.02 } as Readonly<Record<Planet, number>>,
+  /** Regnum's milestones (spec 06, Virtues, *proposed*): it begins an attempt on one cell for each milestone of all credited hours reached, at least 1, and past these each is double the last. */
+  regnum: [10, 25, 50, 100, 200] as readonly number[],
   /**
    * The achievements (spec 08, The achievements): each multiplies the one
-   * rate it names (a blessing's, `achievements.ts`) by `factor`, for good.
+   * rate it names (`achievements.ts`) by `factor`, for good.
    */
   achievements: [
     { id: 'votum', rate: 'wax', factor: 1.05 },

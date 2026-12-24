@@ -5,25 +5,24 @@
  * of the hive's cells of the front with its walls. Shown only on a shell
  * that sends husks. The rules are `husks.ts`'s. Pure.
  */
-import { thinnedBy, wallsCapOn } from './demon-rules';
-import { alarmHeld, alarmOf, alarmSteps, alarmZero, huskOrder, huskStrike, struckable, huskEvery, huskTakes, scaffoldPrice, wallsCap, wallsFull, wallsKept, wallsOn } from './husks';
+import { levelsNow, thinnedBy, wallsCapOn } from './demon-rules';
+import { alarmOf, alarmZero, byWax, huskEvery, huskTakes, scaffoldPrice, wallsCap, wallsFull, struckWalls, wallsKept, wallsOn } from './husks';
 import { shellOf } from './shells';
-import { huskPace } from './blessings';
+import { huskPace } from './rates';
+import { regnumReach } from './regnum';
 import { vowAlarm } from './vows';
-import { swayOf } from './sway';
-import { levelsNow } from './talisman-rules';
 import type { GameState, OrderReadout, Want } from './state';
 
 /** Whether the wax section, her alarm and her husks show: the shell attempted sends husks (spec 04, The tended hive, Not settled: Disclosure). */
 export const showsWalls = (state: GameState): boolean => shellOf(state).husks !== null;
 
 /** Her alarm now (`alarmOf`), Vigil's steps among it: 0 on a shell that sends no husks. */
-export const alarm = (state: GameState): number => alarmOf(shellOf(state), state.map.cells, state.vows, swayOf(state).alarm);
+export const alarm = (state: GameState): number => alarmOf(shellOf(state), state.map.cells, state.vows, regnumReach(shellOf(state), state.regnum));
 
-/** The most her alarm can reach on this shell now: every step from the hive's start (Regnum's cells among it) to the cell beside her heart, Vigil's among them, less Silentium's. */
+/** The most her alarm can reach by the ground on this shell now: every step from the hive's start (Regnum's cells among it) to the cell beside her heart, Vigil's among them. */
 export const alarmTop = (state: GameState): number => {
-  const { step = 1, lower = 0, began = null } = swayOf(state).alarm;
-  return Math.max(0, alarmSteps(alarmZero(shellOf(state), began) - 1, step) + vowAlarm(state.vows) - lower);
+  const shell = shellOf(state);
+  return Math.max(0, alarmZero(shell, regnumReach(shell, state.regnum)) - 1) + vowAlarm(state.vows);
 };
 
 /** The walls every cell of the hive can hold now. */
@@ -52,8 +51,6 @@ export interface AlarmReadout {
   readonly takes: number;
   readonly next: { readonly every: number; readonly takes: number };
   readonly due: number;
-  /** The steps held back through a breather under Resh, to come when it ends (spec 06, The paths' virtues): 0 otherwise. */
-  readonly held: number;
 }
 
 /** Her alarm now, with what its next step brings; null on a shell that sends no husks. */
@@ -67,28 +64,19 @@ export function alarmReadout(state: GameState): AlarmReadout | null {
     takes: huskTakes(husks, a),
     next: { every: huskEvery(husks, a + 1), takes: huskTakes(husks, a + 1) },
     due: Math.max(0, state.husks.next) / huskPace(state),
-    held: alarmHeld(shellOf(state), state.map.cells, state.vows, swayOf(state).alarm),
   };
 }
 
-/** The wax a husk striking `key` now takes: `huskTakes` at her alarm, ÷ ☽'s talismans there during a breather; 0 on a shell that sends no husks. */
-export const huskTakesOn = (state: GameState, key: string): number => {
-  const husks = shellOf(state).husks;
-  return husks === null ? 0 : huskTakes(husks, alarm(state)) / swayOf(state).takes(key);
-};
-
-/** Each of the hive's cells of the front a husk may strike, in the order her husks take them (`huskOrder`: the least wax first, as the talismans' rules leave it), with its walls and whether a husk there now would leave it standing (♄'s 3-point talisman beside it counted); none on a shell that sends no husks. */
+/** Each of the hive's cells of the front a husk may strike, in the order her husks take them (`byWax`), with its walls and whether a husk there now would leave it standing; none on a shell that sends no husks. */
 export function frontWalls(state: GameState): FrontWalls[] {
   const shell = shellOf(state);
   if (shell.husks === null) return [];
   const takes = huskTakes(shell.husks, alarm(state));
-  const { takes: less, rules } = swayOf(state);
   const cap = wallsCapNow(state);
   const thinned = thinnedBy(shell, state.map.cells);
-  const room = (k: string): number => wallsCapOn(cap, thinned, k);
-  return huskOrder(shell, struckable(shell, state.map.cells), state.walls, rules).map((key) => {
+  return byWax(shell, state.map.cells, state.walls).map((key) => {
     const w = wallsOn(state.walls, key);
-    return { key, full: wallsFull(w), scaffolds: w.scaffolds, holds: room(key), wax: w.wax, stands: huskStrike(shell, state.walls, key, takes / less(key), rules, room).left !== null };
+    return { key, full: wallsFull(w), scaffolds: w.scaffolds, holds: wallsCapOn(cap, thinned, key), wax: w.wax, stands: struckWalls(w, takes) !== null };
   });
 }
 

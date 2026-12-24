@@ -29,6 +29,14 @@ const load = (text: string): GameState => createSaveStore(fakeStorage({ [KEY]: t
 /** What nothing that begins again may touch (spec 04, The tended hive, Not settled by the prototype). */
 const PERMANENT = ['planetTime', 'credited', 'habits', 'habitCount', 'history', 'intentions', 'plan', 'jelly', 'queen', 'deeds', 'carried', 'carriedDeeds', 'openingSeen', 'mute', 'overrun'] as const;
 
+/** `field` as version 36 holds it: the save's own, but the Queen's powers without Temenos, held by neither fixture (#474). */
+const kept = (before: Record<string, unknown>, field: (typeof PERMANENT)[number]): unknown => {
+  if (field !== 'queen') return before[field];
+  const { temenos, ...queen } = before.queen as Record<string, number>;
+  expect(temenos).toBe(0);
+  return queen;
+};
+
 /** A list of vows as version 28 holds it: each at level I (none here is Vigil's old name). */
 const leveled = (vows: readonly string[]) => Object.fromEntries(vows.map((v) => [v, 1]));
 
@@ -42,7 +50,7 @@ describe('version 19 of the save: the tended hive (#350)', () => {
   it('opens a save made mid-attempt on the same shell at its first tending, every permanent field kept', () => {
     const before = saved(MID);
     const loaded = load(MID);
-    for (const field of PERMANENT) expect(loaded[field], field).toEqual(before[field]);
+    for (const field of PERMANENT) expect(loaded[field], field).toEqual(kept(before, field));
     expect(loaded.ladder).toEqual(laddered(before.ladder));
     expect(loaded.heldSinceSwarm).toEqual(before.heldSinceBivouac);
     expect(loaded.ladder.shell).toBe('lilith');
@@ -56,7 +64,7 @@ describe('version 19 of the save: the tended hive (#350)', () => {
     expect(loaded.strength).toEqual({ levels: { foragers: 0, craft: 0, stingers: 0, brood: 0, waxProcessing: 0 }, propolis: 0 });
     expect(loaded.hive.played).toBe(0);
     expect(loaded.hive.cellsTaken).toBe(0);
-    expect(loaded.hive.deployed).toEqual({ nursery: 0, lodge: 0, armoury: 0, chandlery: 0, nectary: 0 });
+    expect(loaded.hive.deployed).toEqual({ nursery: 0, lodge: 0, armoury: 0, chandlery: 0 });
     expect(loaded.combs).toEqual({});
   });
 
@@ -66,7 +74,6 @@ describe('version 19 of the save: the tended hive (#350)', () => {
     expect(loaded.hive.brood).toBe(18);
     expect(loaded.honey).toEqual(D(160));
     expect(loaded.orders).toEqual({ ...initialState().orders, aim: 'heart' });
-    expect(loaded.temenos).toBe('none');
     // Lilith sends husks: the Heart's ring walled full, her first husk due.
     expect(loaded.walls['1,0']).toEqual({ wax: 300, scaffolds: 3 });
     expect(loaded.walls[HEART]).toBeUndefined();
@@ -103,11 +110,10 @@ describe('version 19 of the save: the tended hive (#350)', () => {
   it('migrates a save in the bivouac with no plate, swarming on load to the shell it had chosen (version 27), everything else kept', () => {
     const before = saved(BIVOUAC);
     const loaded = load(BIVOUAC);
-    for (const field of PERMANENT) expect(loaded[field], field).toEqual(before[field]);
+    for (const field of PERMANENT) expect(loaded[field], field).toEqual(kept(before, field));
     expect(loaded.ladder).toEqual(laddered({ ...(before.ladder as object), shell: 'gamaliel' }));
     expect(loaded.vows).toEqual(leveled(before.vows as string[]));
     expect(loaded.map.seed).toBe((before.map as { seed: number }).seed);
-    expect(loaded.kit).toEqual([]);
     expect(loaded.scout).toBe('highest');
     expect(loaded.beganAgain).toBe('never');
     expect(showsBeganAgain(loaded)).toBe(false);

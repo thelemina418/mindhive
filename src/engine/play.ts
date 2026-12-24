@@ -5,11 +5,10 @@
  * The simulation (spec 02, The tended hive, Each step) advances in whole
  * one-second steps: hatch, harvest (the layers first), build up (the build-up order's first
  * building, then the cells), strike, take and recover, lay wax and raise
- * scaffolds, train champions while the order stands, fly her husks (her push
+ * scaffolds, fly her husks (her push
  * back, `husks.ts`, on a shell that sends them), then raise a site (`raisable`). The hive's strength (spec 05) quickens the hatching (brood,
  * with the Queen's Quickening, spec 06) and each soldier's strike
- * (stingers); each planet's blessing (spec 07) one rate, read at the call's
- * planet levels. The step the shell's heart is taken records the defeat and pays its bounty
+ * (stingers). The step the shell's heart is taken records the defeat and pays its bounty
  * (`defeat`); the rest of the time plays on (`afterFall`), her husks stopped. Taking a reliquary pays
  * (`takeReliquaries`), and taking a fallen shell's last cell completes her (`complete`). Every rule
  * reads that shell's table entry (`SHELLS`): its grid and holds.
@@ -21,32 +20,26 @@ import { castesOf, hatchInto, roomIn, wholeBees, type Room } from './caste-mix';
 import { builderPosts, builtUp, warmthOf, wayToFront, type BuilderPost, type Warmth } from './warmth';
 import { builderRates, nursing } from './workplaces';
 import { stintOn, worked as stintWorked } from './build-up';
-import { trainedAll } from './champions';
 import { counting } from './tally';
-import { championPost, championsAt, championsRoomIn, closedIn } from './champion-post';
-import { fallen } from './front';
-import { strikeOrder, strikePlan, struckFront, type StrikePlan } from './strike';
+import { fallen, frontOf } from './front';
+import { strikePlan, type StrikePlan } from './strike';
 import { heartOf, type Cell } from './map';
 import { shellOf } from './shells';
 import { scattered } from './beeline';
 import { complete, defeat } from './ladder';
 import { reliquariesOf, takeReliquaries } from './reliquaries';
 import { afterFall } from './after-fall';
-import { harvesting, rateFactor } from './blessings';
-import { swayOf, type Sway } from './sway';
-import { lostWith } from './talismans';
-import { optionsHeld } from './options';
-import { builderWork, honeyPerWorker, propolisTotal, strikePerSoldier, waxPerWorker } from './strength';
-import { propolisUsed } from './buildings';
-import { alarmOf, chandleryLevels, flown, huskOrder, huskStrike, huskTakes, laid, layersIn, layersOn, scaffolded, struckable, takenWalls, wallsCap, wallsKept, wallsOn, waxGained, type Laying } from './husks';
+import { achievementFactor } from './achievements';
+import { harvesting, huskPace } from './rates';
+import { regnumReach } from './regnum';
+import { builderWork, honeyPerWorker, strikePerSoldier, waxPerWorker } from './strength';
+import { alarmOf, byWaxIn, chandleryLevels, flown, huskTakes, laid, layersIn, layersOn, scaffolded, struckable, struckWalls, takenWalls, wallsCap, wallsKept, wallsOn, waxGained, type Laying } from './husks';
 import { TUNING } from './tuning';
 import { unlined, type BuildingLevels, type CellLevels, type CellWalls, type GameState } from './state';
 import { raisable, type Site } from './placement';
 import { CHANGES_KEPT, type HandChange } from './hive-state';
 import { shellCells, writeBack, type ShellCell } from './shell-cells';
 import { takenBack } from './her-again';
-import { asDeposits, combsActing, levelsActing } from './talisman-rules';
-import { nurseLevels, takenThisSession, tethStrike } from './path-rules';
 import { chilledBy, nearestTo, raumLevels, sendersOf, thinnedBy, wallsCapOn, wokenOn, type Sender } from './demon-rules';
 
 const STEP_MS = 1000;
@@ -79,7 +72,7 @@ function playMs(state: GameState, ms: number): GameState {
   const cells: Record<string, Cell> = { ...state.map.cells };
   const { orders } = state;
   let beeline = orders.beeline;
-  // Strength changes only in tending, so between calls: read once here, it holds for the whole play. So do the blessings: focus splits a call where a planet reaches a level and plays each part at the levels it starts at (`creditAndPlay`), so a level counts from the next played second.
+  // Strength changes only in tending, so between calls: read once here, it holds for the whole play.
   const each = strikePerSoldier(state);
   const perWorker = honeyPerWorker(state.strength);
   const work = builderWork(state.strength);
@@ -91,12 +84,13 @@ function playMs(state: GameState, ms: number): GameState {
   let taking = state.hive.reliquaries;
   let ladder = state.ladder;
   let jelly: Num = state.jelly;
-  // The talismans, and what they and the blessings sway: they change only when a husk takes a talisman's cell.
-  let talismans = state.talismans;
-  let sway: Sway = swayOf(state);
-  const honeyBlessed = { ...harvesting(state), richer: sway.richer };
-  const hatching = rateFactor(state, 'Jupiter');
-  let { brood, builders, nurses, champions, sworn, raising, played, gained, lost, cellsTaken, cellsLost, fellAt } = state.hive;
+  const harvest = harvesting(state);
+  const hatching = achievementFactor(state, 'hatching');
+  const expansion = achievementFactor(state, 'expansion');
+  const pace = huskPace(state);
+  // Regnum's cells are ground the hive began on, so her alarm counts from them.
+  const began = regnumReach(shell, state.regnum);
+  let { brood, builders, nurses, raising, played, gained, lost, cellsTaken, cellsLost, fellAt } = state.hive;
   // The cells that changed hands, each with the step it happened at: kept for the session's line.
   const changes: HandChange[] = [...state.hive.changes];
   let honey = state.honey;
@@ -110,11 +104,10 @@ function playMs(state: GameState, ms: number): GameState {
   const t = counting(state.hive.tally);
   let buildings = state.buildings;
   let sites = state.sites;
-  // The levels the buildings and combs act at: ♃'s 2-point talismans lift the buildings in their areas, ♀'s set the combs (spec 07, #428, #433).
   // The demons the attempt has woken: once woken, awake for the rest of it (spec 02, Demons).
   let woken = wokenOn(shell, cells, state.woken);
-  let acting = raumLevels(shell, cells, buildings, nurseLevels(shell, buildings, levelsActing(buildings, buildingLevels, sway.rules.lifted), sway.paths, sway.reach), woken);
-  let combs = combsActing(cells, state.combs, sway.rules);
+  // The levels the buildings act at, Raum's throw counted.
+  let acting = raumLevels(shell, cells, buildings, buildingLevels, woken);
   let walls: CellWalls = state.walls;
   let husks = state.husks;
   // Her push back, kept with the ground: her alarm, what a cell can hold and keeps (fewer where Vinea thins it), the chandleries' levels, the hive's cells a husk may strike, and her demons sending husks of their own.
@@ -123,42 +116,34 @@ function playMs(state: GameState, ms: number): GameState {
   let thinned: ReadonlySet<string> = new Set();
   let senders: Sender[] = [];
   const keptOn = (key: string): number => wallsKept(orders.keep, wallsCapOn(cap, thinned, key));
-  // What holds until ground changes hands, a level rises or a building stands: the sites that may be raised, the harvest order, the front, the cells worked, each caste's room, the warmth, the aim's first cell, and where the builders and nurses work.
+  // What holds until ground changes hands, a level rises or a building stands: the sites that may be raised, the harvest order, the front, the cells worked, each caste's room, the warmth, and where the builders and nurses work.
   let ready: Site[] = [];
-  let order = harvestOrder(shell, asDeposits(cells, sway.rules.deposits), buildings, honeyBlessed, levels, combs, woken);
+  let order = harvestOrder(shell, cells, buildings, harvest, levels, state.combs, woken);
   let front: string[] = [];
   let worked: ShellCell[] = [];
-  // The planets' champions' room (♂'s level 1) holds for the play, as the blessings do.
-  const granted = optionsHeld(state).champions;
-  const budget = propolisTotal(state);
-  let room: Room = roomIn(shell, cells, levels, buildings, acting, combs, 0, granted, sway.rules);
-  let warm: Warmth = warmthOf(shell, cells, levels, sway.glow);
-  let lead: string | null = null;
+  let room: Room = roomIn(shell, cells, levels, buildings, acting, state.combs);
+  let warm: Warmth = warmthOf(shell, cells, levels, chilledBy(shell, cells));
   let rates: number[] = [];
   // The builders' posts on cells: all of them, or those the build-up order's stint leaves.
   let allOnCells: BuilderPost[] = [];
   let restOnCells: BuilderPost[] = [];
   let way: ReadonlySet<string> = new Set();
   let hatch = 0;
-  // The cells worked by key, kept with the ground; the strike, kept until the ground, the soldiers or the champions change.
+  // The cells worked by key, kept with the ground; the strike, kept until the ground or the soldiers change.
   let onKey = new Map<string, ShellCell>();
   let plan: StrikePlan | null = null;
   let planned = -1;
-  const atWork = (): number => Math.min(champions, room.champions);
   const aimed = (soldiers: number): StrikePlan =>
     strikePlan(shell, cells, soldiers, {
       warmth: warm,
       aim: orders.aim,
       beeline: scattered(state) ? null : (beeline?.cells ?? null),
       each,
-      harder: sway.harder,
       recovery: (k) => onKey.get(k)!.recovery,
       hold: (k) => onKey.get(k)!.hold,
-      extra: championsAt(shell, cells, warm, atWork()),
-      reach: sway.rules,
     });
   const nursed = (): void => {
-    hatch = hatchRate(nursing(buildings, acting, warm, nurses, sway.nursing), state.strength, state.queen, state.vows, hatching);
+    hatch = hatchRate(nursing(buildings, acting, warm, nurses), state.strength, state.queen, state.vows, hatching);
   };
   const posted = (): void => {
     rates = builderRates(buildings, acting, warm, builders, work);
@@ -167,25 +152,21 @@ function playMs(state: GameState, ms: number): GameState {
   };
   const survey = (): void => {
     woken = wokenOn(shell, cells, woken);
-    acting = raumLevels(shell, cells, buildings, nurseLevels(shell, buildings, levelsActing(buildings, buildingLevels, sway.rules.lifted), sway.paths, sway.reach), woken);
-    combs = combsActing(cells, state.combs, sway.rules);
-    ready = raisable(shell, cells, sites, (key, kind) => propolisUsed({ ...buildings, [key]: kind }, {}, sway.rules.free, state.propolisHeld) <= budget);
-    order = harvestOrder(shell, asDeposits(cells, sway.rules.deposits), buildings, honeyBlessed, levels, combs, woken);
-    front = struckFront(shell, cells, sway.rules.far);
-    worked = shellCells(shell, cells, front, state.vows, sway.slower);
-    room = roomIn(shell, cells, levels, buildings, acting, combs, 0, granted, sway.rules);
-    // Lamed's cells, those taken this session, are as warm as the Heart (spec 06, The paths' virtues); a Focalor chills the cells near it (spec 02, The shells' demons).
-    const glow = { ...sway.glow, chill: chilledBy(shell, cells), ...(sway.paths.has('lamed') ? { hot: takenThisSession(sway.paths, state.session, cells, changes) } : {}) };
-    warm = warmthOf(shell, cells, levels, glow);
+    acting = raumLevels(shell, cells, buildings, buildingLevels, woken);
+    ready = raisable(shell, cells, sites);
+    order = harvestOrder(shell, cells, buildings, harvest, levels, state.combs, woken);
+    front = frontOf(shell, cells);
+    worked = shellCells(shell, cells, front, state.vows, expansion);
+    room = roomIn(shell, cells, levels, buildings, acting, state.combs);
+    warm = warmthOf(shell, cells, levels, chilledBy(shell, cells));
     way = wayToFront(shell, cells, warm, front);
-    lead = strikeOrder(shell, cells, { aim: orders.aim, beeline: scattered(state) ? null : (beeline?.cells ?? null), levels, glow, far: sway.rules.far })[0] ?? null;
     posted();
     nursed();
     onKey = new Map(worked.map((c) => [c.key, c]));
     plan = null;
     workers = -1;
     if (table === null) return;
-    alarm = alarmOf(shell, cells, state.vows, sway.alarm);
+    alarm = alarmOf(shell, cells, state.vows, began);
     cap = wallsCap(buildings, acting);
     chandleries = chandleryLevels(buildings, acting);
     edge = struckable(shell, cells);
@@ -193,13 +174,7 @@ function playMs(state: GameState, ms: number): GameState {
     senders = sendersOf(shell, cells, state.session.mode === 'breather', woken);
   };
   // The hive's cells a husk may strike, the one it strikes first first: read afresh, since the wax moves every second.
-  const byWax = (): string[] => huskOrder(shell, edge, walls, sway.rules);
-  // What the front can use this second: its room, and the champions' edges beside the aim's first cell (`championEdges`).
-  const use = (): number => {
-    const at = atWork();
-    if (at === 0 || lead === null) return room.use;
-    return room.use + championsRoomIn(shell, cells, championPost(shell, cells, warm, lead), at, closedIn(shell, cells));
-  };
+  const byWax = (): string[] => byWaxIn(shell, edge, walls);
   let workers = -1;
   let rate = D(0);
   survey();
@@ -222,7 +197,7 @@ function playMs(state: GameState, ms: number): GameState {
       }
     }
     // The soldiers' share is kept every second: the pool splits afresh.
-    const bees = castesOf({ brood, builders, nurses, champions, sworn }, orders, use());
+    const bees = castesOf({ brood, builders, nurses }, orders, room.soldiers);
     // 2. Harvest: the layers first, where the front wants wax, then the rest make honey.
     const laying: Laying[] = table === null ? [] : layersOn(byWax(), walls, bees.workers);
     const making = bees.workers - layersIn(laying);
@@ -262,7 +237,6 @@ function playMs(state: GameState, ms: number): GameState {
       planned = bees.soldiers;
     }
     const struck = plan;
-    if (struck.harriers > 0) t.harried++;
     const taken = new Set<string>();
     for (const { key, strike } of struck.front) {
       if (strike === 0) continue;
@@ -275,12 +249,9 @@ function playMs(state: GameState, ms: number): GameState {
       // A cell taken keeps the level it had, if the hive held it before (`levels` is kept beside the map).
       for (const key of taken) cells[key] = { ...cells[key]!, side: 'hive', hold: D(TUNING.holds.hive) };
       for (const key of taken) changes.push({ step: played, won: true, cell: key });
-      // Largitas hatches its bees on each cell taken, into the workers and soldiers by the mix, needing no room (spec 06, The spheres' virtues); under Teth all soldiers, striking at once (below).
-      brood += sway.virtues.largitas * taken.size;
-      if (sway.paths.has('teth')) sworn += sway.virtues.largitas * taken.size;
       // Each starts with walls for one husk as her alarm now stands, and one more a chandlery level, full (spec 02, Push back).
       if (table !== null) {
-        const now = alarmOf(shell, cells, state.vows, sway.alarm);
+        const now = alarmOf(shell, cells, state.vows, began);
         for (const key of taken) walls = { ...walls, [key]: takenWalls(table, now, wallsCapOn(cap, thinned, key), chandleries) };
       }
       // The beeline is done when its last cell is taken (spec 04, The beeline).
@@ -308,32 +279,22 @@ function playMs(state: GameState, ms: number): GameState {
         t.completionJelly += done.paid;
       }
       survey();
-      if (sway.paths.has('teth')) for (const [key, hit] of tethStrike(shell, cells, taken, sway.virtues.largitas, warm, each, sway.harder, sway.virtues.fortitudo)) {
-        const c = onKey.get(key);
-        if (c) c.hold -= hit;
-      }
     }
-    // 6. Recover: her cells, the harried one less.
-    for (const c of worked) if (c.hold < c.full) c.hold = Math.min(c.full, c.hold + (c.key === struck.lead ? c.recovery * (1 - struck.cut) : c.recovery));
+    // 6. Recover: her cells.
+    for (const c of worked) if (c.hold < c.full) c.hold = Math.min(c.full, c.hold + c.recovery);
     // 7. Wax: the layers lay it, then the hive raises the scaffolds the honey covers.
     if (table !== null) {
       const before = walls;
-      walls = laid(walls, laying, cells, warm, perLayer, sway.laying);
+      walls = laid(walls, laying, cells, warm, perLayer);
       t.waxLaid += waxGained(before, walls, laying);
       const raised = scaffolded(table, byWax(), walls, keptOn, honey, alarm);
       walls = raised.walls;
       honey = raised.honey;
       Object.assign(t, { scaffolds: t.scaffolds + raised.raised, scaffoldHoney: add(t.scaffoldHoney, raised.spent) });
     }
-    // The champions' training: while the tick box is on, a champion from a soldier whenever an armoury has room and the honey covers it.
-    if (orders.train) {
-      const before = champions;
-      ({ champions, honey } = trainedAll(champions, room.champions, honey, t, (c) => castesOf({ brood, builders, nurses, champions: c, sworn }, orders, use()).soldiers));
-      if (champions !== before) plan = null;
-    }
     // Her husks: one sent when due, toward the cell with the least wax, and her demons' toward the front's cell nearest each; each that arrives strikes once, a demon's still gone the nearest to it.
     if (table !== null) {
-      const flight = flown(shell, husks, table, alarm, byWax()[0], sway.huskPace, senders);
+      const flight = flown(shell, husks, table, alarm, byWax()[0], pace, senders);
       husks = flight.husks;
       for (const { target, from } of flight.arriving) {
         const now = byWax();
@@ -341,27 +302,24 @@ function playMs(state: GameState, ms: number): GameState {
         // A husk with no cell of the front to strike dies.
         if (key === undefined) continue;
         t.husksCame++;
-        const { on, left } = huskStrike(shell, walls, key, huskTakes(table, alarm) / sway.takes(key), sway.rules, (k) => wallsCapOn(cap, thinned, k));
-        t.wallsEmptied += wallsOn(walls, on).scaffolds - (left?.scaffolds ?? 0);
+        const left = struckWalls(wallsOn(walls, key), huskTakes(table, alarm));
+        t.wallsEmptied += wallsOn(walls, key).scaffolds - (left?.scaffolds ?? 0);
         if (left !== null) {
-          walls = { ...walls, [on]: left };
+          walls = { ...walls, [key]: left };
           t.husksDied++;
           continue;
         }
         t.lostTo = { ...t.lostTo, [key]: (t.lostTo[key] ?? 0) + 1 };
         // Too little wax: hers again at part of its full hold, its walls gone; it keeps its level, and a building on it stands down to a site.
         writeBack(cells, worked);
-        // Its talismans go back to their planets (spec 07, Talismans).
-        if (lostWith(talismans, key) !== talismans) sway = swayOf(state, (talismans = lostWith(talismans, key)));
         ({ walls, buildings, sites, buildUp, buildingsLost } = takenBack(shell, cells, key, table.back, { walls, buildings, sites, buildUp, buildingsLost }));
         lost = played;
         cellsLost++;
         changes.push({ step: played, won: false, cell: key });
         survey();
-        // The nurses, builders and champions past the room left are workers and soldiers again (spec 04, The tended hive).
+        // The nurses and builders past the room left are workers and soldiers again (spec 04, The tended hive).
         nurses = Math.min(nurses, room.nurses);
         builders = Math.min(builders, room.builders);
-        champions = Math.min(champions, room.champions);
         posted();
         nursed();
       }
@@ -387,14 +345,13 @@ function playMs(state: GameState, ms: number): GameState {
     orders: newOrders,
     buildings,
     sites,
-    talismans,
     buildingLevels,
     levels,
     map: { ...state.map, cells },
     woken,
     walls,
     husks,
-    hive: { brood, builders, nurses, champions, sworn, raising, carry, played, gained, lost, cellsTaken, cellsLost, fellAt, changes: changes.length === state.hive.changes.length ? state.hive.changes : changes.slice(-CHANGES_KEPT), deployed, buildingsLost, tally: { ...t }, reliquaries: taking },
+    hive: { brood, builders, nurses, raising, carry, played, gained, lost, cellsTaken, cellsLost, fellAt, changes: changes.length === state.hive.changes.length ? state.hive.changes : changes.slice(-CHANGES_KEPT), deployed, buildingsLost, tally: { ...t }, reliquaries: taking },
   };
   return rest === null ? out : afterFall({ ...out, ...defeat(out) }, rest, playMs);
 }

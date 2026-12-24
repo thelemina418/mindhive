@@ -5,20 +5,18 @@
  * (ADR 0020; spec 06, Propylaia and Hekate). The first screen's nine are the
  * seven always there, the buildings section (a point to place) and strength
  * (the honey covers a level); later the nurses' rows when a nursery stands,
- * the champions' line when the hive has room for one, the build-up order when
- * a building stands, and the wax section, with her alarm, wax processing and
+ * the build-up order when a building stands, and the wax section, with her alarm, wax processing and
  * the chandlery, on a shell whose heart sends husks: never on Propylaia.
  * Which have been met, and which lines heard, are the page's to keep. Pure.
  */
 import { showsBuildings } from './buildings';
 import { showsStrength } from './buying';
 import { showsNurses } from './caste-mix';
-import { showsChampions } from './champions';
 import type { GameState } from './state';
 import { showsWalls } from './walls';
 
 /** A thing disclosed once it first exists: a section of the tending panel, or a control in one. */
-export type Disclosed = 'wax' | 'buildings' | 'strength' | 'nurses' | 'champions' | 'buildUp';
+export type Disclosed = 'wax' | 'buildings' | 'strength' | 'nurses' | 'buildUp';
 
 /** Each thing, in the tending panel's order, with whether it exists in `state` now. */
 const EXISTS: Readonly<Record<Disclosed, (state: GameState) => boolean>> = {
@@ -26,7 +24,6 @@ const EXISTS: Readonly<Record<Disclosed, (state: GameState) => boolean>> = {
   buildings: showsBuildings,
   strength: showsStrength,
   nurses: showsNurses,
-  champions: showsChampions,
   buildUp: (state) => Object.keys(state.buildings).length > 0,
 };
 

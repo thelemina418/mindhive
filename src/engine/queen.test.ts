@@ -47,15 +47,6 @@ describe('buying a Queen power (spec 06, Between shells)', () => {
     expect(apply(once, { type: 'buyPower', power: 'fecund', at: AT })).toBe(once);
   });
 
-  it('offers Temenos at its own price, 20, and only one level of it', () => {
-    const rich = withJelly(1000);
-    const bought = acted(rich, { type: 'buyPower', power: 'temenos', at: AT });
-    expect(bought.queen.temenos).toBe(1);
-    expect(rich.jelly.toNumber() - bought.jelly.toNumber()).toBe(20);
-    expect(permits(bought, { type: 'buyPower', power: 'temenos' })).toEqual({ refused: true });
-    expect(apply(bought, { type: 'buyPower', power: 'temenos', at: AT })).toBe(bought);
-  });
-
   it('is offered in any tending, mid-attempt included, and waits in focus', () => {
     const rich = withJelly(1000);
     expect(permits(rich, { type: 'buyPower', power: 'fecund' })).toBe(true);
@@ -64,7 +55,7 @@ describe('buying a Queen power (spec 06, Between shells)', () => {
   });
 
   it('starts every game with no powers', () => {
-    expect(initialState().queen).toEqual({ fecund: 0, viaticum: 0, quickening: 0, temenos: 0 });
+    expect(initialState().queen).toEqual({ fecund: 0, viaticum: 0, quickening: 0 });
   });
 });
 
@@ -78,7 +69,6 @@ describe('the threshold’s powers (spec 06, Redeemed spheres, The threshold’s
       ['fecund', 5, true],
       ['viaticum', 5, true],
       ['quickening', 5, true],
-      ['temenos', 20, false],
     ]);
     for (const power of ['fecund', 'viaticum', 'quickening'] as const) {
       const once = acted(b, { type: 'buyPower', power, at: AT });
@@ -135,15 +125,14 @@ describe('the next attempt with Queen powers (spec 06, Between shells)', () => {
 
 describe('the Queen powers’ readout (spec 06, Pure readouts)', () => {
   it('reads each power’s level, effect, when it acts, before and after, price, and whether the jelly covers it', () => {
-    // 10 jelly: each first level (5) affordable, Temenos (20) not.
+    // 10 jelly: each first level (5) affordable.
     const rows = queenReadout(tended());
     expect(rows.map(({ power, name, level, effect, when, price, affordable }) => ({ power, name, level, effect, when, price, affordable }))).toEqual([
       { power: 'fecund', name: 'Fecund', level: 0, effect: 'starting brood ×1.5', when: 'from the next attempt', price: 5, affordable: true },
       { power: 'viaticum', name: 'Viaticum', level: 0, effect: '+500 honey to start', when: 'from the next attempt', price: 5, affordable: true },
       { power: 'quickening', name: 'Quickening', level: 0, effect: 'hatching ×1.25', when: null, price: 5, affordable: true },
-      { power: 'temenos', name: 'Temenos', level: 0, effect: 'the kit at level 2', when: 'from the next attempt', price: 20, affordable: false },
     ]);
-    // Viaticum's before and after: the test below; Temenos's: kit.test.ts.
+    // Viaticum's before and after: the test below.
     expect(rows.filter((r) => r.power === 'fecund' || r.power === 'quickening').map((r) => [r.before, r.after])).toEqual([
       [12, 18],
       // Hatching 1/300 bees/s on the first frame, whatever the ground: 12 an hour, × 1.25 = 15.
