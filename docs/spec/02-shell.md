@@ -552,6 +552,8 @@ Redrawn by #365 to the dance floor ([ADR 0024](../adr/0024-the-look-is-the-dance
 
 The ledger shows, in this order: `Honey · 12 480 · +4.2/s`, `Bees · 61 · 40 workers · 21 soldiers`, and the front's word.
 
+The time played in the attempt, `3h 39m in A'arab Zaraq`, stands on the map's line before `Fit`, from its first minute (#471). It counts the hive's own seconds (`hive.played`), so a breather's count at the rate it plays.
+
 Clicking a cell fills the Inspector: a heading that leads with what the cell is, then aligned label/value rows (#323; DESIGN.md, Inspector). On desktop, pointing at one previews it there until the pointer leaves the map (#302; DESIGN.md, The Pointing Rule). Examples:
 
 ```
