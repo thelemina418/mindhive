@@ -12,6 +12,7 @@ import './ui/fonts.css';
 import './ui/style.css';
 import './ui/controls.css';
 import './ui/layout.css';
+import './ui/strip.css';
 import './ui/frame.css';
 import './ui/inspector.css';
 import './ui/map.css';

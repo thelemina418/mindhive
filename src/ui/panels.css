@@ -198,6 +198,11 @@
   color: var(--soft);
 }
 
+/* Swarm keeps its words whole: the line before it gives the room (#471). */
+.swarm-row button {
+  flex: none;
+}
+
 /* A phone: the rows at a finger's height. */
 @media not ((min-width: 48rem) and (min-height: 37.5rem)) {
   .panel {
