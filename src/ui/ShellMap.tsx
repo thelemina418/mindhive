@@ -15,17 +15,14 @@
  * against how many may, and the time to her next husk.
  * Clicking a cell selects it for the Inspector (or ends a building's move,
  * `onCell`): a full ink outline. In tending a drag that starts on a building
- * or site, or else a talisman, carries it to the cell it is let go on
- * (`carries`, `onCarry`); one
+ * or site carries it to the cell it is let go on (`carries`, `onCarry`); one
  * that starts on the hive's ground beside hers draws the beeline through
  * her cells it passes over, drawn as it goes (`trace`, `tracing`); a drag
  * anywhere else pans. Pointing at a cell with a mouse previews it
  * (`pointing`, #302): a loose pencil ring is drawn round it. The cell the
  * Inspector reads (pointed at, focused, or selected) shows its strike: an
  * arrow across each edge striking it, or striking out of it (`Arrows`; ADR
- * 0025); a building there, a lighter ring round each cell it acts on
- * (`affects`), and round each cell beside its talismans, their area (spec
- * 07, Talismans); a talisman armed, round the pointed cell's area. A touch never points. A row of the panel pointed at rings
+ * 0025). A touch never points. A row of the panel pointed at rings
  * the cells it acts on (`cellsOf`, #369): the same ring, with no tail.
  * A tick on the session's line pointed at, focused or pinned rings the cell
  * that changed hands in ink (`tickCell`, `ChangeRing`; #400).
@@ -47,7 +44,7 @@
  */
 import type { Signal } from '@preact/signals';
 import { useEffect, useRef } from 'preact/hooks';
-import { affects, areaOf, beelineReadout, depthOf, HEART, heartOf, mapCells, shellOf, showsBeeline, type BuildingKind, type GameState, type Shell } from '../engine/engine';
+import { beelineReadout, depthOf, HEART, heartOf, mapCells, shellOf, showsBeeline, type GameState, type Shell } from '../engine/engine';
 import { Arrows, strikesAt } from './Arrows';
 import { workOf, type Work } from './work';
 import { BeeMarks } from './BeeMarks';
@@ -107,13 +104,9 @@ export interface ShellMapProps {
   tracing?: Tracing | null;
   /** The cell a tick on the session's line points to (#400): ringed in ink. None when not given. */
   tickCell?: Signal<string | null>;
-  /** The kind the buildings panel has armed to place, or null: the pointed cell previews what it would act on. */
-  armed?: BuildingKind | null;
-  /** Whether a talisman is armed to place or move: the pointed cell previews the area it would act on (spec 07, Talismans). */
-  charmed?: boolean;
 }
 
-export function ShellMap({ state, selected, wall, onCell = (key) => (selected.value = key), viewport, pointing, carries, onCarry, trace, tracing = null, armed = null, charmed = false, tickCell }: ShellMapProps) {
+export function ShellMap({ state, selected, wall, onCell = (key) => (selected.value = key), viewport, pointing, carries, onCarry, trace, tracing = null, tickCell }: ShellMapProps) {
   const now = wall();
   const swarmRef = useRef<Swarm | null>(null);
   const swarm = (swarmRef.current = settle(swarmRef.current, state, now / 1000));
@@ -167,13 +160,6 @@ export function ShellMap({ state, selected, wall, onCell = (key) => (selected.va
   const stop = [last.current, selected.value, HEART].find((key) => key !== null && cells[key]) ?? live[0]?.key;
   // The Inspector's cell: the pointed one, else the selected one.
   const inspected = previewed ?? (selected.value !== null && cells[selected.value] ? selected.value : null);
-  // With a kind armed to place, the pointed cell marks what that kind would act on from it (#302, #303); else the Inspector's cell marks what its building acts on. Its strike is the arrows'.
-  const standing = inspected === null ? undefined : state.buildings[inspected];
-  // A talisman armed, the pointed cell's area; else the Inspector's cell's talismans' area, beside its building's.
-  const area = (key: string): string[] => areaOf(shell, key).filter((k) => k !== key && cells[k]);
-  const charms = inspected !== null && state.talismans.some((t) => t.cell === inspected) ? area(inspected) : [];
-  const marked =
-    armed && previewed ? affects(state, armed, previewed) : charmed && previewed ? area(previewed) : inspected === null || standing === undefined ? charms : [...new Set([...affects(state, standing, inspected).filter((key) => key !== inspected), ...charms])];
   return (
     <>
       <svg
@@ -257,16 +243,7 @@ export function ShellMap({ state, selected, wall, onCell = (key) => (selected.va
           );
         })}
         <FrontMarks map={reading} shell={shell} arrowed={inspected === null ? [] : strikesAt(reading, inspected).map((e) => `${e.from}>${e.to}`)} />
-        {/* The pencil: a ring round the pointed cell, one round each cell the pointed row acts on, and a lighter one round each cell the Inspector's cell's building acts on. None takes the pointer. */}
-        {marked.length > 0 && (
-          <g class="related" aria-hidden="true">
-            {marked.map((key) => (
-              <g key={key} data-related={key} transform={place(key)}>
-                <PencilRing light />
-              </g>
-            ))}
-          </g>
-        )}
+        {/* The pencil: a ring round the pointed cell, and one round each cell the pointed row acts on. None takes the pointer. */}
         {linked.length > 0 && (
           <g key={row} class="linked" aria-hidden="true">
             {linked.map((key) => (
@@ -300,7 +277,7 @@ export function ShellMap({ state, selected, wall, onCell = (key) => (selected.va
             ))}
           </g>
         )}
-        {swarm && <BeeMarks swarm={swarm} work={work} under={reading.plan?.lead ? fill(reading.plan.lead) : undefined} />}
+        {swarm && <BeeMarks swarm={swarm} work={work} />}
       </svg>
       <div class="map-tools">
         {showsBeeline(state) && <BeelineReadout state={state} />}

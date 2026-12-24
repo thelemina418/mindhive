@@ -4,7 +4,6 @@ import { render } from 'preact';
 import { rowReads } from './mark-rows.test-helper';
 import { signal } from '@preact/signals';
 import { App, type View } from './App';
-import { Grimoire, type Page } from './Grimoire';
 import { acted } from '../engine/cadence.test-helper';
 import { lastCell } from '../engine/ground.test-helper';
 import { advanceTo, HEART, HEKATE_LINES, initialState, type Action, type GameState, type HekateTable, type ShellId } from '../engine/engine';
@@ -44,7 +43,6 @@ const text = (el: Element | null | undefined) => el?.textContent?.replace(/\s+/g
 const nurseRows = (root: Element) => rowReads(root.querySelector('[aria-label="Bees"]')).filter((t) => /nurse/i.test(t ?? ''));
 /** The `1st` and `2nd` tags, which rank the kept castes once there are two. */
 const ranks = (root: Element) => [...root.querySelectorAll('[aria-label="Bees"] .tag')].map(text).filter((t) => /^\d/.test(t));
-const champions = (root: Element) => root.querySelector('.mark-row.champions');
 const buildUp = (root: Element) => root.querySelector('[aria-label="Build-up order"]');
 
 afterEach(() => {
@@ -64,15 +62,11 @@ describe('a control appears when the thing it acts on exists, and stays (philoso
     expect(ranks(p.root)).toEqual(['1st', '2nd']);
   });
 
-  it('shows the champions’ line and the build-up order when an armoury stands, and keeps the champions’ line once it is taken down', () => {
+  it('shows the build-up order when a building stands', () => {
     const p = page(initialState(5));
-    expect(champions(p.root)).toBeNull();
     expect(buildUp(p.root)).toBeNull();
     p.act({ type: 'place', kind: 'armoury', cell: '0,1', at: 0 });
-    expect(champions(p.root)?.getAttribute('aria-label')).toContain('Champions · 0 of 1');
     expect(buildUp(p.root)?.querySelector('.building-level')?.getAttribute('aria-label')).toContain('armoury · level 1 of 5');
-    p.act({ type: 'takeDown', cell: '0,1', at: 0 });
-    expect(champions(p.root)?.getAttribute('aria-label')).toContain('Champions · 0 of 0');
   });
 });
 
@@ -109,37 +103,6 @@ describe('nothing of wax on Propylaia (philosophy, Disclosure; #346)', () => {
 });
 
 const inspector = (root: Element) => root.querySelector('[aria-label="Inspector"]');
-
-describe('nothing of ♄’s wax on Propylaia (philosophy, Disclosure; #346; review of #338)', () => {
-  /** A grown hive on `shell` with ♄ at level 5, eight hours credited: hours play could reach, spread to keep the test fast. */
-  const saturn = (shell: ShellId): GameState => {
-    const s = lastCell(shell);
-    return { ...s, planetTime: { ...s.planetTime, Saturn: 8 * 3600 } };
-  };
-  const grimoireBlessing = (state: GameState): string => {
-    const root = document.createElement('div');
-    document.body.append(root);
-    render(<Grimoire state={state} section={signal<string | null>(null)} entry={signal<Page | null>('Blessing')} dispatch={() => {}} now={() => 0} />, root);
-    return text(root.querySelector('[aria-label="Blessing"]'));
-  };
-
-  it('shows ♄’s Inspector and the Grimoire’s Blessing without wax on Propylaia', () => {
-    const p = page(saturn('propylaia'));
-    expect(p.root.querySelector('[aria-label="Planets"]')).not.toBeNull();
-    expect(waxOnScreen(p, ['Saturn'])).toEqual([]);
-    expect(text(inspector(p.root))).toMatch(/Saturn\s*level 5/);
-    expect(grimoireBlessing(saturn('propylaia'))).not.toMatch(/wax/i);
-  });
-
-  it('shows ♄’s blessing as wax on Lilith, whose heart sends husks', () => {
-    const p = page(saturn('lilith'));
-    p.selected.value = 'Saturn';
-    p.draw();
-    expect(text(inspector(p.root))).toMatch(/Blessing\s*wax ×/);
-    expect(grimoireBlessing(saturn('lilith'))).toContain('Wax (♄): each worker’s laying.');
-  });
-});
-
 const hekate = (root: Element) => [...root.querySelectorAll('[aria-label="Hekate"] p')].map(text);
 const LINES = { threshold: 'The gate is open.', buildings: 'Raise a building on a point.', nurses: 'A nursery keeps nurses.' };
 

@@ -15,13 +15,10 @@ describe('who is at work (ADR 0026)', () => {
     expect(motionOf(workOf(tending), at('soldier', '1,0', '2,0'))).toBeNull();
   });
 
-  it('waves a line that strikes, a builder where work lands, a worker where honey is made; never a champion, an idle soldier or a mark on its way', () => {
+  it('waves a line that strikes, a builder where work lands, a worker where honey is made; never an idle soldier or a mark on its way', () => {
     const work = workOf(focusing)!;
     expect(work.paused).toBe(false);
     expect(motionOf(work, at('soldier', '1,0', '2,0'))).toBe('lean');
-    // Champions stand over the line; they are not soldiers, and keep still.
-    expect(motionOf(work, at('champion', '1,0', '2,0'))).toBeNull();
-    expect(motionOf(work, at('harrier', '1,0'))).toBe('lean');
     expect(motionOf(work, at('soldier', '1,0'))).toBeNull();
     expect(motionOf(work, at('soldier', '1,0', '2,0', ['1,1']))).toBeNull();
     const built = [...work.built][0];
@@ -65,11 +62,11 @@ describe('a wave’s phase', () => {
   it('ranks each line’s marks along it, across the way they face, one line apart from another', () => {
     // Facing east: a line runs north to south.
     const ranks = lineRanks([
-      { id: 1, caste: 'soldier', post: 'a', edge: 'x', turn: 0, x: 0, y: 4 },
-      { id: 2, caste: 'soldier', post: 'a', edge: 'x', turn: 0, x: 0, y: -4 },
-      { id: 3, caste: 'soldier', post: 'a', edge: 'x', turn: 0, x: 0, y: 0 },
-      { id: 4, caste: 'soldier', post: 'a', edge: 'y', turn: 0, x: 0, y: 9 },
-      { id: 5, caste: 'champion', post: 'a', edge: 'x', turn: 0, x: 0, y: -9 },
+      { id: 1, post: 'a', edge: 'x', turn: 0, x: 0, y: 4 },
+      { id: 2, post: 'a', edge: 'x', turn: 0, x: 0, y: -4 },
+      { id: 3, post: 'a', edge: 'x', turn: 0, x: 0, y: 0 },
+      { id: 4, post: 'a', edge: 'y', turn: 0, x: 0, y: 9 },
+      { id: 5, post: 'a', edge: null, turn: 0, x: 0, y: -9 },
     ]);
     expect([ranks.get(2), ranks.get(3), ranks.get(1)]).toEqual([0, 1, 2]);
     expect(ranks.get(4)).toBe(0);

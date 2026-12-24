@@ -5,13 +5,13 @@
  * (`ShellTree`, #327), where the next shell is scouted; then its groups, each
  * under a rule and a caption, a row its name and number over its effect with
  * its one control at the right (#371): the vows for the next attempt (once
- * shown), each at a level its control chooses, the Queen powers, the kit, the habits to re-attune at the swarm
+ * shown), each at a level its control chooses, the Queen powers, the habits to re-attune at the swarm
  * (ADR 0028), and the achievements held, read-only, once any is held. Every
  * number is a pure engine readout, and every control asks `permits`, so it
  * is drawn disabled where the engine would refuse it. No control acts on
  * more than one row.
  */
-import { achievementReadout, activeHabits, attuningTo, kitKinds, kitReadout, mayReattune, permits, PLANET_SYMBOL, PLANETS, queenReadout, roman, showsVows, vowReadout, waitsFor, type Action, type BuildingKind, type GameState, type Intent, type Planet, type PowerReadout, type VowReadout } from '../engine/engine';
+import { achievementReadout, activeHabits, attuningTo, mayReattune, permits, PLANET_SYMBOL, PLANETS, queenReadout, roman, showsVows, vowReadout, waitsFor, type Action, type GameState, type Intent, type Planet, type PowerReadout, type VowReadout } from '../engine/engine';
 import { D, fmt, perSecond } from '../engine/num';
 import { sender } from './send';
 import { ShellTree } from './ShellTree';
@@ -48,13 +48,13 @@ export const vowLine = (r: VowReadout): { readonly number: string; readonly effe
 /** A power's measure: a rate a minute as `perSecond` writes it (`0.7`), else whole (`600`). */
 const measure = (r: PowerReadout, n: number): string => (r.unit === '/h' ? perSecond(n).replace(/\/s$/, '') : fmt(D(Math.floor(n))));
 
-/** A Queen power's row: `Fecund · 2 · starting brood ×1.5 · 900 → 1350 · from the next attempt`, its button the next level's price (`20 jelly`), or `Held` once every level is. */
+/** A Queen power's row: `Fecund · 2 · starting brood ×1.5 · 900 → 1350 · from the next attempt`, its button the next level's price (`20 jelly`). */
 export const powerRow = (r: PowerReadout): TreeRow => ({
   key: r.power,
   name: r.name,
   number: String(r.level),
   effect: `${r.effect} · ${measure(r, r.before)} → ${measure(r, r.after)}${r.unit}${r.when ? ` · ${r.when}` : ''}`,
-  button: r.price === null ? { label: 'Held', name: `${r.name}, held` } : { label: `${fmt(D(r.price))} jelly`, name: `${r.name}, next level, ${fmt(D(r.price))} jelly` },
+  button: { label: `${fmt(D(r.price))} jelly`, name: `${r.name}, next level, ${fmt(D(r.price))} jelly` },
   intent: { type: 'buyPower', power: r.power },
 });
 
@@ -104,7 +104,6 @@ export function TreePage({ state: s, dispatch, now }: TreeProps) {
           </section>
         );
       })}
-      <Kit state={s} send={send} />
       <Habits state={s} send={send} />
       <AchievementsHeld state={s} />
     </section>
@@ -154,50 +153,6 @@ function VowsTaken({ state: s, send }: { state: GameState; send: (intent: Intent
           );
         })}
       </ul>
-    </section>
-  );
-}
-
-/**
- * The kit (spec 06, The kit): its propolis of what an attempt starts with
- * (`Kit · 2 of 3`), each kind in order with `Take out` (a kind that would
- * not land on the next shell says so), then one `Add` button per kind a kit
- * may hold. Each control sends the whole kit (`setKit`).
- */
-function Kit({ state: s, send }: { state: GameState; send: (intent: Intent) => void }) {
-  const kit = kitReadout(s);
-  const set = (kinds: readonly BuildingKind[]): Intent => ({ type: 'setKit', kinds });
-  return (
-    <section class="tree-group" aria-label="Kit">
-      <h2 class="label">Kit</h2>
-      <p class="readout tree-kit">{`${kit.propolis} propolis · stands beside the Heart on arrival`}</p>
-      <ul>
-        {kit.kinds.map(({ kind, lands }, i) => {
-          const intent = set(s.kit.filter((_, j) => j !== i));
-          return (
-            <li key={`${kind}-${i}`} class="tree-row">
-              <span class="readout">
-                <span class="name">{kind}</span>
-                <span class="dot"> · </span>
-                <span class="effect">{lands ? `${i + 1} in the kit` : 'not on the next shell'}</span>
-              </span>
-              <button type="button" aria-label={`Take ${kind} out of the kit`} disabled={permits(s, intent) !== true} onClick={() => send(intent)}>
-                Take out
-              </button>
-            </li>
-          );
-        })}
-      </ul>
-      <p class="tree-add">
-        {kitKinds(s).map((kind) => {
-          const intent = set([...s.kit, kind]);
-          return (
-            <button key={kind} type="button" aria-label={`Add ${kind} to the kit`} disabled={permits(s, intent) !== true} onClick={() => send(intent)}>
-              {`+ ${kind}`}
-            </button>
-          );
-        })}
-      </p>
     </section>
   );
 }

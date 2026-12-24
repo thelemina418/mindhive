@@ -117,10 +117,10 @@ describe('a row rings its cells (#369)', () => {
   });
 
   it('a row with no cells rings nothing, itself included', async () => {
-    // An armoury's room and no champion: the champions' row is there, and stands on no cell.
-    const { root, host } = draw({ ...busy(), hive: { ...busy().hive, champions: 0 } });
-    expect(cellsOf(host.state.value, 'champions')).toEqual([]);
-    await over(row(root, 'champions'));
+    // No lodge stands or waits: its button is there, and rings no cell.
+    const { root, host } = draw();
+    expect(cellsOf(host.state.value, 'kind:lodge')).toEqual([]);
+    await over(row(root, 'kind:lodge'));
     expect(linked(root)).toEqual([]);
     expect(ringed(root)).toEqual([]);
   });

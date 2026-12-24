@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildersNow, championPostNow, front, hiveFront, posts, AIMS, beelineInEffect, shellOf, strikeOrder, strikes, type GameState } from '../engine/engine';
+import { buildersNow, front, hiveFront, posts, AIMS, beelineInEffect, shellOf, strikeOrder, strikes, type GameState } from '../engine/engine';
 import { acted } from '../engine/cadence.test-helper';
 import { crafted } from '../engine/ground.test-helper';
 import { cellsOf, FIRST, rowsOn } from './pointing';
@@ -66,11 +66,6 @@ describe('the cells a row of the panel acts on (#369)', () => {
     expect(cellsOf(crafted({}, 60, 'propylaia'), 'keep')).toEqual([]);
   });
 
-  it('Champions: where they stand, and nowhere with none', () => {
-    expect(cellsOf(s, 'champions')).toEqual([championPostNow(s)]);
-    expect(cellsOf({ ...s, hive: { ...s.hive, champions: 0 } }, 'champions')).toEqual([]);
-  });
-
   it('every row here acts on some cell, each a cell of the map, once', () => {
     for (const row of ROWS) {
       const cells = cellsOf(s, row);
@@ -85,9 +80,7 @@ describe('the rows that act on a cell (#369)', () => {
   const s = busy(true);
 
   it('are those whose cells hold it, in the panel’s order', () => {
-    // The champions stand on the nursery's cell here.
-    expect(championPostNow(s)).toBe('1,0');
-    expect(rowsOn(s, '1,0')).toEqual(['nurses', 'champions', 'keep', 'kind:nursery', 'level:1,0']);
+    expect(rowsOn(s, '1,0')).toEqual(['nurses', 'keep', 'kind:nursery', 'level:1,0']);
     expect(rowsOn(s, '9,0')).toEqual(['kind:nursery']);
     expect(rowsOn(s, front(s)[1]!)).toEqual(expect.arrayContaining(['aim']));
     for (const row of ROWS) for (const key of cellsOf(s, row)) expect(rowsOn(s, key), `${row} on ${key}`).toContain(row);

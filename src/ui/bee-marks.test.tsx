@@ -89,12 +89,12 @@ describe('bees on the map (spec 02, Bees)', () => {
     expect(born.some((m) => m.dataset.at === HEART)).toBe(true);
   });
 
-  it('draws a builder as a diamond, a nurse as a square, a champion as a star, each a shape of its own', () => {
-    // A new game keeps 2 builders; nurses and champions by hand, which no first second of play has.
+  it('draws a builder as a diamond, a nurse as a square, each a shape of its own', () => {
+    // A new game keeps 2 builders; nurses by hand, which no first second of play has.
     const s = initialState(11);
-    const { root } = draw({ ...s, hive: { ...s.hive, nurses: 2, champions: 1 } });
+    const { root } = draw({ ...s, hive: { ...s.hive, nurses: 2 } });
     const corners = (caste: string) => root.querySelector(`.bee.${caste} polygon`)!.getAttribute('points')!.split(' ').length;
-    expect([corners('soldier'), corners('builder'), corners('nurse'), corners('champion')]).toEqual([3, 4, 4, 10]);
+    expect([corners('soldier'), corners('builder'), corners('nurse')]).toEqual([3, 4, 4]);
     // A diamond stands on a corner, a square on a side.
     const first = (caste: string) => root.querySelector(`.bee.${caste} polygon`)!.getAttribute('points')!.split(' ')[0]!.split(',').map(Number);
     expect(first('builder')[0]).toBe(0);
@@ -104,7 +104,7 @@ describe('bees on the map (spec 02, Bees)', () => {
   it('marks each cell that is falling with the seconds it has left', () => {
     // 500 bees on a new game's ground (by hand: the brood no play reaches), soldiers past what the front can use: round(40% × 500) = 200 soldiers,
     // past the front's room. Each of her front cells recovers 0.0025 × 1 000 = 2.5/s; every edge gets its 4 at warmth 0.7
-    // (#341). 1,1, the lead, is struck across two edges, 5.6/s, against a recovery harried to half, 1.25/s; the rest
+    // (#341). 1,1, the lead, is struck across two edges, 5.6/s, against 2.5/s; the rest
     // across one or two, 2.8 or 5.6/s: each past her recovery, so each is falling.
     const s = acted({ ...initialState(11), hive: { ...initialState(11).hive, ...broodOf(500) } }, { type: 'setOnlyUsable', onlyUsable: false, at: 0 });
     const { root } = draw(s);
@@ -114,8 +114,8 @@ describe('bees on the map (spec 02, Bees)', () => {
       const c = plan.front.find((f) => f.key === key)!;
       expect(falling(key), key).toBe(String(fallsIn(1000, c.strike, c.recovery)));
     }
-    // 1,1: (1 000 − 1.25) ÷ (5.6 − 1.25) = 229.6, so 230 s.
-    expect(falling('1,1')).toBe('230');
+    // 1,1: (1 000 − 2.5) ÷ (5.6 − 2.5) = 321.8, so 322 s.
+    expect(falling('1,1')).toBe('322');
     expect(falling(HEART)).toBeNull();
   });
 

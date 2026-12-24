@@ -7,11 +7,9 @@
 import {
   aimInEffect,
   alarm,
-  bees,
   buildingLevel,
   combOf,
   reliquaryAt,
-  championPostNow,
   distance,
   demonAt,
   demonReadings,
@@ -30,9 +28,6 @@ import {
   strikePlanOf,
   TUNING,
   huskPace,
-  PLANET_SYMBOL,
-  talismansAt,
-  type Talisman,
   alarmTop,
   warmth,
   warmthAt,
@@ -40,7 +35,6 @@ import {
   type DemonKind,
   type GameState,
   type Side,
-  type StrikePlan,
 } from '../engine/engine';
 import { edgeTo } from './flourish';
 import { fallTimer, timer } from './format';
@@ -74,8 +68,6 @@ export interface CellReading {
   readonly comb: number | null;
   /** A reliquary not yet taken this attempt (spec 06, Between shells): what taking it pays, royal jelly on its first take ever, else honey; null elsewhere. */
   readonly reliquary: 'jelly' | 'honey' | null;
-  /** Each talisman on it, its planet and points, in Tree order, the 1-point ones first (spec 07, Talismans); none on hers. */
-  readonly talismans: readonly Pick<Talisman, 'planet' | 'points'>[];
   /** The beeline's pennant: its last cell (spec 04, The beeline). */
   readonly pennant: boolean;
   /** Whether the pennant here is quiet: the aim is not the beeline, so it steers nothing (ADR 0025). */
@@ -90,9 +82,6 @@ export interface CellReading {
   readonly falls: number | null;
   /** Her husks flying at it. */
   readonly husks: number;
-  /** The soldiers harrying it, and the champions standing on it. */
-  readonly harriers: number;
-  readonly champions: number;
 }
 
 /** An edge of the front: the held cell the soldiers stand on, her cell they strike, how many do and how many may. */
@@ -121,7 +110,6 @@ export interface MapReading {
   readonly husks: readonly HuskReading[];
   /** Her alarm and the seconds to her next husk; null on a shell that sends none. */
   readonly alarm: (Alarm & { readonly due: number }) | null;
-  readonly plan: StrikePlan | null;
   /** Each post's whole bees by caste, as the bee marks count them. */
   readonly posts: ReadonlyMap<string, Readonly<Record<Caste, number>>>;
   /** The beeline in effect (spec 04, The beeline), or null. */
@@ -171,9 +159,7 @@ export function readMap(state: GameState, still = false): MapReading {
   const end = line?.at(-1) ?? null;
   const flying = shell.husks === null ? [] : state.husks.flying;
   const pace = huskPace(state);
-  const champions = bees(state).champions;
   const asleep = new Set(demonReadings(state).filter((d) => !d.awake).map((d) => d.key));
-  const championPost = champions > 0 ? (championPostNow(state) ?? HEART) : null;
   const posted: ReadonlyMap<string, Readonly<Record<Caste, number>>> = counts(state);
   const relicOf = (key: string): CellReading['reliquary'] => {
     const at = reliquaryAt(state, key);
@@ -207,7 +193,6 @@ export function readMap(state: GameState, still = false): MapReading {
       site: state.sites[key] ?? null,
       comb: combOf(state, key) > 0 ? combOf(state, key) : null,
       reliquary: relicOf(key),
-      talismans: talismansAt(state, key).map(({ planet, points }) => ({ planet, points })),
       pennant: end === key,
       pennantQuiet: end === key && aimInEffect(state) !== 'beeline',
       onBeeline: line === null || !line.includes(key) ? null : line.indexOf(key) + 1,
@@ -215,8 +200,6 @@ export function readMap(state: GameState, still = false): MapReading {
       strike,
       falls: steps,
       husks: flying.filter((h) => h.target === key).length,
-      harriers: plan.lead === key ? plan.harriers : 0,
-      champions: championPost === key ? champions : 0,
     });
   }
   const sends = shell.husks !== null;
@@ -229,9 +212,8 @@ export function readMap(state: GameState, still = false): MapReading {
       const id = `${h.from ?? ''}${h.target}@${Math.round(state.hive.played + h.left / pace)}`;
       return { id, target: h.target, left: h.left, along: huskAlong(h.left, whole, share), ...(h.from === undefined ? {} : { from: h.from }) };
     }),
-    // The steps her alarm can reach: a step for each cell (× ☿'s blessing) nearer her heart, past Vigil's start (spec 06, Vows in levels).
+    // The steps her alarm can reach: a step for each cell nearer her heart, past Vigil's start (spec 06, Vows in levels).
     alarm: sends && cells[herHeart]?.side === 'shell' ? { steps: alarm(state), of: alarmTop(state), due: Math.max(0, state.husks.next) / huskPace(state) } : null,
-    plan,
     posts: posted,
     beeline:
       line === null
@@ -271,7 +253,6 @@ export function spoken(state: GameState, map: MapReading, key: string): string {
   if (c.site) out.push(`site, ${c.site}`);
   if (c.comb !== null) out.push(`comb, level ${c.comb}`);
   if (c.reliquary !== null) out.push(c.reliquary === 'jelly' ? 'reliquary, royal jelly' : 'reliquary, honey');
-  if (c.talismans.length > 0) out.push(`${plural(c.talismans.length, 'talisman')}, ${c.talismans.map((t) => `${PLANET_SYMBOL[t.planet]}${t.points === 1 ? '' : ` of ${t.points} points`}`).join(' ')}`);
   if (c.onBeeline !== null) out.push(`beeline, cell ${c.onBeeline}${c.pennant ? ', its end' : ''}${c.pennantQuiet ? ', not aimed at' : ''}`);
   if (c.struck) {
     if (c.struck.hold < WHOLE) out.push(`hold ${Math.round(c.struck.hold * 100)}%`);
@@ -279,12 +260,11 @@ export function spoken(state: GameState, map: MapReading, key: string): string {
   }
   const edges = map.edges.filter((e) => e.to === key && e.soldiers > 0);
   if (edges.length > 0) out.push(`soldiers striking ${edges.map((e) => `${e.soldiers} of ${e.may}`).join(', ')}`);
-  if (c.harriers > 0) out.push(`harried by ${plural(c.harriers, 'soldier')}`);
   const post = map.posts.get(key);
   // Its soldiers, and how many of them stand in a line at an edge they strike across.
   const lines = map.edges.filter((e) => e.from === key && e.soldiers > 0 && (map.cells.get(e.to)?.strike ?? 0) > 0);
   const striking = lines.reduce((n, e) => n + e.soldiers, 0);
-  for (const caste of ['worker', 'builder', 'soldier', 'nurse', 'champion'] as const) {
+  for (const caste of ['worker', 'builder', 'soldier', 'nurse'] as const) {
     if (!post || post[caste] === 0) continue;
     if (caste !== 'soldier' || striking === 0) out.push(plural(post[caste], caste));
     else out.push(striking >= post.soldier ? `${plural(post.soldier, 'soldier')} striking across ${plural(lines.length, 'edge')}` : `${plural(post.soldier, 'soldier')}, ${striking} striking across ${plural(lines.length, 'edge')}`);

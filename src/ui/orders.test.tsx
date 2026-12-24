@@ -66,7 +66,7 @@ describe('the orders, the Bees and Front groups (spec 04, Orders; ADR 0025, #383
     const { root } = play();
     // 12 bees: 2 builders (their room is 4), and of the 10 left round(40% × 10) = 4 soldiers, 6 workers; four held cells
     // of room 4 each: 16. The 4 strike 1,1 across one edge, from a cell at warmth 0.7: 2.8/s (#341).
-    expect(readouts(root)).toEqual(['Soldiers · 40% · 4 · strike 2.8/s · the front can use 38', 'Workers · 6 · room 16', 'Builders · 2 · room 4 · hatched to all its room', 'Aim · wide · striking depth 2']);
+    expect(readouts(root)).toEqual(['Soldiers · 40% · 4 · strike 2.8/s · the front can use 28', 'Workers · 6 · room 16', 'Builders · 2 · room 4 · hatched to all its room', 'Aim · wide · striking depth 2']);
     expect(stop(root).getAttribute('aria-pressed')).toBe('true');
     expect(control(root, 'wide')?.getAttribute('aria-pressed')).toBe('true');
     expect(control(root, 'heart')?.getAttribute('aria-pressed')).toBe('false');
@@ -112,10 +112,10 @@ describe('the orders, the Bees and Front groups (spec 04, Orders; ADR 0025, #383
     await click(control(game.root, 'Fewer soldiers'));
     await click(control(game.root, 'heart'));
     game.redraw();
-    expect(game.host.state.value.orders).toEqual({ soldiers: 50, onlyUsable: true, nurses: 'all', builders: 'all', first: 'nurses', aim: 'heart', beeline: null, buildUp: [], train: true, keep: 'all' });
+    expect(game.host.state.value.orders).toEqual({ soldiers: 50, onlyUsable: true, nurses: 'all', builders: 'all', first: 'nurses', aim: 'heart', beeline: null, buildUp: [], keep: 'all' });
     // 50% of the 10 bees not kept: 5 soldiers, 5 workers, at once. The strike line reads the lead's: 4 across its edge at
     // warmth 0.7, 2.8/s; the fifth can't beat the next cell's recovery alone (#341).
-    expect(readouts(game.root)).toEqual(['Soldiers · 50% · 5 · strike 2.8/s · the front can use 38', 'Workers · 5 · room 16', 'Builders · 2 · room 4 · hatched to all its room', 'Aim · heart · striking depth 2']);
+    expect(readouts(game.root)).toEqual(['Soldiers · 50% · 5 · strike 2.8/s · the front can use 28', 'Workers · 5 · room 16', 'Builders · 2 · room 4 · hatched to all its room', 'Aim · heart · striking depth 2']);
     expect(control(game.root, 'heart')?.getAttribute('aria-pressed')).toBe('true');
   });
 
@@ -202,7 +202,7 @@ describe('the builders’ row (spec 04, The tended hive, Orders)', () => {
 
   it('notches the soldiers’ bar at what the front can use, and stops the share there with the toggle after their name', async () => {
     const game = play();
-    // 4 soldiers of 10, the share asked for 40%; the front can use 38, more than there are, so the notch stands at the bar's end.
+    // 4 soldiers of 10, the share asked for 40%; the front can use 28, more than there are, so the notch stands at the bar's end.
     expect(barOf(rowOf(game.root, 'soldiers'))).toEqual({ fill: 40, asked: 40, notch: 100 });
     expect(stop(game.root).getAttribute('aria-pressed')).toBe('true');
     await click(stop(game.root));

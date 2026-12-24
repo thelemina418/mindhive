@@ -14,7 +14,7 @@ import { StrikeArrow } from './Arrows';
 import { COUNT_IN, Due, EdgeCount, HuskFlight } from './FrontMarks';
 import { Bite, ChangeRing, Demon, PencilRing, Picked, BeelineEnd, BeelineLine, Reliquary, Traces, Walls } from './frontArt';
 import { MAP_PLATE, type Page } from './grimoireEntries';
-import { BeeFigure, Building, Comb, Drops, fullOn, hex, HiveHeart, honeyAt, NUMBER_Y, Pips, ShellHeart, Talismans } from './mapArt';
+import { BeeFigure, Building, Comb, Drops, fullOn, hex, HiveHeart, honeyAt, NUMBER_Y, Pips, ShellHeart } from './mapArt';
 import { TIERS, type Caste, type Tier } from './marks';
 import { HeartHatching } from './NextBee';
 import { heartFill, lookOf, shellDark, shellFill } from './sigils';
@@ -63,8 +63,8 @@ function Cell({ held = false, depth = 0, yield: y = 1, heart = false, warmth, at
   );
 }
 
-const KIND_NAME: Readonly<Record<BuildingKind, string>> = { nursery: 'Nursery', lodge: 'Lodge', armoury: 'Armoury', chandlery: 'Chandlery', nectary: 'Nectary' };
-const KIND_OF: Readonly<Partial<Record<Page, BuildingKind>>> = { Nursery: 'nursery', Lodge: 'lodge', Armoury: 'armoury', Chandlery: 'chandlery', Nectary: 'nectary' };
+const KIND_NAME: Readonly<Record<BuildingKind, string>> = { nursery: 'Nursery', lodge: 'Lodge', armoury: 'Armoury', chandlery: 'Chandlery' };
+const KIND_OF: Readonly<Partial<Record<Page, BuildingKind>>> = { Nursery: 'nursery', Lodge: 'lodge', Armoury: 'armoury', Chandlery: 'chandlery' };
 const DEMONS: readonly { kind: DemonKind; name: string; reads: string }[] = [
   { kind: 'malphas', name: 'Malphas', reads: 'a solid block' },
   { kind: 'bael', name: 'Bael', reads: 'two brackets, a narrow gate' },
@@ -87,9 +87,9 @@ const CASTES: readonly { caste: Caste; name: string; reads: string }[] = [
 ];
 
 /** A bee mark standing in the middle of a cell. */
-const bee = (caste: Caste, tier: Tier = 10, x = 0, y = 0, count = 1) => (
+const bee = (caste: Caste, tier: Tier = 10, x = 0, y = 0) => (
   <g class={`bee ${caste} t${tier}`} transform={`translate(${x} ${y})`}>
-    <BeeFigure caste={caste} tier={tier} count={count} />
+    <BeeFigure caste={caste} tier={tier} />
   </g>
 );
 
@@ -213,24 +213,6 @@ export function marksOf(page: Page, state: GameState): readonly Mark[] {
       return CASTES.map(({ caste, name, reads }) => ({ name, reads, draw: <Cell held hue={hue}>{bee(caste)}</Cell> }));
     case 'Nurse':
       return [{ name: 'Nurse', reads: 'a square', draw: <Cell held hue={hue}>{bee('nurse')}</Cell> }];
-    case 'Champion':
-      return [{ name: 'Champions', reads: 'a star · how many beside it', draw: <Cell held hue={hue}>{bee('champion', 1, 0, 0, 3)}</Cell> }];
-    case 'Harry':
-      return [
-        {
-          name: 'Soldiers that harry',
-          reads: 'hollow darts across the edge',
-          draw: (
-            <Cell depth={0.5} hue={hue}>
-              {[-2, 2].map((y) => (
-                <g key={y} class="bee harrier t10" transform={`translate(-5 ${y})`} style={{ fill: shellFill(hue, 0.5) }}>
-                  <BeeFigure caste="harrier" tier={10} />
-                </g>
-              ))}
-            </Cell>
-          ),
-        },
-      ];
     case 'Beeline': {
       const at = (k: string) => ({ x: k === 'h' ? 0 : k === 'a' ? EDGE : 2 * EDGE, y: 0 });
       const her = (key: string, mark?: ComponentChildren) => <g key={key} transform={`translate(${at(key).x} 0)`}><Cell hue={hue}>{mark}</Cell></g>;
@@ -334,13 +316,6 @@ export function marksOf(page: Page, state: GameState): readonly Mark[] {
       return [
         { name: 'Reliquary', reads: 'a filled lozenge · pays royal jelly', draw: <Cell depth={0.5} hue={hue}><Reliquary pays="jelly" ghost /></Cell> },
         { name: 'Reliquary, taken before', reads: 'a lozenge in outline · pays honey', draw: <Cell depth={0.5} hue={hue}><Reliquary pays="honey" ghost /></Cell> },
-      ];
-    case 'Talisman':
-      return [
-        { name: 'Talisman', reads: 'its planet’s symbol · at the cell’s left', draw: <Cell held hue={hue}><Talismans talismans={[{ planet: 'Mars', points: 1 }]} /></Cell> },
-        { name: 'Talismans stacked', reads: 'a symbol each', draw: <Cell held hue={hue}><Talismans talismans={[{ planet: 'Mars', points: 1 }, { planet: 'Mars', points: 1 }, { planet: 'Sun', points: 1 }]} /></Cell> },
-        { name: 'A 2-point talisman', reads: 'its symbol · a bar under it', draw: <Cell held hue={hue}><Talismans talismans={[{ planet: 'Mars', points: 2 }]} /></Cell> },
-        { name: 'A 3-point talisman', reads: 'its symbol · ringed', draw: <Cell held hue={hue}><Talismans talismans={[{ planet: 'Mars', points: 3 }]} /></Cell> },
       ];
     default:
       return [];

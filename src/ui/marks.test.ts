@@ -4,7 +4,7 @@
  * over held ground when its post changes.
  */
 import { describe, expect, it } from 'vitest';
-import { axialOf, championPostNow, HEART, initialState, neighbours, strikePlanOf, type Cell, type GameState } from '../engine/engine';
+import { axialOf, HEART, initialState, neighbours, strikePlanOf, type Cell, type GameState } from '../engine/engine';
 import { D } from '../engine/num';
 import { broodOf, crafted, LILITH } from '../engine/ground.test-helper';
 import { acted } from '../engine/cadence.test-helper';
@@ -58,8 +58,8 @@ describe('bees counted like change (spec 02, Bees)', () => {
 
   it('leaves out the small change before drawing a line’s soldiers small: they keep about one size however many share the edge (#418)', () => {
     for (const n of [9, 28, 75, 140, 190]) {
-      const line = { to: '2,0', dir: { x: 1, y: 0 }, soldiers: n, champions: 0 };
-      const wants = stack('1,0', { ...NO_BEES, soldier: n }, false, { lines: new Map([['1,0', [line]]]), harry: new Map() });
+      const line = { to: '2,0', dir: { x: 1, y: 0 }, soldiers: n };
+      const wants = stack('1,0', { ...NO_BEES, soldier: n }, false, { lines: new Map([['1,0', [line]]]) });
       for (const w of wants) expect(w.size, `${n} soldiers`).toBeGreaterThanOrEqual(FLOOR);
     }
   });
@@ -74,16 +74,16 @@ describe('bees counted like change (spec 02, Bees)', () => {
   });
 
   it('draws a crowded stack smaller, every mark by the same amount, and none over another', () => {
-    // A front cell late in an attempt: soldiers, champions and workers share it.
-    const wants = stack('1,0', { ...NO_BEES, soldier: 28, champion: 5, worker: 9 }, false);
+    // A front cell late in an attempt: soldiers, workers and nurses share it.
+    const wants = stack('1,0', { ...NO_BEES, soldier: 28, worker: 9, nurse: 9 }, false);
     const size = wants[0]!.size;
     expect(size).toBeLessThan(1);
     expect(size).toBeGreaterThanOrEqual(FLOOR);
     expect(new Set(wants.map((w) => w.size)).size).toBe(1);
-    // Each mark's reach at full size: a one's, a ten's or a star's, a hundred's ring.
-    const reach = (w: (typeof wants)[number]) => (w.tier === 100 ? 2.3 : w.tier === 10 || w.caste === 'champion' ? 1.5 : 0.9) * w.size;
+    // Each mark's reach at full size: a one's, a ten's, a hundred's ring.
+    const reach = (w: (typeof wants)[number]) => (w.tier === 100 ? 2.3 : w.tier === 10 ? 1.5 : 0.9) * w.size;
     for (const a of wants) for (const b of wants) if (a !== b) expect(Math.hypot(a.slot.x - b.slot.x, a.slot.y - b.slot.y)).toBeGreaterThanOrEqual(reach(a) + reach(b) - 0.25 * size);
-    // The castes that fight stand above the rest when two bands fit larger than one row.
+    // The soldiers stand above the rest when two bands fit larger than one row.
     expect(stack('1,0', { ...NO_BEES, worker: 3 }, false)[0]!.size).toBe(1);
   });
 
@@ -114,16 +114,12 @@ describe('bees counted like change (spec 02, Bees)', () => {
     for (const w of stack('0,0', { ...NO_BEES, worker: 999, soldier: 999 }, true)) expect(Math.hypot(w.slot.x, w.slot.y)).toBeLessThan(R * 0.8);
   });
 
-  it('counts the builders where they build, and the champions as one star where the aim points', () => {
+  it('counts the builders where they build', () => {
     // A new game keeps 2 builders of its 12 bees; they build up the cells beside the Heart.
     const s = initialState(3, 'lilith');
     const builders = [...counts(s).values()].reduce((n, c) => n + c.builder, 0);
     expect(builders).toBe(2);
     expect(settle(null, s, 0).marks.filter((m) => m.caste === 'builder')).toHaveLength(2);
-    // Twelve champions by hand (no play trains so many): one star with 12 beside it, never a ten (#418).
-    const led = { ...s, hive: { ...s.hive, champions: 12, ...{ brood: 40 } } };
-    const stars = settle(null, led, 0).marks.filter((m) => m.caste === 'champion');
-    expect(stars.map((m) => [m.tier, m.count])).toEqual([[1, 12]]);
   });
 });
 
@@ -171,7 +167,7 @@ describe('soldiers stand at the edge they strike across (ADR 0025)', () => {
     // No edge struck: all seven keep the middle.
     for (const w of stack('1,0', { ...NO_BEES, soldier: 7, worker: 5 }, false)) expect(w.edge).toBeNull();
     // Four of seven at an edge to the east: the other three keep the middle, level.
-    const east = { lines: new Map([['1,0', [{ to: '2,0', dir: { x: 1, y: 0 }, soldiers: 4, champions: 0 }]]]), harry: new Map() };
+    const east = { lines: new Map([['1,0', [{ to: '2,0', dir: { x: 1, y: 0 }, soldiers: 4 }]]]) };
     const wants = stack('1,0', { ...NO_BEES, soldier: 7, worker: 5 }, false, east).filter((w) => w.caste === 'soldier');
     expect(wants.filter((w) => w.edge === '2,0')).toHaveLength(4);
     const waiting = wants.filter((w) => w.edge === null);
@@ -180,21 +176,9 @@ describe('soldiers stand at the edge they strike across (ADR 0025)', () => {
     // And where soldiers do strike, the workers, builders and nurses stand behind every line.
     const busy = settle(null, { ...striking, hive: { ...striking.hive, builders: 2 } }, 0);
     const lines = aims(striking).lines;
-    for (const m of busy.marks.filter((m) => m.caste !== 'soldier' && m.caste !== 'champion')) {
+    for (const m of busy.marks.filter((m) => m.caste !== 'soldier')) {
       expect(m.edge).toBeNull();
       for (const line of lines.get(m.post) ?? []) expect(m.slot.x * line.dir.x + m.slot.y * line.dir.y).toBeLessThan(APOTHEM - 2);
-    }
-  });
-
-  it('stands the champions in the line of the edge they add to, toward the cell the aim points at', () => {
-    const s: GameState = { ...striking, hive: { ...striking.hive, champions: 2 }, buildings: { '0,1': 'armoury' } };
-    const post = championPostNow(s)!;
-    const lead = strikePlanOf(s).lead!;
-    const stars = settle(null, s, 0).marks.filter((m) => m.caste === 'champion');
-    expect(stars.map((m) => m.count)).toEqual([2]);
-    for (const m of stars) {
-      expect(m.post).toBe(post);
-      expect(m.edge).toBe(lead);
     }
   });
 
@@ -207,28 +191,11 @@ describe('soldiers stand at the edge they strike across (ADR 0025)', () => {
         for (let i = 0; i < marks.length; i++)
           for (let j = i + 1; j < marks.length; j++) {
             const [a, b] = [marks[i]!, marks[j]!];
-            if (a.caste === 'harrier' || b.caste === 'harrier') continue;
             // Each mark keeps its own square of half a pitch: a one's is 1 wide at full size.
             const gap = Math.max(Math.abs(a.slot.x - b.slot.x), Math.abs(a.slot.y - b.slot.y));
             expect(gap, `${post}: ${a.caste}${a.tier} over ${b.caste}${b.tier}`).toBeGreaterThan(0.99 * Math.min(a.size, b.size));
           }
       }
-    }
-  });
-});
-
-describe('soldiers that harry (DESIGN.md, the map)', () => {
-  it('stands the soldiers that harry across the edge they harry over, on her side of it, apart from the post’s stack', () => {
-    // 100 bees with soldiers past what the front can use: those past its room harry the cell the aim points at.
-    const s = acted(game(100), { type: 'setOnlyUsable', onlyUsable: false, at: 0 });
-    const sw = settle(null, s, 0);
-    const harriers = sw.marks.filter((m) => m.caste === 'harrier');
-    expect(harriers.length).toBeGreaterThan(0);
-    const aim = aims(s).harry.get(harriers[0]!.post)!;
-    for (const m of harriers) {
-      // Past the edge: farther from the post's centre than the edge is.
-      expect(m.slot.x * aim.x + m.slot.y * aim.y).toBeGreaterThan((R * Math.sqrt(3)) / 2);
-      expect(m.turn).toBe(Math.round((Math.atan2(aim.y, aim.x) * 180) / Math.PI));
     }
   });
 });

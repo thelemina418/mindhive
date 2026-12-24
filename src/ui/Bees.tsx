@@ -125,7 +125,7 @@ export function Bees({ state: s, dispatch, now, nursing = showsNurses(s) }: Bees
       <MixBar state={s} />
       <MarkRow
         row="soldiers"
-        reads={`${r.castes.name} · ${r.castes.value} · ${r.castes.effect} · the front can use ${Number.isFinite(rooms.use) ? rooms.use : 'any number'}`}
+        reads={`${r.castes.name} · ${r.castes.value} · ${r.castes.effect} · the front can use ${rooms.soldiers}`}
         mark={<CasteMark mark="soldier" />}
         name="Soldiers"
         tag={
@@ -133,7 +133,7 @@ export function Bees({ state: s, dispatch, now, nursing = showsNurses(s) }: Bees
             {STOP}
           </Tag>
         }
-        bar={<Bar fill={share(b.soldiers, pool)} asked={s.orders.soldiers / 100} notch={share(rooms.use, pool)} tone="soldiers" />}
+        bar={<Bar fill={share(b.soldiers, pool)} asked={s.orders.soldiers / 100} notch={share(rooms.soldiers, pool)} tone="soldiers" />}
         count={String(b.soldiers)}
         of={`${s.orders.soldiers}%`}
         steps={<Steps s={s} send={send} fewer={['Fewer soldiers', soldierShare(s.orders.soldiers - SHARE_STEP)]} more={['More soldiers', soldierShare(s.orders.soldiers + SHARE_STEP)]} />}

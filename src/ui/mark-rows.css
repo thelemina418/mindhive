@@ -9,7 +9,7 @@
  * propolis, her alarm, a strength kind) keeps the mark's and the name's
  * places and lays the rest out its own way.
  * A caste's fill is its own warm hue (#412): soldiers paint, workers honey,
- * nurses salmon, builders umber, champions ink dotted, and the mix bar's
+ * nurses salmon, builders umber, and the mix bar's
  * segments wear the same. Hue is never the only signal: each row and
  * segment also carries its caste's mark, a shape of its own. Tokens are on :root in style.css; what
  * only Build and Strength draw (points, kinds, level bars, prices) is in
@@ -24,7 +24,7 @@
   --place-gap: 0.375rem;
 }
 
-/* A narrow window (the column is 20rem under 1067 px): the count's and the steps' places close up, so a row keeps inside the panel and its bar keeps some length. The champions' button then widens its own row's last place. */
+/* A narrow window (the column is 20rem under 1067 px): the count's and the steps' places close up, so a row keeps inside the panel and its bar keeps some length. */
 @media (max-width: 72rem) {
   .panel {
     --count-place: 4rem;
@@ -133,7 +133,7 @@
   justify-content: flex-end;
 }
 
-/* A button that buys one more for honey (a champion trained, the propolis' next point): a plus, honey's mark, the price. The plus is drawn, not said: the button's name says what it buys. */
+/* A button that buys one more for honey (the propolis' next point): a plus, honey's mark, the price. The plus is drawn, not said: the button's name says what it buys. */
 .panel .buy {
   display: inline-flex;
   align-items: center;
@@ -143,20 +143,6 @@
 .panel .buy::before {
   content: '+';
   font-weight: 600;
-}
-
-.panel .mark-row .steps .train {
-  gap: 0.1875rem;
-  padding: 0 0.3125rem;
-}
-
-/* The champions' row holds at any price (#387): up to four figures the button and its price fit the steps' place; past that the place is as wide as they are, and the bar gives the room. */
-.panel .mark-row.champions {
-  grid-template-columns: var(--mark-place) var(--name-place) minmax(1.5rem, 1fr) var(--count-place) minmax(var(--steps-place), max-content);
-}
-
-.mark-row .train .price {
-  font-variant-numeric: tabular-nums lining-nums;
 }
 
 /* ---------- A bar: a count against its room. ---------- */
@@ -198,13 +184,6 @@
 .mark-row .bar[data-tone='builders'] .fill,
 .mix-seg[data-caste='builders'] {
   background-color: var(--builder);
-}
-
-/* Champions: ink dotted. */
-.mark-row .bar[data-tone='champions'] .fill,
-.mix-seg[data-caste='champions'] {
-  background-image: radial-gradient(circle, var(--ground) 0 1px, transparent 1.2px);
-  background-size: 4px 4px;
 }
 
 /* What is asked for past what there is (the soldiers' share): the same hue, faint. */
@@ -346,12 +325,6 @@
   text-overflow: ellipsis;
   font-size: 0.75rem;
   font-variant-numeric: tabular-nums lining-nums;
-  color: var(--soft);
-}
-
-/* Resh's steps held back through a breather, soft beside the alarm they will join. */
-.alarm-row .held {
-  font-size: 0.75rem;
   color: var(--soft);
 }
 

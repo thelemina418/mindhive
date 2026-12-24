@@ -65,7 +65,7 @@ afterEach(() => {
 });
 
 describe('the nurses before a nursery stands (spec 02, The tended hive; spec 07, The kinds)', () => {
-  it('grants propolis +1 at ♃’s level 3, and shows no nurses while the hive has no room for one', () => {
+  it('shows no nurses while the hive has no room for one, whatever ♃’s level', () => {
     const app = play();
     const send = (action: Action) => {
       app.host.dispatch(action);
@@ -77,18 +77,12 @@ describe('the nurses before a nursery stands (spec 02, The tended hive; spec 07,
       send({ type: 'endFocus', at: app.at() });
       send({ type: 'dismiss', at: app.at() });
     };
-    // ♃ reaches level 3 at three hours.
-    session(170);
-    expect(propolisLine(app.root)).toMatch(/^0 of 1/);
+    // Three hours on ♃'s habit: her level 3.
+    session(180);
     app.selected.value = 'Jupiter';
     app.pass(16);
-    expect(inspectorText(app.root) ?? []).toContain('Next · level 3 · propolis +1');
-    expect(nurseTraces(app)).toEqual([]);
-    session(10);
-    app.selected.value = 'Jupiter';
-    app.pass(16);
-    expect(inspectorText(app.root) ?? []).toContain('Granted · propolis +1 from level 3');
-    expect(propolisLine(app.root)).toMatch(/^0 of 2/);
+    expect(inspectorText(app.root)?.[0]).toMatch(/^Jupiter · level 3/);
+    expect(propolisLine(app.root)).toBe('0 of 1');
     // No nursery stands (#342): the hive has room for no nurse, so none hatch and their rows stay hidden.
     expect(room(app.host.state.value).nurses).toBe(0);
     expect(bees(app.host.state.value).nurses).toBe(0);

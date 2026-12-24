@@ -1,9 +1,9 @@
 /**
  * The bees on the map (spec 02, Drawing it, Bees; ADR 0025): each post's
  * bees counted out like change, per caste, in hundreds, tens and ones, a
- * mark each; a champion each drawn singly. Where they stand in their cell is
- * `stacks.ts`'s: soldiers in a line along each edge they strike across,
- * those that harry across the edge, the rest in the cell's middle.
+ * mark each. Where they stand in their cell is
+ * `stacks.ts`'s: soldiers in a line along each edge they strike across, the
+ * rest in the cell's middle.
  * A mark keeps its identity from frame to frame: a
  * post that loses a ten and another that gains one see the same mark travel
  * between them over held ground, at about a cell a second. A new mark appears
@@ -11,13 +11,13 @@
  * never anywhere it couldn't have walked to. At its post a mark stands still
  * but for what its bees do (`work.ts`). Pure: the UI hands in the time.
  */
-import { axialOf, bees, championPostNow, hexDistance as distance, HEART, heartOf, neighbours, posts, shellOf, strikePlanOf, type Cell, type GameState, type Shell } from '../engine/engine';
+import { axialOf, hexDistance as distance, HEART, heartOf, neighbours, posts, shellOf, strikePlanOf, type Cell, type GameState, type Shell } from '../engine/engine';
 import { centre } from './geometry';
 import { CASTES, NO_BEES, stack, type Aims, type Caste, type Line, type Point, type Tier, type Want } from './stacks';
 
 export { CASTES, FLOOR, NO_BEES, PITCH, stack, TIERS, type Aims, type Caste, type Line, type Tier } from './stacks';
 
-/** One mark: its identity, caste and tier, its post, the cell it last stood on, the cells still to cross and how far it is toward the next (0–1), its place in its post's stack, where it stands now from its cell's centre, easing toward that place, the way a dart faces, in degrees clockwise from east, the size its post's stack is drawn at (1, or less in a crowded cell), her cell it strikes at from a line (null anywhere else), and the number written beside it (the champions' star, #418). */
+/** One mark: its identity, caste and tier, its post, the cell it last stood on, the cells still to cross and how far it is toward the next (0–1), its place in its post's stack, where it stands now from its cell's centre, easing toward that place, the way a dart faces, in degrees clockwise from east, the size its post's stack is drawn at (1, or less in a crowded cell), and her cell it strikes at from a line (null anywhere else). */
 export interface Mark {
   readonly id: number;
   readonly caste: Caste;
@@ -31,7 +31,6 @@ export interface Mark {
   readonly turn: number;
   readonly size: number;
   readonly edge: string | null;
-  readonly count: number;
 }
 
 /** The marks at time `at` (seconds), the next identity to hand out, and the counts they were laid out for. */
@@ -42,17 +41,12 @@ export interface Swarm {
   readonly marks: readonly Mark[];
 }
 
-/** Each post's whole bees per caste; the workers waiting at the Heart and those laying wax count as its workers, and the champions stand where the aim points (at the Heart with no front). */
+/** Each post's whole bees per caste; the workers waiting at the Heart and those laying wax count as its workers. */
 export function counts(state: GameState): Map<string, Record<Caste, number>> {
   const out = new Map<string, Record<Caste, number>>();
   const all: Record<string, Partial<Record<Caste, number>>> = {};
   for (const [key, p] of Object.entries(posts(state))) {
-    all[key] = { worker: Math.floor(p.workers + p.layers + p.waiting), builder: Math.floor(p.builders), soldier: Math.floor(p.soldiers), nurse: Math.floor(p.nurses), harrier: Math.floor(p.harriers) };
-  }
-  const champions = bees(state).champions;
-  if (champions > 0) {
-    const at = championPostNow(state) ?? HEART;
-    all[at] = { ...all[at], champion: champions };
+    all[key] = { worker: Math.floor(p.workers + p.layers + p.waiting), builder: Math.floor(p.builders), soldier: Math.floor(p.soldiers), nurse: Math.floor(p.nurses) };
   }
   for (const key of Object.keys(all).sort()) out.set(key, { ...NO_BEES, ...all[key] });
   return out;
@@ -70,29 +64,23 @@ const toward = (from: string, to: string): Point => {
 
 /**
  * Where `state`'s fighters stand now: each post's lines, one an edge its
- * soldiers strike across, by the strike plan's numbers and in its order; the
- * champions in the line of the edge from their post into the cell the aim
- * points at, which they add to; and the harriers behind the lead.
+ * soldiers strike across, by the strike plan's numbers and in its order.
  */
 export function aims(state: GameState): Aims {
   const plan = strikePlanOf(state);
   const lines = new Map<string, Line[]>();
-  const line = (from: string, to: string, soldiers: number, champions: number) => {
+  const line = (from: string, to: string, soldiers: number) => {
     const at = lines.get(from) ?? [];
     const i = at.findIndex((l) => l.to === to);
-    if (i < 0) at.push({ to, dir: toward(from, to), soldiers, champions });
-    else at[i] = { ...at[i]!, soldiers: at[i]!.soldiers + soldiers, champions: at[i]!.champions + champions };
+    if (i < 0) at.push({ to, dir: toward(from, to), soldiers });
+    else at[i] = { ...at[i]!, soldiers: at[i]!.soldiers + soldiers };
     lines.set(from, at);
   };
   for (const c of plan.front) {
     if (c.strike === 0) continue;
-    for (const e of c.edges) if (Math.floor(e.soldiers) > 0) line(e.from, c.key, Math.floor(e.soldiers), 0);
+    for (const e of c.edges) if (Math.floor(e.soldiers) > 0) line(e.from, c.key, Math.floor(e.soldiers));
   }
-  const champions = bees(state).champions;
-  const post = champions > 0 ? championPostNow(state) : null;
-  if (post !== null && plan.lead !== null) line(post, plan.lead, 0, champions);
-  const behind = plan.front.find((c) => c.key === plan.lead)?.edges[0]?.from;
-  return { lines, harry: new Map(plan.lead !== null && behind !== undefined && plan.harriers > 0 ? [[behind, toward(behind, plan.lead)]] : []) };
+  return { lines };
 }
 
 /** The shortest way from `from` to `to` over held ground, `from` first (ties by the order of `neighbours`), or null. `from` itself may have been lost. */
@@ -139,13 +127,12 @@ function headFor(m: Mark, shell: Shell, cells: Readonly<Record<string, Cell>>): 
 /** Whether a post's bees stand beside the mark in the middle of its cell: a building's, a site's, the Heart's, her taken heart's sigil, or the beeline's pennant. */
 const beside = (state: GameState, key: string): boolean => key === HEART || key === heartOf(shellOf(state)) || state.buildings[key] !== undefined || state.sites[key] !== undefined || state.orders.beeline?.cells.at(-1) === key;
 
-/** The signature of a layout: each post's counts, whether it stacks beside a building, its lines and where its harriers face. */
+/** The signature of a layout: each post's counts, whether it stacks beside a building, and its lines. */
 const signature = (c: Map<string, Record<Caste, number>>, state: GameState, aim: Aims): string =>
   [...c]
     .map(([k, v]) => {
-      const lines = (aim.lines.get(k) ?? []).map((l) => `${l.to}=${l.soldiers}+${l.champions}`).join(',');
-      const harry = aim.harry.get(k);
-      return `${k}:${[...CASTES, 'harrier' as const].map((caste) => v[caste]).join('/')}${beside(state, k) ? 'b' : ''}@${lines}>${harry ? `${harry.x.toFixed(2)},${harry.y.toFixed(2)}` : ''}`;
+      const lines = (aim.lines.get(k) ?? []).map((l) => `${l.to}=${l.soldiers}`).join(',');
+      return `${k}:${CASTES.map((caste) => v[caste]).join('/')}${beside(state, k) ? 'b' : ''}@${lines}`;
     })
     .join(';');
 
@@ -162,7 +149,7 @@ function relay(prev: readonly Mark[], state: GameState, c: Map<string, Record<Ca
     const list = pool.get(`${w.caste}|${w.tier}`) ?? [];
     const i = list.findIndex((m) => m.post === w.post);
     if (i < 0) open.push(w);
-    else kept.push({ ...list.splice(i, 1)[0]!, slot: w.slot, turn: w.turn, size: w.size, edge: w.edge, count: w.count });
+    else kept.push({ ...list.splice(i, 1)[0]!, slot: w.slot, turn: w.turn, size: w.size, edge: w.edge });
   }
   // The rest walk to the nearest post that wants their kind.
   const left: Want[] = [];
@@ -171,7 +158,7 @@ function relay(prev: readonly Mark[], state: GameState, c: Map<string, Record<Ca
     let best = -1;
     for (let i = 0; i < list.length; i++) if (best < 0 || distance(list[i]!.cell, w.post) < distance(list[best]!.cell, w.post)) best = i;
     if (best < 0) left.push(w);
-    else kept.push({ ...list.splice(best, 1)[0]!, post: w.post, slot: w.slot, turn: w.turn, size: w.size, edge: w.edge, count: w.count });
+    else kept.push({ ...list.splice(best, 1)[0]!, post: w.post, slot: w.slot, turn: w.turn, size: w.size, edge: w.edge });
   }
   // Coins changed: a new mark takes the place of the nearest removed one of its caste, else appears at the Heart.
   const gone = [...pool.values()].flat();
@@ -179,8 +166,8 @@ function relay(prev: readonly Mark[], state: GameState, c: Map<string, Record<Ca
     const from = gone.filter((g) => g.caste === w.caste).sort((a, b) => distance(a.cell, w.post) - distance(b.cell, w.post))[0];
     kept.push(
       from
-        ? { ...from, id: next++, tier: w.tier, post: w.post, slot: w.slot, turn: w.turn, size: w.size, edge: w.edge, count: w.count }
-        : { id: next++, caste: w.caste, tier: w.tier, post: w.post, cell: HEART, path: [], progress: 0, slot: w.slot, off: { x: 0, y: 0 }, turn: w.turn, size: w.size, edge: w.edge, count: w.count },
+        ? { ...from, id: next++, tier: w.tier, post: w.post, slot: w.slot, turn: w.turn, size: w.size, edge: w.edge }
+        : { id: next++, caste: w.caste, tier: w.tier, post: w.post, cell: HEART, path: [], progress: 0, slot: w.slot, off: { x: 0, y: 0 }, turn: w.turn, size: w.size, edge: w.edge },
     );
   }
   return { marks: kept, next };

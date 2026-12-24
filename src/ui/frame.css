@@ -64,7 +64,7 @@
   text-transform: uppercase;
 }
 
-/* The map's foot: the Inspector's block, and the planet row once a planet grants an option. */
+/* The map's foot: the Inspector's block, and the planet row once a planet has a level. */
 .map-foot {
   min-width: 0;
   display: flex;

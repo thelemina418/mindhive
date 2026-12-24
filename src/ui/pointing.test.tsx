@@ -4,7 +4,7 @@ import { render } from 'preact';
 import { signal } from '@preact/signals';
 import { App, type View } from './App';
 import { inspectorLines } from './inspect';
-import { related, strikePlanOf, strikes, type GameState } from '../engine/engine';
+import { strikePlanOf, strikes, type GameState } from '../engine/engine';
 import { weightOf } from './Arrows';
 import { crafted } from '../engine/ground.test-helper';
 import { acted } from '../engine/cadence.test-helper';
@@ -13,14 +13,11 @@ import { inspectorText } from './inspector.test-helper';
 /**
  * Pointing previews (philosophy, Look: pointing previews; DESIGN.md, The
  * Pointing Rule; #302): a mouse pointed at a cell previews it in the
- * Inspector, lifts it, lightly marks what its building acts on and draws
- * its strike in arrows (ADR 0025); a click pins it.
+ * Inspector, rings it and draws its strike in arrows (ADR 0025); a click pins it.
  */
 
 // A new game's hive with 2,0 (a ×8 deposit) and 2,-1 taken, and 60 bees: a front with soldiers striking.
 const ground = crafted({ '2,0': { side: 'hive' }, '2,-1': { side: 'hive' } }, 60, 'lilith');
-/** `ground` with 2,0 and 2,-1, held beside 1,0, made deposits by hand. */
-const deposits = crafted({ '2,0': { side: 'hive', yield: 4 }, '2,-1': { side: 'hive', yield: 8 } }, 60, 'lilith');
 // Propylaia's ground at the start with 60 bees: Lilith's cold front can't be struck, hers can (#341).
 const striking = crafted({}, 60, 'propylaia');
 const seen = (s: GameState): GameState => acted(s, { type: 'seeOpening', at: 0 });
@@ -41,7 +38,6 @@ const cell = (root: Element, key: string) => root.querySelector<SVGElement>(`svg
 const lines = (root: Element) => inspectorText(root) ?? [];
 const ringed = (root: Element) => [...root.querySelectorAll('svg.map .pointed')].map((g) => g.getAttribute('data-pointed'));
 const arrows = (root: Element) => [...root.querySelectorAll('svg.map .arrows [data-arrow]')].map((g) => g.getAttribute('data-arrow')).sort();
-const marked = (root: Element) => [...root.querySelectorAll('svg.map .related [data-related]')].map((g) => g.getAttribute('data-related')).sort();
 async function point(el: Element, pointerType = 'mouse') {
   el.dispatchEvent(new PointerEvent('pointerenter', { pointerType, bubbles: false }));
   await settle();
@@ -103,15 +99,6 @@ describe('pointing at a cell with a mouse (#302)', () => {
     expect(ringed(root)).toEqual([]);
   });
 
-  it('rings the held deposits beside a nectary, more lightly', async () => {
-    const s = { ...deposits, buildings: { '1,0': 'nectary' as const } };
-    const { root } = draw(s);
-    await point(cell(root, '1,0'));
-    expect(marked(root)).toEqual(related(seen(s), '1,0').sort());
-    expect(marked(root)).toEqual(['2,-1', '2,0']);
-    expect(root.querySelectorAll('svg.map .related .pencil.light')).toHaveLength(2);
-  });
-
   it('draws an arrow across each edge striking a cell of hers, heavier for more soldiers, and no ring on the cells that strike it (ADR 0025)', async () => {
     const { root } = draw(striking);
     // 1,1 is struck across both its edges, from 0,1 and 1,0 (#341).
@@ -120,7 +107,6 @@ describe('pointing at a cell with a mouse (#302)', () => {
     expect(arrows(root)).toEqual([]);
     await point(cell(root, hers));
     expect(arrows(root)).toEqual(['0,1>1,1', '1,0>1,1']);
-    expect(marked(root)).toEqual([]);
     // Pointing at a cell of the hive's draws its arrows out.
     await point(cell(root, '0,1'));
     expect(arrows(root)).toContain('0,1>1,1');
@@ -187,13 +173,5 @@ describe('a tap on touch (#302)', () => {
     expect(lines(root)).toEqual(inspectorLines(seen(ground), '2,0'));
     expect(cell(root, '2,0').querySelector('.picked')).not.toBeNull();
     expect(ringed(root)).toEqual([]);
-  });
-
-  it('marks what the selected cell acts on, as the pointed one would', async () => {
-    const s = { ...deposits, buildings: { '1,0': 'nectary' as const } };
-    const { root } = draw(s);
-    await click(cell(root, '1,0'));
-    expect(marked(root)).toEqual(['2,-1', '2,0']);
-    expect(marked(root)).toEqual(related(seen(s), '1,0').sort());
   });
 });

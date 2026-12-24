@@ -379,11 +379,6 @@
   white-space: nowrap;
 }
 
-/* A planet whose blessing Somnium picks (spec 06, The spheres' virtues): a line over it, which takes no room, so the row keeps its one line. */
-.planet-row .planet[data-dream] {
-  text-decoration: overline;
-}
-
 .planet-row .planet[data-habit]::before {
   content: '';
   display: inline-block;

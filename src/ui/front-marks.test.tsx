@@ -10,8 +10,8 @@ import { broodOf } from '../engine/ground.test-helper';
 /**
  * The strike across edges as the map marks it (`DESIGN.md`,
  * the map; #341, #367): soldiers striking against how many may on an edge
- * that is not full, her demons each by a mark of its own, the soldiers that
- * harry as hollow darts across the edge, and no word over any cell.
+ * that is not full, her demons each by a mark of its own, and no word over any
+ * cell.
  */
 
 function draw(state: GameState) {
@@ -72,21 +72,5 @@ describe('the strike on the map (#341, #367)', () => {
     expect(new Set(['malphas', 'bael', 'buer'].map(drawn)).size).toBe(3);
     expect(drawn('malphas')).toBe('polygon.block');
     expect(drawn('buer')).toBe('path.cross circle.dotted');
-  });
-
-  it('stands the soldiers that harry across the edge of the cell the aim points at, hollow', () => {
-    // 100 bees: 4 builders, round(40% × 96) = 38 soldiers; the front's room is 28, so 10 harry 1,1, the lead.
-    const s = initialState(3);
-    const root = draw({ ...s, hive: { ...s.hive, brood: 100, builders: 4, nurses: 0 } });
-    const harriers = [...root.querySelectorAll<SVGGElement>('svg.map .bee.harrier')];
-    // Ten, as one large dart.
-    expect(harriers.map((h) => h.getAttribute('class'))).toEqual(['bee harrier t10']);
-    // Filled with the ground it stands over, never with paint: hollow.
-    expect(harriers[0]!.getAttribute('style')).toContain('fill');
-    const lead = root.querySelector<SVGGElement>('svg.map [data-cell="1,1"]')!;
-    const centre = /translate\(([-\d.]+) ([-\d.]+)\)/.exec(lead.getAttribute('transform')!)!.slice(1).map(Number);
-    // It stands inside the lead cell, by its edge.
-    expect(Math.hypot(Number(harriers[0]!.dataset.x) - centre[0]!, Number(harriers[0]!.dataset.y) - centre[1]!)).toBeLessThan(8.66);
-    expect(root.querySelector('svg.map [data-harried]')).toBeNull();
   });
 });

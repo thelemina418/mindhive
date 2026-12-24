@@ -7,7 +7,7 @@
  * Every cell keeps the same places: drops at its head, its own mark in the
  * middle, its number below that, pips at its foot.
  */
-import { PLANET_SYMBOL, type BuildingKind, type Talisman, type Yield } from '../engine/engine';
+import { type BuildingKind, type Yield } from '../engine/engine';
 import { R } from './geometry';
 import type { Caste, Tier } from './marks';
 
@@ -60,8 +60,6 @@ const MARKS: Readonly<Record<BuildingKind, { lines: string; dot?: { x: number; y
   armoury: { lines: 'M0 -3.2L1.1 2.3H-1.1ZM-2.2 0.2H2.2' },
   // A candle and its flame.
   chandlery: { lines: 'M-1.1 -0.5H1.1V2.4H-1.1ZM0 -3.3C0.9 -2.3 0.6 -1.6 0 -1.4C-0.6 -1.6 -0.9 -2.3 0 -3.3Z' },
-  // A drop of nectar.
-  nectary: { lines: 'M0 -3.2C1.4 -1.1 2 0 2 0.6A2 2 0 0 1 -2 0.6C-2 0 -1.4 -1.1 0 -3.2Z' },
 };
 
 /* ---------- A deposit's comb (spec 04, Combs and propolis): a piece of honeycomb, three cells holding the deposit's honey, its level in bars under it as a building's. ---------- */
@@ -196,50 +194,28 @@ export function Pips({ level, next = null }: { level: number; next?: number | nu
   );
 }
 
-/* ---------- Bee marks: caste by shape; small for one, large for ten; a ring round a small one for five, a broken ring round a large one for fifty, a whole ring for a hundred (#418). The champions are one star, their number beside it. ---------- */
+/* ---------- Bee marks: caste by shape; small for one, large for ten; a ring round a small one for five, a broken ring round a large one for fifty, a whole ring for a hundred (#418). ---------- */
 
 const SIZE: Readonly<Record<Tier, number>> = { 1: 0.72, 5: 0.72, 10: 1.25, 50: 1.25, 100: 1.25 };
 /** The ring round a fifty and a hundred, and round a five. */
 const RING = 2.3;
 const RING_FIVE = 1.3;
-/** Where a counted star stands left of its mark's middle, and where its number starts. */
-const STAR_AT = -1.4;
-const COUNT_AT = 0.4;
-
-const star = (r: number): string =>
-  Array.from({ length: 10 }, (_, i) => {
-    const a = -Math.PI / 2 + (i * Math.PI) / 5;
-    const k = i % 2 ? r * 0.45 : r;
-    return `${f2(k * Math.cos(a))},${f2(k * Math.sin(a))}`;
-  }).join(' ');
-
 /** A caste's figure at size `s`: a worker's is a dot (null). */
 function shape(caste: Caste, s: number): string | null {
   // A dart, pointing where it strikes (the mark is turned to face it).
-  if (caste === 'soldier' || caste === 'harrier') return `${f2(-s)},${f2(-s * 1.1)} ${f2(s * 1.3)},0 ${f2(-s)},${f2(s * 1.1)}`;
+  if (caste === 'soldier') return `${f2(-s)},${f2(-s * 1.1)} ${f2(s * 1.3)},0 ${f2(-s)},${f2(s * 1.1)}`;
   if (caste === 'builder') return `0,${f2(-s * 1.25)} ${f2(s * 1.25)},0 0,${f2(s * 1.25)} ${f2(-s * 1.25)},0`;
   if (caste === 'nurse') return `${f2(-s)},${f2(-s)} ${f2(s)},${f2(-s)} ${f2(s)},${f2(s)} ${f2(-s)},${f2(s)}`;
-  if (caste === 'champion') return star(1.5);
   return null;
 }
 
-/** One mark's figure round the origin; a dart is turned `turn` degrees, to face where it strikes. The champions' star with `count` over one stands left, its number at its right. */
-export function BeeFigure({ caste, tier, turn = 0, count = 1 }: { caste: Caste; tier: Tier; turn?: number; count?: number }) {
+/** One mark's figure round the origin; a dart is turned `turn` degrees, to face where it strikes. */
+export function BeeFigure({ caste, tier, turn = 0 }: { caste: Caste; tier: Tier; turn?: number }) {
   const s = SIZE[tier];
   const pts = shape(caste, s);
-  const dart = caste === 'soldier' || caste === 'harrier';
-  if (caste === 'champion' && count > 1)
-    return (
-      <>
-        <polygon class="paint" points={pts!} transform={`translate(${STAR_AT} 0)`} />
-        <text class="count" x={COUNT_AT} y={0} dominant-baseline="central">
-          {count}
-        </text>
-      </>
-    );
   return (
     <>
-      {pts ? <polygon class="paint" points={pts} transform={!dart || turn === 0 ? undefined : `rotate(${turn.toFixed(1)})`} /> : <circle class="paint" r={s} />}
+      {pts ? <polygon class="paint" points={pts} transform={caste !== 'soldier' || turn === 0 ? undefined : `rotate(${turn.toFixed(1)})`} /> : <circle class="paint" r={s} />}
       {tier === 5 && <circle class="hundred five" r={RING_FIVE} />}
       {tier === 50 && <circle class="hundred fifty" r={RING} />}
       {tier === 100 && <circle class="hundred" r={RING} />}
@@ -290,36 +266,6 @@ export function ShellHeart({ strokes, fallen, alarm = null }: { strokes: readonl
           </g>
         )}
       </g>
-    </g>
-  );
-}
-
-/* ---------- Talismans (spec 07, Talismans): each its planet's symbol, a mark in the symbol face and not writing, in a column at the cell's left, clear of its middle mark and its number. ---------- */
-
-const TALISMAN_X = -5.6;
-const TALISMAN_TOP = -2.2;
-const TALISMAN_STEP = 2.6;
-
-/** A 2-point talisman's bar under its symbol, and the ring round a 3-point one (#428, #433): marks, not writing. */
-const BAR = 1.1;
-const TALISMAN_RING = 1.45;
-
-/** The talismans on a cell, a symbol each, top down; a 2-point one barred under its symbol, a 3-point one ringed; past three, the column runs on into the cell's foot. */
-export function Talismans({ talismans }: { talismans: readonly Pick<Talisman, 'planet' | 'points'>[] }) {
-  return (
-    <g class="talismans" aria-hidden="true">
-      {talismans.map(({ planet, points }, i) => {
-        const y = TALISMAN_TOP + i * TALISMAN_STEP;
-        return (
-          <g key={i}>
-            <text class="talisman" data-planet={planet} data-points={points} x={TALISMAN_X} y={f2(y)}>
-              {PLANET_SYMBOL[planet]}
-            </text>
-            {points === 2 && <line class="talisman-rule" x1={f2(TALISMAN_X - BAR / 2)} x2={f2(TALISMAN_X + BAR / 2)} y1={f2(y + BAR)} y2={f2(y + BAR)} />}
-            {points === 3 && <circle class="talisman-rule" cx={TALISMAN_X} cy={f2(y)} r={TALISMAN_RING} />}
-          </g>
-        );
-      })}
     </g>
   );
 }

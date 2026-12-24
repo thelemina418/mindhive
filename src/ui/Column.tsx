@@ -2,13 +2,13 @@
  * The hive screen's column (#301, #322; ADR 0024, #368): one fixed column at
  * the right of the map (under it on a phone), holding the tending panel in
  * four groups, in this order: `Bees` (the caste mix), `Front` (the aim, with the
- * beeline in it, champions, and her alarm and the walls to keep once she
+ * beeline in it, and her alarm and the walls to keep once she
  * sends husks), `Build` (the propolis, the kinds, the order builders build
  * up in) and `Strength`, each under a rule and a caption; at its foot the
  * Swarm line, where the next swarm goes, with Swarm once any shell has
  * fallen and the royal jelly beside it once any is held. Bees and Front open the
  * panel; Build and Strength, and the controls within a group (the nurses'
- * rows, the champions' line, the wax rows), show once the page has disclosed
+ * rows, the wax rows), show once the page has disclosed
  * them (`disclose`, #346), each in its place in the order, so nothing appears
  * twice or moves after (philosophy, Disclosure). No group collapses, and at
  * 1280×800 an ordinary tending needs no scrolling. While a focus session or a breather runs
@@ -59,7 +59,7 @@ export function Column({ state: s, dispatch, now, armed, disclosed, pointing, se
   const cell = selected?.value ?? null;
   const groups: Record<Group, () => preact.JSX.Element | null> = {
     bees: () => <Bees {...props} nursing={disclosed.has('nurses')} />,
-    front: () => <Front {...props} champions={disclosed.has('champions')} wax={disclosed.has('wax')} />,
+    front: () => <Front {...props} wax={disclosed.has('wax')} />,
     build: () => (disclosed.has('buildings') ? <Build {...props} armed={armed} selected={cell} /> : null),
     strength: () => (disclosed.has('strength') ? <Strength {...props} /> : null),
   };

@@ -48,7 +48,7 @@ button:disabled .honey-mark polygon {
   fill: none;
 }
 
-/* A measure of propolis: a dot, a planet's a diamond; outlined while free, filled once spent. */
+/* A measure of propolis: a dot; outlined while free, filled once spent. */
 .point {
   flex: 0 1 0.5625rem;
   min-width: 0.25rem;
@@ -56,14 +56,14 @@ button:disabled .honey-mark polygon {
   overflow: visible;
 }
 
-.point :is(circle, path) {
+.point circle {
   fill: none;
   stroke: currentColor;
   stroke-width: 1.4;
   stroke-linejoin: round;
 }
 
-.point[data-spent] :is(circle, path) {
+.point[data-spent] circle {
   fill: currentColor;
 }
 

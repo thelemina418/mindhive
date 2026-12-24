@@ -48,7 +48,7 @@ describe('the sheet’s colours (ADR 0024; #366)', () => {
     for (const same of ['honey', 'nurse', 'on-honey', 'on-her']) expect(tokens.get(same)!.light, same).toBe(tokens.get(same)!.dark);
   });
 
-  it('fills each caste’s bar and mix segment, and its mark, with its own hue, no texture but the champions’ dots (#412)', () => {
+  it('fills each caste’s bar and mix segment, and its mark, with its own hue, no texture (#412)', () => {
     const rows = css('mark-rows.css').replace(/\/\*[\s\S]*?\*\//g, '');
     const marks = css('panels.css').replace(/\/\*[\s\S]*?\*\//g, '');
     for (const [caste, mark, fill] of [['soldiers', 'soldier', 'paint'], ['workers', 'worker', 'honey'], ['nurses', 'nurse', 'nurse'], ['builders', 'builder', 'builder']] as const) {
@@ -56,7 +56,7 @@ describe('the sheet’s colours (ADR 0024; #366)', () => {
       if (mark !== 'soldier') expect(marks, mark).toMatch(new RegExp(`\\.caste-mark\\[data-caste='${mark}'\\] \\{\\s*fill: var\\(--${fill}\\);\\s*\\}`));
     }
     expect(marks).toMatch(/\.caste-mark \{[^}]*fill: var\(--paint\);/);
-    expect(rows.match(/gradient\(/g)).toHaveLength(1);
+    expect(rows).not.toMatch(/gradient\(/);
   });
 
   it('follows the system’s setting unless a sheet is picked', () => {
@@ -146,7 +146,7 @@ describe('the sheet’s colours (ADR 0024; #366)', () => {
 });
 
 describe('no colour or face of the old look is left (ADR 0024; #366)', () => {
-  const sheets = ['style.css', 'controls.css', 'fonts.css', 'layout.css', 'frame.css', 'inspector.css', 'map.css', 'talismans.css', 'beeline.css', 'map-bees.css', 'map-motion.css', 'panels.css', 'mark-rows.css', 'mark-ticks.css', 'session-view.css', 'buildings.css', 'tree.css', 'session.css', 'begin.css', 'session-strip.css', 'report.css', 'almanac.css', 'almanac-marks.css', 'habits.css', 'dayview.css', 'grimoire.css'];
+  const sheets = ['style.css', 'controls.css', 'fonts.css', 'layout.css', 'frame.css', 'inspector.css', 'map.css', 'beeline.css', 'map-bees.css', 'map-motion.css', 'panels.css', 'mark-rows.css', 'mark-ticks.css', 'session-view.css', 'buildings.css', 'tree.css', 'session.css', 'begin.css', 'session-strip.css', 'report.css', 'almanac.css', 'almanac-marks.css', 'habits.css', 'dayview.css', 'grimoire.css'];
 
   it('every stylesheet the page loads is one of these', () => {
     const loaded = [...readFileSync(join(import.meta.dirname, '../main.tsx'), 'utf8').matchAll(/^import '\.\/ui\/([\w-]+\.css)';$/gm)].map((m) => m[1]!);

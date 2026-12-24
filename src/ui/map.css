@@ -42,7 +42,6 @@
 .map .pointed,
 .map .linked,
 .map .focused,
-.map .related,
 .map .arrows,
 .map .bees {
   pointer-events: none;
@@ -337,7 +336,7 @@
   stroke-width: 0.72;
 }
 
-/* Pointed at: a loose pencil ring; lighter round a cell the Inspector's cell acts on. */
+/* Pointed at: a loose pencil ring. */
 :is(.map, .map-key) .pencil :is(ellipse, path) {
   fill: none;
   stroke-linecap: round;
@@ -352,14 +351,6 @@
 :is(.map, .map-key) .pencil .line {
   stroke: var(--pencil);
   stroke-width: 0.34;
-}
-
-:is(.map, .map-key) .pencil.light .case {
-  stroke-width: 0.6;
-}
-
-:is(.map, .map-key) .pencil.light .line {
-  stroke-width: 0.2;
 }
 
 /* Keyboard focus on a cell: a heavy straight outline set off from it, in place of the browser's box. Never the pencil ring. */

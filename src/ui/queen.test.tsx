@@ -67,20 +67,17 @@ afterEach(() => {
 });
 
 describe('the Queen powers on the Tree (spec 06, Between shells)', () => {
-  it('lists the threshold’s three powers as name · level · effect, each first level’s button carrying the same price, then Temenos at its own, each read at an attempt’s start saying so', async () => {
+  it('lists the threshold’s three powers as name · level · effect, each first level’s button carrying the same price, each read at an attempt’s start saying so', async () => {
     const app = await onTree();
     // 12 bees, × 1.5 = 18. 160 honey, + 500 = 660. Hatching 1/300 bees/s is 12 an hour; × 1.25 = 15.
     expect(rows(group(app.root, 'Queen powers'))).toEqual([
       { readout: 'Fecund · 0 · starting brood ×1.5 · 12 → 18 · from the next attempt', button: '5 jelly' },
       { readout: 'Viaticum · 0 · +500 honey to start · 160 → 660 · from the next attempt', button: '5 jelly' },
       { readout: 'Quickening · 0 · hatching ×1.25 · 12 → 15/h', button: '5 jelly' },
-      // No kit packed: none of it to arrive at level 2.
-      { readout: 'Temenos · 0 · the kit at level 2 · 0 → 0 · from the next attempt', button: '20 jelly' },
     ]);
-    // 10 jelly: every first level is within reach, Temenos not.
+    // 10 jelly: every first level is within reach.
     expect(buttonNamed(app.root, 'Fecund, next level, 5 jelly')?.disabled).toBe(false);
     expect(buttonNamed(app.root, 'Quickening, next level, 5 jelly')?.disabled).toBe(false);
-    expect(buttonNamed(app.root, 'Temenos, next level, 20 jelly')?.disabled).toBe(true);
   });
 
   it('spends the jelly shown on the ledger and raises the power’s row', async () => {

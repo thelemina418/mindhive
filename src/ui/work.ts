@@ -2,11 +2,10 @@
  * Who is at work on the map, and the slow wave they move in (ADR 0026). While
  * a focus session or a breather runs, the hive plays, and every bee at its
  * post that is doing something moves in one continuous, slow, sine-like
- * motion: a soldier in a line, or a harrier, leans across its edge and
- * back, each a beat after the one beside it, so the line ripples; a builder
+ * motion: a soldier in a line leans across its edge and back, each a beat after the one beside it, so the line ripples; a builder
  * bobs on its cell; a worker making honey and a nurse while bees hatch swell
  * and settle, phased by where they stand, so the hive's workers roll in one
- * long wave across the map. Champions stand over the line and keep still. Bees that are doing nothing, bees travelling between
+ * long wave across the map. Bees that are doing nothing, bees travelling between
  * posts, the whole map in tending, and the whole map once
  * the shell's heart is taken (the hive settles, #400), are still; a pause
  * holds every motion where it is. Pure.
@@ -38,7 +37,6 @@ export type Motion = 'lean' | 'bob' | 'swell';
 /** The motion of a mark's bees, or null while they do nothing: at their post, at work. */
 export function motionOf(work: Work | null, m: { readonly caste: string; readonly post: string; readonly edge: string | null; readonly path: readonly string[] }): Motion | null {
   if (work === null || m.path.length > 0) return null;
-  if (m.caste === 'harrier') return 'lean';
   if (m.caste === 'soldier') return m.edge === null ? null : 'lean';
   if (m.caste === 'builder') return work.built.has(m.post) ? 'bob' : null;
   if (m.caste === 'worker') return work.made.has(m.post) ? 'swell' : null;
@@ -53,10 +51,9 @@ export const STAGGER = 0.45;
 /** How far a wave runs across the map in one period, map units (a cell is 20 across), for the motions phased by place. */
 const WAVELENGTH = { bob: 40, swell: 90 } as const;
 
-/** A mark as the line ranking needs it: its identity, where it stands, its post, and the cell it strikes (null for a harrier, whose line is the edge it harries). */
+/** A mark as the line ranking needs it: its identity, where it stands, its post, and the cell it strikes from a line (null anywhere else). */
 interface Placed {
   readonly id: number;
-  readonly caste: string;
   readonly post: string;
   readonly edge: string | null;
   readonly turn: number;
@@ -66,15 +63,14 @@ interface Placed {
 
 /**
  * Each line's marks by their place along it (across the way they face), 0
- * at one end: the soldiers striking one edge from one cell, and a post's
- * harriers. Keyed by mark identity.
+ * at one end: the soldiers striking one edge from one cell. Keyed by mark identity.
  */
 export function lineRanks(marks: readonly Placed[]): ReadonlyMap<number, number> {
   const lines = new Map<string, { id: number; along: number }[]>();
   for (const m of marks) {
-    if (m.caste !== 'soldier' && m.caste !== 'harrier') continue;
+    if (m.edge === null) continue;
     const a = (m.turn * Math.PI) / 180;
-    const key = `${m.post}>${m.edge ?? 'harry'}`;
+    const key = `${m.post}>${m.edge}`;
     const line = lines.get(key) ?? [];
     line.push({ id: m.id, along: -m.x * Math.sin(a) + m.y * Math.cos(a) });
     lines.set(key, line);
