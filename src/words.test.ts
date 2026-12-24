@@ -26,7 +26,7 @@ const READS_BUILT = new Set(['src/save/built-import.ts', 'src/save/built-import.
  * Files that read a save from before ADR 0020 renamed the threshold shell
  * Propylaia, so name her by her old id: the migration and its test.
  */
-const READS_OLD_THRESHOLD = new Set(['src/save/migrations.ts', 'src/save/propylaia-save.test.ts']);
+const READS_OLD_THRESHOLD = new Set(['src/save/propylaia-migration.ts', 'src/save/propylaia-save.test.ts']);
 
 /**
  * Files that read a save from before #442 renamed the allowance propolis, so
@@ -59,6 +59,12 @@ const READS_OLD_ELITE = new Set(['src/save/demons-migration.ts', 'src/save/demon
 const READS_OLD_RALLY = new Set(['src/save/migrations.ts', 'src/save/beeline-migration.ts', 'src/save/beeline-save.test.ts', 'src/save/aim-save.test.ts', 'src/save/kinds-save.test.ts', 'src/words.test.ts']);
 
 /**
+ * Files that read a save from before #474 took out the layers the deeper hive
+ * cuts, so name them: the migrations, the tests of those saves, and this test.
+ */
+const READS_OLD_LAYERS = new Set(['src/save/migrations.ts', 'src/save/cut-migration.ts', 'src/save/cut-save.test.ts', 'src/save/kinds-save.test.ts', 'src/save/tended-hive-save.test.ts', 'src/words.test.ts']);
+
+/**
  * Words of the built glossary the rewrite's does not define, whole words in
  * any case, each with its plurals and derived forms. `Sigil` is the
  * rewrite's again (GLOSSARY.md: a shell's own mark), so it is no longer cut.
@@ -68,8 +74,13 @@ const READS_OLD_RALLY = new Set(['src/save/migrations.ts', 'src/save/beeline-mig
  * Unwalled the vow Vigil replaced (#419, built by #444), and the elite and
  * its kinds stout and mending, now demons, Malphas and Buer (#424, built by
  * #454), and the rally marker the beeline replaced (#452, built by #455).
+ * The last are the layers spec 09 cuts (built by #474): talismans, the
+ * nectary, champions and harrying, blessings, Temenos, every virtue but
+ * Regnum, and the letters of the paths. A path, an option and a kit have
+ * plain uses in code, so those words are not cut; nor are the letters that
+ * are also names or words of their own.
  */
-const CUT = /^(glyphs?|qi|routes?|routing|tints?|tinted|zodiacs?|zodiacal|decans?|dignity|dignities|arcs?|sanctums?|stones?|naamah|allowances?|bivouacs?|tributes?|unwalled|elites?|stout|mending|rally|rallies|rallied)$/i;
+const CUT = /^(glyphs?|qi|routes?|routing|tints?|tinted|zodiacs?|zodiacal|decans?|dignity|dignities|arcs?|sanctums?|stones?|naamah|allowances?|bivouacs?|tributes?|unwalled|elites?|stout|mending|rally|rallies|rallied|talismans?|nectary|nectaries|champions?|championed|harry|harries|harried|harriers?|harrying|blessings?|blessed|blesses|temenos|somnium|silentium|ubertas|claritas|fortitudo|largitas|constantia|sapientia|qoph|tzaddi|samekh|lamed|kaph|cheth|daleth|gimel)$/i;
 
 /**
  * The deed spec 01 names: what the built save had made, kept for chunk 08's
@@ -115,7 +126,7 @@ describe('no retired building kind (#342: the fort and the spur)', () => {
 });
 
 describe('no word of a cut system', () => {
-  const files = [...sources('src'), ...sources('scripts'), 'index.html'].filter((f) => !READS_BUILT.has(f) && !READS_OLD_THRESHOLD.has(f) && !READS_OLD_ALLOWANCE.has(f) && !READS_OLD_PAUSE.has(f) && !READS_OLD_VIGIL.has(f) && !READS_OLD_ELITE.has(f) && !READS_OLD_RALLY.has(f));
+  const files = [...sources('src'), ...sources('scripts'), 'index.html'].filter((f) => !READS_BUILT.has(f) && !READS_OLD_THRESHOLD.has(f) && !READS_OLD_ALLOWANCE.has(f) && !READS_OLD_PAUSE.has(f) && !READS_OLD_VIGIL.has(f) && !READS_OLD_ELITE.has(f) && !READS_OLD_RALLY.has(f) && !READS_OLD_LAYERS.has(f));
 
   it('in any file name', () => {
     expect(files.filter((f) => cutWords(f).length)).toEqual([]);
@@ -134,6 +145,7 @@ describe('no word of a cut system', () => {
     expect(cutWords("isUnwalled(vows); 'Take Unwalled'; walled")).toEqual(['Unwalled', 'Unwalled']);
     expect(cutWords("elitesOf(shell); 'Stout elite'; mendingOf; stoutly")).toEqual(['elites', 'Stout', 'elite', 'mending']);
     expect(cutWords("setRally(state); 'Rally marker'; orders.rally; generally")).toEqual(['Rally', 'Rally', 'rally']);
+    expect(cutWords("placeTalisman(state); 'Nectaries'; hive.champions; harriedBy; pickBlessing; somnium")).toEqual(['Talisman', 'Nectaries', 'champions', 'harried', 'Blessing', 'somnium']);
     expect(cutWords('one hour longer; 24-hour strip; endHours; MILESTONES; milestone; stonesMade; searching; arcane')).toEqual([]);
   });
 });
