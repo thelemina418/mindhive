@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { almanac, dayView, initialState, type GameState, type HistoryEntry } from './engine';
+import { advanceTo, almanac, dayView, initialState, type GameState, type HistoryEntry } from './engine';
+import { acted, habited } from './cadence.test-helper';
 import { chartDays } from './almanac';
 
 /** UTC days, so the tests read no timezone. */
@@ -77,6 +78,24 @@ describe('the Almanac', () => {
     const before = dayView(game(history), utcDay, '2026-12-05');
     expect(before.blocks.map((b) => b.kind)).toEqual(['session', 'breather']);
     expect(before.now).toBeNull();
+  });
+});
+
+describe('the session or breather running now on the day view (#471)', () => {
+  const begun = acted(advanceTo(habited(), 0), { type: 'beginFocus', habit: 'h1', minutes: null, at: 0 });
+
+  it('draws the session from its start to now, growing, with its habit and planet, apart from those ended', () => {
+    const at = (ms: number) => dayView(advanceTo(begun, ms), utcDay, '1970-01-01').blocks;
+    expect(at(5 * 60_000)).toEqual([{ kind: 'running', start: 0, end: 5 * 60_000, habit: 'Writing', planet: 'Moon' }]);
+    expect(at(12 * 60_000)).toMatchObject([{ kind: 'running', end: 12 * 60_000 }]);
+  });
+
+  it('draws a breather the same way with no planet, and neither once it has ended', () => {
+    const min = 60_000;
+    const tended = acted(advanceTo(begun, 15 * min), { type: 'endFocus', at: 15 * min }, { type: 'dismiss', at: 15 * min });
+    expect(dayView(tended, utcDay, '1970-01-01').blocks.map((b) => b.kind)).toEqual(['session']);
+    const resting = advanceTo(acted(tended, { type: 'takeBreather', at: 16 * min }), 17 * min);
+    expect(dayView(resting, utcDay, '1970-01-01').blocks.at(-1)).toEqual({ kind: 'running', start: 16 * min, end: 17 * min, habit: null, planet: null });
   });
 });
 

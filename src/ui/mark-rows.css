@@ -34,7 +34,8 @@
 
 .panel .mark-row {
   display: grid;
-  grid-template-columns: var(--mark-place) var(--name-place) minmax(1.5rem, 1fr) var(--count-place) var(--steps-place);
+  /* A count past its place (five figures and more) takes the room it needs from its own bar (#471), as the champions' price does. */
+  grid-template-columns: var(--mark-place) var(--name-place) minmax(1.5rem, 1fr) minmax(var(--count-place), max-content) var(--steps-place);
   align-items: center;
   column-gap: var(--place-gap);
   height: var(--row);

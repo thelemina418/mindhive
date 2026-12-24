@@ -103,8 +103,9 @@ export function HeartHatching({ grown, hatched, paused = false, risen = false }:
   );
 }
 
-/** What the map remembers of the hatching between frames: the whole bees last seen, and the count the last bee rose at. */
+/** What the map remembers of the hatching between frames: the ground (its map's seed), the whole bees last seen there, and the count the last bee rose at. */
 export interface HatchMemo {
+  readonly ground: number;
   readonly total: number;
   readonly hatched: number | null;
 }
@@ -113,13 +114,16 @@ export interface HatchMemo {
  * The Heart's hatching this frame, from the last frame's `memo`: null while
  * no bee hatches. A bee rises when the whole bees grow while the hive plays
  * (a focus session or a breather) and bees hatch slower than `QUICK`; a
- * count that only changes in tending, or on the map's first frame, raises none.
+ * count that only changes in tending, or on the first frame of a map, a swarm's
+ * new one included (#471), raises none.
  */
-export function hatchingOf(memo: HatchMemo | null, state: GameState): { memo: HatchMemo; hatching: Hatching | null } {
+export function hatchingOf(last: HatchMemo | null, state: GameState): { memo: HatchMemo; hatching: Hatching | null } {
+  const ground = state.map.seed;
+  const memo = last?.ground === ground ? last : null;
   const next = nextBee(state);
   const total = wholeBees(state.hive.brood);
   const playing = state.session.mode === 'focus' || state.session.mode === 'breather';
   const rose = memo !== null && total > memo.total && playing && next !== null && next.each >= QUICK;
   const hatched = rose ? total : (memo?.hatched ?? null);
-  return { memo: { total, hatched }, hatching: next === null ? null : { grown: shownGrown(next), hatched } };
+  return { memo: { ground, total, hatched }, hatching: next === null ? null : { grown: shownGrown(next), hatched } };
 }

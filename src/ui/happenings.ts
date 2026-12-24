@@ -4,8 +4,8 @@
  * for the few seconds it is named under the map. The session line's ticks
  * are the engine's (`sessionTicks`), kept in the save. Found by comparing
  * the map's sides with the last frame's, as the map's flourishes are
- * (`flourish.ts`); what stood at the first frame, or on another shell's
- * ground, stands already. UI state, never saved. Pure: the screen keeps the last answer.
+ * (`flourish.ts`); what stood at the first frame, or on other
+ * ground (another shell's, or a fresh start on the same one; #471), stands already. UI state, never saved. Pure: the screen keeps the last answer.
  */
 import { elapsedSeconds, demonsOf, HEART, heartOf, shellOf, type GameState, type Side } from '../engine/engine';
 
@@ -18,7 +18,8 @@ export interface Named {
 }
 
 export interface Happenings {
-  readonly shell: string;
+  /** The ground compared: its map's seed. */
+  readonly ground: number;
   readonly sides: Readonly<Record<string, Side>>;
   readonly named: Named | null;
   readonly next: number;
@@ -44,8 +45,8 @@ const sidesOf = (state: GameState): Record<string, Side> => Object.fromEntries(O
 
 /** The happenings at wall time `now` (ms), after `last` (null at the first frame). */
 export function happen(last: Happenings | null, state: GameState, now: number): Happenings {
-  const shell = shellOf(state).id;
-  if (last === null || last.shell !== shell) return { shell, sides: sidesOf(state), named: null, next: last?.next ?? 0 };
+  const ground = state.map.seed;
+  if (last === null || last.ground !== ground) return { ground, sides: sidesOf(state), named: null, next: last?.next ?? 0 };
   let { named, next } = last;
   let changed = false;
   if (named !== null && now - named.since >= NAMED_MS) [named, changed] = [null, true];
@@ -61,7 +62,7 @@ export function happen(last: Happenings | null, state: GameState, now: number): 
     if (what !== null) named = { id: next++, won, text: `${won ? 'Took' : 'Lost'} ${what}`, since: now };
   }
   if (!turned && !changed) return last;
-  return { shell, sides: turned ? sidesOf(state) : last.sides, named, next };
+  return { ground, sides: turned ? sidesOf(state) : last.sides, named, next };
 }
 
 /** The seconds the session's line is ruled over, for placing a tick: a planned session's plan, or its running time once that is past it; an untimed session's running time, to the next half hour; a breather's length. */

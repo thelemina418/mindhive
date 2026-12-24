@@ -34,8 +34,9 @@ export interface Mark {
   readonly count: number;
 }
 
-/** The marks at time `at` (seconds), the next identity to hand out, and the counts they were laid out for. */
+/** The marks at time `at` (seconds), the ground they stand on (its map's seed), the next identity to hand out, and the counts they were laid out for. */
 export interface Swarm {
+  readonly ground: number;
   readonly at: number;
   readonly next: number;
   readonly sig: string;
@@ -193,16 +194,17 @@ const MAX_STEP = 0.5;
 /** How fast a mark eases into its place in the stack, per second. */
 const EASE = 5;
 
-/** The marks for `state` at `now` (seconds), carried on from `prev`, or set in their places when there is none. */
+/** The marks for `state` at `now` (seconds), carried on from `prev`, or set in their places when there is none, or when it stood on other ground: a swarm lays out a new map, and a mark of the old one could find no way over it (#471). */
 export function settle(prev: Swarm | null, state: GameState, now: number): Swarm {
   const shell = shellOf(state);
   const cells = state.map.cells;
   const c = counts(state);
   const aim = aims(state);
   const sig = signature(c, state, aim);
-  if (!prev) {
-    const { marks, next } = relay([], state, c, aim, 0);
-    return { at: now, next, sig, marks: marks.map((m) => ({ ...m, cell: m.post, off: m.slot })) };
+  const ground = state.map.seed;
+  if (!prev || prev.ground !== ground) {
+    const { marks, next } = relay([], state, c, aim, prev?.next ?? 0);
+    return { at: now, ground, next, sig, marks: marks.map((m) => ({ ...m, cell: m.post, off: m.slot })) };
   }
   let { marks, next } = prev;
   if (sig !== prev.sig) ({ marks, next } = relay(prev.marks, state, c, aim, next));
@@ -222,7 +224,7 @@ export function settle(prev: Swarm | null, state: GameState, now: number): Swarm
     const off = { x: m.off.x + (m.slot.x - m.off.x) * ease, y: m.off.y + (m.slot.y - m.off.y) * ease };
     return headFor({ ...m, cell, path, progress, off }, shell, cells);
   });
-  return { at: now, next, sig, marks: moved };
+  return { at: now, ground, next, sig, marks: moved };
 }
 
 /** Where a mark is drawn, in map units: part way across to its next cell, at its place. It never moves but to travel or to settle. */

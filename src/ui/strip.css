@@ -1,0 +1,31 @@
+/* The top strip at the widths where the Goal has no room beside the screens (#471). The rest of the strip is in layout.css, imported before this. */
+
+/* From 1248 px to 1535 px, 1280 among them: the Goal stands over the screens, at the right of the ledger, for beside them the Tree's tab left it no room, and a long run of honey or bees less (#471). */
+@media (min-width: 78rem) and (max-width: 95.99rem) and (min-height: 37.5rem) {
+  .standing {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas:
+      'ledgers goal'
+      'ledgers views';
+    grid-template-rows: minmax(0, 1fr) 1.75rem;
+  }
+
+  .ledgers {
+    grid-area: ledgers;
+  }
+
+  .goal {
+    grid-area: goal;
+  }
+
+  /* Its first letter over the first screen's. */
+  .views {
+    grid-area: views;
+    margin-left: -0.625rem;
+  }
+
+  .views button[aria-pressed='true'] {
+    box-shadow: inset 0 -4px 0 var(--honey);
+  }
+}

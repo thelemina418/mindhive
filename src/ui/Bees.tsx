@@ -24,6 +24,7 @@
  * pointing at it rings its cells.
  */
 import { bees, casteReadout, KEPT, ordersReadout, permits, room, SHARE_STEP, showsNurses, waitsFor, wantOf, type Action, type GameState, type Intent, type Kept, type Want } from '../engine/engine';
+import { D, fmt } from '../engine/num';
 import { Bar, inSession, MarkRow, share, Steps, Tag } from './MarkRow';
 import { CasteMark, type Mark } from './CasteMark';
 import { MixBar } from './MixBar';
@@ -91,8 +92,8 @@ function KeptRow({ s, send, caste, ranked }: { s: GameState; send: (intent: Inte
           </Bar>
         )
       }
-      count={String(count)}
-      of={`/ ${roomFor}`}
+      count={fmt(D(count))}
+      of={`/ ${fmt(D(roomFor))}`}
       steps={<Steps s={s} send={send} fewer={[`Fewer ${caste}`, move(-1)]} more={[`More ${caste}`, move(1)]} />}
     />
   );
@@ -134,7 +135,7 @@ export function Bees({ state: s, dispatch, now, nursing = showsNurses(s) }: Bees
           </Tag>
         }
         bar={<Bar fill={share(b.soldiers, pool)} asked={s.orders.soldiers / 100} notch={share(rooms.use, pool)} tone="soldiers" />}
-        count={String(b.soldiers)}
+        count={fmt(D(b.soldiers))}
         of={`${s.orders.soldiers}%`}
         steps={<Steps s={s} send={send} fewer={['Fewer soldiers', soldierShare(s.orders.soldiers - SHARE_STEP)]} more={['More soldiers', soldierShare(s.orders.soldiers + SHARE_STEP)]} />}
       />
@@ -144,8 +145,8 @@ export function Bees({ state: s, dispatch, now, nursing = showsNurses(s) }: Bees
         mark={<CasteMark mark="worker" />}
         name="Workers"
         bar={<Bar fill={share(b.workers, rooms.workers)} tone="workers" />}
-        count={String(b.workers)}
-        of={`/ ${rooms.workers}`}
+        count={fmt(D(b.workers))}
+        of={`/ ${fmt(D(rooms.workers))}`}
       />
       {KEPT.filter((k) => k === 'builders' || nursing).map((k) => (
         <KeptRow key={k} s={s} send={send} caste={k} ranked={nursing} />

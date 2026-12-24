@@ -6,7 +6,7 @@
  * came), a building raised or lost, a comb raised a level (its workers
  * going into it, spec 04, Combs and propolis), and a shell's heart falling. Each is
  * found by comparing the map with the last frame's, and lasts `FLOURISH_MS`
- * of wall time. What stood at the first frame, or on another shell's ground,
+ * of wall time. What stood at the first frame, or on other ground (another shell's, or a fresh start on the same one; #471),
  * stands already. Pure: the map keeps the last answer. Under reduced motion
  * the CSS draws none of them, so each change is an instant swap.
  */
@@ -49,7 +49,8 @@ export function edgeTo(from: string, to: string): number {
 
 /** What the last frame drew, and the flourishes still running. */
 export interface Flourishes {
-  readonly shell: string;
+  /** The ground drawn: its map's seed. */
+  readonly ground: number;
   readonly sides: Readonly<Record<string, Side>>;
   readonly buildings: Buildings;
   readonly combs: Combs;
@@ -62,14 +63,14 @@ export function flourish(last: Flourishes | null, state: GameState, now: number)
   const shell = shellOf(state);
   const cells = state.map.cells;
   const fresh = (running: readonly Flourish[], next: number): Flourishes => ({
-    shell: shell.id,
+    ground: state.map.seed,
     sides: Object.fromEntries(Object.entries(cells).map(([k, c]) => [k, c.side])),
     buildings: state.buildings,
     combs: combsHeld(state),
     running,
     next,
   });
-  if (last === null || last.shell !== shell.id) return fresh([], last?.next ?? 0);
+  if (last === null || last.ground !== state.map.seed) return fresh([], last?.next ?? 0);
   const running = last.running.filter((f) => now - f.at < FLOURISH_MS);
   let next = last.next;
   const add = (key: string, kind: FlourishKind, edge = -1, building?: BuildingKind) => running.push({ id: next++, key, kind, at: now, edge, ...(building ? { building } : {}) });

@@ -10,7 +10,8 @@
  * has been (`showsJelly`). From a fallen shell it swarms at once. From one
  * still standing it asks once, in one line in its place naming where it
  * flies (`Swarm to Samael · Gamaliel stands · no bounty`), with `Swarm` and `Stay`: the asking is UI state,
- * never saved.
+ * never saved. The same row stands on the Tree, under the scouted shell's
+ * readout (#471), where the jelly already leads the page (`onTree`).
  */
 import { useSignal } from '@preact/signals';
 import { permits, showsJelly, showsSwarm, swarmAsks, swarmLine, type Action, type GameState } from '../engine/engine';
@@ -22,6 +23,8 @@ export interface SwarmProps {
   state: GameState;
   dispatch: (action: Action) => void;
   now: () => number;
+  /** On the Tree: the row without the jelly, which leads that page. */
+  onTree?: boolean;
 }
 
 /** The royal jelly held, `Royal jelly · 12`, once any has been (`showsJelly`): beside Swarm, and over the Tree, where it is spent. */
@@ -36,7 +39,7 @@ export function Jelly({ state }: { state: GameState }) {
   );
 }
 
-export function Swarm({ state: s, dispatch, now }: SwarmProps) {
+export function Swarm({ state: s, dispatch, now, onTree = false }: SwarmProps) {
   const asking = useSignal(false);
   const send = sender(s, dispatch, now);
   const may = permits(s, { type: 'swarm' }) === true;
@@ -58,7 +61,7 @@ export function Swarm({ state: s, dispatch, now }: SwarmProps) {
   }
   return (
     <p class="swarm-row">
-      <Jelly state={s} />
+      {!onTree && <Jelly state={s} />}
       <span class="readout swarm-line">{swarmLine(s)}</span>
       {inSession(s) ? (
         <StandIn class="swarm">Swarm</StandIn>

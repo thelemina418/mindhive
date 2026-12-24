@@ -8,7 +8,9 @@
  * ink, its one button at the right.
  */
 .tree-page {
-  width: min(100%, 30rem);
+  /* Its padding within its width, so a phone's screen holds it whole (#471). */
+  box-sizing: border-box;
+  width: min(100%, 32rem);
   margin: 0 auto;
   padding: 0 1rem 2rem;
 }
@@ -38,6 +40,31 @@
   font-weight: 500;
   line-height: 1;
   letter-spacing: -0.01em;
+}
+
+/*
+ * The Swarm row under the scouted shell's readout (#471): its line and its
+ * asking wrap rather than being cut, in a room of two lines always there, so
+ * scouting, asking and staying move nothing.
+ */
+.tree-group > .swarm-row {
+  box-sizing: border-box;
+  min-height: 2.75rem;
+  margin-top: 0.5rem;
+  padding: 0;
+  border-top: 0;
+}
+
+.tree-group > .swarm-row .readout {
+  flex: 1 1 0;
+  margin: 0;
+  line-height: 1.25rem;
+  white-space: normal;
+  text-wrap: balance;
+}
+
+.tree-group > .swarm-row button {
+  white-space: nowrap;
 }
 
 .tree-group {

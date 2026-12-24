@@ -85,6 +85,25 @@ describe('the map through tending, focus and a breather (#370)', () => {
   });
 });
 
+describe('the time played in this attempt (#471)', () => {
+  const played = (root: Element) => text(root.querySelector('.map-tools > .played'));
+
+  it('stands before Fit on the map’s line from its first minute, in tending and as a session runs, and starts again at a swarm', () => {
+    const app = draw(seen());
+    expect(played(app.root)).toBeUndefined();
+    app.redraw(inFocus(12));
+    expect(played(app.root)).toBe('12 min in Propylaia');
+    expect(app.root.querySelector('.played')?.nextElementSibling?.classList.contains('fit')).toBe(true);
+    const s = tended();
+    app.redraw({ ...s, hive: { ...s.hive, played: 13_140 } });
+    expect(played(app.root)).toBe('3h 39m in Propylaia');
+    // Lilith falls in the session's first second, and the rest of it is played on Gamaliel.
+    const swarmed = acted(advanceTo(lastCell(), 0), { type: 'seeOpening', at: 0 }, { type: 'beginFocus', habit: null, minutes: 25, at: 0 });
+    app.redraw(advanceTo(swarmed, 10 * MIN));
+    expect(played(app.root)).toBe('10 min in Gamaliel');
+  });
+});
+
 describe('a session on the strip (ADR 0025, Focus keeps the panel; #386)', () => {
   it('has the screen’s one clock, with the habit, its planet and the plan once, in the session’s control', () => {
     const app = draw(inFocus(10));

@@ -7492,3 +7492,24 @@ Checks: `npm run measure -- --record` and `-- --layout` passed. Not looked at by
 - **The design docs say beeline**, not rally, in `.impeccable/design.json`.
 
 **Pace after the review fixes** (`npm run test:pace`, seed 0, 3 files, 27 tests, 3:55 wall clock), against #455. The scripted Lilith is unchanged (reference 3:19:10, 4 lost). Every plain-player time moved, since level 4 and 5 honey now follows her prices (cheaper on Propylaia, dearer past Lilith) and demons stay awake: Propylaia 1:25:59 → 1:26:04, Lilith 4:23:16 → 4:10:00, Gamaliel 8:56:37 → 8:40:21, Samael 12:47:00 → 11:55:52, A'arab Zaraq 21:38:34 → 21:05:34, Thagirion 26:26:29 → 25:50:00, Golachab 31:54:39 → 31:40:00, Gha'agsheblah 34:22:55 → 34:20:57, Choronzon 37:55:20 → 37:44:35, Satariel 41:40:00 → 40:44:53, Ghagiel 45:12:59 → 44:32:31, Thaumiel 49:06:35 → 47:49:55, Shell 11 50:50:00 → 50:00:00 (0.66× Thaumiel's). The same 14 tests fail, and every pin is left for #435. `npm run measure -- --record` and `-- --layout` pass.
+
+### #471 Fixes from the playtest through A'arab Zaraq
+
+**Built**
+- **The map starts afresh on new ground** (item 1). `settle` kept the last map's bee marks across a swarm, on cells the hive doesn't hold. What the UI remembers of the map now carries the map's seed (`state.map.seed`, new on every swarm, a fresh start on the same shell included) and is let go when it changes: `Swarm.ground` (`marks.ts`), `Flourishes.ground` (`flourish.ts`), `HatchMemo.ground` (`NextBee.tsx`), the work's key (`ShellMap.tsx`), and `Happenings.ground` (`happenings.ts`). `new-ground.test.ts` swarms in tending, in a session and in a breather, to the next shell and to a fresh start on the same one.
+- **The Swarm row on the Tree** (item 2): `Swarm` with `onTree`, under the scouted shell's readout, its line and its asking as in the tending panel.
+- **Seven-figure numbers** (item 3): counts in the Bees rows, the caste mix and the ledger are written by `fmt`; the panel's count column widens to its number; `Swarm` keeps its words whole; more than twelve points of propolis close up; from 1248 to 1535 px the Goal stands over the screens (`strip.css`), and the narrow layout runs to 1247 px.
+- **What a demon does has a line of its own on its card** (item 4), last and wrapping: `Readout.rule` (`inspect.ts`), `.inspector-rule`.
+- **The Almanac's today** (items 5 and 6): the strip runs over the hours used (`hoursOf`), a breather stands at its real length, and `dayView` gives what runs now as a block of its own (`running`), drawn pale to a heavy edge at the present. In one column the page fills the width.
+- **The time played in the attempt** (item 7): `3h 39m in A'arab Zaraq` on the map's line, before `Fit`.
+- **The Tree on a phone**: its page counted its padding outside its width and ran 32 px past the screen; it now holds.
+
+**Improvised**
+- **The Tree's row leaves out the jelly**, which already leads that page, and wraps in a room of two lines, so the asking is never cut and moves nothing.
+- **A swarm from the Tree stays on the Tree**, the new shell marked as the one attempted.
+- **The played time is `hive.played`**, the count the return report and the front's word use: a breather's seconds count at the rate it plays, so it is the hive's time and not the clock's. It is not shown before the first minute.
+- **Where the line that names what happened lies over the map's line** (narrow windows), the played time drops the shell's name.
+- **What runs now is not counted** in the day's sum until it ends.
+- **`happenings.ts` was not named in the ticket**, but had the same fault: a swarm read every cell's side as changed.
+
+**Pace**: nothing here touches what moves it, and the pace set was not run.
