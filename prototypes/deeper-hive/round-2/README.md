@@ -67,4 +67,28 @@ Falls, and cells lost. `plain` buys evenly with jelly on strike, hatching and ho
 
 ## Verdict
 
-Not played yet.
+Played to the end by the author on 2026-12-24: her heart fell at 3:04, four cells lost. "Continued to feel engaging throughout and already seems like this new design will scale much better throughout the game."
+
+**The question: not yet.** One hold a cell is kept, but the ground did not steer what was bought. The Armoury and the Shrine stayed within one level of each other from the first minute to the last, 10 and 10 at the end.
+
+What the author said:
+
+- **Training wants an order.** Bees were the limit. The choice would have been nurses until full, then the rest evenly. Setting five numbers by hand is awkward.
+- **Show the whole picture, not only this second.** What honey is made and where it goes, and what the hive or a deposit would make once there are bees enough. It may replace the red text on the chandlers' row. Perhaps more for the full game.
+- **Resistance as a rating.** Each kind of damage has one, and her cells come in classes with their own spread of ratings, so both can be tuned.
+- **The deposits list gets long.**
+
+What the log adds (`sim.js` replayed with the same purchases falls at 3:06, so it is a fair stand-in; one order of purchases, so read small differences as noise):
+
+| Training | Falls |
+|---|---|
+| as played | 3:06 |
+| as played, nurses first from 0:25 | 3:02 |
+| everything on "All", never touched | 3:25 |
+| "All", nurses first from 0:25 | 3:23 |
+
+- Changing the numbers at 1:00 (fewer builders, soldiers and chandlers, more melissae) was worth about 20 minutes. Nurses first was worth about 4.
+- Honey now, against what the same ground would make with every full-strength place taken: 60% at 1:00, 60% at 1:35, 72% at 2:10, 88% at 2:45, 95% at the end. Bees are the limit for the first two and a half hours, and the page never said so.
+- From 1:45 on nearly every building was full, so training stopped being a choice.
+- All 14 deposits were held by the end, one row each.
+- A slip in the play log: it wrote "wants -1 chandlers". The hive itself stopped at 0.
