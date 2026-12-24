@@ -13,6 +13,7 @@ const S = { Venus: 0.15, Jupiter: 0.12, Saturn: 0.12 }, EVEN = ['Mars', 'Moon', 
 const STRIKE = { jelly: ['Mars'], shares: { ...S, Mars: 0.4, Moon: 0.05 }, bias: { Mars: 1, Moon: -2 } }, MAGIC = { jelly: ['Moon'], shares: { ...S, Moon: 0.4, Mars: 0.05 }, bias: { Moon: 1, Mars: -2 } };
 const G = ['Venus', 'Sun'], LS = { jelly: ['Mars', ...G], bias: { Mars: 1, Moon: -1 }, shares: { ...S, Mars: 0.35, Moon: 0.12 } }, LM = { jelly: ['Moon', ...G], bias: { Moon: 1, Mars: -1 }, shares: { ...S, Moon: 0.35, Mars: 0.12 } };
 const PLAYERS = {
+  jJMS: { jelly: ['Jupiter', 'Mars', 'Sun'] }, jJMSall: { jelly: ['Jupiter', 'Mars', 'Sun'], shares: {}, priority: 'buildings' }, jMMoS: { jelly: ['Mars', 'Moon', 'Sun'] }, jVMS: { jelly: ['Venus', 'Mars', 'Sun'] }, jVMoS: { jelly: ['Venus', 'Moon', 'Sun'] }, jSaMS: { jelly: ['Saturn', 'Mars', 'Sun'] }, jVJS: { jelly: ['Venus', 'Jupiter', 'Sun'] }, jVMMo: { jelly: ['Venus', 'Mars', 'Moon'] },
   leanS: LS, leanM: LM, leanSHeart: { ...LS, aim: 'heart' }, leanMHeart: { ...LM, aim: 'heart' }, skipM: { ...LS, levers: ['Sun', 'Venus', 'Mars', 'Jupiter', 'Saturn'] }, skipS: { ...LM, levers: ['Sun', 'Venus', 'Jupiter', 'Saturn', 'Moon'] }, evenG: { jelly: ['Mars', 'Moon', 'Sun'] },
   even: { jelly: EVEN }, strike: STRIKE, magic: MAGIC, evenHeart: { jelly: EVEN, aim: 'heart' }, strikeHeart: { ...STRIKE, aim: 'heart' }, magicHeart: { ...MAGIC, aim: 'heart' },
   strikeOnly: { ...STRIKE, levers: ['Sun', 'Venus', 'Mars', 'Jupiter', 'Saturn'] }, magicOnly: { ...MAGIC, levers: ['Sun', 'Venus', 'Jupiter', 'Saturn', 'Moon'] },

@@ -7,6 +7,8 @@
     // A building's level: its bees' work × work^level, room for its bees, how fast it trains, and what the next costs. `level` counts practice's free levels; the price does not.
     level: { work: 1.155, room: 5, roomGrowth: 1.17, train: 20, trainGrowth: 1.2, price: 120, priceGrowth: 3 },
     // Crowding: the first bees at a place work in full, the rest at `rest`. Places: workers to a cell, soldiers to an edge, builders to a cell, chandlers to a cell.
+    // This share of the bees always stays workers: training waits rather than take them.
+    keep: 0.4,
     crowd: { rest: 0.25, workers: 4, soldiers: 4, builders: 2, chandlers: 3, melissae: 6 },
     // A cell's level strengthens what happens on it × cell.gives^level, and takes builders cell.work × cell.growth^level. A cell in the priority is treated as `ahead` levels lower.
     cell: { gives: 1.16, under: 1.07, work: 300, growth: 1.42, ahead: 4 },
@@ -73,6 +75,9 @@
   const priceOf = (s, p, n) => Math.round(T.level.price * Math.pow(T.level.priceGrowth, n == null ? s.levels[p] : n));
   const wantOf = (s, p) => (s.want[p] === 'all' ? roomOf(s, p) : Math.min(s.want[p], roomOf(s, p)));
   const workers = (s) => Math.floor(s.bees) - TRAINERS.reduce((n, p) => n + s.trained[p], 0);
+  // Workers training may still take, and how many of a kind there will be once it has.
+  const spare = (s) => Math.max(0, workers(s) - Math.max(1, Math.ceil(T.keep * Math.floor(s.bees))));
+  const reachOf = (s, p) => Math.min(wantOf(s, p), s.trained[p] + spare(s));
   const crowd = (n, places) => Math.min(n, places) + Math.max(0, n - places) * T.crowd.rest;
   const combAsks = (s, k) => Math.round(T.comb.asks * Math.pow(T.comb.dearer, s.cells[k].comb));
   const jellyPrice = (s, p) => T.jelly.price * Math.pow(T.jelly.growth, s.queen[p]);
@@ -202,11 +207,11 @@
     s.time += dt;
     s.honey += p.rate * dt; t.made += p.rate * dt;
     const was = Math.floor(s.bees); s.bees += p.hatch * dt; t.hatched += Math.floor(s.bees) - was;
-    for (const x of TRAINERS) {
-      const want = wantOf(s, x);
-      if (s.trained[x] > want) s.trained[x] = want;
-      if (s.trained[x] < want && workers(s) > 1) { s.training[x] += dt / trainEvery(s, x); while (s.training[x] >= 1) { s.training[x]--; if (s.trained[x] < want && workers(s) > 1) s.trained[x]++; } } else s.training[x] = 0;
-    }
+    // Each building trains at its own pace, but a free bee goes to the kind furthest behind what is wanted of it, so a quick one can't take them all.
+    for (const x of TRAINERS) { const want = wantOf(s, x); if (s.trained[x] > want) s.trained[x] = want; s.training[x] = s.trained[x] < want ? s.training[x] + dt / trainEvery(s, x) : 0; }
+    const behind = () => TRAINERS.filter((x) => s.trained[x] < wantOf(s, x)).sort((x, y) => s.trained[x] / wantOf(s, x) - s.trained[y] / wantOf(s, y))[0];
+    for (let x = behind(); x && s.training[x] >= 1 && spare(s) > 0; x = behind()) { s.training[x]--; s.trained[x]++; }
+    for (const x of TRAINERS) s.training[x] = Math.min(s.training[x], 1 + dt / trainEvery(s, x));
     for (const k in p.raise) { const c = s.cells[k]; c.work += p.raise[k] * dt; while (c.work >= cellWork(s, k)) { c.work -= cellWork(s, k); c.level++; t.cellLevels++; } }
     // Wax, as far as the honey covers it.
     const pay = p.waxCost > 0 ? Math.min(1, s.honey / (p.waxCost * dt)) : 0;
@@ -263,5 +268,5 @@
   const combGain = (s, k) => { const z = { ...s, bees: s.bees - combAsks(s, k), cells: { ...s.cells, [k]: { ...s.cells[k], comb: s.cells[k].comb + 1 } } }; return plan(z).rate - plan(s).rate; };
   const withLevel = (s, p, n) => ({ ...s, levels: { ...s.levels, [p]: s.levels[p] + n }, at: s.at[p] || p === 'Sun' ? s.at : { ...s.at, [p]: freeCell(s) || HEART } });
 
-  root.DH = { T, LEVERS, PLANETS, TRAINERS, KEYS, QR, NB, GD, DEPTH, TO_HER, HEART, HER, fresh, plan, step, act, held, toHer, alarm, takes, raidEvery, raidSize, waxPrice, freeLevels, free, acts, jellyX, cellX, workX, roomOf, trainEvery, priceOf, wantOf, workers, combAsks, combGain, jellyPrice, built, standing, cellWork, withLevel, nameOf, freeCell, table, through, kindOf };
+  root.DH = { T, LEVERS, PLANETS, TRAINERS, KEYS, QR, NB, GD, DEPTH, TO_HER, HEART, HER, fresh, plan, step, act, held, toHer, alarm, takes, raidEvery, raidSize, waxPrice, freeLevels, free, acts, jellyX, cellX, workX, roomOf, trainEvery, priceOf, wantOf, workers, combAsks, combGain, jellyPrice, built, standing, cellWork, withLevel, nameOf, freeCell, table, through, kindOf, spare, reachOf };
 })(globalThis);

@@ -17,6 +17,13 @@ Run: `python3 -m http.server --bind 127.0.0.1 4480 -d prototypes/deeper-hive`, t
 - **The panel** says how many cells of the front each arm could beat alone, now and a level later.
 - Numbers moved to suit: hold base 850 to 700, raids harder by 1.29 a step (was 1.36), magic 1.05.
 
+After round 1's verdict, before this round was played:
+
+- **At least 40% of the bees stay workers.** Training waits rather than take them.
+- **A free bee goes to the kind furthest behind.** Before, the buildings that trained quickest took them all.
+- **Bees have their own group**, apart from the buildings: a bar of the whole hive by kind, then a row a kind with what it is doing this second. Chandlers say what share of the honey they burn, and a building says what its next level takes from the honey.
+- **The ground is told by colour and name**: plain (blue), stone (grey, solid outline, turns soldiers), veiled (violet, dashed, turns magic), with a legend under the map. `sim.js` still calls them `walled` and `warded`.
+
 Everything else is round 1's, its weak spots included (combs barely matter; "Under the buildings" is the best builders' order).
 
 ## What to watch for
@@ -25,7 +32,8 @@ Everything else is round 1's, its weak spots included (combs barely matter; "Und
 - **Jelly.** Scripted players say where the jelly goes steers the better buy more than the ground does. Is that a build, or a decision made once and over?
 - **Aim.** Did you ever go around walled ground on purpose, or push through it?
 - **Magic's character.** Leaning magic takes ground in bursts and loses more of it. Did it feel different from strike?
-- **Reading the map.** Could you tell walled from warded without clicking?
+- **Reading it.** Can you tell stone from veiled, and what your bees are doing, without clicking?
+- **Raising everything at once.** Is it safe now, and is it too safe?
 
 ## What the scripted players showed
 
@@ -33,29 +41,28 @@ Falls, and cells lost. `plain` buys evenly with jelly on strike, hatching and ho
 
 | Player | Falls | Lost |
 |---|---|---|
-| plain | 4:13 | 0 |
-| leans strike | 4:21 | 9 |
-| leans magic | 4:48 | 10 |
-| leans magic, aims at her heart | 4:32 | 27 |
-| no Shrine at all | 4:41 | 8 |
-| no Armoury at all | 6:01 | 22 |
-| all jelly on strike / on magic, no growth | 7:05 / 8:03 | 226 / 359 |
-| no Chandlery | 5:34 | 208 |
-| no Lodge | not in 8 h, 1 cell short | 10 |
-
-The second time, with her jelly: plain 1:15, leaning strike 1:15, leaning magic 1:01 (64 lost).
+| plain | 4:14 | 0 |
+| leans strike | 4:26 | 10 |
+| leans magic | 4:46 | 19 |
+| leans magic, aims at her heart | 5:05 | 33 |
+| no Shrine at all | 4:42 | 8 |
+| no Armoury at all | 5:55 | 17 |
+| no Chandlery | 5:38 | 214 |
+| the author's opening in round 1 (jelly on cells, strike and honey; "All"; "Under the buildings") | 3:11 | 0 |
 
 `decide.mjs` asks the question directly. At each tending it copies the hive, gives one copy two Armoury levels and the other two Shrine levels, plays a session on both, and compares the ground worn down. Aim "Quickest cell":
 
 | Jelly on | Round 1: Armoury / Shrine / even | Round 2: Armoury / Shrine / even |
 |---|---|---|
-| strike and magic | 11 / 1 / 4 | 0 / 10 / 4 |
-| strike | 11 / 0 / 1 | 6 / 2 / 4 |
+| strike and magic | 11 / 1 / 4 | 1 / 9 / 4 |
+| strike | 11 / 0 / 1 | 7 / 1 / 4 |
 | magic | 12 / 0 / 2 | 1 / 7 / 6 |
+| raising cells, strike and honey | | 8 / 0 / 3 |
 
 - In round 1 the Shrine was a lock to open once, not something to invest in.
-- In round 2 it depends. With the map mirrored (mostly warded) and jelly on both, 0 / 10 / 4 becomes 3 / 2 / 10: the ground counts.
-- With the aim "Her heart" mirroring makes no clear difference (6 / 6 / 2 against 4 / 6 / 4).
+- In round 2 the ground counts: with jelly on both arms, mirroring the map (mostly veiled) turns 1 / 9 / 4 into 8 / 3 / 4.
+- Jelly counts for more: with it on strike alone, the Shrine is hardly ever the better buy.
+- With the aim "Her heart", mirroring made no clear difference (measured before the changes to training).
 - Even buying is still the quickest of these by a little, and an even hive loses nothing to raids. Neither is solved here.
 
 ## Verdict

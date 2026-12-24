@@ -67,4 +67,9 @@ Two weak spots they already show: combs barely matter here (no combs is no slowe
 
 ## Verdict
 
-Not played yet.
+**Stopped by the author on 2026-12-24 after 42 minutes of hive time, for round 2.** Not a verdict on the length or the last hour, which were not reached.
+
+- **Raising everything at once ruined the honey, unseen.** Six buildings at level 1, every kind on "All": one worker was left for the whole first session. It made 5,085 honey and spent 5,105 on wax. The note above that "All" is safe was wrong: the scripted player that showed it had its jelly on hatching.
+- **The bees can't be read.** A building and its bees were one row, so what the population is and what each bee is doing did not come across.
+- **Shield, ward and wall can't be told apart** on the map.
+- The proposal that became round 2: one hold a cell, with defence split from resistance.

@@ -15,7 +15,7 @@ header{display:flex;flex-wrap:wrap;gap:8px 26px;align-items:center;padding:10px 
 .stat b{display:block;font-size:19px;font-weight:600;line-height:1.15}.stat span,.cap{font-size:12px;color:var(--soft)}
 #mode{min-width:9.5rem}
 main{display:grid;grid-template-columns:minmax(0,1fr) 27rem}
-#left{padding:10px 18px 30px;min-width:0}#left svg{width:100%;height:auto;max-height:72vh;display:block}
+#left{padding:10px 18px 30px;min-width:0}#map svg{width:100%;height:auto;max-height:72vh;display:block}
 aside{border-left:1px solid var(--rule);padding:4px 16px 40px;min-width:0}
 @media(max-width:1000px){main{grid-template-columns:minmax(0,1fr)}aside{border-left:0}}
 h2{font-size:13px;font-weight:600;margin:16px 0 6px;padding-bottom:3px;border-bottom:1px solid var(--rule);display:flex;justify-content:space-between;gap:8px}h2 small{font-weight:400;color:var(--soft)}
@@ -31,6 +31,9 @@ textarea{width:100%;font:inherit;background:transparent;color:inherit;border:1px
 .cell{cursor:pointer}svg text{font-family:inherit;pointer-events:none}
 @media(prefers-reduced-motion:no-preference){.husk{transition:transform 1s linear}}
 details{margin-top:14px}summary{cursor:pointer}
+.mix{display:flex;gap:2px;height:26px;margin:6px 0 4px}.mix span{display:flex;align-items:center;justify-content:center;min-width:3px;overflow:hidden;color:#fff;font-size:14px;font-weight:600;border-radius:2px;white-space:nowrap}
+.dot{width:12px;height:12px;border-radius:2px;flex:none;margin:0 .1rem 0 .3rem}.bee{padding:4px 0}.bee .gain{padding-left:1.7rem}
+.legend{display:flex;flex-wrap:wrap;gap:4px 20px;margin:4px 0 8px;font-size:13px}.legend div{display:flex;align-items:center;gap:6px}.legend svg{width:26px;height:28px;flex:none}
 </style>
 </head>
 <body>
@@ -42,7 +45,7 @@ details{margin-top:14px}summary{cursor:pointer}
   <div class="stat"><b id="alarm"></b><span id="alarmN"></span></div>
 </header>
 <main>
-  <div id="left"><div id="say" aria-live="polite"></div><div id="map"></div><div id="inspect"></div>
+  <div id="left"><div id="say" aria-live="polite"></div><div id="map"></div><div id="legend" class="legend"></div><div id="inspect"></div>
     <details><summary>Prototype tools and play log</summary>
       <p class="cap">Throwaway. Your real hive is not touched. Speed and skip are for looking around; play the real rounds at ×1.</p>
       <div class="choices"><button id="speed"></button><button id="skip">Skip 5 min of play</button><button id="copy">Copy the play log</button><button id="wipe">Wipe and start over</button></div>
@@ -62,6 +65,7 @@ const D = DH, T = D.T, L = D.LEVERS, KEY = 'PROTOTYPE-deeper-hive-2 (wipe me)', 
 const HOURS = { Sun: 14, Moon: 2, Saturn: 2, Mercury: 2, Venus: 2, Mars: 2, Jupiter: 2 };
 const SYM = { Sun: '☉', Venus: '♀', Jupiter: '♃', Mars: '♂', Saturn: '♄', Moon: '☽', Mercury: '☿' };
 // One line a planet, with the practice it suits.
+const HUE = { Sun: '#d99a0b', Venus: '#2f9a5c', Jupiter: '#2f6fd0', Mars: '#c2343a', Saturn: '#5b59a6', Moon: '#7f83ad' };
 const LORE = {
   Sun: ['The steady fire at the centre: what everything else lives on.', 'Your main work, the thing that feeds you.'],
   Venus: ['She makes things grow by loving them.', 'People, beauty, music, cooking, a garden.'],
@@ -88,17 +92,17 @@ function begin(kind, minutes, planet) {
   const s = G.run; G.breather = false; ui.arm = null;
   s.own = kind === 'focus' ? planet : null; if (kind === 'focus') G.last = planet;
   G.session = { kind, planned: minutes * 60, done: 0, at: Date.now(), from: { time: s.time, tally: { ...s.tally }, bees: Math.floor(s.bees), honey: s.honey, toHer: D.toHer(s), free: D.freeLevels(s, planet || 'Sun'), rate: D.plan(s).rate, log: s.log.length ? s.log[s.log.length - 1].t : -1 } };
-  log(`${kind === 'focus' ? `focus ${minutes} min on ${planet}` : 'breather'} begins · levels ${D.PLANETS.map((p) => SYM[p] + s.levels[p]).join(' ')} · wanted ${D.TRAINERS.map((p) => SYM[p] + s.want[p]).join(' ')} · ${s.priority} · ${s.aim}`);
+  log(`${kind === 'focus' ? `focus ${minutes} min on ${planet}` : 'breather'} begins · bees ${SYM.Sun}${D.workers(s)} ${D.TRAINERS.map((p) => SYM[p] + s.trained[p]).join(' ')} · levels ${D.PLANETS.map((p) => SYM[p] + s.levels[p]).join(' ')} · wanted ${D.TRAINERS.map((p) => SYM[p] + s.want[p]).join(' ')} · ${s.priority} · ${s.aim}`);
   save(); render();
 }
 function end() {
   const s = G.run, x = G.session, f = x.from, t = s.tally; G.session = null; const own = s.own; s.own = null;
   G.breather = x.kind === 'focus' && x.done >= 600;
   const d = (k) => t[k] - f.tally[k];
-  const rows = [['Ground', `+${d('taken')}${d('lost') ? ` <span class="bad">−${d('lost')} taken back</span>` : ''} · ${D.toHer(s)} from her heart, was ${f.toHer}`], ['Honey', `${num(d('made'))} made · ${num(D.plan(s).rate)}/s, was ${num(f.rate)}/s`], ['Bees', `+${num(d('hatched'))} · ${num(Math.floor(s.bees))} in all`], ['Cells raised', `${d('cellLevels')} levels`], ['Taken', `${d('byStrike')} mostly by strike ♂ · ${d('byMagic')} mostly by magic ☽${d('ahead') ? ` · ${d('ahead')} opened ahead of you` : ''}`], ['Her raids', `${d('raids')} · ${d('husks')} husks, ${d('died')} died on your walls`], ['Wax', `${num(d('waxHoney'))} honey${d('made') > 0 ? `, ${(100 * d('waxHoney') / d('made')).toFixed(1)}% of what you made` : ''}`]];
+  const rows = [['Ground', `+${d('taken')}${d('lost') ? ` <span class="bad">−${d('lost')} taken back</span>` : ''} · ${D.toHer(s)} from her heart, was ${f.toHer}`], ['Honey', `${num(d('made'))} made · ${num(D.plan(s).rate)}/s, was ${num(f.rate)}/s`], ['Bees', `+${num(d('hatched'))} · ${num(Math.floor(s.bees))} in all`], ['Cells raised', `${d('cellLevels')} levels`], ['Taken', `${d('byStrike')} mostly by strike ♂ · ${d('byMagic')} mostly by magic ☽${d('ahead') ? ` · ${d('ahead')} opened ahead of you` : ''}`], ['Her raids', `${d('raids')} · ${d('husks')} husks, ${d('died')} died on your wax`], ['Wax', `${num(d('waxHoney'))} honey${d('made') > 0 ? `, ${(100 * d('waxHoney') / d('made')).toFixed(1)}% of what you made` : ''}`]];
   if (own) { const now = D.freeLevels(s, own); rows.push(['Practice', `${SYM[own]} ${own} ${s.hours[own].toFixed(1)} h${now > f.free ? ` · <b class="good">level ${now}</b>` : ''}`]); }
   if (s.fallen && s.fallenAt > f.time) rows.unshift(['<b>Gamaliel fell</b>', `after ${clock(s.fallenAt)}. She paid royal jelly: you have ${s.jelly}`]);
-  log(`${x.kind} ends after ${clock(x.done)} · +${d('taken')} −${d('lost')} · ${num(d('made'))} honey · ${Math.floor(s.bees)} bees · ${D.toHer(s)} to her heart`);
+  log(`${x.kind} ends after ${clock(x.done)} · +${d('taken')} −${d('lost')} · ${num(d('made'))} honey · ${num(d('waxHoney'))} to wax · ${Math.floor(s.bees)} bees: ${SYM.Sun}${D.workers(s)} ${D.TRAINERS.map((p) => SYM[p] + s.trained[p]).join(' ')} · ${D.toHer(s)} to her heart`);
   save(); render();
   const g = $('dlg'); g.innerHTML = `<h3>${x.kind === 'focus' ? 'While you worked' : 'While you were away'}</h3><dl>${rows.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl>`; g.append(btn('Tend the hive', false, () => g.close(), { cls: 'go' })); g.showModal();
 }
@@ -128,7 +132,7 @@ function planner() {
 }
 
 // --- The map
-const SZ = 30, NS = 'http://www.w3.org/2000/svg', XY = {};
+const SZ = 30, KIND = { plain: ['Plain', 'neither is turned'], walled: ['Stone', 'turns soldiers: use melissae'], warded: ['Veiled', 'turns magic: use soldiers'], both: ['Her heart', 'half turned, both ways'] }, NS = 'http://www.w3.org/2000/svg', XY = {};
 for (const k of D.KEYS) { const { q, r } = D.QR[k]; XY[k] = [SZ * Math.sqrt(3) * (q + r / 2), SZ * 1.5 * r]; }
 const xs = Object.values(XY).map((p) => p[0]), ys = Object.values(XY).map((p) => p[1]);
 const hex = (r) => Array.from({ length: 6 }, (_, i) => { const a = Math.PI / 3 * i + Math.PI / 6; return `${(r * Math.cos(a)).toFixed(1)},${(r * Math.sin(a)).toFixed(1)}`; }).join(' ');
@@ -146,7 +150,7 @@ function renderMap(p) {
   const top = Math.max(1, ...p.mine.map((k) => s.cells[k].level)), deep = D.DEPTH[D.HER];
   for (const k of D.KEYS) {
     const c = s.cells[k], mine = c.side === 'hive', g = el('g', { class: 'cell', transform: `translate(${XY[k][0].toFixed(1)} ${XY[k][1].toFixed(1)})` }, svg.cells); g.onclick = () => click(k);
-    const pc = mine ? `color-mix(in srgb, #e8a316 ${Math.round(28 + 72 * c.level / top)}%, var(--ground))` : `color-mix(in srgb, #1a6fb2 ${Math.round(38 + 55 * D.DEPTH[k] / deep)}%, #101820)`;
+    const pc = mine ? `color-mix(in srgb, #e8a316 ${Math.round(28 + 72 * c.level / top)}%, var(--ground))` : `color-mix(in srgb, ${{ walled: '#8d8373', warded: '#8a55c9' }[c.kind] || '#1a6fb2'} ${Math.round(48 + 40 * D.DEPTH[k] / deep)}%, #101820)`;
     el('polygon', { points: hex(SZ - 1.2), style: `fill:${pc}`, stroke: ui.sel === k ? 'var(--ink)' : 'none', 'stroke-width': 3 }, g);
     const dark = '#22201c', pale = '#f4efe2', t = (x, y, size, text, fill, w = 500) => el('text', { x, y, 'font-size': size, 'text-anchor': 'middle', fill, 'font-weight': w }, g, text);
     if (mine) {
@@ -157,8 +161,8 @@ function renderMap(p) {
       if (c.yield > 1) t(0, c.level ? -7 : 4, 10, `×${c.yield}${c.comb ? ` ⬡${c.comb}` : ''}`, dark, 600);
     } else {
       const f = p.front.includes(k);
-      // How it leans: a thick solid wall turns strike, a dashed ward turns magic, her heart wears both.
-      if (c.kind === 'walled' || c.kind === 'both') el('polygon', { points: hex(SZ - 4.5), fill: 'none', stroke: '#c9b79a', 'stroke-width': c.demon ? 6 : 4 }, g);
+      // How it leans, by ground and by outline: stone (solid) turns strike, a veil (dashed) turns magic, her heart wears both.
+      if (c.kind === 'walled' || c.kind === 'both') el('polygon', { points: hex(SZ - 4.5), fill: 'none', stroke: '#d8ccb4', 'stroke-width': c.demon ? 6 : 3 }, g);
       if (c.kind === 'warded' || c.kind === 'both') el('polygon', { points: hex(SZ - (c.kind === 'both' ? 9 : 5)), fill: 'none', stroke: '#d3c8ff', 'stroke-width': c.demon ? 4 : 2.2, 'stroke-dasharray': '4 3' }, g);
       const open = c.hold <= 0, hit = c.hold < c.max * 0.999;
       if (!open && (f || hit)) { el('circle', { ...arc(SZ - 12, 1), stroke: pale, 'stroke-opacity': 0.2, 'stroke-width': 3 }, g); el('circle', { ...arc(SZ - 12, Math.max(0, c.hold / c.max)), stroke: pale, 'stroke-width': 3 }, g); }
@@ -180,10 +184,10 @@ function renderMap(p) {
 }
 
 // --- The panel
-const full = (s, p) => { const z = { ...s, trained: { ...s.trained } }; if (p !== 'Sun') z.trained[p] = D.wantOf(s, p); return z; };
+const full = (s, p) => { const z = { ...s, trained: { ...s.trained } }; if (p !== 'Sun') z.trained[p] = D.reachOf(s, p); return z; };
 function gain(p) {
   const s = G.run, a = full(s, p), b = full(D.withLevel(s, p, 1), p), pa = D.plan(a), pb = D.plan(b), arrow = (x, y, u) => `<b>${num(x)} → ${num(y)}</b>${u}`;
-  const n = p === 'Sun' ? '' : ` · room ${D.roomOf(s, p)} → ${D.roomOf(b, p)}`;
+  const net = (q) => q.rate - q.waxCost, less = net(D.plan(s)) - net(pb), n = p === 'Sun' ? '' : ` · room ${D.roomOf(s, p)} → ${D.roomOf(b, p)}${less > pa.rate * 0.01 ? ` · <span class="bad">honey −${num(less)}/s${p === 'Saturn' ? ', for wax and workers' : ' for the workers it takes'}</span>` : ''}`;
   if (p === 'Sun') return `honey ${arrow(pa.rate, pb.rate, '/s')}`;
   if (p === 'Venus') return `hatching ${arrow(pa.hatch * 60, pb.hatch * 60, ' a min')}${n}`;
   if (p === 'Jupiter') return `builders’ work ${arrow(a.trained[p] * pa.P[p], b.trained[p] * pb.P[p], '/s')}${n}`;
@@ -200,21 +204,32 @@ function renderPanel(p) {
     const c = div('choices'); for (const x of D.PLANETS) { const pr = D.jellyPrice(s, x); c.append(btn(`${L[x].sym} ${L[x].does} ×${num(Math.pow(T.jelly.gives, s.queen[x] + 1))} · ${Math.ceil(pr)}`, false, () => act({ type: 'jelly', p: x }, `jelly on ${x}`), { off: off || s.jelly < pr })); } box.append(c);
     const have = D.PLANETS.filter((x) => s.queen[x]); if (have.length) box.append(div('cap', `Now: ${have.map((x) => `${L[x].sym} ×${num(D.jellyX(s, x))}`).join(' · ')}`));
   }
-  const w = D.workers(s), one = D.plan({ ...s, bees: s.bees - 1 }).rate;
-  h('Buildings', `${num(w)} workers · the last makes ${num(p.rate - one)} honey/s`);
+  const w = D.workers(s), one = D.plan({ ...s, bees: s.bees - 1 }).rate, all = Math.floor(s.bees), kinds = D.PLANETS.filter((x) => x === 'Sun' || s.levels[x] > 0), of = (x) => (x === 'Sun' ? w : s.trained[x]);
+  h('Bees', `${num(all)} · ${num(p.hatch * 60)} more a minute`);
+  const mix = div('mix'); mix.setAttribute('role', 'img'); mix.setAttribute('aria-label', kinds.map((x) => `${of(x)} ${L[x].bees}`).join(', '));
+  for (const x of kinds) if (of(x)) { const e = document.createElement('span'); e.style.cssText = `flex:${of(x)};background:${HUE[x]}`; e.textContent = of(x) / all > 0.09 ? `${L[x].sym} ${num(of(x))}` : of(x) / all > 0.045 ? L[x].sym : ''; mix.append(e); } box.append(mix);
+  const sum = (o) => Object.values(o).reduce((a, b) => a + b, 0), cells = (o) => { const n = Object.values(o).filter((v) => v > 0).length; return `${n} cell${n === 1 ? '' : 's'}`; }, waxed = p.rate ? p.waxCost / p.rate : 0;
+  const doing = { Sun: `making ${num(p.rate)} honey/s`, Venus: `hatching ${num(p.hatch * 60)} bees a minute`, Jupiter: `raising ${cells(p.raise)}`, Mars: s.fallen ? 'resting' : Object.keys(p.strike).length ? `striking ${cells(p.strike)}, ${num(sum(p.strike))}/s` : 'waiting: nothing they can wear down', Saturn: p.waxCost > 0 && !s.fallen ? `waxing ${cells(p.lay)}, <span class="${waxed > 0.25 ? 'bad' : ''}">burning ${num(p.waxCost)} honey/s, ${Math.round(100 * waxed)}% of what you make</span>` : 'resting: your wax is full', Moon: s.fallen ? 'resting' : Object.keys(p.magicX).length ? `wearing down ${cells(p.magicX)}, ${num(sum(p.magicX))}/s` : 'waiting: nothing they can wear down' };
+  for (const x of kinds) {
+    const v = L[x], r = div('bee'), l = div('line'), dot = div('dot'); dot.style.background = HUE[x]; const name = of(x) === 1 ? v.bee : v.bees;
+    if (x === 'Sun') l.append(dot, div('grow', `<b>${num(w)}</b> ${name}`));
+    else {
+      const room = D.roomOf(s, x), want = s.want[x], step = Math.max(1, Math.round(room / 10)), n = want === 'all' ? room : Math.min(want, room), short = D.wantOf(s, x) - s.trained[x], held = short > 0 && D.spare(s) < 1, to = (k) => (k >= room ? 'all' : Math.max(0, k));
+      l.append(dot, div('grow', `<b>${num(s.trained[x])}</b> ${name} <span class="cap">of ${room}${short > 0 ? held ? ', waiting for more bees' : `, training to ${n}` : ''}</span>`));
+      l.append(btn('−', false, () => act({ type: 'want', p: x, n: to(n - step) }, `wants ${n - step} ${v.bees}`), { off: off || n <= 0, label: `Fewer ${v.bees}` }), btn('+', false, () => act({ type: 'want', p: x, n: to(n + step) }, `wants ${to(n + step)} ${v.bees}`), { off: off || want === 'all', label: `More ${v.bees}` }), btn('All', want === 'all', () => act({ type: 'want', p: x, n: 'all' }, `wants all ${v.bees}`), { off, label: `All the ${v.bees} there is room for`, pressed: want === 'all' })); l.classList.add('step');
+    }
+    r.append(l, div('gain', doing[x])); box.append(r);
+  }
+  if (kinds.length > 1) box.append(div('cap', `At least ${Math.round(T.keep * 100)}% of the bees stay workers, however many you ask to train.`));
+  h('Buildings', `one more worker makes ${num(p.rate - one)} honey/s`);
   for (const x of D.PLANETS) {
     const v = L[x], pr = D.priceOf(s, x), r = div('row'), l = div('line'), known = s.levels[x] > 0, nowhere = x !== 'Sun' && !known && !D.freeCell(s), stopped = x !== 'Sun' && known && !D.standing(s, x);
     l.append(div('sym', v.sym), div('grow', `<b>${v.building}</b> ${lvl(s, x)}${stopped ? ' <span class="bad">stopped: she holds its cell</span>' : ''}${nowhere ? ' <span class="bad">no free cell to stand on</span>' : ''}`));
     let most = 0, sum = 0; while (sum + D.priceOf(s, x, s.levels[x] + most) <= s.honey) { sum += D.priceOf(s, x, s.levels[x] + most); most++; }
     l.append(btn(`Raise · ${num(pr)}`, false, () => act({ type: 'raise', p: x }, `raised ${v.building} to ${s.levels[x] + 1}`), { off: off || nowhere || s.honey < pr, label: `Raise the ${v.building} for ${num(pr)} honey` }));
+    if (x !== 'Sun' && known) { const on = ui.arm && ui.arm.p === x; l.append(btn(on ? 'Click a cell' : 'Move', on, () => { ui.arm = on ? null : { type: 'move', p: x }; render(); }, { off, label: `Move the ${v.building}` })); }
     if (most > 1 && !nowhere) l.append(btn(`+${most}`, false, () => act({ type: 'raise', p: x, n: most }, `raised ${v.building} by ${most}`), { off, label: `Raise the ${v.building} ${most} levels for ${num(sum)} honey` }));
     r.append(l, div('gain', gain(x)));
-    if (x !== 'Sun' && known) {
-      const room = D.roomOf(s, x), want = s.want[x], m = div('line step gain'), step = Math.max(1, Math.round(room / 10)), n = want === 'all' ? room : Math.min(want, room);
-      m.append(div('grow', `${num(s.trained[x])} ${v.bees}${s.trained[x] < D.wantOf(s, x) ? `, training to ${D.wantOf(s, x)}` : ''} · of ${room}`));
-      m.append(btn('−', false, () => act({ type: 'want', p: x, n: n - step }, `wants ${n - step} ${v.bees}`), { off: off || n <= 0, label: `Fewer ${v.bees}` }), btn('+', false, () => act({ type: 'want', p: x, n: n + step >= room ? 'all' : n + step }, `wants more ${v.bees}`), { off: off || want === 'all', label: `More ${v.bees}` }), btn('All', want === 'all', () => act({ type: 'want', p: x, n: 'all' }, `wants all ${v.bees}`), { off, label: `All the ${v.bees} there is room for`, pressed: want === 'all' }), btn(ui.arm && ui.arm.p === x ? 'Click a cell' : 'Move', ui.arm && ui.arm.p === x, () => { ui.arm = ui.arm && ui.arm.p === x ? null : { type: 'move', p: x }; render(); }, { off, label: `Move the ${v.building}` }));
-      r.append(m);
-    }
     box.append(r);
   }
   const deps = p.mine.filter((k) => s.cells[k].yield > 1);
@@ -228,7 +243,7 @@ function renderPanel(p) {
   if (at) { const again = [...box.querySelectorAll('button')].find((b) => b.getAttribute('aria-label') === at); if (again) again.focus(); }
 }
 function renderInspect(p) {
-  const s = G.run, k = ui.sel, box = $('inspect'); if (!k) { box.innerHTML = '<span class="cap">Click a cell to read it. A click never spends or places anything.<br>Thick outline: walled, turns strike. Dashed: warded, turns magic. ☽: melissae at work. A dart: soldiers.</span>'; return; }
+  const s = G.run, k = ui.sel, box = $('inspect'); if (!k) { box.innerHTML = '<span class="cap">Click a cell to read it. A click never spends or places anything.</span>'; return; }
   const c = s.cells[k], out = [];
   if (c.side === 'hive') {
     const b = k === D.HEART ? 'Sun' : p.b[k];
@@ -238,8 +253,8 @@ function renderInspect(p) {
     else if (D.DEPTH[k] <= 1) out.push('Her husks never strike the Heart or the cells round it');
   } else {
     out.push(`<b>${k === D.HER ? 'Gamaliel’s heart' : c.demon || (c.yield > 1 ? `Her deposit ×${c.yield}` : 'Her cell')}</b> · depth ${D.DEPTH[k]}`); if (c.demon) out.push(`${c.demon} ${T.demons[c.demon]}`);
-    const S = D.through(s, k, 'Mars'), M = D.through(s, k, 'Moon'), part = (x) => (x === 1 ? 'in full' : `${Math.round(x * 100)}%`), kind = { plain: 'Plain ground', walled: 'Walled: it turns strike', warded: 'Warded: it turns magic', both: 'Walled and warded' }[c.kind];
-    out.push(`${kind} · strike gets through ${part(S)} · magic ${part(M)}`);
+    const S = D.through(s, k, 'Mars'), M = D.through(s, k, 'Moon'), part = (x) => (x === 1 ? 'in full' : `${Math.round(x * 100)}%`), kind = `<b>${KIND[c.kind][0]}</b> ground`;
+    out.push(`${kind} · soldiers get through ${part(S)} · melissae ${part(M)}`);
     const a = p.strike[k] || 0, m = p.magicX[k] || 0, h = p.rec[k] || 0;
     out.push(c.hold <= 0 ? 'Worn open: it is yours the moment your ground touches it' : `Hold ${num(c.hold)} of ${num(c.max)}${p.rec[k] ? ` · strike ${num(a)} + magic ${num(m)} − healing ${num(h)} = <b class="${a + m > h ? 'good' : 'bad'}">${num(a + m - h)}/s</b>` : ' · out of reach'}`);
   }
@@ -247,9 +262,10 @@ function renderInspect(p) {
 }
 function word(p) {
   const s = G.run; if (s.fallen) return 'Gamaliel has fallen. Spend her jelly, then swarm to face her again and feel what it bought.';
-  if (s.time === 0) return 'One hold to a cell now, and two ways to wear it down. Walled cells (thick outline) turn soldiers, warded cells (dashed) turn magic, plain ones neither. Soldiers strike hard, but only cells touching yours; melissae reach two deep. Her upper arm is mostly walled, her lower arm plain and warded. Spend your royal jelly first, then your honey.';
-  const at = p.front.reduce((n, k) => { n[s.cells[k].kind] = (n[s.cells[k].kind] || 0) + 1; return n; }, {}), front = `Your front meets ${['walled', 'warded', 'plain', 'both'].filter((x) => at[x]).map((x) => (x === 'both' ? 'her heart' : `${at[x]} ${x}`)).join(', ')}.`;
+  if (s.time === 0) return 'Soldiers and melissae wear down the same cells now. Stone turns soldiers, veiled ground turns magic, plain ground turns neither. Soldiers strike hard, but only cells touching yours; melissae reach two deep. Her upper arm is mostly stone, her lower arm plain and veiled. Spend your royal jelly first, then your honey.';
+  const at = p.front.reduce((n, k) => { n[s.cells[k].kind] = (n[s.cells[k].kind] || 0) + 1; return n; }, {}), front = `Your front meets ${['walled', 'warded', 'plain', 'both'].filter((x) => at[x]).map((x) => (x === 'both' ? 'her heart' : `${at[x]} ${KIND[x][0].toLowerCase()}`)).join(', ')}.`;
   const weak = p.mineFront.filter((k) => s.cells[k].wax < p.takes).length;
+  if (p.waxCost > p.rate * 0.5 && !s.fallen) return `Wax is taking ${Math.round(100 * p.waxCost / p.rate)}% of the honey you make. Fewer chandlers would keep it.`;
   if (!p.taking.length) return `${front} Nothing on it is giving way: her cells heal faster than you wear them down.`;
   return `${front} Wearing down ${p.taking.length}${weak ? `, and ${weak} cell${weak > 1 ? 's' : ''} of yours would fall to her next husk` : ''}.`;
 }
@@ -258,14 +274,18 @@ function render() {
   $('mode').innerHTML = x ? `<b>${clock(x.planned - x.done)}</b><span>${x.kind === 'focus' ? `focus · ${SYM[s.own]} ${s.own}` : 'breather · the hive plays twice as fast'}</span>` : `<b>${s.fallen ? 'Gamaliel fell' : 'Tending'}</b><span>${clock(s.time)} in Gamaliel${s.attempt > 1 ? ` · attempt ${s.attempt}` : ''}</span>`;
   const c = $('cadence'); c.replaceChildren();
   if (x) c.append(btn('End', false, end)); else { if (s.fallen) c.append(btn('Swarm: face her again', false, () => { log(`swarmed; first falls ${s.falls.map(clock).join(', ')}`); G.run = D.fresh(s); ui.sel = null; save(); render(); }, { cls: 'go' })); else c.append(btn('Begin focus', false, planner, { cls: 'go' })); if (G.breather && !s.fallen) c.append(btn('Take a breather · 5 min', false, () => begin('breather', 5))); }
-  $('honey').textContent = num(s.honey); $('honeyN').textContent = `honey · ${num(p.rate)}/s${p.waxCost > 0 && !s.fallen ? ` · wax −${num(p.waxCost)}/s` : ''}`;
-  $('bees').textContent = num(Math.floor(s.bees)); $('beesN').textContent = `bees · ${num(p.hatch * 60)} a min`;
+  $('honey').textContent = num(s.honey); $('honeyN').textContent = `honey · ${num(p.rate)}/s made${p.waxCost > 0 && !s.fallen ? `, ${num(p.waxCost)}/s to wax` : ''}`;
+  $('bees').textContent = num(Math.floor(s.bees)); $('beesN').textContent = `bees · ${num(D.workers(s))} making honey`;
   $('ground').textContent = `${p.mine.length} of ${D.KEYS.length}`; $('groundN').textContent = `cells · ${D.toHer(s)} from her heart`;
   $('alarm').textContent = s.fallen ? 'Quiet' : clock(s.raid); $('alarmN').textContent = s.fallen ? 'her raids have stopped' : `her next raid · ${p.size} husk${p.size > 1 ? 's' : ''} · alarm ${p.a}`;
   $('say').textContent = ui.arm ? (ui.arm.type === 'move' ? `Click a cell you hold to move the ${L[ui.arm.p].building} there. Esc puts it back.` : 'Click one of her cells: your soldiers go for it by the shortest way.') : word(p);
   document.title = x ? `${clock(x.planned - x.done)} · the deeper hive` : 'The deeper hive (prototype, round 2)';
   renderMap(p); renderPanel(p); renderInspect(p);
   $('speed').textContent = `Speed ×${G.speed}`; $('log').innerHTML = s.log.slice(-10).reverse().map((e) => `<div>${clock(e.t)} · ${e.text}</div>`).join('');
+}
+{ // The legend, drawn with the map's own marks.
+  const pic = (fill, inner) => `<svg viewBox="-30 -31 60 62" aria-hidden="true"><polygon points="${hex(28)}" fill="${fill}"/>${inner || ''}</svg>`, ring = (c, f) => `<circle r="17" fill="none" stroke="${c}" stroke-opacity=".25" stroke-width="5"/><circle r="17" fill="none" stroke="${c}" stroke-width="5" stroke-dasharray="${107 * f} 107" transform="rotate(-90)"/>`;
+  $('legend').innerHTML = [[pic('#175481'), '<b>Plain</b>: both work in full'], [pic('#6b6459', `<polygon points="${hex(23)}" fill="none" stroke="#d8ccb4" stroke-width="4"/>`), '<b>Stone</b>: soldiers do a quarter'], [pic('#67429a', `<polygon points="${hex(23)}" fill="none" stroke="#d3c8ff" stroke-width="3" stroke-dasharray="5 4"/>`), '<b>Veiled</b>: melissae do a quarter'], [pic('#175481', ring('#f4efe2', 0.6)), 'Hers: what she has left'], [pic('#ecc06a', ring('#22201c', 0.6)), 'Yours: wax. Red falls to her next husk']].map(([a, b]) => `<div>${a}<span>${b}</span></div>`).join('');
 }
 addEventListener('keydown', (e) => { if (e.key === 'Escape' && ui.arm) { ui.arm = null; render(); } });
 $('speed').onclick = () => { G.speed = { 1: 10, 10: 60, 60: 1 }[G.speed]; save(); render(); };
