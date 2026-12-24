@@ -7,6 +7,7 @@ Run: `python3 -m http.server --bind 127.0.0.1 4480 -d prototypes/deeper-hive`, o
 - `sim.js`: the simulation, pure (no DOM, no clock), every number in `T` at its top. Sets `globalThis.DH`.
 - `index.html`: the page over it. Saved in localStorage under `PROTOTYPE-deeper-hive-1 (wipe me)`.
 - `players.mjs`: scripted players. `./all.sh` runs them all; `node players.mjs full plain` shows one, session by session, and its retake.
+- The planet hours in every round's files are stand-ins (☉ 14, the rest 2). The results in the three READMEs were measured with other hours, so a run now gives somewhat different times.
 - `scan.mjs`: tries grids of numbers. `drive.mjs <out dir>`: plays the page through in a headless browser.
 
 ## Round 1's question
