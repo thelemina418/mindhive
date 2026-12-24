@@ -4,20 +4,23 @@ The macro shape of the rewrite. The numbers are targets for the pace runner, not
 
 ## Pacing law
 
-Cost grows faster than production. Within an **attempt** (from the bivouac to the next swarm), no **flat stretch** lasts longer than 3 credited hours. When the pace runner finds one, the fix is something new to reach, never a flatter cost curve. A stall is allowed to last longer than 3 hours: a stalled attempt must still reach something new inside every 3 hours. Something new is a ground event: a deployment, a deposit taken, a new depth reached or a shell falling. A strength level bought is not, so honey alone can't hide a flat stretch.
+Cost grows faster than production. Within an **attempt** (from the bivouac to the next swarm), no **flat stretch** lasts longer than 3 credited hours. When the pace runner finds one, the fix is something new to reach, never a flatter cost curve. A stall is allowed to last longer than 3 hours: a stalled attempt must still reach something new inside every 3 hours. Something new is a ground event: a deposit taken, a new depth reached or a shell falling. A level bought is not, so honey alone can't hide a flat stretch.
 
 A stall is a calm line, never a **flicker**: a cell the hive takes and loses back within 10 credited minutes. The pace runner counts flicker per attempt, and the target is none on every shell (spec 06, Settled). It replaces spec 02's changes-of-hands cap, which the author retired (#260); changes of hands are still counted, unjudged.
 
 ## What pays for what
 
-- **Real hours buy options.** Planet levels come from credited focus on each planet's habit and grant building kinds and allowance, plus each planet's blessing. Honey can't speed them up.
-- **Honey buys strength**, within an attempt. A swarm clears it.
-- **Royal jelly buys permanence**: Queen powers, in the bivouac, each offered once its sphere is redeemed by its shell's first defeat (ADR 0021, not built). Jelly comes only from defeating shells (bounty) and from defeated shells still held (tribute).
+- **Practice gives free levels.** A planet's level is a free level on its building in every hive (spec 09). Honey can't speed it up.
+- **Honey buys buildings' levels**, within an attempt. A swarm clears it.
+- **Pollen buys abilities**, within an attempt: one of two at set levels of a building.
+- **Royal jelly buys permanence**: seven Queen powers, one a lever, in any tending. Jelly comes from a shell's bounty, her first completion and her reliquaries.
 - **Deeds win achievements**: small lasting bonuses that gate nothing.
 
 Nothing opens because a lifetime total crossed a line. The next shell opens because the last one fell.
 
 ## The ladder
+
+*The hours stand; the shells' numbers do not. Spec 09 changes what the hive is, so every shell is derived or played again on it: Propylaia to Samael by the author in the app, the rest by the runner. The "as re-derived" figures below are the tended hive's.*
 
 Credited hours from the start, for the pace runner's plain player. A shell's time is from the first defeat of the shell before it to its own first defeat, including any farming and vows the plain player chooses on the way.
 
@@ -70,30 +73,29 @@ The plain player takes no vow and climbs on every first fall, so it should hold 
 |---|---|
 | First ground taken | under 10 minutes |
 | First deposit taken | within the first session |
-| First deployment | within the first session (a building placed standing counts) |
-| A strength level affordable | at the attempt's first tending, before anything is bought, on every shell (spec 05, Pace targets, as moved by #352; not a ground event) |
+| A building's level affordable | at the attempt's first tending, before anything is bought, on every shell (spec 05, Pace targets, as moved by #352; not a ground event) |
 | Every 3 hours | something new reachable (the pacing law) |
 
 ## Swarm
 
 | | |
 |---|---|
-| Clears | Honey, honey strength, the allowance points bought, buildings standing, ground held, sites |
-| Keeps | Planet levels and the options and allowance points they grant, habits and focus history, royal jelly, Queen powers, achievements, shells defeated, vows fulfilled, the orders as written |
-| Opens | The bivouac: choose the next shell, take or set aside vows, spend jelly |
+| Clears | Honey, pollen, bees, buildings and their levels, abilities, ground and combs |
+| Keeps | Planet levels and the free levels they give, habits and focus history, royal jelly, Queen powers, achievements, shells defeated, vows fulfilled, the orders as written |
+| Opens | Nothing: the next shell was marked in tending (ADR 0027) |
 
 ## Planets
 
-Each planet's level grants options at set levels and a blessing that grows with it, always on (spec 07, Settled), and stronger during a session of the planet's own habit, its step counting for about half as much again (ADR 0022, not built). The levels and steps are `TUNING`'s starting values.
+Each planet owns one lever of the hive, and its level is that many free levels on its building, half again in a session of its own habit (spec 09).
 
-| Planet | Domain | Options | Blessing (`1 + step × level`) |
-|---|---|---|---|
-| ☉ Sun | Harvest | allowance +1 at levels 3, 6 and 8 | honey each worker makes ×, step 0.01 |
-| ☽ Moon | Breathers | allowance +1 at level 4 | the breather's rate ×, step 0.02 |
-| ☿ Mercury | Expansion speed | allowance +1 at level 4 | the shell's recovery ÷, step 0.02 |
-| ♀ Venus | Deposits and yield | the nectary (a building kind) at level 2 | honey from deposits ×, step 0.02 |
-| ♂ Mars | Soldiers | room for one more champion at level 1 *(was the spur, a building kind: spec 07, The tended hive)* | each soldier's strike ×, step 0.02 |
-| ♃ Jupiter | The Queen and growth | allowance +1 at level 3 *(was the nurse, a caste: spec 07, The tended hive)* | the hatching ×, step 0.02 |
-| ♄ Saturn | Holding ground | allowance +1 at level 5 | the wax each worker lays ×, step 0.02 *(was the hive's recovery: spec 07, The tended hive)* |
+| Planet | Lever | Building |
+|---|---|---|
+| ☉ Sun | Honey | The Heart |
+| ♀ Venus | Hatching | Nursery |
+| ♃ Jupiter | Raising cells | Lodge |
+| ♂ Mars | Strike | Armoury |
+| ♄ Saturn | Wax | Chandlery |
+| ☽ Moon | Magic | Shrine |
+| ☿ Mercury | Finding pollen | Dance floor |
 
-Planet level thresholds stay those of the game as built, so a planet's level on the day the rewrite opens is the level it had before. Options and blessings are derived from planet time, never stored, and never lost.
+Planet level thresholds stay those of the game as built, so a planet's level on the day the rewrite opens is the level it had before. Free levels are derived from planet time, never stored, and never lost.

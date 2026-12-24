@@ -1,5 +1,5 @@
 ---
-status: accepted
+status: superseded by ADR-0033
 ---
 # A virtue is a mastery in ranks, deepened by its planet's time
 

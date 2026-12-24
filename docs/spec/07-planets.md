@@ -1,5 +1,10 @@
 # 07: Planets (framework)
 
+> **The deeper hive** ([spec 09](09-the-deeper-hive.md), 2026-12-24). Where the two differ, spec 09 wins.
+>
+> - **Still stands**: planet time, planet levels and their thresholds; one habit a planet, and re-attuning at the swarm; that everything a planet gives is derived and never stored.
+> - **Replaced by spec 09**: options, blessings and talismans. A planet's level is free levels on its building, half again in its own session.
+
 *A framework: the structure and guardrails are fixed, the numbers and concrete kinds open. Made exact just before it is built (`00-overview.md`).*
 
 *Revised on 2026-12-16, the author's decisions after the Naamah tending prototype (ADR 0019): **The tended hive** below takes the nurse out of ♃'s grants. It wins over anything else in this file where the two differ, and is not built (spec 02, The tended hive, Push back).*

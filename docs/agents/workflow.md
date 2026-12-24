@@ -96,7 +96,7 @@ Tests run in happy-dom, which neither lays out nor animates. `npm run measure --
 
 ## A build sequence's branch
 
-A spec built over several tickets that move pace together builds on one long-lived branch (the progression's is `t3/progression`, spec #459). Each ticket branches from it (`t3/<name>-<ticket>`) and its PR targets it (`gh pr create --base t3/progression`), not master. Pins may fail on it: a ticket reports which plain-player times moved in its build-log entry and leaves the shells' tables alone. The branch reaches master with the ticket that re-derives (#435 for the progression), which re-records the pins.
+A spec built over several tickets that move pace together builds on one long-lived branch (the progression's was `t3/progression`, spec #459; spec 09's is `t3/deeper-hive`, which grew from it and carries it). Each ticket branches from it (`t3/<name>-<ticket>`) and its PR targets it (`gh pr create --base t3/deeper-hive`), not master. Pins may fail on it: a ticket reports which plain-player times moved in its build-log entry and leaves the shells' tables alone. The branch reaches master with the ticket that re-derives, which re-records the pins.
 
 ## A shared machine
 

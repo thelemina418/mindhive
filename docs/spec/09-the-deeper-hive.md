@@ -1,0 +1,297 @@
+# 09: The deeper hive
+
+What the hive is made of, how it grows, and what stops it. Decided by the author on 2026-12-23 and 24, in a design grilling after playing `t3/progression` into A'arab Zaraq and in three played rounds of a prototype (`prototypes/deeper-hive/` on the branch `prototype/deeper-hive`; Gamaliel fell at 3:04, Samael at 2:16). ADRs [0033](../adr/0033-each-planet-owns-one-lever.md), [0034](../adr/0034-only-her-shell-is-a-wall.md) and [0035](../adr/0035-some-ground-turns-strike-some-magic.md) say why.
+
+**Where this file and specs 02 to 08 differ, this file wins.** Each of those opens with what still stands in it. Until a ticket builds a part, the code plays the old rule; the ticket that builds it also takes the old section out of its spec.
+
+Marks used below:
+
+- *played*: in the prototype the author played.
+- *proposed*: not played. A ticket may build it as written; the author judges it in the app.
+- *open*: to be settled by the ticket that reaches it.
+
+## The shape
+
+**Seven planets, one rule.** Each planet owns one **lever** of the hive: a caste that works it, a building that trains workers into that caste, and free levels on that building from the player's practice.
+
+| Planet | Lever | Caste | Building | First met |
+|---|---|---|---|---|
+| ☉ | Honey | Worker | The Heart | Propylaia |
+| ♀ | Hatching | Nurse | Nursery | Propylaia |
+| ♃ | Raising cells | Builder | Lodge | Propylaia |
+| ♂ | Strike | Soldier | Armoury | Propylaia |
+| ♄ | Wax | Chandler | Chandlery | Lilith |
+| ☽ | Magic | Melissa | Shrine | Gamaliel |
+| ☿ | Finding pollen | Scout | Dance floor | Samael |
+
+- **Nothing in the hive tops out** (ADR 0034). Building levels, cell levels and combs are endless, and levers multiply each other. Extra bees crowd: they do less, never nothing. What stops the hive is her shell.
+- **Bees are what everything costs twice.** A specialist, or a comb's level, is a worker no longer making honey.
+- **Ground is lost regularly, the attempt never.** A well-run attempt loses about three to eight cells.
+
+## Bees
+
+*Played, unless marked.*
+
+- **Every bee hatches a worker.** Bees hatch at the hive's own rate plus what its nurses add. Nothing limits hatching.
+- **Training.** Each building but the Heart trains workers into its caste, one at a time, during sessions and breathers. A building's **room** is the most of its caste it can train and keep.
+- **What is wanted.** For each caste the player sets a number, or `All` (the room, as it grows; this is the start). Lowering the number in tending turns bees back into workers at once.
+- **The training queue.** The player may put any of the castes in an order. Free workers go to the first in the queue until it has all that is wanted of it, then to the second, and so on. Castes not in the queue come after it and share evenly: the next worker goes to the one furthest behind what is wanted of it. An empty queue, the start, shares evenly among all. *Agreed by the author on 2026-12-24, in place of the `First` switch he played.*
+  - A caste whose building is stopped or not yet raised is passed over, and keeps its place.
+  - When a raised building makes room for more of a caste further up, that caste is filled again first.
+  - The queue is set in tending, and the swarm keeps it, as it keeps every order.
+- **Two in five bees stay workers.** Training waits rather than take the hive below that share.
+- **Places.** So many bees at one place work in full; each one past that **crowds** and does a quarter.
+
+| Caste | Works | Places |
+|---|---|---|
+| Worker | a held cell with no building | 4 a cell |
+| Builder | a held cell | 2 a cell |
+| Soldier | an edge of the front | 4 an edge |
+| Melissa | a cell of hers, up to two deep | 8 a cell |
+| Chandler | a hive's cell of the front | 3 a cell |
+| Scout | a pollen cell in reach | 3 a cell |
+| Nurse | the Nursery | its room |
+
+The caste mix, the soldiers' share, bees moved by hand between castes, harrying and champions go.
+
+## Buildings
+
+*Played.*
+
+- **One of each kind**, each standing on a held cell that is not a deposit and holds no workers there. The Heart is ☉'s building: it never moves, it is raised as the rest are, and workers may still work its cell.
+- **Raised for honey, at once, in tending**, from its row in the panel, without end. The first level stands it on the free held cell nearest the Heart, ties by the higher cell level, then by key. The player may move it to any free held cell, in any tending, at no cost.
+- **A level** gives its caste more room, trains it faster, and strengthens each bee's work a little. Room is the most of it: bees stay the scarce thing.
+- **Free levels.** A planet's level is free levels on its building, in every hive, once it has been raised to level 1. `12 + 3` works as 15 and is priced as 12. During a focus session of that planet's habit they count half again (ADR 0022); room does not, so no bee is trained for room that goes when the session ends.
+- **The cell under it.** The level of a building's cell strengthens its caste, by 7% a level, wherever the bees work. **The Shrine's counts in full** (16%), since melissae work from it and never stand on the front's cells.
+- **Lost ground.** A building on a cell she takes stops: it trains nothing and its bees do no work, though they are kept. It works again, at its level, when the hive retakes the cell or the player moves it.
+
+**No building rises during a session** *(agreed)*. What changes while the player works is ground, cell levels, bees, honey and pollen.
+
+Propolis, building copies, sites, deployment, the build-up order, the Nectary and the five strength kinds go. Builders raise cells only.
+
+## Cells
+
+*Played.*
+
+- **A held cell's level rises without end**, raised by builders. Each level strengthens whatever happens on the cell by 16%: workers' honey there, soldiers' strike from it, wax laid on it, and a building's bees as above. Warmth goes: distance from the Heart changes nothing.
+- **The builders' priority** is one order for the hive: `Deposits`, `The front` or `Under the buildings`. Builders work on the six lowest held cells, the least first, a cell of the priority counted four levels lower than it is. The player never sends them to a single cell.
+- **Combs** stay as spec 04 has them, with these numbers: a level asks 5 bees, × 2.6 for each it has, and multiplies the deposit's honey by 1.3. They add no room.
+
+## Honey
+
+*Played.*
+
+- Workers fill the places of the richest cells first. The rest crowd the seven richest, in proportion to what each gives.
+- Honey buys building levels, and wax as it is laid. Nothing else.
+- **Shown as a whole**: one bar with what is kept, what goes to wax, and what the ground held would make with every place taken. Deposits are listed one row a yield, each row with the comb that gains most next; `Each` opens every deposit.
+
+## The two arms
+
+*Played* (ADR 0035).
+
+- **A cell of hers has one hold.** Strike and magic both wear it down; it heals 0.25% of the full hold a second.
+- **Ratings.** Each cell turns away a percentage of strike and a percentage of magic. The pairs come in named classes:
+
+| Class | Turns strike | Turns magic |
+|---|---|---|
+| Plain | 0% | 0% |
+| Stone | 90% | 0% |
+| Veiled | 0% | 90% |
+| Bulwark | 97% | 25% |
+| Shrouded | 25% | 97% |
+| Guarded | 50% | 50% |
+
+- **Her heart is Guarded** from Gamaliel on. Propylaia and Lilith are all Plain, since the Shrine comes with Gamaliel. From then on each formation has regions that lean hard one way, drawn with it, so that the road to her heart asks for both arms.
+- **Soldiers** strike across the front's edges, at the level of the held cell each stands on.
+- **Melissae** work on any cell of hers up to two deep. A cell worn to nothing that the hive does not yet touch stays open, and is taken as soon as it does.
+- **Where they go.** Both follow the aim. Each arm fills the places of the first cells in the aim's order that it beats, melissae counting the strike already there; what is left goes to the first cell the two can beat together.
+- **The aim** is `Wide`, `Toward deposits`, `Toward her heart` or the beeline (spec 04, **The beeline**), as now.
+- **A map click never spends or places anything.** It selects.
+
+## Pollen and abilities
+
+- **Pollen** is the hive's second resource, and lies only on her ground. **Pollen cells** are part of her layout, seen from the first tending: about one cell in seven, richer with depth, richest in ground off the road to her heart. *Played.*
+- **Scouts** bring pollen from her pollen cells within two of the hive's ground, without end while the cell is hers. Taking one wins a lump and ends its flow. *Played.*
+- Pollen is cleared by the swarm.
+- **Abilities.** At levels 5, 10 and 15, then every tenth level after (25, 35 and so on), a building offers two abilities and the player takes one, for this hive. The level counts as raised, without free levels. It is never swapped. An offer waits until it is taken; nothing is lost by raising the building further. *Agreed by the author, not played in this form: he played level 5 alone, with a swap.*
+- **The pair at a level is always the same**, so a player can plan for it. *Agreed.*
+- **Prices** *proposed*: a choice costs its generation's price, whatever else the hive has taken: 10 pollen at level 5, 40 at level 10, 160 at level 15, × 4 a generation. (Doubling with each ability taken priced the seventh at 320 and the eighth at 640.) On the played Samael these cover seven firsts, seven seconds and about five thirds.
+- **Both of the first pair.** A planet's own shell, once beaten, lets that planet's building take both abilities of its level 5 offer, each at its price, in every later hive: Gamaliel ☽, Samael ☿, A'arab Zaraq ♀, Thagirion ☉, Golachab ♂, Gha'agsheblah ♃, Satariel ♄.
+
+### Level 5
+
+*Played, but for the Dance floor's, which nobody chose and which moved no scripted player; both of its are made stronger here (proposed).*
+
+| Building | One | Or |
+|---|---|---|
+| Heart | **Rich ground**: deposits give half as much again | **Open meadow**: every cell that is no deposit gives three times the honey |
+| Nursery | **Brood song**: bees hatch a third again as fast | **Quick studies**: every building has room for a third more bees, and only a quarter of the hive must stay workers |
+| Lodge | **Foundations**: each level under a building strengthens its bees by 1.5% more | **Scaffolding**: a cell the hive takes starts as high as the best of the hive's beside it |
+| Armoury | **Spearhead**: soldiers strike twice as hard at the first cell of their aim | **Rams**: strike ratings count half |
+| Chandlery | **Thick wax**: cells hold twice the wax, and a husk takes a quarter less | **Burning wax**: a husk that dies on wax burns an eighth off the hold of every cell of hers beside it |
+| Shrine | **Choir**: melissae past the first eight at a cell do half the work, not a quarter | **Unveiling**: where melissae work, strike ratings count for nothing |
+| Dance floor | **Full baskets**: a scout brings three times the pollen, and a pollen cell taken pays three times its lump | **Waggle dance**: soldiers and melissae work twice as hard on a cell where scouts are |
+
+### Level 10
+
+*Proposed; the author has read these and level 15's and likes them. Not played. The first pair makes a lever stronger; this one changes how it works.*
+
+| Building | One | Or |
+|---|---|---|
+| Heart | **Clover**: cells beside a held deposit give twice the honey | **Light combs**: a comb's level asks a third fewer bees |
+| Nursery | **Settlers**: a cell the hive takes hatches a minute's bees at once | **Fosterlings**: half the bees a comb asks hatch again, over the ten minutes after a session begins |
+| Lodge | **Deep footings**: a lost cell keeps all its levels | **Buttress**: each cell counts half the levels it lacks against the best of the hive's beside it |
+| Armoury | **Long reach**: soldiers strike cells two away, as melissae do | **Breach**: when a cell falls, her cells beside it lose a fifth of their hold |
+| Chandlery | **Shared wax**: a husk takes its wax from the cells beside the one it strikes as well, evenly | **Lure**: her husks strike the cell of the front with the most wax |
+| Shrine | **Dirge**: cells melissae work on heal half as fast | **Echo**: magic left over when a cell opens passes to her cells beside it |
+| Dance floor | **Far flowers**: scouts reach four deep, not two | **Sown ground**: a pollen cell the hive holds goes on giving a third of its pollen |
+
+### Level 15
+
+*Proposed, as level 10's.*
+
+| Building | One | Or |
+|---|---|---|
+| Heart | **Midsummer**: workers do not crowd on the richest deposit held | **Common store**: no held deposit's comb counts lower than one level below the best |
+| Nursery | **Second brood**: one bee trained in four is replaced by a new worker | **Long nights**: bees hatch three times as fast in a breather |
+| Lodge | **Capstone**: every building works two levels higher | **Living wax**: every held cell rises as if one more builder stood on it |
+| Armoury | **No quarter**: cells soldiers strike do not heal | **One host**: soldiers do not crowd on the beeline's next cell |
+| Chandlery | **Hush**: her alarm stands three lower | **Tithe**: a husk that dies on wax brings pollen |
+| Shrine | **Eclipse**: magic ratings count half | **Counterpoint**: both arms work half as hard again on a cell where both are |
+| Dance floor | **Contraband**: scouts bring honey too, from her deposits in reach | **Guides**: the beeline's cells heal half as fast |
+
+**Open**: the pairs from level 25 on, designed once the first three generations have been played.
+
+## Push back
+
+*Played. It replaces ADR 0023's one husk at the weakest cell; its alarm, its husks and the wax stand.*
+
+- **Alarm** rises a step for each cell the hive has come nearer her heart than it began, and falls when she takes that ground back. It moves with ground, never with the clock.
+- **Raids.** Her heart sends husks in raids, sooner and larger as her alarm rises: one husk, and one more each two steps. Each strikes a different cell of the front, the least wax first, then the nearest her heart.
+- **Wax.** Chandlers lay wax on the front's cells, the least first. Every cell holds three **walls**: a wall is the wax one husk takes at her alarm now, so walls thin as she is roused. Wax costs honey as it is laid, dearer with her alarm; with no honey, none is laid.
+- **A husk that finds a wall** takes it and dies. **One that does not** takes the cell: hers again at half its full hold, its wax gone, and half its levels lost, rounded down.
+- **A cell just taken** starts with one wall.
+- **The Heart and the cells beside it are never struck**, so an attempt can always begin again from them.
+- **Propylaia sends no raids**, so ♄ waits for Lilith.
+
+Scaffolds, walls to keep, wax processing, and walls a chandlery adds go.
+
+### Demons
+
+As spec 02 has them (sites, waking, stacking, all ended by taking their cell), with the effects that changed. Each has a class of its own, hard one way.
+
+| Demon | Now |
+|---|---|
+| Bael | only the first soldier at each edge into it strikes in full. *Played* |
+| Vepar | sends a husk of its own with every raid, at the front cell nearest to it. *Played* |
+| Amdusias | while it stands within three of the hive's ground, her alarm is two higher. *Played* |
+| Focalor | the hive's cells within two of it count half their levels. *Proposed* (warmth is gone) |
+| Raum | the hive's building nearest to it works three levels lower, never below one. *Proposed* (one level is little now) |
+| Vinea | the hive's cells within two of it hold one wall fewer. *Proposed*, the same rule on the new wall |
+
+Malphas, Buer, Halphas and Valefor are unchanged.
+
+## What lasts
+
+- **Practice.** A planet's level is free levels on its building. Hours logged before a planet's building is first met count, and wait. Once met, a planet stays open in every later hive.
+- **Royal jelly** buys **Queen powers**: seven, one a lever, each level multiplying that lever by 3. A level costs 5 jelly, × 1.6 for each it has. A power is named for its building in copy: `Nursery · hatching ×9`. Facing a shell just beaten again should take about a third of the time (played: 0.42 on Samael, about a third on Gamaliel). *Played.*
+- **Fecund, Viaticum, Quickening and Temenos go.** What a hive starts with is its shell's.
+- **Virtues.** Lilith keeps **Regnum** (spec 06). Every other sphere's virtue is both of the first pair, above. The ranks and the other eight go. What Choronzon, Ghagiel and Thaumiel give is *open*.
+- **Vows** are taken only on a shell already beaten. A retake with none pays little. Each vow level not yet fulfilled on that shell pays her first bounty again, in full, once. This replaces the vows' multiplier on a bounty, a reliquary and a completion. Levels open as they do now.
+- **Kept as they are**: the bounty, reliquaries, completion, the Tree, achievements. Votum now multiplies the wax each chandler lays.
+- **Parked** (`parked.md`): the paths, Aeons, ambrosia, arcana, instincts. The numbered shells wait with the Aeons.
+- **Cut**: talismans and their points, blessings, options, the kit, champions, harrying.
+
+**Mark.** The act of choosing the next shell was called Scout; that is a bee now. The player **marks** a shell, and the hive swarms to the marked shell. Nothing else about it changes.
+
+## The panel
+
+- **Everything raised or bought is a row in the panel**, with its price and what it gains. The map is for the aim, the beeline, and where a building stands.
+- **Each building has one row**: its level (`12 + 3`), its caste (how many, of what room), what the caste makes in all, the next level's gain and price, its place in the training queue (`1st`, `2nd`, or none), and its ability offers. The place is set from the row: added at the end, moved up or down, or taken out. The exact number wanted is behind `All`.
+- **An offer** shows both abilities, each a name and one line, side by side. A level that brings the next offer says so.
+- **The session planner shows the habit's planet** *(proposed)*: its building and free levels, what the session strengthens, the way to the next free level, and one line of its mythology with the practices it suits. This is an exception to `philosophy.md`, Words 6.
+- **Each shell brings one new thing**, explained in a line or two when first met: Propylaia ☉ ♀ ♃ ♂, Lilith ♄ and raids, Gamaliel ☽, magic and classes, Samael ☿, pollen and abilities.
+- **On the map**: a cell's class must be readable without selecting it, and so must pollen. The author could not tell the prototype's first marks for these apart. The marks are `DESIGN.md`'s, drawn by the ticket that brings each.
+
+## Each second
+
+In this order, all from the state the second began with:
+
+1. Workers make honey; bees hatch; buildings train.
+2. Builders raise cells. Scouts bring pollen.
+3. Chandlers lay wax, as far as the honey covers it.
+4. Her cells heal and lose what strike and magic take off; a cell at nothing beside the hive's ground is taken.
+5. Her raid comes due, husks fly, and those that arrive strike.
+
+## Starting numbers
+
+From round 3 of the prototype. All of the hive's are one set for every shell. *Played* on Samael.
+
+| What | Value |
+|---|---|
+| Honey a worker makes | 0.1/s × yield × comb × cell |
+| Hatching | 0.003/s, and 0.00012/s a nurse |
+| Work a builder does | 1/s; a cell's first level asks 300, × 1.55 a level |
+| Strike of a soldier, magic of a melissa | 1/s and 0.9/s |
+| Wax a chandler lays | 0.12/s; 2 honey a wax, × 1.12 a step of alarm |
+| A building's level: price | 120 honey, × 3.5 a level |
+| A building's level: room | 5, × 1.36 a level |
+| A building's level: training | one bee in 20 s, ÷ 1.2 a level |
+| A building's level: each bee's work | × 1.08 (the Heart's × 1.155) |
+| Crowding | a quarter |
+| Cell's level | × 1.16 there; × 1.07 under a building |
+| Pollen a scout brings | 0.0003/s × what the cell holds (3, × 1.08 a depth) |
+| Yields | ×8 on 5% of cells, ×4 on 13% |
+
+| Samael's | Value |
+|---|---|
+| Start | 20 bees, 900 honey, every cell within two of the Heart and three more |
+| Hold | 5,000, × 1.38 a depth; her heart × 2.5 |
+| Raids | every 240 s, × 0.98 a step; one husk more each two steps |
+| A husk takes | 70 wax, × 1.55 a step |
+| First bounty | 130 jelly |
+
+- **Gamaliel was played on an earlier set of the hive's numbers** (round 2: hold 700, × 1.3 a depth; a husk × 1.29 a step; one husk more each three steps; first bounty 60). Hers are set again on the numbers above, to fall at about 3:00 on a first attempt.
+- **Propylaia and Lilith have not been played on these rules.** Their numbers are set by the author playing them in the app (ADR 0019, as amended). Their targets stand: about 1:20 and about 3:10, in sessions of 25 minutes.
+
+## The plain player
+
+*Proposed.* The pace runner's player, each a rule a person follows without searching:
+
+- `All` of every caste, nurses alone in the training queue. Aim wide, and the beeline to a waking demon as spec 04 has it. Builders on deposits.
+- Buys the cheapest building level until none is affordable. Raises a comb when it gains honey now.
+- Takes the first ability of each pair as soon as the pollen covers it.
+- Spends jelly on the cheapest Queen power, in the order ♀, ☉, ☽, ♂, ♃, ♄, ☿.
+- Leaves buildings where they first stood, moving one only when its cell is lost.
+
+**Where the wall is.** `docs/design/progression-map.md`'s hours stand for every shell past Samael until the author has played her in the app. The one ticket that re-derives them runs last, and replaces #435. ADR 0005's method stands: her shells move, not the hive.
+
+**Known, and not solved**: the ground does not yet steer what is raised. A level costs 3.5 times the last, so keeping buildings close together is nearly always right, and Queen powers count for more than her classes. The later generations of abilities are where a build should come to differ. Judge it again when they have been played.
+
+## Saves
+
+*Agreed by the author.* The migration that lands with the first ticket to replace the hive:
+
+- **Kept**: credited time, planet time, habits, intentions, focus history, settings, shells beaten and under which vows, completions, reliquaries taken, and the achievements they give.
+- **Royal jelly**: all that was spent on Queen powers is refunded beside what is in hand. If the shells beaten would have paid more at the bounties now, it is made up to that *(proposed)*.
+- **The hive starts afresh** on the shell it was attacking, with no vow bound: honey, ground, bees, buildings, strength, combs, propolis and talismans go.
+- **Dropped without return**: the kit, picked blessings.
+
+## Order of building
+
+In the order a player meets it, each step playable in the app by the author before the next is tuned:
+
+1. **Propylaia**: ☉ ♀ ♃ ♂, endless levels, crowding, training, the panel, the save. It takes out what it replaces.
+2. **Lilith**: ♄, raids, wax. Queen powers and vows as above.
+3. **Gamaliel**: ☽, magic, classes.
+4. **Samael**: ☿, pollen, the three generations of abilities.
+5. **The shells after**: classes and demons to Gha'agsheblah, then the re-derivation.
+
+Steps 1 and 2 are the prototype's fourth round, played in the app instead.
+
+## Done when
+
+- Every rule above marked *played* or *agreed* is in the game, and no code or copy names what was cut (`src/words.test.ts`).
+- Readouts equal play: the gain a row promises is what the next second makes.
+- The author has played Propylaia to Samael in the app and given a verdict on each.
+- The pace runner's hard checks pass on every shell: no flat stretch over 3 hours, no flicker.

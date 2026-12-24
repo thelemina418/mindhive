@@ -1,6 +1,6 @@
 # Mindhive, the rewrite: build prompt
 
-You are rebuilding **Mindhive**, a browser incremental game driven by real-world focus sessions, as an ambient auto-battler. The hive expands from its Heart into a **shell**, a rival hive named for a qliphah, and plays itself out while the player works. Bees hatch, harvest honey, take ground and deploy the player's planned buildings. The shell pushes back. A weak build **stalls**; it never loses. Taking the shell's heart defeats it and pays royal jelly, and the next, larger shell opens. The player's decisions are made in **tending**, between sessions, while the hive is frozen: the orders, the hive's strength and where its buildings stand.
+You are rebuilding **Mindhive**, a browser incremental game driven by real-world focus sessions, as an ambient auto-battler. The hive expands from its Heart into a **shell**, a rival hive named for a qliphah, and plays itself out while the player works. Bees hatch, harvest honey, raise the hive's cells and take ground. The shell pushes back. A weak build **stalls**; it never loses. Taking the shell's heart defeats it and pays royal jelly, and the next, larger shell opens. The player's decisions are made in **tending**, between sessions, while the hive is frozen: what to raise, which bees to train, what to take and where to aim.
 
 ## Read these first. They are binding.
 
@@ -11,7 +11,7 @@ You are rebuilding **Mindhive**, a browser incremental game driven by real-world
 | `docs/design/progression-map.md` | The ladder, the pacing law, what pays for what. These are the pace runner's targets. |
 | `docs/design/vision.md` | Why the game changed, and what the prototype taught. Its "What the rewrite must do differently" list is binding. |
 | The bible (`thelemina418/focus-kit`, `BIBLE.md`) | The genre's nine principles. Run its tests on every chunk. |
-| `docs/adr/` | ADR 0016 says which of ADRs 0001–0015 still bind. ADRs 0016 and 0017 bind. |
+| `docs/adr/` | ADR 0016 says which of ADRs 0001–0015 still bind. From 0016 on, each one's status line says whether it does. |
 
 Chunk 01 moved these docs here from `docs/vision/`. The game as built's docs are in `docs/built/`, history only.
 
@@ -51,8 +51,9 @@ Build **sequentially**, one chunk at a time. Each chunk leaves the game playable
 6. `06-ladder.md`: defeat, bounty, tribute, swarm, the bivouac, Queen powers, vows, abandoning an attempt
 7. `07-planets.md`: planet levels from real hours, the options they grant, blessings
 8. `08-achievements-and-the-abyss.md`: achievements, the built save's deeds, Choronzon's rule, numbered shells
+9. `09-the-deeper-hive.md`: seven levers, their castes and buildings, endless levels, raids, magic, pollen and abilities. **It replaces much of 02 and 04 to 07**; each of those opens with what still stands.
 
-Chunks 01–03 are specified exactly. Chunks 04–08 are **frameworks**: fixed structure and guardrails, with numbers and concrete kinds left open. Each is made exact (as its own short spec revision, reviewed by the author) just before it is built, using what the chunks before it taught. When you improvise, record the choice in `docs/design/` and add any new term to the glossary first.
+Chunks 01–03 are specified exactly. Chunk 09 is exact but for what it marks *proposed* or *open*. Chunks 04–08 are **frameworks**: fixed structure and guardrails, with numbers and concrete kinds left open. Each is made exact (as its own short spec revision, reviewed by the author) just before it is built, using what the chunks before it taught. When you improvise, record the choice in `docs/design/` and add any new term to the glossary first.
 
 ## Rules you will be tempted to break
 

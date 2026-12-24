@@ -20,6 +20,11 @@ Settled in a design grilling on 2026-12-14, after the author played the rewrite.
 - **Naamah's tending** (`prototypes/naamah-tending/` on its own branch): six rounds over real focus sessions, stopped by the author on 2026-12-16. Its rules are the **The tended hive** sections of specs 02, 04, 05 and 07, and Naamah's target is rewritten from it (spec 06, Naamah, As played). They were not to be built until Lilith's prototype had been played.
 - **Lilith's tending** (`prototypes/lilith-tending/` on the branch `prototype/lilith-tending`): six rounds over real focus sessions, 2026-12-16 to 18, stopped by the author. It settled push back ([ADR 0023](0023-push-back-is-her-husks-against-the-hives-wax.md)): her husks, her alarm, wax in walls on scaffolds, the chandlery, champions trained for honey, and the soldiers' share. Its rules are in the **The tended hive** sections of specs 02, 04 and 05, and Lilith's target is rewritten from it (spec 06, Lilith, as played). A seventh round, in which the hive keeps its walls and trains its champions by itself, was built and not played. The fort was never played and is left out.
 - **Both are played, so the tended hive may be built.**
+- **The deeper hive** (`prototypes/deeper-hive/` on the branch `prototype/deeper-hive`): three rounds, 2026-12-23 and 24, one stopped and two played to the end, on Gamaliel and Samael. Its rules are spec 09.
+
+## Amended on 2026-12-24
+
+**Propylaia and Lilith are tuned in the app, not in a fourth round of the prototype.** The deeper hive's rules were played on two later shells, so what is left for the opening is its numbers and its pace, and the app is where those are played. The author's decision. It carries one risk, that nobody has played these rules from an empty hive, so Propylaia is the first thing built and the first thing played.
 
 ## Considered options
 

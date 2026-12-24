@@ -1,5 +1,5 @@
 ---
-status: accepted
+status: amended by ADR-0033 (what is stronger is the planet's free levels)
 ---
 # A blessing is stronger in its own habit's session
 

@@ -1,5 +1,5 @@
 ---
-status: accepted
+status: amended by spec 09 (no kit; the act of scouting is called marking)
 ---
 # The next attempt is planned in tending
 

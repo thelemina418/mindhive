@@ -1,5 +1,10 @@
 # 04: Orders and buildings (framework)
 
+> **The deeper hive** ([spec 09](09-the-deeper-hive.md), 2026-12-24). Where the two differ, spec 09 wins.
+>
+> - **Still stands**: The beeline and the aim, which melissae follow too; a comb as a deposit's own build-up, paid in workers and kept when its cell is lost.
+> - **Replaced by spec 09**: everything else. One building of each kind, bought at once for honey; training in place of the caste mix; no propolis, copies, sites, deployment, build-up order, nectary, champions or walls to keep; a comb's numbers.
+
 *A framework: the structure and guardrails are fixed, the numbers and concrete kinds open. Made exact just before it is built (`00-overview.md`). Revised by #303 for ADR 0018: the build plan is replaced by placement and sites; see **Placement and sites** below, which wins over anything earlier in this file.*
 
 *Revised again on 2026-12-16, the author's decisions after six played rounds of the Naamah tending prototype (ADR 0019): **The tended hive** below changes the caste mix, the building kinds, what a building costs and two guardrails. It wins over anything else in this file where the two differ. It is not built: the code follows the rest of this file until its tickets are cut.*

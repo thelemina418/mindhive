@@ -1,5 +1,5 @@
 ---
-status: accepted
+status: amended by ADR-0033 (one building of each kind, bought at once for honey; no sites)
 ---
 # Buildings are placed on the map, and the hive raises sites
 

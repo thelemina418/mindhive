@@ -1,5 +1,11 @@
 # 06: The ladder (framework)
 
+> **The deeper hive** ([spec 09](09-the-deeper-hive.md), 2026-12-24). Where the two differ, spec 09 wins.
+>
+> - **Still stands**: Propylaia's place, formation, look and first screen; the Tree; the swarm, completion and reliquaries (Between shells); Redeemed spheres; Regnum; the vows' hardships, their levels, how those open, and Legion.
+> - **Replaced by spec 09**: the four Queen powers, by one a lever; what a vow pays, and that it is taken only on a shell already beaten; every virtue but Regnum. The kit and Temenos are cut. The act called scouting is called marking.
+> - **Parked**: Aeons, Arcana and instincts, The paths' virtues, Demons in the Aeons.
+
 *A framework: the structure and guardrails are fixed, the numbers and concrete kinds open. Made exact just before it is built (`00-overview.md`). Revised by #304, approved by the author on 2026-12-09: each shell's ground is a formation, not a grid of columns and rows (spec 02, **Formations**). The notes marked #304 below say what it changed; spec 02's **Formations** wins over anything else here.*
 
 *Revised by #305, approved by the author on 2026-12-09: **Propylaia, the threshold** below puts a shell before Lilith, and wins over anything else here that names Lilith as the first shell.*

@@ -2,6 +2,8 @@
 
 The pivot settled in a design grilling on 2026-12-05 and adopted the same day by ADR 0016, after a prototype held up in real sessions. It is what the rewrite is designed against. The game as built is described by `docs/built/` (its glossary, `PRODUCT.md`, specs and design notes) and ADRs 0001–0015, history only. The rewrite's language is in the root [`GLOSSARY.md`](../../GLOSSARY.md). The genre-level rubric it was judged against is the bible in the `focus-kit` repo (`thelemina418/focus-kit`, `BIBLE.md`).
 
+*The shape below is the pivot as adopted on 2026-12-05. Spec 09 (2026-12-24) changed what a building, a planet and a Queen power do; **What the rewrite must do differently** still binds.*
+
 ## Why
 
 - A conquered cell always arrives empty, so a session cannot change the hive's shape: the player stops and rearranges. That is a symptom of a core loop built on hand placement.

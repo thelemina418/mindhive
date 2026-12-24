@@ -1,5 +1,9 @@
 # 05: Strength (framework)
 
+> **The deeper hive** ([spec 09](09-the-deeper-hive.md), 2026-12-24). Where the two differ, spec 09 wins.
+>
+> - **Replaced by spec 09**, all of it. The five strength kinds are gone: what they did is in the levels of the seven buildings.
+
 *A framework: the structure and guardrails are fixed, the numbers and concrete kinds open. Made exact just before it is built (`00-overview.md`).*
 
 *Revised on 2026-12-16, the author's decisions after six played rounds of the Naamah tending prototype (ADR 0019): **The tended hive** below changes the kinds, what a level does, Propylaia's prices and how levels are bought. It wins over anything else in this file where the two differ. Built by #343 (its **Made exact** below), wax processing aside, which comes with #344.*

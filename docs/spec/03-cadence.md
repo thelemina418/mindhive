@@ -1,5 +1,10 @@
 # 03: Cadence
 
+> **The deeper hive** ([spec 09](09-the-deeper-hive.md), 2026-12-24). Where the two differ, spec 09 wins.
+>
+> - **Still stands**: all of it but these.
+> - **Changed by spec 09**: the session planner shows the habit's planet; the return report's lines follow what the hive now does (raids, wax, pollen, cells risen), and no line names a champion, a scaffold or a deployment.
+
 Put the simulation under the cadence. The hive plays itself out only in focus sessions and breathers, and is frozen in tending. The return report becomes the screen the player comes back for. Habits, the Almanac, the Grimoire and the Opening come back from the game as built, reworded for the rewrite. At the end of this chunk the game is a full day of play against Lilith, with nothing yet to decide in tending but the next session's plan.
 
 Recover the built screens from the tag as starting points (`SessionBar`, `BeginFocusDialog`, `Almanac`, `Grimoire`, `SessionSummary`, `BreatherNote`, `Opening`, `SaveControls`, `Settings`), and keep their rules unless this spec changes them.

@@ -1,5 +1,11 @@
 # 02: The shell
 
+> **The deeper hive** ([spec 09](09-the-deeper-hive.md), 2026-12-24). Where the two differ, spec 09 wins.
+>
+> - **Still stands**: The map; Formations, with every named formation; the Inspector and Drawing it, but for the marks of what is cut; from Demons, the sites, the three shapes, waking and stacking; Propylaia's and Lilith's target times.
+> - **Replaced by spec 09**: Castes and room, Levels and warmth, Each step, Push back, what six of the demons do, the numbers in Propylaia as played and Lilith as played, and every Made exact on those.
+> - **Parked**: Numbered shells, with the Aeons.
+
 The hive and its first shell, Lilith, on one map, and the simulation that plays them against each other: bees hatch, workers harvest, soldiers strike the front, the shell pushes back, and a weak hive stalls on a calm front. There are no orders, buildings or purchases yet: the hive runs on fixed default orders, and honey only accumulates. Until chunk 03 the hive runs whenever the page is open.
 
 *Revised by #304, approved by the author on 2026-12-09: **Formations** below makes each shell's ground a formation, not a rectangle. It wins over anything earlier in this file and in spec 06.*

@@ -2,6 +2,8 @@
 
 Ideas raised and deliberately not adopted yet. Each says where it came from and what would have to change to adopt it. Nothing here binds.
 
+- **The paths, Aeons, ambrosia, the arcana and the instincts.** Designed on 19 and 20 December 2026 (spec 06, **Aeons**, **Arcana and instincts**, **The paths' virtues**, **Demons in the Aeons**; ADR 0032), fourteen paths built and never played. Set aside with the numbered shells until the hive is right through the seventh shell. The paths join two spheres, so they are where the planets may one day feed each other. (Design grilling, 2026-12-23; spec 09.)
+
 - **A rule per shell (a debuff).** Each qliphah applying a debuff of its own. It breaks the glossary's "shells differ by layout only; only Choronzon has a rule of its own", which is what makes Choronzon special. Revisit with the ladder's next redesign. (Design grilling, 2026-12-08.)
 - **Preset views.** Buttons that glide the map to the Heart, the front, or the shell's heart. Only if zoom and pan (#298) prove not enough. (Design grilling, 2026-12-08.)
 - **A further loop after Thaumiel.** Thaumiel's first defeat opening another layer of looping, in place of the numbered shells without end: a reset above the swarm, as an Eternity stands above an Infinity in Revolution Idle. It would retire the glossary's **Numbered shell**. Not designed: the early game has to feel good before a layer above the ladder is worth designing. Revisit once the redesign of tending and of the swarm layer has landed. (Design grilling, 2026-12-14.)
