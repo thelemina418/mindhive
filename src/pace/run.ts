@@ -3,9 +3,9 @@
  * player whose milestones are timed in credited hours against the
  * progression map's targets. It is consulted, never a gate on commits.
  */
-import { achievementsHeld, advance, advanceTo, defeatsOf, frontWord, heldGround, honeyRate, initialState, LAST_NAMED, ladderTo, shellAt, shellById, type AchievementId, type ByKind, type GameState, type QueenPower, type ShellId } from '../engine/engine';
+import { achievementsHeld, advance, advanceTo, bees, defeatsOf, frontWord, heldGround, honeyRate, initialState, LAST_NAMED, ladderTo, shellAt, shellById, type AchievementId, type GameState, type QueenPower, type ShellId } from '../engine/engine';
 import { begin, ended } from './attempts';
-import { betweenShells } from './between';
+import { buyPowers } from './between';
 import { buyStrength } from './buy';
 import { act, affordable, LOOK_MS, sessionAndBreather, tend, TENDING_SECONDS, type Bought } from './cycle';
 import { farm, type Rung } from './farming';
@@ -13,7 +13,6 @@ import { flickered, type Flicker } from './flicker';
 import { findGaps, stretches, type Gap, type Point } from './gaps';
 import { deepestHeld, deployments, groundEvents } from './ground-events';
 import { readEarly, type Early } from './early';
-import { fellAt, grantedBetween, type Fell, type Granted } from './planets';
 import { fallTarget } from './targets';
 
 /** A milestone: a named moment in the progression, with its target from progression-map.md (`—` when it sets none). */
@@ -28,7 +27,7 @@ export interface Milestone {
 export const MILESTONES: readonly Milestone[] = [
   { id: 'first-ground', label: 'First ground taken', target: 'under 10 minutes', reached: (s) => s.hive.gained !== null },
   { id: 'first-stall', label: 'The front first stalls', target: 'reported', reached: (s) => frontWord(s) === 'Stalled' },
-  // A building placed standing counts as the first deployment (#308, the author's decision 4): Temenos stands one at once.
+  // A building placed standing counts as the first deployment (#308, the author's decision 4).
   { id: 'first-deployment', label: 'First deployment', target: 'within the first session', reached: (s) => deployments(s) > 0 || Object.keys(s.buildings).length > 0 },
   {
     id: 'first-deposit',
@@ -82,8 +81,12 @@ export interface Attempt {
   readonly reliquaries: number;
   /** Its longest flat stretch (`stretches`), in credited hours. */
   readonly longest: number;
-  /** The buildings it deployed, by kind, raised or standing at its end (`used`): the planets' kinds among them (spec 07, Pace runner: options used). */
-  readonly deployed: ByKind;
+}
+
+/** A shell's first fall, with the nurses standing then. */
+export interface Fell {
+  readonly shell: ShellId;
+  readonly nurses: number;
 }
 
 /** An achievement as the run first held it. */
@@ -119,9 +122,7 @@ export interface PaceReport {
   readonly attempts: readonly Attempt[];
   /** The farming check's rungs, from Gamaliel's on (`farm`). */
   readonly farming: readonly Rung[];
-  /** Each option granted, in the order granted (`grantedBetween`). */
-  readonly options: readonly Granted[];
-  /** Each shell's first fall, with the blessings and nurses then (`fellAt`). */
+  /** Each shell's first fall, in the order they fell. */
   readonly fell: readonly Fell[];
   /** Each achievement held, in the order first held, with the credited hour it was first held at (a start's own at its first). Reported (spec 08, Pace runner). */
   readonly achievements: readonly Held[];
@@ -184,7 +185,7 @@ interface Rules {
  * (`backToTending`), takes the banked breather in full and goes back again
  * (`sessionAndBreather`), then tends: it buys its points and orders every level (`tend`), and spends
  * the rest on the cheapest strength levels (`buyStrength`), after its Queen
- * powers and kit (`betweenShells`). When a shell falls the hive swarms by
+ * powers (`buyPowers`). When a shell falls the hive swarms by
  * itself to the next shell up, mid-session, and in the next tending the
  * player plays a copy that retakes the one just beaten (`farm`, from
  * Gamaliel on). It times each milestone as it is first reached in each
@@ -205,7 +206,6 @@ function playLadder(start: GameState, { hours, until, farming }: Rules): PaceRep
     if (!state.habits.some((h) => !h.archived && h.planet === planet)) state = act(state, { type: 'createHabit', name, planet, at });
   }
   const reached: ReachedMilestone[] = [];
-  const options: Granted[] = [];
   const fell: Fell[] = [];
   const achievements: Held[] = [];
   const changes: number[] = [];
@@ -237,7 +237,7 @@ function playLadder(start: GameState, { hours, until, farming }: Rules): PaceRep
       const m = FALLS[i]!;
       if (reached.some((r) => r.id === m.id) || !m.reached(state)) return;
       reached.push({ id: m.id, label: m.label, target: m.target, hours: state.credited / 3600, attempt: attempts.length });
-      fell.push(fellAt(state, shell.id));
+      fell.push({ shell: shell.id, nurses: bees(state).nurses });
     });
     // A swarm by itself: the attempt ended at the fall, and the next began there. The fall that ends the run begins none.
     if (state.map.seed !== ongoing.seed && !until(state)) {
@@ -293,11 +293,11 @@ function playLadder(start: GameState, { hours, until, farming }: Rules): PaceRep
   };
   // The farming check's copy: the same player from the swarm, until its retake falls or the run's cap.
   const copy = (from: GameState, retaken: (s: GameState) => boolean): GameState => playLadder(from, { hours, until: retaken, farming: false }).state;
-  /** The plain player's tending: its Queen powers and kit (`betweenShells`), its points and build-up order (`tend`), what the honey could buy then (`couldAfford`), and its strength (`buyStrength`). */
+  /** The plain player's tending: its Queen powers (`buyPowers`), its points and build-up order (`tend`), what the honey could buy then (`couldAfford`), and its strength (`buyStrength`). */
   const tending = () => {
-    const between = betweenShells(state, at);
-    ongoing.powers.push(...between.bought);
-    state = tend(between.state, at);
+    const powers = buyPowers(state, at);
+    ongoing.powers.push(...powers.bought);
+    state = tend(powers.state, at);
     // What the honey could buy is counted as the player arrives at its purchases, before it buys.
     ongoing.afford.push(couldAfford(state));
     const buying = buyStrength(state);
@@ -312,10 +312,7 @@ function playLadder(start: GameState, { hours, until, farming }: Rules): PaceRep
   note();
   first();
   while (state.credited < hours * 3600) {
-    // `walk` moves `state` as it goes, so the options are read against the state the cycle began from.
-    const began = state;
     const cycled = sessionAndBreather(state, at, walk);
-    options.push(...grantedBetween(began, cycled.state));
     state = cycled.state;
     at = cycled.at;
     if (cycled.session) sessions++;
@@ -360,7 +357,6 @@ function playLadder(start: GameState, { hours, until, farming }: Rules): PaceRep
     honeyZero,
     ground,
     attempts: attempts.map((a) => ({ ...a, longest: longest(a) })),
-    options,
     fell,
     achievements,
     farming: rungs.map(({ rung, attempt }) => {

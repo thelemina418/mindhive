@@ -1,8 +1,7 @@
 import { earlyMissed, earlyWords } from './early';
 import { nextBetter, jellyRate, type Rung, type Earned } from './farming';
 import { FLICKER_MINUTES } from './flicker';
-import { importedLines, PLANET_HEADS, planetCells, planetLines } from './format-planets';
-import type { Imported } from './planets';
+import { importedCell, importedLines, type Imported } from './imported';
 import { MAX_GAP_HOURS } from './gaps';
 import { CLIMBED, FALLS, MILESTONES, type Attempt, type PaceReport } from './run';
 import { ACHIEVEMENT_NAME, LAST_NAMED, queenReadout, shellById, strengthReadout, type QueenPower } from '../engine/engine';
@@ -32,7 +31,7 @@ const boughtWords = (report: PaceReport): string => {
 /** The Queen powers held at the run's end, each with its name: every level held was bought by the plain player. */
 const powers = (report: PaceReport): { name: string; level: number }[] => queenReadout(report.state).map(({ name, level }) => ({ name, level }));
 
-/** `Fecund 3 · Viaticum 2 · Quickening 1 · Temenos 0`. */
+/** `Fecund 3 · Viaticum 2 · Quickening 1`. */
 const powerWords = (report: PaceReport): string => powers(report).map((p) => `${p.name} ${p.level}`).join(' · ');
 
 /** An attempt's flicker: `none`, or how many cells. */
@@ -42,7 +41,7 @@ const flickerWords = (a: Attempt): string => (a.flicker.length === 0 ? 'none' : 
 const earnedWords = (y: Earned | null): string => (y === null ? 'didn’t fall' : `${y.jelly.toFixed(2)} over ${h(y.hours)}`);
 
 /** A Queen power's name, as the Tree's panel reads it. */
-const NAMES: { readonly [P in QueenPower]: string } = { fecund: 'Fecund', viaticum: 'Viaticum', quickening: 'Quickening', temenos: 'Temenos' };
+const NAMES: { readonly [P in QueenPower]: string } = { fecund: 'Fecund', viaticum: 'Viaticum', quickening: 'Quickening' };
 const powerName = (power: QueenPower): string => NAMES[power];
 
 /** One rung of the farming check: `Gamaliel retaken 1.20 a credited hour (3.00 over 2.5h) · Samael taken 2.00 (32.00 over 16.0h)`. */
@@ -107,8 +106,8 @@ const heldWords = (report: PaceReport, time: (hours: number) => string): string 
 
 /**
  * The report as printed: the run, each shell's fall beside its target, each
- * attempt, then the run's checks, the planets' lines, the imported start (if
- * run) and what the run missed.
+ * attempt, then the run's checks, the nurses at each fall, the imported start
+ * (if run) and what the run missed.
  */
 export function formatReport(report: PaceReport, seed: number, imported?: Imported): string[] {
   const lines = [`Pace · plain player · seed ${seed} · ${h(report.credited)} credited · ${report.sessions} sessions · ${report.breathers} breathers`, ''];
@@ -133,7 +132,7 @@ export function formatReport(report: PaceReport, seed: number, imported?: Import
   if (report.gaps.length === 0) lines.push(`No flat stretch over ${MAX_GAP_HOURS}h.`);
   for (const g of report.gaps) lines.push(`Flat stretch · ${h(g.to.hours - g.from.hours)} · ${g.from.label} (${h(g.from.hours)}) → ${g.to.label} (${h(g.to.hours)})`);
   lines.push(report.tendingChanged ? 'Tending changed the game: the hive must be frozen in tending.' : 'Tending never changed the game.');
-  lines.push(...planetLines(report));
+  lines.push(`Nurses at each fall · ${report.fell.length === 0 ? 'no fall' : report.fell.map((f) => `${shellById(f.shell).name} ${f.nurses}`).join(' · ')}`);
   if (imported) lines.push(...importedLines(imported));
   lines.push('');
   const missing = missed(report);
@@ -185,7 +184,8 @@ export function formatGrid(rows: readonly GridRow[]): string[] {
     'Levels bought',
     'Honey/s ever 0',
     'Changes of hands, busiest hour after the first (counted)',
-    ...PLANET_HEADS,
+    'Nurses at the last fall',
+    'Imported start, falls (reported)',
   ];
   const out = [`| ${heads.join(' | ')} |`, `|${' --- |'.repeat(heads.length)}`];
   for (const { seed, report, imported } of rows) {
@@ -220,7 +220,8 @@ export function formatGrid(rows: readonly GridRow[]): string[] {
       boughtWords(report),
       report.honeyZero ? 'yes ✗' : 'no',
       String(busiestHourAfterFirst(report)),
-      ...planetCells(report, imported),
+      String(report.fell.at(-1)?.nurses ?? '—'),
+      importedCell(imported),
     ];
     out.push(`| ${cells.join(' | ')} |`);
   }

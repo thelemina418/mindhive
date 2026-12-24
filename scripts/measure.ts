@@ -3,8 +3,8 @@
  * #233, #299). Tests run in happy-dom, which neither lays out nor animates;
  * this plays a fresh hive in Chromium and watches the map, or the layout.
  *
- *   npm run measure -- --record [--minutes 10] [--speed 30] [--seed 5] [--shell lilith] [--armoury | --nectary | --nurse]
- *   npm run measure -- --layout [--speed 30] [--seed 5] [--shell lilith] [--armoury | --nectary | --nurse]
+ *   npm run measure -- --record [--minutes 10] [--speed 30] [--seed 5] [--shell lilith] [--armoury | --nurse]
+ *   npm run measure -- --layout [--speed 30] [--seed 5] [--shell lilith] [--armoury | --nurse]
  *
  * `--layout` plays tending → focus → breather → tending
  * (`scripts/measure-layout-play.ts`) and checks that no region of the hive
@@ -16,8 +16,8 @@
  * at a free port, and opens it at `?speed=<speed>` in a fresh browser context:
  * no save, so a new game, its map seeded by `--seed` (the page's
  * `Math.random` is) and laid out as `--shell` (`?shell=`, spec 06), with
- * `--armoury` an armoury standing (`?standing=armoury`, spec 04), with `--nectary` a
- * nectary (`?standing=nectary`), with `--nurse` nurses hatched (`?standing=nurse`). As the hive is frozen in tending (spec 03), it begins an
+ * `--armoury` an armoury standing (`?standing=armoury`, spec 04), with
+ * `--nurse` nurses hatched (`?standing=nurse`). As the hive is frozen in tending (spec 03), it begins an
  * untimed focus session on no habit first. It samples the map every frame for `minutes` of play
  * (minutes × 60 ÷ speed seconds of wall time) and checks, by
  * `scripts/measure-record.ts`, that no bee mark moves more than one cell between

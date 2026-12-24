@@ -9,7 +9,6 @@ import { earlyMissed } from './early';
 import { nextBetter, jellyRate } from './farming';
 import { FLICKER_MINUTES } from './flicker';
 import { MAX_GAP_HOURS } from './gaps';
-import { planetsMissed } from './planets';
 import type { Attempt, PaceReport } from './run';
 
 /** The first ground is taken in under this many credited minutes of an attempt. */
@@ -272,6 +271,5 @@ export function missed(report: PaceReport): string[] {
   }
   if (report.honeyZero) out.push('honey per second fell to 0');
   if (report.tendingChanged) out.push('tending changed the game');
-  out.push(...planetsMissed(report));
   return out;
 }

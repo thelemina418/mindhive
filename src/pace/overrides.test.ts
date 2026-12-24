@@ -73,7 +73,7 @@ describe('the ladder’s TUNING keys (spec 06, Pace runner: `--override` works f
     'queen.fecund.price': 6,
     'queen.viaticum.amount': 400,
     'queen.quickening.factor': 1.3,
-    'queen.temenos.growth': 3,
+    'queen.fecund.growth': 3,
     'vows.bounty': 1.25,
     'vows.recovery': 2,
     'vows.brood': 0.5,
@@ -88,7 +88,7 @@ describe('the ladder’s TUNING keys (spec 06, Pace runner: `--override` works f
     apply(Object.entries(LADDER).map(([path, value]) => ({ path, value })));
     expect(TUNING.ladder.growth[6]).toBe(1.25);
     expect(TUNING.ladder.holds).toEqual(LADDER['ladder.holds']);
-    expect([TUNING.bounty.repeat, TUNING.reliquary.jelly, TUNING.completion.jelly, TUNING.queen.temenos.growth, TUNING.vows.brood]).toEqual([0.2, 0.2, 0.25, 3, 0.5]);
+    expect([TUNING.bounty.repeat, TUNING.reliquary.jelly, TUNING.completion.jelly, TUNING.queen.fecund.growth, TUNING.vows.brood]).toEqual([0.2, 0.2, 0.25, 3, 0.5]);
   });
 
   it('reach the shells and the ladder’s rules when patched before the engine loads, as `npm run pace` patches them', async () => {

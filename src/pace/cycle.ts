@@ -3,10 +3,8 @@
  * breather, and tending. The pace run plays it, and so does each copy the
  * plain player plays forward before it buys (`buy.ts`).
  */
-import { bees, byKey, combAsksOn, heldDeposit, propolis, apply, isSession, warmth, warmthAt, kindsHeld, mayOrderLevel, permits, propolisOf, copyPrice, shellOf, strengthReadout, type Action, type BuildingKind, type GameState, type StrengthKind } from '../engine/engine';
+import { bees, byKey, combAsksOn, heldDeposit, propolis, apply, isSession, warmth, warmthAt, mayOrderLevel, permits, copyPrice, shellOf, strengthReadout, type Action, type BuildingKind, type GameState, type StrengthKind } from '../engine/engine';
 import { siteFor } from './sites';
-import { placeTalismans } from './talismans';
-import { pickDreams } from './dreams';
 import { drawBeeline } from './beeline';
 
 /** One focus session of the plain player: 50 minutes, fully visible (all trusted). */
@@ -54,9 +52,8 @@ export function combFor(state: GameState): string | null {
 
 /**
  * The plain player's tending (spec 04, The tended hive, The plain player;
- * Combs and propolis; spec 07, Talismans; spec 06, The spheres' virtues):
- * it draws its beeline to a waking demon (`drawBeeline`), re-places its
- * talismans (`placeTalismans`) and makes Somnium's pick (`pickDreams`); keeps the caste mix an attempt starts with; raises
+ * Combs and propolis): it draws its beeline to a waking demon
+ * (`drawBeeline`); keeps the caste mix an attempt starts with; raises
  * one comb level on its deposit (`combFor`) when the hive's workers are at
  * least `COMB_SPARE` × what the level asks; buys a measure of propolis
  * whenever the honey covers one; and puts every building into the build-up
@@ -64,7 +61,7 @@ export function combFor(state: GameState): string | null {
  * (`markSites`), after its buying of strength.
  */
 export function tend(state: GameState, at: number): GameState {
-  state = pickDreams(placeTalismans(drawBeeline(state, at), at), nextHabit(state), at);
+  state = drawBeeline(state, at);
   const comb = combFor(state);
   if (comb !== null && bees(state).workers >= COMB_SPARE * combAsksOn(state, comb)) state = act(state, { type: 'raiseComb', cell: comb, at });
   while (permits(state, { type: 'buyPropolis' }) === true) state = act(state, { type: 'buyPropolis', at });
@@ -79,29 +76,24 @@ export function orderEvery(state: GameState, at: number): GameState {
   return state;
 }
 
-/** The plain player's own list of kinds (spec 04, The tended hive, The plain player): an armoury, a nursery, a lodge, in turn. */
-export const BUILD_LIST: readonly BuildingKind[] = ['armoury', 'nursery', 'lodge'];
+/** The plain player's own list of kinds (spec 04, The tended hive, The plain player): a nursery, a lodge, in turn. An armoury gives nothing (spec 09, What is built), so it places none. */
+export const BUILD_LIST: readonly BuildingKind[] = ['nursery', 'lodge'];
 
-/** The list on a shell that sends husks: a chandlery fourth (spec 04, The plain player: "On Lilith it also places a chandlery, fourth"). */
+/** The list on a shell that sends husks: a chandlery last (spec 04, The plain player). */
 export const WALLED_LIST: readonly BuildingKind[] = [...BUILD_LIST, 'chandlery'];
 
-/** The plain player's list on the shell `state` attempts: a chandlery fourth where she sends husks, and the nectary last once ♀ grants it (#352). */
-export const buildList = (state: GameState): readonly BuildingKind[] => {
-  const list = shellOf(state).husks === null ? BUILD_LIST : WALLED_LIST;
-  return kindsHeld(state).includes('nectary') ? [...list, 'nectary'] : list;
-};
+/** The plain player's list on the shell `state` attempts: a chandlery last where she sends husks. */
+export const buildList = (state: GameState): readonly BuildingKind[] => (shellOf(state).husks === null ? BUILD_LIST : WALLED_LIST);
 
 /**
  * The plain player's sites (spec 04, The tended hive, The plain player),
  * marked in tending as a session begins: the list's next kinds in turn (the
  * buildings standing and sites marked so far say where in it the player is),
- * each at the cell its rule chooses on held ground (`siteFor`), as far as
+ * each at the best cell on held ground (`siteFor`), as far as
  * the free propolis go, each copy at its price (`copyPrice`): a kind whose
- * next copy the free propolis won't cover is passed over. A kind its rule finds no cell for (a
- * nectary with no held deposit beside free ground) is passed over for the
- * next in the list that has one, and a point is kept back for the nectary
- * until it stands (#352). Each stands at once on held ground,
- * and goes into the build-up order (`orderEvery`).
+ * next copy the free propolis won't cover is passed over, and it stops with
+ * no free cell. Each stands at once on held ground, and goes into the
+ * build-up order (`orderEvery`).
  */
 export function markSites(state: GameState, at: number): GameState {
   const marked = (s: GameState): number => Object.keys(s.buildings).length + Object.keys(s.sites).length;
@@ -109,13 +101,11 @@ export function markSites(state: GameState, at: number): GameState {
   for (;;) {
     const list = buildList(state);
     const turn = marked(state);
-    // A point kept back for the nectary until it stands: at an attempt's start no deposit is held to set it beside (#352).
-    const owed = list.includes('nectary') && !Object.values({ ...state.buildings, ...state.sites }).includes('nectary') ? propolisOf('nectary') : 0;
-    const room = (kind: BuildingKind): number => (kind === 'nectary' ? free : free - owed);
-    const next = list.map((_k, i) => list[(turn + i) % list.length]!).find((kind) => copyPrice(state, kind) <= room(kind) && siteFor(state, kind) !== null);
-    if (next === undefined) return orderEvery(state, at);
+    const cell = siteFor(state);
+    const next = list.map((_k, i) => list[(turn + i) % list.length]!).find((kind) => copyPrice(state, kind) <= free);
+    if (next === undefined || cell === null) return orderEvery(state, at);
     free -= copyPrice(state, next);
-    state = act(state, { type: 'place', kind: next, cell: siteFor(state, next)!, at });
+    state = act(state, { type: 'place', kind: next, cell, at });
   }
 }
 
