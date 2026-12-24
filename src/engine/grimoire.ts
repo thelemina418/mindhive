@@ -127,7 +127,7 @@ const APPEARS: Readonly<Record<Exclude<Concept, WithBuildings | WithStrength>, (
   Reliquary: (s) => reliquariesNow(s).length > 0 || Object.keys(s.ladder.reliquaries).length > 0,
   // With the Tree's vows: derived from the defeats, which never shrink.
   Vow: (s) => showsVows(s),
-  // From Lilith's first defeat, which grants Regnum: derived from the defeats, which never shrink, so no flag (spec 06, The spheres' virtues).
+  // From Lilith's first defeat, which grants Regnum: derived from the defeats, which never shrink, so no flag (spec 06, Virtues).
   Virtue: (s) => regnumRank(s) > 0,
   // From the first held: derived from the defeats (and the built deeds), which never shrink, so no flag.
   Achievement: (s) => achievementsHeld(s).length > 0,

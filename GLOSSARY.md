@@ -578,4 +578,7 @@ _Avoid_: Endless shell, infinite level, New Game+
 
 ### Cut by the deeper hive
 
-Spec 09 replaced these. They are still in the code until the ticket that takes each out, and in no new code or copy: the strength kinds (Foragers, Craft, Stingers, Wax processing, Brood as a kind), propolis, site, deployment, build-up order, caste mix, soldiers' share, champion, nectary, warmth, harrying, scaffold, walls to keep, kit, talisman, blessing, option, the virtues Somnium, Silentium, Ubertas, Claritas, Fortitudo, Largitas, Constantia and Sapientia, and the Queen powers Fecund, Viaticum, Quickening and Temenos.
+Spec 09 replaced these, and none goes in new code or copy.
+
+- **Out of the game** (#474), but for the migrations that read old saves: champion, nectary, harrying, kit, talisman, blessing, option, the Queen power Temenos, and the virtues Somnium, Silentium, Ubertas, Claritas, Fortitudo, Largitas, Constantia and Sapientia.
+- **Still in the code** until the ticket that takes each out: the strength kinds (Foragers, Craft, Stingers, Wax processing, Brood as a kind), propolis, site, deployment, build-up order, caste mix, soldiers' share, warmth, scaffold, walls to keep, and the Queen powers Fecund, Viaticum and Quickening.

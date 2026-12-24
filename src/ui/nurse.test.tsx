@@ -64,7 +64,7 @@ afterEach(() => {
   document.body.innerHTML = '';
 });
 
-describe('the nurses before a nursery stands (spec 02, The tended hive; spec 07, The kinds)', () => {
+describe('the nurses before a nursery stands (spec 02, The tended hive)', () => {
   it('shows no nurses while the hive has no room for one, whatever ♃’s level', () => {
     const app = play();
     const send = (action: Action) => {

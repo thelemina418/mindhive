@@ -106,13 +106,13 @@ export const MIGRATIONS: Readonly<Record<number, (blob: SaveBlob) => SaveBlob>> 
   26: (blob) => ({ ...blob, version: 27, state: withScout(blob.state) }),
   // 28 takes every vow at a level and reads Unwalled as Vigil I (spec 06, Vows in levels; #444).
   27: (blob) => ({ ...blob, version: 28, state: withVigil(blob.state) }),
-  // 29 brings the talismans (spec 07, Talismans; #445): none placed before it, every planet's points in hand.
+  // 29 brings the talismans (#445): none placed before it, every planet's points in hand.
   28: (blob) => ({ ...blob, version: 29, state: isPlain(blob.state) ? { ...blob.state, talismans: [] } : blob.state }),
   // 30 keeps the propolis each building or site was placed for, a further copy of a kind costing more (spec 04, Late buildings; #447): every one before it holds its kind's, as it was placed for.
   29: (blob) => ({ ...blob, version: 30, state: isPlain(blob.state) ? { ...blob.state, propolisHeld: isPlain(blob.state.propolisHeld) ? blob.state.propolisHeld : {} } : blob.state }),
-  // 31 brings Somnium's pick and Regnum's cells (spec 06, The spheres' virtues; #448): no blessing picked before it, and the attempt under way begun on none. The virtues themselves are derived, never saved.
+  // 31 brings Somnium's pick and Regnum's cells (#448): no blessing picked before it, and the attempt under way begun on none. The virtues themselves are derived, never saved.
   30: (blob) => ({ ...blob, version: 31, state: isPlain(blob.state) ? { ...blob.state, somnium: Array.isArray(blob.state.somnium) ? blob.state.somnium : [], regnum: Array.isArray(blob.state.regnum) ? blob.state.regnum : [] } : blob.state }),
-  // 32 brings Teth's soldiers (spec 06, The paths' virtues; #449): none hatched before it. Whether a path is open is derived, never saved.
+  // 32 brings Teth's soldiers (#449): none hatched before it. Whether a path is open is derived, never saved.
   31: (blob) => ({ ...blob, version: 32, state: isPlain(blob.state) && isPlain(blob.state.hive) ? { ...blob.state, hive: { ...blob.state.hive, sworn: typeof blob.state.hive.sworn === 'number' ? blob.state.hive.sworn : 0 } } : blob.state }),
   // 33 brings the demons' names (#454): the Grimoire's entry for them read under its old name is its Demon entry (`withDemons`).
   32: (blob) => ({ ...blob, version: 33, state: withDemons(blob.state) }),

@@ -6,7 +6,7 @@
 > - **Changed by spec 09**: Votum multiplies the wax each chandler lays.
 > - **Parked**: Numbered shells, with the Aeons.
 
-*Revised on 2026-12-19 (#425, spec 07 **Blessings and talismans**): Corona and Examen act on ☽'s revised rate, her husks' rate during a breather ÷, where they acted on the breather's rate. Built by #445 (`huskPace`).*
+*Revised on 2026-12-19 (#425): Corona and Examen act on her husks' rate during a breather ÷, where they acted on the breather's rate. Built by #445 (`huskPace`).*
 
 *A framework: the structure and guardrails are fixed, the numbers and concrete kinds open. Made exact just before it is built (`00-overview.md`).*
 
@@ -24,7 +24,7 @@ Achievements, the built save's deeds turned into them, Choronzon, the three supe
 
 ## Guardrails
 
-- **Achievements gate nothing.** No content, option or shell waits on one.
+- **Achievements gate nothing.** No content or shell waits on one.
 - **A deed is something the player did, not a total that accumulated.** "Took Lilith's heart under two vows" is a deed; "made a million honey" is not.
 - **Choronzon's rule is the only one.** No other shell gets a rule of its own, now or later.
 - **Crossing the Abyss pays a burst.** The supernal shells fall faster than the trend before the wall predicts.
@@ -52,7 +52,7 @@ One table in `TUNING`, `achievements`: rows of `{ id, rate, factor }`, each with
 - Every deed is a choice made or a wall taken, never a total. A built count awards one achievement at ≥ 1, never one per unit.
 - The built deed `shellsFallen` awards nothing: those shells aren't the rewrite's ladder. The record stays in the save, untouched.
 - The three import-only achievements can't be earned in the rewrite. Only held achievements are shown, so they add nothing for a new player to chase.
-- An achievement is derived (`achievementsHeld(state)`, from `ladder.defeats` and `deeds`), never stored, never lost, and gates nothing. Its factor multiplies its rate in the same helper that applies the planets' blessings, so readouts equal play. It acts from the next played second, never in tending.
+- An achievement is derived (`achievementsHeld(state)`, from `ladder.defeats` and `deeds`), never stored, never lost, and gates nothing. Its factor multiplies its rate in the helper every readout of that rate reads, so readouts equal play. It acts from the next played second, never in tending.
 - Votum and Triplex mark vows, which the plain player never takes (ADR 0005): their bonuses are tested in the fast set, not tuned against.
 
 ### Where achievements are shown
