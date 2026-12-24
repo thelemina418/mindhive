@@ -86,6 +86,20 @@ New words (the ☽ and ♄ bees, pollen, scout for a bee where Scout is now an a
 | R28 | **Cut**: champions, harrying, the nectary, the kit, Temenos. | Specs 02, 04, 06; ADR 0027's kit |
 | R29 | **A throwaway prototype first** (ADR 0019's way): scripted players, then Gamaliel, then Samael, then Propylaia and Lilith again. Specs, glossary and game change only on the author's verdict. | — |
 
+## Decided by playing the prototype (2026-12-23 and 24)
+
+Three rounds, each played or stopped by the author: `prototypes/deeper-hive/` on the branch `prototype/deeper-hive`. Where these differ from the rows above, these hold.
+
+| # | Decision | It changes |
+|---|---|---|
+| R30 | **One hold a cell, and a rating for each kind of damage.** A cell turns away a percentage of strike and a percentage of magic, in named classes. There is no separate ward to break. | R20 |
+| R31 | **A training order**: a kind of bee may be marked First and fills up before the rest, which share evenly. Exact numbers stay, out of the way. | R12 |
+| R32 | **Honey is shown as a whole**: what is kept, what goes to wax, and what the ground held would make with bees enough. Deposits are listed by kind, each kind with its best next comb. | R5, R6 |
+| R33 | **Scouts bring pollen from her marked cells near the hive's ground, before they are taken.** Taking one wins a lump and ends its flow. | R14 |
+| R34 | **Abilities come in generations.** At each of several key levels a building offers one of two, paid in pollen. A choice is not swapped later. | R18 |
+
+Played but not settled: the ground does not yet steer what is raised or trained. The author kept the buildings close together on Samael, and the scripted players show that is nearly always right.
+
 ## Assumed, not asked
 
 - A planet, once met, stays open in every later hive, on any shell.
@@ -100,7 +114,6 @@ New words (the ☽ and ♄ bees, pollen, scout for a bee where Scout is now an a
 - Every number: what a level multiplies and costs, the crowding's fraction, training rates, a raid's size.
 - The abilities themselves, and at which levels they are offered.
 - How a ward and a cell's level are drawn.
-- Whether scouts bring pollen from marked cells before they are taken, or only once held.
 
 ## Left until it is built for the game
 

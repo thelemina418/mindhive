@@ -61,4 +61,12 @@ Known and not solved:
 
 ## Verdict
 
-Not played yet.
+Played to the end by the author on 2026-12-24. Samael fell at 2:16, with 7 cells lost (the aim was 3 to 8). "Overall feels like things are coming together and I can feel the power fantasy."
+
+- **Abilities stay, and there should be more generations of them.** At key levels a building offers one of two. That takes the place of the swap.
+- **Question 2, yes**: the abilities were fun.
+- **Question 1, not by the play log**: the ground did not steer what was built.
+  - The seven buildings were never more than four levels apart after the first half hour, and at the last tending stood between 13 and 15.
+  - Nurses were put first at 0:00 and the training order was never touched again. Every kind stayed on "All".
+- Pollen: 1,257 brought, 635 spent. Six choices were made by 1:34; the next, at 320, waited until 2:09, and the one after would have cost 640.
+- No ability was swapped, and the Dance floor's was never taken, though it was offered from 0:35.
