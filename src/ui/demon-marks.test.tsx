@@ -6,7 +6,7 @@ import { App, type View } from './App';
 import { demonsOf, initialState, neighbours, shellById, type DemonKind, type GameState } from '../engine/engine';
 import { acted } from '../engine/cadence.test-helper';
 import { alsoHeld } from '../engine/ground.test-helper';
-import { inspectorLines } from './inspect';
+import { inspection, inspectorLines } from './inspect';
 
 /**
  * The shells' demons on the map and in the Inspector (spec 02, The shells'
@@ -67,11 +67,19 @@ describe('the shells\' demons in the Inspector', () => {
     const s = initialState(5, 'golachab');
     const halphas = first(s, 'halphas');
     const [head] = inspectorLines(s, halphas);
-    expect(head).toMatch(/^Halphas · demon · Golachab’s · depth \d+ · husks at the front’s cell nearest it, every 2× her heart’s · asleep · wakes within 3$/);
+    expect(head).toMatch(/^Halphas · demon · Golachab’s · depth \d+ · asleep · wakes within 3 · husks at the front’s cell nearest it, every 2× her heart’s$/);
     const focalor = first(s, 'focalor');
     expect(inspectorLines(s, focalor)[0]).toMatch(/the hive’s cells within 2 lose warmth ×2$/);
     // Awake once the front comes within three cells of it.
     const near = alsoHeld(s, neighbours(shellById('golachab'), halphas)[0]!);
-    expect(inspectorLines(near, halphas)[0]).toMatch(/· awake$/);
+    expect(inspectorLines(near, halphas)[0]).toMatch(/· awake · husks at/);
+  });
+
+  it('gives the rule a line of its own on the card, apart from the line that is cut short (#471)', () => {
+    const s = initialState(5, 'golachab');
+    const { under, rule } = inspection(s, first(s, 'halphas'));
+    expect(rule).toBe('husks at the front’s cell nearest it, every 2× her heart’s');
+    expect(under).not.toContain(rule);
+    expect(inspection(s, '1,0').rule).toBeUndefined();
   });
 });

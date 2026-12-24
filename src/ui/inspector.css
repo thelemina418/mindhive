@@ -160,6 +160,12 @@
   text-transform: uppercase;
 }
 
+/* What a demon does (#471): the main thing about its cell, in ink on its own line, wrapped where it must be and never cut. */
+.inspector-rule {
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
 /* The lead: its label, a caption, with what stands beside it; its numbers at the right; its bar under them. */
 .inspector-lead {
   margin-top: 0.4375rem;

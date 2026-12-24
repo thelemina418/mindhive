@@ -11,7 +11,7 @@
  * `docs/build-log.md` (#382).
  */
 import { PLANETS, PLANET_SYMBOL, talismanEffect, talismanRule, talismansAt, alarmReadout, bees, beelineInEffect, beelineReadout, combLine, combOf, heldDeposit, buildingLevel, buildersNow, cellHoneyRate, cellRoom, depthOf, demonAt, demonReading, fallsIn, frontWalls, frontWord, fullShellHold, hatchingNow, HEART, heartOf, hiveFront, honeyRate, levelIn, buerOf, MOST_LEVELS, nextBee, levelNeed, propolisOn, propolisWord, posts, reliquaryLine, POWER_NAMES, QUEEN_POWERS, scattered, shellOf, shellRecoveryOn, showsJelly, siteWaits, strikePlanOf, strikes, TOP_LEVEL, TUNING, warmth, warmthAt, type BuildingKind, type DemonKind, type GameState } from '../engine/engine';
-import { fmt, fmtRate, perSecond } from '../engine/num';
+import { D, fmt, fmtRate, perSecond } from '../engine/num';
 
 /** A label and its value: one fact (`Strike` · `21/s`), or the card's second line. A fact that is all words has no value (`won’t fall`). */
 export interface Row {
@@ -35,6 +35,8 @@ export interface Readout {
   readonly note: string | null;
   /** Under the heading, small: whose it is, its depth, a short fact. */
   readonly under: readonly string[];
+  /** What a demon does, on a line of its own that wraps and is never cut (#471). */
+  readonly rule?: string;
   readonly lead: Lead | null;
   /** At most four. */
   readonly facts: readonly Row[];
@@ -45,8 +47,8 @@ export interface Readout {
 /** A row as one line, `label · value`: how tests and a screen reader read it. */
 export const rowLine = ({ label, value }: Row): string => (value === '' ? label : `${label} · ${value}`);
 
-/** The card's heading and what is under it as one line: `Malphas · demon · Lilith’s · depth 16 · holds ×1.5`. */
-export const headLine = (r: Readout): string => [r.title, ...(r.note === null ? [] : [r.note]), ...r.under].join(' · ');
+/** The card's heading and what is under it as one line, a demon's rule last: `Malphas · demon · Lilith’s · depth 16 · holds ×1.5`. */
+export const headLine = (r: Readout): string => [r.title, ...(r.note === null ? [] : [r.note]), ...r.under, ...(r.rule === undefined ? [] : [r.rule])].join(' · ');
 
 /** The lead as one line: `To level 3 · 120 / 600 · 2 builders · 2/s`. */
 export const leadLine = (l: Lead): string => [l.label, l.value, ...(l.beside === null ? [] : [l.beside])].join(' · ');
@@ -120,7 +122,7 @@ export function cellLine(state: GameState, key: string): string {
 /**
  * Under the heading: whose the cell is and its depth, then what the heading
  * left unsaid, each a few words: a deposit under a building, a site or a
- * demon, a building's cell at its top level, `demon` and what a demon does,
+ * demon, a building's cell at its top level, `demon`, a reaching one awake or asleep,
  * a Buer beside it, what a site waits for, `on the front` on a held cell of
  * it and `falls to the next husk` where its wax is short, a reliquary and
  * what taking it pays (`reliquary · 2 royal jelly`), and Choronzon's rule.
@@ -135,7 +137,6 @@ function under(state: GameState, key: string, title: string): string[] {
   if (state.buildings[key] !== undefined && levelIn(state.levels, key) >= TOP_LEVEL) out.push(`cell level ${TOP_LEVEL}`);
   const demon = demonAt(shell, state.map.cells, key);
   if (demon !== null) out.unshift('demon');
-  if (demon !== null) out.push(DEMON_LINES[demon]);
   const reading = demon === null ? null : demonReading(state, key);
   if (reading?.sleeps) out.push(reading.awake ? 'awake' : demon === 'vepar' ? 'asleep outside a breather' : `asleep · wakes within ${TUNING.demons.wakes}`);
   if (cell?.side === 'shell' && buerOf(shell, state.map.cells, key) > 1) out.push('a Buer beside it');
@@ -302,7 +303,8 @@ export const sideOf = (state: GameState, key: string): 'heart' | 'hive' | 'shell
  */
 export function inspection(state: GameState, key: string): Readout {
   const { title, note } = titled(state, key);
-  const head = { title, note, under: under(state, key, title) };
+  const demon = demonAt(shellOf(state), state.map.cells, key);
+  const head = { title, note, under: under(state, key, title), ...(demon === null ? {} : { rule: DEMON_LINES[demon] }) };
   const side = sideOf(state, key);
   if (side === 'shell') return { ...head, lead: holdLead(state, key), facts: herFacts(state, key).slice(0, 4), more: second(state, key) };
   // Its talismans are the second line where nothing else is; else a fact after its warmth.
@@ -330,7 +332,7 @@ export function ledgerLines(state: GameState): { honey: string; rate: string; be
   return {
     honey: fmt(state.honey),
     rate: `+${fmtRate(honeyRate(state))}/s`,
-    bees: String(bees(state).total),
+    bees: fmt(D(bees(state).total)),
     hatching: next === null ? null : `+${perMinute(1 / next.each)}`,
     jelly: showsJelly(state) ? fmt(state.jelly) : null,
     front: frontWord(state),
