@@ -120,7 +120,7 @@ export function ShellMap({ state, selected, wall, onCell = (key) => (selected.va
   // What the bees are doing while the hive plays: those at work move in a slow wave.
   // Read once a step of the simulation, never once a frame.
   const workRef = useRef<{ key: string; work: Work | null } | null>(null);
-  const workKey = `${shellOf(state).id}:${state.hive.played}:${state.session.mode}:${state.session.paused}`;
+  const workKey = `${state.map.seed}:${state.hive.played}:${state.session.mode}:${state.session.paused}`;
   if (workRef.current?.key !== workKey) workRef.current = { key: workKey, work: workOf(state) };
   const work = workRef.current.work;
   // The next bee at the Heart: its fill, and the bee that rises as one hatches (`NextBee.tsx`).
