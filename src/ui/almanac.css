@@ -38,7 +38,7 @@ button.quiet {
 /*
  * The Almanac: the focus time as a whole, the habits, each on a grid of
  * labelled rows, the archived habits folded, then the history as a table. One
- * column on a phone; from 64rem the history stands beside the rest, the Save
+ * column under 64rem, each part as wide as the page (#471); from 64rem the history stands beside the rest, the Save
  * disclosure under them, the pair centred in the screen (habits.css).
  */
 .almanac {
@@ -57,7 +57,6 @@ button.quiet {
   display: flex;
   flex-direction: column;
   gap: 1.5rem;
-  max-width: 30rem;
 }
 
 /*

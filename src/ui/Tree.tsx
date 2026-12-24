@@ -2,7 +2,8 @@
  * The Tree (spec 06, The Tree; Between shells; ADR 0027): a page of tending,
  * open in any tending, where the next attempt is planned. The royal jelly
  * leads it; then the shells drawn as the Tree of Life with a readout under it
- * (`ShellTree`, #327), where the next shell is scouted; then its groups, each
+ * (`ShellTree`, #327), where the next shell is scouted, and the Swarm row
+ * under that (`Swarm`, #471); then its groups, each
  * under a rule and a caption, a row its name and number over its effect with
  * its one control at the right (#371): the vows for the next attempt (once
  * shown), each at a level its control chooses, the Queen powers, the habits to re-attune at the swarm
@@ -15,7 +16,7 @@ import { achievementReadout, activeHabits, attuningTo, mayReattune, permits, PLA
 import { D, fmt, perSecond } from '../engine/num';
 import { sender } from './send';
 import { ShellTree } from './ShellTree';
-import { Jelly } from './Swarm';
+import { Jelly, Swarm } from './Swarm';
 
 /** One row: its readout's three parts and its one button, which sends `intent`. */
 export interface TreeRow {
@@ -78,6 +79,8 @@ export function TreePage({ state: s, dispatch, now }: TreeProps) {
       <section class="tree-group" aria-label="Shells">
         <h2 class="label">Shells</h2>
         <ShellTree state={s} send={send} />
+        {/* Where the scouted shell is read, the swarm that goes there (#471). */}
+        <Swarm state={s} dispatch={dispatch} now={now} onTree />
       </section>
       <VowsTaken state={s} send={send} />
       {GROUPS.map((group) => {

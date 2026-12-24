@@ -51,6 +51,7 @@ import { BeeMarks } from './BeeMarks';
 import { CellMarks } from './CellMarks';
 import { flourish, type Flourishes } from './flourish';
 import { BeelineLine, ChangeRing, Focused, PencilRing } from './frontArt';
+import { span } from './format';
 import { centre, centreOf, R } from './geometry';
 import { hex, honeyAt } from './mapArt';
 import { CellClip, FlourishMark } from './MapFlourish';
@@ -113,7 +114,7 @@ export function ShellMap({ state, selected, wall, onCell = (key) => (selected.va
   // What the bees are doing while the hive plays: those at work move in a slow wave.
   // Read once a step of the simulation, never once a frame.
   const workRef = useRef<{ key: string; work: Work | null } | null>(null);
-  const workKey = `${shellOf(state).id}:${state.hive.played}:${state.session.mode}:${state.session.paused}`;
+  const workKey = `${state.map.seed}:${state.hive.played}:${state.session.mode}:${state.session.paused}`;
   if (workRef.current?.key !== workKey) workRef.current = { key: workKey, work: workOf(state) };
   const work = workRef.current.work;
   // The next bee at the Heart: its fill, and the bee that rises as one hatches (`NextBee.tsx`).
@@ -281,6 +282,7 @@ export function ShellMap({ state, selected, wall, onCell = (key) => (selected.va
       </svg>
       <div class="map-tools">
         {showsBeeline(state) && <BeelineReadout state={state} />}
+        <PlayedTime state={state} />
         <button type="button" class="fit" onClick={() => glideTo(nav, FIT)}>
           Fit
         </button>
@@ -293,4 +295,15 @@ export function ShellMap({ state, selected, wall, onCell = (key) => (selected.va
 function BeelineReadout({ state }: { state: GameState }) {
   const r = beelineReadout(state);
   return <span class="beeline-readout">{[r.name, r.value, r.effect].filter((x) => x !== null).join(' · ')}</span>;
+}
+
+/** The time played in this attempt, before `Fit` on the map's line (#471): `3h 39m in A'arab Zaraq`, from its first minute. The hive's own seconds, so a breather's count at the rate it plays. */
+function PlayedTime({ state }: { state: GameState }) {
+  if (state.hive.played < 60) return null;
+  return (
+    <span class="played">
+      {span(state.hive.played)}
+      <span class="where"> in {shellOf(state).name}</span>
+    </span>
+  );
 }

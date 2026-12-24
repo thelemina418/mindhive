@@ -207,10 +207,12 @@ export type DayBlock =
       readonly planet: Planet;
       readonly credited: number;
     }
-  /** A breather: a thin tick on the strip. */
+  /** A breather, at the time it ran. */
   | { readonly kind: 'breather'; readonly start: number; readonly end: number }
   /** Away time held for the honesty report: hollow until it is answered. */
-  | { readonly kind: 'held'; readonly start: number; readonly end: number };
+  | { readonly kind: 'held'; readonly start: number; readonly end: number }
+  /** The session or breather running now, from its start to the state's clock (#471): not yet in the history, nor in the day's sum. A breather has no planet. */
+  | { readonly kind: 'running'; readonly start: number; readonly end: number; readonly habit: string | null; readonly planet: Planet | null };
 
 /** One local day as the day view draws it: its bounds, the time now if it is today, and its blocks in order. */
 export interface DayView {
@@ -241,7 +243,7 @@ function firstWhere(lo: number, hi: number, past: (ms: number) => boolean): numb
  * The Almanac's day view: the local `day` (a key `localDay` gives,
  * one of the last 30), each session at the time it ran, each breather, and
  * the away time still held for the honesty report, drawn after the trusted
- * part of its session. A planning view only: it reads the state and changes
+ * part of its session, and the session or breather running now. A planning view only: it reads the state and changes
  * nothing. A day outside the last 30 shows today.
  */
 export function dayView(state: GameState, localDay: LocalDay, day: string): DayView {
@@ -273,6 +275,11 @@ export function dayView(state: GameState, localDay: LocalDay, day: string): DayV
     const from = r.start ?? r.at - r.credited * 1000 - away;
     if (r.at - away > from) blocks.push(sessionBlock(r, from, r.at - away, r.credited));
     blocks.push({ kind: 'held', start: r.at - away, end: r.at });
+  }
+  const { mode, since, habit: on } = state.session;
+  if (mode !== 'tending' && since !== null) {
+    const habit = mode === 'focus' ? habitById(state, on) : null;
+    blocks.push({ kind: 'running', start: since, end: Math.max(since, now), habit: habit?.name ?? null, planet: mode === 'focus' ? (habit?.planet ?? 'Sun') : null });
   }
   return {
     day: localDay(inDay),

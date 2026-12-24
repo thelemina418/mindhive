@@ -75,6 +75,15 @@ button:disabled .honey-mark polygon {
   min-width: 0;
 }
 
+/* Too many for that (#471): no gap between them, and each as narrow as it must be. */
+.points:has(> :nth-child(13)) {
+  gap: 0;
+}
+
+.points:has(> :nth-child(13)) .point {
+  min-width: 0;
+}
+
 /* The propolis row has no mark (its points are its mark) and no count of its own (it is beside the caption): its name stands in the names' column, its points take the bar's and the count's places, and the next point's button the steps', widening it when its price is long. */
 .panel .mark-row.propolis {
   grid-template-columns: var(--mark-place) var(--name-place) minmax(0, 1fr) minmax(var(--steps-place), max-content);

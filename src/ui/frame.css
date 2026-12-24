@@ -47,7 +47,7 @@
   -webkit-user-select: none;
 }
 
-/* Under the map, one line at one height whatever it holds: `Fit` at the right. */
+/* Under the map, one line at one height whatever it holds: `Fit` at the right, the attempt's played time before it. */
 .map-tools {
   flex: none;
   height: 2rem;
@@ -62,6 +62,21 @@
   font-weight: 500;
   letter-spacing: var(--caption-track);
   text-transform: uppercase;
+}
+
+/* The attempt's played time (#471): never cut, the beeline's readout giving it the room. */
+.map-tools .played {
+  flex: none;
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums lining-nums;
+  color: var(--soft);
+}
+
+/* Where the line that names what happened lies over this one, it takes the shell's name's room, which it mostly says itself. */
+@media not ((min-width: 68rem) and (min-height: 37.5rem)) {
+  .frame:has(.named:not(:empty)) .map-tools .where {
+    display: none;
+  }
 }
 
 /* The map's foot: the Inspector's block, and the planet row once a planet has a level. */

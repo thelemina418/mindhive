@@ -8,6 +8,7 @@
  * caste with no bee has no segment. Its accessible name reads the whole mix.
  */
 import { bees, type GameState } from '../engine/engine';
+import { D, fmt } from '../engine/num';
 import { CasteMark, type Mark } from './CasteMark';
 
 /** The castes in the mix bar's order, each with the name it is read by and its mark. */
@@ -27,7 +28,7 @@ export function MixBar({ state }: { state: GameState }) {
         <span key={caste} class="mix-seg" data-caste={caste} style={{ flexGrow: b[caste] }}>
           <span class="mix-count">
             <CasteMark mark={mark} />
-            {b[caste]}
+            {fmt(D(b[caste]))}
           </span>
         </span>
       ))}
