@@ -3,7 +3,7 @@
  * lasts, and ended at the fall that swarms the hive on, or at the run's end.
  * Apart from `run.ts` for its length.
  */
-import { paid, type ByKind, type GameState, type QueenPower, type ShellId } from '../engine/engine';
+import { paid, type GameState, type QueenPower, type ShellId } from '../engine/engine';
 import type { Early } from './early';
 import type { Flicker } from './flicker';
 import type { Attempt } from './run';
@@ -33,18 +33,11 @@ export const begin = (state: GameState, from: number = state.credited / 3600): O
   seed: state.map.seed,
 });
 
-/** The buildings deployed by kind at `state`: those raised from sites, and those standing, since a building placed on held ground stands at once (progression-map.md, First deployment; #352). */
-const used = (state: GameState): ByKind => {
-  const out = { ...state.hive.deployed };
-  for (const kind of Object.values(state.buildings)) out[kind] += 1;
-  return out;
-};
-
 /**
  * `ongoing` ended: its bounty, if its shell fell in it (its first defeat
- * after it began, among `now`'s), and what its reliquaries paid and what it
- * deployed, read from `last`, its state at its end (the step before a swarm
- * by itself, whose arrival clears them).
+ * after it began, among `now`'s), and what its reliquaries paid,
+ * read from `last`, its state at its end (the step before a swarm by itself,
+ * whose arrival clears it).
  */
 export function ended(ongoing: Ongoing, last: GameState, now: GameState): Omit<Attempt, 'longest'> {
   const { defeats } = now.ladder;
@@ -52,5 +45,5 @@ export function ended(ongoing: Ongoing, last: GameState, now: GameState): Omit<A
   const bounty = fell ? paid(defeats, ongoing.defeats) : 0;
   const to = fell && now.map.seed !== ongoing.seed ? defeats[ongoing.defeats]!.credited / 3600 : now.credited / 3600;
   const { defeats: _, seed: _seed, ...kept } = ongoing;
-  return { ...kept, to, bounty, reliquaries: last.hive.tally.reliquaryJelly, deployed: used(last) };
+  return { ...kept, to, bounty, reliquaries: last.hive.tally.reliquaryJelly };
 }

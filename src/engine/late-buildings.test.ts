@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { advance, buildingsReadout, copyPrice, kitCost, levelNeed, nextLevelCost, propolis, permits, room, shellById, TOP_LEVEL, type GameState } from './engine';
+import { advance, buildingsReadout, copyPrice, levelNeed, nextLevelCost, propolis, permits, room, shellById, TOP_LEVEL, type GameState } from './engine';
 import { acted, habited } from './cadence.test-helper';
 import { placed } from './saved.test-helper';
 
@@ -21,12 +21,11 @@ const cellsAt = (state: GameState, level: number, ...keys: string[]): GameState 
 const order = (cell: string) => ({ type: 'orderLevel' as const, cell });
 
 describe('levels 4 and 5 (spec 04, Late buildings)', () => {
-  it('lets every kind with levels be built up to level 5, by 2,700 and 8,100 builder-seconds and 9,600 and 38,400 honey', () => {
+  it('lets every kind be built up to level 5, by 2,700 and 8,100 builder-seconds and 9,600 and 38,400 honey', () => {
     const lilith = shellById('lilith');
     expect(nextLevelCost('nursery', 3, lilith)).toEqual({ work: 2700, honey: 9600 });
     expect(nextLevelCost('chandlery', 4, lilith)).toEqual({ work: 8100, honey: 38400 });
     expect(nextLevelCost('armoury', 5, lilith)).toBeNull();
-    expect(nextLevelCost('nectary', 1, lilith)).toBeNull();
   });
 
   it('takes the shell’s prices at levels 4 and 5, and levels 2 and 3 the same on every shell (spec 04, × the shell’s prices)', () => {
@@ -121,12 +120,5 @@ describe('dearer copies (spec 04, Late buildings)', () => {
     expect(copyPrice(down, 'armoury')).toBe(3);
     const moved = acted(down, { type: 'moveBuilding', from: '2,0', to: '1,1', at: 0 });
     expect(propolis(moved).used).toBe(6);
-  });
-});
-
-describe('dearer copies in the kit (spec 04, Late buildings; spec 06, The kit)', () => {
-  it('prices a kit’s third copy of a kind as the third copy placed', () => {
-    expect(kitCost(['armoury', 'armoury', 'nursery'])).toBe(3);
-    expect(kitCost(['armoury', 'armoury', 'armoury'])).toBe(4);
   });
 });

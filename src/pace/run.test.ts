@@ -46,7 +46,7 @@ describe('the plain player plays the cadence (spec 03, Pace runner)', () => {
 
   it('reports the ground held at each whole credited hour, from the Heart’s four cells at 0', () => {
     // Her holds as played (#344), a new game's bees take ground on Lilith from the first hour.
-    expect(report.ground).toEqual([4, 14, 44]);
+    expect(report.ground).toEqual([4, 25, 44]);
     // A hive that takes ground reports it growing, and never shrinking: no held cell is lost.
     const { ground, state } = runPace(2.5, grown(), 'propylaia');
     expect(state.ladder.defeats.map((d) => d.shell)).toEqual(['propylaia']);
@@ -77,10 +77,10 @@ describe('the plain player’s way back to tending', () => {
 describe('the plain player builds (spec 04, Pace runner)', () => {
   const report = runPace(2.5, initialState(0, 'lilith'));
 
-  it('keeps default orders but for the build-up order, and builds from its own list: an armoury first', () => {
+  it('keeps default orders but for the build-up order, and builds from its own list: a nursery first', () => {
     expect({ ...report.state.orders, buildUp: [] }).toEqual(DEFAULT_ORDERS);
     const kinds = Object.values({ ...report.state.buildings, ...report.state.sites });
-    expect(kinds[0]).toBe('armoury');
+    expect(kinds[0]).toBe('nursery');
   });
 
   it('times its first deployment and its first deposit taken against the first session', () => {
@@ -180,11 +180,7 @@ describe('the plain player climbs the ladder (spec 06, Pace runner)', () => {
   it('spends the jelly on the cheapest Queen power it can afford in the first tending after, on Gamaliel', () => {
     // 10 jelly: Fecund and Viaticum at 5 each (in the panel's order), then nothing.
     expect(gamaliel!.powers).toEqual(['fecund', 'viaticum']);
-    expect(report.state.queen).toEqual({ fecund: 1, viaticum: 1, quickening: 0, temenos: 0 });
-  });
-
-  it('packs its kit for the next attempt: the first kind of its list, as far as the starting propolis go', () => {
-    expect(report.state.kit).toEqual(['armoury']);
+    expect(report.state.queen).toEqual({ fecund: 1, viaticum: 1, quickening: 0 });
   });
 
   it('times each attempt’s milestones from the attempt’s own start', () => {

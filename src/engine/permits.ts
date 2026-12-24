@@ -17,13 +17,9 @@ import { mayBeeline } from './beeline';
 import { mayMove, mayPlace, mayTakeDown } from './placement';
 import { mayBuyLevel, mayBuyPropolis } from './buying';
 import { mayOrderLevel, mayUnorderLevel } from './build-up';
-import { mayTrain, mayTraining } from './champions';
 import { mayKeep } from './walls';
 import { mayRaiseComb } from './combs';
-import { mayLiftTalisman, mayMoveTalisman, mayPlaceTalisman } from './talismans';
-import { mayPickBlessing } from './virtues';
 import { mayScout, maySwarm } from './swarm';
-import { maySetKit } from './kit';
 import { mayBuyPower } from './queen';
 import { maySetAsideVow, mayTakeVow } from './vows';
 import { mayArchive, mayCreate, mayIntend, mayReattune, mayRename, mayRestore } from './habits';
@@ -105,20 +101,13 @@ const RULES: { readonly [T in Action['type']]: Rule<T> } = {
   orderLevel: { waits: TENDING, legal: (s, a) => mayOrderLevel(s, a.cell) },
   unorderLevel: { waits: TENDING, legal: (s, a) => mayUnorderLevel(s, a.cell) },
   raiseComb: { waits: TENDING, legal: (s, a) => mayRaiseComb(s, a.cell) },
-  placeTalisman: { waits: TENDING, legal: (s, a) => mayPlaceTalisman(s, a.planet, a.cell, a.points) },
-  moveTalisman: { waits: TENDING, legal: (s, a) => mayMoveTalisman(s, a.planet, a.from, a.to, a.points) },
-  liftTalisman: { waits: TENDING, legal: (s, a) => mayLiftTalisman(s, a.planet, a.cell, a.points) },
-  pickBlessing: { waits: TENDING, legal: (s, a) => mayPickBlessing(s, a.planet, a.picked) },
-  setTraining: { waits: TENDING, legal: (s, a) => mayTraining(s, a.on) },
   setKeep: { waits: TENDING, legal: (s, a) => mayKeep(s, a.keep) },
   // By hand in tending only: in a session the tick box trains.
-  train: { waits: TENDING, legal: (s) => mayTrain(s) },
   buyLevel: { waits: TENDING, legal: (s, a) => mayBuyLevel(s, a.kind, a.levels) },
   buyPropolis: { waits: TENDING, legal: (s) => mayBuyPropolis(s) },
   // As Begin focus: tending, with the reports answered and closed.
   swarm: { waits: SETTLED, legal: (s) => maySwarm(s) },
   scout: { waits: TENDING, legal: (s, a) => mayScout(s, a.shell) },
-  setKit: { waits: TENDING, legal: (s, a) => maySetKit(s, a.kinds) },
   buyPower: { waits: TENDING, legal: (s, a) => mayBuyPower(s, a.power) },
   takeVow: { waits: TENDING, legal: (s, a) => mayTakeVow(s, a.vow, a.level) },
   setAsideVow: { waits: TENDING, legal: (s, a) => maySetAsideVow(s, a.vow) },

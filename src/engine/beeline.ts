@@ -2,7 +2,7 @@
  * The beeline (spec 04, The beeline; GLOSSARY.md, Beeline; ADR 0025): a
  * chain of her cells the player draws in tending, each beside the one
  * before, the first beside the hive's ground. It is the aim's fourth
- * choice: while the aim is `beeline`, soldiers and champions strike its next
+ * choice: while the aim is `beeline`, soldiers strike its next
  * cell (the first of its cells the hive doesn't hold) first, when they can
  * reach it, and `wide` ranks the rest (the strike's order, `strike.ts`).
  * Drawing one sets the aim to it; when its last cell falls it is done and

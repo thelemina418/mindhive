@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { advance, propolis, cellHoneyRate, depthOf, fullShellHold, HEART, initialState, neighbours, permits, posts, room, shellOf, showsBuildings, strengthReadout, type GameState } from './engine';
+import { advance, propolis, cellHoneyRate, depthOf, fullShellHold, HEART, initialState, neighbours, permits, posts, room, shellOf, showsBuildings, strengthReadout, strikePlanOf, type GameState } from './engine';
 import { D } from './num';
 import { acted, focusing, habited } from './cadence.test-helper';
 import { alsoHeld, crafted, LILITH } from './ground.test-helper';
@@ -62,12 +62,9 @@ describe('placing (spec 04, The tended hive, The propolis, placement and sites)'
     expect(permits(bought(saved(), 1), { type: 'place', kind: 'lodge', cell: '0,1' })).toBe(true);
   });
 
-  it('refuses the Heart, the shell’s heart, a cell taken, a nectary on a deposit and a kind not held', () => {
+  it('refuses the Heart, the shell’s heart, a cell taken and a cell off the map', () => {
     const s = bought(placed(saved(), [['lodge', '1,0']]), 1);
-    for (const [kind, cell] of [['lodge', HEART], ['lodge', '14,0'], ['lodge', '1,0'], ['nectary', '0,1'], ['lodge', '99,99']] as const) expect(permits(s, { type: 'place', kind, cell })).toEqual({ refused: true });
-    const venus = { ...crafted({ '1,0': { yield: 4 } }), planetTime: { Venus: 5400 } };
-    expect(permits(venus, { type: 'place', kind: 'nectary', cell: '1,0' })).toEqual({ refused: true });
-    expect(permits(venus, { type: 'place', kind: 'nectary', cell: '0,1' })).toBe(true);
+    for (const [kind, cell] of [['lodge', HEART], ['lodge', '14,0'], ['lodge', '1,0'], ['lodge', '99,99']] as const) expect(permits(s, { type: 'place', kind, cell })).toEqual({ refused: true });
   });
 
   it('waits for the end of focus and breathers, as moving and taking down do', () => {
@@ -139,15 +136,15 @@ describe('raising (spec 04, The tended hive, The propolis, placement and sites)'
   it('plays a hive with nothing placed on bees alone', () => {
     const s = advance(focusing(180), 3 * HOUR, 'focus');
     expect(s.buildings).toEqual({});
-    expect(s.hive.deployed).toEqual({ nursery: 0, lodge: 0, armoury: 0, chandlery: 0, nectary: 0 });
+    expect(s.hive.deployed).toEqual({ nursery: 0, lodge: 0, armoury: 0, chandlery: 0 });
     expect(s.honey.toNumber()).toBeGreaterThan(1000);
   });
 
   it('gives the same state for many small advances as for one large one across a deployment', () => {
-    // 400 bees on Propylaia with soldiers past what the front can use fill every edge of her front and take her first cells in minutes (#341); a lodge
-    // marked on a cell of her front with the propolis's first point is raised as its cell is taken.
+    // 400 bees on Propylaia fill every edge of her front and take her first cells in minutes (#341); a lodge marked on
+    // the cell the aim points at, with the propolis's first point, is raised as its cell is taken.
     const s = crafted({}, 400, 'propylaia');
-    const begun = acted(placed(s, [['lodge', shellFront(s)[0]!]]), { type: 'setOnlyUsable', onlyUsable: false, at: 0 }, { type: 'beginFocus', habit: null, minutes: 50, at: 0 });
+    const begun = acted(placed(s, [['lodge', strikePlanOf(s).lead!]]), { type: 'setOnlyUsable', onlyUsable: false, at: 0 }, { type: 'beginFocus', habit: null, minutes: 50, at: 0 });
     const one = advance(begun, 600, 'focus');
     let many = begun;
     for (let t = 0; t < 600; t += 0.7) many = advance(many, Math.min(0.7, 600 - t), 'focus');

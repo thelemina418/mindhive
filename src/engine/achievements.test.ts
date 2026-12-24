@@ -139,7 +139,7 @@ describe('each achievement multiplies its one rate ×1.05, and the readout agree
       return acted(ended, { type: 'takeBreather', at: 50 * MIN });
     };
     const held = breathing(withDefeats(CORONA));
-    expect(breatherRate(held)).toBe(2);
+    expect(breatherRate()).toBe(2);
     expect(huskPace(breathing(habited()))).toBe(1);
     expect(huskPace(held)).toBeCloseTo(1 / 1.05);
     expect(advance(held, 100, 'breather').hive.played - held.hive.played).toBe(200);

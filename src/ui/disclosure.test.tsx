@@ -132,7 +132,7 @@ describe('the first screen (spec 03, Disclosure)', () => {
     const orders = ['Bees', 'Front'].map((name) => root.querySelector(`.panel > [aria-label="${name}"]`)!);
     expect(orders.map((g) => g.querySelector('.section-head')?.textContent)).toEqual(['Bees', 'Front · Holding']);
     expect(orders[0]!.querySelector('.mix')?.getAttribute('aria-label')).toBe('Bees · 12 · soldiers 4, workers 6, builders 2');
-    expect(orders.flatMap((g) => rowReads(g))).toEqual(['Soldiers · 40% · 4 · strike 2.8/s · the front can use 38', 'Workers · 6 · room 16', 'Builders · 2 · room 4 · hatched to all its room', 'Aim · wide · striking depth 2']);
+    expect(orders.flatMap((g) => rowReads(g))).toEqual(['Soldiers · 40% · 4 · strike 2.8/s · the front can use 28', 'Workers · 6 · room 16', 'Builders · 2 · room 4 · hatched to all its room', 'Aim · wide · striking depth 2']);
     expect(orders.flatMap((g) => [...g.querySelectorAll('button, input')].map((c) => c.getAttribute('aria-label') ?? c.textContent?.trim()))).toEqual([
       'No more soldiers than the front can use',
       'Fewer soldiers',
@@ -213,7 +213,7 @@ describe('the first screen (spec 03, Disclosure)', () => {
     // The tending panel holds those four groups and nothing more; no later control, screen, row or line is there yet.
     expect([...root.querySelectorAll('.panel > section')].map((s) => s.getAttribute('aria-label'))).toEqual(['Bees', 'Front', 'Build', 'Strength']);
     for (const later of ['Build-up order', 'New bees', 'Planets', 'Screens', 'Hekate']) expect(root.querySelector(`[aria-label="${later}"]`), later).toBeNull();
-    expect(root.querySelector('.champions, [data-alarm], [data-slot="jelly"]')).toBeNull();
+    expect(root.querySelector('[data-alarm], [data-slot="jelly"]')).toBeNull();
     // The top strip holds the honey, the bee count, the Goal and the session's control, and nothing else (#368).
     expect([...root.querySelectorAll('.top > *, .top .standing > *')].map((e) => e.className)).toEqual(['standing', 'ledgers', 'goal', 'session-bar']);
     expect(root.querySelector('[aria-label="Inspector"]')?.getAttribute('data-empty')).toBe('true');

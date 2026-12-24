@@ -27,7 +27,7 @@ describe('version 35 of the save: the demons the attempt has woken (spec 02, Dem
     // Woken by hand: the front reaches a Valefor only after hours of play.
     const state: GameState = { ...s, woken: [valefor] };
     const store = createSaveStore(fakeStorage());
-    expect(SAVE_VERSION).toBe(35);
+    expect(SAVE_VERSION).toBeGreaterThanOrEqual(35);
     expect(store.importText(store.exportText(state))).toEqual({ ok: true, state });
     expect(store.importText(store.exportText({ ...state, woken: ['99,99'] })).ok).toBe(false);
   });

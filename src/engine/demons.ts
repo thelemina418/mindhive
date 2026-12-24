@@ -36,8 +36,8 @@ export function demonsOf(shell: Shell): Readonly<Record<string, DemonKind>> {
 /** The demon standing on `key` in `cells`: her formation's, while the cell is hers; null otherwise. */
 export const demonAt = (shell: Shell, cells: Cells, key: string): DemonKind | null => (cells[key]?.side === 'shell' ? (demonsOf(shell)[key] ?? null) : null);
 
-/** How many soldiers may strike across each edge into her cell `key`: `demons.bael` into a Bael, else `castes.perEdge`, and `more` besides (Fortitudo's, spec 06, The spheres' virtues). */
-export const edgeCap = (shell: Shell, cells: Cells, key: string, more = 0): number => (demonAt(shell, cells, key) === 'bael' ? TUNING.demons.bael : TUNING.castes.perEdge) + more;
+/** How many soldiers may strike across each edge into her cell `key`: `demons.bael` into a Bael, else `castes.perEdge`. */
+export const edgeCap = (shell: Shell, cells: Cells, key: string): number => (demonAt(shell, cells, key) === 'bael' ? TUNING.demons.bael : TUNING.castes.perEdge);
 
 /** What a Buer beside her cell `key` makes of its recovery: × `demons.buer` while one stands beside it, else × 1. Two don't stack, and it never mends itself. */
 export const buerOf = (shell: Shell, cells: Cells, key: string): number => (neighbours(shell, key).some((n) => demonAt(shell, cells, n) === 'buer') ? TUNING.demons.buer : 1);

@@ -9,7 +9,7 @@ import { apply, initialState, type GameState } from '../engine/engine';
 
 const H = 3600;
 
-/** A hive past its Opening, its ☉ at 50h (level 8, three propolis) and ☽ at 5h (level 4, one), carried into chunk 07. */
+/** A hive past its Opening, its ☉ at 50h (level 8) and ☽ at 5h (level 4), carried into chunk 07. */
 const carriedSave = (openingSeen = true): GameState => ({
   ...(openingSeen ? apply(hived(), { type: 'seeOpening', at: 0 }) : hived()),
   planetTime: { Sun: 50 * H, Moon: 5 * H },
@@ -64,7 +64,7 @@ describe('the carried plate (spec 07, Disclosure)', () => {
   it('shows a carried save, in place of the screen, its readout lines and one dismiss control', () => {
     const { root } = inBrowser(carriedSave()).open();
     const shown = plate(root)!;
-    expect([...shown.querySelectorAll('p:not(.carried-actions)')].map(text)).toEqual(['☉ Sun · level 8 · propolis +3', '☽ Moon · level 4 · propolis +1']);
+    expect([...shown.querySelectorAll('p:not(.carried-actions)')].map(text)).toEqual(['☉ Sun · level 8', '☽ Moon · level 4']);
     expect([...root.querySelectorAll('button')].map(text)).toEqual(['Continue']);
     expect(root.querySelector('svg.map')).toBeNull();
   });
@@ -99,7 +99,7 @@ describe('the carried plate (spec 07, Disclosure)', () => {
     redraw();
     await click([...root.querySelectorAll('button')].find((b) => text(b) === 'Begin'));
     redraw();
-    expect(text(plate(root)!)).toContain('☉ Sun · level 11 · propolis +3');
+    expect(text(plate(root)!)).toContain('☉ Sun · level 11');
     await click(plate(root)?.querySelector('button'));
     redraw();
     expect(plate(root)).toBeNull();
@@ -139,7 +139,7 @@ describe('the carried plate’s achievements (spec 08, The built save’s deeds)
     await click([...first.root.querySelectorAll('button')].find((el) => text(el) === 'Begin'));
     first.redraw();
     // The fixture: 12 swarms and five planets unsealed, `stonesMade` 0, no vow fulfilled, the Abyss uncrossed.
-    expect(lines(first.root)).toEqual(['♄ Saturn · level 7 · propolis +1', '☉ Sun · level 11 · propolis +3', '☽ Moon · level 12 · propolis +1', 'Examen · breathers ×1.05', 'Apertum · expansion ×1.05']);
+    expect(lines(first.root)).toEqual(['♄ Saturn · level 7', '☉ Sun · level 11', '☽ Moon · level 12', 'Examen · breathers ×1.05', 'Apertum · expansion ×1.05']);
     await click(plate(first.root)?.querySelector('button'));
     first.redraw();
     expect(plate(first.root)).toBeNull();

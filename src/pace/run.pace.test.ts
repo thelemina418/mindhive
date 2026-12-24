@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { nextBetter } from './farming';
 import { formatReport } from './format';
-import { gapHours, longestOptionGap, MAX_OPTION_GAP_HOURS, neverUsed } from './planets';
 import { CLIMBED, LADDER_HOURS, runPace } from './run';
 import { earlyMissed } from './early';
 import { burst, fallMissed, into, isPinned, missed } from './targets';
@@ -141,7 +140,7 @@ describe('the plain player on the ladder', () => {
   });
 
   it('buys each of the threshold’s three Queen powers at least once', () => {
-    expect(Object.entries(report.state.queen).filter(([power, level]) => power !== 'temenos' && level === 0)).toEqual([]);
+    expect(Object.entries(report.state.queen).filter(([, level]) => level === 0)).toEqual([]);
   });
 
   // Every miss, by name (#352): Lilith's flicker, Choronzon's first deposit at the first session's end, the late shells' falls, and the burst those early falls throw off, for the author and #399.
@@ -149,17 +148,7 @@ describe('the plain player on the ladder', () => {
     expect(missed(report).map((m) => m.split(/ fell| own|:|’s own/)[0])).toEqual(['Lilith', 'Choronzon', 'Gha\'agsheblah', 'Choronzon', 'Satariel', 'Ghagiel', 'Thaumiel', 'Shell 11', 'Satariel', 'Ghagiel']);
   });
 
-  // The planets' targets (spec 07, Pace targets and Pace runner).
-  it('grants every option in the table, a new one within 15 credited hours of the last through Gha’agsheblah’s fall', () => {
-    expect(report.options.length).toBeGreaterThan(0);
-    expect(gapHours(longestOptionGap(report))).toBeLessThanOrEqual(MAX_OPTION_GAP_HOURS);
-  });
-
-  it('uses each kind and the caste it is granted', () => {
-    expect(neverUsed(report)).toEqual([]);
-  });
-
-  it('reads every blessing at each shell’s fall', () => {
+  it('reads each shell’s fall once, in ladder order', () => {
     expect(report.fell.map((f) => f.shell)).toEqual(CLIMBED.map((s) => s.id));
   });
 

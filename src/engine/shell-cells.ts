@@ -10,7 +10,7 @@ import { fullShellHold, type Cell } from './map';
 import type { Shell } from './shells';
 import type { Vows } from './state';
 
-/** A shell cell the steps work on: on the front, or short of its full hold, with its recovery before harrying. Holds are plain numbers within a play. */
+/** A shell cell the steps work on: on the front, or short of its full hold, with its recovery. Holds are plain numbers within a play. */
 export interface ShellCell {
   readonly key: string;
   readonly full: number;
@@ -18,15 +18,15 @@ export interface ShellCell {
   hold: number;
 }
 
-/** The shell cells a play works on: the front, and every shell cell recovering, at the recovery a Buer beside it and `vows` leave it, ÷ `slower` there (Apertum's and ☿'s talismans, `Sway`). */
-export function shellCells(shell: Shell, cells: Readonly<Record<string, Cell>>, front: readonly string[], vows: Vows, slower: (key: string) => number): ShellCell[] {
+/** The shell cells a play works on: the front, and every shell cell recovering, at the recovery a Buer beside it and `vows` leave it, ÷ `expansion` (Apertum's). */
+export function shellCells(shell: Shell, cells: Readonly<Record<string, Cell>>, front: readonly string[], vows: Vows, expansion: number): ShellCell[] {
   const onFront = new Set(front);
   const out: ShellCell[] = [];
   for (const [key, cell] of Object.entries(cells)) {
     if (cell.side !== 'shell') continue;
     const full = fullShellHold(shell, key).toNumber();
     const hold = cell.hold.toNumber();
-    if (onFront.has(key) || hold < full) out.push({ key, full, recovery: shellRecovery(shell, cells, key, vows, slower(key)), hold });
+    if (onFront.has(key) || hold < full) out.push({ key, full, recovery: shellRecovery(shell, cells, key, vows, expansion), hold });
   }
   return out;
 }

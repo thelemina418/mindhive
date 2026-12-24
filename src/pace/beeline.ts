@@ -5,8 +5,7 @@
  * nearest by the beeline's cells, ties by key. It draws it again only when
  * the demon it wants changes, and lets a beeline end by itself when its
  * demon falls. It places no decoy, and does nothing about a Vepar, an
- * Amdusias or a Vinea. Drawn first in each tending, before its talismans
- * (♂'s 3-point one stands beside the beeline's next cell).
+ * Amdusias or a Vinea. Drawn first in each tending.
  */
 import { byKey, demonReadings, permits, shortestBeeline, type DemonKind, type GameState } from '../engine/engine';
 import { act } from './cycle';

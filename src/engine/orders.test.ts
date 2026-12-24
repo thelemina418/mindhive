@@ -58,13 +58,13 @@ describe('the orders’ readouts (spec 04, Orders)', () => {
   });
 
   it('names the depth of the first cell struck in the aim’s order, and the strike per second now', () => {
-    // Propylaia held to her door, 3,0, by hand, with 100 bees: 14 soldiers, what the front can use, 4 across the one edge into her Malphas door
-    // cell 4,0 (depth 4), the rest harrying. Cold, 4 × 0.343 can't beat its 1.875 harried: nothing is struck.
+    // Propylaia held to her door, 3,0, by hand, with 100 bees: 4 soldiers, what the front can use, across the one edge into her Malphas door
+    // cell 4,0 (depth 4). Cold, 4 × 0.343 can't beat the 3.75 it recovers: nothing is struck.
     const door = alsoHeld(crafted({}, 100, 'propylaia'), '2,-2', '3,-2', '2,-1', '2,0', '1,1', '0,2', '1,2', '3,0');
-    expect(readouts(door)).toEqual(['Soldiers · 40% · 14 · strike 0/s', 'Aim · wide · nothing to strike']);
-    // Built up to level 3 on the way, 4 × 0.97³ ≈ 3.65 beats it.
-    const warm = { ...door, levels: Object.fromEntries(['1,0', '2,0', '3,0'].map((k) => [k, { level: 3, work: 0 }])) };
-    expect(readouts(warm)).toEqual(['Soldiers · 40% · 14 · strike 3.6/s', 'Aim · wide · striking depth 4']);
+    expect(readouts(door)).toEqual(['Soldiers · 40% · 4 · strike 0/s', 'Aim · wide · nothing to strike']);
+    // Built up to level 3 on the way, with 10 levels of stingers, they beat it.
+    const warm = { ...door, strength: { ...door.strength, levels: { ...door.strength.levels, stingers: 10 } }, levels: Object.fromEntries(['1,0', '2,0', '3,0'].map((k) => [k, { level: 3, work: 0 }])) };
+    expect(readouts(warm)).toEqual(['Soldiers · 40% · 4 · strike 5.4/s', 'Aim · wide · striking depth 4']);
   });
 
   it('says so when nothing is struck', () => {

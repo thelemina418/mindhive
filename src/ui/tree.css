@@ -155,37 +155,6 @@
   vector-effect: non-scaling-stroke;
 }
 
-/* A path's virtue (spec 06, The paths' virtues): open, drawn in full ink; not yet open, faint as the ladder's way is. The one tapped is drawn thick. */
-.tree-path {
-  cursor: pointer;
-  outline: none;
-}
-
-.tree-path .seen {
-  stroke: var(--faint);
-  stroke-width: 1;
-  vector-effect: non-scaling-stroke;
-}
-
-.tree-path[data-open='true'] .seen {
-  stroke: var(--ink);
-}
-
-.tree-path .hit {
-  stroke: transparent;
-  stroke-width: 12;
-  vector-effect: non-scaling-stroke;
-}
-
-.tree-path:hover .seen {
-  stroke-width: 2;
-}
-
-.tree-path[aria-pressed='true'] .seen,
-.tree-path:focus-visible .seen {
-  stroke-width: 2.6;
-}
-
 .tree-cell {
   cursor: pointer;
   outline: none;

@@ -1,8 +1,8 @@
-/** `npm run measure`'s command line (#233): the mode (`--record` the glance, `--layout` the layout, #299), how many minutes of play (`--record` only), at what speed, from what seed, on what shell, and whether an armoury (#342) or a nectary (#277) stands or nurses (#278) are hatched. */
+/** `npm run measure`'s command line (#233): the mode (`--record` the glance, `--layout` the layout, #299), how many minutes of play (`--record` only), at what speed, from what seed, on what shell, and whether an armoury stands (#342) or nurses (#278) are hatched. */
 import { isShellId, type ShellId } from '../src/engine/shells';
 
-/** What `npm run measure` can begin with: a kind standing, or nurses hatched. */
-export type Standing = 'armoury' | 'nectary' | 'nurse';
+/** What `npm run measure` can begin with: an armoury standing, or nurses hatched. */
+export type Standing = 'armoury' | 'nurse';
 
 /** What a run checks: the glance (`--record`, #233) or the layout (`--layout`, #299). */
 export type Mode = 'record' | 'layout';
@@ -11,7 +11,7 @@ export type Args =
   | { readonly ok: true; readonly mode: Mode; readonly minutes: number; readonly speed: number; readonly seed: number; readonly shell: ShellId; readonly standing: Standing | null }
   | { readonly ok: false; readonly error: string };
 
-export const USAGE = 'usage: npm run measure -- --record [--minutes 10] [--speed 30] [--seed 5] [--shell lilith] [--armoury | --nectary | --nurse]\n       npm run measure -- --layout [--speed 30] [--seed 5] [--shell lilith] [--armoury | --nectary | --nurse]';
+export const USAGE = 'usage: npm run measure -- --record [--minutes 10] [--speed 30] [--seed 5] [--shell lilith] [--armoury | --nurse]\n       npm run measure -- --layout [--speed 30] [--seed 5] [--shell lilith] [--armoury | --nurse]';
 
 /** A number above zero, or null. */
 const positive = (text: string): number | null => (/^\d+(\.\d+)?$/.test(text) && Number(text) > 0 ? Number(text) : null);
@@ -32,7 +32,7 @@ export function parseArgs(argv: readonly string[]): Args {
       mode = flag.slice(2) as Mode;
       continue;
     }
-    if (flag === '--armoury' || flag === '--nectary' || flag === '--nurse') {
+    if (flag === '--armoury' || flag === '--nurse') {
       standing = flag.slice(2) as Standing;
       continue;
     }

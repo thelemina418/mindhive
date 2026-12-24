@@ -90,7 +90,7 @@
   list-style: none;
 }
 
-/* A caste's map mark with an ink outline, as the map draws a bee, filled in its caste's own hue (#412), as its bar is: soldiers and champions paint, workers honey, nurses salmon, builders umber. */
+/* A caste's map mark with an ink outline, as the map draws a bee, filled in its caste's own hue (#412), as its bar is: soldiers paint, workers honey, nurses salmon, builders umber. */
 .caste-mark {
   flex: none;
   width: 0.875rem;

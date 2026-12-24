@@ -3,7 +3,7 @@
  * at the breather's rate, `breatherRate`) and its end, by itself or early. Breather time is
  * trusted and credits no focus time. Pure.
  */
-import { breatherRate } from './blessings';
+import { breatherRate } from './rates';
 import { play } from './play';
 import { reportStart } from './report';
 import { session, type BreatherEntry, type GameState } from './state';
@@ -41,9 +41,9 @@ export function endBreather(state: GameState, at: number): GameState {
   return { ...state, session: session('tending', at), breather: null, report: from ? { ...result, from, ...(half ? { half } : {}) } : result, history: [...state.history, result] };
 }
 
-/** Runs the breather for `seconds`: the hive plays at the breather's rate (`breatherRate`, fixed; ☽'s blessing slows her husks, `huskPace`). */
+/** Runs the breather for `seconds`: the hive plays at the breather's rate (`breatherRate`, fixed; Corona and Examen slow her husks, `huskPace`). */
 export function breathe(state: GameState, seconds: number): GameState {
   const b = state.breather;
   if (!b) return state;
-  return { ...play(state, seconds * breatherRate(state)), breather: { ...b, elapsed: b.elapsed + seconds } };
+  return { ...play(state, seconds * breatherRate()), breather: { ...b, elapsed: b.elapsed + seconds } };
 }

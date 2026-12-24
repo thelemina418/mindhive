@@ -84,7 +84,7 @@ describe('version 26 of the save: combs and propolis (spec 04, Combs and propoli
     const lost = { ...state, walls, map: { ...state.map, cells: { ...state.map.cells, '1,0': { ...state.map.cells['1,0']!, side: 'shell' as const } } } };
     expect(store.importText(store.exportText(lost))).toEqual({ ok: true, state: lost });
     const now = (combs: object): string => JSON.stringify({ format: 'hive', version: SAVE_VERSION, revision: 1, savedAt: 0, state: encode({ ...state, combs }) });
-    // A comb off a deposit may be asleep, ♀'s 2-point talisman gone from its cell (#446).
+    // A comb on plain ground a save already held is kept (#474).
     expect(store.importText(now({ '0,1': 1 })).ok).toBe(true);
     for (const combs of [{ '1,0': -1 }, { '1,0': 1.5 }, { '99,99': 1 }]) expect(store.importText(now(combs)).ok, JSON.stringify(combs)).toBe(false);
   });

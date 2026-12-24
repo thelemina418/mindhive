@@ -93,7 +93,7 @@ describe('the vows on the Tree (spec 06, Between shells)', () => {
 
   it('list each vow as name · level · bounty factor · effect · what opens its next level, between the shells and the Queen powers', async () => {
     const app = await afterGamaliel();
-    expect([...app.root.querySelectorAll('.tree-group')].map((g) => g.getAttribute('aria-label'))).toEqual(['Shells', 'Vows', 'Queen powers', 'Kit', 'Habits']);
+    expect([...app.root.querySelectorAll('.tree-group')].map((g) => g.getAttribute('aria-label'))).toEqual(['Shells', 'Vows', 'Queen powers', 'Habits']);
     expect(vowRows(group(app.root, 'Vows'))).toEqual([
       { readout: 'Adamant · not taken · bounty ×1.5 · shell recovery ×1.5 · II opens when fulfilled at I', levels: ['not taken', 'I'], chosen: 'not taken' },
       { readout: 'Vigil · not taken · bounty ×1.5 · alarm starts at 3 · II opens when fulfilled at I', levels: ['not taken', 'I'], chosen: 'not taken' },

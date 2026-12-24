@@ -72,7 +72,7 @@ describe('version 3 of the save: the hive’s life', () => {
   });
 
   it('round-trips the brood and the carried remainder exactly', () => {
-    const state = { ...played, hive: { brood: 61.25, builders: 3, nurses: 2, champions: 1, raising: true, carry: 420, played: 900, gained: 300, lost: null, cellsTaken: 2, cellsLost: 1, fellAt: null, changes: [{ step: 300, won: true }, { step: 640, won: false }], deployed: { nursery: 0, lodge: 0, armoury: 0, comb: 1, chandlery: 0, nectary: 0 }, buildingsLost: { nursery: 0, lodge: 1, armoury: 0, comb: 0, chandlery: 0, nectary: 0 }, tally: NO_TALLY, reliquaries: [], sworn: 2 } };
+    const state = { ...played, hive: { brood: 61.25, builders: 3, nurses: 2, raising: true, carry: 420, played: 900, gained: 300, lost: null, cellsTaken: 2, cellsLost: 1, fellAt: null, changes: [{ step: 300, won: true }, { step: 640, won: false }], deployed: { nursery: 0, lodge: 0, armoury: 0, comb: 1, chandlery: 0 }, buildingsLost: { nursery: 0, lodge: 1, armoury: 0, comb: 0, chandlery: 0 }, tally: NO_TALLY, reliquaries: [] } };
     const text = createSaveStore(fakeStorage()).exportText(state);
     expect(createSaveStore(fakeStorage()).importText(text)).toEqual({ ok: true, state });
   });
@@ -185,11 +185,9 @@ describe('version 7 of the save: the orders', () => {
       { ...fresh, orders: { ...fresh.orders, builders: 'some' as never } },
       { ...fresh, orders: { ...fresh.orders, nurses: 1.5 } },
       { ...fresh, orders: { ...fresh.orders, first: 'soldiers' as never } },
-      // The build-up order names standing buildings; the training is on or off.
+      // The build-up order names standing buildings.
       { ...fresh, orders: { ...fresh.orders, buildUp: ['1,0'] } },
       { ...fresh, orders: { ...fresh.orders, buildUp: 'none' as never } },
-      { ...fresh, orders: { ...fresh.orders, train: 1 as never } },
-      { ...fresh, hive: { ...fresh.hive, champions: 0.5 } },
       { ...fresh, hive: { ...fresh.hive, raising: 'no' as never } },
       { ...fresh, hive: { ...fresh.hive, builders: -1 } },
       { ...fresh, hive: { ...fresh.hive, builders: 1.5 } },
@@ -209,7 +207,7 @@ describe('buildings on points in the save (spec 04, The tended hive)', () => {
     const fresh = initialState();
     const wrong: GameState[] = [
       // A building's level runs from 1 to its kind's top, on a building or site.
-      { ...fresh, buildings: { '1,0': 'nectary' }, buildingLevels: { '1,0': { level: 2, work: 0 } } },
+      { ...fresh, buildings: { '1,0': 'lodge' }, buildingLevels: { '1,0': { level: 6, work: 0 } } },
       { ...fresh, buildings: { '1,0': 'lodge' }, buildingLevels: { '1,0': { level: 0, work: 0 } } },
       { ...fresh, buildings: { '1,0': 'lodge' }, buildingLevels: { '1,0': { level: 2, work: -1 } } },
       { ...fresh, buildingLevels: { '1,0': { level: 1, work: 0 } } },
@@ -226,7 +224,7 @@ describe('buildings on points in the save (spec 04, The tended hive)', () => {
 
 describe('version 7 of the save: the buildings', () => {
   it('round-trips the buildings and the deployments exactly', () => {
-    // An armoury stands at once on a new game's point, with a level ordered: in the session it rises a level and trains a champion.
+    // An armoury stands at once on a new game's point, with a level ordered: in the session it rises a level.
     const state = acted(advanceTo(focusingPlaced(acted(habited(), { type: 'place', kind: 'armoury', cell: '0,1', at: 0 }, { type: 'orderLevel', cell: '0,1', at: 0 }), [], 50), 50 * MIN), { type: 'endFocus', at: 50 * MIN });
     expect(state.buildings).toEqual({ '0,1': 'armoury' });
     expect(state.buildingLevels['0,1']?.level).toBe(2);

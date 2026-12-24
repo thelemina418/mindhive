@@ -49,7 +49,7 @@ Build **sequentially**, one chunk at a time. Each chunk leaves the game playable
 4. `04-orders-and-buildings.md`: the three order dials, building kinds, placement and sites (ADR 0018; was the build plan), deployment, allowance, moving buildings
 5. `05-strength.md`: honey buys the hive's strength within an attempt
 6. `06-ladder.md`: defeat, bounty, tribute, swarm, the bivouac, Queen powers, vows, abandoning an attempt
-7. `07-planets.md`: planet levels from real hours, the options they grant, blessings
+7. `07-planets.md`: planet levels from real hours (the options and blessings they granted are out, #474)
 8. `08-achievements-and-the-abyss.md`: achievements, the built save's deeds, Choronzon's rule, numbered shells
 9. `09-the-deeper-hive.md`: seven levers, their castes and buildings, endless levels, raids, magic, pollen and abilities. **It replaces much of 02 and 04 to 07**; each of those opens with what still stands.
 

@@ -7513,3 +7513,45 @@ Checks: `npm run measure -- --record` and `-- --layout` passed. Not looked at by
 - **`happenings.ts` was not named in the ticket**, but had the same fault: a swarm read every cell's side as changed.
 
 **Pace**: nothing here touches what moves it, and the pace set was not run.
+
+## 09: The deeper hive
+
+Built on the long-lived branch `t3/deeper-hive` (`docs/agents/workflow.md`, A build sequence's branch). Each entry leaves the shells' tables alone and reports which of the plain player's times moved; the ticket that re-derives re-records the pins.
+
+### #474 What the deeper hive cuts, taken out
+
+**Built**
+- **Out of the engine**: the talismans and their points, the blessings, the options, the paths, every virtue but Regnum, Somnium's picks, the kit, Temenos, the nectary, the champions and harrying, with their actions, permits, readouts and `TUNING` keys. `talismans.ts`, `talisman-rules.ts`, `options.ts`, `kit.ts`, `paths.ts`, `path-rules.ts`, `champions.ts`, `champion-post.ts`, `virtues.ts`, `blessings.ts`, `sway.ts` and `affects.ts` are gone with their tests. Two modules took what was left: `regnum.ts` (its rank, milestones, cells and line; `TUNING.regnum`) and `rates.ts` (the breather's rate and her husks' pace in one).
+- **Off the screens**: the Champions row, the harriers and the champions' star on the map, the talismans' marks, buttons and light ring, the planet's grants on the propolis row, the Tree's kit, the paths' taps and readout, and the Grimoire's Harry, Nectary, Champion, Kit, Blessing and Talisman entries. A planet's card has its level, its habit and the hours to the next.
+- **Out of the pace runner**: `talismans.ts`, `dreams.ts` (Somnium's pick), `planets.ts` and `format-planets.ts` (the report of options and blessings), and the kit. `measure` lost `--nectary`.
+- **The save is version 36** (`src/save/cut-migration.ts`): the cut fields dropped, 20 jelly paid back for Temenos, a nectary's cell freed with its level, its turn and its propolis. Tested on a version 35 save written by the code before this ticket (`src/save/fixtures/v35-mid-session.save.json`, `cut-save.test.ts`): focus history, habits, planet time, defeats, vows, completions, reliquaries, jelly, the other Queen powers and the hive in play come through.
+- **The words**: the cut layers' names are cut words (`src/words.test.ts`), but in the migrations and the tests of old saves. `path`, `option` and `kit` have plain uses in code and are not cut; nor are the letters that are words or names.
+- **The docs**: specs 02 to 08 lose the sections and lines on what went. Spec 07 is now planet levels alone. Spec 06 keeps the designs that are parked, not cut. Spec 09 gains **What is built**.
+
+**Improvised**
+- **The armoury stays, and gives nothing.** Training champions was all it did, and spec 09's soldiers come with the next ticket. Taking the kind out would have pulled armouries down in every save, to be brought back a ticket later. Its card says `Gives · nothing yet`, and the plain player places none.
+- **Soldiers past the front's room wait**, and `No more soldiers than the front can use` stops at its room, where it allowed ten more to harry.
+- **Propolis may stand over its budget.** A save may have placed buildings on propolis its planets granted. Every one is kept, and nothing more is placed until the budget covers them.
+- **A champion or one of Teth's soldiers in a save** was counted in the brood, so it is a worker or a soldier again and the hive loses no bee. A champion's honey is not returned.
+- **A comb on ground that is no deposit goes**: only ♀'s talisman could make one work.
+- **The planet row shows from the first planet level**, and an imported player's plate lists levels, where both waited for an option.
+- **The paths stay on the Tree as plain lines**: #327 drew them before they carried anything.
+- **Pointing at a building rings its own cell alone**: the lighter ring was for a kind that acts on the cells beside it, and none is left.
+- **`migrations.ts` passed 400 lines**, so its Propylaia step moved to `propylaia-migration.ts`.
+
+**Lilith does not fall to the plain player.** It takes 44 cells by 5:00 and stands there for hours: every edge of the front is full, and her cells recover what the soldiers strike. Champions and harrying were what got past that. The code before this ticket stalls at the same 44 cells with both switched off (champions priced out of reach, `strike.harry=0`); with harrying alone off, she still falls, at 5:04:55. Her prototype said the same: a player who trained no champion never took her. Nothing here was changed to hide it, since her numbers are set again when spec 09's Lilith is built. Until then a player on this branch may not get past her.
+
+**Pace** (`npm run pace -- --hours 12`, seed 0, before → after). The pace set was not run, and no pin is re-recorded: they wait for the ticket that re-derives.
+
+| Shell | Falls at | From the imported start |
+|---|---|---|
+| Propylaia | 1:26:04 → 1:40:00 | 1:00:34 → 1:40:00 |
+| Lilith | 4:10:00 → never (nor in 30 hours) | 3:08:03 → never |
+| Gamaliel | 8:40:21 → never reached | 6:07:35 → never reached |
+| Samael | 11:55:52 → never reached | 9:10:20 → never reached |
+
+The longest flat stretch on Lilith goes from 0.4 to 7.5 hours. The scripted players on Propylaia moved too:
+
+- **The tended player** (`propylaia-tended.test.ts`, seed 5, 25-minute sessions) takes her at 2:07:09, where it took her at 1:35:21, so she is past the author's 1:10 to 1:45. The test's ceiling is 2:15 until her numbers are set again.
+- **A new game nobody tends** (`propylaia-played.test.ts`) no longer takes her: it took her at 4:20:42, by harrying the Malphas at her door. With all its honey spent on stingers it takes her at 2:01:00.
+- **The reference player on Lilith** (`lilith-played.pace.test.ts`) lists no armoury now. Its times in that file are from before this ticket and will fail.

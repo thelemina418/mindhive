@@ -8,7 +8,7 @@
  */
 import { fallTimer } from './format';
 import { BeelineEnd, Bite, Demon, Picked, Reliquary, Traces, Walls } from './frontArt';
-import { Building, Comb, Drops, fullOn, HiveHeart, NUMBER_Y, Pips, ShellHeart, Talismans, type Alarm } from './mapArt';
+import { Building, Comb, Drops, fullOn, HiveHeart, NUMBER_Y, Pips, ShellHeart, type Alarm } from './mapArt';
 import type { CellReading } from './mapReading';
 import { HeartHatching, type Hatching } from './NextBee';
 import type { Yield } from '../engine/engine';
@@ -45,7 +45,6 @@ export function CellMarks({ cell: c, yield: y, heart, rising, picked, hatching =
       {c.site && <Building kind={c.site} site />}
       {comb !== null && <Comb level={comb} full={fullOn(y)} lost={c.side !== 'hive'} />}
       {c.pennant && <BeelineEnd quiet={c.pennantQuiet} />}
-      {c.talismans.length > 0 && <Talismans talismans={c.talismans} />}
       {c.warmthShown && c.warmth !== null && (
         <text class="number warmth" y={NUMBER_Y} aria-hidden="true">
           {c.warmth.toFixed(2)}

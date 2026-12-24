@@ -11,7 +11,6 @@
  *   workers      where workers stand, the Heart with those waiting
  *   nurses       the nurseries
  *   builders     the cells being built up
- *   champions    where the champions stand
  *   aim          the cells the aim in effect ranks first (`FIRST`)
  *   aim:<word>   the cells that word would rank first
  *   keep         the hive's cells of the front, whose walls are kept
@@ -23,11 +22,11 @@
  * `rowsOn` are pure.
  */
 import { useSignal, type Signal } from '@preact/signals';
-import { bees, buildersNow, championPostNow, HEART, hiveFront, kindsHeld, AIMS, beelineInEffect, shellOf, strikeOrder, strikePlanOf, type BuildingKind, type GameState, type Aim } from '../engine/engine';
+import { buildersNow, hiveFront, kindsHeld, AIMS, beelineInEffect, shellOf, strikeOrder, strikePlanOf, type BuildingKind, type GameState, type Aim } from '../engine/engine';
 import { counts } from './marks';
 
 /** A row of the tending panel that acts on cells. */
-export type Row = 'soldiers' | 'workers' | 'nurses' | 'builders' | 'champions' | 'aim' | `aim:${Aim}` | 'keep' | `kind:${BuildingKind}` | `level:${string}`;
+export type Row = 'soldiers' | 'workers' | 'nurses' | 'builders' | 'aim' | `aim:${Aim}` | 'keep' | `kind:${BuildingKind}` | `level:${string}`;
 
 /** What is pointed at: a cell of the map, a row of the panel, or nothing. */
 export type Pointed = { readonly cell: string } | { readonly row: Row } | null;
@@ -97,8 +96,6 @@ export function cellsOf(state: GameState, row: Row): string[] {
         return Object.keys(state.buildings).filter((key) => state.buildings[key] === 'nursery');
       case 'builders':
         return buildersNow(state).map((b) => b.key);
-      case 'champions':
-        return bees(state).champions > 0 ? [championPostNow(state) ?? HEART] : [];
       case 'aim':
         return ranksFirst(state, state.orders.aim);
       case 'keep':
@@ -117,7 +114,6 @@ const rows = (state: GameState): Row[] => [
   'nurses',
   'builders',
   'aim',
-  'champions',
   'keep',
   ...kindsHeld(state).map((kind): Row => `kind:${kind}`),
   ...Object.keys(state.buildings).map((cell): Row => `level:${cell}`),

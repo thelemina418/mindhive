@@ -4,7 +4,7 @@
  * the edges struck over. Imported after map.css; motion is map-motion.css's.
  */
 
-/* The bees: paint with an ink outline, caste by shape; a five, a fifty and a hundred ringed (#418). Soldiers that harry are hollow, in the mark colour of her ground. */
+/* The bees: paint with an ink outline, caste by shape; a five, a fifty and a hundred ringed (#418). */
 :is(.map, .map-key) .bee .paint {
   fill: var(--paint);
   stroke: var(--on-honey);
@@ -12,7 +12,7 @@
   stroke-linejoin: round;
 }
 
-/* Over the Heart, the one painted cell, a bee is honey: paint on paint would read hollow, which is how a soldier that harries is drawn. */
+/* Over the Heart, the one painted cell, a bee is honey: paint on paint is no mark. */
 :is(.map, .map-key) .bee[data-over='heart'] .paint {
   fill: var(--honey);
 }
@@ -30,27 +30,6 @@
 /* A fifty's ring is broken: half a hundred. */
 :is(.map, .map-key) .bee .hundred.fifty {
   stroke-dasharray: 1.2 0.9;
-}
-
-/* The champions' number beside their star (#418): a number as the map's are, in the mark colour, haloed in the ground so a line's darts don't cross it. */
-:is(.map, .map-key) .bee .count {
-  fill: var(--mark);
-  font-size: 2.75px;
-  font-weight: 600;
-  paint-order: stroke;
-  stroke: var(--ground);
-  stroke-width: 0.5;
-  stroke-linejoin: round;
-}
-
-:is(.map, .map-key) .bee.harrier .paint {
-  fill: inherit;
-  stroke: var(--on-her);
-  stroke-width: 0.32;
-}
-
-:is(.map, .map-key) .bee.harrier .hundred {
-  stroke: var(--on-her);
 }
 
 /* The next bee at the Heart (spec #400; `NextBee.tsx`): a faint fill rising inside its ring as it grows. */

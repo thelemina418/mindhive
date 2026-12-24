@@ -38,16 +38,6 @@ describe('the return report’s deployments (spec 04, Settled)', () => {
     expect(returnReport(ended(rich(), SAVED + 1)).find((l) => l.kind === 'deployed')).toEqual({ kind: 'deployed', name: 'Deployed', value: '3', detail: '3 lodges' });
   });
 
-  it('names the champion the hive trained and its honey, and the honey made rather than what was left (spec 03, Made exact #348)', () => {
-    // An armoury raised in the first second trains a champion at once, for 250 honey: more than the minute makes.
-    const start = rich(['armoury', 'lodge', 'lodge']);
-    const s = ended(start, SAVED + 1);
-    expect(s.hive.champions).toBe(1);
-    expect(s.honey.lt(start.honey)).toBe(true);
-    expect(returnReport(s).find((l) => l.kind === 'champions')).toEqual({ kind: 'champions', name: 'Champions', value: '+1', detail: '1 by the hive · 250 honey' });
-    expect(returnReport(s).find((l) => l.kind === 'honey')).toEqual({ kind: 'honey', name: 'Honey', value: expect.stringMatching(/^\+\d/), detail: 'made' });
-  });
-
   it('leaves the lines out when nothing deployed or was lost', () => {
     const s = ended(acted(saved(SAVED), { type: 'beginFocus', habit: 'h1', minutes: 50, at: SAVED * MIN }), SAVED + 3);
     expect(returnReport(s).map((l) => l.kind)).not.toContain('deployed');

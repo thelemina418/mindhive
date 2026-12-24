@@ -55,13 +55,6 @@ function inBrowser(state: GameState) {
         drawn.redraw();
       },
       /** Taps the Tree's path `path` (by letter), and redraws. */
-      async tapPath(path: string) {
-        const line = drawn.root.querySelector(`.tree-path[data-path="${path}"]`);
-        if (!line) throw new Error(`no path ${path}`);
-        line.dispatchEvent(new MouseEvent('click', { bubbles: true }));
-        await Promise.resolve();
-        drawn.redraw();
-      },
       /** Clicks the button named `name` (its text or label), and redraws. */
       async click(name: string) {
         const button = buttonNamed(drawn.root, name);
@@ -211,12 +204,12 @@ describe('the Swarm control (spec 06, Between shells)', () => {
     expect(text(app.root.querySelector('.goal .value'))).toBe('Take every cell of Lilith');
   });
 
-  it('brings Swarm, Scout, Kit, Ladder and Gamaliel into the Grimoire', async () => {
+  it('brings Swarm, Scout, Ladder and Gamaliel into the Grimoire', async () => {
     const app = inBrowser(lastCell()).open();
     await afterTheFall(app);
     await app.click('Grimoire');
     const titles = [...app.root.querySelectorAll('.grimoire-list button')].map((b) => text(b));
-    expect(titles).toEqual(expect.arrayContaining(['Swarm', 'Scout', 'Kit', 'Ladder', 'Gamaliel']));
+    expect(titles).toEqual(expect.arrayContaining(['Swarm', 'Scout', 'Ladder', 'Gamaliel']));
   });
 });
 
@@ -231,27 +224,19 @@ describe('the Tree (spec 06, Between shells)', () => {
     expect(app.root.querySelector('.tree-cell[data-here="true"]')?.getAttribute('aria-label')).toBe('Gamaliel');
     // Samael opens with Gamaliel's fall: the scout follows the highest open there.
     expect(app.root.querySelector('.tree-cell[data-scouted="true"]')?.getAttribute('aria-label')).toBe('Samael');
-    expect(reading(app.root)).toEqual(['Samael · averse to Hod', 'not yet open · bounty 32', 'Hod · Silentium · opens when Samael falls', 'Scouted']);
+    expect(reading(app.root)).toEqual(['Samael · averse to Hod', 'not yet open · bounty 32', '', 'Scouted']);
     await app.tap('Gamaliel');
-    expect(reading(app.root)).toEqual(['Gamaliel · averse to Yesod', 'not yet defeated · bounty 18 · here now', 'Yesod · Somnium · opens when Gamaliel falls', 'Scout']);
+    expect(reading(app.root)).toEqual(['Gamaliel · averse to Yesod', 'not yet defeated · bounty 18 · here now', '', 'Scout']);
     await app.tap('Lilith');
     expect(reading(app.root)).toEqual(['Lilith · averse to Malkuth', 'defeated 1 · bounty 3', 'Malkuth · Regnum · 1 starting cell · the next at 25h', 'Scout']);
     await app.tap('Propylaia');
-    expect(reading(app.root)).toEqual(['Propylaia · the threshold', 'not yet defeated · bounty 6', 'redeems no sphere', 'Scout']);
-    // The paths (spec 06, The paths' virtues): none open before Gamaliel falls, every one faint and read for what opens it.
-    expect([...app.root.querySelectorAll('.tree-path')]).toHaveLength(22);
-    expect(app.root.querySelectorAll('.tree-path[data-open="true"]')).toHaveLength(0);
-    await app.tapPath('tav');
-    expect(reading(app.root)).toEqual(['Tav · Yesod to Malkuth', 'opens when Gamaliel falls', "Somnium's picked blessings are also stronger through an attempt's first session", 'Scout']);
-    await app.tapPath('teth');
-    expect(reading(app.root)).toEqual(['Teth · Chesed to Geburah', "opens when Golachab and Gha'agsheblah fall", "Largitas's bees are soldiers, and strike from the cell taken at once", 'Scout']);
-    await app.tapPath('cheth');
-    expect(reading(app.root)[1]).toBe('waits for the supernal shells');
-    await app.tap('Propylaia');
-    expect(reading(app.root)[0]).toBe('Propylaia · the threshold');
+    expect(reading(app.root)).toEqual(['Propylaia · the threshold', 'not yet defeated · bounty 6', '', 'Scout']);
+    // The twenty-two paths between the spheres, with the ladder's way in and on: plain lines, none a control.
+    expect(app.root.querySelectorAll('.tree-paths line')).toHaveLength(24);
+    expect(app.root.querySelectorAll('.tree-paths [role="button"]')).toHaveLength(0);
     // An unopened shell reads as one, faint, and can't be scouted.
     await app.tap('Thaumiel');
-    expect(reading(app.root)).toEqual(['Thaumiel · averse to Kether', 'not yet open · bounty 3570', 'Kether grants no virtue', 'Scout']);
+    expect(reading(app.root)).toEqual(['Thaumiel · averse to Kether', 'not yet open · bounty 3570', '', 'Scout']);
     expect(buttonNamed(app.root, 'Scout Thaumiel')?.disabled).toBe(true);
   });
 
@@ -278,22 +263,6 @@ describe('the Tree (spec 06, Between shells)', () => {
     await again.click('Hive');
     expect(swarmLine(again.root)).toBe('Stays when Gamaliel falls');
   });
-
-  it('packs the kit, paid from the next attempt’s starting propolis, a kind taken out again', async () => {
-    const app = inBrowser(lastCell()).open();
-    await afterTheFall(app);
-    await app.click('Tree');
-    const kit = () => app.root.querySelector('.tree-group[aria-label="Kit"]')!;
-    expect(text(kit().querySelector('.tree-kit'))).toBe('0 of 1 propolis · stands beside the Heart on arrival');
-    await app.click('Add armoury to the kit');
-    expect(app.tab.state.value.kit).toEqual(['armoury']);
-    expect(text(kit().querySelector('.tree-kit'))).toBe('1 of 1 propolis · stands beside the Heart on arrival');
-    expect([...kit().querySelectorAll('.tree-row .readout')].map(text)).toEqual(['armoury · 1 in the kit']);
-    // The one starting point spent: no other kind fits.
-    expect(buttonNamed(app.root, 'Add lodge to the kit')?.disabled).toBe(true);
-    await app.click('Take armoury out of the kit');
-    expect(app.tab.state.value.kit).toEqual([]);
-  });
 });
 
 describe('past Gha’agsheblah (spec 08, Choronzon and the supernal shells)', () => {
@@ -316,7 +285,7 @@ describe('past Gha’agsheblah (spec 08, Choronzon and the supernal shells)', ()
     expect(text(app.root.querySelector('.goal .value'))).toBe("Take Choronzon's heart");
     await app.click('Tree');
     await app.tap('Choronzon');
-    expect(reading(app.root)).toEqual(["Choronzon · averse to Da'ath", 'not yet defeated · bounty 1837 · here now', "Da'ath grants no virtue", 'Scout']);
+    expect(reading(app.root)).toEqual(["Choronzon · averse to Da'ath", 'not yet defeated · bounty 1837 · here now', '', 'Scout']);
     await app.click('Grimoire');
     const titles = [...app.root.querySelectorAll('.grimoire-list button')].map((b) => text(b));
     expect(titles).toContain('Choronzon');
@@ -350,7 +319,7 @@ describe('past Thaumiel (spec 08, Numbered shells)', () => {
     expect(text(app.root.querySelector('.goal .value'))).toBe("Take Shell 11's heart");
     await app.click('Tree');
     // 10 × 1.8^11 = 6426.8, rounded.
-    expect(reading(app.root)).toEqual(['‹Shell 11› · averse to no sphere', 'not yet defeated · bounty 6427 · here now', 'no virtue', 'Scout']);
+    expect(reading(app.root)).toEqual(['‹Shell 11› · averse to no sphere', 'not yet defeated · bounty 6427 · here now', '', 'Scout']);
     expect(app.root.querySelector('.tree-cell[data-tree-cell="numbered"]')?.getAttribute('aria-label')).toBe('Shell 11');
     expect(buttonNamed(app.root, 'Down a numbered shell')?.disabled).toBe(true);
     expect(buttonNamed(app.root, 'Up a numbered shell')?.disabled).toBe(true);

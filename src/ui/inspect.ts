@@ -10,7 +10,7 @@
  * card is `inspectPlanet.ts`; the table of what each kind of cell shows is in
  * `docs/build-log.md` (#382).
  */
-import { PLANETS, PLANET_SYMBOL, talismanEffect, talismanRule, talismansAt, alarmReadout, bees, beelineInEffect, beelineReadout, combLine, combOf, heldDeposit, buildingLevel, buildersNow, cellHoneyRate, cellRoom, depthOf, demonAt, demonReading, fallsIn, frontWalls, frontWord, fullShellHold, hatchingNow, HEART, heartOf, hiveFront, honeyRate, levelIn, buerOf, MOST_LEVELS, nextBee, levelNeed, propolisOn, propolisWord, posts, reliquaryLine, POWER_NAMES, QUEEN_POWERS, scattered, shellOf, shellRecoveryOn, showsJelly, siteWaits, strikePlanOf, strikes, TOP_LEVEL, TUNING, warmth, warmthAt, type BuildingKind, type DemonKind, type GameState } from '../engine/engine';
+import { alarmReadout, bees, beelineInEffect, beelineReadout, combLine, combOf, heldDeposit, buildingLevel, buildersNow, cellHoneyRate, cellRoom, depthOf, demonAt, demonReading, fallsIn, frontWalls, frontWord, fullShellHold, hatchingNow, HEART, heartOf, hiveFront, honeyRate, levelIn, buerOf, nextBee, levelNeed, propolisOn, propolisWord, posts, reliquaryLine, POWER_NAMES, QUEEN_POWERS, scattered, shellOf, shellRecoveryOn, showsJelly, siteWaits, strikePlanOf, strikes, TOP_LEVEL, TUNING, warmth, warmthAt, type BuildingKind, type DemonKind, type GameState } from '../engine/engine';
 import { D, fmt, fmtRate, perSecond } from '../engine/num';
 
 /** A label and its value: one fact (`Strike` · `21/s`), or the card's second line. A fact that is all words has no value (`won’t fall`). */
@@ -61,7 +61,7 @@ function whose(state: GameState, key: string): string {
   return state.map.cells[key]?.side === 'hive' ? 'the hive’s' : `${shellOf(state).name}’s`;
 }
 
-/** `word` with its first letter capitalised: `Nectary`. */
+/** `word` with its first letter capitalised: `Armoury`. */
 export const capitalise = (word: string): string => word[0]!.toUpperCase() + word.slice(1);
 
 /** `n` and a noun, plural unless `n` is 1. */
@@ -219,18 +219,6 @@ function heldFacts(state: GameState, key: string): Row[] {
   return out;
 }
 
-/** The talismans on a held cell (spec 07, Talismans; #428, #433): each planet's 1-point ones, a symbol for each, with what they do on its area together, then each dearer one, its symbol marked `²` or `³`, with its rule (`Talismans` · `♂♂ strike ×1.2 · ♂² soldiers strike two away`); null with none. */
-function talismanRow(state: GameState, key: string): Row | null {
-  const on = talismansAt(state, key);
-  const charms = PLANETS.flatMap((p) => {
-    const n = on.filter((t) => t.planet === p && t.points === 1).length;
-    const ones = n === 0 ? [] : [`${PLANET_SYMBOL[p].repeat(n)} ${talismanEffect(state, p, n)}`];
-    const dearer = ([2, 3] as const).filter((points) => on.some((t) => t.planet === p && t.points === points)).map((points) => `${PLANET_SYMBOL[p]}${points === 2 ? '²' : '³'} ${talismanRule(p, points)}`);
-    return [...ones, ...dearer];
-  });
-  return charms.length === 0 ? null : { label: 'Talismans', value: charms.join(' · ') };
-}
-
 /** A count of seconds as `m:ss`, or `h:mm:ss` from an hour. */
 function clock(seconds: number): string {
   const h = Math.floor(seconds / 3600);
@@ -240,9 +228,9 @@ function clock(seconds: number): string {
 }
 
 /**
- * A cell of hers' facts: the strike on it and when it falls, what it
- * recovers now, and the soldiers harrying it (#341): `Strike 21/s`, `falls in
- * 4:10` or `won’t fall`, `recovers 6.8/s`, `harried by 10`.
+ * A cell of hers' facts: the strike on it and when it falls, and
+ * what it recovers now (#341): `Strike 21/s`, `falls in 4:10` or `won’t
+ * fall`, `recovers 6.8/s`.
  */
 function herFacts(state: GameState, key: string): Row[] {
   const recovers: Row = { label: 'recovers', value: perSecond(shellRecoveryOn(state, key)) };
@@ -253,8 +241,6 @@ function herFacts(state: GameState, key: string): Row[] {
     out.push({ label: 'Strike', value: perSecond(strike) }, steps === null ? { label: 'won’t fall', value: '' } : { label: 'falls in', value: clock(steps) });
   }
   out.push(recovers);
-  const plan = strikePlanOf(state);
-  if (plan.lead === key && plan.harriers > 0) out.push({ label: 'harried by', value: String(plan.harriers) });
   return out;
 }
 
@@ -262,18 +248,16 @@ function herFacts(state: GameState, key: string): Row[] {
 const GIVES: Readonly<Record<BuildingKind, (level: number) => string>> = {
   nursery: (l) => `room for ${count(TUNING.nursery.room * l, 'nurse')}`,
   lodge: (l) => `room for ${count(TUNING.lodge.room * l, 'builder')}`,
-  armoury: (l) => `room for ${count(TUNING.armoury.room * l, 'champion')}`,
+  armoury: () => 'nothing yet',
   chandlery: (l) => `+${count(TUNING.chandlery.walls * l, 'wall')} on every cell`,
-  nectary: () => `×${TUNING.nectary.honey} honey on deposits beside`,
 };
 
 /**
  * The second line, where it is the point of the cell: what a building gives
  * (`Gives` · `room for 3 nurses`); on a held deposit its comb (spec 04,
  * Combs and propolis: `Comb` · `level 2 · honey ×5 · next: 20 workers`); on the Heart the Queen powers held (spec
- * 06, The Inspector: `Queen powers` · `Fecund 2 · Temenos`, a power of one
- * level by its name alone); on her heart her alarm, on a shell that sends
- * husks (`Alarm` · `0 · a husk every 240 s · takes 100 wax`); on a struck
+ * 06, The Inspector: `Queen powers` · `Fecund 2`); on her heart her alarm,
+ * on a shell that sends husks (`Alarm` · `0 · a husk every 240 s · takes 100 wax`); on a struck
  * cell of hers each edge into it, warmest first, as soldiers striking across
  * it of those that may (`Edges` · `4 of 4 · 2 of 4`). Null elsewhere.
  */
@@ -284,7 +268,7 @@ function second(state: GameState, key: string): Row | null {
   if (key === HEART) {
     const { queen } = state;
     const powers = QUEEN_POWERS.filter((p) => queen[p] > 0);
-    return powers.length === 0 ? null : { label: 'Queen powers', value: powers.map((p) => (MOST_LEVELS[p] === 1 ? POWER_NAMES[p] : `${POWER_NAMES[p]} ${queen[p]}`)).join(' · ') };
+    return powers.length === 0 ? null : { label: 'Queen powers', value: powers.map((p) => `${POWER_NAMES[p]} ${queen[p]}`).join(' · ') };
   }
   const a = key === heartOf(shellOf(state)) ? alarmReadout(state) : null;
   if (a !== null) return { label: 'Alarm', value: `${a.alarm} · a husk every ${Math.ceil(a.every)} s · takes ${a.takes} wax` };
@@ -307,12 +291,7 @@ export function inspection(state: GameState, key: string): Readout {
   const head = { title, note, under: under(state, key, title), ...(demon === null ? {} : { rule: DEMON_LINES[demon] }) };
   const side = sideOf(state, key);
   if (side === 'shell') return { ...head, lead: holdLead(state, key), facts: herFacts(state, key).slice(0, 4), more: second(state, key) };
-  // Its talismans are the second line where nothing else is; else a fact after its warmth.
-  const more = second(state, key);
-  const charms = talismanRow(state, key);
-  const facts = heldFacts(state, key);
-  if (charms !== null && more !== null) facts.splice(key === HEART ? 0 : 1, 0, charms);
-  return { ...head, lead: side === 'heart' ? hatchingLead(state) : levelLead(state, key), facts: facts.slice(0, 4), more: more ?? charms };
+  return { ...head, lead: side === 'heart' ? hatchingLead(state) : levelLead(state, key), facts: heldFacts(state, key).slice(0, 4), more: second(state, key) };
 }
 
 /** The Inspector's card for a cell as lines (`readoutLines`): everything it shows, in words. */

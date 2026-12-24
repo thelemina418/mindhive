@@ -4,6 +4,8 @@ import { encode } from './codec';
 import { OLD_BEELINE_ENTRY, withBeeline } from './beeline-migration';
 import { withCombs } from './combs-migration';
 import { OLD_DEMON_ENTRY, withDemons, withWoken } from './demons-migration';
+import { withoutCutLayers } from './cut-migration';
+import { withPropylaia } from './propylaia-migration';
 import { withScout } from './scout-migration';
 import { isOldVows, vowsOfOld, withVigil } from './vigil-migration';
 import { deedsFit, isPlain, renamedEntry } from './shape';
@@ -29,7 +31,7 @@ export interface SaveBlob {
 export const FORMAT = 'hive';
 
 /** The version a save is written at. Bump it, and add a migration, whenever the saved state's shape changes in a way old saves cannot load. */
-export const SAVE_VERSION = 35;
+export const SAVE_VERSION = 36;
 
 /**
  * Migrations, keyed by the version they upgrade from: `MIGRATIONS[n]` turns a
@@ -70,7 +72,7 @@ export const MIGRATIONS: Readonly<Record<number, (blob: SaveBlob) => SaveBlob>> 
   }),
   // 9 brings the ladder (spec 06): every older save attempts Lilith, the only shell before it, bound to no vows; her fall, if she has fallen, is recorded and paid.
   8: (blob) => ({ ...blob, version: 9, state: withLadder(blob.state) }),
-  // 10 brings the carried plate (spec 07): owed if the save's planet time already grants an option, else never. Planet time of the wrong shape is passed on for the shape check to reject.
+  // 10 brings the carried plate (spec 07): owed if the save's planet time already reaches a planet level, else never. Planet time of the wrong shape is passed on for the shape check to reject.
   9: (blob) => ({ ...blob, version: 10, state: withCarried(blob.state) }),
   // 11 brings the spur, the nectary and the nurse (spec 07): none of either kind deployed or lost, in the hive's counts by kind and a return report's start's, and a nurse share of 0 with no nurses hatched. Shapes that don't fit are passed on for the shape check to reject.
   10: (blob) => ({ ...blob, version: 11, state: withNurses(withNewKindCounts(blob.state)) }),
@@ -104,13 +106,13 @@ export const MIGRATIONS: Readonly<Record<number, (blob: SaveBlob) => SaveBlob>> 
   26: (blob) => ({ ...blob, version: 27, state: withScout(blob.state) }),
   // 28 takes every vow at a level and reads Unwalled as Vigil I (spec 06, Vows in levels; #444).
   27: (blob) => ({ ...blob, version: 28, state: withVigil(blob.state) }),
-  // 29 brings the talismans (spec 07, Talismans; #445): none placed before it, every planet's points in hand.
+  // 29 brings the talismans (#445): none placed before it, every planet's points in hand.
   28: (blob) => ({ ...blob, version: 29, state: isPlain(blob.state) ? { ...blob.state, talismans: [] } : blob.state }),
   // 30 keeps the propolis each building or site was placed for, a further copy of a kind costing more (spec 04, Late buildings; #447): every one before it holds its kind's, as it was placed for.
   29: (blob) => ({ ...blob, version: 30, state: isPlain(blob.state) ? { ...blob.state, propolisHeld: isPlain(blob.state.propolisHeld) ? blob.state.propolisHeld : {} } : blob.state }),
-  // 31 brings Somnium's pick and Regnum's cells (spec 06, The spheres' virtues; #448): no blessing picked before it, and the attempt under way begun on none. The virtues themselves are derived, never saved.
+  // 31 brings Somnium's pick and Regnum's cells (#448): no blessing picked before it, and the attempt under way begun on none. The virtues themselves are derived, never saved.
   30: (blob) => ({ ...blob, version: 31, state: isPlain(blob.state) ? { ...blob.state, somnium: Array.isArray(blob.state.somnium) ? blob.state.somnium : [], regnum: Array.isArray(blob.state.regnum) ? blob.state.regnum : [] } : blob.state }),
-  // 32 brings Teth's soldiers (spec 06, The paths' virtues; #449): none hatched before it. Whether a path is open is derived, never saved.
+  // 32 brings Teth's soldiers (#449): none hatched before it. Whether a path is open is derived, never saved.
   31: (blob) => ({ ...blob, version: 32, state: isPlain(blob.state) && isPlain(blob.state.hive) ? { ...blob.state, hive: { ...blob.state.hive, sworn: typeof blob.state.hive.sworn === 'number' ? blob.state.hive.sworn : 0 } } : blob.state }),
   // 33 brings the demons' names (#454): the Grimoire's entry for them read under its old name is its Demon entry (`withDemons`).
   32: (blob) => ({ ...blob, version: 33, state: withDemons(blob.state) }),
@@ -118,6 +120,8 @@ export const MIGRATIONS: Readonly<Record<number, (blob: SaveBlob) => SaveBlob>> 
   33: (blob) => ({ ...blob, version: 34, state: withBeeline(blob.state) }),
   // 35 keeps the demons an attempt has woken (spec 02, Demons): none before (`withWoken`).
   34: (blob) => ({ ...blob, version: 35, state: withWoken(blob.state) }),
+  // 36 drops what the deeper hive cuts, and pays back the jelly Temenos cost (spec 09; #474).
+  35: (blob) => ({ ...blob, version: 36, state: withoutCutLayers(blob.state) }),
 };
 
 /** The order's choices before version 23, when it was the push. */
@@ -227,7 +231,7 @@ function begunAgain(state: unknown): unknown {
   if (!isOldVows(vows) || ![...OLD_PUSHES, 'rally', 'beeline'].includes(push)) return state;
   const held = { map: { seed }, queen: queen as unknown as Queen, orders: { aim: push, beeline: null } as Pick<Orders, 'aim' | 'beeline'> };
   const inBivouac = isPlain(state.bivouac);
-  // In the bivouac the attempt is cleared as the swarm clears it: no Queen's brood or honey, no vows, no Temenos mark, until leaving.
+  // In the bivouac the attempt is cleared as the swarm clears it: no Queen's brood or honey and no vows, until leaving.
   const begun = begin(inBivouac ? { ...held, queen: NO_QUEEN } : held, shell, inBivouac ? {} : vowsOfOld(vows));
   const known = (list: unknown, among: readonly string[]): unknown => (Array.isArray(list) ? list.filter((c) => among.includes(c)) : list);
   const grimoire = isPlain(state.grimoire) ? { ...state.grimoire, seen: known(state.grimoire.seen, [...CONCEPTS, OLD_AIM_ENTRY, OLD_PROPOLIS_ENTRY, OLD_DEMON_ENTRY, OLD_BEELINE_ENTRY]), flagged: known(state.grimoire.flagged, [...FLAGGED, OLD_BEELINE_ENTRY]) } : state.grimoire;
@@ -242,20 +246,6 @@ function begunAgain(state: unknown): unknown {
     report,
     beganAgain: inBivouac ? 'never' : 'owed',
   };
-}
-
-/** The threshold shell's id and Grimoire entry before ADR 0020 renamed her. */
-const OLD_ID = 'naamah';
-const OLD_ENTRY = 'Naamah';
-
-/** A version 13 state with Propylaia's id and entry in place of her old ones, wherever a save names a shell or an entry read. */
-function withPropylaia(state: unknown): unknown {
-  if (!isPlain(state)) return state;
-  const id = (shell: unknown): unknown => (shell === OLD_ID ? 'propylaia' : shell);
-  const named = (holder: unknown): unknown => (isPlain(holder) ? { ...holder, shell: id(holder.shell) } : holder);
-  const ladder = isPlain(state.ladder) ? { ...state.ladder, shell: id(state.ladder.shell), defeats: Array.isArray(state.ladder.defeats) ? state.ladder.defeats.map(named) : state.ladder.defeats } : state.ladder;
-  const grimoire = isPlain(state.grimoire) && Array.isArray(state.grimoire.seen) ? { ...state.grimoire, seen: state.grimoire.seen.map((c: unknown) => (c === OLD_ENTRY ? 'Propylaia' : c)) } : state.grimoire;
-  return { ...state, ladder, bivouac: named(state.bivouac), grimoire };
 }
 
 /** A version 12 state with sites and the Temenos mark in place of the build plan: the standing buildings kept, no sites, the mark `none`, and `Build plan` no longer among the entries read. */
@@ -289,7 +279,7 @@ function withCarriedDeeds(state: unknown): unknown {
   return { ...state, carriedDeeds: carriedDeedsOn(state.deeds as Deeds | null) };
 }
 
-/** A version 9 state with `carried`: owed if its planet time already grants an option, else never owed. */
+/** A version 9 state with `carried`: owed if its planet time already reaches a planet level, else never owed. */
 function withCarried(state: unknown): unknown {
   if (!isPlain(state) || !isPlain(state.planetTime)) return state;
   const planetTime = Object.fromEntries(Object.entries(state.planetTime).filter(([p, s]) => isPlanet(p) && typeof s === 'number'));

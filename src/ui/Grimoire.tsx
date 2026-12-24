@@ -13,7 +13,7 @@
 import type { Signal } from '@preact/signals';
 import { useLayoutEffect, useRef } from 'preact/hooks';
 import { CONCEPTS, grimoireEntries, showsWalls, type Action, type Concept, type GameState } from '../engine/engine';
-import { ENTRIES, entryOn, MAP_PLATE, mapWords, type Page } from './grimoireEntries';
+import { ENTRIES, MAP_PLATE, mapWords, type Page } from './grimoireEntries';
 import { Marks } from './GrimoireMarks';
 import { useReadOnSight } from './readOnSight';
 
@@ -153,7 +153,7 @@ export function Grimoire({ state, section, entry, dispatch, now }: GrimoireProps
             {open.name}
           </h3>
           {open.pages.map(({ page, seen }) => {
-            const shown = page === MAP_PLATE ? { title: MAP_PLATE, body: mapWords(showsWalls(state)) } : entryOn(state, page);
+            const shown = page === MAP_PLATE ? { title: MAP_PLATE, body: mapWords(showsWalls(state)) } : ENTRIES[page];
             return (
               <article key={page} id={idOf(page)} class="grimoire-entry" tabIndex={-1} aria-label={shown.title} data-page={page} data-marked={page === linked || undefined} data-unseen={!seen || undefined}>
                 <h4>{shown.title}</h4>

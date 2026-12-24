@@ -277,6 +277,19 @@ From round 3 of the prototype. All of the hive's are one set for every shell. *P
 - **The hive starts afresh** on the shell it was attacking, with no vow bound: honey, ground, bees, buildings, strength, combs, propolis and talismans go.
 - **Dropped without return**: the kit, picked blessings.
 
+## What is built
+
+- **#474 took out what this file cuts** besides the hive's core: talismans and their points, blessings, options, the paths, every virtue but Regnum, Somnium's picks, the kit, Temenos, the Nectary, champions and harrying. The castes, the buildings, strength, propolis, warmth, cell levels, wax and scaffolds still play as specs 02, 04 and 05 have them, until the tickets below replace each.
+
+What it settled, until the ticket that replaces each:
+
+- **An armoury gives nothing.** It trained champions, and nothing yet trains soldiers. It can still be placed and raised, since the armouries standing in saves are kept for Propylaia's ticket, and its card says `Gives · nothing yet`.
+- **A planet's level gives nothing.** The planet row shows from the first level of any planet; a planet's card has its level, its habit and the hours to the next level.
+- **Soldiers past the front's room wait.** `No more soldiers than the front can use` stops at the front's room, where it allowed ten more.
+- **Propolis may stand over its budget.** Planets granted some, and no longer do. A hive that placed buildings on it keeps every one, and places nothing more until what it buys covers them.
+- **The paths are plain lines on the Tree.**
+- **Save version 36** drops the cut layers' fields. The hive in play goes on: a champion is a soldier again, a nectary's cell is free, and the 20 jelly Temenos cost is paid back. The fresh start in **Saves**, above, comes with Propylaia's ticket.
+
 ## Order of building
 
 In the order a player meets it, each step playable in the app by the author before the next is tuned:

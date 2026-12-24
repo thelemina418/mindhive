@@ -20,7 +20,7 @@ Success means the game makes focused work feel rewarding. The player starts a fo
 
 ## Positioning
 
-Progress is earned by real-world focus and never wiped (ADR-0002): planet levels, habits and lifetime focus time survive everything. The hive plays only while the player works or takes a breather, and is frozen in tending, so the game rewards working rather than staring at it. A weak build stalls, it never loses, so a session is never wasted. Real hours buy options, honey buys strength, royal jelly buys permanence. The Tree of Life and the qliphoth give the game its names; knowing them is never needed to play.
+Progress is earned by real-world focus and never wiped (ADR-0002): planet levels, habits and lifetime focus time survive everything. The hive plays only while the player works or takes a breather, and is frozen in tending, so the game rewards working rather than staring at it. A weak build stalls, it never loses, so a session is never wasted. Real hours raise the planets, honey buys strength, royal jelly buys permanence. The Tree of Life and the qliphoth give the game its names; knowing them is never needed to play.
 
 ## Operating Context
 

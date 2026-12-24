@@ -1,5 +1,5 @@
 /** Test helper: pace reports set by hand, for the targets and the printed report. */
-import { initialState, NO_KINDS, shellById, type ShellId } from '../engine/engine';
+import { initialState, shellById, type ShellId } from '../engine/engine';
 import type { Attempt, PaceReport, ReachedMilestone } from './run';
 import { fallTarget } from './targets';
 
@@ -15,7 +15,6 @@ export const attempt = (over: Partial<Attempt> = {}): Attempt => ({
   bounty: 0,
   reliquaries: 0,
   longest: 0.75,
-  deployed: NO_KINDS,
   ...over,
 });
 
@@ -48,7 +47,6 @@ export const report = (over: Partial<PaceReport> = {}): PaceReport => ({
   ground: [4, 9, 11, 12],
   attempts: [attempt()],
   farming: [],
-  options: [],
   fell: [],
   achievements: [],
   state: initialState(0, 'lilith'),

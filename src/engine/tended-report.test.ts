@@ -1,10 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { advanceTo, bees, depthOf, mapCells, returnReport, shellById, type Cell, type GameState, type ReportLine, type ReportLineKind } from './engine';
-import { D, fmt, sub } from './num';
+import { advanceTo, bees, returnReport, type GameState, type ReportLine, type ReportLineKind } from './engine';
+import { fmt, sub } from './num';
 import { acted, habited } from './cadence.test-helper';
 import { kinds } from './report';
 import { saved } from './saved.test-helper';
-import { crafted } from './ground.test-helper';
 
 /**
  * The return report of the tended hive (spec 03, Made exact: the return
@@ -54,7 +53,7 @@ function session(state: GameState, minutes: number): GameState {
  * A first 50 minutes saved on Lilith, then an armoury on `1,0` with both its
  * levels ordered and every bee a soldier, soldiers past what the front can use, for a 50-minute
  * session: nothing makes honey or lays wax, so her husks take cells back,
- * the hive trains champions and builds the armoury up from what was saved.
+ * and the hive builds the armoury up from what was saved.
  */
 function armed(): { start: GameState; end: GameState } {
   const s = saved(50);
@@ -75,7 +74,7 @@ describe('readouts equal play (#348)', () => {
     expect(sub(sub(t.made, was.made), spent).toNumber()).toBeCloseTo(sub(s.honey, from(s).honey).toNumber(), 6);
   });
 
-  it('counts the cells lost by cell, her husks, the champions, the levels and the bees as the state holds them', () => {
+  it('counts the cells lost by cell, her husks, the levels and the bees as the state holds them', () => {
     const { start, end } = armed();
     const lines = returnReport(end);
     const value = (kind: ReportLineKind) => lines.find((l) => l.kind === kind);
@@ -90,9 +89,6 @@ describe('readouts equal play (#348)', () => {
     for (const [key] of named) expect(end.map.cells[key!]).toBeDefined();
     const died = Number(value('husks')!.detail!.split(' ')[0]);
     expect(value('husks')!.value).toBe(`${died + lost} came`);
-    // Two champions from soldiers, at 250 and 450 honey, both by the hive.
-    expect(end.hive.champions - start.hive.champions).toBe(2);
-    expect(value('champions')).toEqual({ kind: 'champions', name: 'Champions', value: '+2', detail: '2 by the hive · 700 honey' });
     // The armoury built up from level 1 to 2.
     expect(end.buildingLevels['1,0']!.level).toBe(2);
     expect(value('builtUp')!.value).toBe('+1');
@@ -107,21 +103,8 @@ describe('readouts equal play (#348)', () => {
   });
 });
 
-describe('harrying in the report (#348)', () => {
-  it('counts the minutes soldiers the front had no room for harried a cell', () => {
-    // Propylaia held to depth 3 by 400 bees with soldiers past what the front can use: far more soldiers than her front's edges take, every second of the 10 minutes.
-    const propylaia = shellById('propylaia');
-    const cells: Record<string, Partial<Cell>> = {};
-    for (const { key } of mapCells(propylaia)) if (depthOf(propylaia, key) <= 3) cells[key] = { side: 'hive', hold: D(100) };
-    const start = acted(advanceTo(crafted(cells, 400, 'propylaia'), 0), { type: 'createHabit', name: 'Writing', planet: 'Moon', at: 0 }, { type: 'setOnlyUsable', onlyUsable: false, at: 0 });
-    const end = session(start, 10);
-    expect(end.hive.tally.harried).toBe(600);
-    expect(returnReport(end).find((l) => l.kind === 'harried')).toEqual({ kind: 'harried', name: 'Harried', value: '10 min', detail: 'soldiers the front had no room for' });
-  });
-});
-
 describe('the kinds a line names (#348)', () => {
   it('writes a kind counted more than once in its plural', () => {
-    expect(kinds({ nursery: 2, lodge: 1, armoury: 3, chandlery: 2, nectary: 0 })).toBe('2 nurseries · lodge · 3 armouries · 2 chandleries');
+    expect(kinds({ nursery: 2, lodge: 1, armoury: 3, chandlery: 2 })).toBe('2 nurseries · lodge · 3 armouries · 2 chandleries');
   });
 });

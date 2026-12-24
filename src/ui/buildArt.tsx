@@ -26,25 +26,24 @@ export function HoneyMark() {
   );
 }
 
-/** One measure of propolis: a dot, filled once spent; a planet's point is a diamond. */
-function Point({ spent, planet }: { spent: boolean; planet: boolean }) {
+/** One measure of propolis: a dot, filled once spent. */
+function Point({ spent }: { spent: boolean }) {
   return (
-    <svg class="point" data-spent={spent || undefined} data-planet={planet || undefined} viewBox="-5 -5 10 10">
-      {planet ? <path d="M0-3.9L3.9 0 0 3.9-3.9 0Z" /> : <circle r="3.1" />}
+    <svg class="point" data-spent={spent || undefined} viewBox="-5 -5 10 10">
+      <circle r="3.1" />
     </svg>
   );
 }
 
 /**
- * The propolis as a row of points: `total` in all, the first `used` filled,
- * the last `planets` of them the planets' (diamonds, where a point bought or
- * the hive's own is a dot). Many points draw closer, never on a second line.
+ * The propolis as a row of points: `total` in all, the first `used` filled.
+ * Many points draw closer, never on a second line.
  */
-export function Points({ used, total, planets }: { used: number; total: number; planets: number }) {
+export function Points({ used, total }: { used: number; total: number }) {
   return (
     <span class="points" data-used={used} data-total={total} aria-hidden="true">
       {Array.from({ length: total }, (_, i) => (
-        <Point key={i} spent={i < used} planet={i >= total - planets} />
+        <Point key={i} spent={i < used} />
       ))}
     </span>
   );
@@ -55,7 +54,7 @@ export function Cost({ points }: { points: number }) {
   return (
     <span class="cost" aria-hidden="true">
       {Array.from({ length: points }, (_, i) => (
-        <Point key={i} spent planet={false} />
+        <Point key={i} spent />
       ))}
     </span>
   );

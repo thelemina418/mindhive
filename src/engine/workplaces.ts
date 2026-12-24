@@ -10,19 +10,19 @@ import { warmthAt, type Warmth } from './warmth';
 import type { BuildingKind, BuildingLevels, Buildings } from './state';
 
 /** Each place a building of `kind` among `buildings` gives, at its cell's warmth: its room a level. */
-function places(buildings: Buildings, levels: BuildingLevels, warmth: Warmth, kind: 'nursery' | 'lodge', more: (key: string) => number = () => 1): number[] {
+function places(buildings: Buildings, levels: BuildingLevels, warmth: Warmth, kind: 'nursery' | 'lodge'): number[] {
   const out: number[] = [];
   for (const [key, k] of Object.entries(buildings) as [string, BuildingKind][]) {
     if (k !== kind) continue;
     const n = TUNING[kind].room * buildingLevel(levels, key);
-    for (let i = 0; i < n; i++) out.push(warmthAt(warmth, key) * more(key));
+    for (let i = 0; i < n; i++) out.push(warmthAt(warmth, key));
   }
   return out;
 }
 
-/** What `nurses` nurses work at, added up: each in the warmest nursery place left, × `faster` there (♃'s talismans, spec 07) (`nurse.hatch` a second each, × this). */
-export function nursing(buildings: Buildings, levels: BuildingLevels, warmth: Warmth, nurses: number, faster?: (key: string) => number): number {
-  return places(buildings, levels, warmth, 'nursery', faster)
+/** What `nurses` nurses work at, added up: each in the warmest nursery place left (`nurse.hatch` a second each, × this). */
+export function nursing(buildings: Buildings, levels: BuildingLevels, warmth: Warmth, nurses: number): number {
+  return places(buildings, levels, warmth, 'nursery')
     .sort((a, b) => b - a)
     .slice(0, nurses)
     .reduce((n, w) => n + w, 0);

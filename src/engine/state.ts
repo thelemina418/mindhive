@@ -10,7 +10,7 @@ import { depthOf, HEART, layOut, type ShellMap } from './map';
 import { shellById, type Shell, type ShellId } from './shells';
 import { TUNING } from './tuning';
 import { NO_QUEEN, NO_VOWS, type Ladder, type Queen, type Scout, type Vows } from './ladder-state';
-import { DEFAULT_ORDERS, NO_KINDS, NO_STRENGTH, type BuildingKind, type BuildingLevels, type Buildings, type CellLevels, type PropolisHeld, type Combs, type CellWalls, type Talisman, type HerHusks, type HiveLife, type Orders, type Strength, type TemenosMark } from './hive-state';
+import { DEFAULT_ORDERS, NO_KINDS, NO_STRENGTH, type BuildingLevels, type Buildings, type CellLevels, type PropolisHeld, type Combs, type CellWalls, type HerHusks, type HiveLife, type Orders, type Strength } from './hive-state';
 import { session, type Away, type Habit, type Plan, type Session } from './session-state';
 import type { Breather, BreatherReport, HistoryEntry, SessionReport } from './history';
 import { NO_GRIMOIRE, type Grimoire } from './grimoire';
@@ -69,7 +69,7 @@ export interface GameState {
   /** The sheet the game is drawn on (ADR 0024): the light one, the dark one, or the system's setting (the default). */
   readonly sheet: Sheet;
   readonly openingSeen: boolean;
-  /** The carried plate (spec 07, Disclosure): owed by a save that arrived already holding an option, seen once dismissed, never owed by a new game. */
+  /** The carried plate (spec 07, Disclosure): owed by a save that arrived with a planet at a level, seen once dismissed, never owed by a new game. */
   readonly carried: CarriedPlate;
   /** The carried plate's achievements (spec 08): owed by a save whose built `deeds` award any, seen once dismissed, never owed otherwise. */
   readonly carriedDeeds: CarriedPlate;
@@ -94,10 +94,6 @@ export interface GameState {
   readonly nextVows: Vows;
   /** The shell the next swarm goes to (spec 06, Between shells: Scouting). */
   readonly scout: Scout;
-  /** The planets whose blessings Somnium's picks strengthen in a breather (spec 06, The spheres' virtues), in the order picked: chosen in the planet row in any tending, kept until changed, the first its rank allows acting. */
-  readonly somnium: readonly Planet[];
-  /** The kit (spec 06, Between shells: The kit): the kinds the next attempt brings, in order, kept until changed. */
-  readonly kit: readonly BuildingKind[];
   /** The map: the hive's ground and the shell's, each cell's side, hold and yield, and the seed its deposits were rolled from. */
   readonly map: ShellMap;
   /** The hive's life: its brood and the time played but not yet stepped. */
@@ -127,14 +123,10 @@ export interface GameState {
   readonly propolisHeld: PropolisHeld;
   /** Each held deposit's comb level (spec 04, Combs and propolis): kept beside the map, so a cell she takes back keeps it; the swarm clears it. */
   readonly combs: Combs;
-  /** The talismans placed (spec 07, Talismans): each on a held cell, moved in tending, back to its planet when a husk takes its cell and at the swarm. */
-  readonly talismans: readonly Talisman[];
   /** The cells Regnum began the attempt holding (spec 06, Virtues): ground the hive began on, so her alarm counts from them. None until Lilith has fallen. Stored, not derived: Regnum's rank can rise mid-attempt, and the attempt keeps the cells it began on. */
   readonly regnum: readonly string[];
   /** The demons the attempt has woken (spec 02, Demons): each Halphas, Valefor or Raum the hive's front has come within `demons.wakes` of, by key. Stored, not derived: once woken a demon stays awake for the attempt though the front fall back. */
   readonly woken: readonly string[];
-  /** The attempt's Temenos mark: held or not; it pays for nothing now a building costs no honey. */
-  readonly temenos: TemenosMark;
   /**
    * The hive's strength (spec 05): the levels held of each kind and the
    * propolis bought, all bought with honey in tending. Kept apart from
@@ -173,12 +165,11 @@ export function startingWalls(shell: Shell, map: ShellMap): CellWalls {
 export const startingHusks = (shell: Shell): HerHusks => ({ next: shell.husks?.every ?? 0, flying: [], demons: {} });
 
 /** The fields an attempt holds, which the swarm clears and a new attempt begins with. */
-export type AttemptField = 'honey' | 'map' | 'buildings' | 'sites' | 'buildingLevels' | 'propolisHeld' | 'combs' | 'talismans' | 'regnum' | 'woken' | 'levels' | 'walls' | 'husks' | 'temenos' | 'strength' | 'hive';
+export type AttemptField = 'honey' | 'map' | 'buildings' | 'sites' | 'buildingLevels' | 'propolisHeld' | 'combs' | 'regnum' | 'woken' | 'levels' | 'walls' | 'husks' | 'strength' | 'hive';
 
 /**
  * What an attempt begins with (spec 06, Swarm): `shell` laid out from `seed`,
- * `honey.start` honey, its ground's starting walls and her first husk due, no buildings, sites, building or cell levels, combs or talismans, no champions, no Temenos mark
- * (the arrival sets it), no strength, and a new hive of `brood` cast
+ * `honey.start` honey, its ground's starting walls and her first husk due, no buildings, sites, building or cell levels or combs, no strength, and a new hive of `brood` cast
  * as every hive's first brood is: `brood.builders` of every `brood.start`
  * builders, rounded, no nurses, and the rest workers and soldiers by the
  * share, and no reliquary taken. The swarm clears exactly these, and a new
@@ -198,13 +189,11 @@ export const attempt = (seed: number, id: ShellId, brood: number = TUNING.brood.
   buildingLevels: {},
   propolisHeld: {},
   combs: {},
-  talismans: [],
   regnum: [],
   woken: [],
   levels: {},
-  temenos: 'none',
   strength: NO_STRENGTH,
-  hive: { brood, builders: Math.round((brood * TUNING.brood.builders) / TUNING.brood.start), nurses: 0, champions: 0, raising: false, carry: 0, played: 0, gained: null, lost: null, cellsTaken: 0, cellsLost: 0, fellAt: null, changes: [], deployed: NO_KINDS, buildingsLost: NO_KINDS, tally: NO_TALLY, reliquaries: [], sworn: 0 },
+  hive: { brood, builders: Math.round((brood * TUNING.brood.builders) / TUNING.brood.start), nurses: 0, raising: false, carry: 0, played: 0, gained: null, lost: null, cellsTaken: 0, cellsLost: 0, fellAt: null, changes: [], deployed: NO_KINDS, buildingsLost: NO_KINDS, tally: NO_TALLY, reliquaries: [] },
   };
 };
 
@@ -245,8 +234,6 @@ export const initialState = (seed = 0, shell: ShellId = 'propylaia'): GameState 
   vows: NO_VOWS,
   nextVows: NO_VOWS,
   scout: 'highest',
-  somnium: [],
-  kit: [],
   orders: DEFAULT_ORDERS,
   ...attempt(seed, shell),
 });

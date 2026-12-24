@@ -1,27 +1,28 @@
 import { describe, expect, it } from 'vitest';
-import { advanceTo, bees, buildingLevel, combOf, type GameState } from '../engine/engine';
+import { advanceTo, bees, buildingLevel, combOf, initialState, type GameState } from '../engine/engine';
 import { acted, habited } from '../engine/cadence.test-helper';
 import { crafted } from '../engine/ground.test-helper';
 import { D } from '../engine/num';
 import { saved } from '../engine/saved.test-helper';
-import { BUILD_LIST, combFor, markSites, tend } from './cycle';
+import { buildList, combFor, markSites, tend } from './cycle';
 import { siteFor } from './sites';
 
 describe('the plain player’s sites (spec 04, The tended hive, The plain player)', () => {
-  it('keeps an armoury, a nursery and a lodge, in turn', () => {
-    expect(BUILD_LIST).toEqual(['armoury', 'nursery', 'lodge']);
+  it('keeps a nursery and a lodge in turn, with a chandlery last where she sends husks, and no armoury, which gives nothing', () => {
+    expect(buildList(initialState(5, 'propylaia'))).toEqual(['nursery', 'lodge']);
+    expect(buildList(initialState(5, 'lilith'))).toEqual(['nursery', 'lodge', 'chandlery']);
   });
 
-  it('marks its list’s next kinds at the cells their rules choose on held ground, as far as the propolis’s free points go', () => {
+  it('marks its list’s next kinds at the best cells on held ground, as far as the propolis’s free points go', () => {
     const s = advanceTo(habited(), 0);
     const marked = markSites(s, 0);
-    // The propolis's one point: an armoury, standing at once on held ground, and no honey spent.
-    expect(Object.entries(marked.buildings)).toEqual([[siteFor(s, 'armoury'), 'armoury']]);
+    // The propolis's one point: a nursery, standing at once on held ground, and no honey spent.
+    expect(Object.entries(marked.buildings)).toEqual([[siteFor(s), 'nursery']]);
     expect(marked.sites).toEqual({});
     expect(marked.honey).toEqual(s.honey);
-    // A point bought frees one for the next kind, a nursery, where its rule chooses with the armoury standing.
+    // A point bought frees one for the next kind, a lodge, at the best cell left.
     const more = markSites({ ...marked, strength: { ...marked.strength, propolis: 1 } }, 0);
-    expect(Object.values(more.buildings)).toEqual(['armoury', 'nursery']);
+    expect(Object.values(more.buildings)).toEqual(['nursery', 'lodge']);
     expect(markSites(more, 0)).toBe(more);
   });
 

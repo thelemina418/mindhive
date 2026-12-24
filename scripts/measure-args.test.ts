@@ -18,10 +18,6 @@ describe('npm run measure’s arguments (#233)', () => {
     expect(parseArgs(['--record', '--nurse'])).toMatchObject({ ok: true, standing: 'nurse' });
   });
 
-  it('begins with a nectary standing on --nectary (spec 07)', () => {
-    expect(parseArgs(['--nectary', '--record'])).toMatchObject({ ok: true, shell: 'lilith', standing: 'nectary' });
-  });
-
   it('watches the layout on --layout (#299)', () => {
     expect(parseArgs(['--layout', '--seed', '7'])).toEqual({ ok: true, mode: 'layout', minutes: 10, speed: 30, seed: 7, shell: 'lilith', standing: null });
   });

@@ -20,8 +20,7 @@ const fallenLilith = (): GameState => fellFrom(unscouted(lastCell()));
  * Gamaliel standing, mid-attempt, after a defeat of Lilith: 80 minutes of
  * Lilith's play (her map serves; only the shell named changes nothing here
  * but what the swarm reads), honey saved, a level of stingers and two points
- * bought, a nursery standing, an armoury standing with a level ordered and a
- * champion trained, a lodge site marked, the orders changed and a beeline drawn to 9,0 over the aim heart, its held cells built
+ * bought, a nursery standing, an armoury standing with a level ordered, a lodge site marked, the orders changed and a beeline drawn to 9,0 over the aim heart, its held cells built
  * up. The defeat is spread over the state: no play reaches a second shell cheaply; so is 2,0, held
  * by hand, since the hive takes no ground in that time now (#340).
  */
@@ -31,7 +30,6 @@ function standing(): GameState {
   const at = s.clock!;
   const tended = acted(
     placed(acted({ ...s, ladder }, { type: 'buyPropolis', at }, { type: 'buyPropolis', at }), [['nursery', '1,0'], ['armoury', '0,1'], ['lodge', '9,0']], at),
-    { type: 'train', at },
     { type: 'buyLevel', kind: 'stingers', at },
     { type: 'setCastes', soldiers: 50, at },
     { type: 'setAim', aim: 'heart', at },
@@ -69,10 +67,10 @@ describe('the swarm by itself (spec 06, Between shells)', () => {
     expect(fallen(s)).toBe(true);
   });
 
-  it('brings Swarm, Scout, Kit and Ladder into the Grimoire', () => {
+  it('brings Swarm, Scout and Ladder into the Grimoire', () => {
     const names = (s: GameState) => grimoireEntries(s).map((e) => e.concept);
     expect(names(lastCell())).not.toContain('Swarm');
-    expect(names(swarmedOn())).toEqual(expect.arrayContaining(['Swarm', 'Scout', 'Kit', 'Ladder']));
+    expect(names(swarmedOn())).toEqual(expect.arrayContaining(['Swarm', 'Scout', 'Ladder']));
   });
 });
 
@@ -135,9 +133,7 @@ describe('swarm by hand (spec 06, Swarm)', () => {
     expect(held(b)).toHaveLength(4 + 1);
     expect(s.sites).not.toEqual({});
     expect(b.sites).toEqual({});
-    expect(b.temenos).toBe('none');
     expect(b.levels).toEqual({});
-    expect(s.hive.champions).toBeGreaterThan(0);
     expect(b.hive).toEqual(initialState().hive);
     expect(b.buildingLevels).toEqual({});
   });

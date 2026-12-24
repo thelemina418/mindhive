@@ -238,13 +238,12 @@ export function Picked() {
 
 /**
  * A pencil ring round a cell: a loose loop a little off level, its end
- * running past its start. `light` is the ring of a cell the Inspector's cell
- * acts on: thinner, with no tail. A cell ringed for a row of the panel takes
- * the full ring with no tail, as the row does.
+ * running past its start. A cell ringed for a row of the panel takes
+ * it with no tail, as the row does.
  */
-export function PencilRing({ light = false, tail = !light }: { light?: boolean; tail?: boolean }) {
+export function PencilRing({ tail = true }: { tail?: boolean }) {
   return (
-    <g class={light ? 'pencil light' : 'pencil'} transform="rotate(-9)">
+    <g class="pencil" transform="rotate(-9)">
       <ellipse class="case" rx={R * 1.04} ry={R * 1.15} pathLength={100} />
       <ellipse class="line" rx={R * 1.04} ry={R * 1.15} pathLength={100} />
       {tail && <path class="line tail" d={`M${f2(-R * 0.94)} ${f2(-R * 0.62)}q-1.3 -1.2 -0.5 -2.9`} />}

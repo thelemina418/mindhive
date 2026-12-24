@@ -125,40 +125,6 @@ describe('a drag that carries a building or site (spec 04, Placement and sites)'
   });
 });
 
-describe('a drag that carries a talisman (spec 07, Talismans: dragged on a pointer that can drag)', () => {
-  function carry(from: Element, to: Element) {
-    const hit = vi.spyOn(document, 'elementFromPoint').mockReturnValue(to);
-    press(from, 40);
-    hit.mockRestore();
-  }
-  /** Tending with ♂ at 8 hours, its planet time set by hand (hours of focus), and its talisman placed on 1,0, a cell of the hive's first ground. */
-  const charmed = () => acted({ ...tending(), planetTime: { Mars: 8 * 3600 } }, { type: 'placeTalisman', planet: 'Mars', cell: '1,0', at: 0 });
-
-  it('moves the talisman on top of a cell with no building to the held cell it is let go on, in tending, and pans nothing', async () => {
-    const { root, dispatched } = draw(charmed());
-    const before = view(root);
-    carry(root.querySelector('[data-cell="1,0"] .hit')!, root.querySelector('[data-cell="0,1"] .hit')!);
-    await settle();
-    expect(dispatched).toEqual([{ type: 'moveTalisman', planet: 'Mars', from: '1,0', to: '0,1', points: 1, at: 0 }]);
-    expect(view(root)).toEqual(before);
-  });
-
-  it('moves nothing let go on a cell of hers, and pans in focus', async () => {
-    const { root, dispatched } = draw(charmed());
-    carry(root.querySelector('[data-cell="1,0"] .hit')!, root.querySelector('[data-cell="5,0"] .hit')!);
-    await settle();
-    expect(dispatched).toEqual([]);
-    document.body.innerHTML = '';
-    const focused = draw(acted(charmed(), { type: 'beginFocus', habit: null, minutes: 50, at: 0 }));
-    await wheel(focused.root, -100);
-    const was = view(focused.root);
-    carry(focused.root.querySelector('[data-cell="1,0"] .hit')!, focused.root.querySelector('[data-cell="0,1"] .hit')!);
-    await settle();
-    expect(focused.dispatched).toEqual([]);
-    expect(view(focused.root)[0]).toBeLessThan(was[0]!);
-  });
-});
-
 describe('a drag that draws the beeline (spec 04, The beeline)', () => {
   /** A press on `from`, dragged over each of `over` in turn and let go: the browser's hit test is stubbed, as happy-dom lays nothing out. */
   function trace(root: Element, from: string, over: string[]) {

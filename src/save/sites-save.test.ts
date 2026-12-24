@@ -9,9 +9,9 @@ import { SAVE_VERSION } from './migrations';
 
 const MIN = 60_000;
 
-/** `state` as version 12 saved it: a build plan at its `next` kind in place of the sites and the Temenos mark, and the Build plan's Grimoire entry read. */
+/** `state` as version 12 saved it: a build plan at its `next` kind in place of the sites, and the Build plan's Grimoire entry read. */
 const v12 = (state: GameState, next = 1): string => {
-  const { sites: _, temenos: __, ...rest } = state;
+  const { sites: _, ...rest } = state;
   const grimoire = { ...state.grimoire, seen: [...state.grimoire.seen, 'Build plan'] };
   return JSON.stringify({ format: 'hive', version: 12, revision: 1, savedAt: 0, state: encode({ ...rest, buildPlan: { kinds: ['comb', 'fort', 'comb'], next }, grimoire }) });
 };
@@ -29,15 +29,15 @@ describe('version 13 of the save: placement and sites (spec 04, Placement and si
     expect(loaded).toEqual(begunAgain(state));
   });
 
-  it('round-trips sites and the Temenos mark exactly, and writes the version now', () => {
-    const state = { ...placed(tended(), [['lodge', '9,0']], 50 * MIN), temenos: 'unspent' as const };
+  it('round-trips sites exactly, and writes the version now', () => {
+    const state = placed(tended(), [['lodge', '9,0']], 50 * MIN);
     expect(state.sites).toEqual({ '9,0': 'lodge' });
     const text = createSaveStore(fakeStorage()).exportText(state);
     expect(JSON.parse(text).version).toBe(SAVE_VERSION);
     expect(createSaveStore(fakeStorage()).importText(text)).toEqual({ ok: true, state });
   });
 
-  it('refuses sites or a Temenos mark of the wrong shape', () => {
+  it('refuses sites of the wrong shape', () => {
     const fresh = initialState(0, 'lilith');
     const wrong: GameState[] = [
       { ...fresh, sites: { '99,99': 'lodge' } },
@@ -46,7 +46,6 @@ describe('version 13 of the save: placement and sites (spec 04, Placement and si
       { ...fresh, sites: { '0,0': 'lodge' } },
       { ...fresh, buildings: { '1,0': 'lodge' }, sites: { '1,0': 'lodge' } },
       { ...fresh, sites: undefined as never },
-      { ...fresh, temenos: 'maybe' as never },
     ];
     for (const state of wrong) {
       const text = JSON.stringify({ format: 'hive', version: SAVE_VERSION, revision: 1, savedAt: 0, state: encode(state) });

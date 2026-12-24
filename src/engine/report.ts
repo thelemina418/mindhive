@@ -10,13 +10,12 @@ import { shellOf } from './shells';
 import { bees } from './hive';
 import { fallen, front, frontWord } from './front';
 import { habitById } from './habit-lookups';
-import { breatherRate } from './blessings';
+import { breatherRate } from './rates';
 import { achievementReadout } from './achievements';
 import { wholeMinutes as minutes } from './minutes';
 import { total } from './buildings';
 import { paid } from './ladder';
 import { planetLevel } from './levels';
-import { grantName, grantsBetween } from './options';
 import { PLANET_SYMBOL, type Planet } from './planets';
 import { shellById } from './shells';
 import { BUILDING_KINDS, type BuildingKind, type ByKind, type Defeat, type GameState, type ReportStart } from './state';
@@ -44,8 +43,6 @@ export type ReportLineKind =
   | 'scaffolds'
   | 'husks'
   | 'wallsEmptied'
-  | 'champions'
-  | 'harried'
   | 'heart'
   | 'stall'
   | 'level'
@@ -106,8 +103,7 @@ const parts = (...xs: (string | null)[]): string | null => xs.filter((x) => x !=
  * achievements its fall first held (`Achievement · Votum · wax ×1.05`), the
  * reliquaries taken and what they paid, her completion's royal jelly, bees,
  * cells to the shell's heart (`Samael · 9 cells to her heart`), where the
- * front stalled, and the planets whose level rose (`☉ Sun · level 3 ·
- * propolis +1`), and the breather banked. When the hive swarmed by itself
+ * front stalled, and the planets whose level rose (`☉ Sun · level 3`), and the breather banked. When the hive swarmed by itself
  * during it (`FirstHalf`), the fallen shell's half comes first, under her
  * fall, then the new shell's under `Samael · arrived 30 min ago` (spec 06,
  * Between shells: The return report). A report from an older save, with no
@@ -118,7 +114,7 @@ export function returnReport(state: GameState): ReportLine[] {
   if (!r) return [];
   const focus = r.kind === 'session';
   // Simulated seconds as the report's own time: credited time for focus, real time for a breather.
-  const inReportTime = (simulated: number): number => (focus ? simulated : simulated / breatherRate(state));
+  const inReportTime = (simulated: number): number => (focus ? simulated : simulated / breatherRate());
   const header = focus ? line('header', `${minutes(r.credited)} min of focus`, habitById(state, r.habit)?.name ?? null) : line('header', 'Breather', `${minutes(r.seconds)} min`);
   const banked = focus && r.breather !== null ? [line('banked', 'Breather banked', `${minutes(r.breather)} min`)] : [];
   const from = r.from;
@@ -199,8 +195,7 @@ function changeLines(from: ReportStart, to: ReportStart): ReportLine[] {
  * and the castes they joined, the cell levels and building levels built up
  * (with the honey they took), the minutes building up waited for honey, the
  * buildings deployed and lost, the wax laid, the scaffolds raised (with their
- * honey and its share of the `made`), her husks, the walls they emptied, the
- * champions trained, and the minutes soldiers harried. Minutes are in the
+ * honey and its share of the `made`), her husks, and the walls they emptied. Minutes are in the
  * report's own time (`inReportTime`).
  */
 function tendedLines(now: ReportStart, from: ReportStart, made: Num, inReportTime: (simulated: number) => number): ReportLine[] {
@@ -233,10 +228,6 @@ function tendedLines(now: ReportStart, from: ReportStart, made: Num, inReportTim
   if (came > 0) out.push(line('husks', 'Her husks', `${came} came`, `${t.husksDied - was.husksDied} died on the wax`));
   const emptied = t.wallsEmptied - was.wallsEmptied;
   if (emptied > 0) out.push(line('wallsEmptied', 'Walls emptied', `${emptied}`, 'by her husks'));
-  const trained = t.trained - was.trained;
-  if (trained > 0) out.push(line('champions', 'Champions', `+${trained}`, parts(`${t.trainedByHive - was.trainedByHive} by the hive`, `${fmt(sub(t.trainingHoney, was.trainingHoney))} honey`)));
-  const harried = minutes(inReportTime(t.harried - was.harried));
-  if (harried > 0) out.push(line('harried', 'Harried', `${harried} min`, 'soldiers the front had no room for'));
   return out;
 }
 
@@ -251,8 +242,7 @@ const count = (n: number, noun: string): string => `${n} ${noun}${n === 1 ? '' :
 
 /**
  * The planets whose level a session's `credited` seconds raised, ☉ first,
- * then `planet` (its habit's), each `☉ Sun · level 3 · propolis +1`, the
- * grant left out of a level that grants none (spec 07). Read from planet time
+ * then `planet` (its habit's), each `☉ Sun · level 3`. Read from planet time
  * now less the session's: nothing is kept for it.
  */
 function levelLines(state: GameState, planet: Planet, credited: number): ReportLine[] {
@@ -261,8 +251,7 @@ function levelLines(state: GameState, planet: Planet, credited: number): ReportL
     const level = planetLevel(now, p);
     const was = planetLevel(Math.max(0, now - credited), p);
     if (level === was) return [];
-    const grants = grantsBetween(p, was, level).map(grantName);
-    return [line('level', `${PLANET_SYMBOL[p]} ${p}`, `level ${level}`, parts(...grants))];
+    return [line('level', `${PLANET_SYMBOL[p]} ${p}`, `level ${level}`)];
   });
 }
 
@@ -282,7 +271,7 @@ function earnedLines(state: GameState, defeats: readonly Defeat[]): ReportLine[]
 export const since = (now: ByKind, from: ByKind): ByKind => Object.fromEntries(BUILDING_KINDS.map((k) => [k, now[k] - from[k]])) as Record<keyof ByKind, number>;
 
 /** Each kind's plural. */
-const PLURAL: Readonly<Record<BuildingKind, string>> = { nursery: 'nurseries', lodge: 'lodges', armoury: 'armouries', chandlery: 'chandleries', nectary: 'nectaries' };
+const PLURAL: Readonly<Record<BuildingKind, string>> = { nursery: 'nurseries', lodge: 'lodges', armoury: 'armouries', chandlery: 'chandleries' };
 
 /** The kinds counted, in the plan panel's order, a count before a kind counted more than once: `nursery · 2 armouries`. */
 export const kinds = (counts: ByKind): string =>

@@ -6,7 +6,6 @@
 import type { Num } from './num';
 import { TUNING } from './tuning';
 import type { Tally } from './tally';
-import type { Planet } from './planets';
 
 /** A kind of strength (GLOSSARY.md, Strength). */
 export type StrengthKind = 'foragers' | 'craft' | 'stingers' | 'brood' | 'waxProcessing';
@@ -24,40 +23,22 @@ export interface Strength {
 export const NO_STRENGTH: Strength = { levels: { foragers: 0, craft: 0, stingers: 0, brood: 0, waxProcessing: 0 }, propolis: 0 };
 
 /** A building's kind (spec 04, The tended hive, Building kinds). */
-export type BuildingKind = 'nursery' | 'lodge' | 'armoury' | 'chandlery' | 'nectary';
+export type BuildingKind = 'nursery' | 'lodge' | 'armoury' | 'chandlery';
 
 /** The kinds, in the order the buildings panel and the report list them. */
-export const BUILDING_KINDS: readonly BuildingKind[] = ['nursery', 'lodge', 'armoury', 'chandlery', 'nectary'];
+export const BUILDING_KINDS: readonly BuildingKind[] = ['nursery', 'lodge', 'armoury', 'chandlery'];
 
 /** The buildings standing, or the sites marked: each cell key with its kind. */
 export type Buildings = Readonly<Record<string, BuildingKind>>;
 
-/**
- * The attempt's Temenos mark (spec 04, Placement and sites): `unspent` for an
- * attempt begun with Temenos held, `none` for one begun without it. Since a
- * building costs no honey (spec 04, The tended hive) it pays for nothing and
- * is never `spent`; a save that holds it keeps it.
- */
-export type TemenosMark = 'unspent' | 'spent' | 'none';
-
 /** Each held deposit's comb level (spec 04, Combs and propolis), by key: a deposit not listed is at level 0. Kept beside the map, so a cell she takes back keeps its comb for when the hive retakes it. */
 export type Combs = Readonly<Record<string, number>>;
-
-/** What a talisman costs (spec 07): 1 point a step on its area, 2 a rule on its area (#428), 3 a landmark the rest of the game answers to (#433). */
-export type TalismanPoints = 1 | 2 | 3;
-
-/** A talisman placed (spec 07, Talismans; ADR 0029): its planet, the held cell it stands on and the points it cost. */
-export interface Talisman {
-  readonly planet: Planet;
-  readonly cell: string;
-  readonly points: TalismanPoints;
-}
 
 /** A count for each kind: deployments, or buildings lost. */
 export type ByKind = Readonly<Record<BuildingKind, number>>;
 
 /** None of any kind. */
-export const NO_KINDS: ByKind = { nursery: 0, lodge: 0, armoury: 0, chandlery: 0, nectary: 0 };
+export const NO_KINDS: ByKind = { nursery: 0, lodge: 0, armoury: 0, chandlery: 0 };
 
 /** The aim (GLOSSARY.md, Aim; ADR 0025): which front cells the soldiers strike first. `beeline` is the beeline's next cell (spec 04, The beeline). */
 export type Aim = 'wide' | 'deposits' | 'heart' | 'beeline';
@@ -93,7 +74,7 @@ export type Want = number | 'all';
  * front can use; what the nurses and the builders want of the new bees; and
  * which of the two is offered a new bee `first`. `buildUp` is the build-up
  * order, the cells of the buildings to build up, one level an entry, first
- * first; `train`, the champions' training tick box; `keep`, the walls the
+ * first; `keep`, the walls the
  * hive keeps on each of its cells of the front, a number or `all` a cell
  * can hold (the tick box).
  */
@@ -106,7 +87,6 @@ export interface Orders {
   readonly aim: Aim;
   readonly beeline: Beeline | null;
   readonly buildUp: readonly string[];
-  readonly train: boolean;
   readonly keep: Want;
 }
 
@@ -117,8 +97,8 @@ export interface OrderReadout {
   readonly effect: string | null;
 }
 
-/** A new attempt's orders, as played: the soldiers' share `TUNING.castes.soldiers` kept to what the front can use, nurses first, both kept castes at all their room, the aim `wide`, no beeline, nothing in the build-up order, the champions' training on, and every wall a cell can hold kept. */
-export const DEFAULT_ORDERS: Orders = { soldiers: Math.round(TUNING.castes.soldiers * 100), onlyUsable: true, nurses: 'all', builders: 'all', first: 'nurses', aim: 'wide', beeline: null, buildUp: [], train: true, keep: 'all' };
+/** A new attempt's orders, as played: the soldiers' share `TUNING.castes.soldiers` kept to what the front can use, nurses first, both kept castes at all their room, the aim `wide`, no beeline, nothing in the build-up order, and every wall a cell can hold kept. */
+export const DEFAULT_ORDERS: Orders = { soldiers: Math.round(TUNING.castes.soldiers * 100), onlyUsable: true, nurses: 'all', builders: 'all', first: 'nurses', aim: 'wide', beeline: null, buildUp: [], keep: 'all' };
 
 /** `orders` with no beeline: an aim of `beeline` goes back to the aim it was drawn over (spec 04, The beeline), any other aim stays. */
 export const unlined = (orders: Orders): Orders => ({ ...orders, beeline: null, aim: orders.aim === 'beeline' ? (orders.beeline?.was ?? 'wide') : orders.aim });
@@ -174,9 +154,7 @@ export type PropolisHeld = Readonly<Record<string, number>>;
  * report. `changes` keeps the latest cells that changed hands, each the step
  * it happened at and which way (`CHANGES_KEPT` of them), for the ticks on the
  * session's line: saved, so a reload keeps them. `deployed` counts every building ever deployed, and `buildingsLost` every
- * one lost with its ground, by kind, for the return report. `champions` are
- * whole bees trained from soldiers, out of the pool (spec 04, The tended
- * hive, Building kinds); `raising`, whether the builders were at the build-up
+ * one lost with its ground, by kind, for the return report. `raising`, whether the builders were at the build-up
  * order's first building the last second, in a stretch. `tally` counts what
  * the hive did by itself, for the return report (`tally.ts`).
  */
@@ -184,7 +162,6 @@ export interface HiveLife {
   readonly brood: number;
   readonly builders: number;
   readonly nurses: number;
-  readonly champions: number;
   readonly raising: boolean;
   readonly carry: number;
   readonly played: number;
@@ -199,8 +176,6 @@ export interface HiveLife {
   readonly tally: Tally;
   /** The reliquaries this attempt has taken, by their place in her list (`reliquariesOf`): each pays once an attempt. */
   readonly reliquaries: readonly number[];
-  /** Teth's soldiers (spec 06, The paths' virtues): bees Largitas hatched under Teth, soldiers of the hive from then on whatever the caste mix, among the brood's pool. */
-  readonly sworn: number;
 }
 
 /** A cell that changed hands: the step it happened at, whether the hive won it or lost it, and the cell's key (none from a save before version 25). */

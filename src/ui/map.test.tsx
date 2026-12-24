@@ -135,11 +135,11 @@ describe("Lilith's map on screen (spec 02, Drawing it)", () => {
     const crowded = draw({ ...initialState(3, 'lilith'), hive: { ...initialState(0, 'lilith').hive, ...broodOf(5) } });
     await click(cellAt(crowded, '1,0'));
     expect(workers(crowded)).toEqual(['Cell', 'Workers · 0/4', 'Honey · 0.00/s']);
-    // 100 bees: round(40% × 100) = 40 soldiers, kept to what the front can use, 4 × 7 edges + 10 = 38; 62 workers,
-    // 16 posted on the four held cells, 46 waiting at the Heart.
+    // 100 bees: round(40% × 100) = 40 soldiers, kept to what the front can use, 4 × 7 edges = 28; 72 workers,
+    // 16 posted on the four held cells, 56 waiting at the Heart.
     const full = draw({ ...initialState(3, 'lilith'), hive: { ...initialState(0, 'lilith').hive, ...broodOf(100) } });
     await click(cellAt(full, '0,0'));
-    expect(inspector(full)).toEqual(['Heart · the hive’s · depth 0', 'Hatching · 12/h', 'Workers · 4/4', 'Honey · 0.40/s', 'Waiting · 46']);
+    expect(inspector(full)).toEqual(['Heart · the hive’s · depth 0', 'Hatching · 12/h', 'Workers · 4/4', 'Honey · 0.40/s', 'Waiting · 56']);
   });
 
   it('has no tooltips', () => {
@@ -189,9 +189,9 @@ const written = (root: HTMLElement, key: string) => cellAt(root, key).querySelec
 describe('the contest (DESIGN.md, the map)', () => {
   it('draws a struck cell’s two traces along the hexagon: the hold left outside, the strike inside with a tick where her recovery stands', () => {
     // Propylaia, 400 bees, soldiers past what the front can use: 160 soldiers fill every edge of her front, 4 at warmth 0.7 an edge, and 132
-    // harry 1,1, which recovers half its 2.5. 1,1: 5.6 against 1.25; 2,-1: 5.6 against 2.5; 0,2: 2.8 against 2.5.
+    // wait. 1,1 and 2,-1: 5.6 against 2.5; 0,2: 2.8 against 2.5.
     const root = draw(pastUse(withBrood(initialState(11), 400)));
-    for (const [key, recovery] of [['1,1', 1.25 / 5.6], ['2,-1', 2.5 / 5.6], ['0,2', 2.5 / 2.8]] as const) {
+    for (const [key, recovery] of [['1,1', 2.5 / 5.6], ['2,-1', 2.5 / 5.6], ['0,2', 2.5 / 2.8]] as const) {
       const t = traces(root, key)!;
       expect(t.querySelectorAll('.trace'), key).toHaveLength(2);
       expect(t.querySelector('.trace.hold'), key).not.toBeNull();
@@ -209,8 +209,8 @@ describe('the contest (DESIGN.md, the map)', () => {
 
   it('writes the time left in a cell that is falling, and nothing in one that is not struck', () => {
     const root = draw(pastUse(withBrood(initialState(11), 400)));
-    // 1,1: (1 000 − 1.25) ÷ (5.6 − 1.25) = 229.6 s; 2,-1: 997.5 ÷ 3.1 = 321.8 s.
-    expect(written(root, '1,1')).toBe('3:50');
+    // 1,1 and 2,-1: (1 000 − 2.5) ÷ (5.6 − 2.5) = 321.8 s.
+    expect(written(root, '1,1')).toBe('5:22');
     expect(written(root, '2,-1')).toBe('5:22');
     expect(written(root, '0,2')).toMatch(/^\d+:\d\d$/);
     // With 25 bees (10 soldiers) only 1,1 is struck: 2,0, at its full hold, draws no trace and no number.
@@ -235,10 +235,10 @@ describe('the contest (DESIGN.md, the map)', () => {
   });
 
   it('passes over a cell the soldiers cannot beat under Adamant, the ground recovering ×1.5 (spec 06, Vows)', () => {
-    // As above, each cell recovering 2.5 × 1.5 = 3.75/s: 1,1 5.6 against 1.875, 2,-1 5.6 against 3.75; 0,2's 2.8
+    // As above, each cell recovering 2.5 × 1.5 = 3.75/s: 1,1 and 2,-1 5.6 against 3.75; 0,2's 2.8
     // no longer beats 3.75, and it is passed over: no trace, no time.
     const root = draw({ ...pastUse(withBrood(initialState(11), 400)), vows: { adamant: 1 } });
-    expect(Number(traces(root, '1,1')!.getAttribute('data-recovery'))).toBeCloseTo(1.875 / 5.6, 3);
+    expect(Number(traces(root, '1,1')!.getAttribute('data-recovery'))).toBeCloseTo(3.75 / 5.6, 3);
     expect(Number(traces(root, '2,-1')!.getAttribute('data-recovery'))).toBeCloseTo(3.75 / 5.6, 3);
     expect(traces(root, '0,2')).toBeNull();
     expect(written(root, '0,2')).toBeNull();
@@ -346,7 +346,7 @@ describe('a shell cell in the Inspector (spec 02, Ledger and Inspector)', () => 
     expect(root.querySelector('.inspector')?.getAttribute('data-side')).toBe('shell');
   });
 
-  it('gives a front cell it doesn’t strike no strike and no edges; a cell harried, mended or a demon says so', async () => {
+  it('gives a front cell it doesn’t strike no strike and no edges; a cell mended or a demon says so', async () => {
     // 25 bees: 10 soldiers. 8 strike 1,1; 2,-1 and 2,0 have none. Deep in her ground, 7,0: no strike, no edges.
     const root = draw(withBrood(initialState(3), 25));
     await click(cellAt(root, '2,-1'));
@@ -358,11 +358,6 @@ describe('a shell cell in the Inspector (spec 02, Ledger and Inspector)', () => 
     expect(inspector(root)).toEqual(['Malphas · demon · Propylaia’s · depth 4 · holds ×1.5', 'Hold · 1\u2009500 / 1\u2009500', 'recovers · 3.7/s']);
     await click(cellAt(root, '5,-1'));
     expect(inspector(root)).toEqual(['Cell · Propylaia’s · depth 5 · a Buer beside it', 'Hold · 1\u2009000 / 1\u2009000', 'recovers · 5/s']);
-    // 100 bees: 38 soldiers, 10 harrying 1,1.
-    document.body.innerHTML = '';
-    const harried = draw(withBrood(initialState(3), 100));
-    await click(cellAt(harried, '1,1'));
-    expect(inspector(harried)!.slice(1, -1)).toEqual(['Hold · 1\u2009000 / 1\u2009000', 'Strike · 5.6/s', 'falls in · 3:50', 'recovers · 1.2/s', 'harried by · 10']);
   });
 
   it('shows at most four facts and one second line for any cell', async () => {

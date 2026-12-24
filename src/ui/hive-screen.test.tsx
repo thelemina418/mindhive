@@ -100,9 +100,9 @@ describe('the Inspector with the map (#368)', () => {
     expect([...root.querySelectorAll('.inspector .inspector-top .inspector-actions button')].map((b) => text(b))).toEqual(['Beeline']);
   });
 
-  it('seats the planet row beside it once a planet grants an option', () => {
+  it('seats the planet row beside it once a planet has a level', () => {
     expect(draw(seen()).querySelector('.planet-row')).toBeNull();
-    // ♀ credited an hour and a half by hand: her level 2 grants the nectary. No play reaches it in a test's time.
+    // ♀ credited an hour and a half by hand: her level 2. No play reaches it in a test's time.
     const s = seen();
     const root = draw({ ...s, planetTime: { ...s.planetTime, Venus: 5400 } });
     expect(root.querySelector('.map-foot > .inspector + .planet-row')).not.toBeNull();

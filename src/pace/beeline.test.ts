@@ -43,7 +43,7 @@ describe('the plain player’s beeline (spec 02, The shells’ demons; spec 04, 
     expect(drawBeeline(s, 0).orders.beeline?.cells).toEqual(shortestBeeline(s, HALPHAS));
   });
 
-  it('draws it in tending, before it places its talismans', () => {
+  it('draws it in tending', () => {
     const s = near(initialState(5, 'golachab'), VALEFOR);
     expect(tend(s, 0).orders.beeline?.cells.at(-1)).toBe(VALEFOR);
   });

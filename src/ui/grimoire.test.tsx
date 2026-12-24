@@ -223,7 +223,7 @@ describe('the Grimoire’s words', () => {
 });
 
 describe('the map’s marks in the Grimoire (ADR 0024; #371)', () => {
-  /** Lilith's attempt after Propylaia's fall, with nurses, a champion, a held deposit, a beeline drawn and soldiers that have harried: every page the first two shells can list. */
+  /** Lilith's attempt after Propylaia's fall, with nurses, a held deposit and a beeline drawn: every page the first two shells can list. */
   const everything = (): GameState => {
     const s = advanceTo(initialState(5, 'lilith'), 0);
     const met: GameState = {
@@ -231,7 +231,7 @@ describe('the map’s marks in the Grimoire (ADR 0024; #371)', () => {
       ladder: { ...s.ladder, defeats: [{ shell: 'propylaia', vows: {}, credited: 0 }] },
       planetTime: { Venus: 5400 },
       buildings: { ...s.buildings, '0,1': 'nursery', '1,0': 'armoury' },
-      grimoire: { seen: [], flagged: ['Deposit', 'Beeline', 'Harry'] },
+      grimoire: { seen: [], flagged: ['Deposit', 'Beeline'] },
     };
     return met;
   };
@@ -271,13 +271,11 @@ describe('the map’s marks in the Grimoire (ADR 0024; #371)', () => {
     ['a level being built', '.pip-next', 'Cell'],
     ['a nurse', '.bee.nurse', 'Nurse'],
     ['one, five, ten, fifty, a hundred', '.bee.t100', 'Bee'],
-    ['a champion', '.bee.champion', 'Champion'],
-    ['soldiers that harry', '.bee.harrier', 'Harry'],
     ['the beeline', '.beeline-end', 'Beeline'],
     ['pointed at', '.pencil', 'The map'],
     ['selected', '.picked', 'The map'],
     ['her heart taken', '.shell-heart.fallen', 'Shell'],
-    ...(['nursery', 'lodge', 'armoury', 'chandlery', 'nectary'] as const).map((kind) => [`the ${kind}`, `.building.${kind}:not(.site)`, kind[0]!.toUpperCase() + kind.slice(1)] as const),
+    ...(['nursery', 'lodge', 'armoury', 'chandlery'] as const).map((kind) => [`the ${kind}`, `.building.${kind}:not(.site)`, kind[0]!.toUpperCase() + kind.slice(1)] as const),
     ['a deposit’s comb', '.building.comb:not(.lost)', 'Comb'],
     ['a comb on her ground', '.building.comb.lost', 'Comb'],
   ];
@@ -305,17 +303,16 @@ describe('the map’s marks in the Grimoire (ADR 0024; #371)', () => {
     expect(on('Propylaia').innerHTML).toContain('#5063ca');
     // Every mark has its line, in the readout's form.
     for (const { page, el } of pages) for (const li of el.querySelectorAll('.entry-mark')) expect(li.querySelector('.readout')?.textContent, page).toMatch(/^.+ · .+$/);
-    // A figure names nothing for the map's tests or the measure script, and the only words drawn in one are the map's four numbers and the champions' count beside their star (#418).
+    // A figure names nothing for the map's tests or the measure script, and the only words drawn in one are the map's four numbers.
     for (const { el } of pages) expect(el.querySelectorAll('[data-building], [data-site], [data-demon], [data-beeline-end], [data-beeline], [data-husk], [data-edge], [data-due]')).toHaveLength(0);
-    // A talisman is its planet's symbol, a mark, not writing.
-    expect(pages.flatMap((p) => [...p.el.querySelectorAll('svg text:not(.talisman)')].map((t) => t.textContent?.trim())).sort()).toEqual(['0.35', '0.90', '0:42', '2/4', '2:40', '3']);
+    expect(pages.flatMap((p) => [...p.el.querySelectorAll('svg text')].map((t) => t.textContent?.trim())).sort()).toEqual(['0.35', '0.90', '0:42', '2/4', '2:40']);
   });
 
   it('explains a mark only once its thing is disclosed', () => {
-    // A new game on Propylaia: no wax, no husks, no nurse, champion, deposit, beeline or harrying yet.
+    // A new game on Propylaia: no wax, no husks, no nurse, deposit or beeline yet.
     const fresh = acted(advanceTo(initialState(5), 0), { type: 'seeOpening', at: 0 });
     const pages = drawn(fresh);
-    for (const selector of ['.walls', '.bite', '.husk', '.alarm', '.number.due', '.bee.nurse', '.bee.champion', '.bee.harrier', '.drop', '.beeline-end', '.shell-heart.fallen', '.building.chandlery', '.building.nectary'])
+    for (const selector of ['.walls', '.bite', '.husk', '.alarm', '.number.due', '.bee.nurse', '.drop', '.beeline-end', '.shell-heart.fallen', '.building.chandlery'])
       expect(pages.filter((p) => p.el.querySelector(selector)).map((p) => p.page), selector).toEqual([]);
     // What the first screen shows is explained from the start.
     for (const [selector, page] of [['.heart', 'Heart'], ['.pip', 'Cell'], ['.number.warmth', 'Warmth'], ['.demon.malphas', 'Demon'], ['.traces', 'Front'], ['.building.site', 'Site']] as const)

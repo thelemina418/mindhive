@@ -12,12 +12,11 @@ import { D, fmt } from '../engine/num';
 import { CasteMark, type Mark } from './CasteMark';
 
 /** The castes in the mix bar's order, each with the name it is read by and its mark. */
-export const MIX: readonly { caste: 'soldiers' | 'workers' | 'nurses' | 'builders' | 'champions'; mark: Mark }[] = [
+export const MIX: readonly { caste: 'soldiers' | 'workers' | 'nurses' | 'builders'; mark: Mark }[] = [
   { caste: 'soldiers', mark: 'soldier' },
   { caste: 'workers', mark: 'worker' },
   { caste: 'nurses', mark: 'nurse' },
   { caste: 'builders', mark: 'builder' },
-  { caste: 'champions', mark: 'champion' },
 ];
 
 export function MixBar({ state }: { state: GameState }) {

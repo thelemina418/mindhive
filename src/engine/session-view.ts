@@ -9,7 +9,7 @@
 import { elapsedSeconds } from './focus';
 import { reportStart } from './report';
 import { fallen } from './front';
-import { breatherRate } from './blessings';
+import { breatherRate } from './rates';
 import type { GameState } from './state';
 
 /**
@@ -70,7 +70,7 @@ function placer(state: GameState): ((step: number) => number) | null {
   if (mode === 'tending' || !from) return null;
   const steps = state.hive.played - from.played;
   const fell = state.hive.fellAt !== null && state.hive.fellAt > from.played && fallen(state);
-  const ran = fell ? (mode === 'breather' ? steps / breatherRate(state) : steps) : mode === 'breather' ? (state.breather?.elapsed ?? 0) : elapsedSeconds(state);
+  const ran = fell ? (mode === 'breather' ? steps / breatherRate() : steps) : mode === 'breather' ? (state.breather?.elapsed ?? 0) : elapsedSeconds(state);
   return (step) => (steps > 0 ? (ran * (step - from.played)) / steps : 0);
 }
 

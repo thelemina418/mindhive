@@ -43,8 +43,7 @@ const NUMBERS: readonly (readonly [string, RegExp])[] = [
 
 /** Every text drawn on the map, as the number it is (by class), or `other` with its words. */
 function texts(root: Element): string[] {
-  // A talisman is its planet's symbol, a mark in the symbol face, not writing (spec 07, Talismans).
-  return [...root.querySelectorAll('svg.map text:not(.talisman)')].map((t) => {
+  return [...root.querySelectorAll('svg.map text')].map((t) => {
     const words = t.textContent ?? '';
     const found = NUMBERS.find(([name, form]) => (name === 'edge' ? t.closest('.edge') !== null : t.classList.contains(name)) && form.test(words));
     return found ? found[0] : `other: ${words}`;
@@ -53,12 +52,12 @@ function texts(root: Element): string[] {
 
 const withBrood = (state: GameState, bees: number): GameState => ({ ...state, hive: { ...state.hive, ...broodOf(bees) } });
 
-/** Lilith mid-attempt, by hand: a chandlery at level 3, walls full, filling and short, champions, a site ahead, a beeline, and a husk in flight. */
+/** Lilith mid-attempt, by hand: a chandlery at level 3, walls full, filling and short, a site ahead, a beeline, and a husk in flight. */
 function lilithMidAttempt(): GameState {
   const s = initialState(5, 'lilith');
   return {
     ...s,
-    hive: { ...s.hive, brood: 15, builders: 2, nurses: 0, champions: 1 },
+    hive: { ...s.hive, brood: 15, builders: 2, nurses: 0 },
     levels: { '1,0': { level: 2, work: 0 }, '0,1': { level: 3, work: 0 } },
     buildings: { '1,-1': 'chandlery' },
     buildingLevels: { '1,-1': { level: 3, work: 0 } },
@@ -81,14 +80,14 @@ describe('nothing but the four numbers is text on the map (#367)', () => {
     expect(drawn.sort()).toEqual(['falls', 'warmth', 'warmth', 'warmth']);
   });
 
-  it('on Propylaia with an edge not full, and with soldiers harrying', () => {
+  it('on Propylaia with an edge not full, and with more soldiers than the front has room for', () => {
     expect(texts(draw(withBrood(initialState(3), 15))).sort()).toEqual(['edge', 'falls', 'warmth', 'warmth', 'warmth']);
     const pressed = texts(draw(acted(withBrood(initialState(3), 400), { type: 'setOnlyUsable', onlyUsable: false, at: 0 })));
     expect(pressed.filter((t) => t.startsWith('other'))).toEqual([]);
     expect(new Set(pressed)).toEqual(new Set(['falls', 'warmth']));
   });
 
-  it('on Lilith mid-attempt, with walls, a husk in flight, a chandlery, a site, champions and a beeline', () => {
+  it('on Lilith mid-attempt, with walls, a husk in flight, a chandlery, a site and a beeline', () => {
     const root = draw(lilithMidAttempt());
     const drawn = texts(root);
     expect(drawn.filter((t) => t.startsWith('other'))).toEqual([]);
@@ -98,7 +97,7 @@ describe('nothing but the four numbers is text on the map (#367)', () => {
     // Her next husk's time is told from her heart's time to fall: her hue, and a husk's dart before it (#418).
     expect(root.querySelector('svg.map .due .due-dart')).not.toBeNull();
     // Every mark of the state is there, wordless.
-    for (const mark of ['.walls', '.bite', '[data-husk] .dart', '[data-building="chandlery"]', '[data-site="armoury"]', '[data-beeline-end]', '[data-beeline]', '.bee.champion', '[data-alarm]', '.pip', '.drop']) expect(root.querySelector(`svg.map ${mark}`), mark).not.toBeNull();
+    for (const mark of ['.walls', '.bite', '[data-husk] .dart', '[data-building="chandlery"]', '[data-site="armoury"]', '[data-beeline-end]', '[data-beeline]', '[data-alarm]', '.pip', '.drop']) expect(root.querySelector(`svg.map ${mark}`), mark).not.toBeNull();
     expect(root.querySelectorAll('svg.map title, svg.map [title]')).toHaveLength(0);
   });
 

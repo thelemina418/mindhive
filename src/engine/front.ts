@@ -28,8 +28,6 @@ export const front = (state: GameState): string[] => frontOf(shellOf(state), sta
 /** Cell keys in order, as a sort's comparison: the tie-break every ranking ends on. */
 export const byKey = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0);
 
-
-
 /** The hive's cells on the front in `cells` on `shell`: every hive cell beside a shell cell, by key. */
 export function hiveFrontOf(shell: Shell, cells: Cells): string[] {
   return Object.keys(cells)
@@ -40,7 +38,7 @@ export function hiveFrontOf(shell: Shell, cells: Cells): string[] {
 /** The hive's cells on the front now. */
 export const hiveFront = (state: GameState): string[] => hiveFrontOf(shellOf(state), state.map.cells);
 
-/** A cell of `shell`'s recovery per second in `cells` under `vows`, before any harrying: `recovery.shell` of its full hold, × a Buer's beside it, × Adamant's factor, ÷ Apertum's (`expansion`). */
+/** A cell of `shell`'s recovery per second in `cells` under `vows`: `recovery.shell` of its full hold, × a Buer's beside it, × Adamant's factor, ÷ Apertum's (`expansion`). */
 export const shellRecovery = (shell: Shell, cells: Cells, key: string, vows: Vows, expansion: number): number =>
   (TUNING.recovery.shell * fullShellHold(shell, key).toNumber() * buerOf(shell, cells, key) * vowRecovery(vows)) / expansion;
 

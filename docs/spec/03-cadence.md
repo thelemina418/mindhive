@@ -38,7 +38,7 @@ A session with at least 10 credited minutes banks one breather. At most one is b
 
 ## The return report
 
-*Revised on 2026-12-16 from the Naamah tending prototype (ADR 0019; spec 02, The tended hive), and built by #348 (**Made exact** below): the report gains what the tended hive does by itself, each line left out at zero as every line is. `Levels · +5` counts the levels builders added to held cells. `Built up · nursery 2 · armoury 2` names each building's level finished. `Waited for honey · 8 min` is the time the first building in the build-up order had no honey for its work. `Harried · 12 min` is the time soldiers the front had no room for harried a cell. `Bees` names the castes the new bees joined. The exact wording is the build's.*
+*Revised on 2026-12-16 from the Naamah tending prototype (ADR 0019; spec 02, The tended hive), and built by #348 (**Made exact** below): the report gains what the tended hive does by itself, each line left out at zero as every line is. `Levels · +5` counts the levels builders added to held cells. `Built up · nursery 2 · armoury 2` names each building's level finished. `Waited for honey · 8 min` is the time the first building in the build-up order had no honey for its work. `Bees` names the castes the new bees joined. The exact wording is the build's.*
 
 The screen the player comes back for. It shows what the hive did, as readouts, with no sentences. It follows every session, every breather, and any reopening of the game after one of them ended unseen. It names the change, not the totals: a line that would read `+0` is left out.
 
@@ -84,11 +84,9 @@ Every line is a readout, `name · value · detail`, and is left out when it has 
 | Scaffolds | `Scaffolds · 21 raised · 779 honey · 15% of the honey made` | scaffolds raised, their honey, and its share of the honey made (left out when none was made) |
 | Her husks | `Her husks · 15 came · 14 died on the wax` | husks that struck a cell of the front, and those whose cell had the wax |
 | Walls emptied | `Walls emptied · 16 · by her husks` | walls a husk left empty, those of a cell it took included |
-| Champions | `Champions · +2 · 2 by the hive · 700 honey` | champions trained, those the hive trained by itself, and their honey |
-| Harried | `Harried · 12 min · soldiers the front had no room for` | the time soldiers past the front's room harried a cell |
 | Distance | `Lilith · 7 cells to her heart · was 9` | as before |
 | Stalled | `Stalled · 22 min · at depth 7` | as before |
-| Planet levels | `☉ Sun · level 3 · allowance +1` | as before |
+| Planet levels | `☉ Sun · level 3` | as before |
 | Breather banked | `Breather banked · 10 min` | last |
 
 - Minutes are whole, rounded, in the report's own time: credited time for focus, real time for a breather. A line under half a minute is left out.
@@ -146,7 +144,7 @@ Imported history (chunk 01) shows exactly as the rewrite's own.
 
 - Voluntary entries of at most about 80 words, with one small diagram where it helps. An entry appears when its concept first appears in play. No popups, no tours; one quiet dot marks unseen entries.
 - Entries in this chunk: the Opening, Heart, Bee, Caste, Front, Stall, Deposit, Honey, Shell, Lilith, Focus session, Breather, Habit.
-- An entry whose thing the map draws shows its marks beside its words, each drawn by the map's own function with one line (#371). Cell, Warmth, Demon (Elite until #454; each of the seven shells' demons has its own page and mark) and Harry have entries for the marks they carry: the first three from the first screen, Harry from the first second soldiers harry.
+- An entry whose thing the map draws shows its marks beside its words, each drawn by the map's own function with one line (#371). Cell, Warmth and Demon (Elite until #454; each of the seven shells' demons has its own page and mark) have entries for the marks they carry, from the first screen.
 - Lilith's entry names her sphere in one line, `Averse to Malkuth`, and nothing more. No entry teaches the Tree: symbolism names things, it adds no system.
 
 ## Pace runner

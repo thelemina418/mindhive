@@ -3,9 +3,8 @@
  * dry sentences in the glossary's terms, and the words of the plate "The
  * map". The marks each page draws are `GrimoireMarks.tsx`'s.
  */
-import { byLaterShell, grantName, isPropolis, PLANET_SYMBOL, PLANETS, SHARE_STEP, showsWalls, TOP_LEVEL, TUNING, type Concept, type GameState } from '../engine/engine';
+import { byLaterShell, regnumMilestone, SHARE_STEP, TOP_LEVEL, TUNING, type Concept } from '../engine/engine';
 import { OPENING } from './Opening';
-import { levelList } from './format';
 
 /** One entry's words: a title and its paragraphs, at most about 80 words in all. */
 export interface Entry {
@@ -79,7 +78,7 @@ export const ENTRIES: Readonly<Record<Concept, Entry>> = {
   Beeline: {
     title: 'Beeline',
     body: [
-      'A chain of her cells drawn in tending, from the hive’s ground to a pennant. Beeline in the Inspector draws the shortest to a cell; a drag across her cells draws an exact one. Soldiers, and champions, take its cells in order; those who can’t reach the next strike wide.',
+      'A chain of her cells drawn in tending, from the hive’s ground to a pennant. Beeline in the Inspector draws the shortest to a cell; a drag across her cells draws an exact one. Soldiers take its cells in order; those who can’t reach the next strike wide.',
       'Drawing one sets the aim to it. When its last cell falls the aim goes back to what it was. A swarm clears it.',
     ],
   },
@@ -89,10 +88,6 @@ export const ENTRIES: Readonly<Record<Concept, Entry>> = {
       'The line where the hive’s ground meets the shell’s. Soldiers strike the shell’s cells along it, wearing down their hold; a cell whose hold reaches 0 changes side. Each meeting of a held cell and one of hers is an edge, and the front has room for four soldiers across each.',
       'One word reads the front: Advancing, Pushed back, Holding or Stalled.',
     ],
-  },
-  Harry: {
-    title: 'Harry',
-    body: [`What soldiers do when the front has no room for them: together they slow the recovery of the cell the aim points at, each by ${percent(TUNING.strike.harry)}% and never by more than ${percent(TUNING.strike.harried)}%.`],
   },
   Stall: {
     title: 'Stall',
@@ -123,7 +118,7 @@ export const ENTRIES: Readonly<Record<Concept, Entry>> = {
   },
   Armoury: {
     title: 'Armoury',
-    body: [`A building with room for ${TUNING.armoury.room} champion a level. ${TUNING.armoury.propolis} propolis.`],
+    body: [`A building that gives the hive nothing yet: it holds its cell and its propolis, and no more. ${TUNING.armoury.propolis} propolis.`],
   },
   Comb: {
     title: 'Comb',
@@ -136,20 +131,9 @@ export const ENTRIES: Readonly<Record<Concept, Entry>> = {
     title: 'Chandlery',
     body: [`A building for wax, on a shell that sends husks. Every cell of the hive holds ${TUNING.chandlery.walls} more wall a level, wherever it stands, and a cell just taken starts with as many more. Its place never matters. ${TUNING.chandlery.propolis} propolis.`],
   },
-  Nectary: {
-    title: 'Nectary',
-    body: [`A building for honey, granted by ♀’s level 2. Each held deposit beside it gives ×${TUNING.nectary.honey} honey, on top of its comb’s. A cell’s yield never changes. It stands between deposits, never on one, and is worth most beside the most. ${TUNING.nectary.propolis} propolis.`],
-  },
   Nurse: {
     title: 'Nurse',
-    body: [`A caste that quickens the hatching: each adds ${+(TUNING.nurse.hatch * 3600).toFixed(0)} bees an hour at the warmth of its place, before brood, Quickening and ♃’s blessing multiply it. Nurses neither harvest nor strike. The hive has room for them only in its nurseries.`],
-  },
-  Champion: {
-    title: 'Champion',
-    body: [
-      `A soldier trained for honey while an armoury, or ♂ from its level 1, has room: the first costs ${TUNING.champions.price} honey, each next ×${TUNING.champions.growth}. Champions stand beside the first cell the aim points at, where the soldiers gain room for them.`,
-      'In a session the hive trains one by itself whenever it can, unless you untick it under Front; in tending the Champions row’s button trains one. An armoury taken down returns the champions past its room to the soldiers.',
-    ],
+    body: [`A caste that quickens the hatching: each adds ${+(TUNING.nurse.hatch * 3600).toFixed(0)} bees an hour at the warmth of its place, before brood and Quickening multiply it. Nurses neither harvest nor strike. The hive has room for them only in its nurseries.`],
   },
   Placement: {
     title: 'Placement',
@@ -167,7 +151,6 @@ export const ENTRIES: Readonly<Record<Concept, Entry>> = {
     title: 'Propolis',
     body: [
       `What the hive’s buildings and sites may cost in all, counted in measures: ${TUNING.propolis}, and one more for each measure bought with honey beside it. Each measure bought costs more than the last, and lasts until the swarm. A building taken down frees its propolis.`,
-      'A planet’s level grants propolis too, at set levels. It joins the same budget, and the swarm keeps it: a planet’s level is never lost.',
     ],
   },
   Strength: {
@@ -222,7 +205,7 @@ export const ENTRIES: Readonly<Record<Concept, Entry>> = {
     title: 'Demon',
     body: [
       'A cell of a shell’s with something of its own, on a site of her formation, seen from the first tending. It acts while the cell is hers: taking it ends it.',
-      `Malphas holds ×${TUNING.demons.malphas} what her other cells hold. Bael lets ${TUNING.demons.bael} soldiers strike across each edge into it, and a champion adds none. Buer makes her cells beside it recover ×${TUNING.demons.buer} as fast; it does not mend itself.`,
+      `Malphas holds ×${TUNING.demons.malphas} what her other cells hold. Bael lets ${TUNING.demons.bael} soldiers strike across each edge into it. Buer makes her cells beside it recover ×${TUNING.demons.buer} as fast; it does not mend itself.`,
       'Two of one kind never stack.',
     ],
   },
@@ -273,16 +256,12 @@ export const ENTRIES: Readonly<Record<Concept, Entry>> = {
     title: 'Swarm',
     body: [
       'The hive leaving its shell for the scouted shell. When a heart falls with a shell scouted, it swarms by itself at that moment, mid-session if need be. Once any shell has fallen you may swarm by hand in tending, even from one still standing, which pays no bounty.',
-      'Honey, strength, buildings, combs, sites and ground are left behind. Royal jelly, habits and planet time go with the hive, and its kit stands beside the Heart on arrival.',
+      'Honey, strength, buildings, combs, sites and ground are left behind. Royal jelly, habits and planet time go with the hive.',
     ],
   },
   Scout: {
     title: 'Scout',
     body: ['The shell the next swarm goes to, set on the Tree in any tending. Unless you scout another or none, it is the highest open shell, so a first defeat leads on to the shell it opens. With none scouted the hive stays when a heart falls. The Swarm line at the foot of the panel always says where it goes.'],
-  },
-  Kit: {
-    title: 'Kit',
-    body: ['The buildings the next attempt brings, set on the Tree in order and paid from the propolis an attempt starts with, the base and the planets’. On arrival each stands at once on a free held cell beside the Heart, nearest first; any those cells can’t take are marked as sites on the next ring. It carries from one attempt to the next until changed.'],
   },
   Ladder: {
     title: 'Ladder',
@@ -292,7 +271,7 @@ export const ENTRIES: Readonly<Record<Concept, Entry>> = {
     title: 'Queen power',
     body: [
       'Permanent hive-wide strength, bought with royal jelly in any tending on the Tree. Each level costs more than the last; the swarm never clears it.',
-      'Quickening speeds the hatching, with the brood’s strength, at once. Fecund starts the brood larger and Viaticum starts the attempt with honey, from the next attempt. Temenos, one level, brings the kit at level 2. The first level of each of the first three costs the same.',
+      'Quickening speeds the hatching, with the brood’s strength, at once. Fecund starts the brood larger and Viaticum starts the attempt with honey, from the next attempt. The first level of each costs the same.',
     ],
   },
   Vow: {
@@ -318,7 +297,7 @@ export const ENTRIES: Readonly<Record<Concept, Entry>> = {
   },
   Breather: {
     title: 'Breather',
-    body: [`A session of at least ${TUNING.banking.minCredited / 60} credited minutes banks one breather. Take it and step away from the screen: the hive plays ×${TUNING.breather} as fast while it runs, every breather alike, and ☽’s blessing slows her husks in it. It ends by itself. One is banked at a time; a newer one replaces it.`],
+    body: [`A session of at least ${TUNING.banking.minCredited / 60} credited minutes banks one breather. Take it and step away from the screen: the hive plays ×${TUNING.breather} as fast while it runs, every breather alike. It ends by itself. One is banked at a time; a newer one replaces it.`],
   },
   Habit: {
     title: 'Habit',
@@ -328,51 +307,13 @@ export const ENTRIES: Readonly<Record<Concept, Entry>> = {
     title: 'Planet level',
     body: [
       'A planet’s lifelong standing, earned by credited focus on its habit; ☉’s by every session. Levels never fall: no swarm, re-attunement or archive takes one away.',
-      `At set levels a planet grants the hive something for good: ${optionLevels()}; ${propolisLevels()}. Click a planet for its hours and grants.`,
-    ],
-  },
-  Blessing: {
-    title: 'Blessing',
-    body: [
-      `Each planet blesses the hive, always: one rate, ${percent(TUNING.blessings.Sun)}% a level of ☉’s and ${percent(TUNING.blessings.Moon)}% a level of any other planet’s, half again in its own habit’s session. Nothing is chosen or spent.`,
-      blessingRates(true),
+      'A level gives the hive nothing yet. Click a planet for its hours.',
     ],
   },
   Virtue: {
     title: 'Virtue',
     body: [
-      `A shell’s first defeat redeems her sphere, and the sphere grants its virtue for good: Regnum for Lilith, Somnium for Gamaliel and on up the Tree. Its first rank comes with the defeat; time on the sphere’s planet deepens it a rank every ${TUNING.virtues.every} levels, hours from before the defeat counted. Each rank is one more of something. Nothing takes one away. The Tree reads each on its sphere; Somnium’s blessings are picked on a planet’s card.`,
-    ],
-  },
-  Talisman: {
-    title: 'Talisman',
-    body: [
-      `A planet’s mark on a held cell, placed in tending: its first point at level ${TUNING.talismans.first}, one more every ${TUNING.talismans.every} levels. A 1-point one acts on its cell and those beside it, ${TUNING.talismans.step}× its planet’s step, and they stack. Two points buy a rule there; three, one a planet, a landmark. Arm one in the planet row or its card, then click a cell. A husk taking the cell, or the swarm, sends it back.`,
+      `What a shell’s fall leaves the hive for good. There is one, Regnum, granted when Lilith first falls: each attempt begins holding more of the shell’s shallowest ground, nearest the Heart. It begins with one cell; all credited focus adds the next at ${regnumMilestone(2)} hours, then at ${regnumMilestone(3)}, ${regnumMilestone(4)} and on. Nothing takes one away. The Tree reads it on Lilith.`,
     ],
   },
 };
-
-/** The Blessing entry's rates, ♄'s wax among them only where `wax` is shown (#346: nothing of wax on a shell whose heart sends no husks). */
-function blessingRates(wax: boolean): string {
-  return `Warmth (☉): less lost a cell. ${wax ? 'Breathers (☽): her husks slower in one. Alarm (☿): more cells a step. ' : ''}Deposits (♀): the honey made on them. Strike (♂): each soldier’s. Hatching (♃): the brood’s growth.${wax ? ' Wax (♄): each worker’s laying.' : ''}`;
-}
-
-/** `concept`'s entry as `state` shows it: the Blessing's without ♄'s wax where nothing of wax is shown. */
-export const entryOn = (state: GameState, concept: Concept): Entry =>
-  concept === 'Blessing' && !showsWalls(state) ? { ...ENTRIES.Blessing, body: [ENTRIES.Blessing.body[0]!, blessingRates(false)] } : ENTRIES[concept];
-
-/** A step as whole percent: 0.05 is 5. */
-function percent(step: number): number {
-  return Math.round(step * 100);
-}
-
-/** The kinds and the champions' room granted, each with its planet and level, in the table's order: `room for a champion at ♂ level 1, the nectary at ♀ level 2`. */
-function optionLevels(): string {
-  return TUNING.options.flatMap((o) => (isPropolis(o.grant) ? [] : [`${o.grant.type === 'kind' ? 'the ' : ''}${grantName(o.grant)} at ${PLANET_SYMBOL[o.planet]} level ${o.level}`])).join(', ');
-}
-
-/** The levels that grant propolis, planet by planet in Tree order: `propolis, ♄ at level 5, ☉ at levels 3, 6 and 8`. */
-function propolisLevels(): string {
-  const planets = PLANETS.map((p) => ({ p, levels: TUNING.options.filter((o) => o.planet === p && isPropolis(o.grant)).map((o) => o.level) })).filter((x) => x.levels.length > 0);
-  return ['propolis', ...planets.map(({ p, levels }) => `${PLANET_SYMBOL[p]} at ${levelList(levels)}`)].join(', ');
-}
