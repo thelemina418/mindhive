@@ -1,0 +1,6 @@
+// PROTOTYPE, throwaway. node scan.mjs <i> <n> '<json: path -> values>' : every combination whose index % n = i. WHO=players to run besides plain's retake.
+const grid = JSON.parse(process.argv[4]), [i0, n] = [+process.argv[2], +process.argv[3]]; process.argv.length = 2;
+const { run, set, clock } = await import('./players.mjs');
+let combos = [{}]; for (const [p, vs] of Object.entries(grid)) combos = combos.flatMap((c) => vs.map((v) => ({ ...c, [p]: v })));
+combos.forEach((c, i) => { if (i % n !== i0) return; for (const p in c) set(p, c[p]); const x = run('plain'), y = x.s.fallen ? run('plain', x.s).s : null, t = (r) => (r.s.fallen ? clock(r.s.fallenAt) : `(${globalThis.DH.toHer(r.s)})`);
+  console.log(JSON.stringify(Object.values(c)), t(x), 'lost', x.s.tally.lost, 're', y && y.fallen ? (y.fallenAt / x.s.fallenAt).toFixed(2) : '-', 'took', x.rows.map((r) => r[9].split(' ')[0]).join(''), 'honey', x.rows.map((r) => r[4].match(/\((.*)%/)[1]).join(','), 'bees', x.rows.map((r) => r[3]).join(','), 'trained%', x.rows.map((r) => Math.round(100 * r[8].split('/').reduce((a, b) => a + parseInt(b), 0) / r[3]) + (r[8].match(/</g) || []).map(() => '·').join('')).join(','), 'ab', x.got.join(' '), 'pol', x.s.tally.pollen.toFixed(0), (process.env.WHO || '').split(',').filter(Boolean).map((w) => { const z = run(w); return `${w} ${t(z)}(${z.s.tally.lost})`; }).join(' ')); });

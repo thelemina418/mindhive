@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The deeper hive (prototype, round 3)</title>
+<style>
+:root{color-scheme:light dark;--ground:light-dark(#f4efe2,#1c1a16);--ink:light-dark(#22201c,#efe8d6);--soft:light-dark(#5e584c,#a69e8c);--honey:#e8a316;--paint:light-dark(#d9542b,#e0603a);--her:#1a6fb2;--rule:color-mix(in srgb,var(--ink) 22%,transparent);--bad:light-dark(#b03020,#ef8a76);--good:light-dark(#2c6e3f,#8fc79d)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ground);color:var(--ink);font:15px/1.35 Jost,'Century Gothic',system-ui,sans-serif;font-variant-numeric:tabular-nums lining-nums}
+button{font:inherit;font-size:14px;color:var(--ink);background:transparent;border:1.5px solid var(--ink);border-radius:3px;padding:3px 10px;cursor:pointer}
+button:disabled{color:var(--soft);border-color:var(--rule);border-style:dashed;cursor:default}
+button.on{background:var(--ink);color:var(--ground)} button.go{background:var(--honey);color:#22201c;border-color:#22201c}
+button:focus-visible{outline:2px solid var(--paint);outline-offset:2px}
+header{display:flex;flex-wrap:wrap;gap:8px 26px;align-items:center;padding:10px 18px;border-bottom:1px solid var(--rule);position:sticky;top:0;background:var(--ground);z-index:3}
+.stat b{display:block;font-size:19px;font-weight:600;line-height:1.15}.stat span,.cap{font-size:12px;color:var(--soft)}
+#mode{min-width:9.5rem}
+main{display:grid;grid-template-columns:minmax(0,1fr) 27rem}
+#left{padding:10px 18px 30px;min-width:0}#map svg{width:100%;height:auto;max-height:72vh;display:block}
+aside{border-left:1px solid var(--rule);padding:4px 16px 40px;min-width:0}
+@media(max-width:1000px){main{grid-template-columns:minmax(0,1fr)}aside{border-left:0}}
+h2{font-size:13px;font-weight:600;margin:16px 0 6px;padding-bottom:3px;border-bottom:1px solid var(--rule);display:flex;justify-content:space-between;gap:8px}h2 small{font-weight:400;color:var(--soft)}
+.row{padding:6px 0;border-bottom:1px solid var(--rule)}.row:last-child{border-bottom:0}
+.line{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.line .grow{flex:1 1 8rem;min-width:0}
+.sym{font-size:19px;width:1.4rem;text-align:center;flex:none}.gain{font-size:13px;color:var(--soft);padding-left:1.9rem}.gain b{color:var(--ink);font-weight:600}
+.step button{padding:1px 8px}.choices{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0}
+.good{color:var(--good)}.bad{color:var(--bad)}
+#say{min-height:2.7em;padding:6px 0;color:var(--soft)}#inspect{border:1.5px solid var(--ink);border-radius:3px;padding:8px 12px;min-height:5.6rem;margin-top:6px}
+dialog{color:var(--ink);background:var(--ground);border:1.5px solid var(--ink);border-radius:3px;max-width:38rem;width:calc(100% - 2rem);padding:16px 20px}dialog::backdrop{background:rgb(0 0 0/.45)}
+dialog h3{margin:0 0 8px;font-weight:600;font-size:20px}dl{display:grid;grid-template-columns:auto 1fr;gap:3px 14px;margin:8px 0}dt{color:var(--soft)}dd{margin:0}
+textarea{width:100%;font:inherit;background:transparent;color:inherit;border:1px solid var(--rule);border-radius:3px;padding:6px}
+.cell{cursor:pointer}svg text{font-family:inherit;pointer-events:none}
+@media(prefers-reduced-motion:no-preference){.husk{transition:transform 1s linear}}
+details{margin-top:14px}summary{cursor:pointer}
+.mix{display:flex;gap:2px;height:26px;margin:6px 0 4px}.mix span{display:flex;align-items:center;justify-content:center;min-width:3px;overflow:hidden;color:#fff;font-size:14px;font-weight:600;border-radius:2px;white-space:nowrap}
+.flow{display:flex;height:22px;margin:6px 0 4px;border-radius:2px;overflow:hidden}.flow span{min-width:0}.flow .could{border:1.5px dashed var(--soft);border-left:0;border-radius:0 2px 2px 0}
+.pick{display:grid;gap:5px;margin:6px 0 2px 1.9rem}.pick button{text-align:left;padding:5px 9px;line-height:1.3}.pick button span{font-size:13px;display:block;opacity:.85}.has{font-size:13px;margin:4px 0 0 1.9rem}
+.dot{width:12px;height:12px;border-radius:2px;flex:none;margin:0 .1rem 0 .3rem}.bee{padding:4px 0}.bee .gain{padding-left:1.7rem}
+.legend{display:flex;flex-wrap:wrap;gap:4px 20px;margin:4px 0 8px;font-size:13px}.legend div{display:flex;align-items:center;gap:6px}.legend svg{width:26px;height:28px;flex:none}
+</style>
+</head>
+<body>
+<header>
+  <div class="stat" id="mode"></div><div id="cadence" class="line"></div>
+  <div class="stat"><b id="honey"></b><span id="honeyN"></span></div>
+  <div class="stat"><b id="bees"></b><span id="beesN"></span></div>
+  <div class="stat"><b id="pollen"></b><span id="pollenN"></span></div>
+  <div class="stat"><b id="ground"></b><span id="groundN"></span></div>
+  <div class="stat"><b id="alarm"></b><span id="alarmN"></span></div>
+</header>
+<main>
+  <div id="left"><div id="say" aria-live="polite"></div><div id="map"></div><div id="legend" class="legend"></div><div id="inspect"></div>
+    <details><summary>Prototype tools and play log</summary>
+      <p class="cap">Throwaway. Your real hive is not touched. Speed and skip are for looking around; play the real rounds at ×1.</p>
+      <div class="choices"><button id="speed"></button><button id="skip">Skip 5 min of play</button><button id="copy">Copy the play log</button><button id="wipe">Wipe and start over</button></div>
+      <p class="cap">Notes (they go in the play log)</p><textarea id="note" rows="4"></textarea>
+      <p class="cap">Planet hours: to use your real ones, export your save from the game's Almanac and paste it here.</p>
+      <textarea id="save" rows="2" aria-label="Your exported save"></textarea><button id="read">Read the hours from it</button> <span id="readN" class="cap"></span>
+      <div id="log" class="cap"></div>
+    </details>
+  </div>
+  <aside id="panel"></aside>
+</main>
+<dialog id="dlg"></dialog>
+<script src="sim.js"></script>
+<script>
+// PROTOTYPE, throwaway: a thin page over DH (sim.js). Saved in localStorage so a hive lasts across real sessions.
+const D = DH, T = D.T, L = D.LEVERS, KEY = 'PROTOTYPE-deeper-hive-3 (wipe me)', BEFORE = 'PROTOTYPE-deeper-hive-2 (wipe me)', $ = (id) => document.getElementById(id);
+const HOURS = { Sun: 14, Moon: 2, Saturn: 2, Mercury: 2, Venus: 2, Mars: 2, Jupiter: 2 };
+const SYM = { Sun: '☉', Venus: '♀', Jupiter: '♃', Mars: '♂', Saturn: '♄', Moon: '☽', Mercury: '☿' };
+// One line a planet, with the practice it suits.
+const HUE = { Sun: '#d99a0b', Venus: '#2f9a5c', Jupiter: '#2f6fd0', Mars: '#c2343a', Saturn: '#5b59a6', Moon: '#7f83ad', Mercury: '#b0572f' };
+const LORE = {
+  Sun: ['The steady fire at the centre: what everything else lives on.', 'Your main work, the thing that feeds you.'],
+  Venus: ['She makes things grow by loving them.', 'People, beauty, music, cooking, a garden.'],
+  Jupiter: ['The open hand that raises whatever it touches.', 'Making and building, study, teaching, plans larger than you.'],
+  Mars: ['The will to go first through the gap.', 'Training, sport, the hard task you have been avoiding.'],
+  Saturn: ['The keeper of walls, seasons and debts.', 'Upkeep: cleaning, repairs, money, putting in order.'],
+  Moon: ['The one who wears down what force cannot.', 'Meditation, magick, dreams, a journal.'],
+  Mercury: ['The messenger who comes back with what no one else found.', 'Reading, writing, languages, code.'],
+};
+let G; try { G = JSON.parse(localStorage.getItem(KEY)); } catch {}
+if (!G) { // A new hive carries on from round 2's, if this browser has one: its hours, its royal jelly and what that bought.
+  const run = D.fresh(); run.hours = { ...HOURS }; Object.assign(run.queen, { Jupiter: 1, Mars: 1, Sun: 1 });
+  try { const b = JSON.parse(localStorage.getItem(BEFORE)).run; if (b.falls.length) { Object.assign(run.hours, b.hours); Object.assign(run.queen, b.queen); run.jelly = b.jelly; } } catch {}
+  G = { run, session: null, last: 'Sun', speed: 1, note: '', plays: [], breather: false }; }
+const ui = { arm: null, sel: null, num: null, pick: null, open: null };
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(G)); } catch {} };
+const num = (n) => { if (!isFinite(n)) return '–'; const a = Math.abs(n); if (a < 10) return (Math.round(n * 10) / 10).toString(); if (a < 1e4) return Math.round(n).toLocaleString('en'); const u = ['k', 'M', 'B', 'T', 'Qa', 'Qi']; let i = -1, x = n; while (Math.abs(x) >= 999.5 && i < 5) { x /= 1000; i++; } return (Math.abs(x) < 100 ? x.toFixed(1) : Math.round(x)) + u[i]; };
+const clock = (t) => { t = Math.max(0, Math.round(t)); const h = Math.floor(t / 3600), m = Math.floor(t / 60) % 60, s = String(t % 60).padStart(2, '0'); return h ? `${h}:${String(m).padStart(2, '0')}:${s}` : `${m}:${s}`; };
+const lvl = (s, p) => { const f = D.free(s, p); return s.levels[p] < 1 ? '0' : f ? `${s.levels[p]} + ${num(f)}` : `${s.levels[p]}`; };
+const btn = (text, on, fn, o = {}) => { const b = document.createElement('button'); b.textContent = text; b.onclick = fn; if (o.cls) b.className = o.cls; if (on) b.classList.add('on'); b.disabled = !!o.off; if (o.label) b.setAttribute('aria-label', o.label); if (o.pressed != null) b.setAttribute('aria-pressed', o.pressed); return b; };
+const div = (cls, html) => { const d = document.createElement('div'); d.className = cls; if (html != null) d.innerHTML = html; return d; };
+const playing = () => !!G.session;
+const log = (text) => G.plays.push(`${clock(G.run.time)} · ${text}`);
+function act(a, text) { if (playing()) return; if (D.act(G.run, a)) { if (text) log(text); save(); render(); } }
+
+function begin(kind, minutes, planet) {
+  const s = G.run; G.breather = false; ui.arm = null;
+  s.own = kind === 'focus' ? planet : null; if (kind === 'focus') G.last = planet;
+  G.session = { kind, planned: minutes * 60, done: 0, at: Date.now(), from: { time: s.time, tally: { ...s.tally }, bees: Math.floor(s.bees), honey: s.honey, toHer: D.toHer(s), free: D.freeLevels(s, planet || 'Sun'), rate: D.plan(s).rate, log: s.log.length ? s.log[s.log.length - 1].t : -1 } };
+  log(`${kind === 'focus' ? `focus ${minutes} min on ${planet}` : 'breather'} begins · bees ${SYM.Sun}${D.workers(s)} ${D.TRAINERS.map((p) => SYM[p] + s.trained[p]).join(' ')} · levels ${D.PLANETS.map((p) => SYM[p] + s.levels[p]).join(' ')} · first ${D.TRAINERS.filter((p) => s.first[p]).map((p) => SYM[p]).join('') || 'none'} · wanted ${D.TRAINERS.map((p) => SYM[p] + s.want[p]).join(' ')} · ${s.priority} · ${s.aim}`);
+  save(); render();
+}
+function end() {
+  const s = G.run, x = G.session, f = x.from, t = s.tally; G.session = null; const own = s.own; s.own = null;
+  G.breather = x.kind === 'focus' && x.done >= 600;
+  const d = (k) => t[k] - f.tally[k];
+  const rows = [['Ground', `+${d('taken')}${d('lost') ? ` <span class="bad">−${d('lost')} taken back</span>` : ''} · ${D.toHer(s)} from her heart, was ${f.toHer}`], ['Pollen', `+${num(d('pollen'))} · ${num(d('scouted'))} by scouts, the rest with cells you took`], ['Honey', `${num(d('made'))} made · ${num(D.plan(s).rate)}/s, was ${num(f.rate)}/s`], ['Bees', `+${num(d('hatched'))} · ${num(Math.floor(s.bees))} in all`], ['Cells raised', `${d('cellLevels')} levels`], ['Taken', `${d('byStrike')} mostly by strike ♂ · ${d('byMagic')} mostly by magic ☽${d('ahead') ? ` · ${d('ahead')} opened ahead of you` : ''}`], ['Her raids', `${d('raids')} · ${d('husks')} husks, ${d('died')} died on your wax`], ['Wax', `${num(d('waxHoney'))} honey${d('made') > 0 ? `, ${(100 * d('waxHoney') / d('made')).toFixed(1)}% of what you made` : ''}`]];
+  if (own) { const now = D.freeLevels(s, own); rows.push(['Practice', `${SYM[own]} ${own} ${s.hours[own].toFixed(1)} h${now > f.free ? ` · <b class="good">level ${now}</b>` : ''}`]); }
+  if (s.fallen && s.fallenAt > f.time) rows.unshift(['<b>Samael fell</b>', `after ${clock(s.fallenAt)}. She paid royal jelly: you have ${s.jelly}`]);
+  log(`${x.kind} ends after ${clock(x.done)} · +${d('taken')} −${d('lost')} · ${num(d('made'))} honey · ${num(d('waxHoney'))} to wax · +${num(d('pollen'))} pollen · ${Math.floor(s.bees)} bees: ${SYM.Sun}${D.workers(s)} ${D.TRAINERS.map((p) => SYM[p] + s.trained[p]).join(' ')} · ${D.toHer(s)} to her heart`);
+  save(); render();
+  const g = $('dlg'); g.innerHTML = `<h3>${x.kind === 'focus' ? 'While you worked' : 'While you were away'}</h3><dl>${rows.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl>`; g.append(btn('Tend the hive', false, () => g.close(), { cls: 'go' })); g.showModal();
+}
+function tick() {
+  const x = G.session; if (!x) return;
+  const now = Date.now(); let real = Math.min((now - x.at) / 1000 * G.speed + (x.rest || 0), x.planned - x.done); const whole = Math.floor(real); x.at = now; x.rest = real - whole;
+  play(whole);
+}
+function play(n) {
+  const x = G.session, s = G.run;
+  for (let i = 0; i < n; i++) { x.done++; if (x.kind === 'focus') s.hours[s.own] = (s.hours[s.own] || 0) + 1 / 3600; D.step(s); if (x.kind === 'breather') D.step(s); }
+  if (x.done >= x.planned) end(); else { if (n) save(); render(); }
+}
+setInterval(tick, 1000); document.addEventListener('visibilitychange', tick);
+
+function planner() {
+  const g = $('dlg'), s = G.run; let planet = G.last, mins = G.mins || 25;
+  const draw = () => {
+    const free = D.freeLevels(s, planet), hrs = planet === 'Sun' ? Object.values(s.hours).reduce((a, b) => a + b, 0) : s.hours[planet] || 0, next = D.table(planet)[free], lv = L[planet];
+    g.innerHTML = '<h3>Begin focus</h3><p class="cap">Which planet is this work under?</p>';
+    const c = div('choices'); for (const p of Object.keys(SYM)) c.append(btn(`${SYM[p]} ${p}`, p === planet, () => { planet = p; draw(); }, { pressed: p === planet })); g.append(c);
+    g.append(div('', `<p><i>${LORE[planet][0]}</i><br><span class="cap">Suits: ${LORE[planet][1]}</span></p><dl>` + (lv ? `<dt>${lv.building}</dt><dd>${s.levels[planet] < 1 ? 'not raised yet: its free levels wait for it' : `level ${s.levels[planet]} + ${num(free)}`} · works ${lv.does}</dd><dt>This session</dt><dd>${free && s.levels[planet] > 0 ? `+${num(free * T.own)} free levels, not +${num(free)}: ${lv.does} ×${Math.pow(planet === 'Sun' ? T.level.sun : T.level.work, free * (T.own - 1)).toFixed(2)} while it runs` : free ? 'nothing yet' : 'no free levels yet to strengthen'}</dd>` : '') + `<dt>Next free level</dt><dd>${next ? `at ${next} h, you have ${hrs.toFixed(1)} h` : 'past this prototype'}</dd></dl>`));
+    const m = div('choices'); for (const n of [25, 50]) m.append(btn(`${n} min`, n === mins, () => { mins = n; draw(); }, { pressed: n === mins })); g.append(m);
+    const f = div('choices'); f.append(btn('Begin', false, () => { g.close(); G.mins = mins; begin('focus', mins, planet); }, { cls: 'go' }), btn('Not yet', false, () => g.close())); g.append(f);
+  };
+  draw(); g.showModal();
+}
+
+// --- The map
+const SZ = 30, FILL = { stone: '#8d8373', bulwark: '#6f665a', veiled: '#8a55c9', shrouded: '#6d3bab', heart: '#a3365f' }, NS = 'http://www.w3.org/2000/svg', XY = {};
+for (const k of D.KEYS) { const { q, r } = D.QR[k]; XY[k] = [SZ * Math.sqrt(3) * (q + r / 2), SZ * 1.5 * r]; }
+const xs = Object.values(XY).map((p) => p[0]), ys = Object.values(XY).map((p) => p[1]);
+const hex = (r) => Array.from({ length: 6 }, (_, i) => { const a = Math.PI / 3 * i + Math.PI / 6; return `${(r * Math.cos(a)).toFixed(1)},${(r * Math.sin(a)).toFixed(1)}`; }).join(' ');
+const el = (n, a, p, t) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); if (t != null) e.textContent = t; if (p) p.append(e); return e; };
+const arc = (r, f) => { const c = 2 * Math.PI * r; return { r, 'stroke-dasharray': `${(c * f).toFixed(1)} ${c.toFixed(1)}`, transform: 'rotate(-90)', fill: 'none' }; };
+let svg = null;
+function click(k) {
+  if (ui.arm && !playing()) { const a = ui.arm; if (a.type === 'move') { if (D.act(G.run, { type: 'move', p: a.p, k })) { log(`moved the ${L[a.p].building}`); ui.arm = null; } } else if (G.run.cells[k].side === 'shell') { D.act(G.run, { type: 'aim', aim: 'line', k }); log('beeline drawn'); ui.arm = null; } save(); } else ui.sel = k;
+  render();
+}
+function renderMap(p) {
+  const s = G.run;
+  if (!svg) { const x = Math.min(...xs) - SZ, y = Math.min(...ys) - SZ; svg = el('svg', { viewBox: `${x} ${y} ${Math.max(...xs) - x + SZ} ${Math.max(...ys) - y + SZ}`, role: 'group', 'aria-label': 'The map' }); svg.cells = el('g', {}, svg); svg.husks = el('g', {}, svg); $('map').append(svg); }
+  svg.cells.replaceChildren();
+  const top = Math.max(1, ...p.mine.map((k) => s.cells[k].level)), deep = D.DEPTH[D.HER];
+  for (const k of D.KEYS) {
+    const c = s.cells[k], mine = c.side === 'hive', g = el('g', { class: 'cell', transform: `translate(${XY[k][0].toFixed(1)} ${XY[k][1].toFixed(1)})` }, svg.cells); g.onclick = () => click(k);
+    const pc = mine ? `color-mix(in srgb, #e8a316 ${Math.round(28 + 72 * c.level / top)}%, var(--ground))` : `color-mix(in srgb, ${FILL[c.kind] || '#1a6fb2'} ${Math.round(48 + 40 * D.DEPTH[k] / deep)}%, #101820)`;
+    el('polygon', { points: hex(SZ - 1.2), style: `fill:${pc}`, stroke: ui.sel === k ? 'var(--ink)' : 'none', 'stroke-width': 3 }, g);
+    const dark = '#22201c', pale = '#f4efe2', t = (x, y, size, text, fill, w = 500) => el('text', { x, y, 'font-size': size, 'text-anchor': 'middle', fill, 'font-weight': w }, g, text);
+    if (mine) {
+      if (k === D.HEART) { t(0, 9, 25, '☉', 'var(--paint)', 600); } else if (p.b[k]) t(0, 6, 22, L[p.b[k]].sym, dark, 600);
+      const w = p.mineFront.includes(k) && !s.fallen;
+      if (w) { const f = Math.min(1, c.wax / p.waxCap), ok = c.wax >= p.takes; el('circle', { ...arc(SZ - 8, 1), stroke: dark, 'stroke-opacity': 0.15, 'stroke-width': 3.5 }, g); if (f > 0.01) el('circle', { ...arc(SZ - 8, f), stroke: ok ? dark : '#a52a12', 'stroke-width': 3.5 }, g); }
+      if (c.level) t(p.b[k] || k === D.HEART ? 0 : 0, p.b[k] || k === D.HEART ? 19 : c.yield > 1 ? 8 : 5, p.b[k] || k === D.HEART ? 10 : 14, c.level, dark, 600);
+      if (c.yield > 1) t(0, c.level ? -7 : 4, 10, `×${c.yield}${c.comb ? ` ⬡${c.comb}` : ''}`, dark, 600);
+    } else {
+      const f = p.front.includes(k);
+      // Its ratings, by ground and by outline: a solid line turns strike, a dashed one magic, and the heavier the more.
+      const { S, M } = D.CLASSES[c.kind];
+      if (S) el('polygon', { points: hex(SZ - 2.5 - S / 45), fill: 'none', stroke: '#d8ccb4', 'stroke-width': S > 90 ? 6 : S > 60 ? 3 : 1.5 }, g);
+      if (M) el('polygon', { points: hex(SZ - (S ? 8 : 4) - (M > 90 ? 1 : 0)), fill: 'none', stroke: '#d3c8ff', 'stroke-width': M > 90 ? 5 : M > 60 ? 2.4 : 1.2, 'stroke-dasharray': '4 3' }, g);
+      if (c.pollen) { el('circle', { cx: 0, cy: 17, r: 4.6, fill: '#ffd84d', stroke: '#22201c', 'stroke-width': 1.2 }, g); if (p.scouted[k]) el('text', { x: 9, y: 21, 'font-size': 11, fill: '#ffd84d', 'font-weight': 600 }, g, '☿'); }
+      const open = c.hold <= 0, hit = c.hold < c.max * 0.999;
+      if (!open && (f || hit)) { el('circle', { ...arc(SZ - 12, 1), stroke: pale, 'stroke-opacity': 0.2, 'stroke-width': 3 }, g); el('circle', { ...arc(SZ - 12, Math.max(0, c.hold / c.max)), stroke: pale, 'stroke-width': 3 }, g); }
+      const net = s.fallen ? 0 : (p.strike[k] || 0) + (p.magicX[k] || 0) - (p.rec[k] || 0);
+      if (open) t(0, 4, 10, 'open', pale, 600);
+      else if (net > 0) t(0, 4, 10, clock(c.hold / net), pale, 600);
+      else if (k === D.HER) t(0, 4, 9.5, 'Her heart', pale, 600); else if (c.demon) t(0, 4, 9, c.demon, pale, 600); else if (c.yield > 1) t(0, 4, 11, `×${c.yield}`, pale, 600);
+      if (p.magicX[k] && !s.fallen) t(0, -7, 11, '☽', '#d3c8ff', 600);
+      if (net > 0 && !c.pollen && (c.demon || c.yield > 1)) t(0, 13, 8, c.demon || `×${c.yield}`, pale);
+      if (s.line === k) el('circle', { r: 5, cy: -SZ + 12, fill: 'var(--paint)', stroke: pale }, g);
+    }
+    const label = `${mine ? 'The hive’s' : 'Hers'}, ${D.nameOf(s, k)}, depth ${D.DEPTH[k]}`; g.setAttribute('role', 'button'); g.setAttribute('aria-label', label); g.setAttribute('tabindex', k === D.HEART ? 0 : -1); g.onkeydown = (e) => { if (e.key === 'Enter') click(k); };
+    // Soldiers: a dart on each edge they strike across, larger for more.
+    if (p.posts[k] && !s.fallen) for (const e in p.posts[k]) { const n = p.posts[k][e]; if (n < 1) continue; const [ax, ay] = XY[e], [bx, by] = XY[k], a = Math.atan2(by - ay, bx - ax) * 180 / Math.PI, z = 4 + Math.min(6, Math.log2(n + 1) * 1.3); el('path', { d: `M${z},0 L${-z},${z * 0.7} L${-z * 0.4},0 L${-z},${-z * 0.7}Z`, fill: 'var(--paint)', stroke: dark, 'stroke-width': 0.8, transform: `translate(${((ax - bx) * 0.56).toFixed(1)} ${((ay - by) * 0.56).toFixed(1)}) rotate(${a.toFixed(0)})` }, g); }
+  }
+  const seen = new Set(); const [hx, hy] = XY[D.HER];
+  for (const h of s.husks) { const id = `h${h.id}`; seen.add(id); let e = svg.husks.querySelector(`#${id}`); if (!e) { e = el('path', { id, class: 'husk', d: 'M0,-7 L6,6 L0,2 L-6,6Z', fill: '#101820', stroke: '#e9e6ff', 'stroke-width': 1.5 }, svg.husks); } const f = 1 - h.left / h.of, [x, y] = XY[h.k]; e.setAttribute('style', `transform:translate(${hx + (x - hx) * f}px,${hy + (y - hy) * f}px)`); }
+  for (const e of [...svg.husks.children]) if (!seen.has(e.id)) e.remove();
+}
+
+// --- The panel
+const full = (s, p) => { const z = { ...s, trained: { ...s.trained } }; if (p !== 'Sun') z.trained[p] = D.reachOf(s, p); return z; };
+function gain(p) {
+  const s = G.run, a = full(s, p), b = full(D.withLevel(s, p, 1), p), pa = D.plan(a), pb = D.plan(b), arrow = (x, y, u) => `<b>${num(x)} → ${num(y)}</b>${u}`;
+  const n = p === 'Sun' ? '' : ` · room ${D.roomOf(s, p)} → ${D.roomOf(b, p)}`;
+  if (p === 'Sun') return `honey ${arrow(pa.rate, pb.rate, '/s')}`;
+  if (p === 'Venus') return `hatching ${arrow(pa.hatch * 60, pb.hatch * 60, ' a min')}${n}`;
+  if (p === 'Jupiter') return `builders’ work ${arrow(a.trained[p] * pa.P[p], b.trained[p] * pb.P[p], '/s')}${n}`;
+  if (p === 'Mercury') return `pollen ${arrow(pa.pollenRate * 60, pb.pollenRate * 60, ' a min')}${n}`;
+  const of = pa.front.length, does = (q) => ` · alone beats <b>${pa.beats[q]}${pb.beats[q] !== pa.beats[q] ? ` → ${pb.beats[q]}` : ''}</b> of ${of} on your front`;
+  if (p === 'Mars') return `a soldier strikes ${arrow(pa.each, pb.each, '/s')}${does('Mars')}${n}`;
+  if (p === 'Saturn') return `wax ${arrow(a.trained[p] * T.lay * pa.P[p], b.trained[p] * T.lay * pb.P[p], '/s')}${n}`;
+  return `a melissa works ${arrow(pa.eachM, pb.eachM, '/s')}${does('Moon')}${n}`;
+}
+function renderPanel(p) {
+  const s = G.run, box = $('panel'), off = playing(), at = box.contains(document.activeElement) ? document.activeElement.getAttribute('aria-label') : null; box.replaceChildren();
+  const h = (t, small) => { const e = document.createElement('h2'); e.innerHTML = `${t}<small>${small || ''}</small>`; box.append(e); };
+  if (s.jelly >= 5 || s.time === 0) {
+    h('Royal jelly', `${s.jelly} in hand · kept from hive to hive`);
+    const c = div('choices'); for (const x of D.PLANETS) { const pr = D.jellyPrice(s, x); c.append(btn(`${L[x].sym} ${L[x].does} ×${num(Math.pow(T.jelly.gives, s.queen[x] + 1))} · ${Math.ceil(pr)}`, false, () => act({ type: 'jelly', p: x }, `jelly on ${x}`), { off: off || s.jelly < pr })); } box.append(c);
+    const have = D.PLANETS.filter((x) => s.queen[x]); if (have.length) box.append(div('cap', `Now: ${have.map((x) => `${L[x].sym} ×${num(D.jellyX(s, x))}`).join(' · ')}`));
+  }
+  { // The whole of the honey: what is made, where it goes, and what this ground would make with bees enough.
+    const made = p.rate, wax = s.fallen ? 0 : Math.min(p.waxCost, made), most = Math.max(made, p.full), lack = Math.max(0, p.places - D.workers(s));
+    h('Honey', `${num(made)}/s made`); const f = div('flow'), seg = (v, css, cls) => { if (v / most < 0.004) return; const e = document.createElement('span'); e.className = cls || ''; e.style.cssText = `flex:${v / most};${css}`; f.append(e); };
+    f.setAttribute('role', 'img'); f.setAttribute('aria-label', `${num(made - wax)} kept, ${num(wax)} to wax, ${num(p.full)} with bees enough`);
+    seg(made - wax, `background:${HUE.Sun}`); seg(wax, `background:${HUE.Saturn}`); if (p.full > made) seg(p.full - made, '', 'could'); box.append(f);
+    box.append(div('gain', `<b>${num(made - wax)}/s</b> kept · <b>${num(wax)}/s</b> to wax${lack ? ` · <b>${num(p.full)}/s</b> with ${num(lack)} more workers` : ''}`));
+    box.lastChild.style.paddingLeft = 0;
+    if (!lack) box.append(div('cap', `Your ground is full: ${num(p.crowded)} workers crowd the richest cells at a quarter of the work. Ground, combs and cell levels are what they need now.`));
+  }
+  const w = D.workers(s), one = D.plan({ ...s, bees: s.bees - 1 }).rate, all = Math.floor(s.bees), kinds = D.PLANETS.filter((x) => x === 'Sun' || s.levels[x] > 0), of = (x) => (x === 'Sun' ? w : s.trained[x]);
+  h('Bees', `${num(all)} · ${num(p.hatch * 60)} more a minute`);
+  const mix = div('mix'); mix.setAttribute('role', 'img'); mix.setAttribute('aria-label', kinds.map((x) => `${of(x)} ${L[x].bees}`).join(', '));
+  for (const x of kinds) if (of(x)) { const e = document.createElement('span'); e.style.cssText = `flex:${of(x)};background:${HUE[x]}`; e.textContent = of(x) / all > 0.09 ? `${L[x].sym} ${num(of(x))}` : of(x) / all > 0.045 ? L[x].sym : ''; mix.append(e); } box.append(mix);
+  const sum = (o) => Object.values(o).reduce((a, b) => a + b, 0), cells = (o) => { const n = Object.values(o).filter((v) => v > 0).length; return `${n} cell${n === 1 ? '' : 's'}`; };
+  const doing = { Sun: `making ${num(p.rate)} honey/s`, Venus: `hatching ${num(p.hatch * 60)} bees a minute`, Jupiter: `raising ${cells(p.raise)}`, Mars: s.fallen ? 'resting' : Object.keys(p.strike).length ? `striking ${cells(p.strike)}, ${num(sum(p.strike))}/s` : 'waiting: nothing they can wear down', Saturn: p.waxCost > 0 && !s.fallen ? `waxing ${cells(p.lay)}, ${num(p.waxCost)} honey/s` : 'resting: your wax is full', Moon: s.fallen ? 'resting' : Object.keys(p.magicX).length ? `wearing down ${cells(p.magicX)}, ${num(sum(p.magicX))}/s` : 'waiting: nothing they can wear down', Mercury: s.fallen ? 'resting' : Object.keys(p.scouted).length ? `bringing ${num(p.pollenRate * 60)} pollen a minute from ${cells(p.scouted)}` : 'waiting: no pollen within two cells of your ground' };
+  for (const x of kinds) {
+    const v = L[x], r = div('bee'), l = div('line'), dot = div('dot'); dot.style.background = HUE[x]; const name = of(x) === 1 ? v.bee : v.bees;
+    if (x === 'Sun') l.append(dot, div('grow', `<b>${num(w)}</b> ${name}`));
+    else {
+      const room = D.roomOf(s, x), want = s.want[x], step = Math.max(1, Math.round(room / 10)), n = want === 'all' ? room : Math.min(want, room), short = D.wantOf(s, x) - s.trained[x], held = short > 0 && D.spare(s) < 1, to = (k) => (k >= room ? 'all' : Math.max(0, k));
+      l.append(dot, div('grow', `<b>${num(s.trained[x])}</b> ${name} <span class="cap">of ${room}${short > 0 ? held ? ', waiting for more bees' : `, training to ${n}` : ''}</span>`));
+      l.append(btn('First', !!s.first[x], () => act({ type: 'first', p: x }, `${s.first[x] ? 'no longer first' : 'first'}: ${v.bees}`), { off, label: `Train ${v.bees} first`, pressed: !!s.first[x] }), btn(want === 'all' ? 'All' : `Up to ${n}`, false, () => { ui.num = ui.num === x ? null : x; render(); }, { label: `How many ${v.bees}: ${want === 'all' ? 'all there is room for' : n}`, pressed: ui.num === x })); l.classList.add('step');
+      if (ui.num === x) { const c = div('choices'), go = (k) => act({ type: 'want', p: x, n: to(k) }, `wants ${to(k)} ${v.bees}`); c.style.marginLeft = '1.7rem'; c.append(btn('−', false, () => go(n - step), { off: off || n <= 0, label: `Fewer ${v.bees}` }), btn('+', false, () => go(n + step), { off: off || want === 'all', label: `More ${v.bees}` }), btn('All there is room for', want === 'all', () => go(room), { off, pressed: want === 'all' })); r.append(l, c); }
+    }
+    if (!r.childNodes.length) r.append(l); r.append(div('gain', doing[x])); box.append(r);
+  }
+  if (kinds.length > 1) box.append(div('cap', `Kinds marked First fill up before the rest; the others share what is left evenly. At least ${Math.round(D.keepOf(s) * 100)}% of the bees stay workers.`));
+  h('Buildings', `one more worker makes ${num(p.rate - one)} honey/s`);
+  for (const x of D.PLANETS) {
+    const v = L[x], pr = D.priceOf(s, x), r = div('row'), l = div('line'), known = s.levels[x] > 0, nowhere = x !== 'Sun' && !known && !D.freeCell(s), stopped = x !== 'Sun' && known && !D.standing(s, x);
+    l.append(div('sym', v.sym), div('grow', `<b>${v.building}</b> ${lvl(s, x)}${stopped ? ' <span class="bad">stopped: she holds its cell</span>' : ''}${nowhere ? ' <span class="bad">no free cell to stand on</span>' : ''}`));
+    let most = 0, sum = 0; while (sum + D.priceOf(s, x, s.levels[x] + most) <= s.honey) { sum += D.priceOf(s, x, s.levels[x] + most); most++; }
+    l.append(btn(`Raise · ${num(pr)}`, false, () => act({ type: 'raise', p: x }, `raised ${v.building} to ${s.levels[x] + 1}`), { off: off || nowhere || s.honey < pr, label: `Raise the ${v.building} for ${num(pr)} honey` }));
+    if (x !== 'Sun' && known) { const on = ui.arm && ui.arm.p === x; l.append(btn(on ? 'Click a cell' : 'Move', on, () => { ui.arm = on ? null : { type: 'move', p: x }; render(); }, { off, label: `Move the ${v.building}` })); }
+    if (most > 1 && !nowhere) l.append(btn(`+${most}`, false, () => act({ type: 'raise', p: x, n: most }, `raised ${v.building} by ${most}`), { off, label: `Raise the ${v.building} ${most} levels for ${num(sum)} honey` }));
+    r.append(l, div('gain', gain(x)));
+    for (const i of s.abilities[x]) r.append(div('has', `<b>${D.ABILITIES[x][i][0]}</b>: ${D.ABILITIES[x][i][1]}`));
+    box.append(r);
+  }
+  if (D.TRAINERS.filter((x) => s.levels[x] > 0 && s.trained[x] < D.roomOf(s, x) * 0.8).length > 3 && D.spare(s) < 1) box.append(div('cap', 'Your buildings have more room than you have bees. A level still makes each bee better, but bees are what is short.'));
+  { // Abilities: one line of buildings that may take one, and the two on offer at the building picked.
+    const cost = D.abilityPrice(s), at = (x) => s.levels[x] >= T.pollen.at, room = (x) => at(x) && s.abilities[x].length < (s.both.includes(x) ? 2 : 1), may = D.PLANETS.filter(room), has = D.PLANETS.filter((x) => at(x) && !room(x) && s.abilities[x].length === 1);
+    h('Abilities', `the next costs ${num(cost)} pollen · you have ${num(Math.floor(s.pollen))}`);
+    if (!may.length && !has.length) box.append(div('cap', `A building at level ${T.pollen.at} may take one of two.`));
+    else {
+      if (ui.pick && !may.includes(ui.pick) && !has.includes(ui.pick)) ui.pick = null;
+      const c = div('choices'); for (const x of [...may, ...has]) c.append(btn(`${L[x].sym} ${L[x].building}${has.includes(x) ? ' · swap' : ''}`, ui.pick === x, () => { ui.pick = ui.pick === x ? null : x; render(); }, { pressed: ui.pick === x, label: `Abilities of the ${L[x].building}` })); box.append(c);
+      if (ui.pick) { const x = ui.pick, g = div('pick'); g.style.marginLeft = 0; if (s.both.includes(x)) g.append(div('cap', `${x === 'Moon' ? 'Gamaliel' : 'Samael'}’s fall lets the ${L[x].building} have both.`));
+        D.ABILITIES[x].forEach(([name, does], i) => { if (s.abilities[x].includes(i)) return; const b = btn('', false, () => { ui.pick = null; act({ type: 'ability', p: x, i }, `${has.includes(x) ? 'swapped to' : 'took'} ${name} (${L[x].building}) for ${cost} pollen`); }, { off: off || s.pollen < cost, label: `${name}: ${does}` }); b.innerHTML = `<b>${name}</b><span>${does}</span>`; g.append(b); }); box.append(g); }
+    }
+  }
+  const deps = p.mine.filter((k) => s.cells[k].yield > 1);
+  h('Deposits', deps.length ? 'a comb costs bees, for good' : 'none held yet');
+  const more = (g) => `<span class="${g >= 0 ? 'good' : 'bad'}">${g >= 0 ? '+' : '−'}${num(Math.abs(g))}</span>`;
+  const comb = (k) => { const n = D.combAsks(s, k); return btn(`Comb · ${num(n)} bees`, false, () => act({ type: 'comb', k }, `comb ${s.cells[k].comb + 1} on a ×${s.cells[k].yield}`), { off: off || w <= n, label: `Raise the comb at ${k} for ${num(n)} bees` }); };
+  const says = (k) => `${w > D.combAsks(s, k) ? `${more(D.combGain(s, k))} honey/s now` : 'not enough workers yet'}${p.places > w ? `, ${more(D.combFull(s, k))} with bees enough` : ''}`;
+  for (const y of [8, 4]) {
+    const ks = deps.filter((k) => s.cells[k].yield === y); if (!ks.length) continue;
+    // The best next comb: the most honey now for the bees it takes, or the cheapest while none can be paid for.
+    const can = ks.filter((k) => w > D.combAsks(s, k)), best = can.length ? can.map((k) => [k, D.combGain(s, k) / D.combAsks(s, k)]).sort((a, b) => b[1] - a[1])[0][0] : ks.slice().sort((a, b) => D.combAsks(s, a) - D.combAsks(s, b))[0];
+    const r = div('row'), l = div('line'), open = ui.open === y;
+    l.append(div('grow', `<b>×${y}</b> · ${ks.length} held · combs ${ks.map((k) => s.cells[k].comb).sort((a, b) => b - a).join(' ')}<br><span class="cap">best next: ${says(best)}</span>`), btn(open ? 'Close' : 'Each', open, () => { ui.open = open ? null : y; render(); }, { label: `Every ×${y} deposit`, pressed: open }), comb(best)); r.append(l);
+    if (open) for (const k of ks.sort((a, b) => D.DEPTH[a] - D.DEPTH[b])) { const e = div('line bee'); e.style.paddingLeft = '1rem'; e.append(div('grow', `comb ${s.cells[k].comb} · cell ${s.cells[k].level}<br><span class="cap">${says(k)}</span>`), btn('Show', ui.sel === k, () => { ui.sel = k; render(); }, { label: `Show the deposit at depth ${D.DEPTH[k]}, ${k}` }), comb(k)); e.lastChild.setAttribute('aria-label', `${e.lastChild.getAttribute('aria-label')}, from the list`); r.append(e); }
+    box.append(r);
+  }
+  h('Builders raise first'); const pc = div('choices'); for (const [v, t] of [['deposits', 'Deposits'], ['front', 'The front'], ['buildings', 'Under the buildings']]) pc.append(btn(t, s.priority === v, () => act({ type: 'priority', to: v }, `builders: ${v}`), { off, pressed: s.priority === v })); box.append(pc);
+  h('Soldiers aim'); const ac = div('choices'); for (const [v, t] of [['wide', 'Quickest cell'], ['deposits', 'Deposits'], ['heart', 'Her heart']]) ac.append(btn(t, s.aim === v, () => act({ type: 'aim', aim: v }, `aim: ${v}`), { off, pressed: s.aim === v })); ac.append(btn(ui.arm && ui.arm.type === 'line' ? 'Click one of her cells' : 'Beeline', s.aim === 'line' || (ui.arm && ui.arm.type === 'line'), () => { ui.arm = ui.arm && ui.arm.type === 'line' ? null : { type: 'line' }; render(); }, { off, pressed: s.aim === 'line' })); box.append(ac);
+  if (at) { const again = [...box.querySelectorAll('button')].find((b) => b.getAttribute('aria-label') === at); if (again) again.focus(); }
+}
+function renderInspect(p) {
+  const s = G.run, k = ui.sel, box = $('inspect'); if (!k) { box.innerHTML = '<span class="cap">Click a cell to read it. A click never spends or places anything.</span>'; return; }
+  const c = s.cells[k], out = [];
+  if (c.side === 'hive') {
+    const b = k === D.HEART ? 'Sun' : p.b[k];
+    out.push(`<b>${b ? L[b].building : c.yield > 1 ? `Deposit ×${c.yield}` : 'Cell'}</b> · level ${c.level} · ${b && b !== 'Sun' ? `its bees work ×${Math.pow(D.underOf(s, b), c.level).toFixed(2)}` : `what happens here ×${D.cellX(s, k).toFixed(2)}`}${c.comb ? ` · comb ${c.comb}, honey ×${Math.pow(T.comb.honey, c.comb).toFixed(1)}` : ''}`);
+    if (p.raise[k]) out.push(`Builders here: level ${c.level + 1} in ${clock((D.cellWork(s, k) - c.work) / p.raise[k])}`);
+    if (p.mineFront.includes(k) && !s.fallen) out.push(`Wax ${num(c.wax)} of ${num(p.waxCap)} · a husk takes ${num(p.takes)}: ${c.wax >= p.takes ? `it stands ${Math.floor(c.wax / p.takes)}` : '<b class="bad">the next takes this cell, and half its levels</b>'}`);
+    else if (D.DEPTH[k] <= T.start.near) out.push('Her husks never strike ground this near the Heart');
+  } else {
+    out.push(`<b>${k === D.HER ? 'Samael’s heart' : c.demon || (c.yield > 1 ? `Her deposit ×${c.yield}` : 'Her cell')}</b> · depth ${D.DEPTH[k]}`); if (c.demon) out.push(`${c.demon} ${T.demons[c.demon]}`);
+    const rate = (q) => Math.round(D.rating(s, k, q));
+    out.push(`<b>${D.CLASSES[c.kind].name}</b> · turns away <b>${rate('Mars')}%</b> of strike ♂ and <b>${rate('Moon')}%</b> of magic ☽${s.abilities.Moon.includes(1) && p.sentM[k] ? ' · unveiled: strike lands in full' : ''}`);
+    if (c.pollen) out.push(`Pollen: ${num(c.pollen)} when you take it${p.carry[k] ? ` · scouts bring ${num(p.carry[k] * 60)} a minute while it is hers` : p.far[k] <= T.pollen.reach ? '' : ' · too deep for scouts yet'}`);
+    const a = p.strike[k] || 0, m = p.magicX[k] || 0, h = p.rec[k] || 0;
+    out.push(c.hold <= 0 ? 'Worn open: it is yours the moment your ground touches it' : `Hold ${num(c.hold)} of ${num(c.max)}${p.rec[k] ? ` · strike ${num(a)} + magic ${num(m)} − healing ${num(h)} = <b class="${a + m > h ? 'good' : 'bad'}">${num(a + m - h)}/s</b>` : ' · out of reach'}`);
+  }
+  box.innerHTML = out.map((x) => `<div>${x}</div>`).join('');
+}
+function word(p) {
+  const s = G.run; if (s.fallen) return 'Samael has fallen. Spend his jelly, then swarm to face him again: the Dance floor may have both its abilities now.';
+  if (s.time === 0) return 'New here: scouts bring pollen (yellow dots) from her cells within two of yours, and at level 5 a building takes one of two abilities for it. The shaft ahead is stone, so magic opens it; past the narrow neck the ground is veiled, and strike does. Spend your royal jelly first (leave some for hatching), then your honey.';
+  const at = p.front.reduce((n, k) => { n[s.cells[k].kind] = (n[s.cells[k].kind] || 0) + 1; return n; }, {}), front = `Your front meets ${Object.keys(D.CLASSES).filter((x) => at[x]).map((x) => `${at[x]} ${D.CLASSES[x].name.toLowerCase()}`).join(', ')}.`;
+  const weak = p.mineFront.filter((k) => s.cells[k].wax < p.takes).length;
+  if (p.waxCost > p.rate * 0.5 && !s.fallen) return `Wax is taking ${Math.round(100 * p.waxCost / p.rate)}% of the honey you make. Fewer chandlers would keep it.`;
+  if (!p.taking.length) return `${front} Nothing on it is giving way: her cells heal faster than you wear them down.`;
+  return `${front} Wearing down ${p.taking.length}${weak ? `, and ${weak} cell${weak > 1 ? 's' : ''} of yours would fall to her next husk` : ''}.`;
+}
+function render() {
+  const s = G.run, p = D.plan(s), x = G.session;
+  $('mode').innerHTML = x ? `<b>${clock(x.planned - x.done)}</b><span>${x.kind === 'focus' ? `focus · ${SYM[s.own]} ${s.own}` : 'breather · the hive plays twice as fast'}</span>` : `<b>${s.fallen ? 'Samael fell' : 'Tending'}</b><span>${clock(s.time)} in Samael${s.attempt > 1 ? ` · attempt ${s.attempt}` : ''}</span>`;
+  const c = $('cadence'); c.replaceChildren();
+  if (x) c.append(btn('End', false, end)); else { if (s.fallen) c.append(btn('Swarm: face her again', false, () => { log(`swarmed; first falls ${s.falls.map(clock).join(', ')}`); G.run = D.fresh(s); ui.sel = null; save(); render(); }, { cls: 'go' })); else c.append(btn('Begin focus', false, planner, { cls: 'go' })); if (G.breather && !s.fallen) c.append(btn('Take a breather · 5 min', false, () => begin('breather', 5))); }
+  $('honey').textContent = num(s.honey); $('honeyN').textContent = `honey · ${num(p.rate)}/s made${p.waxCost > 0 && !s.fallen ? `, ${num(p.waxCost)}/s to wax` : ''}`;
+  $('bees').textContent = num(Math.floor(s.bees)); $('beesN').textContent = `bees · ${num(D.workers(s))} making honey`;
+  $('pollen').textContent = num(Math.floor(s.pollen)); $('pollenN').textContent = `pollen · next ability ${num(D.abilityPrice(s))}`;
+  $('ground').textContent = `${p.mine.length} of ${D.KEYS.length}`; $('groundN').textContent = `cells · ${D.toHer(s)} from her heart`;
+  $('alarm').textContent = s.fallen ? 'Quiet' : clock(s.raid); $('alarmN').textContent = s.fallen ? 'her raids have stopped' : `her next raid · ${p.size} husk${p.size > 1 ? 's' : ''} · alarm ${p.a}`;
+  $('say').textContent = ui.arm ? (ui.arm.type === 'move' ? `Click a cell you hold to move the ${L[ui.arm.p].building} there. Esc puts it back.` : 'Click one of her cells: your soldiers go for it by the shortest way.') : word(p);
+  document.title = x ? `${clock(x.planned - x.done)} · the deeper hive` : 'The deeper hive (prototype, round 3)';
+  renderMap(p); renderPanel(p); renderInspect(p);
+  $('speed').textContent = `Speed ×${G.speed}`; $('log').innerHTML = s.log.slice(-10).reverse().map((e) => `<div>${clock(e.t)} · ${e.text}</div>`).join('');
+}
+{ // The legend, drawn with the map's own marks.
+  const pic = (fill, inner) => `<svg viewBox="-30 -31 60 62" aria-hidden="true"><polygon points="${hex(28)}" fill="${fill}"/>${inner || ''}</svg>`, ring = (c, f) => `<circle r="17" fill="none" stroke="${c}" stroke-opacity=".25" stroke-width="5"/><circle r="17" fill="none" stroke="${c}" stroke-width="5" stroke-dasharray="${107 * f} 107" transform="rotate(-90)"/>`;
+  const line = (w) => `<polygon points="${hex(23)}" fill="none" stroke="#d8ccb4" stroke-width="${w}"/>`, veil = (w, r = 23) => `<polygon points="${hex(r)}" fill="none" stroke="#d3c8ff" stroke-width="${w}" stroke-dasharray="5 4"/>`, C = D.CLASSES;
+  $('legend').innerHTML = [[pic('#175481'), '<b>Plain</b>: turns neither'], [pic('#6b6459', line(4)), `<b>Stone</b>: strike −${C.stone.S}%`], [pic('#50493f', line(8) + veil(2, 16)), `<b>Bulwark</b>: strike −${C.bulwark.S}%, magic −${C.bulwark.M}%`], [pic('#67429a', veil(3)), `<b>Veiled</b>: magic −${C.veiled.M}%`], [pic('#4f2a7d', veil(7) + '<g></g>'), `<b>Shrouded</b>: magic −${C.shrouded.M}%, strike −${C.shrouded.S}%`], [pic('#175481', '<circle r="7" fill="#ffd84d" stroke="#22201c" stroke-width="2"/>'), 'Pollen'], [pic('#175481', ring('#f4efe2', 0.6)), 'Hers: what she has left'], [pic('#ecc06a', ring('#22201c', 0.6)), 'Yours: wax. Red falls to her next husk']].map(([a, b]) => `<div>${a}<span>${b}</span></div>`).join('');
+}
+addEventListener('keydown', (e) => { if (e.key === 'Escape' && ui.arm) { ui.arm = null; render(); } });
+$('speed').onclick = () => { G.speed = { 1: 10, 10: 60, 60: 1 }[G.speed]; save(); render(); };
+$('skip').onclick = () => { if (G.run.fallen) return; if (!G.session) begin('focus', 25, G.last); play(Math.min(300, G.session.planned - G.session.done)); };
+$('note').value = G.note; $('note').oninput = (e) => { G.note = e.target.value; save(); };
+$('copy').onclick = async () => { await navigator.clipboard.writeText(`The deeper hive, round 3\n${G.plays.join('\n')}\n\nFalls: ${G.run.falls.map(clock).join(', ') || 'none'}\nNotes:\n${G.note}`); $('copy').textContent = 'Copied'; setTimeout(() => ($('copy').textContent = 'Copy the play log'), 1500); };
+$('wipe').onclick = () => { if (confirm('Wipe this prototype hive and its play log? Your real hive is not touched.')) { localStorage.removeItem(KEY); location.reload(); } };
+$('read').onclick = () => { try { const t = JSON.parse($('save').value).state.planetTime; for (const k in G.run.hours) G.run.hours[k] = (t[k] || 0) / 3600; $('save').value = ''; $('readN').textContent = `Read: ${Object.entries(G.run.hours).map(([k, v]) => `${SYM[k]} ${v.toFixed(1)} h`).join(' · ')}`; save(); render(); } catch { $('readN').textContent = 'That isn’t a save from the game.'; } };
+$('dlg').addEventListener('close', render); render();
+</script>
+</body>
+</html>
