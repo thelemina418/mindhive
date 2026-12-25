@@ -8,10 +8,11 @@
  * (DESIGN.md, The No-Shift Rule). A row that has no bar (the aim, her
  * alarm, a building's own row) keeps the mark's and the name's
  * places and lays the rest out its own way.
- * A caste's fill is its own warm hue (#412): soldiers paint, workers honey,
- * nurses salmon, builders umber, chandlers beeswax yellow, and the mix bar's
- * segments wear the same. Hue is never the only signal: each row and
- * segment also carries its caste's mark, a shape of its own. Tokens are on :root in style.css; what
+ * A caste's fill is its planet's hue (#497): nurses Venus's green, builders
+ * Jupiter's blue, soldiers Mars's crimson, chandlers Saturn's indigo,
+ * melissae the Moon's silver, and workers honey; the mix bar's segments wear the same. Hue is never the only
+ * signal: each row carries its caste's map mark, a shape of its own, and each
+ * segment its planet's symbol. Tokens are on :root in style.css; what
  * only the Buildings group draws (kinds, prices, a building's row) is in
  * buildings.css.
  */
@@ -170,39 +171,40 @@
   left: 0;
 }
 
+/* What each caste is filled with off the map: its planet's hue (#497), the workers honey, and what reads on it. A new lever's caste is a row here. */
+:is([data-caste='workers'], [data-tone='workers'], [data-caste='worker']) {
+  --caste: var(--honey);
+  --on-caste: var(--on-honey);
+}
+
+:is([data-caste='nurses'], [data-tone='nurses'], [data-caste='nurse']) {
+  --caste: var(--planet-venus);
+  --on-caste: var(--on-honey);
+}
+
+:is([data-caste='builders'], [data-tone='builders'], [data-caste='builder']) {
+  --caste: var(--planet-jupiter);
+  --on-caste: var(--on-honey);
+}
+
+:is([data-caste='soldiers'], [data-tone='soldiers'], [data-caste='soldier']) {
+  --caste: var(--planet-mars);
+  --on-caste: var(--on-her);
+}
+
+:is([data-caste='chandlers'], [data-tone='chandlers'], [data-caste='chandler']) {
+  --caste: var(--planet-saturn);
+  --on-caste: var(--on-her);
+}
+
+:is([data-caste='melissae'], [data-tone='melissae'], [data-caste='melissa']) {
+  --caste: var(--planet-moon);
+  --on-caste: var(--on-honey);
+}
+
 .mark-row .bar .fill,
 .mix-seg {
-  background-color: var(--ink);
-}
-
-.mark-row .bar[data-tone='soldiers'] .fill,
-.mix-seg[data-caste='soldiers'] {
-  background-color: var(--paint);
-}
-
-.mark-row .bar[data-tone='workers'] .fill,
-.mix-seg[data-caste='workers'] {
-  background-color: var(--honey);
-}
-
-.mark-row .bar[data-tone='nurses'] .fill,
-.mix-seg[data-caste='nurses'] {
-  background-color: var(--nurse);
-}
-
-.mark-row .bar[data-tone='builders'] .fill,
-.mix-seg[data-caste='builders'] {
-  background-color: var(--builder);
-}
-
-.mark-row .bar[data-tone='chandlers'] .fill,
-.mix-seg[data-caste='chandlers'] {
-  background-color: var(--chandler);
-}
-
-.mark-row .bar[data-tone='melissae'] .fill,
-.mix-seg[data-caste='melissae'] {
-  background-color: var(--planet-moon);
+  background-color: var(--caste, var(--ink));
 }
 
 /* The bar's end, marked where a tick stepped to it means all the room. */
@@ -252,35 +254,59 @@
   border-left: 1.5px solid var(--ink);
 }
 
-/* Its mark and count on a slip of the sheet, so they read the same over every fill; out of a segment too narrow for them. */
+/* Its planet's symbol and its count, straight on its fill: the count goes from a segment too narrow for it, then the symbol. */
 .mix-count {
   display: none;
   align-items: center;
-  gap: 0.25rem;
-  padding: 0 0.3125rem 0 0.25rem;
-  border-radius: 2px;
-  background: var(--ground);
-  color: var(--ink);
-  font-size: 0.75rem;
+  gap: 0.1875rem;
+  color: var(--on-caste);
+  font-size: 0.8125rem;
   font-weight: 600;
-  line-height: 1.0625rem;
+  line-height: 1;
   font-variant-numeric: tabular-nums lining-nums;
 }
 
-.mix-count .caste-mark {
-  width: 0.6875rem;
-  height: 0.6875rem;
+.mix-count .sign-mark {
+  width: 0.8125rem;
+  height: 0.8125rem;
 }
 
-@container (min-width: 3.5rem) {
-  .mix-count:not([data-long]) {
+.mix-count .sign-mark path {
+  stroke-width: 1.2;
+}
+
+.mix-count b {
+  display: none;
+  font-weight: inherit;
+}
+
+@container (min-width: 1.0625rem) {
+  .mix-count {
     display: inline-flex;
   }
 }
 
+@container (min-width: 2.125rem) {
+  .mix-count[data-figures='2'] b {
+    display: inline;
+  }
+}
+
+@container (min-width: 2.625rem) {
+  .mix-count[data-figures='3'] b {
+    display: inline;
+  }
+}
+
+@container (min-width: 3.375rem) {
+  .mix-count[data-figures='5'] b {
+    display: inline;
+  }
+}
+
 @container (min-width: 4.875rem) {
-  .mix-count {
-    display: inline-flex;
+  .mix-count b {
+    display: inline;
   }
 }
 

@@ -9,7 +9,7 @@
  * The map carries no legend: these are the key to it.
  */
 import type { ComponentChildren } from 'preact';
-import { CLASSES, shellOf, SHELLS, TUNING, type BuildingKind, type CellClass, type DemonKind, type GameState, type Shell, type Yield } from '../engine/engine';
+import { CLASSES, PLANET_SYMBOL, planetOf, shellOf, SHELLS, TUNING, type BuildingKind, type CellClass, type DemonKind, type GameState, type Shell, type Yield } from '../engine/engine';
 import { StrikeArrow } from './Arrows';
 import { ClassGrain } from './classArt';
 import { turnsLine } from './classWords';
@@ -112,7 +112,7 @@ const SHOWN = [3, 5, 12];
 /** A building kind's page: its mark, at a few levels. */
 const kindMark = (kind: BuildingKind, hue: string): Mark => ({
   name: KIND_NAME[kind],
-  reads: 'its mark in ink · under it a short bar for each level, a long one for each five · here at 3, 5 and 12',
+  reads: `${PLANET_SYMBOL[planetOf(kind)]}, its planet’s symbol, in ink · under it a short bar for each level, a long one for each five · here at 3, 5 and 12`,
   cells: SHOWN.length,
   draw: SHOWN.map((level, i) => (
     <Cell key={level} held at={i} hue={hue}>
@@ -271,7 +271,7 @@ export function marksOf(page: Page, state: GameState): readonly Mark[] {
     case 'Deposit':
       return ([4, 8] as const).map((y) => ({ name: `×${y}`, reads: `${y === 4 ? 'two' : 'three'} small hexagons at the head of the cell`, draw: <Cell held yield={y} hue={hue} /> }));
     case 'Building':
-      return [{ name: 'A building stopped', reads: 'its mark dashed on her ground, with no bars', draw: <Cell hue={hue}><Building kind="nursery" stopped ghost /></Cell> }];
+      return [{ name: 'A building stopped', reads: 'its mark faint on her ground, with no bars', draw: <Cell hue={hue}><Building kind="nursery" stopped ghost /></Cell> }];
     case 'Wax':
       return [
         { name: 'A wall', reads: 'one side of the hexagon inked thick, counted clockwise from the top', draw: <Cell held hue={hue}><Walls full={2} part={null} holds={2} /></Cell> },

@@ -7766,6 +7766,23 @@ Propylaia still takes 1:21:43 plain and 1:15:42 tended in 25-minute sessions. Fi
 - **#480**: a cell Regnum gives can be lost before the first tending when the hive swarms in the middle of a session, since raids come while nothing is raised yet.
 - **#482 and after**: Samael's flicker rose from 1 to 24 cells, and Gamaliel is at 3. Their raids are Lilith's derived, and wait for numbers of their own.
 
+### #497 The seven planets on the hive's buildings and castes
+
+**Built** (spec 09, **What is built**, has it as it stands)
+- **`Sign`** (`src/ui/mapArt.tsx`), a table of the planets' symbols as ink line, a row a building: ♀ ♃ ♂ ♄, and ☉ for the Heart off the map. The map's `Building`, the panel's `KindMark`, the Inspector's plate and the symbol behind its card, and the Grimoire's pages draw it. About 8 map units tall, where the cradle, the house and the candle were 5, and a step heavier than a demon's mark.
+- **The castes** wear `planet-venus`, `planet-jupiter`, `planet-mars` and `planet-saturn` in the panel and on the strip, the workers honey, from one table in `mark-rows.css` (`--caste`, `--on-caste`). `nurse`, `builder` and `chandler` are gone.
+- **The bar of all the castes** carries the planet's symbol and the count straight on the fill, with no slip of the sheet under them, and shows them in narrower segments than before: the count goes first, then the symbol.
+- **A building's row** is led by its symbol, hung between its two lines; the small soft one on the second line is gone, and that line starts under the name as it did. Every row keeps its height.
+
+**Improvised**
+- **Three planets' hues moved.** Jupiter `#2f6fd0` → `#3f87e6`, Saturn `#5b59a6` → `#6d5fb1`, Mars `#c2343a` → `#c5363c`. As they were, Jupiter and Saturn were ΔE00 13 apart where the castes' fills must be 20, Saturn stood 2.8:1 off the dark sheet, and Saturn and Mars fell just short of 3:1 under the dark outline. Each failed on both sheets or needed the same change on both, so each is one value and no `light-dark()` pair. The Almanac draws the same tokens.
+- **What the hue guards say.** That the castes' fills are warm, and stand 25 from every shell's hue, went with the warm hues: Jupiter's blue is close to Gamaliel's. In their place: each planet keeps its colour, the fills stand 20 from each other, no stylesheet of the map names a planet's or a caste's hue, and none of the panel's rows and bars names a shell's.
+- **The Inspector on a building's cell** shows the building's symbol on its plate and behind the card, where it showed the Heart's ring and dot. One she holds is faint on her hue.
+- **A stopped building** is its symbol whole and faint, on the map and in its panel row, with no bars, and a comb on ground she took back the same. Dashed, as it was, ♄ and ♃ could not be recognised at 1280x800; the author chose faint.
+- **Bees beside a mark** stand a third of a map unit further from it (`ROOM.low` in `stacks.ts`), clear of ♃'s arm.
+
+**Pace**: nothing moved. No engine file, `TUNING` value or save field changed.
+
 ### #482 Magic, the Shrine and melissae, and her classes of ground
 
 **Built** (spec 09, **What is built**, has the rules as they stand)
@@ -7794,7 +7811,7 @@ Propylaia still takes 1:21:43 plain and 1:15:42 tended in 25-minute sessions. Fi
 - **An open cell shows no class**, since nothing is left to wear.
 - **The Shrine follows the shell and not the player**: it isn't offered on Propylaia or Lilith when they are taken again after Gamaliel.
 - **`Stone` was a cut word**, for the built game's deed. The glossary gives it to a class, so `words.test.ts` lets the eleven files that name the class write it, in the singular, and nowhere else.
-- **The melissae's colour** in the panel is the Moon's own. It is within 25 of Thagirion's hue, which the panel never draws, so that check leaves it out.
+- **The melissae's colour** in the panel is the Moon's own, beside the castes of #497. It is a light fill, as honey is, so the check that a caste's fill stands 3:1 off the sheet leaves it out as it does honey. `#a3a6cc` → `#a7a9ca`, since beside Jupiter's lighter blue it was ΔE00 19.96 where the castes' fills must be 20.
 - **A planet's card names its building's free levels only where the hive may raise it**: ♄'s no longer speaks of a Chandlery on Propylaia.
 - **The Shrine's `all is 6 now` stands in the room's place** and not under it, so the panel still fits 1280×800.
 - **The return report** counted `6 melissas`; it says `6 melissae`.

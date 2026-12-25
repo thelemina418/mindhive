@@ -19,9 +19,8 @@ const design = readFileSync(join(import.meta.dirname, '../../DESIGN.md'), 'utf8'
 const tokens = sheetTokens(css);
 const SHEETS: readonly DrawnOn[] = ['light', 'dark'];
 const token = (name: string, sheet: DrawnOn): string => tokens.get(name)![sheet];
-/** The castes' fills off the map (#412): soldiers paint, workers honey, nurses salmon, builders umber, chandlers beeswax yellow. The melissae's is the Moon's own, the one cold among them (#482). */
-const WARM_FILLS = ['paint', 'honey', 'nurse', 'builder', 'chandler'] as const;
-const CASTE_FILLS = [...WARM_FILLS, 'planet-moon'] as const;
+/** The castes' fills off the map (#497): workers honey, and nurses, builders, soldiers, chandlers and melissae their planets' hues. */
+const CASTE_FILLS = ['honey', 'planet-venus', 'planet-jupiter', 'planet-mars', 'planet-saturn', 'planet-moon'] as const;
 
 /** A colour's hue angle in CIELAB, in degrees: 0 red, 90 yellow, 180 green, 270 blue. */
 const hueAngle = (hex: string): number => {
@@ -38,21 +37,24 @@ describe('the side hues (ADR 0024; #366)', () => {
       }
   });
 
-  it('the castes’ fills off the map but the melissae’s are the hive’s warm family (#412): salmon, umber and beeswax beside honey and paint, between red and yellow', () => {
+  it('each caste’s planet keeps its own colour (#497): Venus green, Jupiter blue, Saturn indigo, Mars crimson, the Moon a pale blue silver', () => {
     for (const sheet of SHEETS)
-      for (const warm of WARM_FILLS) {
-        expect(hueAngle(token(warm, sheet)), warm).toBeGreaterThan(20);
-        expect(hueAngle(token(warm, sheet)), warm).toBeLessThan(100);
+      for (const [planet, from, to] of [['venus', 140, 170], ['jupiter', 260, 290], ['saturn', 290, 315], ['mars', 10, 35], ['moon', 275, 300]] as const) {
+        expect(hueAngle(token(`planet-${planet}`, sheet)), planet).toBeGreaterThan(from);
+        expect(hueAngle(token(`planet-${planet}`, sheet)), planet).toBeLessThan(to);
       }
   });
 
-  it.each(SHEETS)('the six castes’ fills are told apart on the %s sheet (ΔE00 ≥ 20), and all but the melissae’s from every shell’s hue (ΔE00 ≥ 25)', (sheet) => {
+  it.each(SHEETS)('the six castes’ fills are told apart on the %s sheet, and from its ground and ink (ΔE00 ≥ 20)', (sheet) => {
     for (const a of CASTE_FILLS) {
       for (const b of CASTE_FILLS) if (a < b) expect(deltaE(token(a, sheet), token(b, sheet)), `${a} ${b}`).toBeGreaterThanOrEqual(20);
-      // The Moon's may be near a shell's: it is the panel's alone, where no shell's hue is drawn.
-      if (a !== 'planet-moon') for (const [id, look] of LOOKS) expect(deltaE(look.hue, token(a, sheet)), `${a} ${id}`).toBeGreaterThanOrEqual(25);
       for (const other of ['ground', 'ink']) expect(deltaE(token(a, sheet), token(other, sheet)), `${a} ${other}`).toBeGreaterThanOrEqual(20);
     }
+  });
+
+  // A planet's hue may be near a shell's (Jupiter's blue, Gamaliel's), so the two never share a place: the panel's rows and bars draw no shell's hue.
+  it('no stylesheet of the panel’s rows and bars draws a shell’s hue, so a caste’s is never read as a side (#497)', () => {
+    for (const file of ['panels.css', 'mark-rows.css', 'mark-ticks.css', 'buildings.css', 'honey.css']) expect(readFileSync(join(import.meta.dirname, file), 'utf8'), file).not.toMatch(/var\(--(shell|her)\b/);
   });
 
   it('every shell’s hue is cold: from green round through blue to violet, never between red and yellow', () => {

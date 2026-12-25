@@ -34,29 +34,40 @@ const PLANET_HUES = [['saturn'], ['jupiter'], ['mars'], ['sun'], ['venus'], ['me
 const mix = (a: string, b: string, share: number): string =>
   `#${[1, 3, 5].map((i) => Math.round(parseInt(a.slice(i, i + 2), 16) * share + parseInt(b.slice(i, i + 2), 16) * (1 - share)).toString(16).padStart(2, '0')).join('')}`;
 
-/** The castes' fills off the map (#412, mark-rows.css): soldiers paint, workers honey, nurses salmon, builders umber, chandlers beeswax yellow, melissae the Moon's own hue (#482). */
-const CASTE_FILLS = ['paint', 'honey', 'nurse', 'builder', 'chandler', 'planet-moon'] as const;
+/** The castes off the map (#497, mark-rows.css): each caste's name, its map mark's, its fill (its planet's hue, the workers honey) and the ink of the words on it. */
+const CASTES = [
+  ['workers', 'worker', 'honey', 'on-honey'],
+  ['nurses', 'nurse', 'planet-venus', 'on-honey'],
+  ['builders', 'builder', 'planet-jupiter', 'on-honey'],
+  ['soldiers', 'soldier', 'planet-mars', 'on-her'],
+  ['chandlers', 'chandler', 'planet-saturn', 'on-her'],
+  ['melissae', 'melissa', 'planet-moon', 'on-honey'],
+] as const;
 
 describe('the sheet’s colours (ADR 0024; #366)', () => {
   it('declares the dance floor’s roles, each for the light sheet and the dark, and no other colour', () => {
-    expect([...tokens.keys()].sort()).toEqual(['builder', 'chandler', 'ground', 'honey', 'ink', 'nurse', 'on-her', 'on-honey', 'paint', ...PLANET_HUES.map(([p]) => `planet-${p}`), 'soft'].sort());
+    expect([...tokens.keys()].sort()).toEqual(['ground', 'honey', 'ink', 'on-her', 'on-honey', 'paint', ...PLANET_HUES.map(([p]) => `planet-${p}`), 'soft'].sort());
     expect(tokens.get('ground')).toEqual({ light: '#f4efe2', dark: '#1c1a16' });
     expect(tokens.get('ink')).toEqual({ light: '#22201c', dark: '#efe8d6' });
     // Honey, and the marks on honey and on her ground, are the same on both sheets.
-    // So are the planets' hues, the Almanac's alone.
+    // So are the planets' hues, in the Almanac and on the castes.
     for (const [p] of PLANET_HUES) expect(tokens.get(`planet-${p}`)!.light, p).toBe(tokens.get(`planet-${p}`)!.dark);
-    for (const same of ['honey', 'nurse', 'chandler', 'on-honey', 'on-her']) expect(tokens.get(same)!.light, same).toBe(tokens.get(same)!.dark);
+    for (const same of ['honey', 'on-honey', 'on-her']) expect(tokens.get(same)!.light, same).toBe(tokens.get(same)!.dark);
   });
 
-  it('fills each caste’s bar and mix segment, and its mark, with its own hue, no texture (#412)', () => {
+  it('fills each caste’s bar, mix segment and mark with its planet’s hue, the workers’ with honey, no texture (#497)', () => {
     const rows = css('mark-rows.css').replace(/\/\*[\s\S]*?\*\//g, '');
     const marks = css('panels.css').replace(/\/\*[\s\S]*?\*\//g, '');
-    for (const [caste, mark, fill] of [['soldiers', 'soldier', 'paint'], ['workers', 'worker', 'honey'], ['nurses', 'nurse', 'nurse'], ['builders', 'builder', 'builder'], ['chandlers', 'chandler', 'chandler'], ['melissae', 'melissa', 'planet-moon']] as const) {
-      expect(rows, caste).toMatch(new RegExp(`\\.bar\\[data-tone='${caste}'\\] \\.fill,\\s*\\.mix-seg\\[data-caste='${caste}'\\] \\{\\s*background-color: var\\(--${fill}\\);\\s*\\}`));
-      if (mark !== 'soldier') expect(marks, mark).toMatch(new RegExp(`\\.caste-mark\\[data-caste='${mark}'\\] \\{\\s*fill: var\\(--${fill}\\);\\s*\\}`));
-    }
-    expect(marks).toMatch(/\.caste-mark \{[^}]*fill: var\(--paint\);/);
+    for (const [caste, mark, fill, words] of CASTES) expect(rows, caste).toContain(`:is([data-caste='${caste}'], [data-tone='${caste}'], [data-caste='${mark}']) {\n  --caste: var(--${fill});\n  --on-caste: var(--${words});\n}`);
+    expect(rows.match(/--caste: /g)).toHaveLength(CASTES.length);
+    expect(rows).toMatch(/\.mark-row \.bar \.fill,\s*\.mix-seg \{\s*background-color: var\(--caste, var\(--ink\)\);\s*\}/);
+    expect(rows).toMatch(/\.mix-count \{[^}]*color: var\(--on-caste\);/);
+    expect(marks).toMatch(/\.caste-mark \{[^}]*fill: var\(--caste\);/);
     expect(rows).not.toMatch(/gradient\(/);
+  });
+
+  it('draws no planet’s hue on the map, where a hue means a side: no stylesheet of the map names one, or a caste’s (#497)', () => {
+    for (const file of ['map.css', 'map-bees.css', 'map-motion.css', 'beeline.css']) expect(css(file), file).not.toMatch(/--planet-|--caste/);
   });
 
   it('follows the system’s setting unless a sheet is picked', () => {
@@ -102,20 +113,20 @@ describe('the sheet’s colours (ADR 0024; #366)', () => {
     });
 
     it('the castes’ fills take the dark mark (3:1): the mix bar’s ink border, a caste mark’s outline on the light sheet', () => {
-      for (const fill of CASTE_FILLS) expect(contrast(on('on-honey', sheet), on(fill, sheet)), fill).toBeGreaterThanOrEqual(MARK);
+      for (const [caste, , fill] of CASTES) expect(contrast(on('on-honey', sheet), on(fill, sheet)), caste).toBeGreaterThanOrEqual(MARK);
     });
 
-    it('the nurses’ salmon, the chandlers’ beeswax and the melissae’s pale blue are light fills, as honey is: words in the dark mark on them meet AA', () => {
-      for (const fill of ['nurse', 'chandler', 'planet-moon']) expect(contrast(on('on-honey', sheet), on(fill, sheet)), fill).toBeGreaterThanOrEqual(AA);
+    it('the symbol and the count written on a caste’s fill in the mix bar meet AA', () => {
+      for (const [caste, , fill, words] of CASTES) expect(contrast(on(words, sheet), on(fill, sheet)), caste).toBeGreaterThanOrEqual(AA);
     });
 
-    it('the builders’ umber stands off the sheet, and the sheet’s ink off it (3:1)', () => {
-      expect(contrast(on('builder', sheet), on('ground', sheet))).toBeGreaterThanOrEqual(MARK);
-      expect(contrast(on('ink', sheet), on('builder', sheet))).toBeGreaterThanOrEqual(MARK);
+    // The Moon's silver is a light fill, as honey is: the ink round it tells it from the sheet.
+    it('the planets’ hues the castes wear, but the Moon’s silver, stand off the sheet (3:1)', () => {
+      for (const [caste, , fill] of CASTES) if (fill !== 'honey' && fill !== 'planet-moon') expect(contrast(on(fill, sheet), on('ground', sheet)), caste).toBeGreaterThanOrEqual(MARK);
     });
 
-    it('a tick on a kept caste’s bar, ink cased in the ground, stands 3:1 off the nurses’, the builders’, the chandlers’ and the melissae’s fills', () => {
-      for (const fill of ['nurse', 'builder', 'chandler', 'planet-moon']) expect(Math.max(contrast(on('ink', sheet), on(fill, sheet)), contrast(on('ground', sheet), on(fill, sheet))), fill).toBeGreaterThanOrEqual(MARK);
+    it('a tick on a caste’s bar, ink cased in the ground, stands 3:1 off its fill', () => {
+      for (const [caste, , fill] of CASTES) expect(Math.max(contrast(on('ink', sheet), on(fill, sheet)), contrast(on('ground', sheet), on(fill, sheet))), caste).toBeGreaterThanOrEqual(MARK);
     });
 
     it('her classes’ grain stands off her ground at every depth (2:1), and every mark in full stands off the grain (1.5:1): it lies under them (#482)', () => {

@@ -35,20 +35,7 @@
           "oklch(95% 0.137 37)"
         ],
         "dark": "#e0603a",
-        "note": "The bees and the Heart; the soldiers' mark and fill in the panel."
-      },
-      "nurse": {
-        "role": "primary",
-        "displayName": "The nurses' salmon",
-        "canonical": "#f2a7a0",
-        "note": "The nurses' fill and mark in the panel and on the strip, off the map alone (#412). A light fill, as honey is, with the dark mark on it. The same on both sheets."
-      },
-      "builder": {
-        "role": "primary",
-        "displayName": "The builders' umber",
-        "canonical": "#8c6c3c",
-        "dark": "#957546",
-        "note": "The builders' fill and mark in the panel and on the strip, off the map alone (#412). Stands 3:1 off both sheets."
+        "note": "The bees and the Heart."
       },
       "ground": {
         "role": "neutral",
@@ -344,20 +331,20 @@
       "planet-saturn": {
         "role": "tertiary",
         "displayName": "Saturn's hue",
-        "canonical": "#5b59a6",
-        "note": "The Almanac's alone: a planet's focus time, its bars, its blocks. Never on the map. The same on both sheets."
+        "canonical": "#6d5fb1",
+        "note": "The chandlers' fill and mark in the panel and on the strip (#497), and in the Almanac the planet's focus time. Never on the map. The same on both sheets."
       },
       "planet-jupiter": {
         "role": "tertiary",
         "displayName": "Jupiter's hue",
-        "canonical": "#2f6fd0",
-        "note": "The Almanac's alone: a planet's focus time, its bars, its blocks. Never on the map. The same on both sheets."
+        "canonical": "#3f87e6",
+        "note": "The builders' fill and mark in the panel and on the strip (#497), and in the Almanac the planet's focus time. Never on the map. The same on both sheets."
       },
       "planet-mars": {
         "role": "tertiary",
         "displayName": "Mars's hue",
-        "canonical": "#c2343a",
-        "note": "The Almanac's alone: a planet's focus time, its bars, its blocks. Never on the map. The same on both sheets."
+        "canonical": "#c5363c",
+        "note": "The soldiers' fill and mark in the panel and on the strip (#497), and in the Almanac the planet's focus time. Never on the map. The same on both sheets."
       },
       "planet-sun": {
         "role": "tertiary",
@@ -369,7 +356,7 @@
         "role": "tertiary",
         "displayName": "Venus's hue",
         "canonical": "#2f9a5c",
-        "note": "The Almanac's alone: a planet's focus time, its bars, its blocks. Never on the map. The same on both sheets."
+        "note": "The nurses' fill and mark in the panel and on the strip (#497), and in the Almanac the planet's focus time. Never on the map. The same on both sheets."
       },
       "planet-mercury": {
         "role": "tertiary",
@@ -380,7 +367,7 @@
       "planet-moon": {
         "role": "tertiary",
         "displayName": "Moon's hue",
-        "canonical": "#a3a6cc",
+        "canonical": "#a7a9ca",
         "note": "The Almanac's alone: a planet's focus time, its bars, its blocks. Never on the map. The same on both sheets."
       }
     },
@@ -605,7 +592,7 @@
     "rules": [
       {
         "name": "The Side Rule",
-        "body": "On the map and the hive screen, hue means side and nothing else; the Almanac alone adds the planets' hues. Warm is the hive's: honey and paint. A cold hue is the shell's, hers alone. Hue is never used for state, emphasis or warning. Off the map a hue is still a side's: honey on the session's control, under the open screen, in honey's mark, on a cell won on the session's line and on the Almanac's 30 days, the time the hive is fed; paint and honey as the castes' marks and fills; the side's colour on the Inspector's plate; her hue on a cell lost. The Almanac draws each planet's focus time flat in that planet's own hue (`planet-<id>`), its symbol beside it; never on the map. Hue is never the only signal: every hued thing also differs in shape or mark (a caste's fill is also plain, hatched or dotted; a cell won is a bar over the line and one lost a wedge under it), and the Inspector names the side in words (`Lilith’s · depth 5`).",
+        "body": "On the map and the hive screen, hue means side; the planets' hues are drawn only off the map, on the castes and in the Almanac. Warm is the hive's: honey and paint. A cold hue is the shell's, hers alone. Hue is never used for state, emphasis or warning. Off the map a hue is still a side's: honey on the session's control, under the open screen, in honey's mark, on a cell won on the session's line and on the Almanac's 30 days, the time the hive is fed; paint and honey as the castes' marks and fills; the side's colour on the Inspector's plate; her hue on a cell lost. The Almanac draws each planet's focus time flat in that planet's own hue (`planet-<id>`), its symbol beside it; never on the map. Hue is never the only signal: every hued thing also differs in shape or mark (a caste's fill is also plain, hatched or dotted; a cell won is a bar over the line and one lost a wedge under it), and the Inspector names the side in words (`Lilith’s · depth 5`).",
         "section": "colors"
       },
       {

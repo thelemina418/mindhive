@@ -12,10 +12,6 @@ colors:
   honey: "#e8a316"
   paint: "#d9542b"
   paint-dark: "#e0603a"
-  nurse: "#f2a7a0"
-  chandler: "#f8e858"
-  builder: "#8c6c3c"
-  builder-dark: "#957546"
   on-honey: "#22201c"
   on-her: "#f4efe2"
   shell-propylaia: "#5063ca"
@@ -31,13 +27,13 @@ colors:
   shell-ghagiel: "#864bd3"
   shell-thaumiel: "#4a7274"
   shell-numbered: "#706783"
-  planet-saturn: "#5b59a6"
-  planet-jupiter: "#2f6fd0"
-  planet-mars: "#c2343a"
+  planet-saturn: "#6d5fb1"
+  planet-jupiter: "#3f87e6"
+  planet-mars: "#c5363c"
   planet-sun: "#f2c230"
   planet-venus: "#2f9a5c"
   planet-mercury: "#e2752b"
-  planet-moon: "#a3a6cc"
+  planet-moon: "#a7a9ca"
 typography:
   body:
     fontFamily: "'Jost', 'Century Gothic', sans-serif"
@@ -209,13 +205,13 @@ Copy is dry readout, `name · number · effect`. The mystical voice lives in nam
 
 ## Colors
 
-Two neutrals, four warm colours for the hive (two of them the castes' alone), one cold hue for whichever shell is on the map. The frontmatter holds each value; a token that differs on the dark sheet is recorded again as `<name>-dark`.
+Two neutrals, two warm colours for the hive, one cold hue for whichever shell is on the map, and the planets' seven, off the map alone. The frontmatter holds each value; a token that differs on the dark sheet is recorded again as `<name>-dark`.
 
 ### Primary
 
 - **Honey** (`honey`): the hive's cells; the bar under the screen that is open; the fill of the session's control (`Begin focus`, `End`, `Return early`, `Take flight`, `Begin`, a report's `Swarm`); the workers' fill and mark in the castes' bar and on their row; honey's mark before a price; the plate of the Inspector's card on a cell of the hive's; a cell won, as it turns and as its tick on the session's line; text selection. The same on both sheets.
-- **Paint** (`paint`, `paint-dark`): the bees, the Heart (the one painted cell) and the plate of its card, the soldiers' mark beside their row in the panel, the soldiers' fill in the castes' bar and on their bar. A step lighter on the dark sheet.
-- **The nurses' salmon** (`nurse`), **the builders' umber** (`builder`, `builder-dark`) (#412) and **the chandlers' beeswax yellow** (`chandler`, #479): those castes' fill in the castes' bar, on the strip and on their bar, and their mark beside their row, off the map alone (on the map every bee is paint, its caste its shape). Salmon and beeswax are light fills, as honey is, the same on both sheets, with the dark mark on them; umber stands 3:1 off both sheets, a step lighter on the dark one. By CIEDE2000 the five caste fills (paint, honey, salmon, umber, beeswax) are at least 20 apart and at least 25 from every shell's hue (`src/ui/side-hues.test.ts`). The melissae's fill is the Moon's own silver (`planet-moon`, #482), in the panel and on the strip alone, where no shell's hue is drawn beside it; it is held 20 from the other castes' fills, and not to the 25 from the shells'.
+- **Paint** (`paint`, `paint-dark`): the bees, the Heart (the one painted cell) and the plate of its card. A step lighter on the dark sheet.
+- **The castes' planets** (`planet-venus` nurses, `planet-jupiter` builders, `planet-mars` soldiers, `planet-saturn` chandlers, `planet-moon` melissae; #497, #482): those castes' fill in the castes' bar, on the strip and on their bar, and their mark beside their row, off the map alone (on the map every bee is paint, its caste its shape). The workers wear honey, the Sun's lever. Each but the Moon's, a light fill as honey is, stands 3:1 off both sheets, and every one under the dark outline; words on Venus, Jupiter, the Moon and honey are in the dark mark (`on-honey`), on Mars and Saturn in the pale one (`on-her`), at AA. By CIEDE2000 the six caste fills are at least 20 apart (`src/ui/side-hues.test.ts`). The Almanac draws the same tokens.
 
 ### Secondary
 
@@ -231,7 +227,7 @@ Two neutrals, four warm colours for the hive (two of them the castes' alone), on
 
 ### Named Rules
 
-**The Side Rule.** On the map and the hive screen, hue means side and nothing else; the Almanac alone adds the planets' hues. Warm is the hive's: honey and paint. A cold hue is the shell's, hers alone. Hue is never used for state, emphasis or warning. Off the map a hue is still a side's: honey on the session's control, under the open screen, in honey's mark, on a cell won on the session's line and on the Almanac's 30 days, the time the hive is fed; the castes' five warm hues as their marks and fills (soldiers paint, workers honey, nurses salmon, builders umber, chandlers beeswax yellow, melissae the Moon's silver); the side's colour on the Inspector's plate; her hue on a cell lost. The Almanac draws each planet's focus time flat in that planet's own hue (`planet-<id>`), its symbol beside it; never on the map. Hue is never the only signal: every hued thing also differs in shape or mark (a caste's fill also carries its caste's mark, a shape of its own; a cell won is a bar over the line and one lost a wedge under it), and the Inspector names the side in words (`Lilith’s · depth 5`).
+**The Side Rule.** On the map and the hive screen, hue means side; the planets' hues are drawn only off the map, on the castes and in the Almanac. Warm is the hive's: honey and paint. A cold hue is the shell's, hers alone. Hue is never used for state, emphasis or warning. Off the map a hue is still a side's: honey on the session's control, under the open screen, in honey's mark, on a cell won on the session's line and on the Almanac's 30 days, the time the hive is fed; the castes' marks and fills in their planets' hues (nurses Venus's green, builders Jupiter's blue, soldiers Mars's crimson, chandlers Saturn's indigo, melissae the Moon's silver, workers honey; #497); the side's colour on the Inspector's plate; her hue on a cell lost. The Almanac draws each planet's focus time flat in that planet's own hue (`planet-<id>`), its symbol beside it; never on the map. Hue is never the only signal: every hued thing also differs in shape or mark (a caste's row also carries its caste's mark, a shape of its own, and its segment of the castes' bar its planet's symbol; a cell won is a bar over the line and one lost a wedge under it), and the Inspector names the side in words (`Lilith’s · depth 5`).
 
 **The Both Sheets Rule.** Every mark reads on the light sheet and on the dark. Text on the sheet, on honey and on her ground at every depth meets WCAG AA (4.5:1); paint stands 3:1 off the sheet, and ink 3:1 off paint and off honey; every shell's hue stands 3:1 off both sheets (`src/ui/sheet.test.ts`). By CIEDE2000 every shell's hue is at least 30 from honey and from paint and at least 20 from the sheet and the ink, on both sheets (`src/ui/side-hues.test.ts`). What lies across both sides (the selected cell's outline, a pencil ring, an edge's count, a husk's ring, the focus ring) is cased in the sheet's ground so it reads over either.
 
@@ -331,7 +327,7 @@ The key is the Grimoire: each mark is drawn once, through the map's own function
 | Vinea | Three walls, the middle one broken |
 | A reaching demon asleep | Its mark faint; in full ink awake |
 | A demon's husk | As hers, flying from the demon's cell |
-| A stopped building | The building's mark in dashed outline |
+| A stopped building | The building's mark, faint |
 | A struck cell | Two lines that follow the hexagon. Inner: the strike, with a tick where her recovery stands; past the tick the cell is falling. Outer: the hold left |
 | Magic on a cell | The inner line in dashes, after the strike's; alone on a cell deeper than the front |
 | A cell worn open | A line in honey all the way round, its class gone |
@@ -341,7 +337,7 @@ The key is the Grimoire: each mark is drawn once, through the map's own function
 | The strike of the cell the Inspector reads | An arrow across each edge struck over, into a cell of hers or out of a cell of the hive's: ink cased in the sheet, heavier for more soldiers |
 | A cell won | It turns honey from the edge it was struck across, and one ring in honey goes out |
 | A cell lost | It drains to her hue from the edge nearest her heart |
-| A building | One ink mark a kind (nursery a cradle, lodge a peaked house, armoury a barred sting, chandlery a candle, shrine ☽ with its horns to the left), with bars under it for its level, a long one for each five; a deposit's comb is three cells holding the deposit, a bar a level |
+| A building | Its planet's symbol in ink (nursery ♀, lodge ♃, armoury ♂, chandlery ♄, shrine ☽), the first thing read on its cell, with bars under it for its level, a long one for each five; a deposit's comb is three cells holding the deposit, a bar a level |
 | Pointed at | A loose pencil ring |
 | Selected | A full ink outline, cased in the sheet's ground |
 | Focused by keyboard | A heavy straight outline set off from the cell, outside the selected one |
@@ -395,8 +391,8 @@ Rows of marks and bars under three captions (`src/ui/MarkRow.tsx`, `mark-rows.cs
 **The Row Rule.** One grammar for every group. A row is five places on one line: its mark (1.125rem), its name with a small tag after it (5.5rem), a bar, its count (4.5rem) and its steps (4.75rem), in columns every row shares, so the names, the bars and the counts each read down the panel and an absent control leaves its place empty. A row says in its accessible name what its marks show, as a readout (`Soldiers · 7 · room 14 · wanted All`). A row with no bar keeps the mark's and the name's places and lays the rest out its own way. The workers' bar is their count against the ground's places; past them it is full, and the places stand in the steps' column (`37`, `8 places`). A count or a number wanted past its place takes its room from its own bar.
 
 - **A bar** is a count against its room: a faint track (ink at 13%) 0.4375rem tall, filled from the left in ink or in its caste's own fill. The Inspector's lead has the same bar.
-- **Bees** is one bar in the ink outline, a segment a caste as wide as its share, its mark and count on a slip of the sheet where they fit. A caste's fill is its own there, on its row's bar and on the strip: soldiers paint, workers honey, nurses salmon, builders umber, chandlers beeswax yellow, melissae the Moon's silver; a caste's mark is filled in the same hue.
-- **Buildings**: an entry a building, of three lines. Its own row: its map mark, its name, its level (`12 + 3`: raised, and free from its planet), its caste's place in the training queue (`1st`, or a dash out of it) with an arrow up and one down, and the next level's button with its price. Small under it, after its planet's symbol, what its caste makes in all now and with the next level, and its room (`strike 2.8/s → 3.1 · room 5 → 6`), or `stopped · she holds its cell`. The Chandlery's has one line more, the honey a second its wax takes, or why it takes none. The Shrine's says `all is 6 now` in the room's place while its caste's `All` is fewer than the room. Then its caste's row: its count against its room, a tick on the bar at the number wanted, that number or `All` as the tag, −/+. The workers' row has no tag and no steps: they are every bee not trained.
+- **Bees** is one bar in the ink outline, a segment a caste as wide as its share, its planet's symbol and its count straight on its fill where they fit (the count goes first, then the symbol). A caste's fill is its planet's hue there, on its row's bar and on the strip, the workers' honey; a caste's mark is filled in the same hue.
+- **Buildings**: an entry a building, of three lines. Its own row: its map mark, its planet's symbol, large and hung between the row's two lines (faint while stopped), its name, its level (`12 + 3`: raised, and free from its planet), its caste's place in the training queue (`1st`, or a dash out of it) with an arrow up and one down, and the next level's button with its price. Small under it what its caste makes in all now and with the next level, and its room (`strike 2.8/s → 3.1 · room 5 → 6`), or `stopped · she holds its cell`. The Chandlery's has one line more, the honey a second its wax takes, or why it takes none. The Shrine's says `all is 6 now` in the room's place while its caste's `All` is fewer than the room. Then its caste's row: its count against its room, a tick on the bar at the number wanted, that number or `All` as the tag, −/+. The workers' row has no tag and no steps: they are every bee not trained.
 - **Front**: its word beside the caption. The aim is one row of four choices. `Alarm` is its number, with her next raid small beside the name: when it comes, its husks and the wax each takes; pointed at, it rings the cells the raid would strike.
 - **Honey's mark** is a hexagon filled with honey in an ink outline, before every price in the panel; a button that cannot buy draws it empty.
 - **A row ringed** is drawn with the pencil's loop.
