@@ -199,6 +199,11 @@
  * too low to pan in nor taller than most of the screen.
  */
 @media not ((min-width: 48rem) and (min-height: 37.5rem)) {
+  /* On a phone the facts take two lines: one line more, so a demon's rule, her class of ground and both arms are never cut (#482). */
+  .frame {
+    --inspector: 11.125rem;
+  }
+
   .map {
     flex: none;
     height: auto;

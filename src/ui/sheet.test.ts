@@ -34,8 +34,8 @@ const PLANET_HUES = [['saturn'], ['jupiter'], ['mars'], ['sun'], ['venus'], ['me
 const mix = (a: string, b: string, share: number): string =>
   `#${[1, 3, 5].map((i) => Math.round(parseInt(a.slice(i, i + 2), 16) * share + parseInt(b.slice(i, i + 2), 16) * (1 - share)).toString(16).padStart(2, '0')).join('')}`;
 
-/** The castes' fills off the map (#412, mark-rows.css): soldiers paint, workers honey, nurses salmon, builders umber, chandlers beeswax yellow. */
-const CASTE_FILLS = ['paint', 'honey', 'nurse', 'builder', 'chandler'] as const;
+/** The castes' fills off the map (#412, mark-rows.css): soldiers paint, workers honey, nurses salmon, builders umber, chandlers beeswax yellow, melissae the Moon's own hue (#482). */
+const CASTE_FILLS = ['paint', 'honey', 'nurse', 'builder', 'chandler', 'planet-moon'] as const;
 
 describe('the sheet’s colours (ADR 0024; #366)', () => {
   it('declares the dance floor’s roles, each for the light sheet and the dark, and no other colour', () => {
@@ -51,7 +51,7 @@ describe('the sheet’s colours (ADR 0024; #366)', () => {
   it('fills each caste’s bar and mix segment, and its mark, with its own hue, no texture (#412)', () => {
     const rows = css('mark-rows.css').replace(/\/\*[\s\S]*?\*\//g, '');
     const marks = css('panels.css').replace(/\/\*[\s\S]*?\*\//g, '');
-    for (const [caste, mark, fill] of [['soldiers', 'soldier', 'paint'], ['workers', 'worker', 'honey'], ['nurses', 'nurse', 'nurse'], ['builders', 'builder', 'builder'], ['chandlers', 'chandler', 'chandler']] as const) {
+    for (const [caste, mark, fill] of [['soldiers', 'soldier', 'paint'], ['workers', 'worker', 'honey'], ['nurses', 'nurse', 'nurse'], ['builders', 'builder', 'builder'], ['chandlers', 'chandler', 'chandler'], ['melissae', 'melissa', 'planet-moon']] as const) {
       expect(rows, caste).toMatch(new RegExp(`\\.bar\\[data-tone='${caste}'\\] \\.fill,\\s*\\.mix-seg\\[data-caste='${caste}'\\] \\{\\s*background-color: var\\(--${fill}\\);\\s*\\}`));
       if (mark !== 'soldier') expect(marks, mark).toMatch(new RegExp(`\\.caste-mark\\[data-caste='${mark}'\\] \\{\\s*fill: var\\(--${fill}\\);\\s*\\}`));
     }
@@ -105,8 +105,8 @@ describe('the sheet’s colours (ADR 0024; #366)', () => {
       for (const fill of CASTE_FILLS) expect(contrast(on('on-honey', sheet), on(fill, sheet)), fill).toBeGreaterThanOrEqual(MARK);
     });
 
-    it('the nurses’ salmon and the chandlers’ beeswax are light fills, as honey is: words in the dark mark on them meet AA', () => {
-      for (const fill of ['nurse', 'chandler']) expect(contrast(on('on-honey', sheet), on(fill, sheet)), fill).toBeGreaterThanOrEqual(AA);
+    it('the nurses’ salmon, the chandlers’ beeswax and the melissae’s pale blue are light fills, as honey is: words in the dark mark on them meet AA', () => {
+      for (const fill of ['nurse', 'chandler', 'planet-moon']) expect(contrast(on('on-honey', sheet), on(fill, sheet)), fill).toBeGreaterThanOrEqual(AA);
     });
 
     it('the builders’ umber stands off the sheet, and the sheet’s ink off it (3:1)', () => {
@@ -114,8 +114,18 @@ describe('the sheet’s colours (ADR 0024; #366)', () => {
       expect(contrast(on('ink', sheet), on('builder', sheet))).toBeGreaterThanOrEqual(MARK);
     });
 
-    it('a tick on a kept caste’s bar, ink cased in the ground, stands 3:1 off the nurses’, the builders’ and the chandlers’ fills', () => {
-      for (const fill of ['nurse', 'builder', 'chandler']) expect(Math.max(contrast(on('ink', sheet), on(fill, sheet)), contrast(on('ground', sheet), on(fill, sheet))), fill).toBeGreaterThanOrEqual(MARK);
+    it('a tick on a kept caste’s bar, ink cased in the ground, stands 3:1 off the nurses’, the builders’, the chandlers’ and the melissae’s fills', () => {
+      for (const fill of ['nurse', 'builder', 'chandler', 'planet-moon']) expect(Math.max(contrast(on('ink', sheet), on(fill, sheet)), contrast(on('ground', sheet), on(fill, sheet))), fill).toBeGreaterThanOrEqual(MARK);
+    });
+
+    it('her classes’ grain stands off her ground at every depth (2:1), and every mark in full stands off the grain (1.5:1): it lies under them (#482)', () => {
+      const opacity = Number(/\.grain path \{[^}]*stroke-opacity: ([\d.]+);/.exec(css('map-classes.css'))![1]);
+      for (const [id, look] of LOOKS)
+        for (const ground of hers(look.hue, sheet)) {
+          const grain = mix(on('on-her', sheet), ground, opacity);
+          expect(contrast(grain, ground), `${id} ${ground}`).toBeGreaterThanOrEqual(2);
+          expect(contrast(on('on-her', sheet), grain), `${id} ${ground}`).toBeGreaterThanOrEqual(1.5);
+        }
     });
 
     it('every shell’s hue stands off the sheet (3:1), and her ground darkens with depth to her heart', () => {
@@ -146,7 +156,7 @@ describe('the sheet’s colours (ADR 0024; #366)', () => {
 });
 
 describe('no colour or face of the old look is left (ADR 0024; #366)', () => {
-  const sheets = ['style.css', 'controls.css', 'fonts.css', 'layout.css', 'strip.css', 'frame.css', 'inspector.css', 'map.css', 'beeline.css', 'map-bees.css', 'map-motion.css', 'panels.css', 'mark-rows.css', 'mark-ticks.css', 'session-view.css', 'buildings.css', 'honey.css', 'tree.css', 'session.css', 'begin.css', 'session-strip.css', 'report.css', 'almanac.css', 'almanac-marks.css', 'habits.css', 'dayview.css', 'grimoire.css'];
+  const sheets = ['style.css', 'controls.css', 'fonts.css', 'layout.css', 'strip.css', 'frame.css', 'inspector.css', 'map.css', 'beeline.css', 'map-classes.css', 'map-bees.css', 'map-motion.css', 'panels.css', 'mark-rows.css', 'mark-ticks.css', 'session-view.css', 'buildings.css', 'honey.css', 'tree.css', 'session.css', 'begin.css', 'session-strip.css', 'report.css', 'almanac.css', 'almanac-marks.css', 'habits.css', 'dayview.css', 'grimoire.css'];
 
   it('every stylesheet the page loads is one of these', () => {
     const loaded = [...readFileSync(join(import.meta.dirname, '../main.tsx'), 'utf8').matchAll(/^import '\.\/ui\/([\w-]+\.css)';$/gm)].map((m) => m[1]!);

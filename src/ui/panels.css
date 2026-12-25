@@ -89,7 +89,7 @@
   list-style: none;
 }
 
-/* A caste's map mark with an ink outline, as the map draws a bee, filled in its caste's own hue (#412), as its bar is: soldiers paint, workers honey, nurses salmon, builders umber, chandlers beeswax yellow. */
+/* A caste's map mark with an ink outline, as the map draws a bee, filled in its caste's own hue (#412), as its bar is: soldiers paint, workers honey, nurses salmon, builders umber, chandlers beeswax yellow, melissae the Moon's own hue. */
 .caste-mark {
   flex: none;
   width: 0.875rem;
@@ -114,6 +114,10 @@
 
 .caste-mark[data-caste='chandler'] {
   fill: var(--chandler);
+}
+
+.caste-mark[data-caste='melissa'] {
+  fill: var(--planet-moon);
 }
 
 /* The controls keep to the right of the row, at one small size. */

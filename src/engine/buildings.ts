@@ -4,6 +4,7 @@
  * building on the free held cell nearest the Heart; and any but the Heart
  * moves to another free held cell for nothing. Pure.
  */
+import { hasMagic } from './classes';
 import { byKey } from './front';
 import { buildingOn, levelPrice } from './levers';
 import { depthOf, HEART, heartOf } from './map';
@@ -11,8 +12,8 @@ import { gte, sub } from './num';
 import { shellOf, type Shell } from './shells';
 import { BUILDING_KINDS, type BuildingKind, type Buildings, type GameState } from './state';
 
-/** Whether `kind` has work on `shell`: the Chandlery only where she sends raids, so it is first met on Lilith (spec 09, Push back); any other everywhere. */
-export const hasWork = (shell: Shell, kind: BuildingKind): boolean => kind !== 'chandlery' || shell.raids !== null;
+/** Whether `kind` has work on `shell`: the Chandlery only where she sends raids, so it is first met on Lilith (spec 09, Push back), and the Shrine only where magic is met, from Gamaliel on; any other everywhere. */
+export const hasWork = (shell: Shell, kind: BuildingKind): boolean => (kind === 'chandlery' ? shell.raids !== null : kind === 'shrine' ? hasMagic(shell) : true);
 
 /** The buildings the hive may raise on the shell it attempts, in the panel's order. */
 export const buildingsHere = (state: Pick<GameState, 'map' | 'ladder'>): readonly BuildingKind[] => BUILDING_KINDS.filter((k) => hasWork(shellOf(state), k));

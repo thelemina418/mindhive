@@ -1,20 +1,23 @@
 /**
- * The strike across edges (spec 09, Bees, Places; The two arms; spec 04, The
- * beeline; ADR 0025): soldiers strike from a held cell into a cell of hers
- * beside it, each at what that held cell's level gives. An edge has places
- * for so many (`edgePlaces`); the soldiers past them crowd it. The aim ranks
- * the front's cells, the beeline's next cell first while it is `beeline` and
- * they can reach it. The soldiers fill the places of the first cells they
- * beat, and those left over crowd the first cell they beat together. Pure.
+ * The two arms (spec 09, Bees, Places; The two arms; spec 04, The beeline;
+ * ADRs 0025 and 0035). Soldiers strike from a held cell into a cell of hers
+ * beside it, each at what that held cell's level gives; an edge has places
+ * for so many (`edgePlaces`). Melissae work magic on any cell of hers up to
+ * two deep, so many places to a cell. A cell's ratings turn a part of each
+ * away. The aim ranks her cells for both, the beeline's first while it is
+ * `beeline`. Each arm fills the places of the first cells they beat, and
+ * those left over crowd the first cell the two beat together. Pure.
  */
 import { depthOf, distance, heartOf, neighbours, type Cell } from './map';
 import { nextOf } from './beeline';
+import { through } from './classes';
 import { edgePlaces } from './demons';
 import { byKey, frontOf } from './front';
 import { cellGives, countedOn, type Counted } from './cell-levels';
 import { crowdOn, worksAs } from './places';
 import type { Shell } from './shells';
 import type { Aim, CellLevels } from './state';
+import { TUNING } from './tuning';
 
 type Cells = Readonly<Record<string, Cell>>;
 
@@ -26,36 +29,53 @@ export interface Edge {
   readonly soldiers: number;
 }
 
-/** A cell of the front as the strike reads it: its edges the strongest first, the strike with every place taken, the strike on it now and what it recovers now. */
+/**
+ * A cell of hers as the two arms read it: its edges the strongest first
+ * (none on a cell deeper than the front), what gets through its ratings a
+ * second with every place taken (`full`), the strike and the magic getting
+ * through now, the melissae working on it, and what it recovers now.
+ */
 export interface FrontStrike {
   readonly key: string;
   readonly edges: readonly Edge[];
   readonly full: number;
   readonly strike: number;
+  readonly magic: number;
+  readonly melissae: number;
   readonly recovery: number;
 }
 
 /**
- * The strike now: every cell of the front in the aim's order (the first is
- * the cell the aim points at, `lead`), the soldiers' places along the
- * front's edges, and the soldiers no cell of it falls to, who wait at the
- * Heart (`waiting`).
+ * The two arms now: every cell of the front in the aim's order (the first is
+ * the cell the aim points at, `lead`), the deeper cells melissae reach in the
+ * same order (`deep`; none without a Shrine), the soldiers' places along the
+ * front's edges, and the soldiers and melissae no cell falls to, who wait
+ * (`waiting`, `resting`).
  */
 export interface StrikePlan {
   readonly front: readonly FrontStrike[];
+  readonly deep: readonly FrontStrike[];
   readonly lead: string | null;
   readonly places: number;
   readonly waiting: number;
+  readonly resting: number;
 }
 
-/** What the strike reads besides the ground: the level each cell counts as, the orders' aim and the beeline's cells, each soldier's strike, and each cell's recovery and its hold now. */
+/** What the arms read besides the ground: the level each cell counts as, the orders' aim and the beeline's cells, each soldier's strike and each melissa's magic (0 without a Shrine at work), and each cell's recovery and its hold now, 0 for one worn open. */
 export interface StrikeInput {
   readonly counted: Counted;
   readonly aim: Aim;
   readonly beeline: readonly string[] | null;
   readonly each: number;
+  readonly magic: number;
   readonly recovery: (key: string) => number;
   readonly hold: (key: string) => number;
+}
+
+/** The bees of the two arms at work. */
+export interface Arms {
+  readonly soldiers: number;
+  readonly melissae: number;
 }
 
 /** The strike of `soldiers` across `edges`, each soldier `each` × what its cell's level gives: the places first, the strongest edge's first, then the rest crowding every edge evenly. With the soldiers at each edge. */
@@ -70,25 +90,46 @@ function across(edges: readonly Edge[], soldiers: number, each: number): { edges
   return { edges: stood, strike: stood.reduce((n, e) => n + worksAs(e.soldiers, e.places) * e.gives, 0) * each };
 }
 
-/** A cell of the front before the soldiers are sent: its edges, none struck yet, and its strike with every place taken. */
-type FrontCell = Omit<FrontStrike, 'strike' | 'recovery'>;
+/** A cell of hers before the arms are sent: its edges, none struck yet, what gets through with every place taken, and what a soldier's strike (before its cell's level) and a melissa's magic come to there past its ratings. */
+export interface HerCell {
+  readonly key: string;
+  readonly edges: readonly Edge[];
+  readonly full: number;
+  readonly each: number;
+  readonly magic: number;
+}
 
-/** Each front cell's edges, the strongest first (ties by key), none struck yet, and its strike with every place taken. */
-function edgesOf(shell: Shell, cells: Cells, counted: Counted, front: readonly string[], each: number): FrontCell[] {
-  return front.map((key) => {
+/** What reading her cells takes: `StrikeInput` less what changes each second. */
+type Reading = Pick<StrikeInput, 'counted' | 'aim' | 'beeline' | 'each' | 'magic'>;
+
+/** Each of `keys` with its edges, the strongest first (ties by key), none struck yet, and what gets through with every place taken. */
+function edgesOf(shell: Shell, cells: Cells, { counted, each, magic }: Omit<Reading, 'aim' | 'beeline'>, keys: readonly string[]): HerCell[] {
+  return keys.map((key) => {
     const places = edgePlaces(shell, cells, key);
     const edges = neighbours(shell, key)
       .filter((n) => cells[n]?.side === 'hive')
       .map((from) => ({ from, gives: cellGives(counted(from)), places, soldiers: 0 }))
       .sort((a, b) => b.gives - a.gives || byKey(a.from, b.from));
-    return { key, edges, full: edges.reduce((n, e) => n + e.places * e.gives, 0) * each };
+    const mine = { each: each * through(shell, key, 'strike'), magic: magic * through(shell, key, 'magic') };
+    return { key, edges, full: edges.reduce((n, e) => n + e.places * e.gives, 0) * mine.each + TUNING.places.melissae * mine.magic, ...mine };
   });
+}
+
+/** Her cells past the front that melissae reach: up to `magic.deep` cells from the hive's ground, along the ground. */
+export function deepOf(shell: Shell, cells: Cells, front: readonly string[]): string[] {
+  const seen = new Set(front);
+  let edge = front;
+  for (let i = 1; i < TUNING.magic.deep; i++) {
+    edge = [...new Set(edge.flatMap((key) => neighbours(shell, key)))].filter((n) => cells[n]?.side === 'shell' && !seen.has(n));
+    for (const key of edge) seen.add(key);
+  }
+  return [...seen].slice(front.length).sort(byKey);
 }
 
 /**
  * The aim's order over `front` (spec 04, Orders; ADR
- * 0025): `wide` the cell struck hardest with every place taken, then the
- * shallowest; `heart` the nearest her heart, then the hardest struck;
+ * 0025): `wide` the cell the two arms wear hardest with every place taken, then the
+ * shallowest; `heart` the nearest her heart, then the hardest worn;
  * `deposits` (as written, not played) the nearest a deposit of hers less
  * its yield ÷ 4, then as `wide`; `beeline` the beeline's next cell (the
  * first of its cells the hive doesn't hold) first when it is on the front,
@@ -108,47 +149,101 @@ function ranked<C extends { key: string; full: number }>(shell: Shell, cells: Ce
   return [...front].sort((a, b) => pull(a.key) - pull(b.key) || by(a, b) || byKey(a.key, b.key));
 }
 
-/**
- * The strike of `soldiers` on the front of `cells` (spec 09, Where they go).
- * In the aim's order each cell of the front has its places filled, the
- * strongest edge's first, if the soldiers there beat its recovery or take it
- * outright this second; a cell they don't is passed over. Those left over,
- * the places all taken or none of theirs to fill, go together to the first
- * cell of the order they beat with whoever stands there, crowding its edges.
- * They wait only when there is none.
- */
-export const strikePlan = (shell: Shell, cells: Cells, soldiers: number, input: StrikeInput): StrikePlan => sentOver(sighted(shell, cells, input), soldiers, input);
-
-/** The front's cells as the aim ranks them, with their edges: all of a strike but where the soldiers stand, so a play that trains soldiers every second ranks them only when the ground, a level or the strike of each changes. */
-export const sighted = (shell: Shell, cells: Cells, input: StrikeInput): readonly FrontCell[] =>
-  ranked(shell, cells, edgesOf(shell, cells, input.counted, frontOf(shell, cells), input.each), input.aim, input.beeline);
-
-/** `strikePlan`, the front ranked already (`sighted`). */
-export function sentOver(order: readonly FrontCell[], soldiers: number, input: Pick<StrikeInput, 'each' | 'recovery' | 'hold'>): StrikePlan {
-  const placesAt = order.map((c) => c.edges.reduce((n, e) => n + e.places, 0));
-  const beats = (key: string, strike: number): boolean => strike > input.recovery(key) || strike >= input.hold(key);
-  let left = soldiers;
-  const sent = order.map(({ key, edges }, i): number => {
-    const n = Math.min(left, placesAt[i]!);
-    if (n < 1 || !beats(key, across(edges, n, input.each).strike)) return 0;
-    left -= n;
-    return n;
-  });
-  if (left > 0) {
-    const i = order.findIndex(({ key, edges }, at) => beats(key, across(edges, sent[at]! + left, input.each).strike));
-    if (i >= 0) {
-      sent[i]! += left;
-      left = 0;
-    }
-  }
-  const front = order.map(({ key, edges, full }, i): FrontStrike => ({ key, full, recovery: input.recovery(key), ...across(edges, sent[i]!, input.each) }));
-  return { front, lead: order[0]?.key ?? null, places: placesAt.reduce((n, p) => n + p, 0), waiting: left };
+/** Her cells as the aim ranks them: the front's, and those deeper that melissae reach, none without a Shrine at work; and the order melissae take them in. */
+export interface Sighted {
+  readonly front: readonly HerCell[];
+  readonly deep: readonly HerCell[];
+  readonly forMagic: readonly HerCell[];
 }
 
-/** The strike per second on each cell struck in `plan`, in the aim's order. */
+/**
+ * Her cells as the aim ranks them, with their edges: all of the plan but
+ * where the bees go, so a play that trains bees every second ranks them only
+ * when the ground, a level or the work of each changes. Soldiers take the
+ * front in this order; melissae take the beeline's cells in reach first, in
+ * the chain's order, while the aim is on it, then the front, then the deeper
+ * cells.
+ */
+export function sighted(shell: Shell, cells: Cells, input: Reading): Sighted {
+  const on = frontOf(shell, cells);
+  const rank = (keys: readonly string[]): HerCell[] => ranked(shell, cells, edgesOf(shell, cells, input, keys), input.aim, input.beeline);
+  const front = rank(on);
+  if (input.magic === 0) return { front, deep: [], forMagic: [] };
+  const deep = rank(deepOf(shell, cells, on));
+  const all = [...front, ...deep];
+  const chain = input.aim === 'beeline' ? (input.beeline ?? []).flatMap((key) => all.filter((c) => c.key === key)) : [];
+  return { front, deep, forMagic: [...new Set([...chain, ...all])] };
+}
+
+/**
+ * Where `soldiers` and `melissae` go on her cells (spec 09, Where they go).
+ * In the aim's order each cell of the front has its places filled, the
+ * strongest edge's first, if the soldiers there beat its recovery or take it
+ * outright this second; a cell they don't is passed over. Then melissae fill
+ * the places of each cell in their order that they beat with the strike
+ * already on it. Those left of both go together to the first cell of the
+ * front they beat with whoever is there, crowding it; where there is none,
+ * the melissae left go to the first deeper cell they beat. They wait only
+ * when there is none. A cell worn open is sent no one: the hive takes it as
+ * soon as it touches it.
+ */
+export const strikePlan = (shell: Shell, cells: Cells, arms: Arms, input: StrikeInput): StrikePlan => sentOver(sighted(shell, cells, input), arms, input);
+
+/** `strikePlan`, her cells ranked already (`sighted`). */
+export function sentOver({ front, deep, forMagic }: Sighted, arms: Arms, input: Pick<StrikeInput, 'recovery' | 'hold'>): StrikePlan {
+  const placesAt = front.map((c) => c.edges.reduce((n, e) => n + e.places, 0));
+  const beats = (key: string, worn: number): boolean => worn > input.recovery(key) || worn >= input.hold(key);
+  const open = (key: string): boolean => input.hold(key) <= 0;
+  const soldiers = new Map<string, number>();
+  const melissae = new Map<string, number>();
+  // What gets through at a cell a second, with those sent and `s` and `m` more.
+  const strikeAt = (c: HerCell, s = 0): number => across(c.edges, (soldiers.get(c.key) ?? 0) + s, c.each).strike;
+  const magicAt = (c: HerCell, m = 0): number => worksAs((melissae.get(c.key) ?? 0) + m, TUNING.places.melissae) * c.magic;
+  let left = arms.soldiers;
+  front.forEach((c, i) => {
+    const n = Math.min(left, placesAt[i]!);
+    if (n < 1 || open(c.key) || !beats(c.key, strikeAt(c, n))) return;
+    soldiers.set(c.key, n);
+    left -= n;
+  });
+  let over = arms.melissae;
+  for (const c of forMagic) {
+    const n = Math.min(over, TUNING.places.melissae);
+    if (n < 1) break;
+    if (open(c.key) || !beats(c.key, strikeAt(c) + magicAt(c, n))) continue;
+    melissae.set(c.key, n);
+    over -= n;
+  }
+  if (left > 0 || over > 0) {
+    const both = front.find((c) => !open(c.key) && beats(c.key, strikeAt(c, left) + magicAt(c, over)));
+    const alone = both === undefined && over > 0 ? deep.find((c) => !open(c.key) && beats(c.key, magicAt(c, over))) : both;
+    if (both !== undefined) {
+      soldiers.set(both.key, (soldiers.get(both.key) ?? 0) + left);
+      left = 0;
+    }
+    if (alone !== undefined) {
+      melissae.set(alone.key, (melissae.get(alone.key) ?? 0) + over);
+      over = 0;
+    }
+  }
+  const read = (c: HerCell): FrontStrike => ({
+    key: c.key,
+    full: c.full,
+    recovery: input.recovery(c.key),
+    magic: magicAt(c),
+    melissae: melissae.get(c.key) ?? 0,
+    ...across(c.edges, soldiers.get(c.key) ?? 0, c.each),
+  });
+  return { front: front.map(read), deep: deep.map(read), lead: front[0]?.key ?? null, places: placesAt.reduce((n, p) => n + p, 0), waiting: left, resting: over };
+}
+
+/** The strike getting through a second on each cell struck in `plan`, in the aim's order. */
 export const struckIn = (plan: StrikePlan): Record<string, number> => Object.fromEntries(plan.front.filter((c) => c.strike > 0).map((c) => [c.key, c.strike]));
 
-/** Where the soldiers would strike, as the pointing reads it: the orders' `aim` and the `beeline`'s cells, and the cells' levels the soldiers strike at (none raised when absent). */
+/** The magic getting through a second on each cell worked on in `plan`, the front's first, in the aim's order. */
+export const magicIn = (plan: StrikePlan): Record<string, number> => Object.fromEntries([...plan.front, ...plan.deep].filter((c) => c.magic > 0).map((c) => [c.key, c.magic]));
+
+/** Where the soldiers would strike with no Shrine: the orders' `aim` and the `beeline`'s cells, and the cells' levels the soldiers strike at (none raised when absent). */
 export interface Sights {
   readonly aim: Aim;
   readonly beeline: readonly string[] | null;
@@ -157,4 +252,4 @@ export interface Sights {
 
 /** The front cells of `cells` in the aim's order (`strikePlan`'s, every place taken): the first is the cell the aim points at. */
 export const strikeOrder = (shell: Shell, cells: Cells, { aim, beeline, levels = {} }: Sights): string[] =>
-  ranked(shell, cells, edgesOf(shell, cells, countedOn(shell, cells, levels), frontOf(shell, cells), 1), aim, beeline).map((c) => c.key);
+  sighted(shell, cells, { counted: countedOn(shell, cells, levels), aim, beeline, each: 1, magic: 0 }).front.map((c) => c.key);

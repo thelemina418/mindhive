@@ -18,6 +18,7 @@ export const MIX: readonly { caste: Caste; mark: Mark }[] = [
   { caste: 'nurses', mark: 'nurse' },
   { caste: 'builders', mark: 'builder' },
   { caste: 'chandlers', mark: 'chandler' },
+  { caste: 'melissae', mark: 'melissa' },
 ];
 
 export function MixBar({ state }: { state: GameState }) {

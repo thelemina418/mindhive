@@ -29,8 +29,8 @@ describe('formatReport', () => {
       'Achievements held, each first held at · none',
       'Ground held at each credited hour from 0 · 4 · 9 · 11 · 12',
       'Ground changed hands each credited hour (counted, not judged) · 22 · 4 · 1',
-      'Building levels raised · heart 0 · nursery 0 · lodge 0 · armoury 0 · chandlery 0',
-      'Never raised · heart · nursery · lodge · armoury · chandlery',
+      'Building levels raised · heart 0 · nursery 0 · lodge 0 · armoury 0 · chandlery 0 · shrine 0',
+      'Never raised · heart · nursery · lodge · armoury · chandlery · shrine',
       'Raised each tending · nothing · nothing · nothing · nothing',
       'Honey per second never fell to 0.',
       'No flat stretch over 3h.',
@@ -90,8 +90,8 @@ describe('formatReport', () => {
   });
 
   it('counts the building levels raised in every tending of every attempt', () => {
-    const lines = formatReport(report({ buys: [['armoury', 'nursery'], [], ['armoury'], ['heart', 'lodge', 'chandlery']] }), 0);
-    expect(lines).toContain('Building levels raised · heart 1 · nursery 1 · lodge 1 · armoury 2 · chandlery 1');
+    const lines = formatReport(report({ buys: [['armoury', 'nursery'], [], ['armoury'], ['heart', 'lodge', 'chandlery', 'shrine']] }), 0);
+    expect(lines).toContain('Building levels raised · heart 1 · nursery 1 · lodge 1 · armoury 2 · chandlery 1 · shrine 1');
     expect(lines.some((l) => l.startsWith('Never raised'))).toBe(false);
   });
 
@@ -176,8 +176,8 @@ describe('formatGrid', () => {
     ).toEqual([
       "| Seed | Propylaia falls (set by play, pinned at 1:26:11) | Lilith falls (set by play, pinned at 4:16:15) | Gamaliel falls (7:01 to 9:31) | Samael falls (11:42 to 15:51) | A'arab Zaraq falls (18:04 to 24:28) | Thagirion falls (26:34 to 35:58) | Golachab falls (38:03 to 51:30) | Gha'agsheblah falls (53:21 to 72:12) | Choronzon falls (95:51 to 129:42) | Satariel falls (121:21 to 164:12) | Ghagiel falls (153:39 to 207:54) | Thaumiel falls (191:54 to 259:39) | Shell 11 falls (its own 1.15× to 1.55× Thaumiel’s) | Shell 11’s own time ÷ Thaumiel’s (1.15× to 1.55×) | The burst, supernal own times (under the 1.35× trend from Gha’agsheblah’s) | Achievements held (credited) | First ground, into each attempt (under 10 minutes) | First deposit taken, into each attempt (within the first session) | Honey at the first tending, of the cheapest level, each attempt (covers it) | Longest flat stretch, each attempt (at most 3h) | Tendings that could afford a level, each attempt (reported; the guardrail’s at least 3 in 4) | Flicker, each attempt (none) | Farming, jelly a credited hour retaken → next, each rung (the next better) | Queen powers bought | Building levels raised | Honey/s ever 0 | Changes of hands, busiest hour after the first (counted) | Nurses at the last fall | Imported start, falls (reported) |",
       '|' + ' --- |'.repeat(30),
-      '| 0 | 1:00:00 | 4:15:00 | never | never | never | never | never | never | never | never | never | never | never | — | — | none | 0:03:54 | 0:48:00 | 3500 of 3000 | 0.8h | 4 of 4 | none | — | Fecund 0 · Viaticum 0 · Quickening 0 | heart 0 · nursery 0 · lodge 0 · armoury 0 · chandlery 0 | no | 4 | — | — |',
-      '| 4 | 1:00:00 | never ✗ | never | never | never | never | never | never | never | never | never | never | never | — | — | none | 0:03:54 | 1:12:00 ✗ | 1500 of 3000 ✗ | 0.8h | 2 of 4 | 1 ✗ | — | Fecund 0 · Viaticum 0 · Quickening 0 | heart 0 · nursery 0 · lodge 0 · armoury 0 · chandlery 0 | no | 7 | — | — |',
+      '| 0 | 1:00:00 | 4:15:00 | never | never | never | never | never | never | never | never | never | never | never | — | — | none | 0:03:54 | 0:48:00 | 3500 of 3000 | 0.8h | 4 of 4 | none | — | Fecund 0 · Viaticum 0 · Quickening 0 | heart 0 · nursery 0 · lodge 0 · armoury 0 · chandlery 0 · shrine 0 | no | 4 | — | — |',
+      '| 4 | 1:00:00 | never ✗ | never | never | never | never | never | never | never | never | never | never | never | — | — | none | 0:03:54 | 1:12:00 ✗ | 1500 of 3000 ✗ | 0.8h | 2 of 4 | 1 ✗ | — | Fecund 0 · Viaticum 0 · Quickening 0 | heart 0 · nursery 0 · lodge 0 · armoury 0 · chandlery 0 · shrine 0 | no | 7 | — | — |',
     ]);
   });
 });

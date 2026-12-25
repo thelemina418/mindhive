@@ -59,7 +59,7 @@ describe('version 37 of the save: the hive started afresh on the seven levers (s
     expect(loaded.combs).toEqual({});
     expect(loaded.buildings).toEqual(initialState().buildings);
     // Fecund and Viaticum at 1: 12 × 1.5 bees, every one a worker, and 160 + 500 honey.
-    expect(bees(loaded)).toEqual({ total: 18, workers: 18, nurses: 0, builders: 0, soldiers: 0, chandlers: 0 });
+    expect(bees(loaded)).toEqual({ total: 18, workers: 18, nurses: 0, builders: 0, soldiers: 0, chandlers: 0, melissae: 0 });
     expect(loaded.honey).toEqual(D(660));
     expect(loaded.hive).toMatchObject({ played: 0, cellsTaken: 0 });
   });

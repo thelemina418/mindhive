@@ -9,7 +9,7 @@
  * Data only: each shell carries hers (`shells.ts`). The rebalance (#308)
  * re-derives the holds against them.
  */
-import { drawn, sites, type Formation } from './formation';
+import { drawn, regions, sites, type Formation } from './formation';
 import type { NamedShellId } from './shells';
 
 /**
@@ -57,7 +57,11 @@ export const FORMATIONS: Readonly<Record<NamedShellId, Formation>> = {
     deposits: { '3,-3': 4, '1,2': 4, '6,-1': 8, '4,3': 4, '10,-2': 4, '9,1': 8, '12,-1': 4 },
     demons: sites({ '6,0': 'buer', '8,0': 'malphas', '10,0': 'bael', '11,-1': 'buer' }),
   },
-  /** The bowl turned over, spilling: two arches nested over a rim two cells wide, a gap between them and the bowl's hollow under the inner one; three drips fall from the rim, her heart in the drop at the end of the long middle one, two cells wide. */
+  /**
+   * The bowl turned over, spilling: two arches nested over a rim two cells wide, a gap between them and the bowl's hollow under the inner one; three drips fall from the rim, her heart in the drop at the end of the long middle one, two cells wide.
+   * Her regions (#482): the rim beside the Heart, the hollow and the head of the middle drip Plain; the arch above Stone and the arch below Veiled, so either arm opens a way out of the rim;
+   * then the long drip Veiled across both its lanes, and Stone across both before her heart, so neither arm walks it alone.
+   */
   gamaliel: {
     ...drawn([
       '. . . . . o o o o',
@@ -73,6 +77,21 @@ export const FORMATIONS: Readonly<Record<NamedShellId, Formation>> = {
       '. . o o . . . o o o o o',
       ' . . . o o o o o o',
       '. . . . . o o o o',
+    ]),
+    classes: regions([
+      '. . . . . s s s s',
+      ' . . . s s s s s s',
+      '. . s s . . . s s s s s',
+      ' . o o . o o o s s',
+      '. o o . o o . o o',
+      ' o o . o o . . o o v v v s s s',
+      'H o . o o . . o o v v v s s @ s',
+      ' o o . o o . . o o . . . . s s',
+      '. o o . o o . o o',
+      ' . o o . o o o v v',
+      '. . v v . . . v v v v v',
+      ' . . . v v v v v v',
+      '. . . . . v v v v',
     ]),
     // Her demon sites, a draft for the author (#454): the first Aeon's 6, then the 12 after them.
     demons: sites({ '7,-5': 'malphas', '3,5': 'buer', '9,0': 'bael', '11,-1': 'vepar', '12,0': 'buer', '9,4': 'vepar',

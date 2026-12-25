@@ -80,7 +80,7 @@ describe('the planet row (spec 07, UI)', () => {
     expect(app.root.querySelector<HTMLElement>('.inspector .meter i')!.style.width).toBe('66.7%');
     row(app.root)!.querySelectorAll<HTMLButtonElement>('button.planet')[6]!.click();
     app.draw();
-    // ☽ has no building yet: nothing to give levels to.
+    // ☽’s building comes on Gamaliel, and is named nowhere before her.
     expect(inspector(app.root)).toEqual(['Moon · level 3 · habit Writing', 'To level 4 · 4.5 / 5 h']);
     // A planet offers nothing to do: the Inspector's cell actions stay off it.
     expect(app.root.querySelector('.inspector-actions')).toBeNull();

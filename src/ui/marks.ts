@@ -46,7 +46,7 @@ export function counts(state: GameState): Map<string, Record<Caste, number>> {
   const out = new Map<string, Record<Caste, number>>();
   const all: Record<string, Partial<Record<Caste, number>>> = {};
   for (const [key, p] of Object.entries(posts(state))) {
-    all[key] = { worker: Math.floor(p.workers), builder: Math.floor(p.builders), soldier: Math.floor(p.soldiers), nurse: Math.floor(p.nurses), chandler: Math.floor(p.chandlers) };
+    all[key] = { worker: Math.floor(p.workers), builder: Math.floor(p.builders), soldier: Math.floor(p.soldiers), nurse: Math.floor(p.nurses), chandler: Math.floor(p.chandlers), melissa: Math.floor(p.melissae) };
   }
   for (const key of Object.keys(all).sort()) out.set(key, { ...NO_BEES, ...all[key] });
   return out;

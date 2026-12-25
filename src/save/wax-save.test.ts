@@ -31,7 +31,7 @@ const changed = (change: (state: Record<string, any>) => void): string => {
 describe('version 39 of the save: her raids, and chandlers’ wax (spec 09, Push back; #479)', () => {
   it('is a real version 38 save, wax on its scaffolds and a husk on its way', () => {
     expect(JSON.parse(TEXT).version).toBe(38);
-    expect(SAVE_VERSION).toBe(39);
+    expect(SAVE_VERSION).toBeGreaterThanOrEqual(39);
     expect(before.orders.keep).toBe(2);
     expect(before.walls['9,-1']).toEqual({ wax: 200, scaffolds: 2 });
     expect(before.husks.flying).toHaveLength(1);
@@ -62,7 +62,7 @@ describe('version 39 of the save: her raids, and chandlers’ wax (spec 09, Push
     expect(s.buildings.chandlery).toEqual({ level: 0, cell: null });
     expect(bees(s).chandlers).toBe(0);
     const { keep: _, ...orders } = before.orders;
-    expect(s.orders).toEqual({ ...orders, wants: { ...orders.wants, chandlers: 'all' } });
+    expect(s.orders).toEqual({ ...orders, wants: { ...orders.wants, chandlers: 'all', melissae: 'all' } });
   });
 
   it('counts the honey its scaffolds took as honey that went to wax, in the hive and in the session’s start', () => {

@@ -124,8 +124,8 @@ describe('swarm by hand (spec 06, Swarm)', () => {
     expect(s.levels).not.toEqual({});
     const b = swarmAt(s);
     expect(b.ladder.shell).toBe('gamaliel');
-    // Back to the 160 every attempt starts with (#340).
-    expect(b.honey).toEqual(D(160));
+    // Back to what every attempt on Gamaliel starts with (#482).
+    expect(b.honey).toEqual(D(780));
     expect(b.buildings).toEqual(initialState().buildings);
     // The four cells every attempt begins on, and Regnum's one since Lilith has fallen (spec 06, Virtues).
     expect(b.regnum).toHaveLength(1);
@@ -147,7 +147,7 @@ describe('swarm by hand (spec 06, Swarm)', () => {
     expect(b.deeds).toEqual(s.deeds);
     // What is wanted and the training queue are kept (spec 09, The training queue); the beeline is cleared, and the aim goes back to the one it was drawn over.
     expect(s.orders).toMatchObject({ aim: 'beeline', beeline: { was: 'heart' } });
-    expect(b.orders).toEqual({ ...DEFAULT_ORDERS, queue: ['nurses', 'soldiers'], wants: { nurses: 'all', builders: 'all', soldiers: 3, chandlers: 'all' }, aim: 'heart', beeline: null });
+    expect(b.orders).toEqual({ ...DEFAULT_ORDERS, queue: ['nurses', 'soldiers'], wants: { nurses: 'all', builders: 'all', soldiers: 3, chandlers: 'all', melissae: 'all' }, aim: 'heart', beeline: null });
   });
 });
 

@@ -22,6 +22,9 @@ const firstTended = (): GameState => fellFrom(lastCell('propylaia'));
 /** `tended()` with `jelly` royal jelly: a store many defeats would bring, which no cheap play reaches. */
 const withJelly = (jelly: number): GameState => ({ ...tended(), jelly: D(jelly) });
 
+/** `withJelly(1000)` with Gamaliel the shell chosen, so the next attempt is on her and not on the shell past her. */
+const marked = (): GameState => acted(withJelly(1000), { type: 'scout', shell: 'gamaliel', at: AT });
+
 /** `s` swarmed by hand to the shell scouted: a fresh Gamaliel from `tended()`. */
 const swarmed = (s: GameState): GameState => acted(s, { type: 'swarm', at: AT });
 
@@ -84,17 +87,17 @@ describe('the threshold’s powers (spec 06, Redeemed spheres, The threshold’s
 });
 
 describe('the next attempt with Queen powers (spec 06, Between shells)', () => {
-  it('starts the brood ×1.5 a level of Fecund: 18 bees on the first frame, all workers, not 12', () => {
-    // 12 × 1.5 = 18, 12 × 1.5² = 27.
-    expect(bees(leftWith())).toMatchObject({ total: 12, workers: 12 });
-    expect(bees(leftWith('fecund'))).toMatchObject({ total: 18, workers: 18 });
-    expect(bees(leftWith('fecund', 'fecund')).total).toBe(27);
+  it('starts the brood ×1.5 a level of Fecund: 54 bees on Gamaliel’s first frame, all workers, not 36', () => {
+    // 36 × 1.5 = 54, 36 × 1.5² = 81.
+    expect(bees(leftWith())).toMatchObject({ total: 36, workers: 36 });
+    expect(bees(leftWith('fecund'))).toMatchObject({ total: 54, workers: 54 });
+    expect(bees(leftWith('fecund', 'fecund')).total).toBe(81);
   });
 
-  it('starts with 500 honey a level of Viaticum, beside the 160 every attempt starts with', () => {
-    expect(leftWith().honey.toNumber()).toBe(160);
-    // 160 + 2 × 500.
-    expect(leftWith('viaticum', 'viaticum').honey.toNumber()).toBe(1160);
+  it('starts with 500 honey a level of Viaticum, beside the 780 an attempt on Gamaliel starts with', () => {
+    expect(leftWith().honey.toNumber()).toBe(780);
+    // 780 + 2 × 500.
+    expect(leftWith('viaticum', 'viaticum').honey.toNumber()).toBe(1780);
   });
 
   it('hatches ×1.25 a level of Quickening at once, mid-attempt, from the first minute played', () => {
@@ -118,8 +121,8 @@ describe('the next attempt with Queen powers (spec 06, Between shells)', () => {
     const left = leftWith('fecund', 'viaticum');
     const next = swarmed(left);
     expect(next.queen).toEqual(left.queen);
-    expect(bees(next).total).toBe(18);
-    expect(next.honey.toNumber()).toBe(660);
+    expect(bees(next).total).toBe(54);
+    expect(next.honey.toNumber()).toBe(1280);
   });
 });
 
@@ -141,7 +144,7 @@ describe('the Queen powers’ readout (spec 06, Pure readouts)', () => {
   });
 
   it('reads as `after` what the attempt then starts with', () => {
-    const b = withJelly(1000);
+    const b = marked();
     const after = (power: QueenPower) => queenReadout(acted(b, { type: 'buyPower', power, at: AT })).find((r) => r.power === power)!.after;
     const left = (power: QueenPower) => swarmed(acted(b, { type: 'buyPower', power, at: AT }, { type: 'buyPower', power, at: AT }));
     // Two levels each: the readout after the first names the second's start.
@@ -152,13 +155,13 @@ describe('the Queen powers’ readout (spec 06, Pure readouts)', () => {
 });
 
 describe('the Viaticum readout (spec 06, Pure readouts)', () => {
-  it('reads as `after` the honey the attempt then starts with, the 160 included', () => {
-    const b = withJelly(1000);
+  it('reads as `after` the honey the attempt then starts with, the attempt’s own included', () => {
+    const b = marked();
     const row = queenReadout(acted(b, { type: 'buyPower', power: 'viaticum', at: AT })).find((r) => r.power === 'viaticum')!;
     const left = swarmed(acted(b, { type: 'buyPower', power: 'viaticum', at: AT }, { type: 'buyPower', power: 'viaticum', at: AT }));
-    // One level held: 160 + 500 now, 160 + 2 × 500 with the next, as the attempt after two levels starts.
-    expect(left.honey.toNumber()).toBe(1160);
-    expect([row.before, row.after]).toEqual([660, 1160]);
+    // One level held: 780 + 500 now, 780 + 2 × 500 with the next, as the attempt after two levels starts.
+    expect(left.honey.toNumber()).toBe(1780);
+    expect([row.before, row.after]).toEqual([1280, 1780]);
   });
 });
 

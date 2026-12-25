@@ -67,12 +67,12 @@ describe('the shells\' demons in the Inspector', () => {
     const s = initialState(5, 'golachab');
     const halphas = first(s, 'halphas');
     const [head] = inspectorLines(s, halphas);
-    expect(head).toMatch(/^Halphas · demon · Golachab’s · depth \d+ · asleep · wakes within 3 · husks at the front’s cell nearest it, every 2× her heart’s$/);
+    expect(head).toMatch(/^Halphas · demon · Golachab’s · depth \d+ · asleep · wakes within 3 · Plain · turns nothing · husks at the front’s cell nearest it, every 2× her heart’s$/);
     const focalor = first(s, 'focalor');
     expect(inspectorLines(s, focalor)[0]).toMatch(/the levels of the hive’s cells within 2 count ×0\.5$/);
     // Awake once the front comes within three cells of it.
     const near = alsoHeld(s, neighbours(shellById('golachab'), halphas)[0]!);
-    expect(inspectorLines(near, halphas)[0]).toMatch(/· awake · husks at/);
+    expect(inspectorLines(near, halphas)[0]).toMatch(/· awake · Plain · turns nothing · husks at/);
   });
 
   it('gives the rule a line of its own on the card, apart from the line that is cut short (#471)', () => {

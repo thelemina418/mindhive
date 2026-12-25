@@ -33,7 +33,7 @@ describe('posts (spec 09, Bees, Places)', () => {
     // 40 bees: 16 soldiers, 24 workers.
     // Held: 0,0 1,0 1,-1 (×1, level 0), 0,1 under the armoury, and 2,0 (×8), 2,-1 (×4), 1,1 (×4).
     const s = holding({ '2,0': 8, '2,-1': 4, '1,1': 4 }, 40.5, 16);
-    expect(bees(s)).toEqual({ total: 40, workers: 24, builders: 0, soldiers: 16, nurses: 0, chandlers: 0 });
+    expect(bees(s)).toEqual({ total: 40, workers: 24, builders: 0, soldiers: 16, nurses: 0, chandlers: 0, melissae: 0 });
     const p = posts(s);
     expect(p['2,0']).toMatchObject({ workers: 4 });
     // The two ×4 cells, both at depth 2, by key: "1,1" before "2,-1".
@@ -59,10 +59,10 @@ describe('posts (spec 09, Bees, Places)', () => {
     // takes its 4: from 1,-1 into 2,-2 and 2,-1 (8), from 1,0 into 2,-1, 2,0 and 1,1 (12), from 0,1 into 1,1 and 0,2 (8).
     // 372 workers: 4 in the places of each of the three cells with no building, the 360 left crowding them, 120 to each.
     const p = posts(holding({}, 400, 28));
-    expect(p['1,-1']).toEqual({ workers: 124, chandlers: 0, builders: 0, soldiers: 8, nurses: 0 });
-    expect(p['1,0']).toEqual({ workers: 124, chandlers: 0, builders: 0, soldiers: 12, nurses: 0 });
-    expect(p['0,1']).toEqual({ workers: 0, chandlers: 0, builders: 0, soldiers: 8, nurses: 0 });
-    expect(p['0,0']).toEqual({ workers: 124, chandlers: 0, builders: 0, soldiers: 0, nurses: 0 });
+    expect(p['1,-1']).toEqual({ workers: 124, chandlers: 0, builders: 0, soldiers: 8, nurses: 0, melissae: 0 });
+    expect(p['1,0']).toEqual({ workers: 124, chandlers: 0, builders: 0, soldiers: 12, nurses: 0, melissae: 0 });
+    expect(p['0,1']).toEqual({ workers: 0, chandlers: 0, builders: 0, soldiers: 8, nurses: 0, melissae: 0 });
+    expect(p['0,0']).toEqual({ workers: 124, chandlers: 0, builders: 0, soldiers: 0, nurses: 0, melissae: 0 });
   });
 
   it('posts the soldiers left over, who can beat no other cell, to crowd the edges of the first', () => {

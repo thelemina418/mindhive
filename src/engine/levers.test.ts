@@ -1,16 +1,22 @@
 /** The levers (spec 09, Buildings; The panel): what a level gives, the free ones of a planet's practice, and that what a row promises is what the next second makes. */
 import { describe, expect, it } from 'vitest';
-import { advance, bees, BUILDING_KINDS, cellWork, buildersNow, buildingOf, hatchingNow, leverOf, leverReadout, strikes, TRAINED, trainerOf, TUNING, workingNow, type BuildingKind, type GameState, type Planet } from './engine';
+import { advance, bees, BUILDING_KINDS, cellWork, buildersNow, buildingOf, hatchingNow, leverOf, leverReadout, magics, initialState, strikes, TRAINED, trainerOf, TUNING, workingNow, type BuildingKind, type ByCaste, type GameState, type Planet } from './engine';
 import { PLANETS } from './planets';
 import { D } from './num';
 import { acted, habited } from './cadence.test-helper';
 import { alsoHeld, broodOf, raised, trained } from './ground.test-helper';
 
-/** A hive in focus with room to spare: 60 bees of whom the most a level 3 building trains (9) are nurses, builders and soldiers, on its first ground and three cells more. */
-function hive(levels: Partial<Record<BuildingKind, number>> = {}): GameState {
+/** A hive in focus with room to spare: 60 bees of whom the most a level 3 building trains (9) are nurses, builders and soldiers, on its first ground and three cells more. On Gamaliel for the Shrine, on Lilith for the rest. */
+function hive(levels: Partial<Record<BuildingKind, number>> = {}, kind?: BuildingKind): GameState {
+  if (kind === 'shrine') return magical(raised(alsoHeld({ ...gamaliel(), hive: { ...gamaliel().hive, ...broodOf(60) } }, ...RIM), { nursery: 3, armoury: 3, shrine: 3, ...levels }), { nurses: 5, soldiers: 5, melissae: 5 });
   const s = alsoHeld({ ...habited(), hive: { ...habited().hive, ...broodOf(60) } }, '2,0', '1,1', '2,-1');
   return { ...trained(raised(s, { nursery: 3, lodge: 3, armoury: 3, chandlery: 3, ...levels }), { nurses: 5, builders: 5, soldiers: 5, chandlers: 5 }), honey: D(1e9) };
 }
+
+/** `habited()` on Gamaliel, where magic is met, and her rim past the first cells. */
+const gamaliel = (): GameState => ({ ...initialState(5, 'gamaliel'), habits: habited().habits, clock: 0 });
+const RIM = ['2,-1', '1,1', '2,-2', '0,2'];
+const magical = (s: GameState, castes: Partial<ByCaste>): GameState => ({ ...trained(s, castes), honey: D(1e9) });
 
 const row = (s: GameState, kind: BuildingKind) => leverReadout(s).find((r) => r.kind === kind)!;
 
@@ -31,10 +37,13 @@ const PLAYED: Readonly<Record<BuildingKind, (s: GameState) => number>> = {
   // What the front's cells lose, with nothing of theirs recovered while they are struck past it.
   armoury: (s) => Object.values(strikes(s)).reduce((n, x) => n + x, 0),
   chandlery: (s) => advance(s, 1, 'focus').hive.tally.waxLaid - s.hive.tally.waxLaid,
+  shrine: (s) => Object.values(magics(s)).reduce((n, x) => n + x, 0),
 };
 
 /** The same ground with every caste far past its places and its cells high: 6,000 bees, a third of them workers crowding eight cells, 1,500 builders six and 1,500 soldiers one cell's edges, over cells at levels 9 to 14. */
-function crowded(): GameState {
+function crowded(_levels?: object, kind?: BuildingKind): GameState {
+  // A front of hers with work for no more than a dozen melissae, all of them on Gamaliel's rim.
+  if (kind === 'shrine') return magical(raised(alsoHeld({ ...gamaliel(), hive: { ...gamaliel().hive, ...broodOf(6000) } }, ...RIM), { armoury: 21, shrine: 2 }), { soldiers: 1500, melissae: 6 });
   const s = alsoHeld({ ...habited(), hive: { ...habited().hive, ...broodOf(6000) } }, '2,0', '1,1', '2,-1', '0,2', '2,-2');
   const at = Object.keys(s.map.cells).filter((k) => s.map.cells[k]!.side === 'hive');
   return { ...trained(raised(s, { nursery: 21, lodge: 21, armoury: 21, chandlery: 1, heart: 6 }), { nurses: 900, builders: 1500, soldiers: 1500, chandlers: 5 }), honey: D(1e30), levels: Object.fromEntries(at.map((k, i) => [k, { level: 9 + (i % 6), work: 0 }])) };
@@ -43,7 +52,7 @@ function crowded(): GameState {
 describe('the gain a row promises is the gain made (spec 09, The panel)', () => {
   for (const [name, hiveOf] of [['with room to spare', hive], ['crowded, on high cells (#476)', crowded]] as const) for (const kind of BUILDING_KINDS) {
     it(`${name} · ${kind}: now, and with its next level raised and staffed`, () => {
-      const s = hiveOf();
+      const s = hiveOf({}, kind);
       const read = row(s, kind);
       expect(read.now).toBeGreaterThan(0);
       const same = (played: number, said: number) => expect(played / said).toBeCloseTo(1, 7);
@@ -75,7 +84,7 @@ describe('a level (spec 09, Starting numbers)', () => {
   it('a worker’s honey grows ×1.155 a level of the Heart, and any other caste’s work ×1.08 a level of its building', () => {
     const each = (s: GameState, kind: BuildingKind): number => workingNow(s)[kind].each;
     for (const kind of BUILDING_KINDS) {
-      const s = hive();
+      const s = hive({}, kind);
       const by = kind === 'heart' ? 1.155 : 1.08;
       expect(each(raised(s, { [kind]: 1 }), kind) / each(s, kind), kind).toBeCloseTo(by, 9);
     }
@@ -138,13 +147,14 @@ describe('free levels (spec 09, Buildings)', () => {
 });
 
 describe('the table of levers (ADR 0033)', () => {
-  it('has a row for each planet, those of ☽ ☿ empty until they are built', () => {
-    expect(Object.fromEntries(PLANETS.map((p) => [p, buildingOf(p)]))).toEqual({ Sun: 'heart', Venus: 'nursery', Jupiter: 'lodge', Mars: 'armoury', Saturn: 'chandlery', Moon: null, Mercury: null });
-    expect(TRAINED.map(trainerOf)).toEqual(['nursery', 'lodge', 'armoury', 'chandlery']);
+  it('has a row for each planet, that of ☿ empty until it is built', () => {
+    expect(Object.fromEntries(PLANETS.map((p) => [p, buildingOf(p)]))).toEqual({ Sun: 'heart', Venus: 'nursery', Jupiter: 'lodge', Mars: 'armoury', Saturn: 'chandlery', Moon: 'shrine', Mercury: null });
+    expect(TRAINED.map(trainerOf)).toEqual(['nursery', 'lodge', 'armoury', 'chandlery', 'shrine']);
   });
 
   it('shows a row for each building the hive may raise and no other', () => {
-    expect(leverReadout(habited()).map((r) => r.kind)).toEqual([...BUILDING_KINDS]);
+    expect(leverReadout(habited()).map((r) => r.kind)).toEqual(BUILDING_KINDS.filter((k) => k !== 'shrine'));
+    expect(leverReadout(gamaliel()).map((r) => r.kind)).toEqual([...BUILDING_KINDS]);
   });
 });
 
@@ -157,7 +167,7 @@ describe('a caste’s work before its building stands', () => {
     }
     expect(buildersNow(s)).toEqual([]);
     expect(hatchingNow(s)).toBe(hatchingNow(s, 0));
-    expect(bees(s)).toEqual({ total: 36, workers: 36, nurses: 0, builders: 0, soldiers: 0, chandlers: 0 });
+    expect(bees(s)).toEqual({ total: 36, workers: 36, nurses: 0, builders: 0, soldiers: 0, chandlers: 0, melissae: 0 });
   });
 
   it('makes what the row read once the bees it named are trained, two minutes on (#477)', () => {

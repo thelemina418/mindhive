@@ -8,8 +8,8 @@ import { depthOf, HEART, type Cell } from './map';
 import { shellOf, type Shell } from './shells';
 import { beelineInEffect } from './beeline';
 import { byKey, shellRecovery } from './front';
-import { strikePlan, struckIn, type StrikePlan } from './strike';
-import { workingNow, type Workings } from './levers';
+import { magicIn, strikePlan, struckIn, type StrikePlan } from './strike';
+import { stopped, workingNow, type Workings } from './levers';
 import { alarmOf, huskTakes, laid, layingOn, raidsOf, struckable, waxPrice, type Laid, type Laying } from './husks';
 import { atWork, bees } from './training';
 import { workerPlaces } from './places';
@@ -27,13 +27,14 @@ import type { Buildings, Combs, GameState, Queen, Vows } from './state';
 
 export type { Bees } from './training';
 
-/** Bees posted on one cell, those crowding it among them: workers harvesting there, builders raising it, chandlers laying wax on it or idle (at the Heart), soldiers striking from it or waiting (at the Heart), and (at the Heart only) the nurses. */
+/** Bees posted on one cell, those crowding it among them: workers harvesting there, builders raising it, chandlers laying wax on it or idle (at the Heart), soldiers striking from it or waiting (at the Heart), melissae at the Shrine, and (at the Heart only) the nurses. */
 export interface Post {
   readonly workers: number;
   readonly chandlers: number;
   readonly builders: number;
   readonly soldiers: number;
   readonly nurses: number;
+  readonly melissae: number;
 }
 
 export { bees };
@@ -41,21 +42,25 @@ export { bees };
 /** Each soldier's strike per second, before what its cell's level gives: its lever's, × Triplex's. */
 export const strikePerSoldier = (state: DeedsOf, works: Workings): number => works.armoury.each * achievementFactor(state, 'strike');
 
+/** Each melissa's magic per second, before a cell's rating: its lever's, and none while the Shrine is unraised or stopped. */
+export const magicPerMelissa = (works: Workings): number => (works.shrine.level > 0 && works.shrine.stands ? works.shrine.each : 0);
+
 /** The bees of each trained caste at work now: none of one whose building is stopped. */
 const working = (state: GameState, works: Workings) => atWork(state.hive.trained, works);
 
-/** The strike now (`strikePlan`): the hive's soldiers on the front, at the levels of its ground and the strike their armoury gives them, and her recovery as the vows and Apertum leave it. */
+/** The two arms now (`strikePlan`): the hive's soldiers on the front, at the levels of its ground and the strike their armoury gives them, its melissae up to two deep, and her recovery as the vows and Apertum leave it. */
 export function strikePlanOf(state: GameState): StrikePlan {
   const works = workingNow(state);
   const shell = shellOf(state);
   const cells = state.map.cells;
   const vows = state.vows;
   const expansion = achievementFactor(state, 'expansion');
-  return strikePlan(shell, cells, working(state, works).soldiers, {
+  return strikePlan(shell, cells, working(state, works), {
     counted: countedOn(shell, cells, state.levels),
     aim: state.orders.aim,
     beeline: beelineInEffect(state)?.cells ?? null,
     each: strikePerSoldier(state, works),
+    magic: magicPerMelissa(works),
     recovery: (key) => shellRecovery(shell, cells, key, vows, expansion),
     hold: (key) => cells[key]!.hold.toNumber(),
   });
@@ -63,6 +68,12 @@ export function strikePlanOf(state: GameState): StrikePlan {
 
 /** The soldiers' strike per second on each cell they strike now, in the aim's order. */
 export const strikes = (state: GameState): Record<string, number> => struckIn(strikePlanOf(state));
+
+/** The melissae's magic getting through per second on each cell they work on now, the front's first, in the aim's order. */
+export const magics = (state: GameState): Record<string, number> => magicIn(strikePlanOf(state));
+
+/** Whether her cell `key` is open: worn to nothing before the hive touched it, recovering nothing, and taken as soon as it does (spec 09, The two arms). */
+export const isOpen = (state: Pick<GameState, 'map'>, key: string): boolean => state.map.cells[key]?.side === 'shell' && state.map.cells[key]!.hold.lte(0);
 
 /** A shell cell's recovery per second now: a share of its full hold, × a Buer's beside it, under the vows the attempt is bound to, ÷ Apertum's. */
 export const shellRecoveryOn = (state: GameState, key: string): number => shellRecovery(shellOf(state), state.map.cells, key, state.vows, achievementFactor(state, 'expansion'));
@@ -159,14 +170,14 @@ function shared(n: number, weights: readonly number[]): number[] {
  * (`layingNow`), those with none to lay at the Heart; workers in their
  * places and crowding the richest cells (`workersOn`); builders on the cells they raise, those crowding
  * among them (`builderPosts`), any of a stopped lodge at the Heart; nurses at
- * the Heart; soldiers on the held cells they strike across each edge from,
+ * the Heart; melissae at the Shrine; soldiers on the held cells they strike across each edge from,
  * and soldiers with nothing to strike at the Heart. Cells with no one posted
  * are left out.
  */
 export function posts(state: GameState): Readonly<Record<string, Post>> {
   const out: Record<string, Post> = {};
-  const post = (key: string): Post => out[key] ?? { workers: 0, chandlers: 0, builders: 0, soldiers: 0, nurses: 0 };
-  const { builders, soldiers, nurses, chandlers } = bees(state);
+  const post = (key: string): Post => out[key] ?? { workers: 0, chandlers: 0, builders: 0, soldiers: 0, nurses: 0, melissae: 0 };
+  const { builders, soldiers, nurses, chandlers, melissae } = bees(state);
   const laying = layingNow(state);
   for (const { key, chandlers: n } of laying) out[key] = { ...post(key), chandlers: n };
   const resting = chandlers - laying.reduce((n, l) => n + l.chandlers, 0);
@@ -179,6 +190,10 @@ export function posts(state: GameState): Readonly<Record<string, Post>> {
   const idle = builders - building.reduce((n, p) => n + p.builders, 0);
   if (idle > 0) out[HEART] = { ...post(HEART), builders: post(HEART).builders + idle };
   if (nurses > 0) out[HEART] = { ...post(HEART), nurses };
+  // Melissae work from the Shrine and never stand on the front; those of a stopped one wait at the Heart.
+  const { cell: shrine } = state.buildings.shrine;
+  const from = shrine !== null && !stopped(state, 'shrine') ? shrine : HEART;
+  if (melissae > 0) out[from] = { ...post(from), melissae };
   const plan = strikePlanOf(state);
   let striking = 0;
   for (const c of plan.front) {

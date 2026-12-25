@@ -7,7 +7,8 @@
  * glides back (`viewport.ts`, `mapNavigation.ts`). The view is never saved,
  * and a drag never counts as a click on a cell.
  * The hive's cells are flat honey, its Heart the one
- * painted cell; her ground her hue, darker with depth (`sigils.ts`). What
+ * painted cell; her ground her hue, darker with depth (`sigils.ts`), her
+ * classes of ground a grain in it (`classArt.tsx`). What
  * each cell reads is worked out once a frame (`mapReading.ts`) and drawn by
  * `CellMarks` (what stands on a cell), `FrontMarks` (what lies across
  * cells) and the bee marks (`marks.ts`). Nothing is written over a cell but
@@ -36,7 +37,8 @@
  * `MapFlourish`); as a bee hatches it rises out of the Heart (`NextBee.tsx`).
  * Nothing else moves, and under reduced motion nothing does.
  * Cells and marks carry data attributes (`data-cell`, `data-struck` on a
- * cell the hive strikes now, `data-falling`, `data-level`, `data-front`
+ * cell the hive strikes now, `data-magic` on one its melissae work on,
+ * `data-open` on one worn open, `data-class` for her class of ground, `data-falling`, `data-level`, `data-front`
  * on the hive's cells of the front;
  * `data-mark`, `data-post`, `data-at`, `data-x`, `data-y`) for
  * `npm run measure -- --record` and the tests.
@@ -49,6 +51,7 @@ import { beelineReadout, depthOf, HEART, heartOf, mapCells, shellOf, showsBeelin
 import { Arrows, strikesAt } from './Arrows';
 import { workOf, type Work } from './work';
 import { BeeMarks } from './BeeMarks';
+import { ClassGrain } from './classArt';
 import { CellMarks } from './CellMarks';
 import { flourish, type Flourishes } from './flourish';
 import { BeelineLine, ChangeRing, Focused, PencilRing } from './frontArt';
@@ -182,10 +185,12 @@ export function ShellMap({ state, selected, wall, onCell = (key) => (selected.va
             const cell = cells[p.key];
             if (!cell) return null;
             const held = cell.side === 'hive';
+            const c = reading.cells.get(p.key);
             return (
               <g key={p.key} transform={place(p.key)}>
                 <g class={held ? (p.key === HEART ? 'ground comb painted' : 'ground comb') : 'ground mass'}>
                   <polygon points={MASS} style={held ? undefined : { fill: fill(p.key) }} />
+                  {c?.ground && <ClassGrain ground={c.ground} under={p.key === heart ? 'heart' : c.demon !== null || c.reliquary !== null ? 'mark' : null} fill={fill(p.key)} />}
                   <polygon class="seam" points={SEAM} />
                 </g>
               </g>
@@ -205,6 +210,9 @@ export function ShellMap({ state, selected, wall, onCell = (key) => (selected.va
               key={p.key}
               data-cell={p.key}
               data-struck={c.strike > 0 ? 'true' : undefined}
+              data-magic={c.magic > 0 ? 'true' : undefined}
+              data-open={c.open || undefined}
+              data-class={c.ground ?? undefined}
               data-falling={c.falls ?? undefined}
               data-level={c.level ?? undefined}
               data-front={c.front || undefined}

@@ -149,7 +149,7 @@ describe('the numbers wanted (spec 09, Bees)', () => {
 
   it('draws a caste with no room, its building not raised, at rest: 0 of 0 and nothing to set', () => {
     const app = playing();
-    for (const caste of TRAINED.filter((c) => c !== 'chandlers')) {
+    for (const caste of TRAINED.filter((c) => c !== 'chandlers' && c !== 'melissae')) {
       expect(row(app, caste).getAttribute('aria-label')?.toLowerCase(), caste).toBe(`${caste} · 0 · room 0 · wanted all`);
       expect([...row(app, caste).querySelectorAll<HTMLButtonElement | HTMLInputElement>('button, input')].every((b) => b.disabled), caste).toBe(true);
     }

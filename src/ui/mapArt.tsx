@@ -59,6 +59,8 @@ const MARKS: Readonly<Record<BuildingKind, { lines: string; dot?: { x: number; y
   armoury: { lines: 'M0 -3.2L1.1 2.3H-1.1ZM-2.2 0.2H2.2' },
   // A candle in its dish, its flame over it.
   chandlery: { lines: 'M-0.9 2.3V-0.6H0.9V2.3M-2.4 2.3H2.4', dot: { x: 0, y: -2, r: 0.75 } },
+  // ☽, its horns to the left.
+  shrine: { lines: 'M-1.8 -2.9A3.1 3.1 0 1 1 -1.8 2.9A3.5 3.5 0 0 0 -1.8 -2.9Z' },
 };
 
 /* ---------- A deposit's comb (spec 04, Combs): a piece of honeycomb, three cells holding the deposit's honey, its level in bars under it as a building's. ---------- */
@@ -256,9 +258,20 @@ export function LevelMark({ level, next = null }: { level: number; next?: number
 
 /* ---------- Bee marks: caste by shape; small for one, large for ten; a ring round a small one for five; round a large one a ring for a hundred and a bead on it for each nought past that, broken for half of what it would be whole: fifty, five hundred (#418, #476). ---------- */
 
+/** A point `deg` round a circle. */
+function arc(x: number, y: number, r: number, deg: number): readonly [number, number] {
+  const a = (Math.PI / 180) * deg;
+  return [x + r * Math.cos(a), y + r * Math.sin(a)];
+}
+
 /** The ring round a fifty and every larger mark, and round a five. */
 const RING = 2.3;
 const RING_FIVE = 1.3;
+/** A melissa's crescent at size 1, turned as ☽ is: its back, then its hollow. */
+const CRESCENT: readonly (readonly [number, number])[] = [
+  ...Array.from({ length: 9 }, (_, i) => arc(0, 0, 1.35, -115 + (230 * i) / 8)),
+  ...Array.from({ length: 5 }, (_, i) => arc(-1.05, 0, 1.31, 69 - (138 * i) / 4)),
+];
 /** A caste's figure at size `s`: a worker's is a dot (null). */
 function shape(caste: Caste, s: number): string | null {
   // A dart, pointing where it strikes (the mark is turned to face it).
@@ -267,6 +280,8 @@ function shape(caste: Caste, s: number): string | null {
   // A taper, standing.
   if (caste === 'chandler') return `${f2(-s * 0.6)},${f2(-s * 1.05)} 0,${f2(-s * 1.4)} ${f2(s * 0.6)},${f2(-s * 1.05)} ${f2(s * 0.6)},${f2(s * 1.3)} ${f2(-s * 0.6)},${f2(s * 1.3)}`;
   if (caste === 'nurse') return `${f2(-s)},${f2(-s)} ${f2(s)},${f2(-s)} ${f2(s)},${f2(s)} ${f2(-s)},${f2(s)}`;
+  // A crescent, thick at its back.
+  if (caste === 'melissa') return CRESCENT.map(([x, y]) => `${f2(x * s)},${f2(y * s)}`).join(' ');
   return null;
 }
 

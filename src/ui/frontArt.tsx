@@ -89,9 +89,10 @@ export function Bite({ edge, falls = false }: { edge: number; falls?: boolean })
 
 /* ---------- A struck cell: two traces that follow the hexagon. ---------- */
 
-/** A struck cell's reading: the strike on it and her recovery, each as a share of the most strike the cell's edges can carry, and the hold left (0–1). */
+/** A struck cell's reading: the strike and the magic on it and her recovery, each as a share of the most its places can make, and the hold left (0–1). */
 export interface Struck {
   readonly strike: number;
+  readonly magic: number;
   readonly recovery: number;
   readonly hold: number;
 }
@@ -104,28 +105,45 @@ const INNER = round(0.74);
 
 const share = (n: number) => Math.max(0, Math.min(1, n));
 
+/** Magic's part of the inner trace: from where the strike's ends, as far as `magic` reaches past it, in short dashes. */
+function broken(strike: number, magic: number): string {
+  const [from, to] = [share(strike) * 100, share(strike + magic) * 100];
+  const n = Math.max(1, Math.round((to - from) / MAGIC_DASH));
+  const each = (to - from) / n;
+  return `0 ${f2(from)} ${Array.from({ length: n }, () => `${f2(each * 0.56)} ${f2(each * 0.44)}`).join(' ')} 0 100`;
+}
+
+/** A dash of magic's trace and the gap after it, in hundredths of the way round. */
+const MAGIC_DASH = 3.4;
+
 /**
- * The outer trace is the hold left; the inner is the strike, with a tick
- * where her recovery stands: past the tick the cell is falling. Each grows
- * and shrinks along the hexagon (map-motion.css). A cell not struck but
- * short of its hold draws the outer alone (`strike` 0).
+ * The outer trace is the hold left; the inner is what wears it, the strike
+ * in one line and the magic after it in dashes, with a tick where her
+ * recovery stands: past the tick the cell is falling. Each grows
+ * and shrinks along the hexagon (map-motion.css). A cell neither struck nor
+ * worked on but short of its hold draws the outer alone.
  */
-export function Traces({ strike, recovery, hold }: Struck) {
+export function Traces({ strike, magic, recovery, hold }: Struck) {
   const tick = Math.min(0.985, share(recovery)) * 100;
+  const worn = strike + magic > 0;
   return (
-    <g class="traces" data-hold={Math.round(share(hold) * 1000) / 1000} data-strike={strike > 0 ? Math.round(share(strike) * 1000) / 1000 : undefined} data-recovery={strike > 0 ? Math.round(share(recovery) * 1000) / 1000 : undefined}>
+    <g class="traces" data-hold={Math.round(share(hold) * 1000) / 1000} data-strike={strike > 0 ? Math.round(share(strike) * 1000) / 1000 : undefined} data-magic-share={magic > 0 ? Math.round(share(magic) * 1000) / 1000 : undefined} data-recovery={worn ? Math.round(share(recovery) * 1000) / 1000 : undefined}>
       <path class="track" d={OUTER} />
       <path class="trace hold" d={OUTER} pathLength={100} style={{ strokeDasharray: `${f2(share(hold) * 100)} 100` }} />
-      {strike > 0 && (
+      {worn && (
         <>
           <path class="track" d={INNER} />
-          <path class="trace strike" d={INNER} pathLength={100} style={{ strokeDasharray: `${f2(share(strike) * 100)} 100` }} />
+          {strike > 0 && <path class="trace strike" d={INNER} pathLength={100} style={{ strokeDasharray: `${f2(share(strike) * 100)} 100` }} />}
+          {magic > 0 && <path class="magic" d={INNER} pathLength={100} style={{ strokeDasharray: broken(strike, magic) }} />}
           <path class="recovery" d={INNER} pathLength={100} style={{ strokeDasharray: `0 ${f2(tick - 0.9)} 1.8 100` }} />
         </>
       )}
     </g>
   );
 }
+
+/** A cell of hers worn open (spec 09, The two arms): the hive's honey all the way round, where her hold was. The hive takes it as soon as it touches it. */
+export const Opened = () => <path class="opened" d={OUTER} />;
 
 /* ---------- Her demons: one mark a kind, in the middle of the cell. ---------- */
 

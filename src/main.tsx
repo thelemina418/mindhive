@@ -17,6 +17,7 @@ import './ui/frame.css';
 import './ui/inspector.css';
 import './ui/map.css';
 import './ui/beeline.css';
+import './ui/map-classes.css';
 import './ui/map-bees.css';
 import './ui/map-motion.css';
 import './ui/panels.css';

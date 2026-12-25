@@ -6,7 +6,7 @@
  * left in a struck cell that is falling (`DESIGN.md`, the map).
  */
 import { fallTimer } from './format';
-import { BeelineEnd, Bite, Demon, Picked, Reliquary, Traces, Walls } from './frontArt';
+import { BeelineEnd, Bite, Demon, Opened, Picked, Reliquary, Traces, Walls } from './frontArt';
 import { Building, Comb, Drops, fullOn, HiveHeart, LevelMark, NUMBER_Y, ShellHeart, type Alarm } from './mapArt';
 import type { CellReading } from './mapReading';
 import { HeartHatching, type Hatching } from './NextBee';
@@ -34,6 +34,7 @@ export function CellMarks({ cell: c, yield: y, heart, rising, picked, hatching =
       {hatching && <HeartHatching {...hatching} paused={paused} />}
       {heart === 'hive' && <HiveHeart />}
       {heart !== null && heart !== 'hive' && <ShellHeart strokes={heart.sigil} fallen={c.side === 'hive'} alarm={heart.alarm} />}
+      {c.open && <Opened />}
       {c.struck && <Traces {...c.struck} />}
       {c.walls && <Walls full={c.walls.full} part={c.walls.part} holds={c.walls.holds} />}
       {c.bite !== null && <Bite edge={c.bite} falls={!c.walls?.stands} />}

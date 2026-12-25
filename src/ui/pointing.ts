@@ -18,6 +18,7 @@
  *   deposits:<yield>  the deposits of that yield the hive holds
  *   deposit:<cell>    that deposit
  *   chandlers    the cells they lay wax on
+ *   melissae     the cells their magic wears
  *   alarm        the cells her next raid would strike
  *   building:<kind>  where that building stands
  *
@@ -26,11 +27,11 @@
  * `rowsOn` are pure.
  */
 import { useSignal, type Signal } from '@preact/signals';
-import { BUILDING_KINDS, buildersNow, PRIORITIES, frontWalls, heldDeposit, layingNow, leverOf, AIMS, beelineInEffect, shellOf, strikeOrder, strikePlanOf, type BuildingKind, type GameState, type Aim, type Priority, type Yield } from '../engine/engine';
+import { BUILDING_KINDS, buildersNow, PRIORITIES, frontWalls, heldDeposit, layingNow, leverOf, magics, AIMS, strikePlanOf, type BuildingKind, type GameState, type Aim, type Priority, type Yield } from '../engine/engine';
 import { counts } from './marks';
 
 /** A row of the tending panel that acts on cells. */
-export type Row = 'soldiers' | 'workers' | 'nurses' | 'builders' | 'chandlers' | 'aim' | `aim:${Aim}` | 'priority' | `priority:${Priority}` | 'alarm' | `building:${BuildingKind}` | `deposits:${Yield}` | `deposit:${string}`;
+export type Row = 'soldiers' | 'workers' | 'nurses' | 'builders' | 'chandlers' | 'melissae' | 'aim' | `aim:${Aim}` | 'priority' | `priority:${Priority}` | 'alarm' | `building:${BuildingKind}` | `deposits:${Yield}` | `deposit:${string}`;
 
 /** What is pointed at: a cell of the map, a row of the panel, or nothing. */
 export type Pointed = { readonly cell: string } | { readonly row: Row } | null;
@@ -73,9 +74,11 @@ export function byKeyboard(el: Element): boolean {
 /** How many of the front's cells an aim is said to rank first. */
 export const FIRST = 3;
 
-/** The cells `aim` ranks first on the front now: under `beeline`, its next cell first when the soldiers can reach it. */
+/** The cells `aim` ranks first on the front now, as both arms would take them: under `beeline`, its next cell first when the soldiers can reach it. */
 const ranksFirst = (state: GameState, aim: Aim): string[] =>
-  strikeOrder(shellOf(state), state.map.cells, { aim, beeline: beelineInEffect(state)?.cells ?? null, levels: state.levels }).slice(0, FIRST);
+  strikePlanOf({ ...state, orders: { ...state.orders, aim } })
+    .front.slice(0, FIRST)
+    .map((c) => c.key);
 
 const isPriority = (word: string): word is Priority => (PRIORITIES as readonly string[]).includes(word);
 
@@ -112,6 +115,8 @@ export function cellsOf(state: GameState, row: Row): string[] {
         return ranksFirst(state, state.orders.aim);
       case 'chandlers':
         return layingNow(state).map((l) => l.key);
+      case 'melissae':
+        return Object.keys(magics(state));
       case 'alarm':
         return frontWalls(state).filter((w) => w.next).map((w) => w.key);
       default:

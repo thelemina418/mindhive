@@ -107,6 +107,6 @@ describe('readouts equal play (#348)', () => {
 
 describe('the kinds a line names (#348)', () => {
   it('writes a kind counted more than once with its count', () => {
-    expect(kinds({ heart: 0, nursery: 1, lodge: 0, armoury: 2, chandlery: 0 })).toBe('nursery · armoury ×2');
+    expect(kinds({ heart: 0, nursery: 1, lodge: 0, armoury: 2, chandlery: 0, shrine: 0 })).toBe('nursery · armoury ×2');
   });
 });

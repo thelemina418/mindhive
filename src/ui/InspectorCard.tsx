@@ -2,8 +2,8 @@
  * The Inspector's card as drawn (ADR 0025, The Inspector is a card; #382):
  * at its left a plate in the side's colour with the side's one symbol, the
  * same symbol large and faint behind the card; the heading with its note,
- * and under it, small, whose the cell is, its depth and a short fact, and on a
- * demon's cell what it does, on a line of its own; what
+ * and under it, small, whose the cell is, its depth and a short fact, on a
+ * line of its own her class of ground, and on a demon's cell what it does; what
  * may be done there at the heading's right; the lead with its label and
  * numbers over its bar; at most four facts on one line; and the second line. The plate and the symbol behind are drawing only: the line under
  * the heading says the side in words (`inspect.ts`).
@@ -76,6 +76,7 @@ export function Card({ readout: r, mark, actions }: { readout: Readout; mark: Ma
         <p class="inspector-under">
           <Parts parts={r.under} />
         </p>
+        {r.ground !== undefined && <p class="inspector-ground">{r.ground}</p>}
         {r.rule !== undefined && <p class="inspector-rule">{r.rule}</p>}
         {r.lead && (
           <div class="inspector-lead">

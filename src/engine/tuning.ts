@@ -1,4 +1,5 @@
 import type { AchievementRow } from './achievements';
+import type { CellClass } from './formation';
 import type { BuildingKind, Caste } from './hive-state';
 import type { Planet } from './planets';
 
@@ -42,20 +43,26 @@ export interface Lever {
   readonly under: number;
 }
 
+/** What a class of her cells turns away (GLOSSARY.md, Rating), in percent of the strike and of the magic. */
+export interface Ratings {
+  readonly strike: number;
+  readonly magic: number;
+}
+
 export const TUNING = {
   /**
    * The levers (spec 09, Bees; Buildings; Starting numbers), one a planet: a
    * lever is a row of `planets`, and its rules are written once
    * (`levers.ts`, `training.ts`). `each` is honey for a worker, bees hatched
-   * for a nurse, building work for a builder, strike for a soldier and wax
-   * for a chandler.
+   * for a nurse, building work for a builder, strike for a soldier, wax
+   * for a chandler and magic for a melissa. The Shrine's cell counts in full
+   * (`cells.gives`), since melissae never stand on the front's cells.
    * A building's next level costs `price × priceGrowth^level` honey, the same
    * on every shell; at level n it has room for `room × roomGrowth^(n−1)` of
    * its caste and trains one in `train ÷ trainGrowth^(n−1)` seconds. The
    * planet's free levels count × `own` in a focus session of its habit, but
    * never for room. `workers` is the share of the bees that stays workers.
-   * A planet whose lever is not built yet is null: ☽ is #482's and ☿
-   * #485's.
+   * A planet whose lever is not built yet is null: ☿ is #485's.
    */
   levers: {
     price: 120,
@@ -72,7 +79,7 @@ export const TUNING = {
       Jupiter: { building: 'lodge', caste: 'builders', each: 1, work: 1.08, under: 1.07 },
       Mars: { building: 'armoury', caste: 'soldiers', each: 1, work: 1.08, under: 1.07 },
       Saturn: { building: 'chandlery', caste: 'chandlers', each: 0.25, work: 1.08, under: 1.07 },
-      Moon: null,
+      Moon: { building: 'shrine', caste: 'melissae', each: 0.9, work: 1.08, under: 1.16 },
       Mercury: null,
     } as Readonly<Record<Planet, Lever | null>>,
   },
@@ -129,11 +136,17 @@ export const TUNING = {
    * ones, and sends no raids. Lilith holds 1,000 × 1.055 a depth, her
    * heart ×1.5, her deposits fixed on her formation (spec 06, Lilith, as
    * played), and an attempt on her starts with as much as Propylaia's: four
-   * of the five first levels.
+   * of the five first levels. Gamaliel holds 1,000 × 1.06 a depth, her heart
+   * ×1.5, rolls her deposits, and is given raids of her own, since her heart
+   * lies further off and her front is wider: they grow by a husk each 3
+   * steps, not 2. An attempt on her starts with the honey for a building on
+   * each of its first three cells and a second level of one of them. Hers
+   * are a start for #483 to set by play.
    */
   played: {
     propylaia: { holds: { base: 990, growth: 1.055, heart: 1.5, malphas: 3 }, deposits: { x8: 0, x4: 0 }, start: { bees: 36, honey: 540 }, raids: null, prices: 1 / 1.75 },
     lilith: { holds: { base: 1000, growth: 1.055, heart: 1.5 }, deposits: { x8: 0, x4: 0 }, start: { bees: 36, honey: 540 } },
+    gamaliel: { holds: { base: 1000, growth: 1.06, heart: 1.5 }, deposits: { x8: 0.05, x4: 0.13 }, start: { bees: 36, honey: 780 }, raids: { every: 420, quicken: 0.94, more: 3, fly: 2, takes: 40, harder: 1.13, back: 0.5 } },
   } as Readonly<Record<string, Played>>,
   /**
    * Her raids (spec 09, Push back): Lilith's, and every shell's past her by
@@ -258,8 +271,19 @@ export const TUNING = {
   brood: { start: 12, hatch: 0.003 },
   /** The honey an attempt starts with at its first tending unless the shell has its own (`played`), before Viaticum's. */
   honey: { start: 160 },
-  /** Places (spec 09, Bees): so many bees work in full at one spot, workers and builders at a held cell, soldiers at an edge of the front and chandlers at a cell of it. */
-  places: { workers: 4, builders: 2, soldiers: 4, chandlers: 3 },
+  /** Places (spec 09, Bees): so many bees work in full at one spot, workers and builders at a held cell, soldiers at an edge of the front, chandlers at a cell of it and melissae at a cell of hers. */
+  places: { workers: 4, builders: 2, soldiers: 4, chandlers: 3, melissae: 8 },
+  /** Magic (spec 09, The two arms): how many cells deep into her ground melissae work, from the hive's, and `All` the melissae, so many for each cell of her front: more would mostly crowd, and take the soldiers' and builders' share of the bees. */
+  magic: { deep: 2, all: 2 },
+  /** Her classes of ground (spec 09, The two arms): the percentage of strike and of magic a cell of each turns away. */
+  classes: {
+    plain: { strike: 0, magic: 0 },
+    stone: { strike: 90, magic: 0 },
+    veiled: { strike: 0, magic: 90 },
+    bulwark: { strike: 97, magic: 25 },
+    shrouded: { strike: 25, magic: 97 },
+    guarded: { strike: 50, magic: 50 },
+  } as Readonly<Record<CellClass, Ratings>>,
   /** Crowding (spec 09, Bees; Honey): a bee past the places does `does` of what one in them does; workers crowd the `richest` richest cells. */
   crowd: { does: 0.25, richest: 7 },
   /**

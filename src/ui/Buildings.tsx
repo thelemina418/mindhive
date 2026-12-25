@@ -8,7 +8,10 @@
  *                 price in honey. Small under them, what its caste makes in
  *                 all, now and with the next level once the bees it names are
  *                 trained, and the room the level adds. The Chandlery's has
- *                 one line more: the honey a second its wax takes now.
+ *                 one line more: the honey a second its wax takes now. It
+ *                 says how many `All` is, where the front has work for
+ *                 fewer than there is room for; the Shrine's says it in
+ *                 the room's place, since more room adds none then.
  *   Its caste     the panel's row grammar (`MarkRow`): its mark and name, a
  *                 bar of its count against its room, its count, and what is
  *                 wanted of it: `All`, or a number behind it, stepped by a
@@ -47,7 +50,7 @@ export interface BuildingsProps {
   now: () => number;
 }
 
-const CASTE_MARK: Readonly<Record<Caste, Mark>> = { workers: 'worker', nurses: 'nurse', builders: 'builder', soldiers: 'soldier', chandlers: 'chandler' };
+const CASTE_MARK: Readonly<Record<Caste, Mark>> = { workers: 'worker', nurses: 'nurse', builders: 'builder', soldiers: 'soldier', chandlers: 'chandler', melissae: 'melissa' };
 
 export function Buildings({ state: s, dispatch, now }: BuildingsProps) {
   const send = sender(s, dispatch, now);
@@ -83,7 +86,7 @@ const roomLine = ({ room, nextRoom }: LeverReadout): string | null => (room === 
 /** The honey a second the caste's work takes now, the chandlers' alone: `takes 2.4 honey/s`; null while it takes none. */
 export const takesLine = ({ takes }: LeverReadout): string | null => (takes > 0 ? `takes ${figure(takes)} honey/s` : null);
 
-/** How many chandlers `All` is, where the front has work for fewer than there is room for: `all is 6 now`; null where all is the room. */
+/** How many chandlers or melissae `All` is, where the front has work for fewer than there is room for: `all is 6 now`; null where all is the room. */
 export const allLine = ({ all, room }: LeverReadout): string | null => (all === null || room === null || all >= room ? null : `all is ${fmt(D(all))} now`);
 
 const honey = (price: Num) => `${fmt(price)} honey`;
@@ -108,7 +111,7 @@ function Lever({ s, r, send }: { s: GameState; r: LeverReadout; send: (intent: I
   const level = levelWords(r);
   const raise: Intent = { type: 'raise', building: r.kind };
   const trained = r.caste === 'workers' ? null : r.caste;
-  const room = roomLine(r);
+  const room = (r.kind === 'shrine' ? allLine(r) : null) ?? roomLine(r);
   const takes = takesLine(r);
   return (
     <li class="lever" data-building={r.kind} data-stopped={r.stopped || undefined} {...ring(`building:${r.kind}`)}>
@@ -262,7 +265,7 @@ function Trained({ s, r, caste, send }: { s: GameState; r: LeverReadout; caste: 
       mark={<CasteMark mark={CASTE_MARK[caste]} />}
       name={name}
       tag={
-        <Tag s={s} label={caste === 'chandlers' ? 'All the chandlers the front has work for' : `All the ${caste} there is room for`} on={want === 'all'} reads disabled={permits(s, all) !== true || (want === 'all' && room === 0)} onClick={() => send(all)}>
+        <Tag s={s} label={caste === 'chandlers' || caste === 'melissae' ? `All the ${caste} the front has work for` : `All the ${caste} there is room for`} on={want === 'all'} reads disabled={permits(s, all) !== true || (want === 'all' && room === 0)} onClick={() => send(all)}>
           {words}
         </Tag>
       }

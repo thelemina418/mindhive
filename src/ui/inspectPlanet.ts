@@ -2,10 +2,10 @@
  * A planet's card in the Inspector (spec 07, The Inspector; #382), in the
  * cells' grammar (`inspect.ts`): its name and level as the heading, its habit
  * under it, its credited hours against the next level's as the lead, and the
- * building its levels are free on (spec 09, Buildings, Free levels), once its
- * lever is built.
+ * building its levels are free on (spec 09, Buildings, Free levels), where the
+ * hive may raise it: none is named before the shell that brings it.
  */
-import { buildingOf, habitById, planetReadout, type GameState, type Planet } from '../engine/engine';
+import { buildingOf, buildingsHere, habitById, planetReadout, type GameState, type Planet } from '../engine/engine';
 import type { Readout } from './inspect';
 import { capitalise } from './words';
 
@@ -16,7 +16,7 @@ const hours = (h: number): string => String(Math.round(h * 10) / 10);
 export function planetInspection(state: GameState, planet: Planet): Readout {
   const p = planetReadout(state).find((r) => r.planet === planet)!;
   const habit = habitById(state, p.habit)?.name;
-  const building = buildingOf(planet);
+  const building = buildingsHere(state).find((k) => k === buildingOf(planet)) ?? null;
   const need = p.hours + p.toNext;
   return {
     title: planet,

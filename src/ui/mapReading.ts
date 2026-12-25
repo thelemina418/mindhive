@@ -29,7 +29,12 @@ import {
   cellWork,
   huskPace,
   alarmTop,
+  classOf,
+  hasMagic,
+  isOpen,
+  TUNING,
   type BuildingKind,
+  type CellClass,
   type DemonKind,
   type GameState,
   type Side,
@@ -38,6 +43,7 @@ import { edgeTo } from './flourish';
 import { D, fmt } from '../engine/num';
 import { fallTimer, timer } from './format';
 import type { Struck, WaxWalls } from './frontArt';
+import { turnsLine } from './classWords';
 import { cellLine } from './inspect';
 import type { Alarm } from './mapArt';
 import { counts, type Caste } from './marks';
@@ -71,10 +77,17 @@ export interface CellReading {
   readonly pennantQuiet: boolean;
   /** Its place on the beeline, from 1, or null off it. */
   readonly onBeeline: number | null;
-  /** A cell of hers struck, or short of its hold: its traces. */
+  /** Her class of ground, on a cell of hers still standing, on a shell where magic is met; null elsewhere. */
+  readonly ground: CellClass | null;
+  /** Whether it is a cell of hers worn open, waiting for the hive to touch it (spec 09, The two arms). */
+  readonly open: boolean;
+  /** A cell of hers struck, worked on, or short of its hold: its traces. */
   readonly struck: Struck | null;
   /** The strike on it in hold a second: 0 on a cell not struck. */
   readonly strike: number;
+  /** The magic on it in hold a second, and the melissae working it. */
+  readonly magic: number;
+  readonly melissae: number;
   /** The seconds until it falls, only while it is falling. */
   readonly falls: number | null;
   /** Her husks flying at it. */
@@ -156,7 +169,7 @@ export function readMap(state: GameState, still = false): MapReading {
   const plan = strikePlanOf(state);
   const front = new Set(hiveFront(state));
   const walls = new Map(frontWalls(state).map((w) => [w.key, w]));
-  const struck = new Map(plan.front.map((c) => [c.key, c]));
+  const struck = new Map([...plan.front, ...plan.deep].map((c) => [c.key, c]));
   const line = beelineInEffect(state)?.cells ?? null;
   const end = line?.at(-1) ?? null;
   const flying = shell.raids === null ? [] : state.husks.flying;
@@ -175,9 +188,12 @@ export function readMap(state: GameState, still = false): MapReading {
     const c = struck.get(key);
     const hold = held ? 1 : cell.hold.toNumber() / fullShellHold(shell, key).toNumber();
     const strike = c?.strike ?? 0;
-    // The whole of the strike's trace is the most its edges can carry, so the tick stands where her recovery is against it.
-    const most = Math.max(c?.full ?? 0, strike, 1e-9);
-    const steps = c && strike > c.recovery ? fallsIn(cell.hold.toNumber(), strike, c.recovery) : null;
+    const magic = c?.magic ?? 0;
+    const wears = strike + magic;
+    const open = isOpen(state, key);
+    // The whole of the inner trace is the most its places can make, so the tick stands where her recovery is against it.
+    const most = Math.max(c?.full ?? 0, wears, 1e-9);
+    const steps = c && wears > c.recovery ? fallsIn(cell.hold.toNumber(), wears, c.recovery) : null;
     const facing = neighbours(shell, key).find((n) => cells[n]?.side === 'shell');
     const level = held ? levelIn(state.levels, key) : null;
     const work = state.levels[key]?.work ?? 0;
@@ -197,8 +213,12 @@ export function readMap(state: GameState, still = false): MapReading {
       pennant: end === key,
       pennantQuiet: end === key && aimInEffect(state) !== 'beeline',
       onBeeline: line === null || !line.includes(key) ? null : line.indexOf(key) + 1,
-      struck: !held && (strike > 0 || hold < WHOLE) ? { strike: strike / most, recovery: (c?.recovery ?? 0) / most, hold } : null,
+      ground: held || open || !hasMagic(shell) ? null : classOf(shell, key),
+      open,
+      struck: !held && !open && (wears > 0 || hold < WHOLE) ? { strike: strike / most, magic: magic / most, recovery: (c?.recovery ?? 0) / most, hold } : null,
       strike,
+      magic,
+      melissae: c?.melissae ?? 0,
       falls: steps,
       husks: flying.filter((h) => h.target === key).length,
     });
@@ -228,7 +248,7 @@ export function readMap(state: GameState, still = false): MapReading {
   };
 }
 
-const plural = (n: number, noun: string): string => `${fmt(D(n))} ${noun}${n === 1 ? '' : 's'}`;
+const plural = (n: number, noun: string): string => `${fmt(D(n))} ${n === 1 ? noun : noun === 'melissa' ? 'melissae' : `${noun}s`}`;
 
 /** Bees at a spot against its places, in words: `2 of 4`, and past them `4 of 4, 8 crowding`. */
 export const atPlaces = (n: number, places: number): string => (n <= places ? `${n} of ${places}` : `${places} of ${places}, ${fmt(D(n - places))} crowding`);
@@ -250,6 +270,8 @@ export function spoken(state: GameState, map: MapReading, key: string): string {
     if (c.bite !== null) out.push(c.walls.stands ? 'her next raid strikes it' : 'falls to her next raid');
   }
   if (c.husks > 0) out.push(c.husks === 1 ? 'a husk flying at it' : `${c.husks} husks flying at it`);
+  if (c.ground !== null) out.push(`${c.ground}, ${turnsLine(c.ground)}`);
+  if (c.open) out.push('open, taken when the hive touches it');
   if (c.demon) out.push(`demon, ${c.demon}${c.demonAsleep ? ', asleep' : ''}`);
   if (c.building) out.push(`${c.building.kind}, level ${c.building.level}${c.building.stopped ? ', stopped' : ''}`);
   if (c.comb !== null) out.push(`comb, level ${c.comb}`);
@@ -257,15 +279,16 @@ export function spoken(state: GameState, map: MapReading, key: string): string {
   if (c.onBeeline !== null) out.push(`beeline, cell ${c.onBeeline}${c.pennant ? ', its end' : ''}${c.pennantQuiet ? ', not aimed at' : ''}`);
   if (c.struck) {
     if (c.struck.hold < WHOLE) out.push(`hold ${Math.round(c.struck.hold * 100)}%`);
-    if (c.strike > 0) out.push(c.falls === null ? 'struck, holding' : `struck, falls in ${fallTimer(c.falls)}`);
+    if (c.strike + c.magic > 0) out.push(`${c.strike > 0 ? 'struck' : 'worked on'}, ${c.falls === null ? 'holding' : `falls in ${fallTimer(c.falls)}`}`);
   }
   const edges = map.edges.filter((e) => e.to === key && e.soldiers > 0);
   if (edges.length > 0) out.push(`soldiers striking ${edges.map((e) => atPlaces(e.soldiers, e.places)).join(', ')}`);
+  if (c.melissae > 0) out.push(`melissae working magic on it ${atPlaces(c.melissae, TUNING.places.melissae)}`);
   const post = map.posts.get(key);
   // Its soldiers, and how many of them stand in a line at an edge they strike across.
   const lines = map.edges.filter((e) => e.from === key && e.soldiers > 0 && (map.cells.get(e.to)?.strike ?? 0) > 0);
   const striking = lines.reduce((n, e) => n + e.soldiers, 0);
-  for (const caste of ['worker', 'builder', 'soldier', 'nurse', 'chandler'] as const) {
+  for (const caste of ['worker', 'builder', 'soldier', 'nurse', 'chandler', 'melissa'] as const) {
     if (!post || post[caste] === 0) continue;
     if (caste !== 'soldier' || striking === 0) out.push(plural(post[caste], caste));
     else out.push(striking >= post.soldier ? `${plural(post.soldier, 'soldier')} striking across ${plural(lines.length, 'edge')}` : `${plural(post.soldier, 'soldier')}, ${striking} striking across ${plural(lines.length, 'edge')}`);

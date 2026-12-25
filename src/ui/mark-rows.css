@@ -200,6 +200,11 @@
   background-color: var(--chandler);
 }
 
+.mark-row .bar[data-tone='melissae'] .fill,
+.mix-seg[data-caste='melissae'] {
+  background-color: var(--planet-moon);
+}
+
 /* The bar's end, marked where a tick stepped to it means all the room. */
 .mark-row .bar[data-end]::after {
   content: '';
