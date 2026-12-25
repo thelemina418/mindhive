@@ -35,7 +35,7 @@ export type Play = (start: GameState, until: (s: GameState) => boolean) => GameS
 
 /**
  * The retake's yield from `state`, the plain player in tending at `at` on the
- * shell it swarmed to from `beaten`: a copy scouts `beaten` by hand and
+ * shell it swarmed to from `beaten`: a copy marks `beaten` by hand and
  * swarms back (`retake`), and is played by `play` until she falls again. Its
  * jelly is her repeat bounty and her reliquaries' first takes, not the jelly
  * held, which the copy spends on Queen powers as it goes. Null when she
@@ -49,5 +49,5 @@ export function farm(state: GameState, at: number, play: Play, beaten: ShellId):
   if (!fell(end)) return null;
   const index = end.ladder.defeats.findIndex((d, i) => d.shell === beaten && i >= start.ladder.defeats.length);
   const relics = (end.ladder.reliquaries[beaten]?.length ?? 0) - (start.ladder.reliquaries[beaten]?.length ?? 0);
-  return { jelly: paid(end.ladder.defeats, index) + relics * reliquaryJelly(shellById(beaten), {}), hours: (end.ladder.defeats[index]!.credited - start.credited) / 3600 };
+  return { jelly: paid(end.ladder.defeats, index) + relics * reliquaryJelly(shellById(beaten)), hours: (end.ladder.defeats[index]!.credited - start.credited) / 3600 };
 }

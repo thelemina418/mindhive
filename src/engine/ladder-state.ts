@@ -1,9 +1,10 @@
 /**
  * The ladder's part of the game state (spec 06): the shell attempted and the
- * defeats, the completions and the reliquaries ever taken, the scout, the
+ * defeats, the completions and the reliquaries ever taken, the mark, the
  * Queen's powers and the vows. Types and constants only; `state.ts`
  * re-exports them.
  */
+import type { Planet } from './planets';
 import type { ShellId } from './shells';
 
 /** The ladder as the state keeps it (spec 06): the shell attempted now, and one entry per defeat and per completion, kept forever. */
@@ -18,24 +19,18 @@ export interface Ladder {
 }
 
 /**
- * The scout (spec 06, Between shells: Scouting): `highest` follows the
+ * The mark (spec 06, Between shells: Marking): `highest` follows the
  * highest open shell, which a shell's first defeat moves on; a shell's id is
- * one scouted by hand, kept from one attempt to the next; `none`, scouted by
+ * one marked by hand, kept from one attempt to the next; `none`, marked by
  * hand, stays when a heart falls and plays on to her completion.
  */
-export type Scout = 'highest' | 'none' | ShellId;
+export type Mark = 'highest' | 'none' | ShellId;
 
-/** A Queen power (GLOSSARY.md): Fecund, Viaticum and Quickening. */
-export type QueenPower = 'fecund' | 'viaticum' | 'quickening';
-
-/** The powers, in the order the Tree's panel lists them. */
-export const QUEEN_POWERS: readonly QueenPower[] = ['fecund', 'viaticum', 'quickening'];
-
-/** Each Queen power's level, a whole number from 0. */
-export type Queen = Readonly<Record<QueenPower, number>>;
+/** Each Queen power's level (GLOSSARY.md, Queen power; spec 09, What lasts), a whole number from 0: one a lever, by its planet. */
+export type Queen = Readonly<Record<Planet, number>>;
 
 /** A new game's Queen: no power held. */
-export const NO_QUEEN: Queen = { fecund: 0, viaticum: 0, quickening: 0 };
+export const NO_QUEEN: Queen = { Sun: 0, Venus: 0, Mercury: 0, Moon: 0, Mars: 0, Jupiter: 0, Saturn: 0 };
 
 /** A vow (GLOSSARY.md): Adamant, Vigil and Ascesis. */
 export type VowId = 'adamant' | 'vigil' | 'ascesis';

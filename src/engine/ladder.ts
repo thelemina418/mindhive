@@ -8,8 +8,8 @@
 import { add, D, gt, ZERO } from './num';
 import { CHORONZON, PROPYLAIA_PLACE, shellById, shellOf, type Shell, type ShellId } from './shells';
 import { TUNING } from './tuning';
-import { vowBounty } from './vows';
-import { NO_VOWS, type Defeat, type GameState, type Vows } from './state';
+import { levelsUnpaid } from './vows';
+import { type Defeat, type GameState, type Vows } from './state';
 
 /** How many times `shell` has fallen among `defeats`. */
 export const defeatsOf = (defeats: readonly Defeat[], shell: ShellId): number => defeats.filter((d) => d.shell === shell).length;
@@ -29,22 +29,31 @@ export function opens(defeats: readonly Defeat[], shell: ShellId): boolean {
 /** The highest place on the ladder among `defeats`' shells, or Propylaia's (−1) with none. */
 export const highestFallen = (defeats: readonly Defeat[]): number => Math.max(PROPYLAIA_PLACE, ...defeats.map((d) => shellById(d.shell).place));
 
+/** What `shell` pays in full, before it is rounded to whole jelly: `base × growth^place` (Choronzon's × `abyss.bounty`, the burst past the Abyss). */
+const inFull = (shell: Shell): number => TUNING.bounty.base * TUNING.bounty.growth ** shell.place * (shell.id === CHORONZON ? TUNING.abyss.bounty : 1);
+
+/** `shell`'s first bounty, in whole jelly. */
+export const firstBounty = (shell: Shell): number => Math.round(inFull(shell));
+
 /**
- * The royal jelly `shell` pays on a defeat with `before` defeats of it already
- * recorded, under `vows`: `base × growth^place` (Choronzon's × `abyss.bounty`,
- * the burst past the Abyss), × `repeat^before`, × each vow's factor, rounded
- * to whole jelly.
+ * The royal jelly `shell` pays on a defeat under `vows`, with `defeats`
+ * already recorded (spec 09, What lasts): her first bounty in full the first
+ * time, and in full again for each level of `vows` not yet fulfilled on her;
+ * on any other defeat it × `repeat` for each before, rounded.
  */
-export const bounty = (shell: Shell, before: number, vows: Vows): number =>
-  Math.round(TUNING.bounty.base * TUNING.bounty.growth ** shell.place * (shell.id === CHORONZON ? TUNING.abyss.bounty : 1) * TUNING.bounty.repeat ** before * vowBounty(vows));
+export function bounty(shell: Shell, defeats: readonly Defeat[], vows: Vows): number {
+  const before = defeatsOf(defeats, shell.id);
+  const full = levelsUnpaid(defeats, shell.id, vows) + (before === 0 ? 1 : 0);
+  return full > 0 ? full * firstBounty(shell) : Math.round(inFull(shell) * TUNING.bounty.repeat ** before);
+}
 
 /** What the shell attempted now pays when its heart is taken, under the attempt's vows. */
-export const bountyNow = (state: GameState): number => bounty(shellOf(state), defeatsOf(state.ladder.defeats, state.ladder.shell), state.vows);
+export const bountyNow = (state: GameState): number => bounty(shellOf(state), state.ladder.defeats, state.vows);
 
 /** What the defeat at `index` of `defeats` paid. */
 export function paid(defeats: readonly Defeat[], index: number): number {
   const d = defeats[index]!;
-  return bounty(shellById(d.shell), defeatsOf(defeats.slice(0, index), d.shell), d.vows);
+  return bounty(shellById(d.shell), defeats.slice(0, index), d.vows);
 }
 
 /** `state` with the shell attempted now defeated: the defeat recorded and its bounty paid. Called by `play` the step its heart is taken. */
@@ -56,15 +65,15 @@ export function defeat(state: GameState): Pick<GameState, 'ladder' | 'jelly'> {
 /** Whether the ledger shows royal jelly: once there is any, or any shell has fallen. */
 export const showsJelly = (state: GameState): boolean => gt(state.jelly, ZERO) || state.ladder.defeats.length > 0;
 
-/** The royal jelly `shell`'s first completion pays under `vows`: `completion.jelly` × her first bounty, × each vow's factor, rounded to whole jelly (spec 06, Between shells). */
-export const completionPays = (shell: Shell, vows: Vows): number => Math.round(TUNING.completion.jelly * bounty(shell, 0, NO_VOWS) * vowBounty(vows));
+/** The royal jelly `shell`'s first completion pays: `completion.jelly` × her first bounty, rounded to whole jelly (spec 06, Between shells). */
+export const completionPays = (shell: Shell): number => Math.round(TUNING.completion.jelly * firstBounty(shell));
 
 /** Whether `shell` has been completed before. */
 export const completed = (state: GameState, shell: ShellId): boolean => state.ladder.completions.some((c) => c.shell === shell);
 
 /** `state` with the shell attempted now completed: the completion recorded, and on her first its royal jelly paid. Called by `play` the step her last cell is taken. */
 export function complete(state: GameState): Pick<GameState, 'ladder' | 'jelly'> & { readonly paid: number } {
-  const paid = completed(state, state.ladder.shell) ? 0 : completionPays(shellOf(state), state.vows);
+  const paid = completed(state, state.ladder.shell) ? 0 : completionPays(shellOf(state));
   const entry: Defeat = { shell: state.ladder.shell, vows: state.vows, credited: state.credited };
   return { ladder: { ...state.ladder, completions: [...state.ladder.completions, entry] }, jelly: add(state.jelly, D(paid)), paid };
 }

@@ -7,7 +7,7 @@
  * return report's start, the Grimoire and the buildings, which a type alone does
  * not check.
  */
-import { AIMS, BUILDING_KINDS, CONCEPTS, FLAGGED, groundOf, HEART, initialState, isPlanet, isSheet, isShellId, isVowId, layOut, NO_TALLY, PRIORITIES, QUEEN_POWERS, shellById, TRAINED, TUNING, wholeBees, type GameState } from '../engine/engine';
+import { AIMS, BUILDING_KINDS, CONCEPTS, FLAGGED, groundOf, HEART, initialState, isPlanet, isSheet, isShellId, isVowId, layOut, NO_TALLY, PLANETS, PRIORITIES, shellById, TRAINED, TUNING, wholeBees, type GameState } from '../engine/engine';
 import { isNum } from '../engine/num';
 
 export type Plain = Record<string, unknown>;
@@ -228,25 +228,25 @@ const combsFit = (combs: unknown, cells: Readonly<Record<string, unknown>>): boo
 const cellsFit = (cells: unknown, map: Readonly<Record<string, unknown>>): boolean => Array.isArray(cells) && cells.every((k) => typeof k === 'string' && Object.hasOwn(map, k)) && new Set(cells).size === cells.length;
 
 /** Whether `defeat` is a shell of the ladder, the vows it fell under and the credited seconds by then. */
-const defeatFits = (defeat: unknown): boolean => isPlain(defeat) && isShellId(defeat.shell) && isVows(defeat.vows) && typeof defeat.credited === 'number' && defeat.credited >= 0;
+export const defeatFits = (defeat: unknown): boolean => isPlain(defeat) && isShellId(defeat.shell) && isVows(defeat.vows) && typeof defeat.credited === 'number' && defeat.credited >= 0;
 
-/** Whether `scout` follows the highest open shell, is none, or names a shell of the ladder (spec 06, Scouting). */
-const scoutFits = (scout: unknown): boolean => scout === 'highest' || scout === 'none' || isShellId(scout);
+/** Whether `mark` follows the highest open shell, is none, or names a shell of the ladder (spec 06, Marking). */
+const markFits = (mark: unknown): boolean => mark === 'highest' || mark === 'none' || isShellId(mark);
 
 /** Whether `attuning` is each a habit of `habits` waiting for the swarm to move it to a planet (ADR 0028). */
 const attuningFits = (attuning: unknown, habits: unknown): boolean =>
   isPlain(attuning) && Array.isArray(habits) && Object.entries(attuning).every(([id, p]) => isPlanet(p) && habits.some((h) => isPlain(h) && h.id === id));
 
-/** Whether `half` is absent, or a session's first half on a shell that fell with another scouted: her id, her defeat's place among `defeats`, and the hive at its start and at the fall. */
+/** Whether `half` is absent, or a session's first half on a shell that fell with another marked: her id, her defeat's place among `defeats`, and the hive at its start and at the fall. */
 const halfFits = (half: unknown, defeats: number): boolean =>
   half === undefined || (isPlain(half) && isShellId(half.shell) && isCount(half.defeat) && (half.defeat as number) < defeats && startFits(half.from) && startFits(half.to));
 
 /** Whether `reliquaries` are each a shell's reliquaries taken, by place, none twice. */
-const reliquariesFit = (reliquaries: unknown): boolean =>
+export const reliquariesFit = (reliquaries: unknown): boolean =>
   isPlain(reliquaries) && Object.entries(reliquaries).every(([id, taken]) => isShellId(id) && Array.isArray(taken) && taken.every(isCount) && new Set(taken).size === taken.length);
 
-/** Whether `queen` holds each Queen power at a whole level. */
-const queenFits = (queen: unknown): boolean => isPlain(queen) && QUEEN_POWERS.every((p) => isCount(queen[p]));
+/** Whether `queen` holds each planet's Queen power at a whole level. */
+const queenFits = (queen: unknown): boolean => isPlain(queen) && PLANETS.every((p) => isCount(queen[p]));
 
 /** Whether `ladder` names a shell of the ladder and lists its defeats, its completions and the reliquaries ever taken. */
 const ladderFits = (ladder: unknown): boolean =>
@@ -269,7 +269,7 @@ export function isGameState(state: unknown): state is GameState {
     isPlain(state) &&
     ladderFits(state.ladder) &&
     fits(state, templateOf(s)) &&
-    scoutFits(s.scout) &&
+    markFits(s.mark) &&
     historyFits(s.history) &&
     habitsFit(s.habits) &&
     attuningFits(s.attuning, s.habits) &&

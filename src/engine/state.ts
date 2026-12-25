@@ -9,7 +9,7 @@ import type { Planet } from './planets';
 import { HEART, layOut, type ShellMap } from './map';
 import { shellById, type Shell, type ShellId } from './shells';
 import { TUNING } from './tuning';
-import { NO_QUEEN, NO_VOWS, type Ladder, type Queen, type Scout, type Vows } from './ladder-state';
+import { NO_QUEEN, NO_VOWS, type Ladder, type Queen, type Mark, type Vows } from './ladder-state';
 import { DEFAULT_ORDERS, NO_CASTES, NO_KINDS, type Buildings, type CellLevels, type Combs, type CellWax, type HerHusks, type HiveLife, type Orders } from './hive-state';
 import { session, type Away, type Habit, type Plan, type Session } from './session-state';
 import type { Breather, BreatherReport, HistoryEntry, SessionReport } from './history';
@@ -86,14 +86,14 @@ export interface GameState {
   readonly ladder: Ladder;
   /** Royal jelly (GLOSSARY.md): paid by a shell's bounty, kept by the swarm. */
   readonly jelly: Num;
-  /** Each Queen power's level (spec 06, Queen powers): bought in any tending, kept forever. */
+  /** Each Queen power's level (spec 09, What lasts): bought in any tending, kept forever. */
   readonly queen: Queen;
   /** The vows the attempt now is bound to, at their levels (spec 06, Vows in levels), from the swarm that began it until the next. */
   readonly vows: Vows;
-  /** The vows taken on the Tree for the next attempt, at their levels (spec 06, Between shells): bound at the swarm, and kept for the attempts after until set aside. */
+  /** The vows taken on the Tree for the next attempt, at their levels: bound at the swarm to a shell beaten before, and waiting through one that isn't. */
   readonly nextVows: Vows;
-  /** The shell the next swarm goes to (spec 06, Between shells: Scouting). */
-  readonly scout: Scout;
+  /** The shell the next swarm goes to (spec 06, Between shells: Marking). */
+  readonly mark: Mark;
   /** The map: the hive's ground and the shell's, each cell's side, hold and yield, and the seed its deposits were rolled from. */
   readonly map: ShellMap;
   /** The hive's life: its brood and the time played but not yet stepped. */
@@ -139,10 +139,10 @@ export const NO_BUILDINGS: Buildings = { heart: { level: 0, cell: HEART }, nurse
 /** The fields an attempt holds, which the swarm clears and a new attempt begins with. */
 export type AttemptField = 'honey' | 'map' | 'buildings' | 'combs' | 'regnum' | 'woken' | 'levels' | 'wax' | 'husks' | 'hive';
 
-/** The honey an attempt on `id` starts with, before Viaticum's: her own where play has set it (ADR 0019), else `honey.start`. */
+/** The honey an attempt on `id` starts with: her own where play has set it (ADR 0019), else `honey.start`. */
 export const attemptHoney = (id: ShellId): number => TUNING.played[id]?.start?.honey ?? TUNING.honey.start;
 
-/** The bees an attempt on `id` starts with, before Fecund's and Ascesis's: her own where play has set it, else `brood.start`. */
+/** The bees an attempt on `id` starts with, before Ascesis's: her own where play has set it, else `brood.start`. */
 export const attemptBees = (id: ShellId): number => TUNING.played[id]?.start?.bees ?? TUNING.brood.start;
 
 /**
@@ -151,8 +151,8 @@ export const attemptBees = (id: ShellId): number => TUNING.played[id]?.start?.be
  * building raised (the Heart stands at level 0), no cell levels or combs, a
  * new hive of `brood` bees, all of them workers, and no reliquary taken. The
  * swarm clears exactly these, and a new
- * game starts with them; the swarm's arrival passes the Queen's brood and
- * honey (`begin`).
+ * game starts with them; the swarm's arrival passes Ascesis's
+ * smaller brood (`begin`).
  */
 export const attempt = (seed: number, id: ShellId, brood: number = attemptBees(id)): Pick<GameState, AttemptField> => {
   const shell = shellById(id);
@@ -207,7 +207,7 @@ export const initialState = (seed = 0, shell: ShellId = 'propylaia'): GameState 
   queen: NO_QUEEN,
   vows: NO_VOWS,
   nextVows: NO_VOWS,
-  scout: 'highest',
+  mark: 'highest',
   orders: DEFAULT_ORDERS,
   ...attempt(seed, shell),
 });

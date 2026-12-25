@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { afterEach, describe, expect, it } from 'vitest';
-import { advanceTo, bees, DEFAULT_ORDERS, buildingsHere, leverReadout, TRAINED, type BuildingKind, type GameState } from '../engine/engine';
+import { advanceTo, bees, buildingsHere, leverReadout, TRAINED, type BuildingKind, type GameState } from '../engine/engine';
 import { D, toNumber } from '../engine/num';
 import { broodOf, raised, trained } from '../engine/ground.test-helper';
 import { gainLine, nextLine, nowLine } from './Buildings';
@@ -111,6 +111,15 @@ describe('the Buildings group (spec 09, The panel)', () => {
       expect(raise(app, kind)!.disabled, kind).toBe(true);
       expect(textOf(raise(app, kind)), kind).toMatch(/\d/);
     }
+  });
+
+  it('says a first level waits for a cell to stand on where the hive has none free, not for honey', () => {
+    const lilith = { ...opened('lilith'), honey: D(1e6) };
+    const app = playing(lilith);
+    const kinds = buildingsHere(lilith).filter((k) => k !== 'heart');
+    for (const kind of kinds.slice(0, -1)) app.click(raise(app, kind));
+    const last = raise(app, kinds.at(-1)!)!;
+    expect([last.disabled, textOf(last.querySelector('.gain')), last.getAttribute('aria-label')?.endsWith('no free cell to stand on')]).toEqual([true, 'no free cell', true]);
   });
 
   it('writes a level raised and the free levels its planet gives apart, `12 + 3`, and half again in a session of that planet’s own', () => {
@@ -289,24 +298,19 @@ describe('places and the builders’ priority in the panel (spec 09, Cells)', ()
     const app = playing(working());
     const choice = () => set(app, 'builders').querySelector('.aim-row .choice')!;
     const atRest = () => textOf(staff(app, 'builders').querySelector('.of-caste'));
-    app.host.dispatch({ type: 'setPriority', priority: 'deposits', at: 0 });
-    app.pass(16);
-    const was = DEFAULT_ORDERS.priority === 'deposits' ? 'builders' : 'to deposits';
-    expect(atRest()).toBe(was);
     const pressed = () => [...choice().querySelectorAll('button')].map((b) => [textOf(b), b.getAttribute('aria-pressed')]);
+    expect(atRest()).toBe('builders');
+    expect(choice().getAttribute('aria-label')).toBe('Priority · under the buildings');
+    expect(pressed()).toEqual([['deposits', 'false'], ['front', 'false'], ['buildings', 'true']]);
+    for (const [i, priority, word] of [[1, 'front', 'to the front'], [0, 'deposits', 'to deposits']] as const) {
+      choice().querySelectorAll('button')[i]!.click();
+      app.pass(16);
+      expect(app.host.state.value.orders.priority).toBe(priority);
+      expect(atRest()).toBe(word);
+      expect(staff(app, 'builders').getAttribute('aria-label')).toContain(` · ${word}`);
+    }
     expect(choice().getAttribute('aria-label')).toBe('Priority · deposits');
     expect(pressed()).toEqual([['deposits', 'true'], ['front', 'false'], ['buildings', 'false']]);
-    choice().querySelectorAll('button')[2]!.click();
-    app.pass(16);
-    expect(app.host.state.value.orders.priority).toBe('buildings');
-    expect(choice().getAttribute('aria-label')).toBe('Priority · under the buildings');
-    app.host.dispatch({ type: 'setPriority', priority: 'front', at: app.at() });
-    app.pass(16);
-    expect(atRest()).toBe('to the front');
-    expect(staff(app, 'builders').getAttribute('aria-label')).toMatch(/ · to the front$/);
-    app.host.dispatch({ type: 'setPriority', priority: 'buildings', at: app.at() });
-    app.pass(16);
-    expect(pressed()).toEqual([['deposits', 'false'], ['front', 'false'], ['buildings', 'true']]);
   });
 
   it('reads the priority in a session as the one word set', () => {

@@ -13,7 +13,7 @@ import { signal } from '@preact/signals';
 import { App, type View } from './App';
 import { advance, alarmReadout, initialState, type GameState } from '../engine/engine';
 import { acted } from '../engine/cadence.test-helper';
-import { alsoHeld, army, broodOf, LILITH_HEART, trained } from '../engine/ground.test-helper';
+import { armed, alsoHeld, army, broodOf, LILITH_HEART, trained } from '../engine/ground.test-helper';
 
 function draw(state: GameState) {
   const root = document.createElement('div');
@@ -51,9 +51,9 @@ function texts(root: Element): string[] {
 /** `state` with that many bees, two in five of them soldiers, as many as the front can use. */
 const withBrood = (state: GameState, bees: number): GameState => army({ ...state, hive: { ...state.hive, ...broodOf(bees) } });
 
-/** Lilith mid-attempt, by hand: 1,1, 0,2 and 2,-2 held past the Heart's ring, a nursery standing and the lodge stopped on 2,0, which she holds, walls whole, being laid and short of one, a beeline, and a husk in flight. */
+/** Lilith mid-attempt, by hand, the Armoury's Queen power held: 1,1, 0,2 and 2,-2 held past the Heart's ring, a nursery standing and the lodge stopped on 2,0, which she holds, walls whole, being laid and short of one, a beeline, and a husk in flight. */
 function lilithMidAttempt(): GameState {
-  const s = trained(withBrood(alsoHeld(initialState(5, 'lilith'), '1,1', '0,2', '2,-2'), 40), { nurses: 0, builders: 2, soldiers: 9, chandlers: 1 });
+  const s = trained(withBrood(armed(alsoHeld(initialState(5, 'lilith'), '1,1', '0,2', '2,-2')), 40), { nurses: 0, builders: 2, soldiers: 9, chandlers: 1 });
   const { takes } = alarmReadout(s)!;
   return {
     ...s,
@@ -124,8 +124,8 @@ describe('the map’s accessible text says what its marks say (#367)', () => {
     expect(named(root, '2,0')).toContain('lodge, level 1, stopped');
     expect(named(root, '2,-1')).toContain('beeline, cell 1, its end');
     expect(named(root, LILITH_HEART)).toBe('Lilith’s heart · depth 17 · alarm 1 of 15 · next raid in 0:42');
-    // Under Vigil II her alarm starts 6 higher, and reaches 6 further.
-    expect(named(draw({ ...lilithMidAttempt(), vows: { vigil: 2 } }), LILITH_HEART)).toMatch(/^Lilith’s heart · depth 17 · alarm 7 of 21 · /);
+    // Under Vigil II her alarm starts 4 higher, and reaches 4 further.
+    expect(named(draw({ ...lilithMidAttempt(), vows: { vigil: 2 } }), LILITH_HEART)).toMatch(/^Lilith’s heart · depth 17 · alarm 5 of 19 · /);
     const struck = [...root.querySelectorAll('svg.map [data-cell][data-struck]')];
     expect(struck.length).toBeGreaterThan(0);
     for (const cell of struck) expect(cell.getAttribute('aria-label')).toMatch(/struck, falls in \d+:\d\d · soldiers striking \d of \d/);

@@ -52,15 +52,14 @@ describe('reliquaries (spec 06, Between shells)', () => {
     expect(reliquariesOf(LILITH, layOut(0, LILITH))).not.toEqual(reliquariesOf(LILITH, layOut(1, LILITH)));
   });
 
-  it('pays royal jelly the first time any attempt takes one: 0.1 × her first bounty, at least 1, × the vows bound', () => {
-    expect(reliquaryJelly(LILITH, {})).toBe(1);
-    expect(reliquaryJelly(LILITH, { adamant: 1, ascesis: 1 })).toBe(2);
-    const s = besideRelic();
+  it('pays royal jelly the first time any attempt takes one: 0.1 × her first bounty, at least 1, whatever the vows bound', () => {
+    expect(reliquaryJelly(LILITH)).toBe(3);
+    const s = { ...besideRelic(), vows: { adamant: 1 } };
     const [relic] = reliquariesOf(LILITH, s.map);
-    expect(reliquaryLine(s, relic!)).toBe('Reliquary · 1 royal jelly');
+    expect(reliquaryLine(s, relic!)).toBe('Reliquary · 3 royal jelly');
     const took = played(s);
     expect(took.map.cells[relic!]!.side).toBe('hive');
-    expect(took.jelly.toNumber()).toBe(1);
+    expect(took.jelly.toNumber()).toBe(3);
     expect(took.ladder.reliquaries).toEqual({ lilith: [0] });
     expect(reliquaryAt(took, relic!)).toEqual({ index: 0, ever: true, now: true });
     expect(reliquaryLine(took, relic!)).toBe('Reliquary · taken');
@@ -85,12 +84,12 @@ describe('reliquaries (spec 06, Between shells)', () => {
     const lost = { ...took, map: { ...took.map, cells: { ...took.map.cells, [relic!]: { ...took.map.cells[relic!]!, side: 'shell' as const, hold: D(0.01) } } } };
     const again = advance(lost, 1, 'focus');
     expect(again.map.cells[relic!]!.side).toBe('hive');
-    expect(again.jelly.toNumber()).toBe(1);
+    expect(again.jelly.toNumber()).toBe(3);
     expect(again.hive.tally.reliquaries).toBe(1);
   });
 
   it('are told in the return report', () => {
     const took = acted(played(besideRelic()), { type: 'endFocus', at: 1000 });
-    expect(returnReport(took)).toEqual(expect.arrayContaining([{ kind: 'reliquaries', name: 'Reliquaries', value: '1 taken', detail: '+1 royal jelly' }]));
+    expect(returnReport(took)).toEqual(expect.arrayContaining([{ kind: 'reliquaries', name: 'Reliquaries', value: '1 taken', detail: '+3 royal jelly' }]));
   });
 });

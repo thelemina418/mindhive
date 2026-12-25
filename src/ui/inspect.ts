@@ -10,7 +10,7 @@
  * card is `inspectPlanet.ts`; the table of what each kind of cell shows is in
  * `docs/build-log.md` (#382).
  */
-import { alarmReadout, bees, beelineInEffect, beelineReadout, combLine, combOf, heldDeposit, buildingOn, buildersNow, leverOf, cellHoneyRate, cellWork, depthOf, demonAt, demonReading, fallsIn, frontWalls, frontWord, fullShellHold, hatchingNow, HEART, heartOf, hiveFront, honeyRate, levelIn, buerOf, nextBee, posts, reliquaryLine, POWER_NAMES, QUEEN_POWERS, scattered, magics, isOpen, malphasHolds, shellOf, shellRecoveryOn, showsJelly, stopped, strikePlanOf, strikes, TUNING, workerPlaces, workingNow, type BuildingKind, type DemonKind, type GameState } from '../engine/engine';
+import { alarmReadout, bees, beelineInEffect, beelineReadout, combLine, combOf, heldDeposit, buildingOn, buildersNow, leverOf, cellHoneyRate, cellWork, depthOf, demonAt, demonReading, fallsIn, frontWalls, frontWord, fullShellHold, hatchingNow, HEART, heartOf, hiveFront, honeyRate, levelIn, buerOf, nextBee, posts, reliquaryLine, powersHeld, scattered, magics, isOpen, malphasHolds, shellOf, shellRecoveryOn, showsJelly, stopped, strikePlanOf, strikes, TUNING, workerPlaces, workingNow, type BuildingKind, type DemonKind, type GameState } from '../engine/engine';
 import { D, fmt, fmtRate, perSecond } from '../engine/num';
 import { classLine } from './classWords';
 import { capitalise, levelWords } from './words';
@@ -259,7 +259,7 @@ function trainedLine(state: GameState, kind: Exclude<BuildingKind, 'heart'>): Ro
  * The second line, where it is the point of the cell: what a building trains
  * (`Trains` · `nurses · 7 of 14 · one in 14 s`); on a held deposit its comb (spec 04,
  * Combs: `Comb` · `level 2 · honey ×5 · next: 20 workers`); on the Heart the Queen powers held (spec
- * 06, The Inspector: `Queen powers` · `Fecund 2`); on her heart her alarm,
+ * 06, The Inspector: `Queen powers` · `hatching ×3`); on her heart her alarm,
  * on a shell that sends husks (`Alarm` · `0 · a husk every 240 s · takes 100 wax`); on a struck
  * cell of hers each edge into it, the highest cell first, as soldiers striking
  * across it against its places, and the melissae working it against theirs
@@ -271,9 +271,8 @@ function second(state: GameState, key: string): Row | null {
   if (kind !== null && kind !== 'heart') return trainedLine(state, kind);
   if (heldDeposit(state, key)) return { label: 'Comb', value: combLine(state, key).replace(/^Comb · /, '') };
   if (key === HEART) {
-    const { queen } = state;
-    const powers = QUEEN_POWERS.filter((p) => queen[p] > 0);
-    return powers.length === 0 ? null : { label: 'Queen powers', value: powers.map((p) => `${POWER_NAMES[p]} ${queen[p]}`).join(' · ') };
+    const powers = powersHeld(state);
+    return powers === null ? null : { label: 'Queen powers', value: powers };
   }
   const a = key === heartOf(shellOf(state)) ? alarmReadout(state) : null;
   if (a !== null) return { label: 'Alarm', value: `${a.alarm} · ${a.size === 1 ? 'a husk' : `${a.size} husks`} every ${Math.ceil(a.every)} s · each takes ${fmt(D(a.takes))} wax` };

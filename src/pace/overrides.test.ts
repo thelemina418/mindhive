@@ -70,11 +70,9 @@ describe('the ladder’s TUNING keys (spec 06, Pace runner: `--override` works f
     'bounty.repeat': 0.2,
     'reliquary.jelly': 0.2,
     'completion.jelly': 0.25,
-    'queen.fecund.price': 6,
-    'queen.viaticum.amount': 400,
-    'queen.quickening.factor': 1.3,
-    'queen.fecund.growth': 3,
-    'vows.bounty': 1.25,
+    'queen.price': 6,
+    'queen.growth': 3,
+    'queen.gives': 2,
     'vows.recovery': 2,
     'vows.brood': 0.5,
   } as const;
@@ -88,7 +86,7 @@ describe('the ladder’s TUNING keys (spec 06, Pace runner: `--override` works f
     apply(Object.entries(LADDER).map(([path, value]) => ({ path, value })));
     expect(TUNING.ladder.growth[6]).toBe(1.25);
     expect(TUNING.ladder.holds).toEqual(LADDER['ladder.holds']);
-    expect([TUNING.bounty.repeat, TUNING.reliquary.jelly, TUNING.completion.jelly, TUNING.queen.fecund.growth, TUNING.vows.brood]).toEqual([0.2, 0.2, 0.25, 3, 0.5]);
+    expect([TUNING.bounty.repeat, TUNING.reliquary.jelly, TUNING.completion.jelly, TUNING.queen.growth, TUNING.vows.brood]).toEqual([0.2, 0.2, 0.25, 3, 0.5]);
   });
 
   it('reach the shells and the ladder’s rules when patched before the engine loads, as `npm run pace` patches them', async () => {
@@ -98,12 +96,12 @@ describe('the ladder’s TUNING keys (spec 06, Pace runner: `--override` works f
       { path: 'ladder.growth.6', value: 1.25 },
       { path: 'ladder.holds.3', value: 2 },
       { path: 'bounty.base', value: 20 },
-      { path: 'queen.first', value: 7 },
+      { path: 'queen.price', value: 7 },
     ]);
     const { bounty, initialState, queenReadout, shellById } = await import('../engine/engine');
     expect(shellById('samael').holds.base).toBe(34_000);
     expect(shellById('golachab').holds.growth).toBe(1.25);
-    expect(bounty(shellById('lilith'), 0, {})).toBe(20);
-    expect(queenReadout(initialState()).find((p) => p.power === 'fecund')!.price).toBe(7);
+    expect(bounty(shellById('lilith'), [], {})).toBe(20);
+    expect(queenReadout(initialState()).find((p) => p.planet === 'Venus')!.price).toBe(7);
   });
 });

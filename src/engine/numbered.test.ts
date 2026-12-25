@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { advanceTo, goal, returnReport, grimoireEntries, heartOf, HEART, highestNumberedOpen, initialState, isShellId, layOut, ladderReadout, mayScout, neighbours, nextUp, shellAt, shellById, shellReadout, TUNING, type GameState, type ShellId } from './engine';
+import { advanceTo, goal, returnReport, grimoireEntries, heartOf, HEART, highestNumberedOpen, initialState, isShellId, layOut, ladderReadout, mayMark, neighbours, nextUp, shellAt, shellById, shellReadout, TUNING, type GameState, type ShellId } from './engine';
 import { depthOf, fullShellHold } from './map';
 import { formationAt, placeSeed } from './numbered-formation';
 import { acted } from './cadence.test-helper';
@@ -90,22 +90,22 @@ describe('the numbered shells (spec 08, Numbered shells)', () => {
     expect(concepts(fallAndSwarm(climbedTo(10)))).toContain('Numbered shells');
   });
 
-  it('draws every named shell and one numbered cell showing the highest open far up the ladder, stepping down to any defeated, while any open shell may be scouted', () => {
+  it('draws every named shell and one numbered cell showing the highest open far up the ladder, stepping down to any defeated, while any open shell may be marked', () => {
     const b = fallAndSwarm(climbedTo(500));
     const cells = ladderReadout(b);
     expect(cells).toHaveLength(13);
     expect(cells[0]!.name).toBe('Propylaia');
     expect(cells[11]!.name).toBe('Thaumiel');
-    expect(cells[12]).toMatchObject({ name: 'Shell 501', open: true, defeats: 0, scouted: false, here: true });
+    expect(cells[12]).toMatchObject({ name: 'Shell 501', open: true, defeats: 0, marked: false, here: true });
     expect(highestNumberedOpen(b)).toBe(501);
     expect(highestNumberedOpen(climbedTo(10))).toBeNull();
-    expect(shellReadout(b, 'shell-500')).toMatchObject({ name: 'Shell 500', open: true, defeats: 1, scouted: false });
-    expect(shellReadout(b, 'shell-502')).toMatchObject({ open: false, scouted: true });
-    expect(mayScout(b, 'shell-11')).toBe(true);
-    expect(mayScout(b, 'lilith')).toBe(true);
-    // Shell 502 is where the scout already follows, opened by Shell 501's fall; Shell 503 is beyond.
-    expect(mayScout(b, 'shell-502')).toBe(false);
-    expect(mayScout(b, 'shell-503')).toBe(false);
+    expect(shellReadout(b, 'shell-500')).toMatchObject({ name: 'Shell 500', open: true, defeats: 1, marked: false });
+    expect(shellReadout(b, 'shell-502')).toMatchObject({ open: false, marked: true });
+    expect(mayMark(b, 'shell-11')).toBe(true);
+    expect(mayMark(b, 'lilith')).toBe(true);
+    // Shell 502 is where the mark already follows, opened by Shell 501's fall; Shell 503 is beyond.
+    expect(mayMark(b, 'shell-502')).toBe(false);
+    expect(mayMark(b, 'shell-503')).toBe(false);
   });
 
   it('knows a well-formed numbered id from a malformed one', () => {

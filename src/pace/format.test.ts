@@ -24,8 +24,8 @@ describe('formatReport', () => {
       '  Flicker, cells lost back within 10 credited minutes · none (target none).',
       '  Royal jelly · bounty 0 · reliquaries 0',
       '',
-      'Queen powers bought by kind · Fecund 0 · Viaticum 0 · Quickening 0',
-      'Queen powers never bought, for the owner to cut or merge · Fecund · Viaticum · Quickening',
+      'Queen powers bought by kind · Heart 0 · Nursery 0 · Lodge 0 · Armoury 0 · Chandlery 0',
+      'Queen powers never bought, for the owner to cut or merge · Heart · Nursery · Lodge · Armoury · Chandlery',
       'Achievements held, each first held at · none',
       'Ground held at each credited hour from 0 · 4 · 9 · 11 · 12',
       'Ground changed hands each credited hour (counted, not judged) · 22 · 4 · 1',
@@ -52,7 +52,7 @@ describe('formatReport', () => {
     const climbed = report({
       credited: 10,
       reached: [...report().reached, at('lilith-falls', 4), at('gamaliel-falls', 9.6, 1)],
-      attempts: [attempt({ shell: 'lilith', to: 4.2, bounty: 10, reliquaries: 1 }), attempt({ from: 4.2, to: 10, powers: ['fecund', 'fecund'], bounty: 18 })],
+      attempts: [attempt({ shell: 'lilith', to: 4.2, bounty: 10, reliquaries: 1 }), attempt({ from: 4.2, to: 10, powers: ['Venus', 'Venus'], bounty: 18 })],
     });
     const lines = formatReport(climbed, 0);
     expect(lines.slice(2, 7)).toEqual([
@@ -64,7 +64,7 @@ describe('formatReport', () => {
     ]);
     expect(lines).toContain('  Royal jelly · bounty 10 · reliquaries 1');
     expect(lines).toContain('Attempt 2 · Gamaliel · 4:12:00 to 10:00:00 credited');
-    expect(lines).toContain('  Queen powers bought in it · Fecund, Fecund');
+    expect(lines).toContain('  Queen powers bought in it · Nursery, Nursery');
     expect(lines.at(-1)).toBe('Missed: Gamaliel fell at 9:36:00, not within 7:01 to 9:31');
     expect(formatReport(report({ credited: 9 }), 0)).toContain('never    Lilith falls  (target set by play, pinned at 4:16:15) ✗');
   });
@@ -97,10 +97,10 @@ describe('formatReport', () => {
 
   it('prints the Queen powers bought by kind, flagging for the owner each never bought', () => {
     const s = tended();
-    const state = acted(s, { type: 'buyPower', power: 'fecund', at: s.clock! }, { type: 'buyPower', power: 'viaticum', at: s.clock! });
+    const state = acted(s, { type: 'buyPower', power: 'Venus', at: s.clock! }, { type: 'buyPower', power: 'Sun', at: s.clock! });
     const lines = formatReport(report({ state }), 0);
-    expect(lines).toContain('Queen powers bought by kind · Fecund 1 · Viaticum 1 · Quickening 0');
-    expect(lines).toContain('Queen powers never bought, for the owner to cut or merge · Quickening');
+    expect(lines).toContain('Queen powers bought by kind · Heart 1 · Nursery 1 · Lodge 0 · Armoury 0 · Chandlery 0 · Shrine 0');
+    expect(lines).toContain('Queen powers never bought, for the owner to cut or merge · Lodge · Armoury · Chandlery · Shrine');
   });
 
   it('prints the farming check, a rung a line, marking one where retaking pays more', () => {
@@ -176,8 +176,8 @@ describe('formatGrid', () => {
     ).toEqual([
       "| Seed | Propylaia falls (set by play, pinned at 1:26:11) | Lilith falls (set by play, pinned at 4:16:15) | Gamaliel falls (7:01 to 9:31) | Samael falls (11:42 to 15:51) | A'arab Zaraq falls (18:04 to 24:28) | Thagirion falls (26:34 to 35:58) | Golachab falls (38:03 to 51:30) | Gha'agsheblah falls (53:21 to 72:12) | Choronzon falls (95:51 to 129:42) | Satariel falls (121:21 to 164:12) | Ghagiel falls (153:39 to 207:54) | Thaumiel falls (191:54 to 259:39) | Shell 11 falls (its own 1.15× to 1.55× Thaumiel’s) | Shell 11’s own time ÷ Thaumiel’s (1.15× to 1.55×) | The burst, supernal own times (under the 1.35× trend from Gha’agsheblah’s) | Achievements held (credited) | First ground, into each attempt (under 10 minutes) | First deposit taken, into each attempt (within the first session) | Honey at the first tending, of the cheapest level, each attempt (covers it) | Longest flat stretch, each attempt (at most 3h) | Tendings that could afford a level, each attempt (reported; the guardrail’s at least 3 in 4) | Flicker, each attempt (none) | Farming, jelly a credited hour retaken → next, each rung (the next better) | Queen powers bought | Building levels raised | Honey/s ever 0 | Changes of hands, busiest hour after the first (counted) | Nurses at the last fall | Imported start, falls (reported) |",
       '|' + ' --- |'.repeat(30),
-      '| 0 | 1:00:00 | 4:15:00 | never | never | never | never | never | never | never | never | never | never | never | — | — | none | 0:03:54 | 0:48:00 | 3500 of 3000 | 0.8h | 4 of 4 | none | — | Fecund 0 · Viaticum 0 · Quickening 0 | heart 0 · nursery 0 · lodge 0 · armoury 0 · chandlery 0 · shrine 0 | no | 4 | — | — |',
-      '| 4 | 1:00:00 | never ✗ | never | never | never | never | never | never | never | never | never | never | never | — | — | none | 0:03:54 | 1:12:00 ✗ | 1500 of 3000 ✗ | 0.8h | 2 of 4 | 1 ✗ | — | Fecund 0 · Viaticum 0 · Quickening 0 | heart 0 · nursery 0 · lodge 0 · armoury 0 · chandlery 0 · shrine 0 | no | 7 | — | — |',
+      '| 0 | 1:00:00 | 4:15:00 | never | never | never | never | never | never | never | never | never | never | never | — | — | none | 0:03:54 | 0:48:00 | 3500 of 3000 | 0.8h | 4 of 4 | none | — | Heart 0 · Nursery 0 · Lodge 0 · Armoury 0 · Chandlery 0 | heart 0 · nursery 0 · lodge 0 · armoury 0 · chandlery 0 · shrine 0 | no | 4 | — | — |',
+      '| 4 | 1:00:00 | never ✗ | never | never | never | never | never | never | never | never | never | never | never | — | — | none | 0:03:54 | 1:12:00 ✗ | 1500 of 3000 ✗ | 0.8h | 2 of 4 | 1 ✗ | — | Heart 0 · Nursery 0 · Lodge 0 · Armoury 0 · Chandlery 0 | heart 0 · nursery 0 · lodge 0 · armoury 0 · chandlery 0 · shrine 0 | no | 7 | — | — |',
     ]);
   });
 });

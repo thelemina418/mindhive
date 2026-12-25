@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { advance, advanceTo, completed, fallen, goal, returnReport, shellOf, swarmLine, type GameState } from './engine';
 import { acted } from './cadence.test-helper';
-import { army, lastCell, oneMoreHers, unscouted } from './ground.test-helper';
+import { armed, army, lastCell, oneMoreHers, unmarked } from './ground.test-helper';
 import { climbedTo } from './climb.test-helper';
 
 const MIN = 60_000;
@@ -15,21 +15,21 @@ const sessionFrom = (state: GameState, at: number, minutes: number): GameState =
   return acted(advanceTo(s, end), { type: 'endFocus', at: end });
 };
 
-/** Lilith's last cell, her heart, with nothing scouted. */
-const staying = (): GameState => (unscouted(lastCell()));
+/** Lilith's last cell, her heart, with nothing marked. */
+const staying = (): GameState => (unmarked(lastCell()));
 
 /** `staying()` with one more cell left hers: her heart falls first. */
-const oneLeft = (): GameState => army(oneMoreHers(staying()));
+const oneLeft = (): GameState => army(armed(oneMoreHers(staying())));
 
 describe('her completion (spec 06, Between shells)', () => {
-  it('with nothing scouted, comes the moment her last cell is taken, her heart with it, and pays 0.5 × her first bounty', () => {
+  it('with nothing marked, comes the moment her last cell is taken, her heart with it, and pays 0.5 × her first bounty', () => {
     const s = sessionFrom(staying(), 0, 15);
     expect(fallen(s)).toBe(true);
     expect(s.ladder.shell).toBe('lilith');
     expect(completed(s, 'lilith')).toBe(true);
-    // Her bounty, 10, and her completion, 5.
-    expect(jelly(s)).toBe(15);
-    expect(returnReport(s)).toEqual(expect.arrayContaining([{ kind: 'completion', name: 'Royal jelly', value: '+5', detail: 'completion' }]));
+    // Her bounty, 30, and her completion, 15.
+    expect(jelly(s)).toBe(45);
+    expect(returnReport(s)).toEqual(expect.arrayContaining([{ kind: 'completion', name: 'Royal jelly', value: '+15', detail: 'completion' }]));
     expect(goal(s)).toBe('Swarm');
   });
 
@@ -38,22 +38,22 @@ describe('her completion (spec 06, Between shells)', () => {
     const again = { ...staying(), ladder: once.ladder, jelly: once.jelly };
     const twice = sessionFrom(again, 0, 15);
     expect(twice.ladder.completions).toHaveLength(2);
-    // The repeat defeat's bounty, 3 (10 × 0.25, rounded), and no completion.
-    expect(jelly(twice) - jelly(once)).toBe(3);
+    // The repeat defeat's bounty, 8 (30 × 0.25, rounded), and no completion.
+    expect(jelly(twice) - jelly(once)).toBe(8);
   });
 
-  it('is multiplied by the vows bound, as the bounty is', () => {
+  it('pays the same under a vow: a level pays in the bounty alone (spec 09, What lasts)', () => {
     const s = climbedTo('samael');
-    const under = sessionFrom({ ...unscouted(s), vows: { adamant: 1 } }, 0, 15);
-    // Samael's first bounty, 32.4, × 0.5 × 1.5: 24.3, rounded.
-    expect(under.hive.tally.completionJelly).toBe(24);
+    const under = sessionFrom({ ...unmarked(s), vows: { adamant: 1 } }, 0, 15);
+    // Samael's first bounty, 120, × 0.5.
+    expect(under.hive.tally.completionJelly).toBe(60);
   });
 
-  it('never comes with a shell scouted: the hive swarms on with her heart', () => {
+  it('never comes with a shell marked: the hive swarms on with her heart', () => {
     const s = sessionFrom(lastCell(), 0, 15);
     expect(s.ladder.shell).toBe('gamaliel');
     expect(s.ladder.completions).toEqual([]);
-    expect(jelly(s)).toBe(10);
+    expect(jelly(s)).toBe(30);
   });
 
   it('with cells of hers left at the fall, the hive plays on to them, the Goal and the Swarm line saying so', () => {
@@ -61,7 +61,7 @@ describe('her completion (spec 06, Between shells)', () => {
     expect(fallen(s)).toBe(true);
     expect(completed(s, 'lilith')).toBe(false);
     expect(goal(s)).toBe(`Take every cell of ${shellOf(s).name}`);
-    expect(swarmLine(s)).toBe('Scout a shell to swarm');
+    expect(swarmLine(s)).toBe('Mark a shell to swarm');
     const later = advance(s, 4 * 3600, 'focus');
     expect(completed(later, 'lilith')).toBe(true);
     expect(goal(later)).toBe('Swarm');

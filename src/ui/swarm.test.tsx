@@ -5,7 +5,7 @@ import { signal, type ReadonlySignal } from '@preact/signals';
 import { App, type View } from './App';
 import { browser } from './tab.test-helper';
 import { acted } from '../engine/cadence.test-helper';
-import { army, lastCell, oneMoreHers, unscouted } from '../engine/ground.test-helper';
+import { army, lastCell, oneMoreHers, unmarked } from '../engine/ground.test-helper';
 import { D } from '../engine/num';
 import { advanceTo, initialState, type Action, type GameState } from '../engine/engine';
 
@@ -84,8 +84,8 @@ async function afterTheFall(app: ReturnType<ReturnType<typeof inBrowser>['open']
   await app.click('Tend');
 }
 
-/** Lilith a cell from falling with nothing scouted and one more cell of hers held fast: the hive stays on her after the fall, which is not her completion. */
-const staying = (): GameState => army(oneMoreHers(unscouted(lastCell()), D(1e12)));
+/** Lilith a cell from falling with nothing marked and one more cell of hers held fast: the hive stays on her after the fall, which is not her completion. */
+const staying = (): GameState => army(oneMoreHers(unmarked(lastCell()), D(1e12)));
 
 const swarmLine = (root: Element) => text(root.querySelector('.column .swarm-line'));
 
@@ -99,7 +99,7 @@ afterEach(() => {
 });
 
 describe('the fall, announced (#400)', () => {
-  it('with nothing scouted, is said on the map, the strip and the session’s line, and the report leads with it', async () => {
+  it('with nothing marked, is said on the map, the strip and the session’s line, and the report leads with it', async () => {
     const app = inBrowser(staying()).open();
     app.begin();
     // Lilith falls in the first second; the session runs on.
@@ -116,13 +116,13 @@ describe('the fall, announced (#400)', () => {
     const fall = app.root.querySelector<HTMLElement>('.session-line .fall');
     expect(parseFloat(fall!.style.left)).toBeLessThan(1);
     expect(app.root.querySelector('.session-line .meter')?.getAttribute('aria-valuetext')).toContain('heart taken 1 min in');
-    // The report leads with the fall; with nothing scouted it offers no Swarm.
+    // The report leads with the fall; with nothing marked it offers no Swarm.
     await app.click('End');
     expect(text(app.root.querySelector('.report-line'))).toBe('Lilith falls · 1 min in');
     expect([...app.root.querySelectorAll('.report-actions button')].map(text)).toEqual(['Tend']);
   });
 
-  it('with a shell scouted, swarms by itself at that moment, mid-session, letting go of a cell selected, and the report tells both halves', async () => {
+  it('with a shell marked, swarms by itself at that moment, mid-session, letting go of a cell selected, and the report tells both halves', async () => {
     const app = inBrowser(lastCell()).open();
     app.selected.value = '8,0';
     app.redraw();
@@ -196,25 +196,25 @@ describe('the Swarm control (spec 06, Between shells)', () => {
     expect(app.tab.state.value.map.seed).not.toBe(seed);
   });
 
-  it('with nothing scouted on a fallen shell, asks for a shell: drawn disabled, the line saying so', async () => {
+  it('with nothing marked on a fallen shell, asks for a shell: drawn disabled, the line saying so', async () => {
     const app = inBrowser(staying()).open();
     await afterTheFall(app);
-    expect(swarmLine(app.root)).toBe('Scout a shell to swarm');
+    expect(swarmLine(app.root)).toBe('Mark a shell to swarm');
     expect(buttonNamed(app.root, 'Swarm')?.disabled).toBe(true);
     expect(text(app.root.querySelector('.goal .value'))).toBe('Take every cell of Lilith');
   });
 
-  it('brings Swarm, Scout, Ladder and Gamaliel into the Grimoire', async () => {
+  it('brings Swarm, Mark, Ladder and Gamaliel into the Grimoire', async () => {
     const app = inBrowser(lastCell()).open();
     await afterTheFall(app);
     await app.click('Grimoire');
     const titles = [...app.root.querySelectorAll('.grimoire-list button')].map((b) => text(b));
-    expect(titles).toEqual(expect.arrayContaining(['Swarm', 'Scout', 'Ladder', 'Gamaliel']));
+    expect(titles).toEqual(expect.arrayContaining(['Swarm', 'Mark', 'Ladder', 'Gamaliel']));
   });
 });
 
 describe('the Tree (spec 06, Between shells)', () => {
-  it('draws the shells, the one attempted marked, the scouted one where the hive goes when she falls, and reads each tapped', async () => {
+  it('draws the shells, the one attempted marked, the marked one where the hive goes when she falls, and reads each tapped', async () => {
     const app = inBrowser(lastCell()).open();
     await afterTheFall(app);
     await app.click('Tree');
@@ -222,44 +222,44 @@ describe('the Tree (spec 06, Between shells)', () => {
     expect(openCells(app.root)).toEqual(['Propylaia', 'Lilith', 'Gamaliel']);
     expect(app.root.querySelectorAll('.tree-cell')).toHaveLength(13);
     expect(app.root.querySelector('.tree-cell[data-here="true"]')?.getAttribute('aria-label')).toBe('Gamaliel');
-    // Samael opens with Gamaliel's fall: the scout follows the highest open there.
-    expect(app.root.querySelector('.tree-cell[data-scouted="true"]')?.getAttribute('aria-label')).toBe('Samael');
-    expect(reading(app.root)).toEqual(['Samael · averse to Hod', 'not yet open · bounty 32', '', 'Scouted']);
+    // Samael opens with Gamaliel's fall: the mark follows the highest open there.
+    expect(app.root.querySelector('.tree-cell[data-marked="true"]')?.getAttribute('aria-label')).toBe('Samael');
+    expect(reading(app.root)).toEqual(['Samael · averse to Hod', 'not yet open · bounty 120', '', 'Marked']);
     await app.tap('Gamaliel');
-    expect(reading(app.root)).toEqual(['Gamaliel · averse to Yesod', 'not yet defeated · bounty 18 · here now', '', 'Scout']);
+    expect(reading(app.root)).toEqual(['Gamaliel · averse to Yesod', 'not yet defeated · bounty 60 · here now', '', 'Mark']);
     await app.tap('Lilith');
-    expect(reading(app.root)).toEqual(['Lilith · averse to Malkuth', 'defeated 1 · bounty 3', 'Malkuth · Regnum · 1 starting cell · the next at 25h', 'Scout']);
+    expect(reading(app.root)).toEqual(['Lilith · averse to Malkuth', 'defeated 1 · bounty 8', 'Malkuth · Regnum · 1 starting cell · the next at 25h', 'Mark']);
     await app.tap('Propylaia');
-    expect(reading(app.root)).toEqual(['Propylaia · the threshold', 'not yet defeated · bounty 6', '', 'Scout']);
+    expect(reading(app.root)).toEqual(['Propylaia · the threshold', 'not yet defeated · bounty 15', '', 'Mark']);
     // The twenty-two paths between the spheres, with the ladder's way in and on: plain lines, none a control.
     expect(app.root.querySelectorAll('.tree-paths line')).toHaveLength(24);
     expect(app.root.querySelectorAll('.tree-paths [role="button"]')).toHaveLength(0);
-    // An unopened shell reads as one, faint, and can't be scouted.
+    // An unopened shell reads as one, faint, and can't be marked.
     await app.tap('Thaumiel');
-    expect(reading(app.root)).toEqual(['Thaumiel · averse to Kether', 'not yet open · bounty 3570', '', 'Scout']);
-    expect(buttonNamed(app.root, 'Scout Thaumiel')?.disabled).toBe(true);
+    expect(reading(app.root)).toEqual(['Thaumiel · averse to Kether', 'not yet open · bounty 30720', '', 'Mark']);
+    expect(buttonNamed(app.root, 'Mark Thaumiel')?.disabled).toBe(true);
   });
 
-  it('scouts a shell, which the Swarm line names, sets the scout aside in one tap, and keeps it across a reload', async () => {
+  it('marks a shell, which the Swarm line names, sets the mark aside in one tap, and keeps it across a reload', async () => {
     const { b, open } = inBrowser(lastCell());
     const app = open();
     await afterTheFall(app);
     await app.click('Tree');
     await app.tap('Lilith');
-    await app.click('Scout Lilith');
-    expect(app.tab.state.value.scout).toBe('lilith');
-    expect(app.root.querySelector('.tree-cell[data-scouted="true"]')?.getAttribute('aria-label')).toBe('Lilith');
-    expect(reading(app.root)[3]).toBe('Scouted');
+    await app.click('Mark Lilith');
+    expect(app.tab.state.value.mark).toBe('lilith');
+    expect(app.root.querySelector('.tree-cell[data-marked="true"]')?.getAttribute('aria-label')).toBe('Lilith');
+    expect(reading(app.root)[3]).toBe('Marked');
     app.tab.page.pagehide();
     b.pass(1_000);
     const again = open();
-    expect(again.tab.state.value.scout).toBe('lilith');
+    expect(again.tab.state.value.mark).toBe('lilith');
     await again.click('Hive');
     expect(swarmLine(again.root)).toBe('Swarms to Lilith when Gamaliel falls');
     await again.click('Tree');
     await again.tap('Lilith');
-    await again.click('Scouted Lilith, set aside');
-    expect(again.tab.state.value.scout).toBe('none');
+    await again.click('Marked Lilith, set aside');
+    expect(again.tab.state.value.mark).toBe('none');
     await again.click('Hive');
     expect(swarmLine(again.root)).toBe('Stays when Gamaliel falls');
   });
@@ -285,7 +285,7 @@ describe('past Gha’agsheblah (spec 08, Choronzon and the supernal shells)', ()
     expect(text(app.root.querySelector('.goal .value'))).toBe("Take Choronzon's heart");
     await app.click('Tree');
     await app.tap('Choronzon');
-    expect(reading(app.root)).toEqual(["Choronzon · averse to Da'ath", 'not yet defeated · bounty 1837 · here now', '', 'Scout']);
+    expect(reading(app.root)).toEqual(["Choronzon · averse to Da'ath", 'not yet defeated · bounty 11520 · here now', '', 'Mark']);
     await app.click('Grimoire');
     const titles = [...app.root.querySelectorAll('.grimoire-list button')].map((b) => text(b));
     expect(titles).toContain('Choronzon');
@@ -318,8 +318,8 @@ describe('past Thaumiel (spec 08, Numbered shells)', () => {
     expect(app.root.querySelector('svg.map')!.getAttribute('data-shell')).toBe('shell-11');
     expect(text(app.root.querySelector('.goal .value'))).toBe("Take Shell 11's heart");
     await app.click('Tree');
-    // 10 × 1.8^11 = 6426.8, rounded.
-    expect(reading(app.root)).toEqual(['‹Shell 11› · averse to no sphere', 'not yet defeated · bounty 6427 · here now', '', 'Scout']);
+    // 30 × 2^11.
+    expect(reading(app.root)).toEqual(['‹Shell 11› · averse to no sphere', 'not yet defeated · bounty 61440 · here now', '', 'Mark']);
     expect(app.root.querySelector('.tree-cell[data-tree-cell="numbered"]')?.getAttribute('aria-label')).toBe('Shell 11');
     expect(buttonNamed(app.root, 'Down a numbered shell')?.disabled).toBe(true);
     expect(buttonNamed(app.root, 'Up a numbered shell')?.disabled).toBe(true);
@@ -331,26 +331,26 @@ describe('past Thaumiel (spec 08, Numbered shells)', () => {
     expect(text(app.root.querySelector('.grimoire'))).toContain('Each shell beyond her is named by its place on the ladder, Shell 11 first');
   });
 
-  it('steps the numbered cell down through the numbered shells defeated, any of them scouted again', async () => {
+  it('steps the numbered cell down through the numbered shells defeated, any of them marked again', async () => {
     const s = lastCell('shell-12');
     const below = ['lilith', 'gamaliel', 'samael', 'aarab-zaraq', 'thagirion', 'golachab', 'ghagsheblah', 'choronzon', 'satariel', 'ghagiel', 'thaumiel', 'shell-11'] as const;
     const app = inBrowser({ ...s, ladder: { ...s.ladder, defeats: below.map((shell) => ({ shell, vows: {}, credited: 0 })) } }).open();
     await afterTheFall(app);
     await app.click('Tree');
     expect(app.root.querySelector('.tree-cell[data-tree-cell="numbered"]')?.getAttribute('aria-label')).toBe('Shell 13');
-    // 10 × 1.8^13 = 20822.6, rounded.
-    expect(reading(app.root).slice(0, 2)).toEqual(['‹Shell 13› · averse to no sphere', 'not yet defeated · bounty 20823 · here now']);
+    // 30 × 2^13.
+    expect(reading(app.root).slice(0, 2)).toEqual(['‹Shell 13› · averse to no sphere', 'not yet defeated · bounty 245760 · here now']);
     expect(buttonNamed(app.root, 'Up a numbered shell')?.disabled).toBe(true);
     await app.click('Down a numbered shell');
     await app.click('Down a numbered shell');
     expect(reading(app.root)[1]).toMatch(/^defeated 1 · bounty /);
     expect(buttonNamed(app.root, 'Down a numbered shell')?.disabled).toBe(true);
-    await app.click('Scout Shell 11');
-    expect(app.tab.state.value.scout).toBe('shell-11');
-    expect(app.root.querySelector('.tree-cell[data-tree-cell="numbered"]')?.getAttribute('data-scouted')).toBe('true');
+    await app.click('Mark Shell 11');
+    expect(app.tab.state.value.mark).toBe('shell-11');
+    expect(app.root.querySelector('.tree-cell[data-tree-cell="numbered"]')?.getAttribute('data-marked')).toBe('true');
     // Another cell tapped and the numbered cell tapped again: it still shows the shell it was stepped to.
     await app.tap('Thaumiel');
     await app.tap('Shell 11');
-    expect(reading(app.root)[3]).toBe('Scouted');
+    expect(reading(app.root)[3]).toBe('Marked');
   });
 });

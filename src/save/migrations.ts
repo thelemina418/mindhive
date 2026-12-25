@@ -1,4 +1,4 @@
-import { begin, bounty, carriedDeedsOn, carriedOn, CONCEPTS, FLAGGED, groundOf, heartOf, initialState, isPlanet, isShellId, layOut, NO_QUEEN, QUEEN_POWERS, shellById, type Deeds, type GameState, type Orders, type Queen } from '../engine/engine';
+import { begin, bounty, carriedDeedsOn, carriedOn, CONCEPTS, FLAGGED, groundOf, heartOf, initialState, isPlanet, isShellId, layOut, shellById, type Deeds, type GameState, type Orders } from '../engine/engine';
 import { D } from '../engine/num';
 import { encode } from './codec';
 import { OLD_BEELINE_ENTRY, withBeeline } from './beeline-migration';
@@ -8,6 +8,7 @@ import { OLD_DEMON_ENTRY, withDemons, withWoken } from './demons-migration';
 import { withoutCutLayers } from './cut-migration';
 import { withLevers } from './lever-migration';
 import { withPropylaia } from './propylaia-migration';
+import { withPowers } from './queen-migration';
 import { withScout } from './scout-migration';
 import { isOldVows, vowsOfOld, withVigil } from './vigil-migration';
 import { withMagic } from './magic-migration';
@@ -35,7 +36,7 @@ export interface SaveBlob {
 export const FORMAT = 'hive';
 
 /** The version a save is written at. Bump it, and add a migration, whenever the saved state's shape changes in a way old saves cannot load. */
-export const SAVE_VERSION = 40;
+export const SAVE_VERSION = 41;
 
 /**
  * Migrations, keyed by the version they upgrade from: `MIGRATIONS[n]` turns a
@@ -46,14 +47,12 @@ export const SAVE_VERSION = 40;
 export const MIGRATIONS: Readonly<Record<number, (blob: SaveBlob) => SaveBlob>> = {
   // 2 brings the map (spec 02): a fresh Lilith, seeded from the envelope.
   1: (blob) => ({
-    ...blob,
-    version: 2,
+    ...blob, version: 2,
     state: isPlain(blob.state) ? { ...blob.state, map: encode(layOut(envelopeSeed(blob.savedAt, blob.revision), LILITH)) } : blob.state,
   }),
   // 3 brings the hive's life (spec 02, The simulation): a fresh brood, nothing carried; the tally is version 20's.
   2: (blob) => ({
-    ...blob,
-    version: 3,
+    ...blob, version: 3,
     state: isPlain(blob.state) ? { ...blob.state, hive: (({ tally: _, ...hive }) => hive)(initialState().hive) } : blob.state,
   }),
   // 4 brings the front's word (spec 02): nothing played yet, no ground gained or lost.
@@ -69,8 +68,7 @@ export const MIGRATIONS: Readonly<Record<number, (blob: SaveBlob) => SaveBlob>> 
   6: (blob) => ({ ...blob, version: 7, state: withOrders(blob.state) }),
   // 8 brings strength (spec 05): no levels of any kind, no allowance points bought. A literal, as version 8 wrote it. A report owed is untouched: it reads no strength.
   7: (blob) => ({
-    ...blob,
-    version: 8,
+    ...blob, version: 8,
     state: isPlain(blob.state) ? { ...blob.state, strength: { levels: { brood: 0, stingers: 0, wax: 0 }, points: 0 } } : blob.state,
   }),
   // 9 brings the ladder (spec 06): every older save attempts Lilith, the only shell before it, bound to no vows; her fall, if she has fallen, is recorded and paid.
@@ -133,6 +131,8 @@ export const MIGRATIONS: Readonly<Record<number, (blob: SaveBlob) => SaveBlob>> 
   38: (blob) => ({ ...blob, version: 39, state: withRaids(blob.state) }),
   // 40 brings the Shrine and the melissae, and Gamaliel's own holds and raids (spec 09, The two arms; #482).
   39: (blob) => ({ ...blob, version: 40, state: withMagic(blob.state) }),
+  // 41 brings a Queen power a lever and pays back what the old ones cost, and marks the shell it scouted (spec 09, What lasts; #480).
+  40: (blob) => ({ ...blob, version: 41, state: withPowers(blob.state) }),
 };
 
 /** The order's choices before version 23, when it was the push. */
@@ -208,10 +208,10 @@ function withTally(state: unknown): unknown {
  * walls. Everything permanent is passed on untouched.
  *
  * Mid-attempt, the attempt on the shell attempted begins again as leaving
- * the bivouac begins one: the same seed, the Queen's brood and honey, the
- * attempt's own vows, a new caste mix with the push (the aim, from version 23) kept
- * and the rally marker cleared, as the swarm clears the beeline (#455); and the plate is owed. In the bivouac the choice is kept and the
- * attempt cleared as the swarm clears it, with no plate.
+ * the bivouac begins one: the same seed, the attempt's own vows, the push (the
+ * aim, from version 23) kept and the rally marker cleared, as the swarm clears
+ * the beeline (#455); and the plate is owed. In the bivouac the choice is kept
+ * and the attempt cleared as the swarm clears it, with no plate.
  *
  * Either way a session's or report's start is dropped (it counted an
  * attempt that no longer is: the report shows its header and its breather
@@ -229,21 +229,20 @@ function tendedHive(blob: SaveBlob): SaveBlob {
   return { ...blob, version: 19, state: begunAgain(blob.state) };
 }
 
-/** A version 14 to 18 state with its attempt begun again, or cleared in the bivouac; a state whose shell, seed, Queen, vows or orders don't fit is passed on for the shape check to reject. */
+/** A version 14 to 18 state with its attempt begun again, or cleared in the bivouac; one whose shell, seed, vows or orders don't fit is passed on for the shape check to reject. */
 function begunAgain(state: unknown): unknown {
   if (!isPlain(state) || !isPlain(state.ladder) || !isPlain(state.map) || !isPlain(state.orders)) return state;
   const { shell } = state.ladder;
   const { seed } = state.map;
   // The push, or the aim on a state written with the engine's orders of version 23 on. The swarm clears a rally marker, as it clears the beeline (#455).
   const push = state.orders.push ?? state.orders.aim;
-  const queen = state.queen;
   const vows: unknown = state.vows;
-  if (!isShellId(shell) || typeof seed !== 'number' || !isPlain(queen) || !QUEEN_POWERS.every((p) => typeof queen[p] === 'number')) return state;
+  if (!isShellId(shell) || typeof seed !== 'number') return state;
   if (!isOldVows(vows) || ![...OLD_PUSHES, 'rally', 'beeline'].includes(push)) return state;
-  const held = { map: { seed }, queen: queen as unknown as Queen, orders: { aim: push, beeline: null } as Pick<Orders, 'aim' | 'beeline'> };
+  const held = { map: { seed }, orders: { aim: push, beeline: null } as Pick<Orders, 'aim' | 'beeline'> };
   const inBivouac = isPlain(state.bivouac);
-  // In the bivouac the attempt is cleared as the swarm clears it: no Queen's brood or honey and no vows, until leaving.
-  const begun = begin(inBivouac ? { ...held, queen: NO_QUEEN } : held, shell, inBivouac ? {} : vowsOfOld(vows));
+  // In the bivouac the attempt is cleared as the swarm clears it: no vows, until leaving.
+  const begun = begin(held, shell, inBivouac ? {} : vowsOfOld(vows));
   const known = (list: unknown, among: readonly string[]): unknown => (Array.isArray(list) ? list.filter((c) => among.includes(c)) : list);
   const grimoire = isPlain(state.grimoire) ? { ...state.grimoire, seen: known(state.grimoire.seen, [...CONCEPTS, OLD_AIM_ENTRY, OLD_PROPOLIS_ENTRY, OLD_DEMON_ENTRY, OLD_BEELINE_ENTRY]), flagged: known(state.grimoire.flagged, [...FLAGGED, OLD_BEELINE_ENTRY]) } : state.grimoire;
   // A session's start is null with none kept; a report's is absent, as on a report from an older save.
@@ -321,7 +320,7 @@ function withLadder(state: unknown): unknown {
   // Lilith's heart on the ground the map was laid out on: before #304 her rectangle's (`groundOf`).
   const heart = cells[heartOf(groundOf(LILITH, cells))];
   const fell = isPlain(heart) && heart.side === 'hive';
-  const jelly = fell ? bounty(LILITH, 0, {}) : 0;
+  const jelly = fell ? bounty(LILITH, [], {}) : 0;
   // A return report's start keeps the royal jelly then: none if she fell after it, else all there is (no tribute was paid before version 9).
   const fellAt = isPlain(state.hive) && typeof state.hive.fellAt === 'number' ? state.hive.fellAt : null;
   const start = (from: unknown): unknown =>

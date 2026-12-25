@@ -3,7 +3,7 @@
 > **The deeper hive** ([spec 09](09-the-deeper-hive.md), 2026-12-24). Where the two differ, spec 09 wins.
 >
 > - **Still stands**: The map; Formations, with every named formation; the Inspector and Drawing it, but for the marks of what is cut; from Demons, the sites, the three shapes, waking and stacking; Propylaia's and Lilith's target times.
-> - **Still to be replaced by spec 09**: Push back (#479), what six of the demons do, and the numbers in Lilith as played.
+> - **Still to be replaced by spec 09**: Push back (#479), what six of the demons do. The numbers in Propylaia as played (#477) and Lilith as played (#480) are the ones in the game; the runs told after them are older.
 > - **Taken out by #476**: warmth, the top level of a cell, and room on the ground. Cells' levels, places and crowding are spec 09's **Bees** and **Cells**.
 > - **Taken out by #475**: the castes' mix, their room and the build-up of buildings. Castes, training and buildings are spec 09's **Bees** and **Buildings**.
 > - **Taken out by #474**: champions and harrying, with their rules here.
@@ -345,15 +345,15 @@ Her numbers were the prototype's, set by play (ADR 0019), and are #477's on the 
 
 ### Lilith as played
 
-Her numbers are her prototype's round 6, set by play (ADR 0019). They replace **The simulation**'s table for her. Where a row is not given, Propylaia's holds. Spec 06 has her time, her elites and her deposits.
+Her numbers began as her prototype's round 6, set by play (ADR 0019), and were set again on spec 09's rules by #480, for the author to judge by play (#481). They replace **The simulation**'s table for her. Where a row is not given, Propylaia's holds. Spec 06 has her time, her elites and her deposits.
 
 | Value | Lilith |
 |---|---|
-| Bees at the start | 36, as Propylaia; 54 with Fecund (#479; 12 and 18 as played) |
+| Bees at the start | 36, as Propylaia (#479; 12 and 18 as played) |
 | Honey at the first tending | 540 (#479; 160 as played) |
-| Her cells' hold | 1,000 × 1.055 for each cell of depth; her heart ×1.5 |
+| Her cells' hold | 3,500 × 1.2 for each cell of depth; her heart ×1.25 (#480; 1,000 × 1.055 and ×1.5 as played) |
 | Her recovery | 0.25% of full hold a second |
-| Her raids | set anew by #479: every 360 s, ×0.92 for each step of alarm; one husk, and one more each two steps, each taking 40 wax, ×1.15 a step. At alarm 15, beside her heart, the most it reaches: 8 husks every 1:43, each taking 325 |
+| Her raids | set anew by #480: every 90 s at every alarm; one husk, and two more each step, no more than the cells they may strike, each taking 52 wax, ×1.2 a step. At alarm 15, beside her heart, the most it reaches, each takes 801 |
 | A cell she takes back | hers at half its full hold |
 | A wall | the wax one husk takes; 3 to a cell (spec 09) |
 | Laying | 0.25 wax a second for each chandler × 1.16 a level of its cell, 3 chandlers to a cell (spec 09) |

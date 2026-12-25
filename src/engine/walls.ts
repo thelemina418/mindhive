@@ -6,7 +6,7 @@
  * `husks.ts`'s. Pure.
  */
 import { thinnedBy, wallsHeld } from './demon-rules';
-import { alarmOf, alarmZero, byWax, huskTakes, raidEvery, raidSize, raidsOf, stands, wallsIn, waxOn, waxPrice } from './husks';
+import { alarmOf, alarmZero, byWax, huskTakes, raidEvery, raidSize, raidsOf, stands, struckable, wallsIn, waxOn, waxPrice } from './husks';
 import { shellOf } from './shells';
 import { huskPace } from './rates';
 import { regnumReach } from './regnum';
@@ -56,7 +56,9 @@ export function alarmReadout(state: GameState): AlarmReadout | null {
   const { raids } = shellOf(state);
   if (raids === null) return null;
   const a = alarm(state);
-  const step = (n: number): AlarmStep => ({ every: raidEvery(raids, n), size: raidSize(raids, n), takes: huskTakes(raids, n), price: waxPrice(n) });
+  // Each husk of a raid strikes a different cell, so no more come than there are cells to strike.
+  const cells = Math.max(1, struckable(shellOf(state), state.map.cells).length);
+  const step = (n: number): AlarmStep => ({ every: raidEvery(raids, n), size: Math.min(cells, raidSize(raids, n)), takes: huskTakes(raids, n), price: waxPrice(n) });
   return { alarm: a, ...step(a), next: step(a + 1), due: Math.max(0, state.husks.next) / huskPace(state) };
 }
 

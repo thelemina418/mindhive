@@ -1,7 +1,6 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { render } from 'preact';
-import { rowReads } from './mark-rows.test-helper';
 import { signal, type ReadonlySignal } from '@preact/signals';
 import { App, type View } from './App';
 import { browser } from './tab.test-helper';
@@ -66,46 +65,46 @@ afterEach(() => {
   document.body.innerHTML = '';
 });
 
-describe('the Queen powers on the Tree (spec 06, Between shells)', () => {
-  it('lists the threshold’s three powers as name · level · effect, each first level’s button carrying the same price, each read at an attempt’s start saying so', async () => {
+describe('the Queen powers on the Tree (spec 09, What lasts)', () => {
+  it('lists a power a lever by its building, with what it multiplies and what the hive makes now and with it, ☿’s not offered', async () => {
     const app = await onTree();
-    // 12 bees, × 1.5 = 18. 160 honey, + 500 = 660. Hatching 0.003 bees/s is 10.8 an hour; × 1.25 = 13.5.
     expect(rows(group(app.root, 'Queen powers'))).toEqual([
-      { readout: 'Fecund · 0 · starting brood ×1.5 · 12 → 18 · from the next attempt', button: '5 jelly' },
-      { readout: 'Viaticum · 0 · +500 honey to start · 160 → 660 · from the next attempt', button: '5 jelly' },
-      { readout: 'Quickening · 0 · hatching ×1.25 · 10.8 → 13.5/h', button: '5 jelly' },
+      { readout: 'Heart · honey ×1 → ×3 · now 2.43/s → 7.28', button: '5 jelly' },
+      { readout: 'Nursery · hatching ×1 → ×3 · now 10.8/h → 32.4', button: '5 jelly' },
+      { readout: 'Lodge · raising cells ×1 → ×3 · waits for the Lodge', button: '5 jelly' },
+      { readout: 'Armoury · strike ×1 → ×3 · waits for the Armoury', button: '5 jelly' },
+      { readout: 'Chandlery · wax ×1 → ×3 · waits for the Chandlery', button: '5 jelly' },
+      { readout: 'Shrine · magic ×1 → ×3 · waits for the Shrine', button: '5 jelly' },
     ]);
-    // 10 jelly: every first level is within reach.
-    expect(buttonNamed(app.root, 'Fecund, next level, 5 jelly')?.disabled).toBe(false);
-    expect(buttonNamed(app.root, 'Quickening, next level, 5 jelly')?.disabled).toBe(false);
+    // 30 jelly: every first level is within reach.
+    expect(buttonNamed(app.root, 'Heart, next level, 5 jelly')?.disabled).toBe(false);
+    expect(buttonNamed(app.root, 'Shrine, next level, 5 jelly')?.disabled).toBe(false);
   });
 
-  it('spends the jelly shown on the ledger and raises the power’s row', async () => {
+  it('spends the jelly shown on the ledger and raises the power’s row, felt at once', async () => {
     const app = await onTree();
-    expect(ledger(app.root, 'Royal jelly')).toBe('Royal jelly · 10');
-    await app.click('Fecund, next level, 5 jelly');
-    expect(ledger(app.root, 'Royal jelly')).toBe('Royal jelly · 5');
-    // 12 × 1.5 = 18, × 1.5 = 27.
-    expect(rows(group(app.root, 'Queen powers'))[0]).toEqual({ readout: 'Fecund · 1 · starting brood ×1.5 · 18 → 27 · from the next attempt', button: '10 jelly' });
-    expect(buttonNamed(app.root, 'Fecund, next level, 10 jelly')?.disabled).toBe(true);
+    expect(ledger(app.root, 'Royal jelly')).toBe('Royal jelly · 30');
+    await app.click('Nursery, next level, 5 jelly');
+    expect(ledger(app.root, 'Royal jelly')).toBe('Royal jelly · 25');
+    // 0.003 bees a second is 10.8 an hour, × 3 now.
+    expect(rows(group(app.root, 'Queen powers')).find((r) => r.readout!.startsWith('Nursery'))).toEqual({ readout: 'Nursery · hatching ×3 → ×9 · now 32.4/h → 97.2', button: '8 jelly' });
   });
 
-  it('shows the powers held in the attempt after, read-only, in the Heart’s Inspector', async () => {
+  it('shows the powers held on the hive screen, read-only, in the Heart’s Inspector, and keeps them through a swarm', async () => {
     const app = await onTree();
-    await app.click('Fecund, next level, 5 jelly');
+    await app.click('Nursery, next level, 5 jelly');
     await app.click('Hive');
     expect(group(app.root, 'Queen powers')).toBeNull();
     // Swarmed by hand to a fresh Gamaliel, asked once since she stands.
     await app.click('Swarm');
     await app.click('Swarm');
-    // Fecund 1: her own 36 × 1.5 = 54 bees, every one a worker, with Regnum's cell's places (spec 06, Virtues).
-    expect(ledger(app.root, 'Bees')).toMatch(/^Bees · 54 · \+[\d.]+\/min$/);
-    expect(rowReads(app.root.querySelector('[aria-label="Buildings"]'))[0]).toBe('Workers · 54 · 20 places · 34 crowding');
+    // Her own 36 bees, hatching three times as fast.
+    expect(ledger(app.root, 'Bees')).toBe('Bees · 36 · +0.5/min');
     (app.root.querySelector(`[data-cell="${HEART}"]`) as SVGElement).dispatchEvent(new MouseEvent('click', { bubbles: true }));
     await Promise.resolve();
     app.redraw();
     const lines = inspector(app.root);
-    expect(lines.at(-1)).toBe('Queen powers · Fecund 1');
+    expect(lines.at(-1)).toBe('Queen powers · hatching ×3');
     expect(lines.length).toBeLessThanOrEqual(5);
     // Read-only: powers are bought on the Tree, never on the hive screen.
     expect([...app.root.querySelectorAll('button')].some((b) => /jelly/.test(b.getAttribute('aria-label') ?? ''))).toBe(false);

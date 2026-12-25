@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { advanceTo, apply, frontWord, grimoireEntries, hasUnseen, initialState, strikePlanOf, type GameState } from './engine';
 import { acted, focusing } from './cadence.test-helper';
 
-import { army, crafted, trained } from './ground.test-helper';
+import { armed, army, crafted, trained } from './ground.test-helper';
 import { D, ZERO } from './num';
 
 const MIN = 60_000;
@@ -139,8 +139,8 @@ describe('the Grimoire’s entries (spec 03, Grimoire)', () => {
   });
 
   it('keeps the entries in the Grimoire’s order', () => {
-    // Lilith's court with an armoury's soldiers and a nursery's nurses, and her ×4 deposit 1,2 a step from the hive, struck down to a hold of 1: a session takes it, and a breather is taken after.
-    const start = trained(army(crafted({ '1,1': { side: 'hive' }, '1,2': { hold: D(1) } }), 4), { nurses: 2 });
+    // Lilith's court with the Armoury's Queen power, its soldiers and a nursery's nurses, and her ×4 deposit 1,2 a step from the hive, struck down to a hold of 1: a session takes it, and a breather is taken after.
+    const start = trained(army(armed(crafted({ '1,1': { side: 'hive' }, '1,2': { hold: D(1) } })), 4), { nurses: 2 });
     const begun = acted(advanceTo(start, 0), { type: 'createHabit', name: 'Writing', planet: 'Moon', at: 0 }, { type: 'setBeeline', beeline: ['1,2'], at: 0 }, { type: 'beginFocus', habit: 'h1', minutes: 60, at: 0 });
     const ended = acted(advanceTo(advanceTo(begun, 1000), 60 * MIN), { type: 'endFocus', at: 60 * MIN }, { type: 'dismiss', at: 60 * MIN }, { type: 'takeBreather', at: 60 * MIN });
     expect(listed(ended)).toEqual(['Opening', 'Heart', 'Cell', 'Places', 'Bee', 'Caste', 'Order', 'Aim', 'Beeline', 'Front', 'Deposit', 'Honey', 'Building', 'Training', 'Training queue', 'Nursery', 'Lodge', 'Armoury', 'Chandlery', 'Comb', 'Nurse', 'Free level', 'Wax', 'Raid', 'Husk', 'Shell', 'Demon', 'Propylaia', 'Lilith', 'Reliquary', 'Focus session', 'Breather', 'Habit', 'Planet level']);

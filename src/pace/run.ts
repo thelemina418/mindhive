@@ -3,11 +3,11 @@
  * player whose milestones are timed in credited hours against the
  * progression map's targets. It is consulted, never a gate on commits.
  */
-import { achievementsHeld, advance, advanceTo, bees, defeatsOf, frontWord, heldGround, honeyRate, initialState, LAST_NAMED, ladderTo, shellAt, shellById, type AchievementId, type BuildingKind, type GameState, type QueenPower, type ShellId } from '../engine/engine';
+import { achievementsHeld, advance, advanceTo, bees, defeatsOf, frontWord, heldGround, honeyRate, initialState, LAST_NAMED, ladderTo, shellAt, shellById, type AchievementId, type BuildingKind, type GameState, type Planet, type ShellId } from '../engine/engine';
 import { begin, ended } from './attempts';
 import { buyPowers } from './between';
 import { buyLevels } from './buy';
-import { act, affordable, LOOK_MS, raiseCombs, sessionAndBreather, tend, TENDING_SECONDS } from './cycle';
+import { act, affordable, FOCUS_MINUTES, LOOK_MS, raiseCombs, sessionAndBreather, tend, TENDING_SECONDS } from './cycle';
 import { farm, type Rung } from './farming';
 import { flickered, type Flicker } from './flicker';
 import { findGaps, stretches, type Gap, type Point } from './gaps';
@@ -66,7 +66,7 @@ export interface Attempt {
   /** The credited hours it ended at: the swarm after it, or the end of the run. */
   readonly to: number;
   /** The Queen powers bought in its tendings, in order. */
-  readonly powers: readonly QueenPower[];
+  readonly powers: readonly Planet[];
   /** For each of its tendings, the purchases its honey could afford (`couldAfford`), after the plain player's `tend` and before it buys. */
   readonly afford: readonly number[];
   /** Its honey and the cheapest level's price at its first tending, before the plain player buys (`readEarly`). */
@@ -172,13 +172,15 @@ function sidesChanged(a: GameState, b: GameState): number {
 /** How a run plays: to `hours` credited at most, until `until` holds, with the farming check or not. */
 interface Rules {
   readonly hours: number;
+  /** A focus session's length. */
+  readonly minutes: number;
   readonly until: (state: GameState) => boolean;
   readonly farming: boolean;
 }
 
 /**
  * Plays the plain player for `hours` credited hours (spec 03 to spec 06, Pace
- * runner): it makes its habits (`HABITS`), then plays a 50-minute session,
+ * runner): it makes its habits (`HABITS`), then plays a session of `minutes`,
  * ended at its plan, on its habits in rotation, goes back to tending
  * (`backToTending`), takes the banked breather in full and goes back again
  * (`sessionAndBreather`), then tends: it does the rest of its tending (`tend`), and spends its
@@ -194,10 +196,10 @@ interface Rules {
  * at the hours asked, or at `last`'s fall: Shell 11's, the first numbered
  * shell (spec 08).
  */
-export const runPace = (hours: number, start: GameState = initialState(), last: ShellId = LAST): PaceReport =>
-  playLadder(start, { hours, until: (s) => defeatsOf(s.ladder.defeats, last) > 0, farming: true });
+export const runPace = (hours: number, start: GameState = initialState(), last: ShellId = LAST, minutes = FOCUS_MINUTES): PaceReport =>
+  playLadder(start, { hours, minutes, until: (s) => defeatsOf(s.ladder.defeats, last) > 0, farming: true });
 
-function playLadder(start: GameState, { hours, until, farming }: Rules): PaceReport {
+function playLadder(start: GameState, { hours, minutes, until, farming }: Rules): PaceReport {
   let at = start.clock ?? 0;
   let state = advanceTo(start, at);
   for (const { name, planet } of HABITS) {
@@ -290,7 +292,7 @@ function playLadder(start: GameState, { hours, until, farming }: Rules): PaceRep
     return state;
   };
   // The farming check's copy: the same player from the swarm, until its retake falls or the run's cap.
-  const copy = (from: GameState, retaken: (s: GameState) => boolean): GameState => playLadder(from, { hours, until: retaken, farming: false }).state;
+  const copy = (from: GameState, retaken: (s: GameState) => boolean): GameState => playLadder(from, { hours, minutes, until: retaken, farming: false }).state;
   /** The plain player's tending: its Queen powers (`buyPowers`), the rest of it (`tend`), what the honey could buy then (`couldAfford`), its building levels (`buyLevels`), and its combs (`raiseCombs`). */
   const tending = () => {
     const powers = buyPowers(state, at);
@@ -310,7 +312,7 @@ function playLadder(start: GameState, { hours, until, farming }: Rules): PaceRep
   note();
   first();
   while (state.credited < hours * 3600) {
-    const cycled = sessionAndBreather(state, at, walk);
+    const cycled = sessionAndBreather(state, at, walk, minutes);
     state = cycled.state;
     at = cycled.at;
     if (cycled.session) sessions++;

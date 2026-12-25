@@ -77,9 +77,10 @@ describe('version 39 of the save: her raids, and chandlers’ wax (spec 09, Push
 
   it('keeps all the rest exactly: the ground, the honey, the bees, the levels, the combs and all real time', () => {
     const s = load() as unknown as Record<string, any>;
-    for (const field of Object.keys(before)) if (!['walls', 'husks', 'orders', 'buildings', 'hive', 'session', 'report'].includes(field)) expect(s[field], field).toEqual(before[field]);
-    expect(Object.keys(s).sort()).toEqual([...Object.keys(before).filter((k) => k !== 'walls'), 'wax'].sort());
+    for (const field of Object.keys(before)) if (!['queen', 'jelly', 'scout', 'map', 'walls', 'husks', 'orders', 'buildings', 'hive', 'session', 'report'].includes(field)) expect(s[field], field).toEqual(before[field]);
+    expect(Object.keys(s).sort()).toEqual([...Object.keys(before).filter((k) => k !== 'walls' && k !== 'scout'), 'wax', 'mark'].sort());
     expect(s.buildings).toMatchObject(before.buildings);
+    for (const [key, cell] of Object.entries(before.map.cells as GameState['map']['cells'])) expect(s.map.cells[key].side, key).toBe(cell.side);
     for (const field of ['brood', 'carry', 'played', 'cellsTaken', 'cellsLost', 'changes', 'fellAt']) expect(s.hive[field], field).toEqual(before.hive[field]);
     expect({ ...s.session, from: null }).toEqual({ ...before.session, from: null });
   });

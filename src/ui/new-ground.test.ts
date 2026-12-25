@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { advanceTo, fallen, type GameState, type ShellId } from '../engine/engine';
 import { acted } from '../engine/cadence.test-helper';
-import { lastCell, unscouted } from '../engine/ground.test-helper';
+import { lastCell, unmarked } from '../engine/ground.test-helper';
 import { flourish } from './flourish';
 import { happen } from './happenings';
 import { settle } from './marks';
@@ -10,16 +10,16 @@ import { hatchingOf } from './NextBee';
 
 const MIN = 60_000;
 
-/** Lilith's last cell, a deposit in the ground held, with `shell` scouted for her fall. */
+/** Lilith's last cell, a deposit in the ground held, with `shell` marked for her fall. */
 const falling = (shell: ShellId): GameState => {
   const s = lastCell();
-  return shell === 'gamaliel' ? s : acted({ ...s, ladder: { ...s.ladder, defeats: [{ shell: 'lilith', vows: {}, credited: 0 }] } }, { type: 'scout', shell, at: 0 });
+  return shell === 'gamaliel' ? s : acted({ ...s, ladder: { ...s.ladder, defeats: [{ shell: 'lilith', vows: {}, credited: 0 }] } }, { type: 'mark', shell, at: 0 });
 };
 
 /** Swarmed by hand in tending: fallen Lilith left for `shell`. */
 function inTending(shell: ShellId): [GameState, GameState] {
-  const begun = acted(advanceTo(unscouted(lastCell()), 0), { type: 'beginFocus', habit: null, minutes: null, at: 0 });
-  const fell = acted(advanceTo(begun, 15 * MIN), { type: 'endFocus', at: 15 * MIN }, { type: 'dismiss', at: 15 * MIN }, { type: 'scout', shell, at: 15 * MIN });
+  const begun = acted(advanceTo(unmarked(lastCell()), 0), { type: 'beginFocus', habit: null, minutes: null, at: 0 });
+  const fell = acted(advanceTo(begun, 15 * MIN), { type: 'endFocus', at: 15 * MIN }, { type: 'dismiss', at: 15 * MIN }, { type: 'mark', shell, at: 15 * MIN });
   expect(fallen(fell)).toBe(true);
   return [fell, acted(fell, { type: 'swarm', at: 15 * MIN })];
 }
@@ -61,7 +61,7 @@ describe.each(Object.entries(SWARMS))('a swarm %s (#471)', (_, swarmed) => {
     const [before, after] = swarmed(shell);
     expect(flourish(flourish(null, before, 0), after, 10).running).toEqual([]);
     expect(happen(happen(null, before, 0), after, 10).named).toBeNull();
-    // A new hive that begins with more bees than the last one had (Fecund) hatched none of them now.
+    // A new hive that begins with more bees than the last one had hatched none of them now.
     const larger = { ...after, hive: { ...after.hive, brood: before.hive.brood + 100 } };
     const { memo } = hatchingOf(null, before);
     expect(hatchingOf({ ...memo, hatched: 7 }, larger).memo.hatched).toBeNull();

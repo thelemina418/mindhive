@@ -20,9 +20,9 @@ import { moveBuilding, raise } from './buildings';
 import { raiseComb } from './combs';
 export { alarm, alarmTop, alarmReadout, frontWalls, showsWalls, type AlarmReadout, type AlarmStep, type FrontWalls } from './walls';
 export { DISCLOSED, disclosedNow, HEKATE_LINES, HEKATE_TOPICS, hekateLines, type Disclosed, type HekateLine, type HekateTable, type HekateTopic } from './disclosure';
-import { scout, swarm } from './swarm';
+import { mark, swarm } from './swarm';
 import { buyPower } from './queen';
-import { setAsideVow, takeVow } from './vows';
+import { setAsideVow, takeVow } from './vow-taking';
 import type { Action } from './action';
 import type { GameState, Mode } from './state';
 
@@ -39,7 +39,7 @@ export { aimInEffect, beelineGoesOn, beelineInEffect, beelineNext, beelineReadou
 export { CLASSES, classOf, hasMagic, ratingsOf } from './classes';
 export type { CellClass } from './formation';
 export { buildingsHere, freeCell, mayMove, mayRaise, mayStand } from './buildings';
-export { buildingOf, buildingOn, leverOf, levelPrice, planetOf, stopped, trainerOf, workingNow, type Working, type Workings } from './levers';
+export { buildingOf, buildingOn, leverOf, levelPrice, planetOf, queenGives, stopped, trainerOf, workingNow, type Working, type Workings } from './levers';
 export { leverReadout, withNext, type LeverReadout, type Per } from './lever-readout';
 export { bees, buildersNow, cellHoneyRate, harvestOrderOf, hatchingNow, honeyRate, isOpen, layingNow, magics, nursedNow, posts, shellRecoveryOn, strikePerSoldier, strikePlanOf, strikes, waxNow, workersNow, type Bees, type Post } from './hive';
 export { atWork, castesOf, mayQueue, mayWant, queuedAt, spareWorkers, trainable, wantedOf, wholeBees } from './training';
@@ -70,13 +70,14 @@ export { heldGround, returnReport, reportStart, toHeart, type ReportLine, type R
 export { sessionCells, sessionFall, sessionRun, sessionTicks } from './session-view';
 export { NO_TALLY, type Tally } from './tally';
 export { goal } from './goal';
-export { bounty, bountyNow, completed, completionPays, defeatsOf, opens, paid, showsJelly } from './ladder';
-export { arrive, begin, maySwarm, mayScout, nextSeed, nextUp, scouted, showsSwarm, swarm, swarmAsks, swarmLine, swarmsTo } from './swarm';
+export { bounty, bountyNow, completed, completionPays, defeatsOf, firstBounty, opens, paid, showsJelly } from './ladder';
+export { arrive, begin, maySwarm, mayMark, nextSeed, nextUp, marked, showsSwarm, swarm, swarmAsks, swarmLine, swarmsTo } from './swarm';
 export { highestNumberedOpen, ladderReadout, shellReadout, type ShellReadout } from './tree';
 export { reliquariesNow, reliquariesOf, reliquaryAt, reliquaryCount, reliquaryHoney, reliquaryJelly, reliquaryLine } from './reliquaries';
-export { queenReadout, type PowerReadout } from './queen-readout';
-export { fromNext, OFFERED, POWER_NAMES } from './queen';
-export { isVowId, roman, showsVows, vowAlarm, vowBrood, vowFulfilled, vowLevel, vowLevels, vowOpen, vowReadout, vowsTaken, type VowReadout } from './vows';
+export { powersHeld, queenReadout, type PowerReadout } from './queen-readout';
+export { offered, powerPrice } from './queen';
+export { boundOn, isVowId, showsVows, vowAlarm, vowBrood, vowLevel, vowsTaken } from './vows';
+export { boundWords, roman, vowedShell, vowOpen, vowReadout, type VowReadout, type VowsReadout } from './vow-taking';
 export { alarmOf, byWax, huskTakes, raidEvery, raidSize, startToHer, struckable, takenWax, wallsIn, waxOn, waxPrice, type Laying } from './husks';
 export { wholeMinutes } from './minutes';
 export { seeOpening, showsOpening } from './opening';
@@ -160,8 +161,8 @@ export function apply(state: GameState, action: Action): GameState {
       return raiseComb(state, action.cell);
     case 'swarm':
       return swarm(state);
-    case 'scout':
-      return scout(state, action.shell);
+    case 'mark':
+      return mark(state, action.shell);
     case 'buyPower':
       return buyPower(state, action.power);
     case 'takeVow':

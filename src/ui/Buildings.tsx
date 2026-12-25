@@ -29,7 +29,7 @@
  * Focus keeps the panel; #386), and the numbers stay live. An entry names
  * itself to the pointing (`useRows`), so pointing at it rings its cell.
  */
-import { DEFAULT_ORDERS, groundPlaces, leverReadout, permits, priorityReadout, PRIORITIES, queuedAt, waitsFor, type Action, type BuildingKind, type Caste, type GameState, type Intent, type LeverReadout, type Priority, type TrainedCaste, type Want } from '../engine/engine';
+import { DEFAULT_ORDERS, freeCell, groundPlaces, leverReadout, permits, priorityReadout, PRIORITIES, queuedAt, waitsFor, type Action, type BuildingKind, type Caste, type GameState, type Intent, type LeverReadout, type Priority, type TrainedCaste, type Want } from '../engine/engine';
 import { useSignal } from '@preact/signals';
 import { D, fmt, toNumber } from '../engine/num';
 import { figure, figures, signed } from './figures';
@@ -105,6 +105,8 @@ function Lever({ s, r, send, open, toggle }: { s: GameState; r: LeverReadout; se
   const ring = useRows();
   const name = capitalise(r.kind);
   const raise: Intent = { type: 'raise', building: r.kind };
+  // Its first level stands on a cell of the hive's: with none free, honey is not what it waits for.
+  const homeless = s.buildings[r.kind].cell === null && freeCell(s) === null;
   const trained = r.caste === 'workers' ? null : r.caste;
   return (
     <li class="lever" data-building={r.kind} data-stopped={r.stopped || undefined} {...ring(`building:${r.kind}`)}>
@@ -125,7 +127,7 @@ function Lever({ s, r, send, open, toggle }: { s: GameState; r: LeverReadout; se
         {trained === null ? <Workers s={s} r={r} /> : <Staff s={s} r={r} caste={trained} open={open} toggle={toggle} />}
         <Upgrade
           s={s}
-          gain={gainLine(r)}
+          gain={homeless ? 'no free cell' : gainLine(r)}
           price={
             <>
               <HoneyMark />
@@ -134,7 +136,7 @@ function Lever({ s, r, send, open, toggle }: { s: GameState; r: LeverReadout; se
           }
           paid="honey"
           saved={share(toNumber(s.honey.div(r.price)), 1)}
-          label={`Raise the ${name} a level, ${fmt(r.price)} honey · ${nextLine(r)}`}
+          label={`Raise the ${name} a level, ${fmt(r.price)} honey · ${homeless ? 'no free cell to stand on' : nextLine(r)}`}
           intent={raise}
           send={send}
         />

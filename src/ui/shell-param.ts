@@ -22,14 +22,17 @@ const NURSES = 2;
  * where a first level stands (`freeCell`: a new game always holds a free
  * cell), so the map draws its mark from the first frame; `nurse` with that and
  * a nursery at level 1 with two nurses, taken from the workers, and two
- * wanted, so soldiers enough to strike are trained.
+ * wanted, so soldiers enough to strike are trained. Past Propylaia the
+ * Armoury's Queen power stands at level 1 too, as her bounty buys it: with
+ * none, nothing on Lilith's front is struck (#480).
  * `fresh` itself without the parameter.
  */
 export function standing(search: string, fresh: GameState): GameState {
   const named = new URLSearchParams(search).get('standing');
   if (freeCell(fresh) === null) return fresh;
   if (named !== 'armoury' && named !== 'nurse') return fresh;
-  const armed = withNext(fresh, 'armoury');
+  const strong = fresh.ladder.shell === 'propylaia' ? fresh : { ...fresh, queen: { ...fresh.queen, Mars: 1 } };
+  const armed = withNext(strong, 'armoury');
   if (named === 'armoury') return armed;
   const raised = withNext(armed, 'nursery');
   return { ...raised, orders: { ...raised.orders, wants: { ...raised.orders.wants, nurses: NURSES } }, hive: { ...raised.hive, trained: { ...raised.hive.trained, nurses: NURSES } } };

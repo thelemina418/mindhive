@@ -13,11 +13,10 @@ import { levelPrice } from './levers';
 import { depthOf, distance, heartOf, mapCells, neighbours, type ShellMap } from './map';
 import { demonsOf } from './demons';
 import { rolls, toSeed } from './rng';
-import { bounty } from './ladder';
+import { firstBounty } from './ladder';
 import { shellOf, type Shell } from './shells';
-import { vowBounty } from './vows';
 import { TUNING } from './tuning';
-import { NO_VOWS, type GameState, type Ladder, type Vows } from './state';
+import type { GameState, Ladder } from './state';
 
 /** The fewest cells apart two reliquaries stand: never side by side, nor one cell between. */
 const APART = 3;
@@ -100,8 +99,8 @@ function lay(shell: Shell, map: Pick<ShellMap, 'seed' | 'cells'>, count: number)
 /** The reliquaries of the shell `state` attempts, on its map. */
 export const reliquariesNow = (state: Pick<GameState, 'ladder' | 'map'>): readonly string[] => reliquariesOf(shellOf(state), state.map);
 
-/** The royal jelly a reliquary of `shell` pays on its first take ever, under `vows`: `reliquary.jelly` × her first bounty, at least 1, × each vow's factor, rounded. */
-export const reliquaryJelly = (shell: Shell, vows: Vows): number => Math.round(Math.max(1, TUNING.reliquary.jelly * bounty(shell, 0, NO_VOWS)) * vowBounty(vows));
+/** The royal jelly a reliquary of `shell` pays on its first take ever: `reliquary.jelly` × her first bounty, at least 1, rounded. */
+export const reliquaryJelly = (shell: Shell): number => Math.round(Math.max(1, TUNING.reliquary.jelly * firstBounty(shell)));
 
 /** The honey a reliquary of `shell` pays on every take after its first: raising a building to level `reliquary.level`, × her prices, rounded. */
 export const reliquaryHoney = (shell: Shell): number => Math.round(toNumber(levelPrice(TUNING.reliquary.level - 1)) * shell.prices);
@@ -119,16 +118,16 @@ export function reliquaryLine(state: GameState, key: string): string | null {
   if (at === null) return null;
   if (at.now) return 'Reliquary · taken';
   const shell = shellOf(state);
-  return at.ever ? `Reliquary · ${fmt(D(reliquaryHoney(shell)))} honey` : `Reliquary · ${reliquaryJelly(shell, state.vows)} royal jelly`;
+  return at.ever ? `Reliquary · ${fmt(D(reliquaryHoney(shell)))} honey` : `Reliquary · ${reliquaryJelly(shell)} royal jelly`;
 }
 
 /**
  * What taking `taken` pays in reliquaries of `shell` (`relics`, her list), each
  * once an attempt (`taking`, its places taken already): royal jelly on a
- * reliquary's first take ever, recorded on `ladder`, under `vows`; a cache
+ * reliquary's first take ever, recorded on `ladder`; a cache
  * of honey on a take after. Null when none of `taken` is one not yet taken.
  */
-export function takeReliquaries(shell: Shell, relics: readonly string[], taken: ReadonlySet<string>, taking: readonly number[], ladder: Ladder, vows: Vows): { readonly taking: readonly number[]; readonly ladder: Ladder; readonly count: number; readonly jelly: number; readonly honey: number } | null {
+export function takeReliquaries(shell: Shell, relics: readonly string[], taken: ReadonlySet<string>, taking: readonly number[], ladder: Ladder): { readonly taking: readonly number[]; readonly ladder: Ladder; readonly count: number; readonly jelly: number; readonly honey: number } | null {
   const fresh = [...taken].map((key) => relics.indexOf(key)).filter((index) => index >= 0 && !taking.includes(index));
   if (fresh.length === 0) return null;
   const ever = ladder.reliquaries[ladder.shell] ?? [];
@@ -137,7 +136,7 @@ export function takeReliquaries(shell: Shell, relics: readonly string[], taken: 
     taking: [...taking, ...fresh],
     ladder: first.length === 0 ? ladder : { ...ladder, reliquaries: { ...ladder.reliquaries, [ladder.shell]: [...ever, ...first] } },
     count: fresh.length,
-    jelly: first.length * reliquaryJelly(shell, vows),
+    jelly: first.length * reliquaryJelly(shell),
     honey: (fresh.length - first.length) * reliquaryHoney(shell),
   };
 }

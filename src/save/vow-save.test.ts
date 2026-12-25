@@ -11,12 +11,12 @@ import { BUILT_V30, fakeStorage } from './store.test-helper';
 const MIN = 60_000;
 const AT = 15 * MIN;
 
-/** Gamaliel on her last cell after a defeat of Lilith, fallen in a 15-minute session, the hive swarmed by itself to Samael, the report dismissed, Adamant and Ascesis taken for the next attempt: in tending. */
+/** Gamaliel on her last cell after a defeat of Lilith, fallen in a 15-minute session, the hive swarmed by itself to Samael, the report dismissed, Gamaliel marked, and Adamant and Ascesis taken for the next attempt: in tending. */
 const vowed = (): GameState => {
   const gamaliel = { ...lastCell('gamaliel'), ladder: { shell: 'gamaliel' as const, defeats: [{ shell: 'lilith' as const, vows: {}, credited: 0 }], completions: [], reliquaries: {} } };
   const s = acted(advanceTo(gamaliel, 0), { type: 'beginFocus', habit: null, minutes: null, at: 0 });
   const b = acted(advanceTo(s, AT), { type: 'endFocus', at: AT }, { type: 'dismiss', at: AT });
-  return acted(b, { type: 'takeVow', vow: 'adamant', level: 1, at: AT }, { type: 'takeVow', vow: 'ascesis', level: 1, at: AT });
+  return acted(b, { type: 'mark', shell: 'gamaliel', at: AT }, { type: 'takeVow', vow: 'adamant', level: 1, at: AT }, { type: 'takeVow', vow: 'ascesis', level: 1, at: AT });
 };
 
 const saved = (state: GameState) => JSON.stringify({ format: 'hive', version: SAVE_VERSION, revision: 1, savedAt: 0, state: encode(state) });

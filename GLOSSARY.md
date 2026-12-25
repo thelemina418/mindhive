@@ -55,7 +55,7 @@ _Avoid_: Forager, gatherer, drone (a male bee)
 _Avoid_: Engineer, constructor, architect, drone (a male bee)
 
 **Priority**:
-The order that says which cells the builders raise first: deposits, the front, or under the buildings. One for the whole hive; the player never sends builders to a single cell.
+The order that says which cells the builders raise first: deposits, the front, or under the buildings. One for the whole hive, under the buildings in a new game; the player never sends builders to a single cell.
 _Avoid_: Build-up order (what it replaced), queue, focus
 
 **Room**:
@@ -361,7 +361,7 @@ The player's choice, in tending, of the shell the next swarm goes to: the marked
 _Avoid_: Scout (that is a bee), queue, next hive, target, choose (in copy)
 
 **Vow**:
-A hardship the player binds an attempt to, on a shell already beaten, in return for her bounty in full: each level not yet fulfilled on that shell pays it once. Taken or set aside on the Tree with the marked shell, bound to the attempt from the swarm that begins it until the next, and seen on the map. Each is taken at a level, I to III, each level one more step of its hardship; a vow's next level opens once its level below has been fulfilled on any shell. A vow fulfilled is a shell defeated under it. Four: Adamant, Vigil, Ascesis and Legion.
+A hardship the player binds an attempt to, on a shell already beaten, in return for her bounty in full: each level not yet fulfilled on that shell pays it once. Taken or set aside on the Tree while the marked shell is one already beaten, bound to the attempt from the swarm that begins it until the next, and seen on the map. Each is taken at a level, I to III, each level one more step of its hardship; a vow's next level opens once its level below has been fulfilled on any shell. A vow fulfilled is a shell defeated under it. Four: Adamant, Vigil, Ascesis and Legion.
 _Avoid_: Challenge, modifier, difficulty, heat
 
 **Adamant**:
@@ -369,7 +369,7 @@ The vow under which the shell's ground recovers faster: its struck cells read fe
 _Avoid_: Hard ground, hard mode, tough shell
 
 **Vigil**:
-The vow under which the shell's alarm starts steps higher, more for each level: raids come sooner, husks take more, and wax costs more, from the first cell.
+The vow under which the shell's alarm starts steps higher, more for each level: raids are larger, husks take more, and wax costs more, from the first cell. Not offered on a shell that sends no raids.
 _Avoid_: Unwalled (the vow it replaced), alert, heat, hard mode
 
 **Legion**:
@@ -391,7 +391,7 @@ The royal jelly a shell pays the moment its heart is taken: in full the first ti
 _Avoid_: Reward, loot, prize
 
 **Queen power**:
-A lever strengthened for good with royal jelly, in any tending: seven, one a lever, each level multiplying it by the same large step and dearer than the last. In copy it is named for its lever's building. It acts at once.
+A lever strengthened for good with royal jelly, in any tending: seven, one a lever, each level multiplying it by the same large step and dearer than the last. In copy it is named for its lever's building. It is on offer once that building is first met, and acts at once.
 _Avoid_: Perk, prestige upgrade, talent, virtue (that is a sphere's)
 
 **Virtue**:
@@ -592,5 +592,4 @@ _Avoid_: Endless shell, infinite level, New Game+
 
 Spec 09 replaced these, and none goes in new code or copy.
 
-- **Out of the game**, but for the migrations that read old saves. #474: champion, nectary, harrying, kit, talisman, blessing, option, the Queen power Temenos, and the virtues Somnium, Silentium, Ubertas, Claritas, Fortitudo, Largitas, Constantia and Sapientia. #475: the strength kinds (Foragers, Craft, Stingers, Wax processing, Brood as a kind), propolis, site, deployment, build-up order, caste mix and soldiers' share. #476: warmth, a cell's top level, and room on the ground (now places). #479: scaffold, walls to keep, and wax laid by workers.
-- **Still in the code** until the ticket that takes each out: the Queen powers Fecund, Viaticum and Quickening.
+- **Out of the game**, but for the migrations that read old saves. #474: champion, nectary, harrying, kit, talisman, blessing, option, the Queen power Temenos, and the virtues Somnium, Silentium, Ubertas, Claritas, Fortitudo, Largitas, Constantia and Sapientia. #475: the strength kinds (Foragers, Craft, Stingers, Wax processing, Brood as a kind), propolis, site, deployment, build-up order, caste mix and soldiers' share. #476: warmth, a cell's top level, and room on the ground (now places). #479: scaffold, walls to keep, and wax laid by workers. #480: the Queen powers Fecund, Viaticum and Quickening, and scouting a shell (now marking).

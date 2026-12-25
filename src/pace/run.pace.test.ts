@@ -8,8 +8,9 @@ import { burst, fallMissed, into, isPinned, missed } from './targets';
 /**
  * **These pins wait.** Every time and count below is from before spec 09, and
  * none is re-recorded until the tickets that set the numbers again: Propylaia's
- * waits for #477, Lilith's for #480 (she stands until raids, #479), and the
- * shells past her for the ticket that re-derives the ladder. What each tending
+ * waits for #477, Lilith's for the author's play of #480's numbers (#481), and the
+ * shells past her for the ticket that re-derives the ladder. The Queen powers
+ * bought are of the three #480 took out, and wait with them. What each tending
  * bought was what #475 took out, with the milestone of a first building risen in
  * a session, since none rises in one any more. The set fails until then.
  */
@@ -30,10 +31,10 @@ describe('the plain player on the ladder', () => {
 
   it('plays out the session Propylaia fell in and climbs to Lilith, then to Gamaliel', () => {
     expect(report.attempts.map((a) => a.shell).slice(0, 3)).toEqual(['propylaia', 'lilith', 'gamaliel']);
-    // 10 ÷ 1.8, rounded: enough for Fecund's first level (spec 06, Propylaia, the threshold).
-    expect(propylaia.bounty).toBe(6);
+    // 30 ÷ 2: three first levels of the five powers on offer (spec 09, What lasts); a reliquary of Lilith's pays for a fourth.
+    expect(propylaia.bounty).toBe(15);
     expect(propylaia.reliquaries).toBe(0);
-    expect(lilith.powers).toEqual(['fecund']);
+    expect(lilith.powers).toEqual(['Venus', 'Sun', 'Mars', 'Jupiter']);
   });
 
   // Pins of the first two attempts, both set by play (#352: as the tables stood on t3/tended-hive; #351 may move them), from `npm run pace -- --seed 0`, the same on every seed.

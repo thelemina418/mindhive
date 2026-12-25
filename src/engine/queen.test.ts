@@ -1,175 +1,179 @@
 import { describe, expect, it } from 'vitest';
-import { advance, advanceTo, apply, bees, grimoireEntries, initialState, permits, queenReadout, type GameState, type QueenPower } from './engine';
+import { advance, advanceTo, apply, grimoireEntries, initialState, leverReadout, NO_QUEEN, permits, PLANETS, powersHeld, queenGives, queenReadout, type GameState, type Planet, type ShellId } from './engine';
 import { acted } from './cadence.test-helper';
-import { lastCell, unscouted } from './ground.test-helper';
+import { climbedTo, fallAndSwarm } from './climb.test-helper';
+import { lastCell, unmarked } from './ground.test-helper';
 import { D } from './num';
+import { TUNING } from './tuning';
 
 const MIN = 60_000;
 const AT = 15 * MIN;
 
-/** `start` fallen in the first second of a 15-minute untimed session, the hive swarming by itself to the shell above, its report dismissed. */
-const fellFrom = (start: GameState): GameState => {
-  const s = acted(advanceTo(start, 0), { type: 'beginFocus', habit: null, minutes: null, at: 0 });
-  return acted(advanceTo(s, AT), { type: 'endFocus', at: AT }, { type: 'dismiss', at: AT });
-};
+/** Lilith fallen with nothing beaten before her: the first tending on Gamaliel, with her bounty of 30 jelly. */
+const tended = (): GameState => fallAndSwarm(lastCell());
 
-/** Lilith fallen that way: the first tending on Gamaliel, with her bounty of 10 jelly. */
-const tended = (): GameState => fellFrom(lastCell());
-
-/** Propylaia fallen the same way: the first tending on Lilith, with her first bounty of 6 jelly. */
-const firstTended = (): GameState => fellFrom(lastCell('propylaia'));
+/** Propylaia fallen the same way: the first tending on Lilith, with her first bounty of 15 jelly. */
+const firstTended = (): GameState => fallAndSwarm(lastCell('propylaia'));
 
 /** `tended()` with `jelly` royal jelly: a store many defeats would bring, which no cheap play reaches. */
 const withJelly = (jelly: number): GameState => ({ ...tended(), jelly: D(jelly) });
 
-/** `withJelly(1000)` with Gamaliel the shell chosen, so the next attempt is on her and not on the shell past her. */
-const marked = (): GameState => acted(withJelly(1000), { type: 'scout', shell: 'gamaliel', at: AT });
+const buy = (s: GameState, ...powers: Planet[]): GameState => acted(s, ...powers.map((power) => ({ type: 'buyPower' as const, power, at: s.clock! })));
 
-/** `s` swarmed by hand to the shell scouted: a fresh Gamaliel from `tended()`. */
-const swarmed = (s: GameState): GameState => acted(s, { type: 'swarm', at: AT });
+/** The powers on offer at the first tending on the shell above `shell`, each by its building. */
+const offeredPast = (shell: ShellId): string[] => queenReadout(fallAndSwarm(climbedTo(shell))).map((r) => r.kind);
 
-describe('buying a Queen power (spec 06, Between shells)', () => {
-  it('spends the price in jelly and raises the power one level', () => {
-    const b = tended();
-    const bought = acted(b, { type: 'buyPower', power: 'fecund', at: AT });
-    expect(bought.queen.fecund).toBe(1);
-    expect(b.jelly.toNumber() - bought.jelly.toNumber()).toBeCloseTo(5, 9);
+describe('buying a Queen power (spec 09, What lasts)', () => {
+  it('spends the price in jelly and raises that planet’s power one level', () => {
+    const bought = buy(tended(), 'Venus');
+    expect(bought.queen).toEqual({ ...NO_QUEEN, Venus: 1 });
+    expect(bought.jelly.toNumber()).toBe(25);
   });
 
-  it('costs price × growth^level: Fecund 5, then 10, then 20', () => {
-    const b = withJelly(35);
-    const thrice = acted(b, { type: 'buyPower', power: 'fecund', at: AT }, { type: 'buyPower', power: 'fecund', at: AT }, { type: 'buyPower', power: 'fecund', at: AT });
-    expect(thrice.queen.fecund).toBe(3);
-    expect(thrice.jelly.toNumber()).toBe(0);
+  it('costs 5 jelly, × 1.6 for each level it has, in whole jelly: 5, 8, 13, 20, 33', () => {
+    const prices: number[] = [];
+    let s = withJelly(5 + 8 + 13 + 20 + 33);
+    for (let i = 0; i < 5; i++) {
+      prices.push(queenReadout(s).find((r) => r.planet === 'Mars')!.price);
+      s = buy(s, 'Mars');
+    }
+    expect(prices).toEqual([5, 8, 13, 20, 33]);
+    expect(s.jelly.toNumber()).toBe(0);
+    // Another power's price is its own.
+    expect(queenReadout(s).find((r) => r.planet === 'Sun')!.price).toBe(5);
   });
 
   it('is refused when the jelly falls short of the price', () => {
-    // 10: Fecund's first level (5), not its second (10).
-    const once = acted(tended(), { type: 'buyPower', power: 'fecund', at: AT });
-    expect(permits(once, { type: 'buyPower', power: 'fecund' })).toEqual({ refused: true });
-    expect(apply(once, { type: 'buyPower', power: 'fecund', at: AT })).toBe(once);
+    const once = { ...buy(tended(), 'Venus'), jelly: D(7) };
+    expect(permits(once, { type: 'buyPower', power: 'Venus' })).toEqual({ refused: true });
+    expect(apply(once, { type: 'buyPower', power: 'Venus', at: AT })).toBe(once);
   });
 
   it('is offered in any tending, mid-attempt included, and waits in focus', () => {
     const rich = withJelly(1000);
-    expect(permits(rich, { type: 'buyPower', power: 'fecund' })).toBe(true);
+    expect(permits(rich, { type: 'buyPower', power: 'Sun' })).toBe(true);
     const focus = acted(rich, { type: 'beginFocus', habit: null, minutes: null, at: AT });
-    expect(permits(focus, { type: 'buyPower', power: 'fecund' })).toEqual({ waits: 'focus' });
+    expect(permits(focus, { type: 'buyPower', power: 'Sun' })).toEqual({ waits: 'focus' });
   });
 
-  it('starts every game with no powers', () => {
-    expect(initialState().queen).toEqual({ fecund: 0, viaticum: 0, quickening: 0 });
+  it('starts every game with none held, for every planet', () => {
+    expect(initialState().queen).toEqual(NO_QUEEN);
+    expect(Object.keys(NO_QUEEN).sort()).toEqual([...PLANETS].sort());
+    expect(powersHeld(initialState())).toBeNull();
   });
 });
 
-/** `withJelly(1000)` with each power in `powers` bought once, then swarmed by hand: the first frame of the next attempt, on a fresh Gamaliel. */
-const leftWith = (...powers: QueenPower[]): GameState => swarmed(acted(withJelly(1000), ...powers.map((power) => ({ type: 'buyPower' as const, power, at: AT }))));
+describe('the powers on offer (spec 09, What lasts)', () => {
+  it('are those of the buildings met: four on Propylaia, ♄’s with Lilith, ☽’s with Gamaliel', () => {
+    expect(queenReadout(initialState()).map((r) => r.planet)).toEqual(['Sun', 'Venus', 'Jupiter', 'Mars']);
+    expect(offeredPast('propylaia')).toEqual(['heart', 'nursery', 'lodge', 'armoury', 'chandlery']);
+    expect(offeredPast('lilith')).toEqual(['heart', 'nursery', 'lodge', 'armoury', 'chandlery', 'shrine']);
+  });
 
-describe('the threshold’s powers (spec 06, Redeemed spheres, The threshold’s powers)', () => {
-  it('offers Fecund, Viaticum and Quickening in the first tending after a fall, each first level at 5 jelly, and Propylaia’s bounty buys exactly one', () => {
+  it('stay on offer on a shell that has no use for them, once met', () => {
+    const back = acted(tended(), { type: 'mark', shell: 'propylaia', at: AT }, { type: 'swarm', at: AT });
+    // The ladder of `tended` never beat Propylaia; Lilith's fall alone keeps the Chandlery met.
+    expect(back.ladder.shell).toBe('propylaia');
+    expect(queenReadout(back).map((r) => r.kind)).toContain('chandlery');
+  });
+
+  it('never ☿’s, whose lever waits for #485', () => {
+    const s = { ...fallAndSwarm(climbedTo('samael')), jelly: D(1000) };
+    expect(queenReadout(s).map((r) => r.planet)).not.toContain('Mercury');
+    expect(permits(s, { type: 'buyPower', power: 'Mercury' })).toEqual({ refused: true });
+  });
+
+  it('are three first levels for Propylaia’s bounty, of the five on offer', () => {
     const b = firstTended();
-    expect(queenReadout(b).map((r) => [r.power, r.price, r.affordable])).toEqual([
-      ['fecund', 5, true],
-      ['viaticum', 5, true],
-      ['quickening', 5, true],
-    ]);
-    for (const power of ['fecund', 'viaticum', 'quickening'] as const) {
-      const once = acted(b, { type: 'buyPower', power, at: AT });
-      expect(queenReadout(once).some((r) => r.affordable)).toBe(false);
-    }
-  });
-
-  it('keeps each power’s own price for its later levels: Fecund 10, Viaticum 16, Quickening 24', () => {
-    const b = withJelly(1000);
-    const second = (power: QueenPower) => queenReadout(acted(b, { type: 'buyPower', power, at: AT })).find((r) => r.power === power)!.price;
-    expect([second('fecund'), second('viaticum'), second('quickening')]).toEqual([10, 16, 24]);
+    expect(b.jelly.toNumber()).toBe(15);
+    expect(queenReadout(b).every((r) => r.price === 5 && r.affordable)).toBe(true);
+    const spent = buy(b, 'Venus', 'Sun', 'Mars');
+    expect(queenReadout(spent).some((r) => r.affordable)).toBe(false);
   });
 });
 
-describe('the next attempt with Queen powers (spec 06, Between shells)', () => {
-  it('starts the brood ×1.5 a level of Fecund: 54 bees on Gamaliel’s first frame, all workers, not 36', () => {
-    // 36 × 1.5 = 54, 36 × 1.5² = 81.
-    expect(bees(leftWith())).toMatchObject({ total: 36, workers: 36 });
-    expect(bees(leftWith('fecund'))).toMatchObject({ total: 54, workers: 54 });
-    expect(bees(leftWith('fecund', 'fecund')).total).toBe(81);
+/** `s` with its four first buildings and a chandlery raised, on honey enough, and played fifteen minutes: every caste at work. */
+const working = (): GameState => {
+  const rich = { ...withJelly(1000), honey: D(1e6) };
+  const raised = acted(rich, ...(['armoury', 'nursery', 'armoury', 'chandlery'] as const).map((building) => ({ type: 'raise' as const, building, at: AT })));
+  const s = acted(raised, { type: 'beginFocus', habit: null, minutes: null, at: AT });
+  return acted(advanceTo(s, 2 * AT), { type: 'endFocus', at: 2 * AT }, { type: 'dismiss', at: 2 * AT });
+};
+
+describe('what a power does (spec 09, What lasts)', () => {
+  it('multiplies its lever by 3 a level: 1, 3, 9', () => {
+    expect([0, 1, 2].map((n) => queenGives({ ...NO_QUEEN, Sun: n }, 'Sun'))).toEqual([1, 3, 9]);
+    expect(TUNING.queen.gives).toBe(3);
   });
 
-  it('starts with 500 honey a level of Viaticum, beside the 780 an attempt on Gamaliel starts with', () => {
-    expect(leftWith().honey.toNumber()).toBe(780);
-    // 780 + 2 × 500.
-    expect(leftWith('viaticum', 'viaticum').honey.toNumber()).toBe(1780);
+  it('acts at once, mid-attempt: the honey and the strike the panel reads are × 3 as it is bought', () => {
+    const s = working();
+    const now = (x: GameState, kind: string) => leverReadout(x).find((r) => r.kind === kind)!.now;
+    expect(now(s, 'armoury')).toBeGreaterThan(0);
+    expect(now(buy(s, 'Sun'), 'heart') / now(s, 'heart')).toBeCloseTo(3, 6);
+    expect(now(buy(s, 'Mars'), 'armoury') / now(s, 'armoury')).toBeCloseTo(3, 6);
   });
 
-  it('hatches ×1.25 a level of Quickening at once, mid-attempt, from the first minute played', () => {
-    const now = (s: GameState) => {
-      const focus = acted(s, { type: 'beginFocus', habit: null, minutes: null, at: AT });
-      return advance(focus, 60, 'focus').hive.brood - s.hive.brood;
-    };
-    const rich = withJelly(1000);
-    expect(now(acted(rich, { type: 'buyPower', power: 'quickening', at: AT })) / now(rich)).toBeCloseTo(1.25, 9);
-  });
-
-  it('keeps Quickening’s ×1.25 into the next attempt', () => {
+  it('♀’s multiplies the whole hatching, the hive’s own and the nurses’', () => {
     const hatched = (s: GameState) => {
-      const focus = acted(s, { type: 'beginFocus', habit: null, minutes: null, at: AT });
+      const focus = acted(s, { type: 'beginFocus', habit: null, minutes: null, at: s.clock! });
       return advance(focus, 60, 'focus').hive.brood - s.hive.brood;
     };
-    expect(hatched(leftWith('quickening')) / hatched(leftWith())).toBeCloseTo(1.25, 9);
+    // With no Nursery, and with one.
+    expect(hatched(buy(withJelly(10), 'Venus')) / hatched(withJelly(10))).toBeCloseTo(3, 9);
+    const s = working();
+    expect(hatched(buy(s, 'Venus')) / hatched(s)).toBeCloseTo(3, 1);
   });
 
-  it('keeps the powers through the swarm and into the attempt after', () => {
-    const left = leftWith('fecund', 'viaticum');
-    const next = swarmed(left);
-    expect(next.queen).toEqual(left.queen);
-    expect(bees(next).total).toBe(54);
-    expect(next.honey.toNumber()).toBe(1280);
-  });
-});
-
-describe('the Queen powers’ readout (spec 06, Pure readouts)', () => {
-  it('reads each power’s level, effect, when it acts, before and after, price, and whether the jelly covers it', () => {
-    // 10 jelly: each first level (5) affordable.
-    const rows = queenReadout(tended());
-    expect(rows.map(({ power, name, level, effect, when, price, affordable }) => ({ power, name, level, effect, when, price, affordable }))).toEqual([
-      { power: 'fecund', name: 'Fecund', level: 0, effect: 'starting brood ×1.5', when: 'from the next attempt', price: 5, affordable: true },
-      { power: 'viaticum', name: 'Viaticum', level: 0, effect: '+500 honey to start', when: 'from the next attempt', price: 5, affordable: true },
-      { power: 'quickening', name: 'Quickening', level: 0, effect: 'hatching ×1.25', when: null, price: 5, affordable: true },
-    ]);
-    // Viaticum's before and after: the test below.
-    expect(rows.filter((r) => r.power === 'fecund' || r.power === 'quickening').map((r) => [r.before, r.after])).toEqual([
-      [12, 18],
-      // Hatching 0.003 bees/s before the nurses add theirs, whatever the ground: 10.8 an hour, × 1.25 = 13.5.
-      [expect.closeTo(10.8, 9), expect.closeTo(13.5, 9)],
-    ]);
-  });
-
-  it('reads as `after` what the attempt then starts with', () => {
-    const b = marked();
-    const after = (power: QueenPower) => queenReadout(acted(b, { type: 'buyPower', power, at: AT })).find((r) => r.power === power)!.after;
-    const left = (power: QueenPower) => swarmed(acted(b, { type: 'buyPower', power, at: AT }, { type: 'buyPower', power, at: AT }));
-    // Two levels each: the readout after the first names the second's start.
-    expect(bees(left('fecund')).total).toBe(after('fecund'));
-    const quick = acted(left('quickening'), { type: 'beginFocus', habit: null, minutes: null, at: AT });
-    expect(advance(quick, 3600, 'focus').hive.brood - quick.hive.brood).toBeCloseTo(after('quickening'), 9);
+  it('is kept by the swarm, and changes nothing an attempt starts with', () => {
+    const plain = acted(withJelly(1000), { type: 'swarm', at: AT });
+    const left = acted(buy(withJelly(1000), 'Venus', 'Sun'), { type: 'swarm', at: AT });
+    expect(left.queen).toEqual({ ...NO_QUEEN, Venus: 1, Sun: 1 });
+    expect(left.honey).toEqual(plain.honey);
+    expect(left.hive.brood).toBe(plain.hive.brood);
   });
 });
 
-describe('the Viaticum readout (spec 06, Pure readouts)', () => {
-  it('reads as `after` the honey the attempt then starts with, the attempt’s own included', () => {
-    const b = marked();
-    const row = queenReadout(acted(b, { type: 'buyPower', power: 'viaticum', at: AT })).find((r) => r.power === 'viaticum')!;
-    const left = swarmed(acted(b, { type: 'buyPower', power: 'viaticum', at: AT }, { type: 'buyPower', power: 'viaticum', at: AT }));
-    // One level held: 780 + 500 now, 780 + 2 × 500 with the next, as the attempt after two levels starts.
-    expect(left.honey.toNumber()).toBe(1780);
-    expect([row.before, row.after]).toEqual([1280, 1780]);
+describe('the Queen powers’ readout (spec 09, What lasts)', () => {
+  it('names each for its building, with what it gives now and with the next level', () => {
+    const rows = queenReadout(buy(withJelly(10), 'Venus'));
+    expect(rows.map(({ kind, word, level, gives, next, price, affordable }) => ({ kind, word, level, gives, next, price, affordable }))).toEqual([
+      { kind: 'heart', word: 'honey', level: 0, gives: 1, next: 3, price: 5, affordable: true },
+      { kind: 'nursery', word: 'hatching', level: 1, gives: 3, next: 9, price: 8, affordable: false },
+      { kind: 'lodge', word: 'raising cells', level: 0, gives: 1, next: 3, price: 5, affordable: true },
+      { kind: 'armoury', word: 'strike', level: 0, gives: 1, next: 3, price: 5, affordable: true },
+      { kind: 'chandlery', word: 'wax', level: 0, gives: 1, next: 3, price: 5, affordable: true },
+      { kind: 'shrine', word: 'magic', level: 0, gives: 1, next: 3, price: 5, affordable: true },
+    ]);
+  });
+
+  it('reads as `after` what the hive makes once it is bought', () => {
+    const s = working();
+    for (const row of queenReadout(s)) {
+      const bought = queenReadout(buy(s, row.planet)).find((r) => r.planet === row.planet)!;
+      expect(bought.before, row.kind).toBeCloseTo(row.after, 9);
+    }
+    const hatching = queenReadout(s).find((r) => r.kind === 'nursery')!;
+    expect(hatching.after / hatching.before).toBeCloseTo(3, 9);
+  });
+
+  it('says which wait for their building', () => {
+    const waits = (s: GameState) => queenReadout(s).filter((r) => !r.raised).map((r) => r.kind);
+    // The Heart always stands, and the hive hatches with no Nursery.
+    expect(waits(tended())).toEqual(['lodge', 'armoury', 'chandlery', 'shrine']);
+    expect(waits(working())).toEqual(['lodge', 'shrine']);
+  });
+
+  it('reads the powers held in one line', () => {
+    expect(powersHeld(buy(withJelly(1000), 'Venus', 'Venus', 'Sun'))).toBe('honey ×3 · hatching ×9');
   });
 });
 
 describe('the Grimoire’s Queen power (spec 06, Grimoire)', () => {
   it('appears at the first swarm, and stays', () => {
     const names = (s: GameState) => grimoireEntries(s).map((e) => e.concept);
-    expect(names(fellFrom(unscouted(lastCell())))).not.toContain('Queen power');
+    expect(names(fallAndSwarm(unmarked(lastCell())))).not.toContain('Queen power');
     expect(names(tended())).toContain('Queen power');
-    expect(names(swarmed(tended()))).toContain('Queen power');
+    expect(names(acted(tended(), { type: 'swarm', at: AT }))).toContain('Queen power');
   });
 });

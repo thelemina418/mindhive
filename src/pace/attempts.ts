@@ -3,7 +3,7 @@
  * lasts, and ended at the fall that swarms the hive on, or at the run's end.
  * Apart from `run.ts` for its length.
  */
-import { paid, type GameState, type QueenPower, type ShellId } from '../engine/engine';
+import { paid, type GameState, type Planet, type ShellId } from '../engine/engine';
 import type { Early } from './early';
 import type { Flicker } from './flicker';
 import type { Attempt } from './run';
@@ -12,7 +12,7 @@ import type { Attempt } from './run';
 export interface Ongoing {
   readonly shell: ShellId;
   readonly from: number;
-  readonly powers: QueenPower[];
+  readonly powers: Planet[];
   readonly afford: number[];
   early: Early | undefined;
   readonly flicker: Flicker[];

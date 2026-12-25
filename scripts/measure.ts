@@ -16,7 +16,8 @@
  * at a free port, and opens it at `?speed=<speed>` in a fresh browser context:
  * no save, so a new game, its map seeded by `--seed` (the page's
  * `Math.random` is) and laid out as `--shell` (`?shell=`, spec 06), with an
- * armoury standing (`?standing=armoury`, spec 09: with none, nothing strikes),
+ * armoury standing (`?standing=armoury`, spec 09: with none, nothing strikes; past
+ * Propylaia its Queen power too, #480),
  * and with `--nurse` a nursery and two nurses too (`?standing=nurse`). As the hive is frozen in tending (spec 03), it begins an
  * untimed focus session on no habit first. It samples the map every frame for `minutes` of play
  * (minutes × 60 ÷ speed seconds of wall time) and checks, by

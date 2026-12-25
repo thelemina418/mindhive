@@ -4,12 +4,12 @@ import { advance, bees, BUILDING_KINDS, cellWork, buildersNow, buildingOf, hatch
 import { PLANETS } from './planets';
 import { D } from './num';
 import { acted, habited } from './cadence.test-helper';
-import { alsoHeld, broodOf, raised, trained } from './ground.test-helper';
+import { alsoHeld, armed, broodOf, raised, trained } from './ground.test-helper';
 
-/** A hive in focus with room to spare: 60 bees of whom the most a level 3 building trains (9) are nurses, builders and soldiers, on its first ground and three cells more. On Gamaliel for the Shrine, on Lilith for the rest. */
+/** A hive in focus with room to spare: 60 bees of whom the most a level 3 building trains (9) are nurses, builders and soldiers, on its first ground and three cells more. On Gamaliel for the Shrine, on Lilith, armed for her, for the rest. */
 function hive(levels: Partial<Record<BuildingKind, number>> = {}, kind?: BuildingKind): GameState {
   if (kind === 'shrine') return magical(raised(alsoHeld({ ...gamaliel(), hive: { ...gamaliel().hive, ...broodOf(60) } }, ...RIM), { nursery: 3, armoury: 3, shrine: 3, ...levels }), { nurses: 5, soldiers: 5, melissae: 5 });
-  const s = alsoHeld({ ...habited(), hive: { ...habited().hive, ...broodOf(60) } }, '2,0', '1,1', '2,-1');
+  const s = alsoHeld({ ...armed(habited()), hive: { ...habited().hive, ...broodOf(60) } }, '2,0', '1,1', '2,-1');
   return { ...trained(raised(s, { nursery: 3, lodge: 3, armoury: 3, chandlery: 3, ...levels }), { nurses: 5, builders: 5, soldiers: 5, chandlers: 5 }), honey: D(1e9) };
 }
 
@@ -160,7 +160,7 @@ describe('the table of levers (ADR 0033)', () => {
 
 describe('a caste’s work before its building stands', () => {
   it('is nothing, and its row reads what the first level makes with its room filled from the workers to spare', () => {
-    const s = habited();
+    const s = armed(habited());
     for (const kind of ['nursery', 'lodge', 'armoury'] as const) {
       expect(row(s, kind), kind).toMatchObject({ level: 0, bees: 0, room: 0, nextRoom: 5, now: 0, staff: 5 });
       expect(row(s, kind).next, kind).toBeGreaterThan(0);

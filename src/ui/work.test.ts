@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { advanceTo, type GameState } from '../engine/engine';
 import { acted } from '../engine/cadence.test-helper';
-import { army, crafted, lastCell, oneMoreHers, trained, unscouted } from '../engine/ground.test-helper';
+import { army, crafted, lastCell, oneMoreHers, trained, unmarked } from '../engine/ground.test-helper';
 import { D } from '../engine/num';
 import { lineRanks, motionOf, PERIOD, phaseOf, STAGGER, workOf } from './work';
 
@@ -29,8 +29,8 @@ describe('who is at work (ADR 0026)', () => {
     expect(motionOf(work, at('worker', 'nowhere'))).toBeNull();
   });
 
-  it('finds work once the shell’s heart is taken with nothing scouted, a session still running: the hive plays on toward her completion (spec 06, Between shells)', () => {
-    const fell = advanceTo(acted(advanceTo(army(oneMoreHers(unscouted(lastCell('gamaliel')), D(1e12)), 60), 0), { type: 'beginFocus', habit: null, minutes: 25, at: 0 }), 60_000);
+  it('finds work once the shell’s heart is taken with nothing marked, a session still running: the hive plays on toward her completion (spec 06, Between shells)', () => {
+    const fell = advanceTo(acted(advanceTo(army(oneMoreHers(unmarked(lastCell('gamaliel')), D(1e12)), 60), 0), { type: 'beginFocus', habit: null, minutes: 25, at: 0 }), 60_000);
     expect(fell.session.mode).toBe('focus');
     expect(fell.hive.fellAt).not.toBeNull();
     expect(workOf(fell)).not.toBeNull();

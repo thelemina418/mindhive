@@ -80,5 +80,8 @@ export const oneMoreHers = (state: GameState, hold?: Num): GameState => {
   return { ...state, map: { ...state.map, cells: { ...state.map.cells, [key]: { ...cell, side: 'shell', hold: hold ?? cell.hold } } } };
 };
 
-/** `state` with no shell scouted, through the Tree's action: it stays on her when her heart falls, and completes her (spec 06, Completion). */
-export const unscouted = (state: GameState): GameState => acted(state, { type: 'scout', shell: null, at: state.clock ?? 0 });
+/** `state` with the Armoury's Queen power at level 1, as a hive comes to Lilith from Propylaia's fall (#480): without it her ground recovers as fast as a first armoury strikes. */
+export const armed = (state: GameState): GameState => ({ ...state, queen: { ...state.queen, Mars: 1 } });
+
+/** `state` with no shell marked, through the Tree's action: it stays on her when her heart falls, and completes her (spec 06, Completion). */
+export const unmarked = (state: GameState): GameState => acted(state, { type: 'mark', shell: null, at: state.clock ?? 0 });

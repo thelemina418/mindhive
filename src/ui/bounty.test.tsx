@@ -5,7 +5,7 @@ import { signal } from '@preact/signals';
 import { App, type View } from './App';
 import { createHost } from './host';
 import { advanceTo, apply, initialState, type Action, type GameState } from '../engine/engine';
-import { lastCell as lastCellOf, unscouted } from '../engine/ground.test-helper';
+import { lastCell as lastCellOf, unmarked } from '../engine/ground.test-helper';
 
 const lastCell = (): GameState => lastCellOf('lilith');
 
@@ -73,17 +73,17 @@ describe('a fall on screen (spec 06, Defeat and bounty)', () => {
     expect(ledger(app.root).some((l) => l?.startsWith('Royal jelly'))).toBe(false);
     app.session(10);
     expect(report(app.root)).toContain('Lilith falls · 1 min in');
-    expect(report(app.root)).toContain('Royal jelly · +10 · bounty');
-    expect(ledger(app.root)).toContain('Royal jelly · 10');
+    expect(report(app.root)).toContain('Royal jelly · +30 · bounty');
+    expect(ledger(app.root)).toContain('Royal jelly · 30');
     expect(text(app.root.querySelector('.goal .value'))).toBe("Take Gamaliel's heart");
   });
 
-  it('with nothing scouted, reports her completion’s royal jelly and the Goal reads Swarm', () => {
-    const app = play(unscouted(lastCell()));
+  it('with nothing marked, reports her completion’s royal jelly and the Goal reads Swarm', () => {
+    const app = play(unmarked(lastCell()));
     app.session(10);
-    expect(report(app.root)).toContain('Royal jelly · +10 · bounty');
-    expect(report(app.root)).toContain('Royal jelly · +5 · completion');
-    expect(ledger(app.root)).toContain('Royal jelly · 15');
+    expect(report(app.root)).toContain('Royal jelly · +30 · bounty');
+    expect(report(app.root)).toContain('Royal jelly · +15 · completion');
+    expect(ledger(app.root)).toContain('Royal jelly · 45');
     expect(text(app.root.querySelector('.goal .value'))).toBe('Swarm');
   });
 });

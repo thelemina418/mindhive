@@ -97,7 +97,7 @@ describe("the hive screen's column (#301, #322, #368)", () => {
     expect(root.querySelector('.frame main.hive svg.map')?.getAttribute('data-shell')).toBe('gamaliel');
     expect(shown(root)).toEqual(['Bees', 'Honey', 'Buildings', 'Front']);
     const row = root.querySelector('.column .panel > .swarm-row');
-    expect(text(row?.querySelector('.ledger'))).toBe('Royal jelly · 10');
+    expect(text(row?.querySelector('.ledger'))).toBe('Royal jelly · 30');
     expect(text(row?.querySelector('.swarm-line'))).toBe('Swarms to Samael when Gamaliel falls');
     expect(row?.querySelector('button.swarm')).not.toBeNull();
   });

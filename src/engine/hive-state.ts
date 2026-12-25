@@ -93,8 +93,8 @@ export interface OrderReadout {
   readonly effect: string | null;
 }
 
-/** A new game's orders: all of every caste, nothing in the training queue, the aim `wide`, no beeline, and the builders on deposits first. */
-export const DEFAULT_ORDERS: Orders = { wants: { nurses: 'all', builders: 'all', soldiers: 'all', chandlers: 'all', melissae: 'all' }, queue: [], aim: 'wide', beeline: null, priority: 'deposits' };
+/** A new game's orders: all of every caste, nothing in the training queue, the aim `wide`, no beeline, and the builders under the buildings first (#480: the fastest of the four). */
+export const DEFAULT_ORDERS: Orders = { wants: { nurses: 'all', builders: 'all', soldiers: 'all', chandlers: 'all', melissae: 'all' }, queue: [], aim: 'wide', beeline: null, priority: 'buildings' };
 
 /** `orders` with no beeline: an aim of `beeline` goes back to the aim it was drawn over (spec 04, The beeline), any other aim stays. */
 export const unlined = (orders: Orders): Orders => ({ ...orders, beeline: null, aim: orders.aim === 'beeline' ? (orders.beeline?.was ?? 'wide') : orders.aim });

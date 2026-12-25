@@ -5,17 +5,17 @@
  */
 import { describe, expect, it } from 'vitest';
 import { advance, alarm, byWax, demonsOf, depthOf, distance, frontWalls, fullShellHold, HEART, heartOf, hiveFront, huskTakes, initialState, layOut, neighbours, raidEvery, raidSize, shellById, startToHer, struckable, TUNING, waxPrice, type GameState } from './engine';
-import { unscouted } from './ground.test-helper';
+import { unmarked } from './ground.test-helper';
 import { onFront } from './laying.test-helper';
 
 const LILITH = shellById('lilith');
 const RAIDS = LILITH.raids!;
 
 describe('Lilith as played (spec 02, Lilith as played)', () => {
-  it('holds 1,000 × 1.055 a cell of depth, her heart ×1.5, a Malphas ×1.5', () => {
-    expect(fullShellHold(LILITH, '2,0').toNumber()).toBeCloseTo(1000 * 1.055 ** 2, 6);
-    expect(fullShellHold(LILITH, heartOf(LILITH)).toNumber()).toBeCloseTo(1000 * 1.055 ** depthOf(LILITH, heartOf(LILITH)) * 1.5, 6);
-    expect(fullShellHold(LILITH, '8,0').toNumber()).toBeCloseTo(1000 * 1.055 ** depthOf(LILITH, '8,0') * 1.5, 6);
+  it('holds 3,500 × 1.2 a cell of depth, her heart ×1.25, a Malphas ×1.5', () => {
+    expect(fullShellHold(LILITH, '2,0').toNumber()).toBeCloseTo(3500 * 1.2 ** 2, 6);
+    expect(fullShellHold(LILITH, heartOf(LILITH)).toNumber()).toBeCloseTo(3500 * 1.2 ** depthOf(LILITH, heartOf(LILITH)) * 1.25, 6);
+    expect(fullShellHold(LILITH, '8,0').toNumber()).toBeCloseTo(3500 * 1.2 ** depthOf(LILITH, '8,0') * 1.5, 6);
   });
 
   it('stands her demons and fixes her deposits, as every played attempt met them', () => {
@@ -28,7 +28,7 @@ describe('Lilith as played (spec 02, Lilith as played)', () => {
   });
 
   it('sends raids, where Propylaia sends none (a value in her table)', () => {
-    expect(RAIDS).toEqual({ every: 360, quicken: 0.92, more: 2, fly: 2, takes: 40, harder: 1.15, back: 0.5 });
+    expect(RAIDS).toEqual({ every: 90, quicken: 1, more: 0.5, fly: 2, takes: 52, harder: 1.2, back: 0.5 });
     expect(shellById('propylaia').raids).toBeNull();
   });
 
@@ -40,17 +40,20 @@ describe('Lilith as played (spec 02, Lilith as played)', () => {
 });
 
 describe('what her alarm sets (spec 09, Push back)', () => {
-  it('a step brings raids sooner, a husk that takes more wax, and dearer wax; every second step one husk more', () => {
-    expect([0, 1, 2, 3, 4, 15].map((a) => raidSize(RAIDS, a))).toEqual([1, 1, 2, 2, 3, 8]);
-    expect(raidEvery(RAIDS, 0)).toBe(360);
-    expect(raidEvery(RAIDS, 15)).toBeCloseTo(360 * 0.92 ** 15, 9);
-    expect([0, 1, 5, 10, 15].map((a) => huskTakes(RAIDS, a))).toEqual([40, 46, 80, 162, 325]);
+  it('on Lilith a step brings two husks more, a husk that takes more wax, and dearer wax, her raids as often', () => {
+    expect([0, 1, 2, 3, 4, 15].map((a) => raidSize(RAIDS, a))).toEqual([1, 3, 5, 7, 9, 31]);
+    expect([0, 15].map((a) => raidEvery(RAIDS, a))).toEqual([90, 90]);
+    expect([0, 1, 5, 10, 15].map((a) => huskTakes(RAIDS, a))).toEqual([52, 62, 129, 322, 801]);
     expect(waxPrice(0)).toBe(1.5);
     expect(waxPrice(10)).toBeCloseTo(1.5 * 1.12 ** 10, 9);
   });
 
-  it('past Gamaliel, whose raids are her own, is derived from Lilith’s: at her heart her raids are as large, and a husk takes as much more, as Lilith’s at hers, and they come `ladder.raids.every` slower a place (#352)', () => {
+  it('past Gamaliel, whose raids are her own, is derived from `TUNING.raids` on Lilith’s ground: at her heart her raids are as large, and a husk takes as much more, as those at Lilith’s, and they come `ladder.raids.every` slower a place (#352)', () => {
     const reach = startToHer(LILITH);
+    const RAIDS = TUNING.raids;
+    // A step brings those raids sooner, and every second one husk more.
+    expect([0, 1, 2, 3, 4, 15].map((a) => raidSize(RAIDS, a))).toEqual([1, 1, 2, 2, 3, 8]);
+    expect(raidEvery(RAIDS, 15)).toBeCloseTo(360 * 0.92 ** 15, 9);
     for (const id of ['samael', 'choronzon', 'thaumiel', 'shell-12'] as const) {
       const shell = shellById(id);
       const raids = shell.raids!;
@@ -143,7 +146,7 @@ describe('her raids (spec 09, Push back, Raids)', () => {
   });
 
   it('stop once her heart has fallen', () => {
-    const s = due(unscouted(onFront()), 1);
+    const s = due(unmarked(onFront()), 1);
     const heart = heartOf(LILITH);
     const fallen = { ...s, map: { ...s.map, cells: { ...s.map.cells, [heart]: { ...s.map.cells[heart]!, side: 'hive' as const } } } };
     expect(played(fallen, 600).husks.flying).toEqual([]);
@@ -151,8 +154,8 @@ describe('her raids (spec 09, Push back, Raids)', () => {
   });
 
   it('on Propylaia, none: no raid in ten hours, and no wax', () => {
-    // Nothing scouted, so the hive stays on her after her fall.
-    const later = played(unscouted(initialState(5)), 10 * 3600);
+    // Nothing marked, so the hive stays on her after her fall.
+    const later = played(unmarked(initialState(5)), 10 * 3600);
     expect(later.husks.flying).toEqual([]);
     expect(later.wax).toEqual({});
     expect(later.hive.cellsLost).toBe(0);

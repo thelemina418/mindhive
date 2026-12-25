@@ -17,7 +17,7 @@ export interface ReportsProps {
  * at the left, the numbers at the right (#370). `Tend`, Esc or a click on the
  * scrim dismisses it. A report whose session saw the shell fall leads with
  * the fall (#400); it offers no Swarm, since the hive swarms by itself at the
- * fall to the shell scouted (spec 06, Between shells). When it did, the fallen shell's
+ * fall to the shell marked (spec 06, Between shells). When it did, the fallen shell's
  * half comes first and the new shell's under `Samael · arrived 30 min ago`
  * (spec 06, Between shells). A breather banked is read in its line and taken from the strip:
  * the report no longer offers it, as that would skip the tending the report

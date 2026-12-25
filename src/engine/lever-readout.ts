@@ -32,7 +32,8 @@ interface Makes {
   readonly measure: (state: GameState) => number;
 }
 
-const MAKES: Readonly<Record<BuildingKind, Makes>> = {
+/** What each building's caste makes, and how a row reads it. */
+export const MAKES: Readonly<Record<BuildingKind, Makes>> = {
   // The honey the workers make a second: what the ledger reads.
   heart: { word: 'honey', unit: 's', measure: (s) => toNumber(honeyRate(s)) },
   // The bees the nurses add to the hatching in an hour; a second's is thousandths of a bee.
