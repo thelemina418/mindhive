@@ -42,14 +42,15 @@ export interface TreeGroup {
  * pays 30 jelly · shell recovery ×1.96 · III opens when fulfilled at II`,
  * level I's pay and hardship before one is taken (`not taken`). A level
  * fulfilled on her pays nothing more and says so; a vow that is no hardship
- * on her says why instead. `bound now` while the attempt now is bound to it
- * at that level, `bound now at I` at another.
+ * on her says why instead. While the attempt now is bound to it, `bound now at
+ * I` stands where `not taken` would, and after a level taken for the next.
  */
 export const vowLine = (r: VowReadout, shell: string): { readonly number: string; readonly effect: string } => {
-  const bound = r.bound === 0 ? [] : [r.bound === r.level ? 'bound now' : `bound now at ${roman(r.bound)}`];
-  if (!r.acts) return { number: 'not on her', effect: [`${shell} sends no raids`, ...bound].join(' · ') };
+  const now = r.bound === 0 ? null : `bound now at ${roman(r.bound)}`;
+  const bound = now !== null && r.level > 0 ? [now] : [];
+  if (!r.acts) return { number: 'not on her', effect: [`${shell} sends no raids`, ...(now ? [now] : [])].join(' · ') };
   const pays = r.pays === 0 ? `fulfilled on ${shell}, pays nothing more` : `pays ${r.pays} jelly`;
-  return { number: r.level === 0 ? 'not taken' : roman(r.level), effect: [pays, r.effect, ...(r.next ? [r.next] : []), ...bound].join(' · ') };
+  return { number: r.level === 0 ? (now ?? 'not taken') : roman(r.level), effect: [pays, r.effect, ...(r.next ? [r.next] : []), ...bound].join(' · ') };
 };
 
 /** What the next level does to the hive now: `honey 1.6/s → 4.8`, or that no bee of it is at work, or no building raised for it. */

@@ -42,8 +42,8 @@ export const roman = (n: number): string => ['', 'I', 'II', 'III', 'IV', 'V', 'V
 /**
  * One vow as the Tree reads it, on the shell marked: its name; the level
  * taken for the next attempt and the level the attempt now is bound to (0 for
- * none); the highest level open; what it does at the level taken (level I
- * before one is), and the royal jelly that pays, 0 once fulfilled on her;
+ * none); the highest level open; what it does at the level taken (before one is, the level
+ * bound, else level I), and the royal jelly that pays, 0 once fulfilled on her;
  * what its next level opens on (`III opens when fulfilled at II`) while one
  * is left; and whether it is a hardship on her at all.
  */
@@ -88,13 +88,14 @@ export function vowReadout(state: GameState): VowsReadout | null {
   if (on === null) return null;
   const vows = VOWS.map((vow): VowReadout => {
     const level = vowLevel(state.nextVows, vow);
-    const shown = Math.max(1, level);
+    const bound = vowLevel(state.vows, vow);
+    const shown = Math.max(1, level || bound);
     const open = vowOpen(state, vow);
     return {
       vow,
       name: NAMES[vow],
       level,
-      bound: vowLevel(state.vows, vow),
+      bound,
       open,
       acts: vowActsOn(on, vow),
       effect: EFFECTS[vow](shown),

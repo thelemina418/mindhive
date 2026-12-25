@@ -7858,6 +7858,8 @@ On the ladder Gamaliel falls at 7:11:37, where she fell at 8:20:00, and Samael a
 - **The alarm's row counts no more husks than there are cells to strike.** It promised raids that could not come.
 - **An old attempt on Lilith** keeps the share of its hold each cell of hers had left, on her new holds.
 - **`TUNING.raids` keeps #479's numbers** as the base for the shells past Gamaliel, so Samael's raids do not move with Lilith's.
+- **A bound retake reads what it pays.** Found by playing: with Adamant bound, Propylaia's row read `bounty 4` and the vow `not taken`. It reads 15 and `bound now at I`.
+- **The dev build's `?standing=` gives the Armoury's power past Propylaia**, or the measure runs on Lilith have no struck cell to look at.
 
 **The plain player and one who never queues.** The second keeps every caste at `All`, uses no queue, and is otherwise the same. Lilith's own time, from Propylaia's fall in the same run; her map is fixed, so seeds 0, 3 and 11 are the same to the second.
 
@@ -7911,3 +7913,4 @@ Propylaia's numbers are untouched: with the deposits set, her report is the same
 - **#483**: Gamaliel holds less than Lilith at every depth, and falls in 0:40:59 in 25-minute sessions. The check that each shell holds harder than the last leaves that pair out until then, as a `todo` in `shells.test.ts`.
 - **After #483**: Samael falls in a quarter of an hour, and so do the two after her in 25-minute sessions. In 50-minute ones the hive takes no ground on A'arab Zaraq in its first 40 minutes.
 - **A shell marked by hand stays marked after she falls**, so after a retake the hive swarms to a fresh one of her until the mark is moved.
+- **The panel, from play** (1280×800 and 390×844): the first tending on Lilith has three free cells for four buildings, and a Chandlery that cannot be raised for want of a cell looks as if it wants honey. The Armoury's row does not point to its Queen power. Three of the five powers read `waits for the …` until a building is raised, so the Tree says little to who opens it first.

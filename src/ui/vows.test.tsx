@@ -126,18 +126,19 @@ describe('the vows on the Tree (spec 09, What lasts)', () => {
     expect(vowRows(group(app.root, 'Vows'))[0]!.readout).toBe('Adamant · I · fulfilled on Lilith, pays nothing more · shell recovery ×1.4 · III opens when fulfilled at II');
   });
 
-  it('taking a vow raises the marked shell’s bounty by her first in full, and setting it aside lowers it again', async () => {
-    const app = await onLilithAgain();
+  it('taking a vow raises the marked shell’s bounty to her first in full, once a level, and setting it aside lowers it again', async () => {
+    const app = await treeFrom(lastCell());
     await app.tap('Lilith');
+    await app.click('Mark Lilith');
     const lilith = () => text([...(group(app.root, 'Shells')?.querySelectorAll('.tree-readout p:not(.tree-virtue)') ?? [])][1]);
-    // Beaten twice: 30 × 0.25² is 2, rounded.
-    expect(lilith()).toBe('defeated 2 · bounty 2 · here now');
+    // Beaten once: 30 × 0.25 is 8, rounded.
+    expect(lilith()).toBe('defeated 1 · bounty 8');
     await app.choose('Adamant level', '1');
-    expect(lilith()).toBe('defeated 2 · bounty 30 · here now');
+    expect(lilith()).toBe('defeated 1 · bounty 30');
     await app.choose('Vigil level', '1');
-    expect(lilith()).toBe('defeated 2 · bounty 60 · here now');
+    expect(lilith()).toBe('defeated 1 · bounty 60');
     await app.choose('Adamant level', '');
-    expect(lilith()).toBe('defeated 2 · bounty 30 · here now');
+    expect(lilith()).toBe('defeated 1 · bounty 30');
   });
 
   it('binds the vows taken to the next attempt at the swarm, and asks for them afresh after it', async () => {
@@ -150,6 +151,10 @@ describe('the vows on the Tree (spec 09, What lasts)', () => {
     await app.click('Swarm');
     expect(app.tab.state.value.vows).toEqual({ ascesis: 1 });
     await app.click('Tree');
-    expect(vowRows(group(app.root, 'Vows'))[2]).toMatchObject({ readout: 'Ascesis · not taken · pays 30 jelly · brood ×0.65 · II opens when fulfilled at I · bound now at I', chosen: 'not taken' });
+    expect(vowRows(group(app.root, 'Vows'))[2]).toMatchObject({ readout: 'Ascesis · bound now at I · pays 30 jelly · brood ×0.65 · II opens when fulfilled at I', chosen: 'not taken' });
+    // The shell attempted reads what her fall pays now, under the vow bound: her first in full, not a retake's 2.
+    await app.tap('Lilith');
+    expect(text(group(app.root, 'Shells')!.querySelectorAll('.tree-readout p')[0])).toContain('Lilith');
+    expect(text(group(app.root, 'Shells')!.querySelector('.tree-readout'))).toContain('defeated 2 · bounty 30 · here now');
   });
 });

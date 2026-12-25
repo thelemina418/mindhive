@@ -439,6 +439,7 @@ What the build settled:
 - **The Nursery's multiplies all the hatching**, the hive's own as well as the nurses'. **The Chandlery's multiplies the wax laid**, and a wax still costs what it did.
 - **A row** reads what the lever makes now and with the next level, from the state: `Nursery · hatching ×1 → ×3 · now 10.8/h → 32.4`. With no building yet it says so, `waits for the Armoury`.
 - **What a level pays** is in each vow's row: `pays 30 jelly`, or that it is fulfilled on her and pays nothing more. A defeat under levels all fulfilled already pays what a retake with none does.
+- **A retake says what binds it.** While she stands, the vow's row reads `bound now at I`, and the shell's bounty is what her fall pays under the vows bound now, not under those taken for the next attempt.
 - **Vigil is not offered on a shell that sends no raids**, since it would cost nothing there: on Propylaia its row says so.
 - **Vows are taken for one attempt.** The swarm binds them and leaves none taken. If the hive swarms to a shell never beaten, they wait.
 - **With no beaten shell marked**, one line says how to come to a vow, from the first fall on.
