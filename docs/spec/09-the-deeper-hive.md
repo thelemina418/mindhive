@@ -374,6 +374,15 @@ What the build settled:
 - **Vinea** takes one wall from the cells within two of her. **Vigil** raises alarm three steps a level. **Votum** multiplies the wax each chandler lays. **Regnum**'s cells begin as cells just taken.
 - **Save version 39**: the hive plays on where it stood. Each wall a cell had is a wall now, a part-filled one as much of its own; husks in flight fly on; there is no Chandlery yet, and all the chandlers are wanted. Scaffolds and the walls to keep go.
 
+### #497: the planets on the buildings and castes
+
+Drawing only: no rule, number or save changed. `Sign` in `src/ui/mapArt.tsx`, `KindMark`, `MixBar.tsx`, `InspectorCard.tsx`, the caste table in `mark-rows.css`.
+
+- **A building's mark is its planet's symbol**: ♀ ♃ ♂ ♄, and the Heart's ring and dot is ☉. One drawing for the map, the panel, the Inspector's plate and the Grimoire, in ink. Level bars stay under it, and a stopped building is the symbol dashed, in the panel and the Inspector too.
+- **A caste wears its planet's hue** in the panel and on the strip; workers keep honey. The bar of all the castes carries the planet's symbol with each count. On the map a hue still means a side, and shape tells caste.
+- **Jupiter's blue is lighter and Saturn's indigo a little redder** than the Almanac first drew them, and Mars's crimson a shade lighter: side by side in one bar the first two were not told apart. The Almanac draws the same three.
+- **To add ☽ or ☿**: a row in `SIGNS` (`mapArt.tsx`), in `MIX` (`MixBar.tsx`) and in the caste table (`mark-rows.css`). ☽ must be told from Vepar's crescent.
+
 Until the ticket that replaces each, the old rule plays beside the levers:
 
 - **Raum** takes one level, never below one; his three come with #483.

@@ -264,13 +264,18 @@
   fill: var(--on-her);
 }
 
-/* A building: its mark in ink line, its level in bars under it. One stopped, on a cell she took: the mark in dashed outline, in the mark colour of its ground. */
+/* A building: its planet's symbol in ink line, its level in bars under it. One stopped, on a cell she took: the mark in dashed outline, in the mark colour of its ground. */
 :is(.map, .map-key) .building :is(path, circle, line) {
   fill: none;
   stroke: var(--mark);
   stroke-width: 0.5;
   stroke-linecap: round;
   stroke-linejoin: round;
+}
+
+/* The planet's symbol, a step heavier than the bars: the first thing read on its cell. */
+:is(.map, .map-key) .building .sign path {
+  stroke-width: 0.86;
 }
 
 :is(.map, .map-key) .building .full {
@@ -291,6 +296,11 @@
   stroke-width: 0.42;
   stroke-linecap: butt;
   stroke-dasharray: 0.85 0.7;
+}
+
+:is(.map, .map-key) .building.lost .sign path {
+  stroke-width: 0.74;
+  stroke-dasharray: 1.6 0.65;
 }
 
 /* A husk: a ring in her hue round the cell it flies at, a dotted path, a dart. */

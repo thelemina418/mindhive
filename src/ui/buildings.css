@@ -1,5 +1,5 @@
 /*
- * What only the Buildings group draws (spec 09, The panel): a kind's mark,
+ * What only the Buildings group draws (spec 09, The panel): a building's mark,
  * honey's mark before a price, and a building's own row, with what its next
  * level gains under it. Its caste's row (mark, name, bar, count, steps), the
  * bar and the tags are the panel's one grammar, in mark-rows.css (#388).
@@ -7,7 +7,38 @@
  * row's height.
  */
 
-/* A kind's map mark, in the ink of what it stands on. */
+/* A building's mark, its planet's symbol, in the ink of what it stands on: large, and hung between its row's two lines, which it leads both of. */
+.sign-mark {
+  flex: none;
+  width: 1.3125rem;
+  height: 1.3125rem;
+  overflow: visible;
+}
+
+.sign-mark path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 0.86;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.sign-mark .dot {
+  fill: currentColor;
+}
+
+.lever-row .sign-mark {
+  margin: 0 -0.125rem;
+  transform: translateY(0.3125rem);
+}
+
+/* One she has stopped, dashed as on the map. */
+.lever[data-stopped] .lever-row .sign-mark path {
+  stroke-linecap: butt;
+  stroke-dasharray: 1.6 0.65;
+}
+
+/* A comb's map mark, in the ink of what it stands on. */
 .kind-mark {
   flex: none;
   width: 1rem;
@@ -21,11 +52,6 @@
   stroke-width: 0.56;
   stroke-linecap: round;
   stroke-linejoin: round;
-}
-
-.kind-mark .dot {
-  fill: currentColor;
-  stroke: none;
 }
 
 /* Honey, before a price: a cell of comb. */
@@ -138,17 +164,12 @@ span.lever-price {
   align-items: baseline;
   gap: var(--place-gap);
   margin: -0.125rem 0 0;
+  padding-left: calc(var(--mark-place) + var(--place-gap));
   white-space: nowrap;
   color: var(--soft);
   font-size: 0.75rem;
   line-height: 1rem;
   font-variant-numeric: tabular-nums lining-nums;
-}
-
-.lever-gains .planet {
-  flex: none;
-  width: var(--mark-place);
-  text-align: center;
 }
 
 .lever-gains b {
@@ -192,7 +213,7 @@ span.lever-price {
 
   .lever-gains .room {
     flex-basis: 100%;
-    margin-left: calc(var(--mark-place) + var(--place-gap));
+    margin-left: 0;
   }
 
   .lever-takes .room {

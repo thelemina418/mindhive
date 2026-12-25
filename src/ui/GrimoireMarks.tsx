@@ -9,7 +9,7 @@
  * The map carries no legend: these are the key to it.
  */
 import type { ComponentChildren } from 'preact';
-import { shellOf, SHELLS, TUNING, type BuildingKind, type DemonKind, type GameState, type Shell, type Yield } from '../engine/engine';
+import { PLANET_SYMBOL, planetOf, shellOf, SHELLS, TUNING, type BuildingKind, type DemonKind, type GameState, type Shell, type Yield } from '../engine/engine';
 import { StrikeArrow } from './Arrows';
 import { COUNT_IN, Due, EdgeCount, HuskFlight } from './FrontMarks';
 import { Bite, ChangeRing, Demon, PencilRing, Picked, BeelineEnd, BeelineLine, Reliquary, Traces, Walls } from './frontArt';
@@ -100,7 +100,7 @@ const SHOWN = [3, 5, 12];
 /** A building kind's page: its mark, at a few levels. */
 const kindMark = (kind: BuildingKind, hue: string): Mark => ({
   name: KIND_NAME[kind],
-  reads: 'its mark in ink · under it a short bar for each level, a long one for each five · here at 3, 5 and 12',
+  reads: `${PLANET_SYMBOL[planetOf(kind)]}, its planet’s symbol, in ink · under it a short bar for each level, a long one for each five · here at 3, 5 and 12`,
   cells: SHOWN.length,
   draw: SHOWN.map((level, i) => (
     <Cell key={level} held at={i} hue={hue}>

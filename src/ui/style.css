@@ -16,17 +16,13 @@
   /* The hive's two (hue means side): honey for its cells and the one control that is on, paint for its bees and the Heart. */
   --honey: #e8a316;
   --paint: light-dark(#d9542b, #e0603a);
-  /* The other castes' own warm hues (#412), off the map alone, where every bee is paint and shape tells caste: the nurses' fill and mark in salmon, light as honey and the same on both sheets; the builders' in umber, a step lighter on the dark sheet; the chandlers' in beeswax yellow, the palest of them, the same on both. */
-  --nurse: #f2a7a0;
-  --builder: light-dark(#8c6c3c, #957546);
-  --chandler: #f8e858;
   /* Marks drawn on honey, and on her ground: the same on both sheets, as the honey and her hue are. */
   --on-honey: #22201c;
   --on-her: #f4efe2;
-  /* The planets' own hues (#407 follow-up): the Almanac's alone, never on the map, where hue means side. The same on both sheets; marks on them in on-honey or on-her. */
-  --planet-saturn: #5b59a6;
-  --planet-jupiter: #2f6fd0;
-  --planet-mars: #c2343a;
+  /* The planets' own hues: a planet's time in the Almanac (#407), and in the panel and on the strip its lever's caste (#497), but the workers, who are honey. Never on the map, where hue means side. The same on both sheets; words on them in on-honey or on-her. */
+  --planet-saturn: #6d5fb1;
+  --planet-jupiter: #3f87e6;
+  --planet-mars: #c5363c;
   --planet-sun: #f2c230;
   --planet-venus: #2f9a5c;
   --planet-mercury: #e2752b;

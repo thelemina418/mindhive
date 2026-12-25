@@ -5,13 +5,13 @@
  * says it in words to a screen reader.
  */
 import type { BuildingKind } from '../engine/engine';
-import { Building, hexAt } from './mapArt';
+import { hexAt, Sign } from './mapArt';
 
-/** A kind's mark as the map draws it on a cell (`Building`), without its bars, in ink. */
+/** A building's mark as the map draws it on a cell (`Sign`), its planet's symbol, in the ink of what it stands on. */
 export function KindMark({ kind }: { kind: BuildingKind }) {
   return (
-    <svg class="kind-mark" viewBox="-3.7 -5.6 7.4 7.4" aria-hidden="true">
-      <Building kind={kind} level={0} ghost />
+    <svg class="sign-mark" viewBox="-4.4 -4.4 8.8 8.8" aria-hidden="true">
+      <Sign kind={kind} />
     </svg>
   );
 }

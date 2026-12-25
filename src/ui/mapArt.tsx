@@ -45,21 +45,36 @@ export function Sigil({ strokes, size, width, cls }: { strokes: readonly string[
   );
 }
 
-/* ---------- Buildings: one ink mark a kind, bars under it for its level; one she has stopped in dashed outline. ---------- */
+/* ---------- Buildings: each its planet's symbol in ink, bars under it for its level; one she has stopped in dashed outline. ---------- */
 
-/** Each kind's mark as lines round (0, 0), and what of it is filled. */
-const MARKS: Readonly<Record<BuildingKind, { lines: string; dot?: { x: number; y: number; r: number } }>> = {
-  // The Heart's ring and dot (the panel's row alone: on the map the Heart is its own cell's mark).
-  heart: { lines: 'M2.7 0A2.7 2.7 0 1 1 -2.7 0A2.7 2.7 0 1 1 2.7 0Z', dot: { x: 0, y: 0, r: 0.8 } },
-  // A cradle, an egg over it.
-  nursery: { lines: 'M-2.4 -0.7A2.4 2.4 0 0 0 2.4 -0.7', dot: { x: 0, y: -1.3, r: 0.8 } },
-  // A peaked lodge.
-  lodge: { lines: 'M-2.3 2.3V-0.5L0 -2.8L2.3 -0.5V2.3Z' },
-  // A sting, barred.
-  armoury: { lines: 'M0 -3.2L1.1 2.3H-1.1ZM-2.2 0.2H2.2' },
-  // A candle in its dish, its flame over it.
-  chandlery: { lines: 'M-0.9 2.3V-0.6H0.9V2.3M-2.4 2.3H2.4', dot: { x: 0, y: -2, r: 0.75 } },
+/** Each building's mark, its planet's symbol (ADR 0033) as lines round (0, 0), about 8 map units tall, and what of it is filled. A new lever's building is a row here. */
+const SIGNS: Readonly<Record<BuildingKind, { lines: string; dot?: number }>> = {
+  // ☉, a ring and a dot (off the map alone: on it the Heart is its own cell's mark).
+  heart: { lines: 'M3.2 0A3.2 3.2 0 1 1 -3.2 0A3.2 3.2 0 1 1 3.2 0Z', dot: 0.95 },
+  // ♀, a ring on a cross.
+  nursery: { lines: 'M2.2 -1.65A2.2 2.2 0 1 1 -2.2 -1.65A2.2 2.2 0 1 1 2.2 -1.65ZM0 0.55V3.9M-1.75 2.25H1.75' },
+  // ♃, a crescent on a cross's arm.
+  lodge: { lines: 'M-3 -2C-2.8 -3.3 -1.7 -3.9 -0.7 -3.5C1.1 -2.7 0 0 -3.3 1.5H2.7M1.3 -3.8V3.8' },
+  // ♂, a ring and its dart.
+  armoury: { lines: 'M1.2 1.3A2.3 2.3 0 1 1 -3.4 1.3A2.3 2.3 0 1 1 1.2 1.3ZM0.53 -0.33L2.75 -2.55M0.35 -2.85H3.05V-0.15' },
+  // ♄, a cross on a sickle.
+  chandlery: { lines: 'M-1.4 -3.9V1.7M-3.1 -2.5H0.6M-1.4 -0.1C-0.4 -1.6 2.3 -1.5 2.3 0.4C2.3 1.8 0.8 2 0.8 3.1C0.8 4 1.8 4.1 2.5 3.4' },
 };
+
+/** A building's mark alone, round the origin: on the map, before its row in the panel, on the Inspector's plate and in the bar of all the castes. The stylesheet it stands under inks it. */
+export function Sign({ kind }: { kind: BuildingKind }) {
+  const { lines, dot } = SIGNS[kind];
+  return (
+    <g class="sign" data-sign={kind}>
+      <path d={lines} />
+      {dot !== undefined && <circle class="dot" r={dot} />}
+    </g>
+  );
+}
+
+/** Where a building's sign stands in its cell, and its bars under it. */
+const SIGN_Y = -2.75;
+const SIGN_BARS_Y = 2.3;
 
 /* ---------- A deposit's comb (spec 04, Combs): a piece of honeycomb, three cells holding the deposit's honey, its level in bars under it as a building's. ---------- */
 
@@ -79,7 +94,7 @@ const combCell = ([x, y]: readonly [number, number]): string => `M${hexAt(x, y, 
  */
 export const fullOn = (y: Yield): number => DROPS[y];
 
-/** Where a building's mark stands in its cell, and its bars under it. */
+/** Where a comb stands in its cell, and its bars under it. */
 const MARK_Y = -1.9;
 const BARS_Y = 1.75;
 
@@ -87,7 +102,7 @@ const BARS_Y = 1.75;
 const BARS_WIDE = 12.5;
 
 /** A level in bars side by side: a long bar for each five and a short one for each over, as the bees are counted out like change, so a level without end keeps to its cell. A building's or a comb's. Never the marks at a cell's foot, which are the cell's own. */
-function Bars({ level }: { level: number }) {
+function Bars({ level, y = BARS_Y }: { level: number; y?: number }) {
   const bars = [...Array.from({ length: Math.floor(level / 5) }, () => 3.2), ...Array.from({ length: level % 5 }, () => 1.3)];
   const gap = 0.6;
   const wide = bars.reduce((n, b) => n + b, 0) + gap * (bars.length - 1);
@@ -98,14 +113,14 @@ function Bars({ level }: { level: number }) {
       {bars.map((b, i) => {
         const at = x;
         x += (b + gap) * k;
-        return <line key={i} x1={f2(at)} y1={BARS_Y} x2={f2(at + b * k)} y2={BARS_Y} />;
+        return <line key={i} x1={f2(at)} y1={y} x2={f2(at + b * k)} y2={y} />;
       })}
     </g>
   );
 }
 
 /**
- * A building on its cell: its kind's mark in ink line, its level in bars
+ * A building on its cell: its planet's symbol in ink line, its level in bars
  * under it. One she has stopped, on a cell she took, is the same mark in
  * dashed outline, with no bars: it keeps its level for the hive's return.
  * `data-building` names the kind, `data-stopped` one stopped, and while it
@@ -113,7 +128,6 @@ function Bars({ level }: { level: number }) {
  * Grimoire's) carries no data attributes.
  */
 export function Building({ kind, level = 1, stopped = false, rising = false, ghost = false }: { kind: BuildingKind; level?: number; stopped?: boolean; rising?: boolean; ghost?: boolean }) {
-  const m = MARKS[kind];
   const named = !ghost;
   return (
     <g
@@ -122,11 +136,10 @@ export function Building({ kind, level = 1, stopped = false, rising = false, gho
       data-stopped={(named && stopped) || undefined}
       data-rising={named && rising ? kind : undefined}
     >
-      <g transform={`translate(0 ${MARK_Y})`}>
-        <path d={m.lines} />
-        {m.dot && <circle class={stopped ? undefined : 'dot'} cx={m.dot.x} cy={m.dot.y} r={m.dot.r} />}
+      <g transform={`translate(0 ${SIGN_Y})`}>
+        <Sign kind={kind} />
       </g>
-      {!stopped && <Bars level={level} />}
+      {!stopped && <Bars level={level} y={SIGN_BARS_Y} />}
     </g>
   );
 }

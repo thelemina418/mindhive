@@ -45,10 +45,12 @@ describe('the Buildings group (spec 09, The panel)', () => {
     expect([...group(app).querySelectorAll('.lever')].map((e) => e.getAttribute('data-building'))).toEqual([...HERE]);
     expect(HERE).toEqual(['heart', 'nursery', 'lodge', 'armoury']);
     expect([...group(app).querySelectorAll('.lever .lever-row .name')].map(textOf)).toEqual(['Heart', 'Nursery', 'Lodge', 'Armoury']);
-    expect([...group(app).querySelectorAll('.lever-gains .planet')].map(textOf)).toEqual(['☉', '♀', '♃', '♂']);
+    // Each row is led by its building's mark, its planet's symbol, as the map draws it, and the line under it no longer writes the symbol again (#497).
+    for (const kind of HERE) expect([...entry(app, kind).querySelectorAll('.lever-row .mark [data-sign]')].map((e) => e.getAttribute('data-sign')), kind).toEqual([kind]);
+    expect(group(app).textContent).not.toMatch(/[☉♀♃♂♄]/);
     expect(rowReads(group(app)).map((r) => r?.split(' · ')[0])).toEqual(['Workers', 'Nurses', 'Builders', 'Priority', 'Soldiers']);
-    // Each building's own map mark, and its caste's.
-    for (const kind of HERE) expect(entry(app, kind).querySelector('.lever-row .mark svg, .lever-row .mark .kind-mark'), kind).not.toBeNull();
+    // And its caste's row by the caste's map shape.
+    expect([...group(app).querySelectorAll('.mark-row .caste-mark')].map((e) => e.getAttribute('data-caste'))).toEqual(['worker', 'nurse', 'builder', 'builder', 'soldier']);
   });
 
   it('reads what the engine reads: each level, what the caste makes now and with the next level, its room, and the price', () => {
@@ -206,7 +208,7 @@ describe('the Buildings group in a session, and on lost ground', () => {
     const cell = s.buildings.armoury.cell!;
     const app = playing({ ...s, map: { ...s.map, cells: { ...s.map.cells, [cell]: { ...s.map.cells[cell]!, side: 'shell' } } } });
     expect(entry(app, 'armoury').hasAttribute('data-stopped')).toBe(true);
-    expect(gains(app, 'armoury')).toBe('♂stopped · she holds its cell');
+    expect(gains(app, 'armoury')).toBe('stopped · she holds its cell');
     expect(level(app, 'armoury')).toBe('2');
     expect(bees(app.host.state.value).soldiers).toBe(4);
     expect(entry(app, 'nursery').hasAttribute('data-stopped')).toBe(false);

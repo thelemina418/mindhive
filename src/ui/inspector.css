@@ -50,6 +50,11 @@
   color: var(--on-her);
 }
 
+/* A building she has stopped, dashed as on the map. */
+.inspector svg.stopped path {
+  stroke-dasharray: 1.6 0.65;
+}
+
 /* A planet is no side: its symbol in ink on the sheet, as the planet row draws it. */
 .inspector[data-side='planet'] .plate {
   background: none;

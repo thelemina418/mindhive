@@ -9,15 +9,23 @@
  * the heading says the side in words (`inspect.ts`).
  */
 import type { ComponentChildren } from 'preact';
-import { PLANET_SYMBOL, type Planet } from '../engine/engine';
+import { PLANET_SYMBOL, type BuildingKind, type Planet } from '../engine/engine';
 import type { Readout } from './inspect';
+import { Sign } from './mapArt';
 
-/** What a card's plate shows: her sigil's strokes, the Heart's ring and dot (on honey for the hive's cells, on paint for the Heart), or a planet's symbol. */
-export type Mark = { readonly side: 'shell'; readonly sigil: readonly string[] } | { readonly side: 'hive' | 'heart' } | { readonly side: 'planet'; readonly planet: Planet };
+/** What a card's plate shows: her sigil's strokes, the Heart's ring and dot (on honey for the hive's cells, on paint for the Heart), a planet's symbol, or on a building's cell the building's own mark, dashed where she has stopped it. */
+export type Mark = { readonly side: 'hive' | 'shell'; readonly building: BuildingKind; readonly stopped: boolean } | { readonly side: 'shell'; readonly sigil: readonly string[] } | { readonly side: 'hive' | 'heart' } | { readonly side: 'planet'; readonly planet: Planet };
 
 /** The side's symbol in a 100-unit box: her sigil in line, or the Heart's ring and dot. */
 function Symbol({ mark, width }: { mark: Mark; width: number }) {
   if (mark.side === 'planet') return null;
+  if ('building' in mark) {
+    return (
+      <svg class={mark.stopped ? 'stopped' : undefined} viewBox="-5 -5 10 10" fill="none" stroke="currentColor" stroke-width={width / 7} stroke-linecap={mark.stopped ? 'butt' : 'round'} stroke-linejoin="round" focusable="false">
+        <Sign kind={mark.building} />
+      </svg>
+    );
+  }
   return (
     <svg viewBox="-50 -50 100 100" fill="none" stroke="currentColor" stroke-width={width} stroke-linecap="round" stroke-linejoin="round" focusable="false">
       {mark.side === 'shell' ? (

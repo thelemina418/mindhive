@@ -1,6 +1,6 @@
 /**
  * A caste's map mark, small (DESIGN.md, the map): what a row of the tending
- * panel and a segment of the mix bar carry before their name or count.
+ * panel carries before its name.
  */
 
 /** What a caste's mark is drawn as: the map's shapes (DESIGN.md, the map). */
@@ -14,7 +14,7 @@ const MARKS: Readonly<Record<Mark, preact.JSX.Element>> = {
   chandler: <rect x="-2.6" y="-5.8" width="5.2" height="11.6" rx="2.6" />,
 };
 
-/** A caste's map mark, small, in its caste's own hue with an ink outline (panels.css; #412): a worker a dot, a builder a diamond, a soldier a dart, a nurse a square, a chandler a taper. Drawn, never read out: the row's name says it. */
+/** A caste's map mark, small, in its planet's hue with an ink outline (mark-rows.css; #497): a worker a dot, a builder a diamond, a soldier a dart, a nurse a square, a chandler a taper. Drawn, never read out: the row's name says it. */
 export function CasteMark({ mark }: { mark: Mark }) {
   return (
     <svg class="caste-mark" data-caste={mark} viewBox="-7 -7 14 14" aria-hidden="true">
