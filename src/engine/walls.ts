@@ -13,7 +13,7 @@ import { regnumReach } from './regnum';
 import { vowAlarm } from './vows';
 import type { GameState, OrderReadout, Want } from './state';
 
-/** Whether the wax section, her alarm and her husks show: the shell attempted sends husks (spec 04, The tended hive, Not settled: Disclosure). */
+/** Whether the wax section, her alarm and her husks show: the shell attempted sends husks (spec 04, Disclosure). */
 export const showsWalls = (state: GameState): boolean => shellOf(state).husks !== null;
 
 /** Her alarm now (`alarmOf`), Vigil's steps among it: 0 on a shell that sends no husks. */

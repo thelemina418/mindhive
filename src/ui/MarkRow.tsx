@@ -69,25 +69,19 @@ export interface BarProps {
   fill: number;
   /** What it is filled with: a caste's own fill (the mix bar's), or ink. */
   tone?: string;
-  /** What is asked for past the fill, 0 to 1: drawn faint to there. */
-  asked?: number | undefined;
-  /** Where a notch is cut, 0 to 1: what the front can use. */
-  notch?: number | undefined;
   /** Whether the bar's end is marked: a tick stepped to it means all the room. */
   end?: boolean;
-  /** Where a tick stands, 0 to 1, drawn and not stepped: what a caste is hatched to, while a session runs. */
+  /** Where a tick stands, 0 to 1, drawn and not stepped: how many are wanted, while a session runs. */
   tick?: number | undefined;
   /** The bar's control, drawn over it: a tick stepped along it. */
   children?: preact.ComponentChildren;
 }
 
 /** A bar: a count against its room, drawn; its numbers are the row's. */
-export function Bar({ fill, tone = 'ink', asked, notch, end = false, tick, children }: BarProps) {
+export function Bar({ fill, tone = 'ink', end = false, tick, children }: BarProps) {
   return (
     <span class="bar" data-tone={tone} data-end={end || undefined}>
-      {asked !== undefined && <i class="asked" style={{ width: pc(asked) }} />}
       <i class="fill" style={{ width: pc(fill) }} />
-      {notch !== undefined && <i class="notch" style={{ left: pc(notch) }} />}
       {tick !== undefined && <i class="tick" style={{ left: pc(tick) }} />}
       {children}
     </span>

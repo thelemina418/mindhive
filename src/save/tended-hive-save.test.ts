@@ -26,7 +26,7 @@ const BIVOUAC = fixture('v14-bivouac');
 const saved = (text: string): Record<string, unknown> => decode(JSON.parse(text).state) as Record<string, unknown>;
 const load = (text: string): GameState => createSaveStore(fakeStorage({ [KEY]: text })).load()!;
 
-/** What nothing that begins again may touch (spec 04, The tended hive, Not settled by the prototype). */
+/** What nothing that begins again may touch (spec 04, Disclosure). */
 const PERMANENT = ['planetTime', 'credited', 'habits', 'habitCount', 'history', 'intentions', 'plan', 'jelly', 'queen', 'deeds', 'carried', 'carriedDeeds', 'openingSeen', 'mute', 'overrun'] as const;
 
 /** `field` as version 36 holds it: the save's own, but the Queen's powers without Temenos, held by neither fixture (#474). */

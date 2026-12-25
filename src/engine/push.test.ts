@@ -21,7 +21,7 @@ describe('a hive that takes no ground (spec 02, The tended hive)', () => {
   });
 });
 
-describe('the strike on the front (spec 02, The tended hive, Each step 4)', () => {
+describe('the strike on the front (spec 02, The tended hive, Each step 3)', () => {
   it('may strike her heart once the hive is beside it, warm enough to beat its recovery', () => {
     // Every cell of Propylaia's but her heart held and built up; her heart at full hold, 2,000, recovering 5 a second.
     const last = lastCell('propylaia');

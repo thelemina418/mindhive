@@ -41,14 +41,14 @@
         "role": "primary",
         "displayName": "The nurses' salmon",
         "canonical": "#f2a7a0",
-        "note": "The nurses' fill and mark in the panel, the caste mix and the strip, off the map alone (#412). A light fill, as honey is, with the dark mark on it. The same on both sheets."
+        "note": "The nurses' fill and mark in the panel and on the strip, off the map alone (#412). A light fill, as honey is, with the dark mark on it. The same on both sheets."
       },
       "builder": {
         "role": "primary",
         "displayName": "The builders' umber",
         "canonical": "#8c6c3c",
         "dark": "#957546",
-        "note": "The builders' fill and mark in the panel, the caste mix and the strip, off the map alone (#412). Stands 3:1 off both sheets."
+        "note": "The builders' fill and mark in the panel and on the strip, off the map alone (#412). Stands 3:1 off both sheets."
       },
       "ground": {
         "role": "neutral",
@@ -640,7 +640,7 @@
       },
       {
         "name": "The Channel Rule",
-        "body": "One reading, one mark, one place. Every cell keeps the same places: drops at its head, its own mark in the middle (a building, a site, a demon, a heart, the beeline's pennant), its number below the middle, pips at its foot, walls on its sides. Soldiers stand at the edge they strike across, on the hive's side of it and facing in, a line an edge: a cell striking two cells has two lines. Soldiers with nothing to strike, workers, builders and nurses keep the middle, in the room the lines leave, or stand beside a mark that is there. An edge's count stands just inside her cell: behind the middle of an edge at her cell's side, and in her cell's corner across a slanted edge, its rim on the seam, so it is clear of her drops and of the widest time written in her cell. A cell's level is pips and a building's level is bars, so neither is taken for the walls on a cell's sides. A mark keeps one size and one place through tending, focus and a breather.",
+        "body": "One reading, one mark, one place. Every cell keeps the same places: drops at its head, its own mark in the middle (a building, a demon, a heart, the beeline's pennant), its number below the middle, pips at its foot, walls on its sides. Soldiers stand at the edge they strike across, on the hive's side of it and facing in, a line an edge: a cell striking two cells has two lines. Soldiers with nothing to strike, workers, builders and nurses keep the middle, in the room the lines leave, or stand beside a mark that is there. An edge's count stands just inside her cell: behind the middle of an edge at her cell's side, and in her cell's corner across a slanted edge, its rim on the seam, so it is clear of her drops and of the widest time written in her cell. A cell's level is pips and a building's level is bars, so neither is taken for the walls on a cell's sides. A mark keeps one size and one place through tending, focus and a breather.",
         "section": "components"
       },
       {
@@ -665,7 +665,7 @@
       },
       {
         "name": "The Row Rule",
-        "body": "One grammar for the four groups. A row is five places on one line: its mark (1.125rem), its name with a small tag after it (5.5rem), a bar, its count (4.5rem) and its steps (4.75rem), in columns every row shares, so the names, the bars and the counts each read down the panel and an absent control leaves its place empty. A row says in its accessible name what its marks show, as a readout (`Soldiers · 40% · 46 · strike 2.8/s · the front can use 46`). A row with no bar keeps the mark's and the name's places and lays the rest out its own way.",
+        "body": "One grammar for every group. A row is five places on one line: its mark (1.125rem), its name with a small tag after it (5.5rem), a bar, its count (4.5rem) and its steps (4.75rem), in columns every row shares, so the names, the bars and the counts each read down the panel and an absent control leaves its place empty. A row says in its accessible name what its marks show, as a readout (`Soldiers · 7 · room 14 · wanted All`). A row with no bar keeps the mark's and the name's places and lays the rest out its own way.",
         "section": "components"
       },
       {

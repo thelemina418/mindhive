@@ -14,7 +14,7 @@ describe('the front (spec 02, The simulation, step 3)', () => {
   });
 });
 
-describe('strike, take and recover (spec 02, The tended hive, Each step 4–6)', () => {
+describe('strike, take and recover (spec 02, The tended hive, Each step 3–5)', () => {
   // Propylaia: every cell of hers holds 1,000 and recovers 2.5 a second.
   it('strikes a cell and lets it recover 0.25% of its full hold, in one step', () => {
     // 8 soldiers of a level 1 armoury, across both edges into 1,1 from cells at warmth 0.7: 8 × 1.08 × 0.7 a second.

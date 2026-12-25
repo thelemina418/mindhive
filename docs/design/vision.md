@@ -25,7 +25,7 @@ An inverse tower defence that runs as an auto-battler while the player works. Th
 
 ## What lasts
 
-*(Options and blessings were taken out by #474: a planet's level is to be free levels on its building, spec 09.)*
+*(Options and blessings were taken out by #474. Since #475 a planet's level is a free level on its building, and the caste mix, deployment and the allowance above are gone: spec 09.)*
 
 | Channel | Earned by | Grants |
 |---|---|---|

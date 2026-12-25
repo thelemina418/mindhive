@@ -1,5 +1,5 @@
 /**
- * Where bees may work (GLOSSARY.md, Room; spec 02, Castes and room): how many
+ * Where bees may work (GLOSSARY.md, Room; spec 02, Where bees work): how many
  * workers a held cell takes, and how many soldiers the front can use. What a
  * building has room for is its lever's (`levers.ts`). Pure.
  */

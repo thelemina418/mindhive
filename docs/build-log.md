@@ -7555,3 +7555,38 @@ The longest flat stretch on Lilith goes from 0.4 to 7.5 hours. The scripted play
 - **The tended player** (`propylaia-tended.test.ts`, seed 5, 25-minute sessions) takes her at 2:07:09, where it took her at 1:35:21, so she is past the author's 1:10 to 1:45. The test's ceiling is 2:15 until her numbers are set again.
 - **A new game nobody tends** (`propylaia-played.test.ts`) no longer takes her: it took her at 4:20:42, by harrying the Malphas at her door. With all its honey spent on stingers it takes her at 2:01:00.
 - **The reference player on Lilith** (`lilith-played.pace.test.ts`) lists no armoury now. Its times in that file are from before this ticket and will fail.
+
+### #475 Seven levers: buildings raised for honey, training, and the training queue
+
+**Built**
+- **The levers** (spec 09, **What is built**, has the rules as they stand): `TUNING.levers`, `levers.ts`, `training.ts`, `buildings.ts`, `room.ts` and `lever-readout.ts`. The Heart, Nursery, Lodge and Armoury are raised at once for honey, without end; their planets' levels are free levels, half again in the planet's own session. Every bee hatches a worker and is trained; the training queue replaces the caste mix. A building moves for nothing in tending, and stops on ground she takes.
+- **The second** in `play.ts` follows spec 09's order: honey, hatching and training, then cells raised, then the strike, then her recovery, then wax and husks as before.
+- **The panel** has three groups, Bees, Buildings and Front. A building's entry has its level (`12 + 3`), its caste's place in the queue with two arrows, the next level's price, what its caste makes now and with the next level, its room, and its caste's row with `All` or the number wanted.
+- **Out**: strength and its five kinds, propolis, copies and their dearer price, sites, deployment, the build-up order, the soldiers' share and its tick box, bees moved by hand, and the chandlery (it comes back as ♄'s lever, #479). `strength.ts`, `buying.ts`, `build-up.ts`, `placement.ts`, `caste-mix.ts`, `workplaces.ts`, `per-bee.ts`, `Build.tsx`, `BuildUp.tsx`, `Strength.tsx` and the runner's `sites.ts` are gone with their tests. `words.test.ts` guards the words a search can tell apart (propolis, deploy, foragers, stingers).
+- **The save is version 37** (`src/save/lever-migration.ts`): the hive starts afresh on the shell it was attacking, and the plate says so. Tested on the version 35 fixture (35 → 36 → 37) and on a version 36 save written by the code before this ticket (`v36-mid-session.save.json`): credited time, planet time, habits, intentions, focus history, settings, defeats with their vows, completions, reliquaries, jelly and Queen powers come through unchanged.
+- **`npm run measure`** begins with an armoury standing, since a hive with none strikes nothing; `--armoury` is gone, and `--nurse` adds a nursery with two nurses. `--layout` plays 18 minutes of focus where it played 13, so the honey gains its digit.
+- **The docs**: spec 04 keeps the aim, combs and the beeline; spec 05 is retired but for two guardrails and its pace targets; specs 02, 03, 06 and 07 lose what went.
+
+**Improvised** (what the rules left open is in spec 09)
+- **The plain player** puts nurses in the queue, raises a comb by its old rule (#477 has its final ones), moves a building only when its cell is lost, and buys the cheapest level with **the armoury first on a tie**. All four first levels cost 120 and it starts with 160 honey; with the Heart first, no ground falls for 25 minutes.
+- **The runner's "first deployment"** milestone, target and column are gone, since nothing is deployed.
+- **The Raise button's row, the queue's arrows and the bars of five** are mine; see `DESIGN.md`.
+
+**Waiting, not met**
+- The pins of `run.pace.test.ts` wait for #477, #480 and the re-derivation.
+- `lilith-played.pace.test.ts`: the reference player's fall waits for #479 and #480; its player with no chandlery is a `todo` for #479.
+- `propylaia-tended.test.ts`: its ceiling goes from 2:15 to 2:45 until #477.
+
+**Pace** (`npm run pace -- --hours 12`, seed 0, before → after). The pace set was not run, and no pin is re-recorded.
+
+| Player | Falls at |
+|---|---|
+| The plain player on Propylaia | 1:40:00 → **2:30:00** (first ground 0:14:32, first deposit 1:02:18) |
+| The plain player on Lilith | never → never, with 77 flickers and a flat stretch of 4.2 hours |
+| Gamaliel and on | never reached → never reached |
+| The tended player on Propylaia (seed 5, 25-minute sessions) | 2:07:09 → **2:28:34** |
+
+**Found, for the tickets after**
+- **#477**: 160 honey covers one building. Propylaia starts with four cells, so three buildings take all the ground but the Heart's and honey falls as they are raised. A player who raises only the armoury, or it and the nursery, stands at 12 cells before the Malphas at her door after 16 sessions of 25 minutes. Hatching and cell work read `0 → 0` until there is a nurse or a builder. The workers' row can read past its room (`37 / 8`).
+- **#476**: crowding will soften that drop in honey, and give the bees past their places something to do.
+- **Not new**: a deposit taken and lost again within one long `advanceTo` is not flagged for the Grimoire.

@@ -73,7 +73,7 @@ The plain player takes no vow and climbs on every first fall, so it should hold 
 |---|---|
 | First ground taken | under 10 minutes |
 | First deposit taken | within the first session |
-| A building's level affordable | at the attempt's first tending, before anything is bought, on every shell (spec 05, Pace targets, as moved by #352; not a ground event) |
+| A building's level affordable | at the attempt's first tending, before anything is bought, on every shell (spec 05, Pace targets; not a ground event) |
 | Every 3 hours | something new reachable (the pacing law) |
 
 ## Swarm

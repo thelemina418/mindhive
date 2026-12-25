@@ -110,6 +110,10 @@ _Avoid_: Rally marker (what it replaced), direction (an avoided word for aim), p
 What trains a planet's caste and strengthens its work: the Heart, the Nursery, the Lodge, the Armoury, the Chandlery, the Shrine and the Dance floor, one of each. All but the Heart stand on a held cell, which then holds no workers, and may be moved in tending. Raised for honey, level by level, without end. It is not an actor: bees act, buildings strengthen.
 _Avoid_: Tower, structure, module, glyph
 
+**Stopped**:
+A building whose cell the shell took: it trains nothing and its bees do no work, though it keeps its level and they are kept. It works again when the hive retakes the cell or the player moves it.
+_Avoid_: Site (what it replaced), lost, idle, disabled
+
 **Free level**:
 A level a planet's practice adds to its building in every hive, never bought: `12 + 3` works as 15 and is priced as 12. Half again in a session of that planet's own habit.
 _Avoid_: Bonus level, blessing (what it replaced), buff
@@ -580,5 +584,5 @@ _Avoid_: Endless shell, infinite level, New Game+
 
 Spec 09 replaced these, and none goes in new code or copy.
 
-- **Out of the game** (#474), but for the migrations that read old saves: champion, nectary, harrying, kit, talisman, blessing, option, the Queen power Temenos, and the virtues Somnium, Silentium, Ubertas, Claritas, Fortitudo, Largitas, Constantia and Sapientia.
-- **Still in the code** until the ticket that takes each out: the strength kinds (Foragers, Craft, Stingers, Wax processing, Brood as a kind), propolis, site, deployment, build-up order, caste mix, soldiers' share, warmth, scaffold, walls to keep, and the Queen powers Fecund, Viaticum and Quickening.
+- **Out of the game**, but for the migrations that read old saves. #474: champion, nectary, harrying, kit, talisman, blessing, option, the Queen power Temenos, and the virtues Somnium, Silentium, Ubertas, Claritas, Fortitudo, Largitas, Constantia and Sapientia. #475: the strength kinds (Foragers, Craft, Stingers, Wax processing, Brood as a kind), propolis, site, deployment, build-up order, caste mix and soldiers' share.
+- **Still in the code** until the ticket that takes each out: warmth, scaffold, walls to keep, and the Queen powers Fecund, Viaticum and Quickening.

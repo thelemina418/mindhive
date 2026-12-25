@@ -6,7 +6,7 @@ import { alsoHeld, army, crafted, raised } from './ground.test-helper';
 
 const MIN = 60_000;
 
-describe('the aim in play (spec 04, The tended hive, Orders)', () => {
+describe('the aim in play (spec 04, Orders)', () => {
   it('is set in tending: it waits for the end of focus and of a breather, and an hour of tending leaves the hive as it was', () => {
     expect(permits(focusing(25), { type: 'setAim', aim: 'heart' })).toEqual({ waits: 'focus' });
     // A 50-minute session banks a 10-minute breather.

@@ -4,7 +4,7 @@
 >
 > - **Still stands**: planet time, planet levels and their thresholds; one habit a planet, and re-attuning at the swarm; that everything a planet gives is derived and never stored.
 > - **Taken out by #474**: options, blessings and talismans, with their rules, their numbers and their sections here. What they were is in ADRs 0022 and 0029, in `docs/build-log.md` (**Rewrite 07: Planets**, and #445 and #446 under **The progression**) and in this file's history.
-> - **To come from spec 09**: a planet's level is free levels on its building, half again in its own session. Until the ticket that builds it, **a level gives the hive nothing**.
+> - **Built by #475**: a planet's level is a free level on its building, half again in its own session (spec 09, Buildings). ♄, ☽ and ☿ have no building yet, so their levels wait.
 
 *A framework: the structure and guardrails are fixed, the numbers open. Made exact just before it is built (`00-overview.md`).*
 
@@ -25,11 +25,11 @@ Real hours raise the planets. Each planet's level is earned by credited focus on
 ## Settled
 
 - **The plain player keeps seven habits**, one a planet (☉ included, ADR 0013), made before its first session and worked in turn. *(Author's decision.)* ☉ levels from all of it; every other planet gets about a seventh.
-- **A level crossed mid-session** changes nothing about the session.
+- **A level crossed mid-session** acts from the second it is reached: its free level works at once (#475).
 
 ### Disclosure
 
 - **The planet row is disclosed when any planet first has a level** (`showsPlanets`; until #474, when the first option was granted). ☉ reaches level 1 at 0:30 of credited focus. Each planet shows its symbol and level, the next session's habit's planet marked; a click opens it in the Inspector.
-- **A planet's card** in the Inspector: its name and level, its habit or `no habit`, and the hours toward the next level (`To level 4` · `6 / 9 h`). Nothing more, since a level gives nothing yet.
+- **A planet's card** in the Inspector: its name and level, its habit or `no habit`, and the hours toward the next level (`To level 4` · `6 / 9 h`). What a level gives is read on its building's row (`12 + 3`).
 - **An imported player, or a save that already holds a planet's level when chunk 07 arrives, is shown one quiet plate**, once, listing its planets' levels. A new game never sees it.
 - **The Goal** never speaks of a planet.

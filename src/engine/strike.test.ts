@@ -15,7 +15,7 @@ const edges = (s: GameState): string[] =>
     .front.filter((c) => c.strike > 0)
     .map((c) => `${c.key}: ${c.edges.map((e) => `${e.from} ${e.soldiers}/${e.may}`).join(', ')}`);
 
-describe('the strike across edges (spec 02, The tended hive, Each step 4)', () => {
+describe('the strike across edges (spec 02, The tended hive, Each step 3)', () => {
   // A new game's front on Propylaia: 2,-2 (one edge, from 1,-1), 2,-1 (two, from 1,-1 and 1,0), 2,0 (one, from 1,0),
   // 1,1 (two, from 0,1 and 1,0) and 0,2 (one, from 0,1). Every held cell beside it is at depth 1, warmth 0.7. Every
   // cell of hers recovers 0.25% of 1,000, 2.5 a second.
@@ -57,7 +57,7 @@ describe('the strike across edges (spec 02, The tended hive, Each step 4)', () =
   });
 });
 
-describe('the aim and the beeline (spec 04, The tended hive, Orders; The beeline)', () => {
+describe('the aim and the beeline (spec 04, Orders; The beeline)', () => {
   const lead = (s: GameState): string | null => strikePlanOf(s).lead;
   const aimed = (aim: 'heart' | 'deposits'): GameState => acted(propylaia(100), { type: 'setAim', aim, at: 0 });
 

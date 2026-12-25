@@ -37,7 +37,7 @@ describe('warmth (spec 02, The tended hive, Levels and warmth)', () => {
   });
 });
 
-describe('builders build up the held cells (spec 02, The tended hive, Each step 3)', () => {
+describe('builders build up the held cells (spec 02, The tended hive, Each step 2)', () => {
   /** What two builders of a lodge at level 1 do a second, its cell at level 0. */
   const PAIR = 2 * 1.08;
 
@@ -102,7 +102,7 @@ describe('a level feeds its cell’s workers (spec 02, The tended hive, Levels a
   });
 });
 
-describe('ground taken (spec 02, The tended hive, Each step 5)', () => {
+describe('ground taken (spec 02, The tended hive, Each step 4)', () => {
   it('is at level 0, or at the level it had if the hive held it before', () => {
     // 2,0 and 2,-1, two of her front cells, struck down to almost nothing; 28 soldiers fill every edge of the front. The hive held 2,0 before, at level 2.
     const c = court([], { '2,0': { level: 2, work: 30 } });

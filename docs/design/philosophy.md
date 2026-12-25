@@ -30,8 +30,8 @@ Adopted by [ADR 0024](../adr/0024-the-look-is-the-dance-floor.md) on 2026-12-18,
   | A cell's level | Pips at its foot |
   | A wall | A side of the hexagon inked thick |
   | A deposit's yield | Small hexagons at its head |
-  | A building | One ink mark a kind, bars under it for its level |
-  | A site | The same mark in dashed outline |
+  | A building | One ink mark a kind, bars under it for its level, a long bar for each five |
+  | A stopped building | The same mark in dashed outline |
   | Bees | Paint marks, caste by shape, counted in tiers |
   | The contest | Lines along a struck cell's hexagon; her bite in a cell that would not stand; a husk on a dotted path |
 
@@ -73,8 +73,7 @@ Settled in a design grilling on 2026-12-14, after the author found the Grimoire 
 
 - The Opening comes first, once: one quiet plate saying what the game is.
 - The first screen shows exactly seven things: the map (the Heart and its first ground, the bees on it), Propylaia's ground and her heart, the front between them, the honey count, the Goal (`Take Propylaia's heart`), the orders, and `Begin focus`.
-- **In the deeper hive the first screen** is the first seven with the four buildings of Propylaia's planets in place of Strength. How many things that is, the first ticket of spec 09 counts and the author judges in play. Until it is built, the tended hive's stands:
-- **In the tended hive the first screen shows nine** *(author's decision, 2026-12-18; built by #346)*: those seven, the Buildings section, since there is a point to place, and Strength, since the honey in hand covers a level. Hekate's first line is hers and is not counted.
+- **In the deeper hive the first screen shows eight things** *(as #475 built it; the author judges it in play)*: those seven, and the Buildings section, with the four buildings of Propylaia's planets and their castes. One can be raised with the honey in hand. Hekate's first line is hers and is not counted.
 - **A control appears when the thing it acts on exists**, and Hekate's line names it then: the wax, her alarm and the Chandlery on the first shell whose heart sends husks, never on Propylaia; the Shrine, magic and classes on Gamaliel; the Dance floor, pollen and abilities on Samael. Once met, each is there from the start in every later hive (spec 09). Built by #346: once shown, a control stays where it is while the page is open, even when its thing goes.
 - Everything else appears the first time it matters (a section appears once and never moves after): the Almanac and Grimoire after the first session, the Tree at the first defeat.
 - Signposting comes only from the single Goal line and the visible map. The shell's heart is always in view: the player can see what they are reaching for from the first second.

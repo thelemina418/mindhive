@@ -1,6 +1,6 @@
 /**
  * Warmth, cell levels and builders (spec 02, The tended hive, Levels and
- * warmth; Each step 3): the Heart's warmth over the held ground, faded
+ * warmth; Each step 2): the Heart's warmth over the held ground, faded
  * across every held cell on the way out and less across a built-up one, the
  * way it takes to the front, and where the builders build up. Pure.
  */
@@ -85,7 +85,7 @@ export interface BuilderPost {
 
 /**
  * Where builders working at `rates` a second (fastest first, `builderRates`)
- * build up the held ground (spec 02, Each step 3): at most
+ * build up the held ground (spec 02, Each step 2): at most
  * `builders.perCell` to a cell, the fastest first, on cells short of the top level, the Heart never: the lowest
  * level first, a cell on the way to the front counted one level lower than
  * it is, then cells on the way before others, then the nearest the Heart,

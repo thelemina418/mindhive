@@ -1,6 +1,6 @@
 /**
- * The early level (spec 05, The tended hive: the first tending has something
- * to buy; Pace targets): at the first tending of every attempt, on every
+ * The early level (spec 05, Pace targets: every first tending has something
+ * to buy): at the first tending of every attempt, on every
  * shell, the honey covers at least one building level. The runner reads the
  * plain player's honey as each attempt begins, before it buys anything: what
  * a player would have to spend before the first session. #352 moved the

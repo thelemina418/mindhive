@@ -251,7 +251,7 @@ export const TUNING = {
   brood: { start: 12, hatch: 0.003 },
   /** The honey an attempt starts with at its first tending (Propylaia as played), before Viaticum's. */
   honey: { start: 160 },
-  /** Soldiers strike `perEdge` across each edge of the front (spec 02, Each step 4): any more wait. */
+  /** Soldiers strike `perEdge` across each edge of the front (spec 02, Each step 3): any more wait. */
   castes: { perEdge: 4 },
   /**
    * Harvest (spec 02, The tended hive): `perCell` workers to a held cell and
@@ -269,7 +269,7 @@ export const TUNING = {
   levels: { work: [150, 600, 2400] as readonly number[], carry: [0.7, 0.85, 0.93, 0.97] as readonly number[], room: 1, honey: 0.5 },
   /** Builders (spec 02, The tended hive): at most `perCell` to a cell. */
   builders: { perCell: 2 },
-  /** Recovery (spec 02, The tended hive, Each step 6): the shell's cells recover `shell` of their full hold per second, up to it. The hive's cells recover nothing (spec 02, The tended hive, Push back). */
+  /** Recovery (spec 02, The tended hive, Each step 5): the shell's cells recover `shell` of their full hold per second, up to it. The hive's cells recover nothing (spec 02, The tended hive, Push back). */
   recovery: { shell: 0.0025 },
   /**
    * A comb (spec 04, Combs; *proposed*): a held deposit's own
