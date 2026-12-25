@@ -308,7 +308,7 @@ What the build settled:
 - **A free level acts from the second practice earns it**, in the middle of a session too. The half again acts only through a focus session on the planet's own habit, not in the breather after it, and not on time the honesty report credits later. In that session the row reads `12 + 4.5`.
 - **The Heart** has no `room`: its workers have the ground's places. It starts at level 0, and its workers work at the plain rate until it is raised.
 - **The gain a row promises** is read by raising a copy of the hive and measuring what its next second makes (`levers.test.ts` tests each lever against `play`). Since #477 it is read with the bees the next level would come to have, named in the row (`with 6`), so a first level no longer reads `0 → 0`.
-- **On the map** a level is a long bar for each five and a short one for each over; a stopped building is dashed. A plain click still only selects: a building moves by drag or by `Move` on its card.
+- **On the map** a level is a long bar for each five and a short one for each over; a stopped building is drawn faint. A plain click still only selects: a building moves by drag or by `Move` on its card.
 - **Save version 37** begins the hive afresh as **Saves** has it, from the same seed, with Regnum's cells and what the Queen powers held give. Vows bound to the attempt go; those chosen for the next stay. The aim and the walls kept are kept. The plate of an attempt begun again is shown once. Queen powers and jelly are untouched until their own ticket.
 
 ### #476: cells without end, places and crowding, and a map for any hive
@@ -378,7 +378,7 @@ What the build settled:
 
 Drawing only: no rule, number or save changed. `Sign` in `src/ui/mapArt.tsx`, `KindMark`, `MixBar.tsx`, `InspectorCard.tsx`, the caste table in `mark-rows.css`.
 
-- **A building's mark is its planet's symbol**: ♀ ♃ ♂ ♄, and the Heart's ring and dot is ☉. One drawing for the map, the panel, the Inspector's plate and the Grimoire, in ink. Level bars stay under it, and a stopped building is the symbol dashed, in the panel and the Inspector too.
+- **A building's mark is its planet's symbol**: ♀ ♃ ♂ ♄, and the Heart's ring and dot is ☉. One drawing for the map, the panel, the Inspector's plate and the Grimoire, in ink. Level bars stay under it, and a stopped building is the symbol whole and faint, in the panel and the Inspector too.
 - **A caste wears its planet's hue** in the panel and on the strip; workers keep honey. The bar of all the castes carries the planet's symbol with each count. On the map a hue still means a side, and shape tells caste.
 - **Jupiter's blue is lighter and Saturn's indigo a little redder** than the Almanac first drew them, and Mars's crimson a shade lighter: side by side in one bar the first two were not told apart. The Almanac draws the same three.
 - **To add ☽ or ☿**: a row in `SIGNS` (`mapArt.tsx`), in `MIX` (`MixBar.tsx`) and in the caste table (`mark-rows.css`). ☽ must be told from Vepar's crescent.

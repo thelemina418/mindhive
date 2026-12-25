@@ -45,7 +45,7 @@ export function Sigil({ strokes, size, width, cls }: { strokes: readonly string[
   );
 }
 
-/* ---------- Buildings: each its planet's symbol in ink, bars under it for its level; one she has stopped in dashed outline. ---------- */
+/* ---------- Buildings: each its planet's symbol in ink, bars under it for its level; one she has stopped drawn faint. ---------- */
 
 /** Each building's mark, its planet's symbol (ADR 0033) as lines round (0, 0), about 8 map units tall, and what of it is filled. A new lever's building is a row here. */
 const SIGNS: Readonly<Record<BuildingKind, { lines: string; dot?: number }>> = {
@@ -121,8 +121,8 @@ function Bars({ level, y = BARS_Y }: { level: number; y?: number }) {
 
 /**
  * A building on its cell: its planet's symbol in ink line, its level in bars
- * under it. One she has stopped, on a cell she took, is the same mark in
- * dashed outline, with no bars: it keeps its level for the hive's return.
+ * under it. One she has stopped, on a cell she took, is the same mark
+ * drawn faint, with no bars: it keeps its level for the hive's return.
  * `data-building` names the kind, `data-stopped` one stopped, and while it
  * rises `data-rising` names it too. A `ghost` (a flourish's, the
  * Grimoire's) carries no data attributes.
@@ -148,7 +148,7 @@ export function Building({ kind, level = 1, stopped = false, rising = false, gho
  * A deposit's comb on its cell (spec 04, Combs): three cells of
  * honeycomb in ink line, `full` of them holding the deposit's honey
  * (`fullOn`) in place of its drops, and its level in bars under it, as a
- * building's. On ground she has taken back it is drawn in dashed outline,
+ * building's. On ground she has taken back it is drawn faint,
  * as a stopped building is (`.lost`), with no bars: it keeps its level for the hive's return.
  * `data-comb` is its level; a `ghost` (the Grimoire's, a flourish's) carries
  * no data attributes.

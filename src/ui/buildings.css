@@ -32,10 +32,9 @@
   transform: translateY(0.3125rem);
 }
 
-/* One she has stopped, dashed as on the map. */
-.lever[data-stopped] .lever-row .sign-mark path {
-  stroke-linecap: butt;
-  stroke-dasharray: 1.6 0.65;
+/* One she has stopped, faint as on the map. */
+.lever[data-stopped] .lever-row .sign-mark {
+  opacity: 0.45;
 }
 
 /* A comb's map mark, in the ink of what it stands on. */

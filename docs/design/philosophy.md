@@ -31,7 +31,7 @@ Adopted by [ADR 0024](../adr/0024-the-look-is-the-dance-floor.md) on 2026-12-18,
   | A wall | A side of the hexagon inked thick |
   | A deposit's yield | Small hexagons at its head |
   | A building | One ink mark a kind, bars under it for its level, a long bar for each five |
-  | A stopped building | The same mark in dashed outline |
+  | A stopped building | The same mark, faint |
   | Bees | Paint marks, caste by shape, counted in tiers |
   | The contest | Lines along a struck cell's hexagon; her bite in a cell that would not stand; a husk on a dotted path |
 

@@ -7777,8 +7777,8 @@ Propylaia still takes 1:21:43 plain and 1:15:42 tended in 25-minute sessions. Fi
 **Improvised**
 - **Three planets' hues moved.** Jupiter `#2f6fd0` → `#3f87e6`, Saturn `#5b59a6` → `#6d5fb1`, Mars `#c2343a` → `#c5363c`. As they were, Jupiter and Saturn were ΔE00 13 apart where the castes' fills must be 20, Saturn stood 2.8:1 off the dark sheet, and Saturn and Mars fell just short of 3:1 under the dark outline. Each failed on both sheets or needed the same change on both, so each is one value and no `light-dark()` pair. The Almanac draws the same tokens.
 - **What the hue guards say.** That the castes' fills are warm, and stand 25 from every shell's hue, went with the warm hues: Jupiter's blue is close to Gamaliel's. In their place: each planet keeps its colour, the fills stand 20 from each other, no stylesheet of the map names a planet's or a caste's hue, and none of the panel's rows and bars names a shell's.
-- **The Inspector on a building's cell** shows the building's symbol on its plate and behind the card, where it showed the Heart's ring and dot. One she holds is dashed on her hue.
-- **A stopped building** is dashed in its panel row as well.
+- **The Inspector on a building's cell** shows the building's symbol on its plate and behind the card, where it showed the Heart's ring and dot. One she holds is faint on her hue.
+- **A stopped building** is its symbol whole and faint, on the map and in its panel row, with no bars, and a comb on ground she took back the same. Dashed, as it was, ♄ and ♃ could not be recognised at 1280x800; the author chose faint.
 - **Bees beside a mark** stand a third of a map unit further from it (`ROOM.low` in `stacks.ts`), clear of ♃'s arm.
 
 **Pace**: nothing moved. No engine file, `TUNING` value or save field changed.
