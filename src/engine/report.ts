@@ -196,7 +196,7 @@ function tendedLines(now: ReportStart, from: ReportStart, made: Num): ReportLine
   const out: ReportLine[] = [];
   const hatched = t.hatched - was.hatched;
   const trained = TRAINED.map((c) => [c, t.trained[c] - was.trained[c]] as const).filter(([, n]) => n > 0);
-  if (hatched > 0 || trained.length > 0) out.push(line('bees', 'Bees', `+${hatched}`, parts(`${now.bees}`, trained.length > 0 ? `trained ${trained.map(([c, n]) => count(n, c.slice(0, -1))).join(', ')}` : null)));
+  if (hatched > 0 || trained.length > 0) out.push(line('bees', 'Bees', `+${hatched}`, parts(`${now.bees}`, trained.length > 0 ? `trained ${trained.map(([c, n]) => (n === 1 ? `1 ${c.slice(0, -1)}` : `${n} ${c}`)).join(', ')}` : null)));
   const levels = t.levels - was.levels;
   if (levels > 0) out.push(line('levels', 'Cells', `+${levels}`, `${levels === 1 ? 'level' : 'levels'} raised`));
   const razed = since(now.buildingsLost, from.buildingsLost);

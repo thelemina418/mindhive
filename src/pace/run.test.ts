@@ -72,7 +72,9 @@ describe('the plain player builds (spec 09, The plain player)', () => {
 
   it('keeps default orders but for the training queue, the nurses alone in it, and raises every building', () => {
     expect(report.state.orders).toEqual({ ...DEFAULT_ORDERS, queue: ['nurses'] });
-    for (const kind of BUILDING_KINDS) expect(report.state.buildings[kind].level, kind).toBeGreaterThan(0);
+    for (const kind of BUILDING_KINDS.filter((k) => k !== 'shrine')) expect(report.state.buildings[kind].level, kind).toBeGreaterThan(0);
+    // The Shrine is met on Gamaliel.
+    expect(report.state.buildings.shrine.level).toBe(0);
   });
 
   it('times its first deposit taken against the first session', () => {

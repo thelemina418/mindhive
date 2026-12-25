@@ -96,12 +96,12 @@ describe('the ladder’s TUNING keys (spec 06, Pace runner: `--override` works f
     const { applyOverrides: apply } = await import('./overrides');
     apply([
       { path: 'ladder.growth.6', value: 1.25 },
-      { path: 'ladder.holds.2', value: 2 },
+      { path: 'ladder.holds.3', value: 2 },
       { path: 'bounty.base', value: 20 },
       { path: 'queen.first', value: 7 },
     ]);
     const { bounty, initialState, queenReadout, shellById } = await import('../engine/engine');
-    expect(shellById('gamaliel').holds.base).toBe(34_000);
+    expect(shellById('samael').holds.base).toBe(34_000);
     expect(shellById('golachab').holds.growth).toBe(1.25);
     expect(bounty(shellById('lilith'), 0, {})).toBe(20);
     expect(queenReadout(initialState()).find((p) => p.power === 'fecund')!.price).toBe(7);

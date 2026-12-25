@@ -36,7 +36,7 @@ describe('a formation drawn as hex art (spec 02, Formations)', () => {
   it('draws back to the same formation', () => {
     expect(drawn(art(u))).toEqual(u);
     // The art draws the ground, the hearts and the fixed deposits; demon sites are listed beside it (Propylaia's, #341).
-    for (const { demons: _, filled: __, ...f } of Object.values(FORMATIONS)) expect(drawn(art(f))).toEqual(f);
+    for (const { demons: _, filled: __, classes: ___, ...f } of Object.values(FORMATIONS)) expect(drawn(art(f))).toEqual(f);
   });
 
   it('refuses a slip in the drawing', () => {
@@ -104,6 +104,10 @@ describe("Propylaia's formation (`PROPYLAIA`; #305)", () => {
     expect(flaw({ ...PROPYLAIA, demons: [{ cell: '6,0', kind: 'bael' }] })).toMatch(/demon site at 6,0/);
     expect(flaw({ ...PROPYLAIA, demons: [{ cell: '4,0', kind: 'bael' }, { cell: '4,0', kind: 'buer' }] })).toMatch(/demon site at 4,0/);
     expect(FORMATIONS.propylaia).toBe(PROPYLAIA);
+  });
+
+  it('refuses a class on her heart, whose class is a rule’s, beside the Heart or off the ground', () => {
+    for (const key of [PROPYLAIA.shellHeart, '1,0', '3,-1']) expect(flaw({ ...PROPYLAIA, classes: { [key]: 'stone' } }), key).toMatch(/a class at/);
   });
 
   it('refuses a fixed deposit beside the Heart', () => {

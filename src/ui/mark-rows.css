@@ -9,8 +9,8 @@
  * alarm, a building's own row) keeps the mark's and the name's
  * places and lays the rest out its own way.
  * A caste's fill is its planet's hue (#497): nurses Venus's green, builders
- * Jupiter's blue, soldiers Mars's crimson, chandlers Saturn's indigo, and
- * workers honey; the mix bar's segments wear the same. Hue is never the only
+ * Jupiter's blue, soldiers Mars's crimson, chandlers Saturn's indigo,
+ * melissae the Moon's silver, and workers honey; the mix bar's segments wear the same. Hue is never the only
  * signal: each row carries its caste's map mark, a shape of its own, and each
  * segment its planet's symbol. Tokens are on :root in style.css; what
  * only the Buildings group draws (kinds, prices, a building's row) is in
@@ -195,6 +195,11 @@
 :is([data-caste='chandlers'], [data-tone='chandlers'], [data-caste='chandler']) {
   --caste: var(--planet-saturn);
   --on-caste: var(--on-her);
+}
+
+:is([data-caste='melissae'], [data-tone='melissae'], [data-caste='melissa']) {
+  --caste: var(--planet-moon);
+  --on-caste: var(--on-honey);
 }
 
 .mark-row .bar .fill,

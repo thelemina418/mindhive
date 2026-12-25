@@ -1,6 +1,6 @@
 /** Raising and moving buildings (spec 09, Buildings; Lost ground): the price of a level, where a first level stands, and what a building's cell holds. */
 import { describe, expect, it } from 'vitest';
-import { advance, advanceTo, BUILDING_KINDS, buildingOn, cellHoneyRate, freeCell, groundPlaces, HEART, initialState, levelPrice, mayStand, permits, posts, stopped, workerPlaces, workingNow, type BuildingKind, type GameState } from './engine';
+import { advance, advanceTo, BUILDING_KINDS, buildingsHere, buildingOn, cellHoneyRate, freeCell, groundPlaces, HEART, initialState, levelPrice, mayStand, permits, posts, stopped, workerPlaces, workingNow, type BuildingKind, type GameState } from './engine';
 import { D } from './num';
 import { acted, habited } from './cadence.test-helper';
 import { alsoHeld, army, crafted, LILITH_HEART, raised } from './ground.test-helper';
@@ -13,7 +13,7 @@ describe('raising a building (spec 09, Buildings)', () => {
   it('costs 120 honey for the first level and ×3.5 a level, rounded, the same for each kind and on every shell', () => {
     expect([0, 1, 2, 3].map((n) => levelPrice(n).toNumber())).toEqual([120, 420, 1470, 5145]);
     for (const s of [habited(), advanceTo(initialState(5, 'samael'), 0)]) {
-      for (const kind of BUILDING_KINDS) {
+      for (const kind of buildingsHere(s)) {
         const one = bought(rich(s), [kind]);
         expect(one.honey.toNumber(), kind).toBe(1e6 - 120);
         expect(bought(one, [kind]).honey.toNumber(), kind).toBe(1e6 - 540);
@@ -124,7 +124,7 @@ describe('a building in play', () => {
 
   it('is stopped only once raised and on ground of hers', () => {
     const s = army(habited());
-    expect(BUILDING_KINDS.map((k) => stopped(s, k))).toEqual([false, false, false, false, false]);
+    expect(BUILDING_KINDS.map((k) => stopped(s, k))).toEqual(BUILDING_KINDS.map(() => false));
     const cell = s.buildings.armoury.cell!;
     const lost = { ...s, map: { ...s.map, cells: { ...s.map.cells, [cell]: { ...s.map.cells[cell]!, side: 'shell' as const } } } };
     expect(BUILDING_KINDS.filter((k) => stopped(lost, k))).toEqual(['armoury']);

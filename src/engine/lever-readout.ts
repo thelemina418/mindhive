@@ -14,11 +14,12 @@ import { leverOf, levelPrice, planetOf, stopped, workingNow, type Workings } fro
 import { levelOf } from './levels';
 import { toNumber, type Num } from './num';
 import type { Planet } from './planets';
-import { struckIn } from './strike';
-import { layersFor, struckable } from './husks';
+import { magicIn, struckIn } from './strike';
+import { front } from './front';
+import { frontWork, struckable } from './husks';
 import { shellOf } from './shells';
 import { bees, spareWorkers, wantedOf } from './training';
-import type { BuildingKind, Caste, GameState, Orders, TrainedCaste, Want } from './state';
+import { DEFAULT_ORDERS, type BuildingKind, type ByCaste, type Caste, type GameState, type Orders, type TrainedCaste, type Want } from './state';
 import { frontWalls } from './walls';
 
 /** The time a readout's rate is counted over: a second, or (for a rate too slow to read a second at a time) an hour. */
@@ -40,8 +41,10 @@ const MAKES: Readonly<Record<BuildingKind, Makes>> = {
   lodge: { word: 'raising cells', unit: 's', measure: (s) => buildersNow(s).reduce((n, b) => n + b.rate, 0) },
   // The wax the chandlers lay a second, on the walls short of full, as far as the honey covers it.
   chandlery: { word: 'wax', unit: 's', measure: (s) => waxNow(s).laid },
-  // The soldiers' strike on the front a second.
+  // The soldiers' strike getting through on the front a second.
   armoury: { word: 'strike', unit: 's', measure: (s) => Object.values(struckIn(strikePlanOf(s))).reduce((n, x) => n + x, 0) },
+  // The melissae's magic on her cells a second.
+  shrine: { word: 'magic', unit: 's', measure: (s) => Object.values(magicIn(strikePlanOf(s))).reduce((n, x) => n + x, 0) },
 };
 
 /** One building's row. `room` and `nextRoom` are null for the Heart, whose workers' room is the ground's; `want` and `place` too, since it trains none. */
@@ -72,7 +75,7 @@ export interface LeverReadout {
   readonly price: Num;
   readonly affordable: boolean;
   readonly want: Want | null;
-  /** How many of its caste are wanted now (`wantedOf`), and how many `all` of them would be: for the chandlers, no more than the front has work for. Null for the Heart. */
+  /** How many of its caste are wanted now (`wantedOf`), and how many `all` of them would be: for the chandlers and the melissae, no more than the front has work for. Null for the Heart. */
   readonly wanted: number | null;
   readonly all: number | null;
   /** Its caste's place in the training queue, from 0; null out of it. */
@@ -82,17 +85,17 @@ export interface LeverReadout {
 /** `state` with `kind` a level higher, nothing paid: what the row's gain is read from. */
 export const withNext = (state: GameState, kind: BuildingKind): GameState => ({ ...state, buildings: withLevel(state.buildings, kind, freeCell(state)) });
 
-/** How many chandlers her front has work for now. */
-const laysNow = (state: GameState): number => layersFor(struckable(shellOf(state), state.map.cells));
+/** How many chandlers and melissae the front has work for now. */
+const workNow = (state: GameState): Partial<ByCaste> => frontWork(struckable(shellOf(state), state.map.cells), front(state));
 
 /** The bees of `caste` a hive with its building raised (`up`) comes to have as it stands: as many as are wanted of it and there is room for, as far as the workers to spare reach. Never fewer than it has. */
 function staffOf(up: GameState, caste: TrainedCaste, works: Workings): number {
   const all = bees(up);
-  return Math.max(all[caste], Math.min(wantedOf(up.orders.wants, { works, lays: laysNow(up) }, caste), all[caste] + spareWorkers(all.total, all.workers)));
+  return Math.max(all[caste], Math.min(wantedOf(up.orders.wants, { works, work: workNow(up) }, caste), all[caste] + spareWorkers(all.total, all.workers)));
 }
 
 /** Every caste wanted in full. */
-const ALL: Orders['wants'] = { nurses: 'all', builders: 'all', soldiers: 'all', chandlers: 'all' };
+const ALL: Orders['wants'] = DEFAULT_ORDERS.wants;
 
 /** `state` with `n` of `caste` trained. */
 const staffed = (state: GameState, caste: TrainedCaste, n: number): GameState => ({ ...state, hive: { ...state.hive, trained: { ...state.hive.trained, [caste]: n } } });
@@ -108,7 +111,7 @@ function idleOf(state: GameState): LeverReadout['idle'] {
 export function leverReadout(state: GameState): readonly LeverReadout[] {
   const works = workingNow(state);
   const all = bees(state);
-  const reads = { works, lays: laysNow(state) };
+  const reads = { works, work: workNow(state) };
   return buildingsHere(state).map((kind): LeverReadout => {
     const { caste } = leverOf(kind);
     const { word, unit, measure } = MAKES[kind];

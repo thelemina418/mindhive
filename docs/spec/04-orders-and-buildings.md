@@ -2,7 +2,7 @@
 
 > **The deeper hive** ([spec 09](09-the-deeper-hive.md), 2026-12-24). Where the two differ, spec 09 wins.
 >
-> - **Still stands**: the aim, combs and the beeline, below. Melissae will follow the aim too.
+> - **Still stands**: the aim, combs and the beeline, below. Melissae follow the aim too (#482).
 > - **Taken out by #475**, built as spec 09's **Buildings** and **Bees**: placement, sites, deployment, building copies and their levels, the build-up order, propolis, the caste mix, and the plain player that used them. What they were is in ADRs 0018, 0019 and 0027, in `docs/build-log.md` (**Rewrite 04** and **The tended hive**) and in this file's history.
 > - **Its numbers replaced by #476**: a comb's.
 > - **Gone with #479**: the walls to keep. How much wax is laid follows how many chandlers are wanted.
@@ -13,7 +13,7 @@ What the player tells the hive to pursue, and what a deposit is worth building u
 
 Set only in tending, acting from the next played second. The swarm keeps them. How many of each caste are wanted, and the training queue, are orders too: spec 09, **Bees**.
 
-- **Aim.** It ranks the front's cells for the soldiers: `wide` takes first the cell they could strike hardest with every edge full, then the shallowest; `deposits` the least, over the shell's deposits, of the distance to one less its yield ÷ 4, then as `wide`; `heart` the cell nearest her heart along the ground, then the hardest struck; `beeline` the beeline's next cell, then as `wide` (**The beeline**).
+- **Aim.** It ranks her cells for the soldiers and the melissae: `wide` takes first the cell the two arms would wear hardest with every place taken, past her ratings (#482), then the shallowest; `deposits` the least, over the shell's deposits, of the distance to one less its yield ÷ 4, then as `wide`; `heart` the cell nearest her heart along the ground, then the hardest struck; `beeline` the beeline's next cell, then as `wide` (**The beeline**).
 - **The builders' priority** (#476). Which of the hive's cells the builders raise first: `Deposits`, `The front` or `Under the buildings` (spec 09, **Cells**). It is `orders.priority`, `deposits` to begin with; `setPriority` waits for tending. Its row stands under the Builders' in the Lodge's entry of the panel.
 
 ### Guardrails

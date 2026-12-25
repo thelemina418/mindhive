@@ -21,7 +21,12 @@ export interface Formation {
   readonly demons?: readonly DemonSite[];
   /** How many of `demons` the first Aeon fills, from the first: every one when absent. */
   readonly filled?: number;
+  /** Her regions (spec 09, The two arms; GLOSSARY.md, Class): the class of each cell that is not Plain, by cell. Absent when every cell is; her heart's is a rule's (`classOf`), not drawn. */
+  readonly classes?: Readonly<Record<string, CellClass>>;
 }
+
+/** A cell's class (GLOSSARY.md, Class): the name of its two ratings (`TUNING.classes`). */
+export type CellClass = 'plain' | 'stone' | 'veiled' | 'bulwark' | 'shrouded' | 'guarded';
 
 /** A demon's kind (GLOSSARY.md, Demon; spec 02, The shells' demons): Malphas, Bael and Buer, which any shell may hold, and the seven planets' shells' own, Vepar, Amdusias, Valefor, Focalor, Halphas, Raum and Vinea. */
 export type DemonKind = 'malphas' | 'bael' | 'buer' | 'vepar' | 'amdusias' | 'valefor' | 'focalor' | 'halphas' | 'raum' | 'vinea';
@@ -78,6 +83,18 @@ export function drawn(art: readonly string[]): Formation {
   if (shellHeart === null) throw new Error('formation: no shell heart (@)');
   const shape = { cells: cells.sort(byRow), hiveHeart: HEART, shellHeart };
   return Object.keys(deposits).length > 0 ? { ...shape, deposits } : shape;
+}
+
+/** The letters regions are drawn in. */
+const REGION: Readonly<Record<string, CellClass>> = { s: 'stone', v: 'veiled', b: 'bulwark', u: 'shrouded' };
+
+/** The classes of a formation's cells, drawn over its own art: `s` Stone, `v` Veiled, `b` Bulwark and `u` Shrouded in place of an `o`, and the rest as `drawn` has it. */
+export function regions(art: readonly string[]): Readonly<Record<string, CellClass>> {
+  const out: Record<string, CellClass> = {};
+  const cells = (letter: string): readonly string[] => drawn(art.map((row) => row.replace(/[a-z]/g, (ch) => (ch === letter ? 'o' : '.')))).cells;
+  const hearts = new Set(cells(''));
+  for (const [letter, name] of Object.entries(REGION)) for (const key of cells(letter)) if (!hearts.has(key)) out[key] = name;
+  return out;
 }
 
 /**
@@ -171,6 +188,8 @@ export function flaw(formation: Formation): string | null {
   const listed = (formation.demons ?? []).map((d) => d.cell);
   const demon = listed.find((key, i) => !ground.has(key) || key === formation.shellHeart || depths.get(key)! < 2 || listed.indexOf(key) !== i);
   if (demon !== undefined) return `a demon site at ${demon} is off the ground, on her heart, beside the Heart or listed twice`;
+  const classed = Object.keys(formation.classes ?? {}).find((key) => !ground.has(key) || key === formation.shellHeart || depths.get(key)! < 2);
+  if (classed !== undefined) return `a class at ${classed} is off the ground, on her heart or beside the Heart`;
   if (cellPxAtFit(formation) < GLANCE.cellPx) return `cells are ${cellPxAtFit(formation).toFixed(1)} px at fit, under ${GLANCE.cellPx}`;
   return null;
 }

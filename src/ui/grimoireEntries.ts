@@ -4,7 +4,9 @@
  * map". The marks each page draws are `GrimoireMarks.tsx`'s.
  */
 import { byLaterShell, regnumMilestone, TUNING, type Concept } from '../engine/engine';
+import { turnsLine } from './classWords';
 import { OPENING } from './Opening';
+import { capitalise } from './words';
 
 /** One entry's words: a title and its paragraphs, at most about 80 words in all. */
 export interface Entry {
@@ -138,6 +140,14 @@ export const ENTRIES: Readonly<Record<Concept, Entry>> = {
       `All of them is ${word(TUNING.wax.all)} for each cell her raids may strike, since past that they mostly wait at walls that stand.`,
     ],
   },
+  Shrine: {
+    title: 'Shrine',
+    body: [
+      '☽’s building. It trains melissae, who work magic from the Shrine on any cell of hers up to two deep. Magic wears a cell’s hold as strike does.',
+      `They follow the aim, ${word(TUNING.places.melissae)} places to a cell, and the cells the hive touches come first. A deeper cell worn to nothing stays open: the hive takes it as soon as it touches it.`,
+      `All of them is ${word(TUNING.magic.all)} for each cell of her front.`,
+    ],
+  },
   Comb: {
     title: 'Comb',
     body: [
@@ -179,6 +189,13 @@ export const ENTRIES: Readonly<Record<Concept, Entry>> = {
   Shell: {
     title: 'Shell',
     body: ['A rival hive the hive attacks, each named for a qliphah. Its cells hold harder the deeper they lie, and its heart hardest of all. Taking its heart defeats it.'],
+  },
+  Class: {
+    title: 'Class',
+    body: [
+      'How much of strike, and of magic, a cell of hers turns away, drawn in its ground. What gets through wears its hold.',
+      `${(['stone', 'veiled', 'bulwark', 'shrouded', 'guarded'] as const).map((c) => `${capitalise(c)} ${turnsLine(c)}`).join('. ')}. Plain turns nothing. From Gamaliel on, a shell’s heart is Guarded.`,
+    ],
   },
   Demon: {
     title: 'Demon',

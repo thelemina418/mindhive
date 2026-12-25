@@ -98,9 +98,9 @@ describe('the Queen powers on the Tree (spec 06, Between shells)', () => {
     // Swarmed by hand to a fresh Gamaliel, asked once since she stands.
     await app.click('Swarm');
     await app.click('Swarm');
-    // Fecund 1: 12 × 1.5 = 18 bees, every one a worker, with Regnum's cell's places (spec 06, Virtues).
-    expect(ledger(app.root, 'Bees')).toMatch(/^Bees · 18 · \+[\d.]+\/min$/);
-    expect(rowReads(app.root.querySelector('[aria-label="Buildings"]'))[0]).toBe('Workers · 18 · 20 places');
+    // Fecund 1: her own 36 × 1.5 = 54 bees, every one a worker, with Regnum's cell's places (spec 06, Virtues).
+    expect(ledger(app.root, 'Bees')).toMatch(/^Bees · 54 · \+[\d.]+\/min$/);
+    expect(rowReads(app.root.querySelector('[aria-label="Buildings"]'))[0]).toBe('Workers · 54 · 20 places · 34 crowding');
     (app.root.querySelector(`[data-cell="${HEART}"]`) as SVGElement).dispatchEvent(new MouseEvent('click', { bubbles: true }));
     await Promise.resolve();
     app.redraw();

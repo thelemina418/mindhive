@@ -49,9 +49,9 @@ describe('what her alarm sets (spec 09, Push back)', () => {
     expect(waxPrice(10)).toBeCloseTo(1.5 * 1.12 ** 10, 9);
   });
 
-  it('past Lilith is derived from hers: at her heart her raids are as large, and a husk takes as much more, as Lilith’s at hers, and they come `ladder.raids.every` slower a place (#352)', () => {
+  it('past Gamaliel, whose raids are her own, is derived from Lilith’s: at her heart her raids are as large, and a husk takes as much more, as Lilith’s at hers, and they come `ladder.raids.every` slower a place (#352)', () => {
     const reach = startToHer(LILITH);
-    for (const id of ['gamaliel', 'choronzon', 'thaumiel', 'shell-12'] as const) {
+    for (const id of ['samael', 'choronzon', 'thaumiel', 'shell-12'] as const) {
       const shell = shellById(id);
       const raids = shell.raids!;
       const hers = startToHer(shell);

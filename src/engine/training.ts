@@ -17,6 +17,7 @@ export interface Bees {
   readonly builders: number;
   readonly soldiers: number;
   readonly chandlers: number;
+  readonly melissae: number;
 }
 
 /** Float error a whole bee forgives: a brood a hair short of a whole bee, by sums of hatches, counts it. */
@@ -40,27 +41,27 @@ export const atWork = (trained: ByCaste, works: Workings): ByCaste => Object.fro
 
 /**
  * How many of `caste` are wanted now: the number set, or all, and never past
- * its building's room. All the chandlers are no more than `lays`, those the
- * cells her raids may strike have work for (`layersFor`): past them a
- * chandler mostly waits at a wall that stands, a bee kept from the soldiers
- * and builders for nothing.
+ * its building's room. All the chandlers, or all the melissae, are no more
+ * than the front has work for (`work`, from `frontWork`): past them a
+ * chandler mostly waits at a wall that stands and a melissa crowds, a bee
+ * kept from the soldiers and builders for little or nothing.
  */
-export const wantedOf = (wants: Orders['wants'], { works, lays }: Pick<Trainers, 'works' | 'lays'>, caste: TrainedCaste): number =>
-  Math.min(wants[caste] === 'all' ? (caste === 'chandlers' ? lays : Infinity) : wants[caste], works[trainerOf(caste)].room);
+export const wantedOf = (wants: Orders['wants'], { works, work }: Pick<Trainers, 'works' | 'work'>, caste: TrainedCaste): number =>
+  Math.min(wants[caste] === 'all' ? (work[caste] ?? Infinity) : wants[caste], works[trainerOf(caste)].room);
 
 /** The workers training may take from a hive of `total` bees with `workers` workers: those past the two in five that stay (`levers.workers`), at least one. */
 export const spareWorkers = (total: number, workers: number): number => Math.max(0, workers - Math.max(1, Math.ceil(TUNING.levers.workers * total - 1e-9)));
 
-/** What training reads besides the bees: the orders, the buildings as they work, and how many chandlers the front has work for (`layersFor`). */
+/** What training reads besides the bees: the orders, the buildings as they work, and how many of a caste the front has work for (`frontWork`), where it says. */
 export interface Trainers {
   readonly orders: Pick<Orders, 'wants' | 'queue'>;
   readonly works: Workings;
-  readonly lays: number;
+  readonly work: Partial<ByCaste>;
 }
 
 /** The castes that may be trained now, given how many there are of each: short of what is wanted, their building standing, and first in the queue; with none of the queue short, every caste short outside it. */
-export function trainable(trained: ByCaste, { orders, works, lays }: Trainers): readonly TrainedCaste[] {
-  const short = (c: TrainedCaste): boolean => works[trainerOf(c)].stands && trained[c] < wantedOf(orders.wants, { works, lays }, c);
+export function trainable(trained: ByCaste, { orders, works, work }: Trainers): readonly TrainedCaste[] {
+  const short = (c: TrainedCaste): boolean => works[trainerOf(c)].stands && trained[c] < wantedOf(orders.wants, { works, work }, c);
   const first = orders.queue.find(short);
   return first === undefined ? TRAINED.filter(short) : [first];
 }

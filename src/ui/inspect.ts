@@ -10,8 +10,9 @@
  * card is `inspectPlanet.ts`; the table of what each kind of cell shows is in
  * `docs/build-log.md` (#382).
  */
-import { alarmReadout, bees, beelineInEffect, beelineReadout, combLine, combOf, heldDeposit, buildingOn, buildersNow, leverOf, cellHoneyRate, cellWork, depthOf, demonAt, demonReading, fallsIn, frontWalls, frontWord, fullShellHold, hatchingNow, HEART, heartOf, hiveFront, honeyRate, levelIn, buerOf, nextBee, posts, reliquaryLine, POWER_NAMES, QUEEN_POWERS, scattered, malphasHolds, shellOf, shellRecoveryOn, showsJelly, stopped, strikePlanOf, strikes, TUNING, workerPlaces, workingNow, type BuildingKind, type DemonKind, type GameState } from '../engine/engine';
+import { alarmReadout, bees, beelineInEffect, beelineReadout, combLine, combOf, heldDeposit, buildingOn, buildersNow, leverOf, cellHoneyRate, cellWork, depthOf, demonAt, demonReading, fallsIn, frontWalls, frontWord, fullShellHold, hatchingNow, HEART, heartOf, hiveFront, honeyRate, levelIn, buerOf, nextBee, posts, reliquaryLine, POWER_NAMES, QUEEN_POWERS, scattered, magics, isOpen, malphasHolds, shellOf, shellRecoveryOn, showsJelly, stopped, strikePlanOf, strikes, TUNING, workerPlaces, workingNow, type BuildingKind, type DemonKind, type GameState } from '../engine/engine';
 import { D, fmt, fmtRate, perSecond } from '../engine/num';
+import { classLine } from './classWords';
 import { capitalise, levelWords } from './words';
 
 /** A label and its value: one fact (`Strike` · `21/s`), or the card's second line. A fact that is all words has no value (`won’t fall`). */
@@ -36,6 +37,8 @@ export interface Readout {
   readonly note: string | null;
   /** Under the heading, small: whose it is, its depth, a short fact. */
   readonly under: readonly string[];
+  /** Her class of ground and what it turns, on a shell where magic is met. */
+  readonly ground?: string;
   /** What a demon does, on a line of its own that wraps and is never cut (#471). */
   readonly rule?: string;
   readonly lead: Lead | null;
@@ -48,8 +51,8 @@ export interface Readout {
 /** A row as one line, `label · value`: how tests and a screen reader read it. */
 export const rowLine = ({ label, value }: Row): string => (value === '' ? label : `${label} · ${value}`);
 
-/** The card's heading and what is under it as one line, a demon's rule last: `Malphas · demon · Lilith’s · depth 16 · holds ×1.5`. */
-export const headLine = (r: Readout): string => [r.title, ...(r.note === null ? [] : [r.note]), ...r.under, ...(r.rule === undefined ? [] : [r.rule])].join(' · ');
+/** The card's heading and what is under it as one line, her class and a demon's rule last: `Malphas · demon · Lilith’s · depth 16 · holds ×1.5`. */
+export const headLine = (r: Readout): string => [r.title, ...(r.note === null ? [] : [r.note]), ...r.under, ...(r.ground === undefined ? [] : [r.ground]), ...(r.rule === undefined ? [] : [r.rule])].join(' · ');
 
 /** The lead as one line: `To level 3 · 120 / 600 · 2 builders · 2/s`. */
 export const leadLine = (l: Lead): string => [l.label, l.value, ...(l.beside === null ? [] : [l.beside])].join(' · ');
@@ -201,13 +204,14 @@ const cellRate = (perSecond: number): string => (perSecond >= 1000 ? fmtRate(D(p
  * them, the honey they make, and on the front of a
  * shell that sends husks its walls, those standing full of what a cell holds
  * (#344; its wax is the map's to draw): `Workers 4/4, 12
- * crowding`, `Honey 0.48/s`, `Walls 3/3`. At the nursery, its nurses.
+ * crowding`, `Honey 0.48/s`, `Walls 3/3`. At the nursery, its nurses, and at the shrine, its melissae.
  */
 function heldFacts(state: GameState, key: string): Row[] {
   const post = posts(state)[key];
   const out: Row[] = [];
   out.push({ label: 'Workers', value: against(post?.workers ?? 0, workerPlaces(state.buildings, key)) }, { label: 'Honey', value: `${cellRate(cellHoneyRate(state, key).toNumber())}/s` });
   if (post?.nurses) out.push({ label: 'Nurses', value: fmt(D(post.nurses)) });
+  if (post?.melissae) out.push({ label: 'Melissae', value: fmt(D(post.melissae)) });
   const w = frontWalls(state).find((f) => f.key === key);
   if (post?.chandlers) out.push({ label: 'Chandlers', value: fmt(D(post.chandlers)) });
   if (w !== undefined) out.push({ label: 'Walls', value: `${w.full}/${w.holds}` });
@@ -223,17 +227,22 @@ function clock(seconds: number): string {
 }
 
 /**
- * A cell of hers' facts: the strike on it and when it falls, and
- * what it recovers now (#341): `Strike 21/s`, `falls in 4:10` or `won’t
- * fall`, `recovers 6.8/s`.
+ * A cell of hers' facts: the strike and the magic on it and when it falls,
+ * and what it recovers now (#341): `Strike 21/s`, `Magic 7.2/s`, `falls in
+ * 4:10` or `won’t fall`, `recovers 6.8/s`. One worn open says so alone: it
+ * neither recovers nor is worked on.
  */
 function herFacts(state: GameState, key: string): Row[] {
   const recovers: Row = { label: 'recovers', value: perSecond(shellRecoveryOn(state, key)) };
   const out: Row[] = [];
+  if (isOpen(state, key)) return [{ label: 'open · taken when the hive touches it', value: '' }];
   const strike = strikes(state)[key];
-  if (strike !== undefined) {
-    const steps = fallsIn(state.map.cells[key]!.hold.toNumber(), strike, shellRecoveryOn(state, key));
-    out.push({ label: 'Strike', value: perSecond(strike) }, steps === null ? { label: 'won’t fall', value: '' } : { label: 'falls in', value: clock(steps) });
+  const magic = magics(state)[key];
+  if (strike !== undefined) out.push({ label: 'Strike', value: perSecond(strike) });
+  if (magic !== undefined) out.push({ label: 'Magic', value: perSecond(magic) });
+  if (out.length > 0) {
+    const steps = fallsIn(state.map.cells[key]!.hold.toNumber(), (strike ?? 0) + (magic ?? 0), shellRecoveryOn(state, key));
+    out.push(steps === null ? { label: 'won’t fall', value: '' } : { label: 'falls in', value: clock(steps) });
   }
   out.push(recovers);
   return out;
@@ -253,7 +262,9 @@ function trainedLine(state: GameState, kind: Exclude<BuildingKind, 'heart'>): Ro
  * 06, The Inspector: `Queen powers` · `Fecund 2`); on her heart her alarm,
  * on a shell that sends husks (`Alarm` · `0 · a husk every 240 s · takes 100 wax`); on a struck
  * cell of hers each edge into it, the highest cell first, as soldiers striking
- * across it against its places (`Edges` · `4 of 4, 8 crowding · 2 of 4`). Null elsewhere.
+ * across it against its places, and the melissae working it against theirs
+ * before them (`Edges` · `4 of 4, 8 crowding · 2 of 4`; `Melissae` · `8 of 8 ·
+ * edges 4 of 4 · 2 of 4`, and `8 of 8` alone on a deeper cell). Null elsewhere.
  */
 function second(state: GameState, key: string): Row | null {
   const kind = buildingOn(state.buildings, key);
@@ -266,9 +277,13 @@ function second(state: GameState, key: string): Row | null {
   }
   const a = key === heartOf(shellOf(state)) ? alarmReadout(state) : null;
   if (a !== null) return { label: 'Alarm', value: `${a.alarm} · ${a.size === 1 ? 'a husk' : `${a.size} husks`} every ${Math.ceil(a.every)} s · each takes ${fmt(D(a.takes))} wax` };
-  if (strikes(state)[key] === undefined) return null;
-  const struck = strikePlanOf(state).front.find((c) => c.key === key);
-  return struck ? { label: 'Edges', value: struck.edges.map((e) => against(e.soldiers, e.places, ' of ')).join(' · ') } : null;
+  const plan = strikePlanOf(state);
+  const worn = [...plan.front, ...plan.deep].find((c) => c.key === key && c.strike + c.magic > 0);
+  if (worn === undefined) return null;
+  const edges = worn.strike > 0 ? worn.edges.map((e) => against(e.soldiers, e.places, ' of ')) : [];
+  if (worn.melissae === 0) return { label: 'Edges', value: edges.join(' · ') };
+  // The melissae first: a narrow card cuts the line short, and an edge's count is on the map too.
+  return { label: 'Melissae', value: [against(worn.melissae, TUNING.places.melissae, ' of '), ...(edges.length > 0 ? [`edges ${edges.join(' · ')}`] : [])].join(' · ') };
 }
 
 /** The side a card's plate is drawn for: the Heart, the hive's other cells, or hers. */
@@ -284,7 +299,8 @@ export function inspection(state: GameState, key: string): Readout {
   const demon = demonAt(shellOf(state), state.map.cells, key);
   const head = { title, note, under: under(state, key, title), ...(demon === null ? {} : { rule: demon === 'malphas' ? `holds ×${malphasHolds(shellOf(state))}` : DEMON_LINES[demon] }) };
   const side = sideOf(state, key);
-  if (side === 'shell') return { ...head, lead: holdLead(state, key), facts: herFacts(state, key).slice(0, 4), more: second(state, key) };
+  const ground = side === 'shell' ? classLine(shellOf(state), key) : null;
+  if (side === 'shell') return { ...head, ...(ground === null ? {} : { ground }), lead: holdLead(state, key), facts: herFacts(state, key).slice(0, 4), more: second(state, key) };
   return { ...head, lead: side === 'heart' ? hatchingLead(state) : levelLead(state, key), facts: heldFacts(state, key).slice(0, 4), more: second(state, key) };
 }
 

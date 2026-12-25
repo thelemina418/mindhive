@@ -4,7 +4,7 @@
 >
 > - **Still stands**: planet time, planet levels and their thresholds; one habit a planet, and re-attuning at the swarm; that everything a planet gives is derived and never stored.
 > - **Taken out by #474**: options, blessings and talismans, with their rules, their numbers and their sections here. What they were is in ADRs 0022 and 0029, in `docs/build-log.md` (**Rewrite 07: Planets**, and #445 and #446 under **The progression**) and in this file's history.
-> - **Built by #475**: a planet's level is a free level on its building, half again in its own session (spec 09, Buildings). ♄, ☽ and ☿ have no building yet, so their levels wait.
+> - **Built by #475**: a planet's level is a free level on its building, half again in its own session (spec 09, Buildings). ☿ has no building until #485, so its levels wait; ☽'s stand on the Shrine from Gamaliel on (#482).
 
 *A framework: the structure and guardrails are fixed, the numbers open. Made exact just before it is built (`00-overview.md`).*
 

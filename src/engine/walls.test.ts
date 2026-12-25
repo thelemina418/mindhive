@@ -108,7 +108,7 @@ describe('chandlers’ wax (spec 09, Push back, Wax)', () => {
 
 describe('the Chandlery (spec 09, Push back)', () => {
   it('is raised on Lilith, and not on Propylaia, who sends no raids: neither offered nor allowed there', () => {
-    expect(buildingsHere(initialState(5, 'lilith'))).toEqual(BUILDING_KINDS);
+    expect(buildingsHere(initialState(5, 'lilith'))).toEqual(BUILDING_KINDS.filter((k) => k !== 'shrine'));
     const propylaia = initialState(5);
     expect(buildingsHere(propylaia)).toEqual(['heart', 'nursery', 'lodge', 'armoury']);
     expect(leverReadout(propylaia).map((r) => r.kind)).toEqual(['heart', 'nursery', 'lodge', 'armoury']);

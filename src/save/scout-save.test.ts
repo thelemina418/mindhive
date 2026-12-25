@@ -68,9 +68,9 @@ describe('version 27 of the save: the next attempt planned in tending (spec 06, 
     // Version 37 begins every attempt again bound to no vow; those taken for the next are kept.
     expect(loaded.vows).toEqual({});
     expect(loaded.nextVows).toEqual({ adamant: 1 });
-    // Fecund 1 and Viaticum 1: 18 bees, and 160 + 500 honey.
-    expect(loaded.hive.brood).toBe(18);
-    expect(loaded.honey).toEqual(D(660));
+    // Fecund 1 and Viaticum 1: 54 bees, and Gamaliel's 780 + 500 honey.
+    expect(loaded.hive.brood).toBe(54);
+    expect(loaded.honey).toEqual(D(1280));
     expect(loaded.jelly).toEqual(D(3));
     expect(loaded.scout).toBe('highest');
     // In the Tree's order.

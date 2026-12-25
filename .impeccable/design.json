@@ -367,7 +367,7 @@
       "planet-moon": {
         "role": "tertiary",
         "displayName": "Moon's hue",
-        "canonical": "#a3a6cc",
+        "canonical": "#a7a9ca",
         "note": "The Almanac's alone: a planet's focus time, its bars, its blocks. Never on the map. The same on both sheets."
       }
     },

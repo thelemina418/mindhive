@@ -117,6 +117,25 @@ const CUT = /^(glyphs?|qi|routes?|routing|tints?|tinted|zodiacs?|zodiacal|decans
  */
 const ALLOWED = ['stonesMade'];
 
+/**
+ * Files that name her class Stone (GLOSSARY.md, Class; spec 09, The two arms;
+ * #482). The word was cut with the built game's deed, and stays cut
+ * everywhere else; these may write it in the singular alone.
+ */
+const NAMES_HER_CLASS = new Set([
+  'src/engine/classes.ts',
+  'src/engine/formation.ts',
+  'src/engine/formation.test.ts',
+  'src/engine/formations.ts',
+  'src/engine/magic.test.ts',
+  'src/engine/tuning.ts',
+  'src/ui/arms.test.tsx',
+  'src/ui/classArt.tsx',
+  'src/ui/classWords.ts',
+  'src/ui/grimoireEntries.ts',
+  'src/ui/GrimoireMarks.tsx',
+]);
+
 /** The words of `text`: split at anything not a letter, and at each camelCase or CAPS boundary. */
 const words = (text: string): string[] =>
   text
@@ -198,7 +217,7 @@ describe('no word of a cut system', () => {
   });
 
   it('in any source file, string, identifier or comment', () => {
-    const offending = files.flatMap((f) => cutWords(readFileSync(join(ROOT, f), 'utf8')).map((w) => `${f}: ${w}`));
+    const offending = files.flatMap((f) => cutWords(readFileSync(join(ROOT, f), 'utf8')).filter((w) => !(NAMES_HER_CLASS.has(f) && /^stone$/i.test(w))).map((w) => `${f}: ${w}`));
     expect(offending).toEqual([]);
   });
 
@@ -212,6 +231,7 @@ describe('no word of a cut system', () => {
     expect(cutWords("setRally(state); 'Rally marker'; orders.rally; generally")).toEqual(['Rally', 'Rally', 'rally']);
     expect(cutWords("placeTalisman(state); 'Nectaries'; hive.champions; harriedBy; pickBlessing; somnium")).toEqual(['Talisman', 'Nectaries', 'champions', 'harried', 'Blessing', 'somnium']);
     expect(cutWords('one hour longer; 24-hour strip; endHours; MILESTONES; milestone; stonesMade; searching; arcane')).toEqual([]);
+    expect(cutWords("'The Stone'; stones")).toEqual(['Stone', 'stones']);
   });
 });
 

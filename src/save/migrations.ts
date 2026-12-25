@@ -10,6 +10,7 @@ import { withLevers } from './lever-migration';
 import { withPropylaia } from './propylaia-migration';
 import { withScout } from './scout-migration';
 import { isOldVows, vowsOfOld, withVigil } from './vigil-migration';
+import { withMagic } from './magic-migration';
 import { withRaids } from './wax-migration';
 import { deedsFit, isPlain, renamedEntry } from './shape';
 
@@ -34,7 +35,7 @@ export interface SaveBlob {
 export const FORMAT = 'hive';
 
 /** The version a save is written at. Bump it, and add a migration, whenever the saved state's shape changes in a way old saves cannot load. */
-export const SAVE_VERSION = 39;
+export const SAVE_VERSION = 40;
 
 /**
  * Migrations, keyed by the version they upgrade from: `MIGRATIONS[n]` turns a
@@ -57,8 +58,7 @@ export const MIGRATIONS: Readonly<Record<number, (blob: SaveBlob) => SaveBlob>> 
   }),
   // 4 brings the front's word (spec 02): nothing played yet, no ground gained or lost.
   3: (blob) => ({
-    ...blob,
-    version: 4,
+    ...blob, version: 4,
     state: isPlain(blob.state) && isPlain(blob.state.hive) ? { ...blob.state, hive: { ...blob.state.hive, played: 0, gained: null, lost: null } } : blob.state,
   }),
   // 5 brings the return report (spec 03): the ground taken and lost so far, Lilith's fall, and no start kept for a session or report under way.
@@ -131,6 +131,8 @@ export const MIGRATIONS: Readonly<Record<number, (blob: SaveBlob) => SaveBlob>> 
   37: (blob) => ({ ...blob, version: 38, state: withCells(blob.state) }),
   // 39 brings her raids and the chandlers who lay the wax, and takes out scaffolds and the walls to keep (spec 09, Push back; #479).
   38: (blob) => ({ ...blob, version: 39, state: withRaids(blob.state) }),
+  // 40 brings the Shrine and the melissae, and Gamaliel's own holds and raids (spec 09, The two arms; #482).
+  39: (blob) => ({ ...blob, version: 40, state: withMagic(blob.state) }),
 };
 
 /** The order's choices before version 23, when it was the push. */

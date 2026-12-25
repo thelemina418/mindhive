@@ -30,7 +30,7 @@ describe('who is at work (ADR 0026)', () => {
   });
 
   it('finds work once the shell’s heart is taken with nothing scouted, a session still running: the hive plays on toward her completion (spec 06, Between shells)', () => {
-    const fell = advanceTo(acted(advanceTo(oneMoreHers(unscouted(lastCell('gamaliel')), D(1e12)), 0), { type: 'beginFocus', habit: null, minutes: 25, at: 0 }), 60_000);
+    const fell = advanceTo(acted(advanceTo(army(oneMoreHers(unscouted(lastCell('gamaliel')), D(1e12)), 60), 0), { type: 'beginFocus', habit: null, minutes: 25, at: 0 }), 60_000);
     expect(fell.session.mode).toBe('focus');
     expect(fell.hive.fellAt).not.toBeNull();
     expect(workOf(fell)).not.toBeNull();

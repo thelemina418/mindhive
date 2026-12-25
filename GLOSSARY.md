@@ -268,6 +268,10 @@ _Avoid_: Resistance, armour, defence, ward
 The name of a cell's two ratings: Plain turns neither, Stone turns strike, Veiled turns magic, Bulwark turns nearly all strike and some magic, Shrouded nearly all magic and some strike, Guarded half of both. Part of a shell's layout.
 _Avoid_: Element, type, caste (that is a bee's)
 
+**Open**:
+A cell of the shell's worn to no hold that the hive does not touch yet. It heals nothing, and the hive takes it as soon as it touches it.
+_Avoid_: Broken, breached, cleared, empty
+
 **Push back**:
 What a shell does against the hive's front: her heart sends husks, in raids. A shell that sends none presses nothing, as Propylaia.
 _Avoid_: Counterattack, damage, aggression, press (the rate it was before ADR 0023), guard
@@ -435,7 +439,7 @@ The achievement held only by an imported player whose built hive swarmed at leas
 _Avoid_: Old swarm (its working name), prestige, legacy
 
 **Opus**:
-The achievement held only by an imported player who made at least one Stone in the game as built. It multiplies the honey from deposits. "Stone" is a cut word: it names the built deed here and never appears in copy.
+The achievement held only by an imported player who made at least one Stone in the game as built. It multiplies the honey from deposits. "Stone" names the built deed here alone: in copy it is only ever a class of her ground.
 _Avoid_: Stone, Philosopher's Stone, magnum opus
 
 **Apertum**:
@@ -546,7 +550,7 @@ _Avoid_: Circuit (its working name), prestige, reset, rebirth, ascension, New Ga
 
 **Ambrosia**:
 What lasts from one Aeon to the next: paid by Thaumiel's fall, once an Aeon, more for each vow level fulfilled in that Aeon. It buys arcana, which nothing clears. Honey is cleared by a swarm, royal jelly by a new Aeon, ambrosia by nothing.
-_Avoid_: Stone (a cut word), omega honey, mead, prestige points, essence
+_Avoid_: Stone (that is a class of ground), omega honey, mead, prestige points, essence
 
 **Arcanum**:
 A power bought with ambrosia, in any tending, level by level, each level dearer than the last, and kept through every Aeon. An arcanum acts on the Aeon itself (what a new one clears, where it starts, how high a thing may go), never on a rate of the hive's. Four: Memoria, Fastigium, Unitas and Praecursio. Plural arcana.

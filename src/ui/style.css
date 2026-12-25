@@ -26,7 +26,7 @@
   --planet-sun: #f2c230;
   --planet-venus: #2f9a5c;
   --planet-mercury: #e2752b;
-  --planet-moon: #a3a6cc;
+  --planet-moon: #a7a9ca;
   /* The ink thinned, never a second ink: a ruled line between groups, an unavailable control's outline, the pencil ring. */
   --rule: color-mix(in srgb, var(--ink) 22%, transparent);
   --faint: color-mix(in srgb, var(--ink) 45%, transparent);

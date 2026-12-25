@@ -134,7 +134,7 @@ export interface Deeds {
 export const startingHusks = (shell: Shell): HerHusks => ({ next: shell.raids?.every ?? 0, flying: [], demons: {} });
 
 /** A new attempt's buildings: the Heart stands from the start, at no level, and none of the others has been raised. */
-export const NO_BUILDINGS: Buildings = { heart: { level: 0, cell: HEART }, nursery: { level: 0, cell: null }, lodge: { level: 0, cell: null }, armoury: { level: 0, cell: null }, chandlery: { level: 0, cell: null } };
+export const NO_BUILDINGS: Buildings = { heart: { level: 0, cell: HEART }, nursery: { level: 0, cell: null }, lodge: { level: 0, cell: null }, armoury: { level: 0, cell: null }, chandlery: { level: 0, cell: null }, shrine: { level: 0, cell: null } };
 
 /** The fields an attempt holds, which the swarm clears and a new attempt begins with. */
 export type AttemptField = 'honey' | 'map' | 'buildings' | 'combs' | 'regnum' | 'woken' | 'levels' | 'wax' | 'husks' | 'hive';

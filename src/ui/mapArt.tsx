@@ -59,6 +59,8 @@ const SIGNS: Readonly<Record<BuildingKind, { lines: string; dot?: number }>> = {
   armoury: { lines: 'M1.2 1.3A2.3 2.3 0 1 1 -3.4 1.3A2.3 2.3 0 1 1 1.2 1.3ZM0.53 -0.33L2.75 -2.55M0.35 -2.85H3.05V-0.15' },
   // ♄, a cross on a sickle.
   chandlery: { lines: 'M-1.4 -3.9V1.7M-3.1 -2.5H0.6M-1.4 -0.1C-0.4 -1.6 2.3 -1.5 2.3 0.4C2.3 1.8 0.8 2 0.8 3.1C0.8 4 1.8 4.1 2.5 3.4' },
+  // ☽, a crescent, its horns to the left.
+  shrine: { lines: 'M-2.25 -3.6A3.85 3.85 0 1 1 -2.25 3.6A4.35 4.35 0 0 0 -2.25 -3.6Z' },
 };
 
 /** A building's mark alone, round the origin: on the map, before its row in the panel, on the Inspector's plate and in the bar of all the castes. The stylesheet it stands under inks it. */
@@ -269,9 +271,20 @@ export function LevelMark({ level, next = null }: { level: number; next?: number
 
 /* ---------- Bee marks: caste by shape; small for one, large for ten; a ring round a small one for five; round a large one a ring for a hundred and a bead on it for each nought past that, broken for half of what it would be whole: fifty, five hundred (#418, #476). ---------- */
 
+/** A point `deg` round a circle. */
+function onRim(x: number, y: number, r: number, deg: number): readonly [number, number] {
+  const a = (Math.PI / 180) * deg;
+  return [x + r * Math.cos(a), y + r * Math.sin(a)];
+}
+
 /** The ring round a fifty and every larger mark, and round a five. */
 const RING = 2.3;
 const RING_FIVE = 1.3;
+/** A melissa's crescent at size 1, turned as ☽ is: its back, then its hollow. */
+const CRESCENT: readonly (readonly [number, number])[] = [
+  ...Array.from({ length: 9 }, (_, i) => onRim(0, 0, 1.35, -115 + (230 * i) / 8)),
+  ...Array.from({ length: 5 }, (_, i) => onRim(-1.05, 0, 1.31, 69 - (138 * i) / 4)),
+];
 /** A caste's figure at size `s`: a worker's is a dot (null). */
 function shape(caste: Caste, s: number): string | null {
   // A dart, pointing where it strikes (the mark is turned to face it).
@@ -280,6 +293,8 @@ function shape(caste: Caste, s: number): string | null {
   // A taper, standing.
   if (caste === 'chandler') return `${f2(-s * 0.6)},${f2(-s * 1.05)} 0,${f2(-s * 1.4)} ${f2(s * 0.6)},${f2(-s * 1.05)} ${f2(s * 0.6)},${f2(s * 1.3)} ${f2(-s * 0.6)},${f2(s * 1.3)}`;
   if (caste === 'nurse') return `${f2(-s)},${f2(-s)} ${f2(s)},${f2(-s)} ${f2(s)},${f2(s)} ${f2(-s)},${f2(s)}`;
+  // A crescent, thick at its back.
+  if (caste === 'melissa') return CRESCENT.map(([x, y]) => `${f2(x * s)},${f2(y * s)}`).join(' ');
   return null;
 }
 

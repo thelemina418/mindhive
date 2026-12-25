@@ -9,15 +9,18 @@
  * The map carries no legend: these are the key to it.
  */
 import type { ComponentChildren } from 'preact';
-import { PLANET_SYMBOL, planetOf, shellOf, SHELLS, TUNING, type BuildingKind, type DemonKind, type GameState, type Shell, type Yield } from '../engine/engine';
+import { CLASSES, PLANET_SYMBOL, planetOf, shellOf, SHELLS, TUNING, type BuildingKind, type CellClass, type DemonKind, type GameState, type Shell, type Yield } from '../engine/engine';
 import { StrikeArrow } from './Arrows';
+import { ClassGrain } from './classArt';
+import { turnsLine } from './classWords';
 import { COUNT_IN, Due, EdgeCount, HuskFlight } from './FrontMarks';
-import { Bite, ChangeRing, Demon, PencilRing, Picked, BeelineEnd, BeelineLine, Reliquary, Traces, Walls } from './frontArt';
+import { Bite, ChangeRing, Demon, Opened, PencilRing, Picked, BeelineEnd, BeelineLine, Reliquary, Traces, Walls } from './frontArt';
 import { MAP_PLATE, type Page } from './grimoireEntries';
 import { BeeFigure, Building, Comb, Drops, fullOn, hex, HiveHeart, LevelMark, NUMBER_Y, ShellHeart } from './mapArt';
 import { tierAt, type Caste, type Tier } from './marks';
 import { HeartHatching } from './NextBee';
 import { heartFill, lookOf, shellDark, shellFill } from './sigils';
+import { capitalise } from './words';
 
 /** One mark as a page explains it: its drawing, `cells` wide, its name and what it reads. */
 export interface Mark {
@@ -61,8 +64,8 @@ function Cell({ held = false, depth = 0, yield: y = 1, heart = false, at = 0, hu
   );
 }
 
-const KIND_NAME: Readonly<Record<BuildingKind, string>> = { heart: 'Heart', nursery: 'Nursery', lodge: 'Lodge', armoury: 'Armoury', chandlery: 'Chandlery' };
-const KIND_OF: Readonly<Partial<Record<Page, BuildingKind>>> = { Nursery: 'nursery', Lodge: 'lodge', Armoury: 'armoury', Chandlery: 'chandlery' };
+const KIND_NAME: Readonly<Record<BuildingKind, string>> = { heart: 'Heart', nursery: 'Nursery', lodge: 'Lodge', armoury: 'Armoury', chandlery: 'Chandlery', shrine: 'Shrine' };
+const KIND_OF: Readonly<Partial<Record<Page, BuildingKind>>> = { Nursery: 'nursery', Lodge: 'lodge', Armoury: 'armoury', Chandlery: 'chandlery', Shrine: 'shrine' };
 const DEMONS: readonly { kind: DemonKind; name: string; reads: string }[] = [
   { kind: 'malphas', name: 'Malphas', reads: 'a solid block' },
   { kind: 'bael', name: 'Bael', reads: 'two brackets, a narrow gate' },
@@ -77,6 +80,15 @@ const OWN_DEMONS: Readonly<Partial<Record<Page, { kind: DemonKind; reads: string
   Halphas: { kind: 'halphas', reads: 'a husk’s dart in a ring', sleeps: true },
   Raum: { kind: 'raum', reads: 'a wedge pressed on a bar', sleeps: true },
   Vinea: { kind: 'vinea', reads: 'three walls, the middle broken', sleeps: false },
+};
+/** What each class of ground is drawn as (`ClassGrain`). */
+const GRAIN_READS: Readonly<Record<CellClass, string>> = {
+  plain: 'bare ground',
+  stone: 'courses of brick',
+  veiled: 'a veil of dots',
+  bulwark: 'heavy brick, dots at its foot',
+  shrouded: 'heavy dots, brick at its foot',
+  guarded: 'brick above, dots below',
 };
 const CASTES: readonly { caste: Caste; name: string; reads: string }[] = [
   { caste: 'worker', name: 'Worker', reads: 'a dot' },
@@ -147,6 +159,13 @@ export function marksOf(page: Page, state: GameState): readonly Mark[] {
         ),
       },
     ];
+  if (kind === 'shrine')
+    return [
+      kindMark(kind, hue),
+      { name: 'Melissa', reads: 'a crescent', draw: <Cell held hue={hue}>{bee('melissa')}</Cell> },
+      { name: 'Magic on a cell', reads: 'the inner line in dashes, after the strike’s · it needs no soldier beside the cell', draw: <Cell hue={hue}><Traces strike={0.3} magic={0.4} recovery={0.45} hold={0.64} /></Cell> },
+      { name: 'A cell worn open', reads: 'honey all the way round, her class gone from it · the hive takes it as soon as it touches it', draw: <Cell hue={hue}><Opened /></Cell> },
+    ];
   if (kind) return [kindMark(kind, hue), ...(kind === 'chandlery' ? [{ name: 'Chandler', reads: 'a taper', draw: <Cell held hue={hue}>{bee('chandler')}</Cell> }] : [])];
   const named = SHELLS.find((s) => s.name === page);
   if (named) return [shellMark(named)];
@@ -216,14 +235,14 @@ export function marksOf(page: Page, state: GameState): readonly Mark[] {
         {
           name: 'A struck cell',
           reads: 'two lines along the hexagon · outer: the hold left · inner: the strike, with a tick where her recovery stands; past the tick the cell is falling',
-          draw: <Cell hue={hue}><Traces strike={0.7} recovery={0.45} hold={0.64} /></Cell>,
+          draw: <Cell hue={hue}><Traces strike={0.7} magic={0} recovery={0.45} hold={0.64} /></Cell>,
         },
         {
           name: 'Time left',
           reads: 'written in a struck cell while it is falling',
           draw: (
             <Cell hue={hue}>
-              <Traces strike={0.7} recovery={0.45} hold={0.3} />
+              <Traces strike={0.7} magic={0} recovery={0.45} hold={0.3} />
               <text class="number falls" y={NUMBER_Y}>
                 2:40
               </text>
@@ -295,6 +314,8 @@ export function marksOf(page: Page, state: GameState): readonly Mark[] {
         // A heart taken is drawn once one has been.
         ...(state.ladder.defeats.length > 0 ? [{ name: 'Her heart, taken', reads: 'her sigil in ink on the hive’s honey', draw: <Cell held hue={hue}><ShellHeart strokes={look.sigil} fallen /></Cell> }] : []),
       ];
+    case 'Class':
+      return CLASSES.map((ground) => ({ name: capitalise(ground), reads: `${GRAIN_READS[ground]} · ${turnsLine(ground)}`, draw: <Cell hue={hue}><ClassGrain ground={ground} /></Cell> }));
     case 'Demon':
       return DEMONS.map(({ kind, name, reads }) => ({ name, reads, draw: <Cell depth={0.5} hue={hue}><Demon kind={kind} ghost /></Cell> }));
     case 'Vepar':

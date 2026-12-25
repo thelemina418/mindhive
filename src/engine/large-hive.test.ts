@@ -51,7 +51,7 @@ describe('a hive of a billion bees (#476)', () => {
     leverReadout(s);
     expect(performance.now() - t).toBeLessThan(budget(100));
     expect(all.length).toBeLessThanOrEqual(Object.values(s.map.cells).filter((c) => c.side === 'hive').length);
-    const count = all.reduce((n, p) => n + p.workers + p.chandlers + p.builders + p.soldiers + p.nurses, 0);
+    const count = all.reduce((n, p) => n + p.workers + p.chandlers + p.builders + p.soldiers + p.nurses + p.melissae, 0);
     expect(count).toBe(bees(s).total);
     expect(buildersNow(s)).toHaveLength(6);
     // The chandlers with nothing to lay wait at the Heart, and are counted there.
@@ -63,7 +63,7 @@ describe('a hive of a billion bees (#476)', () => {
 function oneByOne(classes: Classes, spare: number, trainers: Trainers): Classes {
   const { works, orders } = trainers;
   const wanted = (c: keyof ByCaste): number => wantedOf(orders.wants, trainers, c);
-  const building = { nurses: 'nursery', builders: 'lodge', soldiers: 'armoury', chandlers: 'chandlery' } as const;
+  const building = { nurses: 'nursery', builders: 'lodge', soldiers: 'armoury', chandlers: 'chandlery', melissae: 'shrine' } as const;
   const trained = { ...classes.trained };
   const training = { ...classes.training };
   for (const c of trainable(classes.trained, trainers)) training[c] += 1 / works[building[c]].every;
@@ -79,7 +79,7 @@ function oneByOne(classes: Classes, spare: number, trainers: Trainers): Classes 
 }
 
 describe('training by the hundred (spec 09, Bees)', () => {
-  const NONE: ByCaste = { nurses: 0, builders: 0, soldiers: 0, chandlers: 0 };
+  const NONE: ByCaste = { nurses: 0, builders: 0, soldiers: 0, chandlers: 0, melissae: 0 };
 
   it('gives each caste as many as one at a time would', () => {
     // Buildings that train from a few to thousands a second: levels 20 to 60.
@@ -87,8 +87,8 @@ describe('training by the hundred (spec 09, Bees)', () => {
       const works = workingNow(raised(alsoHeld(habited(), '1,1', '2,0'), { nursery, lodge, armoury }));
       for (const spare of [3, 40, 700, 9000]) {
         for (const queue of [[], ['builders'], ['soldiers', 'nurses']] as const) {
-          const trainers: Trainers = { works, lays: 0, orders: { wants: { nurses: 'all', builders: 5000, soldiers: 'all', chandlers: 0 }, queue: [...queue] } };
-          for (const trained of [NONE, { nurses: 2000, builders: 10, soldiers: 0, chandlers: 0 }]) {
+          const trainers: Trainers = { works, work: { chandlers: 0 }, orders: { wants: { nurses: 'all', builders: 5000, soldiers: 'all', chandlers: 0, melissae: 0 }, queue: [...queue] } };
+          for (const trained of [NONE, { nurses: 2000, builders: 10, soldiers: 0, chandlers: 0, melissae: 0 }]) {
             const at = { trained, training: NONE };
             const [got, want] = [trainedOn(at, spare, trainers).trained, oneByOne(at, spare, trainers).trained];
             const said = `levels ${nursery}/${lodge}/${armoury}, ${spare} spare, queue ${queue.join()}`;
@@ -106,7 +106,7 @@ describe('training by the hundred (spec 09, Bees)', () => {
     const every = works.armoury.every;
     expect(every).toBeLessThan(1);
     let at: Classes = { trained: NONE, training: NONE };
-    const trainers: Trainers = { works, lays: 0, orders: { wants: { nurses: 0, builders: 0, soldiers: 'all', chandlers: 0 }, queue: [] } };
+    const trainers: Trainers = { works, work: { chandlers: 0 }, orders: { wants: { nurses: 0, builders: 0, soldiers: 'all', chandlers: 0, melissae: 0 }, queue: [] } };
     for (let i = 0; i < 100; i++) at = trainedOn(at, 1000, trainers);
     expect(at.trained.soldiers).toBe(Math.floor(100 / every + 1e-6));
   });

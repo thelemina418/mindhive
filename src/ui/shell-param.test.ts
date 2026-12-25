@@ -34,7 +34,7 @@ describe('the development nurses (for `npm run measure -- --nurse`)', () => {
     for (const [shell, total] of [['lilith', 36], ['ghagsheblah', 12]] as const) {
       const s = standing(`?shell=${shell}&standing=nurse`, initialState(5, shell));
       expect(s.buildings.armoury.level, shell).toBe(1);
-      expect(bees(s), shell).toEqual({ total, workers: total - 2, builders: 0, soldiers: 0, nurses: 2, chandlers: 0 });
+      expect(bees(s), shell).toEqual({ total, workers: total - 2, builders: 0, soldiers: 0, nurses: 2, chandlers: 0, melissae: 0 });
       expect(posts(s)[s.buildings.nursery.cell!]?.nurses ?? posts(s)[HEART]!.nurses, shell).toBe(2);
     }
   });

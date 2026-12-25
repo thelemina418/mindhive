@@ -2,7 +2,7 @@
  * The plain player's buying (spec 09, The plain player; spec 05, Pace
  * targets): in each tending, after the rest of it (`tend`), it raises the
  * cheapest building level the honey covers, again and again until it covers
- * none; a tie goes to the armoury, then to the panel's order (`purchases`).
+ * none; a tie goes to the armoury, the shrine, the chandlery, then to the panel's order (`purchases`).
  * It plays nothing forward and compares no layouts: a rule a person follows
  * without searching (ADR 0005, ADR 0019). Every level goes through `apply`.
  */
