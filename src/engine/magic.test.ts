@@ -1,6 +1,7 @@
 /** The two arms (spec 09, The two arms; ADR 0035; #482): her classes of ground, magic up to two deep, cells worn open ahead of the hive, and where soldiers and melissae go. */
 import { describe, expect, it } from 'vitest';
-import { advance, aimReadout, buildingsHere, classOf, CLASSES, defeatsOf, depthOf, fallen, fullShellHold, hasMagic, heartOf, isOpen, leverReadout, magics, mapCells, neighbours, ratingsOf, SHELLS, shellAt, shellById, strikePlanOf, strikes, TUNING, workingNow, type CellClass, type GameState, type Orders } from './engine';
+import { advance, advanceTo, aimReadout, buildingsHere, classOf, CLASSES, defeatsOf, depthOf, fallen, fullShellHold, hasMagic, heartOf, isOpen, leverReadout, magics, mapCells, neighbours, ratingsOf, returnReport, SHELLS, shellAt, shellById, strikePlanOf, strikes, TUNING, workingNow, type CellClass, type GameState, type Orders } from './engine';
+import { acted } from './cadence.test-helper';
 import { alsoHeld, crafted, raised, trained } from './ground.test-helper';
 import { FORMATIONS } from './formations';
 import { D } from './num';
@@ -262,5 +263,15 @@ describe('the Shrine (spec 09, The shape)', () => {
     expect(row.room).toBeGreaterThan(row.all!);
     // A number set by hand may go past it, up to the room.
     expect(leverReadout({ ...s, orders: { ...s.orders, wants: { ...s.orders.wants, melissae: 100 } } }).find((r) => r.kind === 'shrine')!.wanted).toBe(100);
+  });
+
+  it('names one melissa and several melissae in the return report', () => {
+    const told = (n: number): string | null | undefined => {
+      const s = raised(advanceTo(crafted({}, 60, 'gamaliel'), 0), { shrine: 1 });
+      const begun = acted({ ...s, orders: { ...s.orders, wants: { ...s.orders.wants, melissae: n } } }, { type: 'beginFocus', habit: null, minutes: 25, at: 0 });
+      return returnReport(acted(advanceTo(begun, 1_500_000), { type: 'endFocus', at: 1_500_000 })).find((l) => l.kind === 'bees')?.detail;
+    };
+    expect(told(1)).toMatch(/1 melissa(,|$)/);
+    expect(told(5)).toMatch(/5 melissae(,|$)/);
   });
 });

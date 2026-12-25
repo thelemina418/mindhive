@@ -7765,3 +7765,54 @@ Propylaia still takes 1:21:43 plain and 1:15:42 tended in 25-minute sessions. Fi
 - **#480**: the first session on Lilith is slow. Played by hand its first cell fell at 8 minutes, and early on a hive with no chandlers gained ground faster than it lost it.
 - **#480**: a cell Regnum gives can be lost before the first tending when the hive swarms in the middle of a session, since raids come while nothing is raised yet.
 - **#482 and after**: Samael's flicker rose from 1 to 24 cells, and Gamaliel is at 3. Their raids are Lilith's derived, and wait for numbers of their own.
+
+### #482 Magic, the Shrine and melissae, and her classes of ground
+
+**Built** (spec 09, **What is built**, has the rules as they stand)
+- **Ratings and the six classes** (`classes.ts`, `TUNING.classes`): each of her cells turns away a part of strike and a part of magic. Regions are drawn with a formation, in the same art, and her heart is Guarded from Gamaliel on.
+- **The Shrine and its melissae**, ☽'s building and caste, first met on Gamaliel: a panel row, its place in the training queue, the planner's line for the Moon, and the cell under it at its full 16% a level.
+- **Magic** (`strike.ts`, `play.ts`): melissae work on any cell of hers up to two deep, eight to a cell. A deeper cell worn to nothing stays open and is the hive's the second it touches it.
+- **Both arms follow every aim and the beeline**, in one order.
+- **Gamaliel's regions**: Stone above, Veiled below, then Veiled and Stone across the long drip.
+- **On the map**: the class as the grain of her ground, magic in dashes along the struck cell's inner line, an open cell ringed in honey. **In the Inspector**: the class and what it turns, on a line of its own. **In the Grimoire**: the pages `Shrine` and `Class`.
+- **The plain player** raises the Armoury first, then the Shrine, then the Chandlery, of those at one price.
+- **Save version 40**, tested on a save written by version 39, of invented data.
+
+**Gamaliel's numbers**, to play from (#483 sets the final ones)
+- **Hold** 1,000, ×1.06 a depth, her heart ×1.5, where the ladder derived 947 and ×1.125: her heart lies eighteen cells out, so a steep climb made her last cells a wall that no rating could be judged behind. The base stays between Lilith's and Samael's at the first depth.
+- **Start** 36 bees and 780 honey: a first level on each of the three free cells, and a second on one of them.
+- **Raids** every 420 s, ×0.94 a step of alarm, one husk more each three steps, and a husk takes 40 wax, ×1.13 a step. Gentler a step than Lilith's, since her heart is further and her front wider.
+
+**The class marks.** Four sets were drawn on Gamaliel's own map and looked at in 1280×800 and at phone width, on both sheets.
+- **Built**: brick turns strike, dots turn magic, fine for 90% and heavy for 97%, with a band of the other at the foot for the lesser rating; Guarded is half of each.
+- **Not built**: brick against waves (two sets of level lines, hard to tell apart at phone width); blocks and arcs along the cell's edges (they meet the struck cell's lines and the seams); a small glyph at the cell's foot (too small on a phone, and it lies under the time left).
+
+**Improvised**
+- **`All` of the melissae is two for each cell of the front.** Meant as all the room, a hive with thirty hours of ☽ took 5:24 where one with none took 3:20. With two: 2:58 with thirty hours, 3:01 with eight, 3:18 with none (25-minute sessions, tried on nearly these holds).
+- **One order for both arms**, by what the two wear together with every place taken.
+- **The soldiers and melissae left over go together** to the first cell of the front they beat, as the spec has it, though that can crowd soldiers on Stone at a tenth.
+- **An open cell shows no class**, since nothing is left to wear.
+- **The Shrine follows the shell and not the player**: it isn't offered on Propylaia or Lilith when they are taken again after Gamaliel.
+- **`Stone` was a cut word**, for the built game's deed. The glossary gives it to a class, so `words.test.ts` lets the eleven files that name the class write it, in the singular, and nowhere else.
+- **The melissae's colour** in the panel is the Moon's own. It is within 25 of Thagirion's hue, which the panel never draws, so that check leaves it out.
+- **A planet's card names its building's free levels only where the hive may raise it**: ♄'s no longer speaks of a Chandlery on Propylaia.
+- **The Shrine's `all is 6 now` stands in the room's place** and not under it, so the panel still fits 1280×800.
+- **The return report** counted `6 melissas`; it says `6 melissae`.
+
+**Pace** (`npm run pace -- --hours 13`, seed 0, before → after). No pin is re-recorded. Propylaia's and Lilith's reports are the same line for line, in sessions of 50 and of 25 minutes.
+
+| Shell | Its own, 50-minute sessions | Lost back within 10 minutes | Its own, 25-minute sessions | From the imported start, falls at |
+|---|---|---|---|---|
+| Propylaia | 1:27:32, the same | none | 1:06:39, the same | 1:20:01, the same |
+| Lilith | 2:28:49, the same | 1 | 2:46:12, the same | 3:42:59, the same |
+| Gamaliel | 4:23:39 → **3:15:16** | 3 → 12 | 4:39:33 → **2:52:57** | 8:20:00 → **5:32:22** |
+| Samael | 3:26:16 → **4:40:49** | 24 → **95** | 3:58:33 → **4:46:56** | 11:45:06 → **8:20:00** |
+
+On the ladder Gamaliel falls at 7:11:37, where she fell at 8:20:00, and Samael at 11:52:26, where it was 11:46:16. First ground on Gamaliel comes at 0:15:50, and her longest flat stretch is 0.5 hours. Eight hours of play simulate in 142 ms on Lilith, where it was 123, and in 184 on Gamaliel, where it was 121.
+
+**Found, for the tickets after**
+- **#483**: the regions stand under her demons as they are, so a Buer beside the first Veiled cells doubles what they recover, and nine soldiers can't open the lower arch in the second session. All of them then crowd the Stone above at a tenth.
+- **#483**: a hive with no Chandlery lost four cells in its first session of 33 minutes. In the second, wax took 80% of the honey made.
+- **#483 and #489**: Samael takes longer by an hour and a quarter and flickers 95 cells. What changed there is a Guarded heart, the Shrine to pay for, and an hour less of practice behind the hive that arrives. The holds and raids are still the derived ones.
+- **#485**: the panel's five trained castes fill 1280×800 on Gamaliel, so the Dance floor's rows will not fit there as the rows are now.
+- **#480**: a Queen power's `after` reads the shell the hive would swarm to on her fall, not one swarmed to by hand. It did before this ticket.

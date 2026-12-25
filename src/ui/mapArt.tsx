@@ -259,7 +259,7 @@ export function LevelMark({ level, next = null }: { level: number; next?: number
 /* ---------- Bee marks: caste by shape; small for one, large for ten; a ring round a small one for five; round a large one a ring for a hundred and a bead on it for each nought past that, broken for half of what it would be whole: fifty, five hundred (#418, #476). ---------- */
 
 /** A point `deg` round a circle. */
-function arc(x: number, y: number, r: number, deg: number): readonly [number, number] {
+function onRim(x: number, y: number, r: number, deg: number): readonly [number, number] {
   const a = (Math.PI / 180) * deg;
   return [x + r * Math.cos(a), y + r * Math.sin(a)];
 }
@@ -269,8 +269,8 @@ const RING = 2.3;
 const RING_FIVE = 1.3;
 /** A melissa's crescent at size 1, turned as ☽ is: its back, then its hollow. */
 const CRESCENT: readonly (readonly [number, number])[] = [
-  ...Array.from({ length: 9 }, (_, i) => arc(0, 0, 1.35, -115 + (230 * i) / 8)),
-  ...Array.from({ length: 5 }, (_, i) => arc(-1.05, 0, 1.31, 69 - (138 * i) / 4)),
+  ...Array.from({ length: 9 }, (_, i) => onRim(0, 0, 1.35, -115 + (230 * i) / 8)),
+  ...Array.from({ length: 5 }, (_, i) => onRim(-1.05, 0, 1.31, 69 - (138 * i) / 4)),
 ];
 /** A caste's figure at size `s`: a worker's is a dot (null). */
 function shape(caste: Caste, s: number): string | null {

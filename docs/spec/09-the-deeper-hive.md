@@ -257,9 +257,16 @@ From round 3 of the prototype. All of the hive's are one set for every shell. *P
 | Raids | every 360 s, × 0.92 a step; one husk more each two steps |
 | A husk takes | 40 wax, × 1.15 a step |
 
-Past Lilith a shell's raids are derived from hers until they are set by play (`derivedRaids` in `shells.ts`): at her own heart as large, and each husk taking as much, as Lilith's at hers, × 1.2 further apart for each place on the ladder. Samael's in the table above were played, and are not in the code.
+| Gamaliel's *(set by #482 to play from; her final numbers are #483's)* | Value |
+|---|---|
+| Start | 36 bees, 780 honey |
+| Hold | 1,000, × 1.06 a depth; her heart × 1.5 |
+| Raids | every 420 s, × 0.94 a step; one husk more each three steps |
+| A husk takes | 40 wax, × 1.13 a step |
 
-- **Gamaliel was played on an earlier set of the hive's numbers** (round 2: hold 700, × 1.3 a depth; a husk × 1.29 a step; one husk more each three steps; first bounty 60). Hers are set again on the numbers above, to fall at about 3:00 on a first attempt.
+Past Gamaliel a shell's raids are derived from Lilith's until they are set by play (`derivedRaids` in `shells.ts`): at her own heart as large, and each husk taking as much, as Lilith's at hers, × 1.2 further apart for each place on the ladder. Samael's in the table above were played, and are not in the code.
+
+- **Gamaliel was played on an earlier set of the hive's numbers** (round 2: hold 700, × 1.3 a depth; a husk × 1.29 a step; one husk more each three steps; first bounty 60). Hers are set again on the numbers above, to fall at about 3:00 on a first attempt: #482 set a start to judge magic and the classes by, and #483 sets the final ones.
 - **Propylaia and Lilith have not been played on these rules.** Propylaia's are #477's (spec 02, **Propylaia as played**) and Lilith's #479's, each a start to play from. Their numbers are set by the author playing them in the app (ADR 0019, as amended). Their targets stand: about 1:20 and about 3:10, in sessions of 25 minutes.
 
 ## The plain player
@@ -267,7 +274,7 @@ Past Lilith a shell's raids are derived from hers until they are set by play (`d
 *Proposed.* The pace runner's player, each a rule a person follows without searching:
 
 - `All` of every caste, nurses alone in the training queue. Aim wide, and the beeline to a waking demon as spec 04 has it. Builders on deposits.
-- Buys the cheapest building level until none is affordable; of those at one price, the Armoury first, then the Chandlery. Raises a comb when it gains honey now.
+- Buys the cheapest building level until none is affordable; of those at one price, the Armoury first, then the Shrine, then the Chandlery. Raises a comb when it gains honey now.
 - Takes the first ability of each pair as soon as the pollen covers it.
 - Spends jelly on the cheapest Queen power, in the order ♀, ☉, ☽, ♂, ♃, ♄, ☿.
 - Leaves buildings where they first stood, moving one only when its cell is lost.
@@ -295,7 +302,7 @@ Talismans and their points, blessings, options, the paths, every virtue but Regn
 
 **The shape**, **Bees** and **Buildings** for the Heart, Nursery, Lodge and Armoury, with their panel rows and **Saves**' fresh hive. `levers.ts` (what a building's levels give, for any lever), `training.ts` (training, wants, the queue), `buildings.ts` (raising and moving), `lever-readout.ts` (what a row says), `src/ui/Buildings.tsx`, `src/save/lever-migration.ts`.
 
-- **One table**: `TUNING.levers`, with a row a planet in `planets` (its building, its caste, what one bee does, and what a level of the building and of the cell under it multiply that by). ☽ and ☿ are null until #482 and #485 (♄ was until #479), and the panel shows no row for a lever that isn't built. Building, caste and prices are data; a new lever needs its row there and what its caste does in `play`.
+- **One table**: `TUNING.levers`, with a row a planet in `planets` (its building, its caste, what one bee does, and what a level of the building and of the cell under it multiply that by). ☿ is null until #485 (♄ was until #479, ☽ until #482), and the panel shows no row for a lever that isn't built. Building, caste and prices are data; a new lever needs its row there and what its caste does in `play`.
 - **State**: `buildings`, a level and a cell a kind; `hive.trained` and `hive.training`; `orders.wants` and `orders.queue`. Workers are never stored: they are the bees not trained.
 - **Actions**, all in tending: `raise {building}`, `moveBuilding {building, to}`, `setWant {caste, want}`, `setQueue {queue}`.
 
@@ -377,6 +384,28 @@ What the build settled:
 Until the ticket that replaces each, the old rule plays beside the levers:
 
 - **Raum** takes one level, never below one; his three come with #483.
+
+### #482: magic, the Shrine, and her classes of ground
+
+**The two arms**, ☽'s row, places for melissae, Gamaliel's regions and numbers to play from. `classes.ts` (ratings, what gets through), `formation.ts` and `formations.ts` (the regions drawn with each formation), `strike.ts` (where both arms go), `play.ts`, `src/ui/classArt.tsx`, `src/save/magic-migration.ts`.
+
+- **`TUNING`**: `levers.planets.Moon` (0.9 magic a second, × 1.08 a level, × 1.16 a level of the cell under it), `classes`, `magic` (`deep` 2, `all` 2), `places.melissae` 8, `played.gamaliel`.
+- **State**: `melissae` among the trained castes and the orders. A cell worn open is a cell of hers at a hold of 0. Classes and ratings are the layout's, never stored.
+
+What the build settled:
+
+- **The Shrine is offered on Gamaliel and every shell after her.** Propylaia and Lilith have no row for it, also when they are taken again later, since nothing there turns strike. Practice of ☽ logged before counts, and stands on the Shrine as free levels once it is raised.
+- **One order for both arms.** The aim ranks her cells by what the soldiers' and the melissae's places would wear together, past her ratings. Soldiers take the front's cells in it, each they beat alone. Melissae take the front's in it, then the deeper ones, each they beat with the strike already there. Under the beeline melissae work ahead along it.
+- **What is left goes to one cell**: the first of the front that the soldiers and melissae left over beat together, crowding it. Where there is none, melissae go to the first deeper cell they beat, and the rest wait. So where a region bars the road, soldiers can crowd a Stone cell at a tenth of their strike.
+- **A cell worn open** heals nothing, takes no bee, and is the hive's the second it touches it. It draws no class, since nothing is left to wear.
+- **`All` of the melissae is two for each cell of the front**, not all their room, for the reason the chandlers' is: a Shrine with thirty free levels trained nearly every bee, and Gamaliel took 5:24 where a hive with no practice took 3:20. A number set by hand goes to the room.
+- **Her regions on Gamaliel**: Plain by the Heart, under the inner arch and at the head of the long drip; the upper arch Stone and the lower Veiled, so either arm opens a way; then the long drip Veiled across both its lanes and Stone before her heart, so neither arm walks it alone. **Her heart is Guarded from here on**, on every shell. The shells after her are Plain but for it until #489.
+- **A demon stands on its region's class.** The demons' own classes, Bulwark and Shrouded among them, are #483's, so no cell carries those two yet.
+- **The marks** are `DESIGN.md`'s: a class is the grain of her ground, brick turning strike and dots turning magic. The Grimoire's `Class` page draws all six.
+- **The Inspector** writes the class and what it turns on a line of its own (`Stone · turns 90% of strike, none of magic`), strike and magic as what gets through, and the melissae at a cell against its places.
+- **Save version 40** adds the Shrine unraised and all the melissae wanted. A hive mid-attempt on Gamaliel or past her plays on where it stood, on ground that now has classes, and may raise a Shrine in its next tending. On Gamaliel each cell keeps the share of its hold it had left, against her new holds.
+
+Waits for a later ticket: Gamaliel's final numbers and the demons' classes (#483); regions for the shells after her (#489).
 
 ## Order of building
 
