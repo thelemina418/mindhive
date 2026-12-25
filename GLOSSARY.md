@@ -123,7 +123,7 @@ One of two things a building offers at a set level, of which the player takes on
 _Avoid_: Perk, talent, talisman (what it replaced), skill, upgrade
 
 **Comb**:
-A held deposit's own build-up, not a building: a level from 0, without end, raised in tending by giving up workers to it, more for each level. Each level makes the deposit's workers make more honey. It keeps its level when the cell is lost, and works again when the cell is retaken.
+A held deposit's own build-up, not a building: a level from 0, without end, raised in tending, from the panel, by giving up workers to it, more for each level. Each level makes the deposit's workers make more honey. It keeps its level when the cell is lost, and works again when the cell is retaken.
 _Avoid_: Farm, mine, extractor, harvester, comb building
 
 **Nursery**:
@@ -454,6 +454,10 @@ _Avoid_: Flow session, run, work session
 The habit and length the next focus session will use, kept between sessions. Never the orders.
 _Avoid_: Preset, setup
 
+**Session planner**:
+The sheet that begins a focus session: the plan's habit and length, the planet the session feeds, and the breather it banks. Titled `Begin focus` on screen.
+_Avoid_: Setup screen, start menu, session dialog
+
 **Untimed**:
 Describes a focus session with no planned length: its clock counts up.
 _Avoid_: Open-ended, endless, free session
@@ -483,7 +487,7 @@ The time between focus sessions, when the hive is frozen and the player decides:
 _Avoid_: Upgrade mode, shop, edit mode, build phase
 
 **Return report**:
-What the hive did while the player was away, shown after every focus session and breather: ground taken and lost, deposits, honey, bees, the distance to the shell's heart. Readouts only, and only what changed.
+What the hive did while the player was away, shown after every focus session and breather: ground taken and lost, deposits, honey, bees, cell levels raised, wax and what it cost, the distance to the shell's heart. Readouts only, and only what changed.
 _Avoid_: Summary, recap, offline report, results
 
 **Goal**:

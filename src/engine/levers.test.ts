@@ -1,6 +1,6 @@
 /** The levers (spec 09, Buildings; The panel): what a level gives, the free ones of a planet's practice, and that what a row promises is what the next second makes. */
 import { describe, expect, it } from 'vitest';
-import { advance, bees, BUILDING_KINDS, cellWork, buildersNow, buildingOf, hatchingNow, leverReadout, strikes, TRAINED, trainerOf, TUNING, workingNow, type BuildingKind, type GameState, type Planet } from './engine';
+import { advance, bees, BUILDING_KINDS, cellWork, buildersNow, buildingOf, hatchingNow, leverOf, leverReadout, strikes, TRAINED, trainerOf, TUNING, workingNow, type BuildingKind, type GameState, type Planet } from './engine';
 import { PLANETS } from './planets';
 import { D } from './num';
 import { acted, habited } from './cadence.test-helper';
@@ -39,15 +39,17 @@ function crowded(): GameState {
   return { ...trained(raised(s, { nursery: 21, lodge: 21, armoury: 21, heart: 6 }), { nurses: 900, builders: 1500, soldiers: 1500 }), honey: D(1e30), levels: Object.fromEntries(at.map((k, i) => [k, { level: 9 + (i % 6), work: 0 }])) };
 }
 
-describe('the gain a row promises is what the next second makes (spec 09, The panel)', () => {
+describe('the gain a row promises is the gain made (spec 09, The panel)', () => {
   for (const [name, hiveOf] of [['with room to spare', hive], ['crowded, on high cells (#476)', crowded]] as const) for (const kind of BUILDING_KINDS) {
-    it(`${name} · ${kind}: now, and with its next level raised`, () => {
+    it(`${name} · ${kind}: now, and with its next level raised and staffed`, () => {
       const s = hiveOf();
       const read = row(s, kind);
       expect(read.now).toBeGreaterThan(0);
       const same = (played: number, said: number) => expect(played / said).toBeCloseTo(1, 7);
       same(PLAYED[kind](s), read.now);
-      const up = acted(s, { type: 'raise', building: kind, at: s.clock ?? 0 });
+      const level = acted(s, { type: 'raise', building: kind, at: s.clock ?? 0 });
+      const { caste } = leverOf(kind);
+      const up = caste === 'workers' ? level : trained(level, { ...s.hive.trained, [caste]: read.staff });
       expect(read.next).toBeGreaterThan(read.now);
       same(PLAYED[kind](up), read.next);
       same(row(up, kind).now, read.next);
@@ -146,11 +148,34 @@ describe('the table of levers (ADR 0033)', () => {
 });
 
 describe('a caste’s work before its building stands', () => {
-  it('is nothing, and its row’s gain is the room it opens', () => {
+  it('is nothing, and its row reads what the first level makes with its room filled from the workers to spare', () => {
     const s = habited();
-    for (const kind of ['nursery', 'lodge', 'armoury'] as const) expect(row(s, kind), kind).toMatchObject({ level: 0, bees: 0, room: 0, nextRoom: 5, now: 0, next: 0 });
+    for (const kind of ['nursery', 'lodge', 'armoury'] as const) {
+      expect(row(s, kind), kind).toMatchObject({ level: 0, bees: 0, room: 0, nextRoom: 5, now: 0, staff: 5 });
+      expect(row(s, kind).next, kind).toBeGreaterThan(0);
+    }
     expect(buildersNow(s)).toEqual([]);
     expect(hatchingNow(s)).toBe(hatchingNow(s, 0));
     expect(bees(s)).toEqual({ total: 12, workers: 12, nurses: 0, builders: 0, soldiers: 0 });
+  });
+
+  it('makes what the row read once the bees it named are trained, two minutes on (#477)', () => {
+    for (const kind of ['nursery', 'lodge', 'armoury'] as const) {
+      const s = { ...habited(), honey: D(1e6) };
+      const read = row(s, kind);
+      const played = advance(acted(s, { type: 'raise', building: kind, at: s.clock ?? 0 }), 120, 'focus');
+      expect(row(played, kind).bees, kind).toBe(read.staff);
+      expect(row(played, kind).now, kind).toBeCloseTo(read.next, 9);
+    }
+  });
+
+  it('is read with no more bees than are wanted and the workers to spare can become', () => {
+    const s = habited();
+    // 12 bees, 5 of them kept workers: 7 to spare.
+    const want = (n: number) => ({ ...s, orders: { ...s.orders, wants: { ...s.orders.wants, soldiers: n } } });
+    expect(row(want(2), 'armoury').staff).toBe(2);
+    expect(row({ ...s, hive: { ...s.hive, brood: 5 } }, 'armoury').staff).toBe(3);
+    // None to spare: no gain is promised.
+    expect(row({ ...s, hive: { ...s.hive, brood: 1 } }, 'armoury')).toMatchObject({ staff: 0, next: 0 });
   });
 });

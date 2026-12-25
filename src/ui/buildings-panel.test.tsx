@@ -56,7 +56,7 @@ describe('the Buildings group (spec 09, The panel)', () => {
       expect(raise(app, r.kind)!.getAttribute('aria-label')).toMatch(new RegExp(`^Raise the ${r.kind[0]!.toUpperCase()}${r.kind.slice(1)} a level, .+ honey$`));
     }
     expect(level(app, 'nursery')).toBe('2');
-    expect(gains(app, 'nursery')).toMatch(/hatching .+\/h → .+ · room \d+ → \d+$/);
+    expect(gains(app, 'nursery')).toMatch(/hatching .+\/h → .+ with \d+ ?room \+3$/);
     expect(row(app, 'soldiers').getAttribute('aria-label')).toMatch(/^Soldiers · 4 · room \d+ · wanted All$/);
   });
 
@@ -211,7 +211,7 @@ describe('the Buildings group in a session, and on lost ground', () => {
 
 describe('places and the builders’ priority in the panel (spec 09, Cells)', () => {
   it('counts the workers against the places on the ground, and past them reads the places apart, beside a full bar', () => {
-    const few = playing(opened());
+    const few = playing({ ...opened(), hive: { ...opened().hive, brood: 12 } });
     expect(row(few, 'workers').getAttribute('aria-label')).toBe('Workers · 12 · 16 places');
     expect(textOf(row(few, 'workers').querySelector('.count'))).toBe('12 / 16');
     expect(row(few, 'workers').querySelector('.places')).toBeNull();

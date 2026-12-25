@@ -6,7 +6,11 @@ import { render } from 'preact';
 import { signal } from '@preact/signals';
 import { App, type View } from './App';
 import { createHost } from './host';
-import { advanceTo, apply, initialState, type GameState } from '../engine/engine';
+import { advanceTo, apply, initialState, levelThreshold, type GameState } from '../engine/engine';
+import { acted } from '../engine/cadence.test-helper';
+import { raised } from '../engine/ground.test-helper';
+import { PLANETS } from '../engine/planets';
+import { PLANET_LINES } from './planetLines';
 
 /** The App drawn through a host, the Opening seen: these tests begin on the first screen. */
 function play(initial: GameState = initialState()) {
@@ -128,7 +132,8 @@ describe('habits as chips (#387)', () => {
     expect(buttonNamed(sheet(root)!, 'Begin')!.disabled).toBe(true);
     await input(sheet(root)!.querySelector('input[name="name"]'), 'Drawing');
     await click(buttonNamed(sheet(root)!, 'Sun'));
-    expect(will(root)).toBe('Banks · 5 min breather · Feeds · ☉ Sun');
+    expect(will(root)).toBe('Banks · 5 min breather');
+    expect(planet(root)[0]).toContain('Sun');
     await click(buttonNamed(sheet(root)!, 'Begin'));
     expect(host.state.value.habits.at(-1)).toMatchObject({ name: 'Drawing', planet: 'Sun' });
     expect(host.state.value.session).toMatchObject({ mode: 'focus', habit: 'h3' });
@@ -174,19 +179,52 @@ describe('lengths as large choices (#387)', () => {
   });
 });
 
-describe('the one line for what the session will do (#387)', () => {
-  it('says the breather it banks and the planet it feeds, as the choices change', async () => {
+/** The planet block's lines, each as it reads. */
+const planet = (root: Element) => [...sheet(root)!.querySelectorAll('.planned-planet p')].map((p) => p.textContent);
+
+describe('the planet the session feeds (spec 09, The panel; #477)', () => {
+  it('shows the habit’s planet: its building, one line of its myth, what it suits, what the session strengthens, and the way to its next free level', async () => {
     const { root } = await opened(habits());
-    expect(will(root)).toBe('Banks · 5 min breather · Feeds · ☽ Moon');
+    // ☽'s building is met on a later shell.
+    expect(planet(root)).toEqual([
+      '☽Moon · no free level yet',
+      PLANET_LINES.Moon.myth,
+      `Suits · ${PLANET_LINES.Moon.suits}`,
+      'Strengthens · nothing yet: its building comes on a later shell',
+      expect.stringMatching(/^Free level 1 · 0 \/ [\d.]+ h/),
+    ]);
+    await click(buttonNamed(sheet(root)!, 'No habit'));
+    expect(planet(root)[0]).toBe('☉Sun · Heart 0');
+    expect(planet(root)[3]).toBe('Strengthens · nothing, without a habit');
+  });
+
+  it('says what the building works at in a session of its planet’s own habit, and whether the session reaches the next free level', async () => {
+    const base = acted(advanceTo(initialState(), 0), { type: 'seeOpening', at: 0 }, { type: 'createHabit', name: 'Garden', planet: 'Venus', at: 0 }, { type: 'setPlan', habit: 'h1', length: 25, at: 0 });
+    const next = levelThreshold(4, 'Venus') * 3600;
+    const { root } = await opened({ ...raised(base, { nursery: 2 }), planetTime: { Venus: next - 20 * 60 } });
+    expect(planet(root)[0]).toBe('♀Venus · Nursery 2 + 3');
+    expect(planet(root)[3]).toBe('Strengthens · hatching: the Nursery works at 2 + 4.5');
+    expect(planet(root)[4]).toMatch(/^Free level 4 · .+ h · in this session$/);
+    // Every planet has its line, and the same number of lines, so no choice moves what is under it.
+    for (const p of PLANETS) expect([PLANET_LINES[p].myth, PLANET_LINES[p].suits].every((l) => l.length > 0 && l.length < 72), p).toBe(true);
+  });
+});
+
+describe('the one line for what the session banks (#387)', () => {
+  it('says the breather it banks, as the choices change, and the planet block follows the habit', async () => {
+    const { root } = await opened(habits());
+    expect(will(root)).toBe('Banks · 5 min breather');
     await click(buttonNamed(sheet(root)!, '50 min'));
-    expect(will(root)).toBe('Banks · 10 min breather · Feeds · ☽ Moon');
+    expect(will(root)).toBe('Banks · 10 min breather');
     await click(buttonNamed(sheet(root)!, '90 min'));
     await click(buttonNamed(sheet(root)!, 'Reading · Mercury'));
-    expect(will(root)).toBe('Banks · 15 min breather · Feeds · ☿ Mercury');
+    expect(will(root)).toBe('Banks · 15 min breather');
+    expect(planet(root)[0]).toContain('Mercury');
     // An untimed session banks once it has run long enough; one on no habit feeds ☉.
     await click(buttonNamed(sheet(root)!, 'untimed'));
     await click(buttonNamed(sheet(root)!, 'No habit'));
-    expect(will(root)).toBe('Banks · a breather after 10 min · Feeds · ☉ Sun');
+    expect(will(root)).toBe('Banks · a breather after 10 min');
+    expect(planet(root)[0]).toContain('Sun');
   });
 });
 

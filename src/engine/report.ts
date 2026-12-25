@@ -36,7 +36,6 @@ export type ReportLineKind =
   | 'levels'
   | 'buildingsLost'
   | 'wax'
-  | 'scaffolds'
   | 'husks'
   | 'wallsEmptied'
   | 'heart'
@@ -188,8 +187,8 @@ function changeLines(from: ReportStart, to: ReportStart): ReportLine[] {
  * What the tended hive did by itself, from `from` to `now` (spec 03, Made
  * exact: the return report), each line left out at nothing: the bees hatched
  * and the workers trained into each caste, the cell levels raised, the
- * buildings stopped on ground she took, the wax laid, the scaffolds raised (with their
- * honey and its share of the `made`), her husks, and the walls they emptied.
+ * buildings stopped on ground she took, the wax laid (with the honey it took
+ * and its share of the `made`), her husks, and the walls they emptied.
  */
 function tendedLines(now: ReportStart, from: ReportStart, made: Num): ReportLine[] {
   const t = now.tally;
@@ -199,16 +198,15 @@ function tendedLines(now: ReportStart, from: ReportStart, made: Num): ReportLine
   const trained = TRAINED.map((c) => [c, t.trained[c] - was.trained[c]] as const).filter(([, n]) => n > 0);
   if (hatched > 0 || trained.length > 0) out.push(line('bees', 'Bees', `+${hatched}`, parts(`${now.bees}`, trained.length > 0 ? `trained ${trained.map(([c, n]) => count(n, c.slice(0, -1))).join(', ')}` : null)));
   const levels = t.levels - was.levels;
-  if (levels > 0) out.push(line('levels', 'Levels', `+${levels}`, 'cells built up'));
+  if (levels > 0) out.push(line('levels', 'Cells', `+${levels}`, `${levels === 1 ? 'level' : 'levels'} raised`));
   const razed = since(now.buildingsLost, from.buildingsLost);
   const stopped = BUILDING_KINDS.reduce((n, k) => n + razed[k], 0);
   if (stopped > 0) out.push(line('buildingsLost', 'Buildings stopped', `${stopped}`, kinds(razed)));
   const wax = Math.floor(t.waxLaid - was.waxLaid + 1e-6);
-  if (wax > 0) out.push(line('wax', 'Wax laid', fmt(D(wax))));
-  const scaffolds = t.scaffolds - was.scaffolds;
-  const scaffoldHoney = sub(t.scaffoldHoney, was.scaffoldHoney);
-  const share = made.gt(0) ? `${Math.round(scaffoldHoney.div(made).toNumber() * 100)}% of the honey made` : null;
-  if (scaffolds > 0) out.push(line('scaffolds', 'Scaffolds', `${scaffolds} raised`, parts(`${fmt(scaffoldHoney)} honey`, share)));
+  const waxHoney = sub(t.scaffoldHoney, was.scaffoldHoney);
+  const share = made.gt(0) ? `${Math.round(waxHoney.div(made).toNumber() * 100)}% of the honey made` : null;
+  const paidHoney = fmt(waxHoney) !== '0';
+  if (wax > 0 || paidHoney) out.push(line('wax', 'Wax laid', fmt(D(wax)), paidHoney ? parts(`${fmt(waxHoney)} honey`, share) : null));
   const came = t.husksCame - was.husksCame;
   if (came > 0) out.push(line('husks', 'Her husks', `${came} came`, `${t.husksDied - was.husksDied} died on the wax`));
   const emptied = t.wallsEmptied - was.wallsEmptied;

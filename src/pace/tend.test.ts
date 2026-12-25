@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { advanceTo, bees, combOf, freeCell, stopped, type GameState } from '../engine/engine';
+import { advanceTo, combOf, freeCell, stopped, type GameState } from '../engine/engine';
 import { acted, habited } from '../engine/cadence.test-helper';
 import { alsoHeld, crafted, raised } from '../engine/ground.test-helper';
-import { D } from '../engine/num';
-import { combFor, tend } from './cycle';
+import { honeyRate } from '../engine/hive';
+import { D, toNumber } from '../engine/num';
+import { combFor, raiseCombs, tend } from './cycle';
 
 describe('the plain player’s tending (spec 09, The plain player)', () => {
   it('puts the nurses alone in the training queue, wants all of every caste, and changes no other order', () => {
@@ -34,33 +35,29 @@ describe('the plain player’s tending (spec 09, The plain player)', () => {
   });
 });
 
-describe('the plain player’s combs (spec 04, Combs)', () => {
+describe('the plain player’s combs (spec 09, The plain player)', () => {
   /** Lilith (seed 5) in tending with ×4 deposits at 1,-1 and 0,1, a ×8 at 1,0, and `brood` bees: no honey, so nothing else is bought. */
   const deposits = (brood: number, cells: Parameters<typeof crafted>[0] = { '1,-1': { yield: 4 }, '0,1': { yield: 4 }, '1,0': { yield: 8 } }): GameState => ({ ...advanceTo(crafted(cells, brood), 0), honey: D(0) });
 
-  it('picks the held deposit with the highest yield, then the highest level, ties by key', () => {
-    expect(combFor(deposits(100))).toBe('1,0');
-    // Two ×4 deposits beside the Heart are at the same level: by key.
-    expect(combFor(deposits(100, { '1,-1': { yield: 4 }, '0,1': { yield: 4 } }))).toBe('0,1');
+  it('picks the comb that gains the most honey now, and none where a comb would cost honey now', () => {
+    // 200 bees crowd the few cells there are: five fewer are hardly missed.
+    expect(combFor(deposits(200))).toBe('1,0');
+    // Two ×4 deposits alike: by key.
+    expect(combFor(deposits(200, { '1,-1': { yield: 4 }, '0,1': { yield: 4 } }))).toBe('0,1');
     // None held: none.
-    expect(combFor(deposits(100, {}))).toBeNull();
+    expect(combFor(deposits(200, {}))).toBeNull();
+    // A hive that can hardly fill its places loses more with five workers gone than a comb gives.
+    expect(combFor(deposits(8))).toBeNull();
   });
 
-  it('raises one comb level a tending, before its purchases, when the hive’s workers are at least 4× what the level asks', () => {
+  it('raises one after another, each gaining honey as it is raised, until none does', () => {
     const s = deposits(200);
-    const workers = bees(s).workers;
-    expect(workers).toBeGreaterThanOrEqual(20);
-    const t = tend(s, 0);
-    expect(combOf(t, '1,0')).toBe(1);
-    expect(bees(t).total).toBe(bees(s).total - 5);
-    // One level a tending: the next asks 10, and a second tending raises it.
-    expect(combOf(tend(t, 0), '1,0')).toBe(2);
-  });
-
-  it('raises none while its workers are fewer than 4× what the level asks', () => {
-    // 19 workers: fewer than 20, 4× level 1's 5.
-    const s = tend(deposits(19), 0);
-    expect(bees(s).workers).toBeLessThan(20);
-    expect(tend(s, 0)).toBe(s);
+    const t = raiseCombs(s, 0);
+    expect(combOf(t, '1,0')).toBeGreaterThan(1);
+    expect(toNumber(honeyRate(t))).toBeGreaterThan(toNumber(honeyRate(s)));
+    expect(combFor(t)).toBeNull();
+    expect(raiseCombs(t, 0)).toBe(t);
+    // Tending before it buys raises none: the honey is spent first.
+    expect(tend(s, 0).combs).toEqual(s.combs);
   });
 });

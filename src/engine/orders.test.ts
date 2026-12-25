@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { advance, advanceTo, apply, aimReadout, initialState, permits, strikes, type GameState } from './engine';
 import { D } from './num';
 import { acted, focusing, habited } from './cadence.test-helper';
-import { alsoHeld, army, crafted, raised } from './ground.test-helper';
+import { alsoHeld, army, crafted, raised, trained } from './ground.test-helper';
 
 const MIN = 60_000;
 
@@ -37,11 +37,12 @@ describe('the aim’s readout (spec 04, Orders)', () => {
   it('names the depth of the first cell struck in the aim’s order', () => {
     expect(read(army(crafted({}, 12, 'propylaia'), 4))).toBe('Aim · wide · striking depth 2');
     // Propylaia held to her door, 3,0, by hand: 3 soldiers across the one edge into her Malphas door cell 4,0 (depth 4).
-    // 3 × 1.08 can't beat the 3.75 it recovers: nothing is struck.
+    // 3 × 1.08 can't beat the 11 it recovers: nothing is struck.
     const door = alsoHeld(army(crafted({}, 100, 'propylaia'), 3), '2,-2', '3,-2', '2,-1', '2,0', '1,1', '0,2', '1,2', '3,0');
     expect(read(door)).toBe('Aim · wide · nothing to strike');
-    // With an armoury at level 3 they beat it.
-    expect(read(raised(door, { armoury: 2 }))).toBe('Aim · wide · striking depth 4');
+    // With as many again, an armoury at level 6 and the door's cell built up, they beat it.
+    const strong = { ...raised(trained(door, { soldiers: 6 }), { armoury: 5 }), levels: { '3,0': { level: 5, work: 0 } } };
+    expect(read(strong)).toBe('Aim · wide · striking depth 4');
   });
 
   it('says so when nothing is struck: a new game has no soldiers', () => {

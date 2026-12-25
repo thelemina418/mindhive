@@ -15,7 +15,7 @@ import { REGIONS, type Sample } from './measure-layout';
 import { sampleLayout } from './measure-page';
 
 /** Minutes of play the focus session runs: past the 10 credited minutes that bank a breather, and long enough for the honey to gain a digit with a margin (at 13 it ends about 100 short of 1,000 on three cells of workers, the fourth the armoury's, #475). */
-const FOCUS_MINUTES = 18;
+const FOCUS_MINUTES = 22;
 
 /** Plays the run on `page`, the first screen showing, the clock at ×`speed`, and returns every frame sampled. */
 export async function playLayout(page: Page, speed: number): Promise<Sample[]> {
@@ -88,9 +88,9 @@ export async function playLayout(page: Page, speed: number): Promise<Sample[]> {
   await button('End').click();
   await tend('focus');
   await watch('tending after focus');
-  // The tending panel (#322, #368): its three groups stand, Bees, Buildings and Front. The panel is scrolled to its foot and back, and moves for neither.
+  // The tending panel (#322, #368): its four groups stand, Bees, Honey, Buildings and Front. The panel is scrolled to its foot and back, and moves for neither.
   const sections = await page.locator('.column .panel > section').count();
-  if (sections < 3) throw new Error(`the tending panel shows ${sections} groups after the session: Bees, Buildings and Front should all stand`);
+  if (sections < 4) throw new Error(`the tending panel shows ${sections} groups after the session: Bees, Honey, Buildings and Front should all stand`);
   const panel = page.locator('.column .panel');
   await panel.evaluate((el) => el.scrollTo(0, el.scrollHeight));
   await watch('the panel scrolled');

@@ -170,7 +170,7 @@ export const ENTRIES: Readonly<Record<Concept, Entry>> = {
     title: 'Demon',
     body: [
       'A cell of a shell’s with something of its own, on a site of her formation, seen from the first tending. It acts while the cell is hers: taking it ends it.',
-      `Malphas holds ×${TUNING.demons.malphas} what her other cells hold. Bael leaves ${word(TUNING.demons.bael)} places at each edge into it. Buer makes her cells beside it recover ×${TUNING.demons.buer} as fast; it does not mend itself.`,
+      `Malphas holds ×${TUNING.demons.malphas} what her other cells hold, and at Propylaia’s door ×${TUNING.played.propylaia!.holds.malphas}. Bael leaves ${word(TUNING.demons.bael)} places at each edge into it. Buer makes her cells beside it recover ×${TUNING.demons.buer} as fast; it does not mend itself.`,
       'Two of one kind never stack.',
     ],
   },

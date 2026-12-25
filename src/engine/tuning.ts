@@ -22,8 +22,10 @@ export interface Husks {
 
 /** A shell's numbers set by play (ADR 0019): her holds, her deposit odds and, where they differ from `TUNING.husks`, her husks. */
 export interface Played {
-  readonly holds: { readonly base: number; readonly growth: number; readonly heart: number };
+  readonly holds: { readonly base: number; readonly growth: number; readonly heart: number; /** What her Malphas holds × where it is not `demons.malphas`. */ readonly malphas?: number };
   readonly deposits: { readonly x8: number; readonly x4: number };
+  /** What an attempt on her starts with (spec 09, What lasts): its bees and honey, where they are not `brood.start` and `honey.start`. */
+  readonly start?: { readonly bees: number; readonly honey: number };
   readonly husks?: Husks | null;
   /** What her reliquaries' honey is × over Lilith's where it is not `ladder.prices^place`. */
   readonly prices?: number;
@@ -117,13 +119,16 @@ export const TUNING = {
    * Shells whose numbers are set by play (ADR 0019; spec 02, Propylaia as
    * played): their `holds` (`base × growth^depth`, her heart × `heart`) and
    * deposit odds stand in for the ladder's derived entries. Propylaia holds
-   * 1,000 at every depth, her heart 2,000, and rolls no deposit but her two
-   * fixed ones, and sends no husks. Lilith holds 1,000 × 1.055 a depth, her
+   * 990 × 1.055 a depth, under Lilith's at every depth, her heart ×1.5 and
+   * her Malphas ×3.6: the armoury alone does not get past its one edge, and
+   * the four buildings together do (#477). An attempt on her starts with 36 bees and the honey for all four
+   * first levels, or for two of one. She rolls no deposit but her two fixed
+   * ones, and sends no husks. Lilith holds 1,000 × 1.055 a depth, her
    * heart ×1.5, her deposits fixed on her formation (spec 06, Lilith, as
    * played).
    */
   played: {
-    propylaia: { holds: { base: 1000, growth: 1, heart: 2 }, deposits: { x8: 0, x4: 0 }, husks: null, prices: 1 / 1.75 },
+    propylaia: { holds: { base: 990, growth: 1.055, heart: 1.5, malphas: 3.6 }, deposits: { x8: 0, x4: 0 }, start: { bees: 36, honey: 540 }, husks: null, prices: 1 / 1.75 },
     lilith: { holds: { base: 1000, growth: 1.055, heart: 1.5 }, deposits: { x8: 0, x4: 0 } },
   } as Readonly<Record<string, Played>>,
   /**
@@ -244,12 +249,12 @@ export const TUNING = {
    */
   vows: { bounty: 1.5, recovery: 1.5, brood: 0.75, alarm: 3, levels: 3 },
   /**
-   * The brood (spec 09, Bees; Propylaia as played): an attempt starts with
-   * `start` bees, all of them workers, and grows by `hatch` bees/s before the
+   * The brood (spec 09, Bees): an attempt starts with `start` bees, all of
+   * them workers, unless the shell has its own (`played`), and grows by `hatch` bees/s before the
    * nurses add theirs. Nothing caps it.
    */
   brood: { start: 12, hatch: 0.003 },
-  /** The honey an attempt starts with at its first tending (Propylaia as played), before Viaticum's. */
+  /** The honey an attempt starts with at its first tending unless the shell has its own (`played`), before Viaticum's. */
   honey: { start: 160 },
   /** Places (spec 09, Bees): so many bees work in full at one spot, workers and builders at a held cell and soldiers at an edge of the front. */
   places: { workers: 4, builders: 2, soldiers: 4 },

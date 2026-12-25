@@ -10,7 +10,7 @@
  * card is `inspectPlanet.ts`; the table of what each kind of cell shows is in
  * `docs/build-log.md` (#382).
  */
-import { alarmReadout, bees, beelineInEffect, beelineReadout, combLine, combOf, heldDeposit, buildingOn, buildersNow, leverOf, cellHoneyRate, cellWork, depthOf, demonAt, demonReading, fallsIn, frontWalls, frontWord, fullShellHold, hatchingNow, HEART, heartOf, hiveFront, honeyRate, levelIn, buerOf, nextBee, posts, reliquaryLine, POWER_NAMES, QUEEN_POWERS, scattered, shellOf, shellRecoveryOn, showsJelly, stopped, strikePlanOf, strikes, TUNING, workerPlaces, workingNow, type BuildingKind, type DemonKind, type GameState } from '../engine/engine';
+import { alarmReadout, bees, beelineInEffect, beelineReadout, combLine, combOf, heldDeposit, buildingOn, buildersNow, leverOf, cellHoneyRate, cellWork, depthOf, demonAt, demonReading, fallsIn, frontWalls, frontWord, fullShellHold, hatchingNow, HEART, heartOf, hiveFront, honeyRate, levelIn, buerOf, nextBee, posts, reliquaryLine, POWER_NAMES, QUEEN_POWERS, scattered, malphasHolds, shellOf, shellRecoveryOn, showsJelly, stopped, strikePlanOf, strikes, TUNING, workerPlaces, workingNow, type BuildingKind, type DemonKind, type GameState } from '../engine/engine';
 import { D, fmt, fmtRate, perSecond } from '../engine/num';
 import { capitalise, levelWords } from './words';
 
@@ -68,9 +68,8 @@ const count = (n: number, noun: string): string => `${fmt(D(n))} ${noun}${n === 
 /** Bees at a spot against its places: `2/4`, and past them `4/4, 12 crowding`. */
 const against = (n: number, places: number, of = '/'): string => (n <= places ? `${n}${of}${places}` : `${places}${of}${places}, ${fmt(D(n - places))} crowding`);
 
-/** What each demon does (spec 02, Demons), written whole: no number hidden. */
-const DEMON_LINES: Readonly<Record<DemonKind, string>> = {
-  malphas: `holds ×${TUNING.demons.malphas}`,
+/** What each demon but a Malphas does (spec 02, Demons), written whole: no number hidden. A Malphas's hold is its shell's (`malphasHolds`). */
+const DEMON_LINES: Readonly<Record<Exclude<DemonKind, 'malphas'>, string>> = {
   bael: `${TUNING.demons.bael} places an edge`,
   buer: `her cells beside it recover ×${TUNING.demons.buer}`,
   vepar: 'in a breather, husks at the front’s cell nearest it',
@@ -281,7 +280,7 @@ export const sideOf = (state: GameState, key: string): 'heart' | 'hive' | 'shell
 export function inspection(state: GameState, key: string): Readout {
   const { title, note } = titled(state, key);
   const demon = demonAt(shellOf(state), state.map.cells, key);
-  const head = { title, note, under: under(state, key, title), ...(demon === null ? {} : { rule: DEMON_LINES[demon] }) };
+  const head = { title, note, under: under(state, key, title), ...(demon === null ? {} : { rule: demon === 'malphas' ? `holds ×${malphasHolds(shellOf(state))}` : DEMON_LINES[demon] }) };
   const side = sideOf(state, key);
   if (side === 'shell') return { ...head, lead: holdLead(state, key), facts: herFacts(state, key).slice(0, 4), more: second(state, key) };
   return { ...head, lead: side === 'heart' ? hatchingLead(state) : levelLead(state, key), facts: heldFacts(state, key).slice(0, 4), more: second(state, key) };

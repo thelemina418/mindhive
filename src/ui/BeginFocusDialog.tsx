@@ -9,8 +9,11 @@
  *            and the planets free to take one in its own place. They wrap.
  *   Length   five large choices: 25, 50, 90, custom, with its number
  *            written in place, and untimed.
- *   One line what the session will do: the breather it banks, and the
- *            planet it feeds; or, in the same place, why Begin waits.
+ *   Planet   the one the session feeds (`PlannedPlanet.tsx`): its building,
+ *            who it is, what the session strengthens, and the way to its
+ *            next free level.
+ *   One line the breather the session banks; or, in the same place, why
+ *            Begin waits.
  *   Close, quiet, and Begin, large, in honey.
  *
  * Every change is written to the plan at once, so a habit is changed in two
@@ -21,9 +24,10 @@
  */
 import type { Signal } from '@preact/signals';
 import { useLayoutEffect, useRef } from 'preact/hooks';
-import { activeHabits, attunablePlanets, habitById, isNewHabit, permits, planDraft, PLANET_SYMBOL, plannedBreather, settlePlan, TUNING, type Action, type GameState, type NewHabit, type PlanDraft } from '../engine/engine';
+import { activeHabits, attunablePlanets, habitById, isNewHabit, permits, planDraft, PLANET_SYMBOL, plannedBreather, settlePlan, TUNING, type Action, type GameState, type PlanDraft } from '../engine/engine';
 import { wholeMinutes } from './format';
 import { Modal } from './Modal';
+import { PlannedPlanet } from './PlannedPlanet';
 import { Cup, LengthMark } from './sessionArt';
 
 const LENGTHS = TUNING.focusLengths;
@@ -143,6 +147,8 @@ function Sheet({ state, d, draft, dispatch, now }: BeginFocusDialogProps & { d: 
   // Focus opens on Begin when the plan is complete, else on what it lacks.
   const opensOn = settled.refusal === null ? '.go' : creating ? 'input[name="name"]' : custom ? 'input[name="minutes"]' : '.chips [aria-pressed="true"]';
   const free = attunablePlanets(state);
+  // The planet the session feeds: its habit's, or ☉ with no habit.
+  const planet = creating?.planet ?? (typeof d.habit === 'string' ? habitById(state, d.habit)?.planet : undefined) ?? 'Sun';
 
   return (
     <Modal
@@ -225,7 +231,8 @@ function Sheet({ state, d, draft, dispatch, now }: BeginFocusDialogProps & { d: 
           <span class="unit">untimed</span>
         </button>
       </div>
-      <Will state={state} d={d} creating={creating} />
+      <PlannedPlanet state={state} planet={planet} habit={d.habit !== null} minutes={settled.refusals.includes('length') ? null : settled.minutes} />
+      <Will state={state} d={d} />
       <div class="begin-actions">
         <button type="button" class="quiet" onClick={close}>
           Close
@@ -239,12 +246,11 @@ function Sheet({ state, d, draft, dispatch, now }: BeginFocusDialogProps & { d: 
 }
 
 /**
- * The one line for what the session will do: the breather it banks (by the
- * banking rule, `plannedBreather`) and the planet it feeds, its habit's, or
- * ☉ with no habit. While Begin waits on a name another habit has, or on a
+ * The one line for what the session banks (by the banking rule,
+ * `plannedBreather`). While Begin waits on a name another habit has, or on a
  * length that is none, the line says so in the same place.
  */
-function Will({ state, d, creating }: { state: GameState; d: BeginDraft; creating: NewHabit | null }) {
+function Will({ state, d }: { state: GameState; d: BeginDraft }) {
   const settled = settlePlan(state, planOf(d));
   const why = settled.refusal === 'nameTaken' ? 'A habit already has that name' : settled.refusals.includes('length') ? `A length is ${LENGTHS.min} to ${LENGTHS.max} minutes` : null;
   if (why !== null) {
@@ -256,7 +262,6 @@ function Will({ state, d, creating }: { state: GameState; d: BeginDraft; creatin
   }
   const breather = plannedBreather(settled.minutes);
   const banks = breather === null ? 'no breather' : 'banks' in breather ? `${wholeMinutes(breather.banks)} min breather` : `a breather after ${wholeMinutes(breather.after)} min`;
-  const planet = creating?.planet ?? (typeof d.habit === 'string' ? habitById(state, d.habit)?.planet : undefined) ?? 'Sun';
   return (
     <p class="will" aria-live="polite">
       <span class="readout">
@@ -264,12 +269,6 @@ function Will({ state, d, creating }: { state: GameState; d: BeginDraft; creatin
         <span class="name">Banks</span>
         <span class="sep"> · </span>
         <b>{banks}</b>
-      </span>
-      <span class="sep"> · </span>
-      <span class="readout">
-        <span class="name">Feeds</span>
-        <span class="sep"> · </span>
-        <b>{`${PLANET_SYMBOL[planet]} ${planet}`}</b>
       </span>
     </p>
   );

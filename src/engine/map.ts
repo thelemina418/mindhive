@@ -116,7 +116,10 @@ export function distance(shell: Shell, a: string, b: string): number {
 /** Each shell's full holds as read, by cell: a shell's holds never change, and reading them was a quarter of a long pace run (#291). */
 const FULL_HOLDS = new WeakMap<Shell, Map<string, Num>>();
 
-/** A shell cell's full hold on `shell`: `base × growth^depth` (depth along the ground), the shell's heart ×`heart`, and a Malphas × `demons.malphas`. */
+/** What a Malphas on `shell` multiplies its cell's hold by: her own where play has set it (`holds.malphas`), else `demons.malphas`. */
+export const malphasHolds = (shell: Shell): number => shell.holds.malphas ?? TUNING.demons.malphas;
+
+/** A shell cell's full hold on `shell`: `base × growth^depth` (depth along the ground), the shell's heart ×`heart`, and a Malphas × `malphasHolds`. */
 export function fullShellHold(shell: Shell, key: string): Num {
   let known = FULL_HOLDS.get(shell);
   if (!known) FULL_HOLDS.set(shell, (known = new Map()));
@@ -125,7 +128,7 @@ export function fullShellHold(shell: Shell, key: string): Num {
   const { base, growth, heart } = shell.holds;
   const hold = mul(base, pow(growth, depthOf(shell, key)));
   const hearted = key === heartOf(shell) ? mul(hold, heart) : hold;
-  const full = (shell.formation.demons ?? []).slice(0, shell.formation.filled).some((d) => d.cell === key && d.kind === 'malphas') ? mul(hearted, TUNING.demons.malphas) : hearted;
+  const full = (shell.formation.demons ?? []).slice(0, shell.formation.filled).some((d) => d.cell === key && d.kind === 'malphas') ? mul(hearted, malphasHolds(shell)) : hearted;
   known.set(key, full);
   return full;
 }

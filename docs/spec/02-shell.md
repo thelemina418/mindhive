@@ -340,16 +340,16 @@ Propylaia's (#341) and Lilith's (#344, as played: mending `6,0` and `11,-1`, sto
 
 ### Propylaia as played
 
-Her numbers are the prototype's, set by play (ADR 0019), and replace **The simulation**'s table and #308's entry for her. Past Lilith the pace runner derives each shell's as ADR 0005 says; Lilith's are **Lilith as played**, below.
+Her numbers were the prototype's, set by play (ADR 0019), and are #477's on the deeper hive, a start for the author to play from. They replace **The simulation**'s table and #308's entry for her. Past Lilith the pace runner derives each shell's as ADR 0005 says; Lilith's are **Lilith as played**, below.
 
 | Value | Propylaia |
 |---|---|
-| Bees at the start | 12, all workers (#475) |
-| Honey at the first tending | 160 |
+| Bees at the start | 36, all workers (#477; the shells after begin with 12) |
+| Honey at the first tending | 540 (#477; the shells after begin with 160) |
 | Hatching | 1 bee in 300 s, and what the nurses add (spec 09, Starting numbers) |
 | Honey per worker | 0.1/s × the cell's yield × 1.16 a level of the cell × the Heart's levels; a crowding worker a quarter of it (#476) |
 | Soldier strike | 1 hold/s × 1.16 a level of the cell it stands on × the Armoury's levels; a crowding soldier a quarter of it (#476) |
-| Her cells' hold | 1,000 at every depth; her heart ×2 |
+| Her cells' hold | 990, × 1.055 a depth; her heart ×1.5; the Malphas at her door ×3.6 (every other shell's ×1.5) (#477) |
 | Her recovery | 0.25% of full hold a second |
 | Push back | none |
 

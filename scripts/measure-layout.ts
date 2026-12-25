@@ -22,7 +22,7 @@ export interface Region {
  * beneath, the session's line along the map's foot (#370), the Inspector's
  * block in the map's foot (#323 had it a strip under the ledger), and the
  * column's one panel. In focus and a breather the panel is the tending panel
- * with its controls gone (ADR 0025; #386), so its Bees, Buildings and Front groups and
+ * with its controls gone (ADR 0025; #386), so its Bees, Honey, Buildings and Front groups and
  * the front's word are watched in every mode, as is the mix of castes under the
  * bee count. A later layout changes the frame, not this list's meaning: keep
  * each region's name and point its selector at the new markup.
@@ -40,6 +40,7 @@ export const REGIONS: readonly Region[] = [
   { name: "session's line", selector: '.session-line' },
   { name: 'mix of castes', selector: '.ledger[data-slot="bees"] .mix-strip' },
   { name: 'Bees group', selector: '.column .panel .group.bees' },
+  { name: 'Honey group', selector: '.column .panel .group.honey-group' },
   { name: 'Buildings group', selector: '.column .panel .group.buildings' },
   { name: 'Front group', selector: '.column .panel .group.front' },
 ];

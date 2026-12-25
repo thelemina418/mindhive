@@ -6,7 +6,7 @@ import { signal } from '@preact/signals';
 import { App, type View } from './App';
 import { fallsIn, HEART, initialState, strikePlanOf, strikes, type GameState } from '../engine/engine';
 import { acted } from '../engine/cadence.test-helper';
-import { army, broodOf, trained } from '../engine/ground.test-helper';
+import { army, broodOf, propylaiaHold, trained } from '../engine/ground.test-helper';
 
 /** `s` with its Opening seen, through the action that sees it. */
 const opened = (s: GameState): GameState => acted(s, { type: 'seeOpening', at: 0 });
@@ -101,8 +101,8 @@ describe('bees on the map (spec 02, Bees)', () => {
 
   it('marks each cell that is falling with the seconds it has left', () => {
     // 500 bees on a new game's ground (by hand: the brood no play reaches), its soldiers all the front can use. Each of
-    // her front cells recovers 0.0025 × 1 000 = 2.5/s; every edge gets its 4, each striking 1.08 (#341).
-    // 1,1, the lead, is struck across two edges, 8.64/s, against 2.5/s; the rest across one or two, 4.32 or 8.64/s:
+    // her front cells recovers 0.0025 × 1 102 = 2.75/s; every edge gets its 4, each striking 1.08 (#341).
+    // 1,1, the lead, is struck across two edges, 8.64/s, against 2.75/s; the rest across one or two, 4.32 or 8.64/s:
     // each past her recovery, so each is falling.
     const s = withBees(500);
     const { root } = draw(s);
@@ -110,10 +110,10 @@ describe('bees on the map (spec 02, Bees)', () => {
     const plan = strikePlanOf(opened(s));
     for (const key of ['0,2', '1,1', '2,-1', '2,-2', '2,0']) {
       const c = plan.front.find((f) => f.key === key)!;
-      expect(falling(key), key).toBe(String(fallsIn(1000, c.strike, c.recovery)));
+      expect(falling(key), key).toBe(String(fallsIn(propylaiaHold(2), c.strike, c.recovery)));
     }
-    // 1,1: (1 000 − 2.5) ÷ (8.64 − 2.5) = 162.5, so 163 s.
-    expect(falling('1,1')).toBe('163');
+    // 1,1: (1 102 − 2.75) ÷ (8.64 − 2.75) = 186.8, so 187 s.
+    expect(falling('1,1')).toBe('187');
     expect(falling(HEART)).toBeNull();
   });
 

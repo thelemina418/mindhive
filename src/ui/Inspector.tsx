@@ -8,9 +8,8 @@
  * heading's right, in tending only, what may be done there: `Beeline` on
  * any cell of hers, with the pennant before it, which draws the shortest
  * beeline to it (spec 04, The beeline), `Clear beeline` on the beeline's last,
- * and on a building's cell `Move` (spec 09, Buildings), and on a held
- * deposit `Raise comb` (spec 04, Combs), drawn disabled while the hive has
- * too few workers. `Move` arms a pick: the next click on a cell that would
+ * and on a building's cell `Move` (spec 09, Buildings). A comb is raised from
+ * its row in the panel, as everything bought is (spec 09, The panel). `Move` arms a pick: the next click on a cell that would
  * take it moves the building there (`clickCell`), and a click anywhere else
  * cancels it (`cancelPick`), as Esc does (`disarmOnEscape`). Every action
  * asks `permits`: `Move` is drawn disabled when no cell would take the
@@ -24,7 +23,7 @@
  * tooltip: it does not move to the pointer.
  */
 import type { Signal } from '@preact/signals';
-import { buildingOn, heldDeposit, isPlanet, permits, beelineInEffect, shellOf, shortestBeeline, waitsFor, type Action, type BuildingKind, type GameState, type Intent } from '../engine/engine';
+import { buildingOn, isPlanet, permits, beelineInEffect, shellOf, shortestBeeline, waitsFor, type Action, type BuildingKind, type GameState, type Intent } from '../engine/engine';
 import { mayMoveNow, moveTo } from './carrying';
 import { sender } from './send';
 import { inspection, sideOf } from './inspect';
@@ -92,7 +91,6 @@ export function Inspector({ state: s, cell, dispatch, now, moving }: InspectorPr
   // On Choronzon the beeline is scattered: none is in effect, and `permits` refuses every drawing.
   const end = beelineInEffect(s)?.cells.at(-1) === cell;
   const beeline: Intent = { type: 'setBeeline', beeline: end ? null : shortestBeeline(s, cell) };
-  const comb: Intent = { type: 'raiseComb', cell };
   const send = sender(s, dispatch, now);
   const building = buildingOn(s.buildings, cell);
   const look = lookOf(shellOf(s));
@@ -104,11 +102,6 @@ export function Inspector({ state: s, cell, dispatch, now, moving }: InspectorPr
         <Pennant />
         {end ? 'Clear beeline' : 'Beeline'}
       </button>
-      {heldDeposit(s, cell) && (
-        <button type="button" disabled={permits(s, comb) !== true} onClick={() => send(comb)}>
-          Raise comb
-        </button>
-      )}
       {building !== null && (
         <button type="button" aria-pressed={moving.value === building} disabled={!mayMoveNow(s, building)} onClick={() => (moving.value = building)}>
           Move

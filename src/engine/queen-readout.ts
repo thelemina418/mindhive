@@ -11,7 +11,9 @@ import { achievementFactor } from './achievements';
 import { fromNext, OFFERED, POWER_NAMES, powerPrice, startingBrood, startingHoney } from './queen';
 import { TUNING } from './tuning';
 import { vowBrood } from './vows';
-import { type GameState, type Queen, type QueenPower } from './state';
+import { shellOf, type ShellId } from './shells';
+import { swarmsTo } from './swarm';
+import { attemptHoney, type GameState, type Queen, type QueenPower } from './state';
 
 /**
  * One power as the panel reads it (`Fecund · 2 · starting brood ×1.5 · 900 →
@@ -39,11 +41,14 @@ interface Effect {
   readonly measure: (state: GameState, queen: Queen) => number;
 }
 
+/** The shell the next attempt is on: the one the hive swarms to, or the one it is on with none marked. */
+const next = (state: GameState): ShellId => swarmsTo(state) ?? shellOf(state).id;
+
 const EFFECTS: Readonly<Record<QueenPower, Effect>> = {
   // The bees on the next attempt's first frame, Ascesis's smaller brood included if taken for it.
-  fecund: { effect: () => `starting brood ×${TUNING.queen.fecund.factor}`, unit: '', measure: (s, queen) => startingBrood(queen) * vowBrood(s.nextVows) },
+  fecund: { effect: () => `starting brood ×${TUNING.queen.fecund.factor}`, unit: '', measure: (s, queen) => startingBrood(queen, next(s)) * vowBrood(s.nextVows) },
   // The honey on the first frame: the attempt's own and Viaticum's.
-  viaticum: { effect: () => `+${TUNING.queen.viaticum.amount} honey to start`, unit: '', measure: (_s, queen) => TUNING.honey.start + startingHoney(queen) },
+  viaticum: { effect: () => `+${TUNING.queen.viaticum.amount} honey to start`, unit: '', measure: (s, queen) => attemptHoney(next(s)) + startingHoney(queen) },
   // The hatching an hour on the first frame, before any nurse, Transitus included: a second's is thousandths of a bee.
   quickening: { effect: () => `hatching ×${TUNING.queen.quickening.factor}`, unit: '/h', measure: (s, queen) => 3600 * hatchRate(0, queen, s.vows, achievementFactor(s, 'hatching')) },
 };

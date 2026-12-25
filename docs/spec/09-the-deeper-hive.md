@@ -209,7 +209,7 @@ Malphas, Buer, Halphas and Valefor are unchanged.
 - **Everything raised or bought is a row in the panel**, with its price and what it gains. The map is for the aim, the beeline, and where a building stands.
 - **Each building has one row**: its level (`12 + 3`), its caste (how many, of what room), what the caste makes in all, the next level's gain and price, its place in the training queue (`1st`, `2nd`, or none), and its ability offers. The place is set from the row: added at the end, moved up or down, or taken out. The exact number wanted is behind `All`.
 - **An offer** shows both abilities, each a name and one line, side by side. A level that brings the next offer says so.
-- **The session planner shows the habit's planet** *(proposed)*: its building and free levels, what the session strengthens, the way to the next free level, and one line of its mythology with the practices it suits. This is an exception to `philosophy.md`, Words 6.
+- **The session planner shows the habit's planet** *(built by #477; its seven lines are a draft for the author)*: its building and free levels, what the session strengthens, the way to the next free level, and one line of its mythology with the practices it suits. This is an exception to `philosophy.md`, Words 6.
 - **Each shell brings one new thing**, explained in a line or two when first met: Propylaia ☉ ♀ ♃ ♂, Lilith ♄ and raids, Gamaliel ☽, magic and classes, Samael ☿, pollen and abilities.
 - **On the map**: a cell's class must be readable without selecting it, and so must pollen. The author could not tell the prototype's first marks for these apart. The marks are `DESIGN.md`'s, drawn by the ticket that brings each.
 
@@ -252,7 +252,7 @@ From round 3 of the prototype. All of the hive's are one set for every shell. *P
 | First bounty | 130 jelly |
 
 - **Gamaliel was played on an earlier set of the hive's numbers** (round 2: hold 700, × 1.3 a depth; a husk × 1.29 a step; one husk more each three steps; first bounty 60). Hers are set again on the numbers above, to fall at about 3:00 on a first attempt.
-- **Propylaia and Lilith have not been played on these rules.** Their numbers are set by the author playing them in the app (ADR 0019, as amended). Their targets stand: about 1:20 and about 3:10, in sessions of 25 minutes.
+- **Propylaia and Lilith have not been played on these rules.** Propylaia's are #477's (spec 02, **Propylaia as played**), a start to play from. Their numbers are set by the author playing them in the app (ADR 0019, as amended). Their targets stand: about 1:20 and about 3:10, in sessions of 25 minutes.
 
 ## The plain player
 
@@ -299,7 +299,7 @@ What the build settled:
 - **Moving and stopping.** A building on ground she took may be raised, and stays stopped until its cell is retaken or it is moved. Its caste is kept and is not counted by the queue as short.
 - **A free level acts from the second practice earns it**, in the middle of a session too. The half again acts only through a focus session on the planet's own habit, not in the breather after it, and not on time the honesty report credits later. In that session the row reads `12 + 4.5`.
 - **The Heart** has no `room`: its workers have the ground's places. It starts at level 0, and its workers work at the plain rate until it is raised.
-- **The gain a row promises** is read by raising a copy of the hive and measuring what its next second makes (`levers.test.ts` tests each lever against `play`). A first level that must still train its bees therefore reads `0 → 0`.
+- **The gain a row promises** is read by raising a copy of the hive and measuring what its next second makes (`levers.test.ts` tests each lever against `play`). Since #477 it is read with the bees the next level would come to have, named in the row (`with 6`), so a first level no longer reads `0 → 0`.
 - **On the map** a level is a long bar for each five and a short one for each over; a stopped building is dashed. A plain click still only selects: a building moves by drag or by `Move` on its card.
 - **Save version 37** begins the hive afresh as **Saves** has it, from the same seed, with Regnum's cells and what the Queen powers held give. Vows bound to the attempt go; those chosen for the next stay. The aim and the walls kept are kept. The plate of an attempt begun again is shown once. Queen powers and jelly are untouched until their own ticket.
 
@@ -327,6 +327,23 @@ What the build settled:
 - **A count of bees** goes on up in fives and tens without end, a bead on the ring for each nought past a hundred, and draws five sizes at most: never more than 14 marks for a caste at a post, whatever the count.
 - **A second's work** is bounded by the cells: training hands out its bees at once, and a level's work is solved, not stepped. 25 minutes of a billion bees play within a small factor of 25 minutes of a thousand (`large-hive.test.ts`).
 - **Save version 38**: the hive plays on where it stood. Cells keep their levels and the share of the next that was built, combs keep theirs, and the priority starts at `Deposits`.
+
+### #477: the panel's honey, the planner's planet, and Propylaia's numbers
+
+**Honey**'s bar and rows, **The panel** but for the offers, **The plain player**'s comb rule, and her shell's numbers. `src/engine/honey-readout.ts` (the honey whole, and each deposit's comb), `src/ui/HoneyGroup.tsx`, `PlannedPlanet.tsx`, `planetLines.ts`, `Rising.tsx`, `figures.ts`; `src/pace/cycle.ts`.
+
+- **`TUNING.played.propylaia`**: `holds` (`base` 990, `growth` 1.055, `heart` 1.5, `malphas` 3.6) and `start` (36 bees, 540 honey). `start` and `holds.malphas` are optional: a shell without them begins with the shared 12 and 160, and holds the shared ×1.5 at a Malphas.
+
+What the build settled:
+
+- **The panel's order** is Bees, Honey, Buildings, Front.
+- **The honey bar** ends at what the ground held would make with every place taken. Where workers crowd past the places it is full, with a tick at the places' part, and the number says `in places`. To wax is what the walls being filled cost, each spread over the time its wax takes: the hive pays for a scaffold whole, so what a single second pays jumps between nothing and a wall. It shows only on a shell that sends husks.
+- **A deposit's row** stands for each yield the shell's ground has, held or not, so none comes or goes in an attempt. Its button raises the comb that gains the most honey at once, for the workers it shows; with too few workers for any it shows the one that asks fewest. Both gains are written: at once, which may be less than nothing while the hive cannot fill its places, and with every place taken.
+- **Combs are raised only from the panel.** The Inspector says a comb's level and has no button for it.
+- **A building's gain** counts the bees the next level would come to have: those wanted, that it has room for, that the workers to spare can become. `strike 5.4/s → 7.05 with 6`. An armoury whose front would still hold says so.
+- **A number that rises** by the player's doing is written up into its place once. In a session none is marked.
+- **The planner's planet** is ☉ with no habit, which strengthens nothing: only a session of a planet's own habit counts its free levels half again. ♄, ☽ and ☿ say that their building comes on a later shell, and how many free levels wait.
+- **The plain player** buys first, then raises combs one after another while one gains honey now.
 
 Until the ticket that replaces each, the old rule plays beside the levers:
 

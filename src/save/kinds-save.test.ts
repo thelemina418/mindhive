@@ -81,7 +81,7 @@ describe('training in the save (spec 09, Bees)', () => {
       { ...fresh, hive: { ...fresh.hive, trained: { nurses: 1.5, builders: 0, soldiers: 0 } } },
       { ...fresh, hive: { ...fresh.hive, trained: { nurses: 1, builders: 0 } } },
       // More trained than hatched.
-      { ...fresh, hive: { ...fresh.hive, trained: { nurses: 6, builders: 6, soldiers: 1 } } },
+      { ...fresh, hive: { ...fresh.hive, trained: { nurses: 20, builders: 16, soldiers: 1 } } },
       { ...fresh, hive: { ...fresh.hive, training: { nurses: Number.NaN, builders: 0, soldiers: 0 } } },
     ];
     for (const state of wrong) expect(createSaveStore(fakeStorage()).importText(now(state)), JSON.stringify((state as GameState).orders)).toEqual({ ok: false, refusal: 'unreadable' });

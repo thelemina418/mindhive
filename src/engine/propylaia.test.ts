@@ -4,9 +4,9 @@
  * and saves from before her neither sent back nor credited with her fall.
  */
 import { describe, expect, it } from 'vitest';
-import { achievementsHeld, demonsOf, fullShellHold, shellRecoveryOn, advance, advanceTo, bounty, goal, grimoireEntries, initialState, ladderReadout, nextUp, opens, permits, shellById, shellOf, showsSwarm, TUNING, type GameState } from './engine';
+import { achievementsHeld, demonsOf, depthOf, levelPrice, malphasHolds, fullShellHold, shellRecoveryOn, advance, advanceTo, bounty, goal, grimoireEntries, initialState, ladderReadout, nextUp, opens, permits, shellById, shellOf, showsSwarm, TUNING, type GameState } from './engine';
 import { acted } from './cadence.test-helper';
-import { lastCell, unscouted } from './ground.test-helper';
+import { lastCell, propylaiaHold, unscouted } from './ground.test-helper';
 import { createSaveStore } from '../save/store';
 import { fakeStorage } from '../save/store.test-helper';
 
@@ -38,8 +38,8 @@ describe('Propylaia on the ladder', () => {
     const [propylaia, lilith] = [shellById('propylaia'), shellById('lilith')];
     // Her prices are as played (#352): one rung at the old 1.75 under Lilith's, not `ladder.prices`.
     expect(propylaia.prices).toBeCloseTo(1 / 1.75);
-    // Both as played (#344): 1,000 at depth 0, Propylaia's flat, Lilith's growing ×1.055 a depth.
-    expect(propylaia.holds.growth).toBeLessThan(lilith.holds.growth);
+    // Both as played: a plain cell of hers holds less than one of Lilith's at the same depth, at every depth she has.
+    for (let depth = 1; depth <= depthOf(propylaia, '7,0'); depth++) expect(propylaiaHold(depth), String(depth)).toBeLessThan(lilith.holds.base * lilith.holds.growth ** depth);
     expect(bounty(propylaia, 0, {})).toBe(6);
     expect(bounty(propylaia, 0, {})).toBeGreaterThanOrEqual(TUNING.queen.fecund.price);
   });
@@ -49,17 +49,28 @@ describe('Propylaia as played (spec 02, The tended hive; spec 06, As played)', (
   const propylaia = shellById('propylaia');
   const fresh = initialState(5);
 
-  it('holds 1,000 at every depth, her heart 2,000 and her Malphas door 1,500', () => {
+  it('holds 990 × 1.055 a depth, her heart ×1.5 of it and her Malphas door ×3.6 (#477)', () => {
     const hold = (key: string) => fullShellHold(propylaia, key).toNumber();
-    expect([hold('2,0'), hold('3,0'), hold('5,1'), hold('7,0'), hold('6,-1')]).toEqual([1000, 1000, 1000, 1000, 1000]);
-    expect(hold('6,0')).toBe(2000);
-    expect(hold('4,0')).toBe(1500);
-    expect(fresh.map.cells['4,0']!.hold.toNumber()).toBe(1500);
+    expect([hold('2,0'), hold('3,0'), hold('5,1'), hold('7,0')]).toEqual(['2,0', '3,0', '5,1', '7,0'].map((key) => expect.closeTo(990 * 1.055 ** depthOf(propylaia, key), 9)));
+    expect(hold('6,0')).toBeCloseTo(990 * 1.055 ** depthOf(propylaia, '6,0') * 1.5, 9);
+    expect(hold('4,0')).toBeCloseTo(990 * 1.055 ** 4 * 3.6, 9);
+    expect(fresh.map.cells['4,0']!.hold.toNumber()).toBe(hold('4,0'));
+    // Every other shell's Malphas holds the shared ×1.5.
+    expect(malphasHolds(shellById('lilith'))).toBe(TUNING.demons.malphas);
+  });
+
+  it('begins an attempt with her own bees and honey, and every other shell with the shared start (#477)', () => {
+    expect([fresh.hive.brood, fresh.honey.toNumber()]).toEqual([36, 540]);
+    const lilith = initialState(5, 'lilith');
+    expect([lilith.hive.brood, lilith.honey.toNumber()]).toEqual([TUNING.brood.start, TUNING.honey.start]);
+    // Enough for each of the four first levels, or for two levels of one.
+    expect(levelPrice(0).mul(4).toNumber()).toBeLessThanOrEqual(540);
+    expect(levelPrice(0).add(levelPrice(1)).toNumber()).toBeLessThanOrEqual(540);
   });
 
   it('recovers 0.25% of full hold a second', () => {
-    expect(shellRecoveryOn(fresh, '2,0')).toBeCloseTo(2.5, 9);
-    expect(shellRecoveryOn(fresh, '4,0')).toBeCloseTo(3.75, 9);
+    expect(shellRecoveryOn(fresh, '2,0')).toBeCloseTo(0.0025 * propylaiaHold(2), 9);
+    expect(shellRecoveryOn(fresh, '4,0')).toBeCloseTo(0.0025 * propylaiaHold(4) * 3.6, 9);
   });
 
   it('fixes her two deposits, in her court and her chamber, and rolls none else, on every seed', () => {

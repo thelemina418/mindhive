@@ -7,7 +7,7 @@ import { achievementsHeld, advance, advanceTo, bees, defeatsOf, frontWord, heldG
 import { begin, ended } from './attempts';
 import { buyPowers } from './between';
 import { buyLevels } from './buy';
-import { act, affordable, LOOK_MS, sessionAndBreather, tend, TENDING_SECONDS } from './cycle';
+import { act, affordable, LOOK_MS, raiseCombs, sessionAndBreather, tend, TENDING_SECONDS } from './cycle';
 import { farm, type Rung } from './farming';
 import { flickered, type Flicker } from './flicker';
 import { findGaps, stretches, type Gap, type Point } from './gaps';
@@ -183,7 +183,7 @@ interface Rules {
  * (`backToTending`), takes the banked breather in full and goes back again
  * (`sessionAndBreather`), then tends: it does the rest of its tending (`tend`), and spends its
  * honey on the cheapest building levels (`buyLevels`), after its Queen
- * powers (`buyPowers`). When a shell falls the hive swarms by
+ * powers (`buyPowers`), and raises its combs (`raiseCombs`). When a shell falls the hive swarms by
  * itself to the next shell up, mid-session, and in the next tending the
  * player plays a copy that retakes the one just beaten (`farm`, from
  * Gamaliel on). It times each milestone as it is first reached in each
@@ -291,7 +291,7 @@ function playLadder(start: GameState, { hours, until, farming }: Rules): PaceRep
   };
   // The farming check's copy: the same player from the swarm, until its retake falls or the run's cap.
   const copy = (from: GameState, retaken: (s: GameState) => boolean): GameState => playLadder(from, { hours, until: retaken, farming: false }).state;
-  /** The plain player's tending: its Queen powers (`buyPowers`), the rest of it (`tend`), what the honey could buy then (`couldAfford`), and its building levels (`buyLevels`). */
+  /** The plain player's tending: its Queen powers (`buyPowers`), the rest of it (`tend`), what the honey could buy then (`couldAfford`), its building levels (`buyLevels`), and its combs (`raiseCombs`). */
   const tending = () => {
     const powers = buyPowers(state, at);
     ongoing.powers.push(...powers.bought);
@@ -299,7 +299,7 @@ function playLadder(start: GameState, { hours, until, farming }: Rules): PaceRep
     // What the honey could buy is counted as the player arrives at its purchases, before it buys.
     ongoing.afford.push(couldAfford(state));
     const buying = buyLevels(state);
-    state = buying.state;
+    state = raiseCombs(buying.state, at);
     buys.push(buying.bought);
   };
   /** An attempt's first tending, before its first session: the early level is read as it begins (`readEarly`), then the player tends. */

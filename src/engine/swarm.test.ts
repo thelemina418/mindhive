@@ -131,7 +131,7 @@ describe('swarm by hand (spec 06, Swarm)', () => {
     expect(b.regnum).toHaveLength(1);
     expect(held(b)).toHaveLength(4 + 1);
     expect(b.levels).toEqual({});
-    expect(b.hive).toEqual(initialState().hive);
+    expect(b.hive).toEqual(initialState(0, 'gamaliel').hive);
   });
 
   it('keeps jelly, defeats, planet time, habits, history, intentions, deeds, and every order but the beeline; a standing shell pays nothing', () => {

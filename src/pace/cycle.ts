@@ -3,7 +3,7 @@
  * breather, and tending. The pace run plays it, and so does each copy the
  * plain player plays forward before it buys (`buy.ts`).
  */
-import { bees, byKey, combAsksOn, freeCell, heldDeposit, apply, isSession, levelIn, leverReadout, stopped, TRAINED, trainerOf, type Action, type BuildingKind, type GameState } from '../engine/engine';
+import { apply, bestComb, depositReadout, freeCell, isSession, leverReadout, stopped, TRAINED, trainerOf, type Action, type BuildingKind, type GameState } from '../engine/engine';
 import { toNumber } from '../engine/num';
 import { drawBeeline } from './beeline';
 
@@ -36,16 +36,14 @@ export function backToTending(state: GameState, at: number): GameState {
   return answered.report ? act(answered, { type: 'dismiss', at }) : answered;
 }
 
-/** How many times a comb level's workers the plain player's hive must have before it raises the level (spec 04, Combs). */
-export const COMB_SPARE = 4;
-
 /**
- * The held deposit whose comb the plain player raises (spec 04, Combs): the highest yield, then the highest level, ties by key; null with
- * none held.
+ * The deposit whose comb the plain player raises next (spec 09, The plain
+ * player): of the combs its panel's deposit rows offer (`depositReadout`),
+ * the one that gains the most honey now; null while none gains any.
  */
 export function combFor(state: GameState): string | null {
-  const cells = state.map.cells;
-  return Object.keys(cells).filter((key) => heldDeposit(state, key)).sort((a, b) => cells[b]!.yield - cells[a]!.yield || levelIn(state.levels, b) - levelIn(state.levels, a) || byKey(a, b))[0] ?? null;
+  const best = bestComb(depositReadout(state).map((row) => row.best));
+  return best !== null && best.may && best.gain > 0 ? best.key : null;
 }
 
 /** The plain player's training queue (spec 09, The plain player): nurses alone. All of every caste is wanted, as an attempt begins. */
@@ -54,16 +52,18 @@ export const QUEUE = ['nurses'] as const;
 /**
  * The plain player's tending before it buys (spec 09, The plain player): it
  * draws its beeline to a waking demon (`drawBeeline`); puts the nurses alone
- * in the training queue; moves a building only when its cell is lost
- * (`moveLost`); and raises one comb level on its deposit (`combFor`) when the
- * hive's workers are at least `COMB_SPARE` × what the level asks.
+ * in the training queue; and moves a building only when its cell is lost
+ * (`moveLost`).
  */
 export function tend(state: GameState, at: number): GameState {
   state = drawBeeline(state, at);
   if (state.orders.queue.join() !== QUEUE.join()) state = act(state, { type: 'setQueue', queue: QUEUE, at });
-  state = moveLost(state, at);
-  const comb = combFor(state);
-  if (comb !== null && bees(state).workers >= COMB_SPARE * combAsksOn(state, comb)) state = act(state, { type: 'raiseComb', cell: comb, at });
+  return moveLost(state, at);
+}
+
+/** The combs the plain player raises, once its honey is spent (`buyLevels`): one after another, while one gains honey now (`combFor`). */
+export function raiseCombs(state: GameState, at: number): GameState {
+  for (let cell = combFor(state); cell !== null; cell = combFor(state)) state = act(state, { type: 'raiseComb', cell, at });
   return state;
 }
 

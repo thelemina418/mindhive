@@ -49,9 +49,8 @@ describe('the return report (spec 03, The return report)', () => {
       { kind: 'honey', name: 'Honey', value: '+7\u2009562', detail: 'made' },
       // 3,600 s at 0.003 bees/s: 10 more, 12 → 22; the lodge and the armoury fill their room, 5 each, and 2 builders stood already.
       { kind: 'bees', name: 'Bees', value: '+10', detail: '22 · trained 3 builders, 5 soldiers' },
-      { kind: 'levels', name: 'Levels', value: '+41', detail: 'cells built up' },
-      { kind: 'wax', name: 'Wax laid', value: '3\u2009029', detail: null },
-      { kind: 'scaffolds', name: 'Scaffolds', value: '30 raised', detail: '2\u2009249 honey · 30% of the honey made' },
+      { kind: 'levels', name: 'Cells', value: '+41', detail: 'levels raised' },
+      { kind: 'wax', name: 'Wax laid', value: '3\u2009029', detail: '2\u2009249 honey · 30% of the honey made' },
       // A husk every 240 s and quicker as her alarm rises: each takes about a wall, and every cell has the wax for it.
       { kind: 'husks', name: 'Her husks', value: '15 came', detail: '15 died on the wax' },
       { kind: 'wallsEmptied', name: 'Walls emptied', value: '15', detail: 'by her husks' },
