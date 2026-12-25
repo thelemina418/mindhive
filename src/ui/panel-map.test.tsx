@@ -23,7 +23,12 @@ function draw(state: GameState = busy(true)) {
   const root = document.createElement('div');
   document.body.append(root);
   const selected = signal<string | null>(null);
-  render(<App state={host.state} dispatch={host.dispatch} now={() => 0} view={signal<View>('hive')} selected={selected} saves={{ exportText: () => '', importText: () => true, clearSave: () => {} }} />, root);
+  const view = signal<View>('hive');
+  const again = () => render(<App state={host.state} dispatch={host.dispatch} now={() => 0} view={view} selected={selected} saves={{ exportText: () => '', importText: () => true, clearSave: () => {} }} />, root);
+  again();
+  // The builders' settings opened: their priority's row is in them.
+  root.querySelector<HTMLButtonElement>('.panel button.staff[data-row="builders"]')?.click();
+  again();
   return { root, selected, host };
 }
 
@@ -78,10 +83,10 @@ describe('a row rings its cells (#369)', () => {
 
   it('pointed at inside the row counts: on its name, or on one of its controls', async () => {
     const { root, host } = draw();
-    await over(row(root, 'builders').querySelector('.name')!);
+    await over(row(root, 'builders').querySelector('.count')!);
     expect(linked(root)).toEqual(cellsOf(host.state.value, 'builders'));
-    await over(row(root, 'builders').querySelector('button')!);
-    expect(linked(root)).toEqual(cellsOf(host.state.value, 'builders'));
+    await over(row(root, 'priority').querySelector('.name')!);
+    expect(linked(root)).toEqual(cellsOf(host.state.value, 'priority'));
     // A row that acts on no cell clears it.
     await over(root.querySelector('.panel [aria-label="Bees"] .section-head')!);
     expect(linked(root)).toEqual([]);
@@ -103,7 +108,7 @@ describe('a row rings its cells (#369)', () => {
 
   it('by keyboard too: focus on a row’s control does what pointing does, and leaving it clears', async () => {
     const { root, host } = draw();
-    const control = row(root, 'builders').querySelector('button')!;
+    const control = row(root, 'builders');
     control.focus();
     await settle();
     expect(linked(root)).toEqual(cellsOf(host.state.value, 'builders'));
@@ -112,7 +117,7 @@ describe('a row rings its cells (#369)', () => {
     await settle();
     expect(linked(root)).toEqual([]);
     // A building's own controls ring the cell it stands on.
-    const queue = root.querySelector<HTMLButtonElement>('.panel button[aria-label="Add the nurses to the training queue"]')!;
+    const queue = row(root, 'building:nursery').querySelector<HTMLButtonElement>('button.lever-price')!;
     queue.focus();
     await settle();
     expect(linked(root)).toEqual(cellsOf(host.state.value, 'building:nursery'));

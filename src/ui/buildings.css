@@ -1,8 +1,9 @@
 /*
- * What only the Buildings group draws (spec 09, The panel): a building's mark,
- * honey's mark before a price, and a building's own row, with what its next
- * level gains under it. Its caste's row (mark, name, bar, count, steps), the
- * bar and the tags are the panel's one grammar, in mark-rows.css (#388).
+ * The rows of what the panel raises (spec 09, The panel; #500): a building's
+ * mark, honey's mark before a price, an entry's row (what the hive has, its
+ * caste, the upgrade button), and a caste's settings opened under it, whose
+ * own rows are the panel's grammar, in mark-rows.css (#388). The deposits'
+ * rows are the same (honey.css).
  * Imported after it and panels.css, whose `--row` and `--control` set every
  * row's height.
  */
@@ -25,11 +26,6 @@
 
 .sign-mark .dot {
   fill: currentColor;
-}
-
-.lever-row .sign-mark {
-  margin: 0 -0.125rem;
-  transform: translateY(0.3125rem);
 }
 
 /* One she has stopped, faint as on the map. */
@@ -72,9 +68,13 @@ button:disabled .honey-mark polygon {
   fill: none;
 }
 
-/* A building's entry: its own row, what its next level gains, and its caste's row; a little air between one and the next. */
+.levers {
+  margin-top: 0.375rem;
+}
+
+/* A little air between one entry and the next, more of it as the window gives more. */
 .lever + .lever {
-  margin-top: calc(var(--air) - 0.125rem);
+  margin-top: var(--between);
 }
 
 /* A number that has just risen by the player's doing (`Rising.tsx`): written up into its place, once. */
@@ -96,127 +96,294 @@ button:disabled .honey-mark polygon {
   }
 }
 
-/* The pencil ring round an entry of three lines: a loose box, not a lozenge. */
+/* The pencil ring round an entry: a loose box, not a lozenge. */
 .panel .lever[data-ringed]::after {
+  inset: -0.25rem -0.5625rem;
   border-radius: 0.875rem;
   transform: rotate(-0.4deg);
 }
 
-/* Its own row: the mark and the name in the panel's columns, then its level, its caste's place in the training queue, and the next level's price at the right. */
+/*
+ * An entry's row (#500): what the hive has at the left, on two lines; how
+ * many of its caste, on two; and the next level's button, over both. The
+ * button's column is one width in every row of the panel, so the buttons
+ * stand as one column at its edge.
+ */
+.panel {
+  --upgrade-place: 6.75rem;
+  --between: clamp(0.3125rem, (100dvh - 46rem) / 16, 0.75rem);
+}
+
 .lever-row {
   display: grid;
-  /* In a narrow panel a long level or price takes its room from the level's column, then the name's: no price runs past its box. */
-  grid-template-columns: var(--mark-place) minmax(max-content, var(--name-place)) minmax(max-content, 1fr) auto max-content;
-  align-items: center;
+  grid-template: 'mark title staff upgrade' 1fr 'mark makes staff upgrade' 1fr / var(--mark-place) minmax(0, 1fr) auto var(--upgrade-place);
   column-gap: var(--place-gap);
-  height: var(--row);
-  font-size: 0.8125rem;
+  height: calc(var(--row) * 1.6);
   white-space: nowrap;
 }
 
 .lever-row .mark {
+  grid-area: mark;
+  align-self: center;
   display: flex;
+  justify-content: center;
+}
+
+.lever-row .title {
+  grid-area: title;
+  align-self: end;
+  min-width: 0;
+  font-size: 0.875rem;
+  line-height: 1.125rem;
 }
 
 .lever-row .name {
   font-weight: 600;
 }
 
-.lever-row .level {
-  font-weight: 600;
-  font-variant-numeric: tabular-nums lining-nums;
-}
-
-.lever-price {
-  box-sizing: border-box;
-  min-width: var(--steps-place);
-  height: var(--control);
-  justify-content: center;
-  padding: 0 0.4375rem;
-  font-size: 0.8125rem;
-  font-variant-numeric: tabular-nums lining-nums;
-  line-height: 1;
-  white-space: nowrap;
-}
-
-/* In a session the price is read, not paid: its place and its box as the button's. */
-span.lever-price {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.25rem;
-  border: 1.5px solid transparent;
+.lever-row :is(.level, .held) {
+  margin-left: 0.375rem;
   color: var(--soft);
+  font-variant-numeric: tabular-nums lining-nums;
 }
 
-/* The caste's place in the training queue: `1st`, or a dash out of it, its room kept, before the steps up and down. */
-.queue .place {
-  min-width: 1.5rem;
-  text-align: right;
-  font-size: 0.75rem;
-  font-weight: 600;
-  font-variant-numeric: lining-nums;
+.lever-row .level b {
+  font-weight: 500;
 }
 
-/* What the caste makes in all, now and with the next level, and at the right the room the level adds: under the name, small, the number the price is weighed against in ink. */
-.lever-gains {
-  display: flex;
-  align-items: baseline;
-  gap: var(--place-gap);
-  margin: -0.125rem 0 0;
-  padding-left: calc(var(--mark-place) + var(--place-gap));
-  white-space: nowrap;
+.lever-row .makes {
+  grid-area: makes;
+  align-self: start;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
   color: var(--soft);
   font-size: 0.75rem;
   line-height: 1rem;
   font-variant-numeric: tabular-nums lining-nums;
 }
 
-.lever-gains b {
+.lever[data-stopped] .lever-row .makes {
+  color: var(--ink);
+}
+
+/* How many of the caste, and what is set of it: read at rest, and pressed to set more. A control without a box, so it does not vie with the button beside it; its chevron says it opens. */
+.panel .staff {
+  grid-area: staff;
+  box-sizing: border-box;
+  display: grid;
+  grid-template-rows: 1fr 1fr;
+  justify-items: end;
+  height: 100%;
+  padding: 0 0.25rem;
+  border: 0;
+  color: var(--ink);
+  font-size: 0.75rem;
+  font-weight: 400;
+  line-height: 1rem;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.staff .count {
+  align-self: end;
+  display: inline-flex;
+  align-items: baseline;
+  line-height: 1.125rem;
+}
+
+.staff .count .caste-mark {
+  align-self: center;
+  width: 0.6875rem;
+  height: 0.6875rem;
+  margin-right: 0.25rem;
+}
+
+.staff .count b {
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.staff .count .of {
+  white-space: pre;
+  color: var(--soft);
+}
+
+.staff .of-caste {
+  align-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.1875rem;
+  color: var(--soft);
+}
+
+.staff .of-caste > span:not(:last-of-type)::after {
+  content: ' ·';
+}
+
+/* Something set of the caste that is not the default: in ink. */
+.staff .of-caste[data-set] {
   font-weight: 600;
   color: var(--ink);
 }
 
-.lever-gains .room {
-  margin-left: auto;
+.chevron {
+  flex: none;
+  width: 0.625rem;
+  height: 0.625rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
-.lever[data-stopped] .lever-gains {
+.staff[aria-expanded='true'] .chevron {
+  transform: rotate(180deg);
+}
+
+/* In a session nothing opens: the chevron's room is kept, and that of `each`. */
+span.staff .chevron,
+span.staff.each .of-caste {
+  visibility: hidden;
+}
+
+/* ---------- The upgrade button: the one thing in the panel that is filled. ---------- */
+
+.lever-price {
+  grid-area: upgrade;
+  position: relative;
+  box-sizing: border-box;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  row-gap: 0.0625rem;
+  width: 100%;
+  height: 100%;
+  padding: 0 0.25rem;
+  overflow: visible;
+  font-size: 0.75rem;
+  line-height: 1;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.lever-price .gain {
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1rem;
+}
+
+.lever-price .price {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-weight: 500;
+}
+
+.lever-price .price .caste-mark {
+  width: 0.6875rem;
+  height: 0.6875rem;
+}
+
+/* It can be paid: honey, as the session's control is. */
+button.lever-price:not(:disabled, [data-loses]) {
+  background-color: var(--honey);
+  color: var(--on-honey);
+}
+
+button.lever-price:not(:disabled, [data-loses]) .honey-mark polygon {
+  fill: var(--on-honey);
+  stroke: none;
+}
+
+/* How far the honey saved reaches: a line along the foot of a button that cannot be paid yet. */
+.lever-price .saved {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  height: 0.1875rem;
+  background: var(--honey);
+}
+
+button.lever-price:not(:disabled) .saved {
+  display: none;
+}
+
+/* In a session it is read, not pressed: its place and its box as the button's. */
+span.lever-price {
+  border: 1.5px solid transparent;
+  color: var(--soft);
+}
+
+/* And in ink once the honey for it is there, to be raised when the session ends. */
+span.lever-price[data-ready] {
   color: var(--ink);
 }
 
-/* The column at its narrowest: a price's button says no `+`, and the row's gaps close, so a long price stays in its box; and the gains stand on two lines, the room under what the caste makes, in every row alike. */
+/* ---------- A caste's settings, opened under its building: from the name's place, with no box. ---------- */
+
+.caste-set {
+  padding: 0.25rem 0 0.25rem calc(var(--mark-place) + var(--place-gap));
+}
+
+.panel .caste-set .mark-row {
+  grid-template-columns: 5.75rem minmax(0, 1fr) var(--steps-place);
+}
+
+.panel .caste-set .mark-row :is(.mark, .count) {
+  display: none;
+}
+
+.caste-set .place {
+  color: var(--soft);
+  font-size: 0.75rem;
+}
+
+.caste-notes {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 0.75rem;
+  margin: 0.125rem 0 0;
+  color: var(--soft);
+  font-size: 0.75rem;
+  line-height: 1rem;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+/* The builders' priority: no mark, its choices at the row's end. */
+.panel .caste-set .mark-row.aim-row {
+  grid-template-columns: auto minmax(0, 1fr);
+}
+
+/* The column at its narrowest (20rem). */
 @media (min-width: 48rem) and (max-width: 72rem) {
-  .lever-row {
-    column-gap: 0.25rem;
+  .panel {
+    --upgrade-place: 5.5rem;
   }
 
-  .lever-price {
-    padding: 0 0.25rem;
+  .lever-row .title {
+    font-size: 0.8125rem;
   }
 
-  .lever-price.buy::before {
-    content: none;
+  .lever-row :is(.level, .held) {
+    margin-left: 0.25rem;
+    font-size: 0.6875rem;
   }
 
-  .lever-gains {
-    flex-wrap: wrap;
-    row-gap: 0;
-    height: 2rem;
+  .lever-row .makes {
+    font-size: 0.6875rem;
   }
 
-  /* The Heart's has no room to say, on any shell, and the honey the wax takes is one line. */
-  .lever[data-building='heart'] .lever-gains,
-  .lever-gains.lever-takes {
-    height: 1rem;
+  .lever-price .gain {
+    font-size: 0.8125rem;
   }
 
-  .lever-gains .room {
-    flex-basis: 100%;
-    margin-left: 0;
+  /* The count's mark says which caste; what is set of it stays. */
+  .staff .caste-word,
+  .staff .caste-room:not(:last-of-type) {
+    display: none;
   }
 
-  .lever-takes .room {
-    flex-basis: auto;
-    margin-left: auto;
+  .panel .staff {
+    padding: 0;
   }
 }

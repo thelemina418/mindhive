@@ -1,7 +1,7 @@
 /**
  * Each planet's one line of mythology and the practices it suits, as the
  * session planner shows them (spec 09, The panel; philosophy.md, Words 7;
- * #477). A draft for the author's approval, all seven here and nowhere else.
+ * #477). Approved by the author on 2026-12-25; all seven are here and nowhere else.
  */
 import type { Planet } from '../engine/engine';
 

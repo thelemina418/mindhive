@@ -330,7 +330,7 @@ Propylaia's (#341) and Lilith's (#344, as played: mending `6,0` and `11,-1`, sto
 
 ### Propylaia as played
 
-Her numbers were the prototype's, set by play (ADR 0019), and are #477's on the deeper hive, a start for the author to play from. They replace **The simulation**'s table and #308's entry for her. Past Lilith the pace runner derives each shell's as ADR 0005 says; Lilith's are **Lilith as played**, below.
+Her numbers were the prototype's, set by play (ADR 0019), and are #477's on the deeper hive. The author played them in the app on 2026-12-25 and let them stand: she fell at 62:49 of play, in the third session of 25 minutes with two breathers, under the target of about 1:20. They replace **The simulation**'s table and #308's entry for her. Past Lilith the pace runner derives each shell's as ADR 0005 says; Lilith's are **Lilith as played**, below.
 
 | Value | Propylaia |
 |---|---|

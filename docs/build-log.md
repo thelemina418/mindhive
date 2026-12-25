@@ -7914,3 +7914,36 @@ Propylaia's numbers are untouched: with the deposits set, her report is the same
 - **After #483**: Samael falls in a quarter of an hour, and so do the two after her in 25-minute sessions. In 50-minute ones the hive takes no ground on A'arab Zaraq in its first 40 minutes.
 - **A shell marked by hand stays marked after she falls**, so after a retake the hive swarms to a fresh one of her until the mark is moved.
 - **The panel, from play** (1280×800 and 390×844): the first tending on Lilith has three free cells for four buildings, and a Chandlery that cannot be raised for want of a cell looks as if it wants honey. The Armoury's row does not point to its Queen power. Three of the five powers read `waits for the …` until a building is raised, so the Tree says little to who opens it first.
+
+### #500 The tending panel: raising a building leads
+
+From the author's play of Propylaia: the panel was cluttered, and the upgrade buttons should be its main focus. In that whole attempt the training queue was never used and every caste stayed on `All`, yet both stood on every building's row at the weight of the button that raises it.
+
+**Built**
+- **One row, two lines, an entry** (`Buildings.tsx`, `HoneyGroup.tsx`, `buildings.css`), read from what the hive has to what it can buy: the building with its level and what its caste makes, the caste's count, and the upgrade button. Six buildings take about 260 px at 1280×800 where they took 440, so the Dance floor's row (#485) has room.
+- **The upgrade button** (`Upgrade.tsx`): what the next level gains over its price, one size in one column down the panel, filled with honey while it can be paid. Not yet payable, a line of honey along its foot shows how much of the price is saved; it grows through a session.
+- **A caste's settings** open under its row by its count: the number wanted, the training queue, the next level in full. What is set there and is not the default shows on the row (`nurses · 1st`, `25 wanted`).
+- **The builders' priority** is in the builders' settings, and shows on the Lodge's row while it is not the default (`to the front`). It stood after the last building until the author saw it: they only ever set it to `buildings`.
+
+**Improvised**
+- **A comb that would lose honey for now is outlined, not filled**: while places stand free, the workers it asks are worth more at work. Its gain with every place taken is beside it.
+- **A next level that makes nothing more says the room it adds** (`+12 room`), and `+1 level` where it adds none.
+- **The rate a level brings the caste to**, and the bees that takes (`with 6 soldiers`), moved from the row to the settings and the button's name for a screen reader.
+- **`all is 16 now`** is a sentence in the settings: `All is 16 now: the front has work for no more`.
+- **Under 1152 px** the caste's mark says its name.
+
+**Measured: the three priorities.** The author sets `buildings` in every hive, as the strongest. It is. A plain player held to one priority up the ladder (seven habits in turn, no breathers), played time to each fall, seed 0:
+
+| Sessions | Priority | Propylaia | Lilith | Gamaliel | Samael |
+|---|---|---|---|---|---|
+| 25 min | deposits (the default then) | 1:22 | 3:57 | 3:40 | past 14 h in all |
+| 25 min | front | 1:18 | 3:31 | 3:35 | 5:23 |
+| 25 min | buildings | 1:21 | 2:37 | 2:32 | 4:11 |
+| 25 min | none counted ahead | 1:16 | 3:28 | 3:20 | 4:47 |
+| 50 min | deposits | 1:27 | 3:44 | 4:06 | past 14 h in all |
+| 50 min | buildings | 1:22 | 2:49 | 3:24 | 5:34 |
+| 50 min | none counted ahead | 1:23 | 3:21 | 3:27 | 4:40 |
+
+On Lilith's numbers before #480. Seed 1 says the same. `deposits` is slower than no priority at all from Lilith on. A new game's default went to `buildings` with Lilith's numbers (#480), since both move her time.
+
+**Propylaia's verdict** (#478): her numbers stand. She fell at 62:49 of play, in the third 25-minute session, under the target of about 1:20. The planner's seven myth lines are approved.

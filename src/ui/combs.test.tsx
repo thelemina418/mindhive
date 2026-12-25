@@ -68,13 +68,13 @@ describe('a comb on screen (spec 04, Combs)', () => {
     // Nothing on the map or its Inspector spends: a comb is raised from the panel alone.
     expect(app.root.querySelector('.inspector-actions')?.textContent).not.toContain('comb');
     expect(raise(app.root)!.disabled).toBe(true);
-    expect(text(row(app.root, 4))).toContain('too few workers');
+    expect(text(row(app.root, 4))).toContain('too few');
     // ×8 is on Lilith's ground, and none of it held.
     expect(text(row(app.root, 8))).toBe('Deposits ×8 · none held');
     app.host.dispatch({ type: 'beginFocus', habit: 'h1', minutes: 25, at: 16 });
     app.pass(16);
     expect(raise(app.root)).toBeUndefined();
-    expect(text(row(app.root, 4)?.querySelector('.lever-price'))).toBe('5 workers the next comb level');
+    expect(text(row(app.root, 4)?.querySelector('.lever-price'))).toMatch(/^[+−][\d.]+\/s5 workers the next level$|^too few5 workers the next level$/);
   });
 
   it('names its level among the cell’s marks, for a screen reader', () => {

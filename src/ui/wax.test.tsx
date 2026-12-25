@@ -91,18 +91,25 @@ describe('her alarm in the Front group (spec 09, Push back)', () => {
 });
 
 describe('the Chandlery’s row (spec 09, Push back, Wax)', () => {
-  const takes = (root: Element) => text(chandlery(root)!.querySelector('.lever-takes'));
+  /** The chandlers' settings, opened. */
+  const settings = (app: ReturnType<typeof play>) => {
+    if (chandlery(app.root)!.querySelector('.caste-set') === null) {
+      chandlery(app.root)!.querySelector<HTMLButtonElement>('button.staff')!.click();
+      app.pass(16);
+    }
+    return text(chandlery(app.root)!.querySelector('.caste-notes'));
+  };
 
   it('says the honey a second its wax takes, as the honey bar does, and nothing once fewer chandlers are wanted', () => {
     const app = play(walled(1));
     const { wax } = honeyReadout(app.host.state.value);
     expect(wax).toBeGreaterThan(0);
-    expect(takes(app.root)).toContain(`takes ${figure(wax)} honey/s`);
+    expect(settings(app)).toContain(`takes ${figure(wax)} honey/s`);
     expect(app.root.querySelector('.honey-bar')!.getAttribute('aria-label')).toContain(`to wax ${figure(wax)}/s`);
     app.host.dispatch({ type: 'setWant', caste: 'chandlers', want: 0, at: 0 });
     app.pass(16);
     expect(honeyReadout(app.host.state.value).wax).toBe(0);
-    expect(takes(app.root)).toContain('takes no honey now');
+    expect(settings(app)).not.toContain('takes');
     expect(app.root.querySelector('.honey-bar')!.getAttribute('aria-label')).toContain('to wax 0/s');
   });
 
@@ -110,16 +117,16 @@ describe('the Chandlery’s row (spec 09, Push back, Wax)', () => {
     const wide = raised(walled(1), { chandlery: 9 });
     const { all, room } = leverReadout(wide).find((r) => r.kind === 'chandlery')!;
     expect(all!).toBeLessThan(room!);
-    expect(takes(play(wide).root)).toContain(`all is ${all} now`);
+    expect(settings(play(wide))).toContain(`All is ${all} now: the front has work for no more`);
     document.body.innerHTML = '';
     // With no more room than that, all is the room, as every other caste's.
-    expect(takes(play(walled(1)).root)).not.toContain('all is');
+    expect(settings(play(walled(1)))).not.toContain('All is');
   });
 
   it('says why its chandlers rest: every wall stands, or no cell to wall yet', () => {
     expect(text(chandlery(play(walled()).root))).toContain('every wall stands');
     document.body.innerHTML = '';
-    expect(text(chandlery(play(trained(initialState(0, 'lilith'), { chandlers: 2 })).root))).toContain('walls the front · no cell to wall yet');
+    expect(text(chandlery(play(trained(initialState(0, 'lilith'), { chandlers: 2 })).root))).toContain('no cell to wall yet');
   });
 });
 

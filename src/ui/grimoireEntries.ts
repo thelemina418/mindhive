@@ -125,7 +125,7 @@ export const ENTRIES: Readonly<Record<Concept, Entry>> = {
     title: 'Lodge',
     body: [
       '♃’s building. It trains builders, who raise the levels of the hive’s cells at no cost in honey. The hive has none without it.',
-      `Builders raise the ${word(TUNING.builders.cells)} lowest cells held. Their priority, set on this row, says which kind comes first: a deposit, a cell of the front, or one under a building counts ${word(TUNING.builders.ahead)} levels lower than it is.`,
+      `Builders raise the ${word(TUNING.builders.cells)} lowest cells held. Their priority, set under the Lodge’s row, says which kind comes first: a deposit, a cell of the front, or one under a building counts ${word(TUNING.builders.ahead)} levels lower than it is.`,
     ],
   },
   Armoury: {
