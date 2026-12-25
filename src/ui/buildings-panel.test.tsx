@@ -139,7 +139,7 @@ describe('the numbers wanted (spec 09, Bees)', () => {
     expect(app.host.state.value.orders.wants.soldiers).toBe(room! - 1);
     expect(textOf(tag())).toBe(String(room! - 1));
     // What is set of it shows at rest, in its name's place.
-    expect(textOf(staff(app, 'soldiers').querySelector('.of-caste'))).toBe(`${room! - 1} wanted`);
+    expect(textOf(staff(app, 'soldiers').querySelector('.of-caste'))).toBe([app.host.state.value.orders.wants.soldiers, 'wanted'].join(' '));
     expect(tag().getAttribute('aria-pressed')).toBe('false');
     app.click(tag());
     expect(app.host.state.value.orders.wants.soldiers).toBe('all');

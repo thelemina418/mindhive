@@ -7839,7 +7839,7 @@ On the ladder Gamaliel falls at 7:11:37, where she fell at 8:20:00, and Samael a
 From the author's play of Propylaia: the panel was cluttered, and the upgrade buttons should be its main focus. In that whole attempt the training queue was never used and every caste stayed on `All`, yet both stood on every building's row at the weight of the button that raises it.
 
 **Built**
-- **One row, two lines, an entry** (`Buildings.tsx`, `HoneyGroup.tsx`, `buildings.css`), read from what the hive has to what it can buy: the building with its level and what its caste makes, the caste's count, and the upgrade button. Six buildings take 336 px at 1280×800 where they took 440, so the Dance floor's row (#485) has room.
+- **One row, two lines, an entry** (`Buildings.tsx`, `HoneyGroup.tsx`, `buildings.css`), read from what the hive has to what it can buy: the building with its level and what its caste makes, the caste's count, and the upgrade button. Six buildings and the priority take about 290 px at 1280×800 where they took 440, so the Dance floor's row (#485) has room.
 - **The upgrade button** (`Upgrade.tsx`): what the next level gains over its price, one size in one column down the panel, filled with honey while it can be paid. Not yet payable, a line of honey along its foot shows how much of the price is saved; it grows through a session.
 - **A caste's settings** open under its row by its count: the number wanted, the training queue, the next level in full. What is set there and is not the default shows on the row (`nurses · 1st`, `25 wanted`).
 - **The builders' priority** stands after the last building, over the aim.
