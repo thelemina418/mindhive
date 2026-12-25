@@ -2,21 +2,23 @@
  * The Tree (spec 06, The Tree; Between shells; ADR 0027): a page of tending,
  * open in any tending, where the next attempt is planned. The royal jelly
  * leads it; then the shells drawn as the Tree of Life with a readout under it
- * (`ShellTree`, #327), where the next shell is scouted, and the Swarm row
+ * (`ShellTree`, #327), where the next shell is marked, and the Swarm row
  * under that (`Swarm`, #471); then its groups, each
  * under a rule and a caption, a row its name and number over its effect with
  * its one control at the right (#371): the vows for the next attempt (once
- * shown), each at a level its control chooses, the Queen powers, the habits to re-attune at the swarm
+ * a shell has fallen), each at a level its control chooses, the Queen powers, the habits to re-attune at the swarm
  * (ADR 0028), and the achievements held, read-only, once any is held. Every
  * number is a pure engine readout, and every control asks `permits`, so it
  * is drawn disabled where the engine would refuse it. No control acts on
  * more than one row.
  */
-import { achievementReadout, activeHabits, attuningTo, mayReattune, permits, PLANET_SYMBOL, PLANETS, queenReadout, roman, showsVows, vowReadout, waitsFor, type Action, type GameState, type Intent, type Planet, type PowerReadout, type VowReadout } from '../engine/engine';
-import { D, fmt, perSecond } from '../engine/num';
+import { achievementReadout, activeHabits, attuningTo, boundWords, mayReattune, permits, PLANET_SYMBOL, PLANETS, queenReadout, roman, showsVows, vowReadout, waitsFor, type Action, type GameState, type Intent, type Planet, type PowerReadout, type VowReadout } from '../engine/engine';
+import { D, fmt } from '../engine/num';
+import { figures } from './figures';
 import { sender } from './send';
 import { ShellTree } from './ShellTree';
 import { Jelly, Swarm } from './Swarm';
+import { capitalise } from './words';
 
 /** One row: its readout's three parts and its one button, which sends `intent`. */
 export interface TreeRow {
@@ -36,27 +38,36 @@ export interface TreeGroup {
 }
 
 /**
- * A vow's readout (spec 06, Vows in levels): `Adamant · II · bounty ×2.25 ·
- * shell recovery ×2.25 · III opens when fulfilled at II`, level I's bounty
- * and hardship before one is taken (`not taken`); `bound now` while the
- * attempt now is bound to it at that level, `bound now at I` at another.
+ * A vow's readout (spec 09, What lasts) on the shell marked: `Adamant · II ·
+ * pays 30 jelly · shell recovery ×1.96 · III opens when fulfilled at II`,
+ * level I's pay and hardship before one is taken (`not taken`). A level
+ * fulfilled on her pays nothing more and says so; a vow that is no hardship
+ * on her says why instead. `bound now` while the attempt now is bound to it
+ * at that level, `bound now at I` at another.
  */
-export const vowLine = (r: VowReadout): { readonly number: string; readonly effect: string } => {
+export const vowLine = (r: VowReadout, shell: string): { readonly number: string; readonly effect: string } => {
   const bound = r.bound === 0 ? [] : [r.bound === r.level ? 'bound now' : `bound now at ${roman(r.bound)}`];
-  return { number: r.level === 0 ? 'not taken' : roman(r.level), effect: [`bounty ×${r.bountyFactor}`, r.effect, ...(r.next ? [r.next] : []), ...bound].join(' · ') };
+  if (!r.acts) return { number: 'not on her', effect: [`${shell} sends no raids`, ...bound].join(' · ') };
+  const pays = r.pays === 0 ? `fulfilled on ${shell}, pays nothing more` : `pays ${r.pays} jelly`;
+  return { number: r.level === 0 ? 'not taken' : roman(r.level), effect: [pays, r.effect, ...(r.next ? [r.next] : []), ...bound].join(' · ') };
 };
 
-/** A power's measure: a rate a minute as `perSecond` writes it (`0.7`), else whole (`600`). */
-const measure = (r: PowerReadout, n: number): string => (r.unit === '/h' ? perSecond(n).replace(/\/s$/, '') : fmt(D(Math.floor(n))));
+/** What the next level does to the hive now: `honey 1.6/s → 4.8`, or that no bee of it is at work, or no building raised for it. */
+function powerNow(r: PowerReadout): string {
+  if (!r.raised) return `waits for the ${capitalise(r.kind)}`;
+  if (r.after === 0) return 'none at work now';
+  const [now, next] = figures(r.before, r.after);
+  return `now ${now}/${r.unit} → ${next}`;
+}
 
-/** A Queen power's row: `Fecund · 2 · starting brood ×1.5 · 900 → 1350 · from the next attempt`, its button the next level's price (`20 jelly`). */
+/** A Queen power's row, named for its building: `Nursery · hatching ×1 → ×3 · now 10.8/h → 32.4`, its button the next level's price (`5 jelly`). */
 export const powerRow = (r: PowerReadout): TreeRow => ({
-  key: r.power,
-  name: r.name,
-  number: String(r.level),
-  effect: `${r.effect} · ${measure(r, r.before)} → ${measure(r, r.after)}${r.unit}${r.when ? ` · ${r.when}` : ''}`,
-  button: { label: `${fmt(D(r.price))} jelly`, name: `${r.name}, next level, ${fmt(D(r.price))} jelly` },
-  intent: { type: 'buyPower', power: r.power },
+  key: r.planet,
+  name: capitalise(r.kind),
+  number: `${r.word} ×${fmt(D(r.gives))} → ×${fmt(D(r.next))}`,
+  effect: powerNow(r),
+  button: { label: `${fmt(D(r.price))} jelly`, name: `${capitalise(r.kind)}, next level, ${fmt(D(r.price))} jelly` },
+  intent: { type: 'buyPower', power: r.planet },
 });
 
 /** The page's groups of rows under the Tree and its vows, in order. */
@@ -79,7 +90,7 @@ export function TreePage({ state: s, dispatch, now }: TreeProps) {
       <section class="tree-group" aria-label="Shells">
         <h2 class="label">Shells</h2>
         <ShellTree state={s} send={send} />
-        {/* Where the scouted shell is read, the swarm that goes there (#471). */}
+        {/* Where the marked shell is read, the swarm that goes there (#471). */}
         <Swarm state={s} dispatch={dispatch} now={now} onTree />
       </section>
       <VowsTaken state={s} send={send} />
@@ -114,19 +125,33 @@ export function TreePage({ state: s, dispatch, now }: TreeProps) {
 }
 
 /**
- * The vows for the next attempt (spec 06, Vows in levels), once shown
+ * The vows for the next attempt (spec 09, What lasts), once shown
  * (`showsVows`): each vow's line with its level chosen at the right, from
  * `not taken` and each level it has opened. Choosing a level takes it at
- * that level (`takeVow`); `not taken` sets it aside.
+ * that level (`takeVow`); `not taken` sets it aside. With no beaten shell
+ * marked there is none to take, and one line says so.
  */
 function VowsTaken({ state: s, send }: { state: GameState; send: (intent: Intent) => void }) {
   if (!showsVows(s)) return null;
+  const taking = vowReadout(s);
+  if (taking === null) {
+    const bound = boundWords(s.vows);
+    return (
+      <section class="tree-group" aria-label="Vows">
+        <h2 class="label">Vows</h2>
+        <p class="tree-note">
+          {bound === null ? '' : `Bound now · ${bound}. `}
+          Taken on a shell already beaten: mark one to take her again under a vow.
+        </p>
+      </section>
+    );
+  }
   return (
     <section class="tree-group" aria-label="Vows">
       <h2 class="label">Vows</h2>
       <ul>
-        {vowReadout(s).map((r) => {
-          const { number, effect } = vowLine(r);
+        {taking.vows.map((r) => {
+          const { number, effect } = vowLine(r, taking.shell);
           const levels = Array.from({ length: r.open }, (_, i) => i + 1);
           return (
             <li key={r.vow} class="tree-row">
@@ -140,7 +165,7 @@ function VowsTaken({ state: s, send }: { state: GameState; send: (intent: Intent
               <select
                 aria-label={`${r.name} level`}
                 value={r.level === 0 ? '' : String(r.level)}
-                disabled={waitsFor(s, 'takeVow') !== null}
+                disabled={waitsFor(s, 'takeVow') !== null || !r.acts}
                 onChange={(e) => {
                   const level = Number((e.currentTarget as HTMLSelectElement).value);
                   send(level === 0 ? { type: 'setAsideVow', vow: r.vow } : { type: 'takeVow', vow: r.vow, level });

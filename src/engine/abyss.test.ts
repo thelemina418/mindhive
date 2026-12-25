@@ -55,16 +55,16 @@ describe('Choronzon and the supernal shells (spec 08)', () => {
 
   it('pays Choronzon’s first bounty × abyss.bounty her place’s, and a second × bounty.repeat of that', () => {
     expect(TUNING.abyss.bounty).toBe(3);
-    // Place 7: 10 × 1.8^7 = 612.2, × 3 = 1836.6, rounded.
+    // Place 7: 30 × 2^7 = 3,840, × 3 = 11,520.
     const first = advance(climbedTo('choronzon'), 1, 'breather');
     expect(first.ladder.defeats.at(-1)!.shell).toBe('choronzon');
-    expect(jelly(first)).toBe(1837);
+    expect(jelly(first)).toBe(11520);
     const s = climbedTo('choronzon');
     const again = { ...s, ladder: { ...s.ladder, defeats: [...s.ladder.defeats, { shell: 'choronzon' as const, vows: {}, credited: 0 }] } };
-    // 1836.6 × 0.25 = 459.15, rounded.
-    expect(jelly(advance(again, 1, 'breather'))).toBe(459);
-    // Satariel's is her place's alone: 10 × 1.8^8 = 1101.996…, rounded.
-    expect(jelly(advance(climbedTo('satariel'), 1, 'breather'))).toBe(1102);
+    // 11,520 × 0.25.
+    expect(jelly(advance(again, 1, 'breather'))).toBe(2880);
+    // Satariel's is her place's alone: 30 × 2^8.
+    expect(jelly(advance(climbedTo('satariel'), 1, 'breather'))).toBe(7680);
   });
 
   it('lays each out on its formation, holding and pricing at its place', () => {

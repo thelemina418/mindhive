@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { acted } from '../engine/cadence.test-helper';
-import { advanceTo, fallen, type GameState } from '../engine/engine';
+import { advanceTo, fallen, NO_QUEEN, type GameState } from '../engine/engine';
 import { lastCell } from '../engine/ground.test-helper';
 import { D, toNumber } from '../engine/num';
 import { buyPowers, retake } from './between';
@@ -20,23 +20,23 @@ function tendedWith(jelly: number): GameState {
 }
 
 describe('the plain player between shells (spec 06, Between shells: The plain player)', () => {
-  it('buys the cheapest Queen power it can afford, again and again until none is, a tie going to the first in the panel’s order', () => {
-    // 75 jelly: Fecund, Viaticum and Quickening 5 each, Fecund 10, Viaticum 16, then Fecund 20, leaving 14.
-    const { state, bought } = buyPowers(tendedWith(75), 15 * MIN);
-    expect(bought).toEqual(['fecund', 'viaticum', 'quickening', 'fecund', 'viaticum', 'fecund']);
-    expect(state.queen).toEqual({ fecund: 3, viaticum: 2, quickening: 1 });
-    expect(toNumber(state.jelly)).toBe(14);
+  it('buys the cheapest Queen power it can afford, again and again until none is, a tie going to the first in the plain player’s order', () => {
+    // 50 jelly on Gamaliel, whose melissae are met: the six powers on offer at 5 each, ☿'s not among them, then ♀'s and ☉'s second level at 8, leaving 4.
+    const { state, bought } = buyPowers(tendedWith(50), 15 * MIN);
+    expect(bought).toEqual(['Venus', 'Sun', 'Moon', 'Mars', 'Jupiter', 'Saturn', 'Venus', 'Sun']);
+    expect(state.queen).toEqual({ ...NO_QUEEN, Venus: 2, Sun: 2, Moon: 1, Mars: 1, Jupiter: 1, Saturn: 1 });
+    expect(toNumber(state.jelly)).toBe(4);
   });
 
-  it('buys nothing when no power is affordable, and never sets the scout or takes a vow', () => {
+  it('buys nothing when no power is affordable, and never sets the mark or takes a vow', () => {
     const { state, bought } = buyPowers(tendedWith(4), 15 * MIN);
     expect(bought).toEqual([]);
     expect(toNumber(state.jelly)).toBe(4);
-    expect(state.scout).toBe('highest');
+    expect(state.mark).toBe('highest');
     expect(state.nextVows).toEqual({});
   });
 
-  it('retakes the shell just beaten for the farming check: scouted by hand and swarmed to', () => {
+  it('retakes the shell just beaten for the farming check: marked by hand and swarmed to', () => {
     const state = retake(tendedWith(0), 15 * MIN, 'lilith');
     expect(state.ladder.shell).toBe('lilith');
     expect(fallen(state)).toBe(false);

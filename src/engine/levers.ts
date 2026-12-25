@@ -13,7 +13,7 @@ import type { Cell } from './map';
 import { mul, pow, type Num } from './num';
 import { PLANETS, type Planet } from './planets';
 import { shellOf, type Shell } from './shells';
-import { BUILDING_KINDS, type Buildings, type BuildingKind, type CellLevels, type GameState, type TrainedCaste } from './state';
+import { BUILDING_KINDS, type Buildings, type BuildingKind, type CellLevels, type GameState, type Queen, type TrainedCaste } from './state';
 import { TUNING, type Lever } from './tuning';
 
 /** The planet whose lever each building is. */
@@ -30,6 +30,9 @@ export const trainerOf = (caste: TrainedCaste): BuildingKind => BUILDING_KINDS.f
 
 /** The planet's building, or null while its lever is not built. */
 export const buildingOf = (planet: Planet): BuildingKind | null => TUNING.levers.planets[planet]?.building ?? null;
+
+/** What the levels of `planet`'s Queen power held multiply its lever by (spec 09, What lasts): `queen.gives` a level, for good. */
+export const queenGives = (queen: Queen, planet: Planet): number => TUNING.queen.gives ** queen[planet];
 
 /** What the player's practice gives each building (spec 09, Buildings, Free levels): its planet's level, and whether the focus session running is on that planet's habit. */
 export type Practice = Readonly<Record<BuildingKind, { readonly free: number; readonly own: boolean }>>;
@@ -75,8 +78,8 @@ export type Workings = Readonly<Record<BuildingKind, Working>>;
 /** The room a building of `level` and `free` levels has for its caste: none before its first, and never the session's own half, since a bee trained for that would have no room after it. */
 const roomAt = (level: number, free: number): number => (level < 1 ? 0 : Math.floor(TUNING.levers.room * TUNING.levers.roomGrowth ** (level + free - 1) + 1e-9));
 
-/** Each of `buildings` as it works on `ground`, given the player's practice. */
-export function workings(ground: Standing, buildings: Buildings, practice: Practice): Workings {
+/** Each of `buildings` as it works on `ground`, given the player's practice and the Queen powers held. */
+export function workings(ground: Standing, buildings: Buildings, practice: Practice, queen: Queen): Workings {
   const thrown = thrownBy(ground.shell, ground.cells, buildings, ground.woken);
   const counted = countedOn(ground.shell, ground.cells, ground.levels);
   const { own: half, train, trainGrowth } = TUNING.levers;
@@ -96,17 +99,17 @@ export function workings(ground: Standing, buildings: Buildings, practice: Pract
       stands: cell !== null && ground.cells[cell]?.side === 'hive',
       room: kind === 'heart' ? Infinity : roomAt(level, free),
       every: train / trainGrowth ** (acts - 1),
-      each: lever.each * lever.work ** acts * (cell === null ? 1 : lever.under ** counted(cell)),
+      each: lever.each * queenGives(queen, PLANET_OF[kind]) * lever.work ** acts * (cell === null ? 1 : lever.under ** counted(cell)),
     };
   };
   return Object.fromEntries(BUILDING_KINDS.map((k) => [k, of(k)])) as Workings;
 }
 
 /** `state` as `workings` reads it. */
-export type Worked = Pick<GameState, 'ladder' | 'map' | 'levels' | 'woken' | 'buildings' | 'planetTime' | 'session' | 'habits'>;
+export type Worked = Pick<GameState, 'ladder' | 'map' | 'levels' | 'woken' | 'buildings' | 'planetTime' | 'session' | 'habits' | 'queen'>;
 
 /** Each building as it works now. */
-export const workingNow = (state: Worked): Workings => workings({ shell: shellOf(state), cells: state.map.cells, levels: state.levels, woken: state.woken }, state.buildings, practiceOf(state));
+export const workingNow = (state: Worked): Workings => workings({ shell: shellOf(state), cells: state.map.cells, levels: state.levels, woken: state.woken }, state.buildings, practiceOf(state), state.queen);
 
 /** The honey the level after `level` costs (spec 09, Starting numbers): `price × priceGrowth^level`, rounded, the same on every shell and never less for a free level. */
 export const levelPrice = (level: number): Num => mul(TUNING.levers.price, pow(TUNING.levers.priceGrowth, level)).round();

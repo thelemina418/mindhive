@@ -43,9 +43,9 @@
 }
 
 /*
- * The Swarm row under the scouted shell's readout (#471): its line and its
+ * The Swarm row under the marked shell's readout (#471): its line and its
  * asking wrap rather than being cut, in a room of two lines always there, so
- * scouting, asking and staying move nothing.
+ * marking, asking and staying move nothing.
  */
 .tree-group > .swarm-row {
   box-sizing: border-box;
@@ -110,6 +110,13 @@
   color: var(--soft);
 }
 
+/* A group with no row to choose in: one line that says when it has. */
+.tree-note {
+  margin: 0.25rem 0;
+  font-size: 0.8125rem;
+  color: var(--soft);
+}
+
 .tree-row .value + .dot,
 .tree-jelly .dot {
   display: none;
@@ -130,7 +137,7 @@
  * plain ink line. Each cell is her ground in small: filled with her hue, her
  * sigil on it in the mark colour of her ground (hue means side). An unopened
  * shell is unavailable: no fill, a dashed outline in her hue and her sigil in soft ink.
- * The shell scouted is on: filled with ink, her sigil in the sheet's ground;
+ * The shell marked is on: filled with ink, her sigil in the sheet's ground;
  * the shell attempted now carries a small ink dot under her cell.
  * The cell selected for the readout takes a full ink outline round it; the
  * one pointed at, the pencil's thin line.
@@ -189,12 +196,12 @@
   stroke: var(--soft);
 }
 
-.tree-cell[data-scouted='true'] .hex {
+.tree-cell[data-marked='true'] .hex {
   fill: var(--ink);
   stroke: var(--ink);
 }
 
-.tree-cell[data-scouted='true'] .sigil path {
+.tree-cell[data-marked='true'] .sigil path {
   stroke: var(--ground);
 }
 
@@ -219,7 +226,7 @@
   stroke-width: 2.6;
 }
 
-/* The readout under the Tree: four fixed lines, so selecting or scouting moves nothing. */
+/* The readout under the Tree: four fixed lines, so selecting or marking moves nothing. */
 .tree-readout {
   display: grid;
   justify-items: center;

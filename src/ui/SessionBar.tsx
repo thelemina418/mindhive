@@ -1,5 +1,5 @@
 import type { Signal } from '@preact/signals';
-import { breatherLength, elapsedSeconds, fallen, habitById, pastPlanSeconds, scouted, permits, PLANET_SYMBOL, plannedBegin, remainingSeconds, shellOf, type Action, type GameState } from '../engine/engine';
+import { breatherLength, elapsedSeconds, fallen, habitById, pastPlanSeconds, marked, permits, PLANET_SYMBOL, plannedBegin, remainingSeconds, shellOf, type Action, type GameState } from '../engine/engine';
 import { isOpen, mayOpen, reopenDraft, type BeginDraft } from './BeginFocusDialog';
 import { Cup } from './sessionArt';
 import { timer, wholeMinutes } from './format';
@@ -44,9 +44,9 @@ function Plan({ state }: { state: GameState }) {
 
 /**
  * While a session runs after the shell's heart is taken, one short line
- * under the plan says so (#400). With no shell scouted she fell with, the
+ * under the plan says so (#400). With no shell marked she fell with, the
  * hive plays on toward her completion (spec 06, Between shells): `plays on
- * to her every cell`, or once a shell is scouted, `swarm when you’re done`.
+ * to her every cell`, or once a shell is marked, `swarm when you’re done`.
  * On a phone its second part takes a line of its own. Null while she stands.
  */
 function Fell({ state }: { state: GameState }) {
@@ -55,7 +55,7 @@ function Fell({ state }: { state: GameState }) {
     <p class="fell">
       <span class="who">{`${shellOf(state).name} has fallen`}</span>
       <span class="dot"> · </span>
-      <span class="then">{scouted(state) === null ? 'plays on to her every cell' : 'swarm when you’re done'}</span>
+      <span class="then">{marked(state) === null ? 'plays on to her every cell' : 'swarm when you’re done'}</span>
     </p>
   );
 }

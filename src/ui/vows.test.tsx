@@ -72,8 +72,11 @@ async function treeFrom(start: GameState) {
   return { ...drawn, click, choose, tap, tab };
 }
 
-/** Gamaliel on her last cell after a defeat of Lilith under `vows` (the ladder a first climb leaves), fallen and swarmed from: two shells defeated. */
-const afterGamaliel = (vows: Vows = {}) => treeFrom({ ...lastCell('gamaliel'), ladder: { shell: 'gamaliel', defeats: [{ shell: 'lilith', vows, credited: 0 }], completions: [], reliquaries: {} } });
+/** Lilith on her last cell after a defeat of her under `vows`, fallen again with herself marked, and the hive swarmed to a fresh one of her: a shell already beaten. */
+const onLilithAgain = (vows: Vows = {}) => {
+  const s = lastCell();
+  return treeFrom({ ...s, mark: 'lilith', ladder: { ...s.ladder, defeats: [{ shell: 'lilith', vows, credited: 0 }] } });
+};
 
 beforeEach(() => {
   vi.useFakeTimers();
@@ -84,62 +87,69 @@ afterEach(() => {
   document.body.innerHTML = '';
 });
 
-describe('the vows on the Tree (spec 06, Between shells)', () => {
-  it('are not drawn after the first shell fallen', async () => {
+describe('the vows on the Tree (spec 09, What lasts)', () => {
+  it('are drawn from the first fall, as one line while the shell marked is not beaten: the first is played with none', async () => {
     const app = await treeFrom(lastCell());
     expect(group(app.root, 'Shells')).not.toBeNull();
-    expect(group(app.root, 'Vows')).toBeNull();
+    expect(rows(group(app.root, 'Vows'))).toEqual([]);
+    expect(text(group(app.root, 'Vows')!.querySelector('.tree-note'))).toBe('Taken on a shell already beaten: mark one to take her again under a vow.');
+    // Lilith marked, beaten: the three rows stand in its place.
+    await app.tap('Lilith');
+    await app.click('Mark Lilith');
+    expect(group(app.root, 'Vows')!.querySelector('.tree-note')).toBeNull();
+    expect(vowRows(group(app.root, 'Vows'))).toHaveLength(3);
   });
 
-  it('list each vow as name · level · bounty factor · effect · what opens its next level, between the shells and the Queen powers', async () => {
-    const app = await afterGamaliel();
-    expect([...app.root.querySelectorAll('.tree-group')].map((g) => g.getAttribute('aria-label'))).toEqual(['Shells', 'Vows', 'Queen powers', 'Habits']);
+  it('list each vow as name · level · what it pays · effect · what opens its next, between the shells and the Queen powers', async () => {
+    const app = await onLilithAgain();
+    expect([...app.root.querySelectorAll('.tree-group')].map((g) => g.getAttribute('aria-label'))).toEqual(['Shells', 'Vows', 'Queen powers', 'Habits', 'Achievements']);
     expect(vowRows(group(app.root, 'Vows'))).toEqual([
-      { readout: 'Adamant · not taken · bounty ×1.5 · shell recovery ×1.5 · II opens when fulfilled at I', levels: ['not taken', 'I'], chosen: 'not taken' },
-      { readout: 'Vigil · not taken · bounty ×1.5 · alarm starts at 3 · II opens when fulfilled at I', levels: ['not taken', 'I'], chosen: 'not taken' },
-      { readout: 'Ascesis · not taken · bounty ×1.5 · brood ×0.75 · II opens when fulfilled at I', levels: ['not taken', 'I'], chosen: 'not taken' },
+      { readout: 'Adamant · not taken · pays 30 jelly · shell recovery ×1.4 · II opens when fulfilled at I', levels: ['not taken', 'I'], chosen: 'not taken' },
+      { readout: 'Vigil · not taken · pays 30 jelly · alarm starts at 2 · II opens when fulfilled at I', levels: ['not taken', 'I'], chosen: 'not taken' },
+      { readout: 'Ascesis · not taken · pays 30 jelly · brood ×0.65 · II opens when fulfilled at I', levels: ['not taken', 'I'], chosen: 'not taken' },
     ]);
   });
 
-  it('offers each level its vow has opened, and reads the one taken', async () => {
-    const app = await afterGamaliel({ adamant: 1 });
+  it('offers no Vigil on Propylaia, who sends no raids, and says why', async () => {
+    const s = lastCell('propylaia');
+    const app = await treeFrom({ ...s, mark: 'propylaia', ladder: { ...s.ladder, defeats: [{ shell: 'propylaia', vows: {}, credited: 0 }] } });
+    expect(vowRows(group(app.root, 'Vows'))[1]!.readout).toBe('Vigil · not on her · Propylaia sends no raids');
+    expect((app.root.querySelector('select[aria-label="Vigil level"]') as HTMLSelectElement).disabled).toBe(true);
+  });
+
+  it('offers each level its vow has opened, and reads the one taken; a level fulfilled on her pays nothing more', async () => {
+    const app = await onLilithAgain({ adamant: 1 });
     await app.choose('Adamant level', '2');
-    expect(vowRows(group(app.root, 'Vows'))[0]).toEqual({ readout: 'Adamant · II · bounty ×2.25 · shell recovery ×2.25 · III opens when fulfilled at II', levels: ['not taken', 'I', 'II'], chosen: 'II' });
+    expect(vowRows(group(app.root, 'Vows'))[0]).toEqual({ readout: 'Adamant · II · pays 30 jelly · shell recovery ×1.96 · III opens when fulfilled at II', levels: ['not taken', 'I', 'II'], chosen: 'II' });
     expect(app.tab.state.value.nextVows).toEqual({ adamant: 2 });
-  });
-
-  it('taking a vow raises the shell row’s bounty, and setting it aside lowers it again', async () => {
-    const app = await afterGamaliel();
-    // On Samael now, A'arab Zaraq (opened by her fall) scouted; Samael's readout is selected.
-    await app.tap('Samael');
-    const samael = () => [...(group(app.root, 'Shells')?.querySelectorAll('.tree-readout p:not(.tree-virtue)') ?? [])].map((p) => text(p)).join(' · ');
-    expect(samael()).toBe('Samael · averse to Hod · not yet defeated · bounty 32 · here now');
     await app.choose('Adamant level', '1');
-    expect(samael()).toBe('Samael · averse to Hod · not yet defeated · bounty 49 · here now');
+    expect(vowRows(group(app.root, 'Vows'))[0]!.readout).toBe('Adamant · I · fulfilled on Lilith, pays nothing more · shell recovery ×1.4 · III opens when fulfilled at II');
+  });
+
+  it('taking a vow raises the marked shell’s bounty by her first in full, and setting it aside lowers it again', async () => {
+    const app = await onLilithAgain();
+    await app.tap('Lilith');
+    const lilith = () => text([...(group(app.root, 'Shells')?.querySelectorAll('.tree-readout p:not(.tree-virtue)') ?? [])][1]);
+    // Beaten twice: 30 × 0.25² is 2, rounded.
+    expect(lilith()).toBe('defeated 2 · bounty 2 · here now');
+    await app.choose('Adamant level', '1');
+    expect(lilith()).toBe('defeated 2 · bounty 30 · here now');
     await app.choose('Vigil level', '1');
-    expect(samael()).toBe('Samael · averse to Hod · not yet defeated · bounty 73 · here now');
-    expect(vowRows(group(app.root, 'Vows'))[0]?.chosen).toBe('I');
+    expect(lilith()).toBe('defeated 2 · bounty 60 · here now');
     await app.choose('Adamant level', '');
-    expect(samael()).toBe('Samael · averse to Hod · not yet defeated · bounty 49 · here now');
+    expect(lilith()).toBe('defeated 2 · bounty 30 · here now');
   });
 
-  it('shows Ascesis in Fecund’s row: the brood the attempt will start with', async () => {
-    const app = await afterGamaliel();
-    await app.choose('Ascesis level', '1');
-    // 12 bees × Ascesis's 0.75 = 9; with Fecund's next level × 1.5 = 13.5, shown whole: 13.
-    expect(rows(group(app.root, 'Queen powers'))[0]?.readout).toBe('Fecund · 0 · starting brood ×1.5 · 9 → 13 · from the next attempt');
-  });
-
-  it('binds the vows taken to the next attempt at the swarm, kept taken for the one after', async () => {
-    const app = await afterGamaliel();
+  it('binds the vows taken to the next attempt at the swarm, and asks for them afresh after it', async () => {
+    const app = await onLilithAgain();
     await app.choose('Ascesis level', '1');
     expect(app.tab.state.value.vows).toEqual({});
-    // Swarmed by hand to a fresh Samael, asked once since she stands.
+    // Swarmed by hand to a fresh Lilith, asked once since she stands.
     await app.click('Hive');
     await app.click('Swarm');
     await app.click('Swarm');
     expect(app.tab.state.value.vows).toEqual({ ascesis: 1 });
     await app.click('Tree');
-    expect(vowRows(group(app.root, 'Vows'))[2]?.readout).toBe('Ascesis · I · bounty ×1.5 · brood ×0.75 · II opens when fulfilled at I · bound now');
+    expect(vowRows(group(app.root, 'Vows'))[2]).toMatchObject({ readout: 'Ascesis · not taken · pays 30 jelly · brood ×0.65 · II opens when fulfilled at I · bound now at I', chosen: 'not taken' });
   });
 });

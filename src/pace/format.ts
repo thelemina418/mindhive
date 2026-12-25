@@ -4,7 +4,7 @@ import { FLICKER_MINUTES } from './flicker';
 import { importedCell, importedLines, type Imported } from './imported';
 import { MAX_GAP_HOURS } from './gaps';
 import { CLIMBED, FALLS, MILESTONES, type Attempt, type PaceReport } from './run';
-import { ACHIEVEMENT_NAME, LAST_NAMED, queenReadout, shellById, BUILDING_KINDS, type BuildingKind, type QueenPower } from '../engine/engine';
+import { ACHIEVEMENT_NAME, LAST_NAMED, queenReadout, shellById, BUILDING_KINDS, buildingOf, type BuildingKind, type Planet } from '../engine/engine';
 import { bare, before, burst, busiestHourAfterFirst, clock, fallMissed, fallOf, FIRST_GROUND_MINUTES, FIRST_SESSION_MINUTES, into, isPinned, missed, ownTime, prose, ratioOf, ratioWords, someLevels, TREND, TREND_FROM } from './targets';
 
 /** Credited hours to one decimal place. */
@@ -23,9 +23,9 @@ const raised = (report: PaceReport): { kind: BuildingKind; level: number }[] => 
 const raisedWords = (report: PaceReport): string => raised(report).map((k) => `${k.kind} ${k.level}`).join(' · ');
 
 /** The Queen powers held at the run's end, each with its name: every level held was bought by the plain player. */
-const powers = (report: PaceReport): { name: string; level: number }[] => queenReadout(report.state).map(({ name, level }) => ({ name, level }));
+const powers = (report: PaceReport): { name: string; level: number }[] => queenReadout(report.state).map(({ planet, level }) => ({ name: powerName(planet), level }));
 
-/** `Fecund 3 · Viaticum 2 · Quickening 1`. */
+/** `Heart 3 · Nursery 2 · Lodge 1`. */
 const powerWords = (report: PaceReport): string => powers(report).map((p) => `${p.name} ${p.level}`).join(' · ');
 
 /** An attempt's flicker: `none`, or how many cells. */
@@ -34,9 +34,11 @@ const flickerWords = (a: Attempt): string => (a.flicker.length === 0 ? 'none' : 
 /** `3 over 2.5h`: a yield's jelly and time, or that it didn't fall. */
 const earnedWords = (y: Earned | null): string => (y === null ? 'didn’t fall' : `${y.jelly.toFixed(2)} over ${h(y.hours)}`);
 
-/** A Queen power's name, as the Tree's panel reads it. */
-const NAMES: { readonly [P in QueenPower]: string } = { fecund: 'Fecund', viaticum: 'Viaticum', quickening: 'Quickening' };
-const powerName = (power: QueenPower): string => NAMES[power];
+/** A Queen power's name, its building's, as the Tree's panel reads it. */
+function powerName(planet: Planet): string {
+  const kind = buildingOf(planet) ?? planet;
+  return kind.charAt(0).toUpperCase() + kind.slice(1);
+}
 
 /** One rung of the farming check: `Gamaliel retaken 1.20 a credited hour (3.00 over 2.5h) · Samael taken 2.00 (32.00 over 16.0h)`. */
 const rungWords = (r: Rung): string =>

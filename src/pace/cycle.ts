@@ -7,7 +7,7 @@ import { apply, bestComb, depositReadout, freeCell, isSession, leverReadout, sto
 import { toNumber } from '../engine/num';
 import { drawBeeline } from './beeline';
 
-/** One focus session of the plain player: 50 minutes, fully visible (all trusted). */
+/** One focus session of the plain player: 50 minutes unless the run asks another length (`npm run pace -- --minutes N`), fully visible (all trusted). */
 export const FOCUS_MINUTES = 50;
 /**
  * How often the runner, and each copy the plain player plays forward, reads
@@ -118,14 +118,14 @@ export function nextHabit(state: GameState): string | null {
 }
 
 /**
- * From tending at `at`: a 50-minute session on the next habit in rotation,
+ * From tending at `at`: a session of `minutes` on the next habit in rotation,
  * ended at its plan, the way back to tending (`backToTending`), then the
  * banked breather in full and the way back again. Each stretch is played by
  * `walk`; when one stops short, so does the cycle.
  */
-export function sessionAndBreather(state: GameState, at: number, walk: Walk): Cycled {
-  state = act(state, { type: 'beginFocus', habit: nextHabit(state), minutes: FOCUS_MINUTES, at });
-  at += FOCUS_MINUTES * 60 * 1000;
+export function sessionAndBreather(state: GameState, at: number, walk: Walk, minutes = FOCUS_MINUTES): Cycled {
+  state = act(state, { type: 'beginFocus', habit: nextHabit(state), minutes, at });
+  at += minutes * 60 * 1000;
   state = walk(state, at);
   if (state.clock! < at) return { state, at: state.clock!, session: false, breather: false, stopped: true };
   // Overrun is on by default: the plain player ends its session at the plan.

@@ -10,7 +10,7 @@ import { fallen, frontWord, initialState, permits, type GameState } from './engi
 import { acted } from './cadence.test-helper';
 import { untimedSession } from './climb.test-helper';
 import { PROPYLAIA_DOOR } from './formations';
-import { held, unscouted } from './ground.test-helper';
+import { held, unmarked } from './ground.test-helper';
 
 const MIN = 60_000;
 const SESSION = 25 * MIN;
@@ -23,7 +23,7 @@ const armed = (state: GameState, at: number): GameState => {
 
 /** A new game on Propylaia played in 25-minute sessions, `tend`ed before each, until she falls or `most` sessions are played. */
 function played(most: number, tend: (state: GameState, at: number) => GameState = (s) => s): { state: GameState } {
-  let state: GameState = unscouted(initialState(5));
+  let state: GameState = unmarked(initialState(5));
   let sessions = 0;
   while (!fallen(state) && sessions < most) {
     state = untimedSession(tend(state, sessions * SESSION), sessions * SESSION, (sessions + 1) * SESSION);

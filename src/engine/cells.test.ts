@@ -5,14 +5,14 @@ import { acted, focusing, habited } from './cadence.test-helper';
 import { alsoHeld, army, LILITH, raised, trained } from './ground.test-helper';
 import { D } from './num';
 
-/** A new game on Propylaia (seed 5), its clock started at 0, holding `extra` cells of her court as well, and its cell levels as given, with `builders` of them wanted and trained, and no soldiers, so the front stands still while they work. Their lodge stands on 0,1, at level 1: each does 1.08 a second. */
+/** A new game on Propylaia (seed 5), its clock started at 0, holding `extra` cells of her court as well, and its cell levels as given, with `builders` of them wanted and trained, and no soldiers, so the front stands still while they work. Their lodge stands on 0,1, at level 1: each does 1.08 a second. The deposits first, of which it holds none, so the level alone orders the cells. */
 function court(extra: readonly string[] = [], levels: GameState['levels'] = {}, builders = 2): GameState {
   const s = advanceTo(initialState(5), 0);
   const many = trained({ ...s, hive: { ...s.hive, brood: 40 } }, { builders });
   const wanted = acted(raised(many, { lodge: 6 }), { type: 'setWant', caste: 'builders', want: builders, at: 0 });
   const cells = { ...s.map.cells };
   for (const k of extra) cells[k] = { ...cells[k]!, side: 'hive', hold: D(100), yield: 1 };
-  return { ...wanted, map: { ...s.map, cells }, buildings: { ...wanted.buildings, lodge: { level: 1, cell: '0,1' } }, levels };
+  return { ...wanted, orders: { ...wanted.orders, priority: 'deposits' }, map: { ...s.map, cells }, buildings: { ...wanted.buildings, lodge: { level: 1, cell: '0,1' } }, levels };
 }
 
 /** `state` played through an untimed focus session from `from` to `to` seconds, ended, and its report closed. */
@@ -134,10 +134,10 @@ describe('where the builders go (spec 09, Cells)', () => {
 });
 
 describe('the builders’ priority (spec 09, Cells)', () => {
-  it('is an order, the deposits in a new game, set in tending and read in words', () => {
+  it('is an order, the buildings in a new game (#480), set in tending and read in words', () => {
     const s = habited();
-    expect(s.orders.priority).toBe('deposits');
-    expect(priorityReadout(s)).toEqual({ name: 'Priority', value: 'deposits', effect: null });
+    expect(s.orders.priority).toBe('buildings');
+    expect(priorityReadout(s)).toEqual({ name: 'Priority', value: 'under the buildings', effect: null });
     const front = acted(s, { type: 'setPriority', priority: 'front', at: 0 });
     expect(priorityReadout(front).value).toBe('the front');
     expect(priorityReadout(acted(front, { type: 'setPriority', priority: 'buildings', at: 0 })).value).toBe('under the buildings');

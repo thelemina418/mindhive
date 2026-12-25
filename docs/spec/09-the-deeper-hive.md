@@ -74,7 +74,7 @@ Propolis, building copies, sites, deployment, the build-up order, the Nectary an
 *Played.*
 
 - **A held cell's level rises without end**, raised by builders. Each level strengthens whatever happens on the cell by 16%: workers' honey there, soldiers' strike from it, wax laid on it, and a building's bees as above. Warmth goes: distance from the Heart changes nothing.
-- **The builders' priority** is one order for the hive: `Deposits`, `The front` or `Under the buildings`. Builders work on the six lowest held cells, the least first, a cell of the priority counted four levels lower than it is. The player never sends them to a single cell.
+- **The builders' priority** is one order for the hive: `Deposits`, `The front` or `Under the buildings`. Builders work on the six lowest held cells, the least first, a cell of the priority counted four levels lower than it is. A new game starts on `Under the buildings` *(the author's setting in every hive, and for the plain player the fastest of the three on Lilith; #480)*. The player never sends them to a single cell.
 - **Combs** stay as spec 04 has them, with these numbers: a level asks 5 bees, × 2.6 for each it has, and multiplies the deposit's honey by 1.3. They add no room.
 
 ## Honey
@@ -167,7 +167,7 @@ Propolis, building copies, sites, deployment, the build-up order, the Nectary an
 *Played. It replaces ADR 0023's one husk at the weakest cell; its alarm, its husks and the wax stand.*
 
 - **Alarm** rises a step for each cell the hive has come nearer her heart than it began, and falls when she takes that ground back. It moves with ground, never with the clock.
-- **Raids.** Her heart sends husks in raids, sooner and larger as her alarm rises: one husk, and one more each two steps. Each strikes a different cell of the front, the least wax first, then the nearest her heart.
+- **Raids.** Her heart sends husks in raids, larger as her alarm rises, and on most shells sooner: one husk, and more by the step, as each shell's table says. Each strikes a different cell of the front, the least wax first, then the nearest her heart, so no more come than there are cells to strike.
 - **Wax.** Chandlers lay wax on the front's cells, the least first. Every cell holds three **walls**: a wall is the wax one husk takes at her alarm now, so walls thin as she is roused. Wax costs honey as it is laid, dearer with her alarm; with no honey, none is laid.
 - **A husk that finds a wall** takes it and dies. **One that does not** takes the cell: hers again at half its full hold, its wax gone, and half its levels lost, rounded down.
 - **A cell just taken** starts with one wall.
@@ -194,8 +194,8 @@ Malphas, Buer, Halphas and Valefor are unchanged.
 ## What lasts
 
 - **Practice.** A planet's level is free levels on its building. Hours logged before a planet's building is first met count, and wait. Once met, a planet stays open in every later hive.
-- **Royal jelly** buys **Queen powers**: seven, one a lever, each level multiplying that lever by 3. A level costs 5 jelly, × 1.6 for each it has. A power is named for its building in copy: `Nursery · hatching ×9`. Facing a shell just beaten again should take about a third of the time (played: 0.42 on Samael, about a third on Gamaliel). *Played.*
-- **Fecund, Viaticum, Quickening and Temenos go.** What a hive starts with is its shell's.
+- **Royal jelly** buys **Queen powers**: seven, one a lever, each level multiplying that lever by 3. A level costs 5 jelly, × 1.6 for each it has, rounded: 5, 8, 13, 20, 33. Each is offered from the shell its building is first met on. A power is named for its building in copy: `Nursery · hatching ×9`. Facing a shell just beaten again should take about a third of the time (played: 0.42 on Samael, about a third on Gamaliel). *Played.*
+- **Fecund, Viaticum, Quickening and Temenos are gone** (#474, #480). What a hive starts with is its shell's.
 - **Virtues.** Lilith keeps **Regnum** (spec 06). Every other sphere's virtue is both of the first pair, above. The ranks and the other eight go. What Choronzon, Ghagiel and Thaumiel give is *open*.
 - **Vows** are taken only on a shell already beaten. A retake with none pays little. Each vow level not yet fulfilled on that shell pays her first bounty again, in full, once. This replaces the vows' multiplier on a bounty, a reliquary and a completion. Levels open as they do now.
 - **Kept as they are**: the bounty, reliquaries, completion, the Tree, achievements. Votum now multiplies the wax each chandler lays.
@@ -251,11 +251,20 @@ From round 3 of the prototype. All of the hive's are one set for every shell. *P
 | A husk takes | 70 wax, × 1.55 a step |
 | First bounty | 130 jelly |
 
-| Lilith's *(set by #479 to play from; her final numbers are #480's)* | Value |
+| Lilith's *(set by #480, for the author to judge by play, #481)* | Value |
 |---|---|
 | Start | 36 bees, 540 honey |
-| Raids | every 360 s, × 0.92 a step; one husk more each two steps |
-| A husk takes | 40 wax, × 1.15 a step |
+| Hold | 3,500, × 1.2 a depth; her heart × 1.25 |
+| Raids | every 90 s at every alarm; two husks more each step |
+| A husk takes | 52 wax, × 1.2 a step |
+| First bounty | 30 jelly |
+
+| Every shell's *(set by #480)* | Value |
+|---|---|
+| First bounty | 30 jelly on Lilith, × 2 a place: Propylaia 15, Gamaliel 60, Samael 120 |
+| A later defeat, no vow | the first × 0.25 for each defeat before |
+| A Queen power's level | 5 jelly, × 1.6 a level; the lever × 3 |
+| A vow's level | Adamant, her recovery × 1.4; Vigil, her alarm 2 steps higher; Ascesis, the brood × 0.65 |
 
 | Gamaliel's *(set by #482 to play from; her final numbers are #483's)* | Value |
 |---|---|
@@ -264,16 +273,16 @@ From round 3 of the prototype. All of the hive's are one set for every shell. *P
 | Raids | every 420 s, × 0.94 a step; one husk more each three steps |
 | A husk takes | 40 wax, × 1.13 a step |
 
-Past Gamaliel a shell's raids are derived from Lilith's until they are set by play (`derivedRaids` in `shells.ts`): at her own heart as large, and each husk taking as much, as Lilith's at hers, × 1.2 further apart for each place on the ladder. Samael's in the table above were played, and are not in the code.
+Past Gamaliel a shell's raids are derived until they are set by play (`derivedRaids` in `shells.ts`), from the raids #479 gave Lilith (`TUNING.raids`: every 360 s, × 0.92 a step; one husk more each two steps; 40 wax, × 1.15 a step): at her own heart as large, and each husk taking as much, as those would at Lilith's, × 1.2 further apart for each place on the ladder. Samael's in the table above were played, and are not in the code.
 
 - **Gamaliel was played on an earlier set of the hive's numbers** (round 2: hold 700, × 1.3 a depth; a husk × 1.29 a step; one husk more each three steps; first bounty 60). Hers are set again on the numbers above, to fall at about 3:00 on a first attempt: #482 set a start to judge magic and the classes by, and #483 sets the final ones.
-- **Propylaia and Lilith have not been played on these rules.** Propylaia's are #477's (spec 02, **Propylaia as played**) and Lilith's #479's, each a start to play from. Their numbers are set by the author playing them in the app (ADR 0019, as amended). Their targets stand: about 1:20 and about 3:10, in sessions of 25 minutes.
+- **Propylaia is played, and Lilith not yet.** Propylaia's numbers are #477's (spec 02, **Propylaia as played**): the author took her in 62:49 of play and kept them. Lilith's are #480's, a start for the author to play from (ADR 0019, as amended). Her target stands: about 3:10, within 2:45 to 3:30, in sessions of 25 minutes, losing three to eight cells.
 
 ## The plain player
 
 *Proposed.* The pace runner's player, each a rule a person follows without searching:
 
-- `All` of every caste, nurses alone in the training queue. Aim wide, and the beeline to a waking demon as spec 04 has it. Builders on deposits.
+- `All` of every caste, nurses alone in the training queue. Aim wide, and the beeline to a waking demon as spec 04 has it. Builders under the buildings, as a new game has them.
 - Buys the cheapest building level until none is affordable; of those at one price, the Armoury first, then the Shrine, then the Chandlery. Raises a comb when it gains honey now.
 - Takes the first ability of each pair as soon as the pollen covers it.
 - Spends jelly on the cheapest Queen power, in the order ♀, ☉, ☽, ♂, ♃, ♄, ☿.
@@ -415,6 +424,28 @@ What the build settled:
 - **Save version 40** adds the Shrine unraised and all the melissae wanted. A hive mid-attempt on Gamaliel or past her plays on where it stood, on ground that now has classes, and may raise a Shrine in its next tending. On Gamaliel each cell keeps the share of its hold it had left, against her new holds.
 
 Waits for a later ticket: Gamaliel's final numbers and the demons' classes (#483); regions for the shells after her (#489).
+
+### #480: a Queen power a lever, vows on beaten shells, and Lilith's numbers
+
+**What lasts** but for the virtues of the first pair, **Mark**, and Lilith's table above. `queen.ts` (the seven powers), `queen-readout.ts` (what a row says), `ladder.ts` (the bounty), `vows.ts` and `vow-taking.ts`, `src/ui/Tree.tsx`, `src/save/queen-migration.ts`, `reheld.ts`.
+
+- **`TUNING`**: `queen` (`price` 5, `growth` 1.6, `gives` 3), `bounty` (`base` 30, `growth` 2, `repeat` 0.25), `vows` (`recovery` 1.4, `brood` 0.65, `alarm` 2), `played.lilith`.
+- **State**: `queen`, a level a planet; `mark`, the shell marked (it was `scout`).
+- **Actions**, in tending: `buyPower {power}`, a planet; `mark {shell}`; `takeVow {vow, level}`, now only with a beaten shell marked.
+
+What the build settled:
+
+- **A power is on offer once its building is met**: five from Propylaia's fall (Lilith's Chandlery among them), the Shrine's from Gamaliel, the Dance floor's when #485 builds it. All act at once, and in every hive after.
+- **The Nursery's multiplies all the hatching**, the hive's own as well as the nurses'. **The Chandlery's multiplies the wax laid**, and a wax still costs what it did.
+- **A row** reads what the lever makes now and with the next level, from the state: `Nursery · hatching ×1 → ×3 · now 10.8/h → 32.4`. With no building yet it says so, `waits for the Armoury`.
+- **What a level pays** is in each vow's row: `pays 30 jelly`, or that it is fulfilled on her and pays nothing more. A defeat under levels all fulfilled already pays what a retake with none does.
+- **Vigil is not offered on a shell that sends no raids**, since it would cost nothing there: on Propylaia its row says so.
+- **Vows are taken for one attempt.** The swarm binds them and leaves none taken. If the hive swarms to a shell never beaten, they wait.
+- **With no beaten shell marked**, one line says how to come to a vow, from the first fall on.
+- **Lilith asks for the Armoury's power.** An armoury at its first level with none makes no headway on her: its row says her front holds.
+- **Save version 41**: what was spent on Fecund, Viaticum and Quickening is refunded, and jelly made up to what the shells beaten pay now where that is more. An attempt on Lilith goes on, each cell keeping its share of her new holds. A vow already bound stays bound. The builders' priority stays as it was.
+
+Waits for a later ticket: Gamaliel's and Samael's numbers. Seven powers make both far easier than their targets until #483 and later set them.
 
 ## Order of building
 

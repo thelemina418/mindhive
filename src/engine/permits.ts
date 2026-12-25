@@ -17,9 +17,9 @@ import { mayQueue, mayWant } from './training';
 import { mayBeeline } from './beeline';
 import { mayMove, mayRaise } from './buildings';
 import { mayRaiseComb } from './combs';
-import { mayScout, maySwarm } from './swarm';
+import { mayMark, maySwarm } from './swarm';
 import { mayBuyPower } from './queen';
-import { maySetAsideVow, mayTakeVow } from './vows';
+import { maySetAsideVow, mayTakeVow } from './vow-taking';
 import { mayArchive, mayCreate, mayIntend, mayReattune, mayRename, mayRestore } from './habits';
 import type { Action } from './action';
 import { isSheet, type GameState } from './state';
@@ -97,7 +97,7 @@ const RULES: { readonly [T in Action['type']]: Rule<T> } = {
   raiseComb: { waits: TENDING, legal: (s, a) => mayRaiseComb(s, a.cell) },
   // As Begin focus: tending, with the reports answered and closed.
   swarm: { waits: SETTLED, legal: (s) => maySwarm(s) },
-  scout: { waits: TENDING, legal: (s, a) => mayScout(s, a.shell) },
+  mark: { waits: TENDING, legal: (s, a) => mayMark(s, a.shell) },
   buyPower: { waits: TENDING, legal: (s, a) => mayBuyPower(s, a.power) },
   takeVow: { waits: TENDING, legal: (s, a) => mayTakeVow(s, a.vow, a.level) },
   setAsideVow: { waits: TENDING, legal: (s, a) => maySetAsideVow(s, a.vow) },

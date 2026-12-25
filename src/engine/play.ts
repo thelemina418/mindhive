@@ -51,7 +51,7 @@ export const stepShare = (state: GameState): number => Math.max(0, Math.min(1, s
  * steps as it and the carried remainder make, the rest carried. Time is
  * counted in whole milliseconds, so many small advances equal one large one.
  * The step the shell's heart is taken records the defeat and pays the
- * bounty; the time after it plays on (`afterFall`), on the scouted shell or
+ * bounty; the time after it plays on (`afterFall`), on the marked shell or
  * on hers.
  */
 export function play(state: GameState, seconds: number): GameState {
@@ -100,7 +100,7 @@ function playMs(state: GameState, ms: number): GameState {
   // The demons the attempt has woken: once woken, awake for the rest of it (spec 02, Demons).
   let woken = wokenOn(shell, cells, state.woken);
   // Each building as it works on the ground now, a stopped one doing nothing.
-  const read = (): Workings => workings({ shell, cells, levels, woken }, buildings, practice);
+  const read = (): Workings => workings({ shell, cells, levels, woken }, buildings, practice, state.queen);
   let works = read();
   let wax: CellWax = state.wax;
   let husks = state.husks;
@@ -246,7 +246,7 @@ function playMs(state: GameState, ms: number): GameState {
       gained = played;
       cellsTaken += taken.size;
       // A reliquary pays once an attempt: royal jelly on its first take ever, a cache of honey after.
-      const relic = takeReliquaries(shell, relics, taken, taking, ladder, state.vows);
+      const relic = takeReliquaries(shell, relics, taken, taking, ladder);
       if (relic !== null) {
         ({ taking, ladder } = relic);
         jelly = add(jelly, D(relic.jelly));

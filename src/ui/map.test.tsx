@@ -100,7 +100,7 @@ describe("Lilith's map on screen (spec 02, Drawing it)", () => {
     const root = draw(withCells({ '2,1': { yield: 4 }, '1,0': { yield: 8 } }));
     expect(inspector(root)).toEqual([]);
     await click(cellAt(root, '2,1'));
-    expect(inspector(root)).toEqual(['Deposit ×4 · Lilith’s · depth 3', 'Hold · 1\u2009174 / 1\u2009174', 'recovers · 2.9/s']);
+    expect(inspector(root)).toEqual(['Deposit ×4 · Lilith’s · depth 3', 'Hold · 6\u2009047 / 6\u2009047', 'recovers · 15.1/s']);
     await click(cellAt(root, '1,0'));
     // 36 bees, every one a worker: the ×8 cell ranks first and fills its 4 places, making 4 × 0.1 × 8 = 3.2 honey/s, and of the 20 past the ground's 16 places 14.5 crowd it at a quarter, 2.9 more. No hold row: the hive's ground isn't pushed back.
     // Beside the Heart, where no raid strikes, it has no walls. Its second line is its comb (#442).
@@ -110,7 +110,7 @@ describe("Lilith's map on screen (spec 02, Drawing it)", () => {
   it('names no deposit on a ×1 cell, and names both hearts', async () => {
     const root = draw(withCells({ '3,2': { yield: 1 } }));
     await click(cellAt(root, '3,2'));
-    expect(inspector(root)).toEqual(['Cell · Lilith’s · depth 5', 'Hold · 1\u2009306 / 1\u2009306', 'recovers · 3.2/s']);
+    expect(inspector(root)).toEqual(['Cell · Lilith’s · depth 5', 'Hold · 8\u2009709 / 8\u2009709', 'recovers · 21.7/s']);
     await click(cellAt(root, LILITH_HEART));
     // Along the ground, round the slit and out along the spine to the hook: 17 (12 straight).
     expect(inspector(root)?.[0]).toBe('Lilith’s heart · depth 17');
@@ -152,7 +152,7 @@ describe('the ledger (spec 02, Ledger and Inspector)', () => {
     // 61 bees: 24 soldiers, 37 workers; three ×1 cells take 12 in their places and 25 crowding at a quarter, (12 + 6.25) × 0.1 = 1.8 honey/s; none stand under the armoury.
     const root = draw(s);
     expect(ledger(root)).toEqual(['Honey · 12\u2009480 · +1.8/s', 'Bees · 61 · +0.1/min']);
-    expect(rowReads(root.querySelector('[aria-label="Buildings"]')).map((o) => o?.split(' · ').slice(0, 2).join(' · '))).toEqual(['Workers · 37', 'Nurses · 0', 'Builders · 0', 'Priority · deposits', 'Soldiers · 24', 'Chandlers · 0']);
+    expect(rowReads(root.querySelector('[aria-label="Buildings"]')).map((o) => o?.split(' · ').slice(0, 2).join(' · '))).toEqual(['Workers · 37', 'Nurses · 0', 'Builders · 0', 'Priority · under the buildings', 'Soldiers · 24', 'Chandlers · 0']);
   });
 
   it('reads the front’s word beside the Front group’s caption (#368)', () => {
@@ -222,7 +222,7 @@ describe('the contest (DESIGN.md, the map)', () => {
   });
 
   it('draws the hold’s trace alone on a cell short of its hold that nothing strikes, as long as the hold left', () => {
-    const half = draw(withBrood(withCells({ '2,0': { hold: D(556.5) } }), 0));
+    const half = draw(withBrood(withCells({ '2,0': { hold: D(2520) } }), 0));
     const t = traces(half, '2,0')!;
     expect(t.getAttribute('data-hold')).toBe('0.5');
     expect(t.querySelectorAll('.trace')).toHaveLength(1);
@@ -233,13 +233,13 @@ describe('the contest (DESIGN.md, the map)', () => {
     expect(traces(half, '3,-1')).toBeNull();
   });
 
-  it('passes over a cell the soldiers cannot beat under Adamant II, the ground recovering ×1.5² (spec 06, Vows)', () => {
-    // As above, each cell recovering × 1.5², 6.2/s: 1,1 and 2,-1 8.64 against 6.2; 0,2's 4.32
+  it('passes over a cell the soldiers cannot beat under Adamant II, the ground recovering ×1.4² (spec 06, Vows)', () => {
+    // As above, each cell recovering × 1.4², 5.4/s: 1,1 and 2,-1 8.64 against 5.4; 0,2's 4.32
     // no longer beats it, and it is passed over: no trace, no time.
     const root = draw({ ...withBrood(initialState(11), 400), vows: { adamant: 2 } });
     // The 12 soldiers it left over crowd 1,1's edges at a quarter: 12 × 0.27 = 3.24 more.
-    expect(Number(traces(root, '1,1')!.getAttribute('data-recovery'))).toBeCloseTo((0.0025 * propylaiaHold(2) * 1.5 ** 2) / (8.64 + 3.24), 3);
-    expect(Number(traces(root, '2,-1')!.getAttribute('data-recovery'))).toBeCloseTo((0.0025 * propylaiaHold(2) * 1.5 ** 2) / 8.64, 3);
+    expect(Number(traces(root, '1,1')!.getAttribute('data-recovery'))).toBeCloseTo((0.0025 * propylaiaHold(2) * 1.4 ** 2) / (8.64 + 3.24), 3);
+    expect(Number(traces(root, '2,-1')!.getAttribute('data-recovery'))).toBeCloseTo((0.0025 * propylaiaHold(2) * 1.4 ** 2) / 8.64, 3);
     expect(traces(root, '0,2')).toBeNull();
     expect(written(root, '0,2')).toBeNull();
   });

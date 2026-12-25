@@ -37,9 +37,9 @@ describe('version 37 of the save: the hive started afresh on the seven levers (s
     expect(before.vows).toEqual({ adamant: 1 });
   });
 
-  it('keeps planet time, habits, intentions, history, settings, the ladder with its vows, and the jelly and powers exactly', () => {
+  it('keeps planet time, habits, intentions, history, settings, and the ladder with its vows exactly', () => {
     const loaded = load() as unknown as Record<string, unknown>;
-    for (const field of ['credited', 'planetTime', 'habits', 'habitCount', 'history', 'intentions', 'plan', 'ladder', 'jelly', 'queen', 'nextVows', 'scout', 'attuning', 'heldSinceSwarm', 'deeds', 'carried', 'carriedDeeds', 'openingSeen', 'mute', 'sheet', 'overrun', 'banked', 'clock']) {
+    for (const field of ['credited', 'planetTime', 'habits', 'habitCount', 'history', 'intentions', 'plan', 'ladder', 'nextVows', 'attuning', 'heldSinceSwarm', 'deeds', 'carried', 'carriedDeeds', 'openingSeen', 'mute', 'sheet', 'overrun', 'banked', 'clock']) {
       expect(loaded[field], field).toEqual(before[field]);
     }
     expect(PLANETS.map((p) => planetLevel(load().planetTime[p] ?? 0, p)).every((level) => level > 0)).toBe(true);
@@ -58,9 +58,9 @@ describe('version 37 of the save: the hive started afresh on the seven levers (s
     expect(loaded.levels).toEqual({});
     expect(loaded.combs).toEqual({});
     expect(loaded.buildings).toEqual(initialState().buildings);
-    // Fecund and Viaticum at 1: 12 × 1.5 bees, every one a worker, and 160 + 500 honey.
-    expect(bees(loaded)).toEqual({ total: 18, workers: 18, nurses: 0, builders: 0, soldiers: 0, chandlers: 0, melissae: 0 });
-    expect(loaded.honey).toEqual(D(660));
+    // Every bee a worker; Fecund and Viaticum, which began it on more, are gone (version 41).
+    expect(bees(loaded)).toEqual({ total: 12, workers: 12, nurses: 0, builders: 0, soldiers: 0, chandlers: 0, melissae: 0 });
+    expect(loaded.honey).toEqual(D(160));
     expect(loaded.hive).toMatchObject({ played: 0, cellsTaken: 0 });
   });
 

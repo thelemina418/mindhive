@@ -83,6 +83,16 @@ const READS_OLD_WARMTH = new Set(['src/save/migrations.ts', 'src/save/cells-migr
  */
 const READS_OLD_SCAFFOLDS = new Set(['src/save/migrations.ts', 'src/save/wax-migration.ts', 'src/save/wax-save.test.ts', 'src/save/cells-save.test.ts', 'src/words.test.ts']);
 
+/**
+ * Files that read a save from before #480 gave each lever a Queen power, so
+ * name the three it had: the migrations, the tests of those saves, the pace
+ * pins that wait to be re-recorded, and this test.
+ */
+const READS_OLD_POWERS = new Set(['src/save/migrations.ts', 'src/save/queen-migration.ts', 'src/save/queen-save.test.ts', 'src/save/cut-save.test.ts', 'src/save/lever-save.test.ts', 'src/save/tended-hive-save.test.ts', 'src/pace/run.pace.test.ts', 'src/words.test.ts']);
+
+/** The Queen powers #480 took out (spec 09, What lasts), whole words in any case. */
+const OLD_POWERS = /^(fecund|viaticum|quickening)$/i;
+
 /** Scaffolds, which #479 took out (spec 09, Push back), whole words in any case. */
 const OLD_SCAFFOLDS = /^(scaffolds?|scaffolded|scaffolding)$/i;
 
@@ -206,6 +216,18 @@ describe('no word of what the levers replaced (#475: propolis, deployment, the s
 
   it('finds them, split from camelCase', () => {
     expect(words("propolisLeft(state); hive.deployed; 'Foragers'; stingerRate; crafted; employed").filter((w) => OLD_BUYS.test(w))).toEqual(['propolis', 'deployed', 'Foragers', 'stinger']);
+  });
+});
+
+describe('no word of the Queen powers a lever each replaced (#480: Fecund, Viaticum, Quickening)', () => {
+  it('in any source file, string, identifier or comment', () => {
+    const files = [...sources('src'), ...sources('scripts'), 'index.html'].filter((f) => !READS_OLD_POWERS.has(f));
+    const offending = files.flatMap((f) => words(readFileSync(join(ROOT, f), 'utf8')).filter((w) => OLD_POWERS.test(w)).map((w) => `${f}: ${w}`));
+    expect(offending).toEqual([]);
+  });
+
+  it('finds them, split from camelCase', () => {
+    expect(words("queen.fecund; 'Viaticum'; quickeningRate; quicken").filter((w) => OLD_POWERS.test(w))).toEqual(['fecund', 'Viaticum', 'quickening']);
   });
 });
 

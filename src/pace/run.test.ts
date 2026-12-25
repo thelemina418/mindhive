@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { acted, focusing, hiddenAt } from '../engine/cadence.test-helper';
 import { advanceTo, BUILDING_KINDS, initialState, DEFAULT_ORDERS, depthOf, isSession, shellOf, type GameState } from '../engine/engine';
-import { broodOf, lastCell, unscouted } from '../engine/ground.test-helper';
+import { broodOf, lastCell, unmarked } from '../engine/ground.test-helper';
 import { bought, saved } from '../engine/saved.test-helper';
 import { D } from '../engine/num';
 import { findGaps, stretches, type Point } from './gaps';
@@ -68,13 +68,19 @@ describe('the plain player’s way back to tending', () => {
 });
 
 describe('the plain player builds (spec 09, The plain player)', () => {
-  const report = runPace(2.5, initialState(0, 'lilith'));
+  // With no Queen power, Lilith's front gives the lodge no free cell for some three hours.
+  const report = runPace(3.4, initialState(0, 'lilith'));
 
   it('keeps default orders but for the training queue, the nurses alone in it, and raises every building', () => {
     expect(report.state.orders).toEqual({ ...DEFAULT_ORDERS, queue: ['nurses'] });
     for (const kind of BUILDING_KINDS.filter((k) => k !== 'shrine')) expect(report.state.buildings[kind].level, kind).toBeGreaterThan(0);
     // The Shrine is met on Gamaliel.
     expect(report.state.buildings.shrine.level).toBe(0);
+  });
+
+  it('plays sessions of the length asked', () => {
+    const short = runPace(1, initialState(0), undefined, 25);
+    expect(short.state.history.filter(isSession).map((e) => e.credited)).toEqual([1500, 1500, 1500]);
   });
 
   it('times its first deposit taken against the first session', () => {
@@ -138,14 +144,14 @@ describe('the plain player climbs the ladder (spec 06, Pace runner)', () => {
   const report = runPace(1, lastCell());
   const [lilith, gamaliel] = report.attempts;
 
-  it('swarms by itself the moment Lilith falls and attempts the next shell up, with no vows and nothing scouted by hand', () => {
+  it('swarms by itself the moment Lilith falls and attempts the next shell up, with no vows and nothing marked by hand', () => {
     const fell = report.reached.find((m) => m.id === 'lilith-falls')!.hours;
     expect(fell * 3600).toBeLessThan(5);
     expect(report.attempts.map((a) => a.shell)).toEqual(['lilith', 'gamaliel']);
     expect(lilith!.to * 3600).toBeLessThan(5);
     expect(gamaliel!.from).toBe(lilith!.to);
     expect(report.state.ladder.shell).toBe('gamaliel');
-    expect(report.state.scout).toBe('highest');
+    expect(report.state.mark).toBe('highest');
     expect(report.state.vows).toEqual({});
     expect(report.state.ladder.defeats.map((d) => d.shell)).toEqual(['lilith']);
     expect(report.state.ladder.completions).toEqual([]);
@@ -157,15 +163,16 @@ describe('the plain player climbs the ladder (spec 06, Pace runner)', () => {
   });
 
   it('reports the royal jelly of each attempt: Lilith’s bounty, and nothing over time after it', () => {
-    expect(lilith!.bounty).toBe(10);
+    expect(lilith!.bounty).toBe(30);
     expect(lilith!.reliquaries).toBe(0);
     expect(gamaliel!.bounty).toBe(0);
   });
 
   it('spends the jelly on the cheapest Queen power it can afford in the first tending after, on Gamaliel', () => {
-    // 10 jelly: Fecund and Viaticum at 5 each (in the panel's order), then nothing.
-    expect(gamaliel!.powers).toEqual(['fecund', 'viaticum']);
-    expect(report.state.queen).toEqual({ fecund: 1, viaticum: 1, quickening: 0 });
+    // Lilith's 30 jelly and three of Gamaliel's reliquaries' 6 each: a first level of each of the six powers on offer, at 5 each (in its own order), then two at 8.
+    expect(gamaliel!.reliquaries).toBe(18);
+    expect(gamaliel!.powers).toEqual(['Venus', 'Sun', 'Moon', 'Mars', 'Jupiter', 'Saturn', 'Venus', 'Sun']);
+    expect(report.state.queen).toEqual({ Venus: 2, Sun: 2, Moon: 1, Mars: 1, Jupiter: 1, Saturn: 1, Mercury: 0 });
   });
 
   it('times each attempt’s milestones from the attempt’s own start', () => {
@@ -181,8 +188,8 @@ describe('the plain player climbs the ladder (spec 06, Pace runner)', () => {
 });
 
 describe('the pace runner counts ground events toward flat stretches (spec 05, Pace runner)', () => {
-  // Nothing scouted: the hive stays on Propylaia at her fall, so the run ends on the ground it counted.
-  const report = runPace(2.5, unscouted(grown()), 'propylaia');
+  // Nothing marked: the hive stays on Propylaia at her fall, so the run ends on the ground it counted.
+  const report = runPace(2.5, unmarked(grown()), 'propylaia');
   const named = (label: string) => report.events.filter((e) => e.label === label);
 
   it('counts every deposit taken, not only the first', () => {

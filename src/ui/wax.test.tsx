@@ -74,9 +74,9 @@ describe('her alarm in the Front group (spec 09, Push back)', () => {
     const app = play();
     expect(sectionHeads(app.root)).toEqual(['Bees', 'Honey', 'Buildings', 'Front · Holding']);
     expect(rowReads(app.root.querySelector('[aria-label="Front"]')).map((l) => l?.split(' · ')[0])).toEqual(['Aim', 'Alarm']);
-    // A new game: alarm 0, her next raid in 360 s, one husk taking 40 wax.
-    expect(alarmRow(app.root)!.getAttribute('aria-label')).toBe('Alarm · 0 · next raid in 360 s · 1 husk, 40 wax each · the next step brings 1 husk every 332 s, 46 wax each');
-    expect([...alarmRow(app.root)!.querySelectorAll(':scope > :not(.mark)')].map((e) => text(e))).toEqual(['Alarm', 'raid 360 s · 1 husk, 40 wax', '0']);
+    // A new game: alarm 0, her next raid in 90 s, one husk taking 52 wax; no more than one while no cell past the Heart's ring is held.
+    expect(alarmRow(app.root)!.getAttribute('aria-label')).toBe('Alarm · 0 · next raid in 90 s · 1 husk, 52 wax each · the next step brings 1 husk every 90 s, 62 wax each');
+    expect([...alarmRow(app.root)!.querySelectorAll(':scope > :not(.mark)')].map((e) => text(e))).toEqual(['Alarm', 'raid 90 s · 1 husk, 52 wax', '0']);
     // No cell's walls are listed in the panel: each is that cell's reading, in the Inspector and on the map.
     expect(app.root.querySelector('.panel .front-walls, .panel [data-walls]')).toBeNull();
     expect(inspectorLines(play(walled()).host.state.value, '3,-1')).toContain('Walls · 3/3');
@@ -208,8 +208,9 @@ describe('push back on the map (spec 09, Push back)', () => {
     expect(along()).toBeCloseTo(quarter * 3, 2);
     app.host.dispatch({ type: 'resume', at: 15_750 });
     // It is drawn all the way to its cell in the step it lands, then gone.
+    // Her raid is of several, each its own way: this one is followed.
     let last = along();
-    while (husk()) {
+    while (husk() && dart() === sent) {
       expect(along()).toBeGreaterThanOrEqual(last);
       last = along();
       app.pass(100);

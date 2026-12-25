@@ -34,7 +34,7 @@ const wasFull = (depth: number): number => 17000 * 0.05572 * 1.125 ** depth;
 describe('version 40 of the save: magic, and Gamaliel’s own numbers (spec 09, The two arms; #482)', () => {
   it('is a real version 39 save of an attempt on Gamaliel', () => {
     expect(JSON.parse(TEXT).version).toBe(39);
-    expect(SAVE_VERSION).toBe(40);
+    expect(SAVE_VERSION).toBeGreaterThanOrEqual(40);
     expect(before.ladder.shell).toBe('gamaliel');
     expect('shrine' in before.buildings).toBe(false);
     expect(before.husks.flying).toHaveLength(5);
@@ -93,8 +93,9 @@ describe('version 40 of the save: magic, and Gamaliel’s own numbers (spec 09, 
 
   it('keeps all the rest exactly: the honey, the bees, the wax, the levels, the combs and all real time', () => {
     const s = load() as unknown as Record<string, any>;
-    for (const field of Object.keys(before)) if (!['map', 'husks', 'orders', 'buildings', 'hive', 'session', 'report'].includes(field)) expect(s[field], field).toEqual(before[field]);
-    expect(Object.keys(s).sort()).toEqual(Object.keys(before).sort());
+    for (const field of Object.keys(before)) if (!['queen', 'jelly', 'scout', 'map', 'husks', 'orders', 'buildings', 'hive', 'session', 'report'].includes(field)) expect(s[field], field).toEqual(before[field]);
+    // Version 41 marks the shell version 39 scouted.
+    expect(Object.keys(s).sort()).toEqual([...Object.keys(before).filter((k) => k !== 'scout'), 'mark'].sort());
     for (const field of ['brood', 'carry', 'played', 'cellsTaken', 'cellsLost', 'changes', 'fellAt']) expect(s.hive[field], field).toEqual(before.hive[field]);
     expect({ ...s.session, from: null }).toEqual({ ...before.session, from: null });
     expect(s.session.from.tally.trained).toEqual({ ...before.session.from.tally.trained, melissae: 0 });

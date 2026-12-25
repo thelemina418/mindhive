@@ -231,18 +231,18 @@ describe('places and the builders’ priority in the panel (spec 09, Cells)', ()
     const app = playing(working());
     const choice = () => entry(app, 'lodge').querySelector('.choice')!;
     const pressed = () => [...choice().querySelectorAll('button')].map((b) => [textOf(b), b.getAttribute('aria-pressed')]);
-    expect(choice().getAttribute('aria-label')).toBe('Priority · deposits');
-    expect(pressed()).toEqual([['deposits', 'true'], ['front', 'false'], ['buildings', 'false']]);
-    choice().querySelectorAll('button')[2]!.click();
-    app.pass(16);
-    expect(app.host.state.value.orders.priority).toBe('buildings');
     expect(choice().getAttribute('aria-label')).toBe('Priority · under the buildings');
     expect(pressed()).toEqual([['deposits', 'false'], ['front', 'false'], ['buildings', 'true']]);
+    choice().querySelectorAll('button')[0]!.click();
+    app.pass(16);
+    expect(app.host.state.value.orders.priority).toBe('deposits');
+    expect(choice().getAttribute('aria-label')).toBe('Priority · deposits');
+    expect(pressed()).toEqual([['deposits', 'true'], ['front', 'false'], ['buildings', 'false']]);
   });
 
   it('reads the priority in a session as the one word set', () => {
     const app = inFocus(working());
     const choice = entry(app, 'lodge').querySelector('.choice')!;
-    expect([textOf(choice), choice.getAttribute('aria-label')]).toEqual(['deposits', 'Priority · deposits']);
+    expect([textOf(choice), choice.getAttribute('aria-label')]).toEqual(['buildings', 'Priority · under the buildings']);
   });
 });

@@ -135,7 +135,7 @@ describe('the first screen (spec 03, Disclosure)', () => {
     // The honey whole, and a row for the one yield Propylaia's ground has, no deposit of it held: no comb, so no control.
     expect(groups[1]!.querySelector('.honey-bar')?.getAttribute('aria-label')).toBe('Honey · 2.1/s · kept 2.1/s · with every place taken 1.6/s · 20 crowding');
     expect([...groups[1]!.querySelectorAll('.lever-row')].map((r) => r.textContent)).toEqual(['Deposits ×4 · none held']);
-    expect(groups.flatMap((g) => rowReads(g))).toEqual(['Workers · 36 · 16 places · 20 crowding', 'Nurses · 0 · room 0 · wanted All', 'Builders · 0 · room 0 · wanted All', 'Priority · deposits', 'Soldiers · 0 · room 0 · wanted All', 'Aim · wide · nothing to strike']);
+    expect(groups.flatMap((g) => rowReads(g))).toEqual(['Workers · 36 · 16 places · 20 crowding', 'Nurses · 0 · room 0 · wanted All', 'Builders · 0 · room 0 · wanted All', 'Priority · under the buildings', 'Soldiers · 0 · room 0 · wanted All', 'Aim · wide · nothing to strike']);
     const price = leverReadout(seen()).map((r) => `${fmt(r.price)} honey`);
     const caste = (c: string) => [`Add the ${c} to the training queue`, `Take the ${c} out of the training queue`];
     const wanted = (c: string, name: string) => [`All the ${c} there is room for`, `${name} wanted`, `Want fewer ${c}`, `Want more ${c}`];

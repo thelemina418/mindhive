@@ -7833,3 +7833,81 @@ On the ladder Gamaliel falls at 7:11:37, where she fell at 8:20:00, and Samael a
 - **#483 and #489**: Samael takes longer by an hour and a quarter and flickers 95 cells. What changed there is a Guarded heart, the Shrine to pay for, and an hour less of practice behind the hive that arrives. The holds and raids are still the derived ones.
 - **#485**: the panel's five trained castes fill 1280×800 on Gamaliel, so the Dance floor's rows will not fit there as the rows are now.
 - **#480**: a Queen power's `after` reads the shell the hive would swarm to on her fall, not one swarmed to by hand. It did before this ticket.
+
+### #480 A Queen power for each lever, vows on beaten shells, and Lilith's numbers
+
+**Built** (spec 09, **What is built**, has the rules as they stand)
+- **Seven Queen powers**, one a lever, each level ×3 (`queen.ts`, `queen-readout.ts`, `TUNING.queen`): 5 jelly, then 8, 13, 20. Fecund, Viaticum and Quickening are out, with a guard on their names in `src/words.test.ts`.
+- **The bounty** (`TUNING.bounty`): 30 × 2 a place, ×0.25 on a later defeat. Propylaia pays 15, which buys three first levels of the five powers then on offer; she paid 6.
+- **Vows only on a shell already beaten** (`vow-taking.ts`). Each level not yet fulfilled on her pays her first bounty in full, once; the vows' multipliers are gone.
+- **Marking** where it was scouting: action, state, copy and save.
+- **Save version 41** (`queen-migration.ts`), tested on a save written by version 40, on ones holding the three old powers, on a bound vow and on a scouted shell.
+- **A new game's builders raise the cells under the buildings first** (`DEFAULT_ORDERS.priority`), where it was the deposits. A save keeps its own.
+- **`npm run pace -- --minutes N`** plays sessions of that length; 50 without it.
+
+**Lilith's numbers** (`TUNING.played.lilith`)
+- **Hold** 3,500 × 1.2 a depth, her heart ×1.25, where it was 1,000 × 1.055 and ×1.5. Three powers at ×3 took the old ones in an hour. The steep growth is there so that no choice of powers runs away with her: on a flat one, honey and hatching first took her in half the time of the rest.
+- **Raids** every 90 s at every alarm, two husks more each step and never more than the cells they may strike, each taking 52 wax, ×1.2 a step. Before, a raid each six minutes made the Chandlery worth ground and hardly time.
+- **Vows**: Adamant ×1.4 (was 1.5), Vigil 2 steps (3), Ascesis ×0.65 (0.75).
+
+**Improvised**
+- **☿'s power is not on offer** until its lever is built (#485), ☽'s waits for Gamaliel.
+- **♀'s power multiplies the hive's own hatching too**, or with no nurse it would do nothing.
+- **Vigil is not offered on Propylaia**, who sends no raids: it would be a bounty for nothing.
+- **Vows taken are spent by the swarm that binds them.** They used to stay taken; a level now pays once a shell.
+- **The alarm's row counts no more husks than there are cells to strike.** It promised raids that could not come.
+- **An old attempt on Lilith** keeps the share of its hold each cell of hers had left, on her new holds.
+- **`TUNING.raids` keeps #479's numbers** as the base for the shells past Gamaliel, so Samael's raids do not move with Lilith's.
+
+**The plain player and one who never queues.** The second keeps every caste at `All`, uses no queue, and is otherwise the same. Lilith's own time, from Propylaia's fall in the same run; her map is fixed, so seeds 0, 3 and 11 are the same to the second.
+
+| Sessions | Plain | Lost | No queue | Lost |
+|---|---|---|---|---|
+| 25 minutes, breathers | 2:59:06 | 6 | 2:59:36 | 7 |
+| 25 minutes, none | 3:26:38 | 1 | 3:27:24 | 1 |
+| 50 minutes, breathers | 2:59:32 | 0 | 2:58:11 | 0 |
+| 50 minutes, none | 3:43:28 | 3 | 3:43:21 | 3 |
+
+Wax takes 4% to 8% of the honey. No stretch of 25 minutes passes with nothing to raise and nothing gained. With no chandlery she falls at 3:24:06 with 351 cells lost.
+
+**What the first 15 jelly buys** (plain, 25 minutes, breathers): ♂ ♀ ♃ 3:05:50, ♀ ☉ ♂ 3:16:56 (2:59:06 when the first reliquary's jelly buys a fourth), ♂ ♄ ☉ 3:51:19, ♀ ♃ ♄ 5:03:21, ♃ ♄ ☉ 5:04:28, none 8:15:11. The Armoury's is the one she asks for.
+
+**The scripted players** (`lilith-played.pace.test.ts`: 36 bees, ♀ ☉ ♂ at level 1, 25-minute sessions, no breathers). Both `todo`s are tests now.
+
+| Player | Falls | Cells lost | Of the honey, wax |
+|---|---|---|---|
+| Reference | 3:29:13 | 5 | 5.6% |
+| No chandlery | 5:29:24 | 394 | 0% |
+| Tends once | stands after 16 sessions | 52, never the Heart | 0% |
+| Adamant I | 4:08:03 | 3 | 3.6% |
+| Vigil I | 4:08:40 | 49 | 7.0% |
+| Ascesis I | 4:14:38 | 26 | 7.1% |
+
+**Retakes**, with only a first run's jelly spent (25 minutes, breathers): Propylaia 27:12 of 1:10:54, and 25:53 with no queue; Lilith 1:01:46 of 2:59:06. Under a first vow Propylaia takes 30:07 (Adamant) or 27:30 (Ascesis).
+
+**The new default priority**, plain player, before → after, on these numbers
+
+| | Propylaia | Lilith's own | Lost on Lilith |
+|---|---|---|---|
+| 25 minutes, breathers | 1:06:39 → 1:10:54 | 3:13:59 → 2:59:06 | 12 → 6 |
+| 25 minutes, none | 1:21:43 → 1:20:19 | 3:56:46 → 3:26:38 | 7 → 1 |
+| 50 minutes, breathers | 1:27:32 → 1:20:23 | 3:32:28 → 2:59:32 | 18 → 0 |
+
+Propylaia's numbers are untouched: with the deposits set, her report is the same line for line on seeds 0, 3 and 7, but for her bounty and the names of the powers.
+
+**Pace** (`npm run pace -- --hours 6`, seed 0, 50-minute sessions, before → after). No pin is re-recorded.
+
+| Shell | Falls at | Its own | From the imported start |
+|---|---|---|---|
+| Propylaia | 1:27:32 → **1:20:23** | the same | 1:20:01 → **1:17:13** |
+| Lilith | 3:56:21 → **4:19:55** | 2:28:49 → 2:59:32 | 3:42:59 → **4:04:10** |
+| Gamaliel | 7:11:37 → **5:43:20** | 3:15:16 → 1:23:25 | 5:32:22 → **4:41:59** |
+| Samael | 11:52:26 → **5:57:39** | 4:40:49 → 0:14:19 | 8:20:00 → **5:04:45** |
+
+**Found, for the tickets after**
+- **#481**: a hive that comes to Lilith and does not buy the Armoury's power stands at her first ring. The row says so; whether that is choice enough is the author's to say.
+- **#481**: an hour left untended early on Lilith lays 68% of its honey as wax and still loses 4 cells. Tended, it is 5%.
+- **#481**: in 25-minute sessions the plain player takes six cells and loses them back within ten minutes, all beside the first ring. The flicker check calls that a miss.
+- **#483**: Gamaliel holds less than Lilith at every depth, and falls in 0:40:59 in 25-minute sessions. The check that each shell holds harder than the last leaves that pair out until then, as a `todo` in `shells.test.ts`.
+- **After #483**: Samael falls in a quarter of an hour, and so do the two after her in 25-minute sessions. In 50-minute ones the hive takes no ground on A'arab Zaraq in its first 40 minutes.
+- **A shell marked by hand stays marked after she falls**, so after a retake the hive swarms to a fresh one of her until the mark is moved.

@@ -49,7 +49,9 @@ describe('the front’s word (spec 02, Drawing it)', () => {
   const gained = () => advance(army(crafted({ '2,-1': { hold: D(1) } }, 300)), 1, 'focus');
 
   it('reads Advancing for 10 minutes after ground is gained, then Stalled with nothing else changing hands', () => {
-    const s = gained();
+    // Her next raid put off, since she sends one each 90 s.
+    const taken = gained();
+    const s = { ...taken, husks: { ...taken.husks, next: 1e6 } };
     expect(held(s)).toContain('2,-1');
     expect(frontWord(s)).toBe('Advancing');
     // A shell of unbreakable holds keeps anything else from changing hands.

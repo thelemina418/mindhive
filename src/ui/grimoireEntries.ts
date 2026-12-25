@@ -232,7 +232,7 @@ export const ENTRIES: Readonly<Record<Concept, Entry>> = {
   Bounty: {
     title: 'Bounty',
     body: [
-      `The royal jelly a shell pays the moment its heart is taken: ${Math.round(TUNING.bounty.base / TUNING.bounty.growth)} for Propylaia, ${TUNING.bounty.base} for Lilith, and ×${TUNING.bounty.growth} for each shell after her on the ladder. Each later defeat of the same shell pays ×${TUNING.bounty.repeat} the one before.`,
+      `The royal jelly a shell pays the moment its heart is taken: ${Math.round(TUNING.bounty.base / TUNING.bounty.growth)} for Propylaia, ${TUNING.bounty.base} for Lilith, and ×${TUNING.bounty.growth} for each shell after her on the ladder. Each later defeat of the same shell pays ×${TUNING.bounty.repeat} the one before, unless it fulfils a vow.`,
     ],
   },
   Reliquary: {
@@ -244,37 +244,37 @@ export const ENTRIES: Readonly<Record<Concept, Entry>> = {
   Completion: {
     title: 'Completion',
     body: [
-      'With no shell scouted when her heart falls, the hive stays and plays on: her husks stop, and the hive goes on taking her cells. Taking every one is her completion.',
+      'With no shell marked when her heart falls, the hive stays and plays on: her husks stop, and the hive goes on taking her cells. Taking every one is her completion.',
       `A shell's first completion pays ×${TUNING.completion.jelly} her first bounty in royal jelly; a later one pays nothing.`,
     ],
   },
   Swarm: {
     title: 'Swarm',
     body: [
-      'The hive leaving its shell for the scouted shell. When a heart falls with a shell scouted, it swarms by itself at that moment, mid-session if need be. Once any shell has fallen you may swarm by hand in tending, even from one still standing, which pays no bounty.',
+      'The hive leaving its shell for the marked shell. When a heart falls with a shell marked, it swarms by itself at that moment, mid-session if need be. Once any shell has fallen you may swarm by hand in tending, even from one still standing, which pays no bounty.',
       'Honey, buildings, combs and ground are left behind. Royal jelly, habits and planet time go with the hive.',
     ],
   },
-  Scout: {
-    title: 'Scout',
-    body: ['The shell the next swarm goes to, set on the Tree in any tending. Unless you scout another or none, it is the highest open shell, so a first defeat leads on to the shell it opens. With none scouted the hive stays when a heart falls. The Swarm line at the foot of the panel always says where it goes.'],
+  Mark: {
+    title: 'Mark',
+    body: ['The shell the next swarm goes to, set on the Tree in any tending. Unless you mark another or none, it is the highest open shell, so a first defeat leads on to the shell it opens. With none marked the hive stays when a heart falls. The Swarm line at the foot of the panel always says where it goes.'],
   },
   Ladder: {
     title: 'Ladder',
-    body: ['The order in which shells open, drawn on the Tree as the Tree of Life, each shell on the sphere she is averse to. Each holds harder than the last. Propylaia, the first, is open from the start; every other shell opens on the first fall of the one before it, never on royal jelly; any shell already defeated may be scouted again.'],
+    body: ['The order in which shells open, drawn on the Tree as the Tree of Life, each shell on the sphere she is averse to. Each holds harder than the last. Propylaia, the first, is open from the start; every other shell opens on the first fall of the one before it, never on royal jelly; any shell already defeated may be marked again.'],
   },
   'Queen power': {
     title: 'Queen power',
     body: [
-      'A permanent gift to the hive, bought with royal jelly in any tending on the Tree. Each level costs more than the last; the swarm never clears it.',
-      'Quickening speeds the hatching at once. Fecund starts the brood larger and Viaticum starts the attempt with honey, from the next attempt. The first level of each costs the same.',
+      `A permanent gift to the hive, one a building, bought with royal jelly in any tending on the Tree. Each level multiplies by ${TUNING.queen.gives} what that building’s bees do, at once and in every hive after; the swarm never clears it.`,
+      `The first level costs ${TUNING.queen.price} royal jelly, and each after ×${TUNING.queen.growth} the last. A building’s power is offered once a shell has let you raise it.`,
     ],
   },
   Vow: {
     title: 'Vow',
     body: [
-      `A hardship you bind the next attempt to, taken on the Tree once two shells have fallen, at a level from I to III. Each level multiplies the bounty, a reliquary's jelly and a completion's ×${TUNING.vows.bounty}, across every vow. A level opens once a shell falls under the one below.`,
-      `Each level is one more step: Adamant, the shell’s ground recovers ×${TUNING.vows.recovery}; Vigil, her alarm starts ${TUNING.vows.alarm} steps higher; Ascesis, the brood ×${TUNING.vows.brood}.`,
+      `A hardship you bind the next attempt to, taken on the Tree while a shell already beaten is marked, at a level from I to III. Each level not yet fulfilled on her pays her first bounty again, in full, once. A level opens once a shell falls under the one below.`,
+      `Each level is one more step: Adamant, the shell’s ground recovers ×${TUNING.vows.recovery}; Vigil, her alarm starts ${TUNING.vows.alarm} steps higher, where she sends raids; Ascesis, the brood ×${TUNING.vows.brood}.`,
     ],
   },
   Achievement: {

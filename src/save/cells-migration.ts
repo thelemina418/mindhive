@@ -23,9 +23,10 @@ function rescaled(cell: unknown): unknown {
 /**
  * A version 37 state at version 38. Every cell keeps its level and the share
  * of the next that was built, and every comb its level, though it asks and
- * gives by the new numbers; the builders' priority is a new game's, the
- * deposits; and the entry on warmth, read or not, is gone. Nothing else is
- * touched: the hive plays on where it stood.
+ * gives by the new numbers; the builders' priority is the
+ * deposits, version 38's default, as the old saves played; and the entry on
+ * warmth, read or not, is gone. Nothing else is touched: the hive plays on
+ * where it stood.
  */
 export function withCells(state: unknown): unknown {
   if (!isPlain(state)) return state;

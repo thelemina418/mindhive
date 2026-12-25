@@ -133,10 +133,13 @@ export const TUNING = {
    * her Malphas ×3: the armoury alone is held at its one edge for most of two hours, and
    * the four buildings together do (#477). An attempt on her starts with 36 bees and the honey for all four
    * first levels, or for two of one. She rolls no deposit but her two fixed
-   * ones, and sends no raids. Lilith holds 1,000 × 1.055 a depth, her
-   * heart ×1.5, her deposits fixed on her formation (spec 06, Lilith, as
-   * played), and an attempt on her starts with as much as Propylaia's: four
-   * of the five first levels. Gamaliel holds 1,000 × 1.06 a depth, her heart
+   * ones, and sends no raids. Lilith (#480) holds 3,500 × 1.2 a depth, her
+   * heart ×1.25: beyond an armoury with no Queen power, and steep enough that
+   * no choice of powers bought first runs far ahead of another. Her deposits
+   * are fixed on her formation (spec 06, Lilith, as played), an attempt on
+   * her starts with as much as Propylaia's, four of the five first levels,
+   * and her raids are her own: one each 90 s at every alarm, two husks more a
+   * step, so her raids ask more wax the more of her is held. Gamaliel holds 1,000 × 1.06 a depth, her heart
    * ×1.5, rolls her deposits, and is given raids of her own, since her heart
    * lies further off and her front is wider: they grow by a husk each 3
    * steps, not 2. An attempt on her starts with the honey for a building on
@@ -145,15 +148,16 @@ export const TUNING = {
    */
   played: {
     propylaia: { holds: { base: 990, growth: 1.055, heart: 1.5, malphas: 3 }, deposits: { x8: 0, x4: 0 }, start: { bees: 36, honey: 540 }, raids: null, prices: 1 / 1.75 },
-    lilith: { holds: { base: 1000, growth: 1.055, heart: 1.5 }, deposits: { x8: 0, x4: 0 }, start: { bees: 36, honey: 540 } },
+    lilith: { holds: { base: 3500, growth: 1.2, heart: 1.25 }, deposits: { x8: 0, x4: 0 }, start: { bees: 36, honey: 540 }, raids: { every: 90, quicken: 1, more: 0.5, fly: 2, takes: 52, harder: 1.2, back: 0.5 } },
     gamaliel: { holds: { base: 1000, growth: 1.06, heart: 1.5 }, deposits: { x8: 0.05, x4: 0.13 }, start: { bees: 36, honey: 780 }, raids: { every: 420, quicken: 0.94, more: 3, fly: 2, takes: 40, harder: 1.13, back: 0.5 } },
   } as Readonly<Record<string, Played>>,
   /**
-   * Her raids (spec 09, Push back): Lilith's, and every shell's past her by
-   * derivation (`ladder.raids`, `shells.ts`) until her own numbers say
-   * otherwise; Propylaia sends none (`played`). Her heart sends one every
-   * `every` seconds × `quicken` a step of alarm, of one husk and one more
-   * each `more` steps; a husk flies `fly` seconds a cell of the way and takes
+   * Raids (spec 09, Push back): what every shell's past Gamaliel derive from
+   * (`ladder.raids`, `shells.ts`) until her own numbers say otherwise, as
+   * Lilith's and Gamaliel's do; Propylaia sends none (`played`). A shell's
+   * heart sends one every `every` seconds × `quicken` a step of alarm, of one
+   * husk and one more each `more` steps (under 1, more than one a step), no
+   * more than the cells they may strike; a husk flies `fly` seconds a cell of the way and takes
    * `takes` wax × `harder` a step; a cell with less is hers again at `back`
    * of its full hold.
    */
@@ -193,7 +197,7 @@ export const TUNING = {
    * What her reliquaries pay in honey past Lilith is hers × `prices^place`
    * (Lilith 0). Past Lilith her raids
    * come `raids.every^place` further apart and her husks take
-   * `raids.takes^place` more wax than Lilith's (`shells.ts`, `derivedRaids`).
+   * `raids.takes^place` more wax than `TUNING.raids` (`shells.ts`, `derivedRaids`).
    */
   ladder: {
     holds: [0.4283, 0.4489, 0.05572, 0.05768, 0.05559, 0.05798, 0.10637, 0.14141, 0.13295, 0.14706, 0.15736, 0.16708] as readonly number[],
@@ -215,14 +219,14 @@ export const TUNING = {
    */
   numberedRule: { box: { columns: 19, rows: 15 }, trim: 4, gapLines: { first: 6, every: 3, cap: 6, apart: 3 }, pass: 2, gaps: { count: 0, size: 1 } },
   /**
-   * The bounty (spec 06, Settled): a shell's first defeat pays
+   * The bounty (spec 09, What lasts): a shell's first defeat pays
    * `base × growth^place` royal jelly (Lilith's place 0), each later defeat of
-   * it the first × `repeat^k` after k before, rounded to whole jelly.
-   * Propylaia's, at place −1, is 10 ÷ 1.8 → 6 (#305). Provisional for #308,
-   * which keeps it at least `queen.fecund.price`, so her first bounty buys a
-   * Queen power in the first tending after.
+   * it the first × `repeat^k` after k before, rounded to whole jelly; a
+   * defeat under vow levels not yet fulfilled on her pays the first in full,
+   * once for each. Propylaia's, at place −1, is 15: three first levels of the
+   * Queen powers on offer.
    */
-  bounty: { base: 10, growth: 1.8, repeat: 0.25 },
+  bounty: { base: 30, growth: 2, repeat: 0.25 },
   /**
    * The Abyss (spec 08, Choronzon and the supernal shells): Choronzon holds
    * × `holds` over her place, and her first bounty is × `bounty` over what her
@@ -240,36 +244,27 @@ export const TUNING = {
   /** A shell's first completion (spec 06, Between shells; *proposed*): `jelly` × her first bounty. */
   completion: { jelly: 0.5 },
   /**
-   * The Queen powers (spec 06, Settled; Redeemed spheres, The threshold's
-   * powers): each power's first level costs `first` royal jelly, the same for
-   * all, so Propylaia's first bounty (6) buys exactly one; each later level
-   * `price × growth^level`. Fecund multiplies an attempt's starting brood by
-   * `factor^level`, Viaticum starts it with `amount × level` honey, and
-   * Quickening multiplies the hatching by `factor^level`. Fewer, larger levels are the re-derivation's (#435): these are
-   * the starting values.
+   * The Queen powers (spec 09, What lasts), one a lever: each level
+   * multiplies the lever by `gives` and costs `price` royal jelly, ×
+   * `growth` for each level of that power held, rounded.
    */
-  queen: {
-    first: 5,
-    fecund: { price: 5, growth: 2, factor: 1.5 },
-    viaticum: { price: 8, growth: 2, amount: 500 },
-    quickening: { price: 12, growth: 2, factor: 1.25 },
-  },
+  queen: { price: 5, growth: 1.6, gives: 3 },
   /**
-   * Vows (spec 06, Vows in levels): each is taken at a level from 1 to
-   * `levels`, and each level the attempt is bound to, across every vow,
-   * multiplies its bounty by `bounty`. Each level of Adamant multiplies the
+   * Vows (spec 06, Vows in levels; spec 09, What lasts): each is taken on a
+   * shell already beaten, at a level from 1 to `levels`, and the three cost
+   * about alike at level 1 (#480). Each level of Adamant multiplies the
    * shell's recovery by `recovery`, of Ascesis the starting brood and the
    * hatching by `brood`, compounding; each of Vigil starts her alarm `alarm`
    * steps higher.
    */
-  vows: { bounty: 1.5, recovery: 1.5, brood: 0.75, alarm: 3, levels: 3 },
+  vows: { recovery: 1.4, brood: 0.65, alarm: 2, levels: 3 },
   /**
    * The brood (spec 09, Bees): an attempt starts with `start` bees, all of
    * them workers, unless the shell has its own (`played`), and grows by `hatch` bees/s before the
    * nurses add theirs. Nothing caps it.
    */
   brood: { start: 12, hatch: 0.003 },
-  /** The honey an attempt starts with at its first tending unless the shell has its own (`played`), before Viaticum's. */
+  /** The honey an attempt starts with at its first tending unless the shell has its own (`played`). */
   honey: { start: 160 },
   /** Places (spec 09, Bees): so many bees work in full at one spot, workers and builders at a held cell, soldiers at an edge of the front, chandlers at a cell of it and melissae at a cell of hers. */
   places: { workers: 4, builders: 2, soldiers: 4, chandlers: 3, melissae: 8 },

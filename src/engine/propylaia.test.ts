@@ -6,25 +6,25 @@
 import { describe, expect, it } from 'vitest';
 import { achievementsHeld, demonsOf, depthOf, levelPrice, malphasHolds, fullShellHold, shellRecoveryOn, advance, advanceTo, bounty, goal, grimoireEntries, initialState, ladderReadout, nextUp, opens, permits, shellById, shellOf, showsSwarm, TUNING, type GameState } from './engine';
 import { acted } from './cadence.test-helper';
-import { lastCell, propylaiaHold, unscouted } from './ground.test-helper';
+import { lastCell, propylaiaHold, unmarked } from './ground.test-helper';
 import { createSaveStore } from '../save/store';
 import { fakeStorage } from '../save/store.test-helper';
 
 const AT = 15 * 60_000;
 
-/** `s` with its shell fallen in a 15-minute untimed session, the hive swarming by itself to the shell scouted, the report dismissed. */
+/** `s` with its shell fallen in a 15-minute untimed session, the hive swarming by itself to the shell marked, the report dismissed. */
 const fell = (s: GameState): GameState => {
   const begun = acted(advanceTo(s, 0), { type: 'beginFocus', habit: null, minutes: null, at: 0 });
   return acted(advanceTo(begun, AT), { type: 'endFocus', at: AT }, { type: 'dismiss', at: AT });
 };
 
-/** `s` fallen with the highest open shell scouted, as a new game has it: the first tending on the shell above. */
+/** `s` fallen with the highest open shell marked, as a new game has it: the first tending on the shell above. */
 const swarmed = fell;
 
 /** `state` exported and imported again through the save. */
 const reloaded = (state: GameState) => createSaveStore(fakeStorage()).importText(createSaveStore(fakeStorage()).exportText(state));
 
-const shells = (s: GameState) => ladderReadout(s).filter((r) => r.open).map((r) => `${r.name} · ${r.defeats} · ${r.bounty}${r.scouted ? ' · scouted' : ''}`);
+const shells = (s: GameState) => ladderReadout(s).filter((r) => r.open).map((r) => `${r.name} · ${r.defeats} · ${r.bounty}${r.marked ? ' · marked' : ''}`);
 
 describe('Propylaia on the ladder', () => {
   it('stands first at place −1, averse to no sphere, with no number', () => {
@@ -34,14 +34,14 @@ describe('Propylaia on the ladder', () => {
     expect(shellById('shell-11').name).toBe('Shell 11');
   });
 
-  it('costs one rung less than Lilith; her first bounty buys Fecund’s first level', () => {
+  it('costs one rung less than Lilith; her first bounty buys three Queen powers’ first levels', () => {
     const [propylaia, lilith] = [shellById('propylaia'), shellById('lilith')];
     // Her prices are as played (#352): one rung at the old 1.75 under Lilith's, not `ladder.prices`.
     expect(propylaia.prices).toBeCloseTo(1 / 1.75);
     // Both as played: a plain cell of hers holds less than one of Lilith's at the same depth, at every depth she has.
     for (let depth = 1; depth <= depthOf(propylaia, '7,0'); depth++) expect(propylaiaHold(depth), String(depth)).toBeLessThan(lilith.holds.base * lilith.holds.growth ** depth);
-    expect(bounty(propylaia, 0, {})).toBe(6);
-    expect(bounty(propylaia, 0, {})).toBeGreaterThanOrEqual(TUNING.queen.fecund.price);
+    expect(bounty(propylaia, [], {})).toBe(15);
+    expect(bounty(propylaia, [], {})).toBe(3 * TUNING.queen.price);
   });
 });
 
@@ -110,18 +110,18 @@ describe('a new game (#305)', () => {
   });
 
   it('pays her bounty when she falls, opens Lilith, and swarms by itself to Lilith, the highest open', () => {
-    const down = fell(unscouted(lastCell('propylaia')));
+    const down = fell(unmarked(lastCell('propylaia')));
     expect(down.ladder.defeats.map((d) => d.shell)).toEqual(['propylaia']);
-    expect(down.jelly.toNumber()).toBeGreaterThanOrEqual(6);
+    expect(down.jelly.toNumber()).toBeGreaterThanOrEqual(15);
     expect(goal(down)).toBe('Swarm');
     expect(opens(down.ladder.defeats, 'lilith')).toBe(true);
     expect(opens(down.ladder.defeats, 'gamaliel')).toBe(false);
     const b = fell(lastCell('propylaia'));
     expect(b.ladder.shell).toBe('lilith');
-    expect(shells(b)).toEqual(['Propylaia · 1 · 1', 'Lilith · 0 · 10']);
+    expect(shells(b)).toEqual(['Propylaia · 1 · 4', 'Lilith · 0 · 30']);
     expect(goal(b)).toBe("Take Lilith's heart");
-    // The whole loop in the first session or two: her bounty buys the first Queen power.
-    expect(permits(b, { type: 'buyPower', power: 'fecund' })).toBe(true);
+    // The whole loop in the first session or two: her bounty buys the first Queen powers.
+    expect(permits(b, { type: 'buyPower', power: 'Venus' })).toBe(true);
   });
 });
 
@@ -132,12 +132,12 @@ describe('a save from before Propylaia (#305: opened, not defeated)', () => {
     expect(defeats.map((d) => d.shell)).toEqual(['lilith']);
     expect(['propylaia', 'lilith', 'gamaliel', 'samael'].map((id) => opens(defeats, id as 'propylaia'))).toEqual([true, true, true, false]);
     expect(nextUp(defeats)).toBe('gamaliel');
-    expect(shells(b)).toEqual(['Propylaia · 0 · 6', 'Lilith · 1 · 3', 'Gamaliel · 0 · 18']);
+    expect(shells(b)).toEqual(['Propylaia · 0 · 15', 'Lilith · 1 · 8', 'Gamaliel · 0 · 60']);
     expect(reloaded(b)).toEqual({ ok: true, state: b });
     // Her first defeat, taken later, is her first: her full bounty, and no Iterum for one fall.
     const later = fell({ ...lastCell('propylaia'), ladder: { shell: 'propylaia', defeats, completions: [], reliquaries: {} }, jelly: b.jelly });
     expect(later.ladder.defeats.map((d) => d.shell)).toEqual(['lilith', 'propylaia']);
-    expect(later.jelly.toNumber() - b.jelly.toNumber()).toBeGreaterThanOrEqual(6);
+    expect(later.jelly.toNumber() - b.jelly.toNumber()).toBeGreaterThanOrEqual(15);
     expect(achievementsHeld(later)).not.toContain('iterum');
   });
 
@@ -150,7 +150,7 @@ describe('a save from before Propylaia (#305: opened, not defeated)', () => {
     expect(grimoireEntries(mid).map((e) => e.concept)).toEqual(expect.arrayContaining(['Propylaia', 'Lilith']));
     expect(reloaded(mid)).toEqual({ ok: true, state: mid });
     const b = swarmed(lastCell('lilith'));
-    expect(shells(b)).toEqual(['Propylaia · 0 · 6', 'Lilith · 1 · 3', 'Gamaliel · 0 · 18']);
+    expect(shells(b)).toEqual(['Propylaia · 0 · 15', 'Lilith · 1 · 8', 'Gamaliel · 0 · 60']);
     expect(opens(b.ladder.defeats, 'gamaliel')).toBe(true);
   });
 });

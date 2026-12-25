@@ -68,7 +68,7 @@ export interface Session {
   readonly paused: boolean;
   /** The hive as it stood when the focus session began or the breather was taken, or as it arrived on a shell it swarmed to since; null in tending, and in a session from an older save. */
   readonly from: ReportStart | null;
-  /** The half played on a shell that fell with another scouted, when the hive swarmed by itself during it (spec 06, Between shells: The return report). */
+  /** The half played on a shell that fell with another marked, when the hive swarmed by itself during it (spec 06, Between shells: The return report). */
   readonly half?: FirstHalf;
 }
 

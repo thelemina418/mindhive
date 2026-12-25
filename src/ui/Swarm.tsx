@@ -4,13 +4,13 @@
  * (`Swarms to Samael when Gamaliel falls`, `swarmLine`), so a swarm by itself
  * never surprises the player once the ladder is shown. The row, and Swarm
  * by hand, come once any shell has fallen (`showsSwarm`), Swarm drawn
- * disabled while a report is owed or no shell is scouted; while a focus session or a breather runs it is gone, its room
+ * disabled while a report is owed or no shell is marked; while a focus session or a breather runs it is gone, its room
  * kept (ADR 0025, Focus keeps the panel; #386). The royal jelly held stands
  * at its left (`Royal jelly · 12`; it left the top strip, #368), once any
  * has been (`showsJelly`). From a fallen shell it swarms at once. From one
  * still standing it asks once, in one line in its place naming where it
  * flies (`Swarm to Samael · Gamaliel stands · no bounty`), with `Swarm` and `Stay`: the asking is UI state,
- * never saved. The same row stands on the Tree, under the scouted shell's
+ * never saved. The same row stands on the Tree, under the marked shell's
  * readout (#471), where the jelly already leads the page (`onTree`).
  */
 import { useSignal } from '@preact/signals';

@@ -11,7 +11,7 @@ import { describe, expect, it } from 'vitest';
 import { advanceTo, fallen, initialState, type GameState } from './engine';
 import { acted } from './cadence.test-helper';
 import { act, affordable, backToTending } from '../pace/cycle';
-import { unscouted } from './ground.test-helper';
+import { unmarked } from './ground.test-helper';
 
 const SESSION_MS = 25 * 60_000;
 const MAX_SESSIONS = 12;
@@ -27,7 +27,7 @@ function tendAll(state: GameState): GameState {
 
 /** A new game on Propylaia (seed 5), its Opening seen and a habit made, tended and played in 25-minute sessions until she falls or `MAX_SESSIONS` are played. */
 function run(): { fellAt: number | null; sessions: number; state: GameState } {
-  let state = acted(advanceTo(unscouted(initialState(5)), 0), { type: 'seeOpening', at: 0 }, { type: 'createHabit', name: 'Writing', planet: 'Moon', at: 0 });
+  let state = acted(advanceTo(unmarked(initialState(5)), 0), { type: 'seeOpening', at: 0 }, { type: 'createHabit', name: 'Writing', planet: 'Moon', at: 0 });
   let at = 0;
   let sessions = 0;
   for (; sessions < MAX_SESSIONS && !fallen(state); sessions++) {

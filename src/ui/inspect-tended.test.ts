@@ -68,10 +68,10 @@ describe('the Inspector of the tended hive (#348, #382)', () => {
   });
 
   it('reads her heart by her name, with her alarm as its second line', () => {
-    // A new game: alarm 0, a husk every 360 s taking 40 wax. What the next step brings is the panel's.
+    // A new game: alarm 0, a husk every 90 s taking 52 wax. What the next step brings is the panel's.
     const lines = inspectorLines(lilith(), heartOf(shellById('lilith')));
     expect(lines[0]).toBe('Lilith’s heart · depth 17');
-    expect(rowOf(lines, 'Alarm')).toBe('Alarm · 0 · a husk every 360 s · each takes 40 wax');
+    expect(rowOf(lines, 'Alarm')).toBe('Alarm · 0 · a husk every 90 s · each takes 52 wax');
     expect(rowOf(lines, 'Next step')).toBeUndefined();
   });
 

@@ -6,7 +6,7 @@ import { App, type View } from './App';
 import { createHost } from './host';
 import { apply, heartOf, shellById, shortestBeeline, type GameState } from '../engine/engine';
 import { acted, habited } from '../engine/cadence.test-helper';
-import { army } from '../engine/ground.test-helper';
+import { armed, army } from '../engine/ground.test-helper';
 import { lastOfGhagsheblah, MARK, onChoronzon } from '../engine/choronzon.test-helper';
 import { traceOver, tracesFrom } from './tracing';
 import { fallAndSwarm } from '../engine/climb.test-helper';
@@ -58,7 +58,7 @@ const line = (root: Element) => [...root.querySelectorAll('svg.map .beeline path
 
 describe('the beeline on the map and in the Inspector (spec 04, The beeline)', () => {
   it('draws the shortest with Beeline, clears it with Clear beeline, in tending', async () => {
-    const app = play(army(habited()));
+    const app = play(army(armed(habited())));
     const tapped = shortestBeeline(habited(), '2,2')!;
     // With none drawn the beeline cannot be the aim: it keeps its place, unavailable.
     expect(aims(app.root)).toEqual(['wide on', 'deposits', 'heart', 'beeline unavailable']);

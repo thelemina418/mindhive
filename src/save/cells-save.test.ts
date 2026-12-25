@@ -57,7 +57,7 @@ describe('version 38 of the save: cells without end, and the builders’ priorit
 
   it('keeps all the rest: the ground, the bees, the buildings, the combs and the session, but for the wax, her husks and their counts, which version 39 makes anew', () => {
     const loaded = load() as unknown as Record<string, any>;
-    for (const field of Object.keys(before)) if (!['levels', 'orders', 'grimoire', 'walls', 'husks', 'buildings', 'hive', 'session'].includes(field)) expect(loaded[field], field).toEqual(before[field]);
+    for (const field of Object.keys(before)) if (!['queen', 'jelly', 'scout', 'levels', 'orders', 'grimoire', 'walls', 'husks', 'buildings', 'hive', 'session'].includes(field)) expect(loaded[field], field).toEqual(before[field]);
     expect(loaded.buildings).toMatchObject(before.buildings);
     const { from, ...session } = before.session;
     expect(loaded.session).toMatchObject(session);

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { advance, alarm, alarmReadout, bees, grimoireEntries, ladderReadout, permits, showsVows, vowReadout, type Defeat, type GameState, type VowId, type Vows } from './engine';
+import { advance, advanceTo, alarm, alarmReadout, bees, grimoireEntries, ladderReadout, permits, showsVows, vowedShell, vowReadout, type Defeat, type GameState, type ShellId, type VowId, type Vows } from './engine';
 import { D } from './num';
 import { acted } from './cadence.test-helper';
 import { fallAndSwarm } from './climb.test-helper';
@@ -9,51 +9,54 @@ const MIN = 60_000;
 const AT = 15 * MIN;
 
 
-/** Lilith fallen and swarmed from: the first tending on Gamaliel, one shell defeated. */
+/** Lilith fallen and swarmed from, nothing beaten before her: the first tending on Gamaliel, who is marked. */
 const firstFall = (): GameState => fallAndSwarm(lastCell());
 
-/**
- * Gamaliel on her last cell after a defeat of Lilith (the ladder a first
- * climb leaves; no cheap play reaches her heart), fallen and swarmed from:
- * the first tending on Samael, two shells defeated.
- */
-const secondFall = (): GameState => fallAndSwarm({ ...lastCell('gamaliel'), ladder: { shell: 'gamaliel', defeats: [{ shell: 'lilith', vows: {}, credited: 0 }], completions: [], reliquaries: {} } });
+/** `firstFall()` with Lilith marked again: vows may be taken. */
+const again = (): GameState => acted(firstFall(), { type: 'mark', shell: 'lilith', at: AT });
 
-/** `s` swarmed by hand, to the shell scouted. */
-const swarmed = (s: GameState): GameState => acted(s, { type: 'swarm', at: AT });
+/** `s` swarmed by hand, to the shell marked. */
+const swarmed = (s: GameState): GameState => acted(s, { type: 'swarm', at: s.clock! });
 
-/** `secondFall()` with each vow in `vows` taken at level I, then swarmed by hand to a fresh Samael: the first frame of an attempt bound to them. */
-const leftUnder = (...vows: VowId[]): GameState => swarmed(acted(secondFall(), ...vows.map((vow) => ({ type: 'takeVow' as const, vow, level: 1, at: AT }))));
+/** Each vow in `vows` taken at its level. */
+const take = (s: GameState, vows: Vows): GameState => acted(s, ...Object.entries(vows).map(([vow, level]) => ({ type: 'takeVow' as const, vow: vow as VowId, level: level!, at: s.clock! })));
 
-/** `secondFall()` as though Lilith and Gamaliel had fallen under `vows`: the levels above them open. */
-const fulfilled = (vows: Vows): GameState => {
-  const s = secondFall();
-  const under = (d: Defeat): Defeat => ({ ...d, vows });
-  return { ...s, ladder: { ...s.ladder, defeats: s.ladder.defeats.map(under) } };
+/** `again()` as though Lilith had also fallen once under `vows`. */
+const fulfilled = (vows: Vows, shell: ShellId = 'lilith'): GameState => {
+  const s = again();
+  return { ...s, ladder: { ...s.ladder, defeats: [...s.ladder.defeats, { shell, vows, credited: 0 }] } };
 };
 
-/** `fulfilled(by)` with `vows` taken at their levels, then swarmed by hand to a fresh Samael. */
-const leftAt = (vows: Vows, by: Vows = vows): GameState =>
-  swarmed(acted(fulfilled(by), ...Object.entries(vows).map(([vow, level]) => ({ type: 'takeVow' as const, vow: vow as VowId, level: level!, at: AT }))));
+/** A fresh Lilith bound to `vows`, those under `by` fulfilled before. */
+const leftAt = (vows: Vows, by: Vows = {}): GameState => swarmed(take(fulfilled(by), vows));
+const leftUnder = (...vows: VowId[]): GameState => leftAt(Object.fromEntries(vows.map((v) => [v, 1])));
 
-describe('the vows offered (spec 06, Vows)', () => {
-  it('are not shown until two shells have fallen', () => {
+/** `s` played for `seconds` of a focus session. */
+const played = (s: GameState, seconds: number): GameState => advance(acted(s, { type: 'beginFocus', habit: null, minutes: null, at: s.clock! }), seconds, 'focus');
+
+/** The jelly Lilith pays falling under `vows` with `defeats` before. */
+const pays = (vows: Vows, defeats: readonly Defeat[]): number => {
+  const last = { ...lastCell(), ladder: { ...lastCell().ladder, defeats }, vows };
+  return played(advanceTo(last, 0), 1).jelly.toNumber();
+};
+const beaten = (vows: Vows = {}): Defeat => ({ shell: 'lilith', vows, credited: 0 });
+
+describe('the vows offered (spec 09, What lasts)', () => {
+  it('are shown once a shell has fallen, and taken only while the shell marked is one already beaten', () => {
+    expect(showsVows(lastCell())).toBe(false);
     const once = firstFall();
-    expect(showsVows(once)).toBe(false);
+    expect(showsVows(once)).toBe(true);
+    // Gamaliel, never beaten, is marked.
+    expect(vowedShell(once)).toBeNull();
+    expect(vowReadout(once)).toBeNull();
     expect(permits(once, { type: 'takeVow', vow: 'adamant', level: 1 })).toEqual({ refused: true });
-    expect(showsVows(secondFall())).toBe(true);
-  });
-
-  it('counts shells, not defeats: Lilith fallen twice shows none', () => {
-    const twice = fallAndSwarm(acted({ ...lastCell(), ladder: { shell: 'lilith', defeats: [{ shell: 'lilith', vows: {}, credited: 0 }], completions: [], reliquaries: {} }, scout: 'lilith' }));
-    expect(twice.ladder.defeats).toHaveLength(2);
-    expect(showsVows(twice)).toBe(false);
+    expect(vowedShell(again())).toBe('lilith');
+    expect(permits(again(), { type: 'takeVow', vow: 'adamant', level: 1 })).toBe(true);
   });
 
   it('are taken and set aside for the next attempt in any tending, and wait in focus', () => {
-    const b = secondFall();
-    expect(permits(b, { type: 'takeVow', vow: 'adamant', level: 1 })).toBe(true);
-    const taken = acted(b, { type: 'takeVow', vow: 'adamant', level: 1, at: AT });
+    const b = again();
+    const taken = take(b, { adamant: 1 });
     expect(taken.nextVows).toEqual({ adamant: 1 });
     expect(taken.vows).toEqual({});
     expect(permits(taken, { type: 'takeVow', vow: 'adamant', level: 1 })).toEqual({ refused: true });
@@ -64,109 +67,109 @@ describe('the vows offered (spec 06, Vows)', () => {
     expect(permits(focus, { type: 'takeVow', vow: 'adamant', level: 1 })).toEqual({ waits: 'focus' });
   });
 
-  it('are bound at the swarm until the next, and kept for the attempts after until set aside', () => {
+  it('are bound at the swarm until the next, and taken no longer once bound', () => {
     const left = leftUnder('vigil');
     expect(left.vows).toEqual({ vigil: 1 });
-    expect(left.nextVows).toEqual({ vigil: 1 });
-    const aside = acted(left, { type: 'setAsideVow', vow: 'vigil', at: AT });
-    expect(aside.vows).toEqual({ vigil: 1 });
-    expect(aside.nextVows).toEqual({});
-    expect(vowReadout(aside)[1]).toMatchObject({ vow: 'vigil', level: 0, bound: 1 });
-    expect(swarmed(aside).vows).toEqual({});
+    expect(left.nextVows).toEqual({});
+    expect(swarmed(left).vows).toEqual({});
   });
 
-  it('reads each vow as its name, the level taken, the level bound, what it does and pays at that level (level I before one is taken), and when its next level opens', () => {
-    const taken = acted(secondFall(), { type: 'takeVow', vow: 'ascesis', level: 1, at: AT });
-    expect(vowReadout(taken)).toEqual([
-      { vow: 'adamant', name: 'Adamant', level: 0, bound: 0, open: 1, fulfilled: 0, effect: 'shell recovery ×1.5', bountyFactor: 1.5, next: 'II opens when fulfilled at I' },
-      { vow: 'vigil', name: 'Vigil', level: 0, bound: 0, open: 1, fulfilled: 0, effect: 'alarm starts at 3', bountyFactor: 1.5, next: 'II opens when fulfilled at I' },
-      { vow: 'ascesis', name: 'Ascesis', level: 1, bound: 0, open: 1, fulfilled: 0, effect: 'brood ×0.75', bountyFactor: 1.5, next: 'II opens when fulfilled at I' },
-    ]);
+  it('bind nothing on a shell never beaten, and wait there for one that is', () => {
+    const strayed = swarmed(acted(take(again(), { adamant: 1 }), { type: 'mark', shell: 'gamaliel', at: AT }));
+    expect(strayed.ladder.shell).toBe('gamaliel');
+    expect(strayed.vows).toEqual({});
+    expect(strayed.nextVows).toEqual({ adamant: 1 });
+  });
+
+  it('offers no Vigil on Propylaia, who sends no raids, and binds none there', () => {
+    const base = fulfilled({}, 'propylaia');
+    const s = acted(take(base, { vigil: 1 }), { type: 'mark', shell: 'propylaia', at: AT });
+    expect(permits(s, { type: 'takeVow', vow: 'vigil', level: 1 })).toEqual({ refused: true });
+    expect(vowReadout(s)!.vows.map((v) => v.acts)).toEqual([true, false, true]);
+    expect(swarmed(take(s, { adamant: 1 })).vows).toEqual({ adamant: 1 });
+  });
+
+  it('reads each vow on her: the level taken and bound, what it does, what it pays, and when its next level opens', () => {
+    const next = 'II opens when fulfilled at I';
+    expect(vowReadout(take(again(), { ascesis: 1 }))).toEqual({
+      shell: 'Lilith',
+      vows: [
+        { vow: 'adamant', name: 'Adamant', level: 0, bound: 0, open: 1, acts: true, effect: 'shell recovery ×1.4', pays: 30, next },
+        { vow: 'vigil', name: 'Vigil', level: 0, bound: 0, open: 1, acts: true, effect: 'alarm starts at 2', pays: 30, next },
+        { vow: 'ascesis', name: 'Ascesis', level: 1, bound: 0, open: 1, acts: true, effect: 'brood ×0.65', pays: 30, next },
+      ],
+    });
   });
 });
 
 describe('the vows in levels (spec 06, Vows in levels)', () => {
   it('offers only level I until a shell falls under it', () => {
-    const b = secondFall();
-    expect(permits(b, { type: 'takeVow', vow: 'adamant', level: 2 })).toEqual({ refused: true });
-    expect(permits(b, { type: 'takeVow', vow: 'adamant', level: 0 })).toEqual({ refused: true });
+    expect(permits(again(), { type: 'takeVow', vow: 'adamant', level: 2 })).toEqual({ refused: true });
+    expect(permits(again(), { type: 'takeVow', vow: 'adamant', level: 0 })).toEqual({ refused: true });
   });
 
   it('opens a level once the one below has been fulfilled on any shell, a vow at a time, up to III', () => {
-    const once = fulfilled({ adamant: 1 });
+    const once = fulfilled({ adamant: 1 }, 'propylaia');
     expect(permits(once, { type: 'takeVow', vow: 'adamant', level: 2 })).toBe(true);
     expect(permits(once, { type: 'takeVow', vow: 'adamant', level: 3 })).toEqual({ refused: true });
     expect(permits(once, { type: 'takeVow', vow: 'vigil', level: 2 })).toEqual({ refused: true });
-    const twice = fulfilled({ adamant: 2 });
-    expect(permits(twice, { type: 'takeVow', vow: 'adamant', level: 3 })).toBe(true);
+    expect(permits(fulfilled({ adamant: 2 }), { type: 'takeVow', vow: 'adamant', level: 3 })).toBe(true);
     expect(permits(fulfilled({ adamant: 3 }), { type: 'takeVow', vow: 'adamant', level: 4 })).toEqual({ refused: true });
   });
 
-  it('opens II on a fall under I, read from the defeat play records', () => {
-    const left = leftUnder('adamant');
-    const last = { ...lastCell('samael'), ladder: left.ladder, vows: left.vows, nextVows: left.nextVows, jelly: left.jelly };
-    const fell = played(last, 1);
-    expect(fell.ladder.defeats.at(-1)?.vows).toEqual({ adamant: 1 });
-    expect(permits(acted(fell, { type: 'endFocus', at: AT + MIN }), { type: 'takeVow', vow: 'adamant', level: 2 })).toBe(true);
-  });
-
   it('changes a vow taken to another open level', () => {
-    const at2 = acted(fulfilled({ adamant: 1 }), { type: 'takeVow', vow: 'adamant', level: 2, at: AT });
+    const at2 = take(fulfilled({ adamant: 1 }), { adamant: 2 });
     expect(at2.nextVows).toEqual({ adamant: 2 });
-    expect(acted(at2, { type: 'takeVow', vow: 'adamant', level: 1, at: AT }).nextVows).toEqual({ adamant: 1 });
+    expect(take(at2, { adamant: 1 }).nextVows).toEqual({ adamant: 1 });
   });
 
-  it('reads the level taken and what the next opens on, as the Tree shows it', () => {
-    const s = acted(fulfilled({ adamant: 1, vigil: 2, ascesis: 3 }), { type: 'takeVow', vow: 'adamant', level: 2, at: AT }, { type: 'takeVow', vow: 'vigil', level: 3, at: AT }, { type: 'takeVow', vow: 'ascesis', level: 3, at: AT });
-    expect(vowReadout(s)).toEqual([
-      { vow: 'adamant', name: 'Adamant', level: 2, bound: 0, open: 2, fulfilled: 1, effect: 'shell recovery ×2.25', bountyFactor: 2.25, next: 'III opens when fulfilled at II' },
-      { vow: 'vigil', name: 'Vigil', level: 3, bound: 0, open: 3, fulfilled: 2, effect: 'alarm starts at 9', bountyFactor: 3.375, next: null },
-      { vow: 'ascesis', name: 'Ascesis', level: 3, bound: 0, open: 3, fulfilled: 3, effect: 'brood ×0.422', bountyFactor: 3.375, next: 'fulfilled at III' },
-    ]);
+  it('reads what a level pays: each not yet fulfilled on her, whatever fell elsewhere', () => {
+    const paid = (s: GameState, vows: Vows) => vowReadout(take(s, vows))!.vows[0]!.pays;
+    // Adamant I fulfilled on Propylaia opens II, and pays for both on Lilith.
+    expect(paid(fulfilled({ adamant: 1 }, 'propylaia'), { adamant: 2 })).toBe(60);
+    expect(paid(fulfilled({ adamant: 1 }), { adamant: 2 })).toBe(30);
+    expect(paid(fulfilled({ adamant: 1 }), { adamant: 1 })).toBe(0);
+    expect(vowReadout(fulfilled({ adamant: 3 }))!.vows[0]).toMatchObject({ open: 3, next: null });
   });
 
-  it('brings the Grimoire’s Vow with the second shell fallen', () => {
+  it('brings the Grimoire’s Vow with the first shell fallen', () => {
     const has = (s: GameState) => grimoireEntries(s).some((e) => e.concept === 'Vow');
-    expect(has(firstFall())).toBe(false);
-    expect(has(secondFall())).toBe(true);
+    expect(has(lastCell())).toBe(false);
+    expect(has(firstFall())).toBe(true);
   });
 });
 
-describe('the bounty under vows (spec 06, Bounty)', () => {
-  it('multiplies by 1.5 a vow, and the shell readout shows it before the swarm', () => {
-    const b = secondFall();
-    const samael = (s: GameState) => ladderReadout(s).find((r) => r.shell === 'samael')!.bounty;
-    // Samael's first: 10 × 1.8², 32.4, rounded.
-    expect(samael(b)).toBe(32);
-    const two = acted(b, { type: 'takeVow', vow: 'adamant', level: 1, at: AT }, { type: 'takeVow', vow: 'ascesis', level: 1, at: AT });
-    // × 1.5²: 72.9, rounded.
-    expect(samael(two)).toBe(73);
+describe('the bounty under vows (spec 09, What lasts)', () => {
+  it('pays her first bounty in full for each level not yet fulfilled on her, once', () => {
+    expect(pays({ adamant: 1 }, [beaten()])).toBe(30);
+    expect(pays({ adamant: 1, vigil: 1, ascesis: 1 }, [beaten()])).toBe(90);
+    expect(pays({ adamant: 2 }, [beaten({ adamant: 1 })])).toBe(30);
+    // The same level again is a retake like any other: a quarter for each defeat before.
+    expect(pays({ adamant: 1 }, [beaten(), beaten({ adamant: 1 })])).toBe(Math.round(30 / 16));
+    expect(pays({}, [beaten()])).toBe(Math.round(30 / 4));
   });
 
-  it('multiplies by 1.5 a level, across every vow taken: Adamant II with Vigil I is × 1.5³', () => {
-    const s = acted(fulfilled({ adamant: 1 }), { type: 'takeVow', vow: 'adamant', level: 2, at: AT }, { type: 'takeVow', vow: 'vigil', level: 1, at: AT });
-    // 32.4 × 3.375 = 109.35, rounded.
-    expect(ladderReadout(s).find((r) => r.shell === 'samael')!.bounty).toBe(109);
+  it('is the bounty the Tree shows for her while they are taken', () => {
+    const lilith = (s: GameState) => ladderReadout(s).find((r) => r.shell === 'lilith')!.bounty;
+    expect(lilith(again())).toBe(8);
+    expect(lilith(take(again(), { adamant: 1 }))).toBe(30);
+    expect(lilith(take(again(), { adamant: 1, ascesis: 1 }))).toBe(60);
   });
-});
 
-
-/** `s` played for `seconds` of a focus session begun at `AT`. */
-const played = (s: GameState, seconds: number): GameState => advance(acted(s, { type: 'beginFocus', habit: null, minutes: null, at: AT }), seconds, 'focus');
-
-describe('the defeat under vows (spec 06, Defeat)', () => {
-  it('records the vows and pays the bounty × 1.5 each', () => {
+  it('records the vows on the defeat, which opens the next level and pays no level twice', () => {
     const left = leftUnder('adamant', 'ascesis');
-    // Samael on her last cell, the attempt's ladder, vows and jelly carried onto it.
-    const last = { ...lastCell('samael'), ladder: left.ladder, vows: left.vows, jelly: left.jelly };
-    const fell = played(last, 1);
-    expect(fell.ladder.defeats.at(-1)).toEqual({ shell: 'samael', vows: { adamant: 1, ascesis: 1 }, credited: expect.any(Number) });
-    expect(fell.jelly.toNumber() - left.jelly.toNumber()).toBe(73);
+    const last = { ...lastCell(), ladder: left.ladder, vows: left.vows, mark: 'lilith' as const, jelly: left.jelly };
+    const fell = played(advanceTo(last, 0), 1);
+    expect(fell.ladder.defeats.at(-1)).toEqual({ shell: 'lilith', vows: { adamant: 1, ascesis: 1 }, credited: expect.any(Number) });
+    expect(fell.jelly.toNumber() - left.jelly.toNumber()).toBe(60);
+    const tending = acted(fell, { type: 'endFocus', at: fell.clock! + MIN });
+    expect(permits(tending, { type: 'takeVow', vow: 'adamant', level: 2 })).toBe(true);
+    expect(vowReadout(tending)!.vows[0]!.pays).toBe(0);
   });
 });
 
 describe('what each vow does to the glance (spec 06, Vows)', () => {
-  it('Adamant: the shell’s ground recovers ×1.5', () => {
+  it('Adamant: the shell’s ground recovers ×1.4', () => {
     const recovered = (s: GameState) => {
       const key = Object.keys(s.map.cells).find((k) => s.map.cells[k]!.side === 'shell')!;
       const struck = { ...s, map: { ...s.map, cells: { ...s.map.cells, [key]: { ...s.map.cells[key]!, hold: D(1) } } } };
@@ -174,36 +177,36 @@ describe('what each vow does to the glance (spec 06, Vows)', () => {
     };
     const plain = recovered(leftUnder());
     expect(plain).toBeGreaterThan(0);
-    expect(recovered(leftUnder('adamant')) / plain).toBeCloseTo(1.5, 9);
+    expect(recovered(leftUnder('adamant')) / plain).toBeCloseTo(1.4, 9);
   });
 
-  it('Adamant: × 1.5 a level, compounding', () => {
+  it('Adamant: × 1.4 a level, compounding', () => {
     const recovered = (s: GameState) => {
       const key = Object.keys(s.map.cells).find((k) => s.map.cells[k]!.side === 'shell')!;
       const struck = { ...s, map: { ...s.map, cells: { ...s.map.cells, [key]: { ...s.map.cells[key]!, hold: D(1) } } } };
       return played(struck, 1).map.cells[key]!.hold.toNumber() - 1;
     };
-    expect(recovered(leftAt({ adamant: 3 }, { adamant: 2 })) / recovered(leftUnder())).toBeCloseTo(3.375, 9);
+    expect(recovered(leftAt({ adamant: 3 }, { adamant: 2 })) / recovered(leftUnder())).toBeCloseTo(1.4 ** 3, 9);
   });
 
-  it('Vigil: her alarm starts 3 steps higher a level, so her raids come sooner, and a husk takes more wax', () => {
+  it('Vigil: her alarm starts 2 steps higher a level, so a husk takes more wax and wax costs more', () => {
     const plain = leftUnder();
     expect(alarm(plain)).toBe(0);
-    expect(alarm(leftUnder('vigil'))).toBe(3);
+    expect(alarm(leftUnder('vigil'))).toBe(2);
     const two = leftAt({ vigil: 2 }, { vigil: 1 });
-    expect(alarm(two)).toBe(6);
+    expect(alarm(two)).toBe(4);
     const [a, b] = [alarmReadout(plain)!, alarmReadout(two)!];
-    expect(b.every).toBeLessThan(a.every);
+    expect(b.price).toBeGreaterThan(a.price);
     expect(b.takes).toBeGreaterThan(a.takes);
   });
 
-  it('Ascesis: the brood starts and hatches ×0.75', () => {
-    // 12 × 0.75 = 9 bees.
-    expect(bees(leftUnder()).total).toBe(12);
-    expect(bees(leftUnder('ascesis')).total).toBe(9);
+  it('Ascesis: the brood starts and hatches ×0.65', () => {
+    // 36 × 0.65 = 23.4 bees, counted whole.
+    expect(bees(leftUnder()).total).toBe(36);
+    expect(bees(leftUnder('ascesis')).total).toBe(23);
     const hatched = (s: GameState) => played(s, 60).hive.brood - s.hive.brood;
-    expect(hatched(leftUnder('ascesis')) / hatched(leftUnder())).toBeCloseTo(0.75, 9);
-    // × 0.75 a level: 12 × 0.5625 = 6.75 bees, counted whole.
-    expect(bees(leftAt({ ascesis: 2 }, { ascesis: 1 })).total).toBe(6);
+    expect(hatched(leftUnder('ascesis')) / hatched(leftUnder())).toBeCloseTo(0.65, 9);
+    // × 0.65 a level: 36 × 0.4225 = 15.21.
+    expect(bees(leftAt({ ascesis: 2 }, { ascesis: 1 })).total).toBe(15);
   });
 });

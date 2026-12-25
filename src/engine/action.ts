@@ -4,7 +4,7 @@
  */
 import type { Planet } from './planets';
 import type { NewHabit } from './plan';
-import type { Aim, BuildingKind, Length, Priority, QueenPower, Sheet, TrainedCaste, VowId, Want } from './state';
+import type { Aim, BuildingKind, Length, Priority, Sheet, TrainedCaste, VowId, Want } from './state';
 import type { ShellId } from './shells';
 import type { Concept } from './grimoire';
 
@@ -58,12 +58,12 @@ export type Action =
   | { readonly type: 'moveBuilding'; readonly building: BuildingKind; readonly to: string; readonly at: number }
   /** The comb on the held deposit `cell` raised a level, its workers given up on the spot (spec 04, Combs). */
   | { readonly type: 'raiseComb'; readonly cell: string; readonly at: number }
-  /** The swarm by hand (spec 06, Between shells): the attempt left, fallen or standing, for the scouted shell. */
+  /** The swarm by hand (spec 06, Between shells): the attempt left, fallen or standing, for the marked shell. */
   | { readonly type: 'swarm'; readonly at: number }
-  /** On the Tree: the shell the next swarm goes to, any open, or null for none (spec 06, Scouting). */
-  | { readonly type: 'scout'; readonly shell: ShellId | null; readonly at: number }
-  /** One level of a Queen power bought with royal jelly, in any tending (spec 06, Queen powers). */
-  | { readonly type: 'buyPower'; readonly power: QueenPower; readonly at: number }
+  /** On the Tree: the shell the next swarm goes to, any open, or null for none (spec 06, Marking). */
+  | { readonly type: 'mark'; readonly shell: ShellId | null; readonly at: number }
+  /** One level of a planet's Queen power bought with royal jelly, in any tending (spec 09, What lasts). */
+  | { readonly type: 'buyPower'; readonly power: Planet; readonly at: number }
   /** On the Tree, once vows are shown: a vow taken for the next attempt, or set aside (spec 06, Vows). */
   | { readonly type: 'takeVow'; readonly vow: VowId; readonly level: number; readonly at: number }
   | { readonly type: 'setAsideVow'; readonly vow: VowId; readonly at: number };

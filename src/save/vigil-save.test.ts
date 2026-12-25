@@ -44,8 +44,9 @@ describe('version 28 of the save: vows in levels, Vigil for Unwalled (spec 06, V
     const state = { ...s, ladder: { ...s.ladder, defeats: [...s.ladder.defeats, { shell: 'samael' as const, vows: { vigil: 1 }, credited: 0 }], completions: [{ shell: 'gamaliel' as const, vows: { vigil: 1, adamant: 1 }, credited: 0 }] } };
     const loaded = load(v27(state));
     expect(loaded.ladder).toEqual(state.ladder);
-    expect(vowReadout(loaded)[1]).toMatchObject({ vow: 'vigil', fulfilled: 1, open: 2 });
-    expect(permits(loaded, { type: 'takeVow', vow: 'vigil', level: 2 })).toBe(true);
+    const marked = acted(loaded, { type: 'mark', shell: 'gamaliel', at: loaded.clock! });
+    expect(vowReadout(marked)?.vows[1]).toMatchObject({ vow: 'vigil', open: 2 });
+    expect(permits(marked, { type: 'takeVow', vow: 'vigil', level: 2 })).toBe(true);
     expect(achievementsHeld(loaded)).toEqual(['votum']);
   });
 

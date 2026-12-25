@@ -9,14 +9,13 @@ import { shellOf, type Shell } from './shells';
 import { beelineInEffect } from './beeline';
 import { byKey, shellRecovery } from './front';
 import { magicIn, strikePlan, struckIn, type StrikePlan } from './strike';
-import { stopped, workingNow, type Workings } from './levers';
+import { queenGives, stopped, workingNow, type Workings } from './levers';
 import { alarmOf, huskTakes, laid, layingOn, raidsOf, struckable, waxPrice, type Laid, type Laying } from './husks';
 import { atWork, bees } from './training';
 import { workerPlaces } from './places';
 import { combHoney, combIn } from './comb-levels';
 import { cellGives, countedOn, type Counted } from './cell-levels';
 import { builderPosts, priorityCells, type BuilderPost } from './builders';
-import { quickening } from './queen';
 import { achievementFactor, type DeedsOf } from './achievements';
 import { harvesting, type Harvesting } from './rates';
 import { TUNING } from './tuning';
@@ -111,8 +110,8 @@ export function harvestOrder(shell: Shell, cells: Readonly<Record<string, Cell>>
 /** The held cells in the order workers take posts now. */
 export const harvestOrderOf = (state: GameState): readonly Worked[] => harvestOrder(shellOf(state), state.map.cells, state.buildings, harvesting(state), countedOn(shellOf(state), state.map.cells, state.levels), state.combs, state.woken);
 
-/** The brood's growth per second (spec 09, Bees): `brood.hatch` plus what the nurses add (`nursed`), × `queen`'s Quickening, × Ascesis's factor among `vows` and × Transitus's (`hatching`). */
-export const hatchRate = (nursed: number, queen: Queen, vows: Vows, hatching: number): number => (TUNING.brood.hatch + nursed) * quickening(queen) * vowBrood(vows) * hatching;
+/** The brood's growth per second (spec 09, Bees): `brood.hatch` × `queen`'s power on the hatching, plus what the nurses add (`nursed`, which has it already), × Ascesis's factor among `vows` and × Transitus's (`hatching`). */
+export const hatchRate = (nursed: number, queen: Queen, vows: Vows, hatching: number): number => (TUNING.brood.hatch * queenGives(queen, 'Venus') + nursed) * vowBrood(vows) * hatching;
 
 /** What the nurses at work add to the hatching now, a second, before the hive's own factors. */
 export function nursedNow(state: GameState): number {

@@ -29,7 +29,7 @@ const takeHeart = (s: GameState): string => `Take ${shellOf(s).name}'s heart`;
 const GOALS: readonly (readonly [(state: GameState) => string, (state: GameState) => boolean])[] = [
   [() => 'Raise a comb on a deposit', (s) => !anyFallen(s) && depositHeld(s) && !combRaised(s) && !fallen(s)],
   [takeHeart, (s) => !fallen(s)],
-  // Fallen with no shell scouted, the hive plays on to her completion (spec 06, Between shells): her every cell, until none of hers is left.
+  // Fallen with no shell marked, the hive plays on to her completion (spec 06, Between shells): her every cell, until none of hers is left.
   [(s) => `Take every cell of ${shellOf(s).name}`, (s) => Object.values(s.map.cells).some((c) => c.side === 'shell')],
   // Once the shell has fallen, or been completed: the swarm leads on to the next (spec 06, Goal lines).
   [() => 'Swarm', () => true],

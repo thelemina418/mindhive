@@ -6,9 +6,9 @@ import { advance, initialState, type GameState } from '../engine/engine';
 import { onFront } from '../engine/laying.test-helper';
 import { fakeStorage } from './store.test-helper';
 
-/** Lilith's front held and ten minutes played: wax laid by chandlers, a raid on its way. */
+/** Lilith's front held and a minute played: wax laid by chandlers, a raid on its way. */
 function raided(): GameState {
-  const s = advance(onFront(3), 600, 'focus');
+  const s = advance(onFront(3), 60, 'focus');
   const target = Object.keys(s.wax)[0]!;
   return { ...s, husks: { ...s.husks, next: 17, flying: [{ target, left: 5 }, { target, left: 5 }] } };
 }

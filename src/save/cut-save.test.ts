@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { createSaveStore } from './store';
 import { decode } from './codec';
-import { advanceTo, bees, initialState, returnReport, type GameState } from '../engine/engine';
+import { NO_QUEEN, advanceTo, bees, initialState, returnReport, type GameState } from '../engine/engine';
 import { acted } from '../engine/cadence.test-helper';
 import { D, sub, type Num } from '../engine/num';
 import { fakeStorage, KEY } from './store.test-helper';
@@ -47,7 +47,7 @@ describe('version 36 of the save: what the deeper hive cuts, dropped (spec 09; #
 
   it('keeps everything real time and the ladder earned', () => {
     const loaded = load() as unknown as Record<string, unknown>;
-    for (const field of ['credited', 'planetTime', 'habits', 'habitCount', 'history', 'intentions', 'plan', 'ladder', 'nextVows', 'scout', 'attuning', 'heldSinceSwarm', 'deeds', 'carried', 'carriedDeeds', 'openingSeen', 'mute', 'sheet', 'overrun']) {
+    for (const field of ['credited', 'planetTime', 'habits', 'habitCount', 'history', 'intentions', 'plan', 'ladder', 'nextVows', 'attuning', 'heldSinceSwarm', 'deeds', 'carried', 'carriedDeeds', 'openingSeen', 'mute', 'sheet', 'overrun']) {
       expect(loaded[field], field).toEqual(before[field]);
     }
     expect((loaded.ladder as GameState['ladder']).defeats.length).toBeGreaterThan(3);
@@ -55,15 +55,17 @@ describe('version 36 of the save: what the deeper hive cuts, dropped (spec 09; #
     expect((loaded.ladder as GameState['ladder']).reliquaries).toEqual({ lilith: [0] });
   });
 
-  it('pays back the 20 royal jelly Temenos cost, and keeps the other powers', () => {
-    const loaded = load();
-    expect(sub(loaded.jelly, before.jelly as Num).toNumber()).toBe(20);
-    expect(loaded.queen).toEqual({ fecund: 1, viaticum: 1, quickening: 1 });
+  /** The fixture having beaten nothing, so that what its shells would pay now makes nothing up (version 41). */
+  const unbeaten = (temenos: number) => load(changed((s) => ((s.queen.temenos = temenos), (s.ladder.defeats = []), (s.ladder.completions = []), (s.ladder.reliquaries = {}))));
+
+  it('pays back the 20 royal jelly Temenos cost, and version 41 the 15 of the first levels of the other three', () => {
+    const loaded = unbeaten(1);
+    expect(sub(loaded.jelly, before.jelly as Num).toNumber()).toBe(20 + 15);
+    expect(loaded.queen).toEqual(NO_QUEEN);
   });
 
-  it('pays nothing back to a hive that never held Temenos', () => {
-    const loaded = load(changed((s) => (s.queen.temenos = 0)));
-    expect(loaded.jelly).toEqual(before.jelly);
+  it('pays nothing back for Temenos to a hive that never held it', () => {
+    expect(sub(unbeaten(0).jelly, before.jelly as Num).toNumber()).toBe(15);
   });
 
   it('begins the hive again on the shell it was attacking, as version 37 does, whatever it held', () => {
@@ -72,9 +74,9 @@ describe('version 36 of the save: what the deeper hive cuts, dropped (spec 09; #
     expect(loaded.map.seed).toBe((before.map as GameState['map']).seed);
     expect(loaded.combs).toEqual({});
     expect(loaded.buildings).toEqual(initialState().buildings);
-    // Fecund and Viaticum at 1: 18 bees, all workers, and 660 honey.
-    expect(bees(loaded)).toMatchObject({ total: 18, workers: 18 });
-    expect(loaded.honey).toEqual(D(660));
+    // 12 bees, all workers, and 160 honey: Fecund and Viaticum, which began it on more, are gone (version 41).
+    expect(bees(loaded)).toMatchObject({ total: 12, workers: 12 });
+    expect(loaded.honey).toEqual(D(160));
   });
 
   it('leaves no field, count or entry of the cut layers anywhere', () => {
@@ -107,6 +109,7 @@ describe('version 36 of the save: what the deeper hive cuts, dropped (spec 09; #
     const store = createSaveStore(fakeStorage());
     const state = load();
     expect(store.importText(store.exportText(state))).toEqual({ ok: true, state });
-    expect(state.jelly).toEqual(D(117));
+    // Every shell to Samael and more beaten: made up to what they would pay now (version 41).
+    expect(state.jelly.gt(117 + 15)).toBe(true);
   });
 });

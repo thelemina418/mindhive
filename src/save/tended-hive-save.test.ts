@@ -26,16 +26,8 @@ const BIVOUAC = fixture('v14-bivouac');
 const saved = (text: string): Record<string, unknown> => decode(JSON.parse(text).state) as Record<string, unknown>;
 const load = (text: string): GameState => createSaveStore(fakeStorage({ [KEY]: text })).load()!;
 
-/** What nothing that begins again may touch (spec 04, Disclosure). */
-const PERMANENT = ['planetTime', 'credited', 'habits', 'habitCount', 'history', 'intentions', 'plan', 'jelly', 'queen', 'deeds', 'carried', 'carriedDeeds', 'openingSeen', 'mute', 'overrun'] as const;
-
-/** `field` as version 36 holds it: the save's own, but the Queen's powers without Temenos, held by neither fixture (#474). */
-const kept = (before: Record<string, unknown>, field: (typeof PERMANENT)[number]): unknown => {
-  if (field !== 'queen') return before[field];
-  const { temenos, ...queen } = before.queen as Record<string, number>;
-  expect(temenos).toBe(0);
-  return queen;
-};
+/** What nothing that begins again may touch (spec 04, Disclosure); the jelly and the Queen's powers are version 41's to pay back (`queen-save.test.ts`). */
+const PERMANENT = ['planetTime', 'credited', 'habits', 'habitCount', 'history', 'intentions', 'plan', 'deeds', 'carried', 'carriedDeeds', 'openingSeen', 'mute', 'overrun'] as const;
 
 /** A list of vows as version 28 holds it: each at level I (none here is Vigil's old name). */
 const leveled = (vows: readonly string[]) => Object.fromEntries(vows.map((v) => [v, 1]));
@@ -50,7 +42,7 @@ describe('version 19 of the save: the tended hive (#350)', () => {
   it('opens a save made mid-attempt on the same shell at its first tending, every permanent field kept', () => {
     const before = saved(MID);
     const loaded = load(MID);
-    for (const field of PERMANENT) expect(loaded[field], field).toEqual(kept(before, field));
+    for (const field of PERMANENT) expect(loaded[field], field).toEqual(before[field]);
     expect(loaded.ladder).toEqual(laddered(before.ladder));
     expect(loaded.heldSinceSwarm).toEqual(before.heldSinceBivouac);
     expect(loaded.ladder.shell).toBe('lilith');
@@ -65,10 +57,12 @@ describe('version 19 of the save: the tended hive (#350)', () => {
     expect(loaded.combs).toEqual({});
   });
 
-  it('begins it again as the swarm would: the Queen’s brood and honey, a new attempt’s orders with the push kept, as the aim', () => {
+  it('begins it again as the swarm would: the shell’s bees and honey, a new attempt’s orders with the push kept, as the aim', () => {
     const loaded = load(MID);
-    // Fecund 1: Lilith's 36 starting bees ×1.5 is 54, her 540 honey and no starting honey bought.
-    expect(loaded.hive.brood).toBe(54);
+    // Lilith's 36 starting bees and her 540 honey; Fecund, which began it on more, is gone and paid back (version 41).
+    expect(loaded.hive.brood).toBe(36);
+    // 9 in hand and 5 for Fecund's first level, made up to Propylaia's 15.
+    expect(loaded.jelly).toEqual(D(15));
     expect(loaded.honey).toEqual(D(540));
     expect(loaded.orders).toEqual({ ...initialState().orders, aim: 'heart' });
     // Lilith sends raids, and none strikes the first ground: no wax on it, none on their way.
@@ -106,11 +100,11 @@ describe('version 19 of the save: the tended hive (#350)', () => {
   it('migrates a save in the bivouac, swarming on load to the shell it had chosen (version 27), everything lasting kept', () => {
     const before = saved(BIVOUAC);
     const loaded = load(BIVOUAC);
-    for (const field of PERMANENT) expect(loaded[field], field).toEqual(kept(before, field));
+    for (const field of PERMANENT) expect(loaded[field], field).toEqual(before[field]);
     expect(loaded.ladder).toEqual(laddered({ ...(before.ladder as object), shell: 'gamaliel' }));
     expect(loaded.nextVows).toEqual(leveled(before.vows as string[]));
     expect(loaded.map.seed).toBe((before.map as { seed: number }).seed);
-    expect(loaded.scout).toBe('highest');
+    expect(loaded.mark).toBe('highest');
     // Version 37 begins every attempt again, and says so.
     expect(loaded.beganAgain).toBe('owed');
     expect(loaded.grimoire.seen).toEqual(['Wax', 'Comb', 'Propylaia']);

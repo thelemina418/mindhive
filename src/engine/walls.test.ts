@@ -5,7 +5,7 @@
  * cell (Lost ground).
  */
 import { describe, expect, it } from 'vitest';
-import { advance, alarm, alarmReadout, bees, BUILDING_KINDS, buildingsHere, byWax, distance, freeCell, frontWalls, hatchingNow, heartOf, hiveFront, honeyRate, huskTakes, initialState, layingNow, leverReadout, mapCells, permits, shellById, startToHer, stopped, waxNow, waxPrice, workersNow, workingNow, type GameState } from './engine';
+import { advance, alarm, alarmReadout, bees, BUILDING_KINDS, buildingsHere, byWax, distance, freeCell, frontWalls, hatchingNow, heartOf, hiveFront, honeyRate, huskTakes, initialState, layingNow, leverReadout, mapCells, permits, shellById, startToHer, stopped, struckable, waxNow, waxPrice, workersNow, workingNow, type GameState } from './engine';
 import { acted } from './cadence.test-helper';
 import { alsoHeld, army, raised, trained } from './ground.test-helper';
 import { onFront, waxIn } from './laying.test-helper';
@@ -31,14 +31,17 @@ describe('her alarm (spec 09, Push back)', () => {
     expect(alarm(s)).toBe(0);
   });
 
-  it('reaches at most 15, beside her heart: a raid of 8 every 1:43, each husk taking 325', () => {
+  it('reaches at most 15, beside her heart: every 1:30 a husk for each cell they may strike, each taking 801', () => {
     const s0 = initialState(5, 'lilith');
     const all = alsoHeld(s0, ...mapCells(LILITH).map((p) => p.key).filter((k) => k !== HER_HEART));
     const r = alarmReadout(all)!;
     expect(r.alarm).toBe(15);
-    expect(Math.round(r.every)).toBe(103);
-    expect([r.size, r.takes]).toEqual([8, 325]);
-    expect(r.next).toEqual({ every: 360 * 0.92 ** 16, size: 9, takes: 374, price: waxPrice(16) });
+    expect(r.every).toBe(90);
+    // The cells beside her heart are all her husks may strike: 31 would come, and each strikes one of its own.
+    const struck = struckable(LILITH, all.map.cells).length;
+    expect(struck).toBeLessThan(31);
+    expect([r.size, r.takes]).toEqual([struck, 801]);
+    expect(r.next).toEqual({ every: 90, size: struck, takes: 961, price: waxPrice(16) });
   });
 
   it('is none on Propylaia, who sends no raids', () => {
@@ -94,8 +97,8 @@ describe('chandlers’ wax (spec 09, Push back, Wax)', () => {
     expect(frontWalls(full).every((w) => w.full === 3 && w.part === null && w.stands)).toBe(true);
     // Walls thin as she is roused: the same wax is fewer of them.
     const roused = { ...full, vows: { vigil: 1 } };
-    expect(alarm(roused)).toBe(alarm(full) + 3);
-    expect(frontWalls(roused).every((w) => w.full === 1 && w.part !== null)).toBe(true);
+    expect(alarm(roused)).toBe(alarm(full) + 2);
+    expect(frontWalls(roused).every((w) => w.full === 2 && w.part !== null)).toBe(true);
   });
 
   it('stops when fewer chandlers are wanted: with none wanted, none is laid and no honey is taken', () => {
@@ -181,7 +184,7 @@ describe('a cell just taken (spec 09, Push back)', () => {
 
   it('starts with one at her alarm as Vigil raises it (spec 06, Vows in levels)', () => {
     const s = { ...onFront(), vows: { vigil: 1 } };
-    expect(alarm(s)).toBe(alarm(onFront()) + 3);
+    expect(alarm(s)).toBe(alarm(onFront()) + 2);
     const key = frontCellNearest(s);
     const taken = played(nearly(s, key), 1);
     expect(taken.wax[key]).toBe(takesOf(taken));
@@ -205,7 +208,7 @@ describe('a building on a cell she takes (spec 09, Lost ground)', () => {
     const wax = Object.fromEntries(byWax(LILITH, s0.map.cells, {}).filter((k) => k !== key).map((k) => [k, 1e6]));
     return { s: acted({ ...at, wax }, { type: 'setWant', caste: 'nurses', want: 5, at: 0 }), key: key! };
   };
-  const arrives = (key: string): number => 360 + 2 * distance(LILITH, HER_HEART, key) - 1;
+  const arrives = (key: string): number => LILITH.raids!.every + 2 * distance(LILITH, HER_HEART, key) - 1;
 
   it('stops, keeping its level, its cell and its bees, which add nothing', () => {
     const { s, key } = exposed();

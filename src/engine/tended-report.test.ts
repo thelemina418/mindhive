@@ -3,7 +3,7 @@ import { advance, advanceTo, bees, returnReport, type GameState, type ReportLine
 import { D, fmt, sub } from './num';
 import { acted, habited } from './cadence.test-helper';
 import { kinds } from './report';
-import { army, raised, trained } from './ground.test-helper';
+import { armed, army, raised, trained } from './ground.test-helper';
 import { saved } from './saved.test-helper';
 
 /**
@@ -14,9 +14,9 @@ import { saved } from './saved.test-helper';
 
 const MIN = 60_000;
 
-/** A new game on Lilith (seed 0) with an armoury and its 5 soldiers and a chandlery, its hour-long focus session played and ended: she sends raids, the hive takes cells and its chandlers wall them. */
+/** A new game on Lilith (seed 0) with the Armoury's Queen power, an armoury and its 5 soldiers and a chandlery, its hour-long focus session played and ended: she sends raids, the hive takes cells and its chandlers wall them. */
 function hourOnLilith(): GameState {
-  return acted(advanceTo(acted(raised(army(habited(), 5), { chandlery: 1 }), { type: 'beginFocus', habit: 'h1', minutes: 60, at: 0 }), 60 * MIN), { type: 'endFocus', at: 60 * MIN });
+  return acted(advanceTo(acted(raised(army(armed(habited()), 5), { chandlery: 1 }), { type: 'beginFocus', habit: 'h1', minutes: 60, at: 0 }), 60 * MIN), { type: 'endFocus', at: 60 * MIN });
 }
 
 /** The report's line of `kind`, or undefined. */
@@ -51,12 +51,12 @@ function session(state: GameState, minutes: number): GameState {
 }
 
 /**
- * A first 50 minutes saved on Lilith, then an armoury with soldiers and a
+ * A first 50 minutes saved on Lilith, then the Armoury's Queen power, an armoury with soldiers and a
  * lodge with builders set by hand, no chandlers and every wall bare, for a
  * 50-minute session: her raids take cells back.
  */
 function bare(): { start: GameState; end: GameState } {
-  const s = trained(army(saved(50), 5), { builders: 2 });
+  const s = trained(army(armed(saved(50)), 5), { builders: 2 });
   const start = acted({ ...s, wax: {} }, { type: 'setWant', caste: 'chandlers', want: 0, at: s.clock! });
   return { start, end: session(start, 50) };
 }
