@@ -208,7 +208,7 @@ Malphas, Buer, Halphas and Valefor are unchanged.
 
 - **Everything raised or bought is a row in the panel**, with its price and what it gains. The map is for the aim, the beeline, and where a building stands.
 - **Each building has one row**, and raising it is what the row is for *(#500, from the author's play of Propylaia)*: its level (`12 + 3`), what its caste makes in all, its caste (how many, of what room), and, on the largest button in the panel, what the next level gains and its price; and its ability offers.
-- **What is seldom set is one step off**: the exact number wanted, behind `All`, and the caste's place in the training queue (`1st`, `2nd`, or none), added at the end, moved up or down, or taken out. They open under the row by the caste's count, and one that has been set shows on the row. The builders' priority stands after the last building.
+- **What is seldom set is one step off**: the exact number wanted, behind `All`, and the caste's place in the training queue (`1st`, `2nd`, or none), added at the end, moved up or down, or taken out. So is the builders' priority. They open under the row by the caste's count, and one that has been set shows on the row (`1st`, `25 wanted`, `to the front`).
 - **An offer** shows both abilities, each a name and one line, side by side. A level that brings the next offer says so.
 - **The session planner shows the habit's planet** *(built by #477; its seven lines approved by the author on 2026-12-25)*: its building and free levels, what the session strengthens, the way to the next free level, and one line of its mythology with the practices it suits. This is an exception to `philosophy.md`, Words 6.
 - **Each shell brings one new thing**, explained in a line or two when first met: Propylaia ☉ ♀ ♃ ♂, Lilith ♄ and raids, Gamaliel ☽, magic and classes, Samael ☿, pollen and abilities.
@@ -337,7 +337,7 @@ What the build settled:
 - **Focalor** halves the levels exactly: a level of 5 counts 2.5.
 - **Bael** keeps two places at an edge, and more crowd it. The one of **Demons** above comes with #483.
 - **A comb's level** asks 5, 13, 34, 88 workers, rounded.
-- **The priority's row** stands under the Builders' own, three words, the one set filled. Pointing at one rings the cells it would have them raise.
+- **The priority's row** stands in the builders' settings (#500; under the Builders' own row before), three words, the one set filled. Pointing at one rings the cells it would have them raise.
 - **The workers' row** reads `6 / 8`, and past the places `37` beside a full bar, with `8 places` after it.
 - **A cell's level on the map** is counted like change at its foot: a dot, a pill for five, a hexagon for ten, a ringed one for fifty, then the level being built as a ring that fills. The honey is one honey on every cell, and three numbers are written where four were.
 - **A count of bees** goes on up in fives and tens without end, a bead on the ring for each nought past a hundred, and draws five sizes at most: never more than 14 marks for a caste at a post, whatever the count.

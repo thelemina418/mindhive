@@ -349,9 +349,9 @@ span.lever-price[data-ready] {
   font-variant-numeric: tabular-nums lining-nums;
 }
 
-/* The builders' priority, after the last building. */
-.buildings > .aim-row {
-  margin-top: var(--between);
+/* The builders' priority: no mark, its choices at the row's end. */
+.panel .caste-set .mark-row.aim-row {
+  grid-template-columns: auto minmax(0, 1fr);
 }
 
 /* The column at its narrowest (20rem). */

@@ -9,17 +9,15 @@
  *   Its caste      how many there are and of what room, and the caste's name.
  *                  Pressed, it opens the caste's settings under the row, one
  *                  caste's at a time: the number wanted (`All`, or a number
- *                  behind it), its place in the training queue, and the next
- *                  level in full. What is set and is not the default shows
+ *                  behind it), its place in the training queue, for the
+ *                  builders their priority (which of the hive's cells they
+ *                  raise first, three choices, the one set filled, as the
+ *                  aim's are), and the next level in full. What is set and is not the default shows
  *                  on the row. The workers have nothing to set: they are
  *                  every bee not trained, against the ground's places.
  *   What it buys   the next level's button (`Upgrade`): what it gains, and
  *                  its price in honey. It is what the panel is for, so it is
  *                  the largest thing on the row and the one thing filled.
- *
- * After the last building, the builders' priority (spec 09, Cells): which of
- * the hive's cells they raise first, three choices, the one set filled, as
- * the aim's are.
  *
  * The place in the queue is one line of steps, the arrow up from out of it to
  * first: up adds the caste at the queue's end, then moves it up; down moves
@@ -31,7 +29,7 @@
  * Focus keeps the panel; #386), and the numbers stay live. An entry names
  * itself to the pointing (`useRows`), so pointing at it rings its cell.
  */
-import { groundPlaces, leverReadout, permits, priorityReadout, PRIORITIES, queuedAt, waitsFor, type Action, type BuildingKind, type Caste, type GameState, type Intent, type LeverReadout, type Priority, type TrainedCaste, type Want } from '../engine/engine';
+import { DEFAULT_ORDERS, groundPlaces, leverReadout, permits, priorityReadout, PRIORITIES, queuedAt, waitsFor, type Action, type BuildingKind, type Caste, type GameState, type Intent, type LeverReadout, type Priority, type TrainedCaste, type Want } from '../engine/engine';
 import { useSignal } from '@preact/signals';
 import { D, fmt, toNumber } from '../engine/num';
 import { figure, figures, signed } from './figures';
@@ -64,7 +62,6 @@ export function Buildings({ state: s, dispatch, now }: BuildingsProps) {
           <Lever key={r.kind} s={s} r={r} send={send} open={open.value === r.kind} toggle={() => (open.value = open.value === r.kind ? null : r.kind)} />
         ))}
       </ul>
-      <PriorityRow s={s} send={send} />
     </section>
   );
 }
@@ -146,6 +143,7 @@ function Lever({ s, r, send, open, toggle }: { s: GameState; r: LeverReadout; se
         <div class="caste-set" role="group" aria-label={`${capitalise(trained)}, how many and when`}>
           <Wanted s={s} r={r} caste={trained} send={send} />
           <Queue s={s} caste={trained} place={r.place} send={send} />
+          {trained === 'builders' && <PriorityRow s={s} send={send} />}
           <p class="caste-notes">
             <span>Next level: {nextLine(r)}</span>
             {takesLine(r) !== null && <span>{takesLine(r)}</span>}
@@ -162,14 +160,16 @@ function Staff({ s, r, caste, open, toggle }: { s: GameState; r: LeverReadout; c
   const ring = useRows();
   const place = r.place === null ? null : turn(r.place + 1);
   const wanted = r.want === 'all' ? null : `${fmt(D(r.want!))} wanted`;
-  const set = [place, wanted].filter((x) => x !== null);
-  const reads = `${capitalise(caste)} · ${fmt(D(r.bees))} · room ${fmt(D(r.room!))} · wanted ${r.want === 'all' ? 'All' : fmt(D(r.want!))}${r.place === null ? '' : ` · ${turn(r.place + 1)} in the training queue`}`;
+  const { priority } = s.orders;
+  const sent = caste === 'builders' && priority !== DEFAULT_ORDERS.priority ? SENT[priority] : null;
+  const set = [place, wanted, sent].filter((x) => x !== null);
+  const reads = `${capitalise(caste)} · ${fmt(D(r.bees))} · room ${fmt(D(r.room!))} · wanted ${r.want === 'all' ? 'All' : fmt(D(r.want!))}${r.place === null ? '' : ` · ${turn(r.place + 1)} in the training queue`}${sent === null ? '' : ` · ${sent}`}`;
   const inner = (
     <>
       <Count caste={caste} n={r.bees} of={r.room!} />
       <span class="of-caste" data-set={set.length > 0 || undefined}>
         <Chevron />
-        {wanted === null && <Under caste={caste} n={r.bees} of={r.room!} />}
+        {wanted === null && sent === null && <Under caste={caste} n={r.bees} of={r.room!} />}
         {set.map((x) => (
           <span key={x}>{x}</span>
         ))}
@@ -260,7 +260,10 @@ function Workers({ s, r }: { s: GameState; r: LeverReadout }) {
 /** Each priority in a word, on its choice; the readout names it in full. */
 const PRIORITY_WORD: Readonly<Record<Priority, string>> = { deposits: 'deposits', front: 'front', buildings: 'buildings' };
 
-/** The builders' priority: three choices in one row, the one set filled, drawn as the aim's (`Front.tsx`). Pointing at one rings the cells it would have them raise. */
+/** Where the builders go first, on their building's row while it is not the default. */
+const SENT: Readonly<Record<Priority, string>> = { deposits: 'to deposits', front: 'to the front', buildings: 'to buildings' };
+
+/** The builders' priority, in their settings: three choices in one row, the one set filled, drawn as the aim's (`Front.tsx`). Pointing at one rings the cells it would have them raise. */
 function PriorityRow({ s, send }: { s: GameState; send: (intent: Intent) => void }) {
   const ring = useRows();
   const r = priorityReadout(s);
@@ -268,9 +271,6 @@ function PriorityRow({ s, send }: { s: GameState; send: (intent: Intent) => void
   const set = s.orders.priority;
   return (
     <div class="mark-row aim-row" {...ring('priority')}>
-      <span class="mark">
-        <CasteMark mark="builder" />
-      </span>
       <span class="name">{r.name}</span>
       <span class="choice" role="group" aria-label={`${r.name} · ${r.value}`}>
         {inSession(s) ? (

@@ -23,7 +23,12 @@ function draw(state: GameState = busy(true)) {
   const root = document.createElement('div');
   document.body.append(root);
   const selected = signal<string | null>(null);
-  render(<App state={host.state} dispatch={host.dispatch} now={() => 0} view={signal<View>('hive')} selected={selected} saves={{ exportText: () => '', importText: () => true, clearSave: () => {} }} />, root);
+  const view = signal<View>('hive');
+  const again = () => render(<App state={host.state} dispatch={host.dispatch} now={() => 0} view={view} selected={selected} saves={{ exportText: () => '', importText: () => true, clearSave: () => {} }} />, root);
+  again();
+  // The builders' settings opened: their priority's row is in them.
+  root.querySelector<HTMLButtonElement>('.panel button.staff[data-row="builders"]')?.click();
+  again();
   return { root, selected, host };
 }
 

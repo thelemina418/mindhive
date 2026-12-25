@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { afterEach, describe, expect, it } from 'vitest';
-import { advanceTo, bees, buildingsHere, leverReadout, TRAINED, type BuildingKind, type GameState } from '../engine/engine';
+import { advanceTo, bees, DEFAULT_ORDERS, buildingsHere, leverReadout, TRAINED, type BuildingKind, type GameState } from '../engine/engine';
 import { D, toNumber } from '../engine/num';
 import { broodOf, raised, trained } from '../engine/ground.test-helper';
 import { gainLine, nextLine, nowLine } from './Buildings';
@@ -55,7 +55,7 @@ describe('the Buildings group (spec 09, The panel)', () => {
     // Each row is led by its building's mark, its planet's symbol, as the map draws it, and the line under it no longer writes the symbol again (#497).
     for (const kind of HERE) expect([...entry(app, kind).querySelectorAll('.lever-row .mark [data-sign]')].map((e) => e.getAttribute('data-sign')), kind).toEqual([kind]);
     expect(group(app).textContent).not.toMatch(/[☉♀♃♂♄]/);
-    expect(rowReads(group(app)).map((r) => r?.split(' · ')[0])).toEqual(['Workers', 'Nurses', 'Builders', 'Soldiers', 'Priority']);
+    expect(rowReads(group(app)).map((r) => r?.split(' · ')[0])).toEqual(['Workers', 'Nurses', 'Builders', 'Soldiers']);
     // And its caste's count by the caste's map shape.
     expect([...group(app).querySelectorAll('.staff .caste-mark')].map((e) => e.getAttribute('data-caste'))).toEqual(['worker', 'nurse', 'builder', 'soldier']);
   });
@@ -285,9 +285,14 @@ describe('places and the builders’ priority in the panel (spec 09, Cells)', ()
     expect([textOf(staff(crowd, 'workers').querySelector('.count')), textOf(staff(crowd, 'workers').querySelector('.of-caste'))]).toEqual(['123 456', 'of 16']);
   });
 
-  it('sets which cells the builders raise first by one word of three, after the last building, refused the one set', () => {
+  it('sets which cells the builders raise first by one word of three, in their settings, refused the one set, and says on their row what is not the default', () => {
     const app = playing(working());
-    const choice = () => group(app).querySelector('.levers + .aim-row .choice')!;
+    const choice = () => set(app, 'builders').querySelector('.aim-row .choice')!;
+    const atRest = () => textOf(staff(app, 'builders').querySelector('.of-caste'));
+    app.host.dispatch({ type: 'setPriority', priority: 'deposits', at: 0 });
+    app.pass(16);
+    const was = DEFAULT_ORDERS.priority === 'deposits' ? 'builders' : 'to deposits';
+    expect(atRest()).toBe(was);
     const pressed = () => [...choice().querySelectorAll('button')].map((b) => [textOf(b), b.getAttribute('aria-pressed')]);
     expect(choice().getAttribute('aria-label')).toBe('Priority · deposits');
     expect(pressed()).toEqual([['deposits', 'true'], ['front', 'false'], ['buildings', 'false']]);
@@ -295,12 +300,21 @@ describe('places and the builders’ priority in the panel (spec 09, Cells)', ()
     app.pass(16);
     expect(app.host.state.value.orders.priority).toBe('buildings');
     expect(choice().getAttribute('aria-label')).toBe('Priority · under the buildings');
+    app.host.dispatch({ type: 'setPriority', priority: 'front', at: app.at() });
+    app.pass(16);
+    expect(atRest()).toBe('to the front');
+    expect(staff(app, 'builders').getAttribute('aria-label')).toMatch(/ · to the front$/);
+    app.host.dispatch({ type: 'setPriority', priority: 'buildings', at: app.at() });
+    app.pass(16);
     expect(pressed()).toEqual([['deposits', 'false'], ['front', 'false'], ['buildings', 'true']]);
   });
 
   it('reads the priority in a session as the one word set', () => {
-    const app = inFocus(working());
-    const choice = group(app).querySelector('.aim-row .choice')!;
-    expect([textOf(choice), choice.getAttribute('aria-label')]).toEqual(['deposits', 'Priority · deposits']);
+    const app = playing({ ...working(), orders: { ...working().orders, priority: 'front' } });
+    set(app, 'builders');
+    app.host.dispatch({ type: 'beginFocus', habit: 'h1', minutes: 50, at: app.at() });
+    app.pass(16);
+    const choice = entry(app, 'lodge').querySelector('.aim-row .choice')!;
+    expect([textOf(choice), choice.getAttribute('aria-label')]).toEqual(['front', 'Priority · the front']);
   });
 });

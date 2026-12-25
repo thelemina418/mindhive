@@ -137,7 +137,7 @@ describe('the first screen (spec 03, Disclosure)', () => {
     // The honey whole, and a row for the one yield Propylaia's ground has, no deposit of it held: no comb, so no control.
     expect(groups[1]!.querySelector('.honey-bar')?.getAttribute('aria-label')).toBe('Honey · 2.1/s · kept 2.1/s · with every place taken 1.6/s · 20 crowding');
     expect([...groups[1]!.querySelectorAll('.lever-row')].map((r) => r.textContent)).toEqual(['Deposits ×4 · none held']);
-    expect(groups.flatMap((g) => rowReads(g))).toEqual(['Workers · 36 · 16 places · 20 crowding', 'Nurses · 0 · room 0 · wanted All', 'Builders · 0 · room 0 · wanted All', 'Soldiers · 0 · room 0 · wanted All', 'Priority · deposits', 'Aim · wide · nothing to strike']);
+    expect(groups.flatMap((g) => rowReads(g))).toEqual(['Workers · 36 · 16 places · 20 crowding', 'Nurses · 0 · room 0 · wanted All', 'Builders · 0 · room 0 · wanted All', 'Soldiers · 0 · room 0 · wanted All', 'Aim · wide · nothing to strike']);
     // Each building's next level leads, with what it gains; how many of its caste are wanted, and when, wait behind the caste's count.
     const raise = leverReadout(seen()).map((r) => `Raise the ${capitalise(r.kind)} a level, ${fmt(r.price)} honey · ${nextLine(r)}`);
     const caste = (name: string) => `${name} · 0 · room 0 · wanted All`;
@@ -149,9 +149,6 @@ describe('the first screen (spec 03, Disclosure)', () => {
       raise[2],
       caste('Soldiers'),
       raise[3],
-      'Deposits',
-      'The front',
-      'Under the buildings',
       'wide',
       'deposits',
       'heart',
