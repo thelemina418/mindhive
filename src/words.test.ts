@@ -70,6 +70,15 @@ const READS_OLD_LAYERS = new Set(['src/save/migrations.ts', 'src/save/cut-migrat
  */
 const READS_OLD_BUYS = new Set(['src/save/migrations.ts', 'src/save/combs-migration.ts', 'src/save/cut-migration.ts', 'src/save/lever-migration.ts', 'src/save/combs-save.test.ts', 'src/save/kinds-save.test.ts', 'src/save/lever-save.test.ts', 'src/words.test.ts']);
 
+/**
+ * Files that read a save from before #476 gave cells endless levels, so name
+ * the page it renamed: the migrations, the test of those saves, and this test.
+ */
+const READS_OLD_WARMTH = new Set(['src/save/migrations.ts', 'src/save/cells-migration.ts', 'src/save/cells-save.test.ts', 'src/words.test.ts']);
+
+/** Warmth, which #476 took out (spec 09, Cells), whole words in any case. A warm hue is a plain word, so `warm` is not cut. */
+const OLD_WARMTH = /^(warmth|warmths|warmest|chills?|chilled)$/i;
+
 /** Words #475 took out (spec 09), whole words in any case: propolis, deployment, and the strength kinds whose names are no plain word (Craft, Brood and Strength are). */
 const OLD_BUYS = /^(propolis|deploy|deploys|deployed|deploying|deployments?|foragers?|stingers?)$/i;
 
@@ -132,6 +141,18 @@ describe('no retired building kind (#342: the fort and the spur)', () => {
 
   it('finds them, split from camelCase', () => {
     expect(words('fortCovers(spurStrike); SPURS · effort').filter((w) => RETIRED.test(w))).toEqual(['fort', 'spur', 'SPURS']);
+  });
+});
+
+describe('no word of warmth (#476: a cell’s level took its place)', () => {
+  it('in any source file, string, identifier or comment', () => {
+    const files = [...sources('src'), ...sources('scripts'), 'index.html'].filter((f) => !READS_OLD_WARMTH.has(f));
+    const offending = files.flatMap((f) => words(readFileSync(join(ROOT, f), 'utf8')).filter((w) => OLD_WARMTH.test(w)).map((w) => `${f}: ${w}`));
+    expect(offending).toEqual([]);
+  });
+
+  it('finds it, split from camelCase', () => {
+    expect(words('cellWarmth(state); CHILL · a warm hue').filter((w) => OLD_WARMTH.test(w))).toEqual(['Warmth', 'CHILL']);
   });
 });
 

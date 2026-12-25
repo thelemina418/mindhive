@@ -5,8 +5,9 @@
  * finds its demon on her list rather than naming its cell.
  */
 import { describe, expect, it } from 'vitest';
-import { advance, alarm, alarmReadout, demonReading, demonsOf, demonSites, depthOf, distance, frontWalls, harvestOrderOf, HEART, heartOf, hiveFront, initialState, neighbours, reportStart, shellById, thinnedBy, TUNING, wallsCapOn, warmth, warmthAt, workingNow, type DemonKind, type GameState } from './engine';
+import { advance, alarm, alarmReadout, demonReading, demonsOf, demonSites, depthOf, distance, frontWalls, harvestOrderOf, HEART, heartOf, hiveFront, initialState, neighbours, reportStart, shellById, thinnedBy, TUNING, wallsCapOn, workingNow, type DemonKind, type GameState } from './engine';
 import { alsoHeld } from './ground.test-helper';
+import { countedOn } from './cell-levels';
 import { harvestOrder } from './hive';
 import type { ShellId } from './shells';
 
@@ -64,15 +65,19 @@ describe('each planet\'s shell stands her own demon in the first Aeon\'s fill (s
 
 describe('Focalor (on the hive\'s ground near it)', () => {
   const focalor = first('thagirion', 'focalor');
-  const carry = TUNING.levels.carry[0]!;
 
-  it('the hive\'s cells within two of it lose warmth twice as fast while it stands, and taking it ends it', () => {
-    const s = near('thagirion', focalor, 1);
+  it('the levels of the hive\'s cells within two of it count half while it stands, and taking it ends it (spec 09, Demons)', () => {
     const way = pathTo('thagirion', focalor);
-    const step = (state: GameState, key: string): number => warmthAt(warmth(state), key) / warmthAt(warmth(state), warmth(state).from.get(key)!);
-    expect(step(s, way.at(-1)!)).toBeCloseTo(1 - 2 * (1 - carry), 6);
-    expect(step(s, way[0]!)).toBeCloseTo(carry, 6);
-    expect(step(alsoHeld(s, focalor), way.at(-1)!)).toBeCloseTo(carry, 6);
+    const [far, by] = [way[0]!, way.at(-1)!];
+    const s = { ...near('thagirion', focalor, 1), levels: { [far]: { level: 5, work: 0 }, [by]: { level: 5, work: 0 } } };
+    const counts = (state: GameState, key: string): number => countedOn(shellById('thagirion'), state.map.cells, state.levels)(key);
+    expect([counts(s, by), counts(s, far)]).toEqual([2.5, 5]);
+    expect(counts(alsoHeld(s, focalor), by)).toBe(5);
+    // What the level gives there is halved with it: the honey a worker makes.
+    const worth = (state: GameState): number => harvestOrderOf(state).find((c) => c.key === by)!.worth;
+    expect(worth(alsoHeld(s, focalor)) / worth(s)).toBeCloseTo(TUNING.cells.gives ** 2.5, 9);
+    // The level itself stands, and the builders' next is the sixth.
+    expect(s.levels[by]!.level).toBe(5);
   });
 });
 
@@ -107,7 +112,7 @@ describe('Valefor (reaching)', () => {
     const s = initialState(5, 'golachab');
     const cells = { ...s.map.cells, '4,2': { ...s.map.cells['4,2']!, side: 'hive' as const, yield: 4 as const }, '4,3': { ...s.map.cells['4,3']!, side: 'hive' as const, yield: 1 as const } };
     const once = { ...golachab, formation: { ...twice.formation, filled: 1 } };
-    const at = (shell: typeof golachab): number => harvestOrder(shell, cells, s.buildings, { harvest: 1, deposits: 1 }, {}, {}, []).find((w) => w.key === '4,2')!.worth;
+    const at = (shell: typeof golachab): number => harvestOrder(shell, cells, s.buildings, { harvest: 1, deposits: 1 }, () => 0, {}, []).find((w) => w.key === '4,2')!.worth;
     expect(at(twice)).toBeCloseTo(at(once), 6);
     expect(at(once)).toBeCloseTo(4 * TUNING.demons.valefor, 6);
   });

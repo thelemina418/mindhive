@@ -13,6 +13,7 @@ import { seeBeganAgain } from './began-again';
 import { noteConcepts, readEntry } from './grimoire';
 import { play } from './play';
 import { setAim } from './orders';
+import { setPriority } from './builders';
 import { setQueue, setWant } from './training';
 import { setBeeline } from './beeline';
 import { moveBuilding, raise } from './buildings';
@@ -39,17 +40,18 @@ export { aimInEffect, beelineGoesOn, beelineInEffect, beelineNext, beelineReadou
 export { freeCell, mayMove, mayRaise, mayStand } from './buildings';
 export { buildingOf, buildingOn, leverOf, levelPrice, planetOf, stopped, trainerOf, workingNow, type Working, type Workings } from './levers';
 export { leverReadout, withNext, type LeverReadout, type Per } from './lever-readout';
-export { bees, buildersNow, cellHoneyRate, harvestOrderOf, hatchingNow, honeyRate, layingNow, nursedNow, posts, shellRecoveryOn, strikePerSoldier, strikePlanOf, strikes, warmth, type Bees, type Post } from './hive';
+export { bees, buildersNow, cellHoneyRate, harvestOrderOf, hatchingNow, honeyRate, layingNow, nursedNow, posts, shellRecoveryOn, strikePerSoldier, strikePlanOf, strikes, workersNow, type Bees, type Post } from './hive';
 export { atWork, castesOf, mayQueue, mayWant, queuedAt, spareWorkers, trainable, wantedOf, wholeBees } from './training';
-export { cellRoom, edgesOf, frontRoom, groundRoom } from './room';
+export { edgesOf, frontPlaces, groundPlaces, workerPlaces, worksAs } from './places';
 export { nextBee, type NextBee } from './next-bee';
 export { combAsksOn, combLine, combOf, combsHeld, heldDeposit, mayRaiseComb } from './combs';
-export { combAsks, combHoney, combRoom } from './comb-levels';
-export { levelIn, TOP_LEVEL, warmthAt, warmthOf, type Warmth } from './warmth';
+export { combAsks, combHoney } from './comb-levels';
+export { cellGives, cellWork, countedOn, levelIn, levelKept, workedOn } from './cell-levels';
+export { builderPosts, mayPrioritise, priorityCells, priorityReadout, type BuilderPost } from './builders';
 export { byKey, fallen, fallsIn, front, frontWord, hiveFront, hiveFrontOf, notches, shellRecovery, type FrontWord } from './front';
 export { strikeOrder, strikePlan, struckIn, type Sights, type Edge, type FrontStrike, type StrikePlan } from './strike';
-export { edgeCap, demonAt, demonsOf, demonSites, demonsFilled, buerOf, type DemonKind, type DemonSite } from './demons';
-export { REACHING, chilledBy, thinnedBy, robbedBy, thrownBy, sendersOf, wallsCapOn, type Sender } from './demon-rules';
+export { edgePlaces, demonAt, demonsOf, demonSites, demonsFilled, buerOf, type DemonKind, type DemonSite } from './demons';
+export { REACHING, halvedBy, thinnedBy, robbedBy, thrownBy, sendersOf, wallsCapOn, type Sender } from './demon-rules';
 export { demonReading, demonReadings, type DemonReading } from './demon-readouts';
 export { permits, waitsFor, type Intent, type Permit, type Wait } from './permits';
 export { almanac, almanacNow, dayView, type Almanac, type AlmanacDay, type AlmanacHabit, type AlmanacRow, type AlmanacStats, type DayBlock, type DayView, type LocalDay } from './almanac';
@@ -142,6 +144,8 @@ export function apply(state: GameState, action: Action): GameState {
       return setWant(state, action.caste, action.want);
     case 'setQueue':
       return setQueue(state, action.queue);
+    case 'setPriority':
+      return setPriority(state, action.priority);
     case 'setAim':
       return setAim(state, action.aim);
     case 'setBeeline':

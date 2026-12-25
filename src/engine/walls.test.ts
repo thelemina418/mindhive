@@ -68,10 +68,11 @@ describe('laying (spec 02, Push back, Laying)', () => {
     expect(honeyRate(initialState(5, 'lilith')).toNumber()).toBeCloseTo(1.2, 9);
   });
 
-  it('each lays 0.3 wax a second × its cell’s warmth, for no honey', () => {
+  it('each lays 0.3 wax a second, ×1.16 a level of its cell, for no honey', () => {
     const s = short();
-    // A cell beside the Heart at level 0: warmth 0.7.
-    expect(played(s, 1).walls[first(s)]!.wax).toBeCloseTo(100 + 3 * 0.3 * 0.7, 9);
+    expect(played(s, 1).walls[first(s)]!.wax).toBeCloseTo(100 + 3 * 0.3, 9);
+    const high = { ...s, levels: { [first(s)]: { level: 5, work: 0 } } };
+    expect(played(high, 1).walls[first(s)]!.wax).toBeCloseTo(100 + 3 * 0.3 * 1.16 ** 5, 9);
   });
 
   it('fills a wall no further than its scaffold: a full cell takes no layers', () => {

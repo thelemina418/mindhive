@@ -141,7 +141,7 @@ export const TUNING = {
   /**
    * Wax (spec 02, The tended hive, Push back): it stands in walls of `wall`,
    * `walls` to a cell. Workers
-   * lay `lay` a second each × the cell's warmth, at most
+   * lay `lay` a second each × what the cell's level gives, at most
    * `layers` to a cell. Each wall's scaffold above the first costs `growth`
    * × the one below, and her alarm makes them dearer to the `alarmPower`
    * (her `husks.scaffold` and `husks.dearer`).
@@ -149,17 +149,17 @@ export const TUNING = {
   wax: { wall: 100, walls: 3, lay: 0.3, layers: 3, growth: 1.3, alarmPower: 2.5 },
   /**
    * Demons (spec 02, Demons; The shells' demons): a Malphas holds
-   * ×`malphas`; at most `bael` soldiers strike across each edge into a Bael;
+   * ×`malphas`; `bael` soldiers have places at each edge into a Bael;
    * her cells beside a Buer recover ×`buer`. A Halphas sends a husk every
    * `halphas` × her heart's seconds, a Vepar every `vepar` × (in a breather);
    * Amdusias raises her alarm `amdusias` steps a cell; Valefor's deposit
-   * gives × `valefor` its honey; Focalor's cells lose warmth × `focalor` as
-   * fast; Raum's building counts `raum` levels lower; Vinea's cells hold
+   * gives × `valefor` its honey; Focalor's cells count × `focalor` of their
+   * levels; Raum's building counts `raum` levels lower; Vinea's cells hold
    * `vinea` walls fewer. `near` is how many cells a demon on the hive's
    * ground or Amdusias reaches; a reaching demon wakes once the hive's front
    * comes within `wakes`.
    */
-  demons: { malphas: 1.5, bael: 2, buer: 2, halphas: 2, vepar: 1, amdusias: 1, valefor: 0.5, focalor: 2, raum: 1, vinea: 1, near: 2, wakes: 3 },
+  demons: { malphas: 1.5, bael: 2, buer: 2, halphas: 2, vepar: 1, amdusias: 1, valefor: 0.5, focalor: 0.5, raum: 1, vinea: 1, near: 2, wakes: 3 },
   /**
    * The ladder (spec 06, Shells; #308): each named shell's holds over
    * `holds.shell` and her growth of hold a depth along the ground, one entry
@@ -251,34 +251,29 @@ export const TUNING = {
   brood: { start: 12, hatch: 0.003 },
   /** The honey an attempt starts with at its first tending (Propylaia as played), before Viaticum's. */
   honey: { start: 160 },
-  /** Soldiers strike `perEdge` across each edge of the front (spec 02, Each step 3): any more wait. */
-  castes: { perEdge: 4 },
+  /** Places (spec 09, Bees): so many bees work in full at one spot, workers and builders at a held cell and soldiers at an edge of the front. */
+  places: { workers: 4, builders: 2, soldiers: 4 },
+  /** Crowding (spec 09, Bees; Honey): a bee past the places does `does` of what one in them does; workers crowd the `richest` richest cells. */
+  crowd: { does: 0.25, richest: 7 },
   /**
-   * Harvest (spec 02, The tended hive): `perCell` workers to a held cell and
-   * `levels.room` more for each of its levels, each making its lever's
-   * honey × the cell's yield × `1 + levels.honey × level`.
+   * A held cell's levels (spec 09, Cells), without end: its first takes
+   * `work` builder-seconds and each after `dearer` × the last; each
+   * multiplies whatever happens on the cell by `gives` (under a building, its
+   * caste's work by the lever's `under` instead); and a cell she takes keeps
+   * `kept` of them, rounded down.
    */
-  harvest: { perCell: 4 },
-  /**
-   * A held cell's levels (spec 02, The tended hive, Levels and warmth):
-   * building it up to level 1, 2 and 3 takes `work` builder-seconds each; at
-   * each level it passes on `carry` of the warmth reaching it, has room for
-   * `room` more worker a level, and each worker there makes `honey` more a
-   * level. The Heart has no level.
-   */
-  levels: { work: [150, 600, 2400] as readonly number[], carry: [0.7, 0.85, 0.93, 0.97] as readonly number[], room: 1, honey: 0.5 },
-  /** Builders (spec 02, The tended hive): at most `perCell` to a cell. */
-  builders: { perCell: 2 },
+  cells: { gives: 1.16, work: 300, dearer: 1.55, kept: 0.5 },
+  /** Builders (spec 09, Cells): they raise the `cells` lowest held cells, a cell of the priority counted `ahead` levels lower. */
+  builders: { cells: 6, ahead: 4 },
   /** Recovery (spec 02, The tended hive, Each step 5): the shell's cells recover `shell` of their full hold per second, up to it. The hive's cells recover nothing (spec 02, The tended hive, Push back). */
   recovery: { shell: 0.0025 },
   /**
-   * A comb (spec 04, Combs; *proposed*): a held deposit's own
+   * A comb (spec 04, Combs; spec 09, Cells): a held deposit's own
    * build-up, from level 0 with no top. Its level 1 asks `asks` workers and
-   * each level after `dearer` × the last; level n makes the deposit's
-   * workers make honey × `1 + honey × n` and gives its cell `room × n` more
-   * workers' room. The same on every shell.
+   * each level after `dearer` × the last, rounded; each multiplies the
+   * deposit's honey by `honey`. The same on every shell.
    */
-  comb: { asks: 5, dearer: 2, honey: 2, room: 2 },
+  comb: { asks: 5, dearer: 2.6, honey: 1.3 },
   /** Regnum's milestones (spec 06, Virtues, *proposed*): it begins an attempt on one cell for each milestone of all credited hours reached, at least 1, and past these each is double the last. */
   regnum: [10, 25, 50, 100, 200] as readonly number[],
   /**

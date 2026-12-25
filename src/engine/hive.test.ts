@@ -28,21 +28,21 @@ function holding(held: Record<string, 1 | 4 | 8>, brood: number, soldiers = 0): 
   return { ...s, map: { ...s.map, cells }, buildings: { ...s.buildings, armoury: { level: 1, cell: '0,1' } }, hive: { ...s.hive, ...broodOf(brood), trained: { ...s.hive.trained, soldiers } } };
 }
 
-describe('posts (spec 02, Posts)', () => {
+describe('posts (spec 09, Bees, Places)', () => {
   it('fills the richest held cells first, then the nearest the Heart, then by key, at most 4 to a cell', () => {
     // 40 bees: 16 soldiers, 24 workers.
     // Held: 0,0 1,0 1,-1 (×1, level 0), 0,1 under the armoury, and 2,0 (×8), 2,-1 (×4), 1,1 (×4).
     const s = holding({ '2,0': 8, '2,-1': 4, '1,1': 4 }, 40.5, 16);
     expect(bees(s)).toEqual({ total: 40, workers: 24, builders: 0, soldiers: 16, nurses: 0 });
     const p = posts(s);
-    expect(p['2,0']).toMatchObject({ workers: 4, waiting: 0 });
+    expect(p['2,0']).toMatchObject({ workers: 4 });
     // The two ×4 cells, both at depth 2, by key: "1,1" before "2,-1".
-    expect(p['1,1']).toMatchObject({ workers: 4, waiting: 0 });
-    expect(p['2,-1']).toMatchObject({ workers: 4, waiting: 0 });
+    expect(p['1,1']).toMatchObject({ workers: 4 });
+    expect(p['2,-1']).toMatchObject({ workers: 4 });
     // Then the ×1 cells: the Heart first, nearest, then those at depth 1 by key; none on the armoury's.
-    expect(p['0,0']).toMatchObject({ workers: 4, waiting: 0 });
-    expect(p['1,-1']).toMatchObject({ workers: 4, waiting: 0 });
-    expect(p['1,0']).toMatchObject({ workers: 4, waiting: 0 });
+    expect(p['0,0']).toMatchObject({ workers: 4 });
+    expect(p['1,-1']).toMatchObject({ workers: 4 });
+    expect(p['1,0']).toMatchObject({ workers: 4 });
     expect(p['0,1']?.workers ?? 0).toBe(0);
   });
 
@@ -55,26 +55,47 @@ describe('posts (spec 02, Posts)', () => {
   });
 
   it('posts strikers on the held cells they strike from, across each edge', () => {
-    // 400 bees on Propylaia, 28 of them soldiers, all the front can use, its 7 edges × 4. Every edge
+    // 400 bees on Propylaia, 28 of them soldiers, as many as the front has places, its 7 edges × 4. Every edge
     // takes its 4: from 1,-1 into 2,-2 and 2,-1 (8), from 1,0 into 2,-1, 2,0 and 1,1 (12), from 0,1 into 1,1 and 0,2 (8).
-    // 372 workers: 4 on each of the three cells with no building, 360 waiting at the Heart.
+    // 372 workers: 4 in the places of each of the three cells with no building, the 360 left crowding them, 120 to each.
     const p = posts(holding({}, 400, 28));
-    expect(p['1,-1']).toEqual({ workers: 4, layers: 0, builders: 0, soldiers: 8, waiting: 0, nurses: 0 });
-    expect(p['1,0']).toEqual({ workers: 4, layers: 0, builders: 0, soldiers: 12, waiting: 0, nurses: 0 });
-    expect(p['0,1']).toEqual({ workers: 0, layers: 0, builders: 0, soldiers: 8, waiting: 0, nurses: 0 });
-    expect(p['0,0']).toEqual({ workers: 4, layers: 0, builders: 0, soldiers: 0, waiting: 360, nurses: 0 });
+    expect(p['1,-1']).toEqual({ workers: 124, layers: 0, builders: 0, soldiers: 8, nurses: 0 });
+    expect(p['1,0']).toEqual({ workers: 124, layers: 0, builders: 0, soldiers: 12, nurses: 0 });
+    expect(p['0,1']).toEqual({ workers: 0, layers: 0, builders: 0, soldiers: 8, nurses: 0 });
+    expect(p['0,0']).toEqual({ workers: 124, layers: 0, builders: 0, soldiers: 0, nurses: 0 });
   });
 
-  it('posts soldiers with room and no cell they can beat at the Heart', () => {
-    // 10 soldiers: 8 strike 1,1 from 0,1 and 1,0; the 2 left can beat no cell and wait.
+  it('posts the soldiers left over, who can beat no other cell, to crowd the edges of the first', () => {
+    // 10 soldiers: 8 fill 1,1's places from 0,1 and 1,0; the 2 left can beat no cell alone, and crowd it, one to an edge.
     const p = posts(holding({}, 25, 10));
-    expect([p['0,1']?.soldiers, p['1,0']?.soldiers, p['0,0']?.soldiers]).toEqual([4, 4, 2]);
+    expect([p['0,1']?.soldiers, p['1,0']?.soldiers, p['0,0']?.soldiers]).toEqual([5, 5, 0]);
   });
 
-  it('sends workers past every cell’s room to wait at the Heart', () => {
-    // 100 bees, 28 of them soldiers; 72 workers, of whom three ×1 cells take 12.
+  it('crowds workers past every place onto the richest cells, none of them idle', () => {
+    // 100 bees, 28 of them soldiers; 72 workers: 12 in the places of three ×1 cells, 20 more crowding each.
     const p = posts(holding({}, 100, 28));
-    expect(p['0,0']).toMatchObject({ workers: 4, waiting: 60 });
+    expect(p['0,0']).toMatchObject({ workers: 24 });
+    expect(Object.values(p).reduce((n, c) => n + c.workers, 0)).toBe(72);
+  });
+
+  it('crowds the seven richest cells alone, each by its worth (spec 09, Honey)', () => {
+    // Nine cells to work: ×8, ×4 twice, and six ×1. 136 workers: 36 in the places, 100 over 8 + 4 + 4 + 1 × 4 = 20.
+    const s = holding({ '2,0': 8, '2,-1': 4, '1,1': 4, '0,2': 1, '1,2': 1, '2,-2': 1 }, 136);
+    const p = posts(s);
+    expect(['2,0', '1,1', '2,-1', '0,0', '1,-1', '1,0', '0,2'].map((k) => p[k]?.workers)).toEqual([44, 24, 24, 9, 9, 9, 9]);
+    expect(['1,2', '2,-2'].map((k) => p[k]?.workers)).toEqual([4, 4]);
+    // Each past the places makes a quarter: (4 + 40 / 4) × 8, twice (4 + 20 / 4) × 4, four × (4 + 5 / 4) and two × 4.
+    expect(honeyRate(s).toNumber()).toBeCloseTo((14 * 8 + 2 * 9 * 4 + 4 * 5.25 + 2 * 4) * 0.1, 9);
+  });
+
+  it('makes more honey with every worker more, and never less', () => {
+    const s = (brood: number) => holding({ '2,0': 8, '2,-1': 4, '1,1': 4 }, brood);
+    let before = honeyRate(s(12)).toNumber();
+    for (let n = 13; n <= 200; n++) {
+      const now = honeyRate(s(n)).toNumber();
+      expect(now, `${n} workers`).toBeGreaterThan(before);
+      before = now;
+    }
   });
 
   it('is the same for the same state, and no cell’s workers fall between steps with no ground changing hands or level gained', () => {
@@ -85,7 +106,7 @@ describe('posts (spec 02, Posts)', () => {
     let calm = 0;
     for (let i = 0; i < 3000; i++) {
       const next = advance(s, 1, 'focus');
-      // Ground changing hands moves workers, and so does a cell rising a level (more room, more worth).
+      // Ground changing hands moves workers, and so does a cell rising a level (more worth).
       const levelsOf = (g: GameState) => JSON.stringify(Object.entries(g.levels).map(([k, l]) => [k, l.level]));
       if (held(next).join() === held(s).join() && levelsOf(next) === levelsOf(s)) {
         calm++;

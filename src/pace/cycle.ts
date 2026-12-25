@@ -3,7 +3,7 @@
  * breather, and tending. The pace run plays it, and so does each copy the
  * plain player plays forward before it buys (`buy.ts`).
  */
-import { bees, byKey, combAsksOn, freeCell, heldDeposit, apply, isSession, warmth, warmthAt, leverReadout, stopped, TRAINED, trainerOf, type Action, type BuildingKind, type GameState } from '../engine/engine';
+import { bees, byKey, combAsksOn, freeCell, heldDeposit, apply, isSession, levelIn, leverReadout, stopped, TRAINED, trainerOf, type Action, type BuildingKind, type GameState } from '../engine/engine';
 import { toNumber } from '../engine/num';
 import { drawBeeline } from './beeline';
 
@@ -40,13 +40,12 @@ export function backToTending(state: GameState, at: number): GameState {
 export const COMB_SPARE = 4;
 
 /**
- * The held deposit whose comb the plain player raises (spec 04, Combs): the highest yield, then the warmest, ties by key; null with
+ * The held deposit whose comb the plain player raises (spec 04, Combs): the highest yield, then the highest level, ties by key; null with
  * none held.
  */
 export function combFor(state: GameState): string | null {
-  const heat = warmth(state);
   const cells = state.map.cells;
-  return Object.keys(cells).filter((key) => heldDeposit(state, key)).sort((a, b) => cells[b]!.yield - cells[a]!.yield || warmthAt(heat, b) - warmthAt(heat, a) || byKey(a, b))[0] ?? null;
+  return Object.keys(cells).filter((key) => heldDeposit(state, key)).sort((a, b) => cells[b]!.yield - cells[a]!.yield || levelIn(state.levels, b) - levelIn(state.levels, a) || byKey(a, b))[0] ?? null;
 }
 
 /** The plain player's training queue (spec 09, The plain player): nurses alone. All of every caste is wanted, as an attempt begins. */

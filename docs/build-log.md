@@ -7590,3 +7590,61 @@ The longest flat stretch on Lilith goes from 0.4 to 7.5 hours. The scripted play
 - **#477**: 160 honey covers one building. Propylaia starts with four cells, so three buildings take all the ground but the Heart's and honey falls as they are raised. A player who raises only the armoury, or it and the nursery, stands at 12 cells before the Malphas at her door after 16 sessions of 25 minutes. Hatching and cell work read `0 → 0` until there is a nurse or a builder. The workers' row can read past its room (`37 / 8`).
 - **#476**: crowding will soften that drop in honey, and give the bees past their places something to do.
 - **Not new**: a deposit taken and lost again within one long `advanceTo` is not flagged for the Grimoire.
+
+### #476 Cells rise without end, extra bees crowd, warmth goes
+
+**Built** (spec 09, **What is built**, has the rules as they stand)
+- **Cell levels** without end (`cell-levels.ts`, `TUNING.cells`): × 1.16 to whatever happens on the cell, × 1.07 to a building's bees, half kept when she takes the cell. `warmth.ts` is gone.
+- **The builders' priority** (`builders.ts`, `setPriority`, `TUNING.builders`), with its row in the panel.
+- **Places and crowding** (`places.ts`, `TUNING.places`, `TUNING.crowd`) for workers, builders and soldiers. `room.ts` is gone. No bee waits while there is work it can do.
+- **Combs** at 5 workers, × 2.6 a level, and × 1.3 honey. **Focalor** halves the levels near it.
+- **The map**: a cell's level counted like change at its foot, past three; bees in fives and tens past a hundred without end (`stacks.ts`), at most 14 marks for a caste at a post; three numbers where there were four. The Grimoire's page on warmth is replaced by `Places`. `words.test.ts` guards the words.
+- **The save is version 38** (`src/save/cells-migration.ts`), tested on a version 37 save written by the code before this ticket (`v37-mid-session.save.json`). The hive plays on where it stood.
+- **A hive without end**: `large-hive.test.ts` plays 25 minutes with a thousand bees and with a billion, in 79 and 174 ms on a shared machine, and holds the two together. It also holds the bees trained at once to those training one at a time would give.
+
+**Improvised** (the rules the spec left open are in spec 09)
+- **The Workers' row** reads `37`, a full bar and `8 places`. It first read `29 crowd`, and at a million bees the two numbers ran together.
+- **A level's marks** stand a little higher in the cell than the pips did, since a wall on the lower side covered the last of them.
+- **An ending cell's work** carries over: at a billion bees a cell gains several levels a second.
+- **Ties among cells to raise** go to the one with most work done, so builders finish a cell. By depth alone, six cells crept up together.
+
+**Crowding and the fall in honey** that #475 found, on Propylaia's first four cells as the nursery, armoury and lodge go up, honey a second:
+
+| Bees | Before this ticket | After |
+|---|---|---|
+| 12, none trained | 1.2 → 0.4 (−67%) | 1.2 → 0.6 (−50%) |
+| 20, none trained | 1.6 → 0.4 (−75%) | 1.7 → 0.8 (−53%) |
+| 20, with 9 trained | 1.6 → 0.4 (−75%) | 1.7 → 0.575 (−66%) |
+
+It softens the fall and does not end it. It helps more the more bees there are.
+
+**In the browser** (production build, Chromium, 60 Hz; sixteen held cells but for the 20 bees, in a session)
+
+| Bees | Bee marks | Frame, median and 95th | Main thread a frame, 1280×800 and 390×844 |
+|---|---|---|---|
+| 20 | 14 | 16.7, 16.7 ms | 7.9, 7.3 ms |
+| 25,000 | 83 | 16.7, 16.7 ms | 12.8, 12.6 ms |
+| 1,000,000 | 85 | 16.7, 16.7 ms | 12.2, 11.8 ms |
+| 1,000,000,000 | 93 | 16.7, 16.8 ms | 13.9, 13.4 ms |
+
+The crowd is seen to grow from 20 to 25,000 by its marks. Past that it grows by their beads alone, which read at 1280×800 and are small on a phone; the ledger has the number. Levels of 1, 5, 12 and 40 are told apart at both widths, a dot, a pill, a hexagon and two dots, four hexagons. On a phone a dot is about two pixels.
+
+**Waiting, not met**
+- `propylaia-played.test.ts`: a new game with only its armoury raised is no longer stopped by the Malphas at her door; it takes Propylaia at 2:00:42. The old check is kept as an expected failure until #477.
+- The pins of `run.pace.test.ts` and `lilith-played.pace.test.ts` wait for #477, #479, #480 and the re-derivation. The pace set was not run, and no pin is re-recorded.
+
+**Pace** (`npm run pace -- --hours 12`, seed 0, before → after)
+
+| Shell | Falls at | From the imported start |
+|---|---|---|
+| Propylaia | 2:30:00 → **1:40:00** | 2:05:01 → 1:40:00 |
+| Lilith | never → **5:00:00** | never → 4:23:24 |
+| Gamaliel | never reached → **8:38:54** | never reached → 8:20:00 |
+| Samael | never reached → **11:49:52** | never reached → 11:09:02 |
+
+The longest flat stretch on Lilith goes from 4.2 hours to 0.8, and her flickers from 77 to 13. The tended player on Propylaia (seed 5, 25-minute sessions) goes from 2:28:34 to **1:39:03**, inside the author's 1:10 to 1:45, so the ceiling of `propylaia-tended.test.ts` is back at 1:45.
+
+**Found, for the tickets after**
+- **#477**: Propylaia's and Lilith's times are near their targets before any tuning. Flicker still misses its target of none: 13 on Lilith, 10 on Gamaliel, 1 on Samael. First ground on Gamaliel takes 18:00 and on Samael 37:30, where the target is under 10 minutes. A soldier strikes as hard at her door as beside the Heart, and those left over crowd, so soldiers alone go further than they did.
+- **#479**: an hour on Lilith with an armoury and two builders raises 30 scaffolds for 2,249 honey, 30% of what it makes, where it was 21 for 802 and 17%.
+- **The panel at a large hive**: the Lodge's small line is cut at its right end once its numbers pass six figures (`raising cells 1.65e6/s → 1.78e6 · room …`). A time to fall of six figures of hours overruns its cell; only a cell set by hand reached one.

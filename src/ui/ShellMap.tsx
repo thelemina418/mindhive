@@ -6,13 +6,13 @@
  * wheel or a pinch zooms and a drag pans, in every mode of play, and `Fit`
  * glides back (`viewport.ts`, `mapNavigation.ts`). The view is never saved,
  * and a drag never counts as a click on a cell.
- * The hive's cells are flat honey, paler as warmth falls, its Heart the one
+ * The hive's cells are flat honey, its Heart the one
  * painted cell; her ground her hue, darker with depth (`sigils.ts`). What
  * each cell reads is worked out once a frame (`mapReading.ts`) and drawn by
  * `CellMarks` (what stands on a cell), `FrontMarks` (what lies across
  * cells) and the bee marks (`marks.ts`). Nothing is written over a cell but
- * four numbers: warmth, the time left in a falling cell, soldiers striking
- * against how many may, and the time to her next husk.
+ * three numbers: the time left in a falling cell, soldiers striking against
+ * an edge's places, and the time to her next husk.
  * Clicking a cell selects it for the Inspector (or ends a building's move,
  * `onCell`): a full ink outline. In tending a drag that starts on a building
  * carries it to the cell it is let go on (`carries`, `onCarry`); one
@@ -36,7 +36,8 @@
  * `MapFlourish`); as a bee hatches it rises out of the Heart (`NextBee.tsx`).
  * Nothing else moves, and under reduced motion nothing does.
  * Cells and marks carry data attributes (`data-cell`, `data-struck` on a
- * cell the hive strikes now, `data-falling`, `data-level`, `data-warmth`;
+ * cell the hive strikes now, `data-falling`, `data-level`, `data-front`
+ * on the hive's cells of the front;
  * `data-mark`, `data-post`, `data-at`, `data-x`, `data-y`) for
  * `npm run measure -- --record` and the tests.
  * On a phone the map's box takes the formation's own aspect (`--aspect`,
@@ -53,7 +54,7 @@ import { flourish, type Flourishes } from './flourish';
 import { BeelineLine, ChangeRing, Focused, PencilRing } from './frontArt';
 import { span } from './format';
 import { centre, centreOf, R } from './geometry';
-import { hex, honeyAt } from './mapArt';
+import { hex } from './mapArt';
 import { CellClip, FlourishMark } from './MapFlourish';
 import { FrontMarks } from './FrontMarks';
 import { hatchingOf, type HatchMemo } from './NextBee';
@@ -181,12 +182,10 @@ export function ShellMap({ state, selected, wall, onCell = (key) => (selected.va
             const cell = cells[p.key];
             if (!cell) return null;
             const held = cell.side === 'hive';
-            // The Heart is the one painted cell (map.css).
-            const f = held ? (p.key === HEART ? undefined : honeyAt(reading.cells.get(p.key)?.warmth ?? 0)) : fill(p.key);
             return (
               <g key={p.key} transform={place(p.key)}>
                 <g class={held ? (p.key === HEART ? 'ground comb painted' : 'ground comb') : 'ground mass'}>
-                  <polygon points={MASS} style={f === undefined ? undefined : { fill: f }} />
+                  <polygon points={MASS} style={held ? undefined : { fill: fill(p.key) }} />
                   <polygon class="seam" points={SEAM} />
                 </g>
               </g>
@@ -208,7 +207,7 @@ export function ShellMap({ state, selected, wall, onCell = (key) => (selected.va
               data-struck={c.strike > 0 ? 'true' : undefined}
               data-falling={c.falls ?? undefined}
               data-level={c.level ?? undefined}
-              data-warmth={c.level === null ? undefined : c.warmth?.toFixed(2)}
+              data-front={c.front || undefined}
               class={held ? 'cell held' : 'cell shell'}
               transform={place(p.key)}
               role="button"
@@ -274,7 +273,7 @@ export function ShellMap({ state, selected, wall, onCell = (key) => (selected.va
         {flourishes && (
           <g class="flourishes" aria-hidden="true">
             {flourishes.running.map((f) => (
-              <FlourishMark key={f.id} f={f} at={place(f.key)} sigil={look.sigil} was={f.kind === 'taken' ? fill(f.key) : honeyAt(reading.cells.get(f.key)?.warmth ?? 1)} />
+              <FlourishMark key={f.id} f={f} at={place(f.key)} sigil={look.sigil} was={f.kind === 'taken' ? fill(f.key) : 'var(--honey)'} />
             ))}
           </g>
         )}

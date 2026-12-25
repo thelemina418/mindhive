@@ -3,7 +3,7 @@
  * dry sentences in the glossary's terms, and the words of the plate "The
  * map". The marks each page draws are `GrimoireMarks.tsx`'s.
  */
-import { byLaterShell, regnumMilestone, TOP_LEVEL, TUNING, type Concept } from '../engine/engine';
+import { byLaterShell, regnumMilestone, TUNING, type Concept } from '../engine/engine';
 import { OPENING } from './Opening';
 
 /** One entry's words: a title and its paragraphs, at most about 80 words in all. */
@@ -21,13 +21,16 @@ export type Page = Concept | typeof MAP_PLATE;
 /** The map plate's words, above its figures: how the map is read. The time to her next husk is named only where wax is shown (#346). */
 export const mapWords = (wax: boolean): readonly string[] => [
   'The map draws the hive and the shell it attempts, cell by cell. Hue means side: warm colours are the hive’s, the shell’s own cold hue is hers.',
-  `Nothing is written over a cell except a number, and only ${wax ? 'four' : 'three'} are: warmth on the hive’s cells of the front, the time left in a cell that is falling, ${wax ? '' : 'and '}the soldiers striking across an edge against how many may${wax ? ', and the time to her next husk' : ''}. Every other reading is a mark, drawn once in this book, on the page of the thing it marks.`,
+  `Nothing is written over a cell except a number, and only ${wax ? 'three' : 'two'} are: the time left in a cell that is falling${wax ? ', ' : ', and '}the soldiers striking across an edge against its places${wax ? ', and the time to her next husk' : ''}. Every other reading is a mark, drawn once in this book, on the page of the thing it marks.`,
   'Nothing on the map moves unless something is happening. Soldiers stand in a line at the edge they strike across and lean across it in a slow wave; a builder bobs where its work lands; a worker swells and settles as honey is made. In tending the hive is still, and so is the map. A cell taken turns honey from the edge it was struck across, and a cell lost drains to her hue the same way.',
   'Pointing at a cell of hers draws an arrow across each edge striking it, heavier for more soldiers; pointing at a cell of the hive’s draws its arrows out.',
 ];
 
 /** Choronzon's rule, the only shell rule (spec 08): in her Grimoire entry. */
 const CHORONZON_RULE = 'She scatters the beeline: during her attempt none can be drawn, so she falls to the build alone.';
+
+/** A small whole number in words. */
+const word = (n: number): string => ['none', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'][n] ?? String(n);
 
 const STALLED = TUNING.frontWord.stalled / 60;
 
@@ -40,15 +43,15 @@ export const ENTRIES: Readonly<Record<Concept, Entry>> = {
   },
   Cell: {
     title: 'Cell',
-    body: [`One hex of the map, the hive’s or the shell’s. A cell the hive holds has a level, 0 to ${TOP_LEVEL}, which builders build up at no cost in honey: a built-up cell passes on more warmth, has room for more workers and gives each of them more honey. Ground just taken is at level 0.`],
+    body: [`One hex of the map, the hive’s or the shell’s. A cell the hive holds has a level, without end, which builders raise at no cost in honey. Each level strengthens whatever happens there by ${Math.round((TUNING.cells.gives - 1) * 100)}%: honey made on it, the strike of soldiers on it, wax laid on it. Under a building it strengthens that building’s caste by ${Math.round((TUNING.levers.own - 1) * 100)}% too. Ground she takes back keeps half its levels.`],
   },
-  Warmth: {
-    title: 'Warmth',
-    body: ['What the Heart gives the hive’s ground: full at the Heart, and less across every held cell on the way out, less lost across a built-up one. A soldier strikes at the warmth of the cell it stands on. It is why the hive builds up the ground behind its front.'],
+  Places: {
+    title: 'Places',
+    body: [`How many bees work in full at one spot: ${word(TUNING.places.workers)} workers and ${word(TUNING.places.builders)} builders on a cell, ${word(TUNING.places.soldiers)} soldiers at an edge. Each one past them crowds: it still works, at a quarter. Workers with no place left crowd the ${word(TUNING.crowd.richest)} richest cells, builders the cells they are raising, soldiers the first cell the aim ranks that they can beat.`],
   },
   Bee: {
     title: 'Bee',
-    body: ['Bees act on their own during focus sessions and breathers: they take ground, fight and harvest. None is bought or placed. The brood grows by itself, a fraction at a time, faster the more ground the hive holds. On the map they are counted like change: a mark for each one, ten and hundred of a caste at a post.'],
+    body: ['Bees act on their own during focus sessions and breathers: they take ground, fight and harvest. None is bought or placed. The brood grows by itself, a fraction at a time, faster the more ground the hive holds. On the map they are counted like change, the larger marks first, so a large hive draws no more of them than a small one.'],
   },
   Caste: {
     title: 'Caste',
@@ -59,13 +62,13 @@ export const ENTRIES: Readonly<Record<Concept, Entry>> = {
   },
   Order: {
     title: 'Order',
-    body: ['A standing instruction you give the bees in tending, which they carry out through the next focus session or breather without asking you again: what is wanted of each caste, the training queue, the aim, and the walls to keep. A swarm keeps them all, and clears only the beeline.'],
+    body: ['A standing instruction you give the bees in tending, which they carry out through the next focus session or breather without asking you again: what is wanted of each caste, the training queue, the aim, the builders’ priority, and the walls to keep. A swarm keeps them all, and clears only the beeline.'],
   },
   Aim: {
     title: 'Aim',
     body: [
       'The order that ranks which cells of the front the soldiers strike first. Wide strikes the shallowest ground. Deposits strikes toward the nearest rich deposit. Heart strikes toward the shell’s heart. Beeline strikes the beeline’s cells in order.',
-      'It changes nothing else: the strike is shared as before, and the shell’s heart is always worth striking.',
+      'Soldiers fill the places of the first cells they can beat; those left over crowd the first cell they can beat together.',
     ],
   },
   Beeline: {
@@ -78,7 +81,7 @@ export const ENTRIES: Readonly<Record<Concept, Entry>> = {
   Front: {
     title: 'Front',
     body: [
-      'The line where the hive’s ground meets the shell’s. Soldiers strike the shell’s cells along it, wearing down their hold; a cell whose hold reaches 0 changes side. Each meeting of a held cell and one of hers is an edge, and the front has room for four soldiers across each.',
+      `The line where the hive’s ground meets the shell’s. Soldiers strike the shell’s cells along it, wearing down their hold; a cell whose hold reaches 0 changes side. Each meeting of a held cell and one of hers is an edge, with places for ${word(TUNING.places.soldiers)} soldiers.`,
       'One word reads the front: Advancing, Pushed back, Holding or Stalled.',
     ],
   },
@@ -118,7 +121,10 @@ export const ENTRIES: Readonly<Record<Concept, Entry>> = {
   },
   Lodge: {
     title: 'Lodge',
-    body: ['♃’s building. It trains builders, who raise the levels of the hive’s cells at no cost in honey. The hive has none without it.'],
+    body: [
+      '♃’s building. It trains builders, who raise the levels of the hive’s cells at no cost in honey. The hive has none without it.',
+      `Builders raise the ${word(TUNING.builders.cells)} lowest cells held. Their priority, set on this row, says which kind comes first: a deposit, a cell of the front, or one under a building counts ${word(TUNING.builders.ahead)} levels lower than it is.`,
+    ],
   },
   Armoury: {
     title: 'Armoury',
@@ -128,7 +134,7 @@ export const ENTRIES: Readonly<Record<Concept, Entry>> = {
     title: 'Comb',
     body: [
       `A held deposit’s own build-up, not a building, from level 0 with no top. Raise it from the deposit’s card in tending by giving up workers: ${TUNING.comb.asks} for level 1, each level after ×${TUNING.comb.dearer} the last. No honey.`,
-      `Level n makes the deposit’s workers make ×(1 + ${TUNING.comb.honey}n) the honey and gives its cell ${TUNING.comb.room}n more workers. A lost cell keeps its comb; a swarm clears them all.`,
+      `Each level makes the deposit give ×${TUNING.comb.honey} the honey. A lost cell keeps its comb; a swarm clears them all.`,
     ],
   },
   Nurse: {
@@ -146,13 +152,13 @@ export const ENTRIES: Readonly<Record<Concept, Entry>> = {
     title: 'Wax',
     body: [
       `Walls the hive’s cells of the front stand in against her husks: ${TUNING.wax.wall} wax each, ${TUNING.wax.walls} to a cell. Wax stays as the front moves.`,
-      `Workers lay it before any makes honey, ${TUNING.wax.layers} to a cell, at its warmth. A wall needs a scaffold, raised for honey by itself once a cell’s walls are full, as many as you keep: dearer above the first, past Lilith, far dearer as her alarm rises.`,
+      `Workers lay it before any makes honey, ${TUNING.wax.layers} to a cell, faster on a higher one. A wall needs a scaffold, raised for honey by itself once a cell’s walls are full, as many as you keep: dearer above the first, past Lilith, far dearer as her alarm rises.`,
     ],
   },
   Husk: {
     title: 'Husk',
     body: [
-      'Her push back: a husk from her heart strikes the hive’s cell of the front with least wax. Enough wax, and the cell loses what it takes. Too little, and the cell is hers again at half its hold; a building there stops until the cell is retaken or the building moved. The Heart is never struck.',
+      'Her push back: a husk from her heart strikes the hive’s cell of the front with least wax. Enough wax, and the cell loses what it takes. Too little, and the cell is hers again at half its hold and half its levels; a building there stops until the cell is retaken. The Heart is never struck.',
       'Her alarm rises a step for each cell the hive comes nearer her heart than it began, sending husks sooner and harder.',
     ],
   },
@@ -164,7 +170,7 @@ export const ENTRIES: Readonly<Record<Concept, Entry>> = {
     title: 'Demon',
     body: [
       'A cell of a shell’s with something of its own, on a site of her formation, seen from the first tending. It acts while the cell is hers: taking it ends it.',
-      `Malphas holds ×${TUNING.demons.malphas} what her other cells hold. Bael lets ${TUNING.demons.bael} soldiers strike across each edge into it. Buer makes her cells beside it recover ×${TUNING.demons.buer} as fast; it does not mend itself.`,
+      `Malphas holds ×${TUNING.demons.malphas} what her other cells hold. Bael leaves ${word(TUNING.demons.bael)} places at each edge into it. Buer makes her cells beside it recover ×${TUNING.demons.buer} as fast; it does not mend itself.`,
       'Two of one kind never stack.',
     ],
   },
@@ -172,7 +178,7 @@ export const ENTRIES: Readonly<Record<Concept, Entry>> = {
   Vepar: { title: 'Vepar', body: ['Gamaliel’s demon. In a breather it sends husks of its own, as her heart does, at the hive’s cell of the front nearest it, however far it stands. Asleep outside one.'] },
   Amdusias: { title: 'Amdusias', body: [`Samael’s demon. Each cell of hers the hive takes within ${TUNING.demons.near} of it raises her alarm ${TUNING.demons.amdusias} step more, for as long as it stands.`] },
   Valefor: { title: 'Valefor', body: [`A’arab Zaraq’s demon. Asleep until the hive’s front comes within ${TUNING.demons.wakes} cells; awake, the held deposit nearest it gives ×${TUNING.demons.valefor} its honey.`] },
-  Focalor: { title: 'Focalor', body: [`Thagirion’s demon. The hive’s cells within ${TUNING.demons.near} of it lose warmth ×${TUNING.demons.focalor} as fast.`] },
+  Focalor: { title: 'Focalor', body: [`Thagirion’s demon. The levels of the hive’s cells within ${TUNING.demons.near} of it count half.`] },
   Halphas: { title: 'Halphas', body: [`Golachab’s demon. Asleep until the hive’s front comes within ${TUNING.demons.wakes} cells; awake, it sends husks of its own at the hive’s cell of the front nearest it, every ${TUNING.demons.halphas}× her heart’s spell. They take what hers take.`] },
   Raum: { title: 'Raum', body: [`Gha’agsheblah’s demon. Asleep until the hive’s front comes within ${TUNING.demons.wakes} cells; awake, the hive’s building nearest it works as if ${TUNING.demons.raum} level lower, never below level 1.`] },
   Vinea: { title: 'Vinea', body: [`Satariel’s demon. The hive’s cells within ${TUNING.demons.near} of it hold ${TUNING.demons.vinea} wall fewer, never fewer than one.`] },

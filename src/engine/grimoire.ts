@@ -20,7 +20,7 @@ import { BUILDING_KINDS } from './hive-state';
 import type { GameState } from './state';
 
 /** The concepts the Grimoire holds, in its order; the Opening is its first entry. */
-export const CONCEPTS = ['Opening', 'Heart', 'Cell', 'Warmth', 'Bee', 'Caste', 'Order', 'Aim', 'Beeline', 'Front', 'Stall', 'Deposit', 'Honey', 'Building', 'Training', 'Training queue', 'Nursery', 'Lodge', 'Armoury', 'Comb', 'Nurse', 'Free level', 'Wax', 'Husk', 'Shell', 'Demon', 'Vepar', 'Amdusias', 'Valefor', 'Focalor', 'Halphas', 'Raum', 'Vinea', 'Propylaia', 'Lilith', 'Gamaliel', 'Samael', "A'arab Zaraq", 'Thagirion', 'Golachab', "Gha'agsheblah", 'Choronzon', 'Satariel', 'Ghagiel', 'Thaumiel', 'Numbered shells', 'Ladder', 'Royal jelly', 'Bounty', 'Reliquary', 'Completion', 'Swarm', 'Scout', 'Queen power', 'Vow', 'Virtue', 'Achievement', 'Focus session', 'Breather', 'Habit', 'Planet level'] as const;
+export const CONCEPTS = ['Opening', 'Heart', 'Cell', 'Places', 'Bee', 'Caste', 'Order', 'Aim', 'Beeline', 'Front', 'Stall', 'Deposit', 'Honey', 'Building', 'Training', 'Training queue', 'Nursery', 'Lodge', 'Armoury', 'Comb', 'Nurse', 'Free level', 'Wax', 'Husk', 'Shell', 'Demon', 'Vepar', 'Amdusias', 'Valefor', 'Focalor', 'Halphas', 'Raum', 'Vinea', 'Propylaia', 'Lilith', 'Gamaliel', 'Samael', "A'arab Zaraq", 'Thagirion', 'Golachab', "Gha'agsheblah", 'Choronzon', 'Satariel', 'Ghagiel', 'Thaumiel', 'Numbered shells', 'Ladder', 'Royal jelly', 'Bounty', 'Reliquary', 'Completion', 'Swarm', 'Scout', 'Queen power', 'Vow', 'Virtue', 'Achievement', 'Focus session', 'Breather', 'Habit', 'Planet level'] as const;
 
 export type Concept = (typeof CONCEPTS)[number];
 
@@ -91,9 +91,9 @@ const APPEARS: Readonly<Record<Concept, (state: GameState) => boolean>> = {
   Armoury: () => true,
   Aim: () => true,
   Front: () => true,
-  // A cell's level and the warmth written on the hive's cells of the front are on the first map.
+  // A cell's level is on the first map, and the panel counts the workers against the ground's places.
   Cell: () => true,
-  Warmth: () => true,
+  Places: () => true,
   Shell: () => true,
   // Her demons are seen from the first tending on a shell whose formation stands any: such a shell attempted, or opened, which never closes.
   Demon: (s) => metDemons(s),

@@ -88,17 +88,18 @@ describe('her husks (spec 02, Push back, Husks)', () => {
     expect(struck.husks.next).toBeCloseTo(240 - (flight - 1), 9);
   });
 
-  it('takes a cell with less wax than it takes: hers again at half its full hold, its walls gone, its level kept, a cell lost', () => {
+  it('takes a cell with less wax than it takes: hers again at half its full hold, its walls gone, half its levels kept, a cell lost', () => {
     const s0 = initialState(5, 'lilith');
     const target = nearestHer(s0)[0]!;
     // Its walls emptied by hand, and none kept, so none is raised again: the husk finds it bare.
-    const s = { ...s0, walls: { ...s0.walls, [target]: { wax: 0, scaffolds: 0 } }, levels: { [target]: { level: 2, work: 40 } }, orders: { ...s0.orders, keep: 0 } };
+    const s = { ...s0, walls: { ...s0.walls, [target]: { wax: 0, scaffolds: 0 } }, levels: { [target]: { level: 7, work: 40 } }, orders: { ...s0.orders, keep: 0 } };
     const flight = 2 * distance(LILITH, heartOf(LILITH), target);
     const lost = played(s, 240 + flight - 1);
     expect(lost.map.cells[target]!.side).toBe('shell');
     expect(lost.map.cells[target]!.hold.toNumber()).toBeCloseTo(fullShellHold(LILITH, target).toNumber() * 0.5, 6);
     expect(lost.walls[target]).toBeUndefined();
-    expect(lost.levels[target]!.level).toBe(2);
+    // Half of 7, rounded down, and none of the work toward the next.
+    expect(lost.levels[target]).toEqual({ level: 3, work: 0 });
     expect(lost.hive.cellsLost).toBe(1);
     expect(lost.hive.lost).toBe(lost.hive.played);
   });

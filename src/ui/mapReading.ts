@@ -7,6 +7,7 @@
 import {
   aimInEffect,
   alarm,
+  buildersNow,
   buildingOn,
   stopped,
   combOf,
@@ -17,7 +18,6 @@ import {
   fallsIn,
   frontWalls,
   fullShellHold,
-  HEART,
   heartOf,
   hiveFront,
   levelIn,
@@ -25,19 +25,18 @@ import {
   beelineInEffect,
   shellOf,
   stepShare,
-  TOP_LEVEL,
   strikePlanOf,
   TUNING,
+  cellWork,
   huskPace,
   alarmTop,
-  warmth,
-  warmthAt,
   type BuildingKind,
   type DemonKind,
   type GameState,
   type Side,
 } from '../engine/engine';
 import { edgeTo } from './flourish';
+import { D, fmt } from '../engine/num';
 import { fallTimer, timer } from './format';
 import type { Struck, WaxWalls } from './frontArt';
 import { cellLine } from './inspect';
@@ -48,14 +47,12 @@ import { counts, type Caste } from './marks';
 export interface CellReading {
   readonly key: string;
   readonly side: Side;
-  /** A held cell's level, 0 to 3; null on hers and on the Heart. */
+  /** A held cell's level, from 0 without end, the Heart's too; null on hers. */
   readonly level: number | null;
-  /** The share of a held cell's next level built (0–1), while it is being built: work done toward it, or builders on it; null otherwise, on hers and on the Heart. */
+  /** The share of a held cell's next level built (0–1), while it is being built: work done toward it, or builders on it; null otherwise, and on hers. */
   readonly next: number | null;
-  /** A held cell's warmth, 0 to 1; null on hers. */
-  readonly warmth: number | null;
-  /** Whether the warmth is written: on the hive's cells of the front but the Heart. */
-  readonly warmthShown: boolean;
+  /** Whether it is one of the hive's cells of the front (`data-front`). */
+  readonly front: boolean;
   /** The hive's walls on a cell of the front, on a shell that sends husks. */
   readonly walls: (WaxWalls & { readonly wax: number; readonly stands: boolean }) | null;
   /** The edge (0–5: E SE SW W NW NE) her bite is cut into, on a cell that would not stand the next husk. */
@@ -85,12 +82,12 @@ export interface CellReading {
   readonly husks: number;
 }
 
-/** An edge of the front: the held cell the soldiers stand on, her cell they strike, how many do and how many may. */
+/** An edge of the front: the held cell the soldiers stand on, her cell they strike, how many do and the places there are for them. */
 export interface EdgeReading {
   readonly from: string;
   readonly to: string;
   readonly soldiers: number;
-  readonly may: number;
+  readonly places: number;
 }
 
 /** A husk in flight: the cell it flies at, the steps it has left, and how far along it is drawn (0–1). */
@@ -106,7 +103,7 @@ export interface HuskReading {
 
 export interface MapReading {
   readonly cells: ReadonlyMap<string, CellReading>;
-  /** Every edge of the front; the map writes the count only on those struck across and not full (`counted`). */
+  /** Every edge of the front; the map writes the count only on those struck across with places free (`counted`). */
   readonly edges: readonly EdgeReading[];
   readonly husks: readonly HuskReading[];
   /** Her alarm and the seconds to her next husk; null on a shell that sends none. */
@@ -125,8 +122,8 @@ export interface BeelineReading {
   readonly quiet: boolean;
 }
 
-/** Whether an edge's count is written: soldiers strike across it, and fewer than may. */
-export const counted = (e: EdgeReading): boolean => e.soldiers > 0 && e.soldiers < e.may;
+/** Whether an edge's count is written: soldiers strike across it, and fewer than its places. */
+export const counted = (e: EdgeReading): boolean => e.soldiers > 0 && e.soldiers < e.places;
 
 /** The building on `key` but the Heart, as the map draws it. */
 function buildingAt(state: GameState, key: string): CellReading['building'] {
@@ -158,7 +155,6 @@ export function readMap(state: GameState, still = false): MapReading {
   const cells = state.map.cells;
   const herHeart = heartOf(shell);
   const plan = strikePlanOf(state);
-  const heat = warmth(state);
   const front = new Set(hiveFront(state));
   const walls = new Map(frontWalls(state).map((w) => [w.key, w]));
   const struck = new Map(plan.front.map((c) => [c.key, c]));
@@ -167,6 +163,7 @@ export function readMap(state: GameState, still = false): MapReading {
   const flying = shell.husks === null ? [] : state.husks.flying;
   const pace = huskPace(state);
   const asleep = new Set(demonReadings(state).filter((d) => !d.awake).map((d) => d.key));
+  const raised = new Set(buildersNow(state).map((b) => b.key));
   const posted: ReadonlyMap<string, Readonly<Record<Caste, number>>> = counts(state);
   const relicOf = (key: string): CellReading['reliquary'] => {
     const at = reliquaryAt(state, key);
@@ -183,15 +180,14 @@ export function readMap(state: GameState, still = false): MapReading {
     const most = Math.max(c?.full ?? 0, strike, 1e-9);
     const steps = c && strike > c.recovery ? fallsIn(cell.hold.toNumber(), strike, c.recovery) : null;
     const facing = neighbours(shell, key).find((n) => cells[n]?.side === 'shell');
-    const level = held && key !== HEART ? levelIn(state.levels, key) : null;
+    const level = held ? levelIn(state.levels, key) : null;
     const work = state.levels[key]?.work ?? 0;
     out.set(key, {
       key,
       side: cell.side,
       level,
-      next: level !== null && level < TOP_LEVEL && (work > 0 || ((posted.get(key)?.builder ?? 0) > 0 && buildingOn(state.buildings, key) === null)) ? Math.min(1, work / TUNING.levels.work[level]!) : null,
-      warmth: held ? warmthAt(heat, key) : null,
-      warmthShown: held && key !== HEART && front.has(key),
+      next: level !== null && (work > 0 || raised.has(key)) ? Math.min(1, work / cellWork(level)) : null,
+      front: held && front.has(key),
       walls: w ? { full: w.full, filling: w.scaffolds > w.full ? (w.wax - w.full * TUNING.wax.wall) / TUNING.wax.wall : null, holds: w.holds, wax: w.wax, stands: w.stands } : null,
       bite: w && !w.stands && facing !== undefined ? edgeTo(key, facing) : null,
       demon: demonAt(shell, cells, key),
@@ -212,7 +208,7 @@ export function readMap(state: GameState, still = false): MapReading {
   const share = still ? 0 : stepShare(state);
   return {
     cells: out,
-    edges: plan.front.flatMap((c) => c.edges.map((e) => ({ from: e.from, to: c.key, soldiers: e.soldiers, may: e.may }))),
+    edges: plan.front.flatMap((c) => c.edges.map((e) => ({ from: e.from, to: c.key, soldiers: e.soldiers, places: e.places }))),
     husks: flying.map((h) => {
       const whole = Math.max(1, Math.round(shell.husks!.fly * distance(shell, h.from ?? herHeart, h.target)));
       const id = `${h.from ?? ''}${h.target}@${Math.round(state.hive.played + h.left / pace)}`;
@@ -233,14 +229,16 @@ export function readMap(state: GameState, still = false): MapReading {
   };
 }
 
-const plural = (n: number, noun: string): string => `${n} ${noun}${n === 1 ? '' : 's'}`;
+const plural = (n: number, noun: string): string => `${fmt(D(n))} ${noun}${n === 1 ? '' : 's'}`;
+
+/** Bees at a spot against its places, in words: `2 of 4`, and past them `4 of 4, 8 crowding`. */
+export const atPlaces = (n: number, places: number): string => (n <= places ? `${n} of ${places}` : `${places} of ${places}, ${fmt(D(n - places))} crowding`);
 
 /**
  * A cell's accessible name: its Inspector heading (`cellLine`), then every
  * mark the map draws on it in words, in the order of `name · number ·
  * effect`: `Ground · the hive’s · depth 1 · level 2 · next level 40% built ·
- * warmth 0.85 · 2 of 3 walls, a scaffold filling · 4 soldiers striking
- * across 1 edge`.
+ * 2 of 3 walls, a scaffold filling · 4 soldiers striking across 1 edge`.
  */
 export function spoken(state: GameState, map: MapReading, key: string): string {
   const c = map.cells.get(key);
@@ -248,7 +246,6 @@ export function spoken(state: GameState, map: MapReading, key: string): string {
   const out = [cellLine(state, key)];
   if (c.level !== null) out.push(`level ${c.level}`);
   if (c.next !== null) out.push(`next level ${Math.round(c.next * 100)}% built`);
-  if (c.warmth !== null && c.level !== null) out.push(`warmth ${c.warmth.toFixed(2)}`);
   if (c.walls) {
     out.push(`${c.walls.full} of ${plural(c.walls.holds, 'wall')}${c.walls.filling === null ? '' : ', a scaffold filling'}`);
     if (!c.walls.stands) out.push('falls to the next husk');
@@ -264,7 +261,7 @@ export function spoken(state: GameState, map: MapReading, key: string): string {
     if (c.strike > 0) out.push(c.falls === null ? 'struck, holding' : `struck, falls in ${fallTimer(c.falls)}`);
   }
   const edges = map.edges.filter((e) => e.to === key && e.soldiers > 0);
-  if (edges.length > 0) out.push(`soldiers striking ${edges.map((e) => `${e.soldiers} of ${e.may}`).join(', ')}`);
+  if (edges.length > 0) out.push(`soldiers striking ${edges.map((e) => atPlaces(e.soldiers, e.places)).join(', ')}`);
   const post = map.posts.get(key);
   // Its soldiers, and how many of them stand in a line at an edge they strike across.
   const lines = map.edges.filter((e) => e.from === key && e.soldiers > 0 && (map.cells.get(e.to)?.strike ?? 0) > 0);

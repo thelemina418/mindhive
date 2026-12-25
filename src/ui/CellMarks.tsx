@@ -1,14 +1,13 @@
 /**
  * One cell's marks over its ground, from its reading (`mapReading.ts`), each
  * in its own place whatever else the cell carries: drops at its head, its
- * own mark in the middle, its number below, pips at its foot, its walls on
- * its sides. Two of the map's four numbers are written here: warmth on the
- * hive's cells of the front, and the time left in a struck cell that is
- * falling (`DESIGN.md`, the map).
+ * own mark in the middle, its number below, its level at its foot, its walls
+ * on its sides. One of the map's three numbers is written here: the time
+ * left in a struck cell that is falling (`DESIGN.md`, the map).
  */
 import { fallTimer } from './format';
 import { BeelineEnd, Bite, Demon, Picked, Reliquary, Traces, Walls } from './frontArt';
-import { Building, Comb, Drops, fullOn, HiveHeart, NUMBER_Y, Pips, ShellHeart, type Alarm } from './mapArt';
+import { Building, Comb, Drops, fullOn, HiveHeart, LevelMark, NUMBER_Y, ShellHeart, type Alarm } from './mapArt';
 import type { CellReading } from './mapReading';
 import { HeartHatching, type Hatching } from './NextBee';
 import type { Yield } from '../engine/engine';
@@ -38,17 +37,12 @@ export function CellMarks({ cell: c, yield: y, heart, rising, picked, hatching =
       {c.struck && <Traces {...c.struck} />}
       {c.walls && <Walls full={c.walls.full} filling={c.walls.filling} holds={c.walls.holds} />}
       {c.bite !== null && <Bite edge={c.bite} />}
-      {c.level !== null && (c.level > 0 || c.next !== null) && <Pips level={c.level} next={c.next} />}
+      {c.level !== null && (c.level > 0 || c.next !== null) && <LevelMark level={c.level} next={c.next} />}
       {c.demon && <Demon kind={c.demon} asleep={c.demonAsleep} />}
       {c.reliquary !== null && !c.building && <Reliquary pays={c.reliquary} />}
       {c.building && <Building {...c.building} rising={rising} />}
       {comb !== null && <Comb level={comb} full={fullOn(y)} lost={c.side !== 'hive'} />}
       {c.pennant && <BeelineEnd quiet={c.pennantQuiet} />}
-      {c.warmthShown && c.warmth !== null && (
-        <text class="number warmth" y={NUMBER_Y} aria-hidden="true">
-          {c.warmth.toFixed(2)}
-        </text>
-      )}
       {c.falls !== null && (
         <text class="number falls" y={NUMBER_Y} aria-hidden="true">
           {fallTimer(c.falls)}

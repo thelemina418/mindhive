@@ -7,6 +7,7 @@
 import { bees } from './training';
 import { HEART } from './map';
 import { combAsks, combHoney, combIn } from './comb-levels';
+import { D, fmt } from './num';
 import type { GameState } from './state';
 
 /** The comb level of the deposit on `key` now. */
@@ -31,8 +32,11 @@ export const raiseComb = (state: GameState, cell: string): GameState => ({
   hive: { ...state.hive, brood: state.hive.brood - combAsksOn(state, cell) },
 });
 
-/** A deposit's comb as the Inspector reads it: `Comb · level 2 · honey ×5 · next: 20 workers`. */
+/** A multiplier to three figures: `1.69`, `2.2`, `190`. */
+const timesOf = (n: number): string => (n >= 1000 ? fmt(D(n)) : String(Number(n.toPrecision(3))));
+
+/** A deposit's comb as the Inspector reads it: `Comb · level 2 · honey ×1.69 · next: 34 workers`. */
 export const combLine = (state: GameState, key: string): string => {
   const level = combOf(state, key);
-  return `Comb · level ${level} · honey ×${combHoney(level)} · next: ${combAsksOn(state, key)} workers`;
+  return `Comb · level ${level} · honey ×${timesOf(combHoney(level))} · next: ${fmt(D(combAsksOn(state, key)))} workers`;
 };

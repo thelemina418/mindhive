@@ -5,8 +5,8 @@ import { inspection, inspectorLines } from './inspect';
 
 /**
  * The Inspector's card for the tended hive (#348; a card since #382): a held
- * cell leads with the work toward its next level, then its warmth, workers,
- * honey and, on the front, its walls; whether its wax stands her next husk is
+ * cell leads with the work toward its next level, then its workers, honey
+ * and, on the front, its walls; whether its wax stands her next husk is
  * under its heading; a building is its cell's heading, with what it gives;
  * her heart has her alarm.
  */
@@ -17,11 +17,11 @@ const lilith = (): GameState => advanceTo(initialState(0, 'lilith'), 0);
 const rowOf = (lines: readonly string[], label: string): string | undefined => lines.find((l) => l.startsWith(`${label} · `));
 
 describe('the Inspector of the tended hive (#348, #382)', () => {
-  it('reads a held cell of the front: its level in its heading, the work to the next as its lead, then warmth, workers, honey and walls', () => {
+  it('reads a held cell of the front: its level in its heading, the work to the next as its lead, then workers, honey and walls', () => {
     // A new game on Lilith: 1,0 beside the Heart, its 3 walls of 100 full; her first husk takes 100, so they stand.
     const lines = inspectorLines(lilith(), '1,0');
     expect(lines[0]).toBe('Cell · level 0 · the hive’s · depth 1 · on the front');
-    expect(lines.slice(1).map((l) => l.split(' · ')[0])).toEqual(['To level 1', 'Warmth', 'Workers', 'Honey', 'Walls']);
+    expect(lines.slice(1).map((l) => l.split(' · ')[0])).toEqual(['To level 1', 'Workers', 'Honey', 'Walls']);
     expect(rowOf(lines, 'Walls')).toBe('Walls · 3/3');
   });
 
@@ -44,13 +44,13 @@ describe('the Inspector of the tended hive (#348, #382)', () => {
     expect(rowOf(inspectorLines(lilith(), HEART), 'Walls')).toBeUndefined();
   });
 
-  it('fills the lead’s bar with the work toward the next level, and gives none at the top level', () => {
+  it('fills the lead’s bar with the work toward the next level, of which there is always one', () => {
     const s0 = lilith();
     const part = { ...s0, levels: { ...s0.levels, '1,0': { level: 1, work: 150 } } };
-    expect(inspection(part, '1,0').lead).toMatchObject({ label: 'To level 2', value: '150 / 600', fill: 0.25 });
-    const top = { ...s0, levels: { ...s0.levels, '1,0': { level: 3, work: 0 } } };
-    expect(inspection(top, '1,0').lead).toBeNull();
-    expect(inspection(top, '1,0').note).toBe('level 3');
+    expect(inspection(part, '1,0').lead).toMatchObject({ label: 'To level 2', value: '150 / 465', fill: 150 / 465 });
+    const high = { ...s0, levels: { ...s0.levels, '1,0': { level: 40, work: 0 } } };
+    expect(inspection(high, '1,0').lead).toMatchObject({ label: 'To level 41', fill: 0 });
+    expect(inspection(high, '1,0').note).toBe('level 40');
   });
 
   it('leads the Heart with its hatching, the bar the part of the next bee hatched', () => {
@@ -79,7 +79,7 @@ describe('the Inspector of the tended hive (#348, #382)', () => {
     const { cell } = s.buildings.nursery;
     const lines = inspectorLines(s, cell!);
     expect(lines[0]).toBe('Nursery · level 2 · the hive’s · depth 1 · on the front');
-    expect(lines[1]).toMatch(/^Cell level 0 → 1 · \d+ \/ 150/);
+    expect(lines[1]).toMatch(/^Cell level 0 → 1 · \d+ \/ 300/);
     const { room, every } = workingNow(s).nursery;
     expect(rowOf(lines, 'Trains')).toBe(`Trains · nurses · 3 of ${room} · one in ${Math.round(every)} s`);
   });

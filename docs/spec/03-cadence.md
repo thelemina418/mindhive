@@ -142,7 +142,7 @@ Imported history (chunk 01) shows exactly as the rewrite's own.
 
 - Voluntary entries of at most about 80 words, with one small diagram where it helps. An entry appears when its concept first appears in play. No popups, no tours; one quiet dot marks unseen entries.
 - Entries in this chunk: the Opening, Heart, Bee, Caste, Front, Stall, Deposit, Honey, Shell, Lilith, Focus session, Breather, Habit.
-- An entry whose thing the map draws shows its marks beside its words, each drawn by the map's own function with one line (#371). Cell, Warmth and Demon (Elite until #454; each of the seven shells' demons has its own page and mark) have entries for the marks they carry, from the first screen.
+- An entry whose thing the map draws shows its marks beside its words, each drawn by the map's own function with one line (#371). Cell and Demon (Elite until #454; each of the seven shells' demons has its own page and mark) have entries for the marks they carry, from the first screen.
 - Lilith's entry names her sphere in one line, `Averse to Malkuth`, and nothing more. No entry teaches the Tree: symbolism names things, it adds no system.
 
 ## Pace runner

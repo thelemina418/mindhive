@@ -27,7 +27,7 @@ Adopted by [ADR 0024](../adr/0024-the-look-is-the-dance-floor.md) on 2026-12-18,
   | Reading | Mark |
   |---|---|
   | Side | Flat honey for the hive, her hue for the shell, darker with depth |
-  | A cell's level | Pips at its foot |
+  | A cell's level | Marks at its foot, counted like change: a dot, a pill for five, a hexagon for ten |
   | A wall | A side of the hexagon inked thick |
   | A deposit's yield | Small hexagons at its head |
   | A building | One ink mark a kind, bars under it for its level, a long bar for each five |
@@ -36,7 +36,7 @@ Adopted by [ADR 0024](../adr/0024-the-look-is-the-dance-floor.md) on 2026-12-18,
   | The contest | Lines along a struck cell's hexagon; her bite in a cell that would not stand; a husk on a dotted path |
 
 - **The map writes three numbers and no words**: the time left in a cell that is falling, soldiers striking against how many may across an edge, and the time to her next husk. Everything else it says with a mark; the Inspector and the panel give the exact figures.
-- **Bees are counted in tiers.** A small mark stands for one bee, a large one for ten, a ringed one for a hundred, three to a row at the post like coins in change; a worker is a dot, a builder a diamond, a soldier a dart pointing where it strikes, a nurse a square, and the chandler, melissa and scout a shape each of their own (not drawn yet). A crowded post draws its marks smaller together before any covers another, and leaves out its small change before any is too small to read. A mark is never re-placed: it travels between posts along held ground and never jumps.
+- **Bees are counted in tiers.** A small mark stands for one bee, a large one for ten, a ringed one for a hundred, and on up without end, a bead on the ring for each nought more, so a hive of a billion draws as few marks as one of a thousand, three to a row at the post like coins in change; a worker is a dot, a builder a diamond, a soldier a dart pointing where it strikes, a nurse a square, and the chandler, melissa and scout a shape each of their own (not drawn yet). A crowded post draws its marks smaller together before any covers another, and leaves out its small change before any is too small to read. A mark is never re-placed: it travels between posts along held ground and never jumps.
 - **Motion, in three layers, and nothing idles.** *Simulation*: bee marks travel, and stand still at their posts. *Flourish*: one short mark (under 600 ms, never looping) for a change on the map: a cell taken waggles once, a building rises or is lost, a shell's heart falls. *Response*: the map answering the pointer. Nothing else moves: no shimmer, breathing or idle animation. With reduced motion, flourishes and responses become instant swaps.
 - **Every contest shows its balance from the first second.** A cell on the front shows how hard it holds against how hard it is struck, long before it falls.
 - **Pointing previews.** On desktop, pointing at a cell draws a loose pencil ring round it, previews it in the Inspector, and rings more lightly the cells it acts on, as a struck cell's attackers. A click selects it, in a full ink outline. A touch selects and never points. The panel and the map point at each other: a row shows its cells, a selected cell the rows that act on it. **A plain click on the map selects; it never spends or places** (spec 09).

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { advanceTo, bees, returnReport, type GameState, type ReportLine, type ReportLineKind } from './engine';
+import { advance, advanceTo, bees, returnReport, type GameState, type ReportLine, type ReportLineKind } from './engine';
 import { fmt, sub } from './num';
 import { acted, habited } from './cadence.test-helper';
 import { kinds } from './report';
@@ -61,7 +61,7 @@ function bare(): { start: GameState; end: GameState } {
   return { start, end: session(start, 50) };
 }
 
-/** The levels of the hive's cells, added up: a cell she takes back keeps its level. */
+/** The levels of the hive's cells, added up: a cell she takes back keeps half. */
 const levelsSum = (s: GameState): number => Object.values(s.levels).reduce((n, l) => n + l.level, 0);
 
 describe('readouts equal play (#348)', () => {
@@ -88,7 +88,15 @@ describe('readouts equal play (#348)', () => {
     for (const [key] of named) expect(end.map.cells[key!]).toBeDefined();
     const died = Number(value('husks')!.detail!.split(' ')[0]);
     expect(value('husks')!.value).toBe(`${died + lost} came`);
-    expect(value('levels')!.value).toBe(`+${levelsSum(end) - levelsSum(start)}`);
+    // The levels the builders raised: what the cells have more of, and what she took off those she took back.
+    let [s, taken] = [start, 0];
+    while (s.hive.played < end.hive.played) {
+      const next = advance(s, 1, 'focus');
+      for (const [key, l] of Object.entries(s.levels)) taken += Math.max(0, l.level - (next.levels[key]?.level ?? 0));
+      s = next;
+    }
+    expect(levelsSum(s)).toBe(levelsSum(end));
+    expect(value('levels')!.value).toBe(`+${levelsSum(end) - levelsSum(start) + taken}`);
     expect(value('bees')!.value).toBe(`+${bees(end).total - from(end).bees}`);
     // Each building on a cell she took is stopped, and the line names it.
     const stopped = value('buildingsLost');

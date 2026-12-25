@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildersNow, front, hiveFront, posts, AIMS, beelineInEffect, shellOf, strikeOrder, strikes, type GameState } from '../engine/engine';
+import { buildersNow, front, hiveFront, posts, AIMS, beelineInEffect, PRIORITIES, shellOf, strikeOrder, strikes, type GameState } from '../engine/engine';
 import { acted } from '../engine/cadence.test-helper';
 import { crafted } from '../engine/ground.test-helper';
 import { cellsOf, FIRST, rowsOn } from './pointing';
@@ -19,9 +19,9 @@ describe('the cells a row of the panel acts on (#369)', () => {
     expect(cellsOf(s, 'soldiers').every((key) => s.map.cells[key]!.side === 'shell')).toBe(true);
   });
 
-  it('Workers: where they stand, the Heart with those waiting', () => {
+  it('Workers: where they stand, those crowding with them', () => {
     const standing = Object.entries(posts(s))
-      .filter(([, p]) => Math.floor(p.workers + p.layers + p.waiting) > 0)
+      .filter(([, p]) => Math.floor(p.workers + p.layers) > 0)
       .map(([key]) => key)
       .sort();
     expect(cellsOf(s, 'workers')).toEqual(standing);
@@ -35,6 +35,13 @@ describe('the cells a row of the panel acts on (#369)', () => {
   it('Builders: the cells being built up', () => {
     expect(cellsOf(s, 'builders')).toEqual([...new Set(buildersNow(s).map((b) => b.key))].sort());
     expect(cellsOf(s, 'builders').length).toBeGreaterThan(0);
+  });
+
+  it('Priority: the cells being built up, and each word those it would have built up', () => {
+    expect(cellsOf(s, 'priority')).toEqual(cellsOf(s, 'builders'));
+    for (const priority of PRIORITIES) expect(cellsOf(s, `priority:${priority}`)).toEqual([...new Set(buildersNow({ ...s, orders: { ...s.orders, priority } }).map((b) => b.key))].sort());
+    // The cells under the buildings are not all the front's.
+    expect(cellsOf(s, 'priority:buildings')).not.toEqual(cellsOf(s, 'priority:front'));
   });
 
   it('a building: the cell it stands on, and none before its first level', () => {

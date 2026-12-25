@@ -10,7 +10,7 @@
  * card is `inspectPlanet.ts`; the table of what each kind of cell shows is in
  * `docs/build-log.md` (#382).
  */
-import { alarmReadout, bees, beelineInEffect, beelineReadout, combLine, combOf, heldDeposit, buildingOn, buildersNow, leverOf, cellHoneyRate, cellRoom, depthOf, demonAt, demonReading, fallsIn, frontWalls, frontWord, fullShellHold, hatchingNow, HEART, heartOf, hiveFront, honeyRate, levelIn, buerOf, nextBee, posts, reliquaryLine, POWER_NAMES, QUEEN_POWERS, scattered, shellOf, shellRecoveryOn, showsJelly, stopped, strikePlanOf, strikes, TOP_LEVEL, TUNING, warmth, warmthAt, workingNow, type BuildingKind, type DemonKind, type GameState } from '../engine/engine';
+import { alarmReadout, bees, beelineInEffect, beelineReadout, combLine, combOf, heldDeposit, buildingOn, buildersNow, leverOf, cellHoneyRate, cellWork, depthOf, demonAt, demonReading, fallsIn, frontWalls, frontWord, fullShellHold, hatchingNow, HEART, heartOf, hiveFront, honeyRate, levelIn, buerOf, nextBee, posts, reliquaryLine, POWER_NAMES, QUEEN_POWERS, scattered, shellOf, shellRecoveryOn, showsJelly, stopped, strikePlanOf, strikes, TUNING, workerPlaces, workingNow, type BuildingKind, type DemonKind, type GameState } from '../engine/engine';
 import { D, fmt, fmtRate, perSecond } from '../engine/num';
 import { capitalise, levelWords } from './words';
 
@@ -63,17 +63,20 @@ function whose(state: GameState, key: string): string {
 }
 
 /** `n` and a noun, plural unless `n` is 1. */
-const count = (n: number, noun: string): string => `${n} ${noun}${n === 1 ? '' : 's'}`;
+const count = (n: number, noun: string): string => `${fmt(D(n))} ${noun}${n === 1 ? '' : 's'}`;
+
+/** Bees at a spot against its places: `2/4`, and past them `4/4, 12 crowding`. */
+const against = (n: number, places: number, of = '/'): string => (n <= places ? `${n}${of}${places}` : `${places}${of}${places}, ${fmt(D(n - places))} crowding`);
 
 /** What each demon does (spec 02, Demons), written whole: no number hidden. */
 const DEMON_LINES: Readonly<Record<DemonKind, string>> = {
   malphas: `holds ×${TUNING.demons.malphas}`,
-  bael: `${TUNING.demons.bael} soldiers an edge`,
+  bael: `${TUNING.demons.bael} places an edge`,
   buer: `her cells beside it recover ×${TUNING.demons.buer}`,
   vepar: 'in a breather, husks at the front’s cell nearest it',
   amdusias: `a cell of hers taken within ${TUNING.demons.near} of it: alarm +${TUNING.demons.amdusias}`,
   valefor: `the held deposit nearest it gives ×${TUNING.demons.valefor} honey`,
-  focalor: `the hive’s cells within ${TUNING.demons.near} lose warmth ×${TUNING.demons.focalor}`,
+  focalor: `the levels of the hive’s cells within ${TUNING.demons.near} count ×${TUNING.demons.focalor}`,
   halphas: `husks at the front’s cell nearest it, every ${TUNING.demons.halphas}× her heart’s`,
   raum: `the hive’s building nearest it ${TUNING.demons.raum} level lower`,
   vinea: `the hive’s cells within ${TUNING.demons.near} hold ${TUNING.demons.vinea} wall fewer`,
@@ -121,7 +124,7 @@ export function cellLine(state: GameState, key: string): string {
 /**
  * Under the heading: whose the cell is and its depth, then what the heading
  * left unsaid, each a few words: a deposit under a demon, `stopped` on a
- * building whose cell she took, a building's cell at its top level, `demon`, a reaching one awake or asleep,
+ * building whose cell she took, the level of the Heart's cell, `demon`, a reaching one awake or asleep,
  * a Buer beside it, `on the front` on a held cell of
  * it and `falls to the next husk` where its wax is short, a reliquary and
  * what taking it pays (`reliquary · 2 royal jelly`), and Choronzon's rule.
@@ -135,7 +138,8 @@ function under(state: GameState, key: string, title: string): string[] {
   if (y > 1 && !title.startsWith('Deposit')) out.push(`deposit ×${y}`);
   const building = buildingOn(state.buildings, key);
   if (building !== null && stopped(state, building)) out.push('stopped');
-  if (building !== null && cell?.side === 'hive' && levelIn(state.levels, key) >= TOP_LEVEL) out.push(`cell level ${TOP_LEVEL}`);
+  // The Heart's card leads with the hatching, so its cell's level is said here.
+  if (key === HEART && levelIn(state.levels, key) > 0) out.push(`cell level ${levelIn(state.levels, key)}`);
   const demon = demonAt(shell, state.map.cells, key);
   if (demon !== null) out.unshift('demon');
   const reading = demon === null ? null : demonReading(state, key);
@@ -161,18 +165,17 @@ function under(state: GameState, key: string, title: string): string[] {
 /**
  * A held cell's lead: the work toward its next level, the builders on it and
  * their work a second beside the label: `To level 3` · `120 / 600` · `2 builders · 2/s`, `Cell level 2
- * → 3` under a building, which has a level of its own. None at the top level.
+ * → 3` under a building, which has a level of its own.
  */
-function levelLead(state: GameState, key: string): Lead | null {
+function levelLead(state: GameState, key: string): Lead {
   const level = levelIn(state.levels, key);
-  if (level >= TOP_LEVEL) return null;
-  const work = Math.floor(state.levels[key]?.work ?? 0);
-  const need = TUNING.levels.work[level]!;
-  const builders = buildersNow(state).filter((b) => b.key === key);
+  const work = state.levels[key]?.work ?? 0;
+  const need = cellWork(level);
+  const at = buildersNow(state).find((b) => b.key === key);
   return {
     label: buildingOn(state.buildings, key) === null ? `To level ${level + 1}` : `Cell level ${level} → ${level + 1}`,
-    beside: builders.length > 0 ? `${count(builders.length, 'builder')} · ${perSecond(builders.reduce((n, b) => n + b.rate, 0))}` : null,
-    value: `${work} / ${need}`,
+    beside: at === undefined ? null : `${count(at.builders, 'builder')} · ${perSecond(at.rate)}`,
+    value: `${fmt(D(Math.floor(work)))} / ${fmt(D(Math.ceil(need)))}`,
     fill: Math.min(1, work / need),
   };
 }
@@ -191,23 +194,20 @@ function holdLead(state: GameState, key: string): Lead {
 }
 
 /** Honey per second to the hundredth, truncated, for one cell's small rate: `0.48`. */
-const cellRate = (perSecond: number): string => (Math.floor(perSecond * 100 + 1e-6) / 100).toFixed(2);
+const cellRate = (perSecond: number): string => (perSecond >= 1000 ? fmtRate(D(perSecond)) : (Math.floor(perSecond * 100 + 1e-6) / 100).toFixed(2));
 
 /**
- * A held cell's facts: its warmth (the Heart's is full, and unsaid), its
- * posted workers against its room, the honey they make, and on the front of a
+ * A held cell's facts: its workers against its places and those crowding past
+ * them, the honey they make, and on the front of a
  * shell that sends husks its walls, those standing full of what a cell holds
- * (#344; its wax is the map's to draw): `Warmth 0.61`, `Workers 7/7`, `Honey
- * 0.48/s`, `Walls 3/3`. At the Heart, the workers waiting for a post and the
- * nurses.
+ * (#344; its wax is the map's to draw): `Workers 4/4, 12
+ * crowding`, `Honey 0.48/s`, `Walls 3/3`. At the nursery, its nurses.
  */
 function heldFacts(state: GameState, key: string): Row[] {
   const post = posts(state)[key];
   const out: Row[] = [];
-  if (key !== HEART) out.push({ label: 'Warmth', value: warmthAt(warmth(state), key).toFixed(2) });
-  out.push({ label: 'Workers', value: `${post?.workers ?? 0}/${cellRoom(state, key)}` }, { label: 'Honey', value: `${cellRate(cellHoneyRate(state, key).toNumber())}/s` });
-  if (post?.waiting) out.push({ label: 'Waiting', value: String(post.waiting) });
-  if (post?.nurses) out.push({ label: 'Nurses', value: String(post.nurses) });
+  out.push({ label: 'Workers', value: against(post?.workers ?? 0, workerPlaces(state.buildings, key)) }, { label: 'Honey', value: `${cellRate(cellHoneyRate(state, key).toNumber())}/s` });
+  if (post?.nurses) out.push({ label: 'Nurses', value: fmt(D(post.nurses)) });
   const w = frontWalls(state).find((f) => f.key === key);
   if (w !== undefined) out.push({ label: 'Walls', value: `${w.full}/${w.holds}` });
   return out;
@@ -242,7 +242,7 @@ function herFacts(state: GameState, key: string): Row[] {
 function trainedLine(state: GameState, kind: Exclude<BuildingKind, 'heart'>): Row {
   const { caste } = leverOf(kind);
   const { room, every } = workingNow(state)[kind];
-  return { label: 'Trains', value: `${caste} · ${bees(state)[caste]} of ${room} · ${stopped(state, kind) ? 'none while stopped' : `one in ${Math.max(1, Math.round(every))} s`}` };
+  return { label: 'Trains', value: `${caste} · ${fmt(D(bees(state)[caste]))} of ${fmt(D(room))} · ${stopped(state, kind) ? 'none while stopped' : `one in ${Math.max(1, Math.round(every))} s`}` };
 }
 
 /**
@@ -251,8 +251,8 @@ function trainedLine(state: GameState, kind: Exclude<BuildingKind, 'heart'>): Ro
  * Combs: `Comb` · `level 2 · honey ×5 · next: 20 workers`); on the Heart the Queen powers held (spec
  * 06, The Inspector: `Queen powers` · `Fecund 2`); on her heart her alarm,
  * on a shell that sends husks (`Alarm` · `0 · a husk every 240 s · takes 100 wax`); on a struck
- * cell of hers each edge into it, warmest first, as soldiers striking across
- * it of those that may (`Edges` · `4 of 4 · 2 of 4`). Null elsewhere.
+ * cell of hers each edge into it, the highest cell first, as soldiers striking
+ * across it against its places (`Edges` · `4 of 4, 8 crowding · 2 of 4`). Null elsewhere.
  */
 function second(state: GameState, key: string): Row | null {
   const kind = buildingOn(state.buildings, key);
@@ -267,7 +267,7 @@ function second(state: GameState, key: string): Row | null {
   if (a !== null) return { label: 'Alarm', value: `${a.alarm} · a husk every ${Math.ceil(a.every)} s · takes ${a.takes} wax` };
   if (strikes(state)[key] === undefined) return null;
   const struck = strikePlanOf(state).front.find((c) => c.key === key);
-  return struck ? { label: 'Edges', value: struck.edges.map((e) => `${e.soldiers} of ${e.may}`).join(' · ') } : null;
+  return struck ? { label: 'Edges', value: struck.edges.map((e) => against(e.soldiers, e.places, ' of ')).join(' · ') } : null;
 }
 
 /** The side a card's plate is drawn for: the Heart, the hive's other cells, or hers. */

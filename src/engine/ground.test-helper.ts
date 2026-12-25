@@ -1,5 +1,5 @@
 /** Test helper: games whose ground is set by hand, for layouts and broods no play reaches. */
-import { frontRoom, HEART, heartOf, initialState, NO_CASTES, TOP_LEVEL, mapCells, shellById, TRAINED, trainerOf, withNext, type BuildingKind, type ByCaste, type Cell, type GameState, type HiveLife, type ShellId } from './engine';
+import { frontPlaces, HEART, heartOf, initialState, NO_CASTES, mapCells, shellById, TRAINED, trainerOf, withNext, type BuildingKind, type ByCaste, type Cell, type GameState, type HiveLife, type ShellId } from './engine';
 import { D, type Num } from './num';
 import { acted } from './cadence.test-helper';
 
@@ -22,10 +22,13 @@ export function trained(state: GameState, castes: Partial<ByCaste>): GameState {
   return { ...built, hive: { ...built.hive, trained: { ...built.hive.trained, ...castes } } };
 }
 
-/** `state` with soldiers from an armoury: two in five of its bees unless a number is given, as many as the front can use. */
-export const army = (state: GameState, soldiers = Math.min(frontRoom(state), Math.floor(0.4 * state.hive.brood))): GameState => trained(state, { soldiers });
+/** `state` with soldiers from an armoury: two in five of its bees unless a number is given, as many as the front has places for. */
+export const army = (state: GameState, soldiers = Math.min(frontPlaces(state), Math.floor(0.4 * state.hive.brood))): GameState => trained(state, { soldiers });
 
-/** What one soldier of a level 1 armoury on a cell at level 0 strikes for a second, at full warmth: `TUNING.levers`' ♂ row. */
+/** The level the cells of a hive built up by hand stand at. */
+const BUILT = 3;
+
+/** What one soldier of a level 1 armoury strikes for a second from a cell at level 0: `TUNING.levers`' ♂ row. */
 export const STING = 1.08;
 
 /**
@@ -46,19 +49,19 @@ export const held = (s: GameState): string[] =>
     .filter((k) => s.map.cells[k]!.side === 'hive')
     .sort();
 
-/** `shell` (seed 5) with the hive holding every cell but its heart, each built up to the top level, and her heart struck down to a hold of 0.01: the soldiers of its armoury take it outright in the first second played. */
+/** `shell` (seed 5) with the hive holding every cell but its heart, each built up to level 3, and her heart struck down to a hold of 0.01: the soldiers of its armoury take it outright in the first second played. */
 export function lastCell(shell: ShellId = 'lilith'): GameState {
   const heart = heartOf(shellById(shell));
   const places = mapCells(shellById(shell));
   const cells: Record<string, Partial<Cell>> = Object.fromEntries(places.map(({ key }) => [key, key === heart ? { hold: D(0.01) } : { side: 'hive', yield: 1 }]));
   const s = army(crafted(cells, 400, shell), 8);
-  return { ...s, levels: Object.fromEntries(places.filter(({ key }) => key !== heart && key !== HEART).map(({ key }) => [key, { level: TOP_LEVEL, work: 0 }])) };
+  return { ...s, levels: Object.fromEntries(places.filter(({ key }) => key !== heart && key !== HEART).map(({ key }) => [key, { level: BUILT, work: 0 }])) };
 }
 
-/** `state` with every held cell but the Heart built up to the top level, set by hand: the Heart's warmth carried far out, as play reaches only over hours. */
+/** `state` with every held cell but the Heart built up to level 3, set by hand, as play reaches only over an hour or more. */
 export const builtUp = (state: GameState): GameState => ({
   ...state,
-  levels: Object.fromEntries(Object.keys(state.map.cells).filter((k) => k !== HEART && state.map.cells[k]!.side === 'hive').map((k) => [k, { level: TOP_LEVEL, work: 0 }])),
+  levels: Object.fromEntries(Object.keys(state.map.cells).filter((k) => k !== HEART && state.map.cells[k]!.side === 'hive').map((k) => [k, { level: BUILT, work: 0 }])),
 });
 
 /** `state` with `keys` held by the hive too, set by hand: ground a hive that stalls (#340) won't take in a test's time. */

@@ -1,8 +1,9 @@
 /**
  * Where a post's bees stand in its cell (ADR 0025, Soldiers stand at the
  * edge; `marks.ts` carries the marks between posts). Each caste's count is
- * counted out like change, in hundreds, fifties, tens, fives and ones, a
- * mark each.
+ * counted out like change, a mark each: ones, fives, tens, fifties,
+ * hundreds and on up without end (`tierAt`), so a cell of a million bees
+ * draws as few marks as one of a hundred (spec 09, Bees).
  * Soldiers line each edge they strike across, on the hive's side of it and
  * facing in, as many as the strike gives that edge (`Line`).
  * Everything else keeps the cell's middle: workers, builders, nurses and the soldiers with nothing to strike,
@@ -15,14 +16,23 @@
 import { R } from './geometry';
 
 export type Caste = 'worker' | 'builder' | 'soldier' | 'nurse';
-export type Tier = 1 | 5 | 10 | 50 | 100;
+/** How many bees a mark stands for: 1, 5, 10, 50, 100, 500 and on, a one and a five to each decade. */
+export type Tier = number;
 
 /** The castes in a post's stack, in the order their blocks stand. */
 export const CASTES: readonly Caste[] = ['soldier', 'worker', 'builder', 'nurse'];
 export const NO_BEES: Readonly<Record<Caste, number>> = { worker: 0, builder: 0, soldier: 0, nurse: 0 };
-export const TIERS: readonly Tier[] = [100, 50, 10, 5, 1];
-/** How many tiers under its largest a count may draw: all of them. */
-const ALL = TIERS.length - 1;
+/** Tier `i` from the smallest: 1, 5, 10, 50, 100… */
+export const tierAt = (i: number): Tier => (i % 2 === 0 ? 1 : 5) * 10 ** (i >> 1);
+/** The largest tier a count of at least 1 holds, by its place (`tierAt`). */
+function topTier(n: number): number {
+  let i = Math.max(0, 2 * Math.floor(Math.log10(n)) + 1);
+  while (tierAt(i + 1) <= n) i++;
+  while (i > 0 && tierAt(i) > n) i--;
+  return i;
+}
+/** How many tiers under its largest a count may draw: a hundred down to its ones. So a caste's count is never more than fourteen marks, however large. */
+const ALL = 4;
 /** Each `keep` a crowded line or stack tries in turn, its small change left out a tier at a time. */
 const KEEPS = Array.from({ length: ALL + 1 }, (_, i) => ALL - i);
 
@@ -57,7 +67,7 @@ export interface Want {
 }
 
 /** How far apart a tier's marks stand at full size. */
-export const PITCH: Readonly<Record<Tier, number>> = { 1: 2, 5: 2.6, 10: 3.3, 50: 5, 100: 5 };
+export const pitchOf = (tier: Tier): number => (tier >= 500 ? 5.2 : tier >= 50 ? 5 : tier === 10 ? 3.3 : tier === 5 ? 2.6 : 2);
 /** Marks to a row, as dice pips, where the cell has the room. */
 const PER_ROW = 3;
 /** The room a stack may take: in the middle of a cell, over its number; or beside the mark in the middle of a cell (a building's, the Heart's, the beeline's pennant), to its right. `rows` are the marks to a row it may try, the first where there is room. */
@@ -68,16 +78,17 @@ const GAP = 1.2;
 export const FLOOR = 0.85;
 const degrees = (p: Point | undefined): number => (p ? Math.round((Math.atan2(p.y, p.x) * 180) / Math.PI) : 0);
 
-/** A count as its marks, largest first: its hundreds, fifties, tens, fives and ones. `keep` is how many tiers under its largest are drawn: fewer in a cell too crowded for its small change. */
+/** A count as its marks, largest first: `keep` is how many tiers under its largest are drawn: fewer in a cell too crowded for its small change. */
 function marksOf(count: number, keep = ALL): Tier[] {
   const marks: Tier[] = [];
+  if (count < 1) return marks;
   let n = count;
-  let left = keep + 1;
-  for (const tier of TIERS) {
-    const k = Math.floor(n / tier);
+  const top = topTier(n);
+  for (let at = top; at >= Math.max(0, top - keep); at--) {
+    const tier = tierAt(at);
+    // At most a five or four ones of a decade: past what a number holds exactly, a division may say one more.
+    const k = Math.min(at % 2 === 0 ? 4 : 1, Math.floor(n / tier));
     n -= k * tier;
-    if (k === 0 && left > keep) continue;
-    if (left-- <= 0) break;
     for (let i = 0; i < k; i++) marks.push(tier);
   }
   return marks;
@@ -102,8 +113,8 @@ const DEEP = 5.8;
 const CLEAR = 0.5;
 
 /** How wide a row of marks stands, and how deep, at full size. */
-const widthOf = (row: readonly Tier[]): number => row.reduce((w, tier) => w + PITCH[tier], 0);
-const depthOf = (row: readonly Tier[]): number => Math.max(...row.map((tier) => PITCH[tier]));
+const widthOf = (row: readonly Tier[]): number => row.reduce((w, tier) => w + pitchOf(tier), 0);
+const depthOf = (row: readonly Tier[]): number => Math.max(...row.map(pitchOf));
 
 /** A line's marks in ranks: the largest that fits the edge's length and the depth a line may take, in one rank or two. */
 function ranked(marks: readonly Tier[]): { ranks: Tier[][]; k: number } {
@@ -139,7 +150,7 @@ function lining(post: string, line: Line): { wants: Want[]; back: number } {
     const deep = depthOf(rank) * k;
     let at = (-widthOf(rank) * k) / 2;
     for (const tier of rank) {
-      const p = PITCH[tier] * k;
+      const p = pitchOf(tier) * k;
       const [out, mid] = [front - deep / 2, at + p / 2];
       at += p;
       wants.push({ post, caste: 'soldier', tier, slot: { x: dir.x * out - dir.y * mid, y: dir.y * out + dir.x * mid }, turn: degrees(dir), size: k, edge: line.to });
@@ -222,14 +233,12 @@ function banded(bands: readonly Laid[]): Laid {
 
 /**
  * A post's marks. Its soldiers stand in a line along each edge they strike
- * across (`aim.lines`). The rest is the middle's stack: a block per caste, each its hundreds, then its tens, then
- * its ones, three to a row where there is room; in the middle of a cell the
+ * across (`aim.lines`). The rest is the middle's stack: a block per caste, each its largest marks first, three to a row where there is room; in the middle of a cell the
  * blocks stand side by side, or in two bands when that fits larger (the
  * soldiers above, the rest below); beside a mark in the middle, one
  * block under another. A stack that would not fit is drawn smaller, every
  * mark of it by the same amount, so none covers another; one that would
- * fall under `FLOOR` leaves out its small change, each caste's ones and
- * then its tens.
+ * fall under `FLOOR` leaves out its small change, a tier at a time.
  */
 export function stack(post: string, c: Readonly<Record<Caste, number>>, low: boolean, aim: Aims = NO_AIMS): Want[] {
   const lines = (aim.lines.get(post) ?? []).map((line) => ({ ...line, soldiers: Math.min(line.soldiers, c.soldier) })).filter((line) => line.soldiers > 0);
@@ -267,7 +276,7 @@ export function stack(post: string, c: Readonly<Record<Caste, number>>, low: boo
       const deep = depthOf(row);
       let x = -widthOf(row) / 2;
       for (const tier of row) {
-        const p = PITCH[tier];
+        const p = pitchOf(tier);
         out.push({ post, caste: b.caste, tier, slot: { x: room.x + (b.x + x + p / 2) * k, y: room.y + (y + deep / 2) * k }, turn: 0, size: k, edge: null });
         x += p;
       }

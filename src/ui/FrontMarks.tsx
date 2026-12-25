@@ -1,10 +1,10 @@
 /**
  * What the map draws across cells (`DESIGN.md`, the map):
- * on an edge of the front struck across and not full, the soldiers striking
- * against how many may, on a disc of the sheet just inside her cell; her
+ * on an edge of the front struck across with places free, the soldiers
+ * striking against its places, on a disc of the sheet just inside her cell; her
  * husks in flight, each a dart in her hue on a dotted path from her heart,
  * and a ring in her hue round the cell it flies at; and in her heart the
- * time to her next husk. Two of the map's four numbers are written here.
+ * time to her next husk. Two of the map's three numbers are written here.
  * Each carries data attributes for tests and the measure script.
  */
 import { heartOf, type Shell } from '../engine/engine';
@@ -78,12 +78,12 @@ function Husk({ husk, from }: { husk: HuskReading; from: { x: number; y: number 
   return <HuskFlight from={husk.from === undefined ? from : centreOf(husk.from)} to={centreOf(husk.target)} along={husk.along} target={husk.target} left={husk.left} />;
 }
 
-/** An edge's count at (`x`, `y`): the soldiers striking across it against how many may, on a disc of the sheet. `edge` names it on the map. */
-export function EdgeCount({ x, y, soldiers, may, edge }: { x: number; y: number; soldiers: number; may: number; edge?: string }) {
+/** An edge's count at (`x`, `y`): the soldiers striking across it against its places, on a disc of the sheet. `edge` names it on the map. */
+export function EdgeCount({ x, y, soldiers, places, edge }: { x: number; y: number; soldiers: number; places: number; edge?: string }) {
   return (
-    <g class="edge" data-edge={edge} data-soldiers={edge === undefined ? undefined : soldiers} data-may={edge === undefined ? undefined : may} transform={`translate(${f2(x)} ${f2(y)})`}>
+    <g class="edge" data-edge={edge} data-soldiers={edge === undefined ? undefined : soldiers} data-places={edge === undefined ? undefined : places} transform={`translate(${f2(x)} ${f2(y)})`}>
       <circle r={COUNT_R} />
-      <text class="number" y={0.1}>{`${soldiers}/${may}`}</text>
+      <text class="number" y={0.1}>{`${soldiers}/${places}`}</text>
     </g>
   );
 }
@@ -116,7 +116,7 @@ export function FrontMarks({ map, shell, arrowed = [] }: { map: MapReading; shel
       ))}
       {map.edges.filter((e) => counted(e) && !arrowed.includes(`${e.from}>${e.to}`)).map((e) => {
         const p = edgePoint(e.from, e.to);
-        return <EdgeCount key={`${e.from}>${e.to}`} x={p.x} y={p.y} soldiers={e.soldiers} may={e.may} edge={`${e.from}>${e.to}`} />;
+        return <EdgeCount key={`${e.from}>${e.to}`} x={p.x} y={p.y} soldiers={e.soldiers} places={e.places} edge={`${e.from}>${e.to}`} />;
       })}
       {map.alarm && <Due x={heart.x} y={heart.y} due={map.alarm.due} />}
     </g>

@@ -21,8 +21,8 @@ describe('the return report of the tended hive, drawn (#348)', () => {
     render(<Reports state={s} dispatch={() => {}} now={() => 60 * MIN} />, root);
     const lines = [...root.querySelectorAll('.report-line')].map((p) => p.textContent);
     expect(lines).toContain('Her husks · 15 came · 15 died on the wax');
-    expect(lines).toContain('Scaffolds · 21 raised · 802 honey · 17% of the honey made');
-    expect(lines).toContain('Levels · +22 · cells built up');
+    expect(lines).toContain('Scaffolds · 30 raised · 2\u2009249 honey · 30% of the honey made');
+    expect(lines).toContain('Levels · +41 · cells built up');
     expect(root.querySelector('.report-line[data-kind="husks"] .value')?.textContent).toBe('15 came');
   });
 });

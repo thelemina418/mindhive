@@ -10,7 +10,7 @@
  * stands already. Pure: the map keeps the last answer. Under reduced motion
  * the CSS draws none of them, so each change is an instant swap.
  */
-import { BUILDING_KINDS, byKey, combsHeld, distance, heartOf, neighbours, shellOf, warmth, warmthAt, type BuildingKind, type Buildings, type Combs, type GameState, type Side } from '../engine/engine';
+import { BUILDING_KINDS, byKey, combsHeld, distance, heartOf, neighbours, levelIn, shellOf, type BuildingKind, type Buildings, type Combs, type GameState, type Side } from '../engine/engine';
 
 export type FlourishKind = 'taken' | 'retaken' | 'raised' | 'lost' | 'comb' | 'heart';
 
@@ -20,7 +20,7 @@ export interface Flourish {
   readonly kind: FlourishKind;
   /** Wall ms it began. */
   readonly at: number;
-  /** The edge (0–5: E SE SW W NW NE) the change came across, or -1: a cell taken, the edge from the warmest held cell beside it, which the strike fills first; a cell retaken, the edge nearest her heart, where her husk flew from. */
+  /** The edge (0–5: E SE SW W NW NE) the change came across, or -1: a cell taken, the edge from the highest-levelled held cell beside it, which the strike fills first; a cell retaken, the edge nearest her heart, where her husk flew from. */
   readonly edge: number;
   readonly building?: BuildingKind;
 }
@@ -80,9 +80,8 @@ export function flourish(last: Flourishes | null, state: GameState, now: number)
     if (was === undefined || was === cell.side) continue;
     changed = true;
     const beside = neighbours(shell, key).filter((n) => cells[n]?.side === cell.side);
-    const heat = cell.side === 'hive' ? warmth(state) : null;
     const her = heartOf(shell);
-    const from = heat ? [...beside].sort((a, b) => warmthAt(heat, b) - warmthAt(heat, a) || byKey(a, b))[0] : [...beside].sort((a, b) => distance(shell, a, her) - distance(shell, b, her) || byKey(a, b))[0];
+    const from = [...beside].sort((a, b) => (cell.side === 'hive' ? levelIn(state.levels, b) - levelIn(state.levels, a) : distance(shell, a, her) - distance(shell, b, her)) || byKey(a, b))[0];
     add(key, cell.side === 'hive' ? 'taken' : 'retaken', from === undefined ? -1 : edgeTo(key, from));
     if (key === heartOf(shell) && cell.side === 'hive') add(key, 'heart');
   }

@@ -10,7 +10,7 @@ import { depthOf, distance, heartOf, HEART, type Cell } from './map';
 import { byKey, hiveFrontOf } from './front';
 import { achievementFactor, type DeedsOf } from './achievements';
 import { TUNING, type Husks } from './tuning';
-import { warmthAt, type Warmth } from './warmth';
+import { cellGives, type Counted } from './cell-levels';
 import type { Shell } from './shells';
 import { vowAlarm } from './vows';
 import { rousedBy, senderEvery, type Sender } from './demon-rules';
@@ -81,7 +81,7 @@ export const scaffoldPrice = (husks: Husks, n: number, alarm: number): number =>
 /** The walls every cell of the hive can hold: `wax.walls`. */
 export const wallsCap = (): number => TUNING.wax.walls;
 
-/** The wax a worker lays a second at warmth 1: `wax.lay`, × Votum's (spec 08). Every reader of the wax laid takes it from here. */
+/** The wax a worker lays a second on a cell at level 0: `wax.lay`, × Votum's (spec 08). Every reader of the wax laid takes it from here. */
 export const waxPerWorker = (state: DeedsOf): number => TUNING.wax.lay * achievementFactor(state, 'wax');
 
 /** The walls the hive keeps on each cell of the front: every wall a cell can hold, or the player's number, never past it. */
@@ -128,17 +128,17 @@ export function layersOn(front: readonly string[], walls: CellWalls, workers: nu
 /** The workers laying in `laying`. */
 export const layersIn = (laying: readonly Laying[]): number => laying.reduce((n, l) => n + l.layers, 0);
 
-/** The wax one cell's layers lay a second: each `perWorker` (`waxPerWorker`) × its cell's warmth. */
-export const layRate = (l: Laying, warmth: Warmth, perWorker: number): number => l.layers * perWorker * warmthAt(warmth, l.key);
+/** The wax one cell's layers lay a second: each `perWorker` (`waxPerWorker`) × what its cell's level gives (spec 09, Cells). */
+export const layRate = (l: Laying, counted: Counted, perWorker: number): number => l.layers * perWorker * cellGives(counted(l.key));
 
 /** `walls` with a second's wax laid by `laying` on the cells still held, each up to its scaffolded walls. */
-export function laid(walls: CellWalls, laying: readonly Laying[], cells: Cells, warmth: Warmth, perWorker: number): CellWalls {
+export function laid(walls: CellWalls, laying: readonly Laying[], cells: Cells, counted: Counted, perWorker: number): CellWalls {
   if (laying.length === 0) return walls;
   const out: Record<string, Walls> = { ...walls };
   for (const l of laying) {
     if (cells[l.key]?.side !== 'hive') continue;
     const w = wallsOn(out, l.key);
-    out[l.key] = { ...w, wax: Math.min(w.scaffolds * TUNING.wax.wall, w.wax + layRate(l, warmth, perWorker)) };
+    out[l.key] = { ...w, wax: Math.min(w.scaffolds * TUNING.wax.wall, w.wax + layRate(l, counted, perWorker)) };
   }
   return out;
 }

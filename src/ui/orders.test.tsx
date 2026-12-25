@@ -60,8 +60,8 @@ describe('the Bees and Front groups (spec 04, Orders; ADR 0025, #383)', () => {
     // The same rows in the same order, each still read in full.
     expect(rows()).toEqual(tending);
     // The aim in effect is one word where its choices were.
-    expect(app.root.querySelector('.panel .aim-row .choice')?.textContent).toBe('wide');
-    expect(app.root.querySelector('.panel .aim-row .choice')?.getAttribute('aria-label')).toMatch(/^Aim · wide · /);
+    expect(app.root.querySelector('.panel [aria-label="Front"] .aim-row .choice')?.textContent).toBe('wide');
+    expect(app.root.querySelector('.panel [aria-label="Front"] .aim-row .choice')?.getAttribute('aria-label')).toMatch(/^Aim · wide · /);
     // The engine refuses an order sent in focus all the same.
     app.host.dispatch({ type: 'setAim', aim: 'heart', at: 1000 });
     expect(app.host.state.value.orders.aim).toBe('wide');

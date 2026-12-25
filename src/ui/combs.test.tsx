@@ -51,7 +51,7 @@ describe('a comb on screen (spec 04, Combs)', () => {
     raise(app.root)!.click();
     app.pass(16);
     expect(app.host.state.value.combs).toEqual({ '1,0': 1 });
-    expect(inspectorText(app.root)).toContain('Comb · level 1 · honey ×3 · next: 10 workers');
+    expect(inspectorText(app.root)).toContain('Comb · level 1 · honey ×1.3 · next: 13 workers');
     // Drawn on its cell: its level in bars, its cells holding the deposit's honey in place of its drops.
     const mark = comb(app.root, '1,0')!;
     expect(mark.getAttribute('data-comb')).toBe('1');

@@ -2,7 +2,7 @@
  * What the seven shells' demons do (spec 02, The shells' demons), each read
  * from the ground as it stands, so `play` and every readout read the same:
  * on her own ground, Amdusias near which taking her cells rouses her; on
- * the hive's ground near it, Focalor that chills and Vinea that thins the
+ * the hive's ground near it, Focalor that halves its cells' levels and Vinea that thins the
  * walls; reaching, Halphas and Vepar that send husks of their own, Valefor
  * that steals a deposit's honey and Raum that throws a building down. A
  * reaching demon sleeps until the hive's front comes within
@@ -82,8 +82,8 @@ export function nearHive(shell: Shell, cells: Cells, kind: DemonKind): ReadonlyS
   return out;
 }
 
-/** The hive's cells a Focalor chills (`warmthOf`): within `demons.near` of one, losing warmth × `demons.focalor` as fast. */
-export const chilledBy = (shell: Shell, cells: Cells): ReadonlySet<string> => nearHive(shell, cells, 'focalor');
+/** The hive's cells whose levels a Focalor halves (`countedOn`): within `demons.near` of one, each counting × `demons.focalor` of its levels. */
+export const halvedBy = (shell: Shell, cells: Cells): ReadonlySet<string> => nearHive(shell, cells, 'focalor');
 
 /** The hive's cells a Vinea thins: within `demons.near` of one, holding `demons.vinea` walls fewer. */
 export const thinnedBy = (shell: Shell, cells: Cells): ReadonlySet<string> => nearHive(shell, cells, 'vinea');

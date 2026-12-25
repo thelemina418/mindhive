@@ -62,6 +62,12 @@ export interface Beeline {
   readonly was: Exclude<Aim, 'beeline'>;
 }
 
+/** The builders' priority (GLOSSARY.md, Priority; spec 09, Cells): which of the hive's cells they raise first, its deposits, those of the front, or those under the buildings. */
+export type Priority = 'deposits' | 'front' | 'buildings';
+
+/** The priorities, in the order the panel offers them. */
+export const PRIORITIES: readonly Priority[] = ['deposits', 'front', 'buildings'];
+
 /** What is wanted of a caste, or the walls kept: a number, or `all` there is room for. */
 export type Want = number | 'all';
 
@@ -69,7 +75,8 @@ export type Want = number | 'all';
  * The orders (spec 09, Bees; spec 04, The beeline), set in tending and kept
  * by the swarm: what is wanted of each trained caste; the training queue,
  * the castes filled before the rest, first first; the aim and the beeline
- * (or null; it steers only while the aim is `beeline`); and `keep`, the
+ * (or null; it steers only while the aim is `beeline`); the builders'
+ * `priority`; and `keep`, the
  * walls the hive keeps on each of its cells of the front, a number or `all`
  * a cell can hold.
  */
@@ -78,6 +85,7 @@ export interface Orders {
   readonly queue: readonly TrainedCaste[];
   readonly aim: Aim;
   readonly beeline: Beeline | null;
+  readonly priority: Priority;
   readonly keep: Want;
 }
 
@@ -88,8 +96,8 @@ export interface OrderReadout {
   readonly effect: string | null;
 }
 
-/** A new game's orders: all of every caste, nothing in the training queue, the aim `wide`, no beeline, and every wall a cell can hold kept. */
-export const DEFAULT_ORDERS: Orders = { wants: { nurses: 'all', builders: 'all', soldiers: 'all' }, queue: [], aim: 'wide', beeline: null, keep: 'all' };
+/** A new game's orders: all of every caste, nothing in the training queue, the aim `wide`, no beeline, the builders on deposits first, and every wall a cell can hold kept. */
+export const DEFAULT_ORDERS: Orders = { wants: { nurses: 'all', builders: 'all', soldiers: 'all' }, queue: [], aim: 'wide', beeline: null, priority: 'deposits', keep: 'all' };
 
 /** `orders` with no beeline: an aim of `beeline` goes back to the aim it was drawn over (spec 04, The beeline), any other aim stays. */
 export const unlined = (orders: Orders): Orders => ({ ...orders, beeline: null, aim: orders.aim === 'beeline' ? (orders.beeline?.was ?? 'wide') : orders.aim });
@@ -117,13 +125,13 @@ export interface HerHusks {
   readonly demons: Readonly<Record<string, number>>;
 }
 
-/** A held cell's level, 0 to 3, and the builder-seconds of work done toward its next (spec 02, The tended hive, Levels and warmth). */
+/** A held cell's level, from 0 without end, and the builder-seconds of work done toward its next (spec 09, Cells). */
 export interface CellLevel {
   readonly level: number;
   readonly work: number;
 }
 
-/** Each cell's level, by key: a cell not listed is at level 0 with no work done. Kept beside the map, so a cell she takes back keeps its level for when the hive retakes it. */
+/** Each cell's level, by key: a cell not listed is at level 0 with no work done. Kept beside the map, so a cell she takes back keeps what it kept (`levelKept`) for when the hive retakes it. */
 export type CellLevels = Readonly<Record<string, CellLevel>>;
 
 /**

@@ -43,14 +43,13 @@ function run(): { fellAt: number | null; sessions: number; state: GameState } {
 const clock = (s: number) => `${Math.floor(s / 3600)}:${String(Math.floor((s % 3600) / 60)).padStart(2, '0')}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 
 describe('Propylaia taken by a player that tends (spec 06, As played; review of #338)', () => {
-  it('falls, and reports its time past the target of about 1:20 (1:10 to 1:45), which waits for #477', () => {
+  it('falls within the target of about 1:20 (1:10 to 1:45), and reports its time', () => {
     const { fellAt, sessions, state } = run();
     // Written to stderr so a local run shows the figure the review asks for.
     process.stderr.write(`tended Propylaia: falls ${fellAt === null ? 'never' : clock(fellAt)} · ${sessions} sessions · ${JSON.stringify(state.buildings)}\n`);
-    // Played (seed 5): 2:28:34 in its 6th session. It was 2:07:09 before the levers (#475), and 1:35:21, within the band, before #474.
+    // Played (seed 5): 1:39:03 in its 4th session. It was 2:28:34 before cells rose without end (#476), 2:07:09 before the levers (#475), and 1:35:21 before #474.
     expect(fallen(state)).toBe(true);
     expect(fellAt).toBeGreaterThanOrEqual((70 / 60) * 3600);
-    // The band's top is 1:45. The ceiling stands past the time played until #477 tunes her to it.
-    expect(fellAt).toBeLessThanOrEqual(2.75 * 3600);
+    expect(fellAt).toBeLessThanOrEqual(1.75 * 3600);
   });
 });

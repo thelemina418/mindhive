@@ -3,7 +3,6 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { createSaveStore } from './store';
 import { decode } from './codec';
-import { SAVE_VERSION } from './migrations';
 import { advanceTo, beganAgainLines, bees, initialState, layOut, planetLevel, PLANETS, returnReport, shellOf, showsBeganAgain, type GameState } from '../engine/engine';
 import { acted } from '../engine/cadence.test-helper';
 import { D } from '../engine/num';
@@ -33,7 +32,6 @@ const changed = (change: (state: Record<string, any>) => void): string => {
 describe('version 37 of the save: the hive started afresh on the seven levers (spec 09, Saves; #475)', () => {
   it('is a real version 36 save holding what the levers replace', () => {
     expect(JSON.parse(TEXT).version).toBe(36);
-    expect(SAVE_VERSION).toBe(37);
     expect(Object.values(before.buildings)).toEqual(['nursery', 'armoury', 'lodge', 'chandlery']);
     expect(before.strength.propolis).toBe(3);
     expect(before.vows).toEqual({ adamant: 1 });

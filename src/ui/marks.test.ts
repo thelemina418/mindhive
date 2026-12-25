@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest';
 import { axialOf, HEART, initialState, neighbours, strikePlanOf, type Cell, type GameState } from '../engine/engine';
 import { D } from '../engine/num';
 import { army, broodOf, crafted, LILITH, trained } from '../engine/ground.test-helper';
-import { aims, counts, FLOOR, markPoint, NO_BEES, settle, stack, type Caste, type Swarm } from './marks';
+import { aims, counts, FLOOR, markPoint, NO_BEES, settle, stack, tierAt, type Caste, type Swarm } from './marks';
 import { centre, R } from './geometry';
 
 /** A new game (seed 3) with `brood` bees, two in five of them soldiers up to what the front can use, and the cells given set by hand: broods and ground no play reaches, as the hive takes ground while its brood grows. */
@@ -63,13 +63,37 @@ describe('bees counted like change (spec 02, Bees)', () => {
     }
   });
 
-  it('leaves the small change out of a stack its cell cannot draw at half size: beside the Heart, 252 waiting workers are two hundreds', () => {
-    // 400 bees, 140 of them soldiers by hand: 260 workers. Three held cells of room 4 post 12 of them (the armoury
-    // stands on the fourth), so 248 wait at the Heart, beside the Heart's own posted 4.
-    const s = trained(game(400), { soldiers: 140 });
+  it('leaves the small change out of a stack its cell cannot draw at half size: beside the Heart, 267 workers are two hundreds', () => {
+    // 802 workers on three held cells (the armoury stands on the fourth): 4 in the places of each, 790 crowding, evenly.
+    const s = trained(game(942), { soldiers: 140 });
     const sw = settle(null, s, 0);
+    expect(counts(s).get(HEART)!.worker).toBe(268);
     const workers = sw.marks.filter((m) => m.post === HEART && m.caste === 'worker');
     expect(workers.map((m) => m.tier)).toEqual([100, 100]);
+  });
+
+  it('goes on in fives and tens past a hundred without end: a count is as few marks at a billion as at a hundred (#476)', () => {
+    expect(Array.from({ length: 9 }, (_, i) => tierAt(i))).toEqual([1, 5, 10, 50, 100, 500, 1000, 5000, 10_000]);
+    const tiers = (n: number) => stack('1,0', { ...NO_BEES, worker: n }, false).map((w) => w.tier);
+    expect(tiers(1000)).toEqual([1000]);
+    // As 260 is: its small change is left out before its marks are drawn small.
+    expect(tiers(260)).toEqual([100, 100]);
+    expect(tiers(2600)).toEqual([1000, 1000]);
+    expect(tiers(1e9)).toEqual([1e9]);
+    // Every caste at a cell, each at the count with the most marks, at every size of hive a number holds exactly.
+    for (let e = 2; e <= 15; e++) {
+      const n = 10 ** e - 1;
+      const wants = stack('1,0', { worker: n, builder: n, soldier: n, nurse: n }, false);
+      expect(wants.length, `${n}`).toBeLessThanOrEqual(4 * 14);
+      // Its largest mark is of the count's own size, so a hive ten times larger never looks the same.
+      expect(Math.max(...wants.map((w) => w.tier)), `${n}`).toBeCloseTo(5 * 10 ** (e - 1), -(e - 3));
+    }
+  });
+
+  it('draws no more marks for a hive of a billion than for one of a thousand, on the same ground (#476)', () => {
+    const marks = (n: number) => settle(null, trained(game(n), { soldiers: Math.floor(n * 0.4), nurses: Math.floor(n * 0.1), builders: Math.floor(n * 0.1) }), 0).marks.length;
+    const small = marks(1000);
+    for (const n of [25_000, 1e6, 123_456_789, 1e9]) expect(marks(n), `${n}`).toBeLessThanOrEqual(small * 1.5);
   });
 
   it('draws a crowded stack smaller, every mark by the same amount, and none over another', () => {

@@ -298,15 +298,39 @@ What the build settled:
 - **Where the share of two in five** would be broken, a bee that is ready waits for a free worker.
 - **Moving and stopping.** A building on ground she took may be raised, and stays stopped until its cell is retaken or it is moved. Its caste is kept and is not counted by the queue as short.
 - **A free level acts from the second practice earns it**, in the middle of a session too. The half again acts only through a focus session on the planet's own habit, not in the breather after it, and not on time the honesty report credits later. In that session the row reads `12 + 4.5`.
-- **The Heart** has no `room`: its workers' room is the ground's. It starts at level 0, and its workers work at the plain rate until it is raised.
+- **The Heart** has no `room`: its workers have the ground's places. It starts at level 0, and its workers work at the plain rate until it is raised.
 - **The gain a row promises** is read by raising a copy of the hive and measuring what its next second makes (`levers.test.ts` tests each lever against `play`). A first level that must still train its bees therefore reads `0 → 0`.
 - **On the map** a level is a long bar for each five and a short one for each over; a stopped building is dashed. A plain click still only selects: a building moves by drag or by `Move` on its card.
 - **Save version 37** begins the hive afresh as **Saves** has it, from the same seed, with Regnum's cells and what the Queen powers held give. Vows bound to the attempt go; those chosen for the next stay. The aim and the walls kept are kept. The plate of an attempt begun again is shown once. Queen powers and jelly are untouched until their own ticket.
 
+### #476: cells without end, places and crowding, and a map for any hive
+
+**Cells**, and **Bees**' places and crowding, for workers, builders and soldiers; combs at this file's numbers; Focalor's new effect; warmth gone from the engine, the map and the words. `cell-levels.ts` (what a level gives, and the work toward the next), `builders.ts` (the priority and where builders work), `places.ts` (places and crowding), `strike.ts` (who fills an edge and who crowds it), `src/ui/stacks.ts` and `mapArt.tsx` (bees and levels drawn), `src/save/cells-migration.ts`.
+
+- **`TUNING`**: `cells` (`gives` 1.16, `work` 300, `dearer` 1.55, `kept` 0.5), `builders` (`cells` 6, `ahead` 4), `places` (workers 4, builders 2, soldiers 4), `crowd` (`does` 0.25, `richest` 7), `comb` (`asks` 5, `dearer` 2.6, `honey` 1.3), `demons.focalor` 0.5.
+- **Action**: `setPriority {priority}`, in tending.
+
+What the build settled:
+
+- **The Heart's cell has a level too**, and `Under the buildings` counts it. Work past a level's end carries into the next.
+- **A cell under a building** gives both: 7% a level to the building's bees wherever they work, and 16% to what happens on the cell itself, as soldiers striking from it do.
+- **A lost cell keeps half its levels, rounded down**, from the moment she takes it. The work toward its next level goes.
+- **Builders.** Of cells as low as each other, the one with the most work done comes first, so a cell begun is finished; then the nearest the Heart. Two are in full on each of the six in that order, and the rest crowd all six evenly.
+- **Workers** crowd the seven richest cells in the share of what each is worth, so more of them stand on a ×8.
+- **Soldiers.** The places are filled first, cell by cell in the aim's order. All who are left over crowd one cell: the first in that order they can beat together with those already there. They wait at the Heart only where there is none.
+- **Focalor** halves the levels exactly: a level of 5 counts 2.5.
+- **Bael** keeps two places at an edge, and more crowd it. The one of **Demons** above comes with #483.
+- **A comb's level** asks 5, 13, 34, 88 workers, rounded.
+- **The priority's row** stands under the Builders' own, three words, the one set filled. Pointing at one rings the cells it would have them raise.
+- **The workers' row** reads `6 / 8`, and past the places `37` beside a full bar, with `8 places` after it.
+- **A cell's level on the map** is counted like change at its foot: a dot, a pill for five, a hexagon for ten, a ringed one for fifty, then the level being built as a ring that fills. The honey is one honey on every cell, and three numbers are written where four were.
+- **A count of bees** goes on up in fives and tens without end, a bead on the ring for each nought past a hundred, and draws five sizes at most: never more than 14 marks for a caste at a post, whatever the count.
+- **A second's work** is bounded by the cells: training hands out its bees at once, and a level's work is solved, not stepped. 25 minutes of a billion bees play within a small factor of 25 minutes of a thousand (`large-hive.test.ts`).
+- **Save version 38**: the hive plays on where it stood. Cells keep their levels and the share of the next that was built, combs keep theirs, and the priority starts at `Deposits`.
+
 Until the ticket that replaces each, the old rule plays beside the levers:
 
-- **#476**: a cell's level tops out at 3. Warmth still weakens the soldiers' strike, the wax laid and nothing else; under a building the cell's level counts 7% instead. Bees past their places wait and do nothing. Combs keep spec 04's numbers.
-- **#479**: there is no Chandlery. Workers lay the wax, a cell holds three walls, and scaffolds and the walls to keep stand.
+- **#479**: there is no Chandlery. Workers lay the wax, at 16% more a level of their cell, a cell holds three walls, and scaffolds and the walls to keep stand.
 - **Raum** takes one level, never below one; his three come with #483.
 
 ## Order of building
