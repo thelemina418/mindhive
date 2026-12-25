@@ -12,7 +12,7 @@ describe('host', () => {
     host.frame(3_600_000);
     expect(host.state.value.credited).toBe(0);
     // A new game starts with TUNING.honey.start (160) honey, and an hour open in tending adds none.
-    expect(host.state.value.honey.toNumber()).toBe(TUNING.honey.start);
+    expect(host.state.value.honey.toNumber()).toBe(TUNING.played.propylaia!.start!.honey);
     expect(host.state.value.hive).toEqual(before.hive);
     expect(host.state.value.map).toEqual(before.map);
   });
@@ -41,7 +41,7 @@ describe('host', () => {
     const saved = advanceTo(writing(), 0);
     const host = createHost(saved, 3_600_000);
     // The starting TUNING.honey.start (160), and nothing for the hour it was closed.
-    expect(host.state.value.honey.toNumber()).toBe(TUNING.honey.start);
+    expect(host.state.value.honey.toNumber()).toBe(TUNING.played.propylaia!.start!.honey);
   });
 
   it('advances focus by the wall-clock gap between frames, not the frame count', () => {

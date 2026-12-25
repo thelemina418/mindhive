@@ -151,20 +151,26 @@ export const NO_BUILDINGS: Buildings = { heart: { level: 0, cell: HEART }, nurse
 /** The fields an attempt holds, which the swarm clears and a new attempt begins with. */
 export type AttemptField = 'honey' | 'map' | 'buildings' | 'combs' | 'regnum' | 'woken' | 'levels' | 'walls' | 'husks' | 'hive';
 
+/** The honey an attempt on `id` starts with, before Viaticum's: her own where play has set it (ADR 0019), else `honey.start`. */
+export const attemptHoney = (id: ShellId): number => TUNING.played[id]?.start?.honey ?? TUNING.honey.start;
+
+/** The bees an attempt on `id` starts with, before Fecund's and Ascesis's: her own where play has set it, else `brood.start`. */
+export const attemptBees = (id: ShellId): number => TUNING.played[id]?.start?.bees ?? TUNING.brood.start;
+
 /**
  * What an attempt begins with (spec 06, Swarm): `shell` laid out from `seed`,
- * `honey.start` honey, its ground's starting walls and her first husk due, no
+ * her starting honey (`attemptHoney`), its ground's starting walls and her first husk due, no
  * building raised (the Heart stands at level 0), no cell levels or combs, a
  * new hive of `brood` bees, all of them workers, and no reliquary taken. The
  * swarm clears exactly these, and a new
  * game starts with them; the swarm's arrival passes the Queen's brood and
  * honey (`begin`).
  */
-export const attempt = (seed: number, id: ShellId, brood: number = TUNING.brood.start): Pick<GameState, AttemptField> => {
+export const attempt = (seed: number, id: ShellId, brood: number = attemptBees(id)): Pick<GameState, AttemptField> => {
   const shell = shellById(id);
   const map = layOut(seed, shell);
   return {
-  honey: D(TUNING.honey.start),
+  honey: D(attemptHoney(id)),
   map,
   walls: startingWalls(shell, map),
   husks: startingHusks(shell),

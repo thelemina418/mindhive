@@ -12,7 +12,7 @@ import { rectangle, type Formation } from './formation';
 import { FORMATIONS } from './formations';
 import { depthOf, distance, heartOf } from './map';
 import { formationAt } from './numbered-formation';
-import { TUNING, type Husks } from './tuning';
+import { TUNING, type Husks, type Played } from './tuning';
 
 /** A named shell's id, in ladder order: Propylaia, the threshold, the Qliphoth to Gha'agsheblah, Choronzon in the Abyss, then the three supernal shells. */
 export type NamedShellId = 'propylaia' | 'lilith' | 'gamaliel' | 'samael' | 'aarab-zaraq' | 'thagirion' | 'golachab' | 'ghagsheblah' | 'choronzon' | 'satariel' | 'ghagiel' | 'thaumiel';
@@ -33,7 +33,7 @@ export interface Shell {
   /** Her ground: its cells, the Heart's and her heart's (spec 02, Formations). */
   readonly formation: Formation;
   /** A shell cell's full hold: `base × growth^depth`, and the shell's heart × `heart`. */
-  readonly holds: { readonly base: number; readonly growth: number; readonly heart: number };
+  readonly holds: Played['holds'];
   /** Each cell's deposit roll: ×8 at `x8`, ×4 at `x4`, else ×1. */
   readonly deposits: { readonly x8: number; readonly x4: number };
   /** What its reliquary caches are multiplied by: `ladder.prices^place`. */

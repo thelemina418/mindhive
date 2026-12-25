@@ -16,7 +16,7 @@ const castes = (s: GameState): ByCaste => s.hive.trained;
 
 describe('training (spec 09, Bees)', () => {
   it('starts an attempt with every bee a worker, and every bee hatched is one', () => {
-    expect(bees(initialState())).toEqual({ total: 12, workers: 12, nurses: 0, builders: 0, soldiers: 0 });
+    expect(bees(initialState())).toEqual({ total: 36, workers: 36, nurses: 0, builders: 0, soldiers: 0 });
     // No building raised: 1,000 s hatch 3 bees.
     const s = play(habited(), 1000);
     expect(bees(s)).toEqual({ total: 15, workers: 15, nurses: 0, builders: 0, soldiers: 0 });

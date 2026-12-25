@@ -32,7 +32,7 @@ export * from './state';
 export * from './action';
 export * from './habit-lookups';
 export { TUNING } from './tuning';
-export { axialOf, neighbours, depthOf, distance, fullShellHold, HEART, heartOf, hexDistance, keyOf, layOut, mapCells, type Cell, type Place, type ShellMap, type Side, type Yield } from './map';
+export { axialOf, neighbours, depthOf, distance, fullShellHold, HEART, heartOf, hexDistance, keyOf, layOut, malphasHolds, mapCells, type Cell, type Place, type ShellMap, type Side, type Yield } from './map';
 export { groundOf, isShellId, LAST_NAMED, ladderTo, PROPYLAIA_ID, PROPYLAIA_PLACE, SHELLS, shellAt, shellById, shellOf, type NamedShellId, type NumberedShellId, type Shell, type ShellId } from './shells';
 export { toSeed } from './rng';
 export { aimReadout } from './orders';
@@ -46,6 +46,7 @@ export { edgesOf, frontPlaces, groundPlaces, workerPlaces, worksAs } from './pla
 export { nextBee, type NextBee } from './next-bee';
 export { combAsksOn, combLine, combOf, combsHeld, heldDeposit, mayRaiseComb } from './combs';
 export { combAsks, combHoney } from './comb-levels';
+export { bestComb, depositReadout, honeyReadout, type DepositReadout, type HoneyReadout, type YieldReadout } from './honey-readout';
 export { cellGives, cellWork, countedOn, levelIn, levelKept, workedOn } from './cell-levels';
 export { builderPosts, mayPrioritise, priorityCells, priorityReadout, type BuilderPost } from './builders';
 export { byKey, fallen, fallsIn, front, frontWord, hiveFront, hiveFrontOf, notches, shellRecovery, type FrontWord } from './front';

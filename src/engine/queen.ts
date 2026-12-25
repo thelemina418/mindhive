@@ -8,7 +8,8 @@
  */
 import { gte, sub } from './num';
 import { TUNING } from './tuning';
-import type { GameState, Queen, QueenPower } from './state';
+import type { ShellId } from './shells';
+import { attemptBees, type GameState, type Queen, type QueenPower } from './state';
 
 /** Each power's name, as the panel and the Inspector show it. */
 export const POWER_NAMES: Readonly<Record<QueenPower, string>> = { fecund: 'Fecund', viaticum: 'Viaticum', quickening: 'Quickening' };
@@ -40,8 +41,8 @@ export function buyPower(state: GameState, power: QueenPower): GameState {
 /** What `queen`'s Quickening multiplies the hatching by: `factor^level`, for good. */
 export const quickening = (queen: Queen): number => TUNING.queen.quickening.factor ** queen.quickening;
 
-/** The brood an attempt starts with under `queen`'s Fecund: `brood.start × factor^level`. */
-export const startingBrood = (queen: Queen): number => TUNING.brood.start * TUNING.queen.fecund.factor ** queen.fecund;
+/** The brood an attempt on `shell` starts with under `queen`'s Fecund: the shell's (`attemptBees`) × `factor^level`. */
+export const startingBrood = (queen: Queen, shell: ShellId): number => attemptBees(shell) * TUNING.queen.fecund.factor ** queen.fecund;
 
 /** The honey an attempt starts with under `queen`'s Viaticum: `amount × level`. */
 export const startingHoney = (queen: Queen): number => TUNING.queen.viaticum.amount * queen.viaticum;

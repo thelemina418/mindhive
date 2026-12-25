@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { advance, frontPlaces, initialState, shellRecoveryOn, strikePlanOf, strikes, type CellLevels, type GameState } from './engine';
+import { advance, depthOf, frontPlaces, initialState, shellOf, shellRecoveryOn, strikePlanOf, strikes, type CellLevels, type GameState } from './engine';
 import { acted } from './cadence.test-helper';
-import { alsoHeld, army, broodOf, STING } from './ground.test-helper';
+import { alsoHeld, army, broodOf, propylaiaHold, STING } from './ground.test-helper';
 
 /** A new game on Propylaia (seed 5) with `brood` bees, 40% of them soldiers from an armoury at level 1, up to the front's places, or as many as given. */
 const propylaia = (brood: number, soldiers?: number): GameState => {
@@ -71,7 +71,7 @@ describe('the strike across edges (spec 09, Bees, Places)', () => {
     expect(edges(s)[0]).toBe('1,1: 0,1 20/4, 1,0 20/4');
     expect(strikes(s)['1,1']).toBeCloseTo((8 + 32 / 4) * STING, 9);
     expect(strikePlanOf(s).waiting).toBe(0);
-    expect(shellRecoveryOn(s, '1,1')).toBeCloseTo(2.5, 9);
+    expect(shellRecoveryOn(s, '1,1')).toBeCloseTo(0.0025 * propylaiaHold(2), 9);
   });
 });
 
@@ -122,10 +122,11 @@ describe('demons (spec 02, Demons)', () => {
 
   it('doubles the recovery of her cells beside a Buer while it stands, never its own', () => {
     const s = initialState(5);
-    expect(shellRecoveryOn(s, '5,-1')).toBeCloseTo(5, 9);
-    expect(shellRecoveryOn(s, '6,0')).toBeCloseTo(10, 9);
-    expect(shellRecoveryOn(s, '6,-1')).toBeCloseTo(2.5, 9);
-    expect(shellRecoveryOn(alsoHeld(s, '6,-1'), '5,-1')).toBeCloseTo(2.5, 9);
+    const [five, six] = [0.0025 * propylaiaHold(5), 0.0025 * propylaiaHold(6)];
+    expect(shellRecoveryOn(s, '5,-1')).toBeCloseTo(2 * five, 9);
+    expect(shellRecoveryOn(s, '6,0')).toBeCloseTo(2 * 1.5 * propylaiaHold(depthOf(shellOf(s), '6,0')) * 0.0025, 9);
+    expect(shellRecoveryOn(s, '6,-1')).toBeCloseTo(six, 9);
+    expect(shellRecoveryOn(alsoHeld(s, '6,-1'), '5,-1')).toBeCloseTo(five, 9);
   });
 });
 
@@ -138,19 +139,21 @@ function atTheDoor(level: number, soldiers: number): GameState {
 }
 
 describe('the Malphas door (spec 06, As played: Her demons)', () => {
-  // 4,0 holds 1,500 and recovers 3.75 a second. One edge into it, from the door.
+  // 4,0 holds 3,679 and recovers 9.2 a second. One edge into it, from the door.
+  const full = propylaiaHold(4) * 3;
+  const recovers = 0.0025 * full;
 
   it('stands against 3 soldiers on ground just taken: 3.24 a second', () => {
     const s = atTheDoor(0, 3);
     expect(strikes(s)).toEqual({});
-    expect(advance(s, 299, 'focus').map.cells['4,0']!.hold.toNumber()).toBe(1500);
+    expect(advance(s, 299, 'focus').map.cells['4,0']!.hold.toNumber()).toBeCloseTo(full, 9);
   });
 
   it('falls to the same 3 once the door’s cell is built up, struck past what it recovers', () => {
-    const s = atTheDoor(4, 3);
-    const struck = 3 * STING * 1.16 ** 4;
+    const s = atTheDoor(9, 3);
+    const struck = 3 * STING * 1.16 ** 9;
     expect(strikes(s)['4,0']).toBeCloseTo(struck, 9);
-    const seconds = Math.ceil((1500 - 3.75) / (struck - 3.75));
+    const seconds = Math.ceil((full - recovers) / (struck - recovers));
     expect(advance(s, seconds - 1, 'focus').map.cells['4,0']!.side).toBe('shell');
     expect(advance(s, seconds, 'focus').map.cells['4,0']!.side).toBe('hive');
   });

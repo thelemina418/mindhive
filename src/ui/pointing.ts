@@ -15,6 +15,8 @@
  *   priority:<word>  the cells that word would have built up
  *   aim          the cells the aim in effect ranks first (`FIRST`)
  *   aim:<word>   the cells that word would rank first
+ *   deposits:<yield>  the deposits of that yield the hive holds
+ *   deposit:<cell>    that deposit
  *   keep         the hive's cells of the front, whose walls are kept
  *   building:<kind>  where that building stands
  *
@@ -23,11 +25,11 @@
  * `rowsOn` are pure.
  */
 import { useSignal, type Signal } from '@preact/signals';
-import { BUILDING_KINDS, buildersNow, PRIORITIES, hiveFront, leverOf, AIMS, beelineInEffect, shellOf, strikeOrder, strikePlanOf, type BuildingKind, type GameState, type Aim, type Priority } from '../engine/engine';
+import { BUILDING_KINDS, buildersNow, PRIORITIES, heldDeposit, hiveFront, leverOf, AIMS, beelineInEffect, shellOf, strikeOrder, strikePlanOf, type BuildingKind, type GameState, type Aim, type Priority, type Yield } from '../engine/engine';
 import { counts } from './marks';
 
 /** A row of the tending panel that acts on cells. */
-export type Row = 'soldiers' | 'workers' | 'nurses' | 'builders' | 'aim' | `aim:${Aim}` | 'priority' | `priority:${Priority}` | 'keep' | `building:${BuildingKind}`;
+export type Row = 'soldiers' | 'workers' | 'nurses' | 'builders' | 'aim' | `aim:${Aim}` | 'priority' | `priority:${Priority}` | 'keep' | `building:${BuildingKind}` | `deposits:${Yield}` | `deposit:${string}`;
 
 /** What is pointed at: a cell of the map, a row of the panel, or nothing. */
 export type Pointed = { readonly cell: string } | { readonly row: Row } | null;
@@ -89,6 +91,8 @@ export function cellsOf(state: GameState, row: Row): string[] {
   const cells = state.map.cells;
   const found = ((): string[] => {
     if (row.startsWith('building:')) return standing(state, row.slice(9));
+    if (row.startsWith('deposits:')) return Object.keys(cells).filter((key) => heldDeposit(state, key) && cells[key]!.yield === Number(row.slice(9)));
+    if (row.startsWith('deposit:')) return [row.slice(8)];
     if (row.startsWith('aim:')) return isAim(row.slice(4)) ? ranksFirst(state, row.slice(4) as Aim) : [];
     if (row.startsWith('priority:')) return isPriority(row.slice(9)) ? raisesFirst(state, row.slice(9) as Priority) : [];
     switch (row) {
@@ -114,8 +118,8 @@ export function cellsOf(state: GameState, row: Row): string[] {
   return [...new Set(found)].filter((key) => cells[key] !== undefined).sort();
 }
 
-/** The rows that may act on a cell, an aim's words apart: those are pointed at, and say what each would do. */
-const ROWS: readonly Row[] = [...BUILDING_KINDS.flatMap((kind): Row[] => [`building:${kind}`, leverOf(kind).caste]), 'priority', 'aim', 'keep'];
+/** The rows that may act on a cell, an aim's words and each deposit's own apart: those are pointed at, and say what each would do. */
+const ROWS: readonly Row[] = ['deposits:8', 'deposits:4', ...BUILDING_KINDS.flatMap((kind): Row[] => [`building:${kind}`, leverOf(kind).caste]), 'priority', 'aim', 'keep'];
 
 /** The panel's rows that act on `cell` now, in the panel's order. */
 export const rowsOn = (state: GameState, cell: string): Row[] => (state.map.cells[cell] === undefined ? [] : ROWS.filter((row) => cellsOf(state, row).includes(cell)));

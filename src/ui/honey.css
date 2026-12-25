@@ -1,0 +1,137 @@
+/*
+ * The Honey group (spec 09, Honey; #477): the honey a second as one bar, its
+ * numbers on a line under it, and the deposits, a row a yield in the
+ * building's own row (`.lever-row`, buildings.css). Imported after it, and
+ * after panels.css, whose `--row` sets every row's height.
+ */
+
+/* What stands beside a caption: the places free, or the workers crowding. */
+.honey-places {
+  color: var(--soft);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+/* Out to its end, what the ground held would make with every place taken: kept in honey, to wax in ink's own hatching (no hue of its own), the rest the empty track. */
+.honey-bar {
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  height: 0.75rem;
+  margin: 0.25rem 0 0.125rem;
+  border: 1.5px solid var(--ink);
+}
+
+.honey-bar > i {
+  flex: none;
+  height: 100%;
+}
+
+.honey-bar .kept {
+  background: var(--honey);
+}
+
+.honey-bar .to-wax {
+  background: repeating-linear-gradient(135deg, var(--ink) 0 1.5px, var(--ground) 1.5px 4px);
+}
+
+/* Where the ground's own places end, once workers crowd it: the tick the castes' bars carry. */
+.honey-bar .tick {
+  position: absolute;
+  top: -0.25rem;
+  bottom: -0.25rem;
+  width: 2.5px;
+  height: auto;
+  margin-left: -1.25px;
+  background: var(--ink);
+  box-shadow: 0 0 0 1px var(--ground);
+}
+
+.honey-line {
+  display: flex;
+  gap: 0.75rem;
+  margin: 0;
+  color: var(--soft);
+  font-size: 0.75rem;
+  line-height: 1rem;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.honey-line b {
+  display: inline-block;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.honey-line .ground {
+  margin-left: auto;
+}
+
+.deposits,
+.each-deposit {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.deposits {
+  margin-top: 0.125rem;
+}
+
+/* A kept room under the row while none is held, so a deposit taken moves nothing. */
+.deposit-row .lever-gains {
+  min-height: 1rem;
+}
+
+.lever-row .held {
+  color: var(--soft);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.panel .each {
+  box-sizing: border-box;
+  height: calc(var(--control) - 0.25rem);
+  min-width: 0;
+  padding: 0 0.375rem;
+  font-size: 0.75rem;
+  line-height: 1;
+}
+
+.panel button.each[aria-expanded='true'] {
+  background: var(--ink);
+  color: var(--ground);
+}
+
+.lever-price .caste-mark {
+  width: 0.6875rem;
+  height: 0.6875rem;
+}
+
+/* A comb's cells that hold honey, as the map fills them. */
+.kind-mark polygon.full {
+  fill: var(--honey);
+  stroke: none;
+}
+
+/* Every deposit of a yield: at most a little over five of them in sight, the rest scrolled to, so the buildings under them stay near. */
+.each-deposit {
+  max-height: calc(5.5 * (var(--row) + 1rem));
+  overflow-y: auto;
+  margin-left: calc(var(--mark-place) / 2);
+  padding-left: calc(var(--mark-place) / 2);
+  border-left: 1px solid var(--rule);
+}
+
+.each-deposit .lever-row {
+  grid-template-columns: 0 minmax(max-content, var(--name-place)) minmax(max-content, 1fr) auto max-content;
+}
+
+.each-deposit .lever + .lever {
+  margin-top: 0;
+}
+
+.each-deposit .lever-row .name {
+  font-weight: 500;
+}

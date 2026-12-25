@@ -1,13 +1,13 @@
 /**
- * The Buildings group (spec 09, The panel; ADR 0033), second in the tending
+ * The Buildings group (spec 09, The panel; ADR 0033), third in the tending
  * panel: one entry a building, in the levers' order, each two rows and the Lodge three.
  *
  *   Its own row   its map mark, its name, its level (`12 + 3`, the levels
  *                 raised and those its planet gives), its caste's place in
  *                 the training queue, and the next level's button with its
  *                 price in honey. Small under them, what its caste makes in
- *                 all, now and with the next level, and the room it has, now
- *                 and with the next level.
+ *                 all, now and with the next level once the bees it names are
+ *                 trained, and the room the level adds.
  *   Its caste     the panel's row grammar (`MarkRow`): its mark and name, a
  *                 bar of its count against its room, its count, and what is
  *                 wanted of it: `All`, or a number behind it, stepped by a
@@ -23,18 +23,20 @@
  * first: up adds the caste at the queue's end, then moves it up; down moves
  * it down, and from last takes it out.
  *
- * What a row says comes from `leverReadout`, so the gain it promises is what
- * the next second makes. Every control asks `permits`. While a focus session
+ * What a row says comes from `leverReadout`, so the gain it promises is the
+ * gain made. Every control asks `permits`. While a focus session
  * or a breather runs the controls are gone and their room kept (ADR 0025,
  * Focus keeps the panel; #386), and the numbers stay live. An entry names
  * itself to the pointing (`useRows`), so pointing at it rings its cell.
  */
 import { groundPlaces, leverReadout, permits, PLANET_SYMBOL, priorityReadout, PRIORITIES, queuedAt, waitsFor, type Action, type Caste, type GameState, type Intent, type LeverReadout, type Priority, type TrainedCaste, type Want } from '../engine/engine';
 import { D, fmt, type Num } from '../engine/num';
+import { figures } from './figures';
 import { HoneyMark, KindMark } from './buildArt';
 import { CasteMark, type Mark } from './CasteMark';
 import { Bar, inSession, MarkRow, share, StandIn, Steps, Tag } from './MarkRow';
 import { useRows } from './PanelRows';
+import { Rising } from './Rising';
 import { sender } from './send';
 import { capitalise, levelWords, turn } from './words';
 
@@ -60,25 +62,35 @@ export function Buildings({ state: s, dispatch, now }: BuildingsProps) {
   );
 }
 
-/** `now` and `next` to three significant figures, or more where three would write them alike; past a thousand, as `fmt` writes it. */
-function figures(now: number, next: number): [string, string] {
-  if (now >= 1000) return [fmt(D(now)), fmt(D(next))];
-  const at = (n: number, p: number) => (n >= 1000 ? fmt(D(n)) : String(Number(n.toPrecision(p))));
-  let p = 3;
-  while (p < 6 && now !== next && at(now, p) === at(next, p)) p++;
-  return [at(now, p), at(next, p)];
-}
-
-/** What a building's caste makes in all, now and with the next level: `honey 4.2/s → 4.85`. */
-export function makesLine({ makes, unit, now, next }: LeverReadout): string {
+/**
+ * What a building's caste makes in all, now and with the next level once its
+ * bees are trained: `strike 5.4/s → 7.05 with 6`, the number with those there
+ * are now left out. A strike the front would hold against says that instead.
+ */
+export function makesLine({ makes, unit, now, next, staff, bees: there, kind }: LeverReadout): string {
   const [a, b] = figures(now, next);
-  return `${makes} ${a}/${unit} → ${b}`;
+  const manned = staff > there ? ` with ${fmt(D(staff))}` : '';
+  if (kind === 'armoury' && staff > 0 && next === 0) return `${makes} ${a}/${unit} · her front holds against ${fmt(D(staff))}`;
+  return `${makes} ${a}/${unit} → ${b}${manned}`;
 }
 
-/** The room a building has, now and with the next level: `room 5 → 6`; null for the Heart, whose workers work the ground. */
-const roomLine = ({ room, nextRoom }: LeverReadout): string | null => (room === null || nextRoom === null ? null : `room ${fmt(D(room))} → ${fmt(D(nextRoom))}`);
+/** The room a level adds: `room +1`; null for the Heart, whose workers work the ground. */
+const roomLine = ({ room, nextRoom }: LeverReadout): string | null => (room === null || nextRoom === null ? null : `room +${fmt(D(nextRoom - room))}`);
 
 const honey = (price: Num) => `${fmt(price)} honey`;
+
+/** A gains line with what the next level brings it to, the number the price is weighed against, in ink. */
+function Emphasised({ line }: { line: string }) {
+  const [now, next] = line.split(' → ');
+  if (next === undefined) return <>{line}</>;
+  const [to, ...rest] = next.split(' ');
+  return (
+    <>
+      {now} → <b>{to}</b>
+      {rest.length > 0 && ` ${rest.join(' ')}`}
+    </>
+  );
+}
 
 /** A building's entry: its own row, what its next level gains under it, and its caste's row. */
 function Lever({ s, r, send }: { s: GameState; r: LeverReadout; send: (intent: Intent) => void }) {
@@ -87,7 +99,7 @@ function Lever({ s, r, send }: { s: GameState; r: LeverReadout; send: (intent: I
   const level = levelWords(r);
   const raise: Intent = { type: 'raise', building: r.kind };
   const trained = r.caste === 'workers' ? null : r.caste;
-  const gains = [makesLine(r), roomLine(r)].filter((x) => x !== null).join(' · ');
+  const room = roomLine(r);
   return (
     <li class="lever" data-building={r.kind} data-stopped={r.stopped || undefined} {...ring(`building:${r.kind}`)}>
       <div class="lever-row">
@@ -96,7 +108,11 @@ function Lever({ s, r, send }: { s: GameState; r: LeverReadout; send: (intent: I
         </span>
         <span class="name">{name}</span>
         <span class="visually-hidden"> · level </span>
-        <span class="level">{level}</span>
+        <span class="level">
+          <Rising of={r.level + r.free} live={!inSession(s)}>
+            {level}
+          </Rising>
+        </span>
         <span class="lever-queue">{trained !== null && <Queue s={s} caste={trained} place={r.place} send={send} />}</span>
         {inSession(s) ? (
           <span class="lever-price">
@@ -115,7 +131,8 @@ function Lever({ s, r, send }: { s: GameState; r: LeverReadout; send: (intent: I
         <span class="planet" aria-hidden="true">
           {PLANET_SYMBOL[r.planet]}
         </span>
-        {r.stopped ? 'stopped · she holds its cell' : gains}
+        <span class="makes">{r.stopped ? 'stopped · she holds its cell' : <Emphasised line={makesLine(r)} />}</span>
+        {!r.stopped && room !== null && <span class="room">{room}</span>}
       </p>
       {trained === null ? <Workers s={s} r={r} /> : <Trained s={s} r={r} caste={trained} send={send} />}
       {trained === 'builders' && <PriorityRow s={s} send={send} />}

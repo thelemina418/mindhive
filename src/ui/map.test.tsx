@@ -7,7 +7,7 @@ import { App, type View } from './App';
 import { depthOf, HEART, initialState, type Cell, type GameState } from '../engine/engine';
 import { D } from '../engine/num';
 import { acted } from '../engine/cadence.test-helper';
-import { army, broodOf, LILITH, LILITH_HEART } from '../engine/ground.test-helper';
+import { army, broodOf, LILITH, LILITH_HEART, propylaiaHold } from '../engine/ground.test-helper';
 import { Walls } from './frontArt';
 import { LevelMark } from './mapArt';
 import { inspectorText } from './inspector.test-helper';
@@ -186,9 +186,10 @@ const written = (root: HTMLElement, key: string) => cellAt(root, key).querySelec
 describe('the contest (DESIGN.md, the map)', () => {
   it('draws a struck cell’s two traces along the hexagon: the hold left outside, the strike inside with a tick where her recovery stands', () => {
     // Propylaia, 400 bees: 28 soldiers fill every edge of her front, 4 an edge, each striking 1.08.
-    // 1,1 and 2,-1: 8.64 against 2.5; 0,2: 4.32 against 2.5.
+    // 1,1 and 2,-1: 8.64 against her recovery at depth 2; 0,2: 4.32 against it.
+    const recovers = 0.0025 * propylaiaHold(2);
     const root = draw(withBrood(initialState(11), 400));
-    for (const [key, recovery] of [['1,1', 2.5 / 8.64], ['2,-1', 2.5 / 8.64], ['0,2', 2.5 / 4.32]] as const) {
+    for (const [key, recovery] of [['1,1', recovers / 8.64], ['2,-1', recovers / 8.64], ['0,2', recovers / 4.32]] as const) {
       const t = traces(root, key)!;
       expect(t.querySelectorAll('.trace'), key).toHaveLength(2);
       expect(t.querySelector('.trace.hold'), key).not.toBeNull();
@@ -206,9 +207,9 @@ describe('the contest (DESIGN.md, the map)', () => {
 
   it('writes the time left in a cell that is falling, and nothing in one that is not struck', () => {
     const root = draw(withBrood(initialState(11), 400));
-    // 1,1 and 2,-1: (1 000 − 2.5) ÷ (8.64 − 2.5) = 162.5 s.
-    expect(written(root, '1,1')).toBe('2:43');
-    expect(written(root, '2,-1')).toBe('2:43');
+    // 1,1 and 2,-1: (1 102 − 2.75) ÷ (8.64 − 2.75) = 186.8 s.
+    expect(written(root, '1,1')).toBe('3:07');
+    expect(written(root, '2,-1')).toBe('3:07');
     expect(written(root, '0,2')).toMatch(/^\d+:\d\d$/);
     // With 25 bees (10 soldiers) only 1,1 is struck: 2,0, at its full hold, draws no trace and no number.
     const few = draw(withBrood(initialState(11), 25));
@@ -232,12 +233,12 @@ describe('the contest (DESIGN.md, the map)', () => {
   });
 
   it('passes over a cell the soldiers cannot beat under Adamant II, the ground recovering ×1.5² (spec 06, Vows)', () => {
-    // As above, each cell recovering 2.5 × 1.5² = 5.625/s: 1,1 and 2,-1 8.64 against 5.625; 0,2's 4.32
-    // no longer beats 5.625, and it is passed over: no trace, no time.
+    // As above, each cell recovering × 1.5², 6.2/s: 1,1 and 2,-1 8.64 against 6.2; 0,2's 4.32
+    // no longer beats it, and it is passed over: no trace, no time.
     const root = draw({ ...withBrood(initialState(11), 400), vows: { adamant: 2 } });
     // The 12 soldiers it left over crowd 1,1's edges at a quarter: 12 × 0.27 = 3.24 more.
-    expect(Number(traces(root, '1,1')!.getAttribute('data-recovery'))).toBeCloseTo(5.625 / (8.64 + 3.24), 3);
-    expect(Number(traces(root, '2,-1')!.getAttribute('data-recovery'))).toBeCloseTo(5.625 / 8.64, 3);
+    expect(Number(traces(root, '1,1')!.getAttribute('data-recovery'))).toBeCloseTo((0.0025 * propylaiaHold(2) * 1.5 ** 2) / (8.64 + 3.24), 3);
+    expect(Number(traces(root, '2,-1')!.getAttribute('data-recovery'))).toBeCloseTo((0.0025 * propylaiaHold(2) * 1.5 ** 2) / 8.64, 3);
     expect(traces(root, '0,2')).toBeNull();
     expect(written(root, '0,2')).toBeNull();
   });
@@ -343,14 +344,14 @@ describe('levels on the map (DESIGN.md, the map)', () => {
 
 describe('a shell cell in the Inspector (spec 02, Ledger and Inspector)', () => {
   it('leads with its hold, then the strike on it, when it falls and what it recovers, and its edges on a second line', async () => {
-    // Propylaia, 20 bees: 8 soldiers strike 1,1 across both its edges, 4 on each, 1.08 a soldier: 8.64/s. Full hold 1 000,
-    // recovering 2.5/s: falls on strike ⌈(100 − 2.5) ÷ (8.64 − 2.5)⌉ = ⌈15.9⌉ = 16.
+    // Propylaia, 20 bees: 8 soldiers strike 1,1 across both its edges, 4 on each, 1.08 a soldier: 8.64/s. Full hold 1 102,
+    // recovering 2.75/s: falls on strike ⌈(100 − 2.75) ÷ (8.64 − 2.75)⌉ = ⌈16.5⌉ = 17.
     const s = withBrood(initialState(3), 20);
     const root = draw({ ...s, map: { ...s.map, cells: { ...s.map.cells, '1,1': { ...s.map.cells['1,1']!, hold: D(100) } } } });
     await click(cellAt(root, '1,1'));
-    expect(inspector(root)).toEqual(['Cell · Propylaia’s · depth 2', 'Hold · 100 / 1\u2009000', 'Strike · 8.6/s', 'falls in · 0:16', 'recovers · 2.5/s', 'Edges · 4 of 4 · 4 of 4']);
+    expect(inspector(root)).toEqual(['Cell · Propylaia’s · depth 2', 'Hold · 100 / 1\u2009101', 'Strike · 8.6/s', 'falls in · 0:17', 'recovers · 2.7/s', 'Edges · 4 of 4 · 4 of 4']);
     // #382: the lead's bar is as full as her hold of its full hold; the facts stand on one line, the edges on the second.
-    expect(root.querySelector<HTMLElement>('.inspector .inspector-lead .meter i')!.style.width).toBe('10.0%');
+    expect(root.querySelector<HTMLElement>('.inspector .inspector-lead .meter i')!.style.width).toBe('9.1%');
     expect([...root.querySelectorAll('.inspector .inspector-facts .fact dt')].map((d) => d.textContent)).toEqual(['Strike', 'falls in', 'recovers']);
     expect(root.querySelector('.inspector .inspector-more dt')?.textContent).toBe('Edges');
     // The plate at the card's left is the cell's side: hers, in her hue.
@@ -361,14 +362,14 @@ describe('a shell cell in the Inspector (spec 02, Ledger and Inspector)', () => 
     // 25 bees: 10 soldiers. 8 strike 1,1; 2,-1 and 2,0 have none. Deep in her ground, 7,0: no strike, no edges.
     const root = draw(withBrood(initialState(3), 25));
     await click(cellAt(root, '2,-1'));
-    expect(inspector(root)!.slice(1)).toEqual(['Hold · 1\u2009000 / 1\u2009000', 'recovers · 2.5/s']);
+    expect(inspector(root)!.slice(1)).toEqual(['Hold · 1\u2009101 / 1\u2009101', 'recovers · 2.7/s']);
     await click(cellAt(root, '7,0'));
     expect(inspector(root)).toHaveLength(3);
     // Her Malphas door is its card's heading, never a row; the Buer's neighbour says so under its heading.
     await click(cellAt(root, '4,0'));
-    expect(inspector(root)).toEqual(['Malphas · demon · Propylaia’s · depth 4 · holds ×1.5', 'Hold · 1\u2009500 / 1\u2009500', 'recovers · 3.7/s']);
+    expect(inspector(root)).toEqual(['Malphas · demon · Propylaia’s · depth 4 · holds ×3', 'Hold · 3\u2009679 / 3\u2009679', 'recovers · 9.1/s']);
     await click(cellAt(root, '5,-1'));
-    expect(inspector(root)).toEqual(['Cell · Propylaia’s · depth 5 · a Buer beside it', 'Hold · 1\u2009000 / 1\u2009000', 'recovers · 5/s']);
+    expect(inspector(root)).toEqual(['Cell · Propylaia’s · depth 5 · a Buer beside it', 'Hold · 1\u2009293 / 1\u2009293', 'recovers · 6.4/s']);
   });
 
   it('shows at most four facts and one second line for any cell', async () => {

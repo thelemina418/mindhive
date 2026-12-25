@@ -1,10 +1,13 @@
 /** Test helper: games whose ground is set by hand, for layouts and broods no play reaches. */
-import { frontPlaces, HEART, heartOf, initialState, NO_CASTES, mapCells, shellById, TRAINED, trainerOf, withNext, type BuildingKind, type ByCaste, type Cell, type GameState, type HiveLife, type ShellId } from './engine';
+import { frontPlaces, HEART, heartOf, initialState, NO_CASTES, mapCells, shellById, TRAINED, trainerOf, TUNING, withNext, type BuildingKind, type ByCaste, type Cell, type GameState, type HiveLife, type ShellId } from './engine';
 import { D, type Num } from './num';
 import { acted } from './cadence.test-helper';
 
 /** Lilith, the shell most tests play on (a new game attempts Propylaia, #305). */
 export const LILITH = shellById('lilith');
+
+/** What a cell of Propylaia's that is neither her heart nor her Malphas holds in full at `depth`. */
+export const propylaiaHold = (depth: number): number => TUNING.played.propylaia!.holds.base * TUNING.played.propylaia!.holds.growth ** depth;
 
 /** Lilith's heart, at column 14 of her middle row. */
 export const LILITH_HEART = heartOf(LILITH);

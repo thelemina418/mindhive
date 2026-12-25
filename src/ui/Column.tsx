@@ -1,13 +1,15 @@
 /**
  * The hive screen's column (#301, #322; ADR 0024, #368): one fixed column at
  * the right of the map (under it on a phone), holding the tending panel in
- * three groups, in this order: `Bees` (the mix, and the next bee),
+ * four groups, in this order: `Bees` (the mix, and the next bee), `Honey`
+ * (what is kept, what goes to wax and what the ground could make, and the
+ * deposits with their combs; #477),
  * `Buildings` (spec 09, The panel: a building's levels, its caste, what is
  * wanted of it and its place in the training queue) and `Front` (the aim,
  * with the beeline in it, and her alarm and the walls to keep once she
  * sends husks), each under a rule and a caption; at its foot the
  * Swarm line, where the next swarm goes, with Swarm once any shell has
- * fallen and the royal jelly beside it once any is held. All three are there
+ * fallen and the royal jelly beside it once any is held. All four are there
  * from the first screen; the wax rows show once the page has disclosed them
  * (`disclose`, #346), at the panel's end, so nothing appears twice or moves
  * after (philosophy, Disclosure). No group collapses, and at
@@ -29,13 +31,14 @@ import { ringedRows, RingedRows, rowPointing } from './PanelRows';
 import { usePointing, type Pointing } from './pointing';
 import { Buildings } from './Buildings';
 import { Front } from './Front';
+import { HoneyGroup } from './HoneyGroup';
 import { Swarm } from './Swarm';
 
 /** One of the tending panel's groups. */
-export type Group = 'bees' | 'buildings' | 'front';
+export type Group = 'bees' | 'honey' | 'buildings' | 'front';
 
 /** The groups in the panel's order. */
-export const GROUPS: readonly Group[] = ['bees', 'buildings', 'front'];
+export const GROUPS: readonly Group[] = ['bees', 'honey', 'buildings', 'front'];
 
 export interface ColumnProps {
   state: GameState;
@@ -56,6 +59,7 @@ export function Column({ state: s, dispatch, now, disclosed, pointing, selected 
   const cell = selected?.value ?? null;
   const groups: Record<Group, () => preact.JSX.Element | null> = {
     bees: () => <Bees state={s} />,
+    honey: () => <HoneyGroup {...props} />,
     buildings: () => <Buildings {...props} />,
     front: () => <Front {...props} wax={disclosed.has('wax')} />,
   };

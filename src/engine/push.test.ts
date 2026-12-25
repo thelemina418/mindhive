@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { advance, bees, depthOf, frontWord, HEART, initialState, neighbours, shellOf, strikes, type Cell, type GameState } from './engine';
+import { advance, bees, depthOf, frontWord, fullShellHold, HEART, initialState, neighbours, shellOf, strikes, type Cell, type GameState } from './engine';
 import { D } from './num';
 import { alsoHeld, army, crafted, held, lastCell, LILITH, raised } from './ground.test-helper';
 
@@ -23,17 +23,17 @@ describe('a hive that takes no ground (spec 02, The tended hive)', () => {
 
 describe('the strike on the front (spec 02, The tended hive, Each step 3)', () => {
   it('may strike her heart once the hive is beside it, its strike enough to beat its recovery', () => {
-    // Every cell of Propylaia's but her heart held and built up; her heart at full hold, 2,000, recovering 5 a second.
+    // Every cell of Propylaia's but her heart held and built up; her heart at full hold.
     const last = lastCell('propylaia');
-    const s = { ...last, map: { ...last.map, cells: { ...last.map.cells, [PROPYLAIA_HEART]: { ...last.map.cells[PROPYLAIA_HEART]!, hold: D(2000) } } } };
+    const s = { ...last, map: { ...last.map, cells: { ...last.map.cells, [PROPYLAIA_HEART]: { ...last.map.cells[PROPYLAIA_HEART]!, hold: fullShellHold(shellOf(last), PROPYLAIA_HEART) } } } };
     expect(Object.keys(strikes(s))).toEqual([PROPYLAIA_HEART]);
   });
 
   it('strikes the front however deep, since nothing is pushed back', () => {
     // Propylaia's court held to her door, 3,0, by hand, built up on the way: her Malphas door cell 4,0 (depth 4) is the
-    // whole front, and 4 soldiers of an armoury at level 3 strike it.
-    const court = alsoHeld(raised(army(crafted({}, 35, 'propylaia'), 4), { armoury: 2 }), '2,-2', '3,-2', '2,-1', '2,0', '1,1', '0,2', '1,2', '3,0');
-    const s = { ...court, levels: Object.fromEntries(['1,0', '2,0', '3,0'].map((k) => [k, { level: 3, work: 0 }])) };
+    // whole front, and 4 soldiers of an armoury at level 6 strike it.
+    const court = alsoHeld(raised(army(crafted({}, 35, 'propylaia'), 4), { armoury: 5 }), '2,-2', '3,-2', '2,-1', '2,0', '1,1', '0,2', '1,2', '3,0');
+    const s = { ...court, levels: Object.fromEntries(['1,0', '2,0', '3,0'].map((k) => [k, { level: 5, work: 0 }])) };
     expect(bees(s).soldiers).toBe(4);
     expect(Object.keys(strikes(s))).toEqual(['4,0']);
     expect(depthOf(shellOf(s), '4,0')).toBe(4);

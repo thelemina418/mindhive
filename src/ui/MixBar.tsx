@@ -24,14 +24,18 @@ export function MixBar({ state }: { state: GameState }) {
   const present = MIX.filter(({ caste }) => b[caste] > 0);
   return (
     <div class="mix" role="img" aria-label={`Bees · ${b.total} · ${present.map(({ caste }) => `${caste} ${b[caste]}`).join(', ') || 'none'}`}>
-      {present.map(({ caste, mark }) => (
-        <span key={caste} class="mix-seg" data-caste={caste} style={{ flexGrow: b[caste] }}>
-          <span class="mix-count">
-            <CasteMark mark={mark} />
-            {fmt(D(b[caste]))}
+      {present.map(({ caste, mark }) => {
+        const count = fmt(D(b[caste]));
+        return (
+          <span key={caste} class="mix-seg" data-caste={caste} style={{ flexGrow: b[caste] }}>
+            {/* Six or seven figures ask a wider segment before they are shown. */}
+            <span class="mix-count" data-long={count.length > 4 || undefined}>
+              <CasteMark mark={mark} />
+              {count}
+            </span>
           </span>
-        </span>
-      ))}
+        );
+      })}
     </div>
   );
 }

@@ -2,18 +2,21 @@
  * Each building's row in the panel (spec 09, The panel): its level, its
  * caste, what the caste makes in all, what the next level gains and costs,
  * what is wanted of the caste and its place in the training queue. What a
- * row says the caste makes is what the next second makes, now and with the
- * next level, read through the rules `play` steps. Pure.
+ * row says the caste makes is what a second makes, read through the rules
+ * `play` steps: now, with the bees there are; and with the next level, once
+ * the bees wanted that it has room for are trained from the workers to spare
+ * (`staff`), so a first level reads what it is raised for and not nothing.
+ * Pure.
  */
 import { freeCell, mayRaise, withLevel } from './buildings';
 import { buildersNow, hatchingNow, honeyRate, strikePlanOf } from './hive';
-import { leverOf, levelPrice, planetOf, stopped, workingNow } from './levers';
+import { leverOf, levelPrice, planetOf, stopped, workingNow, type Workings } from './levers';
 import { levelOf } from './levels';
 import { toNumber, type Num } from './num';
 import type { Planet } from './planets';
 import { struckIn } from './strike';
-import { bees } from './training';
-import { BUILDING_KINDS, type BuildingKind, type Caste, type GameState, type Want } from './state';
+import { bees, spareWorkers, wantedOf } from './training';
+import { BUILDING_KINDS, type BuildingKind, type Caste, type GameState, type TrainedCaste, type Want } from './state';
 
 /** The time a readout's rate is counted over: a second, or (for a rate too slow to read a second at a time) an hour. */
 export type Per = 's' | 'h';
@@ -52,8 +55,11 @@ export interface LeverReadout {
   readonly nextRoom: number | null;
   readonly makes: string;
   readonly unit: Per;
+  /** What the caste makes now, and what it makes with the next level and `staff` bees of it at work. */
   readonly now: number;
   readonly next: number;
+  /** The bees of its caste `next` is read with: those there are, and those the next level has room for that the workers to spare can become; the workers there are for the Heart. */
+  readonly staff: number;
   readonly price: Num;
   readonly affordable: boolean;
   readonly want: Want | null;
@@ -64,6 +70,15 @@ export interface LeverReadout {
 /** `state` with `kind` a level higher, nothing paid: what the row's gain is read from. */
 export const withNext = (state: GameState, kind: BuildingKind): GameState => ({ ...state, buildings: withLevel(state.buildings, kind, freeCell(state)) });
 
+/** The bees of `caste` a hive with its building raised (`up`) comes to have as it stands: as many as are wanted of it and there is room for, as far as the workers to spare reach. Never fewer than it has. */
+function staffOf(up: GameState, caste: TrainedCaste, room: Workings): number {
+  const all = bees(up);
+  return Math.max(all[caste], Math.min(wantedOf(up.orders.wants, room, caste), all[caste] + spareWorkers(all.total, all.workers)));
+}
+
+/** `state` with `n` of `caste` trained. */
+const staffed = (state: GameState, caste: TrainedCaste, n: number): GameState => ({ ...state, hive: { ...state.hive, trained: { ...state.hive.trained, [caste]: n } } });
+
 /** The row of every building the hive may raise, in the panel's order. */
 export function leverReadout(state: GameState): readonly LeverReadout[] {
   const works = workingNow(state);
@@ -73,7 +88,9 @@ export function leverReadout(state: GameState): readonly LeverReadout[] {
     const { word, unit, measure } = MAKES[kind];
     const { level, own, room } = works[kind];
     const raised = withNext(state, kind);
+    const after = workingNow(raised);
     const trained = caste === 'workers' ? null : caste;
+    const staff = trained === null ? all.workers : staffOf(raised, trained, after);
     const at = trained === null ? -1 : state.orders.queue.indexOf(trained);
     return {
       kind,
@@ -85,11 +102,12 @@ export function leverReadout(state: GameState): readonly LeverReadout[] {
       stopped: stopped(state, kind),
       bees: all[caste],
       room: trained === null ? null : room,
-      nextRoom: trained === null ? null : workingNow(raised)[kind].room,
+      nextRoom: trained === null ? null : after[kind].room,
       makes: word,
       unit,
       now: measure(state),
-      next: measure(raised),
+      next: measure(trained === null ? raised : staffed(raised, trained, staff)),
+      staff,
       price: levelPrice(level),
       affordable: mayRaise(state, kind),
       want: trained === null ? null : state.orders.wants[trained],

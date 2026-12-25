@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { advance, fallen, fallsIn, front, notches, initialState } from './engine';
 import { D } from './num';
-import { army, crafted, held, lastCell, STING, unscouted } from './ground.test-helper';
+import { army, crafted, held, lastCell, propylaiaHold, STING, unscouted } from './ground.test-helper';
 
 describe('the front (spec 02, The simulation, step 3)', () => {
   it('finds the front: the shell’s cells beside the hive’s', () => {
@@ -15,18 +15,20 @@ describe('the front (spec 02, The simulation, step 3)', () => {
 });
 
 describe('strike, take and recover (spec 02, The tended hive, Each step 3–5)', () => {
-  // Propylaia: every cell of hers holds 1,000 and recovers 2.5 a second.
+  // Propylaia's cells at depth 2, each recovering 0.25% of its full hold a second.
+  const full = propylaiaHold(2);
+
   it('strikes a cell and lets it recover 0.25% of its full hold, in one step', () => {
     // 8 soldiers of a level 1 armoury, across both edges into 1,1 from cells at level 0: 8 × 1.08 a second.
     const s = advance(army(crafted({ '1,1': { hold: D(600) } }, 20, 'propylaia'), 8), 1, 'focus');
-    expect(s.map.cells['1,1']!.hold.toNumber()).toBeCloseTo(600 - 8 * STING + 2.5, 9);
+    expect(s.map.cells['1,1']!.hold.toNumber()).toBeCloseTo(600 - 8 * STING + 0.0025 * full, 9);
   });
 
   it('recovers her cells up to their full hold and no further', () => {
-    // No bees: nothing strikes. 2,0 at 600 gains 2.5; 2,-1 at 999 stops at 1,000.
-    const s = advance(crafted({ '2,0': { hold: D(600) }, '2,-1': { hold: D(999) } }, 0, 'propylaia'), 1, 'focus');
-    expect(s.map.cells['2,0']!.hold.toNumber()).toBeCloseTo(602.5, 9);
-    expect(s.map.cells['2,-1']!.hold.toNumber()).toBe(1000);
+    // No bees: nothing strikes. 2,0 at 600 gains its second's; 2,-1 a point short stops at its full hold.
+    const s = advance(crafted({ '2,0': { hold: D(600) }, '2,-1': { hold: D(full - 1) } }, 0, 'propylaia'), 1, 'focus');
+    expect(s.map.cells['2,0']!.hold.toNumber()).toBeCloseTo(600 + 0.0025 * full, 9);
+    expect(s.map.cells['2,-1']!.hold.toNumber()).toBeCloseTo(full, 9);
   });
 
   it('takes a cell whose hold reaches 0, at the hive’s full hold', () => {

@@ -103,7 +103,7 @@ export const nextSeed = (seed: number): number => toSeed(rolls(seed)() * 2 ** 32
  */
 export function begin(state: { readonly map: Pick<GameState['map'], 'seed'>; readonly queen: Queen; readonly orders: Pick<Orders, 'aim' | 'beeline'> & Partial<Orders> }, shell: ShellId, vows: Vows): Pick<GameState, AttemptField | 'orders'> {
   const { queen } = state;
-  const begun = attempt(state.map.seed, shell, startingBrood(queen) * vowBrood(vows));
+  const begun = attempt(state.map.seed, shell, startingBrood(queen, shell) * vowBrood(vows));
   return {
     ...begun,
     honey: add(begun.honey, D(startingHoney(queen))),

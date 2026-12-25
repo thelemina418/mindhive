@@ -55,3 +55,20 @@
   font-variant-numeric: tabular-nums lining-nums;
   color: var(--soft);
 }
+
+/* A wide window (frame.css): the Inspector covers the left of the map's line, so the readout stands under `Fit`, at the band's right and under what names itself there, on two lines where one is too short (#477). */
+@media (min-width: 68rem) and (min-height: 37.5rem) {
+  .map-tools {
+    position: relative;
+  }
+
+  .map-tools .beeline-readout {
+    position: absolute;
+    top: calc(100% + 2.625rem);
+    right: 0;
+    max-width: calc(100% - 33rem);
+    white-space: normal;
+    text-align: right;
+    line-height: 1.125rem;
+  }
+}

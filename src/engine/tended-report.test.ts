@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { advance, advanceTo, bees, returnReport, type GameState, type ReportLine, type ReportLineKind } from './engine';
-import { fmt, sub } from './num';
+import { D, fmt, sub } from './num';
 import { acted, habited } from './cadence.test-helper';
 import { kinds } from './report';
 import { army, trained } from './ground.test-helper';
@@ -26,20 +26,20 @@ const lineOf = (s: GameState, kind: ReportLineKind): ReportLine | undefined => r
 const from = (s: GameState) => s.report!.from!;
 
 describe('the return report of the tended hive (spec 03, Made exact #348)', () => {
-  it('after an hour on Lilith says her husks died on the wax and the scaffolds raised, with their honey', () => {
+  it('after an hour on Lilith says her husks died on the wax and what the wax laid took of the honey', () => {
     const s = hourOnLilith();
     const t = s.hive.tally;
     const was = from(s).tally;
     const came = t.husksCame - was.husksCame;
     const died = t.husksDied - was.husksDied;
-    const scaffolds = t.scaffolds - was.scaffolds;
     expect(died).toBeGreaterThan(0);
-    expect(scaffolds).toBeGreaterThan(0);
     expect(lineOf(s, 'husks')).toEqual({ kind: 'husks', name: 'Her husks', value: `${came} came`, detail: `${died} died on the wax` });
     const honey = sub(t.scaffoldHoney, was.scaffoldHoney);
     const made = sub(t.made, was.made);
+    const wax = Math.floor(t.waxLaid - was.waxLaid);
+    expect(wax).toBeGreaterThan(0);
     const share = Math.round((honey.toNumber() / made.toNumber()) * 100);
-    expect(lineOf(s, 'scaffolds')).toEqual({ kind: 'scaffolds', name: 'Scaffolds', value: `${scaffolds} raised`, detail: `${fmt(honey)} honey · ${share}% of the honey made` });
+    expect(lineOf(s, 'wax')).toEqual({ kind: 'wax', name: 'Wax laid', value: fmt(D(wax)), detail: `${fmt(honey)} honey · ${share}% of the honey made` });
   });
 });
 

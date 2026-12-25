@@ -37,12 +37,13 @@ function play(brood = 200) {
 }
 
 const text = (el: Element | null | undefined) => el?.textContent?.replace(/\s+/g, ' ').trim();
-const actions = (root: Element) => [...root.querySelectorAll<HTMLButtonElement>('[aria-label="Inspector"] .inspector-actions button')];
-const raise = (root: Element) => actions(root).find((b) => text(b) === 'Raise comb');
+/** The panel's row of a yield's deposits, and the button on it that raises its best comb. */
+const row = (root: Element, yields: 4 | 8) => root.querySelector(`.panel [data-yield="${yields}"]`);
+const raise = (root: Element) => row(root, 4)?.querySelector<HTMLButtonElement>('.lever-price.buy') ?? undefined;
 const comb = (root: Element, key: string) => root.querySelector(`svg.map [data-cell="${key}"] [data-comb]`);
 
 describe('a comb on screen (spec 04, Combs)', () => {
-  it('reads a held deposit’s comb in the Inspector, and raises it from there in tending', () => {
+  it('reads a held deposit’s comb in the Inspector, and raises it from its row in the panel, in tending (spec 09, Honey; #477)', () => {
     const app = play();
     app.selected.value = '1,0';
     app.pass(16);
@@ -60,17 +61,20 @@ describe('a comb on screen (spec 04, Combs)', () => {
     expect(app.root.querySelectorAll('svg.map [data-cell="1,0"] .drop')).toHaveLength(0);
   });
 
-  it('offers Raise comb only on a held deposit, drawn disabled while the hive has too few workers, and not in focus', () => {
+  it('offers it only while a deposit is held, drawn disabled while the hive has too few workers, and not in focus, where the price stays', () => {
     const app = play(4);
-    app.selected.value = '0,1';
-    app.pass(16);
-    expect(raise(app.root)).toBeUndefined();
     app.selected.value = '1,0';
     app.pass(16);
+    // Nothing on the map or its Inspector spends: a comb is raised from the panel alone.
+    expect(app.root.querySelector('.inspector-actions')?.textContent).not.toContain('comb');
     expect(raise(app.root)!.disabled).toBe(true);
+    expect(text(row(app.root, 4))).toContain('too few workers');
+    // ×8 is on Lilith's ground, and none of it held.
+    expect(text(row(app.root, 8))).toBe('Deposits ×8 · none held');
     app.host.dispatch({ type: 'beginFocus', habit: 'h1', minutes: 25, at: 16 });
     app.pass(16);
     expect(raise(app.root)).toBeUndefined();
+    expect(text(row(app.root, 4)?.querySelector('.lever-price'))).toBe('5 workers the next comb level');
   });
 
   it('names its level among the cell’s marks, for a screen reader', () => {
