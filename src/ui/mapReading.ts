@@ -26,7 +26,6 @@ import {
   shellOf,
   stepShare,
   strikePlanOf,
-  TUNING,
   cellWork,
   huskPace,
   alarmTop,
@@ -53,9 +52,9 @@ export interface CellReading {
   readonly next: number | null;
   /** Whether it is one of the hive's cells of the front (`data-front`). */
   readonly front: boolean;
-  /** The hive's walls on a cell of the front, on a shell that sends husks. */
+  /** The hive's walls on a cell of the front, on a shell that sends raids. */
   readonly walls: (WaxWalls & { readonly wax: number; readonly stands: boolean }) | null;
-  /** The edge (0–5: E SE SW W NW NE) her bite is cut into, on a cell that would not stand the next husk. */
+  /** The edge (0–5: E SE SW W NW NE) her bite is cut into, on a cell her next raid would strike. */
   readonly bite: number | null;
   readonly demon: DemonKind | null;
   /** Whether the demon here is a reaching one asleep (spec 02, The shells' demons): drawn faint. */
@@ -106,7 +105,7 @@ export interface MapReading {
   /** Every edge of the front; the map writes the count only on those struck across with places free (`counted`). */
   readonly edges: readonly EdgeReading[];
   readonly husks: readonly HuskReading[];
-  /** Her alarm and the seconds to her next husk; null on a shell that sends none. */
+  /** Her alarm and the seconds to her next raid; null on a shell that sends none. */
   readonly alarm: (Alarm & { readonly due: number }) | null;
   /** Each post's whole bees by caste, as the bee marks count them. */
   readonly posts: ReadonlyMap<string, Readonly<Record<Caste, number>>>;
@@ -160,7 +159,7 @@ export function readMap(state: GameState, still = false): MapReading {
   const struck = new Map(plan.front.map((c) => [c.key, c]));
   const line = beelineInEffect(state)?.cells ?? null;
   const end = line?.at(-1) ?? null;
-  const flying = shell.husks === null ? [] : state.husks.flying;
+  const flying = shell.raids === null ? [] : state.husks.flying;
   const pace = huskPace(state);
   const asleep = new Set(demonReadings(state).filter((d) => !d.awake).map((d) => d.key));
   const raised = new Set(buildersNow(state).map((b) => b.key));
@@ -188,8 +187,8 @@ export function readMap(state: GameState, still = false): MapReading {
       level,
       next: level !== null && (work > 0 || raised.has(key)) ? Math.min(1, work / cellWork(level)) : null,
       front: held && front.has(key),
-      walls: w ? { full: w.full, filling: w.scaffolds > w.full ? (w.wax - w.full * TUNING.wax.wall) / TUNING.wax.wall : null, holds: w.holds, wax: w.wax, stands: w.stands } : null,
-      bite: w && !w.stands && facing !== undefined ? edgeTo(key, facing) : null,
+      walls: w ? { full: w.full, part: w.part, holds: w.holds, wax: w.wax, stands: w.stands } : null,
+      bite: w?.next && facing !== undefined ? edgeTo(key, facing) : null,
       demon: demonAt(shell, cells, key),
       demonAsleep: asleep.has(key),
       building: buildingAt(state, key),
@@ -204,13 +203,13 @@ export function readMap(state: GameState, still = false): MapReading {
       husks: flying.filter((h) => h.target === key).length,
     });
   }
-  const sends = shell.husks !== null;
+  const sends = shell.raids !== null;
   const share = still ? 0 : stepShare(state);
   return {
     cells: out,
     edges: plan.front.flatMap((c) => c.edges.map((e) => ({ from: e.from, to: c.key, soldiers: e.soldiers, places: e.places }))),
     husks: flying.map((h) => {
-      const whole = Math.max(1, Math.round(shell.husks!.fly * distance(shell, h.from ?? herHeart, h.target)));
+      const whole = Math.max(1, Math.round(shell.raids!.fly * distance(shell, h.from ?? herHeart, h.target)));
       const id = `${h.from ?? ''}${h.target}@${Math.round(state.hive.played + h.left / pace)}`;
       return { id, target: h.target, left: h.left, along: huskAlong(h.left, whole, share), ...(h.from === undefined ? {} : { from: h.from }) };
     }),
@@ -238,7 +237,7 @@ export const atPlaces = (n: number, places: number): string => (n <= places ? `$
  * A cell's accessible name: its Inspector heading (`cellLine`), then every
  * mark the map draws on it in words, in the order of `name · number ·
  * effect`: `Ground · the hive’s · depth 1 · level 2 · next level 40% built ·
- * 2 of 3 walls, a scaffold filling · 4 soldiers striking across 1 edge`.
+ * 2 of 3 walls, the next 40% laid · 4 soldiers striking across 1 edge`.
  */
 export function spoken(state: GameState, map: MapReading, key: string): string {
   const c = map.cells.get(key);
@@ -247,8 +246,8 @@ export function spoken(state: GameState, map: MapReading, key: string): string {
   if (c.level !== null) out.push(`level ${c.level}`);
   if (c.next !== null) out.push(`next level ${Math.round(c.next * 100)}% built`);
   if (c.walls) {
-    out.push(`${c.walls.full} of ${plural(c.walls.holds, 'wall')}${c.walls.filling === null ? '' : ', a scaffold filling'}`);
-    if (!c.walls.stands) out.push('falls to the next husk');
+    out.push(`${c.walls.full} of ${plural(c.walls.holds, 'wall')}${c.walls.part === null ? '' : `, the next ${Math.floor(c.walls.part * 100)}% laid`}`);
+    if (c.bite !== null) out.push(c.walls.stands ? 'her next raid strikes it' : 'falls to her next raid');
   }
   if (c.husks > 0) out.push(c.husks === 1 ? 'a husk flying at it' : `${c.husks} husks flying at it`);
   if (c.demon) out.push(`demon, ${c.demon}${c.demonAsleep ? ', asleep' : ''}`);
@@ -266,11 +265,11 @@ export function spoken(state: GameState, map: MapReading, key: string): string {
   // Its soldiers, and how many of them stand in a line at an edge they strike across.
   const lines = map.edges.filter((e) => e.from === key && e.soldiers > 0 && (map.cells.get(e.to)?.strike ?? 0) > 0);
   const striking = lines.reduce((n, e) => n + e.soldiers, 0);
-  for (const caste of ['worker', 'builder', 'soldier', 'nurse'] as const) {
+  for (const caste of ['worker', 'builder', 'soldier', 'nurse', 'chandler'] as const) {
     if (!post || post[caste] === 0) continue;
     if (caste !== 'soldier' || striking === 0) out.push(plural(post[caste], caste));
     else out.push(striking >= post.soldier ? `${plural(post.soldier, 'soldier')} striking across ${plural(lines.length, 'edge')}` : `${plural(post.soldier, 'soldier')}, ${striking} striking across ${plural(lines.length, 'edge')}`);
   }
-  if (map.alarm && key === heartOf(shellOf(state))) out.push(`alarm ${map.alarm.steps} of ${map.alarm.of}`, `next husk in ${timer(map.alarm.due)}`);
+  if (map.alarm && key === heartOf(shellOf(state))) out.push(`alarm ${map.alarm.steps} of ${map.alarm.of}`, `next raid in ${timer(map.alarm.due)}`);
   return out.join(' · ');
 }

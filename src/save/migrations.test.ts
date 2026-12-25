@@ -71,7 +71,7 @@ describe('version 3 of the save: the hive’s life', () => {
   });
 
   it('round-trips the brood and the carried remainder exactly', () => {
-    const state = { ...played, hive: { brood: 61.25, trained: { nurses: 2, builders: 3, soldiers: 4 }, training: { nurses: 0, builders: 0.5, soldiers: 0 }, carry: 420, played: 900, gained: 300, lost: null, cellsTaken: 2, cellsLost: 1, fellAt: null, changes: [{ step: 300, won: true }, { step: 640, won: false }], buildingsLost: { heart: 0, nursery: 0, lodge: 1, armoury: 0 }, tally: NO_TALLY, reliquaries: [] } };
+    const state = { ...played, hive: { brood: 61.25, trained: { nurses: 2, builders: 3, soldiers: 4, chandlers: 1 }, training: { nurses: 0, builders: 0.5, soldiers: 0, chandlers: 0 }, carry: 420, played: 900, gained: 300, lost: null, cellsTaken: 2, cellsLost: 1, fellAt: null, changes: [{ step: 300, won: true }, { step: 640, won: false }], buildingsLost: { heart: 0, nursery: 0, lodge: 1, armoury: 0, chandlery: 0 }, tally: NO_TALLY, reliquaries: [] } };
     const text = createSaveStore(fakeStorage()).exportText(state);
     expect(createSaveStore(fakeStorage()).importText(text)).toEqual({ ok: true, state });
   });
@@ -170,7 +170,7 @@ describe('the orders in the save', () => {
     expect(lined.orders.beeline?.cells.at(-1)).toBe('9,0');
   });
 
-  it('refuses an aim, a beeline or walls kept of the wrong shape, saved at the version now', () => {
+  it('refuses an aim, a beeline or what is wanted of the wrong shape, saved at the version now', () => {
     const { orders, ...fresh } = initialState();
     const wrong = [
       { aim: 'north' },
@@ -179,7 +179,7 @@ describe('the orders in the save', () => {
       { beeline: { cells: ['2,0', '2,0'], was: 'wide' } },
       { beeline: { cells: ['2,0'], was: 'beeline' } },
       { beeline: 7 },
-      { keep: 1.5 },
+      { wants: { ...orders.wants, chandlers: 1.5 } },
     ];
     for (const change of wrong) expect(createSaveStore(fakeStorage()).importText(now({ ...fresh, orders: { ...orders, ...change } })), JSON.stringify(change)).toEqual({ ok: false, refusal: 'unreadable' });
   });

@@ -3,14 +3,14 @@
  * a focus session or a breather runs, the hive plays, and every bee at its
  * post that is doing something moves in one continuous, slow, sine-like
  * motion: a soldier in a line leans across its edge and back, each a beat after the one beside it, so the line ripples; a builder
- * bobs on its cell; a worker making honey and a nurse while bees hatch swell
+ * bobs on its cell, and a chandler laying wax with it; a worker making honey and a nurse while bees hatch swell
  * and settle, phased by where they stand, so the hive's workers roll in one
  * long wave across the map. Bees that are doing nothing, bees travelling between
  * posts, the whole map in tending, and the whole map once
  * the shell's heart is taken (the hive settles, #400), are still; a pause
  * holds every motion where it is. Pure.
  */
-import { buildersNow, harvestOrderOf, hatchingNow, posts, workingNow, type GameState } from '../engine/engine';
+import { HEART, buildersNow, harvestOrderOf, hatchingNow, posts, waxNow, workingNow, type GameState } from '../engine/engine';
 
 /** What the hive is doing while it plays: the cells where work lands and honey is made, and whether bees hatch. Null while it does not play. */
 export interface Work {
@@ -18,6 +18,8 @@ export interface Work {
   readonly built: ReadonlySet<string>;
   readonly made: ReadonlySet<string>;
   readonly hatching: boolean;
+  /** Whether wax is laid: the honey covers some. */
+  readonly laying: boolean;
 }
 
 /** The hive's work now, or null in tending, where the hive is still. A fallen shell's hive plays on toward her completion (spec 06, Between shells), so it works on. */
@@ -28,7 +30,7 @@ export function workOf(state: GameState): Work | null {
   const each = workingNow(state).heart.each;
   const made = new Set<string>();
   for (const { key, worth } of harvestOrderOf(state)) if ((at[key]?.workers ?? 0) * worth * each > 0) made.add(key);
-  return { paused, built: new Set(buildersNow(state).map((b) => b.key)), made, hatching: hatchingNow(state) > 0 };
+  return { paused, built: new Set(buildersNow(state).map((b) => b.key)), made, hatching: hatchingNow(state) > 0, laying: waxNow(state).laid > 0 };
 }
 
 /** The motions a mark can be given, by what its bees do. */
@@ -39,6 +41,8 @@ export function motionOf(work: Work | null, m: { readonly caste: string; readonl
   if (work === null || m.path.length > 0) return null;
   if (m.caste === 'soldier') return m.edge === null ? null : 'lean';
   if (m.caste === 'builder') return work.built.has(m.post) ? 'bob' : null;
+  // A chandler with no wall to lay on waits at the Heart, still.
+  if (m.caste === 'chandler') return work.laying && m.post !== HEART ? 'bob' : null;
   if (m.caste === 'worker') return work.made.has(m.post) ? 'swell' : null;
   if (m.caste === 'nurse') return work.hatching ? 'swell' : null;
   return null;

@@ -35,8 +35,8 @@ export function CellMarks({ cell: c, yield: y, heart, rising, picked, hatching =
       {heart === 'hive' && <HiveHeart />}
       {heart !== null && heart !== 'hive' && <ShellHeart strokes={heart.sigil} fallen={c.side === 'hive'} alarm={heart.alarm} />}
       {c.struck && <Traces {...c.struck} />}
-      {c.walls && <Walls full={c.walls.full} filling={c.walls.filling} holds={c.walls.holds} />}
-      {c.bite !== null && <Bite edge={c.bite} />}
+      {c.walls && <Walls full={c.walls.full} part={c.walls.part} holds={c.walls.holds} />}
+      {c.bite !== null && <Bite edge={c.bite} falls={!c.walls?.stands} />}
       {c.level !== null && (c.level > 0 || c.next !== null) && <LevelMark level={c.level} next={c.next} />}
       {c.demon && <Demon kind={c.demon} asleep={c.demonAsleep} />}
       {c.reliquary !== null && !c.building && <Reliquary pays={c.reliquary} />}

@@ -5,7 +5,7 @@
 > - **Still stands**: the aim, combs and the beeline, below. Melissae will follow the aim too.
 > - **Taken out by #475**, built as spec 09's **Buildings** and **Bees**: placement, sites, deployment, building copies and their levels, the build-up order, propolis, the caste mix, and the plain player that used them. What they were is in ADRs 0018, 0019 and 0027, in `docs/build-log.md` (**Rewrite 04** and **The tended hive**) and in this file's history.
 > - **Its numbers replaced by #476**: a comb's.
-> - **To go with later tickets**: the walls to keep (#479).
+> - **Gone with #479**: the walls to keep. How much wax is laid follows how many chandlers are wanted.
 
 What the player tells the hive to pursue, and what a deposit is worth building up.
 
@@ -15,7 +15,6 @@ Set only in tending, acting from the next played second. The swarm keeps them. H
 
 - **Aim.** It ranks the front's cells for the soldiers: `wide` takes first the cell they could strike hardest with every edge full, then the shallowest; `deposits` the least, over the shell's deposits, of the distance to one less its yield ÷ 4, then as `wide`; `heart` the cell nearest her heart along the ground, then the hardest struck; `beeline` the beeline's next cell, then as `wide` (**The beeline**).
 - **The builders' priority** (#476). Which of the hive's cells the builders raise first: `Deposits`, `The front` or `Under the buildings` (spec 09, **Cells**). It is `orders.priority`, `deposits` to begin with; `setPriority` waits for tending. Its row stands under the Builders' in the Lodge's entry of the panel.
-- **Walls to keep** *(until #479)*. How many walls the hive keeps on each of its cells of the front (spec 02, Push back): every wall a cell can hold, by a tick box that is on to begin with, or a number the player names when it is off. One number for the whole hive. It is `orders.keep`; `setKeep` waits for tending; a number above what a cell can hold keeps all it can.
 
 ### Guardrails
 
@@ -25,7 +24,7 @@ Set only in tending, acting from the next played second. The swarm keeps them. H
 
 ### Disclosure
 
-A control appears when the thing it acts on exists (`philosophy.md`, Disclosure). The buildings and their castes are there from the first screen. The wax section and her alarm are not shown on Propylaia: they first appear on a shell whose heart sends husks. What the page has disclosed is kept while it is open, so nothing moves when its thing goes; reopened, the page discloses what exists then. Hekate's line names each as it appears (ADR 0020). `src/engine/disclosure.ts`, `src/ui/disclosure.ts`.
+A control appears when the thing it acts on exists (`philosophy.md`, Disclosure). The buildings and their castes are there from the first screen. The Chandlery and her alarm are not shown on Propylaia: they first appear on a shell whose heart sends raids (#479). What the page has disclosed is kept while it is open, so nothing moves when its thing goes; reopened, the page discloses what exists then. Hekate's line names each as it appears (ADR 0020). `src/engine/disclosure.ts`, `src/ui/disclosure.ts`.
 
 **An attempt in progress when the hive's core is replaced begins again** on the same shell, with everything permanent untouched, and one plate says so, once. *(Author's decision, 2026-12-18, for the tended hive; #475 does the same.)*
 

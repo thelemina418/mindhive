@@ -76,6 +76,16 @@ const READS_OLD_BUYS = new Set(['src/save/migrations.ts', 'src/save/combs-migrat
  */
 const READS_OLD_WARMTH = new Set(['src/save/migrations.ts', 'src/save/cells-migration.ts', 'src/save/cells-save.test.ts', 'src/words.test.ts']);
 
+/**
+ * Files that read a save from before #479 replaced scaffolds with the wax
+ * chandlers lay, so name them: the migrations, the tests of those saves, and
+ * this test.
+ */
+const READS_OLD_SCAFFOLDS = new Set(['src/save/migrations.ts', 'src/save/wax-migration.ts', 'src/save/wax-save.test.ts', 'src/save/cells-save.test.ts', 'src/words.test.ts']);
+
+/** Scaffolds, which #479 took out (spec 09, Push back), whole words in any case. */
+const OLD_SCAFFOLDS = /^(scaffolds?|scaffolded|scaffolding)$/i;
+
 /** Warmth, which #476 took out (spec 09, Cells), whole words in any case. A warm hue is a plain word, so `warm` is not cut. */
 const OLD_WARMTH = /^(warmth|warmths|warmest|chills?|chilled)$/i;
 
@@ -141,6 +151,18 @@ describe('no retired building kind (#342: the fort and the spur)', () => {
 
   it('finds them, split from camelCase', () => {
     expect(words('fortCovers(spurStrike); SPURS · effort').filter((w) => RETIRED.test(w))).toEqual(['fort', 'spur', 'SPURS']);
+  });
+});
+
+describe('no word of a scaffold (#479: chandlers lay the wax itself)', () => {
+  it('in any source file, string, identifier or comment', () => {
+    const files = [...sources('src'), ...sources('scripts'), 'index.html'].filter((f) => !READS_OLD_SCAFFOLDS.has(f));
+    const offending = files.flatMap((f) => words(readFileSync(join(ROOT, f), 'utf8')).filter((w) => OLD_SCAFFOLDS.test(w)).map((w) => `${f}: ${w}`));
+    expect(offending).toEqual([]);
+  });
+
+  it('finds it, split from camelCase', () => {
+    expect(words('scaffoldPrice(husks); a SCAFFOLD; walls').filter((w) => OLD_SCAFFOLDS.test(w))).toEqual(['scaffold', 'SCAFFOLD']);
   });
 });
 

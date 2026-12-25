@@ -21,11 +21,11 @@ const fallenLilith = (): GameState => fellFrom(unscouted(lastCell()));
  * Lilith's play (her map serves; only the shell named changes nothing here
  * but what the swarm reads), honey saved, a nursery, an armoury and a lodge
  * raised, the orders changed and a beeline drawn to 9,0 over the aim heart,
- * its held cells built up. The defeat is spread over the state: no play reaches a second shell cheaply; so is 2,0, held
- * by hand, since the hive takes no ground in that time now (#340).
+ * its held cells built up. The defeat is spread over the state: no play reaches a second shell cheaply; so are 2,0 and
+ * 2,-1, held by hand after it with wax past what her raids take in the ten minutes more.
  */
 function standing(): GameState {
-  const s = alsoHeld(saved(80), '2,0');
+  const s = { ...alsoHeld(saved(80), '2,0', '2,-1'), wax: { '2,0': 1e6, '2,-1': 1e6 } };
   const ladder = { shell: 'lilith' as const, defeats: [{ shell: 'lilith' as const, vows: {}, credited: 0 }], completions: [], reliquaries: {} };
   const at = s.clock!;
   const tended = acted(
@@ -147,7 +147,7 @@ describe('swarm by hand (spec 06, Swarm)', () => {
     expect(b.deeds).toEqual(s.deeds);
     // What is wanted and the training queue are kept (spec 09, The training queue); the beeline is cleared, and the aim goes back to the one it was drawn over.
     expect(s.orders).toMatchObject({ aim: 'beeline', beeline: { was: 'heart' } });
-    expect(b.orders).toEqual({ ...DEFAULT_ORDERS, queue: ['nurses', 'soldiers'], wants: { nurses: 'all', builders: 'all', soldiers: 3 }, aim: 'heart', beeline: null });
+    expect(b.orders).toEqual({ ...DEFAULT_ORDERS, queue: ['nurses', 'soldiers'], wants: { nurses: 'all', builders: 'all', soldiers: 3, chandlers: 'all' }, aim: 'heart', beeline: null });
   });
 });
 

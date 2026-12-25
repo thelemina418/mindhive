@@ -23,15 +23,15 @@ function side(i: number, k: number, part = 1) {
   return { x1: f2(a.x), y1: f2(a.y), x2: f2(a.x + (b.x - a.x) * part), y2: f2(a.y + (b.y - a.y) * part) };
 }
 
-/** A cell's walls as the map draws them: those standing full, whether a scaffold is being filled and how far (0–1), and how many the cell could hold. */
+/** A cell's walls as the map draws them: those standing whole, how much of the wall after them is laid (0–1, null for none), and how many the cell holds. */
 export interface WaxWalls {
   readonly full: number;
-  readonly filling: number | null;
+  readonly part: number | null;
   readonly holds: number;
 }
 
 /**
- * The full walls, and the wax laid so far along the scaffold after them, as
+ * The whole walls, and the wax laid so far along the one after them, as
  * one path round the cell's corners, so the walls meet in a mitred corner
  * rather than each stopping short of it (#400). Six full walls close it.
  */
@@ -51,20 +51,20 @@ function run(full: number, laid: number): string {
 }
 
 /**
- * A full wall inks one side thick; a scaffold being filled is that side
- * thin, with the wax laid so far inked along it; a wall the cell could hold
- * is that side dotted. Six walls ink every side. The thick ink is one path
- * (`run`), drawn over the thin and dotted sides, its count of full walls on it.
+ * A whole wall inks one side thick; one being laid is that side thin, with
+ * the wax laid so far inked along it; a wall the cell could hold is that
+ * side dotted. The thick ink is one path (`run`), drawn over the thin and
+ * dotted sides, its count of whole walls on it.
  */
-export function Walls({ full, filling, holds }: WaxWalls) {
-  const laid = filling === null ? 0 : Math.max(0, Math.min(1, filling));
+export function Walls({ full, part, holds }: WaxWalls) {
+  const laid = part === null ? 0 : Math.max(0, Math.min(1, part));
   const d = run(full, laid);
   return (
-    <g class="walls" data-full={full} data-holds={holds} data-filling={filling === null ? undefined : filling.toFixed(2)}>
+    <g class="walls" data-full={full} data-holds={holds} data-part={part === null ? undefined : part.toFixed(2)}>
       {Array.from({ length: 6 }, (_, i) => {
-        if (i === full && filling !== null)
+        if (i === full && part !== null)
           return (
-            <g key={i} class="scaffold" data-laid={laid.toFixed(2)}>
+            <g key={i} class="laying" data-laid={laid.toFixed(2)}>
               <line class="frame" {...side(i, WALL_K)} />
             </g>
           );
@@ -76,15 +76,15 @@ export function Walls({ full, filling, holds }: WaxWalls) {
   );
 }
 
-/** Her bite, on a cell that would not stand the next husk: a notch out of the cell's edge `edge` (0–5: E SE SW W NW NE), outlined in her hue. */
-export function Bite({ edge }: { edge: number }) {
+/** Her bite, on a cell her next raid would strike: a notch out of the cell's edge `edge` (0–5: E SE SW W NW NE), in outline where a wall stands the husk, and filled in her hue where none does and the cell would fall. */
+export function Bite({ edge, falls = false }: { edge: number; falls?: boolean }) {
   const [a, b] = [corner(edge, 1), corner(edge + 1, 1)];
   const m = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
   const span = Math.hypot(b.x - a.x, b.y - a.y);
   const along = { x: (b.x - a.x) / span, y: (b.y - a.y) / span };
   const reach = Math.hypot(m.x, m.y);
   const tip = { x: m.x * (1 - 4.2 / reach), y: m.y * (1 - 4.2 / reach) };
-  return <path class="bite" data-bite={edge} d={`M${f2(m.x - along.x * 2.7)} ${f2(m.y - along.y * 2.7)}L${f2(tip.x)} ${f2(tip.y)}L${f2(m.x + along.x * 2.7)} ${f2(m.y + along.y * 2.7)}`} />;
+  return <path class={falls ? 'bite falls' : 'bite'} data-bite={edge} data-falls={falls || undefined} d={`M${f2(m.x - along.x * 2.7)} ${f2(m.y - along.y * 2.7)}L${f2(tip.x)} ${f2(tip.y)}L${f2(m.x + along.x * 2.7)} ${f2(m.y + along.y * 2.7)}`} />;
 }
 
 /* ---------- A struck cell: two traces that follow the hexagon. ---------- */

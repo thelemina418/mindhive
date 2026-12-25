@@ -7,25 +7,25 @@ import type { Num } from './num';
 import type { Tally } from './tally';
 
 /** A caste (GLOSSARY.md, Caste): every bee hatches a worker, and buildings train the rest. */
-export type Caste = 'workers' | 'nurses' | 'builders' | 'soldiers';
+export type Caste = 'workers' | 'nurses' | 'builders' | 'soldiers' | 'chandlers';
 
 /** A caste a building trains workers into. */
 export type TrainedCaste = Exclude<Caste, 'workers'>;
 
 /** The trained castes, in the order the panel and the report list them. */
-export const TRAINED: readonly TrainedCaste[] = ['nurses', 'builders', 'soldiers'];
+export const TRAINED: readonly TrainedCaste[] = ['nurses', 'builders', 'soldiers', 'chandlers'];
 
 /** A number for each trained caste. */
 export type ByCaste = Readonly<Record<TrainedCaste, number>>;
 
 /** None of any trained caste. */
-export const NO_CASTES: ByCaste = { nurses: 0, builders: 0, soldiers: 0 };
+export const NO_CASTES: ByCaste = { nurses: 0, builders: 0, soldiers: 0, chandlers: 0 };
 
 /** A building's kind (spec 09, The shape): one a lever, one of each in a hive. */
-export type BuildingKind = 'heart' | 'nursery' | 'lodge' | 'armoury';
+export type BuildingKind = 'heart' | 'nursery' | 'lodge' | 'armoury' | 'chandlery';
 
 /** The kinds, in the order the panel and the report list them. */
-export const BUILDING_KINDS: readonly BuildingKind[] = ['heart', 'nursery', 'lodge', 'armoury'];
+export const BUILDING_KINDS: readonly BuildingKind[] = ['heart', 'nursery', 'lodge', 'armoury', 'chandlery'];
 
 /** A building: the levels raised for honey (0 before the first; the planet's free levels are not counted here) and the cell it stands on, null before the first level. */
 export interface Building {
@@ -43,7 +43,7 @@ export type Combs = Readonly<Record<string, number>>;
 export type ByKind = Readonly<Record<BuildingKind, number>>;
 
 /** None of any kind. */
-export const NO_KINDS: ByKind = { heart: 0, nursery: 0, lodge: 0, armoury: 0 };
+export const NO_KINDS: ByKind = { heart: 0, nursery: 0, lodge: 0, armoury: 0, chandlery: 0 };
 
 /** The aim (GLOSSARY.md, Aim; ADR 0025): which front cells the soldiers strike first. `beeline` is the beeline's next cell (spec 04, The beeline). */
 export type Aim = 'wide' | 'deposits' | 'heart' | 'beeline';
@@ -68,17 +68,15 @@ export type Priority = 'deposits' | 'front' | 'buildings';
 /** The priorities, in the order the panel offers them. */
 export const PRIORITIES: readonly Priority[] = ['deposits', 'front', 'buildings'];
 
-/** What is wanted of a caste, or the walls kept: a number, or `all` there is room for. */
+/** What is wanted of a caste: a number, or `all` there is room for. */
 export type Want = number | 'all';
 
 /**
  * The orders (spec 09, Bees; spec 04, The beeline), set in tending and kept
  * by the swarm: what is wanted of each trained caste; the training queue,
  * the castes filled before the rest, first first; the aim and the beeline
- * (or null; it steers only while the aim is `beeline`); the builders'
- * `priority`; and `keep`, the
- * walls the hive keeps on each of its cells of the front, a number or `all`
- * a cell can hold.
+ * (or null; it steers only while the aim is `beeline`); and the builders'
+ * `priority`.
  */
 export interface Orders {
   readonly wants: Readonly<Record<TrainedCaste, Want>>;
@@ -86,7 +84,6 @@ export interface Orders {
   readonly aim: Aim;
   readonly beeline: Beeline | null;
   readonly priority: Priority;
-  readonly keep: Want;
 }
 
 /** One order as a readout: its name, its setting and its effect (null when it has none). */
@@ -96,20 +93,14 @@ export interface OrderReadout {
   readonly effect: string | null;
 }
 
-/** A new game's orders: all of every caste, nothing in the training queue, the aim `wide`, no beeline, the builders on deposits first, and every wall a cell can hold kept. */
-export const DEFAULT_ORDERS: Orders = { wants: { nurses: 'all', builders: 'all', soldiers: 'all' }, queue: [], aim: 'wide', beeline: null, priority: 'deposits', keep: 'all' };
+/** A new game's orders: all of every caste, nothing in the training queue, the aim `wide`, no beeline, and the builders on deposits first. */
+export const DEFAULT_ORDERS: Orders = { wants: { nurses: 'all', builders: 'all', soldiers: 'all', chandlers: 'all' }, queue: [], aim: 'wide', beeline: null, priority: 'deposits' };
 
 /** `orders` with no beeline: an aim of `beeline` goes back to the aim it was drawn over (spec 04, The beeline), any other aim stays. */
 export const unlined = (orders: Orders): Orders => ({ ...orders, beeline: null, aim: orders.aim === 'beeline' ? (orders.beeline?.was ?? 'wide') : orders.aim });
 
-/** A held cell's wax (spec 02, The tended hive, Push back): the wax in its walls, filled from the innermost out, and how many of its walls have a scaffold. */
-export interface Walls {
-  readonly wax: number;
-  readonly scaffolds: number;
-}
-
-/** Each held cell's walls, by key: a cell not listed has none. */
-export type CellWalls = Readonly<Record<string, Walls>>;
+/** The wax on each held cell (spec 09, Push back), by key: a cell not listed has none. How many walls it is depends on her alarm (`husks.ts`). */
+export type CellWax = Readonly<Record<string, number>>;
 
 /** A husk in flight: the cell it flies to, the seconds before it strikes, and the demon's cell it flew from (a Halphas's or a Vepar's, spec 02, The shells' demons); absent for one from her heart. */
 export interface Husk {
@@ -118,7 +109,7 @@ export interface Husk {
   readonly from?: string;
 }
 
-/** Her husks (spec 02, The tended hive, Push back): the seconds before her heart sends the next, those in flight, and the seconds before each demon sending husks of its own sends its next, by its cell (spec 02, The shells' demons). A shell that sends none keeps none. */
+/** Her husks (spec 09, Push back): the seconds before her heart sends its next raid, those in flight, and the seconds before each demon sending husks of its own sends its next, by its cell (spec 02, The shells' demons). A shell that sends none keeps none. */
 export interface HerHusks {
   readonly next: number;
   readonly flying: readonly Husk[];

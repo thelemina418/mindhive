@@ -146,15 +146,15 @@ describe('the builders’ priority (spec 09, Cells)', () => {
   });
 });
 
-describe('Propylaia never pushes back (spec 02, The tended hive, Push back; #344)', () => {
-  it('never takes a held cell back, deep in her or at her door: she sends no husks, and the hive keeps no walls', () => {
+describe('Propylaia never pushes back (spec 09, Push back)', () => {
+  it('never takes a held cell back, deep in her or at her door: she sends no raids, and the hive has no wax', () => {
     const deep = ['2,-1', '2,0', '1,1', '0,2', '2,-2'];
     const s = session(alsoHeld(court(), ...deep), 0, 3600);
     expect(s.ladder.shell).toBe('propylaia');
     expect(s.hive.cellsLost).toBe(0);
     expect(bees(s).builders).toBe(2);
     for (const k of deep) expect(s.map.cells[k]!.side).toBe('hive');
-    expect(s.walls).toEqual({});
+    expect(s.wax).toEqual({});
     expect(s.husks.flying).toEqual([]);
   });
 });

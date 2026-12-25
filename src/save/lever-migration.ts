@@ -9,13 +9,12 @@ import { AIMS, begin, begunWithRegnum, CONCEPTS, FLAGGED, isShellId, NO_VOWS, QU
 import { decode, encode } from './codec';
 import { isPlain } from './shape';
 
-/** What the orders keep: the aim, the beeline to clear with it, and the walls kept. What was wanted of each caste is a new game's. */
-function kept(orders: unknown): (Pick<Orders, 'aim' | 'beeline'> & Partial<Orders>) | null {
+/** What the orders keep: the aim, and the beeline to clear with it. What was wanted of each caste is a new game's. */
+function kept(orders: unknown): Pick<Orders, 'aim' | 'beeline'> | null {
   if (!isPlain(orders) || !(AIMS as readonly unknown[]).includes(orders.aim)) return null;
   const was = isPlain(orders.beeline) ? orders.beeline : null;
   if (was !== null && !(AIMS as readonly unknown[]).includes(was.was)) return null;
-  const { keep } = orders;
-  return { aim: orders.aim, beeline: was, ...(keep === 'all' || typeof keep === 'number' ? { keep } : {}) } as Pick<Orders, 'aim' | 'beeline'> & Partial<Orders>;
+  return { aim: orders.aim, beeline: was } as Pick<Orders, 'aim' | 'beeline'>;
 }
 
 /** `list` with only the concepts there still are. */

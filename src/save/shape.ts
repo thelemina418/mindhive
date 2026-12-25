@@ -131,7 +131,7 @@ const hiveFits = (hive: unknown): boolean =>
 const tallyFits = (tally: unknown): boolean =>
   isPlain(tally) &&
   fits(tally, NO_TALLY) &&
-  ['hatched', 'levels', 'scaffolds', 'wallsEmptied', 'husksCame', 'husksDied', 'reliquaries', 'reliquaryJelly', 'completionJelly'].every((k) => isCount(tally[k])) &&
+  ['hatched', 'levels', 'raids', 'husksCame', 'husksDied', 'reliquaries', 'reliquaryJelly', 'completionJelly'].every((k) => isCount(tally[k])) &&
   Number.isFinite(tally.waxLaid) &&
   (tally.waxLaid as number) >= 0 &&
   byCasteFits(tally.trained) &&
@@ -171,10 +171,10 @@ const beelineFits = (beeline: unknown, cells: Readonly<Record<string, unknown>>)
   beeline.was !== 'beeline' &&
   (AIMS as readonly unknown[]).includes(beeline.was);
 
-/** Whether `x` is what is wanted of a caste, or the walls kept: all there is room for, or a whole number. */
+/** Whether `x` is what is wanted of a caste: all there is room for, or a whole number. */
 const isWant = (x: unknown): boolean => x === 'all' || isCount(x);
 
-/** Whether `orders` are the orders: what is wanted of each caste, a training queue of castes none twice, an aim, a beeline (`beelineFits`) or none, the builders' priority, and the walls kept. */
+/** Whether `orders` are the orders: what is wanted of each caste, a training queue of castes none twice, an aim, a beeline (`beelineFits`) or none, and the builders' priority. */
 const ordersFit = (orders: unknown, cells: Readonly<Record<string, unknown>>): boolean =>
   isPlain(orders) &&
   isPlain(orders.wants) &&
@@ -184,24 +184,19 @@ const ordersFit = (orders: unknown, cells: Readonly<Record<string, unknown>>): b
   new Set(orders.queue).size === orders.queue.length &&
   (AIMS as readonly unknown[]).includes(orders.aim) &&
   (orders.beeline === null || beelineFits(orders.beeline, cells)) &&
-  (PRIORITIES as readonly unknown[]).includes(orders.priority) &&
-  isWant(orders.keep);
+  (PRIORITIES as readonly unknown[]).includes(orders.priority);
 
-/** Whether `walls` are each a held cell of `cells` with wax from 0 to what its scaffolds hold and a whole count of scaffolds. */
-const wallsFit = (walls: unknown, cells: Readonly<Record<string, unknown>>): boolean =>
-  isPlain(walls) &&
-  Object.entries(walls).every(([key, w]) => {
-    const cell = cells[key];
-    return isPlain(cell) && cell.side === 'hive' && isPlain(w) && isCount(w.scaffolds) && typeof w.wax === 'number' && w.wax >= 0 && w.wax <= (w.scaffolds as number) * TUNING.wax.wall + 1e-6;
-  });
+/** Whether `wax` is the wax on each held cell of `cells`, from 0. */
+const waxFits = (wax: unknown, cells: Readonly<Record<string, unknown>>): boolean =>
+  isPlain(wax) && Object.entries(wax).every(([key, n]) => isPlain(cells[key]) && (cells[key] as Plain).side === 'hive' && typeof n === 'number' && Number.isFinite(n) && n >= 0);
 
-/** Whether `husks` are her husks: the seconds to the next, each in flight a cell of `cells` with whole seconds left (from a cell of `cells`, a demon's, if from any), and each demon's seconds to its next, by a cell of `cells`. */
+/** Whether `husks` are her husks: the seconds to the next, each in flight a cell of `cells` with seconds left (part of one after a breather that slows her clock; from a cell of `cells`, a demon's, if from any), and each demon's seconds to its next, by a cell of `cells`. */
 const husksFit = (husks: unknown, cells: Readonly<Record<string, unknown>>): boolean =>
   isPlain(husks) &&
   typeof husks.next === 'number' &&
   Number.isFinite(husks.next) &&
   Array.isArray(husks.flying) &&
-  husks.flying.every((h) => isPlain(h) && typeof h.target === 'string' && Object.hasOwn(cells, h.target) && isCount(h.left) && (h.from === undefined || (typeof h.from === 'string' && Object.hasOwn(cells, h.from)))) &&
+  husks.flying.every((h) => isPlain(h) && typeof h.target === 'string' && Object.hasOwn(cells, h.target) && typeof h.left === 'number' && Number.isFinite(h.left) && h.left >= 0 && (h.from === undefined || (typeof h.from === 'string' && Object.hasOwn(cells, h.from)))) &&
   isPlain(husks.demons) &&
   Object.entries(husks.demons).every(([k, n]) => Object.hasOwn(cells, k) && typeof n === 'number' && Number.isFinite(n));
 
@@ -262,9 +257,9 @@ function templateOf(s: GameState): GameState {
   const fresh = initialState(0, s.ladder.shell);
   const cells = isPlain(s.map) && isPlain(s.map.cells) ? s.map.cells : {};
   // What is wanted is a number or `all`, so `ordersFit` checks it, not the template.
-  const orders = { ...fresh.orders, wants: null, keep: null } as unknown as GameState['orders'];
-  // Walls are kept by cell, as levels are: `wallsFit` checks them.
-  return { ...fresh, orders, walls: {}, map: layOut(0, groundOf(shellById(s.ladder.shell), cells)) };
+  const orders = { ...fresh.orders, wants: null } as unknown as GameState['orders'];
+  // Wax is kept by cell, as levels are: `waxFits` checks it.
+  return { ...fresh, orders, wax: {}, map: layOut(0, groundOf(shellById(s.ladder.shell), cells)) };
 }
 
 /** Whether a decoded `state` has a game state's shape. */
@@ -292,7 +287,7 @@ export function isGameState(state: unknown): state is GameState {
     ordersFit(s.orders, s.map.cells) &&
     buildingsFit(s.buildings, s.map.cells) &&
     levelsFit(s.levels, s.map.cells) &&
-    wallsFit(s.walls, s.map.cells) &&
+    waxFits(s.wax, s.map.cells) &&
     husksFit(s.husks, s.map.cells) &&
     combsFit(s.combs, s.map.cells) &&
     isSheet(s.sheet) &&

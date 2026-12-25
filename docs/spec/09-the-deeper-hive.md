@@ -233,7 +233,7 @@ From round 3 of the prototype. All of the hive's are one set for every shell. *P
 | Hatching | 0.003/s, and 0.00012/s a nurse |
 | Work a builder does | 1/s; a cell's first level asks 300, × 1.55 a level |
 | Strike of a soldier, magic of a melissa | 1/s and 0.9/s |
-| Wax a chandler lays | 0.12/s; 2 honey a wax, × 1.12 a step of alarm |
+| Wax a chandler lays | 0.25/s; 1.5 honey a wax, × 1.12 a step of alarm *(set by #479; the prototype's were 0.12 and 2)* |
 | A building's level: price | 120 honey, × 3.5 a level |
 | A building's level: room | 5, × 1.36 a level |
 | A building's level: training | one bee in 20 s, ÷ 1.2 a level |
@@ -251,15 +251,23 @@ From round 3 of the prototype. All of the hive's are one set for every shell. *P
 | A husk takes | 70 wax, × 1.55 a step |
 | First bounty | 130 jelly |
 
+| Lilith's *(set by #479 to play from; her final numbers are #480's)* | Value |
+|---|---|
+| Start | 36 bees, 540 honey |
+| Raids | every 360 s, × 0.92 a step; one husk more each two steps |
+| A husk takes | 40 wax, × 1.15 a step |
+
+Past Lilith a shell's raids are derived from hers until they are set by play (`derivedRaids` in `shells.ts`): at her own heart as large, and each husk taking as much, as Lilith's at hers, × 1.2 further apart for each place on the ladder. Samael's in the table above were played, and are not in the code.
+
 - **Gamaliel was played on an earlier set of the hive's numbers** (round 2: hold 700, × 1.3 a depth; a husk × 1.29 a step; one husk more each three steps; first bounty 60). Hers are set again on the numbers above, to fall at about 3:00 on a first attempt.
-- **Propylaia and Lilith have not been played on these rules.** Propylaia's are #477's (spec 02, **Propylaia as played**), a start to play from. Their numbers are set by the author playing them in the app (ADR 0019, as amended). Their targets stand: about 1:20 and about 3:10, in sessions of 25 minutes.
+- **Propylaia and Lilith have not been played on these rules.** Propylaia's are #477's (spec 02, **Propylaia as played**) and Lilith's #479's, each a start to play from. Their numbers are set by the author playing them in the app (ADR 0019, as amended). Their targets stand: about 1:20 and about 3:10, in sessions of 25 minutes.
 
 ## The plain player
 
 *Proposed.* The pace runner's player, each a rule a person follows without searching:
 
 - `All` of every caste, nurses alone in the training queue. Aim wide, and the beeline to a waking demon as spec 04 has it. Builders on deposits.
-- Buys the cheapest building level until none is affordable. Raises a comb when it gains honey now.
+- Buys the cheapest building level until none is affordable; of those at one price, the Armoury first, then the Chandlery. Raises a comb when it gains honey now.
 - Takes the first ability of each pair as soon as the pollen covers it.
 - Spends jelly on the cheapest Queen power, in the order ♀, ☉, ☽, ♂, ♃, ♄, ☿.
 - Leaves buildings where they first stood, moving one only when its cell is lost.
@@ -287,7 +295,7 @@ Talismans and their points, blessings, options, the paths, every virtue but Regn
 
 **The shape**, **Bees** and **Buildings** for the Heart, Nursery, Lodge and Armoury, with their panel rows and **Saves**' fresh hive. `levers.ts` (what a building's levels give, for any lever), `training.ts` (training, wants, the queue), `buildings.ts` (raising and moving), `lever-readout.ts` (what a row says), `src/ui/Buildings.tsx`, `src/save/lever-migration.ts`.
 
-- **One table**: `TUNING.levers`, with a row a planet in `planets` (its building, its caste, what one bee does, and what a level of the building and of the cell under it multiply that by). ♄, ☽ and ☿ are null until #479, #482 and #485, and the panel shows no row for a lever that isn't built. Building, caste and prices are data; a new lever needs its row there and what its caste does in `play`.
+- **One table**: `TUNING.levers`, with a row a planet in `planets` (its building, its caste, what one bee does, and what a level of the building and of the cell under it multiply that by). ☽ and ☿ are null until #482 and #485 (♄ was until #479), and the panel shows no row for a lever that isn't built. Building, caste and prices are data; a new lever needs its row there and what its caste does in `play`.
 - **State**: `buildings`, a level and a cell a kind; `hive.trained` and `hive.training`; `orders.wants` and `orders.queue`. Workers are never stored: they are the bees not trained.
 - **Actions**, all in tending: `raise {building}`, `moveBuilding {building, to}`, `setWant {caste, want}`, `setQueue {queue}`.
 
@@ -337,17 +345,37 @@ What the build settled:
 What the build settled:
 
 - **The panel's order** is Bees, Honey, Buildings, Front.
-- **The honey bar** ends at what the ground held would make with every place taken. Where workers crowd past the places it is full, with a tick at the places' part, and the number says `in places`. To wax is what the walls being filled cost, each spread over the time its wax takes: the hive pays for a scaffold whole, so what a single second pays jumps between nothing and a wall. It shows only on a shell that sends husks.
+- **The honey bar** ends at what the ground held would make with every place taken. Where workers crowd past the places it is full, with a tick at the places' part, and the number says `in places`. To wax is the honey the next second's laying takes (#479). It shows only on a shell that sends raids.
 - **A deposit's row** stands for each yield the shell's ground has, held or not, so none comes or goes in an attempt. Its button raises the comb that gains the most honey at once, for the workers it shows; with too few workers for any it shows the one that asks fewest. Both gains are written: at once, which may be less than nothing while the hive cannot fill its places, and with every place taken.
 - **Combs are raised only from the panel.** The Inspector says a comb's level and has no button for it.
 - **A building's gain** counts the bees the next level would come to have: those wanted, that it has room for, that the workers to spare can become. `strike 5.4/s → 7.05 with 6`. An armoury whose front would still hold says so.
 - **A number that rises** by the player's doing is written up into its place once. In a session none is marked.
-- **The planner's planet** is ☉ with no habit, which strengthens nothing: only a session of a planet's own habit counts its free levels half again. ♄, ☽ and ☿ say that their building comes on a later shell, and how many free levels wait.
+- **The planner's planet** is ☉ with no habit, which strengthens nothing: only a session of a planet's own habit counts its free levels half again. ☽ and ☿ say that their building comes on a later shell, and how many free levels wait; so does ♄ on Propylaia.
 - **The plain player** buys first, then raises combs one after another while one gains honey now.
+
+### #479: her raids, and chandlers' wax
+
+**Push back** but for its new demons, ♄'s row, and Lilith's numbers to play from. `husks.ts` (raids, walls, laying), `walls.ts` (what the panel and the map read), `Front.tsx`'s Alarm row, `src/save/wax-migration.ts`. Scaffolds, walls to keep and workers' laying are gone.
+
+- **`TUNING`**: `levers.planets.Saturn` (0.25 wax a second, × 1.08 a level, × 1.07 a level of the cell under it), `raids`, `wax` (`walls` 3, `taken` 1, `honey` 1.5, `dearer` 1.12, `all` 2), `places.chandlers` 3, `ladder.raids`, `played.lilith.start`.
+- **State**: `wax`, an amount a cell; `husks`, those flying and the clock to the next raid; `chandlers` among the trained castes and the orders.
+
+What the build settled:
+
+- **The Chandlery is offered only on a shell that sends raids.** Propylaia's panel has no row for it, and it can't be raised there.
+- **A husk strikes only the cell it flew at.** If that cell has changed hands or left the front by then, it strikes nothing and is not counted. A raid that finds no cell to strike is not sent, and her clock starts again.
+- **The cells beside the Heart hold no wax**, since nothing strikes them.
+- **Chandlers work in the order her raids strike**, three to a cell; the rest crowd the cells still short, evenly. With less honey than the wax costs, each cell gets the same share of its own.
+- **`All` of the chandlers is two for each cell her raids may strike**, not all their room. The castes share by what is wanted of each, so a Chandlery with many free levels took nearly every bee trained, for walls that already stood, and the front stopped. A number set by hand still goes up to the room. The row says `all is 6 now` where that is fewer.
+- **Walls thin with alarm, and wax stays**: wax past three walls is kept when alarm falls.
+- **What the wax takes** is written in the honey bar and in the Chandlery's row, as `takes 2.4 honey/s`, from the same second `play` steps. The bar may read less than nothing kept, where the wax takes honey saved.
+- **On the map**: a cell's walls are bars on it, the part laid shown; a bite marks every cell the next raid strikes, outlined where the cell stands and filled where it falls; the husks of a raid fly at once.
+- **The return report** says `Lost to her husks` with the number and the cells, in ink.
+- **Vinea** takes one wall from the cells within two of her. **Vigil** raises alarm three steps a level. **Votum** multiplies the wax each chandler lays. **Regnum**'s cells begin as cells just taken.
+- **Save version 39**: the hive plays on where it stood. Each wall a cell had is a wall now, a part-filled one as much of its own; husks in flight fly on; there is no Chandlery yet, and all the chandlers are wanted. Scaffolds and the walls to keep go.
 
 Until the ticket that replaces each, the old rule plays beside the levers:
 
-- **#479**: there is no Chandlery. Workers lay the wax, at 16% more a level of their cell, a cell holds three walls, and scaffolds and the walls to keep stand.
 - **Raum** takes one level, never below one; his three come with #483.
 
 ## Order of building

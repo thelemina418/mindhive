@@ -85,11 +85,12 @@ export interface Purchase {
   readonly action: Action;
 }
 
-/** Each building's next level (`leverReadout`), the armoury first: with every price alike, an attempt that starts with one level's honey takes ground from its first session, where one without soldiers takes none. */
+/** Each building's next level (`leverReadout`), the armoury first, then the chandlery: with every price alike, an attempt takes ground from its first session, and where she sends raids it keeps it, though its first ground has room for three buildings and not four. */
 export function purchases(state: GameState): Purchase[] {
   const at = state.clock!;
   const rows = leverReadout(state).map(({ kind, price, affordable }): Purchase => ({ what: kind, price: toNumber(price), affordable, action: { type: 'raise', building: kind, at } }));
-  return [...rows.filter((r) => r.what === 'armoury'), ...rows.filter((r) => r.what !== 'armoury')];
+  const first = (what: BuildingKind): number => (what === 'armoury' ? 0 : what === 'chandlery' ? 1 : 2);
+  return rows.sort((a, b) => first(a.what) - first(b.what));
 }
 
 /** The purchases the honey covers now, cheapest first; a tie keeps `purchases`' order (the sort is stable). */

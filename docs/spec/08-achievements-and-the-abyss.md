@@ -10,7 +10,7 @@
 
 *A framework: the structure and guardrails are fixed, the numbers and concrete kinds open. Made exact just before it is built (`00-overview.md`).*
 
-*Revised on 2026-12-18, the author's decision after Lilith's tending prototype (ADR 0023): **Votum** multiplies the wax each worker lays, where the table below has the hive's recovery, which the hive's cells no longer have. Built by #349: its rate is `wax` (`Votum · wax ×1.05`).*
+*Revised on 2026-12-18, the author's decision after Lilith's tending prototype (ADR 0023): **Votum** multiplies the wax each worker lays, where the table below has the hive's recovery, which the hive's cells no longer have. Since #479 it is each chandler's. Built by #349: its rate is `wax` (`Votum · wax ×1.05`).*
 
 Achievements, the built save's deeds turned into them, Choronzon, the three supernal shells, and the numbered shells without end.
 
@@ -40,7 +40,7 @@ One table in `TUNING`, `achievements`: rows of `{ id, rate, factor }`, each with
 
 | Achievement | Deed | Built deed that also awards it | Rate it multiplies | Factor |
 | --- | --- | --- | --- | --- |
-| **Votum** | a shell defeated under at least one vow | `vowsFulfilled` not empty | the wax each worker lays × (#349; was the hive's recovery) | 1.05 |
+| **Votum** | a shell defeated under at least one vow | `vowsFulfilled` not empty | the wax each chandler lays × (#349, #479; was the hive's recovery) | 1.05 |
 | **Triplex** | a shell defeated under all three vows at once | — | each soldier's strike × | 1.05 |
 | **Iterum** | a shell defeated a second time | — | honey each worker makes × | 1.05 |
 | **Transitus** | Choronzon defeated | `abyssCrossed` | the hatching × | 1.05 |

@@ -59,10 +59,12 @@ describe('Propylaia as played (spec 02, The tended hive; spec 06, As played)', (
     expect(malphasHolds(shellById('lilith'))).toBe(TUNING.demons.malphas);
   });
 
-  it('begins an attempt with her own bees and honey, and every other shell with the shared start (#477)', () => {
+  it('begins an attempt with her own bees and honey, Lilith with as much, and every shell past her with the shared start (#477, #479)', () => {
     expect([fresh.hive.brood, fresh.honey.toNumber()]).toEqual([36, 540]);
     const lilith = initialState(5, 'lilith');
-    expect([lilith.hive.brood, lilith.honey.toNumber()]).toEqual([TUNING.brood.start, TUNING.honey.start]);
+    expect([lilith.hive.brood, lilith.honey.toNumber()]).toEqual([36, 540]);
+    const gamaliel = initialState(5, 'gamaliel');
+    expect([gamaliel.hive.brood, gamaliel.honey.toNumber()]).toEqual([TUNING.brood.start, TUNING.honey.start]);
     // Enough for each of the four first levels, or for two levels of one.
     expect(levelPrice(0).mul(4).toNumber()).toBeLessThanOrEqual(540);
     expect(levelPrice(0).add(levelPrice(1)).toNumber()).toBeLessThanOrEqual(540);

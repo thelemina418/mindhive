@@ -6,27 +6,29 @@ import type { Planet } from './planets';
  * The one table of tunable numbers. Every number the pace runner may tune
  * lives here (ADR 0005's method).
  */
-/** A shell's husks (`TUNING.husks`): null for a shell that sends none. */
-export interface Husks {
+/** A shell's raids (`TUNING.raids`): null for a shell that sends none. */
+export interface Raids {
+  /** The seconds between two raids at no alarm, and what a step of alarm multiplies them by. */
   readonly every: number;
   readonly quicken: number;
+  /** The steps of alarm that add a husk to the one a raid begins with. */
+  readonly more: number;
+  /** The seconds a husk flies a cell of its way. */
   readonly fly: number;
+  /** The wax a husk takes at no alarm, a wall's worth, and what a step of alarm multiplies it by. */
   readonly takes: number;
   readonly harder: number;
+  /** The share of its full hold a cell taken back has. */
   readonly back: number;
-  /** The honey of a cell's first scaffold at no alarm. */
-  readonly scaffold: number;
-  /** How much dearer a scaffold is a step of alarm: × `(1 + alarm × dearer)^wax.alarmPower`. */
-  readonly dearer: number;
 }
 
-/** A shell's numbers set by play (ADR 0019): her holds, her deposit odds and, where they differ from `TUNING.husks`, her husks. */
+/** A shell's numbers set by play (ADR 0019): her holds, her deposit odds and, where they differ from `TUNING.raids`, her raids. */
 export interface Played {
   readonly holds: { readonly base: number; readonly growth: number; readonly heart: number; /** What her Malphas holds × where it is not `demons.malphas`. */ readonly malphas?: number };
   readonly deposits: { readonly x8: number; readonly x4: number };
   /** What an attempt on her starts with (spec 09, What lasts): its bees and honey, where they are not `brood.start` and `honey.start`. */
   readonly start?: { readonly bees: number; readonly honey: number };
-  readonly husks?: Husks | null;
+  readonly raids?: Raids | null;
   /** What her reliquaries' honey is × over Lilith's where it is not `ladder.prices^place`. */
   readonly prices?: number;
 }
@@ -45,14 +47,15 @@ export const TUNING = {
    * The levers (spec 09, Bees; Buildings; Starting numbers), one a planet: a
    * lever is a row of `planets`, and its rules are written once
    * (`levers.ts`, `training.ts`). `each` is honey for a worker, bees hatched
-   * for a nurse, building work for a builder and strike for a soldier.
+   * for a nurse, building work for a builder, strike for a soldier and wax
+   * for a chandler.
    * A building's next level costs `price × priceGrowth^level` honey, the same
    * on every shell; at level n it has room for `room × roomGrowth^(n−1)` of
    * its caste and trains one in `train ÷ trainGrowth^(n−1)` seconds. The
    * planet's free levels count × `own` in a focus session of its habit, but
    * never for room. `workers` is the share of the bees that stays workers.
-   * A planet whose lever is not built yet is null: ♄ is #479's, ☽ #482's
-   * and ☿ #485's.
+   * A planet whose lever is not built yet is null: ☽ is #482's and ☿
+   * #485's.
    */
   levers: {
     price: 120,
@@ -68,7 +71,7 @@ export const TUNING = {
       Venus: { building: 'nursery', caste: 'nurses', each: 0.00012, work: 1.08, under: 1.07 },
       Jupiter: { building: 'lodge', caste: 'builders', each: 1, work: 1.08, under: 1.07 },
       Mars: { building: 'armoury', caste: 'soldiers', each: 1, work: 1.08, under: 1.07 },
-      Saturn: null,
+      Saturn: { building: 'chandlery', caste: 'chandlers', each: 0.25, work: 1.08, under: 1.07 },
       Moon: null,
       Mercury: null,
     } as Readonly<Record<Planet, Lever | null>>,
@@ -123,35 +126,34 @@ export const TUNING = {
    * her Malphas ×3: the armoury alone is held at its one edge for most of two hours, and
    * the four buildings together do (#477). An attempt on her starts with 36 bees and the honey for all four
    * first levels, or for two of one. She rolls no deposit but her two fixed
-   * ones, and sends no husks. Lilith holds 1,000 × 1.055 a depth, her
+   * ones, and sends no raids. Lilith holds 1,000 × 1.055 a depth, her
    * heart ×1.5, her deposits fixed on her formation (spec 06, Lilith, as
-   * played).
+   * played), and an attempt on her starts with as much as Propylaia's: four
+   * of the five first levels.
    */
   played: {
-    propylaia: { holds: { base: 990, growth: 1.055, heart: 1.5, malphas: 3 }, deposits: { x8: 0, x4: 0 }, start: { bees: 36, honey: 540 }, husks: null, prices: 1 / 1.75 },
-    lilith: { holds: { base: 1000, growth: 1.055, heart: 1.5 }, deposits: { x8: 0, x4: 0 } },
+    propylaia: { holds: { base: 990, growth: 1.055, heart: 1.5, malphas: 3 }, deposits: { x8: 0, x4: 0 }, start: { bees: 36, honey: 540 }, raids: null, prices: 1 / 1.75 },
+    lilith: { holds: { base: 1000, growth: 1.055, heart: 1.5 }, deposits: { x8: 0, x4: 0 }, start: { bees: 36, honey: 540 } },
   } as Readonly<Record<string, Played>>,
   /**
-   * Her husks (spec 02, The tended hive, Push back; Lilith as played): every
-   * shell's from Lilith on until her own numbers say otherwise (Propylaia
-   * sends none, `played`). Her heart sends one every `every` seconds ×
-   * `quicken` a step of alarm; it flies `fly` seconds a cell of the way and
-   * takes `takes` wax × `harder` a step of alarm; a cell with less is hers
-   * again at `back` of its full hold. A cell's `n`th wall's scaffold costs
-   * `scaffold × wax.growth^(n−1) × (1 + alarm × dearer)^wax.alarmPower`
-   * honey, rounded. Past Lilith each shell's are derived from these
-   * (`ladder.husks`, `shells.ts`).
+   * Her raids (spec 09, Push back): Lilith's, and every shell's past her by
+   * derivation (`ladder.raids`, `shells.ts`) until her own numbers say
+   * otherwise; Propylaia sends none (`played`). Her heart sends one every
+   * `every` seconds × `quicken` a step of alarm, of one husk and one more
+   * each `more` steps; a husk flies `fly` seconds a cell of the way and takes
+   * `takes` wax × `harder` a step; a cell with less is hers again at `back`
+   * of its full hold.
    */
-  husks: { every: 240, quicken: 0.97, fly: 2, takes: 100, harder: 1.063, back: 0.5, scaffold: 8, dearer: 0.5 } as Husks,
+  raids: { every: 360, quicken: 0.92, more: 2, fly: 2, takes: 40, harder: 1.15, back: 0.5 } as Raids,
   /**
-   * Wax (spec 02, The tended hive, Push back): it stands in walls of `wall`,
-   * `walls` to a cell. Workers
-   * lay `lay` a second each × what the cell's level gives, at most
-   * `layers` to a cell. Each wall's scaffold above the first costs `growth`
-   * × the one below, and her alarm makes them dearer to the `alarmPower`
-   * (her `husks.scaffold` and `husks.dearer`).
+   * Wax (spec 09, Push back), one set for every shell: a cell of the front
+   * holds `walls` walls, each the wax one husk takes at her alarm now, and
+   * one just taken starts with `taken` of them. A wax costs `honey` honey ×
+   * `dearer` a step of her alarm, as it is laid. `All` the chandlers are
+   * `all` for each cell her raids may strike: more mostly wait at walls that
+   * stand.
    */
-  wax: { wall: 100, walls: 3, lay: 0.3, layers: 3, growth: 1.3, alarmPower: 2.5 },
+  wax: { walls: 3, taken: 1, honey: 1.5, dearer: 1.12, all: 2 },
   /**
    * Demons (spec 02, Demons; The shells' demons): a Malphas holds
    * ×`malphas`; `bael` soldiers have places at each edge into a Bael;
@@ -176,16 +178,16 @@ export const TUNING = {
    * shell's hold beside the Heart is harder than the last's, Choronzon's the
    * hardest of the named (the Ladder rule, `shells.test.ts`).
    * What her reliquaries pay in honey past Lilith is hers × `prices^place`
-   * (Lilith 0). Past Lilith her husks take
-   * `husks.takes^place` more wax and her scaffolds cost `husks.scaffold^place`
-   * more honey than Lilith's (`shells.ts`, `derivedHusks`).
+   * (Lilith 0). Past Lilith her raids
+   * come `raids.every^place` further apart and her husks take
+   * `raids.takes^place` more wax than Lilith's (`shells.ts`, `derivedRaids`).
    */
   ladder: {
     holds: [0.4283, 0.4489, 0.05572, 0.05768, 0.05559, 0.05798, 0.10637, 0.14141, 0.13295, 0.14706, 0.15736, 0.16708] as readonly number[],
     growth: [1.2, 1.2253, 1.125, 1.09766, 1.15039, 1.114, 1.106, 1.04, 1.021, 1.04, 1.028, 1.021] as readonly number[],
     numbered: { holds: 0.5, step: 1.1, growth: 1.01 },
     prices: 1.35,
-    husks: { every: 1.2, takes: 1, scaffold: 1.35 },
+    raids: { every: 1.2, takes: 1 },
   },
   /**
    * The numbered shells' formation rule (spec 02, Numbered shells;
@@ -256,8 +258,8 @@ export const TUNING = {
   brood: { start: 12, hatch: 0.003 },
   /** The honey an attempt starts with at its first tending unless the shell has its own (`played`), before Viaticum's. */
   honey: { start: 160 },
-  /** Places (spec 09, Bees): so many bees work in full at one spot, workers and builders at a held cell and soldiers at an edge of the front. */
-  places: { workers: 4, builders: 2, soldiers: 4 },
+  /** Places (spec 09, Bees): so many bees work in full at one spot, workers and builders at a held cell, soldiers at an edge of the front and chandlers at a cell of it. */
+  places: { workers: 4, builders: 2, soldiers: 4, chandlers: 3 },
   /** Crowding (spec 09, Bees; Honey): a bee past the places does `does` of what one in them does; workers crowd the `richest` richest cells. */
   crowd: { does: 0.25, richest: 7 },
   /**
@@ -270,7 +272,7 @@ export const TUNING = {
   cells: { gives: 1.16, work: 300, dearer: 1.55, kept: 0.5 },
   /** Builders (spec 09, Cells): they raise the `cells` lowest held cells, a cell of the priority counted `ahead` levels lower. */
   builders: { cells: 6, ahead: 4 },
-  /** Recovery (spec 02, The tended hive, Each step 5): the shell's cells recover `shell` of their full hold per second, up to it. The hive's cells recover nothing (spec 02, The tended hive, Push back). */
+  /** Recovery (spec 02, The tended hive, Each step 5): the shell's cells recover `shell` of their full hold per second, up to it. The hive's cells recover nothing: wax keeps them (spec 09, Push back). */
   recovery: { shell: 0.0025 },
   /**
    * A comb (spec 04, Combs; spec 09, Cells): a held deposit's own

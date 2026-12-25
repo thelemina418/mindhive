@@ -36,8 +36,7 @@ export type ReportLineKind =
   | 'levels'
   | 'buildingsLost'
   | 'wax'
-  | 'husks'
-  | 'wallsEmptied'
+  | 'raids'
   | 'heart'
   | 'stall'
   | 'level'
@@ -188,7 +187,8 @@ function changeLines(from: ReportStart, to: ReportStart): ReportLine[] {
  * exact: the return report), each line left out at nothing: the bees hatched
  * and the workers trained into each caste, the cell levels raised, the
  * buildings stopped on ground she took, the wax laid (with the honey it took
- * and its share of the `made`), her husks, and the walls they emptied.
+ * and its share of the `made`), and her raids, with their husks and those
+ * that died on the wax.
  */
 function tendedLines(now: ReportStart, from: ReportStart, made: Num): ReportLine[] {
   const t = now.tally;
@@ -203,14 +203,13 @@ function tendedLines(now: ReportStart, from: ReportStart, made: Num): ReportLine
   const stopped = BUILDING_KINDS.reduce((n, k) => n + razed[k], 0);
   if (stopped > 0) out.push(line('buildingsLost', 'Buildings stopped', `${stopped}`, kinds(razed)));
   const wax = Math.floor(t.waxLaid - was.waxLaid + 1e-6);
-  const waxHoney = sub(t.scaffoldHoney, was.scaffoldHoney);
+  const waxHoney = sub(t.waxHoney, was.waxHoney);
   const share = made.gt(0) ? `${Math.round(waxHoney.div(made).toNumber() * 100)}% of the honey made` : null;
   const paidHoney = fmt(waxHoney) !== '0';
   if (wax > 0 || paidHoney) out.push(line('wax', 'Wax laid', fmt(D(wax)), paidHoney ? parts(`${fmt(waxHoney)} honey`, share) : null));
   const came = t.husksCame - was.husksCame;
-  if (came > 0) out.push(line('husks', 'Her husks', `${came} came`, `${t.husksDied - was.husksDied} died on the wax`));
-  const emptied = t.wallsEmptied - was.wallsEmptied;
-  if (emptied > 0) out.push(line('wallsEmptied', 'Walls emptied', `${emptied}`, 'by her husks'));
+  const raids = t.raids - was.raids;
+  if (came > 0 || raids > 0) out.push(line('raids', 'Her raids', `${raids}`, `${count(came, 'husk')} struck, ${t.husksDied - was.husksDied} died on the wax`));
   return out;
 }
 

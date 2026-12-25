@@ -9,7 +9,7 @@
  * alarm, a building's own row) keeps the mark's and the name's
  * places and lays the rest out its own way.
  * A caste's fill is its own warm hue (#412): soldiers paint, workers honey,
- * nurses salmon, builders umber, and the mix bar's
+ * nurses salmon, builders umber, chandlers beeswax yellow, and the mix bar's
  * segments wear the same. Hue is never the only signal: each row and
  * segment also carries its caste's mark, a shape of its own. Tokens are on :root in style.css; what
  * only the Buildings group draws (kinds, prices, a building's row) is in
@@ -195,6 +195,11 @@
   background-color: var(--builder);
 }
 
+.mark-row .bar[data-tone='chandlers'] .fill,
+.mix-seg[data-caste='chandlers'] {
+  background-color: var(--chandler);
+}
+
 /* The bar's end, marked where a tick stepped to it means all the room. */
 .mark-row .bar[data-end]::after {
   content: '';
@@ -312,7 +317,7 @@
   height: 0.75rem;
 }
 
-/* ---------- Her alarm: her next husk small beside the name, its number at the right. ---------- */
+/* ---------- Her alarm: her next raid small beside the name, its number at the right. ---------- */
 
 .panel .mark-row.alarm-row {
   grid-template-columns: var(--mark-place) auto minmax(0, 1fr) auto;

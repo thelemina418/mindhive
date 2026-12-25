@@ -10,6 +10,7 @@ import { withLevers } from './lever-migration';
 import { withPropylaia } from './propylaia-migration';
 import { withScout } from './scout-migration';
 import { isOldVows, vowsOfOld, withVigil } from './vigil-migration';
+import { withRaids } from './wax-migration';
 import { deedsFit, isPlain, renamedEntry } from './shape';
 
 /** The save's envelope and how an older one is brought up to the current version: the migrations, one per version. */
@@ -33,7 +34,7 @@ export interface SaveBlob {
 export const FORMAT = 'hive';
 
 /** The version a save is written at. Bump it, and add a migration, whenever the saved state's shape changes in a way old saves cannot load. */
-export const SAVE_VERSION = 38;
+export const SAVE_VERSION = 39;
 
 /**
  * Migrations, keyed by the version they upgrade from: `MIGRATIONS[n]` turns a
@@ -128,6 +129,8 @@ export const MIGRATIONS: Readonly<Record<number, (blob: SaveBlob) => SaveBlob>> 
   36: (blob) => ({ ...blob, version: 37, state: withLevers(blob.state) }),
   // 38 lets cells rise without end and brings the builders' priority (spec 09, Cells; #476).
   37: (blob) => ({ ...blob, version: 38, state: withCells(blob.state) }),
+  // 39 brings her raids and the chandlers who lay the wax, and takes out scaffolds and the walls to keep (spec 09, Push back; #479).
+  38: (blob) => ({ ...blob, version: 39, state: withRaids(blob.state) }),
 };
 
 /** The order's choices before version 23, when it was the push. */

@@ -3,7 +3,7 @@ import { advance, advanceTo, bees, returnReport, type GameState, type ReportLine
 import { D, fmt, sub } from './num';
 import { acted, habited } from './cadence.test-helper';
 import { kinds } from './report';
-import { army, trained } from './ground.test-helper';
+import { army, raised, trained } from './ground.test-helper';
 import { saved } from './saved.test-helper';
 
 /**
@@ -14,9 +14,9 @@ import { saved } from './saved.test-helper';
 
 const MIN = 60_000;
 
-/** A new game on Lilith (seed 0) with an armoury and its 5 soldiers, its hour-long focus session played and ended: she sends husks, the hive takes cells and walls them. */
+/** A new game on Lilith (seed 0) with an armoury and its 5 soldiers and a chandlery, its hour-long focus session played and ended: she sends raids, the hive takes cells and its chandlers wall them. */
 function hourOnLilith(): GameState {
-  return acted(advanceTo(acted(army(habited(), 5), { type: 'beginFocus', habit: 'h1', minutes: 60, at: 0 }), 60 * MIN), { type: 'endFocus', at: 60 * MIN });
+  return acted(advanceTo(acted(raised(army(habited(), 5), { chandlery: 1 }), { type: 'beginFocus', habit: 'h1', minutes: 60, at: 0 }), 60 * MIN), { type: 'endFocus', at: 60 * MIN });
 }
 
 /** The report's line of `kind`, or undefined. */
@@ -33,8 +33,8 @@ describe('the return report of the tended hive (spec 03, Made exact #348)', () =
     const came = t.husksCame - was.husksCame;
     const died = t.husksDied - was.husksDied;
     expect(died).toBeGreaterThan(0);
-    expect(lineOf(s, 'husks')).toEqual({ kind: 'husks', name: 'Her husks', value: `${came} came`, detail: `${died} died on the wax` });
-    const honey = sub(t.scaffoldHoney, was.scaffoldHoney);
+    expect(lineOf(s, 'raids')).toEqual({ kind: 'raids', name: 'Her raids', value: `${t.raids - was.raids}`, detail: `${came} husks struck, ${died} died on the wax` });
+    const honey = sub(t.waxHoney, was.waxHoney);
     const made = sub(t.made, was.made);
     const wax = Math.floor(t.waxLaid - was.waxLaid);
     expect(wax).toBeGreaterThan(0);
@@ -52,12 +52,12 @@ function session(state: GameState, minutes: number): GameState {
 
 /**
  * A first 50 minutes saved on Lilith, then an armoury with soldiers and a
- * lodge with builders set by hand, no wall kept and every wall bare, for a
- * 50-minute session: her husks take cells back.
+ * lodge with builders set by hand, no chandlers and every wall bare, for a
+ * 50-minute session: her raids take cells back.
  */
 function bare(): { start: GameState; end: GameState } {
   const s = trained(army(saved(50), 5), { builders: 2 });
-  const start = acted({ ...s, walls: Object.fromEntries(Object.keys(s.walls).map((k) => [k, { wax: 0, scaffolds: 0 }])) }, { type: 'setKeep', keep: 0, at: s.clock! });
+  const start = acted({ ...s, wax: {} }, { type: 'setWant', caste: 'chandlers', want: 0, at: s.clock! });
   return { start, end: session(start, 50) };
 }
 
@@ -65,11 +65,11 @@ function bare(): { start: GameState; end: GameState } {
 const levelsSum = (s: GameState): number => Object.values(s.levels).reduce((n, l) => n + l.level, 0);
 
 describe('readouts equal play (#348)', () => {
-  it('the honey made less the scaffolds’ honey is the honey gained in the hour', () => {
+  it('the honey made less the honey the wax took is the honey gained in the hour', () => {
     const s = hourOnLilith();
     const t = s.hive.tally;
     const was = from(s).tally;
-    const spent = sub(t.scaffoldHoney, was.scaffoldHoney);
+    const spent = sub(t.waxHoney, was.waxHoney);
     expect(sub(sub(t.made, was.made), spent).toNumber()).toBeCloseTo(sub(s.honey, from(s).honey).toNumber(), 6);
   });
 
@@ -86,8 +86,9 @@ describe('readouts equal play (#348)', () => {
     expect(named.reduce((n, [, times]) => n + Number(times ?? 1), 0)).toBe(lost);
     // Each a cell of the map; the hive may have taken it again since.
     for (const [key] of named) expect(end.map.cells[key!]).toBeDefined();
-    const died = Number(value('husks')!.detail!.split(' ')[0]);
-    expect(value('husks')!.value).toBe(`${died + lost} came`);
+    // Every husk that struck died on the wax or took a cell.
+    const [, struck, died] = /^(\d+) husks struck, (\d+) died on the wax$/.exec(value('raids')!.detail!)!;
+    expect(Number(struck)).toBe(Number(died) + lost);
     // The levels the builders raised: what the cells have more of, and what she took off those she took back.
     let [s, taken] = [start, 0];
     while (s.hive.played < end.hive.played) {
@@ -106,6 +107,6 @@ describe('readouts equal play (#348)', () => {
 
 describe('the kinds a line names (#348)', () => {
   it('writes a kind counted more than once with its count', () => {
-    expect(kinds({ heart: 0, nursery: 1, lodge: 0, armoury: 2 })).toBe('nursery · armoury ×2');
+    expect(kinds({ heart: 0, nursery: 1, lodge: 0, armoury: 2, chandlery: 0 })).toBe('nursery · armoury ×2');
   });
 });

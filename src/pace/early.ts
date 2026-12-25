@@ -5,7 +5,7 @@
  * plain player's honey as each attempt begins, before it buys anything: what
  * a player would have to spend before the first session. #352 moved the
  * reading here from 30 credited minutes in (#321): in the tended hive the
- * hive spends its own honey in a session (scaffolds, levels).
+ * hive spends its own honey in a session (wax).
  */
 import { type GameState } from '../engine/engine';
 import { toNumber } from '../engine/num';

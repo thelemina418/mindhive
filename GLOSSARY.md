@@ -588,5 +588,5 @@ _Avoid_: Endless shell, infinite level, New Game+
 
 Spec 09 replaced these, and none goes in new code or copy.
 
-- **Out of the game**, but for the migrations that read old saves. #474: champion, nectary, harrying, kit, talisman, blessing, option, the Queen power Temenos, and the virtues Somnium, Silentium, Ubertas, Claritas, Fortitudo, Largitas, Constantia and Sapientia. #475: the strength kinds (Foragers, Craft, Stingers, Wax processing, Brood as a kind), propolis, site, deployment, build-up order, caste mix and soldiers' share. #476: warmth, a cell's top level, and room on the ground (now places).
-- **Still in the code** until the ticket that takes each out: scaffold, walls to keep, and the Queen powers Fecund, Viaticum and Quickening.
+- **Out of the game**, but for the migrations that read old saves. #474: champion, nectary, harrying, kit, talisman, blessing, option, the Queen power Temenos, and the virtues Somnium, Silentium, Ubertas, Claritas, Fortitudo, Largitas, Constantia and Sapientia. #475: the strength kinds (Foragers, Craft, Stingers, Wax processing, Brood as a kind), propolis, site, deployment, build-up order, caste mix and soldiers' share. #476: warmth, a cell's top level, and room on the ground (now places). #479: scaffold, walls to keep, and wax laid by workers.
+- **Still in the code** until the ticket that takes each out: the Queen powers Fecund, Viaticum and Quickening.

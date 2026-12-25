@@ -150,7 +150,8 @@ function under(state: GameState, key: string, title: string): string[] {
   if (relic !== null) out.push(relic.replace(/^Reliquary/, 'reliquary'));
   if (key !== HEART && cell?.side === 'hive' && hiveFront(state).includes(key)) {
     out.push('on the front');
-    if (frontWalls(state).some((w) => w.key === key && !w.stands)) out.push('falls to the next husk');
+    const w = frontWalls(state).find((f) => f.key === key);
+    if (w?.next) out.push(w.stands ? 'her next raid strikes it' : 'falls to her next raid');
   }
   if (scattered(state)) out.push('beeline scattered');
   // A cell of the beeline reads it (spec 04, The beeline): `beeline · 6 cells · 2 taken · ends at depth 9`.
@@ -208,6 +209,7 @@ function heldFacts(state: GameState, key: string): Row[] {
   out.push({ label: 'Workers', value: against(post?.workers ?? 0, workerPlaces(state.buildings, key)) }, { label: 'Honey', value: `${cellRate(cellHoneyRate(state, key).toNumber())}/s` });
   if (post?.nurses) out.push({ label: 'Nurses', value: fmt(D(post.nurses)) });
   const w = frontWalls(state).find((f) => f.key === key);
+  if (post?.chandlers) out.push({ label: 'Chandlers', value: fmt(D(post.chandlers)) });
   if (w !== undefined) out.push({ label: 'Walls', value: `${w.full}/${w.holds}` });
   return out;
 }
@@ -263,7 +265,7 @@ function second(state: GameState, key: string): Row | null {
     return powers.length === 0 ? null : { label: 'Queen powers', value: powers.map((p) => `${POWER_NAMES[p]} ${queen[p]}`).join(' · ') };
   }
   const a = key === heartOf(shellOf(state)) ? alarmReadout(state) : null;
-  if (a !== null) return { label: 'Alarm', value: `${a.alarm} · a husk every ${Math.ceil(a.every)} s · takes ${a.takes} wax` };
+  if (a !== null) return { label: 'Alarm', value: `${a.alarm} · ${a.size === 1 ? 'a husk' : `${a.size} husks`} every ${Math.ceil(a.every)} s · each takes ${fmt(D(a.takes))} wax` };
   if (strikes(state)[key] === undefined) return null;
   const struck = strikePlanOf(state).front.find((c) => c.key === key);
   return struck ? { label: 'Edges', value: struck.edges.map((e) => against(e.soldiers, e.places, ' of ')).join(' · ') } : null;

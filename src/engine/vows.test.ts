@@ -186,7 +186,7 @@ describe('what each vow does to the glance (spec 06, Vows)', () => {
     expect(recovered(leftAt({ adamant: 3 }, { adamant: 2 })) / recovered(leftUnder())).toBeCloseTo(3.375, 9);
   });
 
-  it('Vigil: her alarm starts 3 steps higher a level, so her husks come sooner and take more wax, and scaffolds cost more', () => {
+  it('Vigil: her alarm starts 3 steps higher a level, so her raids come sooner, and a husk takes more wax', () => {
     const plain = leftUnder();
     expect(alarm(plain)).toBe(0);
     expect(alarm(leftUnder('vigil'))).toBe(3);

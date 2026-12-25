@@ -83,8 +83,8 @@ describe('bees counted like change (spec 02, Bees)', () => {
     // Every caste at a cell, each at the count with the most marks, at every size of hive a number holds exactly.
     for (let e = 2; e <= 15; e++) {
       const n = 10 ** e - 1;
-      const wants = stack('1,0', { worker: n, builder: n, soldier: n, nurse: n }, false);
-      expect(wants.length, `${n}`).toBeLessThanOrEqual(4 * 14);
+      const wants = stack('1,0', { worker: n, builder: n, soldier: n, nurse: n, chandler: n }, false);
+      expect(wants.length, `${n}`).toBeLessThanOrEqual(5 * 14);
       // Its largest mark is of the count's own size, so a hive ten times larger never looks the same.
       expect(Math.max(...wants.map((w) => w.tier)), `${n}`).toBeCloseTo(5 * 10 ** (e - 1), -(e - 3));
     }

@@ -220,10 +220,9 @@ describe('the map’s marks in the Grimoire (ADR 0024; #371)', () => {
   const everything = (): GameState => {
     const s = advanceTo(initialState(5, 'lilith'), 0);
     const met: GameState = {
-      ...raised(s, { nursery: 1, armoury: 1 }),
+      ...raised(s, { nursery: 1, armoury: 1, chandlery: 1 }),
       ladder: { ...s.ladder, defeats: [{ shell: 'propylaia', vows: {}, credited: 0 }] },
       planetTime: { Venus: 5400 },
-      
       grimoire: { seen: [], flagged: ['Deposit', 'Beeline'] },
     };
     return met;
@@ -242,12 +241,13 @@ describe('the map’s marks in the Grimoire (ADR 0024; #371)', () => {
     ['the Heart', '.heart', 'Heart'],
     ['a bee hatching', '.hatching .grown', 'Heart'],
     ['a cell’s level', '.pip', 'Cell'],
-    ['a wall, one it could hold and a scaffold', '.walls .room', 'Wax'],
-    ['a scaffold being filled', '.walls .scaffold', 'Wax'],
-    ['her bite', '.bite', 'Husk'],
+    ['a wall the cell could hold', '.walls .room', 'Wax'],
+    ['a wall being laid', '.walls .laying', 'Wax'],
+    ['a cell her next raid strikes', '.bite:not(.falls)', 'Raid'],
+    ['a cell that falls to her next raid', '.bite.falls', 'Raid'],
     ['a husk', '.husk .dart', 'Husk'],
-    ['her alarm', '.alarm', 'Husk'],
-    ['the time to her next husk', '.number.due', 'Husk'],
+    ['her alarm', '.alarm', 'Raid'],
+    ['the time to her next raid', '.number.due', 'Raid'],
     ['a deposit', '.drop', 'Deposit'],
     ['malphas', '.demon.malphas', 'Demon'],
     ['bael', '.demon.bael', 'Demon'],
@@ -257,6 +257,7 @@ describe('the map’s marks in the Grimoire (ADR 0024; #371)', () => {
     ['the time left', '.number.falls', 'Front'],
     ['soldiers striking against how many may', '.edge .number', 'Front'],
     ['a builder', '.bee.builder', 'Caste'],
+    ['a chandler', '.bee.chandler', 'Chandlery'],
     ['a soldier', ':not(.line) > .bee.soldier', 'Caste'],
     ['soldiers in a line at an edge', '.line > .bee.soldier', 'Front'],
     ['the strike of the cell pointed at', '.arrows .arrow', 'Front'],
@@ -267,7 +268,7 @@ describe('the map’s marks in the Grimoire (ADR 0024; #371)', () => {
     ['pointed at', '.pencil', 'The map'],
     ['selected', '.picked', 'The map'],
     ['her heart taken', '.shell-heart.fallen', 'Shell'],
-    ...(['nursery', 'lodge', 'armoury'] as const).map((kind) => [`the ${kind}`, `.building.${kind}:not(.lost)`, kind[0]!.toUpperCase() + kind.slice(1)] as const),
+    ...(['nursery', 'lodge', 'armoury', 'chandlery'] as const).map((kind) => [`the ${kind}`, `.building.${kind}:not(.lost)`, kind[0]!.toUpperCase() + kind.slice(1)] as const),
     ['a deposit’s comb', '.building.comb:not(.lost)', 'Comb'],
     ['a comb on her ground', '.building.comb.lost', 'Comb'],
   ];
@@ -288,7 +289,7 @@ describe('the map’s marks in the Grimoire (ADR 0024; #371)', () => {
     expect([...on('Comb').querySelectorAll('.building[data-full]')].map((b) => b.querySelectorAll('.full').length)).toEqual([2, 2, 2, 2, 3, 2]);
     expect(on('Cell').querySelectorAll('.pip')).toHaveLength(3 + 3 + 3 + 2 + 1);
     expect(on('Deposit').querySelectorAll('.drop')).toHaveLength(2 + 3);
-    expect(on('Husk').querySelectorAll('.alarm .tick.reached').length).toBeGreaterThan(0);
+    expect(on('Raid').querySelectorAll('.alarm .tick.reached').length).toBeGreaterThan(0);
     // Her ground by depth, and each named shell's own sigil in her own hue, on her page.
     expect(on('Shell').querySelectorAll('.ground.mass')).toHaveLength(3);
     expect(on('Lilith').querySelector<HTMLElement>('[style*="--shell"] .shell-heart')).not.toBeNull();

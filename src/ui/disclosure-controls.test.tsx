@@ -66,10 +66,11 @@ describe('nothing of wax on Propylaia (philosophy, Disclosure; #346)', () => {
     expect(waxOnScreen(p, [HEART, '1,0', '2,0'])).toEqual([]);
   });
 
-  it('shows them on Lilith, the first shell whose heart sends husks', () => {
+  it('shows them on Lilith, the first shell whose heart sends raids', () => {
     const p = onShell('lilith');
     const words = waxOnScreen(p, []).map((w) => w.toLowerCase());
-    expect(p.root.querySelector('[aria-label="Front"] .mark-row.walls')).not.toBeNull();
+    expect(p.root.querySelector('[aria-label="Front"] .alarm-row')).not.toBeNull();
+    expect(p.root.querySelector('[data-building="chandlery"]')).not.toBeNull();
     expect(words).toEqual(expect.arrayContaining(['wax', 'alarm']));
   });
 });

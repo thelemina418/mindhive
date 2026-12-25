@@ -5,7 +5,7 @@ import { createSaveStore } from './store';
 import { decode, encode } from './codec';
 import { SAVE_VERSION } from './migrations';
 import { importBuilt } from './built-import';
-import { HEART, initialState, permits, apply, showsBeganAgain, beganAgainLines, type GameState } from '../engine/engine';
+import { initialState, permits, apply, showsBeganAgain, beganAgainLines, type GameState } from '../engine/engine';
 import { D } from '../engine/num';
 import { BUILT_V30, fakeStorage, KEY } from './store.test-helper';
 
@@ -67,13 +67,12 @@ describe('version 19 of the save: the tended hive (#350)', () => {
 
   it('begins it again as the swarm would: the Queen’s brood and honey, a new attempt’s orders with the push kept, as the aim', () => {
     const loaded = load(MID);
-    // Fecund 1: 12 starting bees ×1.5 is 18, 160 honey and no starting honey bought.
-    expect(loaded.hive.brood).toBe(18);
-    expect(loaded.honey).toEqual(D(160));
+    // Fecund 1: Lilith's 36 starting bees ×1.5 is 54, her 540 honey and no starting honey bought.
+    expect(loaded.hive.brood).toBe(54);
+    expect(loaded.honey).toEqual(D(540));
     expect(loaded.orders).toEqual({ ...initialState().orders, aim: 'heart' });
-    // Lilith sends husks: the Heart's ring walled full, her first husk due.
-    expect(loaded.walls['1,0']).toEqual({ wax: 300, scaffolds: 3 });
-    expect(loaded.walls[HEART]).toBeUndefined();
+    // Lilith sends raids, and none strikes the first ground: no wax on it, none on their way.
+    expect(loaded.wax).toEqual({});
     expect(loaded.husks.flying).toEqual([]);
   });
 

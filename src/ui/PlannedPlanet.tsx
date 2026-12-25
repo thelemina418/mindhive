@@ -15,7 +15,7 @@
  * A planet whose building the hive can't raise yet says that its free levels
  * wait. Pure but for what the engine reads.
  */
-import { buildingOf, leverReadout, levelProgress, PLANET_SYMBOL, type GameState, type Planet } from '../engine/engine';
+import { buildingOf, buildingsHere, leverReadout, levelProgress, PLANET_SYMBOL, type GameState, type Planet } from '../engine/engine';
 import { capitalise, levelWords } from './words';
 import { PLANET_LINES } from './planetLines';
 
@@ -43,7 +43,8 @@ function strengthens(state: GameState, planet: Planet, habit: boolean): string {
 
 export function PlannedPlanet({ state, planet, habit, minutes }: PlannedPlanetProps) {
   const { level, hours: done, next, share } = levelProgress(state, planet);
-  const kind = buildingOf(planet);
+  // Its building, where the hive may raise it: the Chandlery waits for a shell that sends raids.
+  const kind = buildingsHere(state).find((k) => k === buildingOf(planet)) ?? null;
   const line = PLANET_LINES[planet];
   // `share` is of the way from this level to the next: the bar's whole is that way.
   const whole = (next - done) / (1 - share);

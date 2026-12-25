@@ -3,14 +3,14 @@
  * the brood makes, their castes, where the workers are posted and the honey
  * they make. Pure.
  */
-import { D, mul, type Num } from './num';
+import { add, D, mul, type Num } from './num';
 import { depthOf, HEART, type Cell } from './map';
 import { shellOf, type Shell } from './shells';
 import { beelineInEffect } from './beeline';
 import { byKey, shellRecovery } from './front';
 import { strikePlan, struckIn, type StrikePlan } from './strike';
 import { workingNow, type Workings } from './levers';
-import { byWax, layersIn, layersOn, type Laying } from './husks';
+import { alarmOf, huskTakes, laid, layingOn, raidsOf, struckable, waxPrice, type Laid, type Laying } from './husks';
 import { atWork, bees } from './training';
 import { workerPlaces } from './places';
 import { combHoney, combIn } from './comb-levels';
@@ -20,16 +20,17 @@ import { quickening } from './queen';
 import { achievementFactor, type DeedsOf } from './achievements';
 import { harvesting, type Harvesting } from './rates';
 import { TUNING } from './tuning';
-import { robbedBy, type Woken } from './demon-rules';
+import { robbedBy, thinnedBy, wallsHeld, type Woken } from './demon-rules';
+import { regnumReach } from './regnum';
 import { vowBrood } from './vows';
 import type { Buildings, Combs, GameState, Queen, Vows } from './state';
 
 export type { Bees } from './training';
 
-/** Bees posted on one cell, those crowding it among them: workers harvesting there, workers laying wax there (`layers`), builders raising it, soldiers striking from it or waiting (at the Heart), and (at the Heart only) the nurses. */
+/** Bees posted on one cell, those crowding it among them: workers harvesting there, builders raising it, chandlers laying wax on it or idle (at the Heart), soldiers striking from it or waiting (at the Heart), and (at the Heart only) the nurses. */
 export interface Post {
   readonly workers: number;
-  readonly layers: number;
+  readonly chandlers: number;
   readonly builders: number;
   readonly soldiers: number;
   readonly nurses: number;
@@ -154,9 +155,9 @@ function shared(n: number, weights: readonly number[]): number[] {
 }
 
 /**
- * Each cell's posted bees, whole: workers laying wax on the cells they lay
- * on (`layingNow`), then workers in their places and crowding the richest
- * cells (`workersOn`); builders on the cells they raise, those crowding
+ * Each cell's posted bees, whole: chandlers on the cells they lay wax on
+ * (`layingNow`), those with none to lay at the Heart; workers in their
+ * places and crowding the richest cells (`workersOn`); builders on the cells they raise, those crowding
  * among them (`builderPosts`), any of a stopped lodge at the Heart; nurses at
  * the Heart; soldiers on the held cells they strike across each edge from,
  * and soldiers with nothing to strike at the Heart. Cells with no one posted
@@ -164,9 +165,12 @@ function shared(n: number, weights: readonly number[]): number[] {
  */
 export function posts(state: GameState): Readonly<Record<string, Post>> {
   const out: Record<string, Post> = {};
-  const post = (key: string): Post => out[key] ?? { workers: 0, layers: 0, builders: 0, soldiers: 0, nurses: 0 };
-  const { builders, soldiers, nurses } = bees(state);
-  for (const { key, layers } of layingNow(state)) out[key] = { ...post(key), layers };
+  const post = (key: string): Post => out[key] ?? { workers: 0, chandlers: 0, builders: 0, soldiers: 0, nurses: 0 };
+  const { builders, soldiers, nurses, chandlers } = bees(state);
+  const laying = layingNow(state);
+  for (const { key, chandlers: n } of laying) out[key] = { ...post(key), chandlers: n };
+  const resting = chandlers - laying.reduce((n, l) => n + l.chandlers, 0);
+  if (resting > 0) out[HEART] = { ...post(HEART), chandlers: resting };
   const working = workersNow(state);
   const crowd = shared(working.reduce((n, w) => n + w.crowd, 0), working.map((w) => w.crowd));
   working.forEach(({ key, full }, i) => (out[key] = { ...post(key), workers: full + crowd[i]! }));
@@ -197,19 +201,33 @@ export function buildersNow(state: GameState): BuilderPost[] {
   return builderPosts(shell, cells, state.levels, priorityCells(shell, cells, state.buildings, state.orders.priority), working(state, works).builders, works.lodge.each);
 }
 
-/** Where the hive's workers lay wax now (spec 02, The tended hive, Push back, Laying), before any makes honey: none on a shell that sends no husks. */
+/** Her alarm now, or null where none of her raids come (`raidsOf`). */
+const roused = (state: GameState): number | null => (raidsOf(state) === null ? null : alarmOf(shellOf(state), state.map.cells, state.vows, regnumReach(shellOf(state), state.regnum)));
+
+/** Where the hive's chandlers lay wax now (`layingOn`), and how much a second: none where none of her raids come, and none where every wall stands. */
 export function layingNow(state: GameState): Laying[] {
   const shell = shellOf(state);
-  if (shell.husks === null) return [];
-  return layersOn(byWax(shell, state.map.cells, state.walls), state.walls, bees(state).workers);
+  const { cells } = state.map;
+  const now = roused(state);
+  if (now === null) return [];
+  const works = workingNow(state);
+  const takes = huskTakes(shell.raids!, now);
+  const thinned = thinnedBy(shell, cells);
+  return layingOn(shell, struckable(shell, cells), state.wax, working(state, works).chandlers, {
+    most: (key) => wallsHeld(thinned, key) * takes,
+    counted: countedOn(shell, cells, state.levels),
+    each: works.chandlery.each * achievementFactor(state, 'wax'),
+  });
 }
 
-/** The workers making honey now, those laying wax left out, cell by cell. */
-export const workersNow = (state: GameState): AtWork[] => workersOn(harvestOrderOf(state), bees(state).workers - layersIn(layingNow(state)));
+/** The next second's laying (`laid`): the wax its chandlers lay and the honey it costs, as far as the honey in hand and the second's own cover it. */
+export const waxNow = (state: GameState): Laid => laid(state.wax, layingNow(state), waxPrice(roused(state) ?? 0), add(state.honey, honeyRate(state)));
 
-/** The honey per second the hive's posted workers make now: those laying wax make none. */
-export const honeyRate = (state: GameState): Num =>
-  D(harvestRate(harvestOrderOf(state), bees(state).workers - layersIn(layingNow(state)), workingNow(state).heart.each));
+/** The workers making honey now, cell by cell. */
+export const workersNow = (state: GameState): AtWork[] => workersOn(harvestOrderOf(state), bees(state).workers);
+
+/** The honey per second the hive's posted workers make now, before any goes to wax. */
+export const honeyRate = (state: GameState): Num => D(harvestRate(harvestOrderOf(state), bees(state).workers, workingNow(state).heart.each));
 
 /** The honey per second one cell's posted workers make. */
 export function cellHoneyRate(state: GameState, key: string): Num {

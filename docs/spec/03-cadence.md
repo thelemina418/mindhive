@@ -3,7 +3,7 @@
 > **The deeper hive** ([spec 09](09-the-deeper-hive.md), 2026-12-24). Where the two differ, spec 09 wins.
 >
 > - **Still stands**: all of it but these.
-> - **Changed by spec 09**: the session planner shows the habit's planet; the return report's lines follow what the hive now does (raids, wax, pollen, cells risen), and no line names a scaffold. #475 took out the lines for building levels, honey waited for and deployments, and `Bees` names what was trained. #477 took out the scaffolds' line: what wax cost is on the wax's own. Raids' lines come with #479 and pollen's with #485.
+> - **Changed by spec 09**: the session planner shows the habit's planet; the return report's lines follow what the hive now does (raids, wax, pollen, cells risen), and no line names a scaffold. #475 took out the lines for building levels, honey waited for and deployments, and `Bees` names what was trained. #477 took out the scaffolds' line: what wax cost is on the wax's own. #479 put raids in the place of husks and of walls emptied. Pollen's line comes with #485.
 
 Put the simulation under the cadence. The hive plays itself out only in focus sessions and breathers, and is frozen in tending. The return report becomes the screen the player comes back for. Habits, the Almanac, the Grimoire and the Opening come back from the game as built, reworded for the rewrite. At the end of this chunk the game is a full day of play against Lilith, with nothing yet to decide in tending but the next session's plan.
 
@@ -78,16 +78,15 @@ Every line is a readout, `name · value · detail`, and is left out when it has 
 | Bees | `Bees · +12 · 24 · trained 2 builders, 3 soldiers` | bees hatched, the total now, and the workers trained into each caste (#475) |
 | Cells | `Cells · +5 · levels raised` | levels builders added to held cells (#477 renamed it) |
 | Buildings stopped | `Buildings stopped · 1 · armoury` | buildings whose cell she took (#475) |
-| Wax laid | `Wax laid · 2 086 · 779 honey · 15% of the honey made` | whole wax laid, the honey it took, and its share of the honey made (left out when none was made). #477 put the scaffolds' own line into it |
-| Her husks | `Her husks · 15 came · 14 died on the wax` | husks that struck a cell of the front, and those whose cell had the wax |
-| Walls emptied | `Walls emptied · 16 · by her husks` | walls a husk left empty, those of a cell it took included |
+| Wax laid | `Wax laid · 2 086 · 779 honey · 15% of the honey made` | whole wax laid, the honey it took, and its share of the honey made (left out when none was made). |
+| Her raids | `Her raids · 10 · 17 husks struck, 17 died on the wax` | the raids sent, the husks of them that struck a cell of the front, and those whose cell had the wax (#479) |
 | Distance | `Lilith · 7 cells to her heart · was 9` | as before |
 | Stalled | `Stalled · 22 min · at depth 7` | as before |
 | Planet levels | `☉ Sun · level 3` | as before |
 | Breather banked | `Breather banked · 10 min` | last |
 
 - Minutes are whole, rounded, in the report's own time: credited time for focus, real time for a breather. A line under half a minute is left out.
-- The cells lost to her husks are drawn heavier, as the wax section draws a cell that falls to the next husk.
+- The cells lost to her husks are drawn heavier, in ink: ground lost is said plainly, not as a warning (#479).
 - A report kept by a version 19 save, from before the tally, counts from the load (`MIGRATIONS[19]`); older saves keep no report's start (#350).
 
 ## Breather

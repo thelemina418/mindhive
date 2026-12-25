@@ -7,7 +7,8 @@
  *                 the training queue, and the next level's button with its
  *                 price in honey. Small under them, what its caste makes in
  *                 all, now and with the next level once the bees it names are
- *                 trained, and the room the level adds.
+ *                 trained, and the room the level adds. The Chandlery's has
+ *                 one line more: the honey a second its wax takes now.
  *   Its caste     the panel's row grammar (`MarkRow`): its mark and name, a
  *                 bar of its count against its room, its count, and what is
  *                 wanted of it: `All`, or a number behind it, stepped by a
@@ -31,7 +32,7 @@
  */
 import { groundPlaces, leverReadout, permits, PLANET_SYMBOL, priorityReadout, PRIORITIES, queuedAt, waitsFor, type Action, type Caste, type GameState, type Intent, type LeverReadout, type Priority, type TrainedCaste, type Want } from '../engine/engine';
 import { D, fmt, type Num } from '../engine/num';
-import { figures } from './figures';
+import { figure, figures } from './figures';
 import { HoneyMark, KindMark } from './buildArt';
 import { CasteMark, type Mark } from './CasteMark';
 import { Bar, inSession, MarkRow, share, StandIn, Steps, Tag } from './MarkRow';
@@ -46,7 +47,7 @@ export interface BuildingsProps {
   now: () => number;
 }
 
-const CASTE_MARK: Readonly<Record<Caste, Mark>> = { workers: 'worker', nurses: 'nurse', builders: 'builder', soldiers: 'soldier' };
+const CASTE_MARK: Readonly<Record<Caste, Mark>> = { workers: 'worker', nurses: 'nurse', builders: 'builder', soldiers: 'soldier', chandlers: 'chandler' };
 
 export function Buildings({ state: s, dispatch, now }: BuildingsProps) {
   const send = sender(s, dispatch, now);
@@ -65,9 +66,11 @@ export function Buildings({ state: s, dispatch, now }: BuildingsProps) {
 /**
  * What a building's caste makes in all, now and with the next level once its
  * bees are trained: `strike 5.4/s → 7.05 with 6`, the number with those there
- * are now left out. A strike the front would hold against says that instead.
+ * are now left out. A strike the front would hold against says that instead,
+ * and so do chandlers with nothing to lay.
  */
-export function makesLine({ makes, unit, now, next, staff, bees: there, kind }: LeverReadout): string {
+export function makesLine({ makes, unit, now, next, staff, bees: there, kind, idle }: LeverReadout): string {
+  if (idle !== null) return idle === 'full' ? 'every wall stands' : 'walls the front · no cell to wall yet';
   const [a, b] = figures(now, next);
   const manned = staff > there ? ` with ${fmt(D(staff))}` : '';
   if (kind === 'armoury' && staff > 0 && next === 0) return `${makes} ${a}/${unit} · her front holds against ${fmt(D(staff))}`;
@@ -76,6 +79,12 @@ export function makesLine({ makes, unit, now, next, staff, bees: there, kind }: 
 
 /** The room a level adds: `room +1`; null for the Heart, whose workers work the ground. */
 const roomLine = ({ room, nextRoom }: LeverReadout): string | null => (room === null || nextRoom === null ? null : `room +${fmt(D(nextRoom - room))}`);
+
+/** The honey a second the caste's work takes now, the chandlers' alone: `takes 2.4 honey/s`; null while it takes none. */
+export const takesLine = ({ takes }: LeverReadout): string | null => (takes > 0 ? `takes ${figure(takes)} honey/s` : null);
+
+/** How many chandlers `All` is, where the front has work for fewer than there is room for: `all is 6 now`; null where all is the room. */
+export const allLine = ({ all, room }: LeverReadout): string | null => (all === null || room === null || all >= room ? null : `all is ${fmt(D(all))} now`);
 
 const honey = (price: Num) => `${fmt(price)} honey`;
 
@@ -100,6 +109,7 @@ function Lever({ s, r, send }: { s: GameState; r: LeverReadout; send: (intent: I
   const raise: Intent = { type: 'raise', building: r.kind };
   const trained = r.caste === 'workers' ? null : r.caste;
   const room = roomLine(r);
+  const takes = takesLine(r);
   return (
     <li class="lever" data-building={r.kind} data-stopped={r.stopped || undefined} {...ring(`building:${r.kind}`)}>
       <div class="lever-row">
@@ -134,6 +144,13 @@ function Lever({ s, r, send }: { s: GameState; r: LeverReadout; send: (intent: I
         <span class="makes">{r.stopped ? 'stopped · she holds its cell' : <Emphasised line={makesLine(r)} />}</span>
         {!r.stopped && room !== null && <span class="room">{room}</span>}
       </p>
+      {r.kind === 'chandlery' && (
+        <p class="lever-gains lever-takes">
+          <span class="planet" />
+          <span class="makes">{takes ?? 'takes no honey now'}</span>
+          {allLine(r) !== null && <span class="room">{allLine(r)}</span>}
+        </p>
+      )}
       {trained === null ? <Workers s={s} r={r} /> : <Trained s={s} r={r} caste={trained} send={send} />}
       {trained === 'builders' && <PriorityRow s={s} send={send} />}
     </li>
@@ -226,15 +243,15 @@ function PriorityRow({ s, send }: { s: GameState; send: (intent: Intent) => void
 function Trained({ s, r, caste, send }: { s: GameState; r: LeverReadout; caste: TrainedCaste; send: (intent: Intent) => void }) {
   const room = r.room!;
   const want = r.want!;
-  const wanted = want === 'all' ? room : Math.min(want, room);
+  const wanted = r.wanted!;
   const name = capitalise(caste);
   const ask = (n: Want): Intent => ({ type: 'setWant', caste, want: n });
-  // Off `All`, the number starts at all the room there is now.
-  const all = ask(want === 'all' ? room : 'all');
+  // Off `All`, the number starts at what all of them are now.
+  const all = ask(want === 'all' ? r.all! : 'all');
   const onTick = (e: Event) => {
     const at = Number((e.currentTarget as HTMLInputElement).value);
-    // The tick's last place is all the room, which follows the room as it grows.
-    const to = ask(at >= room ? 'all' : at);
+    // The tick's last place is all the room, which follows the room as it grows. Where `all` is fewer than that, it is the number.
+    const to = ask(at >= room && r.all === room ? 'all' : at);
     if (permits(s, to) === true) send(to);
   };
   const words = want === 'all' ? 'All' : fmt(D(want));
@@ -245,7 +262,7 @@ function Trained({ s, r, caste, send }: { s: GameState; r: LeverReadout; caste: 
       mark={<CasteMark mark={CASTE_MARK[caste]} />}
       name={name}
       tag={
-        <Tag s={s} label={`All the ${caste} there is room for`} on={want === 'all'} reads disabled={permits(s, all) !== true || (want === 'all' && room === 0)} onClick={() => send(all)}>
+        <Tag s={s} label={caste === 'chandlers' ? 'All the chandlers the front has work for' : `All the ${caste} there is room for`} on={want === 'all'} reads disabled={permits(s, all) !== true || (want === 'all' && room === 0)} onClick={() => send(all)}>
           {words}
         </Tag>
       }

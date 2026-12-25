@@ -47,9 +47,9 @@ describe('combs in the save (spec 04, Combs)', () => {
     const text = store.exportText(state);
     expect(JSON.parse(text).version).toBe(SAVE_VERSION);
     expect(store.importText(text)).toEqual({ ok: true, state });
-    // Lost, set by hand, with its walls gone with it: the comb stays.
-    const { '1,0': _, ...walls } = state.walls;
-    const lost = { ...state, walls, map: { ...state.map, cells: { ...state.map.cells, '1,0': { ...state.map.cells['1,0']!, side: 'shell' as const } } } };
+    // Lost, set by hand, with its wax gone with it: the comb stays.
+    const { '1,0': _, ...wax } = state.wax;
+    const lost = { ...state, wax, map: { ...state.map, cells: { ...state.map.cells, '1,0': { ...state.map.cells['1,0']!, side: 'shell' as const } } } };
     expect(store.importText(store.exportText(lost))).toEqual({ ok: true, state: lost });
     const now = (combs: object): string => JSON.stringify({ format: 'hive', version: SAVE_VERSION, revision: 1, savedAt: 0, state: encode({ ...state, combs }) });
     // A comb on plain ground a save already held is kept (#474).

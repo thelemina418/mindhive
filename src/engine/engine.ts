@@ -17,9 +17,8 @@ import { setPriority } from './builders';
 import { setQueue, setWant } from './training';
 import { setBeeline } from './beeline';
 import { moveBuilding, raise } from './buildings';
-import { setKeep } from './walls';
 import { raiseComb } from './combs';
-export { alarm, alarmTop, alarmReadout, frontWalls, keepReadout, mayKeep, scaffoldNow, showsWalls, wallsCapNow, type AlarmReadout, type FrontWalls } from './walls';
+export { alarm, alarmTop, alarmReadout, frontWalls, showsWalls, type AlarmReadout, type AlarmStep, type FrontWalls } from './walls';
 export { DISCLOSED, disclosedNow, HEKATE_LINES, HEKATE_TOPICS, hekateLines, type Disclosed, type HekateLine, type HekateTable, type HekateTopic } from './disclosure';
 import { scout, swarm } from './swarm';
 import { buyPower } from './queen';
@@ -37,10 +36,10 @@ export { groundOf, isShellId, LAST_NAMED, ladderTo, PROPYLAIA_ID, PROPYLAIA_PLAC
 export { toSeed } from './rng';
 export { aimReadout } from './orders';
 export { aimInEffect, beelineGoesOn, beelineInEffect, beelineNext, beelineReadout, beelineStart, isChain, mayBeeline, nextOf, scattered, shortestBeeline, showsBeeline } from './beeline';
-export { freeCell, mayMove, mayRaise, mayStand } from './buildings';
+export { buildingsHere, freeCell, mayMove, mayRaise, mayStand } from './buildings';
 export { buildingOf, buildingOn, leverOf, levelPrice, planetOf, stopped, trainerOf, workingNow, type Working, type Workings } from './levers';
 export { leverReadout, withNext, type LeverReadout, type Per } from './lever-readout';
-export { bees, buildersNow, cellHoneyRate, harvestOrderOf, hatchingNow, honeyRate, layingNow, nursedNow, posts, shellRecoveryOn, strikePerSoldier, strikePlanOf, strikes, workersNow, type Bees, type Post } from './hive';
+export { bees, buildersNow, cellHoneyRate, harvestOrderOf, hatchingNow, honeyRate, layingNow, nursedNow, posts, shellRecoveryOn, strikePerSoldier, strikePlanOf, strikes, waxNow, workersNow, type Bees, type Post } from './hive';
 export { atWork, castesOf, mayQueue, mayWant, queuedAt, spareWorkers, trainable, wantedOf, wholeBees } from './training';
 export { edgesOf, frontPlaces, groundPlaces, workerPlaces, worksAs } from './places';
 export { nextBee, type NextBee } from './next-bee';
@@ -52,13 +51,13 @@ export { builderPosts, mayPrioritise, priorityCells, priorityReadout, type Build
 export { byKey, fallen, fallsIn, front, frontWord, hiveFront, hiveFrontOf, notches, shellRecovery, type FrontWord } from './front';
 export { strikeOrder, strikePlan, struckIn, type Sights, type Edge, type FrontStrike, type StrikePlan } from './strike';
 export { edgePlaces, demonAt, demonsOf, demonSites, demonsFilled, buerOf, type DemonKind, type DemonSite } from './demons';
-export { REACHING, halvedBy, thinnedBy, robbedBy, thrownBy, sendersOf, wallsCapOn, type Sender } from './demon-rules';
+export { REACHING, halvedBy, thinnedBy, robbedBy, thrownBy, sendersOf, wallsHeld, type Sender } from './demon-rules';
 export { demonReading, demonReadings, type DemonReading } from './demon-readouts';
 export { permits, waitsFor, type Intent, type Permit, type Wait } from './permits';
 export { almanac, almanacNow, dayView, type Almanac, type AlmanacDay, type AlmanacHabit, type AlmanacRow, type AlmanacStats, type DayBlock, type DayView, type LocalDay } from './almanac';
 export { levelOf, levelProgress, levelThreshold, planetLevel, planetReadout, showsPlanets, type LevelProgress, type PlanetReadout } from './levels';
 export { breatherRate, huskPace } from './rates';
-export { begunWithRegnum, regnumLine, regnumMilestone, regnumRank } from './regnum';
+export { begunWithRegnum, regnumReach, regnumLine, regnumMilestone, regnumRank } from './regnum';
 export { ACHIEVEMENT_NAME, achievementFactor, achievementReadout, achievementsHeld, type AchievementId, type AchievementReadout, type AchievementRow, type Rate } from './achievements';
 export { attunablePlanets, attuningTo, isIntention, mayReattune, mayRestore, nameTaken, nextHabitId } from './habits';
 export { bankedFor, elapsedSeconds, pastPlanSeconds, plannedBegin, plannedBreather, plannedEndReached, remainingSeconds, secondsToAnnouncedEnd, sessionBreather } from './focus';
@@ -76,7 +75,7 @@ export { reliquariesNow, reliquariesOf, reliquaryAt, reliquaryCount, reliquaryHo
 export { queenReadout, type PowerReadout } from './queen-readout';
 export { fromNext, OFFERED, POWER_NAMES } from './queen';
 export { isVowId, roman, showsVows, vowAlarm, vowBrood, vowFulfilled, vowLevel, vowLevels, vowOpen, vowReadout, vowsTaken, type VowReadout } from './vows';
-export { alarmOf, byWax, huskEvery, huskTakes, layRate, scaffoldPrice, startToHer, struckWalls, takenWalls, wallsCap, wallsFull, wallsKept, wallsOn, waxPerWorker, type Laying } from './husks';
+export { alarmOf, byWax, huskTakes, raidEvery, raidSize, startToHer, struckable, takenWax, wallsIn, waxOn, waxPrice, type Laying } from './husks';
 export { wholeMinutes } from './minutes';
 export { seeOpening, showsOpening } from './opening';
 export { carriedDeedsOn, carriedLines, carriedOn, carriedReadout, seeCarried, showsCarried, type CarriedPlate } from './carried';
@@ -157,8 +156,6 @@ export function apply(state: GameState, action: Action): GameState {
       return moveBuilding(state, action.building, action.to);
     case 'raiseComb':
       return raiseComb(state, action.cell);
-    case 'setKeep':
-      return setKeep(state, action.keep);
     case 'swarm':
       return swarm(state);
     case 'scout':

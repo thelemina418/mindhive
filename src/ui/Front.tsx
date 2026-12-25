@@ -12,22 +12,21 @@
  *          (`… · Beeline · 6 cells · 2 taken · ends at depth 9`), and
  *          its readout stands in the map's line (`ShellMap`).
  *          Pointing at a choice rings the cells it would rank first.
- *   Walls  on a shell that sends husks (`wax`): a bar of the walls kept
- *          against what a cell can hold, its −/+ steps, and `every`.
- *   Alarm  its number, with her next husk and the wax it takes small
- *          beside it.
+ *   Alarm  on a shell that sends raids (`wax`): its number, with her next
+ *          raid small beside it: when it comes, its husks and the wax each
+ *          takes. Pointing at it rings the cells it would strike.
  *
  * A cell's own walls and wax are that cell's reading, in the Inspector
  * (`wallsRow`). Every control asks `permits`. While a focus session or a
  * breather runs the controls are gone and their room kept (ADR 0025, Focus
- * keeps the panel; #386): the bars and numbers stay live, the aim in effect
- * is one word where its choices were, and `every` stays as a plain
- * mark while it is on.
+ * keeps the panel; #386): the numbers stay live, and the aim in effect is
+ * one word where its choices were.
  */
-import { aimInEffect, aimReadout, AIMS, alarmReadout, beelineReadout, frontWord, keepReadout, permits, waitsFor, wallsCapNow, type Action, type GameState, type Intent } from '../engine/engine';
+import { aimInEffect, aimReadout, AIMS, alarmReadout, beelineReadout, frontWord, permits, waitsFor, type Action, type GameState, type Intent } from '../engine/engine';
 import { CasteMark } from './CasteMark';
-import { BELL, WALL } from './lineMarks';
-import { Bar, inSession, MarkRow, share, Steps, Tag } from './MarkRow';
+import { D, fmt } from '../engine/num';
+import { BELL } from './lineMarks';
+import { inSession } from './MarkRow';
 import { useRows } from './PanelRows';
 import { Pennant } from './Pennant';
 import { sender } from './send';
@@ -36,7 +35,7 @@ export interface FrontProps {
   state: GameState;
   dispatch: (action: Action) => void;
   now: () => number;
-  /** Whether her alarm and the walls-kept order show: once the page has disclosed them; unnamed, on a shell that sends husks. */
+  /** Whether her alarm shows: once the page has disclosed it; unnamed, on a shell that sends raids. */
   wax?: boolean;
 }
 
@@ -55,7 +54,7 @@ export function Front({ state: s, dispatch, now, wax = alarmReadout(s) !== null 
         </span>
       </h2>
       <AimRow state={s} send={send} />
-      {wax && <Walls state={s} send={send} />}
+      {wax && <Alarm state={s} />}
     </section>
   );
 }
@@ -101,43 +100,22 @@ function AimRow({ state: s, send }: { state: GameState; send: (intent: Intent) =
   );
 }
 
-/** The walls-kept order, and her alarm with her next husk (spec 04, Orders, Walls to keep; #344). */
-function Walls({ state: s, send }: { state: GameState; send: (intent: Intent) => void }) {
+/** Her alarm, with her next raid: when it comes, its husks, and the wax each takes (spec 09, Push back). Pointing at it rings the cells the raid would strike. */
+function Alarm({ state: s }: { state: GameState }) {
+  const ring = useRows();
   const a = alarmReadout(s);
   if (a === null) return null;
-  const k = keepReadout(s);
-  const keep = s.orders.keep;
-  const cap = wallsCapNow();
-  // `every` off, the number kept starts at every wall a cell holds now; on, every wall it ever can.
-  const every: Intent = { type: 'setKeep', keep: keep === 'all' ? cap : 'all' };
-  const kept = keep === 'all' ? cap : keep;
-  const husk = `next husk ${seconds(a.due)} · ${a.takes} wax`;
+  const husks = (n: number) => `${n} ${n === 1 ? 'husk' : 'husks'}`;
+  const wax = (n: number) => `${fmt(D(n))} wax`;
+  const next = `the next step brings ${husks(a.next.size)} every ${seconds(a.next.every)}, ${wax(a.next.takes)} each`;
   return (
-    <>
-      <MarkRow
-        class="walls"
-        row="keep"
-        reads={`${k.name} · ${k.value} · ${k.effect}`}
-        mark={WALL}
-        name="Walls"
-        tag={
-          <Tag s={s} label="Keep every wall a cell can hold" on={keep === 'all'} disabled={permits(s, every) !== true} onClick={() => send(every)}>
-            every
-          </Tag>
-        }
-        bar={<Bar fill={share(kept, cap)} />}
-        count={String(Math.min(kept, cap))}
-        of={`/ ${cap}`}
-        steps={<Steps s={s} send={send} fewer={['Keep fewer walls', { type: 'setKeep', keep: kept - 1 }]} more={['Keep more walls', { type: 'setKeep', keep: kept + 1 }]} />}
-      />
-      <div class="mark-row alarm-row" role="group" aria-label={`Alarm · ${a.alarm} · ${husk}`} data-alarm={a.alarm}>
-        <span class="mark">{BELL}</span>
-        <span class="name">Alarm</span>
-        <span class="husk">{husk}</span>
-        <span class="count">
-          <b>{a.alarm}</b>
-        </span>
-      </div>
-    </>
+    <div class="mark-row alarm-row" role="group" aria-label={`Alarm · ${a.alarm} · next raid in ${seconds(a.due)} · ${husks(a.size)}, ${wax(a.takes)} each · ${next}`} data-alarm={a.alarm} {...ring('alarm')}>
+      <span class="mark">{BELL}</span>
+      <span class="name">Alarm</span>
+      <span class="husk">{`raid ${seconds(a.due)} · ${husks(a.size)}, ${wax(a.takes)}${a.size === 1 ? '' : ' each'}`}</span>
+      <span class="count">
+        <b>{a.alarm}</b>
+      </span>
+    </div>
   );
 }

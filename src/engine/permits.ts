@@ -16,7 +16,6 @@ import { mayPrioritise } from './builders';
 import { mayQueue, mayWant } from './training';
 import { mayBeeline } from './beeline';
 import { mayMove, mayRaise } from './buildings';
-import { mayKeep } from './walls';
 import { mayRaiseComb } from './combs';
 import { mayScout, maySwarm } from './swarm';
 import { mayBuyPower } from './queen';
@@ -96,7 +95,6 @@ const RULES: { readonly [T in Action['type']]: Rule<T> } = {
   raise: { waits: TENDING, legal: (s, a) => mayRaise(s, a.building) },
   moveBuilding: { waits: TENDING, legal: (s, a) => mayMove(s, a.building, a.to) },
   raiseComb: { waits: TENDING, legal: (s, a) => mayRaiseComb(s, a.cell) },
-  setKeep: { waits: TENDING, legal: (s, a) => mayKeep(s, a.keep) },
   // As Begin focus: tending, with the reports answered and closed.
   swarm: { waits: SETTLED, legal: (s) => maySwarm(s) },
   scout: { waits: TENDING, legal: (s, a) => mayScout(s, a.shell) },

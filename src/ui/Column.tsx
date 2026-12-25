@@ -6,11 +6,11 @@
  * deposits with their combs; #477),
  * `Buildings` (spec 09, The panel: a building's levels, its caste, what is
  * wanted of it and its place in the training queue) and `Front` (the aim,
- * with the beeline in it, and her alarm and the walls to keep once she
- * sends husks), each under a rule and a caption; at its foot the
+ * with the beeline in it, and her alarm on a shell
+ * that sends raids), each under a rule and a caption; at its foot the
  * Swarm line, where the next swarm goes, with Swarm once any shell has
  * fallen and the royal jelly beside it once any is held. All four are there
- * from the first screen; the wax rows show once the page has disclosed them
+ * from the first screen; the alarm shows once the page has disclosed them
  * (`disclose`, #346), at the panel's end, so nothing appears twice or moves
  * after (philosophy, Disclosure). No group collapses, and at
  * 1280×800 an ordinary tending needs no scrolling. While a focus session or a breather runs

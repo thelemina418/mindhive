@@ -160,7 +160,7 @@
   stroke-opacity: 1;
 }
 
-/* The hive's walls, inked on the hexagon's sides inside the honey: full thick, a scaffold thin with its wax thick along it, room for one dotted. The thick ink is one path round the corners, mitred where two walls meet (#400). */
+/* The hive's walls, inked on the hexagon's sides inside the honey: whole thick, one being laid thin with its wax thick along it, room for one dotted. The thick ink is one path round the corners, mitred where two walls meet (#400). */
 :is(.map, .map-key) .walls :is(line, path) {
   stroke: var(--on-honey);
   stroke-linecap: butt;
@@ -183,13 +183,17 @@
   stroke-dasharray: 0 1.06;
 }
 
-/* Her bite: a notch out of the cell, the sheet showing through it, outlined in her hue. */
+/* Her bite, on a cell her next raid would strike: a notch out of the cell, the sheet showing through it, outlined in her hue; where no wall stands and the cell would fall, filled with it. */
 :is(.map, .map-key) .bite {
   fill: var(--ground);
   stroke: var(--shell);
   stroke-width: 0.62;
   stroke-linejoin: round;
   stroke-linecap: round;
+}
+
+:is(.map, .map-key) .bite.falls {
+  fill: var(--shell);
 }
 
 /* A struck cell: the hold left outside, the strike inside in honey, a tick where her recovery stands. */
