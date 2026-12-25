@@ -1,26 +1,34 @@
 import { describe, expect, it } from 'vitest';
-import { advanceTo, heartOf, HEART, initialState, shellById, workingNow, type GameState } from '../engine/engine';
+import { advanceTo, alarmReadout, heartOf, HEART, initialState, shellById, workingNow, type GameState } from '../engine/engine';
 import { raised, trained } from '../engine/ground.test-helper';
+import { FRONT, onFront } from '../engine/laying.test-helper';
 import { inspection, inspectorLines } from './inspect';
 
 /**
  * The Inspector's card for the tended hive (#348; a card since #382): a held
  * cell leads with the work toward its next level, then its workers, honey
- * and, on the front, its walls; whether its wax stands her next husk is
- * under its heading; a building is its cell's heading, with what it gives;
+ * and, on the front, its walls; whether her next raid strikes it, and
+ * whether a wall stands the husk, is under its heading; a building is its cell's heading, with what it gives;
  * her heart has her alarm.
  */
 
 const lilith = (): GameState => advanceTo(initialState(0, 'lilith'), 0);
+
+/** Lilith's front held (`onFront`), each cell named with that many walls' wax. */
+const walled = (walls: Record<string, number>): GameState => {
+  const s = onFront();
+  const { takes } = alarmReadout(s)!;
+  return { ...s, wax: Object.fromEntries(Object.entries(walls).map(([key, n]) => [key, n * takes])) };
+};
 
 /** The line of `lines` labelled `label`, or undefined. */
 const rowOf = (lines: readonly string[], label: string): string | undefined => lines.find((l) => l.startsWith(`${label} · `));
 
 describe('the Inspector of the tended hive (#348, #382)', () => {
   it('reads a held cell of the front: its level in its heading, the work to the next as its lead, then workers, honey and walls', () => {
-    // A new game on Lilith: 1,0 beside the Heart, its 3 walls of 100 full; her first husk takes 100, so they stand.
-    const lines = inspectorLines(lilith(), '1,0');
-    expect(lines[0]).toBe('Cell · level 0 · the hive’s · depth 1 · on the front');
+    // Lilith's front held past the Heart's ring, 3,-1 with three walls, each the wax a husk takes.
+    const lines = inspectorLines(walled({ '3,-1': 3 }), '3,-1');
+    expect(lines[0]).toBe('Cell · level 0 · the hive’s · depth 3 · on the front');
     expect(lines.slice(1).map((l) => l.split(' · ')[0])).toEqual(['To level 1', 'Workers', 'Honey', 'Walls']);
     expect(rowOf(lines, 'Walls')).toBe('Walls · 3/3');
   });
@@ -30,18 +38,17 @@ describe('the Inspector of the tended hive (#348, #382)', () => {
     for (const key of Object.keys(s.map.cells)) expect(inspection(s, key).title, key).toMatch(/^(Cell|Heart|Lilith’s heart|Deposit ×\d+|Malphas|Bael|Buer)$/);
   });
 
-  it('says under its heading that a cell of the front whose wax is short of a husk falls to the next', () => {
-    const s0 = lilith();
-    // Its wax emptied by hand to 60: no play leaves a wall part-filled with nothing to lay it.
-    const s = { ...s0, walls: { ...s0.walls, '1,0': { wax: 60, scaffolds: 1 } } };
-    const lines = inspectorLines(s, '1,0');
-    expect(lines[0]).toBe('Cell · level 0 · the hive’s · depth 1 · on the front · falls to the next husk');
-    expect(rowOf(lines, 'Walls')).toBe('Walls · 0/3');
+  it('says under its heading that her next raid strikes a cell of the front, and that one with no whole wall falls to it', () => {
+    const every = Object.fromEntries(FRONT.map((key) => [key, 3]));
+    const short = inspectorLines(walled({ ...every, '3,-1': 0.6 }), '3,-1');
+    expect(short[0]).toBe('Cell · level 0 · the hive’s · depth 3 · on the front · falls to her next raid');
+    expect(rowOf(short, 'Walls')).toBe('Walls · 0/3');
+    expect(inspectorLines(walled({ ...every, '3,-1': 1.6 }), '3,-1')[0]).toBe('Cell · level 0 · the hive’s · depth 3 · on the front · her next raid strikes it');
   });
 
-  it('gives no walls on Propylaia, which sends no husks, nor on the Heart, which no husk strikes', () => {
+  it('gives no walls on Propylaia, which sends no raids, nor on the Heart and the cells beside it, which none strikes', () => {
     expect(rowOf(inspectorLines(advanceTo(initialState(0), 0), '1,0'), 'Walls')).toBeUndefined();
-    expect(rowOf(inspectorLines(lilith(), HEART), 'Walls')).toBeUndefined();
+    for (const key of [HEART, '1,0']) expect(rowOf(inspectorLines(lilith(), key), 'Walls'), key).toBeUndefined();
   });
 
   it('fills the lead’s bar with the work toward the next level, of which there is always one', () => {
@@ -61,10 +68,10 @@ describe('the Inspector of the tended hive (#348, #382)', () => {
   });
 
   it('reads her heart by her name, with her alarm as its second line', () => {
-    // A new game: alarm 0, a husk every 240 s taking 100 wax. What the next step brings is the panel's.
+    // A new game: alarm 0, a husk every 360 s taking 40 wax. What the next step brings is the panel's.
     const lines = inspectorLines(lilith(), heartOf(shellById('lilith')));
     expect(lines[0]).toBe('Lilith’s heart · depth 17');
-    expect(rowOf(lines, 'Alarm')).toBe('Alarm · 0 · a husk every 240 s · takes 100 wax');
+    expect(rowOf(lines, 'Alarm')).toBe('Alarm · 0 · a husk every 360 s · each takes 40 wax');
     expect(rowOf(lines, 'Next step')).toBeUndefined();
   });
 

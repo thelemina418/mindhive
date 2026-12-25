@@ -8,8 +8,14 @@ import { byKey } from './front';
 import { buildingOn, levelPrice } from './levers';
 import { depthOf, HEART, heartOf } from './map';
 import { gte, sub } from './num';
-import { shellOf } from './shells';
-import type { BuildingKind, Buildings, GameState } from './state';
+import { shellOf, type Shell } from './shells';
+import { BUILDING_KINDS, type BuildingKind, type Buildings, type GameState } from './state';
+
+/** Whether `kind` has work on `shell`: the Chandlery only where she sends raids, so it is first met on Lilith (spec 09, Push back); any other everywhere. */
+export const hasWork = (shell: Shell, kind: BuildingKind): boolean => kind !== 'chandlery' || shell.raids !== null;
+
+/** The buildings the hive may raise on the shell it attempts, in the panel's order. */
+export const buildingsHere = (state: Pick<GameState, 'map' | 'ladder'>): readonly BuildingKind[] => BUILDING_KINDS.filter((k) => hasWork(shellOf(state), k));
 
 /** Whether a building may stand on `cell`: ground the hive holds, no deposit, neither heart, and no building there. */
 export function mayStand(state: Pick<GameState, 'map' | 'ladder' | 'buildings'>, cell: string): boolean {
@@ -31,10 +37,10 @@ export function freeCell(state: Pick<GameState, 'map' | 'ladder' | 'buildings' |
 /** `buildings` with `kind`'s next level raised, on `cell` if it stands nowhere yet. */
 export const withLevel = (buildings: Buildings, kind: BuildingKind, cell: string | null): Buildings => ({ ...buildings, [kind]: { level: buildings[kind].level + 1, cell: buildings[kind].cell ?? cell } });
 
-/** Whether `kind` may be raised a level: the honey covers it, and it stands somewhere or has a free cell to stand on. One on a cell she took may be raised too; it stays stopped. */
+/** Whether `kind` may be raised a level: it has work here, the honey covers it, and it stands somewhere or has a free cell to stand on. One on a cell she took may be raised too; it stays stopped. */
 export const mayRaise = (state: GameState, kind: BuildingKind): boolean => {
   const building = state.buildings[kind];
-  return building !== undefined && gte(state.honey, levelPrice(building.level)) && (building.cell !== null || freeCell(state) !== null);
+  return building !== undefined && hasWork(shellOf(state), kind) && gte(state.honey, levelPrice(building.level)) && (building.cell !== null || freeCell(state) !== null);
 };
 
 /** `state` with `kind` a level higher, its honey paid. */

@@ -11,9 +11,9 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { render } from 'preact';
 import { signal } from '@preact/signals';
 import { App, type View } from './App';
-import { advance, initialState, type GameState } from '../engine/engine';
+import { advance, alarmReadout, initialState, type GameState } from '../engine/engine';
 import { acted } from '../engine/cadence.test-helper';
-import { army, broodOf, LILITH_HEART, trained } from '../engine/ground.test-helper';
+import { alsoHeld, army, broodOf, LILITH_HEART, trained } from '../engine/ground.test-helper';
 
 function draw(state: GameState) {
   const root = document.createElement('div');
@@ -51,15 +51,16 @@ function texts(root: Element): string[] {
 /** `state` with that many bees, two in five of them soldiers, as many as the front can use. */
 const withBrood = (state: GameState, bees: number): GameState => army({ ...state, hive: { ...state.hive, ...broodOf(bees) } });
 
-/** Lilith mid-attempt, by hand: a nursery standing and the lodge stopped on 2,0, which she holds, walls full, filling and short, a beeline, and a husk in flight. */
+/** Lilith mid-attempt, by hand: 1,1, 0,2 and 2,-2 held past the Heart's ring, a nursery standing and the lodge stopped on 2,0, which she holds, walls whole, being laid and short of one, a beeline, and a husk in flight. */
 function lilithMidAttempt(): GameState {
-  const s = trained(withBrood(initialState(5, 'lilith'), 15), { nurses: 0, builders: 2, soldiers: 5 });
+  const s = trained(withBrood(alsoHeld(initialState(5, 'lilith'), '1,1', '0,2', '2,-2'), 40), { nurses: 0, builders: 2, soldiers: 9, chandlers: 1 });
+  const { takes } = alarmReadout(s)!;
   return {
     ...s,
-    levels: { '1,0': { level: 2, work: 0 }, '0,1': { level: 3, work: 0 } },
-    buildings: { ...s.buildings, nursery: { level: 3, cell: '1,-1' }, lodge: { level: 1, cell: '2,0' }, armoury: { level: 1, cell: '1,0' } },
-    walls: { '1,0': { wax: 300, scaffolds: 3 }, '0,1': { wax: 155, scaffolds: 2 }, '1,-1': { wax: 60, scaffolds: 1 } },
-    husks: { next: 42, flying: [{ target: '1,-1', left: 9 }], demons: {} },
+    levels: { '1,1': { level: 2, work: 0 }, '0,2': { level: 3, work: 0 } },
+    buildings: { ...s.buildings, nursery: { level: 3, cell: '2,-2' }, lodge: { level: 1, cell: '2,0' }, armoury: { level: 1, cell: '1,0' }, chandlery: { level: 1, cell: '0,1' } },
+    wax: { '1,1': 3 * takes, '0,2': 1.55 * takes, '2,-2': 0.6 * takes },
+    husks: { next: 42, flying: [{ target: '2,-2', left: 9 }], demons: {} },
     orders: { ...s.orders, aim: 'beeline', beeline: { cells: ['2,-1'], was: 'wide' } },
   };
 }
@@ -90,7 +91,7 @@ describe('nothing but the three numbers is text on the map (#367)', () => {
     expect(new Set(drawn)).toEqual(new Set(['falls', 'due', 'edge']));
     expect(drawn.filter((t) => t === 'due')).toHaveLength(1);
     expect(root.querySelector('svg.map .number.due')!.textContent).toBe('0:42');
-    // Her next husk's time is told from her heart's time to fall: her hue, and a husk's dart before it (#418).
+    // Her next raid's time is told from her heart's time to fall: her hue, and a husk's dart before it (#418).
     expect(root.querySelector('svg.map .due .due-dart')).not.toBeNull();
     // Every mark of the state is there, wordless.
     for (const mark of ['.walls', '.bite', '[data-husk] .dart', '[data-building="nursery"]', '[data-building="lodge"][data-stopped]', '[data-beeline-end]', '[data-beeline]', '[data-alarm]', '.pip', '.drop']) expect(root.querySelector(`svg.map ${mark}`), mark).not.toBeNull();
@@ -112,19 +113,19 @@ describe('the map’s accessible text says what its marks say (#367)', () => {
 
   it('names a held cell’s level, walls, husk, building and bees', () => {
     const root = draw(lilithMidAttempt());
-    expect(named(root, '1,0')).toMatch(/^Cell · the hive’s · depth 1 · level 2 · 3 of 3 walls/);
-    expect(named(root, '0,1')).toContain('1 of 3 walls, a scaffold filling');
-    expect(named(root, '1,-1')).toContain('0 of 3 walls, a scaffold filling · falls to the next husk · a husk flying at it · nursery, level 3');
+    expect(named(root, '1,1')).toMatch(/^Cell · the hive’s · depth 2 · level 2 · 3 of 3 walls/);
+    expect(named(root, '0,2')).toContain('1 of 3 walls, the next 55% laid');
+    expect(named(root, '2,-2')).toContain('0 of 3 walls, the next 60% laid · falls to her next raid · a husk flying at it · nursery, level 3');
     expect(named(root, '0,0')).toMatch(/^Heart · depth 0/);
   });
 
-  it('names her cell’s demon, building stopped, beeline, strike and time left, and her heart’s alarm and next husk', () => {
+  it('names her cell’s demon, building stopped, beeline, strike and time left, and her heart’s alarm and next raid', () => {
     const root = draw(lilithMidAttempt());
     expect(named(root, '2,0')).toContain('lodge, level 1, stopped');
     expect(named(root, '2,-1')).toContain('beeline, cell 1, its end');
-    expect(named(root, LILITH_HEART)).toBe('Lilith’s heart · depth 17 · alarm 0 of 15 · next husk in 0:42');
+    expect(named(root, LILITH_HEART)).toBe('Lilith’s heart · depth 17 · alarm 1 of 15 · next raid in 0:42');
     // Under Vigil II her alarm starts 6 higher, and reaches 6 further.
-    expect(named(draw({ ...lilithMidAttempt(), vows: { vigil: 2 } }), LILITH_HEART)).toMatch(/^Lilith’s heart · depth 17 · alarm 6 of 21 · /);
+    expect(named(draw({ ...lilithMidAttempt(), vows: { vigil: 2 } }), LILITH_HEART)).toMatch(/^Lilith’s heart · depth 17 · alarm 7 of 21 · /);
     const struck = [...root.querySelectorAll('svg.map [data-cell][data-struck]')];
     expect(struck.length).toBeGreaterThan(0);
     for (const cell of struck) expect(cell.getAttribute('aria-label')).toMatch(/struck, falls in \d+:\d\d · soldiers striking \d of \d/);

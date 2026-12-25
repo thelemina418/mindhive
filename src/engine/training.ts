@@ -16,6 +16,7 @@ export interface Bees {
   readonly nurses: number;
   readonly builders: number;
   readonly soldiers: number;
+  readonly chandlers: number;
 }
 
 /** Float error a whole bee forgives: a brood a hair short of a whole bee, by sums of hatches, counts it. */
@@ -27,8 +28,8 @@ export const wholeBees = (brood: number): number => Math.floor(brood + SLACK);
 /** The castes of `hive`: those trained, and the rest workers. */
 export function castesOf(hive: Pick<HiveLife, 'brood' | 'trained'>): Bees {
   const total = wholeBees(hive.brood);
-  const { nurses, builders, soldiers } = hive.trained;
-  return { total, workers: Math.max(0, total - nurses - builders - soldiers), nurses, builders, soldiers };
+  const { trained } = hive;
+  return { total, workers: Math.max(0, total - TRAINED.reduce((n, c) => n + trained[c], 0)), ...trained };
 }
 
 /** The hive's bees now. */

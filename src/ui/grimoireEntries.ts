@@ -62,7 +62,7 @@ export const ENTRIES: Readonly<Record<Concept, Entry>> = {
   },
   Order: {
     title: 'Order',
-    body: ['A standing instruction you give the bees in tending, which they carry out through the next focus session or breather without asking you again: what is wanted of each caste, the training queue, the aim, the builders’ priority, and the walls to keep. A swarm keeps them all, and clears only the beeline.'],
+    body: ['A standing instruction you give the bees in tending, which they carry out through the next focus session or breather without asking you again: what is wanted of each caste, the training queue, the aim, and the builders’ priority. A swarm keeps them all, and clears only the beeline.'],
   },
   Aim: {
     title: 'Aim',
@@ -95,7 +95,7 @@ export const ENTRIES: Readonly<Record<Concept, Entry>> = {
   },
   Honey: {
     title: 'Honey',
-    body: ['The hive’s one currency. Workers make it on the ground the hive holds, each cell’s honey multiplied by its yield. It is made only during focus sessions and breathers, and spent on the levels of buildings, and on scaffolds.'],
+    body: ['The hive’s one currency. Workers make it on the ground the hive holds, each cell’s honey multiplied by its yield. It is made only during focus sessions and breathers, and spent on the levels of buildings, and on wax as it is laid.'],
   },
   Building: {
     title: 'Building',
@@ -130,6 +130,13 @@ export const ENTRIES: Readonly<Record<Concept, Entry>> = {
     title: 'Armoury',
     body: ['♂’s building. It trains soldiers, who strike the shell’s cells across the front. The hive takes no ground without them.'],
   },
+  Chandlery: {
+    title: 'Chandlery',
+    body: [
+      '♄’s building. It trains chandlers, who lay wax on the hive’s cells of the front against her raids. The hive lays none without it.',
+      'Its row says the honey a second the wax takes. Want fewer chandlers and it takes less; want none and it takes nothing.',
+    ],
+  },
   Comb: {
     title: 'Comb',
     body: [
@@ -151,15 +158,21 @@ export const ENTRIES: Readonly<Record<Concept, Entry>> = {
   Wax: {
     title: 'Wax',
     body: [
-      `Walls the hive’s cells of the front stand in against her husks: ${TUNING.wax.wall} wax each, ${TUNING.wax.walls} to a cell. Wax stays as the front moves.`,
-      `Workers lay it before any makes honey, ${TUNING.wax.layers} to a cell, faster on a higher one. A wall needs a scaffold, raised for honey by itself once a cell’s walls are full, as many as you keep: dearer above the first, past Lilith, far dearer as her alarm rises.`,
+      `What chandlers lay on the hive’s cells of the front, in walls, the least first. A wall is the wax one husk takes, and a cell holds ${word(TUNING.wax.walls)}. A cell just taken starts with ${word(TUNING.wax.taken)}.`,
+      `Wax costs honey as it is laid, more with each step of her alarm; with no honey none is laid. Each cell has places for ${word(TUNING.places.chandlers)} chandlers, who lay faster on a higher one.`,
+    ],
+  },
+  Raid: {
+    title: 'Raid',
+    body: [
+      'Her push back: husks sent together from her heart, each at a different cell of the front, the least wax first. The Heart and the cells beside it are never struck.',
+      'Her alarm rises a step for each cell the hive comes nearer her heart than it began. Each step brings raids sooner, husks that take more wax, and dearer wax; every few bring one husk more. A cell lost can be taken again.',
     ],
   },
   Husk: {
     title: 'Husk',
     body: [
-      'Her push back: a husk from her heart strikes the hive’s cell of the front with least wax. Enough wax, and the cell loses what it takes. Too little, and the cell is hers again at half its hold and half its levels; a building there stops until the cell is retaken. The Heart is never struck.',
-      'Her alarm rises a step for each cell the hive comes nearer her heart than it began, sending husks sooner and harder.',
+      'A bee of the shell’s. It flies to one cell of the front and strikes it once. Where a wall stands it takes the wall’s wax and dies. Where none does the cell is hers again at half its hold, its wax gone and half its levels lost; a building there stops until the cell is retaken.',
     ],
   },
   Shell: {

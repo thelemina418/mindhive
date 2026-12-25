@@ -31,10 +31,10 @@ describe('the development armoury (for `npm run measure`)', () => {
 
 describe('the development nurses (for `npm run measure -- --nurse`)', () => {
   it('begins a new game with an armoury, and a nursery at level 1 with two nurses, taken from the workers', () => {
-    for (const shell of ['lilith', 'ghagsheblah'] as const) {
+    for (const [shell, total] of [['lilith', 36], ['ghagsheblah', 12]] as const) {
       const s = standing(`?shell=${shell}&standing=nurse`, initialState(5, shell));
       expect(s.buildings.armoury.level, shell).toBe(1);
-      expect(bees(s), shell).toEqual({ total: 12, workers: 10, builders: 0, soldiers: 0, nurses: 2 });
+      expect(bees(s), shell).toEqual({ total, workers: total - 2, builders: 0, soldiers: 0, nurses: 2, chandlers: 0 });
       expect(posts(s)[s.buildings.nursery.cell!]?.nurses ?? posts(s)[HEART]!.nurses, shell).toBe(2);
     }
   });

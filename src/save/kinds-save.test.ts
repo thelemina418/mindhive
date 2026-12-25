@@ -22,15 +22,15 @@ const now = (state: unknown): string => JSON.stringify({ format: 'hive', version
 
 describe('the buildings in the save', () => {
   it('migrates a version 10 save, with a start its session kept, its attempt begun again by version 37', () => {
-    const none = { heart: 0, nursery: 0, lodge: 0, armoury: 0 };
+    const none = { heart: 0, nursery: 0, lodge: 0, armoury: 0, chandlery: 0 };
     const from = { ground: 4, cellsTaken: 1, cellsLost: 0, deposits: { '4': 0, '8': 0 }, honey: D(10), bees: 20, toHeart: 9, played: 60, buildingsLost: none, jelly: D(0), tally: NO_TALLY };
     const state: GameState = { ...played, session: { ...played.session, from } };
     expect(createSaveStore(fakeStorage({ [KEY]: v10(state) })).load()).toEqual(begunAgain(state));
   });
 
   it('round-trips each building, its cell and the times she took it exactly, one on ground of hers too', () => {
-    const buildings = { heart: { level: 3, cell: '0,0' }, nursery: { level: 0, cell: null }, lodge: { level: 1, cell: '1,0' }, armoury: { level: 12, cell: '9,0' } };
-    const state: GameState = { ...played, buildings, hive: { ...played.hive, buildingsLost: { heart: 0, nursery: 0, lodge: 1, armoury: 1 } } };
+    const buildings = { heart: { level: 3, cell: '0,0' }, nursery: { level: 0, cell: null }, lodge: { level: 1, cell: '1,0' }, armoury: { level: 12, cell: '9,0' }, chandlery: { level: 2, cell: '0,1' } };
+    const state: GameState = { ...played, buildings, hive: { ...played.hive, buildingsLost: { heart: 0, nursery: 0, lodge: 1, armoury: 1, chandlery: 0 } } };
     const text = createSaveStore(fakeStorage()).exportText(state);
     expect(JSON.parse(text).version).toBe(SAVE_VERSION);
     expect(createSaveStore(fakeStorage()).importText(text)).toEqual({ ok: true, state });
@@ -62,8 +62,8 @@ describe('training in the save (spec 09, Bees)', () => {
   it('round-trips the bees trained, the next of each, what is wanted and the training queue exactly', () => {
     const state: GameState = {
       ...played,
-      orders: { ...played.orders, wants: { nurses: 3, builders: 'all', soldiers: 0 }, queue: ['builders', 'nurses'] },
-      hive: { ...played.hive, trained: { nurses: 2, builders: 1, soldiers: 0 }, training: { nurses: 0.35, builders: 1, soldiers: 0 } },
+      orders: { ...played.orders, wants: { nurses: 3, builders: 'all', soldiers: 0, chandlers: 4 }, queue: ['builders', 'chandlers', 'nurses'] },
+      hive: { ...played.hive, trained: { nurses: 2, builders: 1, soldiers: 0, chandlers: 3 }, training: { nurses: 0.35, builders: 1, soldiers: 0, chandlers: 0.5 } },
     };
     const text = createSaveStore(fakeStorage()).exportText(state);
     expect(createSaveStore(fakeStorage()).importText(text)).toEqual({ ok: true, state });

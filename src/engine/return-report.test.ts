@@ -39,21 +39,20 @@ describe('the return report (spec 03, The return report)', () => {
   });
 
   it('names what changed in an hour-long session, and what the tended hive did by itself (#348)', () => {
-    // From a new game on Lilith (seed 0) with an armoury, its first soldiers trained in the session, and a lodge and 2 builders.
-    const start = trained(raised(habited(), { armoury: 1 }), { builders: 2 });
+    // From a new game on Lilith (seed 0) with an armoury and a chandlery, their first bees trained in the session, and a lodge and 2 builders.
+    const start = trained(raised(habited(), { armoury: 1, chandlery: 1 }), { builders: 2 });
     const s = acted(advanceTo(acted(start, { type: 'beginFocus', habit: 'h1', minutes: 60, at: 0 }), 60 * MIN), { type: 'endFocus', at: 60 * MIN });
     expect(returnReport(s)).toEqual([
       { kind: 'header', name: '60 min of focus', value: 'Writing', detail: null },
       { kind: 'ground', name: 'Ground', value: '4 → 19', detail: '+15 taken' },
       { kind: 'deposits', name: 'Deposits', value: '+2', detail: '×4 ×4' },
-      { kind: 'honey', name: 'Honey', value: '+7\u2009562', detail: 'made' },
-      // 3,600 s at 0.003 bees/s: 10 more, 12 → 22; the lodge and the armoury fill their room, 5 each, and 2 builders stood already.
-      { kind: 'bees', name: 'Bees', value: '+10', detail: '22 · trained 3 builders, 5 soldiers' },
-      { kind: 'levels', name: 'Cells', value: '+41', detail: 'levels raised' },
-      { kind: 'wax', name: 'Wax laid', value: '3\u2009029', detail: '2\u2009249 honey · 30% of the honey made' },
-      // A husk every 240 s and quicker as her alarm rises: each takes about a wall, and every cell has the wax for it.
-      { kind: 'husks', name: 'Her husks', value: '15 came', detail: '15 died on the wax' },
-      { kind: 'wallsEmptied', name: 'Walls emptied', value: '15', detail: 'by her husks' },
+      { kind: 'honey', name: 'Honey', value: '+18\u2009529', detail: 'made' },
+      // 3,600 s at 0.003 bees/s: 10 more, 36 → 46; the lodge, the armoury and the chandlery fill their room, 5 each, and 2 builders stood already.
+      { kind: 'bees', name: 'Bees', value: '+10', detail: '46 · trained 3 builders, 5 soldiers, 5 chandlers' },
+      { kind: 'levels', name: 'Cells', value: '+45', detail: 'levels raised' },
+      { kind: 'wax', name: 'Wax laid', value: '2\u2009705', detail: '5\u2009206 honey · 28% of the honey made' },
+      // A raid every 360 s, quicker and of more husks as her alarm rises: each husk takes about a wall, and every cell has the wax for it.
+      { kind: 'raids', name: 'Her raids', value: '10', detail: '17 husks struck, 17 died on the wax' },
       { kind: 'heart', name: 'Lilith', value: '13 cells to her heart', detail: 'was 16' },
       { kind: 'level', name: '☉ Sun', value: 'level 1', detail: null },
       { kind: 'level', name: '☽ Moon', value: 'level 1', detail: null },

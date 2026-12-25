@@ -8,15 +8,16 @@
  * (`staff`), so a first level reads what it is raised for and not nothing.
  * Pure.
  */
-import { freeCell, mayRaise, withLevel } from './buildings';
-import { buildersNow, hatchingNow, honeyRate, strikePlanOf } from './hive';
+import { buildingsHere, freeCell, mayRaise, withLevel } from './buildings';
+import { buildersNow, hatchingNow, honeyRate, strikePlanOf, waxNow } from './hive';
 import { leverOf, levelPrice, planetOf, stopped, workingNow, type Workings } from './levers';
 import { levelOf } from './levels';
 import { toNumber, type Num } from './num';
 import type { Planet } from './planets';
 import { struckIn } from './strike';
 import { bees, spareWorkers, wantedOf } from './training';
-import { BUILDING_KINDS, type BuildingKind, type Caste, type GameState, type TrainedCaste, type Want } from './state';
+import type { BuildingKind, Caste, GameState, TrainedCaste, Want } from './state';
+import { frontWalls } from './walls';
 
 /** The time a readout's rate is counted over: a second, or (for a rate too slow to read a second at a time) an hour. */
 export type Per = 's' | 'h';
@@ -35,6 +36,8 @@ const MAKES: Readonly<Record<BuildingKind, Makes>> = {
   nursery: { word: 'hatching', unit: 'h', measure: (s) => 3600 * (hatchingNow(s) - hatchingNow(s, 0)) },
   // The work the builders with a cell to raise do a second.
   lodge: { word: 'raising cells', unit: 's', measure: (s) => buildersNow(s).reduce((n, b) => n + b.rate, 0) },
+  // The wax the chandlers lay a second, on the walls short of full, as far as the honey covers it.
+  chandlery: { word: 'wax', unit: 's', measure: (s) => waxNow(s).laid },
   // The soldiers' strike on the front a second.
   armoury: { word: 'strike', unit: 's', measure: (s) => Object.values(struckIn(strikePlanOf(s))).reduce((n, x) => n + x, 0) },
 };
@@ -60,6 +63,10 @@ export interface LeverReadout {
   readonly next: number;
   /** The bees of its caste `next` is read with: those there are, and those the next level has room for that the workers to spare can become; the workers there are for the Heart. */
   readonly staff: number;
+  /** The honey a second its caste's work takes now: the chandlers' wax, 0 for any other. */
+  readonly takes: number;
+  /** Why the chandlers have nothing to lay: no cell a husk may strike yet, or every wall standing. Null while they have, and for any other caste. */
+  readonly idle: 'no front' | 'full' | null;
   readonly price: Num;
   readonly affordable: boolean;
   readonly want: Want | null;
@@ -79,11 +86,18 @@ function staffOf(up: GameState, caste: TrainedCaste, room: Workings): number {
 /** `state` with `n` of `caste` trained. */
 const staffed = (state: GameState, caste: TrainedCaste, n: number): GameState => ({ ...state, hive: { ...state.hive, trained: { ...state.hive.trained, [caste]: n } } });
 
-/** The row of every building the hive may raise, in the panel's order. */
+/** Whether there is nothing for a chandler to lay now, and why. */
+function idleOf(state: GameState): LeverReadout['idle'] {
+  const walls = frontWalls(state);
+  if (walls.length === 0) return 'no front';
+  return walls.every((w) => w.full >= w.holds) ? 'full' : null;
+}
+
+/** The row of every building the hive may raise here (`buildingsHere`), in the panel's order. */
 export function leverReadout(state: GameState): readonly LeverReadout[] {
   const works = workingNow(state);
   const all = bees(state);
-  return BUILDING_KINDS.map((kind): LeverReadout => {
+  return buildingsHere(state).map((kind): LeverReadout => {
     const { caste } = leverOf(kind);
     const { word, unit, measure } = MAKES[kind];
     const { level, own, room } = works[kind];
@@ -108,6 +122,8 @@ export function leverReadout(state: GameState): readonly LeverReadout[] {
       now: measure(state),
       next: measure(trained === null ? raised : staffed(raised, trained, staff)),
       staff,
+      takes: kind === 'chandlery' ? waxNow(state).cost : 0,
+      idle: kind === 'chandlery' ? idleOf(state) : null,
       price: levelPrice(level),
       affordable: mayRaise(state, kind),
       want: trained === null ? null : state.orders.wants[trained],

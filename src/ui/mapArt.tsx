@@ -57,6 +57,8 @@ const MARKS: Readonly<Record<BuildingKind, { lines: string; dot?: { x: number; y
   lodge: { lines: 'M-2.3 2.3V-0.5L0 -2.8L2.3 -0.5V2.3Z' },
   // A sting, barred.
   armoury: { lines: 'M0 -3.2L1.1 2.3H-1.1ZM-2.2 0.2H2.2' },
+  // A candle in its dish, its flame over it.
+  chandlery: { lines: 'M-0.9 2.3V-0.6H0.9V2.3M-2.4 2.3H2.4', dot: { x: 0, y: -2, r: 0.75 } },
 };
 
 /* ---------- A deposit's comb (spec 04, Combs): a piece of honeycomb, three cells holding the deposit's honey, its level in bars under it as a building's. ---------- */
@@ -262,6 +264,8 @@ function shape(caste: Caste, s: number): string | null {
   // A dart, pointing where it strikes (the mark is turned to face it).
   if (caste === 'soldier') return `${f2(-s)},${f2(-s * 1.1)} ${f2(s * 1.3)},0 ${f2(-s)},${f2(s * 1.1)}`;
   if (caste === 'builder') return `0,${f2(-s * 1.25)} ${f2(s * 1.25)},0 0,${f2(s * 1.25)} ${f2(-s * 1.25)},0`;
+  // A taper, standing.
+  if (caste === 'chandler') return `${f2(-s * 0.6)},${f2(-s * 1.05)} 0,${f2(-s * 1.4)} ${f2(s * 0.6)},${f2(-s * 1.05)} ${f2(s * 0.6)},${f2(s * 1.3)} ${f2(-s * 0.6)},${f2(s * 1.3)}`;
   if (caste === 'nurse') return `${f2(-s)},${f2(-s)} ${f2(s)},${f2(-s)} ${f2(s)},${f2(s)} ${f2(-s)},${f2(s)}`;
   return null;
 }
@@ -317,7 +321,7 @@ export interface Alarm {
  * A shell's heart: her sigil on it; once taken, the sigil in ink on the
  * hive's honey. Round the sigil, her alarm in ticks, one a step it can
  * reach, those reached inked heavy (`data-alarm`); none on a shell that
- * sends no husks.
+ * sends no raids.
  */
 export function ShellHeart({ strokes, fallen, alarm = null }: { strokes: readonly string[]; fallen: boolean; alarm?: Alarm | null }) {
   return (

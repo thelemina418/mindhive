@@ -4,7 +4,7 @@
  * striking against its places, on a disc of the sheet just inside her cell; her
  * husks in flight, each a dart in her hue on a dotted path from her heart,
  * and a ring in her hue round the cell it flies at; and in her heart the
- * time to her next husk. Two of the map's three numbers are written here.
+ * time to her next raid. Two of the map's three numbers are written here.
  * Each carries data attributes for tests and the measure script.
  */
 import { heartOf, type Shell } from '../engine/engine';
@@ -88,7 +88,7 @@ export function EdgeCount({ x, y, soldiers, places, edge }: { x: number; y: numb
   );
 }
 
-/** The time to her next husk, written at the foot of her heart at (`x`, `y`) in her hue, a husk's dart before it (#418): told from the time her heart has left to fall, written above it in the mark colour as on every struck cell. `named` off for the Grimoire's figure. */
+/** The time to her next raid, written at the foot of her heart at (`x`, `y`) in her hue, a husk's dart before it (#418): told from the time her heart has left to fall, written above it in the mark colour as on every struck cell. `named` off for the Grimoire's figure. */
 export function Due({ x, y, due, named = true }: { x: number; y: number; due: number; named?: boolean }) {
   const [at, foot] = [x + DUE_SHIFT, y + DUE_Y];
   return (
@@ -101,7 +101,7 @@ export function Due({ x, y, due, named = true }: { x: number; y: number; due: nu
   );
 }
 
-/** Where her next husk's time stands under her heart's middle, how far right of it, and how far left of the time its dart stands. */
+/** Where her next raid's time stands under her heart's middle, how far right of it, and how far left of the time its dart stands. */
 const DUE_Y = 6.5;
 const DUE_SHIFT = 1.2;
 const DUE_DART = 3.6;

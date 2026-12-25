@@ -6,7 +6,8 @@
  *                 and out to its end what the ground held would make with
  *                 every place on it taken. Past that, where workers crowd the
  *                 ground, a tick stands at the places' part. The numbers are
- *                 on one line under it, and the places free or the workers
+ *                 on one line under it, kept below 0 where wax takes honey
+ *                 saved too, and the places free or the workers
  *                 crowding stand beside the caption. While they crowd, that
  *                 number is what the places make now, and reads so.
  *   The deposits  one row a yield her ground has, so no row comes or goes
@@ -60,12 +61,13 @@ export function HoneyGroup({ state: s, dispatch, now }: HoneyGroupProps) {
 /** The caption with the places free or crowded beside it, the bar, and its numbers. */
 function Whole({ state: s }: { state: GameState }) {
   const h = honeyReadout(s);
-  const end = Math.max(h.made, h.ground, 1e-9);
+  const end = Math.max(h.made, h.wax, h.ground, 1e-9);
   const pc = (n: number): string => `${((100 * n) / end).toFixed(2)}%`;
   const wax = showsWalls(s);
+  const kept = h.kept < 0 ? signed(h.kept) : figure(h.kept);
   const tending = !inSession(s);
   const places = h.crowd > 0 ? `${count(h.crowd)} crowding` : h.short > 0 ? `${count(h.short)} ${h.short === 1 ? 'place' : 'places'} free` : 'every place taken';
-  const reads = [`Honey · ${figure(h.made)}/s`, `kept ${figure(h.kept)}/s`, ...(wax ? [`to wax ${figure(h.wax)}/s`] : []), `with every place taken ${figure(h.ground)}/s`, places].join(' · ');
+  const reads = [`Honey · ${figure(h.made)}/s`, `kept ${kept}/s`, ...(wax ? [`to wax ${figure(h.wax)}/s`] : []), `with every place taken ${figure(h.ground)}/s`, places].join(' · ');
   return (
     <>
       <div class="group-head">
@@ -73,13 +75,13 @@ function Whole({ state: s }: { state: GameState }) {
         <span class="honey-places">{places}</span>
       </div>
       <div class="honey-bar" role="img" aria-label={reads}>
-        <i class="kept" style={{ width: pc(h.kept) }} />
+        <i class="kept" style={{ width: pc(Math.max(0, h.kept)) }} />
         <i class="to-wax" style={{ width: pc(h.wax) }} />
         {h.made > h.ground && <i class="tick" style={{ left: pc(h.ground) }} />}
       </div>
       <p class="honey-line" aria-hidden="true">
         <span>
-          kept <Rising of={h.kept} live={tending}>{figure(h.kept)}</Rising>/s
+          kept <Rising of={h.kept} live={tending}>{kept}</Rising>/s
         </span>
         {wax && (
           <span>

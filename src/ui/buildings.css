@@ -184,8 +184,9 @@ span.lever-price {
     height: 2rem;
   }
 
-  /* The Heart's has no room to say, on any shell. */
-  .lever[data-building='heart'] .lever-gains {
+  /* The Heart's has no room to say, on any shell, and the honey the wax takes is one line. */
+  .lever[data-building='heart'] .lever-gains,
+  .lever-gains.lever-takes {
     height: 1rem;
   }
 

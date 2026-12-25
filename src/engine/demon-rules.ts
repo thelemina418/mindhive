@@ -2,8 +2,8 @@
  * What the seven shells' demons do (spec 02, The shells' demons), each read
  * from the ground as it stands, so `play` and every readout read the same:
  * on her own ground, Amdusias near which taking her cells rouses her; on
- * the hive's ground near it, Focalor that halves its cells' levels and Vinea that thins the
- * walls; reaching, Halphas and Vepar that send husks of their own, Valefor
+ * the hive's ground near it, Focalor that halves its cells' levels and Vinea that leaves
+ * them a wall fewer; reaching, Halphas and Vepar that send husks of their own, Valefor
  * that steals a deposit's honey and Raum that throws a building down. A
  * reaching demon sleeps until the hive's front comes within
  * `demons.wakes`, and once woken stays awake for the rest of the attempt
@@ -88,8 +88,8 @@ export const halvedBy = (shell: Shell, cells: Cells): ReadonlySet<string> => nea
 /** The hive's cells a Vinea thins: within `demons.near` of one, holding `demons.vinea` walls fewer. */
 export const thinnedBy = (shell: Shell, cells: Cells): ReadonlySet<string> => nearHive(shell, cells, 'vinea');
 
-/** The walls `key` can hold where every cell holds `cap`: `demons.vinea` fewer on a cell Vinea thins, never fewer than one. */
-export const wallsCapOn = (cap: number, thinned: ReadonlySet<string>, key: string): number => (thinned.has(key) ? Math.max(1, cap - TUNING.demons.vinea) : cap);
+/** The walls `key` holds: `wax.walls`, and `demons.vinea` fewer on a cell Vinea thins, never fewer than one. */
+export const wallsHeld = (thinned: ReadonlySet<string>, key: string): number => (thinned.has(key) ? Math.max(1, TUNING.wax.walls - TUNING.demons.vinea) : TUNING.wax.walls);
 
 /** The held deposits awake Valefors rob (`harvestOrder`): each the deposit (a held cell of yield above 1) nearest to one, giving × `demons.valefor` its honey. */
 export function robbedBy(shell: Shell, cells: Cells, woken: Woken): ReadonlySet<string> {
@@ -115,6 +115,9 @@ export function rousedBy(shell: Shell, cells: Cells): number {
   return n * TUNING.demons.amdusias;
 }
 
+/** Whether her husks may ever strike the hive's cell `key` (spec 09, Push back): never the Heart, nor a cell beside it. */
+export const struckAt = (shell: Shell, key: string): boolean => depthOf(shell, key) > 1;
+
 /** A demon sending husks of its own (`HerHusks.demons`): its cell and the hive's cell of the front it sends at. */
 export interface Sender {
   readonly from: string;
@@ -124,12 +127,12 @@ export interface Sender {
 
 /**
  * Her demons sending husks of their own now: each awake Halphas, and in a
- * breather each Vepar, at the hive's cell of the front nearest to it (never
- * the Heart), ties by key. Two of a kind picking the same cell send as one,
+ * breather each Vepar, at the hive's cell of the front nearest to it that a
+ * husk may strike (`struckAt`), ties by key. Two of a kind picking the same cell send as one,
  * the first by key.
  */
 export function sendersOf(shell: Shell, cells: Cells, breather: boolean, woken: Woken): Sender[] {
-  const front = hiveFrontOf(shell, cells).filter((k) => k !== HEART);
+  const front = hiveFrontOf(shell, cells).filter((k) => struckAt(shell, k));
   const out: Sender[] = [];
   for (const kind of ['halphas', 'vepar'] as const)
     for (const from of awake(shell, cells, kind, breather, woken)) {
@@ -139,5 +142,5 @@ export function sendersOf(shell: Shell, cells: Cells, breather: boolean, woken: 
   return out;
 }
 
-/** The seconds between a sending demon's husks when hers come every `every`: × `demons.halphas` for a Halphas, × `demons.vepar` for a Vepar. */
+/** The seconds between a sending demon's husks when her raids come every `every`: × `demons.halphas` for a Halphas, × `demons.vepar` for a Vepar. */
 export const senderEvery = (kind: DemonKind, every: number): number => every * (kind === 'halphas' ? TUNING.demons.halphas : TUNING.demons.vepar);

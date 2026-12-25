@@ -9,7 +9,7 @@ import { alsoHeld, broodOf, raised, trained } from './ground.test-helper';
 /** A hive in focus with room to spare: 60 bees of whom the most a level 3 building trains (9) are nurses, builders and soldiers, on its first ground and three cells more. */
 function hive(levels: Partial<Record<BuildingKind, number>> = {}): GameState {
   const s = alsoHeld({ ...habited(), hive: { ...habited().hive, ...broodOf(60) } }, '2,0', '1,1', '2,-1');
-  return { ...trained(raised(s, { nursery: 3, lodge: 3, armoury: 3, ...levels }), { nurses: 5, builders: 5, soldiers: 5 }), honey: D(1e9) };
+  return { ...trained(raised(s, { nursery: 3, lodge: 3, armoury: 3, chandlery: 3, ...levels }), { nurses: 5, builders: 5, soldiers: 5, chandlers: 5 }), honey: D(1e9) };
 }
 
 const row = (s: GameState, kind: BuildingKind) => leverReadout(s).find((r) => r.kind === kind)!;
@@ -17,7 +17,7 @@ const row = (s: GameState, kind: BuildingKind) => leverReadout(s).find((r) => r.
 /** What the next played second makes of what `kind`'s caste makes, counted off the state it leaves. */
 const PLAYED: Readonly<Record<BuildingKind, (s: GameState) => number>> = {
   heart: (s) => {
-    // The honey made, the scaffolds' share of it spent added back.
+    // The honey made, what the wax took of it added back.
     const next = advance(s, 1, 'focus');
     return next.hive.tally.made.toNumber() - s.hive.tally.made.toNumber();
   },
@@ -30,13 +30,14 @@ const PLAYED: Readonly<Record<BuildingKind, (s: GameState) => number>> = {
   },
   // What the front's cells lose, with nothing of theirs recovered while they are struck past it.
   armoury: (s) => Object.values(strikes(s)).reduce((n, x) => n + x, 0),
+  chandlery: (s) => advance(s, 1, 'focus').hive.tally.waxLaid - s.hive.tally.waxLaid,
 };
 
 /** The same ground with every caste far past its places and its cells high: 6,000 bees, a third of them workers crowding eight cells, 1,500 builders six and 1,500 soldiers one cell's edges, over cells at levels 9 to 14. */
 function crowded(): GameState {
   const s = alsoHeld({ ...habited(), hive: { ...habited().hive, ...broodOf(6000) } }, '2,0', '1,1', '2,-1', '0,2', '2,-2');
   const at = Object.keys(s.map.cells).filter((k) => s.map.cells[k]!.side === 'hive');
-  return { ...trained(raised(s, { nursery: 21, lodge: 21, armoury: 21, heart: 6 }), { nurses: 900, builders: 1500, soldiers: 1500 }), honey: D(1e30), levels: Object.fromEntries(at.map((k, i) => [k, { level: 9 + (i % 6), work: 0 }])) };
+  return { ...trained(raised(s, { nursery: 21, lodge: 21, armoury: 21, chandlery: 1, heart: 6 }), { nurses: 900, builders: 1500, soldiers: 1500, chandlers: 5 }), honey: D(1e30), levels: Object.fromEntries(at.map((k, i) => [k, { level: 9 + (i % 6), work: 0 }])) };
 }
 
 describe('the gain a row promises is the gain made (spec 09, The panel)', () => {
@@ -137,9 +138,9 @@ describe('free levels (spec 09, Buildings)', () => {
 });
 
 describe('the table of levers (ADR 0033)', () => {
-  it('has a row for each planet, those of ♄ ☽ ☿ empty until they are built', () => {
-    expect(Object.fromEntries(PLANETS.map((p) => [p, buildingOf(p)]))).toEqual({ Sun: 'heart', Venus: 'nursery', Jupiter: 'lodge', Mars: 'armoury', Saturn: null, Moon: null, Mercury: null });
-    expect(TRAINED.map(trainerOf)).toEqual(['nursery', 'lodge', 'armoury']);
+  it('has a row for each planet, those of ☽ ☿ empty until they are built', () => {
+    expect(Object.fromEntries(PLANETS.map((p) => [p, buildingOf(p)]))).toEqual({ Sun: 'heart', Venus: 'nursery', Jupiter: 'lodge', Mars: 'armoury', Saturn: 'chandlery', Moon: null, Mercury: null });
+    expect(TRAINED.map(trainerOf)).toEqual(['nursery', 'lodge', 'armoury', 'chandlery']);
   });
 
   it('shows a row for each building the hive may raise and no other', () => {
@@ -156,7 +157,7 @@ describe('a caste’s work before its building stands', () => {
     }
     expect(buildersNow(s)).toEqual([]);
     expect(hatchingNow(s)).toBe(hatchingNow(s, 0));
-    expect(bees(s)).toEqual({ total: 12, workers: 12, nurses: 0, builders: 0, soldiers: 0 });
+    expect(bees(s)).toEqual({ total: 36, workers: 36, nurses: 0, builders: 0, soldiers: 0, chandlers: 0 });
   });
 
   it('makes what the row read once the bees it named are trained, two minutes on (#477)', () => {

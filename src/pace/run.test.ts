@@ -220,9 +220,9 @@ describe('the pace runner counts the levels a tending could afford (spec 05, Pac
   const report = runPace(2.5, initialState(0, 'lilith'));
 
   it('counts the purchases the honey covers, bought cheapest first', () => {
-    // Cheapest first: each of the four buildings' first level 120, then each's second 420. Their running sums: 120 to 480, then 900 to 2 160.
+    // Cheapest first: the first level of the Heart and of the three buildings her first ground has cells for, 120 each, then each's second, 420. Their running sums: 120 to 480, then 900 to 2 160.
     const fresh = advanceTo(initialState(0, 'lilith'), 0);
-    expect(couldAfford(fresh)).toBe(1); // 160 honey
+    expect(couldAfford(fresh)).toBe(4); // 540 honey
     const sums = [120, 240, 360, 480, 900, 1320, 1740, 2160];
     sums.forEach((honey, i) => {
       expect(couldAfford({ ...fresh, honey: D(honey) })).toBe(i + 1);
@@ -246,7 +246,7 @@ describe('the plain player raises buildings in each tending (spec 09, The plain 
     expect(report.buys).toHaveLength(report.sessions + 1);
     const count = (kind: string) => report.buys.flat().filter((b) => b === kind).length;
     for (const kind of BUILDING_KINDS) expect(report.state.buildings[kind].level, kind).toBe(count(kind));
-    // 160 honey covers one level at the first tending: the armoury's.
-    expect(report.buys[0]).toEqual(['armoury']);
+    // 540 honey covers four first levels at the first tending.
+    expect(report.buys[0]).toEqual(['armoury', 'chandlery', 'heart', 'nursery']);
   });
 });

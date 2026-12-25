@@ -61,8 +61,8 @@ function Cell({ held = false, depth = 0, yield: y = 1, heart = false, at = 0, hu
   );
 }
 
-const KIND_NAME: Readonly<Record<BuildingKind, string>> = { heart: 'Heart', nursery: 'Nursery', lodge: 'Lodge', armoury: 'Armoury' };
-const KIND_OF: Readonly<Partial<Record<Page, BuildingKind>>> = { Nursery: 'nursery', Lodge: 'lodge', Armoury: 'armoury' };
+const KIND_NAME: Readonly<Record<BuildingKind, string>> = { heart: 'Heart', nursery: 'Nursery', lodge: 'Lodge', armoury: 'Armoury', chandlery: 'Chandlery' };
+const KIND_OF: Readonly<Partial<Record<Page, BuildingKind>>> = { Nursery: 'nursery', Lodge: 'lodge', Armoury: 'armoury', Chandlery: 'chandlery' };
 const DEMONS: readonly { kind: DemonKind; name: string; reads: string }[] = [
   { kind: 'malphas', name: 'Malphas', reads: 'a solid block' },
   { kind: 'bael', name: 'Bael', reads: 'two brackets, a narrow gate' },
@@ -147,7 +147,7 @@ export function marksOf(page: Page, state: GameState): readonly Mark[] {
         ),
       },
     ];
-  if (kind) return [kindMark(kind, hue)];
+  if (kind) return [kindMark(kind, hue), ...(kind === 'chandlery' ? [{ name: 'Chandler', reads: 'a taper', draw: <Cell held hue={hue}>{bee('chandler')}</Cell> }] : [])];
   const named = SHELLS.find((s) => s.name === page);
   if (named) return [shellMark(named)];
   switch (page) {
@@ -255,9 +255,23 @@ export function marksOf(page: Page, state: GameState): readonly Mark[] {
       return [{ name: 'A building stopped', reads: 'its mark dashed on her ground, with no bars', draw: <Cell hue={hue}><Building kind="nursery" stopped ghost /></Cell> }];
     case 'Wax':
       return [
-        { name: 'A wall', reads: 'one side of the hexagon inked thick, counted clockwise from the top', draw: <Cell held hue={hue}><Walls full={2} filling={null} holds={2} /></Cell> },
-        { name: 'A wall the cell could hold', reads: 'that side dotted', draw: <Cell held hue={hue}><Walls full={1} filling={null} holds={TUNING.wax.walls} /></Cell> },
-        { name: 'A scaffold being filled', reads: 'that side thin · the wax laid so far inked along it', draw: <Cell held hue={hue}><Walls full={1} filling={0.55} holds={TUNING.wax.walls} /></Cell> },
+        { name: 'A wall', reads: 'one side of the hexagon inked thick, counted clockwise from the top', draw: <Cell held hue={hue}><Walls full={2} part={null} holds={2} /></Cell> },
+        { name: 'A wall the cell could hold', reads: 'that side dotted', draw: <Cell held hue={hue}><Walls full={1} part={null} holds={TUNING.wax.walls} /></Cell> },
+        { name: 'A wall being laid', reads: 'that side thin · the wax laid so far inked along it', draw: <Cell held hue={hue}><Walls full={1} part={0.55} holds={TUNING.wax.walls} /></Cell> },
+      ];
+    case 'Raid':
+      return [
+        { name: 'Struck by her next raid', reads: 'a notch in her hue · a wall there stands the husk', draw: <Cell held hue={hue}><Walls full={1} part={null} holds={1} /><Bite edge={0} /></Cell> },
+        { name: 'Falls to her next raid', reads: 'the notch filled · no wall stands', draw: <Cell held hue={hue}><Bite edge={0} falls /></Cell> },
+        { name: 'Alarm', reads: 'ticks round her sigil · the steps reached inked heavy', draw: <Cell heart hue={hue}><ShellHeart strokes={look.sigil} fallen={false} alarm={{ steps: 6, of: 15 }} /></Cell> },
+        {
+          name: 'Time to her next raid',
+          reads: 'written in her heart',
+          draw: [
+            <Cell key="c" heart hue={hue}><ShellHeart strokes={look.sigil} fallen={false} alarm={{ steps: 6, of: 15 }} /></Cell>,
+            <g key="d" class="cell shell"><Due x={0} y={0} due={42} named={false} /></g>,
+          ],
+        },
       ];
     case 'Husk':
       return [
@@ -268,19 +282,9 @@ export function marksOf(page: Page, state: GameState): readonly Mark[] {
           draw: [
             <Cell key="from" heart hue={hue}><ShellHeart strokes={look.sigil} fallen={false} /></Cell>,
             <g key="to" transform={`translate(${FLIGHT} 0)`}>
-              <Cell held hue={hue}><Walls full={1} filling={null} holds={1} /></Cell>
+              <Cell held hue={hue}><Walls full={1} part={null} holds={1} /></Cell>
             </g>,
             <HuskFlight key="husk" from={{ x: 0, y: 0 }} to={{ x: FLIGHT, y: 0 }} along={0.55} />,
-          ],
-        },
-        { name: 'Her bite', reads: 'a notch in her hue · the cell would not stand the next husk', draw: <Cell held hue={hue}><Bite edge={0} /></Cell> },
-        { name: 'Alarm', reads: 'ticks round her sigil · the steps reached inked heavy', draw: <Cell heart hue={hue}><ShellHeart strokes={look.sigil} fallen={false} alarm={{ steps: 6, of: 15 }} /></Cell> },
-        {
-          name: 'Time to her next husk',
-          reads: 'written in her heart',
-          draw: [
-            <Cell key="c" heart hue={hue}><ShellHeart strokes={look.sigil} fallen={false} alarm={{ steps: 6, of: 15 }} /></Cell>,
-            <g key="d" class="cell shell"><Due x={0} y={0} due={42} named={false} /></g>,
           ],
         },
       ];

@@ -17,7 +17,8 @@
  *   aim:<word>   the cells that word would rank first
  *   deposits:<yield>  the deposits of that yield the hive holds
  *   deposit:<cell>    that deposit
- *   keep         the hive's cells of the front, whose walls are kept
+ *   chandlers    the cells they lay wax on
+ *   alarm        the cells her next raid would strike
  *   building:<kind>  where that building stands
  *
  * The map rings a pointed row's cells, and the panel rings the rows that act
@@ -25,11 +26,11 @@
  * `rowsOn` are pure.
  */
 import { useSignal, type Signal } from '@preact/signals';
-import { BUILDING_KINDS, buildersNow, PRIORITIES, heldDeposit, hiveFront, leverOf, AIMS, beelineInEffect, shellOf, strikeOrder, strikePlanOf, type BuildingKind, type GameState, type Aim, type Priority, type Yield } from '../engine/engine';
+import { BUILDING_KINDS, buildersNow, PRIORITIES, frontWalls, heldDeposit, layingNow, leverOf, AIMS, beelineInEffect, shellOf, strikeOrder, strikePlanOf, type BuildingKind, type GameState, type Aim, type Priority, type Yield } from '../engine/engine';
 import { counts } from './marks';
 
 /** A row of the tending panel that acts on cells. */
-export type Row = 'soldiers' | 'workers' | 'nurses' | 'builders' | 'aim' | `aim:${Aim}` | 'priority' | `priority:${Priority}` | 'keep' | `building:${BuildingKind}` | `deposits:${Yield}` | `deposit:${string}`;
+export type Row = 'soldiers' | 'workers' | 'nurses' | 'builders' | 'chandlers' | 'aim' | `aim:${Aim}` | 'priority' | `priority:${Priority}` | 'alarm' | `building:${BuildingKind}` | `deposits:${Yield}` | `deposit:${string}`;
 
 /** What is pointed at: a cell of the map, a row of the panel, or nothing. */
 export type Pointed = { readonly cell: string } | { readonly row: Row } | null;
@@ -109,8 +110,10 @@ export function cellsOf(state: GameState, row: Row): string[] {
         return raisesFirst(state, state.orders.priority);
       case 'aim':
         return ranksFirst(state, state.orders.aim);
-      case 'keep':
-        return shellOf(state).husks === null ? [] : hiveFront(state);
+      case 'chandlers':
+        return layingNow(state).map((l) => l.key);
+      case 'alarm':
+        return frontWalls(state).filter((w) => w.next).map((w) => w.key);
       default:
         return [];
     }
@@ -119,7 +122,7 @@ export function cellsOf(state: GameState, row: Row): string[] {
 }
 
 /** The rows that may act on a cell, an aim's words and each deposit's own apart: those are pointed at, and say what each would do. */
-const ROWS: readonly Row[] = ['deposits:8', 'deposits:4', ...BUILDING_KINDS.flatMap((kind): Row[] => [`building:${kind}`, leverOf(kind).caste]), 'priority', 'aim', 'keep'];
+const ROWS: readonly Row[] = ['deposits:8', 'deposits:4', ...BUILDING_KINDS.flatMap((kind): Row[] => [`building:${kind}`, leverOf(kind).caste]), 'priority', 'aim', 'alarm'];
 
 /** The panel's rows that act on `cell` now, in the panel's order. */
 export const rowsOn = (state: GameState, cell: string): Row[] => (state.map.cells[cell] === undefined ? [] : ROWS.filter((row) => cellsOf(state, row).includes(cell)));

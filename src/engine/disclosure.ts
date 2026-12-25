@@ -2,9 +2,9 @@
  * What the tended hive discloses as the thing it acts on first exists
  * (philosophy, Disclosure; #346), and Hekate's lines, one a thing, read from
  * one table (ADR 0020; spec 06, Propylaia and Hekate). The buildings and
- * their castes are there from the first screen (spec 09, The panel); the wax
- * section, with her alarm, shows on a shell whose heart sends husks: never on
- * Propylaia.
+ * their castes are there from the first screen (spec 09, The panel); her
+ * alarm, with the Chandlery's row, shows on a shell whose heart sends raids:
+ * never on Propylaia.
  * Which have been met, and which lines heard, are the page's to keep. Pure.
  */
 import type { GameState } from './state';

@@ -29,7 +29,7 @@ const changed = (change: (state: Record<string, any>) => void): string => {
 describe('version 38 of the save: cells without end, and the builders’ priority (spec 09, Cells; #476)', () => {
   it('is a real version 37 save, its cells partly built', () => {
     expect(JSON.parse(TEXT).version).toBe(37);
-    expect(SAVE_VERSION).toBe(38);
+    expect(SAVE_VERSION).toBeGreaterThanOrEqual(38);
     expect(before.grimoire.seen).toContain('Warmth');
     expect(before.orders.priority).toBeUndefined();
     const levels = Object.values(before.levels) as { level: number; work: number }[];
@@ -49,14 +49,21 @@ describe('version 38 of the save: cells without end, and the builders’ priorit
 
   it('sets the priority to the deposits, and forgets the entry on warmth and no other', () => {
     const loaded = load()!;
-    expect(loaded.orders).toEqual({ ...before.orders, priority: 'deposits' });
+    // The walls to keep go at version 39, with the chandlers wanted that lay them (`wax-save.test.ts`).
+    const { keep: _, ...orders } = before.orders;
+    expect(loaded.orders).toEqual({ ...orders, priority: 'deposits', wants: { ...orders.wants, chandlers: 'all' } });
     expect(loaded.grimoire).toEqual({ ...before.grimoire, seen: (before.grimoire.seen as string[]).filter((c) => c !== 'Warmth') });
   });
 
-  it('keeps all the rest exactly: the ground, the bees, the buildings, the combs, the wax and the session', () => {
-    const loaded = load() as unknown as Record<string, unknown>;
-    for (const field of Object.keys(before)) if (!['levels', 'orders', 'grimoire'].includes(field)) expect(loaded[field], field).toEqual(before[field]);
-    expect(Object.keys(loaded).sort()).toEqual(Object.keys(before).sort());
+  it('keeps all the rest: the ground, the bees, the buildings, the combs and the session, but for the wax, her husks and their counts, which version 39 makes anew', () => {
+    const loaded = load() as unknown as Record<string, any>;
+    for (const field of Object.keys(before)) if (!['levels', 'orders', 'grimoire', 'walls', 'husks', 'buildings', 'hive', 'session'].includes(field)) expect(loaded[field], field).toEqual(before[field]);
+    expect(loaded.buildings).toMatchObject(before.buildings);
+    const { from, ...session } = before.session;
+    expect(loaded.session).toMatchObject(session);
+    expect(loaded.session.from).toMatchObject({ honey: from.honey, bees: from.bees, played: from.played, ground: from.ground });
+    for (const field of ['brood', 'carry', 'played', 'cellsTaken', 'cellsLost', 'changes', 'fellAt']) expect(loaded.hive[field], field).toEqual(before.hive[field]);
+    expect(loaded.hive.trained).toMatchObject(before.hive.trained);
   });
 
   it('plays on where it stood, every bee at a post', () => {
@@ -65,7 +72,7 @@ describe('version 38 of the save: cells without end, and the builders’ priorit
     const on = advanceTo(s, s.clock! + 10_000);
     expect(shellOf(on).id).toBe(shellOf(s).id);
     expect(on.hive.played).toBe(s.hive.played + 10);
-    expect(Object.values(posts(on)).reduce((n, p) => n + p.workers + p.layers + p.builders + p.soldiers + p.nurses, 0)).toBe(bees(on).total);
+    expect(Object.values(posts(on)).reduce((n, p) => n + p.workers + p.chandlers + p.builders + p.soldiers + p.nurses, 0)).toBe(bees(on).total);
   });
 
   it('is refused with levels or a priority that make no sense', () => {

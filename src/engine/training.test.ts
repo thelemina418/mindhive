@@ -16,14 +16,14 @@ const castes = (s: GameState): ByCaste => s.hive.trained;
 
 describe('training (spec 09, Bees)', () => {
   it('starts an attempt with every bee a worker, and every bee hatched is one', () => {
-    expect(bees(initialState())).toEqual({ total: 36, workers: 36, nurses: 0, builders: 0, soldiers: 0 });
+    expect(bees(initialState())).toEqual({ total: 36, workers: 36, nurses: 0, builders: 0, soldiers: 0, chandlers: 0 });
     // No building raised: 1,000 s hatch 3 bees.
     const s = play(habited(), 1000);
-    expect(bees(s)).toEqual({ total: 15, workers: 15, nurses: 0, builders: 0, soldiers: 0 });
+    expect(bees(s)).toEqual({ total: 39, workers: 39, nurses: 0, builders: 0, soldiers: 0, chandlers: 0 });
   });
 
   it('trains one bee at a time, a level 1 building one in 20 s, in sessions and breathers', () => {
-    const s = trainers(40, { wants: { nurses: 0, builders: 0, soldiers: 'all' } });
+    const s = trainers(40, { wants: { nurses: 0, builders: 0, soldiers: 'all', chandlers: 0 } });
     expect(castes(play(s, 19)).soldiers).toBe(0);
     expect(castes(play(s, 20)).soldiers).toBe(1);
     expect(castes(play(s, 59)).soldiers).toBe(2);
@@ -33,9 +33,9 @@ describe('training (spec 09, Bees)', () => {
   });
 
   it('trains no more than its room, and no more than is wanted', () => {
-    const s = trainers(60, { wants: { nurses: 2, builders: 'all', soldiers: 0 } });
-    expect(castes(play(s, 600))).toEqual({ nurses: 2, builders: 5, soldiers: 0 });
-    expect(play(s, 600).hive.training).toEqual({ nurses: 0, builders: 0, soldiers: 0 });
+    const s = trainers(60, { wants: { nurses: 2, builders: 'all', soldiers: 0, chandlers: 0 } });
+    expect(castes(play(s, 600))).toEqual({ nurses: 2, builders: 5, soldiers: 0, chandlers: 0 });
+    expect(play(s, 600).hive.training).toEqual({ nurses: 0, builders: 0, soldiers: 0, chandlers: 0 });
   });
 
   it('gives the same state for many small advances as for one large one', () => {
@@ -62,7 +62,7 @@ describe('what is wanted (spec 09, Bees)', () => {
   it('lowered, turns the bees past it back into workers at once', () => {
     const s = trainers(30, {}, { soldiers: 5 });
     const fewer = acted(s, { type: 'setWant', caste: 'soldiers', want: 2, at: 0 });
-    expect(bees(fewer)).toEqual({ total: 30, workers: 28, nurses: 0, builders: 0, soldiers: 2 });
+    expect(bees(fewer)).toEqual({ total: 30, workers: 28, nurses: 0, builders: 0, soldiers: 2, chandlers: 0 });
     expect(fewer.orders.wants.soldiers).toBe(2);
   });
 
@@ -76,8 +76,8 @@ describe('what is wanted (spec 09, Bees)', () => {
   });
 
   it('is all of the room as an attempt begins, following it as a level is raised', () => {
-    expect(DEFAULT_ORDERS).toMatchObject({ wants: { nurses: 'all', builders: 'all', soldiers: 'all' }, queue: [] });
-    const s = raised(trainers(60, { wants: { nurses: 0, builders: 0, soldiers: 'all' } }), { armoury: 1 });
+    expect(DEFAULT_ORDERS).toMatchObject({ wants: { nurses: 'all', builders: 'all', soldiers: 'all', chandlers: 'all' }, queue: [] });
+    const s = raised(trainers(60, { wants: { nurses: 0, builders: 0, soldiers: 'all', chandlers: 0 } }), { armoury: 1 });
     expect(workingNow(s).armoury.room).toBe(6);
     expect(castes(play(s, 600)).soldiers).toBe(6);
   });
@@ -86,19 +86,19 @@ describe('what is wanted (spec 09, Bees)', () => {
 describe('the training queue (spec 09, The training queue)', () => {
   it('trains its first caste until it has what is wanted, then the next', () => {
     const s = trainers(60, { queue: ['soldiers', 'nurses'] });
-    expect(castes(play(s, 100))).toEqual({ nurses: 0, builders: 0, soldiers: 5 });
-    expect(castes(play(s, 200))).toEqual({ nurses: 5, builders: 0, soldiers: 5 });
+    expect(castes(play(s, 100))).toEqual({ nurses: 0, builders: 0, soldiers: 5, chandlers: 0 });
+    expect(castes(play(s, 200))).toEqual({ nurses: 5, builders: 0, soldiers: 5, chandlers: 0 });
     // Those out of it are trained once it wants nothing.
-    expect(castes(play(s, 300))).toEqual({ nurses: 5, builders: 5, soldiers: 5 });
+    expect(castes(play(s, 300))).toEqual({ nurses: 5, builders: 5, soldiers: 5, chandlers: 0 });
   });
 
   it('passes over a caste that has what is wanted and fills it first again when it is short', () => {
-    const s = trainers(60, { queue: ['soldiers', 'nurses'], wants: { nurses: 'all', builders: 'all', soldiers: 2 } }, { soldiers: 2 });
+    const s = trainers(60, { queue: ['soldiers', 'nurses'], wants: { nurses: 'all', builders: 'all', soldiers: 2, chandlers: 0 } }, { soldiers: 2 });
     const nursed = play(s, 40);
-    expect(castes(nursed)).toEqual({ nurses: 2, builders: 0, soldiers: 2 });
+    expect(castes(nursed)).toEqual({ nurses: 2, builders: 0, soldiers: 2, chandlers: 0 });
     expect(nursed.orders.queue).toEqual(['soldiers', 'nurses']);
     const more = acted(nursed, { type: 'setWant', caste: 'soldiers', want: 4, at: 0 });
-    expect(castes(play(more, 40))).toEqual({ nurses: 2, builders: 0, soldiers: 4 });
+    expect(castes(play(more, 40))).toEqual({ nurses: 2, builders: 0, soldiers: 4, chandlers: 0 });
   });
 
   it('passes over a caste whose building is not raised or is stopped', () => {
@@ -112,11 +112,11 @@ describe('the training queue (spec 09, The training queue)', () => {
   it('empty, shares the workers free evenly between the buildings that want bees', () => {
     // 13 bees and 1 hatched: 6 stay workers, and 8 are shared between three buildings wanting 5 each.
     const shared = castes(play(trainers(13), 400));
-    expect(shared).toEqual({ nurses: 3, builders: 3, soldiers: 2 });
+    expect(shared).toEqual({ nurses: 3, builders: 3, soldiers: 2, chandlers: 0 });
     // By share of what is wanted: 10 bees and 1 hatched leave 6 to train, 5 nurses wanted and 2 soldiers.
-    const s = play(trainers(10, { wants: { nurses: 'all', builders: 0, soldiers: 2 } }), 400);
+    const s = play(trainers(10, { wants: { nurses: 'all', builders: 0, soldiers: 2, chandlers: 0 } }), 400);
     expect(bees(s).workers).toBe(5);
-    expect(castes(s)).toEqual({ nurses: 4, builders: 0, soldiers: 2 });
+    expect(castes(s)).toEqual({ nurses: 4, builders: 0, soldiers: 2, chandlers: 0 });
   });
 
   it('is set as a list of trained castes, none twice', () => {

@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { afterEach, describe, expect, it } from 'vitest';
-import { advanceTo, bees, BUILDING_KINDS, leverReadout, TRAINED, type BuildingKind, type GameState } from '../engine/engine';
+import { advanceTo, bees, buildingsHere, leverReadout, TRAINED, type BuildingKind, type GameState } from '../engine/engine';
 import { D, toNumber } from '../engine/num';
 import { broodOf, raised, trained } from '../engine/ground.test-helper';
 import { makesLine } from './Buildings';
@@ -10,6 +10,9 @@ import { opened, playing, textOf, type Playing } from './panel-play.test-helper'
 /** The Buildings group of the tending panel (spec 09, The panel; ADR 0033). */
 
 const MIN = 60_000;
+
+/** The buildings Propylaia's panel lists: every one but the Chandlery, which trains nobody where no raids come (spec 09, Push back). */
+const HERE = buildingsHere(opened());
 
 const group = (app: Playing) => app.root.querySelector('.panel > [aria-label="Buildings"]')!;
 const entry = (app: Playing, kind: BuildingKind) => group(app).querySelector(`[data-building="${kind}"]`)!;
@@ -39,12 +42,13 @@ afterEach(() => {
 describe('the Buildings group (spec 09, The panel)', () => {
   it('has an entry for each building the hive can raise, in the levers’ order, from the first screen, and none for a planet whose building does nothing yet', () => {
     const app = playing();
-    expect([...group(app).querySelectorAll('.lever')].map((e) => e.getAttribute('data-building'))).toEqual([...BUILDING_KINDS]);
+    expect([...group(app).querySelectorAll('.lever')].map((e) => e.getAttribute('data-building'))).toEqual([...HERE]);
+    expect(HERE).toEqual(['heart', 'nursery', 'lodge', 'armoury']);
     expect([...group(app).querySelectorAll('.lever .lever-row .name')].map(textOf)).toEqual(['Heart', 'Nursery', 'Lodge', 'Armoury']);
     expect([...group(app).querySelectorAll('.lever-gains .planet')].map(textOf)).toEqual(['☉', '♀', '♃', '♂']);
     expect(rowReads(group(app)).map((r) => r?.split(' · ')[0])).toEqual(['Workers', 'Nurses', 'Builders', 'Priority', 'Soldiers']);
     // Each building's own map mark, and its caste's.
-    for (const kind of BUILDING_KINDS) expect(entry(app, kind).querySelector('.lever-row .mark svg, .lever-row .mark .kind-mark'), kind).not.toBeNull();
+    for (const kind of HERE) expect(entry(app, kind).querySelector('.lever-row .mark svg, .lever-row .mark .kind-mark'), kind).not.toBeNull();
   });
 
   it('reads what the engine reads: each level, what the caste makes now and with the next level, its room, and the price', () => {
@@ -77,7 +81,7 @@ describe('the Buildings group (spec 09, The panel)', () => {
 
   it('draws a level the honey doesn’t cover disabled, its price still read', () => {
     const app = playing({ ...opened(), honey: D(0) });
-    for (const kind of BUILDING_KINDS) {
+    for (const kind of HERE) {
       expect(raise(app, kind)!.disabled, kind).toBe(true);
       expect(textOf(raise(app, kind)), kind).toMatch(/\d/);
     }
@@ -145,7 +149,7 @@ describe('the numbers wanted (spec 09, Bees)', () => {
 
   it('draws a caste with no room, its building not raised, at rest: 0 of 0 and nothing to set', () => {
     const app = playing();
-    for (const caste of TRAINED) {
+    for (const caste of TRAINED.filter((c) => c !== 'chandlers')) {
       expect(row(app, caste).getAttribute('aria-label')?.toLowerCase(), caste).toBe(`${caste} · 0 · room 0 · wanted all`);
       expect([...row(app, caste).querySelectorAll<HTMLButtonElement | HTMLInputElement>('button, input')].every((b) => b.disabled), caste).toBe(true);
     }

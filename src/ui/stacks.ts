@@ -6,7 +6,7 @@
  * draws as few marks as one of a hundred (spec 09, Bees).
  * Soldiers line each edge they strike across, on the hive's side of it and
  * facing in, as many as the strike gives that edge (`Line`).
- * Everything else keeps the cell's middle: workers, builders, nurses and the soldiers with nothing to strike,
+ * Everything else keeps the cell's middle: workers, builders, nurses, chandlers and the soldiers with nothing to strike,
  * a block per caste, in the room the lines leave.
  * Nothing covers anything else: a line or a stack too large for its room
  * leaves out its small change before it is drawn under `FLOOR`, so a bee
@@ -15,13 +15,13 @@
  */
 import { R } from './geometry';
 
-export type Caste = 'worker' | 'builder' | 'soldier' | 'nurse';
+export type Caste = 'worker' | 'builder' | 'soldier' | 'nurse' | 'chandler';
 /** How many bees a mark stands for: 1, 5, 10, 50, 100, 500 and on, a one and a five to each decade. */
 export type Tier = number;
 
 /** The castes in a post's stack, in the order their blocks stand. */
-export const CASTES: readonly Caste[] = ['soldier', 'worker', 'builder', 'nurse'];
-export const NO_BEES: Readonly<Record<Caste, number>> = { worker: 0, builder: 0, soldier: 0, nurse: 0 };
+export const CASTES: readonly Caste[] = ['soldier', 'worker', 'builder', 'nurse', 'chandler'];
+export const NO_BEES: Readonly<Record<Caste, number>> = { worker: 0, builder: 0, soldier: 0, nurse: 0, chandler: 0 };
 /** Tier `i` from the smallest: 1, 5, 10, 50, 100… */
 export const tierAt = (i: number): Tier => (i % 2 === 0 ? 1 : 5) * 10 ** (i >> 1);
 /** The largest tier a count of at least 1 holds, by its place (`tierAt`). */

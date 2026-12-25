@@ -10,9 +10,8 @@ import { NO_CASTES, type ByCaste } from './hive-state';
 /**
  * The counts: the honey the workers `made`; the whole bees `hatched`, and the
  * workers `trained` into each caste; the cell `levels` the builders
- * finished; the wax laid; the scaffolds raised and their honey; the walls
- * her husks emptied; her husks that came and those that died on the
- * wax; the cells her husks took back, each with how many times (`lostTo`);
+ * finished; the wax laid and the honey it cost; her raids sent; the husks
+ * that struck and those of them that died on the wax; the cells her husks took back, each with how many times (`lostTo`);
  * and the reliquaries taken, the royal
  * jelly their first takes paid and the honey their caches paid, and the
  * royal jelly a first completion paid (spec 06, Between shells).
@@ -23,9 +22,8 @@ export interface Tally {
   readonly trained: ByCaste;
   readonly levels: number;
   readonly waxLaid: number;
-  readonly scaffolds: number;
-  readonly scaffoldHoney: Num;
-  readonly wallsEmptied: number;
+  readonly waxHoney: Num;
+  readonly raids: number;
   readonly husksCame: number;
   readonly husksDied: number;
   readonly lostTo: Readonly<Record<string, number>>;
@@ -42,9 +40,8 @@ export const NO_TALLY: Tally = {
   trained: NO_CASTES,
   levels: 0,
   waxLaid: 0,
-  scaffolds: 0,
-  scaffoldHoney: ZERO,
-  wallsEmptied: 0,
+  waxHoney: ZERO,
+  raids: 0,
   husksCame: 0,
   husksDied: 0,
   lostTo: {},

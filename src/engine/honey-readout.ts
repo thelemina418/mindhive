@@ -6,35 +6,23 @@
  * second makes, the workers it asks gone from the hive. Pure.
  */
 import { combAsksOn, combOf, heldDeposit, mayRaiseComb, raiseComb } from './combs';
-import { countedOn } from './cell-levels';
 import { byKey } from './front';
-import { harvestOrderOf, harvestRate, honeyRate, layingNow } from './hive';
-import { layRate, scaffoldPrice, wallsOn, waxPerWorker } from './husks';
+import { harvestOrderOf, harvestRate, honeyRate, waxNow } from './hive';
 import { workingNow } from './levers';
 import { depthOf, type Yield } from './map';
 import { toNumber } from './num';
 import { groundPlaces } from './places';
 import { shellOf } from './shells';
 import { bees } from './training';
-import { TUNING } from './tuning';
 import type { GameState } from './state';
-import { alarm } from './walls';
 
 /** The honey a second the ground held would make with a worker in every place and none crowding. */
 export const groundHoney = (state: GameState): number => harvestRate(harvestOrderOf(state), groundPlaces(state), workingNow(state).heart.each);
 
-/** The honey a second going to wax: what the scaffolds the workers are filling cost, each spread over the time its wall's wax takes to lay. The hive pays for a scaffold whole, as it raises it; a second's payments would jump between nothing and a wall. None on a shell that sends no husks. */
-export function waxHoney(state: GameState): number {
-  const shell = shellOf(state);
-  const { husks } = shell;
-  if (husks === null) return 0;
-  const counted = countedOn(shell, state.map.cells, state.levels);
-  const now = alarm(state);
-  const perWorker = waxPerWorker(state);
-  return layingNow(state).reduce((n, l) => n + (layRate(l, counted, perWorker) / TUNING.wax.wall) * scaffoldPrice(husks, wallsOn(state.walls, l.key).scaffolds, now), 0);
-}
+/** The honey a second going to wax: what the chandlers lay in the next one, paid as it is laid (spec 09, Push back, Wax). None on a shell that sends no raids. */
+export const waxHoney = (state: GameState): number => waxNow(state).cost;
 
-/** The hive's honey a second, whole: `made` is `kept` and `wax` together; `ground` is what the ground held would make with every place taken, `short` the workers that would take the places still free, and `crowd` those there is no place for. */
+/** The hive's honey a second, whole: `made` is `kept` and `wax` together, `kept` below 0 where the wax takes honey saved too; `ground` is what the ground held would make with every place taken, `short` the workers that would take the places still free, and `crowd` those there is no place for. */
 export interface HoneyReadout {
   readonly made: number;
   readonly kept: number;
@@ -46,7 +34,7 @@ export interface HoneyReadout {
 
 export function honeyReadout(state: GameState): HoneyReadout {
   const made = toNumber(honeyRate(state));
-  const wax = Math.min(made, waxHoney(state));
+  const wax = waxHoney(state);
   const places = groundPlaces(state);
   const { workers } = bees(state);
   return { made, kept: made - wax, wax, ground: groundHoney(state), short: Math.max(0, places - workers), crowd: Math.max(0, workers - places) };

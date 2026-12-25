@@ -29,9 +29,9 @@ describe('raising a building (spec 09, Buildings)', () => {
 
   it('is refused while the honey is short, and waits in focus', () => {
     const s = habited();
-    expect(s.honey.toNumber()).toBe(160);
+    expect(s.honey.toNumber()).toBe(540);
     expect(permits(s, { type: 'raise', building: 'lodge' })).toBe(true);
-    const spent = bought(s, ['lodge']);
+    const spent = bought({ ...s, honey: D(180) }, ['lodge']); // 60 left
     expect(permits(spent, { type: 'raise', building: 'lodge' })).toEqual({ refused: true });
     expect(permits(spent, { type: 'raise', building: 'nursery' })).toEqual({ refused: true });
     const focused = acted(rich(s), { type: 'beginFocus', habit: 'h1', minutes: 50, at: 0 });
@@ -124,7 +124,7 @@ describe('a building in play', () => {
 
   it('is stopped only once raised and on ground of hers', () => {
     const s = army(habited());
-    expect(BUILDING_KINDS.map((k) => stopped(s, k))).toEqual([false, false, false, false]);
+    expect(BUILDING_KINDS.map((k) => stopped(s, k))).toEqual([false, false, false, false, false]);
     const cell = s.buildings.armoury.cell!;
     const lost = { ...s, map: { ...s.map, cells: { ...s.map.cells, [cell]: { ...s.map.cells[cell]!, side: 'shell' as const } } } };
     expect(BUILDING_KINDS.filter((k) => stopped(lost, k))).toEqual(['armoury']);

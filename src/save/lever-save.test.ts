@@ -59,13 +59,13 @@ describe('version 37 of the save: the hive started afresh on the seven levers (s
     expect(loaded.combs).toEqual({});
     expect(loaded.buildings).toEqual(initialState().buildings);
     // Fecund and Viaticum at 1: 12 × 1.5 bees, every one a worker, and 160 + 500 honey.
-    expect(bees(loaded)).toEqual({ total: 18, workers: 18, nurses: 0, builders: 0, soldiers: 0 });
+    expect(bees(loaded)).toEqual({ total: 18, workers: 18, nurses: 0, builders: 0, soldiers: 0, chandlers: 0 });
     expect(loaded.honey).toEqual(D(660));
     expect(loaded.hive).toMatchObject({ played: 0, cellsTaken: 0 });
   });
 
-  it('keeps the aim the beeline was drawn over and the walls kept, all of every caste wanted and nothing queued', () => {
-    expect(load().orders).toEqual({ ...initialState().orders, aim: 'heart', keep: 2 });
+  it('keeps the aim the beeline was drawn over, the walls kept gone (version 39), all of every caste wanted and nothing queued', () => {
+    expect(load().orders).toEqual({ ...initialState().orders, aim: 'heart' });
   });
 
   it('leaves no field of what the levers replace, and the Grimoire’s entries still there', () => {

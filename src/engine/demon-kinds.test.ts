@@ -5,7 +5,7 @@
  * finds its demon on her list rather than naming its cell.
  */
 import { describe, expect, it } from 'vitest';
-import { advance, alarm, alarmReadout, demonReading, demonsOf, demonSites, depthOf, distance, frontWalls, harvestOrderOf, HEART, heartOf, hiveFront, initialState, neighbours, reportStart, shellById, thinnedBy, TUNING, wallsCapOn, workingNow, type DemonKind, type GameState } from './engine';
+import { advance, alarm, alarmReadout, demonReading, demonsOf, demonSites, depthOf, distance, frontWalls, harvestOrderOf, HEART, heartOf, hiveFront, initialState, neighbours, reportStart, shellById, thinnedBy, TUNING, wallsHeld, workingNow, type DemonKind, type GameState } from './engine';
 import { alsoHeld } from './ground.test-helper';
 import { countedOn } from './cell-levels';
 import { harvestOrder } from './hive';
@@ -161,7 +161,7 @@ describe('Halphas and Vepar (reaching): husks of their own', () => {
   const due = (s: GameState, key: string): GameState => ({ ...s, husks: { ...s.husks, demons: { [key]: 1 } } });
   const nearestFront = (s: GameState, key: string): string => {
     const shell = shellById(s.ladder.shell);
-    return hiveFront(s).filter((k) => k !== HEART).sort((a, b) => distance(shell, a, key) - distance(shell, b, key) || (a < b ? -1 : 1))[0]!;
+    return hiveFront(s).filter((k) => distance(shell, HEART, k) > 1).sort((a, b) => distance(shell, a, key) - distance(shell, b, key) || (a < b ? -1 : 1))[0]!;
   };
 
   it('a Halphas sleeps until the front comes within three cells; awake, it sends at the front\'s cell nearest it, from its own cell, half as often as her heart', () => {
@@ -178,7 +178,8 @@ describe('Halphas and Vepar (reaching): husks of their own', () => {
   });
 
   it('a Vepar sends at the front\'s cell nearest it in a breather, however far it stands, and never outside one', () => {
-    const s = initialState(5, 'gamaliel');
+    // None strikes the Heart nor the cells beside it: the hive holds ground past them.
+    const s = alsoHeld(initialState(5, 'gamaliel'), '2,0', '2,-1', '1,1', '0,2', '2,-2');
     expect(demonReading(s, vepar)?.awake).toBe(false);
     expect(advance(due(s, vepar), 1, 'focus').husks.flying.filter((h) => h.from !== undefined)).toEqual([]);
     const sent = advance(due(breathing(s), vepar), 1, 'breather');
@@ -187,7 +188,7 @@ describe('Halphas and Vepar (reaching): husks of their own', () => {
 });
 
 describe('Vinea (on the hive\'s ground near it)', () => {
-  it('the hive\'s cells within two of it hold one wall fewer, never fewer than one', () => {
+  it('the hive\'s cells within two of it hold two walls and not three', () => {
     // Golachab's list stands Vinea past the first fill: stood here as a later Aeon would.
     const golachab = shellById('golachab');
     const vinea = demonSites(golachab).find((d) => d.kind === 'vinea')!.cell;
@@ -198,8 +199,10 @@ describe('Vinea (on the hive\'s ground near it)', () => {
     const thinned = thinnedBy(all, cells);
     expect(thinned.has(beside)).toBe(true);
     expect(thinned.has('1,0')).toBe(false);
-    expect([wallsCapOn(4, thinned, beside), wallsCapOn(1, thinned, beside), wallsCapOn(4, thinned, '1,0')]).toEqual([3, 1, 4]);
+    expect([wallsHeld(thinned, beside), wallsHeld(thinned, '1,0')]).toEqual([2, 3]);
     // Where none stands, every cell of the front holds what a cell holds.
-    expect(new Set(frontWalls(s).map((w) => w.holds)).size).toBe(1);
+    const front = frontWalls(alsoHeld(s, '2,0', '2,-1', '1,1'));
+    expect(front.length).toBeGreaterThan(0);
+    expect(front.every((w) => w.holds === 3)).toBe(true);
   });
 });

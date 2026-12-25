@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { advance, advanceTo, apply, combOf, depositReadout, groundPlaces, honeyReadout, initialState, type GameState } from './engine';
-import { acted } from './cadence.test-helper';
 import { broodOf, crafted } from './ground.test-helper';
+import { onFront } from './laying.test-helper';
 import { honeyRate } from './hive';
 import { sub, toNumber } from './num';
 
@@ -25,25 +25,24 @@ describe('the panel’s honey (spec 09, Honey; #477)', () => {
     expect(crowded.made).toBeGreaterThan(crowded.ground);
   });
 
-  it('puts none to wax on Propylaia, whose heart sends no husks', () => {
+  it('puts none to wax on Propylaia, whose heart sends no raids', () => {
     const r = honeyReadout(advanceTo(initialState(0), 0));
     expect(r.wax).toBe(0);
     expect(r.kept).toBe(r.made);
   });
 
-  it('says what goes to wax near what play spends on it', () => {
-    const start = acted(hive(40), { type: 'createHabit', name: 'Writing', planet: 'Moon', at: 0 });
-    // Over an hour, read every ten seconds: a scaffold is paid for whole, so a minute's spending is not its rate.
-    let s = start;
+  it('says what goes to wax as play spends it, second by second (spec 09, Push back)', () => {
+    let s = onFront(6, 300);
     let said = 0;
-    for (let i = 0; i < 360; i++) {
-      said += honeyReadout(s).wax * 10;
-      s = advance(s, 10, 'focus');
+    for (let i = 0; i < 600; i++) {
+      const wax = honeyReadout(s).wax;
+      const next = advance(s, 1, 'focus');
+      expect(toNumber(sub(next.hive.tally.waxHoney, s.hive.tally.waxHoney))).toBeCloseTo(wax, 6);
+      said += wax;
+      s = next;
     }
-    const spent = toNumber(sub(s.hive.tally.scaffoldHoney, start.hive.tally.scaffoldHoney));
-    expect(spent).toBeGreaterThan(0);
-    expect(said).toBeGreaterThan(spent * 0.85);
-    expect(said).toBeLessThan(spent * 1.15);
+    expect(said).toBeGreaterThan(0);
+    expect(toNumber(s.hive.tally.waxHoney)).toBeCloseTo(said, 4);
   });
 });
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildersNow, front, hiveFront, posts, AIMS, beelineInEffect, PRIORITIES, shellOf, strikeOrder, strikes, type GameState } from '../engine/engine';
+import { alarmReadout, buildersNow, front, frontWalls, hiveFront, layingNow, posts, AIMS, beelineInEffect, PRIORITIES, shellOf, strikeOrder, strikes, type GameState } from '../engine/engine';
 import { acted } from '../engine/cadence.test-helper';
 import { crafted } from '../engine/ground.test-helper';
 import { cellsOf, FIRST, rowsOn } from './pointing';
@@ -11,6 +11,7 @@ import { busy, ROWS } from './pointing.test-helper';
  */
 describe('the cells a row of the panel acts on (#369)', () => {
   const s = busy(true);
+  const raidTargets = (state: GameState) => frontWalls(state).filter((w) => w.next).map((w) => w.key).sort();
   const order = (state: GameState, aim = state.orders.aim) => strikeOrder(shellOf(state), state.map.cells, { aim, beeline: beelineInEffect(state)?.cells ?? null, levels: state.levels });
 
   it('Soldiers: the cells of hers struck now', () => {
@@ -21,7 +22,7 @@ describe('the cells a row of the panel acts on (#369)', () => {
 
   it('Workers: where they stand, those crowding with them', () => {
     const standing = Object.entries(posts(s))
-      .filter(([, p]) => Math.floor(p.workers + p.layers) > 0)
+      .filter(([, p]) => Math.floor(p.workers) > 0)
       .map(([key]) => key)
       .sort();
     expect(cellsOf(s, 'workers')).toEqual(standing);
@@ -62,10 +63,12 @@ describe('the cells a row of the panel acts on (#369)', () => {
     expect(cellsOf(s, 'aim')).toContain(front(s)[1]);
   });
 
-  it('the walls to keep: the hive’s cells of the front, on a shell that sends husks', () => {
-    expect(cellsOf(s, 'keep')).toEqual(hiveFront(s));
-    expect(cellsOf(s, 'keep').length).toBeGreaterThan(0);
-    expect(cellsOf(crafted({}, 60, 'propylaia'), 'keep')).toEqual([]);
+  it('Chandlers: the cells of the front they lay wax on, and Alarm: those her next raid would strike, none where no raids come', () => {
+    expect(cellsOf(s, 'chandlers')).toEqual(layingNow(s).map((l) => l.key).sort());
+    expect(cellsOf(s, 'chandlers').every((key) => hiveFront(s).includes(key))).toBe(true);
+    expect(cellsOf(s, 'alarm')).toEqual(raidTargets(s));
+    expect(cellsOf(s, 'alarm').length).toBe(alarmReadout(s)!.size);
+    for (const row of ['chandlers', 'alarm'] as const) expect(cellsOf(crafted({}, 60, 'propylaia'), row)).toEqual([]);
   });
 
   it('every row here acts on some cell, each a cell of the map, once', () => {
@@ -82,7 +85,7 @@ describe('the rows that act on a cell (#369)', () => {
   const s = busy(true);
 
   it('are those whose cells hold it, in the panel’s order', () => {
-    expect(rowsOn(s, '1,0')).toEqual(['building:nursery', 'nurses', 'keep']);
+    expect(rowsOn(s, '1,0')).toEqual(['building:nursery', 'nurses']);
     expect(rowsOn(s, front(s)[1]!)).toEqual(expect.arrayContaining(['aim']));
     for (const row of ROWS) for (const key of cellsOf(s, row)) expect(rowsOn(s, key), `${row} on ${key}`).toContain(row);
   });

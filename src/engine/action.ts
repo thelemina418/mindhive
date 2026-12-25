@@ -58,8 +58,6 @@ export type Action =
   | { readonly type: 'moveBuilding'; readonly building: BuildingKind; readonly to: string; readonly at: number }
   /** The comb on the held deposit `cell` raised a level, its workers given up on the spot (spec 04, Combs). */
   | { readonly type: 'raiseComb'; readonly cell: string; readonly at: number }
-  /** Walls to keep (spec 04, Orders): on each of the hive's cells of the front, every wall a cell can hold (`'all'`, the tick box) or a number. */
-  | { readonly type: 'setKeep'; readonly keep: Want; readonly at: number }
   /** The swarm by hand (spec 06, Between shells): the attempt left, fallen or standing, for the scouted shell. */
   | { readonly type: 'swarm'; readonly at: number }
   /** On the Tree: the shell the next swarm goes to, any open, or null for none (spec 06, Scouting). */

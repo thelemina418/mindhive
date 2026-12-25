@@ -6,11 +6,11 @@
  */
 import { D, ZERO, type Num } from './num';
 import type { Planet } from './planets';
-import { depthOf, HEART, layOut, type ShellMap } from './map';
+import { HEART, layOut, type ShellMap } from './map';
 import { shellById, type Shell, type ShellId } from './shells';
 import { TUNING } from './tuning';
 import { NO_QUEEN, NO_VOWS, type Ladder, type Queen, type Scout, type Vows } from './ladder-state';
-import { DEFAULT_ORDERS, NO_CASTES, NO_KINDS, type Buildings, type CellLevels, type Combs, type CellWalls, type HerHusks, type HiveLife, type Orders } from './hive-state';
+import { DEFAULT_ORDERS, NO_CASTES, NO_KINDS, type Buildings, type CellLevels, type Combs, type CellWax, type HerHusks, type HiveLife, type Orders } from './hive-state';
 import { session, type Away, type Habit, type Plan, type Session } from './session-state';
 import type { Breather, BreatherReport, HistoryEntry, SessionReport } from './history';
 import { NO_GRIMOIRE, type Grimoire } from './grimoire';
@@ -100,9 +100,9 @@ export interface GameState {
   readonly hive: HiveLife;
   /** Each cell's level and the work toward its next (spec 09, Cells): kept beside the map, so the layout stays the deposit roll's. */
   readonly levels: CellLevels;
-  /** Each held cell's wax walls (spec 02, The tended hive, Push back): kept beside the map, by key. */
-  readonly walls: CellWalls;
-  /** Her husks: the seconds to the next and those in flight (spec 02, The tended hive, Push back). */
+  /** The wax on each held cell (spec 09, Push back): kept beside the map, by key. */
+  readonly wax: CellWax;
+  /** Her husks: the seconds to her next raid and those in flight (spec 09, Push back). */
   readonly husks: HerHusks;
   /** The orders the player sets in tending (spec 04, Orders): they act from the next played second. */
   readonly orders: Orders;
@@ -130,26 +130,14 @@ export interface Deeds {
   readonly shellsFallen: readonly string[];
 }
 
-/**
- * The walls a new attempt's ground starts with (spec 02, The tended hive,
- * Push back, Made exact #344): on a shell that sends husks, every cell
- * beside the Heart holds `wax.walls` full walls with their scaffolds; the
- * Heart, never struck, holds none. A shell that sends none gives none.
- */
-export function startingWalls(shell: Shell, map: ShellMap): CellWalls {
-  if (shell.husks === null) return {};
-  const full = { wax: TUNING.wax.walls * TUNING.wax.wall, scaffolds: TUNING.wax.walls };
-  return Object.fromEntries(Object.keys(map.cells).filter((k) => k !== HEART && map.cells[k]!.side === 'hive' && depthOf(shell, k) <= 1).map((k) => [k, full]));
-}
-
-/** Her husks at an attempt's start: the first due after her `every` seconds, none in flight. */
-export const startingHusks = (shell: Shell): HerHusks => ({ next: shell.husks?.every ?? 0, flying: [], demons: {} });
+/** Her husks at an attempt's start: the first raid due after her `every` seconds, none in flight. */
+export const startingHusks = (shell: Shell): HerHusks => ({ next: shell.raids?.every ?? 0, flying: [], demons: {} });
 
 /** A new attempt's buildings: the Heart stands from the start, at no level, and none of the others has been raised. */
-export const NO_BUILDINGS: Buildings = { heart: { level: 0, cell: HEART }, nursery: { level: 0, cell: null }, lodge: { level: 0, cell: null }, armoury: { level: 0, cell: null } };
+export const NO_BUILDINGS: Buildings = { heart: { level: 0, cell: HEART }, nursery: { level: 0, cell: null }, lodge: { level: 0, cell: null }, armoury: { level: 0, cell: null }, chandlery: { level: 0, cell: null } };
 
 /** The fields an attempt holds, which the swarm clears and a new attempt begins with. */
-export type AttemptField = 'honey' | 'map' | 'buildings' | 'combs' | 'regnum' | 'woken' | 'levels' | 'walls' | 'husks' | 'hive';
+export type AttemptField = 'honey' | 'map' | 'buildings' | 'combs' | 'regnum' | 'woken' | 'levels' | 'wax' | 'husks' | 'hive';
 
 /** The honey an attempt on `id` starts with, before Viaticum's: her own where play has set it (ADR 0019), else `honey.start`. */
 export const attemptHoney = (id: ShellId): number => TUNING.played[id]?.start?.honey ?? TUNING.honey.start;
@@ -159,7 +147,7 @@ export const attemptBees = (id: ShellId): number => TUNING.played[id]?.start?.be
 
 /**
  * What an attempt begins with (spec 06, Swarm): `shell` laid out from `seed`,
- * her starting honey (`attemptHoney`), its ground's starting walls and her first husk due, no
+ * her starting honey (`attemptHoney`), no wax (her husks never strike the ground it begins on) and her first raid due, no
  * building raised (the Heart stands at level 0), no cell levels or combs, a
  * new hive of `brood` bees, all of them workers, and no reliquary taken. The
  * swarm clears exactly these, and a new
@@ -172,7 +160,7 @@ export const attempt = (seed: number, id: ShellId, brood: number = attemptBees(i
   return {
   honey: D(attemptHoney(id)),
   map,
-  walls: startingWalls(shell, map),
+  wax: {},
   husks: startingHusks(shell),
   buildings: NO_BUILDINGS,
   combs: {},

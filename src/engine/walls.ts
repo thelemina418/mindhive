@@ -1,22 +1,22 @@
 /**
- * The hive's walls as the player tends and reads them (spec 02, The tended
- * hive, Push back; spec 04, Orders, Walls to keep; #344): the walls-to-keep
- * order, her alarm with what its next step brings, her next husk, and each
- * of the hive's cells of the front with its walls. Shown only on a shell
- * that sends husks. The rules are `husks.ts`'s. Pure.
+ * Her push back as the player reads it (spec 09, Push back; The panel): her
+ * alarm with what its next step brings, her next raid, and each of the
+ * hive's cells of the front with its walls and whether the next raid is
+ * bound for it. Shown only on a shell that sends raids. The rules are
+ * `husks.ts`'s. Pure.
  */
-import { thinnedBy, wallsCapOn } from './demon-rules';
-import { alarmOf, alarmZero, byWax, huskEvery, huskTakes, scaffoldPrice, wallsCap, wallsFull, struckWalls, wallsKept, wallsOn } from './husks';
+import { thinnedBy, wallsHeld } from './demon-rules';
+import { alarmOf, alarmZero, byWax, huskTakes, raidEvery, raidSize, raidsOf, stands, wallsIn, waxOn, waxPrice } from './husks';
 import { shellOf } from './shells';
 import { huskPace } from './rates';
 import { regnumReach } from './regnum';
 import { vowAlarm } from './vows';
-import type { GameState, OrderReadout, Want } from './state';
+import type { GameState } from './state';
 
-/** Whether the wax section, her alarm and her husks show: the shell attempted sends husks (spec 04, Disclosure). */
-export const showsWalls = (state: GameState): boolean => shellOf(state).husks !== null;
+/** Whether her alarm, her raids and the hive's wax show: the shell attempted sends raids (spec 09, The panel). */
+export const showsWalls = (state: GameState): boolean => shellOf(state).raids !== null;
 
-/** Her alarm now (`alarmOf`), Vigil's steps among it: 0 on a shell that sends no husks. */
+/** Her alarm now (`alarmOf`), Vigil's steps among it: 0 on a shell that sends no raids. */
 export const alarm = (state: GameState): number => alarmOf(shellOf(state), state.map.cells, state.vows, regnumReach(shellOf(state), state.regnum));
 
 /** The most her alarm can reach by the ground on this shell now: every step from the hive's start (Regnum's cells among it) to the cell beside her heart, Vigil's among them. */
@@ -25,70 +25,55 @@ export const alarmTop = (state: GameState): number => {
   return Math.max(0, alarmZero(shell, regnumReach(shell, state.regnum)) - 1) + vowAlarm(state.vows);
 };
 
-/** The walls every cell of the hive can hold now. */
-export const wallsCapNow = (): number => wallsCap();
-
-/** Whether `setKeep` would change something: every wall a cell holds, or a whole number from 0, and not the one set, on a shell that sends husks. */
-export const mayKeep = (state: GameState, keep: Want): boolean => showsWalls(state) && keep !== state.orders.keep && (keep === 'all' || (Number.isInteger(keep) && keep >= 0));
-
-/** `state` with the walls kept on each cell of the front set: every wall a cell can hold, or the number named. */
-export const setKeep = (state: GameState, keep: Want): GameState => ({ ...state, orders: { ...state.orders, keep } });
-
-/** One of the hive's cells of the front as the map and the wax section read it: its walls standing full, those scaffolded, what it can hold, and whether its wax stands the next husk. */
+/** One of the hive's cells a husk may strike, as the map and the Inspector read it: its walls standing whole, the share of the wall after them laid (null with none begun, or all it holds standing), what it holds, its wax, whether that stands a husk now, and whether the next raid, sent now, would strike it. */
 export interface FrontWalls {
   readonly key: string;
   readonly full: number;
-  readonly scaffolds: number;
+  readonly part: number | null;
   readonly holds: number;
   readonly wax: number;
   readonly stands: boolean;
+  readonly next: boolean;
 }
 
-/** Her alarm and her husks as read: the alarm, a husk's seconds apart and its wax now and at the next step, and the seconds to the next. */
-export interface AlarmReadout {
-  readonly alarm: number;
+/** What a step of her alarm sets: the seconds between raids, the husks of one, the wax a husk takes (a wall's worth), and the honey a wax costs. */
+export interface AlarmStep {
   readonly every: number;
+  readonly size: number;
   readonly takes: number;
-  readonly next: { readonly every: number; readonly takes: number };
+  readonly price: number;
+}
+
+/** Her alarm as read: its step now and what it sets, what the next step would, and the seconds to her next raid. */
+export interface AlarmReadout extends AlarmStep {
+  readonly alarm: number;
+  readonly next: AlarmStep;
   readonly due: number;
 }
 
-/** Her alarm now, with what its next step brings; null on a shell that sends no husks. */
+/** Her alarm now, with what its next step brings; null on a shell that sends no raids. */
 export function alarmReadout(state: GameState): AlarmReadout | null {
-  const husks = shellOf(state).husks;
-  if (husks === null) return null;
+  const { raids } = shellOf(state);
+  if (raids === null) return null;
   const a = alarm(state);
-  return {
-    alarm: a,
-    every: huskEvery(husks, a),
-    takes: huskTakes(husks, a),
-    next: { every: huskEvery(husks, a + 1), takes: huskTakes(husks, a + 1) },
-    due: Math.max(0, state.husks.next) / huskPace(state),
-  };
+  const step = (n: number): AlarmStep => ({ every: raidEvery(raids, n), size: raidSize(raids, n), takes: huskTakes(raids, n), price: waxPrice(n) });
+  return { alarm: a, ...step(a), next: step(a + 1), due: Math.max(0, state.husks.next) / huskPace(state) };
 }
 
-/** Each of the hive's cells of the front a husk may strike, in the order her husks take them (`byWax`), with its walls and whether a husk there now would leave it standing; none on a shell that sends no husks. */
+/** Each of the hive's cells a husk may strike, in the order a raid strikes them (`byWax`), with its walls; none on a shell that sends no raids, and none once her heart has fallen. */
 export function frontWalls(state: GameState): FrontWalls[] {
   const shell = shellOf(state);
-  if (shell.husks === null) return [];
-  const takes = huskTakes(shell.husks, alarm(state));
-  const cap = wallsCapNow();
+  const raids = raidsOf(state);
+  if (raids === null) return [];
+  const a = alarm(state);
+  const takes = huskTakes(raids, a);
+  const size = raidSize(raids, a);
   const thinned = thinnedBy(shell, state.map.cells);
-  return byWax(shell, state.map.cells, state.walls).map((key) => {
-    const w = wallsOn(state.walls, key);
-    return { key, full: wallsFull(w), scaffolds: w.scaffolds, holds: wallsCapOn(cap, thinned, key), wax: w.wax, stands: struckWalls(w, takes) !== null };
+  return byWax(shell, state.map.cells, state.wax).map((key, i) => {
+    const wax = waxOn(state.wax, key);
+    const holds = wallsHeld(thinned, key);
+    const full = wallsIn(wax, takes, holds);
+    const part = full >= holds ? 0 : wax / takes - full;
+    return { key, full, part: part > 1e-6 ? part : null, holds, wax, stands: stands(wax, takes), next: i < size };
   });
 }
-
-/** The wax section's order readout: `Walls kept · every wall · 4`, or the number named and what it keeps of what a cell holds, `Walls kept · 5 · 4 of 4`. */
-export function keepReadout(state: GameState): OrderReadout {
-  const cap = wallsCapNow();
-  const kept = wallsKept(state.orders.keep, cap);
-  return { name: 'Walls kept', value: state.orders.keep === 'all' ? 'every wall' : String(state.orders.keep), effect: state.orders.keep === 'all' ? String(cap) : `${kept} of ${cap}` };
-}
-
-/** The honey the `n`th wall's scaffold costs now: 0 on a shell that sends no husks, where none is raised. */
-export const scaffoldNow = (state: GameState, n: number): number => {
-  const husks = shellOf(state).husks;
-  return husks === null ? 0 : scaffoldPrice(husks, n, alarm(state));
-};
