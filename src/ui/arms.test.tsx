@@ -63,8 +63,9 @@ describe('the Shrine in the panel', () => {
     const s = armed();
     const app = playing(s);
     const r = leverReadout(s).find((x) => x.kind === 'shrine')!;
-    expect(textOf(entry(app)!.querySelector('.makes'))).toMatch(/^magic [\d.]+\/s → [\d.]+/);
-    expect(entry(app)!.querySelector('.mark-row')!.getAttribute('aria-label')).toBe(`Melissae · 12 · room ${r.room} · wanted All`);
+    expect(textOf(entry(app)!.querySelector('.makes'))).toMatch(/^magic [\d.]+\/s$/);
+    expect(entry(app)!.querySelector('.staff')!.getAttribute('aria-label')).toBe(`Melissae · 12 · room ${r.room} · wanted All`);
+    app.click(entry(app)!.querySelector('button.staff'));
     expect(entry(app)!.querySelector('[aria-label="All the melissae the front has work for"]')).not.toBeNull();
     app.click(app.button('Add the melissae to the training queue'));
     expect(app.host.state.value.orders.queue).toEqual(['melissae']);
@@ -73,7 +74,8 @@ describe('the Shrine in the panel', () => {
     // One cell of hers on the front: `All` is two for it, and more room adds none.
     const wide = playing(raised(armed(), { shrine: 12 }));
     const front = strikePlanOf(armed()).front.length;
-    expect(textOf(entry(wide)!.querySelector('.room'))).toBe(`all is ${TUNING.magic.all * front} now`);
+    wide.click(entry(wide)!.querySelector('button.staff'));
+    expect(textOf(entry(wide)!.querySelector('.caste-notes'))).toContain(`All is ${TUNING.magic.all * front} now: the front has work for no more`);
   });
 });
 

@@ -7833,3 +7833,22 @@ On the ladder Gamaliel falls at 7:11:37, where she fell at 8:20:00, and Samael a
 - **#483 and #489**: Samael takes longer by an hour and a quarter and flickers 95 cells. What changed there is a Guarded heart, the Shrine to pay for, and an hour less of practice behind the hive that arrives. The holds and raids are still the derived ones.
 - **#485**: the panel's five trained castes fill 1280×800 on Gamaliel, so the Dance floor's rows will not fit there as the rows are now.
 - **#480**: a Queen power's `after` reads the shell the hive would swarm to on her fall, not one swarmed to by hand. It did before this ticket.
+
+### #500 The tending panel: raising a building leads
+
+From the author's play of Propylaia: the panel was cluttered, and the upgrade buttons should be its main focus. In that whole attempt the training queue was never used and every caste stayed on `All`, yet both stood on every building's row at the weight of the button that raises it.
+
+**Built**
+- **One row, two lines, an entry** (`Buildings.tsx`, `HoneyGroup.tsx`, `buildings.css`), read from what the hive has to what it can buy: the building with its level and what its caste makes, the caste's count, and the upgrade button. Six buildings take 336 px at 1280×800 where they took 440, so the Dance floor's row (#485) has room.
+- **The upgrade button** (`Upgrade.tsx`): what the next level gains over its price, one size in one column down the panel, filled with honey while it can be paid. Not yet payable, a line of honey along its foot shows how much of the price is saved; it grows through a session.
+- **A caste's settings** open under its row by its count: the number wanted, the training queue, the next level in full. What is set there and is not the default shows on the row (`nurses · 1st`, `25 wanted`).
+- **The builders' priority** stands after the last building, over the aim.
+
+**Improvised**
+- **A comb that would lose honey for now is outlined, not filled**: while places stand free, the workers it asks are worth more at work. Its gain with every place taken is beside it.
+- **A next level that makes nothing more says the room it adds** (`+12 room`), and `+1 level` where it adds none.
+- **The rate a level brings the caste to**, and the bees that takes (`with 6 soldiers`), moved from the row to the settings and the button's name for a screen reader.
+- **`all is 16 now`** is a sentence in the settings: `All is 16 now: the front has work for no more`.
+- **Under 1152 px** the caste's mark says its name.
+
+**Propylaia's verdict** (#478): her numbers stand. She fell at 62:49 of play, in the third 25-minute session, under the target of about 1:20. The planner's seven myth lines are approved.

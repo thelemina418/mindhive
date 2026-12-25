@@ -11,24 +11,26 @@
  *                 crowding stand beside the caption. While they crowd, that
  *                 number is what the places make now, and reads so.
  *   The deposits  one row a yield her ground has, so no row comes or goes
- *                 while a shell stands: how many are held, and the comb that
- *                 gains most next, raised with the row's button for the
- *                 workers it asks. Small under it, that comb's level and what
- *                 it gains: at once, and with every place taken. `Each` opens
- *                 every deposit of the yield, each a row like it.
+ *                 while a shell stands, in a building's own row (#500): the
+ *                 level of the comb that gains most next, and what it gains
+ *                 with every place taken; how many are held, which opens every
+ *                 deposit of the yield, each a row like it; and the button
+ *                 that raises that comb, with what it gains at once and the
+ *                 workers it asks.
  *
  * What it says comes from `honeyReadout` and `depositReadout`, so a comb's
  * gain is what the next second makes. While a session runs the controls are
  * gone and their room kept (ADR 0025), and a list left open stays open.
  */
 import { useSignal } from '@preact/signals';
-import { depositReadout, depthOf, HEART, honeyReadout, permits, shellOf, showsWalls, type Action, type DepositReadout, type GameState, type Intent, type Yield, type YieldReadout } from '../engine/engine';
+import { depositReadout, depthOf, HEART, honeyReadout, shellOf, showsWalls, type Action, type DepositReadout, type GameState, type Intent, type Yield, type YieldReadout } from '../engine/engine';
 import { D, fmt } from '../engine/num';
 import { CasteMark } from './CasteMark';
 import { figure, signed } from './figures';
 import { Comb, fullOn } from './mapArt';
-import { inSession, StandIn } from './MarkRow';
+import { inSession } from './MarkRow';
 import { useRows } from './PanelRows';
+import { Chevron, Upgrade } from './Upgrade';
 import { Rising } from './Rising';
 import { sender } from './send';
 
@@ -96,49 +98,60 @@ function Whole({ state: s }: { state: GameState }) {
   );
 }
 
-/** One yield's row: how many are held, and its best comb, with every deposit of it under `Each`. */
+/** One yield's row: how many are held, what its best comb would gain, and every deposit of it once opened. */
 function Deposits({ s, of: y, row, send }: { s: GameState; of: Yield; row: YieldReadout | null; send: (intent: Intent) => void }) {
   const ring = useRows();
   const open = useSignal(false);
   const held = row?.deposits.length ?? 0;
   const many = held > 1;
-  const name = `Deposits ×${y}`;
+  const each = (
+    <>
+      <span class="count">
+        <b>{count(held)}</b>
+        <span class="of"> held</span>
+      </span>
+      {many && (
+        <span class="of-caste" aria-hidden={inSession(s) || undefined}>
+          <Chevron />
+          each
+        </span>
+      )}
+    </>
+  );
   return (
     <li class="lever deposit-row" data-yield={y} {...ring(`deposits:${y}`)}>
       <div class="lever-row">
         <DepositMark of={y} />
-        <span class="name">{name}</span>
-        <span class="visually-hidden"> · </span>
-        <span class="held">{held === 0 ? 'none held' : `${count(held)} held`}</span>
-        <span class="lever-queue">
-          {many &&
-            (inSession(s) ? (
-              <StandIn class="each">Each</StandIn>
-            ) : (
-              <button type="button" class="each" aria-expanded={open.value} aria-label={`Each of the ×${y} deposits`} onClick={() => (open.value = !open.value)}>
-                Each
-              </button>
-            ))}
+        <span class="title">
+          <span class="name">Deposits ×{y}</span>
+          <span class="visually-hidden"> · </span>
+          {row === null ? <span class="held">none held</span> : <CombLevel d={row.best} />}
         </span>
+        <span class="makes">{row !== null && <Full d={row.best} />}</span>
+        {many && !inSession(s) ? (
+          <button type="button" class="staff each" aria-expanded={open.value} aria-label={`${count(held)} held · each of the ×${y} deposits`} onClick={() => (open.value = !open.value)}>
+            {each}
+          </button>
+        ) : (
+          held > 0 && <span class="staff each">{each}</span>
+        )}
         {row !== null && <Raise s={s} d={row.best} send={send} />}
       </div>
-      <p class="lever-gains">
-        {row !== null && <Gains d={row.best} />}
-      </p>
       {many && open.value && (
         <ul class="each-deposit" aria-label={`Each of the ×${y} deposits`}>
           {row!.deposits.map((d) => (
             <li key={d.key} class="lever" {...ring(`deposit:${d.key}`)}>
               <div class="lever-row">
-                <span />
-                <span class="name">depth {depthOf(shellOf(s), d.key)}</span>
-                <span class="held">comb {d.comb}</span>
-                <span />
+                <span class="mark" />
+                <span class="title">
+                  <span class="name">Depth {depthOf(shellOf(s), d.key)}</span>
+                  <CombLevel d={d} />
+                </span>
+                <span class="makes">
+                  <Full d={d} />
+                </span>
                 <Raise s={s} d={d} send={send} />
               </div>
-              <p class="lever-gains">
-                <Gains d={d} level={false} />
-              </p>
             </li>
           ))}
         </ul>
@@ -156,45 +169,28 @@ const DepositMark = ({ of: y }: { of: Yield }) => (
   </span>
 );
 
-/** The button that raises a comb, priced in the workers it asks; in a session the price alone. */
-function Raise({ s, d, send }: { s: GameState; d: DepositReadout; send: (intent: Intent) => void }) {
-  const raise: Intent = { type: 'raiseComb', cell: d.key };
-  const price = (
-    <>
-      <CasteMark mark="worker" />
-      {count(d.asks)}
-    </>
-  );
-  if (inSession(s)) {
-    return (
-      <span class="lever-price">
-        {price}
-        <span class="visually-hidden"> workers the next comb level</span>
-      </span>
-    );
-  }
-  return (
-    <button type="button" class="buy lever-price" aria-label={`Raise the comb at depth ${depthOf(shellOf(s), d.key)} a level, ${count(d.asks)} workers given up`} disabled={permits(s, raise) !== true} onClick={() => send(raise)}>
-      {price}
-    </button>
-  );
-}
+const CombLevel = ({ d }: { d: DepositReadout }) => <span class="held">comb {count(d.comb)}</span>;
 
-/** What a comb's next level gains a second: at once, its workers gone, and with every place on the ground taken. */
-function Gains({ d, level = true }: { d: DepositReadout; level?: boolean }) {
+/** What a comb's next level gains a second with every place on the ground taken, beside what its button says it gains at once. */
+const Full = ({ d }: { d: DepositReadout }) => <>all places {signed(d.full)}/s</>;
+
+/** The button that raises a comb: what it gains at once, its workers gone, and the workers it asks. */
+function Raise({ s, d, send }: { s: GameState; d: DepositReadout; send: (intent: Intent) => void }) {
   return (
-    <>
-      <span class="makes">
-        {level && `comb ${count(d.comb)} · `}
-        {d.may ? (
-          <>
-            honey <b>{signed(d.gain)}</b>/s now
-          </>
-        ) : (
-          'too few workers'
-        )}
-      </span>
-      <span class="room">all places {signed(d.full)}</span>
-    </>
+    <Upgrade
+      s={s}
+      gain={d.may ? `${signed(d.gain)}/s` : 'too few'}
+      price={
+        <>
+          <CasteMark mark="worker" />
+          {count(d.asks)}
+        </>
+      }
+      paid="workers"
+      loses={d.gain < 0}
+      label={`Raise the comb at depth ${depthOf(shellOf(s), d.key)} a level, ${count(d.asks)} workers given up · ${d.may ? `honey ${signed(d.gain)}/s now, ${signed(d.full)}/s with every place taken` : 'too few workers'}`}
+      intent={{ type: 'raiseComb', cell: d.key }}
+      send={send}
+    />
   );
 }

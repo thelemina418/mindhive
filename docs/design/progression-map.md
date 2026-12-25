@@ -26,7 +26,7 @@ Credited hours from the start, for the pace runner's plain player. A shell's tim
 
 | # | Shell | Sphere it is averse to | Time for it | Falls at (cumulative) |
 |---|---|---|---|---|
-| — | **Propylaia**, the threshold (Naamah before ADR 0020) | none | about 1:20 (1:10 to 1:45, the first few sessions), set by play | 1:26, pinned as played (#352); 1:28 on the deeper hive in 25-minute sessions (#477, not pinned) |
+| — | **Propylaia**, the threshold (Naamah before ADR 0020) | none | about 1:20 (1:10 to 1:45, the first few sessions), set by play | 1:26, pinned as played (#352); 1:07 on the deeper hive in 25-minute sessions and 1:28 in 50 (#477, not pinned); the author, 1:03 (#478) |
 | 1 | Lilith | Malkuth | about 3:10 (2:45 to 3:30), set by play | 4:16, pinned as played (#352) |
 | 2 | Gamaliel | Yesod | 4h | 8.3h |
 | 3 | Samael | Hod | 5.5h | 13.8h |
@@ -41,7 +41,7 @@ Credited hours from the start, for the pace runner's plain player. A shell's tim
 | 11+ | Numbered shells | — | Shell 11 1.15 to 1.55× Thaumiel's, then each harder than the last | endless |
 
 - **Propylaia is the threshold**, the gate Hekate keeps (ADR 0020): small, open from the start, falling within the first few sessions so the whole loop (fall, bounty, swarm, bivouac) is seen early. She is outside the 1.35× trend and takes no number.
-- **Propylaia's target is set by play** (ADR 0019; spec 06, Propylaia, As played), on 2026-12-16: the author took her at 77 to 90 played minutes in the last three rounds of her prototype, played under the name Naamah. Those were 25-minute sessions, where this map assumes 50: the prototype's scripted players took 5 to 22 minutes longer in 50-minute sessions, since tending is where the hive is aimed again (`parked.md`, A long session worth its length). The cumulative column counts her as the plain player's pin, 1:26:11 (#352).
+- **Propylaia's target is set by play** (ADR 0019; spec 06, Propylaia, As played), on 2026-12-16: the author took her at 77 to 90 played minutes in the last three rounds of her prototype, played under the name Naamah. Those were 25-minute sessions, where this map assumes 50: the prototype's scripted players took 5 to 22 minutes longer in 50-minute sessions, since tending is where the hive is aimed again (`parked.md`, A long session worth its length). On the deeper hive the author took her at 62:49 on 2026-12-25, in 25-minute sessions, and let her numbers stand, though it is under the target's 1:10 (#478). The cumulative column counts her as the plain player's pin, 1:26:11 (#352).
 - **Lilith's target is set by play** (ADR 0019; spec 06, Lilith, as played), on 2026-12-18: about 3:10, within 2:45 to 3:30. The author took her at 209:24 played in the last round of her prototype, having left room for champions, since cut (#474), unfilled for 133 minutes; the same log with the hive training them falls at about 185. **With no champion a plain player does not take her** (`docs/build-log.md`, #474): her numbers are set again with spec 09's Lilith. Those were 25-minute sessions; the scripted player took about 25 minutes longer in 50-minute ones. Her push back is her husks against the hive's wax (ADR 0023). The cumulative column counts her as the plain player's pin, 4:16:15 (her own 2:50:04), and the targets past her run from it (#352).
 - The seven lower shells grow by about 1.35× each.
 - **Choronzon is the biggest single wall**: the longest time for any shell, and the longest stall. It scatters the rally marker, so it falls to the build alone.
