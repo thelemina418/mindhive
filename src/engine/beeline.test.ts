@@ -1,19 +1,19 @@
 import { describe, expect, it } from 'vitest';
-import { advance, advanceTo, aimInEffect, apply, beelineInEffect, beelineNext, beelineReadout, byBeeline, depthOf, grimoireEntries, initialState, neighbours, ordersReadout, permits, shellById, shortestBeeline, strikeOrder, strikes, type Cell, type GameState } from './engine';
+import { advance, advanceTo, aimInEffect, apply, beelineInEffect, aimReadout, beelineNext, beelineReadout, depthOf, grimoireEntries, initialState, neighbours, permits, shellById, shortestBeeline, strikeOrder, strikes, type Cell, type GameState } from './engine';
 import { D } from './num';
 import { acted, focusing, habited } from './cadence.test-helper';
-import { crafted, LILITH } from './ground.test-helper';
+import { army, crafted, LILITH } from './ground.test-helper';
 
 /**
  * One crafted front: the hive holds its first ground and a line over the top
- * of Lilith's slit, 2,-1 to 7,-1, with 10,000 bees, so every front cell is
+ * of Lilith's slit, 2,-1 to 7,-1, with soldiers on every edge, so every front cell is
  * a front to rank, and the shell has no deposits.
  */
 function craftedFront(): GameState {
   const cells: Record<string, Partial<Cell>> = {};
   for (const [key, cell] of Object.entries(initialState(5, 'lilith').map.cells)) if (cell.side === 'shell') cells[key] = { yield: 1 };
   for (const key of ['2,-1', '3,-2', '4,-2', '5,-2', '5,-1', '6,-1', '7,-1']) cells[key] = { side: 'hive', hold: D(100) };
-  return crafted(cells, 10000);
+  return army(crafted(cells, 10000));
 }
 
 describe('the beeline in the strike (spec 04, The beeline)', () => {
@@ -116,20 +116,20 @@ describe('the aim and the beeline (ADR 0025; spec 04, The beeline)', () => {
     const left: GameState = { ...craftedFront(), orders: { ...craftedFront().orders, aim: 'beeline' } };
     expect(aimInEffect(left)).toBe('wide');
     expect(strikes(left)).toEqual(strikes(craftedFront()));
-    expect(ordersReadout(left).aim.value).toBe('wide');
+    expect(aimReadout(left).value).toBe('wide');
   });
 
   it('reads the beeline: its cells, those taken and the depth it ends at, or none', () => {
     expect(beelineReadout(craftedFront())).toEqual({ name: 'Beeline', value: 'none', effect: null });
     const r = beelineReadout(drawn());
     expect(r).toEqual({ name: 'Beeline', value: '2 cells', effect: `0 taken · ends at depth ${depthOf(LILITH, '4,1')}` });
-    expect(ordersReadout(drawn()).aim).toMatchObject({ name: 'Aim', value: 'beeline' });
+    expect(aimReadout(drawn())).toMatchObject({ name: 'Aim', value: 'beeline' });
   });
 });
 
 describe('the beeline in play (spec 04, The beeline)', () => {
-  // Propylaia, 20 bees: 8 soldiers. 0,2 at a hold of 2 falls only to soldiers sent at it first.
-  const propylaia = (): GameState => crafted({ '0,2': { hold: D(2) } }, 20, 'propylaia');
+  // Propylaia, 8 soldiers. 0,2 at a hold of 2 falls only to soldiers sent at it first.
+  const propylaia = (): GameState => army(crafted({ '0,2': { hold: D(2) } }, 20, 'propylaia'), 8);
   const shell = shellById('propylaia');
 
   it('acts from the next played second: the soldiers go first to its next cell', () => {
@@ -159,13 +159,5 @@ describe('the Grimoire’s Beeline entry', () => {
     const drawn = acted(habited(), { type: 'setBeeline', beeline: ['2,0'], at: 0 });
     expect(listed(drawn)).toBe(true);
     expect(listed(advance(acted(drawn, { type: 'setBeeline', beeline: null, at: 0 }), 60, 'focus'))).toBe(true);
-  });
-});
-
-describe('the plain player’s tie-break toward the beeline (spec 04, Buildings)', () => {
-  it('prefers, among equally ranked cells, the one nearest the beeline’s next cell, then by key', () => {
-    // On Lilith's ground from 3,-2: 2,-1 is 1 away, 2,0 is 2, 1,1 is 3.
-    expect(['1,1', '2,-1', '2,0'].sort(byBeeline(LILITH, '3,-2'))).toEqual(['2,-1', '2,0', '1,1']);
-    expect(['2,0', '1,1', '0,1'].sort(byBeeline(LILITH, null))).toEqual(['0,1', '1,1', '2,0']);
   });
 });

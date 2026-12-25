@@ -9,24 +9,23 @@
  *
  *   soldiers     the cells of hers struck now
  *   workers      where workers stand, the Heart with those waiting
- *   nurses       the nurseries
+ *   nurses       the nursery's cell
  *   builders     the cells being built up
  *   aim          the cells the aim in effect ranks first (`FIRST`)
  *   aim:<word>   the cells that word would rank first
  *   keep         the hive's cells of the front, whose walls are kept
- *   kind:<kind>  where that kind stands, and its sites
- *   level:<cell> the building on that cell, in the build-up order
+ *   building:<kind>  where that building stands
  *
  * The map rings a pointed row's cells, and the panel rings the rows that act
  * on the selected cell (`rowsOn`). UI state, never saved. `cellsOf` and
  * `rowsOn` are pure.
  */
 import { useSignal, type Signal } from '@preact/signals';
-import { buildersNow, hiveFront, kindsHeld, AIMS, beelineInEffect, shellOf, strikeOrder, strikePlanOf, type BuildingKind, type GameState, type Aim } from '../engine/engine';
+import { BUILDING_KINDS, buildersNow, hiveFront, leverOf, AIMS, beelineInEffect, shellOf, strikeOrder, strikePlanOf, type BuildingKind, type GameState, type Aim } from '../engine/engine';
 import { counts } from './marks';
 
 /** A row of the tending panel that acts on cells. */
-export type Row = 'soldiers' | 'workers' | 'nurses' | 'builders' | 'aim' | `aim:${Aim}` | 'keep' | `kind:${BuildingKind}` | `level:${string}`;
+export type Row = 'soldiers' | 'workers' | 'nurses' | 'builders' | 'aim' | `aim:${Aim}` | 'keep' | `building:${BuildingKind}`;
 
 /** What is pointed at: a cell of the map, a row of the panel, or nothing. */
 export type Pointed = { readonly cell: string } | { readonly row: Row } | null;
@@ -75,15 +74,14 @@ const ranksFirst = (state: GameState, aim: Aim): string[] =>
 
 const isAim = (word: string): word is Aim => (AIMS as readonly string[]).includes(word);
 
-/** The cells of `state` whose building or site is of `kind`. */
-const standing = (state: GameState, kind: string): string[] => [...Object.entries(state.buildings), ...Object.entries(state.sites)].filter(([, k]) => k === kind).map(([key]) => key);
+/** The cell the building `kind` stands on, or none before it is raised. */
+const standing = (state: GameState, kind: string): string[] => BUILDING_KINDS.filter((k) => k === kind).flatMap((k) => state.buildings[k].cell ?? []);
 
 /** The cells the panel's row `row` acts on now, each once, by key. */
 export function cellsOf(state: GameState, row: Row): string[] {
   const cells = state.map.cells;
   const found = ((): string[] => {
-    if (row.startsWith('kind:')) return standing(state, row.slice(5));
-    if (row.startsWith('level:')) return state.buildings[row.slice(6)] === undefined ? [] : [row.slice(6)];
+    if (row.startsWith('building:')) return standing(state, row.slice(9));
     if (row.startsWith('aim:')) return isAim(row.slice(4)) ? ranksFirst(state, row.slice(4) as Aim) : [];
     switch (row) {
       case 'soldiers':
@@ -93,7 +91,7 @@ export function cellsOf(state: GameState, row: Row): string[] {
       case 'workers':
         return [...counts(state)].filter(([, c]) => c.worker > 0).map(([key]) => key);
       case 'nurses':
-        return Object.keys(state.buildings).filter((key) => state.buildings[key] === 'nursery');
+        return standing(state, 'nursery');
       case 'builders':
         return buildersNow(state).map((b) => b.key);
       case 'aim':
@@ -108,16 +106,7 @@ export function cellsOf(state: GameState, row: Row): string[] {
 }
 
 /** The rows that may act on a cell, an aim's words apart: those are pointed at, and say what each would do. */
-const rows = (state: GameState): Row[] => [
-  'soldiers',
-  'workers',
-  'nurses',
-  'builders',
-  'aim',
-  'keep',
-  ...kindsHeld(state).map((kind): Row => `kind:${kind}`),
-  ...Object.keys(state.buildings).map((cell): Row => `level:${cell}`),
-];
+const ROWS: readonly Row[] = [...BUILDING_KINDS.flatMap((kind): Row[] => [`building:${kind}`, leverOf(kind).caste]), 'aim', 'keep'];
 
 /** The panel's rows that act on `cell` now, in the panel's order. */
-export const rowsOn = (state: GameState, cell: string): Row[] => (state.map.cells[cell] === undefined ? [] : rows(state).filter((row) => cellsOf(state, row).includes(cell)));
+export const rowsOn = (state: GameState, cell: string): Row[] => (state.map.cells[cell] === undefined ? [] : ROWS.filter((row) => cellsOf(state, row).includes(cell)));

@@ -5,8 +5,7 @@
  * and under it, small, whose the cell is, its depth and a short fact, and on a
  * demon's cell what it does, on a line of its own; what
  * may be done there at the heading's right; the lead with its label and
- * numbers over its bar; at most four facts on one line; the second line; and
- * the foot. The plate and the symbol behind are drawing only: the line under
+ * numbers over its bar; at most four facts on one line; and the second line. The plate and the symbol behind are drawing only: the line under
  * the heading says the side in words (`inspect.ts`).
  */
 import type { ComponentChildren } from 'preact';
@@ -62,7 +61,7 @@ function Parts({ parts }: { parts: readonly string[] }) {
   );
 }
 
-export function Card({ readout: r, mark, actions, foot }: { readout: Readout; mark: Mark; actions?: ComponentChildren; foot?: ComponentChildren }) {
+export function Card({ readout: r, mark, actions }: { readout: Readout; mark: Mark; actions?: ComponentChildren }) {
   return (
     <>
       <Plates mark={mark} />
@@ -110,7 +109,6 @@ export function Card({ readout: r, mark, actions, foot }: { readout: Readout; ma
             </div>
           </dl>
         )}
-        {foot}
       </div>
     </>
   );

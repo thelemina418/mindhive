@@ -20,8 +20,8 @@ Chunk 01 moved these docs here from `docs/vision/`. The game as built's docs are
 ```
 [Tending] ──Begin focus──▶ [Focus session] ──end──▶ honesty report (if owed) ──▶ return report ──▶ [Tending]
     ▲                      the hive plays itself out:                                          hive frozen:
-    │                      bees hatch, harvest, take ground,                                   orders, strength,
-    │                      deploy; the shell pushes back                                       buildings
+    │                      bees hatch, harvest, take ground,                                   orders, training,
+    │                      train; the shell pushes back                                        buildings
     │                                                                                               │
     └──── return; breather's report shown ◀── [Breather] ◀──Take breather───────────────────────────┘
                                             step away; the hive plays on, harder
@@ -46,8 +46,8 @@ Build **sequentially**, one chunk at a time. Each chunk leaves the game playable
 1. `01-foundation.md`: clear the ground, the kernel, the new save and the built save's import, the pace runner's frame
 2. `02-shell.md`: the map, the Heart, Lilith, deposits, bees, harvest, strike, push back and the stall, drawn so motion and contests can be read at a glance
 3. `03-cadence.md`: focus sessions, breathers, the honesty report, frozen tending, the return report, the Goal, habits, Almanac, Grimoire
-4. `04-orders-and-buildings.md`: the three order dials, building kinds, placement and sites (ADR 0018; was the build plan), deployment, allowance, moving buildings
-5. `05-strength.md`: honey buys the hive's strength within an attempt
+4. `04-orders-and-buildings.md`: the aim, combs and the beeline (its buildings are out, #475)
+5. `05-strength.md`: retired; honey buys building levels (spec 09)
 6. `06-ladder.md`: defeat, bounty, tribute, swarm, the bivouac, Queen powers, vows, abandoning an attempt
 7. `07-planets.md`: planet levels from real hours (the options and blessings they granted are out, #474)
 8. `08-achievements-and-the-abyss.md`: achievements, the built save's deeds, Choronzon's rule, numbered shells

@@ -1,182 +1,132 @@
+/** Raising and moving buildings (spec 09, Buildings; Lost ground): the price of a level, where a first level stands, and what a building's cell holds. */
 import { describe, expect, it } from 'vitest';
-import { advance, propolis, cellHoneyRate, depthOf, fullShellHold, HEART, initialState, neighbours, permits, posts, room, shellOf, showsBuildings, strengthReadout, strikePlanOf, type GameState } from './engine';
+import { advance, advanceTo, BUILDING_KINDS, buildingOn, cellHoneyRate, cellRoom, freeCell, groundRoom, HEART, initialState, levelPrice, mayStand, permits, posts, stopped, workingNow, type BuildingKind, type GameState } from './engine';
 import { D } from './num';
-import { acted, focusing, habited } from './cadence.test-helper';
-import { alsoHeld, crafted, LILITH } from './ground.test-helper';
-import { placed, saved } from './saved.test-helper';
+import { acted, habited } from './cadence.test-helper';
+import { alsoHeld, army, crafted, LILITH_HEART, raised } from './ground.test-helper';
+import { bought } from './saved.test-helper';
 
-const MIN = 60_000;
-const HOUR = 3600;
+/** `state` with the honey for any level these tests raise. */
+const rich = (state: GameState): GameState => ({ ...state, honey: D(1e6) });
 
-/** The held cells at `depth` nothing stands or is marked on, by key. */
-const heldAt = (s: GameState, depth: number): string[] =>
-  Object.keys(s.map.cells)
-    .filter((k) => k !== HEART && s.map.cells[k]!.side === 'hive' && depthOf(shellOf(s), k) === depth && !s.buildings[k] && !s.sites[k])
-    .sort();
-
-/** The shell's cells beside held ground: where the hive strikes next. */
-const shellFront = (s: GameState): string[] =>
-  Object.keys(s.map.cells)
-    .filter((k) => k !== '14,0' && s.map.cells[k]!.side === 'shell' && neighbours(LILITH, k).some((n) => s.map.cells[n]?.side === 'hive'))
-    .sort();
-
-/** `state`, in tending, with `n` propolis bought in turn. */
-const bought = (state: GameState, n: number, at = 50 * MIN): GameState => acted(state, ...Array.from({ length: n }, () => ({ type: 'buyPropolis' as const, at })));
-
-describe('the propolis (spec 04, The tended hive, The propolis, placement and sites)', () => {
-  it('starts at one point, each bought costing 1,225 honey on Lilith and ×2.2 the last', () => {
-    expect(propolis(habited())).toEqual({ used: 0, total: 1 });
-    // 80 minutes saved: 10,369 honey (her husks' scaffolds spent from it, #344), enough for 1,225 and then 2,695.
-    const s = saved(80);
-    expect(strengthReadout(s).propolis.price).toBe(1225);
-    const one = bought(s, 1, 80 * MIN);
-    expect(s.honey.sub(one.honey).toNumber()).toBe(1225);
-    expect(strengthReadout(one).propolis.price).toBe(2695);
-    expect(propolis(bought(s, 2, 80 * MIN))).toEqual({ used: 0, total: 3 });
+describe('raising a building (spec 09, Buildings)', () => {
+  it('costs 120 honey for the first level and ×3.5 a level, rounded, the same for each kind and on every shell', () => {
+    expect([0, 1, 2, 3].map((n) => levelPrice(n).toNumber())).toEqual([120, 420, 1470, 5145]);
+    for (const s of [habited(), advanceTo(initialState(5, 'samael'), 0)]) {
+      for (const kind of BUILDING_KINDS) {
+        const one = bought(rich(s), [kind]);
+        expect(one.honey.toNumber(), kind).toBe(1e6 - 120);
+        expect(bought(one, [kind]).honey.toNumber(), kind).toBe(1e6 - 540);
+      }
+    }
   });
 
-  it('prices a point at 700 on Propylaia', () => {
-    expect(strengthReadout(initialState(5)).propolis.price).toBe(700);
+  it('stands at once, in the same tending, with no builder’s work', () => {
+    const s = bought(rich(habited()), ['armoury', 'armoury']);
+    expect(s.buildings.armoury).toEqual({ level: 2, cell: '0,1' });
+    expect(workingNow(s).armoury).toMatchObject({ stands: true, level: 2, acts: 2 });
   });
-});
 
-describe('placing (spec 04, The tended hive, The propolis, placement and sites)', () => {
-  it('costs a point and no honey, standing at once at level 1 on held ground', () => {
-    const s = placed(habited(), [['nursery', '1,0']]);
-    expect(s.buildings).toEqual({ '1,0': 'nursery' });
+  it('is refused while the honey is short, and waits in focus', () => {
+    const s = habited();
     expect(s.honey.toNumber()).toBe(160);
-    expect(propolis(s)).toEqual({ used: 1, total: 1 });
-    expect(s.hive.deployed.nursery).toBe(0);
+    expect(permits(s, { type: 'raise', building: 'lodge' })).toBe(true);
+    const spent = bought(s, ['lodge']);
+    expect(permits(spent, { type: 'raise', building: 'lodge' })).toEqual({ refused: true });
+    expect(permits(spent, { type: 'raise', building: 'nursery' })).toEqual({ refused: true });
+    const focused = acted(rich(s), { type: 'beginFocus', habit: 'h1', minutes: 50, at: 0 });
+    expect(permits(focused, { type: 'raise', building: 'lodge' })).toEqual({ waits: 'focus' });
   });
 
-  it('makes a site on her ground, holding its point from the moment it is placed', () => {
-    const s = placed(habited(), [['armoury', '9,0']]);
-    expect(s.sites).toEqual({ '9,0': 'armoury' });
-    expect(propolis(s)).toEqual({ used: 1, total: 1 });
-    expect(permits(s, { type: 'place', kind: 'lodge', cell: '1,0' })).toEqual({ refused: true });
+  it('has no last level', () => {
+    const s = bought({ ...habited(), honey: D('1e40') }, Array<BuildingKind>(60).fill('nursery'));
+    expect(s.buildings.nursery.level).toBe(60);
+    expect(permits(s, { type: 'raise', building: 'nursery' })).toBe(true);
   });
 
-  it('needs its points free', () => {
-    const s = placed(habited(), [['lodge', '1,0']]);
-    expect(permits(s, { type: 'place', kind: 'lodge', cell: '0,1' })).toEqual({ refused: true });
-    expect(permits(bought(saved(), 1), { type: 'place', kind: 'lodge', cell: '0,1' })).toBe(true);
-  });
-
-  it('refuses the Heart, the shell’s heart, a cell taken and a cell off the map', () => {
-    const s = bought(placed(saved(), [['lodge', '1,0']]), 1);
-    for (const [kind, cell] of [['lodge', HEART], ['lodge', '14,0'], ['lodge', '1,0'], ['lodge', '99,99']] as const) expect(permits(s, { type: 'place', kind, cell })).toEqual({ refused: true });
-  });
-
-  it('waits for the end of focus and breathers, as moving and taking down do', () => {
-    const s = placed(habited(), [['lodge', '1,0']]);
-    const focused = acted(s, { type: 'beginFocus', habit: 'h1', minutes: 50, at: 0 });
-    expect(permits(acted(habited(), { type: 'beginFocus', habit: 'h1', minutes: 50, at: 0 }), { type: 'place', kind: 'lodge', cell: '0,1' })).toEqual({ waits: 'focus' });
-    expect(permits(focused, { type: 'moveBuilding', from: '1,0', to: '0,1' })).toEqual({ waits: 'focus' });
-    expect(permits(focused, { type: 'takeDown', cell: '1,0' })).toEqual({ waits: 'focus' });
+  it('no building rises in a session', () => {
+    const begun = acted(rich(habited()), { type: 'beginFocus', habit: 'h1', minutes: 50, at: 0 });
+    expect(advance(begun, 3000, 'focus').buildings).toEqual(begun.buildings);
   });
 });
 
-describe('moving and taking down (spec 04, The tended hive, The propolis, placement and sites)', () => {
-  it('moves a site to any cell place would take, staying a site, and a standing building only to held ground', () => {
-    // 2,0, at depth 2, held by hand: the hive stalls on Lilith until #341.
-    const s = bought(alsoHeld(saved(), '2,0'), 1);
-    const [shell] = shellFront(s);
-    const [a, b] = heldAt(s, 1);
-    const after = placed(s, [['lodge', a!], ['lodge', shell!]], 50 * MIN);
-    expect(permits(after, { type: 'moveBuilding', from: a!, to: shell! })).toEqual({ refused: true });
-    const site = acted(after, { type: 'moveBuilding', from: shell!, to: b!, at: 50 * MIN });
-    expect(site.sites).toEqual({ [b!]: 'lodge' });
-    const moved = acted(site, { type: 'moveBuilding', from: a!, to: heldAt(site, 2)[0]!, at: 50 * MIN });
-    expect(moved.buildings).toEqual({ [heldAt(site, 2)[0]!]: 'lodge' });
+describe('the cell a first level stands on (spec 09, Buildings)', () => {
+  it('is the free held cell nearest the Heart, then the highest level, then by key', () => {
+    const s = habited();
+    expect(freeCell(s)).toBe('0,1');
+    // The court's cells are all beside the Heart: a level decides between them.
+    expect(freeCell({ ...s, levels: { '1,0': { level: 1, work: 0 } } })).toBe('1,0');
+    const three = bought(rich(alsoHeld(s, '2,0', '1,1')), ['armoury', 'lodge', 'nursery']);
+    expect(new Set([three.buildings.armoury.cell, three.buildings.lodge.cell, three.buildings.nursery.cell])).toEqual(new Set(['0,1', '1,-1', '1,0']));
+    // Every cell beside the Heart taken: the next is one further out.
+    expect(freeCell(three)).toBe('1,1');
+  });
+
+  it('is never a deposit, a heart, her ground or a cell with a building', () => {
+    const s = raised(crafted({ '0,1': { yield: 4 }, '1,-1': { yield: 8 } }), { lodge: 1 });
+    expect(s.buildings.lodge.cell).toBe('1,0');
+    for (const cell of ['0,1', '1,-1', '1,0', HEART, LILITH_HEART, '9,0', '99,99']) expect(mayStand(s, cell), cell).toBe(false);
+    // No cell is left: another building's first level waits for ground, and the lodge's next needs none.
+    expect(freeCell(s)).toBeNull();
+    expect(permits(rich(s), { type: 'raise', building: 'nursery' })).toEqual({ refused: true });
+    expect(permits(rich(s), { type: 'raise', building: 'lodge' })).toBe(true);
+    // The Heart stands on its own cell from the start, and is raised where it stands.
+    expect(permits(rich(s), { type: 'raise', building: 'heart' })).toBe(true);
+  });
+});
+
+describe('moving a building (spec 09, Buildings)', () => {
+  const two = (): GameState => bought(rich(habited()), ['armoury', 'lodge']);
+
+  it('costs nothing, keeps its level, and goes to a free held cell alone', () => {
+    const s = two();
+    const moved = acted(s, { type: 'moveBuilding', building: 'armoury', to: '1,0', at: 0 });
+    expect(moved.buildings).toEqual({ ...s.buildings, armoury: { level: 1, cell: '1,0' } });
     expect(moved.honey.eq(s.honey)).toBe(true);
+    for (const to of [s.buildings.lodge.cell!, s.buildings.armoury.cell!, HEART, '9,0', LILITH_HEART]) expect(permits(s, { type: 'moveBuilding', building: 'armoury', to }), to).toEqual({ refused: true });
   });
 
-  it('takes down a site or a building, its points freed and no honey back', () => {
-    const s = bought(placed(habited(), [['lodge', '1,0']]), 0);
-    const down = acted(s, { type: 'takeDown', cell: '1,0', at: 0 });
-    expect(down.buildings).toEqual({});
-    expect(propolis(down).used).toBe(0);
-    const site = acted(placed(down, [['lodge', '9,0']]), { type: 'takeDown', cell: '9,0', at: 0 });
-    expect(site.sites).toEqual({});
-    expect(site.honey.toNumber()).toBe(160);
+  it('never moves the Heart, nor one not raised, and waits in focus', () => {
+    expect(permits(two(), { type: 'moveBuilding', building: 'heart', to: '1,0' })).toEqual({ refused: true });
+    expect(permits(two(), { type: 'moveBuilding', building: 'nursery', to: '1,0' })).toEqual({ refused: true });
+    const focused = acted(two(), { type: 'beginFocus', habit: 'h1', minutes: 50, at: 0 });
+    expect(permits(focused, { type: 'moveBuilding', building: 'armoury', to: '1,0' })).toEqual({ waits: 'focus' });
   });
 });
 
-describe('raising (spec 04, The tended hive, The propolis, placement and sites)', () => {
-  it('raises a site on her ground in the step its ground is taken, waiting for no honey', () => {
-    // 2,0 held at a hold of 1, set by hand, a beeline of that one cell: the hive's first soldiers take it in its first second.
-    const s = { ...acted(placed(crafted({ '2,0': { hold: D(1) } }, 20), [['armoury', '2,0']]), { type: 'setBeeline', beeline: ['2,0'], at: 0 }), honey: D(0) };
-    const one = advance(s, 1, 'focus');
-    expect(one.map.cells['2,0']!.side).toBe('hive');
-    expect(one.buildings).toEqual({ '2,0': 'armoury' });
-    expect(one.sites).toEqual({});
-    expect(one.hive.deployed.armoury).toBe(1);
+describe('a building’s cell', () => {
+  it('holds no workers, where the Heart’s own does', () => {
+    const plain = crafted({ '1,0': { yield: 1 } }, 400);
+    const s = { ...plain, buildings: { ...plain.buildings, lodge: { level: 1, cell: '1,0' } } };
+    expect(cellRoom(s, '1,0')).toBe(0);
+    expect(posts(s)['1,0']?.workers ?? 0).toBe(0);
+    expect(groundRoom(s)).toBe(groundRoom(plain) - 4);
+    expect(posts(s)[HEART]!.workers).toBe(4);
+    expect(buildingOn(s.buildings, '1,0')).toBe('lodge');
+    expect(buildingOn(s.buildings, HEART)).toBeNull();
   });
 
-  it('raises the site nearer the Heart first, at most one a step', () => {
-    // Two cells of hers, one deeper than the other, held by hand after the sites are marked on them as her ground.
-    const s = bought(saved(), 1);
-    const hers = Object.keys(s.map.cells).filter((k) => s.map.cells[k]!.side === 'shell').sort((a, b) => depthOf(LILITH, a) - depthOf(LILITH, b) || (a < b ? -1 : 1));
-    const near = hers[0]!;
-    const far = hers.find((k) => depthOf(LILITH, k) > depthOf(LILITH, near))!;
-    const marked = alsoHeld(placed(s, [['lodge', far], ['lodge', near]], 50 * MIN), near, far);
-    const ready = acted(marked, { type: 'beginFocus', habit: 'h1', minutes: 50, at: 50 * MIN });
-    const one = advance(ready, 1, 'focus');
-    expect(one.buildings).toEqual({ [near]: 'lodge' });
-    expect(advance(one, 1, 'focus').buildings).toEqual({ [near]: 'lodge', [far]: 'lodge' });
-  });
-
-  it('never raises on the Heart', () => {
-    const shell = Object.fromEntries(neighbours(LILITH, HEART).map((k) => [k, { side: 'shell' as const, hold: fullShellHold(LILITH, k) }]));
-    const s = crafted(shell);
-    expect(permits(s, { type: 'place', kind: 'lodge', cell: HEART })).toEqual({ refused: true });
-    expect(advance(s, 5, 'focus').buildings).toEqual({});
-  });
-
-  it('plays a hive with nothing placed on bees alone', () => {
-    const s = advance(focusing(180), 3 * HOUR, 'focus');
-    expect(s.buildings).toEqual({});
-    expect(s.hive.deployed).toEqual({ nursery: 0, lodge: 0, armoury: 0, chandlery: 0 });
-    expect(s.honey.toNumber()).toBeGreaterThan(1000);
-  });
-
-  it('gives the same state for many small advances as for one large one across a deployment', () => {
-    // 400 bees on Propylaia fill every edge of her front and take her first cells in minutes (#341); a lodge marked on
-    // the cell the aim points at, with the propolis's first point, is raised as its cell is taken.
-    const s = crafted({}, 400, 'propylaia');
-    const begun = acted(placed(s, [['lodge', strikePlanOf(s).lead!]]), { type: 'setOnlyUsable', onlyUsable: false, at: 0 }, { type: 'beginFocus', habit: null, minutes: 50, at: 0 });
-    const one = advance(begun, 600, 'focus');
-    let many = begun;
-    for (let t = 0; t < 600; t += 0.7) many = advance(many, Math.min(0.7, 600 - t), 'focus');
-    expect(one.hive.deployed.lodge).toBeGreaterThan(0);
-    expect(many.buildings).toEqual(one.buildings);
-    expect(many.hive).toEqual(one.hive);
-    expect(many.honey.eq(one.honey)).toBe(true);
-  });
-
-  it('leaves buildings and sites as they were in tending', () => {
-    const s = placed(habited(), [['lodge', '9,0']]);
-    expect(advance(s, HOUR, 'tending')).toBe(s);
-  });
-});
-
-describe('a building’s cell (spec 04, The tended hive, Building kinds)', () => {
-  it('holds no workers, where a deposit’s raised comb takes 6 at ×3 its yield', () => {
+  it('a deposit’s raised comb takes 6 workers at ×3 its yield (spec 04, Combs)', () => {
     const plain = crafted({ '1,0': { yield: 4 } }, 400);
     expect(posts(plain)['1,0']?.workers).toBe(4);
     const comb = acted(plain, { type: 'raiseComb', cell: '1,0', at: 0 });
     expect(posts(comb)['1,0']?.workers).toBe(6);
     // 6 workers × ×4 × 3 × 0.1 honey/s.
     expect(cellHoneyRate(comb, '1,0').toNumber()).toBeCloseTo(7.2, 6);
-    const nursery = placed(crafted({ '1,0': { yield: 4 } }, 400), [['nursery', '1,0']]);
-    expect(posts(nursery)['1,0']?.workers ?? 0).toBe(0);
-    expect(room(nursery).workers).toBe(room(plain).workers - 4);
   });
 });
 
-describe('the buildings panel’s disclosure (spec 04, The tended hive, Not settled: Disclosure)', () => {
-  it('shows from the first tending, with a point to place, and stays once it is placed', () => {
-    expect(showsBuildings(habited())).toBe(true);
-    expect(showsBuildings(placed(habited(), [['lodge', '1,0']]))).toBe(true);
+describe('a building in play', () => {
+  it('stays as it is in tending', () => {
+    const s = army(habited());
+    expect(advance(s, 3600, 'tending')).toBe(s);
+  });
+
+  it('is stopped only once raised and on ground of hers', () => {
+    const s = army(habited());
+    expect(BUILDING_KINDS.map((k) => stopped(s, k))).toEqual([false, false, false, false]);
+    const cell = s.buildings.armoury.cell!;
+    const lost = { ...s, map: { ...s.map, cells: { ...s.map.cells, [cell]: { ...s.map.cells[cell]!, side: 'shell' as const } } } };
+    expect(BUILDING_KINDS.filter((k) => stopped(lost, k))).toEqual(['armoury']);
   });
 });

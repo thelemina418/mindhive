@@ -12,11 +12,9 @@ import { showsCarried } from './carried';
 import { showsBeganAgain } from './began-again';
 import { mayRead } from './grimoire';
 import { mayAim } from './orders';
-import { mayOnlyUsable, mayCastes, mayFirst, mayMoveBees, mayWant } from './caste-mix';
+import { mayQueue, mayWant } from './training';
 import { mayBeeline } from './beeline';
-import { mayMove, mayPlace, mayTakeDown } from './placement';
-import { mayBuyLevel, mayBuyPropolis } from './buying';
-import { mayOrderLevel, mayUnorderLevel } from './build-up';
+import { mayMove, mayRaise } from './buildings';
 import { mayKeep } from './walls';
 import { mayRaiseComb } from './combs';
 import { mayScout, maySwarm } from './swarm';
@@ -88,23 +86,15 @@ const RULES: { readonly [T in Action['type']]: Rule<T> } = {
   seeCarried: { waits: ANY, legal: (s) => showsCarried(s) },
   seeBeganAgain: { waits: ANY, legal: (s) => showsBeganAgain(s) },
   readEntry: { waits: ANY, legal: (s, a) => mayRead(s, a.concept) },
-  setCastes: { waits: TENDING, legal: (s, a) => mayCastes(s, a.soldiers) },
-  setOnlyUsable: { waits: TENDING, legal: (s, a) => mayOnlyUsable(s, a.onlyUsable) },
   setWant: { waits: TENDING, legal: (s, a) => mayWant(s, a.caste, a.want) },
-  setFirst: { waits: TENDING, legal: (s, a) => mayFirst(s, a.caste) },
-  moveBees: { waits: TENDING, legal: (s, a) => mayMoveBees(s, a.caste, a.bees) },
+  setQueue: { waits: TENDING, legal: (s, a) => mayQueue(s, a.queue) },
   setAim: { waits: TENDING, legal: (s, a) => mayAim(s, a.aim) },
   setBeeline: { waits: TENDING, legal: (s, a) => mayBeeline(s, a.beeline) },
-  place: { waits: TENDING, legal: (s, a) => mayPlace(s, a.kind, a.cell) },
-  moveBuilding: { waits: TENDING, legal: (s, a) => mayMove(s, a.from, a.to) },
-  takeDown: { waits: TENDING, legal: (s, a) => mayTakeDown(s, a.cell) },
-  orderLevel: { waits: TENDING, legal: (s, a) => mayOrderLevel(s, a.cell) },
-  unorderLevel: { waits: TENDING, legal: (s, a) => mayUnorderLevel(s, a.cell) },
+  // In tending only: no building rises during a session.
+  raise: { waits: TENDING, legal: (s, a) => mayRaise(s, a.building) },
+  moveBuilding: { waits: TENDING, legal: (s, a) => mayMove(s, a.building, a.to) },
   raiseComb: { waits: TENDING, legal: (s, a) => mayRaiseComb(s, a.cell) },
   setKeep: { waits: TENDING, legal: (s, a) => mayKeep(s, a.keep) },
-  // By hand in tending only: in a session the tick box trains.
-  buyLevel: { waits: TENDING, legal: (s, a) => mayBuyLevel(s, a.kind, a.levels) },
-  buyPropolis: { waits: TENDING, legal: (s) => mayBuyPropolis(s) },
   // As Begin focus: tending, with the reports answered and closed.
   swarm: { waits: SETTLED, legal: (s) => maySwarm(s) },
   scout: { waits: TENDING, legal: (s, a) => mayScout(s, a.shell) },

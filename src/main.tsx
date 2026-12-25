@@ -42,7 +42,7 @@ const wall = () => Date.now();
 const now = import.meta.env.DEV ? speeded(wall, location.search) : wall;
 // In development builds `?shell=ghagsheblah` begins a new game on that shell (`npm run measure -- --shell`).
 const shell = import.meta.env.DEV ? shellParam(location.search) : 'propylaia';
-// And `?standing=armoury` begins it with one standing, `?standing=nurse` with nurses hatched (`npm run measure -- --armoury`, `--nurse`).
+// And `?standing=armoury` begins it with one standing (`npm run measure`), `?standing=nurse` with a nursery and two nurses too (`-- --nurse`).
 const begun = (fresh: GameState): GameState => (import.meta.env.DEV ? standing(location.search, fresh) : fresh);
 // This tab takes the hive on opening; any other tab freezes (ADR 0009). With
 // no save of its own, the store imports the game as built's (ADR 0017). A

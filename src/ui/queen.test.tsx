@@ -69,11 +69,11 @@ afterEach(() => {
 describe('the Queen powers on the Tree (spec 06, Between shells)', () => {
   it('lists the threshold’s three powers as name · level · effect, each first level’s button carrying the same price, each read at an attempt’s start saying so', async () => {
     const app = await onTree();
-    // 12 bees, × 1.5 = 18. 160 honey, + 500 = 660. Hatching 1/300 bees/s is 12 an hour; × 1.25 = 15.
+    // 12 bees, × 1.5 = 18. 160 honey, + 500 = 660. Hatching 0.003 bees/s is 10.8 an hour; × 1.25 = 13.5.
     expect(rows(group(app.root, 'Queen powers'))).toEqual([
       { readout: 'Fecund · 0 · starting brood ×1.5 · 12 → 18 · from the next attempt', button: '5 jelly' },
       { readout: 'Viaticum · 0 · +500 honey to start · 160 → 660 · from the next attempt', button: '5 jelly' },
-      { readout: 'Quickening · 0 · hatching ×1.25 · 12 → 15/h', button: '5 jelly' },
+      { readout: 'Quickening · 0 · hatching ×1.25 · 10.8 → 13.5/h', button: '5 jelly' },
     ]);
     // 10 jelly: every first level is within reach.
     expect(buttonNamed(app.root, 'Fecund, next level, 5 jelly')?.disabled).toBe(false);
@@ -98,9 +98,9 @@ describe('the Queen powers on the Tree (spec 06, Between shells)', () => {
     // Swarmed by hand to a fresh Gamaliel, asked once since she stands.
     await app.click('Swarm');
     await app.click('Swarm');
-    // Fecund 1: 12 × 1.5 = 18 bees, builders in proportion 2 × 1.5 = 3; of the 15 left round(40% × 15) = 6 soldiers, 9 workers, with Regnum's cell's room (spec 06, Virtues).
+    // Fecund 1: 12 × 1.5 = 18 bees, every one a worker, with Regnum's cell's room (spec 06, Virtues).
     expect(ledger(app.root, 'Bees')).toMatch(/^Bees · 18 · \+[\d.]+\/min$/);
-    expect(rowReads(app.root.querySelector('[aria-label="Bees"]')).map((o) => o?.split(' · ').slice(0, 3).join(' · '))).toEqual(['Soldiers · 40% · 6', 'Workers · 9 · room 20', 'Builders · 3 · room 4']);
+    expect(rowReads(app.root.querySelector('[aria-label="Buildings"]'))[0]).toBe('Workers · 18 · room on the ground 20');
     (app.root.querySelector(`[data-cell="${HEART}"]`) as SVGElement).dispatchEvent(new MouseEvent('click', { bubbles: true }));
     await Promise.resolve();
     app.redraw();

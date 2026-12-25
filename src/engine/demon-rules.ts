@@ -16,8 +16,8 @@ import { depthOf, distance, HEART, type Cell } from './map';
 import { byKey, hiveFrontOf } from './front';
 import { demonAt, demonsOf, type DemonKind } from './demons';
 import { TUNING } from './tuning';
-import { shellOf, type Shell } from './shells';
-import type { BuildingLevels, Buildings, GameState } from './state';
+import type { Shell } from './shells';
+import type { Buildings } from './state';
 
 type Cells = Readonly<Record<string, Cell>>;
 
@@ -99,28 +99,13 @@ export function robbedBy(shell: Shell, cells: Cells, woken: Woken): ReadonlySet<
   return new Set(valefors.map((v) => nearestTo(shell, v, deposits)).filter((k) => k !== undefined));
 }
 
-/** The buildings awake Raums throw down: each the building on a held cell nearest to one, counting `demons.raum` levels lower. */
+/** The cells of the buildings awake Raums throw down: each the raised building on a held cell nearest to one, working `demons.raum` levels lower (`workings`). */
 export function thrownBy(shell: Shell, cells: Cells, buildings: Buildings, woken: Woken): ReadonlySet<string> {
   const raums = awake(shell, cells, 'raum', false, woken);
   if (raums.length === 0) return new Set();
-  const standingOn = Object.keys(buildings).filter((k) => cells[k]?.side === 'hive');
+  const standingOn = Object.values(buildings).flatMap(({ level, cell }) => (level > 0 && cell !== null && cells[cell]?.side === 'hive' ? [cell] : []));
   return new Set(raums.map((r) => nearestTo(shell, r, standingOn)).filter((k) => k !== undefined));
 }
-
-/** `levels` with each building of `thrown` one level lower (`demons.raum`), at level 0 idle: what Raum leaves the levels buildings act at. */
-export function thrownDown(levels: BuildingLevels, thrown: ReadonlySet<string>): BuildingLevels {
-  if (thrown.size === 0) return levels;
-  const out: Record<string, BuildingLevels[string]> = { ...levels };
-  for (const k of thrown) out[k] = { level: Math.max(0, (levels[k]?.level ?? 1) - TUNING.demons.raum), work: levels[k]?.work ?? 0 };
-  return out;
-}
-
-/** The levels buildings act at, Raum's throw counted: `levels` with the buildings awake Raums pick thrown down. */
-export const raumLevels = (shell: Shell, cells: Cells, buildings: Buildings, levels: BuildingLevels, woken: Woken): BuildingLevels => thrownDown(levels, thrownBy(shell, cells, buildings, woken));
-
-/** The levels the state's buildings act at now (`raumLevels`). */
-export const levelsNow = (state: Pick<GameState, 'ladder' | 'map' | 'buildings' | 'buildingLevels' | 'woken'>): BuildingLevels =>
-  raumLevels(shellOf(state), state.map.cells, state.buildings, state.buildingLevels, state.woken);
 
 /** The steps standing Amdusiases add to her alarm in `cells`: `demons.amdusias` for each cell the hive took within `demons.near` of one (never its first ground). */
 export function rousedBy(shell: Shell, cells: Cells): number {

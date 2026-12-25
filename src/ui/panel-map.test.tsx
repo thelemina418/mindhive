@@ -8,6 +8,7 @@ import { App, type View } from './App';
 import { createHost } from './host';
 import { advanceTo, type GameState } from '../engine/engine';
 import { cellsOf, rowsOn, type Row } from './pointing';
+import { opened } from './panel-play.test-helper';
 import { busy, ROWS } from './pointing.test-helper';
 
 /**
@@ -107,20 +108,24 @@ describe('a row rings its cells (#369)', () => {
     await settle();
     expect(linked(root)).toEqual(cellsOf(host.state.value, 'builders'));
     expect(row(root, 'builders').hasAttribute('data-ringed')).toBe(true);
-    const kind = row(root, 'kind:nursery');
-    kind.focus();
+    control.blur();
     await settle();
-    expect(linked(root)).toEqual(cellsOf(host.state.value, 'kind:nursery'));
-    kind.blur();
+    expect(linked(root)).toEqual([]);
+    // A building's own controls ring the cell it stands on.
+    const queue = root.querySelector<HTMLButtonElement>('.panel button[aria-label="Add the nurses to the training queue"]')!;
+    queue.focus();
+    await settle();
+    expect(linked(root)).toEqual(cellsOf(host.state.value, 'building:nursery'));
+    queue.blur();
     await settle();
     expect(linked(root)).toEqual([]);
   });
 
   it('a row with no cells rings nothing, itself included', async () => {
-    // No lodge stands or waits: its button is there, and rings no cell.
-    const { root, host } = draw();
-    expect(cellsOf(host.state.value, 'kind:lodge')).toEqual([]);
-    await over(row(root, 'kind:lodge'));
+    // No lodge raised: its entry is there, and rings no cell.
+    const { root, host } = draw(opened());
+    expect(cellsOf(host.state.value, 'building:lodge')).toEqual([]);
+    await over(row(root, 'building:lodge'));
     expect(linked(root)).toEqual([]);
     expect(ringed(root)).toEqual([]);
   });
@@ -142,7 +147,7 @@ describe('a selected cell rings its rows (#369)', () => {
   it('rings the rows that act on it, and none once it is cleared', async () => {
     const { root, selected, host } = draw();
     expect(ringed(root)).toEqual([]);
-    for (const key of ['1,0', '9,0', '0,1', host.state.value.orders.beeline!.cells[0]!]) {
+    for (const key of ['1,0', '1,-1', '0,1', host.state.value.orders.beeline!.cells[0]!]) {
       selected.value = key;
       await settle();
       expect(ringed(root).sort(), key).toEqual([...rowsOn(host.state.value, key)].sort());
@@ -173,9 +178,9 @@ describe('the ring is one mark (#369)', () => {
   it('on the map it is the pencil’s, never the selected outline or the focus ring', async () => {
     const { root, selected } = draw();
     selected.value = '1,0';
-    await over(row(root, 'kind:nursery'));
+    await over(row(root, 'building:nursery'));
     const rings = [...root.querySelectorAll('svg.map .linked [data-linked]')];
-    expect(rings.length).toBe(2);
+    expect(rings.length).toBe(1);
     for (const g of rings) {
       expect(g.querySelector('.pencil ellipse.line')).not.toBeNull();
       // As the row's own loop: no tail.

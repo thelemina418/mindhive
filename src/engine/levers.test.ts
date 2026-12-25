@@ -1,0 +1,147 @@
+/** The levers (spec 09, Buildings; The panel): what a level gives, the free ones of a planet's practice, and that what a row promises is what the next second makes. */
+import { describe, expect, it } from 'vitest';
+import { advance, bees, BUILDING_KINDS, buildersNow, buildingOf, hatchingNow, leverReadout, strikes, TRAINED, trainerOf, TUNING, workingNow, type BuildingKind, type GameState, type Planet } from './engine';
+import { PLANETS } from './planets';
+import { D } from './num';
+import { acted, habited } from './cadence.test-helper';
+import { alsoHeld, broodOf, raised, trained } from './ground.test-helper';
+
+/** A hive in focus with room to spare: 60 bees of whom the most a level 3 building trains (9) are nurses, builders and soldiers, on its first ground and three cells more. */
+function hive(levels: Partial<Record<BuildingKind, number>> = {}): GameState {
+  const s = alsoHeld({ ...habited(), hive: { ...habited().hive, ...broodOf(60) } }, '2,0', '1,1', '2,-1');
+  return { ...trained(raised(s, { nursery: 3, lodge: 3, armoury: 3, ...levels }), { nurses: 5, builders: 5, soldiers: 5 }), honey: D(1e9) };
+}
+
+const row = (s: GameState, kind: BuildingKind) => leverReadout(s).find((r) => r.kind === kind)!;
+
+/** What the next played second makes of what `kind`'s caste makes, counted off the state it leaves. */
+const PLAYED: Readonly<Record<BuildingKind, (s: GameState) => number>> = {
+  heart: (s) => {
+    // The honey made, the scaffolds' share of it spent added back.
+    const next = advance(s, 1, 'focus');
+    return next.hive.tally.made.toNumber() - s.hive.tally.made.toNumber();
+  },
+  // An hour's hatching, over what the hive hatches with no nurse: 0.003 bees a second.
+  nursery: (s) => 3600 * (advance(s, 1, 'focus').hive.brood - s.hive.brood - TUNING.brood.hatch),
+  lodge: (s) => {
+    const work = (t: GameState): number => Object.values(t.levels).reduce((n, l) => n + l.work, 0);
+    return work(advance(s, 1, 'focus')) - work(s);
+  },
+  // What the front's cells lose, with nothing of theirs recovered while they are struck past it.
+  armoury: (s) => Object.values(strikes(s)).reduce((n, x) => n + x, 0),
+};
+
+describe('the gain a row promises is what the next second makes (spec 09, The panel)', () => {
+  for (const kind of BUILDING_KINDS) {
+    it(`${kind}: now, and with its next level raised`, () => {
+      const s = hive();
+      const read = row(s, kind);
+      expect(read.now).toBeGreaterThan(0);
+      expect(PLAYED[kind](s)).toBeCloseTo(read.now, 6);
+      const up = acted(s, { type: 'raise', building: kind, at: s.clock ?? 0 });
+      expect(read.next).toBeGreaterThan(read.now);
+      expect(PLAYED[kind](up)).toBeCloseTo(read.next, 6);
+      expect(row(up, kind).now).toBeCloseTo(read.next, 9);
+      expect(row(up, kind).room).toBe(read.nextRoom);
+    });
+  }
+
+  it('armoury: the strike read is what the struck cells’ holds fall by', () => {
+    const s = hive();
+    const next = advance(s, 1, 'focus');
+    // Cells with a hold past the second's strike: none is taken, and each loses the strike less what it recovers.
+    const fell = Object.entries(strikes(s)).filter(([k]) => next.map.cells[k]!.side === 'shell');
+    expect(fell.length).toBeGreaterThan(0);
+    const [more] = [raised(s, { armoury: 1 })];
+    const falls = (t: GameState, key: string): number => t.map.cells[key]!.hold.toNumber() - advance(t, 1, 'focus').map.cells[key]!.hold.toNumber();
+    // Recovery is the same with the level and without it, so the fall differs by the strike's gain alone.
+    for (const [key, struck] of fell) expect(falls(more!, key) - falls(s, key)).toBeCloseTo(strikes(more!)[key]! - struck, 6);
+  });
+});
+
+describe('a level (spec 09, Starting numbers)', () => {
+  it('a worker’s honey grows ×1.155 a level of the Heart, and any other caste’s work ×1.08 a level of its building', () => {
+    const each = (s: GameState, kind: BuildingKind): number => workingNow(s)[kind].each;
+    for (const kind of BUILDING_KINDS) {
+      const s = hive();
+      const by = kind === 'heart' ? 1.155 : 1.08;
+      expect(each(raised(s, { [kind]: 1 }), kind) / each(s, kind), kind).toBeCloseTo(by, 9);
+    }
+    // With no Heart level raised, a worker makes 0.1 honey a second.
+    expect(each(habited(), 'heart')).toBeCloseTo(0.1, 9);
+  });
+
+  it('has room for 5 at the first and ×1.36 a level, whole bees, and trains one in 20 s, ÷1.2 a level', () => {
+    const at = (n: number) => workingNow(raised(habited(), { lodge: n })).lodge;
+    expect([1, 2, 3, 4, 5, 10].map((n) => at(n).room)).toEqual([5, 6, 9, 12, 17, 79]);
+    expect(at(1).every).toBeCloseTo(20, 9);
+    expect(at(2).every).toBeCloseTo(20 / 1.2, 9);
+    expect(workingNow(habited()).lodge.room).toBe(0);
+  });
+
+  it('a building’s cell strengthens its caste ×1.07 a cell level, the Heart’s with the rest', () => {
+    const s = hive();
+    for (const kind of ['nursery', 'lodge', 'armoury'] as const) {
+      const cell = s.buildings[kind].cell!;
+      const on = { ...s, levels: { ...s.levels, [cell]: { level: 2, work: 0 } } };
+      expect(workingNow(on)[kind].each / workingNow(s)[kind].each, kind).toBeCloseTo(1.07 ** 2, 9);
+    }
+  });
+});
+
+describe('free levels (spec 09, Buildings)', () => {
+  /** `state` with `hours` credited on `planet`, which `levelOf` reads its level from. */
+  const practised = (state: GameState, planet: Planet, hours: number): GameState => ({ ...state, planetTime: { ...state.planetTime, [planet]: hours * 3600 } });
+
+  it('a planet’s level counts as free levels of its building: its work, its training and its room, and never its price', () => {
+    // ♂ at 3 hours: level 3.
+    const s = practised(raised(habited(), { armoury: 12 }), 'Mars', 3);
+    const plain = raised(habited(), { armoury: 12 });
+    expect(workingNow(s).armoury).toMatchObject({ level: 12, free: 3, acts: 15 });
+    const fifteen = workingNow(raised(habited(), { armoury: 15 })).armoury;
+    expect(workingNow(s).armoury).toMatchObject({ room: fifteen.room, every: fifteen.every, each: fifteen.each });
+    expect(row(s, 'armoury').price.eq(row(plain, 'armoury').price)).toBe(true);
+    expect(row(s, 'armoury')).toMatchObject({ level: 12, free: 3, own: false });
+  });
+
+  it('gives nothing before the first level is raised', () => {
+    const s = practised(habited(), 'Mars', 3);
+    expect(workingNow(s).armoury).toMatchObject({ free: 0, acts: 0, room: 0 });
+    // The row still says what the planet will give.
+    expect(row(s, 'armoury')).toMatchObject({ level: 0, free: 3 });
+  });
+
+  it('counts half again in a focus session of the planet’s habit, but never for room', () => {
+    const made = practised(raised(habited(), { armoury: 4 }), 'Mars', 1.5);
+    const begin = (habit: string): GameState => acted(made, { type: 'beginFocus', habit, minutes: 50, at: 0 });
+    const tending = workingNow(made).armoury;
+    expect(tending).toMatchObject({ free: 2, own: false, acts: 6 });
+    const own = workingNow(begin('h2')).armoury;
+    expect(own).toMatchObject({ free: 2, own: true, acts: 7, room: tending.room });
+    expect(own.each / tending.each).toBeCloseTo(1.08, 9);
+    expect(own.every).toBeCloseTo(tending.every / 1.2, 9);
+    // Another planet's session leaves it be.
+    expect(workingNow(begin('h1')).armoury).toMatchObject({ own: false, acts: 6 });
+  });
+});
+
+describe('the table of levers (ADR 0033)', () => {
+  it('has a row for each planet, those of ♄ ☽ ☿ empty until they are built', () => {
+    expect(Object.fromEntries(PLANETS.map((p) => [p, buildingOf(p)]))).toEqual({ Sun: 'heart', Venus: 'nursery', Jupiter: 'lodge', Mars: 'armoury', Saturn: null, Moon: null, Mercury: null });
+    expect(TRAINED.map(trainerOf)).toEqual(['nursery', 'lodge', 'armoury']);
+  });
+
+  it('shows a row for each building the hive may raise and no other', () => {
+    expect(leverReadout(habited()).map((r) => r.kind)).toEqual([...BUILDING_KINDS]);
+  });
+});
+
+describe('a caste’s work before its building stands', () => {
+  it('is nothing, and its row’s gain is the room it opens', () => {
+    const s = habited();
+    for (const kind of ['nursery', 'lodge', 'armoury'] as const) expect(row(s, kind), kind).toMatchObject({ level: 0, bees: 0, room: 0, nextRoom: 5, now: 0, next: 0 });
+    expect(buildersNow(s)).toEqual([]);
+    expect(hatchingNow(s)).toBe(hatchingNow(s, 0));
+    expect(bees(s)).toEqual({ total: 12, workers: 12, nurses: 0, builders: 0, soldiers: 0 });
+  });
+});

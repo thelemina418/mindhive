@@ -8,7 +8,8 @@
  * stored: what the state keeps is which were taken (`ladder.reliquaries`,
  * `hive.reliquaries`), by their place in the list. Pure.
  */
-import { D, fmt } from './num';
+import { D, fmt, toNumber } from './num';
+import { levelPrice } from './levers';
 import { depthOf, distance, heartOf, mapCells, neighbours, type ShellMap } from './map';
 import { demonsOf } from './demons';
 import { rolls, toSeed } from './rng';
@@ -103,7 +104,7 @@ export const reliquariesNow = (state: Pick<GameState, 'ladder' | 'map'>): readon
 export const reliquaryJelly = (shell: Shell, vows: Vows): number => Math.round(Math.max(1, TUNING.reliquary.jelly * bounty(shell, 0, NO_VOWS)) * vowBounty(vows));
 
 /** The honey a reliquary of `shell` pays on every take after its first: raising a building to level `reliquary.level`, × her prices, rounded. */
-export const reliquaryHoney = (shell: Shell): number => Math.round((TUNING.raising.honey[TUNING.reliquary.level - 2] ?? 0) * shell.prices);
+export const reliquaryHoney = (shell: Shell): number => Math.round(toNumber(levelPrice(TUNING.reliquary.level - 1)) * shell.prices);
 
 /** What the reliquary on `key` is to `state`: its place in her list, whether it was taken before by any attempt, and whether this attempt has taken it; null where none is. */
 export function reliquaryAt(state: Pick<GameState, 'ladder' | 'map' | 'hive'>, key: string): { readonly index: number; readonly ever: boolean; readonly now: boolean } | null {

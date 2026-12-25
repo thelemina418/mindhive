@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { advanceTo, goal, returnReport, grimoireEntries, heartOf, HEART, highestNumberedOpen, initialState, isShellId, layOut, ladderReadout, levelPrice, mayScout, neighbours, NO_STRENGTH, nextUp, shellAt, shellById, shellReadout, TUNING, type GameState, type ShellId } from './engine';
+import { advanceTo, goal, returnReport, grimoireEntries, heartOf, HEART, highestNumberedOpen, initialState, isShellId, layOut, ladderReadout, mayScout, neighbours, nextUp, shellAt, shellById, shellReadout, TUNING, type GameState, type ShellId } from './engine';
 import { depthOf, fullShellHold } from './map';
 import { formationAt, placeSeed } from './numbered-formation';
 import { acted } from './cadence.test-helper';
@@ -43,26 +43,21 @@ describe('the numbered shells (spec 08, Numbered shells)', () => {
     expect(depthOf(shellAt(11), heartOf(shellAt(11)))).toBe(69);
   });
 
-  it('holds harder past Shell 11 and prices higher at every place, finite into the thousands', () => {
+  it('holds harder past Shell 11 at every place, finite into the thousands', () => {
     // Beside the Heart: depth 1 on every formation.
     const at = '1,0';
     const places = [10, ...FAR];
     const holds = places.map((p) => fullShellHold(shellAt(p), at).toNumber());
-    const prices = places.map((p) => levelPrice(shellAt(p), NO_STRENGTH, 'brood'));
-    for (let i = 1; i < places.length; i++) {
-      if (i > 1) expect(holds[i], `${places[i]}`).toBeGreaterThan(holds[i - 1]!);
-      expect(prices[i], `${places[i]}`).toBeGreaterThan(prices[i - 1]!);
-    }
+    for (let i = 2; i < places.length; i++) expect(holds[i], `${places[i]}`).toBeGreaterThan(holds[i - 1]!);
     // A miss pinned by #352, to be met by #399: beside the Heart Shell 11 holds softer than Thaumiel. Her heart winds 69 deep, and any harder she never falls in one attempt without a flat stretch over 3 hours.
     expect(holds[1]).toBeLessThan(holds[0]!);
-    for (const v of [...holds, ...prices, levelPrice(shellAt(1200), NO_STRENGTH, 'stingers')]) expect(Number.isFinite(v)).toBe(true);
-    // Shell 11 holds × ladder.numbered.holds over Thaumiel's entry, at her own growth (#308), and prices × ladder.prices.
+    for (const v of holds) expect(Number.isFinite(v)).toBe(true);
+    // Shell 11 holds × ladder.numbered.holds over Thaumiel's entry, at her own growth (#308).
     const { holds: entries, growth, numbered } = TUNING.ladder;
     expect(holds[1]! / holds[0]!).toBeCloseTo((numbered.holds * numbered.growth) / growth.at(-1)!, 9);
     expect(entries).toHaveLength(growth.length);
     // Each numbered shell after × ladder.numbered.step a place.
     expect(holds[2]! / holds[1]!).toBeCloseTo(numbered.step, 9);
-    expect(levelPrice(shellAt(11), NO_STRENGTH, 'brood')).toBe(Math.round(88 * 1.35 ** 11));
   });
 
   it('lays each out on her formation, her heart reachable from the Heart', () => {

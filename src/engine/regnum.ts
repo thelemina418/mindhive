@@ -77,9 +77,9 @@ export function begunWithRegnum(state: GameState): GameState {
   if (shell.husks !== null) {
     const husks = shell.husks;
     const alarm = alarmOf(shell, cells, state.vows, regnumReach(shell, regnum));
-    const cap = wallsCap(state.buildings, state.buildingLevels);
+    const cap = wallsCap();
     const thinned = thinnedBy(shell, cells);
-    walls = { ...walls, ...Object.fromEntries(regnum.map((k) => [k, takenWalls(husks, alarm, wallsCapOn(cap, thinned, k), 0)])) };
+    walls = { ...walls, ...Object.fromEntries(regnum.map((k) => [k, takenWalls(husks, alarm, wallsCapOn(cap, thinned, k))])) };
   }
   return { ...state, map: { ...state.map, cells }, walls, regnum };
 }

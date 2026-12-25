@@ -2,8 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { advanceTo, depthOf, distance, heartOf, initialState, mapCells, permits, returnReport, shellById, type Cell, type GameState } from './engine';
 import { D } from './num';
 import { acted, focusing, habited, hiddenAt } from './cadence.test-helper';
-import { builtUp, crafted, LILITH_HEART } from './ground.test-helper';
-import { focusingPlaced } from './saved.test-helper';
+import { army, builtUp, crafted, LILITH_HEART, raised, trained } from './ground.test-helper';
 
 const MIN = 60_000;
 
@@ -15,13 +14,12 @@ function besieged(hold: number): GameState {
   const cells: Record<string, Partial<Cell>> = {};
   for (const key of Object.keys(initialState(5, 'lilith').map.cells)) cells[key] = { side: 'hive', hold: D(100) };
   cells[LILITH_HEART] = { side: 'shell', hold: D(hold) };
-  return advanceTo(builtUp(crafted(cells, 100)), 0);
+  return advanceTo(army(builtUp(crafted(cells, 100))), 0);
 }
 
 /**
  * A hive holding every cell of Propylaia to depth 3 with 6 bees, its clock started at 0, its Writing habit (h1)
- * made and a focus session of `minutes` begun: its few soldiers strike far short of what her depth-4
- * cells recover, so it stalls at depth 4 from the start. (Propylaia sends no husks, so nothing is taken back.)
+ * made and a focus session of `minutes` begun: with no armoury it has no soldiers, so it stalls at depth 4 from the start. (Propylaia sends no husks, so nothing is taken back.)
  */
 function stalledFocus(minutes: number): GameState {
   const propylaia = shellById('propylaia');
@@ -41,19 +39,19 @@ describe('the return report (spec 03, The return report)', () => {
   });
 
   it('names what changed in an hour-long session, and what the tended hive did by itself (#348)', () => {
-    // From a new game on Lilith (seed 0) her holds are as played (#344): 4 soldiers take 6 cells in an hour, one of them a ×4 deposit, and the front comes 2 cells nearer her heart.
-    // Nothing placed (#442: the comb it had on 0,1 is a deposit's own now, and plain ground has none).
-    const s = acted(advanceTo(focusingPlaced(habited(), [], 60), 60 * MIN), { type: 'endFocus', at: 60 * MIN });
+    // From a new game on Lilith (seed 0) with an armoury, its first soldiers trained in the session, and a lodge and 2 builders.
+    const start = trained(raised(habited(), { armoury: 1 }), { builders: 2 });
+    const s = acted(advanceTo(acted(start, { type: 'beginFocus', habit: 'h1', minutes: 60, at: 0 }), 60 * MIN), { type: 'endFocus', at: 60 * MIN });
     expect(returnReport(s)).toEqual([
       { kind: 'header', name: '60 min of focus', value: 'Writing', detail: null },
       { kind: 'ground', name: 'Ground', value: '4 → 10', detail: '+6 taken' },
       { kind: 'deposits', name: 'Deposits', value: '+1', detail: '×4' },
-      { kind: 'honey', name: 'Honey', value: '+5\u2009066', detail: 'made' },
-      // 3,600 s at 1/300 bees/s: 12 more, 12 → 24; the builders want all their room, 4, and had 2.
-      { kind: 'bees', name: 'Bees', value: '+12', detail: '24 · 2 builders · 10 workers and soldiers' },
-      { kind: 'levels', name: 'Levels', value: '+18', detail: 'cells built up' },
-      { kind: 'wax', name: 'Wax laid', value: '2\u2009086', detail: null },
-      { kind: 'scaffolds', name: 'Scaffolds', value: '21 raised', detail: '779 honey · 15% of the honey made' },
+      { kind: 'honey', name: 'Honey', value: '+4\u2009699', detail: 'made' },
+      // 3,600 s at 0.003 bees/s: 10 more, 12 → 22; the lodge and the armoury fill their room, 5 each, and 2 builders stood already.
+      { kind: 'bees', name: 'Bees', value: '+10', detail: '22 · trained 3 builders, 5 soldiers' },
+      { kind: 'levels', name: 'Levels', value: '+22', detail: 'cells built up' },
+      { kind: 'wax', name: 'Wax laid', value: '2\u2009098', detail: null },
+      { kind: 'scaffolds', name: 'Scaffolds', value: '21 raised', detail: '802 honey · 17% of the honey made' },
       // A husk every 240 s and quicker as her alarm rises: each takes about a wall, and every cell has the wax for it.
       { kind: 'husks', name: 'Her husks', value: '15 came', detail: '15 died on the wax' },
       { kind: 'wallsEmptied', name: 'Walls emptied', value: '15', detail: 'by her husks' },
@@ -74,7 +72,7 @@ describe('the return report (spec 03, The return report)', () => {
       if (d >= 2) cells[key] = { side: 'hive', hold: D(100) };
       else if (d === 1) cells[key] = { hold: D(0.01) };
     }
-    const s = acted(advanceTo(crafted(cells, 12, 'propylaia'), 0), { type: 'createHabit', name: 'Writing', planet: 'Moon', at: 0 }, { type: 'beginFocus', habit: 'h1', minutes: null, at: 0 });
+    const s = acted(advanceTo(army(crafted(cells, 12, 'propylaia'), 4), 0), { type: 'createHabit', name: 'Writing', planet: 'Moon', at: 0 }, { type: 'beginFocus', habit: 'h1', minutes: null, at: 0 });
     const ended = acted(advanceTo(s, MIN), { type: 'endFocus', at: MIN });
     expect(returnReport(ended).find((l) => l.kind === 'heart')).toEqual({ kind: 'heart', name: 'Propylaia', value: '1 cell to her heart', detail: 'was 2' });
   });

@@ -70,16 +70,17 @@ describe('the planet row (spec 07, UI)', () => {
     expect(marked(app.root)).toEqual(['☽ 0']);
   });
 
-  it('a click on a planet fills the Inspector with its card: its level, its habit and its hours against the next level’s, and no more', () => {
+  it('a click on a planet fills the Inspector with its card: its level, its habit, its hours against the next level’s, and the free levels it gives its building', () => {
     const app = play({ Sun: 6 * 3600, Moon: 4.5 * 3600 });
     row(app.root)!.querySelectorAll<HTMLButtonElement>('button.planet')[3]!.click();
     app.draw();
-    expect(inspector(app.root)).toEqual(['Sun · level 3 · no habit', 'To level 4 · 6 / 9 h']);
+    expect(inspector(app.root)).toEqual(['Sun · level 3 · no habit', 'To level 4 · 6 / 9 h', 'Free levels · Heart + 3']);
     // The planet's symbol on the plate, and behind the card: drawing only, the heading names it.
     expect([...app.root.querySelectorAll('.inspector[data-side="planet"] :is(.plate, .ghost)[aria-hidden="true"]')].map((e) => e.textContent)).toEqual(['☉', '☉']);
     expect(app.root.querySelector<HTMLElement>('.inspector .meter i')!.style.width).toBe('66.7%');
     row(app.root)!.querySelectorAll<HTMLButtonElement>('button.planet')[6]!.click();
     app.draw();
+    // ☽ has no building yet: nothing to give levels to.
     expect(inspector(app.root)).toEqual(['Moon · level 3 · habit Writing', 'To level 4 · 4.5 / 5 h']);
     // A planet offers nothing to do: the Inspector's cell actions stay off it.
     expect(app.root.querySelector('.inspector-actions')).toBeNull();

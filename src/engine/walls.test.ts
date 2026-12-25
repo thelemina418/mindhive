@@ -1,13 +1,13 @@
 /**
  * The hive's wax against her husks (spec 02, The tended hive, Push back;
- * spec 04, Orders, Walls to keep, and Building kinds, the chandlery; #344):
+ * spec 04, Orders, Walls to keep; #344):
  * her alarm, the layers, the scaffolds, the walls a cell just taken starts
- * with, and a building standing down when she takes its cell back.
+ * with, and a building stopping when she takes its cell (spec 09, Lost ground).
  */
 import { describe, expect, it } from 'vitest';
-import { advance, alarm, alarmReadout, distance, frontWalls, HEART, heartOf, hiveFront, honeyRate, initialState, layingNow, mapCells, permits, scaffoldPrice, shellById, startToHer, type GameState } from './engine';
+import { advance, alarm, alarmReadout, distance, freeCell, frontWalls, hatchingNow, HEART, heartOf, hiveFront, honeyRate, initialState, layingNow, mapCells, permits, scaffoldPrice, shellById, startToHer, stopped, type GameState } from './engine';
 import { acted } from './cadence.test-helper';
-import { alsoHeld } from './ground.test-helper';
+import { alsoHeld, army, trained } from './ground.test-helper';
 import { D } from './num';
 
 const LILITH = shellById('lilith');
@@ -63,19 +63,15 @@ describe('laying (spec 02, Push back, Laying)', () => {
   it('takes up to 3 workers to a cell with a scaffolded wall short of full, before any worker makes honey', () => {
     const s = short();
     expect(layingNow(s)).toEqual([{ key: first(s), layers: 3 }]);
-    // 6 workers, 3 of them laying: the other 3 make 0.1 honey/s each on plain ground.
-    expect(honeyRate(s).toNumber()).toBeCloseTo(0.3, 9);
-    expect(honeyRate(initialState(5, 'lilith')).toNumber()).toBeCloseTo(0.6, 9);
+    // 12 workers, 3 of them laying: the other 9 make 0.1 honey/s each on plain ground.
+    expect(honeyRate(s).toNumber()).toBeCloseTo(0.9, 9);
+    expect(honeyRate(initialState(5, 'lilith')).toNumber()).toBeCloseTo(1.2, 9);
   });
 
-  it('each lays 0.3 wax a second × its cell’s warmth × wax processing, for no honey', () => {
+  it('each lays 0.3 wax a second × its cell’s warmth, for no honey', () => {
     const s = short();
     // A cell beside the Heart at level 0: warmth 0.7.
     expect(played(s, 1).walls[first(s)]!.wax).toBeCloseTo(100 + 3 * 0.3 * 0.7, 9);
-    // A level of wax processing, bought with 88 of the 160 honey a new attempt starts with: × 1.05.
-    const processed = acted(s, { type: 'buyLevel', kind: 'waxProcessing', at: 0 });
-    expect(processed.strength.levels.waxProcessing).toBe(1);
-    expect(played(processed, 1).walls[first(s)]!.wax).toBeCloseTo(100 + 3 * 0.3 * 0.7 * 1.05, 9);
   });
 
   it('fills a wall no further than its scaffold: a full cell takes no layers', () => {
@@ -99,12 +95,12 @@ describe('scaffolds (spec 02, Push back, Scaffolds)', () => {
   it('raises the next as soon as the honey in hand covers it, on a cell whose walls are full and fewer than it keeps', () => {
     const s = played(two(), 1);
     expect(s.walls[first(s)]).toMatchObject({ scaffolds: 3 });
-    // 160 + a second's honey (6 workers × 0.1) − 14.
-    expect(s.honey.toNumber()).toBeCloseTo(160 + 0.6 - 14, 9);
+    // 160 + a second's honey (12 workers × 0.1) − 14.
+    expect(s.honey.toNumber()).toBeCloseTo(160 + 1.2 - 14, 9);
   });
 
   it('waits while the honey doesn’t cover it, and raises none past the walls kept', () => {
-    // 5 honey, set by hand: no action spends a new attempt's 160 below 72 (its cheapest buy is a level at 88).
+    // 5 honey, set by hand: no action spends a new attempt's 160 below 40 (a building's first level is 120).
     expect(played({ ...two(), honey: D(5) }, 1).walls[first(initialState(5, 'lilith'))]).toEqual({ wax: 200, scaffolds: 2 });
     const kept = acted(two(), { type: 'setKeep', keep: 2, at: 0 });
     expect(played(kept, 60).walls[first(kept)]).toEqual({ wax: 200, scaffolds: 2 });
@@ -127,7 +123,8 @@ describe('walls to keep (spec 04, Orders, Walls to keep)', () => {
 
 describe('a cell just taken (spec 02, Push back)', () => {
   /** `s` with her cell `key`, on the front, struck down by hand to a hold the soldiers take in the next second. */
-  const nearly = (s: GameState, key: string): GameState => {
+  const nearly = (state: GameState, key: string): GameState => {
+    const s = army(state, 4);
     // A beeline of that one cell, so the soldiers strike it first.
     const r = acted(s, { type: 'setBeeline', beeline: [key], at: 0 });
     return { ...r, map: { ...r.map, cells: { ...r.map.cells, [key]: { ...r.map.cells[key]!, hold: D(0.01) } } } };
@@ -142,15 +139,6 @@ describe('a cell just taken (spec 02, Push back)', () => {
     expect(alarm(taken)).toBe(1);
     // Two full walls; and, the walls full and fewer than kept, the hive raises the third's scaffold in the same second.
     expect(taken.walls[key]).toEqual({ wax: 200, scaffolds: 3 });
-  });
-
-  it('starts with one more wall for each chandlery level, never more than a cell can hold', () => {
-    const s = initialState(5, 'lilith');
-    const key = frontCellNearest(s);
-    const placed = acted(s, { type: 'place', kind: 'chandlery', cell: farFrom(s, key), at: 0 });
-    const taken = played(nearly(placed, key), 1);
-    expect(taken.walls[key]).toEqual({ wax: 300, scaffolds: 4 });
-    expect(frontWalls(taken).find((w) => w.key === key)).toMatchObject({ full: 3, scaffolds: 4, holds: 4, stands: true });
   });
 
   it('starts with walls for one husk at her alarm as Vigil raises it (spec 06, Vows in levels)', () => {
@@ -171,45 +159,41 @@ function frontCellNearest(s: GameState): string {
   return front.sort((a, b) => distance(LILITH, a, HER_HEART) - distance(LILITH, b, HER_HEART) || (a < b ? -1 : 1))[0]!;
 }
 
-/** A held cell other than the Heart and not beside `key`. */
-const farFrom = (s: GameState, key: string): string => Object.keys(s.map.cells).find((k) => k !== HEART && s.map.cells[k]!.side === 'hive' && distance(LILITH, k, key) > 1)!;
-
-describe('a building on a cell she takes back (spec 04, The propolis, placement and sites)', () => {
-  /** A new Lilith attempt with a nursery at level 2 on the cell her first husk strikes, its walls bare and none kept, 3 nurses in it and its next level ordered. */
+describe('a building on a cell she takes (spec 09, Lost ground)', () => {
+  /** A new Lilith attempt with a nursery at level 2, and 5 nurses in it, on the cell her first husk strikes, its walls bare and none kept. */
   const exposed = (): { s: GameState; key: string } => {
     const s0 = initialState(5, 'lilith');
     const key = first(s0);
-    const placed = acted({ ...s0, hive: { ...s0.hive, brood: 20 } }, { type: 'place', kind: 'nursery', cell: key, at: 0 }, { type: 'setKeep', keep: 0, at: 0 });
-    const s = { ...placed, walls: { ...placed.walls, [key]: { wax: 0, scaffolds: 0 } }, buildingLevels: { [key]: { level: 2, work: 100 } }, hive: { ...placed.hive, nurses: 6 }, orders: { ...placed.orders, buildUp: [key] } };
-    return { s, key };
+    const nursed = trained({ ...s0, hive: { ...s0.hive, brood: 20 } }, { nurses: 5 });
+    const at = { ...nursed, buildings: { ...nursed.buildings, nursery: { level: 2, cell: key } } };
+    return { s: acted({ ...at, walls: { ...at.walls, [key]: { wax: 0, scaffolds: 0 } } }, { type: 'setKeep', keep: 0, at: 0 }, { type: 'setWant', caste: 'nurses', want: 5, at: 0 }), key };
   };
   const arrives = (key: string): number => 240 + 2 * distance(LILITH, HER_HEART, key) - 1;
 
-  it('stands down to a site, keeping its level and its points, out of the build-up order; the nurses past the room left are workers again', () => {
+  it('stops, keeping its level, its cell and its bees, which add nothing', () => {
     const { s, key } = exposed();
-    const lost = played(s, arrives(key));
     const before = played(s, arrives(key) - 1);
+    expect(stopped(before, 'nursery')).toBe(false);
+    expect(hatchingNow(before)).toBeGreaterThan(hatchingNow(before, 0));
+    const lost = played(s, arrives(key));
     expect(lost.map.cells[key]!.side).toBe('shell');
-    expect(lost.buildings[key]).toBeUndefined();
-    expect(lost.sites[key]).toBe('nursery');
-    // The work its builders did toward level 3 before she struck is kept too.
-    expect(before.buildingLevels[key]!.level).toBe(2);
-    expect(lost.buildingLevels[key]).toEqual(before.buildingLevels[key]);
-    expect(lost.orders.buildUp).toEqual([]);
-    expect(lost.hive.nurses).toBe(0);
+    expect(stopped(lost, 'nursery')).toBe(true);
+    expect(lost.buildings.nursery).toEqual({ level: 2, cell: key });
+    expect(lost.hive.trained.nurses).toBe(5);
+    expect(hatchingNow(lost)).toBe(hatchingNow(lost, 0));
     expect(lost.hive.buildingsLost.nursery).toBe(1);
-    expect(permits(lost, { type: 'place', kind: 'armoury', cell: farFrom(lost, key) })).toEqual({ refused: true });
   });
 
-  it('rises again at its level when the hive retakes the cell', () => {
+  it('works again at its level when the hive retakes the cell, or in tending when it is moved', () => {
     const { s, key } = exposed();
     const lost = played(s, arrives(key));
-    const lined = acted(lost, { type: 'setBeeline', beeline: [key], at: 0 });
-    const nearly = { ...lined, map: { ...lined.map, cells: { ...lined.map.cells, [key]: { ...lined.map.cells[key]!, hold: D(0.01) } } } };
-    const back = played(nearly, 1);
+    const lined = acted(army(lost, 4), { type: 'setBeeline', beeline: [key], at: 0 });
+    const back = played({ ...lined, map: { ...lined.map, cells: { ...lined.map.cells, [key]: { ...lined.map.cells[key]!, hold: D(0.01) } } } }, 1);
     expect(back.map.cells[key]!.side).toBe('hive');
-    expect(back.buildings[key]).toBe('nursery');
-    expect(back.sites[key]).toBeUndefined();
-    expect(back.buildingLevels[key]).toEqual(lost.buildingLevels[key]);
+    expect(stopped(back, 'nursery')).toBe(false);
+    expect(back.buildings.nursery).toEqual({ level: 2, cell: key });
+    const moved = acted(lost, { type: 'moveBuilding', building: 'nursery', to: freeCell(lost)!, at: 0 });
+    expect(stopped(moved, 'nursery')).toBe(false);
+    expect(hatchingNow(moved)).toBeGreaterThan(hatchingNow(moved, 0));
   });
 });

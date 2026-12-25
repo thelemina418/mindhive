@@ -1,8 +1,8 @@
 /**
  * The Front group (spec 04, Orders; spec 02, The tended hive, Push back;
- * ADR 0025, The panel is rows of marks and bars; #383), second in the
+ * ADR 0025, The panel is rows of marks and bars; #383), last in the
  * tending panel, the front's word beside its caption (`Advancing`). Its rows
- * are the Bees group's grammar (`MarkRow`):
+ * are the panel's grammar (`MarkRow`):
  *
  *   Aim    one row of four choices, the one in effect filled: wide,
  *          deposits, heart, and beeline with the pennant. Beeline cannot
@@ -24,7 +24,7 @@
  * is one word where its choices were, and `every` stays as a plain
  * mark while it is on.
  */
-import { aimInEffect, AIMS, alarmReadout, beelineReadout, frontWord, keepReadout, ordersReadout, permits, waitsFor, wallsCapNow, type Action, type GameState, type Intent } from '../engine/engine';
+import { aimInEffect, aimReadout, AIMS, alarmReadout, beelineReadout, frontWord, keepReadout, permits, waitsFor, wallsCapNow, type Action, type GameState, type Intent } from '../engine/engine';
 import { CasteMark } from './CasteMark';
 import { BELL, WALL } from './lineMarks';
 import { Bar, inSession, MarkRow, share, Steps, Tag } from './MarkRow';
@@ -62,7 +62,7 @@ export function Front({ state: s, dispatch, now, wax = alarmReadout(s) !== null 
 
 /** The aim: four choices in one row, the one in effect filled (ADR 0025). */
 function AimRow({ state: s, send }: { state: GameState; send: (intent: Intent) => void }) {
-  const r = ordersReadout(s).aim;
+  const r = aimReadout(s);
   const ring = useRows();
   // The choices wait, as every order does, for the end of focus or a breather.
   const waits = waitsFor(s, 'setAim') !== null;
@@ -107,7 +107,7 @@ function Walls({ state: s, send }: { state: GameState; send: (intent: Intent) =>
   if (a === null) return null;
   const k = keepReadout(s);
   const keep = s.orders.keep;
-  const cap = wallsCapNow(s);
+  const cap = wallsCapNow();
   // `every` off, the number kept starts at every wall a cell holds now; on, every wall it ever can.
   const every: Intent = { type: 'setKeep', keep: keep === 'all' ? cap : 'all' };
   const kept = keep === 'all' ? cap : keep;

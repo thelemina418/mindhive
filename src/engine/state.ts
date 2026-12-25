@@ -10,7 +10,7 @@ import { depthOf, HEART, layOut, type ShellMap } from './map';
 import { shellById, type Shell, type ShellId } from './shells';
 import { TUNING } from './tuning';
 import { NO_QUEEN, NO_VOWS, type Ladder, type Queen, type Scout, type Vows } from './ladder-state';
-import { DEFAULT_ORDERS, NO_KINDS, NO_STRENGTH, type BuildingLevels, type Buildings, type CellLevels, type PropolisHeld, type Combs, type CellWalls, type HerHusks, type HiveLife, type Orders, type Strength } from './hive-state';
+import { DEFAULT_ORDERS, NO_CASTES, NO_KINDS, type Buildings, type CellLevels, type Combs, type CellWalls, type HerHusks, type HiveLife, type Orders } from './hive-state';
 import { session, type Away, type Habit, type Plan, type Session } from './session-state';
 import type { Breather, BreatherReport, HistoryEntry, SessionReport } from './history';
 import { NO_GRIMOIRE, type Grimoire } from './grimoire';
@@ -106,33 +106,14 @@ export interface GameState {
   readonly husks: HerHusks;
   /** The orders the player sets in tending (spec 04, Orders): they act from the next played second. */
   readonly orders: Orders;
-  /**
-   * The buildings standing (spec 04, Buildings): each cell key with its kind.
-   * Kept beside the map, not on its cells, so the layout stays the deposit roll's.
-   */
+  /** The hive's buildings (spec 09, Buildings): each kind's level and cell. Kept beside the map, not on its cells, so the layout stays the deposit roll's. */
   readonly buildings: Buildings;
-  /**
-   * The sites (GLOSSARY.md, Site): each cell key with the kind placed there
-   * that does not stand yet, raised by the hive once its ground is held and
-   * it can pay (spec 04, Placement and sites). Never on a building's cell.
-   */
-  readonly sites: Buildings;
-  /** Each building's or site's level and the work toward its next, by cell (spec 04, The tended hive, Levels): kept beside `buildings` and `sites`, so it moves with them. */
-  readonly buildingLevels: BuildingLevels;
-  /** The propolis each building or site was placed for, by cell (spec 04, Late buildings: a further copy of a kind costs more, and keeps what it was placed for): one not listed holds its kind's. Kept beside `buildings` and `sites`, so it moves with them. */
-  readonly propolisHeld: PropolisHeld;
-  /** Each held deposit's comb level (spec 04, Combs and propolis): kept beside the map, so a cell she takes back keeps it; the swarm clears it. */
+  /** Each held deposit's comb level (spec 04, Combs): kept beside the map, so a cell she takes back keeps it; the swarm clears it. */
   readonly combs: Combs;
   /** The cells Regnum began the attempt holding (spec 06, Virtues): ground the hive began on, so her alarm counts from them. None until Lilith has fallen. Stored, not derived: Regnum's rank can rise mid-attempt, and the attempt keeps the cells it began on. */
   readonly regnum: readonly string[];
   /** The demons the attempt has woken (spec 02, Demons): each Halphas, Valefor or Raum the hive's front has come within `demons.wakes` of, by key. Stored, not derived: once woken a demon stays awake for the attempt though the front fall back. */
   readonly woken: readonly string[];
-  /**
-   * The hive's strength (spec 05): the levels held of each kind and the
-   * propolis bought, all bought with honey in tending. Kept apart from
-   * everything a swarm keeps, so the swarm clears it alone.
-   */
-  readonly strength: Strength;
 }
 
 /**
@@ -164,15 +145,18 @@ export function startingWalls(shell: Shell, map: ShellMap): CellWalls {
 /** Her husks at an attempt's start: the first due after her `every` seconds, none in flight. */
 export const startingHusks = (shell: Shell): HerHusks => ({ next: shell.husks?.every ?? 0, flying: [], demons: {} });
 
+/** A new attempt's buildings: the Heart stands from the start, at no level, and none of the others has been raised. */
+export const NO_BUILDINGS: Buildings = { heart: { level: 0, cell: HEART }, nursery: { level: 0, cell: null }, lodge: { level: 0, cell: null }, armoury: { level: 0, cell: null } };
+
 /** The fields an attempt holds, which the swarm clears and a new attempt begins with. */
-export type AttemptField = 'honey' | 'map' | 'buildings' | 'sites' | 'buildingLevels' | 'propolisHeld' | 'combs' | 'regnum' | 'woken' | 'levels' | 'walls' | 'husks' | 'strength' | 'hive';
+export type AttemptField = 'honey' | 'map' | 'buildings' | 'combs' | 'regnum' | 'woken' | 'levels' | 'walls' | 'husks' | 'hive';
 
 /**
  * What an attempt begins with (spec 06, Swarm): `shell` laid out from `seed`,
- * `honey.start` honey, its ground's starting walls and her first husk due, no buildings, sites, building or cell levels or combs, no strength, and a new hive of `brood` cast
- * as every hive's first brood is: `brood.builders` of every `brood.start`
- * builders, rounded, no nurses, and the rest workers and soldiers by the
- * share, and no reliquary taken. The swarm clears exactly these, and a new
+ * `honey.start` honey, its ground's starting walls and her first husk due, no
+ * building raised (the Heart stands at level 0), no cell levels or combs, a
+ * new hive of `brood` bees, all of them workers, and no reliquary taken. The
+ * swarm clears exactly these, and a new
  * game starts with them; the swarm's arrival passes the Queen's brood and
  * honey (`begin`).
  */
@@ -184,16 +168,12 @@ export const attempt = (seed: number, id: ShellId, brood: number = TUNING.brood.
   map,
   walls: startingWalls(shell, map),
   husks: startingHusks(shell),
-  buildings: {},
-  sites: {},
-  buildingLevels: {},
-  propolisHeld: {},
+  buildings: NO_BUILDINGS,
   combs: {},
   regnum: [],
   woken: [],
   levels: {},
-  strength: NO_STRENGTH,
-  hive: { brood, builders: Math.round((brood * TUNING.brood.builders) / TUNING.brood.start), nurses: 0, raising: false, carry: 0, played: 0, gained: null, lost: null, cellsTaken: 0, cellsLost: 0, fellAt: null, changes: [], deployed: NO_KINDS, buildingsLost: NO_KINDS, tally: NO_TALLY, reliquaries: [] },
+  hive: { brood, trained: NO_CASTES, training: NO_CASTES, carry: 0, played: 0, gained: null, lost: null, cellsTaken: 0, cellsLost: 0, fellAt: null, changes: [], buildingsLost: NO_KINDS, tally: NO_TALLY, reliquaries: [] },
   };
 };
 

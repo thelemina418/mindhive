@@ -10,7 +10,7 @@
  * the shell's heart is taken (the hive settles, #400), are still; a pause
  * holds every motion where it is. Pure.
  */
-import { buildersNow, harvestOrderOf, hatchingNow, honeyPerWorker, posts, type GameState } from '../engine/engine';
+import { buildersNow, harvestOrderOf, hatchingNow, posts, workingNow, type GameState } from '../engine/engine';
 
 /** What the hive is doing while it plays: the cells where work lands and honey is made, and whether bees hatch. Null while it does not play. */
 export interface Work {
@@ -25,7 +25,7 @@ export function workOf(state: GameState): Work | null {
   const { mode, paused } = state.session;
   if (mode !== 'focus' && mode !== 'breather') return null;
   const at = posts(state);
-  const each = honeyPerWorker(state.strength);
+  const each = workingNow(state).heart.each;
   const made = new Set<string>();
   for (const { key, worth } of harvestOrderOf(state)) if ((at[key]?.workers ?? 0) * worth * each > 0) made.add(key);
   return { paused, built: new Set(buildersNow(state).map((b) => b.key)), made, hatching: hatchingNow(state) > 0 };

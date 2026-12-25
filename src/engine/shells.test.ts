@@ -1,8 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { depthOf, fullShellHold, groundOf, heartOf, initialState, layOut, levelPrice, NO_STRENGTH, SHELLS, shellAt, shellById, shellOf, TUNING } from './engine';
-import { propolisPrice } from './strength';
+import { depthOf, fullShellHold, groundOf, heartOf, initialState, layOut, SHELLS, shellAt, shellById, shellOf } from './engine';
 import { rectangle } from './formation';
 import { RECTANGLES_BEFORE_304 } from './shells';
 
@@ -117,15 +116,5 @@ describe('the shells (spec 06, Shells)', () => {
       expect(cells['0,0']!.side).toBe('hive');
     }
     expect(heartOf(SHELLS.at(-1)!)).toBe('-12,11');
-  });
-
-  it('prices strength and buildings at Lilith’s × `ladder.prices` a place past her (Propylaia’s as played), rounded to whole honey', () => {
-    // Strength's levels are 50 on Propylaia and 88 on Lilith, each ×1.5 (#343; strength.test.ts), and past her Lilith's × the shell's prices; so is the measure of propolis, 1 225 on Lilith. A building costs no honey (spec 04, The tended hive).
-    for (const s of SHELLS) {
-      const factor = TUNING.played[s.id]?.prices ?? TUNING.ladder.prices ** s.place;
-      expect(propolisPrice(s, NO_STRENGTH)).toBe(Math.round(1225 * factor));
-    }
-    // ×1.35 a place past Lilith (#352): Gha'agsheblah's first brood level costs 88 × 1.35^6.
-    expect(levelPrice(shellById('ghagsheblah'), NO_STRENGTH, 'brood')).toBe(533);
   });
 });

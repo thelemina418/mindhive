@@ -1,5 +1,5 @@
 /**
- * The strike across edges (spec 02, The tended hive, Each step 4; spec 04,
+ * The strike across edges (spec 02, The tended hive, Each step 3; spec 04,
  * The beeline; ADR 0025): soldiers strike from a
  * held cell into a cell of hers beside it, at most `castes.perEdge` across
  * each edge (a Bael's cap less), each at the warmth of the held cell
@@ -70,7 +70,7 @@ function edgesOf(shell: Shell, cells: Cells, warmth: Warmth, front: readonly str
 }
 
 /**
- * The aim's order over `front` (spec 04, The tended hive, Orders; ADR
+ * The aim's order over `front` (spec 04, Orders; ADR
  * 0025): `wide` the cell struck hardest with every edge full, then the
  * shallowest; `heart` the nearest her heart, then the hardest struck;
  * `deposits` (as written, not played) the nearest a deposit of hers less
@@ -94,7 +94,7 @@ function ranked<C extends { key: string; full: number }>(shell: Shell, cells: Ce
 
 /**
  * The strike of `soldiers` on the front of `cells` (spec 02, The tended
- * hive, Each step 4). The front's cells take soldiers in the aim's order,
+ * hive, Each step 3). The front's cells take soldiers in the aim's order,
  * each edge from the warmest, as many as may strike across it; a cell whose
  * soldiers would not beat its recovery is passed over, and they go to the
  * next, unless they would take it outright this second. The soldiers left wait.
@@ -125,7 +125,7 @@ export function strikePlan(shell: Shell, cells: Cells, soldiers: number, input: 
 /** The strike per second on each cell struck in `plan`, in the aim's order. */
 export const struckIn = (plan: StrikePlan): Record<string, number> => Object.fromEntries(plan.front.filter((c) => c.strike > 0).map((c) => [c.key, c.strike]));
 
-/** Where the soldiers would strike, as a building's site reads it: the orders' `aim` and the `beeline`'s cells, and the cells' levels the warmth is read at (none built up when absent). */
+/** Where the soldiers would strike, as the pointing reads it: the orders' `aim` and the `beeline`'s cells, and the cells' levels the warmth is read at (none built up when absent). */
 export interface Sights {
   readonly aim: Aim;
   readonly beeline: readonly string[] | null;

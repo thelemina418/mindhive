@@ -60,7 +60,7 @@ export interface Want {
 export const PITCH: Readonly<Record<Tier, number>> = { 1: 2, 5: 2.6, 10: 3.3, 50: 5, 100: 5 };
 /** Marks to a row, as dice pips, where the cell has the room. */
 const PER_ROW = 3;
-/** The room a stack may take: in the middle of a cell, over its number; or beside the mark in the middle of a cell (a building's, a site's, the Heart's, the beeline's pennant), to its right. `rows` are the marks to a row it may try, the first where there is room. */
+/** The room a stack may take: in the middle of a cell, over its number; or beside the mark in the middle of a cell (a building's, the Heart's, the beeline's pennant), to its right. `rows` are the marks to a row it may try, the first where there is room. */
 const ROOM = { open: { w: 12.5, h: 6.2, x: 0, y: -1.3, rows: [PER_ROW, 2, 4, 5, 6] }, low: { w: 4.6, h: 7.6, x: 5, y: -0.9, rows: [2, 1, 3] } } as const;
 /** The gap between castes' blocks. */
 const GAP = 1.2;

@@ -65,7 +65,7 @@ afterEach(() => {
 describe('the wax rows of the Front group (spec 04, Orders, Walls to keep; #368)', () => {
   it('follows the aim on Lilith: every wall kept, a bar of kept against what a cell can hold, and her alarm with her next husk small beside it; a cell’s walls are its reading in the Inspector', () => {
     const app = play();
-    expect(sectionHeads(app.root).slice(0, 2)).toEqual(['Bees', 'Front · Holding']);
+    expect(sectionHeads(app.root)).toEqual(['Bees', 'Buildings', 'Front · Holding']);
     expect(rowReads(app.root.querySelector('[aria-label="Front"]')).map((l) => l?.split(' · ')[0])).toEqual(['Aim', 'Walls kept', 'Alarm']);
     // A new game: alarm 0, her next husk in 240 s taking 100 wax. Every wall a cell can hold is kept: 3.
     expect(lines(app.root)).toEqual(['Walls kept · every wall · 3', 'Alarm · 0 · next husk 240 s · 100 wax']);

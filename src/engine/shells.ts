@@ -36,7 +36,7 @@ export interface Shell {
   readonly holds: { readonly base: number; readonly growth: number; readonly heart: number };
   /** Each cell's deposit roll: ×8 at `x8`, ×4 at `x4`, else ×1. */
   readonly deposits: { readonly x8: number; readonly x4: number };
-  /** What its strength and building prices are multiplied by: `ladder.prices^place`. */
+  /** What its reliquary caches are multiplied by: `ladder.prices^place`. */
   readonly prices: number;
   /** Her husks (spec 02, The tended hive, Push back): `TUNING.husks`, or her own where `TUNING.played` gives them; null for a shell that sends none (Propylaia). */
   readonly husks: Husks | null;

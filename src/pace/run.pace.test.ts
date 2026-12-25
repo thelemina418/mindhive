@@ -5,6 +5,14 @@ import { CLIMBED, LADDER_HOURS, runPace } from './run';
 import { earlyMissed } from './early';
 import { burst, fallMissed, into, isPinned, missed } from './targets';
 
+/**
+ * **These pins wait.** Every time and count below is from before spec 09, and
+ * none is re-recorded until the tickets that set the numbers again: Propylaia's
+ * waits for #477, Lilith's for #480 (she stands until raids, #479), and the
+ * shells past her for the ticket that re-derives the ladder. What each tending
+ * bought was what #475 took out, with the milestone of a first building risen in
+ * a session, since none rises in one any more. The set fails until then.
+ */
 describe('the plain player on the ladder', () => {
   const began = performance.now();
   const report = runPace(LADDER_HOURS);
@@ -28,10 +36,9 @@ describe('the plain player on the ladder', () => {
     expect(lilith.powers).toEqual(['fecund']);
   });
 
-  // Pins of the first two attempts, both set by play (#352: as the tables stood on t3/tended-hive; #351 may move them), from `npm run pace -- --seed 0`, the same on every seed. A building stands at once on held ground, so the first deployment comes at the first tending.
-  it('deploys at 1:00, first stalls at 10:00, takes its first ground at 14:40 and its first deposit at 50:00, and fells Propylaia at 1:26:11, credited', () => {
+  // Pins of the first two attempts, both set by play (#352: as the tables stood on t3/tended-hive; #351 may move them), from `npm run pace -- --seed 0`, the same on every seed.
+  it('first stalls at 10:00, takes its first ground at 14:40 and its first deposit at 50:00, and fells Propylaia at 1:26:11, credited', () => {
     expect(report.reached.filter((m) => m.attempt === 0).map((m) => [m.id, Math.round(m.hours * 3600)])).toEqual([
-      ['first-deployment', 60],
       ['first-stall', 600],
       ['first-ground', 880],
       ['first-deposit', 3000],
@@ -41,7 +48,6 @@ describe('the plain player on the ladder', () => {
 
   it('takes Lilith’s first ground 8:44 into her attempt, first stalls at 3:20:00 and fells her at 4:16:15, credited', () => {
     expect(report.reached.filter((m) => m.attempt === 1).map((m) => [m.id, Math.round(m.hours * 3600)])).toEqual([
-      ['first-deployment', 6060],
       ['first-ground', 6524],
       ['first-deposit', 8129],
       ['first-stall', 12000],
@@ -54,10 +60,11 @@ describe('the plain player on the ladder', () => {
     expect(report.ground.slice(0, 3)).toEqual([4, 14, 6]);
   });
 
-  it('spends all its honey each tending on the cheapest levels, foragers first on a tie (spec 04, The plain player, #352)', () => {
+  it('spends its honey each tending on the cheapest building levels, the armoury first on a tie (spec 09, The plain player)', () => {
     expect(propylaia.afford).toEqual([3, 17]);
     expect(lilith.afford).toEqual([1, 22, 26, 24]);
-    expect(report.buys.slice(0, 3)).toEqual([['foragers', 'craft', 'stingers'], [...'brood foragers craft stingers '.repeat(4).trim().split(' '), 'brood'], ['foragers']]);
+    // The 160 honey a new game starts with covers one first level.
+    expect(report.buys[0]).toEqual(['armoury']);
   });
 
   // The early level (#352): at every attempt's first tending the honey covers the cheapest level, Lilith's 88 × 1.35 a place past her.
@@ -110,14 +117,13 @@ describe('the plain player on the ladder', () => {
     expect(CLIMBED.filter((s) => !isPinned(s.id) && fallMissed(report, s.id)).map((s) => s.name)).toEqual(['Gha\'agsheblah', 'Choronzon', 'Satariel', 'Ghagiel', 'Thaumiel', 'Shell 11']);
   });
 
-  it('meets every per-attempt target past Lilith: first ground under 10 minutes, first deployment and deposit in the first session, a level in reach at the first tending', () => {
+  it('meets every per-attempt target past Lilith: first ground under 10 minutes, first deposit in the first session, a level in reach at the first tending', () => {
     for (const [i, a] of report.attempts.entries()) {
       if (isPinned(a.shell)) continue;
       expect(into(report, i, 'first-ground')! * 60, a.shell).toBeLessThan(10);
       // A miss pinned by #352: on seed 0 Choronzon's first deposit comes at the first session's end, 50:00 into her attempt.
       if (a.shell === 'choronzon') expect(into(report, i, 'first-deposit')! * 60).toBeCloseTo(50, 6);
       else expect(into(report, i, 'first-deposit')! * 60, a.shell).toBeLessThan(50);
-      expect(into(report, i, 'first-deployment')! * 60, a.shell).toBeLessThan(50);
       expect(a.early!.honey, a.shell).toBeGreaterThanOrEqual(a.early!.price);
     }
   });

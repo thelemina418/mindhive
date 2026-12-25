@@ -8,7 +8,7 @@
  * moment the bee hatches. Pure.
  */
 import { hatchingNow } from './hive';
-import { wholeBees } from './caste-mix';
+import { wholeBees } from './training';
 import type { GameState } from './state';
 
 /** A step of the simulation, ms (`play.ts`). */

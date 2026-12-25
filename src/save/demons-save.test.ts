@@ -4,7 +4,7 @@ import { encode } from './codec';
 import { SAVE_VERSION } from './migrations';
 import { type GameState } from '../engine/engine';
 import { habited } from '../engine/cadence.test-helper';
-import { fakeStorage, KEY } from './store.test-helper';
+import { begunAgain, fakeStorage, KEY } from './store.test-helper';
 
 /** `state` as version 32 saved it: the Grimoire's Demon entry read under its old name, and her husks keeping no demon's spell. */
 function v32(state: GameState): string {
@@ -19,7 +19,7 @@ const load = (text: string): GameState => createSaveStore(fakeStorage({ [KEY]: t
 describe('version 33 of the save: the demons named, and their husks (spec 02, Demons; #454)', () => {
   it('loads a version 32 save that read the Elite entry as having read the Demon entry, everything earned kept', () => {
     const state: GameState = { ...habited(), grimoire: { ...habited().grimoire, seen: ['Heart', 'Demon'] } };
-    expect(load(v32(state))).toEqual(state);
+    expect(load(v32(state))).toEqual(begunAgain(state));
   });
 
   it('round-trips the Demon entry read, a demon\'s husk in flight and its spell', () => {

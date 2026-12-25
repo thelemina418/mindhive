@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { createSaveStore } from './store';
 import { decode } from './codec';
-import { advanceTo, bees, kindsHeld, permits, propolis, returnReport, type GameState } from '../engine/engine';
+import { advanceTo, bees, initialState, returnReport, type GameState } from '../engine/engine';
 import { acted } from '../engine/cadence.test-helper';
 import { D, sub, type Num } from '../engine/num';
 import { fakeStorage, KEY } from './store.test-helper';
@@ -47,7 +47,7 @@ describe('version 36 of the save: what the deeper hive cuts, dropped (spec 09; #
 
   it('keeps everything real time and the ladder earned', () => {
     const loaded = load() as unknown as Record<string, unknown>;
-    for (const field of ['credited', 'planetTime', 'habits', 'habitCount', 'history', 'intentions', 'plan', 'ladder', 'vows', 'nextVows', 'scout', 'attuning', 'heldSinceSwarm', 'deeds', 'carried', 'carriedDeeds', 'openingSeen', 'mute', 'sheet', 'overrun']) {
+    for (const field of ['credited', 'planetTime', 'habits', 'habitCount', 'history', 'intentions', 'plan', 'ladder', 'nextVows', 'scout', 'attuning', 'heldSinceSwarm', 'deeds', 'carried', 'carriedDeeds', 'openingSeen', 'mute', 'sheet', 'overrun']) {
       expect(loaded[field], field).toEqual(before[field]);
     }
     expect((loaded.ladder as GameState['ladder']).defeats.length).toBeGreaterThan(3);
@@ -66,58 +66,32 @@ describe('version 36 of the save: what the deeper hive cuts, dropped (spec 09; #
     expect(loaded.jelly).toEqual(before.jelly);
   });
 
-  it('goes on with the hive in play: its ground, walls, levels, honey, strength and every building but the nectaries', () => {
+  it('begins the hive again on the shell it was attacking, as version 37 does, whatever it held', () => {
     const loaded = load();
-    for (const field of ['map', 'walls', 'husks', 'levels', 'honey', 'strength', 'regnum', 'woken'] as const) expect(loaded[field], field).toEqual(before[field]);
-    expect(loaded.buildings).toEqual({ '0,1': 'nursery', '2,0': 'armoury', '3,-1': 'lodge' });
-    expect(loaded.sites).toEqual({});
-    expect(loaded.buildingLevels).toEqual(before.buildingLevels);
-    expect(loaded.propolisHeld).toEqual({ '0,1': 1, '2,0': 1, '3,-1': 1 });
-    expect(loaded.orders.buildUp).toEqual(before.orders.buildUp);
-    expect(propolis(loaded)).toEqual({ used: 3, total: 3 });
-    expect(kindsHeld(loaded)).toEqual(['nursery', 'lodge', 'armoury', 'chandlery']);
-  });
-
-  it('keeps a deposit’s comb and drops the one asleep on plain ground', () => {
-    expect(before.combs).toEqual({ '2,-1': 1, '3,0': 1 });
-    expect(load().combs).toEqual({ '3,0': 1 });
-  });
-
-  it('makes the champions and Teth’s soldiers workers and soldiers again: no bee is lost', () => {
-    const loaded = load();
-    expect(loaded.hive.brood).toBe(before.hive.brood);
-    const b = bees(loaded);
-    expect(b.workers + b.soldiers + b.builders + b.nurses).toBe(b.total);
-    expect([b.builders, b.nurses]).toEqual([before.hive.builders, before.hive.nurses]);
+    expect(loaded.ladder.shell).toBe('aarab-zaraq');
+    expect(loaded.map.seed).toBe((before.map as GameState['map']).seed);
+    expect(loaded.combs).toEqual({});
+    expect(loaded.buildings).toEqual(initialState().buildings);
+    // Fecund and Viaticum at 1: 18 bees, all workers, and 660 honey.
+    expect(bees(loaded)).toMatchObject({ total: 18, workers: 18 });
+    expect(loaded.honey).toEqual(D(660));
   });
 
   it('leaves no field, count or entry of the cut layers anywhere', () => {
     const loaded = load();
-    const gone = ['talismans', 'somnium', 'kit', 'temenos', 'train', 'champions', 'sworn', 'trained', 'trainedByHive', 'trainingHoney', 'harried', 'nectary'];
+    const gone = ['talismans', 'somnium', 'kit', 'temenos', 'train', 'champions', 'sworn', 'trainedByHive', 'trainingHoney', 'harried', 'nectary'];
     expect(keysIn(loaded).filter((k) => gone.includes(k))).toEqual([]);
     expect(loaded.grimoire).toEqual({ seen: before.grimoire.seen.filter((c: string) => ['Wax', 'Lilith', 'Virtue'].includes(c)), flagged: before.grimoire.flagged.filter((c: string) => c !== 'Harry') });
   });
 
-  it('a nectary in the build-up order leaves it', () => {
-    expect(load(changed((s) => s.orders.buildUp.push('1,-1'))).orders.buildUp).toEqual(before.orders.buildUp);
-  });
-
-  it('keeps standing every building past the propolis the planets no longer grant, and places nothing more until the budget covers it', () => {
-    const over = load(changed((s) => (s.strength.propolis = 0)));
-    expect(Object.keys(over.buildings)).toHaveLength(3);
-    expect(propolis(over)).toEqual({ used: 3, total: 1 });
-    const played = advanceTo(over, over.clock! + 60_000);
-    expect(Object.keys(played.buildings)).toHaveLength(3);
-    const tending = acted(played, { type: 'endFocus', at: played.clock! }, { type: 'dismiss', at: played.clock! });
-    const free = Object.keys(tending.map.cells).find((k) => tending.map.cells[k]!.side === 'hive' && tending.buildings[k] === undefined && k !== '0,0')!;
-    expect(permits(tending, { type: 'place', kind: 'lodge', cell: free })).not.toBe(true);
-  });
-
-  it('carries the session under way to its return report, and a report’s halves too', () => {
+  it('carries the session under way to its return report', () => {
     const loaded = load();
     const later = advanceTo(loaded, loaded.clock! + 10 * 60_000);
     const ended = acted(later, { type: 'endFocus', at: later.clock! });
     expect(returnReport(ended).find((l) => l.kind === 'header')).toMatchObject({ name: '17 min of focus', value: 'Writing' });
+  });
+
+  it('loads a save whose session and report kept a half of another shell', () => {
     const halved = load(
       changed((s) => {
         const from = s.session.from;
@@ -125,8 +99,8 @@ describe('version 36 of the save: what the deeper hive cuts, dropped (spec 09; #
         s.report = { kind: 'session', at: 0, habit: null, planet: 'Sun', credited: 60, breather: null, from, half: { shell: 'samael', defeat: 0, from, to: from } };
       }),
     );
-    const { session, report } = halved;
-    for (const start of [session.half!.from, session.half!.to, report!.half!.from, report!.half!.to, report!.from!]) expect(start).toEqual(session.from);
+    expect(halved.session.half).toBeUndefined();
+    expect(halved.report).toEqual({ kind: 'session', at: 0, habit: null, planet: 'Sun', credited: 60, breather: null });
   });
 
   it('round-trips once loaded', () => {

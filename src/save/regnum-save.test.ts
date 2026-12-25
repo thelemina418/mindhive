@@ -5,7 +5,7 @@ import { SAVE_VERSION } from './migrations';
 import { type GameState } from '../engine/engine';
 import { habited } from '../engine/cadence.test-helper';
 import { climbedTo, fallAndSwarm } from '../engine/climb.test-helper';
-import { fakeStorage, KEY } from './store.test-helper';
+import { begunAgain, fakeStorage, KEY } from './store.test-helper';
 
 /** `state` as version 30 saved it: no Regnum's cells. */
 function v30(state: GameState): string {
@@ -18,8 +18,7 @@ const load = (text: string): GameState => createSaveStore(fakeStorage({ [KEY]: t
 describe('version 31 of the save: Regnum\'s cells (spec 06, Virtues; #448)', () => {
   it('loads a version 30 save with its attempt begun on no Regnum cell, everything earned kept', () => {
     const state = habited();
-    const loaded = load(v30(state));
-    expect(loaded).toEqual(state);
+    expect(load(v30(state))).toEqual(begunAgain(state));
   });
 
   it('round-trips the cells Regnum began the attempt on, and refuses a cell off the map', () => {

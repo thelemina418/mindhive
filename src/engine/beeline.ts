@@ -7,11 +7,10 @@
  * reach it, and `wide` ranks the rest (the strike's order, `strike.ts`).
  * Drawing one sets the aim to it; when its last cell falls it is done and
  * the aim goes back to what it was drawn over. It steers soldiers only (ADR
- * 0018); the plain player's sites break their ties toward its next cell
- * while the aim is `beeline` (`src/pace/sites.ts`). Pure.
+ * 0018). Pure.
  */
 import { byKey } from './front';
-import { depthOf, distance, neighbours, type Cell } from './map';
+import { depthOf, neighbours, type Cell } from './map';
 import { add, type Num } from './num';
 import { CHORONZON, shellOf, type Shell } from './shells';
 import { unlined, type Aim, type Beeline, type GameState, type OrderReadout } from './state';
@@ -33,16 +32,6 @@ export const nextOf = (cells: Cells, chain: readonly string[] | null): string | 
 
 /** The next cell of the beeline in effect, on the map now, or null. */
 export const beelineNext = (state: GameState): string | null => nextOf(state.map.cells, beelineInEffect(state)?.cells ?? null);
-
-/**
- * The plain player's tie-break for its sites (`src/pace/sites.ts`), as a
- * sort's comparison: among cells its own rule ranks equal, the one nearest
- * `next` (the beeline's next cell) first, then by key. With none, by key alone.
- */
-export const byBeeline =
-  (shell: Shell, next: string | null) =>
-  (a: string, b: string): number =>
-    (next === null ? 0 : distance(shell, a, next) - distance(shell, b, next)) || byKey(a, b);
 
 /**
  * The aim in effect (ADR 0025): the orders' aim, but `wide` for an aim of

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { achievementReadout, achievementsHeld, advance, returnReport, advanceTo, breatherRate, huskPace, cellHoneyRate, HEART, honeyRate, initialState, shellRecoveryOn, strengthReadout, strikes, type Deeds, type Defeat, type GameState, type ShellId, type Vows, TUNING } from './engine';
+import { achievementReadout, achievementsHeld, advance, returnReport, advanceTo, breatherRate, huskPace, cellHoneyRate, HEART, hatchingNow, honeyRate, initialState, shellRecoveryOn, strikes, type Deeds, type Defeat, type GameState, type ShellId, type Vows, TUNING } from './engine';
 import { acted, habited } from './cadence.test-helper';
-import { broodOf, crafted, lastCell } from './ground.test-helper';
+import { army, broodOf, crafted, lastCell } from './ground.test-helper';
 import { D } from './num';
 import { laying, shortOfWax } from './laying.test-helper';
 
@@ -91,11 +91,8 @@ describe('each achievement multiplies its one rate ×1.05, and the readout agree
   };
 
   it('Triplex: each soldier’s strike (Votum leaves it alone)', () => {
-    // On a new attempt on Propylaia, 400 bees with soldiers past what the front can use: every edge of her front full, so the hold falls.
-    const striking = (state: GameState): GameState => {
-      const pastUse = acted(state, { type: 'setOnlyUsable', onlyUsable: false, at: 0 });
-      return { ...pastUse, ladder: { ...pastUse.ladder, shell: 'propylaia' }, map: initialState(5).map, hive: { ...pastUse.hive, ...broodOf(400) } };
-    };
+    // On a new attempt on Propylaia, 400 bees with soldiers on every edge of her front, so the hold falls.
+    const striking = (state: GameState): GameState => army({ ...state, ladder: { ...state.ladder, shell: 'propylaia' }, map: initialState(5).map, hive: { ...state.hive, ...broodOf(400) } });
     const plain = struck(striking(habited()));
     const votum = struck(striking(withDefeats(VOTUM)));
     const held = struck(striking(withDefeats(TRIPLEX_ALSO_VOTUM)));
@@ -108,8 +105,7 @@ describe('each achievement multiplies its one rate ×1.05, and the readout agree
   it('Votum: the wax each worker lays, ×1.05, and nothing else', () => {
     const plain = laying(shortOfWax());
     const votum = laying(withDefeats(VOTUM, shortOfWax()));
-    expect(votum.read / plain.read).toBeCloseTo(1.05, 9);
-    expect(votum.played).toBeCloseTo(votum.read, 9);
+    expect(votum.played / plain.played).toBeCloseTo(1.05, 9);
     expect([votum.honey, votum.strike]).toEqual([plain.honey, plain.strike]);
   });
 
@@ -124,8 +120,8 @@ describe('each achievement multiplies its one rate ×1.05, and the readout agree
 
   it('Transitus: the hatching', () => {
     const hatching = (state: GameState) => ({
-      read: strengthReadout(state).kinds.find((k) => k.kind === 'brood')!.before,
-      played: 3600 * (advance(state, 1, 'focus').hive.brood - state.hive.brood),
+      read: hatchingNow(state),
+      played: advance(state, 1, 'focus').hive.brood - state.hive.brood,
     });
     const plain = hatching(habited());
     const held = hatching(withDefeats(TRANSITUS));

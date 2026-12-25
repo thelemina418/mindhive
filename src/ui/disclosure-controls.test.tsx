@@ -1,7 +1,6 @@
 // @vitest-environment happy-dom
 import { afterEach, describe, expect, it } from 'vitest';
 import { render } from 'preact';
-import { rowReads } from './mark-rows.test-helper';
 import { signal } from '@preact/signals';
 import { App, type View } from './App';
 import { acted } from '../engine/cadence.test-helper';
@@ -40,40 +39,15 @@ function page(seed: GameState, { opening = false, hekate }: { opening?: boolean;
 }
 
 const text = (el: Element | null | undefined) => el?.textContent?.replace(/\s+/g, ' ').trim() ?? '';
-const nurseRows = (root: Element) => rowReads(root.querySelector('[aria-label="Bees"]')).filter((t) => /nurse/i.test(t ?? ''));
-/** The `1st` and `2nd` tags, which rank the kept castes once there are two. */
-const ranks = (root: Element) => [...root.querySelectorAll('[aria-label="Bees"] .tag')].map(text).filter((t) => /^\d/.test(t));
-const buildUp = (root: Element) => root.querySelector('[aria-label="Build-up order"]');
 
 afterEach(() => {
   document.body.innerHTML = '';
 });
 
-describe('a control appears when the thing it acts on exists, and stays (philosophy, Disclosure; #346)', () => {
-  it('shows the nurses’ row and the kept castes’ ranks when a nursery stands, and keeps them where they are once it is taken down', () => {
-    const p = page(initialState(5));
-    expect(nurseRows(p.root)).toEqual([]);
-    expect(ranks(p.root)).toEqual([]);
-    p.act({ type: 'place', kind: 'nursery', cell: '0,1', at: 0 });
-    expect(nurseRows(p.root)).toEqual(['Nurses · 0 · room 3 · hatched to all its room · offered a new bee first']);
-    expect(ranks(p.root)).toEqual(['1st', '2nd']);
-    p.act({ type: 'takeDown', cell: '0,1', at: 0 });
-    expect(nurseRows(p.root)).toHaveLength(1);
-    expect(ranks(p.root)).toEqual(['1st', '2nd']);
-  });
-
-  it('shows the build-up order when a building stands', () => {
-    const p = page(initialState(5));
-    expect(buildUp(p.root)).toBeNull();
-    p.act({ type: 'place', kind: 'armoury', cell: '0,1', at: 0 });
-    expect(buildUp(p.root)?.querySelector('.building-level')?.getAttribute('aria-label')).toContain('armoury · level 1 of 5');
-  });
-});
-
 /** Every word of wax the screen holds, the Inspector's on each cell included. */
 function waxOnScreen(p: ReturnType<typeof page>, cells: readonly string[]): string[] {
   const found: string[] = [];
-  // Tags read as spaces, so `point` and `chandlery` in neighbouring elements stay two words.
+  // Tags read as spaces, so words in neighbouring elements stay two.
   const look = () => found.push(...(p.root.innerHTML.replace(/<[^>]+>/g, ' ').match(/\b(wax|husks?|alarm|walls?|chandlery)\b/gi) ?? []));
   look();
   for (const cell of cells) {
@@ -87,9 +61,8 @@ function waxOnScreen(p: ReturnType<typeof page>, cells: readonly string[]): stri
 describe('nothing of wax on Propylaia (philosophy, Disclosure; #346)', () => {
   const onShell = (shell: ShellId) => page(lastCell(shell));
 
-  it('shows no wax section, alarm, walls, wax processing or chandlery on a grown hive on Propylaia', () => {
+  it('shows no wax section, alarm or walls on a grown hive on Propylaia', () => {
     const p = onShell('propylaia');
-    expect(p.root.querySelector('[aria-label="Strength"]')).not.toBeNull();
     expect(waxOnScreen(p, [HEART, '1,0', '2,0'])).toEqual([]);
   });
 
@@ -97,14 +70,15 @@ describe('nothing of wax on Propylaia (philosophy, Disclosure; #346)', () => {
     const p = onShell('lilith');
     const words = waxOnScreen(p, []).map((w) => w.toLowerCase());
     expect(p.root.querySelector('[aria-label="Front"] .mark-row.walls')).not.toBeNull();
-    expect(words).toEqual(expect.arrayContaining(['wax', 'alarm', 'chandlery']));
-    expect(text(p.root.querySelector('[aria-label="Strength"]'))).toContain('Wax processing');
+    expect(words).toEqual(expect.arrayContaining(['wax', 'alarm']));
   });
 });
 
 const inspector = (root: Element) => root.querySelector('[aria-label="Inspector"]');
 const hekate = (root: Element) => [...root.querySelectorAll('[aria-label="Hekate"] p')].map(text);
-const LINES = { threshold: 'The gate is open.', buildings: 'Raise a building on a point.', nurses: 'A nursery keeps nurses.' };
+const LINES = { threshold: 'The gate is open.', wax: 'She sends husks.' };
+/** A new game on Lilith, the first shell whose heart sends husks. */
+const onLilith = () => acted(advanceTo(initialState(5, 'lilith'), 0), { type: 'seeOpening', at: 0 });
 
 describe('Hekate’s lines (ADR 0020; spec 06, Propylaia and Hekate; #346)', () => {
   it('ships with the table empty, so a new game shows none', () => {
@@ -118,8 +92,8 @@ describe('Hekate’s lines (ADR 0020; spec 06, Propylaia and Hekate; #346)', () 
   it('shows each line once, in the Inspector’s blank strip, from when its thing is met until the next focus session begins', () => {
     const p = page(initialState(5), { opening: true, hekate: LINES });
     p.act({ type: 'seeOpening', at: 0 });
-    // A new game's first screen: the threshold and the buildings section are met; strength has no line.
-    expect(hekate(p.root)).toEqual(['The gate is open.', 'Raise a building on a point.']);
+    // A new game's first screen: the threshold is met.
+    expect(hekate(p.root)).toEqual(['The gate is open.']);
     expect(inspector(p.root)).toBeNull();
     // A cell selected takes the strip; the lines wait under it.
     p.selected.value = HEART;
@@ -128,19 +102,20 @@ describe('Hekate’s lines (ADR 0020; spec 06, Propylaia and Hekate; #346)', () 
     expect(inspector(p.root)).not.toBeNull();
     p.selected.value = null;
     p.draw();
-    expect(hekate(p.root)).toHaveLength(2);
+    expect(hekate(p.root)).toHaveLength(1);
     // A focus session begins: they are heard, and never shown again.
     p.act({ type: 'beginFocus', habit: null, minutes: null, at: 0 });
     expect(hekate(p.root)).toEqual([]);
     p.act({ type: 'endFocus', at: 60_000 }, { type: 'dismiss', at: 60_000 });
     expect(hekate(p.root)).toEqual([]);
-    // A nursery stands: the nurses are met.
-    p.act({ type: 'place', kind: 'nursery', cell: '0,1', at: 60_000 });
-    expect(hekate(p.root)).toEqual(['A nursery keeps nurses.']);
+    // Lilith attacked, set by hand: the wax is met.
+    p.state.value = onLilith();
+    p.draw();
+    expect(hekate(p.root)).toEqual(['She sends husks.']);
   });
 
   it('shows no line for what was already there when the page opened on a save', () => {
-    const p = page(acted(initialState(5), { type: 'place', kind: 'nursery', cell: '0,1', at: 0 }), { hekate: LINES });
+    const p = page(initialState(5, 'lilith'), { hekate: LINES });
     expect(hekate(p.root)).toEqual([]);
   });
 });

@@ -254,7 +254,7 @@
   fill: var(--on-her);
 }
 
-/* A building: its mark in ink line, its level in bars under it. A site: the mark in dashed outline, in the mark colour of its ground. */
+/* A building: its mark in ink line, its level in bars under it. One stopped, on a cell she took: the mark in dashed outline, in the mark colour of its ground. */
 :is(.map, .map-key) .building :is(path, circle, line) {
   fill: none;
   stroke: var(--mark);
@@ -277,7 +277,7 @@
   stroke-linecap: butt;
 }
 
-:is(.map, .map-key) :is(.building.site, .building.comb.lost) :is(path, circle) {
+:is(.map, .map-key) .building.lost :is(path, circle) {
   stroke-width: 0.42;
   stroke-linecap: butt;
   stroke-dasharray: 0.85 0.7;

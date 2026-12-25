@@ -3,23 +3,19 @@ import { parseArgs } from './measure-args';
 
 describe('npm run measure’s arguments (#233)', () => {
   it('records 10 minutes of play at ×30 from seed 5 on Lilith unless told otherwise', () => {
-    expect(parseArgs(['--record'])).toEqual({ ok: true, mode: 'record', minutes: 10, speed: 30, seed: 5, shell: 'lilith', standing: null });
+    expect(parseArgs(['--record'])).toEqual({ ok: true, mode: 'record', minutes: 10, speed: 30, seed: 5, shell: 'lilith', standing: 'armoury' });
   });
 
   it('reads the minutes, the speed, the seed and the shell, in any order', () => {
-    expect(parseArgs(['--seed', '11', '--record', '--speed', '60', '--shell', 'ghagsheblah', '--minutes', '2.5'])).toEqual({ ok: true, mode: 'record', minutes: 2.5, speed: 60, seed: 11, shell: 'ghagsheblah', standing: null });
+    expect(parseArgs(['--seed', '11', '--record', '--speed', '60', '--shell', 'ghagsheblah', '--minutes', '2.5'])).toEqual({ ok: true, mode: 'record', minutes: 2.5, speed: 60, seed: 11, shell: 'ghagsheblah', standing: 'armoury' });
   });
 
-  it('begins with an armoury standing on --armoury (spec 04)', () => {
-    expect(parseArgs(['--record', '--armoury', '--shell', 'ghagsheblah'])).toMatchObject({ ok: true, shell: 'ghagsheblah', standing: 'armoury' });
-  });
-
-  it('begins with nurses hatched on --nurse (spec 07)', () => {
+  it('begins with an armoury standing, and with a nursery and two nurses too on --nurse (spec 09)', () => {
     expect(parseArgs(['--record', '--nurse'])).toMatchObject({ ok: true, standing: 'nurse' });
   });
 
   it('watches the layout on --layout (#299)', () => {
-    expect(parseArgs(['--layout', '--seed', '7'])).toEqual({ ok: true, mode: 'layout', minutes: 10, speed: 30, seed: 7, shell: 'lilith', standing: null });
+    expect(parseArgs(['--layout', '--seed', '7'])).toEqual({ ok: true, mode: 'layout', minutes: 10, speed: 30, seed: 7, shell: 'lilith', standing: 'armoury' });
   });
 
   it('refuses two modes', () => {

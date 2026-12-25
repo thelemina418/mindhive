@@ -20,34 +20,34 @@ describe('the hive plays itself (spec 02, The simulation)', () => {
   });
 });
 
-/** A game holding the cells `held` beside its four, each with the given yield, and `brood` bees with no builders kept: ground and broods no play reaches. */
-function holding(held: Record<string, 1 | 4 | 8>, brood: number): GameState {
+/** A game holding the cells `held` beside its four, each with the given yield, and `brood` bees, `soldiers` of them trained by a level 1 armoury on 0,1: ground and broods no play reaches. */
+function holding(held: Record<string, 1 | 4 | 8>, brood: number, soldiers = 0): GameState {
   const s = initialState(5);
   const cells = { ...s.map.cells };
   for (const [key, y] of Object.entries(held)) cells[key] = { ...cells[key]!, side: 'hive', hold: D(100), yield: y };
-  return { ...s, map: { ...s.map, cells }, hive: { ...s.hive, ...broodOf(brood) } };
+  return { ...s, map: { ...s.map, cells }, buildings: { ...s.buildings, armoury: { level: 1, cell: '0,1' } }, hive: { ...s.hive, ...broodOf(brood), trained: { ...s.hive.trained, soldiers } } };
 }
 
 describe('posts (spec 02, Posts)', () => {
   it('fills the richest held cells first, then the nearest the Heart, then by key, at most 4 to a cell', () => {
-    // 40 bees, no builders kept: 16 soldiers (40%, under the 28 the front can use: 7 edges × 4), 24 workers.
-    // Held: 0,0 1,0 1,-1 0,1 (×1, level 0) and 2,0 (×8), 2,-1 (×4), 1,1 (×4).
-    const s = holding({ '2,0': 8, '2,-1': 4, '1,1': 4 }, 40.5);
+    // 40 bees: 16 soldiers, 24 workers.
+    // Held: 0,0 1,0 1,-1 (×1, level 0), 0,1 under the armoury, and 2,0 (×8), 2,-1 (×4), 1,1 (×4).
+    const s = holding({ '2,0': 8, '2,-1': 4, '1,1': 4 }, 40.5, 16);
     expect(bees(s)).toEqual({ total: 40, workers: 24, builders: 0, soldiers: 16, nurses: 0 });
     const p = posts(s);
     expect(p['2,0']).toMatchObject({ workers: 4, waiting: 0 });
     // The two ×4 cells, both at depth 2, by key: "1,1" before "2,-1".
     expect(p['1,1']).toMatchObject({ workers: 4, waiting: 0 });
     expect(p['2,-1']).toMatchObject({ workers: 4, waiting: 0 });
-    // Then the ×1 cells: the Heart first, nearest, then those at depth 1 by key: "0,1", "1,-1"; none are left for "1,0".
+    // Then the ×1 cells: the Heart first, nearest, then those at depth 1 by key; none on the armoury's.
     expect(p['0,0']).toMatchObject({ workers: 4, waiting: 0 });
-    expect(p['0,1']).toMatchObject({ workers: 4, waiting: 0 });
     expect(p['1,-1']).toMatchObject({ workers: 4, waiting: 0 });
-    expect(p['1,0']).toBeUndefined();
+    expect(p['1,0']).toMatchObject({ workers: 4, waiting: 0 });
+    expect(p['0,1']?.workers ?? 0).toBe(0);
   });
 
   it('makes honey at the sum of the posted workers’ yields × 0.1/s', () => {
-    const s = holding({ '2,0': 8, '2,-1': 4, '1,1': 4 }, 40.5);
+    const s = holding({ '2,0': 8, '2,-1': 4, '1,1': 4 }, 40.5, 16);
     // 4×8 + 4×4 + 4×4 + 12×1 = 76 yields, every cell at level 0.
     expect(honeyRate(s).toNumber()).toBeCloseTo(76 * 0.1, 10);
     // 4 workers × 4 × 0.1.
@@ -55,40 +55,39 @@ describe('posts (spec 02, Posts)', () => {
   });
 
   it('posts strikers on the held cells they strike from, across each edge', () => {
-    // 400 bees on Propylaia: 160 soldiers by the share, kept to the 28 the front can use, its 7 edges × 4. Every edge
+    // 400 bees on Propylaia, 28 of them soldiers, all the front can use, its 7 edges × 4. Every edge
     // takes its 4: from 1,-1 into 2,-2 and 2,-1 (8), from 1,0 into 2,-1, 2,0 and 1,1 (12), from 0,1 into 1,1 and 0,2 (8).
-    // 372 workers: 4 on each of the four held cells, 356 waiting at the Heart.
-    const p = posts(holding({}, 400));
+    // 372 workers: 4 on each of the three cells with no building, 360 waiting at the Heart.
+    const p = posts(holding({}, 400, 28));
     expect(p['1,-1']).toEqual({ workers: 4, layers: 0, builders: 0, soldiers: 8, waiting: 0, nurses: 0 });
     expect(p['1,0']).toEqual({ workers: 4, layers: 0, builders: 0, soldiers: 12, waiting: 0, nurses: 0 });
-    expect(p['0,1']).toEqual({ workers: 4, layers: 0, builders: 0, soldiers: 8, waiting: 0, nurses: 0 });
-    expect(p['0,0']).toEqual({ workers: 4, layers: 0, builders: 0, soldiers: 0, waiting: 356, nurses: 0 });
+    expect(p['0,1']).toEqual({ workers: 0, layers: 0, builders: 0, soldiers: 8, waiting: 0, nurses: 0 });
+    expect(p['0,0']).toEqual({ workers: 4, layers: 0, builders: 0, soldiers: 0, waiting: 360, nurses: 0 });
   });
 
   it('posts soldiers with room and no cell they can beat at the Heart', () => {
-    // 25 bees: 10 soldiers. 8 strike 1,1 from 0,1 and 1,0; the 2 left can beat no cell and wait.
-    const p = posts(holding({}, 25));
+    // 10 soldiers: 8 strike 1,1 from 0,1 and 1,0; the 2 left can beat no cell and wait.
+    const p = posts(holding({}, 25, 10));
     expect([p['0,1']?.soldiers, p['1,0']?.soldiers, p['0,0']?.soldiers]).toEqual([4, 4, 2]);
   });
 
   it('sends workers past every cell’s room to wait at the Heart', () => {
-    // 100 bees: 40 soldiers by the share, kept to the 28 the front can use; 72 workers, of whom four ×1 cells take 16.
-    const p = posts(holding({}, 100));
-    expect(p['0,0']).toMatchObject({ workers: 4, waiting: 56 });
+    // 100 bees, 28 of them soldiers; 72 workers, of whom three ×1 cells take 12.
+    const p = posts(holding({}, 100, 28));
+    expect(p['0,0']).toMatchObject({ workers: 4, waiting: 60 });
   });
 
   it('is the same for the same state, and no cell’s workers fall between steps with no ground changing hands or level gained', () => {
-    let s = holding({ '2,0': 8, '2,-1': 4 }, 20);
+    let s = holding({ '2,0': 8, '2,-1': 4 }, 20, 5);
     // structuredClone would strip the holds' Num type, so the same state is built twice.
-    expect(posts(s)).toEqual(posts(holding({ '2,0': 8, '2,-1': 4 }, 20)));
-    // 20 bees: 8 soldiers (40%), under the 42 the front can use.
-    expect(Object.values(posts(s)).reduce((n, p) => n + p.soldiers, 0)).toBe(8);
+    expect(posts(s)).toEqual(posts(holding({ '2,0': 8, '2,-1': 4 }, 20, 5)));
+    expect(Object.values(posts(s)).reduce((n, p) => n + p.soldiers, 0)).toBe(5);
     let calm = 0;
     for (let i = 0; i < 3000; i++) {
       const next = advance(s, 1, 'focus');
-      // A comb deployed moves workers onto its cell, as ground changing hands does, and so does a cell rising a level (more room, more worth).
+      // Ground changing hands moves workers, and so does a cell rising a level (more room, more worth).
       const levelsOf = (g: GameState) => JSON.stringify(Object.entries(g.levels).map(([k, l]) => [k, l.level]));
-      if (held(next).join() === held(s).join() && next.buildings === s.buildings && levelsOf(next) === levelsOf(s)) {
+      if (held(next).join() === held(s).join() && levelsOf(next) === levelsOf(s)) {
         calm++;
         const before = posts(s);
         const after = posts(next);
@@ -99,14 +98,15 @@ describe('posts (spec 02, Posts)', () => {
     expect(calm).toBeGreaterThan(2500);
   });
 
-  it('never takes a soldier from a post when one more soldier hatches and the strike falls on the same cells', () => {
-    // The same ground at every brood, so only the soldiers change: largest remainder must not drop a post
+  it('never takes a soldier from a post when one more soldier is trained and the strike falls on the same cells', () => {
+    // The same ground and bees each time, so only the soldiers change: largest remainder must not drop a post
     // as the total rises by one (the Alabama paradox). A cell joining or leaving the strike may move posts.
-    let before = posts(holding({}, 400));
-    let struckBefore = Object.keys(strikes(holding({}, 400))).join();
+    const more = (n: number): GameState => holding({}, 4000, n);
+    let before = posts(more(0));
+    let struckBefore = Object.keys(strikes(more(0))).join();
     let compared = 0;
-    for (let brood = 401; brood <= 1400; brood++) {
-      const s = holding({}, brood);
+    for (let soldiers = 1; soldiers <= 40; soldiers++) {
+      const s = more(soldiers);
       const after = posts(s);
       const struck = Object.keys(strikes(s)).join();
       if (struck === struckBefore) {
@@ -115,7 +115,7 @@ describe('posts (spec 02, Posts)', () => {
       }
       [before, struckBefore] = [after, struck];
     }
-    expect(compared).toBeGreaterThan(900);
+    expect(compared).toBeGreaterThan(20);
   });
 });
 

@@ -7,18 +7,17 @@
 import { D, fmt, sub, type Num } from './num';
 import { depthOf, distance, heartOf } from './map';
 import { shellOf } from './shells';
-import { bees } from './hive';
+import { bees } from './training';
 import { fallen, front, frontWord } from './front';
 import { habitById } from './habit-lookups';
 import { breatherRate } from './rates';
 import { achievementReadout } from './achievements';
 import { wholeMinutes as minutes } from './minutes';
-import { total } from './buildings';
 import { paid } from './ladder';
 import { planetLevel } from './levels';
 import { PLANET_SYMBOL, type Planet } from './planets';
 import { shellById } from './shells';
-import { BUILDING_KINDS, type BuildingKind, type ByKind, type Defeat, type GameState, type ReportStart } from './state';
+import { BUILDING_KINDS, TRAINED, type ByKind, type Defeat, type GameState, type ReportStart } from './state';
 
 /** Which line of the report: each appears at most once, in this order, but `level`, once for ☉ and once for the session's planet, and `achievement`, once for each first held (spec 03, Made exact: the return report). */
 export type ReportLineKind =
@@ -35,9 +34,6 @@ export type ReportLineKind =
   | 'completion'
   | 'bees'
   | 'levels'
-  | 'builtUp'
-  | 'waited'
-  | 'deployed'
   | 'buildingsLost'
   | 'wax'
   | 'scaffolds'
@@ -83,7 +79,6 @@ export function reportStart(state: GameState): ReportStart {
     bees: bees(state).total,
     toHeart: toHeart(state),
     played: state.hive.played,
-    deployed: state.hive.deployed,
     buildingsLost: state.hive.buildingsLost,
     jelly: state.jelly,
     tally: state.hive.tally,
@@ -98,7 +93,7 @@ const parts = (...xs: (string | null)[]): string | null => xs.filter((x) => x !=
 /**
  * The return report's lines, in order, for the report in `state` (none
  * without one): `<Shell> falls` first when the shell fell during it, the header,
- * then each readout that changed (ground, deposits, buildings deployed and lost,
+ * then each readout that changed (ground, deposits, buildings stopped,
  * honey, the royal jelly its bounty paid (`Royal jelly · +18 · bounty`) and its
  * achievements its fall first held (`Achievement · Votum · wax ×1.05`), the
  * reliquaries taken and what they paid, her completion's royal jelly, bees,
@@ -131,7 +126,7 @@ export function returnReport(state: GameState): ReportLine[] {
     out.push(line('falls', `${shellById(half.shell).name} falls`, `${Math.ceil(inReportTime(fell) / 60)} min in`), header);
     out.push(...changeLines(half.from, half.to));
     out.push(line('bounty', 'Royal jelly', `+${paid(defeats, half.defeat)}`, 'bounty'), ...earnedLines(state, defeats.slice(0, half.defeat + 1)));
-    out.push(...tendedLines(half.to, half.from, sub(half.to.tally.made, half.from.tally.made), inReportTime));
+    out.push(...tendedLines(half.to, half.from, sub(half.to.tally.made, half.from.tally.made)));
     out.push(line('arrived', name, `arrived ${minutes(inReportTime(played - from.played))} min ago`));
   }
   // The shell fell during it (or, after a swarm, during its second half): its defeat is the last recorded, its bounty paid then.
@@ -141,7 +136,7 @@ export function returnReport(state: GameState): ReportLine[] {
   out.push(...changeLines(from, now));
   if (fell && defeats.length > 0) out.push(line('bounty', 'Royal jelly', `+${paid(defeats, defeats.length - 1)}`, 'bounty'));
   if (fell) out.push(...earnedLines(state, defeats));
-  out.push(...tendedLines(now, from, sub(now.tally.made, from.tally.made), inReportTime));
+  out.push(...tendedLines(now, from, sub(now.tally.made, from.tally.made)));
   if (!fallen(state) && now.toHeart !== from.toHeart) out.push(line('heart', name, `${now.toHeart} ${now.toHeart === 1 ? 'cell' : 'cells'} to her heart`, `was ${from.toHeart}`));
   if (frontWord(state) === 'Stalled') {
     const still = Math.min(played - Math.max(state.hive.gained ?? 0, state.hive.lost ?? 0), played - from.played);
@@ -192,32 +187,22 @@ function changeLines(from: ReportStart, to: ReportStart): ReportLine[] {
 /**
  * What the tended hive did by itself, from `from` to `now` (spec 03, Made
  * exact: the return report), each line left out at nothing: the bees hatched
- * and the castes they joined, the cell levels and building levels built up
- * (with the honey they took), the minutes building up waited for honey, the
- * buildings deployed and lost, the wax laid, the scaffolds raised (with their
- * honey and its share of the `made`), her husks, and the walls they emptied. Minutes are in the
- * report's own time (`inReportTime`).
+ * and the workers trained into each caste, the cell levels raised, the
+ * buildings stopped on ground she took, the wax laid, the scaffolds raised (with their
+ * honey and its share of the `made`), her husks, and the walls they emptied.
  */
-function tendedLines(now: ReportStart, from: ReportStart, made: Num, inReportTime: (simulated: number) => number): ReportLine[] {
+function tendedLines(now: ReportStart, from: ReportStart, made: Num): ReportLine[] {
   const t = now.tally;
   const was = from.tally;
   const out: ReportLine[] = [];
   const hatched = t.hatched - was.hatched;
-  const nurses = t.nursesHatched - was.nursesHatched;
-  const builders = t.buildersHatched - was.buildersHatched;
-  const rest = hatched - nurses - builders;
-  if (hatched > 0) out.push(line('bees', 'Bees', `+${hatched}`, parts(`${now.bees}`, nurses ? count(nurses, 'nurse') : null, builders ? count(builders, 'builder') : null, rest ? `${rest} workers and soldiers` : null)));
+  const trained = TRAINED.map((c) => [c, t.trained[c] - was.trained[c]] as const).filter(([, n]) => n > 0);
+  if (hatched > 0 || trained.length > 0) out.push(line('bees', 'Bees', `+${hatched}`, parts(`${now.bees}`, trained.length > 0 ? `trained ${trained.map(([c, n]) => count(n, c.slice(0, -1))).join(', ')}` : null)));
   const levels = t.levels - was.levels;
   if (levels > 0) out.push(line('levels', 'Levels', `+${levels}`, 'cells built up'));
-  const builtUp = since(t.builtUp, was.builtUp);
-  const builtUpHoney = sub(t.builtUpHoney, was.builtUpHoney);
-  if (total(builtUp) > 0 || fmt(builtUpHoney) !== '0') out.push(line('builtUp', 'Built up', `+${total(builtUp)}`, parts(levelsByKind(builtUp), `${fmt(builtUpHoney)} honey`)));
-  const waited = minutes(inReportTime(t.waited - was.waited));
-  if (waited > 0) out.push(line('waited', 'Waited for honey', `${waited} min`, 'building up'));
-  const deployed = since(now.deployed, from.deployed);
-  if (total(deployed) > 0) out.push(line('deployed', 'Deployed', `${total(deployed)}`, kinds(deployed)));
   const razed = since(now.buildingsLost, from.buildingsLost);
-  if (total(razed) > 0) out.push(line('buildingsLost', 'Buildings lost', `${total(razed)}`, kinds(razed)));
+  const stopped = BUILDING_KINDS.reduce((n, k) => n + razed[k], 0);
+  if (stopped > 0) out.push(line('buildingsLost', 'Buildings stopped', `${stopped}`, kinds(razed)));
   const wax = Math.floor(t.waxLaid - was.waxLaid + 1e-6);
   if (wax > 0) out.push(line('wax', 'Wax laid', fmt(D(wax))));
   const scaffolds = t.scaffolds - was.scaffolds;
@@ -230,12 +215,6 @@ function tendedLines(now: ReportStart, from: ReportStart, made: Num, inReportTim
   if (emptied > 0) out.push(line('wallsEmptied', 'Walls emptied', `${emptied}`, 'by her husks'));
   return out;
 }
-
-/** The building levels finished by kind, in the panel's order: `nursery +1 · armoury +2`. */
-export const levelsByKind = (counts: ByKind): string | null =>
-  BUILDING_KINDS.filter((k) => counts[k] > 0)
-    .map((k) => `${k} +${counts[k]}`)
-    .join(' · ') || null;
 
 /** `n` and a noun, plural unless `n` is 1. */
 const count = (n: number, noun: string): string => `${n} ${noun}${n === 1 ? '' : 's'}`;
@@ -270,13 +249,10 @@ function earnedLines(state: GameState, defeats: readonly Defeat[]): ReportLine[]
 /** Each kind's count now less its count at the start. */
 export const since = (now: ByKind, from: ByKind): ByKind => Object.fromEntries(BUILDING_KINDS.map((k) => [k, now[k] - from[k]])) as Record<keyof ByKind, number>;
 
-/** Each kind's plural. */
-const PLURAL: Readonly<Record<BuildingKind, string>> = { nursery: 'nurseries', lodge: 'lodges', armoury: 'armouries', chandlery: 'chandleries' };
-
-/** The kinds counted, in the plan panel's order, a count before a kind counted more than once: `nursery · 2 armouries`. */
+/** The kinds counted, in the panel's order, a count after a kind counted more than once: `nursery · armoury ×2`. */
 export const kinds = (counts: ByKind): string =>
   BUILDING_KINDS.filter((k) => counts[k] > 0)
-    .map((k) => (counts[k] === 1 ? k : `${counts[k]} ${PLURAL[k]}`))
+    .map((k) => (counts[k] === 1 ? k : `${k} ×${counts[k]}`))
     .join(' · ');
 
 /** A whole change with its sign: `+9`, `-2`. */

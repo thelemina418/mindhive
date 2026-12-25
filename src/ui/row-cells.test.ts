@@ -28,7 +28,7 @@ describe('the cells a row of the panel acts on (#369)', () => {
     expect(standing).toContain('0,0');
   });
 
-  it('Nurses: their nurseries, and not a nursery’s site', () => {
+  it('Nurses: the nursery', () => {
     expect(cellsOf(s, 'nurses')).toEqual(['1,0']);
   });
 
@@ -37,16 +37,11 @@ describe('the cells a row of the panel acts on (#369)', () => {
     expect(cellsOf(s, 'builders').length).toBeGreaterThan(0);
   });
 
-  it('a building kind: where it stands, and its sites', () => {
-    expect(cellsOf(s, 'kind:nursery')).toEqual(['1,0', '9,0']);
-    expect(cellsOf(s, 'kind:armoury')).toEqual(['0,1']);
-    expect(cellsOf(s, 'kind:lodge')).toEqual([]);
-  });
-
-  it('a building in the build-up order: its own cell', () => {
-    expect(cellsOf(s, 'level:1,0')).toEqual(['1,0']);
-    // A site is no building yet, and a cell with none has no row.
-    expect(cellsOf(s, 'level:9,0')).toEqual([]);
+  it('a building: the cell it stands on, and none before its first level', () => {
+    expect(cellsOf(s, 'building:nursery')).toEqual(['1,0']);
+    expect(cellsOf(s, 'building:armoury')).toEqual(['0,1']);
+    expect(cellsOf(s, 'building:heart')).toEqual(['0,0']);
+    expect(cellsOf(crafted({}), 'building:lodge')).toEqual([]);
   });
 
   it('Aim: the cells it ranks first, and each word the cells it would', () => {
@@ -80,8 +75,7 @@ describe('the rows that act on a cell (#369)', () => {
   const s = busy(true);
 
   it('are those whose cells hold it, in the panel’s order', () => {
-    expect(rowsOn(s, '1,0')).toEqual(['nurses', 'keep', 'kind:nursery', 'level:1,0']);
-    expect(rowsOn(s, '9,0')).toEqual(['kind:nursery']);
+    expect(rowsOn(s, '1,0')).toEqual(['building:nursery', 'nurses', 'keep']);
     expect(rowsOn(s, front(s)[1]!)).toEqual(expect.arrayContaining(['aim']));
     for (const row of ROWS) for (const key of cellsOf(s, row)) expect(rowsOn(s, key), `${row} on ${key}`).toContain(row);
   });

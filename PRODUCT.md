@@ -10,7 +10,7 @@ web
 
 The first player is the author, playing Mindhive alongside their own working days. The intended public audience is the overlap of two groups: players of idle/incremental games, and people who want help sustaining real-world focus (deep work, study). The player they are designing for wants both at once: a game whose progress is earned by focused time away from it.
 
-The player's job changes with the phase of play. During a focus session they are working in real life and only glance at the hive. During tending they rewrite orders, buy strength and move buildings. During a breather they step away from the screen. On return they read what happened.
+The player's job changes with the phase of play. During a focus session they are working in real life and only glance at the hive. During tending they rewrite orders, raise buildings and move them. During a breather they step away from the screen. On return they read what happened.
 
 ## Product Purpose
 
@@ -63,4 +63,4 @@ Progress is earned by real-world focus and never wiped (ADR-0002): planet levels
 - **Colour is never the only signal.** A control's state differs by outline, fill or ring (dashed, solid, filled, ringed), and every hued thing also differs in shape or mark.
 - **Colour-blind safe.** The hive's warm honey and the shell's cold hue stay distinguishable under common colour-vision deficiencies.
 - **Reduced motion.** Bee movement and other animation respect `prefers-reduced-motion`, and the focus screen still conveys progress without movement.
-- **Keyboard play.** Setting orders, buying strength, moving buildings, opening the Inspector, and every tending action work without a mouse; drag is never the only way.
+- **Keyboard play.** Setting orders, raising and moving buildings, opening the Inspector, and every tending action work without a mouse; drag is never the only way.

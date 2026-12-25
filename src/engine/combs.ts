@@ -1,10 +1,10 @@
 /**
- * Combs (spec 04, Combs and propolis): every held deposit's own build-up,
+ * Combs (spec 04, Combs): every held deposit's own build-up,
  * raised in tending by giving up workers to it, with no top level. A cell
  * she takes back keeps its comb; the swarm clears them all (`attempt`). The
  * numbers are `comb-levels.ts`'s. Pure.
  */
-import { bees } from './caste-mix';
+import { bees } from './training';
 import { HEART } from './map';
 import { combAsks, combHoney, combIn } from './comb-levels';
 import type { GameState } from './state';

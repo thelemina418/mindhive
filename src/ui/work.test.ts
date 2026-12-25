@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { advanceTo, type GameState } from '../engine/engine';
 import { acted } from '../engine/cadence.test-helper';
-import { crafted, lastCell, oneMoreHers, unscouted } from '../engine/ground.test-helper';
+import { army, crafted, lastCell, oneMoreHers, trained, unscouted } from '../engine/ground.test-helper';
 import { D } from '../engine/num';
 import { lineRanks, motionOf, PERIOD, phaseOf, STAGGER, workOf } from './work';
 
-const tending = acted(crafted({}, 60, 'propylaia'), { type: 'seeOpening', at: 0 });
-const focusing: GameState = advanceTo(acted({ ...tending, hive: { ...tending.hive, builders: 2 } }, { type: 'beginFocus', habit: null, minutes: 25, at: 0 }), 1000);
+const tending = acted(army(crafted({}, 60, 'propylaia')), { type: 'seeOpening', at: 0 });
+const focusing: GameState = advanceTo(acted(trained(tending, { builders: 2 }), { type: 'beginFocus', habit: null, minutes: 25, at: 0 }), 1000);
 const at = (caste: string, post: string, edge: string | null = null, path: readonly string[] = []) => ({ caste, post, edge, path });
 
 describe('who is at work (ADR 0026)', () => {

@@ -9,6 +9,7 @@ import { OPENING } from './Opening';
 import { browser } from './tab.test-helper';
 import { fakeIntersections } from './intersection.test-helper';
 import { acted } from '../engine/cadence.test-helper';
+import { raised } from '../engine/ground.test-helper';
 import { advanceTo, CONCEPTS, grimoireEntries, initialState, type Action, type GameState } from '../engine/engine';
 
 /** Draws the App for a live state and dispatch into a fresh container, on the Grimoire's view when asked. */
@@ -81,10 +82,10 @@ describe('the Grimoire (spec 03, Grimoire)', () => {
     const { root, redraw } = draw(signal(afterFirstSession()), () => {});
     await click(buttonNamed(root, 'Grimoire'));
     redraw();
-    // The propolis's point is free from the start, and the 160 honey a new game starts with covers a strength level (88, #343), so the buildings' and strength's entries have appeared too.
-    expect(titles(root)).toEqual(['The Opening', 'The map', 'Heart', 'Cell', 'Warmth', 'Bee', 'Caste', 'Order', 'Aim', 'Front', 'Honey', 'Building', 'Nursery', 'Lodge', 'Armoury', 'Comb', 'Placement', 'Site', 'Deployment', 'Propolis', 'Strength', 'Foragers', 'Craft', 'Brood', 'Stingers', 'Shell', 'Demon', 'Propylaia', 'Focus session']);
+    // The buildings and their castes are on the first screen, so their entries have appeared too.
+    expect(titles(root)).toEqual(['The Opening', 'The map', 'Heart', 'Cell', 'Warmth', 'Bee', 'Caste', 'Order', 'Aim', 'Front', 'Honey', 'Building', 'Training', 'Training queue', 'Nursery', 'Lodge', 'Armoury', 'Shell', 'Demon', 'Propylaia', 'Focus session']);
     // Only sections with an entry, so none leaves a gap.
-    expect(sectionNames(root)).toEqual(['The Opening', 'The hive', 'Buildings', 'Strength', 'Shells', 'Focus']);
+    expect(sectionNames(root)).toEqual(['The Opening', 'The hive', 'Buildings', 'Shells', 'Focus']);
     // It opens on the first section: its page heads the Grimoire's landmark under its name, each entry a heading and its words.
     expect(root.querySelector('.grimoire h2')?.textContent).toBe('Grimoire');
     expect(root.querySelector('.grimoire-page h3')?.textContent).toBe('The Opening');
@@ -94,11 +95,11 @@ describe('the Grimoire (spec 03, Grimoire)', () => {
     await click(buttonNamed(root, 'Buildings'));
     redraw();
     expect(root.querySelector('.grimoire-page h3')?.textContent).toBe('Buildings');
-    expect(onPage(root)).toEqual(['Building', 'Nursery', 'Lodge', 'Armoury', 'Comb', 'Placement', 'Site', 'Deployment', 'Propolis']);
+    expect(onPage(root)).toEqual(['Building', 'Training', 'Training queue', 'Nursery', 'Lodge', 'Armoury']);
     for (const article of root.querySelectorAll('.grimoire-entry')) expect(article.querySelector('.entry-words p')?.textContent?.length, article.getAttribute('aria-label')!).toBeGreaterThan(0);
-    // The marks of each entry that has them, under their caption: the lodge's bars and the site's own.
+    // The marks of each entry that has them, under their caption: the lodge's bars, and a building stopped.
     expect(root.querySelector('[aria-label="Lodge"] .entry-marks h5')?.textContent).toBe('On the map');
-    expect(root.querySelector('[aria-label="Site"] .building.site')).not.toBeNull();
+    expect(root.querySelector('[aria-label="Building"] .building.lost:not(.comb)')).not.toBeNull();
     expect(buttonNamed(root, 'Buildings')?.getAttribute('aria-current')).toBe('page');
     expect(buttonNamed(root, 'The Opening')?.hasAttribute('aria-current')).toBe(false);
   });
@@ -137,7 +138,7 @@ describe('the Grimoire (spec 03, Grimoire)', () => {
     await click(buttonNamed(first.root, 'Grimoire'));
     first.redraw();
     // The Opening was read before the first screen, and the map's plate is a key, never marked: every other section is dotted.
-    expect(dottedSections(first.root)).toEqual(['The hive', 'Buildings', 'Strength', 'Shells', 'Focus']);
+    expect(dottedSections(first.root)).toEqual(['The hive', 'Buildings', 'Shells', 'Focus']);
     await click(buttonNamed(first.root, 'The hive'));
     first.redraw();
     // Opening the section reads nothing: every entry is dotted on the page and in the index, and watched.
@@ -149,7 +150,7 @@ describe('the Grimoire (spec 03, Grimoire)', () => {
     expect(unseenOnPage(first.root)).toEqual(hive.slice(1));
     expect(buttonNamed(first.root, 'Heart')?.hasAttribute('data-unseen')).toBe(false);
     expect(buttonNamed(first.root, 'Cell')?.hasAttribute('data-unseen')).toBe(true);
-    expect(dottedSections(first.root)).toEqual(['The hive', 'Buildings', 'Strength', 'Shells', 'Focus']);
+    expect(dottedSections(first.root)).toEqual(['The hive', 'Buildings', 'Shells', 'Focus']);
     // A glimpse is not a reading; an entry taller than twice the view is read once it fills half of it.
     seen.show('Cell', 0.3);
     first.redraw();
@@ -162,7 +163,7 @@ describe('the Grimoire (spec 03, Grimoire)', () => {
     for (const title of hive.slice(2)) seen.show(title, 1);
     first.redraw();
     expect(unseenOnPage(first.root)).toEqual([]);
-    expect(dottedSections(first.root)).toEqual(['Buildings', 'Strength', 'Shells', 'Focus']);
+    expect(dottedSections(first.root)).toEqual(['Buildings', 'Shells', 'Focus']);
     expect(dotted(first.root)).toBe(true);
 
     // A reload keeps what was read, and the dot for what was not.
@@ -171,7 +172,7 @@ describe('the Grimoire (spec 03, Grimoire)', () => {
     const second = draw(again.state, again.dispatch, b.now, signal<View>('grimoire'));
     expect(dotted(second.root)).toBe(true);
     expect(buttonNamed(second.root, 'Heart')?.hasAttribute('data-unseen')).toBe(false);
-    for (const name of ['Buildings', 'Strength', 'Shells', 'Focus']) {
+    for (const name of ['Buildings', 'Shells', 'Focus']) {
       await click(buttonNamed(second.root, name));
       second.redraw();
       for (const title of seen.watched()) seen.show(title, 1);
@@ -192,7 +193,7 @@ describe('the Grimoire (spec 03, Grimoire)', () => {
     redraw();
     expect(unseenOnPage(root)).toEqual([]);
     expect(buttonNamed(root, 'Heart')?.hasAttribute('data-unseen')).toBe(false);
-    expect(dottedSections(root)).toEqual(['Buildings', 'Strength', 'Shells', 'Focus']);
+    expect(dottedSections(root)).toEqual(['Buildings', 'Shells', 'Focus']);
   });
 });
 
@@ -212,14 +213,6 @@ describe('the Grimoire’s words', () => {
     expect(ENTRIES.Propylaia.body).toEqual(['Averse to no sphere']);
     expect(ENTRIES.Lilith.body).toEqual(['Averse to Malkuth']);
   });
-
-  it('gives strength one price curve and each kind the 5% a level adds to its rate (TUNING.strength, #343)', () => {
-    expect(ENTRIES.Strength.body.join(' ')).toContain('Each level of a kind adds 5% of its base effect, and each costs more than the last: 50 honey for a kind’s first on Propylaia, 88 on Lilith, each next ×1.5 the one before.');
-    expect(ENTRIES.Foragers.body.join(' ')).toContain('Each level adds 5% to the honey every worker makes');
-    expect(ENTRIES.Craft.body.join(' ')).toContain('Each level adds 5% to every builder’s work');
-    expect(ENTRIES.Brood.body.join(' ')).toContain('Each level adds 5% to the hatching');
-    expect(ENTRIES.Stingers.body.join(' ')).toContain('Each level adds 5% to every soldier’s strike');
-  });
 });
 
 describe('the map’s marks in the Grimoire (ADR 0024; #371)', () => {
@@ -227,10 +220,10 @@ describe('the map’s marks in the Grimoire (ADR 0024; #371)', () => {
   const everything = (): GameState => {
     const s = advanceTo(initialState(5, 'lilith'), 0);
     const met: GameState = {
-      ...s,
+      ...raised(s, { nursery: 1, armoury: 1 }),
       ladder: { ...s.ladder, defeats: [{ shell: 'propylaia', vows: {}, credited: 0 }] },
       planetTime: { Venus: 5400 },
-      buildings: { ...s.buildings, '0,1': 'nursery', '1,0': 'armoury' },
+      
       grimoire: { seen: [], flagged: ['Deposit', 'Beeline'] },
     };
     return met;
@@ -260,7 +253,7 @@ describe('the map’s marks in the Grimoire (ADR 0024; #371)', () => {
     ['malphas', '.demon.malphas', 'Demon'],
     ['bael', '.demon.bael', 'Demon'],
     ['buer', '.demon.buer', 'Demon'],
-    ['a site', '.building.site', 'Site'],
+    ['a building stopped', '.building.lost:not(.comb)', 'Building'],
     ['a struck cell', '.traces .trace.strike', 'Front'],
     ['the time left', '.number.falls', 'Front'],
     ['soldiers striking against how many may', '.edge .number', 'Front'],
@@ -275,7 +268,7 @@ describe('the map’s marks in the Grimoire (ADR 0024; #371)', () => {
     ['pointed at', '.pencil', 'The map'],
     ['selected', '.picked', 'The map'],
     ['her heart taken', '.shell-heart.fallen', 'Shell'],
-    ...(['nursery', 'lodge', 'armoury', 'chandlery'] as const).map((kind) => [`the ${kind}`, `.building.${kind}:not(.site)`, kind[0]!.toUpperCase() + kind.slice(1)] as const),
+    ...(['nursery', 'lodge', 'armoury'] as const).map((kind) => [`the ${kind}`, `.building.${kind}:not(.lost)`, kind[0]!.toUpperCase() + kind.slice(1)] as const),
     ['a deposit’s comb', '.building.comb:not(.lost)', 'Comb'],
     ['a comb on her ground', '.building.comb.lost', 'Comb'],
   ];
@@ -287,8 +280,8 @@ describe('the map’s marks in the Grimoire (ADR 0024; #371)', () => {
     // The castes by shape on Caste's page; the Bee page counts in the worker's dot.
     expect([...on('Caste').querySelectorAll('.entry-mark .name')].map((n) => n.textContent)).toEqual(['Worker', 'Builder', 'Soldier']);
     expect([...on('Bee').querySelectorAll('.bee')].map((b) => b.getAttribute('class'))).toEqual(['bee worker t1', 'bee worker t5', 'bee worker t10', 'bee worker t50', 'bee worker t100']);
-    // A building's level is bars: each kind at every level it has.
-    expect([...on('Lodge').querySelectorAll('.bars')].map((b) => b.getAttribute('data-bars'))).toEqual(['1', '2', '3', '4', '5']);
+    // A building's level is bars, with no top: a short one each, a long one each five, here at 3, 5 and 12.
+    expect([...on('Lodge').querySelectorAll('.bars')].map((b) => b.getAttribute('data-bars'))).toEqual(['3', '5', '12']);
     // A comb's level is bars too, with no top: levels 1 to 3 drawn, then level 1 on each deposit.
     expect([...on('Comb').querySelectorAll('.bars')].map((b) => b.getAttribute('data-bars'))).toEqual(['1', '2', '3', '1', '1']);
     // Its cells filled with the deposit's honey, two on ×4 and three on ×8, and no drops of the deposit's own.
@@ -304,7 +297,7 @@ describe('the map’s marks in the Grimoire (ADR 0024; #371)', () => {
     // Every mark has its line, in the readout's form.
     for (const { page, el } of pages) for (const li of el.querySelectorAll('.entry-mark')) expect(li.querySelector('.readout')?.textContent, page).toMatch(/^.+ · .+$/);
     // A figure names nothing for the map's tests or the measure script, and the only words drawn in one are the map's four numbers.
-    for (const { el } of pages) expect(el.querySelectorAll('[data-building], [data-site], [data-demon], [data-beeline-end], [data-beeline], [data-husk], [data-edge], [data-due]')).toHaveLength(0);
+    for (const { el } of pages) expect(el.querySelectorAll('[data-building], [data-demon], [data-beeline-end], [data-beeline], [data-husk], [data-edge], [data-due]')).toHaveLength(0);
     expect(pages.flatMap((p) => [...p.el.querySelectorAll('svg text')].map((t) => t.textContent?.trim())).sort()).toEqual(['0.35', '0.90', '0:42', '2/4', '2:40']);
   });
 
@@ -312,10 +305,10 @@ describe('the map’s marks in the Grimoire (ADR 0024; #371)', () => {
     // A new game on Propylaia: no wax, no husks, no nurse, deposit or beeline yet.
     const fresh = acted(advanceTo(initialState(5), 0), { type: 'seeOpening', at: 0 });
     const pages = drawn(fresh);
-    for (const selector of ['.walls', '.bite', '.husk', '.alarm', '.number.due', '.bee.nurse', '.drop', '.beeline-end', '.shell-heart.fallen', '.building.chandlery'])
+    for (const selector of ['.walls', '.bite', '.husk', '.alarm', '.number.due', '.bee.nurse', '.drop', '.beeline-end', '.shell-heart.fallen'])
       expect(pages.filter((p) => p.el.querySelector(selector)).map((p) => p.page), selector).toEqual([]);
     // What the first screen shows is explained from the start.
-    for (const [selector, page] of [['.heart', 'Heart'], ['.pip', 'Cell'], ['.number.warmth', 'Warmth'], ['.demon.malphas', 'Demon'], ['.traces', 'Front'], ['.building.site', 'Site']] as const)
+    for (const [selector, page] of [['.heart', 'Heart'], ['.pip', 'Cell'], ['.number.warmth', 'Warmth'], ['.demon.malphas', 'Demon'], ['.traces', 'Front'], ['.building.lost:not(.comb)', 'Building']] as const)
       expect(pages.filter((p) => p.el.querySelector(selector)).map((p) => p.page), selector).toEqual([page]);
     // A page of something the map does not draw has no marks, and no caption for them.
     expect(pages.find((p) => p.page === 'Honey')!.el.innerHTML).toBe('');

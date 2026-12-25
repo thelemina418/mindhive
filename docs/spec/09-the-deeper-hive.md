@@ -279,16 +279,35 @@ From round 3 of the prototype. All of the hive's are one set for every shell. *P
 
 ## What is built
 
-- **#474 took out what this file cuts** besides the hive's core: talismans and their points, blessings, options, the paths, every virtue but Regnum, Somnium's picks, the kit, Temenos, the Nectary, champions and harrying. The castes, the buildings, strength, propolis, warmth, cell levels, wax and scaffolds still play as specs 02, 04 and 05 have them, until the tickets below replace each.
+### #474: what this file cuts, taken out
 
-What it settled, until the ticket that replaces each:
+Talismans and their points, blessings, options, the paths, every virtue but Regnum, Somnium's picks, the kit, Temenos, the Nectary, champions and harrying. The paths are plain lines on the Tree. Save version 36 drops their fields and pays back the 20 jelly Temenos cost.
 
-- **An armoury gives nothing.** It trained champions, and nothing yet trains soldiers. It can still be placed and raised, since the armouries standing in saves are kept for Propylaia's ticket, and its card says `Gives · nothing yet`.
-- **A planet's level gives nothing.** The planet row shows from the first level of any planet; a planet's card has its level, its habit and the hours to the next level.
-- **Soldiers past the front's room wait.** `No more soldiers than the front can use` stops at the front's room, where it allowed ten more.
-- **Propolis may stand over its budget.** Planets granted some, and no longer do. A hive that placed buildings on it keeps every one, and places nothing more until what it buys covers them.
-- **The paths are plain lines on the Tree.**
-- **Save version 36** drops the cut layers' fields. The hive in play goes on: a champion is a soldier again, a nectary's cell is free, and the 20 jelly Temenos cost is paid back. The fresh start in **Saves**, above, comes with Propylaia's ticket.
+### #475: the levers, their castes and buildings
+
+**The shape**, **Bees** and **Buildings** for the Heart, Nursery, Lodge and Armoury, with their panel rows and **Saves**' fresh hive. `levers.ts` (what a building's levels give, for any lever), `training.ts` (training, wants, the queue), `buildings.ts` (raising and moving), `lever-readout.ts` (what a row says), `src/ui/Buildings.tsx`, `src/save/lever-migration.ts`.
+
+- **One table**: `TUNING.levers`, with a row a planet in `planets` (its building, its caste, what one bee does, and what a level of the building and of the cell under it multiply that by). ♄, ☽ and ☿ are null until #479, #482 and #485, and the panel shows no row for a lever that isn't built. Building, caste and prices are data; a new lever needs its row there and what its caste does in `play`.
+- **State**: `buildings`, a level and a cell a kind; `hive.trained` and `hive.training`; `orders.wants` and `orders.queue`. Workers are never stored: they are the bees not trained.
+- **Actions**, all in tending: `raise {building}`, `moveBuilding {building, to}`, `setWant {caste, want}`, `setQueue {queue}`.
+
+What the build settled:
+
+- **The queue is strict.** Only the first caste in it still short is trained. A building further down stands idle meanwhile and keeps the bee it was training.
+- **Sharing evenly** goes by proportion: of the castes that may be trained, the one with the least of what is wanted of it, ties nurses, builders, soldiers. All their buildings train side by side.
+- **Where the share of two in five** would be broken, a bee that is ready waits for a free worker.
+- **Moving and stopping.** A building on ground she took may be raised, and stays stopped until its cell is retaken or it is moved. Its caste is kept and is not counted by the queue as short.
+- **A free level acts from the second practice earns it**, in the middle of a session too. The half again acts only through a focus session on the planet's own habit, not in the breather after it, and not on time the honesty report credits later. In that session the row reads `12 + 4.5`.
+- **The Heart** has no `room`: its workers' room is the ground's. It starts at level 0, and its workers work at the plain rate until it is raised.
+- **The gain a row promises** is read by raising a copy of the hive and measuring what its next second makes (`levers.test.ts` tests each lever against `play`). A first level that must still train its bees therefore reads `0 → 0`.
+- **On the map** a level is a long bar for each five and a short one for each over; a stopped building is dashed. A plain click still only selects: a building moves by drag or by `Move` on its card.
+- **Save version 37** begins the hive afresh as **Saves** has it, from the same seed, with Regnum's cells and what the Queen powers held give. Vows bound to the attempt go; those chosen for the next stay. The aim and the walls kept are kept. The plate of an attempt begun again is shown once. Queen powers and jelly are untouched until their own ticket.
+
+Until the ticket that replaces each, the old rule plays beside the levers:
+
+- **#476**: a cell's level tops out at 3. Warmth still weakens the soldiers' strike, the wax laid and nothing else; under a building the cell's level counts 7% instead. Bees past their places wait and do nothing. Combs keep spec 04's numbers.
+- **#479**: there is no Chandlery. Workers lay the wax, a cell holds three walls, and scaffolds and the walls to keep stand.
+- **Raum** takes one level, never below one; his three come with #483.
 
 ## Order of building
 

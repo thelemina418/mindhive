@@ -94,20 +94,20 @@ export const nextSeed = (seed: number): number => toSeed(rolls(seed)() * 2 ** 32
 /**
  * What an attempt on `shell` under `vows` begins with, laid out from
  * `state`'s seed (spec 06, Swarm): a new attempt (`attempt`) of Fecund's
- * brood, Ascesis's smaller; Viaticum's honey beside its own; a new
- * attempt's caste mix, the aim kept, and the beeline cleared (spec 04, The
- * beeline), an aim of `beeline` going back to the aim it was drawn over. The
+ * brood, Ascesis's smaller; Viaticum's honey beside its own; and
+ * the orders kept (spec 09, Bees), but for the beeline, which is cleared (spec
+ * 04, The beeline), an aim of `beeline` going back to the aim it was drawn
+ * over. Orders `state` does not hold are a new game's. The
  * swarm begins one, and so does a save whose attempt was in progress when
- * the tended hive arrived (#350).
+ * the tended hive arrived (#350), or the deeper hive (#475).
  */
-export function begin(state: { readonly map: Pick<GameState['map'], 'seed'>; readonly queen: Queen; readonly orders: Pick<Orders, 'aim' | 'beeline'> }, shell: ShellId, vows: Vows): Pick<GameState, AttemptField | 'orders'> {
+export function begin(state: { readonly map: Pick<GameState['map'], 'seed'>; readonly queen: Queen; readonly orders: Pick<Orders, 'aim' | 'beeline'> & Partial<Orders> }, shell: ShellId, vows: Vows): Pick<GameState, AttemptField | 'orders'> {
   const { queen } = state;
   const begun = attempt(state.map.seed, shell, startingBrood(queen) * vowBrood(vows));
   return {
     ...begun,
     honey: add(begun.honey, D(startingHoney(queen))),
-    // The caste mix starts as a new attempt's (spec 04, The tended hive, Orders); the aim is kept, the beeline cleared.
-    orders: unlined({ ...DEFAULT_ORDERS, aim: state.orders.aim, beeline: state.orders.beeline }),
+    orders: unlined({ ...DEFAULT_ORDERS, ...state.orders }),
   };
 }
 

@@ -6,17 +6,16 @@
 import { describe, expect, it } from 'vitest';
 import { axialOf, HEART, initialState, neighbours, strikePlanOf, type Cell, type GameState } from '../engine/engine';
 import { D } from '../engine/num';
-import { broodOf, crafted, LILITH } from '../engine/ground.test-helper';
-import { acted } from '../engine/cadence.test-helper';
+import { army, broodOf, crafted, LILITH, trained } from '../engine/ground.test-helper';
 import { aims, counts, FLOOR, markPoint, NO_BEES, settle, stack, type Caste, type Swarm } from './marks';
 import { centre, R } from './geometry';
 
-/** A new game (seed 3) with `brood` bees and the cells given set by hand: broods and ground no play reaches, as the hive takes ground while its brood grows. */
+/** A new game (seed 3) with `brood` bees, two in five of them soldiers up to what the front can use, and the cells given set by hand: broods and ground no play reaches, as the hive takes ground while its brood grows. */
 function game(brood: number, cells: Record<string, Partial<Cell>> = {}): GameState {
   const s = initialState(3, 'lilith');
   const all = { ...s.map.cells };
   for (const [k, c] of Object.entries(cells)) all[k] = { ...all[k]!, ...c };
-  return { ...s, hive: { ...s.hive, ...broodOf(brood) }, map: { ...s.map, cells: all } };
+  return army({ ...s, hive: { ...s.hive, ...broodOf(brood) }, map: { ...s.map, cells: all } });
 }
 
 const held = (yieldOf: 1 | 4 | 8 = 1): Partial<Cell> => ({ side: 'hive', hold: D(100), yield: yieldOf });
@@ -64,10 +63,10 @@ describe('bees counted like change (spec 02, Bees)', () => {
     }
   });
 
-  it('leaves the small change out of a stack its cell cannot draw at half size: beside the Heart, 248 waiting workers are two hundreds', () => {
-    // 400 bees at a 35% share, pastUse: round(0.35 × 400) = 140 soldiers, 260 workers. Four held cells of room 4
-    // post 16 of them, so 244 wait at the Heart, beside the Heart's own posted 4.
-    const s = acted(game(400), { type: 'setCastes', soldiers: 35, at: 0 }, { type: 'setOnlyUsable', onlyUsable: false, at: 0 });
+  it('leaves the small change out of a stack its cell cannot draw at half size: beside the Heart, 252 waiting workers are two hundreds', () => {
+    // 400 bees, 140 of them soldiers by hand: 260 workers. Three held cells of room 4 post 12 of them (the armoury
+    // stands on the fourth), so 248 wait at the Heart, beside the Heart's own posted 4.
+    const s = trained(game(400), { soldiers: 140 });
     const sw = settle(null, s, 0);
     const workers = sw.marks.filter((m) => m.post === HEART && m.caste === 'worker');
     expect(workers.map((m) => m.tier)).toEqual([100, 100]);
@@ -87,13 +86,13 @@ describe('bees counted like change (spec 02, Bees)', () => {
     expect(stack('1,0', { ...NO_BEES, worker: 3 }, false)[0]!.size).toBe(1);
   });
 
-  it('stands a cell’s bees beside a site or the beeline’s pennant as beside a building', () => {
+  it('stands a cell’s bees beside a stopped building or the beeline’s pennant as beside a building', () => {
     const s = initialState(3, 'lilith');
     const post = [...counts(s)].find(([k, c]) => k !== HEART && c.worker + c.builder + c.soldier > 0)![0];
     const plain = settle(null, s, 0).marks.filter((m) => m.post === post);
-    const sited = settle(null, { ...s, sites: { [post]: 'armoury' } }, 0).marks.filter((m) => m.post === post);
+    const beside = settle(null, { ...s, buildings: { ...s.buildings, armoury: { level: 1, cell: post } } }, 0).marks.filter((m) => m.post === post);
     expect(Math.min(...plain.map((m) => m.slot.x))).toBeLessThan(2.6);
-    for (const m of sited) expect(m.slot.x).toBeGreaterThan(2.6);
+    for (const m of beside) expect(m.slot.x).toBeGreaterThan(2.6);
     for (const m of settle(null, { ...s, orders: { ...s.orders, beeline: { cells: [post], was: 'wide' } } }, 0).marks.filter((m) => m.post === post)) expect(m.slot.x).toBeGreaterThan(2.6);
   });
 
@@ -115,8 +114,8 @@ describe('bees counted like change (spec 02, Bees)', () => {
   });
 
   it('counts the builders where they build', () => {
-    // A new game keeps 2 builders of its 12 bees; they build up the cells beside the Heart.
-    const s = initialState(3, 'lilith');
+    // 2 builders of 12 bees; they build up the cells beside the Heart.
+    const s = trained(initialState(3, 'lilith'), { builders: 2 });
     const builders = [...counts(s).values()].reduce((n, c) => n + c.builder, 0);
     expect(builders).toBe(2);
     expect(settle(null, s, 0).marks.filter((m) => m.caste === 'builder')).toHaveLength(2);
@@ -126,7 +125,7 @@ describe('bees counted like change (spec 02, Bees)', () => {
 describe('soldiers stand at the edge they strike across (ADR 0025)', () => {
   const APOTHEM = (R * Math.sqrt(3)) / 2;
   // Propylaia with 60 bees: 24 soldiers, and 1,1 struck across both its edges, from 0,1 and 1,0 (#341).
-  const striking = crafted({}, 60, 'propylaia');
+  const striking = army(crafted({}, 60, 'propylaia'));
 
   it('lines each edge with the soldiers the strike plan gives it, on the hive’s side of it and facing in', () => {
     const aim = aims(striking);
@@ -154,7 +153,7 @@ describe('soldiers stand at the edge they strike across (ADR 0025)', () => {
 
   it('splits a cell striking two cells between its two edges, by the strike plan’s numbers', () => {
     // 120 bees on Lilith’s cold front can strike nothing; on Propylaia a cell beside two of her cells strikes both.
-    const s = crafted({ '1,1': { side: 'hive' } }, 120, 'propylaia');
+    const s = army(crafted({ '1,1': { side: 'hive' } }, 120, 'propylaia'));
     const two = [...aims(s).lines].find(([, lines]) => lines.length > 1);
     expect(two).toBeDefined();
     const [post, lines] = two!;
@@ -174,7 +173,7 @@ describe('soldiers stand at the edge they strike across (ADR 0025)', () => {
     expect(waiting).toHaveLength(3);
     for (const w of waiting) expect(w.slot.x).toBeLessThan(APOTHEM - 2);
     // And where soldiers do strike, the workers, builders and nurses stand behind every line.
-    const busy = settle(null, { ...striking, hive: { ...striking.hive, builders: 2 } }, 0);
+    const busy = settle(null, trained(striking, { builders: 2 }), 0);
     const lines = aims(striking).lines;
     for (const m of busy.marks.filter((m) => m.caste !== 'soldier')) {
       expect(m.edge).toBeNull();
@@ -183,7 +182,7 @@ describe('soldiers stand at the edge they strike across (ADR 0025)', () => {
   });
 
   it('never lays one mark of a cell over another, lines and middle together', () => {
-    for (const s of [striking, crafted({ '1,1': { side: 'hive' } }, 400, 'propylaia'), crafted({}, 1000, 'propylaia')]) {
+    for (const s of [striking, army(crafted({ '1,1': { side: 'hive' } }, 400, 'propylaia')), army(crafted({}, 1000, 'propylaia'))]) {
       const sw = settle(null, s, 0);
       const by = new Map<string, typeof sw.marks>();
       for (const m of sw.marks) by.set(m.post, [...(by.get(m.post) ?? []), m]);
@@ -253,9 +252,9 @@ describe('a mark travels to a new post (spec 02, Bees)', () => {
 
   it('turns back from ground the shell takes mid-crossing, and never sets foot on it', () => {
     const start = settle(null, before, 0);
-    // 12 workers of 20 bees (round(0.4 × 20) = 8 soldiers) fill the Heart, 0,1 and 1,-1 before the deposit; after it,
-    // 1,-1's four go to 0,3 by 1,0, 1,1 and 1,2, a cell a second: between 2 and 3 seconds they are stepping onto 1,2.
-    const halfway = frames(start, after, 2.5).at(-1)!;
+    // 12 workers of 20 bees (8 soldiers) fill the Heart, 1,0 and 1,-1 before the deposit; after it, some go to 0,3 by
+    // 1,1 and 1,2, a cell a second: the first frame one is stepping onto 1,2.
+    const halfway = frames(start, after, 6).find((f) => f.marks.some((m) => m.path[0] === '1,2' && m.cell === '1,1'))!;
     const crossing = halfway.marks.filter((m) => m.path[0] === '1,2');
     expect(crossing.length).toBeGreaterThan(0);
     const lost = game(20, { '1,1': held(), '0,3': held(8) });

@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { acted } from './cadence.test-helper';
 import { advanceTo, fallen, initialState, returnReport, sessionCells, sessionFall, sessionRun, sessionTicks, type GameState } from './engine';
-import { lastCell, unscouted } from './ground.test-helper';
+import { army, lastCell, unscouted } from './ground.test-helper';
 
 const MIN = 60_000;
 
-const seen = (): GameState => acted(advanceTo(initialState(5), 0), { type: 'seeOpening', at: 0 });
+/** A new game with an armoury and its 5 soldiers, its Opening seen. */
+const seen = (): GameState => acted(advanceTo(army(initialState(5), 5), 0), { type: 'seeOpening', at: 0 });
 /** A session of `minutes` planned (null: untimed), begun at 0 and `played` minutes in. */
 const inFocus = (minutes: number | null, played: number): GameState => advanceTo(acted(seen(), { type: 'beginFocus', habit: null, minutes, at: 0 }), played * MIN);
 

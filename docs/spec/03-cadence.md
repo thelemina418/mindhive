@@ -3,7 +3,7 @@
 > **The deeper hive** ([spec 09](09-the-deeper-hive.md), 2026-12-24). Where the two differ, spec 09 wins.
 >
 > - **Still stands**: all of it but these.
-> - **Changed by spec 09**: the session planner shows the habit's planet; the return report's lines follow what the hive now does (raids, wax, pollen, cells risen), and no line names a champion, a scaffold or a deployment.
+> - **Changed by spec 09**: the session planner shows the habit's planet; the return report's lines follow what the hive now does (raids, wax, pollen, cells risen), and no line names a scaffold. #475 took out the lines for building levels, honey waited for and deployments, and `Bees` names what was trained.
 
 Put the simulation under the cadence. The hive plays itself out only in focus sessions and breathers, and is frozen in tending. The return report becomes the screen the player comes back for. Habits, the Almanac, the Grimoire and the Opening come back from the game as built, reworded for the rewrite. At the end of this chunk the game is a full day of play against Lilith, with nothing yet to decide in tending but the next session's plan.
 
@@ -38,7 +38,7 @@ A session with at least 10 credited minutes banks one breather. At most one is b
 
 ## The return report
 
-*Revised on 2026-12-16 from the Naamah tending prototype (ADR 0019; spec 02, The tended hive), and built by #348 (**Made exact** below): the report gains what the tended hive does by itself, each line left out at zero as every line is. `Levels · +5` counts the levels builders added to held cells. `Built up · nursery 2 · armoury 2` names each building's level finished. `Waited for honey · 8 min` is the time the first building in the build-up order had no honey for its work. `Bees` names the castes the new bees joined. The exact wording is the build's.*
+*Revised on 2026-12-16 from the Naamah tending prototype (ADR 0019; spec 02, The tended hive), and built by #348 (**Made exact** below): the report gains what the tended hive does by itself, each line left out at zero as every line is. `Levels · +5` counts the levels builders added to held cells. The exact wording is the build's.*
 
 The screen the player comes back for. It shows what the hive did, as readouts, with no sentences. It follows every session, every breather, and any reopening of the game after one of them ended unseen. It names the change, not the totals: a line that would read `+0` is left out.
 
@@ -75,11 +75,9 @@ Every line is a readout, `name · value · detail`, and is left out when it has 
 | Deposits | `Deposits · +1 · ×4` | as before |
 | Honey | `Honey · +12 480 · made` | the honey the workers made: **not** the net, since what the hive spent by itself has its own lines |
 | Royal jelly, Achievement | `Royal jelly · +18 · bounty` | as before |
-| Bees | `Bees · +12 · 24 · 2 builders · 10 workers and soldiers` | bees hatched, the total now, and the castes they joined (the hive never loses a bee) |
+| Bees | `Bees · +12 · 24 · trained 2 builders, 3 soldiers` | bees hatched, the total now, and the workers trained into each caste (#475) |
 | Levels | `Levels · +5 · cells built up` | levels builders added to held cells |
-| Built up | `Built up · +3 · nursery +1 · armoury +2 · 1 400 honey` | building levels finished, by kind, and the honey their stints took |
-| Waited for honey | `Waited for honey · 8 min · building up` | the time the build-up order's first building had builders but not the honey for their stint |
-| Deployed, Buildings lost | `Deployed · 2 · nursery · armoury` | as before; a kind counted twice in its plural (`2 nurseries`) |
+| Buildings stopped | `Buildings stopped · 1 · armoury` | buildings whose cell she took (#475) |
 | Wax laid | `Wax laid · 2 086` | whole wax laid |
 | Scaffolds | `Scaffolds · 21 raised · 779 honey · 15% of the honey made` | scaffolds raised, their honey, and its share of the honey made (left out when none was made) |
 | Her husks | `Her husks · 15 came · 14 died on the wax` | husks that struck a cell of the front, and those whose cell had the wax |

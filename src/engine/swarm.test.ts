@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { advanceTo, apply, fallen, goal, grimoireEntries, returnReport, initialState, layOut, maySwarm, permits, shellById, showsSwarm, swarmAsks, swarmLine, swarmsTo, DEFAULT_ORDERS, shortestBeeline, type GameState } from './engine';
 import { acted } from './cadence.test-helper';
 import { alsoHeld, held, lastCell, unscouted } from './ground.test-helper';
-import { placed, saved, savedMore } from './saved.test-helper';
+import { bought, saved, savedMore } from './saved.test-helper';
 import { D } from './num';
 
 const MIN = 60_000;
@@ -19,9 +19,9 @@ const fallenLilith = (): GameState => fellFrom(unscouted(lastCell()));
 /**
  * Gamaliel standing, mid-attempt, after a defeat of Lilith: 80 minutes of
  * Lilith's play (her map serves; only the shell named changes nothing here
- * but what the swarm reads), honey saved, a level of stingers and two points
- * bought, a nursery standing, an armoury standing with a level ordered, a lodge site marked, the orders changed and a beeline drawn to 9,0 over the aim heart, its held cells built
- * up. The defeat is spread over the state: no play reaches a second shell cheaply; so is 2,0, held
+ * but what the swarm reads), honey saved, a nursery, an armoury and a lodge
+ * raised, the orders changed and a beeline drawn to 9,0 over the aim heart,
+ * its held cells built up. The defeat is spread over the state: no play reaches a second shell cheaply; so is 2,0, held
  * by hand, since the hive takes no ground in that time now (#340).
  */
 function standing(): GameState {
@@ -29,14 +29,13 @@ function standing(): GameState {
   const ladder = { shell: 'lilith' as const, defeats: [{ shell: 'lilith' as const, vows: {}, credited: 0 }], completions: [], reliquaries: {} };
   const at = s.clock!;
   const tended = acted(
-    placed(acted({ ...s, ladder }, { type: 'buyPropolis', at }, { type: 'buyPropolis', at }), [['nursery', '1,0'], ['armoury', '0,1'], ['lodge', '9,0']], at),
-    { type: 'buyLevel', kind: 'stingers', at },
-    { type: 'setCastes', soldiers: 50, at },
+    bought({ ...s, ladder }, ['nursery', 'armoury', 'lodge'], at),
+    { type: 'setQueue', queue: ['nurses', 'soldiers'], at },
+    { type: 'setWant', caste: 'soldiers', want: 3, at },
     { type: 'setAim', aim: 'heart', at },
   );
   const lined = acted(tended, { type: 'setBeeline', beeline: shortestBeeline(tended, '9,0'), at });
-  const more = savedMore(lined, 10);
-  return acted(more, { type: 'orderLevel', cell: '0,1', at: more.clock! });
+  return savedMore(lined, 10);
 }
 
 const swarmAt = (s: GameState): GameState => acted(s, { type: 'swarm', at: s.clock ?? 0 });
@@ -116,29 +115,26 @@ describe('swarm by hand (spec 06, Swarm)', () => {
     expect(again.map.seed).not.toBe(fell.map.seed);
   });
 
-  it('clears strength, buildings, sites, ground held, the cells’ levels and the hive’s life, and starts the honey afresh', () => {
+  it('clears buildings, ground held, the cells’ levels and the hive’s life, and starts the honey afresh', () => {
     const s = standing();
     expect(s.honey.gt(0)).toBe(true);
-    expect(Object.keys(s.buildings)).not.toHaveLength(0);
+    expect(s.buildings).not.toEqual(initialState().buildings);
+    expect(s.hive.trained.soldiers).toBeGreaterThan(0);
     expect(held(s).length).toBeGreaterThan(4);
     expect(s.levels).not.toEqual({});
     const b = swarmAt(s);
     expect(b.ladder.shell).toBe('gamaliel');
     // Back to the 160 every attempt starts with (#340).
     expect(b.honey).toEqual(D(160));
-    expect(b.strength).toEqual(initialState().strength);
-    expect(b.buildings).toEqual({});
+    expect(b.buildings).toEqual(initialState().buildings);
     // The four cells every attempt begins on, and Regnum's one since Lilith has fallen (spec 06, Virtues).
     expect(b.regnum).toHaveLength(1);
     expect(held(b)).toHaveLength(4 + 1);
-    expect(s.sites).not.toEqual({});
-    expect(b.sites).toEqual({});
     expect(b.levels).toEqual({});
     expect(b.hive).toEqual(initialState().hive);
-    expect(b.buildingLevels).toEqual({});
   });
 
-  it('keeps jelly, defeats, planet time, habits, history, intentions, deeds, and the aim; clears the beeline; a standing shell pays nothing', () => {
+  it('keeps jelly, defeats, planet time, habits, history, intentions, deeds, and every order but the beeline; a standing shell pays nothing', () => {
     const s = acted(standing(), { type: 'setIntention', habit: 'h1', minutes: 30, at: 0 });
     const b = swarmAt(s);
     expect(b.jelly).toEqual(s.jelly);
@@ -149,10 +145,9 @@ describe('swarm by hand (spec 06, Swarm)', () => {
     expect(b.history).toEqual(s.history);
     expect(b.intentions).toEqual(s.intentions);
     expect(b.deeds).toEqual(s.deeds);
-    // The caste mix and the build-up order start afresh; the beeline is cleared, and the aim goes back to the one it was drawn over.
-    expect(s.orders.buildUp).not.toEqual([]);
+    // What is wanted and the training queue are kept (spec 09, The training queue); the beeline is cleared, and the aim goes back to the one it was drawn over.
     expect(s.orders).toMatchObject({ aim: 'beeline', beeline: { was: 'heart' } });
-    expect(b.orders).toEqual({ ...DEFAULT_ORDERS, aim: 'heart', beeline: null });
+    expect(b.orders).toEqual({ ...DEFAULT_ORDERS, queue: ['nurses', 'soldiers'], wants: { nurses: 'all', builders: 'all', soldiers: 3 }, aim: 'heart', beeline: null });
   });
 });
 
@@ -165,8 +160,9 @@ describe('the return report of a session the hive swarmed in (spec 06, Between s
     expect(lines[0]).toEqual({ kind: 'falls', name: 'Lilith falls', value: '1 min in', detail: null });
     expect(kinds.indexOf('bounty')).toBeLessThan(kinds.indexOf('arrived'));
     expect(lines[kinds.indexOf('arrived')]).toEqual({ kind: 'arrived', name: 'Gamaliel', value: 'arrived 30 min ago', detail: null });
-    // Each half has its own ground line.
-    expect(kinds.filter((k) => k === 'ground')).toHaveLength(2);
+    // Each half has its own honey line; ground was taken before her fall alone, since no armoury stands on the new shell.
+    expect(kinds.filter((k) => k === 'honey')).toHaveLength(2);
+    expect(kinds.indexOf('ground')).toBeLessThan(kinds.indexOf('arrived'));
     // The next session tells one shell again.
     const next = acted(advanceTo(acted(ended, { type: 'dismiss', at: 30 * MIN }, { type: 'beginFocus', habit: null, minutes: null, at: 30 * MIN }), 40 * MIN), { type: 'endFocus', at: 40 * MIN });
     expect(returnReport(next).map((l) => l.kind)).not.toContain('arrived');

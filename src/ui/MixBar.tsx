@@ -37,7 +37,7 @@ export function MixBar({ state }: { state: GameState }) {
 }
 
 /**
- * The caste mix on the top strip, under the bee count, at all times (ADR
+ * The mix of castes on the top strip, under the bee count, at all times (ADR
  * 0025, Focus keeps the panel; #386): the mix bar small, a segment a caste
  * in the same fill and order, with no marks or counts on it. Its accessible
  * name reads the mix (`soldiers 830, workers 554`).

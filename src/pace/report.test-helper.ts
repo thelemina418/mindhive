@@ -22,7 +22,6 @@ export const attempt = (over: Partial<Attempt> = {}): Attempt => ({
 export const at = (id: string, hours: number, attempt = 0): ReachedMilestone => {
   const words: Record<string, readonly [string, string]> = {
     'first-ground': ['First ground taken', 'under 10 minutes'],
-    'first-deployment': ['First deployment', 'within the first session'],
     'first-stall': ['The front first stalls', 'reported'],
     'first-deposit': ['First deposit taken', 'within the first session'],
   };
@@ -37,7 +36,7 @@ export const report = (over: Partial<PaceReport> = {}): PaceReport => ({
   credited: 3,
   sessions: 4,
   breathers: 4,
-  reached: [at('propylaia-falls', 1), at('first-ground', 234 / 3600), at('first-deployment', 310 / 3600), at('first-stall', 0.75), at('first-deposit', 0.8)],
+  reached: [at('propylaia-falls', 1), at('first-ground', 234 / 3600), at('first-stall', 0.75), at('first-deposit', 0.8)],
   events: [],
   gaps: [],
   buys: [[], [], [], []],

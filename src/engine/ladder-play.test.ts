@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { advance, advanceTo, fallen, front, fullShellHold, goal, returnReport, shellById, shellRecoveryOn, strikePlanOf, strikes, type GameState } from './engine';
 import { acted } from './cadence.test-helper';
-import { crafted, lastCell as lastCellOf, LILITH_HEART, unscouted } from './ground.test-helper';
+import { army, crafted, lastCell as lastCellOf, LILITH_HEART, unscouted } from './ground.test-helper';
 import { D } from './num';
 
 const MIN = 60_000;
@@ -10,16 +10,13 @@ const GHA = shellById('ghagsheblah');
 /** `state` with its clock started, in a 25-minute focus session on no habit, begun at 0. */
 const focused = (state: GameState): GameState => acted(advanceTo(state, 0), { type: 'beginFocus', habit: null, minutes: 25, at: 0 });
 
-/** `state` with soldiers let past what the front can use, in tending at 0: every soldier the share gives strikes. */
-const pastUse = (state: GameState): GameState => acted(advanceTo(state, 0), { type: 'setOnlyUsable', onlyUsable: false, at: 0 });
-
 /** Gha'agsheblah's last cell (`lastCell`): she falls in the first second struck. */
 const lastCell = (): GameState => lastCellOf('ghagsheblah');
 
 describe('a later shell in play (spec 06, Shells)', () => {
   it('recovers at her own holds, and is taken on her own front', () => {
     // Her cells hold far past what 4 soldiers to an edge beat (#341): one struck down by hand to 0.01 is taken outright.
-    const s = pastUse(crafted({}, 400, 'ghagsheblah'));
+    const s = advanceTo(army(crafted({}, 400, 'ghagsheblah'), 4), 0);
     const key = strikePlanOf(s).lead!;
     // Every cell of her front recovers 0.25% of her own full hold.
     for (const k of front(s)) expect(shellRecoveryOn(s, k)).toBeCloseTo(0.0025 * fullShellHold(GHA, k).toNumber(), 9);
@@ -56,7 +53,7 @@ describe('a later shell in play (spec 06, Shells)', () => {
     expect(returnReport(fell)[0]).toEqual({ kind: 'falls', name: "Gha'agsheblah falls", value: '1 min in', detail: null });
     // Samael's heart is 20 cells from the Heart along the ground; the hive holds ground within 1 of the Heart. Her front
     // struck down by hand to 0.01 is taken in the first second.
-    const samael = crafted({}, 400, 'samael');
+    const samael = army(crafted({}, 400, 'samael'));
     const weak = Object.fromEntries(front(samael).map((k) => [k, { ...samael.map.cells[k]!, hold: D(0.01) }]));
     const ended = acted(advanceTo(focused({ ...samael, map: { ...samael.map, cells: { ...samael.map.cells, ...weak } } }), 50 * MIN), { type: 'endFocus', at: 50 * MIN });
     const line = returnReport(ended).find((l) => l.kind === 'heart');

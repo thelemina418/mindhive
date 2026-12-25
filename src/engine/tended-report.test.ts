@@ -3,6 +3,7 @@ import { advanceTo, bees, returnReport, type GameState, type ReportLine, type Re
 import { fmt, sub } from './num';
 import { acted, habited } from './cadence.test-helper';
 import { kinds } from './report';
+import { army, trained } from './ground.test-helper';
 import { saved } from './saved.test-helper';
 
 /**
@@ -13,9 +14,9 @@ import { saved } from './saved.test-helper';
 
 const MIN = 60_000;
 
-/** A new game on Lilith (seed 0), its hour-long focus session played and ended: she sends husks, the hive takes cells and walls them. */
+/** A new game on Lilith (seed 0) with an armoury and its 5 soldiers, its hour-long focus session played and ended: she sends husks, the hive takes cells and walls them. */
 function hourOnLilith(): GameState {
-  return acted(advanceTo(acted(habited(), { type: 'beginFocus', habit: 'h1', minutes: 60, at: 0 }), 60 * MIN), { type: 'endFocus', at: 60 * MIN });
+  return acted(advanceTo(acted(army(habited(), 5), { type: 'beginFocus', habit: 'h1', minutes: 60, at: 0 }), 60 * MIN), { type: 'endFocus', at: 60 * MIN });
 }
 
 /** The report's line of `kind`, or undefined. */
@@ -50,15 +51,13 @@ function session(state: GameState, minutes: number): GameState {
 }
 
 /**
- * A first 50 minutes saved on Lilith, then an armoury on `1,0` with both its
- * levels ordered and every bee a soldier, soldiers past what the front can use, for a 50-minute
- * session: nothing makes honey or lays wax, so her husks take cells back,
- * and the hive builds the armoury up from what was saved.
+ * A first 50 minutes saved on Lilith, then an armoury with soldiers and a
+ * lodge with builders set by hand, no wall kept and every wall bare, for a
+ * 50-minute session: her husks take cells back.
  */
-function armed(): { start: GameState; end: GameState } {
-  const s = saved(50);
-  const at = s.clock!;
-  const start = acted(s, { type: 'place', kind: 'armoury', cell: '1,0', at }, { type: 'orderLevel', cell: '1,0', at }, { type: 'orderLevel', cell: '1,0', at }, { type: 'setOnlyUsable', onlyUsable: false, at }, { type: 'setCastes', soldiers: 100, at });
+function bare(): { start: GameState; end: GameState } {
+  const s = trained(army(saved(50), 5), { builders: 2 });
+  const start = acted({ ...s, walls: Object.fromEntries(Object.keys(s.walls).map((k) => [k, { wax: 0, scaffolds: 0 }])) }, { type: 'setKeep', keep: 0, at: s.clock! });
   return { start, end: session(start, 50) };
 }
 
@@ -75,12 +74,12 @@ describe('readouts equal play (#348)', () => {
   });
 
   it('counts the cells lost by cell, her husks, the levels and the bees as the state holds them', () => {
-    const { start, end } = armed();
+    const { start, end } = bare();
     const lines = returnReport(end);
     const value = (kind: ReportLineKind) => lines.find((l) => l.kind === kind);
     const lost = end.hive.cellsLost - start.hive.cellsLost;
     expect(lost).toBeGreaterThan(0);
-    expect(value('ground')!.detail).toMatch(new RegExp(`· ${lost} lost$`));
+    expect(value('ground')!.detail).toMatch(new RegExp(`(^|· )${lost} lost$`));
     const byCell = value('lostToHusks')!;
     expect(byCell.value).toBe(`${lost}`);
     const named = byCell.detail!.split(' · ').map((part) => part.split(' ×'));
@@ -89,22 +88,16 @@ describe('readouts equal play (#348)', () => {
     for (const [key] of named) expect(end.map.cells[key!]).toBeDefined();
     const died = Number(value('husks')!.detail!.split(' ')[0]);
     expect(value('husks')!.value).toBe(`${died + lost} came`);
-    // The armoury built up from level 1 to 2.
-    expect(end.buildingLevels['1,0']!.level).toBe(2);
-    expect(value('builtUp')!.value).toBe('+1');
-    expect(value('builtUp')!.detail).toMatch(/^armoury \+1 · \d/);
     expect(value('levels')!.value).toBe(`+${levelsSum(end) - levelsSum(start)}`);
     expect(value('bees')!.value).toBe(`+${bees(end).total - from(end).bees}`);
-    // No worker: no honey made, no wax laid, so neither line shows.
-    expect(value('honey')).toBeUndefined();
-    expect(value('wax')).toBeUndefined();
-    // With no honey coming in, the armoury's next level waits for it most of the session.
-    expect(value('waited')).toEqual({ kind: 'waited', name: 'Waited for honey', value: expect.stringMatching(/^\d+ min$/), detail: 'building up' });
+    // Each building on a cell she took is stopped, and the line names it.
+    const stopped = value('buildingsLost');
+    expect(stopped === undefined).toBe(end.hive.buildingsLost.lodge + end.hive.buildingsLost.armoury === 0);
   });
 });
 
 describe('the kinds a line names (#348)', () => {
-  it('writes a kind counted more than once in its plural', () => {
-    expect(kinds({ nursery: 2, lodge: 1, armoury: 3, chandlery: 2 })).toBe('2 nurseries · lodge · 3 armouries · 2 chandleries');
+  it('writes a kind counted more than once with its count', () => {
+    expect(kinds({ heart: 0, nursery: 1, lodge: 0, armoury: 2 })).toBe('nursery · armoury ×2');
   });
 });

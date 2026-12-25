@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { advanceTo, heartOf, HEART, initialState, shellById, type GameState } from '../engine/engine';
-import { acted } from '../engine/cadence.test-helper';
+import { advanceTo, heartOf, HEART, initialState, shellById, workingNow, type GameState } from '../engine/engine';
+import { raised, trained } from '../engine/ground.test-helper';
 import { inspection, inspectorLines } from './inspect';
 
 /**
@@ -74,32 +74,32 @@ describe('the Inspector of the tended hive (#348, #382)', () => {
     expect(rowOf(inspectorLines(propylaia, heartOf(shellById('propylaia'))), 'Alarm')).toBeUndefined();
   });
 
-  it('makes a building its cell’s heading with its level, and says what it gives', () => {
-    const s = acted(lilith(), { type: 'place', kind: 'chandlery', cell: '0,1', at: 0 });
-    const lines = inspectorLines(s, '0,1');
-    expect(lines[0]).toBe('Chandlery · level 1 of 5 · the hive’s · depth 1 · on the front');
+  it('makes a building its cell’s heading with its level, and says what it trains', () => {
+    const s = trained(raised(lilith(), { nursery: 2 }), { nurses: 3 });
+    const { cell } = s.buildings.nursery;
+    const lines = inspectorLines(s, cell!);
+    expect(lines[0]).toBe('Nursery · level 2 · the hive’s · depth 1 · on the front');
     expect(lines[1]).toMatch(/^Cell level 0 → 1 · \d+ \/ 150/);
-    expect(rowOf(lines, 'Gives')).toBe('Gives · +1 wall on every cell');
+    const { room, every } = workingNow(s).nursery;
+    expect(rowOf(lines, 'Trains')).toBe(`Trains · nurses · 3 of ${room} · one in ${Math.round(every)} s`);
   });
 
-  it('says which need of the map a building’s next level lacks (spec 04, Late buildings)', () => {
-    const s = acted(lilith(), { type: 'place', kind: 'chandlery', cell: '0,1', at: 0 });
-    const three = { ...s, buildingLevels: { '0,1': { level: 3, work: 0 } } };
-    expect(rowOf(inspectorLines(three, '0,1'), 'Level 4')).toBe('Level 4 · needs its cell at level 3');
-    const four = { ...three, levels: { '0,1': { level: 3, work: 0 } }, buildingLevels: { '0,1': { level: 4, work: 0 } } };
-    expect(rowOf(inspectorLines(four, '0,1'), 'Level 4')).toBeUndefined();
-    expect(rowOf(inspectorLines(four, '0,1'), 'Level 5')).toBe('Level 5 · needs a building of another kind at level 3 beside it');
-    expect(rowOf(inspectorLines(s, '0,1'), 'Level 2')).toBeUndefined();
+  it('writes the free levels its planet gives beside those raised', () => {
+    const s = { ...raised(lilith(), { armoury: 12 }), planetTime: { Mars: 3 * 3600 } };
+    expect(inspection(s, s.buildings.armoury.cell!).note).toBe(`level 12 + ${workingNow(s).armoury.free}`);
   });
 
-  it('makes a site its cell’s heading with the propolis it holds: a further copy’s, dearer', () => {
-    const s = acted({ ...lilith(), strength: { ...lilith().strength, propolis: 3 } }, ...['1,0', '0,1', '3,2'].map((cell) => ({ type: 'place' as const, kind: 'armoury' as const, cell, at: 0 })));
-    expect(inspectorLines(s, '3,2')[0]).toMatch(/^Armoury site · 2 propolis · /);
+  it('says a building is stopped on a cell she took', () => {
+    const s = raised(lilith(), { armoury: 2 });
+    const cell = s.buildings.armoury.cell!;
+    const lost = { ...s, map: { ...s.map, cells: { ...s.map.cells, [cell]: { ...s.map.cells[cell]!, side: 'shell' as const } } } };
+    expect(inspectorLines(lost, cell)[0]).toBe('Armoury · level 2 · Lilith’s · depth 1 · stopped');
+    expect(rowOf(inspectorLines(lost, cell), 'Trains')).toMatch(/^Trains · soldiers · 0 of \d+ · none while stopped$/);
   });
 
-  it('makes a site its cell’s heading with its points, and says what it waits for', () => {
-    const s = acted(lilith(), { type: 'place', kind: 'armoury', cell: '3,2', at: 0 });
-    expect(inspectorLines(s, '3,2')[0]).toMatch(/^Armoury site · 1 propolis · Lilith’s · depth \d+ · waits for its ground$/);
+  it('heads the Heart with its level once raised', () => {
+    expect(inspection(lilith(), HEART).note).toBeNull();
+    expect(inspection(raised(lilith(), { heart: 3 }), HEART).note).toBe('level 3');
   });
 
   it('shows at most four facts on any cell of a new game, struck or not', () => {

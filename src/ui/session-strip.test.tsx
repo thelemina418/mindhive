@@ -4,7 +4,7 @@ import { render } from 'preact';
 import { signal } from '@preact/signals';
 import { App, type View } from './App';
 import { acted } from '../engine/cadence.test-helper';
-import { lastCell } from '../engine/ground.test-helper';
+import { army, broodOf, lastCell } from '../engine/ground.test-helper';
 import { advanceTo, bees, initialState, sessionCells, type GameState } from '../engine/engine';
 
 const MIN = 60_000;
@@ -25,7 +25,8 @@ function draw(first: GameState) {
   };
 }
 
-const seen = (): GameState => acted(advanceTo(initialState(5), 0), { type: 'seeOpening', at: 0 }, { type: 'createHabit', name: 'Writing', planet: 'Moon', at: 0 });
+/** A new game with 30 bees, 12 of them soldiers of its armoury. */
+const seen = (): GameState => acted(advanceTo(army({ ...initialState(5), hive: { ...initialState(5).hive, ...broodOf(30) } }), 0), { type: 'seeOpening', at: 0 }, { type: 'createHabit', name: 'Writing', planet: 'Moon', at: 0 });
 /** Tending after an untimed half hour, its report dismissed: a breather banked, the hive some way on. */
 const tended = (): GameState => acted(advanceTo(acted(seen(), { type: 'beginFocus', habit: null, minutes: null, at: 0 }), 30 * MIN), { type: 'endFocus', at: 30 * MIN }, { type: 'dismiss', at: 30 * MIN });
 /** A 25-minute session on Writing, `played` minutes in. */
@@ -182,7 +183,7 @@ describe('a session on the strip (ADR 0025, Focus keeps the panel; #386)', () =>
   });
 });
 
-describe('the caste mix on the strip (ADR 0025, Focus keeps the panel; #386)', () => {
+describe('the mix of castes on the strip (ADR 0025, Focus keeps the panel; #386)', () => {
   const strip = (root: Element) => root.querySelector('.top .ledger[data-slot="bees"] .mix-strip');
   const segments = (root: Element) => [...strip(root)!.querySelectorAll<HTMLElement>('.mix-seg')].map((el) => [el.getAttribute('data-caste'), Number(el.style.flexGrow)]);
 
@@ -191,8 +192,8 @@ describe('the caste mix on the strip (ADR 0025, Focus keeps the panel; #386)', (
     const b = bees(s);
     const app = draw(s);
     expect(strip(app.root)?.getAttribute('role')).toBe('img');
-    expect(strip(app.root)?.getAttribute('aria-label')).toBe(`soldiers ${b.soldiers}, workers ${b.workers}, builders ${b.builders}`);
-    expect(segments(app.root)).toEqual([['soldiers', b.soldiers], ['workers', b.workers], ['builders', b.builders]]);
+    expect(strip(app.root)?.getAttribute('aria-label')).toBe(`soldiers ${b.soldiers}, workers ${b.workers}`);
+    expect(segments(app.root)).toEqual([['soldiers', b.soldiers], ['workers', b.workers]]);
     // The count is still the slot's figure, read first.
     expect(text(app.root.querySelector('.top .ledger[data-slot="bees"] .figure'))).toBe(String(b.total));
   });
