@@ -46,7 +46,7 @@ describe('the return report (spec 03, The return report)', () => {
       { kind: 'header', name: '60 min of focus', value: 'Writing', detail: null },
       { kind: 'ground', name: 'Ground', value: '4 → 19', detail: '+15 taken' },
       { kind: 'deposits', name: 'Deposits', value: '+2', detail: '×4 ×4' },
-      { kind: 'honey', name: 'Honey', value: '+18\u2009529', detail: 'made' },
+      { kind: 'honey', name: 'Honey', value: '+18\u2009639', detail: 'made' },
       // 3,600 s at 0.003 bees/s: 10 more, 36 → 46; the lodge, the armoury and the chandlery fill their room, 5 each, and 2 builders stood already.
       { kind: 'bees', name: 'Bees', value: '+10', detail: '46 · trained 3 builders, 5 soldiers, 5 chandlers' },
       { kind: 'levels', name: 'Cells', value: '+45', detail: 'levels raised' },

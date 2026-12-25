@@ -33,7 +33,7 @@ import { afterFall } from './after-fall';
 import { achievementFactor } from './achievements';
 import { harvesting, huskPace } from './rates';
 import { regnumReach } from './regnum';
-import { alarmOf, byWaxIn, flown, huskTakes, laid, layingOn, raidsOf, stands, struckable, takenWax, waxOn, waxPrice } from './husks';
+import { alarmOf, byWaxIn, flown, huskTakes, laid, layingOn, layersFor, raidsOf, stands, struckable, takenWax, waxOn, waxPrice } from './husks';
 import { TUNING } from './tuning';
 import { TRAINED, unlined, type CellLevels, type CellWax, type GameState } from './state';
 import { CHANGES_KEPT, type ByCaste, type HandChange } from './hive-state';
@@ -196,7 +196,7 @@ function playMs(state: GameState, ms: number): GameState {
     t.made = add(t.made, rate);
     brood += hatch;
     t.hatched += wholeBees(brood) - bees.total;
-    const now = trainedOn(classes, spareWorkers(bees.total, bees.workers), { orders, works });
+    const now = trainedOn(classes, spareWorkers(bees.total, bees.workers), { orders, works, lays: layersFor(edge) });
     const joined = now.trained !== classes.trained && TRAINED.some((c) => now.trained[c] !== classes.trained[c]);
     if (joined) t.trained = Object.fromEntries(TRAINED.map((c) => [c, t.trained[c] + now.trained[c] - classes.trained[c]])) as unknown as ByCaste;
     // 2. Builders raise cells.

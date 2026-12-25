@@ -62,7 +62,7 @@ describe('a hive of a billion bees (#476)', () => {
 /** `trainedOn` with every bee given out one at a time, to the caste furthest behind what is wanted of it: what a second's training means. */
 function oneByOne(classes: Classes, spare: number, trainers: Trainers): Classes {
   const { works, orders } = trainers;
-  const wanted = (c: keyof ByCaste): number => wantedOf(orders.wants, works, c);
+  const wanted = (c: keyof ByCaste): number => wantedOf(orders.wants, trainers, c);
   const building = { nurses: 'nursery', builders: 'lodge', soldiers: 'armoury', chandlers: 'chandlery' } as const;
   const trained = { ...classes.trained };
   const training = { ...classes.training };
@@ -87,7 +87,7 @@ describe('training by the hundred (spec 09, Bees)', () => {
       const works = workingNow(raised(alsoHeld(habited(), '1,1', '2,0'), { nursery, lodge, armoury }));
       for (const spare of [3, 40, 700, 9000]) {
         for (const queue of [[], ['builders'], ['soldiers', 'nurses']] as const) {
-          const trainers: Trainers = { works, orders: { wants: { nurses: 'all', builders: 5000, soldiers: 'all', chandlers: 0 }, queue: [...queue] } };
+          const trainers: Trainers = { works, lays: 0, orders: { wants: { nurses: 'all', builders: 5000, soldiers: 'all', chandlers: 0 }, queue: [...queue] } };
           for (const trained of [NONE, { nurses: 2000, builders: 10, soldiers: 0, chandlers: 0 }]) {
             const at = { trained, training: NONE };
             const [got, want] = [trainedOn(at, spare, trainers).trained, oneByOne(at, spare, trainers).trained];
@@ -106,7 +106,7 @@ describe('training by the hundred (spec 09, Bees)', () => {
     const every = works.armoury.every;
     expect(every).toBeLessThan(1);
     let at: Classes = { trained: NONE, training: NONE };
-    const trainers: Trainers = { works, orders: { wants: { nurses: 0, builders: 0, soldiers: 'all', chandlers: 0 }, queue: [] } };
+    const trainers: Trainers = { works, lays: 0, orders: { wants: { nurses: 0, builders: 0, soldiers: 'all', chandlers: 0 }, queue: [] } };
     for (let i = 0; i < 100; i++) at = trainedOn(at, 1000, trainers);
     expect(at.trained.soldiers).toBe(Math.floor(100 / every + 1e-6));
   });

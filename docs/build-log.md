@@ -7703,3 +7703,65 @@ The longest flat stretch is 0.3 hours on Propylaia and 0.7 on Lilith. Propylaia 
 - **#479**: to wax is read from the scaffolds. When chandlers lay it, `waxHoney` in `honey-readout.ts` is the one place to change.
 - **Raising a building costs honey a second** as well as its price, since its cell holds no workers. The bar shows the fall once it has happened, and no row says so before.
 - **The Goal** turns to `Raise a comb on a deposit` with the first deposit, even while the front is stalled and the comb gains almost nothing.
+
+### #479 Her raids strike several cells, and chandlers lay the wax
+
+**Built** (spec 09, **What is built**, has the rules as they stand)
+- **Raids** (`husks.ts`): one husk and one more each two steps of alarm, each at a different cell of the front, sooner and larger as she is roused. The Heart and the cells beside it are never struck.
+- **The Chandlery and its chandlers**, ♄'s building and caste, first met on Lilith: a panel row with the honey a second the wax takes, a place in the training queue, and the planner's line for Saturn. Propylaia's panel has no row for it.
+- **Wax** is an amount on a cell, and a wall is what one husk takes at her alarm now. A cell holds three, and one just taken starts with one.
+- **On the map**: a bite on every cell the next raid strikes, in outline where it stands and filled where it falls; the husks of a raid fly at once.
+- **The return report** says `Her raids · 10 · 17 husks struck, 17 died on the wax`, and `Lost to her husks` in ink.
+- **Vinea, Vigil, Votum and Regnum** on the new walls and alarm. Save version 39, tested on a save written by version 38.
+- **Out**: scaffolds, the walls to keep, wax laid by workers, with their tests, words and styles. `scaffold` is a cut word.
+
+**Lilith's numbers**, to play from (#480 sets the final ones)
+- **Start** 36 bees and 540 honey, as Propylaia, where it was 12 and 160: the first tending raises four of the five buildings.
+- **Raids** every 360 s, ×0.92 a step of alarm; a husk takes 40 wax, ×1.15 a step. At alarm 0 one husk comes in six minutes; beside her heart eight come every 1:43 and each takes 325. They start gently and quicken a lot, so her raids matter by the middle of the attempt and not before the hive has its first wall. At ×1.18 to ×1.2 a step the plain player loses 10 to 60 cells.
+- **Wax** 0.25 a second a chandler and 1.5 honey each, ×1.12 a step.
+
+**Improvised**
+- **`All` of the chandlers is two for each cell her raids may strike.** Meant as all the room, a hive with many ♄ hours trained nearly every bee into a chandler with nothing to lay, and Lilith took 4:20 where she had taken 2:50. Tried at one, two and three a cell: one loses 18 cells in 25-minute sessions, three takes 3:20 on many ♄ hours, two loses 3 and takes 2:37. A number set by hand goes to the room.
+- **A husk whose cell was retaken or left the front strikes nothing**, where it used to turn to another. A raid with no cell to strike is not sent.
+- **Honey short of the wax's price** is shared over the cells being laid, each the same part of its own.
+- **The chandler's colour** is a beeswax yellow, `--chandler`, the same on both sheets, and passes their contrast and difference tests.
+- **Shells past Lilith** have raids derived from hers, as before.
+
+**The plain player on Lilith alone**, seed 0, from a new attempt (credited time, but for the last two rows, which are 25-minute sessions without breathers)
+
+| Player | Falls | Cells lost | Of the honey, wax |
+|---|---|---|---|
+| 50-minute sessions, with breathers | 2:44 | 0 | 19% |
+| 25-minute sessions, no breathers | 3:51 | 3 | 15% |
+| The same with no chandlers | 4:21 | 77 | 0% |
+
+**The scripted players** (`lilith-played.pace.test.ts`, Fecund, 54 bees, 25-minute sessions)
+
+| Player | Falls | Cells lost | Of the honey, wax |
+|---|---|---|---|
+| Reference | 2:36:36 | 1 | 23% |
+| No chandlery | 2:39:50 | 47 | 0% |
+| Tends once | stands after 16 sessions | 76, never the Heart | 0% |
+| Adamant I | 2:56:08 | 1 | 20% |
+| Vigil I | 3:43:58 | 28 | 26% |
+| Ascesis I | 3:01:54 | 1 | 21% |
+
+The hour that raised 30 scaffolds for 2,249 honey, 30% of what the hive made, now lays 2,705 wax for 5,206 honey, 28%: ten raids, 17 husks, no cell lost. It starts from 36 bees, not 12.
+
+**Pace** (`npm run pace -- --hours 13`, seed 0, 50-minute sessions, before → after). No pin is re-recorded.
+
+| Shell | Falls at | Its own | Lost back within 10 minutes | From the imported start |
+|---|---|---|---|---|
+| Propylaia | 1:27:32 → 1:27:32 | the same | none → none | 1:20:01 → 1:20:01 |
+| Lilith | 4:18:35 → **3:56:21** | 2:51:03 → 2:28:49 | 11 → 1 | 4:10:00 → **3:42:59** |
+| Gamaliel | 8:23:51 → **8:20:00** | 4:05:16 → 4:23:39 | 4 → 3 | 8:08:44 → **8:20:00** |
+| Samael | 11:40:00 → **11:46:16** | 3:16:09 → 3:26:16 | 1 → **24** | 11:11:14 → **11:45:06** |
+
+Propylaia still takes 1:21:43 plain and 1:15:42 tended in 25-minute sessions. First ground on Lilith comes at 0:17:56, where it came at 0:36:31, and her longest flat stretch is 0.3 hours, where it was 0.7.
+
+**Found, for the tickets after**
+- **#480**: the Chandlery saves ground, and hardly any time: the reference player without one falls her three minutes later. Two checks wait for it as `todo` in `lilith-played.pace.test.ts`: she falls in 2:45 to 3:30, and holds far longer with no chandlery.
+- **#480**: Vigil I costs the reference player 1:07 and 27 cells, Adamant I 0:20 and Ascesis I 0:25, for the same bounty.
+- **#480**: the first session on Lilith is slow. Played by hand its first cell fell at 8 minutes, and early on a hive with no chandlers gained ground faster than it lost it.
+- **#480**: a cell Regnum gives can be lost before the first tending when the hive swarms in the middle of a session, since raids come while nothing is raised yet.
+- **#482 and after**: Samael's flicker rose from 1 to 24 cells, and Gamaliel is at 3. Their raids are Lilith's derived, and wait for numbers of their own.

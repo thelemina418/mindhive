@@ -15,8 +15,10 @@ import { levelOf } from './levels';
 import { toNumber, type Num } from './num';
 import type { Planet } from './planets';
 import { struckIn } from './strike';
+import { layersFor, struckable } from './husks';
+import { shellOf } from './shells';
 import { bees, spareWorkers, wantedOf } from './training';
-import type { BuildingKind, Caste, GameState, TrainedCaste, Want } from './state';
+import type { BuildingKind, Caste, GameState, Orders, TrainedCaste, Want } from './state';
 import { frontWalls } from './walls';
 
 /** The time a readout's rate is counted over: a second, or (for a rate too slow to read a second at a time) an hour. */
@@ -70,6 +72,9 @@ export interface LeverReadout {
   readonly price: Num;
   readonly affordable: boolean;
   readonly want: Want | null;
+  /** How many of its caste are wanted now (`wantedOf`), and how many `all` of them would be: for the chandlers, no more than the front has work for. Null for the Heart. */
+  readonly wanted: number | null;
+  readonly all: number | null;
   /** Its caste's place in the training queue, from 0; null out of it. */
   readonly place: number | null;
 }
@@ -77,11 +82,17 @@ export interface LeverReadout {
 /** `state` with `kind` a level higher, nothing paid: what the row's gain is read from. */
 export const withNext = (state: GameState, kind: BuildingKind): GameState => ({ ...state, buildings: withLevel(state.buildings, kind, freeCell(state)) });
 
+/** How many chandlers her front has work for now. */
+const laysNow = (state: GameState): number => layersFor(struckable(shellOf(state), state.map.cells));
+
 /** The bees of `caste` a hive with its building raised (`up`) comes to have as it stands: as many as are wanted of it and there is room for, as far as the workers to spare reach. Never fewer than it has. */
-function staffOf(up: GameState, caste: TrainedCaste, room: Workings): number {
+function staffOf(up: GameState, caste: TrainedCaste, works: Workings): number {
   const all = bees(up);
-  return Math.max(all[caste], Math.min(wantedOf(up.orders.wants, room, caste), all[caste] + spareWorkers(all.total, all.workers)));
+  return Math.max(all[caste], Math.min(wantedOf(up.orders.wants, { works, lays: laysNow(up) }, caste), all[caste] + spareWorkers(all.total, all.workers)));
 }
+
+/** Every caste wanted in full. */
+const ALL: Orders['wants'] = { nurses: 'all', builders: 'all', soldiers: 'all', chandlers: 'all' };
 
 /** `state` with `n` of `caste` trained. */
 const staffed = (state: GameState, caste: TrainedCaste, n: number): GameState => ({ ...state, hive: { ...state.hive, trained: { ...state.hive.trained, [caste]: n } } });
@@ -97,6 +108,7 @@ function idleOf(state: GameState): LeverReadout['idle'] {
 export function leverReadout(state: GameState): readonly LeverReadout[] {
   const works = workingNow(state);
   const all = bees(state);
+  const reads = { works, lays: laysNow(state) };
   return buildingsHere(state).map((kind): LeverReadout => {
     const { caste } = leverOf(kind);
     const { word, unit, measure } = MAKES[kind];
@@ -127,6 +139,8 @@ export function leverReadout(state: GameState): readonly LeverReadout[] {
       price: levelPrice(level),
       affordable: mayRaise(state, kind),
       want: trained === null ? null : state.orders.wants[trained],
+      wanted: trained === null ? null : wantedOf(state.orders.wants, reads, trained),
+      all: trained === null ? null : wantedOf(ALL, reads, trained),
       place: at < 0 ? null : at,
     };
   });

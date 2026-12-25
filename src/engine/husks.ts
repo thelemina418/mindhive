@@ -85,6 +85,9 @@ export const takenWax = (raids: Raids, alarm: number, holds: number): number => 
 /** The hive's cells her husks may strike, in no order: every held cell beside hers but the Heart and the cells beside it, so an attempt can always begin again from them. */
 export const struckable = (shell: Shell, cells: Cells): string[] => hiveFrontOf(shell, cells).filter((k) => struckAt(shell, k));
 
+/** How many chandlers the cells of `edge`, those her husks may strike, have work for: what `all` of them are wanted up to (`wantedOf`). */
+export const layersFor = (edge: readonly string[]): number => edge.length * TUNING.wax.all;
+
 /** `keys` in the order a raid strikes them, and chandlers lay: the least wax first, then the nearest her heart along the ground, then by key. */
 export function byWaxIn(shell: Shell, keys: readonly string[], wax: CellWax): string[] {
   const heart = heartOf(shell);

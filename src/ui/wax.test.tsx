@@ -7,9 +7,9 @@ import { createHost } from './host';
 import { inspectorLines } from './inspect';
 import { rowReads } from './mark-rows.test-helper';
 import { FRONT, onFront } from '../engine/laying.test-helper';
-import { trained } from '../engine/ground.test-helper';
+import { raised, trained } from '../engine/ground.test-helper';
 import { figure } from './figures';
-import { advanceTo, alarmReadout, apply, honeyReadout, initialState, type Action, type GameState } from '../engine/engine';
+import { advanceTo, alarmReadout, apply, honeyReadout, initialState, leverReadout, type Action, type GameState } from '../engine/engine';
 
 /**
  * Push back in plain form (spec 09, Push back; #479): the alarm row of the
@@ -106,10 +106,20 @@ describe('the Chandlery’s row (spec 09, Push back, Wax)', () => {
     expect(app.root.querySelector('.honey-bar')!.getAttribute('aria-label')).toContain('to wax 0/s');
   });
 
-  it('says why its chandlers rest: every wall stands, or no cell of the front to wall yet', () => {
+  it('says how many all of them are where the front has work for fewer than there is room for', () => {
+    const wide = raised(walled(1), { chandlery: 9 });
+    const { all, room } = leverReadout(wide).find((r) => r.kind === 'chandlery')!;
+    expect(all!).toBeLessThan(room!);
+    expect(takes(play(wide).root)).toContain(`all is ${all} now`);
+    document.body.innerHTML = '';
+    // With no more room than that, all is the room, as every other caste's.
+    expect(takes(play(walled(1)).root)).not.toContain('all is');
+  });
+
+  it('says why its chandlers rest: every wall stands, or no cell to wall yet', () => {
     expect(text(chandlery(play(walled()).root))).toContain('every wall stands');
     document.body.innerHTML = '';
-    expect(text(chandlery(play(trained(initialState(0, 'lilith'), { chandlers: 2 })).root))).toContain('no cell of the front to wall yet');
+    expect(text(chandlery(play(trained(initialState(0, 'lilith'), { chandlers: 2 })).root))).toContain('walls the front · no cell to wall yet');
   });
 });
 

@@ -149,9 +149,11 @@ export const TUNING = {
    * Wax (spec 09, Push back), one set for every shell: a cell of the front
    * holds `walls` walls, each the wax one husk takes at her alarm now, and
    * one just taken starts with `taken` of them. A wax costs `honey` honey ×
-   * `dearer` a step of her alarm, as it is laid.
+   * `dearer` a step of her alarm, as it is laid. `All` the chandlers are
+   * `all` for each cell her raids may strike: more mostly wait at walls that
+   * stand.
    */
-  wax: { walls: 3, taken: 1, honey: 1.5, dearer: 1.12 },
+  wax: { walls: 3, taken: 1, honey: 1.5, dearer: 1.12, all: 2 },
   /**
    * Demons (spec 02, Demons; The shells' demons): a Malphas holds
    * ×`malphas`; `bael` soldiers have places at each edge into a Bael;

@@ -194,4 +194,9 @@ span.lever-price {
     flex-basis: 100%;
     margin-left: calc(var(--mark-place) + var(--place-gap));
   }
+
+  .lever-takes .room {
+    flex-basis: auto;
+    margin-left: auto;
+  }
 }

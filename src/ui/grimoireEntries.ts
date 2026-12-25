@@ -135,6 +135,7 @@ export const ENTRIES: Readonly<Record<Concept, Entry>> = {
     body: [
       '♄’s building. It trains chandlers, who lay wax on the hive’s cells of the front against her raids. The hive lays none without it.',
       'Its row says the honey a second the wax takes. Want fewer chandlers and it takes less; want none and it takes nothing.',
+      `All of them is ${word(TUNING.wax.all)} for each cell her raids may strike, since past that they mostly wait at walls that stand.`,
     ],
   },
   Comb: {

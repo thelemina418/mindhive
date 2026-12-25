@@ -7,7 +7,7 @@
 import { describe, expect, it } from 'vitest';
 import { advance, alarm, alarmReadout, bees, BUILDING_KINDS, buildingsHere, byWax, distance, freeCell, frontWalls, hatchingNow, heartOf, hiveFront, honeyRate, huskTakes, initialState, layingNow, leverReadout, mapCells, permits, shellById, startToHer, stopped, waxNow, waxPrice, workersNow, workingNow, type GameState } from './engine';
 import { acted } from './cadence.test-helper';
-import { alsoHeld, army, trained } from './ground.test-helper';
+import { alsoHeld, army, raised, trained } from './ground.test-helper';
 import { onFront, waxIn } from './laying.test-helper';
 import { D } from './num';
 
@@ -125,6 +125,34 @@ describe('the Chandlery (spec 09, Push back)', () => {
     expect(row(initialState(5, 'lilith')).idle).toBe('no front');
     const full = { ...s, wax: Object.fromEntries(byWax(LILITH, s.map.cells, {}).map((k) => [k, 3 * takesOf(s)])) };
     expect(row(full)).toMatchObject({ idle: 'full', takes: 0 });
+  });
+});
+
+describe('all the chandlers (spec 09, Push back)', () => {
+  const row = (s: GameState) => leverReadout(s).find((r) => r.kind === 'chandlery')!;
+
+  it('are two for each cell her raids may strike, however many there is room for', () => {
+    const s = raised(onFront(0), { chandlery: 9, armoury: 9 });
+    const front = byWax(LILITH, s.map.cells, {}).length;
+    expect(row(s).room!).toBeGreaterThan(2 * front);
+    expect(row(s)).toMatchObject({ want: 'all', wanted: 2 * front, all: 2 * front });
+    // Trained up to that as the front moves; the rest go to the soldiers.
+    let [later, widest] = [{ ...s, hive: { ...s.hive, brood: 200 } } as GameState, front];
+    for (let i = 0; i < 1200; i++) {
+      later = played(later, 1);
+      widest = Math.max(widest, byWax(LILITH, later.map.cells, {}).length);
+    }
+    expect(bees(later).chandlers).toBe(2 * widest);
+    expect(bees(later).soldiers).toBeGreaterThan(bees(later).chandlers);
+  });
+
+  it('are none while no cell of hers can be struck, and a number set by hand is trained whatever the front', () => {
+    const s = raised(initialState(5, 'lilith'), { chandlery: 9 });
+    expect(row(s)).toMatchObject({ wanted: 0, all: 0 });
+    expect(bees(played(s, 300)).chandlers).toBe(0);
+    const set = acted(s, { type: 'setWant', caste: 'chandlers', want: 5, at: 0 });
+    expect(row(set)).toMatchObject({ wanted: 5, all: 0 });
+    expect(bees(played(set, 300)).chandlers).toBeGreaterThan(0);
   });
 });
 
