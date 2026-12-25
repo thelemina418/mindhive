@@ -59,6 +59,33 @@ export function trainable(trained: ByCaste, { orders, works }: Trainers): readon
 /** The hive's trained castes and the next bee of each. */
 export type Classes = Pick<HiveLife, 'trained' | 'training'>;
 
+/** Bees of one caste given out together, at the least: under it the last few are given one at a time. */
+const BULK = 16;
+
+/**
+ * The bees the castes of `open` may be given at once: what handing out
+ * `left` workers one at a time, to the caste furthest behind each time,
+ * would surely give each of them. Null when no caste has `BULK` of them. The
+ * castes level out at one share of what is wanted, so each is given up to
+ * just short of the share at which the workers or the bees ready run out.
+ */
+function inBulk(open: readonly TrainedCaste[], trained: ByCaste, training: ByCaste, wanted: (c: TrainedCaste) => number, left: number): (readonly [TrainedCaste, number])[] | null {
+  const ready = open.map((c) => ({ c, n: Math.min(Math.floor(training[c] + 1e-9), wanted(c) - trained[c]) }));
+  const upTo = (share: number): number[] => ready.map(({ c, n }) => Math.max(0, Math.min(n, Math.floor(share * wanted(c)) - trained[c])));
+  const total = (ns: readonly number[]): number => ns.reduce((n, x) => n + x, 0);
+  let [low, high] = [0, 1];
+  // A caste with none ready stops the sharing only of itself: the rest go on past it.
+  if (total(upTo(1)) <= left) low = 1;
+  else
+    for (let i = 0; i < 40; i++) {
+      const mid = (low + high) / 2;
+      if (total(upTo(mid)) <= left) low = mid;
+      else high = mid;
+    }
+  const given = upTo(low).map((n, i) => [ready[i]!.c, Math.max(0, n - 2 * open.length)] as const).filter(([, n]) => n >= BULK);
+  return given.length === 0 ? null : given;
+}
+
 /**
  * One second of training (spec 09, Bees), with `spare` workers free to take.
  * Each building whose caste may be trained (`trainable`) is a second further
@@ -71,12 +98,24 @@ export function trainedOn(classes: Classes, spare: number, trainers: Trainers): 
   const open = trainable(classes.trained, trainers);
   if (open.length === 0 && TRAINED.every((c) => classes.training[c] === 0)) return classes;
   const { works, orders } = trainers;
-  const wanted = (c: TrainedCaste): number => wantedOf(orders.wants, works, c);
+  const want = Object.fromEntries(TRAINED.map((c) => [c, wantedOf(orders.wants, works, c)])) as unknown as ByCaste;
+  const wanted = (c: TrainedCaste): number => want[c];
   const trained = { ...classes.trained };
   const training = { ...classes.training };
   const step = (c: TrainedCaste): number => 1 / works[trainerOf(c)].every;
-  for (const c of open) training[c] = Math.min(training[c] + step(c), Math.max(1, step(c)));
+  // A bee ready and waiting is not trained further; else the part of a second left over goes to the bee after.
+  for (const c of open) training[c] = training[c] >= 1 - 1e-9 ? Math.max(1, step(c)) : training[c] + step(c);
   let left = spare;
+  // Most of a great hive's bees at once, so the seconds of a hive of a billion take no longer than a small one's.
+  for (;;) {
+    const given = inBulk(trainable(trained, trainers), trained, training, wanted, left);
+    if (given === null) break;
+    for (const [c, n] of given) {
+      trained[c] += n;
+      training[c] -= n;
+      left -= n;
+    }
+  }
   while (left > 0) {
     const next = trainable(trained, trainers)
       .filter((c) => training[c] >= 1 - 1e-9)

@@ -132,7 +132,7 @@ describe('the first screen (spec 03, Disclosure)', () => {
     const groups = ['Bees', 'Buildings', 'Front'].map((name) => root.querySelector(`.panel > [aria-label="${name}"]`)!);
     expect(groups.map((g) => g.querySelector('.section-head')?.textContent)).toEqual(['Bees', 'Buildings', 'Front · Holding']);
     expect(groups[0]!.querySelector('.mix')?.getAttribute('aria-label')).toBe('Bees · 12 · workers 12');
-    expect(groups.flatMap((g) => rowReads(g))).toEqual(['Workers · 12 · room on the ground 16', 'Nurses · 0 · room 0 · wanted All', 'Builders · 0 · room 0 · wanted All', 'Soldiers · 0 · room 0 · wanted All', 'Aim · wide · nothing to strike']);
+    expect(groups.flatMap((g) => rowReads(g))).toEqual(['Workers · 12 · 16 places', 'Nurses · 0 · room 0 · wanted All', 'Builders · 0 · room 0 · wanted All', 'Priority · deposits', 'Soldiers · 0 · room 0 · wanted All', 'Aim · wide · nothing to strike']);
     const price = leverReadout(seen()).map((r) => `${fmt(r.price)} honey`);
     const caste = (c: string) => [`Add the ${c} to the training queue`, `Take the ${c} out of the training queue`];
     const wanted = (c: string, name: string) => [`All the ${c} there is room for`, `${name} wanted`, `Want fewer ${c}`, `Want more ${c}`];
@@ -144,6 +144,9 @@ describe('the first screen (spec 03, Disclosure)', () => {
       ...caste('builders'),
       `Raise the Lodge a level, ${price[2]}`,
       ...wanted('builders', 'Builders'),
+      'Deposits',
+      'The front',
+      'Under the buildings',
       ...caste('soldiers'),
       `Raise the Armoury a level, ${price[3]}`,
       ...wanted('soldiers', 'Soldiers'),

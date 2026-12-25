@@ -19,10 +19,11 @@ import { add, D, type Num } from './num';
 import { harvestOrder, harvestRate, hatchRate, strikePerSoldier } from './hive';
 import { practiceOf, workings, type Workings } from './levers';
 import { atWork, castesOf, spareWorkers, trainedOn, wholeBees, type Classes } from './training';
-import { builderPosts, builtUp, warmthOf, wayToFront, type BuilderPost, type Warmth } from './warmth';
+import { builderPosts, builtUp, priorityCells, type BuilderPost } from './builders';
+import { countedOn, type Counted } from './cell-levels';
 import { counting } from './tally';
 import { fallen, frontOf } from './front';
-import { strikePlan, type StrikePlan } from './strike';
+import { sentOver, sighted, type StrikeInput, type StrikePlan } from './strike';
 import { heartOf, type Cell } from './map';
 import { shellOf } from './shells';
 import { scattered } from './beeline';
@@ -38,7 +39,7 @@ import { TRAINED, unlined, type CellLevels, type CellWalls, type GameState } fro
 import { CHANGES_KEPT, type ByCaste, type HandChange } from './hive-state';
 import { shellCells, writeBack, type ShellCell } from './shell-cells';
 import { takenBack } from './her-again';
-import { chilledBy, nearestTo, sendersOf, thinnedBy, wallsCapOn, wokenOn, type Sender } from './demon-rules';
+import { nearestTo, sendersOf, thinnedBy, wallsCapOn, wokenOn, type Sender } from './demon-rules';
 
 const STEP_MS = 1000;
 
@@ -111,47 +112,60 @@ function playMs(state: GameState, ms: number): GameState {
   let thinned: ReadonlySet<string> = new Set();
   let senders: Sender[] = [];
   const keptOn = (key: string): number => wallsKept(orders.keep, wallsCapOn(cap, thinned, key));
-  // What holds until ground changes hands or a cell's level rises: the harvest order, the front, the cells worked, the warmth, and where the builders work.
-  let order = harvestOrder(shell, cells, buildings, harvest, levels, state.combs, woken);
+  // What holds until a cell's level rises: what each cell counts as, and the harvest order.
+  let counted: Counted = countedOn(shell, cells, levels);
+  let order = harvestOrder(shell, cells, buildings, harvest, counted, state.combs, woken);
+  // What holds until ground changes hands: the front, the cells worked, and the cells of the builders' priority.
   let front: string[] = [];
   let worked: ShellCell[] = [];
-  let warm: Warmth = warmthOf(shell, cells, levels, chilledBy(shell, cells));
   let posts: BuilderPost[] = [];
-  let way: ReadonlySet<string> = new Set();
+  let first: ReadonlySet<string> = new Set();
   let hatch = 0;
   // The cells worked by key, kept with the ground; the strike, kept until the ground or the soldiers change.
   let onKey = new Map<string, ShellCell>();
   let plan: StrikePlan | null = null;
   let planned = -1;
-  const aimed = (soldiers: number): StrikePlan =>
-    strikePlan(shell, cells, soldiers, {
-      warmth: warm,
-      aim: orders.aim,
-      beeline: scattered(state) ? null : (beeline?.cells ?? null),
-      each: strikePerSoldier(state, works),
-      recovery: (k) => onKey.get(k)!.recovery,
-      hold: (k) => onKey.get(k)!.hold,
-    });
+  // What the strike reads but the soldiers, kept until the ground or a level changes.
+  let sight: { input: StrikeInput; order: ReturnType<typeof sighted> } | null = null;
+  const aimed = (soldiers: number): StrikePlan => {
+    if (sight === null) {
+      const input: StrikeInput = {
+        counted,
+        aim: orders.aim,
+        beeline: scattered(state) ? null : (beeline?.cells ?? null),
+        each: strikePerSoldier(state, works),
+        recovery: (k) => onKey.get(k)!.recovery,
+        hold: (k) => onKey.get(k)!.hold,
+      };
+      sight = { input, order: sighted(shell, cells, input) };
+    }
+    return sentOver(sight.order, soldiers, sight.input);
+  };
   // What the castes do, read again when a bee is trained or a building changes how it works.
   const cast = (): void => {
     const at = atWork(classes.trained, works);
     hatch = hatchRate(at.nurses * works.nursery.each, state.queen, state.vows, hatching);
-    posts = builderPosts(shell, cells, levels, way, Array.from({ length: at.builders }, () => works.lodge.each));
+    posts = builderPosts(shell, cells, levels, first, at.builders, works.lodge.each);
     if (planned !== at.soldiers) plan = null;
     planned = at.soldiers;
   };
+  // What a cell's level changes: how the buildings work, the harvest, and where the builders go.
+  const relevel = (): void => {
+    works = read();
+    counted = countedOn(shell, cells, levels);
+    order = harvestOrder(shell, cells, buildings, harvest, counted, state.combs, woken);
+    plan = null;
+    sight = null;
+    workers = -1;
+    cast();
+  };
   const survey = (): void => {
     woken = wokenOn(shell, cells, woken);
-    works = read();
-    order = harvestOrder(shell, cells, buildings, harvest, levels, state.combs, woken);
     front = frontOf(shell, cells);
     worked = shellCells(shell, cells, front, state.vows, expansion);
-    warm = warmthOf(shell, cells, levels, chilledBy(shell, cells));
-    way = wayToFront(shell, cells, warm, front);
-    cast();
+    first = priorityCells(shell, cells, buildings, orders.priority);
     onKey = new Map(worked.map((c) => [c.key, c]));
-    plan = null;
-    workers = -1;
+    relevel();
     if (table === null) return;
     alarm = alarmOf(shell, cells, state.vows, began);
     edge = struckable(shell, cells);
@@ -188,10 +202,8 @@ function playMs(state: GameState, ms: number): GameState {
     levels = up.levels;
     t.levels += up.risen;
     classes = now;
-    if (up.rose) {
-      writeBack(cells, worked);
-      survey();
-    } else if (joined) cast();
+    if (up.risen > 0) relevel();
+    else if (joined) cast();
     // 3. Strike across the edges, and take.
     const taken = new Set<string>();
     for (const { key, strike } of struck.front) {
@@ -241,7 +253,7 @@ function playMs(state: GameState, ms: number): GameState {
     // 5. Wax: the layers lay it, then the hive raises the scaffolds the honey covers.
     if (table !== null) {
       const before = walls;
-      walls = laid(walls, laying, cells, warm, perLayer);
+      walls = laid(walls, laying, cells, counted, perLayer);
       t.waxLaid += waxGained(before, walls, laying);
       const raised = scaffolded(table, byWax(), walls, keptOn, honey, alarm);
       walls = raised.walls;
@@ -266,9 +278,9 @@ function playMs(state: GameState, ms: number): GameState {
           continue;
         }
         t.lostTo = { ...t.lostTo, [key]: (t.lostTo[key] ?? 0) + 1 };
-        // Too little wax: hers again at part of its full hold, its walls gone; it keeps its level, and a building on it stops.
+        // Too little wax: hers again at part of its full hold, its walls gone and half its levels, and a building on it stops.
         writeBack(cells, worked);
-        ({ walls, buildingsLost } = takenBack(shell, cells, key, table.back, walls, buildings, buildingsLost));
+        ({ walls, levels, buildingsLost } = takenBack(shell, cells, key, table.back, { walls, levels, buildingsLost }, buildings));
         lost = played;
         cellsLost++;
         changes.push({ step: played, won: false, cell: key });

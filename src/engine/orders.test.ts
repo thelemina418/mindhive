@@ -36,13 +36,12 @@ describe('the aim’s readout (spec 04, Orders)', () => {
 
   it('names the depth of the first cell struck in the aim’s order', () => {
     expect(read(army(crafted({}, 12, 'propylaia'), 4))).toBe('Aim · wide · striking depth 2');
-    // Propylaia held to her door, 3,0, by hand: 4 soldiers across the one edge into her Malphas door cell 4,0 (depth 4).
-    // Cold, 4 × 1.08 × 0.343 can't beat the 3.75 it recovers: nothing is struck.
-    const door = alsoHeld(army(crafted({}, 100, 'propylaia'), 4), '2,-2', '3,-2', '2,-1', '2,0', '1,1', '0,2', '1,2', '3,0');
+    // Propylaia held to her door, 3,0, by hand: 3 soldiers across the one edge into her Malphas door cell 4,0 (depth 4).
+    // 3 × 1.08 can't beat the 3.75 it recovers: nothing is struck.
+    const door = alsoHeld(army(crafted({}, 100, 'propylaia'), 3), '2,-2', '3,-2', '2,-1', '2,0', '1,1', '0,2', '1,2', '3,0');
     expect(read(door)).toBe('Aim · wide · nothing to strike');
-    // Built up to level 3 on the way, with an armoury at level 3, they beat it.
-    const warm = { ...raised(door, { armoury: 2 }), levels: Object.fromEntries(['1,0', '2,0', '3,0'].map((k) => [k, { level: 3, work: 0 }])) };
-    expect(read(warm)).toBe('Aim · wide · striking depth 4');
+    // With an armoury at level 3 they beat it.
+    expect(read(raised(door, { armoury: 2 }))).toBe('Aim · wide · striking depth 4');
   });
 
   it('says so when nothing is struck: a new game has no soldiers', () => {

@@ -7,7 +7,7 @@
  * return report's start, the Grimoire and the buildings, which a type alone does
  * not check.
  */
-import { AIMS, BUILDING_KINDS, CONCEPTS, FLAGGED, groundOf, HEART, initialState, isPlanet, isSheet, isShellId, isVowId, layOut, NO_TALLY, QUEEN_POWERS, shellById, TOP_LEVEL, TRAINED, TUNING, wholeBees, type GameState } from '../engine/engine';
+import { AIMS, BUILDING_KINDS, CONCEPTS, FLAGGED, groundOf, HEART, initialState, isPlanet, isSheet, isShellId, isVowId, layOut, NO_TALLY, PRIORITIES, QUEEN_POWERS, shellById, TRAINED, TUNING, wholeBees, type GameState } from '../engine/engine';
 import { isNum } from '../engine/num';
 
 export type Plain = Record<string, unknown>;
@@ -174,7 +174,7 @@ const beelineFits = (beeline: unknown, cells: Readonly<Record<string, unknown>>)
 /** Whether `x` is what is wanted of a caste, or the walls kept: all there is room for, or a whole number. */
 const isWant = (x: unknown): boolean => x === 'all' || isCount(x);
 
-/** Whether `orders` are the orders: what is wanted of each caste, a training queue of castes none twice, an aim, a beeline (`beelineFits`) or none, and the walls kept. */
+/** Whether `orders` are the orders: what is wanted of each caste, a training queue of castes none twice, an aim, a beeline (`beelineFits`) or none, the builders' priority, and the walls kept. */
 const ordersFit = (orders: unknown, cells: Readonly<Record<string, unknown>>): boolean =>
   isPlain(orders) &&
   isPlain(orders.wants) &&
@@ -184,6 +184,7 @@ const ordersFit = (orders: unknown, cells: Readonly<Record<string, unknown>>): b
   new Set(orders.queue).size === orders.queue.length &&
   (AIMS as readonly unknown[]).includes(orders.aim) &&
   (orders.beeline === null || beelineFits(orders.beeline, cells)) &&
+  (PRIORITIES as readonly unknown[]).includes(orders.priority) &&
   isWant(orders.keep);
 
 /** Whether `walls` are each a held cell of `cells` with wax from 0 to what its scaffolds hold and a whole count of scaffolds. */
@@ -204,10 +205,10 @@ const husksFit = (husks: unknown, cells: Readonly<Record<string, unknown>>): boo
   isPlain(husks.demons) &&
   Object.entries(husks.demons).every(([k, n]) => Object.hasOwn(cells, k) && typeof n === 'number' && Number.isFinite(n));
 
-/** Whether `levels` are each a cell of `cells` at a whole level up to the top, with the work done toward its next. */
+/** Whether `levels` are each a cell of `cells` at a whole level, with the work done toward its next. */
 const levelsFit = (levels: unknown, cells: Readonly<Record<string, unknown>>): boolean =>
   isPlain(levels) &&
-  Object.entries(levels).every(([key, l]) => isPlain(cells[key]) && isPlain(l) && isCount(l.level) && (l.level as number) <= TOP_LEVEL && typeof l.work === 'number' && l.work >= 0);
+  Object.entries(levels).every(([key, l]) => isPlain(cells[key]) && isPlain(l) && isCount(l.level) && typeof l.work === 'number' && Number.isFinite(l.work) && l.work >= 0);
 
 /** Whether `counts` is a whole count for each trained caste. */
 const byCasteFits = (counts: unknown): boolean => isPlain(counts) && TRAINED.every((c) => isCount(counts[c]));

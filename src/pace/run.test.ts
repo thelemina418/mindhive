@@ -12,13 +12,13 @@ import { couldAfford, FALLS, MILESTONES, runPace } from './run';
 const MIN = 60 * 1000;
 
 /**
- * A new game on Propylaia with the honey for its first eight levels and 40
- * bees, set by hand: a hive that takes ground and deposits within the run.
+ * A new game on Propylaia with 20 bees, set by hand: a hive that takes
+ * ground and deposits within the run, and is still at it after an hour.
  * Its runs stop at her fall, before the swarm lays out Lilith afresh.
  */
 const grown = (): GameState => {
   const s = initialState(0);
-  return { ...s, honey: D(4 * 120 + 4 * 420), hive: { ...s.hive, ...broodOf(40) } };
+  return { ...s, hive: { ...s.hive, ...broodOf(20) } };
 };
 
 describe('the plain player plays the cadence (spec 03, Pace runner)', () => {

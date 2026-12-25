@@ -2,7 +2,7 @@
  * Demons (spec 02, Demons; GLOSSARY.md, Demon): cells of hers with something
  * of their own, standing on her formation's demon sites, the first few of
  * which the first Aeon fills. A demon acts while its cell is hers: Malphas
- * holds harder (in `fullShellHold`), Bael lets fewer soldiers strike across
+ * holds harder (in `fullShellHold`), Bael leaves fewer soldiers places at
  * each edge into it, Buer quickens the recovery of her cells beside it.
  * Pure.
  */
@@ -36,8 +36,8 @@ export function demonsOf(shell: Shell): Readonly<Record<string, DemonKind>> {
 /** The demon standing on `key` in `cells`: her formation's, while the cell is hers; null otherwise. */
 export const demonAt = (shell: Shell, cells: Cells, key: string): DemonKind | null => (cells[key]?.side === 'shell' ? (demonsOf(shell)[key] ?? null) : null);
 
-/** How many soldiers may strike across each edge into her cell `key`: `demons.bael` into a Bael, else `castes.perEdge`. */
-export const edgeCap = (shell: Shell, cells: Cells, key: string): number => (demonAt(shell, cells, key) === 'bael' ? TUNING.demons.bael : TUNING.castes.perEdge);
+/** How many soldiers strike in full across each edge into her cell `key`: `demons.bael` into a Bael, else `places.soldiers`. The rest there crowd. */
+export const edgePlaces = (shell: Shell, cells: Cells, key: string): number => (demonAt(shell, cells, key) === 'bael' ? TUNING.demons.bael : TUNING.places.soldiers);
 
 /** What a Buer beside her cell `key` makes of its recovery: × `demons.buer` while one stands beside it, else × 1. Two don't stack, and it never mends itself. */
 export const buerOf = (shell: Shell, cells: Cells, key: string): number => (neighbours(shell, key).some((n) => demonAt(shell, cells, n) === 'buer') ? TUNING.demons.buer : 1);

@@ -16,9 +16,9 @@ describe('the Grimoire’s entries (spec 03, Grimoire)', () => {
     expect(grimoireEntries(fresh)).toEqual([
       { concept: 'Opening', seen: true },
       { concept: 'Heart', seen: false },
-      // A cell's level and the warmth written on the front are on the first map (#371).
+      // A cell's level and its places are on the first map (#371).
       { concept: 'Cell', seen: false },
-      { concept: 'Warmth', seen: false },
+      { concept: 'Places', seen: false },
       { concept: 'Bee', seen: false },
       { concept: 'Caste', seen: false },
       { concept: 'Order', seen: false },
@@ -45,7 +45,7 @@ describe('the Grimoire’s entries (spec 03, Grimoire)', () => {
     const read = acted(fresh, { type: 'readEntry', concept: 'Heart', at: 0 });
     expect(grimoireEntries(read).find((e) => e.concept === 'Heart')!.seen).toBe(true);
     expect(hasUnseen(read)).toBe(true);
-    const all = acted(read, ...(['Cell', 'Warmth', 'Bee', 'Caste', 'Order', 'Aim', 'Front', 'Honey', 'Building', 'Training', 'Training queue', 'Nursery', 'Lodge', 'Armoury', 'Shell', 'Demon', 'Propylaia'] as const).map((concept) => ({ type: 'readEntry' as const, concept, at: 0 })));
+    const all = acted(read, ...(['Cell', 'Places', 'Bee', 'Caste', 'Order', 'Aim', 'Front', 'Honey', 'Building', 'Training', 'Training queue', 'Nursery', 'Lodge', 'Armoury', 'Shell', 'Demon', 'Propylaia'] as const).map((concept) => ({ type: 'readEntry' as const, concept, at: 0 })));
     expect(hasUnseen(all)).toBe(false);
   });
 
@@ -116,7 +116,8 @@ describe('the Grimoire’s entries (spec 03, Grimoire)', () => {
     expect(shows).toBe(10);
     expect(listedAt).toBe(shows);
     // The cell the aim points at brought down to a hold of 0.01 by hand: the soldiers take it outright in the next second, the front reads Advancing, and Stall stays listed.
-    const stalled = advanceTo(acted(advanceTo(army(initialState(0, 'lilith'), 4), 0), { type: 'beginFocus', habit: null, minutes: null, at: 0 }), 12 * MIN);
+    // One soldier, and no more wanted: it beats no cell of hers, so nothing changes hands till then.
+    const stalled = advanceTo(acted(advanceTo(army(initialState(0, 'lilith'), 1), 0), { type: 'setWant', caste: 'soldiers', want: 1, at: 0 }, { type: 'beginFocus', habit: null, minutes: null, at: 0 }), 12 * MIN);
     const key = strikePlanOf(stalled).lead;
     const weak = { ...stalled, map: { ...stalled.map, cells: { ...stalled.map.cells, [key!]: { ...stalled.map.cells[key!]!, hold: D(0.01) } } } };
     const gained = advanceTo(weak, 12 * MIN + 1000);
@@ -140,8 +141,8 @@ describe('the Grimoire’s entries (spec 03, Grimoire)', () => {
   it('keeps the entries in the Grimoire’s order', () => {
     // Lilith's court with an armoury's soldiers and a nursery's nurses, and her ×4 deposit 1,2 a step from the hive, struck down to a hold of 1: a session takes it, and a breather is taken after.
     const start = trained(army(crafted({ '1,1': { side: 'hive' }, '1,2': { hold: D(1) } }), 4), { nurses: 2 });
-    const begun = acted(advanceTo(start, 0), { type: 'createHabit', name: 'Writing', planet: 'Moon', at: 0 }, { type: 'setBeeline', beeline: ['1,2'], at: 0 }, { type: 'beginFocus', habit: 'h1', minutes: 180, at: 0 });
-    const ended = acted(advanceTo(advanceTo(begun, 1000), 180 * MIN), { type: 'dismiss', at: 180 * MIN }, { type: 'takeBreather', at: 180 * MIN });
-    expect(listed(ended)).toEqual(['Opening', 'Heart', 'Cell', 'Warmth', 'Bee', 'Caste', 'Order', 'Aim', 'Beeline', 'Front', 'Deposit', 'Honey', 'Building', 'Training', 'Training queue', 'Nursery', 'Lodge', 'Armoury', 'Comb', 'Nurse', 'Free level', 'Wax', 'Husk', 'Shell', 'Demon', 'Propylaia', 'Lilith', 'Reliquary', 'Focus session', 'Breather', 'Habit', 'Planet level']);
+    const begun = acted(advanceTo(start, 0), { type: 'createHabit', name: 'Writing', planet: 'Moon', at: 0 }, { type: 'setBeeline', beeline: ['1,2'], at: 0 }, { type: 'beginFocus', habit: 'h1', minutes: 60, at: 0 });
+    const ended = acted(advanceTo(advanceTo(begun, 1000), 60 * MIN), { type: 'endFocus', at: 60 * MIN }, { type: 'dismiss', at: 60 * MIN }, { type: 'takeBreather', at: 60 * MIN });
+    expect(listed(ended)).toEqual(['Opening', 'Heart', 'Cell', 'Places', 'Bee', 'Caste', 'Order', 'Aim', 'Beeline', 'Front', 'Deposit', 'Honey', 'Building', 'Training', 'Training queue', 'Nursery', 'Lodge', 'Armoury', 'Comb', 'Nurse', 'Free level', 'Wax', 'Husk', 'Shell', 'Demon', 'Propylaia', 'Lilith', 'Reliquary', 'Focus session', 'Breather', 'Habit', 'Planet level']);
   });
 });

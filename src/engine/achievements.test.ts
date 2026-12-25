@@ -203,8 +203,8 @@ describe('the built save’s deeds award their achievements (spec 08, The achiev
     const plain = habited();
     const examen = carrying({ swarms: 1 });
     expect(huskPace({ ...examen, session: { ...examen.session, mode: 'breather' } })).toBeCloseTo(1 / 1.05);
-    // A held ×4 deposit beside the Heart's ring, with bees for every post.
-    const ground = crafted({ '2,0': { side: 'hive', yield: 4, hold: D(100) } }, 400);
+    // A held ×4 deposit beside the Heart's ring, with bees for every place and none past them: a crowd would lean to the deposit as it grows richer.
+    const ground = crafted({ '2,0': { side: 'hive', yield: 4, hold: D(100) } }, 20);
     const opus = carrying({ stonesMade: 1 }, ground);
     expect(cellHoneyRate(opus, '2,0').toNumber() / cellHoneyRate(ground, '2,0').toNumber()).toBeCloseTo(1.05);
     expect(cellHoneyRate(opus, HEART).toNumber()).toBeCloseTo(cellHoneyRate(ground, HEART).toNumber());

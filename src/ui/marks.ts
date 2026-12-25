@@ -1,7 +1,6 @@
 /**
  * The bees on the map (spec 02, Drawing it, Bees; ADR 0025): each post's
- * bees counted out like change, per caste, in hundreds, tens and ones, a
- * mark each. Where they stand in their cell is
+ * bees counted out like change, per caste, a mark each, the largest first. Where they stand in their cell is
  * `stacks.ts`'s: soldiers in a line along each edge they strike across, the
  * rest in the cell's middle.
  * A mark keeps its identity from frame to frame: a
@@ -15,7 +14,7 @@ import { axialOf, buildingOn, hexDistance as distance, HEART, heartOf, neighbour
 import { centre } from './geometry';
 import { CASTES, NO_BEES, stack, type Aims, type Caste, type Line, type Point, type Tier, type Want } from './stacks';
 
-export { CASTES, FLOOR, NO_BEES, PITCH, stack, TIERS, type Aims, type Caste, type Line, type Tier } from './stacks';
+export { CASTES, FLOOR, NO_BEES, pitchOf, stack, tierAt, type Aims, type Caste, type Line, type Tier } from './stacks';
 
 /** One mark: its identity, caste and tier, its post, the cell it last stood on, the cells still to cross and how far it is toward the next (0–1), its place in its post's stack, where it stands now from its cell's centre, easing toward that place, the way a dart faces, in degrees clockwise from east, the size its post's stack is drawn at (1, or less in a crowded cell), and her cell it strikes at from a line (null anywhere else). */
 export interface Mark {
@@ -42,12 +41,12 @@ export interface Swarm {
   readonly marks: readonly Mark[];
 }
 
-/** Each post's whole bees per caste; the workers waiting at the Heart and those laying wax count as its workers. */
+/** Each post's whole bees per caste; those laying wax count as its workers. */
 export function counts(state: GameState): Map<string, Record<Caste, number>> {
   const out = new Map<string, Record<Caste, number>>();
   const all: Record<string, Partial<Record<Caste, number>>> = {};
   for (const [key, p] of Object.entries(posts(state))) {
-    all[key] = { worker: Math.floor(p.workers + p.layers + p.waiting), builder: Math.floor(p.builders), soldier: Math.floor(p.soldiers), nurse: Math.floor(p.nurses) };
+    all[key] = { worker: Math.floor(p.workers + p.layers), builder: Math.floor(p.builders), soldier: Math.floor(p.soldiers), nurse: Math.floor(p.nurses) };
   }
   for (const key of Object.keys(all).sort()) out.set(key, { ...NO_BEES, ...all[key] });
   return out;

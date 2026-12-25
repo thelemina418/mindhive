@@ -13,7 +13,7 @@ export function timer(seconds: number): string {
 const LONGEST_CLOCK = 100 * 60;
 
 /**
- * The time left in a falling cell, as the map writes it in the cell (DESIGN.md, The Four Numbers Rule): `M:SS`
+ * The time left in a falling cell, as the map writes it in the cell (DESIGN.md, The Three Numbers Rule): `M:SS`
  * under 100 minutes, and from there whole hours, rounded (`12h`), so the
  * number keeps to its place in the cell however slowly a cell falls.
  */

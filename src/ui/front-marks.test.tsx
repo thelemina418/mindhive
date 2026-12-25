@@ -34,15 +34,15 @@ function draw(state: GameState) {
 /** `state` with that many bees, so many of them soldiers of its armoury. */
 const withBrood = (state: GameState, bees: number, soldiers: number): GameState => trained({ ...state, hive: { ...state.hive, ...broodOf(bees) } }, { soldiers });
 const edge = (root: Element, from: string, to: string) => root.querySelector<SVGGElement>(`svg.map [data-edge="${from}>${to}"]`);
-const read = (el: Element | null) => el && [el.textContent, el.getAttribute('data-soldiers'), el.getAttribute('data-may')];
+const read = (el: Element | null) => el && [el.textContent, el.getAttribute('data-soldiers'), el.getAttribute('data-places')];
 
 afterEach(() => {
   document.body.innerHTML = '';
 });
 
 describe('the strike on the map (#341, #367)', () => {
-  it('writes the soldiers striking across an edge against how many may, only on an edge struck across and not full', () => {
-    // 15 bees, 6 soldiers: 4 fill the edge from 0,1 into 1,1, and 2 of the 4 that may strike across the edge from 1,0.
+  it('writes the soldiers striking across an edge against its places, only on an edge struck across and not full', () => {
+    // 15 bees, 6 soldiers: 4 fill the edge from 0,1 into 1,1, and 2 of the 4 places of the edge from 1,0.
     const root = draw(withBrood(initialState(3), 15, 6));
     expect(read(edge(root, '1,0', '1,1'))).toEqual(['2/4', '2', '4']);
     // On a disc of the sheet, across the edge.
@@ -55,7 +55,7 @@ describe('the strike on the map (#341, #367)', () => {
   });
 
   it('writes no count once every edge struck across is full', () => {
-    // 100 bees, 28 of them soldiers: the front's room.
+    // 100 bees, 28 of them soldiers: the front's places.
     const root = draw(withBrood(initialState(3), 100, 28));
     expect(root.querySelectorAll('svg.map [data-edge]')).toHaveLength(0);
   });

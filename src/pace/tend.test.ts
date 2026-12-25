@@ -38,9 +38,9 @@ describe('the plain player’s combs (spec 04, Combs)', () => {
   /** Lilith (seed 5) in tending with ×4 deposits at 1,-1 and 0,1, a ×8 at 1,0, and `brood` bees: no honey, so nothing else is bought. */
   const deposits = (brood: number, cells: Parameters<typeof crafted>[0] = { '1,-1': { yield: 4 }, '0,1': { yield: 4 }, '1,0': { yield: 8 } }): GameState => ({ ...advanceTo(crafted(cells, brood), 0), honey: D(0) });
 
-  it('picks the held deposit with the highest yield, then the warmest, ties by key', () => {
+  it('picks the held deposit with the highest yield, then the highest level, ties by key', () => {
     expect(combFor(deposits(100))).toBe('1,0');
-    // Two ×4 deposits beside the Heart are as warm: by key.
+    // Two ×4 deposits beside the Heart are at the same level: by key.
     expect(combFor(deposits(100, { '1,-1': { yield: 4 }, '0,1': { yield: 4 } }))).toBe('0,1');
     // None held: none.
     expect(combFor(deposits(100, {}))).toBeNull();

@@ -12,6 +12,7 @@ import { showsCarried } from './carried';
 import { showsBeganAgain } from './began-again';
 import { mayRead } from './grimoire';
 import { mayAim } from './orders';
+import { mayPrioritise } from './builders';
 import { mayQueue, mayWant } from './training';
 import { mayBeeline } from './beeline';
 import { mayMove, mayRaise } from './buildings';
@@ -88,6 +89,7 @@ const RULES: { readonly [T in Action['type']]: Rule<T> } = {
   readEntry: { waits: ANY, legal: (s, a) => mayRead(s, a.concept) },
   setWant: { waits: TENDING, legal: (s, a) => mayWant(s, a.caste, a.want) },
   setQueue: { waits: TENDING, legal: (s, a) => mayQueue(s, a.queue) },
+  setPriority: { waits: TENDING, legal: (s, a) => mayPrioritise(s, a.priority) },
   setAim: { waits: TENDING, legal: (s, a) => mayAim(s, a.aim) },
   setBeeline: { waits: TENDING, legal: (s, a) => mayBeeline(s, a.beeline) },
   // In tending only: no building rises during a session.

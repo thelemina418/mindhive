@@ -7,6 +7,7 @@
  */
 import { thrownBy, type Woken } from './demon-rules';
 import { habitById } from './habit-lookups';
+import { countedOn } from './cell-levels';
 import { levelOf } from './levels';
 import type { Cell } from './map';
 import { mul, pow, type Num } from './num';
@@ -77,6 +78,7 @@ const roomAt = (level: number, free: number): number => (level < 1 ? 0 : Math.fl
 /** Each of `buildings` as it works on `ground`, given the player's practice. */
 export function workings(ground: Standing, buildings: Buildings, practice: Practice): Workings {
   const thrown = thrownBy(ground.shell, ground.cells, buildings, ground.woken);
+  const counted = countedOn(ground.shell, ground.cells, ground.levels);
   const { own: half, train, trainGrowth } = TUNING.levers;
   const of = (kind: BuildingKind): Working => {
     const { level, cell } = buildings[kind];
@@ -94,7 +96,7 @@ export function workings(ground: Standing, buildings: Buildings, practice: Pract
       stands: cell !== null && ground.cells[cell]?.side === 'hive',
       room: kind === 'heart' ? Infinity : roomAt(level, free),
       every: train / trainGrowth ** (acts - 1),
-      each: lever.each * lever.work ** acts * (cell === null ? 1 : lever.under ** (ground.levels[cell]?.level ?? 0)),
+      each: lever.each * lever.work ** acts * (cell === null ? 1 : lever.under ** counted(cell)),
     };
   };
   return Object.fromEntries(BUILDING_KINDS.map((k) => [k, of(k)])) as Workings;

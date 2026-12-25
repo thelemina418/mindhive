@@ -1,7 +1,7 @@
 /*
  * The map's drawing (ADR 0024; DESIGN.md, the map): the
- * sheet's colours and no others. The hive's cells are flat honey (filled
- * inline, paler as warmth falls), its Heart and bees paint; her ground her
+ * sheet's colours and no others. The hive's cells are flat honey, its
+ * Heart and bees paint; her ground her
  * hue, darker with depth (filled inline from sigils.ts, which also sets
  * `--shell` and `--shell-dark`). A mark on honey is `--on-honey`, one on her
  * ground `--on-her`: `--mark` is whichever the cell's side makes it. What
@@ -67,7 +67,7 @@
   stroke-linejoin: round;
 }
 
-/* The four numbers: the only words on the map. Each in the mark colour of its ground, below the middle of its cell. */
+/* The three numbers: the only words on the map. Each in the mark colour of its ground, below the middle of its cell. */
 :is(.map, .map-key) .number {
   fill: var(--mark);
   font-size: 2.75px;
@@ -77,7 +77,7 @@
   pointer-events: none;
 }
 
-/* Soldiers striking against how many may: ink on a disc of the sheet, across the edge. */
+/* Soldiers striking against an edge's places: ink on a disc of the sheet, across the edge. */
 :is(.map, .map-key) .edge circle {
   fill: var(--ground);
 }
@@ -105,7 +105,7 @@
   stroke-linejoin: round;
 }
 
-/* A held cell's level: pips at its foot; the pip of the level being built a ring, filled as far as its work has landed. */
+/* A held cell's level at its foot: a dot, a pill, a hexagon and a ringed one for one, five, ten and fifty; the level being built a ring, filled as far as its work has landed. */
 :is(.map, .map-key) .pip,
 :is(.map, .map-key) .pip-next path {
   fill: var(--mark);
@@ -115,6 +115,12 @@
   fill: none;
   stroke: var(--mark);
   stroke-width: 0.22;
+}
+
+:is(.map, .map-key) .pip-ring {
+  fill: none;
+  stroke: var(--mark);
+  stroke-width: 0.26;
 }
 
 /* The Heart: a ring and a dot, ink on its paint. */

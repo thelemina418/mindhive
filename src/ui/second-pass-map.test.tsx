@@ -12,13 +12,13 @@ import { join } from 'node:path';
 import { render } from 'preact';
 import { signal, type Signal } from '@preact/signals';
 import { App, type View } from './App';
-import { advanceTo, heartOf, shellOf, strikes, TUNING, type Cell, type GameState } from '../engine/engine';
+import { advanceTo, cellWork, heartOf, shellOf, strikes, type Cell, type GameState } from '../engine/engine';
 import { D } from '../engine/num';
 import { acted } from '../engine/cadence.test-helper';
 import { army, crafted, trained } from '../engine/ground.test-helper';
 import { edgeTo, flourish } from './flourish';
 import { NAMED_MS } from './happenings';
-import { Pips } from './mapArt';
+import { LevelMark } from './mapArt';
 import { FlourishMark } from './MapFlourish';
 import { Named, SessionLine } from './SessionLine';
 
@@ -105,11 +105,11 @@ describe('the bees at work move in a slow wave (ADR 0026)', () => {
 });
 
 describe('a level is seen building (ADR 0025)', () => {
-  it('draws the pip of the level being built as a ring filled as far as its work has landed', () => {
+  it('draws the level being built as a ring after those built, filled as far as its work has landed', () => {
     const root = document.createElement('div');
     render(
       <svg>
-        <Pips level={2} next={0.25} />
+        <LevelMark level={2} next={0.25} />
       </svg>,
       root,
     );
@@ -118,18 +118,18 @@ describe('a level is seen building (ADR 0025)', () => {
     expect(next.getAttribute('data-next')).toBe('0.25');
     expect(next.querySelector('circle')).not.toBeNull();
     // A quarter filled: the wedge ends a quarter of the way round, at the ring's right.
-    expect(next.querySelector('path')!.getAttribute('d')).toMatch(/A0\.62 0\.62 0 0 1 0\.62 -?0\.00Z$/);
+    expect(next.querySelector('path')!.getAttribute('d')).toMatch(/A0\.56 0\.56 0 0 1 0\.56 -?0\.00Z$/);
     render(
       <svg>
-        <Pips level={1} next={0} />
+        <LevelMark level={1} next={0} />
       </svg>,
       root,
     );
     expect(root.querySelector('.pip-next path')).toBeNull();
   });
 
-  it('shows it on a cell with work done toward its next level, larger pips beside it, and says so in the cell’s name', () => {
-    const need = TUNING.levels.work[1]!;
+  it('shows it on a cell with work done toward its next level, and says so in the cell’s name', () => {
+    const need = cellWork(1);
     const s: GameState = { ...striking, levels: { '1,0': { level: 1, work: need * 0.4 } } };
     const { root } = draw(s);
     const cell = root.querySelector('svg.map [data-cell="1,0"]')!;
@@ -148,7 +148,7 @@ describe('won and lost (ADR 0025)', () => {
     const took = flourish(first, withCells(focusing, { [hers]: { side: 'hive', hold: D(100) } }), 10);
     const taken = took.running[0]!;
     expect(taken.kind).toBe('taken');
-    // 0,1 and 1,0 are as warm as each other: the strike fills 0,1's edge first, by key.
+    // 0,1 and 1,0 are at the same level: the strike fills 0,1's edge first, by key.
     expect(taken.edge).toBe(edgeTo(hers, '0,1'));
     const lost = flourish(took, focusing, 20).running.find((f) => f.kind === 'retaken')!;
     const heart = heartOf(shellOf(focusing));

@@ -1,11 +1,11 @@
 /**
  * The drawing of what stands on one cell (ADR 0024; `DESIGN.md`,
- * the map), each round the cell's centre: a deposit's drops, a level's pips (the one being built a ring that fills),
+ * the map), each round the cell's centre: a deposit's drops, a cell's level (the one being built a ring that fills),
  * a building's mark with its bars, the hearts, and the
  * bee marks. The contest's marks are `frontArt.tsx`'s. The Grimoire's plate
  * "The map" draws them through the same functions.
  * Every cell keeps the same places: drops at its head, its own mark in the
- * middle, its number below that, pips at its foot.
+ * middle, its number below that, its level at its foot.
  */
 import { type BuildingKind, type Yield } from '../engine/engine';
 import { R } from './geometry';
@@ -31,9 +31,6 @@ export const f2 = (n: number) => n.toFixed(2);
 
 /** Where a cell's number is written, the same on every cell: below its middle. */
 export const NUMBER_Y = 3.7;
-
-/** The hive's honey at `warmth` (0–1): paler as it falls (toward the pale of the marks on her ground), the same on both sheets, so a cool cell never sinks into the dark one. */
-export const honeyAt = (warmth: number): string => `color-mix(in srgb, var(--honey) ${Math.round(40 + 60 * Math.max(0, Math.min(1, warmth)))}%, var(--on-her))`;
 
 /* ---------- A sigil: strokes in a 100-unit box, drawn `size` map units across. ---------- */
 
@@ -87,7 +84,7 @@ const BARS_Y = 1.75;
 /** The most a row of bars spans: past it the bars draw closer and shorter together. */
 const BARS_WIDE = 12.5;
 
-/** A level in bars side by side: a long bar for each five and a short one for each over, as the bees are counted out like change, so a level without end keeps to its cell. A building's or a comb's. Never pips, which are the cell's. */
+/** A level in bars side by side: a long bar for each five and a short one for each over, as the bees are counted out like change, so a level without end keeps to its cell. A building's or a comb's. Never the marks at a cell's foot, which are the cell's own. */
 function Bars({ level }: { level: number }) {
   const bars = [...Array.from({ length: Math.floor(level / 5) }, () => 3.2), ...Array.from({ length: level % 5 }, () => 1.3)];
   const gap = 0.6;
@@ -173,11 +170,25 @@ export function Drops({ yield: y, n = DROPS[y] }: { yield: Yield; n?: number }) 
   );
 }
 
-/* ---------- A held cell's level: one to three pips at its foot, and the pip of the level being built an empty ring that fills as its work lands. ---------- */
+/* ---------- A held cell's level: counted out like change at its foot, a dot for one, a pill for five, a hexagon for ten and a ringed one for fifty, then the level being built, an empty ring that fills as its work lands. ---------- */
 
-const PIP = 0.62;
-const PIP_GAP = 1.95;
-const PIP_Y = 6.25;
+const PIP = 0.56;
+/** The gap between two of a level's marks. */
+const PIP_GAP = 0.44;
+/** How far below a cell's middle its level stands: high enough that the last of its marks is clear of a wall on the cell's lower side. */
+const PIP_Y = 4.7;
+/** The most a level's marks span at the foot of a cell, clear of its walls. */
+const LEVEL_WIDE = 9.8;
+/** The least a level's marks are drawn at before its ones are left out. */
+const LEVEL_FLOOR = 0.74;
+/** A level's marks, largest first: what each stands for and how wide it is. */
+const LEVEL_MARKS = [
+  { worth: 50, wide: 2.9 },
+  { worth: 10, wide: 1.75 },
+  { worth: 5, wide: 2.7 },
+  { worth: 1, wide: 2 * PIP },
+] as const;
+type LevelWorth = (typeof LEVEL_MARKS)[number]['worth'];
 
 /** A pip's ring filled as far as `share` (0–1), clockwise from its top. */
 const filled = (share: number): string => {
@@ -185,29 +196,65 @@ const filled = (share: number): string => {
   return `M0 0V${f2(-PIP)}A${PIP} ${PIP} 0 ${a > Math.PI ? 1 : 0} 1 ${f2(Math.sin(a) * PIP)} ${f2(-Math.cos(a) * PIP)}Z`;
 };
 
-/** `level` pips; with `next` (the share of the next level's work done, 0–1), one more as a ring filled that far. */
-export function Pips({ level, next = null }: { level: number; next?: number | null }) {
-  const n = level + (next === null ? 0 : 1);
-  const x = (i: number) => f2((i - (n - 1) / 2) * PIP_GAP);
+/** `level` in marks, largest first; without its ones when `short`. */
+function changeOf(level: number, short: boolean): { worth: LevelWorth; wide: number }[] {
+  let left = level;
+  return LEVEL_MARKS.filter((m) => !short || m.worth > 1).flatMap((m) => {
+    const n = Math.floor(left / m.worth);
+    left -= n * m.worth;
+    return Array.from({ length: n }, () => m);
+  });
+}
+
+/** One of a level's marks at `x`. */
+function LevelPip({ worth, x }: { worth: LevelWorth; x: number }) {
+  if (worth === 1) return <circle class="pip" cx={f2(x)} r={PIP} />;
+  if (worth === 5) return <rect class="pip five" x={f2(x - 1.35)} y={-PIP} width={2.7} height={2 * PIP} rx={PIP} />;
   return (
     <>
-      {Array.from({ length: level }, (_, i) => (
-        <circle key={i} class="pip" cx={x(i)} cy={PIP_Y} r={PIP} />
-      ))}
-      {next !== null && (
-        <g class="pip-next" data-next={next.toFixed(2)} transform={`translate(${x(level)} ${PIP_Y})`}>
-          <circle r={PIP - 0.11} />
-          {next > 0 && <path d={filled(next)} />}
-        </g>
-      )}
+      <polygon class="pip ten" points={hexAt(x, 0, 1)} />
+      {worth === 50 && <polygon class="pip-ring" points={hexAt(x, 0, 1.55)} />}
     </>
   );
 }
 
-/* ---------- Bee marks: caste by shape; small for one, large for ten; a ring round a small one for five, a broken ring round a large one for fifty, a whole ring for a hundred (#418). ---------- */
+/**
+ * A cell's level at its foot (spec 09, Cells), without end; with `next` (the
+ * share of the next level's work done, 0–1), an empty ring filled that far
+ * after it. A level too wide for its cell is drawn smaller, and one that
+ * would be too small to read leaves out its ones: the Inspector gives it.
+ */
+export function LevelMark({ level, next = null }: { level: number; next?: number | null }) {
+  const ring = next === null ? 0 : 2 * PIP + (level > 0 ? PIP_GAP : 0);
+  const widthOf = (marks: readonly { wide: number }[]) => marks.reduce((w, m) => w + m.wide, 0) + PIP_GAP * Math.max(0, marks.length - 1) + ring;
+  let marks = changeOf(level, false);
+  if (LEVEL_WIDE / widthOf(marks) < LEVEL_FLOOR) marks = changeOf(level, true);
+  const wide = widthOf(marks);
+  const k = Math.min(1, LEVEL_WIDE / Math.max(wide, 0.01));
+  let x = -wide / 2;
+  const placed = marks.map((m) => {
+    const at = x + m.wide / 2;
+    x += m.wide + PIP_GAP;
+    return { worth: m.worth, x: at };
+  });
+  return (
+    <g class="cell-level" transform={`translate(0 ${PIP_Y})${k < 1 ? ` scale(${k.toFixed(3)})` : ''}`}>
+      {placed.map((m, i) => (
+        <LevelPip key={i} {...m} />
+      ))}
+      {next !== null && (
+        <g class="pip-next" data-next={next.toFixed(2)} transform={`translate(${f2(wide / 2 - PIP)} 0)`}>
+          <circle r={PIP - 0.11} />
+          {next > 0 && <path d={filled(next)} />}
+        </g>
+      )}
+    </g>
+  );
+}
 
-const SIZE: Readonly<Record<Tier, number>> = { 1: 0.72, 5: 0.72, 10: 1.25, 50: 1.25, 100: 1.25 };
-/** The ring round a fifty and a hundred, and round a five. */
+/* ---------- Bee marks: caste by shape; small for one, large for ten; a ring round a small one for five; round a large one a ring for a hundred and a bead on it for each nought past that, broken for half of what it would be whole: fifty, five hundred (#418, #476). ---------- */
+
+/** The ring round a fifty and every larger mark, and round a five. */
 const RING = 2.3;
 const RING_FIVE = 1.3;
 /** A caste's figure at size `s`: a worker's is a dot (null). */
@@ -219,16 +266,27 @@ function shape(caste: Caste, s: number): string | null {
   return null;
 }
 
+/** The large mark's ring for `tier`, from fifty: whether it is broken, and the beads on it, one for each nought past a hundred of the whole ring it is or is half of. */
+export function ringOf(tier: Tier): { broken: boolean; beads: number } {
+  const decade = Math.round(Math.log10(tier) * 1e6) / 1e6;
+  const broken = !Number.isInteger(decade);
+  return { broken, beads: Math.max(0, Math.ceil(decade) - 2) };
+}
+
+/** The dashes that draw `n` beads evenly round the ring: each a dash of no length, round by its caps. */
+const beadsOf = (n: number): string => `0 ${((2 * Math.PI * RING) / n).toFixed(3)}`;
+
 /** One mark's figure round the origin; a dart is turned `turn` degrees, to face where it strikes. */
 export function BeeFigure({ caste, tier, turn = 0 }: { caste: Caste; tier: Tier; turn?: number }) {
-  const s = SIZE[tier];
+  const s = tier < 10 ? 0.72 : 1.25;
   const pts = shape(caste, s);
+  const ring = tier < 50 ? null : ringOf(tier);
   return (
     <>
       {pts ? <polygon class="paint" points={pts} transform={caste !== 'soldier' || turn === 0 ? undefined : `rotate(${turn.toFixed(1)})`} /> : <circle class="paint" r={s} />}
       {tier === 5 && <circle class="hundred five" r={RING_FIVE} />}
-      {tier === 50 && <circle class="hundred fifty" r={RING} />}
-      {tier === 100 && <circle class="hundred" r={RING} />}
+      {ring && <circle class={ring.broken ? 'hundred fifty' : 'hundred'} r={RING} />}
+      {ring && ring.beads > 0 && <circle class="beads" data-beads={ring.beads} r={RING} stroke-dasharray={beadsOf(ring.beads)} transform="rotate(-90)" />}
     </>
   );
 }

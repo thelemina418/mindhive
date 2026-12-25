@@ -32,7 +32,7 @@ export async function playLayout(page: Page, speed: number): Promise<Sample[]> {
    */
   const point = async (mode: string) => {
     const cells = [
-      ['the hive’s front', 'svg.map .cell.held:has(.number.warmth)'],
+      ['the hive’s front', 'svg.map .cell.held[data-front]'],
       ['a struck cell', 'svg.map [data-struck]'],
       ['her ground', 'svg.map .cell.shell:not(:has(.traces))'],
     ] as const;

@@ -17,9 +17,9 @@ describe('the front (spec 02, The simulation, step 3)', () => {
 describe('strike, take and recover (spec 02, The tended hive, Each step 3–5)', () => {
   // Propylaia: every cell of hers holds 1,000 and recovers 2.5 a second.
   it('strikes a cell and lets it recover 0.25% of its full hold, in one step', () => {
-    // 8 soldiers of a level 1 armoury, across both edges into 1,1 from cells at warmth 0.7: 8 × 1.08 × 0.7 a second.
+    // 8 soldiers of a level 1 armoury, across both edges into 1,1 from cells at level 0: 8 × 1.08 a second.
     const s = advance(army(crafted({ '1,1': { hold: D(600) } }, 20, 'propylaia'), 8), 1, 'focus');
-    expect(s.map.cells['1,1']!.hold.toNumber()).toBeCloseTo(600 - 8 * STING * 0.7 + 2.5, 9);
+    expect(s.map.cells['1,1']!.hold.toNumber()).toBeCloseTo(600 - 8 * STING + 2.5, 9);
   });
 
   it('recovers her cells up to their full hold and no further', () => {

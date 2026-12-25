@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bees, cellRoom, combLine, combOf, harvestOrderOf, permits, swarm, type GameState } from './engine';
+import { bees, combLine, combOf, harvestOrderOf, permits, swarm, type GameState } from './engine';
 import { acted } from './cadence.test-helper';
 import { crafted } from './ground.test-helper';
 
@@ -10,7 +10,7 @@ const raise = (cell = '1,0') => ({ type: 'raiseComb' as const, cell, at: 0 });
 
 const worth = (s: GameState, key: string): number => harvestOrderOf(s).find((c) => c.key === key)!.worth;
 
-describe('a comb, a deposit’s own build-up (spec 04, Combs)', () => {
+describe('a comb, a deposit’s own build-up (spec 09, Honey)', () => {
   it('every held deposit has one at level 0, which reads its next level’s workers', () => {
     const s = deposit();
     expect(combOf(s, '1,0')).toBe(0);
@@ -23,14 +23,14 @@ describe('a comb, a deposit’s own build-up (spec 04, Combs)', () => {
     expect(combOf(raised, '1,0')).toBe(1);
     expect(bees(raised).total).toBe(bees(s).total - 5);
     expect(raised.honey).toEqual(s.honey);
-    expect(combLine(raised, '1,0')).toBe('Comb · level 1 · honey ×3 · next: 10 workers');
+    expect(combLine(raised, '1,0')).toBe('Comb · level 1 · honey ×1.3 · next: 13 workers');
   });
 
-  it('asks twice the workers of the level before: 5, 10, 20, 40', () => {
+  it('asks ×2.6 the workers of the level before: 5, 13, 34, 88', () => {
     const s = acted(deposit(400), raise(), raise(), raise());
     expect(combOf(s, '1,0')).toBe(3);
-    expect(bees(s).total).toBe(400 - 5 - 10 - 20);
-    expect(combLine(s, '1,0')).toBe('Comb · level 3 · honey ×7 · next: 40 workers');
+    expect(bees(s).total).toBe(400 - 5 - 13 - 34);
+    expect(combLine(s, '1,0')).toBe('Comb · level 3 · honey ×2.2 · next: 88 workers');
   });
 
   it('has no top level', () => {
@@ -39,11 +39,11 @@ describe('a comb, a deposit’s own build-up (spec 04, Combs)', () => {
     expect(permits(s, raise())).toBe(true);
   });
 
-  it('multiplies the deposit’s honey by 1 + 2n and gives its cell 2n more workers’ room', () => {
+  it('multiplies the deposit’s honey by 1.3 a level, and gives its cell no more places', () => {
     const s = deposit(400);
     const two = acted(s, raise(), raise());
-    expect(worth(two, '1,0') / worth(s, '1,0')).toBeCloseTo(5);
-    expect(cellRoom(two, '1,0') - cellRoom(s, '1,0')).toBe(4);
+    expect(worth(two, '1,0') / worth(s, '1,0')).toBeCloseTo(1.3 ** 2);
+    expect(harvestOrderOf(two).find((c) => c.key === '1,0')!.places).toBe(4);
   });
 
   it('is refused off a held deposit, and while the hive has fewer workers than the level asks', () => {

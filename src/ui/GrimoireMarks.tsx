@@ -14,8 +14,8 @@ import { StrikeArrow } from './Arrows';
 import { COUNT_IN, Due, EdgeCount, HuskFlight } from './FrontMarks';
 import { Bite, ChangeRing, Demon, PencilRing, Picked, BeelineEnd, BeelineLine, Reliquary, Traces, Walls } from './frontArt';
 import { MAP_PLATE, type Page } from './grimoireEntries';
-import { BeeFigure, Building, Comb, Drops, fullOn, hex, HiveHeart, honeyAt, NUMBER_Y, Pips, ShellHeart } from './mapArt';
-import { TIERS, type Caste, type Tier } from './marks';
+import { BeeFigure, Building, Comb, Drops, fullOn, hex, HiveHeart, LevelMark, NUMBER_Y, ShellHeart } from './mapArt';
+import { tierAt, type Caste, type Tier } from './marks';
 import { HeartHatching } from './NextBee';
 import { heartFill, lookOf, shellDark, shellFill } from './sigils';
 
@@ -39,8 +39,6 @@ interface CellProps {
   yield?: Yield;
   /** The Heart (painted) on the hive's, her heart (her darkest) on hers. */
   heart?: boolean;
-  /** A held cell's warmth, where the figure shows it paling. */
-  warmth?: number;
   /** Which cell of the figure, from the left. */
   at?: number;
   hue: string;
@@ -48,8 +46,8 @@ interface CellProps {
 }
 
 /** One cell's ground and what is drawn on it, the hive's or hers, as the map lays them. */
-function Cell({ held = false, depth = 0, yield: y = 1, heart = false, warmth, at = 0, hue, children }: CellProps) {
-  const fill = held ? (warmth === undefined ? undefined : honeyAt(warmth)) : heart ? heartFill(hue) : shellFill(hue, depth);
+function Cell({ held = false, depth = 0, yield: y = 1, heart = false, at = 0, hue, children }: CellProps) {
+  const fill = held ? undefined : heart ? heartFill(hue) : shellFill(hue, depth);
   return (
     <g transform={at === 0 ? undefined : `translate(${at * BOX} 0)`}>
       <g class={held ? (heart ? 'ground comb painted' : 'ground comb') : 'ground mass'}>
@@ -92,6 +90,9 @@ const bee = (caste: Caste, tier: Tier = 10, x = 0, y = 0) => (
     <BeeFigure caste={caste} tier={tier} />
   </g>
 );
+
+/** The levels the Cell page draws: one of each mark, and all but the last together. */
+const LEVELS_SHOWN = [3, 7, 12, 60];
 
 /** The levels a kind's page draws its bars at: short ones, a long one, and both. */
 const SHOWN = [3, 5, 12];
@@ -176,37 +177,28 @@ export function marksOf(page: Page, state: GameState): readonly Mark[] {
       return [
         {
           name: 'Level',
-          reads: 'one to three pips at the foot of the cell · none at level 0',
-          cells: 3,
-          draw: [1, 2, 3].map((level, i) => (
+          reads: 'at the foot of the cell, counted like change: a dot for one, a pill for five, a hexagon for ten, a ringed one for fifty · here at 3, 7, 12 and 60',
+          cells: LEVELS_SHOWN.length,
+          draw: LEVELS_SHOWN.map((level, i) => (
             <Cell key={level} held at={i} hue={hue}>
-              <Pips level={level} />
+              <LevelMark level={level} />
             </Cell>
           )),
         },
-        { name: 'A level being built', reads: 'the next pip a ring · filled as the builders’ work lands', draw: <Cell held hue={hue}><Pips level={1} next={0.4} /></Cell> },
-      ];
-    case 'Warmth':
-      return [
-        {
-          name: 'Warmth',
-          reads: 'written on the hive’s cells of the front · the honey pales as it falls',
-          cells: 2,
-          draw: [0.9, 0.35].map((w, i) => (
-            <Cell key={w} held warmth={w} at={i} hue={hue}>
-              <text class="number warmth" y={NUMBER_Y}>
-                {w.toFixed(2)}
-              </text>
-            </Cell>
-          )),
-        },
+        { name: 'A level being built', reads: 'a ring after them · filled as the builders’ work lands', draw: <Cell held hue={hue}><LevelMark level={1} next={0.4} /></Cell> },
       ];
     case 'Bee':
       return [
         {
           name: 'One · five · ten · fifty · a hundred',
           reads: 'small · small, ringed · large · large, a broken ring · large, ringed',
-          draw: <Cell held hue={hue}>{[...TIERS].reverse().map((tier, i) => (i < 3 ? bee('worker', tier, (i - 1) * 4.4, -2.6) : bee('worker', tier, (i - 3.5) * 5.6, 2.8)))}</Cell>,
+          draw: <Cell held hue={hue}>{[0, 1, 2, 3, 4].map(tierAt).map((tier, i) => (i < 3 ? bee('worker', tier, (i - 1) * 4.4, -2.6) : bee('worker', tier, (i - 3.5) * 5.6, 2.8)))}</Cell>,
+        },
+        {
+          name: 'Five hundred · a thousand · ten thousand · a million',
+          reads: 'a bead on the ring for each nought past a hundred · a broken ring is half of the whole one',
+          cells: 2,
+          draw: [[500, 1000], [10_000, 1_000_000]].map((tiers, i) => <Cell key={i} held at={i} hue={hue}>{tiers.map((tier, j) => bee('worker', tier, (j - 0.5) * 6.4, 0))}</Cell>),
         },
       ];
     case 'Caste':
@@ -245,10 +237,10 @@ export function marksOf(page: Page, state: GameState): readonly Mark[] {
           draw: [...pair(hue), <g key="l" class="line">{[-3.6, 0, 3.6].map((y) => bee('soldier', 10, EDGE / 2 - 2.6, y))}</g>],
         },
         {
-          name: 'Soldiers striking / how many may',
-          reads: 'written just inside her cell, behind an edge struck across by fewer than may',
+          name: 'Soldiers striking / the edge’s places',
+          reads: 'written just inside her cell, behind an edge struck across with places free',
           cells: EDGE / BOX + 1,
-          draw: [...pair(hue), <EdgeCount key="e" x={EDGE / 2 + COUNT_IN} y={0} soldiers={2} may={TUNING.castes.perEdge} />],
+          draw: [...pair(hue), <EdgeCount key="e" x={EDGE / 2 + COUNT_IN} y={0} soldiers={2} places={TUNING.places.soldiers} />],
         },
         {
           name: 'Pointed at',

@@ -4,7 +4,7 @@
  * the edges struck over. Imported after map.css; motion is map-motion.css's.
  */
 
-/* The bees: paint with an ink outline, caste by shape; a five, a fifty and a hundred ringed (#418). */
+/* The bees: paint with an ink outline, caste by shape; a five, and every mark from fifty, ringed (#418). */
 :is(.map, .map-key) .bee .paint {
   fill: var(--paint);
   stroke: var(--on-honey);
@@ -27,9 +27,17 @@
   stroke-width: 0.22;
 }
 
-/* A fifty's ring is broken: half a hundred. */
+/* A broken ring is half of the whole one: fifty, five hundred, and on. */
 :is(.map, .map-key) .bee .hundred.fifty {
   stroke-dasharray: 1.2 0.9;
+}
+
+/* A bead on the ring for each nought past a hundred (#476). */
+:is(.map, .map-key) .bee .beads {
+  fill: none;
+  stroke: var(--on-honey);
+  stroke-width: 0.86;
+  stroke-linecap: round;
 }
 
 /* The next bee at the Heart (spec #400; `NextBee.tsx`): a faint fill rising inside its ring as it grows. */

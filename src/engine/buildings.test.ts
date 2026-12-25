@@ -1,6 +1,6 @@
 /** Raising and moving buildings (spec 09, Buildings; Lost ground): the price of a level, where a first level stands, and what a building's cell holds. */
 import { describe, expect, it } from 'vitest';
-import { advance, advanceTo, BUILDING_KINDS, buildingOn, cellHoneyRate, cellRoom, freeCell, groundRoom, HEART, initialState, levelPrice, mayStand, permits, posts, stopped, workingNow, type BuildingKind, type GameState } from './engine';
+import { advance, advanceTo, BUILDING_KINDS, buildingOn, cellHoneyRate, freeCell, groundPlaces, HEART, initialState, levelPrice, mayStand, permits, posts, stopped, workerPlaces, workingNow, type BuildingKind, type GameState } from './engine';
 import { D } from './num';
 import { acted, habited } from './cadence.test-helper';
 import { alsoHeld, army, crafted, LILITH_HEART, raised } from './ground.test-helper';
@@ -98,21 +98,21 @@ describe('a building’s cell', () => {
   it('holds no workers, where the Heart’s own does', () => {
     const plain = crafted({ '1,0': { yield: 1 } }, 400);
     const s = { ...plain, buildings: { ...plain.buildings, lodge: { level: 1, cell: '1,0' } } };
-    expect(cellRoom(s, '1,0')).toBe(0);
+    expect(workerPlaces(s.buildings, '1,0')).toBe(0);
     expect(posts(s)['1,0']?.workers ?? 0).toBe(0);
-    expect(groundRoom(s)).toBe(groundRoom(plain) - 4);
-    expect(posts(s)[HEART]!.workers).toBe(4);
+    expect(groundPlaces(s)).toBe(groundPlaces(plain) - 4);
+    expect(posts(s)[HEART]!.workers).toBeGreaterThan(4);
     expect(buildingOn(s.buildings, '1,0')).toBe('lodge');
     expect(buildingOn(s.buildings, HEART)).toBeNull();
   });
 
-  it('a deposit’s raised comb takes 6 workers at ×3 its yield (spec 04, Combs)', () => {
-    const plain = crafted({ '1,0': { yield: 4 } }, 400);
-    expect(posts(plain)['1,0']?.workers).toBe(4);
+  it('a deposit’s raised comb makes ×1.3 its yield, with no more places (spec 09, Honey)', () => {
+    // 16 workers fill the places of the four cells; the comb takes five more, given up.
+    const plain = crafted({ '1,0': { yield: 4 } }, 21);
     const comb = acted(plain, { type: 'raiseComb', cell: '1,0', at: 0 });
-    expect(posts(comb)['1,0']?.workers).toBe(6);
-    // 6 workers × ×4 × 3 × 0.1 honey/s.
-    expect(cellHoneyRate(comb, '1,0').toNumber()).toBeCloseTo(7.2, 6);
+    expect(posts(comb)['1,0']?.workers).toBe(4);
+    // 4 workers × ×4 × 1.3 × 0.1 honey/s.
+    expect(cellHoneyRate(comb, '1,0').toNumber()).toBeCloseTo(2.08, 6);
   });
 });
 

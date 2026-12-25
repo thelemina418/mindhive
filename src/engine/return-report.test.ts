@@ -44,18 +44,18 @@ describe('the return report (spec 03, The return report)', () => {
     const s = acted(advanceTo(acted(start, { type: 'beginFocus', habit: 'h1', minutes: 60, at: 0 }), 60 * MIN), { type: 'endFocus', at: 60 * MIN });
     expect(returnReport(s)).toEqual([
       { kind: 'header', name: '60 min of focus', value: 'Writing', detail: null },
-      { kind: 'ground', name: 'Ground', value: '4 → 10', detail: '+6 taken' },
-      { kind: 'deposits', name: 'Deposits', value: '+1', detail: '×4' },
-      { kind: 'honey', name: 'Honey', value: '+4\u2009699', detail: 'made' },
+      { kind: 'ground', name: 'Ground', value: '4 → 19', detail: '+15 taken' },
+      { kind: 'deposits', name: 'Deposits', value: '+2', detail: '×4 ×4' },
+      { kind: 'honey', name: 'Honey', value: '+7\u2009562', detail: 'made' },
       // 3,600 s at 0.003 bees/s: 10 more, 12 → 22; the lodge and the armoury fill their room, 5 each, and 2 builders stood already.
       { kind: 'bees', name: 'Bees', value: '+10', detail: '22 · trained 3 builders, 5 soldiers' },
-      { kind: 'levels', name: 'Levels', value: '+22', detail: 'cells built up' },
-      { kind: 'wax', name: 'Wax laid', value: '2\u2009098', detail: null },
-      { kind: 'scaffolds', name: 'Scaffolds', value: '21 raised', detail: '802 honey · 17% of the honey made' },
+      { kind: 'levels', name: 'Levels', value: '+41', detail: 'cells built up' },
+      { kind: 'wax', name: 'Wax laid', value: '3\u2009029', detail: null },
+      { kind: 'scaffolds', name: 'Scaffolds', value: '30 raised', detail: '2\u2009249 honey · 30% of the honey made' },
       // A husk every 240 s and quicker as her alarm rises: each takes about a wall, and every cell has the wax for it.
       { kind: 'husks', name: 'Her husks', value: '15 came', detail: '15 died on the wax' },
       { kind: 'wallsEmptied', name: 'Walls emptied', value: '15', detail: 'by her husks' },
-      { kind: 'heart', name: 'Lilith', value: '14 cells to her heart', detail: 'was 16' },
+      { kind: 'heart', name: 'Lilith', value: '13 cells to her heart', detail: 'was 16' },
       { kind: 'level', name: '☉ Sun', value: 'level 1', detail: null },
       { kind: 'level', name: '☽ Moon', value: 'level 1', detail: null },
       { kind: 'banked', name: 'Breather banked', value: '12 min', detail: null },

@@ -42,7 +42,7 @@ describe('the Buildings group (spec 09, The panel)', () => {
     expect([...group(app).querySelectorAll('.lever')].map((e) => e.getAttribute('data-building'))).toEqual([...BUILDING_KINDS]);
     expect([...group(app).querySelectorAll('.lever .lever-row .name')].map(textOf)).toEqual(['Heart', 'Nursery', 'Lodge', 'Armoury']);
     expect([...group(app).querySelectorAll('.lever-gains .planet')].map(textOf)).toEqual(['☉', '♀', '♃', '♂']);
-    expect(rowReads(group(app)).map((r) => r?.split(' · ')[0])).toEqual(['Workers', 'Nurses', 'Builders', 'Soldiers']);
+    expect(rowReads(group(app)).map((r) => r?.split(' · ')[0])).toEqual(['Workers', 'Nurses', 'Builders', 'Priority', 'Soldiers']);
     // Each building's own map mark, and its caste's.
     for (const kind of BUILDING_KINDS) expect(entry(app, kind).querySelector('.lever-row .mark svg, .lever-row .mark .kind-mark'), kind).not.toBeNull();
   });
@@ -137,10 +137,10 @@ describe('the numbers wanted (spec 09, Bees)', () => {
     expect(app.host.state.value.orders.wants.nurses).toBe('all');
   });
 
-  it('gives the workers no number wanted: they are every bee not trained', () => {
+  it('gives the workers no number wanted: they are every bee not trained, and past the places those crowding are counted', () => {
     const app = playing(working());
     expect(row(app, 'workers').querySelectorAll('button, input')).toHaveLength(0);
-    expect(row(app, 'workers').getAttribute('aria-label')).toMatch(/^Workers · \d+ · room on the ground \d+$/);
+    expect(row(app, 'workers').getAttribute('aria-label')).toMatch(/^Workers · 32 · 4 places · 28 crowding$/);
   });
 
   it('draws a caste with no room, its building not raised, at rest: 0 of 0 and nothing to set', () => {
@@ -206,5 +206,37 @@ describe('the Buildings group in a session, and on lost ground', () => {
     expect(level(app, 'armoury')).toBe('2');
     expect(bees(app.host.state.value).soldiers).toBe(4);
     expect(entry(app, 'nursery').hasAttribute('data-stopped')).toBe(false);
+  });
+});
+
+describe('places and the builders’ priority in the panel (spec 09, Cells)', () => {
+  it('counts the workers against the places on the ground, and past them reads the places apart, beside a full bar', () => {
+    const few = playing(opened());
+    expect(row(few, 'workers').getAttribute('aria-label')).toBe('Workers · 12 · 16 places');
+    expect(textOf(row(few, 'workers').querySelector('.count'))).toBe('12 / 16');
+    expect(row(few, 'workers').querySelector('.places')).toBeNull();
+    const many = playing(working());
+    expect(textOf(row(many, 'workers').querySelector('.count'))).toBe('32');
+    expect(textOf(row(many, 'workers').querySelector('.places'))).toBe('4 places');
+    expect(barOf(row(many, 'workers'))).toMatchObject({ fill: 100 });
+  });
+
+  it('sets which cells the builders raise first by one word of three, under their own row, refused the one set', () => {
+    const app = playing(working());
+    const choice = () => entry(app, 'lodge').querySelector('.choice')!;
+    const pressed = () => [...choice().querySelectorAll('button')].map((b) => [textOf(b), b.getAttribute('aria-pressed')]);
+    expect(choice().getAttribute('aria-label')).toBe('Priority · deposits');
+    expect(pressed()).toEqual([['deposits', 'true'], ['front', 'false'], ['buildings', 'false']]);
+    choice().querySelectorAll('button')[2]!.click();
+    app.pass(16);
+    expect(app.host.state.value.orders.priority).toBe('buildings');
+    expect(choice().getAttribute('aria-label')).toBe('Priority · under the buildings');
+    expect(pressed()).toEqual([['deposits', 'false'], ['front', 'false'], ['buildings', 'true']]);
+  });
+
+  it('reads the priority in a session as the one word set', () => {
+    const app = inFocus(working());
+    const choice = entry(app, 'lodge').querySelector('.choice')!;
+    expect([textOf(choice), choice.getAttribute('aria-label')]).toEqual(['deposits', 'Priority · deposits']);
   });
 });

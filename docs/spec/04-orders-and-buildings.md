@@ -4,7 +4,8 @@
 >
 > - **Still stands**: the aim, combs and the beeline, below. Melissae will follow the aim too.
 > - **Taken out by #475**, built as spec 09's **Buildings** and **Bees**: placement, sites, deployment, building copies and their levels, the build-up order, propolis, the caste mix, and the plain player that used them. What they were is in ADRs 0018, 0019 and 0027, in `docs/build-log.md` (**Rewrite 04** and **The tended hive**) and in this file's history.
-> - **To go with later tickets**: a comb's numbers (#476), the walls to keep (#479).
+> - **Its numbers replaced by #476**: a comb's.
+> - **To go with later tickets**: the walls to keep (#479).
 
 What the player tells the hive to pursue, and what a deposit is worth building up.
 
@@ -13,6 +14,7 @@ What the player tells the hive to pursue, and what a deposit is worth building u
 Set only in tending, acting from the next played second. The swarm keeps them. How many of each caste are wanted, and the training queue, are orders too: spec 09, **Bees**.
 
 - **Aim.** It ranks the front's cells for the soldiers: `wide` takes first the cell they could strike hardest with every edge full, then the shallowest; `deposits` the least, over the shell's deposits, of the distance to one less its yield ÷ 4, then as `wide`; `heart` the cell nearest her heart along the ground, then the hardest struck; `beeline` the beeline's next cell, then as `wide` (**The beeline**).
+- **The builders' priority** (#476). Which of the hive's cells the builders raise first: `Deposits`, `The front` or `Under the buildings` (spec 09, **Cells**). It is `orders.priority`, `deposits` to begin with; `setPriority` waits for tending. Its row stands under the Builders' in the Lodge's entry of the panel.
 - **Walls to keep** *(until #479)*. How many walls the hive keeps on each of its cells of the front (spec 02, Push back): every wall a cell can hold, by a tick box that is on to begin with, or a number the player names when it is off. One number for the whole hive. It is `orders.keep`; `setKeep` waits for tending; a number above what a cell can hold keeps all it can.
 
 ### Guardrails
@@ -38,18 +40,18 @@ Since #474 and until the ladder is re-derived the pins are not met; `docs/build-
 
 ## Combs
 
-Decided by the author on 2026-12-19, in the triage grilling of #406, from the author's playtest: the comb "should be something that just can be built up on any deposit", and raising it might "sacrifice worker bees". Built by #442. Spec 09, **Cells**, gives it other numbers, with #476.
+Decided by the author on 2026-12-19, in the triage grilling of #406, from the author's playtest: the comb "should be something that just can be built up on any deposit", and raising it might "sacrifice worker bees". Built by #442. Spec 09, **Cells**, gave it other numbers, built by #476 and written here.
 
 - **The comb is a deposit's own build-up, not a building.** Every held deposit has a comb, at level 0 until raised. It is never placed, and can't stand off a deposit. It is raised from the deposit's Inspector.
-- **Raised with workers, in tending, at once.** `raiseComb {cell}` gives up that level's workers on the spot: they leave the hive, and the hatching makes up for them in time. No honey. Refused while the hive has fewer workers than the level asks. Level 1 asks 5 workers, each level after twice the last, the same on every shell.
-- **No top level.** Level n gives honey ×(1 + 2n) and +2n workers' room. It multiplies with the deposit's yield.
+- **Raised with workers, in tending, at once.** `raiseComb {cell}` gives up that level's workers on the spot: they leave the hive, and the hatching makes up for them in time. No honey. Refused while the hive has fewer workers than the level asks. Level 1 asks 5 workers, each level after 2.6 times the last, rounded (5, 13, 34, 88), the same on every shell.
+- **No top level.** Each level multiplies the deposit's honey by 1.3, and gives no places. It multiplies with the deposit's yield and the cell's level.
 - **A lost cell keeps its comb's level**; it works again when the hive retakes the cell. A swarm clears every comb.
 - **On the map** the bees go into the comb as it is raised (the `comb` flourish, `MapFlourish.tsx`), and its level reads on its cell in bars, with no top; on a lost cell it is dashed.
-- **The Inspector** of a held deposit reads `Comb · level 2 · honey ×5 · next: 20 workers` and offers `Raise comb` in tending, unavailable when it is refused.
+- **The Inspector** of a held deposit reads `Comb · level 2 · honey ×1.69 · next: 34 workers` and offers `Raise comb` in tending, unavailable when it is refused.
 - **The Goal** reads `Raise a comb on a deposit` while a deposit is held, no comb on a held cell is raised, and no shell has ever fallen.
 - **A comb level raised is not a ground event** (`progression-map.md`, Pacing law).
-- **The state** is `combs`, a record from a deposit's key to its level. `TUNING.comb`: `asks` 5, `dearer` 2, `honey` 2, `room` 2. The workers are taken from the brood at once.
-- **The plain player**, each tending before its honey purchases, picks among every held deposit (highest yield, then the warmest, then by key) and raises one level there if its workers are 4× what the level asks; if that one is too dear it raises none that tending.
+- **The state** is `combs`, a record from a deposit's key to its level. `TUNING.comb`: `asks` 5, `dearer` 2.6, `honey` 1.3. The workers are taken from the brood at once.
+- **The plain player**, each tending before its honey purchases, picks among every held deposit (highest yield, then the highest cell level, then by key) and raises one level there if its workers are 4× what the level asks; if that one is too dear it raises none that tending.
 
 ## The beeline (#452)
 

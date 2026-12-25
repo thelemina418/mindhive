@@ -259,7 +259,14 @@
   }
 }
 
-/* ---------- The Aim row: its mark, its name, and the four choices over the rest. ---------- */
+/* The workers' places once more stand than they hold, in the steps' place, which their row has no use for. */
+.panel .mark-row .places {
+  color: var(--soft);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+/* ---------- A row of choices (the aim, the builders' priority): its mark, its name, and the choices over the rest. ---------- */
 
 .panel .mark-row.aim-row {
   grid-template-columns: var(--mark-place) auto minmax(0, 1fr);

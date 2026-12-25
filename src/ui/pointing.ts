@@ -8,9 +8,11 @@
  * rule the engine plays by:
  *
  *   soldiers     the cells of hers struck now
- *   workers      where workers stand, the Heart with those waiting
+ *   workers      where workers stand
  *   nurses       the nursery's cell
  *   builders     the cells being built up
+ *   priority     the same cells
+ *   priority:<word>  the cells that word would have built up
  *   aim          the cells the aim in effect ranks first (`FIRST`)
  *   aim:<word>   the cells that word would rank first
  *   keep         the hive's cells of the front, whose walls are kept
@@ -21,11 +23,11 @@
  * `rowsOn` are pure.
  */
 import { useSignal, type Signal } from '@preact/signals';
-import { BUILDING_KINDS, buildersNow, hiveFront, leverOf, AIMS, beelineInEffect, shellOf, strikeOrder, strikePlanOf, type BuildingKind, type GameState, type Aim } from '../engine/engine';
+import { BUILDING_KINDS, buildersNow, PRIORITIES, hiveFront, leverOf, AIMS, beelineInEffect, shellOf, strikeOrder, strikePlanOf, type BuildingKind, type GameState, type Aim, type Priority } from '../engine/engine';
 import { counts } from './marks';
 
 /** A row of the tending panel that acts on cells. */
-export type Row = 'soldiers' | 'workers' | 'nurses' | 'builders' | 'aim' | `aim:${Aim}` | 'keep' | `building:${BuildingKind}`;
+export type Row = 'soldiers' | 'workers' | 'nurses' | 'builders' | 'aim' | `aim:${Aim}` | 'priority' | `priority:${Priority}` | 'keep' | `building:${BuildingKind}`;
 
 /** What is pointed at: a cell of the map, a row of the panel, or nothing. */
 export type Pointed = { readonly cell: string } | { readonly row: Row } | null;
@@ -72,6 +74,11 @@ export const FIRST = 3;
 const ranksFirst = (state: GameState, aim: Aim): string[] =>
   strikeOrder(shellOf(state), state.map.cells, { aim, beeline: beelineInEffect(state)?.cells ?? null, levels: state.levels }).slice(0, FIRST);
 
+const isPriority = (word: string): word is Priority => (PRIORITIES as readonly string[]).includes(word);
+
+/** The cells the builders there are would raise under `priority`. */
+const raisesFirst = (state: GameState, priority: Priority): string[] => buildersNow({ ...state, orders: { ...state.orders, priority } }).map((b) => b.key);
+
 const isAim = (word: string): word is Aim => (AIMS as readonly string[]).includes(word);
 
 /** The cell the building `kind` stands on, or none before it is raised. */
@@ -83,6 +90,7 @@ export function cellsOf(state: GameState, row: Row): string[] {
   const found = ((): string[] => {
     if (row.startsWith('building:')) return standing(state, row.slice(9));
     if (row.startsWith('aim:')) return isAim(row.slice(4)) ? ranksFirst(state, row.slice(4) as Aim) : [];
+    if (row.startsWith('priority:')) return isPriority(row.slice(9)) ? raisesFirst(state, row.slice(9) as Priority) : [];
     switch (row) {
       case 'soldiers':
         return strikePlanOf(state)
@@ -93,7 +101,8 @@ export function cellsOf(state: GameState, row: Row): string[] {
       case 'nurses':
         return standing(state, 'nursery');
       case 'builders':
-        return buildersNow(state).map((b) => b.key);
+      case 'priority':
+        return raisesFirst(state, state.orders.priority);
       case 'aim':
         return ranksFirst(state, state.orders.aim);
       case 'keep':
@@ -106,7 +115,7 @@ export function cellsOf(state: GameState, row: Row): string[] {
 }
 
 /** The rows that may act on a cell, an aim's words apart: those are pointed at, and say what each would do. */
-const ROWS: readonly Row[] = [...BUILDING_KINDS.flatMap((kind): Row[] => [`building:${kind}`, leverOf(kind).caste]), 'aim', 'keep'];
+const ROWS: readonly Row[] = [...BUILDING_KINDS.flatMap((kind): Row[] => [`building:${kind}`, leverOf(kind).caste]), 'priority', 'aim', 'keep'];
 
 /** The panel's rows that act on `cell` now, in the panel's order. */
 export const rowsOn = (state: GameState, cell: string): Row[] => (state.map.cells[cell] === undefined ? [] : ROWS.filter((row) => cellsOf(state, row).includes(cell)));

@@ -1,6 +1,6 @@
 /**
  * The Buildings group (spec 09, The panel; ADR 0033), second in the tending
- * panel: one entry a building, in the levers' order, each two rows.
+ * panel: one entry a building, in the levers' order, each two rows and the Lodge three.
  *
  *   Its own row   its map mark, its name, its level (`12 + 3`, the levels
  *                 raised and those its planet gives), its caste's place in
@@ -12,7 +12,12 @@
  *                 bar of its count against its room, its count, and what is
  *                 wanted of it: `All`, or a number behind it, stepped by a
  *                 tick on the bar or by −/+. The workers have no number: they
- *                 are every bee not trained.
+ *                 are every bee not trained, against the ground's places, and
+ *                 past those the places apart, the bar full.
+ *
+ * Under the builders one row more, their priority (spec 09, Cells): which of
+ * the hive's cells they raise first, three choices, the one set filled, as
+ * the aim's are.
  *
  * The place in the queue is one line of steps, the arrow up from out of it to
  * first: up adds the caste at the queue's end, then moves it up; down moves
@@ -24,7 +29,7 @@
  * Focus keeps the panel; #386), and the numbers stay live. An entry names
  * itself to the pointing (`useRows`), so pointing at it rings its cell.
  */
-import { groundRoom, leverReadout, permits, PLANET_SYMBOL, queuedAt, waitsFor, type Action, type Caste, type GameState, type Intent, type LeverReadout, type TrainedCaste, type Want } from '../engine/engine';
+import { groundPlaces, leverReadout, permits, PLANET_SYMBOL, priorityReadout, PRIORITIES, queuedAt, waitsFor, type Action, type Caste, type GameState, type Intent, type LeverReadout, type Priority, type TrainedCaste, type Want } from '../engine/engine';
 import { D, fmt, type Num } from '../engine/num';
 import { HoneyMark, KindMark } from './buildArt';
 import { CasteMark, type Mark } from './CasteMark';
@@ -113,6 +118,7 @@ function Lever({ s, r, send }: { s: GameState; r: LeverReadout; send: (intent: I
         {r.stopped ? 'stopped · she holds its cell' : gains}
       </p>
       {trained === null ? <Workers s={s} r={r} /> : <Trained s={s} r={r} caste={trained} send={send} />}
+      {trained === 'builders' && <PriorityRow s={s} send={send} />}
     </li>
   );
 }
@@ -144,19 +150,58 @@ function Queue({ s, caste, place, send }: { s: GameState; caste: TrainedCaste; p
   );
 }
 
-/** The workers' row: as many as there are, against the room on the ground. */
+/** The workers' row: as many as there are against the ground's places (`6 / 8`); past them the bar is full, and the places stand in the steps' place (`37`, `8 places`). The row's name says how many crowd. */
 function Workers({ s, r }: { s: GameState; r: LeverReadout }) {
-  const room = groundRoom(s);
+  const places = groundPlaces(s);
+  const crowd = Math.max(0, r.bees - places);
+  const n = (x: number) => fmt(D(x));
   return (
     <MarkRow
       row="workers"
-      reads={`Workers · ${r.bees} · room on the ground ${room}`}
+      reads={`Workers · ${n(r.bees)} · ${n(places)} places${crowd > 0 ? ` · ${n(crowd)} crowding` : ''}`}
       mark={<CasteMark mark="worker" />}
       name="Workers"
-      bar={<Bar fill={share(r.bees, room)} tone="workers" />}
-      count={fmt(D(r.bees))}
-      of={`/ ${fmt(D(room))}`}
+      bar={<Bar fill={share(r.bees, places)} tone="workers" />}
+      count={n(r.bees)}
+      of={crowd > 0 ? undefined : `/ ${n(places)}`}
+      steps={crowd > 0 ? <span class="places">{n(places)} places</span> : undefined}
     />
+  );
+}
+
+/** Each priority in a word, on its choice; the readout names it in full. */
+const PRIORITY_WORD: Readonly<Record<Priority, string>> = { deposits: 'deposits', front: 'front', buildings: 'buildings' };
+
+/** The builders' priority: three choices in one row, the one set filled, drawn as the aim's (`Front.tsx`). Pointing at one rings the cells it would have them raise. */
+function PriorityRow({ s, send }: { s: GameState; send: (intent: Intent) => void }) {
+  const ring = useRows();
+  const r = priorityReadout(s);
+  const waits = waitsFor(s, 'setPriority') !== null;
+  const set = s.orders.priority;
+  return (
+    <div class="mark-row aim-row" {...ring('priority')}>
+      <span class="mark">
+        <CasteMark mark="builder" />
+      </span>
+      <span class="name">{r.name}</span>
+      <span class="choice" role="group" aria-label={`${r.name} · ${r.value}`}>
+        {inSession(s) ? (
+          <b class="set" aria-hidden="true">
+            {PRIORITY_WORD[set]}
+          </b>
+        ) : (
+          PRIORITIES.map((priority) => {
+            const intent: Intent = { type: 'setPriority', priority };
+            const words = priorityReadout({ orders: { ...s.orders, priority } }).value;
+            return (
+              <button key={priority} type="button" aria-label={capitalise(words)} aria-pressed={set === priority} disabled={waits} onClick={() => permits(s, intent) === true && send(intent)} {...ring(`priority:${priority}`)}>
+                {PRIORITY_WORD[priority]}
+              </button>
+            );
+          })
+        )}
+      </span>
+    </div>
   );
 }
 
@@ -179,7 +224,7 @@ function Trained({ s, r, caste, send }: { s: GameState; r: LeverReadout; caste: 
   return (
     <MarkRow
       row={caste}
-      reads={`${name} · ${r.bees} · room ${room} · wanted ${words}`}
+      reads={`${name} · ${fmt(D(r.bees))} · room ${fmt(D(room))} · wanted ${words}`}
       mark={<CasteMark mark={CASTE_MARK[caste]} />}
       name={name}
       tag={

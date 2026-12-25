@@ -98,7 +98,7 @@ export interface GameState {
   readonly map: ShellMap;
   /** The hive's life: its brood and the time played but not yet stepped. */
   readonly hive: HiveLife;
-  /** Each cell's level and the work toward its next (spec 02, The tended hive, Levels and warmth): kept beside the map, so the layout stays the deposit roll's. */
+  /** Each cell's level and the work toward its next (spec 09, Cells): kept beside the map, so the layout stays the deposit roll's. */
   readonly levels: CellLevels;
   /** Each held cell's wax walls (spec 02, The tended hive, Push back): kept beside the map, by key. */
   readonly walls: CellWalls;

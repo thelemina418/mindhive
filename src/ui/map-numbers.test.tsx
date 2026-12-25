@@ -1,11 +1,10 @@
 // @vitest-environment happy-dom
 /**
  * The map's words (ADR 0024; `DESIGN.md`, the map; #367):
- * nothing is written over a cell except a number, and four numbers are
- * drawn and no others: warmth on the hive's cells of the front, the time
- * left in a struck cell that is falling, soldiers striking against how many
- * may on an edge that is not full, and the time to her next husk in her
- * heart. Every other reading is a mark, and each cell's accessible name
+ * nothing is written over a cell except a number, and three numbers are
+ * drawn and no others: the time left in a struck cell that is falling,
+ * soldiers striking against the places of an edge that is not full, and the
+ * time to her next husk in her heart. Every other reading is a mark, and each cell's accessible name
  * still says them all.
  */
 import { afterEach, describe, expect, it } from 'vitest';
@@ -33,9 +32,8 @@ function draw(state: GameState) {
   return root;
 }
 
-/** The four numbers, each by its class and the form it is written in. */
+/** The three numbers, each by its class and the form it is written in. */
 const NUMBERS: readonly (readonly [string, RegExp])[] = [
-  ['warmth', /^[01]\.\d\d$/],
   ['falls', /^(\d{1,2}:\d\d|\d+h)$/],
   ['due', /^\d+:\d\d$/],
   ['edge', /^\d+\/\d+$/],
@@ -70,26 +68,26 @@ afterEach(() => {
   document.body.innerHTML = '';
 });
 
-describe('nothing but the four numbers is text on the map (#367)', () => {
-  it('on Propylaia from the first tending: warmth, and the time left where a cell is falling', () => {
+describe('nothing but the three numbers is text on the map (#367)', () => {
+  it('on Propylaia from the first tending: the time left where a cell is falling', () => {
     const drawn = texts(draw(withBrood(initialState(3), 12)));
     expect(drawn.filter((t) => t.startsWith('other'))).toEqual([]);
-    // Three cells of the hive's on the front, one cell falling; Propylaia sends no husks, so her heart carries no time.
-    expect(drawn.sort()).toEqual(['falls', 'warmth', 'warmth', 'warmth']);
+    // One cell falling; Propylaia sends no husks, so her heart carries no time.
+    expect(drawn.sort()).toEqual(['falls']);
   });
 
   it('on Propylaia with an edge not full, and with every edge full', () => {
-    expect(texts(draw(withBrood(initialState(3), 15))).sort()).toEqual(['edge', 'falls', 'warmth', 'warmth', 'warmth']);
+    expect(texts(draw(withBrood(initialState(3), 15))).sort()).toEqual(['edge', 'falls']);
     const pressed = texts(draw(withBrood(initialState(3), 400)));
     expect(pressed.filter((t) => t.startsWith('other'))).toEqual([]);
-    expect(new Set(pressed)).toEqual(new Set(['falls', 'warmth']));
+    expect(new Set(pressed)).toEqual(new Set(['falls']));
   });
 
   it('on Lilith mid-attempt, with walls, a husk in flight, a building, one stopped, and a beeline', () => {
     const root = draw(lilithMidAttempt());
     const drawn = texts(root);
     expect(drawn.filter((t) => t.startsWith('other'))).toEqual([]);
-    expect(new Set(drawn)).toEqual(new Set(['warmth', 'falls', 'due', 'edge']));
+    expect(new Set(drawn)).toEqual(new Set(['falls', 'due', 'edge']));
     expect(drawn.filter((t) => t === 'due')).toHaveLength(1);
     expect(root.querySelector('svg.map .number.due')!.textContent).toBe('0:42');
     // Her next husk's time is told from her heart's time to fall: her hue, and a husk's dart before it (#418).
@@ -112,9 +110,9 @@ describe('nothing but the four numbers is text on the map (#367)', () => {
 describe('the map’s accessible text says what its marks say (#367)', () => {
   const named = (root: Element, key: string) => root.querySelector(`svg.map [data-cell="${key}"]`)!.getAttribute('aria-label');
 
-  it('names a held cell’s level, warmth, walls, husk, building and bees', () => {
+  it('names a held cell’s level, walls, husk, building and bees', () => {
     const root = draw(lilithMidAttempt());
-    expect(named(root, '1,0')).toMatch(/^Cell · the hive’s · depth 1 · level 2 · warmth 0\.93 · 3 of 3 walls/);
+    expect(named(root, '1,0')).toMatch(/^Cell · the hive’s · depth 1 · level 2 · 3 of 3 walls/);
     expect(named(root, '0,1')).toContain('1 of 3 walls, a scaffold filling');
     expect(named(root, '1,-1')).toContain('0 of 3 walls, a scaffold filling · falls to the next husk · a husk flying at it · nursery, level 3');
     expect(named(root, '0,0')).toMatch(/^Heart · depth 0/);
