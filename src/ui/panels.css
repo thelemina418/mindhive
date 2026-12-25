@@ -89,31 +89,15 @@
   list-style: none;
 }
 
-/* A caste's map mark with an ink outline, as the map draws a bee, filled in its caste's own hue (#412), as its bar is: soldiers paint, workers honey, nurses salmon, builders umber, chandlers beeswax yellow. */
+/* A caste's map mark with an ink outline, as the map draws a bee, filled in its planet's hue (`--caste`, mark-rows.css), as its bar is. */
 .caste-mark {
   flex: none;
   width: 0.875rem;
   height: 0.875rem;
-  fill: var(--paint);
+  fill: var(--caste);
   stroke: var(--ink);
   stroke-width: 1.2;
   stroke-linejoin: round;
-}
-
-.caste-mark[data-caste='worker'] {
-  fill: var(--honey);
-}
-
-.caste-mark[data-caste='nurse'] {
-  fill: var(--nurse);
-}
-
-.caste-mark[data-caste='builder'] {
-  fill: var(--builder);
-}
-
-.caste-mark[data-caste='chandler'] {
-  fill: var(--chandler);
 }
 
 /* The controls keep to the right of the row, at one small size. */

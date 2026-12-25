@@ -50,6 +50,11 @@
   color: var(--on-her);
 }
 
+/* A building she has stopped, faint as on the map. */
+.inspector .plate svg.stopped {
+  opacity: 0.55;
+}
+
 /* A planet is no side: its symbol in ink on the sheet, as the planet row draws it. */
 .inspector[data-side='planet'] .plate {
   background: none;

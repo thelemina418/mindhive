@@ -123,7 +123,6 @@ function Deposits({ s, of: y, row, send }: { s: GameState; of: Yield; row: Yield
         {row !== null && <Raise s={s} d={row.best} send={send} />}
       </div>
       <p class="lever-gains">
-        <span class="planet" />
         {row !== null && <Gains d={row.best} />}
       </p>
       {many && open.value && (

@@ -23,7 +23,7 @@
  * tooltip: it does not move to the pointer.
  */
 import type { Signal } from '@preact/signals';
-import { buildingOn, isPlanet, permits, beelineInEffect, shellOf, shortestBeeline, waitsFor, type Action, type BuildingKind, type GameState, type Intent } from '../engine/engine';
+import { buildingOn, isPlanet, permits, beelineInEffect, shellOf, shortestBeeline, stopped, waitsFor, type Action, type BuildingKind, type GameState, type Intent } from '../engine/engine';
 import { mayMoveNow, moveTo } from './carrying';
 import { sender } from './send';
 import { inspection, sideOf } from './inspect';
@@ -95,7 +95,7 @@ export function Inspector({ state: s, cell, dispatch, now, moving }: InspectorPr
   const building = buildingOn(s.buildings, cell);
   const look = lookOf(shellOf(s));
   const side = sideOf(s, cell);
-  const mark: Mark = side === 'shell' ? { side, sigil: look.sigil } : { side };
+  const mark: Mark = building !== null && side !== 'heart' ? { side, building, stopped: stopped(s, building) } : side === 'shell' ? { side, sigil: look.sigil } : { side };
   const actions = tending && (
     <div class="inspector-actions">
       <button type="button" disabled={(!end && beeline.beeline === null) || permits(s, beeline) !== true} onClick={() => send(beeline)}>

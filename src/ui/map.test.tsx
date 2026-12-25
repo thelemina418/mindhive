@@ -305,6 +305,8 @@ describe('the contest (DESIGN.md, the map)', () => {
     const mark = (key: string, kind: string) => cellAt(root, key).querySelector(`[data-building="${kind}"]`)!;
     expect(mark('1,-1', 'nursery').querySelectorAll('[data-bars="12"] line')).toHaveLength(4);
     expect(mark('1,-1', 'nursery').hasAttribute('data-stopped')).toBe(false);
+    // Each is its planet's symbol, one mark whichever way it stands (#497).
+    for (const [key, kind] of [['1,-1', 'nursery'], ['2,0', 'lodge']] as const) expect(mark(key, kind).querySelectorAll(`[data-sign="${kind}"]`), kind).toHaveLength(1);
     // 2,0 is hers: the lodge on it is stopped.
     expect(mark('2,0', 'lodge').hasAttribute('data-stopped')).toBe(true);
     expect(mark('2,0', 'lodge').querySelector('.bars')).toBeNull();

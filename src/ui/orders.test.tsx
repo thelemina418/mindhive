@@ -19,17 +19,17 @@ afterEach(() => {
 });
 
 describe('the Bees and Front groups (spec 04, Orders; ADR 0025, #383)', () => {
-  it('heads Bees with one mix bar: every bee by caste, each segment its caste’s mark and count', () => {
+  it('heads Bees with one mix bar: every bee by caste, each segment its planet’s symbol, the mark of the building that trains it, and its count', () => {
     const { root } = playing(state());
     const mix = root.querySelector('[aria-label="Bees"] .mix')!;
     expect(mix.getAttribute('aria-label')).toBe('Bees · 12 · soldiers 4, workers 7, builders 1');
-    expect([...mix.querySelectorAll('.mix-seg')].map((seg) => [seg.getAttribute('data-caste'), seg.textContent, seg.querySelector('.caste-mark')?.getAttribute('data-caste'), (seg as HTMLElement).style.flexGrow])).toEqual([
-      ['soldiers', '4', 'soldier', '4'],
-      ['workers', '7', 'worker', '7'],
-      ['builders', '1', 'builder', '1'],
+    expect([...mix.querySelectorAll('.mix-seg')].map((seg) => [seg.getAttribute('data-caste'), seg.textContent, seg.querySelector('[data-sign]')?.getAttribute('data-sign'), (seg as HTMLElement).style.flexGrow])).toEqual([
+      ['soldiers', '4', 'armoury', '4'],
+      ['workers', '7', 'heart', '7'],
+      ['builders', '1', 'lodge', '1'],
     ]);
     // Drawn, never read out: the bar's name says the castes.
-    for (const mark of root.querySelectorAll('.panel .caste-mark')) expect(mark.closest('[aria-hidden="true"], [role="img"]')).not.toBeNull();
+    for (const mark of root.querySelectorAll('.panel :is(.caste-mark, .sign-mark)')) expect(mark.closest('[aria-hidden="true"], [role="img"]')).not.toBeNull();
     // Each caste's own row is its building's.
     expect(root.querySelectorAll('[aria-label="Bees"] .mark-row')).toHaveLength(0);
   });

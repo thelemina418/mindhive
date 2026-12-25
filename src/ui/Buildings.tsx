@@ -2,7 +2,7 @@
  * The Buildings group (spec 09, The panel; ADR 0033), third in the tending
  * panel: one entry a building, in the levers' order, each two rows and the Lodge three.
  *
- *   Its own row   its map mark, its name, its level (`12 + 3`, the levels
+ *   Its own row   its planet's symbol, as the map draws it, its name, its level (`12 + 3`, the levels
  *                 raised and those its planet gives), its caste's place in
  *                 the training queue, and the next level's button with its
  *                 price in honey. Small under them, what its caste makes in
@@ -30,7 +30,7 @@
  * Focus keeps the panel; #386), and the numbers stay live. An entry names
  * itself to the pointing (`useRows`), so pointing at it rings its cell.
  */
-import { groundPlaces, leverReadout, permits, PLANET_SYMBOL, priorityReadout, PRIORITIES, queuedAt, waitsFor, type Action, type Caste, type GameState, type Intent, type LeverReadout, type Priority, type TrainedCaste, type Want } from '../engine/engine';
+import { groundPlaces, leverReadout, permits, priorityReadout, PRIORITIES, queuedAt, waitsFor, type Action, type Caste, type GameState, type Intent, type LeverReadout, type Priority, type TrainedCaste, type Want } from '../engine/engine';
 import { D, fmt, type Num } from '../engine/num';
 import { figure, figures } from './figures';
 import { HoneyMark, KindMark } from './buildArt';
@@ -138,15 +138,11 @@ function Lever({ s, r, send }: { s: GameState; r: LeverReadout; send: (intent: I
         )}
       </div>
       <p class="lever-gains">
-        <span class="planet" aria-hidden="true">
-          {PLANET_SYMBOL[r.planet]}
-        </span>
         <span class="makes">{r.stopped ? 'stopped · she holds its cell' : <Emphasised line={makesLine(r)} />}</span>
         {!r.stopped && room !== null && <span class="room">{room}</span>}
       </p>
       {r.kind === 'chandlery' && (
         <p class="lever-gains lever-takes">
-          <span class="planet" />
           <span class="makes">{takes ?? 'takes no honey now'}</span>
           {allLine(r) !== null && <span class="room">{allLine(r)}</span>}
         </p>

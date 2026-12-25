@@ -125,4 +125,18 @@ describe('the Inspector’s slot (DESIGN.md, The No-Shift Rule)', () => {
     expect(app.selected.value).toBe('1,-1');
     expect(armed(app)).toBe('false');
   });
+
+  it('puts a building’s own mark on the Inspector’s plate and behind the card, faint on her side once she has stopped it, and the side’s symbol on any other cell (#497)', () => {
+    const app = playing(tended());
+    const marks = () => [...app.root.querySelectorAll('.inspector :is(.plate, .ghost)')].map((e) => [e.querySelector('[data-sign]')?.getAttribute('data-sign') ?? null, e.querySelector('svg.stopped') !== null]);
+    app.click(cell(app, '1,-1'));
+    expect(marks()).toEqual([['lodge', false], ['lodge', false]]);
+    app.click(cell(app, '1,0'));
+    expect(marks()).toEqual([[null, false], [null, false]]);
+    const s = tended();
+    const lost = playing({ ...s, map: { ...s.map, cells: { ...s.map.cells, '1,-1': { ...s.map.cells['1,-1']!, side: 'shell' } } } });
+    lost.click(cell(lost, '1,-1'));
+    expect(lost.root.querySelector('.inspector')?.getAttribute('data-side')).toBe('shell');
+    expect(lost.root.querySelector('.inspector .plate svg.stopped [data-sign="lodge"]')).not.toBeNull();
+  });
 });
