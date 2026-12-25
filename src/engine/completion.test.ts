@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { advance, advanceTo, completed, fallen, goal, returnReport, shellOf, swarmLine, type GameState } from './engine';
 import { acted } from './cadence.test-helper';
-import { lastCell, oneMoreHers, unscouted } from './ground.test-helper';
+import { army, lastCell, oneMoreHers, unscouted } from './ground.test-helper';
 import { climbedTo } from './climb.test-helper';
 
 const MIN = 60_000;
@@ -19,7 +19,7 @@ const sessionFrom = (state: GameState, at: number, minutes: number): GameState =
 const staying = (): GameState => (unscouted(lastCell()));
 
 /** `staying()` with one more cell left hers: her heart falls first. */
-const oneLeft = (): GameState => oneMoreHers(staying());
+const oneLeft = (): GameState => army(oneMoreHers(staying()));
 
 describe('her completion (spec 06, Between shells)', () => {
   it('with nothing scouted, comes the moment her last cell is taken, her heart with it, and pays 0.5 × her first bounty', () => {

@@ -78,8 +78,13 @@ describe('the plate of an attempt begun again (#350)', () => {
     expect(plate(open().root)).toBeNull();
   });
 
-  it('never shows for a save in the bivouac', () => {
+  it('shows a save made in the bivouac too, on the shell its next attempt was for: its hive starts afresh', () => {
     const { root } = inBrowser(BIVOUAC).open();
+    expect(text(plate(root)!.querySelector('p')!)).toBe('Gamaliel · the attempt begins again under the hive’s new rules');
+  });
+
+  it('never shows on a new game', () => {
+    const { root } = inBrowser('').open();
     expect(plate(root)).toBeNull();
   });
 });

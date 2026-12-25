@@ -5,7 +5,7 @@
  * of the hive's cells of the front with its walls. Shown only on a shell
  * that sends husks. The rules are `husks.ts`'s. Pure.
  */
-import { levelsNow, thinnedBy, wallsCapOn } from './demon-rules';
+import { thinnedBy, wallsCapOn } from './demon-rules';
 import { alarmOf, alarmZero, byWax, huskEvery, huskTakes, scaffoldPrice, wallsCap, wallsFull, struckWalls, wallsKept, wallsOn } from './husks';
 import { shellOf } from './shells';
 import { huskPace } from './rates';
@@ -26,7 +26,7 @@ export const alarmTop = (state: GameState): number => {
 };
 
 /** The walls every cell of the hive can hold now. */
-export const wallsCapNow = (state: GameState): number => wallsCap(state.buildings, levelsNow(state));
+export const wallsCapNow = (): number => wallsCap();
 
 /** Whether `setKeep` would change something: every wall a cell holds, or a whole number from 0, and not the one set, on a shell that sends husks. */
 export const mayKeep = (state: GameState, keep: Want): boolean => showsWalls(state) && keep !== state.orders.keep && (keep === 'all' || (Number.isInteger(keep) && keep >= 0));
@@ -72,7 +72,7 @@ export function frontWalls(state: GameState): FrontWalls[] {
   const shell = shellOf(state);
   if (shell.husks === null) return [];
   const takes = huskTakes(shell.husks, alarm(state));
-  const cap = wallsCapNow(state);
+  const cap = wallsCapNow();
   const thinned = thinnedBy(shell, state.map.cells);
   return byWax(shell, state.map.cells, state.walls).map((key) => {
     const w = wallsOn(state.walls, key);
@@ -82,7 +82,7 @@ export function frontWalls(state: GameState): FrontWalls[] {
 
 /** The wax section's order readout: `Walls kept · every wall · 4`, or the number named and what it keeps of what a cell holds, `Walls kept · 5 · 4 of 4`. */
 export function keepReadout(state: GameState): OrderReadout {
-  const cap = wallsCapNow(state);
+  const cap = wallsCapNow();
   const kept = wallsKept(state.orders.keep, cap);
   return { name: 'Walls kept', value: state.orders.keep === 'all' ? 'every wall' : String(state.orders.keep), effect: state.orders.keep === 'all' ? String(cap) : `${kept} of ${cap}` };
 }

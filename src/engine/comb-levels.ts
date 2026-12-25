@@ -1,6 +1,6 @@
 /**
- * A comb's levels as numbers (spec 04, Combs and propolis): what each level
- * asks and gives. Apart from `combs.ts`, so the caste mix and the harvest
+ * A comb's levels as numbers (spec 04, Combs): what each level
+ * asks and gives. Apart from `combs.ts`, so the mix of castes and the harvest
  * read them without its actions. Pure.
  */
 import { TUNING } from './tuning';

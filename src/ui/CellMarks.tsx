@@ -27,8 +27,8 @@ export interface CellMarksProps {
 }
 
 export function CellMarks({ cell: c, yield: y, heart, rising, picked, hatching = null, paused = false }: CellMarksProps) {
-  // A deposit's comb holds the deposit's honey in its own cells, and the cell draws no drops; a building or site on the cell stands in its place.
-  const comb = c.comb !== null && !c.building && !c.site ? c.comb : null;
+  // A deposit's comb holds the deposit's honey in its own cells, and the cell draws no drops; a building on the cell stands in its place.
+  const comb = c.comb !== null && !c.building ? c.comb : null;
   return (
     <>
       {comb === null && <Drops yield={y} />}
@@ -40,9 +40,8 @@ export function CellMarks({ cell: c, yield: y, heart, rising, picked, hatching =
       {c.bite !== null && <Bite edge={c.bite} />}
       {c.level !== null && (c.level > 0 || c.next !== null) && <Pips level={c.level} next={c.next} />}
       {c.demon && <Demon kind={c.demon} asleep={c.demonAsleep} />}
-      {c.reliquary !== null && !c.building && !c.site && <Reliquary pays={c.reliquary} />}
-      {c.building && <Building kind={c.building.kind} level={c.building.level} rising={rising} />}
-      {c.site && <Building kind={c.site} site />}
+      {c.reliquary !== null && !c.building && <Reliquary pays={c.reliquary} />}
+      {c.building && <Building {...c.building} rising={rising} />}
       {comb !== null && <Comb level={comb} full={fullOn(y)} lost={c.side !== 'hive'} />}
       {c.pennant && <BeelineEnd quiet={c.pennantQuiet} />}
       {c.warmthShown && c.warmth !== null && (

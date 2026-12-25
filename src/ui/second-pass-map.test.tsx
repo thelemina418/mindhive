@@ -15,7 +15,7 @@ import { App, type View } from './App';
 import { advanceTo, heartOf, shellOf, strikes, TUNING, type Cell, type GameState } from '../engine/engine';
 import { D } from '../engine/num';
 import { acted } from '../engine/cadence.test-helper';
-import { crafted } from '../engine/ground.test-helper';
+import { army, crafted, trained } from '../engine/ground.test-helper';
 import { edgeTo, flourish } from './flourish';
 import { NAMED_MS } from './happenings';
 import { Pips } from './mapArt';
@@ -23,8 +23,8 @@ import { FlourishMark } from './MapFlourish';
 import { Named, SessionLine } from './SessionLine';
 
 // Propylaia with 60 bees: soldiers strike 1,1 across both its edges, from 0,1 and 1,0 (#341).
-const striking = acted(crafted({}, 60, 'propylaia'), { type: 'seeOpening', at: 0 });
-const focusing = advanceTo(acted({ ...striking, hive: { ...striking.hive, builders: 2 } }, { type: 'beginFocus', habit: null, minutes: 25, at: 0 }), 0);
+const striking = acted(army(crafted({}, 60, 'propylaia')), { type: 'seeOpening', at: 0 });
+const focusing = advanceTo(acted(trained(striking, { builders: 2 }), { type: 'beginFocus', habit: null, minutes: 25, at: 0 }), 0);
 const hers = Object.keys(strikes(striking))[0]!;
 
 function draw(initial: GameState) {

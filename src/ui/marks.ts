@@ -11,7 +11,7 @@
  * never anywhere it couldn't have walked to. At its post a mark stands still
  * but for what its bees do (`work.ts`). Pure: the UI hands in the time.
  */
-import { axialOf, hexDistance as distance, HEART, heartOf, neighbours, posts, shellOf, strikePlanOf, type Cell, type GameState, type Shell } from '../engine/engine';
+import { axialOf, buildingOn, hexDistance as distance, HEART, heartOf, neighbours, posts, shellOf, strikePlanOf, type Cell, type GameState, type Shell } from '../engine/engine';
 import { centre } from './geometry';
 import { CASTES, NO_BEES, stack, type Aims, type Caste, type Line, type Point, type Tier, type Want } from './stacks';
 
@@ -125,8 +125,8 @@ function headFor(m: Mark, shell: Shell, cells: Readonly<Record<string, Cell>>): 
   return { ...m, path: way(shell, cells, going, m.post) ?? [going] };
 }
 
-/** Whether a post's bees stand beside the mark in the middle of its cell: a building's, a site's, the Heart's, her taken heart's sigil, or the beeline's pennant. */
-const beside = (state: GameState, key: string): boolean => key === HEART || key === heartOf(shellOf(state)) || state.buildings[key] !== undefined || state.sites[key] !== undefined || state.orders.beeline?.cells.at(-1) === key;
+/** Whether a post's bees stand beside the mark in the middle of its cell: a building's, the Heart's, her taken heart's sigil, or the beeline's pennant. */
+const beside = (state: GameState, key: string): boolean => key === HEART || key === heartOf(shellOf(state)) || buildingOn(state.buildings, key) !== null || state.orders.beeline?.cells.at(-1) === key;
 
 /** The signature of a layout: each post's counts, whether it stacks beside a building, and its lines. */
 const signature = (c: Map<string, Record<Caste, number>>, state: GameState, aim: Aims): string =>

@@ -5,7 +5,7 @@ import { SAVE_VERSION } from './migrations';
 import { front, type GameState } from '../engine/engine';
 import { acted } from '../engine/cadence.test-helper';
 import { saved } from '../engine/saved.test-helper';
-import { beforeChanges, fakeStorage, KEY } from './store.test-helper';
+import { begunAgain, fakeStorage, KEY } from './store.test-helper';
 
 /** `state` as version 22 saved it: the order named `push`, one of three, the rally marker beside it (a one-cell beeline's cell, or none), and the Grimoire's entries under their old names. */
 const v22 = (state: GameState, push: string): string => {
@@ -18,19 +18,19 @@ const v22 = (state: GameState, push: string): string => {
 const load = (text: string): GameState => createSaveStore(fakeStorage({ [KEY]: text })).load()!;
 
 describe('version 23 of the save: the aim (ADR 0025)', () => {
-  it('names an older save’s push the aim, and moves nothing else', () => {
-    const state = beforeChanges(saved(50));
+  it('names an older save’s push the aim, its attempt begun again by version 37', () => {
+    const state = saved(50);
     for (const push of ['wide', 'deposits', 'heart'] as const) {
       const aimed = acted(state, ...(push === 'wide' ? [] : [{ type: 'setAim', aim: push, at: state.clock! } as const]));
-      expect(load(v22(aimed, push)), push).toEqual(aimed);
+      expect(load(v22(aimed, push)), push).toEqual(begunAgain(aimed));
     }
   });
 
-  it('migrates a save with a rally marker set to an aim along it, a beeline of its one cell (#455), whatever its push was', () => {
-    const state = beforeChanges(saved(50));
+  it('migrates a save with a rally marker set to the aim it was drawn over, its beeline cleared with the attempt, whatever its push was', () => {
+    const state = saved(50);
     const marked = acted(state, { type: 'setBeeline', beeline: [front(state)[0]!], at: state.clock! });
     expect(marked.orders.aim).toBe('beeline');
-    for (const push of ['wide', 'deposits', 'heart']) expect(load(v22(marked, push)), push).toEqual(marked);
+    for (const push of ['wide', 'deposits', 'heart']) expect(load(v22(marked, push)), push).toEqual(begunAgain(marked));
   });
 
   it('keeps the Grimoire’s entry read under its new name', () => {

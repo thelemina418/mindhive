@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { advance, fallen, fallsIn, front, notches, initialState } from './engine';
 import { D } from './num';
-import { crafted, held, lastCell, unscouted } from './ground.test-helper';
+import { army, crafted, held, lastCell, STING, unscouted } from './ground.test-helper';
 
 describe('the front (spec 02, The simulation, step 3)', () => {
   it('finds the front: the shell’s cells beside the hive’s', () => {
@@ -17,9 +17,9 @@ describe('the front (spec 02, The simulation, step 3)', () => {
 describe('strike, take and recover (spec 02, The tended hive, Each step 4–6)', () => {
   // Propylaia: every cell of hers holds 1,000 and recovers 2.5 a second.
   it('strikes a cell and lets it recover 0.25% of its full hold, in one step', () => {
-    // 20 bees: 8 soldiers, across both edges into 1,1 from cells at warmth 0.7: 5.6 a second.
-    const s = advance(crafted({ '1,1': { hold: D(600) } }, 20, 'propylaia'), 1, 'focus');
-    expect(s.map.cells['1,1']!.hold.toNumber()).toBeCloseTo(600 - 5.6 + 2.5, 9);
+    // 8 soldiers of a level 1 armoury, across both edges into 1,1 from cells at warmth 0.7: 8 × 1.08 × 0.7 a second.
+    const s = advance(army(crafted({ '1,1': { hold: D(600) } }, 20, 'propylaia'), 8), 1, 'focus');
+    expect(s.map.cells['1,1']!.hold.toNumber()).toBeCloseTo(600 - 8 * STING * 0.7 + 2.5, 9);
   });
 
   it('recovers her cells up to their full hold and no further', () => {
@@ -30,13 +30,13 @@ describe('strike, take and recover (spec 02, The tended hive, Each step 4–6)',
   });
 
   it('takes a cell whose hold reaches 0, at the hive’s full hold', () => {
-    const s = advance(crafted({ '1,1': { hold: D(5) } }, 20, 'propylaia'), 1, 'focus');
+    const s = advance(army(crafted({ '1,1': { hold: D(5) } }, 20, 'propylaia'), 8), 1, 'focus');
     expect(s.map.cells['1,1']).toMatchObject({ side: 'hive' });
     expect(s.map.cells['1,1']!.hold.toNumber()).toBe(100);
   });
 
-  it('grows the hive’s ground over an advance, a new game’s 4 soldiers outstriking her recovery', () => {
-    const start = initialState(5);
+  it('grows the hive’s ground over an advance, an armoury’s first 5 soldiers outstriking her recovery', () => {
+    const start = army(initialState(5), 5);
     const s = advance(start, 3600, 'focus');
     expect(held(s).length).toBeGreaterThan(held(start).length);
   });
@@ -52,8 +52,9 @@ describe('strike, take and recover (spec 02, The tended hive, Each step 4–6)',
   });
 
   it('gives the same map for one advance as for many', () => {
-    const one = advance(initialState(5), 1800, 'focus');
-    let many = initialState(5);
+    const start = army(initialState(5), 5);
+    const one = advance(start, 1800, 'focus');
+    let many = start;
     for (let t = 0; t < 1800; t += 0.7) many = advance(many, Math.min(0.7, 1800 - t), 'focus');
     expect(many.map).toEqual(one.map);
     expect(many.hive).toEqual(one.hive);

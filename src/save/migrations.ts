@@ -5,6 +5,7 @@ import { OLD_BEELINE_ENTRY, withBeeline } from './beeline-migration';
 import { withCombs } from './combs-migration';
 import { OLD_DEMON_ENTRY, withDemons, withWoken } from './demons-migration';
 import { withoutCutLayers } from './cut-migration';
+import { withLevers } from './lever-migration';
 import { withPropylaia } from './propylaia-migration';
 import { withScout } from './scout-migration';
 import { isOldVows, vowsOfOld, withVigil } from './vigil-migration';
@@ -31,7 +32,7 @@ export interface SaveBlob {
 export const FORMAT = 'hive';
 
 /** The version a save is written at. Bump it, and add a migration, whenever the saved state's shape changes in a way old saves cannot load. */
-export const SAVE_VERSION = 36;
+export const SAVE_VERSION = 37;
 
 /**
  * Migrations, keyed by the version they upgrade from: `MIGRATIONS[n]` turns a
@@ -122,6 +123,8 @@ export const MIGRATIONS: Readonly<Record<number, (blob: SaveBlob) => SaveBlob>> 
   34: (blob) => ({ ...blob, version: 35, state: withWoken(blob.state) }),
   // 36 drops what the deeper hive cuts, and pays back the jelly Temenos cost (spec 09; #474).
   35: (blob) => ({ ...blob, version: 36, state: withoutCutLayers(blob.state) }),
+  // 37 starts the hive afresh on the shell it was attacking, on the seven levers (spec 09, Saves; #475).
+  36: (blob) => ({ ...blob, version: 37, state: withLevers(blob.state) }),
 };
 
 /** The order's choices before version 23, when it was the push. */

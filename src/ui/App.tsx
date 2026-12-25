@@ -4,7 +4,7 @@ import { goal, hasUnseen, permits, showsSwarm, waitsFor, showsBeganAgain, showsC
 import type { Refusal } from '../save/store';
 import { AlmanacView } from './Almanac';
 import { ledgerLines } from './inspect';
-import { cancelPick, clickCell, disarmOnEscape, Inspector, type Picks } from './Inspector';
+import { cancelPick, clickCell, disarmOnEscape, Inspector } from './Inspector';
 import { sender } from './send';
 import { ShellMap } from './ShellMap';
 import { traceOver, tracesFrom, type Tracing } from './tracing';
@@ -60,7 +60,7 @@ export const showsAlmanac = (s: GameState): boolean => s.history.length > 0;
  * screen's frame: the map at the left, and under the map, in a band the map
  * never reaches, the Inspector's one fixed block (Hekate's lines in it while
  * it is blank, #346) and the planet row once a planet has a level (spec
- * 07); at the right the tending panel in its four groups (`Column`). The
+ * 07); at the right the tending panel in its three groups (`Column`). The
  * caste breakdown is the panel's Bees group, the front's word heads its Front
  * group, and Royal jelly stands with Swarm at its foot. The honesty and
  * return reports, while owed, are a modal over the whole screen on every
@@ -69,7 +69,7 @@ export const showsAlmanac = (s: GameState): boolean => s.history.length > 0;
  * planned in any tending (spec 06, Between shells; ADR 0027). In focus and a breather the hive is on screen, the map where it
  * was: the panel is the tending panel with its controls gone (ADR 0025;
  * #386), the screen's one clock is the session's control's, and the
- * session's line along the map's foot fills. The caste mix is a small bar
+ * session's line along the map's foot fills. The mix of castes is a small bar
  * under the bee count at all times (`MixStrip`). A breather is a mode of the session's control,
  * not a screen.
  */
@@ -82,10 +82,8 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves, h
   const entry = useSignal<Page | null>(null);
   // The sheet the player picked, on every screen, the Opening included; before the paint, so a picked sheet never shows the system's first.
   useLayoutEffect(() => drawSheet(s.sheet, document.documentElement), [s.sheet]);
-  // The building or site a `Move` has armed to move, while the next click on the map waits, and the kind the buildings section has armed to place: UI state, never saved.
-  const moving = useSignal<string | null>(null);
-  const armed = useSignal<BuildingKind | null>(null);
-  const picks: Picks = { armed, moving };
+  // The building a `Move` has armed to move, while the next click on the map waits: UI state, never saved.
+  const moving = useSignal<BuildingKind | null>(null);
   // The map's pan and zoom, kept across views and modes: view state, never saved, never a tending action.
   const viewport = useSignal<Viewport>(FIT);
   // The cell a tick on the session's line points to, while it is pointed at, focused or pinned (#400): UI state, never saved.
@@ -108,13 +106,7 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves, h
   const happenings = (happened.current = happen(happened.current, s, wall()));
   const pickArmed = moving.value !== null;
   useEffect(() => (pickArmed ? cancelPick(document, moving) : undefined), [pickArmed, moving]);
-  const anyArmed = pickArmed || armed.value !== null;
-  useEffect(() => (anyArmed ? disarmOnEscape(document, { armed, moving }) : undefined), [anyArmed, armed, moving]);
-  // Placement waits for tending: a kind armed is disarmed as focus or a breather begins.
-  const placing = waitsFor(s, 'place') === null;
-  useEffect(() => {
-    if (!placing) armed.value = null;
-  }, [placing, armed]);
+  useEffect(() => (pickArmed ? disarmOnEscape(document, moving) : undefined), [pickArmed, moving]);
   const send = sender(s, dispatch, now);
   // Viewing is never locked by the mode of play: once disclosed, each view opens in tending, focus and a breather alike. Only the hive's decisions wait, each control drawn disabled in its own view.
   const almanac = showsAlmanac(s);
@@ -154,7 +146,7 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves, h
                     <span class="rate">{ledger.hatching}</span>
                   </>
                 )}
-                {/* The caste mix, under the count. */}
+                {/* The mix of castes, under the count. */}
                 <MixStrip state={s} />
               </span>
             </p>
@@ -203,7 +195,7 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves, h
         // The hive screen's frame (#301, #368): the map at the left with the Inspector's block in the band under it, the column its fixed width at the right.
         <div class="frame">
           <main class="hive">
-            {/* In tending a drag carries a building or site to any cell that would take it (spec 04, Placement and sites), or draws the beeline from the hive's ground across hers (spec 04, The beeline); a drag elsewhere pans. */}
+            {/* In tending a drag carries a building to any cell that would take it (spec 09, Buildings), or draws the beeline from the hive's ground across hers (spec 04, The beeline); a drag elsewhere pans. */}
             <ShellMap
               state={s}
               selected={selected}
@@ -211,7 +203,7 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves, h
               viewport={viewport}
               pointing={pointing}
               tickCell={tickCell}
-              onCell={(key) => clickCell(s, key, picks, selected, dispatch, now)}
+              onCell={(key) => clickCell(s, key, moving, selected, dispatch, now)}
               carries={(key) => carryFrom(s, key) !== null}
               onCarry={(from, to) => {
                 const move = carryFrom(s, from)?.(to);
@@ -241,7 +233,7 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves, h
             {/* A deposit, a demon or a heart taken or lost names itself here for a few seconds, beside the Inspector. */}
             <Named state={s} named={happenings.named} />
           </div>
-          <Column state={s} dispatch={dispatch} now={now} armed={armed} disclosed={page.current.disclosed} pointing={pointing} selected={selected} />
+          <Column state={s} dispatch={dispatch} now={now} disclosed={page.current.disclosed} pointing={pointing} selected={selected} />
         </div>
       )}
       {/* The honesty and return reports, while owed: one modal over the whole screen on every view (#324). */}

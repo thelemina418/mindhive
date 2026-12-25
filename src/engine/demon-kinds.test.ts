@@ -5,7 +5,7 @@
  * finds its demon on her list rather than naming its cell.
  */
 import { describe, expect, it } from 'vitest';
-import { advance, alarm, alarmReadout, demonReading, demonsOf, demonSites, depthOf, distance, frontWalls, harvestOrderOf, HEART, heartOf, hiveFront, initialState, levelsNow, neighbours, reportStart, shellById, thinnedBy, TUNING, wallsCapOn, warmth, warmthAt, type DemonKind, type GameState } from './engine';
+import { advance, alarm, alarmReadout, demonReading, demonsOf, demonSites, depthOf, distance, frontWalls, harvestOrderOf, HEART, heartOf, hiveFront, initialState, neighbours, reportStart, shellById, thinnedBy, TUNING, wallsCapOn, warmth, warmthAt, workingNow, type DemonKind, type GameState } from './engine';
 import { alsoHeld } from './ground.test-helper';
 import { harvestOrder } from './hive';
 import type { ShellId } from './shells';
@@ -107,7 +107,7 @@ describe('Valefor (reaching)', () => {
     const s = initialState(5, 'golachab');
     const cells = { ...s.map.cells, '4,2': { ...s.map.cells['4,2']!, side: 'hive' as const, yield: 4 as const }, '4,3': { ...s.map.cells['4,3']!, side: 'hive' as const, yield: 1 as const } };
     const once = { ...golachab, formation: { ...twice.formation, filled: 1 } };
-    const at = (shell: typeof golachab): number => harvestOrder(shell, cells, {}, { harvest: 1, deposits: 1 }, {}, {}, []).find((w) => w.key === '4,2')!.worth;
+    const at = (shell: typeof golachab): number => harvestOrder(shell, cells, s.buildings, { harvest: 1, deposits: 1 }, {}, {}, []).find((w) => w.key === '4,2')!.worth;
     expect(at(twice)).toBeCloseTo(at(once), 6);
     expect(at(once)).toBeCloseTo(4 * TUNING.demons.valefor, 6);
   });
@@ -115,17 +115,20 @@ describe('Valefor (reaching)', () => {
 
 describe('Raum (reaching)', () => {
   const raum = first('ghagsheblah', 'raum');
-  const built = (s: GameState): GameState => ({ ...s, buildings: { '1,0': 'nursery', '0,1': 'lodge' }, buildingLevels: { '1,0': { level: 2, work: 0 }, '0,1': { level: 1, work: 0 } } });
+  const built = (s: GameState): GameState => ({ ...s, buildings: { ...s.buildings, nursery: { level: 2, cell: '1,0' }, lodge: { level: 1, cell: '0,1' } } });
 
-  it('once awake, the hive\'s building nearest it counts one level lower, one at level 1 standing idle', () => {
+  it('once awake, the hive\'s building nearest it works one level lower, never below 1, its room kept', () => {
     const asleep = built(near('ghagsheblah', raum, 4));
     const awake = built(near('ghagsheblah', raum, 3));
-    expect(levelsNow(asleep)['1,0']!.level).toBe(2);
-    expect(levelsNow(awake)['1,0']!.level).toBe(1);
-    expect(levelsNow(awake)['0,1']!.level).toBe(1);
+    expect(workingNow(asleep).nursery).toMatchObject({ level: 2, acts: 2 });
+    expect(workingNow(awake).nursery).toMatchObject({ level: 2, acts: 1, room: workingNow(asleep).nursery.room });
+    expect(workingNow(awake).nursery.each).toBeCloseTo(workingNow(asleep).nursery.each / 1.08, 12);
+    expect(workingNow(awake).lodge.acts).toBe(1);
     expect(demonReading(awake, raum)?.picks).toBe('1,0');
-    const lodgeNearer: GameState = { ...awake, buildings: { '1,0': 'lodge', '1,-1': 'nursery' }, buildingLevels: { '1,0': { level: 1, work: 0 }, '1,-1': { level: 2, work: 0 } } };
-    expect(levelsNow(lodgeNearer)[demonReading(lodgeNearer, raum)!.picks!]!.level).toBe(0);
+    const lodgeNearer: GameState = { ...awake, buildings: { ...awake.buildings, lodge: { level: 1, cell: '1,0' }, nursery: { level: 2, cell: '1,-1' } } };
+    expect(demonReading(lodgeNearer, raum)?.picks).toBe('1,0');
+    expect(workingNow(lodgeNearer).lodge.acts).toBe(1);
+    expect(workingNow(lodgeNearer).nursery.acts).toBe(2);
   });
 });
 

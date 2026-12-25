@@ -13,7 +13,7 @@ const anyFallen = (s: GameState): boolean => s.ladder.defeats.length > 0;
 /** Whether the hive holds a deposit: a cell of yield above 1, which the comb's line can name on the map. */
 const depositHeld = (s: GameState): boolean => Object.values(s.map.cells).some((c) => c.side === 'hive' && c.yield > 1);
 
-/** Whether a held deposit has a comb raised (spec 04, Combs and propolis): read with the map, so losing that ground brings the goal back. */
+/** Whether a held deposit has a comb raised (spec 04, Combs): read with the map, so losing that ground brings the goal back. */
 const combRaised = (s: GameState): boolean => Object.entries(s.combs).some(([key, level]) => level > 0 && s.map.cells[key]?.side === 'hive');
 
 /** The line naming the heart of the shell attempted. */

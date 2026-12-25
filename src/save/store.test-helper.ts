@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { SaveStorage } from './store';
-import { begin, initialState, type GameState } from '../engine/engine';
+import { begin, begunWithRegnum, initialState, NO_VOWS, type GameState } from '../engine/engine';
 import { D } from '../engine/num';
 
 export const KEY = 'mindhive.hive';
@@ -65,20 +65,14 @@ export const UNREADABLE: Record<string, string> = {
 };
 
 /**
- * `state` as version 19 of the save loads it from an older save made
- * mid-attempt (#350): its attempt begun again on the same shell as the
- * engine begins one (`begin`), a session's and a report's start dropped, and
- * the plate owed.
+ * `state` as version 37 of the save loads it from any older one (spec 09,
+ * Saves; #475): its attempt begun again on the same shell as the engine
+ * begins one (`begin`), bound to no vow, with Regnum's cells; the starts and
+ * halves a session or report kept dropped, and the plate owed.
  */
 export function begunAgain(state: GameState): GameState {
-  return {
-    ...state,
-    ...begin(state, state.ladder.shell, state.vows),
-    session: { ...state.session, from: null },
-    report: state.report && (({ from: _, ...rest }) => rest)(state.report),
-    beganAgain: 'owed',
-  };
+  const { half: _, ...session } = state.session;
+  const begun = begunWithRegnum({ ...state, ...begin(state, state.ladder.shell, NO_VOWS), vows: NO_VOWS });
+  return { ...begun, session: { ...session, from: null }, report: state.report && (({ from: _from, half: _half, ...rest }) => rest)(state.report), beganAgain: 'owed' };
 }
 
-/** `state` as a save before version 24 held it: no cells kept that changed hands (the migration to 24 keeps none). */
-export const beforeChanges = (state: GameState): GameState => ({ ...state, hive: { ...state.hive, changes: [] } });

@@ -7,7 +7,8 @@ import { App, type View } from './App';
 import { depthOf, initialState, type Cell, type GameState } from '../engine/engine';
 import { D } from '../engine/num';
 import { acted } from '../engine/cadence.test-helper';
-import { broodOf, LILITH, LILITH_HEART } from '../engine/ground.test-helper';
+import { army, broodOf, LILITH, LILITH_HEART } from '../engine/ground.test-helper';
+import { Walls } from './frontArt';
 import { inspectorText } from './inspector.test-helper';
 import { luminance } from './colour.test-helper';
 
@@ -39,11 +40,8 @@ const click = async (el: Element) => {
   await Promise.resolve();
 };
 
-/** `state` with a brood of `bees` and no builders kept: a brood no play reaches on that ground. */
-const withBrood = (state: GameState, bees: number): GameState => ({ ...state, hive: { ...state.hive, ...broodOf(bees) } });
-
-/** `state` with soldiers past what the front can use, through the tick box's order: every soldier the share makes strikes. */
-const pastUse = (state: GameState): GameState => acted(state, { type: 'setOnlyUsable', onlyUsable: false, at: 0 });
+/** `state` with a brood of `bees`, two in five of them soldiers, as many as the front can use. */
+const withBrood = (state: GameState, bees: number): GameState => army({ ...state, hive: { ...state.hive, ...broodOf(bees) } });
 
 /** A game whose map is set by hand: one deposit on the hive's ground no play reaches yet. */
 function withCells(cells: Record<string, Partial<Cell>>): GameState {
@@ -102,9 +100,7 @@ describe("Lilith's map on screen (spec 02, Drawing it)", () => {
     await click(cellAt(root, '2,1'));
     expect(inspector(root)).toEqual(['Deposit ×4 · Lilith’s · depth 3', 'Hold · 1\u2009174 / 1\u2009174', 'recovers · 2.9/s']);
     await click(cellAt(root, '1,0'));
-    // A new game's 2 builders build up 0,1, the first by key of the cells on the way to the front at depth 1: none on 1,0.
-    // Warmth 1 at the Heart × 0.7 across a level-0 cell. 12 bees: 2 builders, round(40% × 10) = 4 soldiers, 6 workers;
-    // the ×8 cell ranks first and takes its room of 4, making 4 × 0.1 × 8 = 3.2 honey/s. No hold row: the hive's ground isn't pushed back.
+    // Warmth 1 at the Heart × 0.7 across a level-0 cell. 12 bees, every one a worker: the ×8 cell ranks first and takes its room of 4, making 4 × 0.1 × 8 = 3.2 honey/s. No hold row: the hive's ground isn't pushed back.
     // On her front it holds its 3 starting walls of 100, which stand her first husk's 100 (#348). Its second line is its comb (#442).
     expect(inspector(root)).toEqual(['Deposit ×8 · level 0 · the hive’s · depth 1 · on the front', 'To level 1 · 0 / 150', 'Warmth · 0.70', 'Workers · 4/4', 'Honey · 3.20/s', 'Walls · 3/3', 'Comb · level 0 · honey ×1 · next: 5 workers']);
   });
@@ -117,29 +113,29 @@ describe("Lilith's map on screen (spec 02, Drawing it)", () => {
     // Along the ground, round the slit and out along the spine to the hook: 17 (12 straight).
     expect(inspector(root)?.[0]).toBe('Lilith’s heart · depth 17');
     await click(cellAt(root, '0,0'));
-    // The Heart has no level, and its warmth, full, is unsaid. Of a new game's 6 workers it takes its room of 4 first, the nearest: 4 × 0.1 = 0.4 honey/s. It hatches 1 bee in 300 s (#343).
-    expect(inspector(root)).toEqual(['Heart · the hive’s · depth 0', 'Hatching · 12/h', 'Workers · 4/4', 'Honey · 0.40/s']);
+    // The Heart has no level, and its warmth, full, is unsaid. Of a new game's 12 workers it takes its room of 4 first, the nearest: 4 × 0.1 = 0.4 honey/s. It hatches 0.003 bees a second.
+    expect(inspector(root)).toEqual(['Heart · the hive’s · depth 0', 'Hatching · 10.8/h', 'Workers · 4/4', 'Honey · 0.40/s']);
   });
 
   it('shows a held cell’s posted workers and their honey, none on one with no post', async () => {
     /** What the cell is, and its workers and their honey. */
     const workers = (root: HTMLElement) => [inspector(root)![0]!.split(' · ')[0], ...inspector(root)!.filter((l) => /^(Workers|Honey) /.test(l))];
-    // 20 bees, none kept: round(40% × 20) = 8 soldiers, 12 workers. The ×4 cell 1,-1 takes 4 first (4 × 0.1 × 4 = 1.6 honey/s),
-    // then the Heart, the nearest, then 0,1 by key: 4, 4, and none left for 1,0.
+    // 20 bees: 8 soldiers, 12 workers. The ×4 cell 1,-1 takes 4 first (4 × 0.1 × 4 = 1.6 honey/s),
+    // then the Heart, the nearest, then 1,0: 4, 4. No worker stands on 0,1, where the armoury is.
     const root = draw(withBrood(withCells({ '1,-1': { yield: 4 } }), 20));
     await click(cellAt(root, '1,-1'));
     expect(workers(root)).toEqual(['Deposit ×4', 'Workers · 4/4', 'Honey · 1.60/s']);
-    await click(cellAt(root, '1,0'));
-    expect(workers(root)).toEqual(['Cell', 'Workers · 0/4', 'Honey · 0.00/s']);
-    // Broods with no builders kept: no play reaches them. 5 bees: 2 soldiers, 3 workers, all at the Heart.
-    const crowded = draw({ ...initialState(3, 'lilith'), hive: { ...initialState(0, 'lilith').hive, ...broodOf(5) } });
+    await click(cellAt(root, '0,1'));
+    expect(workers(root)).toEqual(['Armoury', 'Workers · 0/0', 'Honey · 0.00/s']);
+    // 3 bees, all workers, all at the Heart.
+    const crowded = draw({ ...initialState(3, 'lilith'), hive: { ...initialState(0, 'lilith').hive, ...broodOf(3) } });
     await click(cellAt(crowded, '1,0'));
     expect(workers(crowded)).toEqual(['Cell', 'Workers · 0/4', 'Honey · 0.00/s']);
-    // 100 bees: round(40% × 100) = 40 soldiers, kept to what the front can use, 4 × 7 edges = 28; 72 workers,
-    // 16 posted on the four held cells, 56 waiting at the Heart.
-    const full = draw({ ...initialState(3, 'lilith'), hive: { ...initialState(0, 'lilith').hive, ...broodOf(100) } });
+    // 100 bees: as many soldiers as the front can use, 4 × 7 edges = 28; 72 workers,
+    // 12 posted on the three held cells with no building, 60 waiting at the Heart.
+    const full = draw(withBrood(initialState(3, 'lilith'), 100));
     await click(cellAt(full, '0,0'));
-    expect(inspector(full)).toEqual(['Heart · the hive’s · depth 0', 'Hatching · 12/h', 'Workers · 4/4', 'Honey · 0.40/s', 'Waiting · 56']);
+    expect(inspector(full)).toEqual(['Heart · the hive’s · depth 0', 'Hatching · 10.8/h', 'Workers · 4/4', 'Honey · 0.40/s', 'Waiting · 60']);
   });
 
   it('has no tooltips', () => {
@@ -149,13 +145,12 @@ describe("Lilith's map on screen (spec 02, Drawing it)", () => {
 });
 
 describe('the ledger (spec 02, Ledger and Inspector)', () => {
-  it('reads honey with its rate, then the bee count: the castes are the Bees group’s rows (#368)', () => {
-    // A brood with no builders kept: no play reaches it.
-    const s = { ...initialState(3, 'lilith'), honey: D(12_480.7), hive: { ...initialState(0, 'lilith').hive, ...broodOf(61.9) } };
-    // 61 bees: round(40% × 61) = 24 soldiers, 37 workers; four ×1 cells post 16 of them, 16 × 0.1 = 1.6 honey/s.
+  it('reads honey with its rate, then the bee count: the castes are in the mix, and on their buildings’ rows (#368)', () => {
+    const s = { ...withBrood(initialState(3, 'lilith'), 61.9), honey: D(12_480.7) };
+    // 61 bees: 24 soldiers, 37 workers; three ×1 cells post 12 of them, 12 × 0.1 = 1.2 honey/s; none stand under the armoury.
     const root = draw(s);
-    expect(ledger(root)).toEqual(['Honey · 12\u2009480 · +1.6/s', 'Bees · 61 · +0.2/min']);
-    expect(rowReads(root.querySelector('[aria-label="Bees"]')).map((o) => o?.split(' · ').slice(0, 3).join(' · '))).toEqual(['Soldiers · 40% · 24', 'Workers · 37 · room 16', 'Builders · 0 · room 4']);
+    expect(ledger(root)).toEqual(['Honey · 12\u2009480 · +1.2/s', 'Bees · 61 · +0.1/min']);
+    expect(rowReads(root.querySelector('[aria-label="Buildings"]')).map((o) => o?.split(' · ').slice(0, 2).join(' · '))).toEqual(['Workers · 37', 'Nurses · 0', 'Builders · 0', 'Soldiers · 24']);
   });
 
   it('reads the front’s word beside the Front group’s caption (#368)', () => {
@@ -167,18 +162,18 @@ describe('the ledger (spec 02, Ledger and Inspector)', () => {
 
   it('reads the rate as the posted workers make it', () => {
     const s = { ...withCells({ '1,0': { yield: 8 }, '1,-1': { yield: 8 } }), hive: { ...initialState(0, 'lilith').hive, ...broodOf(61) } };
-    // 37 workers fill the room of 16: 2 × 4 × 8 + 8 × 1 = 72 yields × 0.1 = 7.2 honey/s, on the 160 a new game starts with.
+    // 61 workers fill the room of 16: 2 × 4 × 8 + 8 × 1 = 72 yields × 0.1 = 7.2 honey/s, on the 160 a new game starts with.
     expect(ledger(draw(s))[0]).toBe('Honey · 160 · +7.2/s');
   });
 });
 
-/** Every cell within depth 5 the hive's, and 4,1 (depth 6, ×4) at hold 2 211, with 100 bees: ground no play reaches from a new game. */
+/** Every cell within depth 5 the hive's, and 4,1 (depth 6, ×4) at hold 2 211, with 100 bees, soldiers among them: ground no play reaches from a new game. */
 function deepFront(): GameState {
   const s = initialState(3, 'lilith');
   const cells: Record<string, Partial<Cell>> = {};
   for (const key of Object.keys(s.map.cells)) if (depthOf(LILITH, key) <= 5) cells[key] = { side: 'hive', hold: D(100) };
   cells['4,1'] = { hold: D(2211.4), yield: 4 };
-  return { ...withCells(cells), hive: { ...initialState(0, 'lilith').hive, ...broodOf(100) } };
+  return withBrood(withCells(cells), 100);
 }
 
 /** A cell's traces (a struck cell's two, or the hold's alone), or null with none. */
@@ -188,10 +183,10 @@ const written = (root: HTMLElement, key: string) => cellAt(root, key).querySelec
 
 describe('the contest (DESIGN.md, the map)', () => {
   it('draws a struck cell’s two traces along the hexagon: the hold left outside, the strike inside with a tick where her recovery stands', () => {
-    // Propylaia, 400 bees, soldiers past what the front can use: 160 soldiers fill every edge of her front, 4 at warmth 0.7 an edge, and 132
-    // wait. 1,1 and 2,-1: 5.6 against 2.5; 0,2: 2.8 against 2.5.
-    const root = draw(pastUse(withBrood(initialState(11), 400)));
-    for (const [key, recovery] of [['1,1', 2.5 / 5.6], ['2,-1', 2.5 / 5.6], ['0,2', 2.5 / 2.8]] as const) {
+    // Propylaia, 400 bees: 28 soldiers fill every edge of her front, 4 at warmth 0.7 an edge, each striking 1.08.
+    // 1,1 and 2,-1: 6.048 against 2.5; 0,2: 3.024 against 2.5.
+    const root = draw(withBrood(initialState(11), 400));
+    for (const [key, recovery] of [['1,1', 2.5 / 6.048], ['2,-1', 2.5 / 6.048], ['0,2', 2.5 / 3.024]] as const) {
       const t = traces(root, key)!;
       expect(t.querySelectorAll('.trace'), key).toHaveLength(2);
       expect(t.querySelector('.trace.hold'), key).not.toBeNull();
@@ -208,10 +203,10 @@ describe('the contest (DESIGN.md, the map)', () => {
   });
 
   it('writes the time left in a cell that is falling, and nothing in one that is not struck', () => {
-    const root = draw(pastUse(withBrood(initialState(11), 400)));
-    // 1,1 and 2,-1: (1 000 − 2.5) ÷ (5.6 − 2.5) = 321.8 s.
-    expect(written(root, '1,1')).toBe('5:22');
-    expect(written(root, '2,-1')).toBe('5:22');
+    const root = draw(withBrood(initialState(11), 400));
+    // 1,1 and 2,-1: (1 000 − 2.5) ÷ (6.048 − 2.5) = 281.1 s.
+    expect(written(root, '1,1')).toBe('4:42');
+    expect(written(root, '2,-1')).toBe('4:42');
     expect(written(root, '0,2')).toMatch(/^\d+:\d\d$/);
     // With 25 bees (10 soldiers) only 1,1 is struck: 2,0, at its full hold, draws no trace and no number.
     const few = draw(withBrood(initialState(11), 25));
@@ -235,17 +230,17 @@ describe('the contest (DESIGN.md, the map)', () => {
   });
 
   it('passes over a cell the soldiers cannot beat under Adamant, the ground recovering ×1.5 (spec 06, Vows)', () => {
-    // As above, each cell recovering 2.5 × 1.5 = 3.75/s: 1,1 and 2,-1 5.6 against 3.75; 0,2's 2.8
+    // As above, each cell recovering 2.5 × 1.5 = 3.75/s: 1,1 and 2,-1 6.048 against 3.75; 0,2's 3.024
     // no longer beats 3.75, and it is passed over: no trace, no time.
-    const root = draw({ ...pastUse(withBrood(initialState(11), 400)), vows: { adamant: 1 } });
-    expect(Number(traces(root, '1,1')!.getAttribute('data-recovery'))).toBeCloseTo(3.75 / 5.6, 3);
-    expect(Number(traces(root, '2,-1')!.getAttribute('data-recovery'))).toBeCloseTo(3.75 / 5.6, 3);
+    const root = draw({ ...withBrood(initialState(11), 400), vows: { adamant: 1 } });
+    expect(Number(traces(root, '1,1')!.getAttribute('data-recovery'))).toBeCloseTo(3.75 / 6.048, 3);
+    expect(Number(traces(root, '2,-1')!.getAttribute('data-recovery'))).toBeCloseTo(3.75 / 6.048, 3);
     expect(traces(root, '0,2')).toBeNull();
     expect(written(root, '0,2')).toBeNull();
   });
 
   it('draws no trace on the hive’s ground, which nothing strikes across an edge (#340): her husks strike its walls of wax', () => {
-    const lilith = draw(pastUse(withBrood(initialState(11, 'lilith'), 360)));
+    const lilith = draw(withBrood(initialState(11, 'lilith'), 360));
     expect(lilith.querySelectorAll('[data-cell].held .traces')).toHaveLength(0);
     // Each of the hive's three cells of the front: three full walls inked on its sides, counted from the top.
     for (const key of ['1,0', '0,1', '1,-1']) {
@@ -279,19 +274,28 @@ describe('the contest (DESIGN.md, the map)', () => {
     expect(cellAt(root, '0,1').querySelector('.bite')!.getAttribute('data-bite')).toBe('0');
   });
 
-  it('inks every side of a cell with six walls, on Lilith with three chandlery levels', () => {
-    const s = initialState(11, 'lilith');
-    const root = draw({ ...s, buildings: { '1,-1': 'chandlery' }, buildingLevels: { '1,-1': { level: 3, work: 0 } }, walls: { ...s.walls, '1,0': { wax: 600, scaffolds: 6 } } });
-    const walls = cellAt(root, '1,0').querySelector('.walls')!;
-    expect([walls.getAttribute('data-full'), walls.getAttribute('data-holds')]).toEqual(['6', '6']);
+  it('inks every side of a cell with six walls, as one closed path, and dots those it could hold', () => {
+    // No cell holds more than three until #479 gives ♄ its lever: the drawing takes six.
+    const drawn = (full: number) => {
+      const el = document.createElement('div');
+      render(<svg><Walls full={full} filling={null} holds={6} /></svg>, el);
+      return el.querySelector('.walls')!;
+    };
+    expect(drawn(6).querySelector('.wall')!.getAttribute('data-walls')).toBe('6');
     // One path round every side, closed, so the last wall meets the first at the top corner.
-    expect(walls.querySelector('.wall')!.getAttribute('data-walls')).toBe('6');
-    expect(walls.querySelector('.wall')!.getAttribute('d')!.match(/[MLZ]/g)).toEqual(['M', 'L', 'L', 'L', 'L', 'L', 'Z']);
-    // 0,1 still holds three of the six it could: three inked, three dotted.
-    const three = cellAt(root, '0,1').querySelector('.walls')!;
-    expect([three.querySelector('.wall')!.getAttribute('data-walls'), three.querySelectorAll('.room').length]).toEqual(['3', 3]);
-    // The chandlery's level is three bars under its mark.
-    expect(cellAt(root, '1,-1').querySelectorAll('[data-building="chandlery"] [data-bars="3"] line')).toHaveLength(3);
+    expect(drawn(6).querySelector('.wall')!.getAttribute('d')!.match(/[MLZ]/g)).toEqual(['M', 'L', 'L', 'L', 'L', 'L', 'Z']);
+    expect([drawn(3).querySelector('.wall')!.getAttribute('data-walls'), drawn(3).querySelectorAll('.room').length]).toEqual(['3', 3]);
+  });
+
+  it('marks a building’s level in bars under its mark, a short one for each and a long one for each five, and dashes one stopped, with none', () => {
+    const s = initialState(11, 'lilith');
+    const root = draw({ ...s, buildings: { ...s.buildings, nursery: { level: 12, cell: '1,-1' }, lodge: { level: 4, cell: '2,0' } } });
+    const mark = (key: string, kind: string) => cellAt(root, key).querySelector(`[data-building="${kind}"]`)!;
+    expect(mark('1,-1', 'nursery').querySelectorAll('[data-bars="12"] line')).toHaveLength(4);
+    expect(mark('1,-1', 'nursery').hasAttribute('data-stopped')).toBe(false);
+    // 2,0 is hers: the lodge on it is stopped.
+    expect(mark('2,0', 'lodge').hasAttribute('data-stopped')).toBe(true);
+    expect(mark('2,0', 'lodge').querySelector('.bars')).toBeNull();
   });
 
   it('shows Lilith fallen once her heart is taken', () => {
@@ -332,12 +336,12 @@ describe('levels and warmth on the map (DESIGN.md, the map)', () => {
 
 describe('a shell cell in the Inspector (spec 02, Ledger and Inspector)', () => {
   it('leads with its hold, then the strike on it, when it falls and what it recovers, and its edges on a second line', async () => {
-    // Propylaia, 20 bees: 8 soldiers strike 1,1 across both its edges, 4 at warmth 0.7 each: 5.6/s. Full hold 1 000,
-    // recovering 2.5/s: falls on strike ⌈(100 − 2.5) ÷ (5.6 − 2.5)⌉ = ⌈31.5⌉ = 32.
+    // Propylaia, 20 bees: 8 soldiers strike 1,1 across both its edges, 4 at warmth 0.7 each, 1.08 a soldier: 6.048/s. Full hold 1 000,
+    // recovering 2.5/s: falls on strike ⌈(100 − 2.5) ÷ (6.048 − 2.5)⌉ = ⌈27.5⌉ = 28.
     const s = withBrood(initialState(3), 20);
     const root = draw({ ...s, map: { ...s.map, cells: { ...s.map.cells, '1,1': { ...s.map.cells['1,1']!, hold: D(100) } } } });
     await click(cellAt(root, '1,1'));
-    expect(inspector(root)).toEqual(['Cell · Propylaia’s · depth 2', 'Hold · 100 / 1\u2009000', 'Strike · 5.6/s', 'falls in · 0:32', 'recovers · 2.5/s', 'Edges · 4 of 4 · 4 of 4']);
+    expect(inspector(root)).toEqual(['Cell · Propylaia’s · depth 2', 'Hold · 100 / 1\u2009000', 'Strike · 6/s', 'falls in · 0:28', 'recovers · 2.5/s', 'Edges · 4 of 4 · 4 of 4']);
     // #382: the lead's bar is as full as her hold of its full hold; the facts stand on one line, the edges on the second.
     expect(root.querySelector<HTMLElement>('.inspector .inspector-lead .meter i')!.style.width).toBe('10.0%');
     expect([...root.querySelectorAll('.inspector .inspector-facts .fact dt')].map((d) => d.textContent)).toEqual(['Strike', 'falls in', 'recovers']);

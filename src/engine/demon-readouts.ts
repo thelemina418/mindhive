@@ -7,7 +7,6 @@
 import { shellOf } from './shells';
 import { demonsOf, type DemonKind } from './demons';
 import { REACHING, isAwake, nearestTo, robbedBy, sendersOf, thrownBy } from './demon-rules';
-import { HEART } from './map';
 import type { GameState } from './state';
 
 /** One standing demon now: its cell and kind, whether it sleeps at all and is awake, and the cell it picks now (a reaching demon awake: Valefor's deposit, Raum's building, the front's cell a Halphas or Vepar sends at); null for none. */
@@ -31,7 +30,7 @@ export function demonReadings(state: GameState): DemonReading[] {
   for (const [key, kind] of Object.entries(demonsOf(shell)).sort(([a], [b]) => (a < b ? -1 : 1))) {
     const awake = isAwake(shell, cells, key, breather, state.woken);
     if (awake === null) continue;
-    const picked = (among: readonly string[]): string | null => (awake ? (nearestTo(shell, key, among.filter((k) => k !== HEART)) ?? null) : null);
+    const picked = (among: readonly string[]): string | null => (awake ? (nearestTo(shell, key, among) ?? null) : null);
     const picks = kind === 'valefor' ? picked(robbed) : kind === 'raum' ? picked(thrown) : (senders.find((s) => s.from === key)?.target ?? null);
     out.push({ key, kind, sleeps: REACHING.includes(kind), awake, picks });
   }

@@ -6,7 +6,7 @@ import { App, type View } from './App';
 import { inspectorLines } from './inspect';
 import { strikePlanOf, strikes, type GameState } from '../engine/engine';
 import { weightOf } from './Arrows';
-import { crafted } from '../engine/ground.test-helper';
+import { army, crafted, trained } from '../engine/ground.test-helper';
 import { acted } from '../engine/cadence.test-helper';
 import { inspectorText } from './inspector.test-helper';
 
@@ -17,9 +17,9 @@ import { inspectorText } from './inspector.test-helper';
  */
 
 // A new game's hive with 2,0 (a ×8 deposit) and 2,-1 taken, and 60 bees: a front with soldiers striking.
-const ground = crafted({ '2,0': { side: 'hive' }, '2,-1': { side: 'hive' } }, 60, 'lilith');
+const ground = army(crafted({ '2,0': { side: 'hive' }, '2,-1': { side: 'hive' } }, 60, 'lilith'));
 // Propylaia's ground at the start with 60 bees: Lilith's cold front can't be struck, hers can (#341).
-const striking = crafted({}, 60, 'propylaia');
+const striking = army(crafted({}, 60, 'propylaia'));
 const seen = (s: GameState): GameState => acted(s, { type: 'seeOpening', at: 0 });
 
 function draw(state: GameState) {
@@ -140,7 +140,7 @@ describe('pointing at a cell with a mouse (#302)', () => {
 
   it('lets an arrow take the place of its edge’s count, which is the Inspector’s while it reads that cell', async () => {
     // 15 bees: too few soldiers to fill the edges they strike across, so an edge carries its count, until its cell is pointed at.
-    const short = crafted({}, 15, 'propylaia');
+    const short = trained(crafted({}, 15, 'propylaia'), { soldiers: 5 });
     const { root } = draw(short);
     const counted = [...root.querySelectorAll('svg.map .edge[data-edge]')].map((g) => g.getAttribute('data-edge')!);
     expect(counted.length).toBeGreaterThan(0);
@@ -153,7 +153,7 @@ describe('pointing at a cell with a mouse (#302)', () => {
   });
 
   it('adds no tooltip, no floating card and no words on the map', async () => {
-    const { root } = draw({ ...ground, buildings: { '1,0': 'nursery' } });
+    const { root } = draw(ground);
     const before = root.querySelector('svg.map')!.textContent;
     await point(cell(root, '1,0'));
     expect(root.querySelectorAll('title, [title]')).toHaveLength(0);

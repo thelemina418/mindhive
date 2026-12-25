@@ -197,12 +197,8 @@ describe('what each vow does to the glance (spec 06, Vows)', () => {
     expect(b.takes).toBeGreaterThan(a.takes);
   });
 
-  it('Vigil: forbids no building kind', () => {
-    for (const kind of ['nursery', 'lodge', 'armoury', 'chandlery'] as const) expect(permits(leftUnder('vigil'), { type: 'place', kind, cell: '1,0' })).toBe(true);
-  });
-
   it('Ascesis: the brood starts and hatches ×0.75', () => {
-    // 12 × 0.75 = 9 bees; the builders in proportion, 2 × 0.75 = 1.5.
+    // 12 × 0.75 = 9 bees.
     expect(bees(leftUnder()).total).toBe(12);
     expect(bees(leftUnder('ascesis')).total).toBe(9);
     const hatched = (s: GameState) => played(s, 60).hive.brood - s.hive.brood;

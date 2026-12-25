@@ -5,20 +5,20 @@ import { D } from '../engine/num';
 import { edgeTo, flourish, FLOURISH_MS } from './flourish';
 
 /** A new game (seed 3) with the cells given set by hand. */
-function game(cells: Record<string, Partial<Cell>> = {}, buildings: GameState['buildings'] = {}): GameState {
+function game(cells: Record<string, Partial<Cell>> = {}, buildings: Partial<GameState['buildings']> = {}): GameState {
   const s = initialState(3);
   const all = { ...s.map.cells };
   for (const [k, c] of Object.entries(cells)) all[k] = { ...all[k]!, ...c };
-  return { ...s, map: { ...s.map, cells: all }, buildings };
+  return { ...s, map: { ...s.map, cells: all }, buildings: { ...s.buildings, ...buildings } };
 }
 
 const kinds = (f: ReturnType<typeof flourish>) => f.running.map((x) => [x.key, x.kind]);
 
 describe('flourishes (#307)', () => {
   it('draws none for what stood at the first frame, and none while nothing changes', () => {
-    const first = flourish(null, game({}, { '1,0': 'lodge' }), 0);
+    const first = flourish(null, game({}, { lodge: { level: 1, cell: '1,0' } }), 0);
     expect(first.running).toEqual([]);
-    expect(flourish(first, game({}, { '1,0': 'lodge' }), 100).running).toEqual([]);
+    expect(flourish(first, game({}, { lodge: { level: 1, cell: '1,0' } }), 100).running).toEqual([]);
   });
 
   it('marks a cell taken by the hive across the edge it was taken from, and one the shell retakes', () => {
@@ -35,7 +35,7 @@ describe('flourishes (#307)', () => {
     ]);
   });
 
-  it('marks a comb raised a level, and none for one kept or cleared (spec 04, Combs and propolis)', () => {
+  it('marks a comb raised a level, and none for one kept or cleared (spec 04, Combs)', () => {
     const first = flourish(null, { ...game(), combs: { '1,0': 1 } }, 0);
     expect(first.running).toEqual([]);
     const raised = flourish(first, { ...game(), combs: { '1,0': 2 } }, 10);
@@ -45,7 +45,7 @@ describe('flourishes (#307)', () => {
 
   it('marks a building raised and one lost', () => {
     const first = flourish(null, game(), 0);
-    const raised = flourish(first, game({}, { '1,0': 'nursery' }), 10);
+    const raised = flourish(first, game({}, { nursery: { level: 1, cell: '1,0' } }), 10);
     expect(raised.running.map((f) => [f.key, f.kind, f.building])).toEqual([['1,0', 'raised', 'nursery']]);
     const lost = flourish(raised, game(), 20);
     expect(lost.running.map((f) => [f.key, f.kind, f.building])).toEqual([

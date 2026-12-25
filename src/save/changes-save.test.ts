@@ -5,9 +5,9 @@ import { SAVE_VERSION } from './migrations';
 import { advanceTo, sessionTicks, strikes, type GameState } from '../engine/engine';
 import { D } from '../engine/num';
 import { acted } from '../engine/cadence.test-helper';
-import { crafted } from '../engine/ground.test-helper';
+import { army, crafted } from '../engine/ground.test-helper';
 import { saved } from '../engine/saved.test-helper';
-import { beforeChanges, fakeStorage, KEY } from './store.test-helper';
+import { begunAgain, fakeStorage, KEY } from './store.test-helper';
 
 /** `state` as version 23 saved it: no cells kept that changed hands. */
 const v23 = (state: GameState): string => {
@@ -17,15 +17,15 @@ const v23 = (state: GameState): string => {
 
 /** Propylaia's hive in a focus session, the cell it strikes first left weak, played long enough to take it. */
 const playing = (): GameState => {
-  const hers = Object.keys(strikes(crafted({}, 60, 'propylaia')))[0]!;
-  const begun = acted(acted(crafted({ [hers]: { hold: D(5) } }, 60, 'propylaia'), { type: 'seeOpening', at: 0 }), { type: 'beginFocus', habit: null, minutes: 50, at: 0 });
+  const hers = Object.keys(strikes(army(crafted({}, 60, 'propylaia'), 5)))[0]!;
+  const begun = acted(acted(army(crafted({ [hers]: { hold: D(5) } }, 60, 'propylaia'), 5), { type: 'seeOpening', at: 0 }), { type: 'beginFocus', habit: null, minutes: 50, at: 0 });
   return advanceTo(advanceTo(begun, 0), 10 * 60_000);
 };
 
 describe('version 24 of the save: the cells that changed hands (the session line’s ticks across a reload)', () => {
-  it('gives an older save none kept, and moves nothing else', () => {
-    const state = beforeChanges(saved(50));
-    expect(createSaveStore(fakeStorage({ [KEY]: v23(state) })).load()).toEqual(state);
+  it('loads an older save that kept none, its attempt begun again by version 37', () => {
+    const state = saved(50);
+    expect(createSaveStore(fakeStorage({ [KEY]: v23(state) })).load()).toEqual(begunAgain(state));
   });
 
   it('keeps a session’s ticks across a save and a load, each where it stood', () => {
@@ -64,12 +64,9 @@ describe('version 25 of the save: each change keeps its cell, for a tick to poin
     expect(back.ok && back.state.hive.changes).toEqual(s.hive.changes);
   });
 
-  it('keeps an older save’s changes, with no cell, and moves nothing else', () => {
+  it('loads an older save’s changes with no cell, its attempt begun again by version 37', () => {
     const s = playing();
-    const loaded = createSaveStore(fakeStorage({ [KEY]: v24(s) })).load()!;
-    expect(loaded.hive.changes.map((c) => c.cell)).toEqual(s.hive.changes.map(() => undefined));
-    expect(sessionTicks(loaded).map(({ step, won, at }) => ({ step, won, at }))).toEqual(sessionTicks(s).map(({ step, won, at }) => ({ step, won, at })));
-    expect({ ...loaded, hive: { ...loaded.hive, changes: s.hive.changes } }).toEqual(s);
+    expect(createSaveStore(fakeStorage({ [KEY]: v24(s) })).load()).toEqual(begunAgain(s));
   });
 
   it('refuses a cell kept as anything but text', () => {

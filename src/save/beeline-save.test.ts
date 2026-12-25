@@ -4,7 +4,7 @@ import { encode } from './codec';
 import { SAVE_VERSION } from './migrations';
 import { shortestBeeline, type GameState } from '../engine/engine';
 import { acted, habited } from '../engine/cadence.test-helper';
-import { fakeStorage, KEY } from './store.test-helper';
+import { begunAgain, fakeStorage, KEY } from './store.test-helper';
 
 /** `state` as version 33 saved it: a rally marker on `marker` (or none) where the beeline is, an aim of `rally` while it aimed at it, and the Grimoire's Beeline entry under its old name. */
 function v33(state: GameState, marker: string | null): string {
@@ -18,23 +18,18 @@ function v33(state: GameState, marker: string | null): string {
 const load = (text: string): GameState => createSaveStore(fakeStorage({ [KEY]: text })).load()!;
 
 describe('version 34 of the save: the beeline in place of the rally marker (spec 04, The beeline; #455)', () => {
-  it('reads a rally marker aimed at as a beeline of that one cell, aimed along, drawn over wide', () => {
+  it('reads a rally marker aimed at as a beeline of that one cell, drawn over wide, which version 37 clears with the attempt', () => {
     const state = acted(habited(), { type: 'setBeeline', beeline: ['2,0'], at: 0 }, { type: 'readEntry', concept: 'Beeline', at: 0 });
     expect(state.orders).toMatchObject({ aim: 'beeline', beeline: { cells: ['2,0'], was: 'wide' } });
-    expect(load(v33(state, '2,0'))).toEqual(state);
+    expect(load(v33(state, '2,0'))).toEqual(begunAgain(state));
+    expect(load(v33(state, '2,0')).orders).toMatchObject({ aim: 'wide', beeline: null });
   });
 
   it('keeps another aim over a marker it was not aimed at, and a save with no marker keeps its aim', () => {
     const state = acted(habited(), { type: 'setBeeline', beeline: ['2,0'], at: 0 }, { type: 'setAim', aim: 'heart', at: 0 });
-    expect(load(v33(state, '2,0')).orders).toMatchObject({ aim: 'heart', beeline: { cells: ['2,0'], was: 'wide' } });
+    expect(load(v33(state, '2,0')).orders).toMatchObject({ aim: 'heart', beeline: null });
     const plain = acted(habited(), { type: 'setAim', aim: 'deposits', at: 0 });
-    expect(load(v33(plain, null))).toEqual(plain);
-  });
-
-  it('keeps a marker on any cell of the map, as the marker could be: it acts once the hive stands beside it', () => {
-    // 9,0 is deep in Lilith's ground: no beeline drawn now could be that one cell.
-    const state = acted(habited(), { type: 'setBeeline', beeline: ['2,0'], at: 0 });
-    expect(load(v33(state, '9,0')).orders.beeline).toEqual({ cells: ['9,0'], was: 'wide' });
+    expect(load(v33(plain, null))).toEqual(begunAgain(plain));
   });
 
   it('round-trips a beeline of many cells and the aim it was drawn over', () => {

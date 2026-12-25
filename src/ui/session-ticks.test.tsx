@@ -4,6 +4,7 @@ import { render } from 'preact';
 import { signal } from '@preact/signals';
 import { App, type View } from './App';
 import { acted } from '../engine/cadence.test-helper';
+import { army, broodOf } from '../engine/ground.test-helper';
 import { advanceTo, initialState, sessionTicks, type GameState } from '../engine/engine';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -28,7 +29,8 @@ function draw(first: GameState) {
 }
 
 const settle = () => new Promise((r) => setTimeout(r, 0));
-const seen = (): GameState => acted(advanceTo(initialState(5), 0), { type: 'seeOpening', at: 0 });
+/** A new game with 30 bees, 12 of them soldiers of its armoury. */
+const seen = (): GameState => acted(advanceTo(army({ ...initialState(5), hive: { ...initialState(5).hive, ...broodOf(30) } }), 0), { type: 'seeOpening', at: 0 });
 /** An untimed session half an hour in, the hive having taken some cells; one older change, from before version 25, kept with no cell. */
 function playing(): GameState {
   const s = advanceTo(advanceTo(acted(seen(), { type: 'beginFocus', habit: null, minutes: null, at: 0 }), 0), 30 * MIN);

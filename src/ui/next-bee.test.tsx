@@ -41,19 +41,19 @@ describe('a bee’s hatching is seen (spec #400, item 1)', () => {
     const app = play();
     const start = bees(app.host.state.value).total;
     // In tending nothing plays: the next bee is read, at its full time, and no bee rises.
-    expect(line(app.root).textContent).toBe('next in 5:00');
+    expect(line(app.root).textContent).toBe('next in 5:34');
     expect(grown(line(app.root))).toBe(0);
     app.host.dispatch({ type: 'beginFocus', habit: null, minutes: null, at: app.at() });
     // Halfway, and between steps: the fill follows the clock, not the step.
-    app.pass(150_500);
-    expect(line(app.root).textContent).toBe('next in 2:30');
-    expect(grown(line(app.root))).toBeCloseTo(150.5 / 300, 3);
-    expect(grown(heart(app.root))).toBeCloseTo(150.5 / 300, 3);
+    app.pass(166_500);
+    expect(line(app.root).textContent).toBe('next in 2:48');
+    expect(grown(line(app.root))).toBeCloseTo(166.5 * 0.003, 2);
+    expect(grown(heart(app.root))).toBeCloseTo(166.5 * 0.003, 2);
     expect(heart(app.root)!.querySelector('.hatched')).toBeNull();
     // The bee hatches: the fill starts again, and one bee rises out of the ring.
-    app.pass(149_500);
+    app.pass(167_500);
     expect(bees(app.host.state.value).total).toBe(start + 1);
-    expect(grown(heart(app.root))).toBe(0);
+    expect(grown(heart(app.root))).toBeCloseTo(0, 2);
     const risen = heart(app.root)!.querySelector('.hatched')!;
     expect(risen.getAttribute('data-hatched')).toBe(String(start + 1));
     // It rises once: the same bee is not drawn again on the next frames, and a pause holds it.

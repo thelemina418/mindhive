@@ -3,7 +3,7 @@ import { createSaveStore } from './store';
 import { encode } from './codec';
 import { SAVE_VERSION } from './migrations';
 import { initialState, type GameState } from '../engine/engine';
-import { fakeStorage, KEY } from './store.test-helper';
+import { begunAgain, fakeStorage, KEY } from './store.test-helper';
 
 /**
  * A game on Propylaia that has taken her heart twice and is attempting her
@@ -35,13 +35,13 @@ const v13 = (state: GameState): string =>
     .replaceAll('"Propylaia"', '"Naamah"');
 
 describe('version 14 of the save: the threshold renamed Propylaia (ADR 0020)', () => {
-  it('opens a save that names her by her old id as it was, on Propylaia', () => {
+  it('opens a save that names her by her old id, on Propylaia', () => {
     expect(v13(hers)).toContain('"naamah"');
-    expect(createSaveStore(fakeStorage({ [KEY]: v13(hers) })).load()).toEqual(hers);
+    expect(createSaveStore(fakeStorage({ [KEY]: v13(hers) })).load()).toEqual(begunAgain(hers));
   });
 
   it('imports one the same way', () => {
-    expect(createSaveStore(fakeStorage()).importText(v13(hers))).toEqual({ ok: true, state: hers });
+    expect(createSaveStore(fakeStorage()).importText(v13(hers))).toEqual({ ok: true, state: begunAgain(hers) });
   });
 
   it('writes the new id, at the version now', () => {

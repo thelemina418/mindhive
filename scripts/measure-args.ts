@@ -1,17 +1,17 @@
-/** `npm run measure`'s command line (#233): the mode (`--record` the glance, `--layout` the layout, #299), how many minutes of play (`--record` only), at what speed, from what seed, on what shell, and whether an armoury stands (#342) or nurses (#278) are hatched. */
+/** `npm run measure`'s command line (#233): the mode (`--record` the glance, `--layout` the layout, #299), how many minutes of play (`--record` only), at what speed, from what seed, on what shell, and what stands as it begins: an armoury (#475: with none, nothing strikes), or a nursery and two nurses beside it. */
 import { isShellId, type ShellId } from '../src/engine/shells';
 
-/** What `npm run measure` can begin with: an armoury standing, or nurses hatched. */
+/** What `npm run measure` begins with: an armoury standing, or that and a nursery and two nurses. */
 export type Standing = 'armoury' | 'nurse';
 
 /** What a run checks: the glance (`--record`, #233) or the layout (`--layout`, #299). */
 export type Mode = 'record' | 'layout';
 
 export type Args =
-  | { readonly ok: true; readonly mode: Mode; readonly minutes: number; readonly speed: number; readonly seed: number; readonly shell: ShellId; readonly standing: Standing | null }
+  | { readonly ok: true; readonly mode: Mode; readonly minutes: number; readonly speed: number; readonly seed: number; readonly shell: ShellId; readonly standing: Standing }
   | { readonly ok: false; readonly error: string };
 
-export const USAGE = 'usage: npm run measure -- --record [--minutes 10] [--speed 30] [--seed 5] [--shell lilith] [--armoury | --nurse]\n       npm run measure -- --layout [--speed 30] [--seed 5] [--shell lilith] [--armoury | --nurse]';
+export const USAGE = 'usage: npm run measure -- --record [--minutes 10] [--speed 30] [--seed 5] [--shell lilith] [--nurse]\n       npm run measure -- --layout [--speed 30] [--seed 5] [--shell lilith] [--nurse]';
 
 /** A number above zero, or null. */
 const positive = (text: string): number | null => (/^\d+(\.\d+)?$/.test(text) && Number(text) > 0 ? Number(text) : null);
@@ -24,7 +24,7 @@ export function parseArgs(argv: readonly string[]): Args {
   let mode: Mode | null = null;
   let [minutes, speed, seed] = [10, 30, 5];
   let shell: ShellId = 'lilith';
-  let standing: Standing | null = null;
+  let standing: Standing = 'armoury';
   for (let i = 0; i < argv.length; i++) {
     const flag = argv[i]!;
     if (flag === '--record' || flag === '--layout') {
@@ -32,8 +32,8 @@ export function parseArgs(argv: readonly string[]): Args {
       mode = flag.slice(2) as Mode;
       continue;
     }
-    if (flag === '--armoury' || flag === '--nurse') {
-      standing = flag.slice(2) as Standing;
+    if (flag === '--nurse') {
+      standing = 'nurse';
       continue;
     }
     const value = argv[++i];

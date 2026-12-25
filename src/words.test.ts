@@ -65,6 +65,15 @@ const READS_OLD_RALLY = new Set(['src/save/migrations.ts', 'src/save/beeline-mig
 const READS_OLD_LAYERS = new Set(['src/save/migrations.ts', 'src/save/cut-migration.ts', 'src/save/cut-save.test.ts', 'src/save/kinds-save.test.ts', 'src/save/tended-hive-save.test.ts', 'src/words.test.ts']);
 
 /**
+ * Files that read a save from before #475 made the buildings levers, so name
+ * what they replaced: the migrations, the tests of those saves, and this test.
+ */
+const READS_OLD_BUYS = new Set(['src/save/migrations.ts', 'src/save/combs-migration.ts', 'src/save/cut-migration.ts', 'src/save/lever-migration.ts', 'src/save/combs-save.test.ts', 'src/save/kinds-save.test.ts', 'src/save/lever-save.test.ts', 'src/words.test.ts']);
+
+/** Words #475 took out (spec 09), whole words in any case: propolis, deployment, and the strength kinds whose names are no plain word (Craft, Brood and Strength are). */
+const OLD_BUYS = /^(propolis|deploy|deploys|deployed|deploying|deployments?|foragers?|stingers?)$/i;
+
+/**
  * Words of the built glossary the rewrite's does not define, whole words in
  * any case, each with its plurals and derived forms. `Sigil` is the
  * rewrite's again (GLOSSARY.md: a shell's own mark), so it is no longer cut.
@@ -74,7 +83,8 @@ const READS_OLD_LAYERS = new Set(['src/save/migrations.ts', 'src/save/cut-migrat
  * Unwalled the vow Vigil replaced (#419, built by #444), and the elite and
  * its kinds stout and mending, now demons, Malphas and Buer (#424, built by
  * #454), and the rally marker the beeline replaced (#452, built by #455).
- * The last are the layers spec 09 cuts (built by #474): talismans, the
+ * The last are the layers spec 09 cuts (built by #474; what #475 took out has
+ * a guard of its own, `OLD_BUYS`): talismans, the
  * nectary, champions and harrying, blessings, Temenos, every virtue but
  * Regnum, and the letters of the paths. A path, an option and a kit have
  * plain uses in code, so those words are not cut; nor are the letters that
@@ -122,6 +132,18 @@ describe('no retired building kind (#342: the fort and the spur)', () => {
 
   it('finds them, split from camelCase', () => {
     expect(words('fortCovers(spurStrike); SPURS · effort').filter((w) => RETIRED.test(w))).toEqual(['fort', 'spur', 'SPURS']);
+  });
+});
+
+describe('no word of what the levers replaced (#475: propolis, deployment, the strength kinds)', () => {
+  it('in any source file, string, identifier or comment', () => {
+    const files = [...sources('src'), ...sources('scripts'), 'index.html'].filter((f) => !READS_OLD_BUYS.has(f));
+    const offending = files.flatMap((f) => words(readFileSync(join(ROOT, f), 'utf8')).filter((w) => OLD_BUYS.test(w)).map((w) => `${f}: ${w}`));
+    expect(offending).toEqual([]);
+  });
+
+  it('finds them, split from camelCase', () => {
+    expect(words("propolisLeft(state); hive.deployed; 'Foragers'; stingerRate; crafted; employed").filter((w) => OLD_BUYS.test(w))).toEqual(['propolis', 'deployed', 'Foragers', 'stinger']);
   });
 });
 

@@ -9,7 +9,7 @@
  * The map carries no legend: these are the key to it.
  */
 import type { ComponentChildren } from 'preact';
-import { shellOf, SHELLS, TUNING, topLevel, type BuildingKind, type DemonKind, type GameState, type Shell, type Yield } from '../engine/engine';
+import { shellOf, SHELLS, TUNING, type BuildingKind, type DemonKind, type GameState, type Shell, type Yield } from '../engine/engine';
 import { StrikeArrow } from './Arrows';
 import { COUNT_IN, Due, EdgeCount, HuskFlight } from './FrontMarks';
 import { Bite, ChangeRing, Demon, PencilRing, Picked, BeelineEnd, BeelineLine, Reliquary, Traces, Walls } from './frontArt';
@@ -63,8 +63,8 @@ function Cell({ held = false, depth = 0, yield: y = 1, heart = false, warmth, at
   );
 }
 
-const KIND_NAME: Readonly<Record<BuildingKind, string>> = { nursery: 'Nursery', lodge: 'Lodge', armoury: 'Armoury', chandlery: 'Chandlery' };
-const KIND_OF: Readonly<Partial<Record<Page, BuildingKind>>> = { Nursery: 'nursery', Lodge: 'lodge', Armoury: 'armoury', Chandlery: 'chandlery' };
+const KIND_NAME: Readonly<Record<BuildingKind, string>> = { heart: 'Heart', nursery: 'Nursery', lodge: 'Lodge', armoury: 'Armoury' };
+const KIND_OF: Readonly<Partial<Record<Page, BuildingKind>>> = { Nursery: 'nursery', Lodge: 'lodge', Armoury: 'armoury' };
 const DEMONS: readonly { kind: DemonKind; name: string; reads: string }[] = [
   { kind: 'malphas', name: 'Malphas', reads: 'a solid block' },
   { kind: 'bael', name: 'Bael', reads: 'two brackets, a narrow gate' },
@@ -93,20 +93,20 @@ const bee = (caste: Caste, tier: Tier = 10, x = 0, y = 0) => (
   </g>
 );
 
-/** A building kind's page: its mark, at each level it has. */
-function kindMark(kind: BuildingKind, hue: string): Mark {
-  const levels = topLevel(kind);
-  return {
-    name: KIND_NAME[kind],
-    reads: levels > 1 ? `its mark in ink · a bar under it for each level, 1 to ${levels}` : 'its mark in ink · one bar under it',
-    cells: levels,
-    draw: Array.from({ length: levels }, (_, i) => (
-      <Cell key={i} held at={i} hue={hue}>
-        <Building kind={kind} level={i + 1} ghost />
-      </Cell>
-    )),
-  };
-}
+/** The levels a kind's page draws its bars at: short ones, a long one, and both. */
+const SHOWN = [3, 5, 12];
+
+/** A building kind's page: its mark, at a few levels. */
+const kindMark = (kind: BuildingKind, hue: string): Mark => ({
+  name: KIND_NAME[kind],
+  reads: 'its mark in ink · under it a short bar for each level, a long one for each five · here at 3, 5 and 12',
+  cells: SHOWN.length,
+  draw: SHOWN.map((level, i) => (
+    <Cell key={level} held at={i} hue={hue}>
+      <Building kind={kind} level={level} ghost />
+    </Cell>
+  )),
+});
 
 /** The marks `page` explains in `state`, in the order it draws them; none for a page of something the map does not draw. */
 export function marksOf(page: Page, state: GameState): readonly Mark[] {
@@ -118,7 +118,7 @@ export function marksOf(page: Page, state: GameState): readonly Mark[] {
     return [
       {
         name: 'Comb',
-        reads: 'three cells of honeycomb in ink, on a deposit · a bar under it for each level, with no top',
+        reads: 'three cells of honeycomb in ink, on a deposit · under it a short bar for each level, a long one for each five',
         cells: 3,
         draw: [1, 2, 3].map((level, i) => (
           <Cell key={level} held at={i} hue={hue}>
@@ -259,8 +259,8 @@ export function marksOf(page: Page, state: GameState): readonly Mark[] {
       ];
     case 'Deposit':
       return ([4, 8] as const).map((y) => ({ name: `×${y}`, reads: `${y === 4 ? 'two' : 'three'} small hexagons at the head of the cell`, draw: <Cell held yield={y} hue={hue} /> }));
-    case 'Site':
-      return [{ name: 'Site', reads: 'the building’s mark in dashed outline', draw: <Cell hue={hue}><Building kind="nursery" site ghost /></Cell> }];
+    case 'Building':
+      return [{ name: 'A building stopped', reads: 'its mark dashed on her ground, with no bars', draw: <Cell hue={hue}><Building kind="nursery" stopped ghost /></Cell> }];
     case 'Wax':
       return [
         { name: 'A wall', reads: 'one side of the hexagon inked thick, counted clockwise from the top', draw: <Cell held hue={hue}><Walls full={2} filling={null} holds={2} /></Cell> },

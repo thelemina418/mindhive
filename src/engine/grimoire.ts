@@ -8,21 +8,19 @@
 import { regnumRank } from './regnum';
 import { frontWord } from './front';
 import { gt, ZERO } from './num';
-import { kindsHeld, showsBuildings, total } from './buildings';
-import { showsStrength } from './buying';
 import { opens, showsJelly } from './ladder';
 import { showsVows } from './vows';
 import { achievementsHeld } from './achievements';
 import { showsPlanets } from './levels';
-import { showsNurses } from './caste-mix';
 import { showsWalls } from './walls';
 import { demonsOf, type DemonKind } from './demons';
 import { reliquariesNow } from './reliquaries';
 import { SHELLS, shellAt, LAST_NAMED, type Shell } from './shells';
+import { BUILDING_KINDS } from './hive-state';
 import type { GameState } from './state';
 
 /** The concepts the Grimoire holds, in its order; the Opening is its first entry. */
-export const CONCEPTS = ['Opening', 'Heart', 'Cell', 'Warmth', 'Bee', 'Caste', 'Order', 'Aim', 'Beeline', 'Front', 'Stall', 'Deposit', 'Honey', 'Building', 'Nursery', 'Lodge', 'Armoury', 'Chandlery', 'Comb', 'Nurse', 'Placement', 'Site', 'Deployment', 'Propolis', 'Strength', 'Foragers', 'Craft', 'Brood', 'Stingers', 'Wax processing', 'Wax', 'Husk', 'Shell', 'Demon', 'Vepar', 'Amdusias', 'Valefor', 'Focalor', 'Halphas', 'Raum', 'Vinea', 'Propylaia', 'Lilith', 'Gamaliel', 'Samael', "A'arab Zaraq", 'Thagirion', 'Golachab', "Gha'agsheblah", 'Choronzon', 'Satariel', 'Ghagiel', 'Thaumiel', 'Numbered shells', 'Ladder', 'Royal jelly', 'Bounty', 'Reliquary', 'Completion', 'Swarm', 'Scout', 'Queen power', 'Vow', 'Virtue', 'Achievement', 'Focus session', 'Breather', 'Habit', 'Planet level'] as const;
+export const CONCEPTS = ['Opening', 'Heart', 'Cell', 'Warmth', 'Bee', 'Caste', 'Order', 'Aim', 'Beeline', 'Front', 'Stall', 'Deposit', 'Honey', 'Building', 'Training', 'Training queue', 'Nursery', 'Lodge', 'Armoury', 'Comb', 'Nurse', 'Free level', 'Wax', 'Husk', 'Shell', 'Demon', 'Vepar', 'Amdusias', 'Valefor', 'Focalor', 'Halphas', 'Raum', 'Vinea', 'Propylaia', 'Lilith', 'Gamaliel', 'Samael', "A'arab Zaraq", 'Thagirion', 'Golachab', "Gha'agsheblah", 'Choronzon', 'Satariel', 'Ghagiel', 'Thaumiel', 'Numbered shells', 'Ladder', 'Royal jelly', 'Bounty', 'Reliquary', 'Completion', 'Swarm', 'Scout', 'Queen power', 'Vow', 'Virtue', 'Achievement', 'Focus session', 'Breather', 'Habit', 'Planet level'] as const;
 
 export type Concept = (typeof CONCEPTS)[number];
 
@@ -64,16 +62,6 @@ const hasDemons = (shell: Shell, kind?: DemonKind): boolean => Object.values(dem
 /** Whether `state` has met a shell standing a demon (of `kind`, if given): such a shell attempted, or opened, which never closes. */
 const metDemons = (s: GameState, kind?: DemonKind): boolean => SHELLS.some((shell) => hasDemons(shell, kind) && (s.ladder.shell === shell.id || opens(s.ladder.defeats, shell.id)));
 
-/** The concepts that appear with the buildings panel (`showsBuildings`). */
-const WITH_BUILDINGS = ['Building', 'Nursery', 'Lodge', 'Armoury', 'Comb', 'Placement', 'Site', 'Deployment', 'Propolis'] as const satisfies readonly Concept[];
-type WithBuildings = (typeof WITH_BUILDINGS)[number];
-const withBuildings = (concept: Concept): concept is WithBuildings => (WITH_BUILDINGS as readonly Concept[]).includes(concept);
-
-/** The concepts that appear with the strength panel (`showsStrength`). */
-const WITH_STRENGTH = ['Strength', 'Foragers', 'Craft', 'Brood', 'Stingers'] as const satisfies readonly Concept[];
-type WithStrength = (typeof WITH_STRENGTH)[number];
-const withStrength = (concept: Concept): concept is WithStrength => (WITH_STRENGTH as readonly Concept[]).includes(concept);
-
 /** The shells after Propylaia, each with its own entry. */
 export type LaterShell = 'Lilith' | 'Gamaliel' | 'Samael' | "A'arab Zaraq" | 'Thagirion' | 'Golachab' | "Gha'agsheblah" | 'Choronzon' | 'Satariel' | 'Ghagiel' | 'Thaumiel';
 
@@ -88,13 +76,19 @@ const flagged =
     state.grimoire.flagged.includes(concept);
 
 /** When each other concept appears, judged from the state. */
-const APPEARS: Readonly<Record<Exclude<Concept, WithBuildings | WithStrength>, (state: GameState) => boolean>> = {
+const APPEARS: Readonly<Record<Concept, (state: GameState) => boolean>> = {
   Opening: () => true,
-  // On the first screen: the Heart, the bees, the caste mix, the orders, the front, the shell and its name.
+  // On the first screen: the Heart, the bees and their castes, the buildings, the orders, the front, the shell and its name.
   Heart: () => true,
   Bee: () => true,
   Caste: () => true,
   Order: () => true,
+  Building: () => true,
+  Training: () => true,
+  'Training queue': () => true,
+  Nursery: () => true,
+  Lodge: () => true,
+  Armoury: () => true,
   Aim: () => true,
   Front: () => true,
   // A cell's level and the warmth written on the hive's cells of the front are on the first map.
@@ -137,32 +131,26 @@ const APPEARS: Readonly<Record<Exclude<Concept, WithBuildings | WithStrength>, (
   Stall: flagged('Stall'),
   Deposit: flagged('Deposit'),
   Beeline: flagged('Beeline'),
-  // Honey has been made once there is any, or a building stands or has deployed.
-  Honey: (s) => gt(s.honey, ZERO) || total(s.hive.deployed) > 0 || Object.keys(s.buildings).length > 0,
+  // Combs are raised on deposits.
+  Comb: flagged('Deposit'),
+  // Honey has been made once there is any, or a building has been raised.
+  Honey: (s) => gt(s.honey, ZERO) || BUILDING_KINDS.some((k) => s.buildings[k].level > 0),
   'Focus session': (s) => s.session.mode === 'focus' || s.history.some((e) => e.kind === 'session'),
   Breather: (s) => s.session.mode === 'breather' || s.history.some((e) => e.kind === 'breather'),
   // Habits are archived, never removed.
   Habit: (s) => s.habits.length > 0,
   // With the planet row: from the first level reached, derived from planet time, which never falls.
   'Planet level': showsPlanets,
-  // With the nurses' rows: once the hive has room for one, in a nursery (#342).
-  Nurse: showsNurses,
-  // Her push back (#344): wax, her husks and the chandlery from the first tending on a shell that sends husks, derived from the shell attempted.
+  'Free level': showsPlanets,
+  // Once a nursery has been raised to train one.
+  Nurse: (s) => s.buildings.nursery.level > 0,
+  // Her push back (#344): wax and her husks from the first tending on a shell that sends husks, derived from the shell attempted.
   Wax: showsWalls,
   Husk: showsWalls,
-  Chandlery: (s) => showsBuildings(s) && kindsHeld(s).includes('chandlery'),
-  'Wax processing': (s) => showsStrength(s) && showsWalls(s),
 };
 
-/**
- * Whether `concept` has appeared in `state`. The buildings panel's concepts
- * are derived: the panel shows once honey reaches the cheapest price, and
- * stays once a building has deployed, stands or is marked. Strength's are the same: they show with the
- * strength panel (`showsStrength`). Both are called late: buildings.ts and
- * buying.ts import state.ts, which imports this module.
- */
-const appears = (state: GameState, concept: Concept): boolean =>
-  withBuildings(concept) ? showsBuildings(state) : withStrength(concept) ? showsStrength(state) : APPEARS[concept](state);
+/** Whether `concept` has appeared in `state`. */
+const appears = (state: GameState, concept: Concept): boolean => APPEARS[concept](state);
 
 /** One entry as the view lists it. */
 export interface GrimoireEntry {

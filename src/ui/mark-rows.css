@@ -1,18 +1,18 @@
 /*
- * The tending panel's rows of marks and bars (ADR 0025; #383, #384, #388):
- * one grammar for the four groups. A row is five places on one line at the
+ * The tending panel's rows of marks and bars (ADR 0025; #383, #388):
+ * one grammar for its groups. A row is five places on one line at the
  * panel's row height: its mark, its name with a small tag after it, a bar,
  * its count, its steps. The places are the same on every row of every
  * group, so the names, the bars and the counts each stand in one column
  * down the panel, and a control that is absent leaves its place empty
- * (DESIGN.md, The No-Shift Rule). A row that has no bar (the aim, the
- * propolis, her alarm, a strength kind) keeps the mark's and the name's
+ * (DESIGN.md, The No-Shift Rule). A row that has no bar (the aim, her
+ * alarm, a building's own row) keeps the mark's and the name's
  * places and lays the rest out its own way.
  * A caste's fill is its own warm hue (#412): soldiers paint, workers honey,
  * nurses salmon, builders umber, and the mix bar's
  * segments wear the same. Hue is never the only signal: each row and
  * segment also carries its caste's mark, a shape of its own. Tokens are on :root in style.css; what
- * only Build and Strength draw (points, kinds, level bars, prices) is in
+ * only the Buildings group draws (kinds, prices, a building's row) is in
  * buildings.css.
  */
 .panel {
@@ -89,7 +89,7 @@
   height: 0.75rem;
 }
 
-/* A tag that is no control: a building's turn in the build-up order, and in a session every tag (#386), where what was chosen stays in its place. Soft ink, no outline. */
+/* A tag that is no control: in a session every tag (#386), where what was chosen stays in its place. Soft ink, no outline. */
 .panel .mark-row .tag.set {
   border: 1.5px solid transparent;
   font-weight: 500;
@@ -134,7 +134,7 @@
   justify-content: flex-end;
 }
 
-/* A button that buys one more for honey (the propolis' next point): a plus, honey's mark, the price. The plus is drawn, not said: the button's name says what it buys. */
+/* A button that buys one more for honey (a building's next level): a plus, honey's mark, the price. The plus is drawn, not said: the button's name says what it buys. */
 .panel .buy {
   display: inline-flex;
   align-items: center;

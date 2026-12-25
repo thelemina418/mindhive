@@ -3,8 +3,8 @@
  * wheel and pinch input, and the glide back to fit. The numbers live in
  * `viewport.ts`. It works in every mode of play, and nothing here is saved
  * or dispatched: pan and zoom are never tending actions. A drag that starts
- * on a cell the map says carries (a building or site, in tending; spec 04,
- * Placement and sites) carries it instead of panning, and hands the cell it
+ * on a cell the map says carries (a building, in tending; spec 09, Buildings)
+ * carries it instead of panning, and hands the cell it
  * is let go on to `onCarry`, which dispatches the move. A drag that starts
  * on a cell the map says traces (the hive's ground beside hers, in tending;
  * spec 04, The beeline) hands each cell it passes over to `trace.over`, and
@@ -172,7 +172,7 @@ function bind(svg: SVGSVGElement, nav: Navigator): () => void {
   // Touch fingers down on the map, for the two-finger pinch.
   const fingers = new Map<number, Point>();
   let pinching = false;
-  // A press, the cell whose building or site it carries (null when a drag from it pans), and whether it draws the beeline.
+  // A press, the cell whose building it carries (null when a drag from it pans), and whether it draws the beeline.
   let press: { id: number; x: number; y: number; moved: boolean; carrying: string | null; tracing: boolean } | null = null;
   const spread = () => {
     const [a, b] = [...fingers.values()];

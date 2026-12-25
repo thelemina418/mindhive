@@ -14,7 +14,7 @@ import type { Attempt, PaceReport } from './run';
 /** The first ground is taken in under this many credited minutes of an attempt. */
 export const FIRST_GROUND_MINUTES = 10;
 
-/** The first deployment and the first deposit taken come within an attempt's first session: under this many credited minutes (spec 04, Pace targets). */
+/** The first deposit taken comes within an attempt's first session: under this many credited minutes (spec 04, Pace targets). */
 export const FIRST_SESSION_MINUTES = 50;
 
 /**
@@ -221,15 +221,10 @@ function attemptMissed(report: PaceReport, attempt: Attempt, index: number): str
   if (first === undefined) {
     if (length >= FIRST_GROUND_MINUTES) out.push('no ground taken');
   } else if (first * 60 >= FIRST_GROUND_MINUTES) out.push(`first ground at ${clock(first)} into it, not under ${FIRST_GROUND_MINUTES} minutes`);
-  for (const [id, words, none] of [
-    ['first-deployment', 'first deployment', 'no deployment'],
-    ['first-deposit', 'first deposit taken', 'no deposit taken'],
-  ] as const) {
-    const at = into(report, index, id);
-    if (at === undefined) {
-      if (length >= FIRST_SESSION_MINUTES) out.push(none);
-    } else if (at * 60 >= FIRST_SESSION_MINUTES) out.push(`${words} at ${clock(at)} into it, not within the first session`);
-  }
+  const deposit = into(report, index, 'first-deposit');
+  if (deposit === undefined) {
+    if (length >= FIRST_SESSION_MINUTES) out.push('no deposit taken');
+  } else if (deposit * 60 >= FIRST_SESSION_MINUTES) out.push(`first deposit taken at ${clock(deposit)} into it, not within the first session`);
   if (earlyMissed(attempt.early)) out.push(`${attempt.early!.honey} honey at its first tending, short of the cheapest level’s ${attempt.early!.price}`);
   out.push(...hardMissed(attempt));
   return out.map((m) => `${shellById(attempt.shell).name}: ${m}`);

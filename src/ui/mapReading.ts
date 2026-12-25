@@ -7,7 +7,8 @@
 import {
   aimInEffect,
   alarm,
-  buildingLevel,
+  buildingOn,
+  stopped,
   combOf,
   reliquaryAt,
   distance,
@@ -62,9 +63,9 @@ export interface CellReading {
   readonly demon: DemonKind | null;
   /** Whether the demon here is a reaching one asleep (spec 02, The shells' demons): drawn faint. */
   readonly demonAsleep: boolean;
-  readonly building: { readonly kind: BuildingKind; readonly level: number } | null;
-  readonly site: BuildingKind | null;
-  /** A deposit's comb level, from 1, kept on either side's ground (spec 04, Combs and propolis); null at level 0. */
+  /** The building on the cell but the Heart, and whether it is stopped: she holds its cell (spec 09, Lost ground). */
+  readonly building: { readonly kind: BuildingKind; readonly level: number; readonly stopped: boolean } | null;
+  /** A deposit's comb level, from 1, kept on either side's ground (spec 04, Combs); null at level 0. */
   readonly comb: number | null;
   /** A reliquary not yet taken this attempt (spec 06, Between shells): what taking it pays, royal jelly on its first take ever, else honey; null elsewhere. */
   readonly reliquary: 'jelly' | 'honey' | null;
@@ -127,6 +128,12 @@ export interface BeelineReading {
 /** Whether an edge's count is written: soldiers strike across it, and fewer than may. */
 export const counted = (e: EdgeReading): boolean => e.soldiers > 0 && e.soldiers < e.may;
 
+/** The building on `key` but the Heart, as the map draws it. */
+function buildingAt(state: GameState, key: string): CellReading['building'] {
+  const kind = buildingOn(state.buildings, key);
+  return kind === null ? null : { kind, level: state.buildings[kind].level, stopped: stopped(state, kind) };
+}
+
 /** A hold counts as full within this share: recovery tops it up by sums. */
 const WHOLE = 0.999;
 
@@ -182,15 +189,14 @@ export function readMap(state: GameState, still = false): MapReading {
       key,
       side: cell.side,
       level,
-      next: level !== null && level < TOP_LEVEL && (work > 0 || ((posted.get(key)?.builder ?? 0) > 0 && state.buildings[key] === undefined)) ? Math.min(1, work / TUNING.levels.work[level]!) : null,
+      next: level !== null && level < TOP_LEVEL && (work > 0 || ((posted.get(key)?.builder ?? 0) > 0 && buildingOn(state.buildings, key) === null)) ? Math.min(1, work / TUNING.levels.work[level]!) : null,
       warmth: held ? warmthAt(heat, key) : null,
       warmthShown: held && key !== HEART && front.has(key),
       walls: w ? { full: w.full, filling: w.scaffolds > w.full ? (w.wax - w.full * TUNING.wax.wall) / TUNING.wax.wall : null, holds: w.holds, wax: w.wax, stands: w.stands } : null,
       bite: w && !w.stands && facing !== undefined ? edgeTo(key, facing) : null,
       demon: demonAt(shell, cells, key),
       demonAsleep: asleep.has(key),
-      building: state.buildings[key] ? { kind: state.buildings[key], level: buildingLevel(state.buildingLevels, key) } : null,
-      site: state.sites[key] ?? null,
+      building: buildingAt(state, key),
       comb: combOf(state, key) > 0 ? combOf(state, key) : null,
       reliquary: relicOf(key),
       pennant: end === key,
@@ -249,8 +255,7 @@ export function spoken(state: GameState, map: MapReading, key: string): string {
   }
   if (c.husks > 0) out.push(c.husks === 1 ? 'a husk flying at it' : `${c.husks} husks flying at it`);
   if (c.demon) out.push(`demon, ${c.demon}${c.demonAsleep ? ', asleep' : ''}`);
-  if (c.building) out.push(`${c.building.kind}, level ${c.building.level}`);
-  if (c.site) out.push(`site, ${c.site}`);
+  if (c.building) out.push(`${c.building.kind}, level ${c.building.level}${c.building.stopped ? ', stopped' : ''}`);
   if (c.comb !== null) out.push(`comb, level ${c.comb}`);
   if (c.reliquary !== null) out.push(c.reliquary === 'jelly' ? 'reliquary, royal jelly' : 'reliquary, honey');
   if (c.onBeeline !== null) out.push(`beeline, cell ${c.onBeeline}${c.pennant ? ', its end' : ''}${c.pennantQuiet ? ', not aimed at' : ''}`);

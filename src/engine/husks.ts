@@ -8,13 +8,13 @@
 import { gte, sub, type Num } from './num';
 import { depthOf, distance, heartOf, HEART, type Cell } from './map';
 import { byKey, hiveFrontOf } from './front';
-import { levelsOf } from './buildings';
+import { achievementFactor, type DeedsOf } from './achievements';
 import { TUNING, type Husks } from './tuning';
 import { warmthAt, type Warmth } from './warmth';
 import type { Shell } from './shells';
 import { vowAlarm } from './vows';
 import { rousedBy, senderEvery, type Sender } from './demon-rules';
-import type { BuildingLevels, Buildings, CellWalls, HerHusks, Husk, Vows, Walls, Want } from './state';
+import type { CellWalls, HerHusks, Husk, Vows, Walls, Want } from './state';
 
 type Cells = Readonly<Record<string, Cell>>;
 
@@ -78,18 +78,18 @@ export const scaffoldPrice = (husks: Husks, n: number, alarm: number): number =>
   return Math.round(husks.scaffold * w.growth ** (n - 1) * (1 + alarm * husks.dearer) ** w.alarmPower);
 };
 
-/** The chandleries' levels standing among `buildings`, added up, wherever they stand. */
-export const chandleryLevels = (buildings: Buildings, levels: BuildingLevels): number => levelsOf(buildings, levels, 'chandlery');
+/** The walls every cell of the hive can hold: `wax.walls`. */
+export const wallsCap = (): number => TUNING.wax.walls;
 
-/** The walls every cell of the hive can hold: `wax.walls`, and `chandlery.walls` more a chandlery level. */
-export const wallsCap = (buildings: Buildings, levels: BuildingLevels): number => TUNING.wax.walls + TUNING.chandlery.walls * chandleryLevels(buildings, levels);
+/** The wax a worker lays a second at warmth 1: `wax.lay`, × Votum's (spec 08). Every reader of the wax laid takes it from here. */
+export const waxPerWorker = (state: DeedsOf): number => TUNING.wax.lay * achievementFactor(state, 'wax');
 
 /** The walls the hive keeps on each cell of the front: every wall a cell can hold, or the player's number, never past it. */
 export const wallsKept = (keep: Want, cap: number): number => (keep === 'all' ? cap : Math.max(0, Math.min(keep, cap)));
 
-/** The walls a cell just taken starts with, full and scaffolded: enough for one husk at `alarm`, and `chandlery.walls` more a chandlery level, never past what a cell can hold. */
-export function takenWalls(husks: Husks, alarm: number, cap: number, chandleries: number): Walls {
-  const n = Math.min(cap, Math.ceil(huskTakes(husks, alarm) / TUNING.wax.wall) + TUNING.chandlery.walls * chandleries);
+/** The walls a cell just taken starts with, full and scaffolded: enough for one husk at `alarm`, never past what a cell can hold. */
+export function takenWalls(husks: Husks, alarm: number, cap: number): Walls {
+  const n = Math.min(cap, Math.ceil(huskTakes(husks, alarm) / TUNING.wax.wall));
   return { wax: n * TUNING.wax.wall, scaffolds: n };
 }
 

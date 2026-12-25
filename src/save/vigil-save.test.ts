@@ -5,7 +5,7 @@ import { SAVE_VERSION } from './migrations';
 import { achievementsHeld, advanceTo, permits, vowReadout, type Defeat, type GameState, type Vows } from '../engine/engine';
 import { acted } from '../engine/cadence.test-helper';
 import { lastCell } from '../engine/ground.test-helper';
-import { fakeStorage, KEY } from './store.test-helper';
+import { begunAgain, fakeStorage, KEY } from './store.test-helper';
 
 const MIN = 60_000;
 const AT = 15 * MIN;
@@ -33,9 +33,10 @@ describe('version 28 of the save: vows in levels, Vigil for Unwalled (spec 06, V
   it('reads Unwalled taken as Vigil I, and each other vow taken at level I', () => {
     const state = { ...onSamael(), vows: { adamant: 1, vigil: 1 }, nextVows: { vigil: 1, ascesis: 1 } };
     const loaded = load(v27(state));
-    expect(loaded.vows).toEqual({ adamant: 1, vigil: 1 });
+    // The attempt begins again bound to no vow (version 37); those taken for the next are kept.
+    expect(loaded.vows).toEqual({});
     expect(loaded.nextVows).toEqual({ vigil: 1, ascesis: 1 });
-    expect(loaded).toEqual(state);
+    expect(loaded).toEqual(begunAgain(state));
   });
 
   it('counts a shell defeated under Unwalled as fulfilled under Vigil I: Vigil II open, and Votum still held', () => {
@@ -48,9 +49,9 @@ describe('version 28 of the save: vows in levels, Vigil for Unwalled (spec 06, V
     expect(achievementsHeld(loaded)).toEqual(['votum']);
   });
 
-  it('keeps a save with no vow as it was', () => {
+  it('keeps a save with no vow', () => {
     const state = onSamael();
-    expect(load(v27(state))).toEqual(state);
+    expect(load(v27(state))).toEqual(begunAgain(state));
   });
 
   it('round-trips vows at their levels', () => {

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { createSaveStore } from './store';
 import { encode } from './codec';
+import { SAVE_VERSION } from './migrations';
 import { importBuilt } from './built-import';
 import { advanceTo, type GameState } from '../engine/engine';
 import { acted } from '../engine/cadence.test-helper';
@@ -18,7 +19,7 @@ const vowed = (): GameState => {
   return acted(b, { type: 'takeVow', vow: 'adamant', level: 1, at: AT }, { type: 'takeVow', vow: 'ascesis', level: 1, at: AT });
 };
 
-const saved = (state: GameState) => JSON.stringify({ format: 'hive', version: 9, revision: 1, savedAt: 0, state: encode(state) });
+const saved = (state: GameState) => JSON.stringify({ format: 'hive', version: SAVE_VERSION, revision: 1, savedAt: 0, state: encode(state) });
 
 describe('version 9 of the save: the vows', () => {
   it('keeps the vows taken for the next attempt, and those bound to it after the swarm', () => {

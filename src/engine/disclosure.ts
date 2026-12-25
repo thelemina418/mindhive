@@ -1,30 +1,21 @@
 /**
  * What the tended hive discloses as the thing it acts on first exists
- * (philosophy, Disclosure; spec 04, The tended hive, Not settled by the
- * prototype; #346), and Hekate's lines, one a thing, read from one table
- * (ADR 0020; spec 06, Propylaia and Hekate). The first screen's nine are the
- * seven always there, the buildings section (a point to place) and strength
- * (the honey covers a level); later the nurses' rows when a nursery stands,
- * the build-up order when a building stands, and the wax section, with her alarm, wax processing and
- * the chandlery, on a shell whose heart sends husks: never on Propylaia.
+ * (philosophy, Disclosure; #346), and Hekate's lines, one a thing, read from
+ * one table (ADR 0020; spec 06, Propylaia and Hekate). The buildings and
+ * their castes are there from the first screen (spec 09, The panel); the wax
+ * section, with her alarm, shows on a shell whose heart sends husks: never on
+ * Propylaia.
  * Which have been met, and which lines heard, are the page's to keep. Pure.
  */
-import { showsBuildings } from './buildings';
-import { showsStrength } from './buying';
-import { showsNurses } from './caste-mix';
 import type { GameState } from './state';
 import { showsWalls } from './walls';
 
 /** A thing disclosed once it first exists: a section of the tending panel, or a control in one. */
-export type Disclosed = 'wax' | 'buildings' | 'strength' | 'nurses' | 'buildUp';
+export type Disclosed = 'wax';
 
 /** Each thing, in the tending panel's order, with whether it exists in `state` now. */
 const EXISTS: Readonly<Record<Disclosed, (state: GameState) => boolean>> = {
   wax: showsWalls,
-  buildings: showsBuildings,
-  strength: showsStrength,
-  nurses: showsNurses,
-  buildUp: (state) => Object.keys(state.buildings).length > 0,
 };
 
 /** The things in the tending panel's order. */
@@ -39,13 +30,10 @@ export type HekateTopic = 'threshold' | Disclosed;
 /** The topics in the order their lines are shown. */
 export const HEKATE_TOPICS: readonly HekateTopic[] = ['threshold', ...DISCLOSED];
 
-/**
- * Hekate's lines, one or two sentences a topic: the author's, the next ticket
- * of #338. Empty until then, so none is shown.
- */
 /** Hekate's lines by topic: a topic left out has none. */
 export type HekateTable = Readonly<Partial<Record<HekateTopic, string>>>;
 
+/** Hekate's lines, one or two sentences a topic: the author's. Empty until they are written, so none is shown. */
 export const HEKATE_LINES: HekateTable = {};
 
 /** One of Hekate's lines as shown. */

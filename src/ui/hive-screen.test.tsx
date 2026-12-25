@@ -4,6 +4,7 @@ import { render } from 'preact';
 import { signal } from '@preact/signals';
 import { App, type View } from './App';
 import { acted } from '../engine/cadence.test-helper';
+import { trained } from '../engine/ground.test-helper';
 import { advanceTo, HEART, initialState, shellById, type GameState } from '../engine/engine';
 import { lookOf } from './sigils';
 
@@ -40,9 +41,9 @@ describe('the top strip (#368)', () => {
     const root = draw(after());
     expect([...root.querySelectorAll('.top > *, .top .standing > *')].map((e) => e.className)).toEqual(['standing', 'ledgers', 'goal', 'views', 'session-bar']);
     expect([...root.querySelectorAll('.top .ledger')].map((l) => l.getAttribute('data-slot'))).toEqual(['honey', 'bees']);
-    // The bee count, and under it the caste mix as a small drawn bar with no words of its own (#386).
+    // The bee count, and under it the mix of castes as a small drawn bar with no words of its own (#386).
     expect(text(root.querySelector('.top [data-slot="bees"]'))).toMatch(/^Bees · \d+ · \+[\d.]+\/min$/);
-    expect(root.querySelector('.top [data-slot="bees"] .mix-strip')?.getAttribute('aria-label')).toMatch(/^soldiers \d+, workers \d+/);
+    expect(root.querySelector('.top [data-slot="bees"] .mix-strip')?.getAttribute('aria-label')).toMatch(/^workers \d+/);
     expect(text(root.querySelector('.top [data-slot="honey"]'))).toMatch(/^Honey · [\d\s]+ · \+[\d.]+\/s$/);
     // The front's word, the Inspector and the planet row left it.
     expect(root.querySelector('.top [data-slot="front"], .top .inspector, .top .planet-row')).toBeNull();
@@ -113,12 +114,12 @@ describe('the tending panel by keyboard (#368)', () => {
   /** The group each control a keyboard reaches in the panel is in, in the order it reaches them. */
   const walk = (root: Element) => [...root.querySelectorAll<HTMLElement>('.column .panel :is(button, input, select)')].filter((c) => !(c as HTMLButtonElement).disabled).map((c) => c.closest('.group')?.getAttribute('aria-label') ?? 'foot');
 
-  it('walks Bees, then Front, then Build, then Strength, every control in its place in the document', () => {
+  it('walks Buildings, then Front, every control in its place in the document', () => {
     const root = draw(seen('lilith'));
     const groups = walk(root);
-    expect([...new Set(groups)]).toEqual(['Bees', 'Front', 'Build', 'Strength']);
+    expect([...new Set(groups)]).toEqual(['Buildings', 'Front']);
     // In one run each: the walk never leaves a group and comes back to it.
-    expect(groups.filter((g, i) => g !== groups[i - 1])).toEqual(['Bees', 'Front', 'Build', 'Strength']);
+    expect(groups.filter((g, i) => g !== groups[i - 1])).toEqual(['Buildings', 'Front']);
     // No control is taken out of the order, or put ahead of it.
     expect(root.querySelector('.column .panel [tabindex]')).toBeNull();
   });
@@ -129,15 +130,10 @@ describe('the tending panel by keyboard (#368)', () => {
   });
 });
 
-describe('the Build group’s build-up order (#368)', () => {
-  it('keeps a building at its top level its row, read as at its top, and its cell’s reading in the Inspector (#407)', () => {
-    // Two nurseries set by hand, one built to its top: play takes a session's building to reach it.
-    const s = seen();
-    const built: GameState = { ...s, buildings: { '1,0': 'nursery', '0,1': 'nursery' }, buildingLevels: { '1,0': { level: 5, work: 0 } }, strength: { ...s.strength, propolis: 1 } };
-    const root = draw(built, '1,0');
-    expect([...root.querySelectorAll('.building-levels .building-level')].map((p) => p.getAttribute('aria-label'))).toEqual(['nursery · level 5 of 5 · top', 'nursery · level 1 of 5 · work 0/300 · 600 honey']);
-    expect(root.querySelector('[aria-label="Order a level for the nursery at 1,0"]')).toBeNull();
-    expect(text(root.querySelector('.inspector .inspector-head'))).toBe('Nurserylevel 5 of 5');
-    expect(text(root.querySelector('.inspector .inspector-more'))).toBe('Givesroom for 15 nurses');
+describe('a building’s card in the Inspector (spec 09, Buildings)', () => {
+  it('heads its cell with the building and its level, and says what it trains', () => {
+    const root = draw(trained(seen(), { nurses: 2 }), trained(seen(), { nurses: 2 }).buildings.nursery.cell);
+    expect(text(root.querySelector('.inspector .inspector-head'))).toBe('Nurserylevel 1');
+    expect(text(root.querySelector('.inspector .inspector-more'))).toMatch(/^Trainsnurses · 2 of \d+ · one in \d+ s$/);
   });
 });

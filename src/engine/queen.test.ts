@@ -84,10 +84,10 @@ describe('the threshold’s powers (spec 06, Redeemed spheres, The threshold’s
 });
 
 describe('the next attempt with Queen powers (spec 06, Between shells)', () => {
-  it('starts the brood ×1.5 a level of Fecund: 18 bees on the first frame, 3 of them builders, not 12', () => {
-    // 12 × 1.5 = 18, 12 × 1.5² = 27; the builders in proportion, 2 × 1.5 = 3.
-    expect(bees(leftWith())).toMatchObject({ total: 12, builders: 2 });
-    expect(bees(leftWith('fecund'))).toMatchObject({ total: 18, builders: 3 });
+  it('starts the brood ×1.5 a level of Fecund: 18 bees on the first frame, all workers, not 12', () => {
+    // 12 × 1.5 = 18, 12 × 1.5² = 27.
+    expect(bees(leftWith())).toMatchObject({ total: 12, workers: 12 });
+    expect(bees(leftWith('fecund'))).toMatchObject({ total: 18, workers: 18 });
     expect(bees(leftWith('fecund', 'fecund')).total).toBe(27);
   });
 
@@ -135,8 +135,8 @@ describe('the Queen powers’ readout (spec 06, Pure readouts)', () => {
     // Viaticum's before and after: the test below.
     expect(rows.filter((r) => r.power === 'fecund' || r.power === 'quickening').map((r) => [r.before, r.after])).toEqual([
       [12, 18],
-      // Hatching 1/300 bees/s on the first frame, whatever the ground: 12 an hour, × 1.25 = 15.
-      [expect.closeTo(12, 9), expect.closeTo(15, 9)],
+      // Hatching 0.003 bees/s before the nurses add theirs, whatever the ground: 10.8 an hour, × 1.25 = 13.5.
+      [expect.closeTo(10.8, 9), expect.closeTo(13.5, 9)],
     ]);
   });
 

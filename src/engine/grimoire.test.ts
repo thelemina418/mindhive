@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { advanceTo, apply, frontWord, grimoireEntries, hasUnseen, initialState, strikePlanOf, type GameState } from './engine';
-import { acted, focusing, habited } from './cadence.test-helper';
+import { acted, focusing } from './cadence.test-helper';
 
-import { crafted } from './ground.test-helper';
+import { army, crafted, trained } from './ground.test-helper';
 import { D, ZERO } from './num';
 
 const MIN = 60_000;
@@ -24,23 +24,14 @@ describe('the Grimoire’s entries (spec 03, Grimoire)', () => {
       { concept: 'Order', seen: false },
       { concept: 'Aim', seen: false },
       { concept: 'Front', seen: false },
-      // A new game's 160 honey and its point to place show the honey and the buildings panel.
+      // A new game starts with 160 honey, and the buildings' rows, their training and their queue are in the panel from the first (spec 09).
       { concept: 'Honey', seen: false },
       { concept: 'Building', seen: false },
+      { concept: 'Training', seen: false },
+      { concept: 'Training queue', seen: false },
       { concept: 'Nursery', seen: false },
       { concept: 'Lodge', seen: false },
       { concept: 'Armoury', seen: false },
-      { concept: 'Comb', seen: false },
-      { concept: 'Placement', seen: false },
-      { concept: 'Site', seen: false },
-      { concept: 'Deployment', seen: false },
-      { concept: 'Propolis', seen: false },
-      // And a strength level (#343): the strength panel and its entries.
-      { concept: 'Strength', seen: false },
-      { concept: 'Foragers', seen: false },
-      { concept: 'Craft', seen: false },
-      { concept: 'Brood', seen: false },
-      { concept: 'Stingers', seen: false },
       { concept: 'Shell', seen: false },
       // Propylaia's formation stands demons, seen from the first tending.
       { concept: 'Demon', seen: false },
@@ -54,7 +45,7 @@ describe('the Grimoire’s entries (spec 03, Grimoire)', () => {
     const read = acted(fresh, { type: 'readEntry', concept: 'Heart', at: 0 });
     expect(grimoireEntries(read).find((e) => e.concept === 'Heart')!.seen).toBe(true);
     expect(hasUnseen(read)).toBe(true);
-    const all = acted(read, ...(['Cell', 'Warmth', 'Bee', 'Caste', 'Order', 'Aim', 'Front', 'Honey', 'Building', 'Nursery', 'Lodge', 'Armoury', 'Comb', 'Placement', 'Site', 'Deployment', 'Propolis', 'Strength', 'Foragers', 'Craft', 'Brood', 'Stingers', 'Shell', 'Demon', 'Propylaia'] as const).map((concept) => ({ type: 'readEntry' as const, concept, at: 0 })));
+    const all = acted(read, ...(['Cell', 'Warmth', 'Bee', 'Caste', 'Order', 'Aim', 'Front', 'Honey', 'Building', 'Training', 'Training queue', 'Nursery', 'Lodge', 'Armoury', 'Shell', 'Demon', 'Propylaia'] as const).map((concept) => ({ type: 'readEntry' as const, concept, at: 0 })));
     expect(hasUnseen(all)).toBe(false);
   });
 
@@ -106,13 +97,13 @@ describe('the Grimoire’s entries (spec 03, Grimoire)', () => {
   it('lists Honey while honey is above zero, as a new game’s 160 is', () => {
     const fresh = advanceTo(initialState(0, 'lilith'), 0);
     expect(listed(fresh)).toContain('Honey');
-    // None, and nothing ever deployed or standing: set by hand, since a new game starts with 160.
+    // None, and nothing raised: set by hand, since a new game starts with 160.
     expect(listed({ ...fresh, honey: ZERO })).not.toContain('Honey');
   });
 
   it('lists Deposit from the second one is first held', () => {
     // The ground set by hand: 1,1 held, and beside it her ×4 deposit 1,2 brought down to a hold of 1 at the end of a beeline of that one cell, which the soldiers take in the first second.
-    const s = acted(advanceTo(crafted({ '1,1': { side: 'hive' }, '1,2': { hold: D(1) } }), 0), { type: 'setBeeline', beeline: ['1,2'], at: 0 }, { type: 'beginFocus', habit: null, minutes: null, at: 0 });
+    const s = acted(advanceTo(army(crafted({ '1,1': { side: 'hive' }, '1,2': { hold: D(1) } }), 4), 0), { type: 'setBeeline', beeline: ['1,2'], at: 0 }, { type: 'beginFocus', habit: null, minutes: null, at: 0 });
     expect(listed(s)).not.toContain('Deposit');
     const taken = advanceTo(s, 1000);
     expect(taken.map.cells['1,2']!.side).toBe('hive');
@@ -120,12 +111,12 @@ describe('the Grimoire’s entries (spec 03, Grimoire)', () => {
   });
 
   it('lists Stall from the minute the front first reads Stalled, and keeps it once the word changes', () => {
-    // A new game takes no ground on Lilith (#340): the front reads Stalled once nothing has changed hands for `frontWord.stalled`, 600 s, at minute 10.
+    // A new game has no soldiers: the front reads Stalled once nothing has changed hands for `frontWord.stalled`, 600 s, at minute 10.
     const { shows, listedAt } = firstShown('Stall', 0, 12);
     expect(shows).toBe(10);
     expect(listedAt).toBe(shows);
     // The cell the aim points at brought down to a hold of 0.01 by hand: the soldiers take it outright in the next second, the front reads Advancing, and Stall stays listed.
-    const stalled = advanceTo(acted(advanceTo(initialState(0, 'lilith'), 0), { type: 'beginFocus', habit: null, minutes: null, at: 0 }), 12 * MIN);
+    const stalled = advanceTo(acted(advanceTo(army(initialState(0, 'lilith'), 4), 0), { type: 'beginFocus', habit: null, minutes: null, at: 0 }), 12 * MIN);
     const key = strikePlanOf(stalled).lead;
     const weak = { ...stalled, map: { ...stalled.map, cells: { ...stalled.map.cells, [key!]: { ...stalled.map.cells[key!]!, hold: D(0.01) } } } };
     const gained = advanceTo(weak, 12 * MIN + 1000);
@@ -146,25 +137,11 @@ describe('the Grimoire’s entries (spec 03, Grimoire)', () => {
     expect(listed(acted(ended, { type: 'takeBreather', at: 50 * MIN }))).toContain('Breather');
   });
 
-  it('lists Strength and its four kinds from the first screen, whose 160 honey covers a level, and keeps them once it covers none (#343)', () => {
-    const fresh = advanceTo(initialState(0, 'lilith'), 0);
-    expect(listed(fresh)).toEqual(expect.arrayContaining(['Strength', 'Foragers', 'Craft', 'Brood', 'Stingers']));
-    const spent = acted(habited(), { type: 'buyLevel', kind: 'stingers', levels: 'all', at: 0 });
-    expect(spent.honey.toNumber()).toBeLessThan(132);
-    expect(listed(spent)).toEqual(expect.arrayContaining(['Strength', 'Foragers', 'Craft', 'Brood', 'Stingers']));
-    // Lilith sends husks: wax processing is a fifth kind there (#344), and her wax and husks are listed from the first screen.
-    expect(listed(spent)).toEqual(expect.arrayContaining(['Wax processing', 'Wax', 'Husk']));
-    expect(listed(advanceTo(initialState(0), 0))).not.toContain('Wax');
-  });
-
   it('keeps the entries in the Grimoire’s order', () => {
-    // On seed 4, three 180-minute sessions: Lilith as played (#344) gives ground from the first, so the front never stalls, her deposits are held, and a reliquary taken pays her jelly.
-    let s = acted(advanceTo(initialState(4, 'lilith'), 0), { type: 'createHabit', name: 'Writing', planet: 'Moon', at: 0 });
-    for (let session = 0; session < 3; session++) {
-      const at = (session + 1) * 180 * MIN;
-      s = acted(advanceTo(acted(s, { type: 'beginFocus', habit: 'h1', minutes: 180, at: session * 180 * MIN }), at), { type: 'dismiss', at });
-    }
-    const ended = acted(s, { type: 'takeBreather', at: 540 * MIN });
-    expect(listed(ended)).toEqual(['Opening', 'Heart', 'Cell', 'Warmth', 'Bee', 'Caste', 'Order', 'Aim', 'Front', 'Deposit', 'Honey', 'Building', 'Nursery', 'Lodge', 'Armoury', 'Chandlery', 'Comb', 'Placement', 'Site', 'Deployment', 'Propolis', 'Strength', 'Foragers', 'Craft', 'Brood', 'Stingers', 'Wax processing', 'Wax', 'Husk', 'Shell', 'Demon', 'Propylaia', 'Lilith', 'Royal jelly', 'Reliquary', 'Focus session', 'Breather', 'Habit', 'Planet level']);
+    // Lilith's court with an armoury's soldiers and a nursery's nurses, and her ×4 deposit 1,2 a step from the hive, struck down to a hold of 1: a session takes it, and a breather is taken after.
+    const start = trained(army(crafted({ '1,1': { side: 'hive' }, '1,2': { hold: D(1) } }), 4), { nurses: 2 });
+    const begun = acted(advanceTo(start, 0), { type: 'createHabit', name: 'Writing', planet: 'Moon', at: 0 }, { type: 'setBeeline', beeline: ['1,2'], at: 0 }, { type: 'beginFocus', habit: 'h1', minutes: 180, at: 0 });
+    const ended = acted(advanceTo(advanceTo(begun, 1000), 180 * MIN), { type: 'dismiss', at: 180 * MIN }, { type: 'takeBreather', at: 180 * MIN });
+    expect(listed(ended)).toEqual(['Opening', 'Heart', 'Cell', 'Warmth', 'Bee', 'Caste', 'Order', 'Aim', 'Beeline', 'Front', 'Deposit', 'Honey', 'Building', 'Training', 'Training queue', 'Nursery', 'Lodge', 'Armoury', 'Comb', 'Nurse', 'Free level', 'Wax', 'Husk', 'Shell', 'Demon', 'Propylaia', 'Lilith', 'Reliquary', 'Focus session', 'Breather', 'Habit', 'Planet level']);
   });
 });

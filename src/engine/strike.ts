@@ -125,7 +125,7 @@ export function strikePlan(shell: Shell, cells: Cells, soldiers: number, input: 
 /** The strike per second on each cell struck in `plan`, in the aim's order. */
 export const struckIn = (plan: StrikePlan): Record<string, number> => Object.fromEntries(plan.front.filter((c) => c.strike > 0).map((c) => [c.key, c.strike]));
 
-/** Where the soldiers would strike, as a building's site reads it: the orders' `aim` and the `beeline`'s cells, and the cells' levels the warmth is read at (none built up when absent). */
+/** Where the soldiers would strike, as the pointing reads it: the orders' `aim` and the `beeline`'s cells, and the cells' levels the warmth is read at (none built up when absent). */
 export interface Sights {
   readonly aim: Aim;
   readonly beeline: readonly string[] | null;

@@ -103,7 +103,7 @@
 }
 
 /*
- * The caste mix under the bee count (ADR 0025, Focus keeps the panel; #386):
+ * The mix of castes under the bee count (ADR 0025, Focus keeps the panel; #386):
  * a bar, a segment a caste as wide as its share, in the fills the Bees
  * group's mix bar gives them (mark-rows.css). It hangs under the slot, as
  * wide as the whole of it, caption and figure (#388: under the figure alone
@@ -242,7 +242,7 @@
     gap: 0.4375rem;
   }
 
-  /* Room under the bee count for the caste mix that hangs there, so it never lies over the Goal. */
+  /* Room under the bee count for the mix of castes that hangs there, so it never lies over the Goal. */
   .top .ledger[data-slot='bees'] {
     margin-bottom: 0.625rem;
   }
@@ -286,7 +286,7 @@
     gap: 0.4375rem;
   }
 
-  /* Room under the bee count for the caste mix that hangs there, so it never lies over the Goal. */
+  /* Room under the bee count for the mix of castes that hangs there, so it never lies over the Goal. */
   .top .ledger[data-slot='bees'] {
     margin-bottom: 0.625rem;
   }

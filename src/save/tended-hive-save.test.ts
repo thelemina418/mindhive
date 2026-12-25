@@ -54,23 +54,20 @@ describe('version 19 of the save: the tended hive (#350)', () => {
     expect(loaded.ladder).toEqual(laddered(before.ladder));
     expect(loaded.heldSinceSwarm).toEqual(before.heldSinceBivouac);
     expect(loaded.ladder.shell).toBe('lilith');
-    expect(loaded.vows).toEqual({ adamant: 1 });
+    // Version 37 begins it bound to no vow.
+    expect(loaded.vows).toEqual({});
     expect(loaded.session.mode).toBe('tending');
-    // Nothing standing, marked, levelled or bought: the attempt has played no second.
-    expect(loaded.buildings).toEqual({});
-    expect(loaded.sites).toEqual({});
-    expect(loaded.buildingLevels).toEqual({});
+    // Nothing raised or built up: the attempt has played no second.
+    expect(loaded.buildings).toEqual(initialState().buildings);
     expect(loaded.levels).toEqual({});
-    expect(loaded.strength).toEqual({ levels: { foragers: 0, craft: 0, stingers: 0, brood: 0, waxProcessing: 0 }, propolis: 0 });
     expect(loaded.hive.played).toBe(0);
     expect(loaded.hive.cellsTaken).toBe(0);
-    expect(loaded.hive.deployed).toEqual({ nursery: 0, lodge: 0, armoury: 0, chandlery: 0 });
     expect(loaded.combs).toEqual({});
   });
 
-  it('begins it again as the swarm would: the Queen’s brood and honey, the attempt’s vows, a new caste mix with the push kept, as the aim', () => {
+  it('begins it again as the swarm would: the Queen’s brood and honey, a new attempt’s orders with the push kept, as the aim', () => {
     const loaded = load(MID);
-    // Fecund 1: 12 starting bees ×1.5 is 18, Adamant leaves the brood alone; 160 honey and no starting honey bought.
+    // Fecund 1: 12 starting bees ×1.5 is 18, 160 honey and no starting honey bought.
     expect(loaded.hive.brood).toBe(18);
     expect(loaded.honey).toEqual(D(160));
     expect(loaded.orders).toEqual({ ...initialState().orders, aim: 'heart' });
@@ -107,16 +104,16 @@ describe('version 19 of the save: the tended hive (#350)', () => {
     expect(reloaded).toEqual({ ok: true, state: seen });
   });
 
-  it('migrates a save in the bivouac with no plate, swarming on load to the shell it had chosen (version 27), everything else kept', () => {
+  it('migrates a save in the bivouac, swarming on load to the shell it had chosen (version 27), everything lasting kept', () => {
     const before = saved(BIVOUAC);
     const loaded = load(BIVOUAC);
     for (const field of PERMANENT) expect(loaded[field], field).toEqual(kept(before, field));
     expect(loaded.ladder).toEqual(laddered({ ...(before.ladder as object), shell: 'gamaliel' }));
-    expect(loaded.vows).toEqual(leveled(before.vows as string[]));
+    expect(loaded.nextVows).toEqual(leveled(before.vows as string[]));
     expect(loaded.map.seed).toBe((before.map as { seed: number }).seed);
     expect(loaded.scout).toBe('highest');
-    expect(loaded.beganAgain).toBe('never');
-    expect(showsBeganAgain(loaded)).toBe(false);
+    // Version 37 begins every attempt again, and says so.
+    expect(loaded.beganAgain).toBe('owed');
     expect(loaded.grimoire.seen).toEqual(['Wax', 'Comb', 'Propylaia']);
   });
 
@@ -125,7 +122,7 @@ describe('version 19 of the save: the tended hive (#350)', () => {
     const imported = importBuilt(JSON.parse(BUILT_V30));
     expect(imported.beganAgain).toBe('never');
     expect(imported.ladder.shell).toBe('propylaia');
-    expect(imported.hive.builders).toBe(initialState().hive.builders);
+    expect(imported.hive.trained).toEqual(initialState().hive.trained);
   });
 
   it('writes at the version now, and refuses a plate of the wrong value', () => {
@@ -140,7 +137,7 @@ describe('version 19 of the save: the tended hive (#350)', () => {
     for (const version of [15, 16, 17, 18]) {
       const loaded = load(JSON.stringify({ ...state, version }));
       expect(loaded.beganAgain).toBe('owed');
-      expect(loaded.buildings).toEqual({});
+      expect(loaded.buildings).toEqual(initialState().buildings);
     }
   });
 });

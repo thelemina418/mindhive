@@ -10,7 +10,7 @@ const raise = (cell = '1,0') => ({ type: 'raiseComb' as const, cell, at: 0 });
 
 const worth = (s: GameState, key: string): number => harvestOrderOf(s).find((c) => c.key === key)!.worth;
 
-describe('a comb, a deposit’s own build-up (spec 04, Combs and propolis)', () => {
+describe('a comb, a deposit’s own build-up (spec 04, Combs)', () => {
   it('every held deposit has one at level 0, which reads its next level’s workers', () => {
     const s = deposit();
     expect(combOf(s, '1,0')).toBe(0);

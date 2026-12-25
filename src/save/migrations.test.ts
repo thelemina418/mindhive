@@ -4,14 +4,13 @@ import { encode } from './codec';
 import { envelopeSeed, SAVE_VERSION } from './migrations';
 import { importBuilt } from './built-import';
 import { advanceTo, initialState, layOut, NO_TALLY, returnReport, shellById, shortestBeeline, type GameState } from '../engine/engine';
-import { acted, focusing, habited } from '../engine/cadence.test-helper';
-import { focusingPlaced, saved, savedMore } from '../engine/saved.test-helper';
+import { acted, focusing } from '../engine/cadence.test-helper';
 
 const MIN = 60_000;
 import { begunAgain, BUILT_V30, fakeStorage, KEY, played } from './store.test-helper';
 import { LILITH } from '../engine/ground.test-helper';
 
-/** `state` as text saved at the version now, for the shape check alone: a save older than 19 begins its attempt again (#350). */
+/** `state` as text saved at the version now, for the shape check alone: a save older than 37 begins its attempt again (#475). */
 const now = (state: unknown): string => JSON.stringify({ format: 'hive', version: SAVE_VERSION, revision: 1, savedAt: 0, state: encode(state as GameState) });
 
 /** `played` as version 1 saved it: no map, and no hive life. */
@@ -21,7 +20,7 @@ const v1 = (savedAt: number, revision: number) => {
 };
 
 describe('version 2 of the save: the map', () => {
-  it('migrates a version 1 save to a laid-out Lilith, seeded from its envelope, where version 19 begins its attempt again', () => {
+  it('migrates a version 1 save to a laid-out Lilith, seeded from its envelope, where version 37 begins its attempt again', () => {
     const loaded = createSaveStore(fakeStorage({ [KEY]: v1(1_765_000_000_000, 4) })).load();
     expect(loaded).toEqual(begunAgain({ ...played, map: layOut(envelopeSeed(1_765_000_000_000, 4), LILITH) }));
   });
@@ -67,12 +66,12 @@ describe('version 3 of the save: the hive’s life', () => {
     return JSON.stringify({ format: 'hive', version: 2, revision: 1, savedAt: 0, state: encode(state) });
   };
 
-  it('migrates a version 2 save, its attempt begun again by version 19', () => {
+  it('migrates a version 2 save, its attempt begun again by version 37', () => {
     expect(createSaveStore(fakeStorage({ [KEY]: v2() })).load()).toEqual(begunAgain(played));
   });
 
   it('round-trips the brood and the carried remainder exactly', () => {
-    const state = { ...played, hive: { brood: 61.25, builders: 3, nurses: 2, raising: true, carry: 420, played: 900, gained: 300, lost: null, cellsTaken: 2, cellsLost: 1, fellAt: null, changes: [{ step: 300, won: true }, { step: 640, won: false }], deployed: { nursery: 0, lodge: 0, armoury: 0, comb: 1, chandlery: 0 }, buildingsLost: { nursery: 0, lodge: 1, armoury: 0, comb: 0, chandlery: 0 }, tally: NO_TALLY, reliquaries: [] } };
+    const state = { ...played, hive: { brood: 61.25, trained: { nurses: 2, builders: 3, soldiers: 4 }, training: { nurses: 0, builders: 0.5, soldiers: 0 }, carry: 420, played: 900, gained: 300, lost: null, cellsTaken: 2, cellsLost: 1, fellAt: null, changes: [{ step: 300, won: true }, { step: 640, won: false }], buildingsLost: { heart: 0, nursery: 0, lodge: 1, armoury: 0 }, tally: NO_TALLY, reliquaries: [] } };
     const text = createSaveStore(fakeStorage()).exportText(state);
     expect(createSaveStore(fakeStorage()).importText(text)).toEqual({ ok: true, state });
   });
@@ -153,138 +152,35 @@ describe('version 6 of the save: the Grimoire', () => {
   });
 });
 
-describe('version 7 of the save: the orders', () => {
-  it('round-trips the orders, the beeline and the soldier brood exactly', () => {
+describe('the orders in the save', () => {
+  it('round-trips the orders and the beeline exactly', () => {
+    const at = 50 * MIN;
     const state = acted(
-      advanceTo(focusing(50), 50 * MIN),
-      { type: 'endFocus', at: 50 * MIN },
-      { type: 'dismiss', at: 50 * MIN },
-      { type: 'setCastes', soldiers: 70, at: 50 * MIN },
-      { type: 'setAim', aim: 'heart', at: 50 * MIN },
+      advanceTo(focusing(50), at),
+      { type: 'endFocus', at },
+      { type: 'dismiss', at },
+      { type: 'raise', building: 'armoury', at },
+      { type: 'setWant', caste: 'soldiers', want: 2, at },
+      { type: 'setQueue', queue: ['soldiers', 'nurses'], at },
+      { type: 'setAim', aim: 'heart', at },
     );
-    const lined = acted(state, { type: 'setBeeline', beeline: shortestBeeline(state, '9,0'), at: 50 * MIN });
+    const lined = acted(state, { type: 'setBeeline', beeline: shortestBeeline(state, '9,0'), at });
     const text = createSaveStore(fakeStorage()).exportText(lined);
     expect(createSaveStore(fakeStorage()).importText(text)).toEqual({ ok: true, state: lined });
     expect(lined.orders.beeline?.cells.at(-1)).toBe('9,0');
   });
 
-  it('refuses orders or kept castes of the wrong shape, saved at the version now', () => {
-    const fresh = initialState();
-    const { onlyUsable: _, ...pastUse } = fresh.orders;
-    const wrong: GameState[] = [
-      { ...fresh, orders: { ...fresh.orders, soldiers: 33 } },
-      { ...fresh, orders: { ...fresh.orders, soldiers: 105 } },
-      { ...fresh, orders: { ...fresh.orders, aim: 'north' as never } },
-      { ...fresh, orders: { ...fresh.orders, beeline: { cells: ['99,99'], was: 'wide' } } },
-      { ...fresh, orders: { ...fresh.orders, beeline: { cells: [], was: 'wide' } } },
-      { ...fresh, orders: { ...fresh.orders, beeline: { cells: ['2,0', '2,0'], was: 'wide' } } },
-      { ...fresh, orders: { ...fresh.orders, beeline: { cells: ['2,0'], was: 'beeline' as never } } },
-      { ...fresh, orders: { ...fresh.orders, beeline: 7 as never } },
-      { ...fresh, orders: pastUse as never },
-      { ...fresh, orders: { ...fresh.orders, onlyUsable: 'yes' as never } },
-      { ...fresh, orders: { ...fresh.orders, builders: 'some' as never } },
-      { ...fresh, orders: { ...fresh.orders, nurses: 1.5 } },
-      { ...fresh, orders: { ...fresh.orders, first: 'soldiers' as never } },
-      // The build-up order names standing buildings.
-      { ...fresh, orders: { ...fresh.orders, buildUp: ['1,0'] } },
-      { ...fresh, orders: { ...fresh.orders, buildUp: 'none' as never } },
-      { ...fresh, hive: { ...fresh.hive, raising: 'no' as never } },
-      { ...fresh, hive: { ...fresh.hive, builders: -1 } },
-      { ...fresh, hive: { ...fresh.hive, builders: 1.5 } },
-      { ...fresh, hive: { ...fresh.hive, builders: Number.NaN } },
-      // More builders and nurses than the brood's whole bees.
-      { ...fresh, hive: { ...fresh.hive, builders: fresh.hive.brood, nurses: 1 } },
+  it('refuses an aim, a beeline or walls kept of the wrong shape, saved at the version now', () => {
+    const { orders, ...fresh } = initialState();
+    const wrong = [
+      { aim: 'north' },
+      { beeline: { cells: ['99,99'], was: 'wide' } },
+      { beeline: { cells: [], was: 'wide' } },
+      { beeline: { cells: ['2,0', '2,0'], was: 'wide' } },
+      { beeline: { cells: ['2,0'], was: 'beeline' } },
+      { beeline: 7 },
+      { keep: 1.5 },
     ];
-    for (const state of wrong) {
-      const text = now(state);
-      expect(createSaveStore(fakeStorage()).importText(text)).toEqual({ ok: false, refusal: 'unreadable' });
-    }
-  });
-});
-
-describe('buildings on points in the save (spec 04, The tended hive)', () => {
-  it('refuses building levels of the wrong shape, saved at the version now', () => {
-    const fresh = initialState();
-    const wrong: GameState[] = [
-      // A building's level runs from 1 to its kind's top, on a building or site.
-      { ...fresh, buildings: { '1,0': 'lodge' }, buildingLevels: { '1,0': { level: 6, work: 0 } } },
-      { ...fresh, buildings: { '1,0': 'lodge' }, buildingLevels: { '1,0': { level: 0, work: 0 } } },
-      { ...fresh, buildings: { '1,0': 'lodge' }, buildingLevels: { '1,0': { level: 2, work: -1 } } },
-      { ...fresh, buildingLevels: { '1,0': { level: 1, work: 0 } } },
-    ];
-    for (const state of wrong) {
-      const text = now(state);
-      expect(createSaveStore(fakeStorage()).importText(text)).toEqual({ ok: false, refusal: 'unreadable' });
-    }
-    const right = { ...fresh, buildings: { '1,0': 'lodge' as const }, buildingLevels: { '1,0': { level: 3, work: 0 } } };
-    const text = now(right);
-    expect(createSaveStore(fakeStorage()).importText(text)).toEqual({ ok: true, state: right });
-  });
-});
-
-describe('version 7 of the save: the buildings', () => {
-  it('round-trips the buildings and the deployments exactly', () => {
-    // An armoury stands at once on a new game's point, with a level ordered: in the session it rises a level.
-    const state = acted(advanceTo(focusingPlaced(acted(habited(), { type: 'place', kind: 'armoury', cell: '0,1', at: 0 }, { type: 'orderLevel', cell: '0,1', at: 0 }), [], 50), 50 * MIN), { type: 'endFocus', at: 50 * MIN });
-    expect(state.buildings).toEqual({ '0,1': 'armoury' });
-    expect(state.buildingLevels['0,1']?.level).toBe(2);
-    const text = createSaveStore(fakeStorage()).exportText(state);
-    expect(createSaveStore(fakeStorage()).importText(text)).toEqual({ ok: true, state });
-  });
-
-  it('refuses buildings or deployments of the wrong shape', () => {
-    const fresh = initialState();
-    const wrong: GameState[] = [
-      { ...fresh, buildings: { '99,99': 'lodge' } },
-      { ...fresh, buildings: { '1,0': 'tower' as never } },
-      // A building stands on held ground, never the Heart.
-      { ...fresh, buildings: { '5,0': 'lodge' } },
-      { ...fresh, buildings: { '0,0': 'lodge' } },
-      { ...fresh, hive: { ...fresh.hive, deployed: { ...fresh.hive.deployed, lodge: -1 } } },
-      { ...fresh, hive: { ...fresh.hive, deployed: { lodge: 0 } as never } },
-      { ...fresh, hive: { ...fresh.hive, buildingsLost: { ...fresh.hive.buildingsLost, lodge: 0.5 } } },
-      { ...fresh, hive: { ...fresh.hive, buildingsLost: undefined as never } },
-    ];
-    for (const state of wrong) {
-      const text = now(state);
-      expect(createSaveStore(fakeStorage()).importText(text)).toEqual({ ok: false, refusal: 'unreadable' });
-    }
-  });
-});
-
-describe('version 8 of the save: strength', () => {
-  it('round-trips the levels held exactly', () => {
-    // 150 minutes saved and 30 more cover levels of every kind.
-    const at = 180 * MIN;
-    const state = acted(savedMore(saved(150), 30), { type: 'buyLevel', kind: 'foragers', at }, { type: 'buyLevel', kind: 'craft', levels: 2, at }, { type: 'buyLevel', kind: 'stingers', at }, { type: 'buyLevel', kind: 'brood', levels: 3, at });
-    expect(state.strength.levels).toEqual({ foragers: 1, craft: 2, stingers: 1, brood: 3, waxProcessing: 0 });
-    const text = createSaveStore(fakeStorage()).exportText(state);
-    expect(createSaveStore(fakeStorage()).importText(text)).toEqual({ ok: true, state });
-  });
-
-  it('round-trips the propolis bought exactly', () => {
-    // 150 minutes saved and 90 more, 68 887 honey, cover the first point (60 000).
-    const at = 240 * MIN;
-    const state = acted(savedMore(saved(150), 90), { type: 'buyPropolis', at });
-    expect(state.strength.propolis).toBe(1);
-    const text = createSaveStore(fakeStorage()).exportText(state);
-    expect(createSaveStore(fakeStorage()).importText(text)).toEqual({ ok: true, state });
-  });
-
-  it('refuses strength of the wrong shape', () => {
-    const fresh = initialState();
-    const levels = fresh.strength.levels;
-    const wrong: GameState[] = [
-      { ...fresh, strength: { ...fresh.strength, levels: { ...levels, stingers: -1 } } },
-      { ...fresh, strength: { ...fresh.strength, levels: { ...levels, brood: 0.5 } } },
-      { ...fresh, strength: { ...fresh.strength, levels: { brood: 0 } as never } },
-      { ...fresh, strength: { ...fresh.strength, propolis: -1 } },
-      { ...fresh, strength: { ...fresh.strength, propolis: 1.5 } },
-      { ...fresh, strength: undefined as never },
-    ];
-    for (const state of wrong) {
-      const text = now(state);
-      expect(createSaveStore(fakeStorage()).importText(text)).toEqual({ ok: false, refusal: 'unreadable' });
-    }
+    for (const change of wrong) expect(createSaveStore(fakeStorage()).importText(now({ ...fresh, orders: { ...orders, ...change } })), JSON.stringify(change)).toEqual({ ok: false, refusal: 'unreadable' });
   });
 });

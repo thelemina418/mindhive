@@ -14,7 +14,7 @@ describe('the chunk 02 targets', () => {
       'honey per second fell to 0',
       'tending changed the game',
     ]);
-    expect(missed(report({ reached: [at('propylaia-falls', 1)] }))).toEqual(['Gamaliel: no ground taken', 'Gamaliel: no deployment', 'Gamaliel: no deposit taken']);
+    expect(missed(report({ reached: [at('propylaia-falls', 1)] }))).toEqual(['Gamaliel: no ground taken', 'Gamaliel: no deposit taken']);
     expect(missed(report({ reached: report().reached.slice(1) }))).toEqual(['Propylaia never fell']);
   });
 });
@@ -39,16 +39,16 @@ describe('flicker (spec 06, Settled)', () => {
 });
 
 describe('the chunk 04 targets, per attempt (spec 06, Pace runner)', () => {
-  it('name a first deployment or first deposit outside the attempt’s first session', () => {
-    const late = [at('propylaia-falls', 1), at('first-ground', 0.05), at('first-deployment', 50 / 60), at('first-deposit', 1.5)];
-    expect(missed(report({ reached: late }))).toEqual(['Gamaliel: first deployment at 0:50:00 into it, not within the first session', 'Gamaliel: first deposit taken at 1:30:00 into it, not within the first session']);
+  it('name a first deposit outside the attempt’s first session', () => {
+    const late = [at('propylaia-falls', 1), at('first-ground', 0.05), at('first-deposit', 1.5)];
+    expect(missed(report({ reached: late }))).toEqual(['Gamaliel: first deposit taken at 1:30:00 into it, not within the first session']);
   });
 
   it('time a later attempt’s milestones from its own start', () => {
     const samael = attempt({ shell: 'samael', from: 4, to: 5 });
-    const reached = [...report().reached, at('first-ground', 4 + 5 / 60, 1), at('first-deployment', 4 + 55 / 60, 1), at('first-deposit', 4 + 49 / 60, 1)];
+    const reached = [...report().reached, at('first-ground', 4 + 5 / 60, 1), at('first-deposit', 4 + 55 / 60, 1)];
     expect(missed(report({ credited: 5, reached, attempts: [attempt({ to: 4 }), samael] }))).toEqual([
-      'Samael: first deployment at 0:55:00 into it, not within the first session',
+      'Samael: first deposit taken at 0:55:00 into it, not within the first session',
     ]);
   });
 

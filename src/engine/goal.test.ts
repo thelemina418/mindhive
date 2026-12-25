@@ -9,7 +9,7 @@ describe('the Goal (spec 03, The Goal)', () => {
     expect(goal(initialState(5))).toBe("Take Propylaia's heart");
   });
 
-  it('names the comb’s line once the hive holds a deposit, and Lilith’s heart again once its comb is raised (spec 04, Combs and propolis)', () => {
+  it('names the comb’s line once the hive holds a deposit, and Lilith’s heart again once its comb is raised (spec 04, Combs)', () => {
     // Her ×4 deposit at 1,2 held, set by hand, with bees enough to raise its comb.
     const tended = advanceTo(crafted({ '1,2': { side: 'hive', hold: D(100) } }, 200), 0);
     expect(goal(advanceTo(crafted({}), 0))).toBe("Take Lilith's heart");

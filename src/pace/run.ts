@@ -3,15 +3,15 @@
  * player whose milestones are timed in credited hours against the
  * progression map's targets. It is consulted, never a gate on commits.
  */
-import { achievementsHeld, advance, advanceTo, bees, defeatsOf, frontWord, heldGround, honeyRate, initialState, LAST_NAMED, ladderTo, shellAt, shellById, type AchievementId, type GameState, type QueenPower, type ShellId } from '../engine/engine';
+import { achievementsHeld, advance, advanceTo, bees, defeatsOf, frontWord, heldGround, honeyRate, initialState, LAST_NAMED, ladderTo, shellAt, shellById, type AchievementId, type BuildingKind, type GameState, type QueenPower, type ShellId } from '../engine/engine';
 import { begin, ended } from './attempts';
 import { buyPowers } from './between';
-import { buyStrength } from './buy';
-import { act, affordable, LOOK_MS, sessionAndBreather, tend, TENDING_SECONDS, type Bought } from './cycle';
+import { buyLevels } from './buy';
+import { act, affordable, LOOK_MS, sessionAndBreather, tend, TENDING_SECONDS } from './cycle';
 import { farm, type Rung } from './farming';
 import { flickered, type Flicker } from './flicker';
 import { findGaps, stretches, type Gap, type Point } from './gaps';
-import { deepestHeld, deployments, groundEvents } from './ground-events';
+import { deepestHeld, groundEvents } from './ground-events';
 import { readEarly, type Early } from './early';
 import { fallTarget } from './targets';
 
@@ -27,8 +27,6 @@ export interface Milestone {
 export const MILESTONES: readonly Milestone[] = [
   { id: 'first-ground', label: 'First ground taken', target: 'under 10 minutes', reached: (s) => s.hive.gained !== null },
   { id: 'first-stall', label: 'The front first stalls', target: 'reported', reached: (s) => frontWord(s) === 'Stalled' },
-  // A building placed standing counts as the first deployment (#308, the author's decision 4).
-  { id: 'first-deployment', label: 'First deployment', target: 'within the first session', reached: (s) => deployments(s) > 0 || Object.keys(s.buildings).length > 0 },
   {
     id: 'first-deposit',
     label: 'First deposit taken',
@@ -69,7 +67,7 @@ export interface Attempt {
   readonly to: number;
   /** The Queen powers bought in its tendings, in order. */
   readonly powers: readonly QueenPower[];
-  /** For each of its tendings, the purchases its honey could afford (`couldAfford`), after the plain player's points and build-up order and before it buys strength. */
+  /** For each of its tendings, the purchases its honey could afford (`couldAfford`), after the plain player's `tend` and before it buys. */
   readonly afford: readonly number[];
   /** Its honey and the cheapest level's price at its first tending, before the plain player buys (`readEarly`). */
   readonly early: Early | undefined;
@@ -108,8 +106,8 @@ export interface PaceReport {
   readonly events: readonly Point[];
   /** Flat stretches longer than the pacing law allows, judged per attempt. */
   readonly gaps: readonly Gap[];
-  /** For each tending, what the plain player bought in it, in order (`buyStrength`). */
-  readonly buys: readonly (readonly Bought[])[];
+  /** For each tending, what the plain player bought in it, in order (`buyLevels`). */
+  readonly buys: readonly (readonly BuildingKind[])[];
   /** Whether tending ever changed the game: the plain player's 5 minutes of it, or `advance(s, 3600, 'tending')` (it must not: the hive is frozen in tending). */
   readonly tendingChanged: boolean;
   /** How many times a cell changed hands in each credited hour, by hour from 0 (a breather's count goes to the hour it follows). Counted, not judged (spec 06, Settled). */
@@ -183,8 +181,8 @@ interface Rules {
  * runner): it makes its habits (`HABITS`), then plays a 50-minute session,
  * ended at its plan, on its habits in rotation, goes back to tending
  * (`backToTending`), takes the banked breather in full and goes back again
- * (`sessionAndBreather`), then tends: it buys its points and orders every level (`tend`), and spends
- * the rest on the cheapest strength levels (`buyStrength`), after its Queen
+ * (`sessionAndBreather`), then tends: it does the rest of its tending (`tend`), and spends its
+ * honey on the cheapest building levels (`buyLevels`), after its Queen
  * powers (`buyPowers`). When a shell falls the hive swarms by
  * itself to the next shell up, mid-session, and in the next tending the
  * player plays a copy that retakes the one just beaten (`farm`, from
@@ -218,7 +216,7 @@ function playLadder(start: GameState, { hours, until, farming }: Rules): PaceRep
   const events: Point[] = [];
   let deepest = deepestHeld(state);
   let taken = new Map<string, number>();
-  const buys: (readonly Bought[])[] = [];
+  const buys: (readonly BuildingKind[])[] = [];
   const attempts: Omit<Attempt, 'longest'>[] = [];
   let ongoing = begin(state);
   // The state last read, and the shell beaten by the swarm just made, waiting for the next tending's farming check.
@@ -265,7 +263,7 @@ function playLadder(start: GameState, { hours, until, farming }: Rules): PaceRep
       const next = Math.min(to, t + LOOK_MS, t + toHour);
       const after = advanceTo(state, next);
       // A swarm by itself is walked a second at a time too, so the fall is read where it came.
-      if (after.map.seed === state.map.seed && after.hive.gained === state.hive.gained && after.hive.lost === state.hive.lost && deployments(after) === deployments(state)) state = after;
+      if (after.map.seed === state.map.seed && after.hive.gained === state.hive.gained && after.hive.lost === state.hive.lost) state = after;
       else {
         for (let s = t; s < next && !until(state); ) {
           s = Math.min(next, s + 1000);
@@ -293,14 +291,14 @@ function playLadder(start: GameState, { hours, until, farming }: Rules): PaceRep
   };
   // The farming check's copy: the same player from the swarm, until its retake falls or the run's cap.
   const copy = (from: GameState, retaken: (s: GameState) => boolean): GameState => playLadder(from, { hours, until: retaken, farming: false }).state;
-  /** The plain player's tending: its Queen powers (`buyPowers`), its points and build-up order (`tend`), what the honey could buy then (`couldAfford`), and its strength (`buyStrength`). */
+  /** The plain player's tending: its Queen powers (`buyPowers`), the rest of it (`tend`), what the honey could buy then (`couldAfford`), and its building levels (`buyLevels`). */
   const tending = () => {
     const powers = buyPowers(state, at);
     ongoing.powers.push(...powers.bought);
     state = tend(powers.state, at);
     // What the honey could buy is counted as the player arrives at its purchases, before it buys.
     ongoing.afford.push(couldAfford(state));
-    const buying = buyStrength(state);
+    const buying = buyLevels(state);
     state = buying.state;
     buys.push(buying.bought);
   };

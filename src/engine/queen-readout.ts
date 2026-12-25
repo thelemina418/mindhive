@@ -11,7 +11,7 @@ import { achievementFactor } from './achievements';
 import { fromNext, OFFERED, POWER_NAMES, powerPrice, startingBrood, startingHoney } from './queen';
 import { TUNING } from './tuning';
 import { vowBrood } from './vows';
-import { NO_STRENGTH, type GameState, type Queen, type QueenPower } from './state';
+import { type GameState, type Queen, type QueenPower } from './state';
 
 /**
  * One power as the panel reads it (`Fecund · 2 · starting brood ×1.5 · 900 →
@@ -44,8 +44,8 @@ const EFFECTS: Readonly<Record<QueenPower, Effect>> = {
   fecund: { effect: () => `starting brood ×${TUNING.queen.fecund.factor}`, unit: '', measure: (s, queen) => startingBrood(queen) * vowBrood(s.nextVows) },
   // The honey on the first frame: the attempt's own and Viaticum's.
   viaticum: { effect: () => `+${TUNING.queen.viaticum.amount} honey to start`, unit: '', measure: (_s, queen) => TUNING.honey.start + startingHoney(queen) },
-  // The hatching an hour on the first frame, before any strength or nurse, Transitus included: a second's is thousandths of a bee.
-  quickening: { effect: () => `hatching ×${TUNING.queen.quickening.factor}`, unit: '/h', measure: (s, queen) => 3600 * hatchRate(0, NO_STRENGTH, queen, s.vows, achievementFactor(s, 'hatching')) },
+  // The hatching an hour on the first frame, before any nurse, Transitus included: a second's is thousandths of a bee.
+  quickening: { effect: () => `hatching ×${TUNING.queen.quickening.factor}`, unit: '/h', measure: (s, queen) => 3600 * hatchRate(0, queen, s.vows, achievementFactor(s, 'hatching')) },
 };
 
 /** `queen` with one more level of `power`. */

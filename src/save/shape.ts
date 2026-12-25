@@ -4,10 +4,10 @@
  * formation's, or for an attempt saved before #304 her rectangle's, `groundOf`), the habits,
  * history, plan and deeds on their own, since a fresh game has none to
  * compare against, each map cell's side and yield, the hive's life, the
- * return report's start, the Grimoire and strength, which a type alone does
+ * return report's start, the Grimoire and the buildings, which a type alone does
  * not check.
  */
-import { BUILDING_KINDS, CONCEPTS, TUNING, FLAGGED, groundOf, HEART, initialState, isPlanet, KEPT, layOut, shellById, isShare, isSheet, isShellId, isVowId, NO_TALLY, AIMS, QUEEN_POWERS, STRENGTH_KINDS, TOP_LEVEL, topLevel, propolisOf, type BuildingKind, type GameState } from '../engine/engine';
+import { AIMS, BUILDING_KINDS, CONCEPTS, FLAGGED, groundOf, HEART, initialState, isPlanet, isSheet, isShellId, isVowId, layOut, NO_TALLY, QUEEN_POWERS, shellById, TOP_LEVEL, TRAINED, TUNING, wholeBees, type GameState } from '../engine/engine';
 import { isNum } from '../engine/num';
 
 export type Plain = Record<string, unknown>;
@@ -107,11 +107,11 @@ const hiveFits = (hive: unknown): boolean =>
   typeof hive.brood === 'number' &&
   Number.isFinite(hive.brood) &&
   hive.brood >= 0 &&
-  isCount(hive.builders) &&
-  isCount(hive.nurses) &&
-  typeof hive.raising === 'boolean' &&
-  // The brood grows by sums of hatches, so its whole bees may fall short of the kept castes' by float error.
-  (hive.builders as number) + (hive.nurses as number) <= hive.brood + 1e-6 &&
+  byCasteFits(hive.trained) &&
+  // No more bees trained than hatched.
+  Object.values(hive.trained as object).reduce((n: number, x: number) => n + x, 0) <= wholeBees(hive.brood) &&
+  isPlain(hive.training) &&
+  TRAINED.every((c) => Number.isFinite((hive.training as Plain)[c]) && ((hive.training as Plain)[c] as number) >= 0) &&
   isCount(hive.carry) &&
   (hive.carry as number) < 1000 &&
   isCount(hive.played) &&
@@ -122,20 +122,19 @@ const hiveFits = (hive: unknown): boolean =>
   isStepOrNever(hive.fellAt, hive.played as number) &&
   Array.isArray(hive.changes) &&
   hive.changes.every((c: unknown) => isPlain(c) && isCount(c.step) && (c.step as number) <= (hive.played as number) && typeof c.won === 'boolean' && (c.cell === undefined || typeof c.cell === 'string')) &&
-  byKindFits(hive.deployed) &&
   byKindFits(hive.buildingsLost) &&
   tallyFits(hive.tally) &&
   Array.isArray(hive.reliquaries) &&
   hive.reliquaries.every(isCount);
 
-/** Whether `tally` is the hive's tally (#348): honey `Num`s, whole counts, wax laid a finite amount, building levels by kind and the cells lost by key, each a count. */
+/** Whether `tally` is the hive's tally (#348): honey `Num`s, whole counts, wax laid a finite amount, bees trained by caste and the cells lost by key, each a count. */
 const tallyFits = (tally: unknown): boolean =>
   isPlain(tally) &&
   fits(tally, NO_TALLY) &&
-  ['hatched', 'nursesHatched', 'buildersHatched', 'levels', 'waited', 'scaffolds', 'wallsEmptied', 'husksCame', 'husksDied', 'reliquaries', 'reliquaryJelly', 'completionJelly'].every((k) => isCount(tally[k])) &&
+  ['hatched', 'levels', 'scaffolds', 'wallsEmptied', 'husksCame', 'husksDied', 'reliquaries', 'reliquaryJelly', 'completionJelly'].every((k) => isCount(tally[k])) &&
   Number.isFinite(tally.waxLaid) &&
   (tally.waxLaid as number) >= 0 &&
-  byKindFits(tally.builtUp) &&
+  byCasteFits(tally.trained) &&
   isPlain(tally.lostTo) &&
   Object.values(tally.lostTo).every(isCount);
 
@@ -148,7 +147,6 @@ const startFits = (from: unknown): boolean =>
   isCount(from.deposits['8']) &&
   isNum(from.honey) &&
   isNum(from.jelly) &&
-  byKindFits(from.deployed) &&
   byKindFits(from.buildingsLost) &&
   tallyFits(from.tally);
 
@@ -173,20 +171,17 @@ const beelineFits = (beeline: unknown, cells: Readonly<Record<string, unknown>>)
   beeline.was !== 'beeline' &&
   (AIMS as readonly unknown[]).includes(beeline.was);
 
-/** Whether `x` is what a kept caste wants: all its room, or a whole number. */
+/** Whether `x` is what is wanted of a caste, or the walls kept: all there is room for, or a whole number. */
 const isWant = (x: unknown): boolean => x === 'all' || isCount(x);
 
-/** Whether `orders` are the orders: the soldiers' share in its steps, no more soldiers than the front can use or not, what each kept caste wants and which is first, an aim, a beeline (`beelineFits`) or none, the build-up order's entries each a cell `buildings` stand on. */
-const ordersFit = (orders: unknown, cells: Readonly<Record<string, unknown>>, buildings: unknown): boolean =>
+/** Whether `orders` are the orders: what is wanted of each caste, a training queue of castes none twice, an aim, a beeline (`beelineFits`) or none, and the walls kept. */
+const ordersFit = (orders: unknown, cells: Readonly<Record<string, unknown>>): boolean =>
   isPlain(orders) &&
-  isPlain(buildings) &&
-  Array.isArray(orders.buildUp) &&
-  orders.buildUp.every((k) => typeof k === 'string' && buildings[k] !== undefined) &&
-  typeof orders.soldiers === 'number' &&
-  isShare(orders.soldiers) &&
-  typeof orders.onlyUsable === 'boolean' &&
-  KEPT.every((c) => isWant(orders[c])) &&
-  (KEPT as readonly unknown[]).includes(orders.first) &&
+  isPlain(orders.wants) &&
+  TRAINED.every((c) => isWant((orders.wants as Plain)[c])) &&
+  Array.isArray(orders.queue) &&
+  orders.queue.every((c) => (TRAINED as readonly unknown[]).includes(c)) &&
+  new Set(orders.queue).size === orders.queue.length &&
   (AIMS as readonly unknown[]).includes(orders.aim) &&
   (orders.beeline === null || beelineFits(orders.beeline, cells)) &&
   isWant(orders.keep);
@@ -214,37 +209,24 @@ const levelsFit = (levels: unknown, cells: Readonly<Record<string, unknown>>): b
   isPlain(levels) &&
   Object.entries(levels).every(([key, l]) => isPlain(cells[key]) && isPlain(l) && isCount(l.level) && (l.level as number) <= TOP_LEVEL && typeof l.work === 'number' && l.work >= 0);
 
-/** Whether `levels` are each a building's or site's cell among `taken`, at a whole level from 1 up to its kind's top, with the work done toward its next. */
-const buildingLevelsFit = (levels: unknown, taken: Readonly<Record<string, unknown>>): boolean =>
-  isPlain(levels) &&
-  Object.entries(levels).every(
-    ([key, l]) => isKind(taken[key]) && isPlain(l) && isCount(l.level) && (l.level as number) >= 1 && (l.level as number) <= topLevel(taken[key] as BuildingKind) && typeof l.work === 'number' && l.work >= 0,
-  );
+/** Whether `counts` is a whole count for each trained caste. */
+const byCasteFits = (counts: unknown): boolean => isPlain(counts) && TRAINED.every((c) => isCount(counts[c]));
 
-/** Whether `held` is the propolis each of `taken`'s buildings and sites was placed for: a whole count, at least its kind's (spec 04, Late buildings). */
-const propolisHeldFit = (held: unknown, taken: Readonly<Record<string, unknown>>): boolean =>
-  isPlain(held) && Object.entries(held).every(([key, n]) => isKind(taken[key]) && isCount(n) && (n as number) >= propolisOf(taken[key] as BuildingKind));
-
-/** Whether `x` is a building's kind. */
-const isKind = (x: unknown): boolean => (BUILDING_KINDS as readonly unknown[]).includes(x);
-
-/** Whether `counts` is a whole count for each kind. */
+/** Whether `counts` is a whole count for each kind of building. */
 const byKindFits = (counts: unknown): boolean => isPlain(counts) && BUILDING_KINDS.every((k) => isCount(counts[k]));
 
-/** Whether `buildings` stand each on a held cell of `cells` but the Heart, each of a kind. */
-const buildingsFit = (buildings: unknown, cells: Readonly<Record<string, unknown>>): boolean =>
-  isPlain(buildings) && Object.entries(buildings).every(([key, kind]) => key !== HEART && isPlain(cells[key]) && cells[key].side === 'hive' && isKind(kind));
+/** Whether `buildings` are the hive's, each at a whole level: the Heart on its cell, any other on a cell of `cells` once raised and nowhere before, no two on one. A cell she took keeps its building. */
+const buildingsFit = (buildings: unknown, cells: Readonly<Record<string, unknown>>): boolean => {
+  if (!isPlain(buildings)) return false;
+  const all = BUILDING_KINDS.map((k) => buildings[k]);
+  if (!all.every((b) => isPlain(b) && isCount(b.level))) return false;
+  const stand = (all as Plain[]).map((b, i) => (i === 0 ? b.cell === HEART : b.level === 0 ? b.cell === null : typeof b.cell === 'string' && b.cell !== HEART && isPlain(cells[b.cell])));
+  const on = (all as Plain[]).map((b) => b.cell).filter((c) => c !== null);
+  return stand.every(Boolean) && new Set(on).size === on.length;
+};
 
-/** Whether `sites` are each marked on a cell of `cells` but the Heart, each of a kind, none where `buildings` stand. A site may be on either side's ground. */
-const sitesFit = (sites: unknown, buildings: unknown, cells: Readonly<Record<string, unknown>>): boolean =>
-  isPlain(sites) && isPlain(buildings) && Object.entries(sites).every(([key, kind]) => key !== HEART && isPlain(cells[key]) && isKind(kind) && buildings[key] === undefined);
-
-/** Whether `combs` are each on a cell of `cells` (on either side's ground: a cell lost keeps its comb) at a whole level (spec 04, Combs and propolis). */
+/** Whether `combs` are each on a cell of `cells` (on either side's ground: a cell lost keeps its comb) at a whole level (spec 04, Combs). */
 const combsFit = (combs: unknown, cells: Readonly<Record<string, unknown>>): boolean => isPlain(combs) && Object.entries(combs).every(([key, level]) => isPlain(cells[key]) && isCount(level));
-
-/** Whether `strength` is a whole level of each kind and a whole count of propolis bought. */
-const strengthFits = (strength: unknown): boolean =>
-  isPlain(strength) && isPlain(strength.levels) && STRENGTH_KINDS.every((k) => isCount((strength.levels as Plain)[k])) && isCount(strength.propolis);
 
 /** Cells of the map, each once: Regnum's (spec 06, Virtues; held or lost since), and the demons woken (spec 02, Demons). */
 const cellsFit = (cells: unknown, map: Readonly<Record<string, unknown>>): boolean => Array.isArray(cells) && cells.every((k) => typeof k === 'string' && Object.hasOwn(map, k)) && new Set(cells).size === cells.length;
@@ -278,8 +260,8 @@ const ladderFits = (ladder: unknown): boolean =>
 function templateOf(s: GameState): GameState {
   const fresh = initialState(0, s.ladder.shell);
   const cells = isPlain(s.map) && isPlain(s.map.cells) ? s.map.cells : {};
-  // What a kept caste wants is a number or `all`, so `ordersFit` checks it, not the template.
-  const orders = { ...fresh.orders, nurses: null, builders: null, keep: null } as unknown as GameState['orders'];
+  // What is wanted is a number or `all`, so `ordersFit` checks it, not the template.
+  const orders = { ...fresh.orders, wants: null, keep: null } as unknown as GameState['orders'];
   // Walls are kept by cell, as levels are: `wallsFit` checks them.
   return { ...fresh, orders, walls: {}, map: layOut(0, groundOf(shellById(s.ladder.shell), cells)) };
 }
@@ -306,17 +288,13 @@ export function isGameState(state: unknown): state is GameState {
     hiveFits(s.hive) &&
     reportFits(s.report) &&
     grimoireFits(s.grimoire) &&
-    ordersFit(s.orders, s.map.cells, s.buildings) &&
+    ordersFit(s.orders, s.map.cells) &&
     buildingsFit(s.buildings, s.map.cells) &&
     levelsFit(s.levels, s.map.cells) &&
     wallsFit(s.walls, s.map.cells) &&
     husksFit(s.husks, s.map.cells) &&
-    sitesFit(s.sites, s.buildings, s.map.cells) &&
     combsFit(s.combs, s.map.cells) &&
-    buildingLevelsFit(s.buildingLevels, { ...(s.sites as object), ...(s.buildings as object) }) &&
-    propolisHeldFit(s.propolisHeld, { ...(s.sites as object), ...(s.buildings as object) }) &&
     isSheet(s.sheet) &&
-    strengthFits(s.strength) &&
     queenFits(s.queen) &&
     isVows(s.vows) &&
     isVows(s.nextVows) &&

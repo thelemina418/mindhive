@@ -1,6 +1,6 @@
 /*
  * The tending panel's groups (ADR 0024; DESIGN.md, the hive screen;
- * #368): Bees, Front, Build, Strength, each under a ruled line and a caption,
+ * #368): Bees, Buildings, Front, each under a ruled line and a caption,
  * never in a box. Every row is one line at one height (`--row`), its name at
  * the left in ink, its numbers at the right, its control last, so the panel
  * reads down two edges. The row's height follows the window's, so an
@@ -8,7 +8,7 @@
  * taller one. Tokens are on :root in style.css.
  */
 .panel {
-  /* A full panel on Lilith, five buildings in the build-up order, is some 30 rows under the strip and the captions: the row is what the window's height leaves each. */
+  /* The row is what the window's height leaves each of a full panel's under the strip and the captions, with air to spare. */
   --row: clamp(1.3125rem, (100dvh - 11rem) / 30, 1.875rem);
   --control: calc(var(--row) - 0.125rem);
   /* The air over a group's caption and under its last row: tight at 800 px of height, opening with the window as the rows do. */
@@ -83,8 +83,7 @@
   color: var(--ink);
 }
 
-.strength-kinds,
-.building-kinds {
+.levers {
   margin: 0;
   padding: 0;
   list-style: none;

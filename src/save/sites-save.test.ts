@@ -1,58 +1,22 @@
 import { describe, expect, it } from 'vitest';
 import { createSaveStore } from './store';
 import { encode } from './codec';
-import { advanceTo, initialState, type GameState } from '../engine/engine';
-import { acted, habited } from '../engine/cadence.test-helper';
-import { focusingPlaced, placed } from '../engine/saved.test-helper';
+import type { GameState } from '../engine/engine';
+import { saved } from '../engine/saved.test-helper';
 import { begunAgain, fakeStorage, KEY } from './store.test-helper';
-import { SAVE_VERSION } from './migrations';
 
-const MIN = 60_000;
-
-/** `state` as version 12 saved it: a build plan at its `next` kind in place of the sites, and the Build plan's Grimoire entry read. */
+/** `state` as version 12 saved it: a build plan at its `next` kind, a building standing, and the Build plan's Grimoire entry read. */
 const v12 = (state: GameState, next = 1): string => {
-  const { sites: _, ...rest } = state;
   const grimoire = { ...state.grimoire, seen: [...state.grimoire.seen, 'Build plan'] };
-  return JSON.stringify({ format: 'hive', version: 12, revision: 1, savedAt: 0, state: encode({ ...rest, buildPlan: { kinds: ['comb', 'fort', 'comb'], next }, grimoire }) });
+  return JSON.stringify({ format: 'hive', version: 12, revision: 1, savedAt: 0, state: encode({ ...state, buildings: { '0,1': 'fort' }, buildPlan: { kinds: ['comb', 'fort', 'comb'], next }, grimoire }) });
 };
 
-/** A first session played out with a nursery standing on the Heart's ring, ended and dismissed, and a point bought. */
-const tended = (): GameState =>
-  acted(advanceTo(focusingPlaced(habited(), [['nursery', '0,1']], 50), 50 * MIN), { type: 'endFocus', at: 50 * MIN }, { type: 'dismiss', at: 50 * MIN }, { type: 'buyPropolis', at: 50 * MIN });
-
-describe('version 13 of the save: placement and sites (spec 04, Placement and sites)', () => {
-  it('migrates a version 12 save with the plan and its Grimoire entry dropped, its attempt begun again by version 19', () => {
-    const state = tended();
+describe('version 13 of the save: the build plan dropped (spec 04)', () => {
+  it('migrates a version 12 save with the plan and its Grimoire entry dropped, its attempt begun again by version 37', () => {
+    const state = saved(50);
     const loaded = createSaveStore(fakeStorage({ [KEY]: v12(state, 2) })).load()!;
     expect('buildPlan' in loaded).toBe(false);
     expect(loaded.grimoire.seen).not.toContain('Build plan');
     expect(loaded).toEqual(begunAgain(state));
-  });
-
-  it('round-trips sites exactly, and writes the version now', () => {
-    const state = placed(tended(), [['lodge', '9,0']], 50 * MIN);
-    expect(state.sites).toEqual({ '9,0': 'lodge' });
-    const text = createSaveStore(fakeStorage()).exportText(state);
-    expect(JSON.parse(text).version).toBe(SAVE_VERSION);
-    expect(createSaveStore(fakeStorage()).importText(text)).toEqual({ ok: true, state });
-  });
-
-  it('refuses sites of the wrong shape', () => {
-    const fresh = initialState(0, 'lilith');
-    const wrong: GameState[] = [
-      { ...fresh, sites: { '99,99': 'lodge' } },
-      { ...fresh, sites: { '1,0': 'tower' as never } },
-      // Never on the Heart, nor where a building stands.
-      { ...fresh, sites: { '0,0': 'lodge' } },
-      { ...fresh, buildings: { '1,0': 'lodge' }, sites: { '1,0': 'lodge' } },
-      { ...fresh, sites: undefined as never },
-    ];
-    for (const state of wrong) {
-      const text = JSON.stringify({ format: 'hive', version: SAVE_VERSION, revision: 1, savedAt: 0, state: encode(state) });
-      expect(createSaveStore(fakeStorage()).importText(text)).toEqual({ ok: false, refusal: 'unreadable' });
-    }
-    // A site on the shell's ground is a site's own.
-    const text = JSON.stringify({ format: 'hive', version: SAVE_VERSION, revision: 1, savedAt: 0, state: encode({ ...fresh, sites: { '9,0': 'lodge' } }) });
-    expect(createSaveStore(fakeStorage()).importText(text)).toMatchObject({ ok: true });
   });
 });

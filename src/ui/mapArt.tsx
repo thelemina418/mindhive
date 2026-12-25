@@ -1,7 +1,7 @@
 /**
  * The drawing of what stands on one cell (ADR 0024; `DESIGN.md`,
  * the map), each round the cell's centre: a deposit's drops, a level's pips (the one being built a ring that fills),
- * a building's mark with its bars or a site's outline, the hearts, and the
+ * a building's mark with its bars, the hearts, and the
  * bee marks. The contest's marks are `frontArt.tsx`'s. The Grimoire's plate
  * "The map" draws them through the same functions.
  * Every cell keeps the same places: drops at its head, its own mark in the
@@ -48,21 +48,21 @@ export function Sigil({ strokes, size, width, cls }: { strokes: readonly string[
   );
 }
 
-/* ---------- Buildings: one ink mark a kind, one to five bars under it for its level; a site the mark in dashed outline. ---------- */
+/* ---------- Buildings: one ink mark a kind, bars under it for its level; one she has stopped in dashed outline. ---------- */
 
 /** Each kind's mark as lines round (0, 0), and what of it is filled. */
 const MARKS: Readonly<Record<BuildingKind, { lines: string; dot?: { x: number; y: number; r: number } }>> = {
+  // The Heart's ring and dot (the panel's row alone: on the map the Heart is its own cell's mark).
+  heart: { lines: 'M2.7 0A2.7 2.7 0 1 1 -2.7 0A2.7 2.7 0 1 1 2.7 0Z', dot: { x: 0, y: 0, r: 0.8 } },
   // A cradle, an egg over it.
   nursery: { lines: 'M-2.4 -0.7A2.4 2.4 0 0 0 2.4 -0.7', dot: { x: 0, y: -1.3, r: 0.8 } },
   // A peaked lodge.
   lodge: { lines: 'M-2.3 2.3V-0.5L0 -2.8L2.3 -0.5V2.3Z' },
   // A sting, barred.
   armoury: { lines: 'M0 -3.2L1.1 2.3H-1.1ZM-2.2 0.2H2.2' },
-  // A candle and its flame.
-  chandlery: { lines: 'M-1.1 -0.5H1.1V2.4H-1.1ZM0 -3.3C0.9 -2.3 0.6 -1.6 0 -1.4C-0.6 -1.6 -0.9 -2.3 0 -3.3Z' },
 };
 
-/* ---------- A deposit's comb (spec 04, Combs and propolis): a piece of honeycomb, three cells holding the deposit's honey, its level in bars under it as a building's. ---------- */
+/* ---------- A deposit's comb (spec 04, Combs): a piece of honeycomb, three cells holding the deposit's honey, its level in bars under it as a building's. ---------- */
 
 /** The comb's three cells' centres: the bottom two first, so a ×4 deposit fills those and a ×8 all three (`fullOn`). */
 const COMB_CELLS: readonly (readonly [number, number])[] = [
@@ -84,13 +84,22 @@ export const fullOn = (y: Yield): number => DROPS[y];
 const MARK_Y = -1.9;
 const BARS_Y = 1.75;
 
-/** Short bars, side by side, one a level: a building's (one to five) or a comb's (no top). Never pips, which are the cell's. */
+/** The most a row of bars spans: past it the bars draw closer and shorter together. */
+const BARS_WIDE = 12.5;
+
+/** A level in bars side by side: a long bar for each five and a short one for each over, as the bees are counted out like change, so a level without end keeps to its cell. A building's or a comb's. Never pips, which are the cell's. */
 function Bars({ level }: { level: number }) {
+  const bars = [...Array.from({ length: Math.floor(level / 5) }, () => 3.2), ...Array.from({ length: level % 5 }, () => 1.3)];
+  const gap = 0.6;
+  const wide = bars.reduce((n, b) => n + b, 0) + gap * (bars.length - 1);
+  const k = Math.min(1, BARS_WIDE / Math.max(wide, 1));
+  let x = (-wide / 2) * k;
   return (
     <g class="bars" data-bars={level}>
-      {Array.from({ length: level }, (_, i) => {
-        const x = (i - (level - 1) / 2) * 1.9;
-        return <line key={i} x1={f2(x - 0.65)} y1={BARS_Y} x2={f2(x + 0.65)} y2={BARS_Y} />;
+      {bars.map((b, i) => {
+        const at = x;
+        x += (b + gap) * k;
+        return <line key={i} x1={f2(at)} y1={BARS_Y} x2={f2(at + b * k)} y2={BARS_Y} />;
       })}
     </g>
   );
@@ -98,36 +107,37 @@ function Bars({ level }: { level: number }) {
 
 /**
  * A building on its cell: its kind's mark in ink line, its level in bars
- * under it. A site is the same mark in dashed outline, with no bars
- * (ADR 0018). `data-building` (or `data-site`) names the kind; while it
- * rises, `data-rising` names it too. A `ghost` (a flourish's, the
+ * under it. One she has stopped, on a cell she took, is the same mark in
+ * dashed outline, with no bars: it keeps its level for the hive's return.
+ * `data-building` names the kind, `data-stopped` one stopped, and while it
+ * rises `data-rising` names it too. A `ghost` (a flourish's, the
  * Grimoire's) carries no data attributes.
  */
-export function Building({ kind, level = 1, site = false, rising = false, ghost = false }: { kind: BuildingKind; level?: number; site?: boolean; rising?: boolean; ghost?: boolean }) {
+export function Building({ kind, level = 1, stopped = false, rising = false, ghost = false }: { kind: BuildingKind; level?: number; stopped?: boolean; rising?: boolean; ghost?: boolean }) {
   const m = MARKS[kind];
   const named = !ghost;
   return (
     <g
-      class={site ? `building site ${kind}` : `building ${kind}`}
-      data-building={named && !site ? kind : undefined}
-      data-site={named && site ? kind : undefined}
+      class={stopped ? `building lost ${kind}` : `building ${kind}`}
+      data-building={named ? kind : undefined}
+      data-stopped={(named && stopped) || undefined}
       data-rising={named && rising ? kind : undefined}
     >
       <g transform={`translate(0 ${MARK_Y})`}>
         <path d={m.lines} />
-        {m.dot && <circle class={site ? undefined : 'dot'} cx={m.dot.x} cy={m.dot.y} r={m.dot.r} />}
+        {m.dot && <circle class={stopped ? undefined : 'dot'} cx={m.dot.x} cy={m.dot.y} r={m.dot.r} />}
       </g>
-      {!site && <Bars level={level} />}
+      {!stopped && <Bars level={level} />}
     </g>
   );
 }
 
 /**
- * A deposit's comb on its cell (spec 04, Combs and propolis): three cells of
+ * A deposit's comb on its cell (spec 04, Combs): three cells of
  * honeycomb in ink line, `full` of them holding the deposit's honey
  * (`fullOn`) in place of its drops, and its level in bars under it, as a
  * building's. On ground she has taken back it is drawn in dashed outline,
- * as a site is (`.lost`), with no bars: it keeps its level for the hive's return.
+ * as a stopped building is (`.lost`), with no bars: it keeps its level for the hive's return.
  * `data-comb` is its level; a `ghost` (the Grimoire's, a flourish's) carries
  * no data attributes.
  */

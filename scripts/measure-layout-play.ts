@@ -1,7 +1,7 @@
 /**
  * What `npm run measure -- --layout` plays (#299, #301): from a fresh hive in
  * tending, through a focus session (paused once) long enough to bank a
- * breather and disclose the Buildings section, its return report, the
+ * breather, its return report, the
  * tending panel scrolled to its foot, the breather, its return report, and back to
  * tending, inspecting the Heart and clearing it in each mode, and pointing
  * the mouse at cells while the Heart is pinned (#302). It samples the
@@ -14,8 +14,8 @@ import { HEART } from '../src/engine/map';
 import { REGIONS, type Sample } from './measure-layout';
 import { sampleLayout } from './measure-page';
 
-/** Minutes of play the focus session runs: past the 10 credited minutes that bank a breather, and long enough for the honey to gain a digit with a margin (at 11 it ended within a few honey of 1,000 either way, #367 and #368). */
-const FOCUS_MINUTES = 13;
+/** Minutes of play the focus session runs: past the 10 credited minutes that bank a breather, and long enough for the honey to gain a digit with a margin (at 13 it ends about 100 short of 1,000 on three cells of workers, the fourth the armoury's, #475). */
+const FOCUS_MINUTES = 18;
 
 /** Plays the run on `page`, the first screen showing, the clock at ×`speed`, and returns every frame sampled. */
 export async function playLayout(page: Page, speed: number): Promise<Sample[]> {
@@ -88,9 +88,9 @@ export async function playLayout(page: Page, speed: number): Promise<Sample[]> {
   await button('End').click();
   await tend('focus');
   await watch('tending after focus');
-  // The tending panel (#322, #368): its groups stand, Bees and Front and at least one of Build and Strength. The panel is scrolled to its foot and back, and moves for neither.
+  // The tending panel (#322, #368): its three groups stand, Bees, Buildings and Front. The panel is scrolled to its foot and back, and moves for neither.
   const sections = await page.locator('.column .panel > section').count();
-  if (sections < 3) throw new Error(`the tending panel shows ${sections} groups after the session: neither Build nor Strength appeared`);
+  if (sections < 3) throw new Error(`the tending panel shows ${sections} groups after the session: Bees, Buildings and Front should all stand`);
   const panel = page.locator('.column .panel');
   await panel.evaluate((el) => el.scrollTo(0, el.scrollHeight));
   await watch('the panel scrolled');

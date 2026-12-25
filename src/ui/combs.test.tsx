@@ -5,6 +5,7 @@ import { signal } from '@preact/signals';
 import { App, type View } from './App';
 import { createHost } from './host';
 import { advanceTo, apply, initialState, type GameState } from '../engine/engine';
+import { broodOf } from '../engine/ground.test-helper';
 import { inspectorText } from './inspector.test-helper';
 
 /**
@@ -15,7 +16,7 @@ import { inspectorText } from './inspector.test-helper';
 function play(brood = 200) {
   let t = 0;
   const seen = apply(apply(advanceTo(initialState(0, 'lilith'), 0), { type: 'seeOpening', at: 0 }), { type: 'createHabit', name: 'Writing', planet: 'Moon', at: 0 });
-  const start: GameState = { ...seen, map: { ...seen.map, cells: { ...seen.map.cells, '1,0': { ...seen.map.cells['1,0']!, yield: 4 } } }, hive: { ...seen.hive, brood, builders: 2 } };
+  const start: GameState = { ...seen, map: { ...seen.map, cells: { ...seen.map.cells, '1,0': { ...seen.map.cells['1,0']!, yield: 4 } } }, hive: { ...seen.hive, ...broodOf(brood) } };
   const host = createHost(start, t);
   const root = document.createElement('div');
   document.body.append(root);
@@ -40,7 +41,7 @@ const actions = (root: Element) => [...root.querySelectorAll<HTMLButtonElement>(
 const raise = (root: Element) => actions(root).find((b) => text(b) === 'Raise comb');
 const comb = (root: Element, key: string) => root.querySelector(`svg.map [data-cell="${key}"] [data-comb]`);
 
-describe('a comb on screen (spec 04, Combs and propolis)', () => {
+describe('a comb on screen (spec 04, Combs)', () => {
   it('reads a held deposit’s comb in the Inspector, and raises it from there in tending', () => {
     const app = play();
     app.selected.value = '1,0';

@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { advance, advanceTo, goal, returnReport, grimoireEntries, heartOf, initialState, layOut, ladderReadout, levelPrice, mapCells, depthOf, NO_STRENGTH, shellById, TUNING, type GameState, type ShellId } from './engine';
+import { advance, advanceTo, goal, returnReport, grimoireEntries, heartOf, initialState, layOut, ladderReadout, mapCells, depthOf, shellById, TUNING, type GameState, type ShellId } from './engine';
 import { acted } from './cadence.test-helper';
 import { climbedTo, fallAndSwarm } from './climb.test-helper';
-import { builtUp, crafted } from './ground.test-helper';
+import { army, builtUp, crafted } from './ground.test-helper';
 import { D } from './num';
 import { fullShellHold } from './map';
 
@@ -39,7 +39,7 @@ describe('Choronzon and the supernal shells (spec 08)', () => {
     const thaumiel = shellById('thaumiel');
     const near = crafted(Object.fromEntries(mapCells(thaumiel).filter(({ key }) => depthOf(thaumiel, key) <= 50).map(({ key }) => [key, depthOf(thaumiel, key) < 50 ? { side: 'hive' as const, yield: 1 } : { hold: D(0.01) }])), 400, 'thaumiel');
     // Her husks held off for the session (#344): the crafted cells stand bare, and a husk would take back the cell nearest her heart.
-    const start = acted(advanceTo({ ...builtUp(near), husks: { next: 3600, flying: [], demons: {} } }, 0), { type: 'beginFocus', habit: null, minutes: null, at: 0 });
+    const start = acted(advanceTo({ ...builtUp(army(near)), husks: { next: 3600, flying: [], demons: {} } }, 0), { type: 'beginFocus', habit: null, minutes: null, at: 0 });
     const played = acted(advanceTo(start, 20 * MIN), { type: 'endFocus', at: 20 * MIN });
     expect(returnReport(played).find((l) => l.kind === 'heart')?.name).toBe('Thaumiel');
   });
@@ -93,11 +93,7 @@ describe('Choronzon and the supernal shells (spec 08)', () => {
     expect(base('ghagiel')).toBeGreaterThan(base('satariel'));
     expect(base('thaumiel')).toBeGreaterThan(base('ghagiel'));
     expect(base('choronzon')).toBeGreaterThan(base('thaumiel'));
-    // Prices × 1.35 a place (#352): a kind's first level Lilith's 88 × 1.35^10.
-    const thaumiel = shellById('thaumiel');
-    expect(levelPrice(thaumiel, NO_STRENGTH, 'brood')).toBe(1_769);
-    expect(levelPrice(thaumiel, NO_STRENGTH, 'stingers')).toBe(1_769);
-    expect(heartOf(thaumiel)).toBe('-12,11');
+    expect(heartOf(shellById('thaumiel'))).toBe('-12,11');
   });
 
   it('begins a new game on each', () => {
