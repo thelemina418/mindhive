@@ -1,8 +1,8 @@
 /** Test helper: the tending panel's rows of marks and bars (`MarkRow.tsx`), read as their accessible names say them. */
 
-/** What each row under `el` reads, in order: its own name, or the Aim row's choice's. */
+/** What each row under `el` reads, in order: a caste's count on its building's row, a row's own name, or its choice's. */
 export const rowReads = (el: Element | null | undefined): (string | null)[] =>
-  [...(el?.querySelectorAll('.mark-row') ?? [])].map((row) => row.getAttribute('aria-label') ?? row.querySelector('[role="group"]')?.getAttribute('aria-label') ?? null);
+  [...(el?.querySelectorAll('.mark-row, .buildings .staff') ?? [])].map((row) => row.getAttribute('aria-label') ?? row.querySelector('[role="group"]')?.getAttribute('aria-label') ?? null);
 
 /** A bar's shares as it is drawn, in whole percent: its fill, what is asked past it, its notch. */
 export function barOf(row: Element | null | undefined): { fill: number | null; asked: number | null; notch: number | null } {

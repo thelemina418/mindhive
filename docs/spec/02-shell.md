@@ -3,7 +3,7 @@
 > **The deeper hive** ([spec 09](09-the-deeper-hive.md), 2026-12-24). Where the two differ, spec 09 wins.
 >
 > - **Still stands**: The map; Formations, with every named formation; the Inspector and Drawing it, but for the marks of what is cut; from Demons, the sites, the three shapes, waking and stacking; Propylaia's and Lilith's target times.
-> - **Still to be replaced by spec 09**: Push back (#479), what six of the demons do, and the numbers in Propylaia as played and Lilith as played.
+> - **Still to be replaced by spec 09**: Push back (#479), what six of the demons do, and the numbers in Lilith as played.
 > - **Taken out by #476**: warmth, the top level of a cell, and room on the ground. Cells' levels, places and crowding are spec 09's **Bees** and **Cells**.
 > - **Taken out by #475**: the castes' mix, their room and the build-up of buildings. Castes, training and buildings are spec 09's **Bees** and **Buildings**.
 > - **Taken out by #474**: champions and harrying, with their rules here.
@@ -330,7 +330,7 @@ Propylaia's (#341) and Lilith's (#344, as played: mending `6,0` and `11,-1`, sto
 
 ### Propylaia as played
 
-Her numbers were the prototype's, set by play (ADR 0019), and are #477's on the deeper hive, a start for the author to play from. They replace **The simulation**'s table and #308's entry for her. Past Lilith the pace runner derives each shell's as ADR 0005 says; Lilith's are **Lilith as played**, below.
+Her numbers were the prototype's, set by play (ADR 0019), and are #477's on the deeper hive. The author played them in the app on 2026-12-25 and let them stand: she fell at 62:49 of play, in the third session of 25 minutes with two breathers, under the target of about 1:20. They replace **The simulation**'s table and #308's entry for her. Past Lilith the pace runner derives each shell's as ADR 0005 says; Lilith's are **Lilith as played**, below.
 
 | Value | Propylaia |
 |---|---|

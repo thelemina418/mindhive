@@ -39,18 +39,24 @@ describe('the Honey group (spec 09, Honey; The panel; #477)', () => {
   it('has a row a yield, with the comb that gains most next, raised for its workers at once', () => {
     const app = playing(deposits());
     const [eight, four] = depositReadout(app.host.state.value);
-    expect(textOf(row(app, 8).querySelector('.held'))).toBe('1 held');
-    expect(textOf(row(app, 4).querySelector('.held'))).toBe('2 held');
-    expect(textOf(row(app, 8).querySelector('.makes'))).toBe(`comb 0 · honey ${signed(eight!.best.gain)}/s now`);
-    expect(textOf(row(app, 4).querySelector('.room'))).toBe(`all places ${signed(four!.best.full)}`);
+    expect(textOf(row(app, 8).querySelector('.staff'))).toBe('1 held');
+    expect(textOf(row(app, 4).querySelector('.staff'))).toBe('2 heldeach');
+    expect(textOf(row(app, 8).querySelector('.title'))).toBe('Deposits ×8 · comb 0');
+    expect(textOf(row(app, 8).querySelector('.gain'))).toBe(`${signed(eight!.best.gain)}/s`);
+    expect(textOf(row(app, 4).querySelector('.makes'))).toBe(`all places ${signed(four!.best.full)}/s`);
+    // Filled as an upgrade is while it gains; one that would lose for now is outlined alone.
+    expect(row(app, 8).querySelector('.buy')!.hasAttribute('data-loses')).toBe(eight!.best.gain < 0);
+    const roomy = playing(deposits(8));
+    expect(depositReadout(roomy.host.state.value)[1]!.best.gain).toBeLessThan(0);
+    expect(row(roomy, 4).querySelector('.buy')!.hasAttribute('data-loses')).toBe(true);
     app.click(row(app, 8).querySelector('.buy'));
     expect(app.host.state.value.combs).toEqual({ '1,-1': 1 });
-    expect(textOf(row(app, 8).querySelector('.makes'))).toContain('comb 1 ·');
+    expect(textOf(row(app, 8).querySelector('.title'))).toBe('Deposits ×8 · comb 1');
   });
 
   it('opens every deposit of a yield with Each, each with its own comb and button', () => {
     const app = playing(deposits());
-    expect(row(app, 8).querySelector('.each')).toBeNull();
+    expect(row(app, 8).querySelector('button.each')).toBeNull();
     const each = row(app, 4).querySelector('button.each')!;
     expect(row(app, 4).querySelector('.each-deposit')).toBeNull();
     app.click(each);

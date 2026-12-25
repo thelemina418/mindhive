@@ -62,7 +62,7 @@ describe("the hive screen's column (#301, #322, #368)", () => {
     const s = after(50);
     const app = draw(s);
     /** Every row and place of the panel, in order: what must stay where it is. */
-    const places = () => [...app.root.querySelectorAll('.column .panel :is(.group, .section-head, .mix, .mark-row, .mark-row > *, .lever, .lever-row, .lever-row > *, .lever-gains, .swarm-row)')].map((el) => `${el.tagName.toLowerCase()}.${el.getAttribute('class') ?? ''}`);
+    const places = () => [...app.root.querySelectorAll('.column .panel :is(.group, .section-head, .mix, .mark-row, .mark-row > *, .lever, .lever-row, .lever-row > *, .swarm-row)')].map((el) => `${el.tagName.toLowerCase()}.${el.getAttribute('class') ?? ''}`);
     const controls = () => app.root.querySelectorAll('.column .panel :is(button, input, select)');
     const tending = places();
     expect(tending.length).toBeGreaterThan(15);
@@ -72,10 +72,6 @@ describe("the hive screen's column (#301, #322, #368)", () => {
     expect(shown(app.root)).toEqual(['Bees', 'Honey', 'Buildings', 'Front']);
     expect(places()).toEqual(tending);
     expect(controls()).toHaveLength(0);
-    // A control whose room no column holds leaves a stand-in, which says and takes nothing.
-    const standIns = [...app.root.querySelectorAll('.column .panel .stand-in')];
-    expect(standIns.length).toBeGreaterThan(0);
-    expect(standIns.every((el) => el.getAttribute('aria-hidden') === 'true' && el.tagName === 'SPAN')).toBe(true);
     // The breather the first session banked, taken: the same panel.
     app.redraw(acted(s, { type: 'takeBreather', at: 50 * MIN }));
     expect(app.root.querySelector('.column .panel')?.getAttribute('data-mode')).toBe('breather');

@@ -152,7 +152,7 @@ describe('the ledger (spec 02, Ledger and Inspector)', () => {
     // 61 bees: 24 soldiers, 37 workers; three ×1 cells take 12 in their places and 25 crowding at a quarter, (12 + 6.25) × 0.1 = 1.8 honey/s; none stand under the armoury.
     const root = draw(s);
     expect(ledger(root)).toEqual(['Honey · 12\u2009480 · +1.8/s', 'Bees · 61 · +0.1/min']);
-    expect(rowReads(root.querySelector('[aria-label="Buildings"]')).map((o) => o?.split(' · ').slice(0, 2).join(' · '))).toEqual(['Workers · 37', 'Nurses · 0', 'Builders · 0', 'Priority · deposits', 'Soldiers · 24', 'Chandlers · 0']);
+    expect(rowReads(root.querySelector('[aria-label="Buildings"]')).map((o) => o?.split(' · ').slice(0, 2).join(' · '))).toEqual(['Workers · 37', 'Nurses · 0', 'Builders · 0', 'Soldiers · 24', 'Chandlers · 0']);
   });
 
   it('reads the front’s word beside the Front group’s caption (#368)', () => {

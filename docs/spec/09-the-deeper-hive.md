@@ -207,9 +207,10 @@ Malphas, Buer, Halphas and Valefor are unchanged.
 ## The panel
 
 - **Everything raised or bought is a row in the panel**, with its price and what it gains. The map is for the aim, the beeline, and where a building stands.
-- **Each building has one row**: its level (`12 + 3`), its caste (how many, of what room), what the caste makes in all, the next level's gain and price, its place in the training queue (`1st`, `2nd`, or none), and its ability offers. The place is set from the row: added at the end, moved up or down, or taken out. The exact number wanted is behind `All`.
+- **Each building has one row**, and raising it is what the row is for *(#500, from the author's play of Propylaia)*: its level (`12 + 3`), what its caste makes in all, its caste (how many, of what room), and, on the largest button in the panel, what the next level gains and its price; and its ability offers.
+- **What is seldom set is one step off**: the exact number wanted, behind `All`, and the caste's place in the training queue (`1st`, `2nd`, or none), added at the end, moved up or down, or taken out. So is the builders' priority. They open under the row by the caste's count, and one that has been set shows on the row (`1st`, `25 wanted`, `to the front`).
 - **An offer** shows both abilities, each a name and one line, side by side. A level that brings the next offer says so.
-- **The session planner shows the habit's planet** *(built by #477; its seven lines are a draft for the author)*: its building and free levels, what the session strengthens, the way to the next free level, and one line of its mythology with the practices it suits. This is an exception to `philosophy.md`, Words 6.
+- **The session planner shows the habit's planet** *(built by #477; its seven lines approved by the author on 2026-12-25)*: its building and free levels, what the session strengthens, the way to the next free level, and one line of its mythology with the practices it suits. This is an exception to `philosophy.md`, Words 6.
 - **Each shell brings one new thing**, explained in a line or two when first met: Propylaia ☉ ♀ ♃ ♂, Lilith ♄ and raids, Gamaliel ☽, magic and classes, Samael ☿, pollen and abilities.
 - **On the map**: a cell's class must be readable without selecting it, and so must pollen. The author could not tell the prototype's first marks for these apart. The marks are `DESIGN.md`'s, drawn by the ticket that brings each.
 
@@ -267,7 +268,7 @@ From round 3 of the prototype. All of the hive's are one set for every shell. *P
 Past Gamaliel a shell's raids are derived from Lilith's until they are set by play (`derivedRaids` in `shells.ts`): at her own heart as large, and each husk taking as much, as Lilith's at hers, × 1.2 further apart for each place on the ladder. Samael's in the table above were played, and are not in the code.
 
 - **Gamaliel was played on an earlier set of the hive's numbers** (round 2: hold 700, × 1.3 a depth; a husk × 1.29 a step; one husk more each three steps; first bounty 60). Hers are set again on the numbers above, to fall at about 3:00 on a first attempt: #482 set a start to judge magic and the classes by, and #483 sets the final ones.
-- **Propylaia and Lilith have not been played on these rules.** Propylaia's are #477's (spec 02, **Propylaia as played**) and Lilith's #479's, each a start to play from. Their numbers are set by the author playing them in the app (ADR 0019, as amended). Their targets stand: about 1:20 and about 3:10, in sessions of 25 minutes.
+- **Lilith has not been played on these rules.** Hers are #479's, a start to play from: her numbers are set by the author playing her in the app (ADR 0019, as amended). Her target stands: about 3:10, in sessions of 25 minutes. *(Propylaia's was settled by play on 2026-12-25: spec 02, **Propylaia as played**.)*
 
 ## The plain player
 
@@ -336,7 +337,7 @@ What the build settled:
 - **Focalor** halves the levels exactly: a level of 5 counts 2.5.
 - **Bael** keeps two places at an edge, and more crowd it. The one of **Demons** above comes with #483.
 - **A comb's level** asks 5, 13, 34, 88 workers, rounded.
-- **The priority's row** stands under the Builders' own, three words, the one set filled. Pointing at one rings the cells it would have them raise.
+- **The priority's row** stands in the builders' settings (#500; under the Builders' own row before), three words, the one set filled. Pointing at one rings the cells it would have them raise.
 - **The workers' row** reads `6 / 8`, and past the places `37` beside a full bar, with `8 places` after it.
 - **A cell's level on the map** is counted like change at its foot: a dot, a pill for five, a hexagon for ten, a ringed one for fifty, then the level being built as a ring that fills. The honey is one honey on every cell, and three numbers are written where four were.
 - **A count of bees** goes on up in fives and tens without end, a bead on the ring for each nought past a hundred, and draws five sizes at most: never more than 14 marks for a caste at a post, whatever the count.
@@ -353,9 +354,9 @@ What the build settled:
 
 - **The panel's order** is Bees, Honey, Buildings, Front.
 - **The honey bar** ends at what the ground held would make with every place taken. Where workers crowd past the places it is full, with a tick at the places' part, and the number says `in places`. To wax is the honey the next second's laying takes (#479). It shows only on a shell that sends raids.
-- **A deposit's row** stands for each yield the shell's ground has, held or not, so none comes or goes in an attempt. Its button raises the comb that gains the most honey at once, for the workers it shows; with too few workers for any it shows the one that asks fewest. Both gains are written: at once, which may be less than nothing while the hive cannot fill its places, and with every place taken.
+- **A deposit's row** stands for each yield the shell's ground has, held or not, so none comes or goes in an attempt. Its button raises the comb that gains the most honey at once, for the workers it shows; with too few workers for any it shows the one that asks fewest. Both gains are written: at once (on the button, #500), which may be less than nothing while the hive cannot fill its places, and with every place taken.
 - **Combs are raised only from the panel.** The Inspector says a comb's level and has no button for it.
-- **A building's gain** counts the bees the next level would come to have: those wanted, that it has room for, that the workers to spare can become. `strike 5.4/s → 7.05 with 6`. An armoury whose front would still hold says so.
+- **A building's gain** counts the bees the next level would come to have: those wanted, that it has room for, that the workers to spare can become. The button says what is gained, `+1.65/s`, and the caste's settings the whole of it, `strike 7.05/s with 6 soldiers, room +3` (#500). An armoury whose front would still hold says so.
 - **A number that rises** by the player's doing is written up into its place once. In a session none is marked.
 - **The planner's planet** is ☉ with no habit, which strengthens nothing: only a session of a planet's own habit counts its free levels half again. ☽ and ☿ say that their building comes on a later shell, and how many free levels wait; so does ♄ on Propylaia.
 - **The plain player** buys first, then raises combs one after another while one gains honey now.

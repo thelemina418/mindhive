@@ -1,6 +1,8 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { render } from 'preact';
+import { nextLine } from './Buildings';
+import { capitalise } from './words';
 import { rowReads } from './mark-rows.test-helper';
 import { signal, type ReadonlySignal } from '@preact/signals';
 import { App, type View } from './App';
@@ -135,24 +137,18 @@ describe('the first screen (spec 03, Disclosure)', () => {
     // The honey whole, and a row for the one yield Propylaia's ground has, no deposit of it held: no comb, so no control.
     expect(groups[1]!.querySelector('.honey-bar')?.getAttribute('aria-label')).toBe('Honey · 2.1/s · kept 2.1/s · with every place taken 1.6/s · 20 crowding');
     expect([...groups[1]!.querySelectorAll('.lever-row')].map((r) => r.textContent)).toEqual(['Deposits ×4 · none held']);
-    expect(groups.flatMap((g) => rowReads(g))).toEqual(['Workers · 36 · 16 places · 20 crowding', 'Nurses · 0 · room 0 · wanted All', 'Builders · 0 · room 0 · wanted All', 'Priority · deposits', 'Soldiers · 0 · room 0 · wanted All', 'Aim · wide · nothing to strike']);
-    const price = leverReadout(seen()).map((r) => `${fmt(r.price)} honey`);
-    const caste = (c: string) => [`Add the ${c} to the training queue`, `Take the ${c} out of the training queue`];
-    const wanted = (c: string, name: string) => [`All the ${c} there is room for`, `${name} wanted`, `Want fewer ${c}`, `Want more ${c}`];
+    expect(groups.flatMap((g) => rowReads(g))).toEqual(['Workers · 36 · 16 places · 20 crowding', 'Nurses · 0 · room 0 · wanted All', 'Builders · 0 · room 0 · wanted All', 'Soldiers · 0 · room 0 · wanted All', 'Aim · wide · nothing to strike']);
+    // Each building's next level leads, with what it gains; how many of its caste are wanted, and when, wait behind the caste's count.
+    const raise = leverReadout(seen()).map((r) => `Raise the ${capitalise(r.kind)} a level, ${fmt(r.price)} honey · ${nextLine(r)}`);
+    const caste = (name: string) => `${name} · 0 · room 0 · wanted All`;
     expect(groups.flatMap((g) => [...g.querySelectorAll('button, input')].map((c) => c.getAttribute('aria-label') ?? c.textContent?.trim()))).toEqual([
-      `Raise the Heart a level, ${price[0]}`,
-      ...caste('nurses'),
-      `Raise the Nursery a level, ${price[1]}`,
-      ...wanted('nurses', 'Nurses'),
-      ...caste('builders'),
-      `Raise the Lodge a level, ${price[2]}`,
-      ...wanted('builders', 'Builders'),
-      'Deposits',
-      'The front',
-      'Under the buildings',
-      ...caste('soldiers'),
-      `Raise the Armoury a level, ${price[3]}`,
-      ...wanted('soldiers', 'Soldiers'),
+      raise[0],
+      caste('Nurses'),
+      raise[1],
+      caste('Builders'),
+      raise[2],
+      caste('Soldiers'),
+      raise[3],
       'wide',
       'deposits',
       'heart',
