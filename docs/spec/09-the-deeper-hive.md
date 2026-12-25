@@ -332,7 +332,7 @@ What the build settled:
 
 **Honey**'s bar and rows, **The panel** but for the offers, **The plain player**'s comb rule, and her shell's numbers. `src/engine/honey-readout.ts` (the honey whole, and each deposit's comb), `src/ui/HoneyGroup.tsx`, `PlannedPlanet.tsx`, `planetLines.ts`, `Rising.tsx`, `figures.ts`; `src/pace/cycle.ts`.
 
-- **`TUNING.played.propylaia`**: `holds` (`base` 990, `growth` 1.055, `heart` 1.5, `malphas` 3.6) and `start` (36 bees, 540 honey). `start` and `holds.malphas` are optional: a shell without them begins with the shared 12 and 160, and holds the shared ×1.5 at a Malphas.
+- **`TUNING.played.propylaia`**: `holds` (`base` 990, `growth` 1.055, `heart` 1.5, `malphas` 3) and `start` (36 bees, 540 honey). `start` and `holds.malphas` are optional: a shell without them begins with the shared 12 and 160, and holds the shared ×1.5 at a Malphas.
 
 What the build settled:
 

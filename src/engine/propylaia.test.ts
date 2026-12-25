@@ -49,11 +49,11 @@ describe('Propylaia as played (spec 02, The tended hive; spec 06, As played)', (
   const propylaia = shellById('propylaia');
   const fresh = initialState(5);
 
-  it('holds 990 × 1.055 a depth, her heart ×1.5 of it and her Malphas door ×3.6 (#477)', () => {
+  it('holds 990 × 1.055 a depth, her heart ×1.5 of it and her Malphas door ×3 (#477)', () => {
     const hold = (key: string) => fullShellHold(propylaia, key).toNumber();
     expect([hold('2,0'), hold('3,0'), hold('5,1'), hold('7,0')]).toEqual(['2,0', '3,0', '5,1', '7,0'].map((key) => expect.closeTo(990 * 1.055 ** depthOf(propylaia, key), 9)));
     expect(hold('6,0')).toBeCloseTo(990 * 1.055 ** depthOf(propylaia, '6,0') * 1.5, 9);
-    expect(hold('4,0')).toBeCloseTo(990 * 1.055 ** 4 * 3.6, 9);
+    expect(hold('4,0')).toBeCloseTo(990 * 1.055 ** 4 * 3, 9);
     expect(fresh.map.cells['4,0']!.hold.toNumber()).toBe(hold('4,0'));
     // Every other shell's Malphas holds the shared ×1.5.
     expect(malphasHolds(shellById('lilith'))).toBe(TUNING.demons.malphas);
@@ -70,7 +70,7 @@ describe('Propylaia as played (spec 02, The tended hive; spec 06, As played)', (
 
   it('recovers 0.25% of full hold a second', () => {
     expect(shellRecoveryOn(fresh, '2,0')).toBeCloseTo(0.0025 * propylaiaHold(2), 9);
-    expect(shellRecoveryOn(fresh, '4,0')).toBeCloseTo(0.0025 * propylaiaHold(4) * 3.6, 9);
+    expect(shellRecoveryOn(fresh, '4,0')).toBeCloseTo(0.0025 * propylaiaHold(4) * 3, 9);
   });
 
   it('fixes her two deposits, in her court and her chamber, and rolls none else, on every seed', () => {

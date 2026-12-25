@@ -349,7 +349,7 @@ Her numbers were the prototype's, set by play (ADR 0019), and are #477's on the 
 | Hatching | 1 bee in 300 s, and what the nurses add (spec 09, Starting numbers) |
 | Honey per worker | 0.1/s × the cell's yield × 1.16 a level of the cell × the Heart's levels; a crowding worker a quarter of it (#476) |
 | Soldier strike | 1 hold/s × 1.16 a level of the cell it stands on × the Armoury's levels; a crowding soldier a quarter of it (#476) |
-| Her cells' hold | 990, × 1.055 a depth; her heart ×1.5; the Malphas at her door ×3.6 (every other shell's ×1.5) (#477) |
+| Her cells' hold | 990, × 1.055 a depth; her heart ×1.5; the Malphas at her door ×3 (every other shell's ×1.5) (#477) |
 | Her recovery | 0.25% of full hold a second |
 | Push back | none |
 

@@ -367,7 +367,7 @@ describe('a shell cell in the Inspector (spec 02, Ledger and Inspector)', () => 
     expect(inspector(root)).toHaveLength(3);
     // Her Malphas door is its card's heading, never a row; the Buer's neighbour says so under its heading.
     await click(cellAt(root, '4,0'));
-    expect(inspector(root)).toEqual(['Malphas · demon · Propylaia’s · depth 4 · holds ×3.6', 'Hold · 4\u2009415 / 4\u2009415', 'recovers · 11/s']);
+    expect(inspector(root)).toEqual(['Malphas · demon · Propylaia’s · depth 4 · holds ×3', 'Hold · 3\u2009679 / 3\u2009679', 'recovers · 9.1/s']);
     await click(cellAt(root, '5,-1'));
     expect(inspector(root)).toEqual(['Cell · Propylaia’s · depth 5 · a Buer beside it', 'Hold · 1\u2009293 / 1\u2009293', 'recovers · 6.4/s']);
   });

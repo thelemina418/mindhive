@@ -120,7 +120,7 @@ export const TUNING = {
    * played): their `holds` (`base × growth^depth`, her heart × `heart`) and
    * deposit odds stand in for the ladder's derived entries. Propylaia holds
    * 990 × 1.055 a depth, under Lilith's at every depth, her heart ×1.5 and
-   * her Malphas ×3.6: the armoury alone does not get past its one edge, and
+   * her Malphas ×3: the armoury alone is held at its one edge for most of two hours, and
    * the four buildings together do (#477). An attempt on her starts with 36 bees and the honey for all four
    * first levels, or for two of one. She rolls no deposit but her two fixed
    * ones, and sends no husks. Lilith holds 1,000 × 1.055 a depth, her
@@ -128,7 +128,7 @@ export const TUNING = {
    * played).
    */
   played: {
-    propylaia: { holds: { base: 990, growth: 1.055, heart: 1.5, malphas: 3.6 }, deposits: { x8: 0, x4: 0 }, start: { bees: 36, honey: 540 }, husks: null, prices: 1 / 1.75 },
+    propylaia: { holds: { base: 990, growth: 1.055, heart: 1.5, malphas: 3 }, deposits: { x8: 0, x4: 0 }, start: { bees: 36, honey: 540 }, husks: null, prices: 1 / 1.75 },
     lilith: { holds: { base: 1000, growth: 1.055, heart: 1.5 }, deposits: { x8: 0, x4: 0 } },
   } as Readonly<Record<string, Played>>,
   /**

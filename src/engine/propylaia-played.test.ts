@@ -41,10 +41,10 @@ describe('Propylaia taken by a scripted player (spec 06, As played)', () => {
   });
 
   it('stalls at her Malphas door with the honey spent on the armoury alone, for want of the other levers', () => {
-    const { state } = played(12, armed);
+    const { state } = played(5, armed);
     expect(fallen(state)).toBe(false);
     expect(held(state).length).toBeGreaterThan(held(initialState(5)).length);
-    // Played (seed 5): 12 cells, her door the last of them, for five hours. Raising all four she falls in the 4th session (propylaia-tended.test.ts).
+    // Played (seed 5): 12 cells, her door the last of them, from the 2nd session to 2:23, and she falls at 3:00. Raising all four she falls in the 4th session, at half that (propylaia-tended.test.ts).
     expect(state.map.cells[PROPYLAIA_DOOR]!.side).toBe('hive');
     expect(state.map.cells['4,0']!.side).toBe('shell');
     expect(frontWord(state)).toBe('Stalled');

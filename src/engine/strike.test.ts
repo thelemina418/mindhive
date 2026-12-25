@@ -139,8 +139,8 @@ function atTheDoor(level: number, soldiers: number): GameState {
 }
 
 describe('the Malphas door (spec 06, As played: Her demons)', () => {
-  // 4,0 holds 4,415 and recovers 11 a second. One edge into it, from the door.
-  const full = propylaiaHold(4) * 3.6;
+  // 4,0 holds 3,679 and recovers 9.2 a second. One edge into it, from the door.
+  const full = propylaiaHold(4) * 3;
   const recovers = 0.0025 * full;
 
   it('stands against 3 soldiers on ground just taken: 3.24 a second', () => {

@@ -7657,12 +7657,12 @@ The longest flat stretch on Lilith goes from 4.2 hours to 0.8, and her flickers 
 - **Every row holds its price and count** at 1280×800, 900 and 390 px with numbers past seven figures, a number wanted included. Checked in Chromium on hand-made saves: no text cut, nothing past the panel's edge, and no scrolling inside the panel at the first two.
 - **The session planner** shows the planet the session feeds (`PlannedPlanet.tsx`, `planetLines.ts`). Its seven lines are a draft for the author's approval.
 - **The return report**: `Cells · +19 · levels raised`, and the scaffolds' line is folded into the wax's.
-- **Propylaia's numbers** (`TUNING.played.propylaia`): cells 990 × 1.055 a depth where they were 1,000 flat, her heart ×1.5 where it was ×2, the Malphas at her door ×3.6 where it was ×1.5, and an attempt on her begins with 36 bees and 540 honey where it was 12 and 160. No number of the hive's moved.
+- **Propylaia's numbers** (`TUNING.played.propylaia`): cells 990 × 1.055 a depth where they were 1,000 flat, her heart ×1.5 where it was ×2, the Malphas at her door ×3 where it was ×1.5, and an attempt on her begins with 36 bees and 540 honey where it was 12 and 160. No number of the hive's moved.
 - **The plain player** follows spec 09's comb rule: it buys, then raises a comb while one gains honey now.
 - **The beeline's readout** stood behind the Inspector on a wide window. It now stands under `Fit`.
 
 **Improvised**
-- **A Malphas of her own and a start of her own.** One hold for every cell could not both let four levers through in 1:28 and stop the armoury alone: at 1,500 a cell her ground held harder than Lilith's at the same depth, which the ladder does not allow. The door does it instead.
+- **A Malphas of her own and a start of her own.** One hold for every cell could not both let four levers through in time and stop the armoury alone: at 1,500 a cell her ground held harder than Lilith's at the same depth, which the ladder does not allow. The door does it instead.
 - **To wax** is a rate, each wall's honey spread over the time its wax takes. It first read the next scaffold's price, which is nothing on a cell that has all its walls, and so read 0 through most of a session while husks were costing honey.
 - **`in places`** in place of `all places` while workers crowd, since the number is then less than what is kept.
 - **`Raise comb` left the Inspector.** Everything bought is a row in the panel, and a comb was bought in two places.
@@ -7672,11 +7672,11 @@ The longest flat stretch on Lilith goes from 4.2 hours to 0.8, and her flickers 
 
 | Player | Before | After |
 |---|---|---|
-| Plain | 1:40:00 | **1:28:27** |
-| Tended | 1:39:03 | **1:23:05** |
-| Armoury alone | 2:00:42 | not in 5 hours: stopped at the Malphas |
+| Plain | 1:40:00 | **1:21:43** |
+| Tended | 1:39:03 | **1:15:42** |
+| Armoury alone | 2:00:42 | 2:59:48, 1:48 of it at the Malphas |
 
-Before, with spec 09's comb rule in place of the old one, the plain player took 2:11:08. Her longest wait between two cells is now 34 minutes, at the door, from 0:30 to 1:04. Every session takes ground.
+Before, with spec 09's comb rule in place of the old one, the plain player took 2:11:08. Her longest wait between two cells is now 23 minutes, at the door, from 0:31. Every session takes ground. The door was first set at ×3.6, which the armoury alone never passed, but which held the plain player 34 minutes and one that raises the armoury first 43, a whole session with nothing taken; the review set it to ×3.
 
 | Tending | Honey | Honey a second | Levels it covers, one of each | Bought |
 |---|---|---|---|---|
@@ -7685,18 +7685,18 @@ Before, with spec 09's comb rule in place of the old one, the plain player took 
 | 0:50 | 14,221 | 11.95 → 14.00 | 4 of 4, and a comb that gains | heart, nursery, lodge to 3, armoury to 4, a comb |
 | 1:15 | 27,570 | 19.27 → 22.26 | 4 of 4 | heart, nursery, lodge to 4 |
 
-In each the honey covers one level of everything, or two of one: the choice is where the second goes. By length of session the plain player takes 1:31:24 at 15 minutes, 1:35:37 at 30, 1:32:51 at 50, 1:45:43 at 60 and 1:59:11 at 90. On a single habit it takes from 1:09:54 (♂, seconds under the band) to 1:32:32 (♀).
+The table was read at ×3.6; its first two tendings come before the door and are the same at ×3. In each the honey covers one level of everything, or two of one: the choice is where the second goes. By length of session the plain player takes 1:19:26 at 15 minutes, 1:25:16 at 30, 1:28:03 at 50, 1:38:32 at 60 and 1:56:17 at 90. On a single habit it takes from 1:03:42 (♂, under the band) to 1:21:43.
 
 **Pace** (`npm run pace -- --hours 12`, seed 0, 50-minute sessions, before → after). No pin is re-recorded.
 
 | Shell | Falls at | From the imported start |
 |---|---|---|
-| Propylaia | 1:40:00 → **1:33:10** | 1:40:00 → 1:25:18 |
-| Lilith | 5:00:00 → **4:47:45** | 4:23:24 → 3:54:35 |
-| Gamaliel | 8:38:54 → **8:27:26** | 8:20:00 → 7:30:00 |
-| Samael | 11:49:52 → **11:48:26** | 11:09:02 → 10:50:00 |
+| Propylaia | 1:40:00 → **1:27:32** | 1:40:00 → 1:20:01 |
+| Lilith | 5:00:00 → **4:18:35** | 4:23:24 → 4:10:00 |
+| Gamaliel | 8:38:54 → **8:23:51** | 8:20:00 → 8:08:44 |
+| Samael | 11:49:52 → **11:40:00** | 11:09:02 → 11:11:14 |
 
-The longest flat stretch is 0.5 hours on Propylaia and 0.9 on Lilith. Propylaia has no flicker; Lilith has 15, where she had 13.
+The longest flat stretch is 0.3 hours on Propylaia and 0.7 on Lilith. Propylaia has no flicker; Lilith has 11, where she had 13.
 
 **Found, for the tickets after**
 - **#479**: Lilith begins with the shared 12 bees and 160 honey, so the swarm to her is a drop from Propylaia's 36 and 540. With 160 honey one building goes up and the first tending holds no choice.
