@@ -141,7 +141,7 @@ export function marksOf(page: Page, state: GameState): readonly Mark[] {
       },
       {
         name: 'On her ground',
-        reads: 'dashed, with no bars · it keeps its level for the hive’s return',
+        reads: 'faint, with no bars · it keeps its level for the hive’s return',
         draw: (
           <Cell hue={hue}>
             <Comb level={1} lost ghost />
@@ -229,10 +229,10 @@ export function marksOf(page: Page, state: GameState): readonly Mark[] {
         },
         {
           name: 'Darts',
-          reads: 'none lit: it won’t fall · one: slow · two: from full in 10 minutes or less · three: in 3 or less',
-          cells: 4,
-          draw: [0, 1, 2, 3].map((n) => (
-            <Cell key={n} at={n} hue={hue}>
+          reads: 'one: slow · two: from full in 10 minutes or less · three: in 3 or less · none lit: it won’t fall',
+          cells: 3,
+          draw: [1, 2, 3].map((n, i) => (
+            <Cell key={n} at={i} hue={hue}>
               <Traces hold={0.64} darts={n} />
             </Cell>
           )),
