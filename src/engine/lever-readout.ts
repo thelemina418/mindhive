@@ -87,7 +87,7 @@ export interface LeverReadout {
 export const withNext = (state: GameState, kind: BuildingKind): GameState => ({ ...state, buildings: withLevel(state.buildings, kind, freeCell(state)) });
 
 /** How many chandlers and melissae the front has work for now. */
-const workNow = (state: GameState): Partial<ByCaste> => frontWork(struckable(shellOf(state), state.map.cells), front(state));
+export const workNow = (state: GameState): Partial<ByCaste> => frontWork(struckable(shellOf(state), state.map.cells), front(state));
 
 /** The bees of `caste` a hive with its building raised (`up`) comes to have as it stands: as many as are wanted of it and there is room for, as far as the workers to spare reach. Never fewer than it has. */
 function staffOf(up: GameState, caste: TrainedCaste, works: Workings): number {

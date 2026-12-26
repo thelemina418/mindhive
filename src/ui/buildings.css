@@ -266,16 +266,17 @@ span.staff.each .of-caste {
   font-variant-numeric: tabular-nums lining-nums;
 }
 
-.lever-price .gain {
-  font-size: 0.875rem;
-  font-weight: 600;
-  line-height: 1rem;
-}
-
+/* The price leads: what a level costs is what the button is read for (#503). */
 .lever-price .price {
   display: inline-flex;
   align-items: center;
   gap: 0.25rem;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  line-height: 1.0625rem;
+}
+
+.lever-price .gain {
   font-weight: 500;
 }
 
@@ -373,8 +374,8 @@ span.lever-price[data-ready] {
     font-size: 0.6875rem;
   }
 
-  .lever-price .gain {
-    font-size: 0.8125rem;
+  .lever-price .price {
+    font-size: 0.875rem;
   }
 
   /* The count's mark says which caste; what is set of it stays. */

@@ -168,7 +168,7 @@ Propolis, building copies, sites, deployment, the build-up order, the Nectary an
 
 - **Alarm** rises a step for each cell the hive has come nearer her heart than it began, and falls when she takes that ground back. It moves with ground, never with the clock.
 - **Raids.** Her heart sends husks in raids, larger as her alarm rises, and on most shells sooner: one husk, and more by the step, as each shell's table says. Each strikes a different cell of the front, the least wax first, then the nearest her heart, so no more come than there are cells to strike.
-- **Wax.** Chandlers lay wax on the front's cells, the least first. Every cell holds three **walls**: a wall is the wax one husk takes at her alarm now, so walls thin as she is roused. Wax costs honey as it is laid, dearer with her alarm; with no honey, none is laid.
+- **Wax.** Chandlers lay wax on the front's cells, those with the fewest walls first, and finish a wall begun before the next is *(#503: going by the least wax they flew between cells every second)*. Every cell holds three **walls**: a wall is the wax one husk takes at her alarm now, so walls thin as she is roused. Wax costs honey as it is laid, dearer with her alarm; with no honey, none is laid.
 - **A husk that finds a wall** takes it and dies. **One that does not** takes the cell: hers again at half its full hold, its wax gone, and half its levels lost, rounded down.
 - **A cell just taken** starts with one wall.
 - **The Heart and the cells beside it are never struck**, so an attempt can always begin again from them.
@@ -207,7 +207,7 @@ Malphas, Buer, Halphas and Valefor are unchanged.
 ## The panel
 
 - **Everything raised or bought is a row in the panel**, with its price and what it gains. The map is for the aim, the beeline, and where a building stands.
-- **Each building has one row**, and raising it is what the row is for *(#500, from the author's play of Propylaia)*: its level (`12 + 3`), what its caste makes in all, its caste (how many, of what room), and, on the largest button in the panel, what the next level gains and its price; and its ability offers.
+- **Each building has one row**, and raising it is what the row is for *(#500, from the author's play of Propylaia)*: its level (`12 + 3`), what its caste makes in all, its caste (how many, of what room), and, on the largest button in the panel, the next level's price, which leads *(#503)*, and what it gains; and its ability offers.
 - **What is seldom set is one step off**: the exact number wanted, behind `All`, and the caste's place in the training queue (`1st`, `2nd`, or none), added at the end, moved up or down, or taken out. So is the builders' priority. They open under the row by the caste's count, and one that has been set shows on the row (`1st`, `25 wanted`, `to the front`).
 - **An offer** shows both abilities, each a name and one line, side by side. A level that brings the next offer says so.
 - **The session planner shows the habit's planet** *(built by #477; its seven lines approved by the author on 2026-12-25)*: its building and free levels, what the session strengthens, the way to the next free level, and one line of its mythology with the practices it suits. This is an exception to `philosophy.md`, Words 6.
@@ -448,6 +448,14 @@ What the build settled:
 - **Save version 41**: what was spent on Fecund, Viaticum and Quickening is refunded, and jelly made up to what the shells beaten pay now where that is more. An attempt on Lilith goes on, each cell keeping its share of her new holds. A vow already bound stays bound. The builders' priority stays as it was.
 
 Waits for a later ticket: Gamaliel's and Samael's numbers. Seven powers make both far easier than their targets until #483 and later set them.
+
+### #503: from the author's play of Lilith
+
+The author took Lilith on 2026-12-26 in **3:09** of focus, against a target of about 3:10, with ♀, ☉ and ♂ for the first Queen powers. The verdict: strong overall, the early part has real tension, and the end is where more agency is wanted (#506). That the Armoury's power is all but asked for stands: she is slower without it, and never a dead end. The cells lost were not in the save. **Her numbers stand.**
+
+- **Chandlers finish a wall** (**Push back**, Wax; `husks.ts`, `byWallsIn`). Over ten session lengths the scripted player's chandlers changed place 1.4 times a minute, not 20; she fell at 3:39 on average, not 3:37, with 9 cells lost, not 8. Raids still strike the least wax first.
+- **The game's first swarm is by hand** (`after-fall.ts`, `awaitsFirstSwarm`). When Propylaia falls for the first time the hive stays, the Goal reads `Swarm`, and the player presses it. Her last cells taken while it waits are no completion, unless no shell is marked. Every later fall swarms by itself as before.
+- **A building's card counts down to its next bee**, or says why none is coming (`next-trained.ts`; spec 02, The Inspector).
 
 ## Order of building
 

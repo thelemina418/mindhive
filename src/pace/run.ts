@@ -3,7 +3,7 @@
  * player whose milestones are timed in credited hours against the
  * progression map's targets. It is consulted, never a gate on commits.
  */
-import { achievementsHeld, advance, advanceTo, bees, defeatsOf, frontWord, heldGround, honeyRate, initialState, LAST_NAMED, ladderTo, shellAt, shellById, type AchievementId, type BuildingKind, type GameState, type Planet, type ShellId } from '../engine/engine';
+import { achievementsHeld, advance, advanceTo, bees, defeatsOf, fallen, frontWord, heldGround, honeyRate, initialState, LAST_NAMED, ladderTo, permits, shellAt, shellById, type AchievementId, type BuildingKind, type GameState, type Planet, type ShellId } from '../engine/engine';
 import { begin, ended } from './attempts';
 import { buyPowers } from './between';
 import { buyLevels } from './buy';
@@ -326,6 +326,11 @@ function playLadder(start: GameState, { hours, minutes, until, farming }: Rules)
     state = advanceTo(state, at);
     // The 5 minutes of tending are judged before the plain player's own move, which is a decision, not the hive playing.
     if (JSON.stringify({ ...state, clock: null }) !== JSON.stringify({ ...before, clock: null })) tendingChanged = true;
+    // The first swarm is the player's own (#503): the plain player takes it in the first tending after her fall.
+    if (permits(state, { type: 'swarm' }) === true && fallen(state)) {
+      state = act(state, { type: 'swarm', at });
+      note();
+    }
     if (beaten !== null) {
       // The hive swarmed by itself in the session just played out. From Gamaliel's swarm on, as before Propylaia (#305): neither the threshold's nor Lilith's retake is checked.
       if (farming && shellById(beaten.shell).place > 0) rungs.push({ rung: { retaken: beaten.shell, retake: farm(state, at, copy, beaten.shell), next: state.ladder.shell }, attempt: beaten.attempt });

@@ -7947,3 +7947,11 @@ From the author's play of Propylaia: the panel was cluttered, and the upgrade bu
 On Lilith's numbers before #480. Seed 1 says the same. `deposits` is slower than no priority at all from Lilith on. A new game's default went to `buildings` with Lilith's numbers (#480), since both move her time.
 
 **Propylaia's verdict** (#478): her numbers stand. She fell at 62:49 of play, in the third 25-minute session, under the target of about 1:20. The planner's seven myth lines are approved.
+
+## The author's play of Lilith (#481, #503)
+
+**Played**: Lilith in 3:09 of focus. Her numbers stand. What the author asked for is in spec 09, **#503**, and in #504 to #507.
+
+**Built (#503)**: the price leads each upgrade button; a building's card counts down to its next bee (`one in 14 s` was the time each takes, and read as a stopped clock) or says why none comes; chandlers finish a wall before moving on; the game's first swarm is by hand.
+
+**Which of the plain player's times moved**: its first tending on Lilith comes after the session Propylaia falls in, not in it, so Lilith begins up to a session later. On Lilith alone, over ten session lengths from 15 to 50 minutes, she falls at 3:39 on average where she fell at 3:37. No pin is re-recorded (#490).

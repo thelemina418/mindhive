@@ -10,14 +10,24 @@ import { reportStart } from './report';
 import type { GameState } from './state';
 
 /**
+ * Whether the hive waits on a fallen Propylaia for the game's first swarm
+ * (#503): it stays though a shell is marked, and the player presses Swarm,
+ * so the first one is seen. Every fall after it swarms by itself. It is not
+ * staying for her completion, so taking her last cell then pays nothing
+ * unless the player has marked no shell.
+ */
+export const awaitsFirstSwarm = (state: Pick<GameState, 'mark' | 'ladder'>): boolean => state.ladder.defeats.length === 1 && state.ladder.shell === 'propylaia' && marked(state) !== null;
+
+/**
  * `state` the step its shell's heart was taken, its defeat recorded, played
  * on for `ms` more by `playOn`. With a shell marked the hive swarms there
  * at once (`arrive`), and a session or breather under way keeps the half it
  * played on the fallen shell for its return report (`FirstHalf`), its start
- * the arrival. With none it stays on hers, and taking her heart with her
+ * the arrival. With none, and at the first fall of all, it stays on hers, and taking her heart with her
  * last cell completes her at once.
  */
 export function afterFall(state: GameState, ms: number, playOn: (state: GameState, ms: number) => GameState): GameState {
+  if (awaitsFirstSwarm(state)) return playOn(state, ms);
   const to = marked(state);
   if (to === null) {
     if (Object.values(state.map.cells).some((c) => c.side === 'shell')) return playOn(state, ms);

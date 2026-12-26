@@ -45,6 +45,7 @@ export { bees, buildersNow, cellHoneyRate, harvestOrderOf, hatchingNow, honeyRat
 export { atWork, castesOf, mayQueue, mayWant, queuedAt, spareWorkers, trainable, wantedOf, wholeBees } from './training';
 export { edgesOf, frontPlaces, groundPlaces, workerPlaces, worksAs } from './places';
 export { nextBee, type NextBee } from './next-bee';
+export { nextTrained, type NextTrained } from './next-trained';
 export { combAsksOn, combLine, combOf, combsHeld, heldDeposit, mayRaiseComb } from './combs';
 export { combAsks, combHoney } from './comb-levels';
 export { bestComb, depositReadout, honeyReadout, type DepositReadout, type HoneyReadout, type YieldReadout } from './honey-readout';

@@ -88,17 +88,33 @@ export const struckable = (shell: Shell, cells: Cells): string[] => hiveFrontOf(
 /** How many chandlers the cells of `edge`, those her husks may strike, have work for, and how many melissae her cells of the `front` have: what `all` of each are wanted up to (`wantedOf`). */
 export const frontWork = (edge: readonly string[], front: readonly string[]): Pick<ByCaste, 'chandlers' | 'melissae'> => ({ chandlers: edge.length * TUNING.wax.all, melissae: front.length * TUNING.magic.all });
 
-/** `keys` in the order a raid strikes them, and chandlers lay: the least wax first, then the nearest her heart along the ground, then by key. */
+/** `keys` in the order a raid strikes them: the least wax first, then the nearest her heart along the ground, then by key. */
 export function byWaxIn(shell: Shell, keys: readonly string[], wax: CellWax): string[] {
   const heart = heartOf(shell);
   return [...keys].sort((a, b) => waxOn(wax, a) - waxOn(wax, b) || distance(shell, a, heart) - distance(shell, b, heart) || byKey(a, b));
 }
 
+/**
+ * `keys` in the order chandlers lay (#503): the fewest whole walls first, and
+ * of those as many the one with most of its next wall laid, so a wall begun
+ * is finished before the next is; then as a raid strikes them. Read by the
+ * least wax alone, two cells short by the same took turns every second, and
+ * the chandlers flew between them.
+ */
+function byWallsIn(shell: Shell, keys: readonly string[], wax: CellWax, takes: number): string[] {
+  const whole = (key: string): number => Math.floor(waxOn(wax, key) / takes + SLACK);
+  return byWaxIn(shell, keys, wax)
+    .map((key, i) => ({ key, i, whole: whole(key), wax: waxOn(wax, key) }))
+    .sort((a, b) => a.whole - b.whole || b.wax - a.wax || a.i - b.i)
+    .map(({ key }) => key);
+}
+
 /** The hive's cells her husks may strike, the one struck first first (`byWaxIn`). */
 export const byWax = (shell: Shell, cells: Cells, wax: CellWax): string[] => byWaxIn(shell, struckable(shell, cells), wax);
 
-/** What laying reads besides the cells and the wax: the most wax a cell holds now, what each cell counts as, and the wax a chandler lays a second on a cell at level 0. */
+/** What laying reads besides the cells and the wax: the wax a wall is now (`huskTakes`), the most wax a cell holds now, what each cell counts as, and the wax a chandler lays a second on a cell at level 0. */
 export interface Layers {
+  readonly takes: number;
   readonly most: (key: string) => number;
   readonly counted: Counted;
   readonly each: number;
@@ -113,12 +129,13 @@ export interface Laying {
 
 /**
  * Where `chandlers` lay (spec 09, Push back, Wax): on the cells of `edge`
- * short of the walls they hold, the least wax first (`byWaxIn`), their
- * places on each in that order, and the rest crowding all of them evenly.
+ * short of the walls they hold, the fewest walls first and a wall begun
+ * finished before the next (`byWallsIn`), their places on each in that
+ * order, and the rest crowding all of them evenly.
  */
-export function layingOn(shell: Shell, edge: readonly string[], wax: CellWax, chandlers: number, { most, counted, each }: Layers): Laying[] {
+export function layingOn(shell: Shell, edge: readonly string[], wax: CellWax, chandlers: number, { takes, most, counted, each }: Layers): Laying[] {
   if (chandlers <= 0) return [];
-  const short = byWaxIn(shell, edge.filter((k) => waxOn(wax, k) < most(k) * (1 - SLACK)), wax);
+  const short = byWallsIn(shell, edge.filter((k) => waxOn(wax, k) < most(k) * (1 - SLACK)), wax, takes);
   const places = TUNING.places.chandlers;
   const over = Math.max(0, chandlers - places * short.length);
   return short

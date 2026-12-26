@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { advanceTo, alarmReadout, heartOf, HEART, initialState, shellById, workingNow, type GameState } from '../engine/engine';
+import { advance, advanceTo, alarmReadout, heartOf, HEART, initialState, shellById, workingNow, type GameState } from '../engine/engine';
 import { raised, trained } from '../engine/ground.test-helper';
 import { FRONT, onFront } from '../engine/laying.test-helper';
 import { inspection, inspectorLines } from './inspect';
@@ -88,7 +88,10 @@ describe('the Inspector of the tended hive (#348, #382)', () => {
     expect(lines[0]).toBe('Nursery · level 2 · the hive’s · depth 1 · on the front');
     expect(lines[1]).toMatch(/^Cell level 0 → 1 · \d+ \/ 300/);
     const { room, every } = workingNow(s).nursery;
-    expect(rowOf(lines, 'Trains')).toBe(`Trains · nurses · 3 of ${room} · one in ${Math.round(every)} s`);
+    expect(rowOf(lines, 'Trains')).toBe(`Trains · nurses · 3 of ${room} · next in 0:${Math.ceil(every)}`);
+    // The clock runs with the hive, a second at a time and between steps.
+    const read = (at: GameState) => rowOf(inspectorLines(at, cell!), 'Trains');
+    expect(read(advance(s, 5, 'focus'))).toBe(`Trains · nurses · 3 of ${room} · next in 0:${String(Math.ceil(every) - 5).padStart(2, '0')}`);
   });
 
   it('writes the free levels its planet gives beside those raised', () => {

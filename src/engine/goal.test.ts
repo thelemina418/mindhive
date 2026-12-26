@@ -30,9 +30,11 @@ describe('the Goal (spec 03, The Goal)', () => {
   });
 
   it('reads Take every cell once the hive holds her heart with cells of hers left, and Swarm once none is (spec 06, Between shells)', () => {
-    const fell = crafted({ [LILITH_HEART]: { side: 'hive' } });
+    const fell = { ...crafted({ [LILITH_HEART]: { side: 'hive' } }), mark: 'none' as const };
     expect(goal(fell)).toBe('Take every cell of Lilith');
     const all = { ...fell, map: { ...fell.map, cells: Object.fromEntries(Object.entries(fell.map.cells).map(([k, c]) => [k, { ...c, side: 'hive' as const }])) } };
     expect(goal(all)).toBe('Swarm');
+    // With a shell marked the hive waits for the player alone, her cells or no (#503).
+    expect(goal({ ...fell, mark: 'highest' })).toBe('Swarm');
   });
 });

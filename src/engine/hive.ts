@@ -228,6 +228,7 @@ export function layingNow(state: GameState): Laying[] {
   const takes = huskTakes(shell.raids!, now);
   const thinned = thinnedBy(shell, cells);
   return layingOn(shell, struckable(shell, cells), state.wax, working(state, works).chandlers, {
+    takes,
     most: (key) => wallsHeld(thinned, key) * takes,
     counted: countedOn(shell, cells, state.levels),
     each: works.chandlery.each * achievementFactor(state, 'wax'),
