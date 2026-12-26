@@ -2,7 +2,7 @@
  * Demons (spec 02, Demons; GLOSSARY.md, Demon): cells of hers with something
  * of their own, standing on her formation's demon sites, the first few of
  * which the first Aeon fills. A demon acts while its cell is hers: Malphas
- * holds harder (in `fullShellHold`), Bael leaves fewer soldiers places at
+ * holds harder (in `fullShellHold`), Bael leaves one soldier a place at
  * each edge into it, Buer quickens the recovery of her cells beside it.
  * Pure.
  */

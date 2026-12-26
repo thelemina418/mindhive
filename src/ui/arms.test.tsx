@@ -34,7 +34,8 @@ const RIM = ['2,-1', '2,-2', '1,1', '0,2', '3,-2', '3,-3', '1,2', '0,3', '1,3', 
 /** Gamaliel with her rim held, the Shrine at level 2 and the bees of both arms, set by hand. */
 const armed = (arms: { soldiers?: number; melissae?: number } = { soldiers: 6, melissae: 12 }): GameState => {
   const s = opened('gamaliel');
-  return trained(raised(alsoHeld({ ...s, hive: { ...s.hive, ...broodOf(120) } }, ...RIM), { shrine: 2, armoury: 2 }), arms);
+  // The two powers of a hive that beats her cells: each arm × 9.
+  return { ...trained(raised(alsoHeld({ ...s, hive: { ...s.hive, ...broodOf(120) } }, ...RIM), { shrine: 2, armoury: 2 }), arms), queen: { ...s.queen, Mars: 2, Moon: 2 } };
 };
 const holding = (s: GameState, key: string, hold: number): GameState => ({ ...s, map: { ...s.map, cells: { ...s.map.cells, [key]: { ...s.map.cells[key]!, hold: D(hold) } } } });
 /** A cell of hers one past the front. */
@@ -172,7 +173,7 @@ describe('magic on a cell of hers', () => {
     const lines = inspectorLines(s, both.key).join('\n');
     expect(lines).toMatch(/^Strike · /m);
     expect(lines).toMatch(/^Magic · /m);
-    expect(lines).toMatch(/^Melissae · \d+ of 8 · edges \d+ of 4/m);
+    expect(lines).toMatch(/^Melissae · \d+ of 8(, \d+ crowding)? · edges \d+ of 4/m);
     expect(inspection(s, both.key).facts.length).toBeLessThanOrEqual(4);
   });
 

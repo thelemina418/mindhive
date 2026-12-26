@@ -7948,6 +7948,72 @@ On Lilith's numbers before #480. Seed 1 says the same. `deposits` is slower than
 
 **Propylaia's verdict** (#478): her numbers stand. She fell at 62:49 of play, in the third 25-minute session, under the target of about 1:20. The planner's seven myth lines are approved.
 
+### #483 The demons on the new rules, and Gamaliel's starting numbers
+
+**Built** (spec 09, **What is built**, has the rules as they stand)
+- **Bael** (`TUNING.demons.bael` 2 → 1), **Vepar** (a husk with every raid, `flown` in `husks.ts`), **Amdusias** (+2 while within 3 of the hive's ground, `rousedBy`) and **Raum** (three levels, never below one). Focalor and Vinea already played as the table has them.
+- **A class for each demon** (`DEMON_CLASS` in `classes.ts`), five turning strike and five magic, from Gamaliel on.
+- **Their Inspector lines and Grimoire pages**, and on a cell of her front left alone while others are struck, why: `passed over` or `waits`. The marks are as they were; a Vepar is no longer drawn faint outside a breather.
+- **Gamaliel's sites and the ground before her heart**, moved to suit her regions.
+- **Save version 42** (`gamaliel-migration.ts`), tested on a save written by version 41, of invented data.
+- **A scripted player of any shell** (`played.test-helper.ts`), taken out of Lilith's test, and Gamaliel's own (`gamaliel-played.pace.test.ts`).
+
+**Gamaliel's numbers** (`TUNING.played.gamaliel`)
+- **Hold** 4,500 × 1.3 a depth, her heart ×1.5, where it was 1,000 × 1.06. Above Lilith's at every depth.
+- **Raids** every 120 s at every alarm, one husk more each step, each taking 280 wax, ×1.18 a step; it was 420 s, ×0.94 a step, one more each three steps, 40 wax, ×1.13.
+- **Start** 36 bees and 780 honey, unchanged.
+
+**The plain player on them**, from a new game up the ladder, with breathers, seed 0. Her own time in focus, and the cells lost.
+
+| Session | Plain | No Shrine | No Armoury | No Chandlery | The 36 jelly never spent | ☽ and ♂ bought first |
+|---|---|---|---|---|---|---|
+| 15 min | 2:10, 1 | 2:53, 2 | 5:09, 1 | 2:50, 282 | 6:41, 219 | 2:23, 13 |
+| 18 | 2:16, 4 | 3:01, 2 | 5:43, 1 | 2:48, 215 | 6:44, 250 | 2:29, 13 |
+| 20 | 2:31, 1 | 3:14, 2 | 5:52, 2 | 3:06, 220 | 7:06, 185 | 2:36, 9 |
+| 25 | 2:39, 3 | 3:20, 2 | 6:42, 1 | 3:37, 284 | 7:15, 218 | 2:55, 12 |
+| 30 | 2:51, 5 | 3:45, 2 | 6:21, 2 | 3:30, 317 | 7:06, 169 | 3:00, 30 |
+| 33 | 3:12, 6 | 3:58, 2 | 7:14, 2 | 3:59, 330 | 7:38, 213 | 3:31, 26 |
+| 36 | 3:31, 8 | 4:23, 1 | 7:15, 2 | 4:17, 315 | 8:22, 277 | 3:38, 24 |
+| 40 | 3:21, 5 | 4:03, 2 | 7:11, 3 | 4:17, 264 | 7:37, 194 | 3:28, 32 |
+| 45 | 3:47, 5 | 4:18, 1 | 7:16, 2 | 4:27, 263 | 7:38, 203 | 3:51, 32 |
+| 50 | 3:45, 4 | 4:32, 1 | 7:03, 2 | 4:40, 392 | 8:04, 235 | 3:50, 33 |
+| **Mean** | **3:00, 4.2** | **3:45, 1.7** | **6:35, 1.8** | 3:45, 288 | 7:25, 216 | 3:10, 22 |
+
+- **Seeds** 3 and 11 give a mean of 3:07 and 2:59, each with 4.2 cells lost.
+- **With no breather** she falls at 3:46 on average (3:02 to 4:26), losing 1 to 6. A breather plays twice as fast, so with breathers a session of 25 minutes holds 35 of play.
+- **The start the author arrives with** (♀, ☉ and ♂ at level 1, 36 jelly) becomes the plain player's once the jelly is spent on the cheapest powers. In 25-minute sessions with no breather that hive takes 3:41:57 and loses 8 cells; with no Shrine 5:29:13; with no Armoury she stands after 15 sessions.
+- **One arm alone never does as well.** With no Shrine she costs three quarters of an hour more, and with no Armoury more than twice the time. No Shrine loses fewer cells, since it takes ground, and so rouses her, more slowly.
+- **An hour left untended** from the first tending costs 7, 0, 6, 6 and 3 cells (sessions of 15, 25, 33, 40 and 50 minutes), and the hive still ends the hour holding more than it began with, 14 to 24 cells where it had 4 to 9. She falls 6 to 43 minutes later for it, the most in 15-minute sessions. Left from 0:42 in, or later, it loses none. No building was stopped.
+- **The cells are lost early**, nearly all in the first two sessions. One goes each time in the rest of the session Lilith falls in, before anything is raised.
+- **Where a player has least to decide**: the Plain hollow, depths 11 to 16. It falls a cell a minute, some thirty cells in half an hour (about 1:38 to 2:05 in, in 25-minute sessions), between the arches, where the two arms part, and the long drip, where they must meet.
+
+**Improvised**
+- **Which class each demon has.** The spec asks for one each, hard one way.
+- **Bulwark before her heart, not Stone**: with Stone, no Shrine cost a quarter of an hour.
+- **A Vepar sends none where the raid strikes the same cell already**, as the played prototype had it.
+- **Two Amdusias are one**, by spec 02's rule on stacking.
+- **Raids no longer quicken with her alarm.** They grow by a husk a step and by what each takes.
+- **An older save's walls are kept by count**, or a hive in the middle of Gamaliel would open on bare ground.
+
+**Pace** (`npm run pace -- --hours 8`, seed 0, each shell's own time, before → after). No pin is re-recorded.
+
+| Shell | 25-minute sessions | 50-minute sessions | From the imported start |
+|---|---|---|---|
+| Propylaia | 1:10:54 → 1:11:15 | 1:20:23 → 1:21:04 | 1:17:13 → 1:16:53 |
+| Lilith | 2:59:06 → 2:58:45 | 3:16:59 → 3:15:31 | 2:51:11 → 2:50:59 |
+| Gamaliel | 0:42:00 → **2:39:33** | 1:05:58 → **past 3:43** | 0:28:39 → **2:37:15** |
+| Samael | 0:16:53 → 0:23:43 | 0:14:19 → not reached | 0:27:44 → 0:48:17 |
+| A'arab Zaraq | 0:19:48 → 0:20:33 | 0:45:30 → not reached | 0:51:00 → not reached |
+| Thagirion | 0:22:55 → 0:22:48 | 0:48:17 → not reached | 0:49:18 → not reached |
+
+Propylaia and Lilith move by Bael alone. First ground on Gamaliel comes at 0:06:41 in 25-minute sessions, and at 0:27:09 in 50-minute ones, where it was 0:23:42: she is met there with most of a session left and nothing raised. The target is ten minutes.
+
+**Found, for the tickets after**
+- **Lilith's scripted player is out of its band**, and was before this ticket: on #503 it takes 3:45:26 and loses 9 cells, where its test asks for 3:30 and 8; now 3:42:04 and 9. That test runs only with the pace set. The author has judged her numbers by play, so neither they nor the band is touched here.
+- **#487, #490**: Samael and the shells after her fall in under an hour each on derived numbers.
+- **#506**: the hollow above is where an ability would have most to give.
+- **Wax is a small part of the honey** on Gamaliel (0.7% for the scripted player), yet without a Chandlery the hive loses 288 cells: the building matters and its price hardly does.
+
 ## The author's play of Lilith (#481, #503)
 
 **Played**: Lilith in 3:09 of focus. Her numbers stand. What the author asked for is in spec 09, **#503**, and in #504 to #507.

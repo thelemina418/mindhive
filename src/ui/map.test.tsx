@@ -368,11 +368,11 @@ describe('a shell cell in the Inspector (spec 02, Ledger and Inspector)', () => 
     expect(root.querySelector('.inspector')?.getAttribute('data-side')).toBe('shell');
   });
 
-  it('gives a front cell it doesn’t strike no strike and no edges; a cell mended or a demon says so', async () => {
+  it('gives a front cell it doesn’t strike no strike and no edges, but why it waits (#483); a cell mended or a demon says so', async () => {
     // 25 bees: 10 soldiers. 8 strike 1,1; 2,-1 and 2,0 have none. Deep in her ground, 7,0: no strike, no edges.
     const root = draw(withBrood(initialState(3), 25));
     await click(cellAt(root, '2,-1'));
-    expect(inspector(root)!.slice(1)).toEqual(['Hold · 1\u2009101 / 1\u2009101', 'recovers · 2.7/s']);
+    expect(inspector(root)!.slice(1)).toEqual(['Hold · 1\u2009101 / 1\u2009101', 'recovers · 2.7/s', 'waits · every place taken wears 8.6/s']);
     await click(cellAt(root, '7,0'));
     expect(inspector(root)).toHaveLength(3);
     // Her Malphas door is its card's heading, never a row; the Buer's neighbour says so under its heading.

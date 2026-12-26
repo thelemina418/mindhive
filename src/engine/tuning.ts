@@ -139,17 +139,20 @@ export const TUNING = {
    * are fixed on her formation (spec 06, Lilith, as played), an attempt on
    * her starts with as much as Propylaia's, four of the five first levels,
    * and her raids are her own: one each 90 s at every alarm, two husks more a
-   * step, so her raids ask more wax the more of her is held. Gamaliel holds 1,000 × 1.06 a depth, her heart
-   * ×1.5, rolls her deposits, and is given raids of her own, since her heart
-   * lies further off and her front is wider: they grow by a husk each 3
-   * steps, not 2. An attempt on her starts with the honey for a building on
-   * each of its first three cells and a second level of one of them. Hers
-   * are a start for #483 to set by play.
+   * step, so her raids ask more wax the more of her is held. Gamaliel (#483) holds
+   * 4,500 × 1.3 a depth, her heart ×1.5: a hive comes to her with a power on
+   * every building, so it grows several times over each session, and only a
+   * climb as steep keeps her last cells from falling in one. She rolls her
+   * deposits. Her raids come each 120 s at every alarm, a husk more a step,
+   * and each takes five times what Lilith's do, against wax laid at three
+   * times the rate; two Vepars add a husk each. An attempt on her starts with
+   * the honey for a building on each of its first three cells and a second
+   * level of one of them.
    */
   played: {
     propylaia: { holds: { base: 990, growth: 1.055, heart: 1.5, malphas: 3 }, deposits: { x8: 0, x4: 0 }, start: { bees: 36, honey: 540 }, raids: null, prices: 1 / 1.75 },
     lilith: { holds: { base: 3500, growth: 1.2, heart: 1.25 }, deposits: { x8: 0, x4: 0 }, start: { bees: 36, honey: 540 }, raids: { every: 90, quicken: 1, more: 0.5, fly: 2, takes: 52, harder: 1.2, back: 0.5 } },
-    gamaliel: { holds: { base: 1000, growth: 1.06, heart: 1.5 }, deposits: { x8: 0.05, x4: 0.13 }, start: { bees: 36, honey: 780 }, raids: { every: 420, quicken: 0.94, more: 3, fly: 2, takes: 40, harder: 1.13, back: 0.5 } },
+    gamaliel: { holds: { base: 4500, growth: 1.3, heart: 1.5 }, deposits: { x8: 0.05, x4: 0.13 }, start: { bees: 36, honey: 780 }, raids: { every: 120, quicken: 1, more: 1, fly: 2, takes: 280, harder: 1.18, back: 0.5 } },
   } as Readonly<Record<string, Played>>,
   /**
    * Raids (spec 09, Push back): what every shell's past Gamaliel derive from
@@ -172,18 +175,19 @@ export const TUNING = {
    */
   wax: { walls: 3, taken: 1, honey: 1.5, dearer: 1.12, all: 2 },
   /**
-   * Demons (spec 02, Demons; The shells' demons): a Malphas holds
+   * Demons (spec 02, Demons; spec 09, Demons): a Malphas holds
    * ×`malphas`; `bael` soldiers have places at each edge into a Bael;
    * her cells beside a Buer recover ×`buer`. A Halphas sends a husk every
-   * `halphas` × her heart's seconds, a Vepar every `vepar` × (in a breather);
-   * Amdusias raises her alarm `amdusias` steps a cell; Valefor's deposit
+   * `halphas` × her heart's seconds, a Vepar one with every raid;
+   * Amdusias raises her alarm `amdusias` steps while it stands within
+   * `rouses` cells of the hive's ground; Valefor's deposit
    * gives × `valefor` its honey; Focalor's cells count × `focalor` of their
    * levels; Raum's building counts `raum` levels lower; Vinea's cells hold
-   * `vinea` walls fewer. `near` is how many cells a demon on the hive's
-   * ground or Amdusias reaches; a reaching demon wakes once the hive's front
+   * `vinea` walls fewer. `near` is how many cells those two
+   * reach; Halphas, Valefor and Raum wake once the hive's front
    * comes within `wakes`.
    */
-  demons: { malphas: 1.5, bael: 2, buer: 2, halphas: 2, vepar: 1, amdusias: 1, valefor: 0.5, focalor: 0.5, raum: 1, vinea: 1, near: 2, wakes: 3 },
+  demons: { malphas: 1.5, bael: 1, buer: 2, halphas: 2, amdusias: 2, valefor: 0.5, focalor: 0.5, raum: 3, vinea: 1, near: 2, rouses: 3, wakes: 3 },
   /**
    * The ladder (spec 06, Shells; #308): each named shell's holds over
    * `holds.shell` and her growth of hold a depth along the ground, one entry

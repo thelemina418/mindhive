@@ -94,7 +94,14 @@ describe('the shells (spec 06, Shells)', () => {
     expect(Math.max(...depths)).toBe(depths[8]);
   });
 
-  it.todo('makes Gamaliel, and each shell past her, hold harder than Lilith at the same depth (their own numbers, from #483 on)');
+  it('makes Gamaliel hold harder than Lilith at every depth of Lilith’s, and at her heart (#483)', () => {
+    const [lilith, gamaliel] = [shellById('lilith'), shellById('gamaliel')];
+    const full = (s: typeof lilith, d: number): number => s.holds.base * s.holds.growth ** d;
+    for (let d = 1; d <= depthOf(lilith, heartOf(lilith)); d++) expect(full(gamaliel, d), `depth ${d}`).toBeGreaterThan(full(lilith, d));
+    expect(fullShellHold(gamaliel, heartOf(gamaliel)).toNumber()).toBeGreaterThan(fullShellHold(lilith, heartOf(lilith)).toNumber());
+  });
+
+  it.todo('makes each shell past Gamaliel hold harder than her at the same depth (their own numbers, from #487 on)');
 
   it('makes each later shell hold harder at the same depth, and Choronzon hardest of all', () => {
     // Beside the Heart: depth 1 on every formation.
@@ -103,10 +110,10 @@ describe('the shells (spec 06, Shells)', () => {
     const holds = SHELLS.map((s) => fullShellHold(s, at).toNumber());
     // Propylaia (place −1) holds softest. Choronzon (place 7) holds × abyss.holds over her place, more than the supernal shells past her; each of them holds harder than the one before her.
     const climb = [...holds.slice(0, 8), ...holds.slice(9)];
-    // The shells past Lilith wait for numbers of their own, Gamaliel's from #483: Lilith's (#480) hold more there than all of theirs for now.
-    const gamaliel = SHELLS.findIndex((s) => s.id === 'gamaliel');
-    for (let i = 1; i < climb.length; i++) if (i !== gamaliel) expect(climb[i]).toBeGreaterThan(climb[i - 1]!);
-    expect(Math.max(...holds.filter((_, i) => SHELLS[i]!.id !== 'lilith'))).toBe(holds[8]);
+    // The shells past Gamaliel wait for numbers of their own (#487, #490): Lilith's (#480) and hers (#483) hold more there than all of theirs for now.
+    const samael = SHELLS.findIndex((s) => s.id === 'samael');
+    for (let i = 1; i < climb.length; i++) if (i !== samael) expect(climb[i]).toBeGreaterThan(climb[i - 1]!);
+    expect(Math.max(...holds.slice(samael))).toBe(holds[8]);
   });
 
   it('puts the Heart at the origin and the shell’s heart on her ground, deep along it', () => {

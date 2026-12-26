@@ -11,13 +11,13 @@ import { withPropylaia } from './propylaia-migration';
 import { withPowers } from './queen-migration';
 import { withScout } from './scout-migration';
 import { isOldVows, vowsOfOld, withVigil } from './vigil-migration';
+import { withDemonRules } from './gamaliel-migration';
 import { withMagic } from './magic-migration';
 import { withRaids } from './wax-migration';
 import { deedsFit, isPlain, renamedEntry } from './shape';
 
-/** The save's envelope and how an older one is brought up to the current version: the migrations, one per version. */
 /**
- * What is written to storage and exported, as JSON. `format` tells the
+ * The save's envelope and how an older one is brought up to the current version: the migrations, one per version. What is written to storage and exported, as JSON. `format` tells the
  * rewrite's saves from the game as built's, whose envelopes had none (ADR
  * 0017). `state` is the GameState with every `Num` replaced by
  * `{ "$num": [sign, layer, mag] }`. `revision` rises by one with every write,
@@ -36,7 +36,7 @@ export interface SaveBlob {
 export const FORMAT = 'hive';
 
 /** The version a save is written at. Bump it, and add a migration, whenever the saved state's shape changes in a way old saves cannot load. */
-export const SAVE_VERSION = 41;
+export const SAVE_VERSION = 42;
 
 /**
  * Migrations, keyed by the version they upgrade from: `MIGRATIONS[n]` turns a
@@ -46,8 +46,7 @@ export const SAVE_VERSION = 41;
  */
 export const MIGRATIONS: Readonly<Record<number, (blob: SaveBlob) => SaveBlob>> = {
   // 2 brings the map (spec 02): a fresh Lilith, seeded from the envelope.
-  1: (blob) => ({
-    ...blob, version: 2,
+  1: (blob) => ({ ...blob, version: 2,
     state: isPlain(blob.state) ? { ...blob.state, map: encode(layOut(envelopeSeed(blob.savedAt, blob.revision), LILITH)) } : blob.state,
   }),
   // 3 brings the hive's life (spec 02, The simulation): a fresh brood, nothing carried; the tally is version 20's.
@@ -133,6 +132,8 @@ export const MIGRATIONS: Readonly<Record<number, (blob: SaveBlob) => SaveBlob>> 
   39: (blob) => ({ ...blob, version: 40, state: withMagic(blob.state) }),
   // 41 brings a Queen power a lever and pays back what the old ones cost, and marks the shell it scouted (spec 09, What lasts; #480).
   40: (blob) => ({ ...blob, version: 41, state: withPowers(blob.state) }),
+  // 42 brings Gamaliel's own holds and raids, and a Vepar that sends with her raids (spec 09, Demons; #483).
+  41: (blob) => ({ ...blob, version: 42, state: withDemonRules(blob.state) }),
 };
 
 /** The order's choices before version 23, when it was the push. */

@@ -3,7 +3,7 @@
  * dry sentences in the glossary's terms, and the words of the plate "The
  * map". The marks each page draws are `GrimoireMarks.tsx`'s.
  */
-import { byLaterShell, regnumMilestone, TUNING, type Concept } from '../engine/engine';
+import { byLaterShell, DEMON_CLASS, regnumMilestone, TUNING, type Concept, type DemonKind } from '../engine/engine';
 import { turnsLine } from './classWords';
 import { OPENING } from './Opening';
 import { capitalise } from './words';
@@ -33,6 +33,9 @@ const CHORONZON_RULE = 'She scatters the beeline: during her attempt none can be
 
 /** A small whole number in words. */
 const word = (n: number): string => ['none', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'][n] ?? String(n);
+
+/** A demon's own class, as its page ends: `It stands on Bulwark ground.` */
+const standsOn = (kind: DemonKind): string => `It stands on ${capitalise(DEMON_CLASS[kind])} ground.`;
 
 const STALLED = TUNING.frontWord.stalled / 60;
 
@@ -193,26 +196,26 @@ export const ENTRIES: Readonly<Record<Concept, Entry>> = {
   Class: {
     title: 'Class',
     body: [
-      'How much of strike, and of magic, a cell of hers turns away, drawn in its ground. What gets through wears its hold.',
-      `${(['stone', 'veiled', 'bulwark', 'shrouded', 'guarded'] as const).map((c) => `${capitalise(c)} ${turnsLine(c)}`).join('. ')}. Plain turns nothing. From Gamaliel on, a shell’s heart is Guarded.`,
+      'What of strike and of magic a cell of hers turns away, drawn in its ground. The rest wears its hold.',
+      `${(['stone', 'veiled', 'bulwark', 'shrouded', 'guarded'] as const).map((c) => `${capitalise(c)} ${turnsLine(c)}`).join('. ')}. Plain turns nothing. Past Lilith, a shell’s heart is Guarded and a demon has its own: ${(['malphas', 'bael', 'buer'] as const).map((d) => `${capitalise(d)} ${capitalise(DEMON_CLASS[d])}`).join(', ')}.`,
     ],
   },
   Demon: {
     title: 'Demon',
     body: [
       'A cell of a shell’s with something of its own, on a site of her formation, seen from the first tending. It acts while the cell is hers: taking it ends it.',
-      `Malphas holds ×${TUNING.demons.malphas} what her other cells hold, and at Propylaia’s door ×${TUNING.played.propylaia!.holds.malphas}. Bael leaves ${word(TUNING.demons.bael)} places at each edge into it. Buer makes her cells beside it recover ×${TUNING.demons.buer} as fast; it does not mend itself.`,
+      `Malphas holds ×${TUNING.demons.malphas} what her other cells hold, and at Propylaia’s door ×${TUNING.played.propylaia!.holds.malphas}. Only the first soldier at each edge into Bael strikes in full. Buer makes her cells beside it recover ×${TUNING.demons.buer} as fast; it does not mend itself.`,
       'Two of one kind never stack.',
     ],
   },
   // The shells' own demons, each on its page (spec 02, The shells' demons).
-  Vepar: { title: 'Vepar', body: ['Gamaliel’s demon. In a breather it sends husks of its own, as her heart does, at the hive’s cell of the front nearest it, however far it stands. Asleep outside one.'] },
-  Amdusias: { title: 'Amdusias', body: [`Samael’s demon. Each cell of hers the hive takes within ${TUNING.demons.near} of it raises her alarm ${TUNING.demons.amdusias} step more, for as long as it stands.`] },
-  Valefor: { title: 'Valefor', body: [`A’arab Zaraq’s demon. Asleep until the hive’s front comes within ${TUNING.demons.wakes} cells; awake, the held deposit nearest it gives ×${TUNING.demons.valefor} its honey.`] },
-  Focalor: { title: 'Focalor', body: [`Thagirion’s demon. The levels of the hive’s cells within ${TUNING.demons.near} of it count half.`] },
-  Halphas: { title: 'Halphas', body: [`Golachab’s demon. Asleep until the hive’s front comes within ${TUNING.demons.wakes} cells; awake, it sends husks of its own at the hive’s cell of the front nearest it, every ${TUNING.demons.halphas}× her heart’s spell. They take what hers take.`] },
-  Raum: { title: 'Raum', body: [`Gha’agsheblah’s demon. Asleep until the hive’s front comes within ${TUNING.demons.wakes} cells; awake, the hive’s building nearest it works as if ${TUNING.demons.raum} level lower, never below level 1.`] },
-  Vinea: { title: 'Vinea', body: [`Satariel’s demon. The hive’s cells within ${TUNING.demons.near} of it hold ${TUNING.demons.vinea} wall fewer, never fewer than one.`] },
+  Vepar: { title: 'Vepar', body: [`Gamaliel’s demon. It sends a husk of its own with every raid, at the hive’s cell of the front nearest it, however far it stands; none where the raid strikes that cell already. ${standsOn('vepar')}`] },
+  Amdusias: { title: 'Amdusias', body: [`Samael’s demon. While it stands within ${TUNING.demons.rouses} of the hive’s ground, her alarm is ${TUNING.demons.amdusias} steps higher. ${standsOn('amdusias')}`] },
+  Valefor: { title: 'Valefor', body: [`A’arab Zaraq’s demon. Asleep until the hive’s front comes within ${TUNING.demons.wakes} cells; awake, the held deposit nearest it gives ×${TUNING.demons.valefor} its honey. ${standsOn('valefor')}`] },
+  Focalor: { title: 'Focalor', body: [`Thagirion’s demon. The levels of the hive’s cells within ${TUNING.demons.near} of it count half. ${standsOn('focalor')}`] },
+  Halphas: { title: 'Halphas', body: [`Golachab’s demon. Asleep until the hive’s front comes within ${TUNING.demons.wakes} cells; awake, it sends husks of its own at the hive’s cell of the front nearest it, every ${TUNING.demons.halphas}× her heart’s spell. They take what hers take. ${standsOn('halphas')}`] },
+  Raum: { title: 'Raum', body: [`Gha’agsheblah’s demon. Asleep until the hive’s front comes within ${TUNING.demons.wakes} cells; awake, the hive’s building nearest it works as if ${TUNING.demons.raum} levels lower, never below level 1. ${standsOn('raum')}`] },
+  Vinea: { title: 'Vinea', body: [`Satariel’s demon. The hive’s cells within ${TUNING.demons.near} of it hold ${TUNING.demons.vinea} wall fewer, never fewer than one. ${standsOn('vinea')}`] },
   // Propylaia's, from the first screen (spec 06, Propylaia, the threshold).
   Propylaia: { title: 'Propylaia', body: ['Averse to no sphere'] },
   // Each later shell's entry, as it opens (Lilith's too, and hers while attempted in a save from before Propylaia): its name and the sphere it is averse to; Choronzon's names her rule (spec 08).

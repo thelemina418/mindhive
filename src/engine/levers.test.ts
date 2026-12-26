@@ -16,7 +16,7 @@ function hive(levels: Partial<Record<BuildingKind, number>> = {}, kind?: Buildin
 /** `habited()` on Gamaliel, where magic is met, and her rim past the first cells. */
 const gamaliel = (): GameState => ({ ...initialState(5, 'gamaliel'), habits: habited().habits, clock: 0 });
 const RIM = ['2,-1', '1,1', '2,-2', '0,2'];
-const magical = (s: GameState, castes: Partial<ByCaste>): GameState => ({ ...trained(s, castes), honey: D(1e9) });
+const magical = (s: GameState, castes: Partial<ByCaste>): GameState => ({ ...trained(s, castes), honey: D(1e9), queen: { ...s.queen, Mars: 2, Moon: 2 } });
 
 const row = (s: GameState, kind: BuildingKind) => leverReadout(s).find((r) => r.kind === kind)!;
 

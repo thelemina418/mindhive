@@ -178,18 +178,20 @@ Scaffolds, walls to keep, wax processing, and walls a chandlery adds go.
 
 ### Demons
 
-As spec 02 has them (sites, waking, stacking, all ended by taking their cell), with the effects that changed. Each has a class of its own, hard one way.
+As spec 02 has them (sites, waking, stacking, all ended by taking their cell), with the effects that changed. Each has a class of its own, hard one way, from Gamaliel on *(the classes set by #483)*.
 
-| Demon | Now |
-|---|---|
-| Bael | only the first soldier at each edge into it strikes in full. *Played* |
-| Vepar | sends a husk of its own with every raid, at the front cell nearest to it. *Played* |
-| Amdusias | while it stands within three of the hive's ground, her alarm is two higher. *Played* |
-| Focalor | the hive's cells within two of it count half their levels. *Proposed* (warmth is gone) |
-| Raum | the hive's building nearest to it works three levels lower, never below one. *Proposed* (one level is little now) |
-| Vinea | the hive's cells within two of it hold one wall fewer. *Proposed*, the same rule on the new wall |
-
-Malphas, Buer, Halphas and Valefor are unchanged.
+| Demon | Class | Now |
+|---|---|---|
+| Malphas | Stone | unchanged |
+| Bael | Bulwark | only the first soldier at each edge into it strikes in full. *Played* |
+| Buer | Shrouded | unchanged |
+| Vepar | Bulwark | sends a husk of its own with every raid, at the front cell nearest to it. *Played* |
+| Amdusias | Bulwark | while it stands within three of the hive's ground, her alarm is two higher. *Played* |
+| Valefor | Shrouded | unchanged |
+| Focalor | Bulwark | the hive's cells within two of it count half their levels. *Proposed* (warmth is gone) |
+| Halphas | Shrouded | unchanged |
+| Raum | Shrouded | the hive's building nearest to it works three levels lower, never below one. *Proposed* (one level is little now) |
+| Vinea | Shrouded | the hive's cells within two of it hold one wall fewer. *Proposed*, the same rule on the new wall |
 
 ## What lasts
 
@@ -267,16 +269,17 @@ From round 3 of the prototype. All of the hive's are one set for every shell. *P
 | A Queen power's level | 5 jelly, × 1.6 a level; the lever × 3 |
 | A vow's level | Adamant, her recovery × 1.4; Vigil, her alarm 2 steps higher; Ascesis, the brood × 0.65 |
 
-| Gamaliel's *(set by #482 to play from; her final numbers are #483's)* | Value |
+| Gamaliel's *(set by #483, for the author to judge by play)* | Value |
 |---|---|
 | Start | 36 bees, 780 honey |
-| Hold | 1,000, × 1.06 a depth; her heart × 1.5 |
-| Raids | every 420 s, × 0.94 a step; one husk more each three steps |
-| A husk takes | 40 wax, × 1.13 a step |
+| Hold | 4,500, × 1.3 a depth; her heart × 1.5 |
+| Raids | every 120 s at every alarm; one husk more each step |
+| A husk takes | 280 wax, × 1.18 a step |
+| First bounty | 60 jelly |
 
 Past Gamaliel a shell's raids are derived until they are set by play (`derivedRaids` in `shells.ts`), from the raids #479 gave Lilith (`TUNING.raids`: every 360 s, × 0.92 a step; one husk more each two steps; 40 wax, × 1.15 a step): at her own heart as large, and each husk taking as much, as those would at Lilith's, × 1.2 further apart for each place on the ladder. Samael's in the table above were played, and are not in the code.
 
-- **Gamaliel was played on an earlier set of the hive's numbers** (round 2: hold 700, × 1.3 a depth; a husk × 1.29 a step; one husk more each three steps; first bounty 60). Hers are set again on the numbers above, to fall at about 3:00 on a first attempt: #482 set a start to judge magic and the classes by, and #483 sets the final ones.
+- **Gamaliel was played on an earlier set of the hive's numbers** (round 2: hold 700, × 1.3 a depth; a husk × 1.29 a step; one husk more each three steps; first bounty 60). Hers are set again on the numbers above by #483, to fall at about 3:00 on a first attempt, losing three to eight cells.
 - **Propylaia is played, and Lilith not yet.** Propylaia's numbers are #477's (spec 02, **Propylaia as played**): the author took her in 62:49 of play on 2026-12-25 and kept them. Lilith's are #480's, a start for the author to play from (ADR 0019, as amended). Her target stands: about 3:10, within 2:45 to 3:30, in sessions of 25 minutes, losing three to eight cells.
 
 ## The plain player
@@ -344,7 +347,6 @@ What the build settled:
 - **Workers** crowd the seven richest cells in the share of what each is worth, so more of them stand on a ×8.
 - **Soldiers.** The places are filled first, cell by cell in the aim's order. All who are left over crowd one cell: the first in that order they can beat together with those already there. They wait at the Heart only where there is none.
 - **Focalor** halves the levels exactly: a level of 5 counts 2.5.
-- **Bael** keeps two places at an edge, and more crowd it. The one of **Demons** above comes with #483.
 - **A comb's level** asks 5, 13, 34, 88 workers, rounded.
 - **The priority's row** stands in the builders' settings (#500; under the Builders' own row before), three words, the one set filled. Pointing at one rings the cells it would have them raise.
 - **The workers' row** reads `6 / 8`, and past the places `37` beside a full bar, with `8 places` after it.
@@ -400,10 +402,6 @@ Drawing only: no rule, number or save changed. `Sign` in `src/ui/mapArt.tsx`, `K
 - **Jupiter's blue is lighter and Saturn's indigo a little redder** than the Almanac first drew them, and Mars's crimson a shade lighter: side by side in one bar the first two were not told apart. The Almanac draws the same three.
 - **To add ☽ or ☿**: a row in `SIGNS` (`mapArt.tsx`), in `MIX` (`MixBar.tsx`) and in the caste table (`mark-rows.css`). ☽ must be told from Vepar's crescent.
 
-Until the ticket that replaces each, the old rule plays beside the levers:
-
-- **Raum** takes one level, never below one; his three come with #483.
-
 ### #482: magic, the Shrine, and her classes of ground
 
 **The two arms**, ☽'s row, places for melissae, Gamaliel's regions and numbers to play from. `classes.ts` (ratings, what gets through), `formation.ts` and `formations.ts` (the regions drawn with each formation), `strike.ts` (where both arms go), `play.ts`, `src/ui/classArt.tsx`, `src/save/magic-migration.ts`.
@@ -418,13 +416,12 @@ What the build settled:
 - **What is left goes to one cell**: the first of the front that the soldiers and melissae left over beat together, crowding it. Where there is none, melissae go to the first deeper cell they beat, and the rest wait. So where a region bars the road, soldiers can crowd a Stone cell at a tenth of their strike.
 - **A cell worn open** heals nothing, takes no bee, and is the hive's the second it touches it. It draws no class, since nothing is left to wear.
 - **`All` of the melissae is two for each cell of the front**, not all their room, for the reason the chandlers' is: a Shrine with thirty free levels trained nearly every bee, and Gamaliel took 5:24 where a hive with no practice took 3:20. A number set by hand goes to the room.
-- **Her regions on Gamaliel**: Plain by the Heart, under the inner arch and at the head of the long drip; the upper arch Stone and the lower Veiled, so either arm opens a way; then the long drip Veiled across both its lanes and Stone before her heart, so neither arm walks it alone. **Her heart is Guarded from here on**, on every shell. The shells after her are Plain but for it until #489.
-- **A demon stands on its region's class.** The demons' own classes, Bulwark and Shrouded among them, are #483's, so no cell carries those two yet.
+- **Her regions on Gamaliel**: Plain by the Heart, under the inner arch and at the head of the long drip; the upper arch Stone and the lower Veiled, so either arm opens a way; then the long drip Veiled across both its lanes and Bulwark before her heart (Stone until #483), so neither arm walks it alone. **Her heart is Guarded from here on**, on every shell. The shells after her are Plain but for it until #489.
 - **The marks** are `DESIGN.md`'s: a class is the grain of her ground, brick turning strike and dots turning magic. The Grimoire's `Class` page draws all six.
 - **The Inspector** writes the class and what it turns on a line of its own (`Stone · turns 90% of strike, none of magic`), strike and magic as what gets through, and the melissae at a cell against its places.
 - **Save version 40** adds the Shrine unraised and all the melissae wanted. A hive mid-attempt on Gamaliel or past her plays on where it stood, on ground that now has classes, and may raise a Shrine in its next tending. On Gamaliel each cell keeps the share of its hold it had left, against her new holds.
 
-Waits for a later ticket: Gamaliel's final numbers and the demons' classes (#483); regions for the shells after her (#489).
+Waits for a later ticket: regions for the shells after her (#489).
 
 ### #480: a Queen power a lever, vows on beaten shells, and Lilith's numbers
 
@@ -447,7 +444,7 @@ What the build settled:
 - **Lilith asks for the Armoury's power.** An armoury at its first level with none makes no headway on her: its row says her front holds.
 - **Save version 41**: what was spent on Fecund, Viaticum and Quickening is refunded, and jelly made up to what the shells beaten pay now where that is more. An attempt on Lilith goes on, each cell keeping its share of her new holds. A vow already bound stays bound. The builders' priority stays as it was.
 
-Waits for a later ticket: Gamaliel's and Samael's numbers. Seven powers make both far easier than their targets until #483 and later set them.
+Waits for a later ticket: Samael's numbers. Seven powers make her far easier than her target until they are set.
 
 ### #503: from the author's play of Lilith
 
@@ -456,6 +453,28 @@ The author took Lilith on 2026-12-26 in **3:09** of focus, against a target of a
 - **Chandlers finish a wall** (**Push back**, Wax; `husks.ts`, `byWallsIn`). Over ten session lengths the scripted player's chandlers changed place 1.4 times a minute, not 20; she fell at 3:39 on average, not 3:37, with 9 cells lost, not 8. Raids still strike the least wax first.
 - **The game's first swarm is by hand** (`after-fall.ts`, `awaitsFirstSwarm`). When Propylaia falls for the first time the hive stays, the Goal reads `Swarm`, and the player presses it. Her last cells taken while it waits are no completion, unless no shell is marked. Every later fall swarms by itself as before.
 - **A building's card counts down to its next bee**, or says why none is coming (`next-trained.ts`; spec 02, The Inspector).
+
+### #483: the demons on the new rules, and Gamaliel's numbers
+
+**Demons** above, and Gamaliel's table. `demon-rules.ts` (which demons are awake, what each does), `husks.ts` (`flown`), `classes.ts` (`DEMON_CLASS`), `formations.ts` (her sites and regions), `inspect.ts`, `grimoireEntries.ts`, `src/save/gamaliel-migration.ts`.
+
+- **`TUNING`**: `demons.bael` 1 (the soldiers an edge into it takes in full), `amdusias` 2 (steps) within `rouses` 3, `raum` 3; `demons.vepar` is gone, with its clock. `played.gamaliel`.
+- **State**: `husks.demons` keeps a clock for a Halphas alone.
+
+What the build settled:
+
+- **A cell's class is her heart's, then its demon's, then its region's**, and only where magic is met: on Propylaia and Lilith a demon's cell stays Plain. Five demons turn strike and five magic. Malphas is Stone and not Bulwark, since it holds half as much again already.
+- **A Vepar's husk leaves with the raid**, from the Vepar's own cell, in focus and in a breather alike. Vepar never sleeps. If the raid already strikes the cell nearest it, or another Vepar has picked that cell, it sends none. The Alarm's row and the bite on the map count it.
+- **Two Amdusias don't stack**, as no two of a kind do: her alarm is two higher while any stands within three of the hive's ground.
+- **Bael at one soldier an edge is his rule on every shell**, Propylaia's and Lilith's too. It moves the plain player there by a minute or two, and neither shell's numbers were touched.
+- **Focalor and Vinea** were checked against the table and already played as it has them (#476, #479).
+- **Gamaliel's sites moved to suit her regions.** Her first fill is Malphas in the upper arch, a Buer deep in the lower arch and no longer beside its first Veiled cells, a Vepar at the tip of the upper drip, a Buer on the long drip's last Veiled cell, and a Vepar and a Bael before her heart. The list is still eighteen long.
+- **The ground before her heart is Bulwark**, where it was Stone. With Stone a hive with no Shrine lost a quarter of an hour; with Bulwark, three quarters.
+- **The Inspector says why a cell is left alone.** On a cell of her front no bee strikes, while others are at work: `passed over · every place taken wears 109.9/s` where that is no more than it recovers, or `waits · every place taken wears 433.4/s` where too few bees are left over.
+- **Each demon's Grimoire page names its class**, and `Class` names those of the three any shell may hold.
+- **Save version 42**: on Gamaliel each cell keeps the share of its hold it had left, each of the hive's cells keeps the walls it had (a husk takes more wax now), and a raid further off than one comes now is brought to that. A Vepar's clock is dropped, and the husks in flight fly on. An attempt off Gamaliel is not changed.
+
+Waits for the author's play: whether her sites, the Bulwark door and her numbers stand. Samael and the shells after her keep derived numbers, far too easy now (#487, #490).
 
 ## Order of building
 

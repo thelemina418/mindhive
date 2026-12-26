@@ -69,7 +69,7 @@ describe('the Queen powers on the Tree (spec 09, What lasts)', () => {
   it('lists a power a lever by its building, with what it multiplies and what the hive makes now and with it, ☿’s not offered', async () => {
     const app = await onTree();
     expect(rows(group(app.root, 'Queen powers'))).toEqual([
-      { readout: 'Heart · honey ×1 → ×3 · now 2.43/s → 7.28', button: '5 jelly' },
+      { readout: 'Heart · honey ×1 → ×3 · now 2.13/s → 6.38', button: '5 jelly' },
       { readout: 'Nursery · hatching ×1 → ×3 · now 10.8/h → 32.4', button: '5 jelly' },
       { readout: 'Lodge · raising cells ×1 → ×3 · waits for the Lodge', button: '5 jelly' },
       { readout: 'Armoury · strike ×1 → ×3 · waits for the Armoury', button: '5 jelly' },
