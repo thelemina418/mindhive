@@ -13,8 +13,8 @@ import { centreOf, R } from './geometry';
 import { f2, hexAt } from './mapArt';
 import { counted, type HuskReading, type MapReading } from './mapReading';
 
-/** How far past the edge, into her cell, an edge's count stands: behind the middle of an edge at her cell's side; on a slanted edge, less far in and this far along it, toward her cell's side. */
-export const COUNT_IN = 2.9;
+/** How far past the edge, into her cell, an edge's count stands: behind the middle of an edge at her cell's side, its rim on the seam (#516); on a slanted edge, less far in and this far along it, toward her cell's side. */
+export const COUNT_IN = 2.5;
 /** On a slanted edge the disc stands in her cell's corner, its rim on the seam, so the widest time a cell is written (`99:59`) is clear of it (#388). */
 const COUNT_SLANT = { in: 1.6, along: 3.65 };
 /** The disc's radius, in map units. */
@@ -23,9 +23,8 @@ const COUNT_R = 2.4;
 /**
  * Where an edge's count is written: just inside her cell, since the edge
  * itself is the soldiers', who line it (ADR 0025). Her cell keeps its
- * number below its middle and a small row of darts at its head, so across a
- * slanted edge, which enters by one or the other, the count stands toward
- * her cell's side, clear of both.
+ * number in its middle, or below a mark that stands there, so across a
+ * slanted edge the count stands toward her cell's side, clear of it.
  */
 function edgePoint(from: string, to: string): { x: number; y: number } {
   const [a, b] = [centreOf(from), centreOf(to)];

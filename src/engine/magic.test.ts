@@ -11,7 +11,7 @@ import { frontOf } from './front';
 const GAMALIEL = shellById('gamaliel');
 const cellsOf = (c: CellClass): string[] => mapCells(GAMALIEL).map((p) => p.key).filter((k) => classOf(GAMALIEL, k) === c);
 
-/** The rim on Gamaliel, whole: the front runs along the Stone arch above and the Veiled one below. */
+/** The rim on Gamaliel, whole: the front runs along the Veiled arch above and the Stone one below. */
 const RIM = ['2,-1', '2,-2', '1,1', '0,2', '3,-2', '3,-3', '1,2', '0,3'];
 
 /** The Armoury's and the Shrine's Queen powers a hive that beats her cells one by one has: each arm × 9. */
@@ -38,10 +38,10 @@ describe('her classes of ground (spec 09, The two arms)', () => {
   it('each turn away what spec 09 says', () => {
     expect(CLASSES.map((c) => [c, TUNING.classes[c].strike, TUNING.classes[c].magic])).toEqual([
       ['plain', 0, 0],
-      ['stone', 90, 0],
-      ['veiled', 0, 90],
-      ['bulwark', 97, 25],
-      ['shrouded', 25, 97],
+      ['stone', 0, 90],
+      ['veiled', 90, 0],
+      ['bulwark', 25, 97],
+      ['shrouded', 97, 25],
       ['guarded', 50, 50],
     ]);
   });
@@ -55,12 +55,12 @@ describe('her classes of ground (spec 09, The two arms)', () => {
     expect(SHELLS.filter((s) => !hasMagic(s)).map((s) => s.id)).toEqual(['propylaia', 'lilith']);
   });
 
-  it('are drawn on Gamaliel’s formation in regions: Plain near the Heart, Stone above, Veiled below, and Bulwark before her heart', () => {
+  it('are drawn on Gamaliel’s formation in regions: Plain near the Heart, Veiled above, Stone below, and Shrouded before her heart', () => {
     for (const { key } of mapCells(GAMALIEL)) if (depthOf(GAMALIEL, key) <= 3) expect(classOf(GAMALIEL, key), key).toBe('plain');
-    expect(classOf(GAMALIEL, '7,-5')).toBe('stone');
-    expect(classOf(GAMALIEL, '3,5')).toBe('veiled');
-    for (const c of ['stone', 'veiled'] as const) expect(cellsOf(c).length, c).toBeGreaterThan(15);
-    for (const key of neighbours(GAMALIEL, heartOf(GAMALIEL))) expect(classOf(GAMALIEL, key), key).toBe('bulwark');
+    expect(classOf(GAMALIEL, '7,-5')).toBe('veiled');
+    expect(classOf(GAMALIEL, '3,5')).toBe('stone');
+    for (const c of ['veiled', 'stone'] as const) expect(cellsOf(c).length, c).toBeGreaterThan(15);
+    for (const key of neighbours(GAMALIEL, heartOf(GAMALIEL))) expect(classOf(GAMALIEL, key), key).toBe('shrouded');
     // Every cell named is hers, and none is named Plain or beside the Heart (`flaw`).
     expect(Object.keys(FORMATIONS.gamaliel.classes!).every((k) => GAMALIEL.formation.cells.includes(k))).toBe(true);
   });
@@ -218,8 +218,8 @@ describe('where each arm goes (spec 09, Where they go)', () => {
     const s = hive({ soldiers: 8, melissae: 8 });
     const struck = Object.keys(strikes(s)).map((k) => classOf(GAMALIEL, k));
     const worked = Object.keys(magics(s)).map((k) => classOf(GAMALIEL, k));
-    expect(struck).not.toContain('stone');
-    expect(worked).not.toContain('veiled');
+    expect(struck).not.toContain('veiled');
+    expect(worked).not.toContain('stone');
   });
 
   it('under heart and deposits, both take the first cells of the aim’s order they beat', () => {

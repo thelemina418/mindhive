@@ -51,7 +51,7 @@ import { beelineReadout, depthOf, HEART, heartOf, mapCells, shellOf, showsBeelin
 import { Arrows, strikesAt } from './Arrows';
 import { workOf, type Work } from './work';
 import { BeeMarks } from './BeeMarks';
-import { ClassGrain } from './classArt';
+import { ClassGrain, clearOf } from './classArt';
 import { CellMarks } from './CellMarks';
 import { flourish, type Flourishes } from './flourish';
 import { BeelineLine, ChangeRing, Focused, PencilRing } from './frontArt';
@@ -190,7 +190,7 @@ export function ShellMap({ state, selected, wall, onCell = (key) => (selected.va
               <g key={p.key} transform={place(p.key)}>
                 <g class={held ? (p.key === HEART ? 'ground comb painted' : 'ground comb') : 'ground mass'}>
                   <polygon points={MASS} style={held ? undefined : { fill: fill(p.key) }} />
-                  {c?.ground && <ClassGrain ground={c.ground} under={p.key === heart ? 'heart' : c.demon !== null || c.reliquary !== null ? 'mark' : null} fill={fill(p.key)} />}
+                  {c?.ground && <ClassGrain ground={c.ground} under={clearOf(c, p.key === heart)} fill={fill(p.key)} />}
                   <polygon class="seam" points={SEAM} />
                 </g>
               </g>

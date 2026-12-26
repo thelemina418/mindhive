@@ -253,7 +253,7 @@ describe('the map’s marks in the Grimoire (ADR 0024; #371)', () => {
     ['bael', '.demon.bael', 'Demon'],
     ['buer', '.demon.buer', 'Demon'],
     ['a building stopped', '.building.lost:not(.comb)', 'Building'],
-    ['a struck cell', '.traces .darts', 'Front'],
+    ['a struck cell', '.traces .rings', 'Front'],
     ['the time left', '.number.falls', 'Front'],
     ['soldiers striking against how many may', '.edge .number', 'Front'],
     ['a builder', '.bee.builder', 'Caste'],

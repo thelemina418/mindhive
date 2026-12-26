@@ -13,10 +13,11 @@ import { CLASSES, PLANET_SYMBOL, planetOf, shellOf, SHELLS, TUNING, type Buildin
 import { StrikeArrow } from './Arrows';
 import { ClassGrain } from './classArt';
 import { turnsLine } from './classWords';
+import { Demon, DEMON_SIGILS } from './demonArt';
 import { COUNT_IN, Due, EdgeCount, HuskFlight } from './FrontMarks';
-import { Bite, ChangeRing, Demon, Opened, PencilRing, Picked, BeelineEnd, BeelineLine, Reliquary, Traces, Walls } from './frontArt';
+import { Bite, ChangeRing, Opened, PencilRing, Picked, BeelineEnd, BeelineLine, Reliquary, Traces, Walls } from './frontArt';
 import { MAP_PLATE, type Page } from './grimoireEntries';
-import { BeeFigure, Building, Comb, Corners, hex, HiveHeart, LevelMark, NUMBER_Y, ShellHeart } from './mapArt';
+import { BeeFigure, Building, Comb, Corners, hex, HiveHeart, LevelMark, ShellHeart } from './mapArt';
 import { tierAt, type Caste, type Tier } from './marks';
 import { HeartHatching } from './NextBee';
 import { heartFill, lookOf, shellDark, shellFill } from './sigils';
@@ -66,29 +67,18 @@ function Cell({ held = false, depth = 0, yield: y = 1, heart = false, at = 0, hu
 
 const KIND_NAME: Readonly<Record<BuildingKind, string>> = { heart: 'Heart', nursery: 'Nursery', lodge: 'Lodge', armoury: 'Armoury', chandlery: 'Chandlery', shrine: 'Shrine' };
 const KIND_OF: Readonly<Partial<Record<Page, BuildingKind>>> = { Nursery: 'nursery', Lodge: 'lodge', Armoury: 'armoury', Chandlery: 'chandlery', Shrine: 'shrine' };
-const DEMONS: readonly { kind: DemonKind; name: string; reads: string }[] = [
-  { kind: 'malphas', name: 'Malphas', reads: 'a solid block' },
-  { kind: 'bael', name: 'Bael', reads: 'two brackets, a narrow gate' },
-  { kind: 'buer', name: 'Buer', reads: 'a cross in a dotted ring' },
-];
-/** The shells' own demons, each its mark on its own page (spec 02, The shells' demons); a reaching one also asleep, faint. */
-const OWN_DEMONS: Readonly<Partial<Record<Page, { kind: DemonKind; reads: string; sleeps: boolean }>>> = {
-  Vepar: { kind: 'vepar', reads: 'a crescent', sleeps: false },
-  Amdusias: { kind: 'amdusias', reads: 'two chevrons rising', sleeps: false },
-  Valefor: { kind: 'valefor', reads: 'a deposit’s hexagon struck through', sleeps: true },
-  Focalor: { kind: 'focalor', reads: 'a six-armed star', sleeps: false },
-  Halphas: { kind: 'halphas', reads: 'a husk’s dart in a ring', sleeps: true },
-  Raum: { kind: 'raum', reads: 'a wedge pressed on a bar', sleeps: true },
-  Vinea: { kind: 'vinea', reads: 'three walls, the middle broken', sleeps: false },
-};
+/** The demons every shell can set, on the Demon page; the shells' own have each its own (spec 02, The shells' demons), and a reaching one is also drawn asleep, faint. */
+const DEMONS: readonly DemonKind[] = ['malphas', 'bael', 'buer'];
+const OWN_DEMONS: Readonly<Partial<Record<Page, DemonKind>>> = { Vepar: 'vepar', Amdusias: 'amdusias', Valefor: 'valefor', Focalor: 'focalor', Halphas: 'halphas', Raum: 'raum', Vinea: 'vinea' };
+const SLEEPS: readonly DemonKind[] = ['valefor', 'halphas', 'raum'];
 /** What each class of ground is drawn as (`ClassGrain`). */
 const GRAIN_READS: Readonly<Record<CellClass, string>> = {
   plain: 'bare ground',
   stone: 'courses of brick',
-  veiled: 'a veil of dots',
-  bulwark: 'heavy brick, dots at its foot',
-  shrouded: 'heavy dots, brick at its foot',
-  guarded: 'brick above, dots below',
+  veiled: 'a mist of dots',
+  bulwark: 'scales, each with a ridge',
+  shrouded: 'scales, each with an eye',
+  guarded: 'bare scales',
 };
 const CASTES: readonly { caste: Caste; name: string; reads: string }[] = [
   { caste: 'worker', name: 'Worker', reads: 'a dot' },
@@ -153,7 +143,7 @@ export function marksOf(page: Page, state: GameState): readonly Mark[] {
     return [
       kindMark(kind, hue),
       { name: 'Melissa', reads: 'a crescent', draw: <Cell held hue={hue}>{bee('melissa')}</Cell> },
-      { name: 'Magic on a cell', reads: 'its darts lit as the strike’s are, the two arms together · it needs no soldier beside the cell', draw: <Cell hue={hue}><Traces hold={0.64} darts={1} /></Cell> },
+      { name: 'Magic on a cell', reads: 'its rings lit as the strike’s are, the two arms together · it needs no soldier beside the cell', draw: <Cell hue={hue}><Traces hold={0.64} rings={1} /></Cell> },
       { name: 'A cell worn open', reads: 'honey all the way round, her class gone from it · the hive takes it as soon as it touches it', draw: <Cell hue={hue}><Opened /></Cell> },
     ];
   if (kind) return [kindMark(kind, hue), ...(kind === 'chandlery' ? [{ name: 'Chandler', reads: 'a taper', draw: <Cell held hue={hue}>{bee('chandler')}</Cell> }] : [])];
@@ -224,16 +214,16 @@ export function marksOf(page: Page, state: GameState): readonly Mark[] {
       return [
         {
           name: 'A struck cell',
-          reads: 'the line round its edge: the hold left · its darts: how fast it falls, against the whole of its hold',
-          draw: <Cell hue={hue}><Traces hold={0.64} darts={2} /></Cell>,
+          reads: 'the line round its edge: the hold left · the rings inside it: how fast it falls, against the whole of its hold',
+          draw: <Cell hue={hue}><Traces hold={0.64} rings={2} /></Cell>,
         },
         {
-          name: 'Darts',
-          reads: 'one: slow · two: from full in 10 minutes or less · three: in 3 or less · none lit: it won’t fall',
+          name: 'Rings',
+          reads: 'lit from the outside in · one: slow · two: from full in 10 minutes or less · three: in 3 or less · none lit: it won’t fall',
           cells: 3,
           draw: [1, 2, 3].map((n, i) => (
             <Cell key={n} at={i} hue={hue}>
-              <Traces hold={0.64} darts={n} />
+              <Traces hold={0.64} rings={n} />
             </Cell>
           )),
         },
@@ -242,8 +232,8 @@ export function marksOf(page: Page, state: GameState): readonly Mark[] {
           reads: 'written in a struck cell while it is falling',
           draw: (
             <Cell hue={hue}>
-              <Traces hold={0.3} darts={2} />
-              <text class="number falls" y={NUMBER_Y}>
+              <Traces hold={0.3} rings={2} />
+              <text class="number falls" y={0}>
                 2:40
               </text>
             </Cell>
@@ -317,7 +307,7 @@ export function marksOf(page: Page, state: GameState): readonly Mark[] {
     case 'Class':
       return CLASSES.map((ground) => ({ name: capitalise(ground), reads: `${GRAIN_READS[ground]} · ${turnsLine(ground)}`, draw: <Cell hue={hue}><ClassGrain ground={ground} /></Cell> }));
     case 'Demon':
-      return DEMONS.map(({ kind, name, reads }) => ({ name, reads, draw: <Cell depth={0.5} hue={hue}><Demon kind={kind} ghost /></Cell> }));
+      return DEMONS.map((kind) => ({ name: capitalise(kind), reads: DEMON_SIGILS[kind].reads, draw: <Cell depth={0.5} hue={hue}><Demon kind={kind} ghost /></Cell> }));
     case 'Vepar':
     case 'Amdusias':
     case 'Valefor':
@@ -325,14 +315,14 @@ export function marksOf(page: Page, state: GameState): readonly Mark[] {
     case 'Halphas':
     case 'Raum':
     case 'Vinea': {
-      const { kind, reads, sleeps } = OWN_DEMONS[page]!;
-      const own = [{ name: page, reads, draw: <Cell depth={0.5} hue={hue}><Demon kind={kind} ghost /></Cell> }];
-      return sleeps ? [...own, { name: `${page}, asleep`, reads: 'its mark, faint', draw: <Cell depth={0.5} hue={hue}><Demon kind={kind} asleep ghost /></Cell> }] : own;
+      const kind = OWN_DEMONS[page]!;
+      const own = [{ name: page, reads: DEMON_SIGILS[kind].reads, draw: <Cell depth={0.5} hue={hue}><Demon kind={kind} ghost /></Cell> }];
+      return SLEEPS.includes(kind) ? [...own, { name: `${page}, asleep`, reads: 'its sigil, faint', draw: <Cell depth={0.5} hue={hue}><Demon kind={kind} asleep ghost /></Cell> }] : own;
     }
     case 'Reliquary':
       return [
-        { name: 'Reliquary', reads: 'a filled lozenge · pays royal jelly', draw: <Cell depth={0.5} hue={hue}><Reliquary pays="jelly" ghost /></Cell> },
-        { name: 'Reliquary, taken before', reads: 'a lozenge in outline · pays honey', draw: <Cell depth={0.5} hue={hue}><Reliquary pays="honey" ghost /></Cell> },
+        { name: 'Reliquary', reads: 'a casket, and all six corners of the cell filled in · pays royal jelly', draw: <Cell depth={0.5} hue={hue}><Reliquary pays="jelly" ghost /></Cell> },
+        { name: 'Reliquary, taken before', reads: 'the same in outline · pays honey', draw: <Cell depth={0.5} hue={hue}><Reliquary pays="honey" ghost /></Cell> },
       ];
     default:
       return [];

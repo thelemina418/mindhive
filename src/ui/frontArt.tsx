@@ -2,13 +2,12 @@
  * The drawing of the contest on one cell (ADR 0024; `DESIGN.md`,
  * the map), each round the cell's centre: the hive's walls of wax inked on
  * the hexagon's sides, her bite, a struck cell's hold round its edge and its
- * darts, her demons' marks, the beeline's pennant and line, and the two ways a cell
+ * rings, a reliquary, the beeline's pennant and line, and the two ways a cell
  * is singled out (pointed at, selected). `mapArt.tsx` draws what stands on a
  * cell; the Grimoire's plate draws through both.
  */
-import type { DemonKind } from '../engine/engine';
 import { centreOf, R } from './geometry';
-import { corner, f2, hexAt } from './mapArt';
+import { corner, cornerFill, f2, hexAt } from './mapArt';
 import { PENNANT } from './Pennant';
 
 /* ---------- The hive's walls: one side of the hexagon a wall, counted clockwise from the top. ---------- */
@@ -87,15 +86,15 @@ export function Bite({ edge, falls = false }: { edge: number; falls?: boolean })
   return <path class={falls ? 'bite falls' : 'bite'} data-bite={edge} data-falls={falls || undefined} d={`M${f2(m.x - along.x * 2.7)} ${f2(m.y - along.y * 2.7)}L${f2(tip.x)} ${f2(tip.y)}L${f2(m.x + along.x * 2.7)} ${f2(m.y + along.y * 2.7)}`} />;
 }
 
-/* ---------- A struck cell: the hold left round its edge, and darts for how fast it falls. ---------- */
+/* ---------- A struck cell: the hold left round its edge, and rings closing on its middle for how fast it falls. ---------- */
 
-/** The most darts a struck cell lights. */
-export const DARTS = 3;
+/** The most rings a struck cell lights. */
+export const RINGS = 3;
 
-/** A struck cell's reading: the hold left (0–1), and how fast it falls, in darts lit: none while it won't fall. Null darts on a cell nothing works on, only short of its hold. */
+/** A struck cell's reading: the hold left (0–1), and how fast it falls, in rings lit: none while it won't fall. Null rings on a cell nothing works on, only short of its hold. */
 export interface Struck {
   readonly hold: number;
-  readonly darts: number | null;
+  readonly rings: number | null;
 }
 
 /** A closed hexagon at `k`, from the top corner clockwise, as a path: the hold's trace is laid along it by dashes. */
@@ -105,28 +104,28 @@ const OUTER = round(0.865);
 
 const share = (n: number) => Math.max(0, Math.min(1, n));
 
-/** The darts' places: one under another down the middle, or, over a mark of the cell's own, in a row at its head. */
-const DART_AT = Array.from({ length: DARTS }, (_, i) => ({ x: 0, y: -5.1 + i * 2.2 }));
-const DART_OVER = Array.from({ length: DARTS }, (_, i) => ({ x: (i - 1) * 3, y: -5.9 }));
+/** The rings, the outermost first: spread toward the middle, leaving it room for the time left; or, round a mark of the cell's own, drawn close inside its edge. */
+const RING = [0.7, 0.56, 0.42].map(round);
+const RING_ROUND = [0.775, 0.705, 0.635].map(round);
 
 /**
- * A cell the hive wears (#505). Round its edge, the hold left; down its
- * middle three darts pointing in, lit for how fast the strike and the magic,
- * less what she recovers, wear the whole of its hold (`dartsOf`): one slow,
- * two steady, three strong, none lit while it won't fall. `over` draws them
- * small at the cell's head, where a demon, a reliquary, a pennant or her
- * heart has the middle. A cell nothing works on, short of its hold, draws the
- * hold alone.
+ * A cell the hive wears (#505, #516). Round its edge, the hold left; inside
+ * it three hexagons, one in another, lit inward for how fast the strike and
+ * the magic, less what she recovers, wear the whole of its hold (`ringsOf`):
+ * one slow, two steady, three strong, none lit while it won't fall. `over`
+ * draws them close under its edge, where a demon, a reliquary, a pennant or
+ * her heart has the middle. A cell nothing works on, short of its hold, draws
+ * the hold alone.
  */
-export function Traces({ hold, darts, over = false }: Struck & { over?: boolean }) {
+export function Traces({ hold, rings, over = false }: Struck & { over?: boolean }) {
   return (
-    <g class="traces" data-hold={Math.round(share(hold) * 1000) / 1000} data-darts={darts ?? undefined}>
+    <g class="traces" data-hold={Math.round(share(hold) * 1000) / 1000} data-rings={rings ?? undefined}>
       <path class="track" d={OUTER} />
       <path class="trace hold" d={OUTER} pathLength={100} style={{ strokeDasharray: `${f2(share(hold) * 100)} 100` }} />
-      {darts !== null && (
-        <g class={over ? 'darts over' : 'darts'}>
-          {(over ? DART_OVER : DART_AT).map(({ x, y }, i) => (
-            <path key={i} class={i < darts ? 'dart-mark lit' : 'dart-mark'} d={over ? `M${f2(x - 1.2)} ${y}l1.2 1l1.2 -1` : `M-2.4 ${f2(y)}L0 ${f2(y + 1.7)}L2.4 ${f2(y)}`} />
+      {rings !== null && (
+        <g class={over ? 'rings over' : 'rings'}>
+          {(over ? RING_ROUND : RING).map((d, i) => (
+            <path key={i} class={i < rings ? 'ring-mark lit' : 'ring-mark'} d={d} />
           ))}
         </g>
       )}
@@ -137,65 +136,26 @@ export function Traces({ hold, darts, over = false }: Struck & { over?: boolean 
 /** A cell of hers worn open (spec 09, The two arms): the hive's honey all the way round, where her hold was. The hive takes it as soon as it touches it. */
 export const Opened = () => <path class="opened" d={OUTER} />;
 
-/* ---------- Her demons: one mark a kind, in the middle of the cell. ---------- */
-
-const DEMON_Y = -0.9;
-
-/**
- * Malphas a solid block; Bael two brackets, a narrow gate; Buer a cross in
- * a dotted ring; Vepar a crescent; Amdusias two chevrons rising; Valefor a
- * deposit's hexagon struck through; Focalor a six-armed star; Halphas a
- * husk's dart in a ring; Raum a wedge pressed down on a building's bar;
- * Vinea three walls, the middle one broken (spec 02, The shells' demons). A
- * reaching demon asleep is drawn faint (`asleep`). Each ends above the
- * cell's number, which a struck cell that is falling writes under it.
- */
-export function Demon({ kind, asleep = false, ghost = false }: { kind: DemonKind; asleep?: boolean; ghost?: boolean }) {
-  return (
-    <g class={`demon ${kind}${asleep ? ' asleep' : ''}`} data-demon={ghost ? undefined : kind} data-asleep={ghost || !asleep ? undefined : ''} transform={`translate(0 ${DEMON_Y})`}>
-      {kind === 'malphas' && <polygon class="block" points={hexAt(0, 0, 2.9)} />}
-      {kind === 'bael' && <path d="M-1.3 -3H-2.9V3H-1.3M1.3 -3H2.9V3H1.3" />}
-      {kind === 'buer' && (
-        <>
-          <path class="cross" d="M0 -2.1V2.1M-2.1 0H2.1" />
-          <circle class="dotted" r={3.1} />
-        </>
-      )}
-      {kind === 'vepar' && <path class="block" d="M0.8 -3A3 3 0 1 0 0.8 3A2.3 2.3 0 1 1 0.8 -3Z" />}
-      {kind === 'amdusias' && <path d="M-2.6 0.2L0 -2.4L2.6 0.2M-2.6 2.8L0 0.2L2.6 2.8" />}
-      {kind === 'valefor' && <path d={`M${hexAt(0, 0, 2.5).replaceAll(' ', 'L')}ZM-3 2.6L3 -2.6`} />}
-      {kind === 'focalor' && <path d="M0 -3V3M-2.6 -1.5L2.6 1.5M-2.6 1.5L2.6 -1.5" />}
-      {kind === 'halphas' && (
-        <>
-          <polygon class="block" points="-1.4,-1.6 2.1,0 -1.4,1.6" />
-          <circle r={3.1} />
-        </>
-      )}
-      {kind === 'raum' && (
-        <>
-          <polygon class="block" points="-2.4,-2.8 2.4,-2.8 0,0.6" />
-          <path d="M-2.9 2.5H2.9" />
-        </>
-      )}
-      {kind === 'vinea' && <path d="M-2.8 -1.8H2.8M-2.8 0H-0.8M0.8 0H2.8M-2.8 1.8H2.8" />}
-    </g>
-  );
-}
-
-/* ---------- A reliquary (spec 06, Between shells): a lozenge, filled while its first take pays royal jelly, in outline once it pays honey. ---------- */
+/* ---------- A reliquary (spec 06, Between shells; #516): a casket in the middle and a pale corner at each of its six, as a deposit has honey's; all filled while its first take pays royal jelly, all in outline once it pays honey. ---------- */
 
 export function Reliquary({ pays, ghost = false }: { pays: 'jelly' | 'honey'; ghost?: boolean }) {
   return (
-    <g class={`reliquary ${pays}`} data-reliquary={ghost ? undefined : pays} transform={`translate(0 ${DEMON_Y})`}>
-      <path d="M0 -3.2L2.4 0L0 3.2L-2.4 0Z" />
+    <g class={`reliquary ${pays}`} data-reliquary={ghost ? undefined : pays}>
+      {[0, 1, 2, 3, 4, 5].map((i) => (
+        <polygon key={i} points={cornerFill(i)} />
+      ))}
+      <path d="M0 -4.1L3 0L0 4.1L-3 0Z" />
     </g>
   );
 }
 
 /* ---------- The beeline (spec 04, The beeline): a pennant on its last cell (ADR 0025), heavy while the aim is the beeline and quiet, in dashed line, under any other aim; and one line through its cells. ---------- */
 
+/** How far over a cell's middle the pennant stands. */
+const PENNANT_Y = -0.9;
+
 /** The pennant's 14-unit box drawn 7 map units across, its staff's foot at the cell's middle line. */
-const PENNANT_AT = `translate(-3 ${f2(DEMON_Y - 3.6)}) scale(0.5)`;
+const PENNANT_AT = `translate(-3 ${f2(PENNANT_Y - 3.6)}) scale(0.5)`;
 
 export function BeelineEnd({ ghost = false, quiet = false }: { ghost?: boolean; quiet?: boolean }) {
   return (

@@ -451,7 +451,7 @@ Redrawn by #365 to the dance floor ([ADR 0024](../adr/0024-the-look-is-the-dance
 
 - **Hue means side.** Warm is the hive's: `honey` for its cells, `paint` for its bees and its Heart. Each shell is drawn in her own cold hue, with her own **sigil**, an original drawing (`src/ui/sigils.ts`); only one shell is on the map at a time. Every hued thing also differs in shape, and the Inspector names the side in words.
 - **The hive's ground** is flat honey, the same on every cell, the sheet showing in the seams between cells. A cell's level is counted like change at its foot, without end (#476): a dot for one, a pill for five, a hexagon for ten, a ringed hexagon for fifty. A level too long for its cell is drawn a little smaller, then leaves out its ones. A level being built is an empty ring after them, filled clockwise as far as its work has come.
-- **The shell's ground** is her hue, darker the deeper it lies, where she holds harder. A cell that turns strike or magic shows its class in the grain of its ground, under every mark: brick, dots, or both (#482).
+- **The shell's ground** is her hue, darker the deeper it lies, where she holds harder. A cell that turns strike or magic shows its class in the grain of its ground, under every mark: brick, mist or scales (#482, #516).
 - **A deposit** fills in the corners of its cell: three for ×4, all six for ×8, on either side's ground, and the same with a comb or a building on it (#505).
 - **The Heart** is the one painted cell, a ring and a dot. **Her heart** is her darkest cell and carries her sigil, visible from the first second; her alarm is ticks round it, and the time to her next raid is written at its foot. Once taken, her sigil lies in ink on the hive's honey.
 - **A demon** carries its kind in the middle of its cell, a mark a kind (`DESIGN.md`; #454); a reaching one asleep is drawn faint.
@@ -462,9 +462,9 @@ Redrawn by #365 to the dance floor ([ADR 0024](../adr/0024-the-look-is-the-dance
   | Mark | Reads |
   |---|---|
   | The line round its edge, from the top corner clockwise | The hold left, as a share of the whole hexagon |
-  | One to three darts in its middle, or in a small row at its head where a demon or a comb stands there | How fast it falls: the strike and the magic getting through, less what she recovers, against the whole of its hold. From full in 3 minutes or less, three; in 10 or less, two; slower, one. None lit, it won't fall |
+  | Three hexagons, one in another, lit from the outside in; close under its edge where a demon or another mark has the middle (#516) | How fast it falls: the strike and the magic getting through, less what she recovers, against the whole of its hold. From full in 3 minutes or less, three lit; in 10 or less, two; slower, one. None lit, it won't fall |
 
-  While a cell falls its time left is written in it.
+  While a cell falls its time left is written inside the rings, or below a mark that has the middle.
 
   A cell short of its hold that nothing strikes draws the line alone. One worn to nothing that the hive does not touch yet is ringed in honey, its class gone (#482). Across an edge struck by fewer soldiers than it has places for, the two counts are written on a disc of the sheet just inside her cell: behind the middle of an edge at her cell's side, and in her cell's corner across a slanted edge, clear of the time written in her cell (#388).
 - **Three numbers** are written on the map and no others (`src/ui/map-numbers.test.tsx`): the time left in a falling cell (`M:SS` under 100 minutes, whole hours from there, as `12h`; #388), soldiers striking against an edge's places, and the time to her next raid. The map writes no word.
@@ -529,7 +529,7 @@ Alarm       4 · 3 husks every 258 s · each takes 70 wax
 | The Heart | `Heart`, and its level once raised | `the hive’s · depth 0`, and `cell level 2` once its cell has one | `Hatching` · `12/h`, the bar the part of the next bee hatched | `Workers 4/4` `Honey 0.40/s` `Nurses 2` | `Queen powers` · `Fecund 2`, once any is held |
 | Her plain cell | `Cell` | `Lilith’s · depth 5`, and `a Buer beside it` | `Hold` · `2 211 / 3 417` | `recovers 6.8/s` | none |
 | A deposit of hers | `Deposit ×4` | as her plain cell's | `Hold` | `recovers` | none |
-| Any cell of hers that turns something (#482) | as its row here | as its row here, then its class on a line of its own: `Stone · turns 90% of strike, none of magic`; `Plain · turns nothing` from Gamaliel on | as its row here | struck: `Strike` `Magic` `falls in` `recovers` | struck: `Melissae` · `8 of 8 · edges 4 of 4 · 2 of 4` |
+| Any cell of hers that turns something (#482) | as its row here | as its row here, then its class on a line of its own: `Stone · turns none of strike, 90% of magic`; `Plain · turns nothing` from Gamaliel on | as its row here | struck: `Strike` `Magic` `falls in` `recovers` | struck: `Melissae` · `8 of 8 · edges 4 of 4 · 2 of 4` |
 | A cell worn open (#482) | what the cell is | `open · taken when the hive touches it` | `Hold` · `0 / 1 191` | none | none |
 | A demon (#454) | its name: `Malphas`, `Bael`, `Buer`, `Halphas` | `demon · Lilith’s · depth 10` (and a reaching one's `awake` or `asleep · wakes within 3`), with `deposit ×4` on one; then its rule, `holds ×1.5`, on a line of its own (#471) | `Hold` | `recovers` | none |
 | A cell of her front no bee strikes, while others are at work (#483) | as its row here | as its row here | `Hold` | `recovers`, then why: `passed over · every place taken wears 109.9/s` where that is no more than it recovers, else `waits · every place taken wears 433.4/s` | none |
