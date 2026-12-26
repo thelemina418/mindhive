@@ -16,7 +16,7 @@ import { turnsLine } from './classWords';
 import { COUNT_IN, Due, EdgeCount, HuskFlight } from './FrontMarks';
 import { Bite, ChangeRing, Demon, Opened, PencilRing, Picked, BeelineEnd, BeelineLine, Reliquary, Traces, Walls } from './frontArt';
 import { MAP_PLATE, type Page } from './grimoireEntries';
-import { BeeFigure, Building, Comb, Drops, fullOn, hex, HiveHeart, LevelMark, NUMBER_Y, ShellHeart } from './mapArt';
+import { BeeFigure, Building, Comb, Corners, hex, HiveHeart, LevelMark, NUMBER_Y, ShellHeart } from './mapArt';
 import { tierAt, type Caste, type Tier } from './marks';
 import { HeartHatching } from './NextBee';
 import { heartFill, lookOf, shellDark, shellFill } from './sigils';
@@ -57,7 +57,7 @@ function Cell({ held = false, depth = 0, yield: y = 1, heart = false, at = 0, hu
         <polygon points={MASS} style={fill === undefined ? undefined : { fill }} />
       </g>
       <g class={held ? 'cell held' : 'cell shell'}>
-        <Drops yield={y} />
+        <Corners yield={y} />
         {children}
       </g>
     </g>
@@ -131,21 +131,11 @@ export function marksOf(page: Page, state: GameState): readonly Mark[] {
     return [
       {
         name: 'Comb',
-        reads: 'three cells of honeycomb in ink, on a deposit · under it a short bar for each level, a long one for each five',
+        reads: 'three cells of honeycomb in ink, on a deposit’s cell · under it a short bar for each level, a long one for each five',
         cells: 3,
         draw: [1, 2, 3].map((level, i) => (
           <Cell key={level} held at={i} hue={hue}>
-            <Comb level={level} full={fullOn(4)} ghost />
-          </Cell>
-        )),
-      },
-      {
-        name: 'Its cells',
-        reads: 'filled with the deposit’s honey · two on ×4, three on ×8, in place of the drops',
-        cells: 2,
-        draw: ([4, 8] as const).map((y, i) => (
-          <Cell key={y} held at={i} hue={hue}>
-            <Comb level={1} full={fullOn(y)} ghost />
+            <Comb level={level} ghost />
           </Cell>
         )),
       },
@@ -154,7 +144,7 @@ export function marksOf(page: Page, state: GameState): readonly Mark[] {
         reads: 'dashed, with no bars · it keeps its level for the hive’s return',
         draw: (
           <Cell hue={hue}>
-            <Comb level={1} full={fullOn(4)} lost ghost />
+            <Comb level={1} lost ghost />
           </Cell>
         ),
       },
@@ -163,7 +153,7 @@ export function marksOf(page: Page, state: GameState): readonly Mark[] {
     return [
       kindMark(kind, hue),
       { name: 'Melissa', reads: 'a crescent', draw: <Cell held hue={hue}>{bee('melissa')}</Cell> },
-      { name: 'Magic on a cell', reads: 'the inner line in dashes, after the strike’s · it needs no soldier beside the cell', draw: <Cell hue={hue}><Traces strike={0.3} magic={0.4} recovery={0.45} hold={0.64} /></Cell> },
+      { name: 'Magic on a cell', reads: 'its darts lit as the strike’s are, the two arms together · it needs no soldier beside the cell', draw: <Cell hue={hue}><Traces hold={0.64} darts={1} /></Cell> },
       { name: 'A cell worn open', reads: 'honey all the way round, her class gone from it · the hive takes it as soon as it touches it', draw: <Cell hue={hue}><Opened /></Cell> },
     ];
   if (kind) return [kindMark(kind, hue), ...(kind === 'chandlery' ? [{ name: 'Chandler', reads: 'a taper', draw: <Cell held hue={hue}>{bee('chandler')}</Cell> }] : [])];
@@ -234,15 +224,25 @@ export function marksOf(page: Page, state: GameState): readonly Mark[] {
       return [
         {
           name: 'A struck cell',
-          reads: 'two lines along the hexagon · outer: the hold left · inner: the strike, with a tick where her recovery stands; past the tick the cell is falling',
-          draw: <Cell hue={hue}><Traces strike={0.7} magic={0} recovery={0.45} hold={0.64} /></Cell>,
+          reads: 'the line round its edge: the hold left · its darts: how fast it falls, against the whole of its hold',
+          draw: <Cell hue={hue}><Traces hold={0.64} darts={2} /></Cell>,
+        },
+        {
+          name: 'Darts',
+          reads: 'none lit: it won’t fall · one: slow · two: from full in 10 minutes or less · three: in 3 or less',
+          cells: 4,
+          draw: [0, 1, 2, 3].map((n) => (
+            <Cell key={n} at={n} hue={hue}>
+              <Traces hold={0.64} darts={n} />
+            </Cell>
+          )),
         },
         {
           name: 'Time left',
           reads: 'written in a struck cell while it is falling',
           draw: (
             <Cell hue={hue}>
-              <Traces strike={0.7} magic={0} recovery={0.45} hold={0.3} />
+              <Traces hold={0.3} darts={2} />
               <text class="number falls" y={NUMBER_Y}>
                 2:40
               </text>
@@ -269,7 +269,7 @@ export function marksOf(page: Page, state: GameState): readonly Mark[] {
         },
       ];
     case 'Deposit':
-      return ([4, 8] as const).map((y) => ({ name: `×${y}`, reads: `${y === 4 ? 'two' : 'three'} small hexagons at the head of the cell`, draw: <Cell held yield={y} hue={hue} /> }));
+      return ([4, 8] as const).map((y) => ({ name: `×${y}`, reads: `${y === 4 ? 'three corners' : 'all six corners'} of the cell filled in · in honey on her ground`, cells: 2, draw: [<Cell key="held" held yield={y} hue={hue} />, <Cell key="hers" at={1} yield={y} hue={hue} />] }));
     case 'Building':
       return [{ name: 'A building stopped', reads: 'its mark faint on her ground, with no bars', draw: <Cell hue={hue}><Building kind="nursery" stopped ghost /></Cell> }];
     case 'Wax':

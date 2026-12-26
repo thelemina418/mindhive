@@ -81,7 +81,7 @@ export interface CellReading {
   readonly ground: CellClass | null;
   /** Whether it is a cell of hers worn open, waiting for the hive to touch it (spec 09, The two arms). */
   readonly open: boolean;
-  /** A cell of hers struck, worked on, or short of its hold: its traces. */
+  /** A cell of hers struck, worked on, or short of its hold: the hold left, and its darts. */
   readonly struck: Struck | null;
   /** The strike on it in hold a second: 0 on a cell not struck. */
   readonly strike: number;
@@ -143,6 +143,12 @@ function buildingAt(state: GameState, key: string): CellReading['building'] {
   return kind === null ? null : { kind, level: state.buildings[kind].level, stopped: stopped(state, kind) };
 }
 
+/** The most seconds a cell takes to fall from its full hold, for each dart after the first (#505): within 10 minutes two, within 3 three. Over the plain player's Propylaia and Lilith one cell struck in four lights one, three in five two, and one in seven three. */
+const DART_WITHIN: readonly number[] = [600, 180];
+
+/** The darts lit on a cell of `full` hold losing `net` a second, her recovery taken off: how the hive's wear stands against the whole of the hold, whatever of it is left. None while it won't fall. */
+export const dartsOf = (full: number, net: number): number => (net <= 0 ? 0 : 1 + DART_WITHIN.filter((s) => full / net <= s).length);
+
 /** A hold counts as full within this share: recovery tops it up by sums. */
 const WHOLE = 0.999;
 
@@ -191,8 +197,6 @@ export function readMap(state: GameState, still = false): MapReading {
     const magic = c?.magic ?? 0;
     const wears = strike + magic;
     const open = isOpen(state, key);
-    // The whole of the inner trace is the most its places can make, so the tick stands where her recovery is against it.
-    const most = Math.max(c?.full ?? 0, wears, 1e-9);
     const steps = c && wears > c.recovery ? fallsIn(cell.hold.toNumber(), wears, c.recovery) : null;
     const facing = neighbours(shell, key).find((n) => cells[n]?.side === 'shell');
     const level = held ? levelIn(state.levels, key) : null;
@@ -215,7 +219,7 @@ export function readMap(state: GameState, still = false): MapReading {
       onBeeline: line === null || !line.includes(key) ? null : line.indexOf(key) + 1,
       ground: held || open || !hasMagic(shell) ? null : classOf(shell, key),
       open,
-      struck: !held && !open && (wears > 0 || hold < WHOLE) ? { strike: strike / most, magic: magic / most, recovery: (c?.recovery ?? 0) / most, hold } : null,
+      struck: !held && !open && (wears > 0 || hold < WHOLE) ? { hold, darts: c && wears > 0 ? dartsOf(fullShellHold(shell, key).toNumber(), wears - c.recovery) : null } : null,
       strike,
       magic,
       melissae: c?.melissae ?? 0,

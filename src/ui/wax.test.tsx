@@ -72,7 +72,7 @@ const walled = (walls = 3, bare: readonly string[] = []): GameState => {
 describe('her alarm in the Front group (spec 09, Push back)', () => {
   it('follows the aim on Lilith: her alarm, with when her next raid comes, its husks and what each takes; a cell’s walls are its reading in the Inspector', () => {
     const app = play();
-    expect(sectionHeads(app.root)).toEqual(['Bees', 'Honey', 'Buildings', 'Front · Holding']);
+    expect(sectionHeads(app.root)).toEqual(['Bees', 'Honey', 'Buildings', 'Front']);
     expect(rowReads(app.root.querySelector('[aria-label="Front"]')).map((l) => l?.split(' · ')[0])).toEqual(['Aim', 'Alarm']);
     // A new game: alarm 0, her next raid in 90 s, one husk taking 52 wax; no more than one while no cell past the Heart's ring is held.
     expect(alarmRow(app.root)!.getAttribute('aria-label')).toBe('Alarm · 0 · next raid in 90 s · 1 husk, 52 wax each · the next step brings 1 husk every 90 s, 62 wax each');

@@ -1,8 +1,8 @@
 /**
  * The drawing of the contest on one cell (ADR 0024; `DESIGN.md`,
  * the map), each round the cell's centre: the hive's walls of wax inked on
- * the hexagon's sides, her bite, a struck cell's two traces along the
- * hexagon, her demons' marks, the beeline's pennant and line, and the two ways a cell
+ * the hexagon's sides, her bite, a struck cell's hold round its edge and its
+ * darts, her demons' marks, the beeline's pennant and line, and the two ways a cell
  * is singled out (pointed at, selected). `mapArt.tsx` draws what stands on a
  * cell; the Grimoire's plate draws through both.
  */
@@ -87,56 +87,48 @@ export function Bite({ edge, falls = false }: { edge: number; falls?: boolean })
   return <path class={falls ? 'bite falls' : 'bite'} data-bite={edge} data-falls={falls || undefined} d={`M${f2(m.x - along.x * 2.7)} ${f2(m.y - along.y * 2.7)}L${f2(tip.x)} ${f2(tip.y)}L${f2(m.x + along.x * 2.7)} ${f2(m.y + along.y * 2.7)}`} />;
 }
 
-/* ---------- A struck cell: two traces that follow the hexagon. ---------- */
+/* ---------- A struck cell: the hold left round its edge, and darts for how fast it falls. ---------- */
 
-/** A struck cell's reading: the strike and the magic on it and her recovery, each as a share of the most its places can make, and the hold left (0–1). */
+/** The most darts a struck cell lights. */
+export const DARTS = 3;
+
+/** A struck cell's reading: the hold left (0–1), and how fast it falls, in darts lit: none while it won't fall. Null darts on a cell nothing works on, only short of its hold. */
 export interface Struck {
-  readonly strike: number;
-  readonly magic: number;
-  readonly recovery: number;
   readonly hold: number;
+  readonly darts: number | null;
 }
 
-/** A closed hexagon at `k`, from the top corner clockwise, as a path: a trace is laid along it by dashes. */
+/** A closed hexagon at `k`, from the top corner clockwise, as a path: the hold's trace is laid along it by dashes. */
 const round = (k: number): string => `M${[5, 0, 1, 2, 3, 4].map((i) => `${f2(corner(i, k).x)} ${f2(corner(i, k).y)}`).join('L')}Z`;
 
 const OUTER = round(0.865);
-const INNER = round(0.74);
 
 const share = (n: number) => Math.max(0, Math.min(1, n));
 
-/** Magic's part of the inner trace: from where the strike's ends, as far as `magic` reaches past it, in short dashes. */
-function broken(strike: number, magic: number): string {
-  const [from, to] = [share(strike) * 100, share(strike + magic) * 100];
-  const n = Math.max(1, Math.round((to - from) / MAGIC_DASH));
-  const each = (to - from) / n;
-  return `0 ${f2(from)} ${Array.from({ length: n }, () => `${f2(each * 0.56)} ${f2(each * 0.44)}`).join(' ')} 0 100`;
-}
-
-/** A dash of magic's trace and the gap after it, in hundredths of the way round. */
-const MAGIC_DASH = 3.4;
+/** The darts' places: one under another down the middle, or, over a mark of the cell's own, in a row at its head. */
+const DART_AT = Array.from({ length: DARTS }, (_, i) => ({ x: 0, y: -5.1 + i * 2.2 }));
+const DART_OVER = Array.from({ length: DARTS }, (_, i) => ({ x: (i - 1) * 3, y: -5.9 }));
 
 /**
- * The outer trace is the hold left; the inner is what wears it, the strike
- * in one line and the magic after it in dashes, with a tick where her
- * recovery stands: past the tick the cell is falling. Each grows
- * and shrinks along the hexagon (map-motion.css). A cell neither struck nor
- * worked on but short of its hold draws the outer alone.
+ * A cell the hive wears (#505). Round its edge, the hold left; down its
+ * middle three darts pointing in, lit for how fast the strike and the magic,
+ * less what she recovers, wear the whole of its hold (`dartsOf`): one slow,
+ * two steady, three strong, none lit while it won't fall. `over` draws them
+ * small at the cell's head, where a demon, a reliquary, a pennant or her
+ * heart has the middle. A cell nothing works on, short of its hold, draws the
+ * hold alone.
  */
-export function Traces({ strike, magic, recovery, hold }: Struck) {
-  const tick = Math.min(0.985, share(recovery)) * 100;
-  const worn = strike + magic > 0;
+export function Traces({ hold, darts, over = false }: Struck & { over?: boolean }) {
   return (
-    <g class="traces" data-hold={Math.round(share(hold) * 1000) / 1000} data-strike={strike > 0 ? Math.round(share(strike) * 1000) / 1000 : undefined} data-magic-share={magic > 0 ? Math.round(share(magic) * 1000) / 1000 : undefined} data-recovery={worn ? Math.round(share(recovery) * 1000) / 1000 : undefined}>
+    <g class="traces" data-hold={Math.round(share(hold) * 1000) / 1000} data-darts={darts ?? undefined}>
       <path class="track" d={OUTER} />
       <path class="trace hold" d={OUTER} pathLength={100} style={{ strokeDasharray: `${f2(share(hold) * 100)} 100` }} />
-      {worn && (
-        <>
-          <path class="track" d={INNER} />
-          {strike > 0 && <path class="trace strike" d={INNER} pathLength={100} style={{ strokeDasharray: `${f2(share(strike) * 100)} 100` }} />}
-          {magic > 0 && <path class="magic" d={INNER} pathLength={100} style={{ strokeDasharray: broken(strike, magic) }} />}
-          <path class="recovery" d={INNER} pathLength={100} style={{ strokeDasharray: `0 ${f2(tick - 0.9)} 1.8 100` }} />
-        </>
+      {darts !== null && (
+        <g class={over ? 'darts over' : 'darts'}>
+          {(over ? DART_OVER : DART_AT).map(({ x, y }, i) => (
+            <path key={i} class={i < darts ? 'dart-mark lit' : 'dart-mark'} d={over ? `M${f2(x - 1.2)} ${y}l1.2 1l1.2 -1` : `M-2.4 ${f2(y)}L0 ${f2(y + 1.7)}L2.4 ${f2(y)}`} />
+          ))}
+        </g>
       )}
     </g>
   );

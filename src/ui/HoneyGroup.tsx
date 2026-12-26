@@ -27,7 +27,7 @@ import { depositReadout, depthOf, HEART, honeyReadout, shellOf, showsWalls, type
 import { D, fmt } from '../engine/num';
 import { CasteMark } from './CasteMark';
 import { figure, signed } from './figures';
-import { Comb, fullOn } from './mapArt';
+import { hex, Corners } from './mapArt';
 import { inSession } from './MarkRow';
 import { useRows } from './PanelRows';
 import { Chevron, Upgrade } from './Upgrade';
@@ -160,11 +160,12 @@ function Deposits({ s, of: y, row, send }: { s: GameState; of: Yield; row: Yield
   );
 }
 
-/** A deposit as the map draws one with a comb on it: its cells filled as its yield is. */
+/** A deposit as the map draws one of the hive's: its cell, the corners its yield fills. */
 const DepositMark = ({ of: y }: { of: Yield }) => (
   <span class="mark">
-    <svg class="kind-mark" viewBox="-3.7 -5.6 7.4 7.4" aria-hidden="true">
-      <Comb level={0} full={fullOn(y)} ghost />
+    <svg class="deposit-mark" viewBox="-9.2 -10.4 18.4 20.8" aria-hidden="true">
+      <polygon class="cell" points={hex(1)} />
+      <Corners yield={y} />
     </svg>
   </span>
 );

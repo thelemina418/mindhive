@@ -80,9 +80,18 @@
 }
 
 /* A comb's cells that hold honey, as the map fills them. */
-.kind-mark polygon.full {
+.deposit-mark {
+  flex: none;
+  width: 1.375rem;
+  height: 1.5625rem;
+}
+
+.deposit-mark .cell {
   fill: var(--honey);
-  stroke: none;
+}
+
+.deposit-mark .corner {
+  stroke-width: 0.8;
 }
 
 /* Every deposit of a yield: a few of them in sight, the rest scrolled to, so the buildings under them stay near. */

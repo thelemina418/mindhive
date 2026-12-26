@@ -1,14 +1,14 @@
 // @vitest-environment happy-dom
 import { render } from 'preact';
 import { afterEach, describe, expect, it } from 'vitest';
-import { CLASSES, classOf, grimoireEntries, heartOf, isOpen, leverReadout, magics, neighbours, shellById, strikePlanOf, strikes, TUNING, type GameState, type ShellId } from '../engine/engine';
+import { CLASSES, classOf, fullShellHold, grimoireEntries, heartOf, isOpen, leverReadout, magics, neighbours, shellById, shellOf, strikePlanOf, strikes, TUNING, type GameState, type ShellId } from '../engine/engine';
 import { acted } from '../engine/cadence.test-helper';
 import { alsoHeld, broodOf, raised, trained } from '../engine/ground.test-helper';
 import { D } from '../engine/num';
 import { Marks } from './GrimoireMarks';
 import { inspection, inspectorLines } from './inspect';
 import { planetInspection } from './inspectPlanet';
-import { readMap, spoken } from './mapReading';
+import { dartsOf, readMap, spoken } from './mapReading';
 import { opened, playing, textOf, type Playing } from './panel-play.test-helper';
 import { PlannedPlanet } from './PlannedPlanet';
 import { cellsOf, rowsOn } from './pointing';
@@ -139,31 +139,30 @@ describe('her classes of ground on the map', () => {
     expect([...pageOf('Class', s).querySelectorAll('[data-grain]')].map((g) => g.getAttribute('data-grain'))).toEqual(CLASSES.filter((c) => c !== 'plain'));
     // No two classes are drawn alike.
     expect(new Set([...pageOf('Class', s).querySelectorAll('.entry-mark svg')].map((g) => g.innerHTML)).size).toBe(CLASSES.length);
-    for (const mark of ['.building.shrine', '.bee.melissa', '.traces .magic', '.opened']) expect(pageOf('Shrine', s).querySelector(mark), mark).not.toBeNull();
+    for (const mark of ['.building.shrine', '.bee.melissa', '.traces .darts', '.opened']) expect(pageOf('Shrine', s).querySelector(mark), mark).not.toBeNull();
   });
 });
 
 describe('magic on a cell of hers', () => {
-  it('is the inner trace’s part in dashes after the strike’s, and counts toward its fall', () => {
+  it('counts with the strike toward its fall, in the darts it lights', () => {
     const s = armed();
     const map = readMap(s);
     const both = strikePlanOf(s).front.find((c) => c.strike > 0 && c.magic > 0)!;
     const c = map.cells.get(both.key)!;
     expect([c.strike, c.magic]).toEqual([both.strike, both.magic]);
-    expect(c.struck!.strike + c.struck!.magic).toBeCloseTo((both.strike + both.magic) / both.full, 9);
+    expect(c.struck!.darts).toBe(dartsOf(fullShellHold(shellOf(s), both.key).toNumber(), both.strike + both.magic - both.recovery));
     const app = playing(s);
-    expect(cell(app, both.key).querySelectorAll('.trace.strike')).toHaveLength(1);
-    expect(cell(app, both.key).querySelectorAll('.traces .magic')).toHaveLength(1);
+    expect(cell(app, both.key).querySelectorAll('.dart-mark.lit')).toHaveLength(c.struck!.darts!);
     expect(cell(app, both.key).getAttribute('data-magic')).toBe('true');
   });
 
-  it('alone draws no strike: a cell past the front is worked on, not struck', () => {
+  it('alone lights darts with no soldier beside the cell: a cell past the front is worked on, not struck', () => {
     const s = armed({ melissae: 60 });
     const [only] = Object.keys(magics(s));
     const app = playing(s);
     expect(cell(app, only!).hasAttribute('data-struck')).toBe(false);
-    expect(cell(app, only!).querySelector('.trace.strike')).toBeNull();
-    expect(cell(app, only!).querySelector('.traces .magic')).not.toBeNull();
+    expect(app.root.querySelector(`svg.map .bee.soldier[data-strikes="${only}"]`)).toBeNull();
+    expect(cell(app, only!).querySelector('.darts')).not.toBeNull();
     expect(spoken(s, readMap(s), only!)).toMatch(/worked on, (holding|falls in .+) · melissae working magic on it 8 of 8/);
   });
 

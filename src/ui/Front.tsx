@@ -1,7 +1,7 @@
 /**
  * The Front group (spec 04, Orders; spec 02, The tended hive, Push back;
  * ADR 0025, The panel is rows of marks and bars; #383), last in the
- * tending panel, the front's word beside its caption (`Advancing`). Its rows
+ * tending panel; the front's word is over the map (`Watch`, #504). Its rows
  * are the panel's grammar (`MarkRow`):
  *
  *   Aim    one row of four choices, the one in effect filled: wide,
@@ -22,7 +22,7 @@
  * keeps the panel; #386): the numbers stay live, and the aim in effect is
  * one word where its choices were.
  */
-import { aimInEffect, aimReadout, AIMS, alarmReadout, beelineReadout, frontWord, permits, waitsFor, type Action, type GameState, type Intent } from '../engine/engine';
+import { aimInEffect, aimReadout, AIMS, alarmReadout, beelineReadout, permits, waitsFor, type Action, type GameState, type Intent } from '../engine/engine';
 import { CasteMark } from './CasteMark';
 import { D, fmt } from '../engine/num';
 import { BELL } from './lineMarks';
@@ -48,10 +48,6 @@ export function Front({ state: s, dispatch, now, wax = alarmReadout(s) !== null 
     <section class="group front" aria-label="Front">
       <h2 class="section-head">
         Front
-        <span class="sep"> · </span>
-        <span class="front-word" data-slot="front">
-          {frontWord(s)}
-        </span>
       </h2>
       <AimRow state={s} send={send} />
       {wax && <Alarm state={s} />}

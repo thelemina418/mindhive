@@ -6,6 +6,7 @@ import { signal } from '@preact/signals';
 import { App, type View } from './App';
 import { alarmReadout, depthOf, frontWalls, HEART, initialState, type Cell, type GameState } from '../engine/engine';
 import { D } from '../engine/num';
+import { dartsOf } from './mapReading';
 import { acted } from '../engine/cadence.test-helper';
 import { army, broodOf, LILITH, LILITH_HEART, propylaiaHold } from '../engine/ground.test-helper';
 import { FRONT, onFront } from '../engine/laying.test-helper';
@@ -67,14 +68,14 @@ describe("Lilith's map on screen (spec 02, Drawing it)", () => {
     for (const gap of ['3,0', '4,0', '4,-1', '3,1']) expect(root.querySelector(`[data-cell="${gap}"]`), gap).toBeNull();
   });
 
-  it('marks a deposit with drops at the head of its cell, two for ×4 and three for ×8, and plain ground with none', () => {
+  it('fills a deposit’s corners, three for ×4 and all six for ×8, and none on plain ground (#505)', () => {
     const root = draw(withCells({ '2,1': { yield: 4 }, '2,2': { yield: 8 }, '4,1': { yield: 1 } }));
-    expect(cellAt(root, '2,1').querySelectorAll('.drop')).toHaveLength(2);
-    expect(cellAt(root, '2,2').querySelectorAll('.drop')).toHaveLength(3);
-    expect(cellAt(root, '4,1').querySelectorAll('.drop')).toHaveLength(0);
+    expect(cellAt(root, '2,1').querySelectorAll('.corner')).toHaveLength(3);
+    expect(cellAt(root, '2,2').querySelectorAll('.corner')).toHaveLength(6);
+    expect(cellAt(root, '4,1').querySelectorAll('.corner')).toHaveLength(0);
     const s = initialState(11, 'lilith');
-    const drops = Object.values(s.map.cells).reduce((n, c) => n + (c.yield === 8 ? 3 : c.yield === 4 ? 2 : 0), 0);
-    expect(draw(s).querySelectorAll('.drop')).toHaveLength(drops);
+    const corners = Object.values(s.map.cells).reduce((n, c) => n + (c.yield === 8 ? 6 : c.yield === 4 ? 3 : 0), 0);
+    expect(draw(s).querySelectorAll('svg.map .corner')).toHaveLength(corners);
   });
 
   it('draws her ground in her hue, darker the deeper, flat: nothing is drawn through it', () => {
@@ -155,9 +156,9 @@ describe('the ledger (spec 02, Ledger and Inspector)', () => {
     expect(rowReads(root.querySelector('[aria-label="Buildings"]')).map((o) => o?.split(' · ').slice(0, 2).join(' · '))).toEqual(['Workers · 37', 'Nurses · 0', 'Builders · 0', 'Soldiers · 24', 'Chandlers · 0']);
   });
 
-  it('reads the front’s word beside the Front group’s caption (#368)', () => {
+  it('reads the front’s word over the map (#368, #504)', () => {
     const s = { ...initialState(3, 'lilith'), hive: { ...initialState(0, 'lilith').hive, played: 700, gained: 650 } };
-    const word = (root: HTMLElement) => root.querySelector('[aria-label="Front"] .section-head [data-slot="front"]')?.textContent;
+    const word = (root: HTMLElement) => root.querySelector('.watch [data-slot="front"] b')?.textContent;
     expect(word(draw(s))).toBe('Advancing');
     expect(word(draw({ ...s, hive: { ...s.hive, gained: null, lost: 650 } }))).toBe('Pushed back');
   });
@@ -185,25 +186,28 @@ const traces = (root: HTMLElement, key: string) => cellAt(root, key).querySelect
 const written = (root: HTMLElement, key: string) => cellAt(root, key).querySelector('text')?.textContent ?? null;
 
 describe('the contest (DESIGN.md, the map)', () => {
-  it('draws a struck cell’s two traces along the hexagon: the hold left outside, the strike inside with a tick where her recovery stands', () => {
+  it('draws a struck cell’s hold round its edge, and its darts lit for how fast it falls against the whole of its hold (#505)', () => {
     // Propylaia, 400 bees: 28 soldiers fill every edge of her front, 4 an edge, each striking 1.08.
-    // 1,1 and 2,-1: 8.64 against her recovery at depth 2; 0,2: 4.32 against it.
-    const recovers = 0.0025 * propylaiaHold(2);
+    // 1,1 and 2,-1: 1 102 of hold at 8.64 less 2.75 a second, 3:07 from full, past the 3 minutes of a third dart. 0,2 takes half the strike: 11:42.
     const root = draw(withBrood(initialState(11), 400));
-    for (const [key, recovery] of [['1,1', recovers / 8.64], ['2,-1', recovers / 8.64], ['0,2', recovers / 4.32]] as const) {
+    for (const [key, darts] of [['1,1', 2], ['2,-1', 2], ['0,2', 1]] as const) {
       const t = traces(root, key)!;
-      expect(t.querySelectorAll('.trace'), key).toHaveLength(2);
-      expect(t.querySelector('.trace.hold'), key).not.toBeNull();
-      expect(t.querySelector('.trace.strike'), key).not.toBeNull();
-      expect(t.querySelectorAll('.recovery'), key).toHaveLength(1);
-      // Every edge is full, so the strike's trace runs the whole hexagon, and the tick stands at her recovery's share of it.
-      expect(t.getAttribute('data-strike'), key).toBe('1');
-      expect(Number(t.getAttribute('data-recovery')), key).toBeCloseTo(recovery, 3);
+      expect(t.querySelectorAll('.trace'), key).toHaveLength(1);
+      expect(t.querySelectorAll('.dart-mark'), key).toHaveLength(3);
+      expect(t.querySelectorAll('.dart-mark.lit'), key).toHaveLength(darts);
+      expect(t.getAttribute('data-darts'), key).toBe(String(darts));
       expect(t.getAttribute('data-hold'), key).toBe('1');
       expect(cellAt(root, key).getAttribute('data-struck')).toBe('true');
     }
-    // The teeth and the walls as long as a cell's hold are gone.
-    expect(root.querySelector('.tooth, .contest')).toBeNull();
+    // The same strike on a cell half worn lights as many: the hold left is the line round the edge.
+    const whole = initialState(11);
+    const half = draw(withBrood({ ...whole, map: { ...whole.map, cells: { ...whole.map.cells, '1,1': { ...whole.map.cells['1,1']!, hold: D(propylaiaHold(2) / 2) } } } }, 400));
+    expect(traces(half, '1,1')!.getAttribute('data-hold')).toBe('0.5');
+    expect(traces(half, '1,1')!.getAttribute('data-darts')).toBe('2');
+  });
+
+  it('lights no dart on a cell that won’t fall, one past 10 minutes, two within them, three within 3', () => {
+    expect([dartsOf(1000, -1), dartsOf(1000, 0), dartsOf(1000, 1000 / 601), dartsOf(1000, 1000 / 600), dartsOf(1000, 1000 / 181), dartsOf(1000, 1000 / 180)]).toEqual([0, 0, 1, 2, 2, 3]);
   });
 
   it('writes the time left in a cell that is falling, and nothing in one that is not struck', () => {
@@ -227,7 +231,7 @@ describe('the contest (DESIGN.md, the map)', () => {
     expect(t.getAttribute('data-hold')).toBe('0.5');
     expect(t.querySelectorAll('.trace')).toHaveLength(1);
     expect(t.querySelector('.trace.hold')!.getAttribute('style')).toContain('50.00 100');
-    expect(t.querySelector('.recovery')).toBeNull();
+    expect(t.querySelector('.darts')).toBeNull();
     expect(written(half, '2,0')).toBeNull();
     // Deep in her ground, at full hold: nothing.
     expect(traces(half, '3,-1')).toBeNull();
@@ -237,9 +241,9 @@ describe('the contest (DESIGN.md, the map)', () => {
     // As above, each cell recovering × 1.4², 5.4/s: 1,1 and 2,-1 8.64 against 5.4; 0,2's 4.32
     // no longer beats it, and it is passed over: no trace, no time.
     const root = draw({ ...withBrood(initialState(11), 400), vows: { adamant: 2 } });
-    // The 12 soldiers it left over crowd 1,1's edges at a quarter: 12 × 0.27 = 3.24 more.
-    expect(Number(traces(root, '1,1')!.getAttribute('data-recovery'))).toBeCloseTo((0.0025 * propylaiaHold(2) * 1.4 ** 2) / (8.64 + 3.24), 3);
-    expect(Number(traces(root, '2,-1')!.getAttribute('data-recovery'))).toBeCloseTo((0.0025 * propylaiaHold(2) * 1.4 ** 2) / 8.64, 3);
+    // 1,1 has the 12 soldiers it left over as well: 1 102 at 11.88 less 5.4. 2,-1: at 8.64 less 5.4.
+    expect(traces(root, '1,1')!.getAttribute('data-darts')).toBe('3');
+    expect(traces(root, '2,-1')!.getAttribute('data-darts')).toBe('2');
     expect(traces(root, '0,2')).toBeNull();
     expect(written(root, '0,2')).toBeNull();
   });

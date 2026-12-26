@@ -1,7 +1,7 @@
 /**
- * The Tree (spec 06, The Tree; Between shells; ADR 0027): a page of tending,
- * open in any tending, where the next attempt is planned. The royal jelly
- * leads it; then the shells drawn as the Tree of Life with a readout under it
+ * The Tree (spec 06, The Tree; Between shells; ADR 0027): a view of the hive
+ * screen in the map's place, the panel kept beside it (#504), where the next
+ * attempt is planned. The shells drawn as the Tree of Life with a readout under it
  * (`ShellTree`, #327), where the next shell is marked, and the Swarm row
  * under that (`Swarm`, #471); then its groups, each
  * under a rule and a caption, a row its name and number over its effect with
@@ -17,7 +17,7 @@ import { D, fmt } from '../engine/num';
 import { figures } from './figures';
 import { sender } from './send';
 import { ShellTree } from './ShellTree';
-import { Jelly, Swarm } from './Swarm';
+import { Swarm } from './Swarm';
 import { capitalise } from './words';
 
 /** One row: its readout's three parts and its one button, which sends `intent`. */
@@ -84,10 +84,6 @@ export function TreePage({ state: s, dispatch, now }: TreeProps) {
   const send = sender(s, dispatch, now);
   return (
     <section class="tree-page" aria-label="Tree">
-      {/* What the page spends, over it. */}
-      <p class="swarm-row tree-jelly">
-        <Jelly state={s} />
-      </p>
       <section class="tree-group" aria-label="Shells">
         <h2 class="label">Shells</h2>
         <ShellTree state={s} send={send} />

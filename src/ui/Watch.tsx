@@ -1,0 +1,54 @@
+/**
+ * The line over the map (#504): at its left the two views of the hive, `Map`
+ * and `Tree`, once a shell has fallen; at its right what stands at a glance,
+ * the front and her alarm. The front reads how it goes (`frontWord`), and
+ * while any cell of it is falling, how many and the time to the next; the
+ * alarm its steps and the raid coming, on a shell that sends raids. It keeps
+ * its place and its height on both views and in every mode, so nothing under
+ * it moves.
+ */
+import type { Signal } from '@preact/signals';
+import { alarmReadout, fallsIn, frontWord, strikePlanOf, type GameState } from '../engine/engine';
+import { fallTimer, timer } from './format';
+import type { View } from './App';
+
+/** How many cells of the front are falling, and the seconds to the first of them; null with none. */
+export function falling(state: GameState): { readonly n: number; readonly next: number } | null {
+  const times = strikePlanOf(state).front.flatMap((c) => {
+    const s = c.strike + c.magic > c.recovery ? fallsIn(state.map.cells[c.key]!.hold.toNumber(), c.strike + c.magic, c.recovery) : null;
+    return s === null ? [] : [s];
+  });
+  return times.length === 0 ? null : { n: times.length, next: Math.min(...times) };
+}
+
+export function Watch({ state: s, view, tree }: { state: GameState; view: Signal<View>; tree: boolean }) {
+  const falls = falling(s);
+  const alarm = alarmReadout(s);
+  const at = (to: 'hive' | 'tree', name: string) => (
+    <button type="button" aria-pressed={(view.value === 'tree') === (to === 'tree')} onClick={() => (view.value = to)}>
+      {name}
+    </button>
+  );
+  return (
+    <div class="watch">
+      {tree && (
+        <span class="choice" role="group" aria-label="Hive view">
+          {at('hive', 'Map')}
+          {at('tree', 'Tree')}
+        </span>
+      )}
+      <div class="stands">
+        <p data-slot="front">
+          <b>{frontWord(s)}</b>
+          {falls !== null && <span>{` · ${falls.n} falling · next ${fallTimer(falls.next)}`}</span>}
+        </p>
+        {alarm !== null && (
+          <p data-slot="alarm">
+            <b>{`Alarm ${alarm.alarm}`}</b>
+            <span>{` · ${alarm.size === 1 ? 'a husk' : `${alarm.size} husks`} in ${timer(alarm.due)}`}</span>
+          </p>
+        )}
+      </div>
+    </div>
+  );
+}

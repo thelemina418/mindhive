@@ -32,7 +32,7 @@ export const REGIONS: readonly Region[] = [
   { name: 'ledger', selector: '.ledgers' },
   { name: 'Honey slot', selector: '.ledger[data-slot="honey"]' },
   { name: 'Bees slot', selector: '.ledger[data-slot="bees"]' },
-  { name: 'front slot', selector: '.front-word[data-slot="front"]' },
+  { name: 'front slot', selector: '.watch' },
   { name: 'map', selector: 'svg.map' },
   { name: "map's line", selector: '.map-tools' },
   { name: 'Inspector', selector: '.inspector' },

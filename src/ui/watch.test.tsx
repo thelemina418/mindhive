@@ -1,0 +1,86 @@
+// @vitest-environment happy-dom
+/** The line over the map (#504): the hive's two views, and the front and her alarm at a glance. */
+import { afterEach, describe, expect, it } from 'vitest';
+import { render } from 'preact';
+import { signal } from '@preact/signals';
+import { App, type View } from './App';
+import { falling } from './Watch';
+import { alarmReadout, advanceTo, fallsIn, initialState, strikePlanOf, type GameState } from '../engine/engine';
+import { acted } from '../engine/cadence.test-helper';
+import { army, broodOf, lastCell } from '../engine/ground.test-helper';
+import { fallTimer, timer } from './format';
+
+const MIN = 60_000;
+const text = (el: Element | null | undefined) => el?.textContent?.replace(/\s+/g, ' ').trim();
+const seen = (s: GameState): GameState => acted(advanceTo(s, 0), { type: 'seeOpening', at: 0 });
+
+function draw(state: GameState, view = signal<View>('hive')) {
+  const root = document.createElement('div');
+  document.body.append(root);
+  const redraw = () =>
+    render(<App state={signal(state)} dispatch={() => {}} now={() => 0} view={view} selected={signal<string | null>(null)} saves={{ exportText: () => '', importText: () => true, clearSave: () => {} }} />, root);
+  redraw();
+  const click = async (name: string) => {
+    [...root.querySelectorAll('button')].find((b) => text(b) === name)!.click();
+    await new Promise((done) => setTimeout(done));
+    redraw();
+  };
+  return { root, view, click };
+}
+
+/** Lilith fallen in a session just ended, the hive tending on Gamaliel. */
+const fell = (): GameState =>
+  acted(advanceTo(acted(seen(lastCell()), { type: 'beginFocus', habit: null, minutes: 10, at: 0 }), 10 * MIN), { type: 'endFocus', at: 10 * MIN }, { type: 'dismiss', at: 10 * MIN });
+
+afterEach(() => {
+  document.body.innerHTML = '';
+});
+
+describe('the front over the map (#504)', () => {
+  it('reads the front’s word alone while nothing is falling, on a shell that sends no raids', () => {
+    const s = seen(initialState(5));
+    expect(falling(s)).toBeNull();
+    expect(text(draw(s).root.querySelector('.watch'))).toBe('Holding');
+  });
+
+  it('counts the cells falling, with the time to the first of them', () => {
+    const start = seen(initialState(3));
+    const s = army({ ...start, hive: { ...start.hive, ...broodOf(40) } });
+    const times = strikePlanOf(s).front.filter((c) => c.strike > c.recovery).map((c) => fallsIn(s.map.cells[c.key]!.hold.toNumber(), c.strike, c.recovery)!);
+    expect(times.length).toBeGreaterThan(0);
+    expect(falling(s)).toEqual({ n: times.length, next: Math.min(...times) });
+    expect(text(draw(s).root.querySelector('.watch [data-slot="front"]'))).toContain(`${times.length} falling · next ${fallTimer(Math.min(...times))}`);
+  });
+
+  it('says her alarm, how many husks come and when, where she sends raids', () => {
+    const s = seen(initialState(0, 'lilith'));
+    const alarm = alarmReadout(s)!;
+    expect(text(draw(s).root.querySelector('.watch [data-slot="alarm"]'))).toBe(`Alarm ${alarm.alarm} · a husk in ${timer(alarm.due)}`);
+  });
+});
+
+describe('the hive’s two views (#504)', () => {
+  it('offers no Tree before a shell has fallen, here or among the screens', () => {
+    const { root } = draw(seen(initialState(5)));
+    expect(root.querySelector('.watch .choice')).toBeNull();
+  });
+
+  it('puts the Tree in the map’s place with the panel and the line kept, and the map back again', async () => {
+    const app = draw(fell());
+    const pressed = () => [...app.root.querySelectorAll('.watch .choice button[aria-pressed="true"]')].map(text);
+    expect([...app.root.querySelectorAll('.views button')].map(text)).not.toContain('Tree');
+    expect(pressed()).toEqual(['Map']);
+    const stands = text(app.root.querySelector('.watch .stands'));
+    await app.click('Tree');
+    expect(pressed()).toEqual(['Tree']);
+    expect(app.root.querySelector('main.hive .shell-tree')).not.toBeNull();
+    expect(app.root.querySelector('svg.map')).toBeNull();
+    expect(app.root.querySelector('.column .panel')).not.toBeNull();
+    expect(text(app.root.querySelector('.watch .stands'))).toBe(stands);
+    // The hive is still the screen the strip marks.
+    expect([...app.root.querySelectorAll('.views button[aria-pressed="true"]')].map(text)).toEqual(['Hive']);
+    await app.click('Map');
+    expect(app.root.querySelector('svg.map')).not.toBeNull();
+    expect(app.root.querySelector('.shell-tree')).toBeNull();
+  });
+});

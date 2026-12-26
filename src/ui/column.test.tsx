@@ -35,7 +35,7 @@ const after = (minutes: number, dismissed = true): GameState => {
 const text = (el: Element | null | undefined) => el?.textContent?.replace(/\s+/g, ' ').trim();
 /** The groups in the column's one panel, in order, by their names. */
 const shown = (root: Element) => [...root.querySelectorAll('.column .panel > section')].map((s) => s.getAttribute('aria-label'));
-/** Each group's caption: its name, and beside the Front's the front's word. */
+/** Each group's caption. */
 const heads = (root: Element) => [...root.querySelectorAll('.column .panel .section-head')].map((h) => text(h));
 
 afterEach(() => {
@@ -55,7 +55,7 @@ describe("the hive screen's column (#301, #322, #368)", () => {
     expect(column.querySelectorAll('.panel')).toHaveLength(1);
     // All four from the first screen (spec 09, The panel).
     expect(shown(root)).toEqual(['Bees', 'Honey', 'Buildings', 'Front']);
-    expect(heads(root)).toEqual(['Bees', 'Honey', 'Buildings', 'Front · Holding']);
+    expect(heads(root)).toEqual(['Bees', 'Honey', 'Buildings', 'Front']);
   });
 
   it('keeps the tending panel in focus and in a breather: the same groups and rows in the same places, with no control in it, and the controls again in tending (ADR 0025, #386)', () => {
@@ -90,14 +90,16 @@ describe("the hive screen's column (#301, #322, #368)", () => {
     expect(root.querySelector('main.hive')?.previousElementSibling).toBeNull();
   });
 
-  it('after the first fall, closes the panel with the Swarm row: the royal jelly, the line saying where the next swarm goes, and Swarm', () => {
+  it('after the first fall, closes the panel with the Swarm row, the line saying where the next swarm goes, and Swarm', () => {
     const fell = acted(advanceTo(acted(advanceTo(lastCell(), 0), { type: 'seeOpening', at: 0 }, { type: 'beginFocus', habit: null, minutes: 10, at: 0 }), 10 * MIN), { type: 'endFocus', at: 10 * MIN });
     const { root } = draw(acted(fell, { type: 'dismiss', at: 10 * MIN }));
     // The hive swarmed by itself to Gamaliel at the fall: the frame is the hive's, its panel the tending panel.
     expect(root.querySelector('.frame main.hive svg.map')?.getAttribute('data-shell')).toBe('gamaliel');
     expect(shown(root)).toEqual(['Bees', 'Honey', 'Buildings', 'Front']);
     const row = root.querySelector('.column .panel > .swarm-row');
-    expect(text(row?.querySelector('.ledger'))).toBe('Royal jelly · 30');
+    // The royal jelly is the header's (#504), beside the bees.
+    expect(row?.querySelector('.ledger')).toBeNull();
+    expect(text(root.querySelector('.top .ledger[data-slot="bees"] + .ledger'))).toBe('Royal jelly · 30');
     expect(text(row?.querySelector('.swarm-line'))).toBe('Swarms to Samael when Gamaliel falls');
     expect(row?.querySelector('button.swarm')).not.toBeNull();
   });

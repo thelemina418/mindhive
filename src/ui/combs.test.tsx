@@ -53,12 +53,12 @@ describe('a comb on screen (spec 04, Combs)', () => {
     app.pass(16);
     expect(app.host.state.value.combs).toEqual({ '1,0': 1 });
     expect(inspectorText(app.root)).toContain('Comb · level 1 · honey ×1.3 · next: 13 workers');
-    // Drawn on its cell: its level in bars, its cells holding the deposit's honey in place of its drops.
+    // Drawn on its cell: its level in bars, its cells holding honey; the deposit's filled corners stay round it (#505).
     const mark = comb(app.root, '1,0')!;
     expect(mark.getAttribute('data-comb')).toBe('1');
     expect(mark.querySelectorAll('.bars line')).toHaveLength(1);
-    expect(mark.querySelectorAll('.full')).toHaveLength(2);
-    expect(app.root.querySelectorAll('svg.map [data-cell="1,0"] .drop')).toHaveLength(0);
+    expect(mark.querySelectorAll('.full')).toHaveLength(3);
+    expect(app.root.querySelectorAll('svg.map [data-cell="1,0"] .corner')).toHaveLength(3);
   });
 
   it('offers it only while a deposit is held, drawn disabled while the hive has too few workers, and not in focus, where the price stays', () => {
