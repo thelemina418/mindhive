@@ -67,16 +67,22 @@ describe('the Shrine in the panel', () => {
     expect(textOf(entry(app)!.querySelector('.makes'))).toMatch(/^magic [\d.]+\/s$/);
     expect(entry(app)!.querySelector('.staff')!.getAttribute('aria-label')).toBe(`Melissae · 12 · room ${r.room} · wanted All`);
     app.click(entry(app)!.querySelector('button.staff'));
-    expect(entry(app)!.querySelector('[aria-label="All the melissae the front has work for"]')).not.toBeNull();
+    expect(entry(app)!.querySelector('[aria-label="All the melissae there is room for"]')).not.toBeNull();
     app.click(app.button('Add the melissae to the training queue'));
     expect(app.host.state.value.orders.queue).toEqual(['melissae']);
+    // In the queue, all of them is the room.
     app.click(app.button('Want fewer melissae'));
-    expect(app.host.state.value.orders.wants.melissae).toBe(r.wanted! - 1);
+    expect(app.host.state.value.orders.wants.melissae).toBe(r.room! - 1);
     // One cell of hers on the front: `All` is two for it, and more room adds none.
-    const wide = playing(raised(armed(), { shrine: 12 }));
-    const front = strikePlanOf(armed()).front.length;
+    const few = { ...armed(), hive: { ...armed().hive, brood: 40 } };
+    const wide = playing(raised(few, { shrine: 12 }));
+    const front = strikePlanOf(few).front.length;
     wide.click(entry(wide)!.querySelector('button.staff'));
-    expect(textOf(entry(wide)!.querySelector('.caste-notes'))).toContain(`All is ${TUNING.magic.all * front} now: the front has work for no more`);
+    expect(textOf(entry(wide)!.querySelector('.caste-notes'))).toContain(`All is ${TUNING.magic.all * front} now, as the front has work for. Queue them to fill the room`);
+    // Leaving `All` for a number sends no bee back: twelve there, where the front has work for fewer (#514).
+    expect(wide.host.state.value.hive.trained.melissae).toBe(12);
+    wide.click(entry(wide)!.querySelector('[aria-label="All the melissae the front has work for"]'));
+    expect([wide.host.state.value.orders.wants.melissae, wide.host.state.value.hive.trained.melissae]).toEqual([12, 12]);
   });
 });
 

@@ -8035,3 +8035,21 @@ Propylaia and Lilith move by Bael alone. First ground on Gamaliel comes at 0:06:
 - **The run plays back over a second** as the report opens, and is whole at once with reduced motion.
 
 Nothing in the simulation moves, so no time does. No save version: the one new field may be absent.
+
+### #514 All the melissae, at her last ground
+
+**Built**: a caste in the training queue is wanted up to its room where `All` is set; out of it, `All` the melissae is never less than a sixteenth of the hive (`TUNING.magic.share`); leaving `All` for a number starts at the bees there are.
+
+**Why**: `All` was two for each cell of her front, whatever the hive. Her front narrows to two cells before her heart, where Bulwark turns 97% of strike, so a hive of 2,487 bees wanted four melissae. And pressing `All` set the number four, which sent 24 back to be workers.
+
+**Pace** (the plain player on Gamaliel with no practice and no breather, before → after, cells lost):
+
+| Sessions | Before | After |
+|---|---|---|
+| 15 min | 4:16, 4 lost | 3:41, 4 lost |
+| 25 min | 5:01, 7 lost | 4:14, 7 lost |
+| 40 min | 5:10, 14 lost | 4:33, 14 lost |
+| 50 min | 5:25, 21 lost | 5:09, 21 lost |
+| 25 min, 60 h of ☽ | 4:29, 21 lost | 3:43, 45 lost |
+
+An eighth was tried: 4:25 in 25-minute sessions, and 107 cells lost with 60 hours of ☽, whose Shrine then trains bees the front needs early. No pin is re-recorded (#490).

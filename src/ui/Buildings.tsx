@@ -98,7 +98,7 @@ export function nextLine(r: LeverReadout): string {
 export const takesLine = ({ takes }: LeverReadout): string | null => (takes > 0 ? `takes ${figure(takes)} honey/s` : null);
 
 /** How many chandlers or melissae `All` is, where the front has work for fewer than there is room for; null where all is the room. */
-export const allLine = ({ all, room }: LeverReadout): string | null => (all === null || room === null || all >= room ? null : `All is ${fmt(D(all))} now: the front has work for no more`);
+export const allLine = ({ all, room }: LeverReadout): string | null => (all === null || room === null || all >= room ? null : `All is ${fmt(D(all))} now, as the front has work for. Queue them to fill the room`);
 
 /** A building's entry: what it has at the left, how many of its caste, and its next level on the button; and under them its caste's settings, once opened. */
 function Lever({ s, r, send, open, toggle }: { s: GameState; r: LeverReadout; send: (intent: Intent) => void; open: boolean; toggle: () => void }) {
@@ -302,8 +302,8 @@ function Wanted({ s, r, caste, send }: { s: GameState; r: LeverReadout; caste: T
   const wanted = r.wanted!;
   const name = capitalise(caste);
   const ask = (n: Want): Intent => ({ type: 'setWant', caste, want: n });
-  // Off `All`, the number starts at what all of them are now.
-  const all = ask(want === 'all' ? r.all! : 'all');
+  // Off `All`, the number starts at what all of them are now, and never below those there are: a number under them would send bees back to be workers, which only `−` and the tick may do (#514).
+  const all = ask(want === 'all' ? Math.max(r.all!, r.bees) : 'all');
   const onTick = (e: Event) => {
     const at = Number((e.currentTarget as HTMLInputElement).value);
     // The tick's last place is all the room, which follows the room as it grows. Where `all` is fewer than that, it is the number.
@@ -317,7 +317,7 @@ function Wanted({ s, r, caste, send }: { s: GameState; r: LeverReadout; caste: T
       mark={null}
       name="Wanted"
       tag={
-        <Tag s={s} label={caste === 'chandlers' || caste === 'melissae' ? `All the ${caste} the front has work for` : `All the ${caste} there is room for`} on={want === 'all'} reads disabled={permits(s, all) !== true || (want === 'all' && room === 0)} onClick={() => send(all)}>
+        <Tag s={s} label={r.all! < room ? `All the ${caste} the front has work for` : `All the ${caste} there is room for`} on={want === 'all'} reads disabled={permits(s, all) !== true || (want === 'all' && room === 0)} onClick={() => send(all)}>
           {words}
         </Tag>
       }

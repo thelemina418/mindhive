@@ -76,7 +76,7 @@ export interface LeverReadout {
   readonly price: Num;
   readonly affordable: boolean;
   readonly want: Want | null;
-  /** How many of its caste are wanted now (`wantedOf`), and how many `all` of them would be: for the chandlers and the melissae, no more than the front has work for. Null for the Heart. */
+  /** How many of its caste are wanted now (`wantedOf`), and how many `all` of them would be: for the chandlers and the melissae out of the training queue, no more than the front has work for. Null for the Heart. */
   readonly wanted: number | null;
   readonly all: number | null;
   /** Its caste's place in the training queue, from 0; null out of it. */
@@ -87,12 +87,12 @@ export interface LeverReadout {
 export const withNext = (state: GameState, kind: BuildingKind): GameState => ({ ...state, buildings: withLevel(state.buildings, kind, freeCell(state)) });
 
 /** How many chandlers and melissae the front has work for now. */
-export const workNow = (state: GameState): Partial<ByCaste> => frontWork(struckable(shellOf(state), state.map.cells), front(state));
+export const workNow = (state: GameState): Partial<ByCaste> => frontWork(struckable(shellOf(state), state.map.cells), front(state), bees(state).total);
 
 /** The bees of `caste` a hive with its building raised (`up`) comes to have as it stands: as many as are wanted of it and there is room for, as far as the workers to spare reach. Never fewer than it has. */
 function staffOf(up: GameState, caste: TrainedCaste, works: Workings): number {
   const all = bees(up);
-  return Math.max(all[caste], Math.min(wantedOf(up.orders.wants, { works, work: workNow(up) }, caste), all[caste] + spareWorkers(all.total, all.workers)));
+  return Math.max(all[caste], Math.min(wantedOf(up.orders, { works, work: workNow(up) }, caste), all[caste] + spareWorkers(all.total, all.workers)));
 }
 
 /** Every caste wanted in full. */
@@ -143,8 +143,8 @@ export function leverReadout(state: GameState): readonly LeverReadout[] {
       price: levelPrice(level),
       affordable: mayRaise(state, kind),
       want: trained === null ? null : state.orders.wants[trained],
-      wanted: trained === null ? null : wantedOf(state.orders.wants, reads, trained),
-      all: trained === null ? null : wantedOf(ALL, reads, trained),
+      wanted: trained === null ? null : wantedOf(state.orders, reads, trained),
+      all: trained === null ? null : wantedOf({ ...state.orders, wants: ALL }, reads, trained),
       place: at < 0 ? null : at,
     };
   });

@@ -44,10 +44,16 @@ export const atWork = (trained: ByCaste, works: Workings): ByCaste => Object.fro
  * its building's room. All the chandlers, or all the melissae, are no more
  * than the front has work for (`work`, from `frontWork`): past them a
  * chandler mostly waits at a wall that stands and a melissa crowds, a bee
- * kept from the soldiers and builders for little or nothing.
+ * kept from the soldiers and builders for little or nothing. Not so a caste
+ * in the training queue: the player has asked for it by name, and all of it
+ * is all there is room for (#514).
  */
-export const wantedOf = (wants: Orders['wants'], { works, work }: Pick<Trainers, 'works' | 'work'>, caste: TrainedCaste): number =>
-  Math.min(wants[caste] === 'all' ? (work[caste] ?? Infinity) : wants[caste], works[trainerOf(caste)].room);
+export function wantedOf({ wants, queue }: Trainers['orders'], { works, work }: Pick<Trainers, 'works' | 'work'>, caste: TrainedCaste): number {
+  const { room } = works[trainerOf(caste)];
+  const want = wants[caste];
+  if (want !== 'all') return Math.min(want, room);
+  return queue.includes(caste) ? room : Math.min(work[caste] ?? Infinity, room);
+}
 
 /** The workers training may take from a hive of `total` bees with `workers` workers: those past the two in five that stay (`levers.workers`), at least one. */
 export const spareWorkers = (total: number, workers: number): number => Math.max(0, workers - Math.max(1, Math.ceil(TUNING.levers.workers * total - 1e-9)));
@@ -61,7 +67,7 @@ export interface Trainers {
 
 /** The castes that may be trained now, given how many there are of each: short of what is wanted, their building standing, and first in the queue; with none of the queue short, every caste short outside it. */
 export function trainable(trained: ByCaste, { orders, works, work }: Trainers): readonly TrainedCaste[] {
-  const short = (c: TrainedCaste): boolean => works[trainerOf(c)].stands && trained[c] < wantedOf(orders.wants, { works, work }, c);
+  const short = (c: TrainedCaste): boolean => works[trainerOf(c)].stands && trained[c] < wantedOf(orders, { works, work }, c);
   const first = orders.queue.find(short);
   return first === undefined ? TRAINED.filter(short) : [first];
 }
@@ -108,7 +114,7 @@ export function trainedOn(classes: Classes, spare: number, trainers: Trainers): 
   const open = trainable(classes.trained, trainers);
   if (open.length === 0 && TRAINED.every((c) => classes.training[c] === 0)) return classes;
   const { works, orders } = trainers;
-  const want = Object.fromEntries(TRAINED.map((c) => [c, wantedOf(orders.wants, trainers, c)])) as unknown as ByCaste;
+  const want = Object.fromEntries(TRAINED.map((c) => [c, wantedOf(orders, trainers, c)])) as unknown as ByCaste;
   const wanted = (c: TrainedCaste): number => want[c];
   const trained = { ...classes.trained };
   const training = { ...classes.training };

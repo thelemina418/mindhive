@@ -85,8 +85,8 @@ export const takenWax = (raids: Raids, alarm: number, holds: number): number => 
 /** The hive's cells her husks may strike, in no order: every held cell beside hers but the Heart and the cells beside it, so an attempt can always begin again from them. */
 export const struckable = (shell: Shell, cells: Cells): string[] => hiveFrontOf(shell, cells).filter((k) => struckAt(shell, k));
 
-/** How many chandlers the cells of `edge`, those her husks may strike, have work for, and how many melissae her cells of the `front` have: what `all` of each are wanted up to (`wantedOf`). */
-export const frontWork = (edge: readonly string[], front: readonly string[]): Pick<ByCaste, 'chandlers' | 'melissae'> => ({ chandlers: edge.length * TUNING.wax.all, melissae: front.length * TUNING.magic.all });
+/** How many chandlers the cells of `edge`, those her husks may strike, have work for, and how many melissae her cells of the `front` have, in a hive of `total` bees: what `all` of each are wanted up to (`wantedOf`). The melissae are never fewer than their share of the hive: a front that narrows to a cell or two is where her hardest ground is, and magic is what opens it (#514). */
+export const frontWork = (edge: readonly string[], front: readonly string[], total: number): Pick<ByCaste, 'chandlers' | 'melissae'> => ({ chandlers: edge.length * TUNING.wax.all, melissae: Math.max(front.length * TUNING.magic.all, Math.floor(total * TUNING.magic.share)) });
 
 /** `keys` in the order a raid strikes them: the least wax first, then the nearest her heart along the ground, then by key. */
 export function byWaxIn(shell: Shell, keys: readonly string[], wax: CellWax): string[] {

@@ -62,7 +62,7 @@ describe('a hive of a billion bees (#476)', () => {
 /** `trainedOn` with every bee given out one at a time, to the caste furthest behind what is wanted of it: what a second's training means. */
 function oneByOne(classes: Classes, spare: number, trainers: Trainers): Classes {
   const { works, orders } = trainers;
-  const wanted = (c: keyof ByCaste): number => wantedOf(orders.wants, trainers, c);
+  const wanted = (c: keyof ByCaste): number => wantedOf(orders, trainers, c);
   const building = { nurses: 'nursery', builders: 'lodge', soldiers: 'armoury', chandlers: 'chandlery', melissae: 'shrine' } as const;
   const trained = { ...classes.trained };
   const training = { ...classes.training };
