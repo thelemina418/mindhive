@@ -7,9 +7,9 @@
  *                 every place on it taken. Past that, where workers crowd the
  *                 ground, a tick stands at the places' part. The numbers are
  *                 on one line under it, kept below 0 where wax takes honey
- *                 saved too, and the places free or the workers
- *                 crowding stand beside the caption. While they crowd, that
- *                 number is what the places make now, and reads so.
+ *                 saved too, and beside the caption how many workers the
+ *                 ground still has room for (pointed at, it rings the cells
+ *                 with room), or how many crowd it.
  *   The deposits  one row a yield her ground has, so no row comes or goes
  *                 while a shell stands, in a building's own row (#500): the
  *                 level of the comb that gains most next, and what it gains
@@ -60,21 +60,24 @@ export function HoneyGroup({ state: s, dispatch, now }: HoneyGroupProps) {
   );
 }
 
-/** The caption with the places free or crowded beside it, the bar, and its numbers. */
+/** The caption with the room left or the workers crowding beside it, the bar, and its numbers. */
 function Whole({ state: s }: { state: GameState }) {
+  const ring = useRows();
   const h = honeyReadout(s);
   const end = Math.max(h.made, h.wax, h.ground, 1e-9);
   const pc = (n: number): string => `${((100 * n) / end).toFixed(2)}%`;
   const wax = showsWalls(s);
   const kept = h.kept < 0 ? signed(h.kept) : figure(h.kept);
   const tending = !inSession(s);
-  const places = h.crowd > 0 ? `${count(h.crowd)} crowding` : h.short > 0 ? `${count(h.short)} ${h.short === 1 ? 'place' : 'places'} free` : 'every place taken';
-  const reads = [`Honey · ${figure(h.made)}/s`, `kept ${kept}/s`, ...(wax ? [`to wax ${figure(h.wax)}/s`] : []), `with every place taken ${figure(h.ground)}/s`, places].join(' · ');
+  const places = h.crowd > 0 ? `${count(h.crowd)} crowding` : h.short > 0 ? `room for ${count(h.short)} ${h.short === 1 ? 'worker' : 'workers'}` : 'ground full';
+  const reads = [`Honey · ${figure(h.made)}/s`, `kept ${kept}/s`, ...(wax ? [`to wax ${figure(h.wax)}/s`] : []), `with the ground full ${figure(h.ground)}/s`, places].join(' · ');
   return (
     <>
       <div class="group-head">
         <h2 class="section-head">Honey</h2>
-        <span class="honey-places">{places}</span>
+        <span class="honey-places" {...ring('room')}>
+          {places}
+        </span>
       </div>
       <div class="honey-bar" role="img" aria-label={reads}>
         <i class="kept" style={{ width: pc(Math.max(0, h.kept)) }} />
@@ -91,7 +94,7 @@ function Whole({ state: s }: { state: GameState }) {
           </span>
         )}
         <span class="ground">
-          {h.crowd > 0 ? 'in places' : 'all places'} <Rising of={h.ground} live={tending}>{figure(h.ground)}</Rising>/s
+          ground full <Rising of={h.ground} live={tending}>{figure(h.ground)}</Rising>/s
         </span>
       </p>
     </>
@@ -173,7 +176,7 @@ const DepositMark = ({ of: y }: { of: Yield }) => (
 const CombLevel = ({ d }: { d: DepositReadout }) => <span class="held">comb {count(d.comb)}</span>;
 
 /** What a comb's next level gains a second with every place on the ground taken, beside what its button says it gains at once. */
-const Full = ({ d }: { d: DepositReadout }) => <>all places {signed(d.full)}/s</>;
+const Full = ({ d }: { d: DepositReadout }) => <>ground full {signed(d.full)}/s</>;
 
 /** The button that raises a comb: what it gains at once, its workers gone, and the workers it asks. */
 function Raise({ s, d, send }: { s: GameState; d: DepositReadout; send: (intent: Intent) => void }) {
@@ -189,7 +192,7 @@ function Raise({ s, d, send }: { s: GameState; d: DepositReadout; send: (intent:
       }
       paid="workers"
       loses={d.gain < 0}
-      label={`Raise the comb at depth ${depthOf(shellOf(s), d.key)} a level, ${count(d.asks)} workers given up · ${d.may ? `honey ${signed(d.gain)}/s now, ${signed(d.full)}/s with every place taken` : 'too few workers'}`}
+      label={`Raise the comb at depth ${depthOf(shellOf(s), d.key)} a level, ${count(d.asks)} workers given up · ${d.may ? `honey ${signed(d.gain)}/s now, ${signed(d.full)}/s with the ground full` : 'too few workers'}`}
       intent={{ type: 'raiseComb', cell: d.key }}
       send={send}
     />

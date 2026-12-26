@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { acted } from './cadence.test-helper';
-import { advanceTo, fallen, initialState, returnReport, sessionCells, sessionFall, sessionRun, sessionTicks, type GameState } from './engine';
+import { advanceTo, fallen, initialState, reportRun, returnReport, sessionCells, sessionFall, sessionRun, sessionTicks, type GameState } from './engine';
 import { army, lastCell, unmarked } from './ground.test-helper';
 
 const MIN = 60_000;
@@ -90,6 +90,51 @@ describe('the ticks on the session’s line (ADR 0025, Won and lost)', () => {
     const half: GameState = { ...later, hive: { ...later.hive, changes: [...later.hive.changes, { step: from.played + steps / 2, won: true }] } };
     const tick = sessionTicks(half).at(-1)!;
     expect(tick.at).toBeCloseTo(later.breather!.elapsed / 2, 5);
+  });
+});
+
+describe('a tick stands still (#512)', () => {
+  it('is where it was dropped at every moment after, within a second as across them', () => {
+    const at = (ms: number) => sessionTicks(advanceTo(inFocus(50, 30), 30 * MIN + ms));
+    const dropped = at(0);
+    expect(dropped.length).toBeGreaterThan(0);
+    for (const ms of [16, 400, 984, 1000, 1016, 7300]) expect(at(ms).slice(0, dropped.length)).toEqual(dropped);
+  });
+});
+
+describe('the run the return report draws (#512)', () => {
+  it('is the session whole: its length, and every change where the line had it', () => {
+    const playing = inFocus(25, 20);
+    const run = reportRun(acted(playing, { type: 'endFocus', at: 20 * MIN }))!;
+    expect(run.seconds).toBeCloseTo(20 * 60, 5);
+    expect(run.ticks).toEqual(sessionTicks(playing));
+    expect({ gained: run.gained, lost: run.lost }).toEqual(sessionCells(playing));
+    expect(run.falls).toEqual([]);
+    expect(reportRun(playing)).toBeNull();
+  });
+
+  it('is on a breather’s own clock', () => {
+    const ended = acted(inFocus(null, 30), { type: 'endFocus', at: 30 * MIN }, { type: 'dismiss', at: 30 * MIN });
+    const breathing = advanceTo(acted(ended, { type: 'takeBreather', at: 30 * MIN }), 34 * MIN);
+    const run = reportRun(acted(breathing, { type: 'endBreather', at: 34 * MIN }))!;
+    expect(run.seconds).toBeCloseTo(4 * 60, 5);
+    expect(run.ticks).toEqual(sessionTicks(breathing));
+  });
+
+  it('keeps the half on a shell that fell with another marked: its cells, her fall, then the new shell’s', () => {
+    const start = advanceTo(lastCell('gamaliel'), 0);
+    const playing = advanceTo(acted(start, { type: 'beginFocus', habit: null, minutes: 25, at: 0 }), 20 * MIN);
+    const { half } = playing.session;
+    expect(playing.ladder.shell).toBe('samael');
+    const fell = half!.to.played - half!.from.played;
+    expect(sessionFall(playing)).toBe(fell);
+    // Her last cell stands on the line at her fall, and points to no cell, as it is not on this map.
+    expect(sessionTicks(playing)[0]).toEqual({ step: half!.to.played, won: true, at: fell });
+    expect(sessionTicks(playing).slice(1).every((t) => t.at > fell && t.cell !== undefined)).toBe(true);
+    const run = reportRun(acted(playing, { type: 'endFocus', at: 20 * MIN }))!;
+    expect(run.falls).toEqual([fell]);
+    expect(run.seconds).toBeCloseTo(20 * 60, 5);
+    expect(run.gained).toBe(sessionCells(playing).gained);
   });
 });
 

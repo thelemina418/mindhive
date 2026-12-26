@@ -5,7 +5,7 @@
  * after panels.css, whose `--row` sets every row's height.
  */
 
-/* What stands beside a caption: the places free, or the workers crowding. */
+/* What stands beside a caption: the workers the ground has room for, or those crowding. */
 .honey-places {
   color: var(--soft);
   font-size: 0.75rem;

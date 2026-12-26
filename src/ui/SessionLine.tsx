@@ -28,7 +28,7 @@ import { fallen, pastPlanSeconds, plannedBegin, sessionCells, sessionFall, sessi
 import { wholeMinutes } from './format';
 import { ruledSeconds, type Named as NamedChange } from './happenings';
 import { lookOf } from './sigils';
-import { ChangeMark, SessionTicks } from './SessionTicks';
+import { ChangeMark, placedAt, SessionTicks } from './SessionTicks';
 import type { Signal } from '@preact/signals';
 
 export { ChangeMark };
@@ -76,7 +76,7 @@ export function FallMark() {
 
 /** The minutes between two ticks, for a length of `minutes`: the first of these steps that leaves at most 24 gaps. */
 const STEPS = [1, 5, 10, 15, 30, 60];
-const gaps = (minutes: number): number => minutes / (STEPS.find((step) => minutes / step <= 24) ?? 60);
+export const gaps = (minutes: number): number => minutes / (STEPS.find((step) => minutes / step <= 24) ?? 60);
 
 /** The length the line is ruled for, in minutes: the session's, the breather's, or in tending the plan's; null for untimed or none. */
 function ruledFor(s: GameState): number | null {
@@ -118,7 +118,7 @@ export function SessionLine({ state: s, tickCell }: { state: GameState; tickCell
         </span>
         <SessionTicks ticks={ticks} over={over} tickCell={tickCell} />
         {fell !== null && (
-          <span class="fall" style={{ left: `${(Math.min(1, fell / over) * 100).toFixed(2)}%` }}>
+          <span class="fall" style={placedAt(fell / over)}>
             <FallMark />
           </span>
         )}

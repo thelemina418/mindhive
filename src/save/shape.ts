@@ -120,8 +120,7 @@ const hiveFits = (hive: unknown): boolean =>
   isCount(hive.cellsTaken) &&
   isCount(hive.cellsLost) &&
   isStepOrNever(hive.fellAt, hive.played as number) &&
-  Array.isArray(hive.changes) &&
-  hive.changes.every((c: unknown) => isPlain(c) && isCount(c.step) && (c.step as number) <= (hive.played as number) && typeof c.won === 'boolean' && (c.cell === undefined || typeof c.cell === 'string')) &&
+  changesFit(hive.changes, hive.played as number) &&
   byKindFits(hive.buildingsLost) &&
   tallyFits(hive.tally) &&
   Array.isArray(hive.reliquaries) &&
@@ -237,9 +236,13 @@ const markFits = (mark: unknown): boolean => mark === 'highest' || mark === 'non
 const attuningFits = (attuning: unknown, habits: unknown): boolean =>
   isPlain(attuning) && Array.isArray(habits) && Object.entries(attuning).every(([id, p]) => isPlanet(p) && habits.some((h) => isPlain(h) && h.id === id));
 
+/** Whether `changes` are cells that changed hands, none after the step `played`. */
+const changesFit = (changes: unknown, played: number): boolean =>
+  Array.isArray(changes) && changes.every((c: unknown) => isPlain(c) && isCount(c.step) && (c.step as number) <= played && typeof c.won === 'boolean' && (c.cell === undefined || typeof c.cell === 'string'));
+
 /** Whether `half` is absent, or a session's first half on a shell that fell with another marked: her id, her defeat's place among `defeats`, and the hive at its start and at the fall. */
 const halfFits = (half: unknown, defeats: number): boolean =>
-  half === undefined || (isPlain(half) && isShellId(half.shell) && isCount(half.defeat) && (half.defeat as number) < defeats && startFits(half.from) && startFits(half.to));
+  half === undefined || (isPlain(half) && isShellId(half.shell) && isCount(half.defeat) && (half.defeat as number) < defeats && startFits(half.from) && startFits(half.to) && (half.changes === undefined || changesFit(half.changes, (half.to as Plain).played as number)));
 
 /** Whether `reliquaries` are each a shell's reliquaries taken, by place, none twice. */
 export const reliquariesFit = (reliquaries: unknown): boolean =>

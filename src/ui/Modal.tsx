@@ -9,7 +9,7 @@
 import { useEffect, useRef } from 'preact/hooks';
 
 /** What may take focus inside the card. */
-const FOCUSABLE = 'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+const FOCUSABLE = 'button:not([disabled]):not([tabindex="-1"]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
 /**
  * Keeps focus inside `card` while the modal is open: Tab past its last

@@ -364,7 +364,7 @@ What the build settled:
 What the build settled:
 
 - **The panel's order** is Bees, Honey, Buildings, Front.
-- **The honey bar** ends at what the ground held would make with every place taken. Where workers crowd past the places it is full, with a tick at the places' part, and the number says `in places`. To wax is the honey the next second's laying takes (#479). It shows only on a shell that sends raids.
+- **The honey bar** ends at what the ground held would make with every place taken. Beside its name it says how many workers the ground still has room for, `room for 46 workers`, or how many crowd it; pointed at, it rings the cells with room *(#512: it read `46 places free`, which the author took for ground to win)*. That whole is written as `ground full`. Where workers crowd past it the bar is full, with a tick at the places' part. To wax is the honey the next second's laying takes (#479). It shows only on a shell that sends raids.
 - **A deposit's row** stands for each yield the shell's ground has, held or not, so none comes or goes in an attempt. Its button raises the comb that gains the most honey at once, for the workers it shows; with too few workers for any it shows the one that asks fewest. Both gains are written: at once (on the button, #500), which may be less than nothing while the hive cannot fill its places, and with every place taken.
 - **Combs are raised only from the panel.** The Inspector says a comb's level and has no button for it.
 - **A building's gain** counts the bees the next level would come to have: those wanted, that it has room for, that the workers to spare can become. The button says what is gained, `+1.65/s`, and the caste's settings the whole of it, `strike 7.05/s with 6 soldiers, room +3` (#500). An armoury whose front would still hold says so.
@@ -485,6 +485,14 @@ What the build settled:
 - **Save version 42**: on Gamaliel each cell keeps the share of its hold it had left, each of the hive's cells keeps the walls it had (a husk takes more wax now), and a raid further off than one comes now is brought to that. A Vepar's clock is dropped, and the husks in flight fly on. An attempt off Gamaliel is not changed.
 
 Waits for the author's play: whether her sites, the Bulwark door and her numbers stand. Samael and the shells after her keep derived numbers, far too easy now (#487, #490).
+
+### #512: the session's line, and the ground's room
+
+From the author's play of Gamaliel. `session-view.ts` (`sessionTicks`, `reportRun`), `src/ui/ReportRun.tsx`, `HoneyGroup.tsx`.
+
+- **A mark on the session's line is placed by its own step**, so it stands still from the moment it drops. After a swarm in the middle of a session the line keeps the fallen shell's marks and her fall, then the new shell's; the return report's first half keeps its changes for it (`FirstHalf.changes`, absent from an older save).
+- **The return report draws the line whole** under its header, and plays the session back along it in a second.
+- **The Honey group says how many workers the ground has room for**, and rings the cells with room.
 
 ## Order of building
 

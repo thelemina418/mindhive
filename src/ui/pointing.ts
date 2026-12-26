@@ -9,6 +9,7 @@
  *
  *   soldiers     the cells of hers struck now
  *   workers      where workers stand
+ *   room         the hive's cells with room for more workers
  *   nurses       the nursery's cell
  *   builders     the cells being built up
  *   priority     the same cells
@@ -27,11 +28,11 @@
  * `rowsOn` are pure.
  */
 import { useSignal, type Signal } from '@preact/signals';
-import { BUILDING_KINDS, buildersNow, PRIORITIES, frontWalls, heldDeposit, layingNow, leverOf, magics, AIMS, strikePlanOf, type BuildingKind, type GameState, type Aim, type Priority, type Yield } from '../engine/engine';
+import { BUILDING_KINDS, buildersNow, PRIORITIES, frontWalls, heldDeposit, layingNow, leverOf, magics, AIMS, strikePlanOf, workerPlaces, type BuildingKind, type GameState, type Aim, type Priority, type Yield } from '../engine/engine';
 import { counts } from './marks';
 
 /** A row of the tending panel that acts on cells. */
-export type Row = 'soldiers' | 'workers' | 'nurses' | 'builders' | 'chandlers' | 'melissae' | 'aim' | `aim:${Aim}` | 'priority' | `priority:${Priority}` | 'alarm' | `building:${BuildingKind}` | `deposits:${Yield}` | `deposit:${string}`;
+export type Row = 'soldiers' | 'workers' | 'room' | 'nurses' | 'builders' | 'chandlers' | 'melissae' | 'aim' | `aim:${Aim}` | 'priority' | `priority:${Priority}` | 'alarm' | `building:${BuildingKind}` | `deposits:${Yield}` | `deposit:${string}`;
 
 /** What is pointed at: a cell of the map, a row of the panel, or nothing. */
 export type Pointed = { readonly cell: string } | { readonly row: Row } | null;
@@ -106,6 +107,10 @@ export function cellsOf(state: GameState, row: Row): string[] {
           .map((c) => c.key);
       case 'workers':
         return [...counts(state)].filter(([, c]) => c.worker > 0).map(([key]) => key);
+      case 'room': {
+        const at = counts(state);
+        return Object.keys(cells).filter((key) => cells[key]!.side === 'hive' && (at.get(key)?.worker ?? 0) < workerPlaces(state.buildings, key));
+      }
       case 'nurses':
         return standing(state, 'nursery');
       case 'builders':

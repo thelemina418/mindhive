@@ -42,6 +42,8 @@ A session with at least 10 credited minutes banks one breather. At most one is b
 
 The screen the player comes back for. It shows what the hive did, as readouts, with no sentences. It follows every session, every breather, and any reopening of the game after one of them ended unseen. It names the change, not the totals: a line that would read `+0` is left out.
 
+Under its header stands the session's own line, whole, with every cell won and lost where it happened, played back in a second as the report opens (#512).
+
 ```
 50 min of focus · Writing
 

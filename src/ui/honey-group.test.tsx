@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { render } from 'preact';
-import { depositReadout, honeyReadout, type GameState } from '../engine/engine';
+import { depositReadout, honeyReadout, TUNING, type GameState } from '../engine/engine';
 import { broodOf } from '../engine/ground.test-helper';
 import { figure, figures, signed } from './figures';
 import { opened, playing, textOf, type Playing } from './panel-play.test-helper';
@@ -27,8 +27,8 @@ describe('the Honey group (spec 09, Honey; The panel; #477)', () => {
     const app = playing(deposits());
     const h = honeyReadout(app.host.state.value);
     const bar = group(app).querySelector('.honey-bar')!;
-    expect(bar.getAttribute('aria-label')).toBe(`Honey · ${figure(h.made)}/s · kept ${figure(h.kept)}/s · to wax ${figure(h.wax)}/s · with every place taken ${figure(h.ground)}/s · ${h.crowd} crowding`);
-    expect(textOf(group(app).querySelector('.honey-line'))).toBe(`kept ${figure(h.kept)}/s wax ${figure(h.wax)}/s in places ${figure(h.ground)}/s`.replace(/\/s (?=\w)/g, '/s'));
+    expect(bar.getAttribute('aria-label')).toBe(`Honey · ${figure(h.made)}/s · kept ${figure(h.kept)}/s · to wax ${figure(h.wax)}/s · with the ground full ${figure(h.ground)}/s · ${h.crowd} crowding`);
+    expect(textOf(group(app).querySelector('.honey-line'))).toBe(`kept ${figure(h.kept)}/s wax ${figure(h.wax)}/s ground full ${figure(h.ground)}/s`.replace(/\/s (?=\w)/g, '/s'));
     expect(textOf(group(app).querySelector('.honey-places'))).toBe(`${h.crowd} crowding`);
     // More than every place makes: the bar's end is what is made, with a tick where the places' part ends.
     expect(bar.querySelector('.tick')).not.toBeNull();
@@ -43,7 +43,7 @@ describe('the Honey group (spec 09, Honey; The panel; #477)', () => {
     expect(textOf(row(app, 4).querySelector('.staff'))).toBe('2 heldeach');
     expect(textOf(row(app, 8).querySelector('.title'))).toBe('Deposits ×8 · comb 0');
     expect(textOf(row(app, 8).querySelector('.gain'))).toBe(`${signed(eight!.best.gain)}/s`);
-    expect(textOf(row(app, 4).querySelector('.makes'))).toBe(`all places ${signed(four!.best.full)}/s`);
+    expect(textOf(row(app, 4).querySelector('.makes'))).toBe(`ground full ${signed(four!.best.full)}/s`);
     // Filled as an upgrade is while it gains; one that would lose for now is outlined alone.
     expect(row(app, 8).querySelector('.buy')!.hasAttribute('data-loses')).toBe(eight!.best.gain < 0);
     const roomy = playing(deposits(8));
@@ -70,6 +70,18 @@ describe('the Honey group (spec 09, Honey; The panel; #477)', () => {
     app.pass(16);
     expect(row(app, 4).querySelectorAll('.each-deposit > li')).toHaveLength(2);
     expect(group(app).querySelectorAll('button')).toHaveLength(0);
+  });
+
+  it('says how many workers the ground has room for, and points at the cells with room (#512)', () => {
+    const s = deposits(8);
+    const app = playing(s);
+    const held = Object.keys(s.map.cells).filter((key) => s.map.cells[key]!.side === 'hive');
+    expect(textOf(group(app).querySelector('.honey-places'))).toBe(`room for ${held.length * TUNING.places.workers - 8} workers`);
+    expect(group(app).querySelector('.honey-places')!.getAttribute('data-row')).toBe('room');
+    // Eight workers fill two cells, and every other cell held has room.
+    expect(cellsOf(s, 'room')).toHaveLength(held.length - 2);
+    // Crowded ground has none.
+    expect(cellsOf(deposits(), 'room')).toEqual([]);
   });
 
   it('points at its deposits on the map, and they at it', () => {
