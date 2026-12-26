@@ -101,8 +101,8 @@ const GRAINS: Readonly<Record<CellClass, Grain>> = {
   guarded: { line: SCALES },
 };
 
-/** How far from a cell's middle the grain is left out under what stands there: a demon's sigil, a reliquary's casket, her heart's sigil and alarm, the time left inside a struck cell's rings, and the pennant. */
-const CLEAR = { demon: 6.2, reliquary: 4.5, heart: 6.1, time: 3.7, pennant: 4.4 } as const;
+/** How far from a cell's middle the grain is left out under what stands there: a demon's sigil, a reliquary's casket, her heart's sigil, the time left inside a struck cell's rings, and the pennant. */
+const CLEAR = { demon: 6.2, reliquary: 4.5, heart: 6.9, time: 3.7, pennant: 4.4 } as const;
 
 /** What of a cell's own the grain leaves its middle to, if anything. */
 export const clearOf = (c: CellReading, heart: boolean): keyof typeof CLEAR | null =>

@@ -87,16 +87,6 @@
   font-size: 2.5px;
 }
 
-/* The time to her next husk, at the foot of her heart: her hue, a husk's dart before it (#418), so it is never read as the heart's own time to fall above it. */
-:is(.map, .map-key) .number.due {
-  fill: var(--on-her);
-  font-size: 2.3px;
-}
-
-:is(.map, .map-key) .due-dart {
-  fill: var(--on-her);
-}
-
 /* A deposit's filled corners (#505): the sheet's pale on the hive's honey, honey on her ground, each in an ink line. */
 :is(.map, .map-key, .deposit-mark) .corner {
   fill: var(--on-her);
@@ -138,7 +128,7 @@
   fill: var(--on-honey);
 }
 
-/* Her heart: her sigil, and her alarm in ticks round it, those reached inked heavy. Once taken, the sigil in ink on the honey. */
+/* Her heart: her sigil, its points sharp as her demons' are. Once taken, the sigil in ink on the honey. */
 :is(.map, .map-key) .sigil path {
   fill: none;
   stroke-linecap: round;
@@ -146,22 +136,13 @@
 }
 
 :is(.map, .map-key) .shell-heart path {
+  stroke-linejoin: miter;
+  stroke-linecap: butt;
   stroke: var(--on-her);
 }
 
 :is(.map, .map-key) .shell-heart.fallen path {
   stroke: var(--on-honey);
-}
-
-:is(.map, .map-key) .alarm .tick {
-  stroke: var(--on-her);
-  stroke-width: 0.2;
-  stroke-opacity: 0.5;
-}
-
-:is(.map, .map-key) .alarm .tick.reached {
-  stroke-width: 0.62;
-  stroke-opacity: 1;
 }
 
 /* The hive's walls, inked on the hexagon's sides inside the honey: whole thick, one being laid thin with its wax thick along it, room for one dotted. The thick ink is one path round the corners, mitred where two walls meet (#400). */

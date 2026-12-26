@@ -45,7 +45,6 @@ import { fallTimer, timer } from './format';
 import type { Struck, WaxWalls } from './frontArt';
 import { turnsLine } from './classWords';
 import { cellLine } from './inspect';
-import type { Alarm } from './mapArt';
 import { counts, type Caste } from './marks';
 
 /** One cell as the map draws it. What a side never carries is null, false or 0. */
@@ -118,8 +117,8 @@ export interface MapReading {
   /** Every edge of the front; the map writes the count only on those struck across with places free (`counted`). */
   readonly edges: readonly EdgeReading[];
   readonly husks: readonly HuskReading[];
-  /** Her alarm and the seconds to her next raid; null on a shell that sends none. */
-  readonly alarm: (Alarm & { readonly due: number }) | null;
+  /** Her alarm, of the steps it can reach, and the seconds to her next raid, for her heart's accessible name; null on a shell that sends none. */
+  readonly alarm: { readonly steps: number; readonly of: number; readonly due: number } | null;
   /** Each post's whole bees by caste, as the bee marks count them. */
   readonly posts: ReadonlyMap<string, Readonly<Record<Caste, number>>>;
   /** The beeline in effect (spec 04, The beeline), or null. */

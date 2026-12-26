@@ -14,7 +14,7 @@ import { StrikeArrow } from './Arrows';
 import { ClassGrain } from './classArt';
 import { turnsLine } from './classWords';
 import { Demon, DEMON_SIGILS } from './demonArt';
-import { COUNT_IN, Due, EdgeCount, HuskFlight } from './FrontMarks';
+import { COUNT_IN, EdgeCount, HuskFlight } from './FrontMarks';
 import { Bite, ChangeRing, Opened, PencilRing, Picked, BeelineEnd, BeelineLine, Reliquary, Traces, Walls } from './frontArt';
 import { MAP_PLATE, type Page } from './grimoireEntries';
 import { BeeFigure, Building, Comb, Corners, hex, HiveHeart, LevelMark, ShellHeart } from './mapArt';
@@ -272,15 +272,6 @@ export function marksOf(page: Page, state: GameState): readonly Mark[] {
       return [
         { name: 'Struck by her next raid', reads: 'a notch in her hue · a wall there stands the husk', draw: <Cell held hue={hue}><Walls full={1} part={null} holds={1} /><Bite edge={0} /></Cell> },
         { name: 'Falls to her next raid', reads: 'the notch filled · no wall stands', draw: <Cell held hue={hue}><Bite edge={0} falls /></Cell> },
-        { name: 'Alarm', reads: 'ticks round her sigil · the steps reached inked heavy', draw: <Cell heart hue={hue}><ShellHeart strokes={look.sigil} fallen={false} alarm={{ steps: 6, of: 15 }} /></Cell> },
-        {
-          name: 'Time to her next raid',
-          reads: 'written in her heart',
-          draw: [
-            <Cell key="c" heart hue={hue}><ShellHeart strokes={look.sigil} fallen={false} alarm={{ steps: 6, of: 15 }} /></Cell>,
-            <g key="d" class="cell shell"><Due x={0} y={0} due={42} named={false} /></g>,
-          ],
-        },
       ];
     case 'Husk':
       return [
@@ -300,7 +291,7 @@ export function marksOf(page: Page, state: GameState): readonly Mark[] {
     case 'Shell':
       return [
         { name: 'Her ground', reads: 'her hue · darker with depth', cells: 2, draw: [0, 1].map((depth) => <Cell key={depth} depth={depth} at={depth} hue={hue} />) },
-        { name: 'Her heart', reads: 'her darkest cell · her sigil on it', draw: <Cell heart hue={hue}><ShellHeart strokes={look.sigil} fallen={false} /></Cell> },
+        { name: 'Her heart', reads: 'her darkest cell · her sigil filling it', draw: <Cell heart hue={hue}><ShellHeart strokes={look.sigil} fallen={false} /></Cell> },
         // A heart taken is drawn once one has been.
         ...(state.ladder.defeats.length > 0 ? [{ name: 'Her heart, taken', reads: 'her sigil in ink on the hive’s honey', draw: <Cell held hue={hue}><ShellHeart strokes={look.sigil} fallen /></Cell> }] : []),
       ];
