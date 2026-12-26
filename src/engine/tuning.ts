@@ -61,7 +61,8 @@ export const TUNING = {
    * on every shell; at level n it has room for `room × roomGrowth^(n−1)` of
    * its caste and trains one in `train ÷ trainGrowth^(n−1)` seconds. The
    * planet's free levels count × `own` in a focus session of its habit, but
-   * never for room. `workers` is the share of the bees that stays workers.
+   * never for room. `workers` is the share of the bees that stays workers;
+   * `queue` is the most bees the training queue holds.
    * A planet whose lever is not built yet is null: ☿ is #485's.
    */
   levers: {
@@ -73,6 +74,7 @@ export const TUNING = {
     trainGrowth: 1.2,
     own: 1.5,
     workers: 0.4,
+    queue: 30,
     planets: {
       Sun: { building: 'heart', caste: 'workers', each: 0.1, work: 1.155, heart: 1.07 },
       Venus: { building: 'nursery', caste: 'nurses', each: 0.00012, work: 1.08, heart: 1.07 },

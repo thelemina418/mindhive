@@ -42,7 +42,7 @@ export { buildingsHere, mayRaise } from './buildings';
 export { buildingOf, leverOf, levelPrice, planetOf, queenGives, trainerOf, workingNow, type Working, type Workings } from './levers';
 export { leverReadout, withNext, type LeverReadout, type Per } from './lever-readout';
 export { bees, buildersNow, cellHoneyRate, harvestOrderOf, hatchingNow, honeyRate, isOpen, layingNow, magics, nursedNow, posts, shellRecoveryOn, strikePerSoldier, strikePlanOf, strikes, waxNow, workersNow, type Bees, type Post } from './hive';
-export { castesOf, mayQueue, mayWant, queuedAt, spareWorkers, trainable, wantedOf, wholeBees } from './training';
+export { castesOf, mayQueue, mayTrain, mayWant, spareWorkers, trainable, wantedOf, wholeBees } from './training';
 export { edgesOf, frontPlaces, groundPlaces, worksAs } from './places';
 export { nextBee, type NextBee } from './next-bee';
 export { nextTrained, type NextTrained } from './next-trained';

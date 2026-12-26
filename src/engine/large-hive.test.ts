@@ -75,7 +75,7 @@ function oneByOne(classes: Classes, spare: number, trainers: Trainers): Classes 
     trained[next]++;
     training[next] -= 1;
   }
-  return { trained, training };
+  return { trained, training, queue: classes.queue };
 }
 
 describe('training by the hundred (spec 09, Bees)', () => {
@@ -86,16 +86,14 @@ describe('training by the hundred (spec 09, Bees)', () => {
     for (const [nursery, lodge, armoury] of [[20, 20, 20], [35, 30, 25], [30, 45, 38], [50, 20, 44], [40, 40, 40]] as const) {
       const works = workingNow(raised(alsoHeld(habited(), '1,1', '2,0'), { nursery, lodge, armoury }));
       for (const spare of [3, 40, 700, 9000]) {
-        for (const queue of [[], ['builders'], ['soldiers', 'nurses']] as const) {
-          const trainers: Trainers = { works, work: { chandlers: 0 }, orders: { wants: { nurses: 'all', builders: 5000, soldiers: 'all', chandlers: 0, melissae: 0 }, queue: [...queue] } };
-          for (const trained of [NONE, { nurses: 2000, builders: 10, soldiers: 0, chandlers: 0, melissae: 0 }]) {
-            const at = { trained, training: NONE };
-            const [got, want] = [trainedOn(at, spare, trainers).trained, oneByOne(at, spare, trainers).trained];
-            const said = `levels ${nursery}/${lodge}/${armoury}, ${spare} spare, queue ${queue.join()}`;
-            // A tie at a share both have reached may go either way by one.
-            for (const c of ['nurses', 'builders', 'soldiers'] as const) expect(Math.abs(got[c] - want[c]), `${said}: ${c} ${got[c]} for ${want[c]}`).toBeLessThanOrEqual(1);
-            expect(got.nurses + got.builders + got.soldiers, said).toBe(want.nurses + want.builders + want.soldiers);
-          }
+        const trainers: Trainers = { works, work: { chandlers: 0 }, orders: { wants: { nurses: 'all', builders: 5000, soldiers: 'all', chandlers: 0, melissae: 0 } } };
+        for (const trained of [NONE, { nurses: 2000, builders: 10, soldiers: 0, chandlers: 0, melissae: 0 }]) {
+          const at = { trained, training: NONE, queue: [] };
+          const [got, want] = [trainedOn(at, spare, trainers).trained, oneByOne(at, spare, trainers).trained];
+          const said = `levels ${nursery}/${lodge}/${armoury}, ${spare} spare`;
+          // A tie at a share both have reached may go either way by one.
+          for (const c of ['nurses', 'builders', 'soldiers'] as const) expect(Math.abs(got[c] - want[c]), `${said}: ${c} ${got[c]} for ${want[c]}`).toBeLessThanOrEqual(1);
+          expect(got.nurses + got.builders + got.soldiers, said).toBe(want.nurses + want.builders + want.soldiers);
         }
       }
     }
@@ -105,8 +103,8 @@ describe('training by the hundred (spec 09, Bees)', () => {
     const works = workingNow(raised(habited(), { armoury: 19 }));
     const every = works.armoury.every;
     expect(every).toBeLessThan(1);
-    let at: Classes = { trained: NONE, training: NONE };
-    const trainers: Trainers = { works, work: { chandlers: 0 }, orders: { wants: { nurses: 0, builders: 0, soldiers: 'all', chandlers: 0, melissae: 0 }, queue: [] } };
+    let at: Classes = { trained: NONE, training: NONE, queue: [] };
+    const trainers: Trainers = { works, work: { chandlers: 0 }, orders: { wants: { nurses: 0, builders: 0, soldiers: 'all', chandlers: 0, melissae: 0 } } };
     for (let i = 0; i < 100; i++) at = trainedOn(at, 1000, trainers);
     expect(at.trained.soldiers).toBe(Math.floor(100 / every + 1e-6));
   });

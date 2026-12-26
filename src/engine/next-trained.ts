@@ -7,7 +7,7 @@
  */
 import { workNow } from './lever-readout';
 import { leverOf, workingNow } from './levers';
-import { bees, spareWorkers, trainable, wantedOf } from './training';
+import { bees, mayTrain, spareWorkers, wantedOf } from './training';
 import type { BuildingKind, GameState, TrainedCaste } from './state';
 
 /** A step of the simulation, ms (`play.ts`). */
@@ -16,8 +16,8 @@ const STEP_MS = 1000;
 /**
  * The next bee of a building's caste: the seconds of play to it and the
  * seconds each takes; or what it waits for: more
- * room, more of the caste wanted, a caste before it in the training queue,
- * or a worker to spare.
+ * room, more of the caste wanted, the training queue, whose entries claim
+ * every worker to spare, or a worker to spare.
  */
 export type NextTrained =
   | { readonly seconds: number; readonly each: number }
@@ -30,12 +30,15 @@ export function nextTrained(state: GameState, kind: Exclude<BuildingKind, 'heart
   const works = workingNow(state);
   const { room, every } = works[kind];
   const { trained, training, carry } = state.hive;
-  const trainers = { orders: state.orders, works, work: workNow(state) };
-  if (trained[caste] >= wantedOf(state.orders, trainers, caste)) return { waits: trained[caste] >= room ? 'room' : 'wanted' };
-  const open = trainable(trained, trainers);
-  if (!open.includes(caste)) return { waits: 'queue', after: open[0]! };
+  const queue = state.orders.queue;
+  const may = mayTrain({ trained, queue }, works);
+  const asked = queue.some((c, i) => c === caste && may[i]);
+  if (!asked && trained[caste] >= wantedOf(state.orders, { works, work: workNow(state) }, caste)) return { waits: trained[caste] >= room ? 'room' : 'wanted' };
   const { total, workers } = bees(state);
+  const spare = spareWorkers(total, workers);
+  const claims = queue.filter((_, i) => may[i]);
+  if (!asked && claims.length > 0 && claims.length >= spare) return { waits: 'queue', after: claims[0]! };
+  if (training[caste] >= 1 - 1e-9 && spare === 0) return { waits: 'worker' };
   const steps = Math.max(1, Math.ceil((1 - training[caste]) * every - 1e-6));
-  if (training[caste] >= 1 - 1e-9 && spareWorkers(total, workers) === 0) return { waits: 'worker' };
   return { seconds: Math.max(0, steps - carry / STEP_MS), each: every };
 }

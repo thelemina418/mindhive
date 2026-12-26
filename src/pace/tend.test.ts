@@ -1,19 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import { advanceTo, combOf, type GameState } from '../engine/engine';
-import { acted, habited } from '../engine/cadence.test-helper';
+import { habited } from '../engine/cadence.test-helper';
 import { crafted } from '../engine/ground.test-helper';
 import { honeyRate } from '../engine/hive';
 import { D, toNumber } from '../engine/num';
 import { combFor, raiseCombs, tend } from './cycle';
 
 describe('the plain player’s tending (spec 09, The plain player)', () => {
-  it('puts the nurses alone in the training queue, wants all of every caste, and changes no other order', () => {
+  it('changes no order while no demon wakes: all of every caste wanted, and nothing in the training queue', () => {
     const s: GameState = { ...advanceTo(habited(), 0), honey: D(0) };
-    const t = tend(s, 0);
-    expect(t).toEqual({ ...s, orders: { ...s.orders, queue: ['nurses'] } });
-    expect(tend(t, 0)).toBe(t);
-    // A queue set otherwise is set back.
-    expect(tend(acted(t, { type: 'setQueue', queue: ['soldiers', 'nurses'], at: 0 }), 0).orders.queue).toEqual(['nurses']);
+    expect(tend(s, 0)).toBe(s);
   });
 });
 

@@ -274,13 +274,11 @@ describe('the Shrine (spec 09, The shape)', () => {
 
   it('wants all the melissae its front has work for: two for each cell of it, or a sixteenth of the hive where that is more (#514)', () => {
     const s = raised({ ...hive({ melissae: 1 }), honey: D(1e9) }, { shrine: 20 });
-    const all = (brood: number, queue: readonly 'melissae'[] = []) => leverReadout({ ...s, hive: { ...s.hive, brood }, orders: { ...s.orders, queue } }).find((r) => r.kind === 'shrine')!;
+    const all = (brood: number) => leverReadout({ ...s, hive: { ...s.hive, brood } }).find((r) => r.kind === 'shrine')!;
     const row = all(40);
     expect(row.all).toBe(2 * strikePlanOf(s).front.length);
     // The author's hive at her last ground: a front of two cells, and 2,487 bees. It wanted four.
     expect(all(2487).all).toBe(155);
-    // In the training queue, all is all there is room for.
-    expect(all(40, ['melissae']).all).toBe(row.room);
     expect(row.room).toBeGreaterThan(row.all!);
     // A number set by hand may go past it, up to the room.
     expect(leverReadout({ ...s, orders: { ...s.orders, wants: { ...s.orders.wants, melissae: 100 } } }).find((r) => r.kind === 'shrine')!.wanted).toBe(100);

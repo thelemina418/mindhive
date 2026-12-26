@@ -108,7 +108,7 @@ export interface MarkRowProps {
   reads: string;
   mark: preact.ComponentChildren;
   name: string;
-  /** The small control after the name (`1st`, `every`, a toggle), or nothing. */
+  /** The small control after the name (`All`, `every`, a toggle), or nothing. */
   tag?: preact.ComponentChildren;
   bar?: preact.ComponentChildren;
   /** The count, and what it is of (`3` and `/ 3`). */

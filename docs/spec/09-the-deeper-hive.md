@@ -34,10 +34,11 @@ Marks used below:
 
 - **Every bee hatches a worker.** Bees hatch at the hive's own rate plus what its nurses add. Nothing limits hatching.
 - **Training.** Each building but the Heart trains workers into its caste, one at a time, during sessions and breathers. A building's **room** is the most of its caste it can train and keep.
-- **What is wanted.** For each caste the player sets a number, or `All` (the room, as it grows; this is the start). Of chandlers and melissae out of the training queue, `All` is what the front has work for; in the queue it is the room, as the player has asked for them *(#514)*. Leaving `All` for a number sends no bee back. Lowering the number in tending turns bees back into workers at once.
-- **The training queue.** The player may put any of the castes in an order. Free workers go to the first in the queue until it has all that is wanted of it, then to the second, and so on. Castes not in the queue come after it and share evenly: the next worker goes to the one furthest behind what is wanted of it. An empty queue, the start, shares evenly among all. *Agreed by the author on 2026-12-24, in place of the `First` switch he played.*
-  - A caste whose building is not yet raised is passed over, and keeps its place.
-  - When a raised building makes room for more of a caste further up, that caste is filled again first.
+- **What is wanted.** For each caste the player sets a number, or `All` (the room, as it grows; this is the start). Of chandlers and melissae `All` is what the front has work for; a number set, or a bee in the training queue, may go past it to the room *(#514, #521)*. Leaving `All` for a number sends no bee back. Lowering the number in tending turns bees back into workers at once.
+- **The training queue.** A list of the next bees to train, added one at a time, any of them many times, up to 30. It plays once: a bee trained takes its entry out, and with the list empty the hive trains as it did. *Agreed by the author on 2026-12-26, from playing Gamaliel, in place of a rank of the castes (#521).*
+  - The next workers free are its entries', in order. A worker no entry claims goes to the castes short of what is wanted, evenly: the one furthest behind first. So the queue never makes a building stand idle that has workers to take.
+  - An entry whose building has no room, or is not yet raised, is passed over and keeps its place. It claims no worker.
+  - An entry is trained past the number wanted of its caste, up to the room.
   - The queue is set in tending, and the swarm keeps it, as it keeps every order.
 - **Two in five bees stay workers.** Training waits rather than take the hive below that share.
 - **Places.** So many bees at one place work in full; each one past that **crowds** and does a quarter.
@@ -210,7 +211,8 @@ As spec 02 has them (sites, waking, stacking, all ended by taking their cell), w
 
 - **Everything raised or bought is a row in the panel**, with its price and what it gains. The map is for the aim and the beeline.
 - **Each building has one row**, and raising it is what the row is for *(#500, from the author's play of Propylaia)*: its level (`12 + 3`), what its caste makes in all, its caste (how many, of what room), and, on the largest button in the panel, the next level's price, which leads *(#503)*, and what it gains; and its ability offers.
-- **What is seldom set is one step off**: the exact number wanted, behind `All`, and the caste's place in the training queue (`1st`, `2nd`, or none), added at the end, moved up or down, or taken out. So is the builders' priority. They open under the row by the caste's count, and one that has been set shows on the row (`1st`, `25 wanted`, `to the front`).
+- **What is seldom set is one step off**: the exact number wanted, behind `All`, and the builders' priority. They open under the row by the caste's count, and one that has been set shows on the row (`25 wanted`, `to the front`).
+- **The training queue is one line under the bar of all the castes** *(#521)*: the next bees, first at the left, each a block in its caste's fill, those of one caste in a row together with their number. A button for each caste whose building is raised adds one at the end, and pressing a block takes one out. It plays itself out in a session, in sight.
 - **An offer** shows both abilities, each a name and one line, side by side. A level that brings the next offer says so.
 - **The session planner shows the habit's planet** *(built by #477; its seven lines approved by the author on 2026-12-25)*: its building and free levels, what the session strengthens, the way to the next free level, and one line of its mythology with the practices it suits. This is an exception to `philosophy.md`, Words 6.
 - **Each shell brings one new thing**, explained in a line or two when first met: Propylaia ☉ ♀ ♃ ♂, Lilith ♄ and raids, Gamaliel ☽, magic and classes, Samael ☿, pollen and abilities.
@@ -286,7 +288,7 @@ Past Gamaliel a shell's raids are derived until they are set by play (`derivedRa
 
 *Proposed.* The pace runner's player, each a rule a person follows without searching:
 
-- `All` of every caste, nurses alone in the training queue. Aim wide, and the beeline to a waking demon as spec 04 has it. Builders to the Heart, as a new game has them.
+- `All` of every caste, and nothing in the training queue. Aim wide, and the beeline to a waking demon as spec 04 has it. Builders to the Heart, as a new game has them.
 - Buys the cheapest building level until none is affordable; of those at one price, the Armoury first, then the Shrine, then the Chandlery. Raises a comb when it gains honey now.
 - Takes the first ability of each pair as soon as the pollen covers it.
 - Spends jelly on the cheapest Queen power, in the order ♀, ☉, ☽, ♂, ♃, ♄, ☿.
@@ -536,6 +538,16 @@ From the author's play of Gamaliel; [ADR 0036](../adr/0036-the-buildings-are-the
   | Gamaliel, 60 hours of ☽ | 3:43, 45 lost | 3:11, 17 lost |
 
 - **Lilith and Gamaliel keep their holds.** Lilith at 4,500 was tried, for her old time back: an hour with one armoury then never came as far as her raids.
+
+### #521: the training queue is a list of the next bees
+
+From the author's play of Gamaliel: "just be able to queue the list one-by-one of what I want the next trained bees to be". The rule is above, in **Bees**; `training.ts` (`trainedOn`, `mayTrain`), `src/ui/TrainingQueue.tsx`, `TUNING.levers.queue`.
+
+- **It sits in the Bees group, not on each building's row** as the ticket had it: a list of several castes is put together in one place, with a press a bee and nothing to open.
+- **It holds workers, and stops no building.** The rank it replaces trained one caste at a time and left the rest standing. An entry claims one worker, so where bees are few the next bees are the listed ones, and where they are many nothing is slowed.
+- **It decides little in a grown hive.** There bees are many and room is short: the author's hive on Gamaliel has 2,487 bees and room for 613 trained. The plain player had nurses first; without them it takes Lilith and Gamaliel in the same time to the minute, but for Lilith in 15-minute sessions (1:20 for 1:19). So it queues nothing now.
+- **Save version 44**: a rank of castes says nothing of how many bees are to come, so it is emptied. What is wanted of each caste is kept.
+- **The plain player's times**, in 25-minute sessions and in 50: Lilith 1:31 and 1:53, Gamaliel 3:43 and 4:13.
 
 ## Order of building
 

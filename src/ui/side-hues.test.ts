@@ -61,7 +61,7 @@ describe('the side hues (ADR 0024; #366)', () => {
 
   // A planet's hue may be near a shell's (Jupiter's blue, Gamaliel's), so the two never share a place: the panel's rows and bars draw no shell's hue.
   it('no stylesheet of the panel’s rows and bars draws a shell’s hue, so a caste’s is never read as a side (#497)', () => {
-    for (const file of ['panels.css', 'mark-rows.css', 'mark-ticks.css', 'buildings.css', 'honey.css']) expect(readFileSync(join(import.meta.dirname, file), 'utf8'), file).not.toMatch(/var\(--(shell|her)\b/);
+    for (const file of ['panels.css', 'mark-rows.css', 'mark-ticks.css', 'training-queue.css', 'buildings.css', 'honey.css']) expect(readFileSync(join(import.meta.dirname, file), 'utf8'), file).not.toMatch(/var\(--(shell|her)\b/);
   });
 
   it('every shell’s hue is cold: from green round through blue to violet, never between red and yellow', () => {

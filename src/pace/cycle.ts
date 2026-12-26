@@ -46,19 +46,14 @@ export function combFor(state: GameState): string | null {
   return best !== null && best.may && best.gain > 0 ? best.key : null;
 }
 
-/** The plain player's training queue (spec 09, The plain player): nurses alone. All of every caste is wanted, as an attempt begins. */
-export const QUEUE = ['nurses'] as const;
-
 /**
  * The plain player's tending before it buys (spec 09, The plain player): it
- * draws its beeline to a waking demon (`drawBeeline`); puts the nurses alone
- * in the training queue; and moves a building only when its cell is lost
- * (`moveLost`).
+ * draws its beeline to a waking demon. Its training queue stays empty: a
+ * hive soon has more bees than its buildings have room for, and nurses first
+ * took no shell sooner (#521).
  */
 export function tend(state: GameState, at: number): GameState {
-  state = drawBeeline(state, at);
-  if (state.orders.queue.join() !== QUEUE.join()) state = act(state, { type: 'setQueue', queue: QUEUE, at });
-  return state;
+  return drawBeeline(state, at);
 }
 
 /** The combs the plain player raises, once its honey is spent (`buyLevels`): one after another, while one gains honey now (`combFor`). */

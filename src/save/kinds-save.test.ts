@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { createSaveStore } from './store';
 import { encode } from './codec';
-import { initialState, NO_TALLY, type GameState } from '../engine/engine';
+import { initialState, NO_TALLY, TUNING, type GameState } from '../engine/engine';
 import { begunAgain, fakeStorage, KEY, played } from './store.test-helper';
 import { SAVE_VERSION } from './migrations';
 import { D } from '../engine/num';
@@ -54,7 +54,7 @@ describe('training in the save (spec 09, Bees)', () => {
   it('round-trips the bees trained, the next of each, what is wanted and the training queue exactly', () => {
     const state: GameState = {
       ...played,
-      orders: { ...played.orders, wants: { nurses: 3, builders: 'all', soldiers: 0, chandlers: 4, melissae: 2 }, queue: ['builders', 'chandlers', 'nurses'] },
+      orders: { ...played.orders, wants: { nurses: 3, builders: 'all', soldiers: 0, chandlers: 4, melissae: 2 }, queue: ['builders', 'chandlers', 'nurses', 'nurses'] },
       hive: { ...played.hive, trained: { nurses: 2, builders: 1, soldiers: 0, chandlers: 3, melissae: 0 }, training: { nurses: 0.35, builders: 1, soldiers: 0, chandlers: 0.5, melissae: 0 } },
     };
     const text = createSaveStore(fakeStorage()).exportText(state);
@@ -68,7 +68,7 @@ describe('training in the save (spec 09, Bees)', () => {
       { ...fresh, orders: { ...fresh.orders, wants: { ...fresh.orders.wants, soldiers: 'some' } } },
       { ...fresh, orders: { ...fresh.orders, wants: { nurses: 1 } } },
       { ...fresh, orders: { ...fresh.orders, queue: ['workers'] } },
-      { ...fresh, orders: { ...fresh.orders, queue: ['nurses', 'nurses'] } },
+      { ...fresh, orders: { ...fresh.orders, queue: Array.from({ length: TUNING.levers.queue + 1 }, () => 'nurses') } },
       { ...fresh, orders: { ...fresh.orders, queue: undefined } },
       { ...fresh, hive: { ...fresh.hive, trained: { nurses: 1.5, builders: 0, soldiers: 0 } } },
       { ...fresh, hive: { ...fresh.hive, trained: { nurses: 1, builders: 0 } } },

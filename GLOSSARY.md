@@ -39,11 +39,11 @@ A kind of bee, one to a planet: worker, nurse, builder, soldier, chandler, melis
 _Avoid_: Class (that is a cell of hers), type, role, unit type
 
 **Training**:
-A building turning workers into its caste, one at a time, during sessions and breathers, up to what the player wants of them and no further than its room. The training queue says which castes come first. Two bees in five always stay workers.
+A building turning workers into its caste, one at a time, during sessions and breathers, up to what the player wants of them and no further than its room. The training queue says which bees come next. Two bees in five always stay workers.
 _Avoid_: Recruiting, hatching (every bee hatches a worker), assigning, caste mix (what it replaced)
 
 **Training queue**:
-The order in which castes are filled: free workers go to the first in it until it has all that is wanted, then to the next. Castes not in it come after and share evenly. Set in tending and kept by the swarm.
+The list of the next bees to train, added one at a time: free workers go to its entries in order, and each bee trained takes its entry out. Empty, every caste short of what is wanted shares evenly. Set in tending and kept by the swarm.
 _Avoid_: First (the prototype's switch), build queue, priority (that is the builders')
 
 **Worker**:

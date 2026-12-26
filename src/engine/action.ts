@@ -45,7 +45,7 @@ export type Action =
   | { readonly type: 'readEntry'; readonly concept: Concept; readonly at: number }
   /** What is wanted of a trained caste (spec 09, Bees): a number, or all its building has room for. Any past it are workers again at once. */
   | { readonly type: 'setWant'; readonly caste: TrainedCaste; readonly want: Want; readonly at: number }
-  /** The training queue (spec 09, Bees): the castes filled before the rest, first first. */
+  /** The training queue (spec 09, Bees): the next bees to train, one entry a bee, first first. */
   | { readonly type: 'setQueue'; readonly queue: readonly TrainedCaste[]; readonly at: number }
   /** The builders' priority (spec 09, Cells): which of the hive's cells they raise first. */
   | { readonly type: 'setPriority'; readonly priority: Priority; readonly at: number }

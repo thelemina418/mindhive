@@ -49,9 +49,9 @@ describe('version 38 of the save: cells without end, and the builders’ priorit
 
   it('sets the priority to the deposits, and forgets the entry on warmth and no other', () => {
     const loaded = load()!;
-    // The walls to keep go at version 39, with the chandlers wanted that lay them (`wax-save.test.ts`).
+    // The queue is emptied at version 44. The walls to keep go at version 39, with the chandlers wanted that lay them (`wax-save.test.ts`).
     const { keep: _, ...orders } = before.orders;
-    expect(loaded.orders).toEqual({ ...orders, priority: 'deposits', wants: { ...orders.wants, chandlers: 'all', melissae: 'all' } });
+    expect(loaded.orders).toEqual({ ...orders, priority: 'deposits', queue: [], wants: { ...orders.wants, chandlers: 'all', melissae: 'all' } });
     expect(loaded.grimoire).toEqual({ ...before.grimoire, seen: (before.grimoire.seen as string[]).filter((c) => c !== 'Warmth') });
   });
 

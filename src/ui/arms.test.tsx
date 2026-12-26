@@ -60,7 +60,7 @@ describe('the Shrine in the panel', () => {
     expect(textOf(entry(app)!.querySelector('.lever-row .name'))).toBe('Shrine');
   });
 
-  it('reads the magic made, takes a want and a place in the queue, and says how many `All` is where that is fewer than its room', () => {
+  it('reads the magic made, takes a want and a bee in the queue, and says how many `All` is where that is fewer than its room', () => {
     const s = armed();
     const app = playing(s);
     const r = leverReadout(s).find((x) => x.kind === 'shrine')!;
@@ -68,9 +68,8 @@ describe('the Shrine in the panel', () => {
     expect(entry(app)!.querySelector('.staff')!.getAttribute('aria-label')).toBe(`Melissae · 12 · room ${r.room} · wanted All`);
     app.click(entry(app)!.querySelector('button.staff'));
     expect(entry(app)!.querySelector('[aria-label="All the melissae there is room for"]')).not.toBeNull();
-    app.click(app.button('Add the melissae to the training queue'));
+    app.click(app.button('Add a melissa to the training queue'));
     expect(app.host.state.value.orders.queue).toEqual(['melissae']);
-    // In the queue, all of them is the room.
     app.click(app.button('Want fewer melissae'));
     expect(app.host.state.value.orders.wants.melissae).toBe(r.room! - 1);
     // One cell of hers on the front: `All` is two for it, and more room adds none.
@@ -78,7 +77,7 @@ describe('the Shrine in the panel', () => {
     const wide = playing(raised(few, { shrine: 12 }));
     const front = strikePlanOf(few).front.length;
     wide.click(entry(wide)!.querySelector('button.staff'));
-    expect(textOf(entry(wide)!.querySelector('.caste-notes'))).toContain(`All is ${TUNING.magic.all * front} now, as the front has work for. Queue them to fill the room`);
+    expect(textOf(entry(wide)!.querySelector('.caste-notes'))).toContain(`All is ${TUNING.magic.all * front} now, as the front has work for. Set a number to have more`);
     // Leaving `All` for a number sends no bee back: twelve there, where the front has work for fewer (#514).
     expect(wide.host.state.value.hive.trained.melissae).toBe(12);
     wide.click(entry(wide)!.querySelector('[aria-label="All the melissae the front has work for"]'));

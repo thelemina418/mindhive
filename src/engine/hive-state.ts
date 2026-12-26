@@ -67,7 +67,7 @@ export type Want = number | 'all';
 /**
  * The orders (spec 09, Bees; spec 04, The beeline), set in tending and kept
  * by the swarm: what is wanted of each trained caste; the training queue,
- * the castes filled before the rest, first first; the aim and the beeline
+ * the next bees to train, first first, each taken out as it is trained; the aim and the beeline
  * (or null; it steers only while the aim is `beeline`); and the builders'
  * `priority`.
  */

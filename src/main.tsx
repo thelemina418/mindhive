@@ -22,6 +22,7 @@ import './ui/map-bees.css';
 import './ui/map-motion.css';
 import './ui/panels.css';
 import './ui/mark-rows.css';
+import './ui/training-queue.css';
 import './ui/mark-ticks.css';
 import './ui/session-view.css';
 import './ui/buildings.css';

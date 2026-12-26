@@ -325,11 +325,6 @@ span.lever-price[data-ready] {
   display: none;
 }
 
-.caste-set .place {
-  color: var(--soft);
-  font-size: 0.75rem;
-}
-
 .caste-notes {
   display: flex;
   flex-wrap: wrap;

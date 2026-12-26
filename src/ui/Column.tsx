@@ -4,8 +4,8 @@
  * four groups, in this order: `Bees` (the mix, and the next bee), `Honey`
  * (what is kept, what goes to wax and what the ground could make, and the
  * deposits with their combs; #477),
- * `Buildings` (spec 09, The panel: a building's levels, its caste, what is
- * wanted of it and its place in the training queue) and `Front` (the aim,
+ * `Buildings` (spec 09, The panel: a building's levels, its caste and what is
+ * wanted of it) and `Front` (the aim,
  * with the beeline in it, and her alarm on a shell
  * that sends raids), each under a rule and a caption; at its foot the
  * Swarm line, where the next swarm goes, with Swarm once any shell has
@@ -58,7 +58,7 @@ export function Column({ state: s, dispatch, now, disclosed, pointing, selected 
   const at = pointing ?? own;
   const cell = selected?.value ?? null;
   const groups: Record<Group, () => preact.JSX.Element | null> = {
-    bees: () => <Bees state={s} />,
+    bees: () => <Bees state={s} dispatch={dispatch} now={now} />,
     honey: () => <HoneyGroup {...props} />,
     buildings: () => <Buildings {...props} />,
     front: () => <Front {...props} wax={disclosed.has('wax')} />,
