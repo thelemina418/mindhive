@@ -1,6 +1,9 @@
-import { permits, returnReport, type Action, type GameState } from '../engine/engine';
+import { Fragment } from 'preact';
+import { permits, reportRun, returnReport, shellOf, type Action, type GameState } from '../engine/engine';
 import { wholeMinutes } from './format';
 import { Modal } from './Modal';
+import { ReportRun } from './ReportRun';
+import { lookOf } from './sigils';
 
 export interface ReportsProps {
   state: GameState;
@@ -14,7 +17,8 @@ export interface ReportsProps {
  * is held (`Away 14 min · Working · Not working`), which only an answer
  * closes; then the return report, `returnReport(state)` drawn line by line as
  * readouts (`name · number · effect`), set as the panel sets a row: the name
- * at the left, the numbers at the right (#370). `Tend`, Esc or a click on the
+ * at the left, the numbers at the right (#370), and under its header the
+ * session's own line, run to its end (`ReportRun`; #512). `Tend`, Esc or a click on the
  * scrim dismisses it. A report whose session saw the shell fall leads with
  * the fall (#400); it offers no Swarm, since the hive swarms by itself at the
  * fall to the shell marked (spec 06, Between shells). When it did, the fallen shell's
@@ -29,6 +33,7 @@ export interface ReportsProps {
 export function Reports({ state: s, dispatch, now }: ReportsProps) {
   const honesty = s.honesty !== null;
   const lines = honesty ? [] : returnReport(s);
+  const run = honesty ? null : reportRun(s);
   const kind = honesty ? 'honesty' : lines.length > 0 ? 'return' : null;
   if (kind === null) return null;
   const dismiss = () => {
@@ -36,7 +41,7 @@ export function Reports({ state: s, dispatch, now }: ReportsProps) {
   };
   const answer = (working: boolean) => () => dispatch({ type: 'answerHonesty', working, at: now() });
   return (
-    <Modal class="report-modal" card="report" data={{ 'data-report': kind }} kind={kind} label={honesty ? 'Honesty report' : 'Return report'} onDismiss={honesty ? null : dismiss}>
+    <Modal class="report-modal" card="report" data={{ 'data-report': kind }} kind={kind} label={honesty ? 'Honesty report' : 'Return report'} onDismiss={honesty ? null : dismiss} opensOn=".report-actions button">
       {s.honesty ? (
         <p class="honesty">
           {`Away ${Math.max(1, wholeMinutes(s.honesty.seconds))} min · `}
@@ -52,19 +57,22 @@ export function Reports({ state: s, dispatch, now }: ReportsProps) {
         <>
           {lines.map((l, i) => (
             // A swarm by itself gives a report two halves, so a kind may appear twice: keyed by its place.
-            <p key={i} class="report-line" data-kind={l.kind}>
-              <span class="name">{l.name}</span>
-              {(l.value !== null || l.detail !== null) && (
-                <>
-                  <span class="sep"> · </span>
-                  <span class="reading">
-                    {l.value !== null && <span class="value">{l.value}</span>}
-                    {l.value !== null && l.detail !== null && ' · '}
-                    {l.detail !== null && <span class="effect">{l.detail}</span>}
-                  </span>
-                </>
-              )}
-            </p>
+            <Fragment key={i}>
+              <p class="report-line" data-kind={l.kind}>
+                <span class="name">{l.name}</span>
+                {(l.value !== null || l.detail !== null) && (
+                  <>
+                    <span class="sep"> · </span>
+                    <span class="reading">
+                      {l.value !== null && <span class="value">{l.value}</span>}
+                      {l.value !== null && l.detail !== null && ' · '}
+                      {l.detail !== null && <span class="effect">{l.detail}</span>}
+                    </span>
+                  </>
+                )}
+              </p>
+              {l.kind === 'header' && run && <ReportRun run={run} hue={lookOf(shellOf(s)).hue} />}
+            </Fragment>
           ))}
           <div class="report-actions">
             <button type="button" disabled={permits(s, { type: 'dismiss' }) !== true} onClick={dismiss}>

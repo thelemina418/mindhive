@@ -12,8 +12,8 @@
   inset: 0;
   z-index: 5;
   display: grid;
-  /* One track at most 29rem wide, narrower on a phone, so the card never overflows the screen. */
-  grid-template-columns: minmax(0, 29rem);
+  /* One track at most 36rem wide, so the session's line has room for its marks, narrower on a phone, so the card never overflows the screen. */
+  grid-template-columns: minmax(0, 36rem);
   place-content: center;
   padding: 1rem;
   overflow-y: auto;
@@ -89,6 +89,95 @@
   letter-spacing: var(--caption-track);
   text-transform: uppercase;
   color: var(--soft);
+}
+
+/*
+ * The session's own line, run to its end (#512): the widest thing on the
+ * card, straight under its header, its marks on a taller line than the
+ * map's. As the card opens the run is inked over a second, and each mark
+ * drops as the run passes it (`--at`, its share of the line).
+ */
+.report .report-run {
+  height: auto;
+  margin: 1rem 0 0.875rem;
+  padding: 0;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: 3rem auto;
+  row-gap: 0.375rem;
+}
+
+.report-run .rule {
+  grid-column: 1 / -1;
+  align-self: center;
+}
+
+.report-run .tick-caption {
+  bottom: 100%;
+}
+
+.report-run .changes {
+  grid-column: 1;
+  align-self: end;
+}
+
+.report-run .change .value {
+  font-size: 0.9375rem;
+}
+
+.report-run .length {
+  grid-column: 2;
+  grid-row: 2;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  color: var(--ink);
+}
+
+.report-run :is(.rule, .tick) {
+  height: 3rem;
+}
+
+.report-run .rule {
+  background-size: calc(100% / var(--gaps, 1)) 1rem;
+}
+
+.report-run .tick {
+  top: 0;
+}
+
+/* Twice as tall as the map's line has them, and no wider, so a session of many changes still reads. */
+.report-run .tick .change-mark {
+  height: 1.25rem;
+}
+
+.report-run .run {
+  top: calc(50% - 3px);
+  height: 7px;
+  transform-origin: left;
+  animation: run-back 1s linear both;
+}
+
+.report-run :is(.tick, .fall) {
+  animation: mark-back 160ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation-delay: calc(var(--at, 0) * 1s);
+}
+
+@keyframes run-back {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes mark-back {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .report-run :is(.run, .tick, .fall) {
+    animation: none;
+  }
 }
 
 /* A shell's fall leads the card, over the header, as large as it. */

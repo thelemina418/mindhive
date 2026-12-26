@@ -157,4 +157,15 @@ describe('the return report as a dismissable modal (#324)', () => {
       expect(app.root.querySelector('.almanac .report, .grimoire .report')).toBeNull();
     }
   });
+
+  it('draws the session’s line under its header, and Tend keeps the focus (#512)', async () => {
+    const app = inSession();
+    app.pass(MIN);
+    await app.end();
+    const card = dialog(app.root, 'Return report')!;
+    expect(card.querySelector('[data-kind="header"]')!.nextElementSibling?.matches('.report-run')).toBe(true);
+    expect(card.querySelector('.report-run .meter')!.getAttribute('aria-label')).toBe('1 min · 0 cells gained · 0 cells lost');
+    expect(card.querySelector('.report-run .length')!.textContent).toBe('1:00');
+    expect(document.activeElement).toBe(buttonNamed(card, 'Tend'));
+  });
 });

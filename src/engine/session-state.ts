@@ -4,7 +4,7 @@
  * only; `state.ts` re-exports them.
  */
 import type { Planet } from './planets';
-import type { ReportStart } from './hive-state';
+import type { HandChange, ReportStart } from './hive-state';
 import type { ShellId } from './shells';
 
 /** The phase of play: the hive plays in focus and breathers, and is frozen in tending. */
@@ -75,13 +75,16 @@ export interface Session {
 /**
  * The first half of a session or breather in which the hive swarmed by
  * itself: the shell that fell, its defeat's place in `ladder.defeats`, and
- * the hive as it stood at the half's start and at the fall.
+ * the hive as it stood at the half's start and at the fall, and the cells
+ * that changed hands between them, for the ticks of the session's line
+ * (absent from a half an older save kept).
  */
 export interface FirstHalf {
   readonly shell: ShellId;
   readonly defeat: number;
   readonly from: ReportStart;
   readonly to: ReportStart;
+  readonly changes?: readonly HandChange[];
 }
 
 export const session = (mode: Mode, since: number | null, habit: string | null = null, minutes: number | null = null, from: ReportStart | null = null): Session => ({

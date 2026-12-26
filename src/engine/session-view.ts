@@ -10,68 +10,120 @@ import { elapsedSeconds } from './focus';
 import { reportStart } from './report';
 import { fallen } from './front';
 import { breatherRate } from './rates';
-import type { GameState } from './state';
+import type { HandChange } from './hive-state';
+import type { FirstHalf, GameState, ReportStart } from './state';
+
+/** A run on the session's line: the hive as it stood when the run began (or arrived on a shell it swarmed to since), the half played on a shell that fell during it, and whether it is a breather's. */
+interface Run {
+  readonly from: ReportStart;
+  readonly half?: FirstHalf | undefined;
+  readonly breather: boolean;
+}
+
+/** The session's run, or null in tending and in a session from a save that kept no start. */
+const runOf = ({ session: { mode, from, half } }: GameState): Run | null => (mode === 'tending' || !from ? null : { from, half, breather: mode === 'breather' });
 
 /**
  * The cells the hive has taken and lost since the session began (a focus
- * session or a breather; `state.session.from`): the short reading
- * beside the session's clock (ADR 0025, Focus keeps the panel). Both 0 in
- * tending and in a session from a save that kept no start.
+ * session or a breather; `state.session.from`), on a shell that fell during
+ * it too: the short reading beside the session's clock (ADR 0025, Focus
+ * keeps the panel). Both 0 in tending and in a session from a save that kept
+ * no start.
  */
-export function sessionCells(state: GameState): { readonly gained: number; readonly lost: number } {
+export function sessionCells(state: GameState): Cells {
+  const { from, half } = state.session;
+  return from ? cellsOf(state, from, half) : { gained: 0, lost: 0 };
+}
+
+interface Cells {
+  readonly gained: number;
+  readonly lost: number;
+}
+
+/** The cells taken and lost from `from` to now, and in the half before it. */
+function cellsOf(state: GameState, from: ReportStart, half: FirstHalf | undefined): Cells {
   const now = reportStart(state);
-  const from = state.session.from ?? now;
-  return { gained: now.cellsTaken - from.cellsTaken, lost: now.cellsLost - from.cellsLost };
+  const [taken, lost] = half ? [half.to.cellsTaken - half.from.cellsTaken, half.to.cellsLost - half.from.cellsLost] : [0, 0];
+  return { gained: taken + now.cellsTaken - from.cellsTaken, lost: lost + now.cellsLost - from.cellsLost };
+}
+
+/** A cell that changed hands, as the session's line places it: its step, which way it went, its cell where that is kept, and how far into the run it happened, in seconds. */
+export interface RunTick extends HandChange {
+  readonly at: number;
+}
+
+/** How long the run was on the shell that fell during it, in steps; 0 with none. */
+const halfSteps = (half: FirstHalf | undefined): number => (half ? half.to.played - half.from.played : 0);
+
+/** Seconds of the run a number of steps takes: one a second in focus, the breather's rate in a breather. */
+const seconds = (run: Run, steps: number): number => (run.breather ? steps / breatherRate() : steps);
+
+/**
+ * A run's changes, each placed by the steps played to it and by nothing
+ * else, so a tick stands still from the moment it is dropped. (By its share
+ * of the time run so far, as it was, each crept on within a second and sprang
+ * back as the next step played.)
+ */
+function ticksOf(state: GameState, run: Run): readonly RunTick[] {
+  const { half, from } = run;
+  const first = (half?.changes ?? []).map((c) => ({ ...c, at: seconds(run, c.step - half!.from.played) }));
+  const since = state.hive.changes.filter((c) => c.step > from.played).map((c) => ({ ...c, at: seconds(run, halfSteps(half) + c.step - from.played) }));
+  return [...first, ...since];
+}
+
+/** How far into a run each heart taken during it fell, in seconds: the shell's it swarmed from, then the one it is on. */
+function fallsOf(state: GameState, run: Run): readonly number[] {
+  const { half, from } = run;
+  const { fellAt } = state.hive;
+  const now = fellAt !== null && fellAt > from.played && fallen(state) ? [seconds(run, halfSteps(half) + fellAt - from.played)] : [];
+  return half ? [seconds(run, halfSteps(half)), ...now] : now;
 }
 
 /**
  * The cells that changed hands since the session began, each with how far
  * into its run it happened, in seconds (a focus session's running time, a
  * breather's elapsed): the ticks on the session's line (ADR 0025, Won and
- * lost). Read from the hive's saved changes, so a reload keeps them. A
- * change's place is its step's share of the steps played since the session
- * began, of the time run so far, so a breather's faster play lands right.
+ * lost). Read from the hive's saved changes, so a reload keeps them.
  * Each keeps its cell's key where the save kept it (from version 25, #400),
- * for the tick to point to its cell.
+ * for the tick to point to its cell; one on a shell that has fallen since
+ * keeps none, as its cell is not on the map.
  * None in tending, and in a session from a save that kept no start.
  */
-export function sessionTicks(state: GameState): readonly { readonly step: number; readonly won: boolean; readonly cell?: string; readonly at: number }[] {
-  const from = state.session.from;
-  const at = placer(state);
-  if (!from || !at) return [];
-  return state.hive.changes.filter((c) => c.step > from.played).map((c) => ({ step: c.step, won: c.won, ...(c.cell === undefined ? {} : { cell: c.cell }), at: at(c.step) }));
+export function sessionTicks(state: GameState): readonly RunTick[] {
+  const run = runOf(state);
+  if (!run) return [];
+  const before = run.half?.changes?.length ?? 0;
+  return ticksOf(state, run).map((t, i) => (i < before ? { step: t.step, won: t.won, at: t.at } : t));
 }
 
 /**
- * Where the shell attempted fell on the session's line (spec #400, The fall
- * is announced): how far into the run its heart was taken, in seconds, as
- * `sessionTicks` places a change; null while it stands, when it fell before
- * the session began, in tending, and in a session from a save that kept no start.
+ * Where a shell fell on the session's line (spec #400, The fall is
+ * announced): how far into the run the last heart taken during it was taken,
+ * in seconds; null with none, in tending, and in a session from a save that
+ * kept no start.
  */
 export function sessionFall(state: GameState): number | null {
-  const from = state.session.from;
-  const { fellAt } = state.hive;
-  const at = placer(state);
-  if (!from || !at || fellAt === null || fellAt <= from.played || !fallen(state)) return null;
-  return at(fellAt);
+  const run = runOf(state);
+  return run ? (fallsOf(state, run).at(-1) ?? null) : null;
 }
 
-/**
- * How far into the session's run a step played stood, in seconds, or null
- * where no session runs. A step's place is its share of the steps played
- * since the session began, of the time run so far. Once the shell has fallen
- * no step plays (`play`), so the time run is taken at the fall: the steps to
- * it at the session's own rate, one a second in focus, the breather's rate in
- * a breather. Without that, every tick would slide on as the session ran.
- */
-function placer(state: GameState): ((step: number) => number) | null {
-  const from = state.session.from;
-  const { mode } = state.session;
-  if (mode === 'tending' || !from) return null;
-  const steps = state.hive.played - from.played;
-  const fell = state.hive.fellAt !== null && state.hive.fellAt > from.played && fallen(state);
-  const ran = fell ? (mode === 'breather' ? steps / breatherRate() : steps) : mode === 'breather' ? (state.breather?.elapsed ?? 0) : elapsedSeconds(state);
-  return (step) => (steps > 0 ? (ran * (step - from.played)) / steps : 0);
+/** A session or breather just ended, as the return report draws it: how long it ran, in seconds, its changes, and where hearts fell. */
+export interface EndedRun extends Cells {
+  readonly seconds: number;
+  readonly ticks: readonly RunTick[];
+  readonly falls: readonly number[];
+}
+
+/** The run the return report shows, whole; null with no report, or with one from a save that kept no start. */
+export function reportRun(state: GameState): EndedRun | null {
+  const r = state.report;
+  if (!r?.from) return null;
+  const run: Run = { from: r.from, half: r.half, breather: r.kind === 'breather' };
+  const ticks = ticksOf(state, run);
+  const falls = fallsOf(state, run);
+  // Time not credited (`Not working`) played nothing, so what is left is never shorter than its last change but by a part of a second.
+  const ran = Math.max(1, r.kind === 'session' ? r.credited : r.seconds, ...ticks.map((t) => t.at), ...falls);
+  return { seconds: ran, ticks, falls, ...cellsOf(state, r.from, r.half) };
 }
 
 /**

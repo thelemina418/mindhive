@@ -20,8 +20,8 @@ import { byKeyboard } from './pointing';
 /** The mark of a cell won (an upright bar) or lost (a wedge, point down), 8 by 10: the session's line and the line that names one draw the same. */
 export function ChangeMark({ won }: { won: boolean }) {
   return (
-    <svg class="change-mark" data-change={won ? 'won' : 'lost'} viewBox="0 0 8 10" width="8" height="10" aria-hidden="true">
-      {won ? <rect x="2" y="1" width="4" height="8.5" /> : <path d="M0.8 0.5H7.2L4 9.2Z" />}
+    <svg class="change-mark" data-change={won ? 'won' : 'lost'} viewBox="0 0 8 10" width="8" height="10" preserveAspectRatio="none" aria-hidden="true">
+      {won ? <rect x="1.5" y="0.5" width="5" height="9" /> : <path d="M0.8 0.5H7.2L4 9.2Z" />}
     </svg>
   );
 }
@@ -42,6 +42,9 @@ export const tickReads = (t: Tick): string => `${t.won ? 'Gained' : 'Lost'} · $
 
 /** Where along the line a tick stands, as a share of its length. */
 const shareOf = (t: Tick, over: number): number => Math.min(1, t.at / over);
+
+/** What places a mark along the line: its share of the length, which the stylesheet sets on a whole pixel (between two, a mark is drawn soft on a screen with one pixel to a pixel), and which is when the return report's playback passes it. */
+export const placedAt = (share: number): { readonly '--at': string } => ({ '--at': Math.min(1, share).toFixed(4) });
 
 export function SessionTicks({ ticks, over, tickCell }: { ticks: readonly Tick[]; over: number; tickCell?: Signal<string | null> | undefined }) {
   const [moused, setMoused] = useState<string | null>(null);
@@ -97,11 +100,11 @@ export function SessionTicks({ ticks, over, tickCell }: { ticks: readonly Tick[]
   return (
     <span class="ticks" ref={group} role={pointable.length > 0 ? 'group' : undefined} aria-label={pointable.length > 0 ? 'Cells that changed hands' : undefined}>
       {named.map(({ t, id }) => {
-        const left = `${(shareOf(t, over) * 100).toFixed(2)}%`;
+        const style = placedAt(shareOf(t, over));
         const side = t.won ? 'won' : 'lost';
         if (t.cell === undefined) {
           return (
-            <span key={id} class="tick" data-tick={side} style={{ left }} aria-hidden="true">
+            <span key={id} class="tick" data-tick={side} style={style} aria-hidden="true">
               <ChangeMark won={t.won} />
             </span>
           );
@@ -114,7 +117,7 @@ export function SessionTicks({ ticks, over, tickCell }: { ticks: readonly Tick[]
             data-tick={side}
             data-id={id}
             data-shown={shown?.id === id || undefined}
-            style={{ left }}
+            style={style}
             aria-label={tickReads(t)}
             aria-pressed={pinned === id}
             tabindex={id === stopId ? 0 : -1}
@@ -133,7 +136,7 @@ export function SessionTicks({ ticks, over, tickCell }: { ticks: readonly Tick[]
         );
       })}
       {shown && (
-        <span class="tick-caption" data-tick={shown.t.won ? 'won' : 'lost'} data-edge={share < 0.12 ? 'start' : share > 0.88 ? 'end' : undefined} style={{ left: `${(share * 100).toFixed(2)}%` }} aria-hidden="true">
+        <span class="tick-caption" data-tick={shown.t.won ? 'won' : 'lost'} data-edge={share < 0.12 ? 'start' : share > 0.88 ? 'end' : undefined} style={placedAt(share)} aria-hidden="true">
           {tickReads(shown.t)}
         </span>
       )}

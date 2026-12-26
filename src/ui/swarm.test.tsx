@@ -114,7 +114,7 @@ describe('the fall, announced (#400)', () => {
     expect(text(app.root.querySelector('.session-bar .plan'))).toBe('Writing ☽ · 25 min');
     // The session's line marks the moment, near its start, and says it.
     const fall = app.root.querySelector<HTMLElement>('.session-line .fall');
-    expect(parseFloat(fall!.style.left)).toBeLessThan(1);
+    expect(parseFloat(fall!.style.getPropertyValue('--at'))).toBeLessThan(0.01);
     expect(app.root.querySelector('.session-line .meter')?.getAttribute('aria-valuetext')).toContain('heart taken 1 min in');
     // The report leads with the fall; with nothing marked it offers no Swarm.
     await app.click('End');

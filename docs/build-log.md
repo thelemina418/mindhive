@@ -8023,3 +8023,15 @@ Propylaia and Lilith move by Bael alone. First ground on Gamaliel comes at 0:06:
 **Which of the plain player's times moved**: its first tending on Lilith comes after the session Propylaia falls in, not in it, so Lilith begins up to a session later. On Lilith alone, over ten session lengths from 15 to 50 minutes, she falls at 3:39 on average where she fell at 3:37. No pin is re-recorded (#490).
 
 **Built (#504, #505)**: royal jelly in the header; the Tree as the hive screen's other view; the front and her alarm on one line over the map; a deposit in its cell's corners; a struck cell's wear as one to three darts against its whole hold. The author chose the deposit and the struck cell from drawn options. Nothing in the simulation moves, so no time does.
+
+### #512 The session's line: still, sharp, and in the return report
+
+**Built**: `reportRun` and steps for places in `session-view.ts`; `FirstHalf.changes`; `ReportRun.tsx`; the pointing's `room` row; `room for 46 workers` and `ground full` in the Honey group, for `46 places free` and `all places`.
+
+**The bug**: a mark's place was its step's share of the time run so far, so it crept right within each second and sprang back 0.3 px at the next, on every mark, for the whole session; and a transform moved the line by half a pixel, which a screen at one pixel to a pixel draws as a grey edge on both sides. Seen in Chromium at 1× over four seconds before and after: none moves now.
+
+**Improvised**
+- **The marks of the shell that fell stay on the line** and point to no cell, since hers are not on the map.
+- **The run plays back over a second** as the report opens, and is whole at once with reduced motion.
+
+Nothing in the simulation moves, so no time does. No save version: the one new field may be absent.

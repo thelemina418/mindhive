@@ -37,6 +37,6 @@ export function afterFall(state: GameState, ms: number, playOn: (state: GameStat
   const arrived = arrive(state, to);
   const from = state.session.from;
   if (from === null) return playOn(arrived, ms);
-  const half = { shell: state.ladder.shell, defeat: state.ladder.defeats.length - 1, from, to: reportStart(state) };
+  const half = { shell: state.ladder.shell, defeat: state.ladder.defeats.length - 1, from, to: reportStart(state), changes: state.hive.changes.filter((c) => c.step > from.played) };
   return playOn({ ...arrived, session: { ...arrived.session, half, from: reportStart(arrived) } }, ms);
 }

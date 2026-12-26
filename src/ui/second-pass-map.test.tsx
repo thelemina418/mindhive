@@ -178,10 +178,10 @@ describe('won and lost (ADR 0025)', () => {
     const hive = { ...focusing.hive, played: p + 750, cellsTaken: from.cellsTaken + 2, cellsLost: from.cellsLost + 1, changes: [{ step: p + 300, won: true }, { step: p + 600, won: true }, { step: p + 750, won: false }] };
     render(<SessionLine state={{ ...focusing, hive, session: { ...focusing.session, trusted: 750 } }} />, root);
     const ticks = [...root.querySelectorAll<HTMLElement>('.session-line .rule .tick')];
-    expect(ticks.map((t) => [t.getAttribute('data-tick'), t.style.left])).toEqual([
-      ['won', '20.00%'],
-      ['won', '40.00%'],
-      ['lost', '50.00%'],
+    expect(ticks.map((t) => [t.getAttribute('data-tick'), t.style.getPropertyValue('--at')])).toEqual([
+      ['won', '0.2000'],
+      ['won', '0.4000'],
+      ['lost', '0.5000'],
     ]);
     expect(ticks[0]!.querySelector('rect')).not.toBeNull();
     expect(ticks[2]!.querySelector('path')).not.toBeNull();
